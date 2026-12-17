@@ -135,7 +135,7 @@ public class BasicAuthenticatorTest
             new BasicAuthenticator("https://api.example.com", "alice", "bad\npass"));
         Assert.Contains("password", pass.Message, StringComparison.Ordinal);
     }
-{{#decided.clientHasDigestAuth}}
+{{#csDigests}}
 
     private const string DigestRealm = "http-auth@example.org";
     private const string DigestNonce = "7ypf/xlj9XXwfDPEoM4URrv/xwf94BcCAzFZH4GiTo0v";
@@ -259,5 +259,5 @@ public class BasicAuthenticatorTest
             "DigestAuthenticator(Host=https://api.example.com, Username=alice, Password=***)",
             new DigestAuthenticator("https://api.example.com", "alice", secret).ToString());
     }
-{{/decided.clientHasDigestAuth}}
+{{/csDigests}}
 }

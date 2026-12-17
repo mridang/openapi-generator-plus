@@ -1,6 +1,5 @@
 package io.github.mridang.codegen.generators.swift;
 
-import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
 import static org.assertj.core.api.Assertions.assertThat;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
@@ -62,38 +61,8 @@ class BetterSwiftCodegenTest {
         assertTrue(new BetterSwiftCodegen().mintsOptionsForEveryOperation());
     }
 
-    private static SchemeAuthSpec scheme(String baseClass, List<String> params) {
-        return new SchemeAuthSpec(
-                "scheme", "Scheme", "", baseClass, false, params, null, null, null, null, null, null, null);
-    }
 
     /* A credential that an environment variable can supply is optional; the host never is (F862). */
-    @Test
-    void credentialsThatTheEnvironmentCanSupplyAreOptional() {
-        final SchemeAuthSpec basic =
-                scheme("BasicAuthenticator", List.of("host", "username", "password"));
-        assertEquals(
-                "host: String, username: String? = nil, password: String? = nil",
-                BetterSwiftCodegen.buildSwiftConstructorSignature(basic, true, true));
-        assertEquals(
-                "host: String, username: String, password: String",
-                BetterSwiftCodegen.buildSwiftConstructorSignature(basic, false, true));
-        assertEquals(
-                "host: String, username: String?, password: String?",
-                BetterSwiftCodegen.buildSwiftConstructorSignature(basic, true, false));
-    }
-
-    @Test
-    void theForwardingCallPassesEveryParameterOn() {
-        assertEquals(
-                "host: host, clientId: clientId, clientSecret: clientSecret",
-                BetterSwiftCodegen.buildSwiftForwardArguments(
-                        scheme(
-                                "OAuth2ClientCredentialsAuthenticator",
-                                List.of("host", "clientId", "clientSecret"))));
-    }
-
-    /* An integer enum member follows the same lowerCamel naming as the rest of the SDK. */
     @Test
     void integerEnumMembersAreLowerCamelCase() {
         final BetterSwiftCodegen codegen = new BetterSwiftCodegen();
@@ -361,5 +330,100 @@ class BetterSwiftCodegenTest {
     @Test
     void serverSelectorPlacement() {
       org.junit.jupiter.api.Assertions.assertEquals(ServerPlacement.MOVED_BEFORE_OPTIONS, new BetterSwiftCodegen().serverPlacement());
+    }
+
+    @org.junit.jupiter.api.Test
+    void aValidationCheckIsSpelledForTheValidatorFile() {
+        {
+            final java.util.Map<String, Object> check = new java.util.HashMap<>(java.util.Map.of("integerLimit", "2", "limitDouble", "2.0"));
+            check.put("keyword", "minimum");
+            new BetterSwiftCodegen().constraintSyntax().write(check);
+            org.junit.jupiter.api.Assertions.assertEquals("integerLimit: 2", check.get("checkArgument"));
+        }
+        {
+            final java.util.Map<String, Object> check = new java.util.HashMap<>(java.util.Map.of("limit", "2.5", "limitDouble", "2.5"));
+            check.put("keyword", "maximum");
+            new BetterSwiftCodegen().constraintSyntax().write(check);
+            org.junit.jupiter.api.Assertions.assertEquals("limit: 2.5", check.get("checkArgument"));
+        }
+        {
+            final java.util.Map<String, Object> check = new java.util.HashMap<>(java.util.Map.of("limit", "7"));
+            check.put("keyword", "maxLength");
+            new BetterSwiftCodegen().constraintSyntax().write(check);
+            org.junit.jupiter.api.Assertions.assertEquals("limit: 7", check.get("checkArgument"));
+        }
+        {
+            final java.util.Map<String, Object> check = new java.util.HashMap<>(java.util.Map.of("pattern", "a"));
+            check.put("keyword", "pattern");
+            new BetterSwiftCodegen().constraintSyntax().write(check);
+            org.junit.jupiter.api.Assertions.assertEquals("pattern: \"a\"", check.get("checkArgument"));
+        }
+    }
+
+
+    @Test
+    @DisplayName("signature arguments are written by slot and by whether they may be left out")
+    void signatureArgumentForms() {
+        assertEquals("id: nil", argument("options", true).get("argumentOrNil"));
+        assertEquals("id: id", argument("path", false).get("argumentOrNil"));
+        assertEquals("id: pageOptions", argument("options", true).get("pageArgument"));
+        assertEquals("id: id", argument("body", false).get("pageArgument"));
+        assertEquals("            String(describing: id),\n", argument("path", false).get("recordedPath"));
+        assertEquals("", argument("body", false).get("recordedPath"));
+        assertEquals("        call += \" options=set\"\n", argument("options", false).get("recordedOptions"));
+        assertEquals("        call += options == nil ? \" options=none\" : \" options=set\"\n",
+                argument("options", true).get("recordedOptions"));
+        assertEquals("", argument("server", true).get("recordedOptions"));
+    }
+
+    private static Map<String, String> argument(String slot, boolean optional) {
+        final Map<String, Object> entry = new HashMap<>();
+        entry.put("paramName", "id");
+        entry.put("dataType", "String");
+        entry.put("nullable", optional);
+        return new io.github.mridang.codegen.generators.operation.DecidedArgumentSlot(slot)
+                .withSignatureType(entry, type -> type)
+                .withSyntax(new BetterSwiftCodegen().argumentSyntax())
+                .slotText();
+    }
+
+
+    @Test
+    @DisplayName("a property is written by whether it may be absent or null")
+    void propertyPresenceForms() {
+        final io.github.mridang.codegen.generators.PresenceSyntax forms = new BetterSwiftCodegen().fieldSyntax();
+        final java.util.function.Function<String, Object> values = key -> "name".equals(key) ? "id" : "String";
+        final Map<String, String> required = forms.write(true, false, false, values);
+        final Map<String, String> nullable = forms.write(true, true, false, values);
+        final Map<String, String> optional = forms.write(false, false, false, values);
+        assertEquals("", required.get("tupleSuffix"));
+        assertEquals("IfPresent", nullable.get("tupleSuffix"));
+        assertEquals("IfPresent", optional.get("tupleSuffix"));
+        assertEquals("", required.get("chain"));
+        assertEquals("?", optional.get("chain"));
+        assertEquals("String? = .none", optional.get("copyType"));
+        assertEquals("self.id.description", required.get("decimalText"));
+        assertEquals("self.id.map { $0.description }", nullable.get("decimalText"));
+        assertEquals("ObjectSerializer.lowercaseUuids(self.id)", required.get("lowercaseUuids"));
+        assertEquals("(self.id)", required.get("encodeClose"));
+        assertEquals("($0) }", nullable.get("decodeClose"));
+    }
+
+    @Test
+    @DisplayName("each options field carries its mark, default and copy value")
+    void optionRows() {
+        final Map<String, Object> required = new java.util.HashMap<>(Map.of("name", "a", "required", true));
+        final Map<String, Object> cursor = new java.util.HashMap<>(
+                Map.of("name", "b", "required", false, "isCursor", true, "deprecated", true, "description", "d"));
+        BetterSwiftCodegen.decideOptionRows(List.of(required, cursor), text -> "<" + text + ">");
+        assertEquals("", required.get("swiftOptionalMark"));
+        assertEquals(List.of(), required.get("swiftNilDefaults"));
+        assertEquals("a", required.get("swiftCopyValue"));
+        assertEquals(List.of(), required.get("swiftDocs"));
+        assertEquals("?", cursor.get("swiftOptionalMark"));
+        assertEquals(List.of(true), cursor.get("swiftNilDefaults"));
+        assertEquals("cursor", cursor.get("swiftCopyValue"));
+        assertEquals(List.of("<d>"), cursor.get("swiftDocs"));
+        assertEquals(List.of(true), cursor.get("swiftDeprecations"));
     }
 }

@@ -1180,6 +1180,10 @@ public final class ModelRenderer {
 
     /** The shape of a value of a type, as a codec branches on it. */
     private Shape shape(TypeNode t, boolean nullable) {
+        return shapeOf(t, nullable).coded(descriptor.shapeCodec());
+    }
+
+    private Shape shapeOf(TypeNode t, boolean nullable) {
         if (t instanceof TypeNode.Scalar) {
             return Shape.scalar((TypeNode.Scalar) t, typeText(t), nullable);
         }

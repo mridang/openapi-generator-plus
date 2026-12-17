@@ -9,18 +9,18 @@ import type { {{{className}}} } from '{{{path}}}{{importFileExtension}}';
 
 /**
  * Scheme-specific authenticator for the {{schemeName}} security scheme.
-{{#schemeDeprecated}}
+{{#deprecatedSchemeBlocks}}
  *
  * Deprecated: the API marks the security scheme '{{schemeName}}' as deprecated.
-{{/schemeDeprecated}}
+{{/deprecatedSchemeBlocks}}
  */
 export class {{className}} extends {{baseClass}} {
-{{#hasOAuth2MetadataUrl}}
+{{#metadataUrlBlocks}}
   /** The OAuth 2.0 authorization server metadata URL (RFC 8414) the API declares for this scheme. */
   static readonly METADATA_URL = {{{oauth2MetadataUrlLiteral}}};
 
-{{/hasOAuth2MetadataUrl}}
-  constructor({{#constructorParams}}{{name}}{{#optional}}?{{/optional}}: {{{type}}}{{^-last}}, {{/-last}}{{/constructorParams}}) {
-    super({{#superArgs}}{{.}}{{^-last}}, {{/-last}}{{/superArgs}});
+{{/metadataUrlBlocks}}
+  constructor({{#parameterRows}}{{name}}{{#optionalBlocks}}?{{/optionalBlocks}}: {{{type}}}{{separator}}{{/parameterRows}}) {
+    super({{#superItems}}{{item}}{{separator}}{{/superItems}});
   }
 }

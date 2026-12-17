@@ -17,23 +17,21 @@ import kotlinx.serialization.UseSerializers
 import kotlinx.serialization.json.JsonClassDiscriminator
 import kotlinx.serialization.serializer
 
-{{#models}}
-{{#model}}
-{{#vendorExtensions.decided.enumeration}}
-{{#description}}
-/** {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
-{{/description}}
-{{#vendorExtensions.decided}}
-{{#stringValued}}
+{{#kotlinModels}}
+{{#ktEnumModels}}
+{{#ktDescriptions}}
+/** {{{.}}} */
+{{/ktDescriptions}}
+{{#ktStringEnums}}
 @Serializable
 enum class {{classname}}(val value: String) {
-  {{#members}}
-  {{#doc}}
-  /** {{#lambda.kdoc}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.kdoc}} */
-  {{/doc}}
-  @SerialName({{{literal}}})
-  {{{name}}}({{{literal}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}
-  {{/members}}
+  {{#ktMembers}}
+  {{#ktMemberDocs}}
+  /** {{{member.docLine}}} */
+  {{/ktMemberDocs}}
+  @SerialName({{{member.literal}}})
+  {{{member.name}}}({{{member.literal}}}){{terminator}}
+  {{/ktMembers}}
 
   /** The wire value, so an enum interpolated into a string reads as it does on the wire. */
   override fun toString(): String = value.toString()
@@ -44,28 +42,28 @@ enum class {{classname}}(val value: String) {
         ?: throw IllegalArgumentException("Unexpected value '$value' for enum {{classname}}")
   }
 }
-{{/stringValued}}
-{{^stringValued}}
+{{/ktStringEnums}}
+{{#ktRawEnums}}
 @Serializable(with = {{classname}}.Serializer::class)
-enum class {{classname}}(val value: {{{rawType}}}) {
-  {{#members}}
-  {{#doc}}
-  /** {{#lambda.kdoc}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.kdoc}} */
-  {{/doc}}
-  {{{name}}}({{{literal}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}
-  {{/members}}
+enum class {{classname}}(val value: {{{vendorExtensions.decided.rawType}}}) {
+  {{#ktMembers}}
+  {{#ktMemberDocs}}
+  /** {{{member.docLine}}} */
+  {{/ktMemberDocs}}
+  {{{member.name}}}({{{member.literal}}}){{terminator}}
+  {{/ktMembers}}
 
   /** The wire value, so an enum interpolated into a string reads as it does on the wire. */
   override fun toString(): String = value.toString()
 
   companion object {
-    fun fromValue(value: {{{rawType}}}): {{classname}} =
+    fun fromValue(value: {{{vendorExtensions.decided.rawType}}}): {{classname}} =
       entries.firstOrNull { it.value == value }
         ?: throw IllegalArgumentException("Unexpected value '$value' for enum {{classname}}")
   }
 
   internal object Serializer : kotlinx.serialization.KSerializer<{{classname}}> {
-    private val wire = serializer<{{{rawType}}}>()
+    private val wire = serializer<{{{vendorExtensions.decided.rawType}}}>()
 
     override val descriptor = wire.descriptor
 
@@ -78,12 +76,9 @@ enum class {{classname}}(val value: {{{rawType}}}) {
       fromValue(decoder.decodeSerializableValue(wire))
   }
 }
-{{/stringValued}}
-{{/vendorExtensions.decided}}
-{{/vendorExtensions.decided.enumeration}}
-{{^vendorExtensions.decided.enumeration}}
-{{#vendorExtensions.decided.exclusiveUnion}}
-{{^vendorExtensions.decided.discriminatedByMapping}}
+{{/ktRawEnums}}
+{{/ktEnumModels}}
+{{#ktTriedUnions}}
 {{! ktlint's no-consecutive-comments rejects a block comment that follows
     a KDoc, so this implementation note goes above the class doc with a
     blank line between the two. }}
@@ -101,68 +96,40 @@ enum class {{classname}}(val value: {{{rawType}}}) {
  * companion call or an `is Type` check on an erased generic.
  */
 
-{{/vendorExtensions.decided.discriminatedByMapping}}
-{{#vendorExtensions.decided.discriminatedByMapping}}
-{{! ktlint's no-consecutive-comments rejects a block comment that follows
-    a KDoc, so this implementation note goes above the class doc with a
-    blank line between the two. }}
-/*
- * Discriminated oneOf wrapper. The previous shape was an empty
- * `abstract class {{classname}}` annotated with @JsonClassDiscriminator, but the
- * variant schemas ({{#vendorExtensions.decided.discriminatorMapping}}{{typeName}}{{^last}}, {{/last}}{{/vendorExtensions.decided.discriminatorMapping}}) are emitted as
- * independent data classes that neither extend this type nor register a
- * @SerialName subtype. kotlinx-serialization would build a PolymorphicSerializer
- * with ZERO registered subclasses, so every encode/decode of {{classname}} threw
- * "not registered for polymorphic serialization" at runtime.
- *
- * Instead this is a wrapper holding the resolved variant in [actualInstance],
- * with a hand-written serializer that dispatches on the
- * `{{vendorExtensions.decided.discriminator}}` discriminator property — mirroring the
- * other SDKs (e.g. the Swift generator's discriminated-union enum, which
- * switches on the discriminator and decodes the matching concrete type).
- * [ObjectSerializer.serialize] unwraps
- * [actualInstance] via reflection, so serialization of the bare variant works
- * the same way it does for non-discriminated unions.
- */
-
-{{/vendorExtensions.decided.discriminatedByMapping}}
-{{#vendorExtensions.decided.notedDeprecated}}
+{{#ktDeprecatedDocs}}
 /**
-{{#description}}
- * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
+{{#ktDescriptions}}
+ * {{{.}}}
  *
-{{/description}}
+{{/ktDescriptions}}
  * @deprecated This schema is deprecated.
-{{#externalDocumentation}}
- * @see <a href="{{{url}}}">{{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}</a>
-{{/externalDocumentation}}
+{{#ktLinks}}
+ * @see <a href="{{{url}}}">{{{text}}}</a>
+{{/ktLinks}}
  */
 @Deprecated("This schema is deprecated.")
-{{/vendorExtensions.decided.notedDeprecated}}
-{{^vendorExtensions.decided.notedDeprecated}}
-{{#description}}
-{{#externalDocumentation}}
+{{/ktDeprecatedDocs}}
+{{#ktLinkedDocs}}
 /**
- * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
+ * {{{.}}}
  *
- * @see <a href="{{{url}}}">{{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}</a>
+{{#ktLinks}}
+ * @see <a href="{{{url}}}">{{{text}}}</a>
+{{/ktLinks}}
  */
-{{/externalDocumentation}}
-{{^externalDocumentation}}
-/** {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
-{{/externalDocumentation}}
-{{/description}}
-{{^description}}
-{{#externalDocumentation}}
+{{/ktLinkedDocs}}
+{{#ktPlainDocs}}
+/** {{{.}}} */
+{{/ktPlainDocs}}
+{{#ktNamedLinkDocs}}
 /**
  * {{classname}}.
  *
- * @see <a href="{{{url}}}">{{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}</a>
+{{#ktLinks}}
+ * @see <a href="{{{url}}}">{{{text}}}</a>
+{{/ktLinks}}
  */
-{{/externalDocumentation}}
-{{/description}}
-{{/vendorExtensions.decided.notedDeprecated}}
-{{#vendorExtensions.decided.discriminatedByMapping}}
+{{/ktNamedLinkDocs}}
 @Serializable(with = {{classname}}.Serializer::class)
 class {{classname}}(
   @Contextual
@@ -191,8 +158,8 @@ class {{classname}}(
       else -> a.hashCode()
     }
 
-{{#vendorExtensions.decided.variants}}
-{{#testable}}
+{{#ktVariants}}
+{{#ktTestable}}
 
   /** Tells whether this union holds a [{{{typeText}}}]. */
   val is{{name}}: Boolean
@@ -200,148 +167,20 @@ class {{classname}}(
 
   /** The held variant as a [{{{typeText}}}], or null when this union holds another variant. */
   fun as{{name}}(): {{{typeText}}}? = actualInstance as? {{{typeText}}}
-{{/testable}}
-{{/vendorExtensions.decided.variants}}
-{{#vendorExtensions.decided.variants}}
-{{#-first}}
+{{/ktTestable}}
+{{/ktVariants}}
+{{#ktCompanions}}
 
   companion object {
-{{/-first}}
-{{^-first}}
+{{#ktFactories}}
+{{#ktFollowing}}
 
-{{/-first}}
-    /** Wraps a [{{{typeText}}}] as this union. */
-    fun from{{name}}(value: {{{typeText}}}): {{classname}} = {{classname}}(value)
-{{#-last}}
+{{/ktFollowing}}
+    /** Wraps a [{{{variant.typeText}}}] as this union. */
+    fun from{{variant.name}}(value: {{{variant.typeText}}}): {{classname}} = {{classname}}(value)
+{{/ktFactories}}
   }
-{{/-last}}
-{{/vendorExtensions.decided.variants}}
-
-  internal object Serializer : kotlinx.serialization.KSerializer<{{classname}}> {
-    override val descriptor =
-      kotlinx.serialization.descriptors.buildClassSerialDescriptor("{{classname}}") {
-        annotations = listOf({{invokerPackage}}.UnionWrapper())
-      }
-
-    override fun serialize(
-      encoder: kotlinx.serialization.encoding.Encoder,
-      value: {{classname}},
-    ) {
-      val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
-        ?: throw kotlinx.serialization.SerializationException(
-          "{{classname}} can only be serialized to JSON")
-      val instance = value.actualInstance
-        ?: throw kotlinx.serialization.SerializationException(
-          "{{classname}} has no actualInstance to serialize")
-      // Dispatch on the concrete variant type and encode it as its own bare
-      // object; the discriminator property lives on the variant itself.
-      // encodeSerializableValue is an Encoder member, so no extra import is
-      // needed and the variant's own (possibly contextual) serializer is used.
-      when (instance) {
-        {{#vendorExtensions.decided.discriminatorMapping}}
-        is {{typeName}} ->
-          jsonEncoder.encodeJsonElement(
-            {{invokerPackage}}.ObjectSerializer.encodeVariant(jsonEncoder.json, {{typeName}}.serializer(), instance))
-        {{/vendorExtensions.decided.discriminatorMapping}}
-        else -> throw kotlinx.serialization.SerializationException(
-          "Unsupported {{classname}} variant: ${instance::class.simpleName}")
-      }
-    }
-
-    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): {{classname}} {
-      val jsonDecoder = decoder as? kotlinx.serialization.json.JsonDecoder
-        ?: throw kotlinx.serialization.SerializationException(
-          "{{classname}} can only be deserialized from JSON")
-      val element = jsonDecoder.decodeJsonElement()
-      val obj = element as? kotlinx.serialization.json.JsonObject
-        ?: throw kotlinx.serialization.SerializationException(
-          "Expected a JSON object for {{classname}} but found ${element::class.simpleName}")
-      val discriminator =
-        (obj["{{vendorExtensions.decided.discriminator}}"]
-          as? kotlinx.serialization.json.JsonPrimitive)?.content
-{{#vendorExtensions.decided.discriminatorDefault}}
-          ?: ""
-{{/vendorExtensions.decided.discriminatorDefault}}
-{{^vendorExtensions.decided.discriminatorDefault}}
-          ?: throw kotlinx.serialization.SerializationException(
-            "{{classname}} is missing the '{{vendorExtensions.decided.discriminator}}' discriminator property")
-{{/vendorExtensions.decided.discriminatorDefault}}
-      // Resolve the variant from the discriminator value, then decode the
-      // matching concrete type. An unknown value fails loud rather than
-      // silently yielding an empty wrapper.
-      val instance: Any = when (discriminator) {
-        {{#vendorExtensions.decided.discriminatorMapping}}
-        "{{value}}" ->
-          jsonDecoder.json.decodeFromJsonElement({{typeName}}.serializer(), obj)
-        {{/vendorExtensions.decided.discriminatorMapping}}
-{{#vendorExtensions.decided.discriminatorDefault}}
-        // defaultMapping (D187): a missing or unlisted value is the default variant.
-        else -> jsonDecoder.json.decodeFromJsonElement({{vendorExtensions.decided.discriminatorDefault}}.serializer(), obj)
-{{/vendorExtensions.decided.discriminatorDefault}}
-{{^vendorExtensions.decided.discriminatorDefault}}
-        else -> throw kotlinx.serialization.SerializationException(
-          "Unknown {{classname}} discriminator value: '$discriminator'")
-{{/vendorExtensions.decided.discriminatorDefault}}
-      }
-      return {{classname}}(instance)
-    }
-  }
-}
-{{/vendorExtensions.decided.discriminatedByMapping}}
-{{^vendorExtensions.decided.discriminatedByMapping}}
-@Serializable(with = {{classname}}.Serializer::class)
-class {{classname}}(
-  @Contextual
-  val actualInstance: Any? = null
-) {
-  // Value equality: two wrappers are equal when they hold equal variants.
-  override fun equals(other: Any?): Boolean =
-    this === other ||
-      (other is {{classname}} && deepEquals(actualInstance, other.actualInstance))
-
-  override fun hashCode(): Int = deepHash(actualInstance)
-
-  private fun deepEquals(a: Any?, b: Any?): Boolean =
-    when {
-      a is ByteArray && b is ByteArray -> a.contentEquals(b)
-      a is List<*> && b is List<*> ->
-        a.size == b.size && a.indices.all { deepEquals(a[it], b[it]) }
-      else -> a == b
-    }
-
-  private fun deepHash(a: Any?): Int =
-    when (a) {
-      null -> 0
-      is ByteArray -> a.contentHashCode()
-      is List<*> -> a.fold(1) { acc, e -> 31 * acc + deepHash(e) }
-      else -> a.hashCode()
-    }
-
-{{#vendorExtensions.decided.variants}}
-{{#testable}}
-
-  /** Tells whether this union holds a [{{{typeText}}}]. */
-  val is{{name}}: Boolean
-    get() = actualInstance is {{{typeText}}}
-
-  /** The held variant as a [{{{typeText}}}], or null when this union holds another variant. */
-  fun as{{name}}(): {{{typeText}}}? = actualInstance as? {{{typeText}}}
-{{/testable}}
-{{/vendorExtensions.decided.variants}}
-{{#vendorExtensions.decided.variants}}
-{{#-first}}
-
-  companion object {
-{{/-first}}
-{{^-first}}
-
-{{/-first}}
-    /** Wraps a [{{{typeText}}}] as this union. */
-    fun from{{name}}(value: {{{typeText}}}): {{classname}} = {{classname}}(value)
-{{#-last}}
-  }
-{{/-last}}
-{{/vendorExtensions.decided.variants}}
+{{/ktCompanions}}
 
   internal object Serializer : kotlinx.serialization.KSerializer<{{classname}}> {
     override val descriptor =
@@ -386,8 +225,8 @@ class {{classname}}(
       // Encode the wrapped value with the first variant serializer that accepts
       // it; a value matching no variant fails loud. encodeSerializableValue is
       // an Encoder member, so no extra import is needed.
-      {{#vendorExtensions.decided.variants}}
-      {{#untyped}}
+      {{#ktVariants}}
+      {{#ktUntyped}}
       if (instance is kotlinx.serialization.json.JsonElement) {
         jsonEncoder.encodeJsonElement(instance)
         return
@@ -400,8 +239,8 @@ class {{classname}}(
           // wrapped value is not a JSON value; try the next
         }
       }
-      {{/untyped}}
-      {{^untyped}}
+      {{/ktUntyped}}
+      {{#ktTyped}}
       try {
         jsonEncoder.encodeJsonElement(
           {{invokerPackage}}.ObjectSerializer.encodeVariant(
@@ -410,8 +249,8 @@ class {{classname}}(
       } catch (_: Exception) {
         // wrapped value is not this variant; try the next
       }
-      {{/untyped}}
-      {{/vendorExtensions.decided.variants}}
+      {{/ktTyped}}
+      {{/ktVariants}}
       throw kotlinx.serialization.SerializationException(
         "Unsupported {{classname}} variant: ${instance::class.simpleName}")
     }
@@ -436,12 +275,11 @@ class {{classname}}(
       // Try each declared variant against the raw payload; the first that
       // decodes without error wins. A payload matching no variant is spec
       // drift and fails loud rather than yielding an empty wrapper.
-      {{#vendorExtensions.decided.variants}}
-      {{^rawBytes}}
-      {{#untyped}}
+      {{#ktVariants}}
+      {{#ktStrictUntyped}}
       return {{classname}}(element)
-      {{/untyped}}
-      {{^untyped}}
+      {{/ktStrictUntyped}}
+      {{#ktStrictTyped}}
       try {
         return {{classname}}(
           strictJson.decodeFromJsonElement(
@@ -449,9 +287,8 @@ class {{classname}}(
       } catch (_: Exception) {
         // variant did not match; fall through to the next
       }
-      {{/untyped}}
-      {{/rawBytes}}
-      {{/vendorExtensions.decided.variants}}
+      {{/ktStrictTyped}}
+      {{/ktVariants}}
       // Base64 fallback for format:byte variants. A base64 scalar arrives as a
       // JSON STRING and an array of base64 values as a JSON array of strings —
       // neither of which the generic loop above can decode, because the reified
@@ -479,10 +316,188 @@ class {{classname}}(
     }
   }
 }
-{{/vendorExtensions.decided.discriminatedByMapping}}
-{{/vendorExtensions.decided.exclusiveUnion}}
-{{^vendorExtensions.decided.exclusiveUnion}}
-{{#vendorExtensions.decided.inclusiveUnion}}
+{{/ktTriedUnions}}
+{{#ktMappedUnions}}
+{{! ktlint's no-consecutive-comments rejects a block comment that follows
+    a KDoc, so this implementation note goes above the class doc with a
+    blank line between the two. }}
+/*
+ * Discriminated oneOf wrapper. The previous shape was an empty
+ * `abstract class {{classname}}` annotated with @JsonClassDiscriminator, but the
+ * variant schemas ({{#ktMappings}}{{mapping.typeName}}{{separator}}{{/ktMappings}}) are emitted as
+ * independent data classes that neither extend this type nor register a
+ * @SerialName subtype. kotlinx-serialization would build a PolymorphicSerializer
+ * with ZERO registered subclasses, so every encode/decode of {{classname}} threw
+ * "not registered for polymorphic serialization" at runtime.
+ *
+ * Instead this is a wrapper holding the resolved variant in [actualInstance],
+ * with a hand-written serializer that dispatches on the
+ * `{{vendorExtensions.decided.discriminator}}` discriminator property — mirroring the
+ * other SDKs (e.g. the Swift generator's discriminated-union enum, which
+ * switches on the discriminator and decodes the matching concrete type).
+ * [ObjectSerializer.serialize] unwraps
+ * [actualInstance] via reflection, so serialization of the bare variant works
+ * the same way it does for non-discriminated unions.
+ */
+
+{{#ktDeprecatedDocs}}
+/**
+{{#ktDescriptions}}
+ * {{{.}}}
+ *
+{{/ktDescriptions}}
+ * @deprecated This schema is deprecated.
+{{#ktLinks}}
+ * @see <a href="{{{url}}}">{{{text}}}</a>
+{{/ktLinks}}
+ */
+@Deprecated("This schema is deprecated.")
+{{/ktDeprecatedDocs}}
+{{#ktLinkedDocs}}
+/**
+ * {{{.}}}
+ *
+{{#ktLinks}}
+ * @see <a href="{{{url}}}">{{{text}}}</a>
+{{/ktLinks}}
+ */
+{{/ktLinkedDocs}}
+{{#ktPlainDocs}}
+/** {{{.}}} */
+{{/ktPlainDocs}}
+{{#ktNamedLinkDocs}}
+/**
+ * {{classname}}.
+ *
+{{#ktLinks}}
+ * @see <a href="{{{url}}}">{{{text}}}</a>
+{{/ktLinks}}
+ */
+{{/ktNamedLinkDocs}}
+@Serializable(with = {{classname}}.Serializer::class)
+class {{classname}}(
+  @Contextual
+  val actualInstance: Any? = null
+) {
+  // Value equality: two wrappers are equal when they hold equal variants.
+  override fun equals(other: Any?): Boolean =
+    this === other ||
+      (other is {{classname}} && deepEquals(actualInstance, other.actualInstance))
+
+  override fun hashCode(): Int = deepHash(actualInstance)
+
+  private fun deepEquals(a: Any?, b: Any?): Boolean =
+    when {
+      a is ByteArray && b is ByteArray -> a.contentEquals(b)
+      a is List<*> && b is List<*> ->
+        a.size == b.size && a.indices.all { deepEquals(a[it], b[it]) }
+      else -> a == b
+    }
+
+  private fun deepHash(a: Any?): Int =
+    when (a) {
+      null -> 0
+      is ByteArray -> a.contentHashCode()
+      is List<*> -> a.fold(1) { acc, e -> 31 * acc + deepHash(e) }
+      else -> a.hashCode()
+    }
+
+{{#ktVariants}}
+{{#ktTestable}}
+
+  /** Tells whether this union holds a [{{{typeText}}}]. */
+  val is{{name}}: Boolean
+    get() = actualInstance is {{{typeText}}}
+
+  /** The held variant as a [{{{typeText}}}], or null when this union holds another variant. */
+  fun as{{name}}(): {{{typeText}}}? = actualInstance as? {{{typeText}}}
+{{/ktTestable}}
+{{/ktVariants}}
+{{#ktCompanions}}
+
+  companion object {
+{{#ktFactories}}
+{{#ktFollowing}}
+
+{{/ktFollowing}}
+    /** Wraps a [{{{variant.typeText}}}] as this union. */
+    fun from{{variant.name}}(value: {{{variant.typeText}}}): {{classname}} = {{classname}}(value)
+{{/ktFactories}}
+  }
+{{/ktCompanions}}
+
+  internal object Serializer : kotlinx.serialization.KSerializer<{{classname}}> {
+    override val descriptor =
+      kotlinx.serialization.descriptors.buildClassSerialDescriptor("{{classname}}") {
+        annotations = listOf({{invokerPackage}}.UnionWrapper())
+      }
+
+    override fun serialize(
+      encoder: kotlinx.serialization.encoding.Encoder,
+      value: {{classname}},
+    ) {
+      val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+        ?: throw kotlinx.serialization.SerializationException(
+          "{{classname}} can only be serialized to JSON")
+      val instance = value.actualInstance
+        ?: throw kotlinx.serialization.SerializationException(
+          "{{classname}} has no actualInstance to serialize")
+      // Dispatch on the concrete variant type and encode it as its own bare
+      // object; the discriminator property lives on the variant itself.
+      // encodeSerializableValue is an Encoder member, so no extra import is
+      // needed and the variant's own (possibly contextual) serializer is used.
+      when (instance) {
+        {{#ktMappings}}
+        is {{mapping.typeName}} ->
+          jsonEncoder.encodeJsonElement(
+            {{invokerPackage}}.ObjectSerializer.encodeVariant(jsonEncoder.json, {{mapping.typeName}}.serializer(), instance))
+        {{/ktMappings}}
+        else -> throw kotlinx.serialization.SerializationException(
+          "Unsupported {{classname}} variant: ${instance::class.simpleName}")
+      }
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): {{classname}} {
+      val jsonDecoder = decoder as? kotlinx.serialization.json.JsonDecoder
+        ?: throw kotlinx.serialization.SerializationException(
+          "{{classname}} can only be deserialized from JSON")
+      val element = jsonDecoder.decodeJsonElement()
+      val obj = element as? kotlinx.serialization.json.JsonObject
+        ?: throw kotlinx.serialization.SerializationException(
+          "Expected a JSON object for {{classname}} but found ${element::class.simpleName}")
+      val discriminator =
+        (obj["{{vendorExtensions.decided.discriminator}}"]
+          as? kotlinx.serialization.json.JsonPrimitive)?.content
+{{#ktDefaultVariants}}
+          ?: ""
+{{/ktDefaultVariants}}
+{{#ktNoDefaultVariant}}
+          ?: throw kotlinx.serialization.SerializationException(
+            "{{classname}} is missing the '{{{vendorExtensions.decided.discriminator}}}' discriminator property")
+{{/ktNoDefaultVariant}}
+      // Resolve the variant from the discriminator value, then decode the
+      // matching concrete type. An unknown value fails loud rather than
+      // silently yielding an empty wrapper.
+      val instance: Any = when (discriminator) {
+        {{#ktMappings}}
+        "{{mapping.value}}" ->
+          jsonDecoder.json.decodeFromJsonElement({{mapping.typeName}}.serializer(), obj)
+        {{/ktMappings}}
+{{#ktDefaultVariants}}
+        // defaultMapping (D187): a missing or unlisted value is the default variant.
+        else -> jsonDecoder.json.decodeFromJsonElement({{{.}}}.serializer(), obj)
+{{/ktDefaultVariants}}
+{{#ktNoDefaultVariant}}
+        else -> throw kotlinx.serialization.SerializationException(
+          "Unknown {{classname}} discriminator value: '$discriminator'")
+{{/ktNoDefaultVariant}}
+      }
+      return {{classname}}(instance)
+    }
+  }
+}
+{{/ktMappedUnions}}
+{{#ktInclusiveUnions}}
 {{! ktlint's no-consecutive-comments rejects a block comment that follows
     a KDoc, so this implementation note goes above the class doc with a
     blank line between the two. }}
@@ -504,42 +519,40 @@ class {{classname}}(
  * exclusive scalar/array shapes that cannot be merged).
  */
 
-{{#vendorExtensions.decided.notedDeprecated}}
+{{#ktDeprecatedDocs}}
 /**
-{{#description}}
- * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
+{{#ktDescriptions}}
+ * {{{.}}}
  *
-{{/description}}
+{{/ktDescriptions}}
  * @deprecated This schema is deprecated.
-{{#externalDocumentation}}
- * @see <a href="{{{url}}}">{{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}</a>
-{{/externalDocumentation}}
+{{#ktLinks}}
+ * @see <a href="{{{url}}}">{{{text}}}</a>
+{{/ktLinks}}
  */
 @Deprecated("This schema is deprecated.")
-{{/vendorExtensions.decided.notedDeprecated}}
-{{^vendorExtensions.decided.notedDeprecated}}
-{{#description}}
-{{#externalDocumentation}}
+{{/ktDeprecatedDocs}}
+{{#ktLinkedDocs}}
 /**
- * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
+ * {{{.}}}
  *
- * @see <a href="{{{url}}}">{{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}</a>
+{{#ktLinks}}
+ * @see <a href="{{{url}}}">{{{text}}}</a>
+{{/ktLinks}}
  */
-{{/externalDocumentation}}
-{{^externalDocumentation}}
-/** {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
-{{/externalDocumentation}}
-{{/description}}
-{{^description}}
-{{#externalDocumentation}}
+{{/ktLinkedDocs}}
+{{#ktPlainDocs}}
+/** {{{.}}} */
+{{/ktPlainDocs}}
+{{#ktNamedLinkDocs}}
 /**
  * {{classname}}.
  *
- * @see <a href="{{{url}}}">{{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}</a>
+{{#ktLinks}}
+ * @see <a href="{{{url}}}">{{{text}}}</a>
+{{/ktLinks}}
  */
-{{/externalDocumentation}}
-{{/description}}
-{{/vendorExtensions.decided.notedDeprecated}}
+{{/ktNamedLinkDocs}}
 @Serializable(with = {{classname}}.Serializer::class)
 class {{classname}}(
   @Contextual
@@ -577,8 +590,8 @@ class {{classname}}(
       is List<*> -> a.fold(1) { acc, e -> 31 * acc + deepHash(e) }
       else -> a.hashCode()
     }
-{{#vendorExtensions.decided.variants}}
-{{#testable}}
+{{#ktVariants}}
+{{#ktTestable}}
 
   /** Tells whether this union retained a [{{{typeText}}}]. */
   val is{{name}}: Boolean
@@ -586,22 +599,20 @@ class {{classname}}(
 
   /** The first retained [{{{typeText}}}], or null when this union retained none. */
   fun as{{name}}(): {{{typeText}}}? = matchedInstances.firstOrNull { it is {{{typeText}}} } as? {{{typeText}}}
-{{/testable}}
-{{/vendorExtensions.decided.variants}}
-{{#vendorExtensions.decided.variants}}
-{{#-first}}
+{{/ktTestable}}
+{{/ktVariants}}
+{{#ktCompanions}}
 
   companion object {
-{{/-first}}
-{{^-first}}
+{{#ktFactories}}
+{{#ktFollowing}}
 
-{{/-first}}
-    /** Wraps a [{{{typeText}}}] as this union. */
-    fun from{{name}}(value: {{{typeText}}}): {{classname}} = {{classname}}(value)
-{{#-last}}
+{{/ktFollowing}}
+    /** Wraps a [{{{variant.typeText}}}] as this union. */
+    fun from{{variant.name}}(value: {{{variant.typeText}}}): {{classname}} = {{classname}}(value)
+{{/ktFactories}}
   }
-{{/-last}}
-{{/vendorExtensions.decided.variants}}
+{{/ktCompanions}}
 
   internal object Serializer : kotlinx.serialization.KSerializer<{{classname}}> {
     override val descriptor =
@@ -666,8 +677,8 @@ class {{classname}}(
         }
       for (instance in value.matchedInstances) {
         var element: kotlinx.serialization.json.JsonElement? = null
-        {{#vendorExtensions.decided.variants}}
-        {{#untyped}}
+        {{#ktVariants}}
+        {{#ktUntyped}}
         if (element == null) {
           // A free-form variant decoded from JSON holds its JsonElement, which encodes as it is. Any
           // other value goes through the contextual Any serializer (the one a @Contextual Any field uses).
@@ -684,8 +695,8 @@ class {{classname}}(
             }
           }
         }
-        {{/untyped}}
-        {{^untyped}}
+        {{/ktUntyped}}
+        {{#ktTyped}}
         if (element == null) {
           try {
             element = {{invokerPackage}}.ObjectSerializer.encodeVariant(
@@ -694,8 +705,8 @@ class {{classname}}(
             // wrapped value is not this variant; try the next
           }
         }
-        {{/untyped}}
-        {{/vendorExtensions.decided.variants}}
+        {{/ktTyped}}
+        {{/ktVariants}}
         val obj = element as? kotlinx.serialization.json.JsonObject
         if (obj != null) {
           merged.putAll(obj)
@@ -736,13 +747,13 @@ class {{classname}}(
       }
       // Retain EVERY declared variant that decodes against the raw payload.
       val retained = mutableListOf<Any?>()
-      {{#vendorExtensions.decided.variants}}
-      {{#untyped}}
+      {{#ktVariants}}
+      {{#ktUntyped}}
       // A free-form variant takes any JSON value as its JsonElement: equal JSON compares equal, whatever
       // the decoder would have made of it, and no serializer is looked up by the variant's type name.
       retained.add(element)
-      {{/untyped}}
-      {{^untyped}}
+      {{/ktUntyped}}
+      {{#ktTyped}}
       try {
         retained.add(
           lenientJson.decodeFromJsonElement(
@@ -750,8 +761,8 @@ class {{classname}}(
       } catch (_: Exception) {
         // variant did not match; try the next
       }
-      {{/untyped}}
-      {{/vendorExtensions.decided.variants}}
+      {{/ktTyped}}
+      {{/ktVariants}}
       if (retained.isNotEmpty()) {
         return {{classname}}(matchedInstances = retained)
       }
@@ -780,26 +791,21 @@ class {{classname}}(
     }
   }
 }
-{{/vendorExtensions.decided.inclusiveUnion}}
-{{^vendorExtensions.decided.inclusiveUnion}}
-{{#vendorExtensions.decided.discriminatedBase}}
+{{/ktInclusiveUnions}}
+{{#ktBases}}
 /**
  * Base of the `{{vendorExtensions.decided.discriminator}}`-discriminated family
- * ({{#vendorExtensions.decided.discriminatorMapping}}{{typeName}}{{^last}}, {{/last}}{{/vendorExtensions.decided.discriminatorMapping}}). Each subtype is a data class that
+ * ({{#ktMappings}}{{mapping.typeName}}{{separator}}{{/ktMappings}}). Each subtype is a data class that
  * implements this interface and carries the base fields itself; the serializer
  * picks the subtype by the discriminator value.
  */
 @Serializable(with = {{classname}}.Serializer::class)
 sealed interface {{classname}} {
-{{#vars}}
-{{#vendorExtensions.decided}}
-{{^declaresEnum}}
+{{#ktBaseProperties}}
 
   /** The `{{name}}` property. */
   val {{name}}: {{{typeText}}}
-{{/declaresEnum}}
-{{/vendorExtensions.decided}}
-{{/vars}}
+{{/ktBaseProperties}}
 
   object Serializer : kotlinx.serialization.KSerializer<{{classname}}> {
     override val descriptor =
@@ -815,11 +821,11 @@ sealed interface {{classname}} {
         ?: throw kotlinx.serialization.SerializationException(
           "{{classname}} can only be serialized to JSON")
       when (value) {
-        {{#vendorExtensions.decided.discriminatorMapping}}
-        is {{typeName}} ->
+        {{#ktMappings}}
+        is {{mapping.typeName}} ->
           jsonEncoder.encodeJsonElement(
-            {{invokerPackage}}.ObjectSerializer.encodeVariant(jsonEncoder.json, {{typeName}}.serializer(), value))
-        {{/vendorExtensions.decided.discriminatorMapping}}
+            {{invokerPackage}}.ObjectSerializer.encodeVariant(jsonEncoder.json, {{mapping.typeName}}.serializer(), value))
+        {{/ktMappings}}
       }
     }
 
@@ -834,173 +840,154 @@ sealed interface {{classname}} {
       val discriminator =
         (obj["{{vendorExtensions.decided.discriminator}}"]
           as? kotlinx.serialization.json.JsonPrimitive)?.content
-{{#vendorExtensions.decided.discriminatorDefault}}
+{{#ktDefaultVariants}}
           ?: ""
-{{/vendorExtensions.decided.discriminatorDefault}}
-{{^vendorExtensions.decided.discriminatorDefault}}
+{{/ktDefaultVariants}}
+{{#ktNoDefaultVariant}}
           ?: throw kotlinx.serialization.SerializationException(
-            "{{classname}} is missing the '{{vendorExtensions.decided.discriminator}}' discriminator property")
-{{/vendorExtensions.decided.discriminatorDefault}}
+            "{{classname}} is missing the '{{{vendorExtensions.decided.discriminator}}}' discriminator property")
+{{/ktNoDefaultVariant}}
       return when (discriminator) {
-        {{#vendorExtensions.decided.discriminatorMapping}}
-        "{{value}}" ->
-          jsonDecoder.json.decodeFromJsonElement({{typeName}}.serializer(), obj)
-        {{/vendorExtensions.decided.discriminatorMapping}}
-{{#vendorExtensions.decided.discriminatorDefault}}
+        {{#ktMappings}}
+        "{{mapping.value}}" ->
+          jsonDecoder.json.decodeFromJsonElement({{mapping.typeName}}.serializer(), obj)
+        {{/ktMappings}}
+{{#ktDefaultVariants}}
         // defaultMapping (D187): a missing or unlisted value is the default variant.
-        else -> jsonDecoder.json.decodeFromJsonElement({{vendorExtensions.decided.discriminatorDefault}}.serializer(), obj)
-{{/vendorExtensions.decided.discriminatorDefault}}
-{{^vendorExtensions.decided.discriminatorDefault}}
+        else -> jsonDecoder.json.decodeFromJsonElement({{{.}}}.serializer(), obj)
+{{/ktDefaultVariants}}
+{{#ktNoDefaultVariant}}
         else -> throw kotlinx.serialization.SerializationException(
           "Unknown {{classname}} discriminator value: '$discriminator'")
-{{/vendorExtensions.decided.discriminatorDefault}}
+{{/ktNoDefaultVariant}}
       }
     }
   }
 }
-{{/vendorExtensions.decided.discriminatedBase}}
-{{^vendorExtensions.decided.discriminatedBase}}
-{{#vendorExtensions.decided.notedDeprecated}}
-{{#description}}
+{{/ktBases}}
+{{#ktDataClasses}}
+{{#ktDescribedDeprecatedDocs}}
 /**
- * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
+ * {{{.}}}
  *
  * @deprecated This schema is deprecated.
-{{#externalDocumentation}}
- * @see <a href="{{{url}}}">{{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}</a>
-{{/externalDocumentation}}
+{{#ktLinks}}
+ * @see <a href="{{{url}}}">{{{text}}}</a>
+{{/ktLinks}}
  */
-{{/description}}
-{{^description}}
+{{/ktDescribedDeprecatedDocs}}
+{{#ktBareDeprecatedDocs}}
 /**
  * @deprecated This schema is deprecated.
-{{#externalDocumentation}}
- * @see <a href="{{{url}}}">{{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}</a>
-{{/externalDocumentation}}
+{{#ktLinks}}
+ * @see <a href="{{{url}}}">{{{text}}}</a>
+{{/ktLinks}}
  */
-{{/description}}
+{{/ktBareDeprecatedDocs}}
+{{#ktDeprecatedDocs}}
 @Deprecated("This schema is deprecated.")
-{{/vendorExtensions.decided.notedDeprecated}}
-{{^vendorExtensions.decided.notedDeprecated}}
-{{#description}}
-{{#externalDocumentation}}
+{{/ktDeprecatedDocs}}
+{{#ktLinkedDocs}}
 /**
- * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
+ * {{{.}}}
  *
- * @see <a href="{{{url}}}">{{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}</a>
+{{#ktLinks}}
+ * @see <a href="{{{url}}}">{{{text}}}</a>
+{{/ktLinks}}
  */
-{{/externalDocumentation}}
-{{^externalDocumentation}}
-/** {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
-{{/externalDocumentation}}
-{{/description}}
-{{^description}}
-{{#externalDocumentation}}
+{{/ktLinkedDocs}}
+{{#ktPlainDocs}}
+/** {{{.}}} */
+{{/ktPlainDocs}}
+{{#ktNamedLinkDocs}}
 /**
  * {{classname}}.
  *
- * @see <a href="{{{url}}}">{{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}</a>
+{{#ktLinks}}
+ * @see <a href="{{{url}}}">{{{text}}}</a>
+{{/ktLinks}}
  */
-{{/externalDocumentation}}
-{{/description}}
-{{/vendorExtensions.decided.notedDeprecated}}
-{{#vendorExtensions.decided.closed}}
+{{/ktNamedLinkDocs}}
+{{#ktClosed}}
 @{{invokerPackage}}.UnevaluatedPropertiesFalse
-{{/vendorExtensions.decided.closed}}
-{{#vendorExtensions.decided.positional}}
-@Serializable(with = {{classname}}.Serializer::class)
-{{/vendorExtensions.decided.positional}}
-{{^vendorExtensions.decided.positional}}
-@Serializable
-{{/vendorExtensions.decided.positional}}
+{{/ktClosed}}
+@Serializable{{#ktPositional}}(with = {{classname}}.Serializer::class){{/ktPositional}}
 data class {{classname}}(
-{{#allVars}}
+{{#ktProperties}}
   {{! One KDoc per property. The description, the singular example, the plural
       x-examples and the deprecation note all belong to the same comment: the
       plural examples used to follow it as a second comment, which both put a
       comment inside the value-parameter list and stacked two comments on one
       declaration, and ktlint rejects each of those. }}
   /**
-  {{#description}}
-   * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-  {{/description}}
-  {{^description}}
-   * The `{{name}}` property.
-  {{/description}}
-  {{#example}}
+  {{#ktPropertyDescriptions}}
+   * {{{.}}}
+  {{/ktPropertyDescriptions}}
+  {{#ktNamedProperties}}
+   * The `{{property.name}}` property.
+  {{/ktNamedProperties}}
+  {{#ktPropertyExamples}}
    *
-   * Example: `{{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}`
-  {{/example}}
-  {{#vendorExtensions.decided.notedReadOnly}}
+   * Example: `{{{.}}}`
+  {{/ktPropertyExamples}}
+  {{#ktReadOnly}}
    *
    * This property is read-only.
-  {{/vendorExtensions.decided.notedReadOnly}}
-  {{#vendorExtensions.decided.notedWriteOnly}}
+  {{/ktReadOnly}}
+  {{#ktWriteOnly}}
    *
    * This property is write-only.
-  {{/vendorExtensions.decided.notedWriteOnly}}
-  {{#vendorExtensions.pluralExamples}}
+  {{/ktWriteOnly}}
+  {{#ktPluralExamples}}
    *
-   * Example "{{{summary}}}" — {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}; value: {{{value}}}
-  {{/vendorExtensions.pluralExamples}}
-  {{#vendorExtensions.decided.notedDeprecated}}
+   * Example "{{{example.summary}}}" — {{{text}}}; value: {{{example.value}}}
+  {{/ktPluralExamples}}
+  {{#ktDeprecatedProperty}}
    *
    * @deprecated This property is deprecated.
-  {{/vendorExtensions.decided.notedDeprecated}}
+  {{/ktDeprecatedProperty}}
    */
-  {{#vendorExtensions.decided.notedDeprecated}}
+  {{#ktDeprecatedProperty}}
   @Deprecated("This property is deprecated.")
-  {{/vendorExtensions.decided.notedDeprecated}}
-{{#vendorExtensions.decided}}
-  @SerialName("{{{wireLiteral}}}")
-{{#annotationLines}}
+  {{/ktDeprecatedProperty}}
+  @SerialName("{{{decided.wireLiteral}}}")
+{{#decided.annotationLines}}
   {{{.}}}
-{{/annotationLines}}
-{{#annotations.itemDeserializer}}
+{{/decided.annotationLines}}
+{{#ktItemDeserializers}}
   {{{.}}}
-{{/annotations.itemDeserializer}}
-{{^required}}
-{{#writesNull}}
-  {{{annotations.writesNull}}}
-{{/writesNull}}
-{{/required}}
-{{#required}}
-{{! A required property with a default is optional to the serializer, so it needs the mark too. }}
-{{#defaultText}}
-{{#writesNull}}
-  {{{annotations.writesNull}}}
-{{/writesNull}}
-{{/defaultText}}
-{{/required}}
-  {{#inherited}}override {{/inherited}}val {{name}}: {{{typeText}}}{{#defaultText}} = {{{.}}}{{/defaultText}}{{^defaultText}}{{^required}} = null{{/required}}{{/defaultText}},
-{{/vendorExtensions.decided}}
-{{/allVars}}
-{{#vendorExtensions.decided.openProperties}}
+{{/ktItemDeserializers}}
+{{#ktWritesNulls}}
+  {{{.}}}
+{{/ktWritesNulls}}
+  {{#ktOverrides}}override {{/ktOverrides}}val {{decided.name}}: {{{decided.typeText}}}{{#ktDefaults}} = {{{.}}}{{/ktDefaults}}{{#ktNullDefaults}} = null{{/ktNullDefaults}},
+{{/ktProperties}}
+{{#ktOpenProperties}}
   {{! The overflow bucket is a constructor parameter so that copy() carries it and
       a caller can supply it at construction. It is not serialized: the
       ObjectSerializer folds it into the wire form itself. }}
   @kotlinx.serialization.Transient
-  val additionalProperties: MutableMap<String, {{#vendorExtensions.decided.typedAdditionalProperties}}{{{vendorExtensions.decided.additionalPropertiesType}}}{{/vendorExtensions.decided.typedAdditionalProperties}}{{^vendorExtensions.decided.typedAdditionalProperties}}@Contextual Any?{{/vendorExtensions.decided.typedAdditionalProperties}}> = mutableMapOf(),
-{{/vendorExtensions.decided.openProperties}}
-){{#vendorExtensions.decided.parent}} : {{{.}}}{{/vendorExtensions.decided.parent}} {
-{{#vendorExtensions.decided.additionalNullable}}
+  val additionalProperties: MutableMap<String, {{{.}}}> = mutableMapOf(),
+{{/ktOpenProperties}}
+){{#ktParents}} : {{{.}}}{{/ktParents}} {
+{{#ktAdditionalNullable}}
 
   companion object {
     /** The value schema of the additional properties is nullable: the serializer keeps a null value. */
     const val ADDITIONAL_PROPERTIES_NULLABLE: Boolean = true
   }
-{{/vendorExtensions.decided.additionalNullable}}
-{{#vendorExtensions.decided.nestedEnums}}
-{{#int32Valued}}
+{{/ktAdditionalNullable}}
+{{#ktNestedEnums}}
+{{#ktInt32Enums}}
 
   @Serializable(with = {{typeName}}.Serializer::class)
   enum class {{typeName}}(val value: Int) {
-    {{#members}}
-    {{#doc}}
-    /** {{#lambda.kdoc}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.kdoc}} */
-    {{/doc}}
-    {{{name}}}({{{literal}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}
-    {{/members}}
+    {{#ktMembers}}
+    {{#ktMemberDocs}}
+    /** {{{member.docLine}}} */
+    {{/ktMemberDocs}}
+    {{{member.name}}}({{{member.literal}}}){{terminator}}
+    {{/ktMembers}}
 
     /** The wire value, so an enum interpolated into a string reads as it does on the wire. */
     override fun toString(): String = value.toString()
@@ -1025,17 +1012,17 @@ data class {{classname}}(
         fromValue(decoder.decodeInt())
     }
   }
-{{/int32Valued}}
-{{#int64Valued}}
+{{/ktInt32Enums}}
+{{#ktInt64Enums}}
 
   @Serializable(with = {{typeName}}.Serializer::class)
   enum class {{typeName}}(val value: Long) {
-    {{#members}}
-    {{#doc}}
-    /** {{#lambda.kdoc}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.kdoc}} */
-    {{/doc}}
-    {{{name}}}({{{literal}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}
-    {{/members}}
+    {{#ktMembers}}
+    {{#ktMemberDocs}}
+    /** {{{member.docLine}}} */
+    {{/ktMemberDocs}}
+    {{{member.name}}}({{{member.literal}}}){{terminator}}
+    {{/ktMembers}}
 
     /** The wire value, so an enum interpolated into a string reads as it does on the wire. */
     override fun toString(): String = value.toString()
@@ -1060,19 +1047,17 @@ data class {{classname}}(
         fromValue(decoder.decodeLong())
     }
   }
-{{/int64Valued}}
-{{^int32Valued}}
-{{^int64Valued}}
-{{^stringValued}}
+{{/ktInt64Enums}}
+{{#ktRawNestedEnums}}
 
   @Serializable(with = {{typeName}}.Serializer::class)
   enum class {{typeName}}(val value: {{{rawType}}}) {
-    {{#members}}
-    {{#doc}}
-    /** {{#lambda.kdoc}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.kdoc}} */
-    {{/doc}}
-    {{{name}}}({{{literal}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}
-    {{/members}}
+    {{#ktMembers}}
+    {{#ktMemberDocs}}
+    /** {{{member.docLine}}} */
+    {{/ktMemberDocs}}
+    {{{member.name}}}({{{member.literal}}}){{terminator}}
+    {{/ktMembers}}
 
     /** The wire value, so an enum interpolated into a string reads as it does on the wire. */
     override fun toString(): String = value.toString()
@@ -1097,18 +1082,18 @@ data class {{classname}}(
         fromValue(decoder.decodeSerializableValue(wire))
     }
   }
-{{/stringValued}}
-{{#stringValued}}
+{{/ktRawNestedEnums}}
+{{#ktStringNestedEnums}}
 
   @Serializable
   enum class {{typeName}}(val value: String) {
-    {{#members}}
-    {{#doc}}
-    /** {{#lambda.kdoc}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.kdoc}} */
-    {{/doc}}
-    @SerialName({{{literal}}})
-    {{{name}}}({{{literal}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}
-    {{/members}}
+    {{#ktMembers}}
+    {{#ktMemberDocs}}
+    /** {{{member.docLine}}} */
+    {{/ktMemberDocs}}
+    @SerialName({{{member.literal}}})
+    {{{member.name}}}({{{member.literal}}}){{terminator}}
+    {{/ktMembers}}
 
     /** The wire value, so an enum interpolated into a string reads as it does on the wire. */
     override fun toString(): String = value.toString()
@@ -1119,11 +1104,9 @@ data class {{classname}}(
           ?: throw IllegalArgumentException("Unexpected value '$value' for enum {{typeName}}")
     }
   }
-{{/stringValued}}
-{{/int64Valued}}
-{{/int32Valued}}
-{{/vendorExtensions.decided.nestedEnums}}
-{{#vendorExtensions.decided.writtenEquality}}
+{{/ktStringNestedEnums}}
+{{/ktNestedEnums}}
+{{#ktWrittenEquality}}
 
   /* Kotlin's synthesized data-class equals/hashCode compare Array and
    * ByteArray by reference identity (and List<ByteArray> bottoms out in
@@ -1137,269 +1120,37 @@ data class {{classname}}(
     if (this === other) return true
     if (other == null || this::class != other::class) return false
     other as {{classname}}
-{{#allVars}}
-{{#vendorExtensions.decided}}
-{{#equality.content}}
-{{#required}}
-{{^nullable}}
-    if (!{{name}}.contentEquals(other.{{name}})) return false
-{{/nullable}}
-{{/required}}
-{{^required}}
-    if ({{name}} != null) {
-      if (other.{{name}} == null) return false
-      if (!{{name}}.contentEquals(other.{{name}})) return false
-    } else if (other.{{name}} != null) {
-      return false
-    }
-{{/required}}
-{{#required}}
-{{#nullable}}
-    if ({{name}} != null) {
-      if (other.{{name}} == null) return false
-      if (!{{name}}.contentEquals(other.{{name}})) return false
-    } else if (other.{{name}} != null) {
-      return false
-    }
-{{/nullable}}
-{{/required}}
-{{/equality.content}}
-{{#equality.listContent}}
-{{#required}}
-{{^nullable}}
-    if ({{name}}.size != other.{{name}}.size) return false
-    if (!{{name}}.zip(other.{{name}}).all { (a, b) -> a.contentEquals(b) }) return false
-{{/nullable}}
-{{/required}}
-{{^required}}
-    if ({{name}} != null) {
-      if (other.{{name}} == null) return false
-      if ({{name}}.size != other.{{name}}.size) return false
-      if (!{{name}}.zip(other.{{name}}).all { (a, b) -> a.contentEquals(b) }) return false
-    } else if (other.{{name}} != null) {
-      return false
-    }
-{{/required}}
-{{#required}}
-{{#nullable}}
-    if ({{name}} != null) {
-      if (other.{{name}} == null) return false
-      if ({{name}}.size != other.{{name}}.size) return false
-      if (!{{name}}.zip(other.{{name}}).all { (a, b) -> a.contentEquals(b) }) return false
-    } else if (other.{{name}} != null) {
-      return false
-    }
-{{/nullable}}
-{{/required}}
-{{/equality.listContent}}
-{{#equality.mapContent}}
-{{#required}}
-{{^nullable}}
-    if ({{name}}.keys != other.{{name}}.keys) return false
-    if (!{{name}}.all { (k, v) -> v.contentEquals(other.{{name}}[k]) }) return false
-{{/nullable}}
-{{/required}}
-{{^required}}
-    if ({{name}} != null) {
-      if (other.{{name}} == null) return false
-      if ({{name}}.keys != other.{{name}}!!.keys) return false
-      if (!{{name}}.all { (k, v) -> v.contentEquals(other.{{name}}!![k]) }) return false
-    } else if (other.{{name}} != null) {
-      return false
-    }
-{{/required}}
-{{#required}}
-{{#nullable}}
-    if ({{name}} != null) {
-      if (other.{{name}} == null) return false
-      if ({{name}}.keys != other.{{name}}!!.keys) return false
-      if (!{{name}}.all { (k, v) -> v.contentEquals(other.{{name}}!![k]) }) return false
-    } else if (other.{{name}} != null) {
-      return false
-    }
-{{/nullable}}
-{{/required}}
-{{/equality.mapContent}}
-{{#equality.numeric}}
-{{#required}}
-{{^nullable}}
-    if ({{name}}.compareTo(other.{{name}}) != 0) return false
-{{/nullable}}
-{{/required}}
-{{^required}}
-    if ({{name}} != null) {
-      if (other.{{name}} == null) return false
-      if ({{name}}.compareTo(other.{{name}}) != 0) return false
-    } else if (other.{{name}} != null) {
-      return false
-    }
-{{/required}}
-{{#required}}
-{{#nullable}}
-    if ({{name}} != null) {
-      if (other.{{name}} == null) return false
-      if ({{name}}.compareTo(other.{{name}}) != 0) return false
-    } else if (other.{{name}} != null) {
-      return false
-    }
-{{/nullable}}
-{{/required}}
-{{/equality.numeric}}
-{{#equality.deep}}
-{{#required}}
-{{^nullable}}
-    if (!({{{equality.deepEquals}}})) return false
-{{/nullable}}
-{{#nullable}}
-    if ({{name}} == null) {
-      if (other.{{name}} != null) return false
-    } else if (other.{{name}} == null || !({{{equality.deepEquals}}})) {
-      return false
-    }
-{{/nullable}}
-{{/required}}
-{{^required}}
-    if ({{name}} == null) {
-      if (other.{{name}} != null) return false
-    } else if (other.{{name}} == null || !({{{equality.deepEquals}}})) {
-      return false
-    }
-{{/required}}
-{{/equality.deep}}
-{{^equality.custom}}
-{{#equality.valueBased}}
-    if ({{name}} == null) {
-      if (other.{{name}} != null) return false
-    } else if (!{{name}}.equals(other.{{name}})) {
-      return false
-    }
-{{/equality.valueBased}}
-{{^equality.valueBased}}
-    if ({{name}} != other.{{name}}) return false
-{{/equality.valueBased}}
-{{/equality.custom}}
-{{/vendorExtensions.decided}}
-{{/allVars}}
-{{#vendorExtensions.decided.openProperties}}
+{{#ktProperties}}
+{{>models/property_equals}}
+{{/ktProperties}}
+{{#ktPlainAdditionals}}
     // The additionalProperties overflow bucket is a @Transient property in the
     // class body, so Kotlin's synthesized data-class equals excludes it. Fold
     // it in here so two instances carrying different extra keys are unequal.
-{{#vendorExtensions.decided.additionalShape.bytes}}
+    if (additionalProperties != other.additionalProperties) return false
+{{/ktPlainAdditionals}}
+{{#ktByteAdditionals}}
+    // The additionalProperties overflow bucket is a @Transient property in the
+    // class body, so Kotlin's synthesized data-class equals excludes it. Fold
+    // it in here so two instances carrying different extra keys are unequal.
     // ByteArray values compare by content, not by reference.
     if (additionalProperties.keys != other.additionalProperties.keys) return false
     if (!additionalProperties.all { (k, v) -> v.contentEquals(other.additionalProperties[k]) }) return false
-{{/vendorExtensions.decided.additionalShape.bytes}}
-{{^vendorExtensions.decided.additionalShape.bytes}}
-    if (additionalProperties != other.additionalProperties) return false
-{{/vendorExtensions.decided.additionalShape.bytes}}
-{{/vendorExtensions.decided.openProperties}}
+{{/ktByteAdditionals}}
     return true
   }
 
   override fun hashCode(): Int {
     var result = 0
-{{#allVars}}
-{{#vendorExtensions.decided}}
-{{#equality.content}}
-{{#required}}
-{{^nullable}}
-    result = 31 * result + {{name}}.contentHashCode()
-{{/nullable}}
-{{/required}}
-{{^required}}
-    result = 31 * result + ({{name}}?.contentHashCode() ?: 0)
-{{/required}}
-{{#required}}
-{{#nullable}}
-    result = 31 * result + ({{name}}?.contentHashCode() ?: 0)
-{{/nullable}}
-{{/required}}
-{{/equality.content}}
-{{#equality.listContent}}
-{{#required}}
-{{^nullable}}
-    result = 31 * result + {{name}}.fold(0) { acc, e -> 31 * acc + e.contentHashCode() }
-{{/nullable}}
-{{/required}}
-{{^required}}
-    result = 31 * result + ({{name}}?.fold(0) { acc, e -> 31 * acc + e.contentHashCode() } ?: 0)
-{{/required}}
-{{#required}}
-{{#nullable}}
-    result = 31 * result + ({{name}}?.fold(0) { acc, e -> 31 * acc + e.contentHashCode() } ?: 0)
-{{/nullable}}
-{{/required}}
-{{/equality.listContent}}
-{{#equality.mapContent}}
-{{! XOR the per-entry hashes so the result does not depend on map order. }}
-{{#required}}
-{{^nullable}}
-    result = 31 * result + {{name}}.entries.fold(0) { acc, e -> acc xor (e.key.hashCode() * 31 + e.value.contentHashCode()) }
-{{/nullable}}
-{{/required}}
-{{^required}}
-    result = 31 * result + ({{name}}?.entries?.fold(0) { acc, e -> acc xor (e.key.hashCode() * 31 + e.value.contentHashCode()) } ?: 0)
-{{/required}}
-{{#required}}
-{{#nullable}}
-    result = 31 * result + ({{name}}?.entries?.fold(0) { acc, e -> acc xor (e.key.hashCode() * 31 + e.value.contentHashCode()) } ?: 0)
-{{/nullable}}
-{{/required}}
-{{/equality.mapContent}}
-{{#equality.numeric}}
-{{! stripTrailingZeros makes 1.5 and 1.50 hash alike, matching compareTo above. }}
-{{#required}}
-{{^nullable}}
-    result = 31 * result + {{name}}.stripTrailingZeros().hashCode()
-{{/nullable}}
-{{/required}}
-{{^required}}
-    result = 31 * result + ({{name}}?.stripTrailingZeros()?.hashCode() ?: 0)
-{{/required}}
-{{#required}}
-{{#nullable}}
-    result = 31 * result + ({{name}}?.stripTrailingZeros()?.hashCode() ?: 0)
-{{/nullable}}
-{{/required}}
-{{/equality.numeric}}
-{{#equality.deep}}
-{{#required}}
-{{^nullable}}
-    result = 31 * result + ({{{equality.deepHash}}})
-{{/nullable}}
-{{#nullable}}
-    result = 31 * result + ({{name}}?.let { {{{equality.deepHashIt}}} } ?: 0)
-{{/nullable}}
-{{/required}}
-{{^required}}
-    result = 31 * result + ({{name}}?.let { {{{equality.deepHashIt}}} } ?: 0)
-{{/required}}
-{{/equality.deep}}
-{{^equality.custom}}
-{{#required}}
-{{^nullable}}
-    result = 31 * result + {{name}}.hashCode()
-{{/nullable}}
-{{/required}}
-{{^required}}
-    result = 31 * result + ({{name}}?.hashCode() ?: 0)
-{{/required}}
-{{#required}}
-{{#nullable}}
-    result = 31 * result + ({{name}}?.hashCode() ?: 0)
-{{/nullable}}
-{{/required}}
-{{/equality.custom}}
-{{/vendorExtensions.decided}}
-{{/allVars}}
-{{#vendorExtensions.decided.openProperties}}
-{{#vendorExtensions.decided.additionalShape.bytes}}
-    result = 31 * result + additionalProperties.entries.sumOf { (k, v) -> k.hashCode() xor v.contentHashCode() }
-{{/vendorExtensions.decided.additionalShape.bytes}}
-{{^vendorExtensions.decided.additionalShape.bytes}}
+{{#ktProperties}}
+{{>models/property_hash}}
+{{/ktProperties}}
+{{#ktPlainAdditionals}}
     result = 31 * result + additionalProperties.hashCode()
-{{/vendorExtensions.decided.additionalShape.bytes}}
-{{/vendorExtensions.decided.openProperties}}
+{{/ktPlainAdditionals}}
+{{#ktByteAdditionals}}
+    result = 31 * result + additionalProperties.entries.sumOf { (k, v) -> k.hashCode() xor v.contentHashCode() }
+{{/ktByteAdditionals}}
     return result
   }
 
@@ -1411,14 +1162,12 @@ data class {{classname}}(
    * property prints as `***`. */
   override fun toString(): String =
     listOf(
-{{#allVars}}
-{{#vendorExtensions.decided}}
-      "{{name}}=" + {{#redacted}}"***"{{/redacted}}{{^redacted}}renderForToString({{name}}){{/redacted}},
-{{/vendorExtensions.decided}}
-{{/allVars}}
-{{#vendorExtensions.decided.openProperties}}
+{{#ktProperties}}
+      "{{decided.name}}=" + {{#ktRedacted}}"***"{{/ktRedacted}}{{#ktRendered}}renderForToString({{decided.name}}){{/ktRendered}},
+{{/ktProperties}}
+{{#ktOpenProperties}}
       "additionalProperties=" + renderForToString(additionalProperties),
-{{/vendorExtensions.decided.openProperties}}
+{{/ktOpenProperties}}
     ).joinToString(", ", "{{classname}}(", ")")
 
   private fun renderForToString(value: Any?): String =
@@ -1428,8 +1177,8 @@ data class {{classname}}(
       is Iterable<*> -> value.joinToString(", ", "[", "]") { renderForToString(it) }
       else -> value.toString()
     }
-{{/vendorExtensions.decided.writtenEquality}}
-{{#vendorExtensions.decided.positional}}
+{{/ktWrittenEquality}}
+{{#ktPositional}}
 
   /*
    * A prefixItems tuple is a JSON array of exactly {{vendorExtensions.decided.arity}} elements, read and written in
@@ -1448,11 +1197,9 @@ data class {{classname}}(
       jsonEncoder.encodeJsonElement(
         kotlinx.serialization.json.JsonArray(
           listOf(
-{{#allVars}}
-{{#vendorExtensions.decided}}
-            encodeItem<{{{typeText}}}>(jsonEncoder.json, value.{{name}}),
-{{/vendorExtensions.decided}}
-{{/allVars}}
+{{#ktProperties}}
+            encodeItem<{{{decided.typeText}}}>(jsonEncoder.json, value.{{decided.name}}),
+{{/ktProperties}}
           )))
     }
 
@@ -1468,11 +1215,9 @@ data class {{classname}}(
           "{{classname}} expects exactly {{vendorExtensions.decided.arity}} elements but received ${array.size}")
       }
       return {{classname}}(
-{{#allVars}}
-{{#vendorExtensions.decided}}
-        decodeItem<{{{typeText}}}>(jsonDecoder.json, array[{{vendorExtensions.decided.index}}]),
-{{/vendorExtensions.decided}}
-{{/allVars}}
+{{#ktProperties}}
+        decodeItem<{{{decided.typeText}}}>(jsonDecoder.json, array[{{decided.index}}]),
+{{/ktProperties}}
       )
     }
 
@@ -1488,11 +1233,7 @@ data class {{classname}}(
     ): T =
       json.decodeFromJsonElement(json.serializersModule.serializer(kotlin.reflect.typeOf<T>()), element) as T
   }
-{{/vendorExtensions.decided.positional}}
+{{/ktPositional}}
 }
-{{/vendorExtensions.decided.discriminatedBase}}
-{{/vendorExtensions.decided.inclusiveUnion}}
-{{/vendorExtensions.decided.exclusiveUnion}}
-{{/vendorExtensions.decided.enumeration}}
-{{/model}}
-{{/models}}
+{{/ktDataClasses}}
+{{/kotlinModels}}

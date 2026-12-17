@@ -1,5 +1,11 @@
 package io.github.mridang.codegen.generators.go;
 
+import com.samskivert.mustache.Escapers;
+import io.github.mridang.codegen.generators.OptionalBlock;
+import io.github.mridang.codegen.generators.files.DecidedClient;
+import io.github.mridang.codegen.generators.model.DocText;
+import io.github.mridang.codegen.generators.PresenceSyntax;
+import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.operation.MultipartFileParts;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
@@ -131,6 +137,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
      * clash with Go keywords and predeclared identifiers.
      */
     public BetterGoCodegen() {
+        declareImportFlags();
         outputFolder = Path.of("generated-code", "go").toString();
         embeddedTemplateDir = templateDir = "templates/go";
 
@@ -247,13 +254,15 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     @Override
     public void processOpts() {
         super.processOpts();
-
         packageName = getPropertyOrDefault("packageName", packageName);
         packageVersion = versionFromOptionOrSpec("packageVersion", packageVersion, io.github.mridang.codegen.generators.files.PackageVersions::isSemver);
         additionalProperties.put("packageName", packageName);
         additionalProperties.put("userAgentDefault", packageName + "/" + packageVersion + " (go)");
 
         additionalProperties.put("schemeAuthTests", schemeAuthTests);
+        additionalProperties.put(
+                "goHeader",
+                new GoFileHeader(additionalProperties, this::headerCommentText, text -> docText().comment(text)));
 
         /* Package metadata options: the README shows only the ones that were given. */
         final List<Map<String, String>> authorsList = new ArrayList<>();
@@ -294,32 +303,9 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                                                         fragment.execute()))));
 
         additionalProperties.put(
-                "goIdentPart",
-                (Mustache.Lambda)
-                        (fragment, writer) ->
-                                writer.write(fragment.execute().replaceAll("[^A-Za-z0-9]", "")));
-
-        additionalProperties.put(
                 "goStringLiteral",
                 (Mustache.Lambda)
                         (fragment, writer) -> writer.write(goStringBody(fragment.execute())));
-
-        additionalProperties.put(
-                "goLineComment",
-                (Mustache.Lambda)
-                        (fragment, writer) ->
-                                writer.write(fragment.execute().replaceAll("\r?\n", "\n// ")));
-
-        additionalProperties.put(
-                "goBlockComment",
-                (Mustache.Lambda)
-                        (fragment, writer) ->
-                                writer.write(fragment.execute().replace("*/", "*\\/")));
-
-        additionalProperties.put(
-                "goVarName",
-                (Mustache.Lambda)
-                        (fragment, writer) -> writer.write(goVarName(fragment.execute().trim())));
 
         setModelPackage("");
         setApiPackage("");
@@ -655,6 +641,39 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 ")"));
     }
 
+    /**
+     * Adds to the row of one Options parameter the lists the options template loops over.
+     *
+     * @param param the row, with its Go name, reader flag and enum already set
+     * @param required whether the parameter must be given
+     * @param doc how text is written in a comment
+     */
+    @SuppressWarnings("unchecked")
+    static void prepareOptionsParameter(final Map<String, Object> param, final boolean required,
+            final DocText doc) {
+        final boolean reader = isSet(param.get("isReader"));
+        param.put("goRequiredFields", OptionalBlock.when(required));
+        param.put("goPointerMarks", OptionalBlock.when(required && isSet(param.get("requiredNullable"))));
+        param.put("goReaderFields", OptionalBlock.when(!required && reader));
+        param.put("goPointerFields", OptionalBlock.when(!required && !reader));
+        final Object description = param.get("description");
+        param.put("goDescriptions", OptionalBlock.of(isSet(description) ? description : null));
+        param.put("goDeprecations", OptionalBlock.when(isSet(param.get("deprecated"))));
+        param.put("goDeprecationSeparators",
+                OptionalBlock.when(isSet(param.get("deprecated")) && isSet(description)));
+        final boolean enumerated = isSet(param.get("enumTypeName"));
+        param.put("goEnums", OptionalBlock.when(enumerated));
+        param.put("goStringEnums", OptionalBlock.when(enumerated && isSet(param.get("isStringEnum"))));
+        param.put("goIntegerEnums", OptionalBlock.when(enumerated && !isSet(param.get("isStringEnum"))));
+        final Object values = param.get("enumValues");
+        for (final Object value : values instanceof List ? (List<?>) values : List.of()) {
+            final Map<String, Object> constant = (Map<String, Object>) value;
+            final Object note = constant.get("enumDescription");
+            constant.put("goComments", OptionalBlock.of(isSet(note)
+                    ? doc.line(DocText.Unescape.DOUBLE_QUOTED.apply(String.valueOf(note))) : null));
+        }
+    }
+
     /** {@inheritDoc} */
     @Override
     protected boolean completeOptions(DecidedOptions options) {
@@ -694,7 +713,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                                 : className;
                 final String enumType = optionsBase + optionsFieldName(p.paramName);
                 final String enumBase = p.isInteger ? "int32" : p.isLong ? "int64" : "string";
-                final List<Map<String, String>> enumValues = new ArrayList<>();
+                final List<Map<String, Object>> enumValues = new ArrayList<>();
                 final Set<String> usedNames = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
                 for (final String value : p._enum) {
                     final Map<String, Object> declared = declaredEnumVar(p.allowableValues, value);
@@ -706,7 +725,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                     while (!usedNames.add(constName)) {
                         constName = constName + "2";
                     }
-                    final Map<String, String> constant = new LinkedHashMap<>();
+                    final Map<String, Object> constant = new LinkedHashMap<>();
                     constant.put("constName", constName);
                     constant.put(
                             "literal",
@@ -763,6 +782,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 /* The models package also holds helper types a parameter can print, such as Set. */
                 hasModelImport = true;
             }
+            prepareOptionsParameter(param, p.required, docText());
             /* A model the decided type names inside a map needs the dot-import too. */
             hasModelImport |= !decidedModels(p).isEmpty();
         }
@@ -938,6 +958,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         if (spec.isPrimary()) {
             credentialSchemes.add(credentialScheme);
         }
+        ctx.put("go", new GoSchemeView(ctx, modelDescriptor()::stringLiteral));
         return renderOptionsTemplate("auth/scheme_authenticator.mustache", ctx);
     }
 
@@ -1202,7 +1223,142 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         }
         final OperationsMap processed = super.postProcessOperationsWithModels(objs, allModels);
         markBinaryStreams(processed);
+        printOperationTexts(processed);
+        stampViews(processed);
         return processed;
+    }
+
+    /** Gives the api templates the prepared lists of the file, its operations and their parameters. */
+    @SuppressWarnings("unchecked")
+    private void stampViews(final OperationsMap objs) {
+        final Map<String, Object> operations = (Map<String, Object>) objs.get("operations");
+        if (operations == null) {
+            return;
+        }
+        objs.put("goFile", new GoApiFileView(objs, operations, docText()));
+        final Object typeDefs = operations.get("serverTypeDefs");
+        for (final Object typeDef : typeDefs instanceof List ? (List<?>) typeDefs : List.of()) {
+            prepareServerTypeDef((Map<String, Object>) typeDef, docText());
+        }
+        final List<CodegenOperation> ops = (List<CodegenOperation>) operations.get("operation");
+        if (ops == null) {
+            return;
+        }
+        final String terminator = isSet(additionalProperties.get("hasSseTerminator"))
+                ? Objects.toString(additionalProperties.get("sseTerminator"), "") : null;
+        for (final CodegenOperation op : ops) {
+            op.vendorExtensions.put("go", new GoOperationView(op, docText(), terminator));
+            for (final List<CodegenParameter> list : List.of(
+                    op.pathParams, op.queryParams, op.headerParams, op.cookieParams, op.formParams)) {
+                for (final CodegenParameter p : list) {
+                    p.vendorExtensions.put("go", new GoParameterView(p));
+                }
+            }
+        }
+    }
+
+    /**
+     * Adds to the variants and variables of one server type the lists the api template loops over.
+     *
+     * @param typeDef the server type, as the shared generator built it
+     * @param doc how text is written in a comment
+     */
+    @SuppressWarnings("unchecked")
+    static void prepareServerTypeDef(final Map<String, Object> typeDef, final DocText doc) {
+        for (final Map<String, Object> variant : (List<Map<String, Object>>) Objects.requireNonNull(typeDef.get("variants"))) {
+            variant.put("goDescriptionComments", OptionalBlock.of(isSet(variant.get("hasDescription"))
+                    ? doc.comment(Objects.toString(variant.get("description"), "")) : null));
+            final Object variables = variant.get("serverVariables");
+            for (final Object entry : variables instanceof List ? (List<?>) variables : List.of()) {
+                final Map<String, Object> variable = (Map<String, Object>) entry;
+                final boolean hasEnum = isSet(variable.get("hasEnumValues"));
+                variable.put("goEnums", OptionalBlock.when(hasEnum));
+                variable.put("goPlains", OptionalBlock.when(!hasEnum));
+                final String fallback = Objects.toString(variable.get("defaultValue"), "");
+                variable.put("goDefaults",
+                        OptionalBlock.of(fallback.isEmpty() ? null : goStringBody(fallback)));
+                final Object values = variable.get("enumValues");
+                for (final Object value : values instanceof List ? (List<?>) values : List.of()) {
+                    final Map<String, String> constant = (Map<String, String>) value;
+                    constant.put("goValueLiteral", goStringBody(Objects.toString(constant.get("value"), "")));
+                }
+            }
+        }
+    }
+
+    /** Stamps on every operation the Go text the api templates print for it, so they choose nothing. */
+    @SuppressWarnings("unchecked")
+    private void printOperationTexts(final OperationsMap objs) {
+        final Map<String, Object> operations = (Map<String, Object>) objs.get("operations");
+        if (operations == null) {
+            return;
+        }
+        final List<CodegenOperation> ops = (List<CodegenOperation>) operations.get("operation");
+        if (ops == null) {
+            return;
+        }
+        for (final CodegenOperation op : ops) {
+            final Object decorators = op.vendorExtensions.get("op");
+            op.vendorExtensions.putAll(operationTexts(op,
+                    decorators instanceof Map ? (Map<String, Object>) decorators : Map.of()));
+            stampParameterTexts(op);
+        }
+    }
+
+    /**
+     * The Go text of one operation, by the name a template prints it under.
+     *
+     * @param op the operation, with its return type final
+     * @param d the shared decisions about the operation
+     * @return the texts
+     */
+    static Map<String, Object> operationTexts(final CodegenOperation op, final Map<String, Object> d) {
+        final Map<String, Object> texts = new LinkedHashMap<>();
+                texts.put("goRecordSeparated", String.valueOf(isSet(d.get("streamRecordSeparated"))));
+        final String specId = op.operationIdOriginal == null || op.operationIdOriginal.isEmpty()
+                ? op.operationId : op.operationIdOriginal;
+        texts.put("goOperationIdLiteral", goStringBody(Objects.toString(specId, "")));
+        texts.put("goUrlTemplateLiteral", goStringBody(Objects.toString(op.path, "")));
+        texts.put("goMethodName", isSet(d.get("streamOnly"))
+                ? Objects.toString(d.get("streamMethodName"), "") : Objects.toString(op.operationId, ""));
+        return texts;
+    }
+
+    /**
+     * Stamps on every parameter the Go expressions the prelude of an operation prints for it.
+     *
+     * @param op the operation, with its parameters decided
+     */
+    static void stampParameterTexts(final CodegenOperation op) {
+        for (final List<CodegenParameter> list : List.of(op.pathParams, op.queryParams, op.formParams)) {
+            for (final CodegenParameter p : list) {
+                p.vendorExtensions.putAll(parameterTexts(p, decidedParameter(p)));
+            }
+        }
+    }
+
+    private static DecidedParameter decidedParameter(final CodegenParameter p) {
+        return Objects.requireNonNull((DecidedParameter) p.vendorExtensions.get("decided"), p.paramName);
+    }
+
+    /**
+     * The Go expressions that write one parameter into the request, by the name a template prints them under.
+     *
+     * @param p the parameter
+     * @param decided the shared decisions about it
+     * @return the texts
+     */
+    static Map<String, Object> parameterTexts(final CodegenParameter p, final DecidedParameter decided) {
+        final Map<String, Object> texts = new LinkedHashMap<>();
+        texts.put("goAllowReserved", String.valueOf(decided.allowReserved()));
+        texts.put("goFormAllowReserved", String.valueOf(decided.formAllowReserved()));
+        return texts;
+    }
+
+
+    /** Whether a decided value counts as set, the way a mustache section reads it. */
+    private static boolean isSet(@Nullable final Object value) {
+        return value != null && !Boolean.FALSE.equals(value) && !"".equals(value);
     }
 
     /**
@@ -1490,6 +1646,8 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
         for (final ModelsMap modelsMap : result.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
+                nameVariantVariables(modelMap);
+                stampModelViews(modelMap);
                 final Map<String, Object> extensions = modelMap.getModel().vendorExtensions;
                 final Object planned = extensions.get("libraryImportLines");
                 if (planned == null) {
@@ -1504,26 +1662,50 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 if (standard.isEmpty() && others.isEmpty()) {
                     continue;
                 }
-                final StringBuilder block = new StringBuilder();
-                standard.forEach(line -> block.append('\t').append(line).append('\n'));
-                final List<String> own = new ArrayList<>();
-                final List<String> external = new ArrayList<>();
-                for (final String line : others) {
-                    final String path = line.replace("\"", "");
-                    (path.equals(packageName) || path.startsWith(packageName + "/") ? own : external).add(line);
-                }
-                final List<String> rest = new ArrayList<>(own);
-                rest.addAll(external);
-                for (int i = 0; i < rest.size(); i++) {
-                    if (i > 0 || !standard.isEmpty()) {
-                        block.append('\n');
-                    }
-                    block.append('\t').append(rest.get(i)).append('\n');
-                }
-                extensions.put("importBlock", block.toString());
+                extensions.put("goImports", List.of(importGroups(standard, others, packageName)));
             }
         }
         return result;
+    }
+
+    /**
+     * The imports of one model file in the order gofmt lays them out: the standard library, then this
+     * module's own packages and the external ones, each of those after a blank line.
+     *
+     * @param standard the quoted standard library paths
+     * @param others the quoted paths of every other package
+     * @param packageName the import path of the SDK
+     * @return the standard lines, and the others with whether a blank line precedes each
+     */
+    static Map<String, Object> importGroups(final List<String> standard, final List<String> others,
+            final String packageName) {
+        final List<String> own = new ArrayList<>();
+        final List<String> external = new ArrayList<>();
+        for (final String line : others) {
+            final String path = line.replace("\"", "");
+            (path.equals(packageName) || path.startsWith(packageName + "/") ? own : external).add(line);
+        }
+        final List<String> rest = new ArrayList<>(own);
+        rest.addAll(external);
+        final List<Map<String, Object>> groups = new ArrayList<>();
+        for (int i = 0; i < rest.size(); i++) {
+            groups.add(Map.of("line", rest.get(i), "gaps", OptionalBlock.when(i > 0 || !standard.isEmpty())));
+        }
+        return Map.of("standard", standard, "groups", groups);
+    }
+
+    /** Gives the model template the prepared lists of a model and of each of its properties. */
+    private void stampModelViews(final ModelMap modelMap) {
+        final CodegenModel model = modelMap.getModel();
+        modelMap.put("goModels", List.of(model));
+        final Object decided = model.vendorExtensions.get("decided");
+        if (decided instanceof DecidedModel) {
+            model.vendorExtensions.put("goDecided", List.of(decided));
+            model.vendorExtensions.put("go", new GoModelView(model, (DecidedModel) decided, docText()));
+        }
+        for (final CodegenProperty property : model.vars) {
+            property.vendorExtensions.put("go", new GoModelView.Property(property, docText()));
+        }
     }
 
     /** A path whose first segment has no dot is standard library, unless this module owns it. */
@@ -1609,9 +1791,197 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
             CodegenOperation op, DecidedResponseHeaders headers, Map<String, Object> context) {
         context.put("packageName", "options");
         context.put("moduleName", packageName);
+        context.put("goHeaders", new GoResponseHeadersView(headers, docText()));
         return Map.of("api/response_headers.mustache", Path.of(
                 getOutputDir(), "pkg", "options",
                 NamingConvention.SNAKE_CASE.apply(headers.className()) + ".go").toString());
     }
 
+
+    /** Names the local variable that holds each variant of the union a model is, if it is one. */
+    private void nameVariantVariables(final ModelMap model) {
+        final Object view = model.getModel().vendorExtensions.get("decided");
+        if (view instanceof DecidedModel) {
+            for (final DecidedModel.Variant variant : ((DecidedModel) view).variants()) {
+                variant.localName(goVarName(variant.name()));
+            }
+        }
+    }
+
+
+    /** How a model writes the fields it masks, replaces and presets, by whether the field is a pointer. */
+    @Override
+    protected PresenceSyntax fieldSyntax() {
+        final String maskPointer = "\tif masked.%{name} != nil {\n\t\tmask := \"***\"\n"
+                + "\t\tmasked.%{name} = &mask\n\t}";
+        return new PresenceSyntax()
+                .form("mask", "required", "\tmasked.%{name} = \"***\"")
+                .form("mask", "nullable", maskPointer)
+                .form("mask", "optional", maskPointer)
+                .form("with", "required", "\to.%{name} = value")
+                .form("with", "nullable", "\to.%{name} = &value")
+                .form("with", "optional", "\to.%{name} = &value")
+                .form("preset", "required", "\t\t%{name}: default%{name},")
+                .form("preset", "nullable", "\t\t%{name}: &default%{name},")
+                .form("preset", "optional", "\t\t%{name}: &default%{name},");
+    }
+
+
+    /** {@inheritDoc} */
+    @Override
+    public Map<String, Object> postProcessSupportingFileData(final Map<String, Object> objs) {
+        final Map<String, Object> data = super.postProcessSupportingFileData(objs);
+        final Object servers = additionalProperties.get("serverConfigs");
+        for (final Object server : servers instanceof List ? (List<?>) servers : List.of()) {
+            @SuppressWarnings("unchecked")
+            final Map<String, Object> row = (Map<String, Object>) server;
+            row.putAll(serverTexts(row));
+            row.put("goDescriptions", serverDescriptions(row));
+        }
+        data.put("goClient", new GoClientView(data, docText(), BetterGoCodegen::goStringBody));
+        data.put("goDocs", new GoDocsView(data, docText()));
+        data.put("goSchemeTests", new GoSchemeTestsView(data, modelDescriptor()::stringLiteral));
+        return data;
+    }
+
+    /** The description of a server as a block comment prints it, when the server has one. */
+    static List<String> serverDescriptions(final Map<String, Object> server) {
+        return OptionalBlock.of(GoOperationView.set(server.get("serverDescription"))
+                ? ((DecidedClient.Row) Objects.requireNonNull(server.get("decided"))).rowDescriptionBlockComment()
+                : null);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String renderOptionsTemplate(final String templateName, final Map<String, Object> context) {
+        if (templateName.equals(errorSchemaTemplate())) {
+            context.putAll(GoClientView.schemaError(context));
+        }
+        return super.renderOptionsTemplate(templateName, context);
+    }
+
+    /** The variables of a server as the servers template loops over them, when the server declares any. */
+    static List<Map<String, Object>> serverVariableBlocks(@Nullable final Object declared) {
+        if (!(declared instanceof List)) {
+            return List.of();
+        }
+        final List<Map<String, Object>> variables = new ArrayList<>();
+        for (final Object entry : (List<?>) declared) {
+            final Map<?, ?> variable = (Map<?, ?>) entry;
+            final Object enumValues = variable.get("varEnumValues");
+            final List<Map<String, Object>> enums = new ArrayList<>();
+            if (enumValues instanceof List) {
+                final List<Map<String, Object>> values = new ArrayList<>();
+                final List<?> members = (List<?>) enumValues;
+                for (int i = 0; i < members.size(); i++) {
+                    values.add(Map.of("value", goStringBody(String.valueOf(members.get(i))),
+                            "separator", i + 1 < members.size() ? ", " : ""));
+                }
+                enums.add(Map.of("values", values));
+            }
+            variables.add(Map.of(
+                    "nameLiteral", goStringBody(Objects.toString(variable.get("varName"), "")),
+                    "defaultLiteral", goStringBody(Objects.toString(variable.get("varDefault"), "")),
+                    "descriptionLiteral", goStringBody(Objects.toString(variable.get("varDescription"), "")),
+                    "enums", enums, "open", OptionalBlock.when(enums.isEmpty())));
+        }
+        return List.of(Map.of("variables", variables));
+    }
+
+    /**
+     * The Go text of one declared server, by the name the servers template prints it under.
+     *
+     * @param server the server as the shared generator describes it
+     * @return the literal bodies of its name, URL and description, and the map of its variables
+     */
+    static Map<String, Object> serverTexts(final Map<String, Object> server) {
+        final Map<String, Object> texts = new LinkedHashMap<>();
+        texts.put("goNameLiteral", goStringBody(Objects.toString(server.get("serverName"), "")));
+        texts.put("goUrlLiteral", goStringBody(Objects.toString(server.get("serverUrl"), "")));
+        texts.put("goDescriptionLiteral", goStringBody(Objects.toString(server.get("serverDescription"), "")));
+        texts.put("goBrace", "{");
+        texts.put("goVariableBlocks", serverVariableBlocks(server.get("serverVariables")));
+        return texts;
+    }
+
+
+    /** How the constraint validator of the language is written. */
+    @Override
+    protected io.github.mridang.codegen.generators.ConstraintSyntax constraintSyntax() {
+        return io.github.mridang.codegen.generators.ConstraintSyntax.declare()
+                .rule("checkOpen", "minLength", "constraintMinLength")
+                .rule("checkOpen", "maxLength", "constraintMaxLength")
+                .rule("checkOpen", "pattern", "constraintPattern")
+                .rule("checkOpen", "minimum", "constraintMinimum")
+                .rule("checkOpen", "maximum", "constraintMaximum")
+                .rule("checkOpen", "exclusiveMinimum", "constraintExclusiveMinimum")
+                .rule("checkOpen", "exclusiveMaximum", "constraintExclusiveMaximum")
+                .rule("checkOpen", "multipleOf", "constraintMultipleOf")
+                .rule("checkOpen", "minItems", "constraintMinItems")
+                .rule("checkOpen", "maxItems", "constraintMaxItems")
+                .rule("checkOpen", "minProperties", "constraintMinProperties")
+                .rule("checkOpen", "maxProperties", "constraintMaxProperties")
+                .rule("checkOperand", "pattern", "pattern: %{literal}")
+                .rule("checkOperand", "", "limit: %{limit}")
+                .literal(pattern -> "\"" + goStringBody(pattern) + "\"");
+    }
+
+
+    /** Declares the packages a generated file imports when the matching flag of the file is set, in order. */
+    private void declareImportFlags() {
+        final Map<String, String> standard = new LinkedHashMap<>();
+        standard.put("hasIntEnum", "strconv");
+        standard.put("hasIoImport", "io");
+        standard.put("hasNetipImport", "net/netip");
+        standard.put("hasStringsImport", "strings");
+        standard.put("hasTimeImport", "time");
+        additionalProperties.put("standardImportFlags", standard);
+        final Map<String, String> own = new LinkedHashMap<>();
+        own.put("hasModelImport", "models");
+        own.put("hasModelsImport", "models");
+        own.put("hasBodySourceImport", "internal/bodysource");
+        additionalProperties.put("ownImportFlags", own);
+        final Map<String, String> external = new LinkedHashMap<>();
+        external.put("hasUuidImport", "github.com/google/uuid");
+        external.put("hasCivilImport", "cloud.google.com/go/civil");
+        external.put("hasDecimalImport", "github.com/shopspring/decimal");
+        additionalProperties.put("externalImportFlags", external);
+    }
+
+
+    /** {@inheritDoc} */
+    @Override
+    protected String docProseText(final String text) {
+        return text.replaceAll("\r?\n", "\n// ");
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String docBlockText(final String text) {
+        return docProseText(text);
+    }
+
+
+    /** How this language writes the arguments of an operation's signature. */
+    @Override
+    protected io.github.mridang.codegen.generators.operation.ArgumentSyntax argumentSyntax() {
+        return new io.github.mridang.codegen.generators.operation.ArgumentSyntax()
+                .form("parameter", "path", "%{name} %{type}")
+                .form("parameter", "body", "%{name} %{type}")
+                .form("parameter", "body?", "%{name} *%{type}")
+                .form("parameter", "options", "options *opts.%{type}")
+                .form("parameter", "server", "server %{type}")
+                .form("nilArgument", "*", "")
+                .form("nilArgument", "options", "nil")
+                .form("nilArgument", "server", "nil")
+                .form("pageArgument", "*", "%{name}")
+                .form("pageArgument", "options", "&page")
+                .form("pageBase", "*", "")
+                .form("pageBase", "options",
+                        "\tvar base opts.%{type}\n\tif options != nil {\n\t\tbase = *options\n\t}\n")
+                .form("pageDoc", "*", "")
+                .form("pageDoc", "options",
+                        "// param options: Options for query, header, form, and cookie parameters;"
+                                + " they are repeated on every page.\n");
+    }
 }

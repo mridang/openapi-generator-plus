@@ -8,18 +8,14 @@ use crate::auth::{BearerAuthenticator, TokenProvider};
 use crate::errors::configuration_exception::ConfigurationException;
 use crate::auth::Authenticator;
 use crate::configuration::ConfigurationBuilder;
-{{#decided.clientHasSecuritySchemeEnvVars}}
+{{#rustClient.environmentCredentials}}
 use crate::credentials::Credentials;
-{{/decided.clientHasSecuritySchemeEnvVars}}
+{{/rustClient.environmentCredentials}}
 use crate::default_api_client::DefaultApiClient;
 use crate::transport_options::TransportOptions;
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#rustClient.groups}}
 use crate::api::{{classname}};
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/rustClient.groups}}
 
 /// The value of the environment variable `variable`, or `None` when it is unset or empty.
 fn from_environment(variable: &str) -> Option<String> {
@@ -62,14 +58,10 @@ fn resolve_host(host: Option<&str>) -> Result<String, ConfigurationException> {
 /// let client = {{clientClassName}}::new(authenticator, Some(transport));
 /// ```
 pub struct {{clientClassName}} {
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#rustClient.groups}}
     /// API operations for the {{classname}} group.
     pub {{clientPropertyName}}: {{classname}},
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/rustClient.groups}}
     /* The transport the facade was built around. Closing the facade closes
      * the SDK-built HTTP stack; a caller-supplied reqwest::Client is never
      * shut down (the wrapper only stops sending through it). */
@@ -92,7 +84,7 @@ impl {{clientClassName}} {
         Self::from_api_client(authenticator, api_client)
     }
 
-{{#decided.clientHasSecuritySchemeEnvVars}}
+{{#rustClient.environmentCredentials}}
     /// Creates a client that holds one optional credential per security scheme.
     ///
     /// Each operation uses the credential of the first scheme its specification
@@ -110,18 +102,14 @@ impl {{clientClassName}} {
         let by_scheme = credentials.by_scheme();
         Self {
             api_client: api_client.clone(),
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#rustClient.groups}}
             {{clientPropertyName}}: {{classname}}::new(api_client.clone(), config.clone(), None)
                 .with_scheme_authenticators(by_scheme.clone()),
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/rustClient.groups}}
         }
     }
 
-{{/decided.clientHasSecuritySchemeEnvVars}}
+{{/rustClient.environmentCredentials}}
     /// Wires the API groups to an already-built [`ApiClient`].
     fn from_api_client(
         mut authenticator: Box<dyn Authenticator>,
@@ -139,13 +127,9 @@ impl {{clientClassName}} {
 
         Self {
             api_client: api_client.clone(),
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#rustClient.groups}}
             {{clientPropertyName}}: {{classname}}::new(api_client.clone(), config.clone(), Some(authenticator.clone())),
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/rustClient.groups}}
         }
     }
 
@@ -178,13 +162,9 @@ impl {{clientClassName}} {
     /// status or the error afterwards. It also runs when the transport was
     /// supplied with [`Self::with_http_client`].
     pub fn with_call_hook(mut self, hook: Arc<dyn CallHook>) -> Self {
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#rustClient.groups}}
         self.{{clientPropertyName}} = self.{{clientPropertyName}}.with_call_hook(hook.clone());
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/rustClient.groups}}
         self
     }
 
@@ -275,23 +255,15 @@ impl {{clientClassName}} {
 /// hand-written fake client in your own tests; a fake client built from fake groups opens no
 /// connection, and closing it does nothing.
 pub trait {{clientClassName}}Trait {
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#rustClient.groups}}
     /// The type of the {{classname}} group.
     type {{clientAccessorSuffix}}: crate::api::{{classname}}Trait;
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{/rustClient.groups}}
+{{#rustClient.groups}}
 
     /// API operations for the {{classname}} group.
     fn {{clientPropertyName}}(&self) -> &Self::{{clientAccessorSuffix}};
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/rustClient.groups}}
 
     /// Closes the client; a fake client has nothing to release.
     fn close(&self);
@@ -301,23 +273,15 @@ pub trait {{clientClassName}}Trait {
 }
 
 impl {{clientClassName}}Trait for {{clientClassName}} {
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#rustClient.groups}}
     type {{clientAccessorSuffix}} = {{classname}};
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{/rustClient.groups}}
+{{#rustClient.groups}}
 
     fn {{clientPropertyName}}(&self) -> &Self::{{clientAccessorSuffix}} {
         &self.{{clientPropertyName}}
     }
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/rustClient.groups}}
 
     fn close(&self) {
         {{clientClassName}}::close(self);

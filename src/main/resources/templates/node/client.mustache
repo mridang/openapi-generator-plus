@@ -9,14 +9,10 @@ import { Configuration } from './configuration{{importFileExtension}}';
 import { DefaultApiClient } from '#transport';
 import { TransportOptions } from './transport-options{{importFileExtension}}';
 import { systemClock, type Clock } from './clock{{importFileExtension}}';
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
-import { {{classname}} } from './api/{{classFilename}}{{importFileExtension}}';
-import type { {{classname}}Interface } from './api/{{classFilename}}{{importFileExtension}}';
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{#apiInfo.apis}}
+import { {{operations.classname}} } from './api/{{operations.classFilename}}{{importFileExtension}}';
+import type { {{operations.classname}}Interface } from './api/{{operations.classFilename}}{{importFileExtension}}';
+{{/apiInfo.apis}}
 
 /**
  * Client-level options for {{clientClassName}}.
@@ -81,14 +77,10 @@ function isAuthenticator(value: Authenticator | {{clientClassName}}Credentials):
  * nothing.
  */
 export interface {{clientClassName}}Interface {
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
-  /** API operations for the {{classname}} group. */
-  readonly {{clientPropertyName}}: {{classname}}Interface;
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{#apiInfo.apis}}
+  /** API operations for the {{operations.classname}} group. */
+  readonly {{operations.clientPropertyName}}: {{operations.classname}}Interface;
+{{/apiInfo.apis}}
   /** Closes the client; a fake client has nothing to release. */
   close(): Promise<void>;
 }
@@ -110,7 +102,7 @@ export interface {{clientClassName}}Interface {
  * const client = new {{clientClassName}}(authenticator);
  *
  * // One credential per security scheme, named after the scheme
- * const bySchemes = new {{clientClassName}}({ {{#decided.clientClientSchemes}}{{#-first}}{{{paramName}}}: schemeAuthenticator{{/-first}}{{/decided.clientClientSchemes}}{{^decided.clientHasClientSchemes}}authenticator{{/decided.clientHasClientSchemes}} });
+ * const bySchemes = new {{clientClassName}}({ {{#firstClientSchemes}}{{{paramName}}}: schemeAuthenticator{{/firstClientSchemes}}{{#noClientSchemeBlocks}}authenticator{{/noClientSchemeBlocks}} });
  *
  * // Custom transport (proxy, timeouts, etc.)
  * const transport = TransportOptions.builder()
@@ -133,14 +125,10 @@ export interface {{clientClassName}}Interface {
 export class {{clientClassName}} implements {{clientClassName}}Interface {
   private readonly ownedClient: DefaultApiClient;
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
-  /** API operations for the {{classname}} group. */
-  public readonly {{clientPropertyName}}: {{classname}};
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{#apiInfo.apis}}
+  /** API operations for the {{operations.classname}} group. */
+  public readonly {{operations.clientPropertyName}}: {{operations.classname}};
+{{/apiInfo.apis}}
 
   /**
    * Creates a new client with the given authenticator and default transport settings.
@@ -246,13 +234,9 @@ export class {{clientClassName}} implements {{clientClassName}}Interface {
       .baseUrl(host.getHost())
       .callHook(clientOptions?.callHook)
       .build();
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
-    this.{{clientPropertyName}} = new {{classname}}(apiClient, config, authenticator, schemes);
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{#apiInfo.apis}}
+    this.{{operations.clientPropertyName}} = new {{operations.classname}}(apiClient, config, authenticator, schemes);
+{{/apiInfo.apis}}
   }
 
   /**

@@ -7,21 +7,19 @@ if (token == null) {
   throw StateError('{{envTokenVariable}} is not set');
 }
 final client = {{clientClassName}}.withToken(host: host, accessToken: token);
-{{#decided.clientHasExampleOperation}}
-{{#decided.clientExampleOperation}}
+{{#dartExampleCalls}}
 try {
-{{#vendorExtensions.decided.opReturns}}
-  final result = await client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{operationId}}({{#vendorExtensions.decided.opSignatureArgs}}null{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSignatureArgs}});
+{{#returning}}
+  final result = await client.{{property}}.{{operationId}}({{#nulls}}null{{.}}{{/nulls}});
   print(result);
-{{/vendorExtensions.decided.opReturns}}
-{{^vendorExtensions.decided.opReturns}}
-  await client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{operationId}}({{#vendorExtensions.decided.opSignatureArgs}}null{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSignatureArgs}});
-{{/vendorExtensions.decided.opReturns}}
+{{/returning}}
+{{#silent}}
+  await client.{{property}}.{{operationId}}({{#nulls}}null{{.}}{{/nulls}});
+{{/silent}}
 } finally {
   client.close();
 }
-{{/decided.clientExampleOperation}}
-{{/decided.clientHasExampleOperation}}
-{{^decided.clientHasExampleOperation}}
+{{/dartExampleCalls}}
+{{#dartNoExample}}
 client.close();
-{{/decided.clientHasExampleOperation}}
+{{/dartNoExample}}

@@ -21,29 +21,29 @@ namespace {{invokerPackage}};
  */
 final class Servers
 {
-{{#decided.clientServerConfigs}}
+{{#phpSupport.servers}}
     /**
-     * Server {{serverIndex}}: {{#lambda.phpdocDescription}}{{{serverUrl}}}{{/lambda.phpdocDescription}}{{#serverDescription}}
+     * Server {{index}}: {{{urlDoc}}}{{#descriptionDocs}}
      *
-     * {{#lambda.phpdocDescription}}{{{serverDescription}}}{{/lambda.phpdocDescription}}{{/serverDescription}}
+     * {{{.}}}{{/descriptionDocs}}
      */
-    public static function server{{serverIndex}}(): ServerConfiguration
+    public static function server{{index}}(): ServerConfiguration
     {
         return new ServerConfiguration(
-            urlTemplate: '{{#lambda.phpSingleQuoted}}{{{serverUrl}}}{{/lambda.phpSingleQuoted}}',
-            description: {{#serverDescription}}'{{#lambda.phpSingleQuoted}}{{{serverDescription}}}{{/lambda.phpSingleQuoted}}'{{/serverDescription}}{{^serverDescription}}null{{/serverDescription}},
-            variables: {{#hasVariables}}[
-{{#serverVariables}}                '{{#lambda.phpSingleQuoted}}{{{varName}}}{{/lambda.phpSingleQuoted}}' => new ServerVariable(
-                    defaultValue: '{{#lambda.phpSingleQuoted}}{{{varDefault}}}{{/lambda.phpSingleQuoted}}',
-                    description: {{#varDescription}}'{{#lambda.phpSingleQuoted}}{{{varDescription}}}{{/lambda.phpSingleQuoted}}'{{/varDescription}}{{^varDescription}}null{{/varDescription}},
-                    enumValues: {{#hasEnumValues}}[{{#varEnumValues}}'{{#lambda.phpSingleQuoted}}{{{.}}}{{/lambda.phpSingleQuoted}}'{{^-last}}, {{/-last}}{{/varEnumValues}}]{{/hasEnumValues}}{{^hasEnumValues}}[]{{/hasEnumValues}},
+            urlTemplate: '{{{urlLiteral}}}',
+            description: {{#descriptions}}'{{{.}}}'{{/descriptions}}{{#noDescriptions}}null{{/noDescriptions}},
+            variables: {{#variableSets}}[
+{{#variables}}                '{{{nameLiteral}}}' => new ServerVariable(
+                    defaultValue: '{{{defaultLiteral}}}',
+                    description: {{#descriptions}}'{{{.}}}'{{/descriptions}}{{#noDescriptions}}null{{/noDescriptions}},
+                    enumValues: {{#enums}}[{{#values}}'{{{literal}}}'{{separator}}{{/values}}]{{/enums}}{{#noEnums}}[]{{/noEnums}},
                 ),
-{{/serverVariables}}            ]{{/hasVariables}}{{^hasVariables}}[]{{/hasVariables}},
-            name: {{#serverName}}'{{#lambda.phpSingleQuoted}}{{{serverName}}}{{/lambda.phpSingleQuoted}}'{{/serverName}}{{^serverName}}null{{/serverName}},
+{{/variables}}            ]{{/variableSets}}{{#noVariables}}[]{{/noVariables}},
+            name: {{#names}}'{{{.}}}'{{/names}}{{#noNames}}null{{/noNames}},
         );
     }
 
-{{/decided.clientServerConfigs}}
+{{/phpSupport.servers}}
     /**
      * Return all server configurations in declaration order.
      *
@@ -52,8 +52,8 @@ final class Servers
     public static function all(): array
     {
         return [
-{{#decided.clientServerConfigs}}            self::server{{serverIndex}}(),
-{{/decided.clientServerConfigs}}        ];
+{{#phpSupport.servers}}            self::server{{index}}(),
+{{/phpSupport.servers}}        ];
     }
 
     /**

@@ -1,20 +1,11 @@
-{{#decided.clientHasExampleOperation}}
-{{#decided.clientExampleOperation}}
+{{#kotlinClient.examples}}
 ```kotlin file
 import {{invokerPackage}}.{{clientClassName}}
-{{#vendorExtensions.decidedCall.callSignatureNoServer}}
-{{#argOptions}}
-import {{apiPackage}}.options.{{{dataType}}}
-{{/argOptions}}
-{{/vendorExtensions.decidedCall.callSignatureNoServer}}
-
-suspend fun {{operationId}}WithOptions(client: {{clientClassName}}) {
-{{#vendorExtensions.decidedCall.callSignatureNoServer}}
-{{#argOptions}}
-    client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{operationId}}(options = {{{dataType}}}(timeout = 2_000, maxRetries = 0))
-{{/argOptions}}
-{{/vendorExtensions.decidedCall.callSignatureNoServer}}
+{{#arguments}}{{{argument.decidedSlot.slotText.optionsImport}}}{{/arguments}}
+suspend fun {{operation.operationId}}WithOptions(client: {{clientClassName}}) {
+{{#options}}
+    client.{{property}}.{{operation.operationId}}(options = {{{dataType}}}(timeout = 2_000, maxRetries = 0))
+{{/options}}
 }
 ```
-{{/decided.clientExampleOperation}}
-{{/decided.clientHasExampleOperation}}
+{{/kotlinClient.examples}}

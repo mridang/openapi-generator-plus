@@ -1,279 +1,83 @@
-{{#vendorExtensions.decidedCall.callHasOptions}}
-        val callTimeout: Long? = options{{^vendorExtensions.decidedCall.callOptionsRequired}}?{{/vendorExtensions.decidedCall.callOptionsRequired}}.timeout
-        val callHeaders: Map<String, String>? = options{{^vendorExtensions.decidedCall.callOptionsRequired}}?{{/vendorExtensions.decidedCall.callOptionsRequired}}.headers
-        val callMaxRetries: Int? = options{{^vendorExtensions.decidedCall.callOptionsRequired}}?{{/vendorExtensions.decidedCall.callOptionsRequired}}.maxRetries
-        val callRawQuery: String? = options{{^vendorExtensions.decidedCall.callOptionsRequired}}?{{/vendorExtensions.decidedCall.callOptionsRequired}}.rawQuery
-{{/vendorExtensions.decidedCall.callHasOptions}}
-{{^vendorExtensions.decidedCall.callHasOptions}}
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-{{/vendorExtensions.decidedCall.callHasOptions}}
-{{#pathParams}}
-{{#required}}
-        requireNotNull({{paramName}}) {
-            "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
+        val callTimeout: Long? = options{{{vendorExtensions.kotlinOptionsAccess}}}timeout
+        val callHeaders: Map<String, String>? = options{{{vendorExtensions.kotlinOptionsAccess}}}headers
+        val callMaxRetries: Int? = options{{{vendorExtensions.kotlinOptionsAccess}}}maxRetries
+        val callRawQuery: String? = options{{{vendorExtensions.kotlinOptionsAccess}}}rawQuery
+{{! Query, header, form and cookie params live in options. A required one fails loud when
+    absent rather than being silently dropped by the null guards below. }}
+{{#vendorExtensions.ktRequest.checks}}
+{{#present}}
+        requireNotNull({{owner}}{{name}}) {
+            "Missing the required parameter '{{name}}' when calling {{{call}}}"
         }
-{{#vendorExtensions.decided.stringTyped}}
-        require({{paramName}}.isNotEmpty()) {
-            "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
+{{/present}}
+{{#nonEmpty}}
+        require({{owner}}{{name}}.isNotEmpty()) {
+            "Missing the required parameter '{{name}}' when calling {{{call}}}"
         }
-{{/vendorExtensions.decided.stringTyped}}
-{{/required}}
-{{/pathParams}}
-{{#vendorExtensions.decidedCall.callBody}}
-{{#required}}
-        requireNotNull({{paramName}}) {
-            "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
+{{/nonEmpty}}
+{{#nonEmptyIfSet}}
+        require(options.{{name}}?.isNotEmpty() != false) {
+            "Missing the required parameter '{{name}}' when calling {{{call}}}"
         }
-{{/required}}
-{{/vendorExtensions.decidedCall.callBody}}
-{{! required-nested-param-validation: query/header/form/cookie params live in
-    options. A REQUIRED one must fail loud when absent rather than be silently
-    dropped by the `!= null` guards below — mirrors the path/body checks. }}
-{{#queryParams}}
-{{#required}}
-{{#vendorExtensions.decided.queryRequiredNullable}}
-{{#vendorExtensions.decided.stringTyped}}
-        require(options.{{paramName}}?.isNotEmpty() != false) {
-            "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
-        }
-{{/vendorExtensions.decided.stringTyped}}
-{{/vendorExtensions.decided.queryRequiredNullable}}
-{{^vendorExtensions.decided.queryRequiredNullable}}
-        requireNotNull(options.{{paramName}}) {
-            "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
-        }
-{{#vendorExtensions.decided.stringTyped}}
-        require(options.{{paramName}}.isNotEmpty()) {
-            "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
-        }
-{{/vendorExtensions.decided.stringTyped}}
-{{/vendorExtensions.decided.queryRequiredNullable}}
-{{/required}}
-{{/queryParams}}
-{{#headerParams}}
-{{#required}}
-        requireNotNull(options.{{paramName}}) {
-            "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
-        }
-{{#vendorExtensions.decided.stringTyped}}
-        require(options.{{paramName}}.isNotEmpty()) {
-            "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
-        }
-{{/vendorExtensions.decided.stringTyped}}
-{{/required}}
-{{/headerParams}}
-{{#formParams}}
-{{#required}}
-        requireNotNull(options.{{paramName}}) {
-            "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
-        }
-{{#vendorExtensions.decided.stringTyped}}
-        require(options.{{paramName}}.isNotEmpty()) {
-            "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
-        }
-{{/vendorExtensions.decided.stringTyped}}
-{{/required}}
-{{/formParams}}
-{{#cookieParams}}
-{{#required}}
-        requireNotNull(options.{{paramName}}) {
-            "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
-        }
-{{#vendorExtensions.decided.stringTyped}}
-        require(options.{{paramName}}.isNotEmpty()) {
-            "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
-        }
-{{/vendorExtensions.decided.stringTyped}}
-{{/required}}
-{{/cookieParams}}
-        var path{{^pathParams}} = "{{{path}}}"{{/pathParams}}{{#pathParams}}{{#-first}} =
-                "{{{path}}}"{{/-first}}
+{{/nonEmptyIfSet}}
+{{/vendorExtensions.ktRequest.checks}}
+        var path{{#vendorExtensions.ktRequest.fixedPaths}} = "{{{path}}}"{{/vendorExtensions.ktRequest.fixedPaths}}{{#vendorExtensions.ktRequest.templatedPaths}} =
+                "{{{path}}}"{{/vendorExtensions.ktRequest.templatedPaths}}{{#vendorExtensions.ktRequest.paths}}
                         .replace(
-                                "{" + "{{{vendorExtensions.wireLiteral}}}" + "}",
-                                {{#vendorExtensions.decided.pathAllowReserved}}ValueSerializer.allowReservedInPath({{/vendorExtensions.decided.pathAllowReserved}}{{#vendorExtensions.decided.queryContent}}ValueSerializer.serializeContent("{{{vendorExtensions.wireLiteral}}}", {{{paramName}}}, "path") as String{{/vendorExtensions.decided.queryContent}}{{^vendorExtensions.decided.queryContent}}ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", {{{paramName}}}, "path", "{{{dataType}}}", null, "{{style}}", {{isExplode}}) as String{{/vendorExtensions.decided.queryContent}}{{#vendorExtensions.decided.pathAllowReserved}}){{/vendorExtensions.decided.pathAllowReserved}}){{/pathParams}}{{#pathParams}}{{#-last}}{{/-last}}{{/pathParams}}
-{{#servers}}
-{{#-first}}
+                                "{" + "{{{wire}}}" + "}",
+                                {{#reserved}}ValueSerializer.allowReservedInPath({{/reserved}}{{#content}}ValueSerializer.serializeContent("{{{wire}}}", {{name}}, "path") as String{{/content}}{{#styled}}ValueSerializer.serializeStyled("{{{wire}}}", {{name}}, "path", "{{{dataType}}}", null, "{{{style}}}", {{explode}}) as String{{/styled}}{{#reserved}}){{/reserved}}){{/vendorExtensions.ktRequest.paths}}
+{{#vendorExtensions.kt.servers}}
         if (server != null) {
             val serverUrl = server.getUrl()
             if (serverUrl.startsWith("http://") || serverUrl.startsWith("https://")) {
                 path = serverUrl + path
             }
         }
-{{/-first}}
-{{/servers}}
+{{/vendorExtensions.kt.servers}}
         val queryParams = mutableMapOf<String, Any?>()
-{{#queryParams}}
-{{#vendorExtensions.decided.queryDeepObject}}
-{{^required}}
-        if (options{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}.{{paramName}} != null) {
-{{/required}}
-            queryParams.putAll(ValueSerializer.serializeDeepObject("{{{vendorExtensions.wireLiteral}}}", options{{^vendorExtensions.op.optionsParamRequired}}!!{{/vendorExtensions.op.optionsParamRequired}}.{{paramName}}))
-{{^required}}
-        }
-{{/required}}
-{{/vendorExtensions.decided.queryDeepObject}}
-{{#vendorExtensions.decided.queryContent}}
-{{^required}}
-        if (options{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}.{{paramName}} != null) {
-{{/required}}
-            queryParams["{{{vendorExtensions.wireLiteral}}}"] = objectSerializer.serialize(options{{^vendorExtensions.op.optionsParamRequired}}!!{{/vendorExtensions.op.optionsParamRequired}}.{{paramName}})
-{{^required}}
-        }
-{{/required}}
-{{/vendorExtensions.decided.queryContent}}
-{{#vendorExtensions.decided.queryRequiredNullable}}
-        val {{paramName}}Value = options.{{paramName}}
-        if ({{paramName}}Value == null) {
-            queryParams["{{{vendorExtensions.wireLiteral}}}"] = ""
-        } else {
-            ValueSerializer.putQuery(queryParams, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", {{paramName}}Value, "query", "{{{dataType}}}", {{#vendorExtensions.decided.valueCollectionFormat}}"{{collectionFormat}}"{{/vendorExtensions.decided.valueCollectionFormat}}{{^vendorExtensions.decided.valueCollectionFormat}}null{{/vendorExtensions.decided.valueCollectionFormat}}, "{{style}}", {{isExplode}}), {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}})
-        }
-{{/vendorExtensions.decided.queryRequiredNullable}}
-{{#vendorExtensions.decided.queryStyledAllowEmpty}}
-        if (options != null) {
-            val {{paramName}}Styled = ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{paramName}}, "query", "{{{dataType}}}", {{#vendorExtensions.decided.valueCollectionFormat}}"{{collectionFormat}}"{{/vendorExtensions.decided.valueCollectionFormat}}{{^vendorExtensions.decided.valueCollectionFormat}}null{{/vendorExtensions.decided.valueCollectionFormat}}, "{{style}}", {{isExplode}})
-            ValueSerializer.putQuery(queryParams, "{{{vendorExtensions.wireLiteral}}}", {{paramName}}Styled, {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}})
-        }
-{{/vendorExtensions.decided.queryStyledAllowEmpty}}
-{{#vendorExtensions.decided.queryStyled}}
-{{^required}}
-        if (options{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}.{{paramName}} != null) {
-{{/required}}
-            ValueSerializer.putQuery(queryParams, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options{{^vendorExtensions.op.optionsParamRequired}}!!{{/vendorExtensions.op.optionsParamRequired}}.{{paramName}}, "query", "{{{dataType}}}", {{#vendorExtensions.decided.valueCollectionFormat}}"{{collectionFormat}}"{{/vendorExtensions.decided.valueCollectionFormat}}{{^vendorExtensions.decided.valueCollectionFormat}}null{{/vendorExtensions.decided.valueCollectionFormat}}, "{{style}}", {{isExplode}}), {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}})
-{{^required}}
-        }
-{{/required}}
-{{/vendorExtensions.decided.queryStyled}}
-{{/queryParams}}
+{{#vendorExtensions.ktRequest.queries}}
+{{>api/query_write}}
+{{/vendorExtensions.ktRequest.queries}}
         val headerParams = mutableMapOf<String, String>()
-{{#headerParams}}
-{{^required}}
-        if (options{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}.{{paramName}} != null) {
-{{/required}}
-{{#vendorExtensions.decided.queryContent}}
-            headerParams["{{{vendorExtensions.wireLiteral}}}"] = ValueSerializer.serializeContent("{{{vendorExtensions.wireLiteral}}}", options{{^vendorExtensions.op.optionsParamRequired}}!!{{/vendorExtensions.op.optionsParamRequired}}.{{paramName}}, "header") as String
-{{/vendorExtensions.decided.queryContent}}
-{{^vendorExtensions.decided.queryContent}}
-            headerParams["{{{vendorExtensions.wireLiteral}}}"] = ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options{{^vendorExtensions.op.optionsParamRequired}}!!{{/vendorExtensions.op.optionsParamRequired}}.{{paramName}}, "header", "{{{dataType}}}", null, "{{style}}", {{isExplode}}) as String
-{{/vendorExtensions.decided.queryContent}}
-{{^required}}
-        }
-{{/required}}
-{{/headerParams}}
-{{#hasCookieParams}}
+{{#vendorExtensions.ktRequest.headers}}
+{{>api/header_write}}
+{{/vendorExtensions.ktRequest.headers}}
+{{#vendorExtensions.kt.cookies}}
         val cookieParts = mutableListOf<String>()
-{{#cookieParams}}
-{{#required}}
-        run {
-{{/required}}
-{{^required}}
-        if (options{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}.{{paramName}} != null) {
-{{/required}}
-{{#vendorExtensions.decided.cookieStyle}}
-            val {{paramName}}Pairs = ValueSerializer.cookiePairs("{{{vendorExtensions.wireLiteral}}}", options{{^vendorExtensions.op.optionsParamRequired}}!!{{/vendorExtensions.op.optionsParamRequired}}.{{paramName}}, {{isExplode}})
-            if ({{paramName}}Pairs.isNotEmpty()) {
-                cookieParts.add({{paramName}}Pairs)
-            }
-{{/vendorExtensions.decided.cookieStyle}}
-{{^vendorExtensions.decided.cookieStyle}}
-            // RFC 6265 — validate the assembled cookie name/value before it is
-            // joined into the Cookie header, exactly as the auth-cookie path in
-            // BaseApi does. A CR/LF or other control character in the serialized
-            // value must fail closed here to prevent request-header injection,
-            // rather than being interpolated raw into the Cookie header.
-            val cookieName = "{{{vendorExtensions.wireLiteral}}}"
-{{#vendorExtensions.decided.queryContent}}
-            val cookieValue = ValueSerializer.serializeContent("{{{vendorExtensions.wireLiteral}}}", options{{^vendorExtensions.op.optionsParamRequired}}!!{{/vendorExtensions.op.optionsParamRequired}}.{{paramName}}, "cookie") as String
-{{/vendorExtensions.decided.queryContent}}
-{{^vendorExtensions.decided.queryContent}}
-            val cookieValue = ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options{{^vendorExtensions.op.optionsParamRequired}}!!{{/vendorExtensions.op.optionsParamRequired}}.{{paramName}}, "cookie", "{{{dataType}}}", null, "{{style}}", {{isExplode}}) as String
-{{/vendorExtensions.decided.queryContent}}
-            require(isValidCookieName(cookieName)) {
-                "Cookie name '$cookieName' contains characters forbidden by RFC 6265"
-            }
-            require(isValidCookieValue(cookieValue)) {
-                "Cookie value for '$cookieName' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"
-            }
-            cookieParts.add("$cookieName=$cookieValue")
-{{/vendorExtensions.decided.cookieStyle}}
-{{#required}}
-        }
-{{/required}}
-{{^required}}
-        }
-{{/required}}
-{{/cookieParams}}
+{{#vendorExtensions.ktRequest.cookies}}
+{{>api/cookie_write}}
+{{/vendorExtensions.ktRequest.cookies}}
         if (cookieParts.isNotEmpty()) {
             headerParams["Cookie"] = cookieParts.joinToString("; ")
         }
-{{/hasCookieParams}}
-{{#hasFormParams}}
+{{/vendorExtensions.kt.cookies}}
+{{#vendorExtensions.kt.form}}
         val formBody = mutableMapOf<String, Any?>()
-{{#formParams}}
-{{#required}}
-{{#vendorExtensions.decided.valueFormStyled}}
-        ValueSerializer.putQuery(formBody, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{paramName}}, "query", "{{{dataType}}}", null, "{{style}}", {{isExplode}}), {{#vendorExtensions.decided.valueFormAllowReserved}}true{{/vendorExtensions.decided.valueFormAllowReserved}}{{^vendorExtensions.decided.valueFormAllowReserved}}false{{/vendorExtensions.decided.valueFormAllowReserved}})
-{{/vendorExtensions.decided.valueFormStyled}}
-{{^vendorExtensions.decided.valueFormStyled}}
-{{#vendorExtensions.decided.valuePartEncoded}}
-        formBody["{{{vendorExtensions.wireLiteral}}}"] =
-            ValueSerializer.encodedPart(
-                options.{{paramName}},
-                {{#vendorExtensions.decided.valuePartContentType}}"{{#lambda.kotlinString}}{{{vendorExtensions.param.partContentType}}}{{/lambda.kotlinString}}"{{/vendorExtensions.decided.valuePartContentType}}{{^vendorExtensions.decided.valuePartContentType}}null{{/vendorExtensions.decided.valuePartContentType}},
-                linkedMapOf({{#vendorExtensions.decided.valuePartHeaders}}"{{#lambda.kotlinString}}{{{name}}}{{/lambda.kotlinString}}" to "{{#lambda.kotlinString}}{{{value}}}{{/lambda.kotlinString}}"{{^-last}}, {{/-last}}{{/vendorExtensions.decided.valuePartHeaders}}),
-            )
-{{/vendorExtensions.decided.valuePartEncoded}}
-{{^vendorExtensions.decided.valuePartEncoded}}
-        formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.decided.valueFormAllowReserved}}ValueSerializer.maybeAllowReserved(options.{{paramName}}, true){{/vendorExtensions.decided.valueFormAllowReserved}}{{^vendorExtensions.decided.valueFormAllowReserved}}options.{{paramName}}{{/vendorExtensions.decided.valueFormAllowReserved}}
-{{/vendorExtensions.decided.valuePartEncoded}}
-{{/vendorExtensions.decided.valueFormStyled}}
-{{/required}}
-{{^required}}
-        if (options{{#vendorExtensions.decided.valueOptionsNullable}}?{{/vendorExtensions.decided.valueOptionsNullable}}.{{paramName}} != null) {
-{{#vendorExtensions.decided.valueFormStyled}}
-            ValueSerializer.putQuery(formBody, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options{{#vendorExtensions.decided.valueOptionsNullable}}!!{{/vendorExtensions.decided.valueOptionsNullable}}.{{paramName}}, "query", "{{{dataType}}}", null, "{{style}}", {{isExplode}}), {{#vendorExtensions.decided.valueFormAllowReserved}}true{{/vendorExtensions.decided.valueFormAllowReserved}}{{^vendorExtensions.decided.valueFormAllowReserved}}false{{/vendorExtensions.decided.valueFormAllowReserved}})
-{{/vendorExtensions.decided.valueFormStyled}}
-{{^vendorExtensions.decided.valueFormStyled}}
-{{#vendorExtensions.decided.valuePartEncoded}}
-            formBody["{{{vendorExtensions.wireLiteral}}}"] =
-                ValueSerializer.encodedPart(
-                    options{{#vendorExtensions.decided.valueOptionsNullable}}!!{{/vendorExtensions.decided.valueOptionsNullable}}.{{paramName}},
-                    {{#vendorExtensions.decided.valuePartContentType}}"{{#lambda.kotlinString}}{{{vendorExtensions.param.partContentType}}}{{/lambda.kotlinString}}"{{/vendorExtensions.decided.valuePartContentType}}{{^vendorExtensions.decided.valuePartContentType}}null{{/vendorExtensions.decided.valuePartContentType}},
-                    linkedMapOf({{#vendorExtensions.decided.valuePartHeaders}}"{{#lambda.kotlinString}}{{{name}}}{{/lambda.kotlinString}}" to "{{#lambda.kotlinString}}{{{value}}}{{/lambda.kotlinString}}"{{^-last}}, {{/-last}}{{/vendorExtensions.decided.valuePartHeaders}}),
-                )
-{{/vendorExtensions.decided.valuePartEncoded}}
-{{^vendorExtensions.decided.valuePartEncoded}}
-            formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.decided.valueFormAllowReserved}}ValueSerializer.maybeAllowReserved(options{{#vendorExtensions.decided.valueOptionsNullable}}!!{{/vendorExtensions.decided.valueOptionsNullable}}.{{paramName}}, true){{/vendorExtensions.decided.valueFormAllowReserved}}{{^vendorExtensions.decided.valueFormAllowReserved}}options{{#vendorExtensions.decided.valueOptionsNullable}}!!{{/vendorExtensions.decided.valueOptionsNullable}}.{{paramName}}{{/vendorExtensions.decided.valueFormAllowReserved}}
-{{/vendorExtensions.decided.valuePartEncoded}}
-{{/vendorExtensions.decided.valueFormStyled}}
-        }
-{{/required}}
-{{/formParams}}
+{{#vendorExtensions.ktRequest.forms}}
+{{>api/form_write}}
+{{/vendorExtensions.ktRequest.forms}}
 
-{{/hasFormParams}}
-{{#vendorExtensions.decidedCall.callSelectsContentType}}
+{{/vendorExtensions.kt.form}}
+{{#vendorExtensions.kt.selects}}
         // Reject an unrecognised requestContentType client-side so a typo never
         // rides the wire as an undeclared Content-Type (matching java/elixir and
         // the other SDKs); null defaults to the first declared type.
-        val declaredConsumes = listOf({{#consumes}}"{{{mediaType}}}"{{^-last}}, {{/-last}}{{/consumes}})
+        val declaredConsumes = listOf({{#vendorExtensions.kt.consumes}}{{separator}}"{{{mediaType}}}"{{/vendorExtensions.kt.consumes}})
         val effectiveRequestContentType = when {
             requestContentType == null -> "{{vendorExtensions.op.effectiveConsumes}}"
-{{^vendorExtensions.decidedCall.callMediaRanges}}
+{{#vendorExtensions.kt.noMediaRanges}}
             requestContentType in declaredConsumes -> requestContentType
-{{/vendorExtensions.decidedCall.callMediaRanges}}
-{{#vendorExtensions.decidedCall.callMediaRanges}}
+{{/vendorExtensions.kt.noMediaRanges}}
+{{#vendorExtensions.kt.mediaRanges}}
             /* D216: a concrete type inside a declared media range is accepted;
              * a range itself is never sent as a Content-Type. */
             '*' !in requestContentType && (requestContentType in declaredConsumes ||
                 requestContentType.substringBefore(';').trim().lowercase().let { essence ->
                     essence.count { it == '/' } == 1 && !essence.startsWith('/') && !essence.endsWith('/') &&
-                        ' ' !in essence && listOf({{#vendorExtensions.decidedCall.callMediaRangePrefixes}}"{{prefix}}"{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callMediaRangePrefixes}}).any { essence.startsWith(it) }
+                        ' ' !in essence && listOf({{#vendorExtensions.kt.mediaRangePrefixes}}{{separator}}"{{prefix}}"{{/vendorExtensions.kt.mediaRangePrefixes}}).any { essence.startsWith(it) }
                 }) -> requestContentType
-{{/vendorExtensions.decidedCall.callMediaRanges}}
+{{/vendorExtensions.kt.mediaRanges}}
             else -> throw IllegalArgumentException(
                 "Unsupported request content-type '$requestContentType' for {{operationId}}; declared types are $declaredConsumes")
         }
-{{/vendorExtensions.decidedCall.callSelectsContentType}}
+{{/vendorExtensions.kt.selects}}

@@ -1,34 +1,31 @@
 {{! A decided enum: a model of its own, or one a model's property declares. }}
-{{#integerEnum}}
+{{#integerForm}}
 {{>integer_enum}}
-{{/integerEnum}}
-{{^integerEnum}}
-{{^stringValued}}
+{{/integerForm}}
+{{#rawForm}}
 {{>raw_enum}}
-{{/stringValued}}
-{{#stringValued}}
-{{#declaringField}}
-/// Typed enum for {{classname}}.{{declaringField}}.
-{{/declaringField}}
-{{^declaringField}}
-{{#description}}
-/// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
-{{/description}}
-{{^description}}
+{{/rawForm}}
+{{#stringForm}}
+{{#declaringFields}}
+/// Typed enum for {{classname}}.{{.}}.
+{{/declaringFields}}
+{{#standaloneDescriptions}}
+/// {{{.}}}
+{{/standaloneDescriptions}}
+{{#standaloneUndescribed}}
 /// {{typeName}} is an enumeration of allowed values.
-{{/description}}
-{{/declaringField}}
+{{/standaloneUndescribed}}
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize)]
 pub enum {{typeName}} {
 {{#members}}
-{{#doc}}
-    /// {{#lambda.docCommentLine}}{{{.}}}{{/lambda.docCommentLine}}
-{{/doc}}
-{{^doc}}
+{{#docs}}
+    /// {{{.}}}
+{{/docs}}
+{{#undocumented}}
     /// Represents the value {{{literal}}}.
-{{/doc}}
-    {{#-first}}#[default]
-    {{/-first}}#[serde(rename = {{{literal}}})]
+{{/undocumented}}
+    {{#defaulted}}#[default]
+    {{/defaulted}}#[serde(rename = {{{literal}}})]
     {{name}},
 {{/members}}
 }
@@ -57,7 +54,7 @@ impl<'de> serde::Deserialize<'de> for {{typeName}} {
         }
     }
 }
-{{^declaringField}}
+{{#standalone}}
 
 impl {{typeName}} {
     /// Returns all allowed values of {{typeName}}.
@@ -69,7 +66,6 @@ impl {{typeName}} {
         ]
     }
 }
-{{/declaringField}}
-{{/stringValued}}
-{{/integerEnum}}
+{{/standalone}}
+{{/stringForm}}
 

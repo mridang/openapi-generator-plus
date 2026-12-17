@@ -1,0 +1,32 @@
+    public function {{operationId}}({{{vendorExtensions.phpView.parameters}}}{{>api/content_type_parameter}}): void
+    {
+        $this->{{operationId}}WithHttpInfo({{{vendorExtensions.phpView.arguments}}}{{>api/content_type_forward}});
+    }
+
+    /**
+{{>api/operation_info_doc}}
+     * @return ApiResult<null>
+     * @throws \{{invokerPackage}}\Errors\ApiException
+     * @throws \{{invokerPackage}}\Errors\SerializationException when the request or response body cannot be encoded or decoded
+{{>api/operation_doc_throws}}
+{{>api/operation_doc_deprecated}}
+     */
+    public function {{operationId}}WithHttpInfo({{{vendorExtensions.phpView.parameters}}}{{>api/content_type_parameter}}): ApiResult
+    {
+{{>api/operation_prelude}}        /** @var ApiResult<null> $result */
+        $result = $this->invokeApiForResult(
+            '{{httpMethod}}',
+            $path,
+            $queryParams,
+            $headerParams,
+            $requestBody,
+            [{{#vendorExtensions.phpView.produces}}{{{separator}}}'{{mediaType}}'{{/vendorExtensions.phpView.produces}}],
+            {{>api/content_type_fallback}}'{{vendorExtensions.op.effectiveConsumes}}',
+            null,
+{{>api/operation_auth_argument}}
+            $allowReservedKeys{{#vendorExtensions.phpView.rawBodies}},
+            rawBody: true{{/vendorExtensions.phpView.rawBodies}},
+{{>per_call_arguments}}
+        );
+        return $result;
+    }

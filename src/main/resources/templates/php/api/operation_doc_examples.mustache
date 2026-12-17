@@ -1,16 +1,16 @@
-{{#vendorExtensions.op.hasOperationExamples}}
+{{#vendorExtensions.phpView.exampleHeads}}
      *
-{{#vendorExtensions.decidedCall.callExamples}}
-     * {{#lambda.phpdocDescription}}{{{heading}}} example: {{{summary}}}{{/lambda.phpdocDescription}}
-{{#hasDescription}}
-     * {{#lambda.phpdocDescription}}{{{description}}}{{/lambda.phpdocDescription}}
-{{/hasDescription}}
-     * {{#lambda.phpdocDescription}}{{{value}}}{{/lambda.phpdocDescription}}
-{{/vendorExtensions.decidedCall.callExamples}}
-{{/vendorExtensions.op.hasOperationExamples}}
-{{#vendorExtensions.op.hasExposedExtensions}}
+{{/vendorExtensions.phpView.exampleHeads}}
+{{#vendorExtensions.phpView.examples}}
+     * {{{heading}}} example:{{#summaries}} {{{.}}}{{/summaries}}
+{{#descriptions}}
+     * {{{.}}}
+{{/descriptions}}
+     * {{{value}}}
+{{/vendorExtensions.phpView.examples}}
+{{#vendorExtensions.phpView.extensionHeads}}
      *
-{{#vendorExtensions.decidedCall.callExposedExtensions}}
-     * {{#lambda.phpdocDescription}}Extension {{{name}}}: {{{value}}}{{/lambda.phpdocDescription}}
-{{/vendorExtensions.decidedCall.callExposedExtensions}}
-{{/vendorExtensions.op.hasExposedExtensions}}
+{{/vendorExtensions.phpView.extensionHeads}}
+{{#vendorExtensions.phpView.extensions}}
+     * Extension {{{.}}}
+{{/vendorExtensions.phpView.extensions}}

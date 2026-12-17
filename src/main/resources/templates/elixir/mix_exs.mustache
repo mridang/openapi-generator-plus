@@ -10,12 +10,12 @@ defmodule {{moduleName}}.MixProject do
       deps: deps(),
       package: package(),
       docs: docs(),
-{{#repositoryUrlLiteral}}
+{{#ex.repositoryUrlLiterals}}
       source_url: {{{.}}},
-{{/repositoryUrlLiteral}}
-{{#homepageUrlLiteral}}
+{{/ex.repositoryUrlLiterals}}
+{{#ex.homepageUrlLiterals}}
       homepage_url: {{{.}}},
-{{/homepageUrlLiteral}}
+{{/ex.homepageUrlLiterals}}
       test_coverage: [tool: ExCoveralls],
       dialyzer: [
         plt_add_apps: [:mix, :ex_unit],
@@ -47,10 +47,10 @@ defmodule {{moduleName}}.MixProject do
 
   defp package do
     [
-      description: {{#lambda.quotedLiteral}}{{#appDescription}}{{#lambda.elixirRawText}}{{#lambda.unescapeDocComment}}{{{appDescription}}}{{/lambda.unescapeDocComment}}{{/lambda.elixirRawText}}{{/appDescription}}{{^appDescription}}{{appNameBase}} Elixir SDK{{/appDescription}}{{/lambda.quotedLiteral}},
-      licenses: ["{{licenseId}}"]{{#hasAuthors}},
-      maintainers: [{{#authorList}}{{{literal}}}{{^-last}}, {{/-last}}{{/authorList}}]{{/hasAuthors}}{{#hasPackageLinks}},
-      links: {{{packageLinksLiteral}}}{{/hasPackageLinks}}
+      description: {{{ex.manifestDescriptionLiteral}}},
+      licenses: ["{{licenseId}}"]{{#ex.authors}},
+      maintainers: [{{#ex.authorNames}}{{{literal}}}{{spacedComma}}{{/ex.authorNames}}]{{/ex.authors}}{{#ex.packageLinks}},
+      links: {{ex.mapOpen}}{{#ex.manifestLinks}}{{{label}}} => {{{url}}}{{spacedComma}}{{/ex.manifestLinks}}}{{/ex.packageLinks}}
     ]
   end
 
@@ -78,7 +78,7 @@ defmodule {{moduleName}}.MixProject do
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
       {:dialyxir, "~> 1.4", only: [:dev, :test], runtime: false},
       {:ex_doc, "~> 0.34", only: :dev, runtime: false},
-{{#generateTests}}
+{{#elixirView.tests}}
       # The D220 round trip in test/object_serializer_test.exs draws its values from it.
       {:stream_data, "~> 1.1", only: :test},
       {:testcontainers, "~> 1.12", only: :test},
@@ -101,7 +101,7 @@ defmodule {{moduleName}}.MixProject do
       # metrics API and its SDK, which it starts itself.
       {:opentelemetry_api_experimental, "~> 0.5", only: :test},
       {:opentelemetry_experimental, "~> 0.5", only: :test, runtime: false}
-{{/generateTests}}
+{{/elixirView.tests}}
     ]
   end
 end

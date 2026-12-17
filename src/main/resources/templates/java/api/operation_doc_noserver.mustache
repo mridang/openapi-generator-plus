@@ -1,27 +1,27 @@
     /**
-     * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
-{{#notes}}
-     * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
-{{/notes}}
-{{#vendorExtensions.op.responseSummaries}}
-     * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
-{{/vendorExtensions.op.responseSummaries}}
-{{#vendorExtensions.op.hasScopeSummary}}
+     * {{{vendorExtensions.decided.opSummaryDoc}}}
+{{#vendorExtensions.javaOp.notes}}
+     * {{{.}}}
+{{/vendorExtensions.javaOp.notes}}
+{{#vendorExtensions.javaOp.responseSummaryDocs}}
+     * {{{.}}}
+{{/vendorExtensions.javaOp.responseSummaryDocs}}
+{{#vendorExtensions.javaOp.scopeNotes}}
      * {{{vendorExtensions.op.scopesNote}}}
-{{/vendorExtensions.op.hasScopeSummary}}
+{{/vendorExtensions.javaOp.scopeNotes}}
 {{>api/operation_doc_examples}}
 {{>api/operation_doc_args}}
 {{>api/operation_doc_options}}
-{{#returnType}}
+{{#vendorExtensions.javaOp.returning}}
      * @return {@code {{{returnType}}}}
-{{/returnType}}
+{{/vendorExtensions.javaOp.returning}}
      * @throws ApiException if fails to make API call
 {{>api/operation_doc_throws}}
-{{#isDeprecated}}
+{{#vendorExtensions.javaOp.deprecated}}
      * @deprecated This operation is deprecated.
-{{/isDeprecated}}
-{{#externalDocs}}
-     * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
-     * @see <a href="{{{url}}}">{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}</a>
-{{/externalDocs}}
+{{/vendorExtensions.javaOp.deprecated}}
+{{#vendorExtensions.javaOp.externalDocumentation}}
+     * {{{commentText}}}
+     * @see <a href="{{{url}}}">{{{commentText}}}</a>
+{{/vendorExtensions.javaOp.externalDocumentation}}
      */

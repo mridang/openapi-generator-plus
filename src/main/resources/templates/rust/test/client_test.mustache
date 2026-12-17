@@ -5,24 +5,24 @@ use std::future::Future;
 use {{packageName}}::{{clientClassName}};
 use {{packageName}}::{{clientClassName}}Trait;
 use {{packageName}}::ApiResult;
-{{#hasBodySourceOperation}}
+{{#rustClient.bodySources}}
 use {{packageName}}::BodySource;
-{{/hasBodySourceOperation}}
-{{#hasPagedOperation}}
+{{/rustClient.bodySources}}
+{{#rustClient.pagination}}
 use {{packageName}}::Paginator;
-{{/hasPagedOperation}}
-{{#decided.clientHasBinaryStreamOperation}}
+{{/rustClient.pagination}}
+{{#rustClient.binaryStreams}}
 use {{packageName}}::ByteStream;
-{{/decided.clientHasBinaryStreamOperation}}
-{{#decided.clientHasJsonLinesStreamOperation}}
+{{/rustClient.binaryStreams}}
+{{#rustClient.jsonLinesStreams}}
 use {{packageName}}::JsonLinesStream;
-{{/decided.clientHasJsonLinesStreamOperation}}
-{{#decided.clientHasSseStreamOperation}}
+{{/rustClient.jsonLinesStreams}}
+{{#rustClient.sseStreams}}
 use {{packageName}}::SseStream;
-{{/decided.clientHasSseStreamOperation}}
-{{#hasEventStreamOperation}}
+{{/rustClient.sseStreams}}
+{{#rustClient.eventStreams}}
 use {{packageName}}::StreamOptions;
-{{/hasEventStreamOperation}}
+{{/rustClient.eventStreams}}
 use {{packageName}}::api::*;
 use {{packageName}}::api::options::*;
 use {{packageName}}::models::*;
@@ -129,13 +129,9 @@ fn api_groups_are_accessible() {
 
     let client = {{clientClassName}}::new(Box::new(authenticator), None);
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#rustClient.groups}}
     let _ = &client.{{clientPropertyName}};
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/rustClient.groups}}
 }
 
 /* F824: closing the facade closes the transport it built, and a request made
@@ -385,7 +381,7 @@ async fn closing_a_client_never_closes_a_transport_the_caller_supplied() {
     assert_eq!(status.as_u16(), 200);
 }
 
-{{#decided.clientHasSecuritySchemeEnvVars}}
+{{#rustClient.environmentCredentials}}
 /* One optional credential per security scheme, each setter named after the scheme:
  * a client built with the credential of the first scheme is constructed. */
 #[test]
@@ -393,11 +389,9 @@ async fn closing_a_client_never_closes_a_transport_the_caller_supplied() {
 fn takes_one_optional_keyword_credential_per_security_scheme_named_after_it() {
     let host = "{{{basePath}}}";
     let credentials = {{packageName}}::Credentials::new()
-{{#decided.clientPerSchemeAuthEntries}}
-{{#-first}}
+{{#rustClient.firstSchemeEntries}}
         .with_{{fieldName}}(BearerAuthenticator::new(host, "test-token").unwrap())
-{{/-first}}
-{{/decided.clientPerSchemeAuthEntries}}
+{{/rustClient.firstSchemeEntries}}
         ;
     let client = {{clientClassName}}::with_credentials(host, credentials, None);
     let _ = &client;
@@ -477,17 +471,13 @@ fn an_environment_variable_set_to_an_empty_value_is_treated_as_unset_by_the_impl
     });
 }
 
-{{/decided.clientHasSecuritySchemeEnvVars}}
+{{/rustClient.environmentCredentials}}
 
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#rustClient.groups}}
 {{>test/fake_group}}
 
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/rustClient.groups}}
 /// Reads the interface block (the trait) and the group class of one API source file.
 fn read_group(file: &str, trait_name: &str) -> (Vec<String>, Vec<String>) {
     let source = std::fs::read_to_string(file).expect("the API source is readable from the crate root");
@@ -518,24 +508,20 @@ fn every_api_group_has_an_interface_listing_its_operations_and_the_with_http_inf
     let authenticator = BearerAuthenticator::new("{{{basePath}}}", "test-token").unwrap();
     let client = {{clientClassName}}::new(Box::new(authenticator), None);
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#rustClient.groups}}
     fn is_{{clientPropertyName}}_group<T: {{classname}}Trait>(_: &T) {}
     is_{{clientPropertyName}}_group(&client.{{clientPropertyName}});
     let ({{clientPropertyName}}_listed, _) = read_group("src/api/{{classFilename}}.rs", "{{classname}}Trait");
 {{#operation}}
-{{#vendorExtensions.decided.opStreamOnly}}
+{{#vendorExtensions.rust.streamOnly}}
     assert!({{clientPropertyName}}_listed.contains(&"{{vendorExtensions.op.streamMethodName}}".to_string()));
-{{/vendorExtensions.decided.opStreamOnly}}
-{{^vendorExtensions.decided.opStreamOnly}}
+{{/vendorExtensions.rust.streamOnly}}
+{{#vendorExtensions.rust.buffered}}
     assert!({{clientPropertyName}}_listed.contains(&"{{operationId}}".to_string()));
     assert!({{clientPropertyName}}_listed.contains(&"{{operationId}}_with_http_info".to_string()));
-{{/vendorExtensions.decided.opStreamOnly}}
+{{/vendorExtensions.rust.buffered}}
 {{/operation}}
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/rustClient.groups}}
 }
 
 #[test]
@@ -548,43 +534,29 @@ fn the_readme_has_a_testing_your_code_section_that_names_the_interfaces_and_show
         Some(end) => &rest[..end + 4],
         None => rest,
     };
-{{#apiInfo}}
-{{#apis}}
-{{#-first}}
-{{#operations}}
+{{#rustClient.firstGroups}}
     assert!(section.contains("{{classname}}Trait"), "the section names the group interface");
-{{/operations}}
-{{/-first}}
-{{/apis}}
-{{/apiInfo}}
+{{/rustClient.firstGroups}}
     assert!(section.contains("{{clientClassName}}Trait"), "the section names the client interface");
 }
 
 #[test]
 /* bhv: mocking002 */
 fn the_group_interface_lists_exactly_the_public_operations_of_the_group_class() {
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#rustClient.groups}}
     let (listed, declared) = read_group("src/api/{{classFilename}}.rs", "{{classname}}Trait");
     let mut listed = listed;
     let mut declared = declared;
     listed.sort();
     declared.sort();
     assert_eq!(listed, declared);
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/rustClient.groups}}
 }
 
 fn exposes_every_group_and_closes<C: {{clientClassName}}Trait>(client: &C) -> bool {
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#rustClient.groups}}
     let _ = client.{{clientPropertyName}}();
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/rustClient.groups}}
     client.close();
     client.is_closed()
 }
@@ -600,33 +572,21 @@ fn the_top_level_client_interface_exposes_every_group_as_its_group_interface_plu
 
 struct FakeClient {
     closed: std::sync::atomic::AtomicUsize,
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#rustClient.groups}}
     {{clientPropertyName}}: Fake{{classname}},
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/rustClient.groups}}
 }
 
 impl {{clientClassName}}Trait for FakeClient {
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#rustClient.groups}}
     type {{clientAccessorSuffix}} = Fake{{classname}};
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{/rustClient.groups}}
+{{#rustClient.groups}}
 
     fn {{clientPropertyName}}(&self) -> &Self::{{clientAccessorSuffix}} {
         &self.{{clientPropertyName}}
     }
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/rustClient.groups}}
 
     fn close(&self) {
         self.closed.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
@@ -642,13 +602,9 @@ impl {{clientClassName}}Trait for FakeClient {
 fn a_fake_client_built_from_fake_groups_never_opens_a_connection_and_closing_it_does_not_fail() {
     let fake = FakeClient {
         closed: std::sync::atomic::AtomicUsize::new(0),
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#rustClient.groups}}
         {{clientPropertyName}}: Fake{{classname}}::new(),
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/rustClient.groups}}
     };
 
     assert!(exposes_every_group_and_closes(&fake));

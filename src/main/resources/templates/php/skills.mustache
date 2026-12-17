@@ -5,7 +5,7 @@
 Add the SDK to your project via Composer:
 
 ```bash
-composer require {{#packageName}}{{packageName}}{{/packageName}}{{^packageName}}openapi/{{#lambda.lowercase}}{{invokerPackage}}{{/lambda.lowercase}}{{/packageName}}
+composer require {{phpDocs.packageLabel}}
 ```
 
 ## Quick Start
@@ -18,20 +18,20 @@ use {{invokerPackage}}\{{clientClassName}};
 
 ## Authentication
 
-{{#hasSchemeCredentials}}
-Configure one optional credential per security scheme on the client, by name: {{#schemeCredentials}}`{{param}}`{{^-last}}, {{/-last}}{{/schemeCredentials}} (`new {{clientClassName}}({{#schemeCredentials}}{{#-first}}{{param}}: $credential{{/-first}}{{/schemeCredentials}})`). Each operation uses the scheme its security requirement names; there is no per-call authenticator.
+{{#phpDocs.hasSchemeCredentials}}
+Configure one optional credential per security scheme on the client, by name: {{#phpDocs.schemeParams}}`{{param}}`{{separator}}{{/phpDocs.schemeParams}} (`new {{clientClassName}}({{#phpSupport.firstSchemeCredentials}}{{param}}: $credential{{/phpSupport.firstSchemeCredentials}})`). Each operation uses the scheme its security requirement names; there is no per-call authenticator.
 
-{{/hasSchemeCredentials}}
+{{/phpDocs.hasSchemeCredentials}}
 All authentication is handled via `Authenticator` implementations passed to the client constructor.
 
-{{#decided.clientHasSecuritySchemeDescriptions}}
+{{#phpDocs.hasSecuritySchemeDescriptions}}
 ### Security schemes
 
-{{#decided.clientSecuritySchemeDescriptions}}
-- `{{schemeId}}`: {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}
-{{/decided.clientSecuritySchemeDescriptions}}
+{{#phpDocs.schemeDescriptions}}
+- `{{schemeId}}`: {{{line}}}
+{{/phpDocs.schemeDescriptions}}
 
-{{/decided.clientHasSecuritySchemeDescriptions}}
+{{/phpDocs.hasSecuritySchemeDescriptions}}
 
 ### Bearer Token
 
@@ -48,13 +48,13 @@ A generated authenticator of a basic, bearer, API key, OAuth 2 or OpenID Connect
 {{#credentialSchemeEnvVars}}
 - `{{className}}` reads `{{envName}}` for `{{field}}`.
 {{/credentialSchemeEnvVars}}
-{{^credentialSchemeEnvVars}}
+{{#phpDocs.noEnvVars}}
 - This API declares no basic, bearer or API key scheme, so no variable is read.
-{{/credentialSchemeEnvVars}}
+{{/phpDocs.noEnvVars}}
 
 The prefix `{{envVarPrefix}}` comes from the `envVarPrefix` generator option. Pass a `\Closure` as the third argument of `BearerAuthenticator` to supply a rotating token on every request. The base classes read no variable; the OAuth 2 and OpenID Connect authenticators take their credentials as arguments.
 
-{{#decided.clientHasBasicAuth}}
+{{#phpDocs.hasBasicAuth}}
 ### Basic Auth
 
 ```php statements
@@ -65,8 +65,8 @@ $authenticator = new BasicAuthenticator('https://api.example.com', 'username', '
 $client = new {{clientClassName}}($authenticator);
 ```
 
-{{/decided.clientHasBasicAuth}}
-{{#decided.clientHasApiKeyAuth}}
+{{/phpDocs.hasBasicAuth}}
+{{#phpDocs.hasApiKeyAuth}}
 ### API Key
 
 ```php statements
@@ -78,8 +78,8 @@ $authenticator = new ApiKeyAuthenticator('https://api.example.com', 'key-name', 
 $client = new {{clientClassName}}($authenticator);
 ```
 
-{{/decided.clientHasApiKeyAuth}}
-{{#decided.clientHasOAuth2ClientCredentials}}
+{{/phpDocs.hasApiKeyAuth}}
+{{#phpDocs.hasOAuth2ClientCredentials}}
 ### OAuth2 Client Credentials
 
 ```php statements
@@ -91,8 +91,8 @@ $authenticator = new OAuth2ClientCredentialsAuthenticator(
 $client = new {{clientClassName}}($authenticator);
 ```
 
-{{/decided.clientHasOAuth2ClientCredentials}}
-{{#decided.clientHasOAuth2AuthorizationCode}}
+{{/phpDocs.hasOAuth2ClientCredentials}}
+{{#phpDocs.hasOAuth2AuthorizationCode}}
 ### OAuth2 Authorization Code
 
 ```php statements
@@ -107,8 +107,8 @@ $client = new {{clientClassName}}($authenticator);
 $authenticator->exchangeCode('authorization-code');
 ```
 
-{{/decided.clientHasOAuth2AuthorizationCode}}
-{{#decided.clientHasOAuth2Password}}
+{{/phpDocs.hasOAuth2AuthorizationCode}}
+{{#phpDocs.hasOAuth2Password}}
 ### OAuth2 Password
 
 ```php statements
@@ -121,8 +121,8 @@ $authenticator = new OAuth2PasswordAuthenticator(
 $client = new {{clientClassName}}($authenticator);
 ```
 
-{{/decided.clientHasOAuth2Password}}
-{{#hasOAuth2Implicit}}
+{{/phpDocs.hasOAuth2Password}}
+{{#phpDocs.hasOAuth2Implicit}}
 ### OAuth2 Implicit
 
 The implicit flow obtains the access token out of band (typically in the browser). Pass the token to the authenticator:
@@ -137,8 +137,8 @@ $authenticator->setAccessToken('your-access-token');
 $client = new {{clientClassName}}($authenticator);
 ```
 
-{{/hasOAuth2Implicit}}
-{{#hasOpenIdConnect}}
+{{/phpDocs.hasOAuth2Implicit}}
+{{#phpDocs.hasOpenIdConnect}}
 ### OpenID Connect
 
 ```php statements
@@ -152,8 +152,8 @@ $client = new {{clientClassName}}($authenticator);
 $authenticator->exchangeCode('authorization-code');
 ```
 
-{{/hasOpenIdConnect}}
-{{#hasAnyOAuth2}}
+{{/phpDocs.hasOpenIdConnect}}
+{{#phpDocs.hasAnyOAuth2}}
 ### OAuth2 token lifecycle
 
 #### Async authentication
@@ -190,8 +190,8 @@ $authenticator = new OAuth2ClientCredentialsAuthenticator(
     clientAuthMethod: ClientAuthMethod::Basic);
 ```
 
-{{/hasAnyOAuth2}}
-{{#hasServers}}
+{{/phpDocs.hasAnyOAuth2}}
+{{#phpDocs.hasServers}}
 ## Servers
 
 If the OpenAPI spec defines multiple servers, the generated `{{invokerPackage}}\Servers` class exposes each as a `ServerConfiguration` static method (e.g., `Servers::server0()`, `Servers::server1()`, ...) plus a `Servers::all()` array. A server the spec gives a name is also found by that name with `Servers::byName('name')`, which fails with `\InvalidArgumentException` when no server has the name. Pass the desired server's URL to the client:
@@ -203,7 +203,7 @@ use {{invokerPackage}}\Servers;
 $client = {{clientClassName}}::withToken(Servers::server0()->getUrl(), 'your-token');
 ```
 
-{{/hasServers}}
+{{/phpDocs.hasServers}}
 
 ## Testing
 
@@ -261,7 +261,7 @@ Every failure the SDK raises derives from `{{errorPrefix}}Exception`; catching i
     - `NetworkException` (no HTTP response, status 0)
       - `NetworkTimeoutException` (the request timed out, status 0)
 
-{{#apiInfo}}{{#apis}}{{#-first}}{{#operations}}{{#operation}}{{#-first}}```php file
+{{#phpSupport.firstGroups}}{{#phpDocs.firstOperations}}```php file
 use {{invokerPackage}}\{{clientClassName}};
 use {{invokerPackage}}\Api\Options\{{vendorExtensions.op.optionsClassName}};
 use {{invokerPackage}}\Errors\ApiException;
@@ -270,10 +270,10 @@ use {{invokerPackage}}\Errors\ClientException;
 use {{invokerPackage}}\Errors\ServerException;
 use {{invokerPackage}}\Errors\{{errorPrefix}}Exception;
 
-function {{operationId}}OrReport({{clientClassName}} $client{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{#argPath}}{{{dataType}}} ${{paramName}}{{/argPath}}{{#argBody}}{{{dataType}}}{{#nullable}}{{^argUntypedMixed}}|null{{/argUntypedMixed}}{{/nullable}} ${{paramName}}{{/argBody}}{{#argOptions}}{{#nullable}}?{{/nullable}}{{{dataType}}} $options{{/argOptions}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}): void
+function {{operationId}}OrReport({{clientClassName}} $client{{#phpDocs.firstSignature}}, {{{declaration}}}{{/phpDocs.firstSignature}}): void
 {
     try {
-        $client->{{clientPropertyName}}->{{operationId}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}${{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}});
+        $client->{{clientPropertyName}}->{{operationId}}({{#phpDocs.firstSignature}}{{separator}}${{paramName}}{{/phpDocs.firstSignature}});
     } catch (NotFoundException $e) {
         echo "Not found: " . $e->getMessage();
     } catch (ClientException $e) {
@@ -286,7 +286,7 @@ function {{operationId}}OrReport({{clientClassName}} $client{{#vendorExtensions.
         echo "SDK error: " . $e->getMessage();
     }
 }
-```{{/-first}}{{/operation}}{{/operations}}{{/-first}}{{/apis}}{{/apiInfo}}
+```{{/phpDocs.firstOperations}}{{/phpSupport.firstGroups}}
 
 ## Configuration
 
@@ -327,20 +327,20 @@ $transport = TransportOptions::builder()->maxRetries(0)->build();
 ### Streaming
 
 An operation whose success response is binary (an octet stream, an image, `type: string, format: binary`) returns a `ByteStream` instead of the whole body in memory, so a large download never has to fit in memory. The call returns as soon as the response headers arrive, and the body is read as you consume it. A `ByteStream` has the status code, the lower-cased headers and an idempotent `close()` that aborts the connection instead of draining it, so close it when you stop early (try/finally). `readAll()` reads the rest into memory and leaves the stream closed.
-{{#decided.clientHasBinaryStreamOperation}}
+{{#phpDocs.binaryOperations}}
 
 ```php file
 use {{invokerPackage}}\{{clientClassName}};
-{{#decided.clientBinaryStreamOperation}}
-{{#vendorExtensions.decidedCall.callSignatureNoServer}}
-{{#argOptions}}
-use {{invokerPackage}}\Api\Options\{{{dataType}}};
-{{/argOptions}}
-{{/vendorExtensions.decidedCall.callSignatureNoServer}}
+{{#phpDocs.binaryOperations}}
+{{#phpDocs.binarySignature}}
+{{#imports}}
+use {{invokerPackage}}\Api\Options\{{{.}}};
+{{/imports}}
+{{/phpDocs.binarySignature}}
 
-function saveTo({{clientClassName}} $client{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{#argPath}}{{{dataType}}} ${{paramName}}{{/argPath}}{{#argBody}}{{{dataType}}}{{#nullable}}{{^argUntypedMixed}}|null{{/argUntypedMixed}}{{/nullable}} ${{paramName}}{{/argBody}}{{#argOptions}}{{#nullable}}?{{/nullable}}{{{dataType}}} $options{{/argOptions}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}, string $target): void
+function saveTo({{clientClassName}} $client{{#phpDocs.binarySignature}}, {{{declaration}}}{{/phpDocs.binarySignature}}, string $target): void
 {
-    $stream = $client->{{#decided.clientBinaryStreamGroup}}{{clientPropertyName}}{{/decided.clientBinaryStreamGroup}}->{{operationId}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}${{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}});
+    $stream = $client->{{phpDocs.binaryGroup}}->{{operationId}}({{#phpDocs.binarySignature}}{{separator}}${{paramName}}{{/phpDocs.binarySignature}});
     try {
         $file = new \SplFileObject($target, 'wb');
         echo $stream->statusCode . "\n";
@@ -351,49 +351,49 @@ function saveTo({{clientClassName}} $client{{#vendorExtensions.decidedCall.callS
         $stream->close();
     }
 }
-{{/decided.clientBinaryStreamOperation}}
+{{/phpDocs.binaryOperations}}
 ```
-{{/decided.clientHasBinaryStreamOperation}}
+{{/phpDocs.binaryOperations}}
 
 The call `timeout` covers the wait for the response headers and stops there. `idleTimeout` (in `TransportOptions`, default 60 seconds, `0` or `null` disables it) bounds the gap between two reads of the body and raises `NetworkTimeoutException`. Retries, redirects, token refresh and the error contract apply up to the headers exactly as for a buffered call; a request is never retried after the first body byte, and a non-2xx status raises the usual typed error with its body read up to 64 KiB and never returns a stream. A connection reset, or a body that ends before its declared `Content-Length`, raises `StreamException`, a `NetworkException` with status 0. `client.close()` cancels the streams that are still open, and their next read raises the closed-client error. A custom transport that does not implement `sendStreaming` (the `StreamingApiClient` interface) fails a stream call with `BadMethodCallException` naming it, and its buffered calls keep working.
 
 An operation whose request body is raw binary (`type: string, format: binary`) takes a `BodySource` instead of buffering the bytes, so a large upload never has to fit in memory. A `BodySource` is replayable, made with `BodySource::of($bytes)`, `BodySource::ofFile($path)` or `BodySource::fromFactory($factory)` (a factory that opens a fresh stream each time), or single use, made with `BodySource::once($stream)`. The body is sent as it is read: a known length (bytes, a file, or a length you pass) goes out as `Content-Length` and an unknown length is sent chunked. A replayable body is read again for a retry after a 5xx, a 429 or a network error and for a 307 or 308 redirect. A single-use body is never retried, so the original error is raised unchanged, and a 307 or 308 is refused with `Refusing to replay a streamed request body`; it is never buffered to make a replay possible. The SDK never closes a stream you pass to `BodySource::once` and closes the streams it opens itself from a file or a factory. A 401 that refreshes the token follows the same rule, and an event stream request with a single-use body is never reconnected. A multipart file part is a `BodySource` too, and it is streamed: the parts are sent in order and each file part is read from its source as the body is sent, never held whole in memory, with `Content-Length` when every part's length is known and chunked otherwise. A multipart body is sent again for a retry, a redirect or a token refresh only when every file part is replayable.
 
 An operation whose success response is JSON Lines (`application/x-ndjson`, `application/jsonl`, `application/jsonlines`), a JSON text sequence (`application/json-seq`, or a `+json-seq` type such as `application/geo+json-seq`) or server-sent events (`text/event-stream`) has no buffered method. It has a `<operation>Stream` method that takes the operation's parameters, its options object and a trailing `StreamOptions`, and returns a `\Generator` of the schema type or an `SseStream<T>` of `ServerSentEvent<T>` (`id`, `event`, `data`, `retry` and the raw `data` text; `T` is the schema of the `data`, or a string). Iterate it, and close it when you stop early (leave the `foreach`; an `SseStream` also has `close()`, and a stream that is dropped releases its connection). A JSON Lines line or JSON sequence record that does not decode, and a line or event longer than `maxEventBytes` (1 MiB), raise `SerializationException` and end the stream. A JSON sequence record starts with the RS byte (0x1E) and may span lines; a body with no RS byte is an error naming record 1.
-{{#decided.clientHasJsonLinesStreamOperation}}
+{{#phpDocs.jsonLinesOperations}}
 
 ```php file
 use {{invokerPackage}}\{{clientClassName}};
-{{#decided.clientJsonLinesStreamOperation}}
-{{#vendorExtensions.decidedCall.callSignatureNoServer}}
-{{#argOptions}}
-use {{invokerPackage}}\Api\Options\{{{dataType}}};
-{{/argOptions}}
-{{/vendorExtensions.decidedCall.callSignatureNoServer}}
+{{#phpDocs.jsonLinesOperations}}
+{{#phpDocs.jsonLinesSignature}}
+{{#imports}}
+use {{invokerPackage}}\Api\Options\{{{.}}};
+{{/imports}}
+{{/phpDocs.jsonLinesSignature}}
 
-function readFeed({{clientClassName}} $client{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{#argPath}}{{{dataType}}} ${{paramName}}{{/argPath}}{{#argBody}}{{{dataType}}}{{#nullable}}{{^argUntypedMixed}}|null{{/argUntypedMixed}}{{/nullable}} ${{paramName}}{{/argBody}}{{#argOptions}}{{#nullable}}?{{/nullable}}{{{dataType}}} $options{{/argOptions}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}): void
+function readFeed({{clientClassName}} $client{{#phpDocs.jsonLinesSignature}}, {{{declaration}}}{{/phpDocs.jsonLinesSignature}}): void
 {
-    foreach ($client->{{#decided.clientJsonLinesStreamGroup}}{{clientPropertyName}}{{/decided.clientJsonLinesStreamGroup}}->{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}${{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}) as $item) {
+    foreach ($client->{{phpDocs.jsonLinesGroup}}->{{vendorExtensions.op.streamMethodName}}({{#phpDocs.jsonLinesSignature}}{{separator}}${{paramName}}{{/phpDocs.jsonLinesSignature}}) as $item) {
         print_r($item);
     }
 }
-{{/decided.clientJsonLinesStreamOperation}}
+{{/phpDocs.jsonLinesOperations}}
 ```
-{{/decided.clientHasJsonLinesStreamOperation}}
-{{#decided.clientHasSseStreamOperation}}
+{{/phpDocs.jsonLinesOperations}}
+{{#phpDocs.sseOperations}}
 
 ```php file
 use {{invokerPackage}}\{{clientClassName}};
-{{#decided.clientSseStreamOperation}}
-{{#vendorExtensions.decidedCall.callSignatureNoServer}}
-{{#argOptions}}
-use {{invokerPackage}}\Api\Options\{{{dataType}}};
-{{/argOptions}}
-{{/vendorExtensions.decidedCall.callSignatureNoServer}}
+{{#phpDocs.sseOperations}}
+{{#phpDocs.sseSignature}}
+{{#imports}}
+use {{invokerPackage}}\Api\Options\{{{.}}};
+{{/imports}}
+{{/phpDocs.sseSignature}}
 
-function followEvents({{clientClassName}} $client{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{#argPath}}{{{dataType}}} ${{paramName}}{{/argPath}}{{#argBody}}{{{dataType}}}{{#nullable}}{{^argUntypedMixed}}|null{{/argUntypedMixed}}{{/nullable}} ${{paramName}}{{/argBody}}{{#argOptions}}{{#nullable}}?{{/nullable}}{{{dataType}}} $options{{/argOptions}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}): void
+function followEvents({{clientClassName}} $client{{#phpDocs.sseSignature}}, {{{declaration}}}{{/phpDocs.sseSignature}}): void
 {
-    $feed = $client->{{#decided.clientSseStreamGroup}}{{clientPropertyName}}{{/decided.clientSseStreamGroup}}->{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}${{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}});
+    $feed = $client->{{phpDocs.sseGroup}}->{{vendorExtensions.op.streamMethodName}}({{#phpDocs.sseSignature}}{{separator}}${{paramName}}{{/phpDocs.sseSignature}});
     try {
         foreach ($feed as $event) {
             echo $event->raw . "\n";
@@ -402,29 +402,29 @@ function followEvents({{clientClassName}} $client{{#vendorExtensions.decidedCall
         $feed->close();
     }
 }
-{{/decided.clientSseStreamOperation}}
+{{/phpDocs.sseOperations}}
 ```
-{{/decided.clientHasSseStreamOperation}}
+{{/phpDocs.sseOperations}}
 
 An event stream reconnects when the connection ends, fails or stays silent for the idle timeout: it asks again with fresh headers and `Last-Event-ID`, waits the server's `retry` value or `reconnectDelay` (1 second, doubling to 30 seconds with jitter), and raises the last failure after `maxReconnects` failures in a row without an event (5; 0 for a request with a body; `-1` is unlimited). It never reconnects after a 204, a status other than 408, 429 and 5xx, a response that is not `text/event-stream`, a cancellation or `client.close()`. An event named `error` raises `ApiException` with the response status and the data as its body, and a comment line such as a heartbeat counts as activity for the idle timeout. The generator option `sseTerminator` names a data value (such as `[DONE]`) that ends the stream and is not delivered. `StreamOptions` also takes `idleTimeout` and `lastEventId`.
 
 ### Pagination
 
 An operation that returns a list one page at a time has a `<operation>Pages` method next to its plain method. It takes the same parameters in the same order and returns a `Paginator<T, C>`, where `T` is the item type and `C` is the type of the cursor parameter. The method sends no request: the first request goes out when you first read an item or a page, and each next request goes out only when you ask for more, so stopping early sends nothing further and leaves nothing to close. Iterate the paginator for the items, call `items()` for the same items as a generator, or call `pages()` for `Page<T, C>` values with `items`, `nextCursor` and `result`, the same `ApiResult` that the `WithHttpInfo` variant returns, so the status and headers stay reachable. Iterating again starts again from the starting position.
-{{#hasPagedOperation}}
+{{#phpDocs.hasPagedOperation}}
 
 ```php file
 use {{invokerPackage}}\{{clientClassName}};
-{{#decided.clientPagedOperation}}
-{{#vendorExtensions.decidedCall.callSignatureNoServer}}
-{{#argOptions}}
-use {{invokerPackage}}\Api\Options\{{{dataType}}};
-{{/argOptions}}
-{{/vendorExtensions.decidedCall.callSignatureNoServer}}
+{{#phpDocs.pagedOperations}}
+{{#phpDocs.pagedSignature}}
+{{#imports}}
+use {{invokerPackage}}\Api\Options\{{{.}}};
+{{/imports}}
+{{/phpDocs.pagedSignature}}
 
-function listEverything({{clientClassName}} $client{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{#argPath}}{{{dataType}}} ${{paramName}}{{/argPath}}{{#argBody}}{{{dataType}}}{{#nullable}}{{^argUntypedMixed}}|null{{/argUntypedMixed}}{{/nullable}} ${{paramName}}{{/argBody}}{{#argOptions}}{{#nullable}}?{{/nullable}}{{{dataType}}} $options{{/argOptions}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}): void
+function listEverything({{clientClassName}} $client{{#phpDocs.pagedSignature}}, {{{declaration}}}{{/phpDocs.pagedSignature}}): void
 {
-    $list = $client->{{#decided.clientPagedGroup}}{{clientPropertyName}}{{/decided.clientPagedGroup}}->{{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}${{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}});
+    $list = $client->{{phpDocs.pagedGroup}}->{{vendorExtensions.op.pagesMethodName}}({{#phpDocs.pagedSignature}}{{separator}}${{paramName}}{{/phpDocs.pagedSignature}});
     foreach ($list as $item) {
         print_r($item);
     }
@@ -432,9 +432,9 @@ function listEverything({{clientClassName}} $client{{#vendorExtensions.decidedCa
         echo count($page->items) . ' items, status ' . $page->result->statusCode . "\n";
     }
 }
-{{/decided.clientPagedOperation}}
+{{/phpDocs.pagedOperations}}
 ```
-{{/hasPagedOperation}}
+{{/phpDocs.hasPagedOperation}}
 
 Pagination covers the token cursor, id cursor, offset, page number, `Link` header and next URL in the body styles. The override option and the vendor hints are as described in the readme.
 
@@ -475,19 +475,19 @@ The SDK sends every request through your client and never closes it. Combining a
 
 Every operation takes an options object as its last argument, including one with no parameters and no security scheme, and it carries `timeout` (ms), `headers`, `maxRetries` and `rawQuery` for that call only, replacing the transport settings. `rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
 
-{{#decided.clientHasExampleOperation}}
-{{#decided.clientExampleOperation}}
+{{#phpDocs.exampleOperations}}
+{{#phpDocs.exampleOperations}}
 ```php file
 use {{invokerPackage}}\{{clientClassName}};
 use {{invokerPackage}}\Api\Options\{{vendorExtensions.op.optionsClassName}};
 
 function {{operationId}}WithinTwoSeconds({{clientClassName}} $client): void
 {
-    $client->{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}->{{operationId}}(new {{vendorExtensions.op.optionsClassName}}(timeout: 2000, headers: ['X-Tenant' => 'acme'], maxRetries: 0));
+    $client->{{phpDocs.exampleGroup}}->{{operationId}}(new {{vendorExtensions.op.optionsClassName}}(timeout: 2000, headers: ['X-Tenant' => 'acme'], maxRetries: 0));
 }
 ```
-{{/decided.clientExampleOperation}}
-{{/decided.clientHasExampleOperation}}
+{{/phpDocs.exampleOperations}}
+{{/phpDocs.exampleOperations}}
 
 ### Cancellation
 
@@ -503,20 +503,20 @@ One optional hook runs around every call: `{{clientClassName}}::withToken($host,
 
 ## API Methods
 
-Each API group is exposed as a typed property on the client (e.g., `$client->{{#apiInfo}}{{#apis}}{{#-first}}{{#operations}}{{clientPropertyName}}{{/operations}}{{/-first}}{{/apis}}{{/apiInfo}}`). API classes have methods that correspond to OpenAPI operations, accepting typed request parameters and returning typed response models.
+Each API group is exposed as a typed property on the client (e.g., `$client->{{#phpSupport.firstGroups}}{{clientPropertyName}}{{/phpSupport.firstGroups}}`). API classes have methods that correspond to OpenAPI operations, accepting typed request parameters and returning typed response models.
 
 ## Models
 
 Models are generated as PHP classes under the `{{invokerPackage}}\Models` namespace. They are immutable: properties are `readonly` and `withX()` returns a changed copy. A `oneOf` or `anyOf` wrapper has `fromX()`, `isX()` and `asX()` per variant, and an operation with several 2xx responses returns such a wrapper decoded by the status code that arrived.
 
-{{#models}}{{#model}}{{#-first}}{{^vendorExtensions.decided.enumeration}}{{#vendorExtensions.decided.fields}}{{#-first}}```php file
+{{#phpDocs.firstFields}}```php file
 use {{invokerPackage}}\Models\{{classname}};
 
 function with{{pascalName}}From({{classname}} $model, {{classname}} $other): {{classname}}
 {
     return $model->with{{pascalName}}($other->{{name}});
 }
-```{{/-first}}{{/vendorExtensions.decided.fields}}{{/vendorExtensions.decided.enumeration}}{{/-first}}{{/model}}{{/models}}
+```{{/phpDocs.firstFields}}
 
 ## Binary / File Uploads
 

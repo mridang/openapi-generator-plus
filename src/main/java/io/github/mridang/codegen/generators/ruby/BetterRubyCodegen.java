@@ -38,6 +38,9 @@ import javax.annotation.Nullable;
 import org.openapitools.codegen.CliOption;
 import org.openapitools.codegen.CodegenConstants;
 import io.github.mridang.codegen.generators.operation.DecidedStream;
+import io.github.mridang.codegen.generators.operation.DecidedParameter;
+import io.github.mridang.codegen.generators.operation.DecidedCall;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
 import org.openapitools.codegen.GeneratorLanguage;
@@ -370,6 +373,8 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     @Override
     public void processOpenAPI(final io.swagger.v3.oas.models.OpenAPI openAPI) {
         super.processOpenAPI(openAPI);
+        RubyTemplateValues.putHeader(additionalProperties, docText());
+        RubyTemplateValues.putOptions(additionalProperties);
         @SuppressWarnings("unchecked")
         final List<Map<String, Object>> schemes =
                 (List<Map<String, Object>>) additionalProperties.get("clientSchemes");
@@ -402,6 +407,22 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             taken.add(name);
             scheme.put("argName", name);
         }
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public Map<String, Object> postProcessSupportingFileData(Map<String, Object> objs) {
+        final Map<String, Object> data = super.postProcessSupportingFileData(objs);
+        RubyClientValues.put(data, key -> data.containsKey(key) ? data.get(key) : additionalProperties.get(key));
+        new RubyDocValues(docText(), data,
+                key -> data.containsKey(key) ? data.get(key) : additionalProperties.get(key)).put();
+        new RubySupportValues(docText(), data,
+                key -> data.containsKey(key) ? data.get(key) : additionalProperties.get(key)).put();
+        for (int i = 0; i < schemeEnvironmentEntries.size(); i++) {
+            final Map<String, Object> entry = schemeEnvironmentEntries.get(i);
+            entry.put("separator", i == schemeEnvironmentEntries.size() - 1 ? "" : ",");
+        }
+        return data;
     }
 
     @Override
@@ -658,6 +679,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     public Map<String, ModelsMap> postProcessAllModels(Map<String, ModelsMap> objs) {
         final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
         putDefaultedTypes(result);
+        spellModels(result);
         final Object classname = additionalProperties.get("byteExampleClassname");
         final Object propertyName = additionalProperties.get("byteExamplePropertyName");
         for (final ModelsMap modelsMap : result.values()) {
@@ -696,6 +718,24 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         for (final CodegenModel model : decidedModels) {
             ((DecidedModel) Objects.requireNonNull(model.vendorExtensions.get("decided")))
                     .resolveDefaultedTypes(names);
+        }
+    }
+
+    /** Puts the superclass of every model and the values its templates read beside it. */
+    private void spellModels(final Map<String, ModelsMap> models) {
+        final RubyModelValues values = new RubyModelValues(docText());
+        for (final ModelsMap modelsMap : models.values()) {
+            final List<CodegenModel> rendered = new ArrayList<>();
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                final Object view = model == null ? null : model.vendorExtensions.get("decided");
+                if (model == null || !(view instanceof DecidedModel)) {
+                    continue;
+                }
+                values.put(model);
+                rendered.add(model);
+            }
+            modelsMap.put("rubyModels", rendered);
         }
     }
 
@@ -769,8 +809,97 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                 }
                 op.vendorExtensions.put("hasMultipleConsumes", true);
             }
+            spellSignatureTypes(op);
         }
+        final RubyOperationValues values = new RubyOperationValues(docText());
+        values.putGroup(operations);
+        for (final CodegenOperation op : ops) {
+            values.putOperation(op, additionalProperties);
+        }
+        objs.put("rubyApiGroups", List.of(operations));
         return objs;
+    }
+
+    /** Puts the RBS spelling of every type the signature file of the operation writes beside the type. */
+    @SuppressWarnings("unchecked")
+    private void spellSignatureTypes(final CodegenOperation op) {
+        final String returnType = toRbsApiType(Objects.requireNonNullElse(op.returnType, ""));
+        op.vendorExtensions.put("rbsReturnType", returnType);
+        final Object decorators = op.vendorExtensions.get("op");
+        if (!(decorators instanceof Map)) {
+            return;
+        }
+        final Map<String, Object> decided = (Map<String, Object>) decorators;
+        final String module = "::" + additionalProperties.get("moduleName") + "::";
+        op.vendorExtensions.put("rbsMethodReturn", rbsReturn(op, decided, module, returnType, "void"));
+        op.vendorExtensions.put("rbsResultType", rbsReturn(op, decided, module, returnType, "nil"));
+        final Object arguments = decided.get("signatureArgsNoServer");
+        if (arguments instanceof List) {
+            for (final Map<String, Object> argument : (List<Map<String, Object>>) arguments) {
+                argument.put("rubyRbs", rbsParameter(argument));
+            }
+        }
+        final Object pagination = decided.get("pagination");
+        if (pagination instanceof Map) {
+            final Map<String, Object> paging = (Map<String, Object>) pagination;
+            paging.put("rbsItemType",
+                    toRbsApiType(String.valueOf(Objects.requireNonNullElse(paging.get("itemType"), ""))));
+            paging.put("rbsPagerCursor", rbsPagerCursor(paging));
+        }
+    }
+
+
+    /** How this language writes the arguments of an operation's signature and of a page request. */
+    @Override
+    protected ArgumentSyntax argumentSyntax() {
+        return new ArgumentSyntax()
+                .form("parameter", "*", "%{name}")
+                .form("parameter", "body?", "%{name} = nil")
+                .form("parameter", "options?", "%{name} = nil")
+                .form("pageArgument", "*", "%{name}")
+                .form("pageArgument", "options", "paged_options");
+    }
+
+    /** One argument of a signature as the signature file declares it. */
+    Map<String, Object> rbsParameter(final Map<String, Object> argument) {
+        final String dataType = String.valueOf(Objects.requireNonNullElse(argument.get("dataType"), ""));
+        final boolean options = Boolean.TRUE.equals(argument.get("isOptions"));
+        final boolean body = !options && Boolean.TRUE.equals(argument.get("isBody"));
+        final boolean path = !options && !body && Boolean.TRUE.equals(argument.get("isPath"));
+        final boolean optional = (options || body) && Boolean.TRUE.equals(argument.get("nullable"));
+        final Map<String, Object> view = new HashMap<>();
+        view.put("optionsBlocks", io.github.mridang.codegen.generators.OptionalBlock.of(options ? dataType : null));
+        view.put("valueBlocks", io.github.mridang.codegen.generators.OptionalBlock.of(
+                body || path ? toRbsApiType(dataType) : null));
+        view.put("optionalMarks", io.github.mridang.codegen.generators.OptionalBlock.when(optional));
+        return view;
+    }
+
+    /** What a method of the operation returns in the signature file; {@code nothing} when it returns no value. */
+    static String rbsReturn(
+            final CodegenOperation op,
+            final Map<String, Object> decorators,
+            final String module,
+            final String returnType,
+            final String nothing) {
+        if (Boolean.TRUE.equals(decorators.get("streamsBinary"))) {
+            return module + "ByteStream";
+        }
+        if (op.isResponseFile) {
+            return "::StringIO";
+        }
+        return op.returnType == null || op.returnType.isEmpty() ? nothing : returnType;
+    }
+
+    /** The cursor type of the paginator an operation returns: what its next page is asked for by. */
+    String rbsPagerCursor(final Map<String, Object> paging) {
+        if (Boolean.TRUE.equals(paging.get("isToken")) || Boolean.TRUE.equals(paging.get("isId"))) {
+            return toRbsApiType(String.valueOf(Objects.requireNonNullElse(paging.get("cursorType"), "")));
+        }
+        if (Boolean.TRUE.equals(paging.get("isOffset")) || Boolean.TRUE.equals(paging.get("isPage"))) {
+            return "Integer";
+        }
+        return Boolean.TRUE.equals(paging.get("isUrlPaged")) ? "nil" : "";
     }
 
     /** A streamed success response is returned as the stream type that carries it (D119). */
@@ -848,7 +977,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     /** A leaf of a documentation type is its RBS type. */
     @Override
     protected String docLeafType(@Nullable String dataType, Map<String, Object> vendorExtensions) {
-        return toRbsType(dataType);
+        return io.github.mridang.codegen.generators.model.RbsSpelling.of(dataType);
     }
 
     /** {@inheritDoc} */
@@ -872,49 +1001,15 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
 
     /**
      * Overrides the base class to add RBS type-conversion
-     * lambdas ({@code rbsType}, {@code rbsApiType}) for generating
-     * Ruby type-signature files. Cannot be standardized because
-     * RBS is Ruby-specific.
+     * lambdas that quote Ruby text and write Ruby numbers.
      */
     @Override
     protected ImmutableMap.Builder<String, Mustache.Lambda> addMustacheLambdas() {
         return super.addMustacheLambdas()
                 .put(
-                        "rbsType",
-                        (fragment, writer) -> writer.write(toRbsType(fragment.execute())))
-                .put(
-                        "rbsApiType",
-                        (fragment, writer) -> writer.write(toRbsApiType(fragment.execute())))
-                .put(
-                        "rubyNumber",
-                        (fragment, writer) -> writer.write(rubyNumberLiteral(fragment.execute())))
-                .put(
-                        "unfrozen",
-                        (fragment, writer) -> writer.write(fragment.execute().replace(".freeze", "")))
-                .put(
-                        "noSpaces",
-                        (fragment, writer) -> writer.write(fragment.execute().replaceAll("\\s+", "")))
-                .put(
-                        "rubySnake",
-                        (fragment, writer) -> writer.write(NamingConvention.SNAKE_CASE.apply(fragment.execute())))
-                .put(
-                        "rubyConst",
-                        (fragment, writer) -> writer.write(toRubyConstantName(fragment.execute())))
-                .put(
                         "rubyQuoted",
                         (fragment, writer) -> writer.write(escapeSingleQuoted(fragment.execute())))
-                .put(
-                        "rubyComment",
-                        (fragment, writer) ->
-                                writer.write(
-                                        io.github.mridang.codegen.generators.model.DocText.Escape.YARD.apply(
-                                                fragment
-                                                        .execute()
-                                                        .replaceAll("\\s*[\\r\\n]+\\s*", " ")
-                                                        .trim())))
-                .put(
-                        "rubyDocComment",
-                        (fragment, writer) -> writer.write(docText().comment(fragment.execute())));
+                ;
     }
 
     /**
@@ -1038,6 +1133,8 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
      */
     @Override
     protected String renderSchemeAuthenticator(SchemeAuthSpec spec) {
+        // The scheme authenticators are written before processOpenAPI returns, and they open with the header.
+        RubyTemplateValues.putHeader(additionalProperties, docText());
         final Map<String, Object> ctx = baseSchemeContext(spec);
         ctx.put("isOAuth", spec.isOAuth());
         ctx.put("imports", List.of());
@@ -1046,7 +1143,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         ctx.put("constructorSignature", ctor.signature);
         ctx.put("superArgs", ctor.superArgs);
         ctx.put("resolutions", ctor.resolutions);
-        ctx.put("hasResolutions", !ctor.resolutions.isEmpty());
+        ctx.put("superArgs", ctor.superArgs);
         ctx.put("rbsSignature", ctor.rbsSignature);
         final Object metadataUrl = ctx.get("oauth2MetadataUrl");
         if (metadataUrl != null) {
@@ -1065,7 +1162,8 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         entry.put("baseClass", spec.baseClass());
         final List<Map<String, String>> credentials = new ArrayList<>();
         for (final Map.Entry<String, String> e : envByParam.entrySet()) {
-            credentials.add(Map.of("name", e.getKey(), "envName", e.getValue()));
+            credentials.add(Map.of("name", e.getKey(), "envName", e.getValue(),
+                    "separator", credentials.size() == envByParam.size() - 1 ? "" : ", "));
         }
         entry.put("credentials", credentials);
         /* D191: authoauthtwodevice706 builds the first device authorization wrapper. */
@@ -1079,10 +1177,15 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             entry.put("deviceTokenUrl", spec.tokenUrl());
             entry.put("deviceScopes", formatRubyScopes(spec.scopes()));
         }
+        entry.put("deviceTests", io.github.mridang.codegen.generators.OptionalBlock.when(
+                Boolean.TRUE.equals(entry.get("deviceTest"))));
+        entry.put("metadataUrlTests", io.github.mridang.codegen.generators.OptionalBlock.when(
+                Boolean.TRUE.equals(entry.get("metadataUrlTest"))));
         entry.put("firstEnvName", credentials.isEmpty() ? "" : credentials.get(0).get("envName"));
         if (spec.isPrimary()) {
             schemeEnvironmentEntries.add(entry);
         }
+        RubyClientValues.putScheme(ctx);
         return renderOptionsTemplate("auth/scheme_authenticator.mustache", ctx);
     }
 
@@ -1183,6 +1286,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         ctx.put("isOAuth", spec.isOAuth());
         final Map<String, String> envByParam = environmentByParameter(ctx);
         ctx.put("rbsSignature", schemeConstructor(spec, envByParam).rbsSignature);
+        RubyClientValues.putScheme(ctx);
         final int lastDot = writtenPath.lastIndexOf('.');
         final String companionPath =
                 (lastDot >= 0 ? writtenPath.substring(0, lastDot) : writtenPath)
@@ -1234,8 +1338,8 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         return Optional.ofNullable(type)
                 .map(
                         t ->
-                                replaceWord(
-                                                replaceWord(
+                                io.github.mridang.codegen.generators.model.RbsSpelling.word(
+                                                io.github.mridang.codegen.generators.model.RbsSpelling.word(
                                                         qualifyModelTypes(t),
                                                         "Boolean",
                                                         "bool"),
@@ -1289,29 +1393,20 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         return "Models::" + type;
     }
 
-    /**
-     * Converts a Ruby type string to its RBS equivalent by
-     * replacing Boolean with bool, Object with untyped, and
-     * angle brackets with square brackets.
-     */
-    private String toRbsType(@Nullable String type) {
-        if (type == null) {
-            return "void";
-        }
-        return replaceWord(replaceWord(type, "Boolean", "bool"), "Object", "untyped")
-                .replace("<", "[")
-                .replace(">", "]");
+    /** {@inheritDoc} */
+    @Override
+    protected String serverEnumMemberName(String name) {
+        return toRubyConstantName(name);
     }
 
-    /**
-     * Replaces {@code word} only where it is a whole identifier, so a model named
-     * {@code AuditLogObjectChangeResponse} keeps its name while the RBS keyword {@code Object}
-     * is written as {@code untyped}.
-     */
-    static String replaceWord(String text, String word, String replacement) {
-        return Pattern.compile("\\b" + Pattern.quote(word) + "\\b")
-                .matcher(text)
-                .replaceAll(Matcher.quoteReplacement(replacement));
+    /** How the constraint validator of the language is written. */
+    @Override
+    protected io.github.mridang.codegen.generators.ConstraintSyntax constraintSyntax() {
+        return io.github.mridang.codegen.generators.ConstraintSyntax.declare()
+                .functionName(NamingConvention.SNAKE_CASE::apply)
+                .patternName((model, property) -> (NamingConvention.SNAKE_CASE.apply(model) + "_" + property)
+                        .toUpperCase(java.util.Locale.ROOT))
+                .limitLiteral(BetterRubyCodegen::rubyNumberLiteral);
     }
 
     /**
@@ -1380,7 +1475,14 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         context.put("initializeSignature", sig.toString());
         context.put("accessorList", accessors.toString());
         context.put("modelRequires", modelRequires);
-        context.put("hasModelRequires", !modelRequires.isEmpty());
+        context.put("rubyModelRequireBlocks",
+                io.github.mridang.codegen.generators.OptionalBlock.when(!modelRequires.isEmpty()));
+        context.put("copyMethods",
+                io.github.mridang.codegen.generators.OptionalBlock.when(hasPagesMethod(op)));
+        final RubyOperationValues values = new RubyOperationValues(docText());
+        @SuppressWarnings("unchecked")
+        final List<Map<String, Object>> rows = (List<Map<String, Object>>) Objects.requireNonNull(context.get("params"));
+        rows.forEach(values::putOptionRow);
         generateOptionsRbsFile(op, optionsParams, options.className());
         return true;
     }
@@ -1408,7 +1510,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     private String optionRbsType(CodegenParameter p) {
         if (p.dataType != null && p.dataType.contains("BodySource")) {
             /* A multipart file part (D234) is the SDK's BodySource, not a model. */
-            return toRbsType(p.dataType).replaceAll("\\bBodySource\\b", qualifySingleType("BodySource"));
+            return io.github.mridang.codegen.generators.model.RbsSpelling.of(p.dataType).replaceAll("\\bBodySource\\b", qualifySingleType("BodySource"));
         }
         final String rbsType = qualifyRbsModels(String.valueOf(p.vendorExtensions.get("docType")), decidedModels(p));
         final boolean upload = p.isFile || p.isBinary
@@ -1434,7 +1536,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             final Map<String, Object> param = new HashMap<>();
             param.put("paramName", p.paramName);
             param.put("rbsType", optionRbsType(p));
-            param.put("required", p.required);
+            param.put("nullableMarks", io.github.mridang.codegen.generators.OptionalBlock.when(!p.required));
             params.add(param);
         }
 
@@ -1462,7 +1564,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         context.put("moduleName", moduleName);
         context.put("params", params);
         context.put("initializeSignature", sig.toString());
-        context.put("hasCopy", hasPagesMethod(op));
+        context.put("copyMethods", io.github.mridang.codegen.generators.OptionalBlock.when(hasPagesMethod(op)));
 
         final String content = renderOptionsTemplate("api/options_rbs.mustache", context);
 
@@ -1575,7 +1677,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                     }
                 })
                 .fields((item, list) -> list ? "Array<" + item + ">" : item)
-                .docTypes((item, list) -> toRbsType(list ? "Array<" + item + ">" : item));
+                .docTypes((item, list) -> io.github.mridang.codegen.generators.model.RbsSpelling.of(list ? "Array<" + item + ">" : item));
     }
 
     @Override
@@ -1583,6 +1685,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     protected Map<String, String> responseHeadersFiles(
             CodegenOperation op, DecidedResponseHeaders headers, Map<String, Object> context) {
         context.put("moduleName", moduleName);
+        context.put("rubyHeaders", new RubyOperationValues(docText()).headers(headers.headers()));
         final String modulePath = NamingConvention.SNAKE_CASE.apply(moduleName.replaceAll("::", "/"));
         final String fileName = NamingConvention.SNAKE_CASE.apply(headers.className());
         final Path dir = Path.of(getOutputDir(), LIB_FOLDER, modulePath, "api", "options");

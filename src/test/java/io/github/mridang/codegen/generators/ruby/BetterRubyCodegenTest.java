@@ -444,23 +444,6 @@ class BetterRubyCodegenTest {
   }
 
     @Test
-    void aModelNameThatContainsObjectKeepsItsNameInRbs() {
-        assertEquals(
-                "AuditLogObjectChangeResponse",
-                BetterRubyCodegen.replaceWord("AuditLogObjectChangeResponse", "Object", "untyped"));
-        assertEquals(
-                "ResolvedObjectsResponse",
-                BetterRubyCodegen.replaceWord("ResolvedObjectsResponse", "Object", "untyped"));
-    }
-
-    @Test
-    void aWholeObjectTypeInAGenericBecomesUntyped() {
-        assertEquals(
-                "Hash[String, untyped]",
-                BetterRubyCodegen.replaceWord("Hash[String, Object]", "Object", "untyped"));
-    }
-
-    @Test
     void anEmptyContainerDefaultIsMarkedForTheAnnotatedLocal() {
         final io.swagger.v3.oas.models.media.MapSchema counters =
                 new io.swagger.v3.oas.models.media.MapSchema();
@@ -607,5 +590,71 @@ class BetterRubyCodegenTest {
         final String text = template("skills.mustache");
         assertTrue(text.contains("model.with("));
         assertFalse(text.contains("requiredVars"));
+    }
+
+    @Test
+    void theSignatureOfAnArgumentOpensTheBlockOfItsKind() {
+        final BetterRubyCodegen codegen = new BetterRubyCodegen();
+        final List<Boolean> yes = List.of(true);
+        final Map<String, Object> path = codegen.rbsParameter(Map.of("isPath", true, "dataType", "String"));
+        assertEquals(List.of("String"), path.get("valueBlocks"));
+        assertEquals(List.of(), path.get("optionalMarks"));
+        final Map<String, Object> body =
+                codegen.rbsParameter(Map.of("isBody", true, "dataType", "String", "nullable", true));
+        assertEquals(yes, body.get("optionalMarks"));
+        final Map<String, Object> options =
+                codegen.rbsParameter(Map.of("isOptions", true, "dataType", "ListOptions", "nullable", true));
+        assertEquals(List.of("ListOptions"), options.get("optionsBlocks"));
+        assertEquals(List.of(), options.get("valueBlocks"));
+        assertEquals(yes, options.get("optionalMarks"));
+        assertEquals(List.of(), codegen.rbsParameter(Map.of("isServer", true)).get("valueBlocks"));
+    }
+
+    @Test
+    void theSignatureReturnIsTheStreamTheFileTheTypeOrNothing() {
+        final org.openapitools.codegen.CodegenOperation op = new org.openapitools.codegen.CodegenOperation();
+        assertEquals("void", BetterRubyCodegen.rbsReturn(op, Map.of(), "::Sdk::", "", "void"));
+        op.returnType = "";
+        assertEquals("nil", BetterRubyCodegen.rbsReturn(op, Map.of(), "::Sdk::", "", "nil"));
+        op.returnType = "Pet";
+        assertEquals("::Sdk::Pet", BetterRubyCodegen.rbsReturn(op, Map.of(), "::Sdk::", "::Sdk::Pet", "nil"));
+        op.isResponseFile = true;
+        assertEquals("::StringIO", BetterRubyCodegen.rbsReturn(op, Map.of(), "::Sdk::", "File", "nil"));
+        assertEquals("::Sdk::ByteStream",
+                BetterRubyCodegen.rbsReturn(op, Map.of("streamsBinary", true), "::Sdk::", "File", "nil"));
+    }
+
+    @Test
+    void thePaginatorCursorFollowsTheWayTheOperationPages() {
+        final BetterRubyCodegen codegen = new BetterRubyCodegen();
+        assertEquals("String", codegen.rbsPagerCursor(Map.of("isToken", true, "cursorType", "String")));
+        assertEquals("String", codegen.rbsPagerCursor(Map.of("isId", true, "cursorType", "String")));
+        assertEquals("Integer", codegen.rbsPagerCursor(Map.of("isOffset", true)));
+        assertEquals("Integer", codegen.rbsPagerCursor(Map.of("isPage", true)));
+        assertEquals("nil", codegen.rbsPagerCursor(Map.of("isUrlPaged", true)));
+        assertEquals("", codegen.rbsPagerCursor(Map.of()));
+    }
+
+    private static Map<String, String> slotTexts(final String kind, final String name, final boolean optional) {
+        return new io.github.mridang.codegen.generators.operation.DecidedArgumentSlot(kind)
+                .withSignatureType(Map.of("paramName", name, "nullable", optional), type -> type)
+                .withSyntax(new BetterRubyCodegen().argumentSyntax())
+                .slotText();
+    }
+
+    @Test
+    void anOptionalBodyOrOptionsArgumentDefaultsToNil() {
+        for (final String slot : List.of("body", "options")) {
+            assertEquals("value = nil", slotTexts(slot, "value", true).get("parameter"), slot);
+            assertEquals("value", slotTexts(slot, "value", false).get("parameter"), slot);
+        }
+        assertEquals("id", slotTexts("path", "id", true).get("parameter"));
+        assertEquals("server", slotTexts("server", "server", true).get("parameter"));
+    }
+
+    @Test
+    void aPageRequestForwardsTheSharedOptionsAndEveryOtherArgumentAsItIs() {
+        assertEquals("paged_options", slotTexts("options", "options", true).get("pageArgument"));
+        assertEquals("id", slotTexts("path", "id", false).get("pageArgument"));
     }
 }

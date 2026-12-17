@@ -1,7 +1,10 @@
 package io.github.mridang.codegen.generators.operation;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.function.UnaryOperator;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenOperation;
 
@@ -18,6 +21,10 @@ public final class DecidedOperationView {
 
     private final CodegenOperation operation;
     private final Function<String, Object> decided;
+    private UnaryOperator<String> signatureType = UnaryOperator.identity();
+    private UnaryOperator<String> docProse = UnaryOperator.identity();
+    private UnaryOperator<String> docBlock = UnaryOperator.identity();
+    private UnaryOperator<String> urlTemplate = UnaryOperator.identity();
 
     /**
      * Creates the view.
@@ -41,6 +48,82 @@ public final class DecidedOperationView {
         return operation.returnType;
     }
 
+    /** The return type as the language spells it in a signature annotation, empty when there is none. */
+    public String opReturnSignatureType() {
+        return operation.returnType == null ? "" : signatureType.apply(operation.returnType);
+    }
+
+    /**
+     * Gives the view the language's spelling of a type in a signature annotation.
+     *
+     * @param spelling the spelling of a printed type
+     * @return this view
+     */
+    public DecidedOperationView withSignatureType(UnaryOperator<String> spelling) {
+        this.signatureType = spelling;
+        return this;
+    }
+
+    /** The summary of the operation as the language writes prose in documentation. */
+    public String opSummaryDoc() {
+        return docProse.apply(operation.summary == null ? "" : operation.summary);
+    }
+
+    /** The notes of the operation as the language writes prose in documentation, or null when it has none. */
+    @Nullable
+    public String opNotesDoc() {
+        return operation.notes == null || operation.notes.isEmpty() ? null : docProse.apply(operation.notes);
+    }
+
+    /** The note on the scopes of the operation as the language writes it in documentation. */
+    public String opScopesNoteDoc() {
+        final Object note = decided.apply("scopesNote");
+        return docBlock.apply(note == null ? "" : note.toString());
+    }
+
+    /** The summaries of the responses of the operation as the language writes prose in documentation. */
+    @Nullable
+    public Object opResponseSummaryDocs() {
+        final Object summaries = decided.apply("responseSummaries");
+        if (!(summaries instanceof List)) {
+            return summaries;
+        }
+        final List<String> out = new ArrayList<>();
+        for (final Object summary : (List<?>) summaries) {
+            out.add(docProse.apply(String.valueOf(summary)));
+        }
+        return out;
+    }
+
+    /**
+     * Gives the view the way the language writes documentation text.
+     *
+     * @param prose how a line of prose is written
+     * @param block how a value that may run over several lines is written
+     * @return this view
+     */
+    public DecidedOperationView withDocSpelling(UnaryOperator<String> prose, UnaryOperator<String> block) {
+        this.docProse = prose;
+        this.docBlock = block;
+        return this;
+    }
+
+    /** The path template of the operation as a literal of the language. */
+    public String opUrlTemplate() {
+        return urlTemplate.apply(operation.path == null ? "" : operation.path);
+    }
+
+    /**
+     * Gives the view the way the language writes the path template.
+     *
+     * @param urlTemplate how a path template becomes a literal
+     * @return this view
+     */
+    public DecidedOperationView withCodeSpelling(UnaryOperator<String> urlTemplate) {
+        this.urlTemplate = urlTemplate;
+        return this;
+    }
+
     /** The request body parameter, or null when the operation takes none. */
     @Nullable
     public Object opBodyParameter() {
@@ -50,6 +133,11 @@ public final class DecidedOperationView {
     /** Whether the operation has form fields. */
     public boolean opFormFields() {
         return operation.getHasFormParams();
+    }
+
+    /** The operation id as the name of a local declaration. */
+    public String opLocalName() {
+        return io.github.mridang.codegen.generators.NamingConvention.CAMEL_CASE.apply(operation.operationId);
     }
 
     /** Whether the operation declares security schemes. */

@@ -3,26 +3,26 @@
 defmodule {{moduleName}}.Api.Options.{{className}} do
   @moduledoc """
   Options for the `{{operationId}}` operation.
-{{#callSettingsOnly}}
+{{#exCallSettingsOnlyNotes}}
 
   This operation has no query, header, form or cookie parameter, so the options carry
   only the per-call settings `timeout`, `headers`, `max_retries` and `raw_query`.
-{{/callSettingsOnly}}
+{{/exCallSettingsOnlyNotes}}
 {{#params}}
-{{#examples}}
+{{#exExamples}}
 
   ### `{{name}}` example — {{{summary}}}
 
       {{{value}}}
-{{/examples}}
+{{/exExamples}}
 {{/params}}
   """
 
   @type t :: %__MODULE__{
 {{#params}}
-{{#deprecated}}
+{{#exDeprecations}}
           # @deprecated This parameter is deprecated.
-{{/deprecated}}
+{{/exDeprecations}}
           {{name}}: {{{typespec}}},
 {{/params}}
           timeout: pos_integer() | nil,

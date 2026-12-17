@@ -231,18 +231,12 @@ test('a request after close fails with the closed client error and never reaches
     $client = new {{clientClassName}}($this->authenticator, null, $transport);
     $client->close();
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
-{{#-first}}
+{{#phpSupport.firstGroups}}
     $api = $client->{{clientPropertyName}};
     $method = new \ReflectionMethod($api, 'invokeApiForResult');
     expect(fn () => $method->invoke($api, 'GET', '/ping', [], [], null, ['application/json'], null, null))
         ->toThrow(\LogicException::class, 'client closed');
-{{/-first}}
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/phpSupport.firstGroups}}
     expect($counts->sent)->toBe(0);
 })->group('lifecycle035');
 
@@ -253,10 +247,7 @@ test('closing the client cancels open streams and the next read raises the close
         awaitRelease();
         PHP);
     $client = new {{clientClassName}}(new BearerAuthenticator($server->url(''), 'test-token'));
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
-{{#-first}}
+{{#phpSupport.firstGroups}}
     $api = $client->{{clientPropertyName}};
     $open = new \ReflectionMethod($api, 'invokeApiForStream');
     /** @var \{{invokerPackage}}\ApiResult<\{{invokerPackage}}\ByteStream> $result */
@@ -272,10 +263,7 @@ test('closing the client cancels open streams and the next read raises the close
     expect(fn (): string => $stream->read(1))->toThrow(\LogicException::class, 'client closed');
     expect(fn (): mixed => $open->invoke($api, 'GET', '/items/events', [], [], null, ['application/octet-stream'], null))
         ->toThrow(\LogicException::class, 'client closed');
-{{/-first}}
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/phpSupport.firstGroups}}
 })->group('streaming021');
 
 test('closing a client never closes a transport the caller supplied', function (): void {
@@ -291,17 +279,11 @@ test('a client that has not been closed still sends requests', function (): void
     [$transport, $counts] = newRecordingTransport();
     $client = new {{clientClassName}}($this->authenticator, null, $transport);
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
-{{#-first}}
+{{#phpSupport.firstGroups}}
     $api = $client->{{clientPropertyName}};
     $method = new \ReflectionMethod($api, 'invokeApiForResult');
     $method->invoke($api, 'GET', '/ping', [], [], null, ['application/json'], null, null);
-{{/-first}}
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/phpSupport.firstGroups}}
     expect($counts->sent)->toBe(1);
 })->group('langphp056');
 
@@ -310,26 +292,18 @@ test('a client built with no credential at all is refused', function (): void {
         ->toThrow(\InvalidArgumentException::class, 'at least one security scheme');
 })->group('lifecycle026');
 
-{{#schemeCredentials}}
-{{#-first}}
+{{#phpSupport.firstSchemeCredentials}}
 test('takes one optional keyword credential per security scheme named after it', function (): void {
     $credential = new BearerAuthenticator('{{{basePath}}}', 'scheme-token');
     $client = new {{clientClassName}}({{param}}: $credential);
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
-{{#-first}}
+{{#phpSupport.firstGroups}}
     $property = (new \ReflectionClass(\{{apiPackage}}\BaseApi::class))->getProperty('schemeAuthenticators');
     expect($property->getValue($client->{{clientPropertyName}}))->toBe([{{{schemeLiteral}}} => $credential]);
-{{/-first}}
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/phpSupport.firstGroups}}
 })->group('lifecycle015');
 
-{{/-first}}
-{{/schemeCredentials}}
+{{/phpSupport.firstSchemeCredentials}}
 test('a caller supplied HTTP client is the one every request is sent through unchanged', function (): void {
     $factory = new Psr17Factory();
     $responses = [];
@@ -441,7 +415,7 @@ function newCapturingTransport(): array
     return [$transport, $seen];
 }
 
-{{#bearerScheme}}
+{{#phpSupport.bearerSchemes}}
 test('an explicit host and token win over the environment', function (): void {
     $name = '{{tokenEnv}}';
     $previous = getenv($name);
@@ -450,17 +424,11 @@ test('an explicit host and token win over the environment', function (): void {
         [$transport, $seen] = newCapturingTransport();
         $client = {{clientClassName}}::withToken('https://arg.example.com', 'arg-token', null, $transport);
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
-{{#-first}}
+{{#phpSupport.firstGroups}}
         $api = $client->{{clientPropertyName}};
         $method = new \ReflectionMethod($api, 'invokeApiForResult');
         $method->invoke($api, 'GET', '/ping', [], [], null, ['application/json'], null, null);
-{{/-first}}
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/phpSupport.firstGroups}}
         expect((string) $seen->url)->toStartWith('https://arg.example.com');
         expect($seen->headers['Authorization'] ?? null)->toBe('Bearer arg-token');
     } finally {
@@ -476,26 +444,19 @@ test('a token passed to the client is preferred to the one in the environment', 
         [$transport, $seen] = newCapturingTransport();
         $client = new {{clientClassName}}(new BearerAuthenticator('https://api.example.com', 'arg-token'), null, $transport);
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
-{{#-first}}
+{{#phpSupport.firstGroups}}
         $api = $client->{{clientPropertyName}};
         $method = new \ReflectionMethod($api, 'invokeApiForResult');
         $method->invoke($api, 'GET', '/ping', [], [], null, ['application/json'], null, null);
-{{/-first}}
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/phpSupport.firstGroups}}
         expect($seen->headers['Authorization'] ?? null)->toBe('Bearer arg-token');
     } finally {
         putenv($previous === false ? $name : $name . '=' . $previous);
     }
 })->group('lifecycle032');
-{{/bearerScheme}}
+{{/phpSupport.bearerSchemes}}
 
-{{#schemeCredentials}}
-{{#-first}}
+{{#phpSupport.firstSchemeCredentials}}
 test('the base URL comes from the default authenticator then the first scheme credential', function (): void {
     $default = new BearerAuthenticator('https://default.example.com', 'tok');
     $scheme = new BearerAuthenticator('https://scheme.example.com', 'tok');
@@ -503,21 +464,14 @@ test('the base URL comes from the default authenticator then the first scheme cr
     $withDefault = new {{clientClassName}}($default, {{param}}: $scheme);
     $schemeOnly = new {{clientClassName}}({{param}}: $scheme);
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
-{{#-first}}
+{{#phpSupport.firstGroups}}
     $property = (new \ReflectionClass(\{{apiPackage}}\BaseApi::class))->getProperty('config');
     expect($property->getValue($withDefault->{{clientPropertyName}}))->toHaveProperty('baseUrl', 'https://default.example.com');
     expect($property->getValue($schemeOnly->{{clientPropertyName}}))->toHaveProperty('baseUrl', 'https://scheme.example.com');
-{{/-first}}
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/phpSupport.firstGroups}}
 })->group('lifecycle030');
 
-{{/-first}}
-{{/schemeCredentials}}
+{{/phpSupport.firstSchemeCredentials}}
 
 test('a credential that sends HTTP requests uses the clients transport', function (): void {
     $transport = new class implements ApiClient {
@@ -583,23 +537,17 @@ test('a client with no host or an empty token is refused at construction', funct
 test('leaving the languages scoped disposal construct closes the client and its transport', function (): void {
     $client = new {{clientClassName}}($this->authenticator);
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
-{{#-first}}
+{{#phpSupport.firstGroups}}
     $property = (new \ReflectionClass(\{{apiPackage}}\{{classname}}::class))->getProperty('apiClient');
     $transport = $property->getValue($client->{{clientPropertyName}});
     assert($transport instanceof ApiClient);
     unset($client);
     expect(fn () => $transport->sendRequest('GET', 'http://example.com/ping', [], null))
         ->toThrow(\LogicException::class, 'closed');
-{{/-first}}
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/phpSupport.firstGroups}}
 })->group('lifecycle040');
 
-{{#bearerScheme}}
+{{#phpSupport.bearerSchemes}}
 test('an empty base URL or token environment value counts as unset and fails naming it', function (): void {
     $name = '{{tokenEnv}}';
     $previous = getenv($name);
@@ -611,7 +559,7 @@ test('an empty base URL or token environment value counts as unset and fails nam
         putenv($previous === false ? $name : $name . '=' . $previous);
     }
 })->group('config025');
-{{/bearerScheme}}
+{{/phpSupport.bearerSchemes}}
 
 test('every API group has an interface listing its operations and the with http info variants', function (): void {
 {{#apiInfo}}
@@ -620,12 +568,12 @@ test('every API group has an interface listing its operations and the with http 
     expect((new \ReflectionClass(\{{apiPackage}}\{{classname}}::class))->implementsInterface(\{{apiPackage}}\{{classname}}Interface::class))->toBeTrue();
     ${{clientPropertyName}}Listed = get_class_methods(\{{apiPackage}}\{{classname}}Interface::class);
 {{#operation}}
-{{#vendorExtensions.decidedCall.callStreamOnly}}
-    expect(${{clientPropertyName}}Listed)->toContain('{{vendorExtensions.op.streamMethodName}}');
-{{/vendorExtensions.decidedCall.callStreamOnly}}
-{{^vendorExtensions.decidedCall.callStreamOnly}}
+{{#vendorExtensions.phpView.listedStreams}}
+    expect(${{clientPropertyName}}Listed)->toContain('{{.}}');
+{{/vendorExtensions.phpView.listedStreams}}
+{{#vendorExtensions.phpView.listedPlains}}
     expect(${{clientPropertyName}}Listed)->toContain('{{operationId}}')->toContain('{{operationId}}WithHttpInfo');
-{{/vendorExtensions.decidedCall.callStreamOnly}}
+{{/vendorExtensions.phpView.listedPlains}}
 {{/operation}}
 {{/operations}}
 {{/apis}}
@@ -795,7 +743,7 @@ test('calling close on a client that is already closed does nothing and raises n
     expect($client->isClosed())->toBeTrue();
 })->group('misc203');
 
-{{#bearerScheme}}
+{{#phpSupport.bearerSchemes}}
 test('a client built without a required host or token fails at once with a missing credential error', function (): void {
     $name = '{{tokenEnv}}';
     $previous = getenv($name);
@@ -819,23 +767,17 @@ test('when a credential is found nowhere the error names the variable that shoul
         putenv($previous === false ? $name : $name . '=' . $previous);
     }
 })->group('misc205');
-{{/bearerScheme}}
+{{/phpSupport.bearerSchemes}}
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
-{{#-first}}
+{{#phpSupport.firstGroups}}
 test('a client built with only a default authenticator takes its host from that authenticator', function (): void {
     $client = new {{clientClassName}}(new BearerAuthenticator('https://only-default.example.com', 'tok'));
     $property = (new \ReflectionClass(\{{apiPackage}}\BaseApi::class))->getProperty('config');
     expect($property->getValue($client->{{clientPropertyName}}))->toHaveProperty('baseUrl', 'https://only-default.example.com');
 })->group('misc206');
-{{/-first}}
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/phpSupport.firstGroups}}
 
-{{#bearerScheme}}
+{{#phpSupport.bearerSchemes}}
 test('a credential not passed to the constructor is read from the matching environment variable', function (): void {
     $name = '{{tokenEnv}}';
     $previous = getenv($name);
@@ -859,7 +801,7 @@ test('an environment variable set to an empty value is treated as unset by the i
         putenv($previous === false ? $name : $name . '=' . $previous);
     }
 })->group('misc208');
-{{/bearerScheme}}
+{{/phpSupport.bearerSchemes}}
 
 test('a client level credential that needs the HTTP transport receives the clients own transport', function (): void {
     $credential = new class('{{{basePath}}}', 'tok') extends BearerAuthenticator implements HttpAwareAuthenticator {
@@ -873,19 +815,12 @@ test('a client level credential that needs the HTTP transport receives the clien
     $client = new {{clientClassName}}($credential);
     $property = (new \ReflectionClass(\{{apiPackage}}\BaseApi::class))->getProperty('apiClient');
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
-{{#-first}}
+{{#phpSupport.firstGroups}}
     expect($property->getValue($client->{{clientPropertyName}}))->toBe($credential->received);
-{{/-first}}
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/phpSupport.firstGroups}}
 })->group('misc071');
 
-{{#schemeCredentials}}
-{{#-first}}
+{{#phpSupport.firstSchemeCredentials}}
 test('each API group of a client holds the default and scheme credentials it was built with', function (): void {
     $default = new BearerAuthenticator('https://default.example.com', 'tok');
     $scheme = new BearerAuthenticator('https://scheme.example.com', 'tok');
@@ -894,27 +829,20 @@ test('each API group of a client holds the default and scheme credentials it was
     $authenticator = $base->getProperty('authenticator');
     $schemes = $base->getProperty('schemeAuthenticators');
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
-{{#-first}}
+{{#phpSupport.firstGroups}}
     expect($authenticator->getValue($client->{{clientPropertyName}}))->toBe($default);
     expect(array_values((array) $schemes->getValue($client->{{clientPropertyName}})))->toBe([$scheme]);
-{{/-first}}
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/phpSupport.firstGroups}}
 })->group('misc072');
-{{/-first}}
-{{/schemeCredentials}}
+{{/phpSupport.firstSchemeCredentials}}
 
-{{#hasSchemeCredentials}}
+{{#phpSupport.wrapperTests}}
 test('the client provides a generated wrapper class for every security scheme the spec declares', function (): void {
 {{#schemeCredentials}}
     expect(class_exists('{{{escapedClassFqcn}}}'))->toBeTrue();
 {{/schemeCredentials}}
 })->group('misc073');
-{{/hasSchemeCredentials}}
+{{/phpSupport.wrapperTests}}
 
 test('a credential keyed to a scheme the API does not declare is refused when the client is built', function (): void {
     $credential = new BearerAuthenticator('{{{basePath}}}', 'tok');

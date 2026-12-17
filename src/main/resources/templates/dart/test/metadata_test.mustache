@@ -1,5 +1,5 @@
 {{>api_info}}
-{{#generateTests}}
+{{#dartTests}}
 import 'dart:convert';
 import 'dart:io';
 import 'dart:io' as io;
@@ -35,48 +35,48 @@ void main() {
   });
 
   group('package links', () {
-{{#repositoryUrl}}
+{{#dartRepositoryUrl}}
     test('the repository link is declared in the package metadata and the README', tags: ['langdart046'], () {
       final root = Directory.current.path;
       expect({{builtin.File}}('$root/pubspec.yaml').readAsStringSync(),
-          contains('repository: {{#lambda.doubleQuoted}}{{{.}}}{{/lambda.doubleQuoted}}'));
+          contains('repository: "{{{.}}}"'));
       expect({{builtin.File}}('$root/README.md').readAsStringSync(),
           contains('- Repository: <{{{.}}}>'));
     });
-{{/repositoryUrl}}
-{{#homepageUrl}}
+{{/dartRepositoryUrl}}
+{{#dartHomepageUrl}}
     test('the homepage link is declared in the package metadata and the README', tags: ['langdart047'], () {
       final root = Directory.current.path;
       expect({{builtin.File}}('$root/pubspec.yaml').readAsStringSync(),
-          contains('homepage: {{#lambda.doubleQuoted}}{{{.}}}{{/lambda.doubleQuoted}}'));
+          contains('homepage: "{{{.}}}"'));
       expect({{builtin.File}}('$root/README.md').readAsStringSync(),
           contains('- Homepage: <{{{.}}}>'));
     });
-{{/homepageUrl}}
-{{#issueTrackerUrl}}
+{{/dartHomepageUrl}}
+{{#dartIssueTrackerUrl}}
     test('the issue tracker link is declared in the package metadata and the README', tags: ['langdart048'], () {
       final root = Directory.current.path;
       expect({{builtin.File}}('$root/pubspec.yaml').readAsStringSync(),
-          contains('issue_tracker: {{#lambda.doubleQuoted}}{{{.}}}{{/lambda.doubleQuoted}}'));
+          contains('issue_tracker: "{{{.}}}"'));
       expect({{builtin.File}}('$root/README.md').readAsStringSync(),
           contains('- Issues: <{{{.}}}>'));
     });
-{{/issueTrackerUrl}}
-{{#documentationUrl}}
+{{/dartIssueTrackerUrl}}
+{{#dartDocumentationUrl}}
     test('the documentation link is declared in the package metadata and the README', tags: ['langdart049'], () {
       final root = Directory.current.path;
       expect({{builtin.File}}('$root/pubspec.yaml').readAsStringSync(),
-          contains('documentation: {{#lambda.doubleQuoted}}{{{.}}}{{/lambda.doubleQuoted}}'));
+          contains('documentation: "{{{.}}}"'));
       expect({{builtin.File}}('$root/README.md').readAsStringSync(),
           contains('- Documentation: <{{{.}}}>'));
     });
-{{/documentationUrl}}
-{{#authors}}
+{{/dartDocumentationUrl}}
+{{#dartAuthors}}
     test('the README names the authors', tags: ['langdart050'], () {
       expect({{builtin.File}}('${Directory.current.path}/README.md').readAsStringSync(),
           contains('Authors: {{{.}}}'));
     });
-{{/authors}}
+{{/dartAuthors}}
     test('the README carries an API information section with the spec metadata', tags: ['metadata001'], () {
       expect({{builtin.File}}('${Directory.current.path}/README.md').readAsStringSync(),
           contains('\n## API information\n'));
@@ -523,7 +523,7 @@ void main() {
       expect(text, isNot(contains("Instance of")));
     });
   });
-{{#generateExamples}}
+{{#dartExamples}}
 
   group('examples', () {
     String rootFile(String name) =>
@@ -542,12 +542,12 @@ void main() {
           contains("import 'package:{{packageName}}/{{packageName}}.dart';"));
       expect(quickstart,
           contains('{{clientClassName}}.withToken(host: host, accessToken: token)'));
-{{#decided.clientHasExampleOperation}}
+{{#dartExampleCalls}}
       expect(
           quickstart,
           contains(
-              'client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{#decided.clientExampleOperation}}{{operationId}}{{/decided.clientExampleOperation}}('));
-{{/decided.clientHasExampleOperation}}
+              'client.{{property}}.{{operationId}}('));
+{{/dartExampleCalls}}
       expect(quickstart, contains('client.close();'));
     });
 
@@ -635,6 +635,6 @@ void main() {
       expect(makefile, contains('dart run examples/quickstart.dart'));
     });
   });
-{{/generateExamples}}
+{{/dartExamples}}
 }
-{{/generateTests}}
+{{/dartTests}}

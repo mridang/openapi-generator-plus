@@ -4,9 +4,9 @@ namespace {{invokerPackage}}\Test;
 
 use {{invokerPackage}}\Auth\ApiKeyAuthenticator;
 use {{invokerPackage}}\Auth\ApiKeyLocation;
-{{#apiKeyScheme}}
+{{#phpSupport.apiKeySchemes}}
 use {{invokerPackage}}\Auth\{{className}};
-{{/apiKeyScheme}}
+{{/phpSupport.apiKeySchemes}}
 
 test('valid header key passes', function (): void {
     $auth = new ApiKeyAuthenticator('https://api.example.com', 'X-API-Key', 'abc123', ApiKeyLocation::HEADER);
@@ -173,7 +173,7 @@ test('every API key wrapper validates eagerly and redacts the key', function ():
     expect($wrappers)->toBeGreaterThan(0);
 })->group('authapikey020');
 
-{{#apiKeyScheme}}
+{{#phpSupport.apiKeySchemes}}
 /**
  * Runs $body with the API key environment variable of {{className}} set to $value (null unsets it), then restores it.
  */
@@ -226,7 +226,7 @@ test('reads the environment once when the authenticator is built', function (): 
         putenv('{{apiKeyEnv}}=second');
         expect(sentApiKeys($auth))->toBe(['first']);
     });
-{{#bearerScheme}}
+{{#phpSupport.bearerSchemes}}
     $bearerName = '{{tokenEnv}}';
     $bearerPrevious = getenv($bearerName);
     putenv($bearerName . '=first');
@@ -237,7 +237,7 @@ test('reads the environment once when the authenticator is built', function (): 
     } finally {
         putenv($bearerPrevious === false ? $bearerName : $bearerName . '=' . $bearerPrevious);
     }
-{{/bearerScheme}}
+{{/phpSupport.bearerSchemes}}
 })->group('lifecycle025');
 
 test('an empty API key scheme environment variable counts as unset and fails naming it', function (?string $value): void {
@@ -316,7 +316,7 @@ test('an explicitly passed empty value is rejected by its own validation not the
     });
 })->group('auth042');
 
-{{/apiKeyScheme}}
+{{/phpSupport.apiKeySchemes}}
 test('a key from a provider function is obtained again for each request', function (): void {
     $calls = 0;
     $auth = new ApiKeyAuthenticator(

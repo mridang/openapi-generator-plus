@@ -11,6 +11,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenModel;
@@ -146,6 +147,7 @@ public final class ConstraintChecks {
         final Shape shape = field != null ? field.shape() : null;
         view.put("decimalNumber", shape != null && shape.declaredDecimalNumber());
     }
+
 
     /**
      * The models ordered so that a subtype comes before its parent, for a validator that finds the
@@ -295,6 +297,7 @@ public final class ConstraintChecks {
         }
         return checks;
     }
+
 
     /**
      * A lower bound constrains nothing when it is zero: every length, item count and property

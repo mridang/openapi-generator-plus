@@ -983,9 +983,7 @@ import Testing
             errorSchemas: nil)
         #expect(without is NotFoundException)
     }
-{{#decided.clientHasErrorSchemas}}
-{{#decided.clientErrorSchemas}}
-{{#-first}}
+{{#swiftClient.firstErrorSchemas}}
 
     /* A body that does not match the declared schema never hides the real error. */
     // bhv: errors204
@@ -1005,16 +1003,14 @@ import Testing
     // bhv: langswift004
     @Test("a status error built with no response data has no typed body until one is decoded")
     func testAStatusErrorBuiltWithNoResponseDataHasNoTypedBodyUntilOneIsDecoded() {
-        let err = {{{className}}}({{#parentIsFamily}}statusCode: {{sampleStatus}}, {{/parentIsFamily}}message: "declared")
+        let err = {{{className}}}({{#familyParents}}statusCode: {{sampleStatus}}, {{/familyParents}}message: "declared")
 
         #expect(err.statusCode == {{sampleStatus}})
         #expect(err.message == "declared")
         #expect(err.typedErrorBody == nil)
         #expect(err.errorBody == nil)
     }
-{{/-first}}
-{{/decided.clientErrorSchemas}}
-{{/decided.clientHasErrorSchemas}}
+{{/swiftClient.firstErrorSchemas}}
 
     // bhv: errors019
     @Test("is an exception subclass with status in its string form")

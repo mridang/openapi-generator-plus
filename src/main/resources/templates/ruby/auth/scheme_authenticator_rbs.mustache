@@ -1,24 +1,24 @@
 module {{moduleName}}
   module Auth
-{{#isOAuth}}
+{{#rubyOAuthSchemes}}
     module OAuth
       class {{className}} < {{baseClass}}
-{{#hasOAuth2MetadataUrl}}
+{{#rubyMetadataUrls}}
         METADATA_URL: String
 
-{{/hasOAuth2MetadataUrl}}
+{{/rubyMetadataUrls}}
         def initialize: ({{{rbsSignature}}}) -> void
       end
     end
-{{/isOAuth}}
-{{^isOAuth}}
+{{/rubyOAuthSchemes}}
+{{#rubyPlainSchemes}}
     class {{className}} < {{baseClass}}
-{{#hasOAuth2MetadataUrl}}
+{{#rubyMetadataUrls}}
       METADATA_URL: String
 
-{{/hasOAuth2MetadataUrl}}
+{{/rubyMetadataUrls}}
       def initialize: ({{{rbsSignature}}}) -> void
     end
-{{/isOAuth}}
+{{/rubyPlainSchemes}}
   end
 end

@@ -3,30 +3,30 @@
 import type { ResponseHeaders } from '../response-headers{{importFileExtension}}';
 import { ApiException } from './api-exception{{importFileExtension}}';
 import type { ApiErrorOptions } from './api-exception{{importFileExtension}}';
-{{^parentIsApi}}
+{{#parentImportBlocks}}
 import { {{parentClassName}} } from './{{parentKebabFilename}}{{importFileExtension}}';
-{{/parentIsApi}}
+{{/parentImportBlocks}}
 import { ObjectSerializer } from '../object-serializer{{importFileExtension}}';
 import type { Clock } from '../clock{{importFileExtension}}';
 import { {{schemaName}} } from '../models/index{{importFileExtension}}';
 
 /**
  * Error for a response whose body is a {@link {{schemaName}}}, declared under HTTP
- * {{#statuses}}{{.}}{{^-last}}, {{/-last}}{{/statuses}}. Its `errorBody` is the decoded
+ * {{statusList}}. Its `errorBody` is the decoded
  * {@link {{schemaName}}}.
  */
 export class {{className}} extends {{parentClassName}}<{{schemaName}}> {
   constructor(
-{{#parentIsFamily}}
+{{#familyParents}}
     statusCode: number,
-{{/parentIsFamily}}
+{{/familyParents}}
     message: string = '',
     responseHeaders: ResponseHeaders | null = null,
     responseBody: string | null = null,
     errorBody: {{schemaName}} | null = null,
     options?: ApiErrorOptions
   ) {
-    super({{#parentIsFamily}}statusCode, {{/parentIsFamily}}message, responseHeaders, responseBody, errorBody, options);
+    super({{#familyParents}}statusCode, {{/familyParents}}message, responseHeaders, responseBody, errorBody, options);
     this.name = '{{className}}';
   }
 
@@ -56,9 +56,9 @@ export class {{className}} extends {{parentClassName}}<{{schemaName}}> {
         throw new TypeError('Error body is empty');
       }
       return new {{className}}(
-{{#parentIsFamily}}
+{{#familyParents}}
         statusCode,
-{{/parentIsFamily}}
+{{/familyParents}}
         `API returned status code ${statusCode}`,
         responseHeaders,
         responseBody,

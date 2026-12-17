@@ -1,170 +1,337 @@
 package io.github.mridang.codegen.generators;
 
+import io.github.mridang.codegen.generators.model.DecidedProperty;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.auth.SecurityRequirements;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.auth.SecuritySchemeSpecs;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.auth.SchemeKind;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.EnumMap;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.files.FileCondition;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.files.FilePlan;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import com.google.common.collect.ImmutableMap;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import com.samskivert.mustache.Mustache;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import javax.annotation.Nullable;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.DecidedOptions;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.DecidedErrors;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.ErrorResponses;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.files.LineLengthDirectives;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.files.LineLengthGuard;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.files.ProjectMetadata;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.EnumKinds;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.EnumMembers;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.EnumValueKind;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.DocExamples;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.ExposedExtensions;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.SpecProse;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.SchemaDefaults;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.EnumPropertyDefaults;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.SpelledDefaults;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.CodeNames;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.DocText;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.DiscriminatorWiring;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.RecursionIndirection;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.ScalarDefaults;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.NamePipeline;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.swagger.v3.oas.models.OpenAPI;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.swagger.v3.oas.models.Operation;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.swagger.v3.oas.models.headers.Header;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.swagger.v3.oas.models.responses.ApiResponse;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.swagger.v3.oas.models.PathItem;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.swagger.v3.oas.models.media.ArraySchema;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.swagger.v3.oas.models.media.Schema;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.swagger.v3.oas.models.parameters.Parameter;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.swagger.v3.oas.models.security.SecurityScheme;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.swagger.v3.oas.models.servers.Server;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.swagger.v3.oas.models.servers.ServerVariable;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.swagger.v3.oas.models.info.Contact;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.swagger.v3.oas.models.info.Info;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.swagger.v3.oas.models.info.License;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.swagger.v3.oas.models.tags.Tag;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.io.BufferedReader;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.io.File;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.io.FileNotFoundException;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.io.IOException;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.io.InputStream;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.io.InputStreamReader;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.io.UncheckedIOException;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.math.BigDecimal;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.math.BigInteger;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.nio.charset.MalformedInputException;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.nio.charset.StandardCharsets;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.nio.file.Files;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.nio.file.Path;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.nio.file.StandardCopyOption;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.ArrayList;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.Arrays;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.Collection;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.Collections;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.IdentityHashMap;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.Comparator;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import com.fasterxml.jackson.databind.JsonNode;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.HashMap;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.HashSet;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.LinkedHashMap;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.LinkedHashSet;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.List;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.SortedSet;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.TreeMap;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.TreeSet;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.net.URI;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.function.Predicate;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.function.UnaryOperator;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.Locale;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.Map;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.Objects;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.Optional;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.Set;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.EnumSet;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.regex.Pattern;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.stream.Collectors;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import java.util.stream.Stream;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.apache.commons.text.StringEscapeUtils;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.CliOption;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.CodegenConstants;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.config.GlobalSettings;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.CodegenDiscriminator;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.CodegenModel;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.CodegenOperation;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.SupportingFile;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.CodegenParameter;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.CodegenProperty;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.CodegenResponse;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.CodegenSecurity;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.CodegenServer;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.CodegenServerVariable;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.CodegenType;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.DefaultCodegen;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.model.ModelMap;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.model.ModelsMap;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.model.OperationsMap;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.meta.features.ClientModificationFeature;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.meta.features.DataTypeFeature;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.meta.features.DocumentationFeature;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.meta.features.GlobalFeature;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.meta.features.ParameterFeature;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.meta.features.SchemaSupportFeature;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.meta.features.SecurityFeature;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.meta.features.WireFormatFeature;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.utils.ModelUtils;
 
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.OpenApi32ParserExtension;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.SpecWarnings;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.DecidedModel;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.ImportPlanner;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.DecidedTuple;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.Literal;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.ModelId;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.Shape;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.NamePipeline;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.files.DecidedClient;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
+import io.github.mridang.codegen.generators.files.DecidedViews;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.DecidedCall;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.DecidedOperation;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.DecidedPagination;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.DecidedStream;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.ExampleOperations;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.FormFieldEncoding;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.PaginationDetector;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.OperationTypes;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.DecidedArgumentSlot;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.OperationExamples;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.ServerPlacement;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.SuccessResponses;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.SharedOperationGenerator;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.PipelineInput;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.PropertyNames;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.SharedModelGenerator;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.TypeRef;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.model.TypeNode;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.rules.ApplyReferenceOverridesRule;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.rules.ContentEncodingRule;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.rules.DropInternalOperationsRule;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.rules.MultipleSuccessResponsesRule;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.rules.InlinePathItemReferencesRule;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.rules.IgnoreReservedHeadersRule;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.rules.NormalizeConstRule;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.rules.NormalizeIntegerWidthRule;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.rules.NormalizeNullTypeRule;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.rules.NormalizePrefixItemsRule;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.rules.NormalizeTypeArrayRule;
 
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.slf4j.Logger;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.slf4j.LoggerFactory;
 
 /**
@@ -1057,6 +1224,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final Object models = objs.get("models");
         if (models instanceof List) {
             objs.putAll(RoundTripSchemas.describe(openAPI, (List<ModelMap>) models));
+            decideRoundTripRows(objs);
         }
         for (final String[] kind : new String[][] {{"streamsBinary", "binaryStream"}, {"streamsSse", "sseStream"},
                 {"streamsJsonLines", "jsonLinesStream"}, {"hasPagesMethod", "paged"}}) {
@@ -1071,7 +1239,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             objs.put("exampleOperationApi", exampleApi);
             objs.put("exampleOperationGroup", exampleGroup);
         }
-        objs.put("decided", DecidedClient.of(objs));
+        objs.put("decided", clientView(objs));
         return super.postProcessSupportingFileData(objs);
     }
 
@@ -1233,7 +1401,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         new MultipleSuccessResponsesRule().apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
         detectSecuritySchemes(openAPI);
         final List<Map<String, Object>> sharedClientSchemes = securityRequirements.schemeCredentials(openAPI);
-        additionalProperties.put("decided", DecidedClient.of(additionalProperties));
+        additionalProperties.put("decided", clientView(additionalProperties));
+        additionalProperties.put("docText", docText());
         additionalProperties.put("clientSchemes", sharedClientSchemes);
         additionalProperties.put("hasClientSchemes", !sharedClientSchemes.isEmpty());
         final List<Map<String, Object>> sharedSchemeDescriptions = securityRequirements.schemeDescriptions(openAPI);
@@ -1302,6 +1471,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             serverMap.put("serverIndex", String.valueOf(i));
             serverMap.put("serverUrl", Optional.ofNullable(server.getUrl()).orElse(""));
             serverMap.put("serverDescription", server.getDescription());
+            serverMap.put("serverDescriptionDoc",
+                    server.getDescription() == null ? null : docProseText(server.getDescription()));
+            serverMap.put("serverDescriptionBlock",
+                    server.getDescription() == null ? null : docBlockText(server.getDescription()));
+            serverMap.put("serverUrlDoc", docProseText(Optional.ofNullable(server.getUrl()).orElse("")));
             // OpenAPI 3.2 Server `name` (D153), carried by the 3.2 loader because the model has
             // no field for it; null for a server without one and for every 3.0 or 3.1 document.
             final Object name = server.getExtensions() == null
@@ -1330,12 +1504,18 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                                     enumValues -> {
                                         varMap.put("hasEnumValues", true);
                                         varMap.put("varEnumValues", enumValues);
+                                        varMap.put("varEnumValuesLiteral", serverEnumValuesLiteral(enumValues));
                                     },
-                                    () -> varMap.put("hasEnumValues", false));
+                                    () -> {
+                                        varMap.put("hasEnumValues", false);
+                                        varMap.put("varEnumValuesLiteral", serverEnumValuesLiteral(List.of()));
+                                    });
                     varList.add(varMap);
                 }
+                DecidedClient.decideRows(additionalProperties, varList);
                 serverMap.put("serverVariables", varList);
             }
+            serverMap.put("decided", DecidedClient.row(additionalProperties, serverMap));
             serverList.add(serverMap);
         }
         final boolean anyServerHasVariables =
@@ -3578,13 +3758,22 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * The text as it stands between the quotes of a JSON or TOML basic string, as the
+     * {@code doubleQuotedBody} lambda writes it, for a language that prepares manifest values itself.
+     */
+    protected static String doubleQuotedBodyOf(String text) {
+        final String literal = toDoubleQuotedLiteral(text);
+        return literal.substring(1, literal.length() - 1);
+    }
+
+    /**
      * Renders text as a double-quoted JSON or TOML basic string: backslash,
      * quote and CR/LF/TAB escaped, whatever the SDK language.
      *
      * @param text the raw text
      * @return the quoted literal
      */
-    static String toDoubleQuotedLiteral(String text) {
+    protected static String toDoubleQuotedLiteral(String text) {
         return "\""
                 + text.replace("\\", "\\\\")
                         .replace("\"", "\\\"")
@@ -5905,6 +6094,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return null;
     }
 
+    /**
+     * Adds what the language's per-schema error template prints to the context of one error type.
+     *
+     * @param context the values the template is rendered with
+     */
+    protected void decorateErrorSchemaContext(Map<String, Object> context) {}
+
     /** Set once a document is being generated, so a bare codegen never writes files. */
     private boolean generating;
 
@@ -5919,7 +6115,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             if (path == null) {
                 continue;
             }
-            writeFile(path, renderOptionsTemplate(template, new HashMap<>(schema)));
+            final Map<String, Object> context = new HashMap<>(schema);
+            decorateErrorSchemaContext(context);
+            writeFile(path, renderOptionsTemplate(template, context));
             postProcessFile(Path.of(path).toFile(), "source");
         }
     }
@@ -5943,7 +6141,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     private void populateResponseHeaders(CodegenOperation op, Map<String, Object> d, String typeStem) {
         final DecidedResponseHeaders headers =
-                DecidedResponseHeaders.of(op, typeStem, responseHeaderDialect());
+                DecidedResponseHeaders.of(additionalProperties, op, typeStem, responseHeaderDialect())
+                        .withDocBlock(this::docBlockText);
         decidedResponseHeaders.put(op, headers);
         d.put("hasResponseHeaders", headers.present());
         d.put("responseHeadersClassName", headers.className());
@@ -6109,6 +6308,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final String effectiveConsumes = effectiveRequestMediaType(op.consumes);
         final String effectiveProduces = effectiveMediaType(op.produces);
         d.put("effectiveConsumes", effectiveConsumes);
+        d.put("effectiveConsumesComment", blockCommentText(effectiveConsumes));
         d.put("effectiveProduces", effectiveProduces);
         // H3 — true when the operation declares more than one request Content-Type
         // (e.g. setPetAvatar: image/jpeg, image/png, application/json) or a media
@@ -6285,8 +6485,193 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // innermost scope only, so without this mirror the op-level decorator
         // is invisible to parameter-scoped template blocks.
         propagateOpDecoratorToParams(op, d);
-        op.vendorExtensions.put("decided", new DecidedOperationView(op, d::get));
-        op.vendorExtensions.put("decidedCall", DecidedCall.of(op, d));
+        op.vendorExtensions.put("decided", new DecidedOperationView(op, d::get)
+                .withSignatureType(this::signatureTypeSpelling)
+                .withDocSpelling(this::docProseText, this::docBlockText)
+                .withCodeSpelling(this::urlTemplateText));
+        final DecidedCall call = DecidedCall.of(op, d);
+        op.vendorExtensions.put("decidedCall", call);
+        mirrorDecidedCall(op, call);
+        attachDocViews(op);
+    }
+
+    /**
+     * Puts the decided call on the servers and parameters of the operation. Each carries vendor
+     * extensions of its own, so a template inside their loops would otherwise not find it.
+     */
+    private void mirrorDecidedCall(CodegenOperation op, DecidedCall call) {
+        if (op.servers != null) {
+            for (final CodegenServer s : op.servers) {
+                if (s != null) {
+                    s.vendorExtensions.put("decidedCall", call);
+                }
+            }
+        }
+        parametersOf(op).forEach(p -> p.vendorExtensions.put("decidedCall", call));
+    }
+
+    /**
+     * How the language writes a piece of prose from the document (a summary, a heading) in its
+     * documentation comments.
+     *
+     * @param text the prose
+     * @return the prose as it is printed
+     */
+    protected String docProseText(String text) {
+        return text;
+    }
+
+    /**
+     * How the language writes a value from the document that may run over several lines (an example) in
+     * its documentation comments.
+     *
+     * @param text the value
+     * @return the value as it is printed
+     */
+    protected String docBlockText(String text) {
+        return text;
+    }
+
+    /**
+     * How the language writes the description of a model, a field or an enum member as one line of
+     * documentation.
+     *
+     * @param text the description
+     * @return the description as it is printed
+     */
+    protected String docLineText(String text) {
+        return text;
+    }
+
+    private DecidedClient clientView(Map<String, Object> data) {
+        data.putIfAbsent(DecidedClient.Spelling.KEY, new DecidedClient.Spelling(
+                this::headerCommentText, this::moduleDocText, this::manifestDescriptionText, this::tagLineText));
+        return DecidedClient.of(data);
+    }
+
+    /**
+     * How the language writes text of the document in the comment at the head of every file.
+     *
+     * @param text the text
+     * @return the text as it is printed
+     */
+    protected String headerCommentText(String text) {
+        return docText().comment(text, "// ");
+    }
+
+    /**
+     * How the language writes text of the document in the documentation of its root module.
+     *
+     * @param text the text
+     * @return the text as it is printed
+     */
+    protected String moduleDocText(String text) {
+        return text;
+    }
+
+    /**
+     * How the language writes text of a tag as one line of the documentation of its API class.
+     *
+     * @param text the text
+     * @return the text as it is printed
+     */
+    protected String tagLineText(String text) {
+        return docText().singleLine(text);
+    }
+
+    /**
+     * How the language writes the description of the package in its manifest.
+     *
+     * @param description the description of the document, empty when it has none
+     * @param appName the name of the application
+     * @return the description as it is printed
+     */
+    protected String manifestDescriptionText(String description, String appName) {
+        return description;
+    }
+
+    /**
+     * How the language writes the path template of an operation as a literal.
+     *
+     * @param path the path template
+     * @return the literal as it is printed
+     */
+    protected String urlTemplateText(String path) {
+        return path;
+    }
+
+    /**
+     * How the language writes text inside a block comment.
+     *
+     * @param text the text
+     * @return the text as it is printed
+     */
+    protected String blockCommentText(String text) {
+        return text;
+    }
+
+    /**
+     * An identifier without the mark that lets it be a keyword.
+     *
+     * @param name the identifier
+     * @return the identifier without the mark
+     */
+    protected String bareIdentifier(String name) {
+        return name;
+    }
+
+    /**
+     * How the language writes the default of a field that may be absent.
+     *
+     * @param value the default as an expression
+     * @return the default of the optional field
+     */
+    protected String optionalDefaultText(String value) {
+        return value;
+    }
+
+    /**
+     * How the language writes the literal of an enum member inside a runtime type name.
+     *
+     * @param literal the literal
+     * @return the token
+     */
+    protected String enumWireToken(String literal) {
+        return literal;
+    }
+
+    private void attachDocViews(CodegenOperation op) {
+        DecidedViews.docs(op.vendorExtensions, this::docProseText, this::docBlockText);
+        parametersOf(op).forEach(
+                param -> DecidedViews.docs(param.vendorExtensions, this::docProseText, this::docBlockText));
+    }
+
+    /** Every parameter object of the operation, in each list a template may loop over. */
+    private static List<CodegenParameter> parametersOf(CodegenOperation op) {
+        final List<List<CodegenParameter>> lists = new ArrayList<>(java.util.Arrays.asList(
+                op.allParams, op.queryParams, op.headerParams, op.cookieParams, op.formParams, op.pathParams,
+                op.bodyParams));
+        if (op.bodyParam != null) {
+            lists.add(List.of(op.bodyParam));
+        }
+        final List<CodegenParameter> parameters = new ArrayList<>();
+        for (final List<CodegenParameter> list : lists) {
+            if (list != null) {
+                list.stream().filter(Objects::nonNull).forEach(parameters::add);
+            }
+        }
+        return parameters;
+    }
+
+    /**
+     * How the language spells a printed type where it annotates a signature. Most languages annotate
+     * with the printed type itself.
+     *
+     * @param type the printed type
+     * @return the annotation
+     */
+    protected String signatureTypeSpelling(String type) {
+        return type;
     }
 
     /**
@@ -6629,7 +7014,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         d.put("hasPluralExamples", !examples.isEmpty());
 
         param.vendorExtensions.put("decided", DecidedParameter.of(
-                param, typeMapping.get("string"), accessorName(param.paramName), isOpenApi32Document()));
+                param, typeMapping.get("string"), accessorName(param.paramName), isOpenApi32Document())
+                .withDocLine(this::docLineText)
+                .withSyntax(parameterSyntax()));
 
         // D164: allowReserved on a form-urlencoded field through its Encoding Object.
         final boolean allowReserved = Boolean.TRUE.equals(param.vendorExtensions.get("allowReserved"));
@@ -6894,8 +7281,39 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return out;
     }
 
+    /**
+     * How this language writes the arguments of an operation's signature. Templates read a form as
+     * {@code {{{decidedSlot.slotText.<form>}}}} inside a loop over the signature arguments.
+     *
+     * @return the forms this language declares, none by default
+     */
+    protected ArgumentSyntax argumentSyntax() {
+        return new ArgumentSyntax();
+    }
+
+    /**
+     * How this language writes a parameter where the text depends on whether it may be absent or
+     * null. Templates read a form as {@code {{{vendorExtensions.decided.paramText.<form>}}}}.
+     *
+     * @return the forms this language declares, none by default
+     */
+    protected PresenceSyntax parameterSyntax() {
+        return new PresenceSyntax();
+    }
+
+    /**
+     * How this language writes a model property where the text depends on whether it may be absent
+     * or null. Templates read a form as {@code {{{fieldText.<form>}}}} in a loop over decided
+     * fields, and as {@code {{{vendorExtensions.presence.fieldText.<form>}}}} in a loop over properties.
+     *
+     * @return the forms this language declares, none by default
+     */
+    protected PresenceSyntax fieldSyntax() {
+        return new PresenceSyntax();
+    }
+
     /** A decided argument under the keys the templates read it by. */
-    private static Map<String, Object> signatureArg(DecidedOperation.Argument argument) {
+    private Map<String, Object> signatureArg(DecidedOperation.Argument argument) {
         final String kind = argument.role().key();
         final TypeRef type = argument.type();
         final Map<String, Object> m = new HashMap<>();
@@ -6904,7 +7322,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         m.put("isBody", "body".equals(kind));
         m.put("isOptions", "options".equals(kind));
         m.put("isServer", "server".equals(kind));
-        m.put("decidedSlot", new DecidedArgumentSlot(kind));
+        m.put("decidedSlot", new DecidedArgumentSlot(kind)
+                .withSignatureType(m, this::signatureTypeSpelling)
+                .withSyntax(argumentSyntax()));
         m.put("paramName", argument.name());
         m.put("dataType", type == null ? null : type.text());
         m.put("nullable", argument.optional());
@@ -7625,6 +8045,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             }
             objs.put("hasAnyAuthMethods", anyOpHasAuth);
             objs.put("hasAnySecurityNoneOp", anySecurityNoneOp);
+            objs.getOperations().put("decided", DecidedClient.of(objs.getOperations(), objs, additionalProperties));
             if (ops != null) {
                 enrichOperationServers(ops, operations);
                 generateOptionsFilesForOps(ops, objs);
@@ -8072,6 +8493,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 variant.put("variantNameLower", NamingConvention.CAMEL_CASE.apply(variantName));
                 variant.put("url", server.url);
                 variant.put("description", server.description);
+                variant.put("descriptionBlock",
+                        server.description == null ? null : docBlockText(server.description));
+                variant.put("descriptionDoc",
+                        server.description == null ? null : docProseText(server.description));
                 variant.put(
                         "hasDescription",
                         Optional.ofNullable(server.description)
@@ -8113,22 +8538,36 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                                 enumVals.add(ev);
                             }
                             EnumMembers.dedupe(enumVals, "name");
+                            for (final Map<String, String> ev : enumVals) {
+                                ev.put("constantName", serverEnumMemberName(String.valueOf(ev.get("name"))));
+                            }
                             // Precomputed lowercase form so templates can use
                             // {{nameLowercase}} instead of invoking
                             // {{#lambda.lowercase}}{{name}}{{/lambda.lowercase}}.
                             for (final Map<String, String> ev : enumVals) {
                                 ev.put("nameLowercase", String.valueOf(ev.get("name")).toLowerCase(Locale.ROOT));
+                                ev.put("identifierPart", String.valueOf(ev.get("name")).replaceAll("[^A-Za-z0-9]", ""));
                             }
                             varMap.put("enumValues", enumVals);
                             final Map<String, Object> serverEnum = new HashMap<>(varMap);
                             serverEnum.put("typeName", enumTypeName);
                             serverEnum.put("variantName", variantName);
+                            serverEnum.put("decided", DecidedClient.row(additionalProperties, serverEnum));
                             serverEnums.add(serverEnum);
                         }
+                        varMap.put("variableType", hasEnum
+                                ? String.valueOf(typeDef.get("serverTypeName")) + varMap.get("enumTypeName")
+                                : typeMapping.getOrDefault("string", "string"));
+                        varMap.put("variableValueSuffix", hasEnum ? serverEnumValueSuffix() : "");
+                        varMap.put("variableLocalType", hasEnum
+                                ? String.valueOf(varMap.get("enumTypeName"))
+                                : typeMapping.getOrDefault("string", "string"));
+                        varMap.put("decided", DecidedClient.row(additionalProperties, varMap));
                         vars.add(varMap);
                     }
                     variant.put("serverVariables", vars);
                 }
+                variant.put("decided", DecidedClient.row(additionalProperties, variant));
                 variants.add(variant);
             }
             typeDef.put("variants", variants);
@@ -8140,6 +8579,34 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
         operations.put("serverTypeDefs", serverTypeDefs);
         operations.put("hasServerTypeDefs", !serverTypeDefs.isEmpty());
+    }
+
+    /**
+     * The list of values a server variable allows, as this language writes it. A variable with no
+     * enum gets the spelling of the empty list. Templates print it as {@code varEnumValuesLiteral}.
+     *
+     * @param values the declared values in document order, empty when the variable has no enum
+     * @return the complete list expression
+     */
+    protected String serverEnumValuesLiteral(List<String> values) {
+        return values.stream()
+                .map(value -> modelDescriptor().stringLiteral(value))
+                .collect(Collectors.joining(", ", "[", "]"));
+    }
+
+    /** What this language appends to a server variable of an enum type to read its string. */
+    protected String serverEnumValueSuffix() {
+        return "";
+    }
+
+    /** How this language writes the constant of one admitted value of a server variable. */
+    protected String serverEnumMemberName(String name) {
+        return name;
+    }
+
+    /** How this language writes its client-side validator. */
+    protected ConstraintSyntax constraintSyntax() {
+        return ConstraintSyntax.declare();
     }
 
     /** Puts a non-blank tag carrier value under {@code key}, HTML entities decoded. */
@@ -8462,6 +8929,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // D169: the request body and success response examples.
         final List<Map<String, Object>> examples = new OperationExamples(io.github.mridang.codegen.generators.model.DocExamples::named, io.github.mridang.codegen.generators.model.DocExamples::render)
                 .of(openAPI, operation);
+        DecidedClient.decideRows(additionalProperties, examples);
         opDecorator.put("operationExamples", examples);
         opDecorator.put("hasOperationExamples", !examples.isEmpty());
         // D168, D169: description and example of each declared success response header, read
@@ -8469,6 +8937,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         op.vendorExtensions.put("declaredResponseHeaders", declaredResponseHeaders(operation));
         // D170: the vendor extensions the exposedExtensions option names.
         final List<Map<String, Object>> exposed = ExposedExtensions.of(operation, additionalProperties.get("exposedExtensions"));
+        DecidedClient.decideRows(additionalProperties, exposed);
         opDecorator.put("exposedExtensions", exposed);
         opDecorator.put("hasExposedExtensions", !exposed.isEmpty());
         return op;
@@ -8736,6 +9205,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         for (Map.Entry<String, Object> entry : additionalProperties.entrySet()) {
             context.putIfAbsent(entry.getKey(), entry.getValue());
         }
+        DecidedViews.docs(context, this::docProseText, this::docBlockText);
         final String templatePath = embeddedTemplateDir + "/" + templateName;
         try (InputStream is =
                         getClass().getClassLoader().getResourceAsStream(templatePath);
@@ -8781,7 +9251,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         DocExamples.captureForParameters(optionsParams);
         final DecidedOptions options =
                 DecidedOptions.of(op, optionsParams, className, AbstractBetterCodegen::isRequiredNullableQuery);
-        return completeOptions(options) ? renderOptionsTemplate("api/options.mustache", options.context()) : null;
+        if (!completeOptions(options)) {
+            return null;
+        }
+        options.context().put("decided", DecidedClient.of(options.context(), additionalProperties));
+        return renderOptionsTemplate("api/options.mustache", options.context());
     }
 
     /**
@@ -9749,6 +10223,26 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     continue;
                 }
                 model.vendorExtensions.put("decided", view);
+                view.spellDocs(this::docLineText);
+                view.spellPresence(fieldSyntax());
+                view.spellNames(this::bareIdentifier, this::optionalDefaultText, this::enumWireToken);
+                if (model.externalDocumentation != null && model.externalDocumentation.getDescription() != null) {
+                    model.vendorExtensions.put(
+                            "externalDocText", docProseText(model.externalDocumentation.getDescription()));
+                }
+                if (model.vars != null) {
+                    model.vars.forEach(
+                            var -> DecidedViews.docs(var.vendorExtensions, this::docProseText, this::docBlockText));
+                }
+                final PresenceSyntax fieldForms = fieldSyntax();
+                for (final List<CodegenProperty> properties : Arrays.asList(model.vars, model.allVars,
+                        model.requiredVars, model.optionalVars, model.readWriteVars, model.parentVars)) {
+                    if (properties != null) {
+                        properties.forEach(property -> property.vendorExtensions.put(
+                                DecidedProperty.KEY, new DecidedProperty(property, fieldForms)));
+                    }
+                }
+                model.vendorExtensions.put("classSnakeName", NamingConvention.SNAKE_CASE.apply(model.classname));
                 final Map<String, DecidedModel.Field> byWire = new HashMap<>();
                 for (final DecidedModel.Field field : view.fields()) {
                     byWire.putIfAbsent(field.wireName(), field);
@@ -9811,6 +10305,29 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                             }
                         }
                     }
+                }
+            }
+        }
+    }
+
+    /** Gives the rows of the round-trip test the decided view its template reads. */
+    private void decideRoundTripRows(final Map<String, Object> objs) {
+        for (final String key : List.of("roundTripModels", "roundTripSchemaChunks")) {
+            if (objs.get(key) instanceof List) {
+                @SuppressWarnings("unchecked")
+                final List<Map<String, Object>> rows = (List<Map<String, Object>>) objs.get(key);
+                DecidedClient.decideRows(additionalProperties, rows);
+            }
+        }
+    }
+
+    /** Gives the decided view of every model what only the processed model states. */
+    private static void noteModels(final Map<String, ModelsMap> models) {
+        for (final ModelsMap modelsMap : models.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                if (model.vendorExtensions.get("decided") instanceof DecidedModel) {
+                    ((DecidedModel) model.vendorExtensions.get("decided")).noteModel(model);
                 }
             }
         }
@@ -9992,11 +10509,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         RecursionIndirection.apply(result, modelDescriptor());
         // D189: the models the opt-in constraint validator checks, for its supporting file.
         final List<CodegenModel> constraintModels = ConstraintChecks.mark(result, openAPI);
+        constraintSyntax().spell(constraintModels);
         additionalProperties.put("constraintModels", constraintModels);
         additionalProperties.put(
                 "constraintModelsBySubtype", ConstraintChecks.bySubtypeFirst(constraintModels));
         additionalProperties.put("hasConstraintModels", !constraintModels.isEmpty());
         SpelledDefaults.overlay(result, modelDescriptor(), this::expandModelLayout);
+        noteModels(result);
         final ModelDescriptor unionDescriptor = modelDescriptor();
         if (unionDescriptor.parentForm() == ModelDescriptor.ParentForm.UNION) {
             for (final ModelsMap modelsMap : result.values()) {

@@ -79,13 +79,51 @@ These came out of the long parity session and each one cost at least a CI round.
 - Kotlin: the ktlint download races when two processes share one cache path. Download to a per-process file and move it into place.
 
 ### Templates stay thin (ratchet)
-Rule: a template prints decided values and decides nothing. A section (`{{#x}}` or `{{^x}}`) is allowed only on a loop separator, a field of a decided view (read by reflection from `DecidedModel`, `DecidedTuple`, `DecidedParameter`, `DecidedResponseHeaders`, `DecidedOperationView`, `DecidedArgumentSlot`, `DecidedCall`, `DecidedClient` and their nested classes), a name in the reviewed vocabulary `src/test/resources/thin-templates/vocabulary.txt` (standard collections, spec text, project flags), or a lambda on its whitelist (escaping and wrapping only; a lambda that builds a type or a name is not allowed). Every other section is a violation: an upstream flag such as `isDate`, a `vendorExtensions.op.*` or `vendorExtensions.param.*` flag, a type-building lambda.
+Rule: every decision is made in Java, a language declares data (spellings, type maps, escaping, comment style), and a template only loops over and prints decided fields. A section may stay in a template only if it is one of these three:
 
-An operation's decided view is `operation/DecidedCall`, attached to the operation as `vendorExtensions.decidedCall`: its members start with `call` (`callSignature`, `callReturnOrVoid`, `callStreamOnly`), and the entries of its signature lists answer `argPath`, `argBody`, `argOptions` and `argServer`. Inside a loop over an upstream object with its own `vendorExtensions` (a parameter, a server) the path resolves to that object, so the operation's view is read outside such loops. A parameter's further decisions are the `value` members of `operation/DecidedParameter`, and what is decided for the client as a whole (its credentials, its example operations) is `files/DecidedClient`, read as `{{#decided.clientHasDigestAuth}}`. A key that a loop or one template's data defines again under the same name is not read through `decided`.
+1. A loop: a section, not inverted, over a list (an accessor of a decided view that returns a collection, or a `collection` name in `src/test/resources/thin-templates/vocabulary.txt`).
+2. A gate around one value: a section, not inverted, on a known name, with no inverted section of the same name in the template, whose body prints exactly one value and holds no section or partial, as in `{{#description}}// {{{description}}}{{/description}}`.
+3. A separator (`{{^-last}}, {{/-last}}`) around literal text.
+
+Everything else is a violation, including a section on a decided accessor or a dotted path: an inverted section, an if/else pair, a nested condition, a gate around literal text only, a chain over `shape.*`. `ThinTemplateScanner` is the definition and `ThinTemplateScannerTest` shows each case.
+
+How to remove a branch. Put the whole text the branch chose between behind one value, using what exists before adding anything:
+
+| The branch chooses by | Declare in the language's `Better<Lang>Codegen` or `<Lang>ModelDescriptor` | Print | Worked example |
+| --- | --- | --- | --- |
+| whether a property may be absent or null | `fieldSyntax()` returning a `PresenceSyntax` | `{{{fieldText.<form>}}}` in a loop over decided fields, `{{{vendorExtensions.presence.fieldText.<form>}}}` in a loop over properties | `swift/models/decode_field.mustache` (`decodeSuffix`) |
+| whether a parameter may be absent or null, or whether its Options object may be left out | `parameterSyntax()` returning a `PresenceSyntax` (`options(key, whenRequired, whenOptional)` for the second) | `{{{vendorExtensions.decided.paramText.<form>}}}` | `csharp/api/api.mustache` (`optionPresent`) |
+| the slot of a signature argument (path, body, options, server) and whether it is optional | `argumentSyntax()` returning an `ArgumentSyntax` | `{{{decidedSlot.slotText.<form>}}}` | `go`, `dart`, `swift` `api/api.mustache` |
+| whether a server variable has an enum | `serverEnumValueSuffix()`, `serverEnumValuesLiteral(List)` | `{{{variableType}}}`, `{{{variableLocalType}}}`, `{{variableValueSuffix}}`, `{{{varEnumValuesLiteral}}}` | `swift`, `python`, `java` `api/api.mustache`, `kotlin/servers.mustache` |
+| the shape of a value being encoded or decoded | a `ShapeCodec` | `{{{coded.<form>}}}` | `dart`, `node`, `swift` model templates |
+| the kind of a validation constraint | `constraintSyntax()` returning a `ConstraintSyntax` | the validator template's loop over `checks` | every `constraint_validator.mustache` |
+| escaping of spec text in documentation or a comment | the `doc*Text`, `headerCommentText`, `moduleDocText` hooks of `AbstractBetterCodegen` and `DocText` | `{{{decidedDoc.*}}}` and the `*Doc`, `*Line`, `*Comment` accessors of the decided views | any `api.mustache` |
+
+If none fits, add an accessor to the decided view that owns the value and test it in the mirrored unit test. Never add a lambda that chooses a text, and never add a vocabulary name to make a count go down: both hide the branch instead of moving it. A conversion is done when the generated output of petstore and matrix is byte-identical (`etc/benchmarks/run.sh <spec> snapshot`, `etc/benchmarks/snapshot-diff.sh`) and the baseline is lower.
 
 `TemplatesStayThinTest` scans every `src/main/resources/templates/<lang>/**.mustache` with JMustache (`ThinTemplateScanner`) and compares the counts with `src/test/resources/thin-templates/baseline.tsv` (`<template>`, `<violation key>`, `<count>`). It fails only when a template gets worse: a key the baseline does not list, or a count above it, and names the file and line. It prints the violation total per language on every run, so progress is visible. It is report mode: today's violations are the baseline and nothing is enforced at zero yet.
 
 To shrink the baseline, move a decision into the Java decided view, print it in the template, then run `etc/ci-local.sh mvn -Dtest=TemplatesStayThinTest -Dthin.update=true test` and commit the lower `baseline.tsv`. The update mode only lowers counts and refuses to run when any template is worse, so the baseline never grows. Adding a name to `vocabulary.txt` is a reviewed decision of its own, not a way to make the test pass.
+
+### Logicless templates (how to finish a file)
+Owner's rule: templates are literally logicless and every decision is made in Java, where it is unit tested. A finished template contains only variables, partials that are finished themselves, and loops over lists that Java prepared (a list of no items or one item is an optional block). No if/else, no inverted section (a separator included), no nested condition, no section on a flag. Code and doc text stays in the template or a partial: Java picks and fills, it never concatenates code of the target language or a doc block.
+
+Finish whole files, one at a time. The three worked examples are in `templates/python/api/`:
+
+| The template did | Do this | Worked example |
+| --- | --- | --- |
+| if/else between two values: `{{#hasSchema}}{{{a}}}{{/hasSchema}}{{^hasSchema}}{{{b}}}{{/hasSchema}}` | decide the value where the row or view is built, print `{{{raisedClassName}}}` | `operation_doc_raises.mustache`, `ErrorResponses.rowOf`, `ErrorResponsesTest` |
+| text around a value that may be missing: `{{#hasSchema}} with a {{{schemaName}}} body{{/hasSchema}}` | `OptionalBlock.of(value)`, keep the text in the loop: `{{#schemaBodies}} with a {{{.}}} body{{/schemaBodies}}` | the same files, `OptionalBlockTest` |
+| text behind a flag, with no value of its own: `{{#callContentTypeChoice}}text{{/callContentTypeChoice}}` | a view accessor returning `OptionalBlock.when(flag)`, loop over it | `operation_args.mustache`, `DecidedCall.callContentTypeArguments`, `DecidedCallTest` |
+| a chain of flags choosing a type: `{{#isToken}}T{{/isToken}}{{#isOffset}}int{{/isOffset}}{{#isUrlPaged}}None{{/isUrlPaged}}` | the shared view owns which case it is, the language declares only the spellings (`printPagination` passes `"int"`, `"None"`), print one variable | `operation_pages_protocol.mustache`, `DecidedPagination.cursorTypeArgument`, `DecidedPaginationTest` |
+| a branch choosing between two blocks of code | two partials or two lists, one of them empty; Java decides which list has the item. Both texts stay in mustache files | |
+| a separator `{{^-last}}, {{/-last}}` | put the separator on the item in Java, or join the items in Java when they are plain values | |
+
+A decision that is not specific to one language goes in the shared decided view (`operation/Decided*`, `model/Decided*`) so the other eleven reuse it: look for an existing accessor first. A language-specific spelling is declared in `Better<Lang>Codegen`. Every new accessor or key gets a test in the mirrored unit test.
+
+Every template of the twelve languages is finished, and `TemplatesStayThinTest.everyTemplateIsMarkedFinished` fails on a template that is not listed. To mark a new file finished, add `template <lang>/<path>.mustache` and any new `loop <name>` to `src/test/resources/thin-templates/logicless/<lang>.txt` (create the file for a new language; one file per language, so parallel work does not conflict). `TemplatesStayThinTest.finishedTemplatesStayLogicless` then fails if the file regains a conditional. Only list a name as a loop when Java hands it over as a list; the test cannot see the type. A new list key on a map (not an accessor of a decided view) also needs a `collection` line in `vocabulary.txt` for the thin ratchet.
+
+A file is done when petstore and matrix output are byte-identical (`etc/benchmarks/run.sh <spec> snapshot` and `snapshot-diff.sh`), the unit tests pass and `baseline.tsv` is lowered with `-Dthin.update=true`. A shared change must leave all twelve languages identical, not only yours.
 
 ### Test parity check (TestParitySpec)
 - Every client spec saves `target/test-parity/<lang>.json` (canonical `group::test` keys and the total) and `TestParitySpec`, ordered last, compares the languages that ran: a missing or extra group, an unreadable report or zero tests fails it; with all twelve it also fails on a missing common test and on a stale allow entry. A focused gate (`etc/ci-local.sh check <Lang>`) adds the spec, which compares only the languages of that run and skips below two.

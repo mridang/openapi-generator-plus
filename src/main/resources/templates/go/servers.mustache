@@ -21,19 +21,21 @@ import "fmt"
 //		Server({{packageName}}.Server1, map[string]string{"environment": "staging"})
 var (
 {{#decided.clientServerConfigs}}
-	/* Server{{serverIndex}} is the server configuration for: {{#goBlockComment}}{{{serverUrl}}}{{/goBlockComment}}{{#serverDescription}}
-	 * {{#goBlockComment}}{{#lambda.docCommentLine}}{{{serverDescription}}}{{/lambda.docCommentLine}}{{/goBlockComment}}{{/serverDescription}} */
+	/* Server{{serverIndex}} is the server configuration for: {{{decided.rowUrlBlockComment}}}{{#goDescriptions}}
+	 * {{{.}}}{{/goDescriptions}} */
 	Server{{serverIndex}} = NewNamedServerConfiguration(
-		"{{#serverName}}{{#goStringLiteral}}{{{serverName}}}{{/goStringLiteral}}{{/serverName}}",
-		"{{#goStringLiteral}}{{{serverUrl}}}{{/goStringLiteral}}",
-		"{{#serverDescription}}{{#goStringLiteral}}{{{serverDescription}}}{{/goStringLiteral}}{{/serverDescription}}",
-		{{#hasVariables}}map[string]ServerVariable{
-{{#serverVariables}}			"{{#goStringLiteral}}{{{varName}}}{{/goStringLiteral}}": NewServerVariable(
-				"{{#goStringLiteral}}{{{varDefault}}}{{/goStringLiteral}}",
-				"{{#varDescription}}{{#goStringLiteral}}{{{varDescription}}}{{/goStringLiteral}}{{/varDescription}}",
-				{{#hasEnumValues}}[]string{ {{#varEnumValues}}"{{#goStringLiteral}}{{{.}}}{{/goStringLiteral}}"{{^-last}}, {{/-last}}{{/varEnumValues}} }{{/hasEnumValues}}{{^hasEnumValues}}nil{{/hasEnumValues}},
+		"{{{goNameLiteral}}}",
+		"{{{goUrlLiteral}}}",
+		"{{{goDescriptionLiteral}}}",
+		map[string]ServerVariable{{goBrace}}{{#goVariableBlocks}}
+{{#variables}}
+			"{{{nameLiteral}}}": NewServerVariable(
+				"{{{defaultLiteral}}}",
+				"{{{descriptionLiteral}}}",
+				{{#enums}}[]string{ {{#values}}"{{{value}}}"{{separator}}{{/values}} }{{/enums}}{{#open}}nil{{/open}},
 			),
-{{/serverVariables}}		}{{/hasVariables}}{{^hasVariables}}map[string]ServerVariable{}{{/hasVariables}},
+{{/variables}}
+		{{/goVariableBlocks}}},
 	)
 
 {{/decided.clientServerConfigs}}

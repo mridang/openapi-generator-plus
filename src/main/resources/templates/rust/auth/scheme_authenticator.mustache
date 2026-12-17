@@ -1,25 +1,25 @@
 {{>api_info}}
 
 use super::{{baseClass}};
-{{#needsApiKeyLocation}}
+{{#rust.apiKeyLocation}}
 use super::ApiKeyLocation;
-{{/needsApiKeyLocation}}
+{{/rust.apiKeyLocation}}
 
 /// Scheme-specific authenticator for the {{schemeName}} security scheme.
 ///
 /// Delegates to [`{{baseClass}}`].
-{{#schemeDeprecated}}
+{{#rust.deprecations}}
 ///
 /// Deprecated: the API marks the security scheme '{{schemeName}}' as deprecated.
-{{/schemeDeprecated}}
+{{/rust.deprecations}}
 pub struct {{className}}({{baseClass}});
 
 impl {{className}} {
-{{#hasOAuth2MetadataUrl}}
+{{#rust.metadataUrl}}
     /// The OAuth 2.0 authorization server metadata URL (RFC 8414) the API declares for this scheme.
     pub const METADATA_URL: &'static str = {{{metadataUrlLiteral}}};
 
-{{/hasOAuth2MetadataUrl}}
+{{/rust.metadataUrl}}
     /// Creates an authenticator for the {{schemeName}} security scheme.
     ///
     /// Each credential is optional. A value passed here wins, even an empty one
@@ -36,22 +36,22 @@ impl {{className}} {
     /// naming the variable when a credential is neither passed nor set in the
     /// environment, or when the [`{{baseClass}}`] rejects a credential.
     pub fn new(
-{{#constructorParams}}
-        {{name}}: {{#isCredential}}Option<&str>{{/isCredential}}{{^isCredential}}{{type}}{{/isCredential}},
-{{/constructorParams}}
+{{#rust.parameters}}
+        {{name}}: {{#credential}}Option<&str>{{/credential}}{{#typed}}{{type}}{{/typed}},
+{{/rust.parameters}}
     ) -> Result<Self, crate::errors::configuration_exception::ConfigurationException> {
 {{#envParams}}
         let {{name}} = crate::auth::resolve_credential({{name}}, "{{envName}}")?;
         let {{name}} = {{name}}.as_str();
 {{/envParams}}
-{{#fallible}}
-        Ok(Self({{baseClass}}::new({{#superArgs}}{{{.}}}{{^-last}}, {{/-last}}{{/superArgs}})?))
-{{/fallible}}
-{{^fallible}}
-        Ok(Self({{baseClass}}::new({{#superArgs}}{{{.}}}{{^-last}}, {{/-last}}{{/superArgs}})))
-{{/fallible}}
+{{#rust.fallible}}
+        Ok(Self({{baseClass}}::new({{{rust.superArguments}}})?))
+{{/rust.fallible}}
+{{#rust.infallible}}
+        Ok(Self({{baseClass}}::new({{{rust.superArguments}}})))
+{{/rust.infallible}}
     }
-{{#isBearer}}
+{{#rust.bearer}}
 
     /// Creates an authenticator for the {{schemeName}} security scheme whose token
     /// comes from `provider`, which is called for every request. The environment
@@ -59,7 +59,7 @@ impl {{className}} {
     pub fn with_token_provider(host: &str, provider: crate::auth::TokenProvider) -> Self {
         Self(BearerAuthenticator::with_token_provider(host, provider))
     }
-{{/isBearer}}
+{{/rust.bearer}}
 }
 
 /// Prints the wrapper's own name around the wrapped authenticator's redacting

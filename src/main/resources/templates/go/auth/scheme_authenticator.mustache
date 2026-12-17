@@ -6,18 +6,18 @@ package {{package}}
 import {{.}}
 {{/imports}}
 
-{{#schemeDeprecated}}
+{{#go.deprecations}}
 // {{className}} authenticates the {{schemeName}} security scheme. Deprecated: the API marks the security scheme '{{schemeName}}' as deprecated.
-{{/schemeDeprecated}}
+{{/go.deprecations}}
 type {{className}} struct {
 	*{{baseClass}}
 }
 
-{{#hasOAuth2MetadataUrl}}
+{{#go.metadataUrls}}
 // {{className}}MetadataURL is the OAuth 2.0 authorization server metadata URL (RFC 8414) the API declares for this scheme.
-const {{className}}MetadataURL = {{#lambda.quotedLiteral}}{{{oauth2MetadataUrl}}}{{/lambda.quotedLiteral}}
+const {{className}}MetadataURL = {{{.}}}
 
-{{/hasOAuth2MetadataUrl}}
+{{/go.metadataUrls}}
 // String prints the wrapper's own name with the {{baseClass}}'s redacted fields,
 // instead of the promoted method naming the base type. The value receiver keeps
 // a dereferenced wrapper redacted too.
@@ -39,41 +39,39 @@ func (a {{className}}) GoString() string {
 {{/envVars}}
 //
 // A credential found in neither place returns an error that matches
-// ErrMissingCredential{{#isBearer}} and ErrInvalidBearerToken{{/isBearer}}, naming the variable.
-{{#fallible}}
+// ErrMissingCredential{{#go.bearers}} and ErrInvalidBearerToken{{/go.bearers}}, naming the variable.
+{{#go.fallibleConstructors}}
 // Any other error comes from the {{baseClass}} constructor, when a credential is
 // invalid. Match it with errors.Is.
-{{/fallible}}
-func New{{className}}({{#constructorParams}}{{name}} {{type}}{{^-last}}, {{/-last}}{{/constructorParams}}) (*{{className}}, error) {
-{{#hasEnvVars}}
+{{/go.fallibleConstructors}}
+func New{{className}}({{#go.parameters}}{{name}} {{type}}{{separator}}{{/go.parameters}}) (*{{className}}, error) {
+{{#go.environmentReads}}
 	var err error
-{{/hasEnvVars}}
-{{#constructorParams}}
-{{#envName}}
+{{/go.environmentReads}}
+{{#go.resolvedParameters}}
 	if {{name}}, err = {{{credentialResolver}}}({{name}}, "{{envName}}", "{{name}}"); err != nil {
-{{#isBearer}}
+{{#bearerFailures}}
 		return nil, fmt.Errorf("%w: %w", err, ErrInvalidBearerToken)
-{{/isBearer}}
-{{^isBearer}}
+{{/bearerFailures}}
+{{#plainFailures}}
 		return nil, err
-{{/isBearer}}
+{{/plainFailures}}
 	}
-{{/envName}}
-{{/constructorParams}}
-{{#fallible}}
-	inner, err := New{{baseClass}}({{#superArgs}}{{.}}{{^-last}}, {{/-last}}{{/superArgs}})
+{{/go.resolvedParameters}}
+{{#go.fallibleConstructors}}
+	inner, err := New{{baseClass}}({{#go.superArguments}}{{argument}}{{separator}}{{/go.superArguments}})
 	if err != nil {
 		return nil, err
 	}
-{{/fallible}}
-{{^fallible}}
-	inner := New{{baseClass}}({{#superArgs}}{{.}}{{^-last}}, {{/-last}}{{/superArgs}})
-{{/fallible}}
+{{/go.fallibleConstructors}}
+{{#go.infallibleConstructors}}
+	inner := New{{baseClass}}({{#go.superArguments}}{{argument}}{{separator}}{{/go.superArguments}})
+{{/go.infallibleConstructors}}
 	return &{{className}}{
 		{{baseClass}}: inner,
 	}, nil
 }
-{{#isBearer}}
+{{#go.bearers}}
 
 // New{{className}}WithProvider creates the authenticator with a token that
 // provider returns for every request, so a token that rotates is always
@@ -87,4 +85,4 @@ func New{{className}}WithProvider(host string, provider TokenProvider) (*{{class
 		{{baseClass}}: inner,
 	}, nil
 }
-{{/isBearer}}
+{{/go.bearers}}

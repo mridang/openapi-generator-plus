@@ -1,25 +1,25 @@
 defmodule {{moduleName}}.Models.{{classname}} do
-  {{#notedDeprecated}}
+  {{#exDeprecations}}
   @moduledoc deprecated: "This schema is deprecated."
-  {{/notedDeprecated}}
-  {{#description}}
+  {{/exDeprecations}}
+  {{#exDescriptions}}
   @moduledoc """
   {{{.}}}
-  {{#externalDocumentation}}
+  {{#exExternalDocs}}
 
-  See [{{#lambda.elixirHeredoc}}{{{description}}}{{/lambda.elixirHeredoc}}]({{{url}}})
-  {{/externalDocumentation}}
+  See [{{{text}}}]({{{url}}})
+  {{/exExternalDocs}}
   """
-  {{/description}}
-  {{^description}}
+  {{/exDescriptions}}
+  {{#exUndescribed}}
   @moduledoc """
   Model for {{classname}}.
-  {{#externalDocumentation}}
+  {{#exExternalDocs}}
 
-  See [{{#lambda.elixirHeredoc}}{{{description}}}{{/lambda.elixirHeredoc}}]({{{url}}})
-  {{/externalDocumentation}}
+  See [{{{text}}}]({{{url}}})
+  {{/exExternalDocs}}
   """
-  {{/description}}
+  {{/exUndescribed}}
 
   @type t :: %__MODULE__{}
 

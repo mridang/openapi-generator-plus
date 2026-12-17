@@ -17,7 +17,7 @@ import {{package}}.options.{{optionsClassName}};
 {{/optionsImports}}
 import javax.annotation.Nullable;
 
-{{#operations}}
+{{#javaApiClasses}}
 /**
  * {{classname}}Interface is the contract of {@link {{classname}}}: every operation of the
  * {{baseName}} API group and its {@code WithHttpInfo} variant. Depend on it instead of the
@@ -26,10 +26,10 @@ import javax.annotation.Nullable;
  */
 public interface {{classname}}Interface {
 {{#operation}}
-{{#vendorExtensions.decidedCall.callStreamOnly}}
+{{#vendorExtensions.javaOp.streamOnly}}
 
     /**
-     * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
+     * {{{vendorExtensions.decided.opSummaryDoc}}}
      *
 {{>api/operation_doc_args}}
 {{>api/operation_doc_options}}
@@ -39,13 +39,13 @@ public interface {{classname}}Interface {
      * @throws ApiException if fails to make API call
 {{>api/operation_doc_throws}}
      */
-{{#vendorExtensions.decidedCall.callDeprecated}}
+{{#vendorExtensions.javaOp.deprecated}}
     @Deprecated
-{{/vendorExtensions.decidedCall.callDeprecated}}
-    {{{returnType}}} {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{#nullable}}@Nullable {{/nullable}}{{#argServer}}{{classname}}.{{/argServer}}{{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignature}}, @Nullable StreamOptions streamOptions);
+{{/vendorExtensions.javaOp.deprecated}}
+    {{{returnType}}} {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{#serverQualifiers}}{{classname}}.{{/serverQualifiers}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}}, @Nullable StreamOptions streamOptions);
 
     /**
-     * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
+     * {{{vendorExtensions.decided.opSummaryDoc}}}
      *
      * <p>Convenience overload that keeps every stream setting at its default.
      *
@@ -56,120 +56,120 @@ public interface {{classname}}Interface {
      * @throws ApiException if fails to make API call
 {{>api/operation_doc_throws}}
      */
-{{#vendorExtensions.decidedCall.callDeprecated}}
+{{#vendorExtensions.javaOp.deprecated}}
     @Deprecated
-{{/vendorExtensions.decidedCall.callDeprecated}}
-    default {{{returnType}}} {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{#nullable}}@Nullable {{/nullable}}{{#argServer}}{{classname}}.{{/argServer}}{{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignature}}) {
-        return {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callSignature}}, null);
+{{/vendorExtensions.javaOp.deprecated}}
+    default {{{returnType}}} {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{#serverQualifiers}}{{classname}}.{{/serverQualifiers}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}}) {
+        return {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{paramName}}{{/vendorExtensions.javaOp.signature}}, null);
     }
-{{/vendorExtensions.decidedCall.callStreamOnly}}
-{{^vendorExtensions.decidedCall.callStreamOnly}}
-{{#servers}}{{#-first}}
+{{/vendorExtensions.javaOp.streamOnly}}
+{{#vendorExtensions.javaOp.ordinary}}
+{{#vendorExtensions.javaOp.firstServers}}{{!}}
 {{>api/operation_doc_noserver}}
-{{#isDeprecated}}
+{{#vendorExtensions.javaOp.deprecated}}
     @Deprecated
-{{/isDeprecated}}
-    default {{#returnType}}{{{returnType}}} {{/returnType}}{{^returnType}}void {{/returnType}}{{operationId}}({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{#nullable}}@Nullable {{/nullable}}{{#isServer}}{{classname}}.{{/isServer}}{{{dataType}}} {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}}) {
-        {{#returnType}}return {{operationId}}({{#vendorExtensions.op.callArgsNullServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.callArgsNullServer}});{{/returnType}}{{^returnType}}{{operationId}}({{#vendorExtensions.op.callArgsNullServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.callArgsNullServer}});{{/returnType}}
+{{/vendorExtensions.javaOp.deprecated}}
+    default {{{vendorExtensions.decidedCall.callReturnOrVoid}}} {{operationId}}({{#vendorExtensions.javaOp.signatureNoServer}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{#serverQualifiers}}{{classname}}.{{/serverQualifiers}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signatureNoServer}}) {
+        {{#vendorExtensions.javaOp.returning}}return {{operationId}}({{#vendorExtensions.javaOp.nullServerArguments}}{{lead}}{{paramName}}{{/vendorExtensions.javaOp.nullServerArguments}});{{/vendorExtensions.javaOp.returning}}{{#vendorExtensions.javaOp.returningNothing}}{{operationId}}({{#vendorExtensions.javaOp.nullServerArguments}}{{lead}}{{paramName}}{{/vendorExtensions.javaOp.nullServerArguments}});{{/vendorExtensions.javaOp.returningNothing}}
     }
 
 {{>api/operation_doc_result_noserver}}
-{{#isDeprecated}}
+{{#vendorExtensions.javaOp.deprecated}}
     @Deprecated
-{{/isDeprecated}}
-    default ApiResult<{{{returnType}}}{{^returnType}}Void{{/returnType}}> {{operationId}}WithHttpInfo({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{#nullable}}@Nullable {{/nullable}}{{#isServer}}{{classname}}.{{/isServer}}{{{dataType}}} {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}}) {
-        return {{operationId}}WithHttpInfo({{#vendorExtensions.op.callArgsNullServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.callArgsNullServer}});
+{{/vendorExtensions.javaOp.deprecated}}
+    default ApiResult<{{{vendorExtensions.decidedCall.callReturnOrBoxedVoid}}}> {{operationId}}WithHttpInfo({{#vendorExtensions.javaOp.signatureNoServer}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{#serverQualifiers}}{{classname}}.{{/serverQualifiers}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signatureNoServer}}) {
+        return {{operationId}}WithHttpInfo({{#vendorExtensions.javaOp.nullServerArguments}}{{lead}}{{paramName}}{{/vendorExtensions.javaOp.nullServerArguments}});
     }
-{{/-first}}{{/servers}}
-{{#vendorExtensions.decidedCall.callOptionsOptional}}
+{{!}}{{/vendorExtensions.javaOp.firstServers}}
+{{#vendorExtensions.javaOp.optionalOptions}}
     /**
-     * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
+     * {{{vendorExtensions.decided.opSummaryDoc}}}
      *
      * <p>Convenience overload that omits the optional {@code options} argument;
      * any optional parameters and the per-call timeout, retry count, headers and raw query stay unset, so
      * the client's configured settings apply.
      *
 {{>api/operation_doc_args}}
-{{#vendorExtensions.decidedCall.callReturns}}
+{{#vendorExtensions.javaOp.returning}}
      * @return {@code {{{returnType}}}}
-{{/vendorExtensions.decidedCall.callReturns}}
+{{/vendorExtensions.javaOp.returning}}
      * @throws ApiException if fails to make API call
 {{>api/operation_doc_throws}}
      */
-{{#vendorExtensions.decidedCall.callDeprecated}}
+{{#vendorExtensions.javaOp.deprecated}}
     @Deprecated
-{{/vendorExtensions.decidedCall.callDeprecated}}
-    default {{{vendorExtensions.decidedCall.callReturnOrVoid}}} {{operationId}}({{#vendorExtensions.decidedCall.callSignatureNoServerNoOptions}}{{^-first}}, {{/-first}}{{#nullable}}@Nullable {{/nullable}}{{#argServer}}{{classname}}.{{/argServer}}{{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServerNoOptions}}) {
-        {{#vendorExtensions.decidedCall.callReturns}}return {{operationId}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{#argOptions}}null{{/argOptions}}{{^argOptions}}{{paramName}}{{/argOptions}}{{/vendorExtensions.decidedCall.callSignatureNoServer}});{{/vendorExtensions.decidedCall.callReturns}}{{^vendorExtensions.decidedCall.callReturns}}{{operationId}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{#argOptions}}null{{/argOptions}}{{^argOptions}}{{paramName}}{{/argOptions}}{{/vendorExtensions.decidedCall.callSignatureNoServer}});{{/vendorExtensions.decidedCall.callReturns}}
+{{/vendorExtensions.javaOp.deprecated}}
+    default {{{vendorExtensions.decidedCall.callReturnOrVoid}}} {{operationId}}({{#vendorExtensions.javaOp.signatureNoServerNoOptions}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{#serverQualifiers}}{{classname}}.{{/serverQualifiers}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signatureNoServerNoOptions}}) {
+        {{#vendorExtensions.javaOp.returning}}return {{operationId}}({{#vendorExtensions.javaOp.signatureNoServer}}{{lead}}{{{decidedSlot.slotText.nullOptions}}}{{/vendorExtensions.javaOp.signatureNoServer}});{{/vendorExtensions.javaOp.returning}}{{#vendorExtensions.javaOp.returningNothing}}{{operationId}}({{#vendorExtensions.javaOp.signatureNoServer}}{{lead}}{{{decidedSlot.slotText.nullOptions}}}{{/vendorExtensions.javaOp.signatureNoServer}});{{/vendorExtensions.javaOp.returningNothing}}
     }
 
     /**
-     * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
+     * {{{vendorExtensions.decided.opSummaryDoc}}}
      *
      * <p>Convenience overload that omits the optional {@code options} argument;
      * any optional parameters and the per-call timeout, retry count, headers and raw query stay unset, so
      * the client's configured settings apply.
      *
 {{>api/operation_doc_args}}
-     * @return the API result wrapping {{#vendorExtensions.decidedCall.callReturns}}{@code {{{returnType}}}}{{/vendorExtensions.decidedCall.callReturns}}{{^vendorExtensions.decidedCall.callReturns}}no body{{/vendorExtensions.decidedCall.callReturns}}
+     * @return the API result wrapping {{#vendorExtensions.javaOp.returning}}{@code {{{returnType}}}}{{/vendorExtensions.javaOp.returning}}{{#vendorExtensions.javaOp.returningNothing}}no body{{/vendorExtensions.javaOp.returningNothing}}
      * @throws ApiException if fails to make API call
 {{>api/operation_doc_throws}}
      */
-{{#vendorExtensions.decidedCall.callDeprecated}}
+{{#vendorExtensions.javaOp.deprecated}}
     @Deprecated
-{{/vendorExtensions.decidedCall.callDeprecated}}
-    default ApiResult<{{{vendorExtensions.decidedCall.callReturnOrBoxedVoid}}}> {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignatureNoServerNoOptions}}{{^-first}}, {{/-first}}{{#nullable}}@Nullable {{/nullable}}{{#argServer}}{{classname}}.{{/argServer}}{{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServerNoOptions}}) {
-        return {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{#argOptions}}null{{/argOptions}}{{^argOptions}}{{paramName}}{{/argOptions}}{{/vendorExtensions.decidedCall.callSignatureNoServer}});
+{{/vendorExtensions.javaOp.deprecated}}
+    default ApiResult<{{{vendorExtensions.decidedCall.callReturnOrBoxedVoid}}}> {{operationId}}WithHttpInfo({{#vendorExtensions.javaOp.signatureNoServerNoOptions}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{#serverQualifiers}}{{classname}}.{{/serverQualifiers}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signatureNoServerNoOptions}}) {
+        return {{operationId}}WithHttpInfo({{#vendorExtensions.javaOp.signatureNoServer}}{{lead}}{{{decidedSlot.slotText.nullOptions}}}{{/vendorExtensions.javaOp.signatureNoServer}});
     }
-{{/vendorExtensions.decidedCall.callOptionsOptional}}
-{{#vendorExtensions.hasOptionalBodyOnly}}
+{{/vendorExtensions.javaOp.optionalOptions}}
+{{#vendorExtensions.javaOp.optionalBodyOnly}}
     /**
-     * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
+     * {{{vendorExtensions.decided.opSummaryDoc}}}
      *
      * <p>Convenience overload that omits the optional request body.
      *
-{{#vendorExtensions.decidedCall.callReturns}}
+{{#vendorExtensions.javaOp.returning}}
      * @return {@code {{{returnType}}}}
-{{/vendorExtensions.decidedCall.callReturns}}
+{{/vendorExtensions.javaOp.returning}}
      * @throws ApiException if fails to make API call
 {{>api/operation_doc_throws}}
      */
-{{#vendorExtensions.decidedCall.callDeprecated}}
+{{#vendorExtensions.javaOp.deprecated}}
     @Deprecated
-{{/vendorExtensions.decidedCall.callDeprecated}}
+{{/vendorExtensions.javaOp.deprecated}}
     default {{{vendorExtensions.decidedCall.callReturnOrVoid}}} {{operationId}}() {
-        {{#vendorExtensions.decidedCall.callReturns}}return {{operationId}}(null);{{/vendorExtensions.decidedCall.callReturns}}{{^vendorExtensions.decidedCall.callReturns}}{{operationId}}(null);{{/vendorExtensions.decidedCall.callReturns}}
+        {{#vendorExtensions.javaOp.returning}}return {{operationId}}(null);{{/vendorExtensions.javaOp.returning}}{{#vendorExtensions.javaOp.returningNothing}}{{operationId}}(null);{{/vendorExtensions.javaOp.returningNothing}}
     }
 
     /**
-     * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
+     * {{{vendorExtensions.decided.opSummaryDoc}}}
      *
      * <p>Convenience overload that omits the optional request body.
      *
-     * @return the API result wrapping {{#vendorExtensions.decidedCall.callReturns}}{@code {{{returnType}}}}{{/vendorExtensions.decidedCall.callReturns}}{{^vendorExtensions.decidedCall.callReturns}}no body{{/vendorExtensions.decidedCall.callReturns}}
+     * @return the API result wrapping {{#vendorExtensions.javaOp.returning}}{@code {{{returnType}}}}{{/vendorExtensions.javaOp.returning}}{{#vendorExtensions.javaOp.returningNothing}}no body{{/vendorExtensions.javaOp.returningNothing}}
      * @throws ApiException if fails to make API call
 {{>api/operation_doc_throws}}
      */
-{{#vendorExtensions.decidedCall.callDeprecated}}
+{{#vendorExtensions.javaOp.deprecated}}
     @Deprecated
-{{/vendorExtensions.decidedCall.callDeprecated}}
+{{/vendorExtensions.javaOp.deprecated}}
     default ApiResult<{{{vendorExtensions.decidedCall.callReturnOrBoxedVoid}}}> {{operationId}}WithHttpInfo() {
         return {{operationId}}WithHttpInfo(null);
     }
 
-{{/vendorExtensions.hasOptionalBodyOnly}}
+{{/vendorExtensions.javaOp.optionalBodyOnly}}
 {{>api/operation_doc}}
-{{#vendorExtensions.decidedCall.callDeprecated}}
+{{#vendorExtensions.javaOp.deprecated}}
     @Deprecated
-{{/vendorExtensions.decidedCall.callDeprecated}}
-    {{{vendorExtensions.decidedCall.callReturnOrVoid}}} {{operationId}}({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{#nullable}}@Nullable {{/nullable}}{{#argServer}}{{classname}}.{{/argServer}}{{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignature}});
-{{#vendorExtensions.decidedCall.callContentTypeChoice}}
+{{/vendorExtensions.javaOp.deprecated}}
+    {{{vendorExtensions.decidedCall.callReturnOrVoid}}} {{operationId}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{#serverQualifiers}}{{classname}}.{{/serverQualifiers}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}});
+{{#vendorExtensions.javaOp.selectableContentType}}
 
     /**
-     * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
+     * {{{vendorExtensions.decided.opSummaryDoc}}}
      *
      * <p>Overload that selects the request content-type among the types this
-     * operation declares ({{#consumes}}{@code {{{mediaTypeDoc}}}}{{^-last}}, {{/-last}}{{/consumes}}).
+     * operation declares ({{#vendorExtensions.javaOp.requestTypes}}{{lead}}{@code {{{mediaTypeDoc}}}}{{/vendorExtensions.javaOp.requestTypes}}).
      * The selected value is sent as the {@code Content-Type} request header.
      * Passing {@code null} defaults to the first declared type, matching the
      * overload without a selector.
@@ -178,22 +178,22 @@ public interface {{classname}}Interface {
 {{>api/operation_doc_options}}
 {{>api/operation_doc_server}}
      * @param requestContentType the request content-type to send, or {@code null} for the default
-{{#vendorExtensions.decidedCall.callReturns}}
+{{#vendorExtensions.javaOp.returning}}
      * @return {@code {{{returnType}}}}
-{{/vendorExtensions.decidedCall.callReturns}}
+{{/vendorExtensions.javaOp.returning}}
      * @throws ApiException if fails to make API call
 {{>api/operation_doc_throws}}
      */
-{{#vendorExtensions.decidedCall.callDeprecated}}
+{{#vendorExtensions.javaOp.deprecated}}
     @Deprecated
-{{/vendorExtensions.decidedCall.callDeprecated}}
-    {{{vendorExtensions.decidedCall.callReturnOrVoid}}} {{operationId}}({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{#nullable}}@Nullable {{/nullable}}{{#argServer}}{{classname}}.{{/argServer}}{{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignature}}, @Nullable String requestContentType);
+{{/vendorExtensions.javaOp.deprecated}}
+    {{{vendorExtensions.decidedCall.callReturnOrVoid}}} {{operationId}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{#serverQualifiers}}{{classname}}.{{/serverQualifiers}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}}, @Nullable String requestContentType);
 
     /**
-     * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
+     * {{{vendorExtensions.decided.opSummaryDoc}}}
      *
      * <p>Overload that selects the request content-type among the types this
-     * operation declares ({{#consumes}}{@code {{{mediaTypeDoc}}}}{{^-last}}, {{/-last}}{{/consumes}}).
+     * operation declares ({{#vendorExtensions.javaOp.requestTypes}}{{lead}}{@code {{{mediaTypeDoc}}}}{{/vendorExtensions.javaOp.requestTypes}}).
      * The selected value is sent as the {@code Content-Type} request header.
      * Passing {@code null} defaults to the first declared type.
      *
@@ -201,26 +201,26 @@ public interface {{classname}}Interface {
 {{>api/operation_doc_options}}
 {{>api/operation_doc_server}}
      * @param requestContentType the request content-type to send, or {@code null} for the default
-     * @return the API result wrapping {{#vendorExtensions.decidedCall.callReturns}}{@code {{{returnType}}}}{{/vendorExtensions.decidedCall.callReturns}}{{^vendorExtensions.decidedCall.callReturns}}no body{{/vendorExtensions.decidedCall.callReturns}}
+     * @return the API result wrapping {{#vendorExtensions.javaOp.returning}}{@code {{{returnType}}}}{{/vendorExtensions.javaOp.returning}}{{#vendorExtensions.javaOp.returningNothing}}no body{{/vendorExtensions.javaOp.returningNothing}}
      * @throws ApiException if fails to make API call
 {{>api/operation_doc_throws}}
      */
-{{#vendorExtensions.decidedCall.callDeprecated}}
+{{#vendorExtensions.javaOp.deprecated}}
     @Deprecated
-{{/vendorExtensions.decidedCall.callDeprecated}}
-    ApiResult<{{{vendorExtensions.decidedCall.callReturnOrBoxedVoid}}}> {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{#nullable}}@Nullable {{/nullable}}{{#argServer}}{{classname}}.{{/argServer}}{{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignature}}, @Nullable String requestContentType);
-{{/vendorExtensions.decidedCall.callContentTypeChoice}}
+{{/vendorExtensions.javaOp.deprecated}}
+    ApiResult<{{{vendorExtensions.decidedCall.callReturnOrBoxedVoid}}}> {{operationId}}WithHttpInfo({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{#serverQualifiers}}{{classname}}.{{/serverQualifiers}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}}, @Nullable String requestContentType);
+{{/vendorExtensions.javaOp.selectableContentType}}
 
 
 {{>api/operation_doc_result}}
-{{#vendorExtensions.decidedCall.callDeprecated}}
+{{#vendorExtensions.javaOp.deprecated}}
     @Deprecated
-{{/vendorExtensions.decidedCall.callDeprecated}}
-    ApiResult<{{{vendorExtensions.decidedCall.callReturnOrBoxedVoid}}}> {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{#nullable}}@Nullable {{/nullable}}{{#argServer}}{{classname}}.{{/argServer}}{{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignature}});
-{{/vendorExtensions.decidedCall.callStreamOnly}}
-{{#vendorExtensions.decidedCall.callPaged}}
+{{/vendorExtensions.javaOp.deprecated}}
+    ApiResult<{{{vendorExtensions.decidedCall.callReturnOrBoxedVoid}}}> {{operationId}}WithHttpInfo({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{#serverQualifiers}}{{classname}}.{{/serverQualifiers}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}});
+{{/vendorExtensions.javaOp.ordinary}}
+{{#vendorExtensions.javaOp.paged}}
 {{>api/operation_pages_interface}}
-{{/vendorExtensions.decidedCall.callPaged}}
+{{/vendorExtensions.javaOp.paged}}
 {{/operation}}
 }
-{{/operations}}
+{{/javaApiClasses}}

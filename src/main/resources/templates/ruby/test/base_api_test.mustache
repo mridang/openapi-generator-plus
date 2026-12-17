@@ -178,7 +178,7 @@ class ReplayApiClient
   end
 end
 
-{{#decided.clientHasDigestAuth}}
+{{#rubyDigestBlocks}}
 # Answers every call from a list of statuses, each 401 carrying a Digest
 # challenge, and records the headers of every request.
 class DigestChallengeApiClient
@@ -213,7 +213,7 @@ class DigestChallengeApiClient
   end
 end
 
-{{/decided.clientHasDigestAuth}}
+{{/rubyDigestBlocks}}
 # Answers a stream call from a script: the statuses it replies with, one per
 # call, and the body each reply opens.
 class ScriptedStreamingClient
@@ -2158,7 +2158,7 @@ describe {{moduleName}}::Api::BaseApi do
     _(client.api_requests.length).must_equal 1
   end
 
-{{#decided.clientHasDigestAuth}}
+{{#rubyDigestBlocks}}
   # ── D192: a Digest challenge is answered and the request replayed once ──
 
   def digest_auth
@@ -2208,7 +2208,7 @@ describe {{moduleName}}::Api::BaseApi do
     _(client.sent_headers.last['Authorization']).must_equal digest_header('POST', '/items', '00000002')
   end
 
-{{/decided.clientHasDigestAuth}}
+{{/rubyDigestBlocks}}
   # ── Request context on errors ──
 
   # bhv: errors036

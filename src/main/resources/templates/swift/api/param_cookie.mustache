@@ -1,0 +1,13 @@
+{{#directWrites}}
+{{>api/param_cookie_statement}}
+{{/directWrites}}
+{{#optionalWrites}}
+        if let val = options.{{{name}}} {
+{{>api/param_cookie_statement}}
+        }
+{{/optionalWrites}}
+{{#absentOptionsWrites}}
+        if let options = options, let val = options.{{{name}}} {
+{{>api/param_cookie_statement}}
+        }
+{{/absentOptionsWrites}}

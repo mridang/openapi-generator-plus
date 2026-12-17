@@ -3,48 +3,28 @@
 package {{packageName}}
 
 import (
-{{#hasIntEnum}}
-	"strconv"
-{{/hasIntEnum}}
-{{#hasIoImport}}
-	"io"
-{{/hasIoImport}}
-{{#hasNetipImport}}
-	"net/netip"
-{{/hasNetipImport}}
-{{#hasTimeImport}}
-	"time"
-{{/hasTimeImport}}
-{{#hasModelImport}}
-	. "{{moduleName}}/pkg/models"
-{{/hasModelImport}}
-{{#hasBodySourceImport}}
-	. "{{moduleName}}/pkg/internal/bodysource"
-{{/hasBodySourceImport}}
-{{#hasUuidImport}}
+{{#decided.clientStandardImports}}
+	"{{{.}}}"
+{{/decided.clientStandardImports}}
+{{#decided.clientOwnImports}}
+	. "{{moduleName}}/pkg/{{{.}}}"
+{{/decided.clientOwnImports}}
+{{#decided.clientExternalImports}}
 
-	"github.com/google/uuid"
-{{/hasUuidImport}}
-{{#hasCivilImport}}
-
-	"cloud.google.com/go/civil"
-{{/hasCivilImport}}
-{{#hasDecimalImport}}
-
-	"github.com/shopspring/decimal"
-{{/hasDecimalImport}}
+	"{{{.}}}"
+{{/decided.clientExternalImports}}
 )
 
 {{#params}}
-{{#enumTypeName}}
+{{#goEnums}}
 // {{enumTypeName}} is the typed enum of the {{name}} parameter of {{operationId}}.
 type {{enumTypeName}} {{enumBase}}
 
 const (
 {{#enumValues}}
-{{#enumDescription}}
-	// {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
-{{/enumDescription}}
+{{#goComments}}
+	// {{{.}}}
+{{/goComments}}
 	{{constName}} {{enumTypeName}} = {{{literal}}}
 {{/enumValues}}
 )
@@ -52,38 +32,36 @@ const (
 // String returns the declared wire value of the enum, so a value passed as a
 // pointer still reaches the wire as its declared value.
 func (v {{enumTypeName}}) String() string {
-{{#isStringEnum}}
+{{#goStringEnums}}
 	return string(v)
-{{/isStringEnum}}
-{{^isStringEnum}}
+{{/goStringEnums}}
+{{#goIntegerEnums}}
 	return strconv.FormatInt(int64(v), 10)
-{{/isStringEnum}}
+{{/goIntegerEnums}}
 }
 
-{{/enumTypeName}}
+{{/goEnums}}
 {{/params}}
 // {{className}} carries the parameters for the {{operationId}} operation.
 type {{className}} struct {
 {{#params}}
-{{#description}}
+{{#goDescriptions}}
 	/* {{name}} {{{.}}} */
-{{/description}}
-{{#deprecated}}
-{{#description}}
+{{/goDescriptions}}
+{{#goDeprecationSeparators}}
 	//
-{{/description}}
+{{/goDeprecationSeparators}}
+{{#goDeprecations}}
 	// Deprecated: This parameter is deprecated.
-{{/deprecated}}
-{{#required}}
-	{{name}} {{#requiredNullable}}*{{/requiredNullable}}{{{dataType}}}
-{{/required}}
-{{^required}}
-{{#isReader}}
+{{/goDeprecations}}
+{{#goRequiredFields}}
+	{{name}} {{#goPointerMarks}}*{{/goPointerMarks}}{{{dataType}}}
+{{/goRequiredFields}}
+{{#goReaderFields}}
 	{{name}} {{{dataType}}}
-{{/isReader}}
-{{^isReader}}
+{{/goReaderFields}}
+{{#goPointerFields}}
 	{{name}} *{{{dataType}}}
-{{/isReader}}
-{{/required}}
+{{/goPointerFields}}
 {{/params}}
 }

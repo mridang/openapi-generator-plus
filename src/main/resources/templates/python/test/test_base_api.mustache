@@ -38,10 +38,10 @@ from {{packageName}}.transport_options import TransportOptions
 from {{packageName}}.api_client import ApiClient
 from {{packageName}}.auth.authenticator import Authenticator
 from {{packageName}}.auth.oauth.oauth2_client_credentials_authenticator import OAuth2ClientCredentialsAuthenticator
-{{#decided.clientHasDigestAuth}}
+{{#pySdk.digestAuth}}
 import re
 from {{packageName}}.auth.digest_authenticator import DigestAuthenticator
-{{/decided.clientHasDigestAuth}}
+{{/pySdk.digestAuth}}
 from {{packageName}}.auth.http_aware_authenticator import HttpAwareAuthenticator
 from {{packageName}}.api_http_response import ResponseHeaders
 from {{packageName}}.errors import ApiException, NetworkException, {{errorPrefix}}Exception
@@ -3163,7 +3163,7 @@ class TestUnauthorizedReplay:
         assert len(server.requests) == 1
 
 
-{{#decided.clientHasDigestAuth}}
+{{#pySdk.digestAuth}}
 _DIGEST_CHALLENGE: Reply = (
     401, {'WWW-Authenticate': 'Basic realm="other", Digest realm="r", nonce="n", qop="auth"'}, '{}'
 )
@@ -3219,7 +3219,7 @@ class TestDigestChallenge:
         assert re.fullmatch(_digest_answer('00000002'), server.requests[2]['authorization'])
 
 
-{{/decided.clientHasDigestAuth}}
+{{/pySdk.digestAuth}}
 class _SlowAuthenticator(StubAuthenticator):
     """Authenticator whose header lookup is slow, so it is offloaded and awaited."""
 

@@ -1,22 +1,6 @@
 {{#vendorExtensions.decidedCall.callSignature}}
-{{#argPath}}
-        {{paramName}}: {{{dataType}}},
-{{/argPath}}
-{{#argBody}}
-        {{paramName}}: {{#nullable}}Optional[{{/nullable}}{{{dataType}}}{{#nullable}}] = None{{/nullable}},
-{{/argBody}}
-{{#argOptions}}
-{{^nullable}}
-        {{paramName}}: {{{dataType}}},
-{{/nullable}}
-{{#nullable}}
-        {{paramName}}: Optional[{{{dataType}}}] = None,
-{{/nullable}}
-{{/argOptions}}
-{{#argServer}}
-        {{paramName}}: Optional['{{{dataType}}}'] = None,
-{{/argServer}}
+        {{{decidedSlot.slotText.parameter}}},
 {{/vendorExtensions.decidedCall.callSignature}}
-{{#vendorExtensions.decidedCall.callContentTypeChoice}}
+{{#vendorExtensions.decidedCall.callContentTypeArguments}}
         request_content_type: Optional[str] = None,
-{{/vendorExtensions.decidedCall.callContentTypeChoice}}
+{{/vendorExtensions.decidedCall.callContentTypeArguments}}

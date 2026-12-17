@@ -1,1 +1,0 @@
-{{#list}}try $0.map { {{#item}}{{>models/text_decode}}{{/item}} }{{/list}}{{#map}}try $0.mapValues { {{#item}}{{>models/text_decode}}{{/item}} }{{/map}}{{^list}}{{^map}}try ObjectSerializer.decode{{>models/codec_name}}($0){{/map}}{{/list}}

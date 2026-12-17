@@ -26,25 +26,25 @@ class {{className}}:
     """
 
 {{#requiredParams}}
-{{#vendorExtensions.pluralExamples}}
+{{#pyExamples}}
     # Example for `{{{paramName}}}`: {{{summary}}}
-    # {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
+    # {{{pyComment}}}
     # >>> {{{value}}}
-{{/vendorExtensions.pluralExamples}}
-{{#deprecated}}
+{{/pyExamples}}
+{{#pyDeprecations}}
     # .. deprecated:: This parameter is deprecated.
-{{/deprecated}}
-    {{paramName}}: {{#vendorExtensions.decided.queryRequiredNullable}}Optional[{{dataType}}]{{/vendorExtensions.decided.queryRequiredNullable}}{{^vendorExtensions.decided.queryRequiredNullable}}{{dataType}}{{/vendorExtensions.decided.queryRequiredNullable}}
+{{/pyDeprecations}}
+    {{paramName}}: {{#pyNullableTypes}}Optional[{{dataType}}]{{/pyNullableTypes}}{{#pyPlainTypes}}{{dataType}}{{/pyPlainTypes}}
 {{/requiredParams}}
 {{#optionalParams}}
-{{#vendorExtensions.pluralExamples}}
+{{#pyExamples}}
     # Example for `{{{paramName}}}`: {{{summary}}}
-    # {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
+    # {{{pyComment}}}
     # >>> {{{value}}}
-{{/vendorExtensions.pluralExamples}}
-{{#deprecated}}
+{{/pyExamples}}
+{{#pyDeprecations}}
     # .. deprecated:: This parameter is deprecated.
-{{/deprecated}}
+{{/pyDeprecations}}
     {{paramName}}: Optional[{{dataType}}] = None
 {{/optionalParams}}
     timeout: Optional[int] = None

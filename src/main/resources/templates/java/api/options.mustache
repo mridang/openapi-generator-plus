@@ -3,16 +3,12 @@ package {{package}};
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-{{#hasModelImports}}
 {{#modelImports}}
 import {{modelPackage}}.{{{.}}};
 {{/modelImports}}
-{{/hasModelImports}}
-{{#hasExtraImports}}
 {{#extraImports}}
 import {{{.}}};
 {{/extraImports}}
-{{/hasExtraImports}}
 import javax.annotation.Nullable;
 
 /**
@@ -20,15 +16,18 @@ import javax.annotation.Nullable;
  */
 public final class {{className}} {
 {{#params}}
-{{#deprecated}}
+{{#deprecatedMarks}}
     @Deprecated
-{{/deprecated}}
-{{#required}}
-    {{#requiredNullable}}@Nullable {{/requiredNullable}}private final {{{dataType}}} {{paramName}};
-{{/required}}
-{{^required}}
+{{/deprecatedMarks}}
+{{#fixedFields}}
+    private final {{{dataType}}} {{paramName}};
+{{/fixedFields}}
+{{#nullableFields}}
+    @Nullable private final {{{dataType}}} {{paramName}};
+{{/nullableFields}}
+{{#optionalFields}}
     @Nullable private {{{dataType}}} {{paramName}};
-{{/required}}
+{{/optionalFields}}
 {{/params}}
     @Nullable private Integer timeout;
     @Nullable private Integer maxRetries;
@@ -39,110 +38,101 @@ public final class {{className}} {
      * Creates an options instance with the required parameters.
      *
 {{#requiredParams}}
-     * @param {{paramName}} {{#description}}{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}{{/description}}{{^description}}the {@code {{baseName}}} parameter{{/description}}
+     * @param {{paramName}} {{#descriptionDocs}}{{{.}}}{{/descriptionDocs}}{{#undescribedDocs}}the {@code {{baseName}}} parameter{{/undescribedDocs}}
 {{/requiredParams}}
      */
-    public {{className}}({{#requiredParams}}{{#requiredNullable}}@Nullable {{/requiredNullable}}{{{dataType}}} {{paramName}}{{^-last}}, {{/-last}}{{/requiredParams}}) {
+    public {{className}}({{#requiredParams}}{{lead}}{{#nullableMarks}}@Nullable {{/nullableMarks}}{{{dataType}}} {{paramName}}{{/requiredParams}}) {
 {{#requiredParams}}
-{{#isMutableCollection}}
+{{#collectionValues}}
         this.{{paramName}} = {{copyFactory}}.copyOf({{paramName}});
-{{/isMutableCollection}}
-{{^isMutableCollection}}
+{{/collectionValues}}
+{{#uncopiedValues}}
         this.{{paramName}} = {{paramName}};
-{{/isMutableCollection}}
+{{/uncopiedValues}}
 {{/requiredParams}}
     }
 {{#params}}
-{{^required}}
+{{#optionalFields}}
 
     /**
      * Sets the {@code {{baseName}}} parameter.
-{{#description}}
+{{#descriptionDocs}}
      *
-     * <p>{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
-{{/description}}
+     * <p>{{{.}}}
+{{/descriptionDocs}}
      *
-     * @param {{paramName}} {{#description}}{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}{{/description}}{{^description}}the {@code {{baseName}}} parameter{{/description}}
+     * @param {{paramName}} {{#descriptionDocs}}{{{.}}}{{/descriptionDocs}}{{#undescribedDocs}}the {@code {{baseName}}} parameter{{/undescribedDocs}}
 {{#pluralExamples}}
-     *     Example — {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}: {{#lambda.javadocCode}}{{{value}}}{{/lambda.javadocCode}}
+     *     Example — {{{decidedDoc.docSummary}}}: {{{decidedDoc.docValue}}}
 {{/pluralExamples}}
      * @return this options instance for chaining
-{{#deprecated}}
+{{#deprecatedMarks}}
      * @deprecated This parameter is deprecated.
-{{/deprecated}}
+{{/deprecatedMarks}}
      */
-{{#deprecated}}
+{{#deprecatedMarks}}
     @Deprecated
-{{/deprecated}}
+{{/deprecatedMarks}}
     public {{className}} {{paramName}}({{{dataType}}} {{paramName}}) {
-{{#isMutableCollection}}
+{{#collectionValues}}
         this.{{paramName}} = {{paramName}} == null ? null : {{copyFactory}}.copyOf({{paramName}});
-{{/isMutableCollection}}
-{{^isMutableCollection}}
-{{#isByteArrayParam}}
+{{/collectionValues}}
+{{#byteValues}}
         this.{{paramName}} = {{paramName}} == null ? null : {{paramName}}.clone();
-{{/isByteArrayParam}}
-{{^isByteArrayParam}}
+{{/byteValues}}
+{{#directValues}}
         this.{{paramName}} = {{paramName}};
-{{/isByteArrayParam}}
-{{/isMutableCollection}}
+{{/directValues}}
         return this;
     }
 
     /**
      * Returns the {@code {{baseName}}} parameter.
-{{#description}}
+{{#descriptionDocs}}
      *
-     * <p>{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
-{{/description}}
+     * <p>{{{.}}}
+{{/descriptionDocs}}
      *
      * @return the {@code {{baseName}}} parameter, or {@code null} if unset
-{{#deprecated}}
+{{#deprecatedMarks}}
      * @deprecated This parameter is deprecated.
-{{/deprecated}}
+{{/deprecatedMarks}}
      */
     @Nullable
-{{/required}}
-{{#required}}
+{{/optionalFields}}
+{{#requiredFields}}
     /**
      * Returns the {@code {{baseName}}} parameter.
-{{#description}}
+{{#descriptionDocs}}
      *
-     * <p>{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
-{{/description}}
+     * <p>{{{.}}}
+{{/descriptionDocs}}
      *
-     * @return the {@code {{baseName}}} parameter{{#requiredNullable}}, or {@code null}{{/requiredNullable}}
-{{#deprecated}}
+     * @return the {@code {{baseName}}} parameter{{#nullableMarks}}, or {@code null}{{/nullableMarks}}
+{{#deprecatedMarks}}
      * @deprecated This parameter is deprecated.
-{{/deprecated}}
+{{/deprecatedMarks}}
      */
-{{#requiredNullable}}
+{{#nullableMarks}}
     @Nullable
-{{/requiredNullable}}
-{{/required}}
-{{#deprecated}}
+{{/nullableMarks}}
+{{/requiredFields}}
+{{#deprecatedMarks}}
     @Deprecated
-{{/deprecated}}
+{{/deprecatedMarks}}
     public {{{dataType}}} {{getterName}}() {
-{{#isByteArrayParam}}
-{{#required}}
-{{#requiredNullable}}
+{{#nullSafeClones}}
         return {{paramName}} == null ? null : {{paramName}}.clone();
-{{/requiredNullable}}
-{{^requiredNullable}}
+{{/nullSafeClones}}
+{{#plainClones}}
         return {{paramName}}.clone();
-{{/requiredNullable}}
-{{/required}}
-{{^required}}
-        return {{paramName}} == null ? null : {{paramName}}.clone();
-{{/required}}
-{{/isByteArrayParam}}
-{{^isByteArrayParam}}
+{{/plainClones}}
+{{#plainReturns}}
         return {{paramName}};
-{{/isByteArrayParam}}
+{{/plainReturns}}
     }
 {{/params}}
-{{#hasCopy}}
+{{#javaCopies}}
 
     /**
      * Returns an independent copy of these options: the same value for every parameter, the same
@@ -152,21 +142,17 @@ public final class {{className}} {
      * @return the copy
      */
     public {{className}} copy() {
-        {{className}} copy = new {{className}}({{#requiredParams}}{{paramName}}{{^-last}}, {{/-last}}{{/requiredParams}});
+        {{className}} copy = new {{className}}({{#requiredParams}}{{lead}}{{paramName}}{{/requiredParams}});
 {{#params}}
-{{^required}}
-{{#isMutableCollection}}
+{{#collectionCopies}}
         copy.{{paramName}} = this.{{paramName}} == null ? null : {{copyFactory}}.copyOf(this.{{paramName}});
-{{/isMutableCollection}}
-{{^isMutableCollection}}
-{{#isByteArrayParam}}
+{{/collectionCopies}}
+{{#byteCopies}}
         copy.{{paramName}} = this.{{paramName}} == null ? null : this.{{paramName}}.clone();
-{{/isByteArrayParam}}
-{{^isByteArrayParam}}
+{{/byteCopies}}
+{{#directCopies}}
         copy.{{paramName}} = this.{{paramName}};
-{{/isByteArrayParam}}
-{{/isMutableCollection}}
-{{/required}}
+{{/directCopies}}
 {{/params}}
         copy.timeout = timeout;
         copy.maxRetries = maxRetries;
@@ -174,7 +160,7 @@ public final class {{className}} {
         copy.rawQuery = rawQuery;
         return copy;
     }
-{{/hasCopy}}
+{{/javaCopies}}
 
     /**
      * Sets the end-to-end timeout for this call only, in milliseconds. It replaces the

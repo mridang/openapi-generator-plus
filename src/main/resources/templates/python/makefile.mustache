@@ -21,7 +21,7 @@ format: install
 
 typecheck: install
 	# spec/ holds hand-written specs; check it only when it has python files.
-	mypy {{packageName}}/{{#generateTests}} test/ $(if $(shell find spec -name '*.py' -print -quit 2>/dev/null),spec/){{/generateTests}}
+	mypy {{packageName}}/{{#pySdk.tests}} test/ $(if $(shell find spec -name '*.py' -print -quit 2>/dev/null),spec/){{/pySdk.tests}}
 
 examples: install
 	mypy examples/

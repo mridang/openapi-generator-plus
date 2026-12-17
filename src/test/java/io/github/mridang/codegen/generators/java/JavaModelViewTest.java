@@ -1,0 +1,62 @@
+package io.github.mridang.codegen.generators.java;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.mridang.codegen.generators.model.DocText;
+import io.swagger.v3.oas.models.ExternalDocumentation;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+import org.openapitools.codegen.CodegenModel;
+
+class JavaModelViewTest {
+
+    private static final List<Boolean> YES = List.of(true);
+    private static final List<Boolean> NO = List.of();
+    private final CodegenModel model = new CodegenModel();
+    private final JavaModelView view = new JavaModelView(model, new DocText(JavaModelDescriptor.DESCRIPTOR));
+
+    @Test
+    void theImportBlockIsPrintedOnlyWithImports() {
+        assertEquals(NO, view.importBlocks());
+        model.vendorExtensions.put("hasImportLines", true);
+        assertEquals(YES, view.importBlocks());
+    }
+
+    @Test
+    void aDescriptionIsWrittenAsAComment() {
+        assertEquals(List.of(), view.description());
+        assertEquals(YES, view.undescribed());
+        model.description = "A pet.";
+        assertEquals(List.of("A pet."), view.description());
+        assertEquals(NO, view.undescribed());
+    }
+
+    @Test
+    void withoutPropertiesNothingSeparatesTheUndeclaredOnes() {
+        assertEquals("", view.extrasLead());
+        assertEquals(YES, view.propertyless());
+        assertEquals(List.of(), view.properties());
+        assertEquals(List.of(), view.elements());
+        model.vars.add(new org.openapitools.codegen.CodegenProperty());
+        assertEquals(", ", view.extrasLead());
+        assertEquals(" other", view.otherBinding());
+        assertEquals(NO, view.propertyless());
+    }
+
+    @Test
+    void anEmptyListOfMembersGivesNoRows() {
+        assertEquals(List.of(), JavaModelView.memberRows(List.of(), new DocText(JavaModelDescriptor.DESCRIPTOR)));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void aLinkCarriesItsAddress() throws Exception {
+        model.externalDocumentation = new ExternalDocumentation().url("https://example.com");
+        final var links = JavaModelView.class.getDeclaredMethod("links");
+        links.setAccessible(true);
+        final List<Map<String, Object>> rows = (List<Map<String, Object>>) links.invoke(view);
+        assertTrue(rows.get(0).containsValue("https://example.com"));
+    }
+}

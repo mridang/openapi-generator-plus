@@ -1343,25 +1343,25 @@ class DefaultApiClientUnitTest {
             assertTrue(names.contains("cookie"))
             assertTrue(names.contains("proxy-authorization"))
         }
-{{#decided.clientHasApiKeyHeaderNames}}
+{{#kotlinClient.hasApiKeyHeaderNames}}
 
         @Test
         @Tag("transport056")
         @DisplayName("sensitive header names includes api key header names")
         fun sensitiveHeaderNamesIncludesApiKeyNames() {
             val names = DefaultApiClient.SENSITIVE_HEADER_NAMES
-{{#decided.clientApiKeyHeaderNames}}            assertTrue(
-                names.contains("{{#lambda.kotlinString}}{{{lowerName}}}{{/lambda.kotlinString}}"),
-                "expected SENSITIVE_HEADER_NAMES to contain harvested apiKey header '{{#lambda.kotlinString}}{{{lowerName}}}{{/lambda.kotlinString}}'"
+{{#kotlinClient.apiKeyHeaders}}            assertTrue(
+                names.contains("{{{literal}}}"),
+                "expected SENSITIVE_HEADER_NAMES to contain harvested apiKey header '{{{literal}}}'"
             )
-{{/decided.clientApiKeyHeaderNames}}        }
+{{/kotlinClient.apiKeyHeaders}}        }
 
         @Test
         @Tag("redirects011")
         @DisplayName("api key header stripped on cross origin redirect")
         fun apiKeyHeaderStrippedOnCrossOriginRedirect() {
-{{#decided.clientApiKeyHeaderNames}}{{#-first}}            val apiKeyHeader = "{{#lambda.kotlinString}}{{{name}}}{{/lambda.kotlinString}}"
-{{/-first}}{{/decided.clientApiKeyHeaderNames}}            var hopHeaders: io.ktor.http.Headers? = null
+{{#kotlinClient.firstApiKeyHeaders}}            val apiKeyHeader = "{{{nameLiteral}}}"
+{{/kotlinClient.firstApiKeyHeaders}}            var hopHeaders: io.ktor.http.Headers? = null
             var hopCount = 0
             val engine = FakeEngine { req ->
                 hopCount++
@@ -1389,7 +1389,7 @@ class DefaultApiClientUnitTest {
             assertNull(hopHeaders?.get(apiKeyHeader),
                 "API-key header must be stripped on cross-origin redirect")
         }
-{{/decided.clientHasApiKeyHeaderNames}}
+{{/kotlinClient.hasApiKeyHeaderNames}}
 
         @Test
         @Tag("redirects021")

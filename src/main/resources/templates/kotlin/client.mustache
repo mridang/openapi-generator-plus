@@ -2,13 +2,9 @@
 
 package {{invokerPackage}}
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#kotlinClient.groups}}
 import {{apiPackage}}.{{classname}}
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/kotlinClient.groups}}
 import {{invokerPackage}}.auth.Authenticator
 import {{invokerPackage}}.auth.BearerAuthenticator
 import {{invokerPackage}}.auth.HttpAwareAuthenticator
@@ -27,12 +23,10 @@ import {{invokerPackage}}.auth.HttpAwareAuthenticator
  * // One credential for every operation
  * val client = {{clientClassName}}(authenticator)
  *
-{{#decided.clientClientSchemes}}
-{{#-first}}
+{{#kotlinClient.firstSchemes}}
  * // One credential per security scheme
- * val client = {{clientClassName}}("https://api.example.com", {{argName}} = credential)
-{{/-first}}
-{{/decided.clientClientSchemes}}
+ * val client = {{clientClassName}}("https://api.example.com", {{scheme.argName}} = credential)
+{{/kotlinClient.firstSchemes}}
  *
  * // Custom transport (proxy, timeouts, etc.)
  * val transport = TransportOptions.builder()
@@ -46,14 +40,10 @@ class {{clientClassName}} : {{clientClassName}}Interface {
 
     private val apiClient: ApiClient
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#kotlinClient.groups}}
     /** API operations for the {{classname}} group. */
     override val {{clientPropertyName}}: {{classname}}
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/kotlinClient.groups}}
 
     /**
      * Creates a new client with the given authenticator and default transport settings.
@@ -86,25 +76,25 @@ class {{clientClassName}} : {{clientClassName}}Interface {
      * operation none of whose schemes you passed a credential for is sent without one.
      *
      * @param host API base URL
-{{#decided.clientClientSchemes}}
-     * @param {{{argName}}} credential for the `{{schemeId}}` security scheme, or null for none
-{{/decided.clientClientSchemes}}
+{{#kotlinClient.schemes}}
+     * @param {{{scheme.argName}}} credential for the `{{scheme.schemeId}}` security scheme, or null for none
+{{/kotlinClient.schemes}}
      * @param transportOptions optional HTTP transport configuration (proxy, TLS, timeouts, etc.)
      * @param callHook the hook that runs around every operation call, or null for none
      * @throws IllegalArgumentException if a configured custom CA certificate cannot be read or parsed
      */
     constructor(
         host: String,
-{{#decided.clientClientSchemes}}
-        {{{argName}}}: {{{authPackage}}}.{{className}}? = null,
-{{/decided.clientClientSchemes}}
+{{#kotlinClient.schemes}}
+        {{{scheme.argName}}}: {{{scheme.authPackage}}}.{{scheme.className}}? = null,
+{{/kotlinClient.schemes}}
         transportOptions: TransportOptions? = null,
         callHook: CallHook? = null,
     ) : this(
         mapOfNotNull(
-{{#decided.clientClientSchemes}}
-            "{{#lambda.kotlinString}}{{{schemeId}}}{{/lambda.kotlinString}}" to {{{argName}}},
-{{/decided.clientClientSchemes}}
+{{#kotlinClient.schemes}}
+            "{{{literal}}}" to {{{scheme.argName}}},
+{{/kotlinClient.schemes}}
         ),
         null,
         host,
@@ -136,13 +126,9 @@ class {{clientClassName}} : {{clientClassName}}Interface {
             .callHook(callHook)
             .build()
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#kotlinClient.groups}}
         this.{{clientPropertyName}} = {{classname}}(apiClient, config, authenticator, schemeAuthenticators)
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/kotlinClient.groups}}
     }
 
     /**

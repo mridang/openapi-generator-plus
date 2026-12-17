@@ -2,18 +2,18 @@
 namespace {{apiPackage}};
 
 use {{invokerPackage}}\ApiResult;
-{{#hasBinaryStream}}
+{{#phpFile.byteStreamImports}}
 use {{invokerPackage}}\ByteStream;
-{{/hasBinaryStream}}
-{{#hasPagedOperation}}
+{{/phpFile.byteStreamImports}}
+{{#phpFile.paginatorImports}}
 use {{invokerPackage}}\Paginator;
-{{/hasPagedOperation}}
-{{#hasSseStream}}
+{{/phpFile.paginatorImports}}
+{{#phpFile.sseStreamImports}}
 use {{invokerPackage}}\SseStream;
-{{/hasSseStream}}
-{{#hasStreamMethod}}
+{{/phpFile.sseStreamImports}}
+{{#phpFile.streamOptionsImports}}
 use {{invokerPackage}}\StreamOptions;
-{{/hasStreamMethod}}
+{{/phpFile.streamOptionsImports}}
 {{#optionsImports}}
 use {{invokerPackage}}\Api\Options\{{optionsClassName}};
 {{/optionsImports}}
@@ -21,7 +21,7 @@ use {{invokerPackage}}\Api\Options\{{optionsClassName}};
 use {{invokerPackage}}\Models\{{.}};
 {{/enumParamImports}}
 
-{{#operations}}
+{{#phpFile.groups}}
 /**
  * Contract of {@see {{classname}}}: every operation of the {{baseName}} API group and its
  * `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
@@ -31,184 +31,52 @@ interface {{classname}}Interface
 {
 {{#operation}}
     /**
-     * {{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}
-{{#notes}}
-     * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/notes}}
-{{#vendorExtensions.decidedCall.callScopeSummary}}
-     * {{{vendorExtensions.op.scopesNote}}}
-{{/vendorExtensions.decidedCall.callScopeSummary}}
-{{#vendorExtensions.decidedCall.callResponseSummaries}}
-     * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/vendorExtensions.decidedCall.callResponseSummaries}}
+{{>api/operation_doc_summary}}
 {{>api/operation_doc_examples}}
-{{#pathParams}}
-{{#description}}
-     * @param {{{vendorExtensions.phpDocType}}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
-{{/description}}
-{{^description}}
-{{#vendorExtensions.needsPhpDoc}}
-     * @param {{{vendorExtensions.phpDocType}}} ${{paramName}}
-{{/vendorExtensions.needsPhpDoc}}
-{{/description}}
-{{#vendorExtensions.pluralExamples}}
-     * @example {{#lambda.phpdocDescription}}{{{value}}} {{{summary}}}{{/lambda.phpdocDescription}}
-{{/vendorExtensions.pluralExamples}}
-{{/pathParams}}
-{{#vendorExtensions.decidedCall.callBody}}
-{{#description}}
-     * @param {{{vendorExtensions.phpDocType}}}{{^required}}|null{{/required}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
-{{/description}}
-{{^description}}
-{{#vendorExtensions.needsPhpDoc}}
-     * @param {{{vendorExtensions.phpDocType}}}{{^required}}|null{{/required}} ${{paramName}}
-{{/vendorExtensions.needsPhpDoc}}
-{{/description}}
-{{#vendorExtensions.pluralExamples}}
-     * @example {{#lambda.phpdocDescription}}{{{value}}} {{{summary}}}{{/lambda.phpdocDescription}}
-{{/vendorExtensions.pluralExamples}}
-{{/vendorExtensions.decidedCall.callBody}}
-{{#vendorExtensions.decidedCall.callHasOptions}}
-     * @param {{vendorExtensions.op.optionsClassName}}{{^vendorExtensions.decidedCall.callOptionsRequired}}|null{{/vendorExtensions.decidedCall.callOptionsRequired}} $options Options for query, header, form, and cookie parameters
-{{/vendorExtensions.decidedCall.callHasOptions}}
-{{^vendorExtensions.decidedCall.callHasOptions}}
-{{#hasAuthMethods}}
-     * @param {{vendorExtensions.op.optionsClassName}}|null $options Options carrying the per-call timeout, headers and retry count
-{{/hasAuthMethods}}
-{{^hasAuthMethods}}
-{{#vendorExtensions.decidedCall.callOptionsMinted}}
-     * @param {{vendorExtensions.op.optionsClassName}}|null $options Options carrying the per-call timeout, headers and retry count
-{{/vendorExtensions.decidedCall.callOptionsMinted}}
-{{/hasAuthMethods}}
-{{/vendorExtensions.decidedCall.callHasOptions}}
-{{#vendorExtensions.decidedCall.callSelectsContentType}}
-     * @param string|null $requestContentType Optional request Content-Type; one of the declared types, defaulting to the first ({{vendorExtensions.op.effectiveConsumes}})
-{{/vendorExtensions.decidedCall.callSelectsContentType}}
-{{#vendorExtensions.decidedCall.callStreamOnly}}
-     * @param StreamOptions|null $streamOptions The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults
-{{/vendorExtensions.decidedCall.callStreamOnly}}
-{{#vendorExtensions.decidedCall.callReturns}}
-     * @return {{{vendorExtensions.phpDocReturnType}}}
-{{/vendorExtensions.decidedCall.callReturns}}
+{{#vendorExtensions.phpView.interfaceMethodTags}}
+{{>api/operation_doc_param}}
+{{/vendorExtensions.phpView.interfaceMethodTags}}
+{{>api/operation_doc_info_tail}}
+{{>api/operation_doc_method_tail}}
      * @throws \{{invokerPackage}}\Errors\ApiException
 {{>api/operation_doc_throws}}
-{{#vendorExtensions.decidedCall.callDeprecated}}
-     * @deprecated This operation is deprecated.
-{{/vendorExtensions.decidedCall.callDeprecated}}
-{{#externalDocs}}
-     * @see {{#lambda.phpdocDescription}}{{{url}}}{{/lambda.phpdocDescription}} {{#lambda.phpdocDescription}}{{{description}}}{{/lambda.phpdocDescription}}
-{{/externalDocs}}
+{{>api/operation_doc_deprecated}}
+{{>api/operation_doc_see}}
      */
-{{#vendorExtensions.decidedCall.callReturns}}
-    public function {{#vendorExtensions.decidedCall.callStreamOnly}}{{vendorExtensions.op.streamMethodName}}{{/vendorExtensions.decidedCall.callStreamOnly}}{{^vendorExtensions.decidedCall.callStreamOnly}}{{operationId}}{{/vendorExtensions.decidedCall.callStreamOnly}}({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{#argPath}}{{{dataType}}} ${{paramName}}{{/argPath}}{{#argBody}}{{{dataType}}}{{#nullable}}{{^argUntypedMixed}}|null{{/argUntypedMixed}}{{/nullable}} ${{paramName}}{{#nullable}} = null{{/nullable}}{{/argBody}}{{#argOptions}}{{#nullable}}?{{/nullable}}{{{dataType}}} $options{{#nullable}} = null{{/nullable}}{{/argOptions}}{{#argServer}}?{{{dataType}}} $server = null{{/argServer}}{{/vendorExtensions.decidedCall.callSignature}}{{#vendorExtensions.decidedCall.callSelectsContentType}}, ?string $requestContentType = null{{/vendorExtensions.decidedCall.callSelectsContentType}}{{#vendorExtensions.decidedCall.callStreamOnly}}, ?StreamOptions $streamOptions = null{{/vendorExtensions.decidedCall.callStreamOnly}}){{#vendorExtensions.phpNativeReturnType}}: {{{vendorExtensions.phpNativeReturnType}}}{{/vendorExtensions.phpNativeReturnType}};
-{{/vendorExtensions.decidedCall.callReturns}}
-{{^vendorExtensions.decidedCall.callReturns}}
-    public function {{operationId}}({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{#argPath}}{{{dataType}}} ${{paramName}}{{/argPath}}{{#argBody}}{{{dataType}}}{{#nullable}}{{^argUntypedMixed}}|null{{/argUntypedMixed}}{{/nullable}} ${{paramName}}{{#nullable}} = null{{/nullable}}{{/argBody}}{{#argOptions}}{{#nullable}}?{{/nullable}}{{{dataType}}} $options{{#nullable}} = null{{/nullable}}{{/argOptions}}{{#argServer}}?{{{dataType}}} $server = null{{/argServer}}{{/vendorExtensions.decidedCall.callSignature}}{{#vendorExtensions.decidedCall.callSelectsContentType}}, ?string $requestContentType = null{{/vendorExtensions.decidedCall.callSelectsContentType}}): void;
-{{/vendorExtensions.decidedCall.callReturns}}
+{{#vendorExtensions.phpView.returningMethods}}
+    public function {{{vendorExtensions.phpView.methodName}}}({{{vendorExtensions.phpView.parameters}}}{{>api/content_type_parameter}}{{#vendorExtensions.phpView.streamParameters}}, ?StreamOptions $streamOptions = null{{/vendorExtensions.phpView.streamParameters}}){{#vendorExtensions.phpView.nativeReturns}}: {{{.}}}{{/vendorExtensions.phpView.nativeReturns}};
+{{/vendorExtensions.phpView.returningMethods}}
+{{#vendorExtensions.phpView.voidMethods}}
+    public function {{operationId}}({{{vendorExtensions.phpView.parameters}}}{{>api/content_type_parameter}}): void;
+{{/vendorExtensions.phpView.voidMethods}}
 
-{{#returnType}}
-{{^vendorExtensions.decidedCall.callStreamOnly}}
+{{#vendorExtensions.phpView.resultMethods}}
     /**
-{{#pathParams}}
-{{#description}}
-     * @param {{{vendorExtensions.phpDocType}}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
-{{/description}}
-{{^description}}
-{{#vendorExtensions.needsPhpDoc}}
-     * @param {{{vendorExtensions.phpDocType}}} ${{paramName}}
-{{/vendorExtensions.needsPhpDoc}}
-{{/description}}
-{{/pathParams}}
-{{#vendorExtensions.decidedCall.callBody}}
-{{#description}}
-     * @param {{{vendorExtensions.phpDocType}}}{{^required}}|null{{/required}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
-{{/description}}
-{{^description}}
-{{#vendorExtensions.needsPhpDoc}}
-     * @param {{{vendorExtensions.phpDocType}}}{{^required}}|null{{/required}} ${{paramName}}
-{{/vendorExtensions.needsPhpDoc}}
-{{/description}}
-{{/vendorExtensions.decidedCall.callBody}}
-{{#vendorExtensions.decidedCall.callHasOptions}}
-     * @param {{vendorExtensions.op.optionsClassName}}{{^vendorExtensions.decidedCall.callOptionsRequired}}|null{{/vendorExtensions.decidedCall.callOptionsRequired}} $options Options for query, header, form, and cookie parameters
-{{/vendorExtensions.decidedCall.callHasOptions}}
-{{^vendorExtensions.decidedCall.callHasOptions}}
-{{#hasAuthMethods}}
-     * @param {{vendorExtensions.op.optionsClassName}}|null $options Options carrying the per-call timeout, headers and retry count
-{{/hasAuthMethods}}
-{{^hasAuthMethods}}
-{{#vendorExtensions.decidedCall.callOptionsMinted}}
-     * @param {{vendorExtensions.op.optionsClassName}}|null $options Options carrying the per-call timeout, headers and retry count
-{{/vendorExtensions.decidedCall.callOptionsMinted}}
-{{/hasAuthMethods}}
-{{/vendorExtensions.decidedCall.callHasOptions}}
-{{#vendorExtensions.decidedCall.callSelectsContentType}}
-     * @param string|null $requestContentType Optional request Content-Type; one of the declared types, defaulting to the first ({{vendorExtensions.op.effectiveConsumes}})
-{{/vendorExtensions.decidedCall.callSelectsContentType}}
+{{>api/operation_interface_info_doc}}
      * @return ApiResult<{{{vendorExtensions.phpDocReturnType}}}>
      * @throws \{{invokerPackage}}\Errors\ApiException
 {{>api/operation_doc_throws}}
-{{#vendorExtensions.decidedCall.callDeprecated}}
-     * @deprecated This operation is deprecated.
-{{/vendorExtensions.decidedCall.callDeprecated}}
+{{>api/operation_doc_deprecated}}
      */
-    public function {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{#argPath}}{{{dataType}}} ${{paramName}}{{/argPath}}{{#argBody}}{{{dataType}}}{{#nullable}}{{^argUntypedMixed}}|null{{/argUntypedMixed}}{{/nullable}} ${{paramName}}{{#nullable}} = null{{/nullable}}{{/argBody}}{{#argOptions}}{{#nullable}}?{{/nullable}}{{{dataType}}} $options{{#nullable}} = null{{/nullable}}{{/argOptions}}{{#argServer}}?{{{dataType}}} $server = null{{/argServer}}{{/vendorExtensions.decidedCall.callSignature}}{{#vendorExtensions.decidedCall.callSelectsContentType}}, ?string $requestContentType = null{{/vendorExtensions.decidedCall.callSelectsContentType}}): ApiResult;
-{{/vendorExtensions.decidedCall.callStreamOnly}}
-{{#vendorExtensions.decidedCall.callPaged}}
+    public function {{operationId}}WithHttpInfo({{{vendorExtensions.phpView.parameters}}}{{>api/content_type_parameter}}): ApiResult;
+{{/vendorExtensions.phpView.resultMethods}}
+{{#vendorExtensions.phpView.paged}}
 
 {{>api/operation_pages_interface}}
-{{/vendorExtensions.decidedCall.callPaged}}
-{{/returnType}}
-{{^returnType}}
+{{/vendorExtensions.phpView.paged}}
+{{#vendorExtensions.phpView.voidMethods}}
     /**
-{{#pathParams}}
-{{#description}}
-     * @param {{{vendorExtensions.phpDocType}}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
-{{/description}}
-{{^description}}
-{{#vendorExtensions.needsPhpDoc}}
-     * @param {{{vendorExtensions.phpDocType}}} ${{paramName}}
-{{/vendorExtensions.needsPhpDoc}}
-{{/description}}
-{{/pathParams}}
-{{#vendorExtensions.decidedCall.callBody}}
-{{#description}}
-     * @param {{{vendorExtensions.phpDocType}}}{{^required}}|null{{/required}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
-{{/description}}
-{{^description}}
-{{#vendorExtensions.needsPhpDoc}}
-     * @param {{{vendorExtensions.phpDocType}}}{{^required}}|null{{/required}} ${{paramName}}
-{{/vendorExtensions.needsPhpDoc}}
-{{/description}}
-{{/vendorExtensions.decidedCall.callBody}}
-{{#vendorExtensions.decidedCall.callHasOptions}}
-     * @param {{vendorExtensions.op.optionsClassName}}{{^vendorExtensions.decidedCall.callOptionsRequired}}|null{{/vendorExtensions.decidedCall.callOptionsRequired}} $options Options for query, header, form, and cookie parameters
-{{/vendorExtensions.decidedCall.callHasOptions}}
-{{^vendorExtensions.decidedCall.callHasOptions}}
-{{#hasAuthMethods}}
-     * @param {{vendorExtensions.op.optionsClassName}}|null $options Options carrying the per-call timeout, headers and retry count
-{{/hasAuthMethods}}
-{{^hasAuthMethods}}
-{{#vendorExtensions.decidedCall.callOptionsMinted}}
-     * @param {{vendorExtensions.op.optionsClassName}}|null $options Options carrying the per-call timeout, headers and retry count
-{{/vendorExtensions.decidedCall.callOptionsMinted}}
-{{/hasAuthMethods}}
-{{/vendorExtensions.decidedCall.callHasOptions}}
-{{#vendorExtensions.decidedCall.callSelectsContentType}}
-     * @param string|null $requestContentType Optional request Content-Type; one of the declared types, defaulting to the first ({{vendorExtensions.op.effectiveConsumes}})
-{{/vendorExtensions.decidedCall.callSelectsContentType}}
+{{>api/operation_interface_info_doc}}
      * @return ApiResult<null>
      * @throws \{{invokerPackage}}\Errors\ApiException
 {{>api/operation_doc_throws}}
-{{#vendorExtensions.decidedCall.callDeprecated}}
-     * @deprecated This operation is deprecated.
-{{/vendorExtensions.decidedCall.callDeprecated}}
+{{>api/operation_doc_deprecated}}
      */
-    public function {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{#argPath}}{{{dataType}}} ${{paramName}}{{/argPath}}{{#argBody}}{{{dataType}}}{{#nullable}}{{^argUntypedMixed}}|null{{/argUntypedMixed}}{{/nullable}} ${{paramName}}{{#nullable}} = null{{/nullable}}{{/argBody}}{{#argOptions}}{{#nullable}}?{{/nullable}}{{{dataType}}} $options{{#nullable}} = null{{/nullable}}{{/argOptions}}{{#argServer}}?{{{dataType}}} $server = null{{/argServer}}{{/vendorExtensions.decidedCall.callSignature}}{{#vendorExtensions.decidedCall.callSelectsContentType}}, ?string $requestContentType = null{{/vendorExtensions.decidedCall.callSelectsContentType}}): ApiResult;
-{{/returnType}}
-{{^-last}}
+    public function {{operationId}}WithHttpInfo({{{vendorExtensions.phpView.parameters}}}{{>api/content_type_parameter}}): ApiResult;
+{{/vendorExtensions.phpView.voidMethods}}
+{{#vendorExtensions.phpView.separators}}
 
-{{/-last}}
+{{/vendorExtensions.phpView.separators}}
 {{/operation}}
 }
-{{/operations}}
+{{/phpFile.groups}}

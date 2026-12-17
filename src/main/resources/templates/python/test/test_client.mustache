@@ -12,11 +12,9 @@ from {{packageName}}.auth.api_key_authenticator import ApiKeyAuthenticator
 from {{packageName}}.auth.api_key_location import ApiKeyLocation
 from {{packageName}}.auth.bearer_authenticator import BearerAuthenticator
 from {{packageName}}.auth.http_aware_authenticator import HttpAwareAuthenticator
-{{#apiInfo}}
-{{#apis}}
+{{#pySdk.groups}}
 from {{apiPackage}}.{{classFilename}} import {{classname}}, {{classname}}Protocol
-{{/apis}}
-{{/apiInfo}}
+{{/pySdk.groups}}
 from {{packageName}}.{{clientClassFile}} import {{clientClassName}}, {{clientClassName}}Protocol
 from {{packageName}}.byte_stream import ByteStream
 from {{packageName}}.default_api_client import DefaultApiClient
@@ -96,28 +94,24 @@ class TestClient:
 
         client = {{clientClassName}}(authenticator)
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#pySdk.groups}}
         assert client.{{clientPropertyName}} is not None
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/pySdk.groups}}
 
 
 def _authorization(client: {{clientClassName}}) -> str:
-    api = client.{{#apiInfo}}{{#apis}}{{#-first}}{{#operations}}{{clientPropertyName}}{{/operations}}{{/-first}}{{/apis}}{{/apiInfo}}
+    api = client.{{#pySdk.firstGroups}}{{clientPropertyName}}{{/pySdk.firstGroups}}
     assert api._authenticator is not None
     return api._authenticator.get_auth_headers()['Authorization']
 
 
 def _schemes(client: {{clientClassName}}) -> dict[str, Any]:
-    api = client.{{#apiInfo}}{{#apis}}{{#-first}}{{#operations}}{{clientPropertyName}}{{/operations}}{{/-first}}{{/apis}}{{/apiInfo}}
+    api = client.{{#pySdk.firstGroups}}{{clientPropertyName}}{{/pySdk.firstGroups}}
     return dict(api._scheme_authenticators)
 
 
 def _host(client: {{clientClassName}}) -> str:
-    api = client.{{#apiInfo}}{{#apis}}{{#-first}}{{#operations}}{{clientPropertyName}}{{/operations}}{{/-first}}{{/apis}}{{/apiInfo}}
+    api = client.{{#pySdk.firstGroups}}{{clientPropertyName}}{{/pySdk.firstGroups}}
     return api._config.base_url
 
 
@@ -247,41 +241,41 @@ class TestClientSchemeCredentials:
         client = {{clientClassName}}(authenticator=BearerAuthenticator('https://only-default.example.com', 'tok'))
 
         assert _host(client) == 'https://only-default.example.com'
-{{#decided.clientHasClientSchemes}}
+{{#pySdk.clientSchemes}}
 
     @pytest.mark.bhv("lifecycle015")
     def test_takes_one_optional_keyword_credential_per_security_scheme_named_after_it(self) -> None:
         parameters = inspect.signature({{clientClassName}}.__init__).parameters
 
         assert list(parameters) == [
-            'self', 'authenticator', 'transport_options', 'pool_manager', 'call_hook', 'clock'{{#decided.clientClientSchemes}}, '{{paramName}}'{{/decided.clientClientSchemes}},
+            'self', 'authenticator', 'transport_options', 'pool_manager', 'call_hook', 'clock'{{#pySdk.schemes}}, '{{paramName}}'{{/pySdk.schemes}},
         ]
 
     @pytest.mark.bhv("langpython047")
     def test_the_scheme_credentials_are_keyword_only(self) -> None:
         parameters = inspect.signature({{clientClassName}}.__init__).parameters
 
-        for name in [{{#decided.clientClientSchemes}}'{{paramName}}', {{/decided.clientClientSchemes}}]:
+        for name in [{{#pySdk.schemes}}'{{paramName}}', {{/pySdk.schemes}}]:
             assert parameters[name].kind is inspect.Parameter.KEYWORD_ONLY
             assert parameters[name].default is None
 
     @pytest.mark.bhv("langpython048")
     def test_each_scheme_names_the_scheme_it_is_the_credential_of(self) -> None:
-{{#decided.clientClientSchemes}}
+{{#pySdk.schemes}}
         held = BearerAuthenticator('https://{{paramName}}.example.com', 'tok')
 
         client = {{clientClassName}}({{paramName}}=held)
 
         assert _schemes(client) == {"{{{schemeLiteral}}}": held}
-{{/decided.clientClientSchemes}}
+{{/pySdk.schemes}}
 
     @pytest.mark.bhv("lifecycle030")
     def test_the_base_url_comes_from_the_default_authenticator_then_the_first_scheme_credential(self) -> None:
         scheme = BearerAuthenticator('https://scheme.example.com', 'tok')
         default = BearerAuthenticator('https://default.example.com', 'tok')
 
-        with_default = {{clientClassName}}(default, {{#decided.clientClientSchemes}}{{#-first}}{{paramName}}=scheme{{/-first}}{{/decided.clientClientSchemes}})
-        scheme_only = {{clientClassName}}({{#decided.clientClientSchemes}}{{#-first}}{{paramName}}=scheme{{/-first}}{{/decided.clientClientSchemes}})
+        with_default = {{clientClassName}}(default, {{#pySdk.firstSchemes}}{{paramName}}=scheme{{/pySdk.firstSchemes}})
+        scheme_only = {{clientClassName}}({{#pySdk.firstSchemes}}{{paramName}}=scheme{{/pySdk.firstSchemes}})
 
         assert _host(with_default) == 'https://default.example.com'
         assert _host(scheme_only) == 'https://scheme.example.com'
@@ -291,16 +285,12 @@ class TestClientSchemeCredentials:
         held = BearerAuthenticator('https://scheme.example.com', 'tok')
         default = BearerAuthenticator('https://default.example.com', 'tok')
 
-        client = {{clientClassName}}(default, {{#decided.clientClientSchemes}}{{#-first}}{{paramName}}=held{{/-first}}{{/decided.clientClientSchemes}})
+        client = {{clientClassName}}(default, {{#pySdk.firstSchemes}}{{paramName}}=held{{/pySdk.firstSchemes}})
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#pySdk.groups}}
         assert client.{{clientPropertyName}}._authenticator is default
         assert list(client.{{clientPropertyName}}._scheme_authenticators.values()) == [held]
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/pySdk.groups}}
 
     @pytest.mark.bhv("misc071")
     def test_a_client_level_credential_that_needs_the_http_transport_receives_the_clients_own_transport(self) -> None:
@@ -331,13 +321,9 @@ class TestClientSchemeCredentials:
         hook = _Hook()
         client = {{clientClassName}}(BearerAuthenticator('https://default.example.com', 'tok'), call_hook=hook)
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#pySdk.groups}}
         assert client.{{clientPropertyName}}._config.call_hook is hook
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/pySdk.groups}}
 
     @pytest.mark.bhv("auth025")
     def test_a_credential_that_sends_http_requests_uses_the_clients_transport(self) -> None:
@@ -362,10 +348,10 @@ class TestClientSchemeCredentials:
 
         credential = _NeedsTransport()
 
-        client = {{clientClassName}}({{#decided.clientClientSchemes}}{{#-first}}{{paramName}}=credential{{/-first}}{{/decided.clientClientSchemes}})
+        client = {{clientClassName}}({{#pySdk.firstSchemes}}{{paramName}}=credential{{/pySdk.firstSchemes}})
 
         assert credential.api_client is client._api_client
-{{/decided.clientHasClientSchemes}}
+{{/pySdk.clientSchemes}}
 
 
 class _Reply:
@@ -606,23 +592,15 @@ class _FakeClient:
 
     def __init__(self) -> None:
         self.closed = 0
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#pySdk.groups}}
         self._{{clientPropertyName}} = cast({{classname}}Protocol, _FakeGroup())
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{/pySdk.groups}}
+{{#pySdk.groups}}
 
     @property
     def {{clientPropertyName}}(self) -> {{classname}}Protocol:
         return self._{{clientPropertyName}}
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/pySdk.groups}}
 
     def close(self) -> None:
         self.closed += 1
@@ -637,48 +615,36 @@ class TestMocking:
     def test_every_api_group_has_an_interface_listing_its_operations_and_the_with_http_info_variants(self) -> None:
         client = {{clientClassName}}(BearerAuthenticator('{{{basePath}}}', 'test-token'))
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#pySdk.groups}}
         {{clientPropertyName}}_group: {{classname}}Protocol = client.{{clientPropertyName}}
         {{clientPropertyName}}_listed = _public_names({{classname}}Protocol)
         assert {{clientPropertyName}}_group is client.{{clientPropertyName}}
-{{#operation}}
-{{#vendorExtensions.decidedCall.callStreamOnly}}
+{{#pyOperations}}
+{{#pyStreamOnly}}
         assert '{{operationId}}_stream' in {{clientPropertyName}}_listed
-{{/vendorExtensions.decidedCall.callStreamOnly}}
-{{^vendorExtensions.decidedCall.callStreamOnly}}
+{{/pyStreamOnly}}
+{{#pyNotStreamOnly}}
         assert '{{operationId}}' in {{clientPropertyName}}_listed
         assert '{{operationId}}_with_http_info' in {{clientPropertyName}}_listed
-{{/vendorExtensions.decidedCall.callStreamOnly}}
-{{/operation}}
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/pyNotStreamOnly}}
+{{/pyOperations}}
+{{/pySdk.groups}}
         client.close()
 
     @pytest.mark.bhv("mocking002")
     def test_the_group_interface_lists_exactly_the_public_operations_of_the_group_class(self) -> None:
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#pySdk.groups}}
         assert _public_names({{classname}}Protocol) == _public_names({{classname}})
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/pySdk.groups}}
 
     @pytest.mark.bhv("mocking007")
     def test_the_top_level_client_interface_exposes_every_group_as_its_group_interface_plus_close(self) -> None:
         client = {{clientClassName}}(BearerAuthenticator('{{{basePath}}}', 'test-token'))
         via_protocol: {{clientClassName}}Protocol = client
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#pySdk.groups}}
         assert via_protocol.{{clientPropertyName}} is client.{{clientPropertyName}}
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/pySdk.groups}}
         via_protocol.close()
 
         with pytest.raises(RuntimeError, match='closed'):
@@ -689,13 +655,9 @@ class TestMocking:
         fake = _FakeClient()
         via_protocol = cast({{clientClassName}}Protocol, fake)
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#pySdk.groups}}
         assert via_protocol.{{clientPropertyName}} is not None
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/pySdk.groups}}
         via_protocol.close()
         via_protocol.close()
 

@@ -1,40 +1,36 @@
 {{! A tuple schema (D188, #85) is a Dart 3 record with one field per item, in order. The record has no fromJson factory, so its codec is two top-level functions named after the class: the decoder reads a JSON array of exactly the item count, and the encoder writes the items in index order. A null encodes to null, so an optional property needs no extra check. }}
-{{{vendorExtensions.importBlock}}}
+{{#vendorExtensions.dartModel.tuples}}
+{{#vendorExtensions.importGroups}}{{{separator}}}{{#lines}}{{{.}}}{{/lines}}{{/vendorExtensions.importGroups}}
 
-{{#vendorExtensions.decided}}
-{{#description}}
-/// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
-{{/description}}
-{{^description}}
+{{#descriptions}}
+/// {{{.}}}
+{{/descriptions}}
+{{#undescribed}}
 /// A tuple of {{arity}} items, sent and received as a JSON array of exactly that length.
-{{/description}}
-typedef {{classname}} = ({{#fields}}{{{typeText}}}{{^-last}}, {{/-last}}{{/fields}}{{#single}},{{/single}});
+{{/undescribed}}
+typedef {{classname}} = ({{#tupleFields}}{{{typeText}}}{{separator}}{{/tupleFields}}{{#singles}},{{/singles}});
 
 /// Reads [json], a JSON array of exactly {{arity}} items, as a [{{classname}}].
 ///
 /// Any other length raises a [SerializationException].
-{{classname}} {{#lambda.camelcase}}{{classname}}{{/lambda.camelcase}}FromJson(Object? json) {
+{{classname}} {{functionStem}}FromJson(Object? json) {
   final items = readTupleItems(json, {{arity}}, '{{classname}}');
   return (
-{{#fields}}
-{{#shape}}
-    ({{>models/decode}})(items[{{index}}]),
-{{/shape}}
-{{/fields}}
+{{#codedFields}}
+    ({{{shapeCoded.decode}}})(items[{{index}}]),
+{{/codedFields}}
   );
 }
 
 /// Writes [value] as a JSON array of its items in index order, or `null` for `null`.
-Object? {{#lambda.camelcase}}{{classname}}{{/lambda.camelcase}}ToJson({{classname}}? value) {
+Object? {{functionStem}}ToJson({{classname}}? value) {
   if (value == null) {
     return null;
   }
   return [
-{{#fields}}
-{{#shape}}
-    {{>models/encode_open}}value.${{position}}{{>models/encode_close}},
-{{/shape}}
-{{/fields}}
+{{#codedFields}}
+    {{{shapeCoded.encodeOpen}}}value.${{position}}{{{shapeCoded.encodeClose}}},
+{{/codedFields}}
   ];
 }
-{{/vendorExtensions.decided}}
+{{/vendorExtensions.dartModel.tuples}}

@@ -1,28 +1,28 @@
     /**
-     * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
-{{#notes}}
-     * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
-{{/notes}}
-{{#vendorExtensions.decidedCall.callResponseSummaries}}
-     * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
-{{/vendorExtensions.decidedCall.callResponseSummaries}}
-{{#vendorExtensions.decidedCall.callScopeSummary}}
+     * {{{vendorExtensions.decided.opSummaryDoc}}}
+{{#vendorExtensions.javaOp.notes}}
+     * {{{.}}}
+{{/vendorExtensions.javaOp.notes}}
+{{#vendorExtensions.javaOp.responseSummaryDocs}}
+     * {{{.}}}
+{{/vendorExtensions.javaOp.responseSummaryDocs}}
+{{#vendorExtensions.javaOp.scopeNotes}}
      * {{{vendorExtensions.op.scopesNote}}}
-{{/vendorExtensions.decidedCall.callScopeSummary}}
+{{/vendorExtensions.javaOp.scopeNotes}}
 {{>api/operation_doc_examples}}
 {{>api/operation_doc_args}}
 {{>api/operation_doc_options}}
 {{>api/operation_doc_server}}
-{{#vendorExtensions.decidedCall.callReturns}}
+{{#vendorExtensions.javaOp.returning}}
      * @return {@code {{{returnType}}}}
-{{/vendorExtensions.decidedCall.callReturns}}
+{{/vendorExtensions.javaOp.returning}}
      * @throws ApiException if fails to make API call
 {{>api/operation_doc_throws}}
-{{#vendorExtensions.decidedCall.callDeprecated}}
+{{#vendorExtensions.javaOp.deprecated}}
      * @deprecated This operation is deprecated.
-{{/vendorExtensions.decidedCall.callDeprecated}}
-{{#externalDocs}}
-     * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
-     * @see <a href="{{{url}}}">{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}</a>
-{{/externalDocs}}
+{{/vendorExtensions.javaOp.deprecated}}
+{{#vendorExtensions.javaOp.externalDocumentation}}
+     * {{{commentText}}}
+     * @see <a href="{{{url}}}">{{{commentText}}}</a>
+{{/vendorExtensions.javaOp.externalDocumentation}}
      */

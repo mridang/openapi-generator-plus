@@ -1,0 +1,11 @@
+{{#vendorExtensions.nodeView.noErrorDecoderBlocks}}
+      undefined,
+{{/vendorExtensions.nodeView.noErrorDecoderBlocks}}
+{{#vendorExtensions.nodeView.errorDecoderBlocks}}
+      {
+{{#decoders}}
+        '{{{status}}}': (statusCode, responseHeaders, responseBody, request) =>
+          {{{className}}}.fromErrorResponse(statusCode, responseHeaders, responseBody, request){{separator}}
+{{/decoders}}
+      },
+{{/vendorExtensions.nodeView.errorDecoderBlocks}}

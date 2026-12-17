@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.operation;
 
+import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.CodeNames;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -272,8 +273,10 @@ public final class ErrorResponses {
     /**
      * One operation row: {@code status}, {@code statusClass} (the stem),
      * {@code statusClassName}, {@code schemaName} (null without a schema),
-     * {@code schemaClassName}, {@code hasSchema}, {@code isDefault} and
-     * {@code isRange}.
+     * {@code schemaClassName}, {@code hasSchema}, {@code isDefault},
+     * {@code isRange}, {@code raisedClassName} (the schema's class when there is
+     * one, otherwise the status class) and {@code schemaBodies} (the schema name
+     * as a block of no items or one).
      */
     private static Map<String, Object> rowOf(
             Declared d, String suffix, Function<String, String> statusNamer) {
@@ -287,6 +290,8 @@ public final class ErrorResponses {
         row.put("hasSchema", d.modelName != null);
         row.put("isDefault", "default".equals(d.status));
         row.put("isRange", d.status.endsWith("XX"));
+        row.put("raisedClassName", row.get(d.modelName == null ? "statusClassName" : "schemaClassName"));
+        row.put("schemaBodies", OptionalBlock.of(d.modelName));
         return row;
     }
 
@@ -354,6 +359,8 @@ public final class ErrorResponses {
             final Map<String, Object> schema = new LinkedHashMap<>();
             schema.put("schemaName", e.getKey());
             schema.put("className", CodeNames.schemaErrorClassName(e.getKey(), suffix));
+            schema.put("classFile", io.github.mridang.codegen.generators.NamingConvention.SNAKE_CASE.apply(
+                    CodeNames.schemaErrorClassName(e.getKey(), suffix)));
             schema.put("parentStem", parent);
             schema.put("parentClassName", statusNamer.apply(parent));
             final List<String> ancestors = new ArrayList<>();
@@ -371,6 +378,9 @@ public final class ErrorResponses {
             schema.put("parentUnderClient", CLIENT.equals(parentStem(parent)));
             schema.put("parentUnderServer", SERVER.equals(parentStem(parent)));
             schema.put("statuses", new ArrayList<>(e.getValue()));
+            schema.put("statusList", String.join(", ", e.getValue()));
+            schema.put("parentImportBlocks", OptionalBlock.when(!API.equals(parent)));
+            schema.put("familyParents", OptionalBlock.when(Boolean.TRUE.equals(schema.get("parentIsFamily"))));
             schema.put("hasMultipleStatuses", e.getValue().size() > 1);
             schema.put("sampleStatus", sampleStatus(e.getValue().iterator().next()));
             schemas.add(schema);

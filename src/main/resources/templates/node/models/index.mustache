@@ -1,7 +1,5 @@
 {{>api_info}}
 
 {{#models}}
-{{#model}}
-export * from './{{classFilename}}{{importFileExtension}}';
-{{/model}}
+export * from './{{model.classFilename}}{{importFileExtension}}';
 {{/models}}

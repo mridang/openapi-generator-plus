@@ -145,83 +145,83 @@ export class ConstraintValidator {
 function check{{{classname}}}(value: Record<string, unknown>, prefix: string): void {
 {{#vendorExtensions.constraintProps}}
   {
-    const property = value[{{#lambda.tsString}}{{{name}}}{{/lambda.tsString}}];
+    const property = value[{{{nameLiteral}}}];
     if (property != null) {
       const path = ConstraintValidator.join(prefix, '{{{vendorExtensions.wireLiteral}}}');
 {{#checks}}
-{{#isMinLength}}
+{{#minLengthBlocks}}
       if (ConstraintValidator.codePoints(property) < {{{limit}}}) {
-        ConstraintValidator.refuse(path, {{#lambda.tsString}}{{{message}}}{{/lambda.tsString}});
+        ConstraintValidator.refuse(path, {{{messageLiteral}}});
       }
-{{/isMinLength}}
-{{#isMaxLength}}
+{{/minLengthBlocks}}
+{{#maxLengthBlocks}}
       if (ConstraintValidator.codePoints(property) > {{{limit}}}) {
-        ConstraintValidator.refuse(path, {{#lambda.tsString}}{{{message}}}{{/lambda.tsString}});
+        ConstraintValidator.refuse(path, {{{messageLiteral}}});
       }
-{{/isMaxLength}}
-{{#isPattern}}
-      if (!ConstraintValidator.matches(property, {{#lambda.tsString}}{{{pattern}}}{{/lambda.tsString}})) {
-        ConstraintValidator.refuse(path, {{#lambda.tsString}}{{{message}}}{{/lambda.tsString}});
+{{/maxLengthBlocks}}
+{{#patternBlocks}}
+      if (!ConstraintValidator.matches(property, {{{patternLiteral}}})) {
+        ConstraintValidator.refuse(path, {{{messageLiteral}}});
       }
-{{/isPattern}}
-{{#isMinimum}}
+{{/patternBlocks}}
+{{#minimumBlocks}}
       if (Number(property) < {{{limitDouble}}}) {
-        ConstraintValidator.refuse(path, {{#lambda.tsString}}{{{message}}}{{/lambda.tsString}});
+        ConstraintValidator.refuse(path, {{{messageLiteral}}});
       }
-{{/isMinimum}}
-{{#isMaximum}}
+{{/minimumBlocks}}
+{{#maximumBlocks}}
       if (Number(property) > {{{limitDouble}}}) {
-        ConstraintValidator.refuse(path, {{#lambda.tsString}}{{{message}}}{{/lambda.tsString}});
+        ConstraintValidator.refuse(path, {{{messageLiteral}}});
       }
-{{/isMaximum}}
-{{#isExclusiveMinimum}}
+{{/maximumBlocks}}
+{{#exclusiveMinimumBlocks}}
       if (Number(property) <= {{{limitDouble}}}) {
-        ConstraintValidator.refuse(path, {{#lambda.tsString}}{{{message}}}{{/lambda.tsString}});
+        ConstraintValidator.refuse(path, {{{messageLiteral}}});
       }
-{{/isExclusiveMinimum}}
-{{#isExclusiveMaximum}}
+{{/exclusiveMinimumBlocks}}
+{{#exclusiveMaximumBlocks}}
       if (Number(property) >= {{{limitDouble}}}) {
-        ConstraintValidator.refuse(path, {{#lambda.tsString}}{{{message}}}{{/lambda.tsString}});
+        ConstraintValidator.refuse(path, {{{messageLiteral}}});
       }
-{{/isExclusiveMaximum}}
-{{#isMultipleOf}}
+{{/exclusiveMaximumBlocks}}
+{{#multipleOfBlocks}}
       if (!ConstraintValidator.isMultipleOf(property, {{{limit}}})) {
-        ConstraintValidator.refuse(path, {{#lambda.tsString}}{{{message}}}{{/lambda.tsString}});
+        ConstraintValidator.refuse(path, {{{messageLiteral}}});
       }
-{{/isMultipleOf}}
-{{#isMinItems}}
+{{/multipleOfBlocks}}
+{{#minItemsBlocks}}
       if (ConstraintValidator.sizeOf(property) < {{{limit}}}) {
-        ConstraintValidator.refuse(path, {{#lambda.tsString}}{{{message}}}{{/lambda.tsString}});
+        ConstraintValidator.refuse(path, {{{messageLiteral}}});
       }
-{{/isMinItems}}
-{{#isMaxItems}}
+{{/minItemsBlocks}}
+{{#maxItemsBlocks}}
       if (ConstraintValidator.sizeOf(property) > {{{limit}}}) {
-        ConstraintValidator.refuse(path, {{#lambda.tsString}}{{{message}}}{{/lambda.tsString}});
+        ConstraintValidator.refuse(path, {{{messageLiteral}}});
       }
-{{/isMaxItems}}
-{{#isMinProperties}}
+{{/maxItemsBlocks}}
+{{#minPropertiesBlocks}}
       if (ConstraintValidator.sizeOf(property) < {{{limit}}}) {
-        ConstraintValidator.refuse(path, {{#lambda.tsString}}{{{message}}}{{/lambda.tsString}});
+        ConstraintValidator.refuse(path, {{{messageLiteral}}});
       }
-{{/isMinProperties}}
-{{#isMaxProperties}}
+{{/minPropertiesBlocks}}
+{{#maxPropertiesBlocks}}
       if (ConstraintValidator.sizeOf(property) > {{{limit}}}) {
-        ConstraintValidator.refuse(path, {{#lambda.tsString}}{{{message}}}{{/lambda.tsString}});
+        ConstraintValidator.refuse(path, {{{messageLiteral}}});
       }
-{{/isMaxProperties}}
+{{/maxPropertiesBlocks}}
 {{/checks}}
-{{#hasNestedModel}}
+{{#nestedModels}}
       if (typeof property === 'object') {
-        check{{{nestedModel}}}(property as Record<string, unknown>, path);
+        check{{{.}}}(property as Record<string, unknown>, path);
       }
-{{/hasNestedModel}}
-{{#hasNestedItemsModel}}
+{{/nestedModels}}
+{{#nestedItemsModels}}
       ConstraintValidator.itemsOf(property).forEach((item: unknown, index: number) => {
         if (item !== null && typeof item === 'object') {
-          check{{{nestedItemsModel}}}(item as Record<string, unknown>, `${path}[${index}]`);
+          check{{{.}}}(item as Record<string, unknown>, `${path}[${index}]`);
         }
       });
-{{/hasNestedItemsModel}}
+{{/nestedItemsModels}}
     }
   }
 {{/vendorExtensions.constraintProps}}
@@ -231,6 +231,6 @@ function check{{{classname}}}(value: Record<string, unknown>, prefix: string): v
 /** The check of every model that has one, by model name. */
 const MODEL_CHECKS: Readonly<Record<string, ModelCheck>> = {
 {{#decided.clientConstraintModels}}
-  {{#lambda.tsString}}{{{classname}}}{{/lambda.tsString}}: check{{{classname}}},
+  {{{vendorExtensions.nodeClassnameLiteral}}}: check{{{classname}}},
 {{/decided.clientConstraintModels}}
 };

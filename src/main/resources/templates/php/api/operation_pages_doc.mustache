@@ -1,58 +1,44 @@
-     * {{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}
+     * {{{vendorExtensions.phpView.summary}}}
      *
      * Returns the items as a lazy {@see Paginator}: no request is sent until you first read an item or a
      * page, and each next page is requested only when you ask for more. Every page is an ordinary call of
      * {@see {{operationId}}WithHttpInfo()}, with the same options on each page.
-{{#vendorExtensions.decidedCall.callPagination.isToken}}
+{{#vendorExtensions.phpView.pagedToken}}
      * The value of the `{{vendorExtensions.op.pagination.requestParam}}` option is where the list starts,
      * and the page after each one is requested with the `{{vendorExtensions.op.pagination.responseProperty}}`
      * it returned.
-{{/vendorExtensions.decidedCall.callPagination.isToken}}
-{{#vendorExtensions.decidedCall.callPagination.isId}}
+{{/vendorExtensions.phpView.pagedToken}}
+{{#vendorExtensions.phpView.pagedId}}
      * The value of the `{{vendorExtensions.op.pagination.requestParam}}` option is where the list starts,
      * the page after each one is requested with the `{{vendorExtensions.op.pagination.responseProperty}}`
      * it returned, and the list ends when its `{{vendorExtensions.op.pagination.hasMorePropertyName}}` is false.
-{{/vendorExtensions.decidedCall.callPagination.isId}}
-{{#vendorExtensions.decidedCall.callPagination.isOffset}}
+{{/vendorExtensions.phpView.pagedId}}
+{{#vendorExtensions.phpView.pagedOffset}}
      * The value of the `{{vendorExtensions.op.pagination.requestParam}}` option is the offset of the first
      * item, and each page after one is requested at the offset past the items it received. The list ends on
-     * an empty page{{#vendorExtensions.decidedCall.callPagination.hasHasMore}} or when its `{{vendorExtensions.op.pagination.hasMorePropertyName}}` is false{{/vendorExtensions.decidedCall.callPagination.hasHasMore}}.
-{{/vendorExtensions.decidedCall.callPagination.isOffset}}
-{{#vendorExtensions.decidedCall.callPagination.isPage}}
+     * an empty page{{#vendorExtensions.phpView.hasMore}} or when its `{{vendorExtensions.op.pagination.hasMorePropertyName}}` is false{{/vendorExtensions.phpView.hasMore}}.
+{{/vendorExtensions.phpView.pagedOffset}}
+{{#vendorExtensions.phpView.pagedPage}}
      * The value of the `{{vendorExtensions.op.pagination.requestParam}}` option is the page number of the
      * first request, and each page after one is requested with the next page number. The list ends on an
-     * empty page{{#vendorExtensions.decidedCall.callPagination.hasHasMore}} or when its `{{vendorExtensions.op.pagination.hasMorePropertyName}}` is false{{/vendorExtensions.decidedCall.callPagination.hasHasMore}}.
-{{/vendorExtensions.decidedCall.callPagination.isPage}}
-{{#vendorExtensions.decidedCall.callPagination.isLink}}
+     * empty page{{#vendorExtensions.phpView.hasMore}} or when its `{{vendorExtensions.op.pagination.hasMorePropertyName}}` is false{{/vendorExtensions.phpView.hasMore}}.
+{{/vendorExtensions.phpView.pagedPage}}
+{{#vendorExtensions.phpView.pagedLink}}
      * The page after each one is the `rel="next"` link of its `Link` header, followed only within the
      * origin of the client.
-{{/vendorExtensions.decidedCall.callPagination.isLink}}
-{{#vendorExtensions.decidedCall.callPagination.isBody}}
+{{/vendorExtensions.phpView.pagedLink}}
+{{#vendorExtensions.phpView.pagedBody}}
      * The page after each one is the URL in its `{{vendorExtensions.op.pagination.nextUrlProperty}}` property,
      * followed only within the origin of the client.
-{{/vendorExtensions.decidedCall.callPagination.isBody}}
+{{/vendorExtensions.phpView.pagedBody}}
      *
 {{#pathParams}}
-     * @param {{{vendorExtensions.phpDocType}}} ${{paramName}}{{#description}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{/description}}
+     * @param {{{vendorExtensions.phpDocType}}} ${{paramName}}{{#vendorExtensions.phpView.pagedDescriptions}} {{{.}}}{{/vendorExtensions.phpView.pagedDescriptions}}
 {{/pathParams}}
-{{#vendorExtensions.decidedCall.callHasOptions}}
-     * @param {{vendorExtensions.op.optionsClassName}}{{^vendorExtensions.decidedCall.callOptionsRequired}}|null{{/vendorExtensions.decidedCall.callOptionsRequired}} $options Options for query, header, form, and cookie parameters
-{{/vendorExtensions.decidedCall.callHasOptions}}
-{{^vendorExtensions.decidedCall.callHasOptions}}
-{{#hasAuthMethods}}
-     * @param {{vendorExtensions.op.optionsClassName}}|null $options Options carrying the per-call timeout, headers and retry count
-{{/hasAuthMethods}}
-{{^hasAuthMethods}}
-{{#vendorExtensions.decidedCall.callOptionsMinted}}
-     * @param {{vendorExtensions.op.optionsClassName}}|null $options Options carrying the per-call timeout, headers and retry count
-{{/vendorExtensions.decidedCall.callOptionsMinted}}
-{{/hasAuthMethods}}
-{{/vendorExtensions.decidedCall.callHasOptions}}
+{{>api/operation_doc_options}}
      * @return Paginator<{{{vendorExtensions.op.pagination.phpItemType}}}, {{{vendorExtensions.op.pagination.phpCursorType}}}>
      * @throws \{{invokerPackage}}\Errors\ApiException
      * @throws \{{invokerPackage}}\Errors\SerializationException when a response body cannot be decoded
      * @throws \{{invokerPackage}}\Errors\PaginationException when the list cannot be followed
      * @throws \{{invokerPackage}}\CancelledException when a page request is cancelled
-{{#vendorExtensions.decidedCall.callDeprecated}}
-     * @deprecated This operation is deprecated.
-{{/vendorExtensions.decidedCall.callDeprecated}}
+{{>api/operation_doc_deprecated}}

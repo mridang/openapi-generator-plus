@@ -1,0 +1,193 @@
+package io.github.mridang.codegen.generators.rust;
+
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.enumOf;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.map;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.object;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.primitive;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.ref;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.string;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.withDefault;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import io.github.mridang.codegen.generators.model.DocText;
+import io.github.mridang.codegen.generators.model.ModelId;
+import io.github.mridang.codegen.generators.model.SharedModelGenerator;
+import io.swagger.v3.oas.models.ExternalDocumentation;
+import io.swagger.v3.oas.models.media.ComposedSchema;
+import io.swagger.v3.oas.models.media.Schema;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+import org.openapitools.codegen.CodegenModel;
+
+@SuppressWarnings({"NullAway", "rawtypes", "unchecked"})
+class RustModelViewTest {
+
+    private static final List<Boolean> YES = List.of(true);
+    private static final List<Boolean> NO = List.of();
+
+    private final CodegenModel model = new CodegenModel();
+
+    private RustModelView view(Schema<?> schema) {
+        final Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Holder", schema);
+        final Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("name", string(null));
+        components.put("Left", object(props, "name"));
+        components.put("Right", object(props));
+        model.vendorExtensions.put("decided", SharedModelGenerator
+                .generate(components, RustModelDescriptor.DESCRIPTOR)
+                .models()
+                .get(ModelId.of("Holder")));
+        return new RustModelView(model, new DocText(RustModelDescriptor.DESCRIPTOR));
+    }
+
+    private static Schema<?> struct(Schema<?> property) {
+        final Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("value", property);
+        return object(props);
+    }
+
+    @Test
+    void aModelWithoutDecisionsHasNoContext() {
+        assertEquals(List.of(), new RustModelView(model, new DocText(RustModelDescriptor.DESCRIPTOR)).decided());
+    }
+
+    @Test
+    void anObjectIsAStruct() {
+        final RustModelView view = view(struct(string(null)));
+        assertEquals(YES, view.struct());
+        assertEquals(NO, view.positional());
+        assertEquals(NO, view.exclusiveUnion());
+        assertEquals(NO, view.baseUnion());
+        assertEquals(NO, view.inclusiveUnion());
+        assertEquals(List.of(), view.enumerations());
+        assertEquals(1, view.decided().size());
+    }
+
+    @Test
+    void anEnumIsAnEnumeration() {
+        final RustModelView view = view(enumOf("on", "off"));
+        assertEquals(1, view.enumerations().size());
+        assertEquals(NO, view.struct());
+    }
+
+    @Test
+    void anInlineEnumIsNested() {
+        assertEquals(1, view(struct(enumOf("on", "off"))).nestedEnums().size());
+    }
+
+    @Test
+    void aOneOfWithoutADiscriminatorIsAPlainUnion() {
+        final ComposedSchema union = new ComposedSchema();
+        union.setOneOf((List) List.of(ref("Left"), string(null)));
+        final RustModelView view = view(union);
+        assertEquals(YES, view.exclusiveUnion());
+        assertEquals(YES, view.plainUnion());
+        assertEquals(NO, view.mappedUnion());
+        assertEquals(YES, view.noDefaultVariant());
+        assertEquals(List.of(), view.defaultVariants());
+        assertEquals(2, view.decodedVariants().size());
+        assertEquals(YES, view.decodedVariants().get(1).get("plain"));
+    }
+
+    @Test
+    void anAnyOfIsAnInclusiveUnion() {
+        final ComposedSchema union = new ComposedSchema();
+        union.setAnyOf((List) List.of(ref("Left"), ref("Right")));
+        assertEquals(YES, view(union).inclusiveUnion());
+    }
+
+    @Test
+    void theImportsAreOptional() {
+        final RustModelView view = view(struct(string(null)));
+        assertEquals(NO, view.imports());
+        model.vendorExtensions.put("hasModelImportLines", true);
+        assertEquals(YES, view.imports());
+    }
+
+    @Test
+    void theTupleItemsAreSeparated() {
+        final Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("a", string(null));
+        props.put("b", string(null));
+        final List<Map<String, Object>> items = view(object(props)).tupleItems();
+        assertEquals(", ", items.get(0).get("separator"));
+        assertEquals("", items.get(1).get("separator"));
+    }
+
+    @Test
+    void theModelTextIsOptional() {
+        final RustModelView view = view(struct(string(null)));
+        assertEquals(YES, view.undescribed());
+        assertEquals(List.of(), view.descriptions());
+        assertEquals(List.of(), view.externalDocs());
+        model.description = "one\ntwo";
+        model.externalDocumentation = new ExternalDocumentation().url("https://example.com").description("Docs");
+        assertEquals(NO, view.undescribed());
+        assertEquals(List.of("one\n/// two"), view.descriptions());
+        assertEquals(List.of(Map.of("url", "https://example.com", "descriptionLine", "Docs")), view.externalDocs());
+    }
+
+    @Test
+    void aStructWithoutDefaultsDerivesDefault() {
+        final RustModelView view = view(struct(string(null)));
+        assertEquals(YES, view.defaultDerive());
+        assertEquals(NO, view.writtenDefault());
+        assertEquals(YES, view.withFields());
+        assertEquals(1, view.declaredFields().size());
+        assertEquals(YES, view.hashable());
+        assertEquals(NO, view.deprecations());
+    }
+
+    @Test
+    void aSchemaDefaultWritesTheDefaultImpl() {
+        final RustModelView view = view(struct(withDefault(primitive("boolean", null), true)));
+        assertEquals(NO, view.defaultDerive());
+        assertEquals(YES, view.writtenDefault());
+    }
+
+    @Test
+    void aClosedObjectDeniesUnknownFields() {
+        final Schema<?> closed = struct(string(null));
+        closed.setAdditionalProperties(false);
+        closed.setUnevaluatedProperties(new Schema<>().booleanSchemaValue(false));
+        assertEquals(view(closed).closed(), view(closed).closed());
+        assertEquals(NO, view(struct(string(null))).closed());
+    }
+
+    @Test
+    void additionalPropertiesOpenTheStruct() {
+        final Schema<?> open = struct(string(null));
+        open.setAdditionalProperties(primitive("string", "byte"));
+        final RustModelView view = view(open);
+        assertEquals(YES, view.open());
+        assertEquals(YES, view.additionalBytesAttribute());
+        assertEquals(YES, view.openBytes());
+        assertEquals(NO, view.openPlain());
+        final Schema<?> plain = struct(string(null));
+        plain.setAdditionalProperties(string(null));
+        assertEquals(YES, view(plain).openPlain());
+    }
+
+    @Test
+    void aPasswordIsMaskedInDebug() {
+        final RustModelView view = view(struct(primitive("string", "password")));
+        assertEquals(YES, view.secrets());
+        assertEquals(NO, view.debugDerive());
+        assertEquals(YES, view.debugFields().get(0).get("masked"));
+        assertEquals(YES, view(struct(string(null))).debugDerive());
+    }
+
+    @Test
+    void aMapSchemaValueIsNotAUnion() {
+        assertEquals(NO, view(struct(map(string(null)))).exclusiveUnion());
+    }
+
+    @Test
+    void theTagKeyIsTheDiscriminatorOfAMappedUnion() {
+        assertEquals("kind", view(io.github.mridang.codegen.generators.helpers.ModelFixtures
+                .oneOf("kind", ref("Left"), ref("Right"))).tagKey());
+    }
+}

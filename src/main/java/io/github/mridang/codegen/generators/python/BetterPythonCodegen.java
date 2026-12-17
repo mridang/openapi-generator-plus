@@ -1,14 +1,21 @@
 package io.github.mridang.codegen.generators.python;
 
+import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.auth.SchemeKind;
+import io.github.mridang.codegen.generators.OptionalBlock;
+import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
+import java.util.function.UnaryOperator;
+import io.github.mridang.codegen.generators.files.DecidedClient;
 import io.github.mridang.codegen.generators.files.FileCondition;
 
 
 import io.github.mridang.codegen.generators.operation.MultipartFileParts;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
 import io.github.mridang.codegen.generators.operation.DecidedOptions;
+import io.github.mridang.codegen.generators.PresenceSyntax;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.BarrelFileEmitter;
@@ -261,6 +268,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             if (marked != null) {
                 for (final CodegenOperation op : marked) {
                     printStreamReturn(op, decidedOperation(op).stream());
+                    attachTemplateViews(op);
                 }
                 /* The types the signatures print, after every pass that rewrites them. */
                 final List<String> signatureTypes = new ArrayList<>();
@@ -269,6 +277,9 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                         .filter(line -> !API_HEADER_IMPORTS.contains(line))
                         .forEach(scalarImports::add);
             }
+        }
+        if (operations != null) {
+            processed.put("pyFile", new PythonApiFileView(processed, operations, this::tagLineText));
         }
         if (hasBinaryStream(operations)) {
             scalarImports.add("from " + packageName + ".byte_stream import ByteStream");
@@ -303,6 +314,38 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             }
         }
         return processed;
+    }
+
+    /** Gives the operation and each of its parameters the view the logicless api templates read. */
+    @SuppressWarnings("unchecked")
+    private void attachTemplateViews(final CodegenOperation op) {
+        final Object decorators = op.vendorExtensions.get("op");
+        op.vendorExtensions.put(
+                "py",
+                new PythonOperationView(
+                        op,
+                        decorators instanceof Map ? (Map<String, Object>) decorators : Map.of(),
+                        additionalProperties,
+                        text -> modelDescriptor().stringLiteral(text),
+                        text -> docText().singleLine(text)));
+        final List<CodegenParameter> parameters = new ArrayList<>();
+        for (final List<CodegenParameter> list : List.of(
+                op.allParams, op.bodyParams, op.pathParams, op.queryParams, op.headerParams,
+                op.formParams, op.cookieParams, op.requiredParams, op.optionalParams)) {
+            parameters.addAll(list);
+        }
+        if (op.bodyParam != null) {
+            parameters.add(op.bodyParam);
+        }
+        for (final CodegenParameter parameter : parameters) {
+            parameter.vendorExtensions.put(
+                    "py", new PythonParameterView(parameter, text -> docText().comment(text)));
+        }
+    }
+
+    @Override
+    protected void printPagination(DecidedPagination paged, CodegenOperation op, Map<String, Object> view) {
+        view.put("cursorTypeArgument", paged.cursorTypeArgument("int", "None"));
     }
 
     /**
@@ -466,7 +509,8 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         example.put("imports", new ArrayList<>(imports));
         example.put("parameters", String.join(", ", parameters));
         example.put("arguments", String.join(", ", arguments));
-        example.put("hasParameters", !parameters.isEmpty());
+        example.put("parametersLeading", parameters.isEmpty() ? "" : ", " + String.join(", ", parameters));
+        example.put("parametersTrailing", parameters.isEmpty() ? "" : String.join(", ", parameters) + ", ");
         return example;
     }
 
@@ -559,6 +603,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             }
             entry.put("paramName", paramName);
             entry.put("schemeLiteral", pythonStringBody(schemeId));
+            entry.put("moduleName", NamingConvention.SNAKE_CASE.apply(String.valueOf(scheme.get("className"))));
             out.add(entry);
         }
         return out;
@@ -702,6 +747,10 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         additionalProperties.put(
                 "envPrefix", NamingConvention.SNAKE_CASE.apply(distributionName).toUpperCase(Locale.ROOT));
         additionalProperties.put("perSchemeAuthEntries", perSchemeAuthEntries);
+        additionalProperties.put(
+                "pyHeader",
+                new PythonFileHeader(
+                        additionalProperties, text -> docText().comment(text), this::headerCommentText));
 
         /* Package metadata options: the manifest and the README show only the
          * ones that were given. */
@@ -906,23 +955,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     @Override
     protected ImmutableMap.Builder<String, Mustache.Lambda> addMustacheLambdas() {
         return super.addMustacheLambdas()
-                .put(
-                        "pyDocstring",
-                        (fragment, writer) ->
-                                writer.write(
-                                        docText().comment(fragment.execute(), "")
-                                                .replace("*", "\\\\*")))
-                .put(
-                        "pyStar",
-                        (fragment, writer) ->
-                                writer.write(fragment.execute().replace("*", "\\\\*")))
-                .put("rstText", (fragment, writer) -> writer.write(toRstText(fragment.execute())))
-                .put(
-                        "hashComment",
-                        (fragment, writer) ->
-                                writer.write(
-                                        docText().comment(fragment.execute(), "# ")
-                                                .replace("\\\"\\\"\\\"", "\"\"\"")));
+                .put("rstText", (fragment, writer) -> writer.write(toRstText(fragment.execute())));
     }
 
     /**
@@ -935,7 +968,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
      * @return the prose with every markup character escaped
      */
     static String toRstText(String text) {
-        return text.replaceAll("([\\\\*`|_])", "\\\\$1");
+        return DocText.Escape.RST.apply(text);
     }
 
     /**
@@ -972,6 +1005,8 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         for (final ModelsMap modelsMap : result.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final CodegenModel model = modelMap.getModel();
+                model.vendorExtensions.put("classDocstring", classDocstring(model));
+                attachTemplateViews(model);
                 if (!(model.vendorExtensions.get("decided") instanceof DecidedModel)) {
                     continue;
                 }
@@ -995,6 +1030,40 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             }
         }
         return result;
+    }
+
+    /** Gives the model and each of its properties the view the logicless model template reads. */
+    private void attachTemplateViews(final CodegenModel model) {
+        final UnaryOperator<String> memberDoc =
+                text -> docText().line(toRstText(DocText.Unescape.DOUBLE_QUOTED.apply(text)));
+        model.vendorExtensions.put(
+                "py", new PythonModelView(model, memberDoc, text -> docText().singleLine(text)));
+        for (final CodegenProperty property : model.vars) {
+            property.vendorExtensions.put(
+                    "py",
+                    new PythonPropertyView(
+                            property,
+                            text -> docText().comment(text),
+                            memberDoc,
+                            text -> modelDescriptor().stringLiteral(text)));
+        }
+    }
+
+    @Override
+    public Map<String, Object> postProcessSupportingFileData(Map<String, Object> objs) {
+        final Map<String, Object> data = super.postProcessSupportingFileData(objs);
+        data.put("pySdk", new PythonSdkView(
+                data,
+                text -> modelDescriptor().stringLiteral(text),
+                text -> doubleQuotedBodyOf(text)));
+        data.put("pyGuide", new PythonGuideView(data, text -> docText().singleLine(text)));
+        return data;
+    }
+
+    @Override
+    protected String renderOptionsTemplate(String templateName, Map<String, Object> context) {
+        context.put("pyOne", new PythonSchemeFileView(context));
+        return super.renderOptionsTemplate(templateName, context);
     }
 
     @Override
@@ -1342,10 +1411,34 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         imports.add("from typing import Mapping, Optional");
         context.put("imports", mergeImports(imports));
         for (int i = 0; i < optionsParams.size(); i++) {
+            completeOptionsRow(options.rows().get(i));
             options.rows().get(i).put("vendorExtensions", optionsParams.get(i).vendorExtensions);
             options.rows().get(i).remove("description");
         }
         return true;
+    }
+
+    /** Adds to a field of an Options class the blocks it gets in the logicless template. */
+    void completeOptionsRow(final Map<String, Object> row) {
+        row.put(
+                "pyExamples",
+                PythonParameterView.examplesOf(row.get("pluralExamples"), text -> docText().comment(text)));
+        row.put("pyDeprecations", OptionalBlock.when(Boolean.TRUE.equals(row.get("deprecated"))));
+        final boolean nullable = Boolean.TRUE.equals(row.get("requiredNullable"));
+        row.put("pyNullableTypes", OptionalBlock.when(nullable));
+        row.put("pyPlainTypes", OptionalBlock.when(!nullable));
+    }
+
+    @Override
+    protected Map<String, String> responseHeadersFiles(
+            CodegenOperation op, DecidedResponseHeaders headers, Map<String, Object> context) {
+        context.put("pyDateTimes", OptionalBlock.when(headers.usesDateTime()));
+        context.put(
+                "pyFields",
+                headers.headers().stream()
+                        .map(header -> new PythonResponseHeaderView(header, text -> docText().comment(text)))
+                        .collect(Collectors.toList()));
+        return super.responseHeadersFiles(op, headers, context);
     }
 
     /** {@inheritDoc} */
@@ -1399,6 +1492,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         }
         final Map<String, Object> context = new HashMap<>();
         context.put("exports", exports);
+        context.put("decided", DecidedClient.of(context, additionalProperties));
         final String content = renderOptionsTemplate("api/options_init.mustache", context);
         final String initPath =
                 Path.of(
@@ -1415,13 +1509,25 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     @Override
     protected ResponseHeaderDialect responseHeaderDialect() {
         return ResponseHeaderDialect.of(
-                ResponseHeaderDialect.SetCookie.NONE,
-                (kind, declared) -> ResponseHeaderDialect.Value.of(
-                        declared,
-                        kind == ResponseHeaderDialect.Kind.DATE_TIME
-                                ? ResponseHeaderDialect.Parser.DATE_TIME
-                                : ResponseHeaderDialect.Parser.NONE,
-                        null));
+                        ResponseHeaderDialect.SetCookie.NONE, (kind, declared) -> responseHeaderValue(kind))
+                .fields((item, list) -> list ? "Optional[List[" + item + "]]" : "Optional[" + item + "]");
+    }
+
+    private static ResponseHeaderDialect.Value responseHeaderValue(ResponseHeaderDialect.Kind kind) {
+        switch (kind) {
+            case INTEGER:
+            case LONG:
+                return ResponseHeaderDialect.Value.of("int", ResponseHeaderDialect.Parser.NONE, "_to_int");
+            case NUMBER:
+                return ResponseHeaderDialect.Value.of("float", ResponseHeaderDialect.Parser.NONE, "_to_float");
+            case BOOLEAN:
+                return ResponseHeaderDialect.Value.of("bool", ResponseHeaderDialect.Parser.NONE, "_to_bool");
+            case DATE_TIME:
+                return ResponseHeaderDialect.Value.of(
+                        "datetime.datetime", ResponseHeaderDialect.Parser.DATE_TIME, "_to_datetime");
+            default:
+                return ResponseHeaderDialect.Value.of("str", ResponseHeaderDialect.Parser.NONE, "_to_str");
+        }
     }
 
     @Override
@@ -1429,4 +1535,94 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         responseHeadersClasses.add(className);
     }
 
+
+    /** The docstring of a model class: its description, or its name when it has none. */
+    String classDocstring(final CodegenModel model) {
+        if (model.description == null || model.description.isEmpty()) {
+            return model.classname;
+        }
+        return docBlockText(model.description);
+    }
+
+
+    /** How the constraint validator of the language is written. */
+    @Override
+    protected io.github.mridang.codegen.generators.ConstraintSyntax constraintSyntax() {
+        return io.github.mridang.codegen.generators.ConstraintSyntax.declare()
+                .rule("checkOpen", "", "")
+                .rule("checkOperand", "minLength", "isinstance(field_value, str) and len(field_value) < %{limit}")
+                .rule("checkOperand", "maxLength", "isinstance(field_value, str) and len(field_value) > %{limit}")
+                .rule("checkOperand", "pattern", "isinstance(field_value, str) and not _matches(field_value, %{literal})")
+                .rule("checkOperand", "minimum", "_is_number(field_value) and field_value < %{limit}")
+                .rule("checkOperand", "maximum", "_is_number(field_value) and field_value > %{limit}")
+                .rule("checkOperand", "exclusiveMinimum", "_is_number(field_value) and field_value <= %{limit}")
+                .rule("checkOperand", "exclusiveMaximum", "_is_number(field_value) and field_value >= %{limit}")
+                .rule("checkOperand", "multipleOf", "_is_number(field_value) and not _is_multiple_of(field_value, %{limit})")
+                .rule("checkOperand", "minItems", "0 <= _size(field_value) < %{limit}")
+                .rule("checkOperand", "maxItems", "_size(field_value) > %{limit}")
+                .rule("checkOperand", "minProperties", "0 <= _size(field_value) < %{limit}")
+                .rule("checkOperand", "maxProperties", "_size(field_value) > %{limit}")
+                .literal(modelDescriptor()::stringLiteral);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String headerCommentText(final String text) {
+        return docText().comment(text, "# ", DocText.Escape.NONE);
+    }
+
+
+    /** {@inheritDoc} */
+    @Override
+    protected String docProseText(final String text) {
+        return DocText.Escape.RST_STAR.apply(text);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String docBlockText(final String text) {
+        return DocText.Escape.RST_STAR.apply(docText().comment(text, ""));
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String docLineText(final String text) {
+        return DocText.Escape.RST_STAR.apply(docText().singleLine(text));
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String tagLineText(final String text) {
+        return DocText.Escape.RST.apply(docText().singleLine(text));
+    }
+
+
+    @Override
+    protected PresenceSyntax parameterSyntax() {
+        return new PresenceSyntax()
+                .form("formGuard", "required", "if options is not None:")
+                .form("formGuard", "optional", "if options is not None and options.%{name} is not None:");
+    }
+
+    @Override
+    protected ArgumentSyntax argumentSyntax() {
+        return new ArgumentSyntax()
+                .form("parameter", "*", "%{name}: %{type}")
+                .form("parameter", "*?", "%{name}: Optional[%{type}] = None")
+                .form("parameter", "server", "%{name}: Optional['%{type}'] = None")
+                .form("forward", "*", "%{name}=%{name}")
+                .form("forward", "path", "%{name}")
+                .form("forward", "options", "options=options")
+                .form("reportParameter", "*", "%{name}: %{type}")
+                .form("reportParameter", "body?", "%{name}: Optional[%{type}]")
+                .form("reportParameter", "*?", "%{name}: Optional[%{type}] = None")
+                .form("reportArgument", "*", "%{name}=%{name}, ")
+                .form("reportArgument", "path", "%{name}, ")
+                .form("reportArgument", "options", "%{name}=%{name}");
+    }
+
+    @Override
+    protected String serverEnumValueSuffix() {
+        return ".value";
+    }
 }

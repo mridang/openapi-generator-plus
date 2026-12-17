@@ -3,7 +3,7 @@
 /* The opt-in check of a request body against the validation keywords of its
  * schema (`Configuration::validate_constraints`). Crate-private: the API
  * modules call `validate_request_body` before they serialize a body. */
-{{^decided.clientHasConstraintModels}}
+{{#rustClient.unconstrained}}
 
 use crate::errors::configuration_exception::ConfigurationException;
 
@@ -12,8 +12,8 @@ use crate::errors::configuration_exception::ConfigurationException;
 pub(crate) fn validate_request_body(_body: &dyn std::any::Any) -> Result<(), ConfigurationException> {
     Ok(())
 }
-{{/decided.clientHasConstraintModels}}
-{{#decided.clientHasConstraintModels}}
+{{/rustClient.unconstrained}}
+{{#rustClient.constrained}}
 
 use std::any::Any;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
@@ -234,66 +234,66 @@ fn join(path: &str, name: &str) -> String {
         format!("{}.{}", path, name)
     }
 }
-{{#decided.clientConstraintModels}}
-{{#vendorExtensions.isTuple}}
+{{#rustClient.constraintModels}}
+{{#tupleModel}}
 
-impl Validated for crate::models::{{classname}} {
+impl Validated for crate::models::{{constraintModel}} {
     /// A tuple has no named properties, so the element positions are not
     /// checked by the opt-in validator (see the rust AGENTS.md).
     fn validate(&self, _path: &str) -> Result<(), ConfigurationException> {
         Ok(())
     }
 }
-{{/vendorExtensions.isTuple}}
-{{^vendorExtensions.isTuple}}
+{{/tupleModel}}
+{{#named}}
 
-impl Validated for crate::models::{{classname}} {
+impl Validated for crate::models::{{constraintModel}} {
     fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
-{{#vendorExtensions.constraintProps}}
-{{#hasChecks}}
+{{#properties}}
+{{#checked}}
         {
             const CHECKS: &[Check] = &[
 {{#checks}}
                 Check {
-                    kind: Kind::{{#isMinLength}}MinLength{{/isMinLength}}{{#isMaxLength}}MaxLength{{/isMaxLength}}{{#isPattern}}Pattern{{/isPattern}}{{#isMinimum}}Minimum{{/isMinimum}}{{#isMaximum}}Maximum{{/isMaximum}}{{#isExclusiveMinimum}}ExclusiveMinimum{{/isExclusiveMinimum}}{{#isExclusiveMaximum}}ExclusiveMaximum{{/isExclusiveMaximum}}{{#isMultipleOf}}MultipleOf{{/isMultipleOf}}{{#isMinItems}}MinItems{{/isMinItems}}{{#isMaxItems}}MaxItems{{/isMaxItems}}{{#isMinProperties}}MinProperties{{/isMinProperties}}{{#isMaxProperties}}MaxProperties{{/isMaxProperties}},
-                    limit: {{#isPattern}}0.0{{/isPattern}}{{^isPattern}}{{#limitDouble}}{{{limitDouble}}}{{/limitDouble}}{{^limitDouble}}{{{limit}}}.0{{/limitDouble}}{{/isPattern}},
-                    pattern: "{{#isPattern}}{{#lambda.rustString}}{{{pattern}}}{{/lambda.rustString}}{{/isPattern}}",
-                    rule: "{{#lambda.rustString}}{{{message}}}{{/lambda.rustString}}",
+                    kind: Kind::{{checkKind}},
+                    limit: {{{checkLimit}}},
+                    pattern: "{{{patternInString}}}",
+                    rule: "{{{ruleInString}}}",
                 },
 {{/checks}}
             ];
             check(&self.{{name}}, &join(path, "{{{vendorExtensions.wireLiteral}}}"), CHECKS)?;
         }
-{{/hasChecks}}
-{{#hasNestedModel}}
+{{/checked}}
+{{#nested}}
         self.{{name}}.validate(&join(path, "{{{vendorExtensions.wireLiteral}}}"))?;
-{{/hasNestedModel}}
-{{#hasNestedItemsModel}}
+{{/nested}}
+{{#nestedItems}}
         self.{{name}}.validate(&join(path, "{{{vendorExtensions.wireLiteral}}}"))?;
-{{/hasNestedItemsModel}}
-{{/vendorExtensions.constraintProps}}
+{{/nestedItems}}
+{{/properties}}
         Ok(())
     }
 }
-{{/vendorExtensions.isTuple}}
-{{/decided.clientConstraintModels}}
+{{/named}}
+{{/rustClient.constraintModels}}
 
 /// Checks a request body against the validation keywords of its schema and of
 /// every model it holds, depth first in declaration order, and returns the
 /// first violation. A body that is not a model with a keyword, or a list of
 /// one, passes.
 pub(crate) fn validate_request_body(body: &dyn Any) -> Result<(), ConfigurationException> {
-{{#decided.clientConstraintModels}}
-    if let Some(model) = body.downcast_ref::<crate::models::{{classname}}>() {
+{{#rustClient.constraintModels}}
+    if let Some(model) = body.downcast_ref::<crate::models::{{constraintModel}}>() {
         return model.validate("");
     }
-    if let Some(models) = body.downcast_ref::<Vec<crate::models::{{classname}}>>() {
+    if let Some(models) = body.downcast_ref::<Vec<crate::models::{{constraintModel}}>>() {
         return models.validate("");
     }
-    if let Some(model) = body.downcast_ref::<Option<crate::models::{{classname}}>>() {
+    if let Some(model) = body.downcast_ref::<Option<crate::models::{{constraintModel}}>>() {
         return model.validate("");
     }
-{{/decided.clientConstraintModels}}
+{{/rustClient.constraintModels}}
     Ok(())
 }
-{{/decided.clientHasConstraintModels}}
+{{/rustClient.constrained}}

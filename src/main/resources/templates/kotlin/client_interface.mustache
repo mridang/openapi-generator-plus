@@ -2,13 +2,9 @@
 
 package {{invokerPackage}}
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#kotlinClient.groups}}
 import {{apiPackage}}.{{classname}}Interface
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/kotlinClient.groups}}
 
 /**
  * {{clientClassName}}Interface is the contract of [{{clientClassName}}]: every API group typed as
@@ -17,15 +13,11 @@ import {{apiPackage}}.{{classname}}Interface
  * connection, and closing it does nothing.
  */
 interface {{clientClassName}}Interface : AutoCloseable {
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#kotlinClient.groups}}
     /** API operations for the {{classname}} group. */
     val {{clientPropertyName}}: {{classname}}Interface
 
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/kotlinClient.groups}}
     /** Closes the client; a fake client has nothing to release. */
     override fun close()
 }

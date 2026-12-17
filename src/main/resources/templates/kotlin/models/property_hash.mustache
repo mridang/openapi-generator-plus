@@ -1,0 +1,36 @@
+{{#ktHash.plainPresent}}
+    result = 31 * result + {{decided.name}}.hashCode()
+{{/ktHash.plainPresent}}
+{{#ktHash.plainNullable}}
+    result = 31 * result + ({{decided.name}}?.hashCode() ?: 0)
+{{/ktHash.plainNullable}}
+{{#ktHash.contentPresent}}
+    result = 31 * result + {{decided.name}}.contentHashCode()
+{{/ktHash.contentPresent}}
+{{#ktHash.contentNullable}}
+    result = 31 * result + ({{decided.name}}?.contentHashCode() ?: 0)
+{{/ktHash.contentNullable}}
+{{#ktHash.listContentPresent}}
+    result = 31 * result + {{decided.name}}.fold(0) { acc, e -> 31 * acc + e.contentHashCode() }
+{{/ktHash.listContentPresent}}
+{{#ktHash.listContentNullable}}
+    result = 31 * result + ({{decided.name}}?.fold(0) { acc, e -> 31 * acc + e.contentHashCode() } ?: 0)
+{{/ktHash.listContentNullable}}
+{{#ktHash.mapContentPresent}}
+    result = 31 * result + {{decided.name}}.entries.fold(0) { acc, e -> acc xor (e.key.hashCode() * 31 + e.value.contentHashCode()) }
+{{/ktHash.mapContentPresent}}
+{{#ktHash.mapContentNullable}}
+    result = 31 * result + ({{decided.name}}?.entries?.fold(0) { acc, e -> acc xor (e.key.hashCode() * 31 + e.value.contentHashCode()) } ?: 0)
+{{/ktHash.mapContentNullable}}
+{{#ktHash.numericPresent}}
+    result = 31 * result + {{decided.name}}.stripTrailingZeros().hashCode()
+{{/ktHash.numericPresent}}
+{{#ktHash.numericNullable}}
+    result = 31 * result + ({{decided.name}}?.stripTrailingZeros()?.hashCode() ?: 0)
+{{/ktHash.numericNullable}}
+{{#ktHash.deepPresent}}
+    result = 31 * result + ({{{decided.equality.deepHash}}})
+{{/ktHash.deepPresent}}
+{{#ktHash.deepNullable}}
+    result = 31 * result + ({{decided.name}}?.let { {{{decided.equality.deepHashIt}}} } ?: 0)
+{{/ktHash.deepNullable}}

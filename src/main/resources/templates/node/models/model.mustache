@@ -2,104 +2,66 @@
 
 {{#models}}
 {{#model}}
-{{#vendorExtensions.importBlock}}
+{{#vendorExtensions.nodeView.importBlocks}}
+{{#modelLines}}
 {{{.}}}
-{{/vendorExtensions.importBlock}}
-{{#vendorExtensions.decided.enumeration}}
+{{/modelLines}}
+{{#libraries}}
+import { {{#names}}{{{item}}}{{separator}}{{/names}} } from '{{{module}}}';
+{{/libraries}}
 
-{{#vendorExtensions.decided.notedDeprecated}}
-/**
-{{#description}}
- * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
- *
-{{/description}}
- * @deprecated This schema is deprecated.
- */
-{{/vendorExtensions.decided.notedDeprecated}}
-{{^vendorExtensions.decided.notedDeprecated}}
-{{#description}}
-/**
- * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
- */
-{{/description}}
-{{/vendorExtensions.decided.notedDeprecated}}
+{{/vendorExtensions.nodeView.importBlocks}}
+{{#vendorExtensions.nodeView.enumerationBlocks}}
+
+{{#vendorExtensions.nodeView.enumDocs}}
+{{>models/schema_doc}}
+{{/vendorExtensions.nodeView.enumDocs}}
 export const {{classname}} = {
-{{#vendorExtensions.decided.members}}
-  {{#doc}}
-  /** {{#lambda.tsComment}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.tsComment}} */
-  {{/doc}}
+{{#vendorExtensions.nodeView.memberRows}}
+{{#docLines}}
+  /** {{{.}}} */
+{{/docLines}}
   {{{name}}}: {{{literal}}},
-{{/vendorExtensions.decided.members}}
+{{/vendorExtensions.nodeView.memberRows}}
 } as const;
 export type {{classname}} = (typeof {{classname}})[keyof typeof {{classname}}];
 
-{{/vendorExtensions.decided.enumeration}}
-{{^vendorExtensions.decided.enumeration}}
-{{#vendorExtensions.decided.exclusiveUnion}}
-{{#vendorExtensions.decided.notedDeprecated}}
-/**
-{{#description}}
- * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
- *
-{{/description}}
- * @deprecated This schema is deprecated.
-{{#externalDocumentation}}
- * @see {@link {{url}}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}
-{{/externalDocumentation}}
- */
-{{/vendorExtensions.decided.notedDeprecated}}
-{{^vendorExtensions.decided.notedDeprecated}}
-{{#description}}
-{{#externalDocumentation}}
-/**
- * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
- *
- * @see {@link {{url}}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}
- */
-{{/externalDocumentation}}
-{{^externalDocumentation}}
-/**
- * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
- */
-{{/externalDocumentation}}
-{{/description}}
-{{^description}}
-{{#externalDocumentation}}
-/**
- * @see {@link {{url}}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}
- */
-{{/externalDocumentation}}
-{{/description}}
-{{/vendorExtensions.decided.notedDeprecated}}
-{{#vendorExtensions.decided.aliasUnion}}
-export type {{classname}} = {{#vendorExtensions.decided.aliasTypes}}{{{.}}}{{^-last}} | {{/-last}}{{/vendorExtensions.decided.aliasTypes}};
+{{/vendorExtensions.nodeView.enumerationBlocks}}
+{{#vendorExtensions.nodeView.aliasUnionBlocks}}
+{{#vendorExtensions.nodeView.schemaDocs}}
+{{>models/schema_doc}}
+{{/vendorExtensions.nodeView.schemaDocs}}
+export type {{classname}} = {{#vendorExtensions.nodeView.aliasTypeItems}}{{{item}}}{{separator}}{{/vendorExtensions.nodeView.aliasTypeItems}};
 /* The variants of this union, read by the serializer when another variant names this alias (a
  * recursive map value). A type alias has no class to decode into, so the constant below only names it. */
-export const {{classname}}Variants: readonly string[] = [{{#vendorExtensions.decided.aliasTypes}}'{{{.}}}'{{^-last}}, {{/-last}}{{/vendorExtensions.decided.aliasTypes}}];
+export const {{classname}}Variants: readonly string[] = [{{#vendorExtensions.nodeView.aliasNameItems}}'{{{item}}}'{{separator}}{{/vendorExtensions.nodeView.aliasNameItems}}];
 /* What ObjectSerializer.deserialize takes to decode the alias. */
 export const {{classname}} = {
   UNION_VARIANTS: {{classname}}Variants,
 } as unknown as new () => {{classname}};
-{{/vendorExtensions.decided.aliasUnion}}
-{{^vendorExtensions.decided.aliasUnion}}
-export type {{classname}}{{vendorExtensions.decided.aliasSuffix}} = {{#vendorExtensions.decided.variants}}{{{typeText}}}{{^-last}} | {{/-last}}{{/vendorExtensions.decided.variants}};
+{{/vendorExtensions.nodeView.aliasUnionBlocks}}
+{{#vendorExtensions.nodeView.wrapperBlocks}}
+{{#vendorExtensions.nodeView.schemaDocs}}
+{{>models/schema_doc}}
+{{/vendorExtensions.nodeView.schemaDocs}}
+export type {{classname}}{{vendorExtensions.decided.aliasSuffix}} = {{#vendorExtensions.nodeView.variantUnionItems}}{{{item}}}{{separator}}{{/vendorExtensions.nodeView.variantUnionItems}};
 
 {{! A oneOf of models is a wrapper class, discriminated or not, so the serializer can decode into it with
     ObjectSerializer.deserialize. A bare type alias has no value to pass there (TS2693). }}
 export class {{classname}} {
-  static readonly ONE_OF_SCHEMAS: string[] = [{{#vendorExtensions.decided.variants}}'{{{typeText}}}'{{^-last}}, {{/-last}}{{/vendorExtensions.decided.variants}}];
-{{#vendorExtensions.decided.discriminator}}
+  static readonly ONE_OF_SCHEMAS: string[] = [{{#vendorExtensions.nodeView.variantNameItems}}'{{{item}}}'{{separator}}{{/vendorExtensions.nodeView.variantNameItems}}];
+{{#vendorExtensions.nodeView.wrapperDiscriminators}}
   static readonly DISCRIMINATOR_PROPERTY = '{{vendorExtensions.decided.discriminator}}';
-{{#vendorExtensions.discriminatorDefault}}
+{{#defaults}}
   /** The variant a missing or unlisted discriminator value decodes as (defaultMapping, D187). */
-  static readonly DISCRIMINATOR_DEFAULT = '{{vendorExtensions.discriminatorDefault}}';
-{{/vendorExtensions.discriminatorDefault}}
+  static readonly DISCRIMINATOR_DEFAULT = '{{.}}';
+{{/defaults}}
   static readonly DISCRIMINATOR_MAPPING: Record<string, string> = {
-{{#vendorExtensions.decided.discriminatorMapping}}
-    '{{value}}': '{{typeName}}'{{^last}},{{/last}}
-{{/vendorExtensions.decided.discriminatorMapping}}
+{{#mapping}}
+    '{{value}}': '{{typeName}}'{{separator}}
+{{/mapping}}
   };
-{{/vendorExtensions.decided.discriminator}}
+{{/vendorExtensions.nodeView.wrapperDiscriminators}}
 
   private actualInstance: {{classname}}{{vendorExtensions.decided.aliasSuffix}};
 
@@ -110,18 +72,18 @@ export class {{classname}} {
   getActualInstance(): {{classname}}{{vendorExtensions.decided.aliasSuffix}} {
     return this.actualInstance;
   }
-{{#vendorExtensions.decided.variants}}
+{{#vendorExtensions.nodeView.variantRows}}
 
-  /** Whether this union holds a {@link {{#lambda.docComment}}{{{typeText}}}{{/lambda.docComment}}}. */
+  /** Whether this union holds a {@link {{{docType}}}}. */
   is{{{name}}}(): boolean {
     return this.actualInstance instanceof {{{typeText}}};
   }
 
-  /** The held {@link {{#lambda.docComment}}{{{typeText}}}{{/lambda.docComment}}}, or null when this union holds another variant. */
+  /** The held {@link {{{docType}}}}, or null when this union holds another variant. */
   as{{{name}}}(): {{{typeText}}} | null {
     return this.actualInstance instanceof {{{typeText}}} ? this.actualInstance : null;
   }
-{{/vendorExtensions.decided.variants}}
+{{/vendorExtensions.nodeView.variantRows}}
 
   /**
    * Value equality: two wrappers are equal when they hold equal variants.
@@ -180,47 +142,13 @@ export class {{classname}} {
     );
   }
 }
-{{/vendorExtensions.decided.aliasUnion}}
 
-{{/vendorExtensions.decided.exclusiveUnion}}
-{{^vendorExtensions.decided.exclusiveUnion}}
-{{#vendorExtensions.decided.inclusiveUnion}}
-{{#vendorExtensions.decided.notedDeprecated}}
-/**
-{{#description}}
- * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
- *
-{{/description}}
- * @deprecated This schema is deprecated.
-{{#externalDocumentation}}
- * @see {@link {{url}}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}
-{{/externalDocumentation}}
- */
-{{/vendorExtensions.decided.notedDeprecated}}
-{{^vendorExtensions.decided.notedDeprecated}}
-{{#description}}
-{{#externalDocumentation}}
-/**
- * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
- *
- * @see {@link {{url}}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}
- */
-{{/externalDocumentation}}
-{{^externalDocumentation}}
-/**
- * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
- */
-{{/externalDocumentation}}
-{{/description}}
-{{^description}}
-{{#externalDocumentation}}
-/**
- * @see {@link {{url}}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}
- */
-{{/externalDocumentation}}
-{{/description}}
-{{/vendorExtensions.decided.notedDeprecated}}
-export type {{classname}}{{vendorExtensions.decided.aliasSuffix}} = {{#vendorExtensions.decided.variants}}{{{typeText}}}{{^-last}} | {{/-last}}{{/vendorExtensions.decided.variants}};
+{{/vendorExtensions.nodeView.wrapperBlocks}}
+{{#vendorExtensions.nodeView.compositeBlocks}}
+{{#vendorExtensions.nodeView.schemaDocs}}
+{{>models/schema_doc}}
+{{/vendorExtensions.nodeView.schemaDocs}}
+export type {{classname}}{{vendorExtensions.decided.aliasSuffix}} = {{#vendorExtensions.nodeView.variantUnionItems}}{{{item}}}{{separator}}{{/vendorExtensions.nodeView.variantUnionItems}};
 
 /**
  * Non-discriminated `anyOf` composite. Unlike `oneOf`, an `anyOf` payload may
@@ -234,7 +162,7 @@ export type {{classname}}{{vendorExtensions.decided.aliasSuffix}} = {{#vendorExt
  * compatibility with callers that expect a single instance.
  */
 export class {{classname}} {
-  static readonly ANY_OF_SCHEMAS: string[] = [{{#vendorExtensions.decided.variants}}'{{{schemaText}}}'{{^-last}}, {{/-last}}{{/vendorExtensions.decided.variants}}];
+  static readonly ANY_OF_SCHEMAS: string[] = [{{#vendorExtensions.nodeView.variantSchemaItems}}'{{{item}}}'{{separator}}{{/vendorExtensions.nodeView.variantSchemaItems}}];
 
   /**
    * Marks this wrapper as a lossless `anyOf` composite. The serializer checks
@@ -275,8 +203,7 @@ export class {{classname}} {
   getMatchedInstances(): {{classname}}{{vendorExtensions.decided.aliasSuffix}}[] {
     return this.matchedInstances;
   }
-{{#vendorExtensions.decided.variants}}
-{{#hasClass}}
+{{#vendorExtensions.nodeView.classVariantRows}}
 
   /** Whether one of the matched variants is a {@link {{{typeText}}}}. */
   is{{{name}}}(): boolean {
@@ -287,8 +214,7 @@ export class {{classname}} {
   as{{{name}}}(): {{{typeText}}} | null {
     return this.matchedInstances.find((instance): instance is {{{typeText}}} => instance instanceof {{{typeText}}}) ?? null;
   }
-{{/hasClass}}
-{{/vendorExtensions.decided.variants}}
+{{/vendorExtensions.nodeView.classVariantRows}}
 
   /**
    * Value equality: two composites are equal when they retain equal variants
@@ -384,65 +310,30 @@ export class {{classname}} {
   }
 }
 
-{{/vendorExtensions.decided.inclusiveUnion}}
-{{^vendorExtensions.decided.inclusiveUnion}}
-{{#vendorExtensions.decided.positional}}
+{{/vendorExtensions.nodeView.compositeBlocks}}
+{{#vendorExtensions.nodeView.tupleBlocks}}
 
-{{#description}}
-/**
- * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
- */
-{{/description}}
-export type {{classname}} = [{{#vars}}{{{vendorExtensions.decided.typeText}}}{{^-last}}, {{/-last}}{{/vars}}];
+{{#vendorExtensions.nodeView.tupleDocs}}
+{{>models/schema_doc}}
+{{/vendorExtensions.nodeView.tupleDocs}}
+export type {{classname}} = [{{#vendorExtensions.nodeView.tupleTypeItems}}{{{item}}}{{separator}}{{/vendorExtensions.nodeView.tupleTypeItems}}];
 /* What ObjectSerializer.deserialize takes to decode the tuple: a tuple has no class. */
 export const {{classname}} = {
-  TUPLE_ITEMS: [{{#vars}}'{{{vendorExtensions.decided.typeText}}}'{{^-last}}, {{/-last}}{{/vars}}],
+  TUPLE_ITEMS: [{{#vendorExtensions.nodeView.tupleTypeItems}}'{{{item}}}'{{separator}}{{/vendorExtensions.nodeView.tupleTypeItems}}],
 } as unknown as new () => {{classname}};
 {{#vars}}
 
-{{#vendorExtensions.decidedEnum}}
+{{#vendorExtensions.nodeView.enumDeclarations}}
 {{>decided_enum}}
-{{/vendorExtensions.decidedEnum}}
+{{/vendorExtensions.nodeView.enumDeclarations}}
 {{/vars}}
-{{/vendorExtensions.decided.positional}}
-{{^vendorExtensions.decided.positional}}
+{{/vendorExtensions.nodeView.tupleBlocks}}
+{{#vendorExtensions.nodeView.classBlocks}}
 
-{{#vendorExtensions.decided.notedDeprecated}}
-/**
-{{#description}}
- * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
- *
-{{/description}}
- * @deprecated This schema is deprecated.
-{{#externalDocumentation}}
- * @see {@link {{url}}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}
-{{/externalDocumentation}}
- */
-{{/vendorExtensions.decided.notedDeprecated}}
-{{^vendorExtensions.decided.notedDeprecated}}
-{{#description}}
-{{#externalDocumentation}}
-/**
- * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
- *
- * @see {@link {{url}}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}
- */
-{{/externalDocumentation}}
-{{^externalDocumentation}}
-/**
- * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
- */
-{{/externalDocumentation}}
-{{/description}}
-{{^description}}
-{{#externalDocumentation}}
-/**
- * @see {@link {{url}}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}
- */
-{{/externalDocumentation}}
-{{/description}}
-{{/vendorExtensions.decided.notedDeprecated}}
-export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{/vendorExtensions.decided.parent}} {
+{{#vendorExtensions.nodeView.schemaDocs}}
+{{>models/schema_doc}}
+{{/vendorExtensions.nodeView.schemaDocs}}
+export class {{classname}}{{#vendorExtensions.nodeView.parentNames}} extends {{{.}}}{{/vendorExtensions.nodeView.parentNames}} {
   /**
    * 2.5 — Wire-serialization registry for the number-shaped Decimal fields
    * (`type: number` with no format or `format: decimal`). A Decimal's toJSON
@@ -453,11 +344,9 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
    * has no such field.
    */
   static readonly __decimalFields: ReadonlySet<string> = new Set([
-{{#vars}}
-{{#vendorExtensions.decided.shape.decimalNumber}}
-    '{{name}}',
-{{/vendorExtensions.decided.shape.decimalNumber}}
-{{/vars}}
+{{#vendorExtensions.nodeView.decimalNumberNames}}
+    '{{.}}',
+{{/vendorExtensions.nodeView.decimalNumberNames}}
   ]);
 
   /**
@@ -476,11 +365,9 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
    * written as a JSON string holding its plain-notation text.
    */
   static readonly __stringDecimalFields: ReadonlySet<string> = new Set([
-{{#vars}}
-{{#vendorExtensions.decided.shape.decimalString}}
-    '{{name}}',
-{{/vendorExtensions.decided.shape.decimalString}}
-{{/vars}}
+{{#vendorExtensions.nodeView.decimalStringNames}}
+    '{{.}}',
+{{/vendorExtensions.nodeView.decimalStringNames}}
   ]);
 
   /**
@@ -489,11 +376,9 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
    * the caller used. Empty when the model has no uuid fields.
    */
   static readonly __uuidFields: ReadonlySet<string> = new Set([
-{{#vars}}
-{{#vendorExtensions.decided.shape.uuid}}
-    '{{name}}',
-{{/vendorExtensions.decided.shape.uuid}}
-{{/vars}}
+{{#vendorExtensions.nodeView.uuidNames}}
+    '{{.}}',
+{{/vendorExtensions.nodeView.uuidNames}}
   ]);
 
   /**
@@ -502,13 +387,11 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
    * drops a null value everywhere else. Empty when the model has no such field.
    */
   static readonly __requiredNullableFields: ReadonlySet<string> = new Set([
-{{#vars}}
-{{#vendorExtensions.decided.writesNull}}
-    '{{name}}',
-{{/vendorExtensions.decided.writesNull}}
-{{/vars}}
+{{#vendorExtensions.nodeView.writesNullNames}}
+    '{{.}}',
+{{/vendorExtensions.nodeView.writesNullNames}}
   ]);
-{{#vendorExtensions.decided.discriminatedBase}}
+{{#vendorExtensions.nodeView.baseDiscriminators}}
 
   /**
    * The discriminator of this base type and the subtype each of its values
@@ -516,17 +399,17 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
    * the mapped subtype, so decoding this type returns the subtype.
    */
   static readonly DISCRIMINATOR_PROPERTY = '{{vendorExtensions.decided.discriminator}}';
-{{#vendorExtensions.discriminatorDefault}}
+{{#defaults}}
   /** The subtype a missing or unlisted discriminator value decodes as (defaultMapping, D187). */
-  static readonly DISCRIMINATOR_DEFAULT = '{{vendorExtensions.discriminatorDefault}}';
-{{/vendorExtensions.discriminatorDefault}}
+  static readonly DISCRIMINATOR_DEFAULT = '{{.}}';
+{{/defaults}}
   static readonly DISCRIMINATOR_MAPPING: Record<string, string> = {
-{{#vendorExtensions.decided.discriminatorMapping}}
-    '{{value}}': '{{typeName}}'{{^last}},{{/last}}
-{{/vendorExtensions.decided.discriminatorMapping}}
+{{#mapping}}
+    '{{value}}': '{{typeName}}'{{separator}}
+{{/mapping}}
   };
-{{/vendorExtensions.decided.discriminatedBase}}
-{{#vendorExtensions.decided.renamesAny}}
+{{/vendorExtensions.nodeView.baseDiscriminators}}
+{{#vendorExtensions.nodeView.renameTables}}
 
   /**
    * Fields whose property name differs from the wire name (a name that starts
@@ -534,139 +417,61 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
    * ObjectSerializer.serialize writes each under its wire name.
    */
   static readonly __wireNames: Readonly<Record<string, string>> = {
-{{#vars}}
-{{#vendorExtensions.decided.renamed}}
+{{#fieldRows}}
     '{{name}}': '{{{vendorExtensions.wireLiteral}}}',
-{{/vendorExtensions.decided.renamed}}
-{{/vars}}
+{{/fieldRows}}
   };
-{{/vendorExtensions.decided.renamesAny}}
+{{/vendorExtensions.nodeView.renameTables}}
 
 {{#vars}}
-{{#vendorExtensions.decided.redeclared}}
-{{#description}}
-  /**
-   * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{#example}}
-   * @example {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/example}}
-{{#vendorExtensions.pluralExamples}}
-   * @example {{#lambda.tsComment}}{{{summary}}} - {{{value}}}{{/lambda.tsComment}}
-{{/vendorExtensions.pluralExamples}}
-{{#pattern}}
-   * @pattern {{#lambda.tsComment}}{{{.}}}{{/lambda.tsComment}}
-{{/pattern}}
-{{#minLength}}
-   * @minLength {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/minLength}}
-{{#maxLength}}
-   * @maxLength {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/maxLength}}
-{{#minimum}}
-   * @minimum {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/minimum}}
-{{#maximum}}
-   * @maximum {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/maximum}}
-{{#multipleOf}}
-   * @multipleOf {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/multipleOf}}
-{{#minItems}}
-   * @minItems {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/minItems}}
-{{#maxItems}}
-   * @maxItems {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/maxItems}}
-{{#vendorExtensions.decided.notedReadOnly}}
-   * @readonly
-{{/vendorExtensions.decided.notedReadOnly}}
-{{#vendorExtensions.decided.notedWriteOnly}}
-   * @writeOnly
-{{/vendorExtensions.decided.notedWriteOnly}}
-{{#vendorExtensions.decided.notedDeprecated}}
-   * @deprecated This property is deprecated.
-{{/vendorExtensions.decided.notedDeprecated}}
-   */
-{{/description}}
-{{^description}}
-{{#vendorExtensions.decided.notedDeprecated}}
+{{#vendorExtensions.nodeView.declarations}}
+{{#bareDeprecatedBlocks}}
   /** @deprecated This property is deprecated. */
-{{/vendorExtensions.decided.notedDeprecated}}
-{{^vendorExtensions.decided.notedDeprecated}}
-{{#pattern}}
-  /** @pattern {{#lambda.tsComment}}{{{.}}}{{/lambda.tsComment}} */
-{{/pattern}}
-{{#minLength}}
-  /** @minLength {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
-{{/minLength}}
-{{#maxLength}}
-  /** @maxLength {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
-{{/maxLength}}
-{{#minimum}}
-  /** @minimum {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
-{{/minimum}}
-{{#maximum}}
-  /** @maximum {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
-{{/maximum}}
-{{#multipleOf}}
-  /** @multipleOf {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
-{{/multipleOf}}
-{{#minItems}}
-  /** @minItems {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
-{{/minItems}}
-{{#maxItems}}
-  /** @maxItems {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
-{{/maxItems}}
-{{#example}}
-  /** @example {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
-{{/example}}
-{{#vendorExtensions.pluralExamples}}
-  /** @example {{#lambda.tsComment}}{{{summary}}} - {{{value}}}{{/lambda.tsComment}} */
-{{/vendorExtensions.pluralExamples}}
-{{#vendorExtensions.decided.notedReadOnly}}
-  /** @readonly */
-{{/vendorExtensions.decided.notedReadOnly}}
-{{#vendorExtensions.decided.notedWriteOnly}}
-  /** @writeOnly */
-{{/vendorExtensions.decided.notedWriteOnly}}
-{{/vendorExtensions.decided.notedDeprecated}}
-{{/description}}
+{{/bareDeprecatedBlocks}}
+{{#tagComments}}
+  /** @{{name}}{{#values}} {{{.}}}{{/values}} */
+{{/tagComments}}
+{{#docComments}}
+  /**
+   * {{{descriptionLine}}}
+{{#tags}}
+   * @{{name}}{{#values}} {{{.}}}{{/values}}
+{{/tags}}
+{{#deprecatedBlocks}}
+   * @deprecated This property is deprecated.
+{{/deprecatedBlocks}}
+   */
+{{/docComments}}
   @Expose({ name: '{{{vendorExtensions.wireLiteral}}}' })
-{{#vendorExtensions.decided}}
-{{#shape}}
-{{#decimalNumber}}
+{{#decimalNumberBlocks}}
   /* A bare `type: number` is a JSON number: decode keeps its exact text (no
    * float coercion) and rejects a quoted string. */
   @Transform(({ obj }) => decodePlainNumber(obj, '{{{vendorExtensions.wireLiteral}}}'), { toClassOnly: true })
-{{/decimalNumber}}
-{{#list}}
-{{#item.decimalNumber}}
+{{/decimalNumberBlocks}}
+{{#decimalItems}}
   /* Each element of an array of decimals is a JSON number: decode keeps its
    * exact text (no float coercion) and rejects a quoted string. */
-  @Transform(({ obj }) => decodePlainNumberArray(obj, '{{{vendorExtensions.wireLiteral}}}'{{#item.nullable}}, true{{/item.nullable}}), { toClassOnly: true })
-{{/item.decimalNumber}}
-{{/list}}
-{{#decimalString}}
+  @Transform(({ obj }) => decodePlainNumberArray(obj, '{{{vendorExtensions.wireLiteral}}}'{{#nullableBlocks}}, true{{/nullableBlocks}}), { toClassOnly: true })
+{{/decimalItems}}
+{{#decimalStringBlocks}}
   /* A `type: string` decimal is a JSON string: decode keeps its text and
    * rejects a bare number. */
   @Transform(({ obj }) => decodeStringDecimal(obj, '{{{vendorExtensions.wireLiteral}}}'), { toClassOnly: true })
-{{/decimalString}}
-{{#int64}}
+{{/decimalStringBlocks}}
+{{#int64Blocks}}
   /* An int64 is a bigint: decode reads its exact digits from the JSON source text, never a rounded double. */
   @Transform(({ obj }) => decodeInt64Field(obj, '{{{vendorExtensions.wireLiteral}}}'), { toClassOnly: true })
-{{/int64}}
-{{#holdsInt64}}
-{{^int64}}
+{{/int64Blocks}}
+{{#int64Decoders}}
   /* An array, set or map of int64 values: each element is read from its exact digits. */
-  @Transform(({ obj }) => decodeWithSource(obj, '{{{vendorExtensions.wireLiteral}}}', {{>model_decode_arg}}), { toClassOnly: true })
-{{/int64}}
-{{/holdsInt64}}
-{{#time}}
+  @Transform(({ obj }) => decodeWithSource(obj, '{{{vendorExtensions.wireLiteral}}}', {{{.}}}), { toClassOnly: true })
+{{/int64Decoders}}
+{{#timeBlocks}}
   /* 4.8 — `format: time` round-trips via Temporal.PlainTime. */
   @Transform(({ value }) => (typeof value === 'string' ? Temporal.PlainTime.from(value) : value), { toClassOnly: true })
   @Transform(({ value }) => (value != null && typeof (value as { toString?: unknown }).toString === 'function' ? (value as Temporal.PlainTime).toString() : value), { toPlainOnly: true })
-{{/time}}
-{{#duration}}
+{{/timeBlocks}}
+{{#durationBlocks}}
   /*
    * 4.8 — `format: duration` is a google.protobuf.Duration. The native
    * type stays Temporal.Duration, but the wire form is protobuf-JSON
@@ -674,13 +479,13 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
    */
   @Transform(({ value }) => (typeof value === 'string' ? durationFromProtoJson(value) : value), { toClassOnly: true })
   @Transform(({ value }) => (isTemporalValue(value, 'Duration') ? durationToProtoJson(value as Temporal.Duration) : value), { toPlainOnly: true })
-{{/duration}}
-{{#bytes}}
+{{/durationBlocks}}
+{{#bytesBlocks}}
   /** 2.1 — `format: byte` round-trips Uint8Array <-> base64 string at the serde boundary. */
   @Transform(({ value }) => (typeof value === 'string' ? decodeBase64(value) : value), { toClassOnly: true })
   @Transform(({ value }) => (value instanceof Uint8Array ? encodeBase64(value) : value), { toPlainOnly: true })
-{{/bytes}}
-{{#dateTime}}
+{{/bytesBlocks}}
+{{#dateTimeBlocks}}
   @Type(() => Date)
   /* A JSON number or boolean is not a date-time: @Type(() => Date) would turn it
    * into an epoch-millisecond instant, so hand the raw wire value on and let the
@@ -698,8 +503,8 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
     },
     { toClassOnly: true }
   )
-{{/dateTime}}
-{{#union}}
+{{/dateTimeBlocks}}
+{{#unions}}
   /* A oneOf or anyOf value may be a scalar or an array, so it is decoded through
    * the union rules of the serializer rather than as a nested object. */
   @Transform(
@@ -707,23 +512,21 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
       const wire = (obj as Record<string, unknown>)['{{{vendorExtensions.wireLiteral}}}'];
       return wire === undefined || wire === null
         ? wire
-        : {{#unionAlias}}ObjectSerializer.deserializeUnionField(obj, '{{{vendorExtensions.wireLiteral}}}', [{{#variantTypes}}'{{{.}}}'{{^-last}}, {{/-last}}{{/variantTypes}}]){{/unionAlias}}{{^unionAlias}}ObjectSerializer.deserialize(wire, {{refName}}){{/unionAlias}};
+        : {{#aliasDecoders}}ObjectSerializer.deserializeUnionField(obj, '{{{vendorExtensions.wireLiteral}}}', [{{#variants}}'{{{item}}}'{{separator}}{{/variants}}]){{/aliasDecoders}}{{#classRefs}}ObjectSerializer.deserialize(wire, {{.}}){{/classRefs}};
     },
     { toClassOnly: true }
   )
-{{/union}}
-{{#object}}
-  @Type(() => {{refName}})
+{{/unions}}
+{{#objectRefs}}
+  @Type(() => {{.}})
   /* A nested model that declares additionalProperties keeps its free-form
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
     ({ value, obj }) => reattachAdditionalProperties(value, (obj as Record<string, unknown>)['{{{vendorExtensions.wireLiteral}}}']),
     { toClassOnly: true }
   )
-{{/object}}
-{{#list}}
-{{#item}}
-{{#bytes}}
+{{/objectRefs}}
+{{#bytesItemBlocks}}
   /*
    * 2.1 — array of `format: byte`. Each element round-trips Uint8Array <->
    * base64 string at the serde boundary, mirroring the scalar byte
@@ -744,39 +547,33 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
         : value,
     { toPlainOnly: true }
   )
-{{/bytes}}
-{{#dateTime}}
+{{/bytesItemBlocks}}
+{{#dateTimeItemBlocks}}
   @Type(() => Date)
-{{/dateTime}}
-{{#union}}
+{{/dateTimeItemBlocks}}
+{{#unionItems}}
   /* An array of a oneOf or anyOf decodes each element through the union rules of the serializer,
    * as a single union value does: class-transformer would leave a scalar element undecoded. */
   @Transform(
     ({ obj }) => {
       const wire = (obj as Record<string, unknown>)['{{{vendorExtensions.wireLiteral}}}'];
       return Array.isArray(wire)
-        ? wire.map((item: unknown) => (item === null || item === undefined ? item : {{#unionAlias}}ObjectSerializer.deserializeUnionField({ item }, 'item', [{{#variantTypes}}'{{{.}}}'{{^-last}}, {{/-last}}{{/variantTypes}}]){{/unionAlias}}{{^unionAlias}}ObjectSerializer.deserialize(item, {{refName}}){{/unionAlias}}))
+        ? wire.map((item: unknown) => (item === null || item === undefined ? item : {{#aliasDecoders}}ObjectSerializer.deserializeUnionField({ item }, 'item', [{{#variants}}'{{{item}}}'{{separator}}{{/variants}}]){{/aliasDecoders}}{{#classRefs}}ObjectSerializer.deserialize(item, {{.}}){{/classRefs}}))
         : wire;
     },
     { toClassOnly: true }
   )
-{{/union}}
-{{/item}}
-{{#element}}
-{{#object}}
-  @Type(() => {{refName}})
+{{/unionItems}}
+{{#objectElementRefs}}
+  @Type(() => {{.}})
   /* A nested model that declares additionalProperties keeps its free-form
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
     ({ value, obj }) => reattachAdditionalProperties(value, (obj as Record<string, unknown>)['{{{vendorExtensions.wireLiteral}}}']),
     { toClassOnly: true }
   )
-{{/object}}
-{{/element}}
-{{/list}}
-{{#map}}
-{{#item}}
-{{#bytes}}
+{{/objectElementRefs}}
+{{#bytesValueBlocks}}
   /*
    * 2.1 — map of `format: byte`. Each value round-trips Uint8Array <->
    * base64 string at the serde boundary, mirroring the scalar/array byte
@@ -807,20 +604,14 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
         : value,
     { toPlainOnly: true }
   )
-{{/bytes}}
-{{#object}}
-  @Type(() => {{refName}})
-{{/object}}
-{{/item}}
-{{/map}}
-{{/shape}}
-  readonly {{name}}{{^required}}?{{/required}}{{#required}}{{^defaultText}}!{{/defaultText}}{{/required}}: {{{typeText}}}{{#defaultText}} = {{{.}}}{{/defaultText}};
-{{/vendorExtensions.decided}}
-{{^-last}}
-{{/-last}}
-{{/vendorExtensions.decided.redeclared}}
+{{/bytesValueBlocks}}
+{{#objectValueRefs}}
+  @Type(() => {{.}})
+{{/objectValueRefs}}
+  readonly {{{name}}}{{#optionalMarks}}?{{/optionalMarks}}{{#assignedMarks}}!{{/assignedMarks}}: {{{type}}}{{#initialisers}} = {{{.}}}{{/initialisers}};
+{{/vendorExtensions.nodeView.declarations}}
 {{/vars}}
-{{#vendorExtensions.decided.openProperties}}
+{{#vendorExtensions.nodeView.openBlocks}}
 
   /**
    * The schema-declared wire-key names. Its PRESENCE marks this model as
@@ -831,7 +622,7 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
    * Models without this static intentionally discard extras.
    */
   static readonly __additionalPropertiesDeclaredKeys: ReadonlySet<string> =
-    new Set([{{#vars}}'{{{vendorExtensions.wireLiteral}}}'{{^-last}}, {{/-last}}{{/vars}}]);
+    new Set([{{#vendorExtensions.nodeView.wireNameItems}}'{{{item}}}'{{separator}}{{/vendorExtensions.nodeView.wireNameItems}}]);
 
   [key: string]: unknown;
 
@@ -848,19 +639,19 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
    * there are none, never undefined. Read-only: assign extra keys on the
    * instance itself.
    */
-  get additionalProperties(): Record<string, {{#vendorExtensions.decided.typedAdditionalProperties}}{{{vendorExtensions.decided.additionalPropertiesType}}}{{/vendorExtensions.decided.typedAdditionalProperties}}{{^vendorExtensions.decided.typedAdditionalProperties}}unknown{{/vendorExtensions.decided.typedAdditionalProperties}}> {
-    const extras: Record<string, {{#vendorExtensions.decided.typedAdditionalProperties}}{{{vendorExtensions.decided.additionalPropertiesType}}}{{/vendorExtensions.decided.typedAdditionalProperties}}{{^vendorExtensions.decided.typedAdditionalProperties}}unknown{{/vendorExtensions.decided.typedAdditionalProperties}}> = {};
+  get additionalProperties(): Record<string, {{{vendorExtensions.nodeAdditionalValueType}}}> {
+    const extras: Record<string, {{{vendorExtensions.nodeAdditionalValueType}}}> = {};
     for (const key of Object.keys(this)) {
       if (!{{classname}}.__additionalPropertiesDeclaredKeys.has(key)) {
-        extras[key] = (this as unknown as Record<string, {{#vendorExtensions.decided.typedAdditionalProperties}}{{{vendorExtensions.decided.additionalPropertiesType}}}{{/vendorExtensions.decided.typedAdditionalProperties}}{{^vendorExtensions.decided.typedAdditionalProperties}}unknown{{/vendorExtensions.decided.typedAdditionalProperties}}>)[key];
+        extras[key] = (this as unknown as Record<string, {{{vendorExtensions.nodeAdditionalValueType}}}>)[key];
       }
     }
     if (this.#additionalPropertiesKey) {
-      extras['additionalProperties'] = this.#additionalPropertiesKey.value as {{#vendorExtensions.decided.typedAdditionalProperties}}{{{vendorExtensions.decided.additionalPropertiesType}}}{{/vendorExtensions.decided.typedAdditionalProperties}}{{^vendorExtensions.decided.typedAdditionalProperties}}unknown{{/vendorExtensions.decided.typedAdditionalProperties}};
+      extras['additionalProperties'] = this.#additionalPropertiesKey.value as {{{vendorExtensions.nodeAdditionalValueType}}};
     }
     return extras;
   }
-{{#vendorExtensions.decided.additionalShape}}
+{{#vendorExtensions.nodeView.additionalDecoders}}
 
   /**
    * Internal: decodes the undeclared wire keys of this model like the elements of
@@ -869,8 +660,8 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
    * Read by the serializer.
    */
   static readonly __decodeAdditionalProperties = (raw: Record<string, unknown>): Record<string, {{{vendorExtensions.decided.additionalPropertiesType}}}> =>
-    ObjectSerializer.deserializeMap(raw, {{>model_decode_arg}});
-{{/vendorExtensions.decided.additionalShape}}
+    ObjectSerializer.deserializeMap(raw, {{{.}}});
+{{/vendorExtensions.nodeView.additionalDecoders}}
 
   /**
    * Internal: the value held for a wire key named `additionalProperties`, or
@@ -887,8 +678,8 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
   static __holdAdditionalPropertiesKey(instance: object, value: unknown): void {
     (instance as {{classname}}).#additionalPropertiesKey = { value };
   }
-{{/vendorExtensions.decided.openProperties}}
-{{#vendorExtensions.decided.closed}}
+{{/vendorExtensions.nodeView.openBlocks}}
+{{#vendorExtensions.nodeView.closedBlocks}}
 
   /**
    * Gap L11 — OAS 3.1 / JSON Schema 2020-12 unevaluatedProperties:false.
@@ -899,14 +690,14 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
    * (and drop them).
    */
   static readonly __strictDeclaredKeys: ReadonlySet<string> =
-    new Set([{{#vars}}'{{{vendorExtensions.wireLiteral}}}'{{^-last}}, {{/-last}}{{/vars}}]);
-{{/vendorExtensions.decided.closed}}
+    new Set([{{#vendorExtensions.nodeView.wireNameItems}}'{{{item}}}'{{separator}}{{/vendorExtensions.nodeView.wireNameItems}}]);
+{{/vendorExtensions.nodeView.closedBlocks}}
 
   constructor(data?: Partial<{{classname}}>) {
-{{#vendorExtensions.decided.parent}}
+{{#vendorExtensions.nodeView.parentNames}}
     super(data);
-{{/vendorExtensions.decided.parent}}
-{{#vendorExtensions.decided.openProperties}}
+{{/vendorExtensions.nodeView.parentNames}}
+{{#vendorExtensions.nodeView.openBlocks}}
     if (data) {
       this.#additionalPropertiesKey = Object.prototype.hasOwnProperty.call(data, 'additionalProperties')
         ? { value: data['additionalProperties'] as unknown }
@@ -920,13 +711,13 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
         )
       ),
     );
-{{/vendorExtensions.decided.openProperties}}
-{{^vendorExtensions.decided.openProperties}}
+{{/vendorExtensions.nodeView.openBlocks}}
+{{#vendorExtensions.nodeView.closedOverBlocks}}
     Object.assign(
       this,
       Object.fromEntries(Object.entries(data ?? {}).filter(([key]) => key !== '__proto__')),
     );
-{{/vendorExtensions.decided.openProperties}}
+{{/vendorExtensions.nodeView.closedOverBlocks}}
 {{! default-on-deserialize: a field whose schema declares a default falls
     back to that default ONLY when the wire payload OMITS the key. An
     explicit JSON null is a provided value and is PRESERVED, not replaced
@@ -939,26 +730,26 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
     re-apply the default for an absent (undefined) field, leave an explicit
     null untouched. A present value is also untouched. }}
 {{#vars}}
-{{#vendorExtensions.decided.defaultText}}
-    if (this.{{vendorExtensions.decided.name}} === undefined) {
-      this.{{vendorExtensions.decided.name}} = {{{.}}};
+{{#vendorExtensions.nodeView.defaults}}
+    if (this.{{name}} === undefined) {
+      this.{{name}} = {{{.}}};
     }
-{{/vendorExtensions.decided.defaultText}}
+{{/vendorExtensions.nodeView.defaults}}
 {{/vars}}
 {{! A collection is copied on the way in, so the caller's array or map is never
     shared with the model, and the copy is frozen so the model's own collection
     cannot be changed through the model. }}
 {{#vars}}
-{{#vendorExtensions.decided.shape.list}}
-    if (Array.isArray(this.{{vendorExtensions.decided.name}})) {
-      this.{{vendorExtensions.decided.name}} = Object.freeze([...this.{{vendorExtensions.decided.name}}]) as typeof this.{{vendorExtensions.decided.name}};
+{{#vendorExtensions.nodeView.listCopyBlocks}}
+    if (Array.isArray(this.{{name}})) {
+      this.{{name}} = Object.freeze([...this.{{name}}]) as typeof this.{{name}};
     }
-{{/vendorExtensions.decided.shape.list}}
-{{#vendorExtensions.decided.shape.map}}
-    if (this.{{vendorExtensions.decided.name}} != null && typeof this.{{vendorExtensions.decided.name}} === 'object') {
-      this.{{vendorExtensions.decided.name}} = Object.freeze({ ...this.{{vendorExtensions.decided.name}} }) as typeof this.{{vendorExtensions.decided.name}};
+{{/vendorExtensions.nodeView.listCopyBlocks}}
+{{#vendorExtensions.nodeView.mapCopyBlocks}}
+    if (this.{{name}} != null && typeof this.{{name}} === 'object') {
+      this.{{name}} = Object.freeze({ ...this.{{name}} }) as typeof this.{{name}};
     }
-{{/vendorExtensions.decided.shape.map}}
+{{/vendorExtensions.nodeView.mapCopyBlocks}}
 {{/vars}}
   }
 
@@ -975,9 +766,9 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
    * @throws TypeError when the decoded value breaks the schema
    */
   __validate(): void {
-{{#vendorExtensions.decided.parent}}
+{{#vendorExtensions.nodeView.parentNames}}
     super.__validate();
-{{/vendorExtensions.decided.parent}}
+{{/vendorExtensions.nodeView.parentNames}}
 {{! Divergence #10: a REQUIRED, non-nullable field that is missing
     (undefined) or explicitly null in the wire payload must hard-fail.
     ObjectSerializer.deserialize calls this method on the instance it built
@@ -986,22 +777,22 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
     thrown error that deserialize wraps in a SerializationException.
     Required-but-nullable fields are excluded so an explicit null is
     accepted for them; optional fields are never checked. }}
-{{#vendorExtensions.decided.hasNotedRequired}}
+{{#vendorExtensions.nodeView.requiredChecks}}
     {
-{{#vendorExtensions.decided.notedRequired}}
-{{^nullable}}
+{{#fieldRows}}
+{{#strictBlocks}}
       if (this.{{name}} == null) {
         throw new TypeError('{{name}} is required');
       }
-{{/nullable}}
-{{#nullable}}
+{{/strictBlocks}}
+{{#nullableBlocks}}
       if (this.{{name}} === undefined) {
         throw new TypeError('{{name}} is required');
       }
-{{/nullable}}
-{{/vendorExtensions.decided.notedRequired}}
+{{/nullableBlocks}}
+{{/fieldRows}}
     }
-{{/vendorExtensions.decided.hasNotedRequired}}
+{{/vendorExtensions.nodeView.requiredChecks}}
 {{! Gap S: strict primitive type checks. class-transformer is
     lenient and silently passes string-for-int / number-for-bool
     through. ObjectSerializer runs this method on the plainToInstance
@@ -1009,9 +800,7 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
     TypeError instead of corrupting the instance. The constructor never
     does: building a model by hand validates nothing (F316). }}
 {{#vars}}
-{{#vendorExtensions.decided}}
-{{#shape}}
-{{#int32}}
+{{#vendorExtensions.nodeView.int32Blocks}}
     if (this.{{name}} != null && typeof this.{{name}} !== 'number') {
       throw new TypeError(`{{name}} must be a number, got ${typeof this.{{name}}}`);
     }
@@ -1021,8 +810,8 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
     if (this.{{name}} != null && ((this.{{name}} as number) < -2147483648 || (this.{{name}} as number) > 2147483647)) {
       throw new TypeError(`{{name}} is outside the 32-bit integer range, got ${this.{{name}}}`);
     }
-{{/int32}}
-{{#int64}}
+{{/vendorExtensions.nodeView.int32Blocks}}
+{{#vendorExtensions.nodeView.int64Blocks}}
     if (this.{{name}} != null && typeof this.{{name}} !== 'bigint' && typeof this.{{name}} !== 'number') {
       throw new TypeError(`{{name}} must be a number, got ${typeof this.{{name}}}`);
     }
@@ -1032,16 +821,16 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
     if (typeof this.{{name}} === 'bigint' && (this.{{name}} < -(2n ** 63n) || this.{{name}} > 2n ** 63n - 1n)) {
       throw new TypeError(`{{name}} is outside the 64-bit integer range`);
     }
-{{/int64}}
-{{#unformattedInteger}}
+{{/vendorExtensions.nodeView.int64Blocks}}
+{{#vendorExtensions.nodeView.unformattedIntegerBlocks}}
     if (this.{{name}} != null && typeof this.{{name}} !== 'number') {
       throw new TypeError(`{{name}} must be a number, got ${typeof this.{{name}}}`);
     }
     if (this.{{name}} != null && typeof this.{{name}} === 'number' && !Number.isInteger(this.{{name}})) {
       throw new TypeError(`{{name}} must be an integer, got ${this.{{name}}}`);
     }
-{{/unformattedInteger}}
-{{#floating}}
+{{/vendorExtensions.nodeView.unformattedIntegerBlocks}}
+{{#vendorExtensions.nodeView.floatingBlocks}}
     if (this.{{name}} != null && typeof this.{{name}} !== 'number') {
       throw new TypeError(`{{name}} must be a number, got ${typeof this.{{name}}}`);
     }
@@ -1049,24 +838,25 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
     if (this.{{name}} != null && !Number.isFinite(this.{{name}})) {
       throw new TypeError(`{{name}} must be a finite number, got ${this.{{name}}}`);
     }
-{{/floating}}
-{{#decimalNumber}}
+{{/vendorExtensions.nodeView.floatingBlocks}}
+{{#vendorExtensions.nodeView.decimalNumberBlocks}}
     /* 2.5 — `type: number` (no numeric format, or `format: decimal`) is
      * decoded into a decimal.js Decimal from the number's exact text. */
     if (this.{{name}} != null && !Decimal.isDecimal(this.{{name}})) {
       throw new TypeError(`{{name}} must be a Decimal, got ${typeof this.{{name}}}`);
     }
-{{/decimalNumber}}
-{{#bool}}
+{{/vendorExtensions.nodeView.decimalNumberBlocks}}
+{{#vendorExtensions.nodeView.boolBlocks}}
     if (this.{{name}} != null && typeof this.{{name}} !== 'boolean') {
       throw new TypeError(`{{name}} must be a boolean, got ${typeof this.{{name}}}`);
     }
-{{/bool}}
-{{#text}}
+{{/vendorExtensions.nodeView.boolBlocks}}
+{{#vendorExtensions.nodeView.textBlocks}}
     if (this.{{name}} != null && typeof this.{{name}} !== 'string') {
       throw new TypeError(`{{name}} must be a string, got ${typeof this.{{name}}}`);
     }
-{{#uri}}
+{{/vendorExtensions.nodeView.textBlocks}}
+{{#vendorExtensions.nodeView.uriBlocks}}
     /* `format: uri` is an absolute RFC 3986 URI: a scheme, a colon, then no
      * whitespace or control characters. Any scheme is valid; a relative
      * reference or free text is not. The text is kept exactly as given. */
@@ -1077,27 +867,26 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
     ) {
       throw new TypeError(`{{name}} must be an absolute URI, got ${JSON.stringify(this.{{name}})}`);
     }
-{{/uri}}
-{{#ipv4}}
+{{/vendorExtensions.nodeView.uriBlocks}}
+{{#vendorExtensions.nodeView.ipv4Blocks}}
     /* `format: ipv4` stays the text as given, read strictly. */
     if (this.{{name}} != null && !isIpv4Address(this.{{name}})) {
       throw new TypeError(`{{name}} must be an IPv4 address, got ${JSON.stringify(this.{{name}})}`);
     }
-{{/ipv4}}
-{{#ipv6}}
+{{/vendorExtensions.nodeView.ipv4Blocks}}
+{{#vendorExtensions.nodeView.ipv6Blocks}}
     /* `format: ipv6` stays the text as given, read strictly. */
     if (this.{{name}} != null && !isIpv6Address(this.{{name}})) {
       throw new TypeError(`{{name}} must be an IPv6 address, got ${JSON.stringify(this.{{name}})}`);
     }
-{{/ipv6}}
-{{/text}}
-{{#decimalString}}
+{{/vendorExtensions.nodeView.ipv6Blocks}}
+{{#vendorExtensions.nodeView.decimalStringBlocks}}
     /* A `type: string` decimal is decoded into a decimal.js Decimal. */
     if (this.{{name}} != null && !Decimal.isDecimal(this.{{name}})) {
       throw new TypeError(`{{name}} must be a Decimal, got ${typeof this.{{name}}}`);
     }
-{{/decimalString}}
-{{#bytes}}
+{{/vendorExtensions.nodeView.decimalStringBlocks}}
+{{#vendorExtensions.nodeView.bytesBlocks}}
     /**
      * 2.1 — format: byte. The wire form is base64; the model field is a
      * Uint8Array. Lives outside the isString block because typeMapping
@@ -1108,8 +897,8 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
     } else if (this.{{name}} != null && !(this.{{name}} instanceof Uint8Array)) {
       throw new TypeError(`{{name}} must be a Uint8Array or base64 string, got ${typeof this.{{name}}}`);
     }
-{{/bytes}}
-{{#uuid}}
+{{/vendorExtensions.nodeView.bytesBlocks}}
+{{#vendorExtensions.nodeView.uuidBlocks}}
     /**
      * 2.2 — `format: uuid`. Branded string; validate the canonical
      * 8-4-4-4-12 hex shape at construction. Re-uses the regex bundled with
@@ -1125,8 +914,8 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
       /* Input is case-insensitive; the canonical form is lowercase. */
       Object.assign(this, { {{name}}: (this.{{name}} as unknown as string).toLowerCase() });
     }
-{{/uuid}}
-{{#time}}
+{{/vendorExtensions.nodeView.uuidBlocks}}
+{{#vendorExtensions.nodeView.timeBlocks}}
     /**
      * 4.8 — `format: time`. Accept a string (parsed via
      * Temporal.PlainTime.from, which throws RangeError on bad input) or
@@ -1141,8 +930,8 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
         throw new TypeError(`{{name}} must be a Temporal.PlainTime or ISO time string, got ${typeof this.{{name}}}`);
       }
     }
-{{/time}}
-{{#duration}}
+{{/vendorExtensions.nodeView.timeBlocks}}
+{{#vendorExtensions.nodeView.durationBlocks}}
     /**
      * 4.8 — `format: duration` (google.protobuf.Duration). Accept a
      * protobuf-JSON string ("3600s", parsed via durationFromProtoJson,
@@ -1156,24 +945,25 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
         throw new TypeError(`{{name}} must be a Temporal.Duration or protobuf-JSON duration string, got ${typeof this.{{name}}}`);
       }
     }
-{{/duration}}
-{{#list}}
+{{/vendorExtensions.nodeView.durationBlocks}}
+{{#vendorExtensions.nodeView.listBlocks}}
     if (this.{{name}} != null && !Array.isArray(this.{{name}}) && !((this.{{name}} as unknown) instanceof Set)) {
       throw new TypeError(`{{name}} must be an array, got ${typeof this.{{name}}}`);
     }
-{{#item.ipv4}}
+{{/vendorExtensions.nodeView.listBlocks}}
+{{#vendorExtensions.nodeView.ipv4ItemBlocks}}
     /* Each `format: ipv4` element stays the text as given, read strictly. */
     if (this.{{name}} != null && [...this.{{name}}].some((item) => typeof item !== 'string' || !isIpv4Address(item))) {
       throw new TypeError(`{{name}} must hold IPv4 addresses, got ${JSON.stringify([...this.{{name}}])}`);
     }
-{{/item.ipv4}}
-{{#item.ipv6}}
+{{/vendorExtensions.nodeView.ipv4ItemBlocks}}
+{{#vendorExtensions.nodeView.ipv6ItemBlocks}}
     /* Each `format: ipv6` element stays the text as given, read strictly. */
     if (this.{{name}} != null && [...this.{{name}}].some((item) => typeof item !== 'string' || !isIpv6Address(item))) {
       throw new TypeError(`{{name}} must hold IPv6 addresses, got ${JSON.stringify([...this.{{name}}])}`);
     }
-{{/item.ipv6}}
-{{#item.bytes}}
+{{/vendorExtensions.nodeView.ipv6ItemBlocks}}
+{{#vendorExtensions.nodeView.bytesItemBlocks}}
     /**
      * 2.1 — array of `format: byte`. The wire form is base64 per element;
      * the model field is Array<Uint8Array>. The @Transform decorator handles
@@ -1196,8 +986,8 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
       });
       Object.assign(this, { {{name}}: decoded });
     }
-{{/item.bytes}}
-{{#unique}}
+{{/vendorExtensions.nodeView.bytesItemBlocks}}
+{{#vendorExtensions.nodeView.uniqueBlocks}}
     /**
      * uniqueItems: the declared field type is Set<T>, but deserialization
      * (plainToInstance) and hand-construction both deliver a plain Array —
@@ -1210,118 +1000,74 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
     if (this.{{name}} != null && Array.isArray(this.{{name}})) {
       Object.assign(this, { {{name}}: new Set(this.{{name}} as unknown as unknown[]) });
     }
-{{/unique}}
-{{/list}}
-{{#object}}
+{{/vendorExtensions.nodeView.uniqueBlocks}}
+{{#vendorExtensions.nodeView.objectBlocks}}
     if (this.{{name}} != null && (typeof this.{{name}} !== 'object' || Array.isArray(this.{{name}}))) {
       throw new TypeError(`{{name}} must be an object, got ${Array.isArray(this.{{name}}) ? 'array' : typeof this.{{name}}}`);
     }
-{{/object}}
-{{#map}}
-{{#item.object}}
+{{/vendorExtensions.nodeView.objectBlocks}}
+{{#vendorExtensions.nodeView.mapDecoders}}
     /**
      * 4.6 — Map-of-Model deep deserialise. When a field is typed
-     * `Record<string, {{item.refName}}>`, the wire
+     * `Record<string, {{refName}}>`, the wire
      * payload arrives as a plain JSON object whose values are bag-of-keys, not
-     * `{{item.refName}}` instances. Walk each entry
+     * `{{refName}}` instances. Walk each entry
      * and build each as a model instance (the nested decode check then
      * validates it) so the resulting record actually contains typed model
      * instances.
      */
     if (this.{{name}} != null && typeof this.{{name}} === 'object' && !Array.isArray(this.{{name}})) {
       const __raw_{{name}} = this.{{name}} as unknown as Record<string, unknown>;
-      const __out_{{name}}: Record<string, {{item.refName}}> = {};
+      const __out_{{name}}: Record<string, {{refName}}> = {};
       for (const __k of Object.keys(__raw_{{name}})) {
         const __v = __raw_{{name}}[__k];
-{{#item.object}}
-        if (__v instanceof {{item.refName}}) {
+{{#objectBlocks}}
+        if (__v instanceof {{refName}}) {
           __out_{{name}}[__k] = __v;
         } else if (__v != null && typeof __v === 'object') {
-          __out_{{name}}[__k] = new {{item.refName}}(__v as Partial<{{item.refName}}>);
+          __out_{{name}}[__k] = new {{refName}}(__v as Partial<{{refName}}>);
         }
-{{/item.object}}
-{{#item.union}}
+{{/objectBlocks}}
+{{#unionBlocks}}
         /* A union value is a scalar, an array or an object, so it goes through the union decoder. */
         if (__v != null) {
-          __out_{{name}}[__k] = {{#item.unionAlias}}ObjectSerializer.deserializeUnionField(__raw_{{name}}, __k, [{{#item.variantTypes}}'{{{.}}}'{{^-last}}, {{/-last}}{{/item.variantTypes}}]) as {{item.refName}}{{/item.unionAlias}}{{^item.unionAlias}}ObjectSerializer.deserialize(__v, {{item.refName}}) as {{item.refName}}{{/item.unionAlias}};
+          __out_{{name}}[__k] = {{#aliasDecoders}}ObjectSerializer.deserializeUnionField(__raw_{{name}}, __k, [{{#variants}}'{{{item}}}'{{separator}}{{/variants}}]) as {{refName}}{{/aliasDecoders}}{{#classDecoderBlocks}}ObjectSerializer.deserialize(__v, {{refName}}) as {{refName}}{{/classDecoderBlocks}};
         }
-{{/item.union}}
+{{/unionBlocks}}
       }
       Object.assign(this, { {{name}}: __out_{{name}} });
     }
-{{/item.object}}
-{{#item.union}}
-    /**
-     * 4.6 — Map-of-Model deep deserialise. When a field is typed
-     * `Record<string, {{item.refName}}>`, the wire
-     * payload arrives as a plain JSON object whose values are bag-of-keys, not
-     * `{{item.refName}}` instances. Walk each entry
-     * and build each as a model instance (the nested decode check then
-     * validates it) so the resulting record actually contains typed model
-     * instances.
-     */
-    if (this.{{name}} != null && typeof this.{{name}} === 'object' && !Array.isArray(this.{{name}})) {
-      const __raw_{{name}} = this.{{name}} as unknown as Record<string, unknown>;
-      const __out_{{name}}: Record<string, {{item.refName}}> = {};
-      for (const __k of Object.keys(__raw_{{name}})) {
-        const __v = __raw_{{name}}[__k];
-{{#item.object}}
-        if (__v instanceof {{item.refName}}) {
-          __out_{{name}}[__k] = __v;
-        } else if (__v != null && typeof __v === 'object') {
-          __out_{{name}}[__k] = new {{item.refName}}(__v as Partial<{{item.refName}}>);
-        }
-{{/item.object}}
-{{#item.union}}
-        /* A union value is a scalar, an array or an object, so it goes through the union decoder. */
-        if (__v != null) {
-          __out_{{name}}[__k] = {{#item.unionAlias}}ObjectSerializer.deserializeUnionField(__raw_{{name}}, __k, [{{#item.variantTypes}}'{{{.}}}'{{^-last}}, {{/-last}}{{/item.variantTypes}}]) as {{item.refName}}{{/item.unionAlias}}{{^item.unionAlias}}ObjectSerializer.deserialize(__v, {{item.refName}}) as {{item.refName}}{{/item.unionAlias}};
-        }
-{{/item.union}}
-      }
-      Object.assign(this, { {{name}}: __out_{{name}} });
-    }
-{{/item.union}}
-{{/map}}
-{{/shape}}
-{{/vendorExtensions.decided}}
+{{/vendorExtensions.nodeView.mapDecoders}}
 {{/vars}}
 {{#vars}}
-{{#vendorExtensions.decided}}
-{{#shape}}
-{{#dateTime}}
+{{#vendorExtensions.nodeView.dateTimeBlocks}}
     /* `format: date-time`: an unparseable wire value becomes an Invalid Date
      * rather than an error, so reject it here. */
     if (this.{{name}} != null && (!(this.{{name}} instanceof Date) || Number.isNaN(this.{{name}}.getTime()))) {
       throw new TypeError(`{{name}} must be a valid Date, got ${String(this.{{name}})}`);
     }
-{{/dateTime}}
-{{#date}}
+{{/vendorExtensions.nodeView.dateTimeBlocks}}
+{{#vendorExtensions.nodeView.dateBlocks}}
     /* `format: date` is a plain YYYY-MM-DD string, kept exactly as it came: it
      * must be a real calendar day. A Date is accepted and read as its UTC date. */
     if (this.{{name}} != null) {
       Object.assign(this, { {{name}}: plainDate(this.{{name}}, '{{name}}') });
     }
-{{/date}}
-{{/shape}}
-{{/vendorExtensions.decided}}
+{{/vendorExtensions.nodeView.dateBlocks}}
 {{/vars}}
 {{! Container element types: a string where an array belongs, or a number in an array of models,
     must not decode silently. Elements with a declared format are left to their own handling, and
     nested containers are skipped. }}
 {{#vars}}
-{{#vendorExtensions.decided}}
-{{#shape}}
-{{#list}}
-{{#item.date}}
+{{#vendorExtensions.nodeView.dateItemBlocks}}
     if (this.{{name}} != null) {
       const dates = Array.from(this.{{name}} as Iterable<unknown>, (__e) =>
         __e == null ? __e : plainDate(__e, '{{name}} element')
       );
       Object.assign(this, { {{name}}: (this.{{name}} as unknown) instanceof Set ? new Set(dates) : dates });
     }
-{{/item.date}}
-{{#item.object}}
+{{/vendorExtensions.nodeView.dateItemBlocks}}
+{{#vendorExtensions.nodeView.objectItemBlocks}}
     if (this.{{name}} != null) {
       for (const __e of this.{{name}} as Iterable<unknown>) {
         if (__e != null && (typeof __e !== 'object' || Array.isArray(__e))) {
@@ -1329,8 +1075,8 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
         }
       }
     }
-{{/item.object}}
-{{#item.plainText}}
+{{/vendorExtensions.nodeView.objectItemBlocks}}
+{{#vendorExtensions.nodeView.textItemBlocks}}
     if (this.{{name}} != null) {
       for (const __e of this.{{name}} as Iterable<unknown>) {
         if (__e != null && typeof __e !== 'string') {
@@ -1338,44 +1084,35 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
         }
       }
     }
-{{/item.plainText}}
-{{/list}}
-{{/shape}}
-{{/vendorExtensions.decided}}
+{{/vendorExtensions.nodeView.textItemBlocks}}
 {{/vars}}
 {{! Enum membership: without it an out-of-range wire value would be kept as a fake enum member. }}
 {{#vars}}
-{{#vendorExtensions.decided}}
-{{#shape}}
-{{#enumeration}}
+{{#vendorExtensions.nodeView.enumRefs}}
     if (this.{{name}} != null) {
       {{! Enums are const objects (no numeric reverse mapping), so Object.values() yields exactly the wire values. }}
-      const {{name}}Values = Object.values({{refName}});
+      const {{name}}Values = Object.values({{.}});
       if (!({{name}}Values as readonly unknown[]).includes(this.{{name}})) {
         throw new TypeError(
-          `Unknown enum value for {{name}} ({{refName}}): ${JSON.stringify(this.{{name}})}. ` +
+          `Unknown enum value for {{name}} ({{.}}): ${JSON.stringify(this.{{name}})}. ` +
             `Expected one of [${ {{name}}Values.map((v) => JSON.stringify(v)).join(', ')}].`
         );
       }
     }
-{{/enumeration}}
-{{#list}}
-{{#item.enumeration}}
+{{/vendorExtensions.nodeView.enumRefs}}
+{{#vendorExtensions.nodeView.enumItemRefs}}
     if (this.{{name}} != null) {
-      const {{name}}Values = Object.values({{item.refName}});
+      const {{name}}Values = Object.values({{.}});
       for (const __v of this.{{name}} as Iterable<unknown>) {
         if (__v != null && !({{name}}Values as readonly unknown[]).includes(__v)) {
           throw new TypeError(
-            `Unknown enum value for {{name}} ({{item.refName}}): ${JSON.stringify(__v)}. ` +
+            `Unknown enum value for {{name}} ({{.}}): ${JSON.stringify(__v)}. ` +
               `Expected one of [${ {{name}}Values.map((v) => JSON.stringify(v)).join(', ')}].`
           );
         }
       }
     }
-{{/item.enumeration}}
-{{/list}}
-{{/shape}}
-{{/vendorExtensions.decided}}
+{{/vendorExtensions.nodeView.enumItemRefs}}
 {{/vars}}
   
   }
@@ -1391,16 +1128,16 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
    */
   with(patch: Partial<{{classname}}>): {{classname}} {
     const copy = new {{classname}}({ ...this, ...patch });
-{{#vendorExtensions.decided.openProperties}}
+{{#vendorExtensions.nodeView.openBlocks}}
     const held = {{classname}}.__additionalPropertiesKeyOf(this);
     if (held !== undefined && !Object.prototype.hasOwnProperty.call(patch, 'additionalProperties')) {
       {{classname}}.__holdAdditionalPropertiesKey(copy, held.value);
     }
-{{/vendorExtensions.decided.openProperties}}
+{{/vendorExtensions.nodeView.openBlocks}}
     return copy;
   }
 
-{{#vendorExtensions.decided.hasPassword}}
+{{#vendorExtensions.nodeView.passwordTables}}
   /**
    * String form for `util.inspect` and `console.log`: every `format: password`
    * field prints as `***`. The field and the JSON sent on the wire keep the
@@ -1412,20 +1149,18 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
     inspect: (value: unknown, options?: Record<string, unknown>) => string
   ): string {
     const masked: Record<string, unknown> = { ...(this as unknown as Record<string, unknown>) };
-{{#vars}}
-{{#vendorExtensions.decided.shape.password}}
-    if (masked['{{#vendorExtensions.decided}}{{name}}{{/vendorExtensions.decided}}{{^vendorExtensions.decided}}{{name}}{{/vendorExtensions.decided}}'] != null) {
-      masked['{{#vendorExtensions.decided}}{{name}}{{/vendorExtensions.decided}}{{^vendorExtensions.decided}}{{name}}{{/vendorExtensions.decided}}'] = '***';
+{{#names}}
+    if (masked['{{.}}'] != null) {
+      masked['{{.}}'] = '***';
     }
-{{/vendorExtensions.decided.shape.password}}
-{{/vars}}
+{{/names}}
     return `{{classname}} ${inspect(masked, options)}`;
   }
 
-{{/vendorExtensions.decided.hasPassword}}
+{{/vendorExtensions.nodeView.passwordTables}}
   /**
-   * Value-equality across all declared fields{{#vendorExtensions.decided.openProperties}} (including the
-   * additionalProperties index keys){{/vendorExtensions.decided.openProperties}}. Two instances are equal when
+   * Value-equality across all declared fields{{#vendorExtensions.nodeView.openBlocks}} (including the
+   * additionalProperties index keys){{/vendorExtensions.nodeView.openBlocks}}. Two instances are equal when
    * every field deep-equals the other's. Arrays, plain objects, Sets, Maps,
    * Uint8Arrays and Date values are compared structurally; nested model fields
    * fall through to their own {@link equals} when present, otherwise to a
@@ -1439,19 +1174,19 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
     if (!(other instanceof {{classname}})) {
       return false;
     }
-{{#vendorExtensions.decided.parent}}
+{{#vendorExtensions.nodeView.parentNames}}
     if (!super.equals(other)) {
       return false;
     }
-{{/vendorExtensions.decided.parent}}
+{{/vendorExtensions.nodeView.parentNames}}
 {{#vars}}
-    if (!{{classname}}.__deepEquals(this.{{#vendorExtensions.decided}}{{name}}{{/vendorExtensions.decided}}{{^vendorExtensions.decided}}{{name}}{{/vendorExtensions.decided}}, (other as {{classname}}).{{#vendorExtensions.decided}}{{name}}{{/vendorExtensions.decided}}{{^vendorExtensions.decided}}{{name}}{{/vendorExtensions.decided}}{{#vendorExtensions.decided.shape.decimal}}, true{{/vendorExtensions.decided.shape.decimal}}{{#vendorExtensions.decided.shape.list}}{{#vendorExtensions.decided.shape.item.decimalNumber}}, true{{/vendorExtensions.decided.shape.item.decimalNumber}}{{/vendorExtensions.decided.shape.list}})) {
+    if (!{{classname}}.__deepEquals(this.{{name}}, (other as {{classname}}).{{name}}{{#vendorExtensions.nodeView.decimalEqualityArguments}}, true{{/vendorExtensions.nodeView.decimalEqualityArguments}})) {
       return false;
     }
 {{/vars}}
-{{#vendorExtensions.decided.openProperties}}
+{{#vendorExtensions.nodeView.openBlocks}}
     {
-      const declared = new Set<string>([{{#vars}}'{{#vendorExtensions.decided}}{{name}}{{/vendorExtensions.decided}}{{^vendorExtensions.decided}}{{name}}{{/vendorExtensions.decided}}'{{^-last}}, {{/-last}}{{/vars}}]);
+      const declared = new Set<string>([{{#vendorExtensions.nodeView.nameItems}}'{{item}}'{{separator}}{{/vendorExtensions.nodeView.nameItems}}]);
       const selfRec = this as unknown as Record<string, unknown>;
       const otherRec = other as unknown as Record<string, unknown>;
       const selfKeys = Object.keys(selfRec).filter((k) => !declared.has(k));
@@ -1476,7 +1211,7 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
         return false;
       }
     }
-{{/vendorExtensions.decided.openProperties}}
+{{/vendorExtensions.nodeView.openBlocks}}
     return true;
   }
 
@@ -1556,13 +1291,10 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
 }
 {{#vars}}
 
-{{#vendorExtensions.decidedEnum}}
+{{#vendorExtensions.nodeView.enumDeclarations}}
 {{>decided_enum}}
-{{/vendorExtensions.decidedEnum}}
+{{/vendorExtensions.nodeView.enumDeclarations}}
 {{/vars}}
-{{/vendorExtensions.decided.positional}}
-{{/vendorExtensions.decided.inclusiveUnion}}
-{{/vendorExtensions.decided.exclusiveUnion}}
-{{/vendorExtensions.decided.enumeration}}
+{{/vendorExtensions.nodeView.classBlocks}}
 {{/model}}
 {{/models}}

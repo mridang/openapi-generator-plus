@@ -1,4 +1,4 @@
-{{#generateTests}}
+{{#elixirView.tests}}
 defmodule {{moduleName}}.SchemeAuthenticatorTest do
   use ExUnit.Case, async: false
 
@@ -7,19 +7,19 @@ defmodule {{moduleName}}.SchemeAuthenticatorTest do
   # The authenticator of each security scheme and, for each credential it takes,
   # the argument name and the environment variable it falls back to.
   @schemes [
-{{#decided.clientPerSchemeAuthEntries}}
-    { {{{module}}}, [{{#credentials}}{"{{name}}", "{{envName}}"}{{^-last}}, {{/-last}}{{/credentials}}] }{{^-last}},{{/-last}}
-{{/decided.clientPerSchemeAuthEntries}}
+{{#ex.schemeEntries}}
+    { {{{module}}}, [{{#exCredentials}}{"{{name}}", "{{envName}}"}{{spacedComma}}{{/exCredentials}}] }{{comma}}
+{{/ex.schemeEntries}}
   ]
 
   # The modules of the schemes that send HTTP Basic credentials; a Digest scheme also takes a
   # username and a password but answers a challenge instead.
   Module.register_attribute(__MODULE__, :basic_modules, accumulate: true)
-{{#decided.clientPerSchemeAuthEntries}}
-{{#isBasic}}
+{{#ex.schemeEntries}}
+{{#exBasics}}
   @basic_modules {{{module}}}
-{{/isBasic}}
-{{/decided.clientPerSchemeAuthEntries}}
+{{/exBasics}}
+{{/ex.schemeEntries}}
 
   # The basic schemes are the Basic ones whose credentials are a username and a password.
   @basic_schemes for {module, [{"username", user_env}, {"password", pass_env}]} <- @schemes,
@@ -59,7 +59,7 @@ defmodule {{moduleName}}.SchemeAuthenticatorTest do
     end
   end
 
-{{#decided.clientHasOpenIdConnect}}
+{{#ex.openIdConnect}}
   # Records the URL a discovery request is sent to, and answers with a valid document.
   defmodule DiscoveryRecorder do
     defstruct []
@@ -98,7 +98,7 @@ defmodule {{moduleName}}.SchemeAuthenticatorTest do
       end
     end
   end
-{{/decided.clientHasOpenIdConnect}}
+{{/ex.openIdConnect}}
 
   # Runs the body once per scheme with a clean environment; the scheme is named in any failure.
   defp each_scheme(fun) do
@@ -213,9 +213,9 @@ defmodule {{moduleName}}.SchemeAuthenticatorTest do
   @tag bhv: "misc073"
   test "the client provides a generated wrapper class for every security scheme the spec declares" do
     for module <- [
-{{#decided.clientPerSchemeAuthEntries}}
-          {{{module}}}{{^-last}},{{/-last}}
-{{/decided.clientPerSchemeAuthEntries}}
+{{#ex.schemeEntries}}
+          {{{module}}}{{comma}}
+{{/ex.schemeEntries}}
         ] do
       assert Code.ensure_loaded?(module)
     end
@@ -251,15 +251,15 @@ defmodule {{moduleName}}.SchemeAuthenticatorTest do
     assert_empty_variables_are_named({{moduleName}}.Auth.OAuth.SsoAuthAuthenticator)
   end
 
-{{#decided.clientPerSchemeAuthEntries}}
-{{#metadataUrlTest}}
+{{#ex.schemeEntries}}
+{{#exMetadataUrlTests}}
   @tag bhv: "authscheme700"
   test "a scheme that declares a metadata URL exposes it as a constant on its wrapper" do
     assert {{{module}}}.metadata_url() == {{{metadataUrlLiteral}}}
   end
 
-{{/metadataUrlTest}}
-{{/decided.clientPerSchemeAuthEntries}}
+{{/exMetadataUrlTests}}
+{{/ex.schemeEntries}}
   describe "generated basic scheme wrappers" do
     @tag bhv: "authbasic019"
     test "generated basic scheme wrappers emit the same Basic header as the base authenticator" do
@@ -309,4 +309,4 @@ defmodule {{moduleName}}.SchemeAuthenticatorTest do
     end
   end
 end
-{{/generateTests}}
+{{/elixirView.tests}}

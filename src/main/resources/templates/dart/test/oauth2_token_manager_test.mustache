@@ -1,5 +1,5 @@
 {{>api_info}}
-{{#generateTests}}
+{{#dartTests}}
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -60,7 +60,7 @@ class _FakeApiClient implements ApiClient, ClockedApiClient {
   }
 }
 
-{{#decided.clientHasOAuth2DeviceAuthorization}}
+{{#dartDeviceFlow}}
 /// A device authenticator whose pauses are recorded and move a fake
 /// monotonic clock instead of waiting.
 class _InstantDeviceAuthenticator extends OAuth2DeviceAuthorizationAuthenticator {
@@ -105,7 +105,7 @@ class _InstantDeviceScheme extends {{className}} {
 }
 {{/deviceSchemes}}
 
-{{/decided.clientHasOAuth2DeviceAuthorization}}
+{{/dartDeviceFlow}}
 /// Slow fake that waits on a completer before responding, so that tests
 /// can stack multiple concurrent callers against an in-flight request.
 class _GatedApiClient implements ApiClient {
@@ -1277,7 +1277,7 @@ void main() {
     });
 
   });
-{{#decided.clientHasOAuth2DeviceAuthorization}}
+{{#dartDeviceFlow}}
 
   group('OAuth2DeviceAuthorizationAuthenticator', () {
     test('the device authorization request posts the client id and space separated scopes', tags: ['authoauthtwodevice700'], () async {
@@ -1430,6 +1430,6 @@ void main() {
     });
 {{/deviceSchemes}}
   });
-{{/decided.clientHasOAuth2DeviceAuthorization}}
+{{/dartDeviceFlow}}
 }
-{{/generateTests}}
+{{/dartTests}}

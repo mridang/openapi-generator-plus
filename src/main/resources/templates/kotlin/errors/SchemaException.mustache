@@ -8,11 +8,11 @@ import {{modelPackage}}.{{schemaName}}
 
 /**
  * Exception for a response whose body is a [{{schemaName}}], declared under HTTP
- * {{#statuses}}{{.}}{{^-last}}, {{/-last}}{{/statuses}}.
+ * {{#ktStatuses}}{{separator}}{{status}}{{/ktStatuses}}.
  *
-{{#parentIsFamily}}
+{{#ktFamilies}}
  * @param statusCode the HTTP status code of the response
-{{/parentIsFamily}}
+{{/ktFamilies}}
  * @param message the error message
  * @param responseHeaders the HTTP response headers, if available
  * @param responseBody the raw HTTP response body, if available
@@ -22,9 +22,9 @@ import {{modelPackage}}.{{schemaName}}
  * @param requestPath the path of the request that failed, without its query string, if known
  */
 open class {{className}}(
-{{#parentIsFamily}}
+{{#ktFamilies}}
     statusCode: Int,
-{{/parentIsFamily}}
+{{/ktFamilies}}
     message: String = "",
     responseHeaders: ResponseHeaders? = null,
     responseBody: String? = null,
@@ -32,7 +32,7 @@ open class {{className}}(
     cause: Throwable? = null,
     requestMethod: String? = null,
     requestPath: String? = null
-) : {{parentClassName}}({{#parentIsFamily}}statusCode, {{/parentIsFamily}}message, responseHeaders, responseBody, errorBody, cause, requestMethod, requestPath) {
+) : {{parentClassName}}({{#ktFamilies}}statusCode, {{/ktFamilies}}message, responseHeaders, responseBody, errorBody, cause, requestMethod, requestPath) {
     /** The response body decoded as [{{schemaName}}], or null if it is not available. */
     override val errorBody: {{schemaName}}?
         get() = super.errorBody as {{schemaName}}?
@@ -68,9 +68,9 @@ open class {{className}}(
                     ObjectSerializer().deserialize<{{schemaName}}>(responseBody)
                         ?: throw SerializationException("Error body is empty")
                 {{className}}(
-{{#parentIsFamily}}
+{{#ktFamilies}}
                     statusCode,
-{{/parentIsFamily}}
+{{/ktFamilies}}
                     message,
                     responseHeaders,
                     responseBody,

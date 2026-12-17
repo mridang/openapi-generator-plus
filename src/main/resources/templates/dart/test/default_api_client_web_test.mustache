@@ -1,5 +1,5 @@
 {{>api_info}}
-{{#generateTests}}
+{{#dartTests}}
 /* Runs only in a browser (`dart test -p chrome`). The VM run of this suite
  * skips it, because the browser transport is the one under test here. */
 @TestOn('browser')
@@ -31,4 +31,4 @@ void main() {
     });
   });
 }
-{{/generateTests}}
+{{/dartTests}}

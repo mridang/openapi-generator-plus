@@ -1,12 +1,12 @@
-{{#pathParams}}
-     * @param {{paramName}} {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+{{#vendorExtensions.javaOp.pathParameterDocs}}
+     * @param {{paramName}} {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}{{#deprecatedMarks}} (deprecated){{/deprecatedMarks}}
 {{#vendorExtensions.pluralExamples}}
-     *     Example — {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}: {{#lambda.javadocCode}}{{{value}}}{{/lambda.javadocCode}}
+     *     Example — {{{decidedDoc.docSummary}}}: {{{decidedDoc.docValue}}}
 {{/vendorExtensions.pluralExamples}}
-{{/pathParams}}
-{{#vendorExtensions.decidedCall.callBody}}
-     * @param {{paramName}} {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+{{/vendorExtensions.javaOp.pathParameterDocs}}
+{{#vendorExtensions.javaOp.bodyParameterDocs}}
+     * @param {{paramName}} {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}{{#deprecatedMarks}} (deprecated){{/deprecatedMarks}}
 {{#vendorExtensions.pluralExamples}}
-     *     Example — {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}: {{#lambda.javadocCode}}{{{value}}}{{/lambda.javadocCode}}
+     *     Example — {{{decidedDoc.docSummary}}}: {{{decidedDoc.docValue}}}
 {{/vendorExtensions.pluralExamples}}
-{{/vendorExtensions.decidedCall.callBody}}
+{{/vendorExtensions.javaOp.bodyParameterDocs}}

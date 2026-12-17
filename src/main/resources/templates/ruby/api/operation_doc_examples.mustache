@@ -1,16 +1,16 @@
-{{#vendorExtensions.op.hasOperationExamples}}
+{{#vendorExtensions.rubyOp.exampleBreaks}}
       #
-{{/vendorExtensions.op.hasOperationExamples}}
-{{#vendorExtensions.decidedCall.callExamples}}
-      # {{#lambda.rubyComment}}{{{heading}}}{{/lambda.rubyComment}} example: {{#lambda.rubyComment}}{{{summary}}}{{/lambda.rubyComment}}
-{{#hasDescription}}
-      # {{#lambda.rubyComment}}{{{description}}}{{/lambda.rubyComment}}
-{{/hasDescription}}
-      # {{#lambda.rubyComment}}{{{value}}}{{/lambda.rubyComment}}
-{{/vendorExtensions.decidedCall.callExamples}}
-{{#vendorExtensions.op.hasExposedExtensions}}
+{{/vendorExtensions.rubyOp.exampleBreaks}}
+{{#vendorExtensions.rubyOp.examples}}
+      # {{{heading}}} example: {{{summary}}}
+{{#descriptions}}
+      # {{{.}}}
+{{/descriptions}}
+      # {{{value}}}
+{{/vendorExtensions.rubyOp.examples}}
+{{#vendorExtensions.rubyOp.extensionBreaks}}
       #
-{{/vendorExtensions.op.hasExposedExtensions}}
-{{#vendorExtensions.decidedCall.callExposedExtensions}}
-      # Extension {{#lambda.rubyComment}}{{{name}}}{{/lambda.rubyComment}}: {{#lambda.rubyComment}}{{{value}}}{{/lambda.rubyComment}}
-{{/vendorExtensions.decidedCall.callExposedExtensions}}
+{{/vendorExtensions.rubyOp.extensionBreaks}}
+{{#vendorExtensions.rubyOp.extensions}}
+      # Extension {{{name}}}: {{{value}}}
+{{/vendorExtensions.rubyOp.extensions}}

@@ -3719,11 +3719,9 @@ test('every model round-trips random schema-valid values through JSON', function
     assert(is_string($document));
     $schemas = roundTripSchema(json_decode($document, true, 512, JSON_THROW_ON_ERROR));
     $models = [
-{{#roundTripModels}}
-{{^model.vendorExtensions.isTuple}}
-        '{{classname}}' => \{{invokerPackage}}\Models\{{classname}}::class,
-{{/model.vendorExtensions.isTuple}}
-{{/roundTripModels}}
+{{#phpSupport.roundTripClasses}}
+        '{{.}}' => \{{invokerPackage}}\Models\{{.}}::class,
+{{/phpSupport.roundTripClasses}}
     ];
     foreach ($models as $name => $class) {
         $faker = \Faker\Factory::create();

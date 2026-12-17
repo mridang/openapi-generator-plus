@@ -1,4 +1,4 @@
-{{#generateTests}}
+{{#elixirView.tests}}
 defmodule {{moduleName}}.CallHookTest do
   use ExUnit.Case, async: true
 
@@ -81,4 +81,4 @@ defmodule {{moduleName}}.CallHookTest do
     assert {%{}, nil} = {{moduleName}}.CallHook.start_one(chained, info(), %{})
   end
 end
-{{/generateTests}}
+{{/elixirView.tests}}

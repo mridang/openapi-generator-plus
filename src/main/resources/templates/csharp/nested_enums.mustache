@@ -1,18 +1,18 @@
-{{#vendorExtensions.decided.nestedEnums}}
-    {{#integerEnum}}{{>nested_integer_enum}}{{/integerEnum}}{{^integerEnum}}
+{{#vendorExtensions.cs.nestedEnums}}
+    {{#integers}}{{>nested_integer_enum}}{{/integers}}{{#texts}}
     [JsonConverter(typeof({{typeName}}Converter))]
     public enum {{typeName}}
     {
         {{#members}}
-        {{#doc}}
+        {{#docTexts}}
         /// <summary>
-        /// {{#lambda.escapeXml}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.escapeXml}}
+        /// {{{open}}}{{{first}}}{{{close}}}
         /// </summary>
-        {{/doc}}
+        {{/docTexts}}
         {{name}},
-{{^-last}}
+{{#separators}}
 
-{{/-last}}
+{{/separators}}
         {{/members}}
     }
 
@@ -47,5 +47,5 @@
         }
     }
 
-    {{/integerEnum}}
-{{/vendorExtensions.decided.nestedEnums}}
+    {{/texts}}
+{{/vendorExtensions.cs.nestedEnums}}

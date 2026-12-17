@@ -1,4 +1,4 @@
-{{#generateTests}}
+{{#elixirView.tests}}
 defmodule {{moduleName}}.ApiResultTest do
   use ExUnit.Case, async: true
 
@@ -84,4 +84,4 @@ defmodule {{moduleName}}.ApiResultTest do
   end
 
 end
-{{/generateTests}}
+{{/elixirView.tests}}

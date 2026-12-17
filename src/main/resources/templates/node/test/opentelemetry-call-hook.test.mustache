@@ -284,12 +284,12 @@ describe('OpenTelemetryCallHook', () => {
 
     const scopes = (await points()).map((point) => [point.scope, point.version]);
     expect(scopes).toEqual([
-      [{{#lambda.tsString}}{{{npmName}}}{{/lambda.tsString}}, {{#lambda.tsString}}{{{packageVersion}}}{{/lambda.tsString}}],
-      [{{#lambda.tsString}}{{{npmName}}}{{/lambda.tsString}}, {{#lambda.tsString}}{{{packageVersion}}}{{/lambda.tsString}}]
+      [{{{npmNameLiteral}}}, {{{packageVersionLiteral}}}],
+      [{{{npmNameLiteral}}}, {{{packageVersionLiteral}}}]
     ]);
     const span = exporter.getFinishedSpans()[0] as ReadableSpan;
-    expect(span.instrumentationScope.name).toBe({{#lambda.tsString}}{{{npmName}}}{{/lambda.tsString}});
-    expect(span.instrumentationScope.version).toBe({{#lambda.tsString}}{{{packageVersion}}}{{/lambda.tsString}});
+    expect(span.instrumentationScope.name).toBe({{{npmNameLiteral}}});
+    expect(span.instrumentationScope.version).toBe({{{packageVersionLiteral}}});
   });
 
   // bhv: telemetry011

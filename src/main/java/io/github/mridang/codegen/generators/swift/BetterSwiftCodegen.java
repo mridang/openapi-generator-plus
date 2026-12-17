@@ -12,6 +12,7 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.generators.operation.DecidedOptions;
 import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
+import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
@@ -29,6 +30,7 @@ import java.util.Optional;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.UnaryOperator;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
@@ -36,11 +38,14 @@ import org.openapitools.codegen.CliOption;
 import org.openapitools.codegen.CodegenConstants;
 import io.github.mridang.codegen.generators.operation.DecidedPagination;
 import io.github.mridang.codegen.generators.operation.DecidedStream;
+import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
+import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
 import org.openapitools.codegen.GeneratorLanguage;
 import org.openapitools.codegen.SupportingFile;
 import org.openapitools.codegen.model.ModelMap;
+import org.openapitools.codegen.model.ModelsMap;
 import org.openapitools.codegen.model.OperationsMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -217,13 +222,40 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
             }
         }
         final OperationsMap result = super.postProcessOperationsWithModels(objs, allModels);
+        if (operations != null) {
+            operations.put("swiftApi", new SwiftApiFile(
+                    operations, text -> docText().comment(text), text -> docText().line(text)));
+        }
         if (operations != null && operations.get("operation") instanceof List) {
             for (final CodegenOperation op : (List<CodegenOperation>) operations.get("operation")) {
                 decideEmptyTextGuards(op, "String");
                 markTupleResponses(op);
+                op.vendorExtensions.put("swiftView", new SwiftOperationView(
+                        op, text -> docText().line(text), additionalProperties));
             }
         }
         return result;
+    }
+
+    @Override
+    public Map<String, ModelsMap> postProcessAllModels(Map<String, ModelsMap> objs) {
+        final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
+        for (final ModelsMap models : result.values()) {
+            for (final ModelMap entry : models.getModels()) {
+                entry.getModel().vendorExtensions.put("swiftModel", new SwiftModelView(
+                        entry.getModel(), text -> docText().comment(text), text -> docText().line(text)));
+            }
+        }
+        return result;
+    }
+
+    /** Adds the declared headers as the rows the logicless template prints. */
+    @Override
+    protected Map<String, String> responseHeadersFiles(
+            CodegenOperation op, DecidedResponseHeaders headers, Map<String, Object> context) {
+        context.put("swiftHeaders", SwiftResponseHeader.of(
+                headers.headers(), text -> docText().comment(text), text -> docText().line(text)));
+        return super.responseHeadersFiles(op, headers, context);
     }
 
     /** Marks each response type that is a tuple, which is decoded through its box. */
@@ -244,7 +276,8 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         final Object rows = opDeco.get("successResponses");
         if (rows instanceof List) {
             for (final Map<String, Object> row : (List<Map<String, Object>>) rows) {
-                row.put("tuple", tuples.contains((String) row.get("returnType")));
+                final boolean tuple = tuples.contains((String) row.get("returnType"));
+                row.put("swiftTuple", tuple);
             }
         }
     }
@@ -309,7 +342,11 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     @Override
     public Map<String, Object> postProcessSupportingFileData(Map<String, Object> objs) {
         putGroupOperations(objs, "PetApi", "petGroup");
-        return super.postProcessSupportingFileData(objs);
+        final Map<String, Object> data = super.postProcessSupportingFileData(objs);
+        data.put("swiftClient", new SwiftClientView(
+                data, text -> modelDescriptor().stringLiteral(text), text -> docText().line(text),
+                text -> docText().singleLine(text)));
+        return data;
     }
 
     /**
@@ -526,6 +563,9 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         packageName = getPropertyOrDefault("packageName", packageName);
         packageVersion = versionFromOptionOrSpec("packageVersion", packageVersion, io.github.mridang.codegen.generators.files.PackageVersions::isSemver);
         additionalProperties.put("packageName", packageName);
+        additionalProperties.put("swiftProject", new SwiftProjectView(additionalProperties));
+        additionalProperties.put(
+                "swiftHeader", new SwiftFileHeader(additionalProperties, text -> docText().comment(text)));
         additionalProperties.put(
                 "userAgentDefault", packageName + "/" + packageVersion + " (swift)");
 
@@ -728,26 +768,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     @Override
     protected String renderSchemeAuthenticator(SchemeAuthSpec spec) {
         final Map<String, Object> ctx = baseSchemeContext(spec);
-        ctx.put("imports", List.of());
-        final boolean hasEnvVars = Boolean.TRUE.equals(ctx.get("hasEnvVars"));
-        /* Basic, Bearer and Digest take the same argument labels as their base class, so the
-           initializer of the scheme class overrides the base one. */
-        final boolean needsOverride =
-                spec.kind() == SchemeKind.BASIC
-                        || spec.kind() == SchemeKind.BEARER
-                        || spec.kind() == SchemeKind.DIGEST;
-        ctx.put("needsOverride", needsOverride);
-        ctx.put("isBearer", spec.kind() == SchemeKind.BEARER);
-        ctx.put("constructorSignature", buildSwiftConstructorSignature(spec, hasEnvVars, true));
-        ctx.put("environmentSignature", buildSwiftConstructorSignature(spec, hasEnvVars, false));
-        ctx.put("forwardArguments", buildSwiftForwardArguments(spec));
-        ctx.put("superCall", SwiftSchemeArguments.SUPER.joined(spec));
-        // Basic, Bearer, API-key and Digest initializers validate their credentials and
-        // throw ConfigurationException; the scheme subclass rethrows.
-        final boolean superThrows = spec.kind().validatesCredentials();
-        ctx.put("fallible", superThrows);
-        // A credential that can come from the environment can be missing, which throws.
-        ctx.put("throwing", superThrows || hasEnvVars);
+        SwiftSchemeArguments.decide(ctx, spec);
         if (spec.isPrimary()) {
             recordSchemeAuthenticator(spec, ctx);
         }
@@ -793,43 +814,23 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         additionalProperties.put("hasPerSchemeAuthEntries", true);
     }
 
-    /**
-     * The parameter list of a scheme authenticator's initializer. A credential that has an
-     * environment variable is optional, so the variable can supply it; the host never is.
-     *
-     * @param spec the scheme
-     * @param optionalCredentials whether every credential is an optional {@code String?}
-     * @param withDefaults whether an optional credential defaults to {@code nil}
-     * @return the parameter list, such as {@code host: String, token: String? = nil}
-     */
-    static String buildSwiftConstructorSignature(
-            SchemeAuthSpec spec, boolean optionalCredentials, boolean withDefaults) {
-        return spec.paramNames().stream()
-                .map(
-                        name ->
-                                optionalCredentials && !"host".equals(name)
-                                        ? name + ": String?" + (withDefaults ? " = nil" : "")
-                                        : name + ": String")
-                .collect(Collectors.joining(", "));
-    }
-
-    /**
-     * The argument list that forwards a scheme authenticator's own parameters to another
-     * initializer of the same class.
-     *
-     * @param spec the scheme
-     * @return the arguments, such as {@code host: host, token: token}
-     */
-    static String buildSwiftForwardArguments(SchemeAuthSpec spec) {
-        return spec.paramNames().stream()
-                .map(name -> name + ": " + name)
-                .collect(Collectors.joining(", "));
-    }
-
     static String formatSwiftScopes(@Nullable Map<String, String> scopes) {
         return ScopeLiterals.list(scopes, "[]", "[", "]",
                 SwiftModelDescriptor.DESCRIPTOR::stringLiteral);
     }
+
+    /** How the constraint validator of the language is written. */
+    @Override
+    protected io.github.mridang.codegen.generators.ConstraintSyntax constraintSyntax() {
+        return io.github.mridang.codegen.generators.ConstraintSyntax.declare()
+                .rule("checkKind", "", "%{keyword}")
+                .rule("checkArgument", "pattern", "pattern: %{literal}")
+                .rule("checkArgument", "+integerLimit", "integerLimit: %{integerLimit}")
+                .rule("checkArgument", "+limitDouble", "limit: %{limitDouble}")
+                .rule("checkArgument", "", "limit: %{limit}")
+                .literal(pattern -> "\"" + escapeSwiftString(pattern) + "\"");
+    }
+
 
     /**
      * Registers the {@code swiftString} lambda, which escapes raw text for the
@@ -880,13 +881,43 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     protected boolean completeOptions(DecidedOptions options) {
         final Map<String, Object> context = options.context();
         context.put("packageName", packageName);
+        decideOptionRows(options.rows(), text -> docText().comment(text));
+        context.put("swiftCursorCopies", OptionalBlock.when(SwiftOperationView.truthy(context.get("hasCursorCopy"))));
         return true;
+    }
+
+    /**
+     * Adds to each field of an Options struct what the logicless template prints for it: its
+     * documentation and deprecation as blocks, the mark and default of an optional type, and the value
+     * the copy that moves to another page gives the field.
+     *
+     * @param rows the fields
+     * @param comment how text is written in a doc comment
+     */
+    static void decideOptionRows(List<Map<String, Object>> rows, UnaryOperator<String> comment) {
+        for (final Map<String, Object> row : rows) {
+            final Object description = row.get("description");
+            final boolean required = SwiftOperationView.truthy(row.get("required"));
+            row.put("swiftDocs", OptionalBlock.of(description == null ? null : comment.apply(description.toString())));
+            row.put("swiftDeprecations", OptionalBlock.when(SwiftOperationView.truthy(row.get("deprecated"))));
+            row.put("swiftOptionalMark", !required || SwiftOperationView.truthy(row.get("requiredNullable")) ? "?" : "");
+            row.put("swiftNilDefaults", OptionalBlock.when(!required));
+            row.put("swiftCopyValue", SwiftOperationView.truthy(row.get("isCursor")) ? "cursor" : row.get("name"));
+        }
     }
 
     /** {@inheritDoc} */
     @Override
     protected String errorSchemaTemplate() {
         return "errors/schema_error.mustache";
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected void decorateErrorSchemaContext(Map<String, Object> context) {
+        final boolean family = Boolean.TRUE.equals(context.get("parentIsFamily"));
+        context.put("familyParents", OptionalBlock.when(family));
+        context.put("fixedParents", OptionalBlock.when(!family));
     }
 
     /** {@inheritDoc} */
@@ -935,4 +966,60 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                 .descriptions(text -> text.replace("\\\"", "\"").replace("\r", "").replace("\n", "\n    /// "));
     }
 
+
+    @Override
+    protected String serverEnumValueSuffix() {
+        return ".rawValue";
+    }
+
+    /** How this language writes the arguments of an operation's signature. */
+    @Override
+    protected io.github.mridang.codegen.generators.operation.ArgumentSyntax argumentSyntax() {
+        return new io.github.mridang.codegen.generators.operation.ArgumentSyntax()
+                .form("parameter", "*", "%{name}: %{type}")
+                .form("parameter", "*?", "%{name}: %{type}?")
+                .form("parameter", "server", "%{name}: (any %{type})?")
+                .form("parameterWithDefault", "*", "%{name}: %{type}")
+                .form("parameterWithDefault", "*?", "%{name}: %{type}? = nil")
+                .form("parameterWithDefault", "server", "%{name}: (any %{type})? = nil")
+                .form("argumentOrNil", "*", "%{name}: %{name}")
+                .form("argumentOrNil", "*?", "%{name}: nil")
+                .form("pageArgument", "*", "%{name}: %{name}")
+                .form("pageArgument", "options", "%{name}: pageOptions")
+                .form("recordedPath", "*", "")
+                .form("recordedPath", "path", "            String(describing: %{name}),\n")
+                .form("recordedOptions", "*", "")
+                .form("recordedOptions", "options", "        call += \" options=set\"\n")
+                .form("recordedOptions", "options?",
+                        "        call += options == nil ? \" options=none\" : \" options=set\"\n");
+    }
+
+    @Override
+    protected io.github.mridang.codegen.generators.PresenceSyntax fieldSyntax() {
+        return new io.github.mridang.codegen.generators.PresenceSyntax()
+                .form("decodeSuffix", "required", "")
+                .form("decodeSuffix", "requiredNullable", "Nullable")
+                .form("decodeSuffix", "optional", "IfPresent")
+                .form("tupleSuffix", "required", "")
+                .form("tupleSuffix", "*", "IfPresent")
+                .form("tupleSuffix", "nullable", "IfPresent")
+                .form("chain", "required", "")
+                .form("chain", "*", "?")
+                .form("chain", "nullable", "?")
+                .form("copyType", "required", "%{type}? = nil")
+                .form("copyType", "optional", "%{type}? = .none")
+                .form("decimalText", "*", "self.%{name}.description")
+                .form("decimalText", "nullable", "self.%{name}.map { $0.description }")
+                .form("lowercaseUuids", "*", "ObjectSerializer.lowercaseUuids(self.%{name})")
+                .form("lowercaseUuids", "nullable", "self.%{name}.map { ObjectSerializer.lowercaseUuids($0) }")
+                .form("encodeOpen", "*", "ObjectSerializer.encode")
+                .form("encodeOpen", "nullable", "self.%{name}.map { try ObjectSerializer.encode")
+                .form("encodeClose", "*", "(self.%{name})")
+                .form("encodeClose", "nullable", "($0) }")
+                .form("decodeOpen", "*", "try ObjectSerializer.decode")
+                .form("decodeOpen", "nullable",
+                        "try container.decode(String?.self, forKey: .%{name}).map { try ObjectSerializer.decode")
+                .form("decodeClose", "*", "(try container.decode(String.self, forKey: .%{name}))")
+                .form("decodeClose", "nullable", "($0) }");
+    }
 }

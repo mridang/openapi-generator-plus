@@ -398,7 +398,7 @@ class MetadataTest {
         val testSources = Regex("""val jvmTest by getting \{\s*kotlin\.srcDirs\(([^)]*)\)""").find(manifest)
         assertNotNull(testSources, "build.gradle.kts must declare the jvmTest source directories")
         assertEquals(
-            listOf("\"src/test/kotlin\"", "\"src/spec/kotlin\""{{#generateExamples}}, "\"src/examples/kotlin\""{{/generateExamples}}),
+            listOf("\"src/test/kotlin\"", "\"src/spec/kotlin\""{{#kotlinClient.generateExamples}}, "\"src/examples/kotlin\""{{/kotlinClient.generateExamples}}),
             testSources!!.groupValues[1].split(",").map { it.trim() },
         )
         val lintSources = Regex("""detekt \{[^}]*source\.setFrom\(files\(([^)]*)\)\)""").find(manifest)
@@ -579,7 +579,7 @@ class MetadataTest {
         assertEquals("x", metadata!!.additionalProperties["toString"])
         assertEquals("y", metadata.additionalProperties["hashCode"])
     }
-{{#generateExamples}}
+{{#kotlinClient.generateExamples}}
 
     private fun quickstart(): String {
         val folder = "src/examples/kotlin/" + "{{invokerPackage}}".replace('.', '/')
@@ -599,14 +599,14 @@ class MetadataTest {
     fun aGeneratedSDKShipsAQuickstartExampleThatBuildsAClientAndCallsOneOperation() {
         val quickstart = quickstart()
         assertTrue(quickstart.contains("fun main()"), "the quickstart must have a main function")
-{{#decided.clientHasExampleOperation}}
+{{#kotlinClient.examples}}
         assertTrue(quickstart.contains("{{clientClassName}}.withToken(host, token).use { client ->"), "the client must be closed by use")
-        val call = "client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{#decided.clientExampleOperation}}{{operationId}}{{/decided.clientExampleOperation}}()"
+        val call = "client.{{property}}.{{operation.operationId}}()"
         assertTrue(quickstart.contains("runBlocking { $call }"), "the quickstart must call $call")
-{{/decided.clientHasExampleOperation}}
-{{^decided.clientHasExampleOperation}}
+{{/kotlinClient.examples}}
+{{#kotlinClient.noExamples}}
         assertTrue(quickstart.contains("{{clientClassName}}.withToken(host, token).close()"), "the client must be closed")
-{{/decided.clientHasExampleOperation}}
+{{/kotlinClient.noExamples}}
     }
 
     @Test
@@ -626,15 +626,9 @@ class MetadataTest {
         assertTrue(start >= 0, "the README must have the heading ## Testing your code")
         val end = readme.indexOf("\n## ", start + 4)
         val section = if (end < 0) readme.substring(start) else readme.substring(start, end)
-{{#apiInfo}}
-{{#apis}}
-{{#-first}}
-{{#operations}}
+{{#kotlinClient.firstGroups}}
         assertTrue(section.contains("{{classname}}Interface"), "the section must name the group interface")
-{{/operations}}
-{{/-first}}
-{{/apis}}
-{{/apiInfo}}
+{{/kotlinClient.firstGroups}}
         assertTrue(section.contains("{{clientClassName}}Interface"), "the section must name the client interface")
         assertTrue(section.contains("fun <reified T : Any> fake("), "the section must show a fake")
     }
@@ -709,5 +703,5 @@ class MetadataTest {
         assertTrue(makefile.contains("\nexamples-run: examples\n"), "the Makefile must have an examples-run target")
         assertTrue(makefile.contains("src/examples/kotlin"), "the examples target must name the examples directory")
     }
-{{/generateExamples}}
+{{/kotlinClient.generateExamples}}
 }

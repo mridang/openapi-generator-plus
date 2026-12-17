@@ -704,7 +704,7 @@ fn the_readme_carries_an_api_information_section_with_the_spec_metadata() {
     let readme = std::fs::read_to_string(&readme_path).expect("failed to read README.md");
     assert!(readme.contains("\n## API information\n"), "the README has an API information section");
 }
-{{#generateExamples}}
+{{#rustClient.examples}}
 
 fn read_root_file(name: &str) -> String {
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(name);
@@ -748,9 +748,9 @@ fn a_generated_sdk_ships_a_quickstart_example_that_builds_a_client_and_calls_one
     assert!(quickstart.contains("use {{packageName}}::{{clientClassName}};"));
     assert!(quickstart.contains("async fn main()"));
     assert!(quickstart.contains("{{clientClassName}}::with_token(Some(&host), Some(&token), None)?"));
-{{#decided.clientHasExampleOperation}}
-    assert!(quickstart.contains("client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{#decided.clientExampleOperation}}{{operationId}}{{/decided.clientExampleOperation}}("));
-{{/decided.clientHasExampleOperation}}
+{{#rustClient.exampleOperations}}
+    assert!(quickstart.contains("client.{{#rustClient.exampleGroups}}{{clientPropertyName}}{{/rustClient.exampleGroups}}.{{operationId}}("));
+{{/rustClient.exampleOperations}}
     assert!(quickstart.contains("client.close();"));
 }
 
@@ -857,4 +857,4 @@ fn the_sdk_makefile_has_an_examples_target_that_builds_every_file_under_examples
     assert!(makefile.contains("cargo run --example quickstart\n"));
     assert!(makefile.contains("# Builds every program under examples/"));
 }
-{{/generateExamples}}
+{{/rustClient.examples}}

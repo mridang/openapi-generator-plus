@@ -1919,11 +1919,11 @@ describe 'DefaultApiClientUnit' do
     names.each do |n|
       _(n).must_equal n.downcase
     end
-{{#decided.clientHasApiKeyHeaderNames}}
-{{#decided.clientApiKeyHeaderNames}}
+{{#rubyApiKeyHeaderBlocks}}
+{{#rubyApiKeyHeaders}}
     _(names).must_include '{{nameLower}}'
-{{/decided.clientApiKeyHeaderNames}}
-{{/decided.clientHasApiKeyHeaderNames}}
+{{/rubyApiKeyHeaders}}
+{{/rubyApiKeyHeaderBlocks}}
   end
 
   # bhv: redirects012
@@ -1961,7 +1961,7 @@ describe 'DefaultApiClientUnit' do
     _(lc.key?('x-trace')).must_equal true
   end
 
-{{#decided.clientHasApiKeyHeaderNames}}
+{{#rubyApiKeyHeaderBlocks}}
   # bhv: redirects011
   it 'api key header stripped on cross origin redirect' do
     # 302 redirects from localhost to a different host. The
@@ -1981,18 +1981,18 @@ describe 'DefaultApiClientUnit' do
     transport = {{moduleName}}::TransportOptions.builder.follow_redirects(true).build
     client = {{moduleName}}::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
     headers = {
-{{#decided.clientApiKeyHeaderNames}}
+{{#rubyApiKeyHeaders}}
       '{{name}}' => 'secret-api-key-value',
-{{/decided.clientApiKeyHeaderNames}}
+{{/rubyApiKeyHeaders}}
     }
     client.send_request(:GET, 'http://localhost/start', headers, nil)
     _(captured_followup_headers).wont_be_nil
     lc = captured_followup_headers.transform_keys(&:downcase)
-{{#decided.clientApiKeyHeaderNames}}
+{{#rubyApiKeyHeaders}}
     _(lc.key?('{{nameLower}}')).must_equal false
-{{/decided.clientApiKeyHeaderNames}}
+{{/rubyApiKeyHeaders}}
   end
-{{/decided.clientHasApiKeyHeaderNames}}
+{{/rubyApiKeyHeaderBlocks}}
 
   # ── Bucket T4: explicit CA cert that cannot be read fails fast ──
   # An explicitly configured CA certificate path that cannot be read or parsed

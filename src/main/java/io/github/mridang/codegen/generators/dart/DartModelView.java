@@ -1,0 +1,341 @@
+package io.github.mridang.codegen.generators.dart;
+
+import io.github.mridang.codegen.generators.OptionalBlock;
+import io.github.mridang.codegen.generators.model.DecidedModel;
+import io.github.mridang.codegen.generators.model.DocText;
+import io.github.mridang.codegen.generators.model.Shape;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.UnaryOperator;
+import javax.annotation.Nullable;
+import org.openapitools.codegen.CodegenModel;
+import org.openapitools.codegen.CodegenProperty;
+
+/**
+ * What the Dart model templates print for one model. The templates are logicless: every choice is made
+ * here, as a value or as a list of no items or one item that the template loops over. Exactly one of the
+ * declaration lists ({@link #tuples()}, {@link #enumerations()}, {@link #objects()}, the four unions) has
+ * an item for a model that declares a type.
+ */
+@edu.umd.cs.findbugs.annotations.SuppressFBWarnings(value = "EI_EXPOSE_REP2", justification = "a template view, read when the template asks")
+public final class DartModelView {
+
+    private final CodegenModel model;
+    private final DocText docs;
+    private final UnaryOperator<String> camelCase;
+    private final UnaryOperator<String> pascalCase;
+
+    /**
+     * Creates the view.
+     *
+     * @param model the model, with its decided view attached
+     * @param docs the doc comment rules of the language
+     * @param camelCase how the name of a variant constructor is derived from a type
+     * @param pascalCase how the suffix of a variant accessor is derived from a type
+     */
+    public DartModelView(
+            CodegenModel model, DocText docs, UnaryOperator<String> camelCase, UnaryOperator<String> pascalCase) {
+        this.model = model;
+        this.docs = docs;
+        this.camelCase = camelCase;
+        this.pascalCase = pascalCase;
+    }
+
+    private DecidedModel decided() {
+        return (DecidedModel) Objects.requireNonNull(model.vendorExtensions.get("decided"));
+    }
+
+    private static boolean has(@Nullable Object value) {
+        return DartOperationView.present(value);
+    }
+
+    private static String text(@Nullable Object value) {
+        return Objects.toString(value, "");
+    }
+
+    private void describe(Map<String, Object> out) {
+        out.put("descriptions", has(model.description)
+                ? List.of(docs.comment(text(model.description))) : List.of());
+        out.put("undescribed", OptionalBlock.when(!has(model.description)));
+    }
+
+    /** Printed when the model is not a tuple: the imports and the declaration of its class. */
+    public List<Boolean> classFile() {
+        return OptionalBlock.when(!decided().positional());
+    }
+
+    /** The tuple the model declares. */
+    public List<Map<String, Object>> tuples() {
+        final DecidedModel view = decided();
+        if (!view.positional()) {
+            return List.of();
+        }
+        final Map<String, Object> out = new HashMap<>();
+        describe(out);
+        out.put("arity", view.arity());
+        out.put("functionStem", view.functionStem());
+        out.put("singles", OptionalBlock.when(view.single()));
+        final List<Map<String, Object>> fields = new ArrayList<>();
+        final List<Map<String, Object>> coded = new ArrayList<>();
+        final List<DecidedModel.Field> declared = view.fields();
+        for (int i = 0; i < declared.size(); i++) {
+            final DecidedModel.Field field = declared.get(i);
+            fields.add(Map.of(
+                    "typeText", text(field.typeText()),
+                    "separator", i == declared.size() - 1 ? "" : ", "));
+            final Shape shape = field.shape();
+            if (shape != null) {
+                final Map<String, Object> row = new HashMap<>();
+                row.put("coded", field.coded());
+                row.put("shapeCoded", shape.coded());
+                row.put("index", field.index());
+                row.put("position", field.position());
+                coded.add(row);
+            }
+        }
+        out.put("tupleFields", fields);
+        out.put("codedFields", coded);
+        return List.of(out);
+    }
+
+    /** The enum the model declares. */
+    public List<Map<String, Object>> enumerations() {
+        final DecidedModel view = decided();
+        if (view.positional() || !view.enumeration()) {
+            return List.of();
+        }
+        final Map<String, Object> out = enumeration(view);
+        describe(out);
+        return List.of(out);
+    }
+
+    private Map<String, Object> enumeration(DecidedModel view) {
+        final Map<String, Object> out = new HashMap<>();
+        out.put("typeName", view.typeName());
+        out.put("rawType", view.rawType());
+        out.put("textValued", OptionalBlock.when(view.stringValued()));
+        out.put("otherValued", OptionalBlock.when(!view.stringValued()));
+        final List<Map<String, Object>> members = new ArrayList<>();
+        for (final DecidedModel.Member member : view.members()) {
+            final Map<String, Object> row = new HashMap<>();
+            final String doc = member.doc();
+            row.put("docs", has(doc) ? List.of(docs.line(text(doc))) : List.of());
+            row.put("undocumented", OptionalBlock.when(!has(doc)));
+            row.put("literal", text(member.literal()));
+            row.put("name", text(member.name()));
+            members.add(row);
+        }
+        out.put("members", members);
+        return out;
+    }
+
+    private String extraType() {
+        final DecidedModel view = decided();
+        if (!view.typedAdditionalProperties()) {
+            return "dynamic";
+        }
+        final Shape shape = view.additionalShape();
+        if (shape == null) {
+            return "";
+        }
+        return shape.nullable() ? shape.typeText() + "?" : shape.typeText();
+    }
+
+    private List<Map<String, Object>> variables() {
+        final List<Map<String, Object>> out = new ArrayList<>();
+        for (final CodegenProperty property : model.vars) {
+            final DecidedModel.Field field = (DecidedModel.Field) property.vendorExtensions.get("decided");
+            if (field != null && field.inherited()) {
+                continue;
+            }
+            final Map<String, Object> row = new HashMap<>();
+            row.put("descriptions", has(property.description)
+                    ? List.of(docs.comment(text(property.description))) : List.of());
+            row.put("examples", has(property.example)
+                    ? List.of(docs.comment(text(property.example))) : List.of());
+            final List<Map<String, String>> plural = new ArrayList<>();
+            final Object examples = property.vendorExtensions.get("pluralExamples");
+            if (examples instanceof List) {
+                for (final Object example : (List<?>) examples) {
+                    final Object row2 = Objects.requireNonNull(example);
+                    plural.add(Map.of(
+                            "summary", DartOperationView.doc(DartOperationView.field(row2, "summary")),
+                            "prose", DartOperationView.doc(DartOperationView.field(row2, "description")),
+                            "value", BetterDartCodegen.toDartDocLines(DartOperationView.field(row2, "value"))));
+                }
+            }
+            row.put("namedExamples", plural);
+            row.put("readOnlyNotes", OptionalBlock.when(field != null && field.readOnly()));
+            row.put("writeOnlyNotes", OptionalBlock.when(field != null && field.writeOnly()));
+            row.put("deprecations", OptionalBlock.when(field != null && field.deprecated()));
+            row.put("declarations", field == null ? List.of() : List.of(Map.of(
+                    "typeText", text(field.typeText()), "name", text(field.name()))));
+            out.add(row);
+        }
+        return out;
+    }
+
+    private List<Map<String, Object>> fields() {
+        final List<Map<String, Object>> out = new ArrayList<>();
+        final List<DecidedModel.Field> declared = decided().fields();
+        for (int i = 0; i < declared.size(); i++) {
+            final DecidedModel.Field field = declared.get(i);
+            out.add(field(field, i == declared.size() - 1));
+        }
+        return out;
+    }
+
+    static Map<String, Object> field(DecidedModel.Field field, boolean last) {
+        final Map<String, Object> row = new HashMap<>();
+        final boolean required = field.required();
+        final boolean nullable = field.nullable();
+        final String constant = field.constantDefault();
+        final String defaultText = field.defaultText();
+        row.put("name", text(field.name()));
+        row.put("wireLiteral", text(field.wireLiteral()));
+        row.put("coded", field.coded());
+        row.put("typeText", text(field.typeText()));
+        row.put("bareType", text(field.bareType()));
+        row.put("receiver", field.inherited() ? "super" : "this");
+        row.put("separator", last ? "" : ", ");
+        row.put("constantDefaults", has(constant) ? List.of(text(constant)) : List.of());
+        row.put("requiredParameters", OptionalBlock.when(!has(constant) && required));
+        row.put("optionalParameters", OptionalBlock.when(!has(constant) && !required));
+        final Shape shape = field.shape();
+        row.put("fillsDefault", required && has(constant) && shape != null && shape.writtenAsIs()
+                ? List.of(text(defaultText)) : List.of());
+        row.put("presenceChecks", OptionalBlock.when(required && nullable));
+        row.put("valueChecks", OptionalBlock.when(required && !nullable));
+        row.put("requiredReads", OptionalBlock.when(required && !nullable));
+        row.put("defaultedReads", !required && has(defaultText) ? List.of(text(defaultText)) : List.of());
+        row.put("optionalReads", OptionalBlock.when((required && nullable) || (!required && !has(defaultText))));
+        row.put("strictWrites", OptionalBlock.when(field.strict()));
+        row.put("looseWrites", OptionalBlock.when(!field.strict()));
+        row.put("nullWrites", OptionalBlock.when(!field.strict() && field.writesNull()));
+        final boolean content = field.equality().content();
+        row.put("deepComparisons", OptionalBlock.when(content));
+        row.put("plainComparisons", OptionalBlock.when(!content));
+        row.put("redactions", OptionalBlock.when(field.redacted()));
+        row.put("printed", OptionalBlock.when(!field.redacted()));
+        return row;
+    }
+
+    /** The class the model declares, when it is an object. */
+    public List<Map<String, Object>> objects() {
+        final DecidedModel view = decided();
+        if (view.positional() || !view.object()) {
+            return List.of();
+        }
+        final Map<String, Object> out = new HashMap<>();
+        describe(out);
+        out.put("externalLinks", model.externalDocumentation == null ? List.of() : List.of(Map.of(
+                "url", text(model.externalDocumentation.getUrl()),
+                "text", DartOperationView.doc(model.externalDocumentation.getDescription()))));
+        out.put("deprecations", OptionalBlock.when(view.notedDeprecated()));
+        final List<Map<String, Object>> nested = new ArrayList<>();
+        for (final DecidedModel declared : view.nestedEnums()) {
+            final Map<String, Object> row = enumeration(declared);
+            row.put("declaringField", text(declared.declaringField()));
+            nested.add(row);
+        }
+        out.put("nestedEnums", nested);
+        out.put("abstractions", OptionalBlock.when(view.extended()));
+        final String parent = view.parent();
+        out.put("parents", has(parent) ? List.of(text(parent)) : List.of());
+        out.put("overrides", OptionalBlock.when(has(parent)));
+        out.put("variables", variables());
+        out.put("modelFields", fields());
+        final boolean extra = has(view.additionalPropertiesType());
+        final boolean hasFields = view.hasFields();
+        out.put("extras", extra ? List.of(Map.of("extraType", extraType())) : List.of());
+        out.put("extraSeparators", OptionalBlock.when(extra && hasFields));
+        out.put("fieldConstructors", OptionalBlock.when(hasFields));
+        out.put("extraConstructors", OptionalBlock.when(!hasFields && extra));
+        out.put("emptyConstructors", OptionalBlock.when(!hasFields && !extra));
+        final Shape additional = view.additionalShape();
+        out.put("typedExtras", extra && view.typedAdditionalProperties() && additional != null
+                ? List.of(Map.of("shapeCoded", additional.coded())) : List.of());
+        out.put("untypedExtras", OptionalBlock.when(extra && !view.typedAdditionalProperties()));
+        out.put("extraValue", additional == null ? "entry.value" : text(additional.coded().get("entryValue")));
+        out.put("closings", OptionalBlock.when(!view.extended() && view.closed()));
+        out.put("copies", OptionalBlock.when(!view.extended() && (hasFields || extra)));
+        out.put("dispatchers", view.extended() ? List.of(dispatcher()) : List.of());
+        out.put("decoders", OptionalBlock.when(!view.extended()));
+        return List.of(out);
+    }
+
+    private Map<String, Object> dispatcher() {
+        final DecidedModel view = decided();
+        final Map<String, Object> out = new HashMap<>();
+        final String fallback = view.discriminatorDefault();
+        out.put("discriminatorProperty", text(view.discriminator()));
+        out.put("requiredDiscriminators", OptionalBlock.when(!has(fallback)));
+        out.put("fallbacks", has(fallback) ? List.of(text(fallback)) : List.of());
+        out.put("composed", view.composed());
+        out.put("mappings", view.discriminatorMapping());
+        return out;
+    }
+
+    private Map<String, Object> variant(DecidedModel.Variant variant) {
+        final Map<String, Object> row = new HashMap<>();
+        final Shape shape = variant.shape();
+        row.put("typeText", text(variant.typeText()));
+        row.put("accessors", shape != null
+                        && ((!shape.list() && !shape.map() && !shape.bytes()) || (shape.map() && shape.freeForm()))
+                ? List.of(Map.of(
+                        "constructorName", camelCase.apply(text(variant.distinctTypeText())),
+                        "accessorName", pascalCase.apply(text(variant.distinctTypeText()))))
+                : List.of());
+        final String coded = shape == null ? "" : text(shape.coded().get("variant"));
+        final boolean keyed = shape != null && (shape.object() || shape.union() || shape.map());
+        final boolean free = variant.freeForm();
+        row.put("decoded", shape == null ? List.of() : List.of(coded));
+        row.put("unkeyed", shape != null && !keyed ? List.of(coded) : List.of());
+        row.put("keyed", keyed ? List.of(coded) : List.of());
+        row.put("freeForms", OptionalBlock.when(free));
+        row.put("merged", !free && shape != null && !keyed ? List.of(coded) : List.of());
+        row.put("guarded", !free && keyed ? List.of(coded) : List.of());
+        return row;
+    }
+
+    private List<Map<String, Object>> union(boolean matches, boolean value) {
+        final DecidedModel view = decided();
+        if (view.positional() || !matches || view.valueUnion() != value) {
+            return List.of();
+        }
+        final Map<String, Object> out = new HashMap<>();
+        describe(out);
+        out.put("deprecations", OptionalBlock.when(view.notedDeprecated()));
+        final List<Map<String, Object>> variants = new ArrayList<>();
+        view.variants().forEach(v -> variants.add(variant(v)));
+        out.put("variants", variants);
+        out.put("typeChecks", view.holdsAnyValue() ? List.of() : List.of(Map.of("variants", variants)));
+        final boolean mapped = view.mapsDiscriminator();
+        out.put("mappedDecoders", mapped ? List.of(dispatcher()) : List.of());
+        out.put("triedDecoders", OptionalBlock.when(!mapped));
+        return List.of(out);
+    }
+
+    /** The oneOf of values the model declares. */
+    public List<Map<String, Object>> valueOneOfs() {
+        return union(decided().exclusiveUnion(), true);
+    }
+
+    /** The oneOf of models the model declares. */
+    public List<Map<String, Object>> oneOfs() {
+        return union(decided().exclusiveUnion(), false);
+    }
+
+    /** The anyOf of values the model declares. */
+    public List<Map<String, Object>> valueAnyOfs() {
+        return union(decided().inclusiveUnion(), true);
+    }
+
+    /** The anyOf of models the model declares. */
+    public List<Map<String, Object>> anyOfs() {
+        return union(decided().inclusiveUnion(), false);
+    }
+}

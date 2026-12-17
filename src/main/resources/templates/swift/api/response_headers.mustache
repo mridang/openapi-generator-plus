@@ -4,23 +4,23 @@ import Foundation
 /// declared types. Build it from the headers of the raw result with
 /// `{{className}}.from(result.headers)`.
 public struct {{className}}: Sendable {
-{{#decided.headers}}
-{{#hasDescription}}
-    /// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
-{{/hasDescription}}
-{{^hasDescription}}
+{{#swiftHeaders}}
+{{#descriptions}}
+    /// {{{.}}}
+{{/descriptions}}
+{{#undescribed}}
     /// The `{{{wireName}}}` response header.
-{{/hasDescription}}
-{{#hasExample}}
-    /// Example: {{#lambda.docCommentLine}}{{{example}}}{{/lambda.docCommentLine}}
-{{/hasExample}}
+{{/undescribed}}
+{{#examples}}
+    /// Example: {{{.}}}
+{{/examples}}
     public let {{varName}}: {{{fieldType}}}?
-{{/decided.headers}}
+{{/swiftHeaders}}
 
-    private init({{#decided.headers}}{{varName}}: {{{fieldType}}}?{{^-last}}, {{/-last}}{{/decided.headers}}) {
-{{#decided.headers}}
+    private init({{#swiftHeaders}}{{varName}}: {{{fieldType}}}?{{separator}}{{/swiftHeaders}}) {
+{{#swiftHeaders}}
         self.{{varName}} = {{varName}}
-{{/decided.headers}}
+{{/swiftHeaders}}
     }
 
     /// Reads the declared headers from a raw response header map, matching
@@ -33,33 +33,9 @@ public struct {{className}}: Sendable {
     ///   declared type.
     public static func from(_ headers: ResponseHeaders) throws -> {{className}} {
         return {{className}}(
-{{#decided.headers}}
-{{#isSetCookie}}
-            {{varName}}: headers.values(forName: "{{{wireName}}}").isEmpty ? nil : headers.values(forName: "{{{wireName}}}"){{^-last}},{{/-last}}
-{{/isSetCookie}}
-{{^isSetCookie}}
-{{#isString}}
-{{#isArray}}
-            {{varName}}: headers.values(forName: "{{{wireName}}}").isEmpty ? nil : headers.values(forName: "{{{wireName}}}").flatMap(items){{^-last}},{{/-last}}
-{{/isArray}}
-{{^isArray}}
-            {{varName}}: headers.value(forName: "{{{wireName}}}"){{^-last}},{{/-last}}
-{{/isArray}}
-{{/isString}}
-{{^isString}}
-{{#isArray}}
-            {{varName}}: try typedList(headers.values(forName: "{{{wireName}}}")) { item in
-                try parse(item, "{{{wireName}}}", "{{kind}}") { {{#isBoolean}}Bool($0){{/isBoolean}}{{#isInteger}}{{{itemDataType}}}($0){{/isInteger}}{{#isLong}}{{{itemDataType}}}($0){{/isLong}}{{#isNumber}}{{#isDecimal}}ExactDecimal(string: $0){{/isDecimal}}{{^isDecimal}}{{{itemDataType}}}($0).flatMap { $0.isFinite ? $0 : nil }{{/isDecimal}}{{/isNumber}}{{#isDateTime}}ObjectSerializer.parseDate($0){{/isDateTime}} }
-            }{{^-last}},{{/-last}}
-{{/isArray}}
-{{^isArray}}
-            {{varName}}: try headers.value(forName: "{{{wireName}}}").map { raw in
-                try parse(raw, "{{{wireName}}}", "{{kind}}") { {{#isBoolean}}Bool($0){{/isBoolean}}{{#isInteger}}{{{itemDataType}}}($0){{/isInteger}}{{#isLong}}{{{itemDataType}}}($0){{/isLong}}{{#isNumber}}{{#isDecimal}}ExactDecimal(string: $0){{/isDecimal}}{{^isDecimal}}{{{itemDataType}}}($0).flatMap { $0.isFinite ? $0 : nil }{{/isDecimal}}{{/isNumber}}{{#isDateTime}}ObjectSerializer.parseDate($0){{/isDateTime}} }
-            }{{^-last}},{{/-last}}
-{{/isArray}}
-{{/isString}}
-{{/isSetCookie}}
-{{/decided.headers}}
+{{#swiftHeaders}}
+{{>api/response_header_read}}
+{{/swiftHeaders}}
         )
     }
 

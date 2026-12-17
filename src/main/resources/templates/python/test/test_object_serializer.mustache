@@ -3873,11 +3873,9 @@ _ROUND_TRIP_SCHEMAS = (
 {{/roundTripSchemaChunks}}
 )
 _ROUND_TRIP_MODELS = [
-{{#roundTripModels}}
-{{^model.vendorExtensions.isTuple}}
-    '{{classname}}',
-{{/model.vendorExtensions.isTuple}}
-{{/roundTripModels}}
+{{#pySdk.roundTripNames}}
+    '{{.}}',
+{{/pySdk.roundTripNames}}
 ]
 
 

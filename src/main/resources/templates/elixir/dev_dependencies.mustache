@@ -7,7 +7,7 @@
 # declared in mix.exs.
 #
 # One entry per line: <name> <version-range>  # <which test needs it>
-{{#generateTests}}
+{{#elixirView.tests}}
 stream_data ~> 1.1  # test/object_serializer_test.exs (the D220 round trip)
 excoveralls ~> 0.18  # mix test --cover, the coverage reporter mix.exs configures
 junit_formatter ~> 3.4  # test/test_helper.exs
@@ -17,4 +17,4 @@ opentelemetry_api ~> 1.4  # test/trace_context_util_test.exs, test/base_api_test
 opentelemetry ~> 1.5  # test/trace_context_util_test.exs, test/base_api_test.exs
 opentelemetry_api_experimental ~> 0.5  # test/call_hook_recipe_test.exs
 opentelemetry_experimental ~> 0.5  # test/call_hook_recipe_test.exs
-{{/generateTests}}
+{{/elixirView.tests}}

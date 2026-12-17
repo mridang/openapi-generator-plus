@@ -8,18 +8,18 @@ require_relative '{{.}}'
 
 module {{moduleName}}
   module Auth
-{{#isOAuth}}
+{{#rubyOAuthSchemes}}
     module OAuth
       # Scheme-specific authenticator for the {{schemeName}} security scheme.
-{{#schemeDeprecated}}
+{{#rubyDeprecatedSchemes}}
       # Deprecated: the API marks the security scheme '{{schemeName}}' as deprecated.
-{{/schemeDeprecated}}
+{{/rubyDeprecatedSchemes}}
       class {{className}} < {{baseClass}}
-{{#hasOAuth2MetadataUrl}}
+{{#rubyMetadataUrls}}
         # The OAuth 2.0 authorization server metadata URL (RFC 8414) the API declares for this scheme.
         METADATA_URL = {{{metadataUrlLiteral}}}
 
-{{/hasOAuth2MetadataUrl}}
+{{/rubyMetadataUrls}}
         # Every credential not given here is read, once, from the environment
         # variable of this scheme; an empty variable counts as unset, and a
         # credential still missing fails here with an ArgumentError.
@@ -27,41 +27,41 @@ module {{moduleName}}
 {{#resolutions}}
           {{{.}}}
 {{/resolutions}}
-{{#hasResolutions}}
+{{#rubyResolutionBreaks}}
 
-{{/hasResolutions}}
+{{/rubyResolutionBreaks}}
           super(
-            {{#superArgs}}
-            {{{.}}}{{^-last}},{{/-last}}
-            {{/superArgs}}
+            {{#rubySuperArguments}}
+            {{{text}}}{{separator}}
+            {{/rubySuperArguments}}
           )
         end
       end
     end
-{{/isOAuth}}
-{{^isOAuth}}
+{{/rubyOAuthSchemes}}
+{{#rubyPlainSchemes}}
     # Scheme-specific authenticator for the {{schemeName}} security scheme.
-{{#schemeDeprecated}}
+{{#rubyDeprecatedSchemes}}
     # Deprecated: the API marks the security scheme '{{schemeName}}' as deprecated.
-{{/schemeDeprecated}}
+{{/rubyDeprecatedSchemes}}
     class {{className}} < {{baseClass}}
-{{#hasOAuth2MetadataUrl}}
+{{#rubyMetadataUrls}}
       # The OAuth 2.0 authorization server metadata URL (RFC 8414) the API declares for this scheme.
       METADATA_URL = {{{metadataUrlLiteral}}}
 
-{{/hasOAuth2MetadataUrl}}
+{{/rubyMetadataUrls}}
       # A credential not given here is read, once, from the environment variable
       # of this scheme (an empty variable counts as unset), then from the token
       # provider where the scheme has one; one still missing fails here with an
       # ArgumentError.
       def initialize({{{constructorSignature}}})
         super(
-          {{#superArgs}}
-          {{{.}}}{{^-last}},{{/-last}}
-          {{/superArgs}}
+          {{#rubySuperArguments}}
+          {{{text}}}{{separator}}
+          {{/rubySuperArguments}}
         )
       end
     end
-{{/isOAuth}}
+{{/rubyPlainSchemes}}
   end
 end

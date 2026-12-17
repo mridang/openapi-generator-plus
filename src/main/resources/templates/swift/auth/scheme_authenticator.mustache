@@ -1,10 +1,7 @@
 {{>api_info}}
 import Foundation
-{{#imports}}
-import {{{.}}}
-{{/imports}}
 
-{{#hasEnvVars}}
+{{#environmentBacked}}
 /// The `{{schemeName}}` security scheme.
 ///
 /// Each credential is the argument you pass, else the environment variable named
@@ -15,30 +12,30 @@ import {{{.}}}
 {{#envVars}}
 /// - `{{field}}`: `{{envName}}`
 {{/envVars}}
-{{#schemeDeprecated}}
+{{#deprecations}}
 ///
 /// Deprecated: the API marks the security scheme '{{schemeName}}' as deprecated.
-{{/schemeDeprecated}}
+{{/deprecations}}
 public final class {{className}}: {{baseClass}}, @unchecked Sendable {
-{{#hasOAuth2MetadataUrl}}
+{{#metadataUrls}}
     /// The OAuth 2.0 authorization server metadata URL (RFC 8414) the API declares for this scheme.
-    public static let metadataUrl = {{#lambda.quotedLiteral}}{{{oauth2MetadataUrl}}}{{/lambda.quotedLiteral}}
+    public static let metadataUrl = {{{.}}}
 
-{{/hasOAuth2MetadataUrl}}
+{{/metadataUrls}}
     /// Creates the authenticator from explicit credentials and the process environment.
-    {{#needsOverride}}override {{/needsOverride}}public convenience init({{{constructorSignature}}}) throws {
-        try self.init({{{forwardArguments}}}, environment: ProcessInfo.processInfo.environment)
+    {{#overrides}}override {{/overrides}}public convenience init({{#parameters}}{{name}}: String{{#optional}}?{{/optional}}{{#defaulted}} = nil{{/defaulted}}{{separator}}{{/parameters}}) throws {
+        try self.init({{#parameters}}{{name}}: {{name}}{{separator}}{{/parameters}}, environment: ProcessInfo.processInfo.environment)
     }
 
     /// The same over a given environment, so the lookup can be exercised without touching
     /// the process's own.
-    init({{{environmentSignature}}}, environment: [String: String]) throws {
+    init({{#parameters}}{{name}}: String{{#optional}}?{{/optional}}{{separator}}{{/parameters}}, environment: [String: String]) throws {
 {{#envVars}}
         let {{field}} = try BaseAuthenticator.credential({{field}}, name: "{{field}}", variable: "{{envName}}", environment: environment)
 {{/envVars}}
-        {{#fallible}}try {{/fallible}}super.init({{{superCall}}})
+        {{#tries}}try {{/tries}}super.init({{{superCall}}})
     }
-{{#isBearer}}
+{{#bearers}}
 
     /// Creates the authenticator with a token provider. The provider runs before every
     /// request and is used even when the environment variable holds a token: the
@@ -46,23 +43,23 @@ public final class {{className}}: {{baseClass}}, @unchecked Sendable {
     override public init(host: String, tokenProvider: @escaping @Sendable () async throws -> String) {
         super.init(host: host, tokenProvider: tokenProvider)
     }
-{{/isBearer}}
+{{/bearers}}
 }
-{{/hasEnvVars}}
-{{^hasEnvVars}}
-{{#schemeDeprecated}}
+{{/environmentBacked}}
+{{#explicitOnly}}
+{{#deprecations}}
 /// The `{{schemeName}}` security scheme.
 ///
 /// Deprecated: the API marks the security scheme '{{schemeName}}' as deprecated.
-{{/schemeDeprecated}}
+{{/deprecations}}
 public final class {{className}}: {{baseClass}}, @unchecked Sendable {
-{{#hasOAuth2MetadataUrl}}
+{{#metadataUrls}}
     /// The OAuth 2.0 authorization server metadata URL (RFC 8414) the API declares for this scheme.
-    public static let metadataUrl = {{#lambda.quotedLiteral}}{{{oauth2MetadataUrl}}}{{/lambda.quotedLiteral}}
+    public static let metadataUrl = {{{.}}}
 
-{{/hasOAuth2MetadataUrl}}
-    {{#needsOverride}}override {{/needsOverride}}public init({{{constructorSignature}}}){{#throwing}} throws{{/throwing}} {
-        {{#fallible}}try {{/fallible}}super.init({{{superCall}}})
+{{/metadataUrls}}
+    {{#overrides}}override {{/overrides}}public init({{#parameters}}{{name}}: String{{#optional}}?{{/optional}}{{#defaulted}} = nil{{/defaulted}}{{separator}}{{/parameters}}){{#throwsMark}} throws{{/throwsMark}} {
+        {{#tries}}try {{/tries}}super.init({{{superCall}}})
     }
 }
-{{/hasEnvVars}}
+{{/explicitOnly}}

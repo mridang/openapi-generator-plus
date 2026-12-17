@@ -1560,7 +1560,7 @@ mod tests {
         let back: Option<chrono::NaiveTime> = deserialize(text.as_bytes()).expect("parses");
         assert_eq!(back, Some(time));
     }
-{{#generateTests}}
+{{#rustClient.tests}}
     /* Model-typed cases below are fixture-spec specific and are emitted only
      * for the generator's own golden suite, never for a real client SDK. */
     use crate::models::Category;
@@ -1568,7 +1568,7 @@ mod tests {
     use crate::models::Pet;
     use crate::models::RequiredNullable;
     use crate::models::{DryFood, PetFood, WetFood};
-{{/generateTests}}
+{{/rustClient.tests}}
 
     #[test]
     /* bhv: serializationobject147 */
@@ -1719,7 +1719,7 @@ mod tests {
         assert_eq!(result, "not-a-date");
     }
 
-{{#generateTests}}
+{{#rustClient.tests}}
     /* -- skip_serializing_if = "Option::is_none" on all optional model fields -- */
 
     #[test]
@@ -1945,7 +1945,7 @@ mod tests {
             br#"{"retryAfter":"PT1H"}"#,
         );
     }
-{{/generateTests}}
+{{/rustClient.tests}}
 
     #[test]
     /* bhv: serializationobject036 */
@@ -2461,7 +2461,7 @@ mod tests {
     /* F215: a required AND nullable property must be present when decoding
      * (missing is an error), an explicit null is a legal value that is kept,
      * and encoding always writes the key, as null when the value is None. */
-    {{#generateTests}}
+    {{#rustClient.tests}}
     #[test]
     /* bhv: serializationobject049 */
     fn decodes_an_explicit_null_to_nil() {
@@ -2489,7 +2489,7 @@ mod tests {
         assert_eq!(json, r#"{"note":"x"}"#);
     }
 
-    {{/generateTests}}
+    {{/rustClient.tests}}
     /* serialize of a None option emits the literal JSON null. */
     #[test]
     /* bhv: serializationobject087 */
@@ -2528,7 +2528,7 @@ mod tests {
         assert!(err.is_err(), "a payload deeper than the 1000 cap must be rejected");
     }
 
-{{#generateTests}}
+{{#rustClient.tests}}
     #[test]
     /* bhv: serializationobject088 */
     fn includes_fields_explicitly_set_to_default_values() {
@@ -3222,7 +3222,7 @@ mod tests {
         assert_eq!(r#"{"at":"10:20:30"}"#, serialize(&map).unwrap());
     }
 
-{{/generateTests}}
+{{/rustClient.tests}}
 
     #[test]
     /* bhv: serialization071 */

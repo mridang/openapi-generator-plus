@@ -2,18 +2,18 @@
 
 from __future__ import annotations
 
-{{#decided.usesDateTime}}
+{{#pyDateTimes}}
 import datetime
-{{/decided.usesDateTime}}
+{{/pyDateTimes}}
 import re
 from dataclasses import dataclass
 from typing import Callable, List, Optional, TypeVar
 
-{{#decided.usesDateTime}}
+{{#pyDateTimes}}
 from pydantic import TypeAdapter
 
 from {{packageName}}._types import OffsetDateTime
-{{/decided.usesDateTime}}
+{{/pyDateTimes}}
 from {{packageName}}.api_http_response import ResponseHeaders
 from {{packageName}}.errors.serialization_exception import SerializationException
 
@@ -32,15 +32,15 @@ class {{className}}:
     :meth:`from_headers`.
     """
 
-{{#decided.headers}}
-{{#hasDescription}}
-    #: {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
-{{/hasDescription}}
-{{#hasExample}}
-    #: Example: >>> {{{example}}}
-{{/hasExample}}
-    {{varName}}: Optional[{{#isArray}}List[{{/isArray}}{{#isString}}str{{/isString}}{{#isInteger}}int{{/isInteger}}{{#isLong}}int{{/isLong}}{{#isNumber}}float{{/isNumber}}{{#isBoolean}}bool{{/isBoolean}}{{#isDateTime}}datetime.datetime{{/isDateTime}}{{#isArray}}]{{/isArray}}] = None
-{{/decided.headers}}
+{{#pyFields}}
+{{#pyDescriptions}}
+    #: {{{.}}}
+{{/pyDescriptions}}
+{{#pyExamples}}
+    #: Example: >>> {{{.}}}
+{{/pyExamples}}
+    {{varName}}: {{{fieldType}}} = None
+{{/pyFields}}
 
     @classmethod
     def from_headers(cls, headers: ResponseHeaders) -> {{className}}:
@@ -55,9 +55,9 @@ class {{className}}:
                 declared type.
         """
         return cls(
-{{#decided.headers}}
-            {{varName}}=_read{{#isArray}}_list{{/isArray}}(headers, '{{{wireName}}}', '{{kind}}', {{#isString}}_to_str{{/isString}}{{#isInteger}}_to_int{{/isInteger}}{{#isLong}}_to_int{{/isLong}}{{#isNumber}}_to_float{{/isNumber}}{{#isBoolean}}_to_bool{{/isBoolean}}{{#isDateTime}}_to_datetime{{/isDateTime}}),
-{{/decided.headers}}
+{{#pyFields}}
+            {{varName}}=_read{{#pyLists}}_list{{/pyLists}}(headers, '{{{wireName}}}', '{{kind}}', {{{parser}}}),
+{{/pyFields}}
         )
 
 
@@ -85,7 +85,7 @@ def _to_bool(value: str) -> bool:
     raise ValueError(value)
 
 
-{{#decided.usesDateTime}}
+{{#pyDateTimes}}
 _DATE_TIME: TypeAdapter[datetime.datetime] = TypeAdapter(OffsetDateTime)
 
 
@@ -93,7 +93,7 @@ def _to_datetime(value: str) -> datetime.datetime:
     return _DATE_TIME.validate_python(value)
 
 
-{{/decided.usesDateTime}}
+{{/pyDateTimes}}
 def _parse(name: str, kind: str, value: str, parse: Callable[[str], _T]) -> _T:
     try:
         return parse(value)

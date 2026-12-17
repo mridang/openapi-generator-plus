@@ -2,31 +2,30 @@
 
 package {{modelPackage}};
 
-{{#models}}
-{{#model}}
-{{#vendorExtensions.hasImportLines}}
+{{#javaModels}}
+{{#vendorExtensions.javaModel.importBlocks}}
 {{#vendorExtensions.importLines}}
 {{{.}}}
 {{/vendorExtensions.importLines}}
 
-{{/vendorExtensions.hasImportLines}}
-{{#vendorExtensions.decided.enumeration}}
-{{#description}}
-/** {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}} */
-{{/description}}
-{{^description}}
+{{/vendorExtensions.javaModel.importBlocks}}
+{{#vendorExtensions.javaModel.enumeration}}
+{{#vendorExtensions.javaModel.description}}
+/** {{{.}}} */
+{{/vendorExtensions.javaModel.description}}
+{{#vendorExtensions.javaModel.undescribed}}
 /** {{classname}}. */
-{{/description}}
+{{/vendorExtensions.javaModel.undescribed}}
 public enum {{classname}} {
-  {{#vendorExtensions.decided.members}}
-  {{#doc}}
-  /** {{#lambda.javadocDescription}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.javadocDescription}} */
-  {{/doc}}
-  {{^doc}}
+  {{#vendorExtensions.javaModel.members}}
+  {{#docs}}
+  /** {{{.}}} */
+  {{/docs}}
+  {{#undocumented}}
   /** The {@code {{{literal}}}} value. */
-  {{/doc}}
-  {{{name}}}({{{literal}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}
-{{/vendorExtensions.decided.members}}
+  {{/undocumented}}
+  {{{name}}}({{{literal}}}){{end}}
+{{/vendorExtensions.javaModel.members}}
 
   private final {{{vendorExtensions.decided.rawType}}} value;
 
@@ -64,32 +63,31 @@ public enum {{classname}} {
   @com.fasterxml.jackson.annotation.JsonCreator
   public static {{classname}} fromValue({{{vendorExtensions.decided.rawType}}} value) {
     for ({{classname}} b : values()) {
-      {{#vendorExtensions.decided.rawPrimitive}}if (b.value == value) {{/vendorExtensions.decided.rawPrimitive}}{{^vendorExtensions.decided.rawPrimitive}}if (java.util.Objects.equals(b.value, value)) {{/vendorExtensions.decided.rawPrimitive}}{
+      {{#vendorExtensions.javaModel.primitiveComparison}}if (b.value == value) {{/vendorExtensions.javaModel.primitiveComparison}}{{#vendorExtensions.javaModel.objectComparison}}if (java.util.Objects.equals(b.value, value)) {{/vendorExtensions.javaModel.objectComparison}}{
         return b;
       }
     }
     throw new IllegalArgumentException("Unexpected value '" + value + "' for enum {{classname}}");
   }
 }
-{{/vendorExtensions.decided.enumeration}}
-{{^vendorExtensions.decided.enumeration}}
-{{#vendorExtensions.decided.positional}}
+{{/vendorExtensions.javaModel.enumeration}}
+{{#vendorExtensions.javaModel.tuple}}
 /**
-{{#description}}
- * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
+{{#vendorExtensions.javaModel.description}}
+ * {{{.}}}
  *
-{{/description}}
- * <p>Encoded as a JSON array of exactly {{vendorExtensions.decided.arity}} elements, in index order.
-{{#vars}}
- * @param {{name}} the element at index {{vendorExtensions.decided.index}}
-{{/vars}}
+{{/vendorExtensions.javaModel.description}}
+ * <p>Encoded as a JSON array of exactly {{vendorExtensions.javaModel.arity}} elements, in index order.
+{{#vendorExtensions.javaModel.elements}}
+ * @param {{name}} the element at index {{index}}
+{{/vendorExtensions.javaModel.elements}}
  */
 @com.fasterxml.jackson.databind.annotation.JsonSerialize(using = {{classname}}.{{vendorExtensions.serializerName}}.class)
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(using = {{classname}}.{{vendorExtensions.deserializerName}}.class)
 public record {{classname}}(
-{{#vars}}
-    {{{vendorExtensions.decided.bareType}}} {{name}}{{^-last}},{{/-last}}
-{{/vars}}
+{{#vendorExtensions.javaModel.elements}}
+    {{{bareType}}} {{name}}{{end}}
+{{/vendorExtensions.javaModel.elements}}
 ) {
 
   /** Writes the tuple as a JSON array, one element per index in order. */
@@ -102,14 +100,14 @@ public record {{classname}}(
         com.fasterxml.jackson.databind.SerializerProvider provider)
         throws java.io.IOException {
       gen.writeStartArray();
-{{#vars}}
+{{#vendorExtensions.javaModel.elements}}
       provider.defaultSerializeValue(value.{{name}}(), gen);
-{{/vars}}
+{{/vendorExtensions.javaModel.elements}}
       gen.writeEndArray();
     }
   }
 
-  /** Reads the tuple from a JSON array of exactly {{vendorExtensions.decided.arity}} elements. */
+  /** Reads the tuple from a JSON array of exactly {{vendorExtensions.javaModel.arity}} elements. */
   static final class {{vendorExtensions.deserializerName}}
       extends com.fasterxml.jackson.databind.JsonDeserializer<{{classname}}> {
     @Override
@@ -118,84 +116,45 @@ public record {{classname}}(
         com.fasterxml.jackson.databind.DeserializationContext ctxt)
         throws java.io.IOException {
       com.fasterxml.jackson.databind.JsonNode node = ctxt.readTree(p);
-      if (!node.isArray() || node.size() != {{vendorExtensions.decided.arity}}) {
+      if (!node.isArray() || node.size() != {{vendorExtensions.javaModel.arity}}) {
         throw com.fasterxml.jackson.databind.exc.MismatchedInputException.from(
             p,
             {{classname}}.class,
-            "{{classname}} must be a JSON array of {{vendorExtensions.decided.arity}} elements");
+            "{{classname}} must be a JSON array of {{vendorExtensions.javaModel.arity}} elements");
       }
       return new {{classname}}(
-{{#vars}}
+{{#vendorExtensions.javaModel.elements}}
           ctxt.readTreeAsValue(
-              node.get({{vendorExtensions.decided.index}}),
+              node.get({{index}}),
               ctxt.getTypeFactory().constructType(
-                  new com.fasterxml.jackson.core.type.TypeReference<{{{vendorExtensions.decided.bareType}}}>() {})){{^-last}},{{/-last}}
-{{/vars}}
+                  new com.fasterxml.jackson.core.type.TypeReference<{{{bareType}}}>() {})){{end}}
+{{/vendorExtensions.javaModel.elements}}
       );
     }
   }
 }
-{{/vendorExtensions.decided.positional}}
-{{^vendorExtensions.decided.positional}}
-{{#vendorExtensions.decided.exclusiveUnion}}
-{{#vendorExtensions.decided.notedDeprecated}}
-/**
-{{#description}}
- * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
- *
-{{/description}}
- * @deprecated This schema is deprecated.
-{{#externalDocumentation}}
- * @see <a href="{{{url}}}">{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}</a>
-{{/externalDocumentation}}
- */
-@Deprecated
-{{/vendorExtensions.decided.notedDeprecated}}
-{{^vendorExtensions.decided.notedDeprecated}}
-{{#description}}
-{{#externalDocumentation}}
-/**
- * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
- *
- * @see <a href="{{{url}}}">{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}</a>
- */
-{{/externalDocumentation}}
-{{^externalDocumentation}}
-/** {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}} */
-{{/externalDocumentation}}
-{{/description}}
-{{^description}}
-{{#externalDocumentation}}
-/**
- * {{classname}}.
- *
- * @see <a href="{{{url}}}">{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}</a>
- */
-{{/externalDocumentation}}
-{{^externalDocumentation}}
-/** {{classname}}. */
-{{/externalDocumentation}}
-{{/description}}
-{{/vendorExtensions.decided.notedDeprecated}}
-{{#vendorExtensions.decided.variantsExtendIt}}
+{{/vendorExtensions.javaModel.tuple}}
+{{#vendorExtensions.javaModel.exclusiveUnion}}
+{{>models/model_doc}}
+{{#vendorExtensions.javaModel.baseUnion}}
 @JsonTypeInfo(
     use = JsonTypeInfo.Id.NAME,
     include = JsonTypeInfo.As.EXISTING_PROPERTY,
-    property = "{{vendorExtensions.decided.discriminator}}",
-    visible = true{{#vendorExtensions.decided.discriminatorDefault}},
-    defaultImpl = {{vendorExtensions.decided.discriminatorDefault}}.class{{/vendorExtensions.decided.discriminatorDefault}})
+    property = "{{vendorExtensions.javaModel.typeProperty}}",
+    visible = true{{#vendorExtensions.javaModel.discriminatorDefaults}},
+    defaultImpl = {{.}}.class{{/vendorExtensions.javaModel.discriminatorDefaults}})
 @JsonSubTypes({
-{{#vendorExtensions.decided.discriminatorMapping}}
-  @JsonSubTypes.Type(value = {{typeName}}.class, name = "{{value}}"){{^last}},{{/last}}
-{{/vendorExtensions.decided.discriminatorMapping}}
+{{#vendorExtensions.javaModel.mappings}}
+  @JsonSubTypes.Type(value = {{typeName}}.class, name = "{{value}}"){{end}}
+{{/vendorExtensions.javaModel.mappings}}
 })
 public abstract class {{classname}} {
 
   /** Creates a new instance. */
   protected {{classname}}() {}
 }
-{{/vendorExtensions.decided.variantsExtendIt}}
-{{^vendorExtensions.decided.variantsExtendIt}}
+{{/vendorExtensions.javaModel.baseUnion}}
+{{#vendorExtensions.javaModel.wrappingUnion}}
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     using = {{classname}}.{{vendorExtensions.deserializerName}}.class)
 public class {{classname}} {
@@ -207,8 +166,7 @@ public class {{classname}} {
    * List<String> — are representable; List<String>.class is not legal Java. */
   private static final java.util.List<com.fasterxml.jackson.core.type.TypeReference<?>>
       ONE_OF_SCHEMAS = java.util.List.of(
-    {{#vendorExtensions.decided.variants}}new com.fasterxml.jackson.core.type.TypeReference<{{{typeText}}}>() {}{{^-last}},
-    {{/-last}}{{/vendorExtensions.decided.variants}}
+    {{#vendorExtensions.javaModel.variants}}{{lead}}new com.fasterxml.jackson.core.type.TypeReference<{{{typeText}}}>() {}{{/vendorExtensions.javaModel.variants}}
   );
 
   private Object actualInstance;
@@ -232,7 +190,7 @@ public class {{classname}} {
     return actualInstance;
   }
 
-{{#vendorExtensions.decided.variants}}
+{{#vendorExtensions.javaModel.variants}}
 
   /**
    * Wraps a {@code {{{typeText}}}} as this union.
@@ -243,7 +201,7 @@ public class {{classname}} {
   public static {{classname}} of{{name}}({{{typeText}}} value) {
     return new {{classname}}(value);
   }
-{{#testable}}
+{{#tests}}
 
   /**
    * Tells whether this union holds a {@code {{{typeText}}}}.
@@ -251,7 +209,7 @@ public class {{classname}} {
    * @return {@code true} when the wrapped variant is a {@code {{{typeText}}}}
    */
   public boolean is{{name}}() {
-    return {{#anyType}}actualInstance != null{{/anyType}}{{^anyType}}actualInstance instanceof {{{typeText}}}{{/anyType}};
+    return {{#anyValues}}actualInstance != null{{/anyValues}}{{#typedValues}}actualInstance instanceof {{{typeText}}}{{/typedValues}};
   }
 
   /**
@@ -260,19 +218,19 @@ public class {{classname}} {
    * @return the variant, or empty when this union holds another variant
    */
   public java.util.Optional<{{{typeText}}}> as{{name}}() {
-{{#anyType}}
+{{#anyValues}}
     return actualInstance != null
         ? java.util.Optional.of(actualInstance)
         : java.util.Optional.empty();
-{{/anyType}}
-{{^anyType}}
+{{/anyValues}}
+{{#typedValues}}
     return actualInstance instanceof {{{typeText}}} variant
         ? java.util.Optional.of(variant)
         : java.util.Optional.empty();
-{{/anyType}}
+{{/typedValues}}
   }
-{{/testable}}
-{{/vendorExtensions.decided.variants}}
+{{/tests}}
+{{/vendorExtensions.javaModel.variants}}
 
   /* Value equality on the wrapped variant, so two unions decoded from the
    * same JSON compare equal (byte[] and List variants by content). */
@@ -324,48 +282,10 @@ public class {{classname}} {
     }
   }
 }
-{{/vendorExtensions.decided.variantsExtendIt}}
-{{/vendorExtensions.decided.exclusiveUnion}}
-{{#vendorExtensions.decided.inclusiveUnion}}
-{{#vendorExtensions.decided.notedDeprecated}}
-/**
-{{#description}}
- * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
- *
-{{/description}}
- * @deprecated This schema is deprecated.
-{{#externalDocumentation}}
- * @see <a href="{{{url}}}">{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}</a>
-{{/externalDocumentation}}
- */
-@Deprecated
-{{/vendorExtensions.decided.notedDeprecated}}
-{{^vendorExtensions.decided.notedDeprecated}}
-{{#description}}
-{{#externalDocumentation}}
-/**
- * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
- *
- * @see <a href="{{{url}}}">{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}</a>
- */
-{{/externalDocumentation}}
-{{^externalDocumentation}}
-/** {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}} */
-{{/externalDocumentation}}
-{{/description}}
-{{^description}}
-{{#externalDocumentation}}
-/**
- * {{classname}}.
- *
- * @see <a href="{{{url}}}">{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}</a>
- */
-{{/externalDocumentation}}
-{{^externalDocumentation}}
-/** {{classname}}. */
-{{/externalDocumentation}}
-{{/description}}
-{{/vendorExtensions.decided.notedDeprecated}}
+{{/vendorExtensions.javaModel.wrappingUnion}}
+{{/vendorExtensions.javaModel.exclusiveUnion}}
+{{#vendorExtensions.javaModel.inclusiveUnion}}
+{{>models/model_doc}}
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     using = {{classname}}.{{vendorExtensions.deserializerName}}.class)
 public class {{classname}} {
@@ -376,8 +296,7 @@ public class {{classname}} {
    * the erased classes check that a retained value is one of the variants. */
   private static final java.util.List<com.fasterxml.jackson.core.type.TypeReference<?>>
       ANY_OF_SCHEMAS = java.util.List.of(
-    {{#vendorExtensions.decided.variants}}new com.fasterxml.jackson.core.type.TypeReference<{{{typeText}}}>() {}{{^-last}},
-    {{/-last}}{{/vendorExtensions.decided.variants}}
+    {{#vendorExtensions.javaModel.variants}}{{lead}}new com.fasterxml.jackson.core.type.TypeReference<{{{typeText}}}>() {}{{/vendorExtensions.javaModel.variants}}
   );
 
   private static final java.util.List<Class<?>> ANY_OF_CLASSES =
@@ -473,7 +392,7 @@ public class {{classname}} {
     return java.util.Collections.unmodifiableList(matchedInstances);
   }
 
-{{#vendorExtensions.decided.variants}}
+{{#vendorExtensions.javaModel.variants}}
 
   /**
    * Wraps a {@code {{{typeText}}}} as this union.
@@ -485,7 +404,7 @@ public class {{classname}} {
     Object variant = value;
     return new {{classname}}(variant);
   }
-{{#testable}}
+{{#tests}}
 
   /**
    * Tells whether this union retained a {@code {{{typeText}}}}.
@@ -493,7 +412,7 @@ public class {{classname}} {
    * @return {@code true} when a retained variant is a {@code {{{typeText}}}}
    */
   public boolean is{{name}}() {
-    return matchedInstances.stream().anyMatch(instance -> {{#anyType}}instance != null{{/anyType}}{{^anyType}}instance instanceof {{{typeText}}}{{/anyType}});
+    return matchedInstances.stream().anyMatch(instance -> {{#anyValues}}instance != null{{/anyValues}}{{#typedValues}}instance instanceof {{{typeText}}}{{/typedValues}});
   }
 
   /**
@@ -503,21 +422,21 @@ public class {{classname}} {
    */
   public java.util.Optional<{{{typeText}}}> as{{name}}() {
     for (Object instance : matchedInstances) {
-{{#anyType}}
+{{#anyValues}}
       if (instance != null) {
         return java.util.Optional.of(instance);
       }
-{{/anyType}}
-{{^anyType}}
+{{/anyValues}}
+{{#typedValues}}
       if (instance instanceof {{{typeText}}} variant) {
         return java.util.Optional.of(variant);
       }
-{{/anyType}}
+{{/typedValues}}
     }
     return java.util.Optional.empty();
   }
-{{/testable}}
-{{/vendorExtensions.decided.variants}}
+{{/tests}}
+{{/vendorExtensions.javaModel.variants}}
 
   /* Value equality on the retained variants, in order, so two unions decoded
    * from the same JSON compare equal (byte[] and List variants by content). */
@@ -623,151 +542,97 @@ public class {{classname}} {
     }
   }
 }
-{{/vendorExtensions.decided.inclusiveUnion}}
-{{#vendorExtensions.decided.object}}
-{{#vendorExtensions.decided.notedDeprecated}}
-{{#description}}
-/**
- * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
- *
- * @deprecated This schema is deprecated.
-{{#externalDocumentation}}
- * @see <a href="{{{url}}}">{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}</a>
-{{/externalDocumentation}}
- */
-{{/description}}
-{{^description}}
-/**
- * @deprecated This schema is deprecated.
-{{#externalDocumentation}}
- * @see <a href="{{{url}}}">{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}</a>
-{{/externalDocumentation}}
- */
-{{/description}}
-@Deprecated
-{{/vendorExtensions.decided.notedDeprecated}}
-{{^vendorExtensions.decided.notedDeprecated}}
-{{#description}}
-{{#externalDocumentation}}
-/**
- * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
- *
- * @see <a href="{{{url}}}">{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}</a>
- */
-{{/externalDocumentation}}
-{{^externalDocumentation}}
-/** {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}} */
-{{/externalDocumentation}}
-{{/description}}
-{{^description}}
-{{#externalDocumentation}}
-/**
- * {{classname}}.
- *
- * @see <a href="{{{url}}}">{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}</a>
- */
-{{/externalDocumentation}}
-{{^externalDocumentation}}
-/** {{classname}}. */
-{{/externalDocumentation}}
-{{/description}}
-{{/vendorExtensions.decided.notedDeprecated}}
-{{#vendorExtensions.decided.discriminatedBase}}
+{{/vendorExtensions.javaModel.inclusiveUnion}}
+{{#vendorExtensions.javaModel.object}}
+{{>models/model_doc}}
+{{#vendorExtensions.javaModel.discriminatedBase}}
 @com.fasterxml.jackson.annotation.JsonTypeInfo(
     use = com.fasterxml.jackson.annotation.JsonTypeInfo.Id.NAME,
     include = com.fasterxml.jackson.annotation.JsonTypeInfo.As.EXISTING_PROPERTY,
-    property = "{{vendorExtensions.decided.discriminator}}",
-    visible = true{{#vendorExtensions.decided.discriminatorDefault}},
-    defaultImpl = {{vendorExtensions.decided.discriminatorDefault}}.class{{/vendorExtensions.decided.discriminatorDefault}})
+    property = "{{vendorExtensions.javaModel.typeProperty}}",
+    visible = true{{#vendorExtensions.javaModel.discriminatorDefaults}},
+    defaultImpl = {{.}}.class{{/vendorExtensions.javaModel.discriminatorDefaults}})
 @com.fasterxml.jackson.annotation.JsonSubTypes({
-{{#vendorExtensions.decided.discriminatorMapping}}
-  @com.fasterxml.jackson.annotation.JsonSubTypes.Type(value = {{typeName}}.class, name = "{{value}}"){{^last}},{{/last}}
-{{/vendorExtensions.decided.discriminatorMapping}}
+{{#vendorExtensions.javaModel.mappings}}
+  @com.fasterxml.jackson.annotation.JsonSubTypes.Type(value = {{typeName}}.class, name = "{{value}}"){{end}}
+{{/vendorExtensions.javaModel.mappings}}
 })
 public abstract class {{classname}} {
-{{/vendorExtensions.decided.discriminatedBase}}
-{{^vendorExtensions.decided.discriminatedBase}}
-{{#vendorExtensions.decided.parent}}
-{{^vendorExtensions.decided.parentDiscriminator}}
+{{/vendorExtensions.javaModel.discriminatedBase}}
+{{#vendorExtensions.javaModel.concrete}}
+{{#vendorExtensions.javaModel.plainSubtype}}
 @com.fasterxml.jackson.annotation.JsonTypeInfo(use = com.fasterxml.jackson.annotation.JsonTypeInfo.Id.NONE)
-{{/vendorExtensions.decided.parentDiscriminator}}
-{{/vendorExtensions.decided.parent}}
+{{/vendorExtensions.javaModel.plainSubtype}}
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = {{classname}}.Builder.class)
-{{#vendorExtensions.decided.parentDiscriminator}}
+{{#vendorExtensions.javaModel.parentDiscriminators}}
 @com.fasterxml.jackson.annotation.JsonTypeInfo(
     use = com.fasterxml.jackson.annotation.JsonTypeInfo.Id.NAME,
     include = com.fasterxml.jackson.annotation.JsonTypeInfo.As.EXISTING_PROPERTY,
-    property = "{{vendorExtensions.decided.parentDiscriminator}}",
+    property = "{{.}}",
     visible = true,
     defaultImpl = {{classname}}.class)
-{{/vendorExtensions.decided.parentDiscriminator}}
-public class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{/vendorExtensions.decided.parent}} {
-{{#vendorExtensions.decided.parent}}
-{{^vendorExtensions.decided.parentDiscriminator}}
+{{/vendorExtensions.javaModel.parentDiscriminators}}
+public class {{classname}}{{#vendorExtensions.javaModel.parents}} extends {{{.}}}{{/vendorExtensions.javaModel.parents}} {
+{{#vendorExtensions.javaModel.plainSubtype}}
   /* A subtype reads its own discriminator as an ordinary property, so an absent key falls back to the
    * builder default (the mapping value) instead of failing as a missing type id. */
-{{/vendorExtensions.decided.parentDiscriminator}}
-{{/vendorExtensions.decided.parent}}
-{{/vendorExtensions.decided.discriminatedBase}}
+{{/vendorExtensions.javaModel.plainSubtype}}
+{{/vendorExtensions.javaModel.concrete}}
 {{>nested_enums}}
 
-{{#vars}}
-{{^vendorExtensions.decided.inherited}}
-  {{! L2: a single Javadoc block per property. Description, the singular example,
-      and any plural x-examples are all merged here as proper Javadoc (the
-      pluralExamples block previously used the `///` markdown-doc idiom, inert on
-      Java 17/21, and emitted a SECOND doc comment that orphaned the first).
-      Example values go inside {@code ...}: doclint renders the angle brackets and
-      braces of a JSON value literally without HTML entities (which the formatting
-      spec forbids). @deprecated and the @Deprecated annotation follow. }}
+{{#vendorExtensions.javaModel.properties}}
+{{#own}}
+  {{! One Javadoc block per property: the description, the example and any named examples, then
+      the deprecation. Example values go inside {@code ...}, where doclint prints angle brackets
+      and braces as they are. }}
   /**
-  {{#description}}
-   * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
-  {{/description}}
-  {{^description}}
+  {{#descriptions}}
+   * {{{.}}}
+  {{/descriptions}}
+  {{#undescribed}}
    * The {@code {{name}}} property.
-  {{/description}}
-  {{#example}}
+  {{/undescribed}}
+  {{#examples}}
    *
-   * <p>Example: {@code {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}}
-  {{/example}}
-  {{#vendorExtensions.pluralExamples}}
+   * <p>Example: {@code {{{.}}}}
+  {{/examples}}
+  {{#namedExamples}}
    *
-   * <p>{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}: {{#lambda.javadocCode}}{{{value}}}{{/lambda.javadocCode}}
-  {{/vendorExtensions.pluralExamples}}
-  {{#vendorExtensions.decided.notedReadOnly}}
+   * <p>{{{decidedDoc.docSummary}}}: {{{decidedDoc.docValue}}}
+  {{/namedExamples}}
+  {{#readOnlyNotes}}
    *
    * <p>Read-only: the server sets this value. It is still sent and
    * received like any other property.
-  {{/vendorExtensions.decided.notedReadOnly}}
-  {{#vendorExtensions.decided.notedWriteOnly}}
+  {{/readOnlyNotes}}
+  {{#writeOnlyNotes}}
    *
    * <p>Write-only: the server accepts this value but does not return it.
    * It is still sent and received like any other property.
-  {{/vendorExtensions.decided.notedWriteOnly}}
-  {{#vendorExtensions.decided.notedDeprecated}}
+  {{/writeOnlyNotes}}
+  {{#deprecations}}
    *
    * @deprecated This property is deprecated.
-  {{/vendorExtensions.decided.notedDeprecated}}
+  {{/deprecations}}
    */
-  {{#vendorExtensions.decided.notedDeprecated}}
+  {{#deprecations}}
   @Deprecated
-  {{/vendorExtensions.decided.notedDeprecated}}
-  {{{vendorExtensions.decided.annotations.wireName}}}
-{{#vendorExtensions.decided.annotationLines}}
+  {{/deprecations}}
+  {{{wireNameAnnotation}}}
+{{#annotationLines}}
   {{{.}}}
-{{/vendorExtensions.decided.annotationLines}}
-{{#vendorExtensions.decided.annotations.nullable}}
+{{/annotationLines}}
+{{#nullables}}
   {{{.}}}
-{{/vendorExtensions.decided.annotations.nullable}}
-{{#vendorExtensions.decided.annotations.writesNull}}
+{{/nullables}}
+{{#nullWriters}}
   {{{.}}}
-{{/vendorExtensions.decided.annotations.writesNull}}
-  public final {{{vendorExtensions.decided.bareType}}} {{name}};
+{{/nullWriters}}
+  public final {{{bareType}}} {{name}};
 
-{{/vendorExtensions.decided.inherited}}
-{{/vars}}
-{{#vendorExtensions.decided.discriminatedBase}}
+{{/own}}
+{{/vendorExtensions.javaModel.properties}}
+{{#vendorExtensions.javaModel.discriminatedBase}}
 
   /**
    * Creates the base of a composed model and sets the properties that the subtypes share.
@@ -775,47 +640,34 @@ public class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
    * <p>The subtypes pass their own values up, so a required property is checked once and read the
    * same through the base.
    *
-  {{#vars}}
+  {{#vendorExtensions.javaModel.properties}}
    * @param {{name}} the {{name}} property
-  {{/vars}}
+  {{/vendorExtensions.javaModel.properties}}
    */
-  protected {{classname}}({{#vars}}{{#vendorExtensions.decided.annotations.nullable}}{{{.}}} {{/vendorExtensions.decided.annotations.nullable}}{{{vendorExtensions.decided.bareType}}} {{name}}{{^-last}}, {{/-last}}{{/vars}}) {
-{{#vars}}
-{{#vendorExtensions.decided.required}}
-{{^vendorExtensions.decided.nullable}}
+  protected {{classname}}({{#vendorExtensions.javaModel.properties}}{{lead}}{{#nullables}}{{{.}}} {{/nullables}}{{{bareType}}} {{name}}{{/vendorExtensions.javaModel.properties}}) {
+{{#vendorExtensions.javaModel.properties}}
+{{#requiredValues}}
     this.{{name}} =
-        {{#vendorExtensions.decided.equality.content}}{{name}}.clone(){{/vendorExtensions.decided.equality.content}}{{^vendorExtensions.decided.equality.content}}{{#vendorExtensions.decided.copyKind}}java.util.Collections.unmodifiable{{vendorExtensions.decided.copyKind}}(
-            new java.util.{{vendorExtensions.decided.copyImpl}}<>({{name}})){{/vendorExtensions.decided.copyKind}}{{^vendorExtensions.decided.copyKind}}{{name}}{{/vendorExtensions.decided.copyKind}}{{/vendorExtensions.decided.equality.content}};
-{{/vendorExtensions.decided.nullable}}
-{{#vendorExtensions.decided.nullable}}
+        {{{coded.copyParameter}}};
+{{/requiredValues}}
+{{#nullableValues}}
     this.{{name}} =
-        {{#vendorExtensions.decided.equality.content}}{{name}} == null ? null : {{name}}.clone(){{/vendorExtensions.decided.equality.content}}{{^vendorExtensions.decided.equality.content}}{{#vendorExtensions.decided.copyKind}}{{name}} == null
-            ? null
-            : java.util.Collections.unmodifiable{{vendorExtensions.decided.copyKind}}(
-                new java.util.{{vendorExtensions.decided.copyImpl}}<>({{name}})){{/vendorExtensions.decided.copyKind}}{{^vendorExtensions.decided.copyKind}}{{name}}{{/vendorExtensions.decided.copyKind}}{{/vendorExtensions.decided.equality.content}};
-{{/vendorExtensions.decided.nullable}}
-{{/vendorExtensions.decided.required}}
-{{^vendorExtensions.decided.required}}
-    this.{{name}} =
-        {{#vendorExtensions.decided.equality.content}}{{name}} == null ? null : {{name}}.clone(){{/vendorExtensions.decided.equality.content}}{{^vendorExtensions.decided.equality.content}}{{#vendorExtensions.decided.copyKind}}{{name}} == null
-            ? null
-            : java.util.Collections.unmodifiable{{vendorExtensions.decided.copyKind}}(
-                new java.util.{{vendorExtensions.decided.copyImpl}}<>({{name}})){{/vendorExtensions.decided.copyKind}}{{^vendorExtensions.decided.copyKind}}{{name}}{{/vendorExtensions.decided.copyKind}}{{/vendorExtensions.decided.equality.content}};
-{{/vendorExtensions.decided.required}}
-{{/vars}}
+        {{{coded.copyNullableParameter}}};
+{{/nullableValues}}
+{{/vendorExtensions.javaModel.properties}}
   }
-{{/vendorExtensions.decided.discriminatedBase}}
-{{^vendorExtensions.decided.discriminatedBase}}
-{{#vendorExtensions.decided.additionalValueType}}
+{{/vendorExtensions.javaModel.discriminatedBase}}
+{{#vendorExtensions.javaModel.concrete}}
+{{#vendorExtensions.javaModel.extras}}
 
   /* Wire names of the declared properties; an additional property with one of
    * these keys is never serialised (the declared property wins). */
   private static final java.util.Set<String> DECLARED_PROPERTY_NAMES =
-      java.util.Set.of({{#vendorExtensions.decided.fields}}"{{{wireLiteral}}}"{{^-last}}, {{/-last}}{{/vendorExtensions.decided.fields}});
+      java.util.Set.of({{#vendorExtensions.javaModel.declaredNames}}{{lead}}"{{{wireLiteral}}}"{{/vendorExtensions.javaModel.declaredNames}});
 
   /* Not a property itself: the entries are written flat by the any-getter. */
   @com.fasterxml.jackson.annotation.JsonIgnore
-  private final java.util.Map<String, {{{vendorExtensions.decided.additionalValueType}}}> additionalProperties;
+  private final java.util.Map<String, {{{.}}}> additionalProperties;
 
   /**
    * Returns the additional, undeclared properties.
@@ -823,74 +675,60 @@ public class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
    * @return the additional properties, keyed by property name
    */
   @com.fasterxml.jackson.annotation.JsonAnyGetter
-  public java.util.Map<String, {{{vendorExtensions.decided.additionalValueType}}}> getAdditionalProperties() {
+  public java.util.Map<String, {{{.}}}> getAdditionalProperties() {
     /* A key that equals a declared property's wire name is dropped here, so the
      * declared value wins and the serialised object never carries a duplicate
      * key. The copy is unmodifiable so callers cannot mutate internal state
      * through the accessor (SpotBugs EI_EXPOSE_REP-clean without a suppression). */
-    java.util.Map<String, {{{vendorExtensions.decided.additionalValueType}}}> extras = new java.util.LinkedHashMap<>(this.additionalProperties);
+    java.util.Map<String, {{{.}}}> extras = new java.util.LinkedHashMap<>(this.additionalProperties);
     extras.keySet().removeAll(DECLARED_PROPERTY_NAMES);
     return java.util.Collections.unmodifiableMap(extras);
   }
-{{/vendorExtensions.decided.additionalValueType}}
-{{#vendorExtensions.decided.hasNotedRequired}}
+{{/vendorExtensions.javaModel.extras}}
+{{#vendorExtensions.javaModel.requiredConstructor}}
 
   /**
    * Creates an instance with all required properties.
    *
-{{#vendorExtensions.decided.notedRequired}}
+{{#vendorExtensions.javaModel.constructorArguments}}
    * @param {{name}} the {@code {{name}}} property
-{{/vendorExtensions.decided.notedRequired}}
+{{/vendorExtensions.javaModel.constructorArguments}}
    */
-  public {{classname}}({{#vendorExtensions.decided.notedRequired}}{{#annotations.nullable}}{{{.}}} {{/annotations.nullable}}{{{bareType}}} {{name}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.notedRequired}}) {
-    this(new Builder(){{#vendorExtensions.decided.notedRequired}}.{{name}}({{name}}){{/vendorExtensions.decided.notedRequired}});
+  public {{classname}}({{#vendorExtensions.javaModel.constructorArguments}}{{lead}}{{#nullables}}{{{.}}} {{/nullables}}{{{bareType}}} {{name}}{{/vendorExtensions.javaModel.constructorArguments}}) {
+    this(new Builder(){{#vendorExtensions.javaModel.constructorArguments}}.{{name}}({{name}}){{/vendorExtensions.javaModel.constructorArguments}});
   }
-{{/vendorExtensions.decided.hasNotedRequired}}
-{{^vendorExtensions.decided.hasNotedRequired}}
+{{/vendorExtensions.javaModel.requiredConstructor}}
+{{#vendorExtensions.javaModel.emptyConstructor}}
 
   /** Creates an instance with every property at its default. */
   public {{classname}}() {
     this(new Builder());
   }
-{{/vendorExtensions.decided.hasNotedRequired}}
+{{/vendorExtensions.javaModel.emptyConstructor}}
 
   /* The one place an instance is made, so the required properties are checked for the
    * constructor, the builder and deserialization alike. A collection is copied into an
    * unmodifiable one, so the instance never shares a list with its caller. */
   private {{classname}}(Builder builder) {
-{{#vendorExtensions.decided.parentDiscriminator}}
-    super({{#vendorExtensions.decided.inheritedFields}}{{#required}}{{^nullable}}java.util.Objects.requireNonNull(builder.{{name}}, "{{name}} is required"){{/nullable}}{{#nullable}}builder.{{name}}{{/nullable}}{{/required}}{{^required}}builder.{{name}}{{/required}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.inheritedFields}});
-{{/vendorExtensions.decided.parentDiscriminator}}
+{{#vendorExtensions.javaModel.parentDiscriminators}}
+    super({{#vendorExtensions.javaModel.superArguments}}{{lead}}{{{value}}}{{/vendorExtensions.javaModel.superArguments}});
+{{/vendorExtensions.javaModel.parentDiscriminators}}
     builder.requireNullableProperties();
-{{#vars}}
-{{^vendorExtensions.decided.inherited}}
-{{#vendorExtensions.decided.required}}
-{{^vendorExtensions.decided.nullable}}
+{{#vendorExtensions.javaModel.properties}}
+{{#own}}
+{{#requiredValues}}
     this.{{name}} =
-        {{#vendorExtensions.decided.equality.content}}java.util.Objects.requireNonNull(builder.{{name}}, "{{name}} is required").clone(){{/vendorExtensions.decided.equality.content}}{{^vendorExtensions.decided.equality.content}}{{#vendorExtensions.decided.copyKind}}java.util.Collections.unmodifiable{{vendorExtensions.decided.copyKind}}(
-            new java.util.{{vendorExtensions.decided.copyImpl}}<>(
-                java.util.Objects.requireNonNull(builder.{{name}}, "{{name}} is required"))){{/vendorExtensions.decided.copyKind}}{{^vendorExtensions.decided.copyKind}}java.util.Objects.requireNonNull(builder.{{name}}, "{{name}} is required"){{/vendorExtensions.decided.copyKind}}{{/vendorExtensions.decided.equality.content}};
-{{/vendorExtensions.decided.nullable}}
-{{#vendorExtensions.decided.nullable}}
+        {{{coded.copyRequiredProperty}}};
+{{/requiredValues}}
+{{#nullableValues}}
     this.{{name}} =
-        {{#vendorExtensions.decided.equality.content}}builder.{{name}} == null ? null : builder.{{name}}.clone(){{/vendorExtensions.decided.equality.content}}{{^vendorExtensions.decided.equality.content}}{{#vendorExtensions.decided.copyKind}}builder.{{name}} == null
-            ? null
-            : java.util.Collections.unmodifiable{{vendorExtensions.decided.copyKind}}(
-                new java.util.{{vendorExtensions.decided.copyImpl}}<>(builder.{{name}})){{/vendorExtensions.decided.copyKind}}{{^vendorExtensions.decided.copyKind}}builder.{{name}}{{/vendorExtensions.decided.copyKind}}{{/vendorExtensions.decided.equality.content}};
-{{/vendorExtensions.decided.nullable}}
-{{/vendorExtensions.decided.required}}
-{{^vendorExtensions.decided.required}}
-    this.{{name}} =
-        {{#vendorExtensions.decided.equality.content}}builder.{{name}} == null ? null : builder.{{name}}.clone(){{/vendorExtensions.decided.equality.content}}{{^vendorExtensions.decided.equality.content}}{{#vendorExtensions.decided.copyKind}}builder.{{name}} == null
-            ? null
-            : java.util.Collections.unmodifiable{{vendorExtensions.decided.copyKind}}(
-                new java.util.{{vendorExtensions.decided.copyImpl}}<>(builder.{{name}})){{/vendorExtensions.decided.copyKind}}{{^vendorExtensions.decided.copyKind}}builder.{{name}}{{/vendorExtensions.decided.copyKind}}{{/vendorExtensions.decided.equality.content}};
-{{/vendorExtensions.decided.required}}
-{{/vendorExtensions.decided.inherited}}
-{{/vars}}
-{{#vendorExtensions.decided.additionalValueType}}
+        {{{coded.copyNullableProperty}}};
+{{/nullableValues}}
+{{/own}}
+{{/vendorExtensions.javaModel.properties}}
+{{#vendorExtensions.javaModel.extras}}
     this.additionalProperties = new java.util.LinkedHashMap<>(builder.additionalProperties);
-{{/vendorExtensions.decided.additionalValueType}}
+{{/vendorExtensions.javaModel.extras}}
   }
 
   /**
@@ -910,17 +748,12 @@ public class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
    */
   public Builder toBuilder() {
     Builder builder = new Builder();
-{{#vars}}
-    builder.{{name}} = this.{{name}};
-{{#vendorExtensions.decided.required}}
-{{#vendorExtensions.decided.nullable}}
-    builder.{{name}}IsSet = true;
-{{/vendorExtensions.decided.nullable}}
-{{/vendorExtensions.decided.required}}
-{{/vars}}
-{{#vendorExtensions.decided.additionalValueType}}
+{{#vendorExtensions.javaModel.properties}}
+    builder.{{name}} = this.{{name}};{{{fieldText.markSetOnCopy}}}
+{{/vendorExtensions.javaModel.properties}}
+{{#vendorExtensions.javaModel.extras}}
     builder.additionalProperties.putAll(this.additionalProperties);
-{{/vendorExtensions.decided.additionalValueType}}
+{{/vendorExtensions.javaModel.extras}}
     return builder;
   }
 
@@ -933,54 +766,41 @@ public class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-{{#vars}}
-    @Nullable private {{{vendorExtensions.decided.bareType}}} {{name}}{{#vendorExtensions.decided.defaultText}} = {{{.}}}{{/vendorExtensions.decided.defaultText}};
-{{#vendorExtensions.decided.required}}
-{{#vendorExtensions.decided.nullable}}
-    private boolean {{name}}IsSet;
-{{/vendorExtensions.decided.nullable}}
-{{/vendorExtensions.decided.required}}
-{{/vars}}
-{{#vendorExtensions.decided.additionalValueType}}
-    private final java.util.Map<String, {{{vendorExtensions.decided.additionalValueType}}}> additionalProperties = new java.util.LinkedHashMap<>();
-{{/vendorExtensions.decided.additionalValueType}}
+{{#vendorExtensions.javaModel.properties}}
+    @Nullable private {{{bareType}}} {{name}}{{#defaults}} = {{{.}}}{{/defaults}};{{{fieldText.setFlag}}}
+{{/vendorExtensions.javaModel.properties}}
+{{#vendorExtensions.javaModel.extras}}
+    private final java.util.Map<String, {{{.}}}> additionalProperties = new java.util.LinkedHashMap<>();
+{{/vendorExtensions.javaModel.extras}}
 
     private Builder() {}
-{{#vars}}
+{{#vendorExtensions.javaModel.properties}}
 
     /**
-     * Sets the "{{{vendorExtensions.decided.wireLiteral}}}" property.
+     * Sets the "{{{wireLiteral}}}" property.
      *
      * @param {{name}} the new value
      * @return this builder
-{{#vendorExtensions.decided.notedDeprecated}}
+{{#deprecations}}
      * @deprecated This property is deprecated.
-{{/vendorExtensions.decided.notedDeprecated}}
+{{/deprecations}}
      */
-{{#vendorExtensions.decided.notedDeprecated}}
+{{#deprecations}}
     @Deprecated
-{{/vendorExtensions.decided.notedDeprecated}}
-    {{{vendorExtensions.decided.annotations.wireName}}}
-{{#vendorExtensions.decided.annotations.deserializer}}
+{{/deprecations}}
+    {{{wireNameAnnotation}}}
+{{#deserializers}}
     {{{.}}}
-{{/vendorExtensions.decided.annotations.deserializer}}
-{{#vendorExtensions.decided.annotations.itemDeserializer}}
+{{/deserializers}}
+{{#itemDeserializers}}
     {{{.}}}
-{{/vendorExtensions.decided.annotations.itemDeserializer}}
-    public Builder {{name}}({{#vendorExtensions.decided.annotations.nullable}}{{{.}}} {{/vendorExtensions.decided.annotations.nullable}}{{{vendorExtensions.decided.bareType}}} {{name}}) {
-      this.{{name}} = {{#vendorExtensions.decided.equality.content}}{{name}} == null ? null : {{name}}.clone(){{/vendorExtensions.decided.equality.content}}{{^vendorExtensions.decided.equality.content}}{{#vendorExtensions.decided.copyKind}}{{name}} == null
-          ? null
-          : java.util.Collections.unmodifiable{{vendorExtensions.decided.copyKind}}(
-              new java.util.{{vendorExtensions.decided.copyImpl}}<>({{name}})){{/vendorExtensions.decided.copyKind}}{{^vendorExtensions.decided.copyKind}}{{name}}{{/vendorExtensions.decided.copyKind}}{{/vendorExtensions.decided.equality.content}};
-{{#vendorExtensions.decided.required}}
-{{#vendorExtensions.decided.nullable}}
-      this.{{name}}IsSet = true;
-{{/vendorExtensions.decided.nullable}}
-{{/vendorExtensions.decided.required}}
+{{/itemDeserializers}}
+    public Builder {{name}}({{#nullables}}{{{.}}} {{/nullables}}{{{bareType}}} {{name}}) {
+      this.{{name}} = {{{coded.copySetterArgument}}};{{{fieldText.markSetOnSet}}}
       return this;
     }
-{{/vars}}
-{{#vendorExtensions.decided.additionalValueType}}
+{{/vendorExtensions.javaModel.properties}}
+{{#vendorExtensions.javaModel.extras}}
 
     /**
      * Replaces all additional, undeclared properties.
@@ -988,7 +808,7 @@ public class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
      * @param additionalProperties the additional properties, keyed by property name
      * @return this builder
      */
-    public Builder additionalProperties(java.util.Map<String, {{{vendorExtensions.decided.additionalValueType}}}> additionalProperties) {
+    public Builder additionalProperties(java.util.Map<String, {{{.}}}> additionalProperties) {
       this.additionalProperties.clear();
       this.additionalProperties.putAll(additionalProperties);
       return this;
@@ -1002,20 +822,18 @@ public class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
      * @param value the property value
      * @return this builder
      */
-{{^vendorExtensions.decided.additionalShape.plainText}}
+{{#vendorExtensions.javaModel.typedExtras}}
     @com.fasterxml.jackson.annotation.JsonAnySetter
-{{/vendorExtensions.decided.additionalShape.plainText}}
-    public Builder putAdditionalProperty(String key, {{{vendorExtensions.decided.additionalValueType}}} value) {
-{{#vendorExtensions.decided.additionalShape}}
-{{^nullable}}
+{{/vendorExtensions.javaModel.typedExtras}}
+    public Builder putAdditionalProperty(String key, {{{.}}} value) {
+{{#vendorExtensions.javaModel.strictExtras}}
       /* A null extra is rejected unless the value schema is nullable, like a null element of a map. */
       java.util.Objects.requireNonNull(value, "additional property value must not be null");
-{{/nullable}}
-{{/vendorExtensions.decided.additionalShape}}
+{{/vendorExtensions.javaModel.strictExtras}}
       this.additionalProperties.put(key, value);
       return this;
     }
-{{#vendorExtensions.decided.additionalShape.plainText}}
+{{#vendorExtensions.javaModel.textExtras}}
 
     /**
      * Captures an undeclared JSON property whose value is a string. A null is kept only when the
@@ -1027,22 +845,20 @@ public class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
     @com.fasterxml.jackson.annotation.JsonAnySetter
     void absorbAdditionalProperty(String key, com.fasterxml.jackson.databind.JsonNode value) {
       if (value.isNull()) {
-{{#vendorExtensions.decided.additionalShape}}
-{{#nullable}}
+{{#vendorExtensions.javaModel.nullableExtras}}
         this.additionalProperties.put(key, null);
         return;
-{{/nullable}}
-{{^nullable}}
+{{/vendorExtensions.javaModel.nullableExtras}}
+{{#vendorExtensions.javaModel.strictExtras}}
         throw new IllegalArgumentException("additional property value must not be null");
-{{/nullable}}
-{{/vendorExtensions.decided.additionalShape}}
+{{/vendorExtensions.javaModel.strictExtras}}
       }
       if (!value.isTextual()) {
         throw new IllegalArgumentException("additional property '" + key + "' must be a JSON string");
       }
       putAdditionalProperty(key, value.asText());
     }
-{{/vendorExtensions.decided.additionalShape.plainText}}
+{{/vendorExtensions.javaModel.textExtras}}
 
     /**
      * Adds every entry of the given map as an additional, undeclared property.
@@ -1050,7 +866,7 @@ public class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
      * @param additionalProperties the properties to add, keyed by property name
      * @return this builder
      */
-    public Builder putAllAdditionalProperties(java.util.Map<String, {{{vendorExtensions.decided.additionalValueType}}}> additionalProperties) {
+    public Builder putAllAdditionalProperties(java.util.Map<String, {{{.}}}> additionalProperties) {
       this.additionalProperties.putAll(additionalProperties);
       return this;
     }
@@ -1065,8 +881,8 @@ public class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
       this.additionalProperties.remove(key);
       return this;
     }
-{{/vendorExtensions.decided.additionalValueType}}
-{{#vendorExtensions.decided.closed}}
+{{/vendorExtensions.javaModel.extras}}
+{{#vendorExtensions.javaModel.closed}}
 
     /* Gap AX.1 — OAS 3.1 / JSON Schema 2020-12 unevaluatedProperties:false:
      * any JSON key not declared above must be rejected at deserialization time. The first
@@ -1079,26 +895,17 @@ public class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
         unknownProperty = key;
       }
     }
-{{/vendorExtensions.decided.closed}}
+{{/vendorExtensions.javaModel.closed}}
 
     /* A required nullable property accepts null but not silence, so it must have been set. */
     void requireNullableProperties() {
-{{#vendorExtensions.decided.closed}}
+{{#vendorExtensions.javaModel.closed}}
       if (unknownProperty != null) {
         throw new IllegalArgumentException(
             "Unknown property '" + unknownProperty + "' on {{classname}} (unevaluatedProperties:false)");
       }
-{{/vendorExtensions.decided.closed}}
-{{#vars}}
-{{#vendorExtensions.decided.required}}
-{{#vendorExtensions.decided.nullable}}
-      if (!{{name}}IsSet) {
-        throw new IllegalArgumentException("{{name}} is required");
-      }
-{{/vendorExtensions.decided.nullable}}
-{{/vendorExtensions.decided.required}}
-{{/vars}}
-    }
+{{/vendorExtensions.javaModel.closed}}
+{{#vendorExtensions.javaModel.properties}}{{{fieldText.requireSet}}}{{/vendorExtensions.javaModel.properties}}    }
 
     /**
      * Builds the instance.
@@ -1112,8 +919,8 @@ public class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
     }
   }
 
-  /* Value-equality based on all declared fields{{#vendorExtensions.decided.additionalValueType}} (including
-   * the additionalProperties map){{/vendorExtensions.decided.additionalValueType}}. Generated so model
+  /* Value-equality based on all declared fields{{#vendorExtensions.javaModel.extras}} (including
+   * the additionalProperties map){{/vendorExtensions.javaModel.extras}}. Generated so model
    * instances work correctly as Set/Map keys and in test assertions.
    * Uses pattern-matching `instanceof other` (Java 16+) — required by
    * Error Prone's PatternMatchingInstanceof rule and avoids the
@@ -1123,36 +930,32 @@ public class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
     if (this == o) {
       return true;
     }
-    if (!(o instanceof {{classname}}{{#vars}}{{#-first}} other{{/-first}}{{/vars}}{{^vars}}{{#vendorExtensions.decided.additionalValueType}} other{{/vendorExtensions.decided.additionalValueType}}{{/vars}})) {
+    if (!(o instanceof {{classname}}{{vendorExtensions.javaModel.otherBinding}})) {
       return false;
     }
-    return {{^vars}}true{{/vars}}{{#vars}}{{{vendorExtensions.decided.equality.equalsText}}}{{^-last}}
-        && {{/-last}}{{/vars}}{{#vendorExtensions.decided.additionalValueType}}
-        && {{invokerPackage}}.ObjectSerializer.structuralEquals(this.additionalProperties, other.additionalProperties){{/vendorExtensions.decided.additionalValueType}};
+    return {{#vendorExtensions.javaModel.propertyless}}true{{/vendorExtensions.javaModel.propertyless}}{{#vendorExtensions.javaModel.properties}}{{{andLead}}}{{{equality.equalsText}}}{{/vendorExtensions.javaModel.properties}}{{#vendorExtensions.javaModel.extras}}
+        && {{invokerPackage}}.ObjectSerializer.structuralEquals(this.additionalProperties, other.additionalProperties){{/vendorExtensions.javaModel.extras}};
   }
 
   @Override
   public int hashCode() {
-    return java.util.Objects.hash({{#vars}}{{{vendorExtensions.decided.equality.hashText}}}{{^-last}}, {{/-last}}{{/vars}}{{#vendorExtensions.decided.additionalValueType}}{{#vars}}{{#-first}}, {{/-first}}{{/vars}}{{invokerPackage}}.ObjectSerializer.structuralHashCode(additionalProperties){{/vendorExtensions.decided.additionalValueType}});
+    return java.util.Objects.hash({{#vendorExtensions.javaModel.properties}}{{lead}}{{{equality.hashText}}}{{/vendorExtensions.javaModel.properties}}{{#vendorExtensions.javaModel.extras}}{{vendorExtensions.javaModel.extrasLead}}{{invokerPackage}}.ObjectSerializer.structuralHashCode(additionalProperties){{/vendorExtensions.javaModel.extras}});
   }
 
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
     sb.append(getClass().getSimpleName()).append("{");
-{{#vars}}
-    sb.append("{{^-first}}, {{/-first}}{{name}}=").append({{#vendorExtensions.decided.equality.content}}java.util.Arrays.toString({{name}}){{/vendorExtensions.decided.equality.content}}{{^vendorExtensions.decided.equality.content}}{{#vendorExtensions.decided.container}}{{invokerPackage}}.ObjectSerializer.structuralToString({{name}}){{/vendorExtensions.decided.container}}{{^vendorExtensions.decided.container}}{{#vendorExtensions.decided.redacted}}({{name}} == null ? "null" : "***"){{/vendorExtensions.decided.redacted}}{{^vendorExtensions.decided.redacted}}{{name}}{{/vendorExtensions.decided.redacted}}{{/vendorExtensions.decided.container}}{{/vendorExtensions.decided.equality.content}});
-{{/vars}}
-{{#vendorExtensions.decided.additionalValueType}}
-    sb.append("{{#vars}}{{#-first}}, {{/-first}}{{/vars}}additionalProperties=").append({{invokerPackage}}.ObjectSerializer.structuralToString(additionalProperties));
-{{/vendorExtensions.decided.additionalValueType}}
+{{#vendorExtensions.javaModel.properties}}
+    sb.append("{{textLead}}{{name}}=").append({{#arrayText}}java.util.Arrays.toString({{name}}){{/arrayText}}{{#structuralText}}{{invokerPackage}}.ObjectSerializer.structuralToString({{name}}){{/structuralText}}{{#redactedText}}({{name}} == null ? "null" : "***"){{/redactedText}}{{#directText}}{{name}}{{/directText}});
+{{/vendorExtensions.javaModel.properties}}
+{{#vendorExtensions.javaModel.extras}}
+    sb.append("{{vendorExtensions.javaModel.extrasLead}}additionalProperties=").append({{invokerPackage}}.ObjectSerializer.structuralToString(additionalProperties));
+{{/vendorExtensions.javaModel.extras}}
     sb.append("}");
     return sb.toString();
   }
-{{/vendorExtensions.decided.discriminatedBase}}
+{{/vendorExtensions.javaModel.concrete}}
 }
-{{/vendorExtensions.decided.object}}
-{{/vendorExtensions.decided.positional}}
-{{/vendorExtensions.decided.enumeration}}
-{{/model}}
-{{/models}}
+{{/vendorExtensions.javaModel.object}}
+{{/javaModels}}

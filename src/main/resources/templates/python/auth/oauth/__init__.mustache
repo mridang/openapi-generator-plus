@@ -1,49 +1,47 @@
 {{>api_info}}
-{{#hasAnyOAuth2}}
+{{#pySdk.anyOAuth2}}
 from {{packageName}}.auth.oauth.oauth2_token_manager import (
     OAuth2TokenManager as OAuth2TokenManager,
 )
-{{/hasAnyOAuth2}}
-{{#decided.clientHasOAuth2ClientCredentials}}
+{{/pySdk.anyOAuth2}}
+{{#pySdk.oauth2ClientCredentials}}
 from {{packageName}}.auth.oauth.oauth2_client_credentials_authenticator import (
     OAuth2ClientCredentialsAuthenticator as OAuth2ClientCredentialsAuthenticator,
 )
-{{/decided.clientHasOAuth2ClientCredentials}}
-{{#decided.clientHasOAuth2Password}}
+{{/pySdk.oauth2ClientCredentials}}
+{{#pySdk.oauth2Password}}
 from {{packageName}}.auth.oauth.oauth2_password_authenticator import (
     OAuth2PasswordAuthenticator as OAuth2PasswordAuthenticator,
 )
-{{/decided.clientHasOAuth2Password}}
-{{#decided.clientHasOAuth2ClientCredentials}}
+{{/pySdk.oauth2Password}}
+{{#pySdk.oauth2ClientCredentials}}
 from {{packageName}}.auth.oauth.client_auth_method import (
     ClientAuthMethod as ClientAuthMethod,
 )
-{{/decided.clientHasOAuth2ClientCredentials}}
-{{^decided.clientHasOAuth2ClientCredentials}}
-{{#decided.clientHasOAuth2Password}}
+{{/pySdk.oauth2ClientCredentials}}
+{{#pySdk.oauth2PasswordOnly}}
 from {{packageName}}.auth.oauth.client_auth_method import (
     ClientAuthMethod as ClientAuthMethod,
 )
-{{/decided.clientHasOAuth2Password}}
-{{/decided.clientHasOAuth2ClientCredentials}}
-{{#decided.clientHasOAuth2AuthorizationCode}}
+{{/pySdk.oauth2PasswordOnly}}
+{{#pySdk.oauth2AuthorizationCode}}
 from {{packageName}}.auth.oauth.oauth2_authorization_code_authenticator import (
     OAuth2AuthorizationCodeAuthenticator as OAuth2AuthorizationCodeAuthenticator,
 )
-{{/decided.clientHasOAuth2AuthorizationCode}}
-{{#hasOAuth2Implicit}}
+{{/pySdk.oauth2AuthorizationCode}}
+{{#pySdk.oauth2Implicit}}
 from {{packageName}}.auth.oauth.oauth2_implicit_authenticator import (
     OAuth2ImplicitAuthenticator as OAuth2ImplicitAuthenticator,
 )
-{{/hasOAuth2Implicit}}
-{{#decided.clientHasOAuth2DeviceAuthorization}}
+{{/pySdk.oauth2Implicit}}
+{{#pySdk.oauth2DeviceAuthorization}}
 from {{packageName}}.auth.oauth.oauth2_device_authorization_authenticator import (
     DeviceAuthorization as DeviceAuthorization,
     OAuth2DeviceAuthorizationAuthenticator as OAuth2DeviceAuthorizationAuthenticator,
 )
-{{/decided.clientHasOAuth2DeviceAuthorization}}
-{{#hasOpenIdConnect}}
+{{/pySdk.oauth2DeviceAuthorization}}
+{{#pySdk.openIdConnect}}
 from {{packageName}}.auth.oauth.openid_connect_authenticator import (
     OpenIdConnectAuthenticator as OpenIdConnectAuthenticator,
 )
-{{/hasOpenIdConnect}}
+{{/pySdk.openIdConnect}}

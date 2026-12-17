@@ -1,45 +1,45 @@
 {{>api_info}}
 
-{{#decided.clientHasAnyOAuth2}}
+{{#rustClient.oauthModules}}
 mod oauth2_token_manager;
 pub use oauth2_token_manager::*;
-{{/decided.clientHasAnyOAuth2}}
+{{/rustClient.oauthModules}}
 
-{{#decided.clientHasOAuth2ClientCredentials}}
+{{#rustClient.clientCredentials}}
 pub mod client_auth_method;
 pub use client_auth_method::*;
 mod oauth2_client_credentials_authenticator;
 pub use oauth2_client_credentials_authenticator::*;
-{{/decided.clientHasOAuth2ClientCredentials}}
+{{/rustClient.clientCredentials}}
 
-{{#decided.clientHasOAuth2Password}}
-{{^decided.clientHasOAuth2ClientCredentials}}
+{{#rustClient.passwordOnly}}
 pub mod client_auth_method;
 pub use client_auth_method::*;
-{{/decided.clientHasOAuth2ClientCredentials}}
+{{/rustClient.passwordOnly}}
+{{#rustClient.password}}
 mod oauth2_password_authenticator;
 pub use oauth2_password_authenticator::*;
-{{/decided.clientHasOAuth2Password}}
+{{/rustClient.password}}
 
-{{#decided.clientHasOAuth2AuthorizationCode}}
+{{#rustClient.authorizationCode}}
 mod oauth2_authorization_code_authenticator;
 pub use oauth2_authorization_code_authenticator::*;
-{{/decided.clientHasOAuth2AuthorizationCode}}
+{{/rustClient.authorizationCode}}
 
-{{#decided.clientHasOAuth2Implicit}}
+{{#rustClient.implicit}}
 mod oauth2_implicit_authenticator;
 pub use oauth2_implicit_authenticator::*;
-{{/decided.clientHasOAuth2Implicit}}
+{{/rustClient.implicit}}
 
-{{#decided.clientHasOAuth2DeviceAuthorization}}
+{{#rustClient.deviceAuthorization}}
 mod oauth2_device_authorization_authenticator;
 pub use oauth2_device_authorization_authenticator::*;
-{{/decided.clientHasOAuth2DeviceAuthorization}}
+{{/rustClient.deviceAuthorization}}
 
-{{#decided.clientHasOpenIdConnect}}
+{{#rustClient.openIdConnect}}
 mod openid_connect_authenticator;
 pub use openid_connect_authenticator::*;
-{{/decided.clientHasOpenIdConnect}}
+{{/rustClient.openIdConnect}}
 
 {{! Per-scheme (named) OAuth authenticators generated from the spec's security
     schemes, e.g. machine_auth_client_credentials_authenticator. Rust needs an

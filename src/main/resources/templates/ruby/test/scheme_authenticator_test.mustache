@@ -115,18 +115,18 @@ describe 'scheme authenticators' do
       _(auth.inspect).must_include '***', klass.name
     end
   end
-{{#decided.clientHasApiKeyHeaderNames}}
+{{#rubyApiKeyHeaderBlocks}}
 
   # bhv: auth006
   it 'an API key in a header is sent under the header name the spec declares' do
     emitted = wrappers_of({{moduleName}}::Auth::ApiKeyAuthenticator).flat_map do |klass|
       klass.new('https://api.example.com', 'wrapper-key').auth_headers.keys
     end
-{{#decided.clientApiKeyHeaderNames}}
+{{#rubyApiKeyHeaders}}
     _(emitted).must_include '{{name}}'
-{{/decided.clientApiKeyHeaderNames}}
+{{/rubyApiKeyHeaders}}
   end
-{{/decided.clientHasApiKeyHeaderNames}}
+{{/rubyApiKeyHeaderBlocks}}
 
   # bhv: authbearer006
   it 'generated scheme wrapper emits a bearer header and masks the token' do
@@ -191,7 +191,7 @@ describe 'scheme authenticators' do
   def environment_schemes
     [
 {{#schemeEnvironmentEntries}}
-      ['{{className}}', '{{baseClass}}', { {{#credentials}}'{{name}}' => '{{envName}}'{{^-last}}, {{/-last}}{{/credentials}} }]{{^-last}},{{/-last}}
+      ['{{className}}', '{{baseClass}}', { {{#credentials}}'{{name}}' => '{{envName}}'{{separator}}{{/credentials}} }]{{separator}}
 {{/schemeEnvironmentEntries}}
     ]
   end
@@ -444,13 +444,13 @@ describe 'scheme authenticators' do
   end
 
 {{#schemeEnvironmentEntries}}
-{{#metadataUrlTest}}
+{{#metadataUrlTests}}
   # bhv: authscheme700
   it 'a scheme that declares a metadata URL exposes it as a constant on its wrapper' do
     _(scheme_class('{{className}}')::METADATA_URL).must_equal {{{metadataUrlLiteral}}}
   end
 
-{{/metadataUrlTest}}
+{{/metadataUrlTests}}
 {{/schemeEnvironmentEntries}}
   # bhv: authoauthtwoimplicit006
   it 'generated scheme wrapper uses its spec url and scopes' do
