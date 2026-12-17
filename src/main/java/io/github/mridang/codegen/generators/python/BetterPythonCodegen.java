@@ -11,6 +11,8 @@ import io.github.mridang.codegen.generators.files.FileCondition;
 import io.github.mridang.codegen.generators.operation.MultipartFileParts;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
 import io.github.mridang.codegen.generators.operation.DecidedOptions;
+import io.github.mridang.codegen.generators.PresenceSyntax;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.BarrelFileEmitter;
@@ -468,7 +470,8 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         example.put("imports", new ArrayList<>(imports));
         example.put("parameters", String.join(", ", parameters));
         example.put("arguments", String.join(", ", arguments));
-        example.put("hasParameters", !parameters.isEmpty());
+        example.put("parametersLeading", parameters.isEmpty() ? "" : ", " + String.join(", ", parameters));
+        example.put("parametersTrailing", parameters.isEmpty() ? "" : String.join(", ", parameters) + ", ");
         return example;
     }
 
@@ -1404,13 +1407,25 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     @Override
     protected ResponseHeaderDialect responseHeaderDialect() {
         return ResponseHeaderDialect.of(
-                ResponseHeaderDialect.SetCookie.NONE,
-                (kind, declared) -> ResponseHeaderDialect.Value.of(
-                        declared,
-                        kind == ResponseHeaderDialect.Kind.DATE_TIME
-                                ? ResponseHeaderDialect.Parser.DATE_TIME
-                                : ResponseHeaderDialect.Parser.NONE,
-                        null));
+                        ResponseHeaderDialect.SetCookie.NONE, (kind, declared) -> responseHeaderValue(kind))
+                .fields((item, list) -> list ? "Optional[List[" + item + "]]" : "Optional[" + item + "]");
+    }
+
+    private static ResponseHeaderDialect.Value responseHeaderValue(ResponseHeaderDialect.Kind kind) {
+        switch (kind) {
+            case INTEGER:
+            case LONG:
+                return ResponseHeaderDialect.Value.of("int", ResponseHeaderDialect.Parser.NONE, "_to_int");
+            case NUMBER:
+                return ResponseHeaderDialect.Value.of("float", ResponseHeaderDialect.Parser.NONE, "_to_float");
+            case BOOLEAN:
+                return ResponseHeaderDialect.Value.of("bool", ResponseHeaderDialect.Parser.NONE, "_to_bool");
+            case DATE_TIME:
+                return ResponseHeaderDialect.Value.of(
+                        "datetime.datetime", ResponseHeaderDialect.Parser.DATE_TIME, "_to_datetime");
+            default:
+                return ResponseHeaderDialect.Value.of("str", ResponseHeaderDialect.Parser.NONE, "_to_str");
+        }
     }
 
     @Override
@@ -1479,6 +1494,30 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         return DocText.Escape.RST.apply(docText().singleLine(text));
     }
 
+
+    @Override
+    protected PresenceSyntax parameterSyntax() {
+        return new PresenceSyntax()
+                .form("formGuard", "required", "if options is not None:")
+                .form("formGuard", "optional", "if options is not None and options.%{name} is not None:");
+    }
+
+    @Override
+    protected ArgumentSyntax argumentSyntax() {
+        return new ArgumentSyntax()
+                .form("parameter", "*", "%{name}: %{type}")
+                .form("parameter", "*?", "%{name}: Optional[%{type}] = None")
+                .form("parameter", "server", "%{name}: Optional['%{type}'] = None")
+                .form("forward", "*", "%{name}=%{name}")
+                .form("forward", "path", "%{name}")
+                .form("forward", "options", "options=options")
+                .form("reportParameter", "*", "%{name}: %{type}")
+                .form("reportParameter", "body?", "%{name}: Optional[%{type}]")
+                .form("reportParameter", "*?", "%{name}: Optional[%{type}] = None")
+                .form("reportArgument", "*", "%{name}=%{name}, ")
+                .form("reportArgument", "path", "%{name}, ")
+                .form("reportArgument", "options", "%{name}=%{name}");
+    }
 
     @Override
     protected String serverEnumValueSuffix() {
