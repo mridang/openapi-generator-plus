@@ -1,18 +1,16 @@
 val host = System.getenv("{{envBaseUrlVariable}}")
 val token = System.getenv("{{envTokenVariable}}")
-{{#decided.clientHasExampleOperation}}
+{{#kotlinClient.examples}}
 {{clientClassName}}.withToken(host, token).use { client ->
-{{#decided.clientExampleOperation}}
-{{#returnType}}
-    val result = runBlocking { client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{operationId}}() }
+{{#returning}}
+    val result = runBlocking { client.{{property}}.{{operation.operationId}}() }
     println(result)
-{{/returnType}}
-{{^returnType}}
-    runBlocking { client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{operationId}}() }
-{{/returnType}}
-{{/decided.clientExampleOperation}}
+{{/returning}}
+{{#returningNothing}}
+    runBlocking { client.{{property}}.{{operation.operationId}}() }
+{{/returningNothing}}
 }
-{{/decided.clientHasExampleOperation}}
-{{^decided.clientHasExampleOperation}}
+{{/kotlinClient.examples}}
+{{#kotlinClient.noExamples}}
 {{clientClassName}}.withToken(host, token).close()
-{{/decided.clientHasExampleOperation}}
+{{/kotlinClient.noExamples}}

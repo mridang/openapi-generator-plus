@@ -6,106 +6,102 @@ package {{package}}
 import {{invokerPackage}}.ApiClient
 import {{invokerPackage}}.errors.ApiException
 import {{invokerPackage}}.ApiResult
-{{#hasBodySource}}
+{{#kotlinApi.hasBodySource}}
 import {{invokerPackage}}.BodySource
-{{/hasBodySource}}
-{{#hasBinaryStream}}
+{{/kotlinApi.hasBodySource}}
+{{#kotlinApi.hasBinaryStream}}
 import {{invokerPackage}}.ByteStream
-{{/hasBinaryStream}}
-{{#hasJsonLinesStream}}
+{{/kotlinApi.hasBinaryStream}}
+{{#kotlinApi.hasJsonLinesStream}}
 import {{invokerPackage}}.JsonLinesStream
-{{/hasJsonLinesStream}}
-{{#hasPagedOps}}
+{{/kotlinApi.hasJsonLinesStream}}
+{{#kotlinApi.hasPagedOps}}
 import {{invokerPackage}}.Paginator
-{{/hasPagedOps}}
-{{#hasSseStream}}
+{{/kotlinApi.hasPagedOps}}
+{{#kotlinApi.hasSseStream}}
 import {{invokerPackage}}.SseStream
-{{/hasSseStream}}
-{{#hasEventStream}}
+{{/kotlinApi.hasSseStream}}
+{{#kotlinApi.hasEventStream}}
 import {{invokerPackage}}.StreamOptions
-{{/hasEventStream}}
+{{/kotlinApi.hasEventStream}}
 import {{invokerPackage}}.Configuration
 import {{invokerPackage}}.ObjectSerializer
 import {{invokerPackage}}.ValueSerializer
 import {{invokerPackage}}.auth.Authenticator
-{{#hasAnySecurityNoneOp}}
+{{#kotlinApi.hasAnySecurityNoneOp}}
 import {{invokerPackage}}.auth.NoAuth
-{{/hasAnySecurityNoneOp}}
+{{/kotlinApi.hasAnySecurityNoneOp}}
 {{#imports}}import {{import}}
 {{/imports}}
 {{#optionsImports}}
 import {{package}}.options.{{optionsClassName}}
 {{/optionsImports}}
-{{#operations}}
+{{#kotlinApi.groups}}
 {{#operation}}
 {{#vendorExtensions.op.successVariants}}
 {{{importLine}}}
 {{/vendorExtensions.op.successVariants}}
 {{/operation}}
-{{/operations}}
+{{/kotlinApi.groups}}
 
-{{#operations}}
+{{#kotlinApi.groups}}
 /**
  * {{classname}} provides methods for the {{baseName}} API group.
-{{#tagSummary}}
- * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/tagSummary}}
-{{#tagDescription}}
- * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/tagDescription}}
-{{#tagParent}}
- * It belongs to the {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} API group.
-{{/tagParent}}
-{{#tagExternalDocs}}
- * @see <a href="{{{url}}}">{{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}</a>
-{{/tagExternalDocs}}
+{{#kotlinApi.tagSummary}}
+ * {{{.}}}
+{{/kotlinApi.tagSummary}}
+{{#kotlinApi.tagDescription}}
+ * {{{.}}}
+{{/kotlinApi.tagDescription}}
+{{#kotlinApi.tagParent}}
+ * It belongs to the {{{.}}} API group.
+{{/kotlinApi.tagParent}}
+{{#kotlinApi.tagExternalDocs}}
+ * @see <a href="{{{url}}}">{{{line}}}</a>
+{{/kotlinApi.tagExternalDocs}}
  */
 class {{classname}} : BaseApi, {{classname}}Interface {
-{{#serverTypeDefs}}
+{{#kotlinApi.serverTypeDefs}}
 
     /**
-     * Server type for the {{operationId}} operation.
+     * Server type for the {{definition.operationId}} operation.
      */
-    sealed interface {{serverTypeName}} {
+    sealed interface {{definition.serverTypeName}} {
         fun getUrl(): String
-{{#variants}}
-{{#serverVariables}}
-{{#hasEnumValues}}
+{{#enums}}
 
         enum class {{enumTypeName}}(val value: String) {
-{{#enumValues}}
-            {{name}}({{{literal}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}
-{{/enumValues}}
+{{#values}}
+            {{value.name}}({{{value.literal}}}){{terminator}}
+{{/values}}
         }
-{{/hasEnumValues}}
-{{/serverVariables}}
-{{/variants}}
+{{/enums}}
 {{#variants}}
 
-{{#hasDescription}}
-        /** {{{descriptionDoc}}} */
-{{/hasDescription}}
-{{#hasVariables}}
-        data class {{variantName}}({{#serverVariables}}val {{camelName}}: {{{variableLocalType}}}{{^-last}}, {{/-last}}{{/serverVariables}}) : {{serverTypeName}} {
+{{#descriptions}}
+        /** {{{variant.descriptionDoc}}} */
+{{/descriptions}}
+{{#classes}}
+        data class {{variant.variantName}}({{#variables}}{{separator}}val {{variable.camelName}}: {{{variable.variableLocalType}}}{{/variables}}) : {{definition.serverTypeName}} {
 
             override fun getUrl(): String {
-                var url = "{{#lambda.kotlinString}}{{{url}}}{{/lambda.kotlinString}}"
-{{#serverVariables}}
-                url = url.replace("{" + "{{#lambda.kotlinString}}{{{name}}}{{/lambda.kotlinString}}" + "}", {{camelName}}{{variableValueSuffix}})
-{{/serverVariables}}
+                var url = "{{{urlLiteral}}}"
+{{#variables}}
+                url = url.replace("{" + "{{{nameLiteral}}}" + "}", {{variable.camelName}}{{variable.variableValueSuffix}})
+{{/variables}}
                 return url
             }
         }
-{{/hasVariables}}
-{{^hasVariables}}
-        object {{variantName}} : {{serverTypeName}} {
+{{/classes}}
+{{#objects}}
+        object {{variant.variantName}} : {{definition.serverTypeName}} {
 
-            override fun getUrl(): String = "{{#lambda.kotlinString}}{{{url}}}{{/lambda.kotlinString}}"
+            override fun getUrl(): String = "{{{urlLiteral}}}"
         }
-{{/hasVariables}}
+{{/objects}}
 {{/variants}}
     }
-{{/serverTypeDefs}}
+{{/kotlinApi.serverTypeDefs}}
 
     constructor() : super()
 
@@ -120,38 +116,50 @@ class {{classname}} : BaseApi, {{classname}}Interface {
         schemeAuthenticators: Map<String, Authenticator>,
     ) : super(apiClient, config, authenticator, schemeAuthenticators)
     {{#operation}}
-{{#vendorExtensions.decidedCall.callStreamOnly}}
+{{#vendorExtensions.kt.streamOnly}}
 
     /**
      * {{{summary}}}
-{{#notes}}
-     * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/notes}}
-{{#vendorExtensions.decidedCall.callScopeSummary}}
+{{#vendorExtensions.kt.notes}}
+     * {{{.}}}
+{{/vendorExtensions.kt.notes}}
+{{#vendorExtensions.kt.scopes}}
      * {{{vendorExtensions.op.scopesNote}}}
-{{/vendorExtensions.decidedCall.callScopeSummary}}
+{{/vendorExtensions.kt.scopes}}
 {{#vendorExtensions.decided.opResponseSummaryDocs}}
      * {{{.}}}
 {{/vendorExtensions.decided.opResponseSummaryDocs}}
 {{>api/operation_doc_examples}}
-{{#pathParams}}
-     * @param {{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabelWithDefault}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
-{{/pathParams}}
-{{#vendorExtensions.decidedCall.callBody}}
-     * @param {{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
-{{/vendorExtensions.decidedCall.callBody}}
-{{{vendorExtensions.kotlinOptionsDoc}}}
-{{#servers}}
-{{#-first}}
+{{#vendorExtensions.kt.pathParams}}
+     * @param {{parameter.paramName}} {{{doc}}}{{parameter.vendorExtensions.requiredLabelWithDefault}}{{#deprecations}} (deprecated){{/deprecations}}
+{{/vendorExtensions.kt.pathParams}}
+{{#vendorExtensions.kt.body}}
+     * @param {{parameter.paramName}} {{{doc}}}{{parameter.vendorExtensions.requiredLabel}}{{#deprecations}} (deprecated){{/deprecations}}
+{{/vendorExtensions.kt.body}}
+{{#vendorExtensions.kt.optionsDoc}}
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+{{/vendorExtensions.kt.optionsDoc}}
+{{#vendorExtensions.kt.noOptionsDoc}}
+     * @param options the per-call timeout, headers, maxRetries and rawQuery
+{{/vendorExtensions.kt.noOptionsDoc}}
+{{#vendorExtensions.kt.servers}}
      * @param server the server to send the request to; when null the default server is used
-{{/-first}}
-{{/servers}}
-{{{vendorExtensions.kotlinContentTypeDoc}}}     * @param streamOptions the stream settings, or null for the defaults
+{{/vendorExtensions.kt.servers}}
+{{#vendorExtensions.kt.selects}}
+     * @param requestContentType one of the declared request content-types; when null the first declared type is used (defaults to the first declared content-type)
+{{/vendorExtensions.kt.selects}}
+     * @param streamOptions the stream settings, or null for the defaults
      * @return the open stream; close it when you stop early
      * @throws ApiException if fails to make API call
 {{>api/operation_doc_throws}}
-{{{vendorExtensions.kotlinDeprecatedDoc}}}     */
-{{{vendorExtensions.kotlinDeprecated}}}    override suspend fun {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{paramName}}: {{{dataType}}}{{{decidedSlot.slotText.nullMark}}}{{/vendorExtensions.decidedCall.callSignature}}{{{vendorExtensions.kotlinContentTypeParam}}}, streamOptions: StreamOptions?): {{{returnType}}} {
+{{#vendorExtensions.kt.deprecated}}
+     * @deprecated This operation is deprecated.
+{{/vendorExtensions.kt.deprecated}}
+     */
+{{#vendorExtensions.kt.deprecated}}
+    @Deprecated("This operation is deprecated.")
+{{/vendorExtensions.kt.deprecated}}
+    override suspend fun {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.kt.signature}}{{separator}}{{argument.paramName}}: {{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullMark}}}{{/vendorExtensions.kt.signature}}{{#vendorExtensions.kt.selects}}, requestContentType: String?{{/vendorExtensions.kt.selects}}, streamOptions: StreamOptions?): {{{returnType}}} {
 {{>api/operation_prelude}}
         return {{{vendorExtensions.kotlinStreamInvoker}}}<{{{vendorExtensions.op.streamItem}}}>(
                 "{{httpMethod}}",
@@ -159,70 +167,88 @@ class {{classname}} : BaseApi, {{classname}}Interface {
                 queryParams,
                 headerParams,
                 {{{vendorExtensions.kotlinBodyArgument}}},
-                arrayOf({{#produces}}"{{{mediaType}}}"{{^-last}}, {{/-last}}{{/produces}}),
-                {{{vendorExtensions.kotlinContentType}}},
-                {{{vendorExtensions.kotlinAuthenticator}}},
+                arrayOf({{#vendorExtensions.kt.produces}}{{separator}}"{{{mediaType}}}"{{/vendorExtensions.kt.produces}}),
+                {{#vendorExtensions.kt.selects}}effectiveRequestContentType{{/vendorExtensions.kt.selects}}{{#vendorExtensions.kt.fixedContentType}}"{{{vendorExtensions.kt.contentType}}}"{{/vendorExtensions.kt.fixedContentType}},
+                {{#vendorExtensions.kt.noAuth}}NoAuth{{/vendorExtensions.kt.noAuth}}{{#vendorExtensions.kt.defaultAuth}}null{{/vendorExtensions.kt.defaultAuth}}{{#vendorExtensions.kt.schemeAuth}}schemeAuthenticator({{#ktSchemes}}{{separator}}"{{{id}}}"{{/ktSchemes}}){{/vendorExtensions.kt.schemeAuth}}{{#vendorExtensions.kt.requirementAuth}}requirementAuthenticator({{#requirements}}{{separator}}arrayOf({{#ktSchemes}}{{separator}}"{{{id}}}"{{/ktSchemes}}){{/requirements}}){{/vendorExtensions.kt.requirementAuth}},
                 callTimeout = callTimeout,
                 callHeaders = callHeaders,
                 callMaxRetries = callMaxRetries,
                 callRawQuery = callRawQuery,
-{{#vendorExtensions.decidedCall.callTypedErrors}}
+{{#vendorExtensions.kt.typedErrors}}
                 errorSchemas = mapOf(
-{{#vendorExtensions.decidedCall.callErrorSchemaResponses}}
+{{#vendorExtensions.kt.errorSchemas}}
                     "{{{status}}}" to {{{invokerPackage}}}.errors.ErrorFactory { method, requestPath, status, headers, body ->
                         {{{invokerPackage}}}.errors.{{{schemaClassName}}}.fromErrorResponse(method, requestPath, status, headers, body)
-                    }{{^isLast}},{{/isLast}}
-{{/vendorExtensions.decidedCall.callErrorSchemaResponses}}
+                    }{{separator}}
+{{/vendorExtensions.kt.errorSchemas}}
                 ),
-{{/vendorExtensions.decidedCall.callTypedErrors}}
-                operationId = "{{#lambda.kotlinString}}{{{vendorExtensions.decidedCall.callSpecOperationId}}}{{/lambda.kotlinString}}",
+{{/vendorExtensions.kt.typedErrors}}
+                operationId = "{{{vendorExtensions.kt.operationIdLiteral}}}",
                 urlTemplate = "{{{vendorExtensions.decided.opUrlTemplate}}}",
-                decoder = {{{vendorExtensions.kotlinStreamDecoder}}},
-{{{vendorExtensions.kotlinStreamFraming}}}                streamOptions = streamOptions,
+                decoder = {{#vendorExtensions.kt.typedStream}}{ objectSerializer.deserialize<{{{vendorExtensions.kotlinStreamItem}}}>(it) }{{/vendorExtensions.kt.typedStream}}{{#vendorExtensions.kt.untypedStream}}null{{/vendorExtensions.kt.untypedStream}},
+{{#vendorExtensions.kt.noTerminator}}
+                terminator = null,
+{{/vendorExtensions.kt.noTerminator}}
+{{#vendorExtensions.kt.terminators}}
+                terminator = "{{{.}}}",
+{{/vendorExtensions.kt.terminators}}
+{{#vendorExtensions.kt.recordSeparated}}
+                recordSeparated = true,
+{{/vendorExtensions.kt.recordSeparated}}
+                streamOptions = streamOptions,
         )
     }
-{{/vendorExtensions.decidedCall.callStreamOnly}}
-{{^vendorExtensions.decidedCall.callStreamOnly}}
+{{/vendorExtensions.kt.streamOnly}}
+{{#vendorExtensions.kt.buffered}}
 
     /**
      * {{{summary}}}
-{{#notes}}
-     * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/notes}}
-{{#vendorExtensions.decidedCall.callScopeSummary}}
+{{#vendorExtensions.kt.notes}}
+     * {{{.}}}
+{{/vendorExtensions.kt.notes}}
+{{#vendorExtensions.kt.scopes}}
      * {{{vendorExtensions.op.scopesNote}}}
-{{/vendorExtensions.decidedCall.callScopeSummary}}
+{{/vendorExtensions.kt.scopes}}
 {{#vendorExtensions.decided.opResponseSummaryDocs}}
      * {{{.}}}
 {{/vendorExtensions.decided.opResponseSummaryDocs}}
 {{>api/operation_doc_examples}}
-{{#pathParams}}
-     * @param {{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabelWithDefault}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
-{{#vendorExtensions.pluralExamples}}
+{{#vendorExtensions.kt.pathParams}}
+     * @param {{parameter.paramName}} {{{doc}}}{{parameter.vendorExtensions.requiredLabelWithDefault}}{{#deprecations}} (deprecated){{/deprecations}}
+{{#ktExamples}}
      * Example — {{{summary}}}: `{{{value}}}`
-{{/vendorExtensions.pluralExamples}}
-{{/pathParams}}
-{{#vendorExtensions.decidedCall.callBody}}
-     * @param {{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
-{{#vendorExtensions.pluralExamples}}
+{{/ktExamples}}
+{{/vendorExtensions.kt.pathParams}}
+{{#vendorExtensions.kt.body}}
+     * @param {{parameter.paramName}} {{{doc}}}{{parameter.vendorExtensions.requiredLabel}}{{#deprecations}} (deprecated){{/deprecations}}
+{{#ktExamples}}
      * Example — {{{summary}}}: `{{{value}}}`
-{{/vendorExtensions.pluralExamples}}
-{{/vendorExtensions.decidedCall.callBody}}
-{{{vendorExtensions.kotlinOptionsDoc}}}
-{{#servers}}
-{{#-first}}
+{{/ktExamples}}
+{{/vendorExtensions.kt.body}}
+{{#vendorExtensions.kt.optionsDoc}}
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+{{/vendorExtensions.kt.optionsDoc}}
+{{#vendorExtensions.kt.noOptionsDoc}}
+     * @param options the per-call timeout, headers, maxRetries and rawQuery
+{{/vendorExtensions.kt.noOptionsDoc}}
+{{#vendorExtensions.kt.servers}}
      * @param server the server to send the request to; when null the default server is used
-{{/-first}}
-{{/servers}}
-{{{vendorExtensions.kotlinContentTypeDoc}}}{{{vendorExtensions.kotlinReturnDoc}}}     * @throws ApiException if fails to make API call
+{{/vendorExtensions.kt.servers}}
+{{#vendorExtensions.kt.selects}}
+     * @param requestContentType one of the declared request content-types; when null the first declared type is used (defaults to the first declared content-type)
+{{/vendorExtensions.kt.selects}}
+{{#vendorExtensions.kt.returns}}
+     * @return {{{returnType}}}
+{{/vendorExtensions.kt.returns}}
+     * @throws ApiException if fails to make API call
 {{>api/operation_doc_throws}}
-{{#vendorExtensions.decidedCall.callDeprecated}}
+{{#vendorExtensions.kt.deprecated}}
      * @deprecated This operation is deprecated.
-{{/vendorExtensions.decidedCall.callDeprecated}}
-{{#externalDocs}}
-     * {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
-     * @see <a href="{{{url}}}">{{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}</a>
-{{/externalDocs}}
+{{/vendorExtensions.kt.deprecated}}
+{{#vendorExtensions.kt.externalDocs}}
+     * {{{text}}}
+     * @see <a href="{{{url}}}">{{{line}}}</a>
+{{/vendorExtensions.kt.externalDocs}}
      */
 {{! request-content-type selector: an operation that declares MORE THAN ONE
     request content-type currently collapses to effectiveConsumes[0], leaving
@@ -233,68 +259,86 @@ class {{classname}} : BaseApi, {{classname}}Interface {
     existing call site compiling and sending the first type unchanged. The
     once-only emit idiom — last element that is not also the first — fires
     exactly when consumes has more than one entry, with no codegen flag. }}
-{{{vendorExtensions.kotlinDeprecated}}}    override suspend fun {{operationId}}({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{paramName}}: {{{dataType}}}{{{decidedSlot.slotText.nullMark}}}{{/vendorExtensions.decidedCall.callSignature}}{{{vendorExtensions.kotlinContentTypeParam}}}): {{{vendorExtensions.decidedCall.callReturnOrUnit}}} {
-        {{{vendorExtensions.kotlinReturnKeyword}}}{{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignature}}
-            {{paramName}},{{/vendorExtensions.decidedCall.callSignature}}{{{vendorExtensions.kotlinContentTypeLine}}}{{{vendorExtensions.kotlinUnwrap}}}
+{{#vendorExtensions.kt.deprecated}}
+    @Deprecated("This operation is deprecated.")
+{{/vendorExtensions.kt.deprecated}}
+    override suspend fun {{operationId}}({{#vendorExtensions.kt.signature}}{{separator}}{{argument.paramName}}: {{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullMark}}}{{/vendorExtensions.kt.signature}}{{#vendorExtensions.kt.selects}}, requestContentType: String?{{/vendorExtensions.kt.selects}}): {{{vendorExtensions.decidedCall.callReturnOrUnit}}} {
+        {{#vendorExtensions.kt.returns}}return {{/vendorExtensions.kt.returns}}{{operationId}}WithHttpInfo({{#vendorExtensions.kt.signature}}
+            {{argument.paramName}},{{/vendorExtensions.kt.signature}}{{#vendorExtensions.kt.selects}}
+            requestContentType,{{/vendorExtensions.kt.selects}}{{#vendorExtensions.kt.returns}}
+        ).let { result ->
+            result.data ?: throw ApiException(
+                result.statusCode,
+                "Expected a response body for {{operationId}} but received none",
+                result.headers,
+                result.rawBody,
+            )
+        }{{/vendorExtensions.kt.returns}}{{#vendorExtensions.kt.unit}}
+        ){{/vendorExtensions.kt.unit}}
     }
 
     /** Same as [{{operationId}}] but returns the full [ApiResult] (status code, headers and body). */
-{{#vendorExtensions.decidedCall.callDeprecated}}
+{{#vendorExtensions.kt.deprecated}}
     @Deprecated("This operation is deprecated.")
-{{/vendorExtensions.decidedCall.callDeprecated}}
-{{#vendorExtensions.decidedCall.callPagination.isUrlPaged}}
-    override suspend fun {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{paramName}}: {{{dataType}}}{{{decidedSlot.slotText.nullMark}}}{{/vendorExtensions.decidedCall.callSignature}}{{{vendorExtensions.kotlinContentTypeParam}}}): ApiResult<{{{vendorExtensions.decidedCall.callReturnOrUnit}}}> =
-        {{operationId}}Page({{#vendorExtensions.decidedCall.callSignature}}{{paramName}}, {{/vendorExtensions.decidedCall.callSignature}}null{{{vendorExtensions.kotlinContentTypeArg}}})
+{{/vendorExtensions.kt.deprecated}}
+{{#vendorExtensions.kt.urlPaged}}
+    override suspend fun {{operationId}}WithHttpInfo({{#vendorExtensions.kt.signature}}{{separator}}{{argument.paramName}}: {{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullMark}}}{{/vendorExtensions.kt.signature}}{{#vendorExtensions.kt.selects}}, requestContentType: String?{{/vendorExtensions.kt.selects}}): ApiResult<{{{vendorExtensions.decidedCall.callReturnOrUnit}}}> =
+        {{operationId}}Page({{#vendorExtensions.kt.signature}}{{argument.paramName}}, {{/vendorExtensions.kt.signature}}null{{#vendorExtensions.kt.selects}}, requestContentType{{/vendorExtensions.kt.selects}})
 
     /* One page of the list: the first when pageUrl is null, else the URL the Link header named. */
-    private suspend fun {{operationId}}Page({{#vendorExtensions.decidedCall.callSignature}}{{paramName}}: {{{dataType}}}{{{decidedSlot.slotText.nullMark}}}, {{/vendorExtensions.decidedCall.callSignature}}pageUrl: String?{{{vendorExtensions.kotlinContentTypeParam}}}): ApiResult<{{{vendorExtensions.decidedCall.callReturnOrUnit}}}> {
-{{/vendorExtensions.decidedCall.callPagination.isUrlPaged}}
-{{^vendorExtensions.decidedCall.callPagination.isUrlPaged}}
-    override suspend fun {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{paramName}}: {{{dataType}}}{{{decidedSlot.slotText.nullMark}}}{{/vendorExtensions.decidedCall.callSignature}}{{{vendorExtensions.kotlinContentTypeParam}}}): ApiResult<{{{vendorExtensions.decidedCall.callReturnOrUnit}}}> {
-{{/vendorExtensions.decidedCall.callPagination.isUrlPaged}}
+    private suspend fun {{operationId}}Page({{#vendorExtensions.kt.signature}}{{argument.paramName}}: {{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullMark}}}, {{/vendorExtensions.kt.signature}}pageUrl: String?{{#vendorExtensions.kt.selects}}, requestContentType: String?{{/vendorExtensions.kt.selects}}): ApiResult<{{{vendorExtensions.decidedCall.callReturnOrUnit}}}> {
+{{/vendorExtensions.kt.urlPaged}}
+{{#vendorExtensions.kt.cursorPaged}}
+    override suspend fun {{operationId}}WithHttpInfo({{#vendorExtensions.kt.signature}}{{separator}}{{argument.paramName}}: {{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullMark}}}{{/vendorExtensions.kt.signature}}{{#vendorExtensions.kt.selects}}, requestContentType: String?{{/vendorExtensions.kt.selects}}): ApiResult<{{{vendorExtensions.decidedCall.callReturnOrUnit}}}> {
+{{/vendorExtensions.kt.cursorPaged}}
 {{>api/operation_prelude}}
-{{#vendorExtensions.decidedCall.callPagination.isUrlPaged}}
+{{#vendorExtensions.kt.urlPaged}}
         if (pageUrl != null) {
             path = pageUrl
             queryParams.clear()
         }
-{{/vendorExtensions.decidedCall.callPagination.isUrlPaged}}
-        return {{{vendorExtensions.kotlinInvoker}}}(
+{{/vendorExtensions.kt.urlPaged}}
+        return {{#vendorExtensions.kt.binary}}invokeApiForStream{{/vendorExtensions.kt.binary}}{{#vendorExtensions.kt.typedResult}}invokeApiForResult<
+            {{{returnType}}},
+        >{{/vendorExtensions.kt.typedResult}}{{#vendorExtensions.kt.unitResult}}invokeApiForResult<Unit>{{/vendorExtensions.kt.unitResult}}(
                 "{{httpMethod}}",
                 path,
                 queryParams,
                 headerParams,
                 {{{vendorExtensions.kotlinBodyArgument}}},
-                arrayOf({{#produces}}"{{{mediaType}}}"{{^-last}}, {{/-last}}{{/produces}}),
-                {{{vendorExtensions.kotlinContentType}}},
-                {{{vendorExtensions.kotlinAuthenticator}}},
-{{{vendorExtensions.kotlinCallName}}}                callTimeout = callTimeout,
+                arrayOf({{#vendorExtensions.kt.produces}}{{separator}}"{{{mediaType}}}"{{/vendorExtensions.kt.produces}}),
+                {{#vendorExtensions.kt.selects}}effectiveRequestContentType{{/vendorExtensions.kt.selects}}{{#vendorExtensions.kt.fixedContentType}}"{{{vendorExtensions.kt.contentType}}}"{{/vendorExtensions.kt.fixedContentType}},
+                {{#vendorExtensions.kt.noAuth}}NoAuth{{/vendorExtensions.kt.noAuth}}{{#vendorExtensions.kt.defaultAuth}}null{{/vendorExtensions.kt.defaultAuth}}{{#vendorExtensions.kt.schemeAuth}}schemeAuthenticator({{#ktSchemes}}{{separator}}"{{{id}}}"{{/ktSchemes}}){{/vendorExtensions.kt.schemeAuth}}{{#vendorExtensions.kt.requirementAuth}}requirementAuthenticator({{#requirements}}{{separator}}arrayOf({{#ktSchemes}}{{separator}}"{{{id}}}"{{/ktSchemes}}){{/requirements}}){{/vendorExtensions.kt.requirementAuth}},
+{{#vendorExtensions.kt.named}}
+                "{{classname}}.{{operationId}}",
+{{/vendorExtensions.kt.named}}
+                callTimeout = callTimeout,
                 callHeaders = callHeaders,
                 callMaxRetries = callMaxRetries,
-                callRawQuery = {{#vendorExtensions.decidedCall.callPagination.isUrlPaged}}if (pageUrl != null) null else {{/vendorExtensions.decidedCall.callPagination.isUrlPaged}}callRawQuery,
-                operationId = "{{#lambda.kotlinString}}{{{vendorExtensions.decidedCall.callSpecOperationId}}}{{/lambda.kotlinString}}",
-                urlTemplate = "{{{vendorExtensions.decided.opUrlTemplate}}}"{{#vendorExtensions.decidedCall.callMultipleSuccesses}},
+                callRawQuery = {{#vendorExtensions.kt.urlPaged}}if (pageUrl != null) null else {{/vendorExtensions.kt.urlPaged}}callRawQuery,
+                operationId = "{{{vendorExtensions.kt.operationIdLiteral}}}",
+                urlTemplate = "{{{vendorExtensions.decided.opUrlTemplate}}}"{{#vendorExtensions.kt.multipleSuccesses}},
                 decodeSuccess = { status, text ->
                     when {
-{{#vendorExtensions.decidedCall.callSuccessResponses}}
-                        {{#isRange}}status in 200..299{{/isRange}}{{^isRange}}status == {{statusCode}}{{/isRange}} ->
-                            {{{vendorExtensions.op.successUnionType}}}(objectSerializer.deserialize<{{{returnType}}}>(text))
-{{/vendorExtensions.decidedCall.callSuccessResponses}}
+{{#vendorExtensions.kt.successes}}
+                        {{#ranges}}status in 200..299{{/ranges}}{{#codes}}status == {{.}}{{/codes}} ->
+                            {{{vendorExtensions.op.successUnionType}}}(objectSerializer.deserialize<{{{type}}}>(text))
+{{/vendorExtensions.kt.successes}}
                         else -> objectSerializer.deserialize<{{{vendorExtensions.op.successUnionType}}}>(text)
                     }
-                }{{/vendorExtensions.decidedCall.callMultipleSuccesses}}{{#vendorExtensions.decidedCall.callTypedErrors}},
+                }{{/vendorExtensions.kt.multipleSuccesses}}{{#vendorExtensions.kt.typedErrors}},
                 errorSchemas = mapOf(
-{{#vendorExtensions.decidedCall.callErrorSchemaResponses}}
+{{#vendorExtensions.kt.errorSchemas}}
                     "{{{status}}}" to {{{invokerPackage}}}.errors.ErrorFactory { method, requestPath, status, headers, body ->
                         {{{invokerPackage}}}.errors.{{{schemaClassName}}}.fromErrorResponse(method, requestPath, status, headers, body)
-                    }{{^isLast}},{{/isLast}}
-{{/vendorExtensions.decidedCall.callErrorSchemaResponses}}
-                ){{/vendorExtensions.decidedCall.callTypedErrors}})
+                    }{{separator}}
+{{/vendorExtensions.kt.errorSchemas}}
+                ){{/vendorExtensions.kt.typedErrors}})
     }
-{{/vendorExtensions.decidedCall.callStreamOnly}}
-{{#vendorExtensions.decidedCall.callPaged}}
+{{/vendorExtensions.kt.buffered}}
+{{#vendorExtensions.kt.paged}}
 {{>api/operation_pages}}
-{{/vendorExtensions.decidedCall.callPaged}}
+{{/vendorExtensions.kt.paged}}
     {{/operation}}
 }
-{{/operations}}
+{{/kotlinApi.groups}}

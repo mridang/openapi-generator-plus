@@ -1,4 +1,4 @@
-{{#licenseIsSpdx}}// SPDX-License-Identifier: {{licenseId}}{{/licenseIsSpdx}}{{^licenseIsSpdx}}// License: {{licenseId}}{{/licenseIsSpdx}}
+{{#kotlinClient.spdxLicenses}}// SPDX-License-Identifier: {{licenseId}}{{/kotlinClient.spdxLicenses}}{{#kotlinClient.otherLicenses}}// License: {{licenseId}}{{/kotlinClient.otherLicenses}}
 plugins {
     kotlin("multiplatform") version "2.2.0"
     kotlin("plugin.serialization") version "2.2.0"
@@ -25,36 +25,36 @@ publishing {
                         url.set("{{licenseUrl}}")
                     }
                 }
-{{#infoContactName}}
+{{#kotlinClient.contacts}}
                 organization {
-                    name.set("{{#lambda.kotlinString}}{{{infoContactName}}}{{/lambda.kotlinString}}")
-{{#infoContactUrl}}
-                    url.set("{{#lambda.kotlinString}}{{{infoContactUrl}}}{{/lambda.kotlinString}}")
-{{/infoContactUrl}}
+                    name.set("{{{name}}}")
+{{#urls}}
+                    url.set("{{{.}}}")
+{{/urls}}
                 }
-{{/infoContactName}}
-{{#homepageUrl}}
-                url.set("{{#lambda.kotlinString}}{{{homepageUrl}}}{{/lambda.kotlinString}}")
-{{/homepageUrl}}
-{{#hasAuthors}}
+{{/kotlinClient.contacts}}
+{{#kotlinClient.homepageLiterals}}
+                url.set("{{{.}}}")
+{{/kotlinClient.homepageLiterals}}
+{{#kotlinClient.authors}}
                 developers {
-{{#authorList}}
+{{#names}}
                     developer {
-                        name.set("{{#lambda.kotlinString}}{{{name}}}{{/lambda.kotlinString}}")
+                        name.set("{{{literal}}}")
                     }
-{{/authorList}}
+{{/names}}
                 }
-{{/hasAuthors}}
-{{#repositoryUrl}}
+{{/kotlinClient.authors}}
+{{#kotlinClient.repositoryLiterals}}
                 scm {
-                    url.set("{{#lambda.kotlinString}}{{{repositoryUrl}}}{{/lambda.kotlinString}}")
+                    url.set("{{{.}}}")
                 }
-{{/repositoryUrl}}
-{{#issueTrackerUrl}}
+{{/kotlinClient.repositoryLiterals}}
+{{#kotlinClient.issueTrackerLiterals}}
                 issueManagement {
-                    url.set("{{#lambda.kotlinString}}{{{issueTrackerUrl}}}{{/lambda.kotlinString}}")
+                    url.set("{{{.}}}")
                 }
-{{/issueTrackerUrl}}
+{{/kotlinClient.issueTrackerLiterals}}
             }
         }
     }
@@ -139,7 +139,7 @@ kotlin {
             }
         }
         val jvmTest by getting {
-            kotlin.srcDirs({{#generateTests}}"src/test/kotlin", "src/spec/kotlin"{{#generateExamples}}, {{/generateExamples}}{{/generateTests}}{{#generateExamples}}"src/examples/kotlin"{{/generateExamples}})
+            kotlin.srcDirs({{#kotlinClient.sourceDirectories}}{{separator}}"{{path}}"{{/kotlinClient.sourceDirectories}})
             dependencies {
                 // Spelled as an explicit coordinate rather than kotlin("test-junit5")
                 // so .openapi-generator/DEV-DEPENDENCIES can be checked against this
@@ -152,10 +152,10 @@ kotlin {
                 // exercise the br/zstd decode paths, so provide them to the test runtime.
                 implementation("org.brotli:dec:0.1.2")
                 implementation("com.github.luben:zstd-jni:1.5.6-4")
-{{#generateTests}}
+{{#kotlinClient.generateTests}}
                 implementation("io.kotest:kotest-property:5.9.1")
                 implementation("org.testcontainers:testcontainers:1.21.4")
-{{/generateTests}}
+{{/kotlinClient.generateTests}}
             }
         }
     }
@@ -169,7 +169,7 @@ detekt {
     buildUponDefaultConfig = true
     allRules = false
     autoCorrect = false
-    source.setFrom(files("src/main/kotlin", "src/jvmMain/kotlin"{{#generateTests}}, "src/test/kotlin", "src/spec/kotlin"{{/generateTests}}{{#generateExamples}}, "src/examples/kotlin"{{/generateExamples}}))
+    source.setFrom(files("src/main/kotlin", "src/jvmMain/kotlin"{{#kotlinClient.sourceDirectories}}, "{{path}}"{{/kotlinClient.sourceDirectories}}))
     config.setFrom(files("detekt.yml"))
 }
 
@@ -262,7 +262,7 @@ tasks.named<Test>("jvmTest") {
 tasks.register("test") {
     dependsOn("jvmTest")
 }
-{{#generateExamples}}
+{{#kotlinClient.generateExamples}}
 
 // src/examples/kotlin is a source root of the jvmTest compilation, so the
 // quickstart compiles and is linted with the tests and never ships in the jar.
@@ -273,7 +273,7 @@ tasks.register<JavaExec>("runQuickstart") {
     classpath = files(compilation.output.allOutputs, compilation.runtimeDependencyFiles)
     mainClass.set("{{invokerPackage}}.examples.QuickstartKt")
 }
-{{/generateExamples}}
+{{/kotlinClient.generateExamples}}
 
 kover {
     reports {

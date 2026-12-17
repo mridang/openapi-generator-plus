@@ -4,64 +4,80 @@
         val callRawQuery: String? = options{{{vendorExtensions.kotlinOptionsAccess}}}rawQuery
 {{! Query, header, form and cookie params live in options. A required one fails loud when
     absent rather than being silently dropped by the null guards below. }}
-{{{vendorExtensions.kotlinRequiredChecks}}}        var path{{{vendorExtensions.kotlinPathStart}}}{{#pathParams}}
+{{#vendorExtensions.ktRequest.checks}}
+{{#present}}
+        requireNotNull({{owner}}{{name}}) {
+            "Missing the required parameter '{{name}}' when calling {{{call}}}"
+        }
+{{/present}}
+{{#nonEmpty}}
+        require({{owner}}{{name}}.isNotEmpty()) {
+            "Missing the required parameter '{{name}}' when calling {{{call}}}"
+        }
+{{/nonEmpty}}
+{{#nonEmptyIfSet}}
+        require(options.{{name}}?.isNotEmpty() != false) {
+            "Missing the required parameter '{{name}}' when calling {{{call}}}"
+        }
+{{/nonEmptyIfSet}}
+{{/vendorExtensions.ktRequest.checks}}
+        var path{{#vendorExtensions.ktRequest.fixedPaths}} = "{{{path}}}"{{/vendorExtensions.ktRequest.fixedPaths}}{{#vendorExtensions.ktRequest.templatedPaths}} =
+                "{{{path}}}"{{/vendorExtensions.ktRequest.templatedPaths}}{{#vendorExtensions.ktRequest.paths}}
                         .replace(
-                                "{" + "{{{vendorExtensions.wireLiteral}}}" + "}",
-                                {{{vendorExtensions.kotlinPathValue}}}){{/pathParams}}
-{{#servers}}
-{{#-first}}
+                                "{" + "{{{wire}}}" + "}",
+                                {{#reserved}}ValueSerializer.allowReservedInPath({{/reserved}}{{#content}}ValueSerializer.serializeContent("{{{wire}}}", {{name}}, "path") as String{{/content}}{{#styled}}ValueSerializer.serializeStyled("{{{wire}}}", {{name}}, "path", "{{{dataType}}}", null, "{{{style}}}", {{explode}}) as String{{/styled}}{{#reserved}}){{/reserved}}){{/vendorExtensions.ktRequest.paths}}
+{{#vendorExtensions.kt.servers}}
         if (server != null) {
             val serverUrl = server.getUrl()
             if (serverUrl.startsWith("http://") || serverUrl.startsWith("https://")) {
                 path = serverUrl + path
             }
         }
-{{/-first}}
-{{/servers}}
+{{/vendorExtensions.kt.servers}}
         val queryParams = mutableMapOf<String, Any?>()
-{{#queryParams}}
-{{{vendorExtensions.kotlinWrite}}}
-{{/queryParams}}
+{{#vendorExtensions.ktRequest.queries}}
+{{>api/query_write}}
+{{/vendorExtensions.ktRequest.queries}}
         val headerParams = mutableMapOf<String, String>()
-{{#headerParams}}
-{{{vendorExtensions.kotlinWrite}}}
-{{/headerParams}}
-{{#hasCookieParams}}
+{{#vendorExtensions.ktRequest.headers}}
+{{>api/header_write}}
+{{/vendorExtensions.ktRequest.headers}}
+{{#vendorExtensions.kt.cookies}}
         val cookieParts = mutableListOf<String>()
-{{#cookieParams}}
-{{{vendorExtensions.kotlinWrite}}}
-{{/cookieParams}}
+{{#vendorExtensions.ktRequest.cookies}}
+{{>api/cookie_write}}
+{{/vendorExtensions.ktRequest.cookies}}
         if (cookieParts.isNotEmpty()) {
             headerParams["Cookie"] = cookieParts.joinToString("; ")
         }
-{{/hasCookieParams}}
-{{#hasFormParams}}
+{{/vendorExtensions.kt.cookies}}
+{{#vendorExtensions.kt.form}}
         val formBody = mutableMapOf<String, Any?>()
-{{#formParams}}
-{{{vendorExtensions.kotlinWrite}}}
-{{/formParams}}
+{{#vendorExtensions.ktRequest.forms}}
+{{>api/form_write}}
+{{/vendorExtensions.ktRequest.forms}}
 
-{{/hasFormParams}}
-{{#vendorExtensions.decidedCall.callSelectsContentType}}
+{{/vendorExtensions.kt.form}}
+{{#vendorExtensions.kt.selects}}
         // Reject an unrecognised requestContentType client-side so a typo never
         // rides the wire as an undeclared Content-Type (matching java/elixir and
         // the other SDKs); null defaults to the first declared type.
-        val declaredConsumes = listOf({{#consumes}}"{{{mediaType}}}"{{^-last}}, {{/-last}}{{/consumes}})
+        val declaredConsumes = listOf({{#vendorExtensions.kt.consumes}}{{separator}}"{{{mediaType}}}"{{/vendorExtensions.kt.consumes}})
         val effectiveRequestContentType = when {
             requestContentType == null -> "{{vendorExtensions.op.effectiveConsumes}}"
-{{^vendorExtensions.decidedCall.callMediaRanges}}
+{{#vendorExtensions.kt.noMediaRanges}}
             requestContentType in declaredConsumes -> requestContentType
-{{/vendorExtensions.decidedCall.callMediaRanges}}
-{{#vendorExtensions.decidedCall.callMediaRanges}}
+{{/vendorExtensions.kt.noMediaRanges}}
+{{#vendorExtensions.kt.mediaRanges}}
             /* D216: a concrete type inside a declared media range is accepted;
              * a range itself is never sent as a Content-Type. */
             '*' !in requestContentType && (requestContentType in declaredConsumes ||
                 requestContentType.substringBefore(';').trim().lowercase().let { essence ->
                     essence.count { it == '/' } == 1 && !essence.startsWith('/') && !essence.endsWith('/') &&
-                        ' ' !in essence && listOf({{#vendorExtensions.decidedCall.callMediaRangePrefixes}}"{{prefix}}"{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callMediaRangePrefixes}}).any { essence.startsWith(it) }
+                        ' ' !in essence && listOf({{#vendorExtensions.kt.mediaRangePrefixes}}{{separator}}"{{prefix}}"{{/vendorExtensions.kt.mediaRangePrefixes}}).any { essence.startsWith(it) }
                 }) -> requestContentType
-{{/vendorExtensions.decidedCall.callMediaRanges}}
+{{/vendorExtensions.kt.mediaRanges}}
             else -> throw IllegalArgumentException(
                 "Unsupported request content-type '$requestContentType' for {{operationId}}; declared types are $declaredConsumes")
         }
-{{/vendorExtensions.decidedCall.callSelectsContentType}}
+{{/vendorExtensions.kt.selects}}

@@ -1,92 +1,80 @@
-{{#usesUuid}}@file:OptIn(kotlin.uuid.ExperimentalUuidApi::class)
-{{/usesUuid}}
+{{#uuidOptIns}}@file:OptIn(kotlin.uuid.ExperimentalUuidApi::class)
+{{/uuidOptIns}}
 package {{package}}
 
-{{#hasModelImports}}
 {{#modelImports}}
 import {{modelPackage}}.{{{.}}}
 {{/modelImports}}
-{{/hasModelImports}}
-{{#hasExtraImports}}
 {{#extraImports}}
 import {{{.}}}
 {{/extraImports}}
-{{/hasExtraImports}}
 
 /**
  * Options for the {{operationId}} operation.
  */
 class {{className}}(
 {{#requiredParams}}
-{{#deprecated}}
-{{#description}}
+{{#deprecatedDocs}}
     /**
-     * {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
+     * {{{.}}}
 {{#pluralExamples}}
      * Example — {{{summary}}}: `{{{value}}}`
 {{/pluralExamples}}
      *
      * @deprecated This parameter is deprecated.
      */
-{{/description}}
-{{^description}}
+{{/deprecatedDocs}}
+{{#bareDeprecatedDocs}}
     /** @deprecated This parameter is deprecated. */
-{{/description}}
+{{/bareDeprecatedDocs}}
+{{#deprecations}}
     @Deprecated("This parameter is deprecated.")
-{{/deprecated}}
-{{^deprecated}}
-{{#hasPluralExamples}}
+{{/deprecations}}
+{{#exampleDocs}}
     /**
-{{#description}}
-     * {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
-{{/description}}
+{{#exampleDescriptions}}
+     * {{{.}}}
+{{/exampleDescriptions}}
 {{#pluralExamples}}
      * Example — {{{summary}}}: `{{{value}}}`
 {{/pluralExamples}}
      */
-{{/hasPluralExamples}}
-{{^hasPluralExamples}}
-{{#description}}
-    /** {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}} */
-{{/description}}
-{{/hasPluralExamples}}
-{{/deprecated}}
-    val {{paramName}}: {{{dataType}}}{{#requiredNullable}}?{{/requiredNullable}},
+{{/exampleDocs}}
+{{#plainDocs}}
+    /** {{{.}}} */
+{{/plainDocs}}
+    val {{paramName}}: {{{dataType}}}{{#nullMarks}}?{{/nullMarks}},
 {{/requiredParams}}
 {{#optionalParams}}
-{{#deprecated}}
-{{#description}}
+{{#deprecatedDocs}}
     /**
-     * {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
+     * {{{.}}}
 {{#pluralExamples}}
      * Example — {{{summary}}}: `{{{value}}}`
 {{/pluralExamples}}
      *
      * @deprecated This parameter is deprecated.
      */
-{{/description}}
-{{^description}}
+{{/deprecatedDocs}}
+{{#bareDeprecatedDocs}}
     /** @deprecated This parameter is deprecated. */
-{{/description}}
+{{/bareDeprecatedDocs}}
+{{#deprecations}}
     @Deprecated("This parameter is deprecated.")
-{{/deprecated}}
-{{^deprecated}}
-{{#hasPluralExamples}}
+{{/deprecations}}
+{{#exampleDocs}}
     /**
-{{#description}}
-     * {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
-{{/description}}
+{{#exampleDescriptions}}
+     * {{{.}}}
+{{/exampleDescriptions}}
 {{#pluralExamples}}
      * Example — {{{summary}}}: `{{{value}}}`
 {{/pluralExamples}}
      */
-{{/hasPluralExamples}}
-{{^hasPluralExamples}}
-{{#description}}
-    /** {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}} */
-{{/description}}
-{{/hasPluralExamples}}
-{{/deprecated}}
+{{/exampleDocs}}
+{{#plainDocs}}
+    /** {{{.}}} */
+{{/plainDocs}}
 {{! defaulted-body-param: a schema default on an optional param must surface as
     the Kotlin parameter default ONLY for a body param, whose value the SDK
     serializes and sends — there the default is the value the caller gets when
@@ -98,7 +86,7 @@ class {{className}}(
     a string body default is the bare token and must be quoted to form a valid
     String literal, while numeric/boolean/enum-reference defaults are already
     valid Kotlin expressions and are emitted verbatim. }}
-    val {{paramName}}: {{{dataType}}}? = {{#isBodyParam}}{{#defaultValue}}{{#isString}}"{{{defaultValue}}}"{{/isString}}{{^isString}}{{{defaultValue}}}{{/isString}}{{/defaultValue}}{{^defaultValue}}null{{/defaultValue}}{{/isBodyParam}}{{^isBodyParam}}null{{/isBodyParam}},
+    val {{paramName}}: {{{dataType}}}? = {{#stringDefaults}}"{{{.}}}"{{/stringDefaults}}{{#literalDefaults}}{{{.}}}{{/literalDefaults}}{{#nullDefaults}}null{{/nullDefaults}},
 {{/optionalParams}}
     /**
      * The end-to-end timeout of this call in milliseconds, in place of the client's
@@ -122,7 +110,7 @@ class {{className}}(
      * percent-encodings.
      */
     val rawQuery: String? = null,
-){{#hasCopy}} {
+){{#copies}} {
     /**
      * Returns a copy of these options with the given values: every parameter, the timeout, the retry
      * count, the headers and the raw query keep the value they have here unless a new one is passed. A paged list
@@ -130,7 +118,7 @@ class {{className}}(
      */
     internal fun copy(
 {{#requiredParams}}
-        {{paramName}}: {{{dataType}}}{{#requiredNullable}}?{{/requiredNullable}} = this.{{paramName}},
+        {{paramName}}: {{{dataType}}}{{#nullMarks}}?{{/nullMarks}} = this.{{paramName}},
 {{/requiredParams}}
 {{#optionalParams}}
         {{paramName}}: {{{dataType}}}? = this.{{paramName}},
@@ -149,4 +137,4 @@ class {{className}}(
             maxRetries = maxRetries,
             rawQuery = rawQuery,
         )
-}{{/hasCopy}}
+}{{/copies}}

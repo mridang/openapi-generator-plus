@@ -1,0 +1,212 @@
+package io.github.mridang.codegen.generators.kotlin;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import org.junit.jupiter.api.Test;
+import org.openapitools.codegen.CodegenModel;
+import org.openapitools.codegen.CodegenOperation;
+import org.openapitools.codegen.CodegenParameter;
+import org.openapitools.codegen.CodegenProperty;
+import org.openapitools.codegen.model.ModelMap;
+
+class KotlinClientViewsTest {
+
+    private static Map<String, Object> view(Map<String, Object> data) {
+        return KotlinClientViews.of(data, text -> "line:" + text);
+    }
+
+    private static Object first(Object list) {
+        return Objects.requireNonNull(((List<?>) list).get(0));
+    }
+
+    @Test
+    void aFlagThatIsSetIsOneBlockAndOneThatIsNotIsNone() {
+        final Map<String, Object> out = view(Map.of("hasDigestAuth", true, "hasBasicAuth", false));
+        assertEquals(List.of(true), out.get("hasDigestAuth"));
+        assertEquals(List.of(), out.get("hasBasicAuth"));
+        assertEquals(List.of(), out.get("hasApiKeyAuth"));
+    }
+
+    @Test
+    void theLicenseCarriesItsUrlOnlyWhenThereIsOne() {
+        assertEquals(List.of(), view(Map.of()).get("licenses"));
+        assertEquals(
+                List.of(Map.of("name", "MIT", "urls", List.of())), view(Map.of("licenseName", "MIT")).get("licenses"));
+        assertEquals(
+                List.of(Map.of("name", "MIT", "urls", List.of("https://x"))),
+                view(Map.of("licenseName", "MIT", "licenseUrl", "https://x")).get("licenses"));
+    }
+
+    @Test
+    void authorsAreSeparatedAfterTheFirst() {
+        final Map<String, Object> out = view(Map.of(
+                "hasAuthors", true, "authorList", List.of(Map.of("name", "Ada"), Map.of("name", "Grace"))));
+        final Map<?, ?> authors = (Map<?, ?>) first(Objects.requireNonNull(out.get("authors")));
+        final List<?> names = (List<?>) Objects.requireNonNull(authors.get("names"));
+        assertEquals("", ((Map<?, ?>) names.get(0)).get("separator"));
+        assertEquals(", ", ((Map<?, ?>) names.get(1)).get("separator"));
+        assertEquals(List.of(), view(Map.of("hasAuthors", false)).get("authors"));
+    }
+
+    @Test
+    void theLicenseLineDependsOnWhetherTheLicenseIsSpdx() {
+        assertEquals(List.of(true), view(Map.of("licenseIsSpdx", true)).get("spdxLicenses"));
+        assertEquals(List.of(true), view(Map.of()).get("otherLicenses"));
+    }
+
+    @Test
+    void theContactIsWrittenAsAKotlinString() {
+        final Map<String, Object> out = view(Map.of("infoContactName", "The \"team\""));
+        assertEquals(
+                List.of(Map.of("name", "The \\\"team\\\"", "urls", List.of())), out.get("contacts"));
+    }
+
+    @Test
+    void theSourceDirectoriesFollowTheTestsAndTheExamples() {
+        assertEquals(List.of(), view(Map.of()).get("sourceDirectories"));
+        assertEquals(
+                List.of(Map.of("path", "src/examples/kotlin", "separator", "")),
+                view(Map.of("generateExamples", true)).get("sourceDirectories"));
+        assertEquals(
+                3, ((List<?>) Objects.requireNonNull(view(Map.of("generateExamples", true, "generateTests", true))
+                        .get("sourceDirectories"))).size());
+    }
+
+    @Test
+    void schemesAreSeparatedAndTheFirstIsAlsoOnItsOwn() {
+        final Map<String, Object> out =
+                view(Map.of("clientSchemes", List.of(Map.of("schemeId", "a"), Map.of("schemeId", "b"))));
+        final List<?> schemes = (List<?>) Objects.requireNonNull(out.get("schemes"));
+        assertEquals(",", ((Map<?, ?>) schemes.get(1)).get("separator"));
+        assertEquals(List.of(schemes.get(0)), out.get("firstSchemes"));
+    }
+
+    @Test
+    void schemeDescriptionsAreWrittenOnOneLine() {
+        final Map<String, Object> out = view(Map.of(
+                "hasSecuritySchemeDescriptions", true,
+                "securitySchemeDescriptions", List.of(Map.of("schemeId", "a", "description", "d"))));
+        assertEquals(
+                List.of(Map.of("rows", List.of(Map.of("schemeId", "a", "text", "line:d")))),
+                out.get("schemeDescriptions"));
+    }
+
+    @Test
+    void schemeVariablesAppearOnlyWhenTheSchemesReadSome() {
+        assertEquals(List.of(), view(Map.of()).get("schemeVariables"));
+        assertEquals(
+                List.of(Map.of("rows", List.of(Map.of("envName", "A")))),
+                view(Map.of("hasSecuritySchemeEnvVars", true, "securitySchemeEnvVars", List.of(Map.of("envName", "A"))))
+                        .get("schemeVariables"));
+    }
+
+    @Test
+    void theFirstApiKeyHeaderKeepsItsDeclaredName() {
+        final Map<String, Object> out = view(Map.of(
+                "apiKeyHeaderNames",
+                List.of(Map.of("name", "X-Key", "lowerName", "x-key"), Map.of("name", "B", "lowerName", "b"))));
+        assertEquals(List.of(Map.of("literal", "x-key", "nameLiteral", "X-Key")), out.get("firstApiKeyHeaders"));
+    }
+
+    @Test
+    void onlyTheFirstErrorSchemaIsTested() {
+        final Map<String, Object> out = view(Map.of(
+                "hasErrorSchemas", true,
+                "errorSchemas", List.of(Map.of("className", "A"), Map.of("className", "B"))));
+        assertEquals(List.of(Map.of("className", "A")), out.get("firstErrorSchemas"));
+    }
+
+    @Test
+    void aServerWithoutDescriptionNameOrVariablesTakesTheNullBlocks() {
+        final Map<String, Object> row =
+                KotlinClientViews.servers(List.of(Map.of("serverUrl", "https://x"))).get(0);
+        assertEquals(List.of(true), row.get("undescribed"));
+        assertEquals(List.of(true), row.get("unnamed"));
+        assertEquals(List.of(true), row.get("noVariables"));
+        assertEquals("", row.get("separator"));
+    }
+
+    @Test
+    void aServerVariableWithADescriptionIsQuoted() {
+        final Map<String, Object> row = KotlinClientViews.servers(List.of(
+                        Map.of(
+                                "serverUrl", "https://x",
+                                "hasVariables", true,
+                                "serverVariables", List.of(Map.of("varName", "v", "varDescription", "d"))),
+                        Map.of("serverUrl", "https://y")))
+                .get(0);
+        assertEquals(",", row.get("separator"));
+        final Map<?, ?> map = (Map<?, ?>) first(Objects.requireNonNull(row.get("variableMaps")));
+        final Map<?, ?> variable = (Map<?, ?>) first(Objects.requireNonNull(map.get("variables")));
+        assertEquals(List.of("d"), variable.get("descriptionLiterals"));
+        assertEquals(List.of(), variable.get("undescribed"));
+    }
+
+    @Test
+    void anOperationWithoutScopesSaysNone() {
+        assertEquals("none", KotlinClientViews.scoped(new CodegenOperation()).get("scope"));
+    }
+
+    @Test
+    void anOperationThatIsNotStreamOnlyIsBuffered() {
+        final Map<String, Object> out = KotlinClientViews.methods(Map.of(), List.of(new CodegenOperation()));
+        final Map<?, ?> row = (Map<?, ?>) first(Objects.requireNonNull(out.get("methods")));
+        assertEquals(List.of(true), row.get("buffered"));
+        assertEquals(List.of(), row.get("streamOnly"));
+    }
+
+    @Test
+    void aCallImportsItsBodyOnlyWhenTheBodyIsAModel() {
+        final CodegenOperation op = new CodegenOperation();
+        assertEquals(List.of(), KotlinClientViews.call(op, null).get("bodyModels"));
+        op.bodyParam = new CodegenParameter();
+        op.bodyParam.isModel = true;
+        op.bodyParam.dataType = "Pet";
+        assertEquals(List.of("Pet"), KotlinClientViews.call(op, null).get("bodyModels"));
+    }
+
+    @Test
+    void aCallPrintsItsResultOnlyWhenItReturnsOne() {
+        final CodegenOperation op = new CodegenOperation();
+        assertEquals(List.of(true), KotlinClientViews.call(op, null).get("returningNothing"));
+        op.returnType = "Pet";
+        assertEquals(List.of(true), KotlinClientViews.call(op, null).get("returning"));
+    }
+
+    @Test
+    void aUrlPagedCallHasNoCursorType() {
+        final CodegenOperation op = new CodegenOperation();
+        op.vendorExtensions.put("op", Map.of("pagination", Map.of("isUrlPaged", true, "itemModel", "Pet")));
+        final Map<String, Object> out = KotlinClientViews.call(op, Map.of("clientPropertyName", "pet"));
+        assertEquals(List.of(true), out.get("urlPaged"));
+        assertEquals(List.of(), out.get("cursorPaged"));
+        assertEquals(List.of("Pet"), out.get("itemModels"));
+        assertEquals("pet", out.get("property"));
+    }
+
+    @Test
+    void anExampleIsShownOnlyWhenThereIsAnExampleOperation() {
+        final Map<String, Object> data = new HashMap<>();
+        assertEquals(List.of(true), view(data).get("noExamples"));
+        data.put("hasExampleOperation", true);
+        data.put("exampleOperation", new CodegenOperation());
+        assertEquals(1, ((List<?>) Objects.requireNonNull(view(data).get("examples"))).size());
+    }
+
+    @Test
+    void theModelExampleCopiesTheFirstPropertyOfTheFirstModel() {
+        final CodegenModel model = new CodegenModel();
+        model.classname = "Pet";
+        final ModelMap entry = new ModelMap();
+        entry.setModel(model);
+        assertEquals(List.of(), KotlinClientViews.modelCopies(List.of(entry)));
+        model.vars.add(new CodegenProperty());
+        assertEquals(1, KotlinClientViews.modelCopies(List.of(entry)).size());
+        model.isEnum = true;
+        assertEquals(List.of(), KotlinClientViews.modelCopies(List.of(entry)));
+    }
+}
