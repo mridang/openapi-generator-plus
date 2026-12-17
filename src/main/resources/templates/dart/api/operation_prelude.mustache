@@ -29,93 +29,11 @@
 {{! matching go/rust/swift/elixir which treat "" as "absent" for required }}
 {{! string params. The check is gated on guardsEmpty, so only a param typed as String has it and others are }}
 {{! unaffected. The null check above is preserved. }}
-{{#pathParams}}{{#required}}{{#vendorExtensions.decided.emptyTextGuard}}
-    if ({{paramName}} == '') {
-      throw ArgumentError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
-    }
-{{/vendorExtensions.decided.emptyTextGuard}}{{/required}}{{/pathParams}}
-{{#queryParams}}{{#required}}
-{{#vendorExtensions.decided.paramOptionsRequired}}
-{{^vendorExtensions.decided.queryRequiredNullable}}
-    ArgumentError.checkNotNull(options.{{paramName}}, '{{paramName}}');
-{{/vendorExtensions.decided.queryRequiredNullable}}
-{{#vendorExtensions.decided.emptyTextGuard}}
-    if (options.{{paramName}} == '') {
-      throw ArgumentError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
-    }
-{{/vendorExtensions.decided.emptyTextGuard}}
-{{/vendorExtensions.decided.paramOptionsRequired}}
-{{^vendorExtensions.decided.paramOptionsRequired}}
-    if (options?.{{paramName}} == null) {
-      throw ArgumentError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
-    }
-{{#vendorExtensions.decided.emptyTextGuard}}
-    if (options?.{{paramName}} == '') {
-      throw ArgumentError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
-    }
-{{/vendorExtensions.decided.emptyTextGuard}}
-{{/vendorExtensions.decided.paramOptionsRequired}}
-{{/required}}{{/queryParams}}
-{{#headerParams}}{{#required}}
-{{#vendorExtensions.decided.paramOptionsRequired}}
-    ArgumentError.checkNotNull(options.{{paramName}}, '{{paramName}}');
-{{#vendorExtensions.decided.emptyTextGuard}}
-    if (options.{{paramName}} == '') {
-      throw ArgumentError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
-    }
-{{/vendorExtensions.decided.emptyTextGuard}}
-{{/vendorExtensions.decided.paramOptionsRequired}}
-{{^vendorExtensions.decided.paramOptionsRequired}}
-    if (options?.{{paramName}} == null) {
-      throw ArgumentError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
-    }
-{{#vendorExtensions.decided.emptyTextGuard}}
-    if (options?.{{paramName}} == '') {
-      throw ArgumentError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
-    }
-{{/vendorExtensions.decided.emptyTextGuard}}
-{{/vendorExtensions.decided.paramOptionsRequired}}
-{{/required}}{{/headerParams}}
-{{#formParams}}{{#required}}
-{{^vendorExtensions.decided.optionsMayBeAbsent}}
-    ArgumentError.checkNotNull(options.{{paramName}}, '{{paramName}}');
-{{#vendorExtensions.decided.emptyTextGuard}}
-    if (options.{{paramName}} == '') {
-      throw ArgumentError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
-    }
-{{/vendorExtensions.decided.emptyTextGuard}}
-{{/vendorExtensions.decided.optionsMayBeAbsent}}
-{{#vendorExtensions.decided.optionsMayBeAbsent}}
-    if (options?.{{paramName}} == null) {
-      throw ArgumentError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
-    }
-{{#vendorExtensions.decided.emptyTextGuard}}
-    if (options?.{{paramName}} == '') {
-      throw ArgumentError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
-    }
-{{/vendorExtensions.decided.emptyTextGuard}}
-{{/vendorExtensions.decided.optionsMayBeAbsent}}
-{{/required}}{{/formParams}}
-{{#cookieParams}}{{#required}}
-{{#vendorExtensions.decided.paramOptionsRequired}}
-    ArgumentError.checkNotNull(options.{{paramName}}, '{{paramName}}');
-{{#vendorExtensions.decided.emptyTextGuard}}
-    if (options.{{paramName}} == '') {
-      throw ArgumentError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
-    }
-{{/vendorExtensions.decided.emptyTextGuard}}
-{{/vendorExtensions.decided.paramOptionsRequired}}
-{{^vendorExtensions.decided.paramOptionsRequired}}
-    if (options?.{{paramName}} == null) {
-      throw ArgumentError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
-    }
-{{#vendorExtensions.decided.emptyTextGuard}}
-    if (options?.{{paramName}} == '') {
-      throw ArgumentError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
-    }
-{{/vendorExtensions.decided.emptyTextGuard}}
-{{/vendorExtensions.decided.paramOptionsRequired}}
-{{/required}}{{/cookieParams}}
+{{#pathParams}}{{{vendorExtensions.decided.paramText.requiredCheck}}}{{/pathParams}}
+{{#queryParams}}{{{vendorExtensions.decided.paramText.requiredCheck}}}{{/queryParams}}
+{{#headerParams}}{{{vendorExtensions.decided.paramText.requiredCheck}}}{{/headerParams}}
+{{#formParams}}{{{vendorExtensions.decided.paramText.requiredCheck}}}{{/formParams}}
+{{#cookieParams}}{{{vendorExtensions.decided.paramText.requiredCheck}}}{{/cookieParams}}
 
     var path = '{{{path}}}';
 {{#pathParams}}

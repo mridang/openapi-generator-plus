@@ -367,7 +367,6 @@ dart/api/operation_pages_interface.mustache	branch:vendorExtensions.decided.pagi
 dart/api/operation_pages_interface.mustache	branch:vendorExtensions.decided.pagingPage	1
 dart/api/operation_pages_interface.mustache	branch:vendorExtensions.decided.pagingToken	1
 dart/api/operation_pages_interface.mustache	lambda:dartDocLines	1
-dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.emptyTextGuard	9
 dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.opAuthMethods	1
 dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.opBodyParameter	2
 dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.opFormFields	2
@@ -375,13 +374,10 @@ dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.opHasAllOfGr
 dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.opHasMediaRangeConsumes	2
 dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.opHasMultipleConsumes	3
 dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.opMediaRangePrefixes	1
-dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.optionsMayBeAbsent	2
-dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.paramOptionsRequired	6
 dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.queryDeepObject	2
-dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.queryRequiredNullable	3
+dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.queryRequiredNullable	2
 dart/api/operation_prelude.mustache	section:hasCookieParams	1
 dart/api/operation_prelude.mustache	section:isAllowEmptyValue	2
-dart/api/operation_prelude.mustache	section:required	5
 dart/api/operation_prelude.mustache	section:schemes	1
 dart/api/operation_prelude.mustache	section:vendorExtensions.op.securityGroups	1
 dart/api/options.mustache	branch:description	1

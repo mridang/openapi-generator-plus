@@ -884,6 +884,31 @@ class BetterDartCodegenTest {
         .containsEntry("formIndent", "");
   }
 
+  @Test
+  @DisplayName("a required parameter is refused when it is missing, and a required string when it is empty")
+  void requiredParameterChecks() {
+    final String missing = "    if (options?.day == null) {\n"
+        + "      throw ArgumentError(\"Missing the required parameter 'day' when calling DaysApi.find\");\n    }\n";
+    assertThat(parameterForms(p -> {})).containsEntry("requiredCheck", "");
+    assertThat(parameterForms(p -> p.required = true)).containsEntry("requiredCheck", "\n" + missing);
+    assertThat(parameterForms(p -> {
+          p.required = true;
+          p.vendorExtensions.put("guardsEmpty", true);
+        }))
+        .containsEntry("requiredCheck", "\n" + missing + missing.replace("== null", "== ''"));
+    assertThat(parameterForms(p -> {
+          p.required = true;
+          p.vendorExtensions.put("op", Map.of("optionsParamRequired", true));
+        }))
+        .containsEntry("requiredCheck", "\n    ArgumentError.checkNotNull(options.day, 'day');\n");
+    assertThat(parameterForms(p -> {
+          p.required = true;
+          p.isNullable = true;
+          p.vendorExtensions.put("op", Map.of("optionsParamRequired", true));
+        }))
+        .containsEntry("requiredCheck", "\n");
+  }
+
   private static Map<String, String> parameterForms(final java.util.function.Consumer<CodegenParameter> shape) {
     final CodegenParameter parameter = new CodegenParameter();
     parameter.paramName = "day";
@@ -891,11 +916,13 @@ class BetterDartCodegenTest {
     parameter.dataType = "String";
     parameter.style = "form";
     parameter.vendorExtensions.put("wireLiteral", "day");
+    parameter.isQueryParam = true;
     shape.accept(parameter);
     parameter.vendorExtensions.put("decided", DecidedParameter.of(parameter, "String", "Day", false));
     final CodegenOperation op = new CodegenOperation();
     op.queryParams.add(parameter);
     BetterDartCodegen.decideParameterValues(op);
+    BetterDartCodegen.decideRequiredChecks(op, "DaysApi.find");
     return new BetterDartCodegen().parameterSyntax()
         .write(false, false, false, key -> parameter.vendorExtensions.get(key.substring(4)));
   }
@@ -1026,6 +1053,13 @@ class BetterDartCodegenTest {
     assertThat(condition("isMaximum", true)).isEqualTo("field > Decimal.parse('2')");
     assertThat(condition("isExclusiveMinimum", false)).isEqualTo("field <= 2");
     assertThat(condition("isExclusiveMaximum", true)).isEqualTo("field >= Decimal.parse('2')");
+  }
+
+  @Test
+  @DisplayName("a validation keyword with no Dart condition is refused")
+  void unknownConstraintKeyword() {
+    org.junit.jupiter.api.Assertions.assertThrows(
+        IllegalStateException.class, () -> condition("isContains", false));
   }
 
   private static String condition(final String kind, final boolean decimal) {

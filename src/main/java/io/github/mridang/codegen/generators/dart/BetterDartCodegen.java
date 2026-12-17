@@ -1126,6 +1126,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                     markResponseDecoders(op, opDeco);
                     decideEmptyTextGuards(op, "String");
                     decideParameterValues(op);
+                    decideRequiredChecks(op, operations.get("classname") + "." + op.operationId);
                     opDeco.put("optionsSafeAccess",
                             Boolean.TRUE.equals(opDeco.get("optionsParamRequired")) ? "" : "?");
                     // Without the underscore that escapes a reserved word: enum_ is asked as enumWithHttpInfo.
@@ -1183,6 +1184,63 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                 decideParameterValue(p, Objects.requireNonNull((DecidedParameter) p.vendorExtensions.get("decided")));
             }
         }
+    }
+
+    /**
+     * Spells the check that refuses a call without a required parameter, or without text for a required string.
+     * A path parameter is an argument of its own; every other one is read from the Options object, which may
+     * itself be absent.
+     *
+     * @param op the operation
+     * @param method the class and the method the refusal names
+     */
+    static void decideRequiredChecks(final CodegenOperation op, final String method) {
+        for (final CodegenParameter p : op.pathParams) {
+            p.vendorExtensions.put("dartRequiredCheck", p.required && guardsEmpty(p)
+                    ? "\n" + refusal(p, method, p.paramName + " == ''") : "");
+        }
+        for (final List<CodegenParameter> params : List.of(op.queryParams, op.headerParams, op.cookieParams)) {
+            for (final CodegenParameter p : params) {
+                final DecidedParameter decided = decided(p);
+                final boolean nullChecked = !(p.isQueryParam && decided.queryRequiredNullable());
+                p.vendorExtensions.put("dartRequiredCheck", requiredCheck(p, method,
+                        !Boolean.TRUE.equals(decided.paramOptionsRequired()), nullChecked));
+            }
+        }
+        for (final CodegenParameter p : op.formParams) {
+            p.vendorExtensions.put("dartRequiredCheck", requiredCheck(p, method,
+                    Boolean.TRUE.equals(decided(p).optionsMayBeAbsent()), true));
+        }
+    }
+
+    private static String requiredCheck(final CodegenParameter p, final String method, final boolean optionsAbsent,
+            final boolean nullChecked) {
+        if (!p.required) {
+            return "";
+        }
+        final String field = (optionsAbsent ? "options?." : "options.") + p.paramName;
+        String check = "\n";
+        if (optionsAbsent) {
+            check += refusal(p, method, field + " == null");
+        } else if (nullChecked) {
+            check += "    ArgumentError.checkNotNull(" + field + ", '" + p.paramName + "');\n";
+        }
+        return guardsEmpty(p) ? check + refusal(p, method, field + " == ''") : check;
+    }
+
+    private static boolean guardsEmpty(final CodegenParameter p) {
+        return Boolean.TRUE.equals(p.vendorExtensions.get("guardsEmpty"));
+    }
+
+    private static String refusal(final CodegenParameter p, final String method, final String condition) {
+        return "    if (" + condition + ") {\n"
+                + "      throw ArgumentError(\"Missing the required parameter '" + p.paramName
+                + "' when calling " + method + "\");\n"
+                + "    }\n";
+    }
+
+    private static DecidedParameter decided(final CodegenParameter p) {
+        return Objects.requireNonNull((DecidedParameter) p.vendorExtensions.get("decided"));
     }
 
     private static void decideParameterValue(final CodegenParameter p, final DecidedParameter decided) {
@@ -1298,7 +1356,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         for (final String form : List.of(
                 "guardOpen", "guardClose", "indent", "formGuardOpen", "formGuardClose", "formIndent",
                 "guardedStyledQuery", "styledQuery", "queryValue", "queryLead", "deepObjectReader",
-                "pathExpression", "headerValue", "cookieStatement", "formAssignment")) {
+                "requiredCheck", "pathExpression", "headerValue", "cookieStatement", "formAssignment")) {
             syntax.form(form, "*", "%{ext:dart" + Character.toUpperCase(form.charAt(0)) + form.substring(1) + "}");
         }
         return syntax;
@@ -1395,7 +1453,10 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         if (check.containsKey("isExclusiveMinimum")) {
             return "field <= " + bound;
         }
-        return "field >= " + bound;
+        if (check.containsKey("isExclusiveMaximum")) {
+            return "field >= " + bound;
+        }
+        throw new IllegalStateException("No Dart condition for the check " + check.keySet());
     }
 
     /**
