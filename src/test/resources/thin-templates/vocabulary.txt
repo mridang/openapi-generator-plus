@@ -117,3 +117,6 @@ lambda javadocCode
 lambda quotedLiteral
 lambda doubleQuotedBody
 lambda escapeXml
+collection phpHeader.appNameComments
+collection phpHeader.descriptionComments
+collection phpHeader.versionComments

@@ -1966,7 +1966,6 @@ php/api/response_headers.mustache	branch:isString	3
 php/api/server_variant.mustache	branch:-last	2
 php/api/server_variant.mustache	section:hasDescription	1
 php/api/server_variant.mustache	section:hasVariables	3
-php/api_info.mustache	section:appDescriptionProse	1
 php/auth/scheme_authenticator.mustache	section:credentialEnvVars	1
 php/auth/scheme_authenticator.mustache	section:defaultNull	1
 php/auth/scheme_authenticator.mustache	section:hasCredentialEnvVars	3

@@ -815,6 +815,8 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     @Override
     public void processOpts() {
         super.processOpts();
+        additionalProperties.put(
+                "phpHeader", new PhpFileHeader(additionalProperties, text -> docText().comment(text)));
 
         invokerPackage = getPropertyOrDefault(CodegenConstants.INVOKER_PACKAGE, invokerPackage);
         additionalProperties.put("invokerPackage", invokerPackage);
