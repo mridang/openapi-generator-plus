@@ -791,6 +791,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                 op.vendorExtensions.get("hasMultipleConsumes") == null ? "" : ", ?request_content_type: String?");
         op.vendorExtensions.put("rbsServerParameter",
                 op.servers == null || op.servers.isEmpty() ? "" : ", ?server: " + decided.get("serverClassName") + "?");
+        spellCall(op, decided);
         final Object arguments = decided.get("signatureArgsNoServer");
         if (arguments instanceof List) {
             for (final Map<String, Object> argument : (List<Map<String, Object>>) arguments) {
@@ -803,6 +804,55 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             paging.put("rbsItemType",
                     toRbsApiType(String.valueOf(Objects.requireNonNullElse(paging.get("itemType"), ""))));
             paging.put("rbsPagerCursor", rbsPagerCursor(paging));
+        }
+    }
+
+    /** Puts the text of every signature and call of the operation that depends on a decision beside its parts. */
+    @SuppressWarnings("unchecked")
+    static void spellCall(final CodegenOperation op, final Map<String, Object> decorators) {
+        final boolean choice = op.vendorExtensions.get("hasMultipleConsumes") != null;
+        final boolean server = op.servers != null && !op.servers.isEmpty();
+        op.vendorExtensions.put("rubyContentTypeParameter", choice ? ", request_content_type: nil" : "");
+        op.vendorExtensions.put("rubyContentTypeArgument",
+                choice ? ", request_content_type: request_content_type" : "");
+        op.vendorExtensions.put("rubyServerParameter", server ? ", server: nil" : "");
+        op.vendorExtensions.put("rubyServerArgument", server ? ", server: server" : "");
+        op.vendorExtensions.put("rubyRequestContentType", choice
+                ? "resolved_content_type"
+                : "'" + Objects.requireNonNullElse(decorators.get("effectiveConsumes"), "") + "'");
+        final Object paging = decorators.get("pagination");
+        final Object cursor = paging instanceof Map ? ((Map<?, ?>) paging).get("requestParamName") : null;
+        for (final String key : List.of("signatureArgs", "signatureArgsNoServer")) {
+            final Object list = decorators.get(key);
+            if (list instanceof List) {
+                for (final Map<String, Object> argument : (List<Map<String, Object>>) list) {
+                    spellArgument(argument, cursor, hasOptionParameters(decorators));
+                }
+            }
+        }
+    }
+
+    private static boolean hasOptionParameters(final Map<String, Object> decorators) {
+        return Boolean.TRUE.equals(decorators.get("hasOptionsParam"));
+    }
+
+    /** The texts of one signature argument: its declaration, its forwarding to a page and its documentation. */
+    static void spellArgument(
+            final Map<String, Object> argument, @Nullable final Object cursor, final boolean optionParameters) {
+        final Object name = argument.get("paramName");
+        final boolean options = Boolean.TRUE.equals(argument.get("isOptions"));
+        final boolean optional = Boolean.TRUE.equals(argument.get("nullable"));
+        final boolean defaulted = optional && (options || Boolean.TRUE.equals(argument.get("isBody")));
+        argument.put("rubyParameter", defaulted ? name + " = nil" : String.valueOf(name));
+        argument.put("rubyPageUrlArgument", options ? "paged_options" : String.valueOf(name));
+        argument.put("rubyCursorArgument",
+                options ? "paged_options.copy_with(" + cursor + ": page_cursor)" : String.valueOf(name));
+        if (options) {
+            final Object type = argument.get("dataType");
+            argument.put("rubyPagedOptions", optional ? "options || Options::" + type + ".new" : "options");
+            argument.put("rubyOptionsDoc", "[" + type
+                    + "] per-call options: the optional timeout, headers and max_retries"
+                    + (optionParameters ? ", plus the query, header, form and cookie parameters" : ""));
         }
     }
 

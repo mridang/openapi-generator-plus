@@ -632,4 +632,68 @@ class BetterRubyCodegenTest {
         assertEquals("nil", codegen.rbsPagerCursor(Map.of("isUrlPaged", true)));
         assertEquals("", codegen.rbsPagerCursor(Map.of()));
     }
+
+    @Test
+    void anOptionalBodyOrOptionsArgumentDefaultsToNil() {
+        for (final String slot : List.of("isBody", "isOptions")) {
+            final Map<String, Object> optional = new java.util.HashMap<>(
+                    Map.of(slot, true, "paramName", "value", "nullable", true));
+            BetterRubyCodegen.spellArgument(optional, null, false);
+            assertEquals("value = nil", optional.get("rubyParameter"), slot);
+            final Map<String, Object> required = new java.util.HashMap<>(
+                    Map.of(slot, true, "paramName", "value", "nullable", false));
+            BetterRubyCodegen.spellArgument(required, null, false);
+            assertEquals("value", required.get("rubyParameter"), slot);
+        }
+        final Map<String, Object> path = new java.util.HashMap<>(
+                Map.of("isPath", true, "paramName", "id", "nullable", true));
+        BetterRubyCodegen.spellArgument(path, null, false);
+        assertEquals("id", path.get("rubyParameter"));
+        assertEquals("id", path.get("rubyCursorArgument"));
+        assertEquals("id", path.get("rubyPageUrlArgument"));
+    }
+
+    @Test
+    void theOptionsArgumentOfAPageIsTheSharedOptionsWithTheCursor() {
+        final Map<String, Object> argument = new java.util.HashMap<>(
+                Map.of("isOptions", true, "dataType", "ListOptions", "paramName", "options", "nullable", true));
+        BetterRubyCodegen.spellArgument(argument, "after", false);
+        assertEquals("paged_options.copy_with(after: page_cursor)", argument.get("rubyCursorArgument"));
+        assertEquals("paged_options", argument.get("rubyPageUrlArgument"));
+        assertEquals("options || Options::ListOptions.new", argument.get("rubyPagedOptions"));
+        argument.put("nullable", false);
+        BetterRubyCodegen.spellArgument(argument, "after", false);
+        assertEquals("options", argument.get("rubyPagedOptions"));
+    }
+
+    @Test
+    void theOptionsDocumentationNamesTheParameterGroupsOnlyWhenThereAreSome() {
+        final Map<String, Object> argument = new java.util.HashMap<>(Map.of("isOptions", true, "dataType", "O"));
+        BetterRubyCodegen.spellArgument(argument, null, false);
+        assertEquals("[O] per-call options: the optional timeout, headers and max_retries",
+                argument.get("rubyOptionsDoc"));
+        BetterRubyCodegen.spellArgument(argument, null, true);
+        assertEquals("[O] per-call options: the optional timeout, headers and max_retries"
+                + ", plus the query, header, form and cookie parameters", argument.get("rubyOptionsDoc"));
+    }
+
+    @Test
+    void theCallTextsFollowTheContentTypeChoiceAndTheServers() {
+        final org.openapitools.codegen.CodegenOperation op = new org.openapitools.codegen.CodegenOperation();
+        BetterRubyCodegen.spellCall(op, Map.of("effectiveConsumes", "application/json"));
+        assertEquals("", op.vendorExtensions.get("rubyContentTypeParameter"));
+        assertEquals("", op.vendorExtensions.get("rubyContentTypeArgument"));
+        assertEquals("", op.vendorExtensions.get("rubyServerParameter"));
+        assertEquals("", op.vendorExtensions.get("rubyServerArgument"));
+        assertEquals("'application/json'", op.vendorExtensions.get("rubyRequestContentType"));
+        op.vendorExtensions.put("hasMultipleConsumes", true);
+        op.servers = List.of(new org.openapitools.codegen.CodegenServer());
+        BetterRubyCodegen.spellCall(op, Map.of());
+        assertEquals(", request_content_type: nil", op.vendorExtensions.get("rubyContentTypeParameter"));
+        assertEquals(", request_content_type: request_content_type",
+                op.vendorExtensions.get("rubyContentTypeArgument"));
+        assertEquals(", server: nil", op.vendorExtensions.get("rubyServerParameter"));
+        assertEquals(", server: server", op.vendorExtensions.get("rubyServerArgument"));
+        assertEquals("resolved_content_type", op.vendorExtensions.get("rubyRequestContentType"));
+    }
 }

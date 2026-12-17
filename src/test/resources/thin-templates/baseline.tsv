@@ -2913,11 +2913,7 @@ python/test/test_scheme_authenticators.mustache	section:isApiKey	2
 python/test/test_scheme_authenticators.mustache	section:isBasic	2
 python/test/test_scheme_authenticators.mustache	section:isBearer	2
 python/usage_statements.mustache	branch:decided.clientHasExampleOperation	2
-ruby/api/api.mustache	branch:argBody	5
-ruby/api/api.mustache	branch:argOptions	5
 ruby/api/api.mustache	branch:externalDocs	2
-ruby/api/api.mustache	branch:nullable	10
-ruby/api/api.mustache	branch:vendorExtensions.decidedCall.callContentTypeChoice	12
 ruby/api/api.mustache	branch:vendorExtensions.decidedCall.callDeprecated	3
 ruby/api/api.mustache	branch:vendorExtensions.decidedCall.callMultipleSuccesses	2
 ruby/api/api.mustache	branch:vendorExtensions.decidedCall.callPaged	1
@@ -2961,10 +2957,8 @@ ruby/api/operation_call_tail.mustache	section:hasSseTerminator	2
 ruby/api/operation_call_tail.mustache	section:isBinary	1
 ruby/api/operation_call_tail.mustache	section:isLast	1
 ruby/api/operation_call_tail.mustache	section:operationIdOriginal	2
-ruby/api/operation_doc_args.mustache	branch:argOptions	1
 ruby/api/operation_doc_args.mustache	branch:vendorExtensions.decidedCall.callBody	1
 ruby/api/operation_doc_args.mustache	branch:vendorExtensions.decidedCall.callContentTypeChoice	1
-ruby/api/operation_doc_args.mustache	branch:vendorExtensions.decidedCall.callHasOptions	1
 ruby/api/operation_doc_args.mustache	section:isDeprecated	2
 ruby/api/operation_doc_args.mustache	section:vendorExtensions.pluralExamples	2
 ruby/api/operation_doc_examples.mustache	branch:vendorExtensions.decidedCall.callExamples	1
@@ -2973,10 +2967,6 @@ ruby/api/operation_doc_examples.mustache	section:vendorExtensions.op.hasExposedE
 ruby/api/operation_doc_examples.mustache	section:vendorExtensions.op.hasOperationExamples	1
 ruby/api/operation_doc_throws.mustache	branch:vendorExtensions.decidedCall.callErrorResponses	1
 ruby/api/operation_doc_throws.mustache	section:hasSchema	3
-ruby/api/operation_pages.mustache	branch:argBody	1
-ruby/api/operation_pages.mustache	branch:argOptions	14
-ruby/api/operation_pages.mustache	branch:nullable	4
-ruby/api/operation_pages.mustache	branch:vendorExtensions.decidedCall.callContentTypeChoice	7
 ruby/api/operation_pages.mustache	branch:vendorExtensions.decidedCall.callDeprecated	1
 ruby/api/operation_pages.mustache	branch:vendorExtensions.decidedCall.callPagination.isBody	1
 ruby/api/operation_pages.mustache	branch:vendorExtensions.decidedCall.callPagination.isId	2
