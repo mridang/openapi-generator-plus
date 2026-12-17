@@ -2,12 +2,12 @@
 
 {{>api_info}}
 
-{{#hasModelRequires}}
+{{#rubyModelRequireBlocks}}
 {{#modelRequires}}
 {{{.}}}
 {{/modelRequires}}
 
-{{/hasModelRequires}}
+{{/rubyModelRequireBlocks}}
 module {{moduleName}}
   module Api
     module Options
@@ -23,13 +23,13 @@ module {{moduleName}}
       # exactly as written, for a parameter the specification does not declare.
       # It may hold only URL query characters and complete percent-encodings.
 {{#params}}
-      # @param {{paramName}} [{{{dataType}}}]{{#description}} {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}{{/description}}{{#deprecated}} (deprecated){{/deprecated}}
-{{#pluralExamples}}
-      # Example for +{{paramName}}+ — {{#lambda.docCommentLine}}{{{summary}}}{{/lambda.docCommentLine}}: {{#lambda.docCommentLine}}{{{value}}}{{/lambda.docCommentLine}}
-{{/pluralExamples}}
-{{#deprecated}}
+      # @param {{paramName}} [{{{dataType}}}]{{#rubyDescriptions}} {{{.}}}{{/rubyDescriptions}}{{#rubyDeprecations}} (deprecated){{/rubyDeprecations}}
+{{#rubyExamples}}
+      # Example for +{{paramName}}+ — {{{summary}}}: {{{value}}}
+{{/rubyExamples}}
+{{#rubyDeprecations}}
       # @deprecated This parameter is deprecated.
-{{/deprecated}}
+{{/rubyDeprecations}}
 {{/params}}
       class {{className}}
         attr_reader {{accessorList}}
@@ -44,7 +44,7 @@ module {{moduleName}}
           @raw_query = raw_query
           freeze
         end
-{{#hasCopy}}
+{{#copyMethods}}
 
         # Returns a copy of these options with the given members replaced: the
         # same value for every other parameter, the same timeout, retry count,
@@ -62,7 +62,7 @@ module {{moduleName}}
             **changes
           )
         end
-{{/hasCopy}}
+{{/copyMethods}}
       end
     end
   end

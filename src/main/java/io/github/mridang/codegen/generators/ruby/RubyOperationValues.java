@@ -1,0 +1,499 @@
+package io.github.mridang.codegen.generators.ruby;
+
+import static io.github.mridang.codegen.generators.ruby.RubyClientValues.list;
+import static io.github.mridang.codegen.generators.ruby.RubyClientValues.truthy;
+
+import io.github.mridang.codegen.generators.OptionalBlock;
+import io.github.mridang.codegen.generators.model.DocText;
+import io.github.mridang.codegen.generators.operation.DecidedCall;
+import io.github.mridang.codegen.generators.operation.DecidedParameter;
+import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
+import io.swagger.v3.oas.models.ExternalDocumentation;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import javax.annotation.Nullable;
+import org.openapitools.codegen.CodegenOperation;
+import org.openapitools.codegen.CodegenParameter;
+
+/**
+ * The values the logicless Ruby API templates read, for one API class and each of its operations.
+ * Every decision of those templates is made here: an optional part is a list of no items or one,
+ * a choice is two such lists of which one is empty, and a separator sits on its row.
+ */
+final class RubyOperationValues {
+
+    private final DocText doc;
+
+    RubyOperationValues(final DocText doc) {
+        this.doc = doc;
+    }
+
+    private static List<Boolean> when(final boolean printed) {
+        return OptionalBlock.when(printed);
+    }
+
+    private List<String> comments(@Nullable final Object value) {
+        return OptionalBlock.of(truthy(value) ? doc.comment(String.valueOf(value)) : null);
+    }
+
+    private String line(@Nullable final Object value) {
+        return value == null ? "" : doc.line(String.valueOf(value));
+    }
+
+    private String comment(@Nullable final Object value) {
+        return value == null ? "" : doc.comment(String.valueOf(value));
+    }
+
+    /**
+     * Adds the values of the classes that declare the servers of the operations, and of the
+     * documentation of the API class.
+     *
+     * @param operations the operations of one API class, extended
+     */
+    void putGroup(final Map<String, Object> operations) {
+        operations.put("rubyTagSummaries", lines(operations.get("tagSummary")));
+        operations.put("rubyTagDescriptions", lines(operations.get("tagDescription")));
+        operations.put("rubyTagParents", OptionalBlock.of(truthy(operations.get("tagParent"))
+                ? line("It belongs to the " + operations.get("tagParent") + " API group.")
+                : null));
+        final Object docs = operations.get("tagExternalDocs");
+        List<Map<String, Object>> links = List.of();
+        if (docs instanceof Map) {
+            links = List.of(link(((Map<?, ?>) docs).get("url"), ((Map<?, ?>) docs).get("description")));
+        }
+        operations.put("rubyTagLinks", links);
+        for (final Object typeDef : list(operations.get("serverTypeDefs"))) {
+            for (final Object variant : list(((Map<?, ?>) typeDef).get("variants"))) {
+                putVariant(asMap(variant));
+            }
+        }
+    }
+
+    private List<String> lines(@Nullable final Object value) {
+        return OptionalBlock.of(truthy(value) ? line(value) : null);
+    }
+
+    private Map<String, Object> link(@Nullable final Object url, @Nullable final Object description) {
+        final Map<String, Object> link = new HashMap<>();
+        link.put("url", url == null ? "" : url);
+        link.put("description", line(description));
+        return link;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> asMap(final Object value) {
+        return (Map<String, Object>) value;
+    }
+
+    void putVariant(final Map<String, Object> variant) {
+        final boolean described = truthy(variant.get("hasDescription"));
+        variant.put("rubyDescriptions", OptionalBlock.of(described ? line(variant.get("description")) : null));
+        variant.put("rubyUndescribed", when(!described));
+        final boolean variables = truthy(variant.get("hasVariables"));
+        variant.put("rubyVariableBlocks", when(variables));
+        variant.put("rubyFixedUrls", when(!variables));
+        final List<?> vars = list(variant.get("serverVariables"));
+        for (int i = 0; i < vars.size(); i++) {
+            final Map<String, Object> variable = asMap(vars.get(i));
+            final boolean last = i == vars.size() - 1;
+            variable.put("rubyListSeparator", last ? "" : ", ");
+            variable.put("rubyLineSeparator", last ? "" : ",");
+            variable.put("rubyEnumBlocks", when(truthy(variable.get("hasEnumValues"))));
+            final List<?> values = list(variable.get("enumValues"));
+            for (int j = 0; j < values.size(); j++) {
+                asMap(values.get(j)).put("rubyListSeparator", j == values.size() - 1 ? "" : ", ");
+            }
+        }
+    }
+
+    /**
+     * Adds the values of one operation under {@code rubyOp}, and the values of each of its
+     * parameters under {@code rubyP}.
+     *
+     * @param op the operation, with its decided views attached
+     * @param properties the properties of the generation
+     */
+    void putOperation(final CodegenOperation op, final Map<String, Object> properties) {
+        final DecidedCall call = (DecidedCall) op.vendorExtensions.get("decidedCall");
+        if (call == null) {
+            return;
+        }
+        final Map<?, ?> decorators = op.vendorExtensions.get("op") instanceof Map
+                ? (Map<?, ?>) op.vendorExtensions.get("op") : Map.of();
+        final Map<String, Object> view = new HashMap<>();
+        putDocs(view, op, call, decorators);
+        putSignature(view, op, call, decorators);
+        putRequest(view, op, call, decorators);
+        putTail(view, op, call, decorators, properties);
+        putPages(view, call, decorators);
+        op.vendorExtensions.put("rubyOp", view);
+        for (final List<CodegenParameter> parameters : List.of(
+                op.pathParams, op.queryParams, op.headerParams, op.formParams, op.cookieParams)) {
+            for (final CodegenParameter parameter : parameters) {
+                parameter.vendorExtensions.put("rubyP", parameter(parameter));
+            }
+        }
+        if (op.bodyParam != null) {
+            op.bodyParam.vendorExtensions.put("rubyP", parameterDoc(op.bodyParam));
+        }
+    }
+
+    private void putDocs(final Map<String, Object> view, final CodegenOperation op, final DecidedCall call,
+            final Map<?, ?> decorators) {
+        view.put("summary", comment(op.summary));
+        view.put("notes", comments(op.notes));
+        view.put("scopeNotes", OptionalBlock.of(truthy(call.callScopeSummary()) ? decorators.get("scopesNote") : null));
+        final List<String> summaries = new ArrayList<>();
+        for (final Object summary : list(call.callResponseSummaries())) {
+            summaries.add(comment(summary));
+        }
+        view.put("responseSummaries", summaries);
+        view.put("deprecations", when(call.callDeprecated()));
+        final ExternalDocumentation docs = op.externalDocs;
+        view.put("links", docs == null ? List.of() : List.of(link(docs.getUrl(), docs.getDescription())));
+        view.put("exampleBreaks", when(truthy(decorators.get("hasOperationExamples"))));
+        final List<Map<String, Object>> examples = new ArrayList<>();
+        for (final Object entry : list(call.callExamples())) {
+            final Map<?, ?> example = (Map<?, ?>) entry;
+            final Map<String, Object> row = new HashMap<>();
+            row.put("heading", line(example.get("heading")));
+            row.put("summary", line(example.get("summary")));
+            row.put("descriptions", OptionalBlock.of(truthy(example.get("hasDescription"))
+                    ? line(example.get("description")) : null));
+            row.put("value", line(example.get("value")));
+            examples.add(row);
+        }
+        view.put("examples", examples);
+        view.put("extensionBreaks", when(truthy(decorators.get("hasExposedExtensions"))));
+        final List<Map<String, Object>> extensions = new ArrayList<>();
+        for (final Object entry : list(call.callExposedExtensions())) {
+            final Map<?, ?> extension = (Map<?, ?>) entry;
+            extensions.add(Map.of("name", line(extension.get("name")), "value", line(extension.get("value"))));
+        }
+        view.put("extensions", extensions);
+        view.put("bodies", OptionalBlock.of(op.bodyParam));
+        view.put("requiredBodies", OptionalBlock.of(op.bodyParam != null && op.bodyParam.required ? op.bodyParam : null));
+    }
+
+    private void putSignature(final Map<String, Object> view, final CodegenOperation op, final DecidedCall call,
+            final Map<?, ?> decorators) {
+        final boolean choice = op.vendorExtensions.get("hasMultipleConsumes") != null;
+        final boolean server = op.servers != null && !op.servers.isEmpty();
+        view.put("choiceBlocks", when(choice));
+        view.put("fixedContentTypes", OptionalBlock.of(choice ? null
+                : String.valueOf(decorators.get("effectiveConsumes") == null ? "" : decorators.get("effectiveConsumes"))));
+        view.put("serverBlocks", when(server));
+        final List<Map<String, Object>> arguments = new ArrayList<>();
+        final List<DecidedCall.Argument> signature = call.callSignatureNoServer();
+        for (int i = 0; i < signature.size(); i++) {
+            final DecidedCall.Argument argument = signature.get(i);
+            final Map<String, Object> row = new HashMap<>();
+            row.put("argument", argument);
+            row.put("lead", i == 0 ? "" : ", ");
+            row.put("cursors", when(argument.argOptions()));
+            row.put("plains", when(!argument.argOptions()));
+            arguments.add(row);
+        }
+        view.put("arguments", arguments);
+        final List<Map<String, Object>> options = new ArrayList<>();
+        for (final DecidedCall.Argument argument : call.callSignature()) {
+            if (argument.argOptions()) {
+                options.add(optionsRow(argument, truthy(decorators.get("hasOptionsParam"))));
+            }
+        }
+        view.put("options", options);
+        final List<Map<String, Object>> pagedOptions = new ArrayList<>();
+        for (final DecidedCall.Argument argument : signature) {
+            if (argument.argOptions()) {
+                pagedOptions.add(optionsRow(argument, truthy(decorators.get("hasOptionsParam"))));
+            }
+        }
+        view.put("pagedOptions", pagedOptions);
+    }
+
+    private static Map<String, Object> optionsRow(final DecidedCall.Argument argument, final boolean parameters) {
+        final Map<String, Object> row = new HashMap<>();
+        row.put("type", argument.get("dataType"));
+        row.put("parameterBlocks", when(parameters));
+        final boolean optional = Boolean.TRUE.equals(argument.get("nullable"));
+        row.put("optionals", when(optional));
+        return row;
+    }
+
+    private void putRequest(final Map<String, Object> view, final CodegenOperation op, final DecidedCall call,
+            final Map<?, ?> decorators) {
+        view.put("cookieBlocks", when(!op.cookieParams.isEmpty()));
+        view.put("formBlocks", when(!op.formParams.isEmpty()));
+        view.put("unionBodies", OptionalBlock.of(op.formParams.isEmpty() ? op.bodyParam : null));
+        view.put("noBodies", when(op.formParams.isEmpty() && op.bodyParam == null));
+        view.put("rawBodies", when(op.formParams.isEmpty() && op.bodyParam != null && op.bodyParam.isBinary));
+        view.put("rangeBlocks", when(call.callMediaRanges()));
+        view.put("noRangeBlocks", when(!call.callMediaRanges()));
+        view.put("effectiveConsumes", decorators.get("effectiveConsumes") == null ? "" : decorators.get("effectiveConsumes"));
+        view.put("consumes", mediaTypes(op.consumes));
+        view.put("produces", mediaTypes(op.produces));
+        final List<String> consumed = new ArrayList<>();
+        for (final Map<String, String> media : op.consumes == null ? List.<Map<String, String>>of() : op.consumes) {
+            consumed.add(media.get("mediaType"));
+        }
+        view.put("consumesText", String.join(", ", consumed));
+        final List<Map<String, Object>> prefixes = new ArrayList<>();
+        final List<?> ranges = list(call.callMediaRangePrefixes());
+        for (int i = 0; i < ranges.size(); i++) {
+            prefixes.add(Map.of("prefix", ((Map<?, ?>) ranges.get(i)).get("prefix"),
+                    "separator", i == ranges.size() - 1 ? "" : ", "));
+        }
+        view.put("prefixes", prefixes);
+    }
+
+    private static List<Map<String, Object>> mediaTypes(@Nullable final List<Map<String, String>> media) {
+        final List<Map<String, Object>> rows = new ArrayList<>();
+        if (media == null) {
+            return rows;
+        }
+        for (int i = 0; i < media.size(); i++) {
+            rows.add(Map.of("mediaType", String.valueOf(media.get(i).get("mediaType")),
+                    "separator", i == media.size() - 1 ? "" : ", "));
+        }
+        return rows;
+    }
+
+    private void putTail(final Map<String, Object> view, final CodegenOperation op, final DecidedCall call,
+            final Map<?, ?> decorators, final Map<String, Object> properties) {
+        view.put("streamOnlyBlocks", when(call.callStreamOnly()));
+        view.put("callBlocks", when(!call.callStreamOnly()));
+        view.put("streamInvoke", call.callStreamsSse() ? "invoke_api_for_sse" : "invoke_api_for_json_lines");
+        view.put("returningBlocks", when(call.callReturns()));
+        view.put("silentBlocks", when(!call.callReturns()));
+        view.put("decodedBlocks", when(!call.callStreamsBinary()));
+        view.put("sseBlocks", when(call.callStreamsSse()));
+        view.put("recordSeparatedBlocks", when(call.callStreamRecordSeparated()));
+        final boolean typed = call.callStreamTyped() && !decorators.isEmpty();
+        view.put("itemTypes", OptionalBlock.of(typed ? String.valueOf(decorators.get("streamItem")) : null));
+        view.put("untypedItems", when(!typed));
+        final boolean terminated = Boolean.TRUE.equals(properties.get("hasSseTerminator"));
+        view.put("terminators", OptionalBlock.of(terminated ? String.valueOf(properties.get("sseTerminator")) : null));
+        view.put("noTerminators", when(!terminated));
+        putAuthenticator(view, call);
+        putSuccess(view, op, call);
+        view.put("typedErrorBlocks", when(call.callTypedErrors()));
+        final List<Map<String, Object>> errors = new ArrayList<>();
+        final List<?> schemas = list(call.callErrorSchemaResponses());
+        for (int i = 0; i < schemas.size(); i++) {
+            final Map<?, ?> schema = (Map<?, ?>) schemas.get(i);
+            errors.add(Map.of("status", schema.get("status"), "schemaClassName", schema.get("schemaClassName"),
+                    "separator", truthy(schema.get("isLast")) ? "" : ","));
+        }
+        view.put("errorSchemas", errors);
+        view.put("urlTemplate", BetterRubyCodegen.escapeSingleQuoted(String.valueOf(op.path)));
+        view.put("specOperationId", BetterRubyCodegen.escapeSingleQuoted(
+                op.operationIdOriginal == null || op.operationIdOriginal.isEmpty()
+                        ? String.valueOf(op.operationId)
+                        : op.operationIdOriginal));
+        view.put("invokeMethod", call.callStreamsBinary() ? "invoke_api_for_stream" : "invoke_api_for_result");
+        view.put("docReturn", op.isResponseFile ? "StringIO" : call.callReturns() ? op.returnType : "nil");
+    }
+
+    private static void putAuthenticator(final Map<String, Object> view, final DecidedCall call) {
+        final boolean named = call.callNamesSchemes();
+        view.put("noAuthBlocks", when(!named && call.callAnonymous()));
+        view.put("defaultAuthBlocks", when(!named && !call.callAnonymous()));
+        List<Map<String, Object>> single = List.of();
+        List<Map<String, Object>> combined = List.of();
+        if (named && !call.callCombinesSchemes()) {
+            single = List.of(Map.of("schemes", schemes(call.callSchemeOrder())));
+        } else if (named) {
+            final List<?> declared = list(call.callSecurityAlternatives());
+            final List<Map<String, Object>> alternatives = new ArrayList<>();
+            for (int i = 0; i < declared.size(); i++) {
+                alternatives.add(Map.of("schemes", schemes(((Map<?, ?>) declared.get(i)).get("schemeIds")),
+                        "separator", i == declared.size() - 1 ? "" : ", "));
+            }
+            combined = List.of(Map.of("alternatives", alternatives));
+        }
+        view.put("schemeAuths", single);
+        view.put("requirementAuths", combined);
+    }
+
+    private static List<Map<String, Object>> schemes(@Nullable final Object value) {
+        final List<?> declared = list(value);
+        final List<Map<String, Object>> rows = new ArrayList<>();
+        for (int i = 0; i < declared.size(); i++) {
+            rows.add(Map.of(
+                    "id", BetterRubyCodegen.escapeSingleQuoted(String.valueOf(((Map<?, ?>) declared.get(i)).get("schemeId"))),
+                    "separator", i == declared.size() - 1 ? "" : ", "));
+        }
+        return rows;
+    }
+
+    private static void putSuccess(final Map<String, Object> view, final CodegenOperation op, final DecidedCall call) {
+        List<Map<String, Object>> byStatus = List.of();
+        String type = null;
+        if (call.callMultipleSuccesses()) {
+            final List<?> responses = list(call.callSuccessResponses());
+            final List<Map<String, Object>> entries = new ArrayList<>();
+            for (int i = 0; i < responses.size(); i++) {
+                final Map<?, ?> success = (Map<?, ?>) responses.get(i);
+                final boolean range = Boolean.TRUE.equals(success.get("isRange"));
+                final Map<String, Object> entry = new HashMap<>();
+                entry.put("ranges", OptionalBlock.of(range ? success.get("statusCode") : null));
+                entry.put("codes", OptionalBlock.of(range ? null : success.get("statusCode")));
+                entry.put("returnType", String.valueOf(success.get("returnType")));
+                entry.put("separator", i == responses.size() - 1 ? "" : ", ");
+                entries.add(entry);
+            }
+            byStatus = List.of(Map.of("entries", entries));
+        } else if (op.vendorExtensions.get("deserializeReturnType") != null) {
+            type = String.valueOf(op.vendorExtensions.get("deserializeReturnType"));
+        } else if (call.callReturns()) {
+            type = op.returnType;
+        }
+        view.put("successMaps", byStatus);
+        view.put("successTypes", OptionalBlock.of(type));
+        view.put("noSuccessTypes", when(byStatus.isEmpty() && type == null));
+    }
+
+    private static void putPages(final Map<String, Object> view, final DecidedCall call, final Map<?, ?> decorators) {
+        view.put("pagedBlocks", when(call.callPaged()));
+        final Map<?, ?> pagination = decorators.get("pagination") instanceof Map
+                ? (Map<?, ?>) decorators.get("pagination") : Map.of();
+        final boolean urlPaged = truthy(pagination.get("isUrlPaged"));
+        view.put("urlPagedBlocks", when(urlPaged));
+        view.put("directBlocks", when(!urlPaged));
+        view.put("tokenBlocks", when(truthy(pagination.get("isToken"))));
+        view.put("idBlocks", when(truthy(pagination.get("isId"))));
+        view.put("offsetBlocks", when(truthy(pagination.get("isOffset"))));
+        view.put("pageBlocks", when(truthy(pagination.get("isPage"))));
+        view.put("linkBlocks", when(truthy(pagination.get("isLink"))));
+        view.put("nextUrlBlocks", when(truthy(pagination.get("isBody"))));
+        view.put("hasMoreBlocks", when(truthy(pagination.get("hasHasMore"))));
+        view.put("bodyItemBlocks", when(truthy(pagination.get("itemsFromBody"))));
+        view.put("propertyItemBlocks", when(!truthy(pagination.get("itemsFromBody"))));
+    }
+
+    /**
+     * Adds the documentation of one field of an Options class to its row.
+     *
+     * @param row the row of the field, extended
+     */
+    void putOptionRow(final Map<String, Object> row) {
+        row.put("rubyDescriptions", comments(row.get("description")));
+        row.put("rubyDeprecations", when(truthy(row.get("deprecated"))));
+        final List<Map<String, Object>> examples = new ArrayList<>();
+        for (final Object entry : list(row.get("pluralExamples"))) {
+            final Map<?, ?> example = (Map<?, ?>) entry;
+            examples.add(Map.of("summary", line(example.get("summary")), "value", line(example.get("value"))));
+        }
+        row.put("rubyExamples", examples);
+    }
+
+    /**
+     * The rows of the response headers an operation declares, as the class and its signature read
+     * them.
+     *
+     * @param headers the declared headers
+     * @return one row per header
+     */
+    List<Map<String, Object>> headers(final List<DecidedResponseHeaders.Header> headers) {
+        final List<Map<String, Object>> rows = new ArrayList<>();
+        for (int i = 0; i < headers.size(); i++) {
+            final DecidedResponseHeaders.Header header = headers.get(i);
+            final boolean last = i == headers.size() - 1;
+            final Map<String, Object> row = new HashMap<>();
+            row.put("varName", header.varName());
+            row.put("wireName", header.wireName());
+            row.put("kind", header.kind());
+            row.put("parser", header.parser() == null ? "" : header.parser());
+            row.put("fieldType", header.fieldType());
+            row.put("docType", header.docType());
+            row.put("descriptions", OptionalBlock.of(header.hasDescription() ? comment(header.description()) : null));
+            row.put("examples", OptionalBlock.of(header.hasExample() ? line(header.example()) : null));
+            row.put("freezes", when(header.isArray()));
+            row.put("cookieLists", when(header.isArray() && header.isSetCookie()));
+            row.put("splitLists", when(header.isArray() && !header.isSetCookie()));
+            row.put("scalars", when(!header.isArray()));
+            row.put("listSeparator", last ? "" : ", ");
+            row.put("lineSeparator", last ? "" : ",");
+            rows.add(row);
+        }
+        return rows;
+    }
+
+    private Map<String, Object> parameterDoc(final CodegenParameter parameter) {
+        final Map<String, Object> view = new HashMap<>();
+        view.put("descriptions", comments(parameter.description));
+        view.put("deprecations", when(parameter.isDeprecated));
+        final List<Map<String, Object>> examples = new ArrayList<>();
+        for (final Object entry : list(parameter.vendorExtensions.get("pluralExamples"))) {
+            final Map<?, ?> example = (Map<?, ?>) entry;
+            examples.add(Map.of("summary", line(example.get("summary")), "value", line(example.get("value"))));
+        }
+        view.put("examples", examples);
+        return view;
+    }
+
+    Map<String, Object> parameter(final CodegenParameter parameter) {
+        final DecidedParameter decided = (DecidedParameter) parameter.vendorExtensions.get("decided");
+        final Map<String, Object> view = parameterDoc(parameter);
+        if (decided == null) {
+            return view;
+        }
+        view.put("requiredBlocks", when(parameter.required));
+        view.put("requiredStringBlocks", when(parameter.required && parameter.isString));
+        view.put("valueMissingBlocks", when(!decided.queryRequiredNullable()));
+        view.put("requiredNullableQueries", when(decided.queryRequiredNullable()));
+        view.put("styledAllowEmptyQueries", when(decided.queryStyledAllowEmpty()));
+        view.put("deepObjectQueries", when(decided.queryDeepObject()));
+        view.put("contentQueries", when(decided.queryContent()));
+        view.put("styledQueries", when(decided.queryStyled()));
+        view.put("allowReserved", String.valueOf(decided.allowReserved()));
+        final String format = decided.valueCollectionFormat();
+        final boolean formatted = format != null && !format.isEmpty();
+        view.put("collectionFormats", OptionalBlock.of(formatted ? parameter.collectionFormat : null));
+        view.put("noCollectionFormats", when(!formatted));
+        view.put("style", parameter.style == null ? "" : parameter.style);
+        final boolean path = parameter.isPathParam;
+        final boolean base64 = path ? parameter.isByteArray : decided.valueBase64();
+        final boolean uuid = !base64 && parameter.isUuid;
+        view.put("base64Marks", when(base64));
+        view.put("uuidMarks", when(uuid));
+        view.put("wrapMarks", when(base64 || uuid));
+        view.put("safeNavMarks", when(parameter.isFormParam && parameter.required));
+        view.put("contentValues", when(decided.queryContent()));
+        view.put("styledValues", when(!decided.queryContent()));
+        view.put("reservedPaths", when(!decided.queryContent() && decided.pathAllowReserved()));
+        view.put("placeholder", "{" + parameter.vendorExtensions.get("wireLiteral") + "}");
+        final boolean cookieStyle = truthy(decided.cookieStyle());
+        view.put("styledCookies", when(cookieStyle));
+        view.put("plainCookies", when(!cookieStyle));
+        final boolean styledForm = truthy(decided.valueFormStyled());
+        view.put("requiredStyledForms", when(parameter.required && styledForm));
+        view.put("requiredPlainForms", when(parameter.required && !styledForm));
+        view.put("optionalStyledForms", when(!parameter.required && styledForm));
+        view.put("optionalPlainForms", when(!parameter.required && !styledForm));
+        final boolean formReserved = Boolean.TRUE.equals(decided.valueFormAllowReserved());
+        view.put("formAllowReserved", String.valueOf(formReserved));
+        view.put("formReservedMarks", when(formReserved));
+        final boolean encoded = truthy(decided.valuePartEncoded());
+        view.put("partMarks", when(encoded));
+        List<Map<String, Object>> parts = List.of();
+        if (encoded) {
+            final Object type = decided.valuePartContentType();
+            final List<?> declared = list(decided.valuePartHeaders());
+            final List<Map<String, Object>> headers = new ArrayList<>();
+            for (int i = 0; i < declared.size(); i++) {
+                final Map<?, ?> header = (Map<?, ?>) declared.get(i);
+                headers.add(Map.of("name", header.get("name"), "value", header.get("value"),
+                        "separator", i == declared.size() - 1 ? "" : ", "));
+            }
+            parts = List.of(Map.of(
+                    "contentTypes", OptionalBlock.of(truthy(type) ? type : null),
+                    "noContentTypes", when(!truthy(type)),
+                    "headers", headers));
+        }
+        view.put("parts", parts);
+        return view;
+    }
+}

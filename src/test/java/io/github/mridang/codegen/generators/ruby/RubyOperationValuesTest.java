@@ -1,0 +1,221 @@
+package io.github.mridang.codegen.generators.ruby;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import io.github.mridang.codegen.generators.model.DocText;
+import io.github.mridang.codegen.generators.operation.DecidedCall;
+import io.github.mridang.codegen.generators.operation.DecidedParameter;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import org.junit.jupiter.api.Test;
+import org.openapitools.codegen.CodegenOperation;
+import org.openapitools.codegen.CodegenParameter;
+
+class RubyOperationValuesTest {
+
+    private static final DocText DOC = new DocText(RubyModelDescriptor.DESCRIPTOR);
+    private static final RubyOperationValues VALUES = new RubyOperationValues(DOC);
+    private static final List<Boolean> YES = List.of(true);
+    private static final List<Boolean> NO = List.of();
+
+    private static Map<?, ?> decide(final CodegenOperation op, final Map<String, Object> decorators) {
+        op.vendorExtensions.put("op", decorators);
+        op.vendorExtensions.put("decidedCall", DecidedCall.of(op, decorators));
+        VALUES.putOperation(op, Map.of());
+        return (Map<?, ?>) Objects.requireNonNull(op.vendorExtensions.get("rubyOp"));
+    }
+
+    private static CodegenOperation operation() {
+        final CodegenOperation op = new CodegenOperation();
+        op.operationId = "list_pets";
+        op.path = "/pets";
+        return op;
+    }
+
+    @Test
+    void anOperationWithoutDecisionsGetsNoValues() {
+        final CodegenOperation op = operation();
+        VALUES.putOperation(op, Map.of());
+        assertEquals(false, op.vendorExtensions.containsKey("rubyOp"));
+    }
+
+    @Test
+    void oneDeclaredContentTypeIsSentAsItIs() {
+        final Map<?, ?> view = decide(operation(), Map.of("effectiveConsumes", "application/json"));
+        assertEquals(List.of("application/json"), view.get("fixedContentTypes"));
+        assertEquals(NO, view.get("choiceBlocks"));
+        assertEquals(NO, view.get("serverBlocks"));
+    }
+
+    @Test
+    void severalContentTypesOpenTheSelector() {
+        final CodegenOperation op = operation();
+        op.vendorExtensions.put("hasMultipleConsumes", true);
+        final Map<?, ?> view = decide(op, Map.of());
+        assertEquals(YES, view.get("choiceBlocks"));
+        assertEquals(List.of(), view.get("fixedContentTypes"));
+    }
+
+    @Test
+    void mediaTypesCarryTheirSeparator() {
+        final CodegenOperation op = operation();
+        op.produces = List.of(Map.of("mediaType", "text/plain"), Map.of("mediaType", "text/csv"));
+        assertEquals(List.of(Map.of("mediaType", "text/plain", "separator", ", "),
+                        Map.of("mediaType", "text/csv", "separator", "")),
+                decide(op, Map.of()).get("produces"));
+    }
+
+    @Test
+    void aStreamOnlyOperationOpensTheStreamMethod() {
+        final Map<?, ?> view = decide(operation(), Map.of("streamOnly", true, "streamsSse", true));
+        assertEquals(YES, view.get("streamOnlyBlocks"));
+        assertEquals(NO, view.get("callBlocks"));
+        assertEquals("invoke_api_for_sse", view.get("streamInvoke"));
+        assertEquals(YES, view.get("untypedItems"));
+        assertEquals(YES, view.get("noTerminators"));
+    }
+
+    @Test
+    void theSuccessTypeIsNothingATypeOrAMapByStatus() {
+        final CodegenOperation op = operation();
+        assertEquals(YES, decide(op, Map.of()).get("noSuccessTypes"));
+        assertEquals("nil", decide(op, Map.of()).get("docReturn"));
+        op.returnType = "Pet";
+        assertEquals(List.of("Pet"), decide(op, Map.of()).get("successTypes"));
+        op.vendorExtensions.put("deserializeReturnType", "ByteArray");
+        assertEquals(List.of("ByteArray"), decide(op, Map.of()).get("successTypes"));
+        final Map<?, ?> many = decide(op, Map.of("hasMultiple2xx", true, "successResponses", List.of(
+                Map.of("statusCode", "200", "returnType", "Pet"),
+                Map.of("statusCode", "2XX", "isRange", true, "returnType", "Job"))));
+        assertEquals(List.of(Map.of("entries", List.of(
+                Map.of("ranges", List.of(), "codes", List.of("200"), "returnType", "Pet", "separator", ", "),
+                Map.of("ranges", List.of("2XX"), "codes", List.of(), "returnType", "Job", "separator", "")))),
+                many.get("successMaps"));
+    }
+
+    @Test
+    void aFileResponseIsDocumentedAsAStringIo() {
+        final CodegenOperation op = operation();
+        op.isResponseFile = true;
+        assertEquals("StringIO", decide(op, Map.of()).get("docReturn"));
+    }
+
+    @Test
+    void anOperationWithoutSchemesUsesTheDefaultOrNoAuthenticator() {
+        assertEquals(YES, decide(operation(), Map.of()).get("defaultAuthBlocks"));
+    }
+
+    @Test
+    void theUrlTemplateIsQuotedForRuby() {
+        final CodegenOperation op = operation();
+        op.path = "/pets/o'neil";
+        assertEquals("/pets/o\\'neil", decide(op, Map.of()).get("urlTemplate"));
+    }
+
+    @Test
+    void aBodyIsAUnionBodyUnlessTheOperationHasFormFields() {
+        final CodegenOperation op = operation();
+        assertEquals(YES, decide(op, Map.of()).get("noBodies"));
+        op.bodyParam = new CodegenParameter();
+        op.bodyParam.required = true;
+        assertEquals(List.of(op.bodyParam), decide(op, Map.of()).get("unionBodies"));
+        assertEquals(List.of(op.bodyParam), decide(op, Map.of()).get("requiredBodies"));
+        op.formParams = new ArrayList<>(List.of(new CodegenParameter()));
+        assertEquals(List.of(), decide(op, Map.of()).get("unionBodies"));
+    }
+
+    @Test
+    void paginationOpensTheBlockOfItsKind() {
+        final Map<?, ?> view = decide(operation(), Map.of("pagination", Map.of("isToken", true)));
+        assertEquals(YES, view.get("tokenBlocks"));
+        assertEquals(NO, view.get("offsetBlocks"));
+        assertEquals(YES, view.get("directBlocks"));
+        assertEquals(YES, view.get("propertyItemBlocks"));
+    }
+
+    @Test
+    void serverVariablesCarryTheirSeparators() {
+        final Map<String, Object> first = new HashMap<>(Map.of("hasEnumValues", false));
+        final Map<String, Object> last = new HashMap<>(Map.of("hasEnumValues", true,
+                "enumValues", List.of(new HashMap<>(Map.of()), new HashMap<>(Map.of()))));
+        final Map<String, Object> variant = new HashMap<>(Map.of("hasVariables", true,
+                "serverVariables", List.of(first, last)));
+        VALUES.putVariant(variant);
+        assertEquals(YES, variant.get("rubyVariableBlocks"));
+        assertEquals(YES, variant.get("rubyUndescribed"));
+        assertEquals(", ", first.get("rubyListSeparator"));
+        assertEquals(",", first.get("rubyLineSeparator"));
+        assertEquals("", last.get("rubyListSeparator"));
+        assertEquals(YES, last.get("rubyEnumBlocks"));
+    }
+
+    @Test
+    void theApiClassIsDocumentedFromItsTag() {
+        final Map<String, Object> operations = new HashMap<>(Map.of("tagParent", "Store",
+                "tagExternalDocs", Map.of("url", "https://example.com", "description", "More")));
+        VALUES.putGroup(operations);
+        assertEquals(List.of(), operations.get("rubyTagSummaries"));
+        assertEquals(List.of(DOC.line("It belongs to the Store API group.")), operations.get("rubyTagParents"));
+        assertEquals(List.of(Map.of("url", "https://example.com", "description", DOC.line("More"))),
+                operations.get("rubyTagLinks"));
+    }
+
+    @Test
+    void anOptionsFieldIsDocumentedFromItsRow() {
+        final Map<String, Object> row = new HashMap<>(Map.of("description", "one", "deprecated", true));
+        VALUES.putOptionRow(row);
+        assertEquals(List.of(DOC.comment("one")), row.get("rubyDescriptions"));
+        assertEquals(YES, row.get("rubyDeprecations"));
+        assertEquals(List.of(), row.get("rubyExamples"));
+    }
+
+    private static Map<String, Object> parameter(final CodegenParameter parameter) {
+        parameter.paramName = "tag";
+        parameter.vendorExtensions.put("wireLiteral", "tag");
+        parameter.vendorExtensions.put("decided", DecidedParameter.of(parameter, "String", "tag", false));
+        return VALUES.parameter(parameter);
+    }
+
+    @Test
+    void aUuidValueIsWrapped() {
+        final CodegenParameter parameter = new CodegenParameter();
+        parameter.isQueryParam = true;
+        parameter.isUuid = true;
+        final Map<String, Object> view = parameter(parameter);
+        assertEquals(YES, view.get("uuidMarks"));
+        assertEquals(YES, view.get("wrapMarks"));
+        assertEquals(NO, view.get("base64Marks"));
+    }
+
+    @Test
+    void aBytePathValueIsBase64() {
+        final CodegenParameter parameter = new CodegenParameter();
+        parameter.isPathParam = true;
+        parameter.isByteArray = true;
+        assertEquals(YES, parameter(parameter).get("base64Marks"));
+        assertEquals("{tag}", parameter(parameter).get("placeholder"));
+    }
+
+    @Test
+    void aRequiredParameterIsCheckedAndAStringAlsoForEmptiness() {
+        final CodegenParameter parameter = new CodegenParameter();
+        parameter.required = true;
+        assertEquals(YES, parameter(parameter).get("requiredBlocks"));
+        assertEquals(NO, parameter(parameter).get("requiredStringBlocks"));
+        parameter.isString = true;
+        assertEquals(YES, parameter(parameter).get("requiredStringBlocks"));
+    }
+
+    @Test
+    void aRequiredFormFieldReadsItsOptionsSafely() {
+        final CodegenParameter parameter = new CodegenParameter();
+        parameter.isFormParam = true;
+        parameter.required = true;
+        assertEquals(YES, parameter(parameter).get("safeNavMarks"));
+        assertEquals(YES, parameter(parameter).get("requiredPlainForms"));
+        assertEquals(NO, parameter(parameter).get("parts"));
+    }
+}
