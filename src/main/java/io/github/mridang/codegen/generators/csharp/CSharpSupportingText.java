@@ -2,6 +2,7 @@ package io.github.mridang.codegen.generators.csharp;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DecidedTuple;
+import io.github.mridang.codegen.generators.operation.DecidedCall;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -68,6 +69,127 @@ final class CSharpSupportingText {
         out.put("csFirstErrorSchemas", truthy(lookup.apply("hasErrorSchemas")) && !errors.isEmpty()
                 ? List.of(errors.get(0)) : List.of());
         completeSchemeTests();
+        putDocs(out);
+    }
+
+    /** The switches of the README and of SKILLS.md, each with the value that turns it on. */
+    private static final Map<String, String> DOC_SWITCHES = Map.ofEntries(
+            Map.entry("csInfoBlocks", "hasInfoBlock"), Map.entry("csSummaries", "appSummary"),
+            Map.entry("csContactNames", "infoContactName"), Map.entry("csContactEmails", "infoContactEmail"),
+            Map.entry("csContactUrls", "infoContactUrl"), Map.entry("csLicenses", "licenseName"),
+            Map.entry("csLicenseUrls", "licenseUrl"), Map.entry("csTerms", "infoTermsOfService"),
+            Map.entry("csDocumentations", "documentationUrl"), Map.entry("csIssueTrackers", "issueTrackerUrl"),
+            Map.entry("csSchemeDocs", "hasSecuritySchemeDescriptions"),
+            Map.entry("csEnvVarTables", "hasSecuritySchemeEnvVars"),
+            Map.entry("csBasicAuths", "hasBasicAuth"), Map.entry("csApiKeyAuths", "hasApiKeyAuth"),
+            Map.entry("csClientCredentialsAuths", "hasOAuth2ClientCredentials"),
+            Map.entry("csAuthorizationCodeAuths", "hasOAuth2AuthorizationCode"),
+            Map.entry("csPasswordAuths", "hasOAuth2Password"), Map.entry("csImplicitAuths", "hasOAuth2Implicit"),
+            Map.entry("csOpenIdAuths", "hasOpenIdConnect"), Map.entry("csOAuths", "hasAnyOAuth2"),
+            Map.entry("csServerSections", "hasServers"));
+
+    private void putDocs(Map<String, Object> out) {
+        DOC_SWITCHES.forEach((list, key) -> out.put(list, when(key)));
+        final List<Map<String, Object>> schemes = new ArrayList<>();
+        for (final Object entry : rows(lookup.apply("securitySchemeDescriptions"))) {
+            final Map<?, ?> scheme = (Map<?, ?>) entry;
+            schemes.add(Map.of("schemeId", String.valueOf(scheme.get("schemeId")),
+                    "line", singleLine.apply(String.valueOf(scheme.get("description")))));
+        }
+        out.put("csSchemeRows", schemes);
+        final List<Map<String, Object>> scopes = new ArrayList<>();
+        final List<Map<String, Object>> firstCalls = new ArrayList<>();
+        final List<Object> groups = apiGroups();
+        for (final Object group : groups) {
+            for (final Object entry : rows(((Map<?, ?>) group).get("operation"))) {
+                final CodegenOperation op = (CodegenOperation) entry;
+                scopes.add(scopeRow(op));
+            }
+        }
+        if (!groups.isEmpty()) {
+            final Map<?, ?> first = (Map<?, ?>) groups.get(0);
+            final List<?> operations = rows(first.get("operation"));
+            if (!operations.isEmpty()) {
+                final CodegenOperation op = (CodegenOperation) operations.get(0);
+                firstCalls.add(callRow(op, first.get("clientPropertyName"), bodyIsModel(op)));
+            }
+        }
+        out.put("csScopeRows", scopes);
+        out.put("csFirstCalls", firstCalls);
+        out.put("csBinaryExamples", example("binaryStream", CSharpSupportingText::bodyIsModel));
+        out.put("csJsonLinesExamples", example("jsonLinesStream", CSharpSupportingText::streamUsesModels));
+        out.put("csSseExamples", example("sseStream", CSharpSupportingText::streamUsesModels));
+        out.put("csPagedExamples", example("paged", op -> truthy(decided(op).callPagination() instanceof Map
+                ? ((Map<?, ?>) Objects.requireNonNull(decided(op).callPagination())).get("itemModel") : null)));
+        out.put("csFirstModels", firstModels());
+    }
+
+    private static DecidedCall decided(CodegenOperation op) {
+        return Objects.requireNonNull((DecidedCall) op.vendorExtensions.get("decidedCall"));
+    }
+
+    private static boolean bodyIsModel(CodegenOperation op) {
+        return op.bodyParam != null && op.bodyParam.isModel;
+    }
+
+    private static boolean streamUsesModels(CodegenOperation op) {
+        return decided(op).callStreamTyped() || bodyIsModel(op);
+    }
+
+    private static Map<String, Object> scopeRow(CodegenOperation op) {
+        final boolean scoped = truthy(decided(op).callScopeSummary());
+        final Object summary = op.vendorExtensions.get("op") instanceof Map
+                ? ((Map<?, ?>) Objects.requireNonNull(op.vendorExtensions.get("op"))).get("scopeSummary") : null;
+        final Map<String, Object> row = new HashMap<>();
+        row.put("operationId", op.operationId);
+        row.put("httpMethod", op.httpMethod);
+        row.put("path", op.path);
+        row.put("scopes", scoped && summary != null ? List.of(summary) : List.of());
+        row.put("unscoped", OptionalBlock.when(!scoped));
+        return row;
+    }
+
+    private List<Map<String, Object>> example(String kind, java.util.function.Predicate<CodegenOperation> models) {
+        final Object found = lookup.apply(kind + "Operation");
+        final Object group = lookup.apply(kind + "Group");
+        final String flag = "has" + Character.toUpperCase(kind.charAt(0)) + kind.substring(1) + "Operation";
+        if (!truthy(lookup.apply(flag)) || !(found instanceof CodegenOperation) || !(group instanceof Map)) {
+            return List.of();
+        }
+        final CodegenOperation op = (CodegenOperation) found;
+        return List.of(callRow(op, ((Map<?, ?>) group).get("clientPropertyName"), models.test(op)));
+    }
+
+    /** One documented call of an operation: its usings, parameters and arguments. */
+    static Map<String, Object> callRow(CodegenOperation op, @Nullable Object group, boolean usesModels) {
+        final List<String> arguments = new ArrayList<>();
+        final List<Boolean> options = new ArrayList<>();
+        for (final DecidedCall.Argument argument : decided(op).callSignatureNoServer()) {
+            arguments.add(String.valueOf(argument.get("paramName")));
+            if (argument.argOptions()) {
+                options.add(true);
+            }
+        }
+        final Object text = op.vendorExtensions.get("cs");
+        final Map<String, Object> row = new HashMap<>();
+        row.put("group", group);
+        row.put("operationId", op.operationId);
+        row.put("vendorExtensions", op.vendorExtensions);
+        row.put("modelUsings", OptionalBlock.when(usesModels));
+        row.put("optionsUsings", options);
+        row.put("arguments", String.join(", ", arguments));
+        row.put("exampleParameters", text instanceof BetterCSharpCodegen.OperationText
+                ? ((BetterCSharpCodegen.OperationText) text).exampleParameters() : "");
+        return row;
+    }
+
+    private List<Map<String, Object>> firstModels() {
+        final List<CodegenModel> models = models();
+        if (models.isEmpty() || models.get(0).isEnum || models.get(0).vars.isEmpty()) {
+            return List.of();
+        }
+        final CodegenModel model = models.get(0);
+        return List.of(Map.of("classname", model.classname, "name", model.vars.get(0).name));
     }
 
     private static final Map<String, String> SCHEME_TEST_FLAGS = Map.ofEntries(

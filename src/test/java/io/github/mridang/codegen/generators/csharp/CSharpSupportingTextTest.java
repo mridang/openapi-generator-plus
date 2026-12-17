@@ -175,4 +175,34 @@ class CSharpSupportingTextTest {
     assertEquals(List.of(first), out.get("csFirstErrorSchemas"));
     assertEquals(List.of(), complete(Map.of()).get("csFirstErrorSchemas"));
   }
+
+  @Test
+  @DisplayName("the README and the skills file switch their sections on what the spec declares")
+  void docSwitches() {
+    final Map<String, Object> out = complete(Map.of("hasBasicAuth", true, "hasInfoBlock", true,
+        "securitySchemeDescriptions", List.of(Map.of("schemeId", "key", "description", "two\nlines"))));
+    assertEquals(List.of(true), out.get("csBasicAuths"));
+    assertEquals(List.of(true), out.get("csInfoBlocks"));
+    assertEquals(List.of(), out.get("csApiKeyAuths"));
+    assertEquals(List.of(Map.of("schemeId", "key", "line", "two lines")), out.get("csSchemeRows"));
+    assertEquals(List.of(), out.get("csBinaryExamples"));
+    assertEquals(List.of(), out.get("csFirstCalls"));
+  }
+
+  @Test
+  @DisplayName("the copy example uses the first property of the first model, unless it is an enum")
+  void firstModel() {
+    final CodegenModel model = new CodegenModel();
+    model.classname = "Pet";
+    final org.openapitools.codegen.CodegenProperty property =
+        new org.openapitools.codegen.CodegenProperty();
+    property.name = "Name";
+    model.vars.add(property);
+    final org.openapitools.codegen.model.ModelMap entry = new org.openapitools.codegen.model.ModelMap();
+    entry.setModel(model);
+    final Map<String, Object> data = Map.of("models", List.of(entry));
+    assertEquals(List.of(Map.of("classname", "Pet", "name", "Name")), complete(data).get("csFirstModels"));
+    model.isEnum = true;
+    assertEquals(List.of(), complete(data).get("csFirstModels"));
+  }
 }
