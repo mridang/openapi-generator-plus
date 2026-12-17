@@ -67,36 +67,25 @@
 {{/cookieParams}}
 {{/vendorExtensions.decided.opOptionsParamRequired}}
 
-{{#pathParams.0}}
+{{#vendorExtensions.decided.opPathMutable}}
         var path = "{{{path}}}"
+{{/vendorExtensions.decided.opPathMutable}}
+{{^vendorExtensions.decided.opPathMutable}}
+        let path = "{{{path}}}"
+{{/vendorExtensions.decided.opPathMutable}}
 {{#pathParams}}
         path = path.replacingOccurrences(
             of: "{" + "{{{vendorExtensions.wireLiteral}}}" + "}",
             with: {{#vendorExtensions.decided.pathAllowReserved}}ValueSerializer.allowReservedInPath({{/vendorExtensions.decided.pathAllowReserved}}{{#vendorExtensions.decided.paramSwiftContent}}ValueSerializer.encodeStyledPathValue(try ObjectSerializer.serialize({{paramName}})){{/vendorExtensions.decided.paramSwiftContent}}{{^vendorExtensions.decided.paramSwiftContent}}"\(ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", value: {{paramName}}, location: "path", schemaType: "{{#vendorExtensions.decided.paramDate}}date{{/vendorExtensions.decided.paramDate}}{{^vendorExtensions.decided.paramDate}}{{{dataType}}}{{/vendorExtensions.decided.paramDate}}", collectionFormat: "{{#vendorExtensions.decided.paramCollectionFormat}}{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}", style: "{{style}}", explode: {{isExplode}}) ?? "")"{{/vendorExtensions.decided.paramSwiftContent}}{{#vendorExtensions.decided.pathAllowReserved}}){{/vendorExtensions.decided.pathAllowReserved}})
 {{/pathParams}}
-{{#servers.0}}
+{{#vendorExtensions.decided.opDeclaresServers}}
         if let server = server {
             let serverUrl = server.getUrl()
             if serverUrl.hasPrefix("http://") || serverUrl.hasPrefix("https://") {
                 path = serverUrl + path
             }
         }
-{{/servers.0}}
-{{/pathParams.0}}
-{{^pathParams.0}}
-{{#servers.0}}
-        var path = "{{{path}}}"
-        if let server = server {
-            let serverUrl = server.getUrl()
-            if serverUrl.hasPrefix("http://") || serverUrl.hasPrefix("https://") {
-                path = serverUrl + path
-            }
-        }
-{{/servers.0}}
-{{^servers.0}}
-        let path = "{{{path}}}"
-{{/servers.0}}
-{{/pathParams.0}}
+{{/vendorExtensions.decided.opDeclaresServers}}
 
         {{#queryParams.0}}var{{/queryParams.0}}{{^queryParams.0}}let{{/queryParams.0}} queryParams: OrderedParams<Any?> = [:]
 {{#queryParams}}

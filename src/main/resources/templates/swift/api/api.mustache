@@ -2,7 +2,7 @@
 import Foundation
 
 {{#operations}}
-{{#serverTypeDefs}}
+{{#decidedOperations.operationsServerTypes}}
 
 /// Protocol for per-operation server URLs for {{operationId}}.
 public protocol {{serverTypeName}} {
@@ -10,45 +10,45 @@ public protocol {{serverTypeName}} {
     func getUrl() -> String
 }
 {{#variants}}
-{{#serverVariables}}{{#hasEnumValues}}
+{{#serverVariables}}{{#decidedVariable.variableRestricted}}
 
 /// Valid values for the {{name}} server variable in {{serverTypeName}}.
 public enum {{serverTypeName}}{{enumTypeName}}: String {
-{{#enumValues}}
+{{#decidedVariable.variableMembers}}
     case {{name}} = {{{literal}}}
-{{/enumValues}}
+{{/decidedVariable.variableMembers}}
 }
-{{/hasEnumValues}}{{/serverVariables}}
+{{/decidedVariable.variableRestricted}}{{/serverVariables}}
 {{/variants}}
 {{#variants}}
 
 /// {{#hasDescription}}{{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}{{/hasDescription}}{{^hasDescription}}Server variant for {{serverTypeName}}.{{/hasDescription}}
 public struct {{serverTypeName}}{{variantName}}: {{serverTypeName}} {
 {{#serverVariables}}
-    public let {{camelName}}: {{#hasEnumValues}}{{serverTypeName}}{{enumTypeName}}{{/hasEnumValues}}{{^hasEnumValues}}String{{/hasEnumValues}}
+    public let {{camelName}}: {{#decidedVariable.variableRestricted}}{{serverTypeName}}{{enumTypeName}}{{/decidedVariable.variableRestricted}}{{^decidedVariable.variableRestricted}}String{{/decidedVariable.variableRestricted}}
 {{/serverVariables}}
 
-    public init({{#serverVariables}}{{camelName}}: {{#hasEnumValues}}{{serverTypeName}}{{enumTypeName}}{{/hasEnumValues}}{{^hasEnumValues}}String{{/hasEnumValues}}{{^-last}}, {{/-last}}{{/serverVariables}}) {
+    public init({{#serverVariables}}{{camelName}}: {{#decidedVariable.variableRestricted}}{{serverTypeName}}{{enumTypeName}}{{/decidedVariable.variableRestricted}}{{^decidedVariable.variableRestricted}}String{{/decidedVariable.variableRestricted}}{{^-last}}, {{/-last}}{{/serverVariables}}) {
 {{#serverVariables}}
         self.{{camelName}} = {{camelName}}
 {{/serverVariables}}
     }
 
     public func getUrl() -> String {
-{{#serverVariables.0}}
+{{#decidedServer.serverTemplated}}
         var url = "{{url}}"
 {{#serverVariables}}
-        url = url.replacingOccurrences(of: "{" + "{{name}}" + "}", with: {{#hasEnumValues}}{{camelName}}.rawValue{{/hasEnumValues}}{{^hasEnumValues}}{{camelName}}{{/hasEnumValues}})
+        url = url.replacingOccurrences(of: "{" + "{{name}}" + "}", with: {{#decidedVariable.variableRestricted}}{{camelName}}.rawValue{{/decidedVariable.variableRestricted}}{{^decidedVariable.variableRestricted}}{{camelName}}{{/decidedVariable.variableRestricted}})
 {{/serverVariables}}
         return url
-{{/serverVariables.0}}
-{{^serverVariables.0}}
+{{/decidedServer.serverTemplated}}
+{{^decidedServer.serverTemplated}}
         return "{{url}}"
-{{/serverVariables.0}}
+{{/decidedServer.serverTemplated}}
     }
 }
 {{/variants}}
-{{/serverTypeDefs}}
+{{/decidedOperations.operationsServerTypes}}
 
 /// {{classname}} provides methods for the {{baseName}} API group.
 {{#tagSummary}}

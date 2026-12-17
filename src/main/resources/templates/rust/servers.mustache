@@ -33,30 +33,30 @@ use crate::server_configuration::{ServerConfiguration, ServerVariable};
 /// ```
 {{#decided.clientServerConfigs}}
 /// Server {{serverIndex}}: `{{{serverUrl}}}`
-{{#serverDescription}}
+{{#decidedServer.serverText}}
 ///
 /// {{#lambda.docComment}}{{{serverDescription}}}{{/lambda.docComment}}
-{{/serverDescription}}
+{{/decidedServer.serverText}}
 pub fn server_{{serverIndex}}() -> ServerConfiguration {
     ServerConfiguration::new(
         "{{{serverUrl}}}".to_string(),
-        "{{#serverDescription}}{{#lambda.rustString}}{{{serverDescription}}}{{/lambda.rustString}}{{/serverDescription}}".to_string(),
-        {{#hasVariables}}{
+        "{{#decidedServer.serverText}}{{#lambda.rustString}}{{{serverDescription}}}{{/lambda.rustString}}{{/decidedServer.serverText}}".to_string(),
+        {{#decidedServer.serverTemplated}}{
             let mut vars = HashMap::new();
 {{#serverVariables}}
             vars.insert(
                 "{{{varName}}}".to_string(),
                 ServerVariable::new(
                     "{{{varDefault}}}".to_string(),
-                    "{{#varDescription}}{{#lambda.rustString}}{{{varDescription}}}{{/lambda.rustString}}{{/varDescription}}".to_string(),
-                    {{#hasEnumValues}}vec![{{#varEnumValues}}"{{#lambda.rustString}}{{{.}}}{{/lambda.rustString}}".to_string(){{^-last}}, {{/-last}}{{/varEnumValues}}]{{/hasEnumValues}}{{^hasEnumValues}}vec![]{{/hasEnumValues}},
+                    "{{#decidedVariable.variableText}}{{#lambda.rustString}}{{{varDescription}}}{{/lambda.rustString}}{{/decidedVariable.variableText}}".to_string(),
+                    {{#decidedVariable.variableRestricted}}vec![{{#decidedVariable.variableChoices}}"{{#lambda.rustString}}{{{.}}}{{/lambda.rustString}}".to_string(){{^-last}}, {{/-last}}{{/decidedVariable.variableChoices}}]{{/decidedVariable.variableRestricted}}{{^decidedVariable.variableRestricted}}vec![]{{/decidedVariable.variableRestricted}},
                 ),
             );
 {{/serverVariables}}
             vars
-        }{{/hasVariables}}{{^hasVariables}}HashMap::new(){{/hasVariables}},
-    ){{#serverName}}
-    .with_name("{{#lambda.rustString}}{{{serverName}}}{{/lambda.rustString}}".to_string()){{/serverName}}
+        }{{/decidedServer.serverTemplated}}{{^decidedServer.serverTemplated}}HashMap::new(){{/decidedServer.serverTemplated}},
+    ){{#decidedServer.serverGivenName}}
+    .with_name("{{#lambda.rustString}}{{{serverName}}}{{/lambda.rustString}}".to_string()){{/decidedServer.serverGivenName}}
 }
 {{/decided.clientServerConfigs}}
 

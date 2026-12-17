@@ -61,7 +61,7 @@ import {{package}}.options.{{optionsClassName}}
 {{/tagExternalDocs}}
  */
 class {{classname}} : BaseApi, {{classname}}Interface {
-{{#serverTypeDefs}}
+{{#decidedOperations.operationsServerTypes}}
 
     /**
      * Server type for the {{operationId}} operation.
@@ -70,14 +70,14 @@ class {{classname}} : BaseApi, {{classname}}Interface {
         fun getUrl(): String
 {{#variants}}
 {{#serverVariables}}
-{{#hasEnumValues}}
+{{#decidedVariable.variableRestricted}}
 
         enum class {{enumTypeName}}(val value: String) {
-{{#enumValues}}
+{{#decidedVariable.variableMembers}}
             {{name}}({{{literal}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}
-{{/enumValues}}
+{{/decidedVariable.variableMembers}}
         }
-{{/hasEnumValues}}
+{{/decidedVariable.variableRestricted}}
 {{/serverVariables}}
 {{/variants}}
 {{#variants}}
@@ -85,27 +85,27 @@ class {{classname}} : BaseApi, {{classname}}Interface {
 {{#hasDescription}}
         /** {{#lambda.kdoc}}{{{description}}}{{/lambda.kdoc}} */
 {{/hasDescription}}
-{{#hasVariables}}
-        data class {{variantName}}({{#serverVariables}}val {{camelName}}: {{#hasEnumValues}}{{enumTypeName}}{{/hasEnumValues}}{{^hasEnumValues}}String{{/hasEnumValues}}{{^-last}}, {{/-last}}{{/serverVariables}}) : {{serverTypeName}} {
+{{#decidedServer.serverTemplated}}
+        data class {{variantName}}({{#serverVariables}}val {{camelName}}: {{#decidedVariable.variableRestricted}}{{enumTypeName}}{{/decidedVariable.variableRestricted}}{{^decidedVariable.variableRestricted}}String{{/decidedVariable.variableRestricted}}{{^-last}}, {{/-last}}{{/serverVariables}}) : {{serverTypeName}} {
 
             override fun getUrl(): String {
                 var url = "{{#lambda.kotlinString}}{{{url}}}{{/lambda.kotlinString}}"
 {{#serverVariables}}
-                url = url.replace("{" + "{{#lambda.kotlinString}}{{{name}}}{{/lambda.kotlinString}}" + "}", {{#hasEnumValues}}{{camelName}}.value{{/hasEnumValues}}{{^hasEnumValues}}{{camelName}}{{/hasEnumValues}})
+                url = url.replace("{" + "{{#lambda.kotlinString}}{{{name}}}{{/lambda.kotlinString}}" + "}", {{#decidedVariable.variableRestricted}}{{camelName}}.value{{/decidedVariable.variableRestricted}}{{^decidedVariable.variableRestricted}}{{camelName}}{{/decidedVariable.variableRestricted}})
 {{/serverVariables}}
                 return url
             }
         }
-{{/hasVariables}}
-{{^hasVariables}}
+{{/decidedServer.serverTemplated}}
+{{^decidedServer.serverTemplated}}
         object {{variantName}} : {{serverTypeName}} {
 
             override fun getUrl(): String = "{{#lambda.kotlinString}}{{{url}}}{{/lambda.kotlinString}}"
         }
-{{/hasVariables}}
+{{/decidedServer.serverTemplated}}
 {{/variants}}
     }
-{{/serverTypeDefs}}
+{{/decidedOperations.operationsServerTypes}}
 
     constructor() : super()
 

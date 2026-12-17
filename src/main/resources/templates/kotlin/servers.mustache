@@ -23,20 +23,20 @@ object Servers {
 
 {{#decided.clientServerConfigs}}
     /**
-     * Server {{serverIndex}}: `{{#lambda.kdoc}}{{{serverUrl}}}{{/lambda.kdoc}}`{{#serverDescription}}
+     * Server {{serverIndex}}: `{{#lambda.kdoc}}{{{serverUrl}}}{{/lambda.kdoc}}`{{#decidedServer.serverText}}
      *
-     * {{#lambda.kdoc}}{{{serverDescription}}}{{/lambda.kdoc}}{{/serverDescription}}
+     * {{#lambda.kdoc}}{{{serverDescription}}}{{/lambda.kdoc}}{{/decidedServer.serverText}}
      */
     val SERVER_{{serverIndex}}: ServerConfiguration = ServerConfiguration(
         "{{#lambda.kotlinString}}{{{serverUrl}}}{{/lambda.kotlinString}}",
-        {{#serverDescription}}"{{#lambda.kotlinString}}{{{serverDescription}}}{{/lambda.kotlinString}}"{{/serverDescription}}{{^serverDescription}}null{{/serverDescription}},
-        {{#hasVariables}}mapOf(
+        {{#decidedServer.serverText}}"{{#lambda.kotlinString}}{{{serverDescription}}}{{/lambda.kotlinString}}"{{/decidedServer.serverText}}{{^decidedServer.serverText}}null{{/decidedServer.serverText}},
+        {{#decidedServer.serverTemplated}}mapOf(
 {{#serverVariables}}            "{{#lambda.kotlinString}}{{{varName}}}{{/lambda.kotlinString}}" to ServerVariable(
                 "{{#lambda.kotlinString}}{{{varDefault}}}{{/lambda.kotlinString}}",
-                {{#varDescription}}"{{#lambda.kotlinString}}{{{varDescription}}}{{/lambda.kotlinString}}"{{/varDescription}}{{^varDescription}}null{{/varDescription}},
-                {{#hasEnumValues}}listOf({{#varEnumValues}}"{{#lambda.kotlinString}}{{{.}}}{{/lambda.kotlinString}}"{{^-last}}, {{/-last}}{{/varEnumValues}}){{/hasEnumValues}}{{^hasEnumValues}}emptyList(){{/hasEnumValues}}){{^-last}},{{/-last}}
-{{/serverVariables}}        ){{/hasVariables}}{{^hasVariables}}emptyMap(){{/hasVariables}},
-        {{#serverName}}"{{#lambda.kotlinString}}{{{serverName}}}{{/lambda.kotlinString}}"{{/serverName}}{{^serverName}}null{{/serverName}}
+                {{#decidedVariable.variableText}}"{{#lambda.kotlinString}}{{{varDescription}}}{{/lambda.kotlinString}}"{{/decidedVariable.variableText}}{{^decidedVariable.variableText}}null{{/decidedVariable.variableText}},
+                {{#decidedVariable.variableRestricted}}listOf({{#decidedVariable.variableChoices}}"{{#lambda.kotlinString}}{{{.}}}{{/lambda.kotlinString}}"{{^-last}}, {{/-last}}{{/decidedVariable.variableChoices}}){{/decidedVariable.variableRestricted}}{{^decidedVariable.variableRestricted}}emptyList(){{/decidedVariable.variableRestricted}}){{^-last}},{{/-last}}
+{{/serverVariables}}        ){{/decidedServer.serverTemplated}}{{^decidedServer.serverTemplated}}emptyMap(){{/decidedServer.serverTemplated}},
+        {{#decidedServer.serverGivenName}}"{{#lambda.kotlinString}}{{{serverName}}}{{/lambda.kotlinString}}"{{/decidedServer.serverGivenName}}{{^decidedServer.serverGivenName}}null{{/decidedServer.serverGivenName}}
     )
 
 {{/decided.clientServerConfigs}}

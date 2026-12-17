@@ -53,7 +53,7 @@ use crate::api::options::*;
 use crate::value_serializer::SerializedValue;
 {{/usesSerializedValue}}
 {{#operations}}
-{{#serverTypeDefs}}
+{{#decidedOperations.operationsServerTypes}}
 
 /// Per-operation server URL trait for {{operationId}}.
 pub trait {{serverTypeName}} {
@@ -61,26 +61,26 @@ pub trait {{serverTypeName}} {
     fn get_url(&self) -> String;
 }
 {{#variants}}
-{{#serverVariables}}{{#hasEnumValues}}
+{{#serverVariables}}{{#decidedVariable.variableRestricted}}
 
 /// Valid values for the {{name}} server variable in {{serverTypeName}}.
 #[derive(Debug, Clone)]
 pub enum {{serverTypeName}}{{enumTypeName}} {
-{{#enumValues}}
+{{#decidedVariable.variableMembers}}
     {{name}},
-{{/enumValues}}
+{{/decidedVariable.variableMembers}}
 }
 
 impl {{serverTypeName}}{{enumTypeName}} {
     pub fn as_str(&self) -> &str {
         match self {
-{{#enumValues}}
+{{#decidedVariable.variableMembers}}
             Self::{{name}} => {{{literal}}},
-{{/enumValues}}
+{{/decidedVariable.variableMembers}}
         }
     }
 }
-{{/hasEnumValues}}{{/serverVariables}}
+{{/decidedVariable.variableRestricted}}{{/serverVariables}}
 {{/variants}}
 {{#variants}}
 
@@ -88,7 +88,7 @@ impl {{serverTypeName}}{{enumTypeName}} {
 #[derive(Debug, Clone)]
 pub struct {{serverTypeName}}{{variantName}} {
 {{#serverVariables}}
-    pub {{snakeName}}: {{#hasEnumValues}}{{serverTypeName}}{{enumTypeName}}{{/hasEnumValues}}{{^hasEnumValues}}String{{/hasEnumValues}},
+    pub {{snakeName}}: {{#decidedVariable.variableRestricted}}{{serverTypeName}}{{enumTypeName}}{{/decidedVariable.variableRestricted}}{{^decidedVariable.variableRestricted}}String{{/decidedVariable.variableRestricted}},
 {{/serverVariables}}
 }
 
@@ -112,7 +112,7 @@ impl {{serverTypeName}} for {{serverTypeName}}{{variantName}} {
     }
 }
 {{/variants}}
-{{/serverTypeDefs}}
+{{/decidedOperations.operationsServerTypes}}
 
 /// {{classname}} provides methods for the {{baseName}} API group.
 {{#tagSummary}}

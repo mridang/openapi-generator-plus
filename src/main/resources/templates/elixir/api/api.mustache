@@ -1,7 +1,7 @@
 {{>api_info}}
 
 {{#operations}}
-{{#serverTypeDefs}}
+{{#decidedOperations.operationsServerTypes}}
 defmodule {{moduleName}}.Api.{{serverTypeName}} do
   @moduledoc "Server type for the {{operationId}} operation."
 
@@ -9,14 +9,14 @@ defmodule {{moduleName}}.Api.{{serverTypeName}} do
 end
 
 {{#variants}}
-{{#serverVariables}}{{#hasEnumValues}}
+{{#serverVariables}}{{#decidedVariable.variableRestricted}}
 defmodule {{moduleName}}.Api.{{serverTypeName}}.{{enumTypeName}} do
   @moduledoc "Valid values for {{name}} in {{serverTypeName}}."
-{{#enumValues}}
+{{#decidedVariable.variableMembers}}
   def {{nameLowercase}}, do: {{{literal}}}
-{{/enumValues}}
+{{/decidedVariable.variableMembers}}
 end
-{{/hasEnumValues}}{{/serverVariables}}
+{{/decidedVariable.variableRestricted}}{{/serverVariables}}
 
 defmodule {{moduleName}}.Api.{{serverTypeName}}.{{variantName}} do
   {{#hasDescription}}
@@ -28,7 +28,7 @@ defmodule {{moduleName}}.Api.{{serverTypeName}}.{{variantName}} do
 
   @behaviour {{moduleName}}.Api.{{serverTypeName}}
 
-  {{#hasVariables}}
+  {{#decidedServer.serverTemplated}}
   defstruct [{{#serverVariables}}:{{snakeName}}{{^-last}}, {{/-last}}{{/serverVariables}}]
 
   @type t :: %__MODULE__{
@@ -37,22 +37,22 @@ defmodule {{moduleName}}.Api.{{serverTypeName}}.{{variantName}} do
   {{/serverVariables}}
         }
 
-  {{/hasVariables}}
+  {{/decidedServer.serverTemplated}}
   @impl true
-  def url({{#hasVariables}}%__MODULE__{} = server{{/hasVariables}}{{^hasVariables}}_server{{/hasVariables}}) do
-  {{#hasVariables}}
+  def url({{#decidedServer.serverTemplated}}%__MODULE__{} = server{{/decidedServer.serverTemplated}}{{^decidedServer.serverTemplated}}_server{{/decidedServer.serverTemplated}}) do
+  {{#decidedServer.serverTemplated}}
   {{#serverVariables}}
-  {{#hasEnumValues}}
+  {{#decidedVariable.variableRestricted}}
     # Like the global ServerConfiguration, refuse a value outside the variable's
     # enum: it would otherwise be spliced into the request host unchecked.
-    allowed_{{snakeName}} = [{{#enumValues}}{{{literal}}}{{^-last}}, {{/-last}}{{/enumValues}}]
+    allowed_{{snakeName}} = [{{#decidedVariable.variableMembers}}{{{literal}}}{{^-last}}, {{/-last}}{{/decidedVariable.variableMembers}}]
 
     if server.{{snakeName}} not in allowed_{{snakeName}} do
       raise ArgumentError,
             "Invalid value '#{server.{{snakeName}}}' for server variable '{{name}}'. Allowed values: [#{Enum.join(allowed_{{snakeName}}, ", ")}]"
     end
 
-  {{/hasEnumValues}}
+  {{/decidedVariable.variableRestricted}}
   {{/serverVariables}}
     values = %{
   {{#serverVariables}}
@@ -65,14 +65,14 @@ defmodule {{moduleName}}.Api.{{serverTypeName}}.{{variantName}} do
     Regex.replace(~r/\{([^{}]+)\}/, "{{url}}", fn placeholder, name ->
       Map.get(values, name, placeholder)
     end)
-  {{/hasVariables}}
-  {{^hasVariables}}
+  {{/decidedServer.serverTemplated}}
+  {{^decidedServer.serverTemplated}}
     "{{url}}"
-  {{/hasVariables}}
+  {{/decidedServer.serverTemplated}}
   end
 end
 {{/variants}}
-{{/serverTypeDefs}}
+{{/decidedOperations.operationsServerTypes}}
 
 defmodule {{moduleName}}.Api.{{classname}}Behaviour do
   @moduledoc """

@@ -59,6 +59,36 @@ public final class DecidedOperationView {
         return this;
     }
 
+    /** Whether the operation declares servers of its own. */
+    public boolean opDeclaresServers() {
+        return operation.servers != null && !operation.servers.isEmpty();
+    }
+
+    /** Whether the request path changes after it is first written: a path parameter or a server sets it. */
+    public boolean opPathMutable() {
+        return opPathParameters() || opDeclaresServers();
+    }
+
+    /** Whether the operation has path parameters. */
+    public boolean opPathParameters() {
+        return operation.pathParams != null && !operation.pathParams.isEmpty();
+    }
+
+    /** Whether the operation has query parameters. */
+    public boolean opQueryParameters() {
+        return operation.queryParams != null && !operation.queryParams.isEmpty();
+    }
+
+    /** Whether the operation has header parameters. */
+    public boolean opHeaderParameters() {
+        return operation.headerParams != null && !operation.headerParams.isEmpty();
+    }
+
+    /** Whether the operation has cookie parameters. */
+    public boolean opCookieParameters() {
+        return operation.cookieParams != null && !operation.cookieParams.isEmpty();
+    }
+
     /** The request body parameter, or null when the operation takes none. */
     @Nullable
     public Object opBodyParameter() {

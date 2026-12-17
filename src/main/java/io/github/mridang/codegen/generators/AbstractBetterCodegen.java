@@ -130,6 +130,7 @@ import io.github.mridang.codegen.generators.model.Shape;
 import io.github.mridang.codegen.generators.model.NamePipeline;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
 import io.github.mridang.codegen.generators.files.DecidedClient;
+import io.github.mridang.codegen.generators.files.DecidedViews;
 import io.github.mridang.codegen.generators.operation.DecidedCall;
 import io.github.mridang.codegen.generators.operation.DecidedOperation;
 import io.github.mridang.codegen.generators.operation.DecidedPagination;
@@ -1301,6 +1302,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             final Map<String, Object> serverMap = new HashMap<>();
             serverMap.put("serverIndex", String.valueOf(i));
             serverMap.put("serverUrl", Optional.ofNullable(server.getUrl()).orElse(""));
+            DecidedViews.server(serverMap);
             serverMap.put("serverDescription", server.getDescription());
             // OpenAPI 3.2 Server `name` (D153), carried by the 3.2 loader because the model has
             // no field for it; null for a server without one and for every 3.0 or 3.1 document.
@@ -1321,6 +1323,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         server.getVariables().entrySet()) {
                     final ServerVariable sv = varEntry.getValue();
                     final Map<String, Object> varMap = new HashMap<>();
+                    DecidedViews.variable(varMap);
                     varMap.put("varName", varEntry.getKey());
                     varMap.put("varDefault", sv.getDefault());
                     varMap.put("varDescription", sv.getDescription());
@@ -8076,6 +8079,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             for (int i = 0; i < op.servers.size(); i++) {
                 final CodegenServer server = op.servers.get(i);
                 final Map<String, Object> variant = new HashMap<>();
+                DecidedViews.server(variant);
 
                 final String variantName =
                         CodeNames.serverVariantName(server.description, i, variantNames, plainTypeNames);
@@ -8100,6 +8104,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     for (final CodegenServerVariable v : server.variables) {
                         final Map<String, Object> varMap = new HashMap<>();
                         final String pascalName = NamingConvention.PASCAL_CASE.apply(v.name);
+                        DecidedViews.variable(varMap);
                         varMap.put("name", v.name);
                         varMap.put("camelName", NamingConvention.CAMEL_CASE.apply(v.name));
                         varMap.put("pascalName", pascalName);
@@ -8133,6 +8138,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                             }
                             varMap.put("enumValues", enumVals);
                             final Map<String, Object> serverEnum = new HashMap<>(varMap);
+                            DecidedViews.variable(serverEnum);
                             serverEnum.put("typeName", enumTypeName);
                             serverEnum.put("variantName", variantName);
                             serverEnums.add(serverEnum);
@@ -8150,6 +8156,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             serverTypeDefs.add(typeDef);
         }
 
+        DecidedViews.operations(operations);
         operations.put("serverTypeDefs", serverTypeDefs);
         operations.put("hasServerTypeDefs", !serverTypeDefs.isEmpty());
     }
