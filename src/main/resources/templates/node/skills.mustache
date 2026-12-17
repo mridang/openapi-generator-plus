@@ -260,11 +260,11 @@ Every error the SDK raises derives from `{{errorPrefix}}Exception`. The error hi
   - `OAuth2TokenException` (the token endpoint answered 2xx with an unusable body)
 
 ```typescript file
-import { ApiException, ClientException, {{clientClassName}}, NotFoundException, ServerException, {{errorPrefix}}Exception{{#apiInfo}}{{#apis}}{{#-first}}{{#operations}}{{#operation}}{{#-first}}{{#bodyParam}}{{#isModel}}, {{{dataType}}}{{/isModel}}{{/bodyParam}}{{/-first}}{{/operation}}{{/operations}}{{/-first}}{{/apis}}{{/apiInfo}} } from '{{npmName}}';
+import { ApiException, ClientException, {{clientClassName}}, NotFoundException, ServerException, {{errorPrefix}}Exception{{#apiInfo}}{{#apis}}{{#-first}}{{#operations}}{{#operation}}{{#-first}}{{#vendorExtensions.decided.opBodyParameter}}{{#isModel}}, {{{dataType}}}{{/isModel}}{{/vendorExtensions.decided.opBodyParameter}}{{/-first}}{{/operation}}{{/operations}}{{/-first}}{{/apis}}{{/apiInfo}} } from '{{npmName}}';
 
-{{#apiInfo}}{{#apis}}{{#-first}}{{#operations}}{{#operation}}{{#-first}}async function {{nickname}}OrReport(client: {{clientClassName}}{{#pathParams}}, {{paramName}}: {{{dataType}}}{{/pathParams}}{{#bodyParam}}, {{paramName}}: {{{dataType}}}{{/bodyParam}}): Promise<void> {
+{{#apiInfo}}{{#apis}}{{#-first}}{{#operations}}{{#operation}}{{#-first}}async function {{nickname}}OrReport(client: {{clientClassName}}{{#pathParams}}, {{paramName}}: {{{dataType}}}{{/pathParams}}{{#vendorExtensions.decided.opBodyParameter}}, {{paramName}}: {{{dataType}}}{{/vendorExtensions.decided.opBodyParameter}}): Promise<void> {
   try {
-    const result = await client.{{clientPropertyName}}.{{nickname}}({{#pathParams}}{{paramName}}{{^-last}}, {{/-last}}{{/pathParams}}{{#bodyParam}}{{#hasPathParams}}, {{/hasPathParams}}{{paramName}}{{/bodyParam}});
+    const result = await client.{{clientPropertyName}}.{{nickname}}({{#pathParams}}{{paramName}}{{^-last}}, {{/-last}}{{/pathParams}}{{#vendorExtensions.decided.opBodyParameter}}{{#vendorExtensions.decided.opPathed}}, {{/vendorExtensions.decided.opPathed}}{{paramName}}{{/vendorExtensions.decided.opBodyParameter}});
     console.log(result);
   } catch (error) {
     if (error instanceof NotFoundException) {

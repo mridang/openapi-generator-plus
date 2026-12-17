@@ -39,14 +39,14 @@
      * @param {{vendorExtensions.op.optionsClassName}}{{^vendorExtensions.decidedCall.callOptionsRequired}}|null{{/vendorExtensions.decidedCall.callOptionsRequired}} $options Options for query, header, form, and cookie parameters
 {{/vendorExtensions.decidedCall.callHasOptions}}
 {{^vendorExtensions.decidedCall.callHasOptions}}
-{{#hasAuthMethods}}
+{{#vendorExtensions.decided.opAuthMethods}}
      * @param {{vendorExtensions.op.optionsClassName}}|null $options Options carrying the per-call timeout, headers and retry count
-{{/hasAuthMethods}}
-{{^hasAuthMethods}}
+{{/vendorExtensions.decided.opAuthMethods}}
+{{^vendorExtensions.decided.opAuthMethods}}
 {{#vendorExtensions.decidedCall.callOptionsMinted}}
      * @param {{vendorExtensions.op.optionsClassName}}|null $options Options carrying the per-call timeout, headers and retry count
 {{/vendorExtensions.decidedCall.callOptionsMinted}}
-{{/hasAuthMethods}}
+{{/vendorExtensions.decided.opAuthMethods}}
 {{/vendorExtensions.decidedCall.callHasOptions}}
      * @return Paginator<{{{vendorExtensions.op.pagination.phpItemType}}}, {{{vendorExtensions.op.pagination.phpCursorType}}}>
      * @throws \{{invokerPackage}}\Errors\ApiException

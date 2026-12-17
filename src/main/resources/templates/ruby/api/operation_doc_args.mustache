@@ -1,11 +1,11 @@
 {{#pathParams}}
-      # @param {{paramName}} [{{{dataType}}}]{{#description}} {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}{{/description}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+      # @param {{paramName}} [{{{dataType}}}]{{#description}} {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}{{/description}}{{#vendorExtensions.decided.paramDeprecated}} (deprecated){{/vendorExtensions.decided.paramDeprecated}}
 {{#vendorExtensions.pluralExamples}}
       # Example for +{{paramName}}+ — {{#lambda.docCommentLine}}{{{summary}}}{{/lambda.docCommentLine}}: {{#lambda.docCommentLine}}{{{value}}}{{/lambda.docCommentLine}}
 {{/vendorExtensions.pluralExamples}}
 {{/pathParams}}
 {{#vendorExtensions.decidedCall.callBody}}
-      # @param {{paramName}} [{{{dataType}}}]{{#description}} {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}{{/description}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+      # @param {{paramName}} [{{{dataType}}}]{{#description}} {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}{{/description}}{{#vendorExtensions.decided.paramDeprecated}} (deprecated){{/vendorExtensions.decided.paramDeprecated}}
 {{#vendorExtensions.pluralExamples}}
       # Example for +{{paramName}}+ — {{#lambda.docCommentLine}}{{{summary}}}{{/lambda.docCommentLine}}: {{#lambda.docCommentLine}}{{{value}}}{{/lambda.docCommentLine}}
 {{/vendorExtensions.pluralExamples}}

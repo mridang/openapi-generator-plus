@@ -106,7 +106,7 @@
       headerParams['{{{vendorExtensions.wireLiteral}}}'] = {{#vendorExtensions.decided.queryContent}}ObjectSerializer.serialize(options.{{paramName}}){{/vendorExtensions.decided.queryContent}}{{^vendorExtensions.decided.queryContent}}ValueSerializer.serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#vendorExtensions.decided.paramDate}}ValueSerializer.stringifyDate(options.{{paramName}}){{/vendorExtensions.decided.paramDate}}{{^vendorExtensions.decided.paramDate}}{{#items}}{{#isDate}}ValueSerializer.stringifyDates({{/isDate}}{{/items}}options.{{paramName}}{{#items}}{{#isDate}}){{/isDate}}{{/items}}{{/vendorExtensions.decided.paramDate}}, 'header', '{{{dataType}}}', null, '{{style}}', {{isExplode}}) as string{{/vendorExtensions.decided.queryContent}};
     }
 {{/headerParams}}
-{{#hasCookieParams}}
+{{#vendorExtensions.decided.opCookies}}
     const cookieParts: string[] = [];
 {{#cookieParams}}
 {{#vendorExtensions.decided.cookieStyle}}
@@ -138,7 +138,7 @@
     if (cookieParts.length > 0) {
       headerParams['Cookie'] = cookieParts.join('; ');
     }
-{{/hasCookieParams}}
+{{/vendorExtensions.decided.opCookies}}
 {{#vendorExtensions.decided.opFormFields}}
     const formBody: Record<string, unknown> = {};
 {{#formParams}}

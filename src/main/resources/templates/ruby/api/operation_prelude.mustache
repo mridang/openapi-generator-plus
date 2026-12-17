@@ -158,7 +158,7 @@
         header_params['{{{vendorExtensions.wireLiteral}}}'] = ::{{moduleName}}::ValueSerializer.serialize_styled('{{{vendorExtensions.wireLiteral}}}', {{#vendorExtensions.decided.valueBase64}}::{{moduleName}}::ObjectSerializer.encode_base64_param(options.{{paramName}}){{/vendorExtensions.decided.valueBase64}}{{^vendorExtensions.decided.valueBase64}}{{#isUuid}}::{{moduleName}}::ObjectSerializer.validate_uuid(options.{{paramName}}){{/isUuid}}{{^isUuid}}options.{{paramName}}{{/isUuid}}{{/vendorExtensions.decided.valueBase64}}, :header, '{{{dataType}}}', nil, '{{style}}', {{isExplode}}).to_s unless options.nil? || options.{{paramName}}.nil?
 {{/vendorExtensions.decided.queryContent}}
 {{/headerParams}}
-{{#hasCookieParams}}
+{{#vendorExtensions.decided.opCookies}}
         cookie_parts = [] # : Array[String]
 {{#cookieParams}}
 {{=<% %>=}}
@@ -190,8 +190,8 @@
 <%={{ }}=%>
 {{/cookieParams}}
         header_params['Cookie'] = cookie_parts.join('; ') unless cookie_parts.empty?
-{{/hasCookieParams}}
-{{#hasFormParams}}
+{{/vendorExtensions.decided.opCookies}}
+{{#vendorExtensions.decided.opFormFields}}
         # @type var request_body: Hash[String, untyped]
         request_body = {}
 {{#formParams}}
@@ -228,8 +228,8 @@
 {{/vendorExtensions.decided.valueFormStyled}}
 {{/required}}
 {{/formParams}}
-{{/hasFormParams}}
-{{^hasFormParams}}
+{{/vendorExtensions.decided.opFormFields}}
+{{^vendorExtensions.decided.opFormFields}}
 {{#vendorExtensions.decidedCall.callBody}}
         # A oneOf union body resolves to a bare Ruby value (e.g. a
         # `format: byte` variant is a plain base64-bearing String), so the
@@ -242,7 +242,7 @@
 {{^vendorExtensions.decidedCall.callBody}}
         request_body = nil
 {{/vendorExtensions.decidedCall.callBody}}
-{{/hasFormParams}}
+{{/vendorExtensions.decided.opFormFields}}
 {{#vendorExtensions.decidedCall.callContentTypeChoice}}
         # This operation declares multiple request content-types. The optional
         # `request_content_type:` selector lets the caller choose among the declared

@@ -181,13 +181,13 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{/vendorExtensions.decided.opResponseSummaries}}
 {{>api/operation_doc_examples}}
 {{#pathParams}}
-   * @param {{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+   * @param {{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.decided.paramDeprecated}} (deprecated){{/vendorExtensions.decided.paramDeprecated}}
 {{#vendorExtensions.decided.namedExamples}}
    * @example {{paramName}}: {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
 {{/vendorExtensions.decided.namedExamples}}
 {{/pathParams}}
 {{#vendorExtensions.decided.opBodyParameter}}
-   * @param {{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+   * @param {{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.decided.paramDeprecated}} (deprecated){{/vendorExtensions.decided.paramDeprecated}}
 {{#vendorExtensions.decided.namedExamples}}
    * @example {{paramName}}: {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
 {{/vendorExtensions.decided.namedExamples}}
@@ -196,25 +196,25 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
    * @param options options for query, header, form, and cookie parameters
 {{/vendorExtensions.decided.opHasOptionsParam}}
 {{#queryParams}}
-   * @param options.{{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+   * @param options.{{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.decided.paramDeprecated}} (deprecated){{/vendorExtensions.decided.paramDeprecated}}
 {{#vendorExtensions.decided.namedExamples}}
    * @example options.{{paramName}}: {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
 {{/vendorExtensions.decided.namedExamples}}
 {{/queryParams}}
 {{#headerParams}}
-   * @param options.{{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+   * @param options.{{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.decided.paramDeprecated}} (deprecated){{/vendorExtensions.decided.paramDeprecated}}
 {{#vendorExtensions.decided.namedExamples}}
    * @example options.{{paramName}}: {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
 {{/vendorExtensions.decided.namedExamples}}
 {{/headerParams}}
 {{#formParams}}
-   * @param options.{{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+   * @param options.{{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.decided.paramDeprecated}} (deprecated){{/vendorExtensions.decided.paramDeprecated}}
 {{#vendorExtensions.decided.namedExamples}}
    * @example options.{{paramName}}: {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
 {{/vendorExtensions.decided.namedExamples}}
 {{/formParams}}
 {{#cookieParams}}
-   * @param options.{{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+   * @param options.{{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.decided.paramDeprecated}} (deprecated){{/vendorExtensions.decided.paramDeprecated}}
 {{#vendorExtensions.decided.namedExamples}}
    * @example options.{{paramName}}: {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
 {{/vendorExtensions.decided.namedExamples}}
@@ -226,7 +226,7 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
    * @return {{{returnType}}} the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
 {{#vendorExtensions.decided.opErrorResponses}}
-   * @throws {{#hasSchema}}{{{schemaClassName}}}{{/hasSchema}}{{^hasSchema}}{{{statusClassName}}}{{/hasSchema}} on HTTP {{status}}{{#hasSchema}} with a {{{schemaName}}} body{{/hasSchema}}
+   * @throws {{{decided.errorRaises}}} on HTTP {{status}}{{#decided.errorTyped}} with a {{{schemaName}}} body{{/decided.errorTyped}}
 {{/vendorExtensions.decided.opErrorResponses}}
 {{#vendorExtensions.decided.opDeprecated}}
    * @deprecated This operation is deprecated.
@@ -246,7 +246,7 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
       {{#vendorExtensions.decided.opBodyParameter}}{{#vendorExtensions.decided.paramBinary}}true{{/vendorExtensions.decided.paramBinary}}{{^vendorExtensions.decided.paramBinary}}false{{/vendorExtensions.decided.paramBinary}}{{/vendorExtensions.decided.opBodyParameter}}{{^vendorExtensions.decided.opBodyParameter}}false{{/vendorExtensions.decided.opBodyParameter}},
       {{#vendorExtensions.decided.opStreamIsModel}}(json: unknown) => ObjectSerializer.deserialize(json, {{{vendorExtensions.op.streamItem}}})!{{/vendorExtensions.decided.opStreamIsModel}}{{^vendorExtensions.decided.opStreamIsModel}}{{#vendorExtensions.decided.opStreamTyped}}(json: unknown) => json as {{{vendorExtensions.op.streamItem}}}{{/vendorExtensions.decided.opStreamTyped}}{{^vendorExtensions.decided.opStreamTyped}}null{{/vendorExtensions.decided.opStreamTyped}}{{/vendorExtensions.decided.opStreamIsModel}},
 {{#vendorExtensions.decided.opStreamsSse}}
-      {{#hasSseTerminator}}'{{{sseTerminator}}}'{{/hasSseTerminator}}{{^hasSseTerminator}}null{{/hasSseTerminator}},
+      {{#decided.clientSseTerminated}}'{{{sseTerminator}}}'{{/decided.clientSseTerminated}}{{^decided.clientSseTerminated}}null{{/decided.clientSseTerminated}},
 {{/vendorExtensions.decided.opStreamsSse}}
 {{^vendorExtensions.decided.opStreamsSse}}
       {{#vendorExtensions.decided.opStreamRecordSeparated}}true{{/vendorExtensions.decided.opStreamRecordSeparated}}{{^vendorExtensions.decided.opStreamRecordSeparated}}false{{/vendorExtensions.decided.opStreamRecordSeparated}},
@@ -288,13 +288,13 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{/vendorExtensions.decided.opResponseSummaries}}
 {{>api/operation_doc_examples}}
 {{#pathParams}}
-   * @param {{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+   * @param {{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.decided.paramDeprecated}} (deprecated){{/vendorExtensions.decided.paramDeprecated}}
 {{#vendorExtensions.decided.namedExamples}}
    * @example {{paramName}}: {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
 {{/vendorExtensions.decided.namedExamples}}
 {{/pathParams}}
 {{#vendorExtensions.decided.opBodyParameter}}
-   * @param {{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+   * @param {{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.decided.paramDeprecated}} (deprecated){{/vendorExtensions.decided.paramDeprecated}}
 {{#vendorExtensions.decided.namedExamples}}
    * @example {{paramName}}: {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
 {{/vendorExtensions.decided.namedExamples}}
@@ -303,25 +303,25 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
    * @param options options for query, header, form, and cookie parameters
 {{/vendorExtensions.decided.opHasOptionsParam}}
 {{#queryParams}}
-   * @param options.{{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+   * @param options.{{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.decided.paramDeprecated}} (deprecated){{/vendorExtensions.decided.paramDeprecated}}
 {{#vendorExtensions.decided.namedExamples}}
    * @example options.{{paramName}}: {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
 {{/vendorExtensions.decided.namedExamples}}
 {{/queryParams}}
 {{#headerParams}}
-   * @param options.{{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+   * @param options.{{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.decided.paramDeprecated}} (deprecated){{/vendorExtensions.decided.paramDeprecated}}
 {{#vendorExtensions.decided.namedExamples}}
    * @example options.{{paramName}}: {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
 {{/vendorExtensions.decided.namedExamples}}
 {{/headerParams}}
 {{#formParams}}
-   * @param options.{{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+   * @param options.{{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.decided.paramDeprecated}} (deprecated){{/vendorExtensions.decided.paramDeprecated}}
 {{#vendorExtensions.decided.namedExamples}}
    * @example options.{{paramName}}: {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
 {{/vendorExtensions.decided.namedExamples}}
 {{/formParams}}
 {{#cookieParams}}
-   * @param options.{{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+   * @param options.{{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.decided.paramDeprecated}} (deprecated){{/vendorExtensions.decided.paramDeprecated}}
 {{#vendorExtensions.decided.namedExamples}}
    * @example options.{{paramName}}: {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
 {{/vendorExtensions.decided.namedExamples}}
@@ -335,7 +335,7 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{/vendorExtensions.decided.opReturns}}
    * @throws {ApiException} if fails to make API call
 {{#vendorExtensions.decided.opErrorResponses}}
-   * @throws {{#hasSchema}}{{{schemaClassName}}}{{/hasSchema}}{{^hasSchema}}{{{statusClassName}}}{{/hasSchema}} on HTTP {{status}}{{#hasSchema}} with a {{{schemaName}}} body{{/hasSchema}}
+   * @throws {{{decided.errorRaises}}} on HTTP {{status}}{{#decided.errorTyped}} with a {{{schemaName}}} body{{/decided.errorTyped}}
 {{/vendorExtensions.decided.opErrorResponses}}
 {{#vendorExtensions.decided.opDeprecated}}
    * @deprecated This operation is deprecated.
@@ -371,7 +371,7 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
    * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
    * @throws {ApiException} if fails to make API call
 {{#vendorExtensions.decided.opErrorResponses}}
-   * @throws {{#hasSchema}}{{{schemaClassName}}}{{/hasSchema}}{{^hasSchema}}{{{statusClassName}}}{{/hasSchema}} on HTTP {{status}}{{#hasSchema}} with a {{{schemaName}}} body{{/hasSchema}}
+   * @throws {{{decided.errorRaises}}} on HTTP {{status}}{{#decided.errorTyped}} with a {{{schemaName}}} body{{/decided.errorTyped}}
 {{/vendorExtensions.decided.opErrorResponses}}
 {{#vendorExtensions.decided.opDeprecated}}
    * @deprecated This operation is deprecated.

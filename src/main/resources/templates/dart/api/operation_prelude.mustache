@@ -234,7 +234,7 @@
     }
 {{/vendorExtensions.decided.paramOptionsRequired}}
 {{/headerParams}}
-{{#hasCookieParams}}
+{{#vendorExtensions.decided.opCookies}}
     final cookieParts = <String>[];
     /* RFC 6265 cookie-value grammar, identical to the auth-cookie path in
        base_api. Operation cookie params are interpolated straight into the
@@ -278,7 +278,7 @@
     if (cookieParts.isNotEmpty) {
       headerParams['Cookie'] = cookieParts.join('; ');
     }
-{{/hasCookieParams}}
+{{/vendorExtensions.decided.opCookies}}
 
 {{#vendorExtensions.decided.opFormFields}}
     /* The form body is a `Map<String, Object?>` (NOT `Map<String, String>`)

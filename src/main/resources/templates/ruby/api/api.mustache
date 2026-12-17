@@ -140,7 +140,7 @@ module {{moduleName}}
 {{/vendorExtensions.decidedCall.callResponseSummaries}}
 {{>api/operation_doc_args}}
 {{>api/operation_doc_examples}}
-      # @return [{{#isResponseFile}}StringIO{{/isResponseFile}}{{^isResponseFile}}{{{returnType}}}{{^vendorExtensions.decidedCall.callReturns}}nil{{/vendorExtensions.decidedCall.callReturns}}{{/isResponseFile}}]
+      # @return [{{#vendorExtensions.decided.opResponseFile}}StringIO{{/vendorExtensions.decided.opResponseFile}}{{^vendorExtensions.decided.opResponseFile}}{{{returnType}}}{{^vendorExtensions.decidedCall.callReturns}}nil{{/vendorExtensions.decidedCall.callReturns}}{{/vendorExtensions.decided.opResponseFile}}]
       # @raise [ApiException] if fails to make API call
 {{>api/operation_doc_throws}}
 {{#vendorExtensions.decidedCall.callDeprecated}}

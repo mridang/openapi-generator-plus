@@ -240,6 +240,11 @@ public final class DecidedParameter {
                 : null;
     }
 
+    /** Whether the parameter is deprecated. */
+    public boolean paramDeprecated() {
+        return parameter.isDeprecated;
+    }
+
     /** Whether the Swift SDK writes the parameter through the codec of the media type it declares. */
     @Nullable
     public Object paramSwiftContent() {

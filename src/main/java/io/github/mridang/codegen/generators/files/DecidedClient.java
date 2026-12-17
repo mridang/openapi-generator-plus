@@ -49,6 +49,12 @@ public final class DecidedClient {
     return operations.get("serverTypeDefs");
   }
 
+  /** Whether event streams end with a sentinel event. */
+  @Nullable
+  public Object clientSseTerminated() {
+    return data.get("hasSseTerminator");
+  }
+
   /** Whether any server of the document has a variable in its URL. */
   @Nullable
   public Object clientHasServerVariables() {

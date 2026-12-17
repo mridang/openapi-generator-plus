@@ -285,6 +285,7 @@ public final class ErrorResponses {
         row.put("schemaName", d.modelName);
         row.put("schemaClassName", d.modelName == null ? null : CodeNames.schemaErrorClassName(d.modelName, suffix));
         row.put("hasSchema", d.modelName != null);
+        DecidedErrorRow.attach(row);
         row.put("isDefault", "default".equals(d.status));
         row.put("isRange", d.status.endsWith("XX"));
         return row;

@@ -9,6 +9,7 @@ import io.github.mridang.codegen.generators.files.DecidedServer;
 import io.github.mridang.codegen.generators.operation.DecidedArgumentSlot;
 import io.github.mridang.codegen.generators.operation.DecidedCall;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
+import io.github.mridang.codegen.generators.operation.DecidedErrorRow;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
 import java.io.IOException;
@@ -107,7 +108,8 @@ public final class ThinTemplateScanner {
             DecidedArgumentSlot.class,
             DecidedCall.class,
             DecidedClient.class,
-            DecidedServer.class));
+            DecidedServer.class,
+            DecidedErrorRow.class));
     final Set<Class<?>> seen = new HashSet<>();
     while (!todo.isEmpty()) {
       final Class<?> c = todo.remove(todo.size() - 1);

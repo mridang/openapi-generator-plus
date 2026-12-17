@@ -219,7 +219,7 @@
         }
 {{/required}}
 {{/headerParams}}
-{{#hasCookieParams}}
+{{#vendorExtensions.decided.opCookies}}
         $cookieParts = [];
 {{#cookieParams}}
 {{#required}}
@@ -282,8 +282,8 @@
 {{/required}}
 {{/cookieParams}}
         $headerParams = self::withCookieHeader($headerParams, $cookieParts);
-{{/hasCookieParams}}
-{{#hasFormParams}}
+{{/vendorExtensions.decided.opCookies}}
+{{#vendorExtensions.decided.opFormFields}}
         $requestBody = [];
 {{! OAS allowReserved on a form-urlencoded field (its Encoding Object): the field is
     recorded under a form: prefix in the same set, so the form encoder keeps its reserved
@@ -348,15 +348,15 @@
         }
 {{/required}}
 {{/formParams}}
-{{/hasFormParams}}
-{{^hasFormParams}}
+{{/vendorExtensions.decided.opFormFields}}
+{{^vendorExtensions.decided.opFormFields}}
 {{#vendorExtensions.decidedCall.callBody}}
         $requestBody = ${{paramName}};
 {{/vendorExtensions.decidedCall.callBody}}
 {{^vendorExtensions.decidedCall.callBody}}
         $requestBody = null;
 {{/vendorExtensions.decidedCall.callBody}}
-{{/hasFormParams}}
+{{/vendorExtensions.decided.opFormFields}}
 
 {{#vendorExtensions.decidedCall.callSelectsContentType}}
         /* Reject an unrecognised $requestContentType client-side so a typo never rides

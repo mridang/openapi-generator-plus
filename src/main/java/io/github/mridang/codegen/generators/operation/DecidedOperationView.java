@@ -52,6 +52,21 @@ public final class DecidedOperationView {
         return operation.getHasFormParams();
     }
 
+    /** Whether the operation reads cookie parameters. */
+    public boolean opCookies() {
+        return operation.getHasCookieParams();
+    }
+
+    /** Whether the operation has path parameters. */
+    public boolean opPathed() {
+        return operation.getHasPathParams();
+    }
+
+    /** Whether the success response is a file. */
+    public boolean opResponseFile() {
+        return operation.isResponseFile;
+    }
+
     /** Whether the operation declares security schemes. */
     public boolean opAuthMethods() {
         return operation.hasAuthMethods;

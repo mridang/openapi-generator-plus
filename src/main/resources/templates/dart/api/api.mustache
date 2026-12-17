@@ -225,9 +225,9 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{/vendorExtensions.op.streamItemIsModel}}
 {{/vendorExtensions.decided.opStreamTyped}}
 {{#vendorExtensions.decided.opStreamsSse}}
-{{#hasSseTerminator}}
+{{#decided.clientSseTerminated}}
       terminator: '{{{sseTerminator}}}',
-{{/hasSseTerminator}}
+{{/decided.clientSseTerminated}}
 {{/vendorExtensions.decided.opStreamsSse}}
       streamOptions: streamOptions,
     );
