@@ -1,0 +1,261 @@
+package io.github.mridang.codegen.generators.kotlin;
+
+import io.github.mridang.codegen.generators.OptionalBlock;
+import io.github.mridang.codegen.generators.model.DecidedModel;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.UnaryOperator;
+import javax.annotation.Nullable;
+import org.openapitools.codegen.CodegenModel;
+import org.openapitools.codegen.CodegenProperty;
+
+/**
+ * Prepares what the logicless Kotlin model template prints: which kind of declaration a model is, its
+ * documentation and the rows of its properties, variants and enum members.
+ */
+final class KotlinModelViews {
+
+    private final UnaryOperator<String> comment;
+    private final UnaryOperator<String> line;
+
+    /**
+     * @param comment escapes prose for a doc comment
+     * @param line escapes prose for one line of a doc comment
+     */
+    KotlinModelViews(UnaryOperator<String> comment, UnaryOperator<String> line) {
+        this.comment = comment;
+        this.line = line;
+    }
+
+    /**
+     * The view of one model. The list of its kind holds the model itself, so the block of that kind
+     * prints with the model as its context.
+     *
+     * @param model the model
+     * @param view the decided view of the model
+     * @return the values and lists, by the name the template uses
+     */
+    Map<String, Object> model(CodegenModel model, DecidedModel view) {
+        final Map<String, Object> out = new LinkedHashMap<>();
+        final boolean enumeration = view.enumeration();
+        final boolean exclusive = !enumeration && view.exclusiveUnion();
+        final boolean inclusive = !enumeration && !exclusive && view.inclusiveUnion();
+        final boolean base = !enumeration && !exclusive && !inclusive && view.discriminatedBase();
+        final boolean mapped = view.discriminatedByMapping();
+        out.put("ktEnumModels", only(enumeration, model));
+        out.put("ktMappedUnions", only(exclusive && mapped, model));
+        out.put("ktTriedUnions", only(exclusive && !mapped, model));
+        out.put("ktInclusiveUnions", only(inclusive, model));
+        out.put("ktBases", only(base, model));
+        out.put("ktDataClasses", only(!enumeration && !exclusive && !inclusive && !base, model));
+        documentation(out, model, view.notedDeprecated());
+        out.put("ktStringEnums", OptionalBlock.when(enumeration && view.stringValued()));
+        out.put("ktRawEnums", OptionalBlock.when(enumeration && !view.stringValued()));
+        out.put("ktMembers", enumeration ? members(view) : List.of());
+        out.put("ktNestedEnums", nestedEnums(view));
+        variants(out, exclusive || inclusive ? view.variants() : List.of());
+        out.put("ktMappings", mapped || base ? mappings(view) : List.of());
+        final String fallback = mapped || base ? view.discriminatorDefault() : null;
+        out.put("ktDefaultVariants", OptionalBlock.of(fallback));
+        out.put("ktNoDefaultVariant", OptionalBlock.when(fallback == null));
+        out.put("ktBaseProperties", base ? baseProperties(model) : List.of());
+        out.put("ktProperties", properties(model));
+        out.put("ktClosed", OptionalBlock.when(view.closed()));
+        out.put("ktPositional", OptionalBlock.when(view.positional()));
+        out.put("ktWrittenEquality", OptionalBlock.when(view.writtenEquality()));
+        out.put("ktAdditionalNullable", OptionalBlock.when(view.additionalNullable()));
+        final boolean open = view.openProperties();
+        final boolean bytes = view.additionalShape() != null && view.additionalShape().bytes();
+        out.put("ktOpenProperties", open ? List.of(additionalValueType(view)) : List.of());
+        out.put("ktByteAdditionals", OptionalBlock.when(open && bytes));
+        out.put("ktPlainAdditionals", OptionalBlock.when(open && !bytes));
+        final String parent = view.parent();
+        out.put("ktParents", OptionalBlock.of(KotlinApiViews.present(parent) ? parent : null));
+        return out;
+    }
+
+    static String additionalValueType(DecidedModel view) {
+        return view.typedAdditionalProperties() ? String.valueOf(view.additionalPropertiesType()) : "@Contextual Any?";
+    }
+
+    private static List<CodegenModel> only(boolean chosen, CodegenModel model) {
+        return chosen ? List.of(model) : List.of();
+    }
+
+    void documentation(Map<String, Object> out, CodegenModel model, boolean deprecated) {
+        final String description = model.description;
+        final boolean described = KotlinApiViews.present(description);
+        final String text = described ? comment.apply(String.valueOf(description)) : null;
+        final List<Map<String, Object>> links = links(model);
+        final boolean linked = !links.isEmpty();
+        out.put("ktDescriptions", OptionalBlock.of(text));
+        out.put("ktLinks", links);
+        out.put("ktDeprecatedDocs", OptionalBlock.when(deprecated));
+        out.put("ktDescribedDeprecatedDocs", OptionalBlock.of(deprecated ? text : null));
+        out.put("ktBareDeprecatedDocs", OptionalBlock.when(deprecated && !described));
+        /* Byte-identical with the earlier template, which printed the documentation object here and
+         * not the description. */
+        out.put("ktLinkedDocs", OptionalBlock.of(!deprecated && linked && described
+                ? comment.apply(String.valueOf(model.getExternalDocumentation())) : null));
+        out.put("ktPlainDocs", OptionalBlock.of(!deprecated && !linked ? text : null));
+        out.put("ktNamedLinkDocs", OptionalBlock.when(!deprecated && !described && linked));
+    }
+
+    private List<Map<String, Object>> links(CodegenModel model) {
+        if (model.getExternalDocumentation() == null) {
+            return List.of();
+        }
+        final String description = model.getExternalDocumentation().getDescription();
+        final Map<String, Object> link = new LinkedHashMap<>();
+        link.put("url", model.getExternalDocumentation().getUrl());
+        link.put("text", line.apply(description == null ? "" : description));
+        return List.of(link);
+    }
+
+    private static List<Map<String, Object>> members(DecidedModel view) {
+        final List<DecidedModel.Member> members = view.members();
+        final List<Map<String, Object>> out = new ArrayList<>();
+        for (int i = 0; i < members.size(); i++) {
+            final Map<String, Object> row = new LinkedHashMap<>();
+            row.put("member", members.get(i));
+            row.put("terminator", i == members.size() - 1 ? ";" : ",");
+            row.put("ktMemberDocs", OptionalBlock.when(KotlinApiViews.present(members.get(i).doc())));
+            out.add(row);
+        }
+        return out;
+    }
+
+    private static List<Map<String, Object>> nestedEnums(DecidedModel view) {
+        final List<Map<String, Object>> out = new ArrayList<>();
+        for (final DecidedModel nested : view.nestedEnums()) {
+            final boolean int32 = nested.int32Valued();
+            final boolean int64 = nested.int64Valued();
+            final boolean string = nested.stringValued();
+            final Map<String, Object> row = new LinkedHashMap<>();
+            row.put("ktInt32Enums", int32 ? List.of(nested) : List.of());
+            row.put("ktInt64Enums", int64 ? List.of(nested) : List.of());
+            row.put("ktRawNestedEnums", !int32 && !int64 && !string ? List.of(nested) : List.of());
+            row.put("ktStringNestedEnums", !int32 && !int64 && string ? List.of(nested) : List.of());
+            row.put("ktMembers", members(nested));
+            out.add(row);
+        }
+        return out;
+    }
+
+    private static void variants(Map<String, Object> out, List<DecidedModel.Variant> variants) {
+        final List<Map<String, Object>> rows = new ArrayList<>();
+        final List<Map<String, Object>> factories = new ArrayList<>();
+        for (final DecidedModel.Variant variant : variants) {
+            final boolean untyped = variant.untyped();
+            final boolean raw = variant.rawBytes();
+            final Map<String, Object> row = new LinkedHashMap<>();
+            row.put("ktTestable", variant.testable() ? List.of(variant) : List.of());
+            row.put("ktUntyped", untyped ? List.of(variant) : List.of());
+            row.put("ktTyped", !untyped ? List.of(variant) : List.of());
+            row.put("ktStrictUntyped", !raw && untyped ? List.of(variant) : List.of());
+            row.put("ktStrictTyped", !raw && !untyped ? List.of(variant) : List.of());
+            rows.add(row);
+            final Map<String, Object> factory = new LinkedHashMap<>();
+            factory.put("variant", variant);
+            factory.put("ktFollowing", OptionalBlock.when(!factories.isEmpty()));
+            factories.add(factory);
+        }
+        out.put("ktVariants", rows);
+        out.put("ktCompanions", OptionalBlock.of(factories.isEmpty() ? null : Map.of("ktFactories", factories)));
+    }
+
+    private static List<Map<String, Object>> mappings(DecidedModel view) {
+        final List<Map<String, Object>> out = new ArrayList<>();
+        for (final DecidedModel.Mapping mapping : view.discriminatorMapping()) {
+            final Map<String, Object> row = new LinkedHashMap<>();
+            row.put("mapping", mapping);
+            row.put("separator", mapping.last() ? "" : ", ");
+            out.add(row);
+        }
+        return out;
+    }
+
+    private static List<DecidedModel.Field> baseProperties(CodegenModel model) {
+        final List<DecidedModel.Field> out = new ArrayList<>();
+        for (final CodegenProperty property : model.vars) {
+            final DecidedModel.Field field = field(property);
+            if (field != null && !field.declaresEnum()) {
+                out.add(field);
+            }
+        }
+        return out;
+    }
+
+    @Nullable
+    private static DecidedModel.Field field(CodegenProperty property) {
+        final Object decided = property.vendorExtensions.get("decided");
+        return decided instanceof DecidedModel.Field ? (DecidedModel.Field) decided : null;
+    }
+
+    private List<Map<String, Object>> properties(CodegenModel model) {
+        final List<Map<String, Object>> out = new ArrayList<>();
+        for (final CodegenProperty property : model.allVars) {
+            final DecidedModel.Field field = field(property);
+            if (field != null) {
+                out.add(property(property, field));
+            }
+        }
+        return out;
+    }
+
+    Map<String, Object> property(CodegenProperty property, DecidedModel.Field field) {
+        final Map<String, Object> row = new LinkedHashMap<>();
+        row.put("property", property);
+        row.put("decided", field);
+        final boolean described = KotlinApiViews.present(property.description);
+        row.put("ktPropertyDescriptions",
+                OptionalBlock.of(described ? comment.apply(String.valueOf(property.description)) : null));
+        row.put("ktNamedProperties", OptionalBlock.when(!described));
+        row.put("ktPropertyExamples", OptionalBlock.of(
+                KotlinApiViews.present(property.example) ? comment.apply(String.valueOf(property.example)) : null));
+        row.put("ktReadOnly", OptionalBlock.when(field.notedReadOnly()));
+        row.put("ktWriteOnly", OptionalBlock.when(field.notedWriteOnly()));
+        row.put("ktDeprecatedProperty", OptionalBlock.when(field.notedDeprecated()));
+        row.put("ktPluralExamples", pluralExamples(property.vendorExtensions.get("pluralExamples")));
+        final Object deserializer = field.annotations().get("itemDeserializer");
+        row.put("ktItemDeserializers", OptionalBlock.of(KotlinApiViews.present(deserializer) ? deserializer : null));
+        row.put("ktWritesNulls", OptionalBlock.of(writesNull(field)));
+        row.put("ktOverrides", OptionalBlock.when(field.inherited()));
+        final String text = field.defaultText();
+        row.put("ktDefaults", OptionalBlock.of(text));
+        row.put("ktNullDefaults", OptionalBlock.when(text == null && !field.required()));
+        row.put("ktRedacted", OptionalBlock.when(field.redacted()));
+        row.put("ktRendered", OptionalBlock.when(!field.redacted()));
+        return row;
+    }
+
+    /**
+     * The annotation that makes a null of the property written. A required property needs it only when
+     * it has a default, which makes it optional to the serializer.
+     *
+     * @param field the decided property
+     * @return the annotation, or null when the property takes none
+     */
+    @Nullable
+    static Object writesNull(DecidedModel.Field field) {
+        final boolean omissible = !field.required() || field.defaultText() != null;
+        return field.writesNull() && omissible ? field.annotations().get("writesNull") : null;
+    }
+
+    private List<Map<String, Object>> pluralExamples(@Nullable Object examples) {
+        final List<Map<String, Object>> out = new ArrayList<>();
+        if (examples instanceof List) {
+            for (final Object entry : (List<?>) examples) {
+                final Map<?, ?> example = (Map<?, ?>) entry;
+                final Object description = example.get("description");
+                final Map<String, Object> row = new LinkedHashMap<>();
+                row.put("example", example);
+                row.put("text", line.apply(description == null ? "" : description.toString()));
+                out.add(row);
+            }
+        }
+        return out;
+    }
+}
