@@ -21,45 +21,45 @@ defmodule {{moduleName}}.ConstraintValidator do
   end
 
   def validate!(body), do: validate_value(body, "")
-{{#decided.clientHasConstraintModels}}
+{{#ex.constraints}}
 
   # The struct is matched exactly, so each model is checked by its own rules.
-{{#decided.clientConstraintModels}}
+{{#ex.constraintModels}}
   defp validate_value(%{{moduleName}}.Models.{{classname}}{} = value, prefix), do: check_{{classFilename}}(value, prefix)
-{{/decided.clientConstraintModels}}
-{{/decided.clientHasConstraintModels}}
+{{/ex.constraintModels}}
+{{/ex.constraints}}
   defp validate_value(_value, _prefix), do: :ok
-{{#decided.clientConstraintModels}}
+{{#ex.constraintModels}}
 
   # Checks the properties of the model in declaration order.
   defp check_{{classFilename}}(value, prefix) do
-{{#vendorExtensions.constraintProps}}
+{{#exConstraintProps}}
     check_field(value.{{name}}, prefix <> "{{{vendorExtensions.wireLiteral}}}", fn field, path ->
 {{#checks}}
-      if {{{checkCondition}}}, do: fail(path, "{{#lambda.elixirString}}{{{message}}}{{/lambda.elixirString}}")
+      if {{{checkCondition}}}, do: fail(path, "{{{messageBody}}}")
 {{/checks}}
-{{#hasNestedModel}}
+{{#exNestedModels}}
       validate_value(field, path <> ".")
-{{/hasNestedModel}}
-{{#hasNestedItemsModel}}
+{{/exNestedModels}}
+{{#exNestedItemModels}}
       field
       |> Enum.with_index()
       |> Enum.each(fn {item, index} -> validate_value(item, "#{path}[#{index}].") end)
-{{/hasNestedItemsModel}}
+{{/exNestedItemModels}}
       :ok
     end)
 
-{{/vendorExtensions.constraintProps}}
+{{/exConstraintProps}}
     :ok
   end
-{{/decided.clientConstraintModels}}
-{{#decided.clientHasConstraintModels}}
+{{/ex.constraintModels}}
+{{#ex.constraints}}
 
   # Runs the checks of one property; a nil (absent) value is not checked.
   defp check_field(nil, _path, _checks), do: :ok
   defp check_field(field, path, checks), do: checks.(field, path)
-{{/decided.clientHasConstraintModels}}
-{{#elixirConstraintHasPattern}}
+{{/ex.constraints}}
+{{#ex.patternChecks}}
 
   # Whether a schema pattern finds no match in the text. A pattern the regular
   # expression engine cannot compile is not enforced.
@@ -69,28 +69,28 @@ defmodule {{moduleName}}.ConstraintValidator do
       {:error, _reason} -> false
     end
   end
-{{/elixirConstraintHasPattern}}
-{{#elixirConstraintHasMultipleOf}}
+{{/ex.patternChecks}}
+{{#ex.multipleOfChecks}}
 
   # Whether the value divided by the limit is a whole number, within 1e-9.
   defp multiple_of?(value, limit) do
     quotient = value / limit
     abs(quotient - round(quotient)) < 1.0e-9
   end
-{{/elixirConstraintHasMultipleOf}}
-{{#elixirConstraintHasMinSize}}
+{{/ex.multipleOfChecks}}
+{{#ex.minSizeChecks}}
 
   # Whether a length or a size is below its minimum.
   defp shorter?(size, minimum), do: size < minimum
-{{/elixirConstraintHasMinSize}}
-{{#elixirConstraintHasMaxSize}}
+{{/ex.minSizeChecks}}
+{{#ex.maxSizeChecks}}
 
   # Whether a length or a size is above its maximum.
   defp longer?(size, maximum), do: size > maximum
-{{/elixirConstraintHasMaxSize}}
-{{#decided.clientHasConstraintModels}}
+{{/ex.maxSizeChecks}}
+{{#ex.constraints}}
 
   @spec fail(String.t(), String.t()) :: no_return()
   defp fail(path, message), do: raise(ArgumentError, "Invalid request body: #{path} #{message}")
-{{/decided.clientHasConstraintModels}}
+{{/ex.constraints}}
 end

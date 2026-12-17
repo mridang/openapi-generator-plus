@@ -1,0 +1,285 @@
+package io.github.mridang.codegen.generators.elixir;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import io.github.mridang.codegen.generators.operation.DecidedOperationView;
+import io.github.mridang.codegen.generators.operation.DecidedParameter;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+import org.openapitools.codegen.CodegenOperation;
+import org.openapitools.codegen.CodegenParameter;
+
+class ElixirOperationBlocksTest {
+
+    private final CodegenOperation op = new CodegenOperation();
+    private final Map<String, Object> decided = new HashMap<>();
+    private final Map<String, Object> properties = new HashMap<>();
+
+    private ElixirOperationBlocks blocks() {
+        return blocks("options", false);
+    }
+
+    private ElixirOperationBlocks blocks(@javax.annotation.Nullable String optionsName, boolean required) {
+        return new ElixirOperationBlocks(op, new DecidedOperationView(op, decided::get), "PetApi", "Sdk",
+                properties, text -> "<" + text + ">", optionsName, required, true);
+    }
+
+    private void decorate(Map<String, Object> decorators) {
+        op.vendorExtensions.put("op", decorators);
+    }
+
+    @Test
+    void anOperationIsEitherCalledOrStreamed() {
+        assertThat(blocks().calls()).containsExactly(true);
+        assertThat(blocks().streams()).isEmpty();
+        decided.put("streamOnly", true);
+        assertThat(blocks().calls()).isEmpty();
+        assertThat(blocks().streams()).containsExactly(true);
+    }
+
+    @Test
+    void notesAreABlockOnlyWhenWritten() {
+        assertThat(blocks().notes()).isEmpty();
+        op.notes = "careful";
+        assertThat(blocks().notes()).containsExactly("careful");
+    }
+
+    @Test
+    void aDeprecatedOperationSaysSo() {
+        assertThat(blocks().deprecations()).isEmpty();
+        op.isDeprecated = true;
+        assertThat(blocks().deprecations()).containsExactly(true);
+    }
+
+    @Test
+    void theOptionsDocumentationFollowsTheSignature() {
+        assertThat(blocks().optionsDocs()).containsExactly(true);
+        assertThat(blocks(null, false).optionsDocs()).isEmpty();
+        assertThat(blocks().optionalParameterNotes()).containsExactly(true);
+    }
+
+    @Test
+    void aPagesFunctionDefaultsOptionsThatMayBeLeftOut() {
+        decorate(Map.of("optionsClassName", "GetOptions"));
+        assertThat(blocks(null, false).pageOptions()).isEmpty();
+        assertThat(blocks("options", false).pageOptions())
+                .containsExactly(Map.of("name", "options", "exDefaults", List.of("Sdk.Api.Options.GetOptions")));
+        assertThat(blocks("options", true).pageOptions())
+                .containsExactly(Map.of("name", "options", "exDefaults", List.of()));
+    }
+
+    @Test
+    void theRequestContentTypeIsChosenOnlyAmongSeveral() {
+        decorate(Map.of("effectiveConsumes", "application/json"));
+        assertThat(blocks().contentTypeChoices()).isEmpty();
+        assertThat(blocks().fixedContentTypes()).containsExactly("application/json");
+        assertThat(blocks().contentTypeVariable()).isEmpty();
+        op.consumes = List.of(Map.of("mediaType", "application/json"), Map.of("mediaType", "text/plain"));
+        decided.put("hasMultipleConsumes", true);
+        assertThat(blocks().contentTypeChoices()).containsExactly(Map.of(
+                "defaultType", "application/json",
+                "exDeclared", List.of(
+                        Map.of("mediaType", "application/json", "raw", "application/json", "sep", ", "),
+                        Map.of("mediaType", "text/plain", "raw", "text/plain", "sep", ""))));
+        assertThat(blocks().fixedContentTypes()).isEmpty();
+        assertThat(blocks().contentTypeVariable()).isEqualTo("content_type");
+        assertThat(blocks().contentTypeKeys()).containsExactly(true);
+        assertThat(blocks().contentTypeSelections()).containsExactly(true);
+    }
+
+    @Test
+    void mediaRangesReplaceTheExactCheck() {
+        assertThat(blocks().exactContentTypes()).containsExactly(true);
+        assertThat(blocks().mediaRanges()).isEmpty();
+        decided.put("hasMediaRangeConsumes", true);
+        decided.put("mediaRangePrefixes", List.of(Map.of("prefix", "image/")));
+        assertThat(blocks().exactContentTypes()).isEmpty();
+        assertThat(blocks().mediaRanges())
+                .containsExactly(Map.of("exPrefixes", List.of(Map.of("prefix", "image/", "sep", ""))));
+    }
+
+    @Test
+    void anExampleKnowsItsDescriptionAndWhetherAnotherFollows() {
+        decided.put("operationExamples", List.of(Map.of("hasDescription", true), Map.of("hasDescription", false)));
+        final List<Map<String, Object>> rows = blocks().operationExamples();
+        assertThat(rows.get(0)).containsEntry("exDescriptions", List.of(true)).containsEntry("exBreaks", List.of(true));
+        assertThat(rows.get(1)).containsEntry("exDescriptions", List.of()).containsEntry("exBreaks", List.of());
+    }
+
+    @Test
+    void anErrorIsNamedAfterItsSchemaOrItsStatus() {
+        decided.put("errorResponses", List.of(
+                Map.of("status", "400", "hasSchema", true, "schemaClassName", "Bad", "schemaName", "Problem"),
+                Map.of("status", "404", "hasSchema", false, "statusClassName", "NotFoundException")));
+        assertThat(blocks().errorResponses()).containsExactly(
+                Map.of("status", "400", "className", "Bad", "exSchemaNames", List.of("Problem")),
+                Map.of("status", "404", "className", "NotFoundException", "exSchemaNames", List.of()));
+    }
+
+    @Test
+    void theErrorModulesAreTheResponsesWithASchema() {
+        assertThat(blocks().noErrorModules()).containsExactly(true);
+        assertThat(blocks().errorModules()).isEmpty();
+        decided.put("hasErrorSchemaResponses", true);
+        decided.put("errorSchemaResponses", List.of(Map.of("status", "400", "schemaClassName", "Bad", "isLast", true)));
+        assertThat(blocks().noErrorModules()).isEmpty();
+        assertThat(blocks().errorModules()).containsExactly(Map.of(
+                "exRows", List.of(Map.of("status", "400", "schemaClassName", "Bad", "sep", ""))));
+    }
+
+    @Test
+    void externalDocumentationIsWrittenAsOneLine() {
+        assertThat(blocks().externalDocs()).isEmpty();
+        op.externalDocs = new io.swagger.v3.oas.models.ExternalDocumentation().description("more").url("u");
+        assertThat(blocks().externalDocs()).containsExactly(Map.of("description", "<more>", "url", "u"));
+    }
+
+    @Test
+    void anOperationThatReturnsGuardsAgainstAnEmptyBody() {
+        assertThat(blocks().plainOkClauses()).containsExactly(true);
+        assertThat(blocks().emptyBodyClauses()).isEmpty();
+        assertThat(blocks().returnSpec()).isEqualTo("nil");
+        op.returnType = "Pet";
+        decided.put("returnType", "Pet");
+        assertThat(blocks().emptyBodyClauses()).containsExactly(true);
+        assertThat(blocks().plainOkClauses()).isEmpty();
+        assertThat(blocks().returnDoc()).isEqualTo("Pet");
+    }
+
+    @Test
+    void theReturnDescriptorIsNilOneTypeOrOnePerStatus() {
+        assertThat(blocks().noReturns()).containsExactly(true);
+        op.returnType = "Pet";
+        assertThat(blocks().noReturns()).isEmpty();
+        assertThat(blocks().singleReturns()).containsExactly("Pet");
+        decided.put("hasMultiple2xx", true);
+        decided.put("successResponses", List.of(Map.of("statusCode", "200", "returnType", "Pet", "isLast", true)));
+        assertThat(blocks().singleReturns()).isEmpty();
+        assertThat(blocks().multipleReturns()).containsExactly(Map.of("type", "Pet",
+                "responses", List.of(Map.of("code", "200", "type", "Pet", "sep", ""))));
+        decorate(Map.of("streamsAny", true));
+        assertThat(blocks().noReturns()).containsExactly(true);
+        assertThat(blocks().multipleReturns()).isEmpty();
+        assertThat(blocks().binaryStreams()).containsExactly(true);
+    }
+
+    @Test
+    void theCredentialIsChosenByTheOperationsSecurity() {
+        assertThat(blocks().clientAuths()).containsExactly(true);
+        assertThat(blocks().securedCalls()).isEmpty();
+        decided.put("securityNone", true);
+        assertThat(blocks().noAuths()).containsExactly(true);
+        assertThat(blocks().clientAuths()).isEmpty();
+        decided.put("hasSecuritySchemes", true);
+        decided.put("securitySchemeOrder", List.of(Map.of("schemeId", "a"), Map.of("schemeId", "b")));
+        assertThat(blocks().noAuths()).isEmpty();
+        assertThat(blocks().schemeAuths()).containsExactly(Map.of("exSchemes",
+                List.of(Map.of("schemeId", "a", "sep", ", "), Map.of("schemeId", "b", "sep", ""))));
+        assertThat(blocks().requirementAuths()).isEmpty();
+        decided.put("hasAllOfGroup", true);
+        decided.put("securityAlternatives", List.of(Map.of("schemeIds", List.of(Map.of("schemeId", "a")))));
+        assertThat(blocks().schemeAuths()).isEmpty();
+        assertThat(blocks().requirementAuths()).containsExactly(Map.of("exAlternatives",
+                List.of(Map.of("exSchemes", List.of(Map.of("schemeId", "a", "sep", "")), "sep", ""))));
+    }
+
+    private static CodegenParameter parameter(String name, boolean required) {
+        final CodegenParameter param = new CodegenParameter();
+        param.paramName = name;
+        param.required = required;
+        param.dataType = "String.t()";
+        return param;
+    }
+
+    @Test
+    void onlyRequiredParametersAreGuardedInTheOrderTheyAreSent() {
+        final CodegenParameter path = parameter("id", true);
+        path.isPathParam = true;
+        path.isString = true;
+        final CodegenParameter body = parameter("pet", true);
+        body.isBodyParam = true;
+        final CodegenParameter query = parameter("q", true);
+        query.isQueryParam = true;
+        op.pathParams = List.of(path);
+        op.bodyParam = body;
+        op.queryParams = List.of(query);
+        op.headerParams = List.of(parameter("h", false));
+        final List<ElixirOperationBlocks.Guard> guards = blocks().guards();
+        assertThat(guards).extracting(ElixirOperationBlocks.Guard::name).containsExactly("id", "pet", "q");
+        assertThat(guards.get(0).exArguments()).containsExactly(true);
+        assertThat(guards.get(0).exEmptyArguments()).containsExactly(true);
+        assertThat(guards.get(1).exArguments()).containsExactly(true);
+        assertThat(guards.get(1).exEmptyArguments()).isEmpty();
+        assertThat(guards.get(2).exOptions()).containsExactly(true);
+        assertThat(guards.get(2).exQueryComments()).containsExactly(true);
+        assertThat(guards.get(2).classname()).isEqualTo("PetApi");
+    }
+
+    @Test
+    void aRequiredNullableQueryParameterMayHoldNil() {
+        final CodegenParameter query = parameter("q", true);
+        query.isQueryParam = true;
+        query.isNullable = true;
+        query.vendorExtensions.put("decided", DecidedParameter.of(query, "String.t()", "Q", false));
+        op.queryParams = List.of(query);
+        assertThat(blocks().guards().get(0).exValueChecks())
+                .isEqualTo(((DecidedParameter) query.vendorExtensions.get("decided")).queryRequiredNullable()
+                        ? List.of() : List.of(true));
+    }
+
+    @Test
+    void theBodyStatementFollowsTheKindOfBody() {
+        assertThat(blocks().noBodies()).containsExactly(true);
+        assertThat(blocks().reusableBodies()).containsExactly(true);
+        final CodegenParameter body = parameter("pet", true);
+        op.bodyParam = body;
+        assertThat(blocks().plainBodies()).containsExactly(body);
+        assertThat(blocks().singleUseBodies()).containsExactly(body);
+        assertThat(blocks().hasBody()).isEqualTo("true");
+        assertThat(blocks().bodyParameters()).containsExactly(body);
+        body.isModel = true;
+        assertThat(blocks().modelBodies()).containsExactly(body);
+        assertThat(blocks().plainBodies()).isEmpty();
+        body.isBinary = true;
+        assertThat(blocks().binaryBodies()).containsExactly(body);
+        assertThat(blocks().modelBodies()).isEmpty();
+    }
+
+    @Test
+    void producedMediaTypesAreSeparated() {
+        op.produces = List.of(Map.of("mediaType", "a/b"), Map.of("mediaType", "c/d"));
+        assertThat(blocks().produces()).containsExactly(
+                Map.of("mediaType", "a/b", "sep", ", "), Map.of("mediaType", "c/d", "sep", ""));
+    }
+
+    @Test
+    void pagingPropertiesAreReadFromTheDecorators() {
+        decorate(Map.of("pagination", Map.of("hasMorePropertyName", "more", "itemsPropertyName", "data")));
+        assertThat(blocks().noHasMoreProperty()).containsExactly(true);
+        assertThat(blocks().hasMoreProperties()).isEmpty();
+        assertThat(blocks().itemsProperties()).containsExactly("data");
+        assertThat(blocks().itemsFromBody()).isEmpty();
+    }
+
+    @Test
+    void aStreamDecodesItsItemsOnlyWhenTheyAreTyped() {
+        decorate(Map.of("streamItem", "Pet"));
+        assertThat(blocks().untypedItems()).containsExactly(true);
+        assertThat(blocks().typedItems()).isEmpty();
+        decided.put("streamTyped", true);
+        assertThat(blocks().typedItems()).containsExactly("Pet");
+        assertThat(blocks().untypedItems()).isEmpty();
+    }
+
+    @Test
+    void theSseTerminatorComesFromTheGeneratorOptions() {
+        assertThat(blocks().noTerminator()).containsExactly(true);
+        assertThat(blocks().terminators()).isEmpty();
+        properties.put("hasSseTerminator", true);
+        properties.put("sseTerminator", "[DONE]");
+        assertThat(blocks().terminators()).containsExactly("[DONE]");
+        assertThat(blocks().noTerminator()).isEmpty();
+    }
+}
