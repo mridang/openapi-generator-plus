@@ -2,9 +2,9 @@
 
 from typing import Optional, cast
 
-{{^decided.rowApiParent}}
+{{^parentIsApi}}
 from {{packageName}}.errors.{{parentFilename}} import {{parentClassName}}
-{{/decided.rowApiParent}}
+{{/parentIsApi}}
 from {{packageName}}.api_http_response import ResponseHeaders
 from {{packageName}}.errors import ApiException
 from {{packageName}}.errors.serialization_exception import SerializationException
@@ -13,13 +13,13 @@ from {{packageName}}.models.{{schemaFilename}} import {{schemaName}}
 
 class {{className}}({{parentClassName}}):
     """Exception for a response whose body is a ``{{schemaName}}``, declared under HTTP
-    {{#decided.rowStatuses}}{{.}}{{^-last}}, {{/-last}}{{/decided.rowStatuses}}."""
+    {{#statuses}}{{.}}{{^-last}}, {{/-last}}{{/statuses}}."""
 
     def __init__(
         self,
-{{#decided.rowFamilyParent}}
+{{#parentIsFamily}}
         status_code: int,
-{{/decided.rowFamilyParent}}
+{{/parentIsFamily}}
         message: Optional[str] = None,
         response_headers: Optional[ResponseHeaders] = None,
         response_body: Optional[str] = None,
@@ -29,9 +29,9 @@ class {{className}}({{parentClassName}}):
         request_path: Optional[str] = None,
     ) -> None:
         super().__init__(
-{{#decided.rowFamilyParent}}
+{{#parentIsFamily}}
             status_code=status_code,
-{{/decided.rowFamilyParent}}
+{{/parentIsFamily}}
             message=message,
             response_headers=response_headers,
             response_body=response_body,
@@ -71,9 +71,9 @@ class {{className}}({{parentClassName}}):
                 status_code, headers, body, request_method, request_path, error
             )
         return {{className}}(
-{{#decided.rowFamilyParent}}
+{{#parentIsFamily}}
             status_code=status_code,
-{{/decided.rowFamilyParent}}
+{{/parentIsFamily}}
             message=status.message,
             response_headers=status.response_headers,
             response_body=body,

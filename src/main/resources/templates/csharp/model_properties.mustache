@@ -7,9 +7,9 @@
 {{#example}}
     /// <example>{{#lambda.escapeXml}}{{{.}}}{{/lambda.escapeXml}}</example>
 {{/example}}
-{{#vendorExtensions.decided.namedExamples}}
+{{#vendorExtensions.pluralExamples}}
     /// <example>{{#lambda.escapeXml}}{{{summary}}}: {{{value}}}{{/lambda.escapeXml}}</example>
-{{/vendorExtensions.decided.namedExamples}}
+{{/vendorExtensions.pluralExamples}}
 {{#readOnly}}
     /// <remarks>This property is read-only.</remarks>
 {{/readOnly}}
@@ -42,9 +42,9 @@
 {{/nullable}}
 {{/required}}
 {{^required}}
-{{#vendorExtensions.decided.writtenWhenAbsent}}
+{{#vendorExtensions.writesNull}}
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
-{{/vendorExtensions.decided.writtenWhenAbsent}}
+{{/vendorExtensions.writesNull}}
 {{/required}}
     [JsonPropertyName("{{{vendorExtensions.wireLiteral}}}")]
 {{#guarded}}
@@ -57,7 +57,7 @@
     private readonly {{{typeText}}} _{{camelName}} = null!;
 {{/guarded}}
 {{^guarded}}
-    public {{#required}}required {{/required}}{{{typeText}}} {{name}} { get; init; }{{^required}}{{#vendorExtensions.decided.siblingEnumDefault}} = global::{{packageName}}.Models.{{vendorExtensions.siblingDefaultEnumType}}.{{vendorExtensions.siblingDefaultEnumVar}};{{/vendorExtensions.decided.siblingEnumDefault}}{{/required}}
+    public {{#required}}required {{/required}}{{{typeText}}} {{name}} { get; init; }{{^required}}{{#vendorExtensions.siblingDefaultIsEnum}} = global::{{packageName}}.Models.{{vendorExtensions.siblingDefaultEnumType}}.{{vendorExtensions.siblingDefaultEnumVar}};{{/vendorExtensions.siblingDefaultIsEnum}}{{/required}}
 {{/guarded}}
 {{/defaultText}}
 {{^-last}}

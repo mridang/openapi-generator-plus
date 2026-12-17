@@ -279,4 +279,14 @@ class DecidedParameterTest {
                 () -> org.junit.jupiter.api.Assertions.assertTrue(
                         DecidedParameter.of(list, null, "Expand", false).valueList()));
     }
+
+    @Test
+    void theDescriptionOfADocstringIsOneLineWithItsStarsEscaped() {
+        CodegenParameter param = query();
+        param.description = "a *b*\nc";
+        assertEquals("a \\\\*b\\\\* c", decide(param)
+                .withDocText(new io.github.mridang.codegen.generators.model.DocText(
+                        io.github.mridang.codegen.generators.python.PythonModelDescriptor.DESCRIPTOR))
+                .paramDocstringLine());
+    }
 }

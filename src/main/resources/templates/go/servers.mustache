@@ -21,19 +21,19 @@ import "fmt"
 //		Server({{packageName}}.Server1, map[string]string{"environment": "staging"})
 var (
 {{#decided.clientServerConfigs}}
-	/* Server{{serverIndex}} is the server configuration for: {{{decided.rowUrlBlockComment}}}{{#decided.rowServerDescription}}
-	 * {{{decided.rowDescriptionBlockComment}}}{{/decided.rowServerDescription}} */
+	/* Server{{serverIndex}} is the server configuration for: {{{decided.rowUrlBlockComment}}}{{#serverDescription}}
+	 * {{{decided.rowDescriptionBlockComment}}}{{/serverDescription}} */
 	Server{{serverIndex}} = NewNamedServerConfiguration(
-		"{{#decided.rowServerName}}{{#lambda.goStringLiteral}}{{{serverName}}}{{/lambda.goStringLiteral}}{{/decided.rowServerName}}",
-		"{{#lambda.goStringLiteral}}{{{serverUrl}}}{{/lambda.goStringLiteral}}",
-		"{{#decided.rowServerDescription}}{{#lambda.goStringLiteral}}{{{serverDescription}}}{{/lambda.goStringLiteral}}{{/decided.rowServerDescription}}",
-		{{#decided.rowVariables}}map[string]ServerVariable{
-{{#serverVariables}}			"{{#lambda.goStringLiteral}}{{{varName}}}{{/lambda.goStringLiteral}}": NewServerVariable(
-				"{{#lambda.goStringLiteral}}{{{varDefault}}}{{/lambda.goStringLiteral}}",
-				"{{#decided.rowVarDescription}}{{#lambda.goStringLiteral}}{{{varDescription}}}{{/lambda.goStringLiteral}}{{/decided.rowVarDescription}}",
-				{{#decided.rowEnumerated}}[]string{ {{#decided.rowVarValues}}"{{#lambda.goStringLiteral}}{{{.}}}{{/lambda.goStringLiteral}}"{{^-last}}, {{/-last}}{{/decided.rowVarValues}} }{{/decided.rowEnumerated}}{{^decided.rowEnumerated}}nil{{/decided.rowEnumerated}},
+		"{{#serverName}}{{#goStringLiteral}}{{{serverName}}}{{/goStringLiteral}}{{/serverName}}",
+		"{{#goStringLiteral}}{{{serverUrl}}}{{/goStringLiteral}}",
+		"{{#serverDescription}}{{#goStringLiteral}}{{{serverDescription}}}{{/goStringLiteral}}{{/serverDescription}}",
+		{{#hasVariables}}map[string]ServerVariable{
+{{#serverVariables}}			"{{#goStringLiteral}}{{{varName}}}{{/goStringLiteral}}": NewServerVariable(
+				"{{#goStringLiteral}}{{{varDefault}}}{{/goStringLiteral}}",
+				"{{#varDescription}}{{#goStringLiteral}}{{{varDescription}}}{{/goStringLiteral}}{{/varDescription}}",
+				{{#hasEnumValues}}[]string{ {{#varEnumValues}}"{{#goStringLiteral}}{{{.}}}{{/goStringLiteral}}"{{^-last}}, {{/-last}}{{/varEnumValues}} }{{/hasEnumValues}}{{^hasEnumValues}}nil{{/hasEnumValues}},
 			),
-{{/serverVariables}}		}{{/decided.rowVariables}}{{^decided.rowVariables}}map[string]ServerVariable{}{{/decided.rowVariables}},
+{{/serverVariables}}		}{{/hasVariables}}{{^hasVariables}}map[string]ServerVariable{}{{/hasVariables}},
 	)
 
 {{/decided.clientServerConfigs}}

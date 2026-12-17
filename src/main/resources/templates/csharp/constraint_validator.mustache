@@ -47,13 +47,13 @@ internal static class ConstraintValidator
         {
             return;
         }
-{{#decided.clientConstraintModels}}
+{{#constraintModels}}
         if (value is global::{{packageName}}.Models.{{classname}} {{vendorExtensions.decided.variableName}}Model && value.GetType() == typeof(global::{{packageName}}.Models.{{classname}}))
         {
             Validate{{classname}}({{vendorExtensions.decided.variableName}}Model, prefix);
             return;
         }
-{{/decided.clientConstraintModels}}
+{{/constraintModels}}
     }
 
     internal static void ValidateItems<T>(IEnumerable<T>? items, string prefix, string name)
@@ -69,23 +69,23 @@ internal static class ConstraintValidator
             index++;
         }
     }
-{{#decided.clientConstraintModels}}
+{{#constraintModels}}
 
     private static void Validate{{classname}}(global::{{packageName}}.Models.{{classname}} model, string prefix)
     {
-{{#vendorExtensions.decided.constrainedProperties}}
-{{#decided.rowChecks}}
+{{#vendorExtensions.constraintProps}}
+{{#checks}}
         {{{checkOpen}}}model.{{name}}, {{{checkOperand}}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.stringLiteral}}{{{message}}}{{/lambda.stringLiteral}}");
-{{/decided.rowChecks}}
-{{#decided.rowNestsModel}}
+{{/checks}}
+{{#hasNestedModel}}
         ValidateModel(model.{{name}}, prefix + "{{{vendorExtensions.wireLiteral}}}.");
-{{/decided.rowNestsModel}}
-{{#decided.rowNestsItems}}
+{{/hasNestedModel}}
+{{#hasNestedItemsModel}}
         ValidateItems(model.{{name}}, prefix, "{{{vendorExtensions.wireLiteral}}}");
-{{/decided.rowNestsItems}}
-{{/vendorExtensions.decided.constrainedProperties}}
+{{/hasNestedItemsModel}}
+{{/vendorExtensions.constraintProps}}
     }
-{{/decided.clientConstraintModels}}
+{{/constraintModels}}
 
     private static ArgumentException Refused(string prefix, string name, string message)
     {

@@ -1,7 +1,7 @@
 #nullable enable
-{{#decided.clientImportsModels}}
+{{#hasModelImports}}
 using {{packageName}}.Models;
-{{/decided.clientImportsModels}}
+{{/hasModelImports}}
 
 namespace {{packageName}}.Api.Options;
 
@@ -15,9 +15,9 @@ public sealed class {{className}}
 {{#description}}
     /// <summary>{{#lambda.escapeXml}}{{{.}}}{{/lambda.escapeXml}}</summary>
 {{/description}}
-{{#decided.rowPluralExamples}}
+{{#pluralExamples}}
     /// <example>{{#lambda.escapeXml}}{{{summary}}}: {{{value}}}{{/lambda.escapeXml}}</example>
-{{/decided.rowPluralExamples}}
+{{/pluralExamples}}
 {{#deprecated}}
     {{! FORCED: a doc-only <remarks> note, NOT the [Obsolete] attribute. The
         generated PetApi reads this field internally to build the request, and
@@ -30,15 +30,15 @@ public sealed class {{className}}
         (Go/Python/Ruby/Elixir). See AGENTS.md. }}
     /// <remarks>This parameter is deprecated.</remarks>
 {{/deprecated}}
-    public required {{{dataType}}}{{#decided.rowRequiredNullable}}?{{/decided.rowRequiredNullable}} {{pascalParamName}} { get; init; }
+    public required {{{dataType}}}{{#requiredNullable}}?{{/requiredNullable}} {{pascalParamName}} { get; init; }
 {{/required}}
 {{^required}}
 {{#description}}
     /// <summary>{{#lambda.escapeXml}}{{{.}}}{{/lambda.escapeXml}}</summary>
 {{/description}}
-{{#decided.rowPluralExamples}}
+{{#pluralExamples}}
     /// <example>{{#lambda.escapeXml}}{{{summary}}}: {{{value}}}{{/lambda.escapeXml}}</example>
-{{/decided.rowPluralExamples}}
+{{/pluralExamples}}
 {{#deprecated}}
     {{! FORCED: a doc-only <remarks> note, NOT the [Obsolete] attribute. The
         generated PetApi reads this field internally to build the request, and
@@ -88,7 +88,7 @@ public sealed class {{className}}
     /// and complete percent-encodings.
     /// </summary>
     public string? RawQuery { get; init; }
-{{#decided.clientCopies}}
+{{#hasCopy}}
 
     /// <summary>
     /// Returns a copy of these options that starts at another cursor: the same value for every
@@ -101,7 +101,7 @@ public sealed class {{className}}
         return new {{className}}
         {
 {{#params}}
-            {{pascalParamName}} = {{#decided.rowCursor}}cursor{{/decided.rowCursor}}{{^decided.rowCursor}}this.{{pascalParamName}}{{/decided.rowCursor}},
+            {{pascalParamName}} = {{#isCursor}}cursor{{/isCursor}}{{^isCursor}}this.{{pascalParamName}}{{/isCursor}},
 {{/params}}
             Timeout = this.Timeout,
             Headers = this.Headers,
@@ -109,5 +109,5 @@ public sealed class {{className}}
             RawQuery = this.RawQuery,
         };
     }
-{{/decided.clientCopies}}
+{{/hasCopy}}
 }

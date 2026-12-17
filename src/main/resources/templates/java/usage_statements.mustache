@@ -3,13 +3,13 @@ String token = System.getenv("{{envTokenVariable}}");
 {{#decided.clientHasExampleOperation}}
 try ({{clientClassName}} client = {{clientClassName}}.withToken(host, token)) {
 {{#decided.clientExampleOperation}}
-{{#vendorExtensions.decidedCall.callReturns}}
+{{#returnType}}
     var result = client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{operationId}}();
     System.out.println(result);
-{{/vendorExtensions.decidedCall.callReturns}}
-{{^vendorExtensions.decidedCall.callReturns}}
+{{/returnType}}
+{{^returnType}}
     client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{operationId}}();
-{{/vendorExtensions.decidedCall.callReturns}}
+{{/returnType}}
 {{/decided.clientExampleOperation}}
 }
 {{/decided.clientHasExampleOperation}}

@@ -1,12 +1,12 @@
 {{#pathParams}}
-     * @param {{paramName}} {{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.decided.paramRetired}} (deprecated){{/vendorExtensions.decided.paramRetired}}
-{{#vendorExtensions.decided.namedExamples}}
-     *     Example — {{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}: {{#lambda.javadocCode}}{{{value}}}{{/lambda.javadocCode}}
-{{/vendorExtensions.decided.namedExamples}}
+     * @param {{paramName}} {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+{{#vendorExtensions.pluralExamples}}
+     *     Example — {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}: {{#lambda.javadocCode}}{{{value}}}{{/lambda.javadocCode}}
+{{/vendorExtensions.pluralExamples}}
 {{/pathParams}}
 {{#vendorExtensions.decidedCall.callBody}}
-     * @param {{paramName}} {{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.decided.paramRetired}} (deprecated){{/vendorExtensions.decided.paramRetired}}
-{{#vendorExtensions.decided.namedExamples}}
-     *     Example — {{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}: {{#lambda.javadocCode}}{{{value}}}{{/lambda.javadocCode}}
-{{/vendorExtensions.decided.namedExamples}}
+     * @param {{paramName}} {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+{{#vendorExtensions.pluralExamples}}
+     *     Example — {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}: {{#lambda.javadocCode}}{{{value}}}{{/lambda.javadocCode}}
+{{/vendorExtensions.pluralExamples}}
 {{/vendorExtensions.decidedCall.callBody}}

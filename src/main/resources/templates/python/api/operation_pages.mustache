@@ -36,10 +36,10 @@
 {{/vendorExtensions.decidedCall.callPagination.isBody}}
 
 {{#pathParams}}
-        :param {{paramName}}: {{{vendorExtensions.decided.paramDocstringLine}}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.decided.paramRetired}} (deprecated){{/vendorExtensions.decided.paramRetired}}
+        :param {{paramName}}: {{{vendorExtensions.decided.paramDocstringLine}}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{/pathParams}}
 {{#vendorExtensions.decidedCall.callBody}}
-        :param {{paramName}}: {{{vendorExtensions.decided.paramDocstringLine}}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.decided.paramRetired}} (deprecated){{/vendorExtensions.decided.paramRetired}}
+        :param {{paramName}}: {{{vendorExtensions.decided.paramDocstringLine}}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{/vendorExtensions.decidedCall.callBody}}
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget, repeated on every page
         :return: the paginator over the items

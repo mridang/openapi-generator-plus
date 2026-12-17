@@ -255,6 +255,19 @@ public final class DocText {
      * @return the comment body, without the marker of the first line
      */
     public String comment(@Nullable String text, String prefix) {
+        return comment(text, prefix, descriptor.docLineEscape());
+    }
+
+    /**
+     * Free prose as the body of a comment with an explicit continuation prefix and escaping, for a
+     * comment that is not the language's doc comment and so has other hazards.
+     *
+     * @param text the raw description, or {@code null}
+     * @param prefix the marker written before every line after the first
+     * @param escape what the comment escapes in one line
+     * @return the comment body, without the marker of the first line
+     */
+    public String comment(@Nullable String text, String prefix, Escape escape) {
         if (text == null) {
             return "";
         }
@@ -262,7 +275,7 @@ public final class DocText {
         String[] lines = prose.split("\n", -1);
         StringBuilder out = new StringBuilder(prose.length() + lines.length * prefix.length());
         for (int i = 0; i < lines.length; i++) {
-            String line = escapeLine(lines[i].stripTrailing());
+            String line = escape.apply(lines[i].stripTrailing());
             if (i > 0) {
                 out.append('\n');
                 out.append(line.isEmpty() ? prefix.stripTrailing() : prefix + line);

@@ -25,28 +25,28 @@ class {{className}}:
     may hold only URL query characters and complete percent-encodings.
     """
 
-{{#decided.clientRequiredFields}}
-{{#decided.rowPluralExamples}}
+{{#requiredParams}}
+{{#vendorExtensions.pluralExamples}}
     # Example for `{{{paramName}}}`: {{{summary}}}
     # {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
     # >>> {{{value}}}
-{{/decided.rowPluralExamples}}
+{{/vendorExtensions.pluralExamples}}
 {{#deprecated}}
     # .. deprecated:: This parameter is deprecated.
 {{/deprecated}}
     {{paramName}}: {{#vendorExtensions.decided.queryRequiredNullable}}Optional[{{dataType}}]{{/vendorExtensions.decided.queryRequiredNullable}}{{^vendorExtensions.decided.queryRequiredNullable}}{{dataType}}{{/vendorExtensions.decided.queryRequiredNullable}}
-{{/decided.clientRequiredFields}}
-{{#decided.clientOptionalFields}}
-{{#decided.rowPluralExamples}}
+{{/requiredParams}}
+{{#optionalParams}}
+{{#vendorExtensions.pluralExamples}}
     # Example for `{{{paramName}}}`: {{{summary}}}
     # {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
     # >>> {{{value}}}
-{{/decided.rowPluralExamples}}
+{{/vendorExtensions.pluralExamples}}
 {{#deprecated}}
     # .. deprecated:: This parameter is deprecated.
 {{/deprecated}}
     {{paramName}}: Optional[{{dataType}}] = None
-{{/decided.clientOptionalFields}}
+{{/optionalParams}}
     timeout: Optional[int] = None
     headers: Optional[Mapping[str, str]] = None
     max_retries: Optional[int] = None

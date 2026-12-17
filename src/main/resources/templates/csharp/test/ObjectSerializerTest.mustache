@@ -12,7 +12,7 @@ namespace Test;
 
 public static class ObjectSerializerTest
 {
-{{#decided.clientTupleTypes}}
+{{#tupleTypes}}
     public class {{typeName}}TupleTests
     {
         [Fact(DisplayName = "a {{typeName}} tuple round-trips through a JSON array of its elements in index order")]
@@ -38,7 +38,7 @@ public static class ObjectSerializerTest
         }
     }
 
-{{/decided.clientTupleTypes}}
+{{/tupleTypes}}
     public class StringifyTests
     {
         [Fact(DisplayName = "models whose decimal fields are numerically equal compare equal whatever their trailing zeros")]
@@ -4672,9 +4672,9 @@ public static class ObjectSerializerTest
 
         private static readonly string[] RoundTripSchemas =
         [
-{{#decided.clientRoundTripSchemaChunks}}
+{{#roundTripSchemaChunks}}
             "{{{chunk}}}",
-{{/decided.clientRoundTripSchemaChunks}}
+{{/roundTripSchemaChunks}}
         ];
 
         private readonly ObjectSerializer _serializer = new();
@@ -4710,9 +4710,9 @@ public static class ObjectSerializerTest
                 Convert.FromBase64String(string.Concat(RoundTripSchemas)));
             var models = new List<(string Name, Func<string, object?> Decode)>
             {
-{{#decided.clientRoundTripModels}}
+{{#roundTripModels}}
                 ("{{classname}}", json => _serializer.Deserialize<global::{{packageName}}.Models.{{classname}}>(json)),
-{{/decided.clientRoundTripModels}}
+{{/roundTripModels}}
             };
             foreach (var (name, decode) in models)
             {

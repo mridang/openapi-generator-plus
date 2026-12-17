@@ -36,9 +36,9 @@ import com.fasterxml.jackson.databind.type.LogicalType;
 import com.fasterxml.jackson.databind.util.StdDateFormat;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.fasterxml.jackson.datatype.jsr310.deser.InstantDeserializer;
-{{#decided.clientNullableWrappers}}
+{{#openApiNullable}}
 import org.openapitools.jackson.nullable.JsonNullableModule;
-{{/decided.clientNullableWrappers}}
+{{/openApiNullable}}
 import java.io.IOException;
 import java.lang.reflect.Type;
 import java.time.Duration;
@@ -582,9 +582,9 @@ public final class ObjectSerializer {
                 /* A null element in an array or map of models fails the decode
                    instead of reaching the caller as a null entry. */
                 .addModule(nullModelElementModule())
-                {{#decided.clientNullableWrappers}}
+                {{#openApiNullable}}
                 .addModule(new JsonNullableModule())
-                {{/decided.clientNullableWrappers}}
+                {{/openApiNullable}}
                 .defaultDateFormat(new StdDateFormat().withColonInTimeZone(true))
                 .build();
     }

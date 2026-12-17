@@ -1841,7 +1841,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (metadataUrl != null) {
             ctx.put("oauth2MetadataUrl", metadataUrl);
         }
-        ctx.put("decided", DecidedClient.scheme(additionalProperties, ctx, spec, List.of()));
         return ctx;
     }
 
@@ -6014,9 +6013,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         d.putAll(decidedErrors.add(op));
         final List<Map<String, Object>> schemas = decidedErrors.schemas();
-        DecidedClient.decideRows(additionalProperties, d.get("errorResponses"));
-        DecidedClient.decideRows(additionalProperties, d.get("errorSchemaResponses"));
-        DecidedClient.decideRows(additionalProperties, schemas);
         additionalProperties.put("errorSchemas", schemas);
         additionalProperties.put("hasErrorSchemas", !schemas.isEmpty());
     }
@@ -6200,7 +6196,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         types -> successVariantNames(op, types))
                 .writeTo(d, op.returnType);
         completeSuccessResponses(d);
-        DecidedClient.decideRows(additionalProperties, d.get("successResponses"));
 
         // Streaming (#114): which stream method, if any, the operation gets.
         populateStreamDecorators(op, d);
@@ -8498,7 +8493,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         opDecorator.put("securitySchemeOrder", schemeOrder);
         opDecorator.put("hasSecuritySchemes", !schemeOrder.isEmpty());
         final List<Map<String, Object>> alternatives = securityRequirements.securityAlternatives(operation, openAPI);
-        DecidedClient.decideRows(additionalProperties, alternatives);
         opDecorator.put("securityAlternatives", alternatives);
         opDecorator.put("hasSecurityAlternatives", !alternatives.isEmpty());
         // #271: the OAuth scopes each accepted scheme requires, for the doc comments and the README.
@@ -8841,7 +8835,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         DocExamples.captureForParameters(optionsParams);
         final DecidedOptions options =
                 DecidedOptions.of(op, optionsParams, className, AbstractBetterCodegen::isRequiredNullableQuery);
-        DecidedClient.decideRows(additionalProperties, options.rows());
         if (!completeOptions(options)) {
             return null;
         }
@@ -9905,41 +9898,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return modelDescriptor().stringLiteral(pattern);
     }
 
-    /** Gives the decided view of every validated model the properties its validator reads. */
-    private void noteConstraints(final List<CodegenModel> constraintModels) {
-        for (final CodegenModel model : constraintModels) {
-            @SuppressWarnings("unchecked")
-            final List<Map<String, Object>> props =
-                    (List<Map<String, Object>>) Objects.requireNonNull(model.vendorExtensions.get("constraintProps"));
-            DecidedClient.decideRows(additionalProperties, props);
-            final Object view = model.vendorExtensions.get("decided");
-            if (view instanceof DecidedModel) {
-                ((DecidedModel) view).noteConstraints(props);
-            }
-        }
-    }
-
-    /** Gives the decided field of every property the named examples that document it. */
-    private static void noteFieldExamples(final Map<String, ModelsMap> models) {
+    /** Gives the decided view of every model what only the processed model states. */
+    private static void noteModels(final Map<String, ModelsMap> models) {
         for (final ModelsMap modelsMap : models.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final CodegenModel model = modelMap.getModel();
                 if (model.vendorExtensions.get("decided") instanceof DecidedModel) {
                     ((DecidedModel) model.vendorExtensions.get("decided")).noteModel(model);
-                }
-                for (final List<CodegenProperty> props :
-                        Arrays.asList(model.vars, model.allVars, model.requiredVars, model.optionalVars)) {
-                    if (props == null) {
-                        continue;
-                    }
-                    for (final CodegenProperty prop : props) {
-                        final Object view = prop.vendorExtensions.get("decided");
-                        if (view instanceof DecidedModel.Field) {
-                            ((DecidedModel.Field) view).noteExamples(prop.vendorExtensions.get("pluralExamples"));
-                            ((DecidedModel.Field) view).noteInlineEnum(prop.vendorExtensions.get("decidedEnum"));
-                            ((DecidedModel.Field) view).noteProperty(prop);
-                        }
-                    }
                 }
             }
         }
@@ -10126,9 +10091,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 "constraintModelsBySubtype", ConstraintChecks.bySubtypeFirst(constraintModels));
         additionalProperties.put("hasConstraintModels", !constraintModels.isEmpty());
         SpelledDefaults.overlay(result, modelDescriptor(), this::expandModelLayout);
-        noteFieldExamples(result);
+        noteModels(result);
         ConstraintChecks.spell(constraintModels, constraintCheckSyntax(), this::constraintPatternLiteral);
-        noteConstraints(constraintModels);
         final ModelDescriptor unionDescriptor = modelDescriptor();
         if (unionDescriptor.parentForm() == ModelDescriptor.ParentForm.UNION) {
             for (final ModelsMap modelsMap : result.values()) {
@@ -10190,9 +10154,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 }
                 final ImportPlanner.Plan plan = planModelImports((DecidedModel) view);
                 model.vendorExtensions.put("importLines", plan.lines());
-                if (model.vendorExtensions.get("decided") instanceof DecidedModel) {
-                    ((DecidedModel) model.vendorExtensions.get("decided")).noteHeaderImports(plan.lines());
-                }
                 model.vendorExtensions.put("hasImportLines", !plan.lines().isEmpty());
                 model.vendorExtensions.put("libraryImportLines", plan.libraryLines());
                 model.vendorExtensions.put("hasLibraryImportLines", !plan.libraryLines().isEmpty());

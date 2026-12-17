@@ -2750,8 +2750,10 @@ class AbstractBetterCodegenTest {
                 () -> assertEquals("done", examples.get(2).get("value")),
                 () -> assertEquals("3", headers.get(0).example()),
                 () -> assertEquals("i1", param.get(0).get("value")),
-                () -> assertEquals(List.of(Map.of("name", "x-audience", "value", "internal")),
-                        deco.get("exposedExtensions")));
+                () -> assertEquals(List.of("x-audience=internal"),
+                        Objects.requireNonNull((List<Map<String, Object>>) deco.get("exposedExtensions")).stream()
+                                .map(row -> row.get("name") + "=" + row.get("value"))
+                                .collect(Collectors.toList())));
     }
 
     @Test
@@ -3064,7 +3066,7 @@ class AbstractBetterCodegenTest {
             Set.of(
                     "docComment", "singleLine", "pyDocstring", "doubleQuotedBody", "rubyQuoted",
                     "quotedLiteral", "tsComment", "rubyComment", "dartDocLines", "goLineComment",
-                    "goBlockComment", "escapeXml", "elixirComment",
+                    "goBlockComment", "escapeXml", "elixirComment", "javadocDescription",
                     "phpdocDescription", "kdoc", "kotlinString", "kotlinDollar", "kotlinChunked",
                     "javaString", "stringLiteral", "tsString", "dartString", "rustString",
                     "swiftString", "phpSingleQuoted", "elixirString", "goStringLiteral",

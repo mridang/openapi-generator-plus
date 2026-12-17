@@ -16,31 +16,31 @@ import (
 )
 
 {{#params}}
-{{#decided.rowEnumTypeName}}
+{{#enumTypeName}}
 // {{enumTypeName}} is the typed enum of the {{name}} parameter of {{operationId}}.
 type {{enumTypeName}} {{enumBase}}
 
 const (
-{{#decided.rowEnumMembers}}
-{{#decided.rowEnumDescription}}
+{{#enumValues}}
+{{#enumDescription}}
 	// {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
-{{/decided.rowEnumDescription}}
+{{/enumDescription}}
 	{{constName}} {{enumTypeName}} = {{{literal}}}
-{{/decided.rowEnumMembers}}
+{{/enumValues}}
 )
 
 // String returns the declared wire value of the enum, so a value passed as a
 // pointer still reaches the wire as its declared value.
 func (v {{enumTypeName}}) String() string {
-{{#decided.rowStringEnum}}
+{{#isStringEnum}}
 	return string(v)
-{{/decided.rowStringEnum}}
-{{^decided.rowStringEnum}}
+{{/isStringEnum}}
+{{^isStringEnum}}
 	return strconv.FormatInt(int64(v), 10)
-{{/decided.rowStringEnum}}
+{{/isStringEnum}}
 }
 
-{{/decided.rowEnumTypeName}}
+{{/enumTypeName}}
 {{/params}}
 // {{className}} carries the parameters for the {{operationId}} operation.
 type {{className}} struct {
@@ -55,15 +55,15 @@ type {{className}} struct {
 	// Deprecated: This parameter is deprecated.
 {{/deprecated}}
 {{#required}}
-	{{name}} {{#decided.rowRequiredNullable}}*{{/decided.rowRequiredNullable}}{{{dataType}}}
+	{{name}} {{#requiredNullable}}*{{/requiredNullable}}{{{dataType}}}
 {{/required}}
 {{^required}}
-{{#decided.rowReader}}
+{{#isReader}}
 	{{name}} {{{dataType}}}
-{{/decided.rowReader}}
-{{^decided.rowReader}}
+{{/isReader}}
+{{^isReader}}
 	{{name}} *{{{dataType}}}
-{{/decided.rowReader}}
+{{/isReader}}
 {{/required}}
 {{/params}}
 }

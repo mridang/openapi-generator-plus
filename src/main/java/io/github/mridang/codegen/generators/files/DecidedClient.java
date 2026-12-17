@@ -1,17 +1,13 @@
 package io.github.mridang.codegen.generators.files;
 
-import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.DocText;
 import io.swagger.v3.oas.models.ExternalDocumentation;
 import org.openapitools.codegen.CodegenModel;
-import io.github.mridang.codegen.generators.auth.SchemeKind;
 import java.util.AbstractMap;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -347,137 +343,6 @@ public class DecidedClient {
     return data.get("hasInfoBlock");
   }
 
-  /** Whether any security scheme takes a bearer token. */
-  public boolean clientBearerAuth() {
-    return Boolean.TRUE.equals(data.get("hasBearerAuth"));
-  }
-
-  /** Whether any security scheme gets its token from an OAuth2 or OpenID Connect provider. */
-  public boolean clientTokenSchemes() {
-    return Boolean.TRUE.equals(data.get("hasAnyOAuth2"))
-        || Boolean.TRUE.equals(data.get("hasOpenIdConnect"));
-  }
-
-  /** Whether an operation of the file being rendered is sent without authentication. */
-  public boolean clientAnonymousOperations() {
-    return Boolean.TRUE.equals(data.get("hasAnySecurityNoneOp"));
-  }
-
-  /** The authenticators that declare an OAuth2 metadata URL, as their tests list them. */
-  @Nullable
-  public Object clientMetadataUrlSchemes() {
-    return data.get("oauth2MetadataUrlSchemes");
-  }
-
-  /** The authenticators of a device authorization flow, as their tests list them. */
-  @Nullable
-  public Object clientDeviceAuthorizationSchemes() {
-    return data.get("deviceAuthorizationSchemes");
-  }
-
-  /** The field each security scheme fills in the credentials of the client. */
-  @Nullable
-  public Object clientCredentialSchemes() {
-    return data.get("credentialSchemes");
-  }
-
-  /** Whether the document names the terminator of its event streams. */
-  public boolean clientSseTerminated() {
-    return Boolean.TRUE.equals(data.get("hasSseTerminator"));
-  }
-
-  /** Whether the license of the package is an SPDX identifier. */
-  public boolean clientSpdxLicense() {
-    return Boolean.TRUE.equals(data.get("licenseIsSpdx"));
-  }
-
-  /** The description of the API as prose, or null when the document has none. */
-  @Nullable
-  public Object clientDescriptionProse() {
-    return data.get("appDescriptionProse");
-  }
-
-  /** The summary of the API, or null when the document has none. */
-  @Nullable
-  public Object clientSummary() {
-    return data.get("appSummary");
-  }
-
-  /** The authors of the package, each with a name, as the language listed them. */
-  @Nullable
-  public Object clientAuthorList() {
-    final Object listed = data.get("authorsList");
-    return listed == null ? data.get("authorList") : listed;
-  }
-
-  /** Whether the package names any author. */
-  public boolean clientAuthored() {
-    final Object listed = clientAuthorList();
-    return listed instanceof List && !((List<?>) listed).isEmpty();
-  }
-
-  /** The authors of the package as the option wrote them, or null when none were given. */
-  @Nullable
-  public Object clientAuthorText() {
-    return data.get("authors");
-  }
-
-  /** Whether the repository of the package is hosted on GitHub. */
-  public boolean clientRepositoryOnGitHub() {
-    return Boolean.TRUE.equals(data.get("repositoryIsGitHub"));
-  }
-
-  /** Whether the package links to any project page. */
-  public boolean clientProjectLinks() {
-    return Boolean.TRUE.equals(data.get("hasProjectUrls"));
-  }
-
-  /** Whether any server of the document has variables. */
-  public boolean clientServerVariables() {
-    return Boolean.TRUE.equals(data.get("hasAnyServerVariables"));
-  }
-
-  /** The server types the operations of the file being rendered declare. */
-  @Nullable
-  public Object clientServerTypeDefs() {
-    return data.get("serverTypeDefs");
-  }
-
-  /** Whether any operation of the file being rendered declares servers of its own. */
-  public boolean clientDeclaresServerTypes() {
-    return Boolean.TRUE.equals(data.get("hasServerTypeDefs"));
-  }
-
-  /** The imports of the options classes the file being rendered uses. */
-  @Nullable
-  public Object clientOptionsImports() {
-    return data.get("optionsImports");
-  }
-
-  /** The description of the tag of the file being rendered. */
-  @Nullable
-  public Object clientTagDescription() {
-    return data.get("tagDescription");
-  }
-
-  /** The summary of the tag of the file being rendered. */
-  @Nullable
-  public Object clientTagSummary() {
-    return data.get("tagSummary");
-  }
-
-  /** The parent of the tag of the file being rendered. */
-  @Nullable
-  public Object clientTagParent() {
-    return data.get("tagParent");
-  }
-
-  /** The external documentation of the tag of the file being rendered. */
-  @Nullable
-  public Object clientTagExternalDocs() {
-    return data.get("tagExternalDocs");
-  }
-
   private DocText docText() {
     return (DocText) Objects.requireNonNull(data.get("docText"));
   }
@@ -486,11 +351,16 @@ public class DecidedClient {
     return Objects.toString(data.get(key), "");
   }
 
+  /**
+   * A text as the body of the line comment that heads a file. A language whose file header is not
+   * written like its doc comments declares the prefix and the escaping of the header.
+   */
   private String headerComment(String key) {
     final String prefix = Objects.toString(data.get("headerCommentPrefix"), "// ");
-    final String comment = docText().comment(text(key), prefix);
-    // A line comment is not a docstring, so the triple quotes a docstring escapes stay as written.
-    return "# ".equals(prefix) ? comment.replace("\\\"\\\"\\\"", "\"\"\"") : comment;
+    final Object escape = data.get("headerCommentEscape");
+    return escape instanceof DocText.Escape
+        ? docText().comment(text(key), prefix, (DocText.Escape) escape)
+        : docText().comment(text(key), prefix);
   }
 
   /** The name of the API as the body of the line comment that heads a file. */
@@ -567,11 +437,6 @@ public class DecidedClient {
     return continued(docText().comment(text("tagParent")));
   }
 
-  /** Whether the client has an operation that returns pages. */
-  public boolean clientHasPages() {
-    return Boolean.TRUE.equals(data.get("hasPagedOperation"));
-  }
-
   private List<Object> flagged(String table) {
     final List<Object> paths = new ArrayList<>();
     final Object declared = data.get(table);
@@ -603,73 +468,6 @@ public class DecidedClient {
     return flagged("ownImportFlags");
   }
 
-  /** The models the file being rendered imports, or null when it imports none. */
-  @Nullable
-  public Object clientModelImports() {
-    return Boolean.TRUE.equals(data.get("hasModelImports")) ? data.get("modelImports") : null;
-  }
-
-  /** The other types the file being rendered imports, or null when it imports none. */
-  @Nullable
-  public Object clientExtraImports() {
-    return Boolean.TRUE.equals(data.get("hasExtraImports")) ? data.get("extraImports") : null;
-  }
-
-  /** Whether the file being rendered imports a model. */
-  public boolean clientImportsModels() {
-    return Boolean.TRUE.equals(data.get("hasModelImports"));
-  }
-
-  /** Whether the options class being rendered can copy itself. */
-  public boolean clientCopies() {
-    return Boolean.TRUE.equals(data.get("hasCopy"));
-  }
-
-  /** The fields of the options class that must be given. */
-  @Nullable
-  public Object clientRequiredFields() {
-    return data.get("requiredParams");
-  }
-
-  /** The fields of the options class that may be left out. */
-  @Nullable
-  public Object clientOptionalFields() {
-    return data.get("optionalParams");
-  }
-
-  /** The classes a package index re-exports. */
-  @Nullable
-  public Object clientExports() {
-    return data.get("exports");
-  }
-
-  /** Whether an operation of the file being rendered returns a body. */
-  public boolean clientReturnsBodies() {
-    return Boolean.TRUE.equals(data.get("hasBodyReturn"));
-  }
-
-  /** Whether the client reads and writes nullable wrappers. */
-  public boolean clientNullableWrappers() {
-    final Object flag = data.get("openApiNullable");
-    return flag != null && !Boolean.FALSE.equals(flag);
-  }
-
-  /** Whether the client signs requests with HTTP signatures. */
-  public boolean clientSignsRequests() {
-    return Boolean.TRUE.equals(data.get("hasHttpSignatureMethods"));
-  }
-
-  /** The recursion limit the client raises the interpreter to, or null. */
-  @Nullable
-  public Object clientRecursionLimit() {
-    return data.get("recursionLimit");
-  }
-
-  /** Whether an operation the documentation shows has path parameters. */
-  public boolean clientDocumentsPathParameters() {
-    return Boolean.TRUE.equals(data.get("hasPathParams"));
-  }
-
   /** The lower-case names of the headers that carry an API key. */
   public List<Object> clientApiKeyHeaderLiterals() {
     final List<Object> names = new ArrayList<>();
@@ -681,36 +479,6 @@ public class DecidedClient {
       }
     }
     return names;
-  }
-
-  /** The tuple types of the client. */
-  @Nullable
-  public Object clientTupleTypes() {
-    return data.get("tupleTypes");
-  }
-
-  /** The documented example of a binary stream, or null. */
-  @Nullable
-  public Object clientBinaryStreamExample() {
-    return data.get("binaryStreamExample");
-  }
-
-  /** The documented example of a stream of JSON lines, or null. */
-  @Nullable
-  public Object clientJsonLinesStreamExample() {
-    return data.get("jsonLinesStreamExample");
-  }
-
-  /** The documented example of a stream of server-sent events, or null. */
-  @Nullable
-  public Object clientSseStreamExample() {
-    return data.get("sseStreamExample");
-  }
-
-  /** The documented example of a paged operation, or null. */
-  @Nullable
-  public Object clientPagedExample() {
-    return data.get("pagedExample");
   }
 
   /**
@@ -746,10 +514,6 @@ public class DecidedClient {
     Row(Map<String, Object> root, Map<String, ?> row) {
       super(root);
       this.row = row;
-    }
-
-    private boolean flag(String key) {
-      return Boolean.TRUE.equals(row.get(key));
     }
 
     private String field(String key) {
@@ -806,105 +570,9 @@ public class DecidedClient {
           ((DocText) Objects.requireNonNull(data().get("docText"))).line(field("serverDescription")));
     }
 
-    private boolean is(String key) {
-      return Boolean.TRUE.equals(row.get(key));
-    }
-
-    /** The named examples of the field, or null when it has none. */
-    @Nullable
-    public Object rowPluralExamples() {
-      return row.get("pluralExamples");
-    }
-
-    /** Whether the field has to be given but may be given as null. */
-    public boolean rowRequiredNullable() {
-      return is("requiredNullable");
-    }
-
-    /** Whether the field holds bytes the class copies on the way in and out. */
-    public boolean rowByteArray() {
-      return is("isByteArrayParam");
-    }
-
-    /** Whether the field holds a collection the class copies on the way in and out. */
-    public boolean rowMutableCollection() {
-      return is("isMutableCollection");
-    }
-
-    /** Whether the field is the request value that selects the next page. */
-    public boolean rowCursor() {
-      return is("isCursor");
-    }
-
-    /** Whether the function of a documented example takes parameters. */
-    public boolean rowTakesParameters() {
-      return is("hasParameters");
-    }
-
-    /** The schemes that a security alternative combines. */
-    @Nullable
-    public Object rowSchemeIds() {
-      return row.get("schemeIds");
-    }
-
-    /** The checks of a property of the constraint validator. */
-    @Nullable
-    public Object rowChecks() {
-      return row.get("checks");
-    }
-
-    /** Whether a property of the constraint validator has a check of its own. */
-    public boolean rowChecked() {
-      return is("hasChecks");
-    }
-
-    /** Whether a property of the constraint validator holds a model that is validated. */
-    public boolean rowNestsModel() {
-      return is("hasNestedModel");
-    }
-
-    /** Whether a property of the constraint validator holds a list of models that are validated. */
-    public boolean rowNestsItems() {
-      return is("hasNestedItemsModel");
-    }
-
-    /** The name of the enum type of the field, or null when it has none. */
-    @Nullable
-    public Object rowEnumTypeName() {
-      return row.get("enumTypeName");
-    }
-
-    /** The values of the enum type of the field. */
-    @Nullable
-    public Object rowEnumMembers() {
-      return row.get("enumValues");
-    }
-
-    /** The description of an enum value, or null. */
-    @Nullable
-    public Object rowEnumDescription() {
-      return row.get("enumDescription");
-    }
-
-    /** Whether the enum type of the field is backed by text. */
-    public boolean rowStringEnum() {
-      return is("isStringEnum");
-    }
-
-    /** Whether the field is a stream, which is absent without being wrapped. */
-    public boolean rowReader() {
-      return is("isReader");
-    }
-
-    /** The default of a server variable, or null when it has none. */
-    @Nullable
-    public Object rowDefault() {
-      return row.get("defaultValue");
-    }
-
     /** Whether the model of a round-trip test is compared with the equality operator of the language. */
     public boolean rowComparesByOperator() {
-      if (is("isEnum")) {
+      if (Boolean.TRUE.equals(row.get("isEnum"))) {
         return true;
       }
       final Object model = row.get("model");
@@ -912,338 +580,6 @@ public class DecidedClient {
           model instanceof CodegenModel ? ((CodegenModel) model).vendorExtensions.get("decided") : null;
       final Integer arity = view instanceof DecidedModel ? ((DecidedModel) view).genericArity() : null;
       return arity != null;
-    }
-
-    /** Whether the model of a round-trip test is a tuple. */
-    public boolean rowTuple() {
-      final Object model = row.get("model");
-      return model instanceof CodegenModel
-          && Boolean.TRUE.equals(((CodegenModel) model).vendorExtensions.get("isTuple"));
-    }
-
-    /** The description of the server, or null. */
-    @Nullable
-    public Object rowServerDescription() {
-      return row.get("serverDescription");
-    }
-
-    /** The name of the server, or null. */
-    @Nullable
-    public Object rowServerName() {
-      return row.get("serverName");
-    }
-
-    /** Whether the server has variables. */
-    public boolean rowVariables() {
-      return flag("hasVariables");
-    }
-
-    /** The description of the server variable, or null. */
-    @Nullable
-    public Object rowVarDescription() {
-      return row.get("varDescription");
-    }
-
-    /** Whether the server variable takes one of a closed set of values. */
-    public boolean rowEnumerated() {
-      return flag("hasEnumValues");
-    }
-
-    /** The values a variable of a document server takes, as the document wrote them. */
-    @Nullable
-    public Object rowVarValues() {
-      return row.get("varEnumValues");
-    }
-
-    /** The values a variable of an operation server takes, with their member names. */
-    @Nullable
-    public Object rowValues() {
-      return row.get("enumValues");
-    }
-
-    /** Whether the response declares a schema. */
-    public boolean rowTyped() {
-      return flag("hasSchema");
-    }
-
-    /** Whether the response is declared for a whole class of statuses, such as 2XX. */
-    public boolean rowRange() {
-      return flag("isRange");
-    }
-
-    /** Whether the response is the last of its operation. */
-    public boolean rowLast() {
-      return flag("isLast");
-    }
-
-    /** The statuses an error schema is declared under. */
-    @Nullable
-    public Object rowStatuses() {
-      return row.get("statuses");
-    }
-
-    /** Whether the error class extends the root or one of the two status families. */
-    public boolean rowFamilyParent() {
-      return flag("parentIsFamily");
-    }
-
-    /** Whether the error class extends the root API error. */
-    public boolean rowApiParent() {
-      return flag("parentIsApi");
-    }
-  }
-
-  /**
-   * The view of one security scheme's authenticator, which also answers everything the client view
-   * answers, so a template inside a loop over schemes still reads {@code decided.client*}.
-   *
-   * @param root the template data of the client
-   * @param entry the template data of the authenticator
-   * @param spec the authenticator as the shared generator decided it
-   * @param earlier the entries listed before this one, each carrying its own view
-   * @return the view
-   */
-  public static Scheme scheme(
-      Map<String, Object> root,
-      Map<String, Object> entry,
-      SchemeAuthSpec spec,
-      List<Map<String, Object>> earlier) {
-    final List<SchemeKind> before = new ArrayList<>();
-    for (final Map<String, Object> other : earlier) {
-      before.add(((Scheme) Objects.requireNonNull(other.get("decided"))).spec.kind());
-    }
-    return new Scheme(root, entry, spec, before);
-  }
-
-  /**
-   * One authenticator: its kind, its place among the authenticators listed with it and the values
-   * its language spelled for it.
-   */
-  public static class Scheme extends DecidedClient {
-
-    private final Map<String, Object> entry;
-    private final SchemeAuthSpec spec;
-    private final List<SchemeKind> before;
-
-    Scheme(
-        Map<String, Object> root,
-        Map<String, Object> entry,
-        SchemeAuthSpec spec,
-        List<SchemeKind> before) {
-      super(root);
-      this.entry = entry;
-      this.spec = spec;
-      this.before = List.copyOf(before);
-    }
-
-    private boolean is(SchemeKind kind) {
-      return spec.kind() == kind;
-    }
-
-    private boolean firstOf(SchemeKind kind) {
-      return is(kind) && !before.contains(kind);
-    }
-
-    private boolean keyIn(String location) {
-      return location.equals(Objects.toString(spec.keyIn(), "header").toLowerCase(Locale.ROOT));
-    }
-
-    /** Whether the scheme is HTTP basic. */
-    public boolean schemeBasic() {
-      return is(SchemeKind.BASIC);
-    }
-
-    /** Whether the scheme is a bearer token. */
-    public boolean schemeBearer() {
-      return is(SchemeKind.BEARER);
-    }
-
-    /** Whether the scheme is HTTP digest. */
-    public boolean schemeDigest() {
-      return is(SchemeKind.DIGEST);
-    }
-
-    /** Whether the scheme is an API key. */
-    public boolean schemeApiKey() {
-      return is(SchemeKind.API_KEY);
-    }
-
-    /** Whether the authenticator is one of the OAuth2 or OpenID Connect ones. */
-    public boolean schemeOAuth() {
-      return spec.isOAuth();
-    }
-
-    /** Whether the authenticator runs the password flow. */
-    public boolean schemePasswordFlow() {
-      return is(SchemeKind.PASSWORD);
-    }
-
-    /** Whether the authenticator runs the client credentials flow. */
-    public boolean schemeClientCredentialsFlow() {
-      return is(SchemeKind.CLIENT_CREDENTIALS);
-    }
-
-    /** Whether the authenticator runs the authorization code flow. */
-    public boolean schemeAuthorizationCodeFlow() {
-      return is(SchemeKind.AUTHORIZATION_CODE);
-    }
-
-    /** Whether the authenticator runs the implicit flow. */
-    public boolean schemeImplicitFlow() {
-      return is(SchemeKind.IMPLICIT);
-    }
-
-    /** Whether an API key of this scheme travels in a header. */
-    public boolean schemeHeaderKey() {
-      return keyIn("header");
-    }
-
-    /** Whether an API key of this scheme travels in the query string. */
-    public boolean schemeQueryKey() {
-      return keyIn("query");
-    }
-
-    /** Whether an API key of this scheme travels in a cookie. */
-    public boolean schemeCookieKey() {
-      return keyIn("cookie");
-    }
-
-    /** Whether constructing the authenticator can reject its credentials. */
-    public boolean schemeFallible() {
-      return spec.kind().validatesCredentials();
-    }
-
-    /** Whether this is the first basic authenticator of its list. */
-    public boolean schemeFirstBasic() {
-      return firstOf(SchemeKind.BASIC);
-    }
-
-    /** Whether this is the first bearer authenticator of its list. */
-    public boolean schemeFirstBearer() {
-      return firstOf(SchemeKind.BEARER);
-    }
-
-    /** Whether this is the first API key authenticator of its list. */
-    public boolean schemeFirstApiKey() {
-      return firstOf(SchemeKind.API_KEY);
-    }
-
-    /**
-     * Whether this is the first authenticator of its list that is not the first basic one, which
-     * has tests of its own.
-     */
-    public boolean schemeFirstEnvironment() {
-      final List<SchemeKind> all = new ArrayList<>(before);
-      all.add(spec.kind());
-      int first = 0;
-      if (all.get(0) == SchemeKind.BASIC) {
-        first = 1;
-      }
-      return all.size() - 1 == first;
-    }
-
-    /** Whether the document marks the scheme deprecated. */
-    public boolean schemeRetired() {
-      return Boolean.TRUE.equals(entry.get("schemeDeprecated"));
-    }
-
-    /** Whether the scheme declares an OAuth2 metadata URL. */
-    public boolean schemeDeclaresMetadataUrl() {
-      return Boolean.TRUE.equals(entry.get("hasOAuth2MetadataUrl"));
-    }
-
-    /** Whether this authenticator's tests are the ones that read the metadata URL. */
-    public boolean schemeTestsMetadataUrl() {
-      return Boolean.TRUE.equals(entry.get("metadataUrlTest"));
-    }
-
-    /** The id of the test that rejects a bad environment variable, when this one has it. */
-    @Nullable
-    public Object schemeFailureId() {
-      return entry.get("failsId");
-    }
-
-    /** The id of the test that names an empty or unset variable, when this one has it. */
-    @Nullable
-    public Object schemeNamingFailureId() {
-      return entry.get("failsNamingId");
-    }
-
-    /** Whether this authenticator's tests include the empty variable behaviour. */
-    public boolean schemeTestsEmptyVariable() {
-      return Boolean.TRUE.equals(entry.get("hasEmptyVariableBhv"));
-    }
-
-    /** Whether any credential of the authenticator is read from the environment. */
-    public boolean schemeReadsEnvironment() {
-      return Boolean.TRUE.equals(entry.get("hasEnvVars"));
-    }
-
-    /** The environment variables of the authenticator, in argument order. */
-    public List<Map<String, Object>> schemeEnvVars() {
-      return credentials("envVars");
-    }
-
-    /** The constructor parameters of the authenticator. */
-    public List<Map<String, Object>> schemeConstructorParams() {
-      return credentials("constructorParams");
-    }
-
-    /** The credential arguments of the authenticator. */
-    public List<Map<String, Object>> schemeCredentialParams() {
-      return credentials("credentialParams");
-    }
-
-    /** The constructor parameters that fall back to an environment variable. */
-    public List<Map<String, Object>> schemeEnvParams() {
-      return credentials("envParams");
-    }
-
-    /** The arguments passed to the runtime authenticator, as written. */
-    @Nullable
-    public Object schemeSuperArgs() {
-      return entry.get("superArgs");
-    }
-
-    private List<Map<String, Object>> credentials(String key) {
-      final List<Map<String, Object>> views = new ArrayList<>();
-      final Object items = entry.get(key);
-      for (final Object item : items instanceof List ? (List<?>) items : List.of()) {
-        final Map<String, Object> view = new LinkedHashMap<>();
-        for (final Map.Entry<?, ?> field : ((Map<?, ?>) item).entrySet()) {
-          view.put((String) field.getKey(), field.getValue());
-        }
-        view.put("decided", new Credential(this, view));
-        views.add(view);
-      }
-      return views;
-    }
-  }
-
-  /** One credential of an authenticator. It also answers what its authenticator answers. */
-  public static final class Credential extends Scheme {
-
-    private final Map<String, Object> credential;
-
-    Credential(Scheme owner, Map<String, Object> credential) {
-      super(owner.data(), owner.entry, owner.spec, owner.before);
-      this.credential = credential;
-    }
-
-    /** Whether the credential can be left out and read from an environment variable. */
-    public boolean credentialFromEnvironment() {
-      return Boolean.TRUE.equals(credential.get("hasEnv"));
-    }
-
-    /** The environment variable the credential falls back to, or null. */
-    @Nullable
-    public Object credentialEnvName() {
-      return credential.get("envName");
-    }
-
-    /** Whether the credential is a URI in the generated language. */
-    public boolean credentialUri() {
-      return Boolean.TRUE.equals(credential.get("isUri"));
     }
   }
 

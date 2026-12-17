@@ -5,9 +5,9 @@
 {{#vendorExtensions.decided}}
 {{#enumeration}}
 from enum import Enum
-{{#vendorExtensions.decided.headerImports}}
+{{#vendorExtensions.typeImports}}
 {{{.}}}
-{{/vendorExtensions.decided.headerImports}}
+{{/vendorExtensions.typeImports}}
 
 
 {{! An integer-backed enum mixes in `int` (not `str`) so its members compare
@@ -34,12 +34,12 @@ class {{typeName}}({{{enumClause}}}):
 {{! A prefixItems tuple is a native tuple alias, not a class: the JSON array is read and
     written by ObjectSerializer, which checks the arity. Each slot keeps its item type. }}
 from typing import Optional
-{{#vendorExtensions.decided.headerImports}}
+{{#vendorExtensions.typeImports}}
 {{{.}}}
-{{/vendorExtensions.decided.headerImports}}
-{{#vendorExtensions.decided.footerImports}}
+{{/vendorExtensions.typeImports}}
+{{#model.imports}}
 {{{.}}}
-{{/vendorExtensions.decided.footerImports}}
+{{/model.imports}}
 
 
 {{classname}} = tuple[{{#fields}}{{{typeText}}}{{^-last}}, {{/-last}}{{/fields}}]
@@ -52,9 +52,9 @@ from pydantic import BaseModel, ConfigDict, Field, SerializationInfo, TypeAdapte
 from pydantic import StrictBool, StrictFloat, StrictInt, StrictStr
 from {{packageName}}._types import ApiModel, hash_model, lenient_init
 from typing import Annotated, Any, ClassVar, Dict, List, Optional, Set, Tuple, Union
-{{#vendorExtensions.decided.headerImports}}
+{{#vendorExtensions.typeImports}}
 {{{.}}}
-{{/vendorExtensions.decided.headerImports}}
+{{/vendorExtensions.typeImports}}
 
 
 class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}}):
@@ -237,9 +237,9 @@ from pydantic import StrictBool, StrictFloat, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Set, Tuple, Union
 
 from {{packageName}}._types import ApiModel, hash_model, lenient_init
-{{#vendorExtensions.decided.headerImports}}
+{{#vendorExtensions.typeImports}}
 {{{.}}}
-{{/vendorExtensions.decided.headerImports}}
+{{/vendorExtensions.typeImports}}
 
 
 class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}}):
@@ -406,9 +406,9 @@ from pydantic import BaseModel, ConfigDict, Field, SerializationInfo, Validation
 from pydantic import StrictBool, StrictFloat, StrictInt, StrictStr
 from {{packageName}}._types import ApiModel, hash_model
 from typing import Any, Callable, ClassVar, Dict, List, Optional, Set, Union
-{{#vendorExtensions.decided.headerImports}}
+{{#vendorExtensions.typeImports}}
 {{{.}}}
-{{/vendorExtensions.decided.headerImports}}
+{{/vendorExtensions.typeImports}}
 {{#composesBase}}
 from {{packageName}}.models.{{parentFile}} import {{{parent}}}
 {{/composesBase}}
@@ -425,7 +425,7 @@ if TYPE_CHECKING:
 
 {{/discriminatedBase}}
 {{#vars}}
-{{#vendorExtensions.decided.inlineEnumModel}}
+{{#vendorExtensions.decidedEnum}}
 
 
 class {{typeName}}({{{enumClause}}}):
@@ -441,7 +441,7 @@ class {{typeName}}({{{enumClause}}}):
     def __str__(self) -> str:
         """The wire value, so interpolating a member gives the text the server sees."""
         return str(self.value)
-{{/vendorExtensions.decided.inlineEnumModel}}
+{{/vendorExtensions.decidedEnum}}
 {{/vars}}
 
 
@@ -464,11 +464,11 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
 {{#example}}
     # Example: {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/example}}
-{{#vendorExtensions.decided.namedExamples}}
+{{#vendorExtensions.pluralExamples}}
     # {{{summary}}}
     # {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
     # >>> {{{value}}}
-{{/vendorExtensions.decided.namedExamples}}
+{{/vendorExtensions.pluralExamples}}
 {{#vendorExtensions.decided}}
 {{#deprecated}}
     # .. deprecated:: This property is deprecated.
@@ -709,9 +709,9 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
 {{/discriminatedBase}}
 {{/object}}
 
-{{#vendorExtensions.decided.footerImports}}
+{{#model.imports}}
 {{{.}}}
-{{/vendorExtensions.decided.footerImports}}
+{{/model.imports}}
 
 {{classname}}.model_rebuild(raise_errors=False)
 {{/positional}}

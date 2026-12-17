@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-{{#operations}}{{#decided.clientDeclaresServerTypes}}from abc import ABC, abstractmethod
+{{#operations}}{{#hasServerTypeDefs}}from abc import ABC, abstractmethod
 from enum import Enum
-{{/decided.clientDeclaresServerTypes}}{{/operations}}from typing import Any, Dict, List, Mapping, Optional, Protocol
+{{/hasServerTypeDefs}}{{/operations}}from typing import Any, Dict, List, Mapping, Optional, Protocol
 from pydantic import AwareDatetime, StrictBool, StrictFloat, StrictInt, StrictStr
 
 {{#imports}}
@@ -15,23 +15,19 @@ from ..api_client import ApiClient
 from ..api_result import ApiResult
 from ..configuration import Configuration
 from .base_api import BaseApi, _is_valid_cookie_value
-{{#operations}}
-{{#decided.clientAnonymousOperations}}
+{{#hasAnySecurityNoneOp}}
 from .base_api import NO_AUTH
-{{/decided.clientAnonymousOperations}}
-{{/operations}}
+{{/hasAnySecurityNoneOp}}
 from ..value_serializer import ValueSerializer
 from ..auth.authenticator import Authenticator
 from ..errors import ApiException
-{{#operations}}
-{{#decided.clientOptionsImports}}
+{{#optionsImports}}
 from .options.{{optionsFileName}} import {{optionsClassName}}
-{{/decided.clientOptionsImports}}
-{{/operations}}
+{{/optionsImports}}
 
 
 {{#operations}}
-{{#decided.clientServerTypeDefs}}
+{{#serverTypeDefs}}
 
 class {{serverTypeName}}(ABC):
     """Server type for the {{operationId}} operation."""
@@ -41,13 +37,13 @@ class {{serverTypeName}}(ABC):
         """Returns the server URL."""
         ...
 {{#variants}}
-{{#serverVariables}}{{#decided.rowEnumerated}}
+{{#serverVariables}}{{#hasEnumValues}}
 
 class {{serverTypeName}}{{enumTypeName}}(str, Enum):
-{{#decided.rowValues}}
+{{#enumValues}}
     {{name}} = {{{literal}}}
-{{/decided.rowValues}}
-{{/decided.rowEnumerated}}{{/serverVariables}}
+{{/enumValues}}
+{{/hasEnumValues}}{{/serverVariables}}
 {{/variants}}
 {{#variants}}
 
@@ -56,7 +52,7 @@ class {{serverTypeName}}{{variantName}}({{serverTypeName}}):
     """{{{decided.rowDocstring}}}"""
 {{/hasDescription}}
 
-    def __init__(self{{#serverVariables}}, {{snakeName}}: {{#decided.rowEnumerated}}{{serverTypeName}}{{enumTypeName}}{{/decided.rowEnumerated}}{{^decided.rowEnumerated}}str{{/decided.rowEnumerated}}{{/serverVariables}}) -> None:
+    def __init__(self{{#serverVariables}}, {{snakeName}}: {{#hasEnumValues}}{{serverTypeName}}{{enumTypeName}}{{/hasEnumValues}}{{^hasEnumValues}}str{{/hasEnumValues}}{{/serverVariables}}) -> None:
 {{#serverVariables}}
         self.{{snakeName}} = {{snakeName}}
 {{/serverVariables}}
@@ -67,11 +63,11 @@ class {{serverTypeName}}{{variantName}}({{serverTypeName}}):
     def get_url(self) -> str:
         url = '{{url}}'
 {{#serverVariables}}
-        url = url.replace('{' + '{{name}}' + '}', {{#decided.rowEnumerated}}self.{{snakeName}}.value{{/decided.rowEnumerated}}{{^decided.rowEnumerated}}self.{{snakeName}}{{/decided.rowEnumerated}})
+        url = url.replace('{' + '{{name}}' + '}', {{#hasEnumValues}}self.{{snakeName}}.value{{/hasEnumValues}}{{^hasEnumValues}}self.{{snakeName}}{{/hasEnumValues}})
 {{/serverVariables}}
         return url
 {{/variants}}
-{{/decided.clientServerTypeDefs}}
+{{/serverTypeDefs}}
 
 class {{classname}}Protocol(Protocol):
     """The contract of :class:`{{classname}}`: every operation of the {{baseName}} API group and its
@@ -154,20 +150,20 @@ class {{classname}}Protocol(Protocol):
 
 class {{classname}}(BaseApi):
     r"""{{classname}} provides methods for the {{baseName}} API group.
-{{#decided.clientTagSummary}}
+{{#tagSummary}}
     {{{decided.clientTagSummaryRst}}}
-{{/decided.clientTagSummary}}
-{{#decided.clientTagDescription}}
+{{/tagSummary}}
+{{#tagDescription}}
     {{{decided.clientTagDescriptionRst}}}
-{{/decided.clientTagDescription}}
-{{#decided.clientTagParent}}
+{{/tagDescription}}
+{{#tagParent}}
     {{{decided.clientTagParentRst}}}
-{{/decided.clientTagParent}}
-{{#decided.clientTagExternalDocs}}
+{{/tagParent}}
+{{#tagExternalDocs}}
 
     .. seealso::
         `{{{decided.clientTagDocsRst}}} <{{{url}}}>`_
-{{/decided.clientTagExternalDocs}}
+{{/tagExternalDocs}}
     """
 
     def __init__(
@@ -196,10 +192,10 @@ class {{classname}}(BaseApi):
         {{{.}}}
 {{/vendorExtensions.decidedCall.callResponseDocstrings}}
 {{#pathParams}}
-        :param {{paramName}}: {{{vendorExtensions.decided.paramDocstringLine}}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.decided.paramRetired}} (deprecated){{/vendorExtensions.decided.paramRetired}}
+        :param {{paramName}}: {{{vendorExtensions.decided.paramDocstringLine}}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{/pathParams}}
 {{#vendorExtensions.decidedCall.callBody}}
-        :param {{paramName}}: {{{vendorExtensions.decided.paramDocstringLine}}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.decided.paramRetired}} (deprecated){{/vendorExtensions.decided.paramRetired}}
+        :param {{paramName}}: {{{vendorExtensions.decided.paramDocstringLine}}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{/vendorExtensions.decidedCall.callBody}}
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
         :param stream_options: the stream settings: idle timeout, reconnects, reconnect delay, last event id and the longest line or event
@@ -224,11 +220,11 @@ class {{classname}}(BaseApi):
             body,
             [{{#produces}}'{{{mediaType}}}'{{^-last}}, {{/-last}}{{/produces}}],
             {{#vendorExtensions.decidedCall.callContentTypeChoice}}content_type{{/vendorExtensions.decidedCall.callContentTypeChoice}}{{^vendorExtensions.decidedCall.callContentTypeChoice}}'{{vendorExtensions.op.effectiveConsumes}}'{{/vendorExtensions.decidedCall.callContentTypeChoice}},
-            {{#vendorExtensions.decidedCall.callAnonymous}}NO_AUTH{{/vendorExtensions.decidedCall.callAnonymous}}{{^vendorExtensions.decidedCall.callAnonymous}}{{#vendorExtensions.decidedCall.callNamesSchemes}}{{#vendorExtensions.decidedCall.callCombinesSchemes}}self._requirement_authenticator({{#vendorExtensions.decidedCall.callSecurityAlternatives}}({{#decided.rowSchemeIds}}"{{{schemeLiteral}}}",{{^-last}} {{/-last}}{{/decided.rowSchemeIds}}){{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSecurityAlternatives}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{^vendorExtensions.decidedCall.callCombinesSchemes}}self._scheme_authenticator({{#vendorExtensions.decidedCall.callSchemeOrder}}"{{{schemeLiteral}}}"{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSchemeOrder}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{/vendorExtensions.decidedCall.callNamesSchemes}}{{^vendorExtensions.decidedCall.callNamesSchemes}}None{{/vendorExtensions.decidedCall.callNamesSchemes}}{{/vendorExtensions.decidedCall.callAnonymous}},
+            {{#vendorExtensions.decidedCall.callAnonymous}}NO_AUTH{{/vendorExtensions.decidedCall.callAnonymous}}{{^vendorExtensions.decidedCall.callAnonymous}}{{#vendorExtensions.decidedCall.callNamesSchemes}}{{#vendorExtensions.decidedCall.callCombinesSchemes}}self._requirement_authenticator({{#vendorExtensions.decidedCall.callSecurityAlternatives}}({{#schemeIds}}"{{{schemeLiteral}}}",{{^-last}} {{/-last}}{{/schemeIds}}){{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSecurityAlternatives}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{^vendorExtensions.decidedCall.callCombinesSchemes}}self._scheme_authenticator({{#vendorExtensions.decidedCall.callSchemeOrder}}"{{{schemeLiteral}}}"{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSchemeOrder}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{/vendorExtensions.decidedCall.callNamesSchemes}}{{^vendorExtensions.decidedCall.callNamesSchemes}}None{{/vendorExtensions.decidedCall.callNamesSchemes}}{{/vendorExtensions.decidedCall.callAnonymous}},
 {{#vendorExtensions.decidedCall.callBody}}
-{{#vendorExtensions.decided.paramBinary}}
+{{#isBinary}}
             raw_body=True,
-{{/vendorExtensions.decided.paramBinary}}
+{{/isBinary}}
 {{/vendorExtensions.decidedCall.callBody}}
             operation_name='{{operationId}}',
             operation_id={{#lambda.quotedLiteral}}{{{vendorExtensions.decidedCall.callSpecOperationId}}}{{/lambda.quotedLiteral}},
@@ -241,9 +237,9 @@ class {{classname}}(BaseApi):
             record_separated=True,
 {{/vendorExtensions.decidedCall.callStreamRecordSeparated}}
 {{#vendorExtensions.decidedCall.callStreamsSse}}
-{{#decided.clientSseTerminated}}
+{{#hasSseTerminator}}
             terminator='{{{sseTerminator}}}',
-{{/decided.clientSseTerminated}}
+{{/hasSseTerminator}}
 {{/vendorExtensions.decidedCall.callStreamsSse}}
             stream_options=stream_options,
 {{#vendorExtensions.decidedCall.callTypedErrors}}
@@ -293,20 +289,20 @@ class {{classname}}(BaseApi):
         {{{.}}}
 {{/vendorExtensions.decidedCall.callResponseDocstrings}}
 {{#pathParams}}
-        :param {{paramName}}: {{{vendorExtensions.decided.paramDocstringLine}}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.decided.paramRetired}} (deprecated){{/vendorExtensions.decided.paramRetired}}
-{{#vendorExtensions.decided.namedExamples}}
+        :param {{paramName}}: {{{vendorExtensions.decided.paramDocstringLine}}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+{{#vendorExtensions.pluralExamples}}
         # {{{summary}}}
         # {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
         # >>> {{{value}}}
-{{/vendorExtensions.decided.namedExamples}}
+{{/vendorExtensions.pluralExamples}}
 {{/pathParams}}
 {{#vendorExtensions.decidedCall.callBody}}
-        :param {{paramName}}: {{{vendorExtensions.decided.paramDocstringLine}}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.decided.paramRetired}} (deprecated){{/vendorExtensions.decided.paramRetired}}
-{{#vendorExtensions.decided.namedExamples}}
+        :param {{paramName}}: {{{vendorExtensions.decided.paramDocstringLine}}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+{{#vendorExtensions.pluralExamples}}
         # {{{summary}}}
         # {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
         # >>> {{{value}}}
-{{/vendorExtensions.decided.namedExamples}}
+{{/vendorExtensions.pluralExamples}}
 {{/vendorExtensions.decidedCall.callBody}}
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
 {{#vendorExtensions.decidedCall.callContentTypeChoice}}
@@ -455,7 +451,7 @@ class {{classname}}(BaseApi):
         def decode_success(status_code: int, body: str) -> Any:
             """Decode the body by the status code the server answered with."""
 {{#vendorExtensions.decidedCall.callSuccessResponses}}
-            if {{#decided.rowRange}}200 <= status_code < 300{{/decided.rowRange}}{{^decided.rowRange}}status_code == {{statusCode}}{{/decided.rowRange}}:
+            if {{#isRange}}200 <= status_code < 300{{/isRange}}{{^isRange}}status_code == {{statusCode}}{{/isRange}}:
                 return {{{vendorExtensions.op.successUnionType}}}(self._object_serializer.deserialize(body, '{{{returnType}}}'))
 {{/vendorExtensions.decidedCall.callSuccessResponses}}
             return self._object_serializer.deserialize(body, '{{{vendorExtensions.op.successUnionType}}}')
@@ -477,11 +473,11 @@ class {{classname}}(BaseApi):
 {{^vendorExtensions.decidedCall.callStreamsBinary}}
             {{#vendorExtensions.decidedCall.callReturns}}'{{{returnType}}}'{{/vendorExtensions.decidedCall.callReturns}}{{^vendorExtensions.decidedCall.callReturns}}None{{/vendorExtensions.decidedCall.callReturns}},
 {{/vendorExtensions.decidedCall.callStreamsBinary}}
-            {{#vendorExtensions.decidedCall.callAnonymous}}NO_AUTH{{/vendorExtensions.decidedCall.callAnonymous}}{{^vendorExtensions.decidedCall.callAnonymous}}{{#vendorExtensions.decidedCall.callNamesSchemes}}{{#vendorExtensions.decidedCall.callCombinesSchemes}}self._requirement_authenticator({{#vendorExtensions.decidedCall.callSecurityAlternatives}}({{#decided.rowSchemeIds}}"{{{schemeLiteral}}}",{{^-last}} {{/-last}}{{/decided.rowSchemeIds}}){{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSecurityAlternatives}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{^vendorExtensions.decidedCall.callCombinesSchemes}}self._scheme_authenticator({{#vendorExtensions.decidedCall.callSchemeOrder}}"{{{schemeLiteral}}}"{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSchemeOrder}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{/vendorExtensions.decidedCall.callNamesSchemes}}{{^vendorExtensions.decidedCall.callNamesSchemes}}None{{/vendorExtensions.decidedCall.callNamesSchemes}}{{/vendorExtensions.decidedCall.callAnonymous}},
+            {{#vendorExtensions.decidedCall.callAnonymous}}NO_AUTH{{/vendorExtensions.decidedCall.callAnonymous}}{{^vendorExtensions.decidedCall.callAnonymous}}{{#vendorExtensions.decidedCall.callNamesSchemes}}{{#vendorExtensions.decidedCall.callCombinesSchemes}}self._requirement_authenticator({{#vendorExtensions.decidedCall.callSecurityAlternatives}}({{#schemeIds}}"{{{schemeLiteral}}}",{{^-last}} {{/-last}}{{/schemeIds}}){{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSecurityAlternatives}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{^vendorExtensions.decidedCall.callCombinesSchemes}}self._scheme_authenticator({{#vendorExtensions.decidedCall.callSchemeOrder}}"{{{schemeLiteral}}}"{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSchemeOrder}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{/vendorExtensions.decidedCall.callNamesSchemes}}{{^vendorExtensions.decidedCall.callNamesSchemes}}None{{/vendorExtensions.decidedCall.callNamesSchemes}}{{/vendorExtensions.decidedCall.callAnonymous}},
 {{#vendorExtensions.decidedCall.callBody}}
-{{#vendorExtensions.decided.paramBinary}}
+{{#isBinary}}
             raw_body=True,
-{{/vendorExtensions.decided.paramBinary}}
+{{/isBinary}}
 {{/vendorExtensions.decidedCall.callBody}}
             operation_name='{{operationId}}',
             operation_id={{#lambda.quotedLiteral}}{{{vendorExtensions.decidedCall.callSpecOperationId}}}{{/lambda.quotedLiteral}},

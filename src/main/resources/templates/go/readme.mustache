@@ -5,10 +5,10 @@ Auto-generated Go SDK client for the {{appName}} API.
 
 ## API information
 
-{{#decided.clientSummary}}
+{{#appSummary}}
 {{{appSummary}}}
 
-{{/decided.clientSummary}}
+{{/appSummary}}
 {{#infoContactName}}
 - **Contact:** {{{infoContactName}}}
 {{/infoContactName}}
@@ -132,9 +132,9 @@ import (
 	"{{packageName}}/pkg"
 {{#decided.clientBinaryStreamOperation}}
 {{#vendorExtensions.decided.opBodyParameter}}
-{{#vendorExtensions.decided.paramModel}}
+{{#isModel}}
 	"{{packageName}}/pkg/models"
-{{/vendorExtensions.decided.paramModel}}
+{{/isModel}}
 {{/vendorExtensions.decided.opBodyParameter}}
 {{#vendorExtensions.decided.opSignatureArgs}}
 {{#decidedSlot.slotOptions}}
@@ -143,7 +143,7 @@ import (
 {{/vendorExtensions.decided.opSignatureArgs}}
 )
 
-func saveTo(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.decided.opSignatureArgs}}, {{#decidedSlot.slotPath}}{{paramName}} {{{dataType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{#vendorExtensions.decidedCall.callBody}}{{#vendorExtensions.decided.paramModel}}models.{{/vendorExtensions.decided.paramModel}}{{/vendorExtensions.decidedCall.callBody}}{{{dataType}}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}options *opts.{{{dataType}}}{{/decidedSlot.slotOptions}}{{#decidedSlot.slotServer}}server {{packageName}}.{{{dataType}}}{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}, target string) error {
+func saveTo(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.decided.opSignatureArgs}}, {{#decidedSlot.slotPath}}{{paramName}} {{{dataType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{#bodyParam}}{{#isModel}}models.{{/isModel}}{{/bodyParam}}{{{dataType}}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}options *opts.{{{dataType}}}{{/decidedSlot.slotOptions}}{{#decidedSlot.slotServer}}server {{packageName}}.{{{dataType}}}{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}, target string) error {
 	stream, err := client.{{#decided.clientBinaryStreamGroup}}{{baseName}}{{/decided.clientBinaryStreamGroup}}.{{operationId}}(ctx{{#vendorExtensions.decided.opSignatureArgs}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgs}})
 	if err != nil {
 		return err
@@ -177,9 +177,9 @@ import (
 	"{{packageName}}/pkg"
 {{#decided.clientJsonLinesStreamOperation}}
 {{#vendorExtensions.decided.opBodyParameter}}
-{{#vendorExtensions.decided.paramModel}}
+{{#isModel}}
 	"{{packageName}}/pkg/models"
-{{/vendorExtensions.decided.paramModel}}
+{{/isModel}}
 {{/vendorExtensions.decided.opBodyParameter}}
 {{#vendorExtensions.decided.opSignatureArgs}}
 {{#decidedSlot.slotOptions}}
@@ -188,7 +188,7 @@ import (
 {{/vendorExtensions.decided.opSignatureArgs}}
 )
 
-func readItems(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.decided.opSignatureArgs}}, {{#decidedSlot.slotPath}}{{paramName}} {{{dataType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{#vendorExtensions.decidedCall.callBody}}{{#vendorExtensions.decided.paramModel}}models.{{/vendorExtensions.decided.paramModel}}{{/vendorExtensions.decidedCall.callBody}}{{{dataType}}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}options *opts.{{{dataType}}}{{/decidedSlot.slotOptions}}{{#decidedSlot.slotServer}}server {{packageName}}.{{{dataType}}}{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}) error {
+func readItems(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.decided.opSignatureArgs}}, {{#decidedSlot.slotPath}}{{paramName}} {{{dataType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{#bodyParam}}{{#isModel}}models.{{/isModel}}{{/bodyParam}}{{{dataType}}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}options *opts.{{{dataType}}}{{/decidedSlot.slotOptions}}{{#decidedSlot.slotServer}}server {{packageName}}.{{{dataType}}}{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}) error {
 	feed, err := client.{{#decided.clientJsonLinesStreamGroup}}{{baseName}}{{/decided.clientJsonLinesStreamGroup}}.{{vendorExtensions.op.streamMethodName}}(ctx{{#vendorExtensions.decided.opSignatureArgs}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgs}})
 	if err != nil {
 		return err
@@ -215,9 +215,9 @@ import (
 	"{{packageName}}/pkg"
 {{#decided.clientSseStreamOperation}}
 {{#vendorExtensions.decided.opBodyParameter}}
-{{#vendorExtensions.decided.paramModel}}
+{{#isModel}}
 	"{{packageName}}/pkg/models"
-{{/vendorExtensions.decided.paramModel}}
+{{/isModel}}
 {{/vendorExtensions.decided.opBodyParameter}}
 {{#vendorExtensions.decided.opSignatureArgs}}
 {{#decidedSlot.slotOptions}}
@@ -226,7 +226,7 @@ import (
 {{/vendorExtensions.decided.opSignatureArgs}}
 )
 
-func readEvents(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.decided.opSignatureArgs}}, {{#decidedSlot.slotPath}}{{paramName}} {{{dataType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{#vendorExtensions.decidedCall.callBody}}{{#vendorExtensions.decided.paramModel}}models.{{/vendorExtensions.decided.paramModel}}{{/vendorExtensions.decidedCall.callBody}}{{{dataType}}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}options *opts.{{{dataType}}}{{/decidedSlot.slotOptions}}{{#decidedSlot.slotServer}}server {{packageName}}.{{{dataType}}}{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}) error {
+func readEvents(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.decided.opSignatureArgs}}, {{#decidedSlot.slotPath}}{{paramName}} {{{dataType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{#bodyParam}}{{#isModel}}models.{{/isModel}}{{/bodyParam}}{{{dataType}}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}options *opts.{{{dataType}}}{{/decidedSlot.slotOptions}}{{#decidedSlot.slotServer}}server {{packageName}}.{{{dataType}}}{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}) error {
 	feed, err := client.{{#decided.clientSseStreamGroup}}{{baseName}}{{/decided.clientSseStreamGroup}}.{{vendorExtensions.op.streamMethodName}}(ctx{{#vendorExtensions.decided.opSignatureArgs}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgs}})
 	if err != nil {
 		return err
@@ -249,7 +249,7 @@ An event stream reconnects when the connection ends, fails or stays silent for t
 ### Pagination
 
 An operation that returns a list one page at a time has a `<operation>Pages` method next to its plain method. It takes the same parameters in the same order and returns a `*Paginator[T, C]`, where `T` is the item type and `C` is the type of the cursor parameter. The method sends no request: the first request goes out when you first read an item or a page, and each next request goes out only when you ask for more, so stopping early sends nothing further and leaves nothing to close. Range over `Items()` for the items, or over `Pages()` for `*Page[T, C]` values with `Items`, `NextCursor` and `Result`, an `ApiResult` that holds the status, the headers, the raw body and the decoded body of the page, so the status and headers stay reachable. Iterating again starts again from the starting position.
-{{#decided.clientHasPages}}
+{{#hasPagedOperation}}
 
 ```go file
 import (
@@ -283,7 +283,7 @@ func listEverything(ctx context.Context, client *{{packageName}}.{{clientClassNa
 }
 ```
 {{/decided.clientPagedOperation}}
-{{/decided.clientHasPages}}
+{{/hasPagedOperation}}
 
 The cursor you pass to the method is the starting position, and the next cursor of a page resumes the list: pass it as the starting cursor of a new call. The page size and every other parameter, option and header are repeated unchanged on each page request, and each page is an ordinary call with its own retries, timeout, redirects, authentication and redaction. An error on a later page is yielded from the read that needed it, after the items of the earlier pages were delivered, and ends the iteration; the SDK never skips a page. A list ends when the next cursor is absent, `nil` or empty, and an empty page with a next cursor continues. A page that returns the cursor that was just sent yields a `PaginationException`, a direct child of `{{errorPrefix}}Exception`, after its items were delivered, instead of looping. There is no total limit and no collect-all: break out of the loop.
 
@@ -534,9 +534,9 @@ Fails when a dependency has a known vulnerability (`govulncheck`, only the vulne
 {{#issueTrackerUrl}}
 - Issue tracker: {{{.}}}
 {{/issueTrackerUrl}}
-{{#decided.clientAuthored}}
-- Authors: {{#decided.clientAuthorList}}{{{name}}}{{^-last}}, {{/-last}}{{/decided.clientAuthorList}}
-{{/decided.clientAuthored}}
+{{#hasAuthors}}
+- Authors: {{#authorsList}}{{{name}}}{{^-last}}, {{/-last}}{{/authorsList}}
+{{/hasAuthors}}
 
 ## Caveats
 

@@ -27,20 +27,20 @@ public final class Servers {
 
 {{#decided.clientServerConfigs}}
     /**
-     * Server {{serverIndex}}: {@code {{{serverUrl}}}}{{#decided.rowServerDescription}}
+     * Server {{serverIndex}}: {@code {{{serverUrl}}}}{{#serverDescription}}
      *
-     * <p>{{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{serverDescription}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}{{/decided.rowServerDescription}}
+     * <p>{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{serverDescription}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}{{/serverDescription}}
      */
     public static final ServerConfiguration SERVER_{{serverIndex}} = new ServerConfiguration(
             "{{#lambda.javaString}}{{{serverUrl}}}{{/lambda.javaString}}",
-            {{#decided.rowServerDescription}}"{{#lambda.javaString}}{{#lambda.unescapeDocComment}}{{{serverDescription}}}{{/lambda.unescapeDocComment}}{{/lambda.javaString}}"{{/decided.rowServerDescription}}{{^decided.rowServerDescription}}null{{/decided.rowServerDescription}},
-            {{#decided.rowVariables}}Map.of(
+            {{#serverDescription}}"{{#lambda.javaString}}{{#lambda.unescapeDocComment}}{{{serverDescription}}}{{/lambda.unescapeDocComment}}{{/lambda.javaString}}"{{/serverDescription}}{{^serverDescription}}null{{/serverDescription}},
+            {{#hasVariables}}Map.of(
 {{#serverVariables}}                    "{{varName}}", new ServerVariable(
                             "{{#lambda.javaString}}{{{varDefault}}}{{/lambda.javaString}}",
-                            {{#decided.rowVarDescription}}"{{#lambda.javaString}}{{#lambda.unescapeDocComment}}{{{varDescription}}}{{/lambda.unescapeDocComment}}{{/lambda.javaString}}"{{/decided.rowVarDescription}}{{^decided.rowVarDescription}}null{{/decided.rowVarDescription}},
-                            {{#decided.rowEnumerated}}List.of({{#decided.rowVarValues}}"{{#lambda.javaString}}{{{.}}}{{/lambda.javaString}}"{{^-last}}, {{/-last}}{{/decided.rowVarValues}}){{/decided.rowEnumerated}}{{^decided.rowEnumerated}}List.of(){{/decided.rowEnumerated}}){{^-last}},{{/-last}}
-{{/serverVariables}}            ){{/decided.rowVariables}}{{^decided.rowVariables}}Map.of(){{/decided.rowVariables}},
-            {{#decided.rowServerName}}"{{#lambda.javaString}}{{{serverName}}}{{/lambda.javaString}}"{{/decided.rowServerName}}{{^decided.rowServerName}}null{{/decided.rowServerName}});
+                            {{#varDescription}}"{{#lambda.javaString}}{{#lambda.unescapeDocComment}}{{{varDescription}}}{{/lambda.unescapeDocComment}}{{/lambda.javaString}}"{{/varDescription}}{{^varDescription}}null{{/varDescription}},
+                            {{#hasEnumValues}}List.of({{#varEnumValues}}"{{#lambda.javaString}}{{{.}}}{{/lambda.javaString}}"{{^-last}}, {{/-last}}{{/varEnumValues}}){{/hasEnumValues}}{{^hasEnumValues}}List.of(){{/hasEnumValues}}){{^-last}},{{/-last}}
+{{/serverVariables}}            ){{/hasVariables}}{{^hasVariables}}Map.of(){{/hasVariables}},
+            {{#serverName}}"{{#lambda.javaString}}{{{serverName}}}{{/lambda.javaString}}"{{/serverName}}{{^serverName}}null{{/serverName}});
 
 {{/decided.clientServerConfigs}}
     /** All server configurations in declaration order. */

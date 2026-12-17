@@ -1,19 +1,19 @@
 [project]
 name = "{{projectName}}"
 version = "{{packageVersion}}"
-description = "{{#lambda.doubleQuotedBody}}{{#appDescription}}{{#lambda.unescapeDocComment}}{{{appDescription}}}{{/lambda.unescapeDocComment}}{{/appDescription}}{{^appDescription}}{{projectName}} - OpenAPI client{{/appDescription}}{{/lambda.doubleQuotedBody}}"
-{{#decided.clientSpdxLicense}}license = "{{licenseId}}"{{/decided.clientSpdxLicense}}{{^decided.clientSpdxLicense}}license = {file = "LICENSE"}{{/decided.clientSpdxLicense}}
+description = {{#lambda.doubleQuoted}}{{#appDescription}}{{#lambda.unescapeDocComment}}{{{appDescription}}}{{/lambda.unescapeDocComment}}{{/appDescription}}{{^appDescription}}{{projectName}} - OpenAPI client{{/appDescription}}{{/lambda.doubleQuoted}}
+{{#licenseIsSpdx}}license = "{{licenseId}}"{{/licenseIsSpdx}}{{^licenseIsSpdx}}license = {file = "LICENSE"}{{/licenseIsSpdx}}
 requires-python = ">=3.10"
-{{#decided.clientAuthored}}
-authors = [{{#decided.clientAuthorList}}{ name = "{{{name}}}" }{{^-last}}, {{/-last}}{{/decided.clientAuthorList}}]
-{{/decided.clientAuthored}}
+{{#hasAuthors}}
+authors = [{{#authorsList}}{ name = "{{{name}}}" }{{^-last}}, {{/-last}}{{/authorsList}}]
+{{/hasAuthors}}
 dependencies = [
     "urllib3>=2.8.0,<3.0.0",
     "python_dateutil>=2.8.2",
     "pydantic>=2.11,<3",
 ]
 
-{{#decided.clientProjectLinks}}
+{{#hasProjectUrls}}
 [project.urls]
 {{#repositoryUrl}}
 Repository = "{{{.}}}"
@@ -28,7 +28,7 @@ Documentation = "{{{.}}}"
 "Issue Tracker" = "{{{.}}}"
 {{/issueTrackerUrl}}
 
-{{/decided.clientProjectLinks}}
+{{/hasProjectUrls}}
 [project.optional-dependencies]
 # Response decompression for the br/zstd codecs is OPTIONAL: the client imports
 # brotli and zstandard behind try/except ImportError and advertises a codec in

@@ -164,7 +164,7 @@ class SchemeAuthenticatorTest {
     }
 {{/decided.clientHasBasicAuth}}
 
-{{#decided.clientBearerAuth}}
+{{#hasBearerAuth}}
     /** The wrappers of the HTTP Bearer security schemes. */
     @Nested
     class Bearer {
@@ -402,7 +402,7 @@ class SchemeAuthenticatorTest {
         }
 
     }
-{{/decided.clientBearerAuth}}
+{{/hasBearerAuth}}
 
 {{#decided.clientHasApiKeyAuth}}
     /** The wrappers of the API key security schemes. */
@@ -618,12 +618,12 @@ class SchemeAuthenticatorTest {
                 assertEquals("Basic YWxpY2U6czNjcmV0", auth.getAuthHeaders().get("Authorization"));
         }
         {{/decided.clientHasBasicAuth}}
-        {{#decided.clientBearerAuth}}
+        {{#hasBearerAuth}}
         {
                 PetStoreBearerAuthenticator auth = new PetStoreBearerAuthenticator("https://api.example.com", "xyz", Map.of());
                 assertEquals("Bearer xyz", auth.getAuthHeaders().get("Authorization"));
         }
-        {{/decided.clientBearerAuth}}
+        {{/hasBearerAuth}}
         {{#decided.clientHasApiKeyAuth}}
         {
                 ApiKeyHeaderAuthenticator auth =
@@ -647,7 +647,7 @@ class SchemeAuthenticatorTest {
                         ex.getMessage());
         }
         {{/decided.clientHasBasicAuth}}
-        {{#decided.clientBearerAuth}}
+        {{#hasBearerAuth}}
         {
                 IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () ->
                         new PetStoreBearerAuthenticator("https://api.example.com", null, Map.of()));
@@ -656,15 +656,15 @@ class SchemeAuthenticatorTest {
                                 + "pass it or set the " + "{{envVarPrefix}}_PET_STORE_BEARER_TOKEN" + " environment variable",
                         ex.getMessage());
         }
-        {{/decided.clientBearerAuth}}
-        {{#decided.clientBearerAuth}}
+        {{/hasBearerAuth}}
+        {{#hasBearerAuth}}
         {
                 String variable = "{{envVarPrefix}}_SERVICE_TOKEN_TOKEN";
                 IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () ->
                         new ServiceTokenAuthenticator("https://api.example.com", null, Map.of(variable, "")));
                 assertTrue(java.util.Objects.requireNonNull(ex.getMessage()).contains(variable), ex.getMessage());
         }
-        {{/decided.clientBearerAuth}}
+        {{/hasBearerAuth}}
         {{#decided.clientHasApiKeyAuth}}
         {
                 IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () ->
@@ -689,16 +689,16 @@ class SchemeAuthenticatorTest {
     @Tag("authscheme700")
     @DisplayName("a scheme that declares a metadata URL exposes it as a constant on its wrapper")
     void schemeThatDeclaresAMetadataURLExposesItAsAConstantOnItsWrapper() {
-        {{#decided.clientMetadataUrlSchemes}}
+        {{#oauth2MetadataUrlSchemes}}
         assertEquals("{{{oauth2MetadataUrlLiteral}}}", {{qualifiedClassName}}.METADATA_URL);
-        {{/decided.clientMetadataUrlSchemes}}
+        {{/oauth2MetadataUrlSchemes}}
     }
 
     @Test
     @Tag("authscheme001")
     @DisplayName("a scheme reads its own credential variables from the environment")
     void schemeReadsItsOwnCredentialVariablesFromTheEnvironment() {
-        {{#decided.clientBearerAuth}}
+        {{#hasBearerAuth}}
         {
                 Map<String, String> environment = Map.of("{{envVarPrefix}}_SERVICE_TOKEN_TOKEN", "service-token");
                 assertThrows(IllegalArgumentException.class, () ->
@@ -706,45 +706,45 @@ class SchemeAuthenticatorTest {
                 ServiceTokenAuthenticator service = new ServiceTokenAuthenticator("https://api.example.com", null, environment);
                 assertEquals("Bearer service-token", service.getAuthHeaders().get("Authorization"));
         }
-        {{/decided.clientBearerAuth}}
+        {{/hasBearerAuth}}
     }
 
     @Test
     @Tag("auth038")
     @DisplayName("a passed token provider is used even when the environment holds a token")
     void passedTokenProviderIsUsedEvenWhenTheEnvironmentHoldsAToken() {
-        {{#decided.clientBearerAuth}}
+        {{#hasBearerAuth}}
         {
                 PetStoreBearerAuthenticator auth =
                         new PetStoreBearerAuthenticator("https://api.example.com", () -> "from-provider");
                 assertEquals("Bearer from-provider", auth.getAuthHeaders().get("Authorization"));
         }
-        {{/decided.clientBearerAuth}}
+        {{/hasBearerAuth}}
     }
 
     @Test
     @Tag("auth022")
     @DisplayName("an explicit argument wins over the token provider which wins over the environment")
     void anExplicitArgumentWinsOverTheTokenProviderWhichWinsOverTheEnvironment() {
-        {{#decided.clientBearerAuth}}
+        {{#hasBearerAuth}}
         {
                 PetStoreBearerAuthenticator auth =
                         new PetStoreBearerAuthenticator("https://api.example.com", () -> "from-provider");
                 assertEquals("Bearer from-provider", auth.getAuthHeaders().get("Authorization"));
         }
-        {{/decided.clientBearerAuth}}
+        {{/hasBearerAuth}}
     }
 
     @Test
     @Tag("auth023")
     @DisplayName("an explicitly passed empty credential is refused and not replaced by the environment value")
     void anExplicitlyPassedEmptyCredentialIsRefusedAndNotReplacedByTheEnvironmentValue() {
-        {{#decided.clientBearerAuth}}
+        {{#hasBearerAuth}}
         {
                 assertThrows(IllegalArgumentException.class, () ->
                         new PetStoreBearerAuthenticator("https://api.example.com", "", Map.of("{{envVarPrefix}}_PET_STORE_BEARER_TOKEN", "env-token")));
         }
-        {{/decided.clientBearerAuth}}
+        {{/hasBearerAuth}}
         {{#decided.clientHasApiKeyAuth}}
         {
                 assertThrows(IllegalArgumentException.class, () -> new ApiKeyHeaderAuthenticator(
@@ -757,13 +757,13 @@ class SchemeAuthenticatorTest {
     @Tag("misc068")
     @DisplayName("an environment credential that is set but empty counts as unset and an empty value is refused")
     void anEnvironmentCredentialThatIsSetButEmptyCountsAsUnsetAndAnEmptyValueIsRefused() {
-        {{#decided.clientBearerAuth}}
+        {{#hasBearerAuth}}
         {
                 IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () ->
                         new PetStoreBearerAuthenticator("https://api.example.com", null, Map.of("{{envVarPrefix}}_PET_STORE_BEARER_TOKEN", "")));
                 assertTrue(java.util.Objects.requireNonNull(ex.getMessage()).contains("{{envVarPrefix}}_PET_STORE_BEARER_TOKEN"), ex.getMessage());
         }
-        {{/decided.clientBearerAuth}}
+        {{/hasBearerAuth}}
         {{#decided.clientHasApiKeyAuth}}
         {
                 assertThrows(IllegalArgumentException.class, () -> new ApiKeyHeaderAuthenticator(
@@ -776,12 +776,12 @@ class SchemeAuthenticatorTest {
     @Tag("langjava016")
     @DisplayName("a control character in a credential read from the environment is rejected at construction")
     void controlCharacterInACredentialReadFromTheEnvironmentIsRejectedAtConstruction() {
-        {{#decided.clientBearerAuth}}
+        {{#hasBearerAuth}}
         {
                 assertThrows(IllegalArgumentException.class, () ->
                         new PetStoreBearerAuthenticator("https://api.example.com", null, Map.of("{{envVarPrefix}}_PET_STORE_BEARER_TOKEN", "bad\ntoken")));
         }
-        {{/decided.clientBearerAuth}}
+        {{/hasBearerAuth}}
         {{#decided.clientHasApiKeyAuth}}
         {
                 assertThrows(IllegalArgumentException.class, () -> new ApiKeyHeaderAuthenticator(

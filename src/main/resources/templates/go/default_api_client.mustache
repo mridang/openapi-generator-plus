@@ -1252,7 +1252,7 @@ var sensitiveHeaderAllowlist = []string{
 	"Cookie",
 	"Proxy-Authorization",
 {{#decided.clientApiKeyHeaderNames}}
-	"{{#lambda.goStringLiteral}}{{{name}}}{{/lambda.goStringLiteral}}",
+	"{{#goStringLiteral}}{{{name}}}{{/goStringLiteral}}",
 {{/decided.clientApiKeyHeaderNames}}
 }
 

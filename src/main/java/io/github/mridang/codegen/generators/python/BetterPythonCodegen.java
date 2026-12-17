@@ -427,9 +427,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
      */
     @Override
     protected void describeExampleOperation(Map<String, Object> objs, String name, CodegenOperation op) {
-        final Map<String, Object> example = binaryStreamExample(op);
-        DecidedClient.decideRows(additionalProperties, List.of(example));
-        objs.put(name + "Example", example);
+        objs.put(name + "Example", binaryStreamExample(op));
     }
 
     /**
@@ -708,6 +706,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                 "envPrefix", NamingConvention.SNAKE_CASE.apply(distributionName).toUpperCase(Locale.ROOT));
         additionalProperties.put("perSchemeAuthEntries", perSchemeAuthEntries);
         additionalProperties.put("headerCommentPrefix", "# ");
+        additionalProperties.put("headerCommentEscape", DocText.Escape.NONE);
 
         /* Package metadata options: the manifest and the README show only the
          * ones that were given. */
@@ -917,7 +916,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     /** An attribute comment is reStructuredText. */
     @Override
     protected String docCommentLineText(String text) {
-        return docText().line(DocText.Escape.RST.apply(text));
+        return docText().line(toRstText(text));
     }
 
     /**
@@ -930,7 +929,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
      * @return the prose with every markup character escaped
      */
     static String toRstText(String text) {
-        return text.replaceAll("([\\\\*`|_])", "\\\\$1");
+        return DocText.Escape.RST.apply(text);
     }
 
     /**
@@ -986,12 +985,9 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                         }
                     }
                 }
-                ((DecidedModel) Objects.requireNonNull(model.vendorExtensions.get("decided")))
-                        .noteHeaderImports(header);
+                model.vendorExtensions.put("typeImports", new ArrayList<>(header));
                 model.imports.clear();
                 model.imports.addAll(plan.modelLines());
-                ((DecidedModel) Objects.requireNonNull(model.vendorExtensions.get("decided")))
-                        .noteFooterImports(model.imports);
             }
         }
         return result;
@@ -1174,7 +1170,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         entry.put("isBasic", spec.kind() == SchemeKind.BASIC);
         entry.put("isApiKey", spec.kind() == SchemeKind.API_KEY);
         entry.put("flow", oauthFlow(spec.baseClass()));
-        entry.put("decided", DecidedClient.scheme(additionalProperties, entry, spec, perSchemeAuthEntries));
         perSchemeAuthEntries.add(entry);
     }
 
@@ -1400,7 +1395,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         }
         final Map<String, Object> context = new HashMap<>();
         context.put("exports", exports);
-        context.put("decided", DecidedClient.of(context));
+        context.put("decided", DecidedClient.of(context, additionalProperties));
         final String content = renderOptionsTemplate("api/options_init.mustache", context);
         final String initPath =
                 Path.of(

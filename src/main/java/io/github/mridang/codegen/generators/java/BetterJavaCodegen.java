@@ -657,14 +657,19 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Registers the Java lambdas: inline code in a doc comment and string literal escaping. Prose
-     * in a doc comment goes through the shared {@code docComment} lambda.
+     * Registers the {@code javadocDescription} lambda. An OpenAPI description is
+     * free prose and may contain angle brackets; javadoc and checkstyle both
+     * read those as HTML, and an unclosed tag makes the whole doc comment
+     * unparseable.
      */
     @Override
     protected com.google.common.collect.ImmutableMap.Builder<
                     String, com.samskivert.mustache.Mustache.Lambda>
             addMustacheLambdas() {
         return super.addMustacheLambdas()
+                .put(
+                        "javadocDescription",
+                        (fragment, writer) -> writer.write(docText().comment(fragment.execute())))
                 .put(
                         "javadocCode",
                         (fragment, writer) -> writer.write(javadocCode(fragment.execute(), docText())))
@@ -1020,6 +1025,8 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
             constructorParams.add(param);
         }
         ctx.put("constructorParams", constructorParams);
+        ctx.put("isBearerWrapper", spec.kind() == SchemeKind.BEARER);
+        ctx.put("isDigestWrapper", spec.kind() == SchemeKind.DIGEST);
         ctx.put("schemeNameLiteral", escapeJavaLiteral(spec.schemeName()));
         ctx.put("superArgs", schemeSuperArgs(spec, envNameByField));
         recordOAuth2MetadataUrl(ctx, spec.isPrimary());

@@ -118,46 +118,6 @@ public final class DecidedCall {
     return lines;
   }
 
-  /** Whether the response summary of the operation's scopes is documented. */
-  public boolean callSummarisesScopes() {
-    return flag("hasScopeSummary");
-  }
-
-  /** Whether a field of the operation's options must be given. */
-  public boolean callOptionsFieldRequired() {
-    return flag("optionsParamRequired");
-  }
-
-  /** Whether the language gives every operation an options argument. */
-  public boolean callOptionsForEveryOperation() {
-    return flag("optionsForEveryOperation");
-  }
-
-  /** Whether the operation has no option of its own, only the settings of a call. */
-  public boolean callOnlySettings() {
-    return flag("optionsCallSettingsOnly");
-  }
-
-  /** Whether the operation returns its body as a value and not as a reference. */
-  public boolean callReturnsByValue() {
-    return Boolean.TRUE.equals(operation.vendorExtensions.get("returnByValue"));
-  }
-
-  /** Whether a security requirement applies to the operation. */
-  public boolean callAuthenticated() {
-    return operation.hasAuthMethods;
-  }
-
-  /** Whether the options argument is refused when it is absent, because a field of it is required. */
-  public boolean callGuardsOptions() {
-    return Boolean.TRUE.equals(operation.vendorExtensions.get("hasRequiredOptionsParam"));
-  }
-
-  /** Whether the operation has an overload that leaves out its optional body. */
-  public boolean callOmitsOptionalBody() {
-    return Boolean.TRUE.equals(operation.vendorExtensions.get("hasOptionalBodyOnly"));
-  }
-
   /** The operation id as the document wrote it, or the generated one when it wrote none. */
   public String callSpecOperationId() {
     final String original = operation.operationIdOriginal;

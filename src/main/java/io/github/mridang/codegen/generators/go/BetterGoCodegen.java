@@ -5,7 +5,6 @@ import io.github.mridang.codegen.generators.operation.MultipartFileParts;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
 import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.auth.SchemeKind;
-import io.github.mridang.codegen.generators.files.DecidedClient;
 import io.github.mridang.codegen.generators.files.FileCondition;
 
 import com.google.common.base.Splitter;
@@ -132,6 +131,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
      * clash with Go keywords and predeclared identifiers.
      */
     public BetterGoCodegen() {
+        declareImportFlags();
         outputFolder = Path.of("generated-code", "go").toString();
         embeddedTemplateDir = templateDir = "templates/go";
 
@@ -248,8 +248,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     @Override
     public void processOpts() {
         super.processOpts();
-        declareImportFlags();
-
         packageName = getPropertyOrDefault("packageName", packageName);
         packageVersion = versionFromOptionOrSpec("packageVersion", packageVersion, io.github.mridang.codegen.generators.files.PackageVersions::isSemver);
         additionalProperties.put("packageName", packageName);
@@ -294,6 +292,11 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                                         goIdentifier(
                                                 NamingConvention.PASCAL_CASE.apply(
                                                         fragment.execute()))));
+
+        additionalProperties.put(
+                "goStringLiteral",
+                (Mustache.Lambda)
+                        (fragment, writer) -> writer.write(goStringBody(fragment.execute())));
 
         setModelPackage("");
         setApiPackage("");
@@ -805,6 +808,10 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     @Override
     protected void planAuthFiles() {
         super.planAuthFiles();
+        additionalProperties.put("hasSchemeBasic", hasBasicAuth);
+        additionalProperties.put("hasSchemeBearer", hasBearerAuth);
+        additionalProperties.put("hasSchemeApiKey", hasApiKeyAuth);
+        additionalProperties.put("hasSchemeOAuth", hasAnyOAuth2 || hasOpenIdConnect);
         filePlan.when(FileCondition.DIGEST, () -> {
             /* D192: the module-internal seam the tests use to fix a digest answer's client nonce. */
             filePlan.add("internal/digestseam.mustache", "internal/digestseam", "digestseam.go");
@@ -932,7 +939,27 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         entry.put("package", spec.isOAuth() ? "oauth" : "auth");
         final boolean isBasic = spec.kind() == SchemeKind.BASIC;
         entry.put("isBasic", isBasic);
+        /* The basic-credential behaviours carry one behaviour id each, so only the
+         * first Basic scheme names its tests with them (one test per id). */
+        final boolean firstBasic = isBasic && schemeAuthTests.stream().noneMatch(e -> Boolean.TRUE.equals(e.get("isBasic")));
+        entry.put("firstBasic", firstBasic);
+        /* The api-key behaviour ids name the first API-key scheme only, so one test name carries one id. */
+        entry.put(
+                "firstApiKey",
+                spec.kind() == SchemeKind.API_KEY
+                        && schemeAuthTests.stream().noneMatch(e -> Boolean.TRUE.equals(e.get("firstApiKey"))));
+        /* authscheme001 names the first scheme that does not carry the basic id, so one
+         * test name never carries two behaviour ids. */
+        entry.put(
+                "firstEnvScheme",
+                !firstBasic && schemeAuthTests.stream().noneMatch(e -> Boolean.TRUE.equals(e.get("firstEnvScheme"))));
+        /* The explicit-credential and reads-once behaviours carry one id each, so only the
+         * first Bearer and the first API-key scheme name their tests with those ids. */
+        final boolean firstBearer = isBearer && schemeAuthTests.stream().noneMatch(e -> Boolean.TRUE.equals(e.get("firstBearer")));
+        entry.put("firstBearer", firstBearer);
         final boolean isApiKey = spec.kind() == SchemeKind.API_KEY;
+        final boolean firstApiKey = isApiKey && schemeAuthTests.stream().noneMatch(e -> Boolean.TRUE.equals(e.get("firstApiKey")));
+        entry.put("firstApiKey", firstApiKey);
         entry.put("isBearer", isBearer);
         entry.put("isApiKey", isApiKey);
         entry.put("isOAuth", spec.isOAuth());
@@ -951,7 +978,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         entry.put(
                 "failsId",
                 nullIfEmpty(failsNamingId(spec.baseClass(), isBearer && bearersBefore == 1, isApiKey && apiKeysBefore == 1)));
-        entry.put("decided", DecidedClient.scheme(additionalProperties, entry, spec, schemeAuthTests));
         schemeAuthTests.add(entry);
     }
 
@@ -1473,9 +1499,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                     block.append('\t').append(rest.get(i)).append('\n');
                 }
                 extensions.put("importBlock", block.toString());
-                if (extensions.get("decided") instanceof DecidedModel) {
-                    ((DecidedModel) extensions.get("decided")).noteHeaderImports(List.of(block.toString()));
-                }
             }
         }
         return result;
@@ -1567,14 +1590,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         return Map.of("api/response_headers.mustache", Path.of(
                 getOutputDir(), "pkg", "options",
                 NamingConvention.SNAKE_CASE.apply(headers.className()) + ".go").toString());
-    }
-
-
-    /** Registers {@code goStringLiteral}, which escapes text for the body of a Go string literal. */
-    @Override
-    protected com.google.common.collect.ImmutableMap.Builder<String, Mustache.Lambda> addMustacheLambdas() {
-        return super.addMustacheLambdas()
-                .put("goStringLiteral", (fragment, writer) -> writer.write(goStringBody(fragment.execute())));
     }
 
 

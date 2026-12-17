@@ -1594,7 +1594,7 @@ class TestOAuth2DeviceAuthorizationAuthenticator:
 
         assert auth.get_auth_headers() == {'Authorization': 'Bearer device-token'}
         assert 'device-token' not in repr(auth)
-{{#decided.clientDeviceAuthorizationSchemes}}
+{{#deviceAuthorizationSchemes}}
 
     @pytest.mark.bhv("authoauthtwodevice706")
     def test_{{className}}_the_generated_device_scheme_wrapper_passes_the_spec_urls_and_scopes_in_declared_order(self, fake_clock: Any) -> None:
@@ -1612,5 +1612,5 @@ class TestOAuth2DeviceAuthorizationAuthenticator:
 
         assert [call.url for call in client.requests] == ["{{{deviceAuthorizationUrlLiteral}}}", "{{{tokenUrlLiteral}}}"]
         assert parse_qs(client.requests[0].body)['scope'] == ["{{{scopeLiteral}}}"]
-{{/decided.clientDeviceAuthorizationSchemes}}
+{{/deviceAuthorizationSchemes}}
 {{/decided.clientHasOAuth2DeviceAuthorization}}

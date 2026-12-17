@@ -12,11 +12,9 @@ import {{invokerPackage}}.StreamOptions;
 import {{invokerPackage}}.errors.ApiException;
 {{#imports}}import {{import}};
 {{/imports}}
-{{#operations}}
-{{#decided.clientOptionsImports}}
+{{#optionsImports}}
 import {{package}}.options.{{optionsClassName}};
-{{/decided.clientOptionsImports}}
-{{/operations}}
+{{/optionsImports}}
 import javax.annotation.Nullable;
 
 {{#operations}}
@@ -31,7 +29,7 @@ public interface {{classname}}Interface {
 {{#vendorExtensions.decidedCall.callStreamOnly}}
 
     /**
-     * {{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}
+     * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
      *
 {{>api/operation_doc_args}}
 {{>api/operation_doc_options}}
@@ -47,7 +45,7 @@ public interface {{classname}}Interface {
     {{{returnType}}} {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{#nullable}}@Nullable {{/nullable}}{{#argServer}}{{classname}}.{{/argServer}}{{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignature}}, @Nullable StreamOptions streamOptions);
 
     /**
-     * {{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}
+     * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
      *
      * <p>Convenience overload that keeps every stream setting at its default.
      *
@@ -68,24 +66,24 @@ public interface {{classname}}Interface {
 {{^vendorExtensions.decidedCall.callStreamOnly}}
 {{#servers}}{{#-first}}
 {{>api/operation_doc_noserver}}
-{{#vendorExtensions.decidedCall.callDeprecated}}
+{{#isDeprecated}}
     @Deprecated
-{{/vendorExtensions.decidedCall.callDeprecated}}
-    default {{{vendorExtensions.decidedCall.callReturnOrVoid}}} {{operationId}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{#nullable}}@Nullable {{/nullable}}{{#argServer}}{{classname}}.{{/argServer}}{{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}) {
-        {{#vendorExtensions.decidedCall.callReturns}}return {{operationId}}({{#vendorExtensions.decidedCall.callArgumentsNullServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callArgumentsNullServer}});{{/vendorExtensions.decidedCall.callReturns}}{{^vendorExtensions.decidedCall.callReturns}}{{operationId}}({{#vendorExtensions.decidedCall.callArgumentsNullServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callArgumentsNullServer}});{{/vendorExtensions.decidedCall.callReturns}}
+{{/isDeprecated}}
+    default {{{vendorExtensions.decidedCall.callReturnOrVoid}}} {{operationId}}({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{#nullable}}@Nullable {{/nullable}}{{#isServer}}{{classname}}.{{/isServer}}{{{dataType}}} {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}}) {
+        {{#returnType}}return {{operationId}}({{#vendorExtensions.op.callArgsNullServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.callArgsNullServer}});{{/returnType}}{{^returnType}}{{operationId}}({{#vendorExtensions.op.callArgsNullServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.callArgsNullServer}});{{/returnType}}
     }
 
 {{>api/operation_doc_result_noserver}}
-{{#vendorExtensions.decidedCall.callDeprecated}}
+{{#isDeprecated}}
     @Deprecated
-{{/vendorExtensions.decidedCall.callDeprecated}}
-    default ApiResult<{{{vendorExtensions.decidedCall.callReturnOrBoxedVoid}}}> {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{#nullable}}@Nullable {{/nullable}}{{#argServer}}{{classname}}.{{/argServer}}{{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}) {
-        return {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callArgumentsNullServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callArgumentsNullServer}});
+{{/isDeprecated}}
+    default ApiResult<{{{vendorExtensions.decidedCall.callReturnOrBoxedVoid}}}> {{operationId}}WithHttpInfo({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{#nullable}}@Nullable {{/nullable}}{{#isServer}}{{classname}}.{{/isServer}}{{{dataType}}} {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}}) {
+        return {{operationId}}WithHttpInfo({{#vendorExtensions.op.callArgsNullServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.callArgsNullServer}});
     }
 {{/-first}}{{/servers}}
 {{#vendorExtensions.decidedCall.callOptionsOptional}}
     /**
-     * {{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}
+     * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
      *
      * <p>Convenience overload that omits the optional {@code options} argument;
      * any optional parameters and the per-call timeout, retry count, headers and raw query stay unset, so
@@ -106,7 +104,7 @@ public interface {{classname}}Interface {
     }
 
     /**
-     * {{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}
+     * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
      *
      * <p>Convenience overload that omits the optional {@code options} argument;
      * any optional parameters and the per-call timeout, retry count, headers and raw query stay unset, so
@@ -124,9 +122,9 @@ public interface {{classname}}Interface {
         return {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{#argOptions}}null{{/argOptions}}{{^argOptions}}{{paramName}}{{/argOptions}}{{/vendorExtensions.decidedCall.callSignatureNoServer}});
     }
 {{/vendorExtensions.decidedCall.callOptionsOptional}}
-{{#vendorExtensions.decidedCall.callOmitsOptionalBody}}
+{{#vendorExtensions.hasOptionalBodyOnly}}
     /**
-     * {{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}
+     * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
      *
      * <p>Convenience overload that omits the optional request body.
      *
@@ -144,7 +142,7 @@ public interface {{classname}}Interface {
     }
 
     /**
-     * {{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}
+     * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
      *
      * <p>Convenience overload that omits the optional request body.
      *
@@ -159,7 +157,7 @@ public interface {{classname}}Interface {
         return {{operationId}}WithHttpInfo(null);
     }
 
-{{/vendorExtensions.decidedCall.callOmitsOptionalBody}}
+{{/vendorExtensions.hasOptionalBodyOnly}}
 {{>api/operation_doc}}
 {{#vendorExtensions.decidedCall.callDeprecated}}
     @Deprecated
@@ -168,7 +166,7 @@ public interface {{classname}}Interface {
 {{#vendorExtensions.decidedCall.callContentTypeChoice}}
 
     /**
-     * {{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}
+     * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
      *
      * <p>Overload that selects the request content-type among the types this
      * operation declares ({{#consumes}}{@code {{{mediaTypeDoc}}}}{{^-last}}, {{/-last}}{{/consumes}}).
@@ -192,7 +190,7 @@ public interface {{classname}}Interface {
     {{{vendorExtensions.decidedCall.callReturnOrVoid}}} {{operationId}}({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{#nullable}}@Nullable {{/nullable}}{{#argServer}}{{classname}}.{{/argServer}}{{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignature}}, @Nullable String requestContentType);
 
     /**
-     * {{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}
+     * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
      *
      * <p>Overload that selects the request content-type among the types this
      * operation declares ({{#consumes}}{@code {{{mediaTypeDoc}}}}{{^-last}}, {{/-last}}{{/consumes}}).

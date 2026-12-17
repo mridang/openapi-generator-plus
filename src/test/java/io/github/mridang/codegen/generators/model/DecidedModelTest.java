@@ -356,4 +356,41 @@ class DecidedModelTest {
                 new DecidedModel.Variant("StringLong", "w", null, "(string, long)", false).patternText());
         assertEquals("string", new DecidedModel.Variant("Text", "w", null, "string", false).patternText());
     }
+
+    @Test
+    void theEnumsDeclaredInsideAModelAreNoted() {
+        org.openapitools.codegen.CodegenModel model = new org.openapitools.codegen.CodegenModel();
+        org.openapitools.codegen.CodegenProperty kind = new org.openapitools.codegen.CodegenProperty();
+        kind.isEnum = true;
+        kind.enumName = "KindEnum";
+        model.vars = java.util.List.of(kind, new org.openapitools.codegen.CodegenProperty());
+        DecidedModel view = noteTarget();
+        view.noteModel(model);
+        assertEquals(java.util.List.of("KindEnum"), view.declaredEnumNames());
+    }
+
+    @Test
+    void theNotedSampleIsHandedBack() {
+        DecidedModel view = noteTarget();
+        view.noteSample(java.util.List.of("Tag"), java.util.List.of("a=1"), "a");
+        assertEquals(java.util.List.of("Tag"), view.sampleModelImports());
+        assertEquals(java.util.List.of("a=1"), view.sampleArguments());
+        assertEquals("a", view.sampleFirstField());
+    }
+
+    @Test
+    void aModelWithoutAdditionalPropertiesHoldsNeitherDurationsNorBytes() {
+        DecidedModel view = noteTarget();
+        assertFalse(view.additionalDurations());
+        assertFalse(view.additionalBytes());
+    }
+
+    private static DecidedModel noteTarget() {
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("a", string(null));
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Pet", object(props));
+        return java.util.Objects.requireNonNull(
+                SharedModelGenerator.generate(components, javaBuilder().build()).models().get(ModelId.of("Pet")));
+    }
 }

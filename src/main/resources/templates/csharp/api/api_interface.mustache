@@ -1,11 +1,9 @@
 {{>api_info}}
 
 using {{packageName}}.Models;
-{{#operations}}
-{{#decided.clientOptionsImports}}{{#-first}}
+{{#optionsImports}}{{#-first}}
 using {{packageName}}.Api.Options;
-{{/-first}}{{/decided.clientOptionsImports}}
-{{/operations}}
+{{/-first}}{{/optionsImports}}
 
 namespace {{packageName}}.{{apiPackage}};
 

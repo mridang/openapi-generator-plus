@@ -412,9 +412,9 @@ from {{packageName}}.errors.pagination_exception import PaginationException
 from {{packageName}}.errors.serialization_exception import SerializationException
 from {{packageName}}.errors.oauth2_server_exception import OAuth2ServerException
 from {{packageName}}.errors.oauth2_token_exception import OAuth2TokenException
-{{#decided.clientErrorSchemas}}
+{{#errorSchemas}}
 from {{packageName}}.errors.{{classFilename}} import {{className}}
-{{/decided.clientErrorSchemas}}
+{{/errorSchemas}}
 
 __all__ = [
     '{{errorPrefix}}Exception',
@@ -449,7 +449,7 @@ __all__ = [
     'OAuth2ServerException',
     'OAuth2TokenException',
     'ErrorFactory',
-{{#decided.clientErrorSchemas}}
+{{#errorSchemas}}
     '{{className}}',
-{{/decided.clientErrorSchemas}}
+{{/errorSchemas}}
 ]

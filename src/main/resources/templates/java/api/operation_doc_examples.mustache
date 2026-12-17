@@ -1,22 +1,22 @@
-{{#vendorExtensions.decidedCall.callExamples}}
+{{#vendorExtensions.op.operationExamples}}
 {{#-first}}
      *
-     * <p>{{{heading}}} example: {{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}
+     * <p>{{{heading}}} example: {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
 {{/-first}}
 {{^-first}}
-     * {{{heading}}} example: {{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}
+     * {{{heading}}} example: {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
 {{/-first}}
 {{#hasDescription}}
-     * {{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}
+     * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
 {{/hasDescription}}
      * {{#lambda.javadocCode}}{{{value}}}{{/lambda.javadocCode}}
-{{/vendorExtensions.decidedCall.callExamples}}
-{{#vendorExtensions.decidedCall.callExposedExtensions}}
+{{/vendorExtensions.op.operationExamples}}
+{{#vendorExtensions.op.exposedExtensions}}
 {{#-first}}
      *
-     * <p>Extension {{#lambda.docComment}}{{{name}}}{{/lambda.docComment}}: {{#lambda.docComment}}{{{value}}}{{/lambda.docComment}}
+     * <p>Extension {{#lambda.javadocDescription}}{{{name}}}{{/lambda.javadocDescription}}: {{#lambda.javadocDescription}}{{{value}}}{{/lambda.javadocDescription}}
 {{/-first}}
 {{^-first}}
-     * Extension {{#lambda.docComment}}{{{name}}}{{/lambda.docComment}}: {{#lambda.docComment}}{{{value}}}{{/lambda.docComment}}
+     * Extension {{#lambda.javadocDescription}}{{{name}}}{{/lambda.javadocDescription}}: {{#lambda.javadocDescription}}{{{value}}}{{/lambda.javadocDescription}}
 {{/-first}}
-{{/vendorExtensions.decidedCall.callExposedExtensions}}
+{{/vendorExtensions.op.exposedExtensions}}

@@ -4879,15 +4879,15 @@ class ObjectSerializerTest {
     private static final int ROUND_TRIP_CASES = 5;
 
     private static final String[] ROUND_TRIP_SCHEMAS = {
-{{#decided.clientRoundTripSchemaChunks}}
-        "{{{chunk}}}"{{^decided.rowLast}},{{/decided.rowLast}}
-{{/decided.clientRoundTripSchemaChunks}}
+{{#roundTripSchemaChunks}}
+        "{{{chunk}}}"{{^isLast}},{{/isLast}}
+{{/roundTripSchemaChunks}}
     };
 
     private static final List<Map.Entry<String, Class<?>>> ROUND_TRIP_MODELS = List.of(
-{{#decided.clientRoundTripModels}}
-            Map.entry("{{classname}}", {{modelPackage}}.{{classname}}.class){{^decided.rowLast}},{{/decided.rowLast}}
-{{/decided.clientRoundTripModels}}
+{{#roundTripModels}}
+            Map.entry("{{classname}}", {{modelPackage}}.{{classname}}.class){{^isLast}},{{/isLast}}
+{{/roundTripModels}}
     );
 
     @Test

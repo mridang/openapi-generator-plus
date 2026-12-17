@@ -1,27 +1,27 @@
     /**
-     * {{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}
+     * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
 {{#notes}}
-     * {{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}
+     * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
 {{/notes}}
-{{#vendorExtensions.decidedCall.callResponseSummaries}}
-     * {{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}
-{{/vendorExtensions.decidedCall.callResponseSummaries}}
-{{#vendorExtensions.decidedCall.callSummarisesScopes}}
+{{#vendorExtensions.op.responseSummaries}}
+     * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
+{{/vendorExtensions.op.responseSummaries}}
+{{#vendorExtensions.op.hasScopeSummary}}
      * {{{vendorExtensions.op.scopesNote}}}
-{{/vendorExtensions.decidedCall.callSummarisesScopes}}
+{{/vendorExtensions.op.hasScopeSummary}}
 {{>api/operation_doc_examples}}
 {{>api/operation_doc_args}}
 {{>api/operation_doc_options}}
-{{#vendorExtensions.decidedCall.callReturns}}
+{{#returnType}}
      * @return {@code {{{returnType}}}}
-{{/vendorExtensions.decidedCall.callReturns}}
+{{/returnType}}
      * @throws ApiException if fails to make API call
 {{>api/operation_doc_throws}}
-{{#vendorExtensions.decidedCall.callDeprecated}}
+{{#isDeprecated}}
      * @deprecated This operation is deprecated.
-{{/vendorExtensions.decidedCall.callDeprecated}}
+{{/isDeprecated}}
 {{#externalDocs}}
-     * {{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}
-     * @see <a href="{{{url}}}">{{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}</a>
+     * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
+     * @see <a href="{{{url}}}">{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}</a>
 {{/externalDocs}}
      */

@@ -8,9 +8,9 @@ is not exported from the package.
 import re
 from typing import Any, Callable, Dict, NoReturn, Optional, Pattern
 
-{{#decided.clientConstraintModels}}
+{{#constraintModels}}
 from {{modelPackage}}.{{classFilename}} import {{classname}}
-{{/decided.clientConstraintModels}}
+{{/constraintModels}}
 
 _PATTERNS: Dict[str, Optional[Pattern[str]]] = {}
 
@@ -78,33 +78,33 @@ def _matches(value: str, pattern: str) -> bool:
             _PATTERNS[pattern] = None
     compiled = _PATTERNS[pattern]
     return compiled is None or compiled.search(value) is not None
-{{#decided.clientConstraintModels}}
+{{#constraintModels}}
 
 
 def _check_{{classFilename}}(value: Any, prefix: str) -> None:
     """Check a value of the {{classname}} model."""
-{{#vendorExtensions.decided.constrainedProperties}}
+{{#vendorExtensions.constraintProps}}
     field_value = getattr(value, {{#lambda.quotedLiteral}}{{{name}}}{{/lambda.quotedLiteral}}, None)
     if field_value is not None:
         path = _join(prefix, '{{{vendorExtensions.wireLiteral}}}')
-{{#decided.rowChecks}}
+{{#checks}}
         if {{{checkOperand}}}:
             _refuse(path, {{#lambda.quotedLiteral}}{{{message}}}{{/lambda.quotedLiteral}})
-{{/decided.rowChecks}}
-{{#decided.rowNestsModel}}
+{{/checks}}
+{{#hasNestedModel}}
         _check_model(field_value, path)
-{{/decided.rowNestsModel}}
-{{#decided.rowNestsItems}}
+{{/hasNestedModel}}
+{{#hasNestedItemsModel}}
         if isinstance(field_value, (list, tuple, set, frozenset)):
             for index, item in enumerate(field_value):
                 _check_model(item, f'{path}[{index}]')
-{{/decided.rowNestsItems}}
-{{/vendorExtensions.decided.constrainedProperties}}
-{{/decided.clientConstraintModels}}
+{{/hasNestedItemsModel}}
+{{/vendorExtensions.constraintProps}}
+{{/constraintModels}}
 
 
 _CHECKS: Dict[type, Callable[[Any, str], None]] = {
-{{#decided.clientConstraintModels}}
+{{#constraintModels}}
     {{classname}}: _check_{{classFilename}},
-{{/decided.clientConstraintModels}}
+{{/constraintModels}}
 }

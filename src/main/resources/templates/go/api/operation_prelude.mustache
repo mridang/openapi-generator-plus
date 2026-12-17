@@ -21,11 +21,11 @@
     param produced duplicate, unreachable guards when an operation had two or
     more required non-string params of the same kind. The per-field presence
     checks below run after it, so they can safely dereference `options`. }}
-{{#vendorExtensions.decidedCall.callGuardsOptions}}
+{{#vendorExtensions.hasRequiredOptionsParam}}
 	if options == nil {
 		return nil, fmt.Errorf("%w: options are required when calling {{classname}}.{{operationId}}", ErrMissingRequiredParameter)
 	}
-{{/vendorExtensions.decidedCall.callGuardsOptions}}
+{{/vendorExtensions.hasRequiredOptionsParam}}
 {{#queryParams}}
 {{#required}}
 {{#vendorExtensions.decided.emptyTextGuard}}
@@ -264,7 +264,7 @@
 {{/required}}
 {{/vendorExtensions.decided.paramGoContent}}
 {{/headerParams}}
-{{#vendorExtensions.decided.opCookieValues}}
+{{#hasCookieParams}}
 	var cookieParts []string
 {{#cookieParams}}
 {{#required}}
@@ -367,7 +367,7 @@
 	if len(cookieParts) > 0 {
 		headerParams["Cookie"] = strings.Join(cookieParts, "; ")
 	}
-{{/vendorExtensions.decided.opCookieValues}}
+{{/hasCookieParams}}
 
 {{#vendorExtensions.decided.opFormFields}}
 	formBody := make(map[string]any)
@@ -428,7 +428,7 @@
 	var requestBody any
 {{/vendorExtensions.decided.opBodyParameter}}
 {{/vendorExtensions.decided.opFormFields}}
-{{#vendorExtensions.decidedCall.callSelectsContentType}}
+{{#vendorExtensions.hasMultipleConsumes}}
 	/* This operation declares more than one request Content-Type. The optional
 	 * WithRequestContentType call option lets the caller choose among the
 	 * declared types; when omitted it defaults to the first declared type,
@@ -490,7 +490,7 @@
 				*settings.contentType, bracketedList(declaredConsumes))
 		}
 	}
-{{#vendorExtensions.decided.opFormFields}}
+{{#hasFormParams}}
 	/* When a multipart/form-data operation ALSO declares a raw binary request
 	 * Content-Type (e.g. application/octet-stream), selecting that type must put
 	 * the single binary part's RAW BYTES on the wire — not the multipart form
@@ -505,6 +505,6 @@
 {{/vendorExtensions.decided.paramFile}}
 {{/formParams}}
 	}
-{{/vendorExtensions.decided.opFormFields}}
-{{/vendorExtensions.decidedCall.callSelectsContentType}}
+{{/hasFormParams}}
+{{/vendorExtensions.hasMultipleConsumes}}
 

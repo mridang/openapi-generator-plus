@@ -1,14 +1,14 @@
 # {{appNameBase}} SDK
 
 Auto-generated Python SDK client for the {{appName}} API.
-{{#decided.clientHasInfoBlock}}
+{{#hasInfoBlock}}
 
 ## API information
 
-{{#decided.clientSummary}}
+{{#appSummary}}
 {{{appSummary}}}
 
-{{/decided.clientSummary}}
+{{/appSummary}}
 {{#infoContactName}}
 - **Contact:** {{{infoContactName}}}
 {{/infoContactName}}
@@ -25,7 +25,7 @@ Auto-generated Python SDK client for the {{appName}} API.
 - **Terms of service:** {{{infoTermsOfService}}}
 {{/infoTermsOfService}}
 
-{{/decided.clientHasInfoBlock}}
+{{/hasInfoBlock}}
 
 ## Requirements
 
@@ -70,16 +70,16 @@ An operation whose success response is binary (an octet stream, an image, `type:
 ```python file
 from pathlib import Path
 
-{{#decided.clientBinaryStreamExample}}
+{{#binaryStreamExample}}
 {{#imports}}
 {{{.}}}
 {{/imports}}
-{{/decided.clientBinaryStreamExample}}
+{{/binaryStreamExample}}
 from {{packageName}}.{{clientClassFile}} import {{clientClassName}}
 
 
-{{#decided.clientBinaryStreamOperation}}async def save_to(client: {{clientClassName}}, {{#decided.clientBinaryStreamExample}}{{#decided.rowTakesParameters}}{{{parameters}}}, {{/decided.rowTakesParameters}}{{/decided.clientBinaryStreamExample}}target: Path) -> None:
-    stream = await client.{{#decided.clientBinaryStreamGroup}}{{clientPropertyName}}{{/decided.clientBinaryStreamGroup}}.{{operationId}}({{#decided.clientBinaryStreamExample}}{{{arguments}}}{{/decided.clientBinaryStreamExample}})
+{{#decided.clientBinaryStreamOperation}}async def save_to(client: {{clientClassName}}, {{#binaryStreamExample}}{{#hasParameters}}{{{parameters}}}, {{/hasParameters}}{{/binaryStreamExample}}target: Path) -> None:
+    stream = await client.{{#decided.clientBinaryStreamGroup}}{{clientPropertyName}}{{/decided.clientBinaryStreamGroup}}.{{operationId}}({{#binaryStreamExample}}{{{arguments}}}{{/binaryStreamExample}})
     async with stream:
         print(stream.status_code)
         with target.open('wb') as file:
@@ -98,15 +98,15 @@ An operation whose success response is JSON Lines (`application/x-ndjson`, `appl
 
 ```python file
 from {{packageName}}.{{clientClassFile}} import {{clientClassName}}
-{{#decided.clientJsonLinesStreamExample}}
+{{#jsonLinesStreamExample}}
 {{#imports}}
 {{{.}}}
 {{/imports}}
-{{/decided.clientJsonLinesStreamExample}}
+{{/jsonLinesStreamExample}}
 
 
-{{#decided.clientJsonLinesStreamOperation}}async def read_feed(client: {{clientClassName}}{{#decided.clientJsonLinesStreamExample}}{{#decided.rowTakesParameters}}, {{{parameters}}}{{/decided.rowTakesParameters}}{{/decided.clientJsonLinesStreamExample}}) -> None:
-    feed = await client.{{#decided.clientJsonLinesStreamGroup}}{{clientPropertyName}}{{/decided.clientJsonLinesStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#decided.clientJsonLinesStreamExample}}{{{arguments}}}{{/decided.clientJsonLinesStreamExample}})
+{{#decided.clientJsonLinesStreamOperation}}async def read_feed(client: {{clientClassName}}{{#jsonLinesStreamExample}}{{#hasParameters}}, {{{parameters}}}{{/hasParameters}}{{/jsonLinesStreamExample}}) -> None:
+    feed = await client.{{#decided.clientJsonLinesStreamGroup}}{{clientPropertyName}}{{/decided.clientJsonLinesStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#jsonLinesStreamExample}}{{{arguments}}}{{/jsonLinesStreamExample}})
     async with feed:
         async for item in feed:
             print(item)
@@ -117,15 +117,15 @@ from {{packageName}}.{{clientClassFile}} import {{clientClassName}}
 
 ```python file
 from {{packageName}}.{{clientClassFile}} import {{clientClassName}}
-{{#decided.clientSseStreamExample}}
+{{#sseStreamExample}}
 {{#imports}}
 {{{.}}}
 {{/imports}}
-{{/decided.clientSseStreamExample}}
+{{/sseStreamExample}}
 
 
-{{#decided.clientSseStreamOperation}}async def watch_feed(client: {{clientClassName}}{{#decided.clientSseStreamExample}}{{#decided.rowTakesParameters}}, {{{parameters}}}{{/decided.rowTakesParameters}}{{/decided.clientSseStreamExample}}) -> None:
-    feed = await client.{{#decided.clientSseStreamGroup}}{{clientPropertyName}}{{/decided.clientSseStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#decided.clientSseStreamExample}}{{{arguments}}}{{/decided.clientSseStreamExample}})
+{{#decided.clientSseStreamOperation}}async def watch_feed(client: {{clientClassName}}{{#sseStreamExample}}{{#hasParameters}}, {{{parameters}}}{{/hasParameters}}{{/sseStreamExample}}) -> None:
+    feed = await client.{{#decided.clientSseStreamGroup}}{{clientPropertyName}}{{/decided.clientSseStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#sseStreamExample}}{{{arguments}}}{{/sseStreamExample}})
     async with feed:
         async for event in feed:
             print(event.data)
@@ -138,26 +138,26 @@ An event stream reconnects when the connection ends, fails or stays silent for t
 ### Pagination
 
 An operation that returns a list one page at a time has a `<operation>_pages` method next to its plain method. It takes the same parameters in the same order and returns a `Paginator[T, C]`, where `T` is the item type and `C` is the type of the cursor parameter. The method sends no request: the first request goes out when you first read an item or a page, and each next request goes out only when you ask for more, so stopping early sends nothing further and leaves nothing to close. Iterate the paginator with `async for` for the items, or call `pages()` for `Page[T, C]` values with `items`, `next_cursor` and `result`, the same `ApiResult` that the `_with_http_info` variant returns, so the status and headers stay reachable. Iterating again starts again from the starting position.
-{{#decided.clientHasPages}}
+{{#hasPagedOperation}}
 
 ```python file
 from {{packageName}}.{{clientClassFile}} import {{clientClassName}}
-{{#decided.clientPagedExample}}
+{{#pagedExample}}
 {{#imports}}
 {{{.}}}
 {{/imports}}
-{{/decided.clientPagedExample}}
+{{/pagedExample}}
 
 
-{{#decided.clientPagedOperation}}async def list_everything(client: {{clientClassName}}{{#decided.clientPagedExample}}{{#decided.rowTakesParameters}}, {{{parameters}}}{{/decided.rowTakesParameters}}{{/decided.clientPagedExample}}) -> None:
-    paginator = client.{{#decided.clientPagedGroup}}{{clientPropertyName}}{{/decided.clientPagedGroup}}.{{vendorExtensions.op.pagesMethodName}}({{#decided.clientPagedExample}}{{{arguments}}}{{/decided.clientPagedExample}})
+{{#decided.clientPagedOperation}}async def list_everything(client: {{clientClassName}}{{#pagedExample}}{{#hasParameters}}, {{{parameters}}}{{/hasParameters}}{{/pagedExample}}) -> None:
+    paginator = client.{{#decided.clientPagedGroup}}{{clientPropertyName}}{{/decided.clientPagedGroup}}.{{vendorExtensions.op.pagesMethodName}}({{#pagedExample}}{{{arguments}}}{{/pagedExample}})
     async for item in paginator:
         print(item)
     async for page in paginator.pages():
         print(len(page.items), page.result.status_code)
 {{/decided.clientPagedOperation}}
 ```
-{{/decided.clientHasPages}}
+{{/hasPagedOperation}}
 
 The cursor you pass to the method is the starting position, and the next cursor of a page resumes the list: pass it as the starting cursor of a new call. The page size and every other parameter, option and header are repeated unchanged on each page request, and each page is an ordinary call with its own retries, timeout, redirects, authentication and redaction. An error on a later page is raised from the read that needed it, after the items of the earlier pages were delivered, and ends the iteration; the SDK never skips a page. A list ends when the next cursor is absent, `None` or empty, and an empty page with a next cursor continues. A page that returns the cursor that was just sent raises `PaginationException`, a direct child of `{{errorPrefix}}Exception`, after its items were delivered, instead of looping. There is no total limit and no collect-all: use `break`.
 
@@ -444,9 +444,9 @@ Fails when a dependency has a known vulnerability (`pip-audit --skip-editable`, 
 {{#issueTrackerUrl}}
 - Issue tracker: {{{.}}}
 {{/issueTrackerUrl}}
-{{#decided.clientAuthored}}
-- Authors: {{#decided.clientAuthorList}}{{{name}}}{{^-last}}, {{/-last}}{{/decided.clientAuthorList}}
-{{/decided.clientAuthored}}
+{{#hasAuthors}}
+- Authors: {{#authorsList}}{{{name}}}{{^-last}}, {{/-last}}{{/authorsList}}
+{{/hasAuthors}}
 
 ## OpenAPI type mapping
 

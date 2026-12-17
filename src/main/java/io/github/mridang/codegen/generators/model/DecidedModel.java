@@ -698,73 +698,6 @@ public final class DecidedModel {
             return notedDeprecated;
         }
 
-        @Nullable
-        private Object namedExamples;
-
-        /**
-         * Records the named examples that document the property.
-         *
-         * @param examples the examples, or null when the document has none
-         */
-        public void noteExamples(@Nullable Object examples) {
-            this.namedExamples = examples;
-        }
-
-        /** The named examples that document the property, or null when it has none. */
-        @Nullable
-        public Object namedExamples() {
-            return namedExamples;
-        }
-
-        @Nullable
-        private Object inlineEnumModel;
-
-        /**
-         * Records the enum declared inline by the property.
-         *
-         * @param model the decided enum, or null when the property declares none
-         */
-        public void noteInlineEnum(@Nullable Object model) {
-            this.inlineEnumModel = model;
-        }
-
-        /** The enum declared inline by the property, or null when it declares none. */
-        @Nullable
-        public Object inlineEnumModel() {
-            return inlineEnumModel;
-        }
-
-        private boolean enumTyped;
-        private boolean writtenWhenAbsent;
-        private boolean siblingEnumDefault;
-
-        /**
-         * Records what openapi-generator and the shared passes state about the property this field is
-         * printed for.
-         *
-         * @param property the processed property
-         */
-        public void noteProperty(org.openapitools.codegen.CodegenProperty property) {
-            this.enumTyped = property.isEnum;
-            this.writtenWhenAbsent = Boolean.TRUE.equals(property.vendorExtensions.get("writesNull"));
-            this.siblingEnumDefault = Boolean.TRUE.equals(property.vendorExtensions.get("siblingDefaultIsEnum"));
-        }
-
-        /** True when the type of the property is an enum declared for it. */
-        public boolean enumTyped() {
-            return enumTyped;
-        }
-
-        /** True when an absent value of the property is still written, as null. */
-        public boolean writtenWhenAbsent() {
-            return writtenWhenAbsent;
-        }
-
-        /** True when the property defaults to a member of the enum it refers to. */
-        public boolean siblingEnumDefault() {
-            return siblingEnumDefault;
-        }
-
         /** True when the property's documentation says it is read-only. */
         public boolean notedReadOnly() {
             return notedReadOnly;
@@ -1780,55 +1713,6 @@ public final class DecidedModel {
         return rawType;
     }
 
-    private List<Map<String, Object>> constrainedProperties = List.of();
-
-    /**
-     * Records the properties the constraint validator of the model reads.
-     *
-     * @param properties the properties, each with its checks
-     */
-    public void noteConstraints(List<Map<String, Object>> properties) {
-        this.constrainedProperties = List.copyOf(properties);
-    }
-
-    /** The properties the constraint validator of the model reads, each with its checks. */
-    public List<Map<String, Object>> constrainedProperties() {
-        return constrainedProperties;
-    }
-
-    private List<String> headerImports = List.of();
-    private List<String> footerImports = List.of();
-
-    /**
-     * Records the import lines written above the declaration of the model.
-     *
-     * @param lines the lines
-     */
-    public void noteHeaderImports(java.util.Collection<?> lines) {
-        this.headerImports = lines.stream().map(String::valueOf).collect(java.util.stream.Collectors.toList());
-    }
-
-    /** The import lines written above the declaration of the model. */
-    public List<String> headerImports() {
-        return headerImports;
-    }
-
-    /**
-     * Records the import lines written below the declaration of the model.
-     *
-     * @param lines the lines
-     */
-    public void noteFooterImports(java.util.Collection<?> lines) {
-        this.footerImports = lines.stream().map(String::valueOf).collect(java.util.stream.Collectors.toList());
-    }
-
-    /** The import lines written below the declaration of the model. */
-    public List<String> footerImports() {
-        return footerImports;
-    }
-
-    @Nullable
-    private Object unlistedSubtype;
     private List<String> declaredEnumNames = List.of();
 
     /**
@@ -1838,20 +1722,13 @@ public final class DecidedModel {
      * @param model the processed model
      */
     public void noteModel(org.openapitools.codegen.CodegenModel model) {
-        this.unlistedSubtype = model.vendorExtensions.get("discriminatorDefault");
         List<String> names = new java.util.ArrayList<>();
         for (org.openapitools.codegen.CodegenProperty property : model.vars) {
             if (property.isEnum) {
                 names.add(String.valueOf(property.enumName));
             }
         }
-        this.declaredEnumNames = names;
-    }
-
-    /** The subtype a missing or unlisted discriminator value is read as, or null. */
-    @Nullable
-    public Object unlistedSubtype() {
-        return unlistedSubtype;
+        this.declaredEnumNames = List.copyOf(names);
     }
 
     /** The names of the enum types declared inside the model, in property order. */

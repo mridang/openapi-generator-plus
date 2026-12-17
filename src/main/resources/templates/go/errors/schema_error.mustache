@@ -4,7 +4,7 @@ package errors
 import "{{packageName}}/pkg/models"
 
 // {{className}} is the error for a response whose body is a {{schemaName}}, declared under HTTP
-// {{#decided.rowStatuses}}{{.}}{{^-last}}, {{/-last}}{{/decided.rowStatuses}}. It embeds {{parentClassName}}, so errors.As matches it
+// {{#statuses}}{{.}}{{^-last}}, {{/-last}}{{/statuses}}. It embeds {{parentClassName}}, so errors.As matches it
 // at its own type and at every type above it, and every accessor of {{parentClassName}} is
 // available on it.
 type {{className}} struct {
@@ -35,19 +35,19 @@ func New{{className}}FromResponse(method, path string, statusCode int, headers R
 	if err := unmarshalErrorBody([]byte(body), &decoded); err != nil {
 		return statusFallback(method, path, statusCode, headers, body, err)
 	}
-{{#decided.rowFamilyParent}}
+{{#parentIsFamily}}
 	base := newApiErrorBase(statusCode, headers, body)
 	base.errorBody = &decoded
 	typed := &{{className}}{ {{parentClassName}}: new{{parentClassName}}FromBase(base), body: &decoded}
-{{/decided.rowFamilyParent}}
-{{^decided.rowFamilyParent}}
+{{/parentIsFamily}}
+{{^parentIsFamily}}
 	parent, ok := FromResponse(statusCode, headers, body).(*{{parentClassName}})
 	if !ok {
 		return statusFallback(method, path, statusCode, headers, body, nil)
 	}
 	parent.errorBody = &decoded
 	typed := &{{className}}{ {{parentClassName}}: *parent, body: &decoded}
-{{/decided.rowFamilyParent}}
+{{/parentIsFamily}}
 	typed.AttachRequest(method, path)
 	return typed
 }

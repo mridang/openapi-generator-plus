@@ -7,12 +7,12 @@ var token =
 using var client = {{clientClassName}}.WithToken(host, token);
 {{#decided.clientHasExampleOperation}}
 {{#decided.clientExampleOperation}}
-{{#vendorExtensions.decidedCall.callReturns}}
+{{#returnType}}
 var result = await client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{operationId}}Async();
 Console.WriteLine(result);
-{{/vendorExtensions.decidedCall.callReturns}}
-{{^vendorExtensions.decidedCall.callReturns}}
+{{/returnType}}
+{{^returnType}}
 await client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{operationId}}Async();
-{{/vendorExtensions.decidedCall.callReturns}}
+{{/returnType}}
 {{/decided.clientExampleOperation}}
 {{/decided.clientHasExampleOperation}}

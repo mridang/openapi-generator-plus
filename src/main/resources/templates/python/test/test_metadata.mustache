@@ -588,7 +588,7 @@ class TestEveryOperationTakesOptions:
             '{{classname}}',
             '{{operationId}}{{#vendorExtensions.decidedCall.callStreamOnly}}_stream{{/vendorExtensions.decidedCall.callStreamOnly}}',
             '{{vendorExtensions.op.optionsClassName}}',
-            {{#vendorExtensions.decidedCall.callOnlySettings}}True{{/vendorExtensions.decidedCall.callOnlySettings}}{{^vendorExtensions.decidedCall.callOnlySettings}}False{{/vendorExtensions.decidedCall.callOnlySettings}},
+            {{#vendorExtensions.op.optionsCallSettingsOnly}}True{{/vendorExtensions.op.optionsCallSettingsOnly}}{{^vendorExtensions.op.optionsCallSettingsOnly}}False{{/vendorExtensions.op.optionsCallSettingsOnly}},
         ),
 {{/operation}}
 {{/operations}}

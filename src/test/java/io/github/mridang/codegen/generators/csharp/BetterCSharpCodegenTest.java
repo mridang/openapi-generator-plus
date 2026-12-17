@@ -193,7 +193,7 @@ class BetterCSharpCodegenTest {
         .containsExactly("TokAuthenticator", "LoginAuthenticator", "SsoAuthenticator");
     assertThat(entries.get(0)).containsEntry("isBearer", true);
     assertThat(entries.get(1)).containsEntry("isBasic", true);
-    assertThat(entries.get(2)).containsEntry("isOAuth", true).containsEntry("namespaceSuffix", "OAuth");
+    assertThat(entries.get(2)).containsEntry("isOAuth", true).containsEntry("authNamespace", "Auth.OAuth");
   }
 
   /** Exposes the protected reserved-word lookup of BetterCSharpCodegen to this test. */

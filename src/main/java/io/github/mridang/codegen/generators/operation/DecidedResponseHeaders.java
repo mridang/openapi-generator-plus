@@ -43,7 +43,6 @@ public final class DecidedResponseHeaders extends DecidedClient {
      * @param dialect how the language writes a header
      * @return the headers, which may be none
      */
-    @SuppressFBWarnings(value = "IMPROPER_UNICODE", justification = "HTTP header and identifier names are ASCII")
     public static DecidedResponseHeaders of(CodegenOperation op, String typeStem, ResponseHeaderDialect dialect) {
         return of(Map.of(), op, typeStem, dialect);
     }

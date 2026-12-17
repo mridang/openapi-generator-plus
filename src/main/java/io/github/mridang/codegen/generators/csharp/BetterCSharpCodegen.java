@@ -5,7 +5,6 @@ import io.github.mridang.codegen.generators.operation.MultipartFileParts;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
 import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.auth.SchemeKind;
-import io.github.mridang.codegen.generators.files.DecidedClient;
 import io.github.mridang.codegen.generators.files.FileCondition;
 
 import com.google.common.collect.ImmutableMap;
@@ -680,7 +679,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             vars.add(var);
         }
         entry.put("envVars", vars);
-        entry.put("decided", DecidedClient.scheme(additionalProperties, entry, spec, schemeAuthTests));
         schemeAuthTests.add(entry);
     }
 
