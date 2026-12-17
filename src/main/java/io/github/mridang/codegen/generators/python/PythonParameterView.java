@@ -45,7 +45,7 @@ public final class PythonParameterView {
                 final Map<String, Object> row = new HashMap<>();
                 ((Map<?, ?>) entry).forEach((key, value) -> row.put(String.valueOf(key), value));
                 final Object description = row.get("description");
-                row.put("description", description == null ? "" : comment.apply(description.toString()));
+                row.put("pyComment", description == null ? "" : comment.apply(description.toString()));
                 out.add(row);
             }
         }

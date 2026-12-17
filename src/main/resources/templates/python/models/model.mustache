@@ -138,7 +138,7 @@ class {{classname}}({{{vendorExtensions.py.baseClass}}}):
 {{/vendorExtensions.py.discriminatorMapping}}
     }
 
-    _discriminator_property_name: ClassVar[str] = '{{discriminator}}'
+    _discriminator_property_name: ClassVar[str] = '{{vendorExtensions.py.discriminatorName}}'
 
     @classmethod
     def get_discriminator_value(cls, obj: Dict[str, Any]) -> str:
@@ -409,7 +409,7 @@ from typing import Any, Callable, ClassVar, Dict, List, Optional, Set, Union
 {{{.}}}
 {{/vendorExtensions.typeImports}}
 {{#vendorExtensions.py.composedBases}}
-from {{packageName}}.models.{{parentFile}} import {{{parent}}}
+from {{packageName}}.models.{{parentFile}} import {{{vendorExtensions.py.baseClass}}}
 {{/vendorExtensions.py.composedBases}}
 {{! A bare number default is built as a Decimal; ruff prunes it when unused. }}
 from decimal import Decimal
@@ -465,7 +465,7 @@ class {{classname}}({{{vendorExtensions.py.baseClass}}}):
 {{/vendorExtensions.py.exampleComments}}
 {{#vendorExtensions.py.examples}}
     # {{{summary}}}
-    # {{{description}}}
+    # {{{pyComment}}}
     # >>> {{{value}}}
 {{/vendorExtensions.py.examples}}
 {{#vendorExtensions.py.fields}}
@@ -636,7 +636,7 @@ class {{classname}}({{{vendorExtensions.py.baseClass}}}):
         return hash_model(self)
 
 {{#vendorExtensions.py.discriminatedBases}}
-    __discriminator_property_name: ClassVar[str] = '{{discriminator}}'
+    __discriminator_property_name: ClassVar[str] = '{{vendorExtensions.py.discriminatorName}}'
 
     __discriminator_value_class_map: ClassVar[Dict[str, str]] = {
         {{#vendorExtensions.py.discriminatorMapping}}'{{{value}}}': '{{{typeName}}}',{{/vendorExtensions.py.discriminatorMapping}}

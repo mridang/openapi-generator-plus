@@ -58,7 +58,8 @@ class PythonParameterViewTest {
     @Test
     void examplesHaveTheirDescriptionMadeSafe() {
         assertEquals(
-                List.of(Map.of("summary", "s", "description", "c:d"), Map.of("description", "")),
+                List.of(
+                        Map.of("summary", "s", "description", "d", "pyComment", "c:d"), Map.of("pyComment", "")),
                 PythonParameterView.examplesOf(
                         List.of(Map.of("summary", "s", "description", "d"), Map.of()), text -> "c:" + text));
         assertEquals(List.of(), of(new CodegenParameter()).examples());

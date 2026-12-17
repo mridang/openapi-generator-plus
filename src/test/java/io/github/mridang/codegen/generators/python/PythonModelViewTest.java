@@ -95,6 +95,12 @@ class PythonModelViewTest {
     }
 
     @Test
+    void aModelWithoutADiscriminatorNamesNone() {
+        assertEquals("", objectModel().discriminatorName());
+        assertEquals("", view(new CodegenModel()).discriminatorName());
+    }
+
+    @Test
     void externalDocumentationIsAnOptionalLink() {
         final CodegenModel model = new CodegenModel();
         assertEquals(List.of(), view(model).seeAlso());
