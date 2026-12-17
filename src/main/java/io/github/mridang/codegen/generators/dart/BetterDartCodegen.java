@@ -1206,47 +1206,47 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
      */
     static void decideRequiredChecks(final CodegenOperation op, final String method) {
         for (final CodegenParameter p : op.pathParams) {
-            p.vendorExtensions.put("dartRequiredCheck", p.required && guardsEmpty(p)
-                    ? "\n" + refusal(p, method, p.paramName + " == ''") : "");
+            p.vendorExtensions.put("dartRequiredChecks", p.required && guardsEmpty(p)
+                    ? List.of(requiredCheck(p, method, List.of(), List.of(), List.of(p.paramName)))
+                    : List.of());
         }
         for (final List<CodegenParameter> params : List.of(op.queryParams, op.headerParams, op.cookieParams)) {
             for (final CodegenParameter p : params) {
                 final DecidedParameter decided = decided(p);
                 final boolean nullChecked = !(p.isQueryParam && decided.queryRequiredNullable());
-                p.vendorExtensions.put("dartRequiredCheck", requiredCheck(p, method,
+                p.vendorExtensions.put("dartRequiredChecks", requiredChecks(p, method,
                         !Boolean.TRUE.equals(decided.paramOptionsRequired()), nullChecked));
             }
         }
         for (final CodegenParameter p : op.formParams) {
-            p.vendorExtensions.put("dartRequiredCheck", requiredCheck(p, method,
+            p.vendorExtensions.put("dartRequiredChecks", requiredChecks(p, method,
                     Boolean.TRUE.equals(decided(p).optionsMayBeAbsent()), true));
         }
     }
 
-    private static String requiredCheck(final CodegenParameter p, final String method, final boolean optionsAbsent,
-            final boolean nullChecked) {
+    /**
+     * The checks of a parameter read from the Options object: a refusal when the object may be absent,
+     * a null check when it may not, and a refusal of empty text for a required string.
+     */
+    private static List<Map<String, Object>> requiredChecks(final CodegenParameter p, final String method,
+            final boolean optionsAbsent, final boolean nullChecked) {
         if (!p.required) {
-            return "";
+            return List.of();
         }
         final String field = (optionsAbsent ? "options?." : "options.") + p.paramName;
-        String check = "\n";
-        if (optionsAbsent) {
-            check += refusal(p, method, field + " == null");
-        } else if (nullChecked) {
-            check += "    ArgumentError.checkNotNull(" + field + ", '" + p.paramName + "');\n";
-        }
-        return guardsEmpty(p) ? check + refusal(p, method, field + " == ''") : check;
+        return List.of(requiredCheck(p, method,
+                optionsAbsent ? List.of(field) : List.of(),
+                !optionsAbsent && nullChecked ? List.of(field) : List.of(),
+                guardsEmpty(p) ? List.of(field) : List.of()));
+    }
+
+    private static Map<String, Object> requiredCheck(final CodegenParameter p, final String method,
+            final List<String> missing, final List<String> nulls, final List<String> empties) {
+        return Map.of("name", p.paramName, "method", method, "missing", missing, "nulls", nulls, "empties", empties);
     }
 
     private static boolean guardsEmpty(final CodegenParameter p) {
         return Boolean.TRUE.equals(p.vendorExtensions.get("guardsEmpty"));
-    }
-
-    private static String refusal(final CodegenParameter p, final String method, final String condition) {
-        return "    if (" + condition + ") {\n"
-                + "      throw ArgumentError(\"Missing the required parameter '" + p.paramName
-                + "' when calling " + method + "\");\n"
-                + "    }\n";
     }
 
     private static DecidedParameter decided(final CodegenParameter p) {
@@ -1274,18 +1274,15 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         out.put("dartQueryLead", decided.queryContent() ? "" : "\n");
         final boolean unguarded = Boolean.TRUE.equals(decided.paramOptionsRequired()) && p.required;
         final boolean optionsAbsent = !Boolean.TRUE.equals(decided.paramOptionsRequired());
-        out.put("dartGuardOpen", guardOpen(unguarded, optionsAbsent, p.paramName));
-        out.put("dartGuardClose", unguarded ? "" : "\n    }");
-        out.put("dartIndent", unguarded ? "" : "  ");
-        out.put("dartStyledQuery", unguarded ? plainStyled : guardedStyled);
-        out.put("dartQueryValue", out.get(unguarded ? "dartPlainQueryValue" : "dartGuardedQueryValue"));
+        out.put("dartUnguarded", OptionalBlock.when(unguarded));
+        out.put("dartGuarded", OptionalBlock.when(!unguarded));
+        out.put("dartOptionsChecks", OptionalBlock.when(!unguarded && optionsAbsent));
+        out.put("dartQueryLeads", OptionalBlock.when(!decided.queryContent()));
         final boolean formAbsent = Boolean.TRUE.equals(decided.optionsMayBeAbsent());
-        final boolean formUnguarded = p.required && !formAbsent;
-        out.put("dartFormGuardOpen", p.required && formAbsent
-                ? "    if (options != null) {\n"
-                : guardOpen(formUnguarded, formAbsent, p.paramName));
-        out.put("dartFormGuardClose", formUnguarded ? "" : "\n    }");
-        out.put("dartFormIndent", formUnguarded ? "" : "  ");
+        out.put("dartFormUnguarded", OptionalBlock.when(p.required && !formAbsent));
+        out.put("dartFormPresence", OptionalBlock.when(p.required && formAbsent));
+        out.put("dartFormGuarded", OptionalBlock.when(!p.required));
+        out.put("dartFormOptionsChecks", OptionalBlock.when(!p.required && formAbsent));
         out.put("dartFormAssignment", formValue(p, decided, wire, p.required ? plain : forced));
         out.put("dartDeepObjectReader", p.isArray ? "indexedObject" : "parameterObject");
         final String styledPath = decided.queryContent()
@@ -1300,17 +1297,11 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         final String cookieValue = decided.queryContent()
                 ? "encodeContentCookie(" + content + ")"
                 : "'${" + styled(p, wire, guarded, "cookie") + "}'";
-        out.put("dartCookieStatement", decided.cookieStyle()
-                ? "cookieParts.addAll([cookiePairs(" + wire + ", " + guarded + ", " + p.isExplode
-                        + ")].where((pair) => pair.isNotEmpty));"
-                : "cookieParts.add(cookiePairs(" + wire + ", " + cookieValue + ", false));");
-    }
-
-    private static String guardOpen(final boolean unguarded, final boolean optionsAbsent, final String name) {
-        if (unguarded) {
-            return "";
-        }
-        return "    if (" + (optionsAbsent ? "options != null && " : "") + "options." + name + " != null) {\n";
+        out.put("dartStyledCookies", OptionalBlock.when(decided.cookieStyle()));
+        out.put("dartPlainCookies", OptionalBlock.when(!decided.cookieStyle()));
+        out.put("dartCookieValue", decided.cookieStyle() ? guarded : cookieValue);
+        out.put("dartExplode", String.valueOf(p.isExplode));
+        out.put("dartWire", wire);
     }
 
     private static String parameterValue(final CodegenParameter p, final String value, final String date) {
@@ -1364,9 +1355,8 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     protected PresenceSyntax parameterSyntax() {
         final PresenceSyntax syntax = new PresenceSyntax();
         for (final String form : List.of(
-                "guardOpen", "guardClose", "indent", "formGuardOpen", "formGuardClose", "formIndent",
-                "guardedStyledQuery", "styledQuery", "queryValue", "queryLead", "deepObjectReader",
-                "requiredCheck", "pathExpression", "headerValue", "cookieStatement", "formAssignment")) {
+                "guardedStyledQuery", "plainStyledQuery", "plainQueryValue", "guardedQueryValue", "deepObjectReader",
+                "pathExpression", "headerValue", "cookieValue", "formAssignment")) {
             syntax.form(form, "*", "%{ext:dart" + Character.toUpperCase(form.charAt(0)) + form.substring(1) + "}");
         }
         return syntax;

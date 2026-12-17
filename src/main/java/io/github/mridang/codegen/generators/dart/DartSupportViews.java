@@ -314,6 +314,11 @@ public final class DartSupportViews {
         check.put("dartLongerSize", OptionalBlock.when(
                 check.containsKey("isMaxItems") || check.containsKey("isMaxProperties")));
         final String operator = comparison(check);
+        if (operator.isEmpty() && !pattern && !multiple && List.of(
+                "isMinLength", "isMaxLength", "isMinItems", "isMaxItems", "isMinProperties", "isMaxProperties")
+                .stream().noneMatch(check::containsKey)) {
+            throw new IllegalStateException("No Dart condition for the validation keyword " + check.keySet());
+        }
         final List<Map<String, String>> bound = operator.isEmpty() ? List.of() : List.of(Map.of("operator", operator));
         check.put("dartDecimalBounds", decimal ? bound : List.of());
         check.put("dartNumberBounds", decimal ? List.of() : bound);

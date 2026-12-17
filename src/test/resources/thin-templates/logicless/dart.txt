@@ -11,6 +11,7 @@ template dart/api/operation_pages_interface.mustache
 template dart/api/operation_prelude.mustache
 template dart/api/options.mustache
 template dart/api/options_barrel.mustache
+template dart/api/required_check.mustache
 template dart/api/response_headers.mustache
 template dart/api_client.mustache
 template dart/api_info.mustache
@@ -294,6 +295,7 @@ loop descriptions
 loop deviceSchemes
 loop dispatchers
 loop docs
+loop empties
 loop emptyConstructors
 loop ends
 loop enumValues
@@ -325,6 +327,7 @@ loop mappings
 loop members
 loop merged
 loop metadataUrlSchemes
+loop missing
 loop models
 loop namedExamples
 loop names
@@ -394,6 +397,11 @@ loop variableBlocks
 loop variables
 loop variants
 loop vendorExtensions.constraintProps
+loop vendorExtensions.dartFormGuarded
+loop vendorExtensions.dartFormOptionsChecks
+loop vendorExtensions.dartFormPresence
+loop vendorExtensions.dartFormUnguarded
+loop vendorExtensions.dartGuarded
 loop vendorExtensions.dartModel.anyOfs
 loop vendorExtensions.dartModel.classFile
 loop vendorExtensions.dartModel.enumerations
@@ -467,9 +475,15 @@ loop vendorExtensions.dartOp.terminators
 loop vendorExtensions.dartOp.thrownDocs
 loop vendorExtensions.dartOp.tokenPaged
 loop vendorExtensions.dartOp.urlPaged
+loop vendorExtensions.dartOptionsChecks
+loop vendorExtensions.dartPlainCookies
 loop vendorExtensions.dartQuery.allowEmpty
 loop vendorExtensions.dartQuery.deepObject
 loop vendorExtensions.dartQuery.plain
 loop vendorExtensions.dartQuery.requiredNullable
+loop vendorExtensions.dartQueryLeads
+loop vendorExtensions.dartRequiredChecks
+loop vendorExtensions.dartStyledCookies
+loop vendorExtensions.dartUnguarded
 loop vendorExtensions.decided.opErrorSchemaResponses
 loop writeOnlyNotes
