@@ -1,13 +1,13 @@
-{{#vendorExtensions.decided.opAuthMethods}}
+{{#vendorExtensions.dartOp.schemeSecured}}
     {{! The credential of the security scheme this operation's spec names, set }}
     {{! on the client; a scheme without a credential fails the call. }}
-{{#vendorExtensions.decided.opHasAllOfGroup}}
-    final Authenticator? auth = requirementAuthenticator(const <List<String>>[{{#vendorExtensions.op.securityGroups}}[{{#schemes}}'{{name}}'{{^-last}}, {{/-last}}{{/schemes}}]{{^-last}}, {{/-last}}{{/vendorExtensions.op.securityGroups}}]);
-{{/vendorExtensions.decided.opHasAllOfGroup}}
-{{^vendorExtensions.decided.opHasAllOfGroup}}
-    final Authenticator? auth = schemeAuthenticator(const [{{#authMethods}}'{{name}}'{{^-last}}, {{/-last}}{{/authMethods}}]);
-{{/vendorExtensions.decided.opHasAllOfGroup}}
-{{/vendorExtensions.decided.opAuthMethods}}
+{{#vendorExtensions.dartOp.requirementAuth}}
+    final Authenticator? auth = requirementAuthenticator(const <List<String>>[{{#groups}}[{{#schemes}}'{{name}}'{{separator}}{{/schemes}}]{{separator}}{{/groups}}]);
+{{/vendorExtensions.dartOp.requirementAuth}}
+{{#vendorExtensions.dartOp.schemeAuth}}
+    final Authenticator? auth = schemeAuthenticator(const [{{#schemes}}'{{name}}'{{separator}}{{/schemes}}]);
+{{/vendorExtensions.dartOp.schemeAuth}}
+{{/vendorExtensions.dartOp.schemeSecured}}
 {{! Cross-cutting `required-nested-param-validation`: a REQUIRED query/header/ }}
 {{! form/cookie param carried on the Options object must be rejected at }}
 {{! runtime when missing, for parity with the SDKs that throw. }}
@@ -29,11 +29,11 @@
 {{! matching go/rust/swift/elixir which treat "" as "absent" for required }}
 {{! string params. The check is gated on guardsEmpty, so only a param typed as String has it and others are }}
 {{! unaffected. The null check above is preserved. }}
-{{#pathParams}}{{{vendorExtensions.decided.paramText.requiredCheck}}}{{/pathParams}}
-{{#queryParams}}{{{vendorExtensions.decided.paramText.requiredCheck}}}{{/queryParams}}
-{{#headerParams}}{{{vendorExtensions.decided.paramText.requiredCheck}}}{{/headerParams}}
-{{#formParams}}{{{vendorExtensions.decided.paramText.requiredCheck}}}{{/formParams}}
-{{#cookieParams}}{{{vendorExtensions.decided.paramText.requiredCheck}}}{{/cookieParams}}
+{{#pathParams}}{{>api/required_check}}{{/pathParams}}
+{{#queryParams}}{{>api/required_check}}{{/queryParams}}
+{{#headerParams}}{{>api/required_check}}{{/headerParams}}
+{{#formParams}}{{>api/required_check}}{{/formParams}}
+{{#cookieParams}}{{>api/required_check}}{{/cookieParams}}
 
     var path = '{{{path}}}';
 {{#pathParams}}
@@ -46,46 +46,82 @@
      * before it flows through serializeStyled. */
     path = path.replaceAll('{' + '{{{vendorExtensions.wireLiteral}}}' + '}', {{{vendorExtensions.decided.paramText.pathExpression}}});
 {{/pathParams}}
-{{#servers}}
-{{#-first}}
+{{#vendorExtensions.dartOp.serverSelection}}
     if (server != null) {
       final serverUrl = server.getUrl();
       if (serverUrl.startsWith('http://') || serverUrl.startsWith('https://')) {
         path = serverUrl + path;
       }
     }
-{{/-first}}
-{{/servers}}
+{{/vendorExtensions.dartOp.serverSelection}}
 
     final queryParams = <String, Object?>{};
 {{#queryParams}}
-{{#vendorExtensions.decided.queryRequiredNullable}}
+{{#vendorExtensions.dartQuery.requiredNullable}}
     if (options.{{paramName}} == null) {
       queryParams['{{{vendorExtensions.wireLiteral}}}'] = '';
     } else {
       queryParams['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.guardedStyledQuery}}};
     }
-{{/vendorExtensions.decided.queryRequiredNullable}}
-{{^vendorExtensions.decided.queryRequiredNullable}}
-{{#isAllowEmptyValue}}
-{{{vendorExtensions.decided.paramText.guardOpen}}}{{{vendorExtensions.decided.paramText.indent}}}    queryParams['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.styledQuery}}};{{{vendorExtensions.decided.paramText.guardClose}}}
-{{/isAllowEmptyValue}}
-{{^isAllowEmptyValue}}
-{{{vendorExtensions.decided.paramText.guardOpen}}}{{#vendorExtensions.decided.queryDeepObject}}{{{vendorExtensions.decided.paramText.indent}}}    serializeDeepObject('{{{vendorExtensions.wireLiteral}}}', {{{vendorExtensions.decided.paramText.deepObjectReader}}}(options.{{paramName}})).forEach((k, v) {
-{{{vendorExtensions.decided.paramText.indent}}}      queryParams[k] = v;
-{{{vendorExtensions.decided.paramText.indent}}}    });
-{{/vendorExtensions.decided.queryDeepObject}}{{^vendorExtensions.decided.queryDeepObject}}{{{vendorExtensions.decided.paramText.queryLead}}}{{{vendorExtensions.decided.paramText.indent}}}    queryParams['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.queryValue}}};
-{{/vendorExtensions.decided.queryDeepObject}}
-{{{vendorExtensions.decided.paramText.guardClose}}}
-{{/isAllowEmptyValue}}
-{{/vendorExtensions.decided.queryRequiredNullable}}
+{{/vendorExtensions.dartQuery.requiredNullable}}
+{{#vendorExtensions.dartQuery.allowEmpty}}
+{{#vendorExtensions.dartUnguarded}}
+    queryParams['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.plainStyledQuery}}};
+{{/vendorExtensions.dartUnguarded}}
+{{#vendorExtensions.dartGuarded}}
+    if ({{#vendorExtensions.dartOptionsChecks}}options != null && {{/vendorExtensions.dartOptionsChecks}}options.{{paramName}} != null) {
+      queryParams['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.guardedStyledQuery}}};
+    }
+{{/vendorExtensions.dartGuarded}}
+{{/vendorExtensions.dartQuery.allowEmpty}}
+{{#vendorExtensions.dartQuery.deepObject}}
+{{#vendorExtensions.dartUnguarded}}
+    serializeDeepObject('{{{vendorExtensions.wireLiteral}}}', {{{vendorExtensions.decided.paramText.deepObjectReader}}}(options.{{paramName}})).forEach((k, v) {
+      queryParams[k] = v;
+    });
+
+{{/vendorExtensions.dartUnguarded}}
+{{#vendorExtensions.dartGuarded}}
+    if ({{#vendorExtensions.dartOptionsChecks}}options != null && {{/vendorExtensions.dartOptionsChecks}}options.{{paramName}} != null) {
+      serializeDeepObject('{{{vendorExtensions.wireLiteral}}}', {{{vendorExtensions.decided.paramText.deepObjectReader}}}(options.{{paramName}})).forEach((k, v) {
+        queryParams[k] = v;
+      });
+
+    }
+{{/vendorExtensions.dartGuarded}}
+{{/vendorExtensions.dartQuery.deepObject}}
+{{#vendorExtensions.dartQuery.plain}}
+{{#vendorExtensions.dartUnguarded}}
+{{#vendorExtensions.dartQueryLeads}}
+
+{{/vendorExtensions.dartQueryLeads}}
+    queryParams['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.plainQueryValue}}};
+
+{{/vendorExtensions.dartUnguarded}}
+{{#vendorExtensions.dartGuarded}}
+    if ({{#vendorExtensions.dartOptionsChecks}}options != null && {{/vendorExtensions.dartOptionsChecks}}options.{{paramName}} != null) {
+{{#vendorExtensions.dartQueryLeads}}
+
+{{/vendorExtensions.dartQueryLeads}}
+      queryParams['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.guardedQueryValue}}};
+
+    }
+{{/vendorExtensions.dartGuarded}}
+{{/vendorExtensions.dartQuery.plain}}
 {{/queryParams}}
 
     final headerParams = <String, String>{};
 {{#headerParams}}
-{{{vendorExtensions.decided.paramText.guardOpen}}}{{{vendorExtensions.decided.paramText.indent}}}    headerParams['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.headerValue}}};{{{vendorExtensions.decided.paramText.guardClose}}}
+{{#vendorExtensions.dartUnguarded}}
+    headerParams['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.headerValue}}};
+{{/vendorExtensions.dartUnguarded}}
+{{#vendorExtensions.dartGuarded}}
+    if ({{#vendorExtensions.dartOptionsChecks}}options != null && {{/vendorExtensions.dartOptionsChecks}}options.{{paramName}} != null) {
+      headerParams['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.headerValue}}};
+    }
+{{/vendorExtensions.dartGuarded}}
 {{/headerParams}}
-{{#hasCookieParams}}
+{{#vendorExtensions.dartOp.cookies}}
     final cookieParts = <String>[];
     /* RFC 6265 cookie-value grammar, identical to the auth-cookie path in
        base_api. Operation cookie params are interpolated straight into the
@@ -95,14 +131,31 @@
        closed with the same ArgumentError so header injection is impossible;
        a single styled string becomes exactly `name=value`. */
 {{#cookieParams}}
-{{{vendorExtensions.decided.paramText.guardOpen}}}{{{vendorExtensions.decided.paramText.indent}}}    {{{vendorExtensions.decided.paramText.cookieStatement}}}{{{vendorExtensions.decided.paramText.guardClose}}}
+{{#vendorExtensions.dartUnguarded}}
+{{#vendorExtensions.dartStyledCookies}}
+    cookieParts.addAll([cookiePairs({{{vendorExtensions.dartWire}}}, {{{vendorExtensions.decided.paramText.cookieValue}}}, {{vendorExtensions.dartExplode}})].where((pair) => pair.isNotEmpty));
+{{/vendorExtensions.dartStyledCookies}}
+{{#vendorExtensions.dartPlainCookies}}
+    cookieParts.add(cookiePairs({{{vendorExtensions.dartWire}}}, {{{vendorExtensions.decided.paramText.cookieValue}}}, false));
+{{/vendorExtensions.dartPlainCookies}}
+{{/vendorExtensions.dartUnguarded}}
+{{#vendorExtensions.dartGuarded}}
+    if ({{#vendorExtensions.dartOptionsChecks}}options != null && {{/vendorExtensions.dartOptionsChecks}}options.{{paramName}} != null) {
+{{#vendorExtensions.dartStyledCookies}}
+      cookieParts.addAll([cookiePairs({{{vendorExtensions.dartWire}}}, {{{vendorExtensions.decided.paramText.cookieValue}}}, {{vendorExtensions.dartExplode}})].where((pair) => pair.isNotEmpty));
+{{/vendorExtensions.dartStyledCookies}}
+{{#vendorExtensions.dartPlainCookies}}
+      cookieParts.add(cookiePairs({{{vendorExtensions.dartWire}}}, {{{vendorExtensions.decided.paramText.cookieValue}}}, false));
+{{/vendorExtensions.dartPlainCookies}}
+    }
+{{/vendorExtensions.dartGuarded}}
 {{/cookieParams}}
     if (cookieParts.isNotEmpty) {
       headerParams['Cookie'] = cookieParts.join('; ');
     }
-{{/hasCookieParams}}
+{{/vendorExtensions.dartOp.cookies}}
 
-{{#vendorExtensions.decided.opFormFields}}
+{{#vendorExtensions.dartOp.form}}
     /* The form body is a `Map<String, Object?>` (NOT `Map<String, String>`)
      * so values reach the serializer in their native shape:
      *   - a `List` stays a list, which the form-urlencoded encoder expands
@@ -119,9 +172,21 @@
      * Content-Type or part headers is wrapped by encodedPart. */
     final formBody = <String, Object?>{};
 {{#formParams}}
-{{{vendorExtensions.decided.paramText.formGuardOpen}}}{{{vendorExtensions.decided.paramText.formIndent}}}    formBody['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.formAssignment}}};{{{vendorExtensions.decided.paramText.formGuardClose}}}
+{{#vendorExtensions.dartFormUnguarded}}
+    formBody['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.formAssignment}}};
+{{/vendorExtensions.dartFormUnguarded}}
+{{#vendorExtensions.dartFormPresence}}
+    if (options != null) {
+      formBody['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.formAssignment}}};
+    }
+{{/vendorExtensions.dartFormPresence}}
+{{#vendorExtensions.dartFormGuarded}}
+    if ({{#vendorExtensions.dartFormOptionsChecks}}options != null && {{/vendorExtensions.dartFormOptionsChecks}}options.{{paramName}} != null) {
+      formBody['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.formAssignment}}};
+    }
+{{/vendorExtensions.dartFormGuarded}}
 {{/formParams}}
-{{#vendorExtensions.decided.opHasMultipleConsumes}}
+{{#vendorExtensions.dartOp.multipleConsumes}}
     /* multi-content-type-binary-body: this operation declares more than one
      * request Content-Type — `multipart/form-data` AND a raw binary type
      * (e.g. `application/octet-stream`). When the caller selects a
@@ -136,34 +201,30 @@
         (requestContentType == null ||
                 requestContentType == 'multipart/form-data')
             ? formBody
-{{#formParams}}
-{{#vendorExtensions.decided.paramBinary}}
-            : options.{{paramName}};
-{{/vendorExtensions.decided.paramBinary}}
-{{/formParams}}
-{{/vendorExtensions.decided.opHasMultipleConsumes}}
-{{^vendorExtensions.decided.opHasMultipleConsumes}}
+{{#vendorExtensions.dartOp.binaryFormFields}}
+            : options.{{.}};
+{{/vendorExtensions.dartOp.binaryFormFields}}
+{{/vendorExtensions.dartOp.multipleConsumes}}
+{{#vendorExtensions.dartOp.singleConsumes}}
     final Object? requestBody = formBody;
-{{/vendorExtensions.decided.opHasMultipleConsumes}}
-{{/vendorExtensions.decided.opFormFields}}
-{{^vendorExtensions.decided.opFormFields}}
-{{#vendorExtensions.decided.opBodyParameter}}
-    final Object? requestBody = {{paramName}};
-{{/vendorExtensions.decided.opBodyParameter}}
-{{^vendorExtensions.decided.opBodyParameter}}
+{{/vendorExtensions.dartOp.singleConsumes}}
+{{/vendorExtensions.dartOp.form}}
+{{#vendorExtensions.dartOp.bodyNames}}
+    final Object? requestBody = {{.}};
+{{/vendorExtensions.dartOp.bodyNames}}
+{{#vendorExtensions.dartOp.noBody}}
     final Object? requestBody = null;
-{{/vendorExtensions.decided.opBodyParameter}}
-{{/vendorExtensions.decided.opFormFields}}
-{{#vendorExtensions.decided.opHasMultipleConsumes}}
+{{/vendorExtensions.dartOp.noBody}}
+{{#vendorExtensions.dartOp.multipleConsumes}}
     /* Reject an unrecognised requestContentType client-side so a typo never
      * rides the wire as an undeclared Content-Type (matching java/elixir and
      * the other SDKs); null defaults to the first declared type below. */
-    const declaredConsumes = [{{#consumes}}'{{{mediaType}}}'{{^-last}}, {{/-last}}{{/consumes}}];
-{{^vendorExtensions.decided.opHasMediaRangeConsumes}}
+    const declaredConsumes = [{{#vendorExtensions.dartOp.declaredTypes}}'{{{mediaType}}}'{{separator}}{{/vendorExtensions.dartOp.declaredTypes}}];
+{{#vendorExtensions.dartOp.exactConsumes}}
     if (requestContentType != null &&
         !declaredConsumes.contains(requestContentType)) {
-{{/vendorExtensions.decided.opHasMediaRangeConsumes}}
-{{#vendorExtensions.decided.opHasMediaRangeConsumes}}
+{{/vendorExtensions.dartOp.exactConsumes}}
+{{#vendorExtensions.dartOp.mediaRangeConsumes}}
     /* D216: a concrete type inside a declared media range is accepted; a
      * range itself is never sent as a Content-Type. */
     final chosen = (requestContentType ?? '').split(';').first.trim().toLowerCase();
@@ -173,12 +234,12 @@
         !chosen.contains('*') &&
         !chosen.contains(' ');
     final inDeclaredRange = chosenConcrete &&
-        const <String>[{{#vendorExtensions.decided.opMediaRangePrefixes}}'{{prefix}}'{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opMediaRangePrefixes}}].any(chosen.startsWith);
+        const <String>[{{#vendorExtensions.dartOp.mediaRangePrefixes}}'{{prefix}}'{{separator}}{{/vendorExtensions.dartOp.mediaRangePrefixes}}].any(chosen.startsWith);
     if (requestContentType != null &&
         (requestContentType.contains('*') ||
             (!declaredConsumes.contains(requestContentType) && !inDeclaredRange))) {
-{{/vendorExtensions.decided.opHasMediaRangeConsumes}}
+{{/vendorExtensions.dartOp.mediaRangeConsumes}}
       throw ArgumentError(
           "Unsupported request content-type '$requestContentType' for {{operationId}}; declared types are $declaredConsumes");
     }
-{{/vendorExtensions.decided.opHasMultipleConsumes}}
+{{/vendorExtensions.dartOp.multipleConsumes}}

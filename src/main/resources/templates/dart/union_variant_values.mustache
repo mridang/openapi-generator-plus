@@ -1,19 +1,12 @@
-{{#shape}}{{^list}}{{^map}}{{^bytes}}
+{{#accessors}}
+
   /// Wraps a [{{{typeText}}}] as this union.
-  {{classname}}.{{#lambda.camelcase}}{{{distinctTypeText}}}{{/lambda.camelcase}}({{{typeText}}} value) : _values = [value];
+  {{classname}}.{{{constructorName}}}({{{typeText}}} value) : _values = [value];
 
   /// Whether a retained variant of this union is a [{{{typeText}}}].
-  bool get is{{#lambda.pascalcase}}{{{distinctTypeText}}}{{/lambda.pascalcase}} => valueOf<{{{typeText}}}>() != null;
+  bool get is{{{accessorName}}} => valueOf<{{{typeText}}}>() != null;
 
   /// The retained [{{{typeText}}}], or null when no variant is one.
-  {{{typeText}}}? get as{{#lambda.pascalcase}}{{{distinctTypeText}}}{{/lambda.pascalcase}} => valueOf<{{{typeText}}}>();
-{{/bytes}}{{/map}}{{/list}}{{/shape}}{{#shape}}{{#map}}{{#freeForm}}
-  /// Wraps a [{{{typeText}}}] as this union.
-  {{classname}}.{{#lambda.camelcase}}{{{distinctTypeText}}}{{/lambda.camelcase}}({{{typeText}}} value) : _values = [value];
+  {{{typeText}}}? get as{{{accessorName}}} => valueOf<{{{typeText}}}>();
+{{/accessors}}
 
-  /// Whether a retained variant of this union is a [{{{typeText}}}].
-  bool get is{{#lambda.pascalcase}}{{{distinctTypeText}}}{{/lambda.pascalcase}} => valueOf<{{{typeText}}}>() != null;
-
-  /// The retained [{{{typeText}}}], or null when no variant is one.
-  {{{typeText}}}? get as{{#lambda.pascalcase}}{{{distinctTypeText}}}{{/lambda.pascalcase}} => valueOf<{{{typeText}}}>();
-{{/freeForm}}{{/map}}{{/shape}}

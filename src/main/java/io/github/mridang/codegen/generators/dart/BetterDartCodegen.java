@@ -22,6 +22,7 @@ import com.samskivert.mustache.Mustache;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.generators.model.ModelId;
 import io.github.mridang.codegen.generators.model.CodeNames;
+import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.SharedModelGenerator;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
@@ -357,6 +358,9 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     public void processOpts() {
         super.processOpts();
 
+        additionalProperties.put("dartTests", OptionalBlock.when(generateTests));
+        additionalProperties.put("dartExamples", OptionalBlock.when(generateExamples));
+        additionalProperties.put("dartHeader", new DartHeaderView(additionalProperties, docText()));
         packageName = getPropertyOrDefault("packageName", packageName);
         packageVersion = versionFromOptionOrSpec("packageVersion", packageVersion, io.github.mridang.codegen.generators.files.PackageVersions::isSemver);
         additionalProperties.put("packageName", packageName);
@@ -1146,6 +1150,12 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                     }
                 }
                 objs.put("errorImports", new ArrayList<>(errorImports.values()));
+                for (final CodegenOperation op : ops) {
+                    op.vendorExtensions.put("dartOp", new DartOperationView(op, additionalProperties));
+                    DartOperationView.decideQueryParameters(op);
+                }
+                objs.put("dartOperationGroups", List.of(operations));
+                DartApiGroupText.decorate(operations, objs);
             }
         }
 
@@ -1196,47 +1206,47 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
      */
     static void decideRequiredChecks(final CodegenOperation op, final String method) {
         for (final CodegenParameter p : op.pathParams) {
-            p.vendorExtensions.put("dartRequiredCheck", p.required && guardsEmpty(p)
-                    ? "\n" + refusal(p, method, p.paramName + " == ''") : "");
+            p.vendorExtensions.put("dartRequiredChecks", p.required && guardsEmpty(p)
+                    ? List.of(requiredCheck(p, method, List.of(), List.of(), List.of(p.paramName)))
+                    : List.of());
         }
         for (final List<CodegenParameter> params : List.of(op.queryParams, op.headerParams, op.cookieParams)) {
             for (final CodegenParameter p : params) {
                 final DecidedParameter decided = decided(p);
                 final boolean nullChecked = !(p.isQueryParam && decided.queryRequiredNullable());
-                p.vendorExtensions.put("dartRequiredCheck", requiredCheck(p, method,
+                p.vendorExtensions.put("dartRequiredChecks", requiredChecks(p, method,
                         !Boolean.TRUE.equals(decided.paramOptionsRequired()), nullChecked));
             }
         }
         for (final CodegenParameter p : op.formParams) {
-            p.vendorExtensions.put("dartRequiredCheck", requiredCheck(p, method,
+            p.vendorExtensions.put("dartRequiredChecks", requiredChecks(p, method,
                     Boolean.TRUE.equals(decided(p).optionsMayBeAbsent()), true));
         }
     }
 
-    private static String requiredCheck(final CodegenParameter p, final String method, final boolean optionsAbsent,
-            final boolean nullChecked) {
+    /**
+     * The checks of a parameter read from the Options object: a refusal when the object may be absent,
+     * a null check when it may not, and a refusal of empty text for a required string.
+     */
+    private static List<Map<String, Object>> requiredChecks(final CodegenParameter p, final String method,
+            final boolean optionsAbsent, final boolean nullChecked) {
         if (!p.required) {
-            return "";
+            return List.of();
         }
         final String field = (optionsAbsent ? "options?." : "options.") + p.paramName;
-        String check = "\n";
-        if (optionsAbsent) {
-            check += refusal(p, method, field + " == null");
-        } else if (nullChecked) {
-            check += "    ArgumentError.checkNotNull(" + field + ", '" + p.paramName + "');\n";
-        }
-        return guardsEmpty(p) ? check + refusal(p, method, field + " == ''") : check;
+        return List.of(requiredCheck(p, method,
+                optionsAbsent ? List.of(field) : List.of(),
+                !optionsAbsent && nullChecked ? List.of(field) : List.of(),
+                guardsEmpty(p) ? List.of(field) : List.of()));
+    }
+
+    private static Map<String, Object> requiredCheck(final CodegenParameter p, final String method,
+            final List<String> missing, final List<String> nulls, final List<String> empties) {
+        return Map.of("name", p.paramName, "method", method, "missing", missing, "nulls", nulls, "empties", empties);
     }
 
     private static boolean guardsEmpty(final CodegenParameter p) {
         return Boolean.TRUE.equals(p.vendorExtensions.get("guardsEmpty"));
-    }
-
-    private static String refusal(final CodegenParameter p, final String method, final String condition) {
-        return "    if (" + condition + ") {\n"
-                + "      throw ArgumentError(\"Missing the required parameter '" + p.paramName
-                + "' when calling " + method + "\");\n"
-                + "    }\n";
     }
 
     private static DecidedParameter decided(final CodegenParameter p) {
@@ -1264,18 +1274,15 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         out.put("dartQueryLead", decided.queryContent() ? "" : "\n");
         final boolean unguarded = Boolean.TRUE.equals(decided.paramOptionsRequired()) && p.required;
         final boolean optionsAbsent = !Boolean.TRUE.equals(decided.paramOptionsRequired());
-        out.put("dartGuardOpen", guardOpen(unguarded, optionsAbsent, p.paramName));
-        out.put("dartGuardClose", unguarded ? "" : "\n    }");
-        out.put("dartIndent", unguarded ? "" : "  ");
-        out.put("dartStyledQuery", unguarded ? plainStyled : guardedStyled);
-        out.put("dartQueryValue", out.get(unguarded ? "dartPlainQueryValue" : "dartGuardedQueryValue"));
+        out.put("dartUnguarded", OptionalBlock.when(unguarded));
+        out.put("dartGuarded", OptionalBlock.when(!unguarded));
+        out.put("dartOptionsChecks", OptionalBlock.when(!unguarded && optionsAbsent));
+        out.put("dartQueryLeads", OptionalBlock.when(!decided.queryContent()));
         final boolean formAbsent = Boolean.TRUE.equals(decided.optionsMayBeAbsent());
-        final boolean formUnguarded = p.required && !formAbsent;
-        out.put("dartFormGuardOpen", p.required && formAbsent
-                ? "    if (options != null) {\n"
-                : guardOpen(formUnguarded, formAbsent, p.paramName));
-        out.put("dartFormGuardClose", formUnguarded ? "" : "\n    }");
-        out.put("dartFormIndent", formUnguarded ? "" : "  ");
+        out.put("dartFormUnguarded", OptionalBlock.when(p.required && !formAbsent));
+        out.put("dartFormPresence", OptionalBlock.when(p.required && formAbsent));
+        out.put("dartFormGuarded", OptionalBlock.when(!p.required));
+        out.put("dartFormOptionsChecks", OptionalBlock.when(!p.required && formAbsent));
         out.put("dartFormAssignment", formValue(p, decided, wire, p.required ? plain : forced));
         out.put("dartDeepObjectReader", p.isArray ? "indexedObject" : "parameterObject");
         final String styledPath = decided.queryContent()
@@ -1290,17 +1297,11 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         final String cookieValue = decided.queryContent()
                 ? "encodeContentCookie(" + content + ")"
                 : "'${" + styled(p, wire, guarded, "cookie") + "}'";
-        out.put("dartCookieStatement", decided.cookieStyle()
-                ? "cookieParts.addAll([cookiePairs(" + wire + ", " + guarded + ", " + p.isExplode
-                        + ")].where((pair) => pair.isNotEmpty));"
-                : "cookieParts.add(cookiePairs(" + wire + ", " + cookieValue + ", false));");
-    }
-
-    private static String guardOpen(final boolean unguarded, final boolean optionsAbsent, final String name) {
-        if (unguarded) {
-            return "";
-        }
-        return "    if (" + (optionsAbsent ? "options != null && " : "") + "options." + name + " != null) {\n";
+        out.put("dartStyledCookies", OptionalBlock.when(decided.cookieStyle()));
+        out.put("dartPlainCookies", OptionalBlock.when(!decided.cookieStyle()));
+        out.put("dartCookieValue", decided.cookieStyle() ? guarded : cookieValue);
+        out.put("dartExplode", String.valueOf(p.isExplode));
+        out.put("dartWire", wire);
     }
 
     private static String parameterValue(final CodegenParameter p, final String value, final String date) {
@@ -1354,9 +1355,8 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     protected PresenceSyntax parameterSyntax() {
         final PresenceSyntax syntax = new PresenceSyntax();
         for (final String form : List.of(
-                "guardOpen", "guardClose", "indent", "formGuardOpen", "formGuardClose", "formIndent",
-                "guardedStyledQuery", "styledQuery", "queryValue", "queryLead", "deepObjectReader",
-                "requiredCheck", "pathExpression", "headerValue", "cookieStatement", "formAssignment")) {
+                "guardedStyledQuery", "plainStyledQuery", "plainQueryValue", "guardedQueryValue", "deepObjectReader",
+                "pathExpression", "headerValue", "cookieValue", "formAssignment")) {
             syntax.form(form, "*", "%{ext:dart" + Character.toUpperCase(form.charAt(0)) + form.substring(1) + "}");
         }
         return syntax;
@@ -1396,68 +1396,30 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     @SuppressWarnings("unchecked")
     public Map<String, Object> postProcessSupportingFileData(Map<String, Object> objs) {
         final Object constraintModels = additionalProperties.get("constraintModels");
-        if (constraintModels instanceof List) {
-            for (final Object model : (List<?>) constraintModels) {
-                decideConstraintConditions((CodegenModel) model);
-            }
-        }
         final boolean[] constraintKinds = constraintKinds(constraintModels);
         final String[] kindFlags = {"dartConstraintHasPattern", "dartConstraintHasMultipleOf",
             "dartConstraintHasMinSize", "dartConstraintHasMaxSize", "dartConstraintHasDecimal"};
         for (int kind = 0; kind < kindFlags.length; kind++) {
             objs.put(kindFlags[kind], constraintKinds[kind]);
         }
-        return super.postProcessSupportingFileData(objs);
+        final Map<String, Object> data = super.postProcessSupportingFileData(objs);
+        final Map<String, Object> lambdas = new HashMap<>();
+        addMustacheLambdas().build().forEach(lambdas::put);
+        DartSupportViews.decide(data, docText(), text -> applyLambda(lambdas, "doubleQuotedBody", text),
+                text -> applyLambda(lambdas, "singleLine", text));
+        return data;
     }
 
-    /** Puts on every check of the model the Dart expression that is true when a value breaks it. */
-    @SuppressWarnings("unchecked")
-    static void decideConstraintConditions(final CodegenModel model) {
-        for (final Map<String, Object> property : (List<Map<String, Object>>) Objects.requireNonNull(
-                model.vendorExtensions.get("constraintProps"))) {
-            final boolean decimal = Boolean.TRUE.equals(property.get("decimalNumber"));
-            for (final Map<String, Object> check
-                    : (List<Map<String, Object>>) Objects.requireNonNull(property.get("checks"))) {
-                check.put("condition", constraintCondition(check, decimal));
-            }
+    /** {@inheritDoc} */
+    @Override
+    protected String renderOptionsTemplate(String templateName, Map<String, Object> context) {
+        context.putIfAbsent("dartHeader", new DartHeaderView(additionalProperties, docText()));
+        if (templateName.equals(errorSchemaTemplate())) {
+            DartSupportViews.decideErrorSchema(context);
         }
+        return super.renderOptionsTemplate(templateName, context);
     }
 
-    static String constraintCondition(final Map<String, Object> check, final boolean decimal) {
-        final Object limit = check.get("limit");
-        final String bound = decimal ? "Decimal.parse('" + limit + "')" : String.valueOf(check.get("comparableLimit"));
-        if (check.containsKey("isPattern")) {
-            return "_mismatch(_" + check.get("patternName") + "Pattern, field)";
-        }
-        if (check.containsKey("isMultipleOf")) {
-            return "!_multipleOf(field, " + check.get("limitDouble") + ")";
-        }
-        if (check.containsKey("isMinLength")) {
-            return "_shorter(field.runes.length, " + limit + ")";
-        }
-        if (check.containsKey("isMaxLength")) {
-            return "_longer(field.runes.length, " + limit + ")";
-        }
-        if (check.containsKey("isMinItems") || check.containsKey("isMinProperties")) {
-            return "_shorter(field.length, " + limit + ")";
-        }
-        if (check.containsKey("isMaxItems") || check.containsKey("isMaxProperties")) {
-            return "_longer(field.length, " + limit + ")";
-        }
-        if (check.containsKey("isMinimum")) {
-            return "field < " + bound;
-        }
-        if (check.containsKey("isMaximum")) {
-            return "field > " + bound;
-        }
-        if (check.containsKey("isExclusiveMinimum")) {
-            return "field <= " + bound;
-        }
-        if (check.containsKey("isExclusiveMaximum")) {
-            return "field >= " + bound;
-        }
-        throw new IllegalStateException("No Dart condition for the check " + check.keySet());
-    }
 
     /**
      * Adds an import for every schema of an operation with several 2xx responses: the API
@@ -1564,6 +1526,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         ctx.put("imports", imports);
         ctx.put("constructorSignature", constructorSig);
         ctx.put("superCall", superCall);
+        DartSupportViews.decideScheme(ctx);
         return renderOptionsTemplate("auth/scheme_authenticator.mustache", ctx);
     }
 
@@ -1674,7 +1637,18 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         context.put(
                 "authImport",
                 "../../auth/" + NamingConvention.SNAKE_CASE.apply(getAuthenticatorTypeName()) + ".dart");
+        DartFileViews.options(context);
         return true;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected Map<String, String> responseHeadersFiles(
+            CodegenOperation op,
+            io.github.mridang.codegen.generators.operation.DecidedResponseHeaders headers,
+            Map<String, Object> context) {
+        DartFileViews.responseHeaders(headers, context);
+        return super.responseHeadersFiles(op, headers, context);
     }
 
     /** {@inheritDoc} */
@@ -1832,6 +1806,10 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         for (final ModelsMap modelsMap : result.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final Map<String, Object> extensions = modelMap.getModel().vendorExtensions;
+                if (extensions.containsKey("decided")) {
+                    extensions.put("dartModel", modelView(modelMap.getModel()));
+                }
+                modelMap.put("dartModels", List.of(modelMap.getModel()));
                 if (!extensions.containsKey("libraryImportLines")) {
                     continue;
                 }
@@ -1843,16 +1821,46 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                     (text.startsWith("import 'dart:") ? sdk : text.startsWith("import 'package:") ? packages : support)
                             .add(text);
                 }
-                final List<String> groups = new ArrayList<>();
-                for (final List<?> group : List.of(sdk, packages, support, (List<?>) extensions.get("modelImportLines"))) {
-                    if (!group.isEmpty()) {
-                        groups.add(group.stream().map(Object::toString).collect(java.util.stream.Collectors.joining("\n")));
-                    }
-                }
-                extensions.put("importBlock", String.join("\n\n", groups));
+                extensions.put("importGroups",
+                        importGroups(List.of(sdk, packages, support, (List<?>) extensions.get("modelImportLines"))));
             }
         }
         return result;
+    }
+
+    /**
+     * The groups of imports that have a line, each with its lines and with the separator that goes before
+     * it. A line carries the line break that follows it, except the last line of a group.
+     */
+    static List<Map<String, Object>> importGroups(final List<? extends List<?>> groups) {
+        final List<Map<String, Object>> out = new ArrayList<>();
+        for (final List<?> group : groups) {
+            if (group.isEmpty()) {
+                continue;
+            }
+            final List<String> lines = new ArrayList<>();
+            for (int i = 0; i < group.size(); i++) {
+                lines.add(group.get(i) + (i == group.size() - 1 ? "" : "\n"));
+            }
+            out.add(Map.of("separator", out.isEmpty() ? "" : "\n\n", "lines", lines));
+        }
+        return out;
+    }
+
+    private DartModelView modelView(CodegenModel model) {
+        final Map<String, Object> lambdas = new HashMap<>();
+        addMustacheLambdas().build().forEach(lambdas::put);
+        return new DartModelView(model, docText(),
+                text -> applyLambda(lambdas, "camelcase", text),
+                text -> applyLambda(lambdas, "pascalcase", text));
+    }
+
+    /** Runs one of the generator's registered text transforms over a value. */
+    static String applyLambda(Map<String, Object> lambdas, String name, String text) {
+        return Mustache.compiler()
+                .escapeHTML(false)
+                .compile("{{#transform}}{{{text}}}{{/transform}}")
+                .execute(Map.of("transform", Objects.requireNonNull(lambdas.get(name)), "text", text));
     }
 
     /** {@inheritDoc} */

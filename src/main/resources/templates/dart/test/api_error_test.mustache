@@ -1,5 +1,5 @@
 {{>api_info}}
-{{#generateTests}}
+{{#dartTests}}
 import 'dart:io';
 import 'dart:io' as io;
 
@@ -573,9 +573,7 @@ void main() {
       expect(ApiException.fromResponse(404, ResponseHeaders.empty, '{}'),
           isA<NotFoundException>());
     });
-{{#decided.clientHasErrorSchemas}}
-{{#decided.clientErrorSchemas}}
-{{#-first}}
+{{#dartFirstErrorSchemas}}
 
     test('a body that does not match its declared error schema keeps the raw body and a cause', tags: ['errors204'], () {
       final err = {{className}}.fromErrorResponse(
@@ -592,9 +590,7 @@ void main() {
       expect(err.statusCode, equals({{sampleStatus}}));
       expect(err.cause, isNotNull);
     });
-{{/-first}}
-{{/decided.clientErrorSchemas}}
-{{/decided.clientHasErrorSchemas}}
+{{/dartFirstErrorSchemas}}
   });
 
   group('ApiException rendering', () {
@@ -1115,4 +1111,4 @@ void main() {
       expect(err.toString(), contains('invalid_client'));
     });
 }
-{{/generateTests}}
+{{/dartTests}}
