@@ -1,5 +1,5 @@
 {{>api_info}}
-{{#generateTests}}
+{{#dartTests}}
 import 'dart:convert';
 import 'dart:io';
 import 'dart:io' as io;
@@ -523,7 +523,7 @@ void main() {
       expect(text, isNot(contains("Instance of")));
     });
   });
-{{#generateExamples}}
+{{#dartExamples}}
 
   group('examples', () {
     String rootFile(String name) =>
@@ -635,6 +635,6 @@ void main() {
       expect(makefile, contains('dart run examples/quickstart.dart'));
     });
   });
-{{/generateExamples}}
+{{/dartExamples}}
 }
-{{/generateTests}}
+{{/dartTests}}

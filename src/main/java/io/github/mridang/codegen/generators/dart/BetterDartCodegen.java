@@ -22,6 +22,7 @@ import com.samskivert.mustache.Mustache;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.generators.model.ModelId;
 import io.github.mridang.codegen.generators.model.CodeNames;
+import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.SharedModelGenerator;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
@@ -357,6 +358,8 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     public void processOpts() {
         super.processOpts();
 
+        additionalProperties.put("dartTests", OptionalBlock.when(generateTests));
+        additionalProperties.put("dartExamples", OptionalBlock.when(generateExamples));
         additionalProperties.put("dartHeader", new DartHeaderView(additionalProperties, docText()));
         packageName = getPropertyOrDefault("packageName", packageName);
         packageVersion = versionFromOptionOrSpec("packageVersion", packageVersion, io.github.mridang.codegen.generators.files.PackageVersions::isSemver);
