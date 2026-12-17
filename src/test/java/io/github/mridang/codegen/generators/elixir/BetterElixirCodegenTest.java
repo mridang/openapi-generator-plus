@@ -441,4 +441,201 @@ class BetterElixirCodegenTest {
         org.junit.jupiter.api.Assertions.assertEquals(
                 "Sdk.ObjectSerializer.encode_base64_param(id)", BetterElixirCodegen.encodedValue(param, "Sdk", "id"));
     }
+
+    @org.junit.jupiter.api.Test
+    void theArgumentListsOfAnOperationCarryDefaultsAndTheOptionsStruct() {
+        final var role = io.github.mridang.codegen.generators.operation.DecidedOperation.Argument.Role.PATH;
+        final var args = List.of(
+                new BetterElixirCodegen.SignatureArgument(role, "id", "Pet", false),
+                new BetterElixirCodegen.SignatureArgument(
+                        io.github.mridang.codegen.generators.operation.DecidedOperation.Argument.Role.BODY, "body", "Tag", true),
+                new BetterElixirCodegen.SignatureArgument(
+                        io.github.mridang.codegen.generators.operation.DecidedOperation.Argument.Role.SERVER, "server", "S", true),
+                new BetterElixirCodegen.SignatureArgument(
+                        io.github.mridang.codegen.generators.operation.DecidedOperation.Argument.Role.OPTIONS, "options", "O", true));
+        final Map<String, String> optional = BetterElixirCodegen.argumentText(args, "Sdk", "GetOptions", false, false, "after");
+        assertEquals(", Sdk.Models.Pet.t(), Sdk.Models.Tag.t() | nil, Sdk.Api.Options.GetOptions.t() | nil", optional.get("argTypes"));
+        assertEquals(", id, body \\\\ nil, options \\\\ nil", optional.get("argParams"));
+        assertEquals(", id, body, options", optional.get("argNames"));
+        assertEquals(", id, _body \\\\ nil, _options \\\\ nil", optional.get("fakeParams"));
+        assertEquals("id, ", optional.get("fakePathArgs"));
+        assertEquals(", id, body, %{page_options | after: cursor}", optional.get("argCursor"));
+        assertEquals(", id, body, page_options", optional.get("argPage"));
+        assertEquals("\n    page_options = options || %Sdk.Api.Options.GetOptions{}\n", optional.get("pageOptions"));
+        assertEquals("\n    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).\n  ",
+                optional.get("optionsDoc"));
+        final Map<String, String> required = BetterElixirCodegen.argumentText(args, "Sdk", "GetOptions", true, true, "after");
+        assertThat(required.get("argTypes")).endsWith(", Sdk.Api.Options.GetOptions.t()");
+        assertThat(required.get("argParams")).endsWith(", options");
+        assertEquals("\n    page_options = options\n", required.get("pageOptions"));
+        assertThat(required.get("optionsDoc")).contains(", the optional parameters (query, header, form, cookie).");
+        final Map<String, String> none = BetterElixirCodegen.argumentText(args.subList(0, 1), "Sdk", "GetOptions", false, false, "");
+        assertEquals("", none.get("optionsDoc"));
+        assertEquals("", none.get("pageOptions"));
+    }
+
+    @org.junit.jupiter.api.Test
+    void aParameterIsSerializedByWhereItIsSent() {
+        assertThat(textOf(p -> p.isPathParam = true).get("value"))
+                .isEqualTo("Sdk.ValueSerializer.serialize_styled(\"q\", id, :path, \"String.t()\", nil, \"form\", false) |> to_string()");
+        assertThat(textOf(p -> p.isHeaderParam = true).get("value"))
+                .isEqualTo("Sdk.ValueSerializer.serialize_styled(\"q\", options.id, :header, \"String.t()\", nil, \"form\", false) |> to_string()");
+        assertThat(textOf(p -> p.isCookieParam = true).get("value"))
+                .isEqualTo("Sdk.ValueSerializer.serialize_styled(\"q\", options.id, :cookie, \"String.t()\", nil, \"form\", false)");
+        assertThat(textOf(p -> {
+            p.isQueryParam = true;
+            p.collectionFormat = "csv";
+            p.isExplode = true;
+        })).containsEntry("value", "Sdk.ValueSerializer.maybe_allow_reserved(\n            Sdk.ValueSerializer.serialize_styled(\"q\", options.id, :query, \"String.t()\", :csv, \"form\", true),\n            false)")
+                .containsEntry("emptyListGuard", " and options.id != []")
+                .containsEntry("nilGuard", " or is_nil(options.id)");
+    }
+
+    @org.junit.jupiter.api.Test
+    void aFormFieldIsAddedToTheBodyAsItsEncodingSays() {
+        assertThat(textOf(p -> {
+            p.isFormParam = true;
+            p.required = true;
+            p.isFile = true;
+        }).get("line")).isEqualTo("    request_body = request_body ++ [{\"q\", {:raw, options.id}}]");
+        assertThat(textOf(p -> {
+            p.isFormParam = true;
+            p.isArray = true;
+            p.items = new CodegenProperty();
+            p.items.isFile = true;
+            p.vendorExtensions.put("partEncoded", true);
+            p.vendorExtensions.put("partContentType", "image/png");
+            p.vendorExtensions.put("partHeaders", List.of(Map.of("name", "X-A", "value", "1")));
+        }).get("line")).isEqualTo("    request_body = if not is_nil(options) and not is_nil(options.id), do: request_body ++ [{\"q\", Sdk.ValueSerializer.encoded_part(Enum.map(options.id, &{:raw, &1}), \"image/png\", [{\"X-A\", \"1\"}])}], else: request_body");
+        assertThat(textOf(p -> {
+            p.isFormParam = true;
+            p.required = true;
+            p.vendorExtensions.put("formStyled", true);
+        }).get("line")).isEqualTo("    request_body = request_body ++ [{\"q\", Sdk.ValueSerializer.serialize_styled(\"q\", options.id, :query, \"String.t()\", nil, \"form\", false)}]");
+    }
+
+    @org.junit.jupiter.api.Test
+    void aPathValueWithReservedCharactersKeepsThemInOpenApi32() {
+        final CodegenParameter param = new CodegenParameter();
+        param.paramName = "id";
+        param.dataType = "String.t()";
+        param.style = "simple";
+        param.isPathParam = true;
+        param.vendorExtensions.put("wireLiteral", "q");
+        param.vendorExtensions.put("allowReserved", true);
+        param.vendorExtensions.put("decided",
+                io.github.mridang.codegen.generators.operation.DecidedParameter.of(param, "String.t()", "Id", true));
+        assertThat(BetterElixirCodegen.parameterText(param, "Sdk").get("value"))
+                .endsWith(" |> to_string() |> Sdk.ValueSerializer.allow_reserved_in_path()");
+    }
+
+    private static Map<String, String> textOf(java.util.function.Consumer<CodegenParameter> setup) {
+        final CodegenParameter param = new CodegenParameter();
+        param.paramName = "id";
+        param.dataType = "String.t()";
+        param.style = "form";
+        param.vendorExtensions.put("wireLiteral", "q");
+        setup.accept(param);
+        param.vendorExtensions.put("decided",
+                io.github.mridang.codegen.generators.operation.DecidedParameter.of(param, "String.t()", "Id", false));
+        return BetterElixirCodegen.parameterText(param, "Sdk");
+    }
+
+    @org.junit.jupiter.api.Test
+    void anOperationWithoutAReturnOrABodySaysSo() {
+        final Map<String, String> text = functionTextOf(new org.openapitools.codegen.CodegenOperation(), Map.of());
+        assertThat(text)
+                .containsEntry("returnSpec", "nil")
+                .containsEntry("okClauses", "      {:ok, result} -> {:ok, result.data}\n")
+                .containsEntry("bodyStart", "    request_body = nil")
+                .containsEntry("errorModules", "%{}")
+                .containsEntry("returnDescriptor", "nil")
+                .containsEntry("deprecatedAttr", "")
+                .containsEntry("singleUseBody", "false")
+                .containsEntry("hasMoreFn", "nil")
+                .containsEntry("sseDecoder", "nil");
+    }
+
+    @org.junit.jupiter.api.Test
+    void anOperationWritesItsReturnBodyContentTypesAndStreamDecoders() {
+        final org.openapitools.codegen.CodegenOperation op = new org.openapitools.codegen.CodegenOperation();
+        op.operationId = "get_pet";
+        op.returnType = "Pet";
+        op.isDeprecated = true;
+        op.consumes = List.of(Map.of("mediaType", "application/json"), Map.of("mediaType", "text/plain"));
+        final Map<String, Object> decided = new HashMap<>(Map.of(
+                "returnType", "Pet", "hasMultipleConsumes", true, "streamTyped", true, "streamsSse", true,
+                "hasErrorSchemaResponses", true,
+                "errorSchemaResponses", List.of(Map.of("status", "400", "schemaClassName", "Bad", "isLast", true)),
+                "hasMultiple2xx", true,
+                "successResponses", List.of(Map.of("statusCode", "200", "returnType", "Pet", "isLast", true))));
+        final CodegenParameter body = new CodegenParameter();
+        body.paramName = "pet";
+        body.dataType = "Pet";
+        body.isModel = true;
+        decided.put("bodyParameter", body);
+        op.vendorExtensions.put("op", Map.of("effectiveConsumes", "application/json", "streamItem", "Pet"));
+        final Map<String, String> text = functionTextOf(op, decided);
+        assertThat(text)
+                .containsEntry("contentTypeKey", ", :content_type")
+                .containsEntry("contentTypeArg", "content_type")
+                .containsEntry("contentTypeDoc", " Supports `:content_type` (select the request content-type among the declared types `application/json`, `text/plain`; defaults to `application/json`).")
+                .containsEntry("sseDecoder", "fn data -> Sdk.ObjectSerializer.deserialize(data, \"Pet\") end")
+                .containsEntry("sseKeys", ", :max_reconnects, :reconnect_delay, :last_event_id")
+                .containsEntry("returnDescriptor", "{\"Pet\", [{\"200\", \"Pet\"}]}")
+                .containsEntry("errorModules", "%{\n        \"400\" => Sdk.Errors.Bad\n      }");
+    }
+
+    @org.junit.jupiter.api.Test
+    void theSseTerminatorComesFromTheGeneratorOptions() {
+        final org.openapitools.codegen.CodegenOperation op = new org.openapitools.codegen.CodegenOperation();
+        op.vendorExtensions.put("decided",
+                new io.github.mridang.codegen.generators.operation.DecidedOperationView(op, key -> null));
+        assertThat(BetterElixirCodegen.functionText(op, "Sdk", Map.of()))
+                .containsEntry("sseTerminator", "nil");
+        assertThat(BetterElixirCodegen.functionText(
+                        op, "Sdk", Map.of("hasSseTerminator", true, "sseTerminator", "[DONE]")))
+                .containsEntry("sseTerminator", "\"[DONE]\"");
+    }
+
+    private static Map<String, String> functionTextOf(
+            org.openapitools.codegen.CodegenOperation op, Map<String, Object> decided) {
+        final Map<String, Object> options = Map.of();
+        op.vendorExtensions.put("decided",
+                new io.github.mridang.codegen.generators.operation.DecidedOperationView(op, decided::get));
+        return BetterElixirCodegen.functionText(op, "Sdk", options);
+    }
+
+    @org.junit.jupiter.api.Test
+    void theFirstSchemeCredentialNamesTheExampleKeyword() {
+        assertThat(BetterElixirCodegen.firstSchemeText(List.of(
+                        Map.of("snakeName", "api_key", "schemeId", "apiKey"), Map.of("snakeName", "b", "schemeId", "b"))))
+                .containsEntry("elixirFirstSchemeName", "api_key")
+                .containsEntry("elixirFirstSchemeId", "apiKey");
+        assertThat(BetterElixirCodegen.firstSchemeText(List.of())).isEmpty();
+        assertThat(BetterElixirCodegen.firstSchemeText(null)).isEmpty();
+    }
+
+    @org.junit.jupiter.api.Test
+    void aRequiredParameterIsGuardedByWhereItIsSent() {
+        final CodegenParameter param = new CodegenParameter();
+        param.paramName = "id";
+        assertEquals("", BetterElixirCodegen.requiredGuard(param, "get", "PetApi"));
+        param.required = true;
+        param.isPathParam = true;
+        param.isString = true;
+        assertEquals("    if is_nil(id) or id == \"\" do\n      raise ArgumentError,\n            \"Missing the required parameter 'id' when calling PetApi.get\"\n    end\n\n",
+                BetterElixirCodegen.requiredGuard(param, "get", "PetApi"));
+        param.isPathParam = false;
+        param.isHeaderParam = true;
+        assertThat(BetterElixirCodegen.requiredGuard(param, "get", "PetApi"))
+                .startsWith("    if is_nil(options) or is_nil(options.id) or options.id == \"\" do\n");
+        param.isHeaderParam = false;
+        param.isBodyParam = true;
+        assertThat(BetterElixirCodegen.requiredGuard(param, "get", "PetApi")).startsWith("    if is_nil(id) do\n");
+        param.isBodyParam = false;
+        param.isQueryParam = true;
+        assertThat(BetterElixirCodegen.requiredGuard(param, "get", "PetApi"))
+                .startsWith("    # required-nested-param-validation");
+    }
 }

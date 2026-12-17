@@ -10,7 +10,10 @@ import io.github.mridang.codegen.generators.files.FileCondition;
 import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import io.github.mridang.codegen.generators.operation.DecidedOperation;
+import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.github.mridang.codegen.generators.operation.DecidedOptions;
+import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
 import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
@@ -80,6 +83,8 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             }
         }
         final OperationsMap processed = super.postProcessOperationsWithModels(objs, allModels);
+        apiClassName = processed.get("operations") instanceof Map
+                ? String.valueOf(((Map<?, ?>) processed.get("operations")).get("classname")) : "";
         final Map<String, Object> operations = (Map<String, Object>) processed.get("operations");
         if (operations != null) {
             final List<CodegenOperation> ops =
@@ -88,21 +93,443 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                 for (final CodegenOperation op : ops) {
                     printStreamReturn(op, moduleName, decidedOperation(op).stream());
                     spellParameterValues(op);
+                    final Map<String, String> text = new HashMap<>(operationText(op, decidedOperation(op)));
+                    text.putAll(functionText(op, moduleName, additionalProperties));
+                    text.put("bodyGuard", op.bodyParam == null ? ""
+                            : requiredGuard(op.bodyParam, op.operationId, classNameOf(op)));
+                    op.vendorExtensions.put("elixirText", text);
                 }
             }
         }
         return processed;
     }
 
+    /**
+     * The texts of an operation's module functions that depend on its arguments, decided here so
+     * that the API template only prints them.
+     */
+    private Map<String, String> operationText(CodegenOperation op, DecidedOperation decided) {
+        final Object ops = op.vendorExtensions.get("op");
+        final Map<?, ?> decorators = ops instanceof Map ? (Map<?, ?>) ops : Map.of();
+        final Object view = op.vendorExtensions.get("decided");
+        final boolean optionsRequired = view instanceof DecidedOperationView
+                && Boolean.TRUE.equals(((DecidedOperationView) view).opOptionsParamRequired());
+        final boolean hasOptionsParams = view instanceof DecidedOperationView
+                && Boolean.TRUE.equals(((DecidedOperationView) view).opHasOptionsParam());
+        final Object pagination = decorators.get("pagination");
+        final Object cursor = pagination instanceof Map ? ((Map<?, ?>) pagination).get("requestParamName") : null;
+        final List<SignatureArgument> arguments = new ArrayList<>();
+        for (final DecidedOperation.Argument argument : decided.arguments()) {
+            arguments.add(new SignatureArgument(argument.role(), String.valueOf(argument.name()),
+                    argument.type() == null ? "" : argument.type().text(), argument.optional()));
+        }
+        return argumentText(arguments, moduleName, String.valueOf(decorators.get("optionsClassName")),
+                optionsRequired, hasOptionsParams, cursor == null ? "" : cursor.toString());
+    }
+
+    /**
+     * The texts of an operation's functions that depend on what it returns, what it sends and how it
+     * pages or streams.
+     *
+     * @param op the operation, with its decided view and decorators
+     * @param moduleName the root module of the SDK
+     * @param options the generator's properties, which hold the SSE terminator
+     * @return the texts by name
+     */
+    static Map<String, String> functionText(
+            CodegenOperation op, String moduleName, Map<String, Object> options) {
+        final Object ops = op.vendorExtensions.get("op");
+        final Map<?, ?> decorators = ops instanceof Map ? (Map<?, ?>) ops : Map.of();
+        final Object decided = op.vendorExtensions.get("decided");
+        if (!(decided instanceof DecidedOperationView)) {
+            return Map.of();
+        }
+        final DecidedOperationView view = (DecidedOperationView) decided;
+        final Map<String, String> text = new HashMap<>();
+
+        final boolean deprecated = view.opDeprecated();
+        text.put("deprecatedAttr", deprecated ? "  @deprecated \"This operation is deprecated.\"\n" : "");
+        text.put("deprecatedDoc", deprecated ? "\n  **Deprecated**: This operation is deprecated.\n" : "");
+
+        final boolean returns = isSet(view.opReturns());
+        text.put("returnSpec", orEmpty(view.opReturnSignatureType()) + (returns ? "" : "nil"));
+        text.put("returnDoc", orEmpty(op.returnType) + (returns ? "" : "nil"));
+        text.put("okClauses", returns ? emptyBodyClauses(moduleName, op.operationId)
+                : "      {:ok, result} -> {:ok, result.data}\n");
+
+        final String consumes = String.valueOf(decorators.get("effectiveConsumes"));
+        final boolean multipleConsumes = isSet(view.opHasMultipleConsumes());
+        final List<String> declared = new ArrayList<>();
+        if (op.consumes != null) {
+            for (final Map<String, String> media : op.consumes) {
+                declared.add("`" + escaped(media.get("mediaType")) + "`");
+            }
+        }
+        text.put("contentTypeDoc", multipleConsumes
+                ? " Supports `:content_type` (select the request content-type among the declared types "
+                        + String.join(", ", declared) + "; defaults to `" + escaped(consumes) + "`)."
+                : "");
+        text.put("contentTypeStreamDoc", multipleConsumes ? " Supports `:content_type`." : "");
+        text.put("contentTypeKey", multipleConsumes ? ", :content_type" : "");
+        text.put("contentTypeArg", multipleConsumes ? "content_type" : "\"" + escaped(consumes) + "\"");
+        text.put("callOptions", isSet(view.opOptionsArgOptional()) || isSet(view.opOptionsParamRequired())
+                ? "options" : "nil");
+        text.put("returnDescriptor", returnDescriptor(op, view, isSet(decorators.get("streamsAny"))));
+        final Object asWritten = view.opIdAsWritten();
+        text.put("operationLiteral", toStringLiteralBody(asWritten != null && isSet(asWritten) ? asWritten.toString() : op.operationId));
+        text.put("errorModules", errorModules(view, moduleName));
+
+        final Object paging = decorators.get("pagination");
+        final Map<?, ?> pagination = paging instanceof Map ? (Map<?, ?>) paging : Map.of();
+        final Object hasMore = pagination.get("hasMorePropertyName");
+        final boolean hasHasMore = isSet(view.pagingHasHasMore());
+        text.put("hasMoreDoc", hasHasMore ? "or when its `" + escaped(hasMore) + "` is false" : "");
+        text.put("hasMoreFn", hasHasMore ? "fn page -> page." + escaped(hasMore) + " end" : "nil");
+        text.put("itemsFn", isSet(view.pagingItemsFromBody()) ? "fn page -> page end"
+                : "fn page -> page." + escaped(pagination.get("itemsPropertyName")) + " end");
+
+        final boolean typed = isSet(view.opStreamTyped());
+        final String deserialize = moduleName + ".ObjectSerializer.deserialize(";
+        final Object item = decorators.get("streamItem");
+        text.put("sseDecoder", typed ? "fn data -> " + deserialize + "data, \"" + item + "\") end" : "nil");
+        text.put("lineDecoder", typed ? "fn line -> " + deserialize + "line, \"" + item + "\") end" : "nil");
+        text.put("recordSeparated", isSet(view.opStreamRecordSeparated()) ? ",\n      record_separated: true" : "");
+        text.put("sseTerminator", isSet(options.get("hasSseTerminator"))
+                ? "\"" + options.get("sseTerminator") + "\"" : "nil");
+        final boolean sse = isSet(view.opStreamsSse());
+        text.put("sseSettingsDoc", sse ? ", `:max_reconnects`, `:reconnect_delay`, `:last_event_id`" : "");
+        text.put("sseKeys", sse ? ", :max_reconnects, :reconnect_delay, :last_event_id" : "");
+        text.put("streamKind", (sse
+                ? "a server-sent events feed: the result is an `Enumerable` of `" + moduleName + ".ServerSentEvent` structs"
+                : "")
+                + (isSet(view.opStreamsJsonLines())
+                        ? "JSON Lines: the result is an `Enumerable` of the decoded items, one per line" : ""));
+
+        final Object body = view.opBodyParameter();
+        final CodegenParameter bodyParam = body instanceof CodegenParameter ? (CodegenParameter) body : op.bodyParam;
+        final boolean hasBodyParam = isSet(body) && bodyParam != null;
+        text.put("hasBody", String.valueOf(hasBodyParam || op.getHasFormParams()));
+        text.put("singleUseBody", hasBodyParam
+                ? moduleName + ".BodySource.single_use?(" + bodyParam.paramName + ")" : "false");
+        text.put("bodyStart", view.opFormFields() ? "    request_body = []"
+                : bodyAssignment(hasBodyParam ? bodyParam : null, moduleName));
+        return text;
+    }
+
+    private static boolean isSet(@Nullable Object value) {
+        if (value instanceof Collection) {
+            return !((Collection<?>) value).isEmpty();
+        }
+        return value != null && !Boolean.FALSE.equals(value) && !"".equals(value);
+    }
+
+    private static String orEmpty(@Nullable String value) {
+        return value == null ? "" : value;
+    }
+
+    private static String escaped(@Nullable Object value) {
+        return value == null ? "" : com.samskivert.mustache.Escapers.HTML.escape(value.toString());
+    }
+
+    private static String emptyBodyClauses(String moduleName, String operationId) {
+        return String.join("\n",
+                "      # convenience-empty-body-handling: a body-returning operation that",
+                "      # comes back with no decodable body surfaces a typed ApiException rather",
+                "      # than silently handing back nil, so callers never get a silent",
+                "      # null for a declared-non-null return.",
+                "      {:ok, %{data: nil} = result} ->",
+                "        {:error,",
+                "         " + moduleName + ".Errors.ApiException.exception(",
+                "           message: \"Expected a response body for " + operationId + " but received none\",",
+                "           status_code: result.status_code,",
+                "           response_body: result.raw_body,",
+                "           response_headers: result.headers",
+                "         )}",
+                "",
+                "      {:ok, result} ->",
+                "        {:ok, result.data}",
+                "");
+    }
+
+    private static String bodyAssignment(@Nullable CodegenParameter body, String moduleName) {
+        if (body == null) {
+            return "    request_body = nil";
+        }
+        if (body.isBinary) {
+            return "    # A format:binary body is a BodySource, sent as it is read whichever declared\n"
+                    + "    # content-type is selected; the tag keeps it out of the serializer.\n"
+                    + "    request_body = {:raw_body, " + moduleName + ".BodySource.validate!(" + body.paramName + ")}";
+        }
+        if (body.isModel) {
+            return "    request_body = " + moduleName + ".ObjectSerializer.prepare_body(" + body.paramName + ", "
+                    + moduleName + ".Models." + escaped(body.dataType) + ")";
+        }
+        return "    request_body = " + body.paramName;
+    }
+
+    private static String returnDescriptor(CodegenOperation op, DecidedOperationView view, boolean streams) {
+        if (streams) {
+            return "nil";
+        }
+        if (isSet(view.opHasMultiple2xx())) {
+            final StringBuilder statuses = new StringBuilder();
+            final Object responses = view.opSuccessResponses();
+            if (responses instanceof Collection) {
+                for (final Object entry : (Collection<?>) responses) {
+                    final Map<?, ?> response = (Map<?, ?>) entry;
+                    statuses.append("{\"").append(escaped(response.get("statusCode"))).append("\", \"")
+                            .append(orEmpty((String) response.get("returnType"))).append("\"}")
+                            .append(isSet(response.get("isLast")) ? "" : ", ");
+                }
+            }
+            return "{\"" + orEmpty(op.returnType) + "\", [" + statuses + "]}";
+        }
+        return isSet(op.returnType) ? "\"" + op.returnType + "\"" : "nil";
+    }
+
+    private static String errorModules(DecidedOperationView view, String moduleName) {
+        if (!isSet(view.opHasErrorSchemaResponses())) {
+            return "%{}";
+        }
+        final StringBuilder text = new StringBuilder("%{\n");
+        final Object responses = view.opErrorSchemaResponses();
+        if (responses instanceof Collection) {
+            for (final Object entry : (Collection<?>) responses) {
+                final Map<?, ?> response = (Map<?, ?>) entry;
+                text.append("        \"").append(response.get("status")).append("\" => ").append(moduleName)
+                        .append(".Errors.").append(response.get("schemaClassName"))
+                        .append(isSet(response.get("isLast")) ? "" : ",").append('\n');
+            }
+        }
+        return text.append("      }").toString();
+    }
+
+    /** One argument of an operation's functions: its role, name, printed type and optionality. */
+    static final class SignatureArgument {
+        private final DecidedOperation.Argument.Role role;
+        private final String name;
+        private final String type;
+        private final boolean optional;
+
+        SignatureArgument(DecidedOperation.Argument.Role role, String name, String type, boolean optional) {
+            this.role = role;
+            this.name = name;
+            this.type = type;
+            this.optional = optional;
+        }
+    }
+
+    /**
+     * The argument lists of an operation's functions, without the server argument, each entry led by
+     * a comma, and the lines that exist only when the operation takes an Options struct.
+     *
+     * @param arguments the decided signature arguments
+     * @param moduleName the root module of the SDK
+     * @param optionsClass the name of the operation's Options module
+     * @param optionsRequired whether the Options struct must be passed
+     * @param hasOptionsParams whether the Options struct carries operation parameters
+     * @param cursorParam the Options field a paginator sets for each page
+     * @return the texts by name
+     */
+    static Map<String, String> argumentText(List<SignatureArgument> arguments, String moduleName,
+            String optionsClass, boolean optionsRequired, boolean hasOptionsParams, String cursorParam) {
+        final StringBuilder types = new StringBuilder();
+        final StringBuilder params = new StringBuilder();
+        final StringBuilder names = new StringBuilder();
+        final StringBuilder cursor = new StringBuilder();
+        final StringBuilder page = new StringBuilder();
+        final StringBuilder fakeParams = new StringBuilder();
+        final StringBuilder fakePathArgs = new StringBuilder();
+        String optionsDoc = "";
+        String pageOptions = "";
+        final String options = moduleName + ".Api.Options." + optionsClass;
+        for (final SignatureArgument argument : arguments) {
+            if (argument.role == DecidedOperation.Argument.Role.SERVER) {
+                continue;
+            }
+            final String name = argument.name;
+            final String type = toModuleTypespec(argument.type, moduleName);
+            names.append(", ").append(name);
+            switch (argument.role) {
+                case OPTIONS:
+                    types.append(", ").append(options).append(optionsRequired ? ".t()" : ".t() | nil");
+                    params.append(", ").append(name).append(optionsRequired ? "" : " \\\\ nil");
+                    fakeParams.append(", _").append(name).append(optionsRequired ? "" : " \\\\ nil");
+                    cursor.append(", %{page_options | ").append(cursorParam).append(": cursor}");
+                    page.append(", page_options");
+                    optionsDoc = "\n    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`)"
+                            + (hasOptionsParams ? ", the optional parameters (query, header, form, cookie)" : "")
+                            + ".\n  ";
+                    pageOptions = "\n    page_options = " + name
+                            + (optionsRequired ? "" : " || %" + options + "{}") + "\n";
+                    continue;
+                case BODY:
+                    fakeParams.append(", _").append(name).append(argument.optional ? " \\\\ nil" : "");
+                    types.append(", ").append(type).append(argument.optional ? " | nil" : "");
+                    params.append(", ").append(name).append(argument.optional ? " \\\\ nil" : "");
+                    break;
+                default:
+                    types.append(", ").append(type);
+                    params.append(", ").append(name);
+                    fakeParams.append(", ").append(name);
+                    fakePathArgs.append(name).append(", ");
+                    break;
+            }
+            cursor.append(", ").append(name);
+            page.append(", ").append(name);
+        }
+        return Map.of("argTypes", types.toString(), "argParams", params.toString(), "argNames", names.toString(),
+                "argCursor", cursor.toString(), "argPage", page.toString(), "optionsDoc", optionsDoc,
+                "pageOptions", pageOptions, "fakeParams", fakeParams.toString(),
+                "fakePathArgs", fakePathArgs.toString());
+    }
+
+    private String classNameOf(CodegenOperation op) {
+        return String.valueOf(apiClassName);
+    }
+
+    private String apiClassName = "";
+
     private void spellParameterValues(CodegenOperation op) {
         for (final List<CodegenParameter> params : List.of(
-                op.allParams, op.pathParams, op.queryParams, op.headerParams, op.cookieParams)) {
+                op.allParams, op.pathParams, op.queryParams, op.headerParams, op.cookieParams, op.formParams)) {
             for (final CodegenParameter param : params) {
                 param.vendorExtensions.put("argumentValue", encodedValue(param, moduleName, param.paramName));
                 param.vendorExtensions.put(
                         "optionValue", encodedValue(param, moduleName, "options." + param.paramName));
+                final Map<String, String> text = new HashMap<>(parameterText(param, moduleName));
+                text.put("guard", requiredGuard(param, op.operationId, classNameOf(op)));
+                param.vendorExtensions.put("elixirText", text);
             }
         }
+    }
+
+    /**
+     * The check that refuses a call without a required parameter, empty for an optional one. A path
+     * or body argument is checked itself and every other parameter through the Options struct; a
+     * required nullable query parameter may hold nil.
+     */
+    static String requiredGuard(CodegenParameter param, String operationId, String classname) {
+        if (!param.required) {
+            return "";
+        }
+        final String name = param.paramName;
+        final String condition;
+        if (param.isBodyParam) {
+            condition = "is_nil(" + name + ")";
+        } else if (param.isPathParam) {
+            condition = "is_nil(" + name + ")" + (param.isString ? " or " + name + " == \"\"" : "");
+        } else {
+            final Object view = param.vendorExtensions.get("decided");
+            final boolean nullable = param.isQueryParam && view instanceof DecidedParameter
+                    && ((DecidedParameter) view).queryRequiredNullable();
+            condition = "is_nil(options)" + (nullable ? "" : " or is_nil(options." + name + ")")
+                    + " or options." + name + " == \"\"";
+        }
+        final String comment = param.isQueryParam
+                ? "    # required-nested-param-validation: this query param is REQUIRED. A nil\n"
+                        + "    # Options struct, a nil value, or an empty string is treated as missing and\n"
+                        + "    # raises before any HTTP call rather than silently omitting the parameter.\n"
+                        + "    # A required nullable param is the exception: a nil value is sent as an\n"
+                        + "    # empty value, so only a nil Options struct or an empty string is refused.\n"
+                : "";
+        return comment + "    if " + condition + " do\n"
+                + "      raise ArgumentError,\n"
+                + "            \"Missing the required parameter '" + name + "' when calling " + classname + "."
+                + operationId + "\"\n"
+                + "    end\n\n";
+    }
+
+    /**
+     * The texts an API function writes for one parameter, decided by where the parameter is sent and
+     * how it is serialized.
+     *
+     * @param param the parameter, with its decided view and wire spelling
+     * @param moduleName the root module of the SDK
+     * @return the texts by name
+     */
+    static Map<String, String> parameterText(CodegenParameter param, String moduleName) {
+        final Object view = param.vendorExtensions.get("decided");
+        if (!(view instanceof DecidedParameter)) {
+            return Map.of();
+        }
+        final DecidedParameter decided = (DecidedParameter) view;
+        final Object wire = param.vendorExtensions.get("wireLiteral");
+        final String values = moduleName + ".ValueSerializer";
+        final String option = "options." + param.paramName;
+        final String styled = values + ".serialize_styled(\"" + wire + "\", ";
+        final String tail = ", \"" + param.style + "\", " + param.isExplode + ")";
+        final Map<String, String> text = new HashMap<>();
+        if (param.isPathParam) {
+            text.put("value", decided.queryContent()
+                    ? "URI.encode(" + moduleName + ".ObjectSerializer.serialize(" + param.paramName
+                            + "), &URI.char_unreserved?/1)"
+                    : styled + encodedValue(param, moduleName, param.paramName) + ", :path, \"" + param.dataType
+                            + "\", nil" + tail + " |> to_string()"
+                            + (decided.pathAllowReserved() ? " |> " + values + ".allow_reserved_in_path()" : ""));
+        } else if (param.isHeaderParam) {
+            text.put("value", decided.queryContent()
+                    ? moduleName + ".ObjectSerializer.serialize(" + option + ")"
+                    : styled + encodedValue(param, moduleName, option) + ", :header, \"" + param.dataType
+                            + "\", nil" + tail + " |> to_string()");
+        } else if (param.isCookieParam) {
+            text.put("value", decided.queryContent()
+                    ? values + ".encode_content_cookie(" + moduleName + ".ObjectSerializer.serialize(" + option + "))"
+                    : styled + encodedValue(param, moduleName, option) + ", :cookie, \"" + param.dataType
+                            + "\", nil" + tail);
+        } else if (param.isQueryParam) {
+            final String format = param.collectionFormat == null || param.collectionFormat.isEmpty()
+                    ? "nil" : ":" + param.collectionFormat;
+            text.put("value", values + ".maybe_allow_reserved(\n            " + styled
+                    + encodedValue(param, moduleName, option) + ", :query, \"" + param.dataType + "\", " + format
+                    + tail + ",\n            " + decided.allowReserved() + ")");
+            text.put("emptyListGuard", param.isExplode ? " and " + option + " != []" : "");
+            text.put("nilGuard", decided.queryRequiredNullable() ? "" : " or is_nil(" + option + ")");
+        } else if (param.isFormParam) {
+            text.put("line", formLine(param, decided, moduleName, String.valueOf(wire)));
+        }
+        return text;
+    }
+
+    /** The statement that adds one form field or multipart part to the request body. */
+    private static String formLine(CodegenParameter param, DecidedParameter decided, String moduleName, String wire) {
+        final String values = moduleName + ".ValueSerializer";
+        final String option = "options." + param.paramName;
+        final String raw;
+        if (param.isArray) {
+            raw = param.items != null && param.items.isFile ? "Enum.map(" + option + ", &{:raw, &1})" : option;
+        } else {
+            raw = decided.paramFile() ? "{:raw, " + option + "}" : option;
+        }
+        String value = raw;
+        if (decided.formStyled()) {
+            value = values + ".serialize_styled(\"" + wire + "\", " + value + ", :query, \"" + param.dataType
+                    + "\", nil, \"" + param.style + "\", " + param.isExplode + ")";
+        }
+        if (decided.formAllowReserved()) {
+            value = values + ".maybe_allow_reserved(" + value + ", true)";
+        }
+        if (decided.partEncoded()) {
+            final Object contentType = decided.partContentType();
+            final List<String> headers = new ArrayList<>();
+            final Object declared = decided.partHeaders();
+            if (declared instanceof List) {
+                for (final Object header : (List<?>) declared) {
+                    final Map<?, ?> entry = (Map<?, ?>) header;
+                    headers.add("{\"" + toStringLiteralBody(String.valueOf(entry.get("name"))) + "\", \""
+                            + toStringLiteralBody(String.valueOf(entry.get("value"))) + "\"}");
+                }
+            }
+            value = values + ".encoded_part(" + value + ", "
+                    + (contentType == null || contentType.toString().isEmpty()
+                            ? "nil" : "\"" + toStringLiteralBody(contentType.toString()) + "\"")
+                    + ", [" + String.join(", ", headers) + "])";
+        }
+        final String entry = "[{\"" + wire + "\", " + value + "}]";
+        return param.required
+                ? "    request_body = request_body ++ " + entry
+                : "    request_body = if not is_nil(options) and not is_nil(" + option + "), do: request_body ++ "
+                        + entry + ", else: request_body";
     }
 
     /**
@@ -153,7 +580,21 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
     public Map<String, Object> postProcessSupportingFileData(Map<String, Object> objs) {
         putGroupOperations(objs, "PetApi", "petGroup");
         objs.putAll(constraintHelperUse(objs.get("constraintModels")));
+        objs.putAll(firstSchemeText(additionalProperties.get("clientSchemes")));
         return super.postProcessSupportingFileData(objs);
+    }
+
+    /**
+     * The keyword and the spec name of the client's first scheme credential, which the examples and
+     * tests of a client with scheme credentials are written with.
+     */
+    static Map<String, String> firstSchemeText(@Nullable Object clientSchemes) {
+        if (!(clientSchemes instanceof List) || ((List<?>) clientSchemes).isEmpty()) {
+            return Map.of();
+        }
+        final Map<?, ?> first = (Map<?, ?>) ((List<?>) clientSchemes).get(0);
+        return Map.of("elixirFirstSchemeName", String.valueOf(first.get("snakeName")),
+                "elixirFirstSchemeId", String.valueOf(first.get("schemeId")));
     }
 
     /** {@inheritDoc} */

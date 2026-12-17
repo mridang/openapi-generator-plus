@@ -498,7 +498,7 @@ The client takes one optional credential for each security scheme, named after t
 ```elixir file
 defmodule SchemeCredential do
   def client(credential) do
-    {{moduleName}}.{{clientClassName}}.new(nil, nil{{#decided.clientClientSchemes}}{{#-first}}, {{snakeName}}: credential{{/-first}}{{/decided.clientClientSchemes}})
+    {{moduleName}}.{{clientClassName}}.new(nil, nil, {{elixirFirstSchemeName}}: credential)
   end
 end
 ```
