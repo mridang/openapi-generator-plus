@@ -5,6 +5,8 @@ async fn petstore::BodySource::open(&self) -> Result<(petstore::body_source::Bod
 async fn petstore::ByteStream::read_all(&mut self) -> Result<Vec<u8>, Box<dyn Error + Send + Sync>>
 async fn petstore::api::AdoptionsApi::create_adoption(&self, petstore::models::Adoption, Option<&petstore::api::options::CreateAdoptionOptions>) -> Result<petstore::models::Adoption, petstore::errors::Error>
 async fn petstore::api::AdoptionsApi::create_adoption_with_http_info(&self, petstore::models::Adoption, Option<&petstore::api::options::CreateAdoptionOptions>) -> Result<petstore::ApiResult<petstore::models::Adoption>, petstore::errors::Error>
+async fn petstore::api::AdoptionsApi::find_pets_by_status(&self, Option<&petstore::api::options::FindPetsByStatusOptions>) -> Result<Vec<petstore::models::Pet>, petstore::errors::Error>
+async fn petstore::api::AdoptionsApi::find_pets_by_status_with_http_info(&self, Option<&petstore::api::options::FindPetsByStatusOptions>) -> Result<petstore::ApiResult<Vec<petstore::models::Pet>>, petstore::errors::Error>
 async fn petstore::api::AdoptionsApi::get_adoption(&self, uuid::Uuid, Option<&petstore::api::options::GetAdoptionOptions>) -> Result<petstore::models::AdoptionResult, petstore::errors::Error>
 async fn petstore::api::AdoptionsApi::get_adoption_with_http_info(&self, uuid::Uuid, Option<&petstore::api::options::GetAdoptionOptions>) -> Result<petstore::ApiResult<petstore::models::AdoptionResult>, petstore::errors::Error>
 async fn petstore::api::AdoptionsApi::upload_adoption_contract(&self, uuid::Uuid, petstore::BodySource, Option<&petstore::api::options::UploadAdoptionContractOptions>) -> Result<(), petstore::errors::Error>
@@ -250,6 +252,7 @@ enum petstore::models::AllowanceWeightEnum
 enum petstore::models::AuditShelvesResponse
 enum petstore::models::Availability
 enum petstore::models::Bucket
+enum petstore::models::CatalogEntry
 enum petstore::models::Color
 enum petstore::models::ConstChildAObjectEnum
 enum petstore::models::ConstChildBObjectEnum
@@ -264,6 +267,7 @@ enum petstore::models::DocumentShapesSignersEnum
 enum petstore::models::EdgeCasesPhaseEnum
 enum petstore::models::EnumFlagsFlagEnum
 enum petstore::models::EnumFlagsRatioEnum
+enum petstore::models::EpisodeEntryTypeEnum
 enum petstore::models::FulfilmentState
 enum petstore::models::IdOrCode
 enum petstore::models::LabelFilter
@@ -301,6 +305,8 @@ enum petstore::models::Tier
 enum petstore::models::TitledDiscriminatedMembers
 enum petstore::models::TitledMembers
 enum petstore::models::TracingConfiguration
+enum petstore::models::TrackEntryMediumEnum
+enum petstore::models::TrackEntryTypeEnum
 enum petstore::models::TreatmentChoice
 enum petstore::models::UploadPetDocumentRequestDocumentTypeEnum
 enum petstore::models::Vehicle
@@ -943,6 +949,7 @@ field petstore::models::Blobs::label: Option<String>
 field petstore::models::Car::door_count: i32
 field petstore::models::Car::plate: String
 field petstore::models::Car::vehicle_type: String
+field petstore::models::CatalogEntryBase::legacy_code: String
 field petstore::models::Category::annotation: Option<petstore::JsonValue>
 field petstore::models::Category::id: Option<i64>
 field petstore::models::Category::name: Option<String>
@@ -1019,6 +1026,8 @@ field petstore::models::EnumFlags::flag: petstore::models::EnumFlagsFlagEnum
 field petstore::models::EnumFlags::name: Option<String>
 field petstore::models::EnumFlags::ratio: Option<petstore::models::EnumFlagsRatioEnum>
 field petstore::models::Environment::region: Option<String>
+field petstore::models::EpisodeEntry::legacy_code: String
+field petstore::models::EpisodeEntry::type: String
 field petstore::models::Error::code: Option<i32>
 field petstore::models::Error::message: Option<String>
 field petstore::models::File2::checksum: Option<String>
@@ -1267,6 +1276,9 @@ field petstore::models::TicketSettings::server: Option<petstore::models::GetStag
 field petstore::models::Token::token: Option<String>
 field petstore::models::TracingConfiguration2::team_key: Option<String>
 field petstore::models::TracingConfiguration2::workflow_name: Option<String>
+field petstore::models::TrackEntry::legacy_code: String
+field petstore::models::TrackEntry::medium: Option<petstore::models::TrackEntryMediumEnum>
+field petstore::models::TrackEntry::type: String
 field petstore::models::TreatmentRecord::medication: Option<petstore::models::Medication>
 field petstore::models::TreatmentRecord::surgery: Option<petstore::models::Surgery>
 field petstore::models::TreeNode::child: Option<Box<petstore::models::TreeNode>>
@@ -1515,6 +1527,8 @@ fn petstore::TransportOptionsBuilder::verify_ssl(self, bool) -> Self
 fn petstore::api::AdoptionsApi::new(Arc<dyn petstore::ApiClient>, petstore::Configuration, Option<Arc<dyn petstore::Authenticator>>) -> Self
 fn petstore::api::AdoptionsApiTrait::create_adoption(&self, petstore::models::Adoption, Option<&petstore::api::options::CreateAdoptionOptions>) -> impl Future<Output = Result<petstore::models::Adoption, petstore::errors::Error>>
 fn petstore::api::AdoptionsApiTrait::create_adoption_with_http_info(&self, petstore::models::Adoption, Option<&petstore::api::options::CreateAdoptionOptions>) -> impl Future<Output = Result<petstore::ApiResult<petstore::models::Adoption>, petstore::errors::Error>>
+fn petstore::api::AdoptionsApiTrait::find_pets_by_status(&self, Option<&petstore::api::options::FindPetsByStatusOptions>) -> impl Future<Output = Result<Vec<petstore::models::Pet>, petstore::errors::Error>>
+fn petstore::api::AdoptionsApiTrait::find_pets_by_status_with_http_info(&self, Option<&petstore::api::options::FindPetsByStatusOptions>) -> impl Future<Output = Result<petstore::ApiResult<Vec<petstore::models::Pet>>, petstore::errors::Error>>
 fn petstore::api::AdoptionsApiTrait::get_adoption(&self, uuid::Uuid, Option<&petstore::api::options::GetAdoptionOptions>) -> impl Future<Output = Result<petstore::models::AdoptionResult, petstore::errors::Error>>
 fn petstore::api::AdoptionsApiTrait::get_adoption_with_http_info(&self, uuid::Uuid, Option<&petstore::api::options::GetAdoptionOptions>) -> impl Future<Output = Result<petstore::ApiResult<petstore::models::AdoptionResult>, petstore::errors::Error>>
 fn petstore::api::AdoptionsApiTrait::upload_adoption_contract(&self, uuid::Uuid, petstore::BodySource, Option<&petstore::api::options::UploadAdoptionContractOptions>) -> impl Future<Output = Result<(), petstore::errors::Error>>
@@ -2645,6 +2659,8 @@ fn petstore::models::Bucket::all_values() -> Vec<petstore::models::Bucket>
 fn petstore::models::Car::new(String, i32) -> Self
 fn petstore::models::Car::with_door_count(self, i32) -> Self
 fn petstore::models::Car::with_plate(self, String) -> Self
+fn petstore::models::CatalogEntryBase::new(String) -> Self
+fn petstore::models::CatalogEntryBase::with_legacy_code(self, String) -> Self
 fn petstore::models::Category::new() -> Self
 fn petstore::models::Category::with_annotation(self, petstore::JsonValue) -> Self
 fn petstore::models::Category::with_id(self, i64) -> Self
@@ -2738,6 +2754,8 @@ fn petstore::models::EnumFlagsFlagEnum::all_values() -> Vec<petstore::models::En
 fn petstore::models::EnumFlagsRatioEnum::all_values() -> Vec<petstore::models::EnumFlagsRatioEnum>
 fn petstore::models::Environment::new() -> Self
 fn petstore::models::Environment::with_region(self, String) -> Self
+fn petstore::models::EpisodeEntry::new(String) -> Self
+fn petstore::models::EpisodeEntry::with_legacy_code(self, String) -> Self
 fn petstore::models::Error::new() -> Self
 fn petstore::models::Error::with_code(self, i32) -> Self
 fn petstore::models::Error::with_message(self, String) -> Self
@@ -3079,6 +3097,9 @@ fn petstore::models::Token::with_token(self, String) -> Self
 fn petstore::models::TracingConfiguration2::new() -> Self
 fn petstore::models::TracingConfiguration2::with_team_key(self, String) -> Self
 fn petstore::models::TracingConfiguration2::with_workflow_name(self, String) -> Self
+fn petstore::models::TrackEntry::new(String) -> Self
+fn petstore::models::TrackEntry::with_legacy_code(self, String) -> Self
+fn petstore::models::TrackEntry::with_medium(self, petstore::models::TrackEntryMediumEnum) -> Self
 fn petstore::models::TreatmentRecord::matches_any(&self) -> bool
 fn petstore::models::TreeNode::new(String) -> Self
 fn petstore::models::TreeNode::with_child(self, Box<petstore::models::TreeNode>) -> Self
@@ -3378,6 +3399,8 @@ impl Clone for petstore::models::BinaryVault
 impl Clone for petstore::models::Blobs
 impl Clone for petstore::models::Bucket
 impl Clone for petstore::models::Car
+impl Clone for petstore::models::CatalogEntry
+impl Clone for petstore::models::CatalogEntryBase
 impl Clone for petstore::models::Category
 impl Clone for petstore::models::Circle
 impl Clone for petstore::models::ClientErrorModel
@@ -3411,6 +3434,8 @@ impl Clone for petstore::models::EnumFlags
 impl Clone for petstore::models::EnumFlagsFlagEnum
 impl Clone for petstore::models::EnumFlagsRatioEnum
 impl Clone for petstore::models::Environment
+impl Clone for petstore::models::EpisodeEntry
+impl Clone for petstore::models::EpisodeEntryTypeEnum
 impl Clone for petstore::models::Error
 impl Clone for petstore::models::File
 impl Clone for petstore::models::File2
@@ -3548,6 +3573,9 @@ impl Clone for petstore::models::TitledMembers
 impl Clone for petstore::models::Token
 impl Clone for petstore::models::TracingConfiguration
 impl Clone for petstore::models::TracingConfiguration2
+impl Clone for petstore::models::TrackEntry
+impl Clone for petstore::models::TrackEntryMediumEnum
+impl Clone for petstore::models::TrackEntryTypeEnum
 impl Clone for petstore::models::TreatmentChoice
 impl Clone for petstore::models::TreatmentRecord
 impl Clone for petstore::models::TreeNode
@@ -3827,6 +3855,8 @@ impl Debug for petstore::models::BinaryVault
 impl Debug for petstore::models::Blobs
 impl Debug for petstore::models::Bucket
 impl Debug for petstore::models::Car
+impl Debug for petstore::models::CatalogEntry
+impl Debug for petstore::models::CatalogEntryBase
 impl Debug for petstore::models::Category
 impl Debug for petstore::models::Circle
 impl Debug for petstore::models::ClientErrorModel
@@ -3860,6 +3890,8 @@ impl Debug for petstore::models::EnumFlags
 impl Debug for petstore::models::EnumFlagsFlagEnum
 impl Debug for petstore::models::EnumFlagsRatioEnum
 impl Debug for petstore::models::Environment
+impl Debug for petstore::models::EpisodeEntry
+impl Debug for petstore::models::EpisodeEntryTypeEnum
 impl Debug for petstore::models::Error
 impl Debug for petstore::models::File
 impl Debug for petstore::models::File2
@@ -3997,6 +4029,9 @@ impl Debug for petstore::models::TitledMembers
 impl Debug for petstore::models::Token
 impl Debug for petstore::models::TracingConfiguration
 impl Debug for petstore::models::TracingConfiguration2
+impl Debug for petstore::models::TrackEntry
+impl Debug for petstore::models::TrackEntryMediumEnum
+impl Debug for petstore::models::TrackEntryTypeEnum
 impl Debug for petstore::models::TreatmentChoice
 impl Debug for petstore::models::TreatmentRecord
 impl Debug for petstore::models::TreeNode
@@ -4162,6 +4197,7 @@ impl Default for petstore::models::BinaryVault
 impl Default for petstore::models::Blobs
 impl Default for petstore::models::Bucket
 impl Default for petstore::models::Car
+impl Default for petstore::models::CatalogEntryBase
 impl Default for petstore::models::Category
 impl Default for petstore::models::Circle
 impl Default for petstore::models::ClientErrorModel
@@ -4193,6 +4229,8 @@ impl Default for petstore::models::EnumFlags
 impl Default for petstore::models::EnumFlagsFlagEnum
 impl Default for petstore::models::EnumFlagsRatioEnum
 impl Default for petstore::models::Environment
+impl Default for petstore::models::EpisodeEntry
+impl Default for petstore::models::EpisodeEntryTypeEnum
 impl Default for petstore::models::Error
 impl Default for petstore::models::File
 impl Default for petstore::models::File2
@@ -4311,6 +4349,9 @@ impl Default for petstore::models::TicketTempo
 impl Default for petstore::models::Tier
 impl Default for petstore::models::Token
 impl Default for petstore::models::TracingConfiguration2
+impl Default for petstore::models::TrackEntry
+impl Default for petstore::models::TrackEntryMediumEnum
+impl Default for petstore::models::TrackEntryTypeEnum
 impl Default for petstore::models::TreatmentRecord
 impl Default for petstore::models::TreeNode
 impl Default for petstore::models::Truck
@@ -4408,6 +4449,7 @@ impl Display for petstore::models::DocumentShapesDirectionEnum
 impl Display for petstore::models::DocumentShapesModeEnum
 impl Display for petstore::models::DocumentShapesSignersEnum
 impl Display for petstore::models::EdgeCasesPhaseEnum
+impl Display for petstore::models::EpisodeEntryTypeEnum
 impl Display for petstore::models::FulfilmentState
 impl Display for petstore::models::LinesEntryTypeEnum
 impl Display for petstore::models::OrderStatusEnum
@@ -4425,6 +4467,8 @@ impl Display for petstore::models::TaggedModesEnum
 impl Display for petstore::models::TextEntryTypeEnum
 impl Display for petstore::models::TicketMood
 impl Display for petstore::models::Tier
+impl Display for petstore::models::TrackEntryMediumEnum
+impl Display for petstore::models::TrackEntryTypeEnum
 impl Display for petstore::models::UploadPetDocumentRequestDocumentTypeEnum
 impl Display for petstore::models::WorkspaceOutcomeEnum
 impl Display for petstore::models::WrapperInnerModesEnum
@@ -4462,6 +4506,8 @@ impl Eq for petstore::models::Audit
 impl Eq for petstore::models::Availability
 impl Eq for petstore::models::Bucket
 impl Eq for petstore::models::Car
+impl Eq for petstore::models::CatalogEntry
+impl Eq for petstore::models::CatalogEntryBase
 impl Eq for petstore::models::ClientErrorModel
 impl Eq for petstore::models::Color
 impl Eq for petstore::models::ConflictErrorModel
@@ -4487,6 +4533,8 @@ impl Eq for petstore::models::EnumFlags
 impl Eq for petstore::models::EnumFlagsFlagEnum
 impl Eq for petstore::models::EnumFlagsRatioEnum
 impl Eq for petstore::models::Environment
+impl Eq for petstore::models::EpisodeEntry
+impl Eq for petstore::models::EpisodeEntryTypeEnum
 impl Eq for petstore::models::Error
 impl Eq for petstore::models::File
 impl Eq for petstore::models::File2
@@ -4589,6 +4637,9 @@ impl Eq for petstore::models::TitledMembers
 impl Eq for petstore::models::Token
 impl Eq for petstore::models::TracingConfiguration
 impl Eq for petstore::models::TracingConfiguration2
+impl Eq for petstore::models::TrackEntry
+impl Eq for petstore::models::TrackEntryMediumEnum
+impl Eq for petstore::models::TrackEntryTypeEnum
 impl Eq for petstore::models::TreatmentChoice
 impl Eq for petstore::models::TreatmentRecord
 impl Eq for petstore::models::TreeNode
@@ -4726,6 +4777,8 @@ impl Hash for petstore::models::Audit
 impl Hash for petstore::models::Availability
 impl Hash for petstore::models::Bucket
 impl Hash for petstore::models::Car
+impl Hash for petstore::models::CatalogEntry
+impl Hash for petstore::models::CatalogEntryBase
 impl Hash for petstore::models::ClientErrorModel
 impl Hash for petstore::models::Color
 impl Hash for petstore::models::ConflictErrorModel
@@ -4751,6 +4804,8 @@ impl Hash for petstore::models::EnumFlags
 impl Hash for petstore::models::EnumFlagsFlagEnum
 impl Hash for petstore::models::EnumFlagsRatioEnum
 impl Hash for petstore::models::Environment
+impl Hash for petstore::models::EpisodeEntry
+impl Hash for petstore::models::EpisodeEntryTypeEnum
 impl Hash for petstore::models::Error
 impl Hash for petstore::models::File
 impl Hash for petstore::models::File2
@@ -4853,6 +4908,9 @@ impl Hash for petstore::models::TitledMembers
 impl Hash for petstore::models::Token
 impl Hash for petstore::models::TracingConfiguration
 impl Hash for petstore::models::TracingConfiguration2
+impl Hash for petstore::models::TrackEntry
+impl Hash for petstore::models::TrackEntryMediumEnum
+impl Hash for petstore::models::TrackEntryTypeEnum
 impl Hash for petstore::models::TreatmentChoice
 impl Hash for petstore::models::TreatmentRecord
 impl Hash for petstore::models::TreeNode
@@ -4920,6 +4978,8 @@ impl PartialEq for petstore::models::BinaryVault
 impl PartialEq for petstore::models::Blobs
 impl PartialEq for petstore::models::Bucket
 impl PartialEq for petstore::models::Car
+impl PartialEq for petstore::models::CatalogEntry
+impl PartialEq for petstore::models::CatalogEntryBase
 impl PartialEq for petstore::models::Category
 impl PartialEq for petstore::models::Circle
 impl PartialEq for petstore::models::ClientErrorModel
@@ -4953,6 +5013,8 @@ impl PartialEq for petstore::models::EnumFlags
 impl PartialEq for petstore::models::EnumFlagsFlagEnum
 impl PartialEq for petstore::models::EnumFlagsRatioEnum
 impl PartialEq for petstore::models::Environment
+impl PartialEq for petstore::models::EpisodeEntry
+impl PartialEq for petstore::models::EpisodeEntryTypeEnum
 impl PartialEq for petstore::models::Error
 impl PartialEq for petstore::models::File
 impl PartialEq for petstore::models::File2
@@ -5090,6 +5152,9 @@ impl PartialEq for petstore::models::TitledMembers
 impl PartialEq for petstore::models::Token
 impl PartialEq for petstore::models::TracingConfiguration
 impl PartialEq for petstore::models::TracingConfiguration2
+impl PartialEq for petstore::models::TrackEntry
+impl PartialEq for petstore::models::TrackEntryMediumEnum
+impl PartialEq for petstore::models::TrackEntryTypeEnum
 impl PartialEq for petstore::models::TreatmentChoice
 impl PartialEq for petstore::models::TreatmentRecord
 impl PartialEq for petstore::models::TreeNode
@@ -5157,6 +5222,8 @@ impl StructuralPartialEq for petstore::models::BinaryVault
 impl StructuralPartialEq for petstore::models::Blobs
 impl StructuralPartialEq for petstore::models::Bucket
 impl StructuralPartialEq for petstore::models::Car
+impl StructuralPartialEq for petstore::models::CatalogEntry
+impl StructuralPartialEq for petstore::models::CatalogEntryBase
 impl StructuralPartialEq for petstore::models::Category
 impl StructuralPartialEq for petstore::models::Circle
 impl StructuralPartialEq for petstore::models::ClientErrorModel
@@ -5190,6 +5257,8 @@ impl StructuralPartialEq for petstore::models::EnumFlags
 impl StructuralPartialEq for petstore::models::EnumFlagsFlagEnum
 impl StructuralPartialEq for petstore::models::EnumFlagsRatioEnum
 impl StructuralPartialEq for petstore::models::Environment
+impl StructuralPartialEq for petstore::models::EpisodeEntry
+impl StructuralPartialEq for petstore::models::EpisodeEntryTypeEnum
 impl StructuralPartialEq for petstore::models::Error
 impl StructuralPartialEq for petstore::models::File
 impl StructuralPartialEq for petstore::models::File2
@@ -5327,6 +5396,9 @@ impl StructuralPartialEq for petstore::models::TitledMembers
 impl StructuralPartialEq for petstore::models::Token
 impl StructuralPartialEq for petstore::models::TracingConfiguration
 impl StructuralPartialEq for petstore::models::TracingConfiguration2
+impl StructuralPartialEq for petstore::models::TrackEntry
+impl StructuralPartialEq for petstore::models::TrackEntryMediumEnum
+impl StructuralPartialEq for petstore::models::TrackEntryTypeEnum
 impl StructuralPartialEq for petstore::models::TreatmentChoice
 impl StructuralPartialEq for petstore::models::TreatmentRecord
 impl StructuralPartialEq for petstore::models::TreeNode
@@ -5558,6 +5630,8 @@ impl serde::Serialize for petstore::models::BinaryVault
 impl serde::Serialize for petstore::models::Blobs
 impl serde::Serialize for petstore::models::Bucket
 impl serde::Serialize for petstore::models::Car
+impl serde::Serialize for petstore::models::CatalogEntry
+impl serde::Serialize for petstore::models::CatalogEntryBase
 impl serde::Serialize for petstore::models::Category
 impl serde::Serialize for petstore::models::Circle
 impl serde::Serialize for petstore::models::ClientErrorModel
@@ -5591,6 +5665,8 @@ impl serde::Serialize for petstore::models::EnumFlags
 impl serde::Serialize for petstore::models::EnumFlagsFlagEnum
 impl serde::Serialize for petstore::models::EnumFlagsRatioEnum
 impl serde::Serialize for petstore::models::Environment
+impl serde::Serialize for petstore::models::EpisodeEntry
+impl serde::Serialize for petstore::models::EpisodeEntryTypeEnum
 impl serde::Serialize for petstore::models::Error
 impl serde::Serialize for petstore::models::File
 impl serde::Serialize for petstore::models::File2
@@ -5728,6 +5804,9 @@ impl serde::Serialize for petstore::models::TitledMembers
 impl serde::Serialize for petstore::models::Token
 impl serde::Serialize for petstore::models::TracingConfiguration
 impl serde::Serialize for petstore::models::TracingConfiguration2
+impl serde::Serialize for petstore::models::TrackEntry
+impl serde::Serialize for petstore::models::TrackEntryMediumEnum
+impl serde::Serialize for petstore::models::TrackEntryTypeEnum
 impl serde::Serialize for petstore::models::TreatmentChoice
 impl serde::Serialize for petstore::models::TreatmentRecord
 impl serde::Serialize for petstore::models::TreeNode
@@ -5782,6 +5861,8 @@ impl<'de> serde::Deserialize<'de> for petstore::models::BinaryVault
 impl<'de> serde::Deserialize<'de> for petstore::models::Blobs
 impl<'de> serde::Deserialize<'de> for petstore::models::Bucket
 impl<'de> serde::Deserialize<'de> for petstore::models::Car
+impl<'de> serde::Deserialize<'de> for petstore::models::CatalogEntry
+impl<'de> serde::Deserialize<'de> for petstore::models::CatalogEntryBase
 impl<'de> serde::Deserialize<'de> for petstore::models::Category
 impl<'de> serde::Deserialize<'de> for petstore::models::Circle
 impl<'de> serde::Deserialize<'de> for petstore::models::ClientErrorModel
@@ -5815,6 +5896,8 @@ impl<'de> serde::Deserialize<'de> for petstore::models::EnumFlags
 impl<'de> serde::Deserialize<'de> for petstore::models::EnumFlagsFlagEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::EnumFlagsRatioEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::Environment
+impl<'de> serde::Deserialize<'de> for petstore::models::EpisodeEntry
+impl<'de> serde::Deserialize<'de> for petstore::models::EpisodeEntryTypeEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::Error
 impl<'de> serde::Deserialize<'de> for petstore::models::File
 impl<'de> serde::Deserialize<'de> for petstore::models::File2
@@ -5952,6 +6035,9 @@ impl<'de> serde::Deserialize<'de> for petstore::models::TitledMembers
 impl<'de> serde::Deserialize<'de> for petstore::models::Token
 impl<'de> serde::Deserialize<'de> for petstore::models::TracingConfiguration
 impl<'de> serde::Deserialize<'de> for petstore::models::TracingConfiguration2
+impl<'de> serde::Deserialize<'de> for petstore::models::TrackEntry
+impl<'de> serde::Deserialize<'de> for petstore::models::TrackEntryMediumEnum
+impl<'de> serde::Deserialize<'de> for petstore::models::TrackEntryTypeEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::TreatmentChoice
 impl<'de> serde::Deserialize<'de> for petstore::models::TreatmentRecord
 impl<'de> serde::Deserialize<'de> for petstore::models::TreeNode
@@ -6333,6 +6419,7 @@ struct petstore::models::Audit
 struct petstore::models::BinaryVault
 struct petstore::models::Blobs
 struct petstore::models::Car
+struct petstore::models::CatalogEntryBase
 struct petstore::models::Category
 struct petstore::models::Circle
 struct petstore::models::ClientErrorModel
@@ -6352,6 +6439,7 @@ struct petstore::models::EdgeCases
 struct petstore::models::Employee
 struct petstore::models::EnumFlags
 struct petstore::models::Environment
+struct petstore::models::EpisodeEntry
 struct petstore::models::Error
 struct petstore::models::File
 struct petstore::models::File2
@@ -6452,6 +6540,7 @@ struct petstore::models::Thread
 struct petstore::models::TicketSettings
 struct petstore::models::Token
 struct petstore::models::TracingConfiguration2
+struct petstore::models::TrackEntry
 struct petstore::models::TreatmentRecord
 struct petstore::models::TreeNode
 struct petstore::models::Truck
@@ -6646,6 +6735,8 @@ variant petstore::models::Bucket::Number12 = 12
 variant petstore::models::Bucket::Number2 = 2
 variant petstore::models::Bucket::Number4 = 4
 variant petstore::models::Bucket::Number8 = 8
+variant petstore::models::CatalogEntry::EpisodeEntry(petstore::models::EpisodeEntry)
+variant petstore::models::CatalogEntry::TrackEntry(petstore::models::TrackEntry)
 variant petstore::models::Color::Blue
 variant petstore::models::Color::Green
 variant petstore::models::Color::Red
@@ -6678,6 +6769,7 @@ variant petstore::models::EdgeCasesPhaseEnum::OnHold
 variant petstore::models::EnumFlagsFlagEnum::True
 variant petstore::models::EnumFlagsRatioEnum::Number1Dot5
 variant petstore::models::EnumFlagsRatioEnum::Number2Dot5
+variant petstore::models::EpisodeEntryTypeEnum::Episode
 variant petstore::models::FulfilmentState::Pending
 variant petstore::models::FulfilmentState::Shipped
 variant petstore::models::IdOrCode::String(String)
@@ -6759,6 +6851,8 @@ variant petstore::models::TitledMembers::Note(petstore::models::Note)
 variant petstore::models::TitledMembers::Tagged(petstore::models::Tagged)
 variant petstore::models::TracingConfiguration::String(String)
 variant petstore::models::TracingConfiguration::TracingConfiguration2(petstore::models::TracingConfiguration2)
+variant petstore::models::TrackEntryMediumEnum::Audio
+variant petstore::models::TrackEntryTypeEnum::Track
 variant petstore::models::TreatmentChoice::Medication(petstore::models::Medication)
 variant petstore::models::TreatmentChoice::Surgery(petstore::models::Surgery)
 variant petstore::models::UploadPetDocumentRequestDocumentTypeEnum::HealthCertificate

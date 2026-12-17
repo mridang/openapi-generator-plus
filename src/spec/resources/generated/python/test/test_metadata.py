@@ -714,6 +714,13 @@ class TestEveryOperationTakesOptions:
         (
             "petstore_client.api.adoptions_api",
             "AdoptionsApi",
+            "find_pets_by_status",
+            "FindPetsByStatusOptions",
+            False,
+        ),
+        (
+            "petstore_client.api.adoptions_api",
+            "AdoptionsApi",
             "get_adoption",
             "GetAdoptionOptions",
             False,

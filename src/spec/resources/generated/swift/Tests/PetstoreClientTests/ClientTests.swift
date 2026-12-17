@@ -1814,6 +1814,26 @@ private final class FakeAdoptionsApi: AdoptionsApiProtocol, @unchecked Sendable 
     throw NotFoundException(message: "missing")
   }
 
+  @available(*, deprecated, message: "This operation is deprecated.")
+  public func findPetsByStatus(options: FindPetsByStatusOptions?) async throws -> [Pet] {
+    let parts: [String] = []
+    var call = "findPetsByStatus(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  @available(*, deprecated, message: "This operation is deprecated.")
+  public func findPetsByStatusWithHTTPInfo(options: FindPetsByStatusOptions?) async throws
+    -> ApiResult<[Pet]>
+  {
+    let parts: [String] = []
+    var call = "findPetsByStatusWithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundException(message: "missing")
+  }
+
   public func getAdoption(adoptionId: UUID, options: GetAdoptionOptions?) async throws
     -> AdoptionResult
   {
@@ -4318,6 +4338,8 @@ private func environmentClient(
       to: "extension AdoptionsApiProtocol", prefix: "func ")
     #expect(adoptionsListed.contains("createAdoption"))
     #expect(adoptionsListed.contains("createAdoptionWithHTTPInfo"))
+    #expect(adoptionsListed.contains("findPetsByStatus"))
+    #expect(adoptionsListed.contains("findPetsByStatusWithHTTPInfo"))
     #expect(adoptionsListed.contains("getAdoption"))
     #expect(adoptionsListed.contains("getAdoptionWithHTTPInfo"))
     #expect(adoptionsListed.contains("uploadAdoptionContract"))

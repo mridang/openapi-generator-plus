@@ -286,6 +286,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | Operation | Method and path | OAuth scopes |
 | --- | --- | --- |
 | `createAdoption` | `POST /adoptions` | `adoptions:write` of `adoptionAuth` |
+| `findPetsByStatus` | `GET /pet/findByStatus` | none |
 | `getAdoption` | `GET /adoptions/{adoptionId}` | `adoptions:read` of `adoptionClientAuth` |
 | `uploadAdoptionContract` | `PUT /adoptions/{adoptionId}/contract` | none |
 | `searchDocuments` | `GET /search/documents` | none |

@@ -631,6 +631,31 @@ impl AdoptionsApiTrait for FakeAdoptionsApi {
         let failure = self.failure();
         async move { Err(failure) }
     }
+    #[allow(deprecated)]
+    fn find_pets_by_status(
+        &self,
+        options: Option<&FindPetsByStatusOptions>,
+    ) -> impl Future<Output = Result<Vec<Pet>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "find_pets_by_status( options={})",
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    #[allow(deprecated)]
+    fn find_pets_by_status_with_http_info(
+        &self,
+        options: Option<&FindPetsByStatusOptions>,
+    ) -> impl Future<Output = Result<ApiResult<Vec<Pet>>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "find_pets_by_status_with_http_info( options={})",
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
     fn get_adoption(
         &self,
         adoption_id: uuid::Uuid,
@@ -3771,6 +3796,8 @@ fn every_api_group_has_an_interface_listing_its_operations_and_the_with_http_inf
     let (adoptions_listed, _) = read_group("src/api/adoptions_api.rs", "AdoptionsApiTrait");
     assert!(adoptions_listed.contains(&"create_adoption".to_string()));
     assert!(adoptions_listed.contains(&"create_adoption_with_http_info".to_string()));
+    assert!(adoptions_listed.contains(&"find_pets_by_status".to_string()));
+    assert!(adoptions_listed.contains(&"find_pets_by_status_with_http_info".to_string()));
     assert!(adoptions_listed.contains(&"get_adoption".to_string()));
     assert!(adoptions_listed.contains(&"get_adoption_with_http_info".to_string()));
     assert!(adoptions_listed.contains(&"upload_adoption_contract".to_string()));

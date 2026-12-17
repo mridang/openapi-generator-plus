@@ -1,5 +1,7 @@
 mod create_adoption_options;
 pub use create_adoption_options::*;
+mod find_pets_by_status_options;
+pub use find_pets_by_status_options::*;
 mod get_adoption_options;
 pub use get_adoption_options::*;
 mod upload_adoption_contract_options;
@@ -34,8 +36,6 @@ mod download_pet_document_options;
 pub use download_pet_document_options::*;
 mod find_pets_born_on_options;
 pub use find_pets_born_on_options::*;
-mod find_pets_by_status_options;
-pub use find_pets_by_status_options::*;
 mod get_external_pet_info_options;
 pub use get_external_pet_info_options::*;
 mod get_multi_server_pet_info_options;

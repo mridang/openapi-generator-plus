@@ -47,12 +47,16 @@ PetstoreClient\ApiResult::public readonly mixed $data
 PetstoreClient\ApiResult::public readonly string $rawBody
 PetstoreClient\Api\AdoptionsApi::public function createAdoption(PetstoreClient\Models\Adoption $adoption, ?PetstoreClient\Api\Options\CreateAdoptionOptions $options = NULL): PetstoreClient\Models\Adoption [doc $options: PetstoreClient\Api\Options\CreateAdoptionOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\AdoptionsApi::public function createAdoptionWithHttpInfo(PetstoreClient\Models\Adoption $adoption, ?PetstoreClient\Api\Options\CreateAdoptionOptions $options = NULL): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\CreateAdoptionOptions|null; return PetstoreClient\ApiResult<PetstoreClient\Models\Adoption>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
+PetstoreClient\Api\AdoptionsApi::public function findPetsByStatus(?PetstoreClient\Api\Options\FindPetsByStatusOptions $options = NULL): Ds\Vector [doc $options: PetstoreClient\Api\Options\FindPetsByStatusOptions|null; return Ds\Vector<PetstoreClient\Models\Pet>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException; throws PetstoreClient\Errors\BadRequestException]
+PetstoreClient\Api\AdoptionsApi::public function findPetsByStatusWithHttpInfo(?PetstoreClient\Api\Options\FindPetsByStatusOptions $options = NULL): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\FindPetsByStatusOptions|null; return PetstoreClient\ApiResult<Ds\Vector<PetstoreClient\Models\Pet>>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException; throws PetstoreClient\Errors\BadRequestException]
 PetstoreClient\Api\AdoptionsApi::public function getAdoption(Symfony\Component\Uid\Uuid $adoptionId, ?PetstoreClient\Api\Options\GetAdoptionOptions $options = NULL): PetstoreClient\Models\AdoptionResult [doc $options: PetstoreClient\Api\Options\GetAdoptionOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException; throws PetstoreClient\Errors\NotFoundException]
 PetstoreClient\Api\AdoptionsApi::public function getAdoptionWithHttpInfo(Symfony\Component\Uid\Uuid $adoptionId, ?PetstoreClient\Api\Options\GetAdoptionOptions $options = NULL): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\GetAdoptionOptions|null; return PetstoreClient\ApiResult<PetstoreClient\Models\AdoptionResult>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException; throws PetstoreClient\Errors\NotFoundException]
 PetstoreClient\Api\AdoptionsApi::public function uploadAdoptionContract(Symfony\Component\Uid\Uuid $adoptionId, PetstoreClient\BodySource $body, ?PetstoreClient\Api\Options\UploadAdoptionContractOptions $options = NULL): void [doc $options: PetstoreClient\Api\Options\UploadAdoptionContractOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException; throws PetstoreClient\Errors\NotFoundException]
 PetstoreClient\Api\AdoptionsApi::public function uploadAdoptionContractWithHttpInfo(Symfony\Component\Uid\Uuid $adoptionId, PetstoreClient\BodySource $body, ?PetstoreClient\Api\Options\UploadAdoptionContractOptions $options = NULL): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\UploadAdoptionContractOptions|null; return PetstoreClient\ApiResult<null>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException; throws PetstoreClient\Errors\NotFoundException]
 PetstoreClient\Api\AdoptionsApiInterface::abstract public function createAdoption(PetstoreClient\Models\Adoption $adoption, ?PetstoreClient\Api\Options\CreateAdoptionOptions $options = NULL): PetstoreClient\Models\Adoption [doc $options: PetstoreClient\Api\Options\CreateAdoptionOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\AdoptionsApiInterface::abstract public function createAdoptionWithHttpInfo(PetstoreClient\Models\Adoption $adoption, ?PetstoreClient\Api\Options\CreateAdoptionOptions $options = NULL): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\CreateAdoptionOptions|null; return PetstoreClient\ApiResult<PetstoreClient\Models\Adoption>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
+PetstoreClient\Api\AdoptionsApiInterface::abstract public function findPetsByStatus(?PetstoreClient\Api\Options\FindPetsByStatusOptions $options = NULL): Ds\Vector [doc $options: PetstoreClient\Api\Options\FindPetsByStatusOptions|null; return Ds\Vector<PetstoreClient\Models\Pet>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException; throws PetstoreClient\Errors\BadRequestException]
+PetstoreClient\Api\AdoptionsApiInterface::abstract public function findPetsByStatusWithHttpInfo(?PetstoreClient\Api\Options\FindPetsByStatusOptions $options = NULL): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\FindPetsByStatusOptions|null; return PetstoreClient\ApiResult<Ds\Vector<PetstoreClient\Models\Pet>>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException; throws PetstoreClient\Errors\BadRequestException]
 PetstoreClient\Api\AdoptionsApiInterface::abstract public function getAdoption(Symfony\Component\Uid\Uuid $adoptionId, ?PetstoreClient\Api\Options\GetAdoptionOptions $options = NULL): PetstoreClient\Models\AdoptionResult [doc $options: PetstoreClient\Api\Options\GetAdoptionOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException; throws PetstoreClient\Errors\NotFoundException]
 PetstoreClient\Api\AdoptionsApiInterface::abstract public function getAdoptionWithHttpInfo(Symfony\Component\Uid\Uuid $adoptionId, ?PetstoreClient\Api\Options\GetAdoptionOptions $options = NULL): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\GetAdoptionOptions|null; return PetstoreClient\ApiResult<PetstoreClient\Models\AdoptionResult>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException; throws PetstoreClient\Errors\NotFoundException]
 PetstoreClient\Api\AdoptionsApiInterface::abstract public function uploadAdoptionContract(Symfony\Component\Uid\Uuid $adoptionId, PetstoreClient\BodySource $body, ?PetstoreClient\Api\Options\UploadAdoptionContractOptions $options = NULL): void [doc $options: PetstoreClient\Api\Options\UploadAdoptionContractOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException; throws PetstoreClient\Errors\NotFoundException]
@@ -1981,6 +1985,23 @@ PetstoreClient\Models\Car::public function withVehicleType(string $vehicleType):
 PetstoreClient\Models\Car::public readonly int $doorCount
 PetstoreClient\Models\Car::public readonly string $plate
 PetstoreClient\Models\Car::public readonly string $vehicleType
+PetstoreClient\Models\CatalogEntry::public function __construct(mixed $actualInstance = NULL)
+PetstoreClient\Models\CatalogEntry::public function asEpisodeEntry(): ?PetstoreClient\Models\EpisodeEntry
+PetstoreClient\Models\CatalogEntry::public function asTrackEntry(): ?PetstoreClient\Models\TrackEntry
+PetstoreClient\Models\CatalogEntry::public function equals(mixed $other): bool
+PetstoreClient\Models\CatalogEntry::public function getActualInstance(): mixed
+PetstoreClient\Models\CatalogEntry::public function hash(): mixed
+PetstoreClient\Models\CatalogEntry::public function isEpisodeEntry(): bool
+PetstoreClient\Models\CatalogEntry::public function isTrackEntry(): bool
+PetstoreClient\Models\CatalogEntry::public static function build(mixed $data): PetstoreClient\Models\CatalogEntry
+PetstoreClient\Models\CatalogEntry::public static function fromEpisodeEntry(PetstoreClient\Models\EpisodeEntry $value): PetstoreClient\Models\CatalogEntry
+PetstoreClient\Models\CatalogEntry::public static function fromTrackEntry(PetstoreClient\Models\TrackEntry $value): PetstoreClient\Models\CatalogEntry
+PetstoreClient\Models\CatalogEntryBase::public function __construct(string $legacyCode)
+PetstoreClient\Models\CatalogEntryBase::public function __toString(): string
+PetstoreClient\Models\CatalogEntryBase::public function equals(mixed $other): bool
+PetstoreClient\Models\CatalogEntryBase::public function hash(): mixed
+PetstoreClient\Models\CatalogEntryBase::public function withLegacyCode(string $legacyCode): PetstoreClient\Models\CatalogEntryBase
+PetstoreClient\Models\CatalogEntryBase::public readonly string $legacyCode
 PetstoreClient\Models\Category::public function __construct(?int $id = NULL, ?string $name = NULL, mixed $annotation = NULL, string $type = 'standard')
 PetstoreClient\Models\Category::public function __toString(): string
 PetstoreClient\Models\Category::public function equals(mixed $other): bool
@@ -2320,6 +2341,20 @@ PetstoreClient\Models\Environment::public function equals(mixed $other): bool
 PetstoreClient\Models\Environment::public function hash(): mixed
 PetstoreClient\Models\Environment::public function withRegion(?string $region): PetstoreClient\Models\Environment
 PetstoreClient\Models\Environment::public readonly ?string $region
+PetstoreClient\Models\EpisodeEntry::public function __construct(string $legacyCode, PetstoreClient\Models\EpisodeEntryTypeEnum $type = PetstoreClient\Models\EpisodeEntryTypeEnum::EPISODE)
+PetstoreClient\Models\EpisodeEntry::public function __toString(): string
+PetstoreClient\Models\EpisodeEntry::public function equals(mixed $other): bool
+PetstoreClient\Models\EpisodeEntry::public function hash(): mixed
+PetstoreClient\Models\EpisodeEntry::public function withLegacyCode(string $legacyCode): PetstoreClient\Models\EpisodeEntry
+PetstoreClient\Models\EpisodeEntry::public function withType(PetstoreClient\Models\EpisodeEntryTypeEnum $type): PetstoreClient\Models\EpisodeEntry
+PetstoreClient\Models\EpisodeEntry::public readonly PetstoreClient\Models\EpisodeEntryTypeEnum $type
+PetstoreClient\Models\EpisodeEntry::public readonly string $legacyCode
+PetstoreClient\Models\EpisodeEntryTypeEnum::case EPISODE = 'episode'
+PetstoreClient\Models\EpisodeEntryTypeEnum::public readonly string $name
+PetstoreClient\Models\EpisodeEntryTypeEnum::public readonly string $value
+PetstoreClient\Models\EpisodeEntryTypeEnum::public static function cases(): array
+PetstoreClient\Models\EpisodeEntryTypeEnum::public static function from(string|int $value): static
+PetstoreClient\Models\EpisodeEntryTypeEnum::public static function tryFrom(string|int $value): ?static
 PetstoreClient\Models\Error::protected const INT32_PROPERTIES = [ 0 => 'code']
 PetstoreClient\Models\Error::public function __construct(?int $code = NULL, ?string $message = NULL)
 PetstoreClient\Models\Error::public function __toString(): string
@@ -3606,6 +3641,28 @@ PetstoreClient\Models\TracingConfiguration::public function isTracingConfigurati
 PetstoreClient\Models\TracingConfiguration::public static function build(mixed $data): PetstoreClient\Models\TracingConfiguration
 PetstoreClient\Models\TracingConfiguration::public static function fromString(string $value): PetstoreClient\Models\TracingConfiguration
 PetstoreClient\Models\TracingConfiguration::public static function fromTracingConfiguration2(PetstoreClient\Models\TracingConfiguration2 $value): PetstoreClient\Models\TracingConfiguration
+PetstoreClient\Models\TrackEntry::public function __construct(string $legacyCode, PetstoreClient\Models\TrackEntryTypeEnum $type = PetstoreClient\Models\TrackEntryTypeEnum::TRACK, PetstoreClient\Models\TrackEntryMediumEnum $medium = PetstoreClient\Models\TrackEntryMediumEnum::AUDIO)
+PetstoreClient\Models\TrackEntry::public function __toString(): string
+PetstoreClient\Models\TrackEntry::public function equals(mixed $other): bool
+PetstoreClient\Models\TrackEntry::public function hash(): mixed
+PetstoreClient\Models\TrackEntry::public function withLegacyCode(string $legacyCode): PetstoreClient\Models\TrackEntry
+PetstoreClient\Models\TrackEntry::public function withMedium(PetstoreClient\Models\TrackEntryMediumEnum $medium): PetstoreClient\Models\TrackEntry
+PetstoreClient\Models\TrackEntry::public function withType(PetstoreClient\Models\TrackEntryTypeEnum $type): PetstoreClient\Models\TrackEntry
+PetstoreClient\Models\TrackEntry::public readonly PetstoreClient\Models\TrackEntryMediumEnum $medium
+PetstoreClient\Models\TrackEntry::public readonly PetstoreClient\Models\TrackEntryTypeEnum $type
+PetstoreClient\Models\TrackEntry::public readonly string $legacyCode
+PetstoreClient\Models\TrackEntryMediumEnum::case AUDIO = 'audio'
+PetstoreClient\Models\TrackEntryMediumEnum::public readonly string $name
+PetstoreClient\Models\TrackEntryMediumEnum::public readonly string $value
+PetstoreClient\Models\TrackEntryMediumEnum::public static function cases(): array
+PetstoreClient\Models\TrackEntryMediumEnum::public static function from(string|int $value): static
+PetstoreClient\Models\TrackEntryMediumEnum::public static function tryFrom(string|int $value): ?static
+PetstoreClient\Models\TrackEntryTypeEnum::case TRACK = 'track'
+PetstoreClient\Models\TrackEntryTypeEnum::public readonly string $name
+PetstoreClient\Models\TrackEntryTypeEnum::public readonly string $value
+PetstoreClient\Models\TrackEntryTypeEnum::public static function cases(): array
+PetstoreClient\Models\TrackEntryTypeEnum::public static function from(string|int $value): static
+PetstoreClient\Models\TrackEntryTypeEnum::public static function tryFrom(string|int $value): ?static
 PetstoreClient\Models\TreatmentChoice::public function __construct(mixed $actualInstance = NULL)
 PetstoreClient\Models\TreatmentChoice::public function asMedication(): ?PetstoreClient\Models\Medication
 PetstoreClient\Models\TreatmentChoice::public function asSurgery(): ?PetstoreClient\Models\Surgery
@@ -4095,6 +4152,8 @@ class PetstoreClient\Models\AuditShelvesResponse implements Ds\Hashable
 class PetstoreClient\Models\BinaryVault implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Blobs implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Car extends PetstoreClient\Models\Vehicle implements Ds\Hashable, Stringable
+class PetstoreClient\Models\CatalogEntry implements Ds\Hashable
+class PetstoreClient\Models\CatalogEntryBase implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Category implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Circle extends PetstoreClient\Models\Shape implements Ds\Hashable, Stringable
 class PetstoreClient\Models\ClientErrorModel implements Ds\Hashable, Stringable
@@ -4115,6 +4174,7 @@ class PetstoreClient\Models\EdgeCases implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Employee implements Ds\Hashable, Stringable
 class PetstoreClient\Models\EnumFlags implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Environment implements Ds\Hashable, Stringable
+class PetstoreClient\Models\EpisodeEntry implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Error implements Ds\Hashable, Stringable
 class PetstoreClient\Models\File implements Ds\Hashable, Stringable
 class PetstoreClient\Models\File2 implements Ds\Hashable, Stringable
@@ -4233,6 +4293,7 @@ class PetstoreClient\Models\TitledMembers implements Ds\Hashable
 class PetstoreClient\Models\Token implements Ds\Hashable, Stringable
 class PetstoreClient\Models\TracingConfiguration implements Ds\Hashable
 class PetstoreClient\Models\TracingConfiguration2 implements Ds\Hashable, Stringable
+class PetstoreClient\Models\TrackEntry implements Ds\Hashable, Stringable
 class PetstoreClient\Models\TreatmentChoice implements Ds\Hashable
 class PetstoreClient\Models\TreatmentRecord implements Ds\Hashable
 class PetstoreClient\Models\TreeNode implements Ds\Hashable, Stringable
@@ -4277,6 +4338,7 @@ enum PetstoreClient\Models\DocumentShapesSignersEnum: string
 enum PetstoreClient\Models\EdgeCasesPhaseEnum: string
 enum PetstoreClient\Models\EnumFlagsFlagEnum
 enum PetstoreClient\Models\EnumFlagsRatioEnum
+enum PetstoreClient\Models\EpisodeEntryTypeEnum: string
 enum PetstoreClient\Models\FulfilmentState: string
 enum PetstoreClient\Models\LinesEntryTypeEnum: string
 enum PetstoreClient\Models\OrderStatusEnum: string
@@ -4297,6 +4359,8 @@ enum PetstoreClient\Models\TextEntryTypeEnum: string
 enum PetstoreClient\Models\TicketMood: string
 enum PetstoreClient\Models\TicketTempo: int
 enum PetstoreClient\Models\Tier: string
+enum PetstoreClient\Models\TrackEntryMediumEnum: string
+enum PetstoreClient\Models\TrackEntryTypeEnum: string
 enum PetstoreClient\Models\UploadPetDocumentRequestDocumentTypeEnum: string
 enum PetstoreClient\Models\WorkspaceOutcomeEnum: string
 enum PetstoreClient\Models\WrapperInnerModesEnum: string

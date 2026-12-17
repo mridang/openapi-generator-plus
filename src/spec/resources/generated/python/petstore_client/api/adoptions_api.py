@@ -9,10 +9,11 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, Mapping, Optional, Protocol
+from typing import Any, Dict, List, Mapping, Optional, Protocol
 
 from petstore_client.models.adoption import Adoption
 from petstore_client.models.adoption_result import AdoptionResult
+from petstore_client.models.pet import Pet
 from petstore_client.body_source import BodySource
 import uuid
 
@@ -24,6 +25,7 @@ from ..value_serializer import ValueSerializer
 from ..auth.authenticator import Authenticator
 from ..errors import ApiException
 from .options.create_adoption_options import CreateAdoptionOptions
+from .options.find_pets_by_status_options import FindPetsByStatusOptions
 from .options.get_adoption_options import GetAdoptionOptions
 from .options.upload_adoption_contract_options import UploadAdoptionContractOptions
 
@@ -48,6 +50,20 @@ class AdoptionsApiProtocol(Protocol):
         options: Optional[CreateAdoptionOptions] = None,
     ) -> "ApiResult[Adoption]":
         """The ``create_adoption`` operation with its status code, headers and body."""
+        ...
+
+    async def find_pets_by_status(
+        self,
+        options: Optional[FindPetsByStatusOptions] = None,
+    ) -> List[Pet]:
+        """The ``find_pets_by_status`` operation."""
+        ...
+
+    async def find_pets_by_status_with_http_info(
+        self,
+        options: Optional[FindPetsByStatusOptions] = None,
+    ) -> "ApiResult[List[Pet]]":
+        """The ``find_pets_by_status`` operation with its status code, headers and body."""
         ...
 
     async def get_adoption(
@@ -163,6 +179,142 @@ class AdoptionsApi(BaseApi):
             operation_name="create_adoption",
             operation_id="createAdoption",
             url_template="/adoptions",
+            request_options=options,
+        )
+
+    async def find_pets_by_status(
+        self,
+        options: Optional[FindPetsByStatusOptions] = None,
+    ) -> List[Pet]:
+        """Finds Pets by status
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :return: List[Pet]
+        :raises ApiException: if fails to make API call
+        :raises BadRequestException: on HTTP 400
+
+        .. deprecated::
+            This operation is deprecated.
+
+        .. seealso::
+            `Find out more about filtering <https://example.com/docs/filtering>`_
+        """
+        result = await self.find_pets_by_status_with_http_info(
+            options=options,
+        )
+
+        if result.data is None:
+            # This operation declares a non-void return type, so an empty /
+            # undecodable response body is a contract violation. Raise the
+            # SDK's typed ApiException (rather than an assert that vanishes
+            # under -O, or a silent None) so callers get one catchable error.
+            raise ApiException(
+                status_code=result.status_code,
+                message="Expected a response body for find_pets_by_status but received none",
+                response_body=result.raw_body,
+                response_headers=result.headers,
+            )
+        return result.data
+
+    async def find_pets_by_status_with_http_info(
+        self,
+        options: Optional[FindPetsByStatusOptions] = None,
+    ) -> "ApiResult[List[Pet]]":
+        """Finds Pets by status (with HTTP info)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :return: ApiResult containing the response data, status code, raw body, and headers
+        :raises ApiException: if fails to make API call
+        :raises BadRequestException: on HTTP 400
+
+        .. deprecated::
+            This operation is deprecated.
+        """
+        path = "/pet/findByStatus"
+        query_params: Dict[str, Any] = {}
+        if options is not None and options.status is not None:
+            query_params.update(
+                ValueSerializer.query_entries(
+                    "status",
+                    ValueSerializer.maybe_allow_reserved(
+                        ValueSerializer.serialize_styled(
+                            "status",
+                            options.status,
+                            "query",
+                            "StrictStr",
+                            None,
+                            "form",
+                            True,
+                        ),
+                        False,
+                    ),
+                )
+            )
+        if options is not None and options.filter is not None:
+            query_params.update(
+                ValueSerializer.serialize_deep_object("filter", options.filter)
+            )
+        if options is not None and options.born_after is not None:
+            query_params.update(
+                ValueSerializer.query_entries(
+                    "bornAfter",
+                    ValueSerializer.maybe_allow_reserved(
+                        ValueSerializer.serialize_styled(
+                            "bornAfter",
+                            options.born_after,
+                            "query",
+                            "date",
+                            None,
+                            "form",
+                            True,
+                        ),
+                        False,
+                    ),
+                )
+            )
+        if options is not None and options.n2nd_page is not None:
+            query_params.update(
+                ValueSerializer.query_entries(
+                    "2ndPage",
+                    ValueSerializer.maybe_allow_reserved(
+                        ValueSerializer.serialize_styled(
+                            "2ndPage",
+                            options.n2nd_page,
+                            "query",
+                            "StrictInt",
+                            None,
+                            "form",
+                            True,
+                        ),
+                        False,
+                    ),
+                )
+            )
+        header_params: Dict[str, str] = {}
+        if options is not None and options.report_date is not None:
+            header_params["Report-Date"] = str(
+                ValueSerializer.serialize_styled(
+                    "Report-Date",
+                    options.report_date,
+                    "header",
+                    "date",
+                    None,
+                    "simple",
+                    False,
+                )
+            )
+        body = None
+        return await self._invoke_api_for_result(
+            "GET",
+            path,
+            query_params,
+            header_params,
+            body,
+            ["application/json"],
+            "application/json",
+            "List[Pet]",
+            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            operation_name="find_pets_by_status",
+            operation_id="findPetsByStatus",
+            url_template="/pet/findByStatus",
             request_options=options,
         )
 

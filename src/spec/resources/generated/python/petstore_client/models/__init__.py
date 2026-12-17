@@ -45,6 +45,10 @@ from petstore_client.models.binary_vault import BinaryVault as BinaryVault
 from petstore_client.models.blobs import Blobs as Blobs
 from petstore_client.models.bucket import Bucket as Bucket
 from petstore_client.models.car import Car as Car
+from petstore_client.models.catalog_entry import CatalogEntry as CatalogEntry
+from petstore_client.models.catalog_entry_base import (
+    CatalogEntryBase as CatalogEntryBase,
+)
 from petstore_client.models.category import Category as Category
 from petstore_client.models.circle import Circle as Circle
 from petstore_client.models.client_error_model import (
@@ -78,6 +82,7 @@ from petstore_client.models.edge_cases import EdgeCases as EdgeCases
 from petstore_client.models.employee import Employee as Employee
 from petstore_client.models.enum_flags import EnumFlags as EnumFlags
 from petstore_client.models.environment import Environment as Environment
+from petstore_client.models.episode_entry import EpisodeEntry as EpisodeEntry
 from petstore_client.models.error import Error as Error
 from petstore_client.models.file import File as File
 from petstore_client.models.file2 import File2 as File2
@@ -262,6 +267,7 @@ from petstore_client.models.tracing_configuration import (
 from petstore_client.models.tracing_configuration2 import (
     TracingConfiguration2 as TracingConfiguration2,
 )
+from petstore_client.models.track_entry import TrackEntry as TrackEntry
 from petstore_client.models.treatment_choice import TreatmentChoice as TreatmentChoice
 from petstore_client.models.treatment_record import TreatmentRecord as TreatmentRecord
 from petstore_client.models.tree_node import TreeNode as TreeNode

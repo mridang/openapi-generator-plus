@@ -47,10 +47,10 @@ class DartApiGroupTextTest {
 
   @Test
   void aDescribedVariantPrintsItsDescription() {
-    Map<String, Object> variant = new HashMap<>(Map.of("hasDescription", true, "description", "Main"));
+    Map<String, Object> variant = new HashMap<>(Map.of("hasDescription", true, "description", "Main [eu]"));
     DartApiGroupText.decorateVariant(variant);
     assertThat(variant)
-        .containsEntry("dartDescriptions", List.of("Main"))
+        .containsEntry("dartDescriptions", List.of("Main \\[eu\\]"))
         .containsEntry("dartDefaultDescriptions", List.of());
   }
 

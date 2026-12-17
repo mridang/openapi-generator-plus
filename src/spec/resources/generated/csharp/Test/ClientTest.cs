@@ -730,6 +730,8 @@ public sealed class ClientTest : IDisposable
         var AdoptionsListed = typeof(IAdoptionsApi).GetMethods().Select(m => m.Name).ToHashSet();
         Assert.Contains("CreateAdoptionAsync", AdoptionsListed);
         Assert.Contains("CreateAdoptionWithHttpInfoAsync", AdoptionsListed);
+        Assert.Contains("FindPetsByStatusAsync", AdoptionsListed);
+        Assert.Contains("FindPetsByStatusWithHttpInfoAsync", AdoptionsListed);
         Assert.Contains("GetAdoptionAsync", AdoptionsListed);
         Assert.Contains("GetAdoptionWithHttpInfoAsync", AdoptionsListed);
         Assert.Contains("UploadAdoptionContractAsync", AdoptionsListed);

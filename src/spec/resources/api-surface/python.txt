@@ -206,6 +206,8 @@ class petstore_client.models.binary_vault.BinaryVault(petstore_client._types.Api
 class petstore_client.models.blobs.Blobs(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.bucket.Bucket(int, enum.Enum)
 class petstore_client.models.car.Car(petstore_client.models.vehicle.Vehicle)
+class petstore_client.models.catalog_entry.CatalogEntry(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.catalog_entry_base.CatalogEntryBase(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.category.Category(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.circle.Circle(petstore_client.models.shape.Shape)
 class petstore_client.models.client_error_model.ClientErrorModel(petstore_client._types.ApiModel(pydantic.main.BaseModel))
@@ -229,6 +231,7 @@ class petstore_client.models.edge_cases.EdgeCases(petstore_client._types.ApiMode
 class petstore_client.models.employee.Employee(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.enum_flags.EnumFlags(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.environment.Environment(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.episode_entry.EpisodeEntry(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.error.Error(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.file.File(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.file2.File2(petstore_client._types.ApiModel(pydantic.main.BaseModel))
@@ -357,6 +360,7 @@ class petstore_client.models.titled_members.TitledMembers(petstore_client._types
 class petstore_client.models.token.Token(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.tracing_configuration.TracingConfiguration(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.tracing_configuration2.TracingConfiguration2(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.track_entry.TrackEntry(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.treatment_choice.TreatmentChoice(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.treatment_record.TreatmentRecord(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.tree_node.TreeNode(petstore_client._types.ApiModel(pydantic.main.BaseModel))
@@ -419,6 +423,8 @@ export petstore_client.CallInfo = petstore_client.call_hook.CallInfo
 export petstore_client.CallObserver = petstore_client.call_hook.CallObserver
 export petstore_client.CallOutcome = petstore_client.call_hook.CallOutcome
 export petstore_client.Car = petstore_client.models.car.Car
+export petstore_client.CatalogEntry = petstore_client.models.catalog_entry.CatalogEntry
+export petstore_client.CatalogEntryBase = petstore_client.models.catalog_entry_base.CatalogEntryBase
 export petstore_client.Category = petstore_client.models.category.Category
 export petstore_client.Circle = petstore_client.models.circle.Circle
 export petstore_client.Client = petstore_client.client.Client
@@ -449,6 +455,7 @@ export petstore_client.EdgeCases = petstore_client.models.edge_cases.EdgeCases
 export petstore_client.Employee = petstore_client.models.employee.Employee
 export petstore_client.EnumFlags = petstore_client.models.enum_flags.EnumFlags
 export petstore_client.Environment = petstore_client.models.environment.Environment
+export petstore_client.EpisodeEntry = petstore_client.models.episode_entry.EpisodeEntry
 export petstore_client.Error = petstore_client.models.error.Error
 export petstore_client.File = petstore_client.models.file.File
 export petstore_client.File2 = petstore_client.models.file2.File2
@@ -622,6 +629,7 @@ export petstore_client.Token = petstore_client.models.token.Token
 export petstore_client.TooManyRequestsException = petstore_client.errors.too_many_requests_exception.TooManyRequestsException
 export petstore_client.TracingConfiguration = petstore_client.models.tracing_configuration.TracingConfiguration
 export petstore_client.TracingConfiguration2 = petstore_client.models.tracing_configuration2.TracingConfiguration2
+export petstore_client.TrackEntry = petstore_client.models.track_entry.TrackEntry
 export petstore_client.TransportOptions = petstore_client.transport_options.TransportOptions
 export petstore_client.TreatmentChoice = petstore_client.models.treatment_choice.TreatmentChoice
 export petstore_client.TreatmentRecord = petstore_client.models.treatment_record.TreatmentRecord
@@ -842,6 +850,8 @@ export petstore_client.models.BinaryVault = petstore_client.models.binary_vault.
 export petstore_client.models.Blobs = petstore_client.models.blobs.Blobs
 export petstore_client.models.Bucket = petstore_client.models.bucket.Bucket
 export petstore_client.models.Car = petstore_client.models.car.Car
+export petstore_client.models.CatalogEntry = petstore_client.models.catalog_entry.CatalogEntry
+export petstore_client.models.CatalogEntryBase = petstore_client.models.catalog_entry_base.CatalogEntryBase
 export petstore_client.models.Category = petstore_client.models.category.Category
 export petstore_client.models.Circle = petstore_client.models.circle.Circle
 export petstore_client.models.ClientErrorModel = petstore_client.models.client_error_model.ClientErrorModel
@@ -865,6 +875,7 @@ export petstore_client.models.EdgeCases = petstore_client.models.edge_cases.Edge
 export petstore_client.models.Employee = petstore_client.models.employee.Employee
 export petstore_client.models.EnumFlags = petstore_client.models.enum_flags.EnumFlags
 export petstore_client.models.Environment = petstore_client.models.environment.Environment
+export petstore_client.models.EpisodeEntry = petstore_client.models.episode_entry.EpisodeEntry
 export petstore_client.models.Error = petstore_client.models.error.Error
 export petstore_client.models.File = petstore_client.models.file.File
 export petstore_client.models.File2 = petstore_client.models.file2.File2
@@ -993,6 +1004,7 @@ export petstore_client.models.TitledMembers = petstore_client.models.titled_memb
 export petstore_client.models.Token = petstore_client.models.token.Token
 export petstore_client.models.TracingConfiguration = petstore_client.models.tracing_configuration.TracingConfiguration
 export petstore_client.models.TracingConfiguration2 = petstore_client.models.tracing_configuration2.TracingConfiguration2
+export petstore_client.models.TrackEntry = petstore_client.models.track_entry.TrackEntry
 export petstore_client.models.TreatmentChoice = petstore_client.models.treatment_choice.TreatmentChoice
 export petstore_client.models.TreatmentRecord = petstore_client.models.treatment_record.TreatmentRecord
 export petstore_client.models.TreeNode = petstore_client.models.tree_node.TreeNode
@@ -1013,6 +1025,8 @@ export petstore_client.opentelemetry_call_hook.OpenTelemetryCallHook = petstore_
 petstore_client.api.adoptions_api.AdoptionsApi.__init__(self, api_client: petstore_client.api_client.ApiClient | None = None, config: petstore_client.configuration.Configuration | None = None, authenticator: petstore_client.auth.authenticator.Authenticator | None = None, scheme_authenticators: collections.abc.Mapping[str, petstore_client.auth.authenticator.Authenticator] | None = None)
 petstore_client.api.adoptions_api.AdoptionsApi.create_adoption(self, adoption: petstore_client.models.adoption.Adoption, options: petstore_client.api.options.create_adoption_options.CreateAdoptionOptions | None = None) -> petstore_client.models.adoption.Adoption
 petstore_client.api.adoptions_api.AdoptionsApi.create_adoption_with_http_info(self, adoption: petstore_client.models.adoption.Adoption, options: petstore_client.api.options.create_adoption_options.CreateAdoptionOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.adoption.Adoption]
+petstore_client.api.adoptions_api.AdoptionsApi.find_pets_by_status(self, options: petstore_client.api.options.find_pets_by_status_options.FindPetsByStatusOptions | None = None) -> list[petstore_client.models.pet.Pet]
+petstore_client.api.adoptions_api.AdoptionsApi.find_pets_by_status_with_http_info(self, options: petstore_client.api.options.find_pets_by_status_options.FindPetsByStatusOptions | None = None) -> petstore_client.api_result.ApiResult[list[petstore_client.models.pet.Pet]]
 petstore_client.api.adoptions_api.AdoptionsApi.get_adoption(self, adoption_id: uuid.UUID, options: petstore_client.api.options.get_adoption_options.GetAdoptionOptions | None = None) -> petstore_client.models.adoption_result.AdoptionResult
 petstore_client.api.adoptions_api.AdoptionsApi.get_adoption_with_http_info(self, adoption_id: uuid.UUID, options: petstore_client.api.options.get_adoption_options.GetAdoptionOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.adoption_result.AdoptionResult]
 petstore_client.api.adoptions_api.AdoptionsApi.upload_adoption_contract(self, adoption_id: uuid.UUID, body: petstore_client.body_source.BodySource, options: petstore_client.api.options.upload_adoption_contract_options.UploadAdoptionContractOptions | None = None) -> None
@@ -1020,6 +1034,8 @@ petstore_client.api.adoptions_api.AdoptionsApi.upload_adoption_contract_with_htt
 petstore_client.api.adoptions_api.AdoptionsApiProtocol.__init__(self, *args, **kwargs)
 petstore_client.api.adoptions_api.AdoptionsApiProtocol.create_adoption(self, adoption: petstore_client.models.adoption.Adoption, options: petstore_client.api.options.create_adoption_options.CreateAdoptionOptions | None = None) -> petstore_client.models.adoption.Adoption
 petstore_client.api.adoptions_api.AdoptionsApiProtocol.create_adoption_with_http_info(self, adoption: petstore_client.models.adoption.Adoption, options: petstore_client.api.options.create_adoption_options.CreateAdoptionOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.adoption.Adoption]
+petstore_client.api.adoptions_api.AdoptionsApiProtocol.find_pets_by_status(self, options: petstore_client.api.options.find_pets_by_status_options.FindPetsByStatusOptions | None = None) -> list[petstore_client.models.pet.Pet]
+petstore_client.api.adoptions_api.AdoptionsApiProtocol.find_pets_by_status_with_http_info(self, options: petstore_client.api.options.find_pets_by_status_options.FindPetsByStatusOptions | None = None) -> petstore_client.api_result.ApiResult[list[petstore_client.models.pet.Pet]]
 petstore_client.api.adoptions_api.AdoptionsApiProtocol.get_adoption(self, adoption_id: uuid.UUID, options: petstore_client.api.options.get_adoption_options.GetAdoptionOptions | None = None) -> petstore_client.models.adoption_result.AdoptionResult
 petstore_client.api.adoptions_api.AdoptionsApiProtocol.get_adoption_with_http_info(self, adoption_id: uuid.UUID, options: petstore_client.api.options.get_adoption_options.GetAdoptionOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.adoption_result.AdoptionResult]
 petstore_client.api.adoptions_api.AdoptionsApiProtocol.upload_adoption_contract(self, adoption_id: uuid.UUID, body: petstore_client.body_source.BodySource, options: petstore_client.api.options.upload_adoption_contract_options.UploadAdoptionContractOptions | None = None) -> None
@@ -3151,6 +3167,19 @@ petstore_client.models.car.Car.door_count: int (alias 'doorCount')
 petstore_client.models.car.Car.model_config: dict
 petstore_client.models.car.Car.plate: str
 petstore_client.models.car.Car.vehicle_type: str (alias 'vehicleType')
+petstore_client.models.catalog_entry.CatalogEntry.__init__(self, *args: Any, **kwargs: Any) -> None
+petstore_client.models.catalog_entry.CatalogEntry.__init__(self, /, **data: Any) -> None
+petstore_client.models.catalog_entry.CatalogEntry.actual_instance: petstore_client.models.track_entry.TrackEntry | petstore_client.models.episode_entry.EpisodeEntry | None
+petstore_client.models.catalog_entry.CatalogEntry.classmethod decode_wire_value(cls, data: Any, handler: Any) -> Any
+petstore_client.models.catalog_entry.CatalogEntry.classmethod get_discriminator_value(cls, obj: dict[str, Any]) -> str
+petstore_client.models.catalog_entry.CatalogEntry.classvar discriminator_value_class_map: dict[str, str]
+petstore_client.models.catalog_entry.CatalogEntry.classvar one_of_schemas: tuple[str, ...]
+petstore_client.models.catalog_entry.CatalogEntry.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.catalog_entry.CatalogEntry.model_config: dict
+petstore_client.models.catalog_entry_base.CatalogEntryBase.__init__(self, /, **data: Any) -> None
+petstore_client.models.catalog_entry_base.CatalogEntryBase.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.catalog_entry_base.CatalogEntryBase.legacy_code: str (alias 'legacyCode')
+petstore_client.models.catalog_entry_base.CatalogEntryBase.model_config: dict
 petstore_client.models.category.Category.__init__(self, /, **data: Any) -> None
 petstore_client.models.category.Category.annotation: object | None
 petstore_client.models.category.Category.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
@@ -3321,6 +3350,11 @@ petstore_client.models.environment.Environment.__init__(self, /, **data: Any) ->
 petstore_client.models.environment.Environment.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.environment.Environment.model_config: dict
 petstore_client.models.environment.Environment.region: str | None
+petstore_client.models.episode_entry.EpisodeEntry.__init__(self, /, **data: Any) -> None
+petstore_client.models.episode_entry.EpisodeEntry.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.episode_entry.EpisodeEntry.legacy_code: str (alias 'legacyCode')
+petstore_client.models.episode_entry.EpisodeEntry.model_config: dict
+petstore_client.models.episode_entry.EpisodeEntry.type: petstore_client.models.episode_entry.EpisodeEntryTypeEnum
 petstore_client.models.error.Error.__init__(self, /, **data: Any) -> None
 petstore_client.models.error.Error.code: int | None
 petstore_client.models.error.Error.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
@@ -4113,6 +4147,12 @@ petstore_client.models.tracing_configuration2.TracingConfiguration2.copy_with(se
 petstore_client.models.tracing_configuration2.TracingConfiguration2.model_config: dict
 petstore_client.models.tracing_configuration2.TracingConfiguration2.team_key: str | None (alias 'teamKey')
 petstore_client.models.tracing_configuration2.TracingConfiguration2.workflow_name: str | None (alias 'workflowName')
+petstore_client.models.track_entry.TrackEntry.__init__(self, /, **data: Any) -> None
+petstore_client.models.track_entry.TrackEntry.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.track_entry.TrackEntry.legacy_code: str (alias 'legacyCode')
+petstore_client.models.track_entry.TrackEntry.medium: petstore_client.models.track_entry.TrackEntryMediumEnum | None
+petstore_client.models.track_entry.TrackEntry.model_config: dict
+petstore_client.models.track_entry.TrackEntry.type: petstore_client.models.track_entry.TrackEntryTypeEnum
 petstore_client.models.treatment_choice.TreatmentChoice.__init__(self, *args: Any, **kwargs: Any) -> None
 petstore_client.models.treatment_choice.TreatmentChoice.__init__(self, /, **data: Any) -> None
 petstore_client.models.treatment_choice.TreatmentChoice.actual_instance: petstore_client.models.medication.Medication | petstore_client.models.surgery.Surgery | None

@@ -1,4 +1,7 @@
 from .create_adoption_options import CreateAdoptionOptions as CreateAdoptionOptions
+from .find_pets_by_status_options import (
+    FindPetsByStatusOptions as FindPetsByStatusOptions,
+)
 from .get_adoption_options import GetAdoptionOptions as GetAdoptionOptions
 from .upload_adoption_contract_options import (
     UploadAdoptionContractOptions as UploadAdoptionContractOptions,
@@ -24,9 +27,6 @@ from .download_pet_document_options import (
     DownloadPetDocumentOptions as DownloadPetDocumentOptions,
 )
 from .find_pets_born_on_options import FindPetsBornOnOptions as FindPetsBornOnOptions
-from .find_pets_by_status_options import (
-    FindPetsByStatusOptions as FindPetsByStatusOptions,
-)
 from .get_external_pet_info_options import (
     GetExternalPetInfoOptions as GetExternalPetInfoOptions,
 )

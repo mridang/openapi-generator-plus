@@ -102,8 +102,11 @@ paths:
 
   /pet/findByStatus:
     get:
+      # Two tags on an operation with an inline enum parameter: both API groups
+      # offer the operation, and the enum is declared once (#293).
       tags:
         - pet
+        - adoptions
       summary: Finds Pets by status
       operationId: findPetsByStatus
       deprecated: true
@@ -6041,6 +6044,50 @@ components:
         mapping:
           thread_item: '#/components/schemas/ConstChildA'
           other_item: '#/components/schemas/ConstChildB'
+
+    # A discriminated union with no mapping: the discriminator values are the
+    # members' own constants, one spelled as a single-value enum and one as a
+    # const (#292). The base passes a deprecated required property down to both
+    # members (#291), and `medium` is a single-value string enum with no
+    # default (#295).
+    CatalogEntryBase:
+      type: object
+      required:
+        - legacyCode
+      properties:
+        legacyCode:
+          type: string
+          deprecated: true
+          example: lc-1
+    TrackEntry:
+      allOf:
+        - $ref: '#/components/schemas/CatalogEntryBase'
+        - type: object
+          required:
+            - type
+          properties:
+            type:
+              type: string
+              enum: [track]
+            medium:
+              type: string
+              enum: [audio]
+    EpisodeEntry:
+      allOf:
+        - $ref: '#/components/schemas/CatalogEntryBase'
+        - type: object
+          required:
+            - type
+          properties:
+            type:
+              type: string
+              const: episode
+    CatalogEntry:
+      oneOf:
+        - $ref: '#/components/schemas/TrackEntry'
+        - $ref: '#/components/schemas/EpisodeEntry'
+      discriminator:
+        propertyName: type
 
     # Exact decimals in a list, a set and a map.
     DecimalContainers:

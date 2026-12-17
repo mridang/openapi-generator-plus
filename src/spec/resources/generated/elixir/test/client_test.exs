@@ -916,6 +916,9 @@ defmodule PetstoreClient.ClientTest do
     assert :create_adoption in adoptions_listed
     assert :create_adoption! in adoptions_listed
     assert :create_adoption_with_http_info in adoptions_listed
+    assert :find_pets_by_status in adoptions_listed
+    assert :find_pets_by_status! in adoptions_listed
+    assert :find_pets_by_status_with_http_info in adoptions_listed
     assert :get_adoption in adoptions_listed
     assert :get_adoption! in adoptions_listed
     assert :get_adoption_with_http_info in adoptions_listed

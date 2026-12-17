@@ -962,6 +962,8 @@ void main() {
         );
         expect(adoptionsInterface, contains(' createAdoption('));
         expect(adoptionsInterface, contains(' createAdoptionWithHttpInfo('));
+        expect(adoptionsInterface, contains(' findPetsByStatus('));
+        expect(adoptionsInterface, contains(' findPetsByStatusWithHttpInfo('));
         expect(adoptionsInterface, contains(' getAdoption('));
         expect(adoptionsInterface, contains(' getAdoptionWithHttpInfo('));
         expect(adoptionsInterface, contains(' uploadAdoptionContract('));

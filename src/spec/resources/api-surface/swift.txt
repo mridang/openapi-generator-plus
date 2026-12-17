@@ -234,6 +234,8 @@ PetstoreClient.AdoptionsApi: conforms to Swift.Sendable
 PetstoreClient.AdoptionsApi: conforms to Swift.SendableMetatype
 PetstoreClient.AdoptionsApi: func createAdoption(adoption: Adoption, options: CreateAdoptionOptions? = nil) async throws -> Adoption
 PetstoreClient.AdoptionsApi: func createAdoptionWithHTTPInfo(adoption: Adoption, options: CreateAdoptionOptions? = nil) async throws -> ApiResult<Adoption>
+PetstoreClient.AdoptionsApi: func findPetsByStatus(options: FindPetsByStatusOptions? = nil) async throws -> [Pet]
+PetstoreClient.AdoptionsApi: func findPetsByStatusWithHTTPInfo(options: FindPetsByStatusOptions? = nil) async throws -> ApiResult<[Pet]>
 PetstoreClient.AdoptionsApi: func getAdoption(adoptionId: UUID, options: GetAdoptionOptions? = nil) async throws -> AdoptionResult
 PetstoreClient.AdoptionsApi: func getAdoptionWithHTTPInfo(adoptionId: UUID, options: GetAdoptionOptions? = nil) async throws -> ApiResult<AdoptionResult>
 PetstoreClient.AdoptionsApi: func uploadAdoptionContract(adoptionId: UUID, body: BodySource, options: UploadAdoptionContractOptions? = nil) async throws
@@ -246,6 +248,10 @@ PetstoreClient.AdoptionsApiProtocol: func createAdoption(adoption: Adoption) asy
 PetstoreClient.AdoptionsApiProtocol: func createAdoption(adoption: Adoption, options: CreateAdoptionOptions?) async throws -> Adoption
 PetstoreClient.AdoptionsApiProtocol: func createAdoptionWithHTTPInfo(adoption: Adoption) async throws -> ApiResult<Adoption>
 PetstoreClient.AdoptionsApiProtocol: func createAdoptionWithHTTPInfo(adoption: Adoption, options: CreateAdoptionOptions?) async throws -> ApiResult<Adoption>
+PetstoreClient.AdoptionsApiProtocol: func findPetsByStatus() async throws -> [Pet]
+PetstoreClient.AdoptionsApiProtocol: func findPetsByStatus(options: FindPetsByStatusOptions?) async throws -> [Pet]
+PetstoreClient.AdoptionsApiProtocol: func findPetsByStatusWithHTTPInfo() async throws -> ApiResult<[Pet]>
+PetstoreClient.AdoptionsApiProtocol: func findPetsByStatusWithHTTPInfo(options: FindPetsByStatusOptions?) async throws -> ApiResult<[Pet]>
 PetstoreClient.AdoptionsApiProtocol: func getAdoption(adoptionId: UUID) async throws -> AdoptionResult
 PetstoreClient.AdoptionsApiProtocol: func getAdoption(adoptionId: UUID, options: GetAdoptionOptions?) async throws -> AdoptionResult
 PetstoreClient.AdoptionsApiProtocol: func getAdoptionWithHTTPInfo(adoptionId: UUID) async throws -> ApiResult<AdoptionResult>
@@ -835,6 +841,38 @@ PetstoreClient.Car: init(vehicleType: String = "car", plate: String, doorCount: 
 PetstoreClient.Car: let doorCount: Int
 PetstoreClient.Car: let plate: String
 PetstoreClient.Car: let vehicleType: String
+PetstoreClient.CatalogEntry: conforms to Swift.Copyable
+PetstoreClient.CatalogEntry: conforms to Swift.Decodable
+PetstoreClient.CatalogEntry: conforms to Swift.Encodable
+PetstoreClient.CatalogEntry: conforms to Swift.Equatable
+PetstoreClient.CatalogEntry: conforms to Swift.Hashable
+PetstoreClient.CatalogEntry: conforms to Swift.Sendable
+PetstoreClient.CatalogEntry: conforms to Swift.SendableMetatype
+PetstoreClient.CatalogEntry: func actualInstance() -> Any
+PetstoreClient.CatalogEntry: func actualInstance<T>(as: T.Type) -> T?
+PetstoreClient.CatalogEntry: func encode(to: any Encoder) throws
+PetstoreClient.CatalogEntry: func hash(into: inout Hasher)
+PetstoreClient.CatalogEntry: init(_: EpisodeEntry)
+PetstoreClient.CatalogEntry: init(_: TrackEntry)
+PetstoreClient.CatalogEntry: init(from: any Decoder) throws
+PetstoreClient.CatalogEntry: static func == (: CatalogEntry,: CatalogEntry) -> Bool
+PetstoreClient.CatalogEntry: static func fromEpisodeEntry(_: EpisodeEntry) -> CatalogEntry
+PetstoreClient.CatalogEntry: static func fromTrackEntry(_: TrackEntry) -> CatalogEntry
+PetstoreClient.CatalogEntry: var asEpisodeEntry: EpisodeEntry? { get }
+PetstoreClient.CatalogEntry: var asTrackEntry: TrackEntry? { get }
+PetstoreClient.CatalogEntry: var isEpisodeEntry: Bool { get }
+PetstoreClient.CatalogEntry: var isTrackEntry: Bool { get }
+PetstoreClient.CatalogEntryBase: conforms to Swift.Decodable
+PetstoreClient.CatalogEntryBase: conforms to Swift.Encodable
+PetstoreClient.CatalogEntryBase: conforms to Swift.Equatable
+PetstoreClient.CatalogEntryBase: conforms to Swift.Hashable
+PetstoreClient.CatalogEntryBase: conforms to Swift.Sendable
+PetstoreClient.CatalogEntryBase: conforms to Swift.SendableMetatype
+PetstoreClient.CatalogEntryBase: func copy(legacyCode: String? = nil) -> CatalogEntryBase
+PetstoreClient.CatalogEntryBase: func encode(to: any Encoder) throws
+PetstoreClient.CatalogEntryBase: init(from: any Decoder) throws
+PetstoreClient.CatalogEntryBase: init(legacyCode: String)
+PetstoreClient.CatalogEntryBase: let legacyCode: String
 PetstoreClient.Category: conforms to Swift.Decodable
 PetstoreClient.Category: conforms to Swift.Encodable
 PetstoreClient.Category: conforms to Swift.Equatable
@@ -1489,6 +1527,30 @@ PetstoreClient.Environment: func encode(to: any Encoder) throws
 PetstoreClient.Environment: init(from: any Decoder) throws
 PetstoreClient.Environment: init(region: String? = nil)
 PetstoreClient.Environment: let region: String?
+PetstoreClient.EpisodeEntry: conforms to Swift.Decodable
+PetstoreClient.EpisodeEntry: conforms to Swift.Encodable
+PetstoreClient.EpisodeEntry: conforms to Swift.Equatable
+PetstoreClient.EpisodeEntry: conforms to Swift.Hashable
+PetstoreClient.EpisodeEntry: conforms to Swift.Sendable
+PetstoreClient.EpisodeEntry: conforms to Swift.SendableMetatype
+PetstoreClient.EpisodeEntry: func copy(legacyCode: String? = nil, type: EpisodeEntryTypeEnum? = nil) -> EpisodeEntry
+PetstoreClient.EpisodeEntry: func encode(to: any Encoder) throws
+PetstoreClient.EpisodeEntry: init(from: any Decoder) throws
+PetstoreClient.EpisodeEntry: init(legacyCode: String, type: EpisodeEntryTypeEnum = EpisodeEntryTypeEnum.episode)
+PetstoreClient.EpisodeEntry: let legacyCode: String
+PetstoreClient.EpisodeEntry: let type: EpisodeEntryTypeEnum
+PetstoreClient.EpisodeEntryTypeEnum: case episode
+PetstoreClient.EpisodeEntryTypeEnum: conforms to Swift.CaseIterable
+PetstoreClient.EpisodeEntryTypeEnum: conforms to Swift.CustomStringConvertible
+PetstoreClient.EpisodeEntryTypeEnum: conforms to Swift.Decodable
+PetstoreClient.EpisodeEntryTypeEnum: conforms to Swift.Encodable
+PetstoreClient.EpisodeEntryTypeEnum: conforms to Swift.Equatable
+PetstoreClient.EpisodeEntryTypeEnum: conforms to Swift.Hashable
+PetstoreClient.EpisodeEntryTypeEnum: conforms to Swift.RawRepresentable
+PetstoreClient.EpisodeEntryTypeEnum: conforms to Swift.Sendable
+PetstoreClient.EpisodeEntryTypeEnum: conforms to Swift.SendableMetatype
+PetstoreClient.EpisodeEntryTypeEnum: init?(rawValue: String)
+PetstoreClient.EpisodeEntryTypeEnum: var description: String { get }
 PetstoreClient.ExactDecimal: conforms to Swift.Comparable
 PetstoreClient.ExactDecimal: conforms to Swift.CustomStringConvertible
 PetstoreClient.ExactDecimal: conforms to Swift.Decodable
@@ -5446,6 +5508,43 @@ PetstoreClient.TracingConfiguration: var asString: String? { get }
 PetstoreClient.TracingConfiguration: var asTracingConfiguration2: TracingConfiguration2? { get }
 PetstoreClient.TracingConfiguration: var isString: Bool { get }
 PetstoreClient.TracingConfiguration: var isTracingConfiguration2: Bool { get }
+PetstoreClient.TrackEntry: conforms to Swift.Decodable
+PetstoreClient.TrackEntry: conforms to Swift.Encodable
+PetstoreClient.TrackEntry: conforms to Swift.Equatable
+PetstoreClient.TrackEntry: conforms to Swift.Hashable
+PetstoreClient.TrackEntry: conforms to Swift.Sendable
+PetstoreClient.TrackEntry: conforms to Swift.SendableMetatype
+PetstoreClient.TrackEntry: func copy(legacyCode: String? = nil, type: TrackEntryTypeEnum? = nil, medium: TrackEntryMediumEnum?? = .none) -> TrackEntry
+PetstoreClient.TrackEntry: func encode(to: any Encoder) throws
+PetstoreClient.TrackEntry: init(from: any Decoder) throws
+PetstoreClient.TrackEntry: init(legacyCode: String, type: TrackEntryTypeEnum = TrackEntryTypeEnum.track, medium: TrackEntryMediumEnum? = TrackEntryMediumEnum.audio)
+PetstoreClient.TrackEntry: let legacyCode: String
+PetstoreClient.TrackEntry: let medium: TrackEntryMediumEnum?
+PetstoreClient.TrackEntry: let type: TrackEntryTypeEnum
+PetstoreClient.TrackEntryMediumEnum: case audio
+PetstoreClient.TrackEntryMediumEnum: conforms to Swift.CaseIterable
+PetstoreClient.TrackEntryMediumEnum: conforms to Swift.CustomStringConvertible
+PetstoreClient.TrackEntryMediumEnum: conforms to Swift.Decodable
+PetstoreClient.TrackEntryMediumEnum: conforms to Swift.Encodable
+PetstoreClient.TrackEntryMediumEnum: conforms to Swift.Equatable
+PetstoreClient.TrackEntryMediumEnum: conforms to Swift.Hashable
+PetstoreClient.TrackEntryMediumEnum: conforms to Swift.RawRepresentable
+PetstoreClient.TrackEntryMediumEnum: conforms to Swift.Sendable
+PetstoreClient.TrackEntryMediumEnum: conforms to Swift.SendableMetatype
+PetstoreClient.TrackEntryMediumEnum: init?(rawValue: String)
+PetstoreClient.TrackEntryMediumEnum: var description: String { get }
+PetstoreClient.TrackEntryTypeEnum: case track
+PetstoreClient.TrackEntryTypeEnum: conforms to Swift.CaseIterable
+PetstoreClient.TrackEntryTypeEnum: conforms to Swift.CustomStringConvertible
+PetstoreClient.TrackEntryTypeEnum: conforms to Swift.Decodable
+PetstoreClient.TrackEntryTypeEnum: conforms to Swift.Encodable
+PetstoreClient.TrackEntryTypeEnum: conforms to Swift.Equatable
+PetstoreClient.TrackEntryTypeEnum: conforms to Swift.Hashable
+PetstoreClient.TrackEntryTypeEnum: conforms to Swift.RawRepresentable
+PetstoreClient.TrackEntryTypeEnum: conforms to Swift.Sendable
+PetstoreClient.TrackEntryTypeEnum: conforms to Swift.SendableMetatype
+PetstoreClient.TrackEntryTypeEnum: init?(rawValue: String)
+PetstoreClient.TrackEntryTypeEnum: var description: String { get }
 PetstoreClient.TransportOptions: conforms to Swift.Copyable
 PetstoreClient.TransportOptions: conforms to Swift.CustomDebugStringConvertible
 PetstoreClient.TransportOptions: conforms to Swift.CustomStringConvertible
@@ -5963,6 +6062,7 @@ PetstoreClient: enum DocumentShapesSignersEnum
 PetstoreClient: enum EdgeCasesPhaseEnum
 PetstoreClient: enum EnumFlagsFlagEnum
 PetstoreClient: enum EnumFlagsRatioEnum
+PetstoreClient: enum EpisodeEntryTypeEnum
 PetstoreClient: enum FulfilmentState
 PetstoreClient: enum GetMultiServerPetInfoServerChannel
 PetstoreClient: enum GetMultiServerPetInfoServerMirrorRegion
@@ -5992,6 +6092,8 @@ PetstoreClient: enum TicketMood
 PetstoreClient: enum TicketTempo
 PetstoreClient: enum Tier
 PetstoreClient: enum TraceContextUtil
+PetstoreClient: enum TrackEntryMediumEnum
+PetstoreClient: enum TrackEntryTypeEnum
 PetstoreClient: enum UploadPetDocumentRequestDocumentTypeEnum
 PetstoreClient: enum WorkspaceOutcomeEnum
 PetstoreClient: enum WrapperInnerModesEnum
@@ -6098,6 +6200,8 @@ PetstoreClient: struct Blobs
 PetstoreClient: struct CallInfo
 PetstoreClient: struct CallOutcome
 PetstoreClient: struct Car
+PetstoreClient: struct CatalogEntry
+PetstoreClient: struct CatalogEntryBase
 PetstoreClient: struct Category
 PetstoreClient: struct Circle
 PetstoreClient: struct ClientErrorModel
@@ -6125,6 +6229,7 @@ PetstoreClient: struct EdgeCases
 PetstoreClient: struct Employee
 PetstoreClient: struct EnumFlags
 PetstoreClient: struct Environment
+PetstoreClient: struct EpisodeEntry
 PetstoreClient: struct ExactDecimal
 PetstoreClient: struct ExportOrderLinesOptions
 PetstoreClient: struct ExportOrdersOptions
@@ -6348,6 +6453,7 @@ PetstoreClient: struct Token
 PetstoreClient: struct TraceMemoOptions
 PetstoreClient: struct TracingConfiguration
 PetstoreClient: struct TracingConfiguration2
+PetstoreClient: struct TrackEntry
 PetstoreClient: struct TreatmentChoice
 PetstoreClient: struct TreatmentRecord
 PetstoreClient: struct TreeNode
