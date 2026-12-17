@@ -8,7 +8,7 @@
 {{#undescribed}}
 /// A tuple of {{arity}} items, sent and received as a JSON array of exactly that length.
 {{/undescribed}}
-typedef {{classname}} = ({{#fields}}{{{typeText}}}{{separator}}{{/fields}}{{#singles}},{{/singles}});
+typedef {{classname}} = ({{#tupleFields}}{{{typeText}}}{{separator}}{{/tupleFields}}{{#singles}},{{/singles}});
 
 /// Reads [json], a JSON array of exactly {{arity}} items, as a [{{classname}}].
 ///

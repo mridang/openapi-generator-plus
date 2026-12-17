@@ -205,7 +205,7 @@ public final class DartSupportViews {
         final Object name = data.get("appName");
         data.put("dartLibraryName", present(name) ? docs.comment(text(name)) : "");
         final Object prose = data.get("appDescriptionProse");
-        data.put("dartLibraryDescription", present(prose) ? DartOperationView.doc(prose) : "");
+        data.put("dartLibraryProse", present(prose) ? DartOperationView.doc(prose) : "");
         final Object apiInfo = data.get("apiInfo");
         data.put("dartApis", apiInfo instanceof Map ? list(map(apiInfo).get("apis")) : List.of());
         data.put("dartErrorSchemas", list(client.clientErrorSchemas()));

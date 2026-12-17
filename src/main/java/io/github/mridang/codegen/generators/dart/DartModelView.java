@@ -1,6 +1,5 @@
 package io.github.mridang.codegen.generators.dart;
 
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.DocText;
@@ -21,9 +20,7 @@ import org.openapitools.codegen.CodegenProperty;
  * declaration lists ({@link #tuples()}, {@link #enumerations()}, {@link #objects()}, the four unions) has
  * an item for a model that declares a type.
  */
-@SuppressFBWarnings(
-        value = {"EI_EXPOSE_REP", "EI_EXPOSE_REP2"},
-        justification = "a template view over the model, read when the template asks")
+@edu.umd.cs.findbugs.annotations.SuppressFBWarnings(value = "EI_EXPOSE_REP2", justification = "a template view, read when the template asks")
 public final class DartModelView {
 
     private final CodegenModel model;
@@ -99,7 +96,7 @@ public final class DartModelView {
                 coded.add(row);
             }
         }
-        out.put("fields", fields);
+        out.put("tupleFields", fields);
         out.put("codedFields", coded);
         return List.of(out);
     }
@@ -166,7 +163,7 @@ public final class DartModelView {
                     final Object row2 = Objects.requireNonNull(example);
                     plural.add(Map.of(
                             "summary", DartOperationView.doc(DartOperationView.field(row2, "summary")),
-                            "description", DartOperationView.doc(DartOperationView.field(row2, "description")),
+                            "prose", DartOperationView.doc(DartOperationView.field(row2, "description")),
                             "value", BetterDartCodegen.toDartDocLines(DartOperationView.field(row2, "value"))));
                 }
             }
@@ -234,7 +231,7 @@ public final class DartModelView {
         }
         final Map<String, Object> out = new HashMap<>();
         describe(out);
-        out.put("externalDocs", model.externalDocumentation == null ? List.of() : List.of(Map.of(
+        out.put("externalLinks", model.externalDocumentation == null ? List.of() : List.of(Map.of(
                 "url", text(model.externalDocumentation.getUrl()),
                 "text", DartOperationView.doc(model.externalDocumentation.getDescription()))));
         out.put("deprecations", OptionalBlock.when(view.notedDeprecated()));
@@ -250,7 +247,7 @@ public final class DartModelView {
         out.put("parents", has(parent) ? List.of(text(parent)) : List.of());
         out.put("overrides", OptionalBlock.when(has(parent)));
         out.put("variables", variables());
-        out.put("fields", fields());
+        out.put("modelFields", fields());
         final boolean extra = has(view.additionalPropertiesType());
         final boolean hasFields = view.hasFields();
         out.put("extras", extra ? List.of(Map.of("extraType", extraType())) : List.of());
@@ -274,7 +271,7 @@ public final class DartModelView {
         final DecidedModel view = decided();
         final Map<String, Object> out = new HashMap<>();
         final String fallback = view.discriminatorDefault();
-        out.put("discriminator", text(view.discriminator()));
+        out.put("discriminatorProperty", text(view.discriminator()));
         out.put("requiredDiscriminators", OptionalBlock.when(!has(fallback)));
         out.put("fallbacks", has(fallback) ? List.of(text(fallback)) : List.of());
         out.put("composed", view.composed());

@@ -36,9 +36,9 @@ class {{className}} {
   /// every line the response carried, never a joined string.
   factory {{className}}.from(ResponseHeaders headers) => {{className}}(
 {{#dartHeaders}}
-{{#setCookie}}
+{{#cookieLines}}
         {{varName}}: _lines(headers, '{{{wireLiteral}}}'),
-{{/setCookie}}
+{{/cookieLines}}
 {{#parsedList}}
         {{varName}}: _readItems(
           headers,

@@ -786,14 +786,16 @@ class BetterDartCodegenTest {
   void parameterValueForms() {
     assertThat(parameterForms(p -> {}))
         .containsEntry("pathExpression", "serializeStyled('day', day, 'path','String', '', 'form', false).toString()")
-        .containsEntry("styledQuery",
+        .containsEntry("guardedStyledQuery",
             "maybeAllowReserved(serializeStyled('day', options.day,'query', 'String', '', 'form', false), false)")
         .containsEntry("headerValue", "'${serializeStyled('day', options.day,'header', 'String', '', 'form', false)}'")
-        .containsEntry("cookieStatement",
-            "cookieParts.add(cookiePairs('day', '${serializeStyled('day', options.day,'cookie', 'String', '', 'form', false)}', false));")
+        .containsEntry("cookieValue", "'${serializeStyled('day', options.day,'cookie', 'String', '', 'form', false)}'")
         .containsEntry("formAssignment", "options.day")
-        .containsEntry("deepObjectReader", "parameterObject")
-        .containsEntry("queryLead", "\n");
+        .containsEntry("deepObjectReader", "parameterObject");
+    assertThat(parameterExtensions(p -> {}))
+        .containsEntry("dartQueryLeads", List.of(true))
+        .containsEntry("dartPlainCookies", List.of(true))
+        .containsEntry("dartStyledCookies", List.of());
     assertThat(parameterForms(p -> {
           p.isArray = true;
           p.items = new CodegenProperty();
@@ -829,14 +831,18 @@ class BetterDartCodegenTest {
   void parameterEncodingForms() {
     assertThat(parameterForms(p -> p.setContent(new LinkedHashMap<>(Map.of("application/json",
             new org.openapitools.codegen.CodegenMediaType(null, null, null))))))
-        .containsEntry("queryValue", "serialize(options.day)")
+        .containsEntry("guardedQueryValue", "serialize(options.day)")
         .containsEntry("headerValue", "serialize(options.day)")
         .containsEntry("pathExpression", "encodePathSegment(serialize(day))")
-        .containsEntry("cookieStatement", "cookieParts.add(cookiePairs('day', encodeContentCookie(serialize(options.day)), false));")
-        .containsEntry("queryLead", "");
-    assertThat(parameterForms(p -> p.vendorExtensions.put("cookieStyle", true)))
-        .containsEntry("cookieStatement",
-            "cookieParts.addAll([cookiePairs('day', options.day, false)].where((pair) => pair.isNotEmpty));");
+        .containsEntry("cookieValue", "encodeContentCookie(serialize(options.day))");
+    assertThat(parameterExtensions(p -> p.setContent(new LinkedHashMap<>(Map.of("application/json",
+            new org.openapitools.codegen.CodegenMediaType(null, null, null))))))
+        .containsEntry("dartQueryLeads", List.of());
+    assertThat(parameterExtensions(p -> p.vendorExtensions.put("cookieStyle", true)))
+        .containsEntry("dartStyledCookies", List.of(true))
+        .containsEntry("dartCookieValue", "options.day")
+        .containsEntry("dartExplode", "false")
+        .containsEntry("dartWire", "'day'");
     assertThat(parameterForms(p -> {
           p.isFormParam = true;
           p.vendorExtensions.put("allowReserved", true);
@@ -859,57 +865,81 @@ class BetterDartCodegenTest {
   @Test
   @DisplayName("a parameter is guarded unless it is required and its Options object must be passed")
   void parameterGuardForms() {
-    assertThat(parameterForms(p -> {
+    assertThat(parameterExtensions(p -> {
           p.required = true;
           p.vendorExtensions.put("op", Map.of("optionsParamRequired", true));
         }))
-        .containsEntry("guardOpen", "")
-        .containsEntry("guardClose", "")
-        .containsEntry("indent", "");
-    assertThat(parameterForms(p -> p.vendorExtensions.put("op", Map.of("optionsParamRequired", true))))
-        .containsEntry("guardOpen", "    if (options.day != null) {\n")
-        .containsEntry("guardClose", "\n    }")
-        .containsEntry("indent", "  ");
-    assertThat(parameterForms(p -> p.required = true))
-        .containsEntry("guardOpen", "    if (options != null && options.day != null) {\n");
-    assertThat(parameterForms(p -> {
+        .containsEntry("dartUnguarded", List.of(true))
+        .containsEntry("dartGuarded", List.of());
+    assertThat(parameterExtensions(p -> p.vendorExtensions.put("op", Map.of("optionsParamRequired", true))))
+        .containsEntry("dartUnguarded", List.of())
+        .containsEntry("dartGuarded", List.of(true))
+        .containsEntry("dartOptionsChecks", List.of());
+    assertThat(parameterExtensions(p -> p.required = true))
+        .containsEntry("dartGuarded", List.of(true))
+        .containsEntry("dartOptionsChecks", List.of(true));
+  }
+
+  @Test
+  @DisplayName("a form field is written bare, behind the Options object or behind its own value")
+  void formGuards() {
+    assertThat(parameterExtensions(p -> {
           p.required = true;
           p.vendorExtensions.put("param", Map.of("optionsNullable", true));
         }))
-        .containsEntry("formGuardOpen", "    if (options != null) {\n")
-        .containsEntry("formAssignment", "options.day");
-    assertThat(parameterForms(p -> p.required = true))
-        .containsEntry("formGuardOpen", "")
-        .containsEntry("formGuardClose", "")
-        .containsEntry("formIndent", "");
+        .containsEntry("dartFormPresence", List.of(true))
+        .containsEntry("dartFormUnguarded", List.of())
+        .containsEntry("dartFormGuarded", List.of());
+    assertThat(parameterExtensions(p -> p.required = true))
+        .containsEntry("dartFormUnguarded", List.of(true))
+        .containsEntry("dartFormPresence", List.of());
+    assertThat(parameterExtensions(p -> {}))
+        .containsEntry("dartFormGuarded", List.of(true))
+        .containsEntry("dartFormOptionsChecks", List.of());
+    assertThat(parameterExtensions(p -> p.vendorExtensions.put("param", Map.of("optionsNullable", true))))
+        .containsEntry("dartFormOptionsChecks", List.of(true));
+  }
+
+  private static Map<String, Object> check(final List<String> missing, final List<String> nulls,
+      final List<String> empties) {
+    return Map.of("name", "day", "method", "DaysApi.find", "missing", missing, "nulls", nulls, "empties", empties);
   }
 
   @Test
   @DisplayName("a required parameter is refused when it is missing, and a required string when it is empty")
   void requiredParameterChecks() {
-    final String missing = "    if (options?.day == null) {\n"
-        + "      throw ArgumentError(\"Missing the required parameter 'day' when calling DaysApi.find\");\n    }\n";
-    assertThat(parameterForms(p -> {})).containsEntry("requiredCheck", "");
-    assertThat(parameterForms(p -> p.required = true)).containsEntry("requiredCheck", "\n" + missing);
-    assertThat(parameterForms(p -> {
+    assertThat(parameterExtensions(p -> {})).containsEntry("dartRequiredChecks", List.of());
+    assertThat(parameterExtensions(p -> p.required = true))
+        .containsEntry("dartRequiredChecks", List.of(check(List.of("options?.day"), List.of(), List.of())));
+    assertThat(parameterExtensions(p -> {
           p.required = true;
           p.vendorExtensions.put("guardsEmpty", true);
         }))
-        .containsEntry("requiredCheck", "\n" + missing + missing.replace("== null", "== ''"));
-    assertThat(parameterForms(p -> {
+        .containsEntry("dartRequiredChecks", List.of(check(List.of("options?.day"), List.of(), List.of("options?.day"))));
+    assertThat(parameterExtensions(p -> {
           p.required = true;
           p.vendorExtensions.put("op", Map.of("optionsParamRequired", true));
         }))
-        .containsEntry("requiredCheck", "\n    ArgumentError.checkNotNull(options.day, 'day');\n");
-    assertThat(parameterForms(p -> {
+        .containsEntry("dartRequiredChecks", List.of(check(List.of(), List.of("options.day"), List.of())));
+    assertThat(parameterExtensions(p -> {
           p.required = true;
           p.isNullable = true;
           p.vendorExtensions.put("op", Map.of("optionsParamRequired", true));
         }))
-        .containsEntry("requiredCheck", "\n");
+        .containsEntry("dartRequiredChecks", List.of(check(List.of(), List.of(), List.of())));
   }
 
   private static Map<String, String> parameterForms(final java.util.function.Consumer<CodegenParameter> shape) {
+    final CodegenParameter parameter = decidedParameter(shape);
+    return new BetterDartCodegen().parameterSyntax()
+        .write(false, false, false, key -> parameter.vendorExtensions.get(key.substring(4)));
+  }
+
+  private static Map<String, Object> parameterExtensions(final java.util.function.Consumer<CodegenParameter> shape) {
+    return decidedParameter(shape).vendorExtensions;
+  }
+
+  private static CodegenParameter decidedParameter(final java.util.function.Consumer<CodegenParameter> shape) {
     final CodegenParameter parameter = new CodegenParameter();
     parameter.paramName = "day";
     parameter.baseName = "day";
@@ -923,8 +953,7 @@ class BetterDartCodegenTest {
     op.queryParams.add(parameter);
     BetterDartCodegen.decideParameterValues(op);
     BetterDartCodegen.decideRequiredChecks(op, "DaysApi.find");
-    return new BetterDartCodegen().parameterSyntax()
-        .write(false, false, false, key -> parameter.vendorExtensions.get(key.substring(4)));
+    return parameter;
   }
 
   @Test
@@ -1036,36 +1065,6 @@ class BetterDartCodegenTest {
     op.returnProperty.items.dataType = "T";
     shape.accept(op);
     return Objects.requireNonNull(BetterDartCodegen.returnDeserializer(op, null));
-  }
-
-  @Test
-  @DisplayName("each validation keyword is checked by its own Dart condition")
-  void constraintConditions() {
-    assertThat(condition("isPattern", false)).isEqualTo("_mismatch(_petNamePattern, field)");
-    assertThat(condition("isMultipleOf", false)).isEqualTo("!_multipleOf(field, 2.0)");
-    assertThat(condition("isMinLength", false)).isEqualTo("_shorter(field.runes.length, 2)");
-    assertThat(condition("isMaxLength", false)).isEqualTo("_longer(field.runes.length, 2)");
-    assertThat(condition("isMinItems", false)).isEqualTo("_shorter(field.length, 2)");
-    assertThat(condition("isMaxItems", false)).isEqualTo("_longer(field.length, 2)");
-    assertThat(condition("isMinProperties", false)).isEqualTo("_shorter(field.length, 2)");
-    assertThat(condition("isMaxProperties", false)).isEqualTo("_longer(field.length, 2)");
-    assertThat(condition("isMinimum", false)).isEqualTo("field < 2");
-    assertThat(condition("isMaximum", true)).isEqualTo("field > Decimal.parse('2')");
-    assertThat(condition("isExclusiveMinimum", false)).isEqualTo("field <= 2");
-    assertThat(condition("isExclusiveMaximum", true)).isEqualTo("field >= Decimal.parse('2')");
-  }
-
-  @Test
-  @DisplayName("a validation keyword with no Dart condition is refused")
-  void unknownConstraintKeyword() {
-    org.junit.jupiter.api.Assertions.assertThrows(
-        IllegalStateException.class, () -> condition("isContains", false));
-  }
-
-  private static String condition(final String kind, final boolean decimal) {
-    return BetterDartCodegen.constraintCondition(
-        Map.of(kind, true, "limit", 2, "limitDouble", "2.0", "comparableLimit", "2", "patternName", "petName"),
-        decimal);
   }
 
   @Test

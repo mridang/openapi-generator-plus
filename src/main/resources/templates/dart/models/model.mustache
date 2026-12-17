@@ -21,9 +21,9 @@
 {{#undescribed}}
 /// {{classname}} is a model class generated from the OpenAPI schema.
 {{/undescribed}}
-{{#externalDocs}}
+{{#externalLinks}}
 /// See <{{{url}}}> {{{text}}}
-{{/externalDocs}}
+{{/externalLinks}}
 {{#deprecations}}
 @Deprecated('This schema is deprecated.')
 {{/deprecations}}
@@ -42,7 +42,7 @@
 {{/examples}}
 {{#namedExamples}}
   /// ## {{{summary}}}
-  /// {{{description}}}
+  /// {{{prose}}}
   /// ```json
   /// {{{value}}}
   /// ```
@@ -75,7 +75,7 @@
 {{/extras}}
 {{#fieldConstructors}}
   const {{classname}}({
-{{#fields}}
+{{#modelFields}}
 {{#constantDefaults}}
     {{receiver}}.{{name}} = {{{.}}},
 {{/constantDefaults}}
@@ -85,7 +85,7 @@
 {{#optionalParameters}}
     {{receiver}}.{{name}},
 {{/optionalParameters}}
-{{/fields}}
+{{/modelFields}}
 {{#extras}}
     Map<String, {{{extraType}}}> additionalProperties = const {},
 {{/extras}}
@@ -106,11 +106,11 @@
   /// Decodes the subtype that the discriminator value names. A payload without the
   /// discriminator, or with a value no mapping lists, is a [SerializationException].
   factory {{classname}}.fromJson(Map<String, dynamic> json) {
-    final disc = json['{{discriminator}}'];
+    final disc = json['{{discriminatorProperty}}'];
 {{#requiredDiscriminators}}
     if (disc == null) {
       throw SerializationException(
-          "Missing discriminator property '{{discriminator}}' in payload for {{classname}}");
+          "Missing discriminator property '{{discriminatorProperty}}' in payload for {{classname}}");
     }
 {{/requiredDiscriminators}}
     switch (disc) {
@@ -125,7 +125,7 @@
 {{/fallbacks}}
 {{#requiredDiscriminators}}
         throw SerializationException(
-            "Discriminator value '$disc' on '{{discriminator}}' is not listed in the schema mapping for {{classname}}");
+            "Discriminator value '$disc' on '{{discriminatorProperty}}' is not listed in the schema mapping for {{classname}}");
 {{/requiredDiscriminators}}
     }
   }
@@ -135,9 +135,9 @@
   factory {{classname}}.fromJson(Map<String, dynamic> json) {
 {{#extras}}
     final knownKeys = <String>{
-{{#fields}}
+{{#modelFields}}
       '{{{wireLiteral}}}',
-{{/fields}}
+{{/modelFields}}
     };
     final additionalPropertyEntries = <String, dynamic>{};
     for (final entry in json.entries) {
@@ -159,9 +159,9 @@
     /* Gap AX.1 — OAS 3.1 / JSON Schema 2020-12 unevaluatedProperties:false.
        Reject any JSON key not declared above. */
     const _declaredKeys = <String>{
-{{#fields}}
+{{#modelFields}}
       '{{{wireLiteral}}}',
-{{/fields}}
+{{/modelFields}}
     };
     for (final key in json.keys) {
       if (!_declaredKeys.contains(key)) {
@@ -170,7 +170,7 @@
       }
     }
 {{/closings}}
-{{#fields}}
+{{#modelFields}}
 {{#fillsDefault}}
     /* A required property that carries a default (the synthetic oneOf
        discriminator value, or a schema default) is filled with that default
@@ -180,8 +180,8 @@
       json = {...json, '{{{wireLiteral}}}': {{{.}}}};
     }
 {{/fillsDefault}}
-{{/fields}}
-{{#fields}}
+{{/modelFields}}
+{{#modelFields}}
 {{#presenceChecks}}
     /* A REQUIRED, nullable field must have its key present on the wire; an
        explicit null is a legal value and is kept. */
@@ -201,10 +201,10 @@
           "Missing required field '{{{wireLiteral}}}' for {{classname}}");
     }
 {{/valueChecks}}
-{{/fields}}
+{{/modelFields}}
     try {
     return {{classname}}(
-{{#fields}}
+{{#modelFields}}
 {{#requiredReads}}
       {{name}}: {{{coded.read}}},
 {{/requiredReads}}
@@ -216,7 +216,7 @@
 {{#optionalReads}}
       {{name}}: {{{coded.readOptional}}},
 {{/optionalReads}}
-{{/fields}}
+{{/modelFields}}
 {{#extras}}
       additionalProperties: additionalProperties,
 {{/extras}}
@@ -231,7 +231,7 @@
 {{#overrides}}  @override
 {{/overrides}}  Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-{{#fields}}
+{{#modelFields}}
 {{#strictWrites}}
     json['{{{wireLiteral}}}'] = {{{coded.write}}};
 {{/strictWrites}}
@@ -245,7 +245,7 @@
       json['{{{wireLiteral}}}'] = {{{coded.writeOptional}}};
     }
 {{/looseWrites}}
-{{/fields}}
+{{/modelFields}}
 {{#extras}}
     /* A declared property is authoritative: an additionalProperties entry
      * whose key equals a declared wire name is dropped, so no key is written
@@ -264,27 +264,27 @@
   /// and this instance never changes. A nullable field is set to `null` by
   /// passing `null` explicitly.
   {{classname}} copyWith({
-{{#fields}}
+{{#modelFields}}
 {{#strictWrites}}
     {{{typeText}}}? {{name}},
 {{/strictWrites}}
 {{#looseWrites}}
     Object? {{name}} = copyUnset,
 {{/looseWrites}}
-{{/fields}}
+{{/modelFields}}
 {{#extras}}
     Map<String, {{{extraType}}}>? additionalProperties,
 {{/extras}}
   }) {
     return {{classname}}(
-{{#fields}}
+{{#modelFields}}
 {{#strictWrites}}
       {{name}}: {{name}} ?? this.{{name}},
 {{/strictWrites}}
 {{#looseWrites}}
       {{name}}: copyField<{{{bareType}}}>({{name}}, this.{{name}}),
 {{/looseWrites}}
-{{/fields}}
+{{/modelFields}}
 {{#extras}}
       additionalProperties: additionalProperties ?? this.additionalProperties,
 {{/extras}}
@@ -300,8 +300,8 @@
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    return other is {{classname}}{{#fields}} &&
-        {{#deepComparisons}}const DeepCollectionEquality().equals({{name}}, other.{{name}}){{/deepComparisons}}{{#plainComparisons}}{{name}} == other.{{name}}{{/plainComparisons}}{{/fields}}{{#extras}} &&
+    return other is {{classname}}{{#modelFields}} &&
+        {{#deepComparisons}}const DeepCollectionEquality().equals({{name}}, other.{{name}}){{/deepComparisons}}{{#plainComparisons}}{{name}} == other.{{name}}{{/plainComparisons}}{{/modelFields}}{{#extras}} &&
         const DeepCollectionEquality().equals(additionalProperties, other.additionalProperties){{/extras}};
   }
 
@@ -311,14 +311,14 @@
   /// and byte fields are hashed structurally via `DeepCollectionEquality.hash`
   /// so equal instances hash equally.
   @override
-  int get hashCode => Object.hashAll([{{#fields}}{{#deepComparisons}}const DeepCollectionEquality().hash({{name}}){{/deepComparisons}}{{#plainComparisons}}{{name}}{{/plainComparisons}}{{separator}}{{/fields}}{{#extraSeparators}}, {{/extraSeparators}}{{#extras}}const DeepCollectionEquality().hash(additionalProperties){{/extras}}]);
+  int get hashCode => Object.hashAll([{{#modelFields}}{{#deepComparisons}}const DeepCollectionEquality().hash({{name}}){{/deepComparisons}}{{#plainComparisons}}{{name}}{{/plainComparisons}}{{separator}}{{/modelFields}}{{#extraSeparators}}, {{/extraSeparators}}{{#extras}}const DeepCollectionEquality().hash(additionalProperties){{/extras}}]);
 
   /// Dumps every field{{#extras}} and the additionalProperties map{{/extras}}; lists, maps
   /// and byte data render element-wise through Dart's own container output.
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() => '{{classname}}({{#fields}}{{name}}: {{#redactions}}***{{/redactions}}{{#printed}}${{{name}}}{{/printed}}{{separator}}{{/fields}}{{#extraSeparators}}, {{/extraSeparators}}{{#extras}}additionalProperties: $additionalProperties{{/extras}})';
+  String toString() => '{{classname}}({{#modelFields}}{{name}}: {{#redactions}}***{{/redactions}}{{#printed}}${{{name}}}{{/printed}}{{separator}}{{/modelFields}}{{#extraSeparators}}, {{/extraSeparators}}{{#extras}}additionalProperties: $additionalProperties{{/extras}})';
 }
 {{/vendorExtensions.dartModel.objects}}
 {{#vendorExtensions.dartModel.valueOneOfs}}
@@ -465,11 +465,11 @@ class {{classname}} {
       throw SerializationException('Data does not match any oneOf schemas for {{classname}}');
     }
 {{#mappedDecoders}}
-    final disc = json['{{discriminator}}'];
+    final disc = json['{{discriminatorProperty}}'];
 {{#requiredDiscriminators}}
     if (disc == null) {
       throw SerializationException(
-          "Missing discriminator property '{{discriminator}}' in payload for {{classname}}");
+          "Missing discriminator property '{{discriminatorProperty}}' in payload for {{classname}}");
     }
 {{/requiredDiscriminators}}
     switch (disc) {

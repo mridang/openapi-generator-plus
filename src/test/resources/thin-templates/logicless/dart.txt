@@ -304,12 +304,15 @@ loop errorImports
 loop examples
 loop exports
 loop externalDocs
+loop externalLinks
 loop extraConstructors
 loop extraSeparators
 loop extras
 loop fallbacks
 loop fieldConstructors
 loop fields
+loop modelFields
+loop tupleFields
 loop fillsDefault
 loop formParams
 loop freeForms
@@ -372,7 +375,7 @@ loop schemes
 loop scopes
 loop serverTypeDefs
 loop serverVariables
-loop setCookie
+loop cookieLines
 loop silent
 loop singles
 loop statusCodes

@@ -1413,6 +1413,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     /** {@inheritDoc} */
     @Override
     protected String renderOptionsTemplate(String templateName, Map<String, Object> context) {
+        context.putIfAbsent("dartHeader", new DartHeaderView(additionalProperties, docText()));
         if (templateName.equals(errorSchemaTemplate())) {
             DartSupportViews.decideErrorSchema(context);
         }

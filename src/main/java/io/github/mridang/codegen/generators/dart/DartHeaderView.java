@@ -1,6 +1,5 @@
 package io.github.mridang.codegen.generators.dart;
 
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.generators.model.DocText;
 import java.util.List;
 import java.util.Map;
@@ -8,9 +7,7 @@ import java.util.Objects;
 import javax.annotation.Nullable;
 
 /** The texts of the header comment every generated Dart file starts with. */
-@SuppressFBWarnings(
-        value = {"EI_EXPOSE_REP", "EI_EXPOSE_REP2"},
-        justification = "a template view over the generator's properties, read when the template asks")
+@edu.umd.cs.findbugs.annotations.SuppressFBWarnings(value = "EI_EXPOSE_REP2", justification = "a template view, read when the template asks")
 public final class DartHeaderView {
 
     private final Map<String, Object> properties;

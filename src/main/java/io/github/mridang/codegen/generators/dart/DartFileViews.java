@@ -44,7 +44,7 @@ public final class DartFileViews {
             for (final Object example : (List<?>) plural) {
                 examples.add(Map.of(
                         "summary", DartOperationView.doc(DartOperationView.field(Objects.requireNonNull(example), "summary")),
-                        "description", DartOperationView.doc(DartOperationView.field(example, "description")),
+                        "prose", DartOperationView.doc(DartOperationView.field(example, "description")),
                         "value", BetterDartCodegen.toDartDocLines(DartOperationView.field(example, "value"))));
             }
         }
@@ -95,7 +95,7 @@ public final class DartFileViews {
         final boolean one = !header.isSetCookie() && !header.isArray();
         final boolean many = !header.isSetCookie() && header.isArray();
         final boolean parsed = header.hasParser();
-        row.put("setCookie", OptionalBlock.when(header.isSetCookie()));
+        row.put("cookieLines", OptionalBlock.when(header.isSetCookie()));
         row.put("parsedList", OptionalBlock.when(many && parsed));
         row.put("textList", OptionalBlock.when(many && !parsed));
         row.put("parsedValue", OptionalBlock.when(one && parsed));

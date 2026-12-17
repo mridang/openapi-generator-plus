@@ -1,6 +1,5 @@
 package io.github.mridang.codegen.generators.dart;
 
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.operation.DecidedArgumentSlot;
@@ -20,9 +19,7 @@ import org.openapitools.codegen.CodegenParameter;
  * What the Dart api templates print for one operation. The templates are logicless: every choice is made
  * here, as a value or as a list of no items or one item that the template loops over.
  */
-@SuppressFBWarnings(
-        value = {"EI_EXPOSE_REP", "EI_EXPOSE_REP2"},
-        justification = "a template view over the operation, read when the template asks")
+@edu.umd.cs.findbugs.annotations.SuppressFBWarnings(value = "EI_EXPOSE_REP2", justification = "a template view, read when the template asks")
 public final class DartOperationView {
 
     private final CodegenOperation op;
@@ -281,7 +278,7 @@ public final class DartOperationView {
                     out.add(Map.of(
                             "paramName", p.paramName,
                             "summary", doc(field(example, "summary")),
-                            "description", doc(field(example, "description")),
+                            "prose", doc(field(example, "description")),
                             "value", BetterDartCodegen.toDartDocLines(field(example, "value"))));
                 }
             }
