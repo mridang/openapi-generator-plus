@@ -195,7 +195,7 @@ impl std::fmt::Debug for {{classname}} {
 {{#hasFields}}
 impl {{classname}} {
     /// Creates a new {{classname}} instance with required parameters.
-    pub fn new({{#vars}}{{#vendorExtensions.decided}}{{#required}}{{^holdsDiscriminator}}{{name}}: {{{typeText}}}, {{/holdsDiscriminator}}{{/required}}{{/vendorExtensions.decided}}{{/vars}}) -> Self {
+    pub fn new({{#vars}}{{#vendorExtensions.decided}}{{^holdsDiscriminator}}{{{fieldText.constructorParameter}}}{{/holdsDiscriminator}}{{/vendorExtensions.decided}}{{/vars}}) -> Self {
         Self {
 {{#vars}}
 {{#vendorExtensions.decided}}
@@ -248,7 +248,7 @@ impl {{classname}} {
     /// A model is not changed in place: bind the result, or call it on a
     /// clone to keep the original.
     pub fn with_{{fieldBareName}}(mut self, {{name}}: {{#required}}{{{typeText}}}{{/required}}{{^required}}{{{bareType}}}{{/required}}) -> Self {
-        self.{{name}} = {{#required}}{{name}}{{/required}}{{^required}}Some({{name}}){{/required}};
+        self.{{name}} = {{{fieldText.assignedValue}}};
         self
     }
 {{/holdsDiscriminator}}

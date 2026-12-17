@@ -642,4 +642,138 @@ class BetterRustCodegenTest {
             org.junit.jupiter.api.Assertions.assertEquals("ExclusiveMinimum", check.get("checkKind"));
         }
     }
+
+    private static String argumentForm(String form, String kind, boolean optional) {
+        final java.util.Map<String, Object> argument = new java.util.HashMap<>(
+                java.util.Map.of("paramName", "pet", "dataType", "Pet", "nullable", optional));
+        return String.valueOf(new io.github.mridang.codegen.generators.operation.DecidedArgumentSlot(kind)
+                .withSignatureType(argument, type -> type)
+                .withSyntax(new BetterRustCodegen().argumentSyntax())
+                .slotText()
+                .get(form));
+    }
+
+    @org.junit.jupiter.api.Test
+    void anArgumentIsDeclaredByItsSlot() {
+        assertEquals("\n        pet: Pet,", argumentForm("declare", "path", false));
+        assertEquals("\n        pet: Pet,", argumentForm("declare", "body", false));
+        assertEquals("\n        pet: Option<Pet>,", argumentForm("declare", "body", true));
+        assertEquals("", argumentForm("declare", "options", true));
+        assertEquals("\n        server: Option<&dyn Pet>,", argumentForm("declareServer", "server", true));
+        assertEquals("", argumentForm("declareServer", "path", false));
+        assertEquals("\n        options: Option<&Pet>,", argumentForm("declareOptions", "options", true));
+        assertEquals("", argumentForm("declareOptions", "body", false));
+    }
+
+    @org.junit.jupiter.api.Test
+    void anArgumentIsForwardedByItsSlot() {
+        assertEquals("\n            pet,", argumentForm("forward", "path", false));
+        assertEquals("\n            pet,", argumentForm("forward", "body", true));
+        assertEquals("", argumentForm("forward", "server", true));
+        assertEquals("\n            server,", argumentForm("forwardServer", "server", true));
+        assertEquals("\n            options,", argumentForm("forwardOptions", "options", true));
+        assertEquals("", argumentForm("forwardOptions", "path", false));
+        assertEquals("\n                        pet,", argumentForm("forwardPage", "body", false));
+        assertEquals("\n                        page_options.as_ref(),", argumentForm("forwardPage", "options", true));
+        assertEquals("", argumentForm("forwardPage", "server", true));
+    }
+
+    @org.junit.jupiter.api.Test
+    void aPaginatorDerivesItsLinesFromTheArguments() {
+        assertEquals("\n                let pet = Clone::clone(&pet);", argumentForm("cloneLine", "path", false));
+        assertEquals("", argumentForm("cloneLine", "options", true));
+        assertEquals("\n        let base_options: Option<Pet> = options.cloned();",
+                argumentForm("baseOptionsLine", "options", true));
+        assertEquals("                let page_options = base_options.clone();\n",
+                argumentForm("pageOptionsLine", "options", true));
+        assertEquals("", argumentForm("pageOptionsLine", "body", false));
+        assertEquals("    /// * `options`: Options for query, header, form, and cookie parameters.\n",
+                argumentForm("optionsDoc", "options", true));
+        assertEquals("", argumentForm("optionsDoc", "path", false));
+    }
+
+    @org.junit.jupiter.api.Test
+    void aDocumentedExampleDeclaresAndPassesTheArgumentsBySlot() {
+        assertEquals("\n    pet: Pet,", argumentForm("exampleDeclare", "path", false));
+        assertEquals("\n    pet: Option<Pet>,", argumentForm("exampleDeclare", "body", true));
+        assertEquals("\n    server: Option<&dyn Pet>,", argumentForm("exampleDeclareServer", "server", true));
+        assertEquals("\n    options: Option<&Pet>,", argumentForm("exampleDeclareOptions", "options", true));
+        assertEquals("pet, ", argumentForm("exampleForward", "body", false));
+        assertEquals("", argumentForm("exampleForward", "server", true));
+        assertEquals("server, ", argumentForm("exampleForwardServer", "server", true));
+        assertEquals("options", argumentForm("exampleForwardOptions", "options", true));
+        assertEquals("None, ", argumentForm("exampleNoneServer", "server", true));
+        assertEquals("None", argumentForm("exampleNoneOptions", "options", true));
+        assertEquals("", argumentForm("exampleNoneOptions", "path", false));
+    }
+
+    @org.junit.jupiter.api.Test
+    void aFakeRecordsItsPathArgumentsAndWhetherItGotOptions() {
+        assertEquals("{:?},", argumentForm("fakeFormat", "path", false));
+        assertEquals("", argumentForm("fakeFormat", "body", false));
+        assertEquals(" options={}", argumentForm("fakeFormatOptions", "options", true));
+        assertEquals("pet, ", argumentForm("fakeArgument", "path", false));
+        assertEquals("options.is_some()", argumentForm("fakeArgumentOptions", "options", true));
+        assertEquals("", argumentForm("fakeArgumentOptions", "server", true));
+    }
+
+    private static String parameterForm(String form, boolean required) {
+        final org.openapitools.codegen.CodegenParameter parameter = new org.openapitools.codegen.CodegenParameter();
+        parameter.paramName = "photo";
+        parameter.required = required;
+        return String.valueOf(io.github.mridang.codegen.generators.operation.DecidedParameter.of(
+                        parameter, "String", "Photo", false)
+                .withSyntax(new BetterRustCodegen().parameterSyntax())
+                .paramText()
+                .get(form));
+    }
+
+    @org.junit.jupiter.api.Test
+    void aRequiredMultipartPartIsReadFromTheOptionsInPlace() {
+        assertEquals("            ", parameterForm("partOpen", true));
+        assertEquals("", parameterForm("partClose", true));
+        assertEquals("opts.photo", parameterForm("partValue", true));
+        assertEquals("&opts.photo", parameterForm("partBorrowed", true));
+    }
+
+    @org.junit.jupiter.api.Test
+    void anOptionalMultipartPartIsReadInsideTheBlockThatBindsIt() {
+        assertEquals("            if let Some(ref val) = opts.photo {\n                ", parameterForm("partOpen", false));
+        assertEquals("\n            }", parameterForm("partClose", false));
+        assertEquals("val", parameterForm("partValue", false));
+        assertEquals("val", parameterForm("partBorrowed", false));
+    }
+
+    @org.junit.jupiter.api.Test
+    void anOptionalQueryOrHeaderValueIsWrittenOneBlockDeeper() {
+        assertEquals("", parameterForm("valueIndent", true));
+        assertEquals("", parameterForm("valueClose", true));
+        assertEquals("", parameterForm("objectPairsNote", false));
+        assertThat(parameterForm("objectPairsNote", true)).contains("declaration order (D47)");
+        assertEquals("        ", parameterForm("valueIndent", false));
+        assertEquals("\n            }\n        }", parameterForm("valueClose", false));
+    }
+
+    private static String fieldForm(String form, boolean required) {
+        final CodegenProperty property = new CodegenProperty();
+        property.name = "label";
+        property.dataType = "String";
+        property.required = required;
+        return String.valueOf(new io.github.mridang.codegen.generators.model.DecidedProperty(
+                        property, new BetterRustCodegen().fieldSyntax())
+                .fieldText()
+                .get(form));
+    }
+
+    @org.junit.jupiter.api.Test
+    void aRequiredFieldIsAConstructorParameterAndIsAssignedAsGiven() {
+        assertEquals("label: String, ", fieldForm("constructorParameter", true));
+        assertEquals("label", fieldForm("assignedValue", true));
+    }
+
+    @org.junit.jupiter.api.Test
+    void anOptionalFieldIsNoConstructorParameterAndIsAssignedAsSome() {
+        assertEquals("", fieldForm("constructorParameter", false));
+        assertEquals("Some(label)", fieldForm("assignedValue", false));
+    }
 }

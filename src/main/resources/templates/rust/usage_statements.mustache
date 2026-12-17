@@ -3,7 +3,7 @@ let token = std::env::var("{{envTokenVariable}}")?;
 let client = {{clientClassName}}::with_token(Some(&host), Some(&token), None)?;
 {{#decided.clientHasExampleOperation}}
 {{#decided.clientExampleOperation}}
-let result = client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{operationId}}({{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotServer}}None, {{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}None{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}).await;
+let result = client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{operationId}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}).await;
 client.close();
 {{#vendorExtensions.decided.opReturns}}
 let value = result?;

@@ -198,11 +198,7 @@ impl {{classname}} {
     /// * `{{paramName}}`: {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
 {{/description}}
 {{/allParams}}
-{{#vendorExtensions.decided.opSignatureArgs}}
-{{#decidedSlot.slotOptions}}    /// * `options`: Options for query, header, form, and cookie parameters.
-{{/decidedSlot.slotOptions}}
-{{/vendorExtensions.decided.opSignatureArgs}}
-    /// * `stream_options`: the stream settings, or `None` for the defaults.
+{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.optionsDoc}}}{{/vendorExtensions.decided.opSignatureArgs}}    /// * `stream_options`: the stream settings, or `None` for the defaults.
 {{#vendorExtensions.decided.opHasOperationExamples}}
     ///
 {{/vendorExtensions.decided.opHasOperationExamples}}
@@ -222,25 +218,15 @@ impl {{classname}} {
     /// Extension {{{name}}}: {{{decidedDoc.docValue}}}
 {{/vendorExtensions.decided.opExposedExtensions}}
     pub async fn {{vendorExtensions.op.streamMethodName}}(
-        &self,
-{{#vendorExtensions.decided.opSignatureArgs}}
-{{#decidedSlot.slotPath}}        {{paramName}}: {{{dataType}}},
-{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}        {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
-{{/decidedSlot.slotBody}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotServer}}        server: Option<&dyn {{{dataType}}}>,
-{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}        options: Option<&{{{dataType}}}>,
-{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
+        &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
+
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
         stream_options: Option<&StreamOptions>,
     ) -> Result<{{{returnType}}}, crate::Error> {
-        self.{{operationId}}_invoke(
-{{#vendorExtensions.decided.opSignatureArgs}}
-{{#decidedSlot.slotPath}}            {{paramName}},
-{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}            {{paramName}},
-{{/decidedSlot.slotBody}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotServer}}            server,
-{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}            options,
-{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
+        self.{{operationId}}_invoke({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
+
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
             request_content_type,
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
@@ -321,23 +307,14 @@ impl {{classname}} {
     /// Extension {{{name}}}: {{{decidedDoc.docValue}}}
 {{/vendorExtensions.decided.opExposedExtensions}}
     pub async fn {{operationId}}(
-        &self,
-{{#vendorExtensions.decided.opSignatureArgs}}
-{{#decidedSlot.slotPath}}        {{paramName}}: {{{dataType}}},
-{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}        {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
-{{/decidedSlot.slotBody}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotServer}}        server: Option<&dyn {{{dataType}}}>,
-{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}        options: Option<&{{{dataType}}}>,
-{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
+        &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
+
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
     ) -> Result<{{#vendorExtensions.decided.opReturns}}{{{.}}}{{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}(){{/vendorExtensions.decided.opReturns}}, crate::Error> {
-        let result = self.{{operationId}}_with_http_info(
-{{#vendorExtensions.decided.opSignatureArgs}}
-{{^decidedSlot.slotServer}}{{^decidedSlot.slotOptions}}            {{paramName}},
-{{/decidedSlot.slotOptions}}{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotServer}}            {{paramName}},
-{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}            {{paramName}},
-{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
+        let result = self.{{operationId}}_with_http_info({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
+
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
             request_content_type,
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
@@ -370,13 +347,8 @@ impl {{classname}} {
     #[deprecated]
 {{/vendorExtensions.decided.opDeprecated}}
     pub async fn {{operationId}}_with_http_info(
-        &self,
-{{#vendorExtensions.decided.opSignatureArgs}}
-{{#decidedSlot.slotPath}}        {{paramName}}: {{{dataType}}},
-{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}        {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
-{{/decidedSlot.slotBody}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotServer}}        server: Option<&dyn {{{dataType}}}>,
-{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}        options: Option<&{{{dataType}}}>,
-{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
+        &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
+
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
@@ -390,13 +362,8 @@ impl {{classname}} {
 {{^vendorExtensions.decided.opHasMultipleConsumes}}
          * and this operation declares no alternative to select. */
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
-        self.{{operationId}}_invoke(
-{{#vendorExtensions.decided.opSignatureArgs}}
-{{#decidedSlot.slotPath}}            {{paramName}},
-{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}            {{paramName}},
-{{/decidedSlot.slotBody}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotServer}}            server,
-{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}            options,
-{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
+        self.{{operationId}}_invoke({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
+
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
             request_content_type,
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
@@ -418,13 +385,8 @@ impl {{classname}} {
     /// first declared content-type (or `application/octet-stream` for a
     /// media range) is sent.
     async fn {{operationId}}_invoke(
-        &self,
-{{#vendorExtensions.decided.opSignatureArgs}}
-{{#decidedSlot.slotPath}}        {{paramName}}: {{{dataType}}},
-{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}        {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
-{{/decidedSlot.slotBody}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotServer}}        server: Option<&dyn {{{dataType}}}>,
-{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}        options: Option<&{{{dataType}}}>,
-{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
+        &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
+
         request_content_type: Option<&str>,
 {{#vendorExtensions.decided.pagingUrlPaged}}
         page_url: Option<&str>,
@@ -564,61 +526,36 @@ impl {{classname}} {
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
             Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}")))
         })?;
-{{#isArray}}
-        let items: Vec<String> = opts.{{paramName}}.iter().map(object_serializer::stringify).collect();
-{{/isArray}}
-        if let Some(serialized) = value_serializer::serialize_styled(
-            "{{{vendorExtensions.wireLiteral}}}",
-            {{#isArray}}None{{/isArray}}{{^isArray}}Some(&object_serializer::stringify_param(&opts.{{paramName}}, "{{style}}", {{isExplode}})?){{/isArray}},
-            {{#isArray}}Some(&items){{/isArray}}{{^isArray}}None{{/isArray}},
-            "query",
-            "{{{dataType}}}",
-            "{{#vendorExtensions.decided.paramCollectionFormat}}{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}",
-            "{{style}}",
-            {{isExplode}},
-        ) {
-            match serialized {
-                SerializedValue::Single(v) => {
-                    query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}));
-                }
-                SerializedValue::Multi(values) => {
-                    for v in values {
-                        query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}));
-                    }
-                }
-            }
-        }
 {{/required}}
 {{^required}}
         if let Some(opts) = options {
             if let Some(ref val) = opts.{{paramName}} {
-{{#isArray}}
-                let items: Vec<String> = val.iter().map(object_serializer::stringify).collect();
-{{/isArray}}
-                if let Some(serialized) = value_serializer::serialize_styled(
-                    "{{{vendorExtensions.wireLiteral}}}",
-                    {{#isArray}}None{{/isArray}}{{^isArray}}Some(&object_serializer::stringify_param(val, "{{style}}", {{isExplode}})?){{/isArray}},
-                    {{#isArray}}Some(&items){{/isArray}}{{^isArray}}None{{/isArray}},
-                    "query",
-                    "{{{dataType}}}",
-                    "{{#vendorExtensions.decided.paramCollectionFormat}}{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}",
-                    "{{style}}",
-                    {{isExplode}},
-                ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}));
-                            }
-                        }
-                    }
-                }
-            }
-        }
 {{/required}}
+{{#isArray}}
+{{{vendorExtensions.decided.paramText.valueIndent}}}        let items: Vec<String> = {{{vendorExtensions.decided.paramText.partValue}}}.iter().map(object_serializer::stringify).collect();
+{{/isArray}}
+{{{vendorExtensions.decided.paramText.valueIndent}}}        if let Some(serialized) = value_serializer::serialize_styled(
+{{{vendorExtensions.decided.paramText.valueIndent}}}            "{{{vendorExtensions.wireLiteral}}}",
+{{{vendorExtensions.decided.paramText.valueIndent}}}            {{#isArray}}None,
+{{{vendorExtensions.decided.paramText.valueIndent}}}            Some(&items),{{/isArray}}{{^isArray}}Some(&object_serializer::stringify_param({{{vendorExtensions.decided.paramText.partBorrowed}}}, "{{style}}", {{isExplode}})?),
+{{{vendorExtensions.decided.paramText.valueIndent}}}            None,{{/isArray}}
+{{{vendorExtensions.decided.paramText.valueIndent}}}            "query",
+{{{vendorExtensions.decided.paramText.valueIndent}}}            "{{{dataType}}}",
+{{{vendorExtensions.decided.paramText.valueIndent}}}            "{{#vendorExtensions.decided.paramCollectionFormat}}{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}",
+{{{vendorExtensions.decided.paramText.valueIndent}}}            "{{style}}",
+{{{vendorExtensions.decided.paramText.valueIndent}}}            {{isExplode}},
+{{{vendorExtensions.decided.paramText.valueIndent}}}        ) {
+{{{vendorExtensions.decided.paramText.valueIndent}}}            match serialized {
+{{{vendorExtensions.decided.paramText.valueIndent}}}                SerializedValue::Single(v) => {
+{{{vendorExtensions.decided.paramText.valueIndent}}}                    query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{vendorExtensions.decided.allowReserved}}));
+{{{vendorExtensions.decided.paramText.valueIndent}}}                }
+{{{vendorExtensions.decided.paramText.valueIndent}}}                SerializedValue::Multi(values) => {
+{{{vendorExtensions.decided.paramText.valueIndent}}}                    for v in values {
+{{{vendorExtensions.decided.paramText.valueIndent}}}                        query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{vendorExtensions.decided.allowReserved}}));
+{{{vendorExtensions.decided.paramText.valueIndent}}}                    }
+{{{vendorExtensions.decided.paramText.valueIndent}}}                }
+{{{vendorExtensions.decided.paramText.valueIndent}}}            }
+{{{vendorExtensions.decided.paramText.valueIndent}}}        }{{{vendorExtensions.decided.paramText.valueClose}}}
 {{/vendorExtensions.decided.queryStyledAllowEmpty}}
 {{#vendorExtensions.decided.queryDeepObject}}
 {{#required}}
@@ -683,12 +620,13 @@ impl {{classname}} {
 {{/isArray}}
                 if let Some(pairs) = object_pairs {
                     for (k, v) in pairs {
-                        query_params.push((k, v, {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}));
+                        query_params.push((k, v, {{vendorExtensions.decided.allowReserved}}));
                     }
                 } else if let Some(serialized) = value_serializer::serialize_styled(
                     "{{{vendorExtensions.wireLiteral}}}",
-                    {{#isArray}}None{{/isArray}}{{^isArray}}Some(&object_serializer::stringify_param(val, "{{style}}", {{isExplode}})?){{/isArray}},
-                    {{#isArray}}Some(&items){{/isArray}}{{^isArray}}None{{/isArray}},
+                    {{#isArray}}None,
+                    Some(&items),{{/isArray}}{{^isArray}}Some(&object_serializer::stringify_param(val, "{{style}}", {{isExplode}})?),
+                    None,{{/isArray}}
                     "query",
                     "{{{dataType}}}",
                     "{{#vendorExtensions.decided.paramCollectionFormat}}{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}",
@@ -697,11 +635,11 @@ impl {{classname}} {
                 ) {
                     match serialized {
                         SerializedValue::Single(v) => {
-                            query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}));
+                            query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{vendorExtensions.decided.allowReserved}}));
                         }
                         SerializedValue::Multi(values) => {
                             for v in values {
-                                query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}));
+                                query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{vendorExtensions.decided.allowReserved}}));
                             }
                         }
                     }
@@ -724,83 +662,46 @@ impl {{classname}} {
             return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}"))));
         }
 {{/vendorExtensions.decided.stringTyped}}
-{{#isArray}}
-        let items: Vec<String> = opts.{{paramName}}.iter().map(object_serializer::stringify).collect();
-{{/isArray}}
-{{^isArray}}
-        /* An object-valued parameter in form style with explode=true becomes one
-         * `name=value` pair per property, in declaration order (D47). */
-        let object_pairs = object_serializer::object_query_pairs(&opts.{{paramName}}, "{{style}}", {{isExplode}})?;
-{{/isArray}}
-{{#isArray}}
-        let object_pairs: Option<Vec<(String, String)>> = None;
-{{/isArray}}
-        if let Some(pairs) = object_pairs {
-            for (k, v) in pairs {
-                query_params.push((k, v, {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}));
-            }
-        } else if let Some(serialized) = value_serializer::serialize_styled(
-            "{{{vendorExtensions.wireLiteral}}}",
-            {{#isArray}}None{{/isArray}}{{^isArray}}Some(&object_serializer::stringify_param(&opts.{{paramName}}, "{{style}}", {{isExplode}})?){{/isArray}},
-            {{#isArray}}Some(&items){{/isArray}}{{^isArray}}None{{/isArray}},
-            "query",
-            "{{{dataType}}}",
-            "{{#vendorExtensions.decided.paramCollectionFormat}}{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}",
-            "{{style}}",
-            {{isExplode}},
-        ) {
-            match serialized {
-                SerializedValue::Single(v) => {
-                    query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}));
-                }
-                SerializedValue::Multi(values) => {
-                    for v in values {
-                        query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}));
-                    }
-                }
-            }
-        }
 {{/required}}
 {{^required}}
         if let Some(opts) = options {
             if let Some(ref val) = opts.{{paramName}} {
+{{/required}}
 {{#isArray}}
-                let items: Vec<String> = val.iter().map(object_serializer::stringify).collect();
+{{{vendorExtensions.decided.paramText.valueIndent}}}        let items: Vec<String> = {{{vendorExtensions.decided.paramText.partValue}}}.iter().map(object_serializer::stringify).collect();
 {{/isArray}}
 {{^isArray}}
-                let object_pairs = object_serializer::object_query_pairs(val, "{{style}}", {{isExplode}})?;
+{{{vendorExtensions.decided.paramText.objectPairsNote}}}{{{vendorExtensions.decided.paramText.valueIndent}}}        let object_pairs = object_serializer::object_query_pairs({{{vendorExtensions.decided.paramText.partBorrowed}}}, "{{style}}", {{isExplode}})?;
 {{/isArray}}
 {{#isArray}}
-                let object_pairs: Option<Vec<(String, String)>> = None;
+{{{vendorExtensions.decided.paramText.valueIndent}}}        let object_pairs: Option<Vec<(String, String)>> = None;
 {{/isArray}}
-                if let Some(pairs) = object_pairs {
-                    for (k, v) in pairs {
-                        query_params.push((k, v, {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}));
-                    }
-                } else if let Some(serialized) = value_serializer::serialize_styled(
-                    "{{{vendorExtensions.wireLiteral}}}",
-                    {{#isArray}}None{{/isArray}}{{^isArray}}Some(&object_serializer::stringify_param(val, "{{style}}", {{isExplode}})?){{/isArray}},
-                    {{#isArray}}Some(&items){{/isArray}}{{^isArray}}None{{/isArray}},
-                    "query",
-                    "{{{dataType}}}",
-                    "{{#vendorExtensions.decided.paramCollectionFormat}}{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}",
-                    "{{style}}",
-                    {{isExplode}},
-                ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}));
-                            }
-                        }
-                    }
-                }
-            }
-        }
-{{/required}}
+{{{vendorExtensions.decided.paramText.valueIndent}}}        if let Some(pairs) = object_pairs {
+{{{vendorExtensions.decided.paramText.valueIndent}}}            for (k, v) in pairs {
+{{{vendorExtensions.decided.paramText.valueIndent}}}                query_params.push((k, v, {{vendorExtensions.decided.allowReserved}}));
+{{{vendorExtensions.decided.paramText.valueIndent}}}            }
+{{{vendorExtensions.decided.paramText.valueIndent}}}        } else if let Some(serialized) = value_serializer::serialize_styled(
+{{{vendorExtensions.decided.paramText.valueIndent}}}            "{{{vendorExtensions.wireLiteral}}}",
+{{{vendorExtensions.decided.paramText.valueIndent}}}            {{#isArray}}None,
+{{{vendorExtensions.decided.paramText.valueIndent}}}            Some(&items),{{/isArray}}{{^isArray}}Some(&object_serializer::stringify_param({{{vendorExtensions.decided.paramText.partBorrowed}}}, "{{style}}", {{isExplode}})?),
+{{{vendorExtensions.decided.paramText.valueIndent}}}            None,{{/isArray}}
+{{{vendorExtensions.decided.paramText.valueIndent}}}            "query",
+{{{vendorExtensions.decided.paramText.valueIndent}}}            "{{{dataType}}}",
+{{{vendorExtensions.decided.paramText.valueIndent}}}            "{{#vendorExtensions.decided.paramCollectionFormat}}{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}",
+{{{vendorExtensions.decided.paramText.valueIndent}}}            "{{style}}",
+{{{vendorExtensions.decided.paramText.valueIndent}}}            {{isExplode}},
+{{{vendorExtensions.decided.paramText.valueIndent}}}        ) {
+{{{vendorExtensions.decided.paramText.valueIndent}}}            match serialized {
+{{{vendorExtensions.decided.paramText.valueIndent}}}                SerializedValue::Single(v) => {
+{{{vendorExtensions.decided.paramText.valueIndent}}}                    query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{vendorExtensions.decided.allowReserved}}));
+{{{vendorExtensions.decided.paramText.valueIndent}}}                }
+{{{vendorExtensions.decided.paramText.valueIndent}}}                SerializedValue::Multi(values) => {
+{{{vendorExtensions.decided.paramText.valueIndent}}}                    for v in values {
+{{{vendorExtensions.decided.paramText.valueIndent}}}                        query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{vendorExtensions.decided.allowReserved}}));
+{{{vendorExtensions.decided.paramText.valueIndent}}}                    }
+{{{vendorExtensions.decided.paramText.valueIndent}}}                }
+{{{vendorExtensions.decided.paramText.valueIndent}}}            }
+{{{vendorExtensions.decided.paramText.valueIndent}}}        }{{{vendorExtensions.decided.paramText.valueClose}}}
 {{/vendorExtensions.decided.queryStyled}}
 {{/queryParams}}
 
@@ -811,9 +712,6 @@ impl {{classname}} {
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
             Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}")))
         })?;
-{{#vendorExtensions.decided.queryContent}}
-        header_params.insert("{{{vendorExtensions.wireLiteral}}}".to_string(), object_serializer::serialize(&opts.{{paramName}})?);
-{{/vendorExtensions.decided.queryContent}}
 {{^vendorExtensions.decided.queryContent}}
 {{#vendorExtensions.decided.stringTyped}}
         /* A required string must not be empty: reject it like the other SDKs. */
@@ -821,49 +719,33 @@ impl {{classname}} {
             return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}"))));
         }
 {{/vendorExtensions.decided.stringTyped}}
-{{#isArray}}
-        let items: Vec<String> = opts.{{paramName}}.iter().map(object_serializer::stringify).collect();
-{{/isArray}}
-        if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
-            "{{{vendorExtensions.wireLiteral}}}",
-            {{#isArray}}None{{/isArray}}{{^isArray}}Some(&object_serializer::stringify_param(&opts.{{paramName}}, "{{style}}", {{isExplode}})?){{/isArray}},
-            {{#isArray}}Some(&items){{/isArray}}{{^isArray}}None{{/isArray}},
-            "header",
-            "{{{dataType}}}",
-            "",
-            "{{style}}",
-            {{isExplode}},
-        ) {
-            header_params.insert("{{{vendorExtensions.wireLiteral}}}".to_string(), v);
-        }
 {{/vendorExtensions.decided.queryContent}}
 {{/required}}
 {{^required}}
         if let Some(opts) = options {
             if let Some(ref val) = opts.{{paramName}} {
+{{/required}}
 {{#vendorExtensions.decided.queryContent}}
-                header_params.insert("{{{vendorExtensions.wireLiteral}}}".to_string(), object_serializer::serialize(val)?);
+{{{vendorExtensions.decided.paramText.valueIndent}}}        header_params.insert("{{{vendorExtensions.wireLiteral}}}".to_string(), object_serializer::serialize({{{vendorExtensions.decided.paramText.partBorrowed}}})?);{{{vendorExtensions.decided.paramText.valueClose}}}
 {{/vendorExtensions.decided.queryContent}}
 {{^vendorExtensions.decided.queryContent}}
 {{#isArray}}
-                let items: Vec<String> = val.iter().map(object_serializer::stringify).collect();
+{{{vendorExtensions.decided.paramText.valueIndent}}}        let items: Vec<String> = {{{vendorExtensions.decided.paramText.partValue}}}.iter().map(object_serializer::stringify).collect();
 {{/isArray}}
-                if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
-                    "{{{vendorExtensions.wireLiteral}}}",
-                    {{#isArray}}None{{/isArray}}{{^isArray}}Some(&object_serializer::stringify_param(val, "{{style}}", {{isExplode}})?){{/isArray}},
-                    {{#isArray}}Some(&items){{/isArray}}{{^isArray}}None{{/isArray}},
-                    "header",
-                    "{{{dataType}}}",
-                    "",
-                    "{{style}}",
-                    {{isExplode}},
-                ) {
-                    header_params.insert("{{{vendorExtensions.wireLiteral}}}".to_string(), v);
-                }
+{{{vendorExtensions.decided.paramText.valueIndent}}}        if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
+{{{vendorExtensions.decided.paramText.valueIndent}}}            "{{{vendorExtensions.wireLiteral}}}",
+{{{vendorExtensions.decided.paramText.valueIndent}}}            {{#isArray}}None,
+{{{vendorExtensions.decided.paramText.valueIndent}}}            Some(&items),{{/isArray}}{{^isArray}}Some(&object_serializer::stringify_param({{{vendorExtensions.decided.paramText.partBorrowed}}}, "{{style}}", {{isExplode}})?),
+{{{vendorExtensions.decided.paramText.valueIndent}}}            None,{{/isArray}}
+{{{vendorExtensions.decided.paramText.valueIndent}}}            "header",
+{{{vendorExtensions.decided.paramText.valueIndent}}}            "{{{dataType}}}",
+{{{vendorExtensions.decided.paramText.valueIndent}}}            "",
+{{{vendorExtensions.decided.paramText.valueIndent}}}            "{{style}}",
+{{{vendorExtensions.decided.paramText.valueIndent}}}            {{isExplode}},
+{{{vendorExtensions.decided.paramText.valueIndent}}}        ) {
+{{{vendorExtensions.decided.paramText.valueIndent}}}            header_params.insert("{{{vendorExtensions.wireLiteral}}}".to_string(), v);
+{{{vendorExtensions.decided.paramText.valueIndent}}}        }{{{vendorExtensions.decided.paramText.valueClose}}}
 {{/vendorExtensions.decided.queryContent}}
-            }
-        }
-{{/required}}
 {{/headerParams}}
 {{#hasCookieParams}}
         let mut cookie_parts: Vec<String> = Vec::new();
@@ -1007,64 +889,7 @@ impl {{classname}} {
         if let Some(opts) = options {
 {{/vendorExtensions.decided.opRequiredMultipartBody}}
 {{#formParams}}
-{{#required}}
-{{#isArray}}
-{{#items.isFile}}
-            multipart.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), {{#vendorExtensions.decided.partEncoded}}MultipartValue::encoded({{/vendorExtensions.decided.partEncoded}}MultipartValue::List(opts.{{paramName}}.iter().map(|b| MultipartValue::File(b.clone())).collect()){{#vendorExtensions.decided.partEncoded}}, {{#vendorExtensions.decided.partContentType}}Some("{{{.}}}"){{/vendorExtensions.decided.partContentType}}{{^vendorExtensions.decided.partContentType}}None{{/vendorExtensions.decided.partContentType}}, &[{{#vendorExtensions.decided.partHeaders}}("{{name}}", r#"{{{value}}}"#){{^-last}}, {{/-last}}{{/vendorExtensions.decided.partHeaders}}]){{/vendorExtensions.decided.partEncoded}}));
-{{/items.isFile}}
-{{^items.isFile}}
-            multipart.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), {{#vendorExtensions.decided.partEncoded}}MultipartValue::encoded({{/vendorExtensions.decided.partEncoded}}MultipartValue::List(opts.{{paramName}}.iter().map(|v| MultipartValue::Text(object_serializer::stringify(v))).collect()){{#vendorExtensions.decided.partEncoded}}, {{#vendorExtensions.decided.partContentType}}Some("{{{.}}}"){{/vendorExtensions.decided.partContentType}}{{^vendorExtensions.decided.partContentType}}None{{/vendorExtensions.decided.partContentType}}, &[{{#vendorExtensions.decided.partHeaders}}("{{name}}", r#"{{{value}}}"#){{^-last}}, {{/-last}}{{/vendorExtensions.decided.partHeaders}}]){{/vendorExtensions.decided.partEncoded}}));
-{{/items.isFile}}
-{{/isArray}}
-{{^isArray}}
-{{#vendorExtensions.decided.paramFile}}
-            multipart.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), {{#vendorExtensions.decided.partEncoded}}MultipartValue::encoded({{/vendorExtensions.decided.partEncoded}}MultipartValue::File(opts.{{paramName}}.clone()){{#vendorExtensions.decided.partEncoded}}, {{#vendorExtensions.decided.partContentType}}Some("{{{.}}}"){{/vendorExtensions.decided.partContentType}}{{^vendorExtensions.decided.partContentType}}None{{/vendorExtensions.decided.partContentType}}, &[{{#vendorExtensions.decided.partHeaders}}("{{name}}", r#"{{{value}}}"#){{^-last}}, {{/-last}}{{/vendorExtensions.decided.partHeaders}}]){{/vendorExtensions.decided.partEncoded}}));
-{{/vendorExtensions.decided.paramFile}}
-{{^vendorExtensions.decided.paramFile}}
-{{#isPrimitiveType}}
-            multipart.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), {{#vendorExtensions.decided.partEncoded}}MultipartValue::encoded({{/vendorExtensions.decided.partEncoded}}MultipartValue::Text(object_serializer::stringify(&opts.{{paramName}})){{#vendorExtensions.decided.partEncoded}}, {{#vendorExtensions.decided.partContentType}}Some("{{{.}}}"){{/vendorExtensions.decided.partContentType}}{{^vendorExtensions.decided.partContentType}}None{{/vendorExtensions.decided.partContentType}}, &[{{#vendorExtensions.decided.partHeaders}}("{{name}}", r#"{{{value}}}"#){{^-last}}, {{/-last}}{{/vendorExtensions.decided.partHeaders}}]){{/vendorExtensions.decided.partEncoded}}));
-{{/isPrimitiveType}}
-{{^isPrimitiveType}}
-{{#vendorExtensions.decided.paramEnumReference}}
-            multipart.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), {{#vendorExtensions.decided.partEncoded}}MultipartValue::encoded({{/vendorExtensions.decided.partEncoded}}MultipartValue::Text(object_serializer::stringify(&opts.{{paramName}})){{#vendorExtensions.decided.partEncoded}}, {{#vendorExtensions.decided.partContentType}}Some("{{{.}}}"){{/vendorExtensions.decided.partContentType}}{{^vendorExtensions.decided.partContentType}}None{{/vendorExtensions.decided.partContentType}}, &[{{#vendorExtensions.decided.partHeaders}}("{{name}}", r#"{{{value}}}"#){{^-last}}, {{/-last}}{{/vendorExtensions.decided.partHeaders}}]){{/vendorExtensions.decided.partEncoded}}));
-{{/vendorExtensions.decided.paramEnumReference}}
-{{^vendorExtensions.decided.paramEnumReference}}
-            multipart.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), {{#vendorExtensions.decided.partEncoded}}MultipartValue::encoded({{/vendorExtensions.decided.partEncoded}}MultipartValue::Json(object_serializer::serialize(&opts.{{paramName}})?){{#vendorExtensions.decided.partEncoded}}, {{#vendorExtensions.decided.partContentType}}Some("{{{.}}}"){{/vendorExtensions.decided.partContentType}}{{^vendorExtensions.decided.partContentType}}None{{/vendorExtensions.decided.partContentType}}, &[{{#vendorExtensions.decided.partHeaders}}("{{name}}", r#"{{{value}}}"#){{^-last}}, {{/-last}}{{/vendorExtensions.decided.partHeaders}}]){{/vendorExtensions.decided.partEncoded}}));
-{{/vendorExtensions.decided.paramEnumReference}}
-{{/isPrimitiveType}}
-{{/vendorExtensions.decided.paramFile}}
-{{/isArray}}
-{{/required}}
-{{^required}}
-            if let Some(ref val) = opts.{{paramName}} {
-{{#isArray}}
-{{#items.isFile}}
-                multipart.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), {{#vendorExtensions.decided.partEncoded}}MultipartValue::encoded({{/vendorExtensions.decided.partEncoded}}MultipartValue::List(val.iter().map(|b| MultipartValue::File(b.clone())).collect()){{#vendorExtensions.decided.partEncoded}}, {{#vendorExtensions.decided.partContentType}}Some("{{{.}}}"){{/vendorExtensions.decided.partContentType}}{{^vendorExtensions.decided.partContentType}}None{{/vendorExtensions.decided.partContentType}}, &[{{#vendorExtensions.decided.partHeaders}}("{{name}}", r#"{{{value}}}"#){{^-last}}, {{/-last}}{{/vendorExtensions.decided.partHeaders}}]){{/vendorExtensions.decided.partEncoded}}));
-{{/items.isFile}}
-{{^items.isFile}}
-                multipart.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), {{#vendorExtensions.decided.partEncoded}}MultipartValue::encoded({{/vendorExtensions.decided.partEncoded}}MultipartValue::List(val.iter().map(|v| MultipartValue::Text(object_serializer::stringify(v))).collect()){{#vendorExtensions.decided.partEncoded}}, {{#vendorExtensions.decided.partContentType}}Some("{{{.}}}"){{/vendorExtensions.decided.partContentType}}{{^vendorExtensions.decided.partContentType}}None{{/vendorExtensions.decided.partContentType}}, &[{{#vendorExtensions.decided.partHeaders}}("{{name}}", r#"{{{value}}}"#){{^-last}}, {{/-last}}{{/vendorExtensions.decided.partHeaders}}]){{/vendorExtensions.decided.partEncoded}}));
-{{/items.isFile}}
-{{/isArray}}
-{{^isArray}}
-{{#vendorExtensions.decided.paramFile}}
-                multipart.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), {{#vendorExtensions.decided.partEncoded}}MultipartValue::encoded({{/vendorExtensions.decided.partEncoded}}MultipartValue::File(val.clone()){{#vendorExtensions.decided.partEncoded}}, {{#vendorExtensions.decided.partContentType}}Some("{{{.}}}"){{/vendorExtensions.decided.partContentType}}{{^vendorExtensions.decided.partContentType}}None{{/vendorExtensions.decided.partContentType}}, &[{{#vendorExtensions.decided.partHeaders}}("{{name}}", r#"{{{value}}}"#){{^-last}}, {{/-last}}{{/vendorExtensions.decided.partHeaders}}]){{/vendorExtensions.decided.partEncoded}}));
-{{/vendorExtensions.decided.paramFile}}
-{{^vendorExtensions.decided.paramFile}}
-{{#isPrimitiveType}}
-                multipart.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), {{#vendorExtensions.decided.partEncoded}}MultipartValue::encoded({{/vendorExtensions.decided.partEncoded}}MultipartValue::Text(object_serializer::stringify(val)){{#vendorExtensions.decided.partEncoded}}, {{#vendorExtensions.decided.partContentType}}Some("{{{.}}}"){{/vendorExtensions.decided.partContentType}}{{^vendorExtensions.decided.partContentType}}None{{/vendorExtensions.decided.partContentType}}, &[{{#vendorExtensions.decided.partHeaders}}("{{name}}", r#"{{{value}}}"#){{^-last}}, {{/-last}}{{/vendorExtensions.decided.partHeaders}}]){{/vendorExtensions.decided.partEncoded}}));
-{{/isPrimitiveType}}
-{{^isPrimitiveType}}
-{{#vendorExtensions.decided.paramEnumReference}}
-                multipart.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), {{#vendorExtensions.decided.partEncoded}}MultipartValue::encoded({{/vendorExtensions.decided.partEncoded}}MultipartValue::Text(object_serializer::stringify(val)){{#vendorExtensions.decided.partEncoded}}, {{#vendorExtensions.decided.partContentType}}Some("{{{.}}}"){{/vendorExtensions.decided.partContentType}}{{^vendorExtensions.decided.partContentType}}None{{/vendorExtensions.decided.partContentType}}, &[{{#vendorExtensions.decided.partHeaders}}("{{name}}", r#"{{{value}}}"#){{^-last}}, {{/-last}}{{/vendorExtensions.decided.partHeaders}}]){{/vendorExtensions.decided.partEncoded}}));
-{{/vendorExtensions.decided.paramEnumReference}}
-{{^vendorExtensions.decided.paramEnumReference}}
-                multipart.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), {{#vendorExtensions.decided.partEncoded}}MultipartValue::encoded({{/vendorExtensions.decided.partEncoded}}MultipartValue::Json(object_serializer::serialize(val)?){{#vendorExtensions.decided.partEncoded}}, {{#vendorExtensions.decided.partContentType}}Some("{{{.}}}"){{/vendorExtensions.decided.partContentType}}{{^vendorExtensions.decided.partContentType}}None{{/vendorExtensions.decided.partContentType}}, &[{{#vendorExtensions.decided.partHeaders}}("{{name}}", r#"{{{value}}}"#){{^-last}}, {{/-last}}{{/vendorExtensions.decided.partHeaders}}]){{/vendorExtensions.decided.partEncoded}}));
-{{/vendorExtensions.decided.paramEnumReference}}
-{{/isPrimitiveType}}
-{{/vendorExtensions.decided.paramFile}}
-{{/isArray}}
-            }
-{{/required}}
+{{{vendorExtensions.decided.paramText.partOpen}}}multipart.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), {{#vendorExtensions.decided.partEncoded}}MultipartValue::encoded({{/vendorExtensions.decided.partEncoded}}{{#isArray}}{{#items.isFile}}MultipartValue::List({{{vendorExtensions.decided.paramText.partValue}}}.iter().map(|b| MultipartValue::File(b.clone())).collect()){{/items.isFile}}{{^items.isFile}}MultipartValue::List({{{vendorExtensions.decided.paramText.partValue}}}.iter().map(|v| MultipartValue::Text(object_serializer::stringify(v))).collect()){{/items.isFile}}{{/isArray}}{{^isArray}}{{#vendorExtensions.decided.paramFile}}MultipartValue::File({{{vendorExtensions.decided.paramText.partValue}}}.clone()){{/vendorExtensions.decided.paramFile}}{{^vendorExtensions.decided.paramFile}}{{#isPrimitiveType}}MultipartValue::Text(object_serializer::stringify({{{vendorExtensions.decided.paramText.partBorrowed}}})){{/isPrimitiveType}}{{^isPrimitiveType}}{{#vendorExtensions.decided.paramEnumReference}}MultipartValue::Text(object_serializer::stringify({{{vendorExtensions.decided.paramText.partBorrowed}}})){{/vendorExtensions.decided.paramEnumReference}}{{^vendorExtensions.decided.paramEnumReference}}MultipartValue::Json(object_serializer::serialize({{{vendorExtensions.decided.paramText.partBorrowed}}})?){{/vendorExtensions.decided.paramEnumReference}}{{/isPrimitiveType}}{{/vendorExtensions.decided.paramFile}}{{/isArray}}{{#vendorExtensions.decided.partEncoded}}, {{#vendorExtensions.decided.partContentType}}Some("{{{.}}}"){{/vendorExtensions.decided.partContentType}}{{^vendorExtensions.decided.partContentType}}None{{/vendorExtensions.decided.partContentType}}, &[{{#vendorExtensions.decided.partHeaders}}("{{name}}", r#"{{{value}}}"#){{^-last}}, {{/-last}}{{/vendorExtensions.decided.partHeaders}}]){{/vendorExtensions.decided.partEncoded}}));{{{vendorExtensions.decided.paramText.partClose}}}
 {{/formParams}}
 {{^vendorExtensions.decided.opRequiredMultipartBody}}
         }
@@ -1126,11 +951,11 @@ impl {{classname}} {
             let items: Vec<String> = opts.{{paramName}}.iter().map(object_serializer::stringify).collect();
 {{/isArray}}
             for (k, v) in value_serializer::styled_form_pairs("{{{vendorExtensions.wireLiteral}}}", &opts.{{paramName}}, {{#isArray}}Some(&items){{/isArray}}{{^isArray}}None{{/isArray}}, "{{style}}", {{isExplode}})? {
-                form_pairs.push((k, serde_json::Value::String(v), {{#vendorExtensions.decided.formAllowReserved}}true{{/vendorExtensions.decided.formAllowReserved}}{{^vendorExtensions.decided.formAllowReserved}}false{{/vendorExtensions.decided.formAllowReserved}}));
+                form_pairs.push((k, serde_json::Value::String(v), {{vendorExtensions.decided.formAllowReserved}}));
             }
 {{/vendorExtensions.decided.formStyled}}
 {{^vendorExtensions.decided.formStyled}}
-            form_pairs.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), serde_json::to_value(&opts.{{paramName}})?, {{#vendorExtensions.decided.formAllowReserved}}true{{/vendorExtensions.decided.formAllowReserved}}{{^vendorExtensions.decided.formAllowReserved}}false{{/vendorExtensions.decided.formAllowReserved}}));
+            form_pairs.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), serde_json::to_value(&opts.{{paramName}})?, {{vendorExtensions.decided.formAllowReserved}}));
 {{/vendorExtensions.decided.formStyled}}
 {{/required}}
 {{^required}}
@@ -1141,11 +966,11 @@ impl {{classname}} {
                 let items: Vec<String> = val.iter().map(object_serializer::stringify).collect();
 {{/isArray}}
                 for (k, v) in value_serializer::styled_form_pairs("{{{vendorExtensions.wireLiteral}}}", val, {{#isArray}}Some(&items){{/isArray}}{{^isArray}}None{{/isArray}}, "{{style}}", {{isExplode}})? {
-                    form_pairs.push((k, serde_json::Value::String(v), {{#vendorExtensions.decided.formAllowReserved}}true{{/vendorExtensions.decided.formAllowReserved}}{{^vendorExtensions.decided.formAllowReserved}}false{{/vendorExtensions.decided.formAllowReserved}}));
+                    form_pairs.push((k, serde_json::Value::String(v), {{vendorExtensions.decided.formAllowReserved}}));
                 }
 {{/vendorExtensions.decided.formStyled}}
 {{^vendorExtensions.decided.formStyled}}
-                form_pairs.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), serde_json::to_value(val)?, {{#vendorExtensions.decided.formAllowReserved}}true{{/vendorExtensions.decided.formAllowReserved}}{{^vendorExtensions.decided.formAllowReserved}}false{{/vendorExtensions.decided.formAllowReserved}}));
+                form_pairs.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), serde_json::to_value(val)?, {{vendorExtensions.decided.formAllowReserved}}));
 {{/vendorExtensions.decided.formStyled}}
             }
 {{/required}}
@@ -1280,7 +1105,7 @@ impl {{classname}} {
         /* A JSON Lines response is returned as a stream of decoded items, not
          * read yet; the call returns once the response headers have arrived. */
         self.base
-            .invoke_api_for_json_lines::<{{{vendorExtensions.op.streamItem}}}>(params, stream_options, {{^vendorExtensions.decided.opStreamTyped}}true{{/vendorExtensions.decided.opStreamTyped}}{{#vendorExtensions.decided.opStreamTyped}}false{{/vendorExtensions.decided.opStreamTyped}}, {{#vendorExtensions.decided.opStreamRecordSeparated}}true{{/vendorExtensions.decided.opStreamRecordSeparated}}{{^vendorExtensions.decided.opStreamRecordSeparated}}false{{/vendorExtensions.decided.opStreamRecordSeparated}})
+            .invoke_api_for_json_lines::<{{{vendorExtensions.op.streamItem}}}>(params, stream_options, {{^vendorExtensions.decided.opStreamTyped}}true{{/vendorExtensions.decided.opStreamTyped}}{{#vendorExtensions.decided.opStreamTyped}}false{{/vendorExtensions.decided.opStreamTyped}}, {{vendorExtensions.decided.opStreamRecordSeparated}})
             .await
 {{/vendorExtensions.decided.opStreamsJsonLines}}
 {{#vendorExtensions.decided.opStreamsSse}}
@@ -1367,22 +1192,13 @@ impl {{classname}} {
     #[deprecated]
 {{/vendorExtensions.decided.opDeprecated}}
     pub fn {{vendorExtensions.op.pagesMethodName}}(
-        &self,
-{{#vendorExtensions.decided.opSignatureArgs}}
-{{#decidedSlot.slotPath}}        {{paramName}}: {{{dataType}}},
-{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}        {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
-{{/decidedSlot.slotBody}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}        options: Option<&{{{dataType}}}>,
-{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
+        &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
+
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
     ) -> {{{vendorExtensions.op.pagination.paginatorType}}} {
-        let api = self.clone();
-{{#vendorExtensions.decided.opSignatureArgs}}
-{{#decidedSlot.slotOptions}}
-        let base_options: Option<{{{dataType}}}> = options.cloned();
-{{/decidedSlot.slotOptions}}
-{{/vendorExtensions.decided.opSignatureArgs}}
+        let api = self.clone();{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.baseOptionsLine}}}{{/vendorExtensions.decided.opSignatureArgs}}
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
         let request_content_type: Option<String> = request_content_type.map(str::to_string);
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
@@ -1390,15 +1206,7 @@ impl {{classname}} {
         Paginator::of_cursor(
             base_options.as_ref().and_then(|options| options.{{vendorExtensions.op.pagination.requestParamName}}{{#vendorExtensions.op.pagination.cursorIsString}}.clone(){{/vendorExtensions.op.pagination.cursorIsString}}),
             move |cursor: Option<{{{vendorExtensions.op.pagination.cursorType}}}>| -> PageFuture<{{{returnType}}}> {
-                let api = api.clone();
-{{#vendorExtensions.decided.opSignatureArgs}}
-{{#decidedSlot.slotPath}}
-                let {{paramName}} = Clone::clone(&{{paramName}});
-{{/decidedSlot.slotPath}}
-{{#decidedSlot.slotBody}}
-                let {{paramName}} = Clone::clone(&{{paramName}});
-{{/decidedSlot.slotBody}}
-{{/vendorExtensions.decided.opSignatureArgs}}
+                let api = api.clone();{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.cloneLine}}}{{/vendorExtensions.decided.opSignatureArgs}}
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
                 let request_content_type = request_content_type.clone();
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
@@ -1418,12 +1226,8 @@ impl {{classname}} {
 {{/decidedSlot.slotOptions}}
 {{/vendorExtensions.decided.opSignatureArgs}}
                 Box::pin(async move {
-                    api.{{operationId}}_with_http_info(
-{{#vendorExtensions.decided.opSignatureArgs}}
-{{#decidedSlot.slotPath}}                        {{paramName}},
-{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}                        {{paramName}},
-{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}                        page_options.as_ref(),
-{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
+                    api.{{operationId}}_with_http_info({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardPage}}}{{/vendorExtensions.decided.opSignatureArgs}}
+
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
                         request_content_type.as_deref(),
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
@@ -1462,30 +1266,13 @@ impl {{classname}} {
         Paginator::{{#vendorExtensions.decided.pagingLink}}of_link{{/vendorExtensions.decided.pagingLink}}{{#vendorExtensions.decided.pagingBody}}of_next_url{{/vendorExtensions.decided.pagingBody}}(
             self.base.base_url().to_string(),
             move |page_url: Option<String>| -> PageFuture<{{{returnType}}}> {
-                let api = api.clone();
-{{#vendorExtensions.decided.opSignatureArgs}}
-{{#decidedSlot.slotPath}}
-                let {{paramName}} = Clone::clone(&{{paramName}});
-{{/decidedSlot.slotPath}}
-{{#decidedSlot.slotBody}}
-                let {{paramName}} = Clone::clone(&{{paramName}});
-{{/decidedSlot.slotBody}}
-{{/vendorExtensions.decided.opSignatureArgs}}
+                let api = api.clone();{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.cloneLine}}}{{/vendorExtensions.decided.opSignatureArgs}}
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
                 let request_content_type = request_content_type.clone();
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
-{{#vendorExtensions.decided.opSignatureArgs}}
-{{#decidedSlot.slotOptions}}
-                let page_options = base_options.clone();
-{{/decidedSlot.slotOptions}}
-{{/vendorExtensions.decided.opSignatureArgs}}
-                Box::pin(async move {
-                    api.{{operationId}}_invoke(
-{{#vendorExtensions.decided.opSignatureArgs}}
-{{#decidedSlot.slotPath}}                        {{paramName}},
-{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}                        {{paramName}},
-{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}                        page_options.as_ref(),
-{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.pageOptionsLine}}}{{/vendorExtensions.decided.opSignatureArgs}}                Box::pin(async move {
+                    api.{{operationId}}_invoke({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardPage}}}{{/vendorExtensions.decided.opSignatureArgs}}
+
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
                         request_content_type.as_deref(),
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
@@ -1526,13 +1313,8 @@ pub trait {{classname}}Trait {
     #[deprecated]
 {{/vendorExtensions.decided.opDeprecated}}
     fn {{vendorExtensions.op.streamMethodName}}(
-        &self,
-{{#vendorExtensions.decided.opSignatureArgs}}
-{{#decidedSlot.slotPath}}        {{paramName}}: {{{dataType}}},
-{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}        {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
-{{/decidedSlot.slotBody}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotServer}}        server: Option<&dyn {{{dataType}}}>,
-{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}        options: Option<&{{{dataType}}}>,
-{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
+        &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
+
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
@@ -1544,13 +1326,8 @@ pub trait {{classname}}Trait {
     #[deprecated]
 {{/vendorExtensions.decided.opDeprecated}}
     fn {{operationId}}(
-        &self,
-{{#vendorExtensions.decided.opSignatureArgs}}
-{{#decidedSlot.slotPath}}        {{paramName}}: {{{dataType}}},
-{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}        {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
-{{/decidedSlot.slotBody}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotServer}}        server: Option<&dyn {{{dataType}}}>,
-{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}        options: Option<&{{{dataType}}}>,
-{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
+        &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
+
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
@@ -1559,13 +1336,8 @@ pub trait {{classname}}Trait {
     #[deprecated]
 {{/vendorExtensions.decided.opDeprecated}}
     fn {{operationId}}_with_http_info(
-        &self,
-{{#vendorExtensions.decided.opSignatureArgs}}
-{{#decidedSlot.slotPath}}        {{paramName}}: {{{dataType}}},
-{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}        {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
-{{/decidedSlot.slotBody}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotServer}}        server: Option<&dyn {{{dataType}}}>,
-{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}        options: Option<&{{{dataType}}}>,
-{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
+        &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
+
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
@@ -1575,12 +1347,8 @@ pub trait {{classname}}Trait {
     #[deprecated]
 {{/vendorExtensions.decided.opDeprecated}}
     fn {{vendorExtensions.op.pagesMethodName}}(
-        &self,
-{{#vendorExtensions.decided.opSignatureArgs}}
-{{#decidedSlot.slotPath}}        {{paramName}}: {{{dataType}}},
-{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}        {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
-{{/decidedSlot.slotBody}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}        options: Option<&{{{dataType}}}>,
-{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
+        &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
+
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
@@ -1597,25 +1365,16 @@ impl {{classname}}Trait for {{classname}} {
     #[allow(deprecated)]
 {{/vendorExtensions.decided.opDeprecated}}
     fn {{vendorExtensions.op.streamMethodName}}(
-        &self,
-{{#vendorExtensions.decided.opSignatureArgs}}
-{{#decidedSlot.slotPath}}        {{paramName}}: {{{dataType}}},
-{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}        {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
-{{/decidedSlot.slotBody}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotServer}}        server: Option<&dyn {{{dataType}}}>,
-{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}        options: Option<&{{{dataType}}}>,
-{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
+        &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
+
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
         stream_options: Option<&StreamOptions>,
     ) -> impl Future<Output = Result<{{{returnType}}}, crate::Error>> {
         {{classname}}::{{vendorExtensions.op.streamMethodName}}(
-            self,
-{{#vendorExtensions.decided.opSignatureArgs}}
-{{^decidedSlot.slotServer}}{{^decidedSlot.slotOptions}}            {{paramName}},
-{{/decidedSlot.slotOptions}}{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotServer}}            server,
-{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}            options,
-{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
+            self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
+
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
             request_content_type,
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
@@ -1628,24 +1387,15 @@ impl {{classname}}Trait for {{classname}} {
     #[allow(deprecated)]
 {{/vendorExtensions.decided.opDeprecated}}
     fn {{operationId}}(
-        &self,
-{{#vendorExtensions.decided.opSignatureArgs}}
-{{#decidedSlot.slotPath}}        {{paramName}}: {{{dataType}}},
-{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}        {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
-{{/decidedSlot.slotBody}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotServer}}        server: Option<&dyn {{{dataType}}}>,
-{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}        options: Option<&{{{dataType}}}>,
-{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
+        &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
+
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
     ) -> impl Future<Output = Result<{{#vendorExtensions.decided.opReturns}}{{{.}}}{{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}(){{/vendorExtensions.decided.opReturns}}, crate::Error>> {
         {{classname}}::{{operationId}}(
-            self,
-{{#vendorExtensions.decided.opSignatureArgs}}
-{{^decidedSlot.slotServer}}{{^decidedSlot.slotOptions}}            {{paramName}},
-{{/decidedSlot.slotOptions}}{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotServer}}            server,
-{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}            options,
-{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
+            self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
+
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
             request_content_type,
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
@@ -1656,24 +1406,15 @@ impl {{classname}}Trait for {{classname}} {
     #[allow(deprecated)]
 {{/vendorExtensions.decided.opDeprecated}}
     fn {{operationId}}_with_http_info(
-        &self,
-{{#vendorExtensions.decided.opSignatureArgs}}
-{{#decidedSlot.slotPath}}        {{paramName}}: {{{dataType}}},
-{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}        {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
-{{/decidedSlot.slotBody}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotServer}}        server: Option<&dyn {{{dataType}}}>,
-{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}        options: Option<&{{{dataType}}}>,
-{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
+        &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
+
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
     ) -> impl Future<Output = Result<ApiResult<{{#vendorExtensions.decided.opReturns}}{{{.}}}{{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}(){{/vendorExtensions.decided.opReturns}}>, crate::Error>> {
         {{classname}}::{{operationId}}_with_http_info(
-            self,
-{{#vendorExtensions.decided.opSignatureArgs}}
-{{^decidedSlot.slotServer}}{{^decidedSlot.slotOptions}}            {{paramName}},
-{{/decidedSlot.slotOptions}}{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotServer}}            server,
-{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}            options,
-{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
+            self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
+
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
             request_content_type,
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
@@ -1685,22 +1426,15 @@ impl {{classname}}Trait for {{classname}} {
     #[allow(deprecated)]
 {{/vendorExtensions.decided.opDeprecated}}
     fn {{vendorExtensions.op.pagesMethodName}}(
-        &self,
-{{#vendorExtensions.decided.opSignatureArgs}}
-{{#decidedSlot.slotPath}}        {{paramName}}: {{{dataType}}},
-{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}        {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
-{{/decidedSlot.slotBody}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}        options: Option<&{{{dataType}}}>,
-{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
+        &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
+
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
     ) -> {{{vendorExtensions.op.pagination.paginatorType}}} {
         {{classname}}::{{vendorExtensions.op.pagesMethodName}}(
-            self,
-{{#vendorExtensions.decided.opSignatureArgs}}
-{{^decidedSlot.slotServer}}{{^decidedSlot.slotOptions}}            {{paramName}},
-{{/decidedSlot.slotOptions}}{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}            options,
-{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
+            self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
+
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
             request_content_type,
 {{/vendorExtensions.decided.opHasMultipleConsumes}}

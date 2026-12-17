@@ -19,6 +19,7 @@ import io.github.mridang.codegen.generators.model.ModelDescriptor.StringEscape;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.UnionForm;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.VariantNaming;
 import io.github.mridang.codegen.generators.model.Presence;
+import io.github.mridang.codegen.generators.model.ShapeCodec;
 import io.github.mridang.codegen.generators.model.TypeNode.ScalarKind;
 import java.util.Set;
 
@@ -40,8 +41,43 @@ public final class RustModelDescriptor {
     private RustModelDescriptor() {
     }
 
+    /**
+     * The serde attribute that reads and writes a field whose value needs its own module: {@code serde}
+     * for a required field, {@code serdeNullable} for a required nullable one, {@code serdeSeeded} for an
+     * optional field with a schema default and {@code serdeOptional} for one without, which also has to
+     * say that an absent key is allowed.
+     */
+    static ShapeCodec shapeCodec() {
+        final ShapeCodec codec = ShapeCodec.declare();
+        attributes(codec, "serde", "", "", "", "::deserialize");
+        attributes(codec, "serdeNullable", "", "::option", "_option", "::option");
+        attributes(codec, "serdeSeeded", "", "::option", "_option", "::option");
+        attributes(codec, "serdeOptional", ", default", "::option", "_option", "::option");
+        return codec;
+    }
+
+    private static void attributes(
+            ShapeCodec codec, String set, String absent, String module, String container, String uri) {
+        final String with = absent + ", with = \"";
+        final String serializers = "crate::object_serializer::";
+        codec.rule(set, "bytes", with + "super::base64_serde" + module + "\"")
+                .rule(set, "list", "%{item:" + set + "Bytes}")
+                .rule(set, "list,!unique", "%{item:" + set + "Decimal}")
+                .rule(set, "map", "%{item:" + set + "Map}")
+                .rule(set, "duration", with + "crate::proto_duration" + module + "\"")
+                .rule(set, "time", with + serializers + "naive_time" + module + "\"")
+                .rule(set, "uri", absent + ", deserialize_with = \"" + serializers + "absolute_uri" + uri + "\"")
+                .rule(set, "declaredDecimalNumber", with + serializers + "decimal_number" + module + "\"")
+                .rule(set, "decimalString", with + serializers + "decimal_string" + module + "\"");
+        codec.rule(set + "Bytes", "bytes", with + "super::base64_serde::vec" + container + "\"");
+        codec.rule(set + "Map", "bytes", with + "super::base64_serde::map" + container + "\"");
+        codec.rule(set + "Decimal", "declaredDecimalNumber", with + serializers + "decimal_number::vec" + container + "\"")
+                .rule(set + "Decimal", "decimalString", with + serializers + "decimal_string::vec" + container + "\"");
+    }
+
     private static ModelDescriptor build() {
         return ModelDescriptor.builder("rust")
+                .shapeCodec(shapeCodec())
                 .docComment("/// ", io.github.mridang.codegen.generators.model.DocText.Escape.RUSTDOC)
                 .operationCasing(NamingConvention.SNAKE_CASE)
                 .injectedArguments("_param", "options", "server", "request_content_type", "timeout",
