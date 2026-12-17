@@ -8,16 +8,14 @@
                         .replace(
                                 "{" + "{{{vendorExtensions.wireLiteral}}}" + "}",
                                 {{{vendorExtensions.kotlinPathValue}}}){{/pathParams}}
-{{#servers}}
-{{#-first}}
+{{#vendorExtensions.kt.servers}}
         if (server != null) {
             val serverUrl = server.getUrl()
             if (serverUrl.startsWith("http://") || serverUrl.startsWith("https://")) {
                 path = serverUrl + path
             }
         }
-{{/-first}}
-{{/servers}}
+{{/vendorExtensions.kt.servers}}
         val queryParams = mutableMapOf<String, Any?>()
 {{#queryParams}}
 {{{vendorExtensions.kotlinWrite}}}
@@ -26,7 +24,7 @@
 {{#headerParams}}
 {{{vendorExtensions.kotlinWrite}}}
 {{/headerParams}}
-{{#hasCookieParams}}
+{{#vendorExtensions.kt.cookies}}
         val cookieParts = mutableListOf<String>()
 {{#cookieParams}}
 {{{vendorExtensions.kotlinWrite}}}
@@ -34,34 +32,34 @@
         if (cookieParts.isNotEmpty()) {
             headerParams["Cookie"] = cookieParts.joinToString("; ")
         }
-{{/hasCookieParams}}
-{{#hasFormParams}}
+{{/vendorExtensions.kt.cookies}}
+{{#vendorExtensions.kt.form}}
         val formBody = mutableMapOf<String, Any?>()
 {{#formParams}}
 {{{vendorExtensions.kotlinWrite}}}
 {{/formParams}}
 
-{{/hasFormParams}}
-{{#vendorExtensions.decidedCall.callSelectsContentType}}
+{{/vendorExtensions.kt.form}}
+{{#vendorExtensions.kt.selects}}
         // Reject an unrecognised requestContentType client-side so a typo never
         // rides the wire as an undeclared Content-Type (matching java/elixir and
         // the other SDKs); null defaults to the first declared type.
-        val declaredConsumes = listOf({{#consumes}}"{{{mediaType}}}"{{^-last}}, {{/-last}}{{/consumes}})
+        val declaredConsumes = listOf({{#vendorExtensions.kt.consumes}}{{separator}}"{{{mediaType}}}"{{/vendorExtensions.kt.consumes}})
         val effectiveRequestContentType = when {
             requestContentType == null -> "{{vendorExtensions.op.effectiveConsumes}}"
-{{^vendorExtensions.decidedCall.callMediaRanges}}
+{{#vendorExtensions.kt.noMediaRanges}}
             requestContentType in declaredConsumes -> requestContentType
-{{/vendorExtensions.decidedCall.callMediaRanges}}
-{{#vendorExtensions.decidedCall.callMediaRanges}}
+{{/vendorExtensions.kt.noMediaRanges}}
+{{#vendorExtensions.kt.mediaRanges}}
             /* D216: a concrete type inside a declared media range is accepted;
              * a range itself is never sent as a Content-Type. */
             '*' !in requestContentType && (requestContentType in declaredConsumes ||
                 requestContentType.substringBefore(';').trim().lowercase().let { essence ->
                     essence.count { it == '/' } == 1 && !essence.startsWith('/') && !essence.endsWith('/') &&
-                        ' ' !in essence && listOf({{#vendorExtensions.decidedCall.callMediaRangePrefixes}}"{{prefix}}"{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callMediaRangePrefixes}}).any { essence.startsWith(it) }
+                        ' ' !in essence && listOf({{#vendorExtensions.kt.mediaRangePrefixes}}{{separator}}"{{prefix}}"{{/vendorExtensions.kt.mediaRangePrefixes}}).any { essence.startsWith(it) }
                 }) -> requestContentType
-{{/vendorExtensions.decidedCall.callMediaRanges}}
+{{/vendorExtensions.kt.mediaRanges}}
             else -> throw IllegalArgumentException(
                 "Unsupported request content-type '$requestContentType' for {{operationId}}; declared types are $declaredConsumes")
         }
-{{/vendorExtensions.decidedCall.callSelectsContentType}}
+{{/vendorExtensions.kt.selects}}

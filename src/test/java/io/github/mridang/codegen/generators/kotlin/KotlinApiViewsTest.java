@@ -1,0 +1,326 @@
+package io.github.mridang.codegen.generators.kotlin;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.mridang.codegen.generators.operation.DecidedCall;
+import io.swagger.v3.oas.models.ExternalDocumentation;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
+import org.junit.jupiter.api.Test;
+import org.openapitools.codegen.CodegenOperation;
+import org.openapitools.codegen.CodegenParameter;
+import org.openapitools.codegen.CodegenServer;
+
+class KotlinApiViewsTest {
+
+    private final KotlinApiViews views =
+            new KotlinApiViews(text -> "c:" + text, text -> "l:" + text, text -> "s:" + text);
+
+    private Map<String, Object> view(Map<String, Object> decorators, Consumer<CodegenOperation> arrange, String end) {
+        final CodegenOperation op = new CodegenOperation();
+        op.path = "/things";
+        op.operationId = "find";
+        arrange.accept(op);
+        op.vendorExtensions.put("op", decorators);
+        return views.operation(op, DecidedCall.of(op, decorators), end);
+    }
+
+    private Map<String, Object> view(Map<String, Object> decorators) {
+        return view(decorators, op -> { }, "");
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<Map<String, Object>> items(Map<String, Object> view, String key) {
+        return (List<Map<String, Object>>) java.util.Objects.requireNonNull(view.get(key));
+    }
+
+    @Test
+    void aFlagFillsOneOfTwoBlocks() {
+        for (final List<String> row : List.of(
+                List.of("hasMultipleConsumes", "selects", "fixedContentType"),
+                List.of("hasOptionsParam", "optionsDoc", "noOptionsDoc"),
+                List.of("hasMediaRangeConsumes", "mediaRanges", "noMediaRanges"),
+                List.of("streamTyped", "typedStream", "untypedStream"),
+                List.of("streamOnly", "streamOnly", "buffered"),
+                List.of("streamsBinary", "binary", "named"),
+                List.of("securityNone", "noAuth", "defaultAuth"))) {
+            final String flag = row.get(0);
+            final String whenSet = row.get(1);
+            final String otherwise = row.get(2);
+            final Map<String, Object> set = view(Map.of(flag, true));
+            assertEquals(List.of(true), set.get(whenSet));
+            assertEquals(List.of(), set.get(otherwise));
+            final Map<String, Object> unset = view(Map.of());
+            assertEquals(List.of(), unset.get(whenSet));
+            assertEquals(List.of(true), unset.get(otherwise));
+        }
+    }
+
+    @Test
+    void aFlagOpensItsBlock() {
+        for (final List<String> row : List.of(
+                List.of("hasMultiple2xx", "multipleSuccesses"),
+                List.of("hasErrorSchemaResponses", "typedErrors"),
+                List.of("hasPagesMethod", "paged"))) {
+            final String flag = row.get(0);
+            final String block = row.get(1);
+            assertEquals(List.of(true), view(Map.of(flag, true)).get(block));
+            assertEquals(List.of(), view(Map.of()).get(block));
+        }
+    }
+
+    @Test
+    void aPaginationFactOpensItsBlock() {
+        for (final List<String> row : List.of(
+                List.of("isToken", "token"),
+                List.of("isId", "id"),
+                List.of("isOffset", "offset"),
+                List.of("isPage", "page"),
+                List.of("isLink", "link"),
+                List.of("isBody", "nextUrl"),
+                List.of("isUrlPaged", "urlPaged"),
+                List.of("hasHasMore", "hasMore"),
+                List.of("itemsFromBody", "itemsFromBody"),
+                List.of("nextUrlIsUri", "nextUrlIsUri"))) {
+            final String fact = row.get(0);
+            final String block = row.get(1);
+            assertEquals(List.of(true), view(Map.of("pagination", Map.of(fact, true))).get(block));
+            assertEquals(List.of(), view(Map.of()).get(block));
+        }
+    }
+
+    @Test
+    void theOppositePaginationBlocksFillWhenTheFactIsMissing() {
+        assertEquals(List.of(true), view(Map.of()).get("cursorPaged"));
+        assertEquals(List.of(true), view(Map.of()).get("itemsFromProperty"));
+    }
+
+    @Test
+    void aReturningOperationGetsTheTypedResult() {
+        final Map<String, Object> typed = view(Map.of(), op -> op.returnType = "Thing", "");
+        assertEquals(List.of(true), typed.get("returns"));
+        assertEquals(List.of(true), typed.get("typedResult"));
+        assertEquals(List.of(), typed.get("unitResult"));
+        final Map<String, Object> unit = view(Map.of());
+        assertEquals(List.of(true), unit.get("unit"));
+        assertEquals(List.of(true), unit.get("unitResult"));
+    }
+
+    @Test
+    void theFramingOfAStreamIsItsTerminatorOrItsRecordSeparator() {
+        final Map<String, Object> open = view(Map.of("streamsSse", true));
+        assertEquals(List.of(true), open.get("noTerminator"));
+        assertEquals(List.of(), open.get("terminators"));
+        assertEquals(List.of("[DONE]"), view(Map.of("streamsSse", true), op -> { }, "[DONE]").get("terminators"));
+        assertEquals(List.of(true), view(Map.of("streamRecordSeparated", true)).get("recordSeparated"));
+        assertEquals(List.of(), view(Map.of()).get("recordSeparated"));
+    }
+
+    @Test
+    void theAuthenticatorFollowsTheSecurityOfTheOperation() {
+        final Map<String, Object> schemes = view(Map.of("hasSecuritySchemes", true, "securitySchemeOrder",
+                List.of(Map.of("schemeId", "a"), Map.of("schemeId", "b"))));
+        assertEquals(
+                List.of(Map.of("schemes", List.of(
+                        Map.of("separator", "", "id", "s:a"), Map.of("separator", ", ", "id", "s:b")))),
+                schemes.get("schemeAuth"));
+        assertEquals(List.of(), schemes.get("requirementAuth"));
+        assertEquals(List.of(), schemes.get("defaultAuth"));
+        final Map<String, Object> combined = view(Map.of("hasSecuritySchemes", true, "hasAllOfGroup", true,
+                "securityAlternatives", List.of(
+                        Map.of("schemeIds", List.of(Map.of("schemeId", "a"))),
+                        Map.of("schemeIds", List.of(Map.of("schemeId", "c"))))));
+        assertEquals(
+                List.of(Map.of("requirements", List.of(
+                        Map.of("separator", "", "schemes", List.of(Map.of("separator", "", "id", "s:a"))),
+                        Map.of("separator", ", ", "schemes", List.of(Map.of("separator", "", "id", "s:c")))))),
+                combined.get("requirementAuth"));
+        assertEquals(List.of(), combined.get("schemeAuth"));
+    }
+
+    @Test
+    void theArgumentsOfTheSignatureCarryTheirSeparatorAndKind() {
+        final Map<String, Object> view = view(Map.of("signatureArgs", List.of(
+                Map.of("paramName", "options", "isOptions", true), Map.of("paramName", "server", "isServer", true))));
+        final List<Map<String, Object>> signature = items(view, "signature");
+        assertEquals("", signature.get(0).get("separator"));
+        assertEquals(List.of(true), signature.get(0).get("options"));
+        assertEquals(", ", signature.get(1).get("separator"));
+        assertEquals(List.of(true), signature.get(1).get("server"));
+        assertEquals(List.of(), view.get("signatureNoServer"));
+    }
+
+    @Test
+    void parametersCarryTheirEscapedDocLine() {
+        final Map<String, Object> view = view(Map.of(), op -> {
+            final CodegenParameter path = new CodegenParameter();
+            path.description = "an id";
+            path.isDeprecated = true;
+            path.vendorExtensions.put("pluralExamples", List.of("one"));
+            op.pathParams.add(path);
+            op.bodyParam = new CodegenParameter();
+        }, "");
+        final Map<String, Object> path = items(view, "pathParams").get(0);
+        assertEquals("l:an id", path.get("doc"));
+        assertEquals(List.of(true), path.get("deprecations"));
+        assertEquals(List.of("one"), path.get("examples"));
+        assertEquals("l:", items(view, "body").get(0).get("doc"));
+    }
+
+    @Test
+    void mediaTypesAndRangePrefixesAreSeparated() {
+        final Map<String, Object> view = view(
+                Map.of("mediaRangePrefixes", List.of(Map.of("prefix", "a/"), Map.of("prefix", "b/"))), op -> {
+                    op.produces = List.of(Map.of("mediaType", "a/x"), Map.of("mediaType", "b/y"));
+                    op.consumes = List.of(Map.of("mediaType", "c/z"));
+                }, "");
+        assertEquals(", ", items(view, "produces").get(1).get("separator"));
+        assertEquals("c/z", items(view, "consumes").get(0).get("mediaType"));
+        assertEquals(", ", items(view, "mediaRangePrefixes").get(1).get("separator"));
+    }
+
+    @Test
+    void cookiesFormServersAndNotesAreOptional() {
+        final Map<String, Object> none = view(Map.of());
+        for (final String key : List.of("cookies", "form", "servers", "notes", "scopes", "deprecated")) {
+            assertEquals(List.of(), none.get(key), key);
+        }
+        final Map<String, Object> all = view(Map.of("hasScopeSummary", true), op -> {
+            op.cookieParams.add(new CodegenParameter());
+            op.formParams.add(new CodegenParameter());
+            op.servers.add(new CodegenServer());
+            op.notes = "careful";
+            op.isDeprecated = true;
+        }, "");
+        for (final String key : List.of("cookies", "form", "servers", "scopes", "deprecated")) {
+            assertEquals(List.of(true), all.get(key), key);
+        }
+        assertEquals(List.of("c:careful"), all.get("notes"));
+    }
+
+    @Test
+    void examplesAndExtensionsHaveALeadOnlyWhenThereAreAny() {
+        final Map<String, Object> view = view(Map.of(
+                "operationExamples", List.of(Map.of("hasDescription", true), Map.of()),
+                "exposedExtensions", List.of(Map.of())));
+        assertEquals(List.of(true), view.get("examplesLead"));
+        assertEquals(List.of(true), view.get("extensionsLead"));
+        assertEquals(List.of(true), items(view, "examples").get(0).get("descriptions"));
+        assertEquals(List.of(), items(view, "examples").get(1).get("descriptions"));
+        assertEquals(List.of(), view(Map.of()).get("examplesLead"));
+        assertEquals(List.of(), view(Map.of()).get("extensionsLead"));
+    }
+
+    @Test
+    void aThrownErrorIsTheSchemaClassOrTheStatusClass() {
+        final Map<String, Object> view = view(Map.of("errorResponses", List.of(
+                Map.of("status", "404", "hasSchema", true, "schemaClassName", "Missing", "schemaName", "Problem"),
+                Map.of("status", "500", "statusClassName", "ServerError"))));
+        assertEquals("Missing", items(view, "errors").get(0).get("className"));
+        assertEquals(List.of("Problem"), items(view, "errors").get(0).get("schemaBodies"));
+        assertEquals("ServerError", items(view, "errors").get(1).get("className"));
+        assertEquals(List.of(), items(view, "errors").get(1).get("schemaBodies"));
+    }
+
+    @Test
+    void errorSchemasAreCommaSeparatedUpToTheLast() {
+        final Map<String, Object> view = view(Map.of("errorSchemaResponses", List.of(
+                Map.of("isLast", false), Map.of("isLast", true))));
+        assertEquals(",", items(view, "errorSchemas").get(0).get("separator"));
+        assertEquals("", items(view, "errorSchemas").get(1).get("separator"));
+    }
+
+    @Test
+    void aSuccessMatchesARangeOrOneCode() {
+        final Map<String, Object> view = view(Map.of("successResponses", List.of(
+                Map.of("isRange", true), Map.of("isRange", false, "statusCode", "201"))));
+        assertEquals(List.of(true), items(view, "successes").get(0).get("ranges"));
+        assertEquals(List.of(), items(view, "successes").get(0).get("codes"));
+        assertEquals(List.of("201"), items(view, "successes").get(1).get("codes"));
+    }
+
+    @Test
+    void externalDocumentationIsOptional() {
+        assertEquals(List.of(), view(Map.of()).get("externalDocs"));
+        final Map<String, Object> view = view(Map.of(), op -> {
+            op.externalDocs = new ExternalDocumentation().description("more").url("https://example.com");
+        }, "");
+        assertEquals("c:more", items(view, "externalDocs").get(0).get("text"));
+        assertEquals("l:more", items(view, "externalDocs").get(0).get("line"));
+    }
+
+    @Test
+    void thePathAndTheOperationIdAreLiterals() {
+        assertEquals("s:/things", view(Map.of()).get("pathLiteral"));
+        assertEquals("s:find", view(Map.of()).get("operationIdLiteral"));
+    }
+
+    @Test
+    void theFlagsOfTheClassBecomeBlocks() {
+        final Map<String, Object> group = views.group(Map.of("hasBodySource", true), new HashMap<>());
+        assertEquals(List.of(true), group.get("hasBodySource"));
+        assertEquals(List.of(), group.get("hasSseStream"));
+    }
+
+    @Test
+    void theTagDocumentationIsEscapedWhereItExists() {
+        final Map<String, Object> operations = new HashMap<>(Map.of("tagSummary", "short", "tagParent", "root",
+                "tagExternalDocs", Map.of("url", "https://example.com", "description", "more")));
+        final Map<String, Object> group = views.group(Map.of("tagDescription", "long"), operations);
+        assertEquals(List.of("c:short"), group.get("tagSummary"));
+        assertEquals(List.of("c:long"), group.get("tagDescription"));
+        assertEquals(List.of("c:root"), group.get("tagParent"));
+        assertEquals("l:more", items(group, "tagExternalDocs").get(0).get("line"));
+        assertSame(operations, items(group, "groups").get(0));
+    }
+
+    @Test
+    void serverTypesSplitEnumsClassesAndObjects() {
+        final Map<String, Object> variable = Map.of("name", "region", "hasEnumValues", true,
+                "enumTypeName", "Region", "enumValues", List.of(Map.of("name", "EU"), Map.of("name", "US")));
+        final Map<String, Object> group = views.group(Map.of(), new HashMap<>(Map.of("serverTypeDefs",
+                List.of(Map.of("variants", List.of(
+                        Map.of("url", "a", "hasVariables", true, "hasDescription", true,
+                                "serverVariables", List.of(variable, Map.of("name", "port"))),
+                        Map.of("url", "b")))))));
+        final Map<String, Object> type = items(group, "serverTypeDefs").get(0);
+        final List<Map<String, Object>> enums = items(type, "enums");
+        assertEquals(1, enums.size());
+        assertEquals(",", items(enums.get(0), "values").get(0).get("terminator"));
+        assertEquals(";", items(enums.get(0), "values").get(1).get("terminator"));
+        final Map<String, Object> first = items(type, "variants").get(0);
+        assertEquals(List.of(true), first.get("classes"));
+        assertEquals(List.of(), first.get("objects"));
+        assertEquals(List.of(true), first.get("descriptions"));
+        assertEquals("s:a", first.get("urlLiteral"));
+        assertEquals("s:port", items(first, "variables").get(1).get("nameLiteral"));
+        assertEquals(List.of(true), items(type, "variants").get(1).get("objects"));
+    }
+
+    @Test
+    void everyServerOfAnOperationSharesItsView() {
+        final CodegenOperation op = new CodegenOperation();
+        final CodegenServer server = new CodegenServer();
+        server.vendorExtensions = new HashMap<>();
+        op.servers.add(server);
+        final Map<String, Object> view = Map.of();
+        KotlinApiViews.share(op, view);
+        assertSame(view, op.vendorExtensions.get("kt"));
+        assertSame(view, server.vendorExtensions.get("kt"));
+    }
+
+    @Test
+    void presenceFollowsWhatASectionWouldPrint() {
+        assertFalse(KotlinApiViews.present(null));
+        assertFalse(KotlinApiViews.present(false));
+        assertFalse(KotlinApiViews.present(""));
+        assertFalse(KotlinApiViews.present(List.of()));
+        assertTrue(KotlinApiViews.present(Map.of()));
+        assertTrue(KotlinApiViews.present("x"));
+    }
+}
