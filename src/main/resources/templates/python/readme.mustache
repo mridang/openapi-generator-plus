@@ -78,8 +78,8 @@ from pathlib import Path
 from {{packageName}}.{{clientClassFile}} import {{clientClassName}}
 
 
-{{#decided.clientBinaryStreamOperation}}async def save_to(client: {{clientClassName}}, {{#binaryStreamExample}}{{#hasParameters}}{{{parameters}}}, {{/hasParameters}}{{/binaryStreamExample}}target: Path) -> None:
-    stream = await client.{{#decided.clientBinaryStreamGroup}}{{clientPropertyName}}{{/decided.clientBinaryStreamGroup}}.{{operationId}}({{#binaryStreamExample}}{{{arguments}}}{{/binaryStreamExample}})
+{{#decided.clientBinaryStreamOperation}}async def save_to(client: {{clientClassName}}, {{{binaryStreamExample.parametersTrailing}}}target: Path) -> None:
+    stream = await client.{{#decided.clientBinaryStreamGroup}}{{clientPropertyName}}{{/decided.clientBinaryStreamGroup}}.{{operationId}}({{{binaryStreamExample.arguments}}})
     async with stream:
         print(stream.status_code)
         with target.open('wb') as file:
@@ -105,8 +105,8 @@ from {{packageName}}.{{clientClassFile}} import {{clientClassName}}
 {{/jsonLinesStreamExample}}
 
 
-{{#decided.clientJsonLinesStreamOperation}}async def read_feed(client: {{clientClassName}}{{#jsonLinesStreamExample}}{{#hasParameters}}, {{{parameters}}}{{/hasParameters}}{{/jsonLinesStreamExample}}) -> None:
-    feed = await client.{{#decided.clientJsonLinesStreamGroup}}{{clientPropertyName}}{{/decided.clientJsonLinesStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#jsonLinesStreamExample}}{{{arguments}}}{{/jsonLinesStreamExample}})
+{{#decided.clientJsonLinesStreamOperation}}async def read_feed(client: {{clientClassName}}{{{jsonLinesStreamExample.parametersLeading}}}) -> None:
+    feed = await client.{{#decided.clientJsonLinesStreamGroup}}{{clientPropertyName}}{{/decided.clientJsonLinesStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{{jsonLinesStreamExample.arguments}}})
     async with feed:
         async for item in feed:
             print(item)
@@ -124,8 +124,8 @@ from {{packageName}}.{{clientClassFile}} import {{clientClassName}}
 {{/sseStreamExample}}
 
 
-{{#decided.clientSseStreamOperation}}async def watch_feed(client: {{clientClassName}}{{#sseStreamExample}}{{#hasParameters}}, {{{parameters}}}{{/hasParameters}}{{/sseStreamExample}}) -> None:
-    feed = await client.{{#decided.clientSseStreamGroup}}{{clientPropertyName}}{{/decided.clientSseStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#sseStreamExample}}{{{arguments}}}{{/sseStreamExample}})
+{{#decided.clientSseStreamOperation}}async def watch_feed(client: {{clientClassName}}{{{sseStreamExample.parametersLeading}}}) -> None:
+    feed = await client.{{#decided.clientSseStreamGroup}}{{clientPropertyName}}{{/decided.clientSseStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{{sseStreamExample.arguments}}})
     async with feed:
         async for event in feed:
             print(event.data)
@@ -149,8 +149,8 @@ from {{packageName}}.{{clientClassFile}} import {{clientClassName}}
 {{/pagedExample}}
 
 
-{{#decided.clientPagedOperation}}async def list_everything(client: {{clientClassName}}{{#pagedExample}}{{#hasParameters}}, {{{parameters}}}{{/hasParameters}}{{/pagedExample}}) -> None:
-    paginator = client.{{#decided.clientPagedGroup}}{{clientPropertyName}}{{/decided.clientPagedGroup}}.{{vendorExtensions.op.pagesMethodName}}({{#pagedExample}}{{{arguments}}}{{/pagedExample}})
+{{#decided.clientPagedOperation}}async def list_everything(client: {{clientClassName}}{{{pagedExample.parametersLeading}}}) -> None:
+    paginator = client.{{#decided.clientPagedGroup}}{{clientPropertyName}}{{/decided.clientPagedGroup}}.{{vendorExtensions.op.pagesMethodName}}({{{pagedExample.arguments}}})
     async for item in paginator:
         print(item)
     async for page in paginator.pages():

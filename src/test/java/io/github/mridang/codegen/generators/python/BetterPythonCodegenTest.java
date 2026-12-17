@@ -838,4 +838,52 @@ class BetterPythonCodegenTest {
                 syntax.write(false, false, false, values::get).get("formGuard"));
     }
 
+
+    private static CodegenProperty requiredProperty(String name, String type) {
+        final CodegenProperty property = new CodegenProperty();
+        property.name = name;
+        property.dataType = type;
+        property.isString = "str".equals(type);
+        property.isInteger = "int".equals(type);
+        property.isLong = "long".equals(type);
+        property.isBoolean = "bool".equals(type);
+        property.isArray = "list".equals(type);
+        property.isMap = "map".equals(type);
+        property.isModel = "Label".equals(type);
+        return property;
+    }
+
+    @Test
+    void theModelExampleGivesEachRequiredPropertyAValueOfItsKind() {
+        final CodegenProperty label = requiredProperty("label", "Label");
+        final CodegenProperty inner = requiredProperty("inner", "Label");
+        label.setRequiredVars(List.of(requiredProperty("text", "str"), inner));
+        final CodegenModel model = new CodegenModel();
+        model.classname = "Item";
+        model.requiredVars = List.of(
+                requiredProperty("a", "str"),
+                requiredProperty("b", "int"),
+                requiredProperty("c", "long"),
+                requiredProperty("d", "bool"),
+                requiredProperty("e", "list"),
+                requiredProperty("f", "map"),
+                requiredProperty("g", "date"),
+                label);
+        BetterPythonCodegen.spellExample(model, "labels");
+        assertEquals("\nfrom labels.models import Label", model.vendorExtensions.get("pythonExampleImports"));
+        assertEquals(
+                "Item(a=\"example\", b=1, c=1, d=True, e=[], f={}, g=None, label=Label(text=\"example\", inner=Label()))",
+                model.vendorExtensions.get("pythonExampleValue"));
+        assertEquals("\n    print(model.a)", model.vendorExtensions.get("pythonExamplePrint"));
+    }
+
+    @Test
+    void theModelExampleOfAModelWithoutRequiredPropertiesPrintsNothing() {
+        final CodegenModel model = new CodegenModel();
+        model.classname = "Item";
+        BetterPythonCodegen.spellExample(model, "labels");
+        assertEquals("Item()", model.vendorExtensions.get("pythonExampleValue"));
+        assertEquals("", model.vendorExtensions.get("pythonExamplePrint"));
+    }
+
 }

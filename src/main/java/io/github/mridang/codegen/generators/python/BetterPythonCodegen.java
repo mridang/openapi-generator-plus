@@ -582,7 +582,8 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         example.put("imports", new ArrayList<>(imports));
         example.put("parameters", String.join(", ", parameters));
         example.put("arguments", String.join(", ", arguments));
-        example.put("hasParameters", !parameters.isEmpty());
+        example.put("parametersLeading", parameters.isEmpty() ? "" : ", " + String.join(", ", parameters));
+        example.put("parametersTrailing", parameters.isEmpty() ? "" : String.join(", ", parameters) + ", ");
         return example;
     }
 
@@ -1097,6 +1098,59 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             }
         }
         return result;
+    }
+
+    @Override
+    public Map<String, Object> postProcessSupportingFileData(final Map<String, Object> objs) {
+        final Map<String, Object> data = super.postProcessSupportingFileData(objs);
+        final Object models = data.get("models");
+        if (models instanceof List) {
+            for (final Object entry : (List<?>) models) {
+                spellExample(((ModelMap) entry).getModel(), packageName);
+            }
+        }
+        return data;
+    }
+
+    /** Gives a model the text of the SKILLS.md example that builds it from its required properties. */
+    static void spellExample(final CodegenModel model, final String packageNameOf) {
+        final List<CodegenProperty> required = model.requiredVars;
+        model.vendorExtensions.put("pythonExampleImports", required.stream()
+                .filter(property -> property.isModel)
+                .map(property -> "\nfrom " + packageNameOf + ".models import " + property.dataType)
+                .collect(Collectors.joining()));
+        model.vendorExtensions.put("pythonExampleValue", model.classname + "(" + required.stream()
+                .map(property -> property.name + "=" + exampleValue(property, true))
+                .collect(Collectors.joining(", ")) + ")");
+        model.vendorExtensions.put("pythonExamplePrint",
+                required.isEmpty() ? "" : "\n    print(model." + required.get(0).name + ")");
+    }
+
+    private static String exampleValue(final CodegenProperty property, final boolean fillModel) {
+        if (property.isString) {
+            return "\"example\"";
+        }
+        if (property.isInteger || property.isLong) {
+            return "1";
+        }
+        if (property.isBoolean) {
+            return "True";
+        }
+        if (property.isArray) {
+            return "[]";
+        }
+        if (property.isMap) {
+            return "{}";
+        }
+        if (!property.isModel) {
+            return "None";
+        }
+        if (!fillModel) {
+            return property.dataType + "()";
+        }
+        return property.dataType + "(" + property.getRequiredVars().stream()
+                .map(nested -> nested.name + "=" + exampleValue(nested, false))
+                .collect(Collectors.joining(", ")) + ")";
     }
 
     @Override
