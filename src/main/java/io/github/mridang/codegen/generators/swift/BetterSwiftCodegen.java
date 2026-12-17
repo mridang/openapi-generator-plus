@@ -1018,6 +1018,8 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         packageVersion = versionFromOptionOrSpec("packageVersion", packageVersion, io.github.mridang.codegen.generators.files.PackageVersions::isSemver);
         additionalProperties.put("packageName", packageName);
         additionalProperties.put(
+                "swiftHeader", new SwiftFileHeader(additionalProperties, text -> docText().comment(text)));
+        additionalProperties.put(
                 "userAgentDefault", packageName + "/" + packageVersion + " (swift)");
 
         final String srcDir = Path.of("Sources", packageName).toString();

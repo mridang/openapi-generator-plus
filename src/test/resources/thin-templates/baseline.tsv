@@ -3031,7 +3031,6 @@ swift/api/options.mustache	section:isCursor	2
 swift/api/options.mustache	section:required	4
 swift/api/options.mustache	section:requiredNullable	2
 swift/api/response_headers.mustache	branch:hasDescription	2
-swift/api_info.mustache	section:appDescriptionProse	1
 swift/auth/scheme_authenticator.mustache	section:fallible	2
 swift/auth/scheme_authenticator.mustache	section:hasEnvVars	2
 swift/auth/scheme_authenticator.mustache	section:hasOAuth2MetadataUrl	2
