@@ -1006,4 +1006,27 @@ class BetterJavaCodegenTest {
         BetterJavaCodegen.mirrorOperationView(op);
         assertTrue(op.servers.get(0).vendorExtensions.get("decided") == view);
     }
+
+    @org.junit.jupiter.api.Test
+    void propertiesAreWrittenPerPresence() {
+        io.github.mridang.codegen.generators.PresenceSyntax syntax = new BetterJavaCodegen().fieldSyntax();
+        java.util.function.BiFunction<Boolean, Boolean, Map<String, String>> write = (required, nullable) ->
+                syntax.write(required, nullable, false, key -> "name".equals(key) ? "tag" : null);
+        Map<String, String> optional = Map.of("markSetOnCopy", "", "markSetOnSet", "", "setFlag", "",
+                "requireSet", "", "superArgument", "builder.tag");
+        assertEquals(optional, write.apply(false, false));
+        assertEquals(optional, write.apply(false, true));
+        assertEquals(
+                Map.of("markSetOnCopy", "", "markSetOnSet", "", "setFlag", "", "requireSet", "",
+                        "superArgument", "java.util.Objects.requireNonNull(builder.tag, \"tag is required\")"),
+                write.apply(true, false));
+        assertEquals(
+                Map.of("markSetOnCopy", "\n    builder.tagIsSet = true;",
+                        "markSetOnSet", "\n      this.tagIsSet = true;",
+                        "setFlag", "\n    private boolean tagIsSet;",
+                        "requireSet", "      if (!tagIsSet) {\n"
+                                + "        throw new IllegalArgumentException(\"tag is required\");\n      }\n",
+                        "superArgument", "builder.tag"),
+                write.apply(true, true));
+    }
 }

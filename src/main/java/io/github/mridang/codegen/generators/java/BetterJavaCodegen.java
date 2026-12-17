@@ -14,6 +14,7 @@ import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
 import io.github.mridang.codegen.generators.model.ModelId;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
+import io.github.mridang.codegen.generators.PresenceSyntax;
 import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.NamingConvention;
@@ -678,6 +679,27 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     @Override
     protected String docBlockText(String text) {
         return javadocCode(text, docText());
+    }
+
+    /** A required property that may be null is tracked as set, because null is a value it accepts. */
+    @Override
+    protected PresenceSyntax fieldSyntax() {
+        return new PresenceSyntax()
+                .form("markSetOnCopy", "*", "")
+                .form("markSetOnCopy", "requiredNullable", "\n    builder.%{name}IsSet = true;")
+                .form("markSetOnSet", "*", "")
+                .form("markSetOnSet", "requiredNullable", "\n      this.%{name}IsSet = true;")
+                .form("setFlag", "*", "")
+                .form("setFlag", "requiredNullable", "\n    private boolean %{name}IsSet;")
+                .form("requireSet", "*", "")
+                .form("requireSet", "requiredNullable",
+                        "      if (!%{name}IsSet) {\n"
+                                + "        throw new IllegalArgumentException(\"%{name} is required\");\n"
+                                + "      }\n")
+                .form("superArgument", "*", "builder.%{name}")
+                .form("superArgument", "required",
+                        "java.util.Objects.requireNonNull(builder.%{name}, \"%{name} is required\")")
+                .form("superArgument", "requiredNullable", "builder.%{name}");
     }
 
     @Override

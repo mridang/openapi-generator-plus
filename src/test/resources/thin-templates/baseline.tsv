@@ -1451,8 +1451,7 @@ java/models/model.mustache	branch:description	15
 java/models/model.mustache	branch:doc	2
 java/models/model.mustache	branch:externalDocumentation	16
 java/models/model.mustache	branch:last	2
-java/models/model.mustache	branch:nullable	5
-java/models/model.mustache	branch:required	2
+java/models/model.mustache	branch:nullable	3
 java/models/model.mustache	branch:testable	2
 java/models/model.mustache	branch:vars	2
 java/models/model.mustache	branch:vendorExtensions.decided.additionalShape	2
@@ -1471,14 +1470,14 @@ java/models/model.mustache	branch:vendorExtensions.decided.inherited	2
 java/models/model.mustache	branch:vendorExtensions.decided.notedDeprecated	10
 java/models/model.mustache	branch:vendorExtensions.decided.notedReadOnly	1
 java/models/model.mustache	branch:vendorExtensions.decided.notedWriteOnly	1
-java/models/model.mustache	branch:vendorExtensions.decided.nullable	8
+java/models/model.mustache	branch:vendorExtensions.decided.nullable	4
 java/models/model.mustache	branch:vendorExtensions.decided.object	1
 java/models/model.mustache	branch:vendorExtensions.decided.parent	2
 java/models/model.mustache	branch:vendorExtensions.decided.parentDiscriminator	4
 java/models/model.mustache	branch:vendorExtensions.decided.positional	2
 java/models/model.mustache	branch:vendorExtensions.decided.rawPrimitive	2
 java/models/model.mustache	branch:vendorExtensions.decided.redacted	2
-java/models/model.mustache	branch:vendorExtensions.decided.required	8
+java/models/model.mustache	branch:vendorExtensions.decided.required	4
 java/models/model.mustache	branch:vendorExtensions.decided.variantsExtendIt	2
 java/models/model.mustache	lambda:javadocDescription	13
 java/models/model.mustache	section:vendorExtensions.hasImportLines	1
