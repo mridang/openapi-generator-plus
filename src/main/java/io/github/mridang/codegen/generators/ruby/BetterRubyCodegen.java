@@ -903,18 +903,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                 .put(
                         "rubyQuoted",
                         (fragment, writer) -> writer.write(escapeSingleQuoted(fragment.execute())))
-                .put(
-                        "rubyComment",
-                        (fragment, writer) ->
-                                writer.write(
-                                        io.github.mridang.codegen.generators.model.DocText.Escape.YARD.apply(
-                                                fragment
-                                                        .execute()
-                                                        .replaceAll("\\s*[\\r\\n]+\\s*", " ")
-                                                        .trim())))
-                .put(
-                        "rubyDocComment",
-                        (fragment, writer) -> writer.write(docText().comment(fragment.execute())));
+                ;
     }
 
     /**

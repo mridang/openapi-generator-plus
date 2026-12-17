@@ -9,7 +9,7 @@ enum {{inlineEnum.typeName}}{{#inlineEnum.backedEnum}}: {{{inlineEnum.rawType}}}
 {
 {{#inlineEnum.members}}
 {{#doc}}
-    /** {{#lambda.phpdocDescription}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.phpdocDescription}} */
+    /** {{#lambda.docComment}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.docComment}} */
 {{/doc}}
     case {{{name}}}{{#inlineEnum.backedEnum}} = {{{literal}}}{{/inlineEnum.backedEnum}};
 {{/inlineEnum.members}}

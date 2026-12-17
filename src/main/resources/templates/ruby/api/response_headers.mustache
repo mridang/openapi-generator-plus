@@ -12,9 +12,9 @@ module {{moduleName}}
       # the +headers+ of the ApiResult a +_with_http_info+ call returns.
 {{#decided.headers}}
       # @!attribute [r] {{varName}}
-      #   @return [{{{fieldType}}}, nil] the +{{wireName}}+ header{{#hasDescription}}: {{#lambda.rubyDocComment}}{{{description}}}{{/lambda.rubyDocComment}}{{/hasDescription}}
+      #   @return [{{{fieldType}}}, nil] the +{{wireName}}+ header{{#hasDescription}}: {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}{{/hasDescription}}
 {{#hasExample}}
-      #   Example: {{#lambda.rubyComment}}{{{example}}}{{/lambda.rubyComment}}
+      #   Example: {{#lambda.docCommentLine}}{{{example}}}{{/lambda.docCommentLine}}
 {{/hasExample}}
 {{/decided.headers}}
       class {{className}}

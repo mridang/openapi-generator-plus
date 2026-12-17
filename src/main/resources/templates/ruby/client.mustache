@@ -49,7 +49,7 @@ module {{moduleName}}
     # @param authenticator [Auth::Authenticator, nil] default credential, used by an operation that no scheme credential matches
     # @param transport_options [TransportOptions, nil] HTTP transport configuration (proxy, TLS, timeouts, etc.).
 {{#decided.clientClientSchemes}}
-    # @param {{argName}} [Auth::Authenticator, nil] credential of the +{{#lambda.rubyComment}}{{{schemeId}}}{{/lambda.rubyComment}}+ security scheme
+    # @param {{argName}} [Auth::Authenticator, nil] credential of the +{{#lambda.docCommentLine}}{{{schemeId}}}{{/lambda.docCommentLine}}+ security scheme
 {{/decided.clientClientSchemes}}
     # @param call_hook [#start, nil] the hook that runs around every call, see {CallHook}
     # @param clock [#now, #monotonic, #sleep, nil] the clock for token expiry, deadlines, retry backoff

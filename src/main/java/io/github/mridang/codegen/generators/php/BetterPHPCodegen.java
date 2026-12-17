@@ -480,22 +480,14 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Registers the {@code phpdocDescription} lambda. Free prose from the
-     * document (info, tag and external-docs descriptions) is placed inside a
-     * docblock; a literal comment terminator in it would end the docblock early
-     * and a newline would leave the following lines without the leading
-     * asterisk. The lambda neutralises the terminator the same way
-     * {@code escapeUnsafeCharacters} does and continues every line inside the
-     * docblock.
+     * Registers the PHP-only lambdas: a regex delimiter wrapper and the
+     * single-quoted string escaping.
      */
     @Override
     protected com.google.common.collect.ImmutableMap.Builder<
                     String, com.samskivert.mustache.Mustache.Lambda>
             addMustacheLambdas() {
         return super.addMustacheLambdas()
-                .put(
-                        "phpdocDescription",
-                        (fragment, writer) -> writer.write(docText().comment(fragment.execute())))
                 .put(
                         "phpRegex",
                         (fragment, writer) -> writer.write(phpRegex(fragment.execute())))

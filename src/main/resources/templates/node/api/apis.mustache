@@ -69,7 +69,7 @@ export type {{serverTypeName}}{{typeName}} = (typeof {{serverTypeName}}{{typeNam
 {{#variants}}
 {{#hasDescription}}
 /**
- * {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}
+ * {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
  */
 {{/hasDescription}}
 export class {{serverTypeName}}{{variantName}} extends {{serverTypeName}} {
@@ -142,16 +142,16 @@ export interface {{classname}}Interface {
 /**
  * {{classname}} provides methods for the {{baseName}} API group.
 {{#tagSummary}}
- * {{#lambda.tsComment}}{{{.}}}{{/lambda.tsComment}}
+ * {{#lambda.docCommentLine}}{{{.}}}{{/lambda.docCommentLine}}
 {{/tagSummary}}
 {{#tagDescription}}
- * {{#lambda.tsComment}}{{{.}}}{{/lambda.tsComment}}
+ * {{#lambda.docCommentLine}}{{{.}}}{{/lambda.docCommentLine}}
 {{/tagDescription}}
 {{#tagParent}}
- * {{#lambda.tsComment}}It belongs to the {{{.}}} API group.{{/lambda.tsComment}}
+ * {{#lambda.docCommentLine}}It belongs to the {{{.}}} API group.{{/lambda.docCommentLine}}
 {{/tagParent}}
 {{#tagExternalDocs}}
- * @see {@link {{url}}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}
+ * @see {@link {{url}}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
 {{/tagExternalDocs}}
  */
 export class {{classname}} extends BaseApi implements {{classname}}Interface {
@@ -177,46 +177,46 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
    * {{{vendorExtensions.op.scopesNote}}}
 {{/vendorExtensions.decided.opHasScopeSummary}}
 {{#vendorExtensions.decided.opResponseSummaries}}
-   * {{#lambda.tsComment}}{{{.}}}{{/lambda.tsComment}}
+   * {{#lambda.docCommentLine}}{{{.}}}{{/lambda.docCommentLine}}
 {{/vendorExtensions.decided.opResponseSummaries}}
 {{>api/operation_doc_examples}}
 {{#pathParams}}
-   * @param {{paramName}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+   * @param {{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{#vendorExtensions.decided.namedExamples}}
-   * @example {{paramName}}: {{#lambda.tsComment}}{{{summary}}} - {{{value}}}{{/lambda.tsComment}}
+   * @example {{paramName}}: {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
 {{/vendorExtensions.decided.namedExamples}}
 {{/pathParams}}
 {{#vendorExtensions.decided.opBodyParameter}}
-   * @param {{paramName}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+   * @param {{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{#vendorExtensions.decided.namedExamples}}
-   * @example {{paramName}}: {{#lambda.tsComment}}{{{summary}}} - {{{value}}}{{/lambda.tsComment}}
+   * @example {{paramName}}: {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
 {{/vendorExtensions.decided.namedExamples}}
 {{/vendorExtensions.decided.opBodyParameter}}
 {{#vendorExtensions.decided.opHasOptionsParam}}
    * @param options options for query, header, form, and cookie parameters
 {{/vendorExtensions.decided.opHasOptionsParam}}
 {{#queryParams}}
-   * @param options.{{paramName}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+   * @param options.{{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{#vendorExtensions.decided.namedExamples}}
-   * @example options.{{paramName}}: {{#lambda.tsComment}}{{{summary}}} - {{{value}}}{{/lambda.tsComment}}
+   * @example options.{{paramName}}: {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
 {{/vendorExtensions.decided.namedExamples}}
 {{/queryParams}}
 {{#headerParams}}
-   * @param options.{{paramName}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+   * @param options.{{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{#vendorExtensions.decided.namedExamples}}
-   * @example options.{{paramName}}: {{#lambda.tsComment}}{{{summary}}} - {{{value}}}{{/lambda.tsComment}}
+   * @example options.{{paramName}}: {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
 {{/vendorExtensions.decided.namedExamples}}
 {{/headerParams}}
 {{#formParams}}
-   * @param options.{{paramName}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+   * @param options.{{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{#vendorExtensions.decided.namedExamples}}
-   * @example options.{{paramName}}: {{#lambda.tsComment}}{{{summary}}} - {{{value}}}{{/lambda.tsComment}}
+   * @example options.{{paramName}}: {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
 {{/vendorExtensions.decided.namedExamples}}
 {{/formParams}}
 {{#cookieParams}}
-   * @param options.{{paramName}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+   * @param options.{{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{#vendorExtensions.decided.namedExamples}}
-   * @example options.{{paramName}}: {{#lambda.tsComment}}{{{summary}}} - {{{value}}}{{/lambda.tsComment}}
+   * @example options.{{paramName}}: {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
 {{/vendorExtensions.decided.namedExamples}}
 {{/cookieParams}}
 {{#vendorExtensions.decided.opHasContentTypeSelector}}
@@ -284,46 +284,46 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
    * {{{vendorExtensions.op.scopesNote}}}
 {{/vendorExtensions.decided.opHasScopeSummary}}
 {{#vendorExtensions.decided.opResponseSummaries}}
-   * {{#lambda.tsComment}}{{{.}}}{{/lambda.tsComment}}
+   * {{#lambda.docCommentLine}}{{{.}}}{{/lambda.docCommentLine}}
 {{/vendorExtensions.decided.opResponseSummaries}}
 {{>api/operation_doc_examples}}
 {{#pathParams}}
-   * @param {{paramName}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+   * @param {{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{#vendorExtensions.decided.namedExamples}}
-   * @example {{paramName}}: {{#lambda.tsComment}}{{{summary}}} - {{{value}}}{{/lambda.tsComment}}
+   * @example {{paramName}}: {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
 {{/vendorExtensions.decided.namedExamples}}
 {{/pathParams}}
 {{#vendorExtensions.decided.opBodyParameter}}
-   * @param {{paramName}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+   * @param {{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{#vendorExtensions.decided.namedExamples}}
-   * @example {{paramName}}: {{#lambda.tsComment}}{{{summary}}} - {{{value}}}{{/lambda.tsComment}}
+   * @example {{paramName}}: {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
 {{/vendorExtensions.decided.namedExamples}}
 {{/vendorExtensions.decided.opBodyParameter}}
 {{#vendorExtensions.decided.opHasOptionsParam}}
    * @param options options for query, header, form, and cookie parameters
 {{/vendorExtensions.decided.opHasOptionsParam}}
 {{#queryParams}}
-   * @param options.{{paramName}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+   * @param options.{{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{#vendorExtensions.decided.namedExamples}}
-   * @example options.{{paramName}}: {{#lambda.tsComment}}{{{summary}}} - {{{value}}}{{/lambda.tsComment}}
+   * @example options.{{paramName}}: {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
 {{/vendorExtensions.decided.namedExamples}}
 {{/queryParams}}
 {{#headerParams}}
-   * @param options.{{paramName}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+   * @param options.{{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{#vendorExtensions.decided.namedExamples}}
-   * @example options.{{paramName}}: {{#lambda.tsComment}}{{{summary}}} - {{{value}}}{{/lambda.tsComment}}
+   * @example options.{{paramName}}: {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
 {{/vendorExtensions.decided.namedExamples}}
 {{/headerParams}}
 {{#formParams}}
-   * @param options.{{paramName}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+   * @param options.{{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{#vendorExtensions.decided.namedExamples}}
-   * @example options.{{paramName}}: {{#lambda.tsComment}}{{{summary}}} - {{{value}}}{{/lambda.tsComment}}
+   * @example options.{{paramName}}: {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
 {{/vendorExtensions.decided.namedExamples}}
 {{/formParams}}
 {{#cookieParams}}
-   * @param options.{{paramName}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+   * @param options.{{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{#vendorExtensions.decided.namedExamples}}
-   * @example options.{{paramName}}: {{#lambda.tsComment}}{{{summary}}} - {{{value}}}{{/lambda.tsComment}}
+   * @example options.{{paramName}}: {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
 {{/vendorExtensions.decided.namedExamples}}
 {{/cookieParams}}
 {{#vendorExtensions.decided.opHasContentTypeSelector}}
@@ -341,7 +341,7 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
    * @deprecated This operation is deprecated.
 {{/vendorExtensions.decided.opDeprecated}}
 {{#externalDocs}}
-   * @see {@link {{url}}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}
+   * @see {@link {{url}}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
 {{/externalDocs}}
    */
   async {{nickname}}({{#vendorExtensions.decided.opRequestWrapperFields}}{{name}}{{#optional}}?{{/optional}}: {{{type}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opRequestWrapperFields}}): Promise<{{{returnType}}}{{^vendorExtensions.decided.opReturns}}void{{/vendorExtensions.decided.opReturns}}> {
@@ -495,10 +495,10 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{/vendorExtensions.decided.pagingBody}}
    *
 {{#pathParams}}
-   * @param {{paramName}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}{{vendorExtensions.requiredLabel}}
+   * @param {{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}
 {{/pathParams}}
 {{#vendorExtensions.decided.opBodyParameter}}
-   * @param {{paramName}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}{{vendorExtensions.requiredLabel}}
+   * @param {{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}
 {{/vendorExtensions.decided.opBodyParameter}}
 {{#vendorExtensions.decided.opHasOptionsParam}}
    * @param options options for query, header, form, and cookie parameters
@@ -596,7 +596,7 @@ export const {{operationIdCamelCase}}{{enumName}} = {
 {{#allowableValues}}
   {{#enumVars}}
   {{#enumDescription}}
-  /** {{#lambda.tsComment}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.tsComment}} */
+  /** {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}} */
   {{/enumDescription}}
   {{{name}}}: {{{value}}}{{^-last}},{{/-last}}
   {{/enumVars}}

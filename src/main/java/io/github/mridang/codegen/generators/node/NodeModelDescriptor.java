@@ -180,6 +180,7 @@ public final class NodeModelDescriptor {
      */
     public static final ModelDescriptor DESCRIPTOR = ModelDescriptor.builder("node")
             .docComment(" * ", io.github.mridang.codegen.generators.model.DocText.Escape.TSDOC)
+            .docLineKeepsEdges()
             .operationCasing(NamingConvention.CAMEL_CASE)
             .parameterCasing(NamingConvention.CAMEL_CASE)
             .injectedArguments("Param", "options", "requestOptions", "server")

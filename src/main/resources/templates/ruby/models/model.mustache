@@ -28,10 +28,10 @@ module {{moduleName}}
 {{#model}}
 {{#vendorExtensions.decided}}
 {{#enumeration}}
-    # {{#description}}{{#lambda.rubyDocComment}}{{{description}}}{{/lambda.rubyDocComment}}{{/description}}{{^description}}Enumeration of allowed values for {{classname}}.{{/description}}
+    # {{#description}}{{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}{{/description}}{{^description}}Enumeration of allowed values for {{classname}}.{{/description}}
     class {{typeName}}{{#members}}
 {{#doc}}
-      # {{#lambda.rubyDocComment}}{{{.}}}{{/lambda.rubyDocComment}}
+      # {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/doc}}
       {{{name}}} = {{{literal}}}{{/members}}
 
@@ -56,7 +56,7 @@ module {{moduleName}}
 {{/enumeration}}
 {{#exclusiveUnion}}
 {{#description}}
-    # {{#lambda.rubyDocComment}}{{{.}}}{{/lambda.rubyDocComment}}
+    # {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/description}}
 {{^description}}
     # Union type for {{classname}}.
@@ -65,7 +65,7 @@ module {{moduleName}}
     # @deprecated This schema is deprecated.
 {{/notedDeprecated}}
 {{#externalDocumentation}}
-    # @see {{{url}}} {{#lambda.rubyComment}}{{{description}}}{{/lambda.rubyComment}}
+    # @see {{{url}}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
 {{/externalDocumentation}}
     module {{classname}}
       class << self
@@ -239,7 +239,7 @@ module {{moduleName}}
 {{/exclusiveUnion}}
 {{#inclusiveUnion}}
 {{#description}}
-    # {{#lambda.rubyDocComment}}{{{.}}}{{/lambda.rubyDocComment}}
+    # {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/description}}
 {{^description}}
     # Union type for {{classname}}.
@@ -248,7 +248,7 @@ module {{moduleName}}
     # @deprecated This schema is deprecated.
 {{/notedDeprecated}}
 {{#externalDocumentation}}
-    # @see {{{url}}} {{#lambda.rubyComment}}{{{description}}}{{/lambda.rubyComment}}
+    # @see {{{url}}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
 {{/externalDocumentation}}
     module {{classname}}
       # Composite returned by {{classname}}.build when an anyOf payload
@@ -450,7 +450,7 @@ module {{moduleName}}
 {{/positional}}
 {{^positional}}
     {{#description}}
-    # {{#lambda.rubyDocComment}}{{{.}}}{{/lambda.rubyDocComment}}
+    # {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
     {{/description}}
     {{^description}}
     # Model class for {{classname}}.
@@ -459,14 +459,14 @@ module {{moduleName}}
     # @deprecated This schema is deprecated.
     {{/notedDeprecated}}
     {{#externalDocumentation}}
-    # @see {{{url}}} {{#lambda.rubyComment}}{{{description}}}{{/lambda.rubyComment}}
+    # @see {{{url}}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
     {{/externalDocumentation}}
     class {{classname}} < {{#parent}}{{{.}}}{{/parent}}{{^parent}}Dry::Struct{{/parent}}
 {{#nestedEnums}}
       # Allowed values of the {{declaringField}} property.
       class {{typeName}}{{#members}}
 {{#doc}}
-        # {{#lambda.rubyDocComment}}{{{.}}}{{/lambda.rubyDocComment}}
+        # {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/doc}}
         {{{name}}} = {{{literal}}}{{/members}}
 
@@ -745,15 +745,15 @@ module {{moduleName}}
 {{/closed}}
       {{#vars}}
       {{#description}}
-      # {{#lambda.rubyDocComment}}{{{.}}}{{/lambda.rubyDocComment}}
+      # {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
       {{/description}}
       {{#example}}
-      # @example {{#lambda.rubyDocComment}}{{{.}}}{{/lambda.rubyDocComment}}
+      # @example {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
       {{/example}}
       {{#vendorExtensions.pluralExamples}}
-      # {{#lambda.rubyComment}}{{{summary}}}{{/lambda.rubyComment}}
-      # {{#lambda.rubyComment}}{{{description}}}{{/lambda.rubyComment}}
-      # Example: {{#lambda.rubyComment}}{{{value}}}{{/lambda.rubyComment}}
+      # {{#lambda.docCommentLine}}{{{summary}}}{{/lambda.docCommentLine}}
+      # {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
+      # Example: {{#lambda.docCommentLine}}{{{value}}}{{/lambda.docCommentLine}}
       {{/vendorExtensions.pluralExamples}}
       {{#vendorExtensions.decided}}
       {{#deprecated}}
@@ -781,7 +781,7 @@ module {{moduleName}}
 {{/hasFields}}
 {{^hasFields}}
     {{#description}}
-    # {{#lambda.rubyDocComment}}{{{.}}}{{/lambda.rubyDocComment}}
+    # {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
     {{/description}}
     {{^description}}
     # Model class for {{classname}}.
@@ -790,7 +790,7 @@ module {{moduleName}}
     # @deprecated This schema is deprecated.
     {{/notedDeprecated}}
     {{#externalDocumentation}}
-    # @see {{{url}}} {{#lambda.rubyComment}}{{{description}}}{{/lambda.rubyComment}}
+    # @see {{{url}}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
     {{/externalDocumentation}}
     class {{classname}} < {{#parent}}{{{.}}}{{/parent}}{{^parent}}Dry::Struct{{/parent}}
       ATTRIBUTE_MAP = {}.freeze

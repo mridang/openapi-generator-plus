@@ -52,7 +52,7 @@ interface {{classname}}Interface
 {{/vendorExtensions.needsPhpDoc}}
 {{/description}}
 {{#vendorExtensions.pluralExamples}}
-     * @example {{#lambda.phpdocDescription}}{{{value}}} {{{summary}}}{{/lambda.phpdocDescription}}
+     * @example {{#lambda.docComment}}{{{value}}} {{{summary}}}{{/lambda.docComment}}
 {{/vendorExtensions.pluralExamples}}
 {{/pathParams}}
 {{#vendorExtensions.decidedCall.callBody}}
@@ -65,7 +65,7 @@ interface {{classname}}Interface
 {{/vendorExtensions.needsPhpDoc}}
 {{/description}}
 {{#vendorExtensions.pluralExamples}}
-     * @example {{#lambda.phpdocDescription}}{{{value}}} {{{summary}}}{{/lambda.phpdocDescription}}
+     * @example {{#lambda.docComment}}{{{value}}} {{{summary}}}{{/lambda.docComment}}
 {{/vendorExtensions.pluralExamples}}
 {{/vendorExtensions.decidedCall.callBody}}
 {{#vendorExtensions.decidedCall.callHasOptions}}
@@ -96,7 +96,7 @@ interface {{classname}}Interface
      * @deprecated This operation is deprecated.
 {{/vendorExtensions.decidedCall.callDeprecated}}
 {{#externalDocs}}
-     * @see {{#lambda.phpdocDescription}}{{{url}}}{{/lambda.phpdocDescription}} {{#lambda.phpdocDescription}}{{{description}}}{{/lambda.phpdocDescription}}
+     * @see {{#lambda.docComment}}{{{url}}}{{/lambda.docComment}} {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
 {{/externalDocs}}
      */
 {{#vendorExtensions.decidedCall.callReturns}}

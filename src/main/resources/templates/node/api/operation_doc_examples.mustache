@@ -2,15 +2,15 @@
    *
 {{/vendorExtensions.decided.opHasOperationExamples}}
 {{#vendorExtensions.decided.opOperationExamples}}
-   * {{#lambda.tsComment}}{{{heading}}} example: {{{summary}}}{{/lambda.tsComment}}
+   * {{#lambda.docCommentLine}}{{{heading}}} example: {{{summary}}}{{/lambda.docCommentLine}}
 {{#hasDescription}}
-   * {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}
+   * {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
 {{/hasDescription}}
-   * {{#lambda.tsComment}}{{{value}}}{{/lambda.tsComment}}
+   * {{#lambda.docCommentLine}}{{{value}}}{{/lambda.docCommentLine}}
 {{/vendorExtensions.decided.opOperationExamples}}
 {{#vendorExtensions.decided.opHasExposedExtensions}}
    *
 {{/vendorExtensions.decided.opHasExposedExtensions}}
 {{#vendorExtensions.decided.opExposedExtensions}}
-   * {{#lambda.tsComment}}Extension {{{name}}}: {{{value}}}{{/lambda.tsComment}}
+   * {{#lambda.docCommentLine}}Extension {{{name}}}: {{{value}}}{{/lambda.docCommentLine}}
 {{/vendorExtensions.decided.opExposedExtensions}}

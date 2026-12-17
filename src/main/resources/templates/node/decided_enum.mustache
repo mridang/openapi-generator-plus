@@ -1,7 +1,7 @@
 export const {{typeName}} = {
 {{#members}}
 {{#doc}}
-  /** {{#lambda.tsComment}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.tsComment}} */
+  /** {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}} */
 {{/doc}}
   {{{name}}}: {{{literal}}},
 {{/members}}
