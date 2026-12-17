@@ -1,0 +1,67 @@
+package io.github.mridang.codegen.generators.java;
+
+import io.github.mridang.codegen.generators.OptionalBlock;
+import io.github.mridang.codegen.generators.model.DocText;
+import java.util.List;
+import java.util.Map;
+
+/** The lists the logicless Java template of an Options class loops over, added to its rows. */
+final class JavaOptionsView {
+
+    private JavaOptionsView() {}
+
+    /**
+     * Adds the lists to the data of one Options class.
+     *
+     * @param context the data of the class
+     * @param rows the fields of the class, in order
+     * @param docText how prose is written into a comment
+     */
+    static void attach(Map<String, Object> context, List<Map<String, Object>> rows, DocText docText) {
+        context.put("javaCopies", OptionalBlock.when(truthy(context.get("hasCopy"))));
+        boolean first = true;
+        for (final Map<String, Object> row : rows) {
+            decide(row, docText);
+            if (truthy(row.get("required"))) {
+                row.put("lead", first ? "" : ", ");
+                first = false;
+            }
+        }
+    }
+
+    private static boolean truthy(@javax.annotation.Nullable Object value) {
+        return Boolean.TRUE.equals(value);
+    }
+
+    private static List<Boolean> when(boolean printed) {
+        return OptionalBlock.when(printed);
+    }
+
+    static void decide(Map<String, Object> row, DocText docText) {
+        final boolean required = truthy(row.get("required"));
+        final boolean nullable = truthy(row.get("requiredNullable"));
+        final boolean collection = truthy(row.get("isMutableCollection"));
+        final boolean bytes = truthy(row.get("isByteArrayParam"));
+        final Object description = row.get("description");
+        row.put("deprecatedMarks", when(truthy(row.get("deprecated"))));
+        row.put("nullableMarks", when(nullable));
+        row.put("requiredFields", when(required));
+        row.put("optionalFields", when(!required));
+        row.put("fixedFields", when(required && !nullable));
+        row.put("nullableFields", when(required && nullable));
+        row.put("descriptionDocs", description == null || "".equals(description)
+                ? List.of()
+                : List.of(docText.comment(DocText.Unescape.DOUBLE_QUOTED.apply(description.toString()))));
+        row.put("undescribedDocs", when(description == null || "".equals(description)));
+        row.put("collectionValues", when(collection));
+        row.put("uncopiedValues", when(!collection));
+        row.put("byteValues", when(!collection && bytes));
+        row.put("directValues", when(!collection && !bytes));
+        row.put("nullSafeClones", when(bytes && (!required || nullable)));
+        row.put("plainClones", when(bytes && required && !nullable));
+        row.put("plainReturns", when(!bytes));
+        row.put("collectionCopies", when(!required && collection));
+        row.put("byteCopies", when(!required && !collection && bytes));
+        row.put("directCopies", when(!required && !collection && !bytes));
+    }
+}

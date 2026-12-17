@@ -1228,6 +1228,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         context.put("hasModelImports", !modelTypes.isEmpty());
         context.put("extraImports", new ArrayList<>(extraImports));
         context.put("hasExtraImports", !extraImports.isEmpty());
+        JavaOptionsView.attach(context, options.rows(), docText());
         return true;
     }
 
@@ -1334,6 +1335,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     @Override
     protected Map<String, String> responseHeadersFiles(
             CodegenOperation op, DecidedResponseHeaders headers, Map<String, Object> context) {
+        context.put("javaHeaders", new JavaResponseHeadersView(headers, docText()));
         context.put("package", apiPackage() + ".options");
         return super.responseHeadersFiles(op, headers, context);
     }
