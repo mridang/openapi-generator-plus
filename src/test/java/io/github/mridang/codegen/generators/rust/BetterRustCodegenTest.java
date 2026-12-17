@@ -743,4 +743,14 @@ class BetterRustCodegenTest {
         assertEquals("val", parameterForm("partValue", false));
         assertEquals("val", parameterForm("partBorrowed", false));
     }
+
+    @org.junit.jupiter.api.Test
+    void anOptionalQueryOrHeaderValueIsWrittenOneBlockDeeper() {
+        assertEquals("", parameterForm("valueIndent", true));
+        assertEquals("", parameterForm("valueClose", true));
+        assertEquals("", parameterForm("objectPairsNote", false));
+        assertThat(parameterForm("objectPairsNote", true)).contains("declaration order (D47)");
+        assertEquals("        ", parameterForm("valueIndent", false));
+        assertEquals("\n            }\n        }", parameterForm("valueClose", false));
+    }
 }

@@ -3248,7 +3248,7 @@ rust/api/api.mustache	branch:decidedSlot.slotOptions	2
 rust/api/api.mustache	branch:description	2
 rust/api/api.mustache	branch:externalDocs	2
 rust/api/api.mustache	branch:hasDescription	2
-rust/api/api.mustache	branch:isArray	50
+rust/api/api.mustache	branch:isArray	25
 rust/api/api.mustache	branch:items.isFile	2
 rust/api/api.mustache	branch:required	15
 rust/api/api.mustache	branch:serverVariables	1
@@ -3300,7 +3300,7 @@ rust/api/api.mustache	branch:vendorExtensions.decided.paramFile	3
 rust/api/api.mustache	branch:vendorExtensions.decided.partContentType	2
 rust/api/api.mustache	branch:vendorExtensions.decided.partEncoded	2
 rust/api/api.mustache	branch:vendorExtensions.decided.partHeaders	1
-rust/api/api.mustache	branch:vendorExtensions.decided.queryContent	9
+rust/api/api.mustache	branch:vendorExtensions.decided.queryContent	8
 rust/api/api.mustache	branch:vendorExtensions.decided.queryDeepObject	1
 rust/api/api.mustache	branch:vendorExtensions.decided.queryRequiredNullable	1
 rust/api/api.mustache	branch:vendorExtensions.decided.queryStyled	1

@@ -526,61 +526,36 @@ impl {{classname}} {
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
             Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}")))
         })?;
-{{#isArray}}
-        let items: Vec<String> = opts.{{paramName}}.iter().map(object_serializer::stringify).collect();
-{{/isArray}}
-        if let Some(serialized) = value_serializer::serialize_styled(
-            "{{{vendorExtensions.wireLiteral}}}",
-            {{#isArray}}None{{/isArray}}{{^isArray}}Some(&object_serializer::stringify_param(&opts.{{paramName}}, "{{style}}", {{isExplode}})?){{/isArray}},
-            {{#isArray}}Some(&items){{/isArray}}{{^isArray}}None{{/isArray}},
-            "query",
-            "{{{dataType}}}",
-            "{{#vendorExtensions.decided.paramCollectionFormat}}{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}",
-            "{{style}}",
-            {{isExplode}},
-        ) {
-            match serialized {
-                SerializedValue::Single(v) => {
-                    query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{vendorExtensions.decided.allowReserved}}));
-                }
-                SerializedValue::Multi(values) => {
-                    for v in values {
-                        query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{vendorExtensions.decided.allowReserved}}));
-                    }
-                }
-            }
-        }
 {{/required}}
 {{^required}}
         if let Some(opts) = options {
             if let Some(ref val) = opts.{{paramName}} {
-{{#isArray}}
-                let items: Vec<String> = val.iter().map(object_serializer::stringify).collect();
-{{/isArray}}
-                if let Some(serialized) = value_serializer::serialize_styled(
-                    "{{{vendorExtensions.wireLiteral}}}",
-                    {{#isArray}}None{{/isArray}}{{^isArray}}Some(&object_serializer::stringify_param(val, "{{style}}", {{isExplode}})?){{/isArray}},
-                    {{#isArray}}Some(&items){{/isArray}}{{^isArray}}None{{/isArray}},
-                    "query",
-                    "{{{dataType}}}",
-                    "{{#vendorExtensions.decided.paramCollectionFormat}}{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}",
-                    "{{style}}",
-                    {{isExplode}},
-                ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{vendorExtensions.decided.allowReserved}}));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{vendorExtensions.decided.allowReserved}}));
-                            }
-                        }
-                    }
-                }
-            }
-        }
 {{/required}}
+{{#isArray}}
+{{{vendorExtensions.decided.paramText.valueIndent}}}        let items: Vec<String> = {{{vendorExtensions.decided.paramText.partValue}}}.iter().map(object_serializer::stringify).collect();
+{{/isArray}}
+{{{vendorExtensions.decided.paramText.valueIndent}}}        if let Some(serialized) = value_serializer::serialize_styled(
+{{{vendorExtensions.decided.paramText.valueIndent}}}            "{{{vendorExtensions.wireLiteral}}}",
+{{{vendorExtensions.decided.paramText.valueIndent}}}            {{#isArray}}None,
+{{{vendorExtensions.decided.paramText.valueIndent}}}            Some(&items),{{/isArray}}{{^isArray}}Some(&object_serializer::stringify_param({{{vendorExtensions.decided.paramText.partBorrowed}}}, "{{style}}", {{isExplode}})?),
+{{{vendorExtensions.decided.paramText.valueIndent}}}            None,{{/isArray}}
+{{{vendorExtensions.decided.paramText.valueIndent}}}            "query",
+{{{vendorExtensions.decided.paramText.valueIndent}}}            "{{{dataType}}}",
+{{{vendorExtensions.decided.paramText.valueIndent}}}            "{{#vendorExtensions.decided.paramCollectionFormat}}{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}",
+{{{vendorExtensions.decided.paramText.valueIndent}}}            "{{style}}",
+{{{vendorExtensions.decided.paramText.valueIndent}}}            {{isExplode}},
+{{{vendorExtensions.decided.paramText.valueIndent}}}        ) {
+{{{vendorExtensions.decided.paramText.valueIndent}}}            match serialized {
+{{{vendorExtensions.decided.paramText.valueIndent}}}                SerializedValue::Single(v) => {
+{{{vendorExtensions.decided.paramText.valueIndent}}}                    query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{vendorExtensions.decided.allowReserved}}));
+{{{vendorExtensions.decided.paramText.valueIndent}}}                }
+{{{vendorExtensions.decided.paramText.valueIndent}}}                SerializedValue::Multi(values) => {
+{{{vendorExtensions.decided.paramText.valueIndent}}}                    for v in values {
+{{{vendorExtensions.decided.paramText.valueIndent}}}                        query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{vendorExtensions.decided.allowReserved}}));
+{{{vendorExtensions.decided.paramText.valueIndent}}}                    }
+{{{vendorExtensions.decided.paramText.valueIndent}}}                }
+{{{vendorExtensions.decided.paramText.valueIndent}}}            }
+{{{vendorExtensions.decided.paramText.valueIndent}}}        }{{{vendorExtensions.decided.paramText.valueClose}}}
 {{/vendorExtensions.decided.queryStyledAllowEmpty}}
 {{#vendorExtensions.decided.queryDeepObject}}
 {{#required}}
@@ -649,8 +624,9 @@ impl {{classname}} {
                     }
                 } else if let Some(serialized) = value_serializer::serialize_styled(
                     "{{{vendorExtensions.wireLiteral}}}",
-                    {{#isArray}}None{{/isArray}}{{^isArray}}Some(&object_serializer::stringify_param(val, "{{style}}", {{isExplode}})?){{/isArray}},
-                    {{#isArray}}Some(&items){{/isArray}}{{^isArray}}None{{/isArray}},
+                    {{#isArray}}None,
+                    Some(&items),{{/isArray}}{{^isArray}}Some(&object_serializer::stringify_param(val, "{{style}}", {{isExplode}})?),
+                    None,{{/isArray}}
                     "query",
                     "{{{dataType}}}",
                     "{{#vendorExtensions.decided.paramCollectionFormat}}{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}",
@@ -686,83 +662,46 @@ impl {{classname}} {
             return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}"))));
         }
 {{/vendorExtensions.decided.stringTyped}}
-{{#isArray}}
-        let items: Vec<String> = opts.{{paramName}}.iter().map(object_serializer::stringify).collect();
-{{/isArray}}
-{{^isArray}}
-        /* An object-valued parameter in form style with explode=true becomes one
-         * `name=value` pair per property, in declaration order (D47). */
-        let object_pairs = object_serializer::object_query_pairs(&opts.{{paramName}}, "{{style}}", {{isExplode}})?;
-{{/isArray}}
-{{#isArray}}
-        let object_pairs: Option<Vec<(String, String)>> = None;
-{{/isArray}}
-        if let Some(pairs) = object_pairs {
-            for (k, v) in pairs {
-                query_params.push((k, v, {{vendorExtensions.decided.allowReserved}}));
-            }
-        } else if let Some(serialized) = value_serializer::serialize_styled(
-            "{{{vendorExtensions.wireLiteral}}}",
-            {{#isArray}}None{{/isArray}}{{^isArray}}Some(&object_serializer::stringify_param(&opts.{{paramName}}, "{{style}}", {{isExplode}})?){{/isArray}},
-            {{#isArray}}Some(&items){{/isArray}}{{^isArray}}None{{/isArray}},
-            "query",
-            "{{{dataType}}}",
-            "{{#vendorExtensions.decided.paramCollectionFormat}}{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}",
-            "{{style}}",
-            {{isExplode}},
-        ) {
-            match serialized {
-                SerializedValue::Single(v) => {
-                    query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{vendorExtensions.decided.allowReserved}}));
-                }
-                SerializedValue::Multi(values) => {
-                    for v in values {
-                        query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{vendorExtensions.decided.allowReserved}}));
-                    }
-                }
-            }
-        }
 {{/required}}
 {{^required}}
         if let Some(opts) = options {
             if let Some(ref val) = opts.{{paramName}} {
+{{/required}}
 {{#isArray}}
-                let items: Vec<String> = val.iter().map(object_serializer::stringify).collect();
+{{{vendorExtensions.decided.paramText.valueIndent}}}        let items: Vec<String> = {{{vendorExtensions.decided.paramText.partValue}}}.iter().map(object_serializer::stringify).collect();
 {{/isArray}}
 {{^isArray}}
-                let object_pairs = object_serializer::object_query_pairs(val, "{{style}}", {{isExplode}})?;
+{{{vendorExtensions.decided.paramText.objectPairsNote}}}{{{vendorExtensions.decided.paramText.valueIndent}}}        let object_pairs = object_serializer::object_query_pairs({{{vendorExtensions.decided.paramText.partBorrowed}}}, "{{style}}", {{isExplode}})?;
 {{/isArray}}
 {{#isArray}}
-                let object_pairs: Option<Vec<(String, String)>> = None;
+{{{vendorExtensions.decided.paramText.valueIndent}}}        let object_pairs: Option<Vec<(String, String)>> = None;
 {{/isArray}}
-                if let Some(pairs) = object_pairs {
-                    for (k, v) in pairs {
-                        query_params.push((k, v, {{vendorExtensions.decided.allowReserved}}));
-                    }
-                } else if let Some(serialized) = value_serializer::serialize_styled(
-                    "{{{vendorExtensions.wireLiteral}}}",
-                    {{#isArray}}None{{/isArray}}{{^isArray}}Some(&object_serializer::stringify_param(val, "{{style}}", {{isExplode}})?){{/isArray}},
-                    {{#isArray}}Some(&items){{/isArray}}{{^isArray}}None{{/isArray}},
-                    "query",
-                    "{{{dataType}}}",
-                    "{{#vendorExtensions.decided.paramCollectionFormat}}{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}",
-                    "{{style}}",
-                    {{isExplode}},
-                ) {
-                    match serialized {
-                        SerializedValue::Single(v) => {
-                            query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{vendorExtensions.decided.allowReserved}}));
-                        }
-                        SerializedValue::Multi(values) => {
-                            for v in values {
-                                query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{vendorExtensions.decided.allowReserved}}));
-                            }
-                        }
-                    }
-                }
-            }
-        }
-{{/required}}
+{{{vendorExtensions.decided.paramText.valueIndent}}}        if let Some(pairs) = object_pairs {
+{{{vendorExtensions.decided.paramText.valueIndent}}}            for (k, v) in pairs {
+{{{vendorExtensions.decided.paramText.valueIndent}}}                query_params.push((k, v, {{vendorExtensions.decided.allowReserved}}));
+{{{vendorExtensions.decided.paramText.valueIndent}}}            }
+{{{vendorExtensions.decided.paramText.valueIndent}}}        } else if let Some(serialized) = value_serializer::serialize_styled(
+{{{vendorExtensions.decided.paramText.valueIndent}}}            "{{{vendorExtensions.wireLiteral}}}",
+{{{vendorExtensions.decided.paramText.valueIndent}}}            {{#isArray}}None,
+{{{vendorExtensions.decided.paramText.valueIndent}}}            Some(&items),{{/isArray}}{{^isArray}}Some(&object_serializer::stringify_param({{{vendorExtensions.decided.paramText.partBorrowed}}}, "{{style}}", {{isExplode}})?),
+{{{vendorExtensions.decided.paramText.valueIndent}}}            None,{{/isArray}}
+{{{vendorExtensions.decided.paramText.valueIndent}}}            "query",
+{{{vendorExtensions.decided.paramText.valueIndent}}}            "{{{dataType}}}",
+{{{vendorExtensions.decided.paramText.valueIndent}}}            "{{#vendorExtensions.decided.paramCollectionFormat}}{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}",
+{{{vendorExtensions.decided.paramText.valueIndent}}}            "{{style}}",
+{{{vendorExtensions.decided.paramText.valueIndent}}}            {{isExplode}},
+{{{vendorExtensions.decided.paramText.valueIndent}}}        ) {
+{{{vendorExtensions.decided.paramText.valueIndent}}}            match serialized {
+{{{vendorExtensions.decided.paramText.valueIndent}}}                SerializedValue::Single(v) => {
+{{{vendorExtensions.decided.paramText.valueIndent}}}                    query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{vendorExtensions.decided.allowReserved}}));
+{{{vendorExtensions.decided.paramText.valueIndent}}}                }
+{{{vendorExtensions.decided.paramText.valueIndent}}}                SerializedValue::Multi(values) => {
+{{{vendorExtensions.decided.paramText.valueIndent}}}                    for v in values {
+{{{vendorExtensions.decided.paramText.valueIndent}}}                        query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{vendorExtensions.decided.allowReserved}}));
+{{{vendorExtensions.decided.paramText.valueIndent}}}                    }
+{{{vendorExtensions.decided.paramText.valueIndent}}}                }
+{{{vendorExtensions.decided.paramText.valueIndent}}}            }
+{{{vendorExtensions.decided.paramText.valueIndent}}}        }{{{vendorExtensions.decided.paramText.valueClose}}}
 {{/vendorExtensions.decided.queryStyled}}
 {{/queryParams}}
 
@@ -773,9 +712,6 @@ impl {{classname}} {
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
             Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}")))
         })?;
-{{#vendorExtensions.decided.queryContent}}
-        header_params.insert("{{{vendorExtensions.wireLiteral}}}".to_string(), object_serializer::serialize(&opts.{{paramName}})?);
-{{/vendorExtensions.decided.queryContent}}
 {{^vendorExtensions.decided.queryContent}}
 {{#vendorExtensions.decided.stringTyped}}
         /* A required string must not be empty: reject it like the other SDKs. */
@@ -783,49 +719,33 @@ impl {{classname}} {
             return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}"))));
         }
 {{/vendorExtensions.decided.stringTyped}}
-{{#isArray}}
-        let items: Vec<String> = opts.{{paramName}}.iter().map(object_serializer::stringify).collect();
-{{/isArray}}
-        if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
-            "{{{vendorExtensions.wireLiteral}}}",
-            {{#isArray}}None{{/isArray}}{{^isArray}}Some(&object_serializer::stringify_param(&opts.{{paramName}}, "{{style}}", {{isExplode}})?){{/isArray}},
-            {{#isArray}}Some(&items){{/isArray}}{{^isArray}}None{{/isArray}},
-            "header",
-            "{{{dataType}}}",
-            "",
-            "{{style}}",
-            {{isExplode}},
-        ) {
-            header_params.insert("{{{vendorExtensions.wireLiteral}}}".to_string(), v);
-        }
 {{/vendorExtensions.decided.queryContent}}
 {{/required}}
 {{^required}}
         if let Some(opts) = options {
             if let Some(ref val) = opts.{{paramName}} {
+{{/required}}
 {{#vendorExtensions.decided.queryContent}}
-                header_params.insert("{{{vendorExtensions.wireLiteral}}}".to_string(), object_serializer::serialize(val)?);
+{{{vendorExtensions.decided.paramText.valueIndent}}}        header_params.insert("{{{vendorExtensions.wireLiteral}}}".to_string(), object_serializer::serialize({{{vendorExtensions.decided.paramText.partBorrowed}}})?);{{{vendorExtensions.decided.paramText.valueClose}}}
 {{/vendorExtensions.decided.queryContent}}
 {{^vendorExtensions.decided.queryContent}}
 {{#isArray}}
-                let items: Vec<String> = val.iter().map(object_serializer::stringify).collect();
+{{{vendorExtensions.decided.paramText.valueIndent}}}        let items: Vec<String> = {{{vendorExtensions.decided.paramText.partValue}}}.iter().map(object_serializer::stringify).collect();
 {{/isArray}}
-                if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
-                    "{{{vendorExtensions.wireLiteral}}}",
-                    {{#isArray}}None{{/isArray}}{{^isArray}}Some(&object_serializer::stringify_param(val, "{{style}}", {{isExplode}})?){{/isArray}},
-                    {{#isArray}}Some(&items){{/isArray}}{{^isArray}}None{{/isArray}},
-                    "header",
-                    "{{{dataType}}}",
-                    "",
-                    "{{style}}",
-                    {{isExplode}},
-                ) {
-                    header_params.insert("{{{vendorExtensions.wireLiteral}}}".to_string(), v);
-                }
+{{{vendorExtensions.decided.paramText.valueIndent}}}        if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
+{{{vendorExtensions.decided.paramText.valueIndent}}}            "{{{vendorExtensions.wireLiteral}}}",
+{{{vendorExtensions.decided.paramText.valueIndent}}}            {{#isArray}}None,
+{{{vendorExtensions.decided.paramText.valueIndent}}}            Some(&items),{{/isArray}}{{^isArray}}Some(&object_serializer::stringify_param({{{vendorExtensions.decided.paramText.partBorrowed}}}, "{{style}}", {{isExplode}})?),
+{{{vendorExtensions.decided.paramText.valueIndent}}}            None,{{/isArray}}
+{{{vendorExtensions.decided.paramText.valueIndent}}}            "header",
+{{{vendorExtensions.decided.paramText.valueIndent}}}            "{{{dataType}}}",
+{{{vendorExtensions.decided.paramText.valueIndent}}}            "",
+{{{vendorExtensions.decided.paramText.valueIndent}}}            "{{style}}",
+{{{vendorExtensions.decided.paramText.valueIndent}}}            {{isExplode}},
+{{{vendorExtensions.decided.paramText.valueIndent}}}        ) {
+{{{vendorExtensions.decided.paramText.valueIndent}}}            header_params.insert("{{{vendorExtensions.wireLiteral}}}".to_string(), v);
+{{{vendorExtensions.decided.paramText.valueIndent}}}        }{{{vendorExtensions.decided.paramText.valueClose}}}
 {{/vendorExtensions.decided.queryContent}}
-            }
-        }
-{{/required}}
 {{/headerParams}}
 {{#hasCookieParams}}
         let mut cookie_parts: Vec<String> = Vec::new();

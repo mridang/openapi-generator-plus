@@ -820,6 +820,14 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                         "            if let Some(ref val) = opts.%{name} {\n                ")
                 .form("partClose", "required", "")
                 .form("partClose", "optional", "\n            }")
+                .form("valueIndent", "required", "")
+                .form("valueIndent", "optional", "        ")
+                .form("valueClose", "required", "")
+                .form("valueClose", "optional", "\n            }\n        }")
+                .form("objectPairsNote", "required",
+                        "        /* An object-valued parameter in form style with explode=true becomes one\n"
+                                + "         * `name=value` pair per property, in declaration order (D47). */\n")
+                .form("objectPairsNote", "optional", "")
                 .form("partValue", "required", "opts.%{name}")
                 .form("partValue", "optional", "val")
                 .form("partBorrowed", "required", "&opts.%{name}")
