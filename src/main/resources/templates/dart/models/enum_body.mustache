@@ -1,11 +1,11 @@
 enum {{typeName}} {
 {{#members}}
-{{#doc}}
-  /// {{#lambda.docCommentLine}}{{{.}}}{{/lambda.docCommentLine}}
-{{/doc}}
-{{^doc}}
+{{#docs}}
+  /// {{{.}}}
+{{/docs}}
+{{#undocumented}}
   /// Represents the value {{{literal}}}.
-{{/doc}}
+{{/undocumented}}
   {{name}}({{{literal}}}),
 {{/members}}
   ;
@@ -24,5 +24,5 @@ enum {{typeName}} {
   {{{rawType}}} toJson() => value;
 
   @override
-  String toString() => {{#stringValued}}value{{/stringValued}}{{^stringValued}}value.toString(){{/stringValued}};
+  String toString() => {{#textValued}}value{{/textValued}}{{#otherValued}}value.toString(){{/otherValued}};
 }

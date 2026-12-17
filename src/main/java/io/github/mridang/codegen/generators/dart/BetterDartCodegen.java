@@ -1850,6 +1850,10 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         for (final ModelsMap modelsMap : result.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final Map<String, Object> extensions = modelMap.getModel().vendorExtensions;
+                if (extensions.containsKey("decided")) {
+                    extensions.put("dartModel", modelView(modelMap.getModel()));
+                }
+                modelMap.put("dartModels", List.of(modelMap.getModel()));
                 if (!extensions.containsKey("libraryImportLines")) {
                     continue;
                 }
@@ -1871,6 +1875,22 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             }
         }
         return result;
+    }
+
+    private DartModelView modelView(CodegenModel model) {
+        final Map<String, Object> lambdas = new HashMap<>();
+        addMustacheLambdas().build().forEach(lambdas::put);
+        return new DartModelView(model, docText(),
+                text -> applyLambda(lambdas, "camelcase", text),
+                text -> applyLambda(lambdas, "pascalcase", text));
+    }
+
+    /** Runs one of the generator's registered text transforms over a value. */
+    static String applyLambda(Map<String, Object> lambdas, String name, String text) {
+        return Mustache.compiler()
+                .escapeHTML(false)
+                .compile("{{#transform}}{{{text}}}{{/transform}}")
+                .execute(Map.of("transform", Objects.requireNonNull(lambdas.get(name)), "text", text));
     }
 
     /** {@inheritDoc} */

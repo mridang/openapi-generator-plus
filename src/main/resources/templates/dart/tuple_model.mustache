@@ -1,14 +1,14 @@
 {{! A tuple schema (D188, #85) is a Dart 3 record with one field per item, in order. The record has no fromJson factory, so its codec is two top-level functions named after the class: the decoder reads a JSON array of exactly the item count, and the encoder writes the items in index order. A null encodes to null, so an optional property needs no extra check. }}
+{{#vendorExtensions.dartModel.tuples}}
 {{{vendorExtensions.importBlock}}}
 
-{{#vendorExtensions.decided}}
-{{#description}}
-/// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
-{{/description}}
-{{^description}}
+{{#descriptions}}
+/// {{{.}}}
+{{/descriptions}}
+{{#undescribed}}
 /// A tuple of {{arity}} items, sent and received as a JSON array of exactly that length.
-{{/description}}
-typedef {{classname}} = ({{#fields}}{{{typeText}}}{{^-last}}, {{/-last}}{{/fields}}{{#single}},{{/single}});
+{{/undescribed}}
+typedef {{classname}} = ({{#fields}}{{{typeText}}}{{separator}}{{/fields}}{{#singles}},{{/singles}});
 
 /// Reads [json], a JSON array of exactly {{arity}} items, as a [{{classname}}].
 ///
@@ -16,11 +16,9 @@ typedef {{classname}} = ({{#fields}}{{{typeText}}}{{^-last}}, {{/-last}}{{/field
 {{classname}} {{functionStem}}FromJson(Object? json) {
   final items = readTupleItems(json, {{arity}}, '{{classname}}');
   return (
-{{#fields}}
-{{#shape}}
-    ({{{coded.decode}}})(items[{{index}}]),
-{{/shape}}
-{{/fields}}
+{{#codedFields}}
+    ({{{shapeCoded.decode}}})(items[{{index}}]),
+{{/codedFields}}
   );
 }
 
@@ -30,11 +28,9 @@ Object? {{functionStem}}ToJson({{classname}}? value) {
     return null;
   }
   return [
-{{#fields}}
-{{#shape}}
-    {{{coded.encodeOpen}}}value.${{position}}{{{coded.encodeClose}}},
-{{/shape}}
-{{/fields}}
+{{#codedFields}}
+    {{{shapeCoded.encodeOpen}}}value.${{position}}{{{shapeCoded.encodeClose}}},
+{{/codedFields}}
   ];
 }
-{{/vendorExtensions.decided}}
+{{/vendorExtensions.dartModel.tuples}}
