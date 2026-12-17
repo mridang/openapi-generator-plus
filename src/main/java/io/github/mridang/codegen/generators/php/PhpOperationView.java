@@ -126,7 +126,7 @@ public final class PhpOperationView {
         if (op.externalDocs != null) {
             docs.add(Map.of(
                     "url", text.comment(op.externalDocs.getUrl()),
-                    "description", text.comment(op.externalDocs.getDescription())));
+                    "label", text.comment(op.externalDocs.getDescription())));
         }
         out.put("externalDocs", docs);
     }

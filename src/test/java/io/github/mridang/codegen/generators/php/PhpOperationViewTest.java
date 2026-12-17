@@ -430,7 +430,7 @@ class PhpOperationViewTest {
     void externalDocumentationIsOneLink() {
         op.externalDocs = new io.swagger.v3.oas.models.ExternalDocumentation()
                 .url("https://example.com").description("More");
-        assertEquals(List.of(Map.of("url", "https://example.com", "description", "More")),
+        assertEquals(List.of(Map.of("url", "https://example.com", "label", "More")),
                 view().get("externalDocs"));
     }
 

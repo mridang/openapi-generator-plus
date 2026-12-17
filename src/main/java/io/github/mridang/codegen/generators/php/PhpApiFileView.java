@@ -39,7 +39,7 @@ public final class PhpApiFileView {
             final Map<?, ?> link = (Map<?, ?>) external;
             docs.add(Map.of(
                     "url", text.comment(Objects.toString(link.get("url"), "")),
-                    "description",
+                    "label",
                     text.comment(DocText.Unescape.DOUBLE_QUOTED.apply(Objects.toString(link.get("description"), "")))));
         }
         tag.put("externalDocs", docs);

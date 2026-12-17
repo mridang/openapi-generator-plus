@@ -64,7 +64,7 @@ class PhpApiFileViewTest {
         assertEquals(List.of("Pets"), of(operations, "phpTag", "summaries"));
         assertEquals(List.of(text.comment("All\npets")), of(operations, "phpTag", "descriptions"));
         assertEquals(List.of("animals"), of(operations, "phpTag", "parents"));
-        assertEquals(List.of(Map.of("url", "https://example.com", "description", "More")),
+        assertEquals(List.of(Map.of("url", "https://example.com", "label", "More")),
                 of(operations, "phpTag", "externalDocs"));
     }
 }
