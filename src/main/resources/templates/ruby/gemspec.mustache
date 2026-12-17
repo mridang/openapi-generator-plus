@@ -10,18 +10,18 @@ Gem::Specification.new do |s|
   s.name        = '{{gemName}}'
   s.version     = ::{{moduleName}}::VERSION
   s.platform    = Gem::Platform::RUBY
-{{#hasAuthorList}}
-  s.authors     = [{{#authorList}}'{{{name}}}'{{^-last}}, {{/-last}}{{/authorList}}]
-{{/hasAuthorList}}
-{{^hasAuthorList}}
+{{#decided.clientHasAuthorList}}
+  s.authors     = [{{#decided.clientAuthorList}}'{{{name}}}'{{^-last}}, {{/-last}}{{/decided.clientAuthorList}}]
+{{/decided.clientHasAuthorList}}
+{{^decided.clientHasAuthorList}}
   s.authors     = ['{{#infoContactName}}{{infoContactName}}{{/infoContactName}}{{^infoContactName}}{{appNameBase}}{{/infoContactName}}']
-{{/hasAuthorList}}
+{{/decided.clientHasAuthorList}}
 {{#infoContactEmail}}
   s.email       = '{{infoContactEmail}}'
 {{/infoContactEmail}}
   s.summary     = '{{appNameBase}} Ruby Gem'
   s.description = '{{#appDescription}}{{#lambda.rubyQuoted}}{{{appDescription}}}{{/lambda.rubyQuoted}}{{/appDescription}}{{^appDescription}}{{appNameBase}} Ruby Gem{{/appDescription}}'
-  s.license     = '{{#licenseIsSpdx}}{{licenseId}}{{/licenseIsSpdx}}{{^licenseIsSpdx}}Nonstandard{{/licenseIsSpdx}}'
+  s.license     = '{{#decided.clientLicenseIsSpdx}}{{licenseId}}{{/decided.clientLicenseIsSpdx}}{{^decided.clientLicenseIsSpdx}}Nonstandard{{/decided.clientLicenseIsSpdx}}'
   s.required_ruby_version = '>= 4.0'
 {{#homepageUrl}}
   s.homepage = '{{{homepageUrlLiteral}}}'

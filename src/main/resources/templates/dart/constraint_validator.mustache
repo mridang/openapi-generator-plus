@@ -1,7 +1,7 @@
 {{>api_info}}
-{{#dartConstraintHasDecimal}}
+{{#decided.clientDartConstraintHasDecimal}}
 import 'package:decimal/decimal.dart';
-{{/dartConstraintHasDecimal}}
+{{/decided.clientDartConstraintHasDecimal}}
 {{#decided.clientConstraintModels}}
 import 'models/{{classFilename}}.dart';
 {{/decided.clientConstraintModels}}
@@ -134,7 +134,7 @@ void _check{{classname}}({{classname}} value, String prefix) {
 {{/vendorExtensions.constraintProps}}
 }
 {{/decided.clientConstraintModels}}
-{{#dartConstraintHasPattern}}
+{{#decided.clientDartConstraintHasPattern}}
 
 /// Compiles a schema pattern, or returns null when Dart's engine cannot
 /// compile it, in which case the pattern is not enforced.
@@ -150,27 +150,27 @@ RegExp? _compile(String source) {
 /// not compile never fails.
 bool _mismatch(RegExp? pattern, String text) =>
     pattern != null && !pattern.hasMatch(text);
-{{/dartConstraintHasPattern}}
-{{#dartConstraintHasMultipleOf}}
+{{/decided.clientDartConstraintHasPattern}}
+{{#decided.clientDartConstraintHasMultipleOf}}
 
 /// Whether [value] divided by [limit] is a whole number, within 1e-9.
 bool _multipleOf(num value, double limit) {
   final quotient = value / limit;
   return (quotient - quotient.roundToDouble()).abs() < 1e-9;
 }
-{{/dartConstraintHasMultipleOf}}
+{{/decided.clientDartConstraintHasMultipleOf}}
 
-{{#dartConstraintHasMinSize}}
+{{#decided.clientDartConstraintHasMinSize}}
 /// Whether a length or a size is below its minimum. A helper rather than an
 /// inline comparison, since a minimum of 1 would read as an emptiness check.
 bool _shorter(int size, int minimum) => size < minimum;
 
-{{/dartConstraintHasMinSize}}
-{{#dartConstraintHasMaxSize}}
+{{/decided.clientDartConstraintHasMinSize}}
+{{#decided.clientDartConstraintHasMaxSize}}
 /// Whether a length or a size is above its maximum.
 bool _longer(int size, int maximum) => size > maximum;
 
-{{/dartConstraintHasMaxSize}}
+{{/decided.clientDartConstraintHasMaxSize}}
 /// The path of the property [name] of the value at [prefix].
 String _at(String prefix, String name) => '$prefix$name';
 

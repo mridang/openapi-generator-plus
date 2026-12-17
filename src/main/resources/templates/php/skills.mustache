@@ -5,7 +5,7 @@
 Add the SDK to your project via Composer:
 
 ```bash
-composer require {{#packageName}}{{packageName}}{{/packageName}}{{^packageName}}openapi/{{#lambda.lowercase}}{{invokerPackage}}{{/lambda.lowercase}}{{/packageName}}
+composer require {{#decided.clientPackageName}}{{packageName}}{{/decided.clientPackageName}}{{^decided.clientPackageName}}openapi/{{#lambda.lowercase}}{{invokerPackage}}{{/lambda.lowercase}}{{/decided.clientPackageName}}
 ```
 
 ## Quick Start
@@ -18,10 +18,10 @@ use {{invokerPackage}}\{{clientClassName}};
 
 ## Authentication
 
-{{#hasSchemeCredentials}}
-Configure one optional credential per security scheme on the client, by name: {{#schemeCredentials}}`{{param}}`{{^-last}}, {{/-last}}{{/schemeCredentials}} (`new {{clientClassName}}({{#schemeCredentials}}{{#-first}}{{param}}: $credential{{/-first}}{{/schemeCredentials}})`). Each operation uses the scheme its security requirement names; there is no per-call authenticator.
+{{#decided.clientHasSchemeCredentials}}
+Configure one optional credential per security scheme on the client, by name: {{#decided.clientSchemeCredentials}}`{{param}}`{{^-last}}, {{/-last}}{{/decided.clientSchemeCredentials}} (`new {{clientClassName}}({{#decided.clientSchemeCredentials}}{{#-first}}{{param}}: $credential{{/-first}}{{/decided.clientSchemeCredentials}})`). Each operation uses the scheme its security requirement names; there is no per-call authenticator.
 
-{{/hasSchemeCredentials}}
+{{/decided.clientHasSchemeCredentials}}
 All authentication is handled via `Authenticator` implementations passed to the client constructor.
 
 {{#decided.clientHasSecuritySchemeDescriptions}}
@@ -45,12 +45,12 @@ $client = new {{clientClassName}}($authenticator);
 
 A generated authenticator of a basic, bearer, API key, OAuth 2 or OpenID Connect scheme reads each credential from an environment variable when you pass `null` (read once when the authenticator is built, an empty value counts as unset, a missing credential throws `InvalidArgumentException`; an argument always wins):
 
-{{#credentialSchemeEnvVars}}
+{{#decided.clientCredentialSchemeEnvVars}}
 - `{{className}}` reads `{{envName}}` for `{{field}}`.
-{{/credentialSchemeEnvVars}}
-{{^credentialSchemeEnvVars}}
+{{/decided.clientCredentialSchemeEnvVars}}
+{{^decided.clientCredentialSchemeEnvVars}}
 - This API declares no basic, bearer or API key scheme, so no variable is read.
-{{/credentialSchemeEnvVars}}
+{{/decided.clientCredentialSchemeEnvVars}}
 
 The prefix `{{envVarPrefix}}` comes from the `envVarPrefix` generator option. Pass a `\Closure` as the third argument of `BearerAuthenticator` to supply a rotating token on every request. The base classes read no variable; the OAuth 2 and OpenID Connect authenticators take their credentials as arguments.
 
@@ -122,7 +122,7 @@ $client = new {{clientClassName}}($authenticator);
 ```
 
 {{/decided.clientHasOAuth2Password}}
-{{#hasOAuth2Implicit}}
+{{#decided.clientHasOAuth2Implicit}}
 ### OAuth2 Implicit
 
 The implicit flow obtains the access token out of band (typically in the browser). Pass the token to the authenticator:
@@ -137,8 +137,8 @@ $authenticator->setAccessToken('your-access-token');
 $client = new {{clientClassName}}($authenticator);
 ```
 
-{{/hasOAuth2Implicit}}
-{{#hasOpenIdConnect}}
+{{/decided.clientHasOAuth2Implicit}}
+{{#decided.clientHasOpenIdConnect}}
 ### OpenID Connect
 
 ```php statements
@@ -152,8 +152,8 @@ $client = new {{clientClassName}}($authenticator);
 $authenticator->exchangeCode('authorization-code');
 ```
 
-{{/hasOpenIdConnect}}
-{{#hasAnyOAuth2}}
+{{/decided.clientHasOpenIdConnect}}
+{{#decided.clientHasAnyOAuth2}}
 ### OAuth2 token lifecycle
 
 #### Async authentication
@@ -190,7 +190,7 @@ $authenticator = new OAuth2ClientCredentialsAuthenticator(
     clientAuthMethod: ClientAuthMethod::Basic);
 ```
 
-{{/hasAnyOAuth2}}
+{{/decided.clientHasAnyOAuth2}}
 {{#decided.clientHasServers}}
 ## Servers
 
@@ -411,7 +411,7 @@ An event stream reconnects when the connection ends, fails or stays silent for t
 ### Pagination
 
 An operation that returns a list one page at a time has a `<operation>Pages` method next to its plain method. It takes the same parameters in the same order and returns a `Paginator<T, C>`, where `T` is the item type and `C` is the type of the cursor parameter. The method sends no request: the first request goes out when you first read an item or a page, and each next request goes out only when you ask for more, so stopping early sends nothing further and leaves nothing to close. Iterate the paginator for the items, call `items()` for the same items as a generator, or call `pages()` for `Page<T, C>` values with `items`, `nextCursor` and `result`, the same `ApiResult` that the `WithHttpInfo` variant returns, so the status and headers stay reachable. Iterating again starts again from the starting position.
-{{#hasPagedOperation}}
+{{#decided.clientHasPagedOperation}}
 
 ```php file
 use {{invokerPackage}}\{{clientClassName}};
@@ -434,7 +434,7 @@ function listEverything({{clientClassName}} $client{{#vendorExtensions.decidedCa
 }
 {{/decided.clientPagedOperation}}
 ```
-{{/hasPagedOperation}}
+{{/decided.clientHasPagedOperation}}
 
 Pagination covers the token cursor, id cursor, offset, page number, `Link` header and next URL in the body styles. The override option and the vendor hints are as described in the readme.
 

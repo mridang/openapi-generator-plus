@@ -1148,7 +1148,7 @@ describe {{moduleName}}::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator do
     _(auth.inspect).must_include 'client_id="device_client"'
   end
 {{#schemeEnvironmentEntries}}
-{{#deviceTest}}
+{{#decided.clientDeviceTest}}
 
   # bhv: authoauthtwodevice706
   it 'the generated device scheme wrapper passes the spec URLs and scopes in declared order' do
@@ -1166,7 +1166,7 @@ describe {{moduleName}}::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator do
     auth.poll_for_token(authorization)
     _(client.last_url).must_equal '{{{deviceTokenUrl}}}'
   end
-{{/deviceTest}}
+{{/decided.clientDeviceTest}}
 {{/schemeEnvironmentEntries}}
 end
 {{/decided.clientHasOAuth2DeviceAuthorization}}

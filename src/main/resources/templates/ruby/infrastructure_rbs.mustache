@@ -502,11 +502,11 @@
   end
 
   module Errors
-{{#brandedErrorRoot}}
+{{#decided.clientBrandedErrorRoot}}
     class {{apiErrorParentSimpleName}} < StandardError
     end
 
-{{/brandedErrorRoot}}
+{{/decided.clientBrandedErrorRoot}}
     class ApiException < {{apiErrorParent}}
       attr_reader status_code: Integer
       attr_reader response_headers: ResponseHeaders?
@@ -650,13 +650,13 @@
       def with_response: (status_code: Integer, headers: ResponseHeaders?, body: String?, request_method: String?, request_path: String?) -> SerializationException
     end
 
-{{#errorSchemas}}
+{{#decided.clientErrorSchemas}}
     class {{className}} < {{parentClassName}}
       def self.from_error_response: (Integer, (ResponseHeaders | Hash[String, String])?, String?, ?request_method: String?, ?request_path: String?) -> ApiException
       def error_body: () -> ::{{moduleName}}::Models::{{schemaName}}
     end
 
-{{/errorSchemas}}
+{{/decided.clientErrorSchemas}}
     class OAuth2TokenException < {{apiErrorParent}}
     end
 
@@ -890,7 +890,7 @@
   end
 
   module ConstraintValidator
-{{#constraintModels}}
+{{#decided.clientConstraintModels}}
 {{#vendorExtensions.constraintProps}}
 {{#checks}}
 {{#isPattern}}
@@ -898,23 +898,23 @@
 {{/isPattern}}
 {{/checks}}
 {{/vendorExtensions.constraintProps}}
-{{/constraintModels}}
+{{/decided.clientConstraintModels}}
     def self.validate: (untyped) -> void
-{{#hasConstraintModels}}
+{{#decided.clientHasConstraintModels}}
 
     private
 
     def self.compile: (String) -> Regexp?
     def self.validate_value: (untyped, String) -> void
-{{#constraintModels}}
+{{#decided.clientConstraintModels}}
     def self.check_{{#lambda.rubySnake}}{{classname}}{{/lambda.rubySnake}}: (untyped, String) -> void
-{{/constraintModels}}
+{{/decided.clientConstraintModels}}
     def self.mismatch?: (Regexp?, String) -> bool
     def self.below?: (Integer | Float, Integer | Float) -> bool
     def self.above?: (Integer | Float, Integer | Float) -> bool
     def self.multiple_of?: (Integer | Float, Float) -> bool
     def self.fail_at: (String, String) -> bot
-{{/hasConstraintModels}}
+{{/decided.clientHasConstraintModels}}
   end
 
   class HeaderSelector
@@ -1028,7 +1028,7 @@
       def validate_api_key!: (String, String?, Symbol) -> void
     end
 {{/decided.clientHasApiKeyAuth}}
-{{#hasAnyOAuth2}}
+{{#decided.clientHasAnyOAuth2}}
 
     module OAuth
       module ClientAuthMethod
@@ -1074,7 +1074,7 @@
         def exchange_code_checking_id_token: (String) ?{ (String?) -> void } -> void
       end
 {{/decided.clientHasOAuth2AuthorizationCode}}
-{{#hasOAuth2Implicit}}
+{{#decided.clientHasOAuth2Implicit}}
       class OAuth2ImplicitAuthenticator < BaseAuthenticator
         include HttpAwareAuthenticator
         def initialize: (String, String, String, Array[String]) -> void
@@ -1082,7 +1082,7 @@
         def build_authorization_url: (?String?) -> String
         def access_token=: (String) -> void
       end
-{{/hasOAuth2Implicit}}
+{{/decided.clientHasOAuth2Implicit}}
 {{#decided.clientHasOAuth2DeviceAuthorization}}
       class DeviceAuthorization < Data
         attr_reader device_code: String
@@ -1109,7 +1109,7 @@
         def parse_device_authorization: (String) -> DeviceAuthorization
       end
 {{/decided.clientHasOAuth2DeviceAuthorization}}
-{{#hasOpenIdConnect}}
+{{#decided.clientHasOpenIdConnect}}
       class OpenIdConnectAuthenticator < BaseAuthenticator
         include HttpAwareAuthenticator
         DEFAULT_DISCOVERY_MAX_AGE_SECONDS: Integer
@@ -1131,7 +1131,7 @@
         def decode_id_token: (String) -> Hash[String, untyped]
         def audience_contains?: (untyped) -> bool
       end
-{{/hasOpenIdConnect}}
+{{/decided.clientHasOpenIdConnect}}
 
       class OAuth2TokenManager
         EXPIRY_SAFETY_MARGIN_S: Integer
@@ -1163,7 +1163,7 @@
         def parse_raw_expires_in: (untyped) -> Integer
       end
     end
-{{/hasAnyOAuth2}}
+{{/decided.clientHasAnyOAuth2}}
   end
 
   interface _{{clientClassName}}Interface

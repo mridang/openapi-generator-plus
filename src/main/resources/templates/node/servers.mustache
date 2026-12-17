@@ -1,6 +1,6 @@
 {{>api_info}}
 
-import { ServerConfiguration{{#decided.clientHasServerVariables}}, ServerVariable{{/decided.clientHasServerVariables}} } from './server-configuration{{importFileExtension}}';
+import { ServerConfiguration{{#decided.clientHasAnyServerVariables}}, ServerVariable{{/decided.clientHasAnyServerVariables}} } from './server-configuration{{importFileExtension}}';
 
 /**
  * Generated server configurations from the OpenAPI specification.

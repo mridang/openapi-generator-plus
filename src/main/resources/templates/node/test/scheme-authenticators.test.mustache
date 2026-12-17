@@ -1,7 +1,7 @@
 {{>api_info}}
 
 import { ResponseHeaders } from '../src/response-headers{{importFileExtension}}';
-import { {{#perSchemeAuthImports}}{{name}}{{^-last}}, {{/-last}}{{/perSchemeAuthImports}} } from '../src/index{{importFileExtension}}';
+import { {{#decided.clientPerSchemeAuthImports}}{{name}}{{^-last}}, {{/-last}}{{/decided.clientPerSchemeAuthImports}} } from '../src/index{{importFileExtension}}';
 import type { ApiClient } from '../src/api-client{{importFileExtension}}';
 import type { ApiHttpResponse } from '../src/api-http-response{{importFileExtension}}';
 import { FakeClock } from './fake-clock{{importFileExtension}}';
@@ -21,15 +21,15 @@ describe('SchemeAuthenticators', () => {
     }
   });
 
-{{#oauth2MetadataUrlSchemes.0}}
+{{#decided.clientOauth2MetadataUrlSchemes.0}}
   // bhv: authscheme700
   it('a scheme that declares a metadata URL exposes it as a constant on its wrapper', () => {
-{{#oauth2MetadataUrlSchemes}}
+{{#decided.clientOauth2MetadataUrlSchemes}}
     expect({{className}}.METADATA_URL).toBe({{{oauth2MetadataUrlLiteral}}});
-{{/oauth2MetadataUrlSchemes}}
+{{/decided.clientOauth2MetadataUrlSchemes}}
   });
 
-{{/oauth2MetadataUrlSchemes.0}}
+{{/decided.clientOauth2MetadataUrlSchemes.0}}
   // bhv: misc073
   it('the client provides a generated wrapper class for every security scheme the spec declares', () => {
     const wrappers: unknown[] = [

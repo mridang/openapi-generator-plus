@@ -13,7 +13,7 @@
           request_options: options{{#vendorExtensions.decidedCall.callStreamOnly}},
           item_type: {{#vendorExtensions.decidedCall.callStreamTyped}}'{{{vendorExtensions.op.streamItem}}}'{{/vendorExtensions.decidedCall.callStreamTyped}}{{^vendorExtensions.decidedCall.callStreamTyped}}nil{{/vendorExtensions.decidedCall.callStreamTyped}},
 {{#vendorExtensions.decidedCall.callStreamsSse}}
-          terminator: {{#decided.clientSseTerminated}}'{{{sseTerminator}}}'{{/decided.clientSseTerminated}}{{^decided.clientSseTerminated}}nil{{/decided.clientSseTerminated}},
+          terminator: {{#decidedGroup.clientHasSseTerminator}}'{{{sseTerminator}}}'{{/decidedGroup.clientHasSseTerminator}}{{^decidedGroup.clientHasSseTerminator}}nil{{/decidedGroup.clientHasSseTerminator}},
 {{/vendorExtensions.decidedCall.callStreamsSse}}
           stream_options: stream_options{{#vendorExtensions.decidedCall.callStreamRecordSeparated}},
           record_separated: true{{/vendorExtensions.decidedCall.callStreamRecordSeparated}}{{/vendorExtensions.decidedCall.callStreamOnly}}

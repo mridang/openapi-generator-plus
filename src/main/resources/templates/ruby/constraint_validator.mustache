@@ -12,7 +12,7 @@ module {{moduleName}}
   #
   # @api private
   module ConstraintValidator
-{{#hasConstraintModels}}
+{{#decided.clientHasConstraintModels}}
     # Compiles a schema pattern, or returns +nil+ when Ruby's engine cannot
     # compile it, in which case the pattern is not enforced.
     # @param source [String] the pattern as the schema spells it
@@ -22,7 +22,7 @@ module {{moduleName}}
     rescue RegexpError
       nil
     end
-{{#constraintModels}}
+{{#decided.clientConstraintModels}}
 {{#vendorExtensions.constraintProps}}
 {{#checks}}
 {{#isPattern}}
@@ -30,7 +30,7 @@ module {{moduleName}}
 {{/isPattern}}
 {{/checks}}
 {{/vendorExtensions.constraintProps}}
-{{/constraintModels}}
+{{/decided.clientConstraintModels}}
 
     # Checks a request body. A list body is checked item by item; any other
     # value that is not a model with constraints passes.
@@ -51,12 +51,12 @@ module {{moduleName}}
     # @param prefix [String] the path of the value, ending in a dot when not empty
     # @return [void]
     def self.validate_value(value, prefix)
-{{#constraintModels}}
+{{#decided.clientConstraintModels}}
       return check_{{#lambda.rubySnake}}{{classname}}{{/lambda.rubySnake}}(value, prefix) if value.instance_of?(::{{moduleName}}::Models::{{classname}})
-{{/constraintModels}}
+{{/decided.clientConstraintModels}}
       nil
     end
-{{#constraintModels}}
+{{#decided.clientConstraintModels}}
 
     # Checks the properties of a {Models::{{classname}}} in declaration order.
     # @param value [Models::{{classname}}] the model
@@ -115,7 +115,7 @@ module {{moduleName}}
 {{/vendorExtensions.constraintProps}}
       nil
     end
-{{/constraintModels}}
+{{/decided.clientConstraintModels}}
 
     # Whether a compiled pattern finds no match in the text; a pattern that
     # did not compile never fails.
@@ -160,10 +160,10 @@ module {{moduleName}}
     def self.fail_at(path, message)
       raise ArgumentError, "Invalid request body: #{path} #{message}"
     end
-    private_class_method :compile, :validate_value, :mismatch?, :below?, :above?, :multiple_of?, :fail_at{{#constraintModels}},
-                         :check_{{#lambda.rubySnake}}{{classname}}{{/lambda.rubySnake}}{{/constraintModels}}
-{{/hasConstraintModels}}
-{{^hasConstraintModels}}
+    private_class_method :compile, :validate_value, :mismatch?, :below?, :above?, :multiple_of?, :fail_at{{#decided.clientConstraintModels}},
+                         :check_{{#lambda.rubySnake}}{{classname}}{{/lambda.rubySnake}}{{/decided.clientConstraintModels}}
+{{/decided.clientHasConstraintModels}}
+{{^decided.clientHasConstraintModels}}
     # Checks a request body. The specification declares no validation
     # keywords on any model, so every body passes.
     # @param _body [Object] the request body
@@ -171,6 +171,6 @@ module {{moduleName}}
     def self.validate(_body)
       nil
     end
-{{/hasConstraintModels}}
+{{/decided.clientHasConstraintModels}}
   end
 end

@@ -21,7 +21,7 @@ target :examples do
   library 'base64', 'bigdecimal', 'date', 'digest', 'ipaddr', 'json', 'securerandom', 'time', 'cgi', 'uri', 'zlib', 'stringio', 'strscan', 'openssl', 'timeout'
 end
 {{/generateExamples}}
-{{#emitUnitTests}}
+{{#decided.clientEmitUnitTests}}
 
 # The tests are type-checked against the SDK's signatures, so a test that
 # calls the SDK with the wrong argument types fails here. The minitest spec
@@ -42,4 +42,4 @@ target :test do
     hash[D::Ruby::DeprecatedReference] = nil
   end
 end
-{{/emitUnitTests}}
+{{/decided.clientEmitUnitTests}}

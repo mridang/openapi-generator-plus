@@ -6,46 +6,46 @@ namespace {{apiPackage}};
 use {{invokerPackage}}\ApiClient;
 use {{invokerPackage}}\Errors\ApiException;
 use {{invokerPackage}}\ApiResult;
-{{#hasBinaryStream}}
+{{#decidedGroup.clientHasBinaryStream}}
 use {{invokerPackage}}\ByteStream;
-{{/hasBinaryStream}}
-{{#hasPagedOperation}}
+{{/decidedGroup.clientHasBinaryStream}}
+{{#decidedGroup.clientHasPagedOperation}}
 use {{invokerPackage}}\Paginator;
-{{/hasPagedOperation}}
-{{#hasSseStream}}
+{{/decidedGroup.clientHasPagedOperation}}
+{{#decidedGroup.clientHasSseStream}}
 use {{invokerPackage}}\SseStream;
-{{/hasSseStream}}
-{{#hasStreamMethod}}
+{{/decidedGroup.clientHasSseStream}}
+{{#decidedGroup.clientHasStreamMethod}}
 use {{invokerPackage}}\StreamOptions;
-{{/hasStreamMethod}}
+{{/decidedGroup.clientHasStreamMethod}}
 use {{invokerPackage}}\Configuration;
 use {{invokerPackage}}\DefaultApiClient;
 use {{invokerPackage}}\ValueSerializer;
-{{#hasAnySecurityNoneOp}}
+{{#decidedGroup.clientHasAnySecurityNoneOp}}
 use {{invokerPackage}}\Auth\NoAuth;
-{{/hasAnySecurityNoneOp}}
-{{#optionsImports}}
+{{/decidedGroup.clientHasAnySecurityNoneOp}}
+{{#decidedGroup.clientOptionsImports}}
 use {{invokerPackage}}\Api\Options\{{optionsClassName}};
-{{/optionsImports}}
-{{#enumParamImports}}
+{{/decidedGroup.clientOptionsImports}}
+{{#decidedGroup.clientEnumParamImports}}
 use {{invokerPackage}}\Models\{{.}};
-{{/enumParamImports}}
+{{/decidedGroup.clientEnumParamImports}}
 
 {{#operations}}
 /**
  * {{classname}} provides methods for the {{baseName}} API group.
-{{#tagSummary}}
+{{#decidedGroup.clientTagSummary}}
  * {{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}
-{{/tagSummary}}
-{{#tagDescription}}
+{{/decidedGroup.clientTagSummary}}
+{{#decidedGroup.clientTagDescription}}
  * {{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}
-{{/tagDescription}}
-{{#tagParent}}
+{{/decidedGroup.clientTagDescription}}
+{{#decidedGroup.clientTagParent}}
  * {{#lambda.docComment}}{{#lambda.unescapeDocComment}}It belongs to the {{{.}}} API group.{{/lambda.unescapeDocComment}}{{/lambda.docComment}}
-{{/tagParent}}
-{{#tagExternalDocs}}
+{{/decidedGroup.clientTagParent}}
+{{#decidedGroup.clientTagExternalDocs}}
  * @see {{#lambda.docComment}}{{{url}}}{{/lambda.docComment}} {{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}
-{{/tagExternalDocs}}
+{{/decidedGroup.clientTagExternalDocs}}
  */
 class {{classname}} extends BaseApi implements {{classname}}Interface
 {
@@ -144,7 +144,7 @@ class {{classname}} extends BaseApi implements {{classname}}Interface
 {{>per_call_arguments}}
             itemType: {{#vendorExtensions.decidedCall.callStreamTyped}}'{{{vendorExtensions.op.streamItem}}}'{{/vendorExtensions.decidedCall.callStreamTyped}}{{^vendorExtensions.decidedCall.callStreamTyped}}null{{/vendorExtensions.decidedCall.callStreamTyped}},
 {{#vendorExtensions.decidedCall.callStreamsSse}}
-            terminator: {{#decided.clientSseTerminated}}'{{{sseTerminator}}}'{{/decided.clientSseTerminated}}{{^decided.clientSseTerminated}}null{{/decided.clientSseTerminated}},
+            terminator: {{#decidedGroup.clientHasSseTerminator}}'{{{sseTerminator}}}'{{/decidedGroup.clientHasSseTerminator}}{{^decidedGroup.clientHasSseTerminator}}null{{/decidedGroup.clientHasSseTerminator}},
 {{/vendorExtensions.decidedCall.callStreamsSse}}
             streamOptions: $streamOptions,
 {{^vendorExtensions.decidedCall.callStreamsSse}}

@@ -12,9 +12,9 @@ import type { ApiHttpResponse } from '../src/api-http-response{{importFileExtens
 import { FakeClock } from './fake-clock{{importFileExtension}}';
 {{#decided.clientHasOAuth2DeviceAuthorization}}
 import { OAuth2DeviceAuthorizationAuthenticator, type DeviceAuthorization } from '../src/auth/oauth/oauth2-device-authorization-authenticator{{importFileExtension}}';
-{{#deviceAuthorizationSchemes}}
+{{#decided.clientDeviceAuthorizationSchemes}}
 import { {{className}} } from '../src/index{{importFileExtension}}';
-{{/deviceAuthorizationSchemes}}
+{{/decided.clientDeviceAuthorizationSchemes}}
 {{/decided.clientHasOAuth2DeviceAuthorization}}
 
 class MockApiClient implements ApiClient {
@@ -1543,7 +1543,7 @@ describe('OAuth2DeviceAuthorizationAuthenticator', () => {
     expect(await auth.getAuthHeadersAsync()).toEqual({ Authorization: 'Bearer device-token' });
     expect(JSON.stringify(auth)).toBe('{"host":"https://api.example.com","clientId":"device-client"}');
   });
-{{#deviceAuthorizationSchemes}}
+{{#decided.clientDeviceAuthorizationSchemes}}
 
   // bhv: authoauthtwodevice706
   test('the generated device scheme wrapper passes the spec URLs and scopes in declared order', async () => {
@@ -1561,6 +1561,6 @@ describe('OAuth2DeviceAuthorizationAuthenticator', () => {
     expect(sent.map((call) => call.url)).toEqual([{{{deviceAuthorizationUrlLiteral}}}, {{{tokenUrlLiteral}}}]);
     expect(new URLSearchParams(sent[0]!.body).get('scope')).toBe({{{scopeLiteral}}});
   });
-{{/deviceAuthorizationSchemes}}
+{{/decided.clientDeviceAuthorizationSchemes}}
 });
 {{/decided.clientHasOAuth2DeviceAuthorization}}

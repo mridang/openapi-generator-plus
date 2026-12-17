@@ -7,24 +7,24 @@
 {{^appDescription}}
   "description": "Generated API client for {{#appName}}{{appName}}{{/appName}}{{^appName}}{{npmName}}{{/appName}}",
 {{/appDescription}}
-  "license": "{{#licenseIsSpdx}}{{licenseId}}{{/licenseIsSpdx}}{{^licenseIsSpdx}}SEE LICENSE IN LICENSE{{/licenseIsSpdx}}",
-{{#authorsJson}}
+  "license": "{{#decided.clientLicenseIsSpdx}}{{licenseId}}{{/decided.clientLicenseIsSpdx}}{{^decided.clientLicenseIsSpdx}}SEE LICENSE IN LICENSE{{/decided.clientLicenseIsSpdx}}",
+{{#decided.clientAuthorsJson}}
   "author": "{{{authorsJson}}}",
-{{/authorsJson}}
-{{#homepageUrlJson}}
+{{/decided.clientAuthorsJson}}
+{{#decided.clientHomepageUrlJson}}
   "homepage": "{{{homepageUrlJson}}}",
-{{/homepageUrlJson}}
-{{#repositoryUrlJson}}
+{{/decided.clientHomepageUrlJson}}
+{{#decided.clientRepositoryUrlJson}}
   "repository": {
     "type": "git",
     "url": "{{{repositoryUrlJson}}}"
   },
-{{/repositoryUrlJson}}
-{{#issueTrackerUrlJson}}
+{{/decided.clientRepositoryUrlJson}}
+{{#decided.clientIssueTrackerUrlJson}}
   "bugs": {
     "url": "{{{issueTrackerUrlJson}}}"
   },
-{{/issueTrackerUrlJson}}
+{{/decided.clientIssueTrackerUrlJson}}
   "main": "./dist/src/index.js",
   "types": "./dist/src/index.d.ts",
   "exports": {

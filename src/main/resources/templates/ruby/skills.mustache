@@ -136,7 +136,7 @@ client = {{moduleName}}::{{clientClassName}}.new(authenticator)
 ```
 
 {{/decided.clientHasOAuth2Password}}
-{{#hasOAuth2Implicit}}
+{{#decided.clientHasOAuth2Implicit}}
 ### OAuth2 Implicit
 
 The implicit flow obtains the access token out of band (typically in the browser). Pass the token to the authenticator:
@@ -151,8 +151,8 @@ authenticator.access_token = 'your-access-token'
 client = {{moduleName}}::{{clientClassName}}.new(authenticator)
 ```
 
-{{/hasOAuth2Implicit}}
-{{#hasOpenIdConnect}}
+{{/decided.clientHasOAuth2Implicit}}
+{{#decided.clientHasOpenIdConnect}}
 ### OpenID Connect
 
 ```ruby statements
@@ -164,8 +164,8 @@ authenticator = {{moduleName}}::Auth::OAuth::OpenIdConnectAuthenticator.new(
 client = {{moduleName}}::{{clientClassName}}.new(authenticator)
 ```
 
-{{/hasOpenIdConnect}}
-{{#hasAnyOAuth2}}
+{{/decided.clientHasOpenIdConnect}}
+{{#decided.clientHasAnyOAuth2}}
 ### OAuth2 token lifecycle
 
 #### Async authentication
@@ -201,7 +201,7 @@ authenticator = {{moduleName}}::Auth::OAuth::OAuth2ClientCredentialsAuthenticato
   client_auth_method: {{moduleName}}::Auth::OAuth::ClientAuthMethod::BASIC)
 ```
 
-{{/hasAnyOAuth2}}
+{{/decided.clientHasAnyOAuth2}}
 {{#decided.clientHasServers}}
 ## Servers
 
@@ -364,7 +364,7 @@ An event stream reconnects when the connection ends, fails or stays silent for t
 ### Pagination
 
 An operation that returns a list one page at a time has a `<operation>_pages` method next to its plain method. It takes the same parameters in the same order and returns a `Paginator`, an `Enumerable` of the item type. The method sends no request: the first request goes out when you first read an item or a page, and each next request goes out only when you ask for more, so stopping early sends nothing further and leaves nothing to close. Iterate the paginator for the items, call `items` for an `Enumerator` of items, or call `pages` for an `Enumerator` of `Page` values with `items`, `next_cursor` and `result`, the same `ApiResult` that the `_with_http_info` variant returns, so the status and headers stay reachable. Iterating again starts again from the starting position.
-{{#hasPagedOperation}}
+{{#decided.clientHasPagedOperation}}
 
 ```ruby file
 require '{{gemName}}'
@@ -377,7 +377,7 @@ def read_everything(client{{#vendorExtensions.decidedCall.callSignatureNoServer}
 end
 {{/decided.clientPagedOperation}}
 ```
-{{/hasPagedOperation}}
+{{/decided.clientHasPagedOperation}}
 
 The cursor you pass to the method is the starting position, and the next cursor of a page resumes the list: pass it as the starting cursor of a new call. The page size and every other parameter, option and header are repeated unchanged on each page request, and each page is an ordinary call with its own retries, timeout, redirects, authentication and redaction. An error on a later page is raised from the read that needed it, after the items of the earlier pages were delivered, and ends the iteration; the SDK never skips a page. A list ends when the next cursor is absent, `nil` or empty, and an empty page with a next cursor continues. A page that returns the cursor that was just sent raises `PaginationException`, a direct child of `{{apiErrorParentSimpleName}}`, after its items were delivered, instead of looping. There is no total limit and no collect-all: use `first(n)`.
 

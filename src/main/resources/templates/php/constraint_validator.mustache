@@ -39,25 +39,25 @@ final class ConstraintValidator
      *
      * @param mixed  $value  the value
      * @param string $prefix the path of the value in the body, empty at the root
-{{#hasConstraintModels}}
+{{#decided.clientHasConstraintModels}}
      * @throws \InvalidArgumentException naming the path and the rule of the first violation
-{{/hasConstraintModels}}
+{{/decided.clientHasConstraintModels}}
      */
     public static function checkModel(mixed $value, string $prefix): void
     {
-{{^constraintModelsBySubtype}}
+{{^decided.clientConstraintModelsBySubtype}}
         /* The SDK declares no model with a check. The guard reads both parameters, so the
          * formatter keeps them and the call from validate() still matches the signature. */
         if ($value === null || $prefix === '') {
             return;
         }
-{{/constraintModelsBySubtype}}
-{{#constraintModelsBySubtype}}
+{{/decided.clientConstraintModelsBySubtype}}
+{{#decided.clientConstraintModelsBySubtype}}
         if ($value instanceof \{{modelPackage}}\{{{classname}}}) {
             self::check{{{classname}}}($value, $prefix);
             return;
         }
-{{/constraintModelsBySubtype}}
+{{/decided.clientConstraintModelsBySubtype}}
     }
 
     /**
@@ -109,7 +109,7 @@ final class ConstraintValidator
     {
         return @preg_match($regex, $value) !== 0;
     }
-{{#constraintModels}}
+{{#decided.clientConstraintModels}}
 
     /**
      * Check a value of the {{{classname}}} model.
@@ -223,5 +223,5 @@ final class ConstraintValidator
 {{/admitsNull}}
 {{/vendorExtensions.constraintProps}}
     }
-{{/constraintModels}}
+{{/decided.clientConstraintModels}}
 }

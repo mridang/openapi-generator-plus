@@ -71,12 +71,12 @@ void main() {
           contains('- Documentation: <{{{.}}}>'));
     });
 {{/documentationUrl}}
-{{#authors}}
+{{#decided.clientAuthors}}
     test('the README names the authors', tags: ['langdart050'], () {
       expect({{builtin.File}}('${Directory.current.path}/README.md').readAsStringSync(),
           contains('Authors: {{{.}}}'));
     });
-{{/authors}}
+{{/decided.clientAuthors}}
     test('the README carries an API information section with the spec metadata', tags: ['metadata001'], () {
       expect({{builtin.File}}('${Directory.current.path}/README.md').readAsStringSync(),
           contains('\n## API information\n'));

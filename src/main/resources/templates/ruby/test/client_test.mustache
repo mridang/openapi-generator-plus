@@ -195,7 +195,7 @@ describe 'Client' do
 {{#apiInfo}}
 {{#apis}}
 {{#operations}}
-{{#decided.clientServerTypes}}
+{{#decided.clientServerTypeDefs}}
       {{serverTypeName}}
 {{#variants}}
 {{#serverVariables}}
@@ -207,7 +207,7 @@ describe 'Client' do
 {{#variants}}
       {{serverTypeName}}{{variantName}}
 {{/variants}}
-{{/decided.clientServerTypes}}
+{{/decided.clientServerTypeDefs}}
 {{/operations}}
 {{/apis}}
 {{/apiInfo}}

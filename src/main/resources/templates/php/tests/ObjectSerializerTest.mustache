@@ -3712,18 +3712,18 @@ test('a nullable property with a default that is null is written as null and rea
  */
 test('every model round-trips random schema-valid values through JSON', function (): void {
     $document = base64_decode(implode('', [
-{{#roundTripSchemaChunks}}
+{{#decided.clientRoundTripSchemaChunks}}
         '{{{chunk}}}',
-{{/roundTripSchemaChunks}}
+{{/decided.clientRoundTripSchemaChunks}}
     ]), true);
     assert(is_string($document));
     $schemas = roundTripSchema(json_decode($document, true, 512, JSON_THROW_ON_ERROR));
     $models = [
-{{#roundTripModels}}
+{{#decided.clientRoundTripModels}}
 {{^model.vendorExtensions.isTuple}}
         '{{classname}}' => \{{invokerPackage}}\Models\{{classname}}::class,
 {{/model.vendorExtensions.isTuple}}
-{{/roundTripModels}}
+{{/decided.clientRoundTripModels}}
     ];
     foreach ($models as $name => $class) {
         $faker = \Faker\Factory::create();

@@ -2,24 +2,24 @@
 namespace {{apiPackage}};
 
 use {{invokerPackage}}\ApiResult;
-{{#hasBinaryStream}}
+{{#decidedGroup.clientHasBinaryStream}}
 use {{invokerPackage}}\ByteStream;
-{{/hasBinaryStream}}
-{{#hasPagedOperation}}
+{{/decidedGroup.clientHasBinaryStream}}
+{{#decidedGroup.clientHasPagedOperation}}
 use {{invokerPackage}}\Paginator;
-{{/hasPagedOperation}}
-{{#hasSseStream}}
+{{/decidedGroup.clientHasPagedOperation}}
+{{#decidedGroup.clientHasSseStream}}
 use {{invokerPackage}}\SseStream;
-{{/hasSseStream}}
-{{#hasStreamMethod}}
+{{/decidedGroup.clientHasSseStream}}
+{{#decidedGroup.clientHasStreamMethod}}
 use {{invokerPackage}}\StreamOptions;
-{{/hasStreamMethod}}
-{{#optionsImports}}
+{{/decidedGroup.clientHasStreamMethod}}
+{{#decidedGroup.clientOptionsImports}}
 use {{invokerPackage}}\Api\Options\{{optionsClassName}};
-{{/optionsImports}}
-{{#enumParamImports}}
+{{/decidedGroup.clientOptionsImports}}
+{{#decidedGroup.clientEnumParamImports}}
 use {{invokerPackage}}\Models\{{.}};
-{{/enumParamImports}}
+{{/decidedGroup.clientEnumParamImports}}
 
 {{#operations}}
 /**

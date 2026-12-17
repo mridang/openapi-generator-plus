@@ -1,7 +1,7 @@
 module {{moduleName}}
   module Api
 {{#operations}}
-{{#decided.clientServerTypes}}
+{{#decidedGroup.clientServerTypeDefs}}
     class {{serverTypeName}}
       def url: () -> String
     end
@@ -25,7 +25,7 @@ module {{moduleName}}
       def url: () -> String
     end
 {{/variants}}
-{{/decided.clientServerTypes}}
+{{/decidedGroup.clientServerTypeDefs}}
     interface _{{classname}}Interface
 {{#operation}}
 {{#vendorExtensions.decidedCall.callStreamOnly}}

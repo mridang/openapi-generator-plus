@@ -49,7 +49,7 @@ import 'package:{{packageName}}/{{packageName}}.dart';
 }
 ```
 
-{{#hasCredentialEnvVars}}
+{{#decided.clientHasCredentialEnvVars}}
 ### Credentials from the environment
 
 An authenticator reads a credential you do not pass from an environment variable, once, when it is built. An empty value counts as unset, an explicit argument wins, and a credential found nowhere fails the build of the authenticator with `ArgumentError`. Pass `environment:` a map where there is no process environment, such as the browser.
@@ -60,7 +60,7 @@ An authenticator reads a credential you do not pass from an environment variable
 | `{{schemeId}}` | `{{field}}` | `{{envName}}` |
 {{/credentialEnvVars}}
 
-{{/hasCredentialEnvVars}}
+{{/decided.clientHasCredentialEnvVars}}
 
 {{#decided.clientHasBasicAuth}}
 ### Basic Auth
@@ -459,7 +459,7 @@ An event stream reconnects when the connection ends, fails or stays silent for t
 ### Pagination
 
 An operation that returns a list one page at a time has a `<operation>Pages` method next to its plain method. It takes the same parameters in the same order and returns a `Paginator<T, C>`, where `T` is the item type and `C` is the type of the cursor parameter. The method sends no request: the first request goes out when you first read an item or a page, and each next request goes out only when you ask for more, so stopping early sends nothing further and leaves nothing to close. Read the items with `items()`, a `Stream<T>`, or the pages with `pages()`, a `Stream<Page<T, C>>` whose values have `items`, `nextCursor` and `result`, the same `ApiResult` that the `WithHttpInfo` variant returns, so the status and headers stay reachable. Reading again starts again from the starting position.
-{{#hasPagedOperation}}
+{{#decided.clientHasPagedOperation}}
 
 ```dart file
 import 'package:{{packageName}}/{{packageName}}.dart';
@@ -476,7 +476,7 @@ Future<void> readEverything({{clientClassName}} client{{#vendorExtensions.decide
 }
 {{/decided.clientPagedOperation}}
 ```
-{{/hasPagedOperation}}
+{{/decided.clientHasPagedOperation}}
 
 The cursor you pass to the method is the starting position, and the next cursor of a page resumes the list: pass it as the starting cursor of a new call. The page size and every other parameter, option and header are repeated unchanged on each page request, and each page is an ordinary call with its own retries, timeout, redirects, authentication and redaction. An error on a later page is raised from the read that needed it, after the items of the earlier pages were delivered, and ends the iteration; the SDK never skips a page. A list ends when the next cursor is absent, `null` or empty, and an empty page with a next cursor continues. A page that returns the cursor that was just sent raises `PaginationException`, a direct child of `{{errorPrefix}}Exception`, after its items were delivered, instead of looping. There is no total limit and no collect-all: use `Stream.take`.
 

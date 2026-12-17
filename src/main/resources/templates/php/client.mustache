@@ -76,12 +76,12 @@ class {{clientClassName}} implements \{{invokerPackage}}\{{clientClassName}}Inte
      *                                              PSR-18 client — to drive the SDK with a different stack.
      *                                              When provided, $transportOptions' transport-level settings
      *                                              (TLS/proxy/timeout) are owned by your client, not applied here.
-{{#schemeCredentials}}
+{{#decided.clientSchemeCredentials}}
      * @param Authenticator|null  ${{param}}        The credential of the `{{scheme}}` security scheme. Each
      *                                              operation uses the scheme its security requirement names;
      *                                              once any scheme credential is given, an operation whose
      *                                              requirement none of them meets sends no credential.
-{{/schemeCredentials}}
+{{/decided.clientSchemeCredentials}}
      * @param CallHook|null       $callHook         Hook called once around every operation call; it can edit the
      *                                              request headers and observe the outcome, and it fires with a
      *                                              supplied transport too. See {@see CallHook}.
@@ -90,16 +90,16 @@ class {{clientClassName}} implements \{{invokerPackage}}\{{clientClassName}}Inte
     public function __construct(
         ?Authenticator $authenticator = null,
         ?TransportOptions $transportOptions = null,
-        ?ApiClient $apiClient = null{{#schemeCredentials}},
-        ?Authenticator ${{param}} = null{{/schemeCredentials}},
+        ?ApiClient $apiClient = null{{#decided.clientSchemeCredentials}},
+        ?Authenticator ${{param}} = null{{/decided.clientSchemeCredentials}},
         ?CallHook $callHook = null
     ) {
         $schemeAuthenticators = [];
-{{#schemeCredentials}}
+{{#decided.clientSchemeCredentials}}
         if (${{param}} !== null) {
             $schemeAuthenticators[{{{schemeLiteral}}}] = ${{param}};
         }
-{{/schemeCredentials}}
+{{/decided.clientSchemeCredentials}}
 {{#decided.clientHasClientSchemes}}
         $hostAuthenticator = $authenticator ?? (array_values($schemeAuthenticators)[0] ?? null);
 {{/decided.clientHasClientSchemes}}
@@ -209,9 +209,9 @@ class {{clientClassName}} implements \{{invokerPackage}}\{{clientClassName}}Inte
             new BearerAuthenticator($host, $accessToken),
             $transportOptions,
             $apiClient,
-{{#schemeCredentials}}
+{{#decided.clientSchemeCredentials}}
             null,
-{{/schemeCredentials}}
+{{/decided.clientSchemeCredentials}}
             $callHook
         );
     }
@@ -242,9 +242,9 @@ class {{clientClassName}} implements \{{invokerPackage}}\{{clientClassName}}Inte
             $authenticator,
             $transportOptions,
             $apiClient,
-{{#schemeCredentials}}
+{{#decided.clientSchemeCredentials}}
             null,
-{{/schemeCredentials}}
+{{/decided.clientSchemeCredentials}}
             $callHook
         );
     }
@@ -294,9 +294,9 @@ class {{clientClassName}} implements \{{invokerPackage}}\{{clientClassName}}Inte
             $authenticator,
             $transportOptions,
             new Psr18ApiClient($httpClient, $requestFactory, $streamFactory, $transportOptions),
-{{#schemeCredentials}}
+{{#decided.clientSchemeCredentials}}
             null,
-{{/schemeCredentials}}
+{{/decided.clientSchemeCredentials}}
             $callHook
         );
     }

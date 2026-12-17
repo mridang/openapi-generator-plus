@@ -3596,15 +3596,15 @@ end
 # (the faker gem), encodes to JSON and decodes back to a value equal to the
 # first decode. The schemas come from the generator as one base64 JSON document.
 ROUND_TRIP_SCHEMAS = <<~SCHEMAS
-{{#roundTripSchemaChunks}}
+{{#decided.clientRoundTripSchemaChunks}}
   {{{chunk}}}
-{{/roundTripSchemaChunks}}
+{{/decided.clientRoundTripSchemaChunks}}
 SCHEMAS
 
 ROUND_TRIP_MODELS = %w[
-{{#roundTripModels}}
+{{#decided.clientRoundTripModels}}
   {{classname}}
-{{/roundTripModels}}
+{{/decided.clientRoundTripModels}}
 ].freeze
 
 # Draws a JSON value for a round-trip schema from the faker.

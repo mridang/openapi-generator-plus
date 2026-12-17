@@ -3,57 +3,57 @@
 import type { ApiClient, RequestOptions } from '../api-client{{importFileExtension}}';
 import { ApiException } from '../errors/api-exception{{importFileExtension}}';
 import type { ApiResult } from '../api-result{{importFileExtension}}';
-{{#hasPagedOperation}}
+{{#decidedGroup.clientHasPagedOperation}}
 import { Paginator } from '../paginator{{importFileExtension}}';
-{{/hasPagedOperation}}
-{{#hasBinaryUpload}}
+{{/decidedGroup.clientHasPagedOperation}}
+{{#decidedGroup.clientHasBinaryUpload}}
 import type { BodySource } from '../body-source{{importFileExtension}}';
-{{/hasBinaryUpload}}
-{{#hasBinaryStream}}
+{{/decidedGroup.clientHasBinaryUpload}}
+{{#decidedGroup.clientHasBinaryStream}}
 import type { ByteStream } from '../byte-stream{{importFileExtension}}';
-{{/hasBinaryStream}}
-{{#hasJsonLinesStream}}
+{{/decidedGroup.clientHasBinaryStream}}
+{{#decidedGroup.clientHasJsonLinesStream}}
 import type { JsonLinesStream } from '../json-lines-stream{{importFileExtension}}';
-{{/hasJsonLinesStream}}
-{{#hasSseStream}}
+{{/decidedGroup.clientHasJsonLinesStream}}
+{{#decidedGroup.clientHasSseStream}}
 import type { SseStream } from '../sse-stream{{importFileExtension}}';
-{{/hasSseStream}}
-{{#hasStreamOptions}}
+{{/decidedGroup.clientHasSseStream}}
+{{#decidedGroup.clientHasStreamOptions}}
 import type { StreamOptions } from '../stream-options{{importFileExtension}}';
-{{/hasStreamOptions}}
+{{/decidedGroup.clientHasStreamOptions}}
 import type { Authenticator } from '../auth/authenticator{{importFileExtension}}';
-{{#hasAnySecurityNoneOp}}
+{{#decidedGroup.clientHasAnySecurityNoneOp}}
 import { NO_AUTH } from '../auth/authenticator{{importFileExtension}}';
-{{/hasAnySecurityNoneOp}}
+{{/decidedGroup.clientHasAnySecurityNoneOp}}
 import { BaseApi } from './base-api{{importFileExtension}}';
 import { Configuration } from '../configuration{{importFileExtension}}';
-{{#usesObjectSerializer}}
+{{#decidedGroup.clientUsesObjectSerializer}}
 import { ObjectSerializer } from '../object-serializer{{importFileExtension}}';
-{{/usesObjectSerializer}}
-{{#usesValueSerializer}}
+{{/decidedGroup.clientUsesObjectSerializer}}
+{{#decidedGroup.clientUsesValueSerializer}}
 import { ValueSerializer } from '../value-serializer{{importFileExtension}}';
-{{/usesValueSerializer}}
-{{#hasDeepInputBody}}
+{{/decidedGroup.clientUsesValueSerializer}}
+{{#decidedGroup.clientHasDeepInputBody}}
 import type { DeepInput } from '../deep-input{{importFileExtension}}';
-{{/hasDeepInputBody}}
-{{#hasTemporalImport}}
+{{/decidedGroup.clientHasDeepInputBody}}
+{{#decidedGroup.clientHasTemporalImport}}
 import type { Temporal } from 'temporal-polyfill';
-{{/hasTemporalImport}}
-{{#hasBrandImports}}
-import type { {{#brandImports}}{{.}}{{^-last}}, {{/-last}}{{/brandImports}} } from '../brand{{importFileExtension}}';
-{{/hasBrandImports}}
+{{/decidedGroup.clientHasTemporalImport}}
+{{#decidedGroup.clientHasBrandImports}}
+import type { {{#decidedGroup.clientBrandImports}}{{.}}{{^-last}}, {{/-last}}{{/decidedGroup.clientBrandImports}} } from '../brand{{importFileExtension}}';
+{{/decidedGroup.clientHasBrandImports}}
 {{#imports.0}}
 import { {{#imports}}{{className}}{{^-last}}, {{/-last}}{{/imports}} } from '../models/index{{importFileExtension}}';
 {{/imports.0}}
-{{#errorSchemaImports.0}}
-import { {{#errorSchemaImports}}{{className}}{{^-last}}, {{/-last}}{{/errorSchemaImports}} } from '../errors/index{{importFileExtension}}';
-{{/errorSchemaImports.0}}
-{{#optionsImports}}
+{{#decidedGroup.clientErrorSchemaImports.0}}
+import { {{#decidedGroup.clientErrorSchemaImports}}{{className}}{{^-last}}, {{/-last}}{{/decidedGroup.clientErrorSchemaImports}} } from '../errors/index{{importFileExtension}}';
+{{/decidedGroup.clientErrorSchemaImports.0}}
+{{#decidedGroup.clientOptionsImports}}
 import type { {{optionsClassName}} } from './options/{{optionsFileName}}{{importFileExtension}}';
-{{/optionsImports}}
+{{/decidedGroup.clientOptionsImports}}
 
 {{#operations}}
-{{#decided.clientServerTypes}}
+{{#decidedGroup.clientServerTypeDefs}}
 export abstract class {{serverTypeName}} {
   abstract getUrl(): string;
 }
@@ -106,7 +106,7 @@ export class {{serverTypeName}}{{variantName}} extends {{serverTypeName}} {
   }
 }
 {{/variants}}
-{{/decided.clientServerTypes}}
+{{/decidedGroup.clientServerTypeDefs}}
 /**
  * The contract of {@link {{classname}}}: every operation of the {{baseName}} API group and its
  * `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
@@ -141,18 +141,18 @@ export interface {{classname}}Interface {
 
 /**
  * {{classname}} provides methods for the {{baseName}} API group.
-{{#tagSummary}}
+{{#decidedGroup.clientTagSummary}}
  * {{#lambda.docCommentLine}}{{{.}}}{{/lambda.docCommentLine}}
-{{/tagSummary}}
-{{#tagDescription}}
+{{/decidedGroup.clientTagSummary}}
+{{#decidedGroup.clientTagDescription}}
  * {{#lambda.docCommentLine}}{{{.}}}{{/lambda.docCommentLine}}
-{{/tagDescription}}
-{{#tagParent}}
+{{/decidedGroup.clientTagDescription}}
+{{#decidedGroup.clientTagParent}}
  * {{#lambda.docCommentLine}}It belongs to the {{{.}}} API group.{{/lambda.docCommentLine}}
-{{/tagParent}}
-{{#tagExternalDocs}}
+{{/decidedGroup.clientTagParent}}
+{{#decidedGroup.clientTagExternalDocs}}
  * @see {@link {{url}}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
-{{/tagExternalDocs}}
+{{/decidedGroup.clientTagExternalDocs}}
  */
 export class {{classname}} extends BaseApi implements {{classname}}Interface {
   constructor(
@@ -246,7 +246,7 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
       {{#vendorExtensions.decided.opBodyParameter}}{{#vendorExtensions.decided.paramBinary}}true{{/vendorExtensions.decided.paramBinary}}{{^vendorExtensions.decided.paramBinary}}false{{/vendorExtensions.decided.paramBinary}}{{/vendorExtensions.decided.opBodyParameter}}{{^vendorExtensions.decided.opBodyParameter}}false{{/vendorExtensions.decided.opBodyParameter}},
       {{#vendorExtensions.decided.opStreamIsModel}}(json: unknown) => ObjectSerializer.deserialize(json, {{{vendorExtensions.op.streamItem}}})!{{/vendorExtensions.decided.opStreamIsModel}}{{^vendorExtensions.decided.opStreamIsModel}}{{#vendorExtensions.decided.opStreamTyped}}(json: unknown) => json as {{{vendorExtensions.op.streamItem}}}{{/vendorExtensions.decided.opStreamTyped}}{{^vendorExtensions.decided.opStreamTyped}}null{{/vendorExtensions.decided.opStreamTyped}}{{/vendorExtensions.decided.opStreamIsModel}},
 {{#vendorExtensions.decided.opStreamsSse}}
-      {{#decided.clientSseTerminated}}'{{{sseTerminator}}}'{{/decided.clientSseTerminated}}{{^decided.clientSseTerminated}}null{{/decided.clientSseTerminated}},
+      {{#decidedGroup.clientHasSseTerminator}}'{{{sseTerminator}}}'{{/decidedGroup.clientHasSseTerminator}}{{^decidedGroup.clientHasSseTerminator}}null{{/decidedGroup.clientHasSseTerminator}},
 {{/vendorExtensions.decided.opStreamsSse}}
 {{^vendorExtensions.decided.opStreamsSse}}
       {{#vendorExtensions.decided.opStreamRecordSeparated}}true{{/vendorExtensions.decided.opStreamRecordSeparated}}{{^vendorExtensions.decided.opStreamRecordSeparated}}false{{/vendorExtensions.decided.opStreamRecordSeparated}},
@@ -585,7 +585,7 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
   {{/operation}}
 }
 {{/operations}}
-{{#hasEnums}}
+{{#decidedGroup.clientHasEnums}}
 
 {{#operations}}
 {{#operation}}
@@ -608,4 +608,4 @@ export type {{operationIdCamelCase}}{{enumName}} = (typeof {{operationIdCamelCas
 {{/vendorExtensions.op.declaresEnums}}
 {{/operation}}
 {{/operations}}
-{{/hasEnums}}
+{{/decidedGroup.clientHasEnums}}

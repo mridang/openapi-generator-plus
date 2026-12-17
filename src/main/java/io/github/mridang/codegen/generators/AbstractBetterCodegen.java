@@ -7630,6 +7630,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             objs.put("hasAnySecurityNoneOp", anySecurityNoneOp);
             if (ops != null) {
                 enrichOperationServers(ops, operations);
+                objs.put("decidedGroup", DecidedClient.of(additionalProperties, operations, objs));
                 generateOptionsFilesForOps(ops, objs);
                 // Gap BD: surface plural examples on parameters for docstrings
                 for (final CodegenOperation op : ops) {
@@ -8148,7 +8149,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
 
         operations.put("serverTypeDefs", serverTypeDefs);
-        operations.put("decided", DecidedClient.of(additionalProperties, operations));
         operations.put("hasServerTypeDefs", !serverTypeDefs.isEmpty());
     }
 

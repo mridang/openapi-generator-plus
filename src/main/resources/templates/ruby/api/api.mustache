@@ -6,7 +6,7 @@
 module {{moduleName}}
   module Api
 {{#operations}}
-{{#decided.clientServerTypes}}
+{{#decidedGroup.clientServerTypeDefs}}
 
     # Server type for the {{operationId}} operation.
     class {{serverTypeName}}
@@ -71,21 +71,21 @@ module {{moduleName}}
       end
     end
 {{/variants}}
-{{/decided.clientServerTypes}}
+{{/decidedGroup.clientServerTypeDefs}}
 
     # {{classname}} provides methods for the {{baseName}} API group.
-{{#tagSummary}}
+{{#decidedGroup.clientTagSummary}}
     # {{#lambda.docCommentLine}}{{{tagSummary}}}{{/lambda.docCommentLine}}
-{{/tagSummary}}
-{{#tagDescription}}
+{{/decidedGroup.clientTagSummary}}
+{{#decidedGroup.clientTagDescription}}
     # {{#lambda.docCommentLine}}{{{tagDescription}}}{{/lambda.docCommentLine}}
-{{/tagDescription}}
-{{#tagParent}}
+{{/decidedGroup.clientTagDescription}}
+{{#decidedGroup.clientTagParent}}
     # {{#lambda.docCommentLine}}It belongs to the {{{tagParent}}} API group.{{/lambda.docCommentLine}}
-{{/tagParent}}
-{{#tagExternalDocs}}
+{{/decidedGroup.clientTagParent}}
+{{#decidedGroup.clientTagExternalDocs}}
     # @see {{{url}}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
-{{/tagExternalDocs}}
+{{/decidedGroup.clientTagExternalDocs}}
     class {{classname}} < BaseApi
       def initialize(api_client = nil, config = ::{{moduleName}}::Configuration.default_configuration, authenticator = nil,
                      scheme_authenticators = {})

@@ -15,18 +15,18 @@ import '../configuration.dart';
 import '../object_serializer.dart';
 import '../value_serializer.dart';
 import '../errors/api_exception.dart';
-{{#errorImports}}
+{{#decidedGroup.clientErrorImports}}
 import '../errors/{{classFilename}}.dart';
-{{/errorImports}}
+{{/decidedGroup.clientErrorImports}}
 {{#imports}}
 import '../models/{{filename}}.dart';
 {{/imports}}
-{{#optionsImports}}
+{{#decidedGroup.clientOptionsImports}}
 import 'options/{{optionsFileName}}.dart';
-{{/optionsImports}}
+{{/decidedGroup.clientOptionsImports}}
 
 {{#operations}}
-{{#decided.clientServerTypes}}
+{{#decidedGroup.clientServerTypeDefs}}
 
 /// Abstract base class for per-operation server URLs for {{operationId}}.
 abstract class {{serverTypeName}} {
@@ -68,21 +68,21 @@ class {{serverTypeName}}{{variantName}} extends {{serverTypeName}} {
   }
 }
 {{/variants}}
-{{/decided.clientServerTypes}}
+{{/decidedGroup.clientServerTypeDefs}}
 
 /// {{classname}} provides methods for the {{baseName}} API group.
-{{#tagSummary}}
+{{#decidedGroup.clientTagSummary}}
 /// {{#lambda.dartDocLines}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.dartDocLines}}
-{{/tagSummary}}
-{{#tagDescription}}
+{{/decidedGroup.clientTagSummary}}
+{{#decidedGroup.clientTagDescription}}
 /// {{#lambda.dartDocLines}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.dartDocLines}}
-{{/tagDescription}}
-{{#tagParent}}
+{{/decidedGroup.clientTagDescription}}
+{{#decidedGroup.clientTagParent}}
 /// {{#lambda.dartDocLines}}{{#lambda.unescapeDocComment}}It belongs to the {{{.}}} API group.{{/lambda.unescapeDocComment}}{{/lambda.dartDocLines}}
-{{/tagParent}}
-{{#tagExternalDocs}}
+{{/decidedGroup.clientTagParent}}
+{{#decidedGroup.clientTagExternalDocs}}
 /// See <{{{url}}}> {{#lambda.dartDocLines}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.dartDocLines}}
-{{/tagExternalDocs}}
+{{/decidedGroup.clientTagExternalDocs}}
 /// The contract of [{{classname}}]: every operation of the {{baseName}} API group and its
 /// `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
 /// your own tests.
@@ -225,9 +225,9 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{/vendorExtensions.op.streamItemIsModel}}
 {{/vendorExtensions.decided.opStreamTyped}}
 {{#vendorExtensions.decided.opStreamsSse}}
-{{#decided.clientSseTerminated}}
+{{#decidedGroup.clientHasSseTerminator}}
       terminator: '{{{sseTerminator}}}',
-{{/decided.clientSseTerminated}}
+{{/decidedGroup.clientHasSseTerminator}}
 {{/vendorExtensions.decided.opStreamsSse}}
       streamOptions: streamOptions,
     );
