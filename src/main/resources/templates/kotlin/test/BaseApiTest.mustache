@@ -338,7 +338,7 @@ class BaseApiTest {
         assertEquals(2, client.sentHeaders.size)
         assertEquals(1, auth.invalidations)
     }
-{{#decided.clientHasDigestAuth}}
+{{#kotlinClient.hasDigestAuth}}
 
     /* Answers with the given statuses in turn (the last one repeats); a 401 carries a Digest challenge. */
     class DigestChallengeApiClient(private val statuses: List<Int>) : ApiClient {
@@ -403,7 +403,7 @@ class BaseApiTest {
         val answer = client.sentHeaders[2]["Authorization"].orEmpty()
         assertTrue(answer.contains(", nc=00000002, "), answer)
     }
-{{/decided.clientHasDigestAuth}}
+{{/kotlinClient.hasDigestAuth}}
 
     @Test
     @Tag("retries003")

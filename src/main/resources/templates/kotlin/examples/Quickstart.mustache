@@ -3,9 +3,9 @@
 package {{invokerPackage}}.examples
 
 import {{invokerPackage}}.{{clientClassName}}
-{{#decided.clientHasExampleOperation}}
+{{#kotlinClient.examples}}
 import kotlinx.coroutines.runBlocking
-{{/decided.clientHasExampleOperation}}
+{{/kotlinClient.examples}}
 
 /**
  * Builds a client from the environment variables the README names, calls one operation and

@@ -288,7 +288,7 @@ class BasicAuthenticatorTest {
         }
         assertTrue(ex.message!!.contains("':'"), ex.message)
     }
-{{#decided.clientHasDigestAuth}}
+{{#kotlinClient.hasDigestAuth}}
 
     private val digestRealm = "http-auth@example.org"
     private val digestNonce = "7ypf/xlj9XXwfDPEoM4URrv/xwf94BcCAzFZH4GiTo0v"
@@ -408,5 +408,5 @@ class BasicAuthenticatorTest {
             DigestAuthenticator("https://api.example.com", "alice", secret).toString(),
         )
     }
-{{/decided.clientHasDigestAuth}}
+{{/kotlinClient.hasDigestAuth}}
 }

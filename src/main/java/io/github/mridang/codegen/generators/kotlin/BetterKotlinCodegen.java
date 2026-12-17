@@ -942,6 +942,18 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         return true;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * <p>Adds the view the logicless templates of the client print from.
+     */
+    @Override
+    public Map<String, Object> postProcessSupportingFileData(Map<String, Object> objs) {
+        final Map<String, Object> data = super.postProcessSupportingFileData(objs);
+        data.put("kotlinClient", KotlinClientViews.of(data, docText()::singleLine));
+        return data;
+    }
+
     /** {@inheritDoc} */
     @Override
     protected String renderSchemeAuthenticator(SchemeAuthSpec spec) {
@@ -974,6 +986,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         ctx.put("constructorParams", constructorParams);
         ctx.put("superArgs", KotlinSchemeArguments.SUPER.of(spec, envNames));
         recordOAuth2MetadataUrl(ctx, spec.isPrimary());
+        KotlinFileViews.authenticator(ctx);
         return renderOptionsTemplate("auth/scheme_authenticator.mustache", ctx);
     }
 
@@ -1202,6 +1215,19 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     @Override
     protected String errorSchemaTemplate() {
         return "errors/SchemaException.mustache";
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * <p>Adds the lists the logicless template of an error schema prints from.
+     */
+    @Override
+    protected String renderOptionsTemplate(String templateName, Map<String, Object> context) {
+        if (templateName.equals(errorSchemaTemplate())) {
+            KotlinFileViews.errorSchema(context);
+        }
+        return super.renderOptionsTemplate(templateName, context);
     }
 
     /** {@inheritDoc} */
