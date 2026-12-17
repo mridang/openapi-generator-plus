@@ -2498,6 +2498,9 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         if (!(view instanceof DecidedModel)) {
             return;
         }
+        final DecidedModel decidedModel = (DecidedModel) view;
+        model.vendorExtensions.put("nodeAdditionalValueType",
+                decidedModel.typedAdditionalProperties() ? decidedModel.additionalPropertiesType() : "unknown");
         final DocText text = docText();
         final boolean deprecated = ((DecidedModel) view).notedDeprecated();
         final ExternalDocumentation docs = model.externalDocumentation;
@@ -2511,8 +2514,20 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                         propertyDocBlock(text, property, ((DecidedModel.Field) field).notedDeprecated(),
                                 ((DecidedModel.Field) field).notedReadOnly(),
                                 ((DecidedModel.Field) field).notedWriteOnly()));
+                final DecidedModel.Field decided = (DecidedModel.Field) field;
+                property.vendorExtensions.put("nodeDeclaration", fieldDeclaration(
+                        decided.name(), decided.required(), decided.typeText(), decided.defaultText()));
             }
         }
+    }
+
+    /**
+     * A property as its class declares it: optional, definitely assigned when it is required and has no
+     * default, or initialised with its default.
+     */
+    static String fieldDeclaration(String name, boolean required, String type, @Nullable String defaultText) {
+        final String marker = !required ? "?" : defaultText == null ? "!" : "";
+        return name + marker + ": " + type + (defaultText == null ? "" : " = " + defaultText);
     }
 
     /** The documentation comment above a schema's declaration, empty when there is nothing to say. */

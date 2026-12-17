@@ -362,6 +362,15 @@ class BetterNodeCodegenTest {
         assertEquals("new Result(decode(value))", wrapped.get("nodeFromValue"));
     }
 
+    @Test
+    @DisplayName("a property is declared optional, definitely assigned or with its default")
+    void fieldDeclarationByPresence() {
+        assertEquals("size?: number", BetterNodeCodegen.fieldDeclaration("size", false, "number", null));
+        assertEquals("size?: number = 1", BetterNodeCodegen.fieldDeclaration("size", false, "number", "1"));
+        assertEquals("size!: number", BetterNodeCodegen.fieldDeclaration("size", true, "number", null));
+        assertEquals("size: number = 1", BetterNodeCodegen.fieldDeclaration("size", true, "number", "1"));
+    }
+
     private static CodegenProperty leaf(java.util.function.Consumer<CodegenProperty> kind) {
         final CodegenProperty property = new CodegenProperty();
         property.isPrimitiveType = true;

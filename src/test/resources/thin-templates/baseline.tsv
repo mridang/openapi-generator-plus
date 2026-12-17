@@ -2015,14 +2015,12 @@ node/index.mustache	branch:decided.clientHasOAuth2DeviceAuthorization	1
 node/index.mustache	section:perSchemeAuthExports	1
 node/makefile.mustache	branch:generateExamples	2
 node/models/model.mustache	branch:dateTime	2
-node/models/model.mustache	branch:defaultText	2
 node/models/model.mustache	branch:doc	1
 node/models/model.mustache	branch:enumeration	1
 node/models/model.mustache	branch:hasClass	1
 node/models/model.mustache	branch:last	2
 node/models/model.mustache	branch:nullable	2
 node/models/model.mustache	branch:object	3
-node/models/model.mustache	branch:required	2
 node/models/model.mustache	branch:shape	5
 node/models/model.mustache	branch:vendorExtensions.decided.additionalShape	1
 node/models/model.mustache	branch:vendorExtensions.decided.aliasUnion	2
@@ -2046,7 +2044,6 @@ node/models/model.mustache	branch:vendorExtensions.decided.shape.item.decimalNum
 node/models/model.mustache	branch:vendorExtensions.decided.shape.list	2
 node/models/model.mustache	branch:vendorExtensions.decided.shape.map	1
 node/models/model.mustache	branch:vendorExtensions.decided.shape.password	1
-node/models/model.mustache	branch:vendorExtensions.decided.typedAdditionalProperties	8
 node/models/model.mustache	section:bool	1
 node/models/model.mustache	section:bytes	4
 node/models/model.mustache	section:date	1

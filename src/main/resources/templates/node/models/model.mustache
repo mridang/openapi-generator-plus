@@ -601,7 +601,7 @@ export const {{classname}} = {
 {{/item}}
 {{/map}}
 {{/shape}}
-  readonly {{name}}{{^required}}?{{/required}}{{#required}}{{^defaultText}}!{{/defaultText}}{{/required}}: {{{typeText}}}{{#defaultText}} = {{{.}}}{{/defaultText}};
+  readonly {{{vendorExtensions.nodeDeclaration}}};
 {{/vendorExtensions.decided}}
 {{^-last}}
 {{/-last}}
@@ -635,15 +635,15 @@ export const {{classname}} = {
    * there are none, never undefined. Read-only: assign extra keys on the
    * instance itself.
    */
-  get additionalProperties(): Record<string, {{#vendorExtensions.decided.typedAdditionalProperties}}{{{vendorExtensions.decided.additionalPropertiesType}}}{{/vendorExtensions.decided.typedAdditionalProperties}}{{^vendorExtensions.decided.typedAdditionalProperties}}unknown{{/vendorExtensions.decided.typedAdditionalProperties}}> {
-    const extras: Record<string, {{#vendorExtensions.decided.typedAdditionalProperties}}{{{vendorExtensions.decided.additionalPropertiesType}}}{{/vendorExtensions.decided.typedAdditionalProperties}}{{^vendorExtensions.decided.typedAdditionalProperties}}unknown{{/vendorExtensions.decided.typedAdditionalProperties}}> = {};
+  get additionalProperties(): Record<string, {{{vendorExtensions.nodeAdditionalValueType}}}> {
+    const extras: Record<string, {{{vendorExtensions.nodeAdditionalValueType}}}> = {};
     for (const key of Object.keys(this)) {
       if (!{{classname}}.__additionalPropertiesDeclaredKeys.has(key)) {
-        extras[key] = (this as unknown as Record<string, {{#vendorExtensions.decided.typedAdditionalProperties}}{{{vendorExtensions.decided.additionalPropertiesType}}}{{/vendorExtensions.decided.typedAdditionalProperties}}{{^vendorExtensions.decided.typedAdditionalProperties}}unknown{{/vendorExtensions.decided.typedAdditionalProperties}}>)[key];
+        extras[key] = (this as unknown as Record<string, {{{vendorExtensions.nodeAdditionalValueType}}}>)[key];
       }
     }
     if (this.#additionalPropertiesKey) {
-      extras['additionalProperties'] = this.#additionalPropertiesKey.value as {{#vendorExtensions.decided.typedAdditionalProperties}}{{{vendorExtensions.decided.additionalPropertiesType}}}{{/vendorExtensions.decided.typedAdditionalProperties}}{{^vendorExtensions.decided.typedAdditionalProperties}}unknown{{/vendorExtensions.decided.typedAdditionalProperties}};
+      extras['additionalProperties'] = this.#additionalPropertiesKey.value as {{{vendorExtensions.nodeAdditionalValueType}}};
     }
     return extras;
   }
