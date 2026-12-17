@@ -859,11 +859,9 @@ abstract class AbstractApiClient
         'authorization',
         'cookie',
         'proxy-authorization',
-{{#decided.clientApiKeyHeaderNames}}
-{{#nameLower}}
-        '{{#lambda.dartString}}{{{nameLower}}}{{/lambda.dartString}}',
-{{/nameLower}}
-{{/decided.clientApiKeyHeaderNames}}
+{{#dartApiKeyHeaderLines}}
+        '{{{.}}}',
+{{/dartApiKeyHeaderLines}}
       };
       var hops = 0;
       var currentMethod = method;

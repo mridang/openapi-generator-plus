@@ -1417,7 +1417,20 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         for (int kind = 0; kind < kindFlags.length; kind++) {
             objs.put(kindFlags[kind], constraintKinds[kind]);
         }
-        return super.postProcessSupportingFileData(objs);
+        final Map<String, Object> data = super.postProcessSupportingFileData(objs);
+        final Map<String, Object> lambdas = new HashMap<>();
+        addMustacheLambdas().build().forEach(lambdas::put);
+        DartSupportViews.decide(data, docText(), text -> applyLambda(lambdas, "doubleQuotedBody", text));
+        return data;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String renderOptionsTemplate(String templateName, Map<String, Object> context) {
+        if (templateName.equals(errorSchemaTemplate())) {
+            DartSupportViews.decideErrorSchema(context);
+        }
+        return super.renderOptionsTemplate(templateName, context);
     }
 
     /** Puts on every check of the model the Dart expression that is true when a value breaks it. */
@@ -1574,6 +1587,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         ctx.put("imports", imports);
         ctx.put("constructorSignature", constructorSig);
         ctx.put("superCall", superCall);
+        DartSupportViews.decideScheme(ctx);
         return renderOptionsTemplate("auth/scheme_authenticator.mustache", ctx);
     }
 
