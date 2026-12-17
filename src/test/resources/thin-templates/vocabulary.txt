@@ -3774,3 +3774,16 @@ collection swiftClient.schemeWrappers
 collection firstEnvVars
 collection emptyVariableTests
 collection swiftClient.groups
+collection errorImports
+collection dartImports
+collection dartConstraintHasDecimal
+collection dartConstraintHasMaxSize
+collection dartConstraintHasMinSize
+collection dartConstraintHasMultipleOf
+collection dartConstraintHasPattern
+collection credentialEnvVars
+collection metadataUrlSchemes
+collection deviceSchemes
+collection vendorExtensions.op.successVariants
+collection vendorExtensions.decidedCall.callExposedExtensions
+collection decided.clientConstraintModels
