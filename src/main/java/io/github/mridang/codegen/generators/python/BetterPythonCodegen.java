@@ -1405,13 +1405,25 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     @Override
     protected ResponseHeaderDialect responseHeaderDialect() {
         return ResponseHeaderDialect.of(
-                ResponseHeaderDialect.SetCookie.NONE,
-                (kind, declared) -> ResponseHeaderDialect.Value.of(
-                        declared,
-                        kind == ResponseHeaderDialect.Kind.DATE_TIME
-                                ? ResponseHeaderDialect.Parser.DATE_TIME
-                                : ResponseHeaderDialect.Parser.NONE,
-                        null));
+                        ResponseHeaderDialect.SetCookie.NONE, (kind, declared) -> responseHeaderValue(kind))
+                .fields((item, list) -> list ? "Optional[List[" + item + "]]" : "Optional[" + item + "]");
+    }
+
+    private static ResponseHeaderDialect.Value responseHeaderValue(ResponseHeaderDialect.Kind kind) {
+        switch (kind) {
+            case INTEGER:
+            case LONG:
+                return ResponseHeaderDialect.Value.of("int", ResponseHeaderDialect.Parser.NONE, "_to_int");
+            case NUMBER:
+                return ResponseHeaderDialect.Value.of("float", ResponseHeaderDialect.Parser.NONE, "_to_float");
+            case BOOLEAN:
+                return ResponseHeaderDialect.Value.of("bool", ResponseHeaderDialect.Parser.NONE, "_to_bool");
+            case DATE_TIME:
+                return ResponseHeaderDialect.Value.of(
+                        "datetime.datetime", ResponseHeaderDialect.Parser.DATE_TIME, "_to_datetime");
+            default:
+                return ResponseHeaderDialect.Value.of("str", ResponseHeaderDialect.Parser.NONE, "_to_str");
+        }
     }
 
     @Override

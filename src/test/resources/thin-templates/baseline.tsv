@@ -2739,13 +2739,7 @@ python/api/options.mustache	branch:vendorExtensions.decided.queryRequiredNullabl
 python/api/options.mustache	section:deprecated	2
 python/api/options.mustache	section:vendorExtensions.pluralExamples	2
 python/api/response_headers.mustache	branch:decided.usesDateTime	2
-python/api/response_headers.mustache	branch:isArray	3
-python/api/response_headers.mustache	branch:isBoolean	2
-python/api/response_headers.mustache	branch:isDateTime	2
-python/api/response_headers.mustache	branch:isInteger	2
-python/api/response_headers.mustache	branch:isLong	2
-python/api/response_headers.mustache	branch:isNumber	2
-python/api/response_headers.mustache	branch:isString	2
+python/api/response_headers.mustache	branch:isArray	1
 python/api_info.mustache	section:appDescriptionProse	1
 python/auth/__init__.mustache	branch:decided.clientHasApiKeyAuth	2
 python/auth/__init__.mustache	branch:decided.clientHasBasicAuth	1

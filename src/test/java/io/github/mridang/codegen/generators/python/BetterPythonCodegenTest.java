@@ -11,6 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.mridang.codegen.generators.ProbeGenerator;
 import io.github.mridang.codegen.generators.operation.DecidedArgumentSlot;
+import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
@@ -712,6 +713,46 @@ class BetterPythonCodegenTest {
         assertEquals("id, ", argument("path", false, "id", "StrictStr").get("reportArgument"));
         assertEquals("body=body, ", argument("body", true, "body", "Item").get("reportArgument"));
         assertEquals("options=options", argument("options", true, "options", "O").get("reportArgument"));
+    }
+
+
+    @Test
+    void aResponseHeaderIsTypedAndParsedByItsKind() {
+        final List<List<String>> rows = List.of(
+                List.of("string", "Optional[str]", "_to_str"),
+                List.of("integer", "Optional[int]", "_to_int"),
+                List.of("long", "Optional[int]", "_to_int"),
+                List.of("number", "Optional[float]", "_to_float"),
+                List.of("boolean", "Optional[bool]", "_to_bool"),
+                List.of("dateTime", "Optional[datetime.datetime]", "_to_datetime"),
+                List.of("list", "Optional[List[str]]", "_to_str"));
+        for (final List<String> row : rows) {
+            final CodegenProperty value = new CodegenProperty();
+            value.baseName = "X-Value";
+            value.isInteger = "integer".equals(row.get(0));
+            value.isLong = "long".equals(row.get(0));
+            value.isNumber = "number".equals(row.get(0));
+            value.isBoolean = "boolean".equals(row.get(0));
+            value.isDateTime = "dateTime".equals(row.get(0));
+            CodegenProperty header = value;
+            if ("list".equals(row.get(0))) {
+                header = new CodegenProperty();
+                header.baseName = "X-Value";
+                header.isArray = true;
+                header.items = value;
+            }
+            final org.openapitools.codegen.CodegenResponse response = new org.openapitools.codegen.CodegenResponse();
+            response.is2xx = true;
+            response.headers.add(header);
+            final org.openapitools.codegen.CodegenOperation op = new org.openapitools.codegen.CodegenOperation();
+            op.responses = List.of(response);
+            final DecidedResponseHeaders.Header decided = DecidedResponseHeaders
+                    .of(op, "Get", new BetterPythonCodegen().responseHeaderDialect())
+                    .headers()
+                    .get(0);
+            assertEquals(row.get(1), decided.fieldType());
+            assertEquals(row.get(2), decided.parser());
+        }
     }
 
 }
