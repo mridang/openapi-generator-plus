@@ -523,4 +523,56 @@ class BetterElixirCodegenTest {
                 io.github.mridang.codegen.generators.operation.DecidedParameter.of(param, "String.t()", "Id", false));
         return BetterElixirCodegen.parameterText(param, "Sdk");
     }
+
+    @org.junit.jupiter.api.Test
+    void anOperationWithoutAReturnOrABodySaysSo() {
+        final Map<String, String> text = functionTextOf(new org.openapitools.codegen.CodegenOperation(), Map.of());
+        assertThat(text)
+                .containsEntry("returnSpec", "nil")
+                .containsEntry("okClauses", "      {:ok, result} -> {:ok, result.data}\n")
+                .containsEntry("bodyStart", "    request_body = nil")
+                .containsEntry("errorModules", "%{}")
+                .containsEntry("returnDescriptor", "nil")
+                .containsEntry("deprecatedAttr", "")
+                .containsEntry("singleUseBody", "false")
+                .containsEntry("hasMoreFn", "nil")
+                .containsEntry("sseDecoder", "nil");
+    }
+
+    @org.junit.jupiter.api.Test
+    void anOperationWritesItsReturnBodyContentTypesAndStreamDecoders() {
+        final org.openapitools.codegen.CodegenOperation op = new org.openapitools.codegen.CodegenOperation();
+        op.operationId = "get_pet";
+        op.returnType = "Pet";
+        op.isDeprecated = true;
+        op.consumes = List.of(Map.of("mediaType", "application/json"), Map.of("mediaType", "text/plain"));
+        final Map<String, Object> decided = new HashMap<>(Map.of(
+                "returnType", "Pet", "hasMultipleConsumes", true, "streamTyped", true, "streamsSse", true,
+                "hasErrorSchemaResponses", true,
+                "errorSchemaResponses", List.of(Map.of("status", "400", "schemaClassName", "Bad", "isLast", true)),
+                "hasMultiple2xx", true,
+                "successResponses", List.of(Map.of("statusCode", "200", "returnType", "Pet", "isLast", true))));
+        final CodegenParameter body = new CodegenParameter();
+        body.paramName = "pet";
+        body.dataType = "Pet";
+        body.isModel = true;
+        decided.put("bodyParameter", body);
+        op.vendorExtensions.put("op", Map.of("effectiveConsumes", "application/json", "streamItem", "Pet"));
+        final Map<String, String> text = functionTextOf(op, decided);
+        assertThat(text)
+                .containsEntry("contentTypeKey", ", :content_type")
+                .containsEntry("contentTypeArg", "content_type")
+                .containsEntry("contentTypeDoc", " Supports `:content_type` (select the request content-type among the declared types `application/json`, `text/plain`; defaults to `application/json`).")
+                .containsEntry("sseDecoder", "fn data -> Sdk.ObjectSerializer.deserialize(data, \"Pet\") end")
+                .containsEntry("sseKeys", ", :max_reconnects, :reconnect_delay, :last_event_id")
+                .containsEntry("returnDescriptor", "{\"Pet\", [{\"200\", \"Pet\"}]}")
+                .containsEntry("errorModules", "%{\n        \"400\" => Sdk.Errors.Bad\n      }");
+    }
+
+    private static Map<String, String> functionTextOf(
+            org.openapitools.codegen.CodegenOperation op, Map<String, Object> decided) {
+        op.vendorExtensions.put("decided",
+                new io.github.mridang.codegen.generators.operation.DecidedOperationView(op, decided::get));
+        return BetterElixirCodegen.functionText(op, "Sdk");
+    }
 }

@@ -85,10 +85,10 @@ defmodule {{moduleName}}.Api.{{classname}}Behaviour do
 {{^vendorExtensions.decided.opStreamOnly}}
 
   @callback {{operationId}}({{moduleName}}.Api.{{classname}}.t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) ::
-          {:ok, {{{vendorExtensions.decided.opReturnSignatureType}}}{{^vendorExtensions.decided.opReturns}}nil{{/vendorExtensions.decided.opReturns}}} | {:error, Exception.t()}
+          {:ok, {{{vendorExtensions.elixirText.returnSpec}}}} | {:error, Exception.t()}
 
   @callback {{operationId}}!({{moduleName}}.Api.{{classname}}.t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) ::
-          {{{vendorExtensions.decided.opReturnSignatureType}}}{{^vendorExtensions.decided.opReturns}}nil{{/vendorExtensions.decided.opReturns}}
+          {{{vendorExtensions.elixirText.returnSpec}}}
 
   @callback {{operationId}}_with_http_info({{moduleName}}.Api.{{classname}}.t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) ::
           {:ok, {{moduleName}}.ApiResult.t()} | {:error, Exception.t()}
@@ -183,11 +183,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
 
   {{{.}}}
   {{/vendorExtensions.decided.opResponseSummaryDocs}}
-  {{#vendorExtensions.decided.opDeprecated}}
-
-  **Deprecated**: This operation is deprecated.
-  {{/vendorExtensions.decided.opDeprecated}}
-
+{{{vendorExtensions.elixirText.deprecatedDoc}}}
   ## Parameters
   {{#pathParams}}
     * `{{paramName}}` - {{{dataType}}}{{#description}} - {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}{{/description}}
@@ -208,7 +204,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
   {{/vendorExtensions.decided.namedExamples}}
   {{/vendorExtensions.decided.opBodyParameter}}
   {{{vendorExtensions.elixirText.optionsDoc}}}
-    * `opts` - Keyword list.{{#servers}}{{#-first}} Supports `:server` (per-call server override).{{/-first}}{{/servers}}{{#vendorExtensions.decided.opHasMultipleConsumes}} Supports `:content_type` (select the request content-type among the declared types {{#consumes}}`{{mediaType}}`{{^-last}}, {{/-last}}{{/consumes}}; defaults to `{{vendorExtensions.op.effectiveConsumes}}`).{{/vendorExtensions.decided.opHasMultipleConsumes}}
+    * `opts` - Keyword list.{{#servers}}{{#-first}} Supports `:server` (per-call server override).{{/-first}}{{/servers}}{{{vendorExtensions.elixirText.contentTypeDoc}}}
 
   `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `{{moduleName}}.CancellationToken`: cancelling it cancels this call, which returns `{:error, %{{moduleName}}.Errors.CancelledException{}}`.
 {{#vendorExtensions.decided.opHasOperationExamples}}
@@ -235,7 +231,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
 
   ## Returns
 
-    * `{:ok, {{{returnType}}}{{^vendorExtensions.decided.opReturns}}nil{{/vendorExtensions.decided.opReturns}}}` on success.
+    * `{:ok, {{{vendorExtensions.elixirText.returnDoc}}}}` on success.
     * `{:error, exception}` on failure.
   {{#vendorExtensions.decided.opHasErrorResponses}}
 
@@ -256,46 +252,20 @@ defmodule {{moduleName}}.Api.{{classname}} do
   {{/externalDocs}}
 
   """
-  {{#vendorExtensions.decided.opDeprecated}}
-  @deprecated "This operation is deprecated."
-  {{/vendorExtensions.decided.opDeprecated}}
-  @spec {{operationId}}(t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) ::
-          {:ok, {{{vendorExtensions.decided.opReturnSignatureType}}}{{^vendorExtensions.decided.opReturns}}nil{{/vendorExtensions.decided.opReturns}}} | {:error, Exception.t()}
+{{{vendorExtensions.elixirText.deprecatedAttr}}}  @spec {{operationId}}(t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) ::
+          {:ok, {{{vendorExtensions.elixirText.returnSpec}}}} | {:error, Exception.t()}
   @impl true
   def {{operationId}}(%__MODULE__{} = api{{{vendorExtensions.elixirText.argParams}}}, opts \\ []) do
     case {{operationId}}_with_http_info(api{{{vendorExtensions.elixirText.argNames}}}, opts) do
-{{#vendorExtensions.decided.opReturns}}
-      # convenience-empty-body-handling: a body-returning operation that
-      # comes back with no decodable body surfaces a typed ApiException rather
-      # than silently handing back nil, so callers never get a silent
-      # null for a declared-non-null return.
-      {:ok, %{data: nil} = result} ->
-        {:error,
-         {{moduleName}}.Errors.ApiException.exception(
-           message: "Expected a response body for {{operationId}} but received none",
-           status_code: result.status_code,
-           response_body: result.raw_body,
-           response_headers: result.headers
-         )}
-
-      {:ok, result} ->
-        {:ok, result.data}
-{{/vendorExtensions.decided.opReturns}}
-{{^vendorExtensions.decided.opReturns}}
-      {:ok, result} -> {:ok, result.data}
-{{/vendorExtensions.decided.opReturns}}
-      {:error, _} = error -> error
+{{{vendorExtensions.elixirText.okClauses}}}      {:error, _} = error -> error
     end
   end
 
   @doc """
   Bang version of `{{operationId}}`. Raises on error.
   """
-  {{#vendorExtensions.decided.opDeprecated}}
-  @deprecated "This operation is deprecated."
-  {{/vendorExtensions.decided.opDeprecated}}
-  @spec {{operationId}}!(t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) ::
-          {{{vendorExtensions.decided.opReturnSignatureType}}}{{^vendorExtensions.decided.opReturns}}nil{{/vendorExtensions.decided.opReturns}}
+{{{vendorExtensions.elixirText.deprecatedAttr}}}  @spec {{operationId}}!(t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) ::
+          {{{vendorExtensions.elixirText.returnSpec}}}
   @impl true
   def {{operationId}}!(%__MODULE__{} = api{{{vendorExtensions.elixirText.argParams}}}, opts \\ []) do
     case {{operationId}}(api{{{vendorExtensions.elixirText.argNames}}}, opts) do
@@ -307,10 +277,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
   @doc """
   Same as `{{operationId}}` but returns the full `ApiResult`.
   """
-  {{#vendorExtensions.decided.opDeprecated}}
-  @deprecated "This operation is deprecated."
-  {{/vendorExtensions.decided.opDeprecated}}
-  @spec {{operationId}}_with_http_info(t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) ::
+{{{vendorExtensions.elixirText.deprecatedAttr}}}  @spec {{operationId}}_with_http_info(t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) ::
           {:ok, {{moduleName}}.ApiResult.t()} | {:error, Exception.t()}
   @impl true
   def {{operationId}}_with_http_info(%__MODULE__{} = api{{{vendorExtensions.elixirText.argParams}}}, opts \\ []) do
@@ -331,11 +298,11 @@ defmodule {{moduleName}}.Api.{{classname}} do
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token{{#vendorExtensions.op.streamsAny}}, :idle_timeout{{/vendorExtensions.op.streamsAny}}{{#servers}}{{#-first}}, :server{{/-first}}{{/servers}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, :content_type{{/vendorExtensions.decided.opHasMultipleConsumes}}])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token{{#vendorExtensions.op.streamsAny}}, :idle_timeout{{/vendorExtensions.op.streamsAny}}{{#servers}}{{#-first}}, :server{{/-first}}{{/servers}}{{{vendorExtensions.elixirText.contentTypeKey}}}])
 
     # The per-call settings: the options struct's `timeout`, `headers`,
     # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
-    call = {{moduleName}}.Api.BaseApi.call_settings({{#vendorExtensions.decided.opOptionsArgOptional}}options{{/vendorExtensions.decided.opOptionsArgOptional}}{{^vendorExtensions.decided.opOptionsArgOptional}}{{#vendorExtensions.decided.opOptionsParamRequired}}options{{/vendorExtensions.decided.opOptionsParamRequired}}{{^vendorExtensions.decided.opOptionsParamRequired}}nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/vendorExtensions.decided.opOptionsArgOptional}}, opts)
+    call = {{moduleName}}.Api.BaseApi.call_settings({{{vendorExtensions.elixirText.callOptions}}}, opts)
 {{#vendorExtensions.op.streamsAny}}
 
     # A binary response is returned as a `ByteStream`, read as it arrives: the
@@ -559,8 +526,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
 {{/cookieParams}}
     header_params = if cookie_parts != [], do: Map.put(header_params, "Cookie", Enum.join(cookie_parts, "; ")), else: header_params
 {{/hasCookieParams}}
-{{#vendorExtensions.decided.opFormFields}}
-    request_body = []
+{{{vendorExtensions.elixirText.bodyStart}}}
 {{#formParams}}
 {{! Binary multipart parts are tagged with the {:raw, ...} marker (each array
     element individually) so the body builder emits a FILE part — reusing the
@@ -572,27 +538,6 @@ defmodule {{moduleName}}.Api.{{classname}} do
     part headers is wrapped by ValueSerializer.encoded_part/3. }}
 {{{vendorExtensions.elixirText.line}}}
 {{/formParams}}
-{{/vendorExtensions.decided.opFormFields}}
-{{^vendorExtensions.decided.opFormFields}}
-{{#vendorExtensions.decided.opBodyParameter}}
-{{#vendorExtensions.decided.paramBinary}}
-    # A format:binary body is a BodySource, sent as it is read whichever declared
-    # content-type is selected; the tag keeps it out of the serializer.
-    request_body = {:raw_body, {{moduleName}}.BodySource.validate!({{paramName}})}
-{{/vendorExtensions.decided.paramBinary}}
-{{^vendorExtensions.decided.paramBinary}}
-{{#vendorExtensions.decided.paramModel}}
-    request_body = {{moduleName}}.ObjectSerializer.prepare_body({{paramName}}, {{moduleName}}.Models.{{dataType}})
-{{/vendorExtensions.decided.paramModel}}
-{{^vendorExtensions.decided.paramModel}}
-    request_body = {{paramName}}
-{{/vendorExtensions.decided.paramModel}}
-{{/vendorExtensions.decided.paramBinary}}
-{{/vendorExtensions.decided.opBodyParameter}}
-{{^vendorExtensions.decided.opBodyParameter}}
-    request_body = nil
-{{/vendorExtensions.decided.opBodyParameter}}
-{{/vendorExtensions.decided.opFormFields}}
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
     # multiple-declared-consumes: this operation declares more than one request
     # content-type ({{#consumes}}{{mediaType}}{{^-last}}, {{/-last}}{{/consumes}}). The caller MAY select among the declared
@@ -668,20 +613,11 @@ defmodule {{moduleName}}.Api.{{classname}} do
     {{moduleName}}.Api.BaseApi.invoke_api_for_result(
       api, :{{httpMethod}}, path, query_params, header_params, request_body,
       [{{#produces}}"{{mediaType}}"{{^-last}}, {{/-last}}{{/produces}}],
-      {{#vendorExtensions.decided.opHasMultipleConsumes}}content_type{{/vendorExtensions.decided.opHasMultipleConsumes}}{{^vendorExtensions.decided.opHasMultipleConsumes}}"{{vendorExtensions.op.effectiveConsumes}}"{{/vendorExtensions.decided.opHasMultipleConsumes}},
-      {{#vendorExtensions.op.streamsAny}}nil{{/vendorExtensions.op.streamsAny}}{{^vendorExtensions.op.streamsAny}}{{#vendorExtensions.decided.opHasMultiple2xx}}{"{{{returnType}}}", [{{#vendorExtensions.decided.opSuccessResponses}}{"{{statusCode}}", "{{{returnType}}}"}{{^isLast}}, {{/isLast}}{{/vendorExtensions.decided.opSuccessResponses}}]}{{/vendorExtensions.decided.opHasMultiple2xx}}{{^vendorExtensions.decided.opHasMultiple2xx}}{{#returnType}}"{{{.}}}"{{/returnType}}{{^returnType}}nil{{/returnType}}{{/vendorExtensions.decided.opHasMultiple2xx}}{{/vendorExtensions.op.streamsAny}},
+      {{{vendorExtensions.elixirText.contentTypeArg}}},
+      {{{vendorExtensions.elixirText.returnDescriptor}}},
       auth,
-      Keyword.put(call, :operation, {"{{#lambda.elixirString}}{{#vendorExtensions.decided.opIdAsWritten}}{{{.}}}{{/vendorExtensions.decided.opIdAsWritten}}{{^vendorExtensions.decided.opIdAsWritten}}{{{operationId}}}{{/vendorExtensions.decided.opIdAsWritten}}{{/lambda.elixirString}}", "{{#lambda.elixirString}}{{{path}}}{{/lambda.elixirString}}"}),
-      {{#vendorExtensions.decided.opHasErrorSchemaResponses}}
-      %{
-{{#vendorExtensions.decided.opErrorSchemaResponses}}
-        "{{{status}}}" => {{moduleName}}.Errors.{{{schemaClassName}}}{{^isLast}},{{/isLast}}
-{{/vendorExtensions.decided.opErrorSchemaResponses}}
-      }
-      {{/vendorExtensions.decided.opHasErrorSchemaResponses}}
-      {{^vendorExtensions.decided.opHasErrorSchemaResponses}}
-      %{}
-      {{/vendorExtensions.decided.opHasErrorSchemaResponses}}
+      Keyword.put(call, :operation, {"{{{vendorExtensions.elixirText.operationLiteral}}}", "{{#lambda.elixirString}}{{{path}}}{{/lambda.elixirString}}"}),
+      {{{vendorExtensions.elixirText.errorModules}}}
     )
   end
 {{#vendorExtensions.decided.opHasPagesMethod}}
@@ -704,12 +640,12 @@ defmodule {{moduleName}}.Api.{{classname}} do
 {{#vendorExtensions.decided.pagingOffset}}
   The value of the `{{vendorExtensions.op.pagination.requestParamName}}` option is the offset of the first item, and each
   page after one is requested at the offset past the items it received. The list ends on an empty page
-  {{#vendorExtensions.decided.pagingHasHasMore}}or when its `{{vendorExtensions.op.pagination.hasMorePropertyName}}` is false{{/vendorExtensions.decided.pagingHasHasMore}}.
+  {{{vendorExtensions.elixirText.hasMoreDoc}}}.
 {{/vendorExtensions.decided.pagingOffset}}
 {{#vendorExtensions.decided.pagingPage}}
   The value of the `{{vendorExtensions.op.pagination.requestParamName}}` option is the page number of the first request, and
   each page after one is requested with the next page number. The list ends on an empty page
-  {{#vendorExtensions.decided.pagingHasHasMore}}or when its `{{vendorExtensions.op.pagination.hasMorePropertyName}}` is false{{/vendorExtensions.decided.pagingHasHasMore}}.
+  {{{vendorExtensions.elixirText.hasMoreDoc}}}.
 {{/vendorExtensions.decided.pagingPage}}
 {{#vendorExtensions.decided.pagingLink}}
   The page after each one is the `rel="next"` link of its `Link` header, followed only within the
@@ -722,15 +658,8 @@ defmodule {{moduleName}}.Api.{{classname}} do
 
   Enumerate it for the items, or call `{{moduleName}}.Paginator.pages/1` for the pages with their cursor
   and result. A failed page raises its error from the read that needed it.
-  {{#vendorExtensions.decided.opDeprecated}}
-
-  **Deprecated**: This operation is deprecated.
-  {{/vendorExtensions.decided.opDeprecated}}
-  """
-  {{#vendorExtensions.decided.opDeprecated}}
-  @deprecated "This operation is deprecated."
-  {{/vendorExtensions.decided.opDeprecated}}
-  @spec {{vendorExtensions.op.pagesMethodName}}(t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) ::
+{{{vendorExtensions.elixirText.deprecatedDoc}}}  """
+{{{vendorExtensions.elixirText.deprecatedAttr}}}  @spec {{vendorExtensions.op.pagesMethodName}}(t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) ::
           {{moduleName}}.Paginator.t()
   @impl true
   def {{vendorExtensions.op.pagesMethodName}}(%__MODULE__{} = api{{{vendorExtensions.elixirText.argParams}}}, opts \\ []) do{{{vendorExtensions.elixirText.pageOptions}}}
@@ -764,7 +693,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
         {{operationId}}_with_http_info(api{{{vendorExtensions.elixirText.argCursor}}}, opts)
       end,
       fn page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} end,
-      {{#vendorExtensions.decided.pagingHasHasMore}}fn page -> page.{{vendorExtensions.op.pagination.hasMorePropertyName}} end{{/vendorExtensions.decided.pagingHasHasMore}}{{^vendorExtensions.decided.pagingHasHasMore}}nil{{/vendorExtensions.decided.pagingHasHasMore}},
+      {{{vendorExtensions.elixirText.hasMoreFn}}},
       "{{#lambda.elixirString}}{{{path}}}{{/lambda.elixirString}}"
     )
 {{/vendorExtensions.decided.pagingOffset}}
@@ -775,7 +704,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
         {{operationId}}_with_http_info(api{{{vendorExtensions.elixirText.argCursor}}}, opts)
       end,
       fn page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} end,
-      {{#vendorExtensions.decided.pagingHasHasMore}}fn page -> page.{{vendorExtensions.op.pagination.hasMorePropertyName}} end{{/vendorExtensions.decided.pagingHasHasMore}}{{^vendorExtensions.decided.pagingHasHasMore}}nil{{/vendorExtensions.decided.pagingHasHasMore}},
+      {{{vendorExtensions.elixirText.hasMoreFn}}},
       "{{#lambda.elixirString}}{{{path}}}{{/lambda.elixirString}}"
     )
 {{/vendorExtensions.decided.pagingPage}}
@@ -783,12 +712,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
     {{moduleName}}.Paginator.of_link(
       api.config.base_url,
       fn page_url -> {{operationId}}_page(api{{{vendorExtensions.elixirText.argPage}}}, opts, page_url) end,
-{{#vendorExtensions.decided.pagingItemsFromBody}}
-      fn page -> page end,
-{{/vendorExtensions.decided.pagingItemsFromBody}}
-{{^vendorExtensions.decided.pagingItemsFromBody}}
-      fn page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} end,
-{{/vendorExtensions.decided.pagingItemsFromBody}}
+      {{{vendorExtensions.elixirText.itemsFn}}},
       "{{#lambda.elixirString}}{{{path}}}{{/lambda.elixirString}}"
     )
 {{/vendorExtensions.decided.pagingLink}}
@@ -819,12 +743,8 @@ defmodule {{moduleName}}.Api.{{classname}} do
 
   {{{.}}}
   {{/vendorExtensions.decided.opResponseSummaryDocs}}
-  {{#vendorExtensions.decided.opDeprecated}}
-
-  **Deprecated**: This operation is deprecated.
-  {{/vendorExtensions.decided.opDeprecated}}
-
-  The success response is {{#vendorExtensions.decided.opStreamsSse}}a server-sent events feed: the result is an `Enumerable` of `{{moduleName}}.ServerSentEvent` structs{{/vendorExtensions.decided.opStreamsSse}}{{#vendorExtensions.decided.opStreamsJsonLines}}JSON Lines: the result is an `Enumerable` of the decoded items, one per line{{/vendorExtensions.decided.opStreamsJsonLines}}. The first request is sent by this call and a failure of it is the `{:error, exception}`; a failure while reading raises. Close the stream with `close/1` when you stop early.
+{{{vendorExtensions.elixirText.deprecatedDoc}}}
+  The success response is {{{vendorExtensions.elixirText.streamKind}}}. The first request is sent by this call and a failure of it is the `{:error, exception}`; a failure while reading raises. Close the stream with `close/1` when you stop early.
 
   ## Parameters
   {{#pathParams}}
@@ -834,7 +754,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
     * `{{paramName}}` - {{{dataType}}}{{#description}} - {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}{{/description}}
   {{/vendorExtensions.decided.opBodyParameter}}
   {{{vendorExtensions.elixirText.optionsDoc}}}
-    * `opts` - Keyword list. The per-call settings `:timeout`, `:headers`, `:max_retries`, `:raw_query` and `:cancellation_token`, and the stream settings `:idle_timeout`{{#vendorExtensions.decided.opStreamsSse}}, `:max_reconnects`, `:reconnect_delay`, `:last_event_id`{{/vendorExtensions.decided.opStreamsSse}}, `:max_event_bytes`.{{#servers}}{{#-first}} Supports `:server` (per-call server override).{{/-first}}{{/servers}}{{#vendorExtensions.decided.opHasMultipleConsumes}} Supports `:content_type`.{{/vendorExtensions.decided.opHasMultipleConsumes}}
+    * `opts` - Keyword list. The per-call settings `:timeout`, `:headers`, `:max_retries`, `:raw_query` and `:cancellation_token`, and the stream settings `:idle_timeout`{{{vendorExtensions.elixirText.sseSettingsDoc}}}, `:max_event_bytes`.{{#servers}}{{#-first}} Supports `:server` (per-call server override).{{/-first}}{{/servers}}{{{vendorExtensions.elixirText.contentTypeStreamDoc}}}
 {{#vendorExtensions.decided.opHasOperationExamples}}
 
 {{/vendorExtensions.decided.opHasOperationExamples}}
@@ -862,24 +782,21 @@ defmodule {{moduleName}}.Api.{{classname}} do
     * `{:ok, {{{returnType}}}}` on success.
     * `{:error, exception}` on failure.
   """
-  {{#vendorExtensions.decided.opDeprecated}}
-  @deprecated "This operation is deprecated."
-  {{/vendorExtensions.decided.opDeprecated}}
-  @spec {{operationId}}_stream(t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) ::
+{{{vendorExtensions.elixirText.deprecatedAttr}}}  @spec {{operationId}}_stream(t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) ::
           {:ok, {{{returnType}}}} | {:error, Exception.t()}
   @impl true
   def {{operationId}}_stream(%__MODULE__{} = api{{{vendorExtensions.elixirText.argParams}}}, opts \\ []) do
     _ =
-      Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token, :idle_timeout, :max_event_bytes{{#vendorExtensions.decided.opStreamsSse}}, :max_reconnects, :reconnect_delay, :last_event_id{{/vendorExtensions.decided.opStreamsSse}}{{#servers}}{{#-first}}, :server{{/-first}}{{/servers}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, :content_type{{/vendorExtensions.decided.opHasMultipleConsumes}}])
+      Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token, :idle_timeout, :max_event_bytes{{{vendorExtensions.elixirText.sseKeys}}}{{#servers}}{{#-first}}, :server{{/-first}}{{/servers}}{{{vendorExtensions.elixirText.contentTypeKey}}}])
 
 {{#vendorExtensions.decided.opStreamsSse}}
     {{moduleName}}.SseStream.open(
       fn request_opts -> {{operationId}}_open(api{{{vendorExtensions.elixirText.argNames}}}, request_opts) end,
       opts,
-      decoder: {{#vendorExtensions.decided.opStreamTyped}}fn data -> {{moduleName}}.ObjectSerializer.deserialize(data, "{{{vendorExtensions.op.streamItem}}}") end{{/vendorExtensions.decided.opStreamTyped}}{{^vendorExtensions.decided.opStreamTyped}}nil{{/vendorExtensions.decided.opStreamTyped}},
-      terminator: {{#hasSseTerminator}}"{{{sseTerminator}}}"{{/hasSseTerminator}}{{^hasSseTerminator}}nil{{/hasSseTerminator}},
-      has_body: {{#vendorExtensions.decided.opBodyParameter}}true{{/vendorExtensions.decided.opBodyParameter}}{{^vendorExtensions.decided.opBodyParameter}}{{#hasFormParams}}true{{/hasFormParams}}{{^hasFormParams}}false{{/hasFormParams}}{{/vendorExtensions.decided.opBodyParameter}},
-      single_use_body: {{#vendorExtensions.decided.opBodyParameter}}{{moduleName}}.BodySource.single_use?({{paramName}}){{/vendorExtensions.decided.opBodyParameter}}{{^vendorExtensions.decided.opBodyParameter}}false{{/vendorExtensions.decided.opBodyParameter}},
+      decoder: {{{vendorExtensions.elixirText.sseDecoder}}},
+      terminator: {{{vendorExtensions.elixirText.sseTerminator}}},
+      has_body: {{{vendorExtensions.elixirText.hasBody}}},
+      single_use_body: {{{vendorExtensions.elixirText.singleUseBody}}},
       api_client: api.api_client
     )
 {{/vendorExtensions.decided.opStreamsSse}}
@@ -887,8 +804,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
     {{moduleName}}.JsonLinesStream.open(
       fn request_opts -> {{operationId}}_open(api{{{vendorExtensions.elixirText.argNames}}}, request_opts) end,
       opts,
-      decoder: {{#vendorExtensions.decided.opStreamTyped}}fn line -> {{moduleName}}.ObjectSerializer.deserialize(line, "{{{vendorExtensions.op.streamItem}}}") end{{/vendorExtensions.decided.opStreamTyped}}{{^vendorExtensions.decided.opStreamTyped}}nil{{/vendorExtensions.decided.opStreamTyped}}{{#vendorExtensions.decided.opStreamRecordSeparated}},
-      record_separated: true{{/vendorExtensions.decided.opStreamRecordSeparated}}
+      decoder: {{{vendorExtensions.elixirText.lineDecoder}}}{{{vendorExtensions.elixirText.recordSeparated}}}
     )
 {{/vendorExtensions.decided.opStreamsJsonLines}}
   end
@@ -896,10 +812,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
   @doc """
   Bang version of `{{operationId}}_stream`. Raises on error.
   """
-  {{#vendorExtensions.decided.opDeprecated}}
-  @deprecated "This operation is deprecated."
-  {{/vendorExtensions.decided.opDeprecated}}
-  @spec {{operationId}}_stream!(t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) ::
+{{{vendorExtensions.elixirText.deprecatedAttr}}}  @spec {{operationId}}_stream!(t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) ::
           {{{returnType}}}
   @impl true
   def {{operationId}}_stream!(%__MODULE__{} = api{{{vendorExtensions.elixirText.argParams}}}, opts \\ []) do

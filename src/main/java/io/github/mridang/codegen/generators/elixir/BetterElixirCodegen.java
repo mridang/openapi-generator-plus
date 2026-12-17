@@ -91,7 +91,9 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                 for (final CodegenOperation op : ops) {
                     printStreamReturn(op, moduleName, decidedOperation(op).stream());
                     spellParameterValues(op);
-                    op.vendorExtensions.put("elixirText", operationText(op, decidedOperation(op)));
+                    final Map<String, String> text = new HashMap<>(operationText(op, decidedOperation(op)));
+                    text.putAll(functionText(op, moduleName));
+                    op.vendorExtensions.put("elixirText", text);
                 }
             }
         }
@@ -119,6 +121,181 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         }
         return argumentText(arguments, moduleName, String.valueOf(decorators.get("optionsClassName")),
                 optionsRequired, hasOptionsParams, cursor == null ? "" : cursor.toString());
+    }
+
+    /**
+     * The texts of an operation's functions that depend on what it returns, what it sends and how it
+     * pages or streams.
+     *
+     * @param op the operation, with its decided view and decorators
+     * @param moduleName the root module of the SDK
+     * @return the texts by name
+     */
+    static Map<String, String> functionText(CodegenOperation op, String moduleName) {
+        final Object ops = op.vendorExtensions.get("op");
+        final Map<?, ?> decorators = ops instanceof Map ? (Map<?, ?>) ops : Map.of();
+        final Object decided = op.vendorExtensions.get("decided");
+        if (!(decided instanceof DecidedOperationView)) {
+            return Map.of();
+        }
+        final DecidedOperationView view = (DecidedOperationView) decided;
+        final Map<String, String> text = new HashMap<>();
+
+        final boolean deprecated = view.opDeprecated();
+        text.put("deprecatedAttr", deprecated ? "  @deprecated \"This operation is deprecated.\"\n" : "");
+        text.put("deprecatedDoc", deprecated ? "\n  **Deprecated**: This operation is deprecated.\n" : "");
+
+        final boolean returns = isSet(view.opReturns());
+        text.put("returnSpec", orEmpty(view.opReturnSignatureType()) + (returns ? "" : "nil"));
+        text.put("returnDoc", orEmpty(op.returnType) + (returns ? "" : "nil"));
+        text.put("okClauses", returns ? emptyBodyClauses(moduleName, op.operationId)
+                : "      {:ok, result} -> {:ok, result.data}\n");
+
+        final String consumes = String.valueOf(decorators.get("effectiveConsumes"));
+        final boolean multipleConsumes = isSet(view.opHasMultipleConsumes());
+        final List<String> declared = new ArrayList<>();
+        if (op.consumes != null) {
+            for (final Map<String, String> media : op.consumes) {
+                declared.add("`" + escaped(media.get("mediaType")) + "`");
+            }
+        }
+        text.put("contentTypeDoc", multipleConsumes
+                ? " Supports `:content_type` (select the request content-type among the declared types "
+                        + String.join(", ", declared) + "; defaults to `" + escaped(consumes) + "`)."
+                : "");
+        text.put("contentTypeStreamDoc", multipleConsumes ? " Supports `:content_type`." : "");
+        text.put("contentTypeKey", multipleConsumes ? ", :content_type" : "");
+        text.put("contentTypeArg", multipleConsumes ? "content_type" : "\"" + escaped(consumes) + "\"");
+        text.put("callOptions", isSet(view.opOptionsArgOptional()) || isSet(view.opOptionsParamRequired())
+                ? "options" : "nil");
+        text.put("returnDescriptor", returnDescriptor(op, view, isSet(decorators.get("streamsAny"))));
+        final Object asWritten = view.opIdAsWritten();
+        text.put("operationLiteral", toStringLiteralBody(asWritten != null && isSet(asWritten) ? asWritten.toString() : op.operationId));
+        text.put("errorModules", errorModules(view, moduleName));
+
+        final Object paging = decorators.get("pagination");
+        final Map<?, ?> pagination = paging instanceof Map ? (Map<?, ?>) paging : Map.of();
+        final Object hasMore = pagination.get("hasMorePropertyName");
+        final boolean hasHasMore = isSet(view.pagingHasHasMore());
+        text.put("hasMoreDoc", hasHasMore ? "or when its `" + escaped(hasMore) + "` is false" : "");
+        text.put("hasMoreFn", hasHasMore ? "fn page -> page." + escaped(hasMore) + " end" : "nil");
+        text.put("itemsFn", isSet(view.pagingItemsFromBody()) ? "fn page -> page end"
+                : "fn page -> page." + escaped(pagination.get("itemsPropertyName")) + " end");
+
+        final boolean typed = isSet(view.opStreamTyped());
+        final String deserialize = moduleName + ".ObjectSerializer.deserialize(";
+        final Object item = decorators.get("streamItem");
+        text.put("sseDecoder", typed ? "fn data -> " + deserialize + "data, \"" + item + "\") end" : "nil");
+        text.put("lineDecoder", typed ? "fn line -> " + deserialize + "line, \"" + item + "\") end" : "nil");
+        text.put("recordSeparated", isSet(view.opStreamRecordSeparated()) ? ",\n      record_separated: true" : "");
+        text.put("sseTerminator", isSet(op.vendorExtensions.get("hasSseTerminator"))
+                ? "\"" + op.vendorExtensions.get("sseTerminator") + "\"" : "nil");
+        final boolean sse = isSet(view.opStreamsSse());
+        text.put("sseSettingsDoc", sse ? ", `:max_reconnects`, `:reconnect_delay`, `:last_event_id`" : "");
+        text.put("sseKeys", sse ? ", :max_reconnects, :reconnect_delay, :last_event_id" : "");
+        text.put("streamKind", (sse
+                ? "a server-sent events feed: the result is an `Enumerable` of `" + moduleName + ".ServerSentEvent` structs"
+                : "")
+                + (isSet(view.opStreamsJsonLines())
+                        ? "JSON Lines: the result is an `Enumerable` of the decoded items, one per line" : ""));
+
+        final Object body = view.opBodyParameter();
+        final CodegenParameter bodyParam = body instanceof CodegenParameter ? (CodegenParameter) body : op.bodyParam;
+        final boolean hasBodyParam = isSet(body) && bodyParam != null;
+        text.put("hasBody", String.valueOf(hasBodyParam || op.getHasFormParams()));
+        text.put("singleUseBody", hasBodyParam
+                ? moduleName + ".BodySource.single_use?(" + bodyParam.paramName + ")" : "false");
+        text.put("bodyStart", view.opFormFields() ? "    request_body = []"
+                : bodyAssignment(hasBodyParam ? bodyParam : null, moduleName));
+        return text;
+    }
+
+    private static boolean isSet(@Nullable Object value) {
+        if (value instanceof Collection) {
+            return !((Collection<?>) value).isEmpty();
+        }
+        return value != null && !Boolean.FALSE.equals(value) && !"".equals(value);
+    }
+
+    private static String orEmpty(@Nullable String value) {
+        return value == null ? "" : value;
+    }
+
+    private static String escaped(@Nullable Object value) {
+        return value == null ? "" : com.samskivert.mustache.Escapers.HTML.escape(value.toString());
+    }
+
+    private static String emptyBodyClauses(String moduleName, String operationId) {
+        return String.join("\n",
+                "      # convenience-empty-body-handling: a body-returning operation that",
+                "      # comes back with no decodable body surfaces a typed ApiException rather",
+                "      # than silently handing back nil, so callers never get a silent",
+                "      # null for a declared-non-null return.",
+                "      {:ok, %{data: nil} = result} ->",
+                "        {:error,",
+                "         " + moduleName + ".Errors.ApiException.exception(",
+                "           message: \"Expected a response body for " + operationId + " but received none\",",
+                "           status_code: result.status_code,",
+                "           response_body: result.raw_body,",
+                "           response_headers: result.headers",
+                "         )}",
+                "",
+                "      {:ok, result} ->",
+                "        {:ok, result.data}",
+                "");
+    }
+
+    private static String bodyAssignment(@Nullable CodegenParameter body, String moduleName) {
+        if (body == null) {
+            return "    request_body = nil";
+        }
+        if (body.isBinary) {
+            return "    # A format:binary body is a BodySource, sent as it is read whichever declared\n"
+                    + "    # content-type is selected; the tag keeps it out of the serializer.\n"
+                    + "    request_body = {:raw_body, " + moduleName + ".BodySource.validate!(" + body.paramName + ")}";
+        }
+        if (body.isModel) {
+            return "    request_body = " + moduleName + ".ObjectSerializer.prepare_body(" + body.paramName + ", "
+                    + moduleName + ".Models." + escaped(body.dataType) + ")";
+        }
+        return "    request_body = " + body.paramName;
+    }
+
+    private static String returnDescriptor(CodegenOperation op, DecidedOperationView view, boolean streams) {
+        if (streams) {
+            return "nil";
+        }
+        if (isSet(view.opHasMultiple2xx())) {
+            final StringBuilder statuses = new StringBuilder();
+            final Object responses = view.opSuccessResponses();
+            if (responses instanceof Collection) {
+                for (final Object entry : (Collection<?>) responses) {
+                    final Map<?, ?> response = (Map<?, ?>) entry;
+                    statuses.append("{\"").append(escaped(response.get("statusCode"))).append("\", \"")
+                            .append(orEmpty((String) response.get("returnType"))).append("\"}")
+                            .append(isSet(response.get("isLast")) ? "" : ", ");
+                }
+            }
+            return "{\"" + orEmpty(op.returnType) + "\", [" + statuses + "]}";
+        }
+        return isSet(op.returnType) ? "\"" + op.returnType + "\"" : "nil";
+    }
+
+    private static String errorModules(DecidedOperationView view, String moduleName) {
+        if (!isSet(view.opHasErrorSchemaResponses())) {
+            return "%{}";
+        }
+        final StringBuilder text = new StringBuilder("%{\n");
+        final Object responses = view.opErrorSchemaResponses();
+        if (responses instanceof Collection) {
+            for (final Object entry : (Collection<?>) responses) {
+                final Map<?, ?> response = (Map<?, ?>) entry;
+                text.append("        \"").append(response.get("status")).append("\" => ").append(moduleName)
+                        .append(".Errors.").append(response.get("schemaClassName"))
+                        .append(isSet(response.get("isLast")) ? "" : ",").append('\n');
+            }
+        }
+        return text.append("      }").toString();
     }
 
     /** One argument of an operation's functions: its role, name, printed type and optionality. */
