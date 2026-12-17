@@ -1830,6 +1830,8 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     protected io.github.mridang.codegen.generators.operation.ArgumentSyntax argumentSyntax() {
         return new io.github.mridang.codegen.generators.operation.ArgumentSyntax()
                 .form("parameter", "*", "%{type} %{name}")
-                .form("parameter", "*?", "%{type}? %{name}");
+                .form("parameter", "*?", "%{type}? %{name}")
+                .form("pageArgument", "*", "%{name}")
+                .form("pageArgument", "options", "pageOptions");
     }
 }

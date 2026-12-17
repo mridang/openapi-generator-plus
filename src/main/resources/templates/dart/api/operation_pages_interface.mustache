@@ -41,4 +41,4 @@
 {{#vendorExtensions.decided.opDeprecated}}
   @Deprecated('This operation is deprecated.')
 {{/vendorExtensions.decided.opDeprecated}}
-  {{{vendorExtensions.op.pagination.paginatorType}}} {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{{dataType}}}{{#decidedSlot.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}}?{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{^decidedSlot.slotOptions}}{{#nullable}}?{{/nullable}}{{/decidedSlot.slotOptions}} {{paramName}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSignatureArgs}});
+  {{{vendorExtensions.op.pagination.paginatorType}}} {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSignatureArgs}});

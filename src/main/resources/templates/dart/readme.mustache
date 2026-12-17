@@ -184,7 +184,7 @@ import 'dart:io' as io;
 import 'package:{{packageName}}/{{packageName}}.dart';
 
 {{#decided.clientBinaryStreamOperation}}
-Future<void> saveTo({{clientClassName}} client{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{{dataType}}}{{#decidedSlot.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}}?{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{^decidedSlot.slotOptions}}{{#nullable}}?{{/nullable}}{{/decidedSlot.slotOptions}} {{paramName}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, {{builtin.File}} target) async {
+Future<void> saveTo({{clientClassName}} client{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{{decidedSlot.slotText.parameter}}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, {{builtin.File}} target) async {
   final stream = await client.{{#decided.clientBinaryStreamGroup}}{{clientPropertyName}}{{/decided.clientBinaryStreamGroup}}.{{operationId}}({{#vendorExtensions.decided.opSignatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decided.opSignatureArgsNoServer}});
   final sink = target.openWrite();
   try {
@@ -210,7 +210,7 @@ An operation whose success response is JSON Lines (`application/x-ndjson`, `appl
 import 'package:{{packageName}}/{{packageName}}.dart';
 
 {{#decided.clientJsonLinesStreamOperation}}
-Future<void> readJsonLinesFeed({{clientClassName}} client{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{{dataType}}}{{#decidedSlot.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}}?{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{^decidedSlot.slotOptions}}{{#nullable}}?{{/nullable}}{{/decidedSlot.slotOptions}} {{paramName}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}) async {
+Future<void> readJsonLinesFeed({{clientClassName}} client{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{{decidedSlot.slotText.parameter}}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}) async {
   final feed = await client.{{#decided.clientJsonLinesStreamGroup}}{{clientPropertyName}}{{/decided.clientJsonLinesStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.opSignatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decided.opSignatureArgsNoServer}});
   try {
     await for (final item in feed) {
@@ -229,7 +229,7 @@ Future<void> readJsonLinesFeed({{clientClassName}} client{{#vendorExtensions.dec
 import 'package:{{packageName}}/{{packageName}}.dart';
 
 {{#decided.clientSseStreamOperation}}
-Future<void> readSseFeed({{clientClassName}} client{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{{dataType}}}{{#decidedSlot.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}}?{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{^decidedSlot.slotOptions}}{{#nullable}}?{{/nullable}}{{/decidedSlot.slotOptions}} {{paramName}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}) async {
+Future<void> readSseFeed({{clientClassName}} client{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{{decidedSlot.slotText.parameter}}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}) async {
   final feed = await client.{{#decided.clientSseStreamGroup}}{{clientPropertyName}}{{/decided.clientSseStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.opSignatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decided.opSignatureArgsNoServer}});
   try {
     await for (final event in feed) {
@@ -254,7 +254,7 @@ An operation that returns a list one page at a time has a `<operation>Pages` met
 import 'package:{{packageName}}/{{packageName}}.dart';
 
 {{#decided.clientPagedOperation}}
-Future<void> readEverything({{clientClassName}} client{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{{dataType}}}{{#decidedSlot.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}}?{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{^decidedSlot.slotOptions}}{{#nullable}}?{{/nullable}}{{/decidedSlot.slotOptions}} {{paramName}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}) async {
+Future<void> readEverything({{clientClassName}} client{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{{decidedSlot.slotText.parameter}}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}) async {
   final list = client.{{#decided.clientPagedGroup}}{{clientPropertyName}}{{/decided.clientPagedGroup}}.{{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decided.opSignatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decided.opSignatureArgsNoServer}});
   await for (final item in list.items()) {
     print(item);
