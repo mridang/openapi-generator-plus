@@ -76,12 +76,12 @@ export class {{classname}} {
 
   /** Whether this union holds a {@link {{{docType}}}}. */
   is{{{name}}}(): boolean {
-    return this.actualInstance instanceof {{{typeText}}};
+    return {{{test}}};
   }
 
   /** The held {@link {{{docType}}}}, or null when this union holds another variant. */
   as{{{name}}}(): {{{typeText}}} | null {
-    return this.actualInstance instanceof {{{typeText}}} ? this.actualInstance : null;
+    return {{{test}}} ? this.actualInstance : null;
   }
 {{/vendorExtensions.nodeView.variantRows}}
 

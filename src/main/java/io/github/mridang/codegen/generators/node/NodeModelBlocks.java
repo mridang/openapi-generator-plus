@@ -180,6 +180,23 @@ final class NodeModelBlocks {
         return List.of(comment);
     }
 
+    /**
+     * The condition that is true when the wrapper holds this variant: a model is told by its class,
+     * a free-form object by being a plain object (a model instance has another prototype), and a
+     * primitive by its type name.
+     */
+    private static String variantTest(final DecidedModel.Variant variant) {
+        final String type = text(variant.typeText());
+        if (variant.hasClass()) {
+            return "this.actualInstance instanceof " + type;
+        }
+        if ("object".equals(type)) {
+            return "typeof this.actualInstance === 'object' && this.actualInstance !== null"
+                    + " && Object.getPrototypeOf(this.actualInstance) === Object.prototype";
+        }
+        return "typeof this.actualInstance === '" + type + "'";
+    }
+
     private void union(CodegenModel model, DecidedModel decided, Map<String, Object> view) {
         view.put("aliasTypeItems", NodeOperationBlocks.separated(decided.aliasTypes(), " | "));
         view.put("aliasNameItems", NodeOperationBlocks.separated(decided.aliasTypes(), ", "));
@@ -191,7 +208,8 @@ final class NodeModelBlocks {
             types.add(variant.typeText());
             schemas.add(variant.schemaText());
             final Map<String, Object> row = Map.of("name", text(variant.name()), "typeText", text(variant.typeText()),
-                    "docType", doc.comment(text(variant.typeText())));
+                    "docType", doc.comment(text(variant.typeText())),
+                    "test", variantTest(variant));
             variants.add(row);
             if (variant.hasClass()) {
                 classVariants.add(row);
