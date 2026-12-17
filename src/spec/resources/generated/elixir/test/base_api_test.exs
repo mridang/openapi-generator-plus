@@ -5926,7 +5926,11 @@ defmodule PetstoreClient.Api.BaseApiTest do
 
     error =
       assert_raise PetstoreClient.Errors.SerializationException, fn ->
-        put_thing(state, %{"field" => %{"nested" => 1}}, "application/x-www-form-urlencoded")
+        put_thing(
+          state,
+          %{"field" => %{"nested" => Decimal.new("NaN")}},
+          "application/x-www-form-urlencoded"
+        )
       end
 
     assert ScriptedApiClient.requests(client) == []

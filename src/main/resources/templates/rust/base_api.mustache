@@ -1510,7 +1510,10 @@ pub(crate) fn serialize_body(
          * then encoded with the query allow-reserved encoder, which keeps
          * `: / ? @ ! $ & ' ( ) * + , ; =` literal and writes a space as `%20`.
          * The key is encoded as usual. */
-        let pairs: Vec<FormPair> = serde_json::from_slice(&body)?;
+        let serialization_error = |e: serde_json::Error| -> Box<dyn std::error::Error + Send + Sync> {
+            Box::new(crate::errors::serialization_exception::SerializationException::new(e.to_string(), Some(Box::new(e))))
+        };
+        let pairs: Vec<FormPair> = serde_json::from_slice(&body).map_err(serialization_error)?;
         let mut encoded: Vec<String> = Vec::new();
         for pair in pairs {
             let (key, value, allow_reserved) = match pair {
@@ -1534,7 +1537,7 @@ pub(crate) fn serialize_body(
                         encoded.push(format!(
                             "{}={}",
                             form_url_encode(&key),
-                            encode_value(&form_value_to_string(&item)?)
+                            encode_value(&form_value_to_string(&item).map_err(serialization_error)?)
                         ));
                     }
                 }
@@ -1542,7 +1545,7 @@ pub(crate) fn serialize_body(
                     encoded.push(format!(
                         "{}={}",
                         form_url_encode(&key),
-                        encode_value(&form_value_to_string(&scalar)?)
+                        encode_value(&form_value_to_string(&scalar).map_err(serialization_error)?)
                     ));
                 }
             }
@@ -3300,12 +3303,12 @@ mod tests {
         let api = hooked_api(client.clone(), "http://localhost", hook);
         let params = InvokeApiParams {
             method: "POST",
-            body: Some(br#"[["nested",{"a":1}]]"#.to_vec()),
+            body: Some(br#"[["nested",{"a":"#.to_vec()),
             content_type: "application/x-www-form-urlencoded",
             ..call_params(CallOptions::default())
         };
 
-        let err = api.invoke_api(params).await.expect_err("a nested object cannot be form-encoded");
+        let err = api.invoke_api(params).await.expect_err("a body that is not a list of pairs cannot be form-encoded");
 
         let seen = seen.lock().unwrap();
         assert_eq!(0, client.calls());

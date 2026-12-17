@@ -1215,7 +1215,7 @@ import Testing
         let api = hookedBase(hook, transport: transport)
         let params = BaseApi.InvokeAPIParams(
             method: "POST", path: "/items", queryParams: [:], headerParams: [:],
-            body: ["location": ["lat": 1.5]], accepts: ["application/json"],
+            body: ["location": ["lat": Double.nan]], accepts: ["application/json"],
             contentType: "application/x-www-form-urlencoded", returnType: "String",
             auth: BaseApi.noAuthSentinel, operationId: "createItem", urlTemplate: "/items")
 

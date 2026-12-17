@@ -51,7 +51,7 @@ public class StoreApi : BaseApi, IStoreApi
 
     private static readonly string[] FollowOrdersAccepts = ["application/json"];
 
-    private static readonly string[] FollowOrdersAccepts = ["text/event-stream"];
+    private static readonly string[] FollowOrdersStreamAccepts = ["text/event-stream"];
 
     private static readonly string[] GetAuditTrailAccepts = ["application/json"];
 
@@ -806,7 +806,7 @@ public class StoreApi : BaseApi, IStoreApi
                 queryParams,
                 headerParams,
                 null,
-                FollowOrdersAccepts,
+                FollowOrdersStreamAccepts,
                 "application/json",
                 NoAuth.Instance,
                 cancellationToken: cancellationToken,

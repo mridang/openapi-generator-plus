@@ -223,7 +223,7 @@ impl {{classname}} {
 {{/vendorExtensions.rust.multipleConsumes}}
         stream_options: Option<&StreamOptions>,
     ) -> Result<{{{returnType}}}, crate::Error> {
-        self.{{operationId}}_invoke({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
+        self.{{vendorExtensions.op.helperName}}_invoke({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
 {{#vendorExtensions.rust.multipleConsumes}}
             request_content_type,
@@ -357,7 +357,7 @@ impl {{classname}} {
 {{#vendorExtensions.rust.singleConsumes}}
          * and this operation declares no alternative to select. */
 {{/vendorExtensions.rust.singleConsumes}}
-        self.{{operationId}}_invoke({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
+        self.{{vendorExtensions.op.helperName}}_invoke({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
 {{#vendorExtensions.rust.multipleConsumes}}
             request_content_type,
@@ -379,7 +379,7 @@ impl {{classname}} {
     /// Content-Type the caller chose, if any, is checked here; without one the
     /// first declared content-type (or `application/octet-stream` for a
     /// media range) is sent.
-    async fn {{operationId}}_invoke(
+    async fn {{vendorExtensions.op.helperName}}_invoke(
         &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
         request_content_type: Option<&str>,
@@ -1227,7 +1227,7 @@ impl {{classname}} {
                 let request_content_type = request_content_type.clone();
 {{/vendorExtensions.rust.multipleConsumes}}
 {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.pageOptionsLine}}}{{/vendorExtensions.decided.opSignatureArgs}}                Box::pin(async move {
-                    api.{{operationId}}_invoke({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardPage}}}{{/vendorExtensions.decided.opSignatureArgs}}
+                    api.{{vendorExtensions.op.helperName}}_invoke({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardPage}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
 {{#vendorExtensions.rust.multipleConsumes}}
                         request_content_type.as_deref(),

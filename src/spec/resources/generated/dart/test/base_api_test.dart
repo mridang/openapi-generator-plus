@@ -22,7 +22,7 @@ import 'package:petstore_client/src/api/base_api.dart';
 import 'fake_clock.dart';
 import 'package:petstore_client/src/object_serializer.dart' show deserialize;
 import 'package:petstore_client/src/value_serializer.dart'
-    show AllowReservedValue, maybeAllowReserved;
+    show AllowReservedValue, EncodedPart, maybeAllowReserved;
 
 import 'testcontainers_helper.dart';
 
@@ -3163,7 +3163,11 @@ void main() {
           ),
           (
             {
-              'labels': const EncodedPart(['a', 'b'], 'application/json', {}),
+              'labels': const EncodedPart(
+                ['a', 'b'],
+                'application/json',
+                <String, String>{},
+              ),
             },
             'labels=%5B%22a%22%2C%22b%22%5D',
           ),
@@ -10231,7 +10235,7 @@ void main() {
             path: '/x',
             contentType: 'application/x-www-form-urlencoded',
             body: <String, Object?>{
-              'a': <String, Object?>{'b': 1},
+              'a': <String, Object?>{'b': double.nan},
             },
           );
         } catch (e) {

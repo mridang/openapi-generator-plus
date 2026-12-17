@@ -142,6 +142,9 @@ async fn petstore::api::StoreApi::delete_order_with_http_info(&self, i64, Option
 async fn petstore::api::StoreApi::export_order_lines_stream(&self, Option<&petstore::api::options::ExportOrderLinesOptions>, Option<&petstore::StreamOptions>) -> Result<petstore::JsonLinesStream<petstore::models::Order>, petstore::errors::Error>
 async fn petstore::api::StoreApi::export_orders_sequence_stream(&self, Option<&petstore::api::options::ExportOrdersSequenceOptions>, Option<&petstore::StreamOptions>) -> Result<petstore::JsonLinesStream<petstore::models::Order>, petstore::errors::Error>
 async fn petstore::api::StoreApi::export_orders_stream(&self, Option<&petstore::api::options::ExportOrdersOptions>, Option<&petstore::StreamOptions>) -> Result<petstore::JsonLinesStream<petstore::models::Order>, petstore::errors::Error>
+async fn petstore::api::StoreApi::follow_orders(&self, Option<&petstore::api::options::FollowOrdersOptions>) -> Result<petstore::models::Order, petstore::errors::Error>
+async fn petstore::api::StoreApi::follow_orders_stream(&self, Option<&petstore::api::options::FollowOrdersOptions>, Option<&petstore::StreamOptions>) -> Result<petstore::SseStream<petstore::models::Order>, petstore::errors::Error>
+async fn petstore::api::StoreApi::follow_orders_with_http_info(&self, Option<&petstore::api::options::FollowOrdersOptions>) -> Result<petstore::ApiResult<petstore::models::Order>, petstore::errors::Error>
 async fn petstore::api::StoreApi::get_audit_trail(&self, Option<&petstore::api::options::GetAuditTrailOptions>) -> Result<petstore::models::ApiResponse, petstore::errors::Error>
 async fn petstore::api::StoreApi::get_audit_trail_with_http_info(&self, Option<&petstore::api::options::GetAuditTrailOptions>) -> Result<petstore::ApiResult<petstore::models::ApiResponse>, petstore::errors::Error>
 async fn petstore::api::StoreApi::get_by_swatch(&self, petstore::models::Swatch, Option<&petstore::api::options::GetBySwatchOptions>) -> Result<petstore::models::Category, petstore::errors::Error>
@@ -421,6 +424,10 @@ field petstore::api::options::FindPetsByStatusOptions::raw_query: Option<String>
 field petstore::api::options::FindPetsByStatusOptions::report_date: Option<chrono::NaiveDate>
 field petstore::api::options::FindPetsByStatusOptions::status: Option<String>
 field petstore::api::options::FindPetsByStatusOptions::timeout: Option<Duration>
+field petstore::api::options::FollowOrdersOptions::headers: HashMap<String, String>
+field petstore::api::options::FollowOrdersOptions::max_retries: Option<u32>
+field petstore::api::options::FollowOrdersOptions::raw_query: Option<String>
+field petstore::api::options::FollowOrdersOptions::timeout: Option<Duration>
 field petstore::api::options::GetAdoptionOptions::headers: HashMap<String, String>
 field petstore::api::options::GetAdoptionOptions::max_fee: Option<f64>
 field petstore::api::options::GetAdoptionOptions::max_retries: Option<u32>
@@ -763,6 +770,8 @@ field petstore::api::options::SetPetAvatarThumbnailOptions::timeout: Option<Dura
 field petstore::api::options::SetPetPreferencesOptions::aliases: Option<Vec<String>>
 field petstore::api::options::SetPetPreferencesOptions::headers: HashMap<String, String>
 field petstore::api::options::SetPetPreferencesOptions::interval_days: Option<i32>
+field petstore::api::options::SetPetPreferencesOptions::labels: Option<Vec<String>>
+field petstore::api::options::SetPetPreferencesOptions::limits: Option<HashMap<String, i32>>
 field petstore::api::options::SetPetPreferencesOptions::max_retries: Option<u32>
 field petstore::api::options::SetPetPreferencesOptions::nickname: String
 field petstore::api::options::SetPetPreferencesOptions::note: Option<String>
@@ -1194,6 +1203,8 @@ field petstore::models::SetPetAvatarRequest::data: Vec<u8>
 field petstore::models::SetPetAvatarRequest::mime_type: String
 field petstore::models::SetPetPreferencesRequest::aliases: Option<Vec<String>>
 field petstore::models::SetPetPreferencesRequest::interval_days: Option<i32>
+field petstore::models::SetPetPreferencesRequest::labels: Option<Vec<String>>
+field petstore::models::SetPetPreferencesRequest::limits: Option<HashMap<String, i32>>
 field petstore::models::SetPetPreferencesRequest::nickname: String
 field petstore::models::SetPetPreferencesRequest::note: Option<String>
 field petstore::models::SetPetPreferencesRequest::ratio: Option<f64>
@@ -1667,6 +1678,9 @@ fn petstore::api::StoreApiTrait::delete_order_with_http_info(&self, i64, Option<
 fn petstore::api::StoreApiTrait::export_order_lines_stream(&self, Option<&petstore::api::options::ExportOrderLinesOptions>, Option<&petstore::StreamOptions>) -> impl Future<Output = Result<petstore::JsonLinesStream<petstore::models::Order>, petstore::errors::Error>>
 fn petstore::api::StoreApiTrait::export_orders_sequence_stream(&self, Option<&petstore::api::options::ExportOrdersSequenceOptions>, Option<&petstore::StreamOptions>) -> impl Future<Output = Result<petstore::JsonLinesStream<petstore::models::Order>, petstore::errors::Error>>
 fn petstore::api::StoreApiTrait::export_orders_stream(&self, Option<&petstore::api::options::ExportOrdersOptions>, Option<&petstore::StreamOptions>) -> impl Future<Output = Result<petstore::JsonLinesStream<petstore::models::Order>, petstore::errors::Error>>
+fn petstore::api::StoreApiTrait::follow_orders(&self, Option<&petstore::api::options::FollowOrdersOptions>) -> impl Future<Output = Result<petstore::models::Order, petstore::errors::Error>>
+fn petstore::api::StoreApiTrait::follow_orders_stream(&self, Option<&petstore::api::options::FollowOrdersOptions>, Option<&petstore::StreamOptions>) -> impl Future<Output = Result<petstore::SseStream<petstore::models::Order>, petstore::errors::Error>>
+fn petstore::api::StoreApiTrait::follow_orders_with_http_info(&self, Option<&petstore::api::options::FollowOrdersOptions>) -> impl Future<Output = Result<petstore::ApiResult<petstore::models::Order>, petstore::errors::Error>>
 fn petstore::api::StoreApiTrait::get_audit_trail(&self, Option<&petstore::api::options::GetAuditTrailOptions>) -> impl Future<Output = Result<petstore::models::ApiResponse, petstore::errors::Error>>
 fn petstore::api::StoreApiTrait::get_audit_trail_with_http_info(&self, Option<&petstore::api::options::GetAuditTrailOptions>) -> impl Future<Output = Result<petstore::ApiResult<petstore::models::ApiResponse>, petstore::errors::Error>>
 fn petstore::api::StoreApiTrait::get_by_swatch(&self, petstore::models::Swatch, Option<&petstore::api::options::GetBySwatchOptions>) -> impl Future<Output = Result<petstore::models::Category, petstore::errors::Error>>
@@ -1844,6 +1858,11 @@ fn petstore::api::options::FindPetsByStatusOptions::raw_query(self, &str) -> Sel
 fn petstore::api::options::FindPetsByStatusOptions::report_date(self, chrono::NaiveDate) -> Self
 fn petstore::api::options::FindPetsByStatusOptions::status(self, String) -> Self
 fn petstore::api::options::FindPetsByStatusOptions::timeout(self, Duration) -> Self
+fn petstore::api::options::FollowOrdersOptions::header(self, &str, &str) -> Self
+fn petstore::api::options::FollowOrdersOptions::max_retries(self, u32) -> Self
+fn petstore::api::options::FollowOrdersOptions::new() -> Self
+fn petstore::api::options::FollowOrdersOptions::raw_query(self, &str) -> Self
+fn petstore::api::options::FollowOrdersOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::GetAdoptionOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::GetAdoptionOptions::max_fee(self, f64) -> Self
 fn petstore::api::options::GetAdoptionOptions::max_retries(self, u32) -> Self
@@ -2258,6 +2277,8 @@ fn petstore::api::options::SetPetAvatarThumbnailOptions::timeout(self, Duration)
 fn petstore::api::options::SetPetPreferencesOptions::aliases(self, Vec<String>) -> Self
 fn petstore::api::options::SetPetPreferencesOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::SetPetPreferencesOptions::interval_days(self, i32) -> Self
+fn petstore::api::options::SetPetPreferencesOptions::labels(self, Vec<String>) -> Self
+fn petstore::api::options::SetPetPreferencesOptions::limits(self, HashMap<String, i32>) -> Self
 fn petstore::api::options::SetPetPreferencesOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::SetPetPreferencesOptions::new(String) -> Self
 fn petstore::api::options::SetPetPreferencesOptions::note(self, String) -> Self
@@ -2959,6 +2980,8 @@ fn petstore::models::SetPetAvatarRequest::with_mime_type(self, String) -> Self
 fn petstore::models::SetPetPreferencesRequest::new(String) -> Self
 fn petstore::models::SetPetPreferencesRequest::with_aliases(self, Vec<String>) -> Self
 fn petstore::models::SetPetPreferencesRequest::with_interval_days(self, i32) -> Self
+fn petstore::models::SetPetPreferencesRequest::with_labels(self, Vec<String>) -> Self
+fn petstore::models::SetPetPreferencesRequest::with_limits(self, HashMap<String, i32>) -> Self
 fn petstore::models::SetPetPreferencesRequest::with_nickname(self, String) -> Self
 fn petstore::models::SetPetPreferencesRequest::with_note(self, String) -> Self
 fn petstore::models::SetPetPreferencesRequest::with_ratio(self, f64) -> Self
@@ -3176,6 +3199,7 @@ impl Clone for petstore::api::options::ExportOrdersOptions
 impl Clone for petstore::api::options::ExportOrdersSequenceOptions
 impl Clone for petstore::api::options::FindPetsBornOnOptions
 impl Clone for petstore::api::options::FindPetsByStatusOptions
+impl Clone for petstore::api::options::FollowOrdersOptions
 impl Clone for petstore::api::options::GetAdoptionOptions
 impl Clone for petstore::api::options::GetAuditTrailOptions
 impl Clone for petstore::api::options::GetBySwatchOptions
@@ -3587,6 +3611,7 @@ impl Debug for petstore::api::options::ExportOrdersOptions
 impl Debug for petstore::api::options::ExportOrdersSequenceOptions
 impl Debug for petstore::api::options::FindPetsBornOnOptions
 impl Debug for petstore::api::options::FindPetsByStatusOptions
+impl Debug for petstore::api::options::FollowOrdersOptions
 impl Debug for petstore::api::options::GetAdoptionOptions
 impl Debug for petstore::api::options::GetAuditTrailOptions
 impl Debug for petstore::api::options::GetBySwatchOptions
@@ -4011,6 +4036,7 @@ impl Default for petstore::api::options::ExportOrdersOptions
 impl Default for petstore::api::options::ExportOrdersSequenceOptions
 impl Default for petstore::api::options::FindPetsBornOnOptions
 impl Default for petstore::api::options::FindPetsByStatusOptions
+impl Default for petstore::api::options::FollowOrdersOptions
 impl Default for petstore::api::options::GetAdoptionOptions
 impl Default for petstore::api::options::GetAuditTrailOptions
 impl Default for petstore::api::options::GetBySwatchOptions
@@ -6098,6 +6124,7 @@ struct petstore::api::options::ExportOrdersOptions
 struct petstore::api::options::ExportOrdersSequenceOptions
 struct petstore::api::options::FindPetsBornOnOptions
 struct petstore::api::options::FindPetsByStatusOptions
+struct petstore::api::options::FollowOrdersOptions
 struct petstore::api::options::GetAdoptionOptions
 struct petstore::api::options::GetAuditTrailOptions
 struct petstore::api::options::GetBySwatchOptions

@@ -2400,7 +2400,7 @@ test('finish is called when the request body cannot be encoded and nothing is se
         '/things',
         'POST',
         '/things',
-        body: ['nested' => ['not' => 'scalar']],
+        body: ['nested' => ['not' => NAN]],
         contentType: 'application/x-www-form-urlencoded'
     ))->toThrow(SerializationException::class);
 

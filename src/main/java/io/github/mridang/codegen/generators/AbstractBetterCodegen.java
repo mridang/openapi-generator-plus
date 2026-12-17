@@ -5699,6 +5699,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         d.put("streamEventIsText", stream.eventIsText());
         d.put("hasStreamRequestBody", stream.requestBody());
         d.put("streamMethodName", streamMethodName(stream));
+        // A stream method of a mixed operation shares the operation id of its buffered method, so the private
+        // members a template names after the id take this name instead.
+        d.put("helperName", streamTwinPlains.containsKey(op) ? streamMethodName(stream) : op.operationId);
         d.put("streamsBinary", stream.binary());
         d.put("streamsSse", stream.sse());
         d.put("streamsJsonLines", stream.jsonLines());

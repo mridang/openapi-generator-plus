@@ -5529,6 +5529,8 @@ class TestCallHook:
     ) -> None:
         server = scripted(_OK)
         hook = _RecordingHook()
+        cyclic: dict[str, Any] = {}
+        cyclic["self"] = cyclic
 
         with pytest.raises(SerializationException) as exc_info:
             await _hook_api(server, hook).call_result(
@@ -5536,7 +5538,7 @@ class TestCallHook:
                 "/x",
                 {},
                 {},
-                {"a": {"b": 1}},
+                {"a": cyclic},
                 ["application/json"],
                 "application/x-www-form-urlencoded",
                 None,

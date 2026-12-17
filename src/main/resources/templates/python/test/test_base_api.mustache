@@ -3591,10 +3591,12 @@ class TestCallHook:
     async def test_finish_is_called_when_the_request_body_cannot_be_encoded_and_nothing_is_sent(self, scripted: Any) -> None:
         server = scripted(_OK)
         hook = _RecordingHook()
+        cyclic: dict[str, Any] = {}
+        cyclic['self'] = cyclic
 
         with pytest.raises(SerializationException) as exc_info:
             await _hook_api(server, hook).call_result(
-                'POST', '/x', {}, {}, {'a': {'b': 1}}, ['application/json'],
+                'POST', '/x', {}, {}, {'a': cyclic}, ['application/json'],
                 'application/x-www-form-urlencoded', None,
             )
 

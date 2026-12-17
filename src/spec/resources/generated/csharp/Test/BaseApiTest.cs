@@ -918,7 +918,7 @@ public class BaseApiTest
         var client = new ScriptedApiClient(200);
         var body = new Dictionary<string, object>
         {
-            ["a"] = new Dictionary<string, object> { ["lat"] = 1.5 },
+            ["a"] = new Dictionary<string, object> { ["lat"] = double.NaN },
         };
 
         var thrown = await Assert.ThrowsAsync<SerializationException>(() =>

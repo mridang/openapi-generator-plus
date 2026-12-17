@@ -868,7 +868,7 @@ impl StoreApi {
 
         stream_options: Option<&StreamOptions>,
     ) -> Result<SseStream<Order>, crate::Error> {
-        self.follow_orders_invoke(options, None, stream_options)
+        self.follow_orders_stream_invoke(options, None, stream_options)
             .await
             .map_err(crate::Error::from)
     }
@@ -877,7 +877,7 @@ impl StoreApi {
     /// Content-Type the caller chose, if any, is checked here; without one the
     /// first declared content-type (or `application/octet-stream` for a
     /// media range) is sent.
-    async fn follow_orders_invoke(
+    async fn follow_orders_stream_invoke(
         &self,
         options: Option<&FollowOrdersOptions>,
 

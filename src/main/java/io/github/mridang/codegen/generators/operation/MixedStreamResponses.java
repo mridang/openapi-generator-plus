@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.operation;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.media.Content;
@@ -60,11 +61,13 @@ public final class MixedStreamResponses {
     }
 
     /** The operation the buffered method is built from. */
+    @SuppressFBWarnings(value = "EI_EXPOSE_REP", justification = "a fresh copy made by this class, handed to the one caller")
     public Operation buffered() {
         return buffered;
     }
 
     /** The operation the stream method is built from. */
+    @SuppressFBWarnings(value = "EI_EXPOSE_REP", justification = "a fresh copy made by this class, handed to the one caller")
     public Operation streamed() {
         return streamed;
     }

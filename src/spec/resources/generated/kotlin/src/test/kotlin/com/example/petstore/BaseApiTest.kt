@@ -772,7 +772,7 @@ class BaseApiTest {
                 TestableApiWithClient(client, "http://localhost").call(
                     "POST",
                     "/test/echo",
-                    body = linkedMapOf<String, Any?>("nested" to mapOf("a" to 1)),
+                    body = linkedMapOf<String, Any?>("nested" to mapOf("a" to Double.NaN)),
                     contentType = "application/x-www-form-urlencoded",
                 )
             }
@@ -3946,7 +3946,7 @@ class BaseApiTest {
                 assertThrows(SerializationException::class.java) {
                     runBlocking {
                         HookedApi(client, hook).call(
-                            body = mapOf("field" to mapOf("nested" to "x")),
+                            body = mapOf("field" to mapOf("nested" to Double.NaN)),
                             contentType = "application/x-www-form-urlencoded",
                         )
                     }

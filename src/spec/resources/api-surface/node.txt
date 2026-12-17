@@ -2330,6 +2330,8 @@ SetPetAvatarRequest.static readonly __uuidFields: ReadonlySet<string>
 SetPetAvatarRequest.with(patch: Partial<SetPetAvatarRequest>): SetPetAvatarRequest
 SetPetPreferencesOptions.readonly aliases?: string[] | undefined
 SetPetPreferencesOptions.readonly intervalDays?: number | undefined
+SetPetPreferencesOptions.readonly labels?: string[] | undefined
+SetPetPreferencesOptions.readonly limits?: { [key: string]: number; } | undefined
 SetPetPreferencesOptions.readonly nickname: string
 SetPetPreferencesOptions.readonly note?: string | undefined
 SetPetPreferencesOptions.readonly ratio?: number | undefined
@@ -2345,6 +2347,8 @@ SetPetPreferencesRequest.equals(other: unknown): boolean
 SetPetPreferencesRequest.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
 SetPetPreferencesRequest.readonly aliases?: string[] | undefined
 SetPetPreferencesRequest.readonly intervalDays?: number | undefined
+SetPetPreferencesRequest.readonly labels?: string[] | undefined
+SetPetPreferencesRequest.readonly limits?: { [key: string]: number; } | undefined
 SetPetPreferencesRequest.readonly nickname: string
 SetPetPreferencesRequest.readonly note?: string | undefined
 SetPetPreferencesRequest.readonly ratio?: number | undefined
@@ -2551,6 +2555,9 @@ StoreApi.deleteOrderWithHttpInfo(orderId: bigint, requestOptions?: RequestOption
 StoreApi.exportOrderLinesStream(streamOptions?: StreamOptions): Promise<JsonLinesStream<Order>>
 StoreApi.exportOrdersSequenceStream(streamOptions?: StreamOptions): Promise<JsonLinesStream<Order>>
 StoreApi.exportOrdersStream(streamOptions?: StreamOptions): Promise<JsonLinesStream<Order>>
+StoreApi.followOrders(requestOptions?: RequestOptions): Promise<Order>
+StoreApi.followOrdersStream(streamOptions?: StreamOptions): Promise<SseStream<Order>>
+StoreApi.followOrdersWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<Order>>
 StoreApi.getAuditTrail(requestOptions?: RequestOptions): Promise<ApiResponse>
 StoreApi.getAuditTrailWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
 StoreApi.getBySwatch(pathSwatch: Swatch, options?: GetBySwatchOptions, requestOptions?: RequestOptions): Promise<Category>
@@ -2641,6 +2648,9 @@ StoreApiInterface.deleteOrderWithHttpInfo(orderId: bigint, requestOptions?: Requ
 StoreApiInterface.exportOrderLinesStream(streamOptions?: StreamOptions): Promise<JsonLinesStream<Order>>
 StoreApiInterface.exportOrdersSequenceStream(streamOptions?: StreamOptions): Promise<JsonLinesStream<Order>>
 StoreApiInterface.exportOrdersStream(streamOptions?: StreamOptions): Promise<JsonLinesStream<Order>>
+StoreApiInterface.followOrders(requestOptions?: RequestOptions): Promise<Order>
+StoreApiInterface.followOrdersStream(streamOptions?: StreamOptions): Promise<SseStream<Order>>
+StoreApiInterface.followOrdersWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<Order>>
 StoreApiInterface.getAuditTrail(requestOptions?: RequestOptions): Promise<ApiResponse>
 StoreApiInterface.getAuditTrailWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
 StoreApiInterface.getBySwatch(pathSwatch: Swatch, options?: GetBySwatchOptions, requestOptions?: RequestOptions): Promise<Category>

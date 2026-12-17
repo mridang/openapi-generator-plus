@@ -2576,7 +2576,7 @@ describe('BaseApi call hook', () => {
     const { hook, seen } = recording();
 
     const error = await hooked({ ...client, clock: new FakeClock() }, hook)
-      .callForResult('POST', '/items', {}, {}, { nested: { a: 1 } }, ['application/json'], 'application/x-www-form-urlencoded', null)
+      .callForResult('POST', '/items', {}, {}, { nested: { a: Number.NaN } }, ['application/json'], 'application/x-www-form-urlencoded', null)
       .catch((e: unknown) => e);
 
     expect(error).toBeInstanceOf(SerializationException);

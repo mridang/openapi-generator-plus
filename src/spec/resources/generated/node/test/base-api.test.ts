@@ -4020,7 +4020,7 @@ describe("BaseApi call hook", () => {
         "/items",
         {},
         {},
-        { nested: { a: 1 } },
+        { nested: { a: Number.NaN } },
         ["application/json"],
         "application/x-www-form-urlencoded",
         null,
