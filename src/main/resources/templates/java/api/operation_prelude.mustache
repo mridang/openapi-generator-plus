@@ -107,7 +107,7 @@
                     "{{{vendorExtensions.wireLiteral}}}", {{#vendorExtensions.decided.queryContent}}objectSerializer.serialize(options.{{vendorExtensions.decided.getterName}}()){{/vendorExtensions.decided.queryContent}}{{^vendorExtensions.decided.queryContent}}(String) ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}(), "header", "{{{dataType}}}", null, "{{style}}", {{isExplode}}){{/vendorExtensions.decided.queryContent}});
         }
 {{/headerParams}}
-{{#hasCookieParams}}
+{{#vendorExtensions.decided.opCookieValues}}
         java.util.StringJoiner cookieJoiner = new java.util.StringJoiner("; ");
 {{#cookieParams}}
 {{#vendorExtensions.decided.cookieStyle}}
@@ -145,8 +145,8 @@
         if (cookieJoiner.length() > 0) {
             headerParams.put("Cookie", cookieJoiner.toString());
         }
-{{/hasCookieParams}}
-{{#hasFormParams}}
+{{/vendorExtensions.decided.opCookieValues}}
+{{#vendorExtensions.decided.opFormFields}}
         Map<String, Object> formBody = new LinkedHashMap<>();
 {{#formParams}}
 {{#required}}
@@ -169,7 +169,7 @@
 {{/required}}
 {{/formParams}}
 
-{{/hasFormParams}}
+{{/vendorExtensions.decided.opFormFields}}
 {{#vendorExtensions.decidedCall.callContentTypeChoice}}
         /* This operation declares more than one request content-type. The
          * optional {@code requestContentType} selector lets the caller pick

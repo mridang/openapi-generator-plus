@@ -200,7 +200,7 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
                 path,
                 queryParams,
                 headerParams,
-                {{#hasFormParams}}formBody{{/hasFormParams}}{{^hasFormParams}}{{#vendorExtensions.decidedCall.callBody}}{{paramName}}{{/vendorExtensions.decidedCall.callBody}}{{^vendorExtensions.decidedCall.callBody}}null{{/vendorExtensions.decidedCall.callBody}}{{/hasFormParams}},
+                {{#vendorExtensions.decided.opFormFields}}formBody{{/vendorExtensions.decided.opFormFields}}{{^vendorExtensions.decided.opFormFields}}{{#vendorExtensions.decidedCall.callBody}}{{paramName}}{{/vendorExtensions.decidedCall.callBody}}{{^vendorExtensions.decidedCall.callBody}}null{{/vendorExtensions.decidedCall.callBody}}{{/vendorExtensions.decided.opFormFields}},
                 new String[] { {{#produces}}"{{{mediaType}}}"{{^-last}}, {{/-last}}{{/produces}}},
                 {{#vendorExtensions.decidedCall.callContentTypeChoice}}effectiveRequestContentType{{/vendorExtensions.decidedCall.callContentTypeChoice}}{{^vendorExtensions.decidedCall.callContentTypeChoice}}"{{vendorExtensions.op.effectiveConsumes}}"{{/vendorExtensions.decidedCall.callContentTypeChoice}},
                 {{#vendorExtensions.decidedCall.callAnonymous}}NO_AUTH{{/vendorExtensions.decidedCall.callAnonymous}}{{^vendorExtensions.decidedCall.callAnonymous}}{{#vendorExtensions.decidedCall.callNamesSchemes}}{{#vendorExtensions.decidedCall.callCombinesSchemes}}resolveRequirementAuth({{#vendorExtensions.decidedCall.callSecurityAlternatives}}new String[] { {{#schemeIds}}"{{#lambda.javaString}}{{{schemeId}}}{{/lambda.javaString}}"{{^-last}}, {{/-last}}{{/schemeIds}} }{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSecurityAlternatives}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{^vendorExtensions.decidedCall.callCombinesSchemes}}resolveSchemeAuth({{#vendorExtensions.decidedCall.callSchemeOrder}}"{{#lambda.javaString}}{{{schemeId}}}{{/lambda.javaString}}"{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSchemeOrder}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{/vendorExtensions.decidedCall.callNamesSchemes}}{{^vendorExtensions.decidedCall.callNamesSchemes}}null{{/vendorExtensions.decidedCall.callNamesSchemes}}{{/vendorExtensions.decidedCall.callAnonymous}},
@@ -235,20 +235,20 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
 
 {{#servers}}{{#-first}}
 {{>api/operation_doc_noserver}}
-{{#isDeprecated}}
+{{#vendorExtensions.decidedCall.callDeprecated}}
     @Deprecated
-{{/isDeprecated}}
+{{/vendorExtensions.decidedCall.callDeprecated}}
     @Override
-    public {{#returnType}}{{{returnType}}} {{/returnType}}{{^returnType}}void {{/returnType}}{{operationId}}({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{#nullable}}@Nullable {{/nullable}}{{{dataType}}} {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}}) {
-        {{#returnType}}return {{operationId}}({{#vendorExtensions.op.callArgsNullServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.callArgsNullServer}});{{/returnType}}{{^returnType}}{{operationId}}({{#vendorExtensions.op.callArgsNullServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.callArgsNullServer}});{{/returnType}}
+    public {{{vendorExtensions.decidedCall.callReturnOrVoid}}} {{operationId}}({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{#nullable}}@Nullable {{/nullable}}{{{dataType}}} {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}}) {
+        {{#vendorExtensions.decidedCall.callReturns}}return {{operationId}}({{#vendorExtensions.op.callArgsNullServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.callArgsNullServer}});{{/vendorExtensions.decidedCall.callReturns}}{{^vendorExtensions.decidedCall.callReturns}}{{operationId}}({{#vendorExtensions.op.callArgsNullServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.callArgsNullServer}});{{/vendorExtensions.decidedCall.callReturns}}
     }
 
 {{>api/operation_doc_result_noserver}}
-{{#isDeprecated}}
+{{#vendorExtensions.decidedCall.callDeprecated}}
     @Deprecated
-{{/isDeprecated}}
+{{/vendorExtensions.decidedCall.callDeprecated}}
     @Override
-    public ApiResult<{{{returnType}}}{{^returnType}}Void{{/returnType}}> {{operationId}}WithHttpInfo({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{#nullable}}@Nullable {{/nullable}}{{{dataType}}} {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}}) {
+    public ApiResult<{{{vendorExtensions.decidedCall.callReturnOrBoxedVoid}}}> {{operationId}}WithHttpInfo({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{#nullable}}@Nullable {{/nullable}}{{{dataType}}} {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}}) {
         return {{operationId}}WithHttpInfo({{#vendorExtensions.op.callArgsNullServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.callArgsNullServer}});
     }
 {{/-first}}{{/servers}}
@@ -466,7 +466,7 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
                 path,
                 queryParams,
                 headerParams,
-                {{#hasFormParams}}formBody{{/hasFormParams}}{{^hasFormParams}}{{#vendorExtensions.decidedCall.callBody}}{{paramName}}{{/vendorExtensions.decidedCall.callBody}}{{^vendorExtensions.decidedCall.callBody}}null{{/vendorExtensions.decidedCall.callBody}}{{/hasFormParams}},
+                {{#vendorExtensions.decided.opFormFields}}formBody{{/vendorExtensions.decided.opFormFields}}{{^vendorExtensions.decided.opFormFields}}{{#vendorExtensions.decidedCall.callBody}}{{paramName}}{{/vendorExtensions.decidedCall.callBody}}{{^vendorExtensions.decidedCall.callBody}}null{{/vendorExtensions.decidedCall.callBody}}{{/vendorExtensions.decided.opFormFields}},
                 new String[] { {{#produces}}"{{{mediaType}}}"{{^-last}}, {{/-last}}{{/produces}}},
                 {{#vendorExtensions.decidedCall.callContentTypeChoice}}effectiveRequestContentType{{/vendorExtensions.decidedCall.callContentTypeChoice}}{{^vendorExtensions.decidedCall.callContentTypeChoice}}"{{vendorExtensions.op.effectiveConsumes}}"{{/vendorExtensions.decidedCall.callContentTypeChoice}},
 {{^vendorExtensions.decidedCall.callStreamsBinary}}

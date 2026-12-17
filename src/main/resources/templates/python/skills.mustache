@@ -312,11 +312,11 @@ from {{packageName}}.errors import (
     ApiException,
     {{errorPrefix}}Exception,
 )
-{{#bodyParam}}
-{{#isModel}}
+{{#vendorExtensions.decidedCall.callBody}}
+{{#vendorExtensions.decided.paramModel}}
 from {{packageName}}.models import {{{dataType}}}
-{{/isModel}}
-{{/bodyParam}}
+{{/vendorExtensions.decided.paramModel}}
+{{/vendorExtensions.decidedCall.callBody}}
 
 
 async def {{operationId}}_or_report(client: {{clientClassName}}{{#vendorExtensions.decidedCall.callSignature}}{{#argPath}}, {{paramName}}: {{{dataType}}}{{/argPath}}{{#argBody}}, {{paramName}}: {{#nullable}}Optional[{{/nullable}}{{{dataType}}}{{#nullable}}]{{/nullable}}{{/argBody}}{{/vendorExtensions.decidedCall.callSignature}}{{#vendorExtensions.decidedCall.callOptionsRequired}}{{#vendorExtensions.decidedCall.callSignature}}{{#argOptions}}, {{paramName}}: {{{dataType}}}{{/argOptions}}{{/vendorExtensions.decidedCall.callSignature}}{{/vendorExtensions.decidedCall.callOptionsRequired}}{{^vendorExtensions.decidedCall.callOptionsRequired}}{{#vendorExtensions.decidedCall.callSignature}}{{#argOptions}}, {{paramName}}: Optional[{{{dataType}}}] = None{{/argOptions}}{{/vendorExtensions.decidedCall.callSignature}}{{/vendorExtensions.decidedCall.callOptionsRequired}}) -> None:

@@ -132,9 +132,9 @@ import (
 	"{{packageName}}/pkg"
 {{#decided.clientBinaryStreamOperation}}
 {{#vendorExtensions.decided.opBodyParameter}}
-{{#isModel}}
+{{#vendorExtensions.decided.paramModel}}
 	"{{packageName}}/pkg/models"
-{{/isModel}}
+{{/vendorExtensions.decided.paramModel}}
 {{/vendorExtensions.decided.opBodyParameter}}
 {{#vendorExtensions.decided.opSignatureArgs}}
 {{#decidedSlot.slotOptions}}
@@ -143,7 +143,7 @@ import (
 {{/vendorExtensions.decided.opSignatureArgs}}
 )
 
-func saveTo(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.decided.opSignatureArgs}}, {{#decidedSlot.slotPath}}{{paramName}} {{{dataType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{#bodyParam}}{{#isModel}}models.{{/isModel}}{{/bodyParam}}{{{dataType}}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}options *opts.{{{dataType}}}{{/decidedSlot.slotOptions}}{{#decidedSlot.slotServer}}server {{packageName}}.{{{dataType}}}{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}, target string) error {
+func saveTo(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.decided.opSignatureArgs}}, {{#decidedSlot.slotPath}}{{paramName}} {{{dataType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{#vendorExtensions.decidedCall.callBody}}{{#vendorExtensions.decided.paramModel}}models.{{/vendorExtensions.decided.paramModel}}{{/vendorExtensions.decidedCall.callBody}}{{{dataType}}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}options *opts.{{{dataType}}}{{/decidedSlot.slotOptions}}{{#decidedSlot.slotServer}}server {{packageName}}.{{{dataType}}}{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}, target string) error {
 	stream, err := client.{{#decided.clientBinaryStreamGroup}}{{baseName}}{{/decided.clientBinaryStreamGroup}}.{{operationId}}(ctx{{#vendorExtensions.decided.opSignatureArgs}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgs}})
 	if err != nil {
 		return err
@@ -177,9 +177,9 @@ import (
 	"{{packageName}}/pkg"
 {{#decided.clientJsonLinesStreamOperation}}
 {{#vendorExtensions.decided.opBodyParameter}}
-{{#isModel}}
+{{#vendorExtensions.decided.paramModel}}
 	"{{packageName}}/pkg/models"
-{{/isModel}}
+{{/vendorExtensions.decided.paramModel}}
 {{/vendorExtensions.decided.opBodyParameter}}
 {{#vendorExtensions.decided.opSignatureArgs}}
 {{#decidedSlot.slotOptions}}
@@ -188,7 +188,7 @@ import (
 {{/vendorExtensions.decided.opSignatureArgs}}
 )
 
-func readItems(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.decided.opSignatureArgs}}, {{#decidedSlot.slotPath}}{{paramName}} {{{dataType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{#bodyParam}}{{#isModel}}models.{{/isModel}}{{/bodyParam}}{{{dataType}}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}options *opts.{{{dataType}}}{{/decidedSlot.slotOptions}}{{#decidedSlot.slotServer}}server {{packageName}}.{{{dataType}}}{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}) error {
+func readItems(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.decided.opSignatureArgs}}, {{#decidedSlot.slotPath}}{{paramName}} {{{dataType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{#vendorExtensions.decidedCall.callBody}}{{#vendorExtensions.decided.paramModel}}models.{{/vendorExtensions.decided.paramModel}}{{/vendorExtensions.decidedCall.callBody}}{{{dataType}}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}options *opts.{{{dataType}}}{{/decidedSlot.slotOptions}}{{#decidedSlot.slotServer}}server {{packageName}}.{{{dataType}}}{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}) error {
 	feed, err := client.{{#decided.clientJsonLinesStreamGroup}}{{baseName}}{{/decided.clientJsonLinesStreamGroup}}.{{vendorExtensions.op.streamMethodName}}(ctx{{#vendorExtensions.decided.opSignatureArgs}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgs}})
 	if err != nil {
 		return err
@@ -215,9 +215,9 @@ import (
 	"{{packageName}}/pkg"
 {{#decided.clientSseStreamOperation}}
 {{#vendorExtensions.decided.opBodyParameter}}
-{{#isModel}}
+{{#vendorExtensions.decided.paramModel}}
 	"{{packageName}}/pkg/models"
-{{/isModel}}
+{{/vendorExtensions.decided.paramModel}}
 {{/vendorExtensions.decided.opBodyParameter}}
 {{#vendorExtensions.decided.opSignatureArgs}}
 {{#decidedSlot.slotOptions}}
@@ -226,7 +226,7 @@ import (
 {{/vendorExtensions.decided.opSignatureArgs}}
 )
 
-func readEvents(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.decided.opSignatureArgs}}, {{#decidedSlot.slotPath}}{{paramName}} {{{dataType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{#bodyParam}}{{#isModel}}models.{{/isModel}}{{/bodyParam}}{{{dataType}}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}options *opts.{{{dataType}}}{{/decidedSlot.slotOptions}}{{#decidedSlot.slotServer}}server {{packageName}}.{{{dataType}}}{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}) error {
+func readEvents(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.decided.opSignatureArgs}}, {{#decidedSlot.slotPath}}{{paramName}} {{{dataType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{#vendorExtensions.decidedCall.callBody}}{{#vendorExtensions.decided.paramModel}}models.{{/vendorExtensions.decided.paramModel}}{{/vendorExtensions.decidedCall.callBody}}{{{dataType}}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}options *opts.{{{dataType}}}{{/decidedSlot.slotOptions}}{{#decidedSlot.slotServer}}server {{packageName}}.{{{dataType}}}{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}) error {
 	feed, err := client.{{#decided.clientSseStreamGroup}}{{baseName}}{{/decided.clientSseStreamGroup}}.{{vendorExtensions.op.streamMethodName}}(ctx{{#vendorExtensions.decided.opSignatureArgs}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgs}})
 	if err != nil {
 		return err

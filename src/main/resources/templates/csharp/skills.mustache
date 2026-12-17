@@ -230,11 +230,11 @@ Every error the SDK raises derives from `{{errorPrefix}}Exception`, so one `catc
 
 {{#apiInfo}}{{#apis}}{{#-first}}{{#operations}}{{#operation}}{{#-first}}```csharp file
 using {{packageName}}.Errors;
-{{#bodyParam}}
-{{#isModel}}
+{{#vendorExtensions.decidedCall.callBody}}
+{{#vendorExtensions.decided.paramModel}}
 using {{packageName}}.Models;
-{{/isModel}}
-{{/bodyParam}}
+{{/vendorExtensions.decided.paramModel}}
+{{/vendorExtensions.decidedCall.callBody}}
 {{#vendorExtensions.decidedCall.callSignatureNoServer}}
 {{#argOptions}}
 using {{packageName}}.Api.Options;
@@ -339,11 +339,11 @@ An operation whose success response is binary (an octet stream, an image, `type:
 ```csharp file
 using {{packageName}};
 {{#decided.clientBinaryStreamOperation}}
-{{#bodyParam}}
-{{#isModel}}
+{{#vendorExtensions.decidedCall.callBody}}
+{{#vendorExtensions.decided.paramModel}}
 using {{packageName}}.Models;
-{{/isModel}}
-{{/bodyParam}}
+{{/vendorExtensions.decided.paramModel}}
+{{/vendorExtensions.decidedCall.callBody}}
 {{#vendorExtensions.decidedCall.callSignatureNoServer}}
 {{#argOptions}}
 using {{packageName}}.Api.Options;
@@ -378,11 +378,11 @@ using {{packageName}};
 using {{packageName}}.Models;
 {{/vendorExtensions.decidedCall.callStreamTyped}}
 {{^vendorExtensions.decidedCall.callStreamTyped}}
-{{#bodyParam}}
-{{#isModel}}
+{{#vendorExtensions.decidedCall.callBody}}
+{{#vendorExtensions.decided.paramModel}}
 using {{packageName}}.Models;
-{{/isModel}}
-{{/bodyParam}}
+{{/vendorExtensions.decided.paramModel}}
+{{/vendorExtensions.decidedCall.callBody}}
 {{/vendorExtensions.decidedCall.callStreamTyped}}
 {{#vendorExtensions.decidedCall.callSignatureNoServer}}
 {{#argOptions}}
@@ -413,11 +413,11 @@ using {{packageName}};
 using {{packageName}}.Models;
 {{/vendorExtensions.decidedCall.callStreamTyped}}
 {{^vendorExtensions.decidedCall.callStreamTyped}}
-{{#bodyParam}}
-{{#isModel}}
+{{#vendorExtensions.decidedCall.callBody}}
+{{#vendorExtensions.decided.paramModel}}
 using {{packageName}}.Models;
-{{/isModel}}
-{{/bodyParam}}
+{{/vendorExtensions.decided.paramModel}}
+{{/vendorExtensions.decidedCall.callBody}}
 {{/vendorExtensions.decidedCall.callStreamTyped}}
 {{#vendorExtensions.decidedCall.callSignatureNoServer}}
 {{#argOptions}}

@@ -145,11 +145,11 @@ An operation whose success response is binary (an octet stream, an image, `type:
 import {{invokerPackage}}.ByteStream;
 import {{invokerPackage}}.{{clientClassName}};
 {{#decided.clientBinaryStreamOperation}}
-{{#bodyParam}}
-{{#isModel}}
+{{#vendorExtensions.decidedCall.callBody}}
+{{#vendorExtensions.decided.paramModel}}
 import {{modelPackage}}.{{{dataType}}};
-{{/isModel}}
-{{/bodyParam}}
+{{/vendorExtensions.decided.paramModel}}
+{{/vendorExtensions.decidedCall.callBody}}
 {{#vendorExtensions.decidedCall.callSignatureNoServer}}
 {{#argOptions}}
 import {{apiPackage}}.options.{{{dataType}}};
@@ -187,11 +187,11 @@ import {{invokerPackage}}.{{clientClassName}};
 {{#vendorExtensions.decidedCall.callStreamTyped}}
 import {{modelPackage}}.{{{vendorExtensions.op.streamItem}}};
 {{/vendorExtensions.decidedCall.callStreamTyped}}
-{{#bodyParam}}
-{{#isModel}}
+{{#vendorExtensions.decidedCall.callBody}}
+{{#vendorExtensions.decided.paramModel}}
 import {{modelPackage}}.{{{dataType}}};
-{{/isModel}}
-{{/bodyParam}}
+{{/vendorExtensions.decided.paramModel}}
+{{/vendorExtensions.decidedCall.callBody}}
 {{#vendorExtensions.decidedCall.callSignatureNoServer}}
 {{#argOptions}}
 import {{apiPackage}}.options.{{{dataType}}};
@@ -219,11 +219,11 @@ import {{invokerPackage}}.{{clientClassName}};
 {{#vendorExtensions.decidedCall.callStreamTyped}}
 import {{modelPackage}}.{{{vendorExtensions.op.streamItem}}};
 {{/vendorExtensions.decidedCall.callStreamTyped}}
-{{#bodyParam}}
-{{#isModel}}
+{{#vendorExtensions.decidedCall.callBody}}
+{{#vendorExtensions.decided.paramModel}}
 import {{modelPackage}}.{{{dataType}}};
-{{/isModel}}
-{{/bodyParam}}
+{{/vendorExtensions.decided.paramModel}}
+{{/vendorExtensions.decidedCall.callBody}}
 {{#vendorExtensions.decidedCall.callSignatureNoServer}}
 {{#argOptions}}
 import {{apiPackage}}.options.{{{dataType}}};

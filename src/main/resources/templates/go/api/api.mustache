@@ -227,7 +227,7 @@ func (a *{{classname}}) {{vendorExtensions.op.streamMethodName}}(ctx context.Con
 	params := invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "{{#goStringLiteral}}{{#operationIdOriginal}}{{{.}}}{{/operationIdOriginal}}{{^operationIdOriginal}}{{{operationId}}}{{/operationIdOriginal}}{{/goStringLiteral}}",
+		operationID:  "{{#goStringLiteral}}{{{vendorExtensions.decidedCall.callSpecOperationId}}}{{/goStringLiteral}}",
 		urlTemplate:  "{{#goStringLiteral}}{{{path}}}{{/goStringLiteral}}",
 		call:         call,
 		order:        []string{ {{#queryParams}}"{{{vendorExtensions.wireLiteral}}}", {{/queryParams}}{{#formParams}}"{{{vendorExtensions.wireLiteral}}}", {{/formParams}}},
@@ -316,7 +316,7 @@ func (a *{{classname}}) {{operationId}}WithHTTPInfo(ctx context.Context, {{#vend
 	{{#vendorExtensions.decided.opStreamsBinary}}streamed, err := a.invokeApiForStream({{/vendorExtensions.decided.opStreamsBinary}}{{^vendorExtensions.decided.opStreamsBinary}}response, err := a.invokeApi({{/vendorExtensions.decided.opStreamsBinary}}invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "{{#goStringLiteral}}{{#operationIdOriginal}}{{{.}}}{{/operationIdOriginal}}{{^operationIdOriginal}}{{{operationId}}}{{/operationIdOriginal}}{{/goStringLiteral}}",
+		operationID:  "{{#goStringLiteral}}{{{vendorExtensions.decidedCall.callSpecOperationId}}}{{/goStringLiteral}}",
 		urlTemplate:  "{{#goStringLiteral}}{{{path}}}{{/goStringLiteral}}",
 		call:         call,
 		order:        []string{ {{#queryParams}}"{{{vendorExtensions.wireLiteral}}}", {{/queryParams}}{{#formParams}}"{{{vendorExtensions.wireLiteral}}}", {{/formParams}}},

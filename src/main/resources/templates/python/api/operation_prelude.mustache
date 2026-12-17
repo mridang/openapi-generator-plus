@@ -105,7 +105,7 @@
             header_params['{{{vendorExtensions.wireLiteral}}}'] = str(ValueSerializer.serialize_styled('{{{vendorExtensions.wireLiteral}}}', options.{{paramName}}, 'header', '{{dataType}}', None, '{{style}}', {{vendorExtensions.isExplodeStrCap}}))
 {{/vendorExtensions.decided.queryContent}}
 {{/headerParams}}
-{{#hasCookieParams}}
+{{#vendorExtensions.decided.opCookieValues}}
         cookie_parts = []
 {{#cookieParams}}
 {{#vendorExtensions.decided.cookieStyle}}
@@ -139,8 +139,8 @@
 {{/cookieParams}}
         if cookie_parts:
             header_params['Cookie'] = '; '.join(cookie_parts)
-{{/hasCookieParams}}
-{{#hasFormParams}}
+{{/vendorExtensions.decided.opCookieValues}}
+{{#vendorExtensions.decided.opFormFields}}
         body: Dict[str, Any] = {}
 {{#formParams}}
 {{#vendorExtensions.decided.valueFormStyled}}
@@ -159,10 +159,10 @@
 {{/required}}
 {{/vendorExtensions.decided.valueFormStyled}}
 {{/formParams}}
-{{/hasFormParams}}
-{{^hasFormParams}}
+{{/vendorExtensions.decided.opFormFields}}
+{{^vendorExtensions.decided.opFormFields}}
         body = {{#vendorExtensions.decidedCall.callBody}}{{paramName}}{{/vendorExtensions.decidedCall.callBody}}{{^vendorExtensions.decidedCall.callBody}}None{{/vendorExtensions.decidedCall.callBody}}
-{{/hasFormParams}}
+{{/vendorExtensions.decided.opFormFields}}
 {{#vendorExtensions.decidedCall.callContentTypeChoice}}
         # This operation declares more than one request content type. The
         # optional request_content_type selector overrides the Content-Type

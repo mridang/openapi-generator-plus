@@ -300,11 +300,11 @@ import {{invokerPackage}}.errors.ApiException;
 import {{invokerPackage}}.errors.ClientException;
 import {{invokerPackage}}.errors.NotFoundException;
 import {{invokerPackage}}.errors.ServerException;
-{{#bodyParam}}
-{{#isModel}}
+{{#vendorExtensions.decidedCall.callBody}}
+{{#vendorExtensions.decided.paramModel}}
 import {{modelPackage}}.{{{dataType}}};
-{{/isModel}}
-{{/bodyParam}}
+{{/vendorExtensions.decided.paramModel}}
+{{/vendorExtensions.decidedCall.callBody}}
 {{#vendorExtensions.decidedCall.callSignatureNoServer}}
 {{#argOptions}}
 import {{apiPackage}}.options.{{{dataType}}};
@@ -314,13 +314,13 @@ import {{apiPackage}}.options.{{{dataType}}};
 class ErrorHandling {
     static void {{operationId}}OrReport({{clientClassName}} client{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}) {
         try {
-{{#returnType}}
+{{#vendorExtensions.decidedCall.callReturns}}
             var result = client.{{clientPropertyName}}.{{operationId}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}});
             System.out.println(result);
-{{/returnType}}
-{{^returnType}}
+{{/vendorExtensions.decidedCall.callReturns}}
+{{^vendorExtensions.decidedCall.callReturns}}
             client.{{clientPropertyName}}.{{operationId}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}});
-{{/returnType}}
+{{/vendorExtensions.decidedCall.callReturns}}
         } catch (NotFoundException e) {
             System.out.println("Not found: " + e.getMessage());
         } catch (ClientException e) {
@@ -377,11 +377,11 @@ An operation whose success response is binary (an octet stream, an image, `type:
 import {{invokerPackage}}.ByteStream;
 import {{invokerPackage}}.{{clientClassName}};
 {{#decided.clientBinaryStreamOperation}}
-{{#bodyParam}}
-{{#isModel}}
+{{#vendorExtensions.decidedCall.callBody}}
+{{#vendorExtensions.decided.paramModel}}
 import {{modelPackage}}.{{{dataType}}};
-{{/isModel}}
-{{/bodyParam}}
+{{/vendorExtensions.decided.paramModel}}
+{{/vendorExtensions.decidedCall.callBody}}
 {{#vendorExtensions.decidedCall.callSignatureNoServer}}
 {{#argOptions}}
 import {{apiPackage}}.options.{{{dataType}}};
@@ -419,11 +419,11 @@ import {{invokerPackage}}.{{clientClassName}};
 {{#vendorExtensions.decidedCall.callStreamTyped}}
 import {{modelPackage}}.{{{vendorExtensions.op.streamItem}}};
 {{/vendorExtensions.decidedCall.callStreamTyped}}
-{{#bodyParam}}
-{{#isModel}}
+{{#vendorExtensions.decidedCall.callBody}}
+{{#vendorExtensions.decided.paramModel}}
 import {{modelPackage}}.{{{dataType}}};
-{{/isModel}}
-{{/bodyParam}}
+{{/vendorExtensions.decided.paramModel}}
+{{/vendorExtensions.decidedCall.callBody}}
 {{#vendorExtensions.decidedCall.callSignatureNoServer}}
 {{#argOptions}}
 import {{apiPackage}}.options.{{{dataType}}};
@@ -451,11 +451,11 @@ import {{invokerPackage}}.{{clientClassName}};
 {{#vendorExtensions.decidedCall.callStreamTyped}}
 import {{modelPackage}}.{{{vendorExtensions.op.streamItem}}};
 {{/vendorExtensions.decidedCall.callStreamTyped}}
-{{#bodyParam}}
-{{#isModel}}
+{{#vendorExtensions.decidedCall.callBody}}
+{{#vendorExtensions.decided.paramModel}}
 import {{modelPackage}}.{{{dataType}}};
-{{/isModel}}
-{{/bodyParam}}
+{{/vendorExtensions.decided.paramModel}}
+{{/vendorExtensions.decidedCall.callBody}}
 {{#vendorExtensions.decidedCall.callSignatureNoServer}}
 {{#argOptions}}
 import {{apiPackage}}.options.{{{dataType}}};
@@ -544,11 +544,11 @@ Interrupt the calling thread; the call throws `java.util.concurrent.Cancellation
 
 {{#apiInfo}}{{#apis}}{{#-first}}{{#operations}}{{#operation}}{{#-first}}```java file
 import {{invokerPackage}}.{{clientClassName}};
-{{#bodyParam}}
-{{#isModel}}
+{{#vendorExtensions.decidedCall.callBody}}
+{{#vendorExtensions.decided.paramModel}}
 import {{modelPackage}}.{{{dataType}}};
-{{/isModel}}
-{{/bodyParam}}
+{{/vendorExtensions.decided.paramModel}}
+{{/vendorExtensions.decidedCall.callBody}}
 {{#vendorExtensions.decidedCall.callSignatureNoServer}}
 {{#argOptions}}
 import {{apiPackage}}.options.{{{dataType}}};

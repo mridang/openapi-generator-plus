@@ -9,12 +9,12 @@
 {{>api/operation_doc_examples}}
 {{>api/operation_doc_args}}
 {{>api/operation_doc_options}}
-     * @return the API result wrapping {{#returnType}}{@code {{{returnType}}}}{{/returnType}}{{^returnType}}no body{{/returnType}}
+     * @return the API result wrapping {{#vendorExtensions.decidedCall.callReturns}}{@code {{{returnType}}}}{{/vendorExtensions.decidedCall.callReturns}}{{^vendorExtensions.decidedCall.callReturns}}no body{{/vendorExtensions.decidedCall.callReturns}}
      * @throws ApiException if fails to make API call
 {{>api/operation_doc_throws}}
-{{#isDeprecated}}
+{{#vendorExtensions.decidedCall.callDeprecated}}
      * @deprecated This operation is deprecated.
-{{/isDeprecated}}
+{{/vendorExtensions.decidedCall.callDeprecated}}
 {{#externalDocs}}
      * {{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}
      * @see <a href="{{{url}}}">{{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}</a>

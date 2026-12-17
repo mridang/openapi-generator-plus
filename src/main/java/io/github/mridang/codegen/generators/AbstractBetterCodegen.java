@@ -6287,7 +6287,17 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // is invisible to parameter-scoped template blocks.
         propagateOpDecoratorToParams(op, d);
         op.vendorExtensions.put("decided", new DecidedOperationView(op, d::get));
-        op.vendorExtensions.put("decidedCall", DecidedCall.of(op, d));
+        final DecidedCall call = DecidedCall.of(op, d);
+        op.vendorExtensions.put("decidedCall", call);
+        // A server carries vendor extensions of its own, so a template inside {{#servers}} would
+        // otherwise not find the call.
+        if (op.servers != null) {
+            for (final CodegenServer s : op.servers) {
+                if (s != null) {
+                    s.vendorExtensions.put("decidedCall", call);
+                }
+            }
+        }
     }
 
     /**

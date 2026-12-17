@@ -194,10 +194,10 @@ class {{classname}}(BaseApi):
         {{#lambda.pyStar}}{{{.}}}{{/lambda.pyStar}}
 {{/vendorExtensions.decidedCall.callResponseSummaries}}
 {{#pathParams}}
-        :param {{paramName}}: {{#lambda.pyStar}}{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{/lambda.pyStar}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+        :param {{paramName}}: {{#lambda.pyStar}}{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{/lambda.pyStar}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.decided.paramRetired}} (deprecated){{/vendorExtensions.decided.paramRetired}}
 {{/pathParams}}
 {{#vendorExtensions.decidedCall.callBody}}
-        :param {{paramName}}: {{#lambda.pyStar}}{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{/lambda.pyStar}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+        :param {{paramName}}: {{#lambda.pyStar}}{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{/lambda.pyStar}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.decided.paramRetired}} (deprecated){{/vendorExtensions.decided.paramRetired}}
 {{/vendorExtensions.decidedCall.callBody}}
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
         :param stream_options: the stream settings: idle timeout, reconnects, reconnect delay, last event id and the longest line or event
@@ -229,7 +229,7 @@ class {{classname}}(BaseApi):
 {{/isBinary}}
 {{/vendorExtensions.decidedCall.callBody}}
             operation_name='{{operationId}}',
-            operation_id={{#lambda.quotedLiteral}}{{#operationIdOriginal}}{{{.}}}{{/operationIdOriginal}}{{^operationIdOriginal}}{{{operationId}}}{{/operationIdOriginal}}{{/lambda.quotedLiteral}},
+            operation_id={{#lambda.quotedLiteral}}{{{vendorExtensions.decidedCall.callSpecOperationId}}}{{/lambda.quotedLiteral}},
             url_template={{#lambda.quotedLiteral}}{{{path}}}{{/lambda.quotedLiteral}},
             request_options=options,
 {{#vendorExtensions.decidedCall.callStreamTyped}}
@@ -291,7 +291,7 @@ class {{classname}}(BaseApi):
         {{#lambda.pyStar}}{{{.}}}{{/lambda.pyStar}}
 {{/vendorExtensions.decidedCall.callResponseSummaries}}
 {{#pathParams}}
-        :param {{paramName}}: {{#lambda.pyStar}}{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{/lambda.pyStar}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+        :param {{paramName}}: {{#lambda.pyStar}}{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{/lambda.pyStar}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.decided.paramRetired}} (deprecated){{/vendorExtensions.decided.paramRetired}}
 {{#vendorExtensions.pluralExamples}}
         # {{{summary}}}
         # {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
@@ -299,7 +299,7 @@ class {{classname}}(BaseApi):
 {{/vendorExtensions.pluralExamples}}
 {{/pathParams}}
 {{#vendorExtensions.decidedCall.callBody}}
-        :param {{paramName}}: {{#lambda.pyStar}}{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{/lambda.pyStar}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+        :param {{paramName}}: {{#lambda.pyStar}}{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{/lambda.pyStar}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.decided.paramRetired}} (deprecated){{/vendorExtensions.decided.paramRetired}}
 {{#vendorExtensions.pluralExamples}}
         # {{{summary}}}
         # {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
@@ -482,7 +482,7 @@ class {{classname}}(BaseApi):
 {{/isBinary}}
 {{/vendorExtensions.decidedCall.callBody}}
             operation_name='{{operationId}}',
-            operation_id={{#lambda.quotedLiteral}}{{#operationIdOriginal}}{{{.}}}{{/operationIdOriginal}}{{^operationIdOriginal}}{{{operationId}}}{{/operationIdOriginal}}{{/lambda.quotedLiteral}},
+            operation_id={{#lambda.quotedLiteral}}{{{vendorExtensions.decidedCall.callSpecOperationId}}}{{/lambda.quotedLiteral}},
             url_template={{#lambda.quotedLiteral}}{{{path}}}{{/lambda.quotedLiteral}},
             request_options=options,
 {{^vendorExtensions.decidedCall.callStreamsBinary}}

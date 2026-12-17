@@ -52,6 +52,11 @@ public final class DecidedOperationView {
         return operation.getHasFormParams();
     }
 
+    /** Whether the operation sends values in cookies. */
+    public boolean opCookieValues() {
+        return operation.getHasCookieParams();
+    }
+
     /** Whether the operation declares security schemes. */
     public boolean opAuthMethods() {
         return operation.hasAuthMethods;

@@ -148,13 +148,13 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{/-last}}
 {{/vendorExtensions.decidedCall.callResponseSummaries}}
     {{#pathParams}}
-    /// <param name="{{paramName}}">{{#lambda.escapeXml}}{{{description}}}{{/lambda.escapeXml}}{{#isDeprecated}} (deprecated){{/isDeprecated}}</param>
+    /// <param name="{{paramName}}">{{#lambda.escapeXml}}{{{description}}}{{/lambda.escapeXml}}{{#vendorExtensions.decided.paramRetired}} (deprecated){{/vendorExtensions.decided.paramRetired}}</param>
     {{#vendorExtensions.pluralExamples}}
     /// <example>{{#lambda.escapeXml}}{{{summary}}}: {{{value}}}{{/lambda.escapeXml}}</example>
     {{/vendorExtensions.pluralExamples}}
     {{/pathParams}}
     {{#vendorExtensions.decidedCall.callBody}}
-    /// <param name="{{paramName}}">{{#lambda.escapeXml}}{{{description}}}{{/lambda.escapeXml}}{{#isDeprecated}} (deprecated){{/isDeprecated}}</param>
+    /// <param name="{{paramName}}">{{#lambda.escapeXml}}{{{description}}}{{/lambda.escapeXml}}{{#vendorExtensions.decided.paramRetired}} (deprecated){{/vendorExtensions.decided.paramRetired}}</param>
     {{#vendorExtensions.pluralExamples}}
     /// <example>{{#lambda.escapeXml}}{{{summary}}}: {{{value}}}{{/lambda.escapeXml}}</example>
     {{/vendorExtensions.pluralExamples}}
@@ -282,10 +282,10 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{/-last}}
 {{/vendorExtensions.decidedCall.callResponseSummaries}}
     {{#pathParams}}
-    /// <param name="{{paramName}}">{{#lambda.escapeXml}}{{{description}}}{{/lambda.escapeXml}}{{#isDeprecated}} (deprecated){{/isDeprecated}}</param>
+    /// <param name="{{paramName}}">{{#lambda.escapeXml}}{{{description}}}{{/lambda.escapeXml}}{{#vendorExtensions.decided.paramRetired}} (deprecated){{/vendorExtensions.decided.paramRetired}}</param>
     {{/pathParams}}
     {{#vendorExtensions.decidedCall.callBody}}
-    /// <param name="{{paramName}}">{{#lambda.escapeXml}}{{{description}}}{{/lambda.escapeXml}}{{#isDeprecated}} (deprecated){{/isDeprecated}}</param>
+    /// <param name="{{paramName}}">{{#lambda.escapeXml}}{{{description}}}{{/lambda.escapeXml}}{{#vendorExtensions.decided.paramRetired}} (deprecated){{/vendorExtensions.decided.paramRetired}}</param>
     {{/vendorExtensions.decidedCall.callBody}}
 {{#servers}}
 {{#-first}}
@@ -609,7 +609,7 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{/vendorExtensions.contentJson}}
         }
 {{/headerParams}}
-{{#hasCookieParams}}
+{{#vendorExtensions.decided.opCookieValues}}
         List<string> cookieParts = [];
 {{#cookieParams}}
 {{#vendorExtensions.decided.cookieStyle}}
@@ -675,8 +675,8 @@ public class {{classname}} : BaseApi, I{{classname}}
         {
             headerParams["Cookie"] = string.Join("; ", cookieParts);
         }
-{{/hasCookieParams}}
-{{#hasFormParams}}
+{{/vendorExtensions.decided.opCookieValues}}
+{{#vendorExtensions.decided.opFormFields}}
         Dictionary<string, object> formBody = [];
 {{#formParams}}
 {{#required}}
@@ -689,7 +689,7 @@ public class {{classname}} : BaseApi, I{{classname}}
         }
 {{/required}}
 {{/formParams}}
-{{/hasFormParams}}
+{{/vendorExtensions.decided.opFormFields}}
 {{#vendorExtensions.decidedCall.callSelectsContentType}}
         /* Multi-consume operation: reject an unrecognised requestContentType
          * client-side so a typo never rides the wire as an undeclared
@@ -734,7 +734,7 @@ public class {{classname}} : BaseApi, I{{classname}}
                 path,
                 queryParams,
                 headerParams,
-                {{#hasFormParams}}formBody{{/hasFormParams}}{{^hasFormParams}}{{#vendorExtensions.decidedCall.callBody}}{{paramName}}{{/vendorExtensions.decidedCall.callBody}}{{^vendorExtensions.decidedCall.callBody}}null{{/vendorExtensions.decidedCall.callBody}}{{/hasFormParams}},
+                {{#vendorExtensions.decided.opFormFields}}formBody{{/vendorExtensions.decided.opFormFields}}{{^vendorExtensions.decided.opFormFields}}{{#vendorExtensions.decidedCall.callBody}}{{paramName}}{{/vendorExtensions.decidedCall.callBody}}{{^vendorExtensions.decidedCall.callBody}}null{{/vendorExtensions.decidedCall.callBody}}{{/vendorExtensions.decided.opFormFields}},
 {{^produces}}                [],{{/produces}}{{#produces}}{{#-first}}                {{operationId}}Accepts,{{/-first}}{{/produces}}
 {{! Multi-consume operations route the optional selector here: the caller's
     requestContentType (when non-null) overrides the request Content-Type;
@@ -753,11 +753,11 @@ public class {{classname}} : BaseApi, I{{classname}}
     (security: []) is explicitly unauthenticated: pass the NoAuth sentinel so
     BaseApi suppresses the client-level authenticator and attaches no credential
     (passing null here would WRONGLY re-acquire it and leak the credential). }}
-                {{#hasAuthMethods}}{{#vendorExtensions.decidedCall.callCombinesSchemes}}ResolveRequirementAuth({{#vendorExtensions.decidedCall.callSecurityAlternatives}}new List<string> { {{#schemeIds}}"{{{schemeId}}}"{{^-last}}, {{/-last}}{{/schemeIds}} }{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSecurityAlternatives}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{^vendorExtensions.decidedCall.callCombinesSchemes}}ResolveSchemeAuth({{#authMethods}}"{{{name}}}"{{^-last}}, {{/-last}}{{/authMethods}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{/hasAuthMethods}}{{^hasAuthMethods}}{{#vendorExtensions.decidedCall.callAnonymous}}NoAuth.Instance{{/vendorExtensions.decidedCall.callAnonymous}}{{^vendorExtensions.decidedCall.callAnonymous}}null{{/vendorExtensions.decidedCall.callAnonymous}}{{/hasAuthMethods}}{{^hasFormParams}}{{#vendorExtensions.decidedCall.callBody}}{{#isBinary}},
-                rawBody: true{{/isBinary}}{{/vendorExtensions.decidedCall.callBody}}{{/hasFormParams}},
+                {{#hasAuthMethods}}{{#vendorExtensions.decidedCall.callCombinesSchemes}}ResolveRequirementAuth({{#vendorExtensions.decidedCall.callSecurityAlternatives}}new List<string> { {{#schemeIds}}"{{{schemeId}}}"{{^-last}}, {{/-last}}{{/schemeIds}} }{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSecurityAlternatives}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{^vendorExtensions.decidedCall.callCombinesSchemes}}ResolveSchemeAuth({{#authMethods}}"{{{name}}}"{{^-last}}, {{/-last}}{{/authMethods}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{/hasAuthMethods}}{{^hasAuthMethods}}{{#vendorExtensions.decidedCall.callAnonymous}}NoAuth.Instance{{/vendorExtensions.decidedCall.callAnonymous}}{{^vendorExtensions.decidedCall.callAnonymous}}null{{/vendorExtensions.decidedCall.callAnonymous}}{{/hasAuthMethods}}{{^vendorExtensions.decided.opFormFields}}{{#vendorExtensions.decidedCall.callBody}}{{#isBinary}},
+                rawBody: true{{/isBinary}}{{/vendorExtensions.decidedCall.callBody}}{{/vendorExtensions.decided.opFormFields}},
                 cancellationToken: cancellationToken,
                 operationName: "{{classname}}.{{operationId}}",
-                operationId: "{{#lambda.stringLiteral}}{{#operationIdOriginal}}{{{.}}}{{/operationIdOriginal}}{{^operationIdOriginal}}{{{operationId}}}{{/operationIdOriginal}}{{/lambda.stringLiteral}}",
+                operationId: "{{#lambda.stringLiteral}}{{{vendorExtensions.decidedCall.callSpecOperationId}}}{{/lambda.stringLiteral}}",
                 urlTemplate: "{{#lambda.stringLiteral}}{{{path}}}{{/lambda.stringLiteral}}"{{^vendorExtensions.decidedCall.callStreamsAny}}{{#vendorExtensions.decidedCall.callMultipleSuccesses}},
                 decodeByStatus: (status, body) =>
                 {

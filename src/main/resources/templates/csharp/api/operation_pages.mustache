@@ -38,7 +38,7 @@
 {{/vendorExtensions.decidedCall.callPagination.isBody}}
     /// </remarks>
 {{#pathParams}}
-    /// <param name="{{paramName}}">{{#lambda.escapeXml}}{{{description}}}{{/lambda.escapeXml}}{{#isDeprecated}} (deprecated){{/isDeprecated}}</param>
+    /// <param name="{{paramName}}">{{#lambda.escapeXml}}{{{description}}}{{/lambda.escapeXml}}{{#vendorExtensions.decided.paramRetired}} (deprecated){{/vendorExtensions.decided.paramRetired}}</param>
 {{/pathParams}}
 {{#vendorExtensions.decidedCall.callSignature}}
 {{#argOptions}}

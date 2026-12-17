@@ -195,6 +195,11 @@ public final class DecidedParameter {
         return parameter.isByteArray;
     }
 
+    /** Whether the document marks the parameter deprecated. */
+    public boolean paramRetired() {
+        return parameter.isDeprecated;
+    }
+
     /** Whether the parameter is raw bytes. */
     public boolean paramBinary() {
         return parameter.isBinary;
