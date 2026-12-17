@@ -44,7 +44,7 @@ interface {{classname}}Interface
 {{>api/operation_doc_examples}}
 {{#pathParams}}
 {{#description}}
-     * @param {{{vendorExtensions.phpDocType}}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+     * @param {{{vendorExtensions.phpDocType}}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{{vendorExtensions.phpDeprecatedSuffix}}}
 {{/description}}
 {{^description}}
 {{#vendorExtensions.needsPhpDoc}}
@@ -57,11 +57,11 @@ interface {{classname}}Interface
 {{/pathParams}}
 {{#vendorExtensions.decidedCall.callBody}}
 {{#description}}
-     * @param {{{vendorExtensions.phpDocType}}}{{^required}}|null{{/required}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+     * @param {{{vendorExtensions.phpDocType}}}{{{vendorExtensions.phpDocNull}}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{{vendorExtensions.phpDeprecatedSuffix}}}
 {{/description}}
 {{^description}}
 {{#vendorExtensions.needsPhpDoc}}
-     * @param {{{vendorExtensions.phpDocType}}}{{^required}}|null{{/required}} ${{paramName}}
+     * @param {{{vendorExtensions.phpDocType}}}{{{vendorExtensions.phpDocNull}}} ${{paramName}}
 {{/vendorExtensions.needsPhpDoc}}
 {{/description}}
 {{#vendorExtensions.pluralExamples}}
@@ -69,7 +69,7 @@ interface {{classname}}Interface
 {{/vendorExtensions.pluralExamples}}
 {{/vendorExtensions.decidedCall.callBody}}
 {{#vendorExtensions.decidedCall.callHasOptions}}
-     * @param {{vendorExtensions.op.optionsClassName}}{{^vendorExtensions.decidedCall.callOptionsRequired}}|null{{/vendorExtensions.decidedCall.callOptionsRequired}} $options Options for query, header, form, and cookie parameters
+     * @param {{vendorExtensions.op.optionsClassName}}{{{vendorExtensions.phpOptionsDocNull}}} $options Options for query, header, form, and cookie parameters
 {{/vendorExtensions.decidedCall.callHasOptions}}
 {{^vendorExtensions.decidedCall.callHasOptions}}
 {{#hasAuthMethods}}
@@ -100,10 +100,10 @@ interface {{classname}}Interface
 {{/externalDocs}}
      */
 {{#vendorExtensions.decidedCall.callReturns}}
-    public function {{#vendorExtensions.decidedCall.callStreamOnly}}{{vendorExtensions.op.streamMethodName}}{{/vendorExtensions.decidedCall.callStreamOnly}}{{^vendorExtensions.decidedCall.callStreamOnly}}{{operationId}}{{/vendorExtensions.decidedCall.callStreamOnly}}({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{#argPath}}{{{dataType}}} ${{paramName}}{{/argPath}}{{#argBody}}{{{dataType}}}{{#nullable}}{{^argUntypedMixed}}|null{{/argUntypedMixed}}{{/nullable}} ${{paramName}}{{#nullable}} = null{{/nullable}}{{/argBody}}{{#argOptions}}{{#nullable}}?{{/nullable}}{{{dataType}}} $options{{#nullable}} = null{{/nullable}}{{/argOptions}}{{#argServer}}?{{{dataType}}} $server = null{{/argServer}}{{/vendorExtensions.decidedCall.callSignature}}{{#vendorExtensions.decidedCall.callSelectsContentType}}, ?string $requestContentType = null{{/vendorExtensions.decidedCall.callSelectsContentType}}{{#vendorExtensions.decidedCall.callStreamOnly}}, ?StreamOptions $streamOptions = null{{/vendorExtensions.decidedCall.callStreamOnly}}){{#vendorExtensions.phpNativeReturnType}}: {{{vendorExtensions.phpNativeReturnType}}}{{/vendorExtensions.phpNativeReturnType}};
+    public function {{#vendorExtensions.decidedCall.callStreamOnly}}{{vendorExtensions.op.streamMethodName}}{{/vendorExtensions.decidedCall.callStreamOnly}}{{^vendorExtensions.decidedCall.callStreamOnly}}{{operationId}}{{/vendorExtensions.decidedCall.callStreamOnly}}({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{{phpParameter}}}{{/vendorExtensions.decidedCall.callSignature}}{{{vendorExtensions.phpContentTypeParameter}}}{{#vendorExtensions.decidedCall.callStreamOnly}}, ?StreamOptions $streamOptions = null{{/vendorExtensions.decidedCall.callStreamOnly}}){{#vendorExtensions.phpNativeReturnType}}: {{{vendorExtensions.phpNativeReturnType}}}{{/vendorExtensions.phpNativeReturnType}};
 {{/vendorExtensions.decidedCall.callReturns}}
 {{^vendorExtensions.decidedCall.callReturns}}
-    public function {{operationId}}({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{#argPath}}{{{dataType}}} ${{paramName}}{{/argPath}}{{#argBody}}{{{dataType}}}{{#nullable}}{{^argUntypedMixed}}|null{{/argUntypedMixed}}{{/nullable}} ${{paramName}}{{#nullable}} = null{{/nullable}}{{/argBody}}{{#argOptions}}{{#nullable}}?{{/nullable}}{{{dataType}}} $options{{#nullable}} = null{{/nullable}}{{/argOptions}}{{#argServer}}?{{{dataType}}} $server = null{{/argServer}}{{/vendorExtensions.decidedCall.callSignature}}{{#vendorExtensions.decidedCall.callSelectsContentType}}, ?string $requestContentType = null{{/vendorExtensions.decidedCall.callSelectsContentType}}): void;
+    public function {{operationId}}({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{{phpParameter}}}{{/vendorExtensions.decidedCall.callSignature}}{{{vendorExtensions.phpContentTypeParameter}}}): void;
 {{/vendorExtensions.decidedCall.callReturns}}
 
 {{#returnType}}
@@ -121,16 +121,16 @@ interface {{classname}}Interface
 {{/pathParams}}
 {{#vendorExtensions.decidedCall.callBody}}
 {{#description}}
-     * @param {{{vendorExtensions.phpDocType}}}{{^required}}|null{{/required}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
+     * @param {{{vendorExtensions.phpDocType}}}{{{vendorExtensions.phpDocNull}}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
 {{/description}}
 {{^description}}
 {{#vendorExtensions.needsPhpDoc}}
-     * @param {{{vendorExtensions.phpDocType}}}{{^required}}|null{{/required}} ${{paramName}}
+     * @param {{{vendorExtensions.phpDocType}}}{{{vendorExtensions.phpDocNull}}} ${{paramName}}
 {{/vendorExtensions.needsPhpDoc}}
 {{/description}}
 {{/vendorExtensions.decidedCall.callBody}}
 {{#vendorExtensions.decidedCall.callHasOptions}}
-     * @param {{vendorExtensions.op.optionsClassName}}{{^vendorExtensions.decidedCall.callOptionsRequired}}|null{{/vendorExtensions.decidedCall.callOptionsRequired}} $options Options for query, header, form, and cookie parameters
+     * @param {{vendorExtensions.op.optionsClassName}}{{{vendorExtensions.phpOptionsDocNull}}} $options Options for query, header, form, and cookie parameters
 {{/vendorExtensions.decidedCall.callHasOptions}}
 {{^vendorExtensions.decidedCall.callHasOptions}}
 {{#hasAuthMethods}}
@@ -152,7 +152,7 @@ interface {{classname}}Interface
      * @deprecated This operation is deprecated.
 {{/vendorExtensions.decidedCall.callDeprecated}}
      */
-    public function {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{#argPath}}{{{dataType}}} ${{paramName}}{{/argPath}}{{#argBody}}{{{dataType}}}{{#nullable}}{{^argUntypedMixed}}|null{{/argUntypedMixed}}{{/nullable}} ${{paramName}}{{#nullable}} = null{{/nullable}}{{/argBody}}{{#argOptions}}{{#nullable}}?{{/nullable}}{{{dataType}}} $options{{#nullable}} = null{{/nullable}}{{/argOptions}}{{#argServer}}?{{{dataType}}} $server = null{{/argServer}}{{/vendorExtensions.decidedCall.callSignature}}{{#vendorExtensions.decidedCall.callSelectsContentType}}, ?string $requestContentType = null{{/vendorExtensions.decidedCall.callSelectsContentType}}): ApiResult;
+    public function {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{{phpParameter}}}{{/vendorExtensions.decidedCall.callSignature}}{{{vendorExtensions.phpContentTypeParameter}}}): ApiResult;
 {{/vendorExtensions.decidedCall.callStreamOnly}}
 {{#vendorExtensions.decidedCall.callPaged}}
 
@@ -173,16 +173,16 @@ interface {{classname}}Interface
 {{/pathParams}}
 {{#vendorExtensions.decidedCall.callBody}}
 {{#description}}
-     * @param {{{vendorExtensions.phpDocType}}}{{^required}}|null{{/required}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
+     * @param {{{vendorExtensions.phpDocType}}}{{{vendorExtensions.phpDocNull}}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
 {{/description}}
 {{^description}}
 {{#vendorExtensions.needsPhpDoc}}
-     * @param {{{vendorExtensions.phpDocType}}}{{^required}}|null{{/required}} ${{paramName}}
+     * @param {{{vendorExtensions.phpDocType}}}{{{vendorExtensions.phpDocNull}}} ${{paramName}}
 {{/vendorExtensions.needsPhpDoc}}
 {{/description}}
 {{/vendorExtensions.decidedCall.callBody}}
 {{#vendorExtensions.decidedCall.callHasOptions}}
-     * @param {{vendorExtensions.op.optionsClassName}}{{^vendorExtensions.decidedCall.callOptionsRequired}}|null{{/vendorExtensions.decidedCall.callOptionsRequired}} $options Options for query, header, form, and cookie parameters
+     * @param {{vendorExtensions.op.optionsClassName}}{{{vendorExtensions.phpOptionsDocNull}}} $options Options for query, header, form, and cookie parameters
 {{/vendorExtensions.decidedCall.callHasOptions}}
 {{^vendorExtensions.decidedCall.callHasOptions}}
 {{#hasAuthMethods}}
@@ -204,7 +204,7 @@ interface {{classname}}Interface
      * @deprecated This operation is deprecated.
 {{/vendorExtensions.decidedCall.callDeprecated}}
      */
-    public function {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{#argPath}}{{{dataType}}} ${{paramName}}{{/argPath}}{{#argBody}}{{{dataType}}}{{#nullable}}{{^argUntypedMixed}}|null{{/argUntypedMixed}}{{/nullable}} ${{paramName}}{{#nullable}} = null{{/nullable}}{{/argBody}}{{#argOptions}}{{#nullable}}?{{/nullable}}{{{dataType}}} $options{{#nullable}} = null{{/nullable}}{{/argOptions}}{{#argServer}}?{{{dataType}}} $server = null{{/argServer}}{{/vendorExtensions.decidedCall.callSignature}}{{#vendorExtensions.decidedCall.callSelectsContentType}}, ?string $requestContentType = null{{/vendorExtensions.decidedCall.callSelectsContentType}}): ApiResult;
+    public function {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{{phpParameter}}}{{/vendorExtensions.decidedCall.callSignature}}{{{vendorExtensions.phpContentTypeParameter}}}): ApiResult;
 {{/returnType}}
 {{^-last}}
 
