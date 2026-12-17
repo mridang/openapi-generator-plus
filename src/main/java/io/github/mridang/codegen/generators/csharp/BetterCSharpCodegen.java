@@ -256,6 +256,8 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
      */
     @Override
     protected void planFiles() {
+        additionalProperties.put("csFileHeader",
+                new CSharpFileHeader(additionalProperties, text -> docText().comment(text)));
         final String sf = Optional.ofNullable((String) additionalProperties.get(CodegenConstants.SOURCE_FOLDER))
                 .orElse(sourceFolder);
         final String pkg = Optional.ofNullable((String) additionalProperties.get(CodegenConstants.PACKAGE_NAME))

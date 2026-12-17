@@ -73,7 +73,6 @@ csharp/api/response_headers.mustache	branch:isLong	2
 csharp/api/response_headers.mustache	branch:isNumber	2
 csharp/api/response_headers.mustache	branch:isSetCookie	2
 csharp/api/response_headers.mustache	branch:isString	3
-csharp/api_info.mustache	section:appDescriptionProse	1
 csharp/auth/scheme_authenticator.mustache	section:credentialParams	2
 csharp/auth/scheme_authenticator.mustache	section:hasOAuth2MetadataUrl	1
 csharp/auth/scheme_authenticator.mustache	section:isBearer	1

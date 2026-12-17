@@ -1,0 +1,7 @@
+# C# templates that are finished: logicless, and kept that way by TemplatesStayThinTest.
+# `template <path>` marks a file finished (its partials must be finished too).
+# `loop <name>` names a section those templates may open; it must be a list that Java prepared.
+template csharp/api_info.mustache
+loop csFileHeader.appNameLines
+loop csFileHeader.descriptionLines
+loop csFileHeader.versionTexts
