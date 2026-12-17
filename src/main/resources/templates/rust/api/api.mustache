@@ -171,13 +171,13 @@ impl {{classname}} {
 {{#vendorExtensions.decided.opStreamOnly}}
 
 {{#summary}}
-    /// {{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}
+    /// {{{vendorExtensions.decided.opSummaryDoc}}}
 {{/summary}}
 {{#notes}}
     /// {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/notes}}
 {{#vendorExtensions.decided.opHasScopeSummary}}
-    /// {{#lambda.docLines}}{{{vendorExtensions.op.scopesNote}}}{{/lambda.docLines}}
+    /// {{{vendorExtensions.decided.opScopesNoteDoc}}}
 {{/vendorExtensions.decided.opHasScopeSummary}}
 {{#vendorExtensions.decided.opResponseSummaries}}
     /// {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
@@ -207,19 +207,19 @@ impl {{classname}} {
     ///
 {{/vendorExtensions.decided.opHasOperationExamples}}
 {{#vendorExtensions.decided.opOperationExamples}}
-    /// {{heading}} example: {{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}
+    /// {{heading}} example: {{{decidedDoc.docSummary}}}
 {{#hasDescription}}
     /// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
 {{/hasDescription}}
     /// ```json
-    /// {{#lambda.docLines}}{{{value}}}{{/lambda.docLines}}
+    /// {{{decidedDoc.docValue}}}
     /// ```
 {{/vendorExtensions.decided.opOperationExamples}}
 {{#vendorExtensions.decided.opHasExposedExtensions}}
     ///
 {{/vendorExtensions.decided.opHasExposedExtensions}}
 {{#vendorExtensions.decided.opExposedExtensions}}
-    /// Extension {{{name}}}: {{#lambda.docLines}}{{{value}}}{{/lambda.docLines}}
+    /// Extension {{{name}}}: {{{decidedDoc.docValue}}}
 {{/vendorExtensions.decided.opExposedExtensions}}
     pub async fn {{vendorExtensions.op.streamMethodName}}(
         &self,
@@ -256,13 +256,13 @@ impl {{classname}} {
 {{^vendorExtensions.decided.opStreamOnly}}
 
 {{#summary}}
-    /// {{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}
+    /// {{{vendorExtensions.decided.opSummaryDoc}}}
 {{/summary}}
 {{#notes}}
     /// {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/notes}}
 {{#vendorExtensions.decided.opHasScopeSummary}}
-    /// {{#lambda.docLines}}{{{vendorExtensions.op.scopesNote}}}{{/lambda.docLines}}
+    /// {{{vendorExtensions.decided.opScopesNoteDoc}}}
 {{/vendorExtensions.decided.opHasScopeSummary}}
 {{#vendorExtensions.decided.opResponseSummaries}}
     /// {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
@@ -295,10 +295,10 @@ impl {{classname}} {
     /// * HTTP {{status}}: {{#decidedRow.rowHasSchema}}[`{{{schemaClassName}}}`](crate::errors::{{{schemaClassName}}}), a {{{statusClassName}}} with a [`{{{schemaName}}}`](crate::models::{{{schemaName}}}) body{{/decidedRow.rowHasSchema}}{{^decidedRow.rowHasSchema}}[`{{{statusClassName}}}`](crate::errors::{{{statusClassName}}}){{/decidedRow.rowHasSchema}}
 {{/vendorExtensions.decided.opErrorResponses}}
 {{/vendorExtensions.decided.opHasErrorResponses}}
-{{#allParams}}{{#vendorExtensions.decided.namedExamples}}    /// ### `{{paramName}}` — {{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}
+{{#allParams}}{{#vendorExtensions.decided.namedExamples}}    /// ### `{{paramName}}` — {{{decidedDoc.docSummary}}}
     /// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
     /// ```json
-    /// {{#lambda.docLines}}{{{value}}}{{/lambda.docLines}}
+    /// {{{decidedDoc.docValue}}}
     /// ```
 {{/vendorExtensions.decided.namedExamples}}
 {{/allParams}}
@@ -306,19 +306,19 @@ impl {{classname}} {
     ///
 {{/vendorExtensions.decided.opHasOperationExamples}}
 {{#vendorExtensions.decided.opOperationExamples}}
-    /// {{heading}} example: {{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}
+    /// {{heading}} example: {{{decidedDoc.docSummary}}}
 {{#hasDescription}}
     /// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
 {{/hasDescription}}
     /// ```json
-    /// {{#lambda.docLines}}{{{value}}}{{/lambda.docLines}}
+    /// {{{decidedDoc.docValue}}}
     /// ```
 {{/vendorExtensions.decided.opOperationExamples}}
 {{#vendorExtensions.decided.opHasExposedExtensions}}
     ///
 {{/vendorExtensions.decided.opHasExposedExtensions}}
 {{#vendorExtensions.decided.opExposedExtensions}}
-    /// Extension {{{name}}}: {{#lambda.docLines}}{{{value}}}{{/lambda.docLines}}
+    /// Extension {{{name}}}: {{{decidedDoc.docValue}}}
 {{/vendorExtensions.decided.opExposedExtensions}}
     pub async fn {{operationId}}(
         &self,

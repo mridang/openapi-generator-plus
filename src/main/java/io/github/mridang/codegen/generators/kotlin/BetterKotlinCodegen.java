@@ -232,6 +232,24 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         return count % 2 != 0;
     }
 
+    /** {@inheritDoc} */
+    @Override
+    protected String docProseText(String text) {
+        return docText().comment(text);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String docBlockText(String text) {
+        return docText().comment(text);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String docLineText(String text) {
+        return docText().comment(docText().singleLine(io.github.mridang.codegen.generators.model.DocText.Unescape.DOUBLE_QUOTED.apply(text)));
+    }
+
     /**
      * Registers the Kotlin escaping lambdas: {@code kotlinString} escapes raw
      * text for a string literal body, {@code kotlinDollar} escapes only the
@@ -253,10 +271,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                                 writer.write(fragment.execute().replace("$", "\\$")))
                 .put(
                         "kotlinChunked",
-                        (fragment, writer) -> writer.write(chunkKotlinString(fragment.execute())))
-                .put(
-                        "kdoc",
-                        (fragment, writer) -> writer.write(docText().comment(fragment.execute())));
+                        (fragment, writer) -> writer.write(chunkKotlinString(fragment.execute())));
     }
 
     /** {@inheritDoc} */

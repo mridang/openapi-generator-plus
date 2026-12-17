@@ -942,6 +942,14 @@ public final class DecidedModel {
             return doc;
         }
 
+        private java.util.function.UnaryOperator<String> docSpelling = java.util.function.UnaryOperator.identity();
+
+        /** The description of the field as the language writes it in one line of documentation. */
+        @Nullable
+        public String docLine() {
+            return doc == null ? null : docSpelling.apply(doc);
+        }
+
         public Equality equality() {
             return equality;
         }
@@ -976,6 +984,14 @@ public final class DecidedModel {
         @Nullable
         public String doc() {
             return doc;
+        }
+
+        private java.util.function.UnaryOperator<String> docSpelling = java.util.function.UnaryOperator.identity();
+
+        /** The description of the member as the language writes it in one line of documentation. */
+        @Nullable
+        public String docLine() {
+            return doc == null ? null : docSpelling.apply(doc);
         }
 
         public String name() {
@@ -1748,6 +1764,32 @@ public final class DecidedModel {
 
     public String doc() {
         return doc;
+    }
+
+    private java.util.function.UnaryOperator<String> docSpelling = java.util.function.UnaryOperator.identity();
+
+    /** The description of the model as the language writes it in one line of documentation. */
+    @Nullable
+    public String docLine() {
+        return doc == null ? null : docSpelling.apply(doc);
+    }
+
+    /**
+     * Gives the model, its fields, members and nested enums the way the language writes a description
+     * in one line of documentation.
+     *
+     * @param spelling how a description is written
+     */
+    public void spellDocs(java.util.function.UnaryOperator<String> spelling) {
+        this.docSpelling = spelling;
+        for (final Field field : fields()) {
+            field.docSpelling = spelling;
+            if (field.inlineEnum() != null) {
+                field.inlineEnum().spellDocs(spelling);
+            }
+        }
+        members().forEach(member -> member.docSpelling = spelling);
+        nestedEnums().forEach(nested -> nested.spellDocs(spelling));
     }
 
     @Nullable

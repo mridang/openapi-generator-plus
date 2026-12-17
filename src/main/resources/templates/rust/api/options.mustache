@@ -30,10 +30,10 @@ pub struct {{className}} {
     /// {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/description}}
 {{#decidedRow.rowPluralExamples}}
-    /// ## {{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}
+    /// ## {{{decidedDoc.docSummary}}}
     /// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
     /// ```json
-    /// {{#lambda.docLines}}{{{value}}}{{/lambda.docLines}}
+    /// {{{decidedDoc.docValue}}}
     /// ```
 {{/decidedRow.rowPluralExamples}}
 {{#deprecated}}

@@ -712,6 +712,24 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         return "src/auth";
     }
 
+    /** {@inheritDoc} */
+    @Override
+    protected String docProseText(String text) {
+        return io.github.mridang.codegen.generators.model.DocText.Escape.RUSTDOC.apply(io.github.mridang.codegen.generators.model.DocText.Unescape.DOUBLE_QUOTED.apply(text));
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String docBlockText(String text) {
+        return docLines(text);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String docLineText(String text) {
+        return text;
+    }
+
     /**
      * Adds the {@code rustdoc} lambda. Spec descriptions are prose, but rustdoc
      * reads a doc comment as Markdown: {@code <admin>} becomes an unclosed HTML
@@ -729,9 +747,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                             final String name = fragment.execute();
                             writer.write(name.startsWith("r#") ? name.substring(2) : name);
                         })
-                .put(
-                        "rustdoc",
-                        (fragment, writer) -> writer.write(io.github.mridang.codegen.generators.model.DocText.Escape.RUSTDOC.apply(fragment.execute())))
                 // An optional field's default is already an Option: a null default is None, not Some(None).
                 .put(
                         "optionDefault",
@@ -743,10 +758,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                 .put(
                         "blockComment",
                         (fragment, writer) -> writer.write(escapeBlockComment(fragment.execute())))
-                // A multi-line example is a block of doc lines: every line needs the doc prefix.
-                .put(
-                        "docLines",
-                        (fragment, writer) -> writer.write(docLines(fragment.execute())))
                 .put(
                         "rustString",
                         (fragment, writer) ->

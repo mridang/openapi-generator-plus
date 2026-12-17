@@ -34,6 +34,17 @@ public final class DecidedResponseHeaders {
     }
 
     /**
+     * Gives the headers the way the language writes a value in documentation.
+     *
+     * @param block how a value that may run over several lines is written
+     * @return this view
+     */
+    public DecidedResponseHeaders withDocBlock(java.util.function.UnaryOperator<String> block) {
+        headers().forEach(header -> header.docBlock = block);
+        return this;
+    }
+
+    /**
      * Decides the response headers of an operation.
      *
      * @param op the operation, with the header types as the language prints them
@@ -228,6 +239,7 @@ public final class DecidedResponseHeaders {
         private final String description;
         private final boolean hasDescription;
         private final String example;
+        private java.util.function.UnaryOperator<String> docBlock = java.util.function.UnaryOperator.identity();
         private final boolean cookieOfStrings;
 
         @SuppressFBWarnings(value = "IMPROPER_UNICODE", justification = "HTTP header and identifier names are ASCII")
@@ -254,6 +266,11 @@ public final class DecidedResponseHeaders {
             this.description = dialect.description(description);
             this.hasDescription = !description.isEmpty();
             this.example = example;
+        }
+
+        /** The example of the header as the language writes it in documentation. */
+        public String headerExampleDoc() {
+            return docBlock.apply(example);
         }
 
         /** The position of the header among the declared ones. */

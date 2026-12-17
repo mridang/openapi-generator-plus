@@ -83,7 +83,7 @@ class {{classname}} : BaseApi, {{classname}}Interface {
 {{#variants}}
 
 {{#hasDescription}}
-        /** {{#lambda.kdoc}}{{{description}}}{{/lambda.kdoc}} */
+        /** {{{descriptionDoc}}} */
 {{/hasDescription}}
 {{#decidedServer.serverTemplated}}
         data class {{variantName}}({{#serverVariables}}val {{camelName}}: {{#decidedVariable.variableRestricted}}{{enumTypeName}}{{/decidedVariable.variableRestricted}}{{^decidedVariable.variableRestricted}}String{{/decidedVariable.variableRestricted}}{{^-last}}, {{/-last}}{{/serverVariables}}) : {{serverTypeName}} {
@@ -130,9 +130,9 @@ class {{classname}} : BaseApi, {{classname}}Interface {
 {{#vendorExtensions.decidedCall.callScopeSummary}}
      * {{{vendorExtensions.op.scopesNote}}}
 {{/vendorExtensions.decidedCall.callScopeSummary}}
-{{#vendorExtensions.decidedCall.callResponseSummaries}}
-     * {{#lambda.kdoc}}{{{.}}}{{/lambda.kdoc}}
-{{/vendorExtensions.decidedCall.callResponseSummaries}}
+{{#vendorExtensions.decided.opResponseSummaryDocs}}
+     * {{{.}}}
+{{/vendorExtensions.decided.opResponseSummaryDocs}}
 {{>api/operation_doc_examples}}
 {{#pathParams}}
      * @param {{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabelWithDefault}}{{#vendorExtensions.decided.opDeprecated}} (deprecated){{/vendorExtensions.decided.opDeprecated}}
@@ -214,9 +214,9 @@ class {{classname}} : BaseApi, {{classname}}Interface {
 {{#vendorExtensions.decidedCall.callScopeSummary}}
      * {{{vendorExtensions.op.scopesNote}}}
 {{/vendorExtensions.decidedCall.callScopeSummary}}
-{{#vendorExtensions.decidedCall.callResponseSummaries}}
-     * {{#lambda.kdoc}}{{{.}}}{{/lambda.kdoc}}
-{{/vendorExtensions.decidedCall.callResponseSummaries}}
+{{#vendorExtensions.decided.opResponseSummaryDocs}}
+     * {{{.}}}
+{{/vendorExtensions.decided.opResponseSummaryDocs}}
 {{>api/operation_doc_examples}}
 {{#pathParams}}
      * @param {{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabelWithDefault}}{{#vendorExtensions.decided.opDeprecated}} (deprecated){{/vendorExtensions.decided.opDeprecated}}

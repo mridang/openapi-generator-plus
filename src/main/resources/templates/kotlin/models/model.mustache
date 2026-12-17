@@ -29,7 +29,7 @@ import kotlinx.serialization.serializer
 enum class {{classname}}(val value: String) {
   {{#members}}
   {{#doc}}
-  /** {{#lambda.kdoc}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.kdoc}} */
+  /** {{{docLine}}} */
   {{/doc}}
   @SerialName({{{literal}}})
   {{{name}}}({{{literal}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}
@@ -50,7 +50,7 @@ enum class {{classname}}(val value: String) {
 enum class {{classname}}(val value: {{{rawType}}}) {
   {{#members}}
   {{#doc}}
-  /** {{#lambda.kdoc}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.kdoc}} */
+  /** {{{docLine}}} */
   {{/doc}}
   {{{name}}}({{{literal}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}
   {{/members}}
@@ -997,7 +997,7 @@ data class {{classname}}(
   enum class {{typeName}}(val value: Int) {
     {{#members}}
     {{#doc}}
-    /** {{#lambda.kdoc}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.kdoc}} */
+    /** {{{docLine}}} */
     {{/doc}}
     {{{name}}}({{{literal}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}
     {{/members}}
@@ -1032,7 +1032,7 @@ data class {{classname}}(
   enum class {{typeName}}(val value: Long) {
     {{#members}}
     {{#doc}}
-    /** {{#lambda.kdoc}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.kdoc}} */
+    /** {{{docLine}}} */
     {{/doc}}
     {{{name}}}({{{literal}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}
     {{/members}}
@@ -1069,7 +1069,7 @@ data class {{classname}}(
   enum class {{typeName}}(val value: {{{rawType}}}) {
     {{#members}}
     {{#doc}}
-    /** {{#lambda.kdoc}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.kdoc}} */
+    /** {{{docLine}}} */
     {{/doc}}
     {{{name}}}({{{literal}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}
     {{/members}}
@@ -1104,7 +1104,7 @@ data class {{classname}}(
   enum class {{typeName}}(val value: String) {
     {{#members}}
     {{#doc}}
-    /** {{#lambda.kdoc}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.kdoc}} */
+    /** {{{docLine}}} */
     {{/doc}}
     @SerialName({{{literal}}})
     {{{name}}}({{{literal}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}

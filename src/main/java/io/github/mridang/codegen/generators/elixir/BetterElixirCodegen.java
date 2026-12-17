@@ -877,15 +877,30 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         return toModuleTypespec(type, moduleName);
     }
 
+    /** {@inheritDoc} */
+    @Override
+    protected String docProseText(String text) {
+        return io.github.mridang.codegen.generators.model.DocText.heredoc(text);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String docBlockText(String text) {
+        return io.github.mridang.codegen.generators.model.DocText.heredoc(text);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String docLineText(String text) {
+        return docText().singleLine(io.github.mridang.codegen.generators.model.DocText.heredoc(io.github.mridang.codegen.generators.model.DocText.Unescape.DOUBLE_QUOTED.apply(text)));
+    }
+
     @Override
     protected ImmutableMap.Builder<String, Mustache.Lambda> addMustacheLambdas() {
         return super.addMustacheLambdas()
                 .put(
                         "elixirComment",
                         (fragment, writer) -> writer.write(toLineComment(fragment.execute())))
-                .put(
-                        "elixirHeredoc",
-                        (fragment, writer) -> writer.write(io.github.mridang.codegen.generators.model.DocText.heredoc(fragment.execute())))
                 .put(
                         "elixirRawText",
                         (fragment, writer) ->

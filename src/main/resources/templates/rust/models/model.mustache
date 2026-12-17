@@ -119,10 +119,10 @@ pub struct {{classname}} {
 {{/writeOnly}}
 {{/vendorExtensions.decided}}
 {{#vendorExtensions.decidedExamples.examplesNamed}}
-    /// ## {{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}
+    /// ## {{{decidedDoc.docSummary}}}
     /// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
     /// ```json
-    /// {{#lambda.docLines}}{{{value}}}{{/lambda.docLines}}
+    /// {{{decidedDoc.docValue}}}
     /// ```
 {{/vendorExtensions.decidedExamples.examplesNamed}}
 {{#vendorExtensions.decided}}

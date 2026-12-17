@@ -179,10 +179,10 @@ defmodule {{moduleName}}.Api.{{classname}} do
 
   {{{vendorExtensions.op.scopesNote}}}
 {{/vendorExtensions.decided.opHasScopeSummary}}
-  {{#vendorExtensions.decided.opResponseSummaries}}
+  {{#vendorExtensions.decided.opResponseSummaryDocs}}
 
-  {{#lambda.elixirHeredoc}}{{{.}}}{{/lambda.elixirHeredoc}}
-  {{/vendorExtensions.decided.opResponseSummaries}}
+  {{{.}}}
+  {{/vendorExtensions.decided.opResponseSummaryDocs}}
   {{#vendorExtensions.decided.opDeprecated}}
 
   **Deprecated**: This operation is deprecated.
@@ -193,18 +193,18 @@ defmodule {{moduleName}}.Api.{{classname}} do
     * `{{paramName}}` - {{{dataType}}}{{#description}} - {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}{{/description}}
   {{#vendorExtensions.decided.namedExamples}}
 
-  ### `{{paramName}}` example — {{#lambda.elixirHeredoc}}{{{summary}}}{{/lambda.elixirHeredoc}}
+  ### `{{paramName}}` example — {{{decidedDoc.docSummary}}}
 
-      {{#lambda.elixirHeredoc}}{{{value}}}{{/lambda.elixirHeredoc}}
+      {{{decidedDoc.docValue}}}
   {{/vendorExtensions.decided.namedExamples}}
   {{/pathParams}}
   {{#vendorExtensions.decided.opBodyParameter}}
     * `{{paramName}}` - {{{dataType}}}{{#description}} - {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}{{/description}}
   {{#vendorExtensions.decided.namedExamples}}
 
-  ### `{{paramName}}` example — {{#lambda.elixirHeredoc}}{{{summary}}}{{/lambda.elixirHeredoc}}
+  ### `{{paramName}}` example — {{{decidedDoc.docSummary}}}
 
-      {{#lambda.elixirHeredoc}}{{{value}}}{{/lambda.elixirHeredoc}}
+      {{{decidedDoc.docValue}}}
   {{/vendorExtensions.decided.namedExamples}}
   {{/vendorExtensions.decided.opBodyParameter}}
   {{#vendorExtensions.decided.opSignatureArgsNoServer}}{{#decidedSlot.slotOptions}}
@@ -217,13 +217,13 @@ defmodule {{moduleName}}.Api.{{classname}} do
 
 {{/vendorExtensions.decided.opHasOperationExamples}}
 {{#vendorExtensions.decided.opOperationExamples}}
-  {{#lambda.elixirHeredoc}}{{{heading}}}{{/lambda.elixirHeredoc}} example: {{#lambda.elixirHeredoc}}{{{summary}}}{{/lambda.elixirHeredoc}}
+  {{{decidedDoc.docHeading}}} example: {{{decidedDoc.docSummary}}}
   {{#hasDescription}}
 
-  {{#lambda.elixirHeredoc}}{{{description}}}{{/lambda.elixirHeredoc}}
+  {{{decidedDoc.docDescription}}}
   {{/hasDescription}}
 
-      {{#lambda.elixirHeredoc}}{{{value}}}{{/lambda.elixirHeredoc}}
+      {{{decidedDoc.docValue}}}
 {{^-last}}
 
 {{/-last}}
@@ -232,7 +232,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
 
 {{/vendorExtensions.decided.opHasExposedExtensions}}
 {{#vendorExtensions.decided.opExposedExtensions}}
-  Extension {{#lambda.elixirHeredoc}}{{{name}}}{{/lambda.elixirHeredoc}}: {{#lambda.elixirHeredoc}}{{{value}}}{{/lambda.elixirHeredoc}}
+  Extension {{{decidedDoc.docName}}}: {{{decidedDoc.docValue}}}
 {{/vendorExtensions.decided.opExposedExtensions}}
 
   ## Returns
@@ -834,10 +834,10 @@ defmodule {{moduleName}}.Api.{{classname}} do
 
   {{{vendorExtensions.op.scopesNote}}}
 {{/vendorExtensions.decided.opHasScopeSummary}}
-  {{#vendorExtensions.decided.opResponseSummaries}}
+  {{#vendorExtensions.decided.opResponseSummaryDocs}}
 
-  {{#lambda.elixirHeredoc}}{{{.}}}{{/lambda.elixirHeredoc}}
-  {{/vendorExtensions.decided.opResponseSummaries}}
+  {{{.}}}
+  {{/vendorExtensions.decided.opResponseSummaryDocs}}
   {{#vendorExtensions.decided.opDeprecated}}
 
   **Deprecated**: This operation is deprecated.
@@ -860,13 +860,13 @@ defmodule {{moduleName}}.Api.{{classname}} do
 
 {{/vendorExtensions.decided.opHasOperationExamples}}
 {{#vendorExtensions.decided.opOperationExamples}}
-  {{#lambda.elixirHeredoc}}{{{heading}}}{{/lambda.elixirHeredoc}} example: {{#lambda.elixirHeredoc}}{{{summary}}}{{/lambda.elixirHeredoc}}
+  {{{decidedDoc.docHeading}}} example: {{{decidedDoc.docSummary}}}
   {{#hasDescription}}
 
-  {{#lambda.elixirHeredoc}}{{{description}}}{{/lambda.elixirHeredoc}}
+  {{{decidedDoc.docDescription}}}
   {{/hasDescription}}
 
-      {{#lambda.elixirHeredoc}}{{{value}}}{{/lambda.elixirHeredoc}}
+      {{{decidedDoc.docValue}}}
 {{^-last}}
 
 {{/-last}}
@@ -875,7 +875,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
 
 {{/vendorExtensions.decided.opHasExposedExtensions}}
 {{#vendorExtensions.decided.opExposedExtensions}}
-  Extension {{#lambda.elixirHeredoc}}{{{name}}}{{/lambda.elixirHeredoc}}: {{#lambda.elixirHeredoc}}{{{value}}}{{/lambda.elixirHeredoc}}
+  Extension {{{decidedDoc.docName}}}: {{{decidedDoc.docValue}}}
 {{/vendorExtensions.decided.opExposedExtensions}}
 
   ## Returns

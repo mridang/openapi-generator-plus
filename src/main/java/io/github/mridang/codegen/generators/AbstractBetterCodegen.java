@@ -1307,6 +1307,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             serverMap.put("serverUrl", Optional.ofNullable(server.getUrl()).orElse(""));
             DecidedViews.server(serverMap);
             serverMap.put("serverDescription", server.getDescription());
+            serverMap.put("serverDescriptionDoc",
+                    server.getDescription() == null ? null : docProseText(server.getDescription()));
+            serverMap.put("serverUrlDoc", docProseText(Optional.ofNullable(server.getUrl()).orElse("")));
             // OpenAPI 3.2 Server `name` (D153), carried by the 3.2 loader because the model has
             // no field for it; null for a server without one and for every 3.0 or 3.1 document.
             final Object name = server.getExtensions() == null
@@ -5949,7 +5952,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     private void populateResponseHeaders(CodegenOperation op, Map<String, Object> d, String typeStem) {
         final DecidedResponseHeaders headers =
-                DecidedResponseHeaders.of(op, typeStem, responseHeaderDialect());
+                DecidedResponseHeaders.of(op, typeStem, responseHeaderDialect()).withDocBlock(this::docBlockText);
         decidedResponseHeaders.put(op, headers);
         d.put("hasResponseHeaders", headers.present());
         d.put("responseHeadersClassName", headers.className());
@@ -6292,8 +6295,62 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // is invisible to parameter-scoped template blocks.
         propagateOpDecoratorToParams(op, d);
         op.vendorExtensions.put("decided", new DecidedOperationView(op, d::get)
-                .withSignatureType(this::signatureTypeSpelling));
+                .withSignatureType(this::signatureTypeSpelling)
+                .withDocSpelling(this::docProseText, this::docBlockText));
+        attachDocViews(op);
         op.vendorExtensions.put("decidedCall", DecidedCall.of(op, d));
+    }
+
+    /**
+     * How the language writes a piece of prose from the document (a summary, a heading) in its
+     * documentation comments.
+     *
+     * @param text the prose
+     * @return the prose as it is printed
+     */
+    protected String docProseText(String text) {
+        return text;
+    }
+
+    /**
+     * How the language writes a value from the document that may run over several lines (an example) in
+     * its documentation comments.
+     *
+     * @param text the value
+     * @return the value as it is printed
+     */
+    protected String docBlockText(String text) {
+        return text;
+    }
+
+    /**
+     * How the language writes the description of a model, a field or an enum member as one line of
+     * documentation.
+     *
+     * @param text the description
+     * @return the description as it is printed
+     */
+    protected String docLineText(String text) {
+        return text;
+    }
+
+    private void attachDocViews(CodegenOperation op) {
+        DecidedViews.docs(op.vendorExtensions, this::docProseText, this::docBlockText);
+        if (op.allParams != null) {
+            for (final CodegenParameter param : op.allParams) {
+                DecidedViews.docs(param.vendorExtensions, this::docProseText, this::docBlockText);
+            }
+        }
+        for (final List<CodegenParameter> params : java.util.Arrays.asList(
+                op.queryParams, op.headerParams, op.cookieParams, op.formParams, op.pathParams)) {
+            if (params != null) {
+                params.forEach(
+                        param -> DecidedViews.docs(param.vendorExtensions, this::docProseText, this::docBlockText));
+            }
+        }
+        if (op.bodyParam != null) {
+            DecidedViews.docs(op.bodyParam.vendorExtensions, this::docProseText, this::docBlockText);
+        }
     }
 
     /**
@@ -8093,6 +8150,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 variant.put("variantNameLower", NamingConvention.CAMEL_CASE.apply(variantName));
                 variant.put("url", server.url);
                 variant.put("description", server.description);
+                variant.put("descriptionDoc",
+                        server.description == null ? null : docProseText(server.description));
                 variant.put(
                         "hasDescription",
                         Optional.ofNullable(server.description)
@@ -8762,6 +8821,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         DecidedViews.schemes(context);
         DecidedViews.file(context);
+        DecidedViews.docs(context, this::docProseText, this::docBlockText);
         final String templatePath = embeddedTemplateDir + "/" + templateName;
         try (InputStream is =
                         getClass().getClassLoader().getResourceAsStream(templatePath);
@@ -9775,6 +9835,15 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     continue;
                 }
                 model.vendorExtensions.put("decided", view);
+                view.spellDocs(this::docLineText);
+                if (model.externalDocumentation != null && model.externalDocumentation.getDescription() != null) {
+                    model.vendorExtensions.put(
+                            "externalDocText", docProseText(model.externalDocumentation.getDescription()));
+                }
+                if (model.vars != null) {
+                    model.vars.forEach(
+                            var -> DecidedViews.docs(var.vendorExtensions, this::docProseText, this::docBlockText));
+                }
                 model.vendorExtensions.put("classSnakeName", NamingConvention.SNAKE_CASE.apply(model.classname));
                 final Map<String, DecidedModel.Field> byWire = new HashMap<>();
                 for (final DecidedModel.Field field : view.fields()) {

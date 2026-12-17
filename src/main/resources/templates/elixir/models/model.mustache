@@ -20,7 +20,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
 {{#members}}
 {{#doc}}
   @doc """
-  {{#lambda.singleLine}}{{#lambda.elixirHeredoc}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.elixirHeredoc}}{{/lambda.singleLine}}
+  {{{docLine}}}
   """
 {{/doc}}
 {{^doc}}
@@ -480,9 +480,9 @@ defmodule {{moduleName}}.Models.{{classname}} do
   {{{.}}}
 {{#vars}}{{#vendorExtensions.decidedExamples.examplesNamed}}
 
-  ## {{#lambda.elixirHeredoc}}{{{summary}}}{{/lambda.elixirHeredoc}}
+  ## {{{decidedDoc.docSummary}}}
 
-      {{#lambda.elixirHeredoc}}{{{value}}}{{/lambda.elixirHeredoc}}
+      {{{decidedDoc.docValue}}}
 {{/vendorExtensions.decidedExamples.examplesNamed}}{{/vars}}
 {{#structFields}}{{#deprecated}}
 
@@ -497,7 +497,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
 {{/writeOnly}}{{/structFields}}
   {{#externalDocumentation}}
 
-  See [{{#lambda.elixirHeredoc}}{{{description}}}{{/lambda.elixirHeredoc}}]({{{url}}})
+  See [{{{vendorExtensions.externalDocText}}}]({{{url}}})
   {{/externalDocumentation}}
   """
   {{/description}}
@@ -506,9 +506,9 @@ defmodule {{moduleName}}.Models.{{classname}} do
   Model for {{classname}}.
 {{#vars}}{{#vendorExtensions.decidedExamples.examplesNamed}}
 
-  ## {{#lambda.elixirHeredoc}}{{{summary}}}{{/lambda.elixirHeredoc}}
+  ## {{{decidedDoc.docSummary}}}
 
-      {{#lambda.elixirHeredoc}}{{{value}}}{{/lambda.elixirHeredoc}}
+      {{{decidedDoc.docValue}}}
 {{/vendorExtensions.decidedExamples.examplesNamed}}{{/vars}}
 {{#structFields}}{{#deprecated}}
 
@@ -523,7 +523,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
 {{/writeOnly}}{{/structFields}}
   {{#externalDocumentation}}
 
-  See [{{#lambda.elixirHeredoc}}{{{description}}}{{/lambda.elixirHeredoc}}]({{{url}}})
+  See [{{{vendorExtensions.externalDocText}}}]({{{url}}})
   {{/externalDocumentation}}
   """
   {{/description}}
@@ -540,7 +540,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
 
 {{#doc}}
     @doc """
-    {{#lambda.singleLine}}{{#lambda.elixirHeredoc}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.elixirHeredoc}}{{/lambda.singleLine}}
+    {{{docLine}}}
     """
 {{/doc}}
 {{^doc}}
