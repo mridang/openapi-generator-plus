@@ -5,9 +5,9 @@ namespace {{invokerPackage}}\Test;
 use {{invokerPackage}}\ResponseHeaders;
 use {{invokerPackage}}\ApiHttpResponse;
 use {{invokerPackage}}\Auth\OAuth\OAuth2AuthorizationCodeAuthenticator;
-{{#oauthAuthCodeScheme}}
+{{#phpSupport.authCodeSchemes}}
 use {{invokerPackage}}\Auth\OAuth\{{className}};
-{{/oauthAuthCodeScheme}}
+{{/phpSupport.authCodeSchemes}}
 use {{invokerPackage}}\Errors\OAuth2ServerException;
 
 function makeOAuth2AuthCodeMockClient(
@@ -728,7 +728,7 @@ test('invalidate Access Token drops the access token and keeps the refresh token
     expect($headers['Authorization'])->toBe('Bearer access2');
 })->group('authoauthtwoauthcode016');
 
-{{#oauthAuthCodeScheme}}
+{{#phpSupport.authCodeSchemes}}
 
 test('the authorization code scheme wrapper sends the spec scopes and urls', function (): void {
     $authenticator = new {{className}}('https://api.example.com', 'my-client-id', 'my-client-secret', 'https://app.example.com/callback');
@@ -736,9 +736,9 @@ test('the authorization code scheme wrapper sends the spec scopes and urls', fun
     $url = $authenticator->buildAuthorizationUrl();
 
     expect($url)->toStartWith({{{authorizationUrlLiteral}}} . '?');
-{{#hasScopes}}
+{{#scoped}}
     expect($url)->toContain('scope=' . rawurlencode(implode(' ', {{{scopesLiteral}}})));
-{{/hasScopes}}
+{{/scoped}}
 })->group('authoauthtwoauthcode020');
 
 test('an empty authorization code environment variable counts as unset and fails naming it', function (): void {
@@ -774,7 +774,7 @@ test('an empty authorization code environment variable counts as unset and fails
     }
     expect($wrappers)->toBeGreaterThan(0);
 })->group('authscheme015');
-{{/oauthAuthCodeScheme}}
+{{/phpSupport.authCodeSchemes}}
 
 /**
  * Builds the authenticator of the PKCE tests, with a known verifier in place of the random one.

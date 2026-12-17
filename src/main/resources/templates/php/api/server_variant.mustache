@@ -2,44 +2,42 @@
 
 namespace {{apiPackage}};
 
-{{#hasDescription}}
+{{#phpVariant.docs}}
 /**
- * {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
+ * {{{.}}}
  */
-{{/hasDescription}}
+{{/phpVariant.docs}}
 final class {{serverTypeName}}{{variantName}} extends {{serverTypeName}}
 {
-{{#hasVariables}}
-{{#serverVariables}}
+{{#phpVariant.templated}}
+{{#variables}}
     public readonly {{{variableType}}} ${{camelName}};
-{{/serverVariables}}
+{{/variables}}
 
     public function __construct(
-{{#serverVariables}}
+{{#variables}}
         {{{variableType}}} ${{camelName}},
-{{/serverVariables}}
+{{/variables}}
     ) {
-{{#serverVariables}}
+{{#variables}}
         $this->{{camelName}} = ${{camelName}};
-{{/serverVariables}}
+{{/variables}}
     }
 
-{{/hasVariables}}
+{{/phpVariant.templated}}
     public function getUrl(): string
     {
-{{#hasVariables}}
+{{#phpVariant.templated}}
         $url = '{{url}}';
-{{#serverVariables}}
-{{^-last}}
+{{#replaced}}
         $url = str_replace('{' . '{{name}}' . '}', $this->{{camelName}}{{variableValueSuffix}}, $url);
-{{/-last}}
-{{#-last}}
+{{/replaced}}
+{{#returned}}
         return str_replace('{' . '{{name}}' . '}', $this->{{camelName}}{{variableValueSuffix}}, $url);
-{{/-last}}
-{{/serverVariables}}
-{{/hasVariables}}
-{{^hasVariables}}
+{{/returned}}
+{{/phpVariant.templated}}
+{{#phpVariant.fixed}}
         return '{{url}}';
-{{/hasVariables}}
+{{/phpVariant.fixed}}
     }
 }

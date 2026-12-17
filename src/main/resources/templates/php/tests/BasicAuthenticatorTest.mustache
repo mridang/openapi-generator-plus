@@ -5,16 +5,16 @@ namespace {{invokerPackage}}\Test;
 use {{invokerPackage}}\Auth\ApiKeyAuthenticator;
 use {{invokerPackage}}\Auth\BasicAuthenticator;
 use {{invokerPackage}}\Auth\BearerAuthenticator;
-{{#decided.clientHasDigestAuth}}
+{{#phpSupport.digests}}
 use {{invokerPackage}}\Auth\DigestAuthenticator;
-{{/decided.clientHasDigestAuth}}
+{{/phpSupport.digests}}
 use {{invokerPackage}}\Auth\OAuth\OAuth2AuthorizationCodeAuthenticator;
 use {{invokerPackage}}\Auth\OAuth\OAuth2ClientCredentialsAuthenticator;
 use {{invokerPackage}}\Auth\OAuth\OAuth2PasswordAuthenticator;
 use {{invokerPackage}}\Auth\OAuth\OpenIdConnectAuthenticator;
-{{#basicScheme}}
+{{#phpSupport.basicSchemes}}
 use {{invokerPackage}}\Auth\{{className}};
-{{/basicScheme}}
+{{/phpSupport.basicSchemes}}
 
 test('valid credentials produce basic header', function (): void {
     $auth = new BasicAuthenticator('https://api.example.com', 'alice', 's3cret');
@@ -128,7 +128,7 @@ test('generated scheme wrapper emits a basic header and masks the password', fun
     expect($wrappers)->toBeGreaterThan(0);
 })->group('authbasic002');
 
-{{#basicScheme}}
+{{#phpSupport.basicSchemes}}
 /**
  * Runs $body with the user name and password environment variables of {{className}} set (null unsets one), then restores them.
  */
@@ -202,7 +202,7 @@ test('the base authenticator class reads no environment variable', function (): 
         }
         expect($message)->toBe('Basic auth credentials are required: pass a username and a password');
     });
-{{#bearerScheme}}
+{{#phpSupport.bearerSchemes}}
     $bearerName = '{{tokenEnv}}';
     $bearerPrevious = getenv($bearerName);
     putenv($bearerName . '=from-environment');
@@ -217,10 +217,10 @@ test('the base authenticator class reads no environment variable', function (): 
     } finally {
         putenv($bearerPrevious === false ? $bearerName : $bearerName . '=' . $bearerPrevious);
     }
-{{/bearerScheme}}
+{{/phpSupport.bearerSchemes}}
 })->group('langphp050');
 
-{{/basicScheme}}
+{{/phpSupport.basicSchemes}}
 
 test('password is not leaked in default to string', function (): void {
     $auth = new BasicAuthenticator('https://api.example.com', 'alice', 's3cret-pass');
@@ -374,7 +374,7 @@ test('a password property is masked in the string and debug forms of a model', f
     // Username is non-secret and should still be visible for debugging.
     expect($printR)->toContain('alice');
 })->group('serialization112');
-{{#decided.clientHasDigestAuth}}
+{{#phpSupport.digests}}
 
 /**
  * The RFC 7616 section 3.9.1 user with the cnonce of the example.
@@ -473,4 +473,4 @@ test('a malformed credential fails at construction and the string form masks the
     expect($printed)->toContain('***');
     expect($printed)->toContain('Mufasa');
 })->group('authdigest706');
-{{/decided.clientHasDigestAuth}}
+{{/phpSupport.digests}}

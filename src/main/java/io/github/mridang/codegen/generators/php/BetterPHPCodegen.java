@@ -14,6 +14,7 @@ import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
 import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.NamingConvention;
+import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelId;
@@ -1987,11 +1988,68 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                 }
                 final Map<String, Object> ctx = new HashMap<>(variant);
                 ctx.put("serverTypeName", serverTypeName);
+                ctx.put("phpVariant", serverVariantView(variant, docText()));
                 writePhpClassFile(apiFileFolder(),
                         serverTypeName + variant.get("variantName"),
                         "api/server_variant.mustache", ctx);
             }
         }
+    }
+
+    /**
+     * What a server variant class prints: its doc comment when it has a description, and either its
+     * variables with the replacement that fills each into the URL (the last one returns) or its fixed URL.
+     */
+    static Map<String, Object> serverVariantView(Map<String, Object> variant, DocText text) {
+        final Map<String, Object> out = new HashMap<>();
+        out.put("docs", OptionalBlock.of(PhpSupportView.truthy(variant.get("hasDescription"))
+                ? text.comment(Objects.toString(variant.get("description"), ""))
+                : null));
+        final boolean templated = PhpSupportView.truthy(variant.get("hasVariables"));
+        final Object declared = variant.get("serverVariables");
+        final List<?> variables = declared instanceof List ? (List<?>) declared : List.of();
+        final int last = variables.size() - 1;
+        out.put("templated", OptionalBlock.of(templated
+                ? Map.of("variables", variables,
+                        "replaced", variables.subList(0, Math.max(last, 0)),
+                        "returned", variables.subList(Math.max(last, 0), variables.size()))
+                : null));
+        out.put("fixed", OptionalBlock.when(!templated));
+        return out;
+    }
+
+    /**
+     * What a per-schema exception class prints beyond its names: the statuses as a list with the text
+     * between them, and whether its parent covers a family of statuses and so takes the status.
+     */
+    static Map<String, Object> schemaErrorView(Map<String, Object> schema) {
+        final Object declared = schema.get("statuses");
+        final List<?> statuses = declared instanceof List ? (List<?>) declared : List.of();
+        final List<Map<String, Object>> rows = new ArrayList<>();
+        for (int i = 0; i < statuses.size(); i++) {
+            rows.add(Map.of("status", statuses.get(i), "separator", i + 1 < statuses.size() ? ", " : ""));
+        }
+        return Map.of("statusRows", rows, "families", OptionalBlock.when(PhpSupportView.truthy(schema.get("parentIsFamily"))));
+    }
+
+    /** {@inheritDoc} A per-schema exception class also gets its view. */
+    @Override
+    protected String renderOptionsTemplate(String templateName, Map<String, Object> context) {
+        if (templateName.equals(errorSchemaTemplate())) {
+            context.put("phpSchemaError", schemaErrorView(context));
+        }
+        return super.renderOptionsTemplate(templateName, context);
+    }
+
+    /** {@inheritDoc} Also attaches what the supporting-file templates print. */
+    @Override
+    public Map<String, Object> postProcessSupportingFileData(Map<String, Object> objs) {
+        final Map<String, Object> data = super.postProcessSupportingFileData(objs);
+        data.put("phpSupport", PhpSupportView.of(data, docText(), text -> {
+            final String literal = toDoubleQuotedLiteral(text);
+            return literal.substring(1, literal.length() - 1);
+        }));
+        return data;
     }
 
     /**

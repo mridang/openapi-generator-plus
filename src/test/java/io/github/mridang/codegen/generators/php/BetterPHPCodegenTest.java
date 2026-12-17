@@ -194,6 +194,46 @@ class BetterPHPCodegenTest {
         assertEquals(" (deprecated)", p.vendorExtensions.get("phpDeprecatedSuffix"));
     }
 
+    private static final io.github.mridang.codegen.generators.model.DocText VARIANT_TEXT =
+            new io.github.mridang.codegen.generators.model.DocText(PhpModelDescriptor.DESCRIPTOR);
+
+    @Test
+    void aServerVariantReturnsAfterFillingItsLastVariable() {
+        Map<String, Object> view = BetterPHPCodegen.serverVariantView(Map.of("hasVariables", true,
+                "serverVariables", List.of(Map.of("name", "a"), Map.of("name", "b"))), VARIANT_TEXT);
+        Map<?, ?> templated = (Map<?, ?>) ((List<?>) java.util.Objects.requireNonNull(view.get("templated"))).get(0);
+        assertEquals(List.of(Map.of("name", "a")), templated.get("replaced"));
+        assertEquals(List.of(Map.of("name", "b")), templated.get("returned"));
+        assertEquals(List.of(), view.get("fixed"));
+    }
+
+    @Test
+    void aServerVariantWithoutVariablesReturnsItsUrl() {
+        Map<String, Object> view = BetterPHPCodegen.serverVariantView(Map.of(), VARIANT_TEXT);
+        assertEquals(List.of(), view.get("templated"));
+        assertEquals(List.of(true), view.get("fixed"));
+    }
+
+    @Test
+    void aServerVariantIsDocumentedOnlyWhenItIsDescribed() {
+        assertEquals(List.of("Prod."), BetterPHPCodegen.serverVariantView(
+                Map.of("hasDescription", true, "description", "Prod."), VARIANT_TEXT).get("docs"));
+        assertEquals(List.of(), BetterPHPCodegen.serverVariantView(Map.of(), VARIANT_TEXT).get("docs"));
+    }
+
+    @Test
+    void theStatusesOfASchemaErrorAreSeparatedByCommas() {
+        assertEquals(List.of(Map.of("status", "404", "separator", ", "), Map.of("status", "410", "separator", "")),
+                BetterPHPCodegen.schemaErrorView(Map.of("statuses", List.of("404", "410"))).get("statusRows"));
+    }
+
+    @Test
+    void aSchemaErrorUnderAFamilyTakesTheStatus() {
+        assertEquals(List.of(true),
+                BetterPHPCodegen.schemaErrorView(Map.of("parentIsFamily", true)).get("families"));
+        assertEquals(List.of(), BetterPHPCodegen.schemaErrorView(Map.of()).get("families"));
+    }
+
     private static String condition(boolean decimal, Map<String, Object> entries) {
         Map<String, Object> check = new HashMap<>(entries);
         org.openapitools.codegen.CodegenModel model = new org.openapitools.codegen.CodegenModel();

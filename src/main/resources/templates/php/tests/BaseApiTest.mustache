@@ -12,9 +12,9 @@ use {{invokerPackage}}\Servers;
 use {{invokerPackage}}\TransportOptions;
 use {{invokerPackage}}\Auth\Authenticator;
 use {{invokerPackage}}\Auth\BearerAuthenticator;
-{{#decided.clientHasDigestAuth}}
+{{#phpSupport.digests}}
 use {{invokerPackage}}\Auth\DigestAuthenticator;
-{{/decided.clientHasDigestAuth}}
+{{/phpSupport.digests}}
 use {{invokerPackage}}\Auth\ApiKeyAuthenticator;
 use {{invokerPackage}}\Auth\ApiKeyLocation;
 use {{invokerPackage}}\Errors\ApiException;
@@ -1907,7 +1907,7 @@ test('a bearer authenticator never replays', function (): void {
     expect($requests)->toHaveCount(1);
 })->group('retries002');
 
-{{#decided.clientHasDigestAuth}}
+{{#phpSupport.digests}}
 /**
  * A digest authenticator for Mufasa whose client nonce is fixed to `c`.
  */
@@ -1970,7 +1970,7 @@ test('a later request answers the remembered challenge up front with the nonce c
     expect(sentHeader($client->requests[2]['headers'], 'Authorization'))->toMatch(digestAnswer('00000002'));
 })->group('authdigest703');
 
-{{/decided.clientHasDigestAuth}}
+{{/phpSupport.digests}}
 test('appends auth cookies to a Cookie header the operation already set', function (): void {
     $auth = new TestAuthenticator(cookies: ['session' => 'abc123']);
     $result = makeBaseApiTestableApi()->call(
