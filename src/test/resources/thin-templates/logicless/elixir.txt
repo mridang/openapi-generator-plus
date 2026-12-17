@@ -1,4 +1,6 @@
 # Elixir templates that are finished: logicless, and kept that way by TemplatesStayThinTest.
+template elixir/api/options.mustache
+template elixir/api/response_headers.mustache
 template elixir/api_client.mustache
 template elixir/api_info.mustache
 template elixir/api_module.mustache
@@ -107,7 +109,25 @@ template elixir/test/value_serializer_test.mustache
 template elixir/trace_context_util.mustache
 template elixir/transport_options.mustache
 template elixir/value_serializer.mustache
+loop callSettingsOnlyNotes
+loop deprecations
+loop descriptions
+loop elixirHeaders.booleanParsers
+loop elixirHeaders.dateTimeParsers
+loop elixirHeaders.integerParsers
+loop elixirHeaders.invalidRaisers
+loop elixirHeaders.lineSplitters
+loop elixirHeaders.numberParsers
+loop elixirHeaders.rows
+loop elixirHeaders.valueReaders
 loop elixirView.appDescriptions
 loop elixirView.appNameComments
 loop elixirView.examples
 loop elixirView.tests
+loop examples
+loop params
+loop parsedLists
+loop parsedScalars
+loop plainTexts
+loop setCookies
+loop textLists

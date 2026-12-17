@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.elixir;
 
+import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.operation.MultipartFileParts;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
@@ -1181,11 +1182,12 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             param.put("name", NamingConvention.SNAKE_CASE.apply(p.paramName));
             param.put("typespec", toElixirTypespec(p, moduleName));
             param.put("examples", toExampleDocs(p));
+            param.put("deprecations", OptionalBlock.when(p.isDeprecated));
         }
 
         context.put("moduleName", moduleName);
         context.put("packageName", packageName);
-        context.put("callSettingsOnly", optionsParams.isEmpty());
+        context.put("callSettingsOnlyNotes", OptionalBlock.when(optionsParams.isEmpty()));
         return true;
     }
 
@@ -1685,6 +1687,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
     protected Map<String, String> responseHeadersFiles(
             CodegenOperation op, DecidedResponseHeaders headers, Map<String, Object> context) {
         context.put("moduleName", moduleName);
+        context.put("elixirHeaders", new ElixirResponseHeaderBlocks(headers, text -> docText().comment(text)));
         return Map.of("api/response_headers.mustache", Path.of(getOutputDir(), "lib", packageName, "api",
                 "response_headers", NamingConvention.SNAKE_CASE.apply(headers.className()) + ".ex").toString());
     }
