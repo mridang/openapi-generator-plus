@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators.kotlin;
 
+import io.github.mridang.codegen.generators.operation.DecidedParameter;
+import io.github.mridang.codegen.generators.operation.DecidedCall;
 import org.openapitools.codegen.CodegenProperty;
 import org.openapitools.codegen.CodegenModel;
 import io.github.mridang.codegen.generators.PresenceSyntax;
@@ -1489,6 +1491,236 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     }
 
     /**
+     * Gives the operation and each of its parameters the statements the request prelude prints:
+     * the check of a required value and the lines that write the value into the path, the query,
+     * the headers, the cookies or the form body.
+     *
+     * @param op the operation, after its parameters carry their decisions and option reads
+     * @param classname the API class the operation is declared in
+     */
+    static void spellRequest(CodegenOperation op, String classname) {
+        final String call = classname + "." + op.operationId;
+        final Object view = op.vendorExtensions.get("decidedCall");
+        final boolean passed = view instanceof DecidedCall
+                && truthy(((DecidedCall) view).callHasOptions())
+                && truthy(((DecidedCall) view).callOptionsRequired());
+        op.vendorExtensions.put("kotlinOptionsAccess", passed ? "." : "?.");
+        op.vendorExtensions.put("kotlinPathStart",
+                op.pathParams.isEmpty() ? " = \"" + op.path + "\"" : " =\n                \"" + op.path + "\"");
+        final StringBuilder checks = new StringBuilder();
+        for (final CodegenParameter param : op.pathParams) {
+            if (param.required) {
+                checks.append(requiredCheck(decisions(param), param.paramName, "", call));
+            }
+            param.vendorExtensions.put("kotlinPathValue", pathValue(decisions(param), param));
+        }
+        if (op.bodyParam != null && op.bodyParam.required) {
+            checks.append(presenceCheck(op.bodyParam.paramName, "", call));
+        }
+        op.queryParams.forEach(param -> checks.append(queryRequiredCheck(decisions(param), param, call)));
+        Stream.of(op.headerParams, op.formParams, op.cookieParams)
+                .flatMap(List::stream)
+                .filter(param -> param.required)
+                .forEach(param -> checks.append(requiredCheck(decisions(param), param.paramName, "options.", call)));
+        op.vendorExtensions.put("kotlinRequiredChecks", checks.toString());
+        for (final CodegenParameter param : op.queryParams) {
+            param.vendorExtensions.put("kotlinWrite", queryWrite(decisions(param), param));
+        }
+        for (final CodegenParameter param : op.headerParams) {
+            param.vendorExtensions.put("kotlinWrite", guarded(param, "            headerParams[\"" + wire(param)
+                    + "\"] = " + serialized(decisions(param), param, "header") + " as String"));
+        }
+        for (final CodegenParameter param : op.cookieParams) {
+            param.vendorExtensions.put("kotlinWrite", cookieWrite(decisions(param), param));
+        }
+        for (final CodegenParameter param : op.formParams) {
+            param.vendorExtensions.put("kotlinWrite", formWrite(decisions(param), param));
+        }
+    }
+
+    private static DecidedParameter decisions(CodegenParameter param) {
+        return (DecidedParameter) Objects.requireNonNull(param.vendorExtensions.get("decided"));
+    }
+
+    private static boolean truthy(@Nullable Object value) {
+        return value != null && !Boolean.FALSE.equals(value) && !"".equals(value);
+    }
+
+    private static String wire(CodegenParameter param) {
+        return String.valueOf(param.vendorExtensions.get("wireLiteral"));
+    }
+
+    private static String missing(String name, String call) {
+        return "            \"Missing the required parameter '" + name + "' when calling " + call + "\"\n        }\n";
+    }
+
+    private static String presenceCheck(String name, String owner, String call) {
+        return "        requireNotNull(" + owner + name + ") {\n" + missing(name, call);
+    }
+
+    private static String requiredCheck(DecidedParameter decided, String name, String owner, String call) {
+        final String present = presenceCheck(name, owner, call);
+        return decided.stringTyped()
+                ? present + "        require(" + owner + name + ".isNotEmpty()) {\n" + missing(name, call)
+                : present;
+    }
+
+    private static String queryRequiredCheck(DecidedParameter decided, CodegenParameter param, String call) {
+        if (!param.required) {
+            return "";
+        }
+        if (!decided.queryRequiredNullable()) {
+            return requiredCheck(decided, param.paramName, "options.", call);
+        }
+        return decided.stringTyped()
+                ? "        require(options." + param.paramName + "?.isNotEmpty() != false) {\n"
+                        + "            \"Missing the required parameter '" + param.paramName + "' when calling " + call
+                        + "\"\n        }\n"
+                : "";
+    }
+
+    private static String serialized(DecidedParameter decided, CodegenParameter param, String location) {
+        final Object read = param.vendorExtensions.get("optionRead");
+        return decided.queryContent()
+                ? "ValueSerializer.serializeContent(\"" + wire(param) + "\", " + read + ", \"" + location + "\")"
+                : "ValueSerializer.serializeStyled(\"" + wire(param) + "\", " + read + ", \"" + location + "\", \""
+                        + param.dataType + "\", null, \"" + param.style + "\", " + param.isExplode + ")";
+    }
+
+    private static String pathValue(DecidedParameter decided, CodegenParameter param) {
+        final String value = decided.queryContent()
+                ? "ValueSerializer.serializeContent(\"" + wire(param) + "\", " + param.paramName
+                        + ", \"path\") as String"
+                : "ValueSerializer.serializeStyled(\"" + wire(param) + "\", " + param.paramName + ", \"path\", \""
+                        + param.dataType + "\", null, \"" + param.style + "\", " + param.isExplode + ") as String";
+        return decided.pathAllowReserved() ? "ValueSerializer.allowReservedInPath(" + value + ")" : value;
+    }
+
+    /** The lines that write an optional value only when the caller set it, and a required one always. */
+    private static String guarded(CodegenParameter param, String statement) {
+        return param.required ? statement
+                : "        if (" + param.vendorExtensions.get("optionProbe") + " != null) {\n" + statement
+                        + "\n        }";
+    }
+
+    private static String queryWrite(DecidedParameter decided, CodegenParameter param) {
+        final String wire = wire(param);
+        final String joining = truthy(decided.valueCollectionFormat())
+                ? "\"" + param.collectionFormat + "\"" : "null";
+        final String styling = ", \"query\", \"" + param.dataType + "\", " + joining + ", \"" + param.style + "\", "
+                + param.isExplode + ")";
+        final String reserved = ", " + decided.allowReserved() + ")";
+        final String name = param.paramName;
+        switch (decided.query()) {
+            case DEEP_OBJECT:
+                return guarded(param, "            queryParams.putAll(ValueSerializer.serializeDeepObject(\"" + wire
+                        + "\", " + param.vendorExtensions.get("optionRead") + "))");
+            case CONTENT:
+                return guarded(param, "            queryParams[\"" + wire + "\"] = objectSerializer.serialize("
+                        + param.vendorExtensions.get("optionRead") + ")");
+            case REQUIRED_NULLABLE:
+                return String.join("\n",
+                        "        val " + name + "Value = options." + name,
+                        "        if (" + name + "Value == null) {",
+                        "            queryParams[\"" + wire + "\"] = \"\"",
+                        "        } else {",
+                        "            ValueSerializer.putQuery(queryParams, \"" + wire
+                                + "\", ValueSerializer.serializeStyled(\"" + wire + "\", " + name + "Value" + styling
+                                + reserved,
+                        "        }");
+            case STYLED_ALLOW_EMPTY:
+                return String.join("\n",
+                        "        if (options != null) {",
+                        "            val " + name + "Styled = ValueSerializer.serializeStyled(\"" + wire + "\", options."
+                                + name + styling,
+                        "            ValueSerializer.putQuery(queryParams, \"" + wire + "\", " + name + "Styled" + reserved,
+                        "        }");
+            default:
+                return guarded(param, "            ValueSerializer.putQuery(queryParams, \"" + wire
+                        + "\", ValueSerializer.serializeStyled(\"" + wire + "\", "
+                        + param.vendorExtensions.get("optionRead") + styling + reserved);
+        }
+    }
+
+    private static String cookieWrite(DecidedParameter decided, CodegenParameter param) {
+        final String open = param.required ? "        run {"
+                : "        if (" + param.vendorExtensions.get("optionProbe") + " != null) {";
+        final String name = param.paramName;
+        if (decided.cookieStyle()) {
+            return String.join("\n",
+                    open,
+                    "            val " + name + "Pairs = ValueSerializer.cookiePairs(\"" + wire(param) + "\", "
+                            + param.vendorExtensions.get("optionRead") + ", " + param.isExplode + ")",
+                    "            if (" + name + "Pairs.isNotEmpty()) {",
+                    "                cookieParts.add(" + name + "Pairs)",
+                    "            }",
+                    "        }");
+        }
+        return String.join("\n",
+                open,
+                "            // RFC 6265 — validate the assembled cookie name/value before it is",
+                "            // joined into the Cookie header, exactly as the auth-cookie path in",
+                "            // BaseApi does. A CR/LF or other control character in the serialized",
+                "            // value must fail closed here to prevent request-header injection,",
+                "            // rather than being interpolated raw into the Cookie header.",
+                "            val cookieName = \"" + wire(param) + "\"",
+                "            val cookieValue = " + serialized(decided, param, "cookie") + " as String",
+                "            require(isValidCookieName(cookieName)) {",
+                "                \"Cookie name '$cookieName' contains characters forbidden by RFC 6265\"",
+                "            }",
+                "            require(isValidCookieValue(cookieValue)) {",
+                "                \"Cookie value for '$cookieName' contains characters outside the RFC 6265 cookie-octet set; "
+                        + "percent-encode the value before passing it\"",
+                "            }",
+                "            cookieParts.add(\"$cookieName=$cookieValue\")",
+                "        }");
+    }
+
+    private static String formWrite(DecidedParameter decided, CodegenParameter param) {
+        final boolean nullableOptions = truthy(decided.valueOptionsNullable());
+        final String indent = param.required ? "        " : "            ";
+        final String owner = param.required || !nullableOptions ? "options." : "options!!.";
+        final String value = owner + param.paramName;
+        final String wire = wire(param);
+        final boolean reserved = truthy(decided.valueFormAllowReserved());
+        final String statement;
+        if (truthy(decided.valueFormStyled())) {
+            statement = indent + "ValueSerializer.putQuery(formBody, \"" + wire
+                    + "\", ValueSerializer.serializeStyled(\"" + wire + "\", " + value + ", \"query\", \""
+                    + param.dataType + "\", null, \"" + param.style + "\", " + param.isExplode + "), " + reserved + ")";
+        } else if (truthy(decided.valuePartEncoded())) {
+            statement = String.join("\n",
+                    indent + "formBody[\"" + wire + "\"] =",
+                    indent + "    ValueSerializer.encodedPart(",
+                    indent + "        " + value + ",",
+                    indent + "        " + partContentType(decided.valuePartContentType()) + ",",
+                    indent + "        linkedMapOf(" + partHeaders(decided.valuePartHeaders()) + "),",
+                    indent + "    )");
+        } else {
+            statement = indent + "formBody[\"" + wire + "\"] = "
+                    + (reserved ? "ValueSerializer.maybeAllowReserved(" + value + ", true)" : value);
+        }
+        return param.required ? statement
+                : "        if (options" + (nullableOptions ? "?" : "") + "." + param.paramName + " != null) {\n"
+                        + statement + "\n        }";
+    }
+
+    private static String partContentType(@Nullable Object contentType) {
+        return truthy(contentType) ? "\"" + escapeKotlinString(String.valueOf(contentType)) + "\"" : "null";
+    }
+
+    private static String partHeaders(@Nullable Object headers) {
+        if (!(headers instanceof List)) {
+            return "";
+        }
+        return ((List<?>) headers).stream()
+                .map(header -> (Map<?, ?>) header)
+                .map(header -> "\"" + escapeKotlinString(String.valueOf(header.get("name"))) + "\" to \""
+                        + escapeKotlinString(String.valueOf(header.get("value"))) + "\"")
+                .collect(Collectors.joining(", "));
+    }
+
+    /**
      * Puts the per-operation server before the optional-parameters object in
      * every operation signature: required parameters, then server, then the
      * options object. Adding security (which adds the options object) never
@@ -1521,6 +1753,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                 }
                 printStreamReturn(op, decidedOperation(op).stream());
                 spellOptionReads(op);
+                spellRequest(op, result.getOperations().getClassname());
                 addPagedItemImport(op, imports);
                 anyBodySource |= op.bodyParam != null && "BodySource".equals(op.bodyParam.dataType);
                 anyBodySource |= usesMultipartFile(op);
