@@ -92,18 +92,18 @@ abstract interface class {{classname}}Interface {
 {{#vendorExtensions.decided.opDeprecated}}
   @Deprecated('This operation is deprecated.')
 {{/vendorExtensions.decided.opDeprecated}}
-  Future<{{{returnType}}}> {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{{dataType}}}{{#decidedSlot.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}}?{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{^decidedSlot.slotOptions}}{{#nullable}}?{{/nullable}}{{/decidedSlot.slotOptions}} {{paramName}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSignatureArgs}}, [{{#vendorExtensions.decided.opHasMultipleConsumes}}String? requestContentType, {{/vendorExtensions.decided.opHasMultipleConsumes}}StreamOptions? streamOptions]);
+  Future<{{{returnType}}}> {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSignatureArgs}}, [{{#vendorExtensions.decided.opHasMultipleConsumes}}String? requestContentType, {{/vendorExtensions.decided.opHasMultipleConsumes}}StreamOptions? streamOptions]);
 {{/vendorExtensions.decided.opStreamOnly}}
 {{^vendorExtensions.decided.opStreamOnly}}
 {{#vendorExtensions.decided.opDeprecated}}
   @Deprecated('This operation is deprecated.')
 {{/vendorExtensions.decided.opDeprecated}}
-  Future<{{#vendorExtensions.decided.opReturns}}{{{.}}}{{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}void{{/vendorExtensions.decided.opReturns}}> {{operationId}}({{#vendorExtensions.decided.opSignatureArgs}}{{{dataType}}}{{#decidedSlot.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}}?{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{^decidedSlot.slotOptions}}{{#nullable}}?{{/nullable}}{{/decidedSlot.slotOptions}} {{paramName}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, [String? requestContentType]{{/vendorExtensions.decided.opHasMultipleConsumes}});
+  Future<{{#vendorExtensions.decided.opReturns}}{{{.}}}{{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}void{{/vendorExtensions.decided.opReturns}}> {{operationId}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, [String? requestContentType]{{/vendorExtensions.decided.opHasMultipleConsumes}});
 
 {{#vendorExtensions.decided.opDeprecated}}
   @Deprecated('This operation is deprecated.')
 {{/vendorExtensions.decided.opDeprecated}}
-  Future<ApiResult<{{#vendorExtensions.decided.opReturns}}{{{.}}}{{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}void{{/vendorExtensions.decided.opReturns}}>> {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.decided.opSignatureArgs}}{{{dataType}}}{{#decidedSlot.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}}?{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{^decidedSlot.slotOptions}}{{#nullable}}?{{/nullable}}{{/decidedSlot.slotOptions}} {{paramName}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, [String? requestContentType]{{/vendorExtensions.decided.opHasMultipleConsumes}});
+  Future<ApiResult<{{#vendorExtensions.decided.opReturns}}{{{.}}}{{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}void{{/vendorExtensions.decided.opReturns}}>> {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, [String? requestContentType]{{/vendorExtensions.decided.opHasMultipleConsumes}});
 {{#vendorExtensions.decided.opHasPagesMethod}}
 {{>api/operation_pages_interface}}
 {{/vendorExtensions.decided.opHasPagesMethod}}
@@ -168,7 +168,7 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
   @Deprecated('This operation is deprecated.')
 {{/vendorExtensions.decided.opDeprecated}}
   @override
-  Future<{{{returnType}}}> {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{{dataType}}}{{#decidedSlot.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}}?{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{^decidedSlot.slotOptions}}{{#nullable}}?{{/nullable}}{{/decidedSlot.slotOptions}} {{paramName}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSignatureArgs}}, [{{#vendorExtensions.decided.opHasMultipleConsumes}}String? requestContentType, {{/vendorExtensions.decided.opHasMultipleConsumes}}StreamOptions? streamOptions]) async {
+  Future<{{{returnType}}}> {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSignatureArgs}}, [{{#vendorExtensions.decided.opHasMultipleConsumes}}String? requestContentType, {{/vendorExtensions.decided.opHasMultipleConsumes}}StreamOptions? streamOptions]) async {
 {{>api/operation_prelude}}
     return {{#vendorExtensions.decided.opStreamsSse}}invokeApiForSse{{/vendorExtensions.decided.opStreamsSse}}{{^vendorExtensions.decided.opStreamsSse}}invokeApiForJsonLines{{/vendorExtensions.decided.opStreamsSse}}<{{{vendorExtensions.op.streamItem}}}>(
       method: '{{httpMethod}}',
@@ -279,7 +279,7 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
   @Deprecated('This operation is deprecated.')
 {{/vendorExtensions.decided.opDeprecated}}
   @override
-  Future<{{#vendorExtensions.decided.opReturns}}{{{.}}}{{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}void{{/vendorExtensions.decided.opReturns}}> {{operationId}}({{#vendorExtensions.decided.opSignatureArgs}}{{{dataType}}}{{#decidedSlot.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}}?{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{^decidedSlot.slotOptions}}{{#nullable}}?{{/nullable}}{{/decidedSlot.slotOptions}} {{paramName}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, [String? requestContentType]{{/vendorExtensions.decided.opHasMultipleConsumes}}) async {
+  Future<{{#vendorExtensions.decided.opReturns}}{{{.}}}{{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}void{{/vendorExtensions.decided.opReturns}}> {{operationId}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, [String? requestContentType]{{/vendorExtensions.decided.opHasMultipleConsumes}}) async {
 {{#vendorExtensions.decided.opReturns}}
     final result = await {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, requestContentType{{/vendorExtensions.decided.opHasMultipleConsumes}});
     final data = result.data;
@@ -313,13 +313,13 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
   @Deprecated('This operation is deprecated.')
 {{/vendorExtensions.decided.opDeprecated}}
   @override
-  Future<ApiResult<{{#vendorExtensions.decided.opReturns}}{{{.}}}{{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}void{{/vendorExtensions.decided.opReturns}}>> {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.decided.opSignatureArgs}}{{{dataType}}}{{#decidedSlot.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}}?{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{^decidedSlot.slotOptions}}{{#nullable}}?{{/nullable}}{{/decidedSlot.slotOptions}} {{paramName}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, [String? requestContentType]{{/vendorExtensions.decided.opHasMultipleConsumes}}) async {
+  Future<ApiResult<{{#vendorExtensions.decided.opReturns}}{{{.}}}{{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}void{{/vendorExtensions.decided.opReturns}}>> {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, [String? requestContentType]{{/vendorExtensions.decided.opHasMultipleConsumes}}) async {
 {{#vendorExtensions.decided.pagingUrlPaged}}
     return _{{operationId}}Page({{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}, {{/vendorExtensions.decided.opSignatureArgs}}null);
   }
 
   /* One page of the list: the first when pageUrl is null, else the URL the Link header or the body named. */
-  Future<ApiResult<{{#vendorExtensions.decided.opReturns}}{{{.}}}{{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}void{{/vendorExtensions.decided.opReturns}}>> _{{operationId}}Page({{#vendorExtensions.decided.opSignatureArgs}}{{{dataType}}}{{#decidedSlot.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}}?{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{^decidedSlot.slotOptions}}{{#nullable}}?{{/nullable}}{{/decidedSlot.slotOptions}} {{paramName}}, {{/vendorExtensions.decided.opSignatureArgs}}String? pageUrl) async {
+  Future<ApiResult<{{#vendorExtensions.decided.opReturns}}{{{.}}}{{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}void{{/vendorExtensions.decided.opReturns}}>> _{{operationId}}Page({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}String? pageUrl) async {
 {{/vendorExtensions.decided.pagingUrlPaged}}
 {{>api/operation_prelude}}
 {{#vendorExtensions.decided.pagingUrlPaged}}

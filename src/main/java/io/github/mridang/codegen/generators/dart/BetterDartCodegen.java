@@ -1512,4 +1512,12 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         responseHeadersClasses.add(className);
     }
 
+
+    /** How this language writes the arguments of an operation's signature. */
+    @Override
+    protected io.github.mridang.codegen.generators.operation.ArgumentSyntax argumentSyntax() {
+        return new io.github.mridang.codegen.generators.operation.ArgumentSyntax()
+                .form("parameter", "*", "%{type} %{name}")
+                .form("parameter", "*?", "%{type}? %{name}");
+    }
 }

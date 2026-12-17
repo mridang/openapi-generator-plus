@@ -953,4 +953,16 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     protected String serverEnumValueSuffix() {
         return ".rawValue";
     }
+
+    /** How this language writes the arguments of an operation's signature. */
+    @Override
+    protected io.github.mridang.codegen.generators.operation.ArgumentSyntax argumentSyntax() {
+        return new io.github.mridang.codegen.generators.operation.ArgumentSyntax()
+                .form("parameter", "*", "%{name}: %{type}")
+                .form("parameter", "*?", "%{name}: %{type}?")
+                .form("parameter", "server", "%{name}: (any %{type})?")
+                .form("parameterWithDefault", "*", "%{name}: %{type}")
+                .form("parameterWithDefault", "*?", "%{name}: %{type}? = nil")
+                .form("parameterWithDefault", "server", "%{name}: (any %{type})? = nil");
+    }
 }

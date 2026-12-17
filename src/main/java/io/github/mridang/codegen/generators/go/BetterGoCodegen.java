@@ -1660,4 +1660,15 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         return docProseText(text);
     }
 
+
+    /** How this language writes the arguments of an operation's signature. */
+    @Override
+    protected io.github.mridang.codegen.generators.operation.ArgumentSyntax argumentSyntax() {
+        return new io.github.mridang.codegen.generators.operation.ArgumentSyntax()
+                .form("parameter", "path", "%{name} %{type}")
+                .form("parameter", "body", "%{name} %{type}")
+                .form("parameter", "body?", "%{name} *%{type}")
+                .form("parameter", "options", "options *opts.%{type}")
+                .form("parameter", "server", "server %{type}");
+    }
 }

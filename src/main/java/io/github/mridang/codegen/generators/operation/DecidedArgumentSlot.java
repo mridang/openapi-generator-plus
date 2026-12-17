@@ -11,6 +11,7 @@ public final class DecidedArgumentSlot {
 
     private Map<String, Object> argument = Map.of();
     private UnaryOperator<String> signatureType = UnaryOperator.identity();
+    private ArgumentSyntax syntax = new ArgumentSyntax();
 
     private final String kind;
 
@@ -47,6 +48,27 @@ public final class DecidedArgumentSlot {
     public String slotSignatureType() {
         final Object type = argument.get("dataType");
         return signatureType.apply(type == null ? "" : type.toString());
+    }
+
+    /** The argument in each form the language declares, by form name. */
+    public Map<String, String> slotText() {
+        final Object name = argument.get("paramName");
+        final Object type = argument.get("dataType");
+        return syntax.write(kind, Boolean.TRUE.equals(argument.get("nullable")),
+                name == null ? "" : name.toString(), type == null ? "" : type.toString());
+    }
+
+    /**
+     * Gives the slot the forms the language writes an argument in.
+     *
+     * @param forms the language's argument syntax
+     * @return this slot
+     */
+    @edu.umd.cs.findbugs.annotations.SuppressFBWarnings(value = "EI_EXPOSE_REP2",
+            justification = "the syntax is the language's declaration and is only read")
+    public DecidedArgumentSlot withSyntax(ArgumentSyntax forms) {
+        this.syntax = forms;
+        return this;
     }
 
     /**
