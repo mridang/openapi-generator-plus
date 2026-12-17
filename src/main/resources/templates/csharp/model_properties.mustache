@@ -42,9 +42,9 @@
 {{/nullable}}
 {{/required}}
 {{^required}}
-{{#vendorExtensions.writesNull}}
+{{#vendorExtensions.decided.writtenWhenAbsent}}
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
-{{/vendorExtensions.writesNull}}
+{{/vendorExtensions.decided.writtenWhenAbsent}}
 {{/required}}
     [JsonPropertyName("{{{vendorExtensions.wireLiteral}}}")]
 {{#guarded}}
@@ -57,7 +57,7 @@
     private readonly {{{typeText}}} _{{camelName}} = null!;
 {{/guarded}}
 {{^guarded}}
-    public {{#required}}required {{/required}}{{{typeText}}} {{name}} { get; init; }{{^required}}{{#vendorExtensions.siblingDefaultIsEnum}} = global::{{packageName}}.Models.{{vendorExtensions.siblingDefaultEnumType}}.{{vendorExtensions.siblingDefaultEnumVar}};{{/vendorExtensions.siblingDefaultIsEnum}}{{/required}}
+    public {{#required}}required {{/required}}{{{typeText}}} {{name}} { get; init; }{{^required}}{{#vendorExtensions.decided.siblingEnumDefault}} = global::{{packageName}}.Models.{{vendorExtensions.siblingDefaultEnumType}}.{{vendorExtensions.siblingDefaultEnumVar}};{{/vendorExtensions.decided.siblingEnumDefault}}{{/required}}
 {{/guarded}}
 {{/defaultText}}
 {{^-last}}

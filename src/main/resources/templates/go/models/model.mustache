@@ -237,7 +237,7 @@ type {{classname}} struct {
 {{#vendorExtensions.decided}}
 {{#deprecated}}
 	//
-	// Deprecated: {{#deprecationMessage}}{{{deprecationMessage}}}{{/deprecationMessage}}{{^deprecationMessage}}This property is deprecated.{{/deprecationMessage}}
+	// Deprecated: This property is deprecated.
 {{/deprecated}}
 {{#readOnly}}
 	// Read-only: the server sets this property. It is still sent and received
@@ -454,15 +454,11 @@ func (o {{classname}}) MarshalJSON() ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-{{#additionalShape}}
-{{#leaf}}
-{{#duration}}
+{{#additionalDurations}}
 	if extra, err = protoduration.EncodeJSON(extra); err != nil {
 		return nil, err
 	}
-{{/duration}}
-{{/leaf}}
-{{/additionalShape}}
+{{/additionalDurations}}
 	/* Merge the two JSON objects. When every struct field is omitted the
 	   base marshals to "{}" (len 2); replacing its closing brace with a
 	   comma would yield invalid JSON ("{,...}"), so return the extras

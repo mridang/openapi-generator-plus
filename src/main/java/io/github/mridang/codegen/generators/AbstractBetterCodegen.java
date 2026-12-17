@@ -1057,6 +1057,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final Object models = objs.get("models");
         if (models instanceof List) {
             objs.putAll(RoundTripSchemas.describe(openAPI, (List<ModelMap>) models));
+            decideRoundTripRows(objs);
         }
         for (final String[] kind : new String[][] {{"streamsBinary", "binaryStream"}, {"streamsSse", "sseStream"},
                 {"streamsJsonLines", "jsonLinesStream"}, {"hasPagesMethod", "paged"}}) {
@@ -9880,6 +9881,17 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
     }
 
+    /** Gives the rows of the round-trip test the decided view its template reads. */
+    private void decideRoundTripRows(final Map<String, Object> objs) {
+        for (final String key : List.of("roundTripModels", "roundTripSchemaChunks")) {
+            if (objs.get(key) instanceof List) {
+                @SuppressWarnings("unchecked")
+                final List<Map<String, Object>> rows = (List<Map<String, Object>>) objs.get(key);
+                DecidedClient.decideRows(additionalProperties, rows);
+            }
+        }
+    }
+
     /**
      * How the constraint validator of the language writes each check, by keyword, in the form
      * {@link ConstraintChecks#spell} reads. Empty for a language whose template branches on the keyword.
@@ -9912,6 +9924,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         for (final ModelsMap modelsMap : models.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final CodegenModel model = modelMap.getModel();
+                if (model.vendorExtensions.get("decided") instanceof DecidedModel) {
+                    ((DecidedModel) model.vendorExtensions.get("decided")).noteModel(model);
+                }
                 for (final List<CodegenProperty> props :
                         Arrays.asList(model.vars, model.allVars, model.requiredVars, model.optionalVars)) {
                     if (props == null) {
@@ -9922,6 +9937,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         if (view instanceof DecidedModel.Field) {
                             ((DecidedModel.Field) view).noteExamples(prop.vendorExtensions.get("pluralExamples"));
                             ((DecidedModel.Field) view).noteInlineEnum(prop.vendorExtensions.get("decidedEnum"));
+                            ((DecidedModel.Field) view).noteProperty(prop);
                         }
                     }
                 }

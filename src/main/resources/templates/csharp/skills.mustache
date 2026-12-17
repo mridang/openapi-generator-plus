@@ -504,7 +504,7 @@ All API methods are asynchronous; call them with `await`.
 
 Models are generated as immutable C# records under the `{{packageName}}.Models` namespace: properties are `init`-only, and `var next = model with { Property = value };` copies one.
 
-{{#models}}{{#model}}{{#-first}}{{^isEnum}}{{#vars}}{{#-first}}```csharp file
+{{#models}}{{#model}}{{#-first}}{{^vendorExtensions.decided.enumeration}}{{#vars}}{{#-first}}```csharp file
 using {{packageName}}.Models;
 
 public static class Copies
@@ -512,7 +512,7 @@ public static class Copies
     public static {{classname}} WithSame{{name}}({{classname}} model, {{classname}} other) =>
         model with { {{name}} = other.{{name}} };
 }
-```{{/-first}}{{/vars}}{{/isEnum}}{{/-first}}{{/model}}{{/models}}
+```{{/-first}}{{/vars}}{{/vendorExtensions.decided.enumeration}}{{/-first}}{{/model}}{{/models}}
 
 ## Binary / File Uploads
 

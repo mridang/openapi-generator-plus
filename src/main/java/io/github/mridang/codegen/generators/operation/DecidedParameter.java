@@ -229,6 +229,12 @@ public final class DecidedParameter {
                 && Boolean.TRUE.equals(parameter.vendorExtensions.get("guardsEmpty"));
     }
 
+    /** Whether a null value of the parameter is refused before the request is built. */
+    public boolean paramGuardsNull() {
+        return parameter.vendorExtensions != null
+                && Boolean.TRUE.equals(parameter.vendorExtensions.get("guardsNull"));
+    }
+
     /** Whether the document marks the parameter deprecated. */
     public boolean paramRetired() {
         return parameter.isDeprecated;

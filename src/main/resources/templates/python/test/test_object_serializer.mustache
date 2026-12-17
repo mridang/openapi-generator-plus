@@ -3874,9 +3874,9 @@ _ROUND_TRIP_SCHEMAS = (
 )
 _ROUND_TRIP_MODELS = [
 {{#decided.clientRoundTripModels}}
-{{^model.vendorExtensions.isTuple}}
+{{^decided.rowTuple}}
     '{{classname}}',
-{{/model.vendorExtensions.isTuple}}
+{{/decided.rowTuple}}
 {{/decided.clientRoundTripModels}}
 ]
 

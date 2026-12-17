@@ -9,7 +9,7 @@
         {
             using System.Text.Json.JsonDocument doc = System.Text.Json.JsonDocument.ParseValue(ref reader);
             string raw = doc.RootElement.GetRawText();
-            {{#vendorExtensions.discriminatorDefault}}
+            {{#vendorExtensions.decided.unlistedSubtype}}
             /* defaultMapping (D187): a missing or unlisted value is the default subtype. */
             string? found = doc.RootElement.ValueKind == System.Text.Json.JsonValueKind.Object
                 && doc.RootElement.TryGetProperty("{{vendorExtensions.decided.discriminator}}", out System.Text.Json.JsonElement probe)
@@ -25,7 +25,7 @@
             {
                 return System.Text.Json.JsonSerializer.Deserialize<{{vendorExtensions.discriminatorDefault}}>(raw, options);
             }
-            {{/vendorExtensions.discriminatorDefault}}
+            {{/vendorExtensions.decided.unlistedSubtype}}
             if (doc.RootElement.TryGetProperty("{{vendorExtensions.decided.discriminator}}", out System.Text.Json.JsonElement disc)
                 && disc.ValueKind != System.Text.Json.JsonValueKind.Null)
             {

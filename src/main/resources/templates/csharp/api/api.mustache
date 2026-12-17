@@ -376,9 +376,9 @@ public class {{classname}} : BaseApi, I{{classname}}
     "Missing the required parameter" message. A missing path parameter is
     checked first, so a call missing both names the path parameter. }}
 {{#pathParams}}
-{{#vendorExtensions.guardsNull}}
+{{#vendorExtensions.decided.paramGuardsNull}}
         ArgumentNullException.ThrowIfNull({{paramName}}, nameof({{paramName}}));
-{{/vendorExtensions.guardsNull}}
+{{/vendorExtensions.decided.paramGuardsNull}}
 {{#vendorExtensions.decided.paramGuardsEmpty}}
         if (string.IsNullOrEmpty({{paramName}}))
         {
@@ -515,15 +515,15 @@ public class {{classname}} : BaseApi, I{{classname}}
         {
             Dictionary<string, string> deepObj = ValueSerializer.SerializeDeepObject(
                 "{{{vendorExtensions.wireLiteral}}}",
-{{#isMap}}
+{{#vendorExtensions.decided.paramMap}}
                 options.{{vendorExtensions.pascalName}}.ToDictionary(
                     entry => entry.Key,
                     entry => (object?)entry.Value
                 )
-{{/isMap}}
-{{^isMap}}
+{{/vendorExtensions.decided.paramMap}}
+{{^vendorExtensions.decided.paramMap}}
                 ToDeepObjectFields(options.{{vendorExtensions.pascalName}})
-{{/isMap}}
+{{/vendorExtensions.decided.paramMap}}
             );
             foreach (KeyValuePair<string, string> entry in deepObj)
             {
@@ -755,8 +755,8 @@ public class {{classname}} : BaseApi, I{{classname}}
     (security: []) is explicitly unauthenticated: pass the NoAuth sentinel so
     BaseApi suppresses the client-level authenticator and attaches no credential
     (passing null here would WRONGLY re-acquire it and leak the credential). }}
-                {{#vendorExtensions.decidedCall.callAuthenticated}}{{#vendorExtensions.decidedCall.callCombinesSchemes}}ResolveRequirementAuth({{#vendorExtensions.decidedCall.callSecurityAlternatives}}new List<string> { {{#decided.rowSchemeIds}}"{{{schemeId}}}"{{^-last}}, {{/-last}}{{/decided.rowSchemeIds}} }{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSecurityAlternatives}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{^vendorExtensions.decidedCall.callCombinesSchemes}}ResolveSchemeAuth({{#authMethods}}"{{{name}}}"{{^-last}}, {{/-last}}{{/authMethods}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{/vendorExtensions.decidedCall.callAuthenticated}}{{^vendorExtensions.decidedCall.callAuthenticated}}{{#vendorExtensions.decidedCall.callAnonymous}}NoAuth.Instance{{/vendorExtensions.decidedCall.callAnonymous}}{{^vendorExtensions.decidedCall.callAnonymous}}null{{/vendorExtensions.decidedCall.callAnonymous}}{{/vendorExtensions.decidedCall.callAuthenticated}}{{^vendorExtensions.decided.opFormFields}}{{#vendorExtensions.decidedCall.callBody}}{{#isBinary}},
-                rawBody: true{{/isBinary}}{{/vendorExtensions.decidedCall.callBody}}{{/vendorExtensions.decided.opFormFields}},
+                {{#vendorExtensions.decidedCall.callAuthenticated}}{{#vendorExtensions.decidedCall.callCombinesSchemes}}ResolveRequirementAuth({{#vendorExtensions.decidedCall.callSecurityAlternatives}}new List<string> { {{#decided.rowSchemeIds}}"{{{schemeId}}}"{{^-last}}, {{/-last}}{{/decided.rowSchemeIds}} }{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSecurityAlternatives}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{^vendorExtensions.decidedCall.callCombinesSchemes}}ResolveSchemeAuth({{#authMethods}}"{{{name}}}"{{^-last}}, {{/-last}}{{/authMethods}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{/vendorExtensions.decidedCall.callAuthenticated}}{{^vendorExtensions.decidedCall.callAuthenticated}}{{#vendorExtensions.decidedCall.callAnonymous}}NoAuth.Instance{{/vendorExtensions.decidedCall.callAnonymous}}{{^vendorExtensions.decidedCall.callAnonymous}}null{{/vendorExtensions.decidedCall.callAnonymous}}{{/vendorExtensions.decidedCall.callAuthenticated}}{{^vendorExtensions.decided.opFormFields}}{{#vendorExtensions.decidedCall.callBody}}{{#vendorExtensions.decided.paramBinary}},
+                rawBody: true{{/vendorExtensions.decided.paramBinary}}{{/vendorExtensions.decidedCall.callBody}}{{/vendorExtensions.decided.opFormFields}},
                 cancellationToken: cancellationToken,
                 operationName: "{{classname}}.{{operationId}}",
                 operationId: "{{#lambda.stringLiteral}}{{{vendorExtensions.decidedCall.callSpecOperationId}}}{{/lambda.stringLiteral}}",

@@ -734,6 +734,37 @@ public final class DecidedModel {
             return inlineEnumModel;
         }
 
+        private boolean enumTyped;
+        private boolean writtenWhenAbsent;
+        private boolean siblingEnumDefault;
+
+        /**
+         * Records what openapi-generator and the shared passes state about the property this field is
+         * printed for.
+         *
+         * @param property the processed property
+         */
+        public void noteProperty(org.openapitools.codegen.CodegenProperty property) {
+            this.enumTyped = property.isEnum;
+            this.writtenWhenAbsent = Boolean.TRUE.equals(property.vendorExtensions.get("writesNull"));
+            this.siblingEnumDefault = Boolean.TRUE.equals(property.vendorExtensions.get("siblingDefaultIsEnum"));
+        }
+
+        /** True when the type of the property is an enum declared for it. */
+        public boolean enumTyped() {
+            return enumTyped;
+        }
+
+        /** True when an absent value of the property is still written, as null. */
+        public boolean writtenWhenAbsent() {
+            return writtenWhenAbsent;
+        }
+
+        /** True when the property defaults to a member of the enum it refers to. */
+        public boolean siblingEnumDefault() {
+            return siblingEnumDefault;
+        }
+
         /** True when the property's documentation says it is read-only. */
         public boolean notedReadOnly() {
             return notedReadOnly;
@@ -1794,6 +1825,82 @@ public final class DecidedModel {
     /** The import lines written below the declaration of the model. */
     public List<String> footerImports() {
         return footerImports;
+    }
+
+    @Nullable
+    private Object unlistedSubtype;
+    private List<String> declaredEnumNames = List.of();
+
+    /**
+     * Records what openapi-generator and the shared passes state about the model this view is printed
+     * for.
+     *
+     * @param model the processed model
+     */
+    public void noteModel(org.openapitools.codegen.CodegenModel model) {
+        this.unlistedSubtype = model.vendorExtensions.get("discriminatorDefault");
+        List<String> names = new java.util.ArrayList<>();
+        for (org.openapitools.codegen.CodegenProperty property : model.vars) {
+            if (property.isEnum) {
+                names.add(String.valueOf(property.enumName));
+            }
+        }
+        this.declaredEnumNames = names;
+    }
+
+    /** The subtype a missing or unlisted discriminator value is read as, or null. */
+    @Nullable
+    public Object unlistedSubtype() {
+        return unlistedSubtype;
+    }
+
+    /** The names of the enum types declared inside the model, in property order. */
+    public List<String> declaredEnumNames() {
+        return declaredEnumNames;
+    }
+
+    private List<String> sampleModelImports = List.of();
+    private List<String> sampleArguments = List.of();
+    @Nullable
+    private String sampleFirstField;
+
+    /**
+     * Records what an example that builds the model prints.
+     *
+     * @param imports the models the example imports beside this one
+     * @param arguments the arguments of the constructor call, each as name and value
+     * @param firstField the field the example prints, or null when the model requires none
+     */
+    public void noteSample(List<String> imports, List<String> arguments, @Nullable String firstField) {
+        this.sampleModelImports = List.copyOf(imports);
+        this.sampleArguments = List.copyOf(arguments);
+        this.sampleFirstField = firstField;
+    }
+
+    /** The models an example that builds this one imports beside it. */
+    public List<String> sampleModelImports() {
+        return sampleModelImports;
+    }
+
+    /** The arguments of the constructor call in an example that builds the model. */
+    public List<String> sampleArguments() {
+        return sampleArguments;
+    }
+
+    /** The field an example that builds the model prints, or null when the model requires none. */
+    @Nullable
+    public String sampleFirstField() {
+        return sampleFirstField;
+    }
+
+    /** True when the values of the additional properties end in a duration. */
+    public boolean additionalDurations() {
+        return additionalShape != null && additionalShape.leaf().duration();
+    }
+
+    /** True when the additional properties hold bytes. */
+    public boolean additionalBytes() {
+        return additionalShape != null && additionalShape.bytes();
     }
 
     /** The name of the type as the name of a local declaration. */

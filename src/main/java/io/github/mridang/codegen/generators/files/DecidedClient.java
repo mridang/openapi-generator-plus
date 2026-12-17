@@ -1,8 +1,10 @@
 package io.github.mridang.codegen.generators.files;
 
 import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
+import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.DocText;
 import io.swagger.v3.oas.models.ExternalDocumentation;
+import org.openapitools.codegen.CodegenModel;
 import io.github.mridang.codegen.generators.auth.SchemeKind;
 import java.util.AbstractMap;
 import java.util.ArrayList;
@@ -641,6 +643,76 @@ public class DecidedClient {
     return data.get("exports");
   }
 
+  /** Whether an operation of the file being rendered returns a body. */
+  public boolean clientReturnsBodies() {
+    return Boolean.TRUE.equals(data.get("hasBodyReturn"));
+  }
+
+  /** Whether the client reads and writes nullable wrappers. */
+  public boolean clientNullableWrappers() {
+    final Object flag = data.get("openApiNullable");
+    return flag != null && !Boolean.FALSE.equals(flag);
+  }
+
+  /** Whether the client signs requests with HTTP signatures. */
+  public boolean clientSignsRequests() {
+    return Boolean.TRUE.equals(data.get("hasHttpSignatureMethods"));
+  }
+
+  /** The recursion limit the client raises the interpreter to, or null. */
+  @Nullable
+  public Object clientRecursionLimit() {
+    return data.get("recursionLimit");
+  }
+
+  /** Whether an operation the documentation shows has path parameters. */
+  public boolean clientDocumentsPathParameters() {
+    return Boolean.TRUE.equals(data.get("hasPathParams"));
+  }
+
+  /** The lower-case names of the headers that carry an API key. */
+  public List<Object> clientApiKeyHeaderLiterals() {
+    final List<Object> names = new ArrayList<>();
+    final Object entries = data.get("apiKeyHeaderNames");
+    for (final Object entry : entries instanceof List ? (List<?>) entries : List.of()) {
+      final Object lowered = entry instanceof Map ? ((Map<?, ?>) entry).get("nameLower") : null;
+      if (lowered != null && !lowered.toString().isEmpty()) {
+        names.add(lowered);
+      }
+    }
+    return names;
+  }
+
+  /** The tuple types of the client. */
+  @Nullable
+  public Object clientTupleTypes() {
+    return data.get("tupleTypes");
+  }
+
+  /** The documented example of a binary stream, or null. */
+  @Nullable
+  public Object clientBinaryStreamExample() {
+    return data.get("binaryStreamExample");
+  }
+
+  /** The documented example of a stream of JSON lines, or null. */
+  @Nullable
+  public Object clientJsonLinesStreamExample() {
+    return data.get("jsonLinesStreamExample");
+  }
+
+  /** The documented example of a stream of server-sent events, or null. */
+  @Nullable
+  public Object clientSseStreamExample() {
+    return data.get("sseStreamExample");
+  }
+
+  /** The documented example of a paged operation, or null. */
+  @Nullable
+  public Object clientPagedExample() {
+    return data.get("pagedExample");
+  }
+
   /**
    * The view of one row of shared template data (a server, a server variable, a response), which
    * also answers everything the client view answers.
@@ -822,6 +894,31 @@ public class DecidedClient {
     /** Whether the field is a stream, which is absent without being wrapped. */
     public boolean rowReader() {
       return is("isReader");
+    }
+
+    /** The default of a server variable, or null when it has none. */
+    @Nullable
+    public Object rowDefault() {
+      return row.get("defaultValue");
+    }
+
+    /** Whether the model of a round-trip test is compared with the equality operator of the language. */
+    public boolean rowComparesByOperator() {
+      if (is("isEnum")) {
+        return true;
+      }
+      final Object model = row.get("model");
+      final Object view =
+          model instanceof CodegenModel ? ((CodegenModel) model).vendorExtensions.get("decided") : null;
+      final Integer arity = view instanceof DecidedModel ? ((DecidedModel) view).genericArity() : null;
+      return arity != null;
+    }
+
+    /** Whether the model of a round-trip test is a tuple. */
+    public boolean rowTuple() {
+      final Object model = row.get("model");
+      return model instanceof CodegenModel
+          && Boolean.TRUE.equals(((CodegenModel) model).vendorExtensions.get("isTuple"));
     }
 
     /** The description of the server, or null. */
@@ -1136,6 +1233,12 @@ public class DecidedClient {
     /** Whether the credential can be left out and read from an environment variable. */
     public boolean credentialFromEnvironment() {
       return Boolean.TRUE.equals(credential.get("hasEnv"));
+    }
+
+    /** The environment variable the credential falls back to, or null. */
+    @Nullable
+    public Object credentialEnvName() {
+      return credential.get("envName");
     }
 
     /** Whether the credential is a URI in the generated language. */

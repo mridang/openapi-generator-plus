@@ -12,7 +12,7 @@ namespace Test;
 
 public static class ObjectSerializerTest
 {
-{{#tupleTypes}}
+{{#decided.clientTupleTypes}}
     public class {{typeName}}TupleTests
     {
         [Fact(DisplayName = "a {{typeName}} tuple round-trips through a JSON array of its elements in index order")]
@@ -38,7 +38,7 @@ public static class ObjectSerializerTest
         }
     }
 
-{{/tupleTypes}}
+{{/decided.clientTupleTypes}}
     public class StringifyTests
     {
         [Fact(DisplayName = "models whose decimal fields are numerically equal compare equal whatever their trailing zeros")]

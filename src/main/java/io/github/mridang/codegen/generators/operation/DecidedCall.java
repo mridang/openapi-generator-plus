@@ -148,6 +148,16 @@ public final class DecidedCall {
     return operation.hasAuthMethods;
   }
 
+  /** Whether the options argument is refused when it is absent, because a field of it is required. */
+  public boolean callGuardsOptions() {
+    return Boolean.TRUE.equals(operation.vendorExtensions.get("hasRequiredOptionsParam"));
+  }
+
+  /** Whether the operation has an overload that leaves out its optional body. */
+  public boolean callOmitsOptionalBody() {
+    return Boolean.TRUE.equals(operation.vendorExtensions.get("hasOptionalBodyOnly"));
+  }
+
   /** The operation id as the document wrote it, or the generated one when it wrote none. */
   public String callSpecOperationId() {
     final String original = operation.operationIdOriginal;

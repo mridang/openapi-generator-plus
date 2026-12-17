@@ -226,9 +226,9 @@ class {{classname}}(BaseApi):
             {{#vendorExtensions.decidedCall.callContentTypeChoice}}content_type{{/vendorExtensions.decidedCall.callContentTypeChoice}}{{^vendorExtensions.decidedCall.callContentTypeChoice}}'{{vendorExtensions.op.effectiveConsumes}}'{{/vendorExtensions.decidedCall.callContentTypeChoice}},
             {{#vendorExtensions.decidedCall.callAnonymous}}NO_AUTH{{/vendorExtensions.decidedCall.callAnonymous}}{{^vendorExtensions.decidedCall.callAnonymous}}{{#vendorExtensions.decidedCall.callNamesSchemes}}{{#vendorExtensions.decidedCall.callCombinesSchemes}}self._requirement_authenticator({{#vendorExtensions.decidedCall.callSecurityAlternatives}}({{#decided.rowSchemeIds}}"{{{schemeLiteral}}}",{{^-last}} {{/-last}}{{/decided.rowSchemeIds}}){{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSecurityAlternatives}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{^vendorExtensions.decidedCall.callCombinesSchemes}}self._scheme_authenticator({{#vendorExtensions.decidedCall.callSchemeOrder}}"{{{schemeLiteral}}}"{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSchemeOrder}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{/vendorExtensions.decidedCall.callNamesSchemes}}{{^vendorExtensions.decidedCall.callNamesSchemes}}None{{/vendorExtensions.decidedCall.callNamesSchemes}}{{/vendorExtensions.decidedCall.callAnonymous}},
 {{#vendorExtensions.decidedCall.callBody}}
-{{#isBinary}}
+{{#vendorExtensions.decided.paramBinary}}
             raw_body=True,
-{{/isBinary}}
+{{/vendorExtensions.decided.paramBinary}}
 {{/vendorExtensions.decidedCall.callBody}}
             operation_name='{{operationId}}',
             operation_id={{#lambda.quotedLiteral}}{{{vendorExtensions.decidedCall.callSpecOperationId}}}{{/lambda.quotedLiteral}},
@@ -479,9 +479,9 @@ class {{classname}}(BaseApi):
 {{/vendorExtensions.decidedCall.callStreamsBinary}}
             {{#vendorExtensions.decidedCall.callAnonymous}}NO_AUTH{{/vendorExtensions.decidedCall.callAnonymous}}{{^vendorExtensions.decidedCall.callAnonymous}}{{#vendorExtensions.decidedCall.callNamesSchemes}}{{#vendorExtensions.decidedCall.callCombinesSchemes}}self._requirement_authenticator({{#vendorExtensions.decidedCall.callSecurityAlternatives}}({{#decided.rowSchemeIds}}"{{{schemeLiteral}}}",{{^-last}} {{/-last}}{{/decided.rowSchemeIds}}){{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSecurityAlternatives}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{^vendorExtensions.decidedCall.callCombinesSchemes}}self._scheme_authenticator({{#vendorExtensions.decidedCall.callSchemeOrder}}"{{{schemeLiteral}}}"{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSchemeOrder}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{/vendorExtensions.decidedCall.callNamesSchemes}}{{^vendorExtensions.decidedCall.callNamesSchemes}}None{{/vendorExtensions.decidedCall.callNamesSchemes}}{{/vendorExtensions.decidedCall.callAnonymous}},
 {{#vendorExtensions.decidedCall.callBody}}
-{{#isBinary}}
+{{#vendorExtensions.decided.paramBinary}}
             raw_body=True,
-{{/isBinary}}
+{{/vendorExtensions.decided.paramBinary}}
 {{/vendorExtensions.decidedCall.callBody}}
             operation_name='{{operationId}}',
             operation_id={{#lambda.quotedLiteral}}{{{vendorExtensions.decidedCall.callSpecOperationId}}}{{/lambda.quotedLiteral}},

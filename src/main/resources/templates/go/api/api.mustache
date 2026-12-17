@@ -64,11 +64,11 @@ func (s {{serverTypeName}}{{variantName}}) GetUrl() string {
 	url := "{{url}}"
 {{#serverVariables}}
 	value{{pascalName}} := {{#decided.rowEnumerated}}string(s.{{pascalName}}){{/decided.rowEnumerated}}{{^decided.rowEnumerated}}s.{{pascalName}}{{/decided.rowEnumerated}}
-{{#defaultValue}}
+{{#decided.rowDefault}}
 	if value{{pascalName}} == "" {
 		value{{pascalName}} = "{{#lambda.goStringLiteral}}{{{defaultValue}}}{{/lambda.goStringLiteral}}"
 	}
-{{/defaultValue}}
+{{/decided.rowDefault}}
 	url = strings.ReplaceAll(url, "{" + "{{name}}" + "}", value{{pascalName}})
 {{/serverVariables}}
 	return url

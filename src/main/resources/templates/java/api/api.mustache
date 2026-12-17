@@ -297,7 +297,7 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
         return {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{#argOptions}}null{{/argOptions}}{{^argOptions}}{{paramName}}{{/argOptions}}{{/vendorExtensions.decidedCall.callSignatureNoServer}});
     }
 {{/vendorExtensions.decidedCall.callOptionsOptional}}
-{{#vendorExtensions.hasOptionalBodyOnly}}
+{{#vendorExtensions.decidedCall.callOmitsOptionalBody}}
     /**
      * {{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}
      *
@@ -334,7 +334,7 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
         return {{operationId}}WithHttpInfo(null);
     }
 
-{{/vendorExtensions.hasOptionalBodyOnly}}
+{{/vendorExtensions.decidedCall.callOmitsOptionalBody}}
 {{>api/operation_doc}}
 {{#vendorExtensions.decidedCall.callDeprecated}}
     @Deprecated
@@ -501,7 +501,7 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{/vendorExtensions.decidedCall.callPaged}}
     {{/operation}}
 
-{{#hasBodyReturn}}
+{{#decided.clientReturnsBodies}}
     /**
      * Unwrap the body of a body-returning operation, throwing a typed
      * {@link ApiException} when the server returned no decodable body
@@ -526,6 +526,6 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
         }
         return data;
     }
-{{/hasBodyReturn}}
+{{/decided.clientReturnsBodies}}
 }
 {{/operations}}

@@ -295,10 +295,10 @@ Every error the SDK raises derives from `{{errorPrefix}}Exception`; catching it 
 ```python file
 from typing import Optional
 
-{{#hasPathParams}}
+{{#decided.clientDocumentsPathParameters}}
 from pydantic import StrictBool, StrictFloat, StrictInt, StrictStr
 
-{{/hasPathParams}}
+{{/decided.clientDocumentsPathParameters}}
 from {{packageName}}.{{clientClassFile}} import {{clientClassName}}
 {{#vendorExtensions.decidedCall.callSignature}}
 {{#argOptions}}
@@ -392,16 +392,16 @@ An operation whose success response is binary (an octet stream, an image, `type:
 ```python file
 from pathlib import Path
 
-{{#binaryStreamExample}}
+{{#decided.clientBinaryStreamExample}}
 {{#imports}}
 {{{.}}}
 {{/imports}}
-{{/binaryStreamExample}}
+{{/decided.clientBinaryStreamExample}}
 from {{packageName}}.{{clientClassFile}} import {{clientClassName}}
 
 
-{{#decided.clientBinaryStreamOperation}}async def save_to(client: {{clientClassName}}, {{#binaryStreamExample}}{{#decided.rowTakesParameters}}{{{parameters}}}, {{/decided.rowTakesParameters}}{{/binaryStreamExample}}target: Path) -> None:
-    stream = await client.{{#decided.clientBinaryStreamGroup}}{{clientPropertyName}}{{/decided.clientBinaryStreamGroup}}.{{operationId}}({{#binaryStreamExample}}{{{arguments}}}{{/binaryStreamExample}})
+{{#decided.clientBinaryStreamOperation}}async def save_to(client: {{clientClassName}}, {{#decided.clientBinaryStreamExample}}{{#decided.rowTakesParameters}}{{{parameters}}}, {{/decided.rowTakesParameters}}{{/decided.clientBinaryStreamExample}}target: Path) -> None:
+    stream = await client.{{#decided.clientBinaryStreamGroup}}{{clientPropertyName}}{{/decided.clientBinaryStreamGroup}}.{{operationId}}({{#decided.clientBinaryStreamExample}}{{{arguments}}}{{/decided.clientBinaryStreamExample}})
     async with stream:
         print(stream.status_code)
         with target.open('wb') as file:
@@ -420,15 +420,15 @@ An operation whose success response is JSON Lines (`application/x-ndjson`, `appl
 
 ```python file
 from {{packageName}}.{{clientClassFile}} import {{clientClassName}}
-{{#jsonLinesStreamExample}}
+{{#decided.clientJsonLinesStreamExample}}
 {{#imports}}
 {{{.}}}
 {{/imports}}
-{{/jsonLinesStreamExample}}
+{{/decided.clientJsonLinesStreamExample}}
 
 
-{{#decided.clientJsonLinesStreamOperation}}async def read_feed(client: {{clientClassName}}{{#jsonLinesStreamExample}}{{#decided.rowTakesParameters}}, {{{parameters}}}{{/decided.rowTakesParameters}}{{/jsonLinesStreamExample}}) -> None:
-    feed = await client.{{#decided.clientJsonLinesStreamGroup}}{{clientPropertyName}}{{/decided.clientJsonLinesStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#jsonLinesStreamExample}}{{{arguments}}}{{/jsonLinesStreamExample}})
+{{#decided.clientJsonLinesStreamOperation}}async def read_feed(client: {{clientClassName}}{{#decided.clientJsonLinesStreamExample}}{{#decided.rowTakesParameters}}, {{{parameters}}}{{/decided.rowTakesParameters}}{{/decided.clientJsonLinesStreamExample}}) -> None:
+    feed = await client.{{#decided.clientJsonLinesStreamGroup}}{{clientPropertyName}}{{/decided.clientJsonLinesStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#decided.clientJsonLinesStreamExample}}{{{arguments}}}{{/decided.clientJsonLinesStreamExample}})
     async with feed:
         async for item in feed:
             print(item)
@@ -439,15 +439,15 @@ from {{packageName}}.{{clientClassFile}} import {{clientClassName}}
 
 ```python file
 from {{packageName}}.{{clientClassFile}} import {{clientClassName}}
-{{#sseStreamExample}}
+{{#decided.clientSseStreamExample}}
 {{#imports}}
 {{{.}}}
 {{/imports}}
-{{/sseStreamExample}}
+{{/decided.clientSseStreamExample}}
 
 
-{{#decided.clientSseStreamOperation}}async def watch_feed(client: {{clientClassName}}{{#sseStreamExample}}{{#decided.rowTakesParameters}}, {{{parameters}}}{{/decided.rowTakesParameters}}{{/sseStreamExample}}) -> None:
-    feed = await client.{{#decided.clientSseStreamGroup}}{{clientPropertyName}}{{/decided.clientSseStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#sseStreamExample}}{{{arguments}}}{{/sseStreamExample}})
+{{#decided.clientSseStreamOperation}}async def watch_feed(client: {{clientClassName}}{{#decided.clientSseStreamExample}}{{#decided.rowTakesParameters}}, {{{parameters}}}{{/decided.rowTakesParameters}}{{/decided.clientSseStreamExample}}) -> None:
+    feed = await client.{{#decided.clientSseStreamGroup}}{{clientPropertyName}}{{/decided.clientSseStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#decided.clientSseStreamExample}}{{{arguments}}}{{/decided.clientSseStreamExample}})
     async with feed:
         async for event in feed:
             print(event.data)
@@ -464,15 +464,15 @@ An operation that returns a list one page at a time has a `<operation>_pages` me
 
 ```python file
 from {{packageName}}.{{clientClassFile}} import {{clientClassName}}
-{{#pagedExample}}
+{{#decided.clientPagedExample}}
 {{#imports}}
 {{{.}}}
 {{/imports}}
-{{/pagedExample}}
+{{/decided.clientPagedExample}}
 
 
-{{#decided.clientPagedOperation}}async def list_everything(client: {{clientClassName}}{{#pagedExample}}{{#decided.rowTakesParameters}}, {{{parameters}}}{{/decided.rowTakesParameters}}{{/pagedExample}}) -> None:
-    paginator = client.{{#decided.clientPagedGroup}}{{clientPropertyName}}{{/decided.clientPagedGroup}}.{{vendorExtensions.op.pagesMethodName}}({{#pagedExample}}{{{arguments}}}{{/pagedExample}})
+{{#decided.clientPagedOperation}}async def list_everything(client: {{clientClassName}}{{#decided.clientPagedExample}}{{#decided.rowTakesParameters}}, {{{parameters}}}{{/decided.rowTakesParameters}}{{/decided.clientPagedExample}}) -> None:
+    paginator = client.{{#decided.clientPagedGroup}}{{clientPropertyName}}{{/decided.clientPagedGroup}}.{{vendorExtensions.op.pagesMethodName}}({{#decided.clientPagedExample}}{{{arguments}}}{{/decided.clientPagedExample}})
     async for item in paginator:
         print(item)
     async for page in paginator.pages():
@@ -557,13 +557,13 @@ Pagination covers the token cursor, id cursor, offset, page number, `Link` heade
 Models are generated as pydantic models in `{{packageName}}.models`.
 
 ```python file
-{{#models}}{{#model}}{{#-first}}from {{packageName}}.models.{{classFilename}} import {{classname}}{{#requiredVars}}{{#isModel}}
-from {{packageName}}.models import {{dataType}}{{/isModel}}{{/requiredVars}}
+{{#models}}{{#model}}{{#-first}}from {{packageName}}.models.{{classFilename}} import {{classname}}{{#vendorExtensions.decided.sampleModelImports}}
+from {{packageName}}.models import {{{.}}}{{/vendorExtensions.decided.sampleModelImports}}
 
 
 def build() -> {{classname}}:
-    model = {{classname}}({{#requiredVars}}{{name}}={{#isString}}"example"{{/isString}}{{^isString}}{{#isInteger}}1{{/isInteger}}{{^isInteger}}{{#isLong}}1{{/isLong}}{{^isLong}}{{#isBoolean}}True{{/isBoolean}}{{^isBoolean}}{{#isArray}}[]{{/isArray}}{{^isArray}}{{#isMap}}{}{{/isMap}}{{^isMap}}{{#isModel}}{{dataType}}({{#requiredVars}}{{name}}={{#isString}}"example"{{/isString}}{{^isString}}{{#isInteger}}1{{/isInteger}}{{^isInteger}}{{#isLong}}1{{/isLong}}{{^isLong}}{{#isBoolean}}True{{/isBoolean}}{{^isBoolean}}{{#isArray}}[]{{/isArray}}{{^isArray}}{{#isMap}}{}{{/isMap}}{{^isMap}}{{#isModel}}{{dataType}}(){{/isModel}}{{^isModel}}None{{/isModel}}{{/isMap}}{{/isArray}}{{/isBoolean}}{{/isLong}}{{/isInteger}}{{/isString}}{{^-last}}, {{/-last}}{{/requiredVars}}){{/isModel}}{{^isModel}}None{{/isModel}}{{/isMap}}{{/isArray}}{{/isBoolean}}{{/isLong}}{{/isInteger}}{{/isString}}{{^-last}}, {{/-last}}{{/requiredVars}}){{#requiredVars}}{{#-first}}
-    print(model.{{name}}){{/-first}}{{/requiredVars}}
+    model = {{classname}}({{#vendorExtensions.decided.sampleArguments}}{{{.}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.sampleArguments}}){{#vendorExtensions.decided.sampleFirstField}}
+    print(model.{{{.}}}){{/vendorExtensions.decided.sampleFirstField}}
     return model{{/-first}}{{/model}}{{/models}}
 ```
 

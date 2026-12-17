@@ -49,7 +49,7 @@ func New{{className}}({{#decided.schemeConstructorParams}}{{name}} {{type}}{{^-l
 	var err error
 {{/decided.schemeReadsEnvironment}}
 {{#decided.schemeConstructorParams}}
-{{#envName}}
+{{#decided.credentialEnvName}}
 	if {{name}}, err = {{{credentialResolver}}}({{name}}, "{{envName}}", "{{name}}"); err != nil {
 {{#decided.schemeBearer}}
 		return nil, fmt.Errorf("%w: %w", err, ErrInvalidBearerToken)
@@ -58,7 +58,7 @@ func New{{className}}({{#decided.schemeConstructorParams}}{{name}} {{type}}{{^-l
 		return nil, err
 {{/decided.schemeBearer}}
 	}
-{{/envName}}
+{{/decided.credentialEnvName}}
 {{/decided.schemeConstructorParams}}
 {{#decided.schemeFallible}}
 	inner, err := New{{baseClass}}({{#decided.schemeSuperArgs}}{{.}}{{^-last}}, {{/-last}}{{/decided.schemeSuperArgs}})

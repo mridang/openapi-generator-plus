@@ -21,11 +21,11 @@
     param produced duplicate, unreachable guards when an operation had two or
     more required non-string params of the same kind. The per-field presence
     checks below run after it, so they can safely dereference `options`. }}
-{{#vendorExtensions.hasRequiredOptionsParam}}
+{{#vendorExtensions.decidedCall.callGuardsOptions}}
 	if options == nil {
 		return nil, fmt.Errorf("%w: options are required when calling {{classname}}.{{operationId}}", ErrMissingRequiredParameter)
 	}
-{{/vendorExtensions.hasRequiredOptionsParam}}
+{{/vendorExtensions.decidedCall.callGuardsOptions}}
 {{#queryParams}}
 {{#required}}
 {{#vendorExtensions.decided.emptyTextGuard}}

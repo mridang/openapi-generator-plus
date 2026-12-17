@@ -519,9 +519,9 @@ internal partial class ObjectSerializer
         options.Converters.Add(new LiteralStringConverter());
         options.Converters.Add(new FiniteDoubleConverter());
         options.Converters.Add(new HashSetJsonConverterFactory());
-        {{#tupleTypes}}
+        {{#decided.clientTupleTypes}}
         options.Converters.Add(new {{typeName}}TupleConverter());
-        {{/tupleTypes}}
+        {{/decided.clientTupleTypes}}
         return options;
     }
 
@@ -1582,7 +1582,7 @@ internal sealed class HashSetJsonConverter<T> : JsonConverter<HashSet<T>>
     }
 }
 
-{{#tupleTypes}}
+{{#decided.clientTupleTypes}}
 /// <summary>
 /// Reads and writes the {{typeName}} tuple as a JSON array of exactly {{arity}}
 /// elements, in index order. A value that is not an array, or an array
@@ -1624,7 +1624,7 @@ internal sealed class {{typeName}}TupleConverter : JsonConverter<{{{typeText}}}>
         return element.Deserialize<T>(options)!;
     }
 }
-{{/tupleTypes}}
+{{/decided.clientTupleTypes}}
 
 /// <summary>
 /// Writes every string value with the minimal JSON escaping: the quote, the
