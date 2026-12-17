@@ -61,7 +61,8 @@ class DecidedClientTest {
   @Test
   void writesTheTextOfTheDocumentTheWayTheLanguageSpellsIt() {
     data.put(DecidedClient.Spelling.KEY, new DecidedClient.Spelling(text -> "# " + text, text -> "//! " + text,
-        (description, name) -> description.isEmpty() ? "Client for " + name : description));
+        (description, name) -> description.isEmpty() ? "Client for " + name : description,
+        text -> "<" + text + ">"));
     data.put("appName", "Store");
     assertEquals("# Store", client.clientAppNameComment());
     assertEquals("Client for Store", client.clientManifestDescription());
@@ -116,29 +117,6 @@ class DecidedClientTest {
   }
 
   @Test
-  void theLinesOfARowStayInsideItsLineComment() {
-    final Map<String, Object> row = new HashMap<>();
-    row.put("heading", "a\nb");
-    row.put("summary", "c\r\nd");
-    row.put("value", "e\nf");
-    row.put("name", "g\nh");
-    final DecidedClient.Row view = DecidedClient.row(data, row);
-    assertEquals("a\n// b", view.rowHeadingComment());
-    assertEquals("c\n// d", view.rowSummaryComment());
-    assertEquals("e\n// f", view.rowValueComment());
-    assertEquals("g\n// h", view.rowNameComment());
-  }
-
-  @Test
-  void theDescriptionOfARowIsADocstringWithItsStarsEscaped() {
-    data.put("docText", new DocText(PythonModelDescriptor.DESCRIPTOR));
-    final DecidedClient.Row view =
-        DecidedClient.row(data, Map.of("description", "a * b", "serverDescription", "c * d"));
-    assertEquals("a \\\\* b", view.rowDocstring());
-    assertEquals("c \\\\* d", view.rowServerDocstring());
-  }
-
-  @Test
   void theUrlAndDescriptionOfAServerCannotEndABlockComment() {
     data.put("docText", new DocText(JavaModelDescriptor.DESCRIPTOR));
     final DecidedClient.Row view =
@@ -148,14 +126,32 @@ class DecidedClientTest {
   }
 
   @Test
+  void theTextOfATagIsWrittenAsTheLanguageSpellsATagLine() {
+    data.put(DecidedClient.Spelling.KEY, new DecidedClient.Spelling(text -> text, text -> text,
+        (description, name) -> description, text -> "<" + text + ">"));
+    data.put("tagSummary", "s");
+    data.put("tagDescription", "d");
+    data.put("tagExternalDocs", Map.of("description", "e"));
+    assertEquals("<s>", client.clientTagSummaryLine());
+    assertEquals("<d>", client.clientTagDescriptionLine());
+    assertEquals("<e>", client.clientTagDocsLine());
+    data.put("tagExternalDocs",
+        new io.swagger.v3.oas.models.ExternalDocumentation().description("f"));
+    assertEquals("<f>", client.clientTagDocsLine());
+  }
+
+  @Test
   void theDataOfAFileIsReadBeforeTheDataOfTheClient() {
     data.put("tagParent", "file");
     final Map<String, Object> root = new HashMap<>();
     root.put("tagParent", "root");
     root.put("homepageUrl", "https://root");
     root.put("docText", new DocText(JavaModelDescriptor.DESCRIPTOR));
+    root.put(DecidedClient.Spelling.KEY, new DecidedClient.Spelling(text -> "# " + text, text -> text,
+        (description, name) -> description, text -> "<" + text + ">"));
     final DecidedClient view = DecidedClient.of(data, root);
-    assertEquals("file", view.clientTagParentComment());
+    assertEquals("# file", view.clientTagParentComment());
+    assertEquals("<It belongs to the file API group.>", view.clientTagParentLine());
     assertEquals("https://root", view.clientHomepageXml());
   }
 

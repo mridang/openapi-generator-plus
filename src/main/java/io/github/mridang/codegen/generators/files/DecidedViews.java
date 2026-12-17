@@ -82,6 +82,11 @@ public final class DecidedViews {
             return prose.apply(text("description"));
         }
 
+        /** The description, as a block. */
+        public String docDescriptionBlock() {
+            return block.apply(text("description"));
+        }
+
         /** The name, as prose. */
         public String docName() {
             return prose.apply(text("name"));

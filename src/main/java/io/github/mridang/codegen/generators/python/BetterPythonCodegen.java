@@ -1424,7 +1424,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         if (model.description == null || model.description.isEmpty()) {
             return model.classname;
         }
-        return DocText.Escape.RST_STAR.apply(docText().comment(model.description, ""));
+        return docBlockText(model.description);
     }
 
 
@@ -1452,6 +1452,31 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     @Override
     protected String headerCommentText(final String text) {
         return docText().comment(text, "# ", DocText.Escape.NONE);
+    }
+
+
+    /** {@inheritDoc} */
+    @Override
+    protected String docProseText(final String text) {
+        return DocText.Escape.RST_STAR.apply(text);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String docBlockText(final String text) {
+        return DocText.Escape.RST_STAR.apply(docText().comment(text, ""));
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String docLineText(final String text) {
+        return DocText.Escape.RST_STAR.apply(docText().singleLine(text));
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String tagLineText(final String text) {
+        return DocText.Escape.RST.apply(docText().singleLine(text));
     }
 
 }

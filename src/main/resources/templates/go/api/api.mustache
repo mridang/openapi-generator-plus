@@ -171,17 +171,17 @@ var _ {{classname}}Interface = (*{{classname}})(nil)
 //
 {{/vendorExtensions.decided.opHasOperationExamples}}
 {{#vendorExtensions.decided.opOperationExamples}}
-// {{{decided.rowHeadingComment}}} example: {{{decided.rowSummaryComment}}}
+// {{{decidedDoc.docHeading}}} example: {{{decidedDoc.docSummary}}}
 {{#hasDescription}}
 // {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
 {{/hasDescription}}
-// {{{decided.rowValueComment}}}
+// {{{decidedDoc.docValue}}}
 {{/vendorExtensions.decided.opOperationExamples}}
 {{#vendorExtensions.decided.opHasExposedExtensions}}
 //
 {{/vendorExtensions.decided.opHasExposedExtensions}}
 {{#vendorExtensions.decided.opExposedExtensions}}
-// Extension {{{decided.rowNameComment}}}: {{{decided.rowValueComment}}}
+// Extension {{{decidedDoc.docName}}}: {{{decidedDoc.docValue}}}
 {{/vendorExtensions.decided.opExposedExtensions}}
 {{#vendorExtensions.decided.opHasErrorResponses}}
 //

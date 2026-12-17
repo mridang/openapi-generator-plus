@@ -95,15 +95,18 @@ public class DecidedClient {
     private final UnaryOperator<String> headerComment;
     private final UnaryOperator<String> moduleDoc;
     private final BinaryOperator<String> manifest;
+    private final UnaryOperator<String> tagLine;
 
     /**
      * @param headerComment how text is written in the comment at the head of a file
      * @param moduleDoc how text is written in the documentation of the root module
      * @param manifest how the description (first argument, empty when the document has none) or the
      *     application name (second argument) becomes the description in the package manifest
+     * @param tagLine how text of a tag is written as one line of the documentation of its API class
      */
     public Spelling(UnaryOperator<String> headerComment, UnaryOperator<String> moduleDoc,
-        BinaryOperator<String> manifest) {
+        BinaryOperator<String> manifest, UnaryOperator<String> tagLine) {
+      this.tagLine = tagLine;
       this.headerComment = headerComment;
       this.moduleDoc = moduleDoc;
       this.manifest = manifest;
@@ -392,10 +395,6 @@ public class DecidedClient {
     return data.get("hasInfoBlock");
   }
 
-  private DocText docText() {
-    return (DocText) Objects.requireNonNull(data.get("docText"));
-  }
-
   private String text(String key) {
     return Objects.toString(data.get(key), "");
   }
@@ -424,27 +423,27 @@ public class DecidedClient {
     return xml(text("repositoryUrl"));
   }
 
-  private String rst(String value) {
-    return DocText.Escape.RST.apply(docText().singleLine(value));
+  private String tagLine(String value) {
+    return spelling().tagLine.apply(value);
   }
 
-  /** The summary of the tag of the file being rendered, as one line of reStructuredText. */
-  public String clientTagSummaryRst() {
-    return rst(text("tagSummary"));
+  /** The summary of the tag of the file being rendered, as one line of documentation. */
+  public String clientTagSummaryLine() {
+    return tagLine(text("tagSummary"));
   }
 
-  /** The description of the tag of the file being rendered, as one line of reStructuredText. */
-  public String clientTagDescriptionRst() {
-    return rst(text("tagDescription"));
+  /** The description of the tag of the file being rendered, as one line of documentation. */
+  public String clientTagDescriptionLine() {
+    return tagLine(text("tagDescription"));
   }
 
-  /** The sentence that names the parent of the tag, as one line of reStructuredText. */
-  public String clientTagParentRst() {
-    return rst("It belongs to the " + text("tagParent") + " API group.");
+  /** The sentence that names the parent of the tag, as one line of documentation. */
+  public String clientTagParentLine() {
+    return tagLine("It belongs to the " + text("tagParent") + " API group.");
   }
 
-  /** The link text of the external documentation of the tag, as one line of reStructuredText. */
-  public String clientTagDocsRst() {
+  /** The link text of the external documentation of the tag, as one line of documentation. */
+  public String clientTagDocsLine() {
     final Object docs = data.get("tagExternalDocs");
     final Object description =
         docs instanceof Map
@@ -452,16 +451,12 @@ public class DecidedClient {
             : docs instanceof ExternalDocumentation
                 ? ((ExternalDocumentation) docs).getDescription()
                 : null;
-    return rst(Objects.toString(description, ""));
+    return tagLine(Objects.toString(description, ""));
   }
 
-  private String continued(String value) {
-    return value.replaceAll("\r?\n", "\n// ");
-  }
-
-  /** The parent of the tag of the file being rendered, with its lines kept in a line comment. */
+  /** The parent of the tag of the file being rendered, as the body of a comment. */
   public String clientTagParentComment() {
-    return continued(docText().comment(text("tagParent")));
+    return spelling().headerComment.apply(text("tagParent"));
   }
 
   private List<Object> flagged(String table) {
@@ -545,45 +540,6 @@ public class DecidedClient {
 
     private String field(String key) {
       return Objects.toString(row.get(key), "");
-    }
-
-    private String lines(String key) {
-      return field(key).replaceAll("\r?\n", "\n// ");
-    }
-
-    /** The heading of an example, with its lines kept in a line comment. */
-    public String rowHeadingComment() {
-      return lines("heading");
-    }
-
-    /** The summary of an example, with its lines kept in a line comment. */
-    public String rowSummaryComment() {
-      return lines("summary");
-    }
-
-    /** The value of an example or an extension, with its lines kept in a line comment. */
-    public String rowValueComment() {
-      return lines("value");
-    }
-
-    /** The name of an extension, with its lines kept in a line comment. */
-    public String rowNameComment() {
-      return lines("name");
-    }
-
-    private String docstring(String key) {
-      return DocText.Escape.RST_STAR.apply(
-          ((DocText) Objects.requireNonNull(data().get("docText"))).comment(field(key), ""));
-    }
-
-    /** The description of the row as text of a docstring, with stars escaped. */
-    public String rowDocstring() {
-      return docstring("description");
-    }
-
-    /** The description of the server as text of a docstring, with stars escaped. */
-    public String rowServerDocstring() {
-      return docstring("serverDescription");
     }
 
     /** The URL of the server as text of a block comment. */

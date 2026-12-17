@@ -69,6 +69,12 @@ public final class DecidedOperationView {
         return docProse.apply(operation.summary == null ? "" : operation.summary);
     }
 
+    /** The notes of the operation as the language writes prose in documentation, or null when it has none. */
+    @Nullable
+    public String opNotesDoc() {
+        return operation.notes == null || operation.notes.isEmpty() ? null : docProse.apply(operation.notes);
+    }
+
     /** The note on the scopes of the operation as the language writes it in documentation. */
     public String opScopesNoteDoc() {
         final Object note = decided.apply("scopesNote");

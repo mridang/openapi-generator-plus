@@ -143,14 +143,4 @@ class DecidedCallTest {
     assertEquals("id!, payload?", printed);
   }
 
-  @Test
-  void theStarsOfADocstringAreEscaped() {
-    operation.summary = "a * b";
-    decorators.put("responseSummaries", List.of("200: *ok*"));
-    assertEquals("a \\\\* b", call.callSummaryDocstring());
-    assertEquals(List.of("200: \\\\*ok\\\\*"), call.callResponseDocstrings());
-    assertNull(call.callNotesDocstring());
-    operation.notes = "n";
-    assertEquals("n", call.callNotesDocstring());
-  }
 }

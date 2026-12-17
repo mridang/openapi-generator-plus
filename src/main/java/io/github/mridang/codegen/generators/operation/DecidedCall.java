@@ -1,6 +1,5 @@
 package io.github.mridang.codegen.generators.operation;
 
-import io.github.mridang.codegen.generators.model.DocText;
 import javax.annotation.Nullable;
 import com.samskivert.mustache.Mustache;
 import java.util.ArrayList;
@@ -91,31 +90,6 @@ public final class DecidedCall {
   /** Whether the operation is marked deprecated. */
   public boolean callDeprecated() {
     return operation.isDeprecated;
-  }
-
-  private static String starred(@Nullable String text) {
-    return text == null ? "" : DocText.Escape.RST_STAR.apply(text);
-  }
-
-  /** The summary as text of a docstring, with the stars of reStructuredText escaped. */
-  public String callSummaryDocstring() {
-    return starred(operation.summary);
-  }
-
-  /** The notes as text of a docstring, or null when the operation has none. */
-  @Nullable
-  public String callNotesDocstring() {
-    return operation.notes == null || operation.notes.isEmpty() ? null : starred(operation.notes);
-  }
-
-  /** The summaries of the responses as text of a docstring. */
-  public List<String> callResponseDocstrings() {
-    final List<String> lines = new ArrayList<>();
-    final Object summaries = callResponseSummaries();
-    for (final Object line : summaries instanceof List ? (List<?>) summaries : List.of()) {
-      lines.add(starred(String.valueOf(line)));
-    }
-    return lines;
   }
 
   /** The operation id as the document wrote it, or the generated one when it wrote none. */

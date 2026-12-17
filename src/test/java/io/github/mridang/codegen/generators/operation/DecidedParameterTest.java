@@ -281,12 +281,14 @@ class DecidedParameterTest {
     }
 
     @Test
-    void theDescriptionOfADocstringIsOneLineWithItsStarsEscaped() {
-        CodegenParameter param = query();
-        param.description = "a *b*\nc";
-        assertEquals("a \\\\*b\\\\* c", decide(param)
-                .withDocText(new io.github.mridang.codegen.generators.model.DocText(
-                        io.github.mridang.codegen.generators.python.PythonModelDescriptor.DESCRIPTOR))
-                .paramDocstringLine());
+    void theDescriptionIsWrittenAsTheLanguageSpellsALineOfDocumentation() {
+        org.openapitools.codegen.CodegenParameter parameter = new org.openapitools.codegen.CodegenParameter();
+        parameter.description = "a b";
+        DecidedParameter view = DecidedParameter.of(parameter, "String", "getX", false)
+                .withDocLine(text -> "<" + text + ">");
+        org.junit.jupiter.api.Assertions.assertEquals("<a b>", view.paramDocLine());
+        parameter.description = null;
+        org.junit.jupiter.api.Assertions.assertEquals("<>", view.paramDocLine());
     }
+
 }

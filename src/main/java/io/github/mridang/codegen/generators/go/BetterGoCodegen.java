@@ -1647,4 +1647,17 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         additionalProperties.put("externalImportFlags", external);
     }
 
+
+    /** {@inheritDoc} */
+    @Override
+    protected String docProseText(final String text) {
+        return text.replaceAll("\r?\n", "\n// ");
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String docBlockText(final String text) {
+        return docProseText(text);
+    }
+
 }

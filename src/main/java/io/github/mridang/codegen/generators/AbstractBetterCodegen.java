@@ -1309,6 +1309,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             serverMap.put("serverDescription", server.getDescription());
             serverMap.put("serverDescriptionDoc",
                     server.getDescription() == null ? null : docProseText(server.getDescription()));
+            serverMap.put("serverDescriptionBlock",
+                    server.getDescription() == null ? null : docBlockText(server.getDescription()));
             serverMap.put("serverUrlDoc", docProseText(Optional.ofNullable(server.getUrl()).orElse("")));
             // OpenAPI 3.2 Server `name` (D153), carried by the 3.2 loader because the model has
             // no field for it; null for a server without one and for every 3.0 or 3.1 document.
@@ -6377,7 +6379,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     private DecidedClient clientView(Map<String, Object> data) {
         data.putIfAbsent(DecidedClient.Spelling.KEY, new DecidedClient.Spelling(
-                this::headerCommentText, this::moduleDocText, this::manifestDescriptionText));
+                this::headerCommentText, this::moduleDocText, this::manifestDescriptionText, this::tagLineText));
         return DecidedClient.of(data);
     }
 
@@ -6399,6 +6401,16 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected String moduleDocText(String text) {
         return text;
+    }
+
+    /**
+     * How the language writes text of a tag as one line of the documentation of its API class.
+     *
+     * @param text the text
+     * @return the text as it is printed
+     */
+    protected String tagLineText(String text) {
+        return docText().singleLine(text);
     }
 
     /**
@@ -6844,7 +6856,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
         param.vendorExtensions.put("decided", DecidedParameter.of(
                 param, typeMapping.get("string"), accessorName(param.paramName), isOpenApi32Document())
-                .withDocText(docText()));
+                .withDocLine(this::docLineText));
 
         // D164: allowReserved on a form-urlencoded field through its Encoding Object.
         final boolean allowReserved = Boolean.TRUE.equals(param.vendorExtensions.get("allowReserved"));
@@ -8288,6 +8300,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 variant.put("variantNameLower", NamingConvention.CAMEL_CASE.apply(variantName));
                 variant.put("url", server.url);
                 variant.put("description", server.description);
+                variant.put("descriptionBlock",
+                        server.description == null ? null : docBlockText(server.description));
                 variant.put("descriptionDoc",
                         server.description == null ? null : docProseText(server.description));
                 variant.put(
