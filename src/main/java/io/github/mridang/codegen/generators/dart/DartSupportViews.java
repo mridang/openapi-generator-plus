@@ -48,8 +48,10 @@ public final class DartSupportViews {
      * @param data the supporting file data, with its decided client view
      * @param docs the doc comment rules of the language
      * @param doubleQuoted how a value is escaped inside a double-quoted YAML scalar
+     * @param singleLine how a description is folded onto one line of Markdown
      */
-    public static void decide(Map<String, Object> data, DocText docs, UnaryOperator<String> doubleQuoted) {
+    public static void decide(Map<String, Object> data, DocText docs, UnaryOperator<String> doubleQuoted,
+            UnaryOperator<String> singleLine) {
         final DecidedClient client = (DecidedClient) Objects.requireNonNull(data.get("decided"));
         data.put("dartDigest", OptionalBlock.when(present(client.clientHasDigestAuth())));
         data.put("dartApiKeyHeaderLines", apiKeyHeaderLines(client.clientApiKeyHeaderNames()));
@@ -66,6 +68,137 @@ public final class DartSupportViews {
         client(data, client);
         constraints(data, client);
         tests(data, client);
+        readme(data, client, singleLine);
+    }
+
+    static void readme(Map<String, Object> data, DecidedClient client, UnaryOperator<String> singleLine) {
+        data.put("dartInfoBlocks", OptionalBlock.when(present(client.clientHasInfoBlock())));
+        for (final String key : List.of("appSummary", "infoContactName", "infoContactEmail", "infoContactUrl",
+                "infoTermsOfService", "homepageUrl", "repositoryUrl", "documentationUrl", "issueTrackerUrl")) {
+            final Object value = data.get(key);
+            data.put("dartReadme" + Character.toUpperCase(key.charAt(0)) + key.substring(1),
+                    present(value) ? List.of(text(value)) : List.of());
+        }
+        data.put("dartReadmeRepositoryGaps", OptionalBlock.when(!present(data.get("homepageUrl"))));
+        final Object license = data.get("licenseName");
+        final Object licenseUrl = data.get("licenseUrl");
+        data.put("dartReadmeLicenses", present(license)
+                ? List.of(Map.of(
+                        "name", text(license),
+                        "urls", present(licenseUrl) ? List.of(text(licenseUrl)) : List.of()))
+                : List.of());
+        data.put("dartAnyOAuth2", OptionalBlock.when(present(client.clientHasAnyOAuth2())));
+        data.put("dartServerSections", OptionalBlock.when(present(client.clientHasServers())));
+        data.put("dartBinaryStreams", streamCall(client.clientHasBinaryStreamOperation(),
+                client.clientBinaryStreamOperation(), client.clientBinaryStreamGroup()));
+        data.put("dartJsonLinesStreams", streamCall(client.clientHasJsonLinesStreamOperation(),
+                client.clientJsonLinesStreamOperation(), client.clientJsonLinesStreamGroup()));
+        data.put("dartSseStreams", streamCall(client.clientHasSseStreamOperation(),
+                client.clientSseStreamOperation(), client.clientSseStreamGroup()));
+        data.put("dartPagedCalls", streamCall(data.get("hasPagedOperation"),
+                client.clientPagedOperation(), client.clientPagedGroup()));
+        data.put("dartSchemeDescriptions", present(client.clientHasSecuritySchemeDescriptions())
+                ? List.of(Map.of(
+                        "schemes", schemeDescriptions(client.clientSecuritySchemeDescriptions(), singleLine),
+                        "operations", scopeRows(list(data.get("dartApis")))))
+                : List.of());
+        data.put("dartFirstCalls", firstCall(list(data.get("dartApis"))));
+        final List<?> models = list(data.get("models"));
+        data.put("dartFirstModels", models.isEmpty() || map(models.get(0)).get("model") == null
+                ? List.of()
+                : List.of(DartOperationView.field(Objects.requireNonNull(map(models.get(0)).get("model")), "classname")));
+    }
+
+    private static List<Map<String, String>> schemeDescriptions(
+            @Nullable Object rows, UnaryOperator<String> singleLine) {
+        final List<Map<String, String>> out = new ArrayList<>();
+        for (final Object row : list(rows)) {
+            out.add(Map.of(
+                    "schemeId", DartOperationView.field(row, "schemeId"),
+                    "text", singleLine.apply(DartOperationView.field(row, "description"))));
+        }
+        return out;
+    }
+
+    static List<Map<String, Object>> scopeRows(List<?> apis) {
+        final List<Map<String, Object>> out = new ArrayList<>();
+        for (final Object api : apis) {
+            final Object operations = map(api).get("operations");
+            if (operations == null) {
+                continue;
+            }
+            for (final Object declared : list(map(operations).get("operation"))) {
+                final CodegenOperation op = (CodegenOperation) declared;
+                final DecidedOperationView decided = (DecidedOperationView) Objects.requireNonNull(
+                        op.vendorExtensions.get("decided"));
+                final boolean scoped = present(decided.opHasScopeSummary());
+                final Object deco = op.vendorExtensions.get("op");
+                out.add(Map.of(
+                        "operationId", text(op.operationId),
+                        "httpMethod", text(op.httpMethod),
+                        "path", text(op.path),
+                        "scopes", scoped && deco instanceof Map
+                                ? List.of(text(map(deco).get("scopeSummary"))) : List.of(),
+                        "unscoped", OptionalBlock.when(!scoped)));
+            }
+        }
+        return out;
+    }
+
+    static List<Map<String, Object>> streamCall(
+            @Nullable Object offered, @Nullable Object operation, @Nullable Object group) {
+        if (!present(offered) || !(operation instanceof CodegenOperation)) {
+            return List.of();
+        }
+        final CodegenOperation op = (CodegenOperation) operation;
+        final DecidedOperationView decided = (DecidedOperationView) Objects.requireNonNull(
+                op.vendorExtensions.get("decided"));
+        final Object deco = op.vendorExtensions.get("op");
+        final Map<?, ?> names = deco instanceof Map ? map(deco) : Map.of();
+        final Map<String, Object> call = argumentLists(list(decided.opSignatureArgsNoServer()));
+        call.put("operationId", text(op.operationId));
+        call.put("property", group == null ? "" : DartOperationView.field(group, "clientPropertyName"));
+        call.put("streamMethodName", text(names.get("streamMethodName")));
+        call.put("pagesMethodName", text(names.get("pagesMethodName")));
+        return List.of(call);
+    }
+
+    private static Map<String, Object> argumentLists(List<?> arguments) {
+        final List<String> parameters = new ArrayList<>();
+        final List<Map<String, String>> names = new ArrayList<>();
+        for (final Object declared : arguments) {
+            final Map<?, ?> argument = map(declared);
+            parameters.add(text(((DecidedArgumentSlot) Objects.requireNonNull(argument.get("decidedSlot")))
+                    .slotText().get("parameter")));
+            names.add(Map.of("separator", names.isEmpty() ? "" : ", ", "name", text(argument.get("paramName"))));
+        }
+        final Map<String, Object> out = new HashMap<>();
+        out.put("parameters", parameters);
+        out.put("names", names);
+        return out;
+    }
+
+    static List<Map<String, Object>> firstCall(List<?> apis) {
+        if (apis.isEmpty()) {
+            return List.of();
+        }
+        final Map<?, ?> api = map(apis.get(0));
+        final Object operations = api.get("operations");
+        if (operations == null) {
+            return List.of();
+        }
+        final List<?> declared = list(map(operations).get("operation"));
+        if (declared.isEmpty()) {
+            return List.of();
+        }
+        final CodegenOperation op = (CodegenOperation) declared.get(0);
+        final DecidedOperationView decided = (DecidedOperationView) Objects.requireNonNull(
+                op.vendorExtensions.get("decided"));
+        final Map<String, Object> call = argumentLists(list(decided.opSignatureArgs()));
+        call.put("operationId", text(op.operationId));
+        final Object own = map(operations).get("clientPropertyName");
+        call.put("property", text(own == null ? api.get("clientPropertyName") : own));
+        return List.of(call);
     }
 
     static void barrel(Map<String, Object> data, DecidedClient client, DocText docs) {
@@ -76,16 +209,16 @@ public final class DartSupportViews {
         final Object apiInfo = data.get("apiInfo");
         data.put("dartApis", apiInfo instanceof Map ? list(map(apiInfo).get("apis")) : List.of());
         data.put("dartErrorSchemas", list(client.clientErrorSchemas()));
-        data.put("dartApiKeyExports", OptionalBlock.when(present(client.clientHasApiKeyAuth())));
-        data.put("dartBasicExports", OptionalBlock.when(present(client.clientHasBasicAuth())));
-        data.put("dartClientAuthMethodExports", OptionalBlock.when(present(data.get("hasClientAuthMethod"))));
-        data.put("dartAuthorizationCodeExports", OptionalBlock.when(present(client.clientHasOAuth2AuthorizationCode())));
-        data.put("dartClientCredentialsExports", OptionalBlock.when(present(client.clientHasOAuth2ClientCredentials())));
+        data.put("dartApiKeyAuth", OptionalBlock.when(present(client.clientHasApiKeyAuth())));
+        data.put("dartBasicAuth", OptionalBlock.when(present(client.clientHasBasicAuth())));
+        data.put("dartClientAuthMethod", OptionalBlock.when(present(data.get("hasClientAuthMethod"))));
+        data.put("dartAuthorizationCode", OptionalBlock.when(present(client.clientHasOAuth2AuthorizationCode())));
+        data.put("dartClientCredentials", OptionalBlock.when(present(client.clientHasOAuth2ClientCredentials())));
         data.put("dartDeviceFlow", OptionalBlock.when(present(client.clientHasOAuth2DeviceAuthorization())));
-        data.put("dartImplicitExports", OptionalBlock.when(present(client.clientHasOAuth2Implicit())));
-        data.put("dartPasswordExports", OptionalBlock.when(present(client.clientHasOAuth2Password())));
-        data.put("dartTokenManagerExports", OptionalBlock.when(present(data.get("hasOAuth2TokenManager"))));
-        data.put("dartOpenIdExports", OptionalBlock.when(present(client.clientHasOpenIdConnect())));
+        data.put("dartImplicit", OptionalBlock.when(present(client.clientHasOAuth2Implicit())));
+        data.put("dartPassword", OptionalBlock.when(present(client.clientHasOAuth2Password())));
+        data.put("dartTokenManager", OptionalBlock.when(present(data.get("hasOAuth2TokenManager"))));
+        data.put("dartOpenId", OptionalBlock.when(present(client.clientHasOpenIdConnect())));
     }
 
     static void client(Map<String, Object> data, DecidedClient client) {

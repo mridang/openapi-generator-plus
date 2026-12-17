@@ -1415,7 +1415,8 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         final Map<String, Object> data = super.postProcessSupportingFileData(objs);
         final Map<String, Object> lambdas = new HashMap<>();
         addMustacheLambdas().build().forEach(lambdas::put);
-        DartSupportViews.decide(data, docText(), text -> applyLambda(lambdas, "doubleQuotedBody", text));
+        DartSupportViews.decide(data, docText(), text -> applyLambda(lambdas, "doubleQuotedBody", text),
+                text -> applyLambda(lambdas, "singleLine", text));
         return data;
     }
 

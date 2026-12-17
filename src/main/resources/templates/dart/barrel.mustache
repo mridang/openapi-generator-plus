@@ -12,44 +12,44 @@ export 'src/clock.dart';
 export 'src/api_http_response.dart';
 export 'src/api_result.dart';
 export 'src/api_stream_response.dart';
-{{#dartApiKeyExports}}
+{{#dartApiKeyAuth}}
 export 'src/auth/api_key_authenticator.dart';
 export 'src/auth/api_key_location.dart';
-{{/dartApiKeyExports}}
+{{/dartApiKeyAuth}}
 export 'src/auth/authenticator.dart' hide NoAuthAuthenticator, noAuth;
 export 'src/auth/base_authenticator.dart';
-{{#dartBasicExports}}
+{{#dartBasicAuth}}
 export 'src/auth/basic_authenticator.dart';
-{{/dartBasicExports}}
+{{/dartBasicAuth}}
 export 'src/auth/bearer_authenticator.dart';
 {{#dartDigest}}
 export 'src/auth/digest_authenticator.dart';
 {{/dartDigest}}
 export 'src/auth/http_aware_authenticator.dart';
-{{#dartClientAuthMethodExports}}
+{{#dartClientAuthMethod}}
 export 'src/auth/oauth/client_auth_method.dart';
-{{/dartClientAuthMethodExports}}
-{{#dartAuthorizationCodeExports}}
+{{/dartClientAuthMethod}}
+{{#dartAuthorizationCode}}
 export 'src/auth/oauth/oauth2_authorization_code_authenticator.dart';
-{{/dartAuthorizationCodeExports}}
-{{#dartClientCredentialsExports}}
+{{/dartAuthorizationCode}}
+{{#dartClientCredentials}}
 export 'src/auth/oauth/oauth2_client_credentials_authenticator.dart';
-{{/dartClientCredentialsExports}}
+{{/dartClientCredentials}}
 {{#dartDeviceFlow}}
 export 'src/auth/oauth/oauth2_device_authorization_authenticator.dart';
 {{/dartDeviceFlow}}
-{{#dartImplicitExports}}
+{{#dartImplicit}}
 export 'src/auth/oauth/oauth2_implicit_authenticator.dart';
-{{/dartImplicitExports}}
-{{#dartPasswordExports}}
+{{/dartImplicit}}
+{{#dartPassword}}
 export 'src/auth/oauth/oauth2_password_authenticator.dart';
-{{/dartPasswordExports}}
-{{#dartTokenManagerExports}}
+{{/dartPassword}}
+{{#dartTokenManager}}
 export 'src/auth/oauth/oauth2_token_manager.dart';
-{{/dartTokenManagerExports}}
-{{#dartOpenIdExports}}
+{{/dartTokenManager}}
+{{#dartOpenId}}
 export 'src/auth/oauth/openid_connect_authenticator.dart';
-{{/dartOpenIdExports}}
+{{/dartOpenId}}
 {{#perSchemeAuthModules}}
 export 'src/auth/{{module}}.dart';
 {{/perSchemeAuthModules}}
