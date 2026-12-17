@@ -86,12 +86,7 @@
             fetch: { pageURL in
                 try await self.{{operationId}}Page({{#vendorExtensions.decidedCall.callSignature}}{{paramName}}: {{paramName}}, {{/vendorExtensions.decidedCall.callSignature}}pageURL: pageURL)
             },
-{{#vendorExtensions.decided.pagingItemsFromBody}}
-            items: { $0 })
-{{/vendorExtensions.decided.pagingItemsFromBody}}
-{{^vendorExtensions.decided.pagingItemsFromBody}}
-            items: { $0.{{vendorExtensions.op.pagination.itemsPropertyName}} })
-{{/vendorExtensions.decided.pagingItemsFromBody}}
+            items: {{{vendorExtensions.swiftLinkItems}}})
 {{/vendorExtensions.decided.pagingLink}}
 {{#vendorExtensions.decided.pagingBody}}
         return Paginator<{{{vendorExtensions.op.pagination.itemType}}}, Void>.ofNextUrl(

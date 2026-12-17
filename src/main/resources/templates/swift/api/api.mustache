@@ -152,7 +152,7 @@ public final class {{classname}}: BaseApi, {{classname}}Protocol, @unchecked Sen
 {{#vendorExtensions.decided.opStreamsSse}}
         return try await invokeAPIForSse(
             params, streamOptions: streamOptions,{{#hasSseTerminator}} terminator: "{{{sseTerminator}}}",{{/hasSseTerminator}}
-            decode: {{#vendorExtensions.decided.opStreamTyped}}{ try BaseApi.decodeStreamItem($0, as: {{{vendorExtensions.op.streamItem}}}{{#vendorExtensions.op.streamsTuple}}TupleBox{{/vendorExtensions.op.streamsTuple}}.self){{#vendorExtensions.op.streamsTuple}}.value{{/vendorExtensions.op.streamsTuple}} }{{/vendorExtensions.decided.opStreamTyped}}{{^vendorExtensions.decided.opStreamTyped}}{ (text: String) -> String in text }{{/vendorExtensions.decided.opStreamTyped}})
+            decode: {{{vendorExtensions.swiftStreamDecoder}}})
 {{/vendorExtensions.decided.opStreamsSse}}
 {{#vendorExtensions.decided.opStreamsJsonLines}}
         return try await invokeAPIForJsonLines(
@@ -160,7 +160,7 @@ public final class {{classname}}: BaseApi, {{classname}}Protocol, @unchecked Sen
 {{#vendorExtensions.decided.opStreamRecordSeparated}}
             recordSeparated: true,
 {{/vendorExtensions.decided.opStreamRecordSeparated}}
-            decode: {{#vendorExtensions.decided.opStreamTyped}}{ try BaseApi.decodeStreamItem($0, as: {{{vendorExtensions.op.streamItem}}}{{#vendorExtensions.op.streamsTuple}}TupleBox{{/vendorExtensions.op.streamsTuple}}.self){{#vendorExtensions.op.streamsTuple}}.value{{/vendorExtensions.op.streamsTuple}} }{{/vendorExtensions.decided.opStreamTyped}}{{^vendorExtensions.decided.opStreamTyped}}{ (text: String) -> String in text }{{/vendorExtensions.decided.opStreamTyped}})
+            decode: {{{vendorExtensions.swiftStreamDecoder}}})
 {{/vendorExtensions.decided.opStreamsJsonLines}}
     }
 {{/vendorExtensions.decided.opStreamOnly}}
@@ -203,8 +203,8 @@ public final class {{classname}}: BaseApi, {{classname}}Protocol, @unchecked Sen
             switch response.statusCode {
 {{#vendorExtensions.decided.opSuccessResponses}}
             case {{statusCode}}:
-                return try ObjectSerializer.deserialize(response.body, as: {{{returnType}}}{{#tuple}}TupleBox{{/tuple}}.self)
-                    .map {{#tuple}}{ $0.value }.map {{/tuple}}{ {{{vendorExtensions.op.successUnionType}}}($0) }
+                return try ObjectSerializer.deserialize(response.body, as: {{{swiftDecodedType}}}.self)
+                    .map {{{swiftUnboxMap}}}{ {{{vendorExtensions.op.successUnionType}}}($0) }
 {{/vendorExtensions.decided.opSuccessResponses}}
             default:
                 /* An undeclared success status takes the first success schema that
@@ -212,7 +212,7 @@ public final class {{classname}}: BaseApi, {{classname}}Protocol, @unchecked Sen
                 var lastError: Error?
 {{#vendorExtensions.decided.opSuccessResponses}}
                 do {
-                    if let value = try ObjectSerializer.deserialize(response.body, as: {{{returnType}}}{{#tuple}}TupleBox{{/tuple}}.self){{#tuple}}?.value{{/tuple}} {
+                    if let value = try ObjectSerializer.deserialize(response.body, as: {{{swiftDecodedType}}}.self){{{swiftUnboxValue}}} {
                         return {{{vendorExtensions.op.successUnionType}}}(value)
                     }
                 } catch {

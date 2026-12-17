@@ -36,6 +36,7 @@ import org.openapitools.codegen.CliOption;
 import org.openapitools.codegen.CodegenConstants;
 import io.github.mridang.codegen.generators.operation.DecidedPagination;
 import io.github.mridang.codegen.generators.operation.DecidedStream;
+import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
@@ -540,6 +541,22 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
             ext.put("swiftQueryKeyword", op.queryParams.isEmpty() ? "let" : "var");
             ext.put("swiftHeaderKeyword", op.headerParams.isEmpty() && op.cookieParams.isEmpty() ? "let" : "var");
             ext.put("swiftRequestBody", requestBody(op, d, selects, optionsRequired));
+            ext.put("swiftLinkItems",
+                    pagination instanceof Map && truthy(((Map<?, ?>) pagination).get("itemsFromBody"))
+                            ? "{ $0 }"
+                            : "{ $0." + (pagination instanceof Map
+                                    ? Objects.toString(((Map<?, ?>) pagination).get("itemsPropertyName"), "")
+                                    : "") + " }");
+            ext.put("swiftStreamDecoder", streamDecoder(
+                    truthy(d.get("streamTyped")), Objects.toString(d.get("streamItem"), ""), truthy(d.get("streamsTuple"))));
+        }
+
+        static String streamDecoder(boolean typed, String item, boolean tuple) {
+            if (!typed) {
+                return "{ (text: String) -> String in text }";
+            }
+            return "{ try BaseApi.decodeStreamItem($0, as: " + item + (tuple ? "TupleBox" : "") + ".self)"
+                    + (tuple ? ".value" : "") + " }";
         }
 
         private static boolean truthy(@Nullable Object value) {
@@ -637,6 +654,66 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         ext.put("swiftDeclaredKeys", hasFields ? "Set(CodingKeys.allCases.map { $0.rawValue })" : "Set<String>()");
     }
 
+    /** Adds the statements that read each declared header, which depend on the header's type. */
+    @Override
+    protected Map<String, String> responseHeadersFiles(
+            CodegenOperation op, DecidedResponseHeaders headers, Map<String, Object> context) {
+        context.put("swiftHeaderReads", headerReads(headers.headers()));
+        return super.responseHeadersFiles(op, headers, context);
+    }
+
+    /**
+     * The initialiser arguments that read the declared headers, one per header, each on its own
+     * lines.
+     *
+     * @param headers the declared headers, in order
+     * @return the arguments, empty when there is none
+     */
+    static String headerReads(List<DecidedResponseHeaders.Header> headers) {
+        final StringBuilder out = new StringBuilder();
+        for (int i = 0; i < headers.size(); i++) {
+            out.append(headerRead(headers.get(i))).append(i == headers.size() - 1 ? "\n" : ",\n");
+        }
+        return out.toString();
+    }
+
+    private static String headerRead(DecidedResponseHeaders.Header header) {
+        final String head = "            " + header.varName() + ": ";
+        final String name = "\"" + header.wireName() + "\"";
+        final String values = "headers.values(forName: " + name + ")";
+        if (header.isSetCookie()) {
+            return head + values + ".isEmpty ? nil : " + values;
+        }
+        if (header.isString()) {
+            return header.isArray()
+                    ? head + values + ".isEmpty ? nil : " + values + ".flatMap(items)"
+                    : head + "headers.value(forName: " + name + ")";
+        }
+        final String item = header.itemDataType();
+        final StringBuilder convert = new StringBuilder();
+        if (header.isBoolean()) {
+            convert.append("Bool($0)");
+        }
+        if (header.isInteger()) {
+            convert.append(item).append("($0)");
+        }
+        if (header.isLong()) {
+            convert.append(item).append("($0)");
+        }
+        if (header.isNumber()) {
+            convert.append(header.isDecimal()
+                    ? "ExactDecimal(string: $0)"
+                    : item + "($0).flatMap { $0.isFinite ? $0 : nil }");
+        }
+        if (header.isDateTime()) {
+            convert.append("ObjectSerializer.parseDate($0)");
+        }
+        final String parsed = ", " + name + ", \"" + header.kind() + "\") { " + convert + " }\n            }";
+        return header.isArray()
+                ? head + "try typedList(" + values + ") { item in\n                try parse(item" + parsed
+                : head + "try headers.value(forName: " + name + ").map { raw in\n                try parse(raw" + parsed;
+    }
+
     /** Marks each response type that is a tuple, which is decoded through its box. */
     @SuppressWarnings("unchecked")
     private void markTupleResponses(final CodegenOperation op) {
@@ -655,7 +732,10 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         final Object rows = opDeco.get("successResponses");
         if (rows instanceof List) {
             for (final Map<String, Object> row : (List<Map<String, Object>>) rows) {
-                row.put("tuple", tuples.contains((String) row.get("returnType")));
+                final boolean tuple = tuples.contains((String) row.get("returnType"));
+                row.put("swiftDecodedType", row.get("returnType") + (tuple ? "TupleBox" : ""));
+                row.put("swiftUnboxMap", tuple ? "{ $0.value }.map " : "");
+                row.put("swiftUnboxValue", tuple ? "?.value" : "");
             }
         }
     }

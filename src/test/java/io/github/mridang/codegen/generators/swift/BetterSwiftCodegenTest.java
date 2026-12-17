@@ -596,4 +596,43 @@ class BetterSwiftCodegenTest {
         assertEquals("AnyCodable", closed.get("swiftAdditionalType"));
         assertEquals("Set<String>()", closed.get("swiftDeclaredKeys"));
     }
+
+    @Test
+    @DisplayName("a stream item is decoded by its type, through its box when it is a tuple")
+    void streamDecoderText() {
+        assertEquals("{ (text: String) -> String in text }",
+                BetterSwiftCodegen.OperationText.streamDecoder(false, "", false));
+        assertEquals("{ try BaseApi.decodeStreamItem($0, as: Pair.self) }",
+                BetterSwiftCodegen.OperationText.streamDecoder(true, "Pair", false));
+        assertEquals("{ try BaseApi.decodeStreamItem($0, as: PairTupleBox.self).value }",
+                BetterSwiftCodegen.OperationText.streamDecoder(true, "Pair", true));
+    }
+
+    @Test
+    @DisplayName("each declared response header is read by its type")
+    void responseHeaderReadText() {
+        final org.openapitools.codegen.CodegenProperty text = new org.openapitools.codegen.CodegenProperty();
+        text.baseName = "X-Name";
+        text.name = "xName";
+        text.dataType = "String";
+        text.isString = true;
+        final org.openapitools.codegen.CodegenProperty flag = new org.openapitools.codegen.CodegenProperty();
+        flag.baseName = "X-Done";
+        flag.name = "xDone";
+        flag.dataType = "Bool";
+        flag.isBoolean = true;
+        final org.openapitools.codegen.CodegenResponse response = new org.openapitools.codegen.CodegenResponse();
+        response.is2xx = true;
+        response.headers.addAll(List.of(text, flag));
+        final org.openapitools.codegen.CodegenOperation op = new org.openapitools.codegen.CodegenOperation();
+        op.responses = new java.util.ArrayList<>(List.of(response));
+        final String reads = BetterSwiftCodegen.headerReads(
+                io.github.mridang.codegen.generators.operation.DecidedResponseHeaders
+                        .of(op, "Read", new BetterSwiftCodegen().responseHeaderDialect())
+                        .headers());
+        assertThat(reads)
+                .contains(": headers.value(forName: \"X-Name\"),\n")
+                .contains("try parse(raw, \"X-Done\", \"boolean\") { Bool($0) }\n            }\n");
+        assertEquals("", BetterSwiftCodegen.headerReads(List.of()));
+    }
 }

@@ -3602,7 +3602,6 @@ swift/api/api.mustache	branch:decidedSlot.slotServer	1
 swift/api/api.mustache	branch:description	4
 swift/api/api.mustache	branch:externalDocs	1
 swift/api/api.mustache	branch:hasDescription	1
-swift/api/api.mustache	branch:tuple	4
 swift/api/api.mustache	branch:vendorExtensions.decided.namedExamples	1
 swift/api/api.mustache	branch:vendorExtensions.decided.opExposedExtensions	1
 swift/api/api.mustache	branch:vendorExtensions.decided.opHasExposedExtensions	1
@@ -3614,7 +3613,6 @@ swift/api/api.mustache	branch:vendorExtensions.decided.opOperationExamples	1
 swift/api/api.mustache	branch:vendorExtensions.decided.opReturns	5
 swift/api/api.mustache	branch:vendorExtensions.decided.opStreamOnly	3
 swift/api/api.mustache	branch:vendorExtensions.decided.opStreamRecordSeparated	1
-swift/api/api.mustache	branch:vendorExtensions.decided.opStreamTyped	4
 swift/api/api.mustache	branch:vendorExtensions.decided.opStreamsBinary	2
 swift/api/api.mustache	branch:vendorExtensions.decided.opStreamsJsonLines	1
 swift/api/api.mustache	branch:vendorExtensions.decided.opStreamsSse	1
@@ -3632,7 +3630,6 @@ swift/api/api.mustache	section:tagParent	1
 swift/api/api.mustache	section:tagSummary	1
 swift/api/api.mustache	section:vendorExtensions.op.returnsTuple	2
 swift/api/api.mustache	section:vendorExtensions.op.signatureArgs.0	1
-swift/api/api.mustache	section:vendorExtensions.op.streamsTuple	4
 swift/api/api_protocol.mustache	branch:vendorExtensions.decided.opHasPagesMethod	2
 swift/api/api_protocol.mustache	branch:vendorExtensions.decided.opStreamOnly	4
 swift/api/operation_doc_throws.mustache	branch:vendorExtensions.decided.opErrorResponses	1
@@ -3640,7 +3637,6 @@ swift/api/operation_doc_throws.mustache	branch:vendorExtensions.decided.opHasErr
 swift/api/operation_doc_throws.mustache	section:hasSchema	3
 swift/api/operation_pages.mustache	branch:vendorExtensions.decided.pagingBody	1
 swift/api/operation_pages.mustache	branch:vendorExtensions.decided.pagingId	2
-swift/api/operation_pages.mustache	branch:vendorExtensions.decided.pagingItemsFromBody	2
 swift/api/operation_pages.mustache	branch:vendorExtensions.decided.pagingLink	2
 swift/api/operation_pages.mustache	branch:vendorExtensions.decided.pagingOffset	2
 swift/api/operation_pages.mustache	branch:vendorExtensions.decided.pagingPage	2
@@ -3660,13 +3656,6 @@ swift/api/options.mustache	section:isCursor	2
 swift/api/options.mustache	section:required	4
 swift/api/options.mustache	section:requiredNullable	2
 swift/api/response_headers.mustache	branch:hasDescription	2
-swift/api/response_headers.mustache	branch:isArray	4
-swift/api/response_headers.mustache	branch:isBoolean	2
-swift/api/response_headers.mustache	branch:isDateTime	2
-swift/api/response_headers.mustache	branch:isDecimal	4
-swift/api/response_headers.mustache	branch:isNumber	2
-swift/api/response_headers.mustache	branch:isSetCookie	2
-swift/api/response_headers.mustache	branch:isString	2
 swift/api_info.mustache	section:appDescriptionProse	1
 swift/auth/scheme_authenticator.mustache	section:fallible	2
 swift/auth/scheme_authenticator.mustache	section:hasEnvVars	2
