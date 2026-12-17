@@ -1,6 +1,15 @@
 # Java templates that are finished: logicless, and kept that way by TemplatesStayThinTest.
 # `template <path>` marks a file finished (its partials must be finished too).
 # `loop <name>` names a section those templates may open; it must be a list that Java prepared.
+template java/api/operation_doc.mustache
+template java/api/operation_doc_args.mustache
+template java/api/operation_doc_examples.mustache
+template java/api/operation_doc_noserver.mustache
+template java/api/operation_doc_options.mustache
+template java/api/operation_doc_result.mustache
+template java/api/operation_doc_result_noserver.mustache
+template java/api/operation_doc_server.mustache
+template java/api/operation_doc_throws.mustache
 template java/api_client.mustache
 template java/api_error.mustache
 template java/api_info.mustache
@@ -114,3 +123,26 @@ template java/value_serializer.mustache
 loop decided.clientAppNameComments
 loop decided.clientDescriptionComments
 loop decided.clientVersionComments
+loop vendorExtensions.javaOp.notes
+loop vendorExtensions.javaOp.scopeNotes
+loop vendorExtensions.javaOp.returning
+loop vendorExtensions.javaOp.returningNothing
+loop vendorExtensions.javaOp.deprecated
+loop vendorExtensions.javaOp.externalDocumentation
+loop vendorExtensions.javaOp.firstServers
+loop vendorExtensions.javaOp.declaredOptions
+loop vendorExtensions.javaOp.settingsOptions
+loop vendorExtensions.javaOp.examples
+loop vendorExtensions.javaOp.extensions
+loop vendorExtensions.javaOp.pathParameterDocs
+loop vendorExtensions.javaOp.bodyParameterDocs
+loop deprecatedMarks
+loop vendorExtensions.pluralExamples
+loop vendorExtensions.decidedCall.callErrorResponses
+loop schemaBodies
+loop openingExamples
+loop followingExamples
+loop exampleDescriptions
+loop openingExtensions
+loop followingExtensions
+loop vendorExtensions.javaOp.responseSummaryDocs

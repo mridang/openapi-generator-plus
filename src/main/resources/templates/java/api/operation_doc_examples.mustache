@@ -1,22 +1,22 @@
-{{#vendorExtensions.op.operationExamples}}
-{{#-first}}
+{{#vendorExtensions.javaOp.examples}}
+{{#openingExamples}}
      *
      * <p>{{{heading}}} example: {{{decidedDoc.docSummary}}}
-{{/-first}}
-{{^-first}}
+{{/openingExamples}}
+{{#followingExamples}}
      * {{{heading}}} example: {{{decidedDoc.docSummary}}}
-{{/-first}}
-{{#hasDescription}}
+{{/followingExamples}}
+{{#exampleDescriptions}}
      * {{{decidedDoc.docDescription}}}
-{{/hasDescription}}
+{{/exampleDescriptions}}
      * {{{decidedDoc.docValue}}}
-{{/vendorExtensions.op.operationExamples}}
-{{#vendorExtensions.op.exposedExtensions}}
-{{#-first}}
+{{/vendorExtensions.javaOp.examples}}
+{{#vendorExtensions.javaOp.extensions}}
+{{#openingExtensions}}
      *
-     * <p>Extension {{#lambda.javadocDescription}}{{{name}}}{{/lambda.javadocDescription}}: {{#lambda.javadocDescription}}{{{value}}}{{/lambda.javadocDescription}}
-{{/-first}}
-{{^-first}}
-     * Extension {{#lambda.javadocDescription}}{{{name}}}{{/lambda.javadocDescription}}: {{#lambda.javadocDescription}}{{{value}}}{{/lambda.javadocDescription}}
-{{/-first}}
-{{/vendorExtensions.op.exposedExtensions}}
+     * <p>Extension {{{name}}}: {{{value}}}
+{{/openingExtensions}}
+{{#followingExtensions}}
+     * Extension {{{name}}}: {{{value}}}
+{{/followingExtensions}}
+{{/vendorExtensions.javaOp.extensions}}

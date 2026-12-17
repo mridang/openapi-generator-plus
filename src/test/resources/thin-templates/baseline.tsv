@@ -39,7 +39,6 @@ csharp/api/api.mustache	section:tagParent	1
 csharp/api/api.mustache	section:tagSummary	1
 csharp/api/api.mustache	section:vendorExtensions.guardsEmpty	1
 csharp/api/api.mustache	section:vendorExtensions.guardsNull	1
-csharp/api/api.mustache	section:vendorExtensions.pluralExamples	2
 csharp/api/api_interface.mustache	branch:-first	1
 csharp/api/api_interface.mustache	branch:vendorExtensions.decidedCall.callDeprecated	3
 csharp/api/api_interface.mustache	branch:vendorExtensions.decidedCall.callPaged	1
@@ -101,7 +100,6 @@ csharp/model_properties.mustache	branch:inherited	1
 csharp/model_properties.mustache	branch:obsolete	1
 csharp/model_properties.mustache	branch:readOnly	1
 csharp/model_properties.mustache	branch:writeOnly	1
-csharp/model_properties.mustache	section:vendorExtensions.pluralExamples	1
 csharp/models/model.mustache	branch:derived	1
 csharp/models/model.mustache	branch:description	6
 csharp/models/model.mustache	branch:doc	1
@@ -416,7 +414,6 @@ dart/models/model.mustache	branch:writesNull	1
 dart/models/model.mustache	lambda:dartDocLines	4
 dart/models/model.mustache	section:map	4
 dart/models/model.mustache	section:union	4
-dart/models/model.mustache	section:vendorExtensions.pluralExamples	1
 dart/per_call_options_fence.mustache	branch:decided.clientExampleOperation	1
 dart/per_call_options_fence.mustache	branch:decided.clientHasExampleOperation	1
 dart/per_call_options_fence.mustache	branch:decidedSlot.slotOptions	2
@@ -683,7 +680,6 @@ elixir/models/model.mustache	branch:positional	2
 elixir/models/model.mustache	branch:typedAdditionalProperties	1
 elixir/models/model.mustache	section:int32	1
 elixir/models/model.mustache	section:vendorExtensions.decided	1
-elixir/models/model.mustache	section:vendorExtensions.pluralExamples	2
 elixir/models/model_fieldless.mustache	branch:description	2
 elixir/models/model_fieldless.mustache	branch:externalDocumentation	2
 elixir/models/model_fieldless.mustache	section:notedDeprecated	1
@@ -945,7 +941,6 @@ go/models/model.mustache	branch:writeOnly	1
 go/models/model.mustache	branch:writesNull	3
 go/models/model.mustache	section:vendorExtensions.decidedEnum	1
 go/models/model.mustache	section:vendorExtensions.importBlock	1
-go/models/model.mustache	section:vendorExtensions.pluralExamples	1
 go/models/unmarshal_json.mustache	section:additionalBytes	1
 go/models/unmarshal_json.mustache	section:additionalNullable	1
 go/models/unmarshal_json.mustache	section:closed	4
@@ -1082,37 +1077,6 @@ java/api/api_interface.mustache	section:returnType	2
 java/api/api_interface.mustache	section:vendorExtensions.hasOptionalBodyOnly	1
 java/api/api_interface.mustache	section:vendorExtensions.op.callArgsNullServer	3
 java/api/api_interface.mustache	section:vendorExtensions.op.signatureArgsNoServer	2
-java/api/operation_doc.mustache	branch:externalDocs	1
-java/api/operation_doc.mustache	branch:vendorExtensions.decidedCall.callDeprecated	1
-java/api/operation_doc.mustache	lambda:javadocDescription	2
-java/api/operation_doc_args.mustache	branch:vendorExtensions.decidedCall.callBody	1
-java/api/operation_doc_args.mustache	section:isDeprecated	2
-java/api/operation_doc_args.mustache	section:vendorExtensions.pluralExamples	2
-java/api/operation_doc_examples.mustache	branch:-first	4
-java/api/operation_doc_examples.mustache	lambda:javadocDescription	4
-java/api/operation_doc_examples.mustache	section:hasDescription	1
-java/api/operation_doc_examples.mustache	section:vendorExtensions.op.exposedExtensions	1
-java/api/operation_doc_examples.mustache	section:vendorExtensions.op.operationExamples	1
-java/api/operation_doc_noserver.mustache	branch:externalDocs	1
-java/api/operation_doc_noserver.mustache	lambda:javadocDescription	2
-java/api/operation_doc_noserver.mustache	section:isDeprecated	1
-java/api/operation_doc_noserver.mustache	section:returnType	1
-java/api/operation_doc_noserver.mustache	section:vendorExtensions.op.hasScopeSummary	1
-java/api/operation_doc_options.mustache	branch:cookieParams	1
-java/api/operation_doc_options.mustache	branch:formParams	1
-java/api/operation_doc_options.mustache	branch:headerParams	1
-java/api/operation_doc_options.mustache	branch:queryParams	1
-java/api/operation_doc_options.mustache	section:vendorExtensions.op.optionsForEveryOperation	1
-java/api/operation_doc_result.mustache	branch:externalDocs	1
-java/api/operation_doc_result.mustache	branch:vendorExtensions.decidedCall.callDeprecated	1
-java/api/operation_doc_result.mustache	branch:vendorExtensions.decidedCall.callReturns	2
-java/api/operation_doc_result.mustache	lambda:javadocDescription	2
-java/api/operation_doc_result_noserver.mustache	branch:externalDocs	1
-java/api/operation_doc_result_noserver.mustache	lambda:javadocDescription	2
-java/api/operation_doc_result_noserver.mustache	section:isDeprecated	1
-java/api/operation_doc_result_noserver.mustache	section:returnType	2
-java/api/operation_doc_throws.mustache	section:hasSchema	3
-java/api/operation_doc_throws.mustache	section:vendorExtensions.op.errorResponses	1
 java/api/operation_pages.mustache	branch:vendorExtensions.decidedCall.callDeprecated	4
 java/api/operation_pages.mustache	branch:vendorExtensions.decidedCall.callOptionsOptional	1
 java/api/operation_pages.mustache	branch:vendorExtensions.decidedCall.callPagination.hasHasMore	6
@@ -1234,7 +1198,6 @@ java/models/model.mustache	branch:vendorExtensions.decided.variantsExtendIt	2
 java/models/model.mustache	lambda:javadocDescription	13
 java/models/model.mustache	section:vendorExtensions.hasImportLines	1
 java/models/model.mustache	section:vendorExtensions.importLines	1
-java/models/model.mustache	section:vendorExtensions.pluralExamples	1
 java/nested_enums.mustache	branch:doc	2
 java/nested_enums.mustache	branch:rawPrimitive	2
 java/nested_enums.mustache	lambda:javadocDescription	1
@@ -1354,7 +1317,6 @@ kotlin/api/api.mustache	section:tagExternalDocs	1
 kotlin/api/api.mustache	section:tagParent	1
 kotlin/api/api.mustache	section:tagSummary	1
 kotlin/api/api.mustache	section:vendorExtensions.op.successVariants	1
-kotlin/api/api.mustache	section:vendorExtensions.pluralExamples	2
 kotlin/api/api_interface.mustache	branch:-first	1
 kotlin/api/api_interface.mustache	branch:vendorExtensions.decidedCall.callPaged	1
 kotlin/api/api_interface.mustache	branch:vendorExtensions.decidedCall.callStreamOnly	2
@@ -1368,7 +1330,6 @@ kotlin/api/api_interface.mustache	section:isDeprecated	2
 kotlin/api/api_interface.mustache	section:vendorExtensions.op.successVariants	1
 kotlin/api/operation_doc_examples.mustache	branch:vendorExtensions.decidedCall.callExamples	1
 kotlin/api/operation_doc_examples.mustache	branch:vendorExtensions.decidedCall.callExposedExtensions	1
-kotlin/api/operation_doc_throws.mustache	branch:vendorExtensions.decidedCall.callErrorResponses	1
 kotlin/api/operation_doc_throws.mustache	section:hasSchema	3
 kotlin/api/operation_pages.mustache	branch:vendorExtensions.decidedCall.callBody	1
 kotlin/api/operation_pages.mustache	branch:vendorExtensions.decidedCall.callPagination.isBody	1
@@ -1448,7 +1409,6 @@ kotlin/models/model.mustache	branch:vendorExtensions.decided.notedWriteOnly	1
 kotlin/models/model.mustache	branch:vendorExtensions.decided.openProperties	1
 kotlin/models/model.mustache	branch:vendorExtensions.decided.positional	1
 kotlin/models/model.mustache	branch:vendorExtensions.decided.writtenEquality	1
-kotlin/models/model.mustache	section:vendorExtensions.pluralExamples	1
 kotlin/per_call_options.mustache	branch:argOptions	1
 kotlin/per_call_options.mustache	branch:decided.clientExampleOperation	1
 kotlin/per_call_options.mustache	branch:decided.clientHasExampleOperation	1
@@ -1901,7 +1861,6 @@ php/api/operation_doc_examples.mustache	branch:vendorExtensions.decidedCall.call
 php/api/operation_doc_examples.mustache	branch:vendorExtensions.decidedCall.callExposedExtensions	1
 php/api/operation_doc_examples.mustache	section:vendorExtensions.op.hasExposedExtensions	1
 php/api/operation_doc_examples.mustache	section:vendorExtensions.op.hasOperationExamples	1
-php/api/operation_doc_throws.mustache	branch:vendorExtensions.decidedCall.callErrorResponses	1
 php/api/operation_doc_throws.mustache	section:hasSchema	3
 php/api/operation_pages.mustache	branch:vendorExtensions.decidedCall.callPagination.hasHasMore	4
 php/api/operation_pages.mustache	branch:vendorExtensions.decidedCall.callPagination.isBody	1
@@ -2032,7 +1991,6 @@ php/models/model.mustache	section:dateOrDates	1
 php/models/model.mustache	section:dateTimeItems	1
 php/models/model.mustache	section:int32	1
 php/models/model.mustache	section:int32Scalar	1
-php/models/model.mustache	section:vendorExtensions.pluralExamples	2
 php/models/model.mustache	section:writesNullTyped	1
 php/one_of_byte_variants.mustache	branch:vendorExtensions.decided.hasByteVariants	1
 php/one_of_candidates.mustache	branch:shape.bytes	2
@@ -2172,12 +2130,10 @@ python/api/api.mustache	section:tagDescription	1
 python/api/api.mustache	section:tagExternalDocs	1
 python/api/api.mustache	section:tagParent	1
 python/api/api.mustache	section:tagSummary	1
-python/api/api.mustache	section:vendorExtensions.pluralExamples	2
 python/api/operation_doc_examples.mustache	branch:vendorExtensions.decidedCall.callExamples	1
 python/api/operation_doc_examples.mustache	branch:vendorExtensions.decidedCall.callExposedExtensions	1
 python/api/operation_doc_examples.mustache	section:vendorExtensions.op.hasExposedExtensions	1
 python/api/operation_doc_examples.mustache	section:vendorExtensions.op.hasOperationExamples	1
-python/api/operation_doc_raises.mustache	branch:vendorExtensions.decidedCall.callErrorResponses	1
 python/api/operation_pages.mustache	branch:vendorExtensions.decidedCall.callBody	1
 python/api/operation_pages.mustache	branch:vendorExtensions.decidedCall.callContentTypeChoice	2
 python/api/operation_pages.mustache	branch:vendorExtensions.decidedCall.callDeprecated	1
@@ -2217,7 +2173,6 @@ python/api/operation_prelude.mustache	section:isString	4
 python/api/operation_prelude.mustache	section:required	5
 python/api/options.mustache	branch:vendorExtensions.decided.queryRequiredNullable	2
 python/api/options.mustache	section:deprecated	2
-python/api/options.mustache	section:vendorExtensions.pluralExamples	2
 python/api/response_headers.mustache	branch:decided.usesDateTime	2
 python/api/response_headers.mustache	branch:isArray	1
 python/api_info.mustache	section:appDescriptionProse	1
@@ -2269,7 +2224,6 @@ python/models/model.mustache	branch:writesNull	2
 python/models/model.mustache	lambda:rstText	2
 python/models/model.mustache	section:model.imports	2
 python/models/model.mustache	section:vendorExtensions.decidedEnum	1
-python/models/model.mustache	section:vendorExtensions.pluralExamples	1
 python/models/model.mustache	section:vendorExtensions.typeImports	5
 python/pyproject_toml.mustache	branch:appDescription	2
 python/pyproject_toml.mustache	branch:generateTests	3
@@ -2400,12 +2354,10 @@ ruby/api/operation_call_tail.mustache	section:isLast	1
 ruby/api/operation_doc_args.mustache	branch:vendorExtensions.decidedCall.callBody	1
 ruby/api/operation_doc_args.mustache	branch:vendorExtensions.decidedCall.callContentTypeChoice	1
 ruby/api/operation_doc_args.mustache	section:isDeprecated	2
-ruby/api/operation_doc_args.mustache	section:vendorExtensions.pluralExamples	2
 ruby/api/operation_doc_examples.mustache	branch:vendorExtensions.decidedCall.callExamples	1
 ruby/api/operation_doc_examples.mustache	branch:vendorExtensions.decidedCall.callExposedExtensions	1
 ruby/api/operation_doc_examples.mustache	section:vendorExtensions.op.hasExposedExtensions	1
 ruby/api/operation_doc_examples.mustache	section:vendorExtensions.op.hasOperationExamples	1
-ruby/api/operation_doc_throws.mustache	branch:vendorExtensions.decidedCall.callErrorResponses	1
 ruby/api/operation_doc_throws.mustache	section:hasSchema	3
 ruby/api/operation_pages.mustache	branch:vendorExtensions.decidedCall.callDeprecated	1
 ruby/api/operation_pages.mustache	branch:vendorExtensions.decidedCall.callPagination.isBody	1
@@ -2538,7 +2490,6 @@ ruby/models/model.mustache	section:list	1
 ruby/models/model.mustache	section:map	1
 ruby/models/model.mustache	section:uri	1
 ruby/models/model.mustache	section:uuid	5
-ruby/models/model.mustache	section:vendorExtensions.pluralExamples	1
 ruby/models/model_rbs.mustache	branch:additionalPropertiesType	1
 ruby/models/model_rbs.mustache	branch:additionalShape	1
 ruby/models/model_rbs.mustache	branch:additionalShape.any	2
@@ -2864,7 +2815,6 @@ rust/models/model.mustache	branch:shape.enumeration	7
 rust/models/model.mustache	branch:writeOnly	1
 rust/models/model.mustache	section:vendorExtensions.hasModelImportLines	1
 rust/models/model.mustache	section:vendorExtensions.modelImportLines	1
-rust/models/model.mustache	section:vendorExtensions.pluralExamples	1
 rust/module_index.mustache	section:hasOptions	1
 rust/module_index.mustache	section:modules	1
 rust/module_index.mustache	section:reexport	2
@@ -3106,7 +3056,6 @@ swift/models/model.mustache	branch:tuple	3
 swift/models/model.mustache	branch:tupleArity	4
 swift/models/model.mustache	branch:vendorExtensions.decided.notedReadOnly	1
 swift/models/model.mustache	branch:vendorExtensions.decided.notedWriteOnly	1
-swift/models/model.mustache	section:vendorExtensions.pluralExamples	1
 swift/models/one_of.mustache	branch:description	2
 swift/models/one_of.mustache	section:discriminatedByMapping	2
 swift/models/one_of.mustache	section:discriminatorDefault	4

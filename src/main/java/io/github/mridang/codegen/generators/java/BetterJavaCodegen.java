@@ -248,6 +248,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                     op.vendorExtensions.put("hasOptionalBodyOnly", hasOptionalBodyOnly(op));
                     printStreamReturn(op, decidedOperation(op).stream());
                     mirrorOperationView(op);
+                    JavaOperationView.attach(op, docText());
                 }
                 putSignatureImports(processed, ops, path -> true);
             }
