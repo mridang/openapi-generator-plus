@@ -44,6 +44,14 @@ abstract class HttpAwareAuthenticator implements Authenticator {
 /// replays the request once. Callers may use it to force a refresh. API-key,
 /// basic and bearer authenticators hold no fetched token and do not implement
 /// it, so their requests are never replayed.
+/// An authenticator that can request a token with the OAuth scopes one operation
+/// requires. Each scope set has its own cached token. The generated operations call it.
+abstract class ScopedTokenRequesting {
+  /// This authenticator asking for a token with [scopes]; no scopes, or the
+  /// configured set, is this authenticator itself.
+  Authenticator withScopes(List<String> scopes);
+}
+
 abstract class AccessTokenInvalidating {
   /// Drops the cached access token; the refresh token is kept.
   void invalidateAccessToken();

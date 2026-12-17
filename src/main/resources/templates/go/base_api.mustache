@@ -1720,10 +1720,13 @@ func isValidCookieValue(value string) bool {
  * scopes of the operation, when its grant can request one. */
 func scopedAuthenticator(authenticator Authenticator, scopes []string) Authenticator {
 	scopable, ok := authenticator.(interface {
-		WithScopes(scopes []string) Authenticator
+		WithScopes(scopes []string) auth.HttpAwareAuthenticator
 	})
 	if !ok || len(scopes) == 0 {
 		return authenticator
 	}
-	return scopable.WithScopes(scopes)
+	if scoped, ok := scopable.WithScopes(scopes).(Authenticator); ok {
+		return scoped
+	}
+	return authenticator
 }

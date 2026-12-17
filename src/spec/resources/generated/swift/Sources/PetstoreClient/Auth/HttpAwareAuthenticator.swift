@@ -41,6 +41,13 @@ public protocol HttpAwareAuthenticator: Authenticator {
 /// The SDK calls ``invalidateAccessToken()`` when the API answers 401, then
 /// asks for the headers again (a refresh grant first when a refresh token is
 /// held) and replays the request once. Callers may use it to force a refresh.
+public protocol ScopedTokenRequesting: Authenticator {
+  /// This authenticator asking for a token with the OAuth scopes one operation
+  /// requires. Each scope set has its own cached token; no scopes, or the
+  /// configured set, is this authenticator itself. The generated operations call it.
+  func withScopes(_ scopes: [String]) -> any Authenticator
+}
+
 public protocol AccessTokenInvalidating: Authenticator {
   /// Drops the cached access token so the next call fetches a fresh one.
   func invalidateAccessToken()

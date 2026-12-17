@@ -112,6 +112,7 @@ func (a *AdoptionsApi) CreateAdoptionWithHTTPInfo(ctx context.Context, adoption 
 		auth:         nil,
 		schemes:      []string{"adoptionAuth"},
 		schemeGroups: [][]string{{"adoptionAuth"}},
+		scopes:       map[string][]string{"adoptionAuth": {"adoptions:write"}},
 	})
 	if err != nil {
 		return nil, err
@@ -278,6 +279,7 @@ func (a *AdoptionsApi) GetAdoptionWithHTTPInfo(ctx context.Context, adoptionId u
 		auth:         nil,
 		schemes:      []string{"adoptionClientAuth"},
 		schemeGroups: [][]string{{"adoptionClientAuth"}},
+		scopes:       map[string][]string{"adoptionClientAuth": {"adoptions:read"}},
 	})
 	if err != nil {
 		return nil, err

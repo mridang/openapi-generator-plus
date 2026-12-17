@@ -74,6 +74,7 @@ module Petstore::Client
         #
         # @return [void]
         def stop
+          @mutex.synchronize { (@scoped || {}).values }.each(&:stop)
           @mutex.synchronize do
             @stopped = true
             @access_token = nil
@@ -196,12 +197,26 @@ module Petstore::Client
           parse_expires_in(raw)
         end
 
+        # The manager that caches the token of one scope set. The order and repetition
+        # of the scopes do not matter: the same set always yields the same manager, so
+        # each set is fetched once and cached on its own.
+        def for_scopes(scopes)
+          manager = @mutex.synchronize do
+            (@scoped ||= {})[scopes.uniq.sort.join(' ')] ||= OAuth2TokenManager.new
+          end
+          client = @api_client
+          manager.api_client = client if client
+          manager.stop if @stopped
+          manager
+        end
+
         # Invalidate the cached access token so that the next call to
         # {#get_access_token} fetches a fresh token from the token endpoint.
         # Intended for tests and recovery flows.
         #
         # @return [void]
         def invalidate_access_token
+          @mutex.synchronize { (@scoped || {}).values }.each(&:invalidate_access_token)
           @mutex.synchronize do
             @access_token = nil
             @token_expiry = nil

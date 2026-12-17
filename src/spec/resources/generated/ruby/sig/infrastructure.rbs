@@ -1071,6 +1071,8 @@ module Petstore::Client
         def initialize: (String, String, String, String, Array[String], ?client_auth_method: Symbol) -> void
         def api_client=: (ApiClient) -> void
         def invalidate_access_token: () -> void
+        def with_scopes: (Array[String]) -> self
+        private def use_scopes: (Array[String], OAuth2TokenManager) -> void
 
         private
 
@@ -1082,6 +1084,8 @@ module Petstore::Client
         def initialize: (String, String, String, String, String, String, Array[String], ?refresh_url: String?, ?client_auth_method: Symbol) -> void
         def api_client=: (ApiClient) -> void
         def invalidate_access_token: () -> void
+        def with_scopes: (Array[String]) -> self
+        private def use_scopes: (Array[String], OAuth2TokenManager) -> void
 
         private
 
@@ -1164,6 +1168,8 @@ module Petstore::Client
         def lifetime_seconds: (untyped) -> Integer
         def access_token=: (String) -> void
         def invalidate_access_token: () -> void
+        @scoped: Hash[String, OAuth2TokenManager]?
+        def for_scopes: (Array[String]) -> OAuth2TokenManager
         def mark_exchanged: () -> void
         def exchanged?: () -> bool
         def stop: () -> void
@@ -1221,8 +1227,10 @@ module Petstore::Client
       NO_AUTH: Object
       attr_reader config: Configuration
       def initialize: (?ApiClient?, ?Configuration, ?Auth::Authenticator?, ?Hash[String, Auth::Authenticator]) -> void
-      def scheme_authenticator: (*String) -> Auth::Authenticator?
-      def requirement_authenticator: (*Array[String]) -> Auth::Authenticator?
+      def scheme_authenticator: (*String, ?scopes: Hash[String, Array[String]]) -> Auth::Authenticator?
+      def requirement_authenticator: (*Array[String], ?scopes: Hash[String, Array[String]]) -> Auth::Authenticator?
+      def scoped_authenticator: (Auth::Authenticator, Array[String]?) -> Auth::Authenticator
+      def scoped_fallback: (Hash[String, Array[String]]) -> Auth::Authenticator?
       def invoke_api_for_result: (Symbol, String, Hash[String, untyped], Hash[String, String], untyped, Array[String], String?, (String | Hash[Integer | String, String])?, ?(Auth::Authenticator | Object)?, ?raw_body: bool, ?operation_id: String?, ?request_options: untyped, ?error_schemas: Hash[String, untyped]?, ?spec_operation_id: String?, ?url_template: String?, ?stream: bool, ?idle_timeout: Numeric?) -> ApiResult[untyped]
       def invoke_api_for_json_lines: (Symbol, String, Hash[String, untyped], Hash[String, String], untyped, Array[String], String?, ?(Auth::Authenticator | Object)?, ?item_type: String?, ?stream_options: StreamOptions?, ?raw_body: bool, ?operation_id: String?, ?request_options: untyped, ?error_schemas: Hash[String, untyped]?, ?spec_operation_id: String?, ?url_template: String?, ?record_separated: bool) -> JsonLinesStream
       def invoke_api_for_sse: (Symbol, String, Hash[String, untyped], Hash[String, String], untyped, Array[String], String?, ?(Auth::Authenticator | Object)?, ?item_type: String?, ?terminator: String?, ?stream_options: StreamOptions?, ?raw_body: bool, ?operation_id: String?, ?request_options: untyped, ?error_schemas: Hash[String, untyped]?, ?spec_operation_id: String?, ?url_template: String?) -> SseStream

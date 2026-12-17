@@ -52,11 +52,30 @@ defmodule PetstoreClient.Api.BaseApi do
   # the order the spec lists them) that the client holds a credential for, or
   # nil when it holds none of them, which leaves the call to the client-level
   # authenticator (and sends no credential when there is none).
-  @spec scheme_auth(map(), [String.t()]) :: term() | nil
-  def scheme_auth(state, scheme_ids) do
+  @spec scheme_auth(map(), [String.t()], %{optional(String.t()) => [String.t()]}) :: term() | nil
+  def scheme_auth(state, scheme_ids, scopes \\ %{}) do
     held = Map.get(state, :scheme_authenticators) || %{}
-    Enum.find_value(scheme_ids, fn scheme_id -> Map.get(held, scheme_id) end)
+
+    Enum.find_value(scheme_ids, fn scheme_id ->
+      scoped_auth(Map.get(held, scheme_id), Map.get(scopes, scheme_id))
+    end) || scoped_fallback(state, Map.values(scopes))
   end
+
+  # The given authenticator asking for a token with the OAuth scopes of the
+  # operation, when its grant can request one.
+  defp scoped_auth(%{__struct__: mod} = authenticator, [_ | _] = scopes) do
+    if Code.ensure_loaded?(mod) and function_exported?(mod, :with_scopes, 2) do
+      mod.with_scopes(authenticator, scopes)
+    else
+      authenticator
+    end
+  end
+
+  defp scoped_auth(authenticator, _scopes), do: authenticator
+
+  # The client-level authenticator for an operation that names scopes of exactly one scheme.
+  defp scoped_fallback(state, [scopes]), do: scoped_auth(Map.get(state, :authenticator), scopes)
+  defp scoped_fallback(_state, _scopes), do: nil
 
   @doc false
   # The credential for an operation whose security block lists alternative
@@ -65,13 +84,17 @@ defmodule PetstoreClient.Api.BaseApi do
   # one. The first group the client holds every credential of wins, else the
   # first group it holds at least one credential of; nil when it holds none,
   # which leaves the call to the client-level authenticator.
-  @spec requirement_auth(map(), [[String.t()]]) :: term() | nil
-  def requirement_auth(state, groups) do
+  @spec requirement_auth(map(), [[String.t()]], %{optional(String.t()) => [String.t()]}) ::
+          term() | nil
+  def requirement_auth(state, groups, scopes \\ %{}) do
     held = Map.get(state, :scheme_authenticators) || %{}
 
     {complete, partial} =
       Enum.reduce_while(groups, {nil, nil}, fn group, {_complete, partial} ->
-        found = Enum.flat_map(group, fn scheme_id -> List.wrap(Map.get(held, scheme_id)) end)
+        found =
+          Enum.flat_map(group, fn scheme_id ->
+            List.wrap(scoped_auth(Map.get(held, scheme_id), Map.get(scopes, scheme_id)))
+          end)
 
         cond do
           found == [] -> {:cont, {nil, partial}}
@@ -81,7 +104,7 @@ defmodule PetstoreClient.Api.BaseApi do
       end)
 
     case complete || partial do
-      nil -> nil
+      nil -> scoped_fallback(state, Map.values(scopes))
       [one] -> one
       parts -> PetstoreClient.Auth.AllOfAuthenticator.of(parts)
     end

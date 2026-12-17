@@ -134,9 +134,10 @@ impl AdoptionsApi {
          * whose schemes the client all holds (an alternative that names two
          * schemes sends both credentials); otherwise None, and the base client
          * falls back to its single authenticator. There is no per-call override. */
-        let credential = self
-            .base
-            .authenticator_for_alternatives(&[&["adoptionAuth"]]);
+        let credential = self.base.authenticator_for_scoped_alternatives(
+            &[&["adoptionAuth"]],
+            &[("adoptionAuth", &["adoptions:write"])],
+        );
         let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/adoptions".to_string();
@@ -238,9 +239,10 @@ impl AdoptionsApi {
          * whose schemes the client all holds (an alternative that names two
          * schemes sends both credentials); otherwise None, and the base client
          * falls back to its single authenticator. There is no per-call override. */
-        let credential = self
-            .base
-            .authenticator_for_alternatives(&[&["adoptionClientAuth"]]);
+        let credential = self.base.authenticator_for_scoped_alternatives(
+            &[&["adoptionClientAuth"]],
+            &[("adoptionClientAuth", &["adoptions:read"])],
+        );
         let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/adoptions/{adoptionId}".to_string();

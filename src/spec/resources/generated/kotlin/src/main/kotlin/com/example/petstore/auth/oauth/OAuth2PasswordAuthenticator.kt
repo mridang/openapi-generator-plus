@@ -44,9 +44,7 @@ open class OAuth2PasswordAuthenticator(
     private var tokenManager = OAuth2TokenManager()
 
     /**
-     * Inject the shared API client used for token exchange requests.
-     *
-     * @param apiClient the shared API client instance
+     * Returns an authenticator that requests and caches its tokens for the given scopes.
      */
     override fun withScopes(scopes: List<String>): HttpAwareAuthenticator {
         if (scopes.isEmpty() || scopes.toSet() == this.scopes.toSet()) {
@@ -68,6 +66,11 @@ open class OAuth2PasswordAuthenticator(
         return scoped
     }
 
+    /**
+     * Inject the shared API client used for token exchange requests.
+     *
+     * @param apiClient the shared API client instance
+     */
     override fun setApiClient(apiClient: ApiClient) {
         tokenManager.apiClient = apiClient
     }

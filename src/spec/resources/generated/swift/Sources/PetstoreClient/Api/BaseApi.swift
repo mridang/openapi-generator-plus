@@ -90,13 +90,29 @@ public class BaseApi: @unchecked Sendable {
   /// client-level authenticator, and to no credential when there is none.
   ///
   /// - Parameter schemeIds: The names of the security schemes the operation accepts.
-  func schemeAuthenticator(_ schemeIds: [String]) -> Authenticator? {
+  func schemeAuthenticator(_ schemeIds: [String], scopes: [String: [String]] = [:])
+    -> Authenticator?
+  {
     for schemeId in schemeIds {
       if let found = schemeAuthenticators[schemeId] {
-        return found
+        return scopedAuthenticator(found, scopes[schemeId])
       }
     }
-    return nil
+    return scopedFallback(scopes)
+  }
+
+  private func scopedAuthenticator(_ found: Authenticator, _ scopes: [String]?) -> Authenticator {
+    guard let scopes, let scopable = found as? any ScopedTokenRequesting else {
+      return found
+    }
+    return scopable.withScopes(scopes)
+  }
+
+  private func scopedFallback(_ scopes: [String: [String]]) -> Authenticator? {
+    guard scopes.count == 1, let only = scopes.values.first, let fallback = authenticator else {
+      return nil
+    }
+    return scopedAuthenticator(fallback, only)
   }
 
   /// Returns the credential for an operation whose security block lists
@@ -107,10 +123,14 @@ public class BaseApi: @unchecked Sendable {
   /// it holds none, which leaves the call to the client-level authenticator.
   ///
   /// - Parameter groups: The requirements in the spec's order, each the scheme names it needs together.
-  func requirementAuthenticator(_ groups: [[String]]) -> Authenticator? {
+  func requirementAuthenticator(_ groups: [[String]], scopes: [String: [String]] = [:])
+    -> Authenticator?
+  {
     var partial: [Authenticator]?
     for group in groups {
-      let held = group.compactMap { schemeAuthenticators[$0] }
+      let held = group.compactMap { schemeId in
+        schemeAuthenticators[schemeId].map { scopedAuthenticator($0, scopes[schemeId]) }
+      }
       if held.isEmpty {
         continue
       }
@@ -122,7 +142,7 @@ public class BaseApi: @unchecked Sendable {
       }
     }
     guard let rest = partial else {
-      return nil
+      return scopedFallback(scopes)
     }
     return rest.count == 1 ? rest[0] : AllOfAuthenticator.of(rest)
   }

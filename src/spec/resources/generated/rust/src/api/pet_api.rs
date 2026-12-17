@@ -334,9 +334,6 @@ impl PetApi {
          * whose schemes the client all holds (an alternative that names two
          * schemes sends both credentials); otherwise None, and the base client
          * falls back to its single authenticator. There is no per-call override. */
-        let credential = self
-            .base
-            .authenticator_for_alternatives(&[&["apiKeyHeader"], &["petStoreBearer"]]);
         let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet".to_string();
@@ -808,7 +805,6 @@ impl PetApi {
          * whose schemes the client all holds (an alternative that names two
          * schemes sends both credentials); otherwise None, and the base client
          * falls back to its single authenticator. There is no per-call override. */
-        let credential = self.base.authenticator_for_alternatives(&[]);
         let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/treatment".to_string();
@@ -1178,9 +1174,10 @@ impl PetApi {
          * whose schemes the client all holds (an alternative that names two
          * schemes sends both credentials); otherwise None, and the base client
          * falls back to its single authenticator. There is no per-call override. */
-        let credential = self
-            .base
-            .authenticator_for_alternatives(&[&["adoptionAuth"]]);
+        let credential = self.base.authenticator_for_scoped_alternatives(
+            &[&["adoptionAuth"]],
+            &[("adoptionAuth", &["adoptions:write"])],
+        );
         let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/adoptions".to_string();
@@ -1268,9 +1265,10 @@ impl PetApi {
          * whose schemes the client all holds (an alternative that names two
          * schemes sends both credentials); otherwise None, and the base client
          * falls back to its single authenticator. There is no per-call override. */
-        let credential = self
-            .base
-            .authenticator_for_alternatives(&[&["adminBasic"], &["machineAuth"]]);
+        let credential = self.base.authenticator_for_scoped_alternatives(
+            &[&["adminBasic"], &["machineAuth"]],
+            &[("machineAuth", &["pets:write"])],
+        );
         let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}".to_string();
@@ -3843,9 +3841,6 @@ impl PetApi {
          * whose schemes the client all holds (an alternative that names two
          * schemes sends both credentials); otherwise None, and the base client
          * falls back to its single authenticator. There is no per-call override. */
-        let credential = self
-            .base
-            .authenticator_for_alternatives(&[&["petStoreBearer"]]);
         let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/archive".to_string();
@@ -3970,9 +3965,6 @@ impl PetApi {
          * whose schemes the client all holds (an alternative that names two
          * schemes sends both credentials); otherwise None, and the base client
          * falls back to its single authenticator. There is no per-call override. */
-        let credential = self
-            .base
-            .authenticator_for_alternatives(&[&["petStoreBearer"]]);
         let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/catalog".to_string();
@@ -4192,9 +4184,6 @@ impl PetApi {
          * whose schemes the client all holds (an alternative that names two
          * schemes sends both credentials); otherwise None, and the base client
          * falls back to its single authenticator. There is no per-call override. */
-        let credential = self
-            .base
-            .authenticator_for_alternatives(&[&["petStoreBearer"]]);
         let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/events".to_string();
@@ -4356,9 +4345,6 @@ impl PetApi {
          * whose schemes the client all holds (an alternative that names two
          * schemes sends both credentials); otherwise None, and the base client
          * falls back to its single authenticator. There is no per-call override. */
-        let credential = self
-            .base
-            .authenticator_for_alternatives(&[&["petStoreBearer"]]);
         let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/feed".to_string();
@@ -4518,9 +4504,6 @@ impl PetApi {
          * whose schemes the client all holds (an alternative that names two
          * schemes sends both credentials); otherwise None, and the base client
          * falls back to its single authenticator. There is no per-call override. */
-        let credential = self
-            .base
-            .authenticator_for_alternatives(&[&["petStoreBearer"]]);
         let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/matches".to_string();
@@ -4644,9 +4627,6 @@ impl PetApi {
          * whose schemes the client all holds (an alternative that names two
          * schemes sends both credentials); otherwise None, and the base client
          * falls back to its single authenticator. There is no per-call override. */
-        let credential = self
-            .base
-            .authenticator_for_alternatives(&[&["petStoreBearer"]]);
         let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/next".to_string();
@@ -4808,9 +4788,6 @@ impl PetApi {
          * whose schemes the client all holds (an alternative that names two
          * schemes sends both credentials); otherwise None, and the base client
          * falls back to its single authenticator. There is no per-call override. */
-        let credential = self
-            .base
-            .authenticator_for_alternatives(&[&["petStoreBearer"]]);
         let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/notes".to_string();
@@ -4970,9 +4947,6 @@ impl PetApi {
          * whose schemes the client all holds (an alternative that names two
          * schemes sends both credentials); otherwise None, and the base client
          * falls back to its single authenticator. There is no per-call override. */
-        let credential = self
-            .base
-            .authenticator_for_alternatives(&[&["petStoreBearer"]]);
         let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/offsets".to_string();
@@ -5168,9 +5142,6 @@ impl PetApi {
          * whose schemes the client all holds (an alternative that names two
          * schemes sends both credentials); otherwise None, and the base client
          * falls back to its single authenticator. There is no per-call override. */
-        let credential = self
-            .base
-            .authenticator_for_alternatives(&[&["petStoreBearer"]]);
         let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/pages".to_string();
@@ -5366,9 +5337,6 @@ impl PetApi {
          * whose schemes the client all holds (an alternative that names two
          * schemes sends both credentials); otherwise None, and the base client
          * falls back to its single authenticator. There is no per-call override. */
-        let credential = self
-            .base
-            .authenticator_for_alternatives(&[&["petStoreBearer"]]);
         let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/after".to_string();
@@ -5728,9 +5696,10 @@ impl PetApi {
          * whose schemes the client all holds (an alternative that names two
          * schemes sends both credentials); otherwise None, and the base client
          * falls back to its single authenticator. There is no per-call override. */
-        let credential = self
-            .base
-            .authenticator_for_alternatives(&[&["machineAuth"]]);
+        let credential = self.base.authenticator_for_scoped_alternatives(
+            &[&["machineAuth"]],
+            &[("machineAuth", &["pets:read"])],
+        );
         let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/machine-read".to_string();
@@ -6325,9 +6294,6 @@ impl PetApi {
          * whose schemes the client all holds (an alternative that names two
          * schemes sends both credentials); otherwise None, and the base client
          * falls back to its single authenticator. There is no per-call override. */
-        let credential = self
-            .base
-            .authenticator_for_alternatives(&[&["petStoreBearer"]]);
         let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/search".to_string();

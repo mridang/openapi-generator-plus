@@ -153,7 +153,7 @@ class BaseApi
     {
         foreach ($requirements as $alternative) {
             $chosen = [];
-            foreach ($alternative as $key => $value) {
+            foreach (is_array($alternative) ? $alternative : [] as $key => $value) {
                 /* A scheme the operation needs scopes of is a key holding the scopes. */
                 $scheme = is_string($key) ? $key : $value;
                 if (!is_string($scheme) || !isset($this->schemeAuthenticators[$scheme])) {

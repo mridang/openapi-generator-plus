@@ -64,10 +64,32 @@ class OAuth2TokenManager {
 
   bool _stopped = false;
 
+  /* One manager per scope set an operation asks for, sharing this one's client. */
+  final Map<String, OAuth2TokenManager> _scoped = {};
+
+  /// The manager that caches the token of one scope set. The order and repetition
+  /// of the scopes do not matter: the same set always yields the same manager, so
+  /// each set is fetched once and cached on its own.
+  OAuth2TokenManager forScopes(Iterable<String> scopes) {
+    final key = (scopes.toSet().toList()..sort()).join(' ');
+    final manager = _scoped.putIfAbsent(key, OAuth2TokenManager.new);
+    final client = _apiClient;
+    if (client != null) {
+      manager.setApiClient(client);
+    }
+    if (_stopped) {
+      manager.stop();
+    }
+    return manager;
+  }
+
   /// Stops the manager. Stopping again is a no-op; any later token request
   /// fails with an [OAuth2TokenException] whose message is fixed.
   void stop() {
     _stopped = true;
+    for (final manager in _scoped.values) {
+      manager.stop();
+    }
   }
 
   void _throwIfStopped() {
@@ -278,6 +300,9 @@ class OAuth2TokenManager {
   /// [getAccessToken] fetches a fresh token from the token endpoint.
   /// Intended for tests and recovery flows.
   void invalidateAccessToken() {
+    for (final manager in _scoped.values) {
+      manager.invalidateAccessToken();
+    }
     _accessToken = '';
     _tokenExpiry = null;
   }

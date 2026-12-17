@@ -135,6 +135,13 @@ impl crate::auth::Authenticator for UserAuthAuthorizationCodeAuthenticator {
         self.0.invalidate_access_token()
     }
 
+    fn with_scopes(
+        &self,
+        scopes: &[&str],
+    ) -> Option<std::sync::Arc<dyn crate::auth::Authenticator>> {
+        self.0.with_scopes(scopes)
+    }
+
     fn challenge_authorization(&self, method: &str, request_target: &str) -> Option<String> {
         self.0.challenge_authorization(method, request_target)
     }

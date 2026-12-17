@@ -311,7 +311,7 @@ class BaseApi:
         self, scopes: Mapping[str, Sequence[str]]
     ) -> Optional[Authenticator]:
         """The client-level authenticator for an operation that declares scopes."""
-        if not scopes or self._authenticator is None:
+        if len(scopes) != 1 or self._authenticator is None:
             return None
         return self._scoped_authenticator(
             self._authenticator, next(iter(scopes.values()))

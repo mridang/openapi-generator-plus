@@ -98,7 +98,12 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
     Adoption adoption,
     CreateAdoptionOptions? options,
   ) async {
-    final Authenticator? auth = schemeAuthenticator(const ['adoptionAuth']);
+    final Authenticator? auth = schemeAuthenticator(
+      const ['adoptionAuth'],
+      scopes: const {
+        'adoptionAuth': ['adoptions:write'],
+      },
+    );
 
     var path = '/adoptions';
 
@@ -165,9 +170,12 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
     UuidValue adoptionId,
     GetAdoptionOptions? options,
   ) async {
-    final Authenticator? auth = schemeAuthenticator(const [
-      'adoptionClientAuth',
-    ]);
+    final Authenticator? auth = schemeAuthenticator(
+      const ['adoptionClientAuth'],
+      scopes: const {
+        'adoptionClientAuth': ['adoptions:read'],
+      },
+    );
 
     var path = '/adoptions/{adoptionId}';
     /* Cross-cutting `path-double-encoding`: serializeStyled already

@@ -97,14 +97,35 @@ class BaseApi {
   /// The authenticator of the first of [names] the client has a credential for,
   /// or null when it has none of them, which leaves the call to the default
   /// authenticator (and sends no credential when there is none).
-  Authenticator? schemeAuthenticator(List<String> names) {
+  Authenticator? schemeAuthenticator(
+    List<String> names, {
+    Map<String, List<String>> scopes = const {},
+  }) {
     for (final name in names) {
       final found = _schemes[name];
       if (found != null) {
-        return found;
+        return _scopedAuthenticator(found, scopes[name]);
       }
     }
-    return null;
+    return _scopedFallback(scopes);
+  }
+
+  Authenticator _scopedAuthenticator(
+    Authenticator found,
+    List<String>? scopes,
+  ) {
+    if (scopes != null && found is ScopedTokenRequesting) {
+      return (found as ScopedTokenRequesting).withScopes(scopes);
+    }
+    return found;
+  }
+
+  Authenticator? _scopedFallback(Map<String, List<String>> scopes) {
+    final fallback = authenticator;
+    if (scopes.length != 1 || fallback == null) {
+      return null;
+    }
+    return _scopedAuthenticator(fallback, scopes.values.single);
   }
 
   /// The authenticator for an operation whose security block lists [groups]:
@@ -112,12 +133,16 @@ class BaseApi {
   /// credentials of all of them and a request carries every one. The first
   /// group the client holds every credential of wins, else the first group it
   /// holds at least one credential of; null when it holds none.
-  Authenticator? requirementAuthenticator(List<List<String>> groups) {
+  Authenticator? requirementAuthenticator(
+    List<List<String>> groups, {
+    Map<String, List<String>> scopes = const {},
+  }) {
     List<Authenticator>? partial;
     for (final group in groups) {
       final held = <Authenticator>[
         for (final name in group)
-          if (_schemes[name] != null) _schemes[name]!,
+          if (_schemes[name] != null)
+            _scopedAuthenticator(_schemes[name]!, scopes[name]),
       ];
       if (held.isEmpty) {
         continue;
@@ -128,7 +153,7 @@ class BaseApi {
       partial ??= held;
     }
     if (partial == null) {
-      return null;
+      return _scopedFallback(scopes);
     }
     return partial.length == 1
         ? partial.first
