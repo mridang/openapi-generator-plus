@@ -57,7 +57,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | Operation | Method and path | OAuth scopes |
 | --- | --- | --- |
 {{#rubyScopeRows}}
-| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{{scope}}} |
+| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{#scopes}}{{{.}}}{{/scopes}}{{#unscoped}}none{{/unscoped}} |
 {{/rubyScopeRows}}
 
 ### Security schemes

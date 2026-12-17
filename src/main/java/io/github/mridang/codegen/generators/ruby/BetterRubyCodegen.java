@@ -732,17 +732,11 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                 if (model == null || !(view instanceof DecidedModel)) {
                     continue;
                 }
-                model.vendorExtensions.put("rubySuperclass", superclassText(((DecidedModel) view).parent()));
                 values.put(model);
                 rendered.add(model);
             }
             modelsMap.put("rubyModels", rendered);
         }
-    }
-
-    /** The superclass of a model class: its parent model, or the plain struct. */
-    static String superclassText(@Nullable final String parent) {
-        return parent == null || parent.isEmpty() ? "Dry::Struct" : parent;
     }
 
     /** Sentinel return type for a top-level {@code format: byte} response. */
@@ -842,7 +836,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         final Object arguments = decided.get("signatureArgsNoServer");
         if (arguments instanceof List) {
             for (final Map<String, Object> argument : (List<Map<String, Object>>) arguments) {
-                argument.put("rbsParameter", rbsParameter(argument));
+                argument.put("rubyRbs", rbsParameter(argument));
             }
         }
         final Object pagination = decided.get("pagination");
@@ -867,17 +861,18 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     }
 
     /** One argument of a signature as the signature file declares it. */
-    String rbsParameter(final Map<String, Object> argument) {
+    Map<String, Object> rbsParameter(final Map<String, Object> argument) {
         final String dataType = String.valueOf(Objects.requireNonNullElse(argument.get("dataType"), ""));
-        final Object name = argument.get("paramName");
-        final boolean optional = Boolean.TRUE.equals(argument.get("nullable"));
-        if (Boolean.TRUE.equals(argument.get("isOptions"))) {
-            return optional ? "?Options::" + dataType + "? options" : "Options::" + dataType + " options";
-        }
-        if (Boolean.TRUE.equals(argument.get("isBody"))) {
-            return toRbsApiType(dataType) + (optional ? "? " : " ") + name;
-        }
-        return Boolean.TRUE.equals(argument.get("isPath")) ? toRbsApiType(dataType) + " " + name : "";
+        final boolean options = Boolean.TRUE.equals(argument.get("isOptions"));
+        final boolean body = !options && Boolean.TRUE.equals(argument.get("isBody"));
+        final boolean path = !options && !body && Boolean.TRUE.equals(argument.get("isPath"));
+        final boolean optional = (options || body) && Boolean.TRUE.equals(argument.get("nullable"));
+        final Map<String, Object> view = new HashMap<>();
+        view.put("optionsBlocks", io.github.mridang.codegen.generators.OptionalBlock.of(options ? dataType : null));
+        view.put("valueBlocks", io.github.mridang.codegen.generators.OptionalBlock.of(
+                body || path ? toRbsApiType(dataType) : null));
+        view.put("optionalMarks", io.github.mridang.codegen.generators.OptionalBlock.when(optional));
+        return view;
     }
 
     /** What a method of the operation returns in the signature file; {@code nothing} when it returns no value. */

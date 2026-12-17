@@ -73,7 +73,8 @@ class RubyOperationValuesTest {
         final Map<?, ?> view = decide(operation(), Map.of("streamOnly", true, "streamsSse", true));
         assertEquals(YES, view.get("streamOnlyBlocks"));
         assertEquals(NO, view.get("callBlocks"));
-        assertEquals("invoke_api_for_sse", view.get("streamInvoke"));
+        assertEquals(YES, view.get("sseBlocks"));
+        assertEquals(NO, view.get("jsonLinesBlocks"));
         assertEquals(YES, view.get("untypedItems"));
         assertEquals(YES, view.get("noTerminators"));
     }
@@ -82,7 +83,7 @@ class RubyOperationValuesTest {
     void theSuccessTypeIsNothingATypeOrAMapByStatus() {
         final CodegenOperation op = operation();
         assertEquals(YES, decide(op, Map.of()).get("noSuccessTypes"));
-        assertEquals("nil", decide(op, Map.of()).get("docReturn"));
+        assertEquals(YES, decide(op, Map.of()).get("noReturns"));
         op.returnType = "Pet";
         assertEquals(List.of("Pet"), decide(op, Map.of()).get("successTypes"));
         op.vendorExtensions.put("deserializeReturnType", "ByteArray");
@@ -100,12 +101,42 @@ class RubyOperationValuesTest {
     void aFileResponseIsDocumentedAsAStringIo() {
         final CodegenOperation op = operation();
         op.isResponseFile = true;
-        assertEquals("StringIO", decide(op, Map.of()).get("docReturn"));
+        assertEquals(YES, decide(op, Map.of()).get("fileReturns"));
     }
 
     @Test
     void anOperationWithoutSchemesUsesTheDefaultOrNoAuthenticator() {
         assertEquals(YES, decide(operation(), Map.of()).get("defaultAuthBlocks"));
+    }
+
+    @Test
+    void anAnonymousOperationUsesNoAuthenticator() {
+        final Map<?, ?> view = decide(operation(), Map.of("securityNone", true));
+        assertEquals(YES, view.get("noAuthBlocks"));
+        assertEquals(NO, view.get("defaultAuthBlocks"));
+    }
+
+    @Test
+    void anOperationThatNamesSchemesListsThemInOrder() {
+        final Map<?, ?> view = decide(operation(), Map.of("hasSecuritySchemes", true,
+                "securitySchemeOrder", List.of(Map.of("schemeId", "a"), Map.of("schemeId", "b'c"))));
+        assertEquals(List.of(Map.of("schemes", List.of(Map.of("id", "a", "separator", ", "),
+                Map.of("id", "b\\'c", "separator", "")))), view.get("schemeAuths"));
+        assertEquals(List.of(), view.get("requirementAuths"));
+    }
+
+    @Test
+    void anOperationThatCombinesSchemesListsItsRequirements() {
+        final Map<?, ?> view = decide(operation(), Map.of("hasSecuritySchemes", true, "hasAllOfGroup", true,
+                "securityAlternatives", List.of(
+                        Map.of("schemeIds", List.of(Map.of("schemeId", "a"), Map.of("schemeId", "b"))),
+                        Map.of("schemeIds", List.of(Map.of("schemeId", "c"))))));
+        assertEquals(List.of(Map.of("alternatives", List.of(
+                Map.of("schemes", List.of(Map.of("id", "a", "separator", ", "), Map.of("id", "b", "separator", "")),
+                        "separator", ", "),
+                Map.of("schemes", List.of(Map.of("id", "c", "separator", "")), "separator", "")))),
+                view.get("requirementAuths"));
+        assertEquals(List.of(), view.get("schemeAuths"));
     }
 
     @Test
@@ -158,8 +189,8 @@ class RubyOperationValuesTest {
                 "tagExternalDocs", Map.of("url", "https://example.com", "description", "More")));
         VALUES.putGroup(operations);
         assertEquals(List.of(), operations.get("rubyTagSummaries"));
-        assertEquals(List.of(DOC.line("It belongs to the Store API group.")), operations.get("rubyTagParents"));
-        assertEquals(List.of(Map.of("url", "https://example.com", "description", DOC.line("More"))),
+        assertEquals(List.of(DOC.line("Store")), operations.get("rubyTagParents"));
+        assertEquals(List.of(Map.of("url", "https://example.com", "explanation", DOC.line("More"))),
                 operations.get("rubyTagLinks"));
     }
 

@@ -28,7 +28,7 @@ module {{moduleName}}
 {{#variables}}        '{{{name}}}' => ServerVariable.new(
           default_value: '{{{defaultValue}}}',
           description: {{#descriptions}}'{{{.}}}'{{/descriptions}}{{#undescribed}}nil{{/undescribed}},
-          enum_values: {{#enumBlocks}}%w[{{{words}}}]{{/enumBlocks}}{{#noEnums}}[]{{/noEnums}}
+          enum_values: {{#enumBlocks}}%w[{{#words}}{{{word}}}{{gap}}{{/words}}]{{/enumBlocks}}{{#noEnums}}[]{{/noEnums}}
         ){{separator}}
 {{/variables}}      }{{/variableBlocks}}{{#noVariables}}{}{{/noVariables}},
       name: {{#names}}'{{{.}}}'{{/names}}{{#unnamed}}nil{{/unnamed}}

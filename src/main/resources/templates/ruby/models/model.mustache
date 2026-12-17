@@ -59,7 +59,7 @@ module {{moduleName}}
     # @deprecated This schema is deprecated.
 {{/vendorExtensions.rubyM.deprecations}}
 {{#vendorExtensions.rubyM.links}}
-    # @see {{{url}}} {{{description}}}
+    # @see {{{url}}} {{{explanation}}}
 {{/vendorExtensions.rubyM.links}}
     module {{classname}}
       class << self
@@ -85,7 +85,7 @@ module {{moduleName}}
             Array<ByteArray>
         {{/byteLists}}
         {{#named}}
-            {{{name}}}
+            {{#freeForms}}Object{{/freeForms}}{{#anyTypeNames}}AnyType{{/anyTypeNames}}{{#typeNames}}{{{.}}}{{/typeNames}}
         {{/named}}
         {{/vendorExtensions.rubyM.variants}}
           ]
@@ -236,7 +236,7 @@ module {{moduleName}}
     # @deprecated This schema is deprecated.
 {{/vendorExtensions.rubyM.deprecations}}
 {{#vendorExtensions.rubyM.links}}
-    # @see {{{url}}} {{{description}}}
+    # @see {{{url}}} {{{explanation}}}
 {{/vendorExtensions.rubyM.links}}
     module {{classname}}
       # Composite returned by {{classname}}.build when an anyOf payload
@@ -309,7 +309,7 @@ module {{moduleName}}
         def openapi_any_of
           %i[
         {{#vendorExtensions.rubyM.variants}}
-            {{{name}}}
+            {{#freeForms}}Object{{/freeForms}}{{#anyTypeNames}}AnyType{{/anyTypeNames}}{{#typeNames}}{{{.}}}{{/typeNames}}
         {{/vendorExtensions.rubyM.variants}}
           ].uniq
         end
@@ -419,7 +419,7 @@ module {{moduleName}}
       # @type var openapi_formats: Hash[Symbol, String]
       openapi_formats = {
         {{#vendorExtensions.rubyM.tupleFormats}}
-        {{{name}}}: '{{format}}',
+        {{{name}}}: '{{#byteFormats}}byte{{/byteFormats}}{{#uuidFormats}}uuid{{/uuidFormats}}',
         {{/vendorExtensions.rubyM.tupleFormats}}
       }
       OPENAPI_FORMATS = openapi_formats.freeze
@@ -436,9 +436,9 @@ module {{moduleName}}
     # @deprecated This schema is deprecated.
     {{/vendorExtensions.rubyM.deprecations}}
     {{#vendorExtensions.rubyM.links}}
-    # @see {{{url}}} {{{description}}}
+    # @see {{{url}}} {{{explanation}}}
     {{/vendorExtensions.rubyM.links}}
-    class {{classname}} < {{{vendorExtensions.rubySuperclass}}}
+    class {{classname}} < {{#vendorExtensions.rubyM.plainStructs}}Dry::Struct{{/vendorExtensions.rubyM.plainStructs}}{{#vendorExtensions.rubyM.parents}}{{{.}}}{{/vendorExtensions.rubyM.parents}}
 {{#vendorExtensions.rubyM.nestedEnums}}
       # Allowed values of the {{declaringField}} property.
       class {{typeName}}{{#members}}
@@ -507,7 +507,7 @@ module {{moduleName}}
       # @type var openapi_formats: Hash[Symbol, String]
       openapi_formats = {
         {{#vendorExtensions.rubyM.formats}}
-        {{{name}}}: '{{format}}',
+        {{{name}}}: '{{#byteFormats}}byte{{/byteFormats}}{{#uuidFormats}}uuid{{/uuidFormats}}{{#uriFormats}}uri{{/uriFormats}}{{#ipv4Formats}}ipv4{{/ipv4Formats}}{{#ipv6Formats}}ipv6{{/ipv6Formats}}{{#decimalFormats}}decimal{{/decimalFormats}}{{#int32Formats}}int32{{/int32Formats}}{{#listByteFormats}}byte[]{{/listByteFormats}}{{#listUuidFormats}}uuid[]{{/listUuidFormats}}{{#mapByteFormats}}byte{}{{/mapByteFormats}}{{#mapUuidFormats}}uuid{}{{/mapUuidFormats}}',
         {{/vendorExtensions.rubyM.formats}}
       }
       OPENAPI_FORMATS = openapi_formats.freeze
@@ -673,7 +673,7 @@ module {{moduleName}}
       {{/samples}}
       {{#examples}}
       # {{{summary}}}
-      # {{{description}}}
+      # {{{explanation}}}
       # Example: {{{value}}}
       {{/examples}}
       {{#decidedFields}}
@@ -705,9 +705,9 @@ module {{moduleName}}
     # @deprecated This schema is deprecated.
     {{/vendorExtensions.rubyM.deprecations}}
     {{#vendorExtensions.rubyM.links}}
-    # @see {{{url}}} {{{description}}}
+    # @see {{{url}}} {{{explanation}}}
     {{/vendorExtensions.rubyM.links}}
-    class {{classname}} < {{{vendorExtensions.rubySuperclass}}}
+    class {{classname}} < {{#vendorExtensions.rubyM.plainStructs}}Dry::Struct{{/vendorExtensions.rubyM.plainStructs}}{{#vendorExtensions.rubyM.parents}}{{{.}}}{{/vendorExtensions.rubyM.parents}}
       ATTRIBUTE_MAP = {}.freeze
       JSON_KEY_MAP = ATTRIBUTE_MAP.invert.freeze
       OPENAPI_TYPES = {}.freeze

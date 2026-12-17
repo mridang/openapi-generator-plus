@@ -56,7 +56,7 @@ final class RubyOperationValues {
         operations.put("rubyTagSummaries", lines(operations.get("tagSummary")));
         operations.put("rubyTagDescriptions", lines(operations.get("tagDescription")));
         operations.put("rubyTagParents", OptionalBlock.of(truthy(operations.get("tagParent"))
-                ? line("It belongs to the " + operations.get("tagParent") + " API group.")
+                ? line(operations.get("tagParent"))
                 : null));
         final Object docs = operations.get("tagExternalDocs");
         List<Map<String, Object>> links = List.of();
@@ -78,7 +78,7 @@ final class RubyOperationValues {
     private Map<String, Object> link(@Nullable final Object url, @Nullable final Object description) {
         final Map<String, Object> link = new HashMap<>();
         link.put("url", url == null ? "" : url);
-        link.put("description", line(description));
+        link.put("explanation", line(description));
         return link;
     }
 
@@ -234,11 +234,6 @@ final class RubyOperationValues {
         view.put("effectiveConsumes", decorators.get("effectiveConsumes") == null ? "" : decorators.get("effectiveConsumes"));
         view.put("consumes", mediaTypes(op.consumes));
         view.put("produces", mediaTypes(op.produces));
-        final List<String> consumed = new ArrayList<>();
-        for (final Map<String, String> media : op.consumes == null ? List.<Map<String, String>>of() : op.consumes) {
-            consumed.add(media.get("mediaType"));
-        }
-        view.put("consumesText", String.join(", ", consumed));
         final List<Map<String, Object>> prefixes = new ArrayList<>();
         final List<?> ranges = list(call.callMediaRangePrefixes());
         for (int i = 0; i < ranges.size(); i++) {
@@ -264,7 +259,7 @@ final class RubyOperationValues {
             final Map<?, ?> decorators, final Map<String, Object> properties) {
         view.put("streamOnlyBlocks", when(call.callStreamOnly()));
         view.put("callBlocks", when(!call.callStreamOnly()));
-        view.put("streamInvoke", call.callStreamsSse() ? "invoke_api_for_sse" : "invoke_api_for_json_lines");
+        view.put("jsonLinesBlocks", when(!call.callStreamsSse()));
         view.put("returningBlocks", when(call.callReturns()));
         view.put("silentBlocks", when(!call.callReturns()));
         view.put("decodedBlocks", when(!call.callStreamsBinary()));
@@ -292,8 +287,10 @@ final class RubyOperationValues {
                 op.operationIdOriginal == null || op.operationIdOriginal.isEmpty()
                         ? String.valueOf(op.operationId)
                         : op.operationIdOriginal));
-        view.put("invokeMethod", call.callStreamsBinary() ? "invoke_api_for_stream" : "invoke_api_for_result");
-        view.put("docReturn", op.isResponseFile ? "StringIO" : call.callReturns() ? op.returnType : "nil");
+        view.put("binaryBlocks", when(call.callStreamsBinary()));
+        view.put("fileReturns", when(op.isResponseFile));
+        view.put("typeReturns", OptionalBlock.of(!op.isResponseFile && call.callReturns() ? op.returnType : null));
+        view.put("noReturns", when(!op.isResponseFile && !call.callReturns()));
     }
 
     private static void putAuthenticator(final Map<String, Object> view, final DecidedCall call) {

@@ -593,19 +593,21 @@ class BetterRubyCodegenTest {
     }
 
     @Test
-    void aSignatureArgumentIsDeclaredByItsSlotAndWhetherItMayBeLeftOut() {
+    void theSignatureOfAnArgumentOpensTheBlockOfItsKind() {
         final BetterRubyCodegen codegen = new BetterRubyCodegen();
-        assertEquals("String id", codegen.rbsParameter(
-                Map.of("isPath", true, "dataType", "String", "paramName", "id")));
-        assertEquals("String? body", codegen.rbsParameter(
-                Map.of("isBody", true, "dataType", "String", "paramName", "body", "nullable", true)));
-        assertEquals("String body", codegen.rbsParameter(
-                Map.of("isBody", true, "dataType", "String", "paramName", "body", "nullable", false)));
-        assertEquals("?Options::ListOptions? options", codegen.rbsParameter(
-                Map.of("isOptions", true, "dataType", "ListOptions", "nullable", true)));
-        assertEquals("Options::ListOptions options", codegen.rbsParameter(
-                Map.of("isOptions", true, "dataType", "ListOptions", "nullable", false)));
-        assertEquals("", codegen.rbsParameter(Map.of("isServer", true)));
+        final List<Boolean> yes = List.of(true);
+        final Map<String, Object> path = codegen.rbsParameter(Map.of("isPath", true, "dataType", "String"));
+        assertEquals(List.of("String"), path.get("valueBlocks"));
+        assertEquals(List.of(), path.get("optionalMarks"));
+        final Map<String, Object> body =
+                codegen.rbsParameter(Map.of("isBody", true, "dataType", "String", "nullable", true));
+        assertEquals(yes, body.get("optionalMarks"));
+        final Map<String, Object> options =
+                codegen.rbsParameter(Map.of("isOptions", true, "dataType", "ListOptions", "nullable", true));
+        assertEquals(List.of("ListOptions"), options.get("optionsBlocks"));
+        assertEquals(List.of(), options.get("valueBlocks"));
+        assertEquals(yes, options.get("optionalMarks"));
+        assertEquals(List.of(), codegen.rbsParameter(Map.of("isServer", true)).get("valueBlocks"));
     }
 
     @Test

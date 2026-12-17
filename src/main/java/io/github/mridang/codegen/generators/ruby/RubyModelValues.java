@@ -64,6 +64,9 @@ final class RubyModelValues {
         final String parentFile = decided.parentFile();
         view.put("parentFiles", OptionalBlock.of(truthy(parentFile) ? parentFile : null));
         putDocs(view, model, decided);
+        final String parent = decided.parent();
+        view.put("plainStructs", when(!truthy(parent)));
+        view.put("parents", OptionalBlock.of(truthy(parent) ? parent : null));
         view.put("enumerations", OptionalBlock.of(decided.enumeration() ? enumeration(model, decided) : null));
         view.put("exclusiveUnions", when(decided.exclusiveUnion()));
         view.put("inclusiveUnions", when(decided.inclusiveUnion()));
@@ -91,7 +94,7 @@ final class RubyModelValues {
         view.put("deprecations", when(decided.notedDeprecated()));
         view.put("links", model.externalDocumentation == null ? List.of() : List.of(Map.of(
                 "url", text(model.externalDocumentation.getUrl()),
-                "description", line(model.externalDocumentation.getDescription()))));
+                "explanation", line(model.externalDocumentation.getDescription()))));
     }
 
     private Map<String, Object> enumeration(final CodegenModel model, final DecidedModel decided) {
@@ -120,19 +123,15 @@ final class RubyModelValues {
         return rows;
     }
 
-    static String variantName(final DecidedModel.Variant variant) {
-        if (variant.freeForm()) {
-            return "Object";
-        }
-        return variant.anyType() ? "AnyType" : text(variant.compactTypeText());
-    }
-
     private static void putVariants(final Map<String, Object> view, final DecidedModel decided) {
         final List<Map<String, Object>> rows = new ArrayList<>();
         final List<Map<String, Object>> classes = new ArrayList<>();
         for (final DecidedModel.Variant variant : decided.variants()) {
             final Map<String, Object> row = new HashMap<>();
-            row.put("name", variantName(variant));
+            row.put("freeForms", when(variant.freeForm()));
+            row.put("anyTypeNames", when(!variant.freeForm() && variant.anyType()));
+            row.put("typeNames", OptionalBlock.of(
+                    variant.freeForm() || variant.anyType() ? null : text(variant.compactTypeText())));
             row.put("byteScalars", when(variant.bytesScalar()));
             row.put("byteLists", when(variant.bytesList()));
             row.put("named", when(!truthy(variant.bytesKind())));
@@ -181,18 +180,44 @@ final class RubyModelValues {
                     "nullableMarks", when(field.nullable())));
             final Shape shape = field.shape();
             if (shape != null && shape.bytes()) {
-                formats.add(format(field, "byte"));
+                formats.add(format(field, Format.BYTE));
             }
             if (shape != null && shape.uuid()) {
-                formats.add(format(field, "uuid"));
+                formats.add(format(field, Format.UUID));
             }
         }
         view.put("tupleFields", rows);
         view.put("tupleFormats", formats);
     }
 
-    private static Map<String, Object> format(final DecidedModel.Field field, final String format) {
-        return Map.of("name", text(field.name()), "format", format);
+    /** The wire formats a formats hash can name; the template holds how each is written. */
+    enum Format {
+        BYTE("byteFormats"),
+        UUID("uuidFormats"),
+        URI("uriFormats"),
+        IPV4("ipv4Formats"),
+        IPV6("ipv6Formats"),
+        DECIMAL("decimalFormats"),
+        INT32("int32Formats"),
+        LIST_BYTE("listByteFormats"),
+        LIST_UUID("listUuidFormats"),
+        MAP_BYTE("mapByteFormats"),
+        MAP_UUID("mapUuidFormats");
+
+        private final String key;
+
+        Format(final String key) {
+            this.key = key;
+        }
+    }
+
+    private static Map<String, Object> format(final DecidedModel.Field field, final Format format) {
+        final Map<String, Object> row = new HashMap<>();
+        row.put("name", text(field.name()));
+        for (final Format kind : Format.values()) {
+            row.put(kind.key, when(kind == format));
+        }
+        return row;
     }
 
     /**
@@ -203,47 +228,48 @@ final class RubyModelValues {
      * @param shape the shape of the field
      * @return the format names
      */
-    static List<String> formats(final DecidedModel.Field field, final Shape shape) {
-        final List<String> formats = new ArrayList<>();
+    static List<Format> formats(final DecidedModel.Field field, final Shape shape) {
+        final List<Format> formats = new ArrayList<>();
         if (shape.bytes()) {
-            formats.add("byte");
+            formats.add(Format.BYTE);
         }
         if (shape.uuid()) {
-            formats.add("uuid");
+            formats.add(Format.UUID);
         }
         if (shape.uri()) {
-            formats.add("uri");
+            formats.add(Format.URI);
         }
         if (shape.ipv4()) {
-            formats.add("ipv4");
+            formats.add(Format.IPV4);
         }
         if (shape.ipv6()) {
-            formats.add("ipv6");
+            formats.add(Format.IPV6);
         }
         if (shape.decimalString()) {
-            formats.add("decimal");
+            formats.add(Format.DECIMAL);
         }
         if (shape.int32() && field.enumModel() == null) {
-            formats.add("int32");
+            formats.add(Format.INT32);
         }
         if (shape.list()) {
-            addItemFormats(formats, shape.item(), "[]");
+            addItemFormats(formats, shape.item(), Format.LIST_BYTE, Format.LIST_UUID);
         }
         if (shape.map()) {
-            addItemFormats(formats, shape.item(), "{}");
+            addItemFormats(formats, shape.item(), Format.MAP_BYTE, Format.MAP_UUID);
         }
         return formats;
     }
 
-    private static void addItemFormats(final List<String> formats, @Nullable final Shape item, final String suffix) {
+    private static void addItemFormats(final List<Format> formats, @Nullable final Shape item, final Format bytes,
+            final Format uuid) {
         if (item == null) {
             return;
         }
         if (item.bytes()) {
-            formats.add("byte" + suffix);
+            formats.add(bytes);
         }
         if (item.uuid()) {
-            formats.add("uuid" + suffix);
+            formats.add(uuid);
         }
     }
 
@@ -269,7 +295,7 @@ final class RubyModelValues {
                 row.put("separator", separator(i, model.vars.size(), ","));
                 final Shape shape = field.shape();
                 if (shape != null) {
-                    for (final String format : formats(field, shape)) {
+                    for (final Format format : formats(field, shape)) {
                         formats.add(format(field, format));
                     }
                     if (shape.password()) {
@@ -325,7 +351,7 @@ final class RubyModelValues {
         for (final Object entry : list(property.vendorExtensions.get("pluralExamples"))) {
             final Map<?, ?> example = (Map<?, ?>) entry;
             examples.add(Map.of("summary", line(example.get("summary")),
-                    "description", line(example.get("description")), "value", line(example.get("value"))));
+                    "explanation", line(example.get("description")), "value", line(example.get("value"))));
         }
         row.put("examples", examples);
         return row;

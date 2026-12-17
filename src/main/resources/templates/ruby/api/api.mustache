@@ -81,10 +81,10 @@ module {{moduleName}}
     # {{{.}}}
 {{/rubyTagDescriptions}}
 {{#rubyTagParents}}
-    # {{{.}}}
+    # It belongs to the {{{.}}} API group.
 {{/rubyTagParents}}
 {{#rubyTagLinks}}
-    # @see {{{url}}} {{{description}}}
+    # @see {{{url}}} {{{explanation}}}
 {{/rubyTagLinks}}
     class {{classname}} < BaseApi
       def initialize(api_client = nil, config = ::{{moduleName}}::Configuration.default_configuration, authenticator = nil,
@@ -114,11 +114,11 @@ module {{moduleName}}
       # @deprecated This operation is deprecated.
 {{/vendorExtensions.rubyOp.deprecations}}
 {{#vendorExtensions.rubyOp.links}}
-      # @see {{{url}}} {{{description}}}
+      # @see {{{url}}} {{{explanation}}}
 {{/vendorExtensions.rubyOp.links}}
       def {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.rubyOp.arguments}}{{lead}}{{{argument.decidedSlot.slotText.parameter}}}{{/vendorExtensions.rubyOp.arguments}}, stream_options = nil{{#vendorExtensions.rubyOp.choiceBlocks}}, request_content_type: nil{{/vendorExtensions.rubyOp.choiceBlocks}}{{#vendorExtensions.rubyOp.serverBlocks}}, server: nil{{/vendorExtensions.rubyOp.serverBlocks}})
 {{>api/operation_prelude}}
-        {{vendorExtensions.rubyOp.streamInvoke}}(
+        {{#vendorExtensions.rubyOp.sseBlocks}}invoke_api_for_sse{{/vendorExtensions.rubyOp.sseBlocks}}{{#vendorExtensions.rubyOp.jsonLinesBlocks}}invoke_api_for_json_lines{{/vendorExtensions.rubyOp.jsonLinesBlocks}}(
           :{{httpMethod}}, path, query_params, header_params, request_body,
           [{{#vendorExtensions.rubyOp.produces}}'{{mediaType}}'{{separator}}{{/vendorExtensions.rubyOp.produces}}],
           {{#vendorExtensions.rubyOp.choiceBlocks}}resolved_content_type{{/vendorExtensions.rubyOp.choiceBlocks}}{{#vendorExtensions.rubyOp.fixedContentTypes}}'{{{.}}}'{{/vendorExtensions.rubyOp.fixedContentTypes}},
@@ -140,14 +140,14 @@ module {{moduleName}}
 {{/vendorExtensions.rubyOp.responseSummaries}}
 {{>api/operation_doc_args}}
 {{>api/operation_doc_examples}}
-      # @return [{{{vendorExtensions.rubyOp.docReturn}}}]
+      # @return [{{#vendorExtensions.rubyOp.fileReturns}}StringIO{{/vendorExtensions.rubyOp.fileReturns}}{{#vendorExtensions.rubyOp.typeReturns}}{{{.}}}{{/vendorExtensions.rubyOp.typeReturns}}{{#vendorExtensions.rubyOp.noReturns}}nil{{/vendorExtensions.rubyOp.noReturns}}]
       # @raise [ApiException] if fails to make API call
 {{>api/operation_doc_throws}}
 {{#vendorExtensions.rubyOp.deprecations}}
       # @deprecated This operation is deprecated.
 {{/vendorExtensions.rubyOp.deprecations}}
 {{#vendorExtensions.rubyOp.links}}
-      # @see {{{url}}} {{{description}}}
+      # @see {{{url}}} {{{explanation}}}
 {{/vendorExtensions.rubyOp.links}}
       def {{operationId}}({{#vendorExtensions.rubyOp.arguments}}{{lead}}{{{argument.decidedSlot.slotText.parameter}}}{{/vendorExtensions.rubyOp.arguments}}{{#vendorExtensions.rubyOp.choiceBlocks}}, request_content_type: nil{{/vendorExtensions.rubyOp.choiceBlocks}}{{#vendorExtensions.rubyOp.serverBlocks}}, server: nil{{/vendorExtensions.rubyOp.serverBlocks}})
 {{#vendorExtensions.rubyOp.returningBlocks}}
@@ -200,7 +200,7 @@ module {{moduleName}}
           options = options.copy_with(raw_query: nil) if options&.raw_query
         end
 {{/vendorExtensions.rubyOp.urlPagedBlocks}}
-        {{vendorExtensions.rubyOp.invokeMethod}}(
+        {{#vendorExtensions.rubyOp.binaryBlocks}}invoke_api_for_stream{{/vendorExtensions.rubyOp.binaryBlocks}}{{#vendorExtensions.rubyOp.decodedBlocks}}invoke_api_for_result{{/vendorExtensions.rubyOp.decodedBlocks}}(
           :{{httpMethod}}, path, query_params, header_params, request_body,
           [{{#vendorExtensions.rubyOp.produces}}'{{mediaType}}'{{separator}}{{/vendorExtensions.rubyOp.produces}}],
           {{#vendorExtensions.rubyOp.choiceBlocks}}resolved_content_type{{/vendorExtensions.rubyOp.choiceBlocks}}{{#vendorExtensions.rubyOp.fixedContentTypes}}'{{{.}}}'{{/vendorExtensions.rubyOp.fixedContentTypes}},

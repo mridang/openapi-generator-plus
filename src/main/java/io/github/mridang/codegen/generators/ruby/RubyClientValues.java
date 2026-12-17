@@ -34,8 +34,11 @@ final class RubyClientValues {
         for (final Object header : headers) {
             lowered.add(String.valueOf(((Map<?, ?>) header).get("nameLower")));
         }
-        data.put("rubyApiKeyHeaderWords",
-                OptionalBlock.of(lowered.isEmpty() ? null : String.join(" ", lowered)));
+        final List<Map<String, Object>> words = new ArrayList<>();
+        for (int i = 0; i < lowered.size(); i++) {
+            words.add(Map.of("word", lowered.get(i), "gap", i == lowered.size() - 1 ? "" : " "));
+        }
+        data.put("rubyApiKeyHeaderWords", OptionalBlock.of(words.isEmpty() ? null : Map.of("words", words)));
         final List<?> errors = list(read.apply("errorSchemas"));
         data.put("rubyFirstErrorSchemas", errors.isEmpty() ? List.of() : List.of(errors.get(0)));
         putExample(data, read);

@@ -182,11 +182,12 @@ final class RubySupportValues {
             row.put("defaultValue", quoted(variable.get("varDefault")));
             putDescription(row, variable.get("varDescription"));
             final boolean enumerated = truthy(variable.get("hasEnumValues"));
-            final List<String> words = new ArrayList<>();
-            for (final Object word : list(variable.get("varEnumValues"))) {
-                words.add(text(word));
+            final List<?> declared = list(variable.get("varEnumValues"));
+            final List<Map<String, Object>> words = new ArrayList<>();
+            for (int j = 0; j < declared.size(); j++) {
+                words.add(Map.of("word", text(declared.get(j)), "gap", separator(j, declared.size(), " ")));
             }
-            row.put("enumBlocks", OptionalBlock.of(enumerated ? Map.of("words", String.join(" ", words)) : null));
+            row.put("enumBlocks", OptionalBlock.of(enumerated ? Map.of("words", words) : null));
             row.put("noEnums", when(!enumerated));
             row.put("separator", separator(i, variables.size(), ","));
             rows.add(row);

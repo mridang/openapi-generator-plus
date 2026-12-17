@@ -27,7 +27,7 @@ class RubyClientValuesTest {
     void apiKeyHeadersAreListedInLowerCase() {
         final Map<String, Object> data = decide(Map.of("apiKeyHeaderNames",
                 List.of(Map.of("nameLower", "x-a"), Map.of("nameLower", "x-b"))));
-        assertEquals(List.of("x-a x-b"), data.get("rubyApiKeyHeaderWords"));
+        assertEquals(List.of(Map.of("words", List.of(Map.of("word", "x-a", "gap", " "), Map.of("word", "x-b", "gap", "")))), data.get("rubyApiKeyHeaderWords"));
         assertEquals(List.of(), data.get("rubyNoApiKeyHeaderBlocks"));
         assertEquals(List.of(), decide(Map.of()).get("rubyApiKeyHeaderWords"));
     }

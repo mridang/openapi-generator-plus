@@ -148,8 +148,9 @@ final class RubyDocValues {
         final Object call = operation.vendorExtensions.get("decidedCall");
         final boolean scoped = call instanceof DecidedCall && truthy(((DecidedCall) call).callScopeSummary());
         return Map.of("operationId", text(operation.operationId), "httpMethod", text(operation.httpMethod),
-                "path", text(operation.path),
-                "scope", scoped ? text(member(operation.vendorExtensions.get("op"), "scopeSummary")) : "none");
+                "path", text(operation.path), "unscoped", OptionalBlock.when(!scoped),
+                "scopes", OptionalBlock.of(
+                        scoped ? text(member(operation.vendorExtensions.get("op"), "scopeSummary")) : null));
     }
 
     static Map<String, Object> memberRow(final CodegenOperation operation) {

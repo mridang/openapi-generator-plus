@@ -82,6 +82,21 @@ class RubySupportValuesTest {
     }
 
     @Test
+    void tupleModelsAreLoadedFirst() {
+        final io.swagger.v3.oas.models.media.ObjectSchema tuple = new io.swagger.v3.oas.models.media.ObjectSchema();
+        tuple.addProperty("x", new io.swagger.v3.oas.models.media.StringSchema());
+        tuple.addExtension(io.github.mridang.codegen.rules.NormalizePrefixItemsRule.X_TUPLE, true);
+        final CodegenModel model = new CodegenModel();
+        model.classFilename = "point";
+        model.vendorExtensions.put("decided", io.github.mridang.codegen.generators.model.SharedModelGenerator
+                .generate(Map.of("Point", tuple), io.github.mridang.codegen.generators.helpers.ModelFixtures.javaWithoutCapabilities())
+                .models().get(io.github.mridang.codegen.generators.model.ModelId.of("Point")));
+        final Map<String, Object> data = put(Map.of("models", List.of(Map.of("model", model))));
+        assertEquals(List.of("point"), data.get("rubyTupleModelFiles"));
+        assertEquals(List.of(), data.get("rubyModelFiles"));
+    }
+
+    @Test
     void aServerWithoutOptionalPartsOpensTheEmptyBranches() {
         final Map<?, ?> row = (Map<?, ?>) ((List<?>) put(Map.of("serverConfigs",
                 List.of(Map.of("serverIndex", 0, "serverUrl", "https://x")))).get("rubyServers")).get(0);
@@ -99,7 +114,7 @@ class RubySupportValuesTest {
                         "varEnumValues", List.of("a", "b"))))))).get("rubyServers")).get(0);
         final Map<?, ?> block = (Map<?, ?>) ((List<?>) row.get("variableBlocks")).get(0);
         final Map<?, ?> variable = (Map<?, ?>) ((List<?>) block.get("variables")).get(0);
-        assertEquals(List.of(Map.of("words", "a b")), variable.get("enumBlocks"));
+        assertEquals(List.of(Map.of("words", List.of(Map.of("word", "a", "gap", " "), Map.of("word", "b", "gap", "")))), variable.get("enumBlocks"));
         assertEquals(NO, variable.get("noEnums"));
         assertEquals("", variable.get("separator"));
     }
