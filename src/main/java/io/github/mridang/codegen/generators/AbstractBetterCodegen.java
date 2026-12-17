@@ -6085,6 +6085,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return null;
     }
 
+    /**
+     * Adds what the language's per-schema error template prints to the context of one error type.
+     *
+     * @param context the values the template is rendered with
+     */
+    protected void decorateErrorSchemaContext(Map<String, Object> context) {}
+
     /** Set once a document is being generated, so a bare codegen never writes files. */
     private boolean generating;
 
@@ -6099,7 +6106,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             if (path == null) {
                 continue;
             }
-            writeFile(path, renderOptionsTemplate(template, new HashMap<>(schema)));
+            final Map<String, Object> context = new HashMap<>(schema);
+            decorateErrorSchemaContext(context);
+            writeFile(path, renderOptionsTemplate(template, context));
             postProcessFile(Path.of(path).toFile(), "source");
         }
     }
