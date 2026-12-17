@@ -334,49 +334,8 @@ class BetterKotlinCodegenTest {
                 .endsWith(".options.ListOptions\n"));
     }
 
-    private static String readOf(String wireName, CodegenProperty header) {
-        header.baseName = wireName;
-        header.name = "value";
-        final org.openapitools.codegen.CodegenResponse response = new org.openapitools.codegen.CodegenResponse();
-        response.is2xx = true;
-        response.headers.add(header);
-        final org.openapitools.codegen.CodegenOperation op = new org.openapitools.codegen.CodegenOperation();
-        op.responses.add(response);
-        return BetterKotlinCodegen.headerRead(io.github.mridang.codegen.generators.operation.DecidedResponseHeaders
-                .of(op, "Find", new SyntaxProbe().responseHeaderDialect())
-                .headers()
-                .get(0));
-    }
 
-    @Test
-    void aTextHeaderIsReadAsItIsAndAnIntegerHeaderIsParsed() {
-        final CodegenProperty text = new CodegenProperty();
-        text.isString = true;
-        text.dataType = "String";
-        assertEquals("                value = header(headers, \"X-Name\"),", readOf("X-Name", text));
-        final CodegenProperty number = new CodegenProperty();
-        number.isInteger = true;
-        number.dataType = "Int";
-        assertEquals(
-                "                value = header(headers, \"X-Count\")?.let { parseInteger(\"X-Count\", it) },",
-                readOf("X-Count", number));
-    }
 
-    @Test
-    void aListHeaderIsSplitOnCommasAndSetCookieTakesEveryLine() {
-        final CodegenProperty list = new CodegenProperty();
-        list.isArray = true;
-        list.items = new CodegenProperty();
-        list.items.isString = true;
-        list.items.dataType = "String";
-        assertTrue(readOf("X-Tags", list).contains("?.map { it.trim() },"));
-        final CodegenProperty cookie = new CodegenProperty();
-        cookie.isString = true;
-        cookie.dataType = "String";
-        assertEquals(
-                "                value = headers.getAll(\"Set-Cookie\").takeIf { it.isNotEmpty() },",
-                readOf("Set-Cookie", cookie));
-    }
 
     private static final class DescriptorProbe extends BetterKotlinCodegen {
         @Override

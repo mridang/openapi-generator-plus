@@ -1,8 +1,12 @@
 package io.github.mridang.codegen.generators.kotlin;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import javax.annotation.Nullable;
+import org.openapitools.codegen.CodegenModel;
 import java.util.function.UnaryOperator;
 
 /**
@@ -37,6 +41,46 @@ public final class KotlinInfo {
      */
     public List<Boolean> descriptions() {
         return OptionalBlock.when(KotlinApiViews.present(properties.get("appDescriptionProse")));
+    }
+
+    /**
+     * The models the constraint validator checks, each with the checks of its properties.
+     *
+     * @return one row per model
+     */
+    public List<Map<String, Object>> constraintModels() {
+        final List<Map<String, Object>> out = new ArrayList<>();
+        for (final Object model : list(properties.get("constraintModels"))) {
+            final CodegenModel declared = (CodegenModel) model;
+            final List<Map<String, Object>> props = new ArrayList<>();
+            for (final Object found : list(declared.vendorExtensions.get("constraintProps"))) {
+                final Map<?, ?> property = (Map<?, ?>) found;
+                final List<Map<String, Object>> checks = new ArrayList<>();
+                for (final Object check : list(property.get("checks"))) {
+                    final Object message = ((Map<?, ?>) check).get("message");
+                    final Map<String, Object> row = new LinkedHashMap<>();
+                    row.put("check", check);
+                    row.put("messageLiteral", BetterKotlinCodegen.escapeKotlinString(
+                            message == null ? "" : String.valueOf(message)));
+                    checks.add(row);
+                }
+                final Map<String, Object> row = new LinkedHashMap<>();
+                row.put("property", property);
+                row.put("checks", checks);
+                row.put("nestedModels", OptionalBlock.when(KotlinApiViews.present(property.get("hasNestedModel"))));
+                row.put("nestedItems", OptionalBlock.when(KotlinApiViews.present(property.get("hasNestedItemsModel"))));
+                props.add(row);
+            }
+            final Map<String, Object> row = new LinkedHashMap<>();
+            row.put("classname", declared.classname);
+            row.put("properties", props);
+            out.add(row);
+        }
+        return out;
+    }
+
+    private static List<?> list(@Nullable Object value) {
+        return value instanceof List ? (List<?>) value : List.of();
     }
 
     /**

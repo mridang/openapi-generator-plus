@@ -4,9 +4,9 @@
 
 package {{invokerPackage}}
 
-{{#constraintModels}}
+{{#kotlinInfo.constraintModels}}
 import {{modelPackage}}.{{classname}}
-{{/constraintModels}}
+{{/kotlinInfo.constraintModels}}
 /**
  * Checks a request body against the validation keywords of its schema before it is sent, when
  * [Configuration.validateConstraints] is on.
@@ -30,12 +30,12 @@ internal object ConstraintValidator {
     /* The validator of each model by its exact class, so the lookup never matches a supertype. */
     private val validators: Map<kotlin.reflect.KClass<*>, (Any, String) -> Unit> =
         mapOf(
-{{#constraintModels}}
+{{#kotlinInfo.constraintModels}}
             {{classname}}::class to
                 checked(
                     ::validate{{classname}},
                 ),
-{{/constraintModels}}
+{{/kotlinInfo.constraintModels}}
         )
 
     /**
@@ -68,25 +68,25 @@ internal object ConstraintValidator {
     ) {
         items?.forEachIndexed { index, item -> validateModel(item, "$prefix$name[$index].") }
     }
-{{#constraintModels}}
+{{#kotlinInfo.constraintModels}}
 
     private fun validate{{classname}}(
         model: {{classname}},
         prefix: String,
     ) {
-{{#vendorExtensions.constraintProps}}
+{{#properties}}
 {{#checks}}
-        {{checkFunction}}(model.{{name}}, {{{checkArgument}}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.kotlinString}}{{{message}}}{{/lambda.kotlinString}}")
+        {{check.checkFunction}}(model.{{property.name}}, {{{check.checkArgument}}}, prefix, "{{{property.vendorExtensions.wireLiteral}}}", "{{{messageLiteral}}}")
 {{/checks}}
-{{#hasNestedModel}}
-        validateModel(model.{{name}}, prefix + "{{{vendorExtensions.wireLiteral}}}.")
-{{/hasNestedModel}}
-{{#hasNestedItemsModel}}
-        validateItems(model.{{name}}, prefix, "{{{vendorExtensions.wireLiteral}}}")
-{{/hasNestedItemsModel}}
-{{/vendorExtensions.constraintProps}}
+{{#nestedModels}}
+        validateModel(model.{{property.name}}, prefix + "{{{property.vendorExtensions.wireLiteral}}}.")
+{{/nestedModels}}
+{{#nestedItems}}
+        validateItems(model.{{property.name}}, prefix, "{{{property.vendorExtensions.wireLiteral}}}")
+{{/nestedItems}}
+{{/properties}}
     }
-{{/constraintModels}}
+{{/kotlinInfo.constraintModels}}
 
     private fun refused(
         prefix: String,
