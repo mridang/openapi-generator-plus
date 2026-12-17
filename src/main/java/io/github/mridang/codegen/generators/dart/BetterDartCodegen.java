@@ -1392,17 +1392,13 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         return ".value";
     }
 
-    /** {@inheritDoc} */
+    /** How the constraint validator of the language is written. */
     @Override
-    protected io.github.mridang.codegen.generators.ConstraintSpelling constraintSpelling() {
-        return new io.github.mridang.codegen.generators.ConstraintSpelling(
-                name -> name,
-                (model, property) ->
-                        org.openapitools.codegen.utils.StringUtils.camelize(
-                                        model, org.openapitools.codegen.utils.CamelizeOption.LOWERCASE_FIRST_LETTER)
-                                + org.openapitools.codegen.utils.StringUtils.camelize(property),
-                text -> text,
-                text -> text);
+    protected io.github.mridang.codegen.generators.ConstraintSyntax constraintSyntax() {
+        return io.github.mridang.codegen.generators.ConstraintSyntax.declare()
+                .patternName((model, property) -> org.openapitools.codegen.utils.StringUtils.camelize(
+                                model, org.openapitools.codegen.utils.CamelizeOption.LOWERCASE_FIRST_LETTER)
+                        + org.openapitools.codegen.utils.StringUtils.camelize(property));
     }
 
     /**

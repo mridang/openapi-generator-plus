@@ -619,22 +619,26 @@ class BetterRustCodegenTest {
     void aValidationCheckIsSpelledForTheValidatorFile() {
         {
             final java.util.Map<String, Object> check = new java.util.HashMap<>(java.util.Map.of("limit", "2"));
-            new BetterRustCodegen().spellConstraintCheck("minItems", check);
+            check.put("keyword", "minItems");
+            new BetterRustCodegen().constraintSyntax().write(check);
             org.junit.jupiter.api.Assertions.assertEquals("2.0", check.get("checkLimit"));
         }
         {
             final java.util.Map<String, Object> check = new java.util.HashMap<>(java.util.Map.of("limit", "2", "limitDouble", "2.0"));
-            new BetterRustCodegen().spellConstraintCheck("minimum", check);
+            check.put("keyword", "minimum");
+            new BetterRustCodegen().constraintSyntax().write(check);
             org.junit.jupiter.api.Assertions.assertEquals("2.0", check.get("checkLimit"));
         }
         {
             final java.util.Map<String, Object> check = new java.util.HashMap<>(java.util.Map.of("pattern", "a"));
-            new BetterRustCodegen().spellConstraintCheck("pattern", check);
+            check.put("keyword", "pattern");
+            new BetterRustCodegen().constraintSyntax().write(check);
             org.junit.jupiter.api.Assertions.assertEquals("0.0", check.get("checkLimit"));
         }
         {
             final java.util.Map<String, Object> check = new java.util.HashMap<>(java.util.Map.of("limit", "2"));
-            new BetterRustCodegen().spellConstraintCheck("exclusiveMinimum", check);
+            check.put("keyword", "exclusiveMinimum");
+            new BetterRustCodegen().constraintSyntax().write(check);
             org.junit.jupiter.api.Assertions.assertEquals("ExclusiveMinimum", check.get("checkKind"));
         }
     }

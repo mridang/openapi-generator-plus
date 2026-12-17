@@ -13,7 +13,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.function.UnaryOperator;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenModel;
 import org.openapitools.codegen.CodegenProperty;
@@ -149,49 +148,6 @@ public final class ConstraintChecks {
         view.put("decimalNumber", shape != null && shape.declaredDecimalNumber());
     }
 
-    /**
-     * Writes every check of the marked models in a language's syntax. The language declares, for each
-     * keyword, the text of the check with {@code {limit}}, {@code {number}} (the limit as a
-     * floating-point literal) and {@code {pattern}} (the pattern as a string literal) in place of the
-     * operand. A text with a {@code |} is split there into {@code checkOpen} and {@code checkOperand};
-     * one without is the {@code checkOperand}.
-     *
-     * @param models the models {@link #mark} returned
-     * @param syntax the text of each check, by keyword; empty when the language's template branches itself
-     * @param literal how the language writes a string literal
-     */
-    public static void spell(
-            List<CodegenModel> models, Map<String, String> syntax, UnaryOperator<String> literal) {
-        if (syntax.isEmpty()) {
-            return;
-        }
-        for (final CodegenModel model : models) {
-            for (final Object prop : (List<?>) Objects.requireNonNull(model.vendorExtensions.get("constraintProps"))) {
-                for (final Object entry : (List<?>) Objects.requireNonNull(((Map<?, ?>) prop).get("checks"))) {
-                    @SuppressWarnings("unchecked")
-                    final Map<String, Object> check = (Map<String, Object>) entry;
-                    spell(check, syntax, literal);
-                }
-            }
-        }
-    }
-
-    static void spell(Map<String, Object> check, Map<String, String> syntax, UnaryOperator<String> literal) {
-        final String text = syntax.get(String.valueOf(check.get("keyword")));
-        if (text == null) {
-            throw new IllegalArgumentException("No syntax for the constraint " + check.get("keyword"));
-        }
-        final int split = text.indexOf('|');
-        check.put("checkOpen", split < 0 ? "" : text.substring(0, split));
-        String operand = text.substring(split + 1)
-                .replace("{limit}", String.valueOf(check.get("limit")))
-                .replace("{number}", String.valueOf(check.get("limitDouble")));
-        final Object pattern = check.get("pattern");
-        if (pattern != null) {
-            operand = operand.replace("{pattern}", literal.apply(pattern.toString()));
-        }
-        check.put("checkOperand", operand);
-    }
 
     /**
      * The models ordered so that a subtype comes before its parent, for a validator that finds the
@@ -342,52 +298,6 @@ public final class ConstraintChecks {
         return checks;
     }
 
-    private static final List<String> KEYWORDS = List.of("minLength", "maxLength", "pattern", "minimum", "maximum",
-            "exclusiveMinimum", "exclusiveMaximum", "multipleOf", "minItems", "maxItems", "minProperties",
-            "maxProperties");
-
-    /** How a language writes one decided check: it adds the values its validator file prints. */
-    @FunctionalInterface
-    public interface Spelling {
-        /**
-         * Adds what the validator file of the language prints for the check.
-         *
-         * @param keyword the JSON Schema keyword of the check
-         * @param check the check, with its {@code limit}, {@code limitDouble} or {@code pattern}
-         */
-        void spell(String keyword, Map<String, Object> check);
-    }
-
-    /**
-     * Has the language spell every check of the given models, so a validator file loops over the
-     * checks and prints them without asking which keyword each one is.
-     *
-     * @param models the models that validate, as {@link #mark} returned them
-     * @param spelling how the language writes a check
-     */
-    @SuppressWarnings("unchecked")
-    public static void spell(List<CodegenModel> models, Spelling spelling) {
-        for (final CodegenModel model : models) {
-            for (final Map<String, Object> prop
-                    : (List<Map<String, Object>>) Objects.requireNonNull(
-                            model.vendorExtensions.get("constraintProps"))) {
-                for (final Map<String, Object> check
-                        : (List<Map<String, Object>>) Objects.requireNonNull(prop.get("checks"))) {
-                    spelling.spell(keywordOf(check), check);
-                }
-            }
-        }
-    }
-
-    static String keywordOf(Map<String, Object> check) {
-        for (final String keyword : KEYWORDS) {
-            final String flag = "is" + Character.toUpperCase(keyword.charAt(0)) + keyword.substring(1);
-            if (Boolean.TRUE.equals(check.get(flag))) {
-                return keyword;
-            }
-        }
-        throw new IllegalArgumentException("A check names no keyword: " + check);
-    }
 
     /**
      * A lower bound constrains nothing when it is zero: every length, item count and property

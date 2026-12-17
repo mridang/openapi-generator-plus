@@ -6463,15 +6463,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
-     * Adds to a decided validation check what the language's validator file prints for it: a function
-     * name, a condition or an argument. A language whose file needs nothing beyond the check adds nothing.
-     *
-     * @param keyword the JSON Schema keyword of the check
-     * @param check the check
-     */
-    protected void spellConstraintCheck(String keyword, Map<String, Object> check) {}
-
-    /**
      * What the language prints for a field of a model beyond its names and types, such as the
      * expression that decodes it, by the key its templates read under {@code spelled}.
      *
@@ -8390,9 +8381,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return name;
     }
 
-    /** How this language spells the names and literals of its client-side validator. */
-    protected ConstraintSpelling constraintSpelling() {
-        return ConstraintSpelling.plain();
+    /** How this language writes its client-side validator. */
+    protected ConstraintSyntax constraintSyntax() {
+        return ConstraintSyntax.declare();
     }
 
     /** Puts a non-blank tag carrier value under {@code key}, HTML entities decoded. */
@@ -10099,19 +10090,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
     }
 
-    /**
-     * How the constraint validator of the language writes each check, by keyword, in the form
-     * {@link ConstraintChecks#spell} reads. Empty for a language whose template branches on the keyword.
-     */
-    protected Map<String, String> constraintCheckSyntax() {
-        return Map.of();
-    }
-
-    /** How the constraint validator of the language writes the pattern of a check. */
-    protected String constraintPatternLiteral(String pattern) {
-        return modelDescriptor().stringLiteral(pattern);
-    }
-
     /** Gives the decided view of every model what only the processed model states. */
     private static void noteModels(final Map<String, ModelsMap> models) {
         for (final ModelsMap modelsMap : models.values()) {
@@ -10300,15 +10278,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         RecursionIndirection.apply(result, modelDescriptor());
         // D189: the models the opt-in constraint validator checks, for its supporting file.
         final List<CodegenModel> constraintModels = ConstraintChecks.mark(result, openAPI);
-        constraintModels.forEach(constraintSpelling()::spell);
-        ConstraintChecks.spell(constraintModels, this::spellConstraintCheck);
+        constraintSyntax().spell(constraintModels);
         additionalProperties.put("constraintModels", constraintModels);
         additionalProperties.put(
                 "constraintModelsBySubtype", ConstraintChecks.bySubtypeFirst(constraintModels));
         additionalProperties.put("hasConstraintModels", !constraintModels.isEmpty());
         SpelledDefaults.overlay(result, modelDescriptor(), this::expandModelLayout);
         noteModels(result);
-        ConstraintChecks.spell(constraintModels, constraintCheckSyntax(), this::constraintPatternLiteral);
         final ModelDescriptor unionDescriptor = modelDescriptor();
         if (unionDescriptor.parentForm() == ModelDescriptor.ParentForm.UNION) {
             for (final ModelsMap modelsMap : result.values()) {

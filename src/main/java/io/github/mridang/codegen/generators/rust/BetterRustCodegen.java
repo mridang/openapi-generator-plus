@@ -742,14 +742,16 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         return optionDefault(value);
     }
 
-    /** {@inheritDoc} */
+    /** How the constraint validator of the language is written. */
     @Override
-    protected void spellConstraintCheck(String keyword, java.util.Map<String, Object> check) {
-        final boolean pattern = "pattern".equals(keyword);
-        check.put("checkKind", Character.toUpperCase(keyword.charAt(0)) + keyword.substring(1));
-        check.put("checkLimit", pattern ? "0.0"
-                : check.containsKey("limitDouble") ? String.valueOf(check.get("limitDouble")) : check.get("limit") + ".0");
-        check.put("checkPattern", pattern ? check.get("pattern") : "");
+    protected io.github.mridang.codegen.generators.ConstraintSyntax constraintSyntax() {
+        return io.github.mridang.codegen.generators.ConstraintSyntax.declare()
+                .rule("checkKind", "", "%{Keyword}")
+                .rule("checkLimit", "pattern", "0.0")
+                .rule("checkLimit", "+limitDouble", "%{limitDouble}")
+                .rule("checkLimit", "", "%{limit}.0")
+                .rule("checkPattern", "pattern", "%{pattern}")
+                .rule("checkPattern", "", "");
     }
 
     /** {@inheritDoc} */

@@ -1288,15 +1288,14 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         return toRubyConstantName(name);
     }
 
-    /** {@inheritDoc} */
+    /** How the constraint validator of the language is written. */
     @Override
-    protected io.github.mridang.codegen.generators.ConstraintSpelling constraintSpelling() {
-        return new io.github.mridang.codegen.generators.ConstraintSpelling(
-                NamingConvention.SNAKE_CASE::apply,
-                (model, property) -> (NamingConvention.SNAKE_CASE.apply(model) + "_" + property)
-                        .toUpperCase(java.util.Locale.ROOT),
-                BetterRubyCodegen::rubyNumberLiteral,
-                text -> text);
+    protected io.github.mridang.codegen.generators.ConstraintSyntax constraintSyntax() {
+        return io.github.mridang.codegen.generators.ConstraintSyntax.declare()
+                .functionName(NamingConvention.SNAKE_CASE::apply)
+                .patternName((model, property) -> (NamingConvention.SNAKE_CASE.apply(model) + "_" + property)
+                        .toUpperCase(java.util.Locale.ROOT))
+                .limitLiteral(BetterRubyCodegen::rubyNumberLiteral);
     }
 
     /**

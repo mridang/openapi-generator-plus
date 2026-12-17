@@ -246,19 +246,19 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                 : description.replace("$", "\\$"));
     }
 
-    /** {@inheritDoc} */
+    /** How the constraint validator of the language is written. */
     @Override
-    protected void spellConstraintCheck(String keyword, java.util.Map<String, Object> check) {
-        final String limit = String.valueOf(check.get("limit"));
-        final String bound = String.valueOf(check.get("limitDouble"));
-        final java.util.Map<String, String> functions = java.util.Map.of(
-                "minItems", "minSize", "maxItems", "maxSize", "minProperties", "minEntries", "maxProperties", "maxEntries");
-        check.put("checkFunction", functions.getOrDefault(keyword, keyword));
-        if ("pattern".equals(keyword)) {
-            check.put("checkArgument", "\"" + escapeKotlinString((String) check.get("pattern")) + "\"");
-        } else {
-            check.put("checkArgument", check.containsKey("limitDouble") ? bound : limit);
-        }
+    protected io.github.mridang.codegen.generators.ConstraintSyntax constraintSyntax() {
+        return io.github.mridang.codegen.generators.ConstraintSyntax.declare()
+                .rule("checkFunction", "minItems", "minSize")
+                .rule("checkFunction", "maxItems", "maxSize")
+                .rule("checkFunction", "minProperties", "minEntries")
+                .rule("checkFunction", "maxProperties", "maxEntries")
+                .rule("checkFunction", "", "%{keyword}")
+                .rule("checkArgument", "pattern", "%{literal}")
+                .rule("checkArgument", "+limitDouble", "%{limitDouble}")
+                .rule("checkArgument", "", "%{limit}")
+                .literal(pattern -> "\"" + escapeKotlinString(pattern) + "\"");
     }
 
     /** {@inheritDoc} */

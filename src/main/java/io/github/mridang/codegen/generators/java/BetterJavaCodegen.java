@@ -1272,28 +1272,30 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         }
     }
 
-    /** How the constraint validator writes each check. */
+    /** How the constraint validator of the language is written. */
     @Override
-    protected Map<String, String> constraintCheckSyntax() {
-        return Map.ofEntries(
-                Map.entry("minLength", "minLength(|{limit}"),
-                Map.entry("maxLength", "maxLength(|{limit}"),
-                Map.entry("pattern", "pattern(|{pattern}"),
-                Map.entry("minimum", "minimum(|{number}"),
-                Map.entry("maximum", "maximum(|{number}"),
-                Map.entry("exclusiveMinimum", "exclusiveMinimum(|{number}"),
-                Map.entry("exclusiveMaximum", "exclusiveMaximum(|{number}"),
-                Map.entry("multipleOf", "multipleOf(|{number}"),
-                Map.entry("minItems", "minSize(|{limit}"),
-                Map.entry("maxItems", "maxSize(|{limit}"),
-                Map.entry("minProperties", "minEntries(|{limit}"),
-                Map.entry("maxProperties", "maxEntries(|{limit}"));
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String constraintPatternLiteral(final String pattern) {
-        return "\"" + escapeForJavaString(pattern) + "\"";
+    protected io.github.mridang.codegen.generators.ConstraintSyntax constraintSyntax() {
+        return io.github.mridang.codegen.generators.ConstraintSyntax.declare()
+                .rule("checkOpen", "minLength", "minLength(")
+                .rule("checkOpen", "maxLength", "maxLength(")
+                .rule("checkOpen", "pattern", "pattern(")
+                .rule("checkOpen", "minimum", "minimum(")
+                .rule("checkOpen", "maximum", "maximum(")
+                .rule("checkOpen", "exclusiveMinimum", "exclusiveMinimum(")
+                .rule("checkOpen", "exclusiveMaximum", "exclusiveMaximum(")
+                .rule("checkOpen", "multipleOf", "multipleOf(")
+                .rule("checkOpen", "minItems", "minSize(")
+                .rule("checkOpen", "maxItems", "maxSize(")
+                .rule("checkOpen", "minProperties", "minEntries(")
+                .rule("checkOpen", "maxProperties", "maxEntries(")
+                .rule("checkOperand", "pattern", "%{literal}")
+                .rule("checkOperand", "minimum", "%{limitDouble}")
+                .rule("checkOperand", "maximum", "%{limitDouble}")
+                .rule("checkOperand", "exclusiveMinimum", "%{limitDouble}")
+                .rule("checkOperand", "exclusiveMaximum", "%{limitDouble}")
+                .rule("checkOperand", "multipleOf", "%{limitDouble}")
+                .rule("checkOperand", "", "%{limit}")
+                .literal(pattern -> "\"" + escapeForJavaString(pattern) + "\"");
     }
 
 }

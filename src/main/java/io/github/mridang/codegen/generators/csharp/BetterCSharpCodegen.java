@@ -1030,22 +1030,30 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
     }
 
 
-    /** How the constraint validator writes each check. */
+    /** How the constraint validator of the language is written. */
     @Override
-    protected Map<String, String> constraintCheckSyntax() {
-        return Map.ofEntries(
-                Map.entry("minLength", "MinLength(|{limit}"),
-                Map.entry("maxLength", "MaxLength(|{limit}"),
-                Map.entry("pattern", "Pattern(|{pattern}"),
-                Map.entry("minimum", "Minimum((double?) |{number}"),
-                Map.entry("maximum", "Maximum((double?) |{number}"),
-                Map.entry("exclusiveMinimum", "ExclusiveMinimum((double?) |{number}"),
-                Map.entry("exclusiveMaximum", "ExclusiveMaximum((double?) |{number}"),
-                Map.entry("multipleOf", "MultipleOf(|{number}"),
-                Map.entry("minItems", "MinSize(|{limit}"),
-                Map.entry("maxItems", "MaxSize(|{limit}"),
-                Map.entry("minProperties", "MinEntries(|{limit}"),
-                Map.entry("maxProperties", "MaxEntries(|{limit}"));
+    protected io.github.mridang.codegen.generators.ConstraintSyntax constraintSyntax() {
+        return io.github.mridang.codegen.generators.ConstraintSyntax.declare()
+                .rule("checkOpen", "minLength", "MinLength(")
+                .rule("checkOpen", "maxLength", "MaxLength(")
+                .rule("checkOpen", "pattern", "Pattern(")
+                .rule("checkOpen", "minimum", "Minimum((double?) ")
+                .rule("checkOpen", "maximum", "Maximum((double?) ")
+                .rule("checkOpen", "exclusiveMinimum", "ExclusiveMinimum((double?) ")
+                .rule("checkOpen", "exclusiveMaximum", "ExclusiveMaximum((double?) ")
+                .rule("checkOpen", "multipleOf", "MultipleOf(")
+                .rule("checkOpen", "minItems", "MinSize(")
+                .rule("checkOpen", "maxItems", "MaxSize(")
+                .rule("checkOpen", "minProperties", "MinEntries(")
+                .rule("checkOpen", "maxProperties", "MaxEntries(")
+                .rule("checkOperand", "pattern", "%{literal}")
+                .rule("checkOperand", "minimum", "%{limitDouble}")
+                .rule("checkOperand", "maximum", "%{limitDouble}")
+                .rule("checkOperand", "exclusiveMinimum", "%{limitDouble}")
+                .rule("checkOperand", "exclusiveMaximum", "%{limitDouble}")
+                .rule("checkOperand", "multipleOf", "%{limitDouble}")
+                .rule("checkOperand", "", "%{limit}")
+                .literal(modelDescriptor()::stringLiteral);
     }
 
 }

@@ -367,22 +367,26 @@ class BetterSwiftCodegenTest {
     void aValidationCheckIsSpelledForTheValidatorFile() {
         {
             final java.util.Map<String, Object> check = new java.util.HashMap<>(java.util.Map.of("integerLimit", "2", "limitDouble", "2.0"));
-            new BetterSwiftCodegen().spellConstraintCheck("minimum", check);
+            check.put("keyword", "minimum");
+            new BetterSwiftCodegen().constraintSyntax().write(check);
             org.junit.jupiter.api.Assertions.assertEquals("integerLimit: 2", check.get("checkArgument"));
         }
         {
             final java.util.Map<String, Object> check = new java.util.HashMap<>(java.util.Map.of("limit", "2.5", "limitDouble", "2.5"));
-            new BetterSwiftCodegen().spellConstraintCheck("maximum", check);
+            check.put("keyword", "maximum");
+            new BetterSwiftCodegen().constraintSyntax().write(check);
             org.junit.jupiter.api.Assertions.assertEquals("limit: 2.5", check.get("checkArgument"));
         }
         {
             final java.util.Map<String, Object> check = new java.util.HashMap<>(java.util.Map.of("limit", "7"));
-            new BetterSwiftCodegen().spellConstraintCheck("maxLength", check);
+            check.put("keyword", "maxLength");
+            new BetterSwiftCodegen().constraintSyntax().write(check);
             org.junit.jupiter.api.Assertions.assertEquals("limit: 7", check.get("checkArgument"));
         }
         {
             final java.util.Map<String, Object> check = new java.util.HashMap<>(java.util.Map.of("pattern", "a"));
-            new BetterSwiftCodegen().spellConstraintCheck("pattern", check);
+            check.put("keyword", "pattern");
+            new BetterSwiftCodegen().constraintSyntax().write(check);
             org.junit.jupiter.api.Assertions.assertEquals("pattern: \"a\"", check.get("checkArgument"));
         }
     }

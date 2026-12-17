@@ -1428,22 +1428,24 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     }
 
 
-    /** How the constraint validator writes each check. */
+    /** How the constraint validator of the language is written. */
     @Override
-    protected Map<String, String> constraintCheckSyntax() {
-        return Map.ofEntries(
-                Map.entry("minLength", "isinstance(field_value, str) and len(field_value) < {limit}"),
-                Map.entry("maxLength", "isinstance(field_value, str) and len(field_value) > {limit}"),
-                Map.entry("pattern", "isinstance(field_value, str) and not _matches(field_value, {pattern})"),
-                Map.entry("minimum", "_is_number(field_value) and field_value < {limit}"),
-                Map.entry("maximum", "_is_number(field_value) and field_value > {limit}"),
-                Map.entry("exclusiveMinimum", "_is_number(field_value) and field_value <= {limit}"),
-                Map.entry("exclusiveMaximum", "_is_number(field_value) and field_value >= {limit}"),
-                Map.entry("multipleOf", "_is_number(field_value) and not _is_multiple_of(field_value, {limit})"),
-                Map.entry("minItems", "0 <= _size(field_value) < {limit}"),
-                Map.entry("maxItems", "_size(field_value) > {limit}"),
-                Map.entry("minProperties", "0 <= _size(field_value) < {limit}"),
-                Map.entry("maxProperties", "_size(field_value) > {limit}"));
+    protected io.github.mridang.codegen.generators.ConstraintSyntax constraintSyntax() {
+        return io.github.mridang.codegen.generators.ConstraintSyntax.declare()
+                .rule("checkOpen", "", "")
+                .rule("checkOperand", "minLength", "isinstance(field_value, str) and len(field_value) < %{limit}")
+                .rule("checkOperand", "maxLength", "isinstance(field_value, str) and len(field_value) > %{limit}")
+                .rule("checkOperand", "pattern", "isinstance(field_value, str) and not _matches(field_value, %{literal})")
+                .rule("checkOperand", "minimum", "_is_number(field_value) and field_value < %{limit}")
+                .rule("checkOperand", "maximum", "_is_number(field_value) and field_value > %{limit}")
+                .rule("checkOperand", "exclusiveMinimum", "_is_number(field_value) and field_value <= %{limit}")
+                .rule("checkOperand", "exclusiveMaximum", "_is_number(field_value) and field_value >= %{limit}")
+                .rule("checkOperand", "multipleOf", "_is_number(field_value) and not _is_multiple_of(field_value, %{limit})")
+                .rule("checkOperand", "minItems", "0 <= _size(field_value) < %{limit}")
+                .rule("checkOperand", "maxItems", "_size(field_value) > %{limit}")
+                .rule("checkOperand", "minProperties", "0 <= _size(field_value) < %{limit}")
+                .rule("checkOperand", "maxProperties", "_size(field_value) > %{limit}")
+                .literal(modelDescriptor()::stringLiteral);
     }
 
     /** {@inheritDoc} */

@@ -1326,11 +1326,11 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         return "->value";
     }
 
-    /** {@inheritDoc} */
+    /** How the constraint validator of the language is written. */
     @Override
-    protected io.github.mridang.codegen.generators.ConstraintSpelling constraintSpelling() {
-        return new io.github.mridang.codegen.generators.ConstraintSpelling(
-                name -> name, (model, property) -> property, text -> text, BetterPHPCodegen::phpRegex);
+    protected io.github.mridang.codegen.generators.ConstraintSyntax constraintSyntax() {
+        return io.github.mridang.codegen.generators.ConstraintSyntax.declare()
+                .patternText(BetterPHPCodegen::phpRegex);
     }
 
     /**

@@ -411,17 +411,20 @@ class BetterElixirCodegenTest {
     void aValidationCheckIsSpelledForTheValidatorFile() {
         {
             final java.util.Map<String, Object> check = new java.util.HashMap<>(java.util.Map.of("limit", "2"));
-            new BetterElixirCodegen().spellConstraintCheck("minLength", check);
+            check.put("keyword", "minLength");
+            new BetterElixirCodegen().constraintSyntax().write(check);
             org.junit.jupiter.api.Assertions.assertEquals("shorter?(length(String.to_charlist(field)), 2)", check.get("checkCondition"));
         }
         {
             final java.util.Map<String, Object> check = new java.util.HashMap<>(java.util.Map.of("limit", "9"));
-            new BetterElixirCodegen().spellConstraintCheck("maximum", check);
+            check.put("keyword", "maximum");
+            new BetterElixirCodegen().constraintSyntax().write(check);
             org.junit.jupiter.api.Assertions.assertEquals("field > 9", check.get("checkCondition"));
         }
         {
             final java.util.Map<String, Object> check = new java.util.HashMap<>(java.util.Map.of("limit", "3", "limitDouble", "3.0"));
-            new BetterElixirCodegen().spellConstraintCheck("multipleOf", check);
+            check.put("keyword", "multipleOf");
+            new BetterElixirCodegen().constraintSyntax().write(check);
             org.junit.jupiter.api.Assertions.assertEquals("not multiple_of?(field, 3.0)", check.get("checkCondition"));
         }
     }
