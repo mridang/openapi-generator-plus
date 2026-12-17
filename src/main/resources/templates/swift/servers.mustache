@@ -30,7 +30,7 @@ public enum Servers {
 {{#serverVariables}}            "{{{varName}}}": ServerVariable(
                 defaultValue: {{#lambda.quotedLiteral}}{{{varDefault}}}{{/lambda.quotedLiteral}},
                 description: {{#lambda.quotedLiteral}}{{#varDescription}}{{{varDescription}}}{{/varDescription}}{{/lambda.quotedLiteral}},
-                enumValues: {{#hasEnumValues}}[{{#varEnumValues}}{{#lambda.quotedLiteral}}{{{.}}}{{/lambda.quotedLiteral}}{{^-last}}, {{/-last}}{{/varEnumValues}}]{{/hasEnumValues}}{{^hasEnumValues}}[]{{/hasEnumValues}}
+                enumValues: {{{varEnumValuesLiteral}}}
             ){{^-last}},{{/-last}}
 {{/serverVariables}}        ]{{/hasVariables}}{{^hasVariables}}[:]{{/hasVariables}},
         name: {{#lambda.quotedLiteral}}{{#serverName}}{{{serverName}}}{{/serverName}}{{/lambda.quotedLiteral}}

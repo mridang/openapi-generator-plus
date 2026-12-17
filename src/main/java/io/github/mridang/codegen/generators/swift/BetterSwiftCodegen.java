@@ -948,4 +948,9 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                 .descriptions(text -> text.replace("\\\"", "\"").replace("\r", "").replace("\n", "\n    /// "));
     }
 
+
+    @Override
+    protected String serverEnumValueSuffix() {
+        return ".rawValue";
+    }
 }

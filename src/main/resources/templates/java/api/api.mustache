@@ -109,13 +109,13 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
          * @param {{camelName}} the {@code {{name}}} server variable
 {{/serverVariables}}
          */
-        record {{variantName}}({{#serverVariables}}{{#hasEnumValues}}{{enumTypeName}}{{/hasEnumValues}}{{^hasEnumValues}}String{{/hasEnumValues}} {{camelName}}{{^-last}}, {{/-last}}{{/serverVariables}}) implements {{serverTypeName}} {
+        record {{variantName}}({{#serverVariables}}{{{variableLocalType}}} {{camelName}}{{^-last}}, {{/-last}}{{/serverVariables}}) implements {{serverTypeName}} {
 
             @Override
             public String getUrl() {
                 String url = "{{url}}";
 {{#serverVariables}}
-                url = url.replace("{" + "{{name}}" + "}", {{#hasEnumValues}}{{camelName}}.getValue(){{/hasEnumValues}}{{^hasEnumValues}}{{camelName}}{{/hasEnumValues}});
+                url = url.replace("{" + "{{name}}" + "}", {{camelName}}{{variableValueSuffix}});
 {{/serverVariables}}
                 return url;
             }

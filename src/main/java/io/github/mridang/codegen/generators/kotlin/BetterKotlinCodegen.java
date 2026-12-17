@@ -1404,4 +1404,19 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                     : "");
         }
     }
+
+    @Override
+    protected String serverEnumValuesLiteral(List<String> values) {
+        if (values.isEmpty()) {
+            return "emptyList()";
+        }
+        return values.stream()
+                .map(value -> modelDescriptor().stringLiteral(value))
+                .collect(Collectors.joining(", ", "listOf(", ")"));
+    }
+
+    @Override
+    protected String serverEnumValueSuffix() {
+        return ".value";
+    }
 }

@@ -25,10 +25,10 @@ public enum {{serverTypeName}}{{enumTypeName}}: String {
 /// {{#hasDescription}}{{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}{{/hasDescription}}{{^hasDescription}}Server variant for {{serverTypeName}}.{{/hasDescription}}
 public struct {{serverTypeName}}{{variantName}}: {{serverTypeName}} {
 {{#serverVariables}}
-    public let {{camelName}}: {{#hasEnumValues}}{{serverTypeName}}{{enumTypeName}}{{/hasEnumValues}}{{^hasEnumValues}}String{{/hasEnumValues}}
+    public let {{camelName}}: {{{variableType}}}
 {{/serverVariables}}
 
-    public init({{#serverVariables}}{{camelName}}: {{#hasEnumValues}}{{serverTypeName}}{{enumTypeName}}{{/hasEnumValues}}{{^hasEnumValues}}String{{/hasEnumValues}}{{^-last}}, {{/-last}}{{/serverVariables}}) {
+    public init({{#serverVariables}}{{camelName}}: {{{variableType}}}{{^-last}}, {{/-last}}{{/serverVariables}}) {
 {{#serverVariables}}
         self.{{camelName}} = {{camelName}}
 {{/serverVariables}}
@@ -38,7 +38,7 @@ public struct {{serverTypeName}}{{variantName}}: {{serverTypeName}} {
 {{#serverVariables.0}}
         var url = "{{url}}"
 {{#serverVariables}}
-        url = url.replacingOccurrences(of: "{" + "{{name}}" + "}", with: {{#hasEnumValues}}{{camelName}}.rawValue{{/hasEnumValues}}{{^hasEnumValues}}{{camelName}}{{/hasEnumValues}})
+        url = url.replacingOccurrences(of: "{" + "{{name}}" + "}", with: {{camelName}}{{variableValueSuffix}})
 {{/serverVariables}}
         return url
 {{/serverVariables.0}}

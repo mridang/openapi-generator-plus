@@ -52,7 +52,7 @@ class {{serverTypeName}}{{variantName}}({{serverTypeName}}):
     """{{{descriptionBlock}}}"""
 {{/hasDescription}}
 
-    def __init__(self{{#serverVariables}}, {{snakeName}}: {{#hasEnumValues}}{{serverTypeName}}{{enumTypeName}}{{/hasEnumValues}}{{^hasEnumValues}}str{{/hasEnumValues}}{{/serverVariables}}) -> None:
+    def __init__(self{{#serverVariables}}, {{snakeName}}: {{{variableType}}}{{/serverVariables}}) -> None:
 {{#serverVariables}}
         self.{{snakeName}} = {{snakeName}}
 {{/serverVariables}}
@@ -63,7 +63,7 @@ class {{serverTypeName}}{{variantName}}({{serverTypeName}}):
     def get_url(self) -> str:
         url = '{{url}}'
 {{#serverVariables}}
-        url = url.replace('{' + '{{name}}' + '}', {{#hasEnumValues}}self.{{snakeName}}.value{{/hasEnumValues}}{{^hasEnumValues}}self.{{snakeName}}{{/hasEnumValues}})
+        url = url.replace('{' + '{{name}}' + '}', self.{{snakeName}}{{variableValueSuffix}})
 {{/serverVariables}}
         return url
 {{/variants}}

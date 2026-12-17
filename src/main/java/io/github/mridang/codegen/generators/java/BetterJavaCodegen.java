@@ -1298,4 +1298,16 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                 .literal(pattern -> "\"" + escapeForJavaString(pattern) + "\"");
     }
 
+
+    @Override
+    protected String serverEnumValuesLiteral(List<String> values) {
+        return values.stream()
+                .map(value -> modelDescriptor().stringLiteral(value))
+                .collect(Collectors.joining(", ", "List.of(", ")"));
+    }
+
+    @Override
+    protected String serverEnumValueSuffix() {
+        return ".getValue()";
+    }
 }

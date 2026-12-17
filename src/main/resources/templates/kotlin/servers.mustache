@@ -34,7 +34,7 @@ object Servers {
 {{#serverVariables}}            "{{#lambda.kotlinString}}{{{varName}}}{{/lambda.kotlinString}}" to ServerVariable(
                 "{{#lambda.kotlinString}}{{{varDefault}}}{{/lambda.kotlinString}}",
                 {{#varDescription}}"{{#lambda.kotlinString}}{{{varDescription}}}{{/lambda.kotlinString}}"{{/varDescription}}{{^varDescription}}null{{/varDescription}},
-                {{#hasEnumValues}}listOf({{#varEnumValues}}"{{#lambda.kotlinString}}{{{.}}}{{/lambda.kotlinString}}"{{^-last}}, {{/-last}}{{/varEnumValues}}){{/hasEnumValues}}{{^hasEnumValues}}emptyList(){{/hasEnumValues}}){{^-last}},{{/-last}}
+                {{{varEnumValuesLiteral}}}){{^-last}},{{/-last}}
 {{/serverVariables}}        ){{/hasVariables}}{{^hasVariables}}emptyMap(){{/hasVariables}},
         {{#serverName}}"{{#lambda.kotlinString}}{{{serverName}}}{{/lambda.kotlinString}}"{{/serverName}}{{^serverName}}null{{/serverName}}
     )

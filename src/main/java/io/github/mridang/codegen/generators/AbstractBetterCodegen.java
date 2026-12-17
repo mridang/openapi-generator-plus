@@ -1338,8 +1338,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                                     enumValues -> {
                                         varMap.put("hasEnumValues", true);
                                         varMap.put("varEnumValues", enumValues);
+                                        varMap.put("varEnumValuesLiteral", serverEnumValuesLiteral(enumValues));
                                     },
-                                    () -> varMap.put("hasEnumValues", false));
+                                    () -> {
+                                        varMap.put("hasEnumValues", false);
+                                        varMap.put("varEnumValuesLiteral", serverEnumValuesLiteral(List.of()));
+                                    });
                     varList.add(varMap);
                 }
                 DecidedClient.decideRows(additionalProperties, varList);
@@ -8337,6 +8341,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                                 ? String.valueOf(typeDef.get("serverTypeName")) + varMap.get("enumTypeName")
                                 : typeMapping.getOrDefault("string", "string"));
                         varMap.put("variableValueSuffix", hasEnum ? serverEnumValueSuffix() : "");
+                        varMap.put("variableLocalType", hasEnum
+                                ? String.valueOf(varMap.get("enumTypeName"))
+                                : typeMapping.getOrDefault("string", "string"));
                         varMap.put("decided", DecidedClient.row(additionalProperties, varMap));
                         vars.add(varMap);
                     }
@@ -8354,6 +8361,19 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
         operations.put("serverTypeDefs", serverTypeDefs);
         operations.put("hasServerTypeDefs", !serverTypeDefs.isEmpty());
+    }
+
+    /**
+     * The list of values a server variable allows, as this language writes it. A variable with no
+     * enum gets the spelling of the empty list. Templates print it as {@code varEnumValuesLiteral}.
+     *
+     * @param values the declared values in document order, empty when the variable has no enum
+     * @return the complete list expression
+     */
+    protected String serverEnumValuesLiteral(List<String> values) {
+        return values.stream()
+                .map(value -> modelDescriptor().stringLiteral(value))
+                .collect(Collectors.joining(", ", "[", "]"));
     }
 
     /** What this language appends to a server variable of an enum type to read its string. */

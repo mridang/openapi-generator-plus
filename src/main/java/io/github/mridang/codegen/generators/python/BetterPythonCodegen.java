@@ -1479,4 +1479,9 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         return DocText.Escape.RST.apply(docText().singleLine(text));
     }
 
+
+    @Override
+    protected String serverEnumValueSuffix() {
+        return ".value";
+    }
 }

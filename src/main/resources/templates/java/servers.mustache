@@ -38,7 +38,7 @@ public final class Servers {
 {{#serverVariables}}                    "{{varName}}", new ServerVariable(
                             "{{#lambda.javaString}}{{{varDefault}}}{{/lambda.javaString}}",
                             {{#varDescription}}"{{#lambda.javaString}}{{#lambda.unescapeDocComment}}{{{varDescription}}}{{/lambda.unescapeDocComment}}{{/lambda.javaString}}"{{/varDescription}}{{^varDescription}}null{{/varDescription}},
-                            {{#hasEnumValues}}List.of({{#varEnumValues}}"{{#lambda.javaString}}{{{.}}}{{/lambda.javaString}}"{{^-last}}, {{/-last}}{{/varEnumValues}}){{/hasEnumValues}}{{^hasEnumValues}}List.of(){{/hasEnumValues}}){{^-last}},{{/-last}}
+                            {{{varEnumValuesLiteral}}}){{^-last}},{{/-last}}
 {{/serverVariables}}            ){{/hasVariables}}{{^hasVariables}}Map.of(){{/hasVariables}},
             {{#serverName}}"{{#lambda.javaString}}{{{serverName}}}{{/lambda.javaString}}"{{/serverName}}{{^serverName}}null{{/serverName}});
 

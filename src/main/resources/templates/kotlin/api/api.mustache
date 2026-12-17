@@ -86,12 +86,12 @@ class {{classname}} : BaseApi, {{classname}}Interface {
         /** {{{descriptionDoc}}} */
 {{/hasDescription}}
 {{#hasVariables}}
-        data class {{variantName}}({{#serverVariables}}val {{camelName}}: {{#hasEnumValues}}{{enumTypeName}}{{/hasEnumValues}}{{^hasEnumValues}}String{{/hasEnumValues}}{{^-last}}, {{/-last}}{{/serverVariables}}) : {{serverTypeName}} {
+        data class {{variantName}}({{#serverVariables}}val {{camelName}}: {{{variableLocalType}}}{{^-last}}, {{/-last}}{{/serverVariables}}) : {{serverTypeName}} {
 
             override fun getUrl(): String {
                 var url = "{{#lambda.kotlinString}}{{{url}}}{{/lambda.kotlinString}}"
 {{#serverVariables}}
-                url = url.replace("{" + "{{#lambda.kotlinString}}{{{name}}}{{/lambda.kotlinString}}" + "}", {{#hasEnumValues}}{{camelName}}.value{{/hasEnumValues}}{{^hasEnumValues}}{{camelName}}{{/hasEnumValues}})
+                url = url.replace("{" + "{{#lambda.kotlinString}}{{{name}}}{{/lambda.kotlinString}}" + "}", {{camelName}}{{variableValueSuffix}})
 {{/serverVariables}}
                 return url
             }

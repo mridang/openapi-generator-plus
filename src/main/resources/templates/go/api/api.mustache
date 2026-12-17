@@ -53,7 +53,7 @@ const (
 {{/hasDescription}}
 type {{serverTypeName}}{{variantName}} struct {
 {{#serverVariables}}
-	{{pascalName}} {{#hasEnumValues}}{{serverTypeName}}{{enumTypeName}}{{/hasEnumValues}}{{^hasEnumValues}}string{{/hasEnumValues}}
+	{{pascalName}} {{{variableType}}}
 {{/serverVariables}}
 }
 
