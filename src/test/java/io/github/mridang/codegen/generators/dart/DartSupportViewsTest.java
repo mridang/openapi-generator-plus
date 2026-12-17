@@ -210,7 +210,7 @@ class DartSupportViewsTest {
     assertThat((List<?>) data.get("dartFirstClientGroups")).hasSize(1);
     assertThat(data)
         .containsEntry("dartTokenPrefix", "PETS")
-        .containsEntry("dartFirstSchemes", List.of(true))
+        .containsEntry("dartFirstSchemes", List.of(Map.of("paramName", "key")))
         .containsEntry("dartSchemeNotes", List.of(Map.of("names", List.of(
             Map.of("paramName", "key", "continues", List.of(true)),
             Map.of("paramName", "token", "continues", List.of())))));

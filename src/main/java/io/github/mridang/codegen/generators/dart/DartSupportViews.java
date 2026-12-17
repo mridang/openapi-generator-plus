@@ -251,7 +251,7 @@ public final class DartSupportViews {
                     "continues", OptionalBlock.when(i < schemes.size() - 1)));
         }
         data.put("dartSchemeNotes", names.isEmpty() ? List.of() : List.of(Map.of("names", names)));
-        data.put("dartFirstSchemes", OptionalBlock.when(!schemes.isEmpty()));
+        data.put("dartFirstSchemes", schemes.isEmpty() ? List.of() : List.of(schemes.get(0)));
         data.put("dartTokenPrefix", text(data.get("packageName")).toUpperCase(Locale.ROOT));
     }
 
