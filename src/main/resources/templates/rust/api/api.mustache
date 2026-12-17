@@ -383,7 +383,7 @@ impl {{classname}} {
     ) -> Result<ApiResult<{{#vendorExtensions.decided.opReturns}}{{{.}}}{{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}(){{/vendorExtensions.decided.opReturns}}>, crate::Error> {
         /* The shared implementation below checks a chosen Content-Type and
          * otherwise sends the default. The default request content-type,
-         * {{#lambda.blockComment}}{{{vendorExtensions.op.effectiveConsumes}}}{{/lambda.blockComment}}, is the default
+         * {{{vendorExtensions.op.effectiveConsumesComment}}}, is the default
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
          * when the caller passes no `request_content_type`. */
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
@@ -1163,7 +1163,7 @@ impl {{classname}} {
          * parameter is `Option<BodySource>`; when present the body is sent as it
          * is read, UNCHANGED and never buffered — no JSON / base64 / byte-array
          * re-encoding — so the declared Content-Type
-         * ({{#lambda.blockComment}}{{{vendorExtensions.op.effectiveConsumes}}}{{/lambda.blockComment}}) carries the exact octets. When `None`
+         * ({{{vendorExtensions.op.effectiveConsumesComment}}}) carries the exact octets. When `None`
          * we send no body and invoke_api drops the Content-Type. */
         let request_source: Option<BodySource> = {{paramName}};
         let request_body: Option<Vec<u8>> = None;
@@ -1176,7 +1176,7 @@ impl {{classname}} {
          * emit a byte array like `[255,216,...]` and base64 would re-encode it,
          * either of which corrupts the payload. It goes straight to invoke_api
          * with the declared Content-Type
-         * ({{#lambda.blockComment}}{{{vendorExtensions.op.effectiveConsumes}}}{{/lambda.blockComment}}) preserved. */
+         * ({{{vendorExtensions.op.effectiveConsumesComment}}}) preserved. */
         let request_source: Option<BodySource> = Some({{paramName}});
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;

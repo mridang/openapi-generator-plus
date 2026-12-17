@@ -31,6 +31,52 @@ public final class DecidedClient {
     return new DecidedClient(data);
   }
 
+  private java.util.function.UnaryOperator<String> headerComment = java.util.function.UnaryOperator.identity();
+  private java.util.function.UnaryOperator<String> moduleDoc = java.util.function.UnaryOperator.identity();
+  private java.util.function.BinaryOperator<String> manifest = (description, fallback) -> description;
+
+  /**
+   * Gives the view the way the language writes the text of the document that describes the client.
+   *
+   * @param headerComment how text is written in the comment at the head of a file
+   * @param moduleDoc how text is written in the documentation of the root module
+   * @param manifest how the description (first argument, empty when the document has none) or the
+   *     application name (second argument) becomes the description in the package manifest
+   * @return this view
+   */
+  public DecidedClient withSpelling(java.util.function.UnaryOperator<String> headerComment,
+      java.util.function.UnaryOperator<String> moduleDoc, java.util.function.BinaryOperator<String> manifest) {
+    this.headerComment = headerComment;
+    this.moduleDoc = moduleDoc;
+    this.manifest = manifest;
+    return this;
+  }
+
+  private String text(String key) {
+    final Object value = data.get(key);
+    return value == null ? "" : value.toString();
+  }
+
+  /** The name of the application as the comment at the head of a file prints it. */
+  public String clientAppNameComment() {
+    return headerComment.apply(text("appName"));
+  }
+
+  /** The description of the application as the comment at the head of a file prints it. */
+  public String clientDescriptionComment() {
+    return headerComment.apply(text("appDescriptionProse"));
+  }
+
+  /** The description of the application as the documentation of the root module prints it. */
+  public String clientDescriptionModuleDoc() {
+    return moduleDoc.apply(text("appDescriptionProse"));
+  }
+
+  /** The description of the application as the package manifest prints it. */
+  public String clientManifestDescription() {
+    return manifest.apply(text("appDescription"), text("appName"));
+  }
+
   /** The decided value of {@code clientSchemes}. */
   @Nullable
   public Object clientClientSchemes() {

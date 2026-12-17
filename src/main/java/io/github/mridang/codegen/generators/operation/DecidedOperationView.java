@@ -24,6 +24,7 @@ public final class DecidedOperationView {
     private UnaryOperator<String> signatureType = UnaryOperator.identity();
     private UnaryOperator<String> docProse = UnaryOperator.identity();
     private UnaryOperator<String> docBlock = UnaryOperator.identity();
+    private UnaryOperator<String> urlTemplate = UnaryOperator.identity();
 
     /**
      * Creates the view.
@@ -180,6 +181,22 @@ public final class DecidedOperationView {
     public DecidedOperationView withDocSpelling(UnaryOperator<String> prose, UnaryOperator<String> block) {
         this.docProse = prose;
         this.docBlock = block;
+        return this;
+    }
+
+    /** The path template of the operation as a literal of the language. */
+    public String opUrlTemplate() {
+        return urlTemplate.apply(operation.path == null ? "" : operation.path);
+    }
+
+    /**
+     * Gives the view the way the language writes the path template.
+     *
+     * @param urlTemplate how a path template becomes a literal
+     * @return this view
+     */
+    public DecidedOperationView withCodeSpelling(UnaryOperator<String> urlTemplate) {
+        this.urlTemplate = urlTemplate;
         return this;
     }
 

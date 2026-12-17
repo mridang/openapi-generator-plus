@@ -234,6 +234,20 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
+    protected String urlTemplateText(String path) {
+        return chunkKotlinString(escapeKotlinString(path));
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String manifestDescriptionText(String description, String appName) {
+        return chunkKotlinString(description.isEmpty()
+                ? "Generated API client for " + appName
+                : description.replace("$", "\\$"));
+    }
+
+    /** {@inheritDoc} */
+    @Override
     protected String docProseText(String text) {
         return docText().comment(text);
     }
@@ -264,14 +278,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                 .put(
                         "kotlinString",
                         (fragment, writer) ->
-                                writer.write(escapeKotlinString(fragment.execute())))
-                .put(
-                        "kotlinDollar",
-                        (fragment, writer) ->
-                                writer.write(fragment.execute().replace("$", "\\$")))
-                .put(
-                        "kotlinChunked",
-                        (fragment, writer) -> writer.write(chunkKotlinString(fragment.execute())));
+                                writer.write(escapeKotlinString(fragment.execute())));
     }
 
     /** {@inheritDoc} */

@@ -1072,8 +1072,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             objs.put("exampleOperationApi", exampleApi);
             objs.put("exampleOperationGroup", exampleGroup);
         }
-        objs.put("decided", DecidedClient.of(objs));
-        objs.put("decidedClient", DecidedClient.of(objs));
+        objs.put("decided", clientView(objs));
+        objs.put("decidedClient", clientView(objs));
         DecidedViews.schemes(objs);
         return super.postProcessSupportingFileData(objs);
     }
@@ -1236,8 +1236,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         new MultipleSuccessResponsesRule().apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
         detectSecuritySchemes(openAPI);
         final List<Map<String, Object>> sharedClientSchemes = securityRequirements.schemeCredentials(openAPI);
-        additionalProperties.put("decided", DecidedClient.of(additionalProperties));
-        additionalProperties.put("decidedClient", DecidedClient.of(additionalProperties));
+        additionalProperties.put("decided", clientView(additionalProperties));
+        additionalProperties.put("decidedClient", clientView(additionalProperties));
         additionalProperties.put("clientSchemes", sharedClientSchemes);
         additionalProperties.put("hasClientSchemes", !sharedClientSchemes.isEmpty());
         final List<Map<String, Object>> sharedSchemeDescriptions = securityRequirements.schemeDescriptions(openAPI);
@@ -6118,6 +6118,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final String effectiveConsumes = effectiveRequestMediaType(op.consumes);
         final String effectiveProduces = effectiveMediaType(op.produces);
         d.put("effectiveConsumes", effectiveConsumes);
+        d.put("effectiveConsumesComment", blockCommentText(effectiveConsumes == null ? "" : effectiveConsumes));
         d.put("effectiveProduces", effectiveProduces);
         // H3 — true when the operation declares more than one request Content-Type
         // (e.g. setPetAvatar: image/jpeg, image/png, application/json) or a media
@@ -6296,7 +6297,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         propagateOpDecoratorToParams(op, d);
         op.vendorExtensions.put("decided", new DecidedOperationView(op, d::get)
                 .withSignatureType(this::signatureTypeSpelling)
-                .withDocSpelling(this::docProseText, this::docBlockText));
+                .withDocSpelling(this::docProseText, this::docBlockText)
+                .withCodeSpelling(this::urlTemplateText));
         attachDocViews(op);
         op.vendorExtensions.put("decidedCall", DecidedCall.of(op, d));
     }
@@ -6332,6 +6334,92 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected String docLineText(String text) {
         return text;
+    }
+
+    private DecidedClient clientView(Map<String, Object> data) {
+        return DecidedClient.of(data).withSpelling(this::headerCommentText, this::moduleDocText,
+                this::manifestDescriptionText);
+    }
+
+    /**
+     * How the language writes text of the document in the comment at the head of every file.
+     *
+     * @param text the text
+     * @return the text as it is printed
+     */
+    protected String headerCommentText(String text) {
+        return docText().comment(text, "// ");
+    }
+
+    /**
+     * How the language writes text of the document in the documentation of its root module.
+     *
+     * @param text the text
+     * @return the text as it is printed
+     */
+    protected String moduleDocText(String text) {
+        return text;
+    }
+
+    /**
+     * How the language writes the description of the package in its manifest.
+     *
+     * @param description the description of the document, empty when it has none
+     * @param appName the name of the application
+     * @return the description as it is printed
+     */
+    protected String manifestDescriptionText(String description, String appName) {
+        return description;
+    }
+
+    /**
+     * How the language writes the path template of an operation as a literal.
+     *
+     * @param path the path template
+     * @return the literal as it is printed
+     */
+    protected String urlTemplateText(String path) {
+        return path;
+    }
+
+    /**
+     * How the language writes text inside a block comment.
+     *
+     * @param text the text
+     * @return the text as it is printed
+     */
+    protected String blockCommentText(String text) {
+        return text;
+    }
+
+    /**
+     * An identifier without the mark that lets it be a keyword.
+     *
+     * @param name the identifier
+     * @return the identifier without the mark
+     */
+    protected String bareIdentifier(String name) {
+        return name;
+    }
+
+    /**
+     * How the language writes the default of a field that may be absent.
+     *
+     * @param value the default as an expression
+     * @return the default of the optional field
+     */
+    protected String optionalDefaultText(String value) {
+        return value;
+    }
+
+    /**
+     * How the language writes the literal of an enum member inside a runtime type name.
+     *
+     * @param literal the literal
+     * @return the token
+     */
+    protected String enumWireToken(String literal) {
+        return literal;
     }
 
     private void attachDocViews(CodegenOperation op) {
@@ -9836,6 +9924,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 }
                 model.vendorExtensions.put("decided", view);
                 view.spellDocs(this::docLineText);
+                view.spellNames(this::bareIdentifier, this::optionalDefaultText, this::enumWireToken);
                 if (model.externalDocumentation != null && model.externalDocumentation.getDescription() != null) {
                     model.vendorExtensions.put(
                             "externalDocText", docProseText(model.externalDocumentation.getDescription()));

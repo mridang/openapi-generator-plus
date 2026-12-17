@@ -879,6 +879,26 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
+    protected String headerCommentText(String text) {
+        return toLineComment(text);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String enumWireToken(String literal) {
+        return toEnumWireToken(literal);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String manifestDescriptionText(String description, String appName) {
+        return description.isEmpty()
+                ? String.valueOf(additionalProperties.get("appNameBase")) + " Elixir SDK"
+                : io.github.mridang.codegen.generators.model.DocText.Unescape.DOUBLE_QUOTED.apply(description).replace("\\#{", "#{");
+    }
+
+    /** {@inheritDoc} */
+    @Override
     protected String docProseText(String text) {
         return io.github.mridang.codegen.generators.model.DocText.heredoc(text);
     }
@@ -899,19 +919,9 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
     protected ImmutableMap.Builder<String, Mustache.Lambda> addMustacheLambdas() {
         return super.addMustacheLambdas()
                 .put(
-                        "elixirComment",
-                        (fragment, writer) -> writer.write(toLineComment(fragment.execute())))
-                .put(
-                        "elixirRawText",
-                        (fragment, writer) ->
-                                writer.write(fragment.execute().replace("\\#{", "#{")))
-                .put(
                         "elixirString",
                         (fragment, writer) ->
-                                writer.write(toStringLiteralBody(fragment.execute())))
-                .put(
-                        "elixirEnumWire",
-                        (fragment, writer) -> writer.write(toEnumWireToken(fragment.execute())));
+                                writer.write(toStringLiteralBody(fragment.execute())));
     }
 
     /**

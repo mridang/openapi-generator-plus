@@ -344,9 +344,6 @@ dart/union_variant_values.mustache	lambda:pascalcase	4
 dart/union_variant_values.mustache	section:bytes	1
 dart/union_variant_values.mustache	section:list	1
 dart/union_variant_values.mustache	section:map	2
-elixir/api_info.mustache	lambda:elixirComment	1
-elixir/mix_exs.mustache	lambda:elixirRawText	1
-elixir/models/model.mustache	lambda:elixirEnumWire	1
 go/api/api.mustache	section:defaultValue	1
 go/api/api.mustache	section:enumValues	1
 go/api/api.mustache	section:goIdentPart	1
@@ -611,10 +608,6 @@ java/test/ObjectSerializerTest.mustache	section:roundTripSchemaChunks	1
 java/test/SchemeAuthenticatorTest.mustache	section:hasBearerAuth	10
 java/test/SchemeAuthenticatorTest.mustache	section:oauth2MetadataUrlSchemes	1
 java/usage_statements.mustache	section:returnType	2
-kotlin/api/api.mustache	lambda:kotlinChunked	2
-kotlin/api_info.mustache	lambda:slashComment	2
-kotlin/build_gradle.mustache	lambda:kotlinChunked	1
-kotlin/build_gradle.mustache	lambda:kotlinDollar	1
 node/api/apis.mustache	lambda:tsComment	35
 node/api/apis.mustache	section:allowableValues	1
 node/api/apis.mustache	section:brandImports	1
@@ -1282,11 +1275,3 @@ ruby/test/scheme_authenticator_test.mustache	section:credentials	1
 ruby/test/scheme_authenticator_test.mustache	section:metadataUrlTest	1
 ruby/test/scheme_authenticator_test.mustache	section:schemeEnvironmentEntries	2
 ruby/usage_statements.mustache	section:returnType	2
-rust/api/api.mustache	lambda:blockComment	3
-rust/api_info.mustache	lambda:blockComment	2
-rust/lib.mustache	lambda:docCommentInner	1
-rust/model_field_serde.mustache	lambda:unraw	1
-rust/models/model.mustache	lambda:optionDefault	4
-rust/models/model.mustache	lambda:snakecase	4
-rust/models/model.mustache	lambda:unraw	4
-swift/api_info.mustache	lambda:slashComment	2

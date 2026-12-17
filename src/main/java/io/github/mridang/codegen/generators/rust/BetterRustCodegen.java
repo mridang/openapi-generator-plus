@@ -714,6 +714,36 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
 
     /** {@inheritDoc} */
     @Override
+    protected String headerCommentText(String text) {
+        return escapeBlockComment(io.github.mridang.codegen.generators.model.DocText.Unescape.DOUBLE_QUOTED.apply(text));
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String moduleDocText(String text) {
+        return docText().comment(text, "//! ");
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String blockCommentText(String text) {
+        return escapeBlockComment(text);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String bareIdentifier(String name) {
+        return name.startsWith("r#") ? name.substring(2) : name;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String optionalDefaultText(String value) {
+        return optionDefault(value);
+    }
+
+    /** {@inheritDoc} */
+    @Override
     protected String docProseText(String text) {
         return io.github.mridang.codegen.generators.model.DocText.Escape.RUSTDOC.apply(io.github.mridang.codegen.generators.model.DocText.Unescape.DOUBLE_QUOTED.apply(text));
     }
@@ -740,24 +770,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
     @Override
     protected ImmutableMap.Builder<String, Mustache.Lambda> addMustacheLambdas() {
         return super.addMustacheLambdas()
-                // A name without its raw-identifier prefix, for the names built from it (with_type).
-                .put(
-                        "unraw",
-                        (fragment, writer) -> {
-                            final String name = fragment.execute();
-                            writer.write(name.startsWith("r#") ? name.substring(2) : name);
-                        })
-                // An optional field's default is already an Option: a null default is None, not Some(None).
-                .put(
-                        "optionDefault",
-                        (fragment, writer) -> writer.write(optionDefault(fragment.execute())))
-                .put(
-                        "docCommentInner",
-                        (fragment, writer) ->
-                                writer.write(docText().comment(fragment.execute(), "//! ")))
-                .put(
-                        "blockComment",
-                        (fragment, writer) -> writer.write(escapeBlockComment(fragment.execute())))
                 .put(
                         "rustString",
                         (fragment, writer) ->

@@ -695,7 +695,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
   def openapi_types do
     %{
   {{#structFields}}
-      {{name}}: "{{#inlineEnum}}{{{runtimeOpen}}}Enum<{{#members}}{{name}}={{#lambda.elixirEnumWire}}{{{literal}}}{{/lambda.elixirEnumWire}}{{^-last}},{{/-last}}{{/members}}>{{{runtimeClose}}}{{/inlineEnum}}{{^inlineEnum}}{{{runtimeType}}}{{/inlineEnum}}"{{^-last}},{{/-last}}
+      {{name}}: "{{#inlineEnum}}{{{runtimeOpen}}}Enum<{{#members}}{{name}}={{{memberWireToken}}}{{^-last}},{{/-last}}{{/members}}>{{{runtimeClose}}}{{/inlineEnum}}{{^inlineEnum}}{{{runtimeType}}}{{/inlineEnum}}"{{^-last}},{{/-last}}
   {{/structFields}}
     }
   end
