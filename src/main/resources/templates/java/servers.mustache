@@ -25,28 +25,28 @@ import java.util.Map;
  */
 public final class Servers {
 
-{{#decided.clientServerConfigs}}
+{{#javaFiles.servers}}
     /**
-     * Server {{serverIndex}}: {@code {{{serverUrl}}}}{{#serverDescription}}
+     * Server {{serverIndex}}: {@code {{{serverUrl}}}}{{#docs}}
      *
-     * <p>{{{serverDescriptionDoc}}}{{/serverDescription}}
+     * <p>{{{.}}}{{/docs}}
      */
     public static final ServerConfiguration SERVER_{{serverIndex}} = new ServerConfiguration(
-            "{{#lambda.javaString}}{{{serverUrl}}}{{/lambda.javaString}}",
-            {{#serverDescription}}"{{#lambda.javaString}}{{#lambda.unescapeDocComment}}{{{serverDescription}}}{{/lambda.unescapeDocComment}}{{/lambda.javaString}}"{{/serverDescription}}{{^serverDescription}}null{{/serverDescription}},
-            {{#hasVariables}}Map.of(
-{{#serverVariables}}                    "{{varName}}", new ServerVariable(
-                            "{{#lambda.javaString}}{{{varDefault}}}{{/lambda.javaString}}",
-                            {{#varDescription}}"{{#lambda.javaString}}{{#lambda.unescapeDocComment}}{{{varDescription}}}{{/lambda.unescapeDocComment}}{{/lambda.javaString}}"{{/varDescription}}{{^varDescription}}null{{/varDescription}},
-                            {{{varEnumValuesLiteral}}}){{^-last}},{{/-last}}
-{{/serverVariables}}            ){{/hasVariables}}{{^hasVariables}}Map.of(){{/hasVariables}},
-            {{#serverName}}"{{#lambda.javaString}}{{{serverName}}}{{/lambda.javaString}}"{{/serverName}}{{^serverName}}null{{/serverName}});
+            "{{{urlLiteral}}}",
+            {{#described}}"{{{.}}}"{{/described}}{{#undescribed}}null{{/undescribed}},
+            {{#withVariables}}Map.of(
+{{#variables}}                    "{{varName}}", new ServerVariable(
+                            "{{{defaultLiteral}}}",
+                            {{#described}}"{{{.}}}"{{/described}}{{#undescribed}}null{{/undescribed}},
+                            {{{varEnumValuesLiteral}}}){{end}}
+{{/variables}}            ){{/withVariables}}{{#withoutVariables}}Map.of(){{/withoutVariables}},
+            {{#named}}"{{{.}}}"{{/named}}{{#unnamed}}null{{/unnamed}});
 
-{{/decided.clientServerConfigs}}
+{{/javaFiles.servers}}
     /** All server configurations in declaration order. */
     public static final List<ServerConfiguration> ALL = List.of(
-{{#decided.clientServerConfigs}}            SERVER_{{serverIndex}}{{^-last}},{{/-last}}
-{{/decided.clientServerConfigs}}    );
+{{#javaFiles.servers}}            SERVER_{{serverIndex}}{{end}}
+{{/javaFiles.servers}}    );
 
     /**
      * The server the specification gives the name {@code name} (OpenAPI 3.2 {@code name}).

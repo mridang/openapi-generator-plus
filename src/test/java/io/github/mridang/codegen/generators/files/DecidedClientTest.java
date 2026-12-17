@@ -74,6 +74,22 @@ class DecidedClientTest {
   }
 
   @Test
+  void aLineOfTheFileHeaderIsPrintedOnlyWhenItsValueIsThere() {
+    data.put(DecidedClient.Spelling.KEY, new DecidedClient.Spelling(text -> "# " + text, text -> text,
+        (description, name) -> name, text -> text));
+    data.put("docText", new DocText(JavaModelDescriptor.DESCRIPTOR));
+    assertEquals(List.of(), client.clientAppNameComments());
+    assertEquals(List.of(), client.clientDescriptionComments());
+    assertEquals(List.of(), client.clientVersionComments());
+    data.put("appName", "Store");
+    data.put("appDescriptionProse", "Sells pets.");
+    data.put("version", "1.2.3");
+    assertEquals(List.of("# Store"), client.clientAppNameComments());
+    assertEquals(List.of("# Sells pets."), client.clientDescriptionComments());
+    assertEquals(List.of("1.2.3"), client.clientVersionComments());
+  }
+
+  @Test
   void aTemplateSeesWhatIsDecidedAfterTheViewWasBuilt() {
     data.put("decided", client);
     data.put("hasDigestAuth", true);

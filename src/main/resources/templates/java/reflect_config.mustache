@@ -1,5 +1,5 @@
 [
-{{#models}}{{#model}}  {
+{{#javaFiles.reflected}}  {
     "name": "{{invokerPackage}}.models.{{classname}}",
     "allDeclaredConstructors": true,
     "allDeclaredFields": true,
@@ -7,13 +7,12 @@
     "allPublicConstructors": true,
     "allPublicFields": true,
     "allPublicMethods": true
-  }{{#vendorExtensions.decided.declaredEnumNames}},
+  }{{#enums}},
   {
     "name": "{{invokerPackage}}.models.{{classname}}${{{.}}}",
     "allDeclaredFields": true,
     "allDeclaredMethods": true,
     "allPublicFields": true,
     "allPublicMethods": true
-  }{{/vendorExtensions.decided.declaredEnumNames}}{{/model}}{{^-last}},
-{{/-last}}{{/models}}
+  }{{/enums}}{{end}}{{/javaFiles.reflected}}
 ]

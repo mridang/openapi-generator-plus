@@ -1,0 +1,338 @@
+package io.github.mridang.codegen.generators.java;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
+import io.github.mridang.codegen.generators.model.DocText;
+import io.github.mridang.codegen.generators.operation.DecidedCall;
+import io.github.mridang.codegen.generators.operation.DecidedOperationView;
+import io.swagger.v3.oas.models.ExternalDocumentation;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+import org.openapitools.codegen.CodegenOperation;
+import org.openapitools.codegen.CodegenParameter;
+import org.openapitools.codegen.CodegenServer;
+
+class JavaOperationViewTest {
+
+    private static final List<Boolean> YES = List.of(true);
+    private static final List<Boolean> NO = List.of();
+
+    private final CodegenOperation operation = new CodegenOperation();
+    private final Map<String, Object> decorators = new HashMap<>();
+    private final JavaOperationView view;
+
+    JavaOperationViewTest() {
+        operation.vendorExtensions.put("op", decorators);
+        operation.vendorExtensions.put("decidedCall", DecidedCall.of(operation, decorators));
+        operation.vendorExtensions.put("decided", new DecidedOperationView(operation, decorators::get));
+        view = new JavaOperationView(operation, new DocText(JavaModelDescriptor.DESCRIPTOR), "");
+    }
+
+    @Test
+    void theViewIsAttachedToTheOperationAndItsServers() {
+        final CodegenServer server = new CodegenServer();
+        operation.servers = List.of(server);
+        JavaOperationView.attach(operation, new DocText(JavaModelDescriptor.DESCRIPTOR), "");
+        assertEquals(operation.vendorExtensions.get("javaOp"), server.vendorExtensions.get("javaOp"));
+    }
+
+    @Test
+    void notesArePrintedWhenThereAreAny() {
+        assertEquals(List.of(), view.notes());
+        operation.notes = "Read me";
+        assertEquals(List.of("Read me"), view.notes());
+    }
+
+    @Test
+    void responseSummariesAreAListEvenWhenNoneWereDecided() {
+        assertEquals(List.of(), view.responseSummaryDocs());
+        decorators.put("responseSummaries", List.of("200: ok"));
+        assertEquals(List.of("200: ok"), view.responseSummaryDocs());
+    }
+
+    @Test
+    void scopesAreNotedWhenTheOperationSummarisesThem() {
+        assertEquals(NO, view.scopeNotes());
+        decorators.put("hasScopeSummary", true);
+        assertEquals(YES, view.scopeNotes());
+    }
+
+    @Test
+    void exactlyOneOfReturningAndReturningNothingIsPrinted() {
+        assertEquals(NO, view.returning());
+        assertEquals(YES, view.returningNothing());
+        operation.returnType = "Pet";
+        assertEquals(YES, view.returning());
+        assertEquals(NO, view.returningNothing());
+    }
+
+    @Test
+    void deprecationIsPrintedForADeprecatedOperation() {
+        assertEquals(NO, view.deprecated());
+        operation.isDeprecated = true;
+        assertEquals(YES, view.deprecated());
+    }
+
+    @Test
+    void externalDocumentationIsEscapedAndOptional() {
+        assertEquals(List.of(), view.externalDocumentation());
+        operation.externalDocs = new ExternalDocumentation().url("https://example.com").description("More");
+        assertEquals(List.of(Map.of("url", "https://example.com", "commentText", "More")),
+                view.externalDocumentation());
+    }
+
+    @Test
+    void onlyTheFirstServerIsLoopedOver() {
+        assertEquals(List.of(), view.firstServers());
+        final CodegenServer first = new CodegenServer();
+        operation.servers = List.of(first, new CodegenServer());
+        assertEquals(List.of(first), view.firstServers());
+    }
+
+    @Test
+    void declaredOptionsWinOverSettingsOnlyOptions() {
+        assertEquals(NO, view.declaredOptions());
+        assertEquals(NO, view.settingsOptions());
+        decorators.put("optionsForEveryOperation", true);
+        assertEquals(YES, view.settingsOptions());
+        operation.headerParams = List.of(new CodegenParameter());
+        assertEquals(YES, view.declaredOptions());
+        assertEquals(NO, view.settingsOptions());
+    }
+
+    @Test
+    void theFirstExampleOpensTheParagraph() {
+        decorators.put("operationExamples",
+                List.of(Map.of("heading", "A", "hasDescription", true), Map.of("heading", "B")));
+        final Map<?, ?> first = (Map<?, ?>) view.examples().get(0);
+        final Map<?, ?> second = (Map<?, ?>) view.examples().get(1);
+        assertEquals(YES, first.get("openingExamples"));
+        assertEquals(NO, first.get("followingExamples"));
+        assertEquals(YES, first.get("exampleDescriptions"));
+        assertEquals(NO, second.get("openingExamples"));
+        assertEquals(YES, second.get("followingExamples"));
+        assertEquals(NO, second.get("exampleDescriptions"));
+    }
+
+    @Test
+    void theFirstExtensionOpensTheParagraph() {
+        decorators.put("exposedExtensions",
+                List.of(Map.of("name", "x-a", "value", "1"), Map.of("name", "x-b", "value", "2")));
+        assertEquals(YES, ((Map<?, ?>) view.extensions().get(0)).get("openingExtensions"));
+        assertEquals(YES, ((Map<?, ?>) view.extensions().get(1)).get("followingExtensions"));
+        assertEquals("x-b", ((Map<?, ?>) view.extensions().get(1)).get("name"));
+    }
+
+    @Test
+    void aDocumentedParameterCarriesItsDeprecationMark() {
+        final CodegenParameter id = new CodegenParameter();
+        id.paramName = "id";
+        id.isDeprecated = true;
+        operation.pathParams = List.of(id);
+        final JavaOperationView.DocumentedParameter doc = view.pathParameterDocs().get(0);
+        assertEquals("id", doc.get("paramName"));
+        assertEquals(id.vendorExtensions, doc.get("vendorExtensions"));
+        assertEquals(YES, doc.get("deprecatedMarks"));
+        assertNull(doc.get("unknown"));
+        assertEquals(List.of(), view.bodyParameterDocs());
+        operation.bodyParam = new CodegenParameter();
+        assertEquals(NO, view.bodyParameterDocs().get(0).get("deprecatedMarks"));
+    }
+
+    @Test
+    void argumentsCarryTheSeparatorBeforeThem() {
+        decorators.put("signatureArgs", List.of(Map.of("paramName", "id"), Map.of("paramName", "server", "isServer", true)));
+        final List<JavaOperationView.Led> signature = view.signature();
+        assertEquals("", signature.get(0).get("lead"));
+        assertEquals(", ", signature.get(1).get("lead"));
+        assertEquals("server", signature.get(1).get("paramName"));
+        assertEquals(YES, signature.get(1).get("serverQualifiers"));
+        assertEquals(NO, signature.get(1).get("optionsArguments"));
+        assertEquals(List.of(), view.signatureNoServer());
+        assertEquals(List.of(), view.signatureNoServerNoOptions());
+        assertEquals(List.of(), view.nullServerArguments());
+    }
+
+    @Test
+    void mediaTypesCarryTheSeparatorBeforeThem() {
+        operation.produces = List.of(Map.of("mediaType", "a/b"), Map.of("mediaType", "c/d"));
+        assertEquals(", ", view.responseTypes().get(1).get("lead"));
+        assertEquals(List.of(), view.requestTypes());
+    }
+
+    @Test
+    void schemeIdsArePreparedAsStringLiteralText() {
+        decorators.put("securitySchemeOrder", List.of(Map.of("schemeId", "a\"b")));
+        assertEquals(List.of(Map.of("lead", "", "schemeId", "a\\\"b")), view.schemeOrder());
+        decorators.put("securityAlternatives", List.of(Map.of("schemeIds", List.of(Map.of("schemeId", "k")))));
+        assertEquals(List.of(Map.of("lead", "", "alternativeSchemes", List.of(Map.of("lead", "", "schemeId", "k")))),
+                view.securityAlternatives());
+        decorators.put("mediaRangePrefixes", List.of(Map.of("prefix", "image/"), Map.of("prefix", "text/")));
+        assertEquals(", ", view.mediaRangePrefixes().get(1).get("lead"));
+    }
+
+    @Test
+    void literalsOfTheOperationAreEscaped() {
+        operation.path = "/a\"b";
+        operation.operationIdOriginal = "get\\it";
+        assertEquals("/a\\\"b", view.pathLiteral());
+        assertEquals("get\\\\it", view.specOperationIdLiteral());
+    }
+
+    @Test
+    void theAuthenticationCaseIsExactlyOne() {
+        assertEquals(YES, view.defaultAuth());
+        decorators.put("hasSecuritySchemes", true);
+        assertEquals(YES, view.schemeAuth());
+        assertEquals(NO, view.defaultAuth());
+        decorators.put("hasAllOfGroup", true);
+        assertEquals(YES, view.requirementAuth());
+        assertEquals(NO, view.schemeAuth());
+        decorators.put("securityNone", true);
+        assertEquals(YES, view.anonymousAuth());
+        assertEquals(NO, view.requirementAuth());
+    }
+
+    @Test
+    void theBodyArgumentIsTheFormTheParameterOrNothing() {
+        assertEquals(YES, view.noBody());
+        operation.bodyParam = new CodegenParameter();
+        assertEquals(List.of(operation.bodyParam), view.directBody());
+        operation.formParams = List.of(new CodegenParameter());
+        assertEquals(YES, view.formBody());
+        assertEquals(List.of(), view.directBody());
+        assertEquals(NO, view.noBody());
+    }
+
+    @Test
+    void theContentTypeIsFixedUnlessTheCallerChooses() {
+        assertEquals(YES, view.fixedContentType());
+        assertEquals(NO, view.selectableContentType());
+        assertEquals(NO, view.exactContentTypeCheck());
+        operation.vendorExtensions.put("hasMultipleConsumes", true);
+        assertEquals(YES, view.selectableContentType());
+        assertEquals(YES, view.exactContentTypeCheck());
+        decorators.put("hasMediaRangeConsumes", true);
+        assertEquals(YES, view.mediaRangeCheck());
+        assertEquals(NO, view.exactContentTypeCheck());
+    }
+
+    @Test
+    void streamCasesComeInComplementaryPairs() {
+        assertEquals(YES, view.ordinary());
+        assertEquals(YES, view.streamUntyped());
+        assertEquals(YES, view.jsonLines());
+        assertEquals(YES, view.decoded());
+        decorators.put("streamOnly", true);
+        decorators.put("streamTyped", true);
+        decorators.put("streamsSse", true);
+        decorators.put("streamsBinary", true);
+        assertEquals(YES, view.streamOnly());
+        assertEquals(YES, view.streamTyped());
+        assertEquals(YES, view.serverSentEvents());
+        assertEquals(YES, view.binary());
+        assertEquals(NO, view.ordinary());
+        assertEquals(NO, view.decoded());
+    }
+
+    @Test
+    void theTerminatorIsPrintedWhenConfigured() {
+        assertEquals(YES, view.noTerminator());
+        assertEquals(List.of(), view.terminators());
+        final JavaOperationView configured =
+                new JavaOperationView(operation, new DocText(JavaModelDescriptor.DESCRIPTOR), "[DONE]");
+        assertEquals(List.of("[DONE]"), configured.terminators());
+        assertEquals(NO, configured.noTerminator());
+    }
+
+    @Test
+    void theResultTypeIsKeptOnlyForADecodedValue() {
+        assertEquals(NO, view.resultTypeReferences());
+        assertEquals(YES, view.decodedNothing());
+        operation.returnType = "Pet";
+        assertEquals(YES, view.resultTypeReferences());
+        assertEquals(YES, view.decodedValue());
+        assertEquals(NO, view.decodedNothing());
+    }
+
+    @Test
+    void settingsAndOptionsCases() {
+        assertEquals(YES, view.noSettings());
+        assertEquals(NO, view.rawQueryReset());
+        decorators.put("optionsParamRequired", true);
+        assertEquals(YES, view.settings());
+        assertEquals(YES, view.mandatoryOptions());
+        assertEquals(YES, view.rawQueryReset());
+        decorators.put("optionsArgOptional", true);
+        assertEquals(YES, view.optionalOptions());
+        assertEquals(NO, view.mandatoryOptions());
+    }
+
+    @Test
+    void theBodylessOverloadFollowsTheDecision() {
+        assertEquals(NO, view.optionalBodyOnly());
+        operation.vendorExtensions.put("hasOptionalBodyOnly", true);
+        assertEquals(YES, view.optionalBodyOnly());
+    }
+
+    @Test
+    void errorFactoriesAreSeparatedByTheirTrail() {
+        assertEquals(YES, view.untypedErrors());
+        assertEquals(NO, view.typedErrors());
+        decorators.put("hasErrorSchemaResponses", true);
+        decorators.put("errorSchemaResponses", List.of(Map.of("status", "400"), Map.of("status", "404", "isLast", true)));
+        assertEquals(YES, view.typedErrors());
+        assertEquals(",", view.errorFactories().get(0).get("trail"));
+        assertEquals("", view.errorFactories().get(1).get("trail"));
+    }
+
+    @Test
+    void successResponsesAreSortedIntoBranches() {
+        final Map<String, Object> range = Map.of("isRange", true);
+        final Map<String, Object> status = Map.of("statusCode", "201");
+        final Map<String, Object> last = Map.of("isLast", true);
+        decorators.put("successResponses", List.of(range, status, last));
+        assertEquals(List.of(Map.of("rangeBranch", List.of(range)), Map.of("statusBranch", List.of(status)),
+                Map.of("lastBranch", List.of(last))), view.successBranches());
+        assertEquals(YES, view.noStatusDecoder());
+        decorators.put("hasMultiple2xx", true);
+        assertEquals(YES, view.multipleSuccesses());
+        assertEquals(YES, view.statusDecoder());
+    }
+
+    @Test
+    void pagingCasesFollowTheDecidedPagination() {
+        assertEquals(NO, view.paged());
+        assertEquals(YES, view.plainInfoMethod());
+        decorators.put("hasPagesMethod", true);
+        assertEquals(YES, view.paged());
+        decorators.put("pagination", Map.of("isToken", true));
+        assertEquals(YES, view.tokenPaging());
+        decorators.put("pagination", Map.of("isId", true));
+        assertEquals(YES, view.idPaging());
+        decorators.put("pagination", Map.of("isOffset", true));
+        assertEquals(YES, view.offsetPagingWithoutMore());
+        decorators.put("pagination", Map.of("isOffset", true, "hasHasMore", true));
+        assertEquals(YES, view.offsetPagingWithMore());
+        decorators.put("pagination", Map.of("isPage", true));
+        assertEquals(YES, view.numberPagingWithoutMore());
+        decorators.put("pagination", Map.of("isPage", true, "hasHasMore", true));
+        assertEquals(YES, view.numberPagingWithMore());
+        decorators.put("pagination", Map.of("isLink", true, "isUrlPaged", true));
+        assertEquals(YES, view.linkPaging());
+        assertEquals(YES, view.linkPagingOfProperty());
+        assertEquals(YES, view.urlPaged());
+        assertEquals(YES, view.urlPagedInfoMethod());
+        assertEquals(NO, view.plainInfoMethod());
+        decorators.put("pagination", Map.of("isLink", true, "itemsFromBody", true));
+        assertEquals(YES, view.linkPagingOfBody());
+        decorators.put("pagination", Map.of("isBody", true));
+        assertEquals(YES, view.bodyPaging());
+        assertEquals(YES, view.bodyPagingByText());
+        decorators.put("pagination", Map.of("isBody", true, "nextUrlIsUri", true));
+        assertEquals(YES, view.bodyPagingByUri());
+    }
+}

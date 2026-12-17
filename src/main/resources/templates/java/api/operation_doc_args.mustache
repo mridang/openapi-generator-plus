@@ -1,12 +1,12 @@
-{{#pathParams}}
-     * @param {{paramName}} {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+{{#vendorExtensions.javaOp.pathParameterDocs}}
+     * @param {{paramName}} {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}{{#deprecatedMarks}} (deprecated){{/deprecatedMarks}}
 {{#vendorExtensions.pluralExamples}}
      *     Example — {{{decidedDoc.docSummary}}}: {{{decidedDoc.docValue}}}
 {{/vendorExtensions.pluralExamples}}
-{{/pathParams}}
-{{#vendorExtensions.decidedCall.callBody}}
-     * @param {{paramName}} {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+{{/vendorExtensions.javaOp.pathParameterDocs}}
+{{#vendorExtensions.javaOp.bodyParameterDocs}}
+     * @param {{paramName}} {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}{{#deprecatedMarks}} (deprecated){{/deprecatedMarks}}
 {{#vendorExtensions.pluralExamples}}
      *     Example — {{{decidedDoc.docSummary}}}: {{{decidedDoc.docValue}}}
 {{/vendorExtensions.pluralExamples}}
-{{/vendorExtensions.decidedCall.callBody}}
+{{/vendorExtensions.javaOp.bodyParameterDocs}}
