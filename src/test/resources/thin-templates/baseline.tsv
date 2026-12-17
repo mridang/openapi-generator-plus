@@ -1,45 +1,6 @@
 # Thin-template baseline: template, violation key, count. It only shrinks.
 # Lower it with: etc/ci-local.sh mvn -Dtest=TemplatesStayThinTest -Dthin.update=true test
 csharp/allof_base_converter.mustache	section:vendorExtensions.discriminatorDefault	1
-csharp/api/api.mustache	branch:-first	2
-csharp/api/api.mustache	branch:externalDocs	1
-csharp/api/api.mustache	branch:hasDescription	2
-csharp/api/api.mustache	branch:vendorExtensions.decided.cookieStyle	2
-csharp/api/api.mustache	branch:vendorExtensions.decided.queryContent	1
-csharp/api/api.mustache	branch:vendorExtensions.decided.queryDeepObject	1
-csharp/api/api.mustache	branch:vendorExtensions.decided.queryRequiredNullable	1
-csharp/api/api.mustache	branch:vendorExtensions.decided.queryStyled	1
-csharp/api/api.mustache	branch:vendorExtensions.decided.queryStyledAllowEmpty	1
-csharp/api/api.mustache	branch:vendorExtensions.decidedCall.callBody	2
-csharp/api/api.mustache	branch:vendorExtensions.decidedCall.callDeprecated	2
-csharp/api/api.mustache	branch:vendorExtensions.decidedCall.callErrorSchemaResponses	1
-csharp/api/api.mustache	branch:vendorExtensions.decidedCall.callExamples	2
-csharp/api/api.mustache	branch:vendorExtensions.decidedCall.callExposedExtensions	2
-csharp/api/api.mustache	branch:vendorExtensions.decidedCall.callMediaRangePrefixes	1
-csharp/api/api.mustache	branch:vendorExtensions.decidedCall.callMediaRanges	3
-csharp/api/api.mustache	branch:vendorExtensions.decidedCall.callOptionsRequired	1
-csharp/api/api.mustache	branch:vendorExtensions.decidedCall.callPaged	1
-csharp/api/api.mustache	branch:vendorExtensions.decidedCall.callPagination.isUrlPaged	3
-csharp/api/api.mustache	branch:vendorExtensions.decidedCall.callResponseSummaries	2
-csharp/api/api.mustache	branch:vendorExtensions.decidedCall.callReturns	3
-csharp/api/api.mustache	branch:vendorExtensions.decidedCall.callSelectsContentType	1
-csharp/api/api.mustache	branch:vendorExtensions.decidedCall.callStreamOnly	1
-csharp/api/api.mustache	branch:vendorExtensions.decidedCall.callStreamsBinary	1
-csharp/api/api.mustache	branch:vendorExtensions.decidedCall.callTypedErrors	1
-csharp/api/api.mustache	section:hasCookieParams	1
-csharp/api/api.mustache	section:hasDescription	2
-csharp/api/api.mustache	section:hasEnumValues	1
-csharp/api/api.mustache	section:hasFormParams	1
-csharp/api/api.mustache	section:hasVariables	2
-csharp/api/api.mustache	section:isDeprecated	4
-csharp/api/api.mustache	section:required	2
-csharp/api/api.mustache	section:tagDescription	1
-csharp/api/api.mustache	section:tagExternalDocs	1
-csharp/api/api.mustache	section:tagParent	1
-csharp/api/api.mustache	section:tagSummary	1
-csharp/api/api.mustache	section:vendorExtensions.guardsEmpty	1
-csharp/api/api.mustache	section:vendorExtensions.guardsNull	1
-csharp/api/api.mustache	section:vendorExtensions.pluralExamples	2
 csharp/auth/scheme_authenticator.mustache	section:credentialParams	2
 csharp/auth/scheme_authenticator.mustache	section:hasOAuth2MetadataUrl	1
 csharp/auth/scheme_authenticator.mustache	section:isBearer	1
@@ -1000,7 +961,6 @@ java/api/api.mustache	branch:vendorExtensions.decidedCall.callBody	4
 java/api/api.mustache	branch:vendorExtensions.decidedCall.callCombinesSchemes	4
 java/api/api.mustache	branch:vendorExtensions.decidedCall.callContentTypeChoice	7
 java/api/api.mustache	branch:vendorExtensions.decidedCall.callDeprecated	9
-java/api/api.mustache	branch:vendorExtensions.decidedCall.callErrorSchemaResponses	2
 java/api/api.mustache	branch:vendorExtensions.decidedCall.callMultipleSuccesses	3
 java/api/api.mustache	branch:vendorExtensions.decidedCall.callNamesSchemes	4
 java/api/api.mustache	branch:vendorExtensions.decidedCall.callOptionsOptional	3
@@ -1295,7 +1255,6 @@ java/usage_statements.mustache	section:returnType	2
 kotlin/api/api.mustache	branch:externalDocs	1
 kotlin/api/api.mustache	branch:vendorExtensions.decidedCall.callBody	2
 kotlin/api/api.mustache	branch:vendorExtensions.decidedCall.callDeprecated	2
-kotlin/api/api.mustache	branch:vendorExtensions.decidedCall.callErrorSchemaResponses	2
 kotlin/api/api.mustache	branch:vendorExtensions.decidedCall.callMultipleSuccesses	1
 kotlin/api/api.mustache	branch:vendorExtensions.decidedCall.callPaged	1
 kotlin/api/api.mustache	branch:vendorExtensions.decidedCall.callPagination.isUrlPaged	4
@@ -2004,7 +1963,6 @@ php/one_of_byte_variants.mustache	branch:vendorExtensions.decided.hasByteVariant
 php/one_of_candidates.mustache	branch:shape.bytes	2
 php/one_of_candidates.mustache	branch:shape.item.bytes	2
 php/one_of_candidates.mustache	branch:shape.list	2
-php/per_call_arguments.mustache	branch:vendorExtensions.decidedCall.callErrorSchemaResponses	1
 php/per_call_arguments.mustache	branch:vendorExtensions.decidedCall.callPagination.isUrlPaged	1
 php/per_call_arguments.mustache	branch:vendorExtensions.decidedCall.callTypedErrors	1
 php/phpstan_neon.mustache	section:emitUnitTests	4
@@ -2111,7 +2069,6 @@ python/api/api.mustache	branch:vendorExtensions.decidedCall.callBody	5
 python/api/api.mustache	branch:vendorExtensions.decidedCall.callCombinesSchemes	4
 python/api/api.mustache	branch:vendorExtensions.decidedCall.callContentTypeChoice	12
 python/api/api.mustache	branch:vendorExtensions.decidedCall.callDeprecated	3
-python/api/api.mustache	branch:vendorExtensions.decidedCall.callErrorSchemaResponses	2
 python/api/api.mustache	branch:vendorExtensions.decidedCall.callMultipleSuccesses	2
 python/api/api.mustache	branch:vendorExtensions.decidedCall.callNamesSchemes	4
 python/api/api.mustache	branch:vendorExtensions.decidedCall.callPaged	2
@@ -2356,7 +2313,6 @@ ruby/api/api_rbs.mustache	branch:vendorExtensions.decidedCall.callStreamOnly	4
 ruby/api/api_rbs.mustache	section:hasEnumValues	1
 ruby/api/api_rbs.mustache	section:hasVariables	1
 ruby/api/operation_call_tail.mustache	branch:vendorExtensions.decidedCall.callBody	1
-ruby/api/operation_call_tail.mustache	branch:vendorExtensions.decidedCall.callErrorSchemaResponses	1
 ruby/api/operation_call_tail.mustache	branch:vendorExtensions.decidedCall.callStreamOnly	1
 ruby/api/operation_call_tail.mustache	branch:vendorExtensions.decidedCall.callStreamRecordSeparated	1
 ruby/api/operation_call_tail.mustache	branch:vendorExtensions.decidedCall.callTypedErrors	1

@@ -451,8 +451,9 @@ class BetterCSharpCodegenTest {
     assertEquals(List.of(), cursor.noHasMoreFlags());
     assertEquals(List.of(), cursor.uriNextUrls());
     assertEquals(List.of(true), url.uriNextUrls());
-    assertEquals("pageUrl == null ? options?.RawQuery : null", url.rawQueryArgument());
-    assertEquals("options?.RawQuery", cursor.rawQueryArgument());
+    assertEquals(List.of(true), url.urlPagedMethods());
+    assertEquals(List.of(), url.plainMethods());
+    assertEquals(List.of(true), cursor.plainMethods());
   }
 
   @Test
@@ -463,8 +464,6 @@ class BetterCSharpCodegenTest {
     field.paramName = "note";
     field.baseName = "note";
     field.dataType = "string";
-    field.vendorExtensions.put("pascalName", "Note");
-    field.vendorExtensions.put("wireLiteral", "note");
     final Map<String, Object> param = new HashMap<>();
     field.vendorExtensions.put("param", param);
     field.vendorExtensions.put("decided",
@@ -472,16 +471,21 @@ class BetterCSharpCodegenTest {
             field, "string", "Note", false));
     final BetterCSharpCodegen.ParameterText text = new BetterCSharpCodegen.ParameterText(field);
 
-    assertEquals("options.Note", text.formValue());
+    assertEquals(List.of(true), text.plainFields());
+    assertEquals(List.of(), text.reservedFields());
+    assertEquals(List.of(), text.partTails());
     param.put("formAllowReserved", true);
-    assertEquals("new ValueSerializer.AllowReservedValue(options.Note)", text.formValue());
+    assertEquals(List.of(true), text.reservedFields());
+    assertEquals("true", text.formReservedLiteral());
     param.put("formAllowReserved", false);
     param.put("partEncoded", true);
     param.put("partContentType", "text/csv");
     param.put("partHeaders", List.of(Map.of("name", "X-Part", "value", "a\"b")));
+    assertEquals(List.of(true), text.encodedParts());
     assertEquals(
-        "new ValueSerializer.EncodedPart(options.Note, \"text/csv\", [new(\"X-Part\", \"a\\\"b\")])",
-        text.formValue());
+        List.of(Map.of("contentType", "\"text/csv\"",
+            "headers", List.of(Map.of("separator", "", "name", "X-Part", "value", "a\\\"b")))),
+        text.partTails());
   }
 
   @Test
@@ -525,22 +529,23 @@ class BetterCSharpCodegenTest {
     id.baseName = "id";
     id.dataType = "string";
     id.style = "simple";
-    id.vendorExtensions.put("pathNameExpression", "\"id\"");
     id.vendorExtensions.put("decided",
         io.github.mridang.codegen.generators.operation.DecidedParameter.of(id, "string", "Id", false));
     final BetterCSharpCodegen.ParameterText text = new BetterCSharpCodegen.ParameterText(id);
 
-    assertEquals(
-        "            (string)ValueSerializer.SerializeStyled(\"id\", id, \"path\", \"string\", null, \"simple\", false)!,",
-        text.pathValue());
+    assertEquals(List.of(true), text.styledPaths());
+    assertEquals(List.of(), text.reservedPaths());
+    assertEquals("simple", text.styleText());
     assertEquals("null", text.collectionFormatArgument());
     assertEquals("false", text.allowReservedLiteral());
     id.vendorExtensions.put("allowReserved", true);
     id.vendorExtensions.put("decided",
         io.github.mridang.codegen.generators.operation.DecidedParameter.of(id, "string", "Id", true));
-    assertThat(text.pathValue()).startsWith("            ValueSerializer.AllowReservedInPath(\n");
+    assertEquals(List.of(true), text.reservedPaths());
     id.vendorExtensions.put("contentJson", true);
-    assertEquals("            SerializeContentParameter(id, \"path\"),", text.pathValue());
+    assertEquals(List.of(true), text.jsonContents());
+    assertEquals(List.of(), text.styledPaths());
+    assertEquals(List.of(), text.styledValues());
   }
 
   @Test
@@ -551,23 +556,21 @@ class BetterCSharpCodegenTest {
     limit.paramName = "limit";
     limit.baseName = "limit";
     limit.dataType = "string";
-    limit.vendorExtensions.put("pascalName", "Limit");
     limit.vendorExtensions.put("decided",
         io.github.mridang.codegen.generators.operation.DecidedParameter.of(limit, "string", "Limit", false));
     final BetterCSharpCodegen.ParameterText text =
         new BetterCSharpCodegen.ParameterText(limit, "ThingsApi.ListThings");
 
-    assertEquals("", text.requiredGuard());
-    assertEquals("", text.nullOptionsGuard());
+    assertEquals(List.of(), text.requiredChecks());
+    assertEquals(List.of(), text.nullOptionsChecks());
     limit.required = true;
-    assertEquals(
-        "        RequireOption(options.Limit, nameof(options) + \".\" + nameof(options.Limit), "
-            + "\"Missing the required parameter 'limit' when calling ThingsApi.ListThings\");\n",
-        text.requiredGuard());
-    assertEquals(
-        "            RequireOption(null, nameof(options) + \".Limit\", "
-            + "\"Missing the required parameter 'limit' when calling ThingsApi.ListThings\");\n",
-        text.nullOptionsGuard());
+    assertEquals(List.of(true), text.requiredChecks());
+    assertEquals(List.of(true), text.nullOptionsChecks());
+    assertEquals(List.of(), text.emptyTextChecks());
+    limit.vendorExtensions.put("guardsEmpty", true);
+    assertEquals(List.of(true), text.emptyTextChecks());
+    assertEquals(List.of(), text.emptyNullableChecks());
+    assertEquals("ThingsApi.ListThings", text.callName());
   }
 
   @Test
@@ -580,10 +583,10 @@ class BetterCSharpCodegenTest {
     op.vendorExtensions.put("decidedCall",
         io.github.mridang.codegen.generators.operation.DecidedCall.of(op, deco));
 
-    assertEquals(",\n                terminator: \"[DONE]\"",
-        new BetterCSharpCodegen.OperationText(op, "[DONE]").decodeArguments());
-    assertEquals(",\n                terminator: null",
-        new BetterCSharpCodegen.OperationText(op, "").decodeArguments());
+    assertEquals("\"[DONE]\"",
+        String.join("", new BetterCSharpCodegen.OperationText(op, "[DONE]").terminators()));
+    assertEquals("null",
+        String.join("", new BetterCSharpCodegen.OperationText(op, "").terminators()));
   }
 
   @Test
@@ -654,5 +657,36 @@ class BetterCSharpCodegenTest {
         org.junit.jupiter.api.Assertions.assertTrue(BetterCSharpCodegen.hasItems(java.util.List.of("a")));
         org.junit.jupiter.api.Assertions.assertFalse(BetterCSharpCodegen.hasItems(java.util.List.of()));
         org.junit.jupiter.api.Assertions.assertFalse(BetterCSharpCodegen.hasItems(null));
+    }
+
+    @Test
+    void theDocumentationOfATagIsPrintedOnlyWhenItIsDeclared() {
+        final java.util.Map<String, Object> result = new java.util.HashMap<>();
+        BetterCSharpCodegen.putTagDocs(java.util.Map.of("tagParent", "Stock",
+                "tagExternalDocs", java.util.Map.of("url", "https://example.com", "description", "More")), result);
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(), result.get("csTagSummaries"));
+        org.junit.jupiter.api.Assertions.assertEquals(1,
+                ((java.util.List<?>) java.util.Objects.requireNonNull(result.get("csTagParents"))).size());
+        org.junit.jupiter.api.Assertions.assertEquals(1,
+                ((java.util.List<?>) java.util.Objects.requireNonNull(result.get("csTagLinks"))).size());
+    }
+
+    @Test
+    void aServerVariantIsDecidedByItsDescriptionAndVariables() {
+        final java.util.Map<String, Object> variable = new java.util.HashMap<>(java.util.Map.of(
+                "variableType", "string", "camelName", "region", "hasEnumValues", true,
+                "enumValues", java.util.List.of(java.util.Map.of("value", "a\"b"))));
+        final java.util.Map<String, Object> variant = new java.util.HashMap<>(java.util.Map.of(
+                "hasVariables", true, "url", "https://{region}.example.com",
+                "serverVariables", java.util.List.of(variable)));
+        BetterCSharpCodegen.completeServerTypes(
+                java.util.List.of(java.util.Map.of("variants", java.util.List.of(variant))));
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(true), variant.get("csUndescribed"));
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(), variant.get("csWithoutVariables"));
+        org.junit.jupiter.api.Assertions.assertEquals("string region", variant.get("csParameters"));
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(true), variable.get("csEnums"));
+        final java.util.Map<?, ?> value = (java.util.Map<?, ?>) ((java.util.List<?>)
+                java.util.Objects.requireNonNull(variable.get("enumValues"))).get(0);
+        org.junit.jupiter.api.Assertions.assertEquals("a\\\"b", value.get("csLiteral"));
     }
 }
