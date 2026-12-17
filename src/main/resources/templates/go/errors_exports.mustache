@@ -79,7 +79,7 @@ type (
 {{/decided.clientErrorSchemas}}
 )
 
-{{#decided.clientHasErrorSchemas}}
+{{#goClient.errorSchemaFactories}}
 // The factories of the error schemas the operations declare, one per schema.
 var (
 {{#decided.clientErrorSchemas}}
@@ -88,7 +88,7 @@ var (
 {{/decided.clientErrorSchemas}}
 )
 
-{{/decided.clientHasErrorSchemas}}
+{{/goClient.errorSchemaFactories}}
 // FromResponseWith is FromResponse for an operation that declares error
 // responses: it picks the factory for the status that arrived.
 var FromResponseWith = errors_pkg.FromResponseWith

@@ -21,8 +21,8 @@ import "fmt"
 //		Server({{packageName}}.Server1, map[string]string{"environment": "staging"})
 var (
 {{#decided.clientServerConfigs}}
-	/* Server{{serverIndex}} is the server configuration for: {{{decided.rowUrlBlockComment}}}{{#serverDescription}}
-	 * {{{decided.rowDescriptionBlockComment}}}{{/serverDescription}} */
+	/* Server{{serverIndex}} is the server configuration for: {{{decided.rowUrlBlockComment}}}{{#goDescriptions}}
+	 * {{{.}}}{{/goDescriptions}} */
 	Server{{serverIndex}} = NewNamedServerConfiguration(
 		"{{{goNameLiteral}}}",
 		"{{{goUrlLiteral}}}",

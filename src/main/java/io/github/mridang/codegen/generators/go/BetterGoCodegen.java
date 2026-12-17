@@ -2,6 +2,7 @@ package io.github.mridang.codegen.generators.go;
 
 import com.samskivert.mustache.Escapers;
 import io.github.mridang.codegen.generators.OptionalBlock;
+import io.github.mridang.codegen.generators.files.DecidedClient;
 import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.PresenceSyntax;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
@@ -1951,8 +1952,26 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
             @SuppressWarnings("unchecked")
             final Map<String, Object> row = (Map<String, Object>) server;
             row.putAll(serverTexts(row));
+            row.put("goDescriptions", serverDescriptions(row));
         }
+        data.put("goClient", new GoClientView(data, docText(), BetterGoCodegen::goStringBody));
         return data;
+    }
+
+    /** The description of a server as a block comment prints it, when the server has one. */
+    static List<String> serverDescriptions(final Map<String, Object> server) {
+        return OptionalBlock.of(GoOperationView.set(server.get("serverDescription"))
+                ? ((DecidedClient.Row) Objects.requireNonNull(server.get("decided"))).rowDescriptionBlockComment()
+                : null);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String renderOptionsTemplate(final String templateName, final Map<String, Object> context) {
+        if (templateName.equals(errorSchemaTemplate())) {
+            context.putAll(GoClientView.schemaError(context));
+        }
+        return super.renderOptionsTemplate(templateName, context);
     }
 
     /**
