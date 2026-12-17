@@ -25,6 +25,10 @@ final class KotlinFileViews {
         for (final Object item : list(context.get("constructorParams"))) {
             final Map<String, Object> row = new HashMap<>();
             ((Map<?, ?>) item).forEach((key, value) -> row.put(String.valueOf(key), value));
+            final Object kind = row.get("kind");
+            for (final String name : List.of("host", "credential", "provider")) {
+                row.put(name, OptionalBlock.when(name.equals(kind)));
+            }
             row.put("separator", separator(parameters.size()));
             parameters.add(row);
         }

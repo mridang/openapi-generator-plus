@@ -971,11 +971,8 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         for (final String name : spec.paramNames()) {
             final Map<String, String> param = new HashMap<>();
             param.put("name", name);
-            param.put("type", "host".equals(name) ? "String" : "String? = null");
-            param.put("doc", "host".equals(name)
-                    ? "the base URL of the API"
-                    : "the " + name + " credential; left out, it is read once from `"
-                            + envNames.get(name) + "` (an empty value counts as unset)");
+            param.put("kind", "host".equals(name) ? "host" : "credential");
+            param.put("variable", String.valueOf(envNames.get(name)));
             constructorParams.add(param);
         }
         if (spec.kind() == SchemeKind.BEARER) {
@@ -1017,9 +1014,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     private static Map<String, String> providerParam(final String name) {
         final Map<String, String> param = new HashMap<>();
         param.put("name", name);
-        param.put("type", "(suspend () -> String)? = null");
-        param.put("doc", "returns the current credential on every request, used when neither"
-                + " the argument nor the environment variable is set");
+        param.put("kind", "provider");
         return param;
     }
 

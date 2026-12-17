@@ -125,7 +125,7 @@ final class KotlinApiViews {
         out.put("noAuth", OptionalBlock.when(!names && call.callAnonymous()));
         out.put("defaultAuth", OptionalBlock.when(!names && !call.callAnonymous()));
         out.put("schemeAuth", OptionalBlock.of(names && !call.callCombinesSchemes()
-                ? Map.of("schemes", schemes(call.callSchemeOrder())) : null));
+                ? Map.of("ktSchemes", schemes(call.callSchemeOrder())) : null));
         Map<String, Object> combined = null;
         if (names && call.callCombinesSchemes()) {
             final List<Map<String, Object>> requirements = new ArrayList<>();
@@ -133,7 +133,7 @@ final class KotlinApiViews {
             for (final Object requirement : list(call.callSecurityAlternatives())) {
                 final Map<String, Object> item = new LinkedHashMap<>();
                 item.put("separator", separator(requirements.size()));
-                item.put("schemes", schemes(((Map<?, ?>) requirement).get("schemeIds")));
+                item.put("ktSchemes", schemes(((Map<?, ?>) requirement).get("schemeIds")));
                 requirements.add(item);
             }
         }
@@ -171,7 +171,7 @@ final class KotlinApiViews {
             item.put("parameter", param);
             item.put("doc", docLine(param.description));
             item.put("deprecations", OptionalBlock.when(param.isDeprecated));
-            item.put("examples", list(param.vendorExtensions.get("pluralExamples")));
+            item.put("ktExamples", list(param.vendorExtensions.get("pluralExamples")));
             out.add(item);
         }
         return out;

@@ -169,7 +169,7 @@ class {{classname}} : BaseApi, {{classname}}Interface {
                 {{{vendorExtensions.kotlinBodyArgument}}},
                 arrayOf({{#vendorExtensions.kt.produces}}{{separator}}"{{{mediaType}}}"{{/vendorExtensions.kt.produces}}),
                 {{#vendorExtensions.kt.selects}}effectiveRequestContentType{{/vendorExtensions.kt.selects}}{{#vendorExtensions.kt.fixedContentType}}"{{{vendorExtensions.kt.contentType}}}"{{/vendorExtensions.kt.fixedContentType}},
-                {{#vendorExtensions.kt.noAuth}}NoAuth{{/vendorExtensions.kt.noAuth}}{{#vendorExtensions.kt.defaultAuth}}null{{/vendorExtensions.kt.defaultAuth}}{{#vendorExtensions.kt.schemeAuth}}schemeAuthenticator({{#schemes}}{{separator}}"{{{id}}}"{{/schemes}}){{/vendorExtensions.kt.schemeAuth}}{{#vendorExtensions.kt.requirementAuth}}requirementAuthenticator({{#requirements}}{{separator}}arrayOf({{#schemes}}{{separator}}"{{{id}}}"{{/schemes}}){{/requirements}}){{/vendorExtensions.kt.requirementAuth}},
+                {{#vendorExtensions.kt.noAuth}}NoAuth{{/vendorExtensions.kt.noAuth}}{{#vendorExtensions.kt.defaultAuth}}null{{/vendorExtensions.kt.defaultAuth}}{{#vendorExtensions.kt.schemeAuth}}schemeAuthenticator({{#ktSchemes}}{{separator}}"{{{id}}}"{{/ktSchemes}}){{/vendorExtensions.kt.schemeAuth}}{{#vendorExtensions.kt.requirementAuth}}requirementAuthenticator({{#requirements}}{{separator}}arrayOf({{#ktSchemes}}{{separator}}"{{{id}}}"{{/ktSchemes}}){{/requirements}}){{/vendorExtensions.kt.requirementAuth}},
                 callTimeout = callTimeout,
                 callHeaders = callHeaders,
                 callMaxRetries = callMaxRetries,
@@ -215,15 +215,15 @@ class {{classname}} : BaseApi, {{classname}}Interface {
 {{>api/operation_doc_examples}}
 {{#vendorExtensions.kt.pathParams}}
      * @param {{parameter.paramName}} {{{doc}}}{{parameter.vendorExtensions.requiredLabelWithDefault}}{{#deprecations}} (deprecated){{/deprecations}}
-{{#examples}}
+{{#ktExamples}}
      * Example — {{{summary}}}: `{{{value}}}`
-{{/examples}}
+{{/ktExamples}}
 {{/vendorExtensions.kt.pathParams}}
 {{#vendorExtensions.kt.body}}
      * @param {{parameter.paramName}} {{{doc}}}{{parameter.vendorExtensions.requiredLabel}}{{#deprecations}} (deprecated){{/deprecations}}
-{{#examples}}
+{{#ktExamples}}
      * Example — {{{summary}}}: `{{{value}}}`
-{{/examples}}
+{{/ktExamples}}
 {{/vendorExtensions.kt.body}}
 {{#vendorExtensions.kt.optionsDoc}}
      * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
@@ -308,7 +308,7 @@ class {{classname}} : BaseApi, {{classname}}Interface {
                 {{{vendorExtensions.kotlinBodyArgument}}},
                 arrayOf({{#vendorExtensions.kt.produces}}{{separator}}"{{{mediaType}}}"{{/vendorExtensions.kt.produces}}),
                 {{#vendorExtensions.kt.selects}}effectiveRequestContentType{{/vendorExtensions.kt.selects}}{{#vendorExtensions.kt.fixedContentType}}"{{{vendorExtensions.kt.contentType}}}"{{/vendorExtensions.kt.fixedContentType}},
-                {{#vendorExtensions.kt.noAuth}}NoAuth{{/vendorExtensions.kt.noAuth}}{{#vendorExtensions.kt.defaultAuth}}null{{/vendorExtensions.kt.defaultAuth}}{{#vendorExtensions.kt.schemeAuth}}schemeAuthenticator({{#schemes}}{{separator}}"{{{id}}}"{{/schemes}}){{/vendorExtensions.kt.schemeAuth}}{{#vendorExtensions.kt.requirementAuth}}requirementAuthenticator({{#requirements}}{{separator}}arrayOf({{#schemes}}{{separator}}"{{{id}}}"{{/schemes}}){{/requirements}}){{/vendorExtensions.kt.requirementAuth}},
+                {{#vendorExtensions.kt.noAuth}}NoAuth{{/vendorExtensions.kt.noAuth}}{{#vendorExtensions.kt.defaultAuth}}null{{/vendorExtensions.kt.defaultAuth}}{{#vendorExtensions.kt.schemeAuth}}schemeAuthenticator({{#ktSchemes}}{{separator}}"{{{id}}}"{{/ktSchemes}}){{/vendorExtensions.kt.schemeAuth}}{{#vendorExtensions.kt.requirementAuth}}requirementAuthenticator({{#requirements}}{{separator}}arrayOf({{#ktSchemes}}{{separator}}"{{{id}}}"{{/ktSchemes}}){{/requirements}}){{/vendorExtensions.kt.requirementAuth}},
 {{#vendorExtensions.kt.named}}
                 "{{classname}}.{{operationId}}",
 {{/vendorExtensions.kt.named}}

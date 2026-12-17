@@ -123,7 +123,6 @@ collection classes
 collection codes
 collection descriptions
 collection enums
-collection examples
 collection kotlinApi.groups
 collection kotlinApi.hasAnySecurityNoneOp
 collection kotlinApi.hasBinaryStream
@@ -143,7 +142,6 @@ collection objects
 collection options
 collection ranges
 collection requirements
-collection schemes
 collection server
 collection values
 collection variables
@@ -435,3 +433,8 @@ collection vendorExtensions.ktRequest.paths
 collection vendorExtensions.ktRequest.queries
 collection vendorExtensions.ktRequest.templatedPaths
 collection emptyForNull
+collection credential
+collection host
+collection ktExamples
+collection ktSchemes
+collection provider

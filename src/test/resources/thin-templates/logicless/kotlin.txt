@@ -160,6 +160,7 @@ loop content
 loop contentTypes
 loop cookieParams
 loop copies
+loop credential
 loop cursorPaged
 loop dateTimeParsers
 loop decided.annotationLines
@@ -185,6 +186,7 @@ loop guards
 loop headerParams
 loop headerRows
 loop headers
+loop host
 loop imports
 loop integerParsers
 loop integralPatterns
@@ -290,6 +292,7 @@ loop ktEquality.numericNullable
 loop ktEquality.numericPresent
 loop ktEquality.standard
 loop ktEquality.valueBased
+loop ktExamples
 loop ktFactories
 loop ktFamilies
 loop ktFollowing
@@ -337,6 +340,7 @@ loop ktRawNestedEnums
 loop ktReadOnly
 loop ktRedacted
 loop ktRendered
+loop ktSchemes
 loop ktStatuses
 loop ktStrictTyped
 loop ktStrictUntyped
@@ -384,6 +388,7 @@ loop plainFallbacks
 loop pluralExamples
 loop present
 loop properties
+loop provider
 loop queryParams
 loop ranges
 loop rawValue

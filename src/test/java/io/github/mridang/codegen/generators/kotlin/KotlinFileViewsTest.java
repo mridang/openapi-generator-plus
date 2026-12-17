@@ -12,11 +12,19 @@ class KotlinFileViewsTest {
     @Test
     void parametersAndSuperArgumentsAreSeparatedAfterTheFirst() {
         final Map<String, Object> context = new HashMap<>();
-        context.put("constructorParams", List.of(Map.of("name", "host"), Map.of("name", "token")));
+        context.put(
+                "constructorParams",
+                List.of(Map.of("name", "host", "kind", "host"), Map.of("name", "token", "kind", "credential")));
         context.put("superArgs", List.of("host", "token"));
         KotlinFileViews.authenticator(context);
         assertEquals(
-                List.of(Map.of("name", "host", "separator", ""), Map.of("name", "token", "separator", ", ")),
+                List.of(
+                        Map.of(
+                                "name", "host", "kind", "host", "separator", "",
+                                "host", List.of(true), "credential", List.of(), "provider", List.of()),
+                        Map.of(
+                                "name", "token", "kind", "credential", "separator", ", ",
+                                "host", List.of(), "credential", List.of(true), "provider", List.of())),
                 context.get("ktParameters"));
         assertEquals(
                 List.of(Map.of("text", "host", "separator", ""), Map.of("text", "token", "separator", ", ")),

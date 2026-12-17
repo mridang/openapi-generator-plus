@@ -308,6 +308,7 @@ dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.queryDeepObj
 dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.queryRequiredNullable	2
 dart/api/operation_prelude.mustache	section:hasCookieParams	1
 dart/api/operation_prelude.mustache	section:isAllowEmptyValue	2
+dart/api/operation_prelude.mustache	section:schemes	1
 dart/api/operation_prelude.mustache	section:vendorExtensions.op.securityGroups	1
 dart/api/options.mustache	branch:description	1
 dart/api/options.mustache	lambda:dartDocLines	4
@@ -611,6 +612,7 @@ elixir/api/api.mustache	section:tagSummary	1
 elixir/api/api.mustache	section:vendorExtensions.op.streamsAny	2
 elixir/api/options.mustache	section:callSettingsOnly	1
 elixir/api/options.mustache	section:deprecated	1
+elixir/api/options.mustache	section:examples	1
 elixir/api/response_headers.mustache	branch:decided.readsBeyondText	1
 elixir/api/response_headers.mustache	branch:decided.usesBoolean	1
 elixir/api/response_headers.mustache	branch:decided.usesDateTime	1
@@ -2528,6 +2530,7 @@ rust/api/api.mustache	section:isMultipart	4
 rust/api/api.mustache	section:isPrimitiveType	2
 rust/api/api.mustache	section:isRange	2
 rust/api/api.mustache	section:required	5
+rust/api/api.mustache	section:schemes	1
 rust/api/api.mustache	section:successResponses	1
 rust/api/api.mustache	section:tagDescription	1
 rust/api/api.mustache	section:tagExternalDocs	1

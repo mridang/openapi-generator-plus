@@ -126,7 +126,7 @@ class KotlinApiViewsTest {
         final Map<String, Object> schemes = view(Map.of("hasSecuritySchemes", true, "securitySchemeOrder",
                 List.of(Map.of("schemeId", "a"), Map.of("schemeId", "b"))));
         assertEquals(
-                List.of(Map.of("schemes", List.of(
+                List.of(Map.of("ktSchemes", List.of(
                         Map.of("separator", "", "id", "s:a"), Map.of("separator", ", ", "id", "s:b")))),
                 schemes.get("schemeAuth"));
         assertEquals(List.of(), schemes.get("requirementAuth"));
@@ -137,8 +137,8 @@ class KotlinApiViewsTest {
                         Map.of("schemeIds", List.of(Map.of("schemeId", "c"))))));
         assertEquals(
                 List.of(Map.of("requirements", List.of(
-                        Map.of("separator", "", "schemes", List.of(Map.of("separator", "", "id", "s:a"))),
-                        Map.of("separator", ", ", "schemes", List.of(Map.of("separator", "", "id", "s:c")))))),
+                        Map.of("separator", "", "ktSchemes", List.of(Map.of("separator", "", "id", "s:a"))),
+                        Map.of("separator", ", ", "ktSchemes", List.of(Map.of("separator", "", "id", "s:c")))))),
                 combined.get("requirementAuth"));
         assertEquals(List.of(), combined.get("schemeAuth"));
     }
@@ -168,7 +168,7 @@ class KotlinApiViewsTest {
         final Map<String, Object> path = items(view, "pathParams").get(0);
         assertEquals("l:an id", path.get("doc"));
         assertEquals(List.of(true), path.get("deprecations"));
-        assertEquals(List.of("one"), path.get("examples"));
+        assertEquals(List.of("one"), path.get("ktExamples"));
         assertEquals("l:", items(view, "body").get(0).get("doc"));
     }
 
