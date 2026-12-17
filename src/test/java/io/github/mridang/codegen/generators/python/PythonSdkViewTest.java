@@ -6,15 +6,17 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.openapitools.codegen.CodegenModel;
 import org.openapitools.codegen.CodegenOperation;
 
+@SuppressWarnings("NullAway")
 class PythonSdkViewTest {
 
     private static final List<Boolean> YES = List.of(true);
     private static final List<Boolean> NO = List.of();
 
     private final Map<String, Object> data = new HashMap<>();
-    private final PythonSdkView view = new PythonSdkView(data, text -> "'" + text + "'");
+    private final PythonSdkView view = new PythonSdkView(data, text -> "'" + text + "'", text -> "q:" + text);
 
     @Test
     void nothingIsPrintedForAnEmptySdk() {
@@ -110,5 +112,114 @@ class PythonSdkViewTest {
         assertEquals(List.of(), view.firstErrorSchemas());
         data.put("hasErrorSchemas", true);
         assertEquals(List.of("a"), view.firstErrorSchemas());
+    }
+
+    @Test
+    void theManifestDescriptionFallsBackToTheProjectName() {
+        data.put("projectName", "pets");
+        assertEquals(List.of(), view.manifestDescriptions());
+        assertEquals(List.of("q:pets"), view.manifestProjectNames());
+        data.put("appDescription", "a shop");
+        assertEquals(List.of("q:a shop"), view.manifestDescriptions());
+        assertEquals(List.of(), view.manifestProjectNames());
+    }
+
+    @Test
+    void theLicenseIsSpdxOrAFile() {
+        assertEquals(NO, view.spdxLicense());
+        assertEquals(YES, view.fileLicense());
+        data.put("licenseIsSpdx", true);
+        assertEquals(YES, view.spdxLicense());
+        assertEquals(NO, view.fileLicense());
+    }
+
+    @Test
+    void authorsAndProjectLinksAreOptional() {
+        assertEquals(NO, view.authors());
+        assertEquals(NO, view.projectUrls());
+        assertEquals(List.of(), view.repositoryUrls());
+        assertEquals(List.of(), view.homepageUrls());
+        assertEquals(List.of(), view.documentationUrls());
+        assertEquals(List.of(), view.issueTrackerUrls());
+        data.put("hasAuthors", true);
+        data.put("hasProjectUrls", true);
+        data.put("authorsList", List.of(Map.of("name", "A"), Map.of("name", "B")));
+        data.put("repositoryUrl", "r");
+        data.put("homepageUrl", "h");
+        data.put("documentationUrl", "d");
+        data.put("issueTrackerUrl", "i");
+        assertEquals(YES, view.authors());
+        assertEquals(YES, view.projectUrls());
+        assertEquals(", ", view.authorNames().get(0).get("separator"));
+        assertEquals(List.of("r"), view.repositoryUrls());
+        assertEquals(List.of("h"), view.homepageUrls());
+        assertEquals(List.of("d"), view.documentationUrls());
+        assertEquals(List.of("i"), view.issueTrackerUrls());
+    }
+
+    @Test
+    void aServerWithoutOptionalValuesPrintsNone() {
+        data.put("serverConfigs", List.of(Map.of("serverUrl", "https://x")));
+        final Map<String, Object> server = view.servers().get(0);
+        assertEquals("'https://x'", server.get("pyUrl"));
+        assertEquals("None", server.get("pyDescription"));
+        assertEquals("None", server.get("pyName"));
+        assertEquals(NO, server.get("pyDescribed"));
+        assertEquals(NO, server.get("pyWithVariables"));
+        assertEquals(YES, server.get("pyWithoutVariables"));
+        assertEquals(List.of(), server.get("pyVariables"));
+    }
+
+    @Test
+    void aServerVariableSpellsItsDefaultAndValues() {
+        data.put("hasAnyServerVariables", true);
+        data.put("serverConfigs", List.of(Map.of(
+                "serverUrl", "https://{env}",
+                "serverDescription", "main",
+                "serverName", "main",
+                "hasVariables", true,
+                "serverVariables", List.of(Map.of(
+                        "varDefault", "dev",
+                        "varDescription", "the env",
+                        "hasEnumValues", true,
+                        "varEnumValues", List.of("dev", "prod"))))));
+        assertEquals(YES, view.serverVariables());
+        final Map<String, Object> server = view.servers().get(0);
+        assertEquals("'main'", server.get("pyName"));
+        assertEquals(YES, server.get("pyDescribed"));
+        final Map<?, ?> variable = (Map<?, ?>) ((List<?>) server.get("pyVariables")).get(0);
+        assertEquals("'dev'", variable.get("pyDefault"));
+        assertEquals("'the env'", variable.get("pyDescription"));
+        assertEquals(
+                List.of(Map.of("literal", "'dev'", "separator", " "), Map.of("literal", "'prod'", "separator", "")),
+                variable.get("pyEnumValues"));
+    }
+
+    @Test
+    void aConstraintModelListsItsCheckedProperties() {
+        final CodegenModel model = new CodegenModel();
+        model.classFilename = "pet";
+        model.classname = "Pet";
+        model.vendorExtensions.put("constraintProps", List.of(Map.of(
+                "name", "age", "checks", List.of(Map.of("message", "too old")), "hasNestedModel", true)));
+        data.put("constraintModels", List.of(model));
+        final Map<String, Object> row = view.constraintModels().get(0);
+        assertEquals("Pet", row.get("classname"));
+        final Map<?, ?> property = (Map<?, ?>) ((List<?>) row.get("pyProperties")).get(0);
+        assertEquals("'age'", property.get("pyName"));
+        assertEquals(YES, property.get("pyNested"));
+        assertEquals(NO, property.get("pyNestedItems"));
+        assertEquals("'too old'", ((Map<?, ?>) ((List<?>) property.get("pyChecks")).get(0)).get("pyMessage"));
+    }
+
+    @Test
+    void aSchemeEntrySpellsItsKindAsBooleans() {
+        data.put("perSchemeAuthEntries", List.of(Map.of(
+                "isBearer", true, "envParams", List.of(Map.of("name", "a"), Map.of("name", "b")))));
+        final Map<String, Object> row = view.schemeEntries().get(0);
+        assertEquals("True", row.get("pyBearer"));
+        assertEquals("False", row.get("pyBasic"));
+        assertEquals("False", row.get("pyApiKey"));
+        assertEquals(2, ((List<?>) row.get("pyEnvParams")).size());
     }
 }

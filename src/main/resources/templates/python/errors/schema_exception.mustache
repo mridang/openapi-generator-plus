@@ -2,9 +2,9 @@
 
 from typing import Optional, cast
 
-{{^parentIsApi}}
+{{#pyOne.parentImport}}
 from {{packageName}}.errors.{{parentFilename}} import {{parentClassName}}
-{{/parentIsApi}}
+{{/pyOne.parentImport}}
 from {{packageName}}.api_http_response import ResponseHeaders
 from {{packageName}}.errors import ApiException
 from {{packageName}}.errors.serialization_exception import SerializationException
@@ -13,13 +13,13 @@ from {{packageName}}.models.{{schemaFilename}} import {{schemaName}}
 
 class {{className}}({{parentClassName}}):
     """Exception for a response whose body is a ``{{schemaName}}``, declared under HTTP
-    {{#statuses}}{{.}}{{^-last}}, {{/-last}}{{/statuses}}."""
+    {{#pyOne.statuses}}{{text}}{{separator}}{{/pyOne.statuses}}."""
 
     def __init__(
         self,
-{{#parentIsFamily}}
+{{#pyOne.family}}
         status_code: int,
-{{/parentIsFamily}}
+{{/pyOne.family}}
         message: Optional[str] = None,
         response_headers: Optional[ResponseHeaders] = None,
         response_body: Optional[str] = None,
@@ -29,9 +29,9 @@ class {{className}}({{parentClassName}}):
         request_path: Optional[str] = None,
     ) -> None:
         super().__init__(
-{{#parentIsFamily}}
+{{#pyOne.family}}
             status_code=status_code,
-{{/parentIsFamily}}
+{{/pyOne.family}}
             message=message,
             response_headers=response_headers,
             response_body=response_body,
@@ -71,9 +71,9 @@ class {{className}}({{parentClassName}}):
                 status_code, headers, body, request_method, request_path, error
             )
         return {{className}}(
-{{#parentIsFamily}}
+{{#pyOne.family}}
             status_code=status_code,
-{{/parentIsFamily}}
+{{/pyOne.family}}
             message=status.message,
             response_headers=status.response_headers,
             response_body=body,
