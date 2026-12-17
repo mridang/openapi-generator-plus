@@ -1271,6 +1271,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     public Map<String, Object> postProcessSupportingFileData(Map<String, Object> objs) {
         final Map<String, Object> result = super.postProcessSupportingFileData(objs);
         result.put("javaFiles", new JavaFilesView(result, additionalProperties, docText()));
+        result.put("javaDocs", new JavaDocsView(result, additionalProperties, docText()));
         return result;
     }
 

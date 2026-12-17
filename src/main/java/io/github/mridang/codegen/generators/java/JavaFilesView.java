@@ -110,7 +110,7 @@ public final class JavaFilesView {
         for (final Object header : apiKeyHeaders()) {
             final Map<String, Object> row = new HashMap<>();
             ((Map<?, ?>) header).forEach((key, item) -> row.put(String.valueOf(key), item));
-            row.put("lead", names.isEmpty() ? "" : ", ");
+            row.put("end", names.size() == apiKeyHeaders().size() - 1 ? "" : ",");
             names.add(row);
         }
         return List.of(Map.of("names", names));
@@ -192,6 +192,75 @@ public final class JavaFilesView {
     /** The API groups of the client, in order. */
     public List<Map<?, ?>> groups() {
         return groupRows();
+    }
+
+    /** The API groups of the client, each with how its interface lists every operation. */
+    public List<Map<String, Object>> groupListings() {
+        final List<Map<String, Object>> out = new ArrayList<>();
+        for (final Map<?, ?> group : groupRows()) {
+            final Map<String, Object> row = new HashMap<>();
+            group.forEach((key, item) -> row.put(String.valueOf(key), item));
+            final List<Map<String, Object>> listed = new ArrayList<>();
+            final Object operations = group.get("operation");
+            for (final Object operation : operations instanceof List ? (List<?>) operations : List.of()) {
+                listed.add(listing((CodegenOperation) operation));
+            }
+            row.put("listings", listed);
+            out.add(row);
+        }
+        return out;
+    }
+
+    static Map<String, Object> listing(CodegenOperation operation) {
+        final Object decorators = operation.vendorExtensions.get("op");
+        final Map<?, ?> op = decorators instanceof Map ? (Map<?, ?>) decorators : Map.of();
+        final boolean streamOnly = truthy(op.get("streamOnly"));
+        final Map<String, Object> row = new HashMap<>();
+        row.put("streamed", streamOnly ? List.of(String.valueOf(op.get("streamMethodName"))) : List.of());
+        row.put("called", streamOnly ? List.of() : List.of(operation.operationId));
+        return row;
+    }
+
+    /** The first API group, when there is one. */
+    public List<Map<?, ?>> firstGroups() {
+        final List<Map<?, ?>> groups = groupRows();
+        return groups.isEmpty() ? List.of() : List.of(groups.get(0));
+    }
+
+    /** The first schema error type, when the document declares one. */
+    public List<?> firstErrorSchemas() {
+        final List<?> schemas = rows("errorSchemas");
+        return schemas.isEmpty() ? List.of() : List.of(schemas.get(0));
+    }
+
+    /** One item when a security scheme reads a credential from the environment, holding the rows. */
+    public List<Map<String, Object>> environmentTables() {
+        if (!truthy(value("hasSecuritySchemeEnvVars"))) {
+            return List.of();
+        }
+        return List.of(Map.of("credentialRows", rows("securitySchemeEnvVars")));
+    }
+
+    private List<Map<String, Object>> ended(String key) {
+        final List<?> found = rows(key);
+        final List<Map<String, Object>> out = new ArrayList<>();
+        for (final Object item : found) {
+            final Map<String, Object> row = new HashMap<>();
+            ((Map<?, ?>) item).forEach((name, cell) -> row.put(String.valueOf(name), cell));
+            row.put("end", out.size() == found.size() - 1 ? "" : ",");
+            out.add(row);
+        }
+        return out;
+    }
+
+    /** The pieces of the document the round-trip test decodes. */
+    public List<Map<String, Object>> roundTripChunks() {
+        return ended("roundTripSchemaChunks");
+    }
+
+    /** The models the round-trip test covers. */
+    public List<Map<String, Object>> roundTrips() {
+        return ended("roundTripModels");
     }
 
     /** The security schemes a client holds one credential for. */

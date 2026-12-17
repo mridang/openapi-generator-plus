@@ -43,7 +43,8 @@ class JavaFilesViewTest {
         data.put("hasApiKeyHeaderNames", true);
         data.put("apiKeyHeaderNames", List.of(Map.of("name", "A"), Map.of("name", "B")));
         final List<?> names = (List<?>) java.util.Objects.requireNonNull(view.apiKeyHeaderSets().get(0).get("names"));
-        assertEquals(", ", ((Map<?, ?>) names.get(1)).get("lead"));
+        assertEquals(",", ((Map<?, ?>) names.get(0)).get("end"));
+        assertEquals("", ((Map<?, ?>) names.get(1)).get("end"));
     }
 
     @Test
@@ -69,6 +70,40 @@ class JavaFilesViewTest {
         assertEquals(List.of(), view.groups());
         data.put("apiInfo", Map.of("apis", List.of(Map.of("operations", Map.of("classname", "PetApi")))));
         assertEquals("PetApi", view.groups().get(0).get("classname"));
+    }
+
+    @Test
+    void anOperationIsListedByItsStreamNameOrByBothOfItsNames() {
+        final CodegenOperation operation = new CodegenOperation();
+        operation.operationId = "find";
+        assertEquals(List.of("find"), JavaFilesView.listing(operation).get("called"));
+        operation.vendorExtensions.put("op", Map.of("streamOnly", true, "streamMethodName", "findStream"));
+        assertEquals(List.of("findStream"), JavaFilesView.listing(operation).get("streamed"));
+        assertEquals(List.of(), JavaFilesView.listing(operation).get("called"));
+    }
+
+    @Test
+    void theFirstGroupAndTheFirstErrorTypeAreListsOfAtMostOne() {
+        assertEquals(List.of(), view.firstGroups());
+        assertEquals(List.of(), view.firstErrorSchemas());
+        assertEquals(List.of(), view.groupListings());
+        data.put("errorSchemas", List.of(Map.of("className", "A"), Map.of("className", "B")));
+        assertEquals(List.of(Map.of("className", "A")), view.firstErrorSchemas());
+    }
+
+    @Test
+    void theRowsOfTheRoundTripTestKnowTheLastOne() {
+        data.put("roundTripModels", List.of(Map.of("classname", "A"), Map.of("classname", "B")));
+        assertEquals(",", view.roundTrips().get(0).get("end"));
+        assertEquals("", view.roundTrips().get(1).get("end"));
+        assertEquals(List.of(), view.roundTripChunks());
+    }
+
+    @Test
+    void theCredentialTableIsPrintedOnlyWithEnvironmentVariables() {
+        assertEquals(List.of(), view.environmentTables());
+        data.put("hasSecuritySchemeEnvVars", true);
+        assertEquals(1, view.environmentTables().size());
     }
 
     @Test
