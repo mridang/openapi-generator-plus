@@ -289,6 +289,38 @@ class BetterPHPCodegenTest {
                 .contains("defaulting to the first (application/json)\n"));
     }
 
+    private static Map<String, Object> modelDocs(
+            org.openapitools.codegen.CodegenModel model) {
+        model.classname = "Pet";
+        BetterPHPCodegen.printModelDocs(model,
+                new io.github.mridang.codegen.generators.model.DocText(PhpModelDescriptor.DESCRIPTOR));
+        return model.vendorExtensions;
+    }
+
+    @Test
+    void aModelWithoutDocumentationHasNoClassDocAndSaysWhatItsEnumAndTupleAre() {
+        Map<String, Object> docs = modelDocs(new org.openapitools.codegen.CodegenModel());
+        assertEquals("", docs.get("phpClassDoc"));
+        assertEquals("/**\n * Pet is an enumeration of allowed values.\n */\n", docs.get("phpEnumDoc"));
+        assertEquals("/**\n * Pet is a fixed-length tuple, written as a JSON array of its elements in order.\n */\n",
+                docs.get("phpTupleDoc"));
+    }
+
+    @Test
+    void aDescribedModelIsDocumentedByItsDescription() {
+        org.openapitools.codegen.CodegenModel model = new org.openapitools.codegen.CodegenModel();
+        model.description = "A pet.";
+        assertEquals("/**\n * A pet.\n */\n", modelDocs(model).get("phpClassDoc"));
+    }
+
+    @Test
+    void aModelWithOnlyExternalDocumentationLinksToIt() {
+        org.openapitools.codegen.CodegenModel model = new org.openapitools.codegen.CodegenModel();
+        model.externalDocumentation = new io.swagger.v3.oas.models.ExternalDocumentation()
+                .url("https://example.com/pet").description("More");
+        assertEquals("/**\n * @see https://example.com/pet More\n */\n", modelDocs(model).get("phpClassDoc"));
+    }
+
     @Test
     void quoteInNameIsEscaped() {
         assertEquals("'X-Api\\'Key'", BetterPHPCodegen.toPhpStringLiteral("X-Api'Key"));

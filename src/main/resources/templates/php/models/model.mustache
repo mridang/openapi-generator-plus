@@ -6,17 +6,7 @@
 namespace {{modelPackage}};
 
 {{#vendorExtensions.decided.enumeration}}
-{{#description}}
-/**
- * {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
- */
-{{/description}}
-{{^description}}
-/**
- * {{classname}} is an enumeration of allowed values.
- */
-{{/description}}
-enum {{classname}}{{#vendorExtensions.decided.backedEnum}}: {{{vendorExtensions.decided.rawType}}}{{/vendorExtensions.decided.backedEnum}}
+{{{vendorExtensions.phpEnumDoc}}}enum {{classname}}{{#vendorExtensions.decided.backedEnum}}: {{{vendorExtensions.decided.rawType}}}{{/vendorExtensions.decided.backedEnum}}
 {
 {{#vendorExtensions.decided.members}}
 {{#doc}}
@@ -57,17 +47,7 @@ enum {{classname}}{{#vendorExtensions.decided.backedEnum}}: {{{vendorExtensions.
 {{/vendorExtensions.decided.enumeration}}
 {{^vendorExtensions.decided.enumeration}}
 {{#vendorExtensions.decided.positional}}
-{{#description}}
-/**
- * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
- */
-{{/description}}
-{{^description}}
-/**
- * {{classname}} is a fixed-length tuple, written as a JSON array of its elements in order.
- */
-{{/description}}
-final readonly class {{classname}} implements \Ds\Hashable
+{{{vendorExtensions.phpTupleDoc}}}final readonly class {{classname}} implements \Ds\Hashable
 {
     /**
      * The type of each element in wire order. A leading question mark marks a nullable element. The
@@ -125,42 +105,7 @@ final readonly class {{classname}} implements \Ds\Hashable
 {{/vendorExtensions.decided.positional}}
 {{^vendorExtensions.decided.positional}}
 {{#vendorExtensions.decided.exclusiveUnion}}
-{{#vendorExtensions.decided.notedDeprecated}}
-/**
-{{#description}}
- * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
- *
-{{/description}}
- * @deprecated This schema is deprecated.
-{{#externalDocumentation}}
- * @see {{#lambda.docComment}}{{{url}}}{{/lambda.docComment}} {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
-{{/externalDocumentation}}
- */
-{{/vendorExtensions.decided.notedDeprecated}}
-{{^vendorExtensions.decided.notedDeprecated}}
-{{#description}}
-{{#externalDocumentation}}
-/**
- * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
- *
- * @see {{#lambda.docComment}}{{{url}}}{{/lambda.docComment}} {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
- */
-{{/externalDocumentation}}
-{{^externalDocumentation}}
-/**
- * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
- */
-{{/externalDocumentation}}
-{{/description}}
-{{^description}}
-{{#externalDocumentation}}
-/**
- * @see {{#lambda.docComment}}{{{url}}}{{/lambda.docComment}} {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
- */
-{{/externalDocumentation}}
-{{/description}}
-{{/vendorExtensions.decided.notedDeprecated}}
-class {{classname}} implements \Ds\Hashable
+{{{vendorExtensions.phpClassDoc}}}class {{classname}} implements \Ds\Hashable
 {
 {{^vendorExtensions.decided.discriminatedByMapping}}
 {{>one_of_byte_variants}}
@@ -274,42 +219,7 @@ class {{classname}} implements \Ds\Hashable
 }
 {{/vendorExtensions.decided.exclusiveUnion}}
 {{#vendorExtensions.decided.inclusiveUnion}}
-{{#vendorExtensions.decided.notedDeprecated}}
-/**
-{{#description}}
- * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
- *
-{{/description}}
- * @deprecated This schema is deprecated.
-{{#externalDocumentation}}
- * @see {{#lambda.docComment}}{{{url}}}{{/lambda.docComment}} {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
-{{/externalDocumentation}}
- */
-{{/vendorExtensions.decided.notedDeprecated}}
-{{^vendorExtensions.decided.notedDeprecated}}
-{{#description}}
-{{#externalDocumentation}}
-/**
- * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
- *
- * @see {{#lambda.docComment}}{{{url}}}{{/lambda.docComment}} {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
- */
-{{/externalDocumentation}}
-{{^externalDocumentation}}
-/**
- * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
- */
-{{/externalDocumentation}}
-{{/description}}
-{{^description}}
-{{#externalDocumentation}}
-/**
- * @see {{#lambda.docComment}}{{{url}}}{{/lambda.docComment}} {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
- */
-{{/externalDocumentation}}
-{{/description}}
-{{/vendorExtensions.decided.notedDeprecated}}
-class {{classname}} implements \Ds\Hashable
+{{{vendorExtensions.phpClassDoc}}}class {{classname}} implements \Ds\Hashable
 {
     /** @return array<callable> */
     private static function anyOfCandidates(): array
@@ -420,42 +330,7 @@ class {{classname}} implements \Ds\Hashable
 {{^vendorExtensions.decided.exclusiveUnion}}{{^vendorExtensions.decided.inclusiveUnion}}
 use Symfony\Component\Serializer\Attribute\SerializedName;
 
-{{#vendorExtensions.decided.notedDeprecated}}
-/**
-{{#description}}
- * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
- *
-{{/description}}
- * @deprecated This schema is deprecated.
-{{#externalDocumentation}}
- * @see {{#lambda.docComment}}{{{url}}}{{/lambda.docComment}} {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
-{{/externalDocumentation}}
- */
-{{/vendorExtensions.decided.notedDeprecated}}
-{{^vendorExtensions.decided.notedDeprecated}}
-{{#description}}
-{{#externalDocumentation}}
-/**
- * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
- *
- * @see {{#lambda.docComment}}{{{url}}}{{/lambda.docComment}} {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
- */
-{{/externalDocumentation}}
-{{^externalDocumentation}}
-/**
- * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
- */
-{{/externalDocumentation}}
-{{/description}}
-{{^description}}
-{{#externalDocumentation}}
-/**
- * @see {{#lambda.docComment}}{{{url}}}{{/lambda.docComment}} {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
- */
-{{/externalDocumentation}}
-{{/description}}
-{{/vendorExtensions.decided.notedDeprecated}}
-class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{vendorExtensions.decided.parent}}}{{/vendorExtensions.decided.parent}} implements \Ds\Hashable
+{{{vendorExtensions.phpClassDoc}}}class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{vendorExtensions.decided.parent}}}{{/vendorExtensions.decided.parent}} implements \Ds\Hashable
 {
 {{#vendorExtensions.decided.discriminatedBase}}
 {{#vendorExtensions.decided.discriminator}}

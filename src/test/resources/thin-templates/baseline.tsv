@@ -2445,10 +2445,9 @@ php/models/model.mustache	branch:bytesKind	6
 php/models/model.mustache	branch:collection	7
 php/models/model.mustache	branch:defaultText	9
 php/models/model.mustache	branch:deprecated	6
-php/models/model.mustache	branch:description	15
+php/models/model.mustache	branch:description	2
 php/models/model.mustache	branch:doc	1
 php/models/model.mustache	branch:example	2
-php/models/model.mustache	branch:externalDocumentation	12
 php/models/model.mustache	branch:last	2
 php/models/model.mustache	branch:nullable	2
 php/models/model.mustache	branch:readOnly	3
@@ -2471,7 +2470,6 @@ php/models/model.mustache	branch:vendorExtensions.decided.hasPassword	3
 php/models/model.mustache	branch:vendorExtensions.decided.hasWritesNull	1
 php/models/model.mustache	branch:vendorExtensions.decided.inclusiveUnion	2
 php/models/model.mustache	branch:vendorExtensions.decided.mapped	4
-php/models/model.mustache	branch:vendorExtensions.decided.notedDeprecated	6
 php/models/model.mustache	branch:vendorExtensions.decided.openProperties	4
 php/models/model.mustache	branch:vendorExtensions.decided.positional	2
 php/models/model.mustache	branch:vendorExtensions.decided.typedAdditionalProperties	1
