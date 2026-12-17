@@ -34,6 +34,93 @@ import org.openapitools.codegen.CodegenComposedSchemas;
 class BetterKotlinCodegenTest {
 
     /** The Kotlin generator, with the shared hooks it inherits from its descriptor made callable. */
+    private static io.github.mridang.codegen.generators.model.DecidedModel.Field fieldOf(
+            Schema<?> property, boolean required) {
+        final Schema<Object> owner = new Schema<>();
+        owner.setType("object");
+        owner.addProperty("value", property);
+        if (required) {
+            owner.setRequired(List.of("value"));
+        }
+        return Objects.requireNonNull(io.github.mridang.codegen.generators.model.SharedModelGenerator
+                .generate(Map.of("Owner", owner), KotlinModelDescriptor.DESCRIPTOR)
+                .models()
+                .get(io.github.mridang.codegen.generators.model.ModelId.of("Owner")))
+                .fields()
+                .get(0);
+    }
+
+    private static Schema<Object> formatted(String format, boolean nullable) {
+        final Schema<Object> schema = new Schema<>();
+        schema.setType("string");
+        if (!format.isEmpty()) {
+            schema.setFormat(format);
+        }
+        if (nullable) {
+            schema.setNullable(true);
+        }
+        return schema;
+    }
+
+    @Test
+    void aRequiredByteFieldIsComparedByContentWithoutANullCheck() {
+        assertEquals(
+                "    if (!value.contentEquals(other.value)) return false",
+                BetterKotlinCodegen.equalsStatement(fieldOf(formatted("byte", false), true)));
+    }
+
+    @Test
+    void aRequiredNullableByteFieldIsComparedBehindANullCheck() {
+        assertEquals(
+                String.join("\n",
+                        "    if (value != null) {",
+                        "      if (other.value == null) return false",
+                        "      if (!value.contentEquals(other.value)) return false",
+                        "    } else if (other.value != null) {",
+                        "      return false",
+                        "    }"),
+                BetterKotlinCodegen.equalsStatement(fieldOf(formatted("byte", true), true)));
+    }
+
+    @Test
+    void anOptionalByteFieldIsComparedBehindANullCheck() {
+        assertTrue(BetterKotlinCodegen.equalsStatement(fieldOf(formatted("byte", false), false))
+                .startsWith("    if (value != null) {"));
+    }
+
+    @Test
+    void aDateTimeFieldIsComparedWithEquals() {
+        assertTrue(BetterKotlinCodegen.equalsStatement(fieldOf(formatted("date-time", false), false))
+                .contains("} else if (!value.equals(other.value)) {"));
+    }
+
+    @Test
+    void aStringFieldIsComparedWithTheOperator() {
+        assertEquals(
+                "    if (value != other.value) return false",
+                BetterKotlinCodegen.equalsStatement(fieldOf(formatted("", false), true)));
+    }
+
+    @Test
+    void aByteFieldIsHashedByContentOnlyNullSafeWhenItMayBeNull() {
+        assertEquals(
+                "    result = 31 * result + value.contentHashCode()",
+                BetterKotlinCodegen.hashStatement(fieldOf(formatted("byte", false), true)));
+        assertEquals(
+                "    result = 31 * result + (value?.contentHashCode() ?: 0)",
+                BetterKotlinCodegen.hashStatement(fieldOf(formatted("byte", true), true)));
+        assertEquals(
+                "    result = 31 * result + (value?.contentHashCode() ?: 0)",
+                BetterKotlinCodegen.hashStatement(fieldOf(formatted("byte", false), false)));
+    }
+
+    @Test
+    void aStringFieldIsHashedWithHashCode() {
+        assertEquals(
+                "    result = 31 * result + value.hashCode()",
+                BetterKotlinCodegen.hashStatement(fieldOf(formatted("", false), true)));
+    }
+
     private static final class DescriptorProbe extends BetterKotlinCodegen {
         @Override
         protected String enumRawType(final EnumValueKind kind, final boolean isLong) {

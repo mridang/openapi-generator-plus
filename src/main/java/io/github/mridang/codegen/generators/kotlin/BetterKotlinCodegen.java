@@ -1,5 +1,8 @@
 package io.github.mridang.codegen.generators.kotlin;
 
+import org.openapitools.codegen.CodegenProperty;
+import org.openapitools.codegen.CodegenModel;
+import io.github.mridang.codegen.generators.PresenceSyntax;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.operation.MultipartFileParts;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
@@ -1214,10 +1217,151 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                             .filter(path -> !path.startsWith("kotlin.collections."))
                             .map(path -> Map.of("import", path.replace("{base}", runtimePackage())))
                             .collect(Collectors.toList()));
+                    spellModel(modelMap.getModel(), (DecidedModel) decided);
                 }
             }
         }
         return result;
+    }
+
+    /** How a property is compared in a written {@code equals}, by the comparison its type needs. */
+    private static final Map<DecidedModel.Equality.Mode, PresenceSyntax> EQUALS_SYNTAX = Map.of(
+            DecidedModel.Equality.Mode.DEFAULT, new PresenceSyntax()
+                    .form("text", "*", "    if (%{name} != other.%{name}) return false"),
+            DecidedModel.Equality.Mode.VALUE_BASED, new PresenceSyntax().form("text", "*", String.join("\n",
+                    "    if (%{name} == null) {",
+                    "      if (other.%{name} != null) return false",
+                    "    } else if (!%{name}.equals(other.%{name})) {",
+                    "      return false",
+                    "    }")),
+            DecidedModel.Equality.Mode.CONTENT, nullCheckedEquals(
+                    "if (!%{name}.contentEquals(other.%{name})) return false"),
+            DecidedModel.Equality.Mode.LIST_CONTENT, nullCheckedEquals(
+                    "if (%{name}.size != other.%{name}.size) return false",
+                    "if (!%{name}.zip(other.%{name}).all { (a, b) -> a.contentEquals(b) }) return false"),
+            DecidedModel.Equality.Mode.MAP_CONTENT, new PresenceSyntax()
+                    .form("text", "required", String.join("\n",
+                            "    if (%{name}.keys != other.%{name}.keys) return false",
+                            "    if (!%{name}.all { (k, v) -> v.contentEquals(other.%{name}[k]) }) return false"))
+                    .form("text", "nullable", nullChecked(
+                            "if (%{name}.keys != other.%{name}!!.keys) return false",
+                            "if (!%{name}.all { (k, v) -> v.contentEquals(other.%{name}!![k]) }) return false"))
+                    .form("text", "*", nullChecked(
+                            "if (%{name}.keys != other.%{name}!!.keys) return false",
+                            "if (!%{name}.all { (k, v) -> v.contentEquals(other.%{name}!![k]) }) return false")),
+            DecidedModel.Equality.Mode.NUMERIC, nullCheckedEquals(
+                    "if (%{name}.compareTo(other.%{name}) != 0) return false"),
+            DecidedModel.Equality.Mode.DEEP, new PresenceSyntax()
+                    .form("text", "required", "    if (!(%{deepEquals})) return false")
+                    .form("text", "*", String.join("\n",
+                            "    if (%{name} == null) {",
+                            "      if (other.%{name} != null) return false",
+                            "    } else if (other.%{name} == null || !(%{deepEquals})) {",
+                            "      return false",
+                            "    }"))
+                    .form("text", "nullable", String.join("\n",
+                            "    if (%{name} == null) {",
+                            "      if (other.%{name} != null) return false",
+                            "    } else if (other.%{name} == null || !(%{deepEquals})) {",
+                            "      return false",
+                            "    }")));
+
+    /** How a property is hashed in a written {@code hashCode}, by the comparison its type needs. */
+    private static final Map<DecidedModel.Equality.Mode, PresenceSyntax> HASH_SYNTAX = Map.of(
+            DecidedModel.Equality.Mode.DEFAULT, hashes("%{name}.hashCode()", "(%{name}?.hashCode() ?: 0)"),
+            DecidedModel.Equality.Mode.VALUE_BASED, hashes("%{name}.hashCode()", "(%{name}?.hashCode() ?: 0)"),
+            DecidedModel.Equality.Mode.CONTENT,
+            hashes("%{name}.contentHashCode()", "(%{name}?.contentHashCode() ?: 0)"),
+            DecidedModel.Equality.Mode.LIST_CONTENT, hashes(
+                    "%{name}.fold(0) { acc, e -> 31 * acc + e.contentHashCode() }",
+                    "(%{name}?.fold(0) { acc, e -> 31 * acc + e.contentHashCode() } ?: 0)"),
+            // The per-entry hashes are XORed, so the result does not depend on map order.
+            DecidedModel.Equality.Mode.MAP_CONTENT, hashes(
+                    "%{name}.entries.fold(0) { acc, e -> acc xor (e.key.hashCode() * 31 + e.value.contentHashCode()) }",
+                    "(%{name}?.entries?.fold(0) { acc, e -> acc xor (e.key.hashCode() * 31 + e.value.contentHashCode()) } ?: 0)"),
+            // stripTrailingZeros makes 1.5 and 1.50 hash alike, matching compareTo in equals.
+            DecidedModel.Equality.Mode.NUMERIC, hashes(
+                    "%{name}.stripTrailingZeros().hashCode()", "(%{name}?.stripTrailingZeros()?.hashCode() ?: 0)"),
+            DecidedModel.Equality.Mode.DEEP, hashes("(%{deepHash})", "(%{name}?.let { %{deepHashIt} } ?: 0)"));
+
+    private static String nullChecked(String... comparisons) {
+        final List<String> lines = new ArrayList<>();
+        lines.add("    if (%{name} != null) {");
+        lines.add("      if (other.%{name} == null) return false");
+        for (final String comparison : comparisons) {
+            lines.add("      " + comparison);
+        }
+        lines.add("    } else if (other.%{name} != null) {");
+        lines.add("      return false");
+        lines.add("    }");
+        return String.join("\n", lines);
+    }
+
+    private static PresenceSyntax nullCheckedEquals(String... comparisons) {
+        final String checked = nullChecked(comparisons);
+        return new PresenceSyntax()
+                .form("text", "required", "    " + String.join("\n    ", comparisons))
+                .form("text", "nullable", checked)
+                .form("text", "*", checked);
+    }
+
+    private static PresenceSyntax hashes(String present, String mayBeNull) {
+        final String line = "    result = 31 * result + ";
+        return new PresenceSyntax()
+                .form("text", "required", line + present)
+                .form("text", "nullable", line + mayBeNull)
+                .form("text", "*", line + mayBeNull);
+    }
+
+    /**
+     * The statement that compares one property in the written {@code equals} of a model.
+     *
+     * @param field the decided property
+     * @return the lines, without a trailing line break
+     */
+    static String equalsStatement(DecidedModel.Field field) {
+        return writeEquality(EQUALS_SYNTAX, field);
+    }
+
+    /**
+     * The statement that folds one property into the written {@code hashCode} of a model.
+     *
+     * @param field the decided property
+     * @return the line, without a trailing line break
+     */
+    static String hashStatement(DecidedModel.Field field) {
+        return writeEquality(HASH_SYNTAX, field);
+    }
+
+    private static String writeEquality(
+            Map<DecidedModel.Equality.Mode, PresenceSyntax> syntax, DecidedModel.Field field) {
+        final DecidedModel.Equality equality = field.equality();
+        final Map<String, Object> values = Map.of(
+                "name", field.name(),
+                "deepEquals", equality.deepEquals(),
+                "deepHash", equality.deepHash(),
+                "deepHashIt", equality.deepHashIt());
+        return Objects.requireNonNull(Objects.requireNonNull(syntax.get(equality.mode()))
+                .write(field.required(), field.nullable(), false, values::get)
+                .get("text"));
+    }
+
+    /**
+     * Gives the model and each of its properties the Kotlin texts its template prints where the
+     * text depends on a decision.
+     *
+     * @param model the model
+     * @param view the decided view of the model
+     */
+    private static void spellModel(CodegenModel model, DecidedModel view) {
+        for (final CodegenProperty property : model.allVars) {
+            final Object decided = property.vendorExtensions.get("decided");
+            if (decided instanceof DecidedModel.Field) {
+                final DecidedModel.Field field = (DecidedModel.Field) decided;
+                property.vendorExtensions.put("kotlinEquals", equalsStatement(field));
+                property.vendorExtensions.put("kotlinHash", hashStatement(field));
+            }
+        }
     }
 
     @Override
