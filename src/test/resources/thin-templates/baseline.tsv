@@ -1184,7 +1184,6 @@ java/api/response_headers.mustache	branch:isArray	4
 java/api/response_headers.mustache	branch:isString	4
 java/api/response_headers.mustache	branch:setCookie	2
 java/api/response_headers.mustache	lambda:javadocDescription	1
-java/api_info.mustache	section:appDescriptionProse	1
 java/auth/scheme_authenticator.mustache	section:hasEnv	6
 java/auth/scheme_authenticator.mustache	section:hasEnvVars	2
 java/auth/scheme_authenticator.mustache	section:hasOAuth2MetadataUrl	2

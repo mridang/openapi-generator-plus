@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.files;
 
+import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.DocText;
 import io.swagger.v3.oas.models.ExternalDocumentation;
@@ -125,6 +126,22 @@ public class DecidedClient {
   /** The description of the application as the comment at the head of a file prints it. */
   public String clientDescriptionComment() {
     return spelling().headerComment.apply(text("appDescriptionProse"));
+  }
+
+  /** The name line of the comment at the head of a file, when the application has a name. */
+  public List<String> clientAppNameComments() {
+    return OptionalBlock.of(text("appName").isEmpty() ? null : clientAppNameComment());
+  }
+
+  /** The description line of the comment at the head of a file, when the application has one. */
+  public List<String> clientDescriptionComments() {
+    return OptionalBlock.of(text("appDescriptionProse").isEmpty() ? null : clientDescriptionComment());
+  }
+
+  /** The version of the document as a comment prints it, when the document has one. */
+  public List<String> clientVersionComments() {
+    final String version = text("version");
+    return OptionalBlock.of(version.isEmpty() ? null : ((DocText) Objects.requireNonNull(data.get("docText"), "no doc text")).comment(version));
   }
 
   /** The description of the application as the documentation of the root module prints it. */
