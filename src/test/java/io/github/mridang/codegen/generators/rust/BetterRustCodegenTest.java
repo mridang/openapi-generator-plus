@@ -691,4 +691,29 @@ class BetterRustCodegenTest {
                 argumentForm("optionsDoc", "options", true));
         assertEquals("", argumentForm("optionsDoc", "path", false));
     }
+
+    @org.junit.jupiter.api.Test
+    void aDocumentedExampleDeclaresAndPassesTheArgumentsBySlot() {
+        assertEquals("\n    pet: Pet,", argumentForm("exampleDeclare", "path", false));
+        assertEquals("\n    pet: Option<Pet>,", argumentForm("exampleDeclare", "body", true));
+        assertEquals("\n    server: Option<&dyn Pet>,", argumentForm("exampleDeclareServer", "server", true));
+        assertEquals("\n    options: Option<&Pet>,", argumentForm("exampleDeclareOptions", "options", true));
+        assertEquals("pet, ", argumentForm("exampleForward", "body", false));
+        assertEquals("", argumentForm("exampleForward", "server", true));
+        assertEquals("server, ", argumentForm("exampleForwardServer", "server", true));
+        assertEquals("options", argumentForm("exampleForwardOptions", "options", true));
+        assertEquals("None, ", argumentForm("exampleNoneServer", "server", true));
+        assertEquals("None", argumentForm("exampleNoneOptions", "options", true));
+        assertEquals("", argumentForm("exampleNoneOptions", "path", false));
+    }
+
+    @org.junit.jupiter.api.Test
+    void aFakeRecordsItsPathArgumentsAndWhetherItGotOptions() {
+        assertEquals("{:?},", argumentForm("fakeFormat", "path", false));
+        assertEquals("", argumentForm("fakeFormat", "body", false));
+        assertEquals(" options={}", argumentForm("fakeFormatOptions", "options", true));
+        assertEquals("pet, ", argumentForm("fakeArgument", "path", false));
+        assertEquals("options.is_some()", argumentForm("fakeArgumentOptions", "options", true));
+        assertEquals("", argumentForm("fakeArgumentOptions", "server", true));
+    }
 }

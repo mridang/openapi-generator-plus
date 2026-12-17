@@ -336,30 +336,12 @@ use {{packageName}}::{{clientClassName}};
 use {{packageName}}::Error;
 
 async fn {{operationId}}_or_report(
-    client: &{{clientClassName}},
-{{#vendorExtensions.decided.opSignatureArgs}}
-{{#decidedSlot.slotPath}}
-    {{paramName}}: {{{dataType}}},
-{{/decidedSlot.slotPath}}
-{{#decidedSlot.slotBody}}
-    {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
-{{/decidedSlot.slotBody}}
-{{/vendorExtensions.decided.opSignatureArgs}}
-{{#vendorExtensions.decided.opSignatureArgs}}
-{{#decidedSlot.slotServer}}
-    server: Option<&dyn {{{dataType}}}>,
-{{/decidedSlot.slotServer}}
-{{/vendorExtensions.decided.opSignatureArgs}}
-{{#vendorExtensions.decided.opSignatureArgs}}
-{{#decidedSlot.slotOptions}}
-    options: Option<&{{{dataType}}}>,
-{{/decidedSlot.slotOptions}}
-{{/vendorExtensions.decided.opSignatureArgs}}
+    client: &{{clientClassName}},{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleDeclare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleDeclareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleDeclareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
     request_content_type: Option<&str>,
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
 ) {
-    match client.{{clientPropertyName}}.{{operationId}}({{#vendorExtensions.decided.opSignatureArgs}}{{^decidedSlot.slotServer}}{{^decidedSlot.slotOptions}}{{paramName}}, {{/decidedSlot.slotOptions}}{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotServer}}server, {{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}options{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, request_content_type{{/vendorExtensions.decided.opHasMultipleConsumes}}).await {
+    match client.{{clientPropertyName}}.{{operationId}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleForward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleForwardServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleForwardOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, request_content_type{{/vendorExtensions.decided.opHasMultipleConsumes}}).await {
 {{#returnType}}
         Ok(value) => println!("Found: {value:?}"),
 {{/returnType}}
@@ -433,19 +415,9 @@ use {{packageName}}::models::{{{dataType}}};
 {{/decided.clientBinaryStreamOperation}}
 
 async fn download(
-    client: &{{clientClassName}},
-{{#decided.clientBinaryStreamOperation}}
-{{#vendorExtensions.decided.opSignatureArgs}}
-{{#decidedSlot.slotPath}}
-    {{paramName}}: {{{dataType}}},
-{{/decidedSlot.slotPath}}
-{{#decidedSlot.slotBody}}
-    {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
-{{/decidedSlot.slotBody}}
-{{/vendorExtensions.decided.opSignatureArgs}}
-{{/decided.clientBinaryStreamOperation}}
+    client: &{{clientClassName}},{{#decided.clientBinaryStreamOperation}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleDeclare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{/decided.clientBinaryStreamOperation}}
 ) -> Result<u64, Box<dyn std::error::Error + Send + Sync>> {
-    let mut stream = client.{{#decided.clientBinaryStreamOperation}}{{#decided.clientBinaryStreamGroup}}{{clientPropertyName}}{{/decided.clientBinaryStreamGroup}}.{{operationId}}({{#vendorExtensions.decided.opSignatureArgs}}{{^decidedSlot.slotServer}}{{^decidedSlot.slotOptions}}{{paramName}}, {{/decidedSlot.slotOptions}}{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotServer}}None, {{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}None{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, None{{/vendorExtensions.decided.opHasMultipleConsumes}}).await?{{/decided.clientBinaryStreamOperation}};
+    let mut stream = client.{{#decided.clientBinaryStreamOperation}}{{#decided.clientBinaryStreamGroup}}{{clientPropertyName}}{{/decided.clientBinaryStreamGroup}}.{{operationId}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleForward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, None{{/vendorExtensions.decided.opHasMultipleConsumes}}).await?{{/decided.clientBinaryStreamOperation}};
     println!("{}", stream.status_code());
     let mut size = 0;
     while let Some(chunk) = stream.next().await {
@@ -476,19 +448,9 @@ use {{packageName}}::models::{{{dataType}}};
 {{/decided.clientJsonLinesStreamOperation}}
 
 async fn read_json_lines(
-    client: &{{clientClassName}},
-{{#decided.clientJsonLinesStreamOperation}}
-{{#vendorExtensions.decided.opSignatureArgs}}
-{{#decidedSlot.slotPath}}
-    {{paramName}}: {{{dataType}}},
-{{/decidedSlot.slotPath}}
-{{#decidedSlot.slotBody}}
-    {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
-{{/decidedSlot.slotBody}}
-{{/vendorExtensions.decided.opSignatureArgs}}
-{{/decided.clientJsonLinesStreamOperation}}
+    client: &{{clientClassName}},{{#decided.clientJsonLinesStreamOperation}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleDeclare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{/decided.clientJsonLinesStreamOperation}}
 ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-    let mut feed = client.{{#decided.clientJsonLinesStreamOperation}}{{#decided.clientJsonLinesStreamGroup}}{{clientPropertyName}}{{/decided.clientJsonLinesStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{^decidedSlot.slotServer}}{{^decidedSlot.slotOptions}}{{paramName}}, {{/decidedSlot.slotOptions}}{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotServer}}None, {{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}None{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, None{{/vendorExtensions.decided.opHasMultipleConsumes}}, None).await?{{/decided.clientJsonLinesStreamOperation}};
+    let mut feed = client.{{#decided.clientJsonLinesStreamOperation}}{{#decided.clientJsonLinesStreamGroup}}{{clientPropertyName}}{{/decided.clientJsonLinesStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleForward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, None{{/vendorExtensions.decided.opHasMultipleConsumes}}, None).await?{{/decided.clientJsonLinesStreamOperation}};
     while let Some(item) = feed.next().await {
         println!("{:?}", item?);
     }
@@ -511,19 +473,9 @@ use {{packageName}}::models::{{{dataType}}};
 {{/decided.clientSseStreamOperation}}
 
 async fn read_events(
-    client: &{{clientClassName}},
-{{#decided.clientSseStreamOperation}}
-{{#vendorExtensions.decided.opSignatureArgs}}
-{{#decidedSlot.slotPath}}
-    {{paramName}}: {{{dataType}}},
-{{/decidedSlot.slotPath}}
-{{#decidedSlot.slotBody}}
-    {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
-{{/decidedSlot.slotBody}}
-{{/vendorExtensions.decided.opSignatureArgs}}
-{{/decided.clientSseStreamOperation}}
+    client: &{{clientClassName}},{{#decided.clientSseStreamOperation}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleDeclare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{/decided.clientSseStreamOperation}}
 ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-    let mut feed = client.{{#decided.clientSseStreamOperation}}{{#decided.clientSseStreamGroup}}{{clientPropertyName}}{{/decided.clientSseStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{^decidedSlot.slotServer}}{{^decidedSlot.slotOptions}}{{paramName}}, {{/decidedSlot.slotOptions}}{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotServer}}None, {{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}None{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, None{{/vendorExtensions.decided.opHasMultipleConsumes}}, None).await?{{/decided.clientSseStreamOperation}};
+    let mut feed = client.{{#decided.clientSseStreamOperation}}{{#decided.clientSseStreamGroup}}{{clientPropertyName}}{{/decided.clientSseStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleForward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, None{{/vendorExtensions.decided.opHasMultipleConsumes}}, None).await?{{/decided.clientSseStreamOperation}};
     while let Some(item) = feed.next().await {
         println!("{:?}", item?.data);
     }
@@ -546,17 +498,9 @@ use {{packageName}}::{{clientClassName}};
 {{#decided.clientPagedOperation}}
 
 async fn read_everything(
-    client: &{{clientClassName}},
-{{#vendorExtensions.decided.opSignatureArgs}}
-{{#decidedSlot.slotPath}}
-    {{paramName}}: {{{dataType}}},
-{{/decidedSlot.slotPath}}
-{{#decidedSlot.slotBody}}
-    {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
-{{/decidedSlot.slotBody}}
-{{/vendorExtensions.decided.opSignatureArgs}}
+    client: &{{clientClassName}},{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleDeclare}}}{{/vendorExtensions.decided.opSignatureArgs}}
 ) -> Result<(), {{packageName}}::Error> {
-    let list = client.{{#decided.clientPagedGroup}}{{clientPropertyName}}{{/decided.clientPagedGroup}}.{{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{^decidedSlot.slotServer}}{{^decidedSlot.slotOptions}}{{paramName}}, {{/decidedSlot.slotOptions}}{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}None{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}});
+    let list = client.{{#decided.clientPagedGroup}}{{clientPropertyName}}{{/decided.clientPagedGroup}}.{{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleForward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneOptions}}}{{/vendorExtensions.decided.opSignatureArgs}});
     let mut items = list.items();
     while let Some(item) = items.next().await {
         println!("{:?}", item?);
