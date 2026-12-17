@@ -38,6 +38,180 @@ import org.openapitools.codegen.CodegenServer;
  */
 class BetterNodeCodegenTest {
 
+    private static CodegenProperty leaf(java.util.function.Consumer<CodegenProperty> kind) {
+        final CodegenProperty property = new CodegenProperty();
+        property.isPrimitiveType = true;
+        kind.accept(property);
+        return property;
+    }
+
+    private static String argument(String type, String kind) {
+        return "(x: unknown) => ObjectSerializer.deserializeLeaf<" + type + ">(x, '" + kind + "')\n";
+    }
+
+    @Test
+    @DisplayName("an element is decoded by its primitive kind")
+    void elementArgumentByPrimitiveKind() {
+        assertEquals(argument("number", "int32"), BetterNodeCodegen.elementArgument(leaf(p -> p.isInteger = true)));
+        assertEquals(argument("number", "int64"), BetterNodeCodegen.elementArgument(leaf(p -> p.isLong = true)));
+        assertEquals(argument("bigint", "bigint"), BetterNodeCodegen.elementArgument(leaf(p -> {
+            p.isLong = true;
+            p.vendorExtensions.put("isBigint", true);
+        })));
+        assertEquals(argument("boolean", "boolean"), BetterNodeCodegen.elementArgument(leaf(p -> p.isBoolean = true)));
+        assertEquals(argument("number", "double"), BetterNodeCodegen.elementArgument(leaf(p -> p.isDouble = true)));
+        assertEquals(argument("number", "double"), BetterNodeCodegen.elementArgument(leaf(p -> p.isFloat = true)));
+        assertEquals(argument("string", "string"), BetterNodeCodegen.elementArgument(leaf(p -> p.isString = true)));
+        assertEquals(argument("Uint8Array", "byte"), BetterNodeCodegen.elementArgument(leaf(p -> p.isByteArray = true)));
+        assertEquals(argument("Date | null", "date"), BetterNodeCodegen.elementArgument(leaf(p -> p.isDateTime = true)));
+        assertEquals(argument("string | null", "plainDate"), BetterNodeCodegen.elementArgument(leaf(p -> p.isDate = true)));
+        assertEquals("(x: unknown) => x as unknown\n", BetterNodeCodegen.elementArgument(leaf(p -> p.dataType = "unknown")));
+    }
+
+    @Test
+    @DisplayName("a nullable element says so, a decimal one names its wire form")
+    void elementArgumentNullableAndDecimal() {
+        assertEquals("(x: unknown) => ObjectSerializer.deserializeLeaf<number>(x, 'int32', true)\n",
+                BetterNodeCodegen.elementArgument(leaf(p -> {
+                    p.isInteger = true;
+                    p.isNullable = true;
+                })));
+        assertEquals("(x: unknown) => ObjectSerializer.deserializeDecimal(x, true)\n",
+                BetterNodeCodegen.elementArgument(leaf(p -> {
+                    p.vendorExtensions.put("isDecimalLeaf", true);
+                    p.vendorExtensions.put("isStringDecimalLeaf", true);
+                })));
+        assertEquals("(x: unknown) => ObjectSerializer.deserializeDecimal(x, false, true)\n",
+                BetterNodeCodegen.elementArgument(leaf(p -> {
+                    p.vendorExtensions.put("isDecimalLeaf", true);
+                    p.isNullable = true;
+                })));
+    }
+
+    @Test
+    @DisplayName("an element that is a model, an enum or a container is decoded as that")
+    void elementArgumentModelsEnumsAndContainers() {
+        final CodegenProperty model = new CodegenProperty();
+        model.complexType = "Item";
+        assertEquals("Item\n", BetterNodeCodegen.elementArgument(model));
+        final CodegenProperty inline = leaf(p -> {
+            p.isEnum = true;
+            p.dataType = "'a'";
+        });
+        assertEquals("(x: unknown) => x as 'a'\n", BetterNodeCodegen.elementArgument(inline));
+        final CodegenProperty named = leaf(p -> {
+            p.isEnumRef = true;
+            p.dataType = "Kind";
+        });
+        assertEquals("(x: unknown) => ObjectSerializer.deserializeEnum<Kind>(x, Kind as unknown as Record<string, unknown>)\n",
+                BetterNodeCodegen.elementArgument(named));
+        final CodegenProperty list = new CodegenProperty();
+        list.isArray = true;
+        list.items = model;
+        assertEquals("(x: unknown) => ObjectSerializer.deserializeArray(x, Item\n)\n",
+                BetterNodeCodegen.elementArgument(list));
+        final CodegenProperty map = new CodegenProperty();
+        map.isMap = true;
+        map.items = list;
+        assertEquals("(x: unknown) => ObjectSerializer.deserializeMap(x, (x: unknown) => ObjectSerializer.deserializeArray(x, Item\n)\n)\n",
+                BetterNodeCodegen.elementArgument(map));
+    }
+
+    private static CodegenOperation returning(String type, java.util.function.Consumer<CodegenProperty> kind) {
+        final CodegenOperation op = new CodegenOperation();
+        op.returnType = type;
+        op.returnBaseType = type;
+        op.returnProperty = new CodegenProperty();
+        kind.accept(op.returnProperty);
+        return op;
+    }
+
+    @Test
+    @DisplayName("the response decoder follows the return type")
+    void responseDecoderByReturnType() {
+        assertEquals("null", BetterNodeCodegen.responseDecoder(new CodegenOperation()));
+        assertEquals("(json: unknown) => ObjectSerializer.deserialize(json, Item)!",
+                BetterNodeCodegen.responseDecoder(returning("Item", p -> { })));
+        assertEquals("(json: unknown) => ObjectSerializer.deserializeEnum<Kind>(json, Kind as unknown as Record<string, unknown>)",
+                BetterNodeCodegen.responseDecoder(returning("Kind", p -> p.isEnumRef = true)));
+        final CodegenOperation text = returning("string", p -> { });
+        text.returnTypeIsPrimitive = true;
+        assertEquals("(json: unknown) => json as string", BetterNodeCodegen.responseDecoder(text));
+        text.returnProperty.isEnumRef = true;
+        assertEquals("(json: unknown) => ObjectSerializer.deserializeEnum<string>(json, string as unknown as Record<string, unknown>)",
+                BetterNodeCodegen.responseDecoder(text));
+        final CodegenOperation bytes = returning("Uint8Array", p -> p.isByteArray = true);
+        bytes.returnTypeIsPrimitive = true;
+        assertEquals("(json: unknown) => ObjectSerializer.decodeBase64(json as string)",
+                BetterNodeCodegen.responseDecoder(bytes));
+        bytes.returnProperty.isBinary = true;
+        assertEquals("(json: unknown) => ObjectSerializer.toBinary(json)", BetterNodeCodegen.responseDecoder(bytes));
+        final CodegenOperation decimal = returning("Decimal", p -> p.vendorExtensions.put("isDecimalLeaf", true));
+        decimal.returnTypeIsPrimitive = true;
+        assertEquals("(json: unknown) => ObjectSerializer.deserializeDecimal(json, false)!",
+                BetterNodeCodegen.responseDecoder(decimal));
+        final CodegenOperation big = returning("bigint", p -> p.vendorExtensions.put("isBigint", true));
+        big.returnTypeIsPrimitive = true;
+        assertEquals("(json: unknown) => ObjectSerializer.deserializeLeaf<bigint>(json, 'bigint')",
+                BetterNodeCodegen.responseDecoder(big));
+    }
+
+    @Test
+    @DisplayName("a list, set or map response decodes each element")
+    void responseDecoderContainers() {
+        final CodegenProperty element = new CodegenProperty();
+        element.complexType = "Item";
+        final CodegenOperation op = returning("Array<Item>", p -> p.items = element);
+        op.isArray = true;
+        assertEquals("(json: unknown) => ObjectSerializer.deserializeArray(json, Item\n)",
+                BetterNodeCodegen.responseDecoder(op));
+        op.returnProperty.setUniqueItems(true);
+        assertEquals("(json: unknown) => new Set(ObjectSerializer.deserializeArray(json, Item\n))",
+                BetterNodeCodegen.responseDecoder(op));
+        op.isArray = false;
+        op.isMap = true;
+        assertEquals("(json: unknown) => ObjectSerializer.deserializeMap(json, Item\n)",
+                BetterNodeCodegen.responseDecoder(op));
+    }
+
+    @Test
+    @DisplayName("the response kind is bytes, text or a model")
+    void responseKindByReturnType() {
+        assertEquals("undefined", BetterNodeCodegen.responseKind(new CodegenOperation()));
+        final CodegenOperation bare = new CodegenOperation();
+        bare.returnType = "Item";
+        assertEquals("'model'", BetterNodeCodegen.responseKind(bare));
+        assertEquals("'binary'", BetterNodeCodegen.responseKind(returning("Blob", p -> p.isBinary = true)));
+        assertEquals("'binary'", BetterNodeCodegen.responseKind(returning("Blob", p -> p.isFile = true)));
+        assertEquals("'model'", BetterNodeCodegen.responseKind(returning("Uint8Array", p -> p.isByteArray = true)));
+        assertEquals("'string'", BetterNodeCodegen.responseKind(returning("string", p -> p.isString = true)));
+        assertEquals("'model'", BetterNodeCodegen.responseKind(returning("Kind", p -> {
+            p.isString = true;
+            p.isEnumRef = true;
+        })));
+        assertEquals("'model'", BetterNodeCodegen.responseKind(returning("Item", p -> { })));
+    }
+
+    @Test
+    @DisplayName("the request is authenticated as the operation's security says")
+    void securityArgumentBySecurity() {
+        final CodegenOperation op = new CodegenOperation();
+        final Map<String, Object> decided = new HashMap<>();
+        op.vendorExtensions.put("op", decided);
+        assertEquals("undefined", BetterNodeCodegen.securityArgument(op));
+        decided.put("securityNone", true);
+        assertEquals("NO_AUTH", BetterNodeCodegen.securityArgument(op));
+        decided.put("hasSecuritySchemes", true);
+        decided.put("securitySchemeOrder", List.of(Map.of("schemeId", "basic"), Map.of("schemeId", "bearer")));
+        assertEquals("this.resolveSchemeAuth(['basic', 'bearer'])", BetterNodeCodegen.securityArgument(op));
+        decided.put("hasAllOfGroup", true);
+        decided.put("securityAlternatives", List.of(
+                Map.of("schemeIds", List.of(Map.of("schemeId", "key"), Map.of("schemeId", "basic"))),
+                Map.of("schemeIds", List.of(Map.of("schemeId", "bearer")))));
+        assertEquals("this.resolveRequirementAuth([['key', 'basic'], ['bearer']])",
+                BetterNodeCodegen.securityArgument(op));
+    }
+
     @Test
     void quotesAPlainName() {
         assertEquals("'X-Api-Key'", BetterNodeCodegen.quoteSingle("X-Api-Key"));

@@ -742,6 +742,11 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         }
         objs.put("usesValueSerializer", usesValueSerializer(objs));
         objs.put("usesObjectSerializer", usesObjectSerializer(objs));
+        if (operations != null && operations.get("operation") instanceof List) {
+            for (final Object op : (List<?>) operations.get("operation")) {
+                writeCallText((CodegenOperation) op);
+            }
+        }
         return objs;
     }
 
@@ -1107,6 +1112,182 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                         || leaf.isBinary
                         || Boolean.TRUE.equals(leaf.vendorExtensions.get("isDecimalLeaf"))
                         || Boolean.TRUE.equals(leaf.vendorExtensions.get("isBigint")));
+    }
+
+    /** Puts the arguments of the request call that depend on the operation on it, as {@code nodeText}. */
+    private static void writeCallText(CodegenOperation op) {
+        final Map<String, String> text = new HashMap<>();
+        text.put("decoder", Boolean.TRUE.equals(nodeOpFlag(op, "hasMultiple2xx")) ? "" : responseDecoder(op) + ",");
+        text.put("security", securityArgument(op));
+        text.put("binaryBody", Boolean.toString(op.bodyParam != null && op.bodyParam.isBinary));
+        text.put("responseKind", responseKind(op));
+        op.vendorExtensions.put("nodeText", text);
+    }
+
+    /** The function that decodes the body of the single success response, or {@code null}. */
+    static String responseDecoder(CodegenOperation op) {
+        if (op.returnType == null || op.returnType.isEmpty()) {
+            return "null";
+        }
+        final CodegenProperty property = op.returnProperty;
+        final String items = property == null || property.items == null ? "" : elementArgument(property.items);
+        final StringBuilder out = new StringBuilder();
+        if (op.isArray && property != null) {
+            final String array = "ObjectSerializer.deserializeArray(json, " + items + ")";
+            out.append("(json: unknown) => ").append(property.getUniqueItems() ? "new Set(" + array + ")" : array);
+        }
+        if (op.isMap) {
+            out.append("(json: unknown) => ObjectSerializer.deserializeMap(json, ").append(items).append(')');
+        }
+        if (op.isArray || op.isMap || property == null) {
+            return out.toString();
+        }
+        final String asEnum = "(json: unknown) => ObjectSerializer.deserializeEnum<" + op.returnType + ">(json, "
+                + op.returnType + " as unknown as Record<string, unknown>)";
+        if (!op.returnTypeIsPrimitive) {
+            return property.isEnumRef ? asEnum
+                    : "(json: unknown) => ObjectSerializer.deserialize(json, " + op.returnBaseType + ")!";
+        }
+        if (property.isByteArray) {
+            return property.isBinary ? "(json: unknown) => ObjectSerializer.toBinary(json)"
+                    : "(json: unknown) => ObjectSerializer.decodeBase64(json as string)";
+        }
+        if (property.isEnumRef) {
+            return asEnum;
+        }
+        final boolean decimal = flagged(property, "isDecimalLeaf");
+        final boolean bigint = flagged(property, "isBigint");
+        if (decimal) {
+            out.append("(json: unknown) => ObjectSerializer.deserializeDecimal(json, ")
+                    .append(flagged(property, "isStringDecimalLeaf")).append(")!");
+        }
+        if (bigint) {
+            out.append("(json: unknown) => ObjectSerializer.deserializeLeaf<bigint>(json, 'bigint')");
+        } else if (!decimal) {
+            out.append("(json: unknown) => json as ").append(op.returnType);
+        }
+        return out.toString();
+    }
+
+    /**
+     * The function that decodes one element of a list or map, however deeply nested. An enum or a date is
+     * recognised before a model, so neither is mistaken for a model class.
+     */
+    static String elementArgument(CodegenProperty element) {
+        // Every element ends with a line break, which the formatter of the generated SDK removes.
+        return elementFunction(element) + "\n";
+    }
+
+    private static String elementFunction(CodegenProperty element) {
+        final String items = element.items == null ? "" : elementArgument(element.items);
+        final StringBuilder out = new StringBuilder();
+        if (element.isArray) {
+            out.append("(x: unknown) => ObjectSerializer.deserializeArray(x, ").append(items).append(')');
+        }
+        if (element.isMap) {
+            out.append("(x: unknown) => ObjectSerializer.deserializeMap(x, ").append(items).append(')');
+        }
+        if (element.isArray || element.isMap) {
+            return out.toString();
+        }
+        final String nullable = element.isNullable ? ", true" : "";
+        if (flagged(element, "isDecimalLeaf")) {
+            return "(x: unknown) => ObjectSerializer.deserializeDecimal(x, " + flagged(element, "isStringDecimalLeaf")
+                    + nullable + ")";
+        }
+        if (element.isEnum) {
+            out.append("(x: unknown) => x as ").append(element.dataType);
+        }
+        if (element.isEnumRef) {
+            out.append("(x: unknown) => ObjectSerializer.deserializeEnum<").append(element.dataType)
+                    .append(">(x, ").append(element.dataType).append(" as unknown as Record<string, unknown>)");
+        }
+        if (element.isEnum || element.isEnumRef) {
+            return out.toString();
+        }
+        if (element.isByteArray) {
+            return leafArgument("Uint8Array", "byte", nullable);
+        }
+        if (element.isDateTime) {
+            out.append(leafArgument("Date | null", "date", ""));
+        }
+        if (element.isDate) {
+            out.append(leafArgument("string | null", "plainDate", ""));
+        }
+        if (element.isDateTime || element.isDate) {
+            return out.toString();
+        }
+        if (!element.isPrimitiveType) {
+            return element.complexType == null ? "" : element.complexType;
+        }
+        if (element.isInteger) {
+            return leafArgument("number", "int32", nullable);
+        }
+        if (element.isLong) {
+            return flagged(element, "isBigint") ? leafArgument("bigint", "bigint", nullable)
+                    : leafArgument("number", "int64", nullable);
+        }
+        if (element.isBoolean) {
+            return leafArgument("boolean", "boolean", nullable);
+        }
+        if (element.isDouble || element.isFloat) {
+            return (element.isDouble ? leafArgument("number", "double", nullable) : "")
+                    + (element.isFloat ? leafArgument("number", "double", nullable) : "");
+        }
+        if (element.isString) {
+            return leafArgument("string", "string", nullable);
+        }
+        return "(x: unknown) => x as " + element.dataType;
+    }
+
+    private static String leafArgument(String type, String kind, String nullable) {
+        return "(x: unknown) => ObjectSerializer.deserializeLeaf<" + type + ">(x, '" + kind + "'" + nullable + ")";
+    }
+
+    private static boolean flagged(CodegenProperty property, String key) {
+        return Boolean.TRUE.equals(property.vendorExtensions.get(key));
+    }
+
+    /** The authentication an operation's request is sent with. */
+    static String securityArgument(CodegenOperation op) {
+        if (!Boolean.TRUE.equals(nodeOpFlag(op, "hasSecuritySchemes"))) {
+            return Boolean.TRUE.equals(nodeOpFlag(op, "securityNone")) ? "NO_AUTH" : "undefined";
+        }
+        if (!Boolean.TRUE.equals(nodeOpFlag(op, "hasAllOfGroup"))) {
+            return "this.resolveSchemeAuth([" + schemeIdList(nodeOpFlag(op, "securitySchemeOrder")) + "])";
+        }
+        final List<String> alternatives = new ArrayList<>();
+        final Object declared = nodeOpFlag(op, "securityAlternatives");
+        for (final Object alternative : declared instanceof List ? (List<?>) declared : List.of()) {
+            alternatives.add("[" + schemeIdList(((Map<?, ?>) alternative).get("schemeIds")) + "]");
+        }
+        return "this.resolveRequirementAuth([" + String.join(", ", alternatives) + "])";
+    }
+
+    private static String schemeIdList(@Nullable Object schemes) {
+        final List<String> ids = new ArrayList<>();
+        for (final Object scheme : schemes instanceof List ? (List<?>) schemes : List.of()) {
+            ids.add("'" + ((Map<?, ?>) scheme).get("schemeId") + "'");
+        }
+        return String.join(", ", ids);
+    }
+
+    /** How the transport reads the body of the success response: as bytes, as text or as a model. */
+    static String responseKind(CodegenOperation op) {
+        if (op.returnType == null || op.returnType.isEmpty()) {
+            return "undefined";
+        }
+        final CodegenProperty property = op.returnProperty;
+        if (property == null) {
+            return "'model'";
+        }
+        if (property.isBinary || property.isFile) {
+            return "'binary'";
+        }
+        if (property.isByteArray || !property.isString || property.isEnumRef) {
+            return "'model'";
+        }
+        return "'string'";
     }
 
     @Nullable
