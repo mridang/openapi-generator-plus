@@ -288,6 +288,86 @@ class BetterKotlinCodegenTest {
         assertEquals("?.", spelled(op -> { }, param).vendorExtensions.get("kotlinOptionsAccess"));
     }
 
+    private static Map<String, Object> called(
+            Map<String, Object> decorators,
+            java.util.function.Consumer<org.openapitools.codegen.CodegenOperation> arrange,
+            String sseTerminator) {
+        final org.openapitools.codegen.CodegenOperation op = new org.openapitools.codegen.CodegenOperation();
+        op.operationId = "find";
+        arrange.accept(op);
+        op.vendorExtensions.put("op", decorators);
+        op.vendorExtensions.put(
+                "decidedCall", io.github.mridang.codegen.generators.operation.DecidedCall.of(op, decorators));
+        BetterKotlinCodegen.spellCall(op, "ThingApi", sseTerminator);
+        return op.vendorExtensions;
+    }
+
+    @Test
+    void theRequestContentTypeIsAnArgumentOnlyWhenTheCallerChoosesIt() {
+        final Map<String, Object> chosen = called(Map.of("hasMultipleConsumes", true), op -> { }, "");
+        assertEquals(", requestContentType: String?", chosen.get("kotlinContentTypeParam"));
+        assertEquals("effectiveRequestContentType", chosen.get("kotlinContentType"));
+        final Map<String, Object> fixed = called(Map.of("effectiveConsumes", "application/json"), op -> { }, "");
+        assertEquals("", fixed.get("kotlinContentTypeParam"));
+        assertEquals("\"application/json\"", fixed.get("kotlinContentType"));
+    }
+
+    @Test
+    void theAuthenticatorFollowsTheSecurityOfTheOperation() {
+        assertEquals("null", called(Map.of(), op -> { }, "").get("kotlinAuthenticator"));
+        assertEquals("NoAuth", called(Map.of("securityNone", true), op -> { }, "").get("kotlinAuthenticator"));
+        assertEquals(
+                "schemeAuthenticator(\"a\", \"b\")",
+                called(Map.of("hasSecuritySchemes", true, "securitySchemeOrder",
+                                List.of(Map.of("schemeId", "a"), Map.of("schemeId", "b"))), op -> { }, "")
+                        .get("kotlinAuthenticator"));
+        assertEquals(
+                "requirementAuthenticator(arrayOf(\"a\", \"b\"), arrayOf(\"c\"))",
+                called(Map.of("hasSecuritySchemes", true, "hasAllOfGroup", true, "securityAlternatives", List.of(
+                                Map.of("schemeIds", List.of(Map.of("schemeId", "a"), Map.of("schemeId", "b"))),
+                                Map.of("schemeIds", List.of(Map.of("schemeId", "c"))))), op -> { }, "")
+                        .get("kotlinAuthenticator"));
+    }
+
+    @Test
+    void theFramingOfAStreamIsItsTerminatorOrItsRecordSeparator() {
+        assertEquals("                terminator = null,\n",
+                called(Map.of("streamsSse", true), op -> { }, "").get("kotlinStreamFraming"));
+        assertEquals("                terminator = \"[DONE]\",\n",
+                called(Map.of("streamsSse", true), op -> { }, "[DONE]").get("kotlinStreamFraming"));
+        assertEquals("                recordSeparated = true,\n",
+                called(Map.of("streamRecordSeparated", true), op -> { }, "").get("kotlinStreamFraming"));
+        assertEquals("", called(Map.of(), op -> { }, "").get("kotlinStreamFraming"));
+    }
+
+    @Test
+    void theInvokerFollowsWhatTheOperationReturns() {
+        assertEquals("invokeApiForStream",
+                called(Map.of("streamsBinary", true), op -> { }, "").get("kotlinInvoker"));
+        assertEquals("invokeApiForResult<Unit>", called(Map.of(), op -> { }, "").get("kotlinInvoker"));
+        final Map<String, Object> typed = called(Map.of(), op -> op.returnType = "Thing", "");
+        assertEquals("invokeApiForResult<\n            Thing,\n        >", typed.get("kotlinInvoker"));
+        assertEquals("return ", typed.get("kotlinReturnKeyword"));
+    }
+
+    @Test
+    void theBodyArgumentIsTheFormTheBodyOrNull() {
+        assertEquals("null", called(Map.of(), op -> { }, "").get("kotlinBodyArgument"));
+        assertEquals("thing", called(Map.of(), op -> {
+            op.bodyParam = new org.openapitools.codegen.CodegenParameter();
+            op.bodyParam.paramName = "thing";
+        }, "").get("kotlinBodyArgument"));
+        assertEquals("formBody", called(Map.of(), op -> op.formParams.add(
+                new org.openapitools.codegen.CodegenParameter()), "").get("kotlinBodyArgument"));
+    }
+
+    @Test
+    void aDeprecatedOperationIsMarked() {
+        assertEquals("    @Deprecated(\"This operation is deprecated.\")\n",
+                called(Map.of(), op -> op.isDeprecated = true, "").get("kotlinDeprecated"));
+        assertEquals("", called(Map.of(), op -> { }, "").get("kotlinDeprecated"));
+    }
+
     private static final class DescriptorProbe extends BetterKotlinCodegen {
         @Override
         protected String enumRawType(final EnumValueKind kind, final boolean isLong) {

@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.kotlin;
 
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import io.github.mridang.codegen.generators.operation.DecidedCall;
 import org.openapitools.codegen.CodegenProperty;
@@ -264,6 +265,21 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                 .rule("checkArgument", "+limitDouble", "%{limitDouble}")
                 .rule("checkArgument", "", "%{limit}")
                 .literal(pattern -> "\"" + escapeKotlinString(pattern) + "\"");
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected ArgumentSyntax argumentSyntax() {
+        return new ArgumentSyntax()
+                .form("nullMark", "*", "")
+                .form("nullMark", "*?", "?")
+                .form("nullDefault", "*", "")
+                .form("nullDefault", "*?", "? = null")
+                .form("pageOptions", "*", "")
+                .form("pageOptions", "options", "        val pageOptions = %{name}\n")
+                .form("pageOptions", "options?", "        val pageOptions = %{name} ?: %{type}()\n")
+                .form("pageArgument", "*", "%{name}")
+                .form("pageArgument", "options", "pageOptions.copy(");
     }
 
     /** {@inheritDoc} */
@@ -1538,6 +1554,105 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         }
     }
 
+    /**
+     * Gives the operation the texts its method, its documentation and its invocation print where
+     * the text depends on a decision about the operation.
+     *
+     * @param op the operation, after its decorators were populated
+     * @param classname the API class the operation is declared in
+     * @param sseTerminator the data of the event that ends a stream, empty when there is none
+     */
+    static void spellCall(CodegenOperation op, String classname, String sseTerminator) {
+        final Object found = op.vendorExtensions.get("decidedCall");
+        if (!(found instanceof DecidedCall)) {
+            return;
+        }
+        final DecidedCall call = (DecidedCall) found;
+        final Object decorators = op.vendorExtensions.get("op");
+        final Map<?, ?> view = decorators instanceof Map ? (Map<?, ?>) decorators : Map.of();
+        final Map<String, Object> out = op.vendorExtensions;
+        final boolean selects = call.callSelectsContentType();
+        out.put("kotlinContentTypeParam", selects ? ", requestContentType: String?" : "");
+        out.put("kotlinContentTypeDefault", selects ? ", requestContentType: String? = null" : "");
+        out.put("kotlinContentTypeArg", selects ? ", requestContentType" : "");
+        out.put("kotlinContentTypeLine", selects ? "\n            requestContentType," : "");
+        out.put("kotlinContentTypeDoc", selects
+                ? "     * @param requestContentType one of the declared request content-types; when null the first "
+                        + "declared type is used (defaults to the first declared content-type)\n"
+                : "");
+        out.put("kotlinContentType",
+                selects ? "effectiveRequestContentType" : "\"" + view.get("effectiveConsumes") + "\"");
+        out.put("kotlinOptionsDoc", call.callHasOptions()
+                ? "     * @param options options for query, header, form, cookie parameters and the per-call timeout, "
+                        + "headers, maxRetries and rawQuery"
+                : "     * @param options the per-call timeout, headers, maxRetries and rawQuery");
+        out.put("kotlinDeprecatedDoc", op.isDeprecated ? "     * @deprecated This operation is deprecated.\n" : "");
+        out.put("kotlinDeprecated", op.isDeprecated ? "    @Deprecated(\"This operation is deprecated.\")\n" : "");
+        out.put("kotlinBodyArgument", bodyArgument(op));
+        out.put("kotlinAuthenticator", authenticator(call));
+        out.put("kotlinStreamInvoker", call.callStreamsSse() ? "invokeApiForSse" : "invokeApiForJsonLines");
+        out.put("kotlinStreamDecoder", call.callStreamTyped()
+                ? "{ objectSerializer.deserialize<" + view.get("streamItem") + ">(it) }" : "null");
+        if (call.callStreamsSse()) {
+            out.put("kotlinStreamFraming", "                terminator = "
+                    + (sseTerminator.isEmpty() ? "null" : "\"" + sseTerminator + "\"") + ",\n");
+        } else {
+            out.put("kotlinStreamFraming",
+                    call.callStreamRecordSeparated() ? "                recordSeparated = true,\n" : "");
+        }
+        final boolean returns = call.callReturns();
+        out.put("kotlinReturnKeyword", returns ? "return " : "");
+        out.put("kotlinReturnDoc", returns ? "     * @return " + op.returnType + "\n" : "");
+        out.put("kotlinUnwrap", returns ? String.join("\n",
+                "",
+                "        ).let { result ->",
+                "            result.data ?: throw ApiException(",
+                "                result.statusCode,",
+                "                \"Expected a response body for " + op.operationId + " but received none\",",
+                "                result.headers,",
+                "                result.rawBody,",
+                "            )",
+                "        }") : "\n        )");
+        if (call.callStreamsBinary()) {
+            out.put("kotlinInvoker", "invokeApiForStream");
+            out.put("kotlinCallName", "");
+        } else {
+            out.put("kotlinInvoker", returns
+                    ? "invokeApiForResult<\n            " + op.returnType + ",\n        >" : "invokeApiForResult<Unit>");
+            out.put("kotlinCallName", "                \"" + classname + "." + op.operationId + "\",\n");
+        }
+    }
+
+    private static String bodyArgument(CodegenOperation op) {
+        if (op.getHasFormParams()) {
+            return "formBody";
+        }
+        return op.bodyParam == null ? "null" : op.bodyParam.paramName;
+    }
+
+    private static String authenticator(DecidedCall call) {
+        if (!call.callNamesSchemes()) {
+            return call.callAnonymous() ? "NoAuth" : "null";
+        }
+        if (!call.callCombinesSchemes()) {
+            return "schemeAuthenticator(" + schemeList(call.callSchemeOrder()) + ")";
+        }
+        final Object alternatives = call.callSecurityAlternatives();
+        final List<?> requirements = alternatives instanceof List ? (List<?>) alternatives : List.of();
+        return "requirementAuthenticator(" + requirements.stream()
+                .map(requirement -> "arrayOf(" + schemeList(((Map<?, ?>) requirement).get("schemeIds")) + ")")
+                .collect(Collectors.joining(", ")) + ")";
+    }
+
+    private static String schemeList(@Nullable Object schemes) {
+        if (!(schemes instanceof List)) {
+            return "";
+        }
+        return ((List<?>) schemes).stream()
+                .map(scheme -> "\"" + escapeKotlinString(String.valueOf(((Map<?, ?>) scheme).get("schemeId"))) + "\"")
+                .collect(Collectors.joining(", "));
+    }
+
     private static DecidedParameter decisions(CodegenParameter param) {
         return (DecidedParameter) Objects.requireNonNull(param.vendorExtensions.get("decided"));
     }
@@ -1754,6 +1869,8 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                 printStreamReturn(op, decidedOperation(op).stream());
                 spellOptionReads(op);
                 spellRequest(op, result.getOperations().getClassname());
+                spellCall(op, result.getOperations().getClassname(),
+                        String.valueOf(additionalProperties.getOrDefault("sseTerminator", "")));
                 addPagedItemImport(op, imports);
                 anyBodySource |= op.bodyParam != null && "BodySource".equals(op.bodyParam.dataType);
                 anyBodySource |= usesMultipartFile(op);
