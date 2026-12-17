@@ -457,6 +457,8 @@ class BetterElixirCodegenTest {
         assertEquals(", Sdk.Models.Pet.t(), Sdk.Models.Tag.t() | nil, Sdk.Api.Options.GetOptions.t() | nil", optional.get("argTypes"));
         assertEquals(", id, body \\\\ nil, options \\\\ nil", optional.get("argParams"));
         assertEquals(", id, body, options", optional.get("argNames"));
+        assertEquals(", id, _body \\\\ nil, _options \\\\ nil", optional.get("fakeParams"));
+        assertEquals("id, ", optional.get("fakePathArgs"));
         assertEquals(", id, body, %{page_options | after: cursor}", optional.get("argCursor"));
         assertEquals(", id, body, page_options", optional.get("argPage"));
         assertEquals("\n    page_options = options || %Sdk.Api.Options.GetOptions{}\n", optional.get("pageOptions"));

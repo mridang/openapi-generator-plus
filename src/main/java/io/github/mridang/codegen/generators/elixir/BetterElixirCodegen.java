@@ -332,6 +332,8 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         final StringBuilder names = new StringBuilder();
         final StringBuilder cursor = new StringBuilder();
         final StringBuilder page = new StringBuilder();
+        final StringBuilder fakeParams = new StringBuilder();
+        final StringBuilder fakePathArgs = new StringBuilder();
         String optionsDoc = "";
         String pageOptions = "";
         final String options = moduleName + ".Api.Options." + optionsClass;
@@ -346,6 +348,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                 case OPTIONS:
                     types.append(", ").append(options).append(optionsRequired ? ".t()" : ".t() | nil");
                     params.append(", ").append(name).append(optionsRequired ? "" : " \\\\ nil");
+                    fakeParams.append(", _").append(name).append(optionsRequired ? "" : " \\\\ nil");
                     cursor.append(", %{page_options | ").append(cursorParam).append(": cursor}");
                     page.append(", page_options");
                     optionsDoc = "\n    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`)"
@@ -355,12 +358,15 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                             + (optionsRequired ? "" : " || %" + options + "{}") + "\n";
                     continue;
                 case BODY:
+                    fakeParams.append(", _").append(name).append(argument.optional ? " \\\\ nil" : "");
                     types.append(", ").append(type).append(argument.optional ? " | nil" : "");
                     params.append(", ").append(name).append(argument.optional ? " \\\\ nil" : "");
                     break;
                 default:
                     types.append(", ").append(type);
                     params.append(", ").append(name);
+                    fakeParams.append(", ").append(name);
+                    fakePathArgs.append(name).append(", ");
                     break;
             }
             cursor.append(", ").append(name);
@@ -368,7 +374,8 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         }
         return Map.of("argTypes", types.toString(), "argParams", params.toString(), "argNames", names.toString(),
                 "argCursor", cursor.toString(), "argPage", page.toString(), "optionsDoc", optionsDoc,
-                "pageOptions", pageOptions);
+                "pageOptions", pageOptions, "fakeParams", fakeParams.toString(),
+                "fakePathArgs", fakePathArgs.toString());
     }
 
     private void spellParameterValues(CodegenOperation op) {

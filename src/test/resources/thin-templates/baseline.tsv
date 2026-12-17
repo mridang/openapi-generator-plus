@@ -917,12 +917,7 @@ elixir/test/default_api_client_unit_test.mustache	branch:decided.clientApiKeyHea
 elixir/test/default_api_client_unit_test.mustache	branch:decided.clientHasApiKeyHeaderNames	1
 elixir/test/default_api_client_unit_test.mustache	branch:generateTests	1
 elixir/test/event_stream_test.mustache	branch:generateTests	1
-elixir/test/fake_group.mustache	branch:decidedSlot.slotBody	6
-elixir/test/fake_group.mustache	branch:decidedSlot.slotOptions	6
-elixir/test/fake_group.mustache	branch:nullable	6
 elixir/test/fake_group.mustache	branch:vendorExtensions.decided.opHasPagesMethod	1
-elixir/test/fake_group.mustache	branch:vendorExtensions.decided.opOptionsParamRequired	6
-elixir/test/fake_group.mustache	branch:vendorExtensions.decided.opSignatureArgsNoServer	10
 elixir/test/fake_group.mustache	branch:vendorExtensions.decided.opStreamOnly	2
 elixir/test/header_selector_test.mustache	branch:generateTests	1
 elixir/test/metadata_test.mustache	branch:generateTests	1
