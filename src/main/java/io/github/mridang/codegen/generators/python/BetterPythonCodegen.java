@@ -6,6 +6,7 @@ import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.auth.SchemeKind;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
+import java.util.function.UnaryOperator;
 import io.github.mridang.codegen.generators.files.DecidedClient;
 import io.github.mridang.codegen.generators.files.FileCondition;
 
@@ -1005,6 +1006,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final CodegenModel model = modelMap.getModel();
                 model.vendorExtensions.put("classDocstring", classDocstring(model));
+                attachTemplateViews(model);
                 if (!(model.vendorExtensions.get("decided") instanceof DecidedModel)) {
                     continue;
                 }
@@ -1028,6 +1030,23 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             }
         }
         return result;
+    }
+
+    /** Gives the model and each of its properties the view the logicless model template reads. */
+    private void attachTemplateViews(final CodegenModel model) {
+        final UnaryOperator<String> memberDoc =
+                text -> docText().line(toRstText(DocText.Unescape.DOUBLE_QUOTED.apply(text)));
+        model.vendorExtensions.put(
+                "py", new PythonModelView(model, memberDoc, text -> docText().singleLine(text)));
+        for (final CodegenProperty property : model.vars) {
+            property.vendorExtensions.put(
+                    "py",
+                    new PythonPropertyView(
+                            property,
+                            text -> docText().comment(text),
+                            memberDoc,
+                            text -> modelDescriptor().stringLiteral(text)));
+        }
     }
 
     @Override

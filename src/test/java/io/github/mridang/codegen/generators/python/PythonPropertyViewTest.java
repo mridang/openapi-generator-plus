@@ -1,0 +1,124 @@
+package io.github.mridang.codegen.generators.python;
+
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.enumOf;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.java;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.object;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.string;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import io.github.mridang.codegen.generators.model.DecidedModel;
+import io.github.mridang.codegen.generators.model.ModelId;
+import io.github.mridang.codegen.generators.model.SharedModelGenerator;
+import io.swagger.v3.oas.models.media.Schema;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import org.junit.jupiter.api.Test;
+import org.openapitools.codegen.CodegenProperty;
+
+@SuppressWarnings("NullAway")
+class PythonPropertyViewTest {
+
+    private static final List<Boolean> YES = List.of(true);
+    private static final List<Boolean> NO = List.of();
+
+    private final CodegenProperty property = new CodegenProperty();
+
+    private PythonPropertyView view() {
+        return new PythonPropertyView(property, text -> "c:" + text, text -> "d:" + text, text -> "'" + text + "'");
+    }
+
+    private static DecidedModel.Field field(String... required) {
+        final Map<String, Schema<?>> properties = new LinkedHashMap<>();
+        properties.put("name", string(null));
+        final Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Pet", object(properties, required));
+        return Objects.requireNonNull(
+                        SharedModelGenerator.generate(components, java()).models().get(ModelId.of("Pet")))
+                .fields()
+                .get(0);
+    }
+
+    private PythonPropertyView with(DecidedModel.Field field) {
+        property.vendorExtensions.put("decided", field);
+        return view();
+    }
+
+    @Test
+    void aFieldWithASpelledDefaultPrintsIt() {
+        assertEquals(YES, with(field().withDefault("'x'")).plainDefaults());
+        assertEquals(NO, view().deferredDefaults());
+        assertEquals(NO, view().noneDefaults());
+    }
+
+    @Test
+    void anOptionalFieldWithoutADefaultDefaultsToNone() {
+        assertEquals(YES, with(field().withDefault("")).noneDefaults());
+        assertEquals(NO, view().plainDefaults());
+    }
+
+    @Test
+    void aRequiredFieldWithoutADefaultPrintsNone() {
+        assertEquals(NO, with(field("name").withDefault("")).noneDefaults());
+    }
+
+    @Test
+    void theAccessMarksChooseOneExtra() {
+        final DecidedModel.Field plain = field();
+        assertEquals(NO, with(plain).readOnlyOnly());
+        assertEquals(NO, view().writeOnlyOnly());
+        assertEquals(NO, view().readAndWriteOnly());
+    }
+
+    @Test
+    void flagsThatAreNotSetPrintNothing() {
+        assertEquals(NO, with(field()).deprecations());
+        assertEquals(NO, view().writesNull());
+        assertEquals(field().annotationLines(), view().annotationLines());
+        property.vendorExtensions.clear();
+        assertEquals(List.of(), view().annotationLines());
+    }
+
+    @Test
+    void theNameLiteral() {
+        assertEquals("'" + field().name() + "'", with(field()).nameLiteral());
+        property.vendorExtensions.clear();
+        assertEquals("", view().nameLiteral());
+    }
+
+    @Test
+    void theFieldIsTheContextOfItsDeclaration() {
+        final DecidedModel.Field field = field();
+        assertEquals(List.of(field), with(field).fields());
+        property.vendorExtensions.clear();
+        assertEquals(List.of(), view().fields());
+    }
+
+    @Test
+    void anExampleIsAnOptionalComment() {
+        assertEquals(List.of(), view().exampleComments());
+        property.example = "rex";
+        assertEquals(List.of("c:rex"), view().exampleComments());
+        assertEquals(List.of(), view().examples());
+    }
+
+    @Test
+    void aDescriptionIsAnOptionalArgument() {
+        assertEquals(List.of(), view().descriptions());
+        property.description = "the name";
+        assertEquals(List.of("the name"), view().descriptions());
+    }
+
+    @Test
+    void anInlineEnumIsAnOptionalClass() {
+        assertEquals(List.of(), view().inlineEnums());
+        final Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Level", enumOf("low"));
+        final DecidedModel level = Objects.requireNonNull(
+                SharedModelGenerator.generate(components, java()).models().get(ModelId.of("Level")));
+        property.vendorExtensions.put("decidedEnum", level);
+        assertEquals(1, view().inlineEnums().size());
+        assertEquals(level.typeName(), view().inlineEnums().get(0).get("typeName"));
+    }
+}
