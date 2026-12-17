@@ -1,6 +1,7 @@
 package io.github.mridang.codegen.generators.go;
 
 import com.samskivert.mustache.Escapers;
+import io.github.mridang.codegen.generators.PresenceSyntax;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.operation.MultipartFileParts;
@@ -1264,6 +1265,13 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         final Object hasMore = pagination instanceof Map ? ((Map<?, ?>) pagination).get("hasMorePropertyName") : null;
         texts.put("goPageHasMore", pagination instanceof Map && isSet(((Map<?, ?>) pagination).get("hasHasMore"))
                 ? "func(body " + type + ") *bool { return pageFlag(body." + hasMore + ") }" : "nil");
+        texts.put("goExampleAssign", type == null ? "err =" : "result, err :=");
+        texts.put("goExamplePrint", type == null ? "fmt.Println(\"done\")" : "fmt.Println(result)");
+        texts.put("goInterfaceMethods", isSet(d.get("streamOnly"))
+                ? "\"" + Objects.toString(d.get("streamMethodName"), "") + "\", "
+                : "\"" + op.operationId + "\", \"" + op.operationId + "WithHTTPInfo\", ");
+        texts.put("goScopeCell", isSet(d.get("hasScopeSummary"))
+                ? Objects.toString(d.get("scopeSummary"), "") : "none");
         texts.put("goPageSummary", op.summary == null || op.summary.isEmpty()
                 ? "lists " + op.operationId + " one page at a time" : op.summary);
         return texts;
@@ -1847,6 +1855,24 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     }
 
 
+    /** How a model writes the fields it masks, replaces and presets, by whether the field is a pointer. */
+    @Override
+    protected PresenceSyntax fieldSyntax() {
+        final String maskPointer = "\tif masked.%{name} != nil {\n\t\tmask := \"***\"\n"
+                + "\t\tmasked.%{name} = &mask\n\t}";
+        return new PresenceSyntax()
+                .form("mask", "required", "\tmasked.%{name} = \"***\"")
+                .form("mask", "nullable", maskPointer)
+                .form("mask", "optional", maskPointer)
+                .form("with", "required", "\to.%{name} = value")
+                .form("with", "nullable", "\to.%{name} = &value")
+                .form("with", "optional", "\to.%{name} = &value")
+                .form("preset", "required", "\t\t%{name}: default%{name},")
+                .form("preset", "nullable", "\t\t%{name}: &default%{name},")
+                .form("preset", "optional", "\t\t%{name}: &default%{name},");
+    }
+
+
     /** How the constraint validator of the language is written. */
     @Override
     protected io.github.mridang.codegen.generators.ConstraintSyntax constraintSyntax() {
@@ -1913,6 +1939,9 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 .form("parameter", "body?", "%{name} *%{type}")
                 .form("parameter", "options", "options *opts.%{type}")
                 .form("parameter", "server", "server %{type}")
+                .form("nilArgument", "*", "")
+                .form("nilArgument", "options", "nil")
+                .form("nilArgument", "server", "nil")
                 .form("pageArgument", "*", "%{name}")
                 .form("pageArgument", "options", "&page")
                 .form("pageBase", "*", "")

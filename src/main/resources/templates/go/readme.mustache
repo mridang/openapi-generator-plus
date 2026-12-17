@@ -309,7 +309,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 {{#apis}}
 {{#operations}}
 {{#operation}}
-| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{#vendorExtensions.decided.opHasScopeSummary}}{{{vendorExtensions.op.scopeSummary}}}{{/vendorExtensions.decided.opHasScopeSummary}}{{^vendorExtensions.decided.opHasScopeSummary}}none{{/vendorExtensions.decided.opHasScopeSummary}} |
+| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{{vendorExtensions.goScopeCell}}} |
 {{/operation}}
 {{/operations}}
 {{/apis}}

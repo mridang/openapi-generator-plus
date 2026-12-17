@@ -509,6 +509,46 @@ class BetterGoCodegenTest {
   }
 
   @Test
+  @DisplayName("a model field is masked, replaced and preset by value only when it is required and not nullable")
+  void fieldSyntaxFollowsThePointer() {
+    final Map<String, Object> values = Map.of("name", "Token");
+    final Map<String, String> plain =
+        new BetterGoCodegen().fieldSyntax().write(true, false, false, values::get);
+    assertEquals("\tmasked.Token = \"***\"", plain.get("mask"));
+    assertEquals("\to.Token = value", plain.get("with"));
+    assertEquals("\t\tToken: defaultToken,", plain.get("preset"));
+    for (final Map<String, String> pointer : List.of(
+        new BetterGoCodegen().fieldSyntax().write(true, true, false, values::get),
+        new BetterGoCodegen().fieldSyntax().write(false, false, false, values::get),
+        new BetterGoCodegen().fieldSyntax().write(false, true, false, values::get))) {
+      assertEquals("\tif masked.Token != nil {\n\t\tmask := \"***\"\n\t\tmasked.Token = &mask\n\t}",
+          pointer.get("mask"));
+      assertEquals("\to.Token = &value", pointer.get("with"));
+      assertEquals("\t\tToken: &defaultToken,", pointer.get("preset"));
+    }
+  }
+
+  @Test
+  @DisplayName("the example, scope and interface texts follow the return type, the scopes and the stream kind")
+  void operationTextsSpellTheExampleAndTheInterface() {
+    final CodegenOperation op = new CodegenOperation();
+    op.operationId = "Ping";
+    op.path = "/a";
+    Map<String, Object> texts = BetterGoCodegen.operationTexts(op, Map.of(), null);
+    assertEquals("err =", texts.get("goExampleAssign"));
+    assertEquals("fmt.Println(\"done\")", texts.get("goExamplePrint"));
+    assertEquals("none", texts.get("goScopeCell"));
+    assertEquals("\"Ping\", \"PingWithHTTPInfo\", ", texts.get("goInterfaceMethods"));
+    op.returnType = "Pet";
+    texts = BetterGoCodegen.operationTexts(op, Map.of("streamOnly", true, "streamMethodName", "PingStream",
+        "hasScopeSummary", true, "scopeSummary", "read"), null);
+    assertEquals("result, err :=", texts.get("goExampleAssign"));
+    assertEquals("fmt.Println(result)", texts.get("goExamplePrint"));
+    assertEquals("read", texts.get("goScopeCell"));
+    assertEquals("\"PingStream\", ", texts.get("goInterfaceMethods"));
+  }
+
+  @Test
   void serverSelectorPlacement() {
     org.junit.jupiter.api.Assertions.assertEquals(ServerPlacement.MOVED_BEFORE_OPTIONS, new BetterGoCodegen().serverPlacement());
   }

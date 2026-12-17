@@ -284,23 +284,7 @@ func (o {{classname}}) String() string {
 	masked := o
 {{#fields}}
 {{#redacted}}
-{{#required}}
-{{#nullable}}
-	if masked.{{name}} != nil {
-		mask := "***"
-		masked.{{name}} = &mask
-	}
-{{/nullable}}
-{{^nullable}}
-	masked.{{name}} = "***"
-{{/nullable}}
-{{/required}}
-{{^required}}
-	if masked.{{name}} != nil {
-		mask := "***"
-		masked.{{name}} = &mask
-	}
-{{/required}}
+{{{fieldText.mask}}}
 {{/redacted}}
 {{/fields}}
 	data, err := json.Marshal(masked)
@@ -325,17 +309,7 @@ func (o {{classname}}) String() string {
 {{#fields}}
 // With{{name}} returns a copy of the model with {{name}} replaced; the receiver is unchanged.
 func (o {{classname}}) With{{name}}(value {{{valueTypeText}}}) {{classname}} {
-{{#required}}
-{{#nullable}}
-	o.{{name}} = &value
-{{/nullable}}
-{{^nullable}}
-	o.{{name}} = value
-{{/nullable}}
-{{/required}}
-{{^required}}
-	o.{{name}} = &value
-{{/required}}
+{{{fieldText.with}}}
 	return o
 }
 {{#required}}
@@ -399,17 +373,7 @@ func New{{classname}}({{#constructorFields}}{{argName}} {{{typeText}}}{{^-last}}
 		{{name}}: {{argName}},
 {{/constructorFields}}
 {{#presetFields}}
-{{#required}}
-{{#nullable}}
-		{{name}}: &default{{name}},
-{{/nullable}}
-{{^nullable}}
-		{{name}}: default{{name}},
-{{/nullable}}
-{{/required}}
-{{^required}}
-		{{name}}: &default{{name}},
-{{/required}}
+{{{fieldText.preset}}}
 {{/presetFields}}
 	}
 }

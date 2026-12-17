@@ -1095,10 +1095,6 @@ go/errors_exports.mustache	branch:decided.clientErrorSchemas	2
 go/errors_exports.mustache	branch:decided.clientHasErrorSchemas	1
 go/examples/quickstart.mustache	branch:decided.clientExampleOperation	1
 go/examples/quickstart.mustache	branch:decided.clientHasExampleOperation	2
-go/examples/quickstart.mustache	branch:decidedSlot.slotOptions	1
-go/examples/quickstart.mustache	branch:decidedSlot.slotServer	1
-go/examples/quickstart.mustache	branch:vendorExtensions.decided.opReturns	4
-go/examples/quickstart.mustache	branch:vendorExtensions.decided.opSignatureArgs	1
 go/go_mod.mustache	branch:generateTests	1
 go/go_mod.mustache	section:licenseIsSpdx	2
 go/makefile.mustache	branch:generateTests	1
@@ -1121,13 +1117,12 @@ go/models/model.mustache	branch:holdsDecimal	2
 go/models/model.mustache	branch:holdsDecimalString	2
 go/models/model.mustache	branch:inclusiveUnion	1
 go/models/model.mustache	branch:notedDeprecated	4
-go/models/model.mustache	branch:nullable	7
+go/models/model.mustache	branch:nullable	1
 go/models/model.mustache	branch:object	1
 go/models/model.mustache	branch:openProperties	5
 go/models/model.mustache	branch:positional	2
 go/models/model.mustache	branch:readOnly	1
-go/models/model.mustache	branch:redacted	1
-go/models/model.mustache	branch:required	11
+go/models/model.mustache	branch:required	5
 go/models/model.mustache	branch:rewritesFields	2
 go/models/model.mustache	branch:writeOnly	1
 go/models/model.mustache	branch:writesNull	3
@@ -1161,7 +1156,6 @@ go/readme.mustache	branch:decided.clientSecuritySchemeDescriptions	1
 go/readme.mustache	branch:decided.clientSecuritySchemeEnvVars	1
 go/readme.mustache	branch:decided.clientSseStreamOperation	1
 go/readme.mustache	branch:licenseName	1
-go/readme.mustache	branch:vendorExtensions.decided.opHasScopeSummary	2
 go/readme.mustache	section:appSummary	1
 go/readme.mustache	section:hasAuthors	1
 go/readme.mustache	section:hasPagedOperation	1
@@ -1199,7 +1193,6 @@ go/test/api_error_test.mustache	branch:decided.clientErrorSchemas	2
 go/test/api_error_test.mustache	branch:decided.clientHasErrorSchemas	1
 go/test/base_api_test.mustache	branch:decided.clientHasDigestAuth	1
 go/test/basic_authenticator_test.mustache	branch:decided.clientHasDigestAuth	1
-go/test/client_test.mustache	branch:vendorExtensions.decided.opStreamOnly	2
 go/test/default_api_client_unit_test.mustache	branch:decided.clientApiKeyHeaderNames	2
 go/test/default_api_client_unit_test.mustache	branch:decided.clientHasApiKeyHeaderNames	1
 go/test/default_api_client_unit_test.mustache	section:goStringLiteral	3

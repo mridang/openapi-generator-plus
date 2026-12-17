@@ -24,11 +24,11 @@ func run() error {
 	{{>usage_statements}}
 {{#decided.clientHasExampleOperation}}
 
-	{{#decided.clientExampleOperation}}{{#vendorExtensions.decided.opReturns}}result, err :={{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}err ={{/vendorExtensions.decided.opReturns}} client.{{exampleOperationApi}}.{{operationId}}(context.Background(){{#vendorExtensions.decided.opSignatureArgs}}, {{#decidedSlot.slotOptions}}nil{{/decidedSlot.slotOptions}}{{#decidedSlot.slotServer}}nil{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}})
+	{{#decided.clientExampleOperation}}{{{vendorExtensions.goExampleAssign}}} client.{{exampleOperationApi}}.{{operationId}}(context.Background(){{#vendorExtensions.decided.opSignatureArgs}}, {{{decidedSlot.slotText.nilArgument}}}{{/vendorExtensions.decided.opSignatureArgs}})
 	if err != nil {
 		return err
 	}
-	{{#vendorExtensions.decided.opReturns}}fmt.Println(result){{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}fmt.Println("done"){{/vendorExtensions.decided.opReturns}}
+	{{{vendorExtensions.goExamplePrint}}}
 	{{/decided.clientExampleOperation}}
 {{/decided.clientHasExampleOperation}}
 	return nil
