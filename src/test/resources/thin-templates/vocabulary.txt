@@ -18,6 +18,7 @@ collection models
 collection model
 collection vars
 collection allVars
+collection schemaBodies
 collection allParams
 collection params
 collection pathParams

@@ -79,6 +79,28 @@ class ErrorResponsesTest {
     }
 
     @Test
+    void aResponseWithASchemaRaisesTheSchemaClassAndHasOneSchemaBody() {
+        Map<String, Object> row = ErrorResponses.operationRows(
+                        List.of(new ErrorResponses.Declared("404", "Problem")),
+                        "Error",
+                        stem -> stem + "Error")
+                .get(0);
+        assertEquals("ProblemError", row.get("raisedClassName"));
+        assertEquals(List.of("Problem"), row.get("schemaBodies"));
+    }
+
+    @Test
+    void aResponseWithoutASchemaRaisesTheStatusClassAndHasNoSchemaBody() {
+        Map<String, Object> row = ErrorResponses.operationRows(
+                        List.of(new ErrorResponses.Declared("404", null)),
+                        "Error",
+                        stem -> stem + "Error")
+                .get(0);
+        assertEquals("NotFoundError", row.get("raisedClassName"));
+        assertEquals(List.of(), row.get("schemaBodies"));
+    }
+
+    @Test
     void successAndRedirectResponsesAreNotErrors() {
         assertFalse(ErrorResponses.isErrorStatus("200"));
         assertFalse(ErrorResponses.isErrorStatus("2XX"));

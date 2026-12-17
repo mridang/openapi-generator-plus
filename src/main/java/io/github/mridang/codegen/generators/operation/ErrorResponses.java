@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.operation;
 
+import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.CodeNames;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -272,8 +273,10 @@ public final class ErrorResponses {
     /**
      * One operation row: {@code status}, {@code statusClass} (the stem),
      * {@code statusClassName}, {@code schemaName} (null without a schema),
-     * {@code schemaClassName}, {@code hasSchema}, {@code isDefault} and
-     * {@code isRange}.
+     * {@code schemaClassName}, {@code hasSchema}, {@code isDefault},
+     * {@code isRange}, {@code raisedClassName} (the schema's class when there is
+     * one, otherwise the status class) and {@code schemaBodies} (the schema name
+     * as a block of no items or one).
      */
     private static Map<String, Object> rowOf(
             Declared d, String suffix, Function<String, String> statusNamer) {
@@ -287,6 +290,8 @@ public final class ErrorResponses {
         row.put("hasSchema", d.modelName != null);
         row.put("isDefault", "default".equals(d.status));
         row.put("isRange", d.status.endsWith("XX"));
+        row.put("raisedClassName", row.get(d.modelName == null ? "statusClassName" : "schemaClassName"));
+        row.put("schemaBodies", OptionalBlock.of(d.modelName));
         return row;
     }
 
