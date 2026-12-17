@@ -226,8 +226,8 @@ AliasOfUnion::bool ==(Object other)
 AliasOfUnion::bool get isNote
 AliasOfUnion::bool get isString
 AliasOfUnion::int get hashCode
-Allowance::Allowance copyWith({Object? label = copyUnset, Object? count = copyUnset, Object? ratio = copyUnset, Object? grade = copyUnset, Object? offset = copyUnset, Object? weight = copyUnset, Object? confirmed = copyUnset, Object? step = copyUnset, Object? codes = copyUnset, Object? limits = copyUnset, Object? tier = copyUnset, Object? parts = copyUnset, Object? rows = copyUnset, Object? byGroup = copyUnset, Object? reference = copyUnset, Object? referencesByName = copyUnset})
-Allowance::Allowance({String? label, int? count, double? ratio, AllowanceGradeEnum? grade, AllowanceOffsetEnum? offset, AllowanceWeightEnum? weight = AllowanceWeightEnum.number1_dot_0, AllowanceConfirmedEnum? confirmed = AllowanceConfirmedEnum.true_, int? step, List<String>? codes, Map<String, int>? limits, AllowanceTier? tier, List<AllowanceTier>? parts, List<List<AllowanceTier>>? rows, Map<String, List<AllowanceTier>>? byGroup, Reference? reference, Map<String, Reference>? referencesByName})
+Allowance::Allowance copyWith({Object? label = copyUnset, Object? count = copyUnset, Object? ratio = copyUnset, Object? grade = copyUnset, Object? offset = copyUnset, Object? weight = copyUnset, Object? confirmed = copyUnset, Object? step = copyUnset, Object? codes = copyUnset, Object? limits = copyUnset, Object? tier = copyUnset, Object? parts = copyUnset, Object? rows = copyUnset, Object? byGroup = copyUnset, Object? reference = copyUnset, Object? referencesByName = copyUnset, Object? badges = copyUnset})
+Allowance::Allowance({String? label, int? count, double? ratio, AllowanceGradeEnum? grade, AllowanceOffsetEnum? offset, AllowanceWeightEnum? weight = AllowanceWeightEnum.number1_dot_0, AllowanceConfirmedEnum? confirmed = AllowanceConfirmedEnum.true_, int? step, List<String>? codes, Map<String, int>? limits, AllowanceTier? tier, List<AllowanceTier>? parts, List<List<AllowanceTier>>? rows, Map<String, List<AllowanceTier>>? byGroup, Reference? reference, Map<String, Reference>? referencesByName, Set<AllowanceBadge>? badges})
 Allowance::Allowance.fromJson(Map<String, dynamic> json)
 Allowance::Map<String, dynamic> toJson()
 Allowance::String toString()
@@ -244,11 +244,20 @@ Allowance::final Map<String, List<AllowanceTier>>? byGroup
 Allowance::final Map<String, Reference>? referencesByName
 Allowance::final Map<String, int>? limits
 Allowance::final Reference? reference
+Allowance::final Set<AllowanceBadge>? badges
 Allowance::final String? label
 Allowance::final double? ratio
 Allowance::final int? count
 Allowance::final int? step
 Allowance::int get hashCode
+AllowanceBadge::AllowanceBadge copyWith({Object? code = copyUnset})
+AllowanceBadge::AllowanceBadge({String? code})
+AllowanceBadge::AllowanceBadge.fromJson(Map<String, dynamic> json)
+AllowanceBadge::Map<String, dynamic> toJson()
+AllowanceBadge::String toString()
+AllowanceBadge::bool ==(Object other)
+AllowanceBadge::final String? code
+AllowanceBadge::int get hashCode
 AllowanceConfirmedEnum::AllowanceConfirmedEnum(bool value)
 AllowanceConfirmedEnum::String toString()
 AllowanceConfirmedEnum::bool toJson()
@@ -746,6 +755,14 @@ CreateAdoptionOptions::final Map<String, String>? headers
 CreateAdoptionOptions::final String? rawQuery
 CreateAdoptionOptions::final int? maxRetries
 CreateAdoptionOptions::final int? timeout
+CrewRoster::CrewRoster copyWith({List<String>? names})
+CrewRoster::CrewRoster({required List<String> names})
+CrewRoster::CrewRoster.fromJson(Map<String, dynamic> json)
+CrewRoster::Map<String, dynamic> toJson()
+CrewRoster::String toString()
+CrewRoster::bool ==(Object other)
+CrewRoster::final List<String> names
+CrewRoster::int get hashCode
 DecimalContainers::DecimalContainers copyWith({Object? amounts = copyUnset, Object? uniqueAmounts = copyUnset, Object? amountsByName = copyUnset})
 DecimalContainers::DecimalContainers({List<Decimal>? amounts, Set<Decimal>? uniqueAmounts, Map<String, Decimal>? amountsByName}) [uses decimal:Decimal]
 DecimalContainers::DecimalContainers.fromJson(Map<String, dynamic> json)
@@ -1668,6 +1685,14 @@ ListPetsAfterOptions::final int? limit
 ListPetsAfterOptions::final int? maxRetries
 ListPetsAfterOptions::final int? timeout
 LockedException::LockedException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
+LooseListing::LooseListing copyWith({Object? members = copyUnset})
+LooseListing::LooseListing({List<Object>? members})
+LooseListing::LooseListing.fromJson(Map<String, dynamic> json)
+LooseListing::Map<String, dynamic> toJson()
+LooseListing::String toString()
+LooseListing::bool ==(Object other)
+LooseListing::final List<Object>? members
+LooseListing::int get hashCode
 MachineAuthClientCredentialsAuthenticator::MachineAuthClientCredentialsAuthenticator({required String host, String? clientId, String? clientSecret, Map<String, String>? environment})
 MachineAuthClientCredentialsAuthenticator::static const String metadataUrl
 Measurement::Map<String, dynamic> toJson()
@@ -1817,6 +1842,14 @@ NoticesApiInterface::Future<ApiResult<void>> attachNoticeImageWithHttpInfo(BodyS
 NoticesApiInterface::Future<NoticeAcknowledgement> acknowledgeNotice(AcknowledgeNoticeOptions? options)
 NoticesApiInterface::Future<void> attachNoticeImage(BodySource body, AttachNoticeImageOptions? options, [String? requestContentType])
 NoticesApiInterface::NoticesApiInterface()
+NullableBalance::Map<String, dynamic> toJson()
+NullableBalance::NullableBalance copyWith({Object? balance = copyUnset})
+NullableBalance::NullableBalance({required Decimal? balance}) [uses decimal:Decimal]
+NullableBalance::NullableBalance.fromJson(Map<String, dynamic> json)
+NullableBalance::String toString()
+NullableBalance::bool ==(Object other)
+NullableBalance::final Decimal? balance [uses decimal:Decimal]
+NullableBalance::int get hashCode
 NullableContainers::Map<String, dynamic> toJson()
 NullableContainers::NullableContainers copyWith({Object? labels = copyUnset, Object? tags = copyUnset, Object? aliases = copyUnset, Map<String, int>? counters})
 NullableContainers::NullableContainers({required Map<String, String>? labels, List<String>? tags, Map<String, String>? aliases, Map<String, int> counters = const <String, int>{}})
@@ -2532,6 +2565,15 @@ Platform::String toString()
 Platform::bool ==(Object other)
 Platform::final String? name
 Platform::int get hashCode
+PortExposure::Map<String, dynamic> toJson()
+PortExposure::PortExposure copyWith({Object? exposedPorts = copyUnset, Object? marker = copyUnset})
+PortExposure::PortExposure({Map<String, Map<String, Object>>? exposedPorts, Object? marker})
+PortExposure::PortExposure.fromJson(Map<String, dynamic> json)
+PortExposure::String toString()
+PortExposure::bool ==(Object other)
+PortExposure::final Map<String, Map<String, Object>>? exposedPorts
+PortExposure::final Object? marker
+PortExposure::int get hashCode
 PostNoteOptions::PostNoteOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 PostNoteOptions::final CancellationToken? cancellationToken
 PostNoteOptions::final Map<String, String>? headers
@@ -3772,6 +3814,14 @@ UniqueRanking::bool ==(Object other)
 UniqueRanking::final Set<Label>? labels
 UniqueRanking::final Set<Measurement>? measurements
 UniqueRanking::int get hashCode
+UniqueRosters::Map<String, dynamic> toJson()
+UniqueRosters::String toString()
+UniqueRosters::UniqueRosters copyWith({Object? rosters = copyUnset})
+UniqueRosters::UniqueRosters({Set<CrewRoster>? rosters})
+UniqueRosters::UniqueRosters.fromJson(Map<String, dynamic> json)
+UniqueRosters::bool ==(Object other)
+UniqueRosters::final Set<CrewRoster>? rosters
+UniqueRosters::int get hashCode
 UnprocessableEntityException::UnprocessableEntityException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
 UnsupportedMediaTypeException::UnsupportedMediaTypeException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
 UpdatePetOptions::UpdatePetOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
@@ -4025,6 +4075,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface
 class AliasContainers
 class AliasOfUnion
 class Allowance
+class AllowanceBadge
 class AllowanceTier
 class ApiException extends OpenAPIException
 class ApiHttpResponse
@@ -4074,6 +4125,7 @@ class CountShelvesResponse
 class Counters
 class CreateAccountOptions
 class CreateAdoptionOptions
+class CrewRoster
 class DecimalContainers
 class DefaultApiClient extends AbstractApiClient
 class DefaultedUnionHolder
@@ -4183,6 +4235,7 @@ class ListPetOffsetsOptions
 class ListPetPageNumbersOptions
 class ListPetsAfterOptions
 class LockedException extends ClientException
+class LooseListing
 class MachineAuthClientCredentialsAuthenticator extends OAuth2ClientCredentialsAuthenticator
 class Measurement
 class Medication
@@ -4204,6 +4257,7 @@ class NotImplementedException extends ServerException
 class Note
 class NoticeAcknowledgement
 class NoticesApi extends BaseApi implements NoticesApiInterface
+class NullableBalance
 class NullableContainers
 class NumberChoice
 class OAuth2AuthorizationCodeAuthenticator extends BaseAuthenticator implements HttpAwareAuthenticator, AccessTokenInvalidating
@@ -4258,6 +4312,7 @@ class PlaceOrderOptions
 class PlanShelvesOptions
 class PlanShelvesRequest
 class Platform
+class PortExposure
 class PostNoteOptions
 class PostNoteRequest
 class PostNoteXmlOptions
@@ -4371,6 +4426,7 @@ class UnauthorizedException extends ClientException
 class UnexpectedFailure
 class UnexpectedFailureException extends ApiException
 class UniqueRanking
+class UniqueRosters
 class UnprocessableEntityException extends ClientException
 class UnsupportedMediaTypeException extends ClientException
 class UpdatePetOptions
