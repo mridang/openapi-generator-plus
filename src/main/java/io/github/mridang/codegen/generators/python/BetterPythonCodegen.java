@@ -1055,7 +1055,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         data.put("pySdk", new PythonSdkView(
                 data,
                 text -> modelDescriptor().stringLiteral(text),
-                text -> doubleQuotedBodyText(text)));
+                text -> doubleQuotedBodyOf(text)));
         data.put("pyGuide", new PythonGuideView(data, text -> docText().singleLine(text)));
         return data;
     }

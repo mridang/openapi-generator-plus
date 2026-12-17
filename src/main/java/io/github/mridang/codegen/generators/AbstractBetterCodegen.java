@@ -3784,18 +3784,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
-     * The text of a JSON or TOML basic string without its quotes, for a view that prints the quotes
-     * in its template.
-     *
-     * @param text the raw text
-     * @return the escaped text
-     */
-    protected static String doubleQuotedBodyText(String text) {
-        final String literal = toDoubleQuotedLiteral(text);
-        return literal.substring(1, literal.length() - 1);
-    }
-
-    /**
      * A language whose string type is not the generator's plain {@code String} (pydantic's
      * {@code StrictStr}) is not recognised as a string by the upstream matcher, which then compares
      * the raw default with the quoted enum values and finds no member. The default is quoted as an
