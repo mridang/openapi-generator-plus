@@ -67,6 +67,24 @@ final class FileRoleNormaliser {
     final Set<String> tags = new HashSet<>();
     final Set<String> operations = new HashSet<>();
 
+    private static void hoistedFromNestedAllOf(String owner, JsonNode node, int depth, SpecNames names) {
+      for (JsonNode member : node.path("allOf")) {
+        if (depth >= 1) {
+          for (Map.Entry<String, JsonNode> property : member.path("properties").properties()) {
+            JsonNode value = property.getValue();
+            if (value.path("properties").isObject()) {
+              names.schemas.add(roleName(owner + property.getKey()));
+            }
+            if (value.path("items").path("properties").isObject()
+                || value.path("items").has("allOf")) {
+              names.schemas.add(roleName(owner + property.getKey() + "Item"));
+            }
+          }
+        }
+        hoistedFromNestedAllOf(owner, member, depth + 1, names);
+      }
+    }
+
     static SpecNames read(File yaml) throws IOException {
       JsonNode root = new YAMLMapper().readTree(yaml);
       SpecNames names = new SpecNames();
@@ -118,6 +136,10 @@ final class FileRoleNormaliser {
           }
         }
       }
+      // an inline object property or array item inside an allOf nested in an allOf is hoisted into a
+      // model named <Owner><Property> or <Owner><Property>Item (D283)
+      root.path("components").path("schemas").properties().forEach(
+          schema -> hoistedFromNestedAllOf(schema.getKey(), schema.getValue(), 0, names));
       for (JsonNode tag : root.path("tags")) {
         names.groups.add(roleName(tag.path("name").asText()));
         names.tags.add(roleName(tag.path("name").asText()));

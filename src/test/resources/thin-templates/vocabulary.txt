@@ -2730,6 +2730,7 @@ collection vendorExtensions.py.descriptions
 collection vendorExtensions.py.discriminatedBases
 collection vendorExtensions.py.discriminatorDefaults
 collection vendorExtensions.py.discriminatorMapping
+collection vendorExtensions.py.discriminatorValues
 collection vendorExtensions.py.enumFiles
 collection vendorExtensions.py.exampleComments
 collection vendorExtensions.py.exclusiveUnions

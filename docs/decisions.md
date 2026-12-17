@@ -996,7 +996,7 @@ Decision D251: the generated test suite that checks the generator against the pe
 
 **Decision.** A discriminator value that the document maps to a variant with no generated model (an empty closed object, typed as the free-form object) is kept in `DecidedModel.plainMapping()` and read, together with the models, through `allMapping()`. Node lists it in `DISCRIMINATOR_MAPPING` and decodes it as the plain object; Python lists it in `discriminator_value_class_map`. The model list `discriminatorMapping()` is unchanged, because the imports and class lookups of the other languages need a file (#456).
 
-**Consequences.** Languages that pick a variant by shape accepted such a payload already. A language that reads the model list does not change.
+**Consequences.** Only Node and Python read the mapping with a plain variant in it, as #456 reports. Java, Kotlin, C# and Ruby pick a variant by shape and are not affected. Go, Dart, Rust, PHP and Elixir switch on the mapped values and do not decode such a value yet; Dart, Rust and PHP do not even list the plain variant in the union, which needs its own change.
 
 ## Under review
 
