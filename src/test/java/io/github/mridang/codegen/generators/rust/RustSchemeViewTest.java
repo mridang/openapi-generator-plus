@@ -43,6 +43,22 @@ class RustSchemeViewTest {
     }
 
     @Test
+    void aCallPassesAllNoneOrTheFirstOfTheCredentials() {
+        scheme.put("credentialParams", List.of(
+                Map.of("name", "host"),
+                Map.of("name", "user", "isCredential", "true"),
+                Map.of("name", "password", "isCredential", "true"),
+                Map.of("name", "redirect")));
+        assertEquals(YES, view.explicitArguments().get(0).get("hostUrl"));
+        assertEquals(YES, view.explicitArguments().get(3).get("callbackUrl"));
+        assertEquals(YES, view.explicitArguments().get(2).get("explicitly"));
+        assertEquals(YES, view.bareArguments().get(1).get("unset"));
+        assertEquals(YES, view.mixedArguments().get(1).get("explicitly"));
+        assertEquals(YES, view.mixedArguments().get(2).get("unset"));
+        assertEquals("", view.mixedArguments().get(3).get("separator"));
+    }
+
+    @Test
     void theArgumentsAreOneList() {
         scheme.put("superArgs", List.of("host", "token"));
         assertEquals("host, token", view.superArguments());

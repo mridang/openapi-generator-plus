@@ -231,10 +231,10 @@ public final class RustOperationView {
         return rows;
     }
 
-    /** The type a call of the operation resolves to, the unit type when it returns nothing. */
-    public String resultType() {
+    /** The type a call of the operation resolves to, when it returns a value. */
+    public List<String> resultTypes() {
         final String type = decided().opReturns();
-        return type == null || type.isEmpty() ? "()" : type;
+        return OptionalBlock.of(type == null || type.isEmpty() ? null : type);
     }
 
     /** The return type as the request records it, empty when the operation returns nothing. */
@@ -365,11 +365,16 @@ public final class RustOperationView {
         return RustTexts.inString(op.path);
     }
 
-    /** The variable that holds a streamed request body, or {@code None}. */
-    public String sourceValue() {
-        final boolean streamed =
-                is(decided().opUploadsBodySource()) || (op.isMultipart && multipleConsumesValue());
-        return streamed ? "request_source" : "None";
+    private boolean streamedBody() {
+        return is(decided().opUploadsBodySource()) || (op.isMultipart && multipleConsumesValue());
+    }
+
+    public List<Boolean> streamedSource() {
+        return when(streamedBody());
+    }
+
+    public List<Boolean> noSource() {
+        return when(!streamedBody());
     }
 
     public List<Boolean> errorSchemas() {
@@ -392,9 +397,12 @@ public final class RustOperationView {
         return when(is(decided().opStreamsSse()));
     }
 
-    /** Whether the items of a stream are handed over as raw JSON, as a Rust boolean. */
-    public String rawItems() {
-        return String.valueOf(!is(decided().opStreamTyped()));
+    public List<Boolean> rawItems() {
+        return when(!is(decided().opStreamTyped()));
+    }
+
+    public List<Boolean> typedItems() {
+        return when(is(decided().opStreamTyped()));
     }
 
     private boolean decodes() {

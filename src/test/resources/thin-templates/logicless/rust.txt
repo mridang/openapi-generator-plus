@@ -153,6 +153,7 @@ loop asOption
 loop asValue
 loop bytesList
 loop bytesScalar
+loop callbackUrl
 loop checked
 loop checks
 loop closing
@@ -179,6 +180,7 @@ loop enumerated
 loop envParams
 loop exact
 loop examples
+loop explicitly
 loop exports
 loop finite
 loop fixed
@@ -186,6 +188,7 @@ loop formParams
 loop freeText
 loop fromStr
 loop headerParams
+loop hostUrl
 loop integerForm
 loop internal
 loop listGetters
@@ -217,6 +220,7 @@ loop reexported
 loop restEnvParams
 loop rust.apiKeyLocation
 loop rust.apiKeyTests
+loop rust.bareArguments
 loop rust.basicTests
 loop rust.bearer
 loop rust.bearerIdTests
@@ -225,6 +229,7 @@ loop rust.bearerWithoutTests
 loop rust.commonTests
 loop rust.deprecations
 loop rust.emptyVariableTest
+loop rust.explicitArguments
 loop rust.explicitNotOverriddenTest
 loop rust.explicitWinsTest
 loop rust.fallible
@@ -234,6 +239,7 @@ loop rust.isClient
 loop rust.isServer
 loop rust.metadataUrl
 loop rust.metadataUrlTest
+loop rust.mixedArguments
 loop rust.mixedTest
 loop rust.parameters
 loop rust.parentImported
@@ -303,6 +309,7 @@ loop rustClient.jsonLinesOperations
 loop rustClient.jsonLinesStreams
 loop rustClient.licenseFile
 loop rustClient.licenses
+loop rustClient.manifestDescriptions
 loop rustClient.noEnvironmentCredentials
 loop rustClient.noExampleOperation
 loop rustClient.openIdConnect
@@ -326,6 +333,7 @@ loop rustClient.summaries
 loop rustClient.termsOfService
 loop rustClient.tests
 loop rustClient.unconstrained
+loop rustClient.undescribedManifest
 loop rustFile.appNameComments
 loop rustFile.descriptionComments
 loop rustHeaders.headers
@@ -357,6 +365,7 @@ loop typed
 loop undescribed
 loop undocumented
 loop unrestricted
+loop unset
 loop urls
 loop valueGetters
 loop variables
@@ -394,6 +403,7 @@ loop vendorExtensions.rust.discriminator
 loop vendorExtensions.rust.emptyResult
 loop vendorExtensions.rust.encoded
 loop vendorExtensions.rust.enumSerdeDefault
+loop vendorExtensions.rust.enumShape
 loop vendorExtensions.rust.enumerations
 loop vendorExtensions.rust.errorResponses
 loop vendorExtensions.rust.errorSchemas
@@ -428,6 +438,7 @@ loop vendorExtensions.rust.noDefaultVariant
 loop vendorExtensions.rust.noErrorSchemas
 loop vendorExtensions.rust.noPartContentType
 loop vendorExtensions.rust.noScopeNotes
+loop vendorExtensions.rust.noSource
 loop vendorExtensions.rust.notes
 loop vendorExtensions.rust.nullableDeserializer
 loop vendorExtensions.rust.open
@@ -468,6 +479,7 @@ loop vendorExtensions.rust.queryRequiredNullable
 loop vendorExtensions.rust.queryStyled
 loop vendorExtensions.rust.queryStyledAllowEmpty
 loop vendorExtensions.rust.rawFileParts
+loop vendorExtensions.rust.rawItems
 loop vendorExtensions.rust.readOnly
 loop vendorExtensions.rust.readsHasMore
 loop vendorExtensions.rust.required
@@ -484,6 +496,7 @@ loop vendorExtensions.rust.requiredString
 loop vendorExtensions.rust.requiredStyledString
 loop vendorExtensions.rust.requiredValue
 loop vendorExtensions.rust.responseSummaries
+loop vendorExtensions.rust.resultTypes
 loop vendorExtensions.rust.returnsNothing
 loop vendorExtensions.rust.returnsValue
 loop vendorExtensions.rust.scopeNotes
@@ -503,6 +516,7 @@ loop vendorExtensions.rust.sortedSet
 loop vendorExtensions.rust.statusArms
 loop vendorExtensions.rust.statusUnionResult
 loop vendorExtensions.rust.streamOnly
+loop vendorExtensions.rust.streamedSource
 loop vendorExtensions.rust.streamsBinary
 loop vendorExtensions.rust.streamsJsonLines
 loop vendorExtensions.rust.streamsSse
@@ -513,6 +527,7 @@ loop vendorExtensions.rust.summaries
 loop vendorExtensions.rust.textListPart
 loop vendorExtensions.rust.textPart
 loop vendorExtensions.rust.tupleItems
+loop vendorExtensions.rust.typedItems
 loop vendorExtensions.rust.typedResult
 loop vendorExtensions.rust.unauthenticated
 loop vendorExtensions.rust.undescribed
@@ -522,6 +537,7 @@ loop vendorExtensions.rust.urlencodedBody
 loop vendorExtensions.rust.uuid
 loop vendorExtensions.rust.uuidWithoutDefault
 loop vendorExtensions.rust.valueSerdeDefault
+loop vendorExtensions.rust.valueShape
 loop vendorExtensions.rust.withFields
 loop vendorExtensions.rust.withoutDefault
 loop vendorExtensions.rust.writeOnly

@@ -50,7 +50,7 @@ impl {{classname}}Trait for Fake{{classname}} {
 {{#vendorExtensions.rust.multipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.rust.multipleConsumes}}
-    ) -> impl Future<Output = Result<{{{vendorExtensions.rust.resultType}}}, {{packageName}}::Error>> {
+    ) -> impl Future<Output = Result<{{#vendorExtensions.rust.resultTypes}}{{{.}}}{{/vendorExtensions.rust.resultTypes}}{{#vendorExtensions.rust.returnsNothing}}(){{/vendorExtensions.rust.returnsNothing}}, {{packageName}}::Error>> {
         self.calls.lock().expect("calls lock").push(format!("{{operationId}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.fakeFormat}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.fakeFormatOptions}}}{{/vendorExtensions.decided.opSignatureArgs}})", {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.fakeArgument}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.fakeArgumentOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}));
         let failure = self.failure();
         async move { Err(failure) }
@@ -65,7 +65,7 @@ impl {{classname}}Trait for Fake{{classname}} {
 {{#vendorExtensions.rust.multipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.rust.multipleConsumes}}
-    ) -> impl Future<Output = Result<ApiResult<{{{vendorExtensions.rust.resultType}}}>, {{packageName}}::Error>> {
+    ) -> impl Future<Output = Result<ApiResult<{{#vendorExtensions.rust.resultTypes}}{{{.}}}{{/vendorExtensions.rust.resultTypes}}{{#vendorExtensions.rust.returnsNothing}}(){{/vendorExtensions.rust.returnsNothing}}>, {{packageName}}::Error>> {
         self.calls.lock().expect("calls lock").push(format!("{{operationId}}_with_http_info({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.fakeFormat}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.fakeFormatOptions}}}{{/vendorExtensions.decided.opSignatureArgs}})", {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.fakeArgument}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.fakeArgumentOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}));
         let failure = self.failure();
         async move { Err(failure) }
@@ -81,7 +81,7 @@ impl {{classname}}Trait for Fake{{classname}} {
 {{#vendorExtensions.rust.multipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.rust.multipleConsumes}}
-    ) -> {{{vendorExtensions.op.pagination.paginatorType}}} {
+    ) -> Paginator<{{{vendorExtensions.op.pagination.paginatorItem}}}, {{#vendorExtensions.rust.urlPaged}}(){{/vendorExtensions.rust.urlPaged}}{{#vendorExtensions.rust.cursorPaged}}{{{vendorExtensions.op.pagination.paginatorCursor}}}{{/vendorExtensions.rust.cursorPaged}}, {{{returnType}}}> {
         self.calls.lock().expect("calls lock").push(format!("{{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.fakeFormat}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.fakeFormatOptions}}}{{/vendorExtensions.decided.opSignatureArgs}})", {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.fakeArgument}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.fakeArgumentOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}));
         Paginator::from_pages(|| futures_util::stream::once(std::future::ready(Err(Fake{{classname}}::fresh_failure()))))
     }

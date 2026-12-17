@@ -61,9 +61,12 @@ public final class RustFieldView {
         return when(!field().holdsDiscriminator());
     }
 
-    /** The type of the field that holds a discriminator value. */
-    public String discriminatorType() {
-        return enumShaped() ? "String" : field().valueTypeText();
+    public List<Boolean> enumShape() {
+        return when(enumShaped());
+    }
+
+    public List<Boolean> valueShape() {
+        return when(!enumShaped());
     }
 
     private boolean serdeDefault() {

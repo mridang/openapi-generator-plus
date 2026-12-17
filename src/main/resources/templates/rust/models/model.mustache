@@ -39,7 +39,7 @@ pub type {{classname}} = ({{#vendorExtensions.rust.tupleItems}}{{{typeText}}}{{s
 {{#vendorExtensions.rust.discriminator}}
 /// Serde default for the discriminator `{{name}}`: a payload that leaves out
 /// `{{baseName}}` takes the value this schema's mapping declares.
-fn default_{{fieldBareName}}() -> {{{vendorExtensions.rust.discriminatorType}}} {
+fn default_{{fieldBareName}}() -> {{#vendorExtensions.rust.enumShape}}String{{/vendorExtensions.rust.enumShape}}{{#vendorExtensions.rust.valueShape}}{{{valueTypeText}}}{{/vendorExtensions.rust.valueShape}} {
     {{{defaultText}}}.to_string()
 }
 
@@ -128,7 +128,7 @@ pub struct {{classname}} {
      * mapping value; left as a plain (non-Option) field so callers
      * can read it without unwrapping. */
     #[serde(rename = "{{{wireLiteral}}}", default = "default_{{fieldBareName}}")]
-    pub {{name}}: {{{vendorExtensions.rust.discriminatorType}}},
+    pub {{name}}: {{#vendorExtensions.rust.enumShape}}String{{/vendorExtensions.rust.enumShape}}{{#vendorExtensions.rust.valueShape}}{{{valueTypeText}}}{{/vendorExtensions.rust.valueShape}},
 {{/vendorExtensions.rust.discriminator}}
 {{#vendorExtensions.rust.plain}}
 {{>model_field_serde}}

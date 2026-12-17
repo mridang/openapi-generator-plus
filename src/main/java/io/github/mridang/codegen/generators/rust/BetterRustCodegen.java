@@ -1122,42 +1122,12 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         entry.put("emptyVariableBhv", emptyVariableBhv != null);
         entry.put("emptyVariableToken", emptyVariableBhv == null ? "" : emptyVariableBhv);
         entry.put("firstParam", envParams.isEmpty() ? "" : envParams.get(0).get("name"));
-        final List<String> explicitArgs = new ArrayList<>();
-        final List<String> bareArgs = new ArrayList<>();
-        for (final Map<String, String> param : credentialParams) {
-            final String name = param.get("name");
-            if ("true".equals(param.get("isCredential"))) {
-                explicitArgs.add("Some(\"explicit-" + name + "\")");
-                bareArgs.add("None");
-            } else if ("host".equals(name)) {
-                explicitArgs.add("\"https://api.example.com\"");
-                bareArgs.add("\"https://api.example.com\"");
-            } else {
-                explicitArgs.add("\"https://app.example.com/callback\"");
-                bareArgs.add("\"https://app.example.com/callback\"");
-            }
-        }
-        entry.put("explicitArgs", String.join(", ", explicitArgs));
-        entry.put("bareArgs", String.join(", ", bareArgs));
+        entry.put("credentialParams", credentialParams);
         /* A scheme with two or more credential fields also gets a mixed call (catalogue auth024):
          * the first field is passed, the others come from their own variables. */
         final boolean mixedOnce = envParams.size() >= 2 && claimFirstScheme("mixed_fields", spec);
         entry.put("mixedOnce", mixedOnce);
         if (mixedOnce) {
-            final List<String> mixedArgs = new ArrayList<>();
-            boolean firstDone = false;
-            for (final Map<String, String> param : credentialParams) {
-                final String name = param.get("name");
-                if ("true".equals(param.get("isCredential"))) {
-                    mixedArgs.add(firstDone ? "None" : "Some(\"explicit-" + name + "\")");
-                    firstDone = true;
-                } else if ("host".equals(name)) {
-                    mixedArgs.add("\"https://api.example.com\"");
-                } else {
-                    mixedArgs.add("\"https://app.example.com/callback\"");
-                }
-            }
-            entry.put("mixedArgs", String.join(", ", mixedArgs));
             entry.put("restEnvParams", new ArrayList<>(envParams.subList(1, envParams.size())));
             entry.put("secondEnvName", envParams.get(1).get("envName"));
         }
@@ -1375,8 +1345,8 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
      */
     @Override
     protected void printPagination(DecidedPagination paged, CodegenOperation op, Map<String, Object> view) {
-        view.put("paginatorType", "Paginator<" + paged.itemType() + ", "
-                + (paged.urlPaged() ? "()" : paged.cursorType()) + ", " + op.returnType + ">");
+        view.put("paginatorItem", paged.itemType());
+        view.put("paginatorCursor", paged.cursorType());
     }
 
     @Override

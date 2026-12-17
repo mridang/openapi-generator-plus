@@ -64,6 +64,36 @@ public final class RustSchemeView {
         return arguments.toString();
     }
 
+    /** The arguments of a call that passes every credential. */
+    public List<Map<String, Object>> explicitArguments() {
+        return arguments(Integer.MAX_VALUE);
+    }
+
+    /** The arguments of a call that leaves every credential to the environment. */
+    public List<Map<String, Object>> bareArguments() {
+        return arguments(0);
+    }
+
+    /** The arguments of a call that passes the first credential and leaves the others unset. */
+    public List<Map<String, Object>> mixedArguments() {
+        return arguments(1);
+    }
+
+    private List<Map<String, Object>> arguments(int passed) {
+        final List<Map<String, Object>> rows = RustTexts.separated(scheme.get("credentialParams"));
+        int credentials = 0;
+        for (final Map<String, Object> row : rows) {
+            final boolean credential = RustTexts.given(row.get("isCredential"));
+            final boolean host = "host".equals(row.get("name"));
+            row.put("explicitly", OptionalBlock.when(credential && credentials < passed));
+            row.put("unset", OptionalBlock.when(credential && credentials >= passed));
+            row.put("hostUrl", OptionalBlock.when(!credential && host));
+            row.put("callbackUrl", OptionalBlock.when(!credential && !host));
+            credentials += credential ? 1 : 0;
+        }
+        return rows;
+    }
+
     public List<Boolean> fallible() {
         return when("fallible");
     }

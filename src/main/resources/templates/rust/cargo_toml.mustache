@@ -4,7 +4,7 @@ version = "{{packageVersion}}"
 edition = "2021"
 rust-version = "1.89"
 {{#rustClient.spdxLicenses}}license = "{{.}}"{{/rustClient.spdxLicenses}}{{#rustClient.licenseFile}}license-file = "LICENSE"{{/rustClient.licenseFile}}
-description = "{{{rustClient.manifestDescription}}}"
+description = "{{#rustClient.manifestDescriptions}}{{{.}}}{{/rustClient.manifestDescriptions}}{{#rustClient.undescribedManifest}}Generated API client for {{packageName}}{{/rustClient.undescribedManifest}}"
 {{#rustClient.authorship}}
 authors = [{{#rustClient.authors}}"{{{name}}}"{{{separator}}}{{/rustClient.authors}}]
 {{/rustClient.authorship}}

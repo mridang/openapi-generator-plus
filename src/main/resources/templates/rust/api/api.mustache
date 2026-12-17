@@ -307,7 +307,7 @@ impl {{classname}} {
 {{#vendorExtensions.rust.multipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.rust.multipleConsumes}}
-    ) -> Result<{{{vendorExtensions.rust.resultType}}}, crate::Error> {
+    ) -> Result<{{#vendorExtensions.rust.resultTypes}}{{{.}}}{{/vendorExtensions.rust.resultTypes}}{{#vendorExtensions.rust.returnsNothing}}(){{/vendorExtensions.rust.returnsNothing}}, crate::Error> {
         let result = self.{{operationId}}_with_http_info({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
 {{#vendorExtensions.rust.multipleConsumes}}
@@ -347,7 +347,7 @@ impl {{classname}} {
 {{#vendorExtensions.rust.multipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.rust.multipleConsumes}}
-    ) -> Result<ApiResult<{{{vendorExtensions.rust.resultType}}}>, crate::Error> {
+    ) -> Result<ApiResult<{{#vendorExtensions.rust.resultTypes}}{{{.}}}{{/vendorExtensions.rust.resultTypes}}{{#vendorExtensions.rust.returnsNothing}}(){{/vendorExtensions.rust.returnsNothing}}>, crate::Error> {
         /* The shared implementation below checks a chosen Content-Type and
          * otherwise sends the default. The default request content-type,
          * {{{vendorExtensions.op.effectiveConsumesComment}}}, is the default
@@ -391,7 +391,7 @@ impl {{classname}} {
     ) -> Result<{{{returnType}}}, Box<dyn std::error::Error + Send + Sync>> {
 {{/vendorExtensions.rust.streamOnly}}
 {{#vendorExtensions.rust.buffered}}
-    ) -> Result<ApiResult<{{{vendorExtensions.rust.resultType}}}>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<ApiResult<{{#vendorExtensions.rust.resultTypes}}{{{.}}}{{/vendorExtensions.rust.resultTypes}}{{#vendorExtensions.rust.returnsNothing}}(){{/vendorExtensions.rust.returnsNothing}}>, Box<dyn std::error::Error + Send + Sync>> {
 {{/vendorExtensions.rust.buffered}}
 {{#vendorExtensions.rust.multipleConsumes}}
         /* Reject an unrecognised request content-type client-side so a typo
@@ -1018,7 +1018,7 @@ impl {{classname}} {
             query_params,
             header_params,
             body: request_body,
-            source: {{vendorExtensions.rust.sourceValue}},
+            source: {{#vendorExtensions.rust.streamedSource}}request_source{{/vendorExtensions.rust.streamedSource}}{{#vendorExtensions.rust.noSource}}None{{/vendorExtensions.rust.noSource}},
             multipart,
             accepts: vec![{{#vendorExtensions.rust.produces}}"{{mediaType}}"{{{separator}}}{{/vendorExtensions.rust.produces}}],
             content_type: request_content_type,
@@ -1070,7 +1070,7 @@ impl {{classname}} {
         /* A JSON Lines response is returned as a stream of decoded items, not
          * read yet; the call returns once the response headers have arrived. */
         self.base
-            .invoke_api_for_json_lines::<{{{vendorExtensions.op.streamItem}}}>(params, stream_options, {{vendorExtensions.rust.rawItems}}, {{vendorExtensions.decided.opStreamRecordSeparated}})
+            .invoke_api_for_json_lines::<{{{vendorExtensions.op.streamItem}}}>(params, stream_options, {{#vendorExtensions.rust.rawItems}}true{{/vendorExtensions.rust.rawItems}}{{#vendorExtensions.rust.typedItems}}false{{/vendorExtensions.rust.typedItems}}, {{vendorExtensions.decided.opStreamRecordSeparated}})
             .await
 {{/vendorExtensions.rust.streamsJsonLines}}
 {{#vendorExtensions.rust.streamsSse}}
@@ -1088,7 +1088,7 @@ impl {{classname}} {
 {{/vendorExtensions.rust.unauthenticated}}
                 stream_options,
                 {{#rustApi.terminators}}Some("{{{.}}}"){{/rustApi.terminators}}{{#rustApi.noTerminator}}None{{/rustApi.noTerminator}},
-                {{vendorExtensions.rust.rawItems}},
+                {{#vendorExtensions.rust.rawItems}}true{{/vendorExtensions.rust.rawItems}}{{#vendorExtensions.rust.typedItems}}false{{/vendorExtensions.rust.typedItems}},
             )
             .await
 {{/vendorExtensions.rust.streamsSse}}
@@ -1154,7 +1154,7 @@ impl {{classname}} {
 {{#vendorExtensions.rust.multipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.rust.multipleConsumes}}
-    ) -> {{{vendorExtensions.op.pagination.paginatorType}}} {
+    ) -> Paginator<{{{vendorExtensions.op.pagination.paginatorItem}}}, {{#vendorExtensions.rust.urlPaged}}(){{/vendorExtensions.rust.urlPaged}}{{#vendorExtensions.rust.cursorPaged}}{{{vendorExtensions.op.pagination.paginatorCursor}}}{{/vendorExtensions.rust.cursorPaged}}, {{{returnType}}}> {
         let api = self.clone();{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.baseOptionsLine}}}{{/vendorExtensions.decided.opSignatureArgs}}
 {{#vendorExtensions.rust.multipleConsumes}}
         let request_content_type: Option<String> = request_content_type.map(str::to_string);
@@ -1279,7 +1279,7 @@ pub trait {{classname}}Trait {
 {{#vendorExtensions.rust.multipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.rust.multipleConsumes}}
-    ) -> impl Future<Output = Result<{{{vendorExtensions.rust.resultType}}}, crate::Error>>;
+    ) -> impl Future<Output = Result<{{#vendorExtensions.rust.resultTypes}}{{{.}}}{{/vendorExtensions.rust.resultTypes}}{{#vendorExtensions.rust.returnsNothing}}(){{/vendorExtensions.rust.returnsNothing}}, crate::Error>>;
 {{#vendorExtensions.rust.deprecations}}
     #[deprecated]
 {{/vendorExtensions.rust.deprecations}}
@@ -1289,7 +1289,7 @@ pub trait {{classname}}Trait {
 {{#vendorExtensions.rust.multipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.rust.multipleConsumes}}
-    ) -> impl Future<Output = Result<ApiResult<{{{vendorExtensions.rust.resultType}}}>, crate::Error>>;
+    ) -> impl Future<Output = Result<ApiResult<{{#vendorExtensions.rust.resultTypes}}{{{.}}}{{/vendorExtensions.rust.resultTypes}}{{#vendorExtensions.rust.returnsNothing}}(){{/vendorExtensions.rust.returnsNothing}}>, crate::Error>>;
 {{#vendorExtensions.rust.pagesMethod}}
 {{#vendorExtensions.rust.deprecations}}
     #[deprecated]
@@ -1300,7 +1300,7 @@ pub trait {{classname}}Trait {
 {{#vendorExtensions.rust.multipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.rust.multipleConsumes}}
-    ) -> {{{vendorExtensions.op.pagination.paginatorType}}};
+    ) -> Paginator<{{{vendorExtensions.op.pagination.paginatorItem}}}, {{#vendorExtensions.rust.urlPaged}}(){{/vendorExtensions.rust.urlPaged}}{{#vendorExtensions.rust.cursorPaged}}{{{vendorExtensions.op.pagination.paginatorCursor}}}{{/vendorExtensions.rust.cursorPaged}}, {{{returnType}}}>;
 {{/vendorExtensions.rust.pagesMethod}}
 {{/vendorExtensions.rust.buffered}}
 {{/operation}}
@@ -1340,7 +1340,7 @@ impl {{classname}}Trait for {{classname}} {
 {{#vendorExtensions.rust.multipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.rust.multipleConsumes}}
-    ) -> impl Future<Output = Result<{{{vendorExtensions.rust.resultType}}}, crate::Error>> {
+    ) -> impl Future<Output = Result<{{#vendorExtensions.rust.resultTypes}}{{{.}}}{{/vendorExtensions.rust.resultTypes}}{{#vendorExtensions.rust.returnsNothing}}(){{/vendorExtensions.rust.returnsNothing}}, crate::Error>> {
         {{classname}}::{{operationId}}(
             self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
@@ -1359,7 +1359,7 @@ impl {{classname}}Trait for {{classname}} {
 {{#vendorExtensions.rust.multipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.rust.multipleConsumes}}
-    ) -> impl Future<Output = Result<ApiResult<{{{vendorExtensions.rust.resultType}}}>, crate::Error>> {
+    ) -> impl Future<Output = Result<ApiResult<{{#vendorExtensions.rust.resultTypes}}{{{.}}}{{/vendorExtensions.rust.resultTypes}}{{#vendorExtensions.rust.returnsNothing}}(){{/vendorExtensions.rust.returnsNothing}}>, crate::Error>> {
         {{classname}}::{{operationId}}_with_http_info(
             self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
@@ -1379,7 +1379,7 @@ impl {{classname}}Trait for {{classname}} {
 {{#vendorExtensions.rust.multipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.rust.multipleConsumes}}
-    ) -> {{{vendorExtensions.op.pagination.paginatorType}}} {
+    ) -> Paginator<{{{vendorExtensions.op.pagination.paginatorItem}}}, {{#vendorExtensions.rust.urlPaged}}(){{/vendorExtensions.rust.urlPaged}}{{#vendorExtensions.rust.cursorPaged}}{{{vendorExtensions.op.pagination.paginatorCursor}}}{{/vendorExtensions.rust.cursorPaged}}, {{{returnType}}}> {
         {{classname}}::{{vendorExtensions.op.pagesMethodName}}(
             self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 

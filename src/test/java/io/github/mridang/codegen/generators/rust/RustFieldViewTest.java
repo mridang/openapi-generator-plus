@@ -108,7 +108,8 @@ class RustFieldViewTest {
 
     @Test
     void theDiscriminatorTypeOfAStringIsTheValueType() {
-        assertEquals("String", view(string(null), true).discriminatorType());
+        assertEquals(YES, view(string(null), true).valueShape());
+        assertEquals(NO, view(string(null), true).enumShape());
     }
 
     @Test

@@ -361,10 +361,20 @@ public final class RustClientView {
         }
         for (final Object api : RustTexts.items(((Map<?, ?>) apiInfo).get("apis"))) {
             if (api instanceof Map) {
-                groups.addAll(sectionOf(((Map<?, ?>) api).get("operations")));
+                final Object file = ((Map<?, ?>) api).get("classFilename");
+                for (final Object operations : sectionOf(((Map<?, ?>) api).get("operations"))) {
+                    groups.add(file == null ? operations : inFile(operations, file));
+                }
             }
         }
         return groups;
+    }
+
+    /** The operations of an API group, with the name of the file its API is written to. */
+    private static Map<String, Object> inFile(Object operations, Object classFilename) {
+        final Map<String, Object> group = RustTexts.copy(operations);
+        group.put("classFilename", classFilename);
+        return group;
     }
 
     /** The first line of the crate documentation. */
@@ -390,11 +400,14 @@ public final class RustClientView {
         return OptionalBlock.when(!RustTexts.given(data.get("licenseIsSpdx")));
     }
 
-    public String manifestDescription() {
+    /** The description of the API as the manifest quotes it, when it has one. */
+    public List<String> manifestDescriptions() {
         final Object description = data.get("appDescription");
-        return RustTexts.given(description)
-                ? quoted.apply(RustTexts.text(description))
-                : "Generated API client for " + RustTexts.text(data.get("packageName"));
+        return OptionalBlock.of(RustTexts.given(description) ? quoted.apply(RustTexts.text(description)) : null);
+    }
+
+    public List<Boolean> undescribedManifest() {
+        return OptionalBlock.when(!RustTexts.given(data.get("appDescription")));
     }
 
     public List<Boolean> authorship() {

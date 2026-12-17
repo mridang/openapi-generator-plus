@@ -143,11 +143,11 @@ class RustOperationViewTest {
 
     @Test
     void theResultTypeIsTheUnitTypeWithoutAReturnValue() {
-        assertEquals("()", view.resultType());
+        assertEquals(List.of(), view.resultTypes());
         assertEquals("", view.returnTypeName());
         assertEquals(YES, view.returnsNothing());
         op.returnType = "Pet";
-        assertEquals("Pet", view.resultType());
+        assertEquals(List.of("Pet"), view.resultTypes());
         assertEquals("Pet", view.returnTypeName());
         assertEquals(YES, view.returnsValue());
     }
@@ -250,13 +250,14 @@ class RustOperationViewTest {
 
     @Test
     void theSourceIsTheStreamedBodyOrNone() {
-        assertEquals("None", view.sourceValue());
+        assertEquals(YES, view.noSource());
         decisions.put("uploadsBodySource", true);
-        assertEquals("request_source", view.sourceValue());
+        assertEquals(YES, view.streamedSource());
         decisions.clear();
         op.isMultipart = true;
         decisions.put("hasMultipleConsumes", true);
-        assertEquals("request_source", view.sourceValue());
+        assertEquals(YES, view.streamedSource());
+        assertEquals(NO, view.noSource());
     }
 
     @Test
@@ -271,7 +272,8 @@ class RustOperationViewTest {
         assertEquals(NO, view.streamsBinary());
         assertEquals(NO, view.streamsJsonLines());
         assertEquals(NO, view.streamsSse());
-        assertEquals("true", view.rawItems());
+        assertEquals(YES, view.rawItems());
+        assertEquals(NO, view.typedItems());
         decisions.put("streamsBinary", true);
         decisions.put("streamsJsonLines", true);
         decisions.put("streamsSse", true);
@@ -279,7 +281,8 @@ class RustOperationViewTest {
         assertEquals(YES, view.streamsBinary());
         assertEquals(YES, view.streamsJsonLines());
         assertEquals(YES, view.streamsSse());
-        assertEquals("false", view.rawItems());
+        assertEquals(NO, view.rawItems());
+        assertEquals(YES, view.typedItems());
     }
 
     @Test

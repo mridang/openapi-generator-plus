@@ -150,9 +150,11 @@ class RustClientViewTest {
     @Test
     void theManifestDescriptionIsQuotedOrStock() {
         data.put("packageName", "petstore");
-        assertEquals("Generated API client for petstore", view.manifestDescription());
+        assertEquals(List.of(), view.manifestDescriptions());
+        assertEquals(YES, view.undescribedManifest());
         data.put("appDescription", "Pets");
-        assertEquals("<Pets>", view.manifestDescription());
+        assertEquals(List.of("<Pets>"), view.manifestDescriptions());
+        assertEquals(NO, view.undescribedManifest());
     }
 
     @Test
@@ -333,5 +335,12 @@ class RustClientViewTest {
         assertEquals(List.of("list"), view.firstOperations());
         assertEquals(List.of("Pet"), view.firstModels());
         assertEquals(List.of("one"), view.firstSchemeEntries());
+    }
+
+    @Test
+    void aGroupCarriesTheFileItsApiIsWrittenTo() {
+        data.put("apiInfo", Map.of("apis", List.of(
+                Map.of("classFilename", "pet_api", "operations", Map.of("classname", "PetApi")))));
+        assertEquals(List.of(Map.of("classFilename", "pet_api", "classname", "PetApi")), view.groups());
     }
 }
