@@ -11,6 +11,7 @@ import 'package:collection/collection.dart';
 
 import '../object_serializer.dart';
 
+import 'allowance_badge.dart';
 import 'allowance_tier.dart';
 import 'reference.dart';
 
@@ -158,6 +159,8 @@ class Allowance {
 
   final Map<String, Reference>? referencesByName;
 
+  final Set<AllowanceBadge>? badges;
+
   const Allowance({
     this.label,
     this.count,
@@ -175,6 +178,7 @@ class Allowance {
     this.byGroup,
     this.reference,
     this.referencesByName,
+    this.badges,
   });
 
   /// Creates a [Allowance] from a JSON map.
@@ -256,6 +260,13 @@ class Allowance {
                 (Object? e) => Reference.fromJson(e),
               )
             : null,
+        badges: json['badges'] != null
+            ? deserializeArray(
+                json['badges'] as List,
+                (Object? e) =>
+                    AllowanceBadge.fromJson(e as Map<String, dynamic>),
+              ).toSet()
+            : null,
       );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for Allowance: $e', e);
@@ -313,6 +324,9 @@ class Allowance {
     if (referencesByName != null) {
       json['referencesByName'] = referencesByName;
     }
+    if (badges != null) {
+      json['badges'] = wireListOrNull(badges, badges?.map((e) => e.toJson()));
+    }
     return json;
   }
 
@@ -338,6 +352,7 @@ class Allowance {
     Object? byGroup = copyUnset,
     Object? reference = copyUnset,
     Object? referencesByName = copyUnset,
+    Object? badges = copyUnset,
   }) {
     return Allowance(
       label: copyField<String>(label, this.label),
@@ -362,6 +377,7 @@ class Allowance {
         referencesByName,
         this.referencesByName,
       ),
+      badges: copyField<Set<AllowanceBadge>>(badges, this.badges),
     );
   }
 
@@ -391,7 +407,8 @@ class Allowance {
         const DeepCollectionEquality().equals(
           referencesByName,
           other.referencesByName,
-        );
+        ) &&
+        const DeepCollectionEquality().equals(badges, other.badges);
   }
 
   /// hashCode emits Object.hashAll which accepts an arbitrary-length
@@ -417,6 +434,7 @@ class Allowance {
     const DeepCollectionEquality().hash(byGroup),
     reference,
     const DeepCollectionEquality().hash(referencesByName),
+    const DeepCollectionEquality().hash(badges),
   ]);
 
   /// Dumps every field; lists, maps
@@ -425,5 +443,5 @@ class Allowance {
   /// unchanged.
   @override
   String toString() =>
-      'Allowance(label: $label, count: $count, ratio: $ratio, grade: $grade, offset: $offset, weight: $weight, confirmed: $confirmed, step: $step, codes: $codes, limits: $limits, tier: $tier, parts: $parts, rows: $rows, byGroup: $byGroup, reference: $reference, referencesByName: $referencesByName)';
+      'Allowance(label: $label, count: $count, ratio: $ratio, grade: $grade, offset: $offset, weight: $weight, confirmed: $confirmed, step: $step, codes: $codes, limits: $limits, tier: $tier, parts: $parts, rows: $rows, byGroup: $byGroup, reference: $reference, referencesByName: $referencesByName, badges: $badges)';
 }

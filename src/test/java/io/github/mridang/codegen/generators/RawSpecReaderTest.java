@@ -43,6 +43,19 @@ class RawSpecReaderTest {
     }
 
     @Test
+    @DisplayName("the components that declare items and no type are named, in OpenAPI and Swagger documents")
+    void namesItemsOnlyComponents(@TempDir final Path dir) throws IOException {
+        assertEquals(Set.of("User"), RawSpecReader.itemsOnlyComponents(write(dir,
+                "openapi: 3.0.3\ncomponents:\n  schemas:\n    User:\n      items: {type: object}\n"
+                        + "    Ids:\n      type: array\n      items: {type: string}\n"
+                        + "    Pet:\n      type: object\n").toString()));
+        assertEquals(Set.of("User"), RawSpecReader.itemsOnlyComponents(write(dir,
+                "swagger: '2.0'\ndefinitions:\n  User:\n    items: {type: object}\n"
+                        + "  Pet:\n    type: object\n").toString()));
+        assertEquals(Set.of(), RawSpecReader.itemsOnlyComponents(null));
+    }
+
+    @Test
     @DisplayName("a summary on an inline response is read, keyed by the upper-case method and path")
     void readsInlineSummary(@TempDir final Path dir) throws IOException {
         final Path spec =

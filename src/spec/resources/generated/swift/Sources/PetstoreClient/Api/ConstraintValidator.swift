@@ -219,6 +219,15 @@ extension Array: ConstraintValidated where Element: ConstraintValidated {
     }
   }
 }
+/// The items of a set are checked like those of a list, indexed in the order
+/// the set yields them.
+extension Set: ConstraintValidated where Element: ConstraintValidated {
+  func validateConstraints(path: String) throws {
+    for (index, item) in enumerated() {
+      try item.validateConstraints(path: "\(path)[\(index)]")
+    }
+  }
+}
 
 extension Allowance: ConstraintValidated {
   /// The checks of each property with a keyword, by wire name, compiled once.
@@ -324,6 +333,28 @@ extension Allowance: ConstraintValidated {
       checks: Self.constraintChecks.first { $0.name == "limits" }?.checks ?? [])
     try self.tier.validateConstraints(path: ConstraintValidator.join(path, "tier"))
     try self.parts.validateConstraints(path: ConstraintValidator.join(path, "parts"))
+    try self.badges.validateConstraints(path: ConstraintValidator.join(path, "badges"))
+  }
+}
+
+extension AllowanceBadge: ConstraintValidated {
+  /// The checks of each property with a keyword, by wire name, compiled once.
+  private static let constraintChecks: [(name: String, checks: [ConstraintCheck])] = [
+    (
+      "code",
+      [
+        ConstraintCheck(
+          .pattern,
+          pattern: "^[A-Z]+$",
+          rule: "must match the pattern ^[A-Z]+$")
+      ]
+    )
+  ]
+
+  func validateConstraints(path: String) throws {
+    try ConstraintValidator.check(
+      self.code, path: ConstraintValidator.join(path, "code"),
+      checks: Self.constraintChecks.first { $0.name == "code" }?.checks ?? [])
   }
 }
 

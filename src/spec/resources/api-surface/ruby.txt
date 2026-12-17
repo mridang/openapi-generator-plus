@@ -1303,6 +1303,7 @@ Petstore::Client::Models::AliasOfUnion.from_note(variant) [doc param variant: No
 Petstore::Client::Models::AliasOfUnion.note_variant?(value) [doc param value: Object; return: Boolean]
 Petstore::Client::Models::AliasOfUnion.openapi_one_of()
 Petstore::Client::Models::AliasOfUnion.serialize_oneof(value)
+Petstore::Client::Models::Allowance#attribute badges?: Set<AllowanceBadge>
 Petstore::Client::Models::Allowance#attribute by_group?: Hash<String, Array<AllowanceTier>>
 Petstore::Client::Models::Allowance#attribute codes?: Array<String>
 Petstore::Client::Models::Allowance#attribute confirmed?: Allowance::ConfirmedEnum
@@ -1349,6 +1350,15 @@ Petstore::Client::Models::Allowance::WeightEnum::NUMBER_0_DOT_5 = 0.5
 Petstore::Client::Models::Allowance::WeightEnum::NUMBER_1_DOT_0 = 1.0
 Petstore::Client::Models::Allowance::WeightEnum::NUMBER_2_DOT_5 = 2.5
 Petstore::Client::Models::Allowance::WeightEnum::VALUES = [0.5, 1.0, 2.5]
+Petstore::Client::Models::AllowanceBadge#attribute code?: String
+Petstore::Client::Models::AllowanceBadge#inspect() [doc return: String]
+Petstore::Client::Models::AllowanceBadge#to_s()
+Petstore::Client::Models::AllowanceBadge#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: AllowanceBadge]
+Petstore::Client::Models::AllowanceBadge::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::AllowanceBadge::JSON_KEY_MAP = Hash
+Petstore::Client::Models::AllowanceBadge::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::AllowanceBadge::OPENAPI_TYPES = Hash
+Petstore::Client::Models::AllowanceBadge::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::AllowanceTier#attribute extras?: Hash<String, String>
 Petstore::Client::Models::AllowanceTier#attribute level?: Integer
 Petstore::Client::Models::AllowanceTier#attribute meta?: Object
@@ -1603,6 +1613,15 @@ Petstore::Client::Models::Coverage::CLASS = "class"
 Petstore::Client::Models::Coverage::GOLD = "gold﻿"
 Petstore::Client::Models::Coverage::TRY = "try"
 Petstore::Client::Models::Coverage::VALUES = ["basic", "try", "class", "gold﻿"]
+Petstore::Client::Models::CrewRoster#attribute names: Array<String>
+Petstore::Client::Models::CrewRoster#inspect() [doc return: String]
+Petstore::Client::Models::CrewRoster#to_s()
+Petstore::Client::Models::CrewRoster#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: CrewRoster]
+Petstore::Client::Models::CrewRoster::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::CrewRoster::JSON_KEY_MAP = Hash
+Petstore::Client::Models::CrewRoster::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::CrewRoster::OPENAPI_TYPES = Hash
+Petstore::Client::Models::CrewRoster::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::DecimalContainers#attribute amounts?: Array<BigDecimal>
 Petstore::Client::Models::DecimalContainers#attribute amounts_by_name?: Hash<String, BigDecimal>
 Petstore::Client::Models::DecimalContainers#attribute unique_amounts?: Set<BigDecimal>
@@ -2013,6 +2032,15 @@ Petstore::Client::Models::LinesEntry::TypeEnum.all_vars()
 Petstore::Client::Models::LinesEntry::TypeEnum.validate!(value) [doc param value: Object; raise: ArgumentError; return: Object]
 Petstore::Client::Models::LinesEntry::TypeEnum::ENTRY = "entry"
 Petstore::Client::Models::LinesEntry::TypeEnum::VALUES = ["entry"]
+Petstore::Client::Models::LooseListing#attribute members?: Array<Object>
+Petstore::Client::Models::LooseListing#inspect() [doc return: String]
+Petstore::Client::Models::LooseListing#to_s()
+Petstore::Client::Models::LooseListing#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: LooseListing]
+Petstore::Client::Models::LooseListing::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::LooseListing::JSON_KEY_MAP = Hash
+Petstore::Client::Models::LooseListing::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::LooseListing::OPENAPI_TYPES = Hash
+Petstore::Client::Models::LooseListing::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::Measurement#attribute value?: BigDecimal
 Petstore::Client::Models::Measurement#inspect() [doc return: String]
 Petstore::Client::Models::Measurement#to_s()
@@ -2130,6 +2158,15 @@ Petstore::Client::Models::Note::JSON_KEY_MAP = Hash
 Petstore::Client::Models::Note::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::Note::OPENAPI_TYPES = Hash
 Petstore::Client::Models::Note::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::NullableBalance#attribute balance: BigDecimal
+Petstore::Client::Models::NullableBalance#inspect() [doc return: String]
+Petstore::Client::Models::NullableBalance#to_s()
+Petstore::Client::Models::NullableBalance#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: NullableBalance]
+Petstore::Client::Models::NullableBalance::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::NullableBalance::JSON_KEY_MAP = Hash
+Petstore::Client::Models::NullableBalance::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::NullableBalance::OPENAPI_TYPES = Hash
+Petstore::Client::Models::NullableBalance::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::NullableContainers#attribute aliases?: Hash<String, String>
 Petstore::Client::Models::NullableContainers#attribute counters: Hash<String, Integer>
 Petstore::Client::Models::NullableContainers#attribute labels: Hash<String, String>
@@ -2482,6 +2519,16 @@ Petstore::Client::Models::PlanShelvesRequest::JSON_KEY_MAP = Hash
 Petstore::Client::Models::PlanShelvesRequest::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::PlanShelvesRequest::OPENAPI_TYPES = Hash
 Petstore::Client::Models::PlanShelvesRequest::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::PortExposure#attribute exposed_ports?: Hash<String, Hash<String, Object>>
+Petstore::Client::Models::PortExposure#attribute marker?: Object
+Petstore::Client::Models::PortExposure#inspect() [doc return: String]
+Petstore::Client::Models::PortExposure#to_s()
+Petstore::Client::Models::PortExposure#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: PortExposure]
+Petstore::Client::Models::PortExposure::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::PortExposure::JSON_KEY_MAP = Hash
+Petstore::Client::Models::PortExposure::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::PortExposure::OPENAPI_TYPES = Hash
+Petstore::Client::Models::PortExposure::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::PostNoteRequest#attribute text: String
 Petstore::Client::Models::PostNoteRequest#inspect() [doc return: String]
 Petstore::Client::Models::PostNoteRequest#to_s()
@@ -3189,6 +3236,15 @@ Petstore::Client::Models::UniqueRanking::JSON_KEY_MAP = Hash
 Petstore::Client::Models::UniqueRanking::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::UniqueRanking::OPENAPI_TYPES = Hash
 Petstore::Client::Models::UniqueRanking::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::UniqueRosters#attribute rosters?: Set<CrewRoster>
+Petstore::Client::Models::UniqueRosters#inspect() [doc return: String]
+Petstore::Client::Models::UniqueRosters#to_s()
+Petstore::Client::Models::UniqueRosters#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: UniqueRosters]
+Petstore::Client::Models::UniqueRosters::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::UniqueRosters::JSON_KEY_MAP = Hash
+Petstore::Client::Models::UniqueRosters::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::UniqueRosters::OPENAPI_TYPES = Hash
+Petstore::Client::Models::UniqueRosters::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::UploadPetCertificateRequest#attribute file: File
 Petstore::Client::Models::UploadPetCertificateRequest#inspect() [doc return: String]
 Petstore::Client::Models::UploadPetCertificateRequest#to_s()
@@ -3647,6 +3703,7 @@ class Petstore::Client::Models::Allowance::ConfirmedEnum
 class Petstore::Client::Models::Allowance::GradeEnum
 class Petstore::Client::Models::Allowance::OffsetEnum
 class Petstore::Client::Models::Allowance::WeightEnum
+class Petstore::Client::Models::AllowanceBadge < Dry::Struct
 class Petstore::Client::Models::AllowanceTier < Dry::Struct
 class Petstore::Client::Models::ApiResponse < Dry::Struct
 class Petstore::Client::Models::AppendPetNoteRequest < Dry::Struct
@@ -3670,6 +3727,7 @@ class Petstore::Client::Models::ConstChildB < Dry::Struct
 class Petstore::Client::Models::ConstChildB::ObjectEnum
 class Petstore::Client::Models::Counters < Dry::Struct
 class Petstore::Client::Models::Coverage
+class Petstore::Client::Models::CrewRoster < Dry::Struct
 class Petstore::Client::Models::DecimalContainers < Dry::Struct
 class Petstore::Client::Models::Default < Dry::Struct
 class Petstore::Client::Models::DefaultedUnionHolder < Dry::Struct
@@ -3710,6 +3768,7 @@ class Petstore::Client::Models::Letter < Dry::Struct
 class Petstore::Client::Models::LetterRoute < Data
 class Petstore::Client::Models::LinesEntry < Dry::Struct
 class Petstore::Client::Models::LinesEntry::TypeEnum
+class Petstore::Client::Models::LooseListing < Dry::Struct
 class Petstore::Client::Models::Measurement < Dry::Struct
 class Petstore::Client::Models::Medication < Dry::Struct
 class Petstore::Client::Models::MemberNotFound < Dry::Struct
@@ -3720,6 +3779,7 @@ class Petstore::Client::Models::Moments < Dry::Struct
 class Petstore::Client::Models::NativeValues < Dry::Struct
 class Petstore::Client::Models::NestedMapHolder < Dry::Struct
 class Petstore::Client::Models::Note < Dry::Struct
+class Petstore::Client::Models::NullableBalance < Dry::Struct
 class Petstore::Client::Models::NullableContainers < Dry::Struct
 class Petstore::Client::Models::NumberChoice < Dry::Struct
 class Petstore::Client::Models::Order < Dry::Struct
@@ -3751,6 +3811,7 @@ class Petstore::Client::Models::Photo < Dry::Struct
 class Petstore::Client::Models::PhotoMetadata < Dry::Struct
 class Petstore::Client::Models::PhotoMetadataLocation < Dry::Struct
 class Petstore::Client::Models::PlanShelvesRequest < Dry::Struct
+class Petstore::Client::Models::PortExposure < Dry::Struct
 class Petstore::Client::Models::PostNoteRequest < Dry::Struct
 class Petstore::Client::Models::PriceBounds < Dry::Struct
 class Petstore::Client::Models::Priority
@@ -3819,6 +3880,7 @@ class Petstore::Client::Models::TreeNode < Dry::Struct
 class Petstore::Client::Models::Truck < Petstore::Client::Models::Vehicle
 class Petstore::Client::Models::UnexpectedFailure < Dry::Struct
 class Petstore::Client::Models::UniqueRanking < Dry::Struct
+class Petstore::Client::Models::UniqueRosters < Dry::Struct
 class Petstore::Client::Models::UploadPetCertificateRequest < Dry::Struct
 class Petstore::Client::Models::UploadPetDocumentRequest < Dry::Struct
 class Petstore::Client::Models::UploadPetDocumentRequest::DocumentTypeEnum

@@ -198,12 +198,12 @@ public final class SwiftFieldView {
 
     /** One item for a required decimal that may be null. */
     public List<Boolean> nullableDecimalReads() {
-        return decodes(Codec.DECIMAL, required() && shape(Shape::nullable));
+        return decodes(Codec.DECIMAL, required() && nullable());
     }
 
     /** One item for a required decimal. */
     public List<Boolean> requiredDecimalReads() {
-        return decodes(Codec.DECIMAL, required() && !shape(Shape::nullable));
+        return decodes(Codec.DECIMAL, required() && !nullable());
     }
 
     /** One item for an optional decimal with a default. */

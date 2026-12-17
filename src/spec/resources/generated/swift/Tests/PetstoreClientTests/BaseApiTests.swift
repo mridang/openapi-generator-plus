@@ -1643,6 +1643,10 @@ import Testing
       Allowance(parts: [AllowanceTier(level: 0), AllowanceTier(level: -1)]),
       "Invalid request body: parts[1].level must be greater than or equal to 0"
     ),
+    (
+      Allowance(badges: [AllowanceBadge(code: "bad")]),
+      "Invalid request body: badges[0].code must match the pattern ^[A-Z]+$"
+    ),
   ])
   // bhv: models708
   func testConstraintValidationNamesThePathOfAHeldModel(allowance: Allowance, message: String) async

@@ -22,6 +22,7 @@ from petstore_client.models.adoption_result import AdoptionResult as AdoptionRes
 from petstore_client.models.alias_containers import AliasContainers as AliasContainers
 from petstore_client.models.alias_of_union import AliasOfUnion as AliasOfUnion
 from petstore_client.models.allowance import Allowance as Allowance
+from petstore_client.models.allowance_badge import AllowanceBadge as AllowanceBadge
 from petstore_client.models.allowance_tier import AllowanceTier as AllowanceTier
 from petstore_client.models.api_response import ApiResponse as ApiResponse
 from petstore_client.models.append_pet_note_request import (
@@ -63,6 +64,7 @@ from petstore_client.models.count_shelves_response import (
 )
 from petstore_client.models.counters import Counters as Counters
 from petstore_client.models.coverage import Coverage as Coverage
+from petstore_client.models.crew_roster import CrewRoster as CrewRoster
 from petstore_client.models.decimal_containers import (
     DecimalContainers as DecimalContainers,
 )
@@ -104,6 +106,7 @@ from petstore_client.models.ledger import Ledger as Ledger
 from petstore_client.models.letter import Letter as Letter
 from petstore_client.models.letter_route import LetterRoute as LetterRoute
 from petstore_client.models.lines_entry import LinesEntry as LinesEntry
+from petstore_client.models.loose_listing import LooseListing as LooseListing
 from petstore_client.models.measurement import Measurement as Measurement
 from petstore_client.models.medication import Medication as Medication
 from petstore_client.models.member_not_found import MemberNotFound as MemberNotFound
@@ -116,6 +119,7 @@ from petstore_client.models.moments import Moments as Moments
 from petstore_client.models.native_values import NativeValues as NativeValues
 from petstore_client.models.nested_map_holder import NestedMapHolder as NestedMapHolder
 from petstore_client.models.note import Note as Note
+from petstore_client.models.nullable_balance import NullableBalance as NullableBalance
 from petstore_client.models.nullable_containers import (
     NullableContainers as NullableContainers,
 )
@@ -158,6 +162,7 @@ from petstore_client.models.photo_metadata_location import (
 from petstore_client.models.plan_shelves_request import (
     PlanShelvesRequest as PlanShelvesRequest,
 )
+from petstore_client.models.port_exposure import PortExposure as PortExposure
 from petstore_client.models.post_note_request import PostNoteRequest as PostNoteRequest
 from petstore_client.models.price_bounds import PriceBounds as PriceBounds
 from petstore_client.models.priority import Priority as Priority
@@ -267,6 +272,7 @@ from petstore_client.models.unexpected_failure import (
     UnexpectedFailure as UnexpectedFailure,
 )
 from petstore_client.models.unique_ranking import UniqueRanking as UniqueRanking
+from petstore_client.models.unique_rosters import UniqueRosters as UniqueRosters
 from petstore_client.models.upload_pet_certificate_request import (
     UploadPetCertificateRequest as UploadPetCertificateRequest,
 )

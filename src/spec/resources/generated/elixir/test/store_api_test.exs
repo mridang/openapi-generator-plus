@@ -1039,7 +1039,9 @@ defmodule PetstoreClient.Api.StoreApiTest do
          %PetstoreClient.Models.AllowanceTier{level: 0},
          %PetstoreClient.Models.AllowanceTier{level: -1}
        ]
-     ], "parts[1].level must be greater than or equal to 0"}
+     ], "parts[1].level must be greater than or equal to 0"},
+    {[badges: MapSet.new([%PetstoreClient.Models.AllowanceBadge{code: "bad"}])],
+     "badges[0].code must match the pattern ^[A-Z]+$"}
   ]
 
   defp validating_store_api do

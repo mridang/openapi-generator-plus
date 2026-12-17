@@ -1043,7 +1043,9 @@ describe Petstore::Client::Api::StoreApi do
       'tier.name must be at most 3 characters long' =>
         { tier: Petstore::Client::Models::AllowanceTier.new(name: 'abcd') },
       'parts[1].level must be greater than or equal to 0' =>
-        { parts: [Petstore::Client::Models::AllowanceTier.new(level: 0), Petstore::Client::Models::AllowanceTier.new(level: -1)] }
+        { parts: [Petstore::Client::Models::AllowanceTier.new(level: 0), Petstore::Client::Models::AllowanceTier.new(level: -1)] },
+      'badges[0].code must match the pattern ^[A-Z]+$' =>
+        { badges: Set.new([Petstore::Client::Models::AllowanceBadge.new(code: 'bad')]) }
     }
     tier_cases.each do |message, attributes|
       # bhv: models708

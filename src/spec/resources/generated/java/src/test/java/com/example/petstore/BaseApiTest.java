@@ -6393,6 +6393,22 @@ public class BaseApiTest {
                       .submitAllowance(valid().tier(ok.toBuilder().name("abcd").build()).build()));
       assertEquals(
           "Invalid request body: tier.name must be at most 3 characters long", named.getMessage());
+      IllegalArgumentException inSet =
+          assertThrowsExactly(
+              IllegalArgumentException.class,
+              () ->
+                  storeApi(client, true)
+                      .submitAllowance(
+                          valid()
+                              .badges(
+                                  java.util.Set.of(
+                                      com.example.petstore.models.AllowanceBadge.builder()
+                                          .code("bad")
+                                          .build()))
+                              .build()));
+      assertEquals(
+          "Invalid request body: badges[0].code must match the pattern ^[A-Z]+$",
+          inSet.getMessage());
       assertEquals(0, client.sentHeaders.size());
     }
 

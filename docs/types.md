@@ -95,6 +95,8 @@ A bare `type: number` with no format is exact in Java, Kotlin (`BigDecimal`), C#
 
 ## Collections and free-form objects
 
+An `enum` of objects or arrays is not an enum type: the schema keeps its declared type (D276). An array whose items reference a component that declares `items` and no `type` has untyped items, because JSON Schema does not make that component an array (D277).
+
 Arrays, sets and maps use the language's own collection type, except in PHP where they use the `php-ds` types (`\Ds\Vector`, `\Ds\Set`, `\Ds\Map`), and in Go, where a set is an SDK type (`models.Set[T]`) because Go has no set. `uniqueItems` arrays are written in each language's natural collection order, which is not sorted and not specified.
 
 A schema whose `additionalProperties` declares a value type uses that type for the extra keys: `Metadata` with `additionalProperties: {type: string}` exposes a map of strings, a model value gives a map of that model, and an array or map value keeps its element type. The `T` in the `object` with `additionalProperties` row is that value type. A `null` extra is rejected unless the value schema is nullable. `patternProperties` type the same map when their patterns share one value schema (D185); the key patterns are not checked. A free-form `additionalProperties` (`true`, an empty schema or no `type`) keeps the any-type listed below, so every JSON value is accepted and returned as it arrived.
