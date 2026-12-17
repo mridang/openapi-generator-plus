@@ -246,6 +246,37 @@ class JavaModelDescriptorTest {
         assertEquals("LinkedHashSet", tags.copyImpl());
     }
 
+    @Test
+    void aPropertyIsCopiedAsItsShapeRequires() {
+        Schema<?> unique = array(string(null));
+        unique.setUniqueItems(true);
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("blob", primitive("string", "byte"));
+        props.put("tags", array(string(null)));
+        props.put("seen", unique);
+        props.put("counts", map(primitive("integer", "int32")));
+        props.put("name", string(null));
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Holder", object(props));
+        java.util.List<DecidedModel.Field> fields = java.util.Objects.requireNonNull(
+                SharedModelGenerator.generate(components, JAVA).models().get(ModelId.of("Holder"))).fields();
+        Map<String, String> blob = fields.get(0).coded();
+        assertEquals("blob.clone()", blob.get("copyParameter"));
+        assertEquals("blob == null ? null : blob.clone()", blob.get("copyNullableParameter"));
+        assertEquals("builder.blob == null ? null : builder.blob.clone()", blob.get("copyNullableProperty"));
+        assertEquals("java.util.Objects.requireNonNull(builder.blob, \"blob is required\").clone()",
+                blob.get("copyRequiredProperty"));
+        assertEquals("java.util.Collections.unmodifiableList(\n            new java.util.ArrayList<>(tags))",
+                fields.get(1).coded().get("copyParameter"));
+        assertEquals("seen == null\n          ? null\n          : java.util.Collections.unmodifiableSet(\n"
+                        + "              new java.util.LinkedHashSet<>(seen))",
+                fields.get(2).coded().get("copySetterArgument"));
+        assertEquals("java.util.Collections.unmodifiableMap(\n            new java.util.LinkedHashMap<>(\n"
+                        + "                java.util.Objects.requireNonNull(builder.counts, \"counts is required\")))",
+                fields.get(3).coded().get("copyRequiredProperty"));
+        assertEquals("name", fields.get(4).coded().get("copySetterArgument"));
+    }
+
     private static java.util.List<String> usesOf(Map<String, Schema<?>> components, String name) {
         Map<ModelId, DecidedModel> all = SharedModelGenerator.generate(components, JAVA).models();
         return JavaModelDescriptor.fixedUses(all.get(ModelId.of(name)), all);

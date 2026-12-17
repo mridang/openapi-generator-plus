@@ -227,7 +227,7 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{/vendorExtensions.decidedCall.callStreamsSse}}
 {{^vendorExtensions.decidedCall.callStreamsSse}}
                 streamOptions,
-                {{#vendorExtensions.decidedCall.callStreamRecordSeparated}}true{{/vendorExtensions.decidedCall.callStreamRecordSeparated}}{{^vendorExtensions.decidedCall.callStreamRecordSeparated}}false{{/vendorExtensions.decidedCall.callStreamRecordSeparated}});
+                {{vendorExtensions.decidedCall.callStreamRecordSeparated}});
 {{/vendorExtensions.decidedCall.callStreamsSse}}
     }
 {{/vendorExtensions.decidedCall.callStreamOnly}}

@@ -1289,7 +1289,6 @@ java/api/api.mustache	branch:vendorExtensions.decidedCall.callReturns	20
 java/api/api.mustache	branch:vendorExtensions.decidedCall.callSchemeOrder	2
 java/api/api.mustache	branch:vendorExtensions.decidedCall.callSecurityAlternatives	2
 java/api/api.mustache	branch:vendorExtensions.decidedCall.callStreamOnly	3
-java/api/api.mustache	branch:vendorExtensions.decidedCall.callStreamRecordSeparated	2
 java/api/api.mustache	branch:vendorExtensions.decidedCall.callStreamTyped	3
 java/api/api.mustache	branch:vendorExtensions.decidedCall.callStreamsBinary	5
 java/api/api.mustache	branch:vendorExtensions.decidedCall.callStreamsSse	4
@@ -1371,7 +1370,6 @@ java/api/operation_pages_interface.mustache	branch:vendorExtensions.decidedCall.
 java/api/operation_prelude.mustache	branch:-first	1
 java/api/operation_prelude.mustache	branch:pathParams	1
 java/api/operation_prelude.mustache	branch:required	1
-java/api/operation_prelude.mustache	branch:vendorExtensions.decided.allowReserved	6
 java/api/operation_prelude.mustache	branch:vendorExtensions.decided.cookieStyle	2
 java/api/operation_prelude.mustache	branch:vendorExtensions.decided.pathAllowReserved	2
 java/api/operation_prelude.mustache	branch:vendorExtensions.decided.queryContent	7
@@ -1381,7 +1379,7 @@ java/api/operation_prelude.mustache	branch:vendorExtensions.decided.queryStyled	
 java/api/operation_prelude.mustache	branch:vendorExtensions.decided.queryStyledAllowEmpty	1
 java/api/operation_prelude.mustache	branch:vendorExtensions.decided.stringTyped	1
 java/api/operation_prelude.mustache	branch:vendorExtensions.decided.valueCollectionFormat	6
-java/api/operation_prelude.mustache	branch:vendorExtensions.decided.valueFormAllowReserved	8
+java/api/operation_prelude.mustache	branch:vendorExtensions.decided.valueFormAllowReserved	4
 java/api/operation_prelude.mustache	branch:vendorExtensions.decided.valueFormStyled	4
 java/api/operation_prelude.mustache	branch:vendorExtensions.decided.valuePartContentType	4
 java/api/operation_prelude.mustache	branch:vendorExtensions.decided.valuePartEncoded	4
@@ -1457,10 +1455,9 @@ java/models/model.mustache	branch:vendorExtensions.decided.additionalShape.plain
 java/models/model.mustache	branch:vendorExtensions.decided.additionalValueType	8
 java/models/model.mustache	branch:vendorExtensions.decided.closed	1
 java/models/model.mustache	branch:vendorExtensions.decided.container	2
-java/models/model.mustache	branch:vendorExtensions.decided.copyKind	14
 java/models/model.mustache	branch:vendorExtensions.decided.discriminatedBase	4
 java/models/model.mustache	branch:vendorExtensions.decided.enumeration	2
-java/models/model.mustache	branch:vendorExtensions.decided.equality.content	16
+java/models/model.mustache	branch:vendorExtensions.decided.equality.content	2
 java/models/model.mustache	branch:vendorExtensions.decided.exclusiveUnion	1
 java/models/model.mustache	branch:vendorExtensions.decided.hasNotedRequired	2
 java/models/model.mustache	branch:vendorExtensions.decided.inclusiveUnion	1

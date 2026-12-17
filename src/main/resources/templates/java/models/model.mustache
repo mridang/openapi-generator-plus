@@ -784,23 +784,16 @@ public class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
 {{#vendorExtensions.decided.required}}
 {{^vendorExtensions.decided.nullable}}
     this.{{name}} =
-        {{#vendorExtensions.decided.equality.content}}{{name}}.clone(){{/vendorExtensions.decided.equality.content}}{{^vendorExtensions.decided.equality.content}}{{#vendorExtensions.decided.copyKind}}java.util.Collections.unmodifiable{{vendorExtensions.decided.copyKind}}(
-            new java.util.{{vendorExtensions.decided.copyImpl}}<>({{name}})){{/vendorExtensions.decided.copyKind}}{{^vendorExtensions.decided.copyKind}}{{name}}{{/vendorExtensions.decided.copyKind}}{{/vendorExtensions.decided.equality.content}};
+        {{{vendorExtensions.decided.coded.copyParameter}}};
 {{/vendorExtensions.decided.nullable}}
 {{#vendorExtensions.decided.nullable}}
     this.{{name}} =
-        {{#vendorExtensions.decided.equality.content}}{{name}} == null ? null : {{name}}.clone(){{/vendorExtensions.decided.equality.content}}{{^vendorExtensions.decided.equality.content}}{{#vendorExtensions.decided.copyKind}}{{name}} == null
-            ? null
-            : java.util.Collections.unmodifiable{{vendorExtensions.decided.copyKind}}(
-                new java.util.{{vendorExtensions.decided.copyImpl}}<>({{name}})){{/vendorExtensions.decided.copyKind}}{{^vendorExtensions.decided.copyKind}}{{name}}{{/vendorExtensions.decided.copyKind}}{{/vendorExtensions.decided.equality.content}};
+        {{{vendorExtensions.decided.coded.copyNullableParameter}}};
 {{/vendorExtensions.decided.nullable}}
 {{/vendorExtensions.decided.required}}
 {{^vendorExtensions.decided.required}}
     this.{{name}} =
-        {{#vendorExtensions.decided.equality.content}}{{name}} == null ? null : {{name}}.clone(){{/vendorExtensions.decided.equality.content}}{{^vendorExtensions.decided.equality.content}}{{#vendorExtensions.decided.copyKind}}{{name}} == null
-            ? null
-            : java.util.Collections.unmodifiable{{vendorExtensions.decided.copyKind}}(
-                new java.util.{{vendorExtensions.decided.copyImpl}}<>({{name}})){{/vendorExtensions.decided.copyKind}}{{^vendorExtensions.decided.copyKind}}{{name}}{{/vendorExtensions.decided.copyKind}}{{/vendorExtensions.decided.equality.content}};
+        {{{vendorExtensions.decided.coded.copyNullableParameter}}};
 {{/vendorExtensions.decided.required}}
 {{/vars}}
   }
@@ -867,24 +860,16 @@ public class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
 {{#vendorExtensions.decided.required}}
 {{^vendorExtensions.decided.nullable}}
     this.{{name}} =
-        {{#vendorExtensions.decided.equality.content}}java.util.Objects.requireNonNull(builder.{{name}}, "{{name}} is required").clone(){{/vendorExtensions.decided.equality.content}}{{^vendorExtensions.decided.equality.content}}{{#vendorExtensions.decided.copyKind}}java.util.Collections.unmodifiable{{vendorExtensions.decided.copyKind}}(
-            new java.util.{{vendorExtensions.decided.copyImpl}}<>(
-                java.util.Objects.requireNonNull(builder.{{name}}, "{{name}} is required"))){{/vendorExtensions.decided.copyKind}}{{^vendorExtensions.decided.copyKind}}java.util.Objects.requireNonNull(builder.{{name}}, "{{name}} is required"){{/vendorExtensions.decided.copyKind}}{{/vendorExtensions.decided.equality.content}};
+        {{{vendorExtensions.decided.coded.copyRequiredProperty}}};
 {{/vendorExtensions.decided.nullable}}
 {{#vendorExtensions.decided.nullable}}
     this.{{name}} =
-        {{#vendorExtensions.decided.equality.content}}builder.{{name}} == null ? null : builder.{{name}}.clone(){{/vendorExtensions.decided.equality.content}}{{^vendorExtensions.decided.equality.content}}{{#vendorExtensions.decided.copyKind}}builder.{{name}} == null
-            ? null
-            : java.util.Collections.unmodifiable{{vendorExtensions.decided.copyKind}}(
-                new java.util.{{vendorExtensions.decided.copyImpl}}<>(builder.{{name}})){{/vendorExtensions.decided.copyKind}}{{^vendorExtensions.decided.copyKind}}builder.{{name}}{{/vendorExtensions.decided.copyKind}}{{/vendorExtensions.decided.equality.content}};
+        {{{vendorExtensions.decided.coded.copyNullableProperty}}};
 {{/vendorExtensions.decided.nullable}}
 {{/vendorExtensions.decided.required}}
 {{^vendorExtensions.decided.required}}
     this.{{name}} =
-        {{#vendorExtensions.decided.equality.content}}builder.{{name}} == null ? null : builder.{{name}}.clone(){{/vendorExtensions.decided.equality.content}}{{^vendorExtensions.decided.equality.content}}{{#vendorExtensions.decided.copyKind}}builder.{{name}} == null
-            ? null
-            : java.util.Collections.unmodifiable{{vendorExtensions.decided.copyKind}}(
-                new java.util.{{vendorExtensions.decided.copyImpl}}<>(builder.{{name}})){{/vendorExtensions.decided.copyKind}}{{^vendorExtensions.decided.copyKind}}builder.{{name}}{{/vendorExtensions.decided.copyKind}}{{/vendorExtensions.decided.equality.content}};
+        {{{vendorExtensions.decided.coded.copyNullableProperty}}};
 {{/vendorExtensions.decided.required}}
 {{/vendorExtensions.decided.inherited}}
 {{/vars}}
@@ -958,10 +943,7 @@ public class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
     {{{.}}}
 {{/vendorExtensions.decided.annotations.itemDeserializer}}
     public Builder {{name}}({{#vendorExtensions.decided.annotations.nullable}}{{{.}}} {{/vendorExtensions.decided.annotations.nullable}}{{{vendorExtensions.decided.bareType}}} {{name}}) {
-      this.{{name}} = {{#vendorExtensions.decided.equality.content}}{{name}} == null ? null : {{name}}.clone(){{/vendorExtensions.decided.equality.content}}{{^vendorExtensions.decided.equality.content}}{{#vendorExtensions.decided.copyKind}}{{name}} == null
-          ? null
-          : java.util.Collections.unmodifiable{{vendorExtensions.decided.copyKind}}(
-              new java.util.{{vendorExtensions.decided.copyImpl}}<>({{name}})){{/vendorExtensions.decided.copyKind}}{{^vendorExtensions.decided.copyKind}}{{name}}{{/vendorExtensions.decided.copyKind}}{{/vendorExtensions.decided.equality.content}};{{{vendorExtensions.decided.fieldText.markSetOnSet}}}
+      this.{{name}} = {{{vendorExtensions.decided.coded.copySetterArgument}}};{{{vendorExtensions.decided.fieldText.markSetOnSet}}}
       return this;
     }
 {{/vars}}
