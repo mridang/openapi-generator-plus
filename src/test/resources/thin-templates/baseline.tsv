@@ -269,7 +269,6 @@ dart/api/operation_doc_examples.mustache	branch:vendorExtensions.decided.opHasEx
 dart/api/operation_doc_examples.mustache	branch:vendorExtensions.decided.opHasOperationExamples	1
 dart/api/operation_doc_examples.mustache	branch:vendorExtensions.decided.opOperationExamples	1
 dart/api/operation_doc_examples.mustache	lambda:dartDocLines	5
-dart/api/operation_doc_throws.mustache	branch:vendorExtensions.decided.opErrorResponses	1
 dart/api/operation_doc_throws.mustache	section:hasSchema	3
 dart/api/operation_pages.mustache	branch:decidedSlot.slotOptions	10
 dart/api/operation_pages.mustache	branch:summary	1
@@ -568,7 +567,6 @@ elixir/api/api.mustache	branch:hasDescription	2
 elixir/api/api.mustache	branch:isArray	1
 elixir/api/api.mustache	branch:vendorExtensions.decided.namedExamples	2
 elixir/api/api.mustache	branch:vendorExtensions.decided.opBodyParameter	2
-elixir/api/api.mustache	branch:vendorExtensions.decided.opErrorResponses	1
 elixir/api/api.mustache	branch:vendorExtensions.decided.opExposedExtensions	2
 elixir/api/api.mustache	branch:vendorExtensions.decided.opFormFields	1
 elixir/api/api.mustache	branch:vendorExtensions.decided.opHasAllOfGroup	2
@@ -812,7 +810,6 @@ go/api/api.mustache	branch:summary	1
 go/api/api.mustache	branch:vendorExtensions.decided.namedExamples	1
 go/api/api.mustache	branch:vendorExtensions.decided.opBodyParameter	1
 go/api/api.mustache	branch:vendorExtensions.decided.opDeprecated	2
-go/api/api.mustache	branch:vendorExtensions.decided.opErrorResponses	1
 go/api/api.mustache	branch:vendorExtensions.decided.opErrorSchemaResponses	2
 go/api/api.mustache	branch:vendorExtensions.decided.opExposedExtensions	1
 go/api/api.mustache	branch:vendorExtensions.decided.opHasErrorResponses	1
@@ -2665,7 +2662,6 @@ rust/api/api.mustache	branch:vendorExtensions.decided.namedExamples	1
 rust/api/api.mustache	branch:vendorExtensions.decided.opAuthMethods	5
 rust/api/api.mustache	branch:vendorExtensions.decided.opBodyParameter	2
 rust/api/api.mustache	branch:vendorExtensions.decided.opDeprecated	12
-rust/api/api.mustache	branch:vendorExtensions.decided.opErrorResponses	1
 rust/api/api.mustache	branch:vendorExtensions.decided.opErrorSchemaResponses	1
 rust/api/api.mustache	branch:vendorExtensions.decided.opExposedExtensions	2
 rust/api/api.mustache	branch:vendorExtensions.decided.opFormFields	2
@@ -3005,11 +3001,6 @@ swift/api/api.mustache	section:tagParent	1
 swift/api/api.mustache	section:tagSummary	1
 swift/api/api.mustache	section:vendorExtensions.op.returnsTuple	2
 swift/api/api.mustache	section:vendorExtensions.op.signatureArgs.0	1
-swift/api/api_protocol.mustache	branch:vendorExtensions.decided.opHasPagesMethod	2
-swift/api/api_protocol.mustache	branch:vendorExtensions.decided.opStreamOnly	4
-swift/api/operation_doc_throws.mustache	branch:vendorExtensions.decided.opErrorResponses	1
-swift/api/operation_doc_throws.mustache	branch:vendorExtensions.decided.opHasErrorResponses	1
-swift/api/operation_doc_throws.mustache	section:hasSchema	3
 swift/api/operation_pages.mustache	branch:vendorExtensions.decided.pagingBody	1
 swift/api/operation_pages.mustache	branch:vendorExtensions.decided.pagingId	2
 swift/api/operation_pages.mustache	branch:vendorExtensions.decided.pagingLink	2

@@ -119,3 +119,14 @@ lambda doubleQuotedBody
 lambda escapeXml
 collection swiftHeader.appNames
 collection swiftHeader.descriptions
+collection vendorExtensions.swiftView.errorResponseHeadings
+collection vendorExtensions.decided.opErrorResponses
+collection vendorExtensions.swiftView.deprecations
+collection operations.operation
+collection vendorExtensions.swiftView.streams
+collection vendorExtensions.swiftView.calls
+collection vendorExtensions.swiftView.pages
+collection vendorExtensions.swiftView.contentTypeChoices
+collection vendorExtensions.swiftView.signature
+collection vendorExtensions.swiftView.requiredSignature
+collection vendorExtensions.swiftView.returns

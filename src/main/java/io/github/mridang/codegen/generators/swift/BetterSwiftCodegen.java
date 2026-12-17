@@ -226,6 +226,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                 markTupleResponses(op);
                 RequestText.decide(op, String.valueOf(operations.get("classname")));
                 OperationText.decide(op);
+                op.vendorExtensions.put("swiftView", new SwiftOperationView(op));
             }
         }
         return result;
