@@ -3837,7 +3837,7 @@ class AbstractBetterCodegenTest {
     void theNamingHooksOfAMigratedLanguageReadItsDescriptor() {
         final BetterDartCodegen dart = new BetterDartCodegen();
         assertAll(
-                () -> assertEquals(Map.of("File", "io.File"), dart.shadowableBuiltinTypes()),
+                () -> assertEquals(Map.of("File", "io.File", "Platform", "io.Platform"), dart.shadowableBuiltinTypes()),
                 () -> assertTrue(dart.alwaysQualifyBuiltinTypes()),
                 () -> assertEquals(Set.of("int", "double", "num", "bool", "dynamic", "override"),
                         dart.reservedMemberNames()),
