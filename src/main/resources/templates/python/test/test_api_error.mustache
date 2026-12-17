@@ -767,8 +767,8 @@ class TestRequestContext:
         assert type(ApiException.from_response(502, ResponseHeaders({}), '{}', 'GET', '/x', {})) is BadGatewayException
         assert type(ApiException.from_response(404, ResponseHeaders({}), '{}', 'GET', '/x', None)) is NotFoundException
         assert type(ApiException.from_response(5000, ResponseHeaders({}), '{}', 'GET', '/x', {'5XX': factory('range')})) is ApiException
-{{#hasErrorSchemas}}
-{{#errorSchemas}}
+{{#decided.clientHasErrorSchemas}}
+{{#decided.clientErrorSchemas}}
 {{#-first}}
 
     @pytest.mark.bhv("errors204")
@@ -783,8 +783,8 @@ class TestRequestContext:
         assert err.status_code == {{sampleStatus}}
         assert err.__cause__ is not None
 {{/-first}}
-{{/errorSchemas}}
-{{/hasErrorSchemas}}
+{{/decided.clientErrorSchemas}}
+{{/decided.clientHasErrorSchemas}}
 
     @pytest.mark.parametrize(
         'make',

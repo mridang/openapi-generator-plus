@@ -4672,9 +4672,9 @@ public static class ObjectSerializerTest
 
         private static readonly string[] RoundTripSchemas =
         [
-{{#roundTripSchemaChunks}}
+{{#decided.clientRoundTripSchemaChunks}}
             "{{{chunk}}}",
-{{/roundTripSchemaChunks}}
+{{/decided.clientRoundTripSchemaChunks}}
         ];
 
         private readonly ObjectSerializer _serializer = new();
@@ -4710,9 +4710,9 @@ public static class ObjectSerializerTest
                 Convert.FromBase64String(string.Concat(RoundTripSchemas)));
             var models = new List<(string Name, Func<string, object?> Decode)>
             {
-{{#roundTripModels}}
+{{#decided.clientRoundTripModels}}
                 ("{{classname}}", json => _serializer.Deserialize<global::{{packageName}}.Models.{{classname}}>(json)),
-{{/roundTripModels}}
+{{/decided.clientRoundTripModels}}
             };
             foreach (var (name, decode) in models)
             {

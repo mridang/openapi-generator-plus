@@ -32,15 +32,17 @@ import (
 {{#hasModelsImport}}
 	. "{{packageName}}/pkg/models"
 {{/hasModelsImport}}
-{{#optionsImports}}
+{{#operations}}
+{{#decided.clientOptionsImports}}
 {{#-first}}
 	opts "{{packageName}}/pkg/options"
 {{/-first}}
-{{/optionsImports}}
+{{/decided.clientOptionsImports}}
+{{/operations}}
 )
 
 {{#operations}}
-{{#serverTypeDefs}}
+{{#decided.clientServerTypeDefs}}
 
 // {{serverTypeName}} is the interface for per-operation server URLs for {{operationId}}.
 type {{serverTypeName}} interface {
@@ -48,17 +50,17 @@ type {{serverTypeName}} interface {
 	GetUrl() string
 }
 {{#variants}}
-{{#serverVariables}}{{#hasEnumValues}}
+{{#serverVariables}}{{#decided.rowEnumerated}}
 
 // {{serverTypeName}}{{enumTypeName}} represents valid values for the {{name}} server variable.
 type {{serverTypeName}}{{enumTypeName}} string
 
 const (
-{{#enumValues}}
+{{#decided.rowValues}}
 	{{serverTypeName}}{{enumTypeName}}{{#goIdentPart}}{{{name}}}{{/goIdentPart}} {{serverTypeName}}{{enumTypeName}} = "{{#goStringLiteral}}{{{value}}}{{/goStringLiteral}}"
-{{/enumValues}}
+{{/decided.rowValues}}
 )
-{{/hasEnumValues}}{{/serverVariables}}
+{{/decided.rowEnumerated}}{{/serverVariables}}
 {{/variants}}
 {{#variants}}
 
@@ -68,7 +70,7 @@ const (
 {{/hasDescription}}
 type {{serverTypeName}}{{variantName}} struct {
 {{#serverVariables}}
-	{{pascalName}} {{#hasEnumValues}}{{serverTypeName}}{{enumTypeName}}{{/hasEnumValues}}{{^hasEnumValues}}string{{/hasEnumValues}}
+	{{pascalName}} {{#decided.rowEnumerated}}{{serverTypeName}}{{enumTypeName}}{{/decided.rowEnumerated}}{{^decided.rowEnumerated}}string{{/decided.rowEnumerated}}
 {{/serverVariables}}
 }
 
@@ -76,7 +78,7 @@ type {{serverTypeName}}{{variantName}} struct {
 func (s {{serverTypeName}}{{variantName}}) GetUrl() string {
 	url := "{{url}}"
 {{#serverVariables}}
-	value{{pascalName}} := {{#hasEnumValues}}string(s.{{pascalName}}){{/hasEnumValues}}{{^hasEnumValues}}s.{{pascalName}}{{/hasEnumValues}}
+	value{{pascalName}} := {{#decided.rowEnumerated}}string(s.{{pascalName}}){{/decided.rowEnumerated}}{{^decided.rowEnumerated}}s.{{pascalName}}{{/decided.rowEnumerated}}
 {{#defaultValue}}
 	if value{{pascalName}} == "" {
 		value{{pascalName}} = "{{#goStringLiteral}}{{{defaultValue}}}{{/goStringLiteral}}"
@@ -87,21 +89,21 @@ func (s {{serverTypeName}}{{variantName}}) GetUrl() string {
 	return url
 }
 {{/variants}}
-{{/serverTypeDefs}}
+{{/decided.clientServerTypeDefs}}
 
 // {{classname}} provides methods for the {{baseName}} API group.
-{{#tagSummary}}
+{{#decided.clientTagSummary}}
 // {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/tagSummary}}
-{{#tagDescription}}
+{{/decided.clientTagSummary}}
+{{#decided.clientTagDescription}}
 // {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/tagDescription}}
-{{#tagParent}}
+{{/decided.clientTagDescription}}
+{{#decided.clientTagParent}}
 // {{#goLineComment}}It belongs to the {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} API group.{{/goLineComment}}
-{{/tagParent}}
-{{#tagExternalDocs}}
+{{/decided.clientTagParent}}
+{{#decided.clientTagExternalDocs}}
 // See {{url}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
-{{/tagExternalDocs}}
+{{/decided.clientTagExternalDocs}}
 type {{classname}} struct {
 	*baseApi
 }
@@ -202,7 +204,7 @@ var _ {{classname}}Interface = (*{{classname}})(nil)
 //
 // Declared errors:
 {{#vendorExtensions.decided.opErrorResponses}}
-//   - HTTP {{status}}: *{{#hasSchema}}{{{schemaClassName}}}, whose Body is a {{{schemaName}}}{{/hasSchema}}{{^hasSchema}}{{{statusClassName}}}{{/hasSchema}}
+//   - HTTP {{status}}: *{{#decided.rowTyped}}{{{schemaClassName}}}, whose Body is a {{{schemaName}}}{{/decided.rowTyped}}{{^decided.rowTyped}}{{{statusClassName}}}{{/decided.rowTyped}}
 {{/vendorExtensions.decided.opErrorResponses}}
 {{/vendorExtensions.decided.opHasErrorResponses}}
 {{#vendorExtensions.decided.opStreamOnly}}
@@ -250,13 +252,13 @@ func (a *{{classname}}) {{vendorExtensions.op.streamMethodName}}(ctx context.Con
 {{/vendorExtensions.decided.opHasErrorSchemaResponses}}
 	}
 {{#vendorExtensions.decided.opStreamsSse}}
-{{#hasSseTerminator}}
+{{#decided.clientSseTerminated}}
 	terminator := "{{{sseTerminator}}}"
 	return invokeSse(a.baseApi, params, {{#vendorExtensions.decided.opStreamTyped}}decodeItem[{{{vendorExtensions.op.streamItem}}}]{{/vendorExtensions.decided.opStreamTyped}}{{^vendorExtensions.decided.opStreamTyped}}decodeText{{/vendorExtensions.decided.opStreamTyped}}, &terminator)
-{{/hasSseTerminator}}
-{{^hasSseTerminator}}
+{{/decided.clientSseTerminated}}
+{{^decided.clientSseTerminated}}
 	return invokeSse(a.baseApi, params, {{#vendorExtensions.decided.opStreamTyped}}decodeItem[{{{vendorExtensions.op.streamItem}}}]{{/vendorExtensions.decided.opStreamTyped}}{{^vendorExtensions.decided.opStreamTyped}}decodeText{{/vendorExtensions.decided.opStreamTyped}}, nil)
-{{/hasSseTerminator}}
+{{/decided.clientSseTerminated}}
 {{/vendorExtensions.decided.opStreamsSse}}
 {{#vendorExtensions.decided.opStreamsJsonLines}}
 	return invokeJsonLines(a.baseApi, params, {{#vendorExtensions.decided.opStreamTyped}}decodeItem[{{{vendorExtensions.op.streamItem}}}]{{/vendorExtensions.decided.opStreamTyped}}{{^vendorExtensions.decided.opStreamTyped}}decodeText{{/vendorExtensions.decided.opStreamTyped}}, {{#vendorExtensions.decided.opStreamRecordSeparated}}true{{/vendorExtensions.decided.opStreamRecordSeparated}}{{^vendorExtensions.decided.opStreamRecordSeparated}}false{{/vendorExtensions.decided.opStreamRecordSeparated}})
@@ -377,7 +379,7 @@ func (a *{{classname}}) {{operationId}}WithHTTPInfo(ctx context.Context, {{#vend
 	decodeSuccess := func(status int, body []byte, target *{{{returnType}}}) error {
 		switch status {
 {{#vendorExtensions.decided.opSuccessResponses}}
-{{^isRange}}
+{{^decided.rowRange}}
 		case {{statusCode}}:
 			var variant {{{returnType}}}
 			if err := deserialize(body, &variant); err != nil {
@@ -385,11 +387,11 @@ func (a *{{classname}}) {{operationId}}WithHTTPInfo(ctx context.Context, {{#vend
 			}
 			*target = New{{{vendorExtensions.op.successUnionType}}}From{{variantName}}(variant)
 			return nil
-{{/isRange}}
+{{/decided.rowRange}}
 {{/vendorExtensions.decided.opSuccessResponses}}
 		}
 {{#vendorExtensions.decided.opSuccessResponses}}
-{{#isRange}}
+{{#decided.rowRange}}
 		if status >= 200 && status < 300 {
 			var variant {{{returnType}}}
 			if err := deserialize(body, &variant); err != nil {
@@ -398,7 +400,7 @@ func (a *{{classname}}) {{operationId}}WithHTTPInfo(ctx context.Context, {{#vend
 			*target = New{{{vendorExtensions.op.successUnionType}}}From{{variantName}}(variant)
 			return nil
 		}
-{{/isRange}}
+{{/decided.rowRange}}
 {{/vendorExtensions.decided.opSuccessResponses}}
 		return deserialize(body, target)
 	}

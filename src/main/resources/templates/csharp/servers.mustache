@@ -23,22 +23,22 @@ public static class Servers
 {
 {{#decided.clientServerConfigs}}
     /// <summary>
-    /// Server {{serverIndex}}: {{#lambda.escapeXml}}{{{serverUrl}}}{{/lambda.escapeXml}}{{#serverDescription}}
+    /// Server {{serverIndex}}: {{#lambda.escapeXml}}{{{serverUrl}}}{{/lambda.escapeXml}}{{#decided.rowServerDescription}}
     ///
-    /// {{#lambda.escapeXml}}{{{serverDescription}}}{{/lambda.escapeXml}}{{/serverDescription}}
+    /// {{#lambda.escapeXml}}{{{serverDescription}}}{{/lambda.escapeXml}}{{/decided.rowServerDescription}}
     /// </summary>
-    {{^hasVariables}}public static readonly ServerConfiguration Server{{serverIndex}} = new("{{#lambda.stringLiteral}}{{{serverUrl}}}{{/lambda.stringLiteral}}", {{#serverDescription}}"{{#lambda.stringLiteral}}{{{serverDescription}}}{{/lambda.stringLiteral}}"{{/serverDescription}}{{^serverDescription}}null{{/serverDescription}}, []{{#serverName}}, "{{#lambda.stringLiteral}}{{{serverName}}}{{/lambda.stringLiteral}}"{{/serverName}});{{/hasVariables}}{{#hasVariables}}public static readonly ServerConfiguration Server{{serverIndex}} = new(
+    {{^decided.rowVariables}}public static readonly ServerConfiguration Server{{serverIndex}} = new("{{#lambda.stringLiteral}}{{{serverUrl}}}{{/lambda.stringLiteral}}", {{#decided.rowServerDescription}}"{{#lambda.stringLiteral}}{{{serverDescription}}}{{/lambda.stringLiteral}}"{{/decided.rowServerDescription}}{{^decided.rowServerDescription}}null{{/decided.rowServerDescription}}, []{{#decided.rowServerName}}, "{{#lambda.stringLiteral}}{{{serverName}}}{{/lambda.stringLiteral}}"{{/decided.rowServerName}});{{/decided.rowVariables}}{{#decided.rowVariables}}public static readonly ServerConfiguration Server{{serverIndex}} = new(
         "{{#lambda.stringLiteral}}{{{serverUrl}}}{{/lambda.stringLiteral}}",
-        {{#serverDescription}}"{{#lambda.stringLiteral}}{{{serverDescription}}}{{/lambda.stringLiteral}}"{{/serverDescription}}{{^serverDescription}}null{{/serverDescription}},
+        {{#decided.rowServerDescription}}"{{#lambda.stringLiteral}}{{{serverDescription}}}{{/lambda.stringLiteral}}"{{/decided.rowServerDescription}}{{^decided.rowServerDescription}}null{{/decided.rowServerDescription}},
         new Dictionary<string, ServerVariable>
         {
 {{#serverVariables}}            ["{{#lambda.stringLiteral}}{{{varName}}}{{/lambda.stringLiteral}}"] = new ServerVariable(
                 "{{#lambda.stringLiteral}}{{{varDefault}}}{{/lambda.stringLiteral}}",
-                {{#varDescription}}"{{#lambda.stringLiteral}}{{{varDescription}}}{{/lambda.stringLiteral}}"{{/varDescription}}{{^varDescription}}null{{/varDescription}},
-                {{#hasEnumValues}}[{{#varEnumValues}}"{{#lambda.stringLiteral}}{{{.}}}{{/lambda.stringLiteral}}"{{^-last}}, {{/-last}}{{/varEnumValues}}]{{/hasEnumValues}}{{^hasEnumValues}}[]{{/hasEnumValues}}),
-{{/serverVariables}}        }{{#serverName}},
-        "{{#lambda.stringLiteral}}{{{serverName}}}{{/lambda.stringLiteral}}"{{/serverName}}
-    );{{/hasVariables}}
+                {{#decided.rowVarDescription}}"{{#lambda.stringLiteral}}{{{varDescription}}}{{/lambda.stringLiteral}}"{{/decided.rowVarDescription}}{{^decided.rowVarDescription}}null{{/decided.rowVarDescription}},
+                {{#decided.rowEnumerated}}[{{#decided.rowVarValues}}"{{#lambda.stringLiteral}}{{{.}}}{{/lambda.stringLiteral}}"{{^-last}}, {{/-last}}{{/decided.rowVarValues}}]{{/decided.rowEnumerated}}{{^decided.rowEnumerated}}[]{{/decided.rowEnumerated}}),
+{{/serverVariables}}        }{{#decided.rowServerName}},
+        "{{#lambda.stringLiteral}}{{{serverName}}}{{/lambda.stringLiteral}}"{{/decided.rowServerName}}
+    );{{/decided.rowVariables}}
 
 {{/decided.clientServerConfigs}}
     /// <summary>

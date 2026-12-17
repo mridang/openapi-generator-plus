@@ -161,7 +161,7 @@ var authenticator = new OAuth2ClientCredentialsAuthenticator(
 ```
 
 {{/decided.clientHasAnyOAuth2}}
-{{#hasServers}}
+{{#decided.clientHasServers}}
 ## Servers
 
 If the OpenAPI spec defines multiple servers, the generated `Servers` class exposes each as a `ServerConfiguration` field (e.g., `Servers.Server0`, `Servers.Server1`, ...) plus a `Servers.All` collection. A server the spec gives a name is also found by that name with `Servers.ByName("name")`, which fails with `ArgumentException` when no server has the name. Pass the desired server's URL to the client:
@@ -172,7 +172,7 @@ using {{packageName}};
 var client = global::{{packageName}}.{{clientClassName}}.WithToken(Servers.Server0.GetUrl(), "your-token");
 ```
 
-{{/hasServers}}
+{{/decided.clientHasServers}}
 
 ## Testing
 

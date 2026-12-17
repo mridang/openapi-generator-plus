@@ -3,14 +3,16 @@
 using {{packageName}}.Errors;
 using {{packageName}}.Auth;
 using {{packageName}}.Models;
-{{#optionsImports}}{{#-first}}
+{{#operations}}
+{{#decided.clientOptionsImports}}{{#-first}}
 using {{packageName}}.Api.Options;
-{{/-first}}{{/optionsImports}}
+{{/-first}}{{/decided.clientOptionsImports}}
+{{/operations}}
 
 namespace {{packageName}}.{{apiPackage}};
 
 {{#operations}}
-{{#serverTypeDefs}}
+{{#decided.clientServerTypeDefs}}
 
 /// <summary>
 /// Server type for the {{operationId}} operation.
@@ -22,7 +24,7 @@ public abstract class {{serverTypeName}}
 }
 {{#variants}}
 {{#serverVariables}}
-{{#hasEnumValues}}
+{{#decided.rowEnumerated}}
 
 /// <summary>Enum for the {{name}} server variable.</summary>
 public sealed class {{serverTypeName}}{{enumTypeName}}
@@ -31,13 +33,13 @@ public sealed class {{serverTypeName}}{{enumTypeName}}
 
     /// <summary>Gets the string value.</summary>
     public string Value { get; }
-{{#enumValues}}
+{{#decided.rowValues}}
 
     /// <summary>The {{#lambda.escapeXml}}{{{value}}}{{/lambda.escapeXml}} value.</summary>
     public static {{serverTypeName}}{{enumTypeName}} {{{name}}} { get; } = new("{{#lambda.stringLiteral}}{{{value}}}{{/lambda.stringLiteral}}");
-{{/enumValues}}
+{{/decided.rowValues}}
 }
-{{/hasEnumValues}}
+{{/decided.rowEnumerated}}
 {{/serverVariables}}
 {{/variants}}
 {{#variants}}
@@ -48,12 +50,12 @@ public sealed class {{serverTypeName}}{{enumTypeName}}
 {{^hasDescription}}
 /// <summary>Server variant {{variantName}} for the {{operationId}} operation.</summary>
 {{/hasDescription}}
-{{#hasVariables}}
-public sealed class {{serverTypeName}}{{variantName}}({{#serverVariables}}{{#hasEnumValues}}{{serverTypeName}}{{enumTypeName}}{{/hasEnumValues}}{{^hasEnumValues}}string{{/hasEnumValues}} {{camelName}}{{^-last}}, {{/-last}}{{/serverVariables}}) : {{serverTypeName}}
+{{#decided.rowVariables}}
+public sealed class {{serverTypeName}}{{variantName}}({{#serverVariables}}{{#decided.rowEnumerated}}{{serverTypeName}}{{enumTypeName}}{{/decided.rowEnumerated}}{{^decided.rowEnumerated}}string{{/decided.rowEnumerated}} {{camelName}}{{^-last}}, {{/-last}}{{/serverVariables}}) : {{serverTypeName}}
 {
 {{#serverVariables}}
     /// <summary>Gets the {{name}} value.</summary>
-    public {{#hasEnumValues}}{{serverTypeName}}{{enumTypeName}}{{/hasEnumValues}}{{^hasEnumValues}}string{{/hasEnumValues}} {{pascalName}} { get; } = {{camelName}};
+    public {{#decided.rowEnumerated}}{{serverTypeName}}{{enumTypeName}}{{/decided.rowEnumerated}}{{^decided.rowEnumerated}}string{{/decided.rowEnumerated}} {{pascalName}} { get; } = {{camelName}};
 
 {{/serverVariables}}
     /// <inheritdoc />
@@ -63,38 +65,38 @@ public sealed class {{serverTypeName}}{{variantName}}({{#serverVariables}}{{#has
         {
             string url = "{{#lambda.stringLiteral}}{{{url}}}{{/lambda.stringLiteral}}";
 {{#serverVariables}}
-            url = url.Replace("{" + "{{name}}" + "}", {{#hasEnumValues}}{{pascalName}}.Value{{/hasEnumValues}}{{^hasEnumValues}}{{pascalName}}{{/hasEnumValues}}, StringComparison.Ordinal);
+            url = url.Replace("{" + "{{name}}" + "}", {{#decided.rowEnumerated}}{{pascalName}}.Value{{/decided.rowEnumerated}}{{^decided.rowEnumerated}}{{pascalName}}{{/decided.rowEnumerated}}, StringComparison.Ordinal);
 {{/serverVariables}}
             return url;
         }
     }
 }
-{{/hasVariables}}
-{{^hasVariables}}
+{{/decided.rowVariables}}
+{{^decided.rowVariables}}
 public sealed class {{serverTypeName}}{{variantName}} : {{serverTypeName}}
 {
     /// <inheritdoc />
     public override string Url => "{{#lambda.stringLiteral}}{{{url}}}{{/lambda.stringLiteral}}";
 }
-{{/hasVariables}}
+{{/decided.rowVariables}}
 {{/variants}}
-{{/serverTypeDefs}}
+{{/decided.clientServerTypeDefs}}
 
 /// <summary>
 /// {{classname}} provides methods for the {{baseName}} API group.
-{{#tagSummary}}
+{{#decided.clientTagSummary}}
 /// {{#lambda.escapeXml}}{{{.}}}{{/lambda.escapeXml}}
-{{/tagSummary}}
-{{#tagDescription}}
+{{/decided.clientTagSummary}}
+{{#decided.clientTagDescription}}
 /// {{#lambda.escapeXml}}{{{.}}}{{/lambda.escapeXml}}
-{{/tagDescription}}
-{{#tagParent}}
+{{/decided.clientTagDescription}}
+{{#decided.clientTagParent}}
 /// {{#lambda.escapeXml}}It belongs to the {{{.}}} API group.{{/lambda.escapeXml}}
-{{/tagParent}}
+{{/decided.clientTagParent}}
 /// </summary>
-{{#tagExternalDocs}}
+{{#decided.clientTagExternalDocs}}
 /// <seealso href="{{url}}">{{#lambda.escapeXml}}{{{description}}}{{/lambda.escapeXml}}</seealso>
-{{/tagExternalDocs}}
+{{/decided.clientTagExternalDocs}}
 public class {{classname}} : BaseApi, I{{classname}}
 {
 {{#operation}}{{#produces}}{{#-first}}
@@ -221,7 +223,7 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{/externalDocs}}
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
 {{#vendorExtensions.decidedCall.callErrorResponses}}
-    /// <exception cref="{{#hasSchema}}{{{schemaClassName}}}{{/hasSchema}}{{^hasSchema}}{{{statusClassName}}}{{/hasSchema}}">Thrown on HTTP {{status}}{{#hasSchema}} with a <see cref="{{{schemaName}}}"/> body{{/hasSchema}}.</exception>
+    /// <exception cref="{{#decided.rowTyped}}{{{schemaClassName}}}{{/decided.rowTyped}}{{^decided.rowTyped}}{{{statusClassName}}}{{/decided.rowTyped}}">Thrown on HTTP {{status}}{{#decided.rowTyped}} with a <see cref="{{{schemaName}}}"/> body{{/decided.rowTyped}}.</exception>
 {{/vendorExtensions.decidedCall.callErrorResponses}}
 {{#vendorExtensions.decidedCall.callDeprecated}}
     [Obsolete("This operation is deprecated.")]
@@ -345,7 +347,7 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{/vendorExtensions.decidedCall.callStreamOnly}}
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
 {{#vendorExtensions.decidedCall.callErrorResponses}}
-    /// <exception cref="{{#hasSchema}}{{{schemaClassName}}}{{/hasSchema}}{{^hasSchema}}{{{statusClassName}}}{{/hasSchema}}">Thrown on HTTP {{status}}{{#hasSchema}} with a <see cref="{{{schemaName}}}"/> body{{/hasSchema}}.</exception>
+    /// <exception cref="{{#decided.rowTyped}}{{{schemaClassName}}}{{/decided.rowTyped}}{{^decided.rowTyped}}{{{statusClassName}}}{{/decided.rowTyped}}">Thrown on HTTP {{status}}{{#decided.rowTyped}} with a <see cref="{{{schemaName}}}"/> body{{/decided.rowTyped}}.</exception>
 {{/vendorExtensions.decidedCall.callErrorResponses}}
 {{#vendorExtensions.decidedCall.callDeprecated}}
     [Obsolete("This operation is deprecated.")]
@@ -762,7 +764,7 @@ public class {{classname}} : BaseApi, I{{classname}}
                 decodeByStatus: (status, body) =>
                 {
 {{#vendorExtensions.decidedCall.callSuccessResponses}}
-                    if ({{#isRange}}status is >= 200 and < 300{{/isRange}}{{^isRange}}status == {{statusCode}}{{/isRange}})
+                    if ({{#decided.rowRange}}status is >= 200 and < 300{{/decided.rowRange}}{{^decided.rowRange}}status == {{statusCode}}{{/decided.rowRange}})
                     {
                         {{{returnType}}}? variant = Serializer.Deserialize<{{{returnType}}}>(body);
                         return variant is null ? null : new {{{vendorExtensions.op.successUnionType}}}(variant);
@@ -772,7 +774,7 @@ public class {{classname}} : BaseApi, I{{classname}}
                        first declared success type that accepts the body, in
                        declaration order. The last type's failure is the one raised. */
 {{#vendorExtensions.decidedCall.callSuccessResponses}}
-{{^isLast}}
+{{^decided.rowLast}}
                     try
                     {
                         {{{returnType}}}? tried = Serializer.Deserialize<{{{returnType}}}>(body);
@@ -782,14 +784,14 @@ public class {{classname}} : BaseApi, I{{classname}}
                         }
                     }
                     catch (SerializationException) { }
-{{/isLast}}
-{{#isLast}}
+{{/decided.rowLast}}
+{{#decided.rowLast}}
                     {{{returnType}}}? lastVariant = Serializer.Deserialize<{{{returnType}}}>(body);
                     return lastVariant is null ? null : new {{{vendorExtensions.op.successUnionType}}}(lastVariant);
-{{/isLast}}
+{{/decided.rowLast}}
 {{/vendorExtensions.decidedCall.callSuccessResponses}}
                 }{{/vendorExtensions.decidedCall.callMultipleSuccesses}}{{/vendorExtensions.decidedCall.callStreamsAny}}{{#vendorExtensions.decidedCall.callStreamsSse}},
-                terminator: {{#hasSseTerminator}}"{{sseTerminator}}"{{/hasSseTerminator}}{{^hasSseTerminator}}null{{/hasSseTerminator}}{{/vendorExtensions.decidedCall.callStreamsSse}}{{#vendorExtensions.decidedCall.callStreamOnly}}{{^vendorExtensions.decidedCall.callStreamTyped}},
+                terminator: {{#decided.clientSseTerminated}}"{{sseTerminator}}"{{/decided.clientSseTerminated}}{{^decided.clientSseTerminated}}null{{/decided.clientSseTerminated}}{{/vendorExtensions.decidedCall.callStreamsSse}}{{#vendorExtensions.decidedCall.callStreamOnly}}{{^vendorExtensions.decidedCall.callStreamTyped}},
                 text: true{{/vendorExtensions.decidedCall.callStreamTyped}},
                 streamOptions: streamOptions{{#vendorExtensions.decidedCall.callStreamRecordSeparated}},
                 recordSeparated: true{{/vendorExtensions.decidedCall.callStreamRecordSeparated}}{{/vendorExtensions.decidedCall.callStreamOnly}},

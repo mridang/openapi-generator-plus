@@ -15,9 +15,11 @@ import {{invokerPackage}}.Configuration;
 import {{invokerPackage}}.auth.Authenticator;
 {{#imports}}import {{import}};
 {{/imports}}
-{{#optionsImports}}
+{{#operations}}
+{{#decided.clientOptionsImports}}
 import {{package}}.options.{{optionsClassName}};
-{{/optionsImports}}
+{{/decided.clientOptionsImports}}
+{{/operations}}
 import com.fasterxml.jackson.core.type.TypeReference;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -28,18 +30,18 @@ import javax.annotation.Nullable;
 {{#operations}}
 /**
  * {{classname}} provides methods for the {{baseName}} API group.
-{{#tagSummary}}
+{{#decided.clientTagSummary}}
  * {{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}
-{{/tagSummary}}
-{{#tagDescription}}
+{{/decided.clientTagSummary}}
+{{#decided.clientTagDescription}}
  * {{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}
-{{/tagDescription}}
-{{#tagParent}}
+{{/decided.clientTagDescription}}
+{{#decided.clientTagParent}}
  * {{#lambda.docComment}}{{#lambda.unescapeDocComment}}It belongs to the {{{.}}} API group.{{/lambda.unescapeDocComment}}{{/lambda.docComment}}
-{{/tagParent}}
-{{#tagExternalDocs}}
+{{/decided.clientTagParent}}
+{{#decided.clientTagExternalDocs}}
  * @see <a href="{{{url}}}">{{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}</a>
-{{/tagExternalDocs}}
+{{/decided.clientTagExternalDocs}}
  */
 public class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{#operation}}
@@ -59,7 +61,7 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{/vendorExtensions.decidedCall.callReturns}}
 {{/operation}}
 
-{{#serverTypeDefs}}
+{{#decided.clientServerTypeDefs}}
 
     /**
      * Server type for the {{operationId}} operation.
@@ -73,14 +75,14 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
         String getUrl();
 {{#variants}}
 {{#serverVariables}}
-{{#hasEnumValues}}
+{{#decided.rowEnumerated}}
 
         /** Allowed values for the {@code {{name}}} server variable. */
         enum {{enumTypeName}} {
-{{#enumValues}}
+{{#decided.rowValues}}
             /** The <code>{{#lambda.docComment}}{{{value}}}{{/lambda.docComment}}</code> value. */
             {{name}}("{{#lambda.javaString}}{{{value}}}{{/lambda.javaString}}"){{^-last}},{{/-last}}{{#-last}};{{/-last}}
-{{/enumValues}}
+{{/decided.rowValues}}
 
             private final String value;
 
@@ -97,7 +99,7 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
                 return value;
             }
         }
-{{/hasEnumValues}}
+{{/decided.rowEnumerated}}
 {{/serverVariables}}
 {{/variants}}
 {{#variants}}
@@ -109,20 +111,20 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
          * @param {{camelName}} the {@code {{name}}} server variable
 {{/serverVariables}}
          */
-        record {{variantName}}({{#serverVariables}}{{#hasEnumValues}}{{enumTypeName}}{{/hasEnumValues}}{{^hasEnumValues}}String{{/hasEnumValues}} {{camelName}}{{^-last}}, {{/-last}}{{/serverVariables}}) implements {{serverTypeName}} {
+        record {{variantName}}({{#serverVariables}}{{#decided.rowEnumerated}}{{enumTypeName}}{{/decided.rowEnumerated}}{{^decided.rowEnumerated}}String{{/decided.rowEnumerated}} {{camelName}}{{^-last}}, {{/-last}}{{/serverVariables}}) implements {{serverTypeName}} {
 
             @Override
             public String getUrl() {
                 String url = "{{url}}";
 {{#serverVariables}}
-                url = url.replace("{" + "{{name}}" + "}", {{#hasEnumValues}}{{camelName}}.getValue(){{/hasEnumValues}}{{^hasEnumValues}}{{camelName}}{{/hasEnumValues}});
+                url = url.replace("{" + "{{name}}" + "}", {{#decided.rowEnumerated}}{{camelName}}.getValue(){{/decided.rowEnumerated}}{{^decided.rowEnumerated}}{{camelName}}{{/decided.rowEnumerated}});
 {{/serverVariables}}
                 return url;
             }
         }
 {{/variants}}
     }
-{{/serverTypeDefs}}
+{{/decided.clientServerTypeDefs}}
 
     /** Creates an instance with the default client and configuration. */
     public {{classname}}() {
@@ -210,7 +212,7 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{#vendorExtensions.decidedCall.callTypedErrors}}
                 java.util.Map.ofEntries(
 {{#vendorExtensions.decidedCall.callErrorSchemaResponses}}
-                        java.util.Map.entry("{{{status}}}", ({{{invokerPackage}}}.errors.ErrorFactory) {{{invokerPackage}}}.errors.{{{schemaClassName}}}::fromErrorResponse){{^isLast}},{{/isLast}}
+                        java.util.Map.entry("{{{status}}}", ({{{invokerPackage}}}.errors.ErrorFactory) {{{invokerPackage}}}.errors.{{{schemaClassName}}}::fromErrorResponse){{^decided.rowLast}},{{/decided.rowLast}}
 {{/vendorExtensions.decidedCall.callErrorSchemaResponses}}
                 ),
 {{/vendorExtensions.decidedCall.callTypedErrors}}
@@ -222,7 +224,7 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
                 {{#vendorExtensions.decidedCall.callPassesSettings}}callRawQuery{{/vendorExtensions.decidedCall.callPassesSettings}}{{^vendorExtensions.decidedCall.callPassesSettings}}null{{/vendorExtensions.decidedCall.callPassesSettings}},
                 {{#vendorExtensions.decidedCall.callStreamTyped}}{{operationId}}ItemType{{/vendorExtensions.decidedCall.callStreamTyped}}{{^vendorExtensions.decidedCall.callStreamTyped}}null{{/vendorExtensions.decidedCall.callStreamTyped}},
 {{#vendorExtensions.decidedCall.callStreamsSse}}
-                {{#hasSseTerminator}}"{{{sseTerminator}}}"{{/hasSseTerminator}}{{^hasSseTerminator}}null{{/hasSseTerminator}},
+                {{#decided.clientSseTerminated}}"{{{sseTerminator}}}"{{/decided.clientSseTerminated}}{{^decided.clientSseTerminated}}null{{/decided.clientSseTerminated}},
                 streamOptions);
 {{/vendorExtensions.decidedCall.callStreamsSse}}
 {{^vendorExtensions.decidedCall.callStreamsSse}}
@@ -443,20 +445,20 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
         java.util.function.BiFunction<Integer, String, {{{returnType}}}> successDecoder =
                 (successStatus, successBody) -> {
 {{#vendorExtensions.decidedCall.callSuccessResponses}}
-{{^isLast}}
-                    if ({{#isRange}}successStatus >= 200 && successStatus < 300{{/isRange}}{{^isRange}}successStatus == {{statusCode}}{{/isRange}}) {
+{{^decided.rowLast}}
+                    if ({{#decided.rowRange}}successStatus >= 200 && successStatus < 300{{/decided.rowRange}}{{^decided.rowRange}}successStatus == {{statusCode}}{{/decided.rowRange}}) {
                         return decodeVariant(
                                 successBody,
                                 new TypeReference<{{{decodeType}}}>() {}.getType(),
                                 {{{vendorExtensions.op.successUnionType}}}::new);
                     }
-{{/isLast}}
-{{#isLast}}
+{{/decided.rowLast}}
+{{#decided.rowLast}}
                     return decodeVariant(
                             successBody,
                             new TypeReference<{{{decodeType}}}>() {}.getType(),
                             {{{vendorExtensions.op.successUnionType}}}::new);
-{{/isLast}}
+{{/decided.rowLast}}
 {{/vendorExtensions.decidedCall.callSuccessResponses}}
                 };
 {{/vendorExtensions.decidedCall.callMultipleSuccesses}}
@@ -482,7 +484,7 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{#vendorExtensions.decidedCall.callTypedErrors}}
                 java.util.Map.ofEntries(
 {{#vendorExtensions.decidedCall.callErrorSchemaResponses}}
-                        java.util.Map.entry("{{{status}}}", ({{{invokerPackage}}}.errors.ErrorFactory) {{{invokerPackage}}}.errors.{{{schemaClassName}}}::fromErrorResponse){{^isLast}},{{/isLast}}
+                        java.util.Map.entry("{{{status}}}", ({{{invokerPackage}}}.errors.ErrorFactory) {{{invokerPackage}}}.errors.{{{schemaClassName}}}::fromErrorResponse){{^decided.rowLast}},{{/decided.rowLast}}
 {{/vendorExtensions.decidedCall.callErrorSchemaResponses}}
                 ),
 {{/vendorExtensions.decidedCall.callTypedErrors}}

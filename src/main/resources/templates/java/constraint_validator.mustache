@@ -50,13 +50,13 @@ final class ConstraintValidator {
         if (value == null) {
             return;
         }
-{{#constraintModels}}
+{{#decided.clientConstraintModels}}
         if (value instanceof {{modelPackage}}.{{classname}} model
                 && value.getClass() == {{modelPackage}}.{{classname}}.class) {
             validate{{classname}}(model, prefix);
             return;
         }
-{{/constraintModels}}
+{{/decided.clientConstraintModels}}
     }
 
     static void validateItems(@Nullable Collection<?> items, String prefix, String name) {
@@ -69,7 +69,7 @@ final class ConstraintValidator {
             index++;
         }
     }
-{{#constraintModels}}
+{{#decided.clientConstraintModels}}
 
     private static void validate{{classname}}({{modelPackage}}.{{classname}} model, String prefix) {
 {{#vendorExtensions.constraintProps}}
@@ -119,7 +119,7 @@ final class ConstraintValidator {
 {{/hasNestedItemsModel}}
 {{/vendorExtensions.constraintProps}}
     }
-{{/constraintModels}}
+{{/decided.clientConstraintModels}}
 
     static IllegalArgumentException refused(String prefix, String name, String message) {
         return new IllegalArgumentException(

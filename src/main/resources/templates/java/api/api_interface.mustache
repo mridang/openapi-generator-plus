@@ -12,9 +12,11 @@ import {{invokerPackage}}.StreamOptions;
 import {{invokerPackage}}.errors.ApiException;
 {{#imports}}import {{import}};
 {{/imports}}
-{{#optionsImports}}
+{{#operations}}
+{{#decided.clientOptionsImports}}
 import {{package}}.options.{{optionsClassName}};
-{{/optionsImports}}
+{{/decided.clientOptionsImports}}
+{{/operations}}
 import javax.annotation.Nullable;
 
 {{#operations}}

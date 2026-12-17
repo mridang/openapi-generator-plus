@@ -5,10 +5,10 @@ Auto-generated Go SDK client for the {{appName}} API.
 
 ## API information
 
-{{#appSummary}}
+{{#decided.clientSummary}}
 {{{appSummary}}}
 
-{{/appSummary}}
+{{/decided.clientSummary}}
 {{#infoContactName}}
 - **Contact:** {{{infoContactName}}}
 {{/infoContactName}}
@@ -534,9 +534,9 @@ Fails when a dependency has a known vulnerability (`govulncheck`, only the vulne
 {{#issueTrackerUrl}}
 - Issue tracker: {{{.}}}
 {{/issueTrackerUrl}}
-{{#hasAuthors}}
-- Authors: {{#authorsList}}{{{name}}}{{^-last}}, {{/-last}}{{/authorsList}}
-{{/hasAuthors}}
+{{#decided.clientAuthored}}
+- Authors: {{#decided.clientAuthorList}}{{{name}}}{{^-last}}, {{/-last}}{{/decided.clientAuthorList}}
+{{/decided.clientAuthored}}
 
 ## Caveats
 

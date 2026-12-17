@@ -17,25 +17,25 @@ For servers with variables, pass overrides::
 
 from typing import Tuple
 
-from {{packageName}}.server_configuration import ServerConfiguration{{#hasAnyServerVariables}}, ServerVariable{{/hasAnyServerVariables}}
+from {{packageName}}.server_configuration import ServerConfiguration{{#decided.clientServerVariables}}, ServerVariable{{/decided.clientServerVariables}}
 
 
 {{#decided.clientServerConfigs}}
 SERVER_{{serverIndex}}: ServerConfiguration = ServerConfiguration(
     url_template={{#lambda.quotedLiteral}}{{{serverUrl}}}{{/lambda.quotedLiteral}},
-    {{#serverDescription}}description={{#lambda.quotedLiteral}}{{{serverDescription}}}{{/lambda.quotedLiteral}},{{/serverDescription}}{{^serverDescription}}description=None,{{/serverDescription}}
-    {{#hasVariables}}variables={
+    {{#decided.rowServerDescription}}description={{#lambda.quotedLiteral}}{{{serverDescription}}}{{/lambda.quotedLiteral}},{{/decided.rowServerDescription}}{{^decided.rowServerDescription}}description=None,{{/decided.rowServerDescription}}
+    {{#decided.rowVariables}}variables={
 {{#serverVariables}}        '{{varName}}': ServerVariable(
             default_value={{#lambda.quotedLiteral}}{{{varDefault}}}{{/lambda.quotedLiteral}},
-            {{#varDescription}}description={{#lambda.quotedLiteral}}{{{varDescription}}}{{/lambda.quotedLiteral}},{{/varDescription}}{{^varDescription}}description=None,{{/varDescription}}
-            {{#hasEnumValues}}enum_values=({{#varEnumValues}}{{#lambda.quotedLiteral}}{{{.}}}{{/lambda.quotedLiteral}},{{^-last}} {{/-last}}{{/varEnumValues}}),{{/hasEnumValues}}{{^hasEnumValues}}enum_values=(),{{/hasEnumValues}}
+            {{#decided.rowVarDescription}}description={{#lambda.quotedLiteral}}{{{varDescription}}}{{/lambda.quotedLiteral}},{{/decided.rowVarDescription}}{{^decided.rowVarDescription}}description=None,{{/decided.rowVarDescription}}
+            {{#decided.rowEnumerated}}enum_values=({{#decided.rowVarValues}}{{#lambda.quotedLiteral}}{{{.}}}{{/lambda.quotedLiteral}},{{^-last}} {{/-last}}{{/decided.rowVarValues}}),{{/decided.rowEnumerated}}{{^decided.rowEnumerated}}enum_values=(),{{/decided.rowEnumerated}}
         ),
-{{/serverVariables}}    },{{/hasVariables}}{{^hasVariables}}variables={},{{/hasVariables}}
-    {{#serverName}}name={{#lambda.quotedLiteral}}{{{serverName}}}{{/lambda.quotedLiteral}},{{/serverName}}{{^serverName}}name=None,{{/serverName}}
+{{/serverVariables}}    },{{/decided.rowVariables}}{{^decided.rowVariables}}variables={},{{/decided.rowVariables}}
+    {{#decided.rowServerName}}name={{#lambda.quotedLiteral}}{{{serverName}}}{{/lambda.quotedLiteral}},{{/decided.rowServerName}}{{^decided.rowServerName}}name=None,{{/decided.rowServerName}}
 )
-"""Server {{serverIndex}}: {{{serverUrl}}}{{#serverDescription}}
+"""Server {{serverIndex}}: {{{serverUrl}}}{{#decided.rowServerDescription}}
 
-{{#lambda.pyDocstring}}{{{serverDescription}}}{{/lambda.pyDocstring}}{{/serverDescription}}
+{{#lambda.pyDocstring}}{{{serverDescription}}}{{/lambda.pyDocstring}}{{/decided.rowServerDescription}}
 """
 
 {{/decided.clientServerConfigs}}

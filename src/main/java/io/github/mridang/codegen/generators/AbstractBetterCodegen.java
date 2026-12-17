@@ -1334,8 +1334,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                                     () -> varMap.put("hasEnumValues", false));
                     varList.add(varMap);
                 }
+                DecidedClient.decideRows(additionalProperties, varList);
                 serverMap.put("serverVariables", varList);
             }
+            serverMap.put("decided", DecidedClient.row(additionalProperties, serverMap));
             serverList.add(serverMap);
         }
         final boolean anyServerHasVariables =
@@ -5944,7 +5946,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     private void populateResponseHeaders(CodegenOperation op, Map<String, Object> d, String typeStem) {
         final DecidedResponseHeaders headers =
-                DecidedResponseHeaders.of(op, typeStem, responseHeaderDialect());
+                DecidedResponseHeaders.of(additionalProperties, op, typeStem, responseHeaderDialect());
         decidedResponseHeaders.put(op, headers);
         d.put("hasResponseHeaders", headers.present());
         d.put("responseHeadersClassName", headers.className());
@@ -6005,6 +6007,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         d.putAll(decidedErrors.add(op));
         final List<Map<String, Object>> schemas = decidedErrors.schemas();
+        DecidedClient.decideRows(additionalProperties, d.get("errorResponses"));
+        DecidedClient.decideRows(additionalProperties, d.get("errorSchemaResponses"));
+        DecidedClient.decideRows(additionalProperties, schemas);
         additionalProperties.put("errorSchemas", schemas);
         additionalProperties.put("hasErrorSchemas", !schemas.isEmpty());
     }
@@ -6188,6 +6193,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         types -> successVariantNames(op, types))
                 .writeTo(d, op.returnType);
         completeSuccessResponses(d);
+        DecidedClient.decideRows(additionalProperties, d.get("successResponses"));
 
         // Streaming (#114): which stream method, if any, the operation gets.
         populateStreamDecorators(op, d);
@@ -7636,7 +7642,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             }
             objs.put("hasAnyAuthMethods", anyOpHasAuth);
             objs.put("hasAnySecurityNoneOp", anySecurityNoneOp);
-            objs.getOperations().put("decided", DecidedClient.of(objs, additionalProperties));
+            objs.getOperations().put("decided", DecidedClient.of(objs.getOperations(), objs, additionalProperties));
             if (ops != null) {
                 enrichOperationServers(ops, operations);
                 generateOptionsFilesForOps(ops, objs);
@@ -8135,12 +8141,15 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                             final Map<String, Object> serverEnum = new HashMap<>(varMap);
                             serverEnum.put("typeName", enumTypeName);
                             serverEnum.put("variantName", variantName);
+                            serverEnum.put("decided", DecidedClient.row(additionalProperties, serverEnum));
                             serverEnums.add(serverEnum);
                         }
+                        varMap.put("decided", DecidedClient.row(additionalProperties, varMap));
                         vars.add(varMap);
                     }
                     variant.put("serverVariables", vars);
                 }
+                variant.put("decided", DecidedClient.row(additionalProperties, variant));
                 variants.add(variant);
             }
             typeDef.put("variants", variants);

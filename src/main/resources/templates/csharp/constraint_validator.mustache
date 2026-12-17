@@ -47,13 +47,13 @@ internal static class ConstraintValidator
         {
             return;
         }
-{{#constraintModels}}
+{{#decided.clientConstraintModels}}
         if (value is global::{{packageName}}.Models.{{classname}} {{#lambda.camelcase}}{{classname}}{{/lambda.camelcase}}Model && value.GetType() == typeof(global::{{packageName}}.Models.{{classname}}))
         {
             Validate{{classname}}({{#lambda.camelcase}}{{classname}}{{/lambda.camelcase}}Model, prefix);
             return;
         }
-{{/constraintModels}}
+{{/decided.clientConstraintModels}}
     }
 
     internal static void ValidateItems<T>(IEnumerable<T>? items, string prefix, string name)
@@ -69,7 +69,7 @@ internal static class ConstraintValidator
             index++;
         }
     }
-{{#constraintModels}}
+{{#decided.clientConstraintModels}}
 
     private static void Validate{{classname}}(global::{{packageName}}.Models.{{classname}} model, string prefix)
     {
@@ -120,7 +120,7 @@ internal static class ConstraintValidator
 {{/hasNestedItemsModel}}
 {{/vendorExtensions.constraintProps}}
     }
-{{/constraintModels}}
+{{/decided.clientConstraintModels}}
 
     private static ArgumentException Refused(string prefix, string name, string message)
     {

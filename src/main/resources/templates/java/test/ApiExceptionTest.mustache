@@ -754,8 +754,8 @@ class ApiExceptionTest {
                 {{invokerPackage}}.errors.NotFoundException.class,
                 ApiException.fromResponse("GET", "/x", 404, ApiHttpResponse.ResponseHeaders.empty(), "{}", null).getClass());
     }
-{{#hasErrorSchemas}}
-{{#errorSchemas}}
+{{#decided.clientHasErrorSchemas}}
+{{#decided.clientErrorSchemas}}
 {{#-first}}
 
     @Test
@@ -773,8 +773,8 @@ class ApiExceptionTest {
         assertNotNull(ex.getCause());
     }
 {{/-first}}
-{{/errorSchemas}}
-{{/hasErrorSchemas}}
+{{/decided.clientErrorSchemas}}
+{{/decided.clientHasErrorSchemas}}
 
     @Test
     @Tag("errors094")

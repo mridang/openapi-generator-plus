@@ -25,7 +25,13 @@ public class DecidedClient {
 
   private final Map<String, Object> data;
 
-  DecidedClient(Map<String, Object> data) {
+  /**
+   * A view over the data of the client, for a view of one thing that templates read as
+   * {@code decided} as well.
+   *
+   * @param data the template data of the client
+   */
+  protected DecidedClient(Map<String, Object> data) {
     this.data = data;
   }
 
@@ -63,6 +69,20 @@ public class DecidedClient {
             return merged.entrySet();
           }
         });
+  }
+
+  /**
+   * The view of the operations of one generated file: what the operations decide first, then the
+   * file, then the client.
+   *
+   * @param operations the data of the operations
+   * @param file the data of the file
+   * @param root the data of the client
+   * @return the view
+   */
+  public static DecidedClient of(
+      Map<String, Object> operations, Map<String, Object> file, Map<String, Object> root) {
+    return of(operations, of(file, root).data());
   }
 
   /** The decided value of {@code clientSchemes}. */
@@ -355,6 +375,214 @@ public class DecidedClient {
   @Nullable
   public Object clientCredentialSchemes() {
     return data.get("credentialSchemes");
+  }
+
+  /** Whether the document names the terminator of its event streams. */
+  public boolean clientSseTerminated() {
+    return Boolean.TRUE.equals(data.get("hasSseTerminator"));
+  }
+
+  /** Whether the license of the package is an SPDX identifier. */
+  public boolean clientSpdxLicense() {
+    return Boolean.TRUE.equals(data.get("licenseIsSpdx"));
+  }
+
+  /** The description of the API as prose, or null when the document has none. */
+  @Nullable
+  public Object clientDescriptionProse() {
+    return data.get("appDescriptionProse");
+  }
+
+  /** The summary of the API, or null when the document has none. */
+  @Nullable
+  public Object clientSummary() {
+    return data.get("appSummary");
+  }
+
+  /** The authors of the package, each with a name, as the language listed them. */
+  @Nullable
+  public Object clientAuthorList() {
+    final Object listed = data.get("authorsList");
+    return listed == null ? data.get("authorList") : listed;
+  }
+
+  /** Whether the package names any author. */
+  public boolean clientAuthored() {
+    final Object listed = clientAuthorList();
+    return listed instanceof List && !((List<?>) listed).isEmpty();
+  }
+
+  /** The authors of the package as the option wrote them, or null when none were given. */
+  @Nullable
+  public Object clientAuthorText() {
+    return data.get("authors");
+  }
+
+  /** Whether the repository of the package is hosted on GitHub. */
+  public boolean clientRepositoryOnGitHub() {
+    return Boolean.TRUE.equals(data.get("repositoryIsGitHub"));
+  }
+
+  /** Whether the package links to any project page. */
+  public boolean clientProjectLinks() {
+    return Boolean.TRUE.equals(data.get("hasProjectUrls"));
+  }
+
+  /** Whether any server of the document has variables. */
+  public boolean clientServerVariables() {
+    return Boolean.TRUE.equals(data.get("hasAnyServerVariables"));
+  }
+
+  /** The server types the operations of the file being rendered declare. */
+  @Nullable
+  public Object clientServerTypeDefs() {
+    return data.get("serverTypeDefs");
+  }
+
+  /** Whether any operation of the file being rendered declares servers of its own. */
+  public boolean clientDeclaresServerTypes() {
+    return Boolean.TRUE.equals(data.get("hasServerTypeDefs"));
+  }
+
+  /** The imports of the options classes the file being rendered uses. */
+  @Nullable
+  public Object clientOptionsImports() {
+    return data.get("optionsImports");
+  }
+
+  /** The description of the tag of the file being rendered. */
+  @Nullable
+  public Object clientTagDescription() {
+    return data.get("tagDescription");
+  }
+
+  /** The summary of the tag of the file being rendered. */
+  @Nullable
+  public Object clientTagSummary() {
+    return data.get("tagSummary");
+  }
+
+  /** The parent of the tag of the file being rendered. */
+  @Nullable
+  public Object clientTagParent() {
+    return data.get("tagParent");
+  }
+
+  /** The external documentation of the tag of the file being rendered. */
+  @Nullable
+  public Object clientTagExternalDocs() {
+    return data.get("tagExternalDocs");
+  }
+
+  /**
+   * The view of one row of shared template data (a server, a server variable, a response), which
+   * also answers everything the client view answers.
+   *
+   * @param root the template data of the client
+   * @param row the row
+   * @return the view
+   */
+  public static Row row(Map<String, Object> root, Map<String, ?> row) {
+    return new Row(root, row);
+  }
+
+  /**
+   * Gives every row of a list its view, under {@code decided}.
+   *
+   * @param root the template data of the client
+   * @param rows the rows, or null
+   */
+  @SuppressWarnings("unchecked")
+  public static void decideRows(Map<String, Object> root, @Nullable Object rows) {
+    for (final Object row : rows instanceof List ? (List<?>) rows : List.of()) {
+      ((Map<String, Object>) row).put("decided", row(root, (Map<String, Object>) row));
+    }
+  }
+
+  /** One row of shared template data. */
+  public static final class Row extends DecidedClient {
+
+    private final Map<String, ?> row;
+
+    Row(Map<String, Object> root, Map<String, ?> row) {
+      super(root);
+      this.row = row;
+    }
+
+    private boolean flag(String key) {
+      return Boolean.TRUE.equals(row.get(key));
+    }
+
+    /** The description of the server, or null. */
+    @Nullable
+    public Object rowServerDescription() {
+      return row.get("serverDescription");
+    }
+
+    /** The name of the server, or null. */
+    @Nullable
+    public Object rowServerName() {
+      return row.get("serverName");
+    }
+
+    /** Whether the server has variables. */
+    public boolean rowVariables() {
+      return flag("hasVariables");
+    }
+
+    /** The description of the server variable, or null. */
+    @Nullable
+    public Object rowVarDescription() {
+      return row.get("varDescription");
+    }
+
+    /** Whether the server variable takes one of a closed set of values. */
+    public boolean rowEnumerated() {
+      return flag("hasEnumValues");
+    }
+
+    /** The values a variable of a document server takes, as the document wrote them. */
+    @Nullable
+    public Object rowVarValues() {
+      return row.get("varEnumValues");
+    }
+
+    /** The values a variable of an operation server takes, with their member names. */
+    @Nullable
+    public Object rowValues() {
+      return row.get("enumValues");
+    }
+
+    /** Whether the response declares a schema. */
+    public boolean rowTyped() {
+      return flag("hasSchema");
+    }
+
+    /** Whether the response is declared for a whole class of statuses, such as 2XX. */
+    public boolean rowRange() {
+      return flag("isRange");
+    }
+
+    /** Whether the response is the last of its operation. */
+    public boolean rowLast() {
+      return flag("isLast");
+    }
+
+    /** The statuses an error schema is declared under. */
+    @Nullable
+    public Object rowStatuses() {
+      return row.get("statuses");
+    }
+
+    /** Whether the error class extends the root or one of the two status families. */
+    public boolean rowFamilyParent() {
+      return flag("parentIsFamily");
+    }
+
+    /** Whether the error class extends the root API error. */
+    public boolean rowApiParent() {
+      return flag("parentIsApi");
+    }
   }
 
   /**

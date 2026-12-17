@@ -8,9 +8,9 @@ is not exported from the package.
 import re
 from typing import Any, Callable, Dict, NoReturn, Optional, Pattern
 
-{{#constraintModels}}
+{{#decided.clientConstraintModels}}
 from {{modelPackage}}.{{classFilename}} import {{classname}}
-{{/constraintModels}}
+{{/decided.clientConstraintModels}}
 
 _PATTERNS: Dict[str, Optional[Pattern[str]]] = {}
 
@@ -78,7 +78,7 @@ def _matches(value: str, pattern: str) -> bool:
             _PATTERNS[pattern] = None
     compiled = _PATTERNS[pattern]
     return compiled is None or compiled.search(value) is not None
-{{#constraintModels}}
+{{#decided.clientConstraintModels}}
 
 
 def _check_{{classFilename}}(value: Any, prefix: str) -> None:
@@ -146,11 +146,11 @@ def _check_{{classFilename}}(value: Any, prefix: str) -> None:
                 _check_model(item, f'{path}[{index}]')
 {{/hasNestedItemsModel}}
 {{/vendorExtensions.constraintProps}}
-{{/constraintModels}}
+{{/decided.clientConstraintModels}}
 
 
 _CHECKS: Dict[type, Callable[[Any, str], None]] = {
-{{#constraintModels}}
+{{#decided.clientConstraintModels}}
     {{classname}}: _check_{{classFilename}},
-{{/constraintModels}}
+{{/decided.clientConstraintModels}}
 }

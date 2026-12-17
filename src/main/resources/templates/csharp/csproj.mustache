@@ -16,10 +16,10 @@
     <AnalysisLevel>latest-all</AnalysisLevel>
     <AnalysisMode>All</AnalysisMode>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
-{{#licenseIsSpdx}}    <PackageLicenseExpression>{{licenseId}}</PackageLicenseExpression>{{/licenseIsSpdx}}{{^licenseIsSpdx}}    <PackageLicenseFile>LICENSE</PackageLicenseFile>{{/licenseIsSpdx}}
-{{#authors}}
+{{#decided.clientSpdxLicense}}    <PackageLicenseExpression>{{licenseId}}</PackageLicenseExpression>{{/decided.clientSpdxLicense}}{{^decided.clientSpdxLicense}}    <PackageLicenseFile>LICENSE</PackageLicenseFile>{{/decided.clientSpdxLicense}}
+{{#decided.clientAuthorText}}
     <Authors>{{#lambda.escapeXmlText}}{{{authors}}}{{/lambda.escapeXmlText}}</Authors>
-{{/authors}}
+{{/decided.clientAuthorText}}
 {{#homepageUrl}}
     <PackageProjectUrl>{{#lambda.escapeXmlText}}{{{homepageUrl}}}{{/lambda.escapeXmlText}}</PackageProjectUrl>
 {{/homepageUrl}}
@@ -68,12 +68,12 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
     </PackageReference>
-{{#repositoryIsGitHub}}
+{{#decided.clientRepositoryOnGitHub}}
     <PackageReference Include="Microsoft.SourceLink.GitHub" Version="8.0.0">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
     </PackageReference>
-{{/repositoryIsGitHub}}
+{{/decided.clientRepositoryOnGitHub}}
     <!-- StyleCop.Analyzers dropped: hundreds of style-only SA violations
          (SA1200 using outside namespace, SA1513 brace blank-line, SA1633
          missing XML file header) that don't reflect real bugs and would

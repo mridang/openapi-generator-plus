@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-{{#operations}}{{#hasServerTypeDefs}}from abc import ABC, abstractmethod
+{{#operations}}{{#decided.clientDeclaresServerTypes}}from abc import ABC, abstractmethod
 from enum import Enum
-{{/hasServerTypeDefs}}{{/operations}}from typing import Any, Dict, List, Mapping, Optional, Protocol
+{{/decided.clientDeclaresServerTypes}}{{/operations}}from typing import Any, Dict, List, Mapping, Optional, Protocol
 from pydantic import AwareDatetime, StrictBool, StrictFloat, StrictInt, StrictStr
 
 {{#imports}}
@@ -23,13 +23,15 @@ from .base_api import NO_AUTH
 from ..value_serializer import ValueSerializer
 from ..auth.authenticator import Authenticator
 from ..errors import ApiException
-{{#optionsImports}}
+{{#operations}}
+{{#decided.clientOptionsImports}}
 from .options.{{optionsFileName}} import {{optionsClassName}}
-{{/optionsImports}}
+{{/decided.clientOptionsImports}}
+{{/operations}}
 
 
 {{#operations}}
-{{#serverTypeDefs}}
+{{#decided.clientServerTypeDefs}}
 
 class {{serverTypeName}}(ABC):
     """Server type for the {{operationId}} operation."""
@@ -39,13 +41,13 @@ class {{serverTypeName}}(ABC):
         """Returns the server URL."""
         ...
 {{#variants}}
-{{#serverVariables}}{{#hasEnumValues}}
+{{#serverVariables}}{{#decided.rowEnumerated}}
 
 class {{serverTypeName}}{{enumTypeName}}(str, Enum):
-{{#enumValues}}
+{{#decided.rowValues}}
     {{name}} = {{{literal}}}
-{{/enumValues}}
-{{/hasEnumValues}}{{/serverVariables}}
+{{/decided.rowValues}}
+{{/decided.rowEnumerated}}{{/serverVariables}}
 {{/variants}}
 {{#variants}}
 
@@ -54,7 +56,7 @@ class {{serverTypeName}}{{variantName}}({{serverTypeName}}):
     """{{#lambda.pyDocstring}}{{{description}}}{{/lambda.pyDocstring}}"""
 {{/hasDescription}}
 
-    def __init__(self{{#serverVariables}}, {{snakeName}}: {{#hasEnumValues}}{{serverTypeName}}{{enumTypeName}}{{/hasEnumValues}}{{^hasEnumValues}}str{{/hasEnumValues}}{{/serverVariables}}) -> None:
+    def __init__(self{{#serverVariables}}, {{snakeName}}: {{#decided.rowEnumerated}}{{serverTypeName}}{{enumTypeName}}{{/decided.rowEnumerated}}{{^decided.rowEnumerated}}str{{/decided.rowEnumerated}}{{/serverVariables}}) -> None:
 {{#serverVariables}}
         self.{{snakeName}} = {{snakeName}}
 {{/serverVariables}}
@@ -65,11 +67,11 @@ class {{serverTypeName}}{{variantName}}({{serverTypeName}}):
     def get_url(self) -> str:
         url = '{{url}}'
 {{#serverVariables}}
-        url = url.replace('{' + '{{name}}' + '}', {{#hasEnumValues}}self.{{snakeName}}.value{{/hasEnumValues}}{{^hasEnumValues}}self.{{snakeName}}{{/hasEnumValues}})
+        url = url.replace('{' + '{{name}}' + '}', {{#decided.rowEnumerated}}self.{{snakeName}}.value{{/decided.rowEnumerated}}{{^decided.rowEnumerated}}self.{{snakeName}}{{/decided.rowEnumerated}})
 {{/serverVariables}}
         return url
 {{/variants}}
-{{/serverTypeDefs}}
+{{/decided.clientServerTypeDefs}}
 
 class {{classname}}Protocol(Protocol):
     """The contract of :class:`{{classname}}`: every operation of the {{baseName}} API group and its
@@ -152,20 +154,20 @@ class {{classname}}Protocol(Protocol):
 
 class {{classname}}(BaseApi):
     r"""{{classname}} provides methods for the {{baseName}} API group.
-{{#tagSummary}}
+{{#decided.clientTagSummary}}
     {{#lambda.rstText}}{{#lambda.singleLine}}{{{.}}}{{/lambda.singleLine}}{{/lambda.rstText}}
-{{/tagSummary}}
-{{#tagDescription}}
+{{/decided.clientTagSummary}}
+{{#decided.clientTagDescription}}
     {{#lambda.rstText}}{{#lambda.singleLine}}{{{.}}}{{/lambda.singleLine}}{{/lambda.rstText}}
-{{/tagDescription}}
-{{#tagParent}}
+{{/decided.clientTagDescription}}
+{{#decided.clientTagParent}}
     {{#lambda.rstText}}{{#lambda.singleLine}}It belongs to the {{{.}}} API group.{{/lambda.singleLine}}{{/lambda.rstText}}
-{{/tagParent}}
-{{#tagExternalDocs}}
+{{/decided.clientTagParent}}
+{{#decided.clientTagExternalDocs}}
 
     .. seealso::
         `{{#lambda.rstText}}{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{/lambda.rstText}} <{{{url}}}>`_
-{{/tagExternalDocs}}
+{{/decided.clientTagExternalDocs}}
     """
 
     def __init__(
@@ -239,9 +241,9 @@ class {{classname}}(BaseApi):
             record_separated=True,
 {{/vendorExtensions.decidedCall.callStreamRecordSeparated}}
 {{#vendorExtensions.decidedCall.callStreamsSse}}
-{{#hasSseTerminator}}
+{{#decided.clientSseTerminated}}
             terminator='{{{sseTerminator}}}',
-{{/hasSseTerminator}}
+{{/decided.clientSseTerminated}}
 {{/vendorExtensions.decidedCall.callStreamsSse}}
             stream_options=stream_options,
 {{#vendorExtensions.decidedCall.callTypedErrors}}
@@ -453,7 +455,7 @@ class {{classname}}(BaseApi):
         def decode_success(status_code: int, body: str) -> Any:
             """Decode the body by the status code the server answered with."""
 {{#vendorExtensions.decidedCall.callSuccessResponses}}
-            if {{#isRange}}200 <= status_code < 300{{/isRange}}{{^isRange}}status_code == {{statusCode}}{{/isRange}}:
+            if {{#decided.rowRange}}200 <= status_code < 300{{/decided.rowRange}}{{^decided.rowRange}}status_code == {{statusCode}}{{/decided.rowRange}}:
                 return {{{vendorExtensions.op.successUnionType}}}(self._object_serializer.deserialize(body, '{{{returnType}}}'))
 {{/vendorExtensions.decidedCall.callSuccessResponses}}
             return self._object_serializer.deserialize(body, '{{{vendorExtensions.op.successUnionType}}}')

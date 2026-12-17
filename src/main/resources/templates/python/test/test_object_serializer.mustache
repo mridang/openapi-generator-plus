@@ -3868,16 +3868,16 @@ class TestNullWrittenAsNull:
 _ROUND_TRIP_SEED = 20261129
 _ROUND_TRIP_CASES = 5
 _ROUND_TRIP_SCHEMAS = (
-{{#roundTripSchemaChunks}}
+{{#decided.clientRoundTripSchemaChunks}}
     '{{{chunk}}}'
-{{/roundTripSchemaChunks}}
+{{/decided.clientRoundTripSchemaChunks}}
 )
 _ROUND_TRIP_MODELS = [
-{{#roundTripModels}}
+{{#decided.clientRoundTripModels}}
 {{^model.vendorExtensions.isTuple}}
     '{{classname}}',
 {{/model.vendorExtensions.isTuple}}
-{{/roundTripModels}}
+{{/decided.clientRoundTripModels}}
 ]
 
 

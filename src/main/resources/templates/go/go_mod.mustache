@@ -1,4 +1,4 @@
-{{#licenseIsSpdx}}// SPDX-License-Identifier: {{licenseId}}{{/licenseIsSpdx}}{{^licenseIsSpdx}}// License: {{licenseId}}{{/licenseIsSpdx}}
+{{#decided.clientSpdxLicense}}// SPDX-License-Identifier: {{licenseId}}{{/decided.clientSpdxLicense}}{{^decided.clientSpdxLicense}}// License: {{licenseId}}{{/decided.clientSpdxLicense}}
 module {{packageName}}
 
 go 1.25
