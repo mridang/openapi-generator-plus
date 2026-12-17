@@ -416,7 +416,9 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     @Override
     public Map<String, Object> postProcessSupportingFileData(Map<String, Object> objs) {
         putGroupOperations(objs, "PetApi", "petGroup");
-        return super.postProcessSupportingFileData(objs);
+        final Map<String, Object> data = super.postProcessSupportingFileData(objs);
+        data.put("swiftClient", new SwiftClientView(data));
+        return data;
     }
 
     /**
@@ -633,6 +635,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         packageName = getPropertyOrDefault("packageName", packageName);
         packageVersion = versionFromOptionOrSpec("packageVersion", packageVersion, io.github.mridang.codegen.generators.files.PackageVersions::isSemver);
         additionalProperties.put("packageName", packageName);
+        additionalProperties.put("swiftProject", new SwiftProjectView(additionalProperties));
         additionalProperties.put(
                 "swiftHeader", new SwiftFileHeader(additionalProperties, text -> docText().comment(text)));
         additionalProperties.put(
@@ -1031,6 +1034,14 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     @Override
     protected String errorSchemaTemplate() {
         return "errors/schema_error.mustache";
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected void decorateErrorSchemaContext(Map<String, Object> context) {
+        final boolean family = Boolean.TRUE.equals(context.get("parentIsFamily"));
+        context.put("familyParents", OptionalBlock.when(family));
+        context.put("fixedParents", OptionalBlock.when(!family));
     }
 
     /** {@inheritDoc} */

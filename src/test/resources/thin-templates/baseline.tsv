@@ -515,7 +515,6 @@ dart/test/oauth2_password_authenticator_test.mustache	branch:generateTests	1
 dart/test/oauth2_token_manager_test.mustache	branch:decided.clientHasOAuth2DeviceAuthorization	2
 dart/test/oauth2_token_manager_test.mustache	branch:generateTests	1
 dart/test/oauth2_token_manager_test.mustache	section:deviceSchemes	2
-dart/test/object_serializer_test.mustache	branch:decided.clientRoundTripModels	2
 dart/test/object_serializer_test.mustache	branch:generateTests	1
 dart/test/object_serializer_test.mustache	branch:isBoolean	2
 dart/test/object_serializer_test.mustache	branch:isInteger	2
@@ -997,7 +996,6 @@ go/test/default_api_client_unit_test.mustache	branch:decided.clientApiKeyHeaderN
 go/test/default_api_client_unit_test.mustache	branch:decided.clientHasApiKeyHeaderNames	1
 go/test/default_api_client_unit_test.mustache	section:goStringLiteral	3
 go/test/oauth2_token_manager_test.mustache	branch:decided.clientHasOAuth2DeviceAuthorization	2
-go/test/object_serializer_test.mustache	branch:decided.clientRoundTripModels	1
 go/test/object_serializer_test.mustache	branch:decided.rowComparesByOperator	2
 go/test/readme_test.mustache	branch:-first	1
 go/test/readme_test.mustache	branch:decided.clientHasExampleOperation	1
@@ -1795,7 +1793,6 @@ node/test/default-api-client-unit.test.mustache	branch:decided.clientHasApiKeyHe
 node/test/metadata.test.mustache	branch:-first	1
 node/test/oauth2-token-manager.test.mustache	branch:decided.clientHasOAuth2DeviceAuthorization	2
 node/test/oauth2-token-manager.test.mustache	section:deviceAuthorizationSchemes	2
-node/test/object-serializer.test.mustache	branch:decided.clientRoundTripModels	1
 node/test/object-serializer.test.mustache	branch:hasClass	2
 node/test/object-serializer.test.mustache	section:hasDiscriminator	2
 node/test/object-serializer.test.mustache	section:isEnum	1
@@ -2926,7 +2923,6 @@ rust/test/fake_group.mustache	branch:vendorExtensions.decided.opStreamOnly	2
 rust/test/metadata_test.mustache	branch:decided.clientHasExampleOperation	1
 rust/test/metadata_test.mustache	branch:generateExamples	1
 rust/test/oauth2_token_manager_test.mustache	branch:decided.clientHasOAuth2DeviceAuthorization	2
-rust/test/object_serializer_test.mustache	branch:decided.clientRoundTripModels	1
 rust/test/scheme_authenticator_test.mustache	branch:decided.clientPerSchemeAuthEntries	1
 rust/test/scheme_authenticator_test.mustache	section:bearerIdOnce	5
 rust/test/scheme_authenticator_test.mustache	section:commonBhvOnce	7
@@ -2958,11 +2954,6 @@ swift/constraint_validator.mustache	branch:decided.clientHasConstraintModels	3
 swift/constraint_validator.mustache	section:hasChecks	2
 swift/constraint_validator.mustache	section:hasNestedItemsModel	1
 swift/constraint_validator.mustache	section:hasNestedModel	1
-swift/dev_dependencies.mustache	branch:generateTests	1
-swift/errors/schema_error.mustache	section:parentIsFamily	4
-swift/makefile.mustache	branch:generateExamples	4
-swift/package_swift.mustache	branch:generateTests	2
-swift/package_swift.mustache	section:licenseIsSpdx	2
 swift/readme.mustache	branch:-first	3
 swift/readme.mustache	branch:decided.clientBinaryStreamOperation	1
 swift/readme.mustache	branch:decided.clientClientSchemes	2
@@ -3016,15 +3007,6 @@ swift/skills.mustache	branch:decided.clientSecuritySchemeDescriptions	1
 swift/skills.mustache	branch:decided.clientSecuritySchemeEnvVars	1
 swift/skills.mustache	branch:decided.clientSseStreamOperation	1
 swift/skills.mustache	section:hasPagedOperation	1
-swift/swiftlint_yml.mustache	branch:generateTests	1
-swift/test/ApiErrorTests.mustache	branch:-first	1
-swift/test/ApiErrorTests.mustache	branch:decided.clientErrorSchemas	1
-swift/test/ApiErrorTests.mustache	branch:decided.clientHasErrorSchemas	1
-swift/test/ApiErrorTests.mustache	section:parentIsFamily	1
-swift/test/ApiKeyAuthenticatorTests.mustache	branch:decided.clientPerSchemeAuthEntries	1
-swift/test/ApiKeyAuthenticatorTests.mustache	section:isFirstApiKeyScheme	1
-swift/test/BaseApiTests.mustache	branch:decided.clientHasDigestAuth	1
-swift/test/BaseApiTests.mustache	branch:decided.clientHasOAuth2AuthorizationCode	1
 swift/test/BasicAuthenticatorTests.mustache	branch:decided.clientHasDigestAuth	1
 swift/test/BasicAuthenticatorTests.mustache	branch:decided.clientPerSchemeAuthEntries	4
 swift/test/BasicAuthenticatorTests.mustache	section:isBasicScheme	4
@@ -3038,7 +3020,6 @@ swift/test/ClientTests.mustache	branch:vendorExtensions.decided.opHasPagesMethod
 swift/test/ClientTests.mustache	branch:vendorExtensions.decided.opStreamOnly	2
 swift/test/ClientTests.mustache	section:hasEmptyVariableBhv	1
 swift/test/ClientTests.mustache	section:metadataUrlTest	1
-swift/test/DefaultApiClientUnitTests.mustache	branch:decided.clientHasApiKeyHeaderNames	1
 swift/test/FakeGroup.mustache	branch:vendorExtensions.decided.opHasPagesMethod	1
 swift/test/FakeGroup.mustache	branch:vendorExtensions.decided.opStreamOnly	2
 swift/test/FakeGroup.mustache	branch:vendorExtensions.decided.pagingBody	1
@@ -3050,11 +3031,6 @@ swift/test/FakeGroup.mustache	branch:vendorExtensions.decided.pagingToken	1
 swift/test/MetadataTests.mustache	branch:decided.clientHasExampleOperation	1
 swift/test/MetadataTests.mustache	branch:decided.clientHasSecuritySchemeEnvVars	1
 swift/test/MetadataTests.mustache	branch:generateExamples	1
-swift/test/OAuth2TokenManagerTests.mustache	branch:decided.clientHasOAuth2DeviceAuthorization	1
-swift/test/ObjectSerializerTests.mustache	branch:decided.clientRoundTripModels	1
-swift/test/ServerConfigurationTests.mustache	branch:decided.clientServerConfigs	1
-swift/test/TestContainersHelper.mustache	branch:generateTests	1
-swift/test/api/PetApiTests.mustache	section:petGroup	1
 swift/usage_statements.mustache	branch:decided.clientExampleOperation	1
 swift/usage_statements.mustache	branch:decided.clientHasExampleOperation	2
 swift/usage_statements.mustache	branch:vendorExtensions.decided.opReturns	2
