@@ -948,7 +948,7 @@ Decision D251: the generated test suite that checks the generator against the pe
 
 **Consequences.** Node names the second `status` operation `status_0`, not `status_1`. An id that begins with one lower-case letter and then two or more capitals is read as the word it was before the parent generator lowered its first letter, so `APIKey` is `api_key` in snake case, as it is `apiKey` in camel case (#323).
 
-## D278: An error class named like an SDK error takes `Model` before its suffix
+## D282: An error class named like an SDK error takes `Model` before its suffix
 
 **Decision.** The typed error of a schema `Foo` that an error response carries is `FooException`. When that is the name of an error type the SDK declares itself, such as a status class, `NetworkException` or the root error, the typed error is `FooModelException`: the schema `not_implemented` has the model `NotImplemented` and the error `NotImplementedModelException`, which extends the 501 class `NotImplementedException`. The name is the same in all twelve SDKs. The model is not renamed.
 
