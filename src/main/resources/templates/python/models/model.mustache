@@ -20,7 +20,7 @@ class {{typeName}}({{{enumClause}}}):
 
     {{#members}}
     {{#doc}}
-    #: {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
+    #: {{#lambda.docCommentLine}}{{#lambda.rstText}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.rstText}}{{/lambda.docCommentLine}}
     {{/doc}}
     {{{name}}} = {{{literal}}}
     {{/members}}
@@ -433,7 +433,7 @@ class {{typeName}}({{{enumClause}}}):
 
     {{#members}}
     {{#doc}}
-    #: {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
+    #: {{#lambda.docCommentLine}}{{#lambda.rstText}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.rstText}}{{/lambda.docCommentLine}}
     {{/doc}}
     {{{name}}} = {{{literal}}}
     {{/members}}

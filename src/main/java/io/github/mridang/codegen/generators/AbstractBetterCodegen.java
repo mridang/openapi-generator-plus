@@ -3410,7 +3410,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 .put(
                         "docCommentLine",
                         (fragment, writer) ->
-                                writer.write(docCommentLineText(fragment.execute())))
+                                writer.write(docText().line(fragment.execute())))
                 .put(
                         "docTagValue",
                         (fragment, writer) -> writer.write(docText().tagValue(fragment.execute())))
@@ -3420,11 +3420,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                             final String literal = toDoubleQuotedLiteral(fragment.execute());
                             writer.write(literal.substring(1, literal.length() - 1));
                         });
-    }
-
-    /** What the {@code docCommentLine} lambda writes for a text; a language with markup of its own adds it. */
-    protected String docCommentLineText(String text) {
-        return docText().line(text);
     }
 
     /** The doc comment text rules, with this language's comment idiom. */

@@ -1736,40 +1736,6 @@ public final class DecidedModel {
         return declaredEnumNames;
     }
 
-    private List<String> sampleModelImports = List.of();
-    private List<String> sampleArguments = List.of();
-    @Nullable
-    private String sampleFirstField;
-
-    /**
-     * Records what an example that builds the model prints.
-     *
-     * @param imports the models the example imports beside this one
-     * @param arguments the arguments of the constructor call, each as name and value
-     * @param firstField the field the example prints, or null when the model requires none
-     */
-    public void noteSample(List<String> imports, List<String> arguments, @Nullable String firstField) {
-        this.sampleModelImports = List.copyOf(imports);
-        this.sampleArguments = List.copyOf(arguments);
-        this.sampleFirstField = firstField;
-    }
-
-    /** The models an example that builds this one imports beside it. */
-    public List<String> sampleModelImports() {
-        return sampleModelImports;
-    }
-
-    /** The arguments of the constructor call in an example that builds the model. */
-    public List<String> sampleArguments() {
-        return sampleArguments;
-    }
-
-    /** The field an example that builds the model prints, or null when the model requires none. */
-    @Nullable
-    public String sampleFirstField() {
-        return sampleFirstField;
-    }
-
     /** True when the values of the additional properties end in a duration. */
     public boolean additionalDurations() {
         return additionalShape != null && additionalShape.leaf().duration();

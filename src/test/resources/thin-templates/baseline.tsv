@@ -1162,6 +1162,7 @@ python/errors.mustache	section:errorSchemas	2
 python/errors/schema_exception.mustache	section:parentIsApi	1
 python/errors/schema_exception.mustache	section:parentIsFamily	3
 python/errors/schema_exception.mustache	section:statuses	1
+python/models/model.mustache	lambda:rstText	2
 python/models/model.mustache	section:model.imports	2
 python/models/model.mustache	section:vendorExtensions.decidedEnum	1
 python/models/model.mustache	section:vendorExtensions.pluralExamples	1
@@ -1197,9 +1198,11 @@ python/skills.mustache	section:hasPagedOperation	1
 python/skills.mustache	section:hasParameters	4
 python/skills.mustache	section:hasPathParams	1
 python/skills.mustache	section:hasServers	1
-python/skills.mustache	section:isModel	1
+python/skills.mustache	section:isMap	4
+python/skills.mustache	section:isModel	6
 python/skills.mustache	section:jsonLinesStreamExample	3
 python/skills.mustache	section:pagedExample	3
+python/skills.mustache	section:requiredVars	4
 python/skills.mustache	section:sseStreamExample	3
 python/test/test_api_error.mustache	section:errorSchemas	1
 python/test/test_api_error.mustache	section:hasErrorSchemas	1

@@ -370,12 +370,15 @@ class DecidedModelTest {
     }
 
     @Test
-    void theNotedSampleIsHandedBack() {
-        DecidedModel view = noteTarget();
-        view.noteSample(java.util.List.of("Tag"), java.util.List.of("a=1"), "a");
-        assertEquals(java.util.List.of("Tag"), view.sampleModelImports());
-        assertEquals(java.util.List.of("a=1"), view.sampleArguments());
-        assertEquals("a", view.sampleFirstField());
+    void theNameOfALocalDeclarationIsTheTypeNameInCamelCase() {
+        assertEquals("pet", noteTarget().variableName());
+    }
+
+    @Test
+    void aVariantKeepsTheNameOfItsLocalVariable() {
+        DecidedModel.Variant variant = new DecidedModel.Variant("Text", "w", null, "string", false);
+        variant.localName("textValue");
+        assertEquals("textValue", variant.localName());
     }
 
     @Test

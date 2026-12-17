@@ -910,13 +910,8 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
      */
     @Override
     protected ImmutableMap.Builder<String, Mustache.Lambda> addMustacheLambdas() {
-        return super.addMustacheLambdas();
-    }
-
-    /** An attribute comment is reStructuredText. */
-    @Override
-    protected String docCommentLineText(String text) {
-        return docText().line(toRstText(text));
+        return super.addMustacheLambdas()
+                .put("rstText", (fragment, writer) -> writer.write(toRstText(fragment.execute())));
     }
 
     /**
@@ -967,7 +962,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final CodegenModel model = modelMap.getModel();
                 model.vendorExtensions.put("classDocstring", classDocstring(model));
-                describeSample(model);
                 if (!(model.vendorExtensions.get("decided") instanceof DecidedModel)) {
                     continue;
                 }
@@ -1453,52 +1447,4 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                 Map.entry("minProperties", "0 <= _size(field_value) < {limit}"),
                 Map.entry("maxProperties", "_size(field_value) > {limit}"));
     }
-
-
-    /** Gives a model what the example that builds it in the agent skill prints. */
-    void describeSample(final CodegenModel model) {
-        final List<String> imports = new ArrayList<>();
-        final List<String> arguments = new ArrayList<>();
-        for (final CodegenProperty property : model.requiredVars) {
-            if (property.isModel) {
-                imports.add(property.dataType);
-            }
-            arguments.add(property.name + "=" + sampleValue(property, 1));
-        }
-        final Object view = model.vendorExtensions.get("decided");
-        if (view instanceof DecidedModel) {
-            ((DecidedModel) view).noteSample(
-                    imports, arguments, model.requiredVars.isEmpty() ? null : model.requiredVars.get(0).name);
-        }
-    }
-
-    /** A value of the property for an example; a model is built one level deep. */
-    String sampleValue(final CodegenProperty property, final int depth) {
-        if (property.isString) {
-            return "\"example\"";
-        }
-        if (property.isInteger || property.isLong) {
-            return "1";
-        }
-        if (property.isBoolean) {
-            return "True";
-        }
-        if (property.isArray) {
-            return "[]";
-        }
-        if (property.isMap) {
-            return "{}";
-        }
-        if (!property.isModel) {
-            return "None";
-        }
-        final List<String> arguments = new ArrayList<>();
-        if (depth > 0 && property.getRequiredVars() != null) {
-            for (final CodegenProperty nested : property.getRequiredVars()) {
-                arguments.add(nested.name + "=" + sampleValue(nested, depth - 1));
-            }
-        }
-        return property.dataType + "(" + String.join(", ", arguments) + ")";
-    }
-
 }

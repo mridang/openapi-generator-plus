@@ -130,4 +130,34 @@ class DecidedClientTest {
     assertEquals("e\n// f", view.rowValueComment());
     assertEquals("g\n// h", view.rowNameComment());
   }
+
+  @Test
+  void theDescriptionOfARowIsADocstringWithItsStarsEscaped() {
+    data.put("docText", new DocText(PythonModelDescriptor.DESCRIPTOR));
+    final DecidedClient.Row view =
+        DecidedClient.row(data, Map.of("description", "a * b", "serverDescription", "c * d"));
+    assertEquals("a \\\\* b", view.rowDocstring());
+    assertEquals("c \\\\* d", view.rowServerDocstring());
+  }
+
+  @Test
+  void theUrlAndDescriptionOfAServerCannotEndABlockComment() {
+    data.put("docText", new DocText(JavaModelDescriptor.DESCRIPTOR));
+    final DecidedClient.Row view =
+        DecidedClient.row(data, Map.of("serverUrl", "https://x/*/", "serverDescription", "plain"));
+    assertEquals("https://x/*\\/", view.rowUrlBlockComment());
+    assertEquals("plain", view.rowDescriptionBlockComment());
+  }
+
+  @Test
+  void theDataOfAFileIsReadBeforeTheDataOfTheClient() {
+    data.put("tagParent", "file");
+    final Map<String, Object> root = new HashMap<>();
+    root.put("tagParent", "root");
+    root.put("homepageUrl", "https://root");
+    root.put("docText", new DocText(JavaModelDescriptor.DESCRIPTOR));
+    final DecidedClient view = DecidedClient.of(data, root);
+    assertEquals("file", view.clientTagParentComment());
+    assertEquals("https://root", view.clientHomepageXml());
+  }
 }
