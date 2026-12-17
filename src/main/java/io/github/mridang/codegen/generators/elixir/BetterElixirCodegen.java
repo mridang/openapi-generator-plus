@@ -13,6 +13,7 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.generators.operation.DecidedOperation;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.github.mridang.codegen.generators.operation.DecidedOptions;
+import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
 import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
@@ -195,13 +196,106 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
 
     private void spellParameterValues(CodegenOperation op) {
         for (final List<CodegenParameter> params : List.of(
-                op.allParams, op.pathParams, op.queryParams, op.headerParams, op.cookieParams)) {
+                op.allParams, op.pathParams, op.queryParams, op.headerParams, op.cookieParams, op.formParams)) {
             for (final CodegenParameter param : params) {
                 param.vendorExtensions.put("argumentValue", encodedValue(param, moduleName, param.paramName));
                 param.vendorExtensions.put(
                         "optionValue", encodedValue(param, moduleName, "options." + param.paramName));
+                param.vendorExtensions.put("elixirText", parameterText(param, moduleName));
             }
         }
+    }
+
+    /**
+     * The texts an API function writes for one parameter, decided by where the parameter is sent and
+     * how it is serialized.
+     *
+     * @param param the parameter, with its decided view and wire spelling
+     * @param moduleName the root module of the SDK
+     * @return the texts by name
+     */
+    static Map<String, String> parameterText(CodegenParameter param, String moduleName) {
+        final Object view = param.vendorExtensions.get("decided");
+        if (!(view instanceof DecidedParameter)) {
+            return Map.of();
+        }
+        final DecidedParameter decided = (DecidedParameter) view;
+        final Object wire = param.vendorExtensions.get("wireLiteral");
+        final String values = moduleName + ".ValueSerializer";
+        final String option = "options." + param.paramName;
+        final String styled = values + ".serialize_styled(\"" + wire + "\", ";
+        final String tail = ", \"" + param.style + "\", " + param.isExplode + ")";
+        final Map<String, String> text = new HashMap<>();
+        if (param.isPathParam) {
+            text.put("value", decided.queryContent()
+                    ? "URI.encode(" + moduleName + ".ObjectSerializer.serialize(" + param.paramName
+                            + "), &URI.char_unreserved?/1)"
+                    : styled + encodedValue(param, moduleName, param.paramName) + ", :path, \"" + param.dataType
+                            + "\", nil" + tail + " |> to_string()"
+                            + (decided.pathAllowReserved() ? " |> " + values + ".allow_reserved_in_path()" : ""));
+        } else if (param.isHeaderParam) {
+            text.put("value", decided.queryContent()
+                    ? moduleName + ".ObjectSerializer.serialize(" + option + ")"
+                    : styled + encodedValue(param, moduleName, option) + ", :header, \"" + param.dataType
+                            + "\", nil" + tail + " |> to_string()");
+        } else if (param.isCookieParam) {
+            text.put("value", decided.queryContent()
+                    ? values + ".encode_content_cookie(" + moduleName + ".ObjectSerializer.serialize(" + option + "))"
+                    : styled + encodedValue(param, moduleName, option) + ", :cookie, \"" + param.dataType
+                            + "\", nil" + tail);
+        } else if (param.isQueryParam) {
+            final String format = param.collectionFormat == null || param.collectionFormat.isEmpty()
+                    ? "nil" : ":" + param.collectionFormat;
+            text.put("value", values + ".maybe_allow_reserved(\n            " + styled
+                    + encodedValue(param, moduleName, option) + ", :query, \"" + param.dataType + "\", " + format
+                    + tail + ",\n            " + decided.allowReserved() + ")");
+            text.put("emptyListGuard", param.isExplode ? " and " + option + " != []" : "");
+            text.put("nilGuard", decided.queryRequiredNullable() ? "" : " or is_nil(" + option + ")");
+        } else if (param.isFormParam) {
+            text.put("line", formLine(param, decided, moduleName, String.valueOf(wire)));
+        }
+        return text;
+    }
+
+    /** The statement that adds one form field or multipart part to the request body. */
+    private static String formLine(CodegenParameter param, DecidedParameter decided, String moduleName, String wire) {
+        final String values = moduleName + ".ValueSerializer";
+        final String option = "options." + param.paramName;
+        final String raw;
+        if (param.isArray) {
+            raw = param.items != null && param.items.isFile ? "Enum.map(" + option + ", &{:raw, &1})" : option;
+        } else {
+            raw = decided.paramFile() ? "{:raw, " + option + "}" : option;
+        }
+        String value = raw;
+        if (decided.formStyled()) {
+            value = values + ".serialize_styled(\"" + wire + "\", " + value + ", :query, \"" + param.dataType
+                    + "\", nil, \"" + param.style + "\", " + param.isExplode + ")";
+        }
+        if (decided.formAllowReserved()) {
+            value = values + ".maybe_allow_reserved(" + value + ", true)";
+        }
+        if (decided.partEncoded()) {
+            final Object contentType = decided.partContentType();
+            final List<String> headers = new ArrayList<>();
+            final Object declared = decided.partHeaders();
+            if (declared instanceof List) {
+                for (final Object header : (List<?>) declared) {
+                    final Map<?, ?> entry = (Map<?, ?>) header;
+                    headers.add("{\"" + toStringLiteralBody(String.valueOf(entry.get("name"))) + "\", \""
+                            + toStringLiteralBody(String.valueOf(entry.get("value"))) + "\"}");
+                }
+            }
+            value = values + ".encoded_part(" + value + ", "
+                    + (contentType == null || contentType.toString().isEmpty()
+                            ? "nil" : "\"" + toStringLiteralBody(contentType.toString()) + "\"")
+                    + ", [" + String.join(", ", headers) + "])";
+        }
+        final String entry = "[{\"" + wire + "\", " + value + "}]";
+        return param.required
+                ? "    request_body = request_body ++ " + entry
+                : "    request_body = if not is_nil(options) and not is_nil(" + option + "), do: request_body ++ "
+                        + entry + ", else: request_body";
     }
 
     /**

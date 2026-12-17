@@ -471,4 +471,56 @@ class BetterElixirCodegenTest {
         assertEquals("", none.get("optionsDoc"));
         assertEquals("", none.get("pageOptions"));
     }
+
+    @org.junit.jupiter.api.Test
+    void aParameterIsSerializedByWhereItIsSent() {
+        assertThat(textOf(p -> p.isPathParam = true).get("value"))
+                .isEqualTo("Sdk.ValueSerializer.serialize_styled(\"q\", id, :path, \"String.t()\", nil, \"form\", false) |> to_string()");
+        assertThat(textOf(p -> p.isHeaderParam = true).get("value"))
+                .isEqualTo("Sdk.ValueSerializer.serialize_styled(\"q\", options.id, :header, \"String.t()\", nil, \"form\", false) |> to_string()");
+        assertThat(textOf(p -> p.isCookieParam = true).get("value"))
+                .isEqualTo("Sdk.ValueSerializer.serialize_styled(\"q\", options.id, :cookie, \"String.t()\", nil, \"form\", false)");
+        assertThat(textOf(p -> {
+            p.isQueryParam = true;
+            p.collectionFormat = "csv";
+            p.isExplode = true;
+        })).containsEntry("value", "Sdk.ValueSerializer.maybe_allow_reserved(\n            Sdk.ValueSerializer.serialize_styled(\"q\", options.id, :query, \"String.t()\", :csv, \"form\", true),\n            false)")
+                .containsEntry("emptyListGuard", " and options.id != []")
+                .containsEntry("nilGuard", " or is_nil(options.id)");
+    }
+
+    @org.junit.jupiter.api.Test
+    void aFormFieldIsAddedToTheBodyAsItsEncodingSays() {
+        assertThat(textOf(p -> {
+            p.isFormParam = true;
+            p.required = true;
+            p.isFile = true;
+        }).get("line")).isEqualTo("    request_body = request_body ++ [{\"q\", {:raw, options.id}}]");
+        assertThat(textOf(p -> {
+            p.isFormParam = true;
+            p.isArray = true;
+            p.items = new CodegenProperty();
+            p.items.isFile = true;
+            p.vendorExtensions.put("partEncoded", true);
+            p.vendorExtensions.put("partContentType", "image/png");
+            p.vendorExtensions.put("partHeaders", List.of(Map.of("name", "X-A", "value", "1")));
+        }).get("line")).isEqualTo("    request_body = if not is_nil(options) and not is_nil(options.id), do: request_body ++ [{\"q\", Sdk.ValueSerializer.encoded_part(Enum.map(options.id, &{:raw, &1}), \"image/png\", [{\"X-A\", \"1\"}])}], else: request_body");
+        assertThat(textOf(p -> {
+            p.isFormParam = true;
+            p.required = true;
+            p.vendorExtensions.put("formStyled", true);
+        }).get("line")).isEqualTo("    request_body = request_body ++ [{\"q\", Sdk.ValueSerializer.serialize_styled(\"q\", options.id, :query, \"String.t()\", nil, \"form\", false)}]");
+    }
+
+    private static Map<String, String> textOf(java.util.function.Consumer<CodegenParameter> setup) {
+        final CodegenParameter param = new CodegenParameter();
+        param.paramName = "id";
+        param.dataType = "String.t()";
+        param.style = "form";
+        param.vendorExtensions.put("wireLiteral", "q");
+        setup.accept(param);
+        param.vendorExtensions.put("decided",
+                io.github.mridang.codegen.generators.operation.DecidedParameter.of(param, "String.t()", "Id", false));
+        return BetterElixirCodegen.parameterText(param, "Sdk");
+    }
 }

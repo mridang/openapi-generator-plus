@@ -396,7 +396,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
     # raises before any HTTP call rather than silently omitting the parameter.
     # A required nullable param is the exception: a nil value is sent as an
     # empty value, so only a nil Options struct or an empty string is refused.
-    if is_nil(options){{^vendorExtensions.decided.queryRequiredNullable}} or is_nil(options.{{paramName}}){{/vendorExtensions.decided.queryRequiredNullable}} or options.{{paramName}} == "" do
+    if is_nil(options){{{vendorExtensions.elixirText.nilGuard}}} or options.{{paramName}} == "" do
       raise ArgumentError,
             "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
     end
@@ -433,7 +433,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
     path = "{{{path}}}"
 {{#pathParams}}
 {{=<% %>=}}
-    path = String.replace(path, "{<%& vendorExtensions.wireLiteral%>}", <%#vendorExtensions.decided.queryContent%>URI.encode(<%moduleName%>.ObjectSerializer.serialize(<%paramName%>), &URI.char_unreserved?/1)<%/vendorExtensions.decided.queryContent%><%^vendorExtensions.decided.queryContent%><%moduleName%>.ValueSerializer.serialize_styled("<%& vendorExtensions.wireLiteral%>", <%& vendorExtensions.argumentValue%>, :path, "<%& dataType%>", nil, "<%style%>", <%isExplode%>) |> to_string()<%#vendorExtensions.decided.pathAllowReserved%> |> <%moduleName%>.ValueSerializer.allow_reserved_in_path()<%/vendorExtensions.decided.pathAllowReserved%><%/vendorExtensions.decided.queryContent%>)
+    path = String.replace(path, "{<%& vendorExtensions.wireLiteral%>}", <%& vendorExtensions.elixirText.value%>)
 <%={{ }}=%>
 {{/pathParams}}
 {{#servers}}
@@ -480,9 +480,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
         query_params ++ [{"{{{vendorExtensions.wireLiteral}}}", ""}]
       else
         query_params ++ [{"{{{vendorExtensions.wireLiteral}}}",
-          {{moduleName}}.ValueSerializer.maybe_allow_reserved(
-            {{moduleName}}.ValueSerializer.serialize_styled("{{{vendorExtensions.wireLiteral}}}", {{{vendorExtensions.optionValue}}}, :query, "{{{dataType}}}", {{#vendorExtensions.decided.paramCollectionFormat}}:{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}{{^vendorExtensions.decided.paramCollectionFormat}}nil{{/vendorExtensions.decided.paramCollectionFormat}}, "{{style}}", {{isExplode}}),
-            {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}})}]
+          {{{vendorExtensions.elixirText.value}}}}]
       end
 {{/vendorExtensions.decided.queryRequiredNullable}}
 {{#vendorExtensions.decided.queryStyledAllowEmpty}}
@@ -494,20 +492,16 @@ defmodule {{moduleName}}.Api.{{classname}} do
     query_params =
       if not is_nil(options) and not is_nil(options.{{paramName}}) do
         query_params ++ [{"{{{vendorExtensions.wireLiteral}}}",
-          {{moduleName}}.ValueSerializer.maybe_allow_reserved(
-            {{moduleName}}.ValueSerializer.serialize_styled("{{{vendorExtensions.wireLiteral}}}", {{{vendorExtensions.optionValue}}}, :query, "{{{dataType}}}", {{#vendorExtensions.decided.paramCollectionFormat}}:{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}{{^vendorExtensions.decided.paramCollectionFormat}}nil{{/vendorExtensions.decided.paramCollectionFormat}}, "{{style}}", {{isExplode}}),
-            {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}})}]
+          {{{vendorExtensions.elixirText.value}}}}]
       else
         query_params
       end
 {{/vendorExtensions.decided.queryStyledAllowEmpty}}
 {{#vendorExtensions.decided.queryStyled}}
     query_params =
-      if not is_nil(options) and not is_nil(options.{{paramName}}){{#isExplode}} and options.{{paramName}} != []{{/isExplode}} do
+      if not is_nil(options) and not is_nil(options.{{paramName}}){{{vendorExtensions.elixirText.emptyListGuard}}} do
         query_params ++ [{"{{{vendorExtensions.wireLiteral}}}",
-          {{moduleName}}.ValueSerializer.maybe_allow_reserved(
-            {{moduleName}}.ValueSerializer.serialize_styled("{{{vendorExtensions.wireLiteral}}}", {{{vendorExtensions.optionValue}}}, :query, "{{{dataType}}}", {{#vendorExtensions.decided.paramCollectionFormat}}:{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}{{^vendorExtensions.decided.paramCollectionFormat}}nil{{/vendorExtensions.decided.paramCollectionFormat}}, "{{style}}", {{isExplode}}),
-            {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}})}]
+          {{{vendorExtensions.elixirText.value}}}}]
       else
         query_params
       end
@@ -517,7 +511,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
 {{#headerParams}}
     header_params =
       if not is_nil(options) and not is_nil(options.{{paramName}}) do
-        Map.put(header_params, "{{{vendorExtensions.wireLiteral}}}", {{#vendorExtensions.decided.queryContent}}{{moduleName}}.ObjectSerializer.serialize(options.{{paramName}}){{/vendorExtensions.decided.queryContent}}{{^vendorExtensions.decided.queryContent}}{{moduleName}}.ValueSerializer.serialize_styled("{{{vendorExtensions.wireLiteral}}}", {{{vendorExtensions.optionValue}}}, :header, "{{{dataType}}}", nil, "{{style}}", {{isExplode}}) |> to_string(){{/vendorExtensions.decided.queryContent}})
+        Map.put(header_params, "{{{vendorExtensions.wireLiteral}}}", {{{vendorExtensions.elixirText.value}}})
       else
         header_params
       end
@@ -548,7 +542,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
         # programmer error and would otherwise enable header injection; fail
         # closed with the identical ArgumentError the auth-cookie path raises.
         cookie_value =
-          <%#vendorExtensions.decided.queryContent%><%moduleName%>.ValueSerializer.encode_content_cookie(<%moduleName%>.ObjectSerializer.serialize(options.<%paramName%>))<%/vendorExtensions.decided.queryContent%><%^vendorExtensions.decided.queryContent%><%moduleName%>.ValueSerializer.serialize_styled("<%& vendorExtensions.wireLiteral%>", <%& vendorExtensions.optionValue%>, :cookie, "<%& dataType%>", nil, "<%style%>", <%isExplode%>)<%/vendorExtensions.decided.queryContent%>
+          <%& vendorExtensions.elixirText.value%>
           |> to_string()
 
         unless cookie_value =~ ~r/\A[!\x23-\x2B\x2D-\x3A\x3C-\x5B\x5D-\x7E]*\z/ do
@@ -576,12 +570,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
     A field whose Encoding Object declares a style is serialized here like a
     query parameter, and a multipart field with a declared part Content-Type or
     part headers is wrapped by ValueSerializer.encoded_part/3. }}
-{{#required}}
-    request_body = request_body ++ [{"{{{vendorExtensions.wireLiteral}}}", {{#vendorExtensions.decided.partEncoded}}{{moduleName}}.ValueSerializer.encoded_part({{/vendorExtensions.decided.partEncoded}}{{#vendorExtensions.decided.formAllowReserved}}{{moduleName}}.ValueSerializer.maybe_allow_reserved({{/vendorExtensions.decided.formAllowReserved}}{{#vendorExtensions.decided.formStyled}}{{moduleName}}.ValueSerializer.serialize_styled("{{{vendorExtensions.wireLiteral}}}", {{/vendorExtensions.decided.formStyled}}{{#isArray}}{{#items.isFile}}Enum.map(options.{{paramName}}, &{:raw, &1}){{/items.isFile}}{{^items.isFile}}options.{{paramName}}{{/items.isFile}}{{/isArray}}{{^isArray}}{{#vendorExtensions.decided.paramFile}}{:raw, options.{{paramName}}}{{/vendorExtensions.decided.paramFile}}{{^vendorExtensions.decided.paramFile}}options.{{paramName}}{{/vendorExtensions.decided.paramFile}}{{/isArray}}{{#vendorExtensions.decided.formStyled}}, :query, "{{{dataType}}}", nil, "{{style}}", {{isExplode}}){{/vendorExtensions.decided.formStyled}}{{#vendorExtensions.decided.formAllowReserved}}, true){{/vendorExtensions.decided.formAllowReserved}}{{#vendorExtensions.decided.partEncoded}}, {{#vendorExtensions.decided.partContentType}}"{{#lambda.elixirString}}{{{.}}}{{/lambda.elixirString}}"{{/vendorExtensions.decided.partContentType}}{{^vendorExtensions.decided.partContentType}}nil{{/vendorExtensions.decided.partContentType}}, [{{#vendorExtensions.decided.partHeaders}}{"{{#lambda.elixirString}}{{{name}}}{{/lambda.elixirString}}", "{{#lambda.elixirString}}{{{value}}}{{/lambda.elixirString}}"}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.partHeaders}}]){{/vendorExtensions.decided.partEncoded}}}]
-{{/required}}
-{{^required}}
-    request_body = if not is_nil(options) and not is_nil(options.{{paramName}}), do: request_body ++ [{"{{{vendorExtensions.wireLiteral}}}", {{#vendorExtensions.decided.partEncoded}}{{moduleName}}.ValueSerializer.encoded_part({{/vendorExtensions.decided.partEncoded}}{{#vendorExtensions.decided.formAllowReserved}}{{moduleName}}.ValueSerializer.maybe_allow_reserved({{/vendorExtensions.decided.formAllowReserved}}{{#vendorExtensions.decided.formStyled}}{{moduleName}}.ValueSerializer.serialize_styled("{{{vendorExtensions.wireLiteral}}}", {{/vendorExtensions.decided.formStyled}}{{#isArray}}{{#items.isFile}}Enum.map(options.{{paramName}}, &{:raw, &1}){{/items.isFile}}{{^items.isFile}}options.{{paramName}}{{/items.isFile}}{{/isArray}}{{^isArray}}{{#vendorExtensions.decided.paramFile}}{:raw, options.{{paramName}}}{{/vendorExtensions.decided.paramFile}}{{^vendorExtensions.decided.paramFile}}options.{{paramName}}{{/vendorExtensions.decided.paramFile}}{{/isArray}}{{#vendorExtensions.decided.formStyled}}, :query, "{{{dataType}}}", nil, "{{style}}", {{isExplode}}){{/vendorExtensions.decided.formStyled}}{{#vendorExtensions.decided.formAllowReserved}}, true){{/vendorExtensions.decided.formAllowReserved}}{{#vendorExtensions.decided.partEncoded}}, {{#vendorExtensions.decided.partContentType}}"{{#lambda.elixirString}}{{{.}}}{{/lambda.elixirString}}"{{/vendorExtensions.decided.partContentType}}{{^vendorExtensions.decided.partContentType}}nil{{/vendorExtensions.decided.partContentType}}, [{{#vendorExtensions.decided.partHeaders}}{"{{#lambda.elixirString}}{{{name}}}{{/lambda.elixirString}}", "{{#lambda.elixirString}}{{{value}}}{{/lambda.elixirString}}"}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.partHeaders}}]){{/vendorExtensions.decided.partEncoded}}}], else: request_body
-{{/required}}
+{{{vendorExtensions.elixirText.line}}}
 {{/formParams}}
 {{/vendorExtensions.decided.opFormFields}}
 {{^vendorExtensions.decided.opFormFields}}
