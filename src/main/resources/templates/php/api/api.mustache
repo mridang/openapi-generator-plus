@@ -85,12 +85,7 @@ class {{classname}} extends BaseApi implements {{classname}}Interface
             $requestBody,
             [{{#produces}}'{{mediaType}}'{{^-last}}, {{/-last}}{{/produces}}],
             {{{vendorExtensions.phpContentTypeFallback}}}'{{vendorExtensions.op.effectiveConsumes}}',
-{{#vendorExtensions.decidedCall.callAnonymous}}
-            NoAuth::instance(),
-{{/vendorExtensions.decidedCall.callAnonymous}}
-{{^vendorExtensions.decidedCall.callAnonymous}}
-            null,
-{{/vendorExtensions.decidedCall.callAnonymous}}
+            {{{vendorExtensions.phpAuthArgument}}},
             $allowReservedKeys{{#vendorExtensions.decidedCall.callBody}}{{#isBinary}},
             rawBody: true{{/isBinary}}{{/vendorExtensions.decidedCall.callBody}},
 {{>per_call_arguments}}

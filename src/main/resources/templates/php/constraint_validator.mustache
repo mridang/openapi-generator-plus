@@ -127,86 +127,9 @@ final class ConstraintValidator
 {{/admitsNull}}
             $path = self::join($prefix, '{{{vendorExtensions.wireLiteral}}}');
 {{#checks}}
-{{#isMinLength}}
-            if (mb_strlen($property, 'UTF-8') < {{{limit}}}) {
+            if ({{{phpCondition}}}) {
                 self::refuse($path, '{{#lambda.phpSingleQuoted}}{{{message}}}{{/lambda.phpSingleQuoted}}');
             }
-{{/isMinLength}}
-{{#isMaxLength}}
-            if (mb_strlen($property, 'UTF-8') > {{{limit}}}) {
-                self::refuse($path, '{{#lambda.phpSingleQuoted}}{{{message}}}{{/lambda.phpSingleQuoted}}');
-            }
-{{/isMaxLength}}
-{{#isPattern}}
-            if (!self::matches($property, '{{#lambda.phpSingleQuoted}}{{{patternText}}}{{/lambda.phpSingleQuoted}}')) {
-                self::refuse($path, '{{#lambda.phpSingleQuoted}}{{{message}}}{{/lambda.phpSingleQuoted}}');
-            }
-{{/isPattern}}
-{{#isMinimum}}
-{{#decimalNumber}}
-            if ($property->isLessThan(\Brick\Math\BigDecimal::of('{{{limit}}}'))) {
-{{/decimalNumber}}
-{{^decimalNumber}}
-            if ($property < {{{limit}}}) {
-{{/decimalNumber}}
-                self::refuse($path, '{{#lambda.phpSingleQuoted}}{{{message}}}{{/lambda.phpSingleQuoted}}');
-            }
-{{/isMinimum}}
-{{#isMaximum}}
-{{#decimalNumber}}
-            if ($property->isGreaterThan(\Brick\Math\BigDecimal::of('{{{limit}}}'))) {
-{{/decimalNumber}}
-{{^decimalNumber}}
-            if ($property > {{{limit}}}) {
-{{/decimalNumber}}
-                self::refuse($path, '{{#lambda.phpSingleQuoted}}{{{message}}}{{/lambda.phpSingleQuoted}}');
-            }
-{{/isMaximum}}
-{{#isExclusiveMinimum}}
-{{#decimalNumber}}
-            if ($property->isLessThanOrEqualTo(\Brick\Math\BigDecimal::of('{{{limit}}}'))) {
-{{/decimalNumber}}
-{{^decimalNumber}}
-            if ($property <= {{{limit}}}) {
-{{/decimalNumber}}
-                self::refuse($path, '{{#lambda.phpSingleQuoted}}{{{message}}}{{/lambda.phpSingleQuoted}}');
-            }
-{{/isExclusiveMinimum}}
-{{#isExclusiveMaximum}}
-{{#decimalNumber}}
-            if ($property->isGreaterThanOrEqualTo(\Brick\Math\BigDecimal::of('{{{limit}}}'))) {
-{{/decimalNumber}}
-{{^decimalNumber}}
-            if ($property >= {{{limit}}}) {
-{{/decimalNumber}}
-                self::refuse($path, '{{#lambda.phpSingleQuoted}}{{{message}}}{{/lambda.phpSingleQuoted}}');
-            }
-{{/isExclusiveMaximum}}
-{{#isMultipleOf}}
-            if (!self::isMultipleOf($property, {{{limit}}})) {
-                self::refuse($path, '{{#lambda.phpSingleQuoted}}{{{message}}}{{/lambda.phpSingleQuoted}}');
-            }
-{{/isMultipleOf}}
-{{#isMinItems}}
-            if (count($property) < {{{limit}}}) {
-                self::refuse($path, '{{#lambda.phpSingleQuoted}}{{{message}}}{{/lambda.phpSingleQuoted}}');
-            }
-{{/isMinItems}}
-{{#isMaxItems}}
-            if (count($property) > {{{limit}}}) {
-                self::refuse($path, '{{#lambda.phpSingleQuoted}}{{{message}}}{{/lambda.phpSingleQuoted}}');
-            }
-{{/isMaxItems}}
-{{#isMinProperties}}
-            if (count($property) < {{{limit}}}) {
-                self::refuse($path, '{{#lambda.phpSingleQuoted}}{{{message}}}{{/lambda.phpSingleQuoted}}');
-            }
-{{/isMinProperties}}
-{{#isMaxProperties}}
-            if (count($property) > {{{limit}}}) {
-                self::refuse($path, '{{#lambda.phpSingleQuoted}}{{{message}}}{{/lambda.phpSingleQuoted}}');
-            }
-{{/isMaxProperties}}
 {{/checks}}
 {{#hasNestedModel}}
             self::check{{{nestedModel}}}($property, $path);

@@ -321,6 +321,55 @@ class BetterPHPCodegenTest {
         assertEquals("/**\n * @see https://example.com/pet More\n */\n", modelDocs(model).get("phpClassDoc"));
     }
 
+    private static String condition(boolean decimal, Map<String, Object> entries) {
+        Map<String, Object> check = new HashMap<>(entries);
+        org.openapitools.codegen.CodegenModel model = new org.openapitools.codegen.CodegenModel();
+        model.vendorExtensions.put("constraintProps",
+                List.of(Map.of("decimalNumber", decimal, "checks", List.of(check))));
+        BetterPHPCodegen.printConstraintConditions(model);
+        return String.valueOf(check.get("phpCondition"));
+    }
+
+    @Test
+    void eachConstraintKeywordHasItsCondition() {
+        assertEquals("mb_strlen($property, 'UTF-8') < 2", condition(false, Map.of("keyword", "minLength", "limit", 2)));
+        assertEquals("mb_strlen($property, 'UTF-8') > 2", condition(false, Map.of("keyword", "maxLength", "limit", 2)));
+        assertEquals("!self::matches($property, '/a\\'b/u')",
+                condition(false, Map.of("keyword", "pattern", "patternText", "/a'b/u")));
+        assertEquals("$property < 2", condition(false, Map.of("keyword", "minimum", "limit", 2)));
+        assertEquals("$property > 2", condition(false, Map.of("keyword", "maximum", "limit", 2)));
+        assertEquals("$property <= 2", condition(false, Map.of("keyword", "exclusiveMinimum", "limit", 2)));
+        assertEquals("$property >= 2", condition(false, Map.of("keyword", "exclusiveMaximum", "limit", 2)));
+        assertEquals("!self::isMultipleOf($property, 2)", condition(false, Map.of("keyword", "multipleOf", "limit", 2)));
+        assertEquals("count($property) < 2", condition(false, Map.of("keyword", "minItems", "limit", 2)));
+        assertEquals("count($property) > 2", condition(false, Map.of("keyword", "maxItems", "limit", 2)));
+        assertEquals("count($property) < 2", condition(false, Map.of("keyword", "minProperties", "limit", 2)));
+        assertEquals("count($property) > 2", condition(false, Map.of("keyword", "maxProperties", "limit", 2)));
+    }
+
+    @Test
+    void theBoundsOfADecimalPropertyAreComparedAsDecimals() {
+        assertEquals("$property->isLessThan(\\Brick\\Math\\BigDecimal::of('1.5'))",
+                condition(true, Map.of("keyword", "minimum", "limit", "1.5")));
+        assertEquals("$property->isGreaterThan(\\Brick\\Math\\BigDecimal::of('1.5'))",
+                condition(true, Map.of("keyword", "maximum", "limit", "1.5")));
+        assertEquals("$property->isLessThanOrEqualTo(\\Brick\\Math\\BigDecimal::of('1.5'))",
+                condition(true, Map.of("keyword", "exclusiveMinimum", "limit", "1.5")));
+        assertEquals("$property->isGreaterThanOrEqualTo(\\Brick\\Math\\BigDecimal::of('1.5'))",
+                condition(true, Map.of("keyword", "exclusiveMaximum", "limit", "1.5")));
+    }
+
+    @Test
+    void anAnonymousOperationPassesTheNoAuthSentinel() {
+        CodegenOperation anonymous = new CodegenOperation();
+        anonymous.vendorExtensions.put("op", Map.of("securityNone", true));
+        BetterPHPCodegen.printCallText(anonymous);
+        assertEquals("NoAuth::instance()", anonymous.vendorExtensions.get("phpAuthArgument"));
+        CodegenOperation secured = new CodegenOperation();
+        BetterPHPCodegen.printCallText(secured);
+        assertEquals("null", secured.vendorExtensions.get("phpAuthArgument"));
+    }
+
     @Test
     void quoteInNameIsEscaped() {
         assertEquals("'X-Api\\'Key'", BetterPHPCodegen.toPhpStringLiteral("X-Api'Key"));

@@ -528,9 +528,68 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         for (final ModelsMap models : result.values()) {
             for (final ModelMap entry : models.getModels()) {
                 printModelDocs(entry.getModel(), docText());
+                printConstraintConditions(entry.getModel());
             }
         }
         return result;
+    }
+
+    /**
+     * Writes the condition under which each validation check of a model refuses a value. A bound of a property
+     * that is read into a decimal is compared as a decimal.
+     *
+     * @param model the model, with its constraint checks marked
+     */
+    @SuppressWarnings("unchecked")
+    static void printConstraintConditions(final CodegenModel model) {
+        final Object properties = model.vendorExtensions.get("constraintProps");
+        if (!(properties instanceof List)) {
+            return;
+        }
+        for (final Map<String, Object> property : (List<Map<String, Object>>) properties) {
+            final boolean decimal = Boolean.TRUE.equals(property.get("decimalNumber"));
+            for (final Map<String, Object> check : (List<Map<String, Object>>) Objects.requireNonNull(property.get("checks"))) {
+                check.put("phpCondition", constraintCondition(check, decimal));
+            }
+        }
+    }
+
+    private static String constraintCondition(final Map<String, Object> check, final boolean decimal) {
+        final String limit = Objects.toString(check.get("limit"), "");
+        switch (Objects.toString(check.get("keyword"), "")) {
+            case "minLength":
+                return "mb_strlen($property, 'UTF-8') < " + limit;
+            case "maxLength":
+                return "mb_strlen($property, 'UTF-8') > " + limit;
+            case "pattern":
+                return "!self::matches($property, '" + PhpModelDescriptor.DESCRIPTOR.escapeString(
+                        Objects.toString(check.get("patternText"), "")) + "')";
+            case "minimum":
+                return bound(decimal, "isLessThan", "<", limit);
+            case "maximum":
+                return bound(decimal, "isGreaterThan", ">", limit);
+            case "exclusiveMinimum":
+                return bound(decimal, "isLessThanOrEqualTo", "<=", limit);
+            case "exclusiveMaximum":
+                return bound(decimal, "isGreaterThanOrEqualTo", ">=", limit);
+            case "multipleOf":
+                return "!self::isMultipleOf($property, " + limit + ")";
+            case "minItems":
+            case "minProperties":
+                return "count($property) < " + limit;
+            case "maxItems":
+            case "maxProperties":
+                return "count($property) > " + limit;
+            default:
+                throw new IllegalArgumentException("No condition for the constraint " + check.get("keyword"));
+        }
+    }
+
+    private static String bound(final boolean decimal, final String method, final String operator,
+            final String limit) {
+        return decimal
+                ? "$property->" + method + "(\\Brick\\Math\\BigDecimal::of('" + limit + "'))"
+                : "$property " + operator + " " + limit;
     }
 
     /**
@@ -1864,6 +1923,8 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         final boolean hasOptions = Boolean.TRUE.equals(decorators.get("hasOptionsParam"));
         final boolean required = Boolean.TRUE.equals(decorators.get("optionsParamRequired"));
         op.vendorExtensions.put("phpOptionsArrow", hasOptions && required ? "->" : "?->");
+        op.vendorExtensions.put("phpAuthArgument",
+                Boolean.TRUE.equals(decorators.get("securityNone")) ? "NoAuth::instance()" : "null");
         op.vendorExtensions.put("phpOptionsDocNull", required ? "" : "|null");
     }
 
