@@ -27,6 +27,10 @@ class Workspace(ApiModel):
     stage: Optional[Environment] = Field(default=None, alias="stage")
     fallback: Optional[Default] = Field(default=None, alias="fallback")
     channels: Optional[WorkspaceChannels] = Field(default=None, alias="channels")
+    span: Optional[Range] = Field(default=None, alias="span")
+    route: Optional[Network] = Field(default=None, alias="route")
+    parcels: Optional[ParcelList] = Field(default=None, alias="parcels")
+    seal: Optional[ParcelSeal] = Field(default=None, alias="seal")
 
     # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs
@@ -45,6 +49,10 @@ class Workspace(ApiModel):
 from petstore_client.models.default import Default
 from petstore_client.models.environment import Environment
 from petstore_client.models.file import File
+from petstore_client.models.network import Network
+from petstore_client.models.parcel_list import ParcelList
+from petstore_client.models.parcel_seal import ParcelSeal
+from petstore_client.models.range import Range
 from petstore_client.models.thread import Thread
 from petstore_client.models.workspace_channels import WorkspaceChannels
 

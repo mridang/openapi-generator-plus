@@ -32,6 +32,18 @@ public record Workspace
     [JsonPropertyName("channels")]
     public WorkspaceChannels? Channels { get; init; }
 
+    [JsonPropertyName("span")]
+    public Range? Span { get; init; }
+
+    [JsonPropertyName("route")]
+    public Network? Route { get; init; }
+
+    [JsonPropertyName("parcels")]
+    public ParcelList? Parcels { get; init; }
+
+    [JsonPropertyName("seal")]
+    public ParcelSeal? Seal { get; init; }
+
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(Workspace? other)
     {
@@ -47,6 +59,10 @@ public record Workspace
                         this.Channels,
                         other.Channels
                     )
+                    && EqualityComparer<Range?>.Default.Equals(this.Span, other.Span)
+                    && EqualityComparer<Network?>.Default.Equals(this.Route, other.Route)
+                    && EqualityComparer<ParcelList?>.Default.Equals(this.Parcels, other.Parcels)
+                    && EqualityComparer<ParcelSeal?>.Default.Equals(this.Seal, other.Seal)
             );
     }
 
@@ -59,6 +75,10 @@ public record Workspace
         hash.Add(this.Stage);
         hash.Add(this.Fallback);
         hash.Add(this.Channels);
+        hash.Add(this.Span);
+        hash.Add(this.Route);
+        hash.Add(this.Parcels);
+        hash.Add(this.Seal);
         return hash.ToHashCode();
     }
 
@@ -77,6 +97,11 @@ public record Workspace
             .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Fallback));
         sb.Append(", Channels=")
             .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Channels));
+        sb.Append(", Span=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Span));
+        sb.Append(", Route=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Route));
+        sb.Append(", Parcels=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Parcels));
+        sb.Append(", Seal=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Seal));
         sb.Append('}');
         return sb.ToString();
     }

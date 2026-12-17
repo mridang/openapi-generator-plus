@@ -28,7 +28,11 @@ module Petstore::Client
         worker: 'worker',
         stage: 'stage',
         fallback: 'fallback',
-        channels: 'channels'
+        channels: 'channels',
+        span: 'span',
+        route: 'route',
+        parcels: 'parcels',
+        seal: 'seal'
       }.freeze
 
       # Inverse mapping from JSON key to ruby attribute name.
@@ -43,7 +47,11 @@ module Petstore::Client
         worker: 'Thread',
         stage: 'Environment',
         fallback: 'Default',
-        channels: 'WorkspaceChannels'
+        channels: 'WorkspaceChannels',
+        span: 'Range',
+        route: 'Network',
+        parcels: 'ParcelList',
+        seal: 'ParcelSeal'
       }.freeze
 
       # Per-attribute OpenAPI `format` for properties whose wire form
@@ -121,6 +129,10 @@ module Petstore::Client
       attribute :stage, Types::Any.optional.meta(omittable: true)
       attribute :fallback, Types::Any.optional.meta(omittable: true)
       attribute :channels, Types::Any.optional.meta(omittable: true)
+      attribute :span, Types::Any.optional.meta(omittable: true)
+      attribute :route, Types::Any.optional.meta(omittable: true)
+      attribute :parcels, Types::Any.optional.meta(omittable: true)
+      attribute :seal, Types::Any.optional.meta(omittable: true)
     end
   end
 end

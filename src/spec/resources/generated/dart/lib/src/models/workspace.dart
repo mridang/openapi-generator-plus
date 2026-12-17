@@ -12,6 +12,10 @@ import '../object_serializer.dart';
 import 'environment.dart';
 import 'file.dart';
 import 'model_default.dart';
+import 'network.dart';
+import 'parcel_list.dart';
+import 'parcel_seal.dart';
+import 'range.dart';
 import 'thread.dart';
 import 'workspace_channels.dart';
 
@@ -29,6 +33,14 @@ class Workspace {
 
   final WorkspaceChannels? channels;
 
+  final Range? span;
+
+  final Network? route;
+
+  final ParcelList? parcels;
+
+  final ParcelSeal? seal;
+
   const Workspace({
     this.accept,
     this.attachment,
@@ -36,6 +48,10 @@ class Workspace {
     this.stage,
     this.fallback,
     this.channels,
+    this.span,
+    this.route,
+    this.parcels,
+    this.seal,
   });
 
   /// Creates a [Workspace] from a JSON map.
@@ -58,6 +74,16 @@ class Workspace {
         channels: json['channels'] != null
             ? WorkspaceChannels.fromJson(json['channels'])
             : null,
+        span: json['span'] != null
+            ? Range.fromJson(json['span'] as Map<String, dynamic>)
+            : null,
+        route: json['route'] != null
+            ? Network.fromJson(json['route'] as Map<String, dynamic>)
+            : null,
+        parcels: json['parcels'] != null
+            ? ParcelList.fromJson(json['parcels'] as Map<String, dynamic>)
+            : null,
+        seal: json['seal'] != null ? ParcelSeal.fromJson(json['seal']) : null,
       );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for Workspace: $e', e);
@@ -85,6 +111,18 @@ class Workspace {
     if (channels != null) {
       json['channels'] = channels!.toJson();
     }
+    if (span != null) {
+      json['span'] = span!.toJson();
+    }
+    if (route != null) {
+      json['route'] = route!.toJson();
+    }
+    if (parcels != null) {
+      json['parcels'] = parcels!.toJson();
+    }
+    if (seal != null) {
+      json['seal'] = seal!.toJson();
+    }
     return json;
   }
 
@@ -100,6 +138,10 @@ class Workspace {
     Object? stage = copyUnset,
     Object? fallback = copyUnset,
     Object? channels = copyUnset,
+    Object? span = copyUnset,
+    Object? route = copyUnset,
+    Object? parcels = copyUnset,
+    Object? seal = copyUnset,
   }) {
     return Workspace(
       accept: copyField<String>(accept, this.accept),
@@ -108,6 +150,10 @@ class Workspace {
       stage: copyField<Environment>(stage, this.stage),
       fallback: copyField<ModelDefault>(fallback, this.fallback),
       channels: copyField<WorkspaceChannels>(channels, this.channels),
+      span: copyField<Range>(span, this.span),
+      route: copyField<Network>(route, this.route),
+      parcels: copyField<ParcelList>(parcels, this.parcels),
+      seal: copyField<ParcelSeal>(seal, this.seal),
     );
   }
 
@@ -124,7 +170,11 @@ class Workspace {
         worker == other.worker &&
         stage == other.stage &&
         fallback == other.fallback &&
-        channels == other.channels;
+        channels == other.channels &&
+        span == other.span &&
+        route == other.route &&
+        parcels == other.parcels &&
+        seal == other.seal;
   }
 
   /// hashCode emits Object.hashAll which accepts an arbitrary-length
@@ -133,8 +183,18 @@ class Workspace {
   /// and byte fields are hashed structurally via `DeepCollectionEquality.hash`
   /// so equal instances hash equally.
   @override
-  int get hashCode =>
-      Object.hashAll([accept, attachment, worker, stage, fallback, channels]);
+  int get hashCode => Object.hashAll([
+    accept,
+    attachment,
+    worker,
+    stage,
+    fallback,
+    channels,
+    span,
+    route,
+    parcels,
+    seal,
+  ]);
 
   /// Dumps every field; lists, maps
   /// and byte data render element-wise through Dart's own container output.
@@ -142,5 +202,5 @@ class Workspace {
   /// unchanged.
   @override
   String toString() =>
-      'Workspace(accept: $accept, attachment: $attachment, worker: $worker, stage: $stage, fallback: $fallback, channels: $channels)';
+      'Workspace(accept: $accept, attachment: $attachment, worker: $worker, stage: $stage, fallback: $fallback, channels: $channels, span: $span, route: $route, parcels: $parcels, seal: $seal)';
 }

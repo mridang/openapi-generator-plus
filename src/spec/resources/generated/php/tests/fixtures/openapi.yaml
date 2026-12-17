@@ -4278,6 +4278,72 @@ components:
                 type: string
                 enum: [email, sms]
             - type: boolean
+        span:
+          $ref: '#/components/schemas/Range'
+        route:
+          $ref: '#/components/schemas/Network'
+        parcels:
+          $ref: '#/components/schemas/ParcelList'
+        seal:
+          $ref: '#/components/schemas/ParcelSeal'
+    # Model names the Swift runtime and its test helper use for the standard library Range and the
+    # testcontainers Network (#454, #457).
+    Range:
+      type: object
+      properties:
+        min:
+          type: string
+        max:
+          type: string
+    Network:
+      type: object
+      properties:
+        name:
+          type: string
+    # An array of inline objects in a property of an allOf nested in an allOf; the items are named
+    # components of the owner and the property (#460).
+    ParcelList:
+      allOf:
+        - allOf:
+            - type: object
+              properties:
+                page_size:
+                  type: integer
+            - type: object
+              properties:
+                parcels:
+                  type: array
+                  items:
+                    allOf:
+                      - type: object
+                        properties:
+                          id:
+                            type: string
+                      - type: object
+                        properties:
+                          weight:
+                            type: integer
+    # A discriminator value that maps to a variant with no properties still decodes (#456).
+    ParcelSeal:
+      oneOf:
+        - $ref: '#/components/schemas/ParcelSealKeyed'
+        - $ref: '#/components/schemas/ParcelSealBare'
+      discriminator:
+        propertyName: kind
+        mapping:
+          keyed: '#/components/schemas/ParcelSealKeyed'
+          bare: '#/components/schemas/ParcelSealBare'
+    ParcelSealKeyed:
+      type: object
+      required: [kind, key]
+      properties:
+        kind:
+          type: string
+        key:
+          type: string
+    ParcelSealBare:
+      type: object
+      additionalProperties: false
     # A component whose key is the name of a type: a reference to it is the model. It comes after
     # File, which keeps its name.
     file:

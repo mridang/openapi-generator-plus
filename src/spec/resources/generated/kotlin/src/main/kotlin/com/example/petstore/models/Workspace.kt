@@ -49,4 +49,24 @@ data class Workspace(
      */
     @SerialName("channels")
     val channels: WorkspaceChannels? = null,
+    /**
+     * The `span` property.
+     */
+    @SerialName("span")
+    val span: Range? = null,
+    /**
+     * The `route` property.
+     */
+    @SerialName("route")
+    val route: Network? = null,
+    /**
+     * The `parcels` property.
+     */
+    @SerialName("parcels")
+    val parcels: ParcelList? = null,
+    /**
+     * The `seal` property.
+     */
+    @SerialName("seal")
+    val seal: ParcelSeal? = null,
 )

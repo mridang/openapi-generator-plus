@@ -47,6 +47,26 @@ public class Workspace {
   @Nullable
   public final WorkspaceChannels channels;
 
+  /** The {@code span} property. */
+  @JsonProperty("span")
+  @Nullable
+  public final Range span;
+
+  /** The {@code route} property. */
+  @JsonProperty("route")
+  @Nullable
+  public final Network route;
+
+  /** The {@code parcels} property. */
+  @JsonProperty("parcels")
+  @Nullable
+  public final ParcelList parcels;
+
+  /** The {@code seal} property. */
+  @JsonProperty("seal")
+  @Nullable
+  public final ParcelSeal seal;
+
   /** Creates an instance with every property at its default. */
   public Workspace() {
     this(new Builder());
@@ -63,6 +83,10 @@ public class Workspace {
     this.stage = builder.stage;
     this.fallback = builder.fallback;
     this.channels = builder.channels;
+    this.span = builder.span;
+    this.route = builder.route;
+    this.parcels = builder.parcels;
+    this.seal = builder.seal;
   }
 
   /**
@@ -88,6 +112,10 @@ public class Workspace {
     builder.stage = this.stage;
     builder.fallback = this.fallback;
     builder.channels = this.channels;
+    builder.span = this.span;
+    builder.route = this.route;
+    builder.parcels = this.parcels;
+    builder.seal = this.seal;
     return builder;
   }
 
@@ -106,6 +134,10 @@ public class Workspace {
     @Nullable private Environment stage;
     @Nullable private ModelDefault fallback;
     @Nullable private WorkspaceChannels channels;
+    @Nullable private Range span;
+    @Nullable private Network route;
+    @Nullable private ParcelList parcels;
+    @Nullable private ParcelSeal seal;
 
     private Builder() {}
 
@@ -181,6 +213,54 @@ public class Workspace {
       return this;
     }
 
+    /**
+     * Sets the "span" property.
+     *
+     * @param span the new value
+     * @return this builder
+     */
+    @JsonProperty("span")
+    public Builder span(@Nullable Range span) {
+      this.span = span;
+      return this;
+    }
+
+    /**
+     * Sets the "route" property.
+     *
+     * @param route the new value
+     * @return this builder
+     */
+    @JsonProperty("route")
+    public Builder route(@Nullable Network route) {
+      this.route = route;
+      return this;
+    }
+
+    /**
+     * Sets the "parcels" property.
+     *
+     * @param parcels the new value
+     * @return this builder
+     */
+    @JsonProperty("parcels")
+    public Builder parcels(@Nullable ParcelList parcels) {
+      this.parcels = parcels;
+      return this;
+    }
+
+    /**
+     * Sets the "seal" property.
+     *
+     * @param seal the new value
+     * @return this builder
+     */
+    @JsonProperty("seal")
+    public Builder seal(@Nullable ParcelSeal seal) {
+      this.seal = seal;
+      return this;
+    }
+
     /* A required nullable property accepts null but not silence, so it must have been set. */
     void requireNullableProperties() {}
 
@@ -214,12 +294,17 @@ public class Workspace {
         && java.util.Objects.equals(this.worker, other.worker)
         && java.util.Objects.equals(this.stage, other.stage)
         && java.util.Objects.equals(this.fallback, other.fallback)
-        && java.util.Objects.equals(this.channels, other.channels);
+        && java.util.Objects.equals(this.channels, other.channels)
+        && java.util.Objects.equals(this.span, other.span)
+        && java.util.Objects.equals(this.route, other.route)
+        && java.util.Objects.equals(this.parcels, other.parcels)
+        && java.util.Objects.equals(this.seal, other.seal);
   }
 
   @Override
   public int hashCode() {
-    return java.util.Objects.hash(accept, attachment, worker, stage, fallback, channels);
+    return java.util.Objects.hash(
+        accept, attachment, worker, stage, fallback, channels, span, route, parcels, seal);
   }
 
   @Override
@@ -232,6 +317,10 @@ public class Workspace {
     sb.append(", stage=").append(stage);
     sb.append(", fallback=").append(fallback);
     sb.append(", channels=").append(channels);
+    sb.append(", span=").append(span);
+    sb.append(", route=").append(route);
+    sb.append(", parcels=").append(parcels);
+    sb.append(", seal=").append(seal);
     sb.append("}");
     return sb.toString();
   }

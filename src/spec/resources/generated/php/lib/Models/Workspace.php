@@ -38,6 +38,18 @@ class Workspace implements \Ds\Hashable, \Stringable
     #[SerializedName('channels')]
     public readonly ?\PetstoreClient\Models\WorkspaceChannels $channels;
 
+    #[SerializedName('span')]
+    public readonly ?\PetstoreClient\Models\Range $span;
+
+    #[SerializedName('route')]
+    public readonly ?\PetstoreClient\Models\Network $route;
+
+    #[SerializedName('parcels')]
+    public readonly ?\PetstoreClient\Models\ParcelList $parcels;
+
+    #[SerializedName('seal')]
+    public readonly ?\PetstoreClient\Models\ParcelSeal $seal;
+
     /**
      */
     public function __construct(
@@ -47,6 +59,10 @@ class Workspace implements \Ds\Hashable, \Stringable
         ?\PetstoreClient\Models\Environment $stage = null,
         ?\PetstoreClient\Models\ModelDefault $fallback = null,
         ?\PetstoreClient\Models\WorkspaceChannels $channels = null,
+        ?\PetstoreClient\Models\Range $span = null,
+        ?\PetstoreClient\Models\Network $route = null,
+        ?\PetstoreClient\Models\ParcelList $parcels = null,
+        ?\PetstoreClient\Models\ParcelSeal $seal = null,
     ) {
         $this->accept = $accept;
         $this->attachment = $attachment;
@@ -54,6 +70,10 @@ class Workspace implements \Ds\Hashable, \Stringable
         $this->stage = $stage;
         $this->fallback = $fallback;
         $this->channels = $channels;
+        $this->span = $span;
+        $this->route = $route;
+        $this->parcels = $parcels;
+        $this->seal = $seal;
     }
 
     /**
@@ -68,6 +88,10 @@ class Workspace implements \Ds\Hashable, \Stringable
             stage: $this->stage,
             fallback: $this->fallback,
             channels: $this->channels,
+            span: $this->span,
+            route: $this->route,
+            parcels: $this->parcels,
+            seal: $this->seal,
         );
     }
 
@@ -83,6 +107,10 @@ class Workspace implements \Ds\Hashable, \Stringable
             stage: $this->stage,
             fallback: $this->fallback,
             channels: $this->channels,
+            span: $this->span,
+            route: $this->route,
+            parcels: $this->parcels,
+            seal: $this->seal,
         );
     }
 
@@ -98,6 +126,10 @@ class Workspace implements \Ds\Hashable, \Stringable
             stage: $this->stage,
             fallback: $this->fallback,
             channels: $this->channels,
+            span: $this->span,
+            route: $this->route,
+            parcels: $this->parcels,
+            seal: $this->seal,
         );
     }
 
@@ -113,6 +145,10 @@ class Workspace implements \Ds\Hashable, \Stringable
             stage: $stage,
             fallback: $this->fallback,
             channels: $this->channels,
+            span: $this->span,
+            route: $this->route,
+            parcels: $this->parcels,
+            seal: $this->seal,
         );
     }
 
@@ -128,6 +164,10 @@ class Workspace implements \Ds\Hashable, \Stringable
             stage: $this->stage,
             fallback: $fallback,
             channels: $this->channels,
+            span: $this->span,
+            route: $this->route,
+            parcels: $this->parcels,
+            seal: $this->seal,
         );
     }
 
@@ -143,6 +183,86 @@ class Workspace implements \Ds\Hashable, \Stringable
             stage: $this->stage,
             fallback: $this->fallback,
             channels: $channels,
+            span: $this->span,
+            route: $this->route,
+            parcels: $this->parcels,
+            seal: $this->seal,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with span replaced. This model is not changed.
+     */
+    public function withSpan(?\PetstoreClient\Models\Range $span): self
+    {
+        return new self(
+            accept: $this->accept,
+            attachment: $this->attachment,
+            worker: $this->worker,
+            stage: $this->stage,
+            fallback: $this->fallback,
+            channels: $this->channels,
+            span: $span,
+            route: $this->route,
+            parcels: $this->parcels,
+            seal: $this->seal,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with route replaced. This model is not changed.
+     */
+    public function withRoute(?\PetstoreClient\Models\Network $route): self
+    {
+        return new self(
+            accept: $this->accept,
+            attachment: $this->attachment,
+            worker: $this->worker,
+            stage: $this->stage,
+            fallback: $this->fallback,
+            channels: $this->channels,
+            span: $this->span,
+            route: $route,
+            parcels: $this->parcels,
+            seal: $this->seal,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with parcels replaced. This model is not changed.
+     */
+    public function withParcels(?\PetstoreClient\Models\ParcelList $parcels): self
+    {
+        return new self(
+            accept: $this->accept,
+            attachment: $this->attachment,
+            worker: $this->worker,
+            stage: $this->stage,
+            fallback: $this->fallback,
+            channels: $this->channels,
+            span: $this->span,
+            route: $this->route,
+            parcels: $parcels,
+            seal: $this->seal,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with seal replaced. This model is not changed.
+     */
+    public function withSeal(?\PetstoreClient\Models\ParcelSeal $seal): self
+    {
+        return new self(
+            accept: $this->accept,
+            attachment: $this->attachment,
+            worker: $this->worker,
+            stage: $this->stage,
+            fallback: $this->fallback,
+            channels: $this->channels,
+            span: $this->span,
+            route: $this->route,
+            parcels: $this->parcels,
+            seal: $seal,
         );
     }
 

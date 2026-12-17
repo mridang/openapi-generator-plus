@@ -20,7 +20,11 @@ defmodule PetstoreClient.Models.Workspace do
           worker: PetstoreClient.Models.Thread.t() | nil,
           stage: PetstoreClient.Models.Environment.t() | nil,
           fallback: PetstoreClient.Models.Default.t() | nil,
-          channels: PetstoreClient.Models.WorkspaceChannels.t() | nil
+          channels: PetstoreClient.Models.WorkspaceChannels.t() | nil,
+          span: PetstoreClient.Models.Range.t() | nil,
+          route: PetstoreClient.Models.Network.t() | nil,
+          parcels: PetstoreClient.Models.ParcelList.t() | nil,
+          seal: PetstoreClient.Models.ParcelSeal.t() | nil
         }
 
   defstruct [
@@ -29,7 +33,11 @@ defmodule PetstoreClient.Models.Workspace do
     :worker,
     :stage,
     :fallback,
-    :channels
+    :channels,
+    :span,
+    :route,
+    :parcels,
+    :seal
   ]
 
   @doc "Attribute mapping from Elixir field name to JSON key."
@@ -41,7 +49,11 @@ defmodule PetstoreClient.Models.Workspace do
       worker: "worker",
       stage: "stage",
       fallback: "fallback",
-      channels: "channels"
+      channels: "channels",
+      span: "span",
+      route: "route",
+      parcels: "parcels",
+      seal: "seal"
     }
   end
 
@@ -60,7 +72,11 @@ defmodule PetstoreClient.Models.Workspace do
       "worker",
       "stage",
       "fallback",
-      "channels"
+      "channels",
+      "span",
+      "route",
+      "parcels",
+      "seal"
     ]
   end
 
@@ -114,7 +130,11 @@ defmodule PetstoreClient.Models.Workspace do
       worker: "Thread",
       stage: "Environment",
       fallback: "Default",
-      channels: "WorkspaceChannels"
+      channels: "WorkspaceChannels",
+      span: "Range",
+      route: "Network",
+      parcels: "ParcelList",
+      seal: "ParcelSeal"
     }
   end
 end

@@ -87,6 +87,7 @@
         <type fullname="PetstoreClient.Models.Moments" preserve="all" />
         <type fullname="PetstoreClient.Models.NativeValues" preserve="all" />
         <type fullname="PetstoreClient.Models.NestedMapHolder" preserve="all" />
+        <type fullname="PetstoreClient.Models.Network" preserve="all" />
         <type fullname="PetstoreClient.Models.Note" preserve="all" />
         <type fullname="PetstoreClient.Models.NullableBalance" preserve="all" />
         <type fullname="PetstoreClient.Models.NullableContainers" preserve="all" />
@@ -94,6 +95,10 @@
         <type fullname="PetstoreClient.Models.Order" preserve="all" />
         <type fullname="PetstoreClient.Models.Packet" preserve="all" />
         <type fullname="PetstoreClient.Models.Parcel" preserve="all" />
+        <type fullname="PetstoreClient.Models.ParcelList" preserve="all" />
+        <type fullname="PetstoreClient.Models.ParcelListParcelsItem" preserve="all" />
+        <type fullname="PetstoreClient.Models.ParcelSeal" preserve="all" />
+        <type fullname="PetstoreClient.Models.ParcelSealKeyed" preserve="all" />
         <type fullname="PetstoreClient.Models.Pet" preserve="all" />
         <type fullname="PetstoreClient.Models.PetAfterPage" preserve="all" />
         <type fullname="PetstoreClient.Models.PetArchivePage" preserve="all" />
@@ -131,6 +136,7 @@
         <type fullname="PetstoreClient.Models.Priority" preserve="all" />
         <type fullname="PetstoreClient.Models.ProbeHealthProbeParameter" preserve="all" />
         <type fullname="PetstoreClient.Models.ProjectNotFound" preserve="all" />
+        <type fullname="PetstoreClient.Models.Range" preserve="all" />
         <type fullname="PetstoreClient.Models.Rank" preserve="all" />
         <type fullname="PetstoreClient.Models.Reading" preserve="all" />
         <type fullname="PetstoreClient.Models.ReadingInlineLevel" preserve="all" />

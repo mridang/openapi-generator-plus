@@ -12,11 +12,15 @@
 use super::Default;
 use super::Environment;
 use super::File;
+use super::Network;
+use super::ParcelList;
+use super::ParcelSeal;
+use super::Range;
 use super::Thread;
 use super::WorkspaceChannels;
 
 /// Workspace is a model class generated from the OpenAPI schema.
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
 pub struct Workspace {
     #[serde(rename = "accept", skip_serializing_if = "Option::is_none")]
     pub accept: Option<String>,
@@ -30,6 +34,14 @@ pub struct Workspace {
     pub fallback: Option<Default>,
     #[serde(rename = "channels", skip_serializing_if = "Option::is_none")]
     pub channels: Option<WorkspaceChannels>,
+    #[serde(rename = "span", skip_serializing_if = "Option::is_none")]
+    pub span: Option<Range>,
+    #[serde(rename = "route", skip_serializing_if = "Option::is_none")]
+    pub route: Option<Network>,
+    #[serde(rename = "parcels", skip_serializing_if = "Option::is_none")]
+    pub parcels: Option<ParcelList>,
+    #[serde(rename = "seal", skip_serializing_if = "Option::is_none")]
+    pub seal: Option<ParcelSeal>,
 }
 
 impl Workspace {
@@ -42,6 +54,10 @@ impl Workspace {
             stage: None,
             fallback: None,
             channels: None,
+            span: None,
+            route: None,
+            parcels: None,
+            seal: None,
         }
     }
 
@@ -90,6 +106,38 @@ impl Workspace {
     /// clone to keep the original.
     pub fn with_channels(mut self, channels: WorkspaceChannels) -> Self {
         self.channels = Some(channels);
+        self
+    }
+
+    /// Returns this value with `span` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_span(mut self, span: Range) -> Self {
+        self.span = Some(span);
+        self
+    }
+
+    /// Returns this value with `route` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_route(mut self, route: Network) -> Self {
+        self.route = Some(route);
+        self
+    }
+
+    /// Returns this value with `parcels` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_parcels(mut self, parcels: ParcelList) -> Self {
+        self.parcels = Some(parcels);
+        self
+    }
+
+    /// Returns this value with `seal` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_seal(mut self, seal: ParcelSeal) -> Self {
+        self.seal = Some(seal);
         self
     }
 }
