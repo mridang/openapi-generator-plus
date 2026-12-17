@@ -2,6 +2,7 @@ package io.github.mridang.codegen.generators.kotlin;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import io.github.mridang.codegen.generators.model.DecidedModel.Equality.Mode;
 import io.swagger.v3.oas.models.ExternalDocumentation;
 import java.util.HashMap;
 import java.util.List;
@@ -52,5 +53,28 @@ class KotlinModelViewsTest {
         assertEquals(List.of("c:a pet"), docs(true, true, false).get("ktDescribedDeprecatedDocs"));
         assertEquals(List.of(), docs(true, true, false).get("ktPlainDocs"));
         assertEquals(List.of(true), docs(true, false, false).get("ktBareDeprecatedDocs"));
+    }
+
+    @Test
+    void aPropertyIsComparedByTheModeOfItsTypeAndWhetherItMayBeNull() {
+        assertEquals("standard", KotlinModelViews.equalityKey(Mode.DEFAULT, true));
+        assertEquals("valueBased", KotlinModelViews.equalityKey(Mode.VALUE_BASED, false));
+        assertEquals("contentPresent", KotlinModelViews.equalityKey(Mode.CONTENT, true));
+        assertEquals("contentNullable", KotlinModelViews.equalityKey(Mode.CONTENT, false));
+        assertEquals("listContentPresent", KotlinModelViews.equalityKey(Mode.LIST_CONTENT, true));
+        assertEquals("mapContentNullable", KotlinModelViews.equalityKey(Mode.MAP_CONTENT, false));
+        assertEquals("numericPresent", KotlinModelViews.equalityKey(Mode.NUMERIC, true));
+        assertEquals("deepNullable", KotlinModelViews.equalityKey(Mode.DEEP, false));
+    }
+
+    @Test
+    void aPropertyIsHashedByTheModeOfItsTypeAndWhetherItMayBeNull() {
+        assertEquals("plainPresent", KotlinModelViews.hashKey(Mode.DEFAULT, true));
+        assertEquals("plainNullable", KotlinModelViews.hashKey(Mode.VALUE_BASED, false));
+        assertEquals("contentPresent", KotlinModelViews.hashKey(Mode.CONTENT, true));
+        assertEquals("listContentNullable", KotlinModelViews.hashKey(Mode.LIST_CONTENT, false));
+        assertEquals("mapContentPresent", KotlinModelViews.hashKey(Mode.MAP_CONTENT, true));
+        assertEquals("numericNullable", KotlinModelViews.hashKey(Mode.NUMERIC, false));
+        assertEquals("deepPresent", KotlinModelViews.hashKey(Mode.DEEP, true));
     }
 }

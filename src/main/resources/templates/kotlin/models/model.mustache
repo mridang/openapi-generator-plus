@@ -1121,7 +1121,7 @@ data class {{classname}}(
     if (other == null || this::class != other::class) return false
     other as {{classname}}
 {{#ktProperties}}
-{{{property.vendorExtensions.kotlinEquals}}}
+{{>models/property_equals}}
 {{/ktProperties}}
 {{#ktPlainAdditionals}}
     // The additionalProperties overflow bucket is a @Transient property in the
@@ -1143,7 +1143,7 @@ data class {{classname}}(
   override fun hashCode(): Int {
     var result = 0
 {{#ktProperties}}
-{{{property.vendorExtensions.kotlinHash}}}
+{{>models/property_hash}}
 {{/ktProperties}}
 {{#ktPlainAdditionals}}
     result = 31 * result + additionalProperties.hashCode()

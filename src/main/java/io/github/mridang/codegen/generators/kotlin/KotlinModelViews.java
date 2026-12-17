@@ -228,7 +228,57 @@ final class KotlinModelViews {
         row.put("ktNullDefaults", OptionalBlock.when(text == null && !field.required()));
         row.put("ktRedacted", OptionalBlock.when(field.redacted()));
         row.put("ktRendered", OptionalBlock.when(!field.redacted()));
+        final DecidedModel.Equality.Mode mode = field.equality().mode();
+        final boolean present = field.required() && !field.nullable();
+        row.put("ktEquality", Map.of(equalityKey(mode, present), List.of(true)));
+        row.put("ktHash", Map.of(hashKey(mode, present), List.of(true)));
         return row;
+    }
+
+    /**
+     * The block of the equals partial that compares a property.
+     *
+     * @param mode how the type of the property is compared
+     * @param present whether the property is required and cannot be null
+     * @return the name of the block
+     */
+    static String equalityKey(DecidedModel.Equality.Mode mode, boolean present) {
+        switch (mode) {
+            case DEFAULT:
+                return "standard";
+            case VALUE_BASED:
+                return "valueBased";
+            default:
+                return stem(mode) + (present ? "Present" : "Nullable");
+        }
+    }
+
+    /**
+     * The block of the hash partial that folds a property in.
+     *
+     * @param mode how the type of the property is compared
+     * @param present whether the property is required and cannot be null
+     * @return the name of the block
+     */
+    static String hashKey(DecidedModel.Equality.Mode mode, boolean present) {
+        return stem(mode) + (present ? "Present" : "Nullable");
+    }
+
+    private static String stem(DecidedModel.Equality.Mode mode) {
+        switch (mode) {
+            case CONTENT:
+                return "content";
+            case LIST_CONTENT:
+                return "listContent";
+            case MAP_CONTENT:
+                return "mapContent";
+            case NUMERIC:
+                return "numeric";
+            case DEEP:
+                return "deep";
+            default:
+                return "plain";
+        }
     }
 
     /**
