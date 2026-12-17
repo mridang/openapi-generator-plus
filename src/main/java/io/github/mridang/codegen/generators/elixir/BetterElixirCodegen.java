@@ -10,6 +10,8 @@ import io.github.mridang.codegen.generators.files.FileCondition;
 import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import io.github.mridang.codegen.generators.operation.DecidedOperation;
+import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.github.mridang.codegen.generators.operation.DecidedOptions;
 import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
 import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
@@ -88,10 +90,107 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                 for (final CodegenOperation op : ops) {
                     printStreamReturn(op, moduleName, decidedOperation(op).stream());
                     spellParameterValues(op);
+                    op.vendorExtensions.put("elixirText", operationText(op, decidedOperation(op)));
                 }
             }
         }
         return processed;
+    }
+
+    /**
+     * The texts of an operation's module functions that depend on its arguments, decided here so
+     * that the API template only prints them.
+     */
+    private Map<String, String> operationText(CodegenOperation op, DecidedOperation decided) {
+        final Object ops = op.vendorExtensions.get("op");
+        final Map<?, ?> decorators = ops instanceof Map ? (Map<?, ?>) ops : Map.of();
+        final Object view = op.vendorExtensions.get("decided");
+        final boolean optionsRequired = view instanceof DecidedOperationView
+                && Boolean.TRUE.equals(((DecidedOperationView) view).opOptionsParamRequired());
+        final boolean hasOptionsParams = view instanceof DecidedOperationView
+                && Boolean.TRUE.equals(((DecidedOperationView) view).opHasOptionsParam());
+        final Object pagination = decorators.get("pagination");
+        final Object cursor = pagination instanceof Map ? ((Map<?, ?>) pagination).get("requestParamName") : null;
+        final List<SignatureArgument> arguments = new ArrayList<>();
+        for (final DecidedOperation.Argument argument : decided.arguments()) {
+            arguments.add(new SignatureArgument(argument.role(), String.valueOf(argument.name()),
+                    argument.type() == null ? "" : argument.type().text(), argument.optional()));
+        }
+        return argumentText(arguments, moduleName, String.valueOf(decorators.get("optionsClassName")),
+                optionsRequired, hasOptionsParams, cursor == null ? "" : cursor.toString());
+    }
+
+    /** One argument of an operation's functions: its role, name, printed type and optionality. */
+    static final class SignatureArgument {
+        private final DecidedOperation.Argument.Role role;
+        private final String name;
+        private final String type;
+        private final boolean optional;
+
+        SignatureArgument(DecidedOperation.Argument.Role role, String name, String type, boolean optional) {
+            this.role = role;
+            this.name = name;
+            this.type = type;
+            this.optional = optional;
+        }
+    }
+
+    /**
+     * The argument lists of an operation's functions, without the server argument, each entry led by
+     * a comma, and the lines that exist only when the operation takes an Options struct.
+     *
+     * @param arguments the decided signature arguments
+     * @param moduleName the root module of the SDK
+     * @param optionsClass the name of the operation's Options module
+     * @param optionsRequired whether the Options struct must be passed
+     * @param hasOptionsParams whether the Options struct carries operation parameters
+     * @param cursorParam the Options field a paginator sets for each page
+     * @return the texts by name
+     */
+    static Map<String, String> argumentText(List<SignatureArgument> arguments, String moduleName,
+            String optionsClass, boolean optionsRequired, boolean hasOptionsParams, String cursorParam) {
+        final StringBuilder types = new StringBuilder();
+        final StringBuilder params = new StringBuilder();
+        final StringBuilder names = new StringBuilder();
+        final StringBuilder cursor = new StringBuilder();
+        final StringBuilder page = new StringBuilder();
+        String optionsDoc = "";
+        String pageOptions = "";
+        final String options = moduleName + ".Api.Options." + optionsClass;
+        for (final SignatureArgument argument : arguments) {
+            if (argument.role == DecidedOperation.Argument.Role.SERVER) {
+                continue;
+            }
+            final String name = argument.name;
+            final String type = toModuleTypespec(argument.type, moduleName);
+            names.append(", ").append(name);
+            switch (argument.role) {
+                case OPTIONS:
+                    types.append(", ").append(options).append(optionsRequired ? ".t()" : ".t() | nil");
+                    params.append(", ").append(name).append(optionsRequired ? "" : " \\\\ nil");
+                    cursor.append(", %{page_options | ").append(cursorParam).append(": cursor}");
+                    page.append(", page_options");
+                    optionsDoc = "\n    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`)"
+                            + (hasOptionsParams ? ", the optional parameters (query, header, form, cookie)" : "")
+                            + ".\n  ";
+                    pageOptions = "\n    page_options = " + name
+                            + (optionsRequired ? "" : " || %" + options + "{}") + "\n";
+                    continue;
+                case BODY:
+                    types.append(", ").append(type).append(argument.optional ? " | nil" : "");
+                    params.append(", ").append(name).append(argument.optional ? " \\\\ nil" : "");
+                    break;
+                default:
+                    types.append(", ").append(type);
+                    params.append(", ").append(name);
+                    break;
+            }
+            cursor.append(", ").append(name);
+            page.append(", ").append(name);
+        }
+        return Map.of("argTypes", types.toString(), "argParams", params.toString(), "argNames", names.toString(),
+                "argCursor", cursor.toString(), "argPage", page.toString(), "optionsDoc", optionsDoc,
+                "pageOptions", pageOptions);
     }
 
     private void spellParameterValues(CodegenOperation op) {

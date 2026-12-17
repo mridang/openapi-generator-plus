@@ -441,4 +441,34 @@ class BetterElixirCodegenTest {
         org.junit.jupiter.api.Assertions.assertEquals(
                 "Sdk.ObjectSerializer.encode_base64_param(id)", BetterElixirCodegen.encodedValue(param, "Sdk", "id"));
     }
+
+    @org.junit.jupiter.api.Test
+    void theArgumentListsOfAnOperationCarryDefaultsAndTheOptionsStruct() {
+        final var role = io.github.mridang.codegen.generators.operation.DecidedOperation.Argument.Role.PATH;
+        final var args = List.of(
+                new BetterElixirCodegen.SignatureArgument(role, "id", "Pet", false),
+                new BetterElixirCodegen.SignatureArgument(
+                        io.github.mridang.codegen.generators.operation.DecidedOperation.Argument.Role.BODY, "body", "Tag", true),
+                new BetterElixirCodegen.SignatureArgument(
+                        io.github.mridang.codegen.generators.operation.DecidedOperation.Argument.Role.SERVER, "server", "S", true),
+                new BetterElixirCodegen.SignatureArgument(
+                        io.github.mridang.codegen.generators.operation.DecidedOperation.Argument.Role.OPTIONS, "options", "O", true));
+        final Map<String, String> optional = BetterElixirCodegen.argumentText(args, "Sdk", "GetOptions", false, false, "after");
+        assertEquals(", Sdk.Models.Pet.t(), Sdk.Models.Tag.t() | nil, Sdk.Api.Options.GetOptions.t() | nil", optional.get("argTypes"));
+        assertEquals(", id, body \\\\ nil, options \\\\ nil", optional.get("argParams"));
+        assertEquals(", id, body, options", optional.get("argNames"));
+        assertEquals(", id, body, %{page_options | after: cursor}", optional.get("argCursor"));
+        assertEquals(", id, body, page_options", optional.get("argPage"));
+        assertEquals("\n    page_options = options || %Sdk.Api.Options.GetOptions{}\n", optional.get("pageOptions"));
+        assertEquals("\n    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).\n  ",
+                optional.get("optionsDoc"));
+        final Map<String, String> required = BetterElixirCodegen.argumentText(args, "Sdk", "GetOptions", true, true, "after");
+        assertThat(required.get("argTypes")).endsWith(", Sdk.Api.Options.GetOptions.t()");
+        assertThat(required.get("argParams")).endsWith(", options");
+        assertEquals("\n    page_options = options\n", required.get("pageOptions"));
+        assertThat(required.get("optionsDoc")).contains(", the optional parameters (query, header, form, cookie).");
+        final Map<String, String> none = BetterElixirCodegen.argumentText(args.subList(0, 1), "Sdk", "GetOptions", false, false, "");
+        assertEquals("", none.get("optionsDoc"));
+        assertEquals("", none.get("pageOptions"));
+    }
 }

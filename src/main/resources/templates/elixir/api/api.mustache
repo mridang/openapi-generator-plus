@@ -84,26 +84,26 @@ defmodule {{moduleName}}.Api.{{classname}}Behaviour do
 {{#operation}}
 {{^vendorExtensions.decided.opStreamOnly}}
 
-  @callback {{operationId}}({{moduleName}}.Api.{{classname}}.t(){{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decidedSlot.slotPath}}{{{decidedSlot.slotSignatureType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{{decidedSlot.slotSignatureType}}}{{#nullable}} | nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.decided.opOptionsParamRequired}} | nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, keyword()) ::
+  @callback {{operationId}}({{moduleName}}.Api.{{classname}}.t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) ::
           {:ok, {{{vendorExtensions.decided.opReturnSignatureType}}}{{^vendorExtensions.decided.opReturns}}nil{{/vendorExtensions.decided.opReturns}}} | {:error, Exception.t()}
 
-  @callback {{operationId}}!({{moduleName}}.Api.{{classname}}.t(){{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decidedSlot.slotPath}}{{{decidedSlot.slotSignatureType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{{decidedSlot.slotSignatureType}}}{{#nullable}} | nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.decided.opOptionsParamRequired}} | nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, keyword()) ::
+  @callback {{operationId}}!({{moduleName}}.Api.{{classname}}.t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) ::
           {{{vendorExtensions.decided.opReturnSignatureType}}}{{^vendorExtensions.decided.opReturns}}nil{{/vendorExtensions.decided.opReturns}}
 
-  @callback {{operationId}}_with_http_info({{moduleName}}.Api.{{classname}}.t(){{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decidedSlot.slotPath}}{{{decidedSlot.slotSignatureType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{{decidedSlot.slotSignatureType}}}{{#nullable}} | nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.decided.opOptionsParamRequired}} | nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, keyword()) ::
+  @callback {{operationId}}_with_http_info({{moduleName}}.Api.{{classname}}.t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) ::
           {:ok, {{moduleName}}.ApiResult.t()} | {:error, Exception.t()}
 {{#vendorExtensions.decided.opHasPagesMethod}}
 
-  @callback {{vendorExtensions.op.pagesMethodName}}({{moduleName}}.Api.{{classname}}.t(){{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decidedSlot.slotPath}}{{{decidedSlot.slotSignatureType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{{decidedSlot.slotSignatureType}}}{{#nullable}} | nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.decided.opOptionsParamRequired}} | nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, keyword()) ::
+  @callback {{vendorExtensions.op.pagesMethodName}}({{moduleName}}.Api.{{classname}}.t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) ::
           {{moduleName}}.Paginator.t()
 {{/vendorExtensions.decided.opHasPagesMethod}}
 {{/vendorExtensions.decided.opStreamOnly}}
 {{#vendorExtensions.decided.opStreamOnly}}
 
-  @callback {{operationId}}_stream({{moduleName}}.Api.{{classname}}.t(){{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decidedSlot.slotPath}}{{{decidedSlot.slotSignatureType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{{decidedSlot.slotSignatureType}}}{{#nullable}} | nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.decided.opOptionsParamRequired}} | nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, keyword()) ::
+  @callback {{operationId}}_stream({{moduleName}}.Api.{{classname}}.t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) ::
           {:ok, {{{returnType}}}} | {:error, Exception.t()}
 
-  @callback {{operationId}}_stream!({{moduleName}}.Api.{{classname}}.t(){{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decidedSlot.slotPath}}{{{decidedSlot.slotSignatureType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{{decidedSlot.slotSignatureType}}}{{#nullable}} | nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.decided.opOptionsParamRequired}} | nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, keyword()) ::
+  @callback {{operationId}}_stream!({{moduleName}}.Api.{{classname}}.t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) ::
           {{{returnType}}}
 {{/vendorExtensions.decided.opStreamOnly}}
 {{/operation}}
@@ -207,9 +207,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
       {{{decidedDoc.docValue}}}
   {{/vendorExtensions.decided.namedExamples}}
   {{/vendorExtensions.decided.opBodyParameter}}
-  {{#vendorExtensions.decided.opSignatureArgsNoServer}}{{#decidedSlot.slotOptions}}
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`){{#vendorExtensions.decided.opHasOptionsParam}}, the optional parameters (query, header, form, cookie){{/vendorExtensions.decided.opHasOptionsParam}}.
-  {{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}
+  {{{vendorExtensions.elixirText.optionsDoc}}}
     * `opts` - Keyword list.{{#servers}}{{#-first}} Supports `:server` (per-call server override).{{/-first}}{{/servers}}{{#vendorExtensions.decided.opHasMultipleConsumes}} Supports `:content_type` (select the request content-type among the declared types {{#consumes}}`{{mediaType}}`{{^-last}}, {{/-last}}{{/consumes}}; defaults to `{{vendorExtensions.op.effectiveConsumes}}`).{{/vendorExtensions.decided.opHasMultipleConsumes}}
 
   `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `{{moduleName}}.CancellationToken`: cancelling it cancels this call, which returns `{:error, %{{moduleName}}.Errors.CancelledException{}}`.
@@ -261,11 +259,11 @@ defmodule {{moduleName}}.Api.{{classname}} do
   {{#vendorExtensions.decided.opDeprecated}}
   @deprecated "This operation is deprecated."
   {{/vendorExtensions.decided.opDeprecated}}
-  @spec {{operationId}}(t(){{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decidedSlot.slotPath}}{{{decidedSlot.slotSignatureType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{{decidedSlot.slotSignatureType}}}{{#nullable}} | nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.decided.opOptionsParamRequired}} | nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, keyword()) ::
+  @spec {{operationId}}(t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) ::
           {:ok, {{{vendorExtensions.decided.opReturnSignatureType}}}{{^vendorExtensions.decided.opReturns}}nil{{/vendorExtensions.decided.opReturns}}} | {:error, Exception.t()}
   @impl true
-  def {{operationId}}(%__MODULE__{} = api{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{#decidedSlot.slotBody}}{{#nullable}} \\ nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}} \\ nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, opts \\ []) do
-    case {{operationId}}_with_http_info(api{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, opts) do
+  def {{operationId}}(%__MODULE__{} = api{{{vendorExtensions.elixirText.argParams}}}, opts \\ []) do
+    case {{operationId}}_with_http_info(api{{{vendorExtensions.elixirText.argNames}}}, opts) do
 {{#vendorExtensions.decided.opReturns}}
       # convenience-empty-body-handling: a body-returning operation that
       # comes back with no decodable body surfaces a typed ApiException rather
@@ -296,11 +294,11 @@ defmodule {{moduleName}}.Api.{{classname}} do
   {{#vendorExtensions.decided.opDeprecated}}
   @deprecated "This operation is deprecated."
   {{/vendorExtensions.decided.opDeprecated}}
-  @spec {{operationId}}!(t(){{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decidedSlot.slotPath}}{{{decidedSlot.slotSignatureType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{{decidedSlot.slotSignatureType}}}{{#nullable}} | nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.decided.opOptionsParamRequired}} | nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, keyword()) ::
+  @spec {{operationId}}!(t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) ::
           {{{vendorExtensions.decided.opReturnSignatureType}}}{{^vendorExtensions.decided.opReturns}}nil{{/vendorExtensions.decided.opReturns}}
   @impl true
-  def {{operationId}}!(%__MODULE__{} = api{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{#decidedSlot.slotBody}}{{#nullable}} \\ nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}} \\ nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, opts \\ []) do
-    case {{operationId}}(api{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, opts) do
+  def {{operationId}}!(%__MODULE__{} = api{{{vendorExtensions.elixirText.argParams}}}, opts \\ []) do
+    case {{operationId}}(api{{{vendorExtensions.elixirText.argNames}}}, opts) do
       {:ok, data} -> data
       {:error, error} -> raise error
     end
@@ -312,21 +310,21 @@ defmodule {{moduleName}}.Api.{{classname}} do
   {{#vendorExtensions.decided.opDeprecated}}
   @deprecated "This operation is deprecated."
   {{/vendorExtensions.decided.opDeprecated}}
-  @spec {{operationId}}_with_http_info(t(){{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decidedSlot.slotPath}}{{{decidedSlot.slotSignatureType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{{decidedSlot.slotSignatureType}}}{{#nullable}} | nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.decided.opOptionsParamRequired}} | nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, keyword()) ::
+  @spec {{operationId}}_with_http_info(t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) ::
           {:ok, {{moduleName}}.ApiResult.t()} | {:error, Exception.t()}
   @impl true
-  def {{operationId}}_with_http_info(%__MODULE__{} = api{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{#decidedSlot.slotBody}}{{#nullable}} \\ nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}} \\ nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, opts \\ []) do
+  def {{operationId}}_with_http_info(%__MODULE__{} = api{{{vendorExtensions.elixirText.argParams}}}, opts \\ []) do
 {{#vendorExtensions.decided.pagingUrlPaged}}
-    {{operationId}}_page(api{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, opts, nil)
+    {{operationId}}_page(api{{{vendorExtensions.elixirText.argNames}}}, opts, nil)
   end
 
   # One page of the list: the first when `page_url` is nil, else the URL the Link header or the body named.
-  defp {{operationId}}_page(%__MODULE__{} = api{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, opts, page_url) do
+  defp {{operationId}}_page(%__MODULE__{} = api{{{vendorExtensions.elixirText.argNames}}}, opts, page_url) do
 {{/vendorExtensions.decided.pagingUrlPaged}}
 {{/vendorExtensions.decided.opStreamOnly}}
 {{#vendorExtensions.decided.opStreamOnly}}
 
-  defp {{operationId}}_open(%__MODULE__{} = api{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{#decidedSlot.slotBody}}{{#nullable}}{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}}{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, opts) do
+  defp {{operationId}}_open(%__MODULE__{} = api{{{vendorExtensions.elixirText.argNames}}}, opts) do
 {{/vendorExtensions.decided.opStreamOnly}}
     # `opts` carries only the keys this operation reads: the per-call settings
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:cancellation_token`, `:server` when it declares
@@ -743,21 +741,15 @@ defmodule {{moduleName}}.Api.{{classname}} do
   {{#vendorExtensions.decided.opDeprecated}}
   @deprecated "This operation is deprecated."
   {{/vendorExtensions.decided.opDeprecated}}
-  @spec {{vendorExtensions.op.pagesMethodName}}(t(){{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decidedSlot.slotPath}}{{{decidedSlot.slotSignatureType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{{decidedSlot.slotSignatureType}}}{{#nullable}} | nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.decided.opOptionsParamRequired}} | nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, keyword()) ::
+  @spec {{vendorExtensions.op.pagesMethodName}}(t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) ::
           {{moduleName}}.Paginator.t()
   @impl true
-  def {{vendorExtensions.op.pagesMethodName}}(%__MODULE__{} = api{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{#decidedSlot.slotBody}}{{#nullable}} \\ nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}} \\ nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, opts \\ []) do
-{{#vendorExtensions.decided.opSignatureArgsNoServer}}
-{{#decidedSlot.slotOptions}}
-    page_options = {{#vendorExtensions.decided.opOptionsParamRequired}}{{paramName}}{{/vendorExtensions.decided.opOptionsParamRequired}}{{^vendorExtensions.decided.opOptionsParamRequired}}{{paramName}} || %{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}{}{{/vendorExtensions.decided.opOptionsParamRequired}}
-
-{{/decidedSlot.slotOptions}}
-{{/vendorExtensions.decided.opSignatureArgsNoServer}}
+  def {{vendorExtensions.op.pagesMethodName}}(%__MODULE__{} = api{{{vendorExtensions.elixirText.argParams}}}, opts \\ []) do{{{vendorExtensions.elixirText.pageOptions}}}
 {{#vendorExtensions.decided.pagingToken}}
     {{moduleName}}.Paginator.of_cursor(
       page_options.{{vendorExtensions.op.pagination.requestParamName}},
       fn cursor ->
-        {{operationId}}_with_http_info(api{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decidedSlot.slotOptions}}%{page_options | {{vendorExtensions.op.pagination.requestParamName}}: cursor}{{/decidedSlot.slotOptions}}{{^decidedSlot.slotOptions}}{{paramName}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, opts)
+        {{operationId}}_with_http_info(api{{{vendorExtensions.elixirText.argCursor}}}, opts)
       end,
       fn page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} end,
       fn page -> page.{{vendorExtensions.op.pagination.responsePropertyName}} end,
@@ -768,7 +760,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
     {{moduleName}}.Paginator.of_id(
       page_options.{{vendorExtensions.op.pagination.requestParamName}},
       fn cursor ->
-        {{operationId}}_with_http_info(api{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decidedSlot.slotOptions}}%{page_options | {{vendorExtensions.op.pagination.requestParamName}}: cursor}{{/decidedSlot.slotOptions}}{{^decidedSlot.slotOptions}}{{paramName}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, opts)
+        {{operationId}}_with_http_info(api{{{vendorExtensions.elixirText.argCursor}}}, opts)
       end,
       fn page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} end,
       fn page -> page.{{vendorExtensions.op.pagination.responsePropertyName}} end,
@@ -780,7 +772,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
     {{moduleName}}.Paginator.of_offset(
       page_options.{{vendorExtensions.op.pagination.requestParamName}},
       fn cursor ->
-        {{operationId}}_with_http_info(api{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decidedSlot.slotOptions}}%{page_options | {{vendorExtensions.op.pagination.requestParamName}}: cursor}{{/decidedSlot.slotOptions}}{{^decidedSlot.slotOptions}}{{paramName}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, opts)
+        {{operationId}}_with_http_info(api{{{vendorExtensions.elixirText.argCursor}}}, opts)
       end,
       fn page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} end,
       {{#vendorExtensions.decided.pagingHasHasMore}}fn page -> page.{{vendorExtensions.op.pagination.hasMorePropertyName}} end{{/vendorExtensions.decided.pagingHasHasMore}}{{^vendorExtensions.decided.pagingHasHasMore}}nil{{/vendorExtensions.decided.pagingHasHasMore}},
@@ -791,7 +783,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
     {{moduleName}}.Paginator.of_page(
       page_options.{{vendorExtensions.op.pagination.requestParamName}},
       fn cursor ->
-        {{operationId}}_with_http_info(api{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decidedSlot.slotOptions}}%{page_options | {{vendorExtensions.op.pagination.requestParamName}}: cursor}{{/decidedSlot.slotOptions}}{{^decidedSlot.slotOptions}}{{paramName}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, opts)
+        {{operationId}}_with_http_info(api{{{vendorExtensions.elixirText.argCursor}}}, opts)
       end,
       fn page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} end,
       {{#vendorExtensions.decided.pagingHasHasMore}}fn page -> page.{{vendorExtensions.op.pagination.hasMorePropertyName}} end{{/vendorExtensions.decided.pagingHasHasMore}}{{^vendorExtensions.decided.pagingHasHasMore}}nil{{/vendorExtensions.decided.pagingHasHasMore}},
@@ -801,7 +793,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
 {{#vendorExtensions.decided.pagingLink}}
     {{moduleName}}.Paginator.of_link(
       api.config.base_url,
-      fn page_url -> {{operationId}}_page(api{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decidedSlot.slotOptions}}page_options{{/decidedSlot.slotOptions}}{{^decidedSlot.slotOptions}}{{paramName}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, opts, page_url) end,
+      fn page_url -> {{operationId}}_page(api{{{vendorExtensions.elixirText.argPage}}}, opts, page_url) end,
 {{#vendorExtensions.decided.pagingItemsFromBody}}
       fn page -> page end,
 {{/vendorExtensions.decided.pagingItemsFromBody}}
@@ -814,7 +806,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
 {{#vendorExtensions.decided.pagingBody}}
     {{moduleName}}.Paginator.of_next_url(
       api.config.base_url,
-      fn page_url -> {{operationId}}_page(api{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decidedSlot.slotOptions}}page_options{{/decidedSlot.slotOptions}}{{^decidedSlot.slotOptions}}{{paramName}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, opts, page_url) end,
+      fn page_url -> {{operationId}}_page(api{{{vendorExtensions.elixirText.argPage}}}, opts, page_url) end,
       fn page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} end,
       fn page -> page.{{vendorExtensions.op.pagination.nextUrlPropertyName}} end,
       "{{#lambda.elixirString}}{{{path}}}{{/lambda.elixirString}}"
@@ -852,9 +844,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
   {{#vendorExtensions.decided.opBodyParameter}}
     * `{{paramName}}` - {{{dataType}}}{{#description}} - {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}{{/description}}
   {{/vendorExtensions.decided.opBodyParameter}}
-  {{#vendorExtensions.decided.opSignatureArgsNoServer}}{{#decidedSlot.slotOptions}}
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`){{#vendorExtensions.decided.opHasOptionsParam}}, the optional parameters (query, header, form, cookie){{/vendorExtensions.decided.opHasOptionsParam}}.
-  {{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}
+  {{{vendorExtensions.elixirText.optionsDoc}}}
     * `opts` - Keyword list. The per-call settings `:timeout`, `:headers`, `:max_retries`, `:raw_query` and `:cancellation_token`, and the stream settings `:idle_timeout`{{#vendorExtensions.decided.opStreamsSse}}, `:max_reconnects`, `:reconnect_delay`, `:last_event_id`{{/vendorExtensions.decided.opStreamsSse}}, `:max_event_bytes`.{{#servers}}{{#-first}} Supports `:server` (per-call server override).{{/-first}}{{/servers}}{{#vendorExtensions.decided.opHasMultipleConsumes}} Supports `:content_type`.{{/vendorExtensions.decided.opHasMultipleConsumes}}
 {{#vendorExtensions.decided.opHasOperationExamples}}
 
@@ -886,16 +876,16 @@ defmodule {{moduleName}}.Api.{{classname}} do
   {{#vendorExtensions.decided.opDeprecated}}
   @deprecated "This operation is deprecated."
   {{/vendorExtensions.decided.opDeprecated}}
-  @spec {{operationId}}_stream(t(){{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decidedSlot.slotPath}}{{{decidedSlot.slotSignatureType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{{decidedSlot.slotSignatureType}}}{{#nullable}} | nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.decided.opOptionsParamRequired}} | nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, keyword()) ::
+  @spec {{operationId}}_stream(t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) ::
           {:ok, {{{returnType}}}} | {:error, Exception.t()}
   @impl true
-  def {{operationId}}_stream(%__MODULE__{} = api{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{#decidedSlot.slotBody}}{{#nullable}} \\ nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}} \\ nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, opts \\ []) do
+  def {{operationId}}_stream(%__MODULE__{} = api{{{vendorExtensions.elixirText.argParams}}}, opts \\ []) do
     _ =
       Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token, :idle_timeout, :max_event_bytes{{#vendorExtensions.decided.opStreamsSse}}, :max_reconnects, :reconnect_delay, :last_event_id{{/vendorExtensions.decided.opStreamsSse}}{{#servers}}{{#-first}}, :server{{/-first}}{{/servers}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, :content_type{{/vendorExtensions.decided.opHasMultipleConsumes}}])
 
 {{#vendorExtensions.decided.opStreamsSse}}
     {{moduleName}}.SseStream.open(
-      fn request_opts -> {{operationId}}_open(api{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, request_opts) end,
+      fn request_opts -> {{operationId}}_open(api{{{vendorExtensions.elixirText.argNames}}}, request_opts) end,
       opts,
       decoder: {{#vendorExtensions.decided.opStreamTyped}}fn data -> {{moduleName}}.ObjectSerializer.deserialize(data, "{{{vendorExtensions.op.streamItem}}}") end{{/vendorExtensions.decided.opStreamTyped}}{{^vendorExtensions.decided.opStreamTyped}}nil{{/vendorExtensions.decided.opStreamTyped}},
       terminator: {{#hasSseTerminator}}"{{{sseTerminator}}}"{{/hasSseTerminator}}{{^hasSseTerminator}}nil{{/hasSseTerminator}},
@@ -906,7 +896,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
 {{/vendorExtensions.decided.opStreamsSse}}
 {{#vendorExtensions.decided.opStreamsJsonLines}}
     {{moduleName}}.JsonLinesStream.open(
-      fn request_opts -> {{operationId}}_open(api{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, request_opts) end,
+      fn request_opts -> {{operationId}}_open(api{{{vendorExtensions.elixirText.argNames}}}, request_opts) end,
       opts,
       decoder: {{#vendorExtensions.decided.opStreamTyped}}fn line -> {{moduleName}}.ObjectSerializer.deserialize(line, "{{{vendorExtensions.op.streamItem}}}") end{{/vendorExtensions.decided.opStreamTyped}}{{^vendorExtensions.decided.opStreamTyped}}nil{{/vendorExtensions.decided.opStreamTyped}}{{#vendorExtensions.decided.opStreamRecordSeparated}},
       record_separated: true{{/vendorExtensions.decided.opStreamRecordSeparated}}
@@ -920,11 +910,11 @@ defmodule {{moduleName}}.Api.{{classname}} do
   {{#vendorExtensions.decided.opDeprecated}}
   @deprecated "This operation is deprecated."
   {{/vendorExtensions.decided.opDeprecated}}
-  @spec {{operationId}}_stream!(t(){{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decidedSlot.slotPath}}{{{decidedSlot.slotSignatureType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{{decidedSlot.slotSignatureType}}}{{#nullable}} | nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.decided.opOptionsParamRequired}} | nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, keyword()) ::
+  @spec {{operationId}}_stream!(t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) ::
           {{{returnType}}}
   @impl true
-  def {{operationId}}_stream!(%__MODULE__{} = api{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{#decidedSlot.slotBody}}{{#nullable}} \\ nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}} \\ nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, opts \\ []) do
-    case {{operationId}}_stream(api{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, opts) do
+  def {{operationId}}_stream!(%__MODULE__{} = api{{{vendorExtensions.elixirText.argParams}}}, opts \\ []) do
+    case {{operationId}}_stream(api{{{vendorExtensions.elixirText.argNames}}}, opts) do
       {:ok, stream} -> stream
       {:error, error} -> raise error
     end
