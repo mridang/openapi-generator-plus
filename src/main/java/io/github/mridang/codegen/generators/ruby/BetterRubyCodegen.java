@@ -38,6 +38,7 @@ import javax.annotation.Nullable;
 import org.openapitools.codegen.CliOption;
 import org.openapitools.codegen.CodegenConstants;
 import io.github.mridang.codegen.generators.operation.DecidedStream;
+import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
 import org.openapitools.codegen.GeneratorLanguage;
@@ -770,6 +771,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                 op.vendorExtensions.put("hasMultipleConsumes", true);
             }
             spellSignatureTypes(op);
+            spellParameters(op);
         }
         return objs;
     }
@@ -854,6 +856,99 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                     + "] per-call options: the optional timeout, headers and max_retries"
                     + (optionParameters ? ", plus the query, header, form and cookie parameters" : ""));
         }
+    }
+
+    /** Puts the Ruby expressions that write each parameter of the operation into the request beside it. */
+    private void spellParameters(final CodegenOperation op) {
+        final String module = "::" + additionalProperties.get("moduleName") + "::";
+        for (final List<CodegenParameter> parameters : List.of(
+                op.pathParams, op.queryParams, op.headerParams, op.formParams, op.cookieParams)) {
+            for (final CodegenParameter parameter : parameters) {
+                parameter.vendorExtensions.put("ruby", parameterTexts(parameter, module));
+            }
+        }
+    }
+
+    /**
+     * How one parameter is written into a request, by where the text is printed.
+     *
+     * @param parameter the parameter, with its decided view attached
+     * @param module the qualifier of the SDK's own classes, as {@code ::Module::}
+     * @return the texts, by name
+     */
+    static Map<String, String> parameterTexts(final CodegenParameter parameter, final String module) {
+        final DecidedParameter decided = (DecidedParameter) Objects.requireNonNull(
+                parameter.vendorExtensions.get("decided"));
+        final String name = parameter.paramName;
+        final String serializer = module + "ValueSerializer.";
+        final Object wire = parameter.vendorExtensions.get("wireLiteral");
+        final String styling = "nil, '" + Objects.requireNonNullElse(parameter.style, "") + "', "
+                + parameter.isExplode + ").to_s";
+        final String content = module + "ObjectSerializer.serialize(";
+        final Map<String, String> texts = new HashMap<>();
+        final String value = encodedValue(parameter, decided.valueBase64(), module, "options." + name);
+        texts.put("value", value);
+        texts.put("orValueMissing", decided.queryRequiredNullable() ? "" : " || options." + name + ".nil?");
+        texts.put("allowReserved", String.valueOf(decided.allowReserved()));
+        final boolean formAllowReserved = Boolean.TRUE.equals(decided.valueFormAllowReserved());
+        texts.put("formAllowReserved", String.valueOf(formAllowReserved));
+        final String format = decided.valueCollectionFormat();
+        texts.put("collectionFormat",
+                format == null || format.isEmpty() ? "nil" : ":" + parameter.collectionFormat);
+        texts.put("formValue", formValue(decided, formAllowReserved, serializer,
+                encodedValue(parameter, decided.valueBase64(), module, "options&." + name)));
+        texts.put("optionalFormValue", formValue(decided, formAllowReserved, serializer, value));
+        texts.put("headerValue", decided.queryContent()
+                ? content + "options." + name + ")"
+                : serializer + "serialize_styled('" + wire + "', " + value + ", :header, '"
+                        + parameter.dataType + "', " + styling);
+        texts.put("cookieValue", decided.queryContent()
+                ? serializer + "encode_content_cookie(" + content + "options." + name + "))"
+                : serializer + "serialize_styled('" + wire + "', options." + name + ", :cookie, '"
+                        + parameter.dataType + "', " + styling);
+        texts.put("pathPlaceholder", "{" + wire + "}");
+        final String styledPath = serializer + "serialize_styled('" + wire + "', "
+                + encodedValue(parameter, parameter.isByteArray, module, name) + ", :path, '"
+                + parameter.dataType + "', " + styling;
+        texts.put("pathValue", decided.queryContent()
+                ? serializer + "encode_path_segment(" + content + name + "))"
+                : decided.pathAllowReserved() ? serializer + "allow_reserved_in_path(" + styledPath + ")" : styledPath);
+        return texts;
+    }
+
+    private static String encodedValue(
+            final CodegenParameter parameter, final boolean base64, final String module, final String value) {
+        if (base64) {
+            return module + "ObjectSerializer.encode_base64_param(" + value + ")";
+        }
+        return parameter.isUuid ? module + "ObjectSerializer.validate_uuid(" + value + ")" : value;
+    }
+
+    private static String formValue(
+            final DecidedParameter decided,
+            final boolean allowReserved,
+            final String serializer,
+            final String value) {
+        final String reserved = allowReserved ? serializer + "maybe_allow_reserved(" + value + ", true)" : value;
+        if (!isTruthy(decided.valuePartEncoded())) {
+            return reserved;
+        }
+        final Object type = decided.valuePartContentType();
+        final StringBuilder headers = new StringBuilder();
+        final Object declared = decided.valuePartHeaders();
+        if (declared instanceof List) {
+            for (final Object header : (List<?>) declared) {
+                final Map<?, ?> entry = (Map<?, ?>) header;
+                headers.append(headers.length() == 0 ? "" : ", ")
+                        .append("['").append(entry.get("name")).append("', '").append(entry.get("value")).append("']");
+            }
+        }
+        return serializer + "encoded_part(" + reserved + ", "
+                + (isTruthy(type) ? "'" + type + "'" : "nil") + ", [" + headers + "])";
+    }
+
+    private static boolean isTruthy(@Nullable final Object value) {
+        return value != null && !Boolean.FALSE.equals(value) && !"".equals(value);
     }
 
     /** One argument of a signature as the signature file declares it. */

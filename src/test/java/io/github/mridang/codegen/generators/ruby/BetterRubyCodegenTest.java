@@ -696,4 +696,59 @@ class BetterRubyCodegenTest {
         assertEquals(", server: server", op.vendorExtensions.get("rubyServerArgument"));
         assertEquals("resolved_content_type", op.vendorExtensions.get("rubyRequestContentType"));
     }
+
+    private static Map<String, String> textsOf(final org.openapitools.codegen.CodegenParameter parameter) {
+        parameter.paramName = "value";
+        parameter.dataType = "String";
+        parameter.style = "form";
+        parameter.vendorExtensions.put("wireLiteral", "wire");
+        parameter.vendorExtensions.put("decided", io.github.mridang.codegen.generators.operation.DecidedParameter.of(
+                parameter, "String", "value", false));
+        return BetterRubyCodegen.parameterTexts(parameter, "::Sdk::");
+    }
+
+    @Test
+    void aUuidParameterIsValidatedBeforeItIsWritten() {
+        final org.openapitools.codegen.CodegenParameter parameter = new org.openapitools.codegen.CodegenParameter();
+        parameter.isUuid = true;
+        assertEquals("::Sdk::ObjectSerializer.validate_uuid(options.value)", textsOf(parameter).get("value"));
+        parameter.isUuid = false;
+        assertEquals("options.value", textsOf(parameter).get("value"));
+    }
+
+    @Test
+    void aBytePathParameterIsEncodedBeforeItIsStyled() {
+        final org.openapitools.codegen.CodegenParameter parameter = new org.openapitools.codegen.CodegenParameter();
+        parameter.isPathParam = true;
+        parameter.isByteArray = true;
+        assertEquals("::Sdk::ValueSerializer.serialize_styled('wire', "
+                + "::Sdk::ObjectSerializer.encode_base64_param(value), :path, 'String', nil, 'form', false).to_s",
+                textsOf(parameter).get("pathValue"));
+    }
+
+    @Test
+    void aHeaderAndACookieAreStyledForTheirLocation() {
+        final Map<String, String> texts = textsOf(new org.openapitools.codegen.CodegenParameter());
+        assertEquals("::Sdk::ValueSerializer.serialize_styled('wire', options.value, :header, 'String', nil, 'form',"
+                + " false).to_s", texts.get("headerValue"));
+        assertEquals("::Sdk::ValueSerializer.serialize_styled('wire', options.value, :cookie, 'String', nil, 'form',"
+                + " false).to_s", texts.get("cookieValue"));
+        assertEquals("{wire}", texts.get("pathPlaceholder"));
+    }
+
+    @Test
+    void aFormFieldWithoutAnEncodingIsTheBareValue() {
+        final Map<String, String> texts = textsOf(new org.openapitools.codegen.CodegenParameter());
+        assertEquals("options&.value", texts.get("formValue"));
+        assertEquals("options.value", texts.get("optionalFormValue"));
+        assertEquals("false", texts.get("formAllowReserved"));
+        assertEquals("nil", texts.get("collectionFormat"));
+    }
+
+    @Test
+    void aCollectionFormatIsASymbol() {
+        final org.openapitools.codegen.CodegenParameter parameter = new org.openapitools.codegen.CodegenParameter();
+        parameter.collectionFormat = "csv";
+        assertEquals(":csv", textsOf(parameter).get("collectionFormat"));
+    }
 }
