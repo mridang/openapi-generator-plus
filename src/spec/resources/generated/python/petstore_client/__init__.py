@@ -87,7 +87,6 @@ __all__ = [
     "AliasContainers",
     "AliasOfUnion",
     "Allowance",
-    "AllowanceBadge",
     "AllowanceTier",
     "ApiResponse",
     "AppendPetNoteRequest",
@@ -111,7 +110,6 @@ __all__ = [
     "CountShelvesResponse",
     "Counters",
     "Coverage",
-    "CrewRoster",
     "DecimalContainers",
     "Default",
     "DefaultedUnionHolder",
@@ -133,6 +131,7 @@ __all__ = [
     "GeoPoint",
     "GetStagingPetInfoServerModel",
     "GetWorkspaceWindowParameter",
+    "IPAM",
     "IdOrCode",
     "JournalEntry",
     "Label",
@@ -144,7 +143,6 @@ __all__ = [
     "Letter",
     "LetterRoute",
     "LinesEntry",
-    "LooseListing",
     "Measurement",
     "Medication",
     "MemberNotFound",
@@ -155,7 +153,6 @@ __all__ = [
     "NativeValues",
     "NestedMapHolder",
     "Note",
-    "NullableBalance",
     "NullableContainers",
     "NumberChoice",
     "Order",
@@ -186,7 +183,7 @@ __all__ = [
     "PhotoMetadata",
     "PhotoMetadataLocation",
     "PlanShelvesRequest",
-    "PortExposure",
+    "Platform",
     "PostNoteRequest",
     "PriceBounds",
     "Priority",
@@ -210,6 +207,7 @@ __all__ = [
     "Result",
     "RetentionLength",
     "Roster",
+    "Runtime",
     "Sensors",
     "Separator",
     "SetPetAvatarRequest",
@@ -259,7 +257,6 @@ __all__ = [
     "Truck",
     "UnexpectedFailure",
     "UniqueRanking",
-    "UniqueRosters",
     "UploadPetCertificateRequest",
     "UploadPetDocumentRequest",
     "UpstreamFailure",
@@ -392,9 +389,6 @@ from petstore_client.models.alias_of_union import (
 from petstore_client.models.allowance import (
     Allowance as Allowance,
 )
-from petstore_client.models.allowance_badge import (
-    AllowanceBadge as AllowanceBadge,
-)
 from petstore_client.models.allowance_tier import (
     AllowanceTier as AllowanceTier,
 )
@@ -464,9 +458,6 @@ from petstore_client.models.counters import (
 from petstore_client.models.coverage import (
     Coverage as Coverage,
 )
-from petstore_client.models.crew_roster import (
-    CrewRoster as CrewRoster,
-)
 from petstore_client.models.decimal_containers import (
     DecimalContainers as DecimalContainers,
 )
@@ -530,6 +521,9 @@ from petstore_client.models.get_staging_pet_info_server_model import (
 from petstore_client.models.get_workspace_window_parameter import (
     GetWorkspaceWindowParameter as GetWorkspaceWindowParameter,
 )
+from petstore_client.models.ipam import (
+    IPAM as IPAM,
+)
 from petstore_client.models.id_or_code import (
     IdOrCode as IdOrCode,
 )
@@ -563,9 +557,6 @@ from petstore_client.models.letter_route import (
 from petstore_client.models.lines_entry import (
     LinesEntry as LinesEntry,
 )
-from petstore_client.models.loose_listing import (
-    LooseListing as LooseListing,
-)
 from petstore_client.models.measurement import (
     Measurement as Measurement,
 )
@@ -595,9 +586,6 @@ from petstore_client.models.nested_map_holder import (
 )
 from petstore_client.models.note import (
     Note as Note,
-)
-from petstore_client.models.nullable_balance import (
-    NullableBalance as NullableBalance,
 )
 from petstore_client.models.nullable_containers import (
     NullableContainers as NullableContainers,
@@ -689,8 +677,8 @@ from petstore_client.models.photo_metadata_location import (
 from petstore_client.models.plan_shelves_request import (
     PlanShelvesRequest as PlanShelvesRequest,
 )
-from petstore_client.models.port_exposure import (
-    PortExposure as PortExposure,
+from petstore_client.models.platform import (
+    Platform as Platform,
 )
 from petstore_client.models.post_note_request import (
     PostNoteRequest as PostNoteRequest,
@@ -760,6 +748,9 @@ from petstore_client.models.retention_length import (
 )
 from petstore_client.models.roster import (
     Roster as Roster,
+)
+from petstore_client.models.runtime import (
+    Runtime as Runtime,
 )
 from petstore_client.models.sensors import (
     Sensors as Sensors,
@@ -907,9 +898,6 @@ from petstore_client.models.unexpected_failure import (
 )
 from petstore_client.models.unique_ranking import (
     UniqueRanking as UniqueRanking,
-)
-from petstore_client.models.unique_rosters import (
-    UniqueRosters as UniqueRosters,
 )
 from petstore_client.models.upload_pet_certificate_request import (
     UploadPetCertificateRequest as UploadPetCertificateRequest,

@@ -558,8 +558,7 @@
 @type PetstoreClient.Models.Allowance.GradeEnum.t() :: :number_1 | :number_2 | :number_3
 @type PetstoreClient.Models.Allowance.OffsetEnum.t() :: :number_minus_1 | :number_0 | :number_1
 @type PetstoreClient.Models.Allowance.WeightEnum.t() :: :number_0_dot_5 | :number_1_dot_0 | :number_2_dot_5
-@type PetstoreClient.Models.Allowance.t() :: %PetstoreClient.Models.Allowance{badges: MapSet.t(PetstoreClient.Models.AllowanceBadge.t()) | nil, by_group: %{required(String.t()) => [PetstoreClient.Models.AllowanceTier.t()]} | nil, codes: [String.t()] | nil, confirmed: PetstoreClient.Models.Allowance.ConfirmedEnum.t() | nil, count: integer() | nil, grade: PetstoreClient.Models.Allowance.GradeEnum.t() | nil, label: String.t() | nil, limits: %{required(String.t()) => integer()} | nil, offset: PetstoreClient.Models.Allowance.OffsetEnum.t() | nil, parts: [PetstoreClient.Models.AllowanceTier.t()] | nil, ratio: float() | nil, reference: PetstoreClient.Models.Reference.t() | nil, references_by_name: %{required(String.t()) => PetstoreClient.Models.Reference.t()} | nil, rows: [[PetstoreClient.Models.AllowanceTier.t()]] | nil, step: integer() | nil, tier: PetstoreClient.Models.AllowanceTier.t() | nil, weight: PetstoreClient.Models.Allowance.WeightEnum.t() | nil}
-@type PetstoreClient.Models.AllowanceBadge.t() :: %PetstoreClient.Models.AllowanceBadge{code: String.t() | nil}
+@type PetstoreClient.Models.Allowance.t() :: %PetstoreClient.Models.Allowance{by_group: %{required(String.t()) => [PetstoreClient.Models.AllowanceTier.t()]} | nil, codes: [String.t()] | nil, confirmed: PetstoreClient.Models.Allowance.ConfirmedEnum.t() | nil, count: integer() | nil, grade: PetstoreClient.Models.Allowance.GradeEnum.t() | nil, label: String.t() | nil, limits: %{required(String.t()) => integer()} | nil, offset: PetstoreClient.Models.Allowance.OffsetEnum.t() | nil, parts: [PetstoreClient.Models.AllowanceTier.t()] | nil, ratio: float() | nil, reference: PetstoreClient.Models.Reference.t() | nil, references_by_name: %{required(String.t()) => PetstoreClient.Models.Reference.t()} | nil, rows: [[PetstoreClient.Models.AllowanceTier.t()]] | nil, step: integer() | nil, tier: PetstoreClient.Models.AllowanceTier.t() | nil, weight: PetstoreClient.Models.Allowance.WeightEnum.t() | nil}
 @type PetstoreClient.Models.AllowanceTier.t() :: %PetstoreClient.Models.AllowanceTier{extras: %{required(String.t()) => String.t()} | nil, level: integer() | nil, meta: map() | nil, name: String.t() | nil, note: String.t() | nil, serial: integer() | nil, tags: [String.t()] | nil}
 @type PetstoreClient.Models.ApiResponse.t() :: %PetstoreClient.Models.ApiResponse{code: integer() | nil, message: String.t() | nil, type: String.t() | nil}
 @type PetstoreClient.Models.AppendPetNoteRequest.t() :: %PetstoreClient.Models.AppendPetNoteRequest{note: String.t() | nil, pinned: boolean() | nil}
@@ -585,7 +584,6 @@
 @type PetstoreClient.Models.CountShelvesResponse.t() :: term()
 @type PetstoreClient.Models.Counters.t() :: %PetstoreClient.Models.Counters{additional_properties: %{required(String.t()) => integer()}, label: String.t() | nil}
 @type PetstoreClient.Models.Coverage.t() :: :basic | :_try | :class | :gold
-@type PetstoreClient.Models.CrewRoster.t() :: %PetstoreClient.Models.CrewRoster{names: [String.t()]}
 @type PetstoreClient.Models.DecimalContainers.t() :: %PetstoreClient.Models.DecimalContainers{amounts: [Decimal.t()] | nil, amounts_by_name: %{required(String.t()) => Decimal.t()} | nil, unique_amounts: MapSet.t(Decimal.t()) | nil}
 @type PetstoreClient.Models.Default.t() :: %PetstoreClient.Models.Default{kind: String.t() | nil}
 @type PetstoreClient.Models.DefaultedUnionHolder.t() :: %PetstoreClient.Models.DefaultedUnionHolder{mode: PetstoreClient.Models.IdOrCode.t() | nil}
@@ -613,6 +611,7 @@
 @type PetstoreClient.Models.GeoPoint.t() :: {float(), float(), String.t()}
 @type PetstoreClient.Models.GetStagingPetInfoServerModel.t() :: %PetstoreClient.Models.GetStagingPetInfoServerModel{region: String.t() | nil}
 @type PetstoreClient.Models.GetWorkspaceWindowParameter.t() :: %PetstoreClient.Models.GetWorkspaceWindowParameter{from: String.t()}
+@type PetstoreClient.Models.IPAM.t() :: %PetstoreClient.Models.IPAM{driver: String.t() | nil}
 @type PetstoreClient.Models.IdOrCode.t() :: term()
 @type PetstoreClient.Models.JournalEntry.t() :: term()
 @type PetstoreClient.Models.Label.t() :: %PetstoreClient.Models.Label{text: String.t() | nil}
@@ -625,7 +624,6 @@
 @type PetstoreClient.Models.LetterRoute.t() :: {String.t(), integer()}
 @type PetstoreClient.Models.LinesEntry.TypeEnum.t() :: :entry
 @type PetstoreClient.Models.LinesEntry.t() :: %PetstoreClient.Models.LinesEntry{lines: [String.t()], type: PetstoreClient.Models.LinesEntry.TypeEnum.t()}
-@type PetstoreClient.Models.LooseListing.t() :: %PetstoreClient.Models.LooseListing{members: [any()] | nil}
 @type PetstoreClient.Models.Measurement.t() :: %PetstoreClient.Models.Measurement{value: float() | nil}
 @type PetstoreClient.Models.Medication.t() :: %PetstoreClient.Models.Medication{dosage: String.t() | nil, drug_name: String.t(), notes: String.t() | nil}
 @type PetstoreClient.Models.MemberNotFound.t() :: %PetstoreClient.Models.MemberNotFound{code: integer() | nil, detail: String.t() | nil}
@@ -636,7 +634,6 @@
 @type PetstoreClient.Models.NativeValues.t() :: %PetstoreClient.Models.NativeValues{address4: :inet.ip4_address() | nil, address6: :inet.ip6_address() | nil, addresses: [:inet.ip6_address()] | nil, amount: Decimal.t() | nil, amounts: [Decimal.t()] | nil, contact: String.t() | nil, homepage: String.t() | nil, host: String.t() | nil, ledger: Decimal.t() | nil, since: Date.t() | nil, wait: Duration.t() | nil}
 @type PetstoreClient.Models.NestedMapHolder.t() :: %PetstoreClient.Models.NestedMapHolder{scopes: %{required(String.t()) => %{required(String.t()) => PetstoreClient.Models.Tag.t()}} | nil}
 @type PetstoreClient.Models.Note.t() :: %PetstoreClient.Models.Note{text: String.t() | nil}
-@type PetstoreClient.Models.NullableBalance.t() :: %PetstoreClient.Models.NullableBalance{balance: Decimal.t() | nil}
 @type PetstoreClient.Models.NullableContainers.t() :: %PetstoreClient.Models.NullableContainers{aliases: %{required(String.t()) => String.t()} | nil, counters: %{required(String.t()) => integer()}, labels: %{required(String.t()) => String.t()} | nil, tags: [String.t()] | nil}
 @type PetstoreClient.Models.NumberChoice.t() :: %PetstoreClient.Models.NumberChoice{number: integer() | nil}
 @type PetstoreClient.Models.Order.StatusEnum.t() :: :placed | :approved | :delivered
@@ -670,7 +667,7 @@
 @type PetstoreClient.Models.PhotoMetadata.t() :: %PetstoreClient.Models.PhotoMetadata{caption: String.t() | nil, is_primary: boolean() | nil, location: PetstoreClient.Models.PhotoMetadataLocation.t() | nil, taken_at: DateTime.t() | nil}
 @type PetstoreClient.Models.PhotoMetadataLocation.t() :: %PetstoreClient.Models.PhotoMetadataLocation{lat: float() | nil, lng: float() | nil}
 @type PetstoreClient.Models.PlanShelvesRequest.t() :: %PetstoreClient.Models.PlanShelvesRequest{slots: %{required(String.t()) => PetstoreClient.Models.ShelfSlot.t()}}
-@type PetstoreClient.Models.PortExposure.t() :: %PetstoreClient.Models.PortExposure{exposed_ports: %{required(String.t()) => %{required(String.t()) => any()}} | nil, marker: map() | nil}
+@type PetstoreClient.Models.Platform.t() :: %PetstoreClient.Models.Platform{name: String.t() | nil}
 @type PetstoreClient.Models.PostNoteRequest.t() :: %PetstoreClient.Models.PostNoteRequest{text: String.t()}
 @type PetstoreClient.Models.PriceBounds.t() :: %PetstoreClient.Models.PriceBounds{amount: Decimal.t()}
 @type PetstoreClient.Models.Priority.t() :: :number_1 | :number_2 | :number_3
@@ -694,6 +691,7 @@
 @type PetstoreClient.Models.Result.t() :: %PetstoreClient.Models.Result{ok: boolean() | nil}
 @type PetstoreClient.Models.RetentionLength.t() :: term()
 @type PetstoreClient.Models.Roster.t() :: %PetstoreClient.Models.Roster{additional_properties: %{required(String.t()) => PetstoreClient.Models.Category.t()}, label: String.t() | nil}
+@type PetstoreClient.Models.Runtime.t() :: %PetstoreClient.Models.Runtime{path: String.t() | nil}
 @type PetstoreClient.Models.Sensors.t() :: %PetstoreClient.Models.Sensors{additional_properties: %{required(String.t()) => integer()}, site: String.t() | nil}
 @type PetstoreClient.Models.Separator.t() :: :space_1 | :value_0040_0040 | :a_b | :a_b_2
 @type PetstoreClient.Models.SetPetAvatarRequest.t() :: %PetstoreClient.Models.SetPetAvatarRequest{data: binary(), mime_type: String.t()}
@@ -746,7 +744,6 @@
 @type PetstoreClient.Models.Truck.t() :: %PetstoreClient.Models.Truck{payload_kg: integer() | nil, plate: String.t(), vehicle_type: String.t()}
 @type PetstoreClient.Models.UnexpectedFailure.t() :: %PetstoreClient.Models.UnexpectedFailure{code: integer() | nil, message: String.t() | nil}
 @type PetstoreClient.Models.UniqueRanking.t() :: %PetstoreClient.Models.UniqueRanking{labels: MapSet.t(PetstoreClient.Models.Label.t()) | nil, measurements: MapSet.t(PetstoreClient.Models.Measurement.t()) | nil}
-@type PetstoreClient.Models.UniqueRosters.t() :: %PetstoreClient.Models.UniqueRosters{rosters: MapSet.t(PetstoreClient.Models.CrewRoster.t()) | nil}
 @type PetstoreClient.Models.UploadPetCertificateRequest.t() :: %PetstoreClient.Models.UploadPetCertificateRequest{file: binary()}
 @type PetstoreClient.Models.UploadPetDocumentRequest.DocumentTypeEnum.t() :: :health_certificate | :vaccination_record | :microchip_record
 @type PetstoreClient.Models.UploadPetDocumentRequest.t() :: %PetstoreClient.Models.UploadPetDocumentRequest{document_type: PetstoreClient.Models.UploadPetDocumentRequest.DocumentTypeEnum.t() | nil, file: binary(), is_primary: boolean() | nil, notes: String.t() | nil, page_count: integer() | nil, swatch: PetstoreClient.Models.Swatch.t() | nil, taken_at: DateTime.t() | nil}
@@ -754,7 +751,8 @@
 @type PetstoreClient.Models.Vehicle.t() :: %PetstoreClient.Models.Vehicle{plate: String.t(), vehicle_type: String.t()}
 @type PetstoreClient.Models.WetFood.t() :: %PetstoreClient.Models.WetFood{food_type: String.t(), volume_ml: integer()}
 @type PetstoreClient.Models.WireNameShapes.t() :: %PetstoreClient.Models.WireNameShapes{a_b: String.t() | nil, code: String.t() | nil, parent: String.t() | nil, type: String.t() | nil}
-@type PetstoreClient.Models.Workspace.t() :: %PetstoreClient.Models.Workspace{accept: String.t() | nil, attachment: PetstoreClient.Models.File.t() | nil, channels: PetstoreClient.Models.WorkspaceChannels.t() | nil, fallback: PetstoreClient.Models.Default.t() | nil, stage: PetstoreClient.Models.Environment.t() | nil, worker: PetstoreClient.Models.Thread.t() | nil}
+@type PetstoreClient.Models.Workspace.OutcomeEnum.t() :: :reserved_name | :invalid_profile
+@type PetstoreClient.Models.Workspace.t() :: %PetstoreClient.Models.Workspace{accept: String.t() | nil, attachment: PetstoreClient.Models.File.t() | nil, channels: PetstoreClient.Models.WorkspaceChannels.t() | nil, engine: PetstoreClient.Models.Runtime.t() | nil, fallback: PetstoreClient.Models.Default.t() | nil, host: PetstoreClient.Models.Platform.t() | nil, ipam: PetstoreClient.Models.IPAM.t() | nil, outcome: PetstoreClient.Models.Workspace.OutcomeEnum.t() | nil, stage: PetstoreClient.Models.Environment.t() | nil, worker: PetstoreClient.Models.Thread.t() | nil}
 @type PetstoreClient.Models.WorkspaceChannels.t() :: term()
 @type PetstoreClient.Models.Wrapper.t() :: %PetstoreClient.Models.Wrapper{inner: PetstoreClient.Models.WrapperInner.t() | nil}
 @type PetstoreClient.Models.WrapperInner.t() :: %PetstoreClient.Models.WrapperInner{extra: String.t() | nil, modes: [:low | :high] | nil}
@@ -1385,12 +1383,6 @@ def PetstoreClient.Models.Allowance.json_key_order/0 () :: [String.t()]
 def PetstoreClient.Models.Allowance.openapi_types/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.Allowance.required_fields/0 () :: [String.t()]
 def PetstoreClient.Models.Allowance.required_nullable_fields/0 () :: [String.t()]
-def PetstoreClient.Models.AllowanceBadge.attribute_map/0 () :: %{required(atom()) => String.t()}
-def PetstoreClient.Models.AllowanceBadge.json_key_map/0 () :: %{required(String.t()) => atom()}
-def PetstoreClient.Models.AllowanceBadge.json_key_order/0 () :: [String.t()]
-def PetstoreClient.Models.AllowanceBadge.openapi_types/0 () :: %{required(atom()) => String.t()}
-def PetstoreClient.Models.AllowanceBadge.required_fields/0 () :: [String.t()]
-def PetstoreClient.Models.AllowanceBadge.required_nullable_fields/0 () :: [String.t()]
 def PetstoreClient.Models.AllowanceTier.attribute_map/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.AllowanceTier.json_key_map/0 () :: %{required(String.t()) => atom()}
 def PetstoreClient.Models.AllowanceTier.json_key_order/0 () :: [String.t()]
@@ -1548,12 +1540,6 @@ def PetstoreClient.Models.Coverage.class/0
 def PetstoreClient.Models.Coverage.from_value/1 (term()) :: t() | {:error, term()}
 def PetstoreClient.Models.Coverage.gold/0
 def PetstoreClient.Models.Coverage.value/1 (t()) :: String.t()
-def PetstoreClient.Models.CrewRoster.attribute_map/0 () :: %{required(atom()) => String.t()}
-def PetstoreClient.Models.CrewRoster.json_key_map/0 () :: %{required(String.t()) => atom()}
-def PetstoreClient.Models.CrewRoster.json_key_order/0 () :: [String.t()]
-def PetstoreClient.Models.CrewRoster.openapi_types/0 () :: %{required(atom()) => String.t()}
-def PetstoreClient.Models.CrewRoster.required_fields/0 () :: [String.t()]
-def PetstoreClient.Models.CrewRoster.required_nullable_fields/0 () :: [String.t()]
 def PetstoreClient.Models.DecimalContainers.attribute_map/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.DecimalContainers.json_key_map/0 () :: %{required(String.t()) => atom()}
 def PetstoreClient.Models.DecimalContainers.json_key_order/0 () :: [String.t()]
@@ -1708,6 +1694,12 @@ def PetstoreClient.Models.GetWorkspaceWindowParameter.json_key_order/0 () :: [St
 def PetstoreClient.Models.GetWorkspaceWindowParameter.openapi_types/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.GetWorkspaceWindowParameter.required_fields/0 () :: [String.t()]
 def PetstoreClient.Models.GetWorkspaceWindowParameter.required_nullable_fields/0 () :: [String.t()]
+def PetstoreClient.Models.IPAM.attribute_map/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.IPAM.json_key_map/0 () :: %{required(String.t()) => atom()}
+def PetstoreClient.Models.IPAM.json_key_order/0 () :: [String.t()]
+def PetstoreClient.Models.IPAM.openapi_types/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.IPAM.required_fields/0 () :: [String.t()]
+def PetstoreClient.Models.IPAM.required_nullable_fields/0 () :: [String.t()]
 def PetstoreClient.Models.IdOrCode.build/1 (term()) :: term()
 def PetstoreClient.Models.IdOrCode.openapi_one_of/0 () :: [atom(), ...]
 def PetstoreClient.Models.JournalEntry.actual_instance/1 (t()) :: term()
@@ -1776,12 +1768,6 @@ def PetstoreClient.Models.LinesEntry.json_key_order/0 () :: [String.t()]
 def PetstoreClient.Models.LinesEntry.openapi_types/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.LinesEntry.required_fields/0 () :: [String.t()]
 def PetstoreClient.Models.LinesEntry.required_nullable_fields/0 () :: [String.t()]
-def PetstoreClient.Models.LooseListing.attribute_map/0 () :: %{required(atom()) => String.t()}
-def PetstoreClient.Models.LooseListing.json_key_map/0 () :: %{required(String.t()) => atom()}
-def PetstoreClient.Models.LooseListing.json_key_order/0 () :: [String.t()]
-def PetstoreClient.Models.LooseListing.openapi_types/0 () :: %{required(atom()) => String.t()}
-def PetstoreClient.Models.LooseListing.required_fields/0 () :: [String.t()]
-def PetstoreClient.Models.LooseListing.required_nullable_fields/0 () :: [String.t()]
 def PetstoreClient.Models.Measurement.attribute_map/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.Measurement.json_key_map/0 () :: %{required(String.t()) => atom()}
 def PetstoreClient.Models.Measurement.json_key_order/0 () :: [String.t()]
@@ -1850,12 +1836,6 @@ def PetstoreClient.Models.Note.json_key_order/0 () :: [String.t()]
 def PetstoreClient.Models.Note.openapi_types/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.Note.required_fields/0 () :: [String.t()]
 def PetstoreClient.Models.Note.required_nullable_fields/0 () :: [String.t()]
-def PetstoreClient.Models.NullableBalance.attribute_map/0 () :: %{required(atom()) => String.t()}
-def PetstoreClient.Models.NullableBalance.json_key_map/0 () :: %{required(String.t()) => atom()}
-def PetstoreClient.Models.NullableBalance.json_key_order/0 () :: [String.t()]
-def PetstoreClient.Models.NullableBalance.openapi_types/0 () :: %{required(atom()) => String.t()}
-def PetstoreClient.Models.NullableBalance.required_fields/0 () :: [String.t()]
-def PetstoreClient.Models.NullableBalance.required_nullable_fields/0 () :: [String.t()]
 def PetstoreClient.Models.NullableContainers.attribute_map/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.NullableContainers.json_key_map/0 () :: %{required(String.t()) => atom()}
 def PetstoreClient.Models.NullableContainers.json_key_order/0 () :: [String.t()]
@@ -2064,12 +2044,12 @@ def PetstoreClient.Models.PlanShelvesRequest.json_key_order/0 () :: [String.t()]
 def PetstoreClient.Models.PlanShelvesRequest.openapi_types/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.PlanShelvesRequest.required_fields/0 () :: [String.t()]
 def PetstoreClient.Models.PlanShelvesRequest.required_nullable_fields/0 () :: [String.t()]
-def PetstoreClient.Models.PortExposure.attribute_map/0 () :: %{required(atom()) => String.t()}
-def PetstoreClient.Models.PortExposure.json_key_map/0 () :: %{required(String.t()) => atom()}
-def PetstoreClient.Models.PortExposure.json_key_order/0 () :: [String.t()]
-def PetstoreClient.Models.PortExposure.openapi_types/0 () :: %{required(atom()) => String.t()}
-def PetstoreClient.Models.PortExposure.required_fields/0 () :: [String.t()]
-def PetstoreClient.Models.PortExposure.required_nullable_fields/0 () :: [String.t()]
+def PetstoreClient.Models.Platform.attribute_map/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.Platform.json_key_map/0 () :: %{required(String.t()) => atom()}
+def PetstoreClient.Models.Platform.json_key_order/0 () :: [String.t()]
+def PetstoreClient.Models.Platform.openapi_types/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.Platform.required_fields/0 () :: [String.t()]
+def PetstoreClient.Models.Platform.required_nullable_fields/0 () :: [String.t()]
 def PetstoreClient.Models.PostNoteRequest.attribute_map/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.PostNoteRequest.json_key_map/0 () :: %{required(String.t()) => atom()}
 def PetstoreClient.Models.PostNoteRequest.json_key_order/0 () :: [String.t()]
@@ -2194,6 +2174,12 @@ def PetstoreClient.Models.Roster.json_key_order/0 () :: [String.t()]
 def PetstoreClient.Models.Roster.openapi_types/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.Roster.required_fields/0 () :: [String.t()]
 def PetstoreClient.Models.Roster.required_nullable_fields/0 () :: [String.t()]
+def PetstoreClient.Models.Runtime.attribute_map/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.Runtime.json_key_map/0 () :: %{required(String.t()) => atom()}
+def PetstoreClient.Models.Runtime.json_key_order/0 () :: [String.t()]
+def PetstoreClient.Models.Runtime.openapi_types/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.Runtime.required_fields/0 () :: [String.t()]
+def PetstoreClient.Models.Runtime.required_nullable_fields/0 () :: [String.t()]
 def PetstoreClient.Models.Sensors.additional_properties/0
 def PetstoreClient.Models.Sensors.additional_properties_type/0
 def PetstoreClient.Models.Sensors.attribute_map/0 () :: %{required(atom()) => String.t()}
@@ -2512,12 +2498,6 @@ def PetstoreClient.Models.UniqueRanking.json_key_order/0 () :: [String.t()]
 def PetstoreClient.Models.UniqueRanking.openapi_types/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.UniqueRanking.required_fields/0 () :: [String.t()]
 def PetstoreClient.Models.UniqueRanking.required_nullable_fields/0 () :: [String.t()]
-def PetstoreClient.Models.UniqueRosters.attribute_map/0 () :: %{required(atom()) => String.t()}
-def PetstoreClient.Models.UniqueRosters.json_key_map/0 () :: %{required(String.t()) => atom()}
-def PetstoreClient.Models.UniqueRosters.json_key_order/0 () :: [String.t()]
-def PetstoreClient.Models.UniqueRosters.openapi_types/0 () :: %{required(atom()) => String.t()}
-def PetstoreClient.Models.UniqueRosters.required_fields/0 () :: [String.t()]
-def PetstoreClient.Models.UniqueRosters.required_nullable_fields/0 () :: [String.t()]
 def PetstoreClient.Models.UploadPetCertificateRequest.attribute_map/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.UploadPetCertificateRequest.json_key_map/0 () :: %{required(String.t()) => atom()}
 def PetstoreClient.Models.UploadPetCertificateRequest.json_key_order/0 () :: [String.t()]
@@ -2563,6 +2543,11 @@ def PetstoreClient.Models.WireNameShapes.json_key_order/0 () :: [String.t()]
 def PetstoreClient.Models.WireNameShapes.openapi_types/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.WireNameShapes.required_fields/0 () :: [String.t()]
 def PetstoreClient.Models.WireNameShapes.required_nullable_fields/0 () :: [String.t()]
+def PetstoreClient.Models.Workspace.OutcomeEnum.all_values/0 () :: [t(), ...]
+def PetstoreClient.Models.Workspace.OutcomeEnum.from_value/1 (term()) :: t() | {:error, term()}
+def PetstoreClient.Models.Workspace.OutcomeEnum.invalid_profile/0
+def PetstoreClient.Models.Workspace.OutcomeEnum.reserved_name/0
+def PetstoreClient.Models.Workspace.OutcomeEnum.value/1 (t()) :: String.t()
 def PetstoreClient.Models.Workspace.attribute_map/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.Workspace.json_key_map/0 () :: %{required(String.t()) => atom()}
 def PetstoreClient.Models.Workspace.json_key_order/0 () :: [String.t()]
@@ -2895,7 +2880,6 @@ defmodule PetstoreClient.Models.Allowance.ConfirmedEnum
 defmodule PetstoreClient.Models.Allowance.GradeEnum
 defmodule PetstoreClient.Models.Allowance.OffsetEnum
 defmodule PetstoreClient.Models.Allowance.WeightEnum
-defmodule PetstoreClient.Models.AllowanceBadge
 defmodule PetstoreClient.Models.AllowanceTier
 defmodule PetstoreClient.Models.ApiResponse
 defmodule PetstoreClient.Models.AppendPetNoteRequest
@@ -2921,7 +2905,6 @@ defmodule PetstoreClient.Models.ConstUnion
 defmodule PetstoreClient.Models.CountShelvesResponse
 defmodule PetstoreClient.Models.Counters
 defmodule PetstoreClient.Models.Coverage
-defmodule PetstoreClient.Models.CrewRoster
 defmodule PetstoreClient.Models.DecimalContainers
 defmodule PetstoreClient.Models.Default
 defmodule PetstoreClient.Models.DefaultedUnionHolder
@@ -2949,6 +2932,7 @@ defmodule PetstoreClient.Models.FulfilmentState
 defmodule PetstoreClient.Models.GeoPoint
 defmodule PetstoreClient.Models.GetStagingPetInfoServerModel
 defmodule PetstoreClient.Models.GetWorkspaceWindowParameter
+defmodule PetstoreClient.Models.IPAM
 defmodule PetstoreClient.Models.IdOrCode
 defmodule PetstoreClient.Models.JournalEntry
 defmodule PetstoreClient.Models.Label
@@ -2961,7 +2945,6 @@ defmodule PetstoreClient.Models.Letter
 defmodule PetstoreClient.Models.LetterRoute
 defmodule PetstoreClient.Models.LinesEntry
 defmodule PetstoreClient.Models.LinesEntry.TypeEnum
-defmodule PetstoreClient.Models.LooseListing
 defmodule PetstoreClient.Models.Measurement
 defmodule PetstoreClient.Models.Medication
 defmodule PetstoreClient.Models.MemberNotFound
@@ -2972,7 +2955,6 @@ defmodule PetstoreClient.Models.Moments
 defmodule PetstoreClient.Models.NativeValues
 defmodule PetstoreClient.Models.NestedMapHolder
 defmodule PetstoreClient.Models.Note
-defmodule PetstoreClient.Models.NullableBalance
 defmodule PetstoreClient.Models.NullableContainers
 defmodule PetstoreClient.Models.NumberChoice
 defmodule PetstoreClient.Models.Order
@@ -3006,7 +2988,7 @@ defmodule PetstoreClient.Models.Photo
 defmodule PetstoreClient.Models.PhotoMetadata
 defmodule PetstoreClient.Models.PhotoMetadataLocation
 defmodule PetstoreClient.Models.PlanShelvesRequest
-defmodule PetstoreClient.Models.PortExposure
+defmodule PetstoreClient.Models.Platform
 defmodule PetstoreClient.Models.PostNoteRequest
 defmodule PetstoreClient.Models.PriceBounds
 defmodule PetstoreClient.Models.Priority
@@ -3030,6 +3012,7 @@ defmodule PetstoreClient.Models.ReservedWordRequired
 defmodule PetstoreClient.Models.Result
 defmodule PetstoreClient.Models.RetentionLength
 defmodule PetstoreClient.Models.Roster
+defmodule PetstoreClient.Models.Runtime
 defmodule PetstoreClient.Models.Sensors
 defmodule PetstoreClient.Models.Separator
 defmodule PetstoreClient.Models.SetPetAvatarRequest
@@ -3082,7 +3065,6 @@ defmodule PetstoreClient.Models.TreeNode
 defmodule PetstoreClient.Models.Truck
 defmodule PetstoreClient.Models.UnexpectedFailure
 defmodule PetstoreClient.Models.UniqueRanking
-defmodule PetstoreClient.Models.UniqueRosters
 defmodule PetstoreClient.Models.UploadPetCertificateRequest
 defmodule PetstoreClient.Models.UploadPetDocumentRequest
 defmodule PetstoreClient.Models.UploadPetDocumentRequest.DocumentTypeEnum
@@ -3091,6 +3073,7 @@ defmodule PetstoreClient.Models.Vehicle
 defmodule PetstoreClient.Models.WetFood
 defmodule PetstoreClient.Models.WireNameShapes
 defmodule PetstoreClient.Models.Workspace
+defmodule PetstoreClient.Models.Workspace.OutcomeEnum
 defmodule PetstoreClient.Models.WorkspaceChannels
 defmodule PetstoreClient.Models.Wrapper
 defmodule PetstoreClient.Models.WrapperInner
@@ -3194,8 +3177,7 @@ defstruct PetstoreClient.Errors.UnsupportedMediaTypeException [:__exception__, :
 defstruct PetstoreClient.Errors.UpstreamFailureException [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
 defstruct PetstoreClient.JsonLinesStream [:counters, :decoder, :headers, :max_bytes, :record_separated, :source, :status_code]
 defstruct PetstoreClient.Models.Account [:id, :password, :username]
-defstruct PetstoreClient.Models.Allowance [:badges, :by_group, :codes, :confirmed, :count, :grade, :label, :limits, :offset, :parts, :ratio, :reference, :references_by_name, :rows, :step, :tier, :weight]
-defstruct PetstoreClient.Models.AllowanceBadge [:code]
+defstruct PetstoreClient.Models.Allowance [:by_group, :codes, :confirmed, :count, :grade, :label, :limits, :offset, :parts, :ratio, :reference, :references_by_name, :rows, :step, :tier, :weight]
 defstruct PetstoreClient.Models.AllowanceTier [:extras, :level, :meta, :name, :note, :serial, :tags]
 defstruct PetstoreClient.Models.Category [:annotation, :id, :name, :type]
 defstruct PetstoreClient.Models.EdgeCases [:_and, :_false, :_not, :_or, :_true, :class, :cutoff, :expires_at, :favorite_color, :free_form_any, :last_error, :n2fa, :null, :outcome, :permissions_note, :phase, :retry_after, :return, :separator, :slug]

@@ -132,15 +132,6 @@
     "allPublicMethods": true
   },
   {
-    "name": "com.example.petstore.models.AllowanceBadge",
-    "allDeclaredConstructors": true,
-    "allDeclaredFields": true,
-    "allDeclaredMethods": true,
-    "allPublicConstructors": true,
-    "allPublicFields": true,
-    "allPublicMethods": true
-  },
-  {
     "name": "com.example.petstore.models.AllowanceTier",
     "allDeclaredConstructors": true,
     "allDeclaredFields": true,
@@ -361,15 +352,6 @@
   },
   {
     "name": "com.example.petstore.models.Coverage",
-    "allDeclaredConstructors": true,
-    "allDeclaredFields": true,
-    "allDeclaredMethods": true,
-    "allPublicConstructors": true,
-    "allPublicFields": true,
-    "allPublicMethods": true
-  },
-  {
-    "name": "com.example.petstore.models.CrewRoster",
     "allDeclaredConstructors": true,
     "allDeclaredFields": true,
     "allDeclaredMethods": true,
@@ -605,6 +587,15 @@
     "allPublicMethods": true
   },
   {
+    "name": "com.example.petstore.models.IPAM",
+    "allDeclaredConstructors": true,
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
+    "allPublicConstructors": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
     "name": "com.example.petstore.models.IdOrCode",
     "allDeclaredConstructors": true,
     "allDeclaredFields": true,
@@ -718,15 +709,6 @@
     "allPublicMethods": true
   },
   {
-    "name": "com.example.petstore.models.LooseListing",
-    "allDeclaredConstructors": true,
-    "allDeclaredFields": true,
-    "allDeclaredMethods": true,
-    "allPublicConstructors": true,
-    "allPublicFields": true,
-    "allPublicMethods": true
-  },
-  {
     "name": "com.example.petstore.models.Measurement",
     "allDeclaredConstructors": true,
     "allDeclaredFields": true,
@@ -806,6 +788,15 @@
     "allPublicMethods": true
   },
   {
+    "name": "com.example.petstore.models.ModelRuntime",
+    "allDeclaredConstructors": true,
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
+    "allPublicConstructors": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
     "name": "com.example.petstore.models.ModelThread",
     "allDeclaredConstructors": true,
     "allDeclaredFields": true,
@@ -843,15 +834,6 @@
   },
   {
     "name": "com.example.petstore.models.Note",
-    "allDeclaredConstructors": true,
-    "allDeclaredFields": true,
-    "allDeclaredMethods": true,
-    "allPublicConstructors": true,
-    "allPublicFields": true,
-    "allPublicMethods": true
-  },
-  {
-    "name": "com.example.petstore.models.NullableBalance",
     "allDeclaredConstructors": true,
     "allDeclaredFields": true,
     "allDeclaredMethods": true,
@@ -1151,7 +1133,7 @@
     "allPublicMethods": true
   },
   {
-    "name": "com.example.petstore.models.PortExposure",
+    "name": "com.example.petstore.models.Platform",
     "allDeclaredConstructors": true,
     "allDeclaredFields": true,
     "allDeclaredMethods": true,
@@ -1841,15 +1823,6 @@
     "allPublicMethods": true
   },
   {
-    "name": "com.example.petstore.models.UniqueRosters",
-    "allDeclaredConstructors": true,
-    "allDeclaredFields": true,
-    "allDeclaredMethods": true,
-    "allPublicConstructors": true,
-    "allPublicFields": true,
-    "allPublicMethods": true
-  },
-  {
     "name": "com.example.petstore.models.UploadPetCertificateRequest",
     "allDeclaredConstructors": true,
     "allDeclaredFields": true,
@@ -1916,6 +1889,13 @@
     "allDeclaredFields": true,
     "allDeclaredMethods": true,
     "allPublicConstructors": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
+    "name": "com.example.petstore.models.Workspace$OutcomeEnum",
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
     "allPublicFields": true,
     "allPublicMethods": true
   },
