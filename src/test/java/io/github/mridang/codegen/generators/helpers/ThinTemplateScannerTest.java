@@ -15,51 +15,129 @@ class ThinTemplateScannerTest {
           List.of(
               "# comment",
               "",
+              "separator -first",
+              "separator -last",
               "collection vars",
               "text description",
               "project generateTests",
               "lambda docComment"));
 
+  private static Map<String, Integer> scan(String template) {
+    return SCANNER.scan(template);
+  }
+
   @Test
-  void aTemplateThatOnlyPrintsAndLoopsHasNoViolations() {
+  void aLoopOverAListedCollectionMayStay() {
+    assertTrue(scan("{{#vars}}{{name}} {{type}}{{^-last}}, {{/-last}}{{/vars}}").isEmpty());
+  }
+
+  @Test
+  void aLoopOverADecidedCollectionMayStay() {
     assertTrue(
-        SCANNER
-            .scan(
-                "{{#vars}}{{name}}{{^-last}}, {{/-last}}{{/vars}}"
-                    + "{{#description}}{{{description}}}{{/description}}"
-                    + "{{#generateTests}}t{{/generateTests}}"
-                    + "{{#lambda.docComment}}{{{x}}}{{/lambda.docComment}}")
+        scan("{{#vendorExtensions.decided.fields}}{{name}} {{typeText}}{{/vendorExtensions.decided.fields}}")
+            .isEmpty());
+  }
+
+  @Test
+  void aGateAroundOnePrintedValueMayStay() {
+    assertTrue(scan("{{#description}}// {{{description}}}\n{{/description}}").isEmpty());
+    assertTrue(scan("{{#vendorExtensions.decided.doc}}/** {{{.}}} */{{/vendorExtensions.decided.doc}}").isEmpty());
+  }
+
+  @Test
+  void aWhitelistedLambdaMayWrapTheOneValue() {
+    assertTrue(scan("{{#description}}{{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}{{/description}}").isEmpty());
+  }
+
+  @Test
+  void aSeparatorAroundLiteralTextMayStay() {
+    assertTrue(scan("{{#vars}}{{name}}{{^-last}}, {{/-last}}{{/vars}}").isEmpty());
+  }
+
+  @Test
+  void aSeparatorThatPrintsAValueIsABranch() {
+    assertEquals(Map.of("branch:-first", 1), scan("{{#vars}}{{#-first}}{{name}}{{/-first}}{{/vars}}"));
+  }
+
+  @Test
+  void anElsePairIsTwoBranches() {
+    assertEquals(
+        Map.of("branch:description", 2),
+        scan("{{#description}}{{{.}}}{{/description}}{{^description}}none{{/description}}"));
+  }
+
+  @Test
+  void anInvertedSectionOnADecidedValueIsABranch() {
+    assertEquals(
+        Map.of("branch:vendorExtensions.decided.doc", 1),
+        scan("{{^vendorExtensions.decided.doc}}undocumented{{/vendorExtensions.decided.doc}}"));
+  }
+
+  @Test
+  void aConditionThatChoosesLiteralTextIsABranch() {
+    assertEquals(
+        Map.of("branch:vendorExtensions.decided.enumeration", 1),
+        scan("{{#vendorExtensions.decided.enumeration}}enum{{/vendorExtensions.decided.enumeration}}"));
+  }
+
+  @Test
+  void aConditionAroundSeveralValuesIsABranch() {
+    assertEquals(Map.of("branch:description", 1), scan("{{#description}}{{a}}{{b}}{{/description}}"));
+  }
+
+  @Test
+  void aNestedConditionIsABranch() {
+    assertEquals(
+        Map.of("branch:description", 1, "section:isDate", 1),
+        scan("{{#description}}{{#isDate}}{{x}}{{/isDate}}{{/description}}"));
+  }
+
+  @Test
+  void aPartialInsideAGateIsABranch() {
+    assertEquals(Map.of("branch:description", 1), scan("{{#description}}{{>other}}{{/description}}"));
+  }
+
+  @Test
+  void aChainOverADottedPathIntoADecidedValueIsCountedLinkByLink() {
+    assertEquals(
+        Map.of("branch:shape.date", 2, "branch:shape.uuid", 1),
+        scan(
+            "{{#vendorExtensions.decided.fields}}"
+                + "{{#shape.date}}#[serde(with = \"date\")]{{/shape.date}}"
+                + "{{^shape.date}}{{#shape.uuid}}#[serde(with = \"uuid\")]{{/shape.uuid}}{{/shape.date}}"
+                + "{{/vendorExtensions.decided.fields}}"));
+  }
+
+  @Test
+  void aBareNameThatSomeViewAnswersIsNotKnownOutsideADecidedScope() {
+    assertEquals(Map.of("section:enumeration", 1), scan("{{#enumeration}}{{x}}{{/enumeration}}"));
+    assertTrue(
+        scan("{{#vendorExtensions.decided}}{{#enumeration}}{{x}}{{/enumeration}}{{/vendorExtensions.decided}}")
             .isEmpty());
   }
 
   @Test
   void anUpstreamFlagSectionIsAViolationAndAnInvertedOneToo() {
-    assertEquals(Map.of("section:isDate", 2), SCANNER.scan("{{#isDate}}a{{/isDate}}{{^isDate}}b{{/isDate}}"));
+    assertEquals(Map.of("section:isDate", 2), scan("{{#isDate}}a{{/isDate}}{{^isDate}}b{{/isDate}}"));
   }
 
   @Test
   void aVendorExtensionThatIsNotTheDecidedViewIsAViolation() {
     assertEquals(
         Map.of("section:vendorExtensions.op.streamOnly", 1),
-        SCANNER.scan("{{#vendorExtensions.op.streamOnly}}x{{/vendorExtensions.op.streamOnly}}"));
+        scan("{{#vendorExtensions.op.streamOnly}}x{{/vendorExtensions.op.streamOnly}}"));
   }
 
   @Test
   void aLambdaOutsideTheWhitelistIsCountedByName() {
-    assertEquals(
-        Map.of("lambda:rbsType", 1),
-        SCANNER.scan("{{#lambda.rbsType}}{{{t}}}{{/lambda.rbsType}}"));
+    assertEquals(Map.of("lambda:rbsType", 1), scan("{{#lambda.rbsType}}{{{t}}}{{/lambda.rbsType}}"));
   }
 
   @Test
-  void aDecidedFieldIsAllowedAndAnUnknownDecidedFieldIsNot() {
-    assertTrue(
-        SCANNER
-            .scan("{{#vendorExtensions.decided}}{{#enumeration}}x{{/enumeration}}{{/vendorExtensions.decided}}")
-            .isEmpty());
+  void aDecidedFieldThatDoesNotExistIsAViolation() {
     assertEquals(
         Map.of("section:vendorExtensions.decided.noSuchDecision", 1),
-        SCANNER.scan("{{#vendorExtensions.decided.noSuchDecision}}x{{/vendorExtensions.decided.noSuchDecision}}"));
+        scan("{{#vendorExtensions.decided.noSuchDecision}}{{x}}{{/vendorExtensions.decided.noSuchDecision}}"));
   }
 
   @Test
