@@ -1127,6 +1127,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         text.put("binaryBody", Boolean.toString(op.bodyParam != null && op.bodyParam.isBinary));
         text.put("responseKind", responseKind(op));
         writeSignatureText(op, text);
+        writeRequestText(op, text);
         writeDocText(op, text);
         op.vendorExtensions.put("nodeText", text);
         for (final List<CodegenParameter> params : List.of(op.pathParams, op.queryParams, op.headerParams,
@@ -1165,6 +1166,69 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         text.put("argsOffset", String.join(", ", offset));
         text.put("argsPageNumber", String.join(", ", pageNumber));
         text.put("result", op.returnType == null || op.returnType.isEmpty() ? "void" : op.returnType);
+    }
+
+    /** The arguments of the request call that follow from the body and the declared error responses. */
+    void writeRequestText(CodegenOperation op, Map<String, String> text) {
+        final boolean form = op.getHasFormParams();
+        final boolean selector = truthy(nodeOpFlag(op, "hasContentTypeSelector"));
+        final Object consumes = nodeOpFlag(op, "effectiveConsumes");
+        final String first = "'" + (consumes == null ? "" : Escapers.HTML.escape(consumes.toString())) + "'";
+        text.put("contentType", selector ? "requestContentType ?? " + first : first);
+        final CodegenParameter body = form ? null : op.bodyParam;
+        text.put("bodyArgument", form ? (selector ? "requestBody" : "formBody") : body == null ? "null" : body.paramName);
+        final StringBuilder types = new StringBuilder();
+        if (body != null && body.isModel) {
+            types.append(",\n      ").append(toStringLiteral(body.baseType));
+        }
+        if (body != null && body.isArray && body.items != null && body.items.isModel) {
+            types.append(",\n      ").append(toStringLiteral(body.items.complexType));
+        }
+        text.put("bodyTypes", types.toString());
+        text.put("operationId", op.operationIdOriginal == null ? op.operationId : op.operationIdOriginal);
+        text.put("errorDecoders", errorDecoders(op));
+        text.put("returnTag", op.returnType == null || op.returnType.isEmpty()
+                ? "" : "   * @return " + op.returnType + "\n");
+        final Object members = nodeOpFlag(op, "successResponses");
+        for (final Object entry : members instanceof List ? (List<?>) members : List.of()) {
+            @SuppressWarnings("unchecked")
+            final Map<String, Object> member = (Map<String, Object>) entry;
+            writeMemberText(member);
+        }
+    }
+
+    /** The condition and the two decoding expressions of one of several success responses. */
+    static void writeMemberText(Map<String, Object> member) {
+        member.put("nodeCondition", truthy(member.get("isRange"))
+                ? "statusCode >= 200 && statusCode < 300" : "statusCode === " + member.get("statusCode"));
+        final boolean wraps = truthy(member.get("wrapsReturn"));
+        final String open = wraps ? "new " + member.get("wrapClass") + "(" : "";
+        final String close = wraps ? ")" : "";
+        member.put("nodeFromJson", open + orEmpty(member.get("decodeJson")) + close);
+        member.put("nodeFromValue", open + orEmpty(member.get(wraps ? "decodeWrappedValue" : "decodeValue")) + close);
+    }
+
+    private static String orEmpty(@Nullable Object value) {
+        return value == null ? "" : value.toString();
+    }
+
+    /** The map from an error status to the function that decodes its body, or {@code undefined}. */
+    static String errorDecoders(CodegenOperation op) {
+        if (!truthy(nodeOpFlag(op, "hasErrorSchemaResponses"))) {
+            return "      undefined,\n";
+        }
+        final StringBuilder out = new StringBuilder("      {\n");
+        final Object responses = nodeOpFlag(op, "errorSchemaResponses");
+        for (final Object entry : responses instanceof List ? (List<?>) responses : List.of()) {
+            final Map<?, ?> response = (Map<?, ?>) entry;
+            out.append("        '").append(response.get("status"))
+                    .append("': (statusCode, responseHeaders, responseBody, request) =>\n          ")
+                    .append(response.get("schemaClassName"))
+                    .append(".fromErrorResponse(statusCode, responseHeaders, responseBody, request)")
+                    .append(truthy(response.get("isLast")) ? "" : ",")
+                    .append('\n');
+        }
+        return out.append("      },\n").toString();
     }
 
     /** The lines of the operation's documentation comments that depend on what the operation declares. */

@@ -1884,17 +1884,10 @@ kotlin/usage_statements.mustache	branch:decided.clientExampleOperation	1
 kotlin/usage_statements.mustache	branch:decided.clientHasExampleOperation	2
 kotlin/usage_statements.mustache	section:returnType	2
 node/api/apis.mustache	branch:-last	1
-node/api/apis.mustache	branch:isArray	2
 node/api/apis.mustache	branch:serverVariables	1
-node/api/apis.mustache	branch:vendorExtensions.decided.opBodyParameter	6
-node/api/apis.mustache	branch:vendorExtensions.decided.opErrorSchemaResponses	2
-node/api/apis.mustache	branch:vendorExtensions.decided.opFormFields	6
-node/api/apis.mustache	branch:vendorExtensions.decided.opHasContentTypeSelector	8
-node/api/apis.mustache	branch:vendorExtensions.decided.opHasErrorSchemaResponses	4
 node/api/apis.mustache	branch:vendorExtensions.decided.opHasMultiple2xx	1
 node/api/apis.mustache	branch:vendorExtensions.decided.opHasPagesMethod	2
-node/api/apis.mustache	branch:vendorExtensions.decided.opIdAsWritten	4
-node/api/apis.mustache	branch:vendorExtensions.decided.opReturns	3
+node/api/apis.mustache	branch:vendorExtensions.decided.opReturns	2
 node/api/apis.mustache	branch:vendorExtensions.decided.opStreamIsModel	2
 node/api/apis.mustache	branch:vendorExtensions.decided.opStreamOnly	4
 node/api/apis.mustache	branch:vendorExtensions.decided.opStreamRecordSeparated	2
@@ -1902,7 +1895,7 @@ node/api/apis.mustache	branch:vendorExtensions.decided.opStreamTyped	2
 node/api/apis.mustache	branch:vendorExtensions.decided.opStreamsBinary	4
 node/api/apis.mustache	branch:vendorExtensions.decided.opStreamsJsonLines	1
 node/api/apis.mustache	branch:vendorExtensions.decided.opStreamsSse	3
-node/api/apis.mustache	branch:vendorExtensions.decided.opSuccessResponses	2
+node/api/apis.mustache	branch:vendorExtensions.decided.opSuccessResponses	1
 node/api/apis.mustache	branch:vendorExtensions.decided.pagingBody	1
 node/api/apis.mustache	branch:vendorExtensions.decided.pagingHasHasMore	6
 node/api/apis.mustache	branch:vendorExtensions.decided.pagingId	2
@@ -1933,8 +1926,6 @@ node/api/apis.mustache	section:hasStreamOptions	1
 node/api/apis.mustache	section:hasTemporalImport	1
 node/api/apis.mustache	section:imports.0	1
 node/api/apis.mustache	section:isEnum	1
-node/api/apis.mustache	section:isLast	2
-node/api/apis.mustache	section:isRange	2
 node/api/apis.mustache	section:tagDescription	1
 node/api/apis.mustache	section:tagExternalDocs	1
 node/api/apis.mustache	section:tagParent	1
@@ -1942,7 +1933,6 @@ node/api/apis.mustache	section:tagSummary	1
 node/api/apis.mustache	section:usesObjectSerializer	1
 node/api/apis.mustache	section:usesValueSerializer	1
 node/api/apis.mustache	section:vendorExtensions.op.declaresEnums	1
-node/api/apis.mustache	section:wrapsReturn	4
 node/api/index.mustache	section:hasAnyOptionsClasses	1
 node/api/operation_doc_examples.mustache	branch:vendorExtensions.decided.opExposedExtensions	1
 node/api/operation_doc_examples.mustache	branch:vendorExtensions.decided.opHasExposedExtensions	1

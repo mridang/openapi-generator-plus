@@ -179,9 +179,9 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
       {{#servers}}{{#-first}}serverUrl && (serverUrl.startsWith('http://') || serverUrl.startsWith('https://')) ? serverUrl + path : {{/-first}}{{/servers}}path,
       queryParams,
       headerParams,
-      {{#vendorExtensions.decided.opFormFields}}{{#vendorExtensions.decided.opHasContentTypeSelector}}requestBody{{/vendorExtensions.decided.opHasContentTypeSelector}}{{^vendorExtensions.decided.opHasContentTypeSelector}}formBody{{/vendorExtensions.decided.opHasContentTypeSelector}}{{/vendorExtensions.decided.opFormFields}}{{^vendorExtensions.decided.opFormFields}}{{#vendorExtensions.decided.opBodyParameter}}{{paramName}}{{/vendorExtensions.decided.opBodyParameter}}{{^vendorExtensions.decided.opBodyParameter}}null{{/vendorExtensions.decided.opBodyParameter}}{{/vendorExtensions.decided.opFormFields}},
+      {{{vendorExtensions.nodeText.bodyArgument}}},
       [{{#produces}}'{{{mediaType}}}'{{^-last}}, {{/-last}}{{/produces}}],
-      {{#vendorExtensions.decided.opHasContentTypeSelector}}requestContentType ?? '{{vendorExtensions.op.effectiveConsumes}}'{{/vendorExtensions.decided.opHasContentTypeSelector}}{{^vendorExtensions.decided.opHasContentTypeSelector}}'{{vendorExtensions.op.effectiveConsumes}}'{{/vendorExtensions.decided.opHasContentTypeSelector}},
+      {{{vendorExtensions.nodeText.contentType}}},
       {{{vendorExtensions.nodeText.security}}},
       {{{vendorExtensions.nodeText.binaryBody}}},
       {{#vendorExtensions.decided.opStreamIsModel}}(json: unknown) => ObjectSerializer.deserialize(json, {{{vendorExtensions.op.streamItem}}})!{{/vendorExtensions.decided.opStreamIsModel}}{{^vendorExtensions.decided.opStreamIsModel}}{{#vendorExtensions.decided.opStreamTyped}}(json: unknown) => json as {{{vendorExtensions.op.streamItem}}}{{/vendorExtensions.decided.opStreamTyped}}{{^vendorExtensions.decided.opStreamTyped}}null{{/vendorExtensions.decided.opStreamTyped}}{{/vendorExtensions.decided.opStreamIsModel}},
@@ -192,22 +192,9 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
       {{#vendorExtensions.decided.opStreamRecordSeparated}}true{{/vendorExtensions.decided.opStreamRecordSeparated}}{{^vendorExtensions.decided.opStreamRecordSeparated}}false{{/vendorExtensions.decided.opStreamRecordSeparated}},
 {{/vendorExtensions.decided.opStreamsSse}}
       streamOptions,
-{{#vendorExtensions.decided.opHasErrorSchemaResponses}}
-      {
-{{#vendorExtensions.decided.opErrorSchemaResponses}}
-        '{{{status}}}': (statusCode, responseHeaders, responseBody, request) =>
-          {{{schemaClassName}}}.fromErrorResponse(statusCode, responseHeaders, responseBody, request){{^isLast}},{{/isLast}}
-{{/vendorExtensions.decided.opErrorSchemaResponses}}
-      },
-{{/vendorExtensions.decided.opHasErrorSchemaResponses}}
-{{^vendorExtensions.decided.opHasErrorSchemaResponses}}
-      undefined,
-{{/vendorExtensions.decided.opHasErrorSchemaResponses}}
-      '{{nickname}}',
-      {{#lambda.tsString}}{{#vendorExtensions.decided.opIdAsWritten}}{{{operationIdOriginal}}}{{/vendorExtensions.decided.opIdAsWritten}}{{^vendorExtensions.decided.opIdAsWritten}}{{{operationId}}}{{/vendorExtensions.decided.opIdAsWritten}}{{/lambda.tsString}},
-      {{#lambda.tsString}}{{{path}}}{{/lambda.tsString}}{{^vendorExtensions.decided.opFormFields}}{{#vendorExtensions.decided.opBodyParameter}}{{#vendorExtensions.decided.paramModel}},
-      {{#lambda.tsString}}{{{baseType}}}{{/lambda.tsString}}{{/vendorExtensions.decided.paramModel}}{{#isArray}}{{#items.isModel}},
-      {{#lambda.tsString}}{{{items.complexType}}}{{/lambda.tsString}}{{/items.isModel}}{{/isArray}}{{/vendorExtensions.decided.opBodyParameter}}{{/vendorExtensions.decided.opFormFields}}
+{{{vendorExtensions.nodeText.errorDecoders}}}      '{{nickname}}',
+      {{#lambda.tsString}}{{{vendorExtensions.nodeText.operationId}}}{{/lambda.tsString}},
+      {{#lambda.tsString}}{{{path}}}{{/lambda.tsString}}{{{vendorExtensions.nodeText.bodyTypes}}}
     );
   }
 {{/vendorExtensions.decided.opStreamOnly}}
@@ -228,10 +215,7 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{/vendorExtensions.decided.opResponseSummaries}}
 {{>api/operation_doc_examples}}
 {{{vendorExtensions.nodeText.paramDocs}}}   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
-{{#vendorExtensions.decided.opReturns}}
-   * @return {{{returnType}}}
-{{/vendorExtensions.decided.opReturns}}
-   * @throws {ApiException} if fails to make API call
+{{{vendorExtensions.nodeText.returnTag}}}   * @throws {ApiException} if fails to make API call
 {{{vendorExtensions.nodeText.throwsDocs}}}{{{vendorExtensions.nodeText.deprecatedTag}}}{{{vendorExtensions.nodeText.externalDocsTag}}}   */
   async {{nickname}}({{{vendorExtensions.nodeText.signature}}}): Promise<{{{vendorExtensions.nodeText.result}}}> {
 {{#vendorExtensions.decided.opReturns}}
@@ -284,21 +268,21 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
       {{#vendorExtensions.decided.pagingUrlPaged}}pageUrl ?? {{/vendorExtensions.decided.pagingUrlPaged}}{{#servers}}{{#-first}}serverUrl && (serverUrl.startsWith('http://') || serverUrl.startsWith('https://')) ? serverUrl + path : {{/-first}}{{/servers}}path,
       queryParams,
       headerParams,
-      {{#vendorExtensions.decided.opFormFields}}{{#vendorExtensions.decided.opHasContentTypeSelector}}requestBody{{/vendorExtensions.decided.opHasContentTypeSelector}}{{^vendorExtensions.decided.opHasContentTypeSelector}}formBody{{/vendorExtensions.decided.opHasContentTypeSelector}}{{/vendorExtensions.decided.opFormFields}}{{^vendorExtensions.decided.opFormFields}}{{#vendorExtensions.decided.opBodyParameter}}{{paramName}}{{/vendorExtensions.decided.opBodyParameter}}{{^vendorExtensions.decided.opBodyParameter}}null{{/vendorExtensions.decided.opBodyParameter}}{{/vendorExtensions.decided.opFormFields}},
+      {{{vendorExtensions.nodeText.bodyArgument}}},
       [{{#produces}}'{{{mediaType}}}'{{^-last}}, {{/-last}}{{/produces}}],
-      {{#vendorExtensions.decided.opHasContentTypeSelector}}requestContentType ?? '{{vendorExtensions.op.effectiveConsumes}}'{{/vendorExtensions.decided.opHasContentTypeSelector}}{{^vendorExtensions.decided.opHasContentTypeSelector}}'{{vendorExtensions.op.effectiveConsumes}}'{{/vendorExtensions.decided.opHasContentTypeSelector}},
+      {{{vendorExtensions.nodeText.contentType}}},
 {{^vendorExtensions.decided.opStreamsBinary}}
       {{#vendorExtensions.decided.opHasMultiple2xx}}(json: unknown, statusCode: number): {{{returnType}}} => {
 {{#vendorExtensions.decided.opSuccessResponses}}
-        if ({{#isRange}}statusCode >= 200 && statusCode < 300{{/isRange}}{{^isRange}}statusCode === {{statusCode}}{{/isRange}}) {
-          return {{#wrapsReturn}}new {{wrapClass}}({{{decodeJson}}}){{/wrapsReturn}}{{^wrapsReturn}}{{{decodeJson}}}{{/wrapsReturn}};
+        if ({{{nodeCondition}}}) {
+          return {{{nodeFromJson}}};
         }
 {{/vendorExtensions.decided.opSuccessResponses}}
         /* An undeclared success status decodes as the union return type: the
          * first member, in declaration order, that the body decodes as wins. */
         const candidates: Array<(value: unknown) => unknown> = [
 {{#vendorExtensions.decided.opSuccessResponses}}
-          (value: unknown) => {{#wrapsReturn}}new {{wrapClass}}({{{decodeWrappedValue}}}){{/wrapsReturn}}{{^wrapsReturn}}{{{decodeValue}}}{{/wrapsReturn}},
+          (value: unknown) => {{{nodeFromValue}}},
 {{/vendorExtensions.decided.opSuccessResponses}}
         ];
         let lastError: unknown;
@@ -321,21 +305,8 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{/vendorExtensions.decided.opStreamsBinary}}
       '{{nickname}}',
       {{#vendorExtensions.decided.pagingUrlPaged}}pageUrl !== undefined && requestOptions !== undefined ? { ...requestOptions, rawQuery: undefined } : {{/vendorExtensions.decided.pagingUrlPaged}}requestOptions,
-{{#vendorExtensions.decided.opHasErrorSchemaResponses}}
-      {
-{{#vendorExtensions.decided.opErrorSchemaResponses}}
-        '{{{status}}}': (statusCode, responseHeaders, responseBody, request) =>
-          {{{schemaClassName}}}.fromErrorResponse(statusCode, responseHeaders, responseBody, request){{^isLast}},{{/isLast}}
-{{/vendorExtensions.decided.opErrorSchemaResponses}}
-      },
-{{/vendorExtensions.decided.opHasErrorSchemaResponses}}
-{{^vendorExtensions.decided.opHasErrorSchemaResponses}}
-      undefined,
-{{/vendorExtensions.decided.opHasErrorSchemaResponses}}
-      {{#lambda.tsString}}{{#vendorExtensions.decided.opIdAsWritten}}{{{operationIdOriginal}}}{{/vendorExtensions.decided.opIdAsWritten}}{{^vendorExtensions.decided.opIdAsWritten}}{{{operationId}}}{{/vendorExtensions.decided.opIdAsWritten}}{{/lambda.tsString}},
-      {{#lambda.tsString}}{{{path}}}{{/lambda.tsString}}{{^vendorExtensions.decided.opFormFields}}{{#vendorExtensions.decided.opBodyParameter}}{{#vendorExtensions.decided.paramModel}},
-      {{#lambda.tsString}}{{{baseType}}}{{/lambda.tsString}}{{/vendorExtensions.decided.paramModel}}{{#isArray}}{{#items.isModel}},
-      {{#lambda.tsString}}{{{items.complexType}}}{{/lambda.tsString}}{{/items.isModel}}{{/isArray}}{{/vendorExtensions.decided.opBodyParameter}}{{/vendorExtensions.decided.opFormFields}}
+{{{vendorExtensions.nodeText.errorDecoders}}}      {{#lambda.tsString}}{{{vendorExtensions.nodeText.operationId}}}{{/lambda.tsString}},
+      {{#lambda.tsString}}{{{path}}}{{/lambda.tsString}}{{{vendorExtensions.nodeText.bodyTypes}}}
     );
   }
 {{#vendorExtensions.decided.opHasPagesMethod}}

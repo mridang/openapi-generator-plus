@@ -282,6 +282,86 @@ class BetterNodeCodegenTest {
                 BetterNodeCodegen.pageParameterDocs(DOC_TEXT, op));
     }
 
+    private static Map<String, String> requestText(CodegenOperation op, Map<String, Object> decided) {
+        op.vendorExtensions.put("op", decided);
+        final Map<String, String> text = new HashMap<>();
+        new BetterNodeCodegen().writeRequestText(op, text);
+        return text;
+    }
+
+    @Test
+    @DisplayName("the body argument is the form, the body parameter or null, with its model names")
+    void requestTextOfTheBody() {
+        final CodegenOperation op = new CodegenOperation();
+        op.operationId = "listItems";
+        Map<String, String> text = requestText(op, Map.of("effectiveConsumes", "text/csv"));
+        assertEquals("null", text.get("bodyArgument"));
+        assertEquals("", text.get("bodyTypes"));
+        assertEquals("'text/csv'", text.get("contentType"));
+        assertEquals("listItems", text.get("operationId"));
+        op.operationIdOriginal = "list-items";
+        op.bodyParam = new CodegenParameter();
+        op.bodyParam.paramName = "item";
+        op.bodyParam.isModel = true;
+        op.bodyParam.baseType = "Item";
+        text = requestText(op, Map.of());
+        assertEquals("item", text.get("bodyArgument"));
+        assertEquals(",\n      'Item'", text.get("bodyTypes"));
+        assertEquals("list-items", text.get("operationId"));
+        op.bodyParam.isModel = false;
+        op.bodyParam.isArray = true;
+        op.bodyParam.items = new CodegenProperty();
+        op.bodyParam.items.isModel = true;
+        op.bodyParam.items.complexType = "Part";
+        assertEquals(",\n      'Part'", requestText(op, Map.of()).get("bodyTypes"));
+    }
+
+    @Test
+    @DisplayName("a form is sent as formBody, or as requestBody when the caller picks the content type")
+    void requestTextOfAForm() {
+        final CodegenOperation op = new CodegenOperation();
+        op.formParams.add(new CodegenParameter());
+        assertEquals("formBody", requestText(op, Map.of()).get("bodyArgument"));
+        final Map<String, String> text =
+                requestText(op, Map.of("hasContentTypeSelector", true, "effectiveConsumes", "text/csv"));
+        assertEquals("requestBody", text.get("bodyArgument"));
+        assertEquals("requestContentType ?? 'text/csv'", text.get("contentType"));
+    }
+
+    @Test
+    @DisplayName("declared error bodies are decoded by status")
+    void errorDecodersByStatus() {
+        final CodegenOperation op = new CodegenOperation();
+        assertEquals("      undefined,\n", BetterNodeCodegen.errorDecoders(op));
+        op.vendorExtensions.put("op", Map.of("hasErrorSchemaResponses", true, "errorSchemaResponses", List.of(
+                Map.of("status", "400", "schemaClassName", "ProblemError"),
+                Map.of("status", "404", "schemaClassName", "MissingError", "isLast", true))));
+        assertEquals("      {\n"
+                        + "        '400': (statusCode, responseHeaders, responseBody, request) =>\n"
+                        + "          ProblemError.fromErrorResponse(statusCode, responseHeaders, responseBody, request),\n"
+                        + "        '404': (statusCode, responseHeaders, responseBody, request) =>\n"
+                        + "          MissingError.fromErrorResponse(statusCode, responseHeaders, responseBody, request)\n"
+                        + "      },\n",
+                BetterNodeCodegen.errorDecoders(op));
+    }
+
+    @Test
+    @DisplayName("one of several success responses is matched by status and wrapped where the union needs it")
+    void memberTextByStatusAndWrapping() {
+        final Map<String, Object> plain = new HashMap<>(Map.of(
+                "statusCode", "201", "decodeJson", "decode(json)", "decodeValue", "decode(value)"));
+        BetterNodeCodegen.writeMemberText(plain);
+        assertEquals("statusCode === 201", plain.get("nodeCondition"));
+        assertEquals("decode(json)", plain.get("nodeFromJson"));
+        assertEquals("decode(value)", plain.get("nodeFromValue"));
+        final Map<String, Object> wrapped = new HashMap<>(Map.of("isRange", true, "wrapsReturn", true,
+                "wrapClass", "Result", "decodeJson", "decode(json)", "decodeWrappedValue", "decode(value)"));
+        BetterNodeCodegen.writeMemberText(wrapped);
+        assertEquals("statusCode >= 200 && statusCode < 300", wrapped.get("nodeCondition"));
+        assertEquals("new Result(decode(json))", wrapped.get("nodeFromJson"));
+        assertEquals("new Result(decode(value))", wrapped.get("nodeFromValue"));
+    }
+
     private static CodegenProperty leaf(java.util.function.Consumer<CodegenProperty> kind) {
         final CodegenProperty property = new CodegenProperty();
         property.isPrimitiveType = true;
