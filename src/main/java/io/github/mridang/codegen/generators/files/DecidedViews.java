@@ -323,6 +323,181 @@ public final class DecidedViews {
         }
     }
 
+    /**
+     * Attaches the view of one validation check of a property to its entry.
+     *
+     * @param entry the entry
+     */
+    public static void check(Map<String, Object> entry) {
+        entry.put("decidedCheck", new Check(entry));
+    }
+
+    /**
+     * Attaches the view of the checks of one property to its entry.
+     *
+     * @param entry the entry
+     */
+    public static void checkedProperty(Map<String, Object> entry) {
+        entry.put("decidedCheck", new CheckedProperty(entry));
+    }
+
+    /**
+     * Attaches the view of the checked properties of a model to its vendor extensions.
+     *
+     * @param extensions the vendor extensions of the model
+     */
+    public static void checkedModel(Map<String, Object> extensions) {
+        extensions.put("decidedChecks", new CheckedModel(extensions));
+    }
+
+    /** The properties of a model that the request body validator looks at. */
+    public static final class CheckedModel {
+        private final Map<String, Object> extensions;
+
+        CheckedModel(Map<String, Object> extensions) {
+            this.extensions = extensions;
+        }
+
+        /** The properties with a check, or with a nested model that has one. */
+        @Nullable
+        public Object checkProperties() {
+            return extensions.get("constraintProps");
+        }
+    }
+
+    /** One property the request body validator looks at. */
+    public static final class CheckedProperty {
+        private final Map<String, Object> entry;
+
+        CheckedProperty(Map<String, Object> entry) {
+            this.entry = entry;
+        }
+
+        /** The checks of the value of the property. */
+        @Nullable
+        public Object checkList() {
+            return entry.get("checks");
+        }
+
+        /** Whether the value of the property has checks of its own. */
+        @Nullable
+        public Object checkOwn() {
+            return entry.get("hasChecks");
+        }
+
+        /** Whether the property holds a model that is validated. */
+        @Nullable
+        public Object checkNested() {
+            return entry.get("hasNestedModel");
+        }
+
+        /** Whether the property holds a list of models that are validated. */
+        @Nullable
+        public Object checkNestedItems() {
+            return entry.get("hasNestedItemsModel");
+        }
+    }
+
+    /** One validation keyword of a property, with its limit. */
+    public static final class Check {
+        private final Map<String, Object> entry;
+
+        Check(Map<String, Object> entry) {
+            this.entry = entry;
+        }
+
+        /** Whether the check is the {@code minLength} keyword. */
+        public boolean checkMinLength() {
+            return "minLength".equals(entry.get("keyword"));
+        }
+
+        /** Whether the check is the {@code maxLength} keyword. */
+        public boolean checkMaxLength() {
+            return "maxLength".equals(entry.get("keyword"));
+        }
+
+        /** Whether the check is the {@code pattern} keyword. */
+        public boolean checkPattern() {
+            return "pattern".equals(entry.get("keyword"));
+        }
+
+        /** Whether the check is the {@code minimum} keyword. */
+        public boolean checkMinimum() {
+            return "minimum".equals(entry.get("keyword"));
+        }
+
+        /** Whether the check is the {@code maximum} keyword. */
+        public boolean checkMaximum() {
+            return "maximum".equals(entry.get("keyword"));
+        }
+
+        /** Whether the check is the {@code exclusiveMinimum} keyword. */
+        public boolean checkExclusiveMinimum() {
+            return "exclusiveMinimum".equals(entry.get("keyword"));
+        }
+
+        /** Whether the check is the {@code exclusiveMaximum} keyword. */
+        public boolean checkExclusiveMaximum() {
+            return "exclusiveMaximum".equals(entry.get("keyword"));
+        }
+
+        /** Whether the check is the {@code multipleOf} keyword. */
+        public boolean checkMultipleOf() {
+            return "multipleOf".equals(entry.get("keyword"));
+        }
+
+        /** Whether the check is the {@code minItems} keyword. */
+        public boolean checkMinItems() {
+            return "minItems".equals(entry.get("keyword"));
+        }
+
+        /** Whether the check is the {@code maxItems} keyword. */
+        public boolean checkMaxItems() {
+            return "maxItems".equals(entry.get("keyword"));
+        }
+
+        /** Whether the check is the {@code minProperties} keyword. */
+        public boolean checkMinProperties() {
+            return "minProperties".equals(entry.get("keyword"));
+        }
+
+        /** Whether the check is the {@code maxProperties} keyword. */
+        public boolean checkMaxProperties() {
+            return "maxProperties".equals(entry.get("keyword"));
+        }
+
+        /** Whether the check compares with a limit rather than a pattern. */
+        public boolean checkLimited() {
+            return !checkPattern();
+        }
+
+        /** The limit as an integer literal, when it is an integer too large for a double to hold. */
+        @Nullable
+        public Object checkIntegerLimit() {
+            return entry.get("integerLimit");
+        }
+
+        /** Whether the check compares with a limit that a double holds. */
+        public boolean checkDoubleLimited() {
+            return checkLimited() && entry.get("integerLimit") == null;
+        }
+
+        /** The limit as a numeric literal: the double form of a numeric bound, else the count. */
+        public String checkLimitText() {
+            final Object value = entry.get("limitDouble");
+            return String.valueOf(value == null ? entry.get("limit") : value);
+        }
+
+        /** The limit as a floating point literal, zero for a pattern. */
+        public String checkFloatLimit() {
+            if (checkPattern()) {
+                return "0.0";
+            }
+            final Object value = entry.get("limitDouble");
+            return value == null ? entry.get("limit") + ".0" : value.toString();
+        }
+    }
+
     /** A server of the document or a server variant of an operation. */
     public static final class Server {
         private final Map<String, Object> entry;

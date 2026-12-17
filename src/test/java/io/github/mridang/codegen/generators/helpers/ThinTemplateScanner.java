@@ -203,7 +203,7 @@ public final class ThinTemplateScanner {
     } else if (path.startsWith("decided.")) {
       path = path.substring("decided.".length());
     } else {
-      path = path.replaceFirst("^decided(Slot|Server|Variable|Operations|Scheme|Check)\\.", "");
+      path = path.replaceFirst("^(vendorExtensions\\.)?decided(Slot|Server|Variable|Operations|Scheme|Check|Checks)\\.", "");
     }
     if (allowed.contains(name) || allowed.contains(path)) {
       return Optional.empty();

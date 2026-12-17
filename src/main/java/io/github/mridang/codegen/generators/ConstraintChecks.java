@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators;
 
+import io.github.mridang.codegen.generators.files.DecidedViews;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.Shape;
 import io.swagger.v3.oas.models.OpenAPI;
@@ -106,6 +107,7 @@ public final class ConstraintChecks {
                     continue;
                 }
                 final Map<String, Object> view = new HashMap<>();
+                DecidedViews.checkedProperty(view);
                 view.put("prop", prop);
                 decidedFacts(view, prop);
                 // The escaped wire name (vendorExtensions.wireLiteral) lives on the property; the view must expose
@@ -126,6 +128,7 @@ public final class ConstraintChecks {
                 }
                 props.add(view);
             }
+            DecidedViews.checkedModel(model.vendorExtensions);
             model.vendorExtensions.put("constraintProps", props);
             result.add(model);
         }
@@ -340,6 +343,7 @@ public final class ConstraintChecks {
 
     private static Map<String, Object> check(String keyword, String limit, String message) {
         final Map<String, Object> c = new HashMap<>();
+        DecidedViews.check(c);
         c.put("keyword", keyword);
         c.put("is" + Character.toUpperCase(keyword.charAt(0)) + keyword.substring(1), true);
         c.put("limit", limit);

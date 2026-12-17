@@ -1,7 +1,9 @@
 package io.github.mridang.codegen.generators.files;
 
+import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
+import org.openapitools.codegen.CodegenModel;
 
 /**
  * The decided view of the client as a whole, read by templates as {@code decided}: which credentials
@@ -285,5 +287,47 @@ public final class DecidedClient {
   @Nullable
   public Object clientHasInfoBlock() {
     return data.get("hasInfoBlock");
+  }
+
+  /** Whether any validated model checks a pattern. */
+  public boolean clientChecksPattern() {
+    return checksAny("pattern");
+  }
+
+  /** Whether any validated model checks {@code multipleOf}. */
+  public boolean clientChecksMultipleOf() {
+    return checksAny("multipleOf");
+  }
+
+  /** Whether any validated model checks a smallest length, item count or property count. */
+  public boolean clientChecksMinSize() {
+    return checksAny("minLength", "minItems", "minProperties");
+  }
+
+  /** Whether any validated model checks a largest length, item count or property count. */
+  public boolean clientChecksMaxSize() {
+    return checksAny("maxLength", "maxItems", "maxProperties");
+  }
+
+  private boolean checksAny(String... keywords) {
+    final Object models = data.get("constraintModels");
+    if (!(models instanceof List)) {
+      return false;
+    }
+    final List<String> wanted = List.of(keywords);
+    for (final Object model : (List<?>) models) {
+      for (final Object property : listOf(((CodegenModel) model).vendorExtensions.get("constraintProps"))) {
+        for (final Object check : listOf(((Map<?, ?>) property).get("checks"))) {
+          if (wanted.contains(((Map<?, ?>) check).get("keyword"))) {
+            return true;
+          }
+        }
+      }
+    }
+    return false;
+  }
+
+  private static List<?> listOf(@Nullable Object value) {
+    return value instanceof List ? (List<?>) value : List.of();
   }
 }

@@ -235,7 +235,7 @@ fn join(path: &str, name: &str) -> String {
     }
 }
 {{#decided.clientConstraintModels}}
-{{#vendorExtensions.isTuple}}
+{{#vendorExtensions.decided.positional}}
 
 impl Validated for crate::models::{{classname}} {
     /// A tuple has no named properties, so the element positions are not
@@ -244,38 +244,38 @@ impl Validated for crate::models::{{classname}} {
         Ok(())
     }
 }
-{{/vendorExtensions.isTuple}}
-{{^vendorExtensions.isTuple}}
+{{/vendorExtensions.decided.positional}}
+{{^vendorExtensions.decided.positional}}
 
 impl Validated for crate::models::{{classname}} {
     fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
-{{#vendorExtensions.constraintProps}}
-{{#hasChecks}}
+{{#vendorExtensions.decidedChecks.checkProperties}}
+{{#decidedCheck.checkOwn}}
         {
             const CHECKS: &[Check] = &[
-{{#checks}}
+{{#decidedCheck.checkList}}
                 Check {
-                    kind: Kind::{{#isMinLength}}MinLength{{/isMinLength}}{{#isMaxLength}}MaxLength{{/isMaxLength}}{{#isPattern}}Pattern{{/isPattern}}{{#isMinimum}}Minimum{{/isMinimum}}{{#isMaximum}}Maximum{{/isMaximum}}{{#isExclusiveMinimum}}ExclusiveMinimum{{/isExclusiveMinimum}}{{#isExclusiveMaximum}}ExclusiveMaximum{{/isExclusiveMaximum}}{{#isMultipleOf}}MultipleOf{{/isMultipleOf}}{{#isMinItems}}MinItems{{/isMinItems}}{{#isMaxItems}}MaxItems{{/isMaxItems}}{{#isMinProperties}}MinProperties{{/isMinProperties}}{{#isMaxProperties}}MaxProperties{{/isMaxProperties}},
-                    limit: {{#isPattern}}0.0{{/isPattern}}{{^isPattern}}{{#limitDouble}}{{{limitDouble}}}{{/limitDouble}}{{^limitDouble}}{{{limit}}}.0{{/limitDouble}}{{/isPattern}},
-                    pattern: "{{#isPattern}}{{#lambda.rustString}}{{{pattern}}}{{/lambda.rustString}}{{/isPattern}}",
+                    kind: Kind::{{#decidedCheck.checkMinLength}}MinLength{{/decidedCheck.checkMinLength}}{{#decidedCheck.checkMaxLength}}MaxLength{{/decidedCheck.checkMaxLength}}{{#decidedCheck.checkPattern}}Pattern{{/decidedCheck.checkPattern}}{{#decidedCheck.checkMinimum}}Minimum{{/decidedCheck.checkMinimum}}{{#decidedCheck.checkMaximum}}Maximum{{/decidedCheck.checkMaximum}}{{#decidedCheck.checkExclusiveMinimum}}ExclusiveMinimum{{/decidedCheck.checkExclusiveMinimum}}{{#decidedCheck.checkExclusiveMaximum}}ExclusiveMaximum{{/decidedCheck.checkExclusiveMaximum}}{{#decidedCheck.checkMultipleOf}}MultipleOf{{/decidedCheck.checkMultipleOf}}{{#decidedCheck.checkMinItems}}MinItems{{/decidedCheck.checkMinItems}}{{#decidedCheck.checkMaxItems}}MaxItems{{/decidedCheck.checkMaxItems}}{{#decidedCheck.checkMinProperties}}MinProperties{{/decidedCheck.checkMinProperties}}{{#decidedCheck.checkMaxProperties}}MaxProperties{{/decidedCheck.checkMaxProperties}},
+                    limit: {{{decidedCheck.checkFloatLimit}}},
+                    pattern: "{{#decidedCheck.checkPattern}}{{#lambda.rustString}}{{{pattern}}}{{/lambda.rustString}}{{/decidedCheck.checkPattern}}",
                     rule: "{{#lambda.rustString}}{{{message}}}{{/lambda.rustString}}",
                 },
-{{/checks}}
+{{/decidedCheck.checkList}}
             ];
             check(&self.{{name}}, &join(path, "{{{vendorExtensions.wireLiteral}}}"), CHECKS)?;
         }
-{{/hasChecks}}
-{{#hasNestedModel}}
+{{/decidedCheck.checkOwn}}
+{{#decidedCheck.checkNested}}
         self.{{name}}.validate(&join(path, "{{{vendorExtensions.wireLiteral}}}"))?;
-{{/hasNestedModel}}
-{{#hasNestedItemsModel}}
+{{/decidedCheck.checkNested}}
+{{#decidedCheck.checkNestedItems}}
         self.{{name}}.validate(&join(path, "{{{vendorExtensions.wireLiteral}}}"))?;
-{{/hasNestedItemsModel}}
-{{/vendorExtensions.constraintProps}}
+{{/decidedCheck.checkNestedItems}}
+{{/vendorExtensions.decidedChecks.checkProperties}}
         Ok(())
     }
 }
-{{/vendorExtensions.isTuple}}
+{{/vendorExtensions.decided.positional}}
 {{/decided.clientConstraintModels}}
 
 /// Checks a request body against the validation keywords of its schema and of

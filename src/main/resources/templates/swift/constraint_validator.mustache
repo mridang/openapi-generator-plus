@@ -214,34 +214,34 @@ extension Array: ConstraintValidated where Element: ConstraintValidated {
 extension {{classname}}: ConstraintValidated {
     /// The checks of each property with a keyword, by wire name, compiled once.
     private static let constraintChecks: [(name: String, checks: [ConstraintCheck])] = [
-{{#vendorExtensions.constraintProps}}
-{{#hasChecks}}
+{{#vendorExtensions.decidedChecks.checkProperties}}
+{{#decidedCheck.checkOwn}}
         ("{{{vendorExtensions.wireLiteral}}}", [
-{{#checks}}
+{{#decidedCheck.checkList}}
             ConstraintCheck(
-                .{{#isMinLength}}minLength{{/isMinLength}}{{#isMaxLength}}maxLength{{/isMaxLength}}{{#isPattern}}pattern{{/isPattern}}{{#isMinimum}}minimum{{/isMinimum}}{{#isMaximum}}maximum{{/isMaximum}}{{#isExclusiveMinimum}}exclusiveMinimum{{/isExclusiveMinimum}}{{#isExclusiveMaximum}}exclusiveMaximum{{/isExclusiveMaximum}}{{#isMultipleOf}}multipleOf{{/isMultipleOf}}{{#isMinItems}}minItems{{/isMinItems}}{{#isMaxItems}}maxItems{{/isMaxItems}}{{#isMinProperties}}minProperties{{/isMinProperties}}{{#isMaxProperties}}maxProperties{{/isMaxProperties}},
-                {{#isPattern}}pattern: "{{#lambda.swiftString}}{{{pattern}}}{{/lambda.swiftString}}",{{/isPattern}}{{^isPattern}}{{#integerLimit}}integerLimit: {{{integerLimit}}},{{/integerLimit}}{{^integerLimit}}limit: {{#limitDouble}}{{{limitDouble}}}{{/limitDouble}}{{^limitDouble}}{{{limit}}}{{/limitDouble}},{{/integerLimit}}{{/isPattern}}
+                .{{#decidedCheck.checkMinLength}}minLength{{/decidedCheck.checkMinLength}}{{#decidedCheck.checkMaxLength}}maxLength{{/decidedCheck.checkMaxLength}}{{#decidedCheck.checkPattern}}pattern{{/decidedCheck.checkPattern}}{{#decidedCheck.checkMinimum}}minimum{{/decidedCheck.checkMinimum}}{{#decidedCheck.checkMaximum}}maximum{{/decidedCheck.checkMaximum}}{{#decidedCheck.checkExclusiveMinimum}}exclusiveMinimum{{/decidedCheck.checkExclusiveMinimum}}{{#decidedCheck.checkExclusiveMaximum}}exclusiveMaximum{{/decidedCheck.checkExclusiveMaximum}}{{#decidedCheck.checkMultipleOf}}multipleOf{{/decidedCheck.checkMultipleOf}}{{#decidedCheck.checkMinItems}}minItems{{/decidedCheck.checkMinItems}}{{#decidedCheck.checkMaxItems}}maxItems{{/decidedCheck.checkMaxItems}}{{#decidedCheck.checkMinProperties}}minProperties{{/decidedCheck.checkMinProperties}}{{#decidedCheck.checkMaxProperties}}maxProperties{{/decidedCheck.checkMaxProperties}},
+                {{#decidedCheck.checkPattern}}pattern: "{{#lambda.swiftString}}{{{pattern}}}{{/lambda.swiftString}}",{{/decidedCheck.checkPattern}}{{#decidedCheck.checkIntegerLimit}}integerLimit: {{{integerLimit}}},{{/decidedCheck.checkIntegerLimit}}{{#decidedCheck.checkDoubleLimited}}limit: {{{decidedCheck.checkLimitText}}},{{/decidedCheck.checkDoubleLimited}}
                 rule: "{{#lambda.swiftString}}{{{message}}}{{/lambda.swiftString}}"),
-{{/checks}}
+{{/decidedCheck.checkList}}
         ]),
-{{/hasChecks}}
-{{/vendorExtensions.constraintProps}}
+{{/decidedCheck.checkOwn}}
+{{/vendorExtensions.decidedChecks.checkProperties}}
     ]
 
     func validateConstraints(path: String) throws {
-{{#vendorExtensions.constraintProps}}
-{{#hasChecks}}
+{{#vendorExtensions.decidedChecks.checkProperties}}
+{{#decidedCheck.checkOwn}}
         try ConstraintValidator.check(
             self.{{name}}, path: ConstraintValidator.join(path, "{{{vendorExtensions.wireLiteral}}}"),
             checks: Self.constraintChecks.first { $0.name == "{{{vendorExtensions.wireLiteral}}}" }?.checks ?? [])
-{{/hasChecks}}
-{{#hasNestedModel}}
+{{/decidedCheck.checkOwn}}
+{{#decidedCheck.checkNested}}
         try self.{{name}}.validateConstraints(path: ConstraintValidator.join(path, "{{{vendorExtensions.wireLiteral}}}"))
-{{/hasNestedModel}}
-{{#hasNestedItemsModel}}
+{{/decidedCheck.checkNested}}
+{{#decidedCheck.checkNestedItems}}
         try self.{{name}}.validateConstraints(path: ConstraintValidator.join(path, "{{{vendorExtensions.wireLiteral}}}"))
-{{/hasNestedItemsModel}}
-{{/vendorExtensions.constraintProps}}
+{{/decidedCheck.checkNestedItems}}
+{{/vendorExtensions.decidedChecks.checkProperties}}
     }
 }
 {{/decided.clientConstraintModels}}
