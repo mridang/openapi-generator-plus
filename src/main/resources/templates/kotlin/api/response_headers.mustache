@@ -54,23 +54,7 @@ class {{className}}(
          */
         fun from(headers: ResponseHeaders): {{className}} =
             {{className}}(
-{{#decided.headers}}
-{{#setCookie}}
-                {{varName}} = headers.getAll("{{{wireName}}}").takeIf { it.isNotEmpty() },
-{{/setCookie}}
-{{^setCookie}}
-{{#isArray}}
-                {{varName}} =
-                    headers.getAll("{{{wireName}}}").takeIf { it.isNotEmpty() }
-                        ?.flatMap { it.split(',') }
-                        ?.map { {{#parser}}{{parser}}("{{{wireName}}}", it.trim()){{/parser}}{{^parser}}it.trim(){{/parser}} },
-{{/isArray}}
-{{^isArray}}
-                {{varName}} = header(headers, "{{{wireName}}}"){{#parser}}?.let { {{parser}}("{{{wireName}}}", it) }{{/parser}},
-{{/isArray}}
-{{/setCookie}}
-{{/decided.headers}}
-            )
+{{{kotlinHeaderReads}}}            )
 
         private fun header(
             headers: ResponseHeaders,

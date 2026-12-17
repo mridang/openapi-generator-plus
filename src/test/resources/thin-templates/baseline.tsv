@@ -1688,9 +1688,6 @@ kotlin/api/response_headers.mustache	branch:decided.usesLong	1
 kotlin/api/response_headers.mustache	branch:decided.usesParser	1
 kotlin/api/response_headers.mustache	branch:hasDescription	4
 kotlin/api/response_headers.mustache	branch:hasExample	2
-kotlin/api/response_headers.mustache	branch:isArray	2
-kotlin/api/response_headers.mustache	branch:parser	3
-kotlin/api/response_headers.mustache	branch:setCookie	2
 kotlin/api/response_headers.mustache	section:extraImports	1
 kotlin/api_info.mustache	section:appDescriptionProse	1
 kotlin/auth/scheme_authenticator.mustache	section:hasEnvVars	1

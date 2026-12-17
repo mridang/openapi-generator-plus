@@ -1140,7 +1140,36 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         }
         context.put("package", apiPackage() + ".options");
         context.put("extraImports", new ArrayList<>(extraImports));
+        context.put("kotlinHeaderReads", headers.headers().stream()
+                .map(header -> headerRead(header) + "\n")
+                .collect(Collectors.joining()));
         return super.responseHeadersFiles(op, headers, context);
+    }
+
+    /**
+     * The argument that reads one declared header into the response headers type.
+     *
+     * @param header the declared header
+     * @return the named argument with its trailing comma, without a trailing line break
+     */
+    static String headerRead(DecidedResponseHeaders.Header header) {
+        final String name = "\"" + header.wireName() + "\"";
+        final String start = "                " + header.varName() + " =";
+        final String lines = "headers.getAll(" + name + ").takeIf { it.isNotEmpty() }";
+        if (header.isSetCookie()) {
+            return start + " " + lines + ",";
+        }
+        final String parser = header.parser();
+        if (header.isArray()) {
+            return String.join("\n",
+                    start,
+                    "                    " + lines,
+                    "                        ?.flatMap { it.split(',') }",
+                    "                        ?.map { " + (parser == null ? "it.trim()"
+                            : parser + "(" + name + ", it.trim())") + " },");
+        }
+        return start + " header(headers, " + name + ")"
+                + (parser == null ? "" : "?.let { " + parser + "(" + name + ", it) }") + ",";
     }
 
     /**
