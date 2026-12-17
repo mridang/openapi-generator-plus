@@ -1,6 +1,8 @@
 package io.github.mridang.codegen.generators.files;
 
 import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
+import io.github.mridang.codegen.generators.model.DocText;
+import io.swagger.v3.oas.models.ExternalDocumentation;
 import io.github.mridang.codegen.generators.auth.SchemeKind;
 import java.util.AbstractMap;
 import java.util.ArrayList;
@@ -474,6 +476,95 @@ public class DecidedClient {
     return data.get("tagExternalDocs");
   }
 
+  private DocText docText() {
+    return (DocText) Objects.requireNonNull(data.get("docText"));
+  }
+
+  private String text(String key) {
+    return Objects.toString(data.get(key), "");
+  }
+
+  private String headerComment(String key) {
+    final String prefix = Objects.toString(data.get("headerCommentPrefix"), "// ");
+    final String comment = docText().comment(text(key), prefix);
+    // A line comment is not a docstring, so the triple quotes a docstring escapes stay as written.
+    return "# ".equals(prefix) ? comment.replace("\\\"\\\"\\\"", "\"\"\"") : comment;
+  }
+
+  /** The name of the API as the body of the line comment that heads a file. */
+  public String clientNameComment() {
+    return headerComment("appName");
+  }
+
+  /** The description of the API as the body of the line comment that heads a file. */
+  public String clientDescriptionComment() {
+    return headerComment("appDescriptionProse");
+  }
+
+  private static String xml(String value) {
+    return DocText.Escape.XML.apply(value);
+  }
+
+  /** The description of the package as XML text. */
+  public String clientDescriptionXml() {
+    return xml(DocText.Unescape.DOUBLE_QUOTED.apply(text("appDescription")));
+  }
+
+  /** The authors of the package as XML text. */
+  public String clientAuthorsXml() {
+    return xml(text("authors"));
+  }
+
+  /** The homepage of the package as XML text. */
+  public String clientHomepageXml() {
+    return xml(text("homepageUrl"));
+  }
+
+  /** The repository of the package as XML text. */
+  public String clientRepositoryXml() {
+    return xml(text("repositoryUrl"));
+  }
+
+  private String rst(String value) {
+    return DocText.Escape.RST.apply(docText().singleLine(value));
+  }
+
+  /** The summary of the tag of the file being rendered, as one line of reStructuredText. */
+  public String clientTagSummaryRst() {
+    return rst(text("tagSummary"));
+  }
+
+  /** The description of the tag of the file being rendered, as one line of reStructuredText. */
+  public String clientTagDescriptionRst() {
+    return rst(text("tagDescription"));
+  }
+
+  /** The sentence that names the parent of the tag, as one line of reStructuredText. */
+  public String clientTagParentRst() {
+    return rst("It belongs to the " + text("tagParent") + " API group.");
+  }
+
+  /** The link text of the external documentation of the tag, as one line of reStructuredText. */
+  public String clientTagDocsRst() {
+    final Object docs = data.get("tagExternalDocs");
+    final Object description =
+        docs instanceof Map
+            ? ((Map<?, ?>) docs).get("description")
+            : docs instanceof ExternalDocumentation
+                ? ((ExternalDocumentation) docs).getDescription()
+                : null;
+    return rst(Objects.toString(description, ""));
+  }
+
+  private String continued(String value) {
+    return value.replaceAll("\r?\n", "\n// ");
+  }
+
+  /** The parent of the tag of the file being rendered, with its lines kept in a line comment. */
+  public String clientTagParentComment() {
+    return continued(docText().comment(text("tagParent")));
+  }
+
   /**
    * The view of one row of shared template data (a server, a server variable, a response), which
    * also answers everything the client view answers.
@@ -511,6 +602,60 @@ public class DecidedClient {
 
     private boolean flag(String key) {
       return Boolean.TRUE.equals(row.get(key));
+    }
+
+    private String field(String key) {
+      return Objects.toString(row.get(key), "");
+    }
+
+    private String lines(String key) {
+      return field(key).replaceAll("\r?\n", "\n// ");
+    }
+
+    /** The heading of an example, with its lines kept in a line comment. */
+    public String rowHeadingComment() {
+      return lines("heading");
+    }
+
+    /** The summary of an example, with its lines kept in a line comment. */
+    public String rowSummaryComment() {
+      return lines("summary");
+    }
+
+    /** The value of an example or an extension, with its lines kept in a line comment. */
+    public String rowValueComment() {
+      return lines("value");
+    }
+
+    /** The name of an extension, with its lines kept in a line comment. */
+    public String rowNameComment() {
+      return lines("name");
+    }
+
+    private String docstring(String key) {
+      return DocText.Escape.RST_STAR.apply(
+          ((DocText) Objects.requireNonNull(data().get("docText"))).comment(field(key), ""));
+    }
+
+    /** The description of the row as text of a docstring, with stars escaped. */
+    public String rowDocstring() {
+      return docstring("description");
+    }
+
+    /** The description of the server as text of a docstring, with stars escaped. */
+    public String rowServerDocstring() {
+      return docstring("serverDescription");
+    }
+
+    /** The URL of the server as text of a block comment. */
+    public String rowUrlBlockComment() {
+      return DocText.Escape.BLOCK_END.apply(field("serverUrl"));
+    }
+
+    /** The description of the server as one line of a block comment. */
+    public String rowDescriptionBlockComment() {
+      return DocText.Escape.BLOCK_END.apply(
+          ((DocText) Objects.requireNonNull(data().get("docText"))).line(field("serverDescription")));
     }
 
     /** The description of the server, or null. */

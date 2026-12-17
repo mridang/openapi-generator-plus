@@ -104,6 +104,27 @@ public final class DocText {
                 return line.replace("\"\"\"", "\\\"\\\"\\\"");
             }
         },
+        /** reStructuredText: the characters Sphinx reads as inline markup are escaped. */
+        RST {
+            @Override
+            public String apply(String line) {
+                return line.replaceAll("([\\\\*`|_])", "\\\\$1");
+            }
+        },
+        /** A star in a Python docstring, which reStructuredText reads as emphasis. */
+        RST_STAR {
+            @Override
+            public String apply(String line) {
+                return line.replace("*", "\\\\*");
+            }
+        },
+        /** A block comment whose only hazard is its own terminator. */
+        BLOCK_END {
+            @Override
+            public String apply(String line) {
+                return line.replace("*/", "*\\/");
+            }
+        },
         /** An Elixir heredoc: a backslash and an interpolation are read, and a triple quote ends it. */
         HEREDOC {
             @Override

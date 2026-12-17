@@ -623,9 +623,9 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 	/* Try each oneOf type in schema declaration order: composedSchemas.oneOf keeps it,
 	 * whereas the bare oneOf set is alphabetical. */
 {{#variants}}
-	var {{#goVarName}}{{name}}{{/goVarName}} {{{typeText}}}
-	if err := unmarshalValue(data, &{{#goVarName}}{{name}}{{/goVarName}}); err == nil {
-		o.value = {{#goVarName}}{{name}}{{/goVarName}}
+	var {{localName}} {{{typeText}}}
+	if err := unmarshalValue(data, &{{localName}}); err == nil {
+		o.value = {{localName}}
 		return nil
 	}
 {{/variants}}
@@ -757,9 +757,9 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 	/* Try each oneOf type in schema declaration order: composedSchemas.oneOf keeps it,
 	 * whereas the bare oneOf set is alphabetical. */
 {{#variants}}
-	var {{#goVarName}}{{name}}{{/goVarName}} {{{typeText}}}
-	if err := unmarshalValue(data, &{{#goVarName}}{{name}}{{/goVarName}}); err == nil {
-		o.value = {{#goVarName}}{{name}}{{/goVarName}}
+	var {{localName}} {{{typeText}}}
+	if err := unmarshalValue(data, &{{localName}}); err == nil {
+		o.value = {{localName}}
 		return nil
 	}
 {{/variants}}
@@ -879,9 +879,9 @@ func (o {{classname}}) MarshalJSON() ([]byte, error) {
 func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 	var matched []any
 {{#variants}}
-	var {{#goVarName}}{{name}}{{/goVarName}} {{{typeText}}}
-	if err := unmarshalValue(data, &{{#goVarName}}{{name}}{{/goVarName}}); err == nil {
-		matched = append(matched, {{#goVarName}}{{name}}{{/goVarName}})
+	var {{localName}} {{{typeText}}}
+	if err := unmarshalValue(data, &{{localName}}); err == nil {
+		matched = append(matched, {{localName}})
 	}
 {{/variants}}
 	if len(matched) == 0 {

@@ -323,7 +323,7 @@ This API declares no security scheme, so there are none.
 
 ```python file
 from {{packageName}}.{{clientClassFile}} import {{clientClassName}}
-from {{packageName}}.auth.{{#lambda.snakecase}}{{className}}{{/lambda.snakecase}} import {{className}}
+from {{packageName}}.auth.{{moduleName}} import {{className}}
 
 
 def make_client() -> {{clientClassName}}:

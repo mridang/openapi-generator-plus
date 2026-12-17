@@ -1005,6 +1005,24 @@ public final class DecidedModel {
         @Nullable
         private String anyText;
 
+        @Nullable
+        private String localName;
+
+        /**
+         * Sets the name of a local variable that holds a value of this variant.
+         *
+         * @param name the name
+         */
+        public void localName(String name) {
+            this.localName = name;
+        }
+
+        /** The name of a local variable that holds a value of this variant. */
+        @Nullable
+        public String localName() {
+            return localName;
+        }
+
         /** Records that the variant refers to a tuple, which a language may write as an alias with no class. */
         Variant tupleReference(boolean tuple) {
             this.tupleReference = tuple;

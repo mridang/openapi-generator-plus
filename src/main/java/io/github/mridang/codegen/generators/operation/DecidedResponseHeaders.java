@@ -409,6 +409,11 @@ public final class DecidedResponseHeaders extends DecidedClient {
             return hasDescription;
         }
 
+        /** The example with its lines kept in a line comment. */
+        public String exampleComment() {
+            return example.replaceAll("\r?\n", "\n// ");
+        }
+
         public String example() {
             return example;
         }

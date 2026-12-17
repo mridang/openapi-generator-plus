@@ -2,7 +2,7 @@
   <PropertyGroup>
     <Version>{{packageVersion}}</Version>
 {{#appDescription}}
-    <Description>{{#lambda.escapeXmlText}}{{#lambda.unescapeDocComment}}{{{appDescription}}}{{/lambda.unescapeDocComment}}{{/lambda.escapeXmlText}}</Description>
+    <Description>{{{decided.clientDescriptionXml}}}</Description>
 {{/appDescription}}
 {{^appDescription}}
     <Description>Generated API client{{#appName}} for {{{appName}}}{{/appName}}</Description>
@@ -18,13 +18,13 @@
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
 {{#decided.clientSpdxLicense}}    <PackageLicenseExpression>{{licenseId}}</PackageLicenseExpression>{{/decided.clientSpdxLicense}}{{^decided.clientSpdxLicense}}    <PackageLicenseFile>LICENSE</PackageLicenseFile>{{/decided.clientSpdxLicense}}
 {{#decided.clientAuthorText}}
-    <Authors>{{#lambda.escapeXmlText}}{{{authors}}}{{/lambda.escapeXmlText}}</Authors>
+    <Authors>{{{decided.clientAuthorsXml}}}</Authors>
 {{/decided.clientAuthorText}}
 {{#homepageUrl}}
-    <PackageProjectUrl>{{#lambda.escapeXmlText}}{{{homepageUrl}}}{{/lambda.escapeXmlText}}</PackageProjectUrl>
+    <PackageProjectUrl>{{{decided.clientHomepageXml}}}</PackageProjectUrl>
 {{/homepageUrl}}
 {{#repositoryUrl}}
-    <RepositoryUrl>{{#lambda.escapeXmlText}}{{{repositoryUrl}}}{{/lambda.escapeXmlText}}</RepositoryUrl>
+    <RepositoryUrl>{{{decided.clientRepositoryXml}}}</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>

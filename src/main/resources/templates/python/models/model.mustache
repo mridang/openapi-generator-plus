@@ -15,12 +15,12 @@ from enum import Enum
     quoted `"1"` that `str, Enum` would produce. String enums keep `str`. }}
 class {{typeName}}({{{enumClause}}}):
     """
-    {{#description}}{{#lambda.pyDocstring}}{{{description}}}{{/lambda.pyDocstring}}{{/description}}{{^description}}{{{classname}}}{{/description}}
+    {{{vendorExtensions.classDocstring}}}
     """
 
     {{#members}}
     {{#doc}}
-    #: {{#lambda.docCommentLine}}{{#lambda.rstText}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.rstText}}{{/lambda.docCommentLine}}
+    #: {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
     {{/doc}}
     {{{name}}} = {{{literal}}}
     {{/members}}
@@ -59,7 +59,7 @@ from typing import Annotated, Any, ClassVar, Dict, List, Optional, Set, Tuple, U
 
 class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}}):
     """
-    {{#lambda.pyDocstring}}{{{description}}}{{/lambda.pyDocstring}}{{^description}}{{{classname}}}{{/description}}
+    {{{vendorExtensions.classDocstring}}}
 {{#notedDeprecated}}
 
     .. deprecated::
@@ -244,7 +244,7 @@ from {{packageName}}._types import ApiModel, hash_model, lenient_init
 
 class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}}):
     """
-    {{#lambda.pyDocstring}}{{{description}}}{{/lambda.pyDocstring}}{{^description}}{{{classname}}}{{/description}}
+    {{{vendorExtensions.classDocstring}}}
 {{#notedDeprecated}}
 
     .. deprecated::
@@ -433,7 +433,7 @@ class {{typeName}}({{{enumClause}}}):
 
     {{#members}}
     {{#doc}}
-    #: {{#lambda.docCommentLine}}{{#lambda.rstText}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.rstText}}{{/lambda.docCommentLine}}
+    #: {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
     {{/doc}}
     {{{name}}} = {{{literal}}}
     {{/members}}
@@ -447,7 +447,7 @@ class {{typeName}}({{{enumClause}}}):
 
 class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}}):
     """
-    {{#description}}{{#lambda.pyDocstring}}{{{description}}}{{/lambda.pyDocstring}}{{/description}}{{^description}}{{{classname}}}{{/description}}
+    {{{vendorExtensions.classDocstring}}}
 {{#notedDeprecated}}
 
     .. deprecated::

@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.python;
 
+import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.auth.SchemeKind;
@@ -560,6 +561,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             }
             entry.put("paramName", paramName);
             entry.put("schemeLiteral", pythonStringBody(schemeId));
+            entry.put("moduleName", NamingConvention.SNAKE_CASE.apply(String.valueOf(scheme.get("className"))));
             out.add(entry);
         }
         return out;
@@ -703,6 +705,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         additionalProperties.put(
                 "envPrefix", NamingConvention.SNAKE_CASE.apply(distributionName).toUpperCase(Locale.ROOT));
         additionalProperties.put("perSchemeAuthEntries", perSchemeAuthEntries);
+        additionalProperties.put("headerCommentPrefix", "# ");
 
         /* Package metadata options: the manifest and the README show only the
          * ones that were given. */
@@ -906,24 +909,13 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
      */
     @Override
     protected ImmutableMap.Builder<String, Mustache.Lambda> addMustacheLambdas() {
-        return super.addMustacheLambdas()
-                .put(
-                        "pyDocstring",
-                        (fragment, writer) ->
-                                writer.write(
-                                        docText().comment(fragment.execute(), "")
-                                                .replace("*", "\\\\*")))
-                .put(
-                        "pyStar",
-                        (fragment, writer) ->
-                                writer.write(fragment.execute().replace("*", "\\\\*")))
-                .put("rstText", (fragment, writer) -> writer.write(toRstText(fragment.execute())))
-                .put(
-                        "hashComment",
-                        (fragment, writer) ->
-                                writer.write(
-                                        docText().comment(fragment.execute(), "# ")
-                                                .replace("\\\"\\\"\\\"", "\"\"\"")));
+        return super.addMustacheLambdas();
+    }
+
+    /** An attribute comment is reStructuredText. */
+    @Override
+    protected String docCommentLineText(String text) {
+        return docText().line(DocText.Escape.RST.apply(text));
     }
 
     /**
@@ -973,6 +965,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         for (final ModelsMap modelsMap : result.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final CodegenModel model = modelMap.getModel();
+                model.vendorExtensions.put("classDocstring", classDocstring(model));
                 if (!(model.vendorExtensions.get("decided") instanceof DecidedModel)) {
                     continue;
                 }
@@ -1429,6 +1422,15 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     @Override
     protected void responseHeadersWritten(String className) {
         responseHeadersClasses.add(className);
+    }
+
+
+    /** The docstring of a model class: its description, or its name when it has none. */
+    String classDocstring(final CodegenModel model) {
+        if (model.description == null || model.description.isEmpty()) {
+            return model.classname;
+        }
+        return DocText.Escape.RST_STAR.apply(docText().comment(model.description, ""));
     }
 
 }

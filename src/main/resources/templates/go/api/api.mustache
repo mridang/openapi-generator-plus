@@ -99,7 +99,7 @@ func (s {{serverTypeName}}{{variantName}}) GetUrl() string {
 // {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/decided.clientTagDescription}}
 {{#decided.clientTagParent}}
-// {{#goLineComment}}It belongs to the {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} API group.{{/goLineComment}}
+// It belongs to the {{{decided.clientTagParentComment}}} API group.
 {{/decided.clientTagParent}}
 {{#decided.clientTagExternalDocs}}
 // See {{url}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
@@ -188,17 +188,17 @@ var _ {{classname}}Interface = (*{{classname}})(nil)
 //
 {{/vendorExtensions.decided.opHasOperationExamples}}
 {{#vendorExtensions.decided.opOperationExamples}}
-// {{#goLineComment}}{{{heading}}} example: {{{summary}}}{{/goLineComment}}
+// {{{decided.rowHeadingComment}}} example: {{{decided.rowSummaryComment}}}
 {{#hasDescription}}
 // {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
 {{/hasDescription}}
-// {{#goLineComment}}{{{value}}}{{/goLineComment}}
+// {{{decided.rowValueComment}}}
 {{/vendorExtensions.decided.opOperationExamples}}
 {{#vendorExtensions.decided.opHasExposedExtensions}}
 //
 {{/vendorExtensions.decided.opHasExposedExtensions}}
 {{#vendorExtensions.decided.opExposedExtensions}}
-// {{#goLineComment}}Extension {{{name}}}: {{{value}}}{{/goLineComment}}
+// Extension {{{decided.rowNameComment}}}: {{{decided.rowValueComment}}}
 {{/vendorExtensions.decided.opExposedExtensions}}
 {{#vendorExtensions.decided.opHasErrorResponses}}
 //

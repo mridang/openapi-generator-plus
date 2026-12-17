@@ -294,23 +294,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                                                 NamingConvention.PASCAL_CASE.apply(
                                                         fragment.execute()))));
 
-        additionalProperties.put(
-                "goLineComment",
-                (Mustache.Lambda)
-                        (fragment, writer) ->
-                                writer.write(fragment.execute().replaceAll("\r?\n", "\n// ")));
-
-        additionalProperties.put(
-                "goBlockComment",
-                (Mustache.Lambda)
-                        (fragment, writer) ->
-                                writer.write(fragment.execute().replace("*/", "*\\/")));
-
-        additionalProperties.put(
-                "goVarName",
-                (Mustache.Lambda)
-                        (fragment, writer) -> writer.write(goVarName(fragment.execute().trim())));
-
         setModelPackage("");
         setApiPackage("");
 
@@ -1457,6 +1440,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
         for (final ModelsMap modelsMap : result.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
+                nameVariantVariables(modelMap);
                 final Map<String, Object> extensions = modelMap.getModel().vendorExtensions;
                 final Object planned = extensions.get("libraryImportLines");
                 if (planned == null) {
@@ -1587,6 +1571,17 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     protected com.google.common.collect.ImmutableMap.Builder<String, Mustache.Lambda> addMustacheLambdas() {
         return super.addMustacheLambdas()
                 .put("goStringLiteral", (fragment, writer) -> writer.write(goStringBody(fragment.execute())));
+    }
+
+
+    /** Names the local variable that holds each variant of the union a model is, if it is one. */
+    private void nameVariantVariables(final ModelMap model) {
+        final Object view = model.getModel().vendorExtensions.get("decided");
+        if (view instanceof DecidedModel) {
+            for (final DecidedModel.Variant variant : ((DecidedModel) view).variants()) {
+                variant.localName(goVarName(variant.name()));
+            }
+        }
     }
 
 }

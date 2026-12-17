@@ -1234,6 +1234,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         detectSecuritySchemes(openAPI);
         final List<Map<String, Object>> sharedClientSchemes = securityRequirements.schemeCredentials(openAPI);
         additionalProperties.put("decided", DecidedClient.of(additionalProperties));
+        additionalProperties.put("docText", docText());
         additionalProperties.put("clientSchemes", sharedClientSchemes);
         additionalProperties.put("hasClientSchemes", !sharedClientSchemes.isEmpty());
         final List<Map<String, Object>> sharedSchemeDescriptions = securityRequirements.schemeDescriptions(openAPI);
@@ -3409,7 +3410,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 .put(
                         "docCommentLine",
                         (fragment, writer) ->
-                                writer.write(docText().line(fragment.execute())))
+                                writer.write(docCommentLineText(fragment.execute())))
                 .put(
                         "docTagValue",
                         (fragment, writer) -> writer.write(docText().tagValue(fragment.execute())))
@@ -3419,6 +3420,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                             final String literal = toDoubleQuotedLiteral(fragment.execute());
                             writer.write(literal.substring(1, literal.length() - 1));
                         });
+    }
+
+    /** What the {@code docCommentLine} lambda writes for a text; a language with markup of its own adds it. */
+    protected String docCommentLineText(String text) {
+        return docText().line(text);
     }
 
     /** The doc comment text rules, with this language's comment idiom. */
@@ -6646,7 +6652,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         d.put("hasPluralExamples", !examples.isEmpty());
 
         param.vendorExtensions.put("decided", DecidedParameter.of(
-                param, typeMapping.get("string"), accessorName(param.paramName), isOpenApi32Document()));
+                param, typeMapping.get("string"), accessorName(param.paramName), isOpenApi32Document())
+                .withDocText(docText()));
 
         // D164: allowReserved on a form-urlencoded field through its Encoding Object.
         final boolean allowReserved = Boolean.TRUE.equals(param.vendorExtensions.get("allowReserved"));
@@ -8484,6 +8491,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // D169: the request body and success response examples.
         final List<Map<String, Object>> examples = new OperationExamples(io.github.mridang.codegen.generators.model.DocExamples::named, io.github.mridang.codegen.generators.model.DocExamples::render)
                 .of(openAPI, operation);
+        DecidedClient.decideRows(additionalProperties, examples);
         opDecorator.put("operationExamples", examples);
         opDecorator.put("hasOperationExamples", !examples.isEmpty());
         // D168, D169: description and example of each declared success response header, read
@@ -8491,6 +8499,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         op.vendorExtensions.put("declaredResponseHeaders", declaredResponseHeaders(operation));
         // D170: the vendor extensions the exposedExtensions option names.
         final List<Map<String, Object>> exposed = ExposedExtensions.of(operation, additionalProperties.get("exposedExtensions"));
+        DecidedClient.decideRows(additionalProperties, exposed);
         opDecorator.put("exposedExtensions", exposed);
         opDecorator.put("hasExposedExtensions", !exposed.isEmpty());
         return op;

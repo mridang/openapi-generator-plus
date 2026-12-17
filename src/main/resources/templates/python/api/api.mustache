@@ -53,7 +53,7 @@ class {{serverTypeName}}{{enumTypeName}}(str, Enum):
 
 class {{serverTypeName}}{{variantName}}({{serverTypeName}}):
 {{#hasDescription}}
-    """{{#lambda.pyDocstring}}{{{description}}}{{/lambda.pyDocstring}}"""
+    """{{{decided.rowDocstring}}}"""
 {{/hasDescription}}
 
     def __init__(self{{#serverVariables}}, {{snakeName}}: {{#decided.rowEnumerated}}{{serverTypeName}}{{enumTypeName}}{{/decided.rowEnumerated}}{{^decided.rowEnumerated}}str{{/decided.rowEnumerated}}{{/serverVariables}}) -> None:
@@ -155,18 +155,18 @@ class {{classname}}Protocol(Protocol):
 class {{classname}}(BaseApi):
     r"""{{classname}} provides methods for the {{baseName}} API group.
 {{#decided.clientTagSummary}}
-    {{#lambda.rstText}}{{#lambda.singleLine}}{{{.}}}{{/lambda.singleLine}}{{/lambda.rstText}}
+    {{{decided.clientTagSummaryRst}}}
 {{/decided.clientTagSummary}}
 {{#decided.clientTagDescription}}
-    {{#lambda.rstText}}{{#lambda.singleLine}}{{{.}}}{{/lambda.singleLine}}{{/lambda.rstText}}
+    {{{decided.clientTagDescriptionRst}}}
 {{/decided.clientTagDescription}}
 {{#decided.clientTagParent}}
-    {{#lambda.rstText}}{{#lambda.singleLine}}It belongs to the {{{.}}} API group.{{/lambda.singleLine}}{{/lambda.rstText}}
+    {{{decided.clientTagParentRst}}}
 {{/decided.clientTagParent}}
 {{#decided.clientTagExternalDocs}}
 
     .. seealso::
-        `{{#lambda.rstText}}{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{/lambda.rstText}} <{{{url}}}>`_
+        `{{{decided.clientTagDocsRst}}} <{{{url}}}>`_
 {{/decided.clientTagExternalDocs}}
     """
 
@@ -185,21 +185,21 @@ class {{classname}}(BaseApi):
         self,
 {{>api/operation_args}}        stream_options: Optional[StreamOptions] = None,
     ) -> {{{returnType}}}:
-        """{{#lambda.pyStar}}{{{summary}}}{{/lambda.pyStar}}
-{{#notes}}
-        {{#lambda.pyStar}}{{{.}}}{{/lambda.pyStar}}
-{{/notes}}
+        """{{{vendorExtensions.decidedCall.callSummaryDocstring}}}
+{{#vendorExtensions.decidedCall.callNotesDocstring}}
+        {{{.}}}
+{{/vendorExtensions.decidedCall.callNotesDocstring}}
 {{#vendorExtensions.decidedCall.callScopeSummary}}
         {{{vendorExtensions.op.scopesNote}}}
 {{/vendorExtensions.decidedCall.callScopeSummary}}
-{{#vendorExtensions.decidedCall.callResponseSummaries}}
-        {{#lambda.pyStar}}{{{.}}}{{/lambda.pyStar}}
-{{/vendorExtensions.decidedCall.callResponseSummaries}}
+{{#vendorExtensions.decidedCall.callResponseDocstrings}}
+        {{{.}}}
+{{/vendorExtensions.decidedCall.callResponseDocstrings}}
 {{#pathParams}}
-        :param {{paramName}}: {{#lambda.pyStar}}{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{/lambda.pyStar}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.decided.paramRetired}} (deprecated){{/vendorExtensions.decided.paramRetired}}
+        :param {{paramName}}: {{{vendorExtensions.decided.paramDocstringLine}}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.decided.paramRetired}} (deprecated){{/vendorExtensions.decided.paramRetired}}
 {{/pathParams}}
 {{#vendorExtensions.decidedCall.callBody}}
-        :param {{paramName}}: {{#lambda.pyStar}}{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{/lambda.pyStar}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.decided.paramRetired}} (deprecated){{/vendorExtensions.decided.paramRetired}}
+        :param {{paramName}}: {{{vendorExtensions.decided.paramDocstringLine}}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.decided.paramRetired}} (deprecated){{/vendorExtensions.decided.paramRetired}}
 {{/vendorExtensions.decidedCall.callBody}}
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
         :param stream_options: the stream settings: idle timeout, reconnects, reconnect delay, last event id and the longest line or event
@@ -282,18 +282,18 @@ class {{classname}}(BaseApi):
         request_content_type: Optional[str] = None,
 {{/vendorExtensions.decidedCall.callContentTypeChoice}}
     ) -> {{{vendorExtensions.decidedCall.callReturnOrNone}}}:
-        """{{#lambda.pyStar}}{{{summary}}}{{/lambda.pyStar}}
-{{#notes}}
-        {{#lambda.pyStar}}{{{.}}}{{/lambda.pyStar}}
-{{/notes}}
+        """{{{vendorExtensions.decidedCall.callSummaryDocstring}}}
+{{#vendorExtensions.decidedCall.callNotesDocstring}}
+        {{{.}}}
+{{/vendorExtensions.decidedCall.callNotesDocstring}}
 {{#vendorExtensions.decidedCall.callScopeSummary}}
         {{{vendorExtensions.op.scopesNote}}}
 {{/vendorExtensions.decidedCall.callScopeSummary}}
-{{#vendorExtensions.decidedCall.callResponseSummaries}}
-        {{#lambda.pyStar}}{{{.}}}{{/lambda.pyStar}}
-{{/vendorExtensions.decidedCall.callResponseSummaries}}
+{{#vendorExtensions.decidedCall.callResponseDocstrings}}
+        {{{.}}}
+{{/vendorExtensions.decidedCall.callResponseDocstrings}}
 {{#pathParams}}
-        :param {{paramName}}: {{#lambda.pyStar}}{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{/lambda.pyStar}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.decided.paramRetired}} (deprecated){{/vendorExtensions.decided.paramRetired}}
+        :param {{paramName}}: {{{vendorExtensions.decided.paramDocstringLine}}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.decided.paramRetired}} (deprecated){{/vendorExtensions.decided.paramRetired}}
 {{#vendorExtensions.pluralExamples}}
         # {{{summary}}}
         # {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
@@ -301,7 +301,7 @@ class {{classname}}(BaseApi):
 {{/vendorExtensions.pluralExamples}}
 {{/pathParams}}
 {{#vendorExtensions.decidedCall.callBody}}
-        :param {{paramName}}: {{#lambda.pyStar}}{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{/lambda.pyStar}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.decided.paramRetired}} (deprecated){{/vendorExtensions.decided.paramRetired}}
+        :param {{paramName}}: {{{vendorExtensions.decided.paramDocstringLine}}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.decided.paramRetired}} (deprecated){{/vendorExtensions.decided.paramRetired}}
 {{#vendorExtensions.pluralExamples}}
         # {{{summary}}}
         # {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
@@ -389,21 +389,21 @@ class {{classname}}(BaseApi):
         request_content_type: Optional[str] = None,
 {{/vendorExtensions.decidedCall.callContentTypeChoice}}
     ) -> 'ApiResult[{{{vendorExtensions.decidedCall.callReturnOrNone}}}]':
-        """{{#lambda.pyStar}}{{{summary}}}{{/lambda.pyStar}} (with HTTP info)
-{{#notes}}
-        {{#lambda.pyStar}}{{{.}}}{{/lambda.pyStar}}
-{{/notes}}
+        """{{{vendorExtensions.decidedCall.callSummaryDocstring}}} (with HTTP info)
+{{#vendorExtensions.decidedCall.callNotesDocstring}}
+        {{{.}}}
+{{/vendorExtensions.decidedCall.callNotesDocstring}}
 {{#vendorExtensions.decidedCall.callScopeSummary}}
         {{{vendorExtensions.op.scopesNote}}}
 {{/vendorExtensions.decidedCall.callScopeSummary}}
-{{#vendorExtensions.decidedCall.callResponseSummaries}}
-        {{#lambda.pyStar}}{{{.}}}{{/lambda.pyStar}}
-{{/vendorExtensions.decidedCall.callResponseSummaries}}
+{{#vendorExtensions.decidedCall.callResponseDocstrings}}
+        {{{.}}}
+{{/vendorExtensions.decidedCall.callResponseDocstrings}}
 {{#pathParams}}
-        :param {{paramName}}: {{#lambda.pyStar}}{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{/lambda.pyStar}}{{vendorExtensions.requiredLabel}}
+        :param {{paramName}}: {{{vendorExtensions.decided.paramDocstringLine}}}{{vendorExtensions.requiredLabel}}
 {{/pathParams}}
 {{#vendorExtensions.decidedCall.callBody}}
-        :param {{paramName}}: {{#lambda.pyStar}}{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{/lambda.pyStar}}{{vendorExtensions.requiredLabel}}
+        :param {{paramName}}: {{{vendorExtensions.decided.paramDocstringLine}}}{{vendorExtensions.requiredLabel}}
 {{/vendorExtensions.decidedCall.callBody}}
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
 {{#vendorExtensions.decidedCall.callContentTypeChoice}}
