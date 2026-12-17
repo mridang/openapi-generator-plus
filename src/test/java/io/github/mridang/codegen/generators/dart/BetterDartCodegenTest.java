@@ -901,6 +901,117 @@ class BetterDartCodegenTest {
   }
 
   @Test
+  @DisplayName("an element of a list or map is decoded by its own type, at any depth")
+  void itemDecoderByType() {
+    assertThat(decoderOf(p -> p.isByteArray = true)).isEqualTo("(Object? e) => decodeBase64(e as String)");
+    assertThat(decoderOf(p -> p.isEnum = true)).isEqualTo("(Object? e) => T.fromJson(e as String)");
+    assertThat(decoderOf(p -> {
+          p.isEnumRef = true;
+          p.isLong = true;
+        })).isEqualTo("(Object? e) => T.fromJson(e as int)");
+    assertThat(decoderOf(p -> p.isDateTime = true)).isEqualTo("(Object? e) => parseDateTime(e as String)");
+    assertThat(decoderOf(p -> p.isDate = true)).isEqualTo("(Object? e) => DateTime.parse(e as String)");
+    assertThat(decoderOf(p -> p.isUuid = true)).isEqualTo("(Object? e) => UuidValue.fromString(e as String)");
+    assertThat(decoderOf(p -> p.vendorExtensions.put("isDuration", true)))
+        .isEqualTo("(Object? e) => parseProtobufDuration(e as String)");
+    assertThat(decoderOf(p -> p.vendorExtensions.put("dartTupleCodec", "pair")))
+        .isEqualTo("(Object? e) => pairFromJson(e)");
+    assertThat(decoderOf(p -> p.vendorExtensions.put("isUnionItem", true))).isEqualTo("(Object? e) => T.fromJson(e)");
+    assertThat(decoderOf(p -> {})).isEqualTo("(Object? e) => T.fromJson(e as Map<String, dynamic>)");
+    assertThat(decoderOf(p -> {
+          p.isArray = true;
+          p.items = new CodegenProperty();
+          p.items.isDate = true;
+        })).isEqualTo("(Object? e) => deserializeArray(e, (Object? e) => DateTime.parse(e as String))");
+    assertThat(decoderOf(p -> {
+          p.isMap = true;
+          p.items = new CodegenProperty();
+          p.items.isUuid = true;
+        })).isEqualTo("(Object? e) => deserializeMap(e, (Object? e) => UuidValue.fromString(e as String))");
+  }
+
+  @Test
+  @DisplayName("a primitive element is read by its numeric kind, and cast otherwise")
+  void itemDecoderOfAPrimitive() {
+    assertThat(primitiveDecoderOf(p -> p.vendorExtensions.put("isDecimalNumber", true)))
+        .isEqualTo("(Object? e) => readDecimalValue(e)");
+    assertThat(primitiveDecoderOf(p -> p.vendorExtensions.put("isDecimalString", true)))
+        .isEqualTo("(Object? e) => parseDecimalString(e)");
+    assertThat(primitiveDecoderOf(p -> p.isNumber = true)).isEqualTo("(Object? e) => readDouble(e)");
+    assertThat(primitiveDecoderOf(p -> p.isInteger = true)).isEqualTo("(Object? e) => readInt32(e)");
+    assertThat(primitiveDecoderOf(p -> p.isLong = true)).isEqualTo("(Object? e) => readInt64(e)");
+    assertThat(primitiveDecoderOf(p -> {})).isEqualTo("(Object? e) => e as T");
+  }
+
+  @Test
+  @DisplayName("a response body is decoded by the shape the operation returns")
+  void returnDeserializerByShape() {
+    assertThat(returnDecoderOf(op -> op.returnTypeIsPrimitive = true)).isEqualTo("deserializeRaw(body) as R");
+    assertThat(returnDecoderOf(op -> {
+          op.returnTypeIsPrimitive = true;
+          op.returnProperty.vendorExtensions.put("isDecimalNumber", true);
+        })).isEqualTo("readDecimalBody(body)");
+    assertThat(returnDecoderOf(op -> {
+          op.returnTypeIsPrimitive = true;
+          op.returnProperty.vendorExtensions.put("isDecimalString", true);
+        })).isEqualTo("parseDecimalString(deserializeRaw(body))");
+    assertThat(returnDecoderOf(op -> {
+          op.returnTypeIsPrimitive = true;
+          op.isArray = true;
+        }))
+        .isEqualTo("deserializeArrayFromJson(body, (Object? e) => T.fromJson(e as Map<String, dynamic>)) as R");
+    assertThat(returnDecoderOf(op -> {
+          op.returnTypeIsPrimitive = true;
+          op.isMap = true;
+        }))
+        .isEqualTo("deserializeMapFromJson(body, (Object? e) => T.fromJson(e as Map<String, dynamic>)) as R");
+    assertThat(returnDecoderOf(op -> op.isArray = true)).isEqualTo("deserializeList(body, B.fromJson) as R");
+    assertThat(returnDecoderOf(op -> {
+          op.isArray = true;
+          op.returnProperty.items.isMap = true;
+          op.returnProperty.items.items = new CodegenProperty();
+          op.returnProperty.items.items.isDate = true;
+        }))
+        .startsWith("deserializeArrayFromJson(body, (Object? e) => deserializeMap(e, ");
+    assertThat(returnDecoderOf(op -> op.isMap = true))
+        .isEqualTo("(deserializeRaw(body) as Map<dynamic, dynamic>).cast<String, T>()");
+    assertThat(returnDecoderOf(op -> {
+          op.isMap = true;
+          op.returnProperty.items.isArray = true;
+          op.returnProperty.items.items = new CodegenProperty();
+          op.returnProperty.items.items.isDate = true;
+        }))
+        .startsWith("deserializeMapFromJson(body, (Object? e) => deserializeArray(e, ");
+    assertThat(returnDecoderOf(op -> {})).isEqualTo("deserialize(body, B.fromJson) as R");
+    assertThat(returnDecoderOf(op -> op.returnProperty = null)).isEqualTo("deserialize(body, B.fromJson) as R");
+  }
+
+  private static String decoderOf(final java.util.function.Consumer<CodegenProperty> shape) {
+    final CodegenProperty property = new CodegenProperty();
+    property.dataType = "T";
+    shape.accept(property);
+    return BetterDartCodegen.itemDecoder(property);
+  }
+
+  private static String primitiveDecoderOf(final java.util.function.Consumer<CodegenProperty> shape) {
+    return decoderOf(p -> {
+      p.isPrimitiveType = true;
+      shape.accept(p);
+    });
+  }
+
+  private static String returnDecoderOf(final java.util.function.Consumer<CodegenOperation> shape) {
+    final CodegenOperation op = new CodegenOperation();
+    op.returnType = "R";
+    op.returnBaseType = "B";
+    op.returnProperty = new CodegenProperty();
+    op.returnProperty.items = new CodegenProperty();
+    op.returnProperty.items.dataType = "T";
+    shape.accept(op);
+    return Objects.requireNonNull(BetterDartCodegen.returnDeserializer(op, null));
+  }
+
+  @Test
   void serverSelectorPlacement() {
     org.junit.jupiter.api.Assertions.assertEquals(ServerPlacement.OPTIONS_MOVED_AFTER, new BetterDartCodegen().serverPlacement());
   }

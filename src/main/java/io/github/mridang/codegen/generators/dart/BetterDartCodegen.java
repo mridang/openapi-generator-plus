@@ -585,7 +585,11 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         if (generated != null) {
             generated.models().values().forEach(model -> models.put(model.typeName(), model));
         }
-        opDeco.put("returnDecode", responseDecoder(models, op.returnType, "body"));
+        final String returnDecode = responseDecoder(models, op.returnType, "body");
+        opDeco.put("returnDecode", returnDecode);
+        final String deserialize = returnDeserializer(op, returnDecode);
+        opDeco.put("returnDeserialize",
+                deserialize == null ? "" : containerSpacing(op, "      deserialize: (body) => " + deserialize + ","));
         final Object item = opDeco.get("streamItem");
         opDeco.put("streamItemDecode", item == null ? null : responseDecoder(models, item.toString(), "data"));
         final Object rows = opDeco.get("successResponses");
@@ -595,8 +599,129 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                 row.put("decode", member.isModel()
                         ? responseDecoder(models, (String) row.get("returnType"), "body")
                         : memberDecoder(member.node(), generated, member.text()));
+                row.put("decodeText", row.get("decode") != null
+                        ? row.get("decode")
+                        : "deserialize(body, " + row.get("returnType") + ".fromJson) as " + row.get("returnType"));
             }
         }
+    }
+
+    /**
+     * The expression that decodes the response text {@code body} as what the operation returns, or null when
+     * the operation has no return property to read it by.
+     */
+    @Nullable
+    static String returnDeserializer(final CodegenOperation op, @Nullable final String returnDecode) {
+        final CodegenProperty returned = op.returnProperty;
+        final CodegenProperty items = returned == null ? null : returned.items;
+        final String as = ") as " + op.returnType;
+        if (op.returnTypeIsPrimitive) {
+            if (op.isMap) {
+                return items == null ? null : "deserializeMapFromJson(body, " + itemDecoder(items) + as;
+            }
+            if (op.isArray) {
+                return items == null ? null : "deserializeArrayFromJson(body, " + itemDecoder(items) + as;
+            }
+            if (returned == null) {
+                return null;
+            }
+            if (flagged(returned, "isDecimalNumber")) {
+                return "readDecimalBody(body)";
+            }
+            if (flagged(returned, "isDecimalString")) {
+                return "parseDecimalString(deserializeRaw(body))";
+            }
+            return "deserializeRaw(body" + as;
+        }
+        if (op.isArray) {
+            if (items == null) {
+                return null;
+            }
+            return items.isArray || items.isMap
+                    ? "deserializeArrayFromJson(body, " + itemDecoder(items) + as
+                    : "deserializeList(body, " + op.returnBaseType + ".fromJson" + as;
+        }
+        if (op.isMap) {
+            if (items == null) {
+                return null;
+            }
+            return items.isArray || items.isMap
+                    ? "deserializeMapFromJson(body, " + itemDecoder(items) + as
+                    : "(deserializeRaw(body) as Map<dynamic, dynamic>).cast<String, " + items.dataType + ">()";
+        }
+        return returnDecode != null
+                ? returnDecode
+                : "deserialize(body, " + op.returnBaseType + ".fromJson" + as;
+    }
+
+    /** A list or a map is set apart from the other arguments by a blank line on each side. */
+    private static String containerSpacing(final CodegenOperation op, final String line) {
+        return op.isArray || op.isMap ? "\n" + line + "\n" : line;
+    }
+
+    private static boolean flagged(final CodegenProperty property, final String key) {
+        return Boolean.TRUE.equals(property.vendorExtensions.get(key));
+    }
+
+    /**
+     * The function that decodes one element of a list or one value of a map. A nested container re-enters
+     * here, so the innermost values are decoded into their own types.
+     */
+    static String itemDecoder(final CodegenProperty item) {
+        final String lambda = "(Object? e) => ";
+        if (item.isArray || item.isMap) {
+            final String inner = item.items == null ? "" : itemDecoder(item.items);
+            return lambda + (item.isArray ? "deserializeArray(e, " : "deserializeMap(e, ") + inner + ")";
+        }
+        if (item.isByteArray) {
+            return lambda + "decodeBase64(e as String)";
+        }
+        if (item.isEnum || item.isEnumRef) {
+            return lambda + item.dataType + ".fromJson(e as " + (item.isInteger || item.isLong ? "int" : "String") + ")";
+        }
+        if (item.isDateTime) {
+            return lambda + "parseDateTime(e as String)";
+        }
+        if (item.isDate) {
+            return lambda + "DateTime.parse(e as String)";
+        }
+        if (item.isUuid) {
+            return lambda + "UuidValue.fromString(e as String)";
+        }
+        if (flagged(item, "isDuration")) {
+            return lambda + "parseProtobufDuration(e as String)";
+        }
+        if (item.isPrimitiveType) {
+            return lambda + primitiveDecoder(item);
+        }
+        final Object tuple = item.vendorExtensions.get("dartTupleCodec");
+        if (tuple != null) {
+            return lambda + tuple + "FromJson(e)";
+        }
+        return lambda + item.dataType
+                + (flagged(item, "isUnionItem") ? ".fromJson(e)" : ".fromJson(e as Map<String, dynamic>)");
+    }
+
+    private static String primitiveDecoder(final CodegenProperty item) {
+        if (flagged(item, "isDecimalNumber")) {
+            return "readDecimalValue(e)";
+        }
+        if (flagged(item, "isDecimalString")) {
+            return "parseDecimalString(e)";
+        }
+        if (flagged(item, "isDecimal")) {
+            return "";
+        }
+        if (item.isNumber || item.isFloat || item.isDouble) {
+            return "readDouble(e)";
+        }
+        if (item.isInteger) {
+            return "readInt32(e)";
+        }
+        if (item.isLong) {
+            return "readInt64(e)";
+        }
+        return "e as " + item.dataType;
     }
 
     /**
@@ -1001,6 +1126,8 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                     markResponseDecoders(op, opDeco);
                     decideEmptyTextGuards(op, "String");
                     decideParameterValues(op);
+                    opDeco.put("optionsSafeAccess",
+                            Boolean.TRUE.equals(opDeco.get("optionsParamRequired")) ? "" : "?");
                     // Without the underscore that escapes a reserved word: enum_ is asked as enumWithHttpInfo.
                     opDeco.put("httpInfoName", op.operationId.replaceAll("_+$", "") + "WithHttpInfo");
                     op.vendorExtensions.put("op", opDeco);

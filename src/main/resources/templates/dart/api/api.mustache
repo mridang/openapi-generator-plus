@@ -197,11 +197,11 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
       auth: {{#vendorExtensions.decided.opAuthMethods}}auth{{/vendorExtensions.decided.opAuthMethods}}{{^vendorExtensions.decided.opAuthMethods}}{{#vendorExtensions.decided.opSecurityNone}}noAuth{{/vendorExtensions.decided.opSecurityNone}}{{^vendorExtensions.decided.opSecurityNone}}null{{/vendorExtensions.decided.opSecurityNone}}{{/vendorExtensions.decided.opAuthMethods}},
 {{#vendorExtensions.decided.opSignatureArgs}}
 {{#decidedSlot.slotOptions}}
-      timeout: options{{^vendorExtensions.decided.opOptionsParamRequired}}?{{/vendorExtensions.decided.opOptionsParamRequired}}.timeout,
-      callHeaders: options{{^vendorExtensions.decided.opOptionsParamRequired}}?{{/vendorExtensions.decided.opOptionsParamRequired}}.headers,
-      maxRetries: options{{^vendorExtensions.decided.opOptionsParamRequired}}?{{/vendorExtensions.decided.opOptionsParamRequired}}.maxRetries,
-      rawQuery: options{{^vendorExtensions.decided.opOptionsParamRequired}}?{{/vendorExtensions.decided.opOptionsParamRequired}}.rawQuery,
-      cancellationToken: options{{^vendorExtensions.decided.opOptionsParamRequired}}?{{/vendorExtensions.decided.opOptionsParamRequired}}.cancellationToken,
+      timeout: options{{{vendorExtensions.op.optionsSafeAccess}}}.timeout,
+      callHeaders: options{{{vendorExtensions.op.optionsSafeAccess}}}.headers,
+      maxRetries: options{{{vendorExtensions.op.optionsSafeAccess}}}.maxRetries,
+      rawQuery: options{{{vendorExtensions.op.optionsSafeAccess}}}.rawQuery,
+      cancellationToken: options{{{vendorExtensions.op.optionsSafeAccess}}}.cancellationToken,
 {{/decidedSlot.slotOptions}}
 {{/vendorExtensions.decided.opSignatureArgs}}
 {{#vendorExtensions.decided.opHasErrorSchemaResponses}}
@@ -368,11 +368,11 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
       auth: {{#vendorExtensions.decided.opAuthMethods}}auth{{/vendorExtensions.decided.opAuthMethods}}{{^vendorExtensions.decided.opAuthMethods}}{{#vendorExtensions.decided.opSecurityNone}}noAuth{{/vendorExtensions.decided.opSecurityNone}}{{^vendorExtensions.decided.opSecurityNone}}null{{/vendorExtensions.decided.opSecurityNone}}{{/vendorExtensions.decided.opAuthMethods}},
 {{#vendorExtensions.decided.opSignatureArgs}}
 {{#decidedSlot.slotOptions}}
-      timeout: options{{^vendorExtensions.decided.opOptionsParamRequired}}?{{/vendorExtensions.decided.opOptionsParamRequired}}.timeout,
-      callHeaders: options{{^vendorExtensions.decided.opOptionsParamRequired}}?{{/vendorExtensions.decided.opOptionsParamRequired}}.headers,
-      maxRetries: options{{^vendorExtensions.decided.opOptionsParamRequired}}?{{/vendorExtensions.decided.opOptionsParamRequired}}.maxRetries,
-      rawQuery: {{#vendorExtensions.decided.pagingUrlPaged}}pageUrl != null ? null : {{/vendorExtensions.decided.pagingUrlPaged}}options{{^vendorExtensions.decided.opOptionsParamRequired}}?{{/vendorExtensions.decided.opOptionsParamRequired}}.rawQuery,
-      cancellationToken: options{{^vendorExtensions.decided.opOptionsParamRequired}}?{{/vendorExtensions.decided.opOptionsParamRequired}}.cancellationToken,
+      timeout: options{{{vendorExtensions.op.optionsSafeAccess}}}.timeout,
+      callHeaders: options{{{vendorExtensions.op.optionsSafeAccess}}}.headers,
+      maxRetries: options{{{vendorExtensions.op.optionsSafeAccess}}}.maxRetries,
+      rawQuery: {{#vendorExtensions.decided.pagingUrlPaged}}pageUrl != null ? null : {{/vendorExtensions.decided.pagingUrlPaged}}options{{{vendorExtensions.op.optionsSafeAccess}}}.rawQuery,
+      cancellationToken: options{{{vendorExtensions.op.optionsSafeAccess}}}.cancellationToken,
 {{/decidedSlot.slotOptions}}
 {{/vendorExtensions.decided.opSignatureArgs}}
 {{#vendorExtensions.decided.opHasErrorSchemaResponses}}
@@ -390,13 +390,13 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
       deserializeByStatus: (body, statusCode) {
 {{#vendorExtensions.decided.opSuccessResponses}}
         if ({{#isRange}}statusCode >= 200 && statusCode < 300{{/isRange}}{{^isRange}}statusCode == {{statusCode}}{{/isRange}}) {
-          return {{{vendorExtensions.op.successUnionType}}}({{#decode}}{{{.}}}{{/decode}}{{^decode}}deserialize(body, {{{returnType}}}.fromJson) as {{{returnType}}}{{/decode}});
+          return {{{vendorExtensions.op.successUnionType}}}({{{decodeText}}});
         }
 {{/vendorExtensions.decided.opSuccessResponses}}
         final failures = <SerializationException>[];
 {{#vendorExtensions.decided.opSuccessResponses}}
         try {
-          return {{{vendorExtensions.op.successUnionType}}}({{#decode}}{{{.}}}{{/decode}}{{^decode}}deserialize(body, {{{returnType}}}.fromJson) as {{{returnType}}}{{/decode}});
+          return {{{vendorExtensions.op.successUnionType}}}({{{decodeText}}});
         } on SerializationException catch (e) {
           failures.add(e);
         }
@@ -406,78 +406,7 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{/vendorExtensions.decided.opHasMultiple2xx}}
 {{^vendorExtensions.decided.opHasMultiple2xx}}
 {{#vendorExtensions.decided.opReturns}}
-{{#returnTypeIsPrimitive}}
-{{#isMap}}
-{{! Strict container of primitives: every value is checked eagerly (a quoted }}
-{{! number, a fractional for an integer or a null raises the SDK }}
-{{! SerializationException), exactly like a single primitive. }}
-{{#returnProperty}}{{#items}}
-      deserialize: (body) => deserializeMapFromJson(body, {{>deserialize_arg}}) as {{{returnType}}},
-{{/items}}{{/returnProperty}}
-{{/isMap}}
-{{#isArray}}
-{{! A container of primitives is read element by element through the same }}
-{{! per-element deserializer a nested container uses, so a decimal element is }}
-{{! read from its recorded source text and a wrong-typed element is refused. }}
-{{#returnProperty}}{{#items}}
-      deserialize: (body) => deserializeArrayFromJson(body, {{>deserialize_arg}}) as {{{returnType}}},
-{{/items}}{{/returnProperty}}
-{{/isArray}}
-{{^isMap}}
-{{^isArray}}
-{{#returnProperty}}
-{{#vendorExtensions.isDecimalNumber}}
-      deserialize: (body) => readDecimalBody(body),
-{{/vendorExtensions.isDecimalNumber}}
-{{#vendorExtensions.isDecimalString}}
-      deserialize: (body) => parseDecimalString(deserializeRaw(body)),
-{{/vendorExtensions.isDecimalString}}
-{{^vendorExtensions.isDecimal}}
-      deserialize: (body) => deserializeRaw(body) as {{{returnType}}},
-{{/vendorExtensions.isDecimal}}
-{{/returnProperty}}
-{{/isArray}}
-{{/isMap}}
-{{/returnTypeIsPrimitive}}
-{{^returnTypeIsPrimitive}}
-{{#isArray}}
-{{! Recursive container descent (recursive-container-deserialize): when the }}
-{{! array element is ITSELF a container (e.g. List<Map<String, Category>>), }}
-{{! the leaf model factory must be applied at the innermost level, not to the }}
-{{! outer element. The deserialize_arg partial walks returnProperty.items and }}
-{{! emits a per-element deserializer that re-enters deserializeMap/ }}
-{{! deserializeArray for each further level, so the leaves become typed model }}
-{{! instances instead of raw maps. The simple List<Model> case (items is a }}
-{{! leaf model) stays byte-identical via the deserializeList(body, X.fromJson) }}
-{{! form below. }}
-{{#returnProperty}}{{#items}}{{#isArray}}
-      deserialize: (body) => deserializeArrayFromJson(body, {{>deserialize_arg}}) as {{{returnType}}},
-{{/isArray}}{{#isMap}}
-      deserialize: (body) => deserializeArrayFromJson(body, {{>deserialize_arg}}) as {{{returnType}}},
-{{/isMap}}{{^isArray}}{{^isMap}}
-      deserialize: (body) => deserializeList(body, {{{returnBaseType}}}.fromJson) as {{{returnType}}},
-{{/isMap}}{{/isArray}}{{/items}}{{/returnProperty}}
-{{/isArray}}
-{{^isArray}}
-{{#isMap}}
-{{#returnProperty}}{{#items}}{{#isArray}}
-      deserialize: (body) => deserializeMapFromJson(body, {{>deserialize_arg}}) as {{{returnType}}},
-{{/isArray}}{{#isMap}}
-      deserialize: (body) => deserializeMapFromJson(body, {{>deserialize_arg}}) as {{{returnType}}},
-{{/isMap}}{{^isArray}}{{^isMap}}
-      deserialize: (body) => (deserializeRaw(body) as Map<dynamic, dynamic>).cast<String, {{{dataType}}}>(),
-{{/isMap}}{{/isArray}}{{/items}}{{/returnProperty}}
-{{/isMap}}
-{{^isMap}}
-{{#vendorExtensions.op.returnDecode}}
-      deserialize: (body) => {{{.}}},
-{{/vendorExtensions.op.returnDecode}}
-{{^vendorExtensions.op.returnDecode}}
-      deserialize: (body) => deserialize(body, {{{returnBaseType}}}.fromJson) as {{{returnType}}},
-{{/vendorExtensions.op.returnDecode}}
-{{/isMap}}
-{{/isArray}}
-{{/returnTypeIsPrimitive}}
+{{{vendorExtensions.op.returnDeserialize}}}
 {{/vendorExtensions.decided.opReturns}}
 {{/vendorExtensions.decided.opHasMultiple2xx}}
 {{/vendorExtensions.decided.opStreamsBinary}}
