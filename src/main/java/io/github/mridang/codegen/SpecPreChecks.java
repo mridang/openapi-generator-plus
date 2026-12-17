@@ -1,13 +1,13 @@
 package io.github.mridang.codegen;
 
 import io.github.mridang.codegen.rules.DropEmptyPropertyNamesRule;
-import io.github.mridang.codegen.rules.HoistDefsRule;
 import io.github.mridang.codegen.rules.DropScalarPropertiesRule;
+import io.github.mridang.codegen.rules.HoistDefsRule;
 import io.github.mridang.codegen.rules.InlineDeepReferencesRule;
 import io.github.mridang.codegen.rules.MergeConditionalPropertiesRule;
-import io.github.mridang.codegen.rules.UnwrapAnnotatedInlineSchemaRule;
 import io.github.mridang.codegen.rules.NormalizeDiscriminatedBasesRule;
 import io.github.mridang.codegen.rules.StreamedMediaTypeRule;
+import io.github.mridang.codegen.rules.UnwrapAnnotatedInlineSchemaRule;
 import io.github.mridang.codegen.rules.WarnUnsupportedKeywordsRule;
 import io.swagger.v3.oas.models.OpenAPI;
 import java.util.Collections;
