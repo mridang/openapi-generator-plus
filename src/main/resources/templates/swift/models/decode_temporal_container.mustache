@@ -2,18 +2,18 @@
 {{#defaultText}}
         /* An absent key takes the schema default (D225); an explicit null stays nil. */
         self.{{name}} = container.contains(.{{name}})
-            ? try container.decodeIfPresent({{{spelled.textWire}}}.self, forKey: .{{name}}).map { {{{spelled.textDecode}}} }
+            ? try container.decodeIfPresent({{{coded.textWire}}}.self, forKey: .{{name}}).map { {{{coded.textDecode}}} }
             : {{{.}}}
 {{/defaultText}}
 {{^defaultText}}
-        self.{{name}} = try container.decodeIfPresent({{{spelled.textWire}}}.self, forKey: .{{name}}).map { {{{spelled.textDecode}}} }
+        self.{{name}} = try container.decodeIfPresent({{{coded.textWire}}}.self, forKey: .{{name}}).map { {{{coded.textDecode}}} }
 {{/defaultText}}
 {{/required}}
 {{#required}}
 {{#nullable}}
-        self.{{name}} = try container.decode({{{spelled.textWire}}}?.self, forKey: .{{name}}).map { {{{spelled.textDecode}}} }
+        self.{{name}} = try container.decode({{{coded.textWire}}}?.self, forKey: .{{name}}).map { {{{coded.textDecode}}} }
 {{/nullable}}
 {{^nullable}}
-        self.{{name}} = try container.decode({{{spelled.textWire}}}.self, forKey: .{{name}}).{{{spelled.mapper}}} { {{{spelled.itemDecode}}} }
+        self.{{name}} = try container.decode({{{coded.textWire}}}.self, forKey: .{{name}}).{{{coded.mapper}}} { {{{coded.itemDecode}}} }
 {{/nullable}}
 {{/required}}

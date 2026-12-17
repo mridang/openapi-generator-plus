@@ -176,6 +176,7 @@ public final class ShapeCodec {
             case "uuid": return shape.uuid();
             case "date": return shape.date();
             case "dateTime": return shape.dateTime();
+            case "time": return shape.time();
             case "duration": return shape.duration();
             case "bytes": return shape.bytes();
             default: throw new IllegalArgumentException("Unknown shape flag " + name);

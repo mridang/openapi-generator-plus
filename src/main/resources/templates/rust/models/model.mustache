@@ -579,7 +579,7 @@ pub struct {{classname}} {
     /// The `{{{typeText}}}` view of this anyOf, present when the payload
     /// satisfied that member schema. Its fields are merged into the composite
     /// object on serialize.
-    pub {{variantSnakeName}}: Option<{{{typeText}}}>,
+    pub {{snakeName}}: Option<{{{typeText}}}>,
 {{/variants}}
 }
 
@@ -599,7 +599,7 @@ impl serde::Serialize for {{classname}} {
         use serde::ser::Error;
         let mut merged = serde_json::Map::new();
 {{#variants}}
-        if let Some(ref variant) = self.{{variantSnakeName}} {
+        if let Some(ref variant) = self.{{snakeName}} {
             match serde_json::to_value(variant).map_err(S::Error::custom)? {
                 serde_json::Value::Object(map) => merged.extend(map),
                 other => return other.serialize(serializer),
@@ -615,7 +615,7 @@ impl {{classname}} {
     /// value decoded as (or was built from) one or more variants.
     pub fn matches_any(&self) -> bool {
 {{#variants}}
-        if self.{{variantSnakeName}}.is_some() {
+        if self.{{snakeName}}.is_some() {
             return true;
         }
 {{/variants}}
@@ -641,7 +641,7 @@ impl<'de> serde::Deserialize<'de> for {{classname}} {
         let mut composite = {{classname}}::default();
 {{#variants}}
         if let Ok(variant) = crate::object_serializer::from_json_text::<{{{typeText}}}>(&text) {
-            composite.{{variantSnakeName}} = Some(variant);
+            composite.{{snakeName}} = Some(variant);
         }
 {{/variants}}
         if !composite.matches_any() {

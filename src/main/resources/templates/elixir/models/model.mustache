@@ -131,22 +131,22 @@ defmodule {{moduleName}}.Models.{{classname}} do
   Wraps a `{{{typeText}}}` as a `{{classname}}`: the union value is the variant itself, so
   this checks the type and returns it. Raises `ArgumentError` for any other value.
   """
-  @spec from_{{variantSnakeName}}({{moduleName}}.Models.{{{typeText}}}.t()) :: {{moduleName}}.Models.{{{typeText}}}.t()
-  def from_{{variantSnakeName}}(%{__struct__: {{moduleName}}.Models.{{{typeText}}}} = value), do: value
+  @spec from_{{snakeName}}({{moduleName}}.Models.{{{typeText}}}.t()) :: {{moduleName}}.Models.{{{typeText}}}.t()
+  def from_{{snakeName}}(%{__struct__: {{moduleName}}.Models.{{{typeText}}}} = value), do: value
 
-  def from_{{variantSnakeName}}(value) do
+  def from_{{snakeName}}(value) do
     raise ArgumentError,
           "Expected a {{{typeText}}} for {{classname}}, got: #{inspect(value)}"
   end
 
   @doc "Whether a built `{{classname}}` value is a `{{{typeText}}}`."
-  @spec {{variantSnakeName}}?(t()) :: boolean()
-  def {{variantSnakeName}}?({{vendorExtensions.classSnakeName}}),
+  @spec {{snakeName}}?(t()) :: boolean()
+  def {{snakeName}}?({{vendorExtensions.classSnakeName}}),
     do: match?(%{__struct__: {{moduleName}}.Models.{{{typeText}}}}, {{vendorExtensions.classSnakeName}})
 
   @doc "The `{{{typeText}}}` variant of a built `{{classname}}` value, or `nil` when it is another variant."
-  @spec as_{{variantSnakeName}}(t()) :: {{moduleName}}.Models.{{{typeText}}}.t() | nil
-  def as_{{variantSnakeName}}({{vendorExtensions.classSnakeName}}) do
+  @spec as_{{snakeName}}(t()) :: {{moduleName}}.Models.{{{typeText}}}.t() | nil
+  def as_{{snakeName}}({{vendorExtensions.classSnakeName}}) do
     if match?(%{__struct__: {{moduleName}}.Models.{{{typeText}}}}, {{vendorExtensions.classSnakeName}}),
       do: {{vendorExtensions.classSnakeName}},
       else: nil
@@ -340,22 +340,22 @@ defmodule {{moduleName}}.Models.{{classname}} do
   Wraps a `{{{typeText}}}` as a `{{classname}}`: the union value is the variant itself, so
   this checks the type and returns it. Raises `ArgumentError` for any other value.
   """
-  @spec from_{{variantSnakeName}}({{moduleName}}.Models.{{{typeText}}}.t()) :: {{moduleName}}.Models.{{{typeText}}}.t()
-  def from_{{variantSnakeName}}(%{__struct__: {{moduleName}}.Models.{{{typeText}}}} = value), do: value
+  @spec from_{{snakeName}}({{moduleName}}.Models.{{{typeText}}}.t()) :: {{moduleName}}.Models.{{{typeText}}}.t()
+  def from_{{snakeName}}(%{__struct__: {{moduleName}}.Models.{{{typeText}}}} = value), do: value
 
-  def from_{{variantSnakeName}}(value) do
+  def from_{{snakeName}}(value) do
     raise ArgumentError,
           "Expected a {{{typeText}}} for {{classname}}, got: #{inspect(value)}"
   end
 
   @doc "Whether a built `{{classname}}` value is a `{{{typeText}}}`."
-  @spec {{variantSnakeName}}?(t()) :: boolean()
-  def {{variantSnakeName}}?({{vendorExtensions.classSnakeName}}),
+  @spec {{snakeName}}?(t()) :: boolean()
+  def {{snakeName}}?({{vendorExtensions.classSnakeName}}),
     do: match?(%{__struct__: {{moduleName}}.Models.{{{typeText}}}}, {{vendorExtensions.classSnakeName}})
 
   @doc "The `{{{typeText}}}` variant of a built `{{classname}}` value, or `nil` when it is another variant."
-  @spec as_{{variantSnakeName}}(t()) :: {{moduleName}}.Models.{{{typeText}}}.t() | nil
-  def as_{{variantSnakeName}}({{vendorExtensions.classSnakeName}}) do
+  @spec as_{{snakeName}}(t()) :: {{moduleName}}.Models.{{{typeText}}}.t() | nil
+  def as_{{snakeName}}({{vendorExtensions.classSnakeName}}) do
     if match?(%{__struct__: {{moduleName}}.Models.{{{typeText}}}}, {{vendorExtensions.classSnakeName}}),
       do: {{vendorExtensions.classSnakeName}},
       else: nil

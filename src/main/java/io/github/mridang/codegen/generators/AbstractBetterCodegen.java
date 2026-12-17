@@ -1074,7 +1074,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             objs.put("exampleOperationGroup", exampleGroup);
         }
         objs.put("decided", clientView(objs));
-        objs.put("decidedClient", clientView(objs));
         return super.postProcessSupportingFileData(objs);
     }
 
@@ -1237,7 +1236,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         detectSecuritySchemes(openAPI);
         final List<Map<String, Object>> sharedClientSchemes = securityRequirements.schemeCredentials(openAPI);
         additionalProperties.put("decided", clientView(additionalProperties));
-        additionalProperties.put("decidedClient", clientView(additionalProperties));
         additionalProperties.put("docText", docText());
         additionalProperties.put("clientSchemes", sharedClientSchemes);
         additionalProperties.put("hasClientSchemes", !sharedClientSchemes.isEmpty());
@@ -6321,27 +6319,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 }
             }
         }
-        final List<List<CodegenParameter>> lists = new ArrayList<>();
-        lists.add(op.allParams);
-        lists.add(op.queryParams);
-        lists.add(op.headerParams);
-        lists.add(op.formParams);
-        lists.add(op.cookieParams);
-        lists.add(op.pathParams);
-        lists.add(op.bodyParams);
-        if (op.bodyParam != null) {
-            lists.add(List.of(op.bodyParam));
-        }
-        for (final List<CodegenParameter> list : lists) {
-            if (list == null) {
-                continue;
-            }
-            for (final CodegenParameter p : list) {
-                if (p != null) {
-                    p.vendorExtensions.put("decidedCall", call);
-                }
-            }
-        }
+        parametersOf(op).forEach(p -> p.vendorExtensions.put("decidedCall", call));
     }
 
     /**
@@ -6474,34 +6452,27 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return literal;
     }
 
-    /**
-     * What the language prints for a field of a model beyond its names and types, such as the
-     * expression that decodes it, by the key its templates read under {@code spelled}.
-     *
-     * @param field the decided field
-     * @return the printed values
-     */
-    protected Map<String, String> fieldSpelling(DecidedModel.Field field) {
-        return Map.of();
-    }
-
     private void attachDocViews(CodegenOperation op) {
         DecidedViews.docs(op.vendorExtensions, this::docProseText, this::docBlockText);
-        if (op.allParams != null) {
-            for (final CodegenParameter param : op.allParams) {
-                DecidedViews.docs(param.vendorExtensions, this::docProseText, this::docBlockText);
-            }
-        }
-        for (final List<CodegenParameter> params : java.util.Arrays.asList(
-                op.queryParams, op.headerParams, op.cookieParams, op.formParams, op.pathParams)) {
-            if (params != null) {
-                params.forEach(
-                        param -> DecidedViews.docs(param.vendorExtensions, this::docProseText, this::docBlockText));
-            }
-        }
+        parametersOf(op).forEach(
+                param -> DecidedViews.docs(param.vendorExtensions, this::docProseText, this::docBlockText));
+    }
+
+    /** Every parameter object of the operation, in each list a template may loop over. */
+    private static List<CodegenParameter> parametersOf(CodegenOperation op) {
+        final List<List<CodegenParameter>> lists = new ArrayList<>(java.util.Arrays.asList(
+                op.allParams, op.queryParams, op.headerParams, op.cookieParams, op.formParams, op.pathParams,
+                op.bodyParams));
         if (op.bodyParam != null) {
-            DecidedViews.docs(op.bodyParam.vendorExtensions, this::docProseText, this::docBlockText);
+            lists.add(List.of(op.bodyParam));
         }
+        final List<CodegenParameter> parameters = new ArrayList<>();
+        for (final List<CodegenParameter> list : lists) {
+            if (list != null) {
+                list.stream().filter(Objects::nonNull).forEach(parameters::add);
+            }
+        }
+        return parameters;
     }
 
     /**
@@ -10015,7 +9986,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 }
                 model.vendorExtensions.put("decided", view);
                 view.spellDocs(this::docLineText);
-                view.spellFields(this::fieldSpelling);
                 view.spellNames(this::bareIdentifier, this::optionalDefaultText, this::enumWireToken);
                 if (model.externalDocumentation != null && model.externalDocumentation.getDescription() != null) {
                     model.vendorExtensions.put(
