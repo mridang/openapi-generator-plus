@@ -3,9 +3,9 @@
 namespace {{namespace}};
 
 use {{invokerPackage}}\ResponseHeaders;
-{{#decided.parsesValues}}
+{{#phpHeaders.parsing}}
 use {{invokerPackage}}\Errors\SerializationException;
-{{/decided.parsesValues}}
+{{/phpHeaders.parsing}}
 
 /**
  * The response headers the success response of the {{operationId}} operation declares, each in its
@@ -14,17 +14,17 @@ use {{invokerPackage}}\Errors\SerializationException;
 final class {{className}}
 {
     /**
-{{#decided.headers}}
-     * @param {{docType}}|null ${{varName}} The `{{wireName}}` header{{#hasDescription}}: {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}{{/hasDescription}}
-{{#hasExample}}
-     *     Example: {{#lambda.docComment}}{{{example}}}{{/lambda.docComment}}
-{{/hasExample}}
-{{/decided.headers}}
+{{#phpHeaders.headers}}
+     * @param {{docType}}|null ${{varName}} The `{{wireName}}` header{{#descriptions}}: {{{.}}}{{/descriptions}}
+{{#examples}}
+     *     Example: {{{.}}}
+{{/examples}}
+{{/phpHeaders.headers}}
      */
     public function __construct(
-{{#decided.headers}}
+{{#phpHeaders.headers}}
         public readonly ?{{fieldType}} ${{varName}} = null,
-{{/decided.headers}}
+{{/phpHeaders.headers}}
     ) {
     }
 
@@ -37,38 +37,36 @@ final class {{className}}
      * absent header stays null.
      *
      * @param ResponseHeaders $headers the headers of the response
-{{#decided.parsesValues}}
+{{#phpHeaders.parsing}}
      * @throws SerializationException when a declared header does not parse as its declared type
-{{/decided.parsesValues}}
+{{/phpHeaders.parsing}}
      */
     public static function from(ResponseHeaders $headers): self
     {
-{{#decided.headers}}
-{{^isArray}}
-{{#isString}}
+{{#phpHeaders.headers}}
+{{#texts}}
         ${{varName}} = $headers->getFirstHeader('{{wireName}}');
-{{/isString}}
-{{^isString}}
+{{/texts}}
+{{#scalars}}
         $raw = $headers->getFirstHeader('{{wireName}}');
-        ${{varName}} = $raw === null ? null : {{#isInteger}}self::parseInt('{{wireName}}', '{{kind}}', $raw){{/isInteger}}{{#isLong}}self::parseInt('{{wireName}}', '{{kind}}', $raw){{/isLong}}{{#isNumber}}self::parseFloat('{{wireName}}', $raw){{/isNumber}}{{#isBoolean}}self::parseBool('{{wireName}}', $raw){{/isBoolean}}{{#isDateTime}}self::parseDateTime('{{wireName}}', $raw){{/isDateTime}};
-{{/isString}}
-{{/isArray}}
-{{#isArray}}
+        ${{varName}} = $raw === null ? null : {{#integers}}self::parseInt('{{wireName}}', '{{kind}}', $raw){{/integers}}{{#doubles}}self::parseFloat('{{wireName}}', $raw){{/doubles}}{{#booleans}}self::parseBool('{{wireName}}', $raw){{/booleans}}{{#dateTimes}}self::parseDateTime('{{wireName}}', $raw){{/dateTimes}};
+{{/scalars}}
+{{#arrays}}
         $raw = self::items($headers, '{{wireName}}');
         ${{varName}} = $raw === null ? null : array_map(
-            static fn (string $item): {{itemType}} => {{#isString}}trim($item){{/isString}}{{#isInteger}}self::parseInt('{{wireName}}', '{{kind}}', trim($item)){{/isInteger}}{{#isLong}}self::parseInt('{{wireName}}', '{{kind}}', trim($item)){{/isLong}}{{#isNumber}}self::parseFloat('{{wireName}}', trim($item)){{/isNumber}}{{#isBoolean}}self::parseBool('{{wireName}}', trim($item)){{/isBoolean}}{{#isDateTime}}self::parseDateTime('{{wireName}}', trim($item)){{/isDateTime}},
+            static fn (string $item): {{itemType}} => {{#texts}}trim($item){{/texts}}{{#integers}}self::parseInt('{{wireName}}', '{{kind}}', trim($item)){{/integers}}{{#doubles}}self::parseFloat('{{wireName}}', trim($item)){{/doubles}}{{#booleans}}self::parseBool('{{wireName}}', trim($item)){{/booleans}}{{#dateTimes}}self::parseDateTime('{{wireName}}', trim($item)){{/dateTimes}},
             $raw,
         );
-{{/isArray}}
-{{/decided.headers}}
+{{/arrays}}
+{{/phpHeaders.headers}}
 
         return new self(
-{{#decided.headers}}
+{{#phpHeaders.headers}}
             {{varName}}: ${{varName}},
-{{/decided.headers}}
+{{/phpHeaders.headers}}
         );
     }
-{{#decided.hasArray}}
+{{#phpHeaders.lists}}
 
     /**
      * The items of a list header, or null when the response did not carry it. A Set-Cookie value is
@@ -88,8 +86,8 @@ final class {{className}}
 
         return array_merge(...array_map(static fn (string $line): array => explode(',', $line), $lines));
     }
-{{/decided.hasArray}}
-{{#decided.usesInteger}}
+{{/phpHeaders.lists}}
+{{#phpHeaders.integers}}
 
     /**
      * A base-10 integer with an optional sign that fits in an int.
@@ -107,8 +105,8 @@ final class {{className}}
         }
         throw new SerializationException("Response header '$name' is not a valid $kind: '$value'");
     }
-{{/decided.usesInteger}}
-{{#decided.usesDouble}}
+{{/phpHeaders.integers}}
+{{#phpHeaders.doubles}}
 
     /**
      * A decimal number with an optional sign, fraction and exponent.
@@ -122,8 +120,8 @@ final class {{className}}
         }
         throw new SerializationException("Response header '$name' is not a valid number: '$value'");
     }
-{{/decided.usesDouble}}
-{{#decided.usesBoolean}}
+{{/phpHeaders.doubles}}
+{{#phpHeaders.booleans}}
 
     /**
      * Exactly `true` or `false`.
@@ -140,8 +138,8 @@ final class {{className}}
             ),
         };
     }
-{{/decided.usesBoolean}}
-{{#decided.usesDateTime}}
+{{/phpHeaders.booleans}}
+{{#phpHeaders.dateTimes}}
 
     /**
      * An RFC 3339 date-time with an offset, read as a date-time property is read.
@@ -160,5 +158,5 @@ final class {{className}}
             );
         }
     }
-{{/decided.usesDateTime}}
+{{/phpHeaders.dateTimes}}
 }

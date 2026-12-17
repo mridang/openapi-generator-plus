@@ -80,8 +80,32 @@ final class PhpSupportView {
         out.put("descriptions", OptionalBlock.of(description == null ? null : jsonText.apply(description.toString())));
         out.put("defaultDescriptions", OptionalBlock.when(description == null));
         out.put("roundTripClasses", roundTripClasses());
+        final boolean clientSchemes = client != null && truthy(client.clientHasClientSchemes());
+        out.put("clientSchemes", OptionalBlock.when(clientSchemes));
+        out.put("noClientSchemes", OptionalBlock.when(!clientSchemes));
+        out.put("wrapperTests", OptionalBlock.when(truthy(data.get("hasSchemeCredentials"))));
+        out.put("firstSchemeCredentials", first(data.get("schemeCredentials")));
+        out.put("firstGroups", firstGroup());
+        final Object constrained = data.get("constraintModelsBySubtype");
+        out.put("constrained", OptionalBlock.when(truthy(data.get("hasConstraintModels"))));
+        out.put("unconstrained", OptionalBlock.when(!truthy(constrained)));
         out.put("servers", servers());
         return out;
+    }
+
+    private static List<?> first(@Nullable final Object rows) {
+        return rows instanceof List && !((List<?>) rows).isEmpty() ? List.of(((List<?>) rows).get(0)) : List.of();
+    }
+
+    /** The operations of the first API group, which the client tests call through. */
+    private List<?> firstGroup() {
+        final Object info = data.get("apiInfo");
+        final List<?> group = first(info instanceof Map ? ((Map<?, ?>) info).get("apis") : null);
+        if (group.isEmpty()) {
+            return List.of();
+        }
+        final Object operations = ((Map<?, ?>) group.get(0)).get("operations");
+        return operations == null ? List.of() : List.of(operations);
     }
 
     static boolean truthy(@Nullable final Object value) {

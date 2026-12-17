@@ -147,6 +147,35 @@ class PhpSupportViewTest {
         assertEquals(List.of("Pet"), view.get("roundTripClasses"));
     }
 
+    @Test
+    void aClientWithSchemeCredentialsFallsBackToTheFirstOne() {
+        assertEquals(1, size(withClient("hasClientSchemes", true), "clientSchemes"));
+        assertEquals(1, size(view(), "noClientSchemes"));
+    }
+
+    @Test
+    void theClientTestsCallThroughTheFirstGroup() {
+        Map<String, Object> view = view("apiInfo", Map.of("apis", List.of(
+                Map.of("operations", Map.of("classname", "PetApi")),
+                Map.of("operations", Map.of("classname", "StoreApi")))));
+        assertEquals(List.of(Map.of("classname", "PetApi")), view.get("firstGroups"));
+        assertEquals(0, size(view(), "firstGroups"));
+    }
+
+    @Test
+    void theSchemeTestsUseTheFirstSchemeCredential() {
+        Map<String, Object> view = view("hasSchemeCredentials", true,
+                "schemeCredentials", List.of(Map.of("param", "a"), Map.of("param", "b")));
+        assertEquals(List.of(Map.of("param", "a")), view.get("firstSchemeCredentials"));
+        assertEquals(1, size(view, "wrapperTests"));
+    }
+
+    @Test
+    void theValidatorKnowsWhetherAnyModelHasAChecK() {
+        assertEquals(1, size(view(), "unconstrained"));
+        assertEquals(1, size(view("hasConstraintModels", true), "constrained"));
+    }
+
     private static Map<?, ?> server(Map<String, Object> config) {
         return first(view("serverConfigs", List.of(config)), "servers");
     }
