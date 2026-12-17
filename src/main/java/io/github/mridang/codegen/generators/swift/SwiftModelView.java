@@ -72,7 +72,7 @@ public final class SwiftModelView {
     }
 
     /** The name of the Swift type. */
-    public String classname() {
+    public String modelName() {
         return model.classname;
     }
 

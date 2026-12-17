@@ -1,13 +1,13 @@
 {{#descriptions}}
-/// {{classname}} {{{.}}}
+/// {{modelName}} {{{.}}}
 {{/descriptions}}
 {{#undescribed}}
-/// {{classname}} is a union type (oneOf).
+/// {{modelName}} is a union type (oneOf).
 {{/undescribed}}
 {{#deprecations}}
 @available(*, deprecated, message: "This schema is deprecated.")
 {{/deprecations}}
-public struct {{classname}}: Codable, @unchecked Sendable {
+public struct {{modelName}}: Codable, @unchecked Sendable {
     private let _value: Any
 {{#distinctTypes}}
 
@@ -20,8 +20,8 @@ public struct {{classname}}: Codable, @unchecked Sendable {
 {{#variants}}
 
     /// Wraps a `{{{typeText}}}` as this union's value; the named form of `init(_:)`.
-    public static func from{{name}}(_ value: {{{typeText}}}) -> {{classname}} {
-        return {{classname}}(value)
+    public static func from{{name}}(_ value: {{{typeText}}}) -> {{modelName}} {
+        return {{modelName}}(value)
     }
 
     /// Whether this union holds a `{{{typeText}}}`.
@@ -89,7 +89,7 @@ public struct {{classname}}: Codable, @unchecked Sendable {
         throw DecodingError.dataCorrupted(
             DecodingError.Context(
                 codingPath: decoder.codingPath,
-                debugDescription: "Data does not match any oneOf schemas for {{classname}}"
+                debugDescription: "Data does not match any oneOf schemas for {{modelName}}"
             )
         )
 {{/unmapped}}
@@ -145,12 +145,12 @@ public struct {{classname}}: Codable, @unchecked Sendable {
 
 /* Union wrappers compare by value: two wrappers are equal when they encode to
    the same canonical JSON, and hash the same bytes. */
-extension {{classname}}: Hashable {
+extension {{modelName}}: Hashable {
     private var canonicalJson: Data? {
         return try? ObjectSerializer.encodeToData(self)
     }
 
-    public static func == (lhs: {{classname}}, rhs: {{classname}}) -> Bool {
+    public static func == (lhs: {{modelName}}, rhs: {{modelName}}) -> Bool {
         guard let left = lhs.canonicalJson, let right = rhs.canonicalJson else { return false }
         return left == right
     }

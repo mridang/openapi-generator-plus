@@ -1,13 +1,13 @@
 {{#descriptions}}
-/// {{classname}} {{{.}}}
+/// {{modelName}} {{{.}}}
 {{/descriptions}}
 {{#undescribed}}
-/// {{classname}} is a union type (anyOf).
+/// {{modelName}} is a union type (anyOf).
 {{/undescribed}}
 {{#deprecations}}
 @available(*, deprecated, message: "This schema is deprecated.")
 {{/deprecations}}
-public struct {{classname}}: Codable, @unchecked Sendable {
+public struct {{modelName}}: Codable, @unchecked Sendable {
     /* anyOf is lossless: EVERY variant that successfully validates is retained,
        not just the first match. A payload co-satisfying several variants keeps
        them all so re-encoding emits the union of their fields with no silent
@@ -33,8 +33,8 @@ public struct {{classname}}: Codable, @unchecked Sendable {
 {{#variants}}
 
     /// Wraps a `{{{typeText}}}` as this anyOf, without the failable initialiser: a single variant is never empty.
-    public static func from{{name}}(_ value: {{{typeText}}}) -> {{classname}} {
-        return {{classname}}(unchecked: [value])
+    public static func from{{name}}(_ value: {{{typeText}}}) -> {{modelName}} {
+        return {{modelName}}(unchecked: [value])
     }
 
     /// Whether any retained variant is a `{{{typeText}}}`.
@@ -69,7 +69,7 @@ public struct {{classname}}: Codable, @unchecked Sendable {
             throw DecodingError.dataCorrupted(
                 DecodingError.Context(
                     codingPath: decoder.codingPath,
-                    debugDescription: "Data does not match any anyOf schemas for {{classname}}"
+                    debugDescription: "Data does not match any anyOf schemas for {{modelName}}"
                 )
             )
         }
@@ -163,12 +163,12 @@ public struct {{classname}}: Codable, @unchecked Sendable {
 
 /* Union wrappers compare by value: two wrappers are equal when they encode to
    the same canonical JSON, and hash the same bytes. */
-extension {{classname}}: Hashable {
+extension {{modelName}}: Hashable {
     private var canonicalJson: Data? {
         return try? ObjectSerializer.encodeToData(self)
     }
 
-    public static func == (lhs: {{classname}}, rhs: {{classname}}) -> Bool {
+    public static func == (lhs: {{modelName}}, rhs: {{modelName}}) -> Bool {
         guard let left = lhs.canonicalJson, let right = rhs.canonicalJson else { return false }
         return left == right
     }

@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 
 /**
  * One stored field of a Swift model as the logicless model templates print it: which statement
@@ -371,9 +370,4 @@ public final class SwiftFieldView {
         return encodes(Writer.ORDERED, false);
     }
 
-    @Nullable
-    @Override
-    public String toString() {
-        return field.name();
-    }
 }

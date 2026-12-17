@@ -1,8 +1,8 @@
 {{#descriptions}}
-/// {{classname}} {{{.}}}
+/// {{modelName}} {{{.}}}
 {{/descriptions}}
 {{#undescribed}}
-/// {{classname}} is a model class generated from the OpenAPI schema.
+/// {{modelName}} is a model class generated from the OpenAPI schema.
 {{/undescribed}}
 {{#deprecations}}
 @available(*, deprecated, message: "This schema is deprecated.")
@@ -11,18 +11,18 @@
 /// See {{{url}}} {{{prose}}}
 {{/externalDocs}}
 {{#nestedEnums}}
-/// Typed enum for {{classname}}.{{declaringField}}.
+/// Typed enum for {{modelName}}.{{declaringField}}.
 {{>models/enum_body}}
 
 {{/nestedEnums}}
 {{#tupleTypes}}
-public typealias {{classname}} = ({{#storedFields}}{{{typeText}}}{{separator}}{{/storedFields}})
+public typealias {{modelName}} = ({{#storedFields}}{{{typeText}}}{{separator}}{{/storedFields}})
 
 /* A tuple cannot conform to Codable, so a response or a union reads and writes it through this box. */
-struct {{classname}}TupleBox: Codable, Sendable {
-    let value: {{classname}}
+struct {{modelName}}TupleBox: Codable, Sendable {
+    let value: {{modelName}}
 
-    init(value: {{classname}}) {
+    init(value: {{modelName}}) {
         self.value = value
     }
 
@@ -44,7 +44,7 @@ struct {{classname}}TupleBox: Codable, Sendable {
 }
 {{/tupleTypes}}
 {{#structs}}
-public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
+public struct {{modelName}}: Codable, Sendable, Equatable, Hashable {
 {{#properties}}
 {{#descriptions}}
     /// {{{.}}}
@@ -73,7 +73,7 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 {{#tupleFields}}
 
     /* A tuple is not Hashable and an optional tuple is not Equatable, so a model that holds one compares and hashes it here. */
-    public static func == (lhs: {{classname}}, rhs: {{classname}}) -> Bool {
+    public static func == (lhs: {{modelName}}, rhs: {{modelName}}) -> Bool {
         return {{#storedFields}}{{#tuples}}ObjectSerializer.sameTuple{{.}}(lhs.{{name}}, rhs.{{name}}){{/tuples}}{{#singles}}lhs.{{name}} == rhs.{{name}}{{/singles}}{{{conjunction}}}{{/storedFields}}
     }
 
@@ -103,7 +103,7 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 {{/keyed}}
 
 {{#coded}}
-    /// Creates a new {{classname}} instance.
+    /// Creates a new {{modelName}} instance.
     public init({{#requiredThenOptional}}{{name}}: {{{typeText}}}{{#parameterDefaults}} = {{{.}}}{{/parameterDefaults}}{{#nilDefaults}} = nil{{/nilDefaults}}{{separator}}{{/requiredThenOptional}}{{#additionals}}{{lead}}additionalProperties: [String: {{{type}}}] = [:]{{/additionals}}) {
 {{#requiredThenOptional}}
         self.{{name}} = {{name}}
@@ -116,8 +116,8 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
     /// Returns a copy of this instance with the given properties replaced. A
     /// property left out keeps its value; to clear an optional property pass
     /// `.some(nil)`, since a bare `nil` also means "keep".
-    public func copy({{#requiredThenOptional}}{{name}}: {{{fieldText.copyType}}}{{separator}}{{/requiredThenOptional}}{{#additionals}}{{lead}}additionalProperties: [String: {{{type}}}]? = nil{{/additionals}}) -> {{classname}} {
-        return {{classname}}({{#requiredThenOptional}}{{name}}: {{name}} ?? self.{{name}}{{separator}}{{/requiredThenOptional}}{{#additionals}}{{lead}}additionalProperties: additionalProperties ?? self.additionalProperties{{/additionals}})
+    public func copy({{#requiredThenOptional}}{{name}}: {{{fieldText.copyType}}}{{separator}}{{/requiredThenOptional}}{{#additionals}}{{lead}}additionalProperties: [String: {{{type}}}]? = nil{{/additionals}}) -> {{modelName}} {
+        return {{modelName}}({{#requiredThenOptional}}{{name}}: {{name}} ?? self.{{name}}{{separator}}{{/requiredThenOptional}}{{#additionals}}{{lead}}additionalProperties: additionalProperties ?? self.additionalProperties{{/additionals}})
     }
 
     /// Decodes this instance from the given decoder.
@@ -196,7 +196,7 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
                 DecodingError.Context(
                     codingPath: extras.codingPath + [key],
                     debugDescription:
-                        "Unknown property '\(key.stringValue)' on {{classname}} (unevaluatedProperties:false)"))
+                        "Unknown property '\(key.stringValue)' on {{modelName}} (unevaluatedProperties:false)"))
         }
 {{/closedModels}}
     }
@@ -232,7 +232,7 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 
 /* A `format: password` property never reaches a log: reflection, print and
    dump show it as ***. The wire form is unchanged. */
-extension {{classname}}: CustomReflectable {
+extension {{modelName}}: CustomReflectable {
     public var customMirror: Mirror {
         return Mirror(
             self,
