@@ -159,6 +159,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                 final CodegenModel model = modelMap.getModel();
                 model.vendorExtensions.put("deserializerName",
                         nestedName(model.classname, "Deserializer", generatedModelNames()));
+                model.vendorExtensions.put("javaModel", new JavaModelView(model, docText()));
                 model.vendorExtensions.put("serializerName",
                         nestedName(model.classname, "Serializer", generatedModelNames()));
             }

@@ -89,6 +89,8 @@ template java/json_lines_stream.mustache
 template java/junit_platform_properties.mustache
 template java/link_header.mustache
 template java/makefile.mustache
+template java/models/model_doc.mustache
+template java/nested_enums.mustache
 template java/open_telemetry_call_hook.mustache
 template java/page.mustache
 template java/paginator.mustache
@@ -330,3 +332,16 @@ loop collectionCopies
 loop byteCopies
 loop directCopies
 loop pluralExamples
+loop vendorExtensions.javaModel.nestedEnums
+loop vendorExtensions.javaModel.deprecatedDoc
+loop vendorExtensions.javaModel.describedLinkedDoc
+loop vendorExtensions.javaModel.describedDoc
+loop vendorExtensions.javaModel.linkedDoc
+loop vendorExtensions.javaModel.nameDoc
+loop descriptions
+loop links
+loop docs
+loop undocumented
+loop members
+loop primitiveComparison
+loop objectComparison
