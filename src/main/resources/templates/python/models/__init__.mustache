@@ -1,7 +1,5 @@
 {{>api_info}}
 # import models into model package
 {{#models}}
-{{#model}}
-from {{modelPackage}}.{{classFilename}} import {{classname}} as {{classname}}
-{{/model}}
+from {{modelPackage}}.{{model.classFilename}} import {{model.classname}} as {{model.classname}}
 {{/models}}

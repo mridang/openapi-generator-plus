@@ -3,9 +3,9 @@ __version__ = '{{packageVersion}}'
 
 # Define package exports
 __all__ = [
-    {{#apiInfo}}{{#apis}}'{{classname}}',
+    {{#pySdk.groups}}'{{classname}}',
     '{{classname}}Protocol',
-    {{/apis}}{{/apiInfo}}'Authenticator',
+    {{/pySdk.groups}}'Authenticator',
     '{{clientClassName}}',
     '{{clientClassName}}Protocol',
     'ApiClient',
@@ -57,15 +57,16 @@ __all__ = [
     'SerializationException',
     'OAuth2ServerException',
     'OAuth2TokenException',
-    {{#hasHttpSignatureMethods}}'HttpSigningConfiguration',
-    {{/hasHttpSignatureMethods}}{{#models}}{{#model}}'{{classname}}'{{^-last}},
-    {{/-last}}{{#-last}},{{/-last}}{{/model}}{{/models}}
+    {{#pySdk.httpSignatures}}'HttpSigningConfiguration',
+    {{/pySdk.httpSignatures}}{{#pySdk.modelExports}}'{{classname}}',{{#pyMore}}
+    {{/pyMore}}{{/pySdk.modelExports}}
 ]
 
 # import apis into sdk package
-{{#apiInfo}}{{#apis}}from {{apiPackage}}.{{classFilename}} import {{classname}} as {{classname}}
+{{#pySdk.groups}}from {{apiPackage}}.{{classFilename}} import {{classname}} as {{classname}}
 from {{apiPackage}}.{{classFilename}} import {{classname}}Protocol as {{classname}}Protocol
-{{/apis}}{{/apiInfo}}
+{{/pySdk.groups}}
+
 # import ApiClient
 from {{packageName}}.api_client import ApiClient as ApiClient
 from {{packageName}}.body_source import BodySource as BodySource
@@ -120,19 +121,17 @@ from {{packageName}}.errors import PaginationException as PaginationException
 from {{packageName}}.errors import SerializationException as SerializationException
 from {{packageName}}.errors import OAuth2ServerException as OAuth2ServerException
 from {{packageName}}.errors import OAuth2TokenException as OAuth2TokenException
-{{#hasHttpSignatureMethods}}
+{{#pySdk.httpSignatures}}
 from {{packageName}}.signing import HttpSigningConfiguration as HttpSigningConfiguration
-{{/hasHttpSignatureMethods}}
+{{/pySdk.httpSignatures}}
 
 # import models into sdk package
 {{#models}}
-{{#model}}
-from {{modelPackage}}.{{classFilename}} import (
-    {{classname}} as {{classname}},
+from {{modelPackage}}.{{model.classFilename}} import (
+    {{model.classname}} as {{model.classname}},
 )
-{{/model}}
 {{/models}}
-{{#recursionLimit}}
+{{#pySdk.recursionLimits}}
 
 __import__('sys').setrecursionlimit({{{.}}})
-{{/recursionLimit}}
+{{/pySdk.recursionLimits}}

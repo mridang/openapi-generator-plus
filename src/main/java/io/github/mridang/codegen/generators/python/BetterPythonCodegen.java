@@ -4,6 +4,9 @@ import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.auth.SchemeKind;
+import io.github.mridang.codegen.generators.OptionalBlock;
+import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
+import java.util.function.UnaryOperator;
 import io.github.mridang.codegen.generators.files.DecidedClient;
 import io.github.mridang.codegen.generators.files.FileCondition;
 
@@ -265,6 +268,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             if (marked != null) {
                 for (final CodegenOperation op : marked) {
                     printStreamReturn(op, decidedOperation(op).stream());
+                    attachTemplateViews(op);
                 }
                 /* The types the signatures print, after every pass that rewrites them. */
                 final List<String> signatureTypes = new ArrayList<>();
@@ -273,6 +277,9 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                         .filter(line -> !API_HEADER_IMPORTS.contains(line))
                         .forEach(scalarImports::add);
             }
+        }
+        if (operations != null) {
+            processed.put("pyFile", new PythonApiFileView(processed, operations, this::tagLineText));
         }
         if (hasBinaryStream(operations)) {
             scalarImports.add("from " + packageName + ".byte_stream import ByteStream");
@@ -307,6 +314,33 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             }
         }
         return processed;
+    }
+
+    /** Gives the operation and each of its parameters the view the logicless api templates read. */
+    @SuppressWarnings("unchecked")
+    private void attachTemplateViews(final CodegenOperation op) {
+        final Object decorators = op.vendorExtensions.get("op");
+        op.vendorExtensions.put(
+                "py",
+                new PythonOperationView(
+                        op,
+                        decorators instanceof Map ? (Map<String, Object>) decorators : Map.of(),
+                        additionalProperties,
+                        text -> modelDescriptor().stringLiteral(text),
+                        text -> docText().singleLine(text)));
+        final List<CodegenParameter> parameters = new ArrayList<>();
+        for (final List<CodegenParameter> list : List.of(
+                op.allParams, op.bodyParams, op.pathParams, op.queryParams, op.headerParams,
+                op.formParams, op.cookieParams, op.requiredParams, op.optionalParams)) {
+            parameters.addAll(list);
+        }
+        if (op.bodyParam != null) {
+            parameters.add(op.bodyParam);
+        }
+        for (final CodegenParameter parameter : parameters) {
+            parameter.vendorExtensions.put(
+                    "py", new PythonParameterView(parameter, text -> docText().comment(text)));
+        }
     }
 
     @Override
@@ -713,6 +747,10 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         additionalProperties.put(
                 "envPrefix", NamingConvention.SNAKE_CASE.apply(distributionName).toUpperCase(Locale.ROOT));
         additionalProperties.put("perSchemeAuthEntries", perSchemeAuthEntries);
+        additionalProperties.put(
+                "pyHeader",
+                new PythonFileHeader(
+                        additionalProperties, text -> docText().comment(text), this::headerCommentText));
 
         /* Package metadata options: the manifest and the README show only the
          * ones that were given. */
@@ -968,6 +1006,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final CodegenModel model = modelMap.getModel();
                 model.vendorExtensions.put("classDocstring", classDocstring(model));
+                attachTemplateViews(model);
                 if (!(model.vendorExtensions.get("decided") instanceof DecidedModel)) {
                     continue;
                 }
@@ -991,6 +1030,40 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             }
         }
         return result;
+    }
+
+    /** Gives the model and each of its properties the view the logicless model template reads. */
+    private void attachTemplateViews(final CodegenModel model) {
+        final UnaryOperator<String> memberDoc =
+                text -> docText().line(toRstText(DocText.Unescape.DOUBLE_QUOTED.apply(text)));
+        model.vendorExtensions.put(
+                "py", new PythonModelView(model, memberDoc, text -> docText().singleLine(text)));
+        for (final CodegenProperty property : model.vars) {
+            property.vendorExtensions.put(
+                    "py",
+                    new PythonPropertyView(
+                            property,
+                            text -> docText().comment(text),
+                            memberDoc,
+                            text -> modelDescriptor().stringLiteral(text)));
+        }
+    }
+
+    @Override
+    public Map<String, Object> postProcessSupportingFileData(Map<String, Object> objs) {
+        final Map<String, Object> data = super.postProcessSupportingFileData(objs);
+        data.put("pySdk", new PythonSdkView(
+                data,
+                text -> modelDescriptor().stringLiteral(text),
+                text -> doubleQuotedBodyText(text)));
+        data.put("pyGuide", new PythonGuideView(data, text -> docText().singleLine(text)));
+        return data;
+    }
+
+    @Override
+    protected String renderOptionsTemplate(String templateName, Map<String, Object> context) {
+        context.put("pyOne", new PythonSchemeFileView(context));
+        return super.renderOptionsTemplate(templateName, context);
     }
 
     @Override
@@ -1338,10 +1411,34 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         imports.add("from typing import Mapping, Optional");
         context.put("imports", mergeImports(imports));
         for (int i = 0; i < optionsParams.size(); i++) {
+            completeOptionsRow(options.rows().get(i));
             options.rows().get(i).put("vendorExtensions", optionsParams.get(i).vendorExtensions);
             options.rows().get(i).remove("description");
         }
         return true;
+    }
+
+    /** Adds to a field of an Options class the blocks it gets in the logicless template. */
+    void completeOptionsRow(final Map<String, Object> row) {
+        row.put(
+                "pyExamples",
+                PythonParameterView.examplesOf(row.get("pluralExamples"), text -> docText().comment(text)));
+        row.put("pyDeprecations", OptionalBlock.when(Boolean.TRUE.equals(row.get("deprecated"))));
+        final boolean nullable = Boolean.TRUE.equals(row.get("requiredNullable"));
+        row.put("pyNullableTypes", OptionalBlock.when(nullable));
+        row.put("pyPlainTypes", OptionalBlock.when(!nullable));
+    }
+
+    @Override
+    protected Map<String, String> responseHeadersFiles(
+            CodegenOperation op, DecidedResponseHeaders headers, Map<String, Object> context) {
+        context.put("pyDateTimes", OptionalBlock.when(headers.usesDateTime()));
+        context.put(
+                "pyFields",
+                headers.headers().stream()
+                        .map(header -> new PythonResponseHeaderView(header, text -> docText().comment(text)))
+                        .collect(Collectors.toList()));
+        return super.responseHeadersFiles(op, headers, context);
     }
 
     /** {@inheritDoc} */

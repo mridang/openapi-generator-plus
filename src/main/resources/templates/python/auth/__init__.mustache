@@ -2,31 +2,31 @@
 from {{packageName}}.auth.authenticator import Authenticator as Authenticator
 from {{packageName}}.auth.base_authenticator import BaseAuthenticator as BaseAuthenticator
 from {{packageName}}.auth.http_aware_authenticator import HttpAwareAuthenticator as HttpAwareAuthenticator
-{{#decided.clientHasBasicAuth}}
+{{#pySdk.basicAuth}}
 from {{packageName}}.auth.basic_authenticator import BasicAuthenticator as BasicAuthenticator
-{{/decided.clientHasBasicAuth}}
-{{#decided.clientHasDigestAuth}}
+{{/pySdk.basicAuth}}
+{{#pySdk.digestAuth}}
 from {{packageName}}.auth.digest_authenticator import DigestAuthenticator as DigestAuthenticator
-{{/decided.clientHasDigestAuth}}
+{{/pySdk.digestAuth}}
 from {{packageName}}.auth.bearer_authenticator import BearerAuthenticator as BearerAuthenticator
-{{#decided.clientHasApiKeyAuth}}
+{{#pySdk.apiKeyAuth}}
 from {{packageName}}.auth.api_key_authenticator import ApiKeyAuthenticator as ApiKeyAuthenticator
 from {{packageName}}.auth.api_key_location import ApiKeyLocation as ApiKeyLocation
-{{/decided.clientHasApiKeyAuth}}
+{{/pySdk.apiKeyAuth}}
 
 __all__ = [
     'Authenticator',
     'BaseAuthenticator',
     'HttpAwareAuthenticator',
-{{#decided.clientHasBasicAuth}}
+{{#pySdk.basicAuth}}
     'BasicAuthenticator',
-{{/decided.clientHasBasicAuth}}
-{{#decided.clientHasDigestAuth}}
+{{/pySdk.basicAuth}}
+{{#pySdk.digestAuth}}
     'DigestAuthenticator',
-{{/decided.clientHasDigestAuth}}
+{{/pySdk.digestAuth}}
     'BearerAuthenticator',
-{{#decided.clientHasApiKeyAuth}}
+{{#pySdk.apiKeyAuth}}
     'ApiKeyAuthenticator',
     'ApiKeyLocation',
-{{/decided.clientHasApiKeyAuth}}
+{{/pySdk.apiKeyAuth}}
 ]

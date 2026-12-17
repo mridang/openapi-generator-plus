@@ -1,16 +1,16 @@
-{{#vendorExtensions.op.hasOperationExamples}}
+{{#vendorExtensions.py.exampleGaps}}
 
-{{/vendorExtensions.op.hasOperationExamples}}
-{{#vendorExtensions.decidedCall.callExamples}}
+{{/vendorExtensions.py.exampleGaps}}
+{{#vendorExtensions.py.examples}}
         {{{heading}}} example: {{{summary}}}
-{{#hasDescription}}
+{{#pyDescribed}}
         {{{decidedDoc.docDescriptionBlock}}}
-{{/hasDescription}}
+{{/pyDescribed}}
         # >>> {{{value}}}
-{{/vendorExtensions.decidedCall.callExamples}}
-{{#vendorExtensions.op.hasExposedExtensions}}
+{{/vendorExtensions.py.examples}}
+{{#vendorExtensions.py.extensionGaps}}
 
-{{/vendorExtensions.op.hasExposedExtensions}}
+{{/vendorExtensions.py.extensionGaps}}
 {{#vendorExtensions.decidedCall.callExposedExtensions}}
         Extension {{{name}}}: {{{value}}}
 {{/vendorExtensions.decidedCall.callExposedExtensions}}

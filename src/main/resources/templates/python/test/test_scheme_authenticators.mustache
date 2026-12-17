@@ -8,16 +8,16 @@ import pytest
 
 # (module, class name, [(parameter, environment variable)], bearer, basic, api key)
 SCHEMES: List[Tuple[str, str, List[Tuple[str, str]], bool, bool, bool]] = [
-{{#perSchemeAuthEntries}}
+{{#pySdk.schemeEntries}}
     (
         '{{module}}',
         '{{className}}',
-        [{{#envParams}}('{{name}}', '{{envName}}'){{^-last}}, {{/-last}}{{/envParams}}],
-        {{#isBearer}}True{{/isBearer}}{{^isBearer}}False{{/isBearer}},
-        {{#isBasic}}True{{/isBasic}}{{^isBasic}}False{{/isBasic}},
-        {{#isApiKey}}True{{/isApiKey}}{{^isApiKey}}False{{/isApiKey}},
+        [{{#pyEnvParams}}('{{name}}', '{{envName}}'){{separator}}{{/pyEnvParams}}],
+        {{#pyBearer}}True{{/pyBearer}}{{#pyBearerOff}}False{{/pyBearerOff}},
+        {{#pyBasic}}True{{/pyBasic}}{{#pyBasicOff}}False{{/pyBasicOff}},
+        {{#pyApiKey}}True{{/pyApiKey}}{{#pyApiKeyOff}}False{{/pyApiKeyOff}},
     ),
-{{/perSchemeAuthEntries}}
+{{/pySdk.schemeEntries}}
 ]
 HOST = 'https://api.example.com'
 
@@ -419,14 +419,14 @@ class TestApiKeySchemeAuthenticator:
 
 # (module, class name, [(parameter, environment variable)]) for each OAuth flow wrapper, by flow
 FLOW_SCHEMES: List[Tuple[str, str, str, List[Tuple[str, str]]]] = [
-{{#perSchemeAuthEntries}}
+{{#pySdk.schemeEntries}}
     (
         '{{flow}}',
         '{{module}}',
         '{{className}}',
-        [{{#envParams}}('{{name}}', '{{envName}}'){{^-last}}, {{/-last}}{{/envParams}}],
+        [{{#pyEnvParams}}('{{name}}', '{{envName}}'){{separator}}{{/pyEnvParams}}],
     ),
-{{/perSchemeAuthEntries}}
+{{/pySdk.schemeEntries}}
 ]
 
 
