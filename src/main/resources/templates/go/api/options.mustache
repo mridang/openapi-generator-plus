@@ -3,64 +3,44 @@
 package {{packageName}}
 
 import (
-{{#hasIntEnum}}
-	"strconv"
-{{/hasIntEnum}}
-{{#hasIoImport}}
-	"io"
-{{/hasIoImport}}
-{{#hasNetipImport}}
-	"net/netip"
-{{/hasNetipImport}}
-{{#hasTimeImport}}
-	"time"
-{{/hasTimeImport}}
-{{#hasModelImport}}
-	. "{{moduleName}}/pkg/models"
-{{/hasModelImport}}
-{{#hasBodySourceImport}}
-	. "{{moduleName}}/pkg/internal/bodysource"
-{{/hasBodySourceImport}}
-{{#hasUuidImport}}
+{{#decided.clientStandardImports}}
+	"{{{.}}}"
+{{/decided.clientStandardImports}}
+{{#decided.clientOwnImports}}
+	. "{{moduleName}}/pkg/{{{.}}}"
+{{/decided.clientOwnImports}}
+{{#decided.clientExternalImports}}
 
-	"github.com/google/uuid"
-{{/hasUuidImport}}
-{{#hasCivilImport}}
-
-	"cloud.google.com/go/civil"
-{{/hasCivilImport}}
-{{#hasDecimalImport}}
-
-	"github.com/shopspring/decimal"
-{{/hasDecimalImport}}
+	"{{{.}}}"
+{{/decided.clientExternalImports}}
 )
 
 {{#params}}
-{{#enumTypeName}}
+{{#decided.rowEnumTypeName}}
 // {{enumTypeName}} is the typed enum of the {{name}} parameter of {{operationId}}.
 type {{enumTypeName}} {{enumBase}}
 
 const (
-{{#enumValues}}
-{{#enumDescription}}
+{{#decided.rowEnumMembers}}
+{{#decided.rowEnumDescription}}
 	// {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
-{{/enumDescription}}
+{{/decided.rowEnumDescription}}
 	{{constName}} {{enumTypeName}} = {{{literal}}}
-{{/enumValues}}
+{{/decided.rowEnumMembers}}
 )
 
 // String returns the declared wire value of the enum, so a value passed as a
 // pointer still reaches the wire as its declared value.
 func (v {{enumTypeName}}) String() string {
-{{#isStringEnum}}
+{{#decided.rowStringEnum}}
 	return string(v)
-{{/isStringEnum}}
-{{^isStringEnum}}
+{{/decided.rowStringEnum}}
+{{^decided.rowStringEnum}}
 	return strconv.FormatInt(int64(v), 10)
-{{/isStringEnum}}
+{{/decided.rowStringEnum}}
 }
 
-{{/enumTypeName}}
+{{/decided.rowEnumTypeName}}
 {{/params}}
 // {{className}} carries the parameters for the {{operationId}} operation.
 type {{className}} struct {
@@ -78,12 +58,12 @@ type {{className}} struct {
 	{{name}} {{#decided.rowRequiredNullable}}*{{/decided.rowRequiredNullable}}{{{dataType}}}
 {{/required}}
 {{^required}}
-{{#isReader}}
+{{#decided.rowReader}}
 	{{name}} {{{dataType}}}
-{{/isReader}}
-{{^isReader}}
+{{/decided.rowReader}}
+{{^decided.rowReader}}
 	{{name}} *{{{dataType}}}
-{{/isReader}}
+{{/decided.rowReader}}
 {{/required}}
 {{/params}}
 }

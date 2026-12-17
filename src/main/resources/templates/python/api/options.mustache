@@ -25,7 +25,7 @@ class {{className}}:
     may hold only URL query characters and complete percent-encodings.
     """
 
-{{#requiredParams}}
+{{#decided.clientRequiredFields}}
 {{#decided.rowPluralExamples}}
     # Example for `{{{paramName}}}`: {{{summary}}}
     # {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
@@ -35,8 +35,8 @@ class {{className}}:
     # .. deprecated:: This parameter is deprecated.
 {{/deprecated}}
     {{paramName}}: {{#vendorExtensions.decided.queryRequiredNullable}}Optional[{{dataType}}]{{/vendorExtensions.decided.queryRequiredNullable}}{{^vendorExtensions.decided.queryRequiredNullable}}{{dataType}}{{/vendorExtensions.decided.queryRequiredNullable}}
-{{/requiredParams}}
-{{#optionalParams}}
+{{/decided.clientRequiredFields}}
+{{#decided.clientOptionalFields}}
 {{#decided.rowPluralExamples}}
     # Example for `{{{paramName}}}`: {{{summary}}}
     # {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
@@ -46,7 +46,7 @@ class {{className}}:
     # .. deprecated:: This parameter is deprecated.
 {{/deprecated}}
     {{paramName}}: Optional[{{dataType}}] = None
-{{/optionalParams}}
+{{/decided.clientOptionalFields}}
     timeout: Optional[int] = None
     headers: Optional[Mapping[str, str]] = None
     max_retries: Optional[int] = None

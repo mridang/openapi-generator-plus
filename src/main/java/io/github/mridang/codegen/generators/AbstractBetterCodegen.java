@@ -8841,7 +8841,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final DecidedOptions options =
                 DecidedOptions.of(op, optionsParams, className, AbstractBetterCodegen::isRequiredNullableQuery);
         DecidedClient.decideRows(additionalProperties, options.rows());
-        return completeOptions(options) ? renderOptionsTemplate("api/options.mustache", options.context()) : null;
+        if (!completeOptions(options)) {
+            return null;
+        }
+        options.context().put("decided", DecidedClient.of(options.context(), additionalProperties));
+        return renderOptionsTemplate("api/options.mustache", options.context());
     }
 
     /**
@@ -9917,6 +9921,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         final Object view = prop.vendorExtensions.get("decided");
                         if (view instanceof DecidedModel.Field) {
                             ((DecidedModel.Field) view).noteExamples(prop.vendorExtensions.get("pluralExamples"));
+                            ((DecidedModel.Field) view).noteInlineEnum(prop.vendorExtensions.get("decidedEnum"));
                         }
                     }
                 }
@@ -10169,6 +10174,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 }
                 final ImportPlanner.Plan plan = planModelImports((DecidedModel) view);
                 model.vendorExtensions.put("importLines", plan.lines());
+                if (model.vendorExtensions.get("decided") instanceof DecidedModel) {
+                    ((DecidedModel) model.vendorExtensions.get("decided")).noteHeaderImports(plan.lines());
+                }
                 model.vendorExtensions.put("hasImportLines", !plan.lines().isEmpty());
                 model.vendorExtensions.put("libraryImportLines", plan.libraryLines());
                 model.vendorExtensions.put("hasLibraryImportLines", !plan.libraryLines().isEmpty());

@@ -570,6 +570,77 @@ public class DecidedClient {
     return Boolean.TRUE.equals(data.get("hasPagedOperation"));
   }
 
+  private List<Object> flagged(String table) {
+    final List<Object> paths = new ArrayList<>();
+    final Object declared = data.get(table);
+    if (declared instanceof Map) {
+      for (final Map.Entry<?, ?> entry : ((Map<?, ?>) declared).entrySet()) {
+        if (Boolean.TRUE.equals(data.get(String.valueOf(entry.getKey())))) {
+          paths.add(entry.getValue());
+        }
+      }
+    }
+    return paths;
+  }
+
+  /**
+   * The packages of the standard library that the file being rendered imports when it needs them, in
+   * the order the language declares under {@code standardImportFlags}.
+   */
+  public List<Object> clientStandardImports() {
+    return flagged("standardImportFlags");
+  }
+
+  /** The third-party packages the file being rendered imports, as declared under {@code externalImportFlags}. */
+  public List<Object> clientExternalImports() {
+    return flagged("externalImportFlags");
+  }
+
+  /** The packages of the client itself that the file being rendered imports, as declared under {@code ownImportFlags}. */
+  public List<Object> clientOwnImports() {
+    return flagged("ownImportFlags");
+  }
+
+  /** The models the file being rendered imports, or null when it imports none. */
+  @Nullable
+  public Object clientModelImports() {
+    return Boolean.TRUE.equals(data.get("hasModelImports")) ? data.get("modelImports") : null;
+  }
+
+  /** The other types the file being rendered imports, or null when it imports none. */
+  @Nullable
+  public Object clientExtraImports() {
+    return Boolean.TRUE.equals(data.get("hasExtraImports")) ? data.get("extraImports") : null;
+  }
+
+  /** Whether the file being rendered imports a model. */
+  public boolean clientImportsModels() {
+    return Boolean.TRUE.equals(data.get("hasModelImports"));
+  }
+
+  /** Whether the options class being rendered can copy itself. */
+  public boolean clientCopies() {
+    return Boolean.TRUE.equals(data.get("hasCopy"));
+  }
+
+  /** The fields of the options class that must be given. */
+  @Nullable
+  public Object clientRequiredFields() {
+    return data.get("requiredParams");
+  }
+
+  /** The fields of the options class that may be left out. */
+  @Nullable
+  public Object clientOptionalFields() {
+    return data.get("optionalParams");
+  }
+
+  /** The classes a package index re-exports. */
+  @Nullable
+  public Object clientExports() {
+    return data.get("exports");
+  }
+
   /**
    * The view of one row of shared template data (a server, a server variable, a response), which
    * also answers everything the client view answers.
@@ -723,6 +794,34 @@ public class DecidedClient {
     /** Whether a property of the constraint validator holds a list of models that are validated. */
     public boolean rowNestsItems() {
       return is("hasNestedItemsModel");
+    }
+
+    /** The name of the enum type of the field, or null when it has none. */
+    @Nullable
+    public Object rowEnumTypeName() {
+      return row.get("enumTypeName");
+    }
+
+    /** The values of the enum type of the field. */
+    @Nullable
+    public Object rowEnumMembers() {
+      return row.get("enumValues");
+    }
+
+    /** The description of an enum value, or null. */
+    @Nullable
+    public Object rowEnumDescription() {
+      return row.get("enumDescription");
+    }
+
+    /** Whether the enum type of the field is backed by text. */
+    public boolean rowStringEnum() {
+      return is("isStringEnum");
+    }
+
+    /** Whether the field is a stream, which is absent without being wrapped. */
+    public boolean rowReader() {
+      return is("isReader");
     }
 
     /** The description of the server, or null. */

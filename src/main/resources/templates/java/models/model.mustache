@@ -4,12 +4,12 @@ package {{modelPackage}};
 
 {{#models}}
 {{#model}}
-{{#vendorExtensions.hasImportLines}}
-{{#vendorExtensions.importLines}}
+{{#vendorExtensions.decided.headerImports}}
 {{{.}}}
-{{/vendorExtensions.importLines}}
+{{#-last}}
 
-{{/vendorExtensions.hasImportLines}}
+{{/-last}}
+{{/vendorExtensions.decided.headerImports}}
 {{#vendorExtensions.decided.enumeration}}
 {{#description}}
 /** {{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}} */

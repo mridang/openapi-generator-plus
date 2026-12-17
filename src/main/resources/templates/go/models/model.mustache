@@ -3,11 +3,11 @@ package models
 
 {{#models}}
 {{#model}}
-{{#vendorExtensions.importBlock}}
+{{#vendorExtensions.decided.headerImports}}
 import (
 {{{.}}})
 
-{{/vendorExtensions.importBlock}}
+{{/vendorExtensions.decided.headerImports}}
 {{#vendorExtensions.decided}}
 {{#genericArity}}
 // {{classname}} is a tuple of {{arity}} elements, written and read as a JSON array of exactly that length.
@@ -155,7 +155,7 @@ func (v {{classname}}) MarshalJSON() ([]byte, error) {
 // See {{url}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
 {{/externalDocumentation}}
 {{#vars}}
-{{#vendorExtensions.decidedEnum}}
+{{#vendorExtensions.decided.inlineEnumModel}}
 // {{typeName}} is the typed enum for {{classname}}.{{name}}.
 type {{typeName}} {{{rawType}}}
 
@@ -221,7 +221,7 @@ func (v {{typeName}}) MarshalJSON() ([]byte, error) {
 	return nil, fmt.Errorf("unexpected value %v for enum {{typeName}}", {{{rawType}}}(v))
 }
 
-{{/vendorExtensions.decidedEnum}}
+{{/vendorExtensions.decided.inlineEnumModel}}
 {{/vars}}
 type {{classname}} struct {
 {{#vars}}

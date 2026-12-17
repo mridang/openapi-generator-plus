@@ -248,6 +248,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     @Override
     public void processOpts() {
         super.processOpts();
+        declareImportFlags();
 
         packageName = getPropertyOrDefault("packageName", packageName);
         packageVersion = versionFromOptionOrSpec("packageVersion", packageVersion, io.github.mridang.codegen.generators.files.PackageVersions::isSemver);
@@ -1472,6 +1473,9 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                     block.append('\t').append(rest.get(i)).append('\n');
                 }
                 extensions.put("importBlock", block.toString());
+                if (extensions.get("decided") instanceof DecidedModel) {
+                    ((DecidedModel) extensions.get("decided")).noteHeaderImports(List.of(block.toString()));
+                }
             }
         }
         return result;
@@ -1607,6 +1611,28 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     @Override
     protected String constraintPatternLiteral(final String pattern) {
         return "\"" + goStringBody(pattern) + "\"";
+    }
+
+
+    /** Declares the packages a generated file imports when the matching flag of the file is set, in order. */
+    private void declareImportFlags() {
+        final Map<String, String> standard = new LinkedHashMap<>();
+        standard.put("hasIntEnum", "strconv");
+        standard.put("hasIoImport", "io");
+        standard.put("hasNetipImport", "net/netip");
+        standard.put("hasStringsImport", "strings");
+        standard.put("hasTimeImport", "time");
+        additionalProperties.put("standardImportFlags", standard);
+        final Map<String, String> own = new LinkedHashMap<>();
+        own.put("hasModelImport", "models");
+        own.put("hasModelsImport", "models");
+        own.put("hasBodySourceImport", "internal/bodysource");
+        additionalProperties.put("ownImportFlags", own);
+        final Map<String, String> external = new LinkedHashMap<>();
+        external.put("hasUuidImport", "github.com/google/uuid");
+        external.put("hasCivilImport", "cloud.google.com/go/civil");
+        external.put("hasDecimalImport", "github.com/shopspring/decimal");
+        additionalProperties.put("externalImportFlags", external);
     }
 
 }

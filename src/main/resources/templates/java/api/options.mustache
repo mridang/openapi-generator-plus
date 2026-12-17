@@ -3,16 +3,12 @@ package {{package}};
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-{{#hasModelImports}}
-{{#modelImports}}
+{{#decided.clientModelImports}}
 import {{modelPackage}}.{{{.}}};
-{{/modelImports}}
-{{/hasModelImports}}
-{{#hasExtraImports}}
-{{#extraImports}}
+{{/decided.clientModelImports}}
+{{#decided.clientExtraImports}}
 import {{{.}}};
-{{/extraImports}}
-{{/hasExtraImports}}
+{{/decided.clientExtraImports}}
 import javax.annotation.Nullable;
 
 /**
@@ -38,19 +34,19 @@ public final class {{className}} {
     /**
      * Creates an options instance with the required parameters.
      *
-{{#requiredParams}}
+{{#decided.clientRequiredFields}}
      * @param {{paramName}} {{#description}}{{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}{{/description}}{{^description}}the {@code {{baseName}}} parameter{{/description}}
-{{/requiredParams}}
+{{/decided.clientRequiredFields}}
      */
-    public {{className}}({{#requiredParams}}{{#decided.rowRequiredNullable}}@Nullable {{/decided.rowRequiredNullable}}{{{dataType}}} {{paramName}}{{^-last}}, {{/-last}}{{/requiredParams}}) {
-{{#requiredParams}}
+    public {{className}}({{#decided.clientRequiredFields}}{{#decided.rowRequiredNullable}}@Nullable {{/decided.rowRequiredNullable}}{{{dataType}}} {{paramName}}{{^-last}}, {{/-last}}{{/decided.clientRequiredFields}}) {
+{{#decided.clientRequiredFields}}
 {{#decided.rowMutableCollection}}
         this.{{paramName}} = {{copyFactory}}.copyOf({{paramName}});
 {{/decided.rowMutableCollection}}
 {{^decided.rowMutableCollection}}
         this.{{paramName}} = {{paramName}};
 {{/decided.rowMutableCollection}}
-{{/requiredParams}}
+{{/decided.clientRequiredFields}}
     }
 {{#params}}
 {{^required}}
@@ -142,7 +138,7 @@ public final class {{className}} {
 {{/decided.rowByteArray}}
     }
 {{/params}}
-{{#hasCopy}}
+{{#decided.clientCopies}}
 
     /**
      * Returns an independent copy of these options: the same value for every parameter, the same
@@ -152,7 +148,7 @@ public final class {{className}} {
      * @return the copy
      */
     public {{className}} copy() {
-        {{className}} copy = new {{className}}({{#requiredParams}}{{paramName}}{{^-last}}, {{/-last}}{{/requiredParams}});
+        {{className}} copy = new {{className}}({{#decided.clientRequiredFields}}{{paramName}}{{^-last}}, {{/-last}}{{/decided.clientRequiredFields}});
 {{#params}}
 {{^required}}
 {{#decided.rowMutableCollection}}
@@ -174,7 +170,7 @@ public final class {{className}} {
         copy.rawQuery = rawQuery;
         return copy;
     }
-{{/hasCopy}}
+{{/decided.clientCopies}}
 
     /**
      * Sets the end-to-end timeout for this call only, in milliseconds. It replaces the

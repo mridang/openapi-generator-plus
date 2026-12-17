@@ -985,9 +985,12 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                         }
                     }
                 }
-                model.vendorExtensions.put("typeImports", new ArrayList<>(header));
+                ((DecidedModel) Objects.requireNonNull(model.vendorExtensions.get("decided")))
+                        .noteHeaderImports(header);
                 model.imports.clear();
                 model.imports.addAll(plan.modelLines());
+                ((DecidedModel) Objects.requireNonNull(model.vendorExtensions.get("decided")))
+                        .noteFooterImports(model.imports);
             }
         }
         return result;
@@ -1396,6 +1399,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         }
         final Map<String, Object> context = new HashMap<>();
         context.put("exports", exports);
+        context.put("decided", DecidedClient.of(context));
         final String content = renderOptionsTemplate("api/options_init.mustache", context);
         final String initPath =
                 Path.of(

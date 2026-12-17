@@ -716,6 +716,24 @@ public final class DecidedModel {
             return namedExamples;
         }
 
+        @Nullable
+        private Object inlineEnumModel;
+
+        /**
+         * Records the enum declared inline by the property.
+         *
+         * @param model the decided enum, or null when the property declares none
+         */
+        public void noteInlineEnum(@Nullable Object model) {
+            this.inlineEnumModel = model;
+        }
+
+        /** The enum declared inline by the property, or null when it declares none. */
+        @Nullable
+        public Object inlineEnumModel() {
+            return inlineEnumModel;
+        }
+
         /** True when the property's documentation says it is read-only. */
         public boolean notedReadOnly() {
             return notedReadOnly;
@@ -1745,6 +1763,37 @@ public final class DecidedModel {
     /** The properties the constraint validator of the model reads, each with its checks. */
     public List<Map<String, Object>> constrainedProperties() {
         return constrainedProperties;
+    }
+
+    private List<String> headerImports = List.of();
+    private List<String> footerImports = List.of();
+
+    /**
+     * Records the import lines written above the declaration of the model.
+     *
+     * @param lines the lines
+     */
+    public void noteHeaderImports(java.util.Collection<?> lines) {
+        this.headerImports = lines.stream().map(String::valueOf).collect(java.util.stream.Collectors.toList());
+    }
+
+    /** The import lines written above the declaration of the model. */
+    public List<String> headerImports() {
+        return headerImports;
+    }
+
+    /**
+     * Records the import lines written below the declaration of the model.
+     *
+     * @param lines the lines
+     */
+    public void noteFooterImports(java.util.Collection<?> lines) {
+        this.footerImports = lines.stream().map(String::valueOf).collect(java.util.stream.Collectors.toList());
+    }
+
+    /** The import lines written below the declaration of the model. */
+    public List<String> footerImports() {
+        return footerImports;
     }
 
     /** The name of the type as the name of a local declaration. */

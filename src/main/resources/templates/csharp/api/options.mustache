@@ -1,7 +1,7 @@
 #nullable enable
-{{#hasModelImports}}
+{{#decided.clientImportsModels}}
 using {{packageName}}.Models;
-{{/hasModelImports}}
+{{/decided.clientImportsModels}}
 
 namespace {{packageName}}.Api.Options;
 
@@ -88,7 +88,7 @@ public sealed class {{className}}
     /// and complete percent-encodings.
     /// </summary>
     public string? RawQuery { get; init; }
-{{#hasCopy}}
+{{#decided.clientCopies}}
 
     /// <summary>
     /// Returns a copy of these options that starts at another cursor: the same value for every
@@ -109,5 +109,5 @@ public sealed class {{className}}
             RawQuery = this.RawQuery,
         };
     }
-{{/hasCopy}}
+{{/decided.clientCopies}}
 }

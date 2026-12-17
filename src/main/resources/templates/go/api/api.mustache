@@ -4,34 +4,19 @@ package {{packageName}}
 import (
 	"context"
 	"fmt"
-{{#hasIoImport}}
-	"io"
-{{/hasIoImport}}
-{{#hasNetipImport}}
-	"net/netip"
-{{/hasNetipImport}}
-{{#hasStringsImport}}
-	"strings"
-{{/hasStringsImport}}
-{{#hasTimeImport}}
-	"time"
-{{/hasTimeImport}}
-{{#hasUuidImport}}
+{{#operations}}
+{{#decided.clientStandardImports}}
+	"{{{.}}}"
+{{/decided.clientStandardImports}}
+{{#decided.clientExternalImports}}
 
-	"github.com/google/uuid"
-{{/hasUuidImport}}
-{{#hasCivilImport}}
+	"{{{.}}}"
+{{/decided.clientExternalImports}}
 
-	"cloud.google.com/go/civil"
-{{/hasCivilImport}}
-{{#hasDecimalImport}}
-
-	"github.com/shopspring/decimal"
-{{/hasDecimalImport}}
-
-{{#hasModelsImport}}
-	. "{{packageName}}/pkg/models"
-{{/hasModelsImport}}
+{{#decided.clientOwnImports}}
+	. "{{packageName}}/pkg/{{{.}}}"
+{{/decided.clientOwnImports}}
+{{/operations}}
 {{#operations}}
 {{#decided.clientOptionsImports}}
 {{#-first}}
