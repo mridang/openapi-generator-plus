@@ -354,6 +354,74 @@ class BetterGoCodegenTest {
   }
 
   @Test
+  @DisplayName("an operation that returns a model prints a pointer and nil, one that returns by value prints the value")
+  void operationTextsSpellTheReturn() {
+    final CodegenOperation op = new CodegenOperation();
+    op.operationId = "Get";
+    op.path = "/a";
+    op.returnType = "Pet";
+    Map<String, Object> texts = BetterGoCodegen.operationTexts(op, Map.of(), null);
+    assertEquals("*Pet, ", texts.get("goReturns"));
+    assertEquals("nil, ", texts.get("goErrReturn"));
+    assertEquals("", texts.get("goEmptyDecl"));
+
+    op.returnType = "[]Pet";
+    op.vendorExtensions.put("returnByValue", true);
+    texts = BetterGoCodegen.operationTexts(op, Map.of(), null);
+    assertEquals("[]Pet, ", texts.get("goReturns"));
+    assertEquals("*", texts.get("goDeref"));
+    assertEquals("\tvar empty []Pet\n", texts.get("goEmptyDecl"));
+
+    op.returnType = null;
+    op.vendorExtensions.clear();
+    texts = BetterGoCodegen.operationTexts(op, Map.of(), null);
+    assertEquals("", texts.get("goReturns"));
+    assertEquals("any", texts.get("goResultType"));
+  }
+
+  @Test
+  @DisplayName("the stream, auth and content type texts follow the shared decisions")
+  void operationTextsSpellTheCall() {
+    final CodegenOperation op = new CodegenOperation();
+    op.operationId = "Watch";
+    op.path = "/a";
+    Map<String, Object> texts = BetterGoCodegen.operationTexts(op, Map.of("securityNone", true,
+        "streamTyped", true, "streamItem", "Pet", "effectiveConsumes", "application/json"), "[DONE]");
+    assertEquals("noAuth", texts.get("goAuth"));
+    assertEquals("decodeItem[Pet]", texts.get("goStreamDecoder"));
+    assertEquals("&terminator", texts.get("goSseTerminatorArg"));
+    assertEquals("\"application/json\"", texts.get("goContentType"));
+
+    op.hasAuthMethods = true;
+    op.vendorExtensions.put("hasMultipleConsumes", true);
+    texts = BetterGoCodegen.operationTexts(op, Map.of("streamOnly", true, "streamsSse", true,
+        "streamMethodName", "WatchStream"), null);
+    assertEquals("nil", texts.get("goAuth"));
+    assertEquals("decodeText", texts.get("goStreamDecoder"));
+    assertEquals("requestContentTypeValue", texts.get("goContentType"));
+    assertEquals("WatchStream", texts.get("goMethodName"));
+    assertEquals("WithTimeout, WithHeaders, WithMaxRetries and WithRequestContentType, WithIdleTimeout"
+        + " and WithMaxEventBytes, and for the reconnections WithMaxReconnects, WithReconnectDelay"
+        + " and WithLastEventID", texts.get("goCallOptionsDoc"));
+  }
+
+  @Test
+  @DisplayName("a paged operation prints its has_more reader only when the page declares the flag")
+  void operationTextsSpellThePage() {
+    final CodegenOperation op = new CodegenOperation();
+    op.operationId = "List";
+    op.path = "/a";
+    op.returnType = "Page";
+    assertEquals("nil", BetterGoCodegen.operationTexts(op, Map.of(), null).get("goPageHasMore"));
+    assertEquals("func(body Page) *bool { return pageFlag(body.HasMore) }",
+        BetterGoCodegen.operationTexts(op,
+            Map.of("pagination", Map.of("hasHasMore", true, "hasMorePropertyName", "HasMore")), null)
+            .get("goPageHasMore"));
+    assertEquals("lists List one page at a time",
+        BetterGoCodegen.operationTexts(op, Map.of(), null).get("goPageSummary"));
+  }
+
+  @Test
   void serverSelectorPlacement() {
     org.junit.jupiter.api.Assertions.assertEquals(ServerPlacement.MOVED_BEFORE_OPTIONS, new BetterGoCodegen().serverPlacement());
   }

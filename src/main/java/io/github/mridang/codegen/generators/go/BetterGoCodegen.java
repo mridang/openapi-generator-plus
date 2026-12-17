@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.go;
 
+import com.samskivert.mustache.Escapers;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.operation.MultipartFileParts;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
@@ -1179,7 +1180,93 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         }
         final OperationsMap processed = super.postProcessOperationsWithModels(objs, allModels);
         markBinaryStreams(processed);
+        printOperationTexts(processed);
         return processed;
+    }
+
+    /** Stamps on every operation the Go text the api templates print for it, so they choose nothing. */
+    @SuppressWarnings("unchecked")
+    private void printOperationTexts(final OperationsMap objs) {
+        final Map<String, Object> operations = (Map<String, Object>) objs.get("operations");
+        if (operations == null) {
+            return;
+        }
+        final List<CodegenOperation> ops = (List<CodegenOperation>) operations.get("operation");
+        if (ops == null) {
+            return;
+        }
+        for (final CodegenOperation op : ops) {
+            final Object decorators = op.vendorExtensions.get("op");
+            op.vendorExtensions.putAll(operationTexts(op,
+                    decorators instanceof Map ? (Map<String, Object>) decorators : Map.of(),
+                    isSet(additionalProperties.get("hasSseTerminator"))
+                            ? Objects.toString(additionalProperties.get("sseTerminator"), "") : null));
+        }
+    }
+
+    /**
+     * The Go text of one operation, by the name a template prints it under.
+     *
+     * @param op the operation, with its return type final
+     * @param d the shared decisions about the operation
+     * @param sseTerminator the data value that ends an event stream, or null when none is configured
+     * @return the texts
+     */
+    static Map<String, Object> operationTexts(final CodegenOperation op, final Map<String, Object> d,
+            @Nullable final String sseTerminator) {
+        final Map<String, Object> texts = new LinkedHashMap<>();
+        final String type = op.returnType;
+        final boolean byValue = Boolean.TRUE.equals(op.vendorExtensions.get("returnByValue"));
+        final String zero = byValue ? "empty" : "nil";
+        texts.put("goReturns", type == null ? "" : (byValue ? "" : "*") + type + ", ");
+        texts.put("goResultType", type == null ? "any" : type);
+        texts.put("goErrReturn", type == null ? "" : zero + ", ");
+        texts.put("goZero", zero);
+        texts.put("goDeref", byValue ? "*" : "");
+        texts.put("goEmptyDecl", byValue ? "\tvar empty " + type + "\n" : "");
+        texts.put("goStreamDecoder", isSet(d.get("streamTyped"))
+                ? "decodeItem[" + Objects.toString(d.get("streamItem"), "") + "]" : "decodeText");
+        texts.put("goRecordSeparated", String.valueOf(isSet(d.get("streamRecordSeparated"))));
+        texts.put("goSseTerminatorDecl", sseTerminator != null ? "\tterminator := \"" + sseTerminator + "\"\n" : "");
+        texts.put("goSseTerminatorArg", sseTerminator != null ? "&terminator" : "nil");
+        texts.put("goAuth", !op.hasAuthMethods && isSet(d.get("securityNone")) ? "noAuth" : "nil");
+        texts.put("goContentType", isSet(op.vendorExtensions.get("hasMultipleConsumes"))
+                ? "requestContentTypeValue"
+                : "\"" + Escapers.HTML.escape(Objects.toString(d.get("effectiveConsumes"), "")) + "\"");
+        final String specId = op.operationIdOriginal == null || op.operationIdOriginal.isEmpty()
+                ? op.operationId : op.operationIdOriginal;
+        texts.put("goOperationIdLiteral", goStringBody(Objects.toString(specId, "")));
+        texts.put("goUrlTemplateLiteral", goStringBody(Objects.toString(op.path, "")));
+        texts.put("goMethodName", isSet(d.get("streamOnly"))
+                ? Objects.toString(d.get("streamMethodName"), "") : Objects.toString(op.operationId, ""));
+        texts.put("goDecodeCall", isSet(d.get("hasMultiple2xx"))
+                ? "decodeSuccess(response.StatusCode, []byte(response.Body), &data)"
+                : "deserialize([]byte(response.Body), &data)");
+        texts.put("goInvoke", isSet(d.get("streamsBinary"))
+                ? "streamed, err := a.invokeApiForStream(" : "response, err := a.invokeApi(");
+        final StringBuilder doc = new StringBuilder("WithTimeout, WithHeaders, WithMaxRetries");
+        if (isSet(op.vendorExtensions.get("hasMultipleConsumes"))) {
+            doc.append(" and WithRequestContentType");
+        }
+        if (isSet(d.get("streamOnly"))) {
+            doc.append(", WithIdleTimeout and WithMaxEventBytes");
+            if (isSet(d.get("streamsSse"))) {
+                doc.append(", and for the reconnections WithMaxReconnects, WithReconnectDelay and WithLastEventID");
+            }
+        }
+        texts.put("goCallOptionsDoc", doc.toString());
+        final Object pagination = d.get("pagination");
+        final Object hasMore = pagination instanceof Map ? ((Map<?, ?>) pagination).get("hasMorePropertyName") : null;
+        texts.put("goPageHasMore", pagination instanceof Map && isSet(((Map<?, ?>) pagination).get("hasHasMore"))
+                ? "func(body " + type + ") *bool { return pageFlag(body." + hasMore + ") }" : "nil");
+        texts.put("goPageSummary", op.summary == null || op.summary.isEmpty()
+                ? "lists " + op.operationId + " one page at a time" : op.summary);
+        return texts;
+    }
+
+    /** Whether a decided value counts as set, the way a mustache section reads it. */
+    private static boolean isSet(@Nullable final Object value) {
+        return value != null && !Boolean.FALSE.equals(value) && !"".equals(value);
     }
 
     /**
@@ -1669,6 +1756,15 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 .form("parameter", "body", "%{name} %{type}")
                 .form("parameter", "body?", "%{name} *%{type}")
                 .form("parameter", "options", "options *opts.%{type}")
-                .form("parameter", "server", "server %{type}");
+                .form("parameter", "server", "server %{type}")
+                .form("pageArgument", "*", "%{name}")
+                .form("pageArgument", "options", "&page")
+                .form("pageBase", "*", "")
+                .form("pageBase", "options",
+                        "\tvar base opts.%{type}\n\tif options != nil {\n\t\tbase = *options\n\t}\n")
+                .form("pageDoc", "*", "")
+                .form("pageDoc", "options",
+                        "// param options: Options for query, header, form, and cookie parameters;"
+                                + " they are repeated on every page.\n");
     }
 }
