@@ -1435,4 +1435,23 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         return DocText.Escape.RST_STAR.apply(docText().comment(model.description, ""));
     }
 
+
+    /** How the constraint validator writes each check. */
+    @Override
+    protected Map<String, String> constraintCheckSyntax() {
+        return Map.ofEntries(
+                Map.entry("minLength", "isinstance(field_value, str) and len(field_value) < {limit}"),
+                Map.entry("maxLength", "isinstance(field_value, str) and len(field_value) > {limit}"),
+                Map.entry("pattern", "isinstance(field_value, str) and not _matches(field_value, {pattern})"),
+                Map.entry("minimum", "_is_number(field_value) and field_value < {limit}"),
+                Map.entry("maximum", "_is_number(field_value) and field_value > {limit}"),
+                Map.entry("exclusiveMinimum", "_is_number(field_value) and field_value <= {limit}"),
+                Map.entry("exclusiveMaximum", "_is_number(field_value) and field_value >= {limit}"),
+                Map.entry("multipleOf", "_is_number(field_value) and not _is_multiple_of(field_value, {limit})"),
+                Map.entry("minItems", "0 <= _size(field_value) < {limit}"),
+                Map.entry("maxItems", "_size(field_value) > {limit}"),
+                Map.entry("minProperties", "0 <= _size(field_value) < {limit}"),
+                Map.entry("maxProperties", "_size(field_value) > {limit}"));
+    }
+
 }

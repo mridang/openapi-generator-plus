@@ -704,6 +704,27 @@ public class DecidedClient {
       return row.get("schemeIds");
     }
 
+    /** The checks of a property of the constraint validator. */
+    @Nullable
+    public Object rowChecks() {
+      return row.get("checks");
+    }
+
+    /** Whether a property of the constraint validator has a check of its own. */
+    public boolean rowChecked() {
+      return is("hasChecks");
+    }
+
+    /** Whether a property of the constraint validator holds a model that is validated. */
+    public boolean rowNestsModel() {
+      return is("hasNestedModel");
+    }
+
+    /** Whether a property of the constraint validator holds a list of models that are validated. */
+    public boolean rowNestsItems() {
+      return is("hasNestedItemsModel");
+    }
+
     /** The description of the server, or null. */
     @Nullable
     public Object rowServerDescription() {

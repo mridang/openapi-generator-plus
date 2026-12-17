@@ -9876,6 +9876,33 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
     }
 
+    /**
+     * How the constraint validator of the language writes each check, by keyword, in the form
+     * {@link ConstraintChecks#spell} reads. Empty for a language whose template branches on the keyword.
+     */
+    protected Map<String, String> constraintCheckSyntax() {
+        return Map.of();
+    }
+
+    /** How the constraint validator of the language writes the pattern of a check. */
+    protected String constraintPatternLiteral(String pattern) {
+        return modelDescriptor().stringLiteral(pattern);
+    }
+
+    /** Gives the decided view of every validated model the properties its validator reads. */
+    private void noteConstraints(final List<CodegenModel> constraintModels) {
+        for (final CodegenModel model : constraintModels) {
+            @SuppressWarnings("unchecked")
+            final List<Map<String, Object>> props =
+                    (List<Map<String, Object>>) Objects.requireNonNull(model.vendorExtensions.get("constraintProps"));
+            DecidedClient.decideRows(additionalProperties, props);
+            final Object view = model.vendorExtensions.get("decided");
+            if (view instanceof DecidedModel) {
+                ((DecidedModel) view).noteConstraints(props);
+            }
+        }
+    }
+
     /** Gives the decided field of every property the named examples that document it. */
     private static void noteFieldExamples(final Map<String, ModelsMap> models) {
         for (final ModelsMap modelsMap : models.values()) {
@@ -10079,6 +10106,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         additionalProperties.put("hasConstraintModels", !constraintModels.isEmpty());
         SpelledDefaults.overlay(result, modelDescriptor(), this::expandModelLayout);
         noteFieldExamples(result);
+        ConstraintChecks.spell(constraintModels, constraintCheckSyntax(), this::constraintPatternLiteral);
+        noteConstraints(constraintModels);
         final ModelDescriptor unionDescriptor = modelDescriptor();
         if (unionDescriptor.parentForm() == ModelDescriptor.ParentForm.UNION) {
             for (final ModelsMap modelsMap : result.values()) {

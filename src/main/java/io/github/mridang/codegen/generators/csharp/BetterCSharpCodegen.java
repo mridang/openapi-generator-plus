@@ -1031,4 +1031,23 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                 .fieldNames((wireName, varName) -> NamingConvention.PASCAL_CASE.apply(varName));
     }
 
+
+    /** How the constraint validator writes each check. */
+    @Override
+    protected Map<String, String> constraintCheckSyntax() {
+        return Map.ofEntries(
+                Map.entry("minLength", "MinLength(|{limit}"),
+                Map.entry("maxLength", "MaxLength(|{limit}"),
+                Map.entry("pattern", "Pattern(|{pattern}"),
+                Map.entry("minimum", "Minimum((double?) |{number}"),
+                Map.entry("maximum", "Maximum((double?) |{number}"),
+                Map.entry("exclusiveMinimum", "ExclusiveMinimum((double?) |{number}"),
+                Map.entry("exclusiveMaximum", "ExclusiveMaximum((double?) |{number}"),
+                Map.entry("multipleOf", "MultipleOf(|{number}"),
+                Map.entry("minItems", "MinSize(|{limit}"),
+                Map.entry("maxItems", "MaxSize(|{limit}"),
+                Map.entry("minProperties", "MinEntries(|{limit}"),
+                Map.entry("maxProperties", "MaxEntries(|{limit}"));
+    }
+
 }

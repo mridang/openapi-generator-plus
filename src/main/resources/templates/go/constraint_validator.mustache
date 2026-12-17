@@ -94,16 +94,16 @@ func constraintRegexp(pattern string) *regexp.Regexp {
 	return compiled
 }
 {{#decided.clientConstraintModels}}
-{{#vendorExtensions.constraintProps}}
-{{#hasChecks}}
+{{#vendorExtensions.decided.constrainedProperties}}
+{{#decided.rowChecked}}
 
 var constraints{{classname}}{{name}} = []constraintCheck{
-{{#checks}}
-	{kind: {{#isMinLength}}constraintMinLength{{/isMinLength}}{{#isMaxLength}}constraintMaxLength{{/isMaxLength}}{{#isPattern}}constraintPattern{{/isPattern}}{{#isMinimum}}constraintMinimum{{/isMinimum}}{{#isMaximum}}constraintMaximum{{/isMaximum}}{{#isExclusiveMinimum}}constraintExclusiveMinimum{{/isExclusiveMinimum}}{{#isExclusiveMaximum}}constraintExclusiveMaximum{{/isExclusiveMaximum}}{{#isMultipleOf}}constraintMultipleOf{{/isMultipleOf}}{{#isMinItems}}constraintMinItems{{/isMinItems}}{{#isMaxItems}}constraintMaxItems{{/isMaxItems}}{{#isMinProperties}}constraintMinProperties{{/isMinProperties}}{{#isMaxProperties}}constraintMaxProperties{{/isMaxProperties}}, {{^isPattern}}limit: {{{limit}}}, {{/isPattern}}{{#isPattern}}pattern: "{{#lambda.goStringLiteral}}{{{pattern}}}{{/lambda.goStringLiteral}}", {{/isPattern}}rule: "{{#lambda.goStringLiteral}}{{{message}}}{{/lambda.goStringLiteral}}"},
-{{/checks}}
+{{#decided.rowChecks}}
+	{kind: {{checkOpen}}, {{{checkOperand}}}, rule: "{{#lambda.goStringLiteral}}{{{message}}}{{/lambda.goStringLiteral}}"},
+{{/decided.rowChecks}}
 }
-{{/hasChecks}}
-{{/vendorExtensions.constraintProps}}
+{{/decided.rowChecked}}
+{{/vendorExtensions.decided.constrainedProperties}}
 {{/decided.clientConstraintModels}}
 
 /* validateRequestBody checks a request body against the validation keywords of
@@ -151,23 +151,23 @@ func validate{{classname}}Constraints(o *models.{{classname}}, path string) erro
 	if o == nil {
 		return nil
 	}
-{{#vendorExtensions.constraintProps}}
-{{#hasChecks}}
+{{#vendorExtensions.decided.constrainedProperties}}
+{{#decided.rowChecked}}
 	if err := checkConstraints(o.{{name}}, joinConstraintPath(path, "{{#lambda.goStringLiteral}}{{{vendorExtensions.wireLiteral}}}{{/lambda.goStringLiteral}}"), constraints{{classname}}{{name}}); err != nil {
 		return err
 	}
-{{/hasChecks}}
-{{#hasNestedModel}}
+{{/decided.rowChecked}}
+{{#decided.rowNestsModel}}
 	if err := validateConstraintValue(o.{{name}}, joinConstraintPath(path, "{{#lambda.goStringLiteral}}{{{vendorExtensions.wireLiteral}}}{{/lambda.goStringLiteral}}")); err != nil {
 		return err
 	}
-{{/hasNestedModel}}
-{{#hasNestedItemsModel}}
+{{/decided.rowNestsModel}}
+{{#decided.rowNestsItems}}
 	if err := validateConstraintValue(o.{{name}}, joinConstraintPath(path, "{{#lambda.goStringLiteral}}{{{vendorExtensions.wireLiteral}}}{{/lambda.goStringLiteral}}")); err != nil {
 		return err
 	}
-{{/hasNestedItemsModel}}
-{{/vendorExtensions.constraintProps}}
+{{/decided.rowNestsItems}}
+{{/vendorExtensions.decided.constrainedProperties}}
 	return nil
 }
 {{/decided.clientConstraintModels}}

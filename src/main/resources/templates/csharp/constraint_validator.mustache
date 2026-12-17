@@ -73,52 +73,17 @@ internal static class ConstraintValidator
 
     private static void Validate{{classname}}(global::{{packageName}}.Models.{{classname}} model, string prefix)
     {
-{{#vendorExtensions.constraintProps}}
-{{#checks}}
-{{#isMinLength}}
-        MinLength(model.{{name}}, {{limit}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.stringLiteral}}{{{message}}}{{/lambda.stringLiteral}}");
-{{/isMinLength}}
-{{#isMaxLength}}
-        MaxLength(model.{{name}}, {{limit}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.stringLiteral}}{{{message}}}{{/lambda.stringLiteral}}");
-{{/isMaxLength}}
-{{#isPattern}}
-        Pattern(model.{{name}}, "{{#lambda.stringLiteral}}{{{pattern}}}{{/lambda.stringLiteral}}", prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.stringLiteral}}{{{message}}}{{/lambda.stringLiteral}}");
-{{/isPattern}}
-{{#isMinimum}}
-        Minimum((double?) model.{{name}}, {{limitDouble}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.stringLiteral}}{{{message}}}{{/lambda.stringLiteral}}");
-{{/isMinimum}}
-{{#isMaximum}}
-        Maximum((double?) model.{{name}}, {{limitDouble}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.stringLiteral}}{{{message}}}{{/lambda.stringLiteral}}");
-{{/isMaximum}}
-{{#isExclusiveMinimum}}
-        ExclusiveMinimum((double?) model.{{name}}, {{limitDouble}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.stringLiteral}}{{{message}}}{{/lambda.stringLiteral}}");
-{{/isExclusiveMinimum}}
-{{#isExclusiveMaximum}}
-        ExclusiveMaximum((double?) model.{{name}}, {{limitDouble}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.stringLiteral}}{{{message}}}{{/lambda.stringLiteral}}");
-{{/isExclusiveMaximum}}
-{{#isMultipleOf}}
-        MultipleOf(model.{{name}}, {{limitDouble}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.stringLiteral}}{{{message}}}{{/lambda.stringLiteral}}");
-{{/isMultipleOf}}
-{{#isMinItems}}
-        MinSize(model.{{name}}, {{limit}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.stringLiteral}}{{{message}}}{{/lambda.stringLiteral}}");
-{{/isMinItems}}
-{{#isMaxItems}}
-        MaxSize(model.{{name}}, {{limit}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.stringLiteral}}{{{message}}}{{/lambda.stringLiteral}}");
-{{/isMaxItems}}
-{{#isMinProperties}}
-        MinEntries(model.{{name}}, {{limit}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.stringLiteral}}{{{message}}}{{/lambda.stringLiteral}}");
-{{/isMinProperties}}
-{{#isMaxProperties}}
-        MaxEntries(model.{{name}}, {{limit}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.stringLiteral}}{{{message}}}{{/lambda.stringLiteral}}");
-{{/isMaxProperties}}
-{{/checks}}
-{{#hasNestedModel}}
+{{#vendorExtensions.decided.constrainedProperties}}
+{{#decided.rowChecks}}
+        {{{checkOpen}}}model.{{name}}, {{{checkOperand}}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.stringLiteral}}{{{message}}}{{/lambda.stringLiteral}}");
+{{/decided.rowChecks}}
+{{#decided.rowNestsModel}}
         ValidateModel(model.{{name}}, prefix + "{{{vendorExtensions.wireLiteral}}}.");
-{{/hasNestedModel}}
-{{#hasNestedItemsModel}}
+{{/decided.rowNestsModel}}
+{{#decided.rowNestsItems}}
         ValidateItems(model.{{name}}, prefix, "{{{vendorExtensions.wireLiteral}}}");
-{{/hasNestedItemsModel}}
-{{/vendorExtensions.constraintProps}}
+{{/decided.rowNestsItems}}
+{{/vendorExtensions.decided.constrainedProperties}}
     }
 {{/decided.clientConstraintModels}}
 

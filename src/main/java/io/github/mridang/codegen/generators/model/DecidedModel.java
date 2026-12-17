@@ -1731,6 +1731,22 @@ public final class DecidedModel {
         return rawType;
     }
 
+    private List<Map<String, Object>> constrainedProperties = List.of();
+
+    /**
+     * Records the properties the constraint validator of the model reads.
+     *
+     * @param properties the properties, each with its checks
+     */
+    public void noteConstraints(List<Map<String, Object>> properties) {
+        this.constrainedProperties = List.copyOf(properties);
+    }
+
+    /** The properties the constraint validator of the model reads, each with its checks. */
+    public List<Map<String, Object>> constrainedProperties() {
+        return constrainedProperties;
+    }
+
     /** The name of the type as the name of a local declaration. */
     public String variableName() {
         return io.github.mridang.codegen.generators.NamingConvention.CAMEL_CASE.apply(typeName());

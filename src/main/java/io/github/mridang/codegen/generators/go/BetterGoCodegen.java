@@ -1584,4 +1584,29 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         }
     }
 
+
+    /** How the constraint validator writes each check. */
+    @Override
+    protected Map<String, String> constraintCheckSyntax() {
+        return Map.ofEntries(
+                Map.entry("minLength", "constraintMinLength|limit: {limit}"),
+                Map.entry("maxLength", "constraintMaxLength|limit: {limit}"),
+                Map.entry("pattern", "constraintPattern|pattern: {pattern}"),
+                Map.entry("minimum", "constraintMinimum|limit: {limit}"),
+                Map.entry("maximum", "constraintMaximum|limit: {limit}"),
+                Map.entry("exclusiveMinimum", "constraintExclusiveMinimum|limit: {limit}"),
+                Map.entry("exclusiveMaximum", "constraintExclusiveMaximum|limit: {limit}"),
+                Map.entry("multipleOf", "constraintMultipleOf|limit: {limit}"),
+                Map.entry("minItems", "constraintMinItems|limit: {limit}"),
+                Map.entry("maxItems", "constraintMaxItems|limit: {limit}"),
+                Map.entry("minProperties", "constraintMinProperties|limit: {limit}"),
+                Map.entry("maxProperties", "constraintMaxProperties|limit: {limit}"));
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String constraintPatternLiteral(final String pattern) {
+        return "\"" + goStringBody(pattern) + "\"";
+    }
+
 }
