@@ -1,22 +1,22 @@
-{{#description}}
-/// {{classname}} {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/description}}
-{{^description}}
+{{#descriptions}}
+/// {{classname}} {{{.}}}
+{{/descriptions}}
+{{#undescribed}}
 /// {{classname}} is a union type (oneOf).
-{{/description}}
-{{#notedDeprecated}}
+{{/undescribed}}
+{{#deprecations}}
 @available(*, deprecated, message: "This schema is deprecated.")
-{{/notedDeprecated}}
+{{/deprecations}}
 public struct {{classname}}: Codable, @unchecked Sendable {
     private let _value: Any
-{{#distinctVariantTypes}}
+{{#distinctTypes}}
 
-    /// Wraps a `{{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}` as this union's value, so a request body can be
+    /// Wraps a `{{{doc}}}` as this union's value, so a request body can be
     /// built in code and not only decoded from JSON.
-    public init(_ value: {{{.}}}) {
+    public init(_ value: {{{type}}}) {
         self._value = value
     }
-{{/distinctVariantTypes}}
+{{/distinctTypes}}
 {{#variants}}
 
     /// Wraps a `{{{typeText}}}` as this union's value; the named form of `init(_:)`.
@@ -36,18 +36,18 @@ public struct {{classname}}: Codable, @unchecked Sendable {
 {{/variants}}
 
     public init(from decoder: Decoder) throws {
-{{#discriminatedByMapping}}
+{{#mappings}}
         /* Use discriminator to determine type */
         let container = try decoder.singleValueContainer()
         let data = try container.decode(AnyCodable.self)
 
         struct DiscriminatorHelper: Decodable {
-            let {{discriminator}}: String{{#discriminatorDefault}}?{{/discriminatorDefault}}
+            let {{discriminator}}: String{{#defaults}}?{{/defaults}}
         }
         let rawData = try ObjectSerializer.encodeToData(data)
         let disc = try ObjectSerializer.decodeFromData(rawData, as: DiscriminatorHelper.self)
 
-        switch disc.{{discriminator}}{{#discriminatorDefault}} ?? ""{{/discriminatorDefault}} {
+        switch disc.{{discriminator}}{{#defaults}} ?? ""{{/defaults}} {
 {{#discriminatorMapping}}
         case "{{{value}}}":
             let v = try ObjectSerializer.decodeFromData(rawData, as: {{{typeName}}}.self)
@@ -55,33 +55,33 @@ public struct {{classname}}: Codable, @unchecked Sendable {
             return
 {{/discriminatorMapping}}
         default:
-{{#discriminatorDefault}}
+{{#defaults}}
             /* defaultMapping (D187): a missing or unlisted value is the default variant. */
             self._value = try ObjectSerializer.decodeFromData(rawData, as: {{.}}.self)
-{{/discriminatorDefault}}
-{{^discriminatorDefault}}
+{{/defaults}}
+{{#undefaulted}}
             throw DecodingError.dataCorrupted(
                 DecodingError.Context(
                     codingPath: decoder.codingPath,
                     debugDescription: "Unknown discriminator value: \(disc.{{discriminator}})"
                 )
             )
-{{/discriminatorDefault}}
+{{/undefaulted}}
         }
-{{/discriminatedByMapping}}
-{{^discriminatedByMapping}}
+{{/mappings}}
+{{#unmapped}}
         let container = try decoder.singleValueContainer()
         let data = try container.decode(AnyCodable.self)
         let rawData = try ObjectSerializer.encodeToData(data)
 
         /* Try each oneOf type in declaration order */
 {{#variants}}
-{{#tuple}}
+{{#tuples}}
         if let v = try? ObjectSerializer.decodeFromData(rawData, as: {{{typeText}}}TupleBox.self).value {
-{{/tuple}}
-{{^tuple}}
+{{/tuples}}
+{{#singles}}
         if let v = try? ObjectSerializer.decodeFromData(rawData, as: {{{typeText}}}.self) {
-{{/tuple}}
+{{/singles}}
             self._value = v
             return
         }
@@ -92,7 +92,7 @@ public struct {{classname}}: Codable, @unchecked Sendable {
                 debugDescription: "Data does not match any oneOf schemas for {{classname}}"
             )
         )
-{{/discriminatedByMapping}}
+{{/unmapped}}
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -104,7 +104,7 @@ public struct {{classname}}: Codable, @unchecked Sendable {
            container instead applies the configured .base64 strategy, so a byte
            variant rides the wire as a base64 string (and an array of byte values
            as an array of base64 strings), matching the bare format:byte field. */
-        switch {{#hasTupleVariant}}Self.encodableValue(_value){{/hasTupleVariant}}{{^hasTupleVariant}}_value{{/hasTupleVariant}} {
+        switch {{#tupleVariants}}Self.encodableValue(_value){{/tupleVariants}}{{#plainVariants}}_value{{/plainVariants}} {
         case let bytes as Data:
             try container.encode(bytes)
         case let byteArrays as [Data]:
@@ -116,22 +116,22 @@ public struct {{classname}}: Codable, @unchecked Sendable {
         }
     }
 
-{{#hasTupleVariant}}
+{{#tupleVariants}}
 
     /* A tuple variant is written through its box, because a tuple is not Encodable. */
     private static func encodableValue(_ value: Any) -> Any {
         switch value {
 {{#variants}}
-{{#tuple}}
+{{#tuples}}
         case let tuple as {{{typeText}}}:
             return {{{typeText}}}TupleBox(value: tuple)
-{{/tuple}}
+{{/tuples}}
 {{/variants}}
         default:
             return value
         }
     }
-{{/hasTupleVariant}}
+{{/tupleVariants}}
     /// Returns the matched value of the union type.
     public func actualInstance() -> Any {
         return _value

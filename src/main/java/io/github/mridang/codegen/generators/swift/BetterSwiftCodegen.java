@@ -316,37 +316,11 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
         for (final ModelsMap models : result.values()) {
             for (final ModelMap entry : models.getModels()) {
-                final Map<String, Object> ext = entry.getModel().vendorExtensions;
-                final Object decided = ext.get("decided");
-                if (decided instanceof DecidedModel) {
-                    final DecidedModel model = (DecidedModel) decided;
-                    final var shape = model.additionalShape();
-                    decideAdditionalProperties(ext, model.openProperties(), model.hasFields(),
-                            shape == null ? null : shape.typeText() + (model.additionalNullable() ? "?" : ""));
-                }
+                entry.getModel().vendorExtensions.put("swiftModel", new SwiftModelView(
+                        entry.getModel(), text -> docText().comment(text), text -> docText().line(text)));
             }
         }
         return result;
-    }
-
-    /**
-     * Puts the texts of a model's additional properties under the {@code swiftAdditional*} keys the
-     * model template prints, each empty for a closed model.
-     *
-     * @param ext the model's vendor extensions
-     * @param open whether the model holds additional properties
-     * @param hasFields whether the model declares properties of its own
-     * @param valueType the printed type of an additional value, or null when it is untyped
-     */
-    static void decideAdditionalProperties(
-            Map<String, Object> ext, boolean open, boolean hasFields, @Nullable String valueType) {
-        final String type = valueType == null ? "AnyCodable" : valueType;
-        final String lead = (hasFields ? ", " : "") + "additionalProperties: ";
-        ext.put("swiftAdditionalType", type);
-        ext.put("swiftAdditionalParameter", open ? lead + "[String: " + type + "] = [:]" : "");
-        ext.put("swiftAdditionalCopyParameter", open ? lead + "[String: " + type + "]? = nil" : "");
-        ext.put("swiftAdditionalCopyArgument", open ? lead + "additionalProperties ?? self.additionalProperties" : "");
-        ext.put("swiftDeclaredKeys", hasFields ? "Set(CodingKeys.allCases.map { $0.rawValue })" : "Set<String>()");
     }
 
     /** Adds the declared headers as the rows the logicless template prints. */

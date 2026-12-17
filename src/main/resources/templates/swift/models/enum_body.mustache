@@ -1,12 +1,12 @@
-public enum {{typeName}}: {{^booleanValued}}{{{rawType}}}, {{/booleanValued}}Codable, Sendable, CaseIterable, CustomStringConvertible {
+public enum {{typeName}}: {{#rawTypes}}{{{.}}}, {{/rawTypes}}Codable, Sendable, CaseIterable, CustomStringConvertible {
 {{#members}}
-{{#doc}}
-    /// {{#lambda.docCommentLine}}{{{.}}}{{/lambda.docCommentLine}}
-{{/doc}}
-    case {{name}}{{^booleanValued}} = {{{literal}}}{{/booleanValued}}
+{{#docs}}
+    /// {{{.}}}
+{{/docs}}
+    case {{name}}{{#rawValues}} = {{{literal}}}{{/rawValues}}
 {{/members}}
 
-{{#booleanValued}}
+{{#booleans}}
     /// The wire value of a boolean member: Swift has no Bool raw type, so the value is spelled out.
     public var rawValue: Bool {
         switch self {
@@ -36,7 +36,7 @@ public enum {{typeName}}: {{^booleanValued}}{{{rawType}}}, {{/booleanValued}}Cod
         var container = encoder.singleValueContainer()
         try container.encode(rawValue)
     }
-{{/booleanValued}}
+{{/booleans}}
 
     /// The wire value (`"active"`, `2`), not the case name, so interpolating
     /// the enum prints what the server sees.

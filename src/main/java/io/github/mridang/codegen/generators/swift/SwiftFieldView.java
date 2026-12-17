@@ -1,0 +1,379 @@
+package io.github.mridang.codegen.generators.swift;
+
+import io.github.mridang.codegen.generators.OptionalBlock;
+import io.github.mridang.codegen.generators.model.DecidedModel;
+import io.github.mridang.codegen.generators.model.Shape;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.Predicate;
+import javax.annotation.Nullable;
+
+/**
+ * One stored field of a Swift model as the logicless model templates print it: which statement
+ * decodes it, which one encodes it, and the values those statements print. Every choice is a list
+ * of no items or one.
+ */
+public final class SwiftFieldView {
+
+    private final DecidedModel.Field field;
+    private final int index;
+    private final boolean last;
+
+    SwiftFieldView(DecidedModel.Field field, int index, boolean last) {
+        this.field = field;
+        this.index = index;
+        this.last = last;
+    }
+
+    private static List<Boolean> when(boolean printed) {
+        return OptionalBlock.when(printed);
+    }
+
+    private boolean shape(Predicate<Shape> test) {
+        final Shape shape = field.shape();
+        return shape != null && test.test(shape);
+    }
+
+    private boolean item(Predicate<Shape> test) {
+        return shape(shape -> {
+            final Shape item = shape.item();
+            return item != null && test.test(item);
+        });
+    }
+
+    private boolean required() {
+        return field.required();
+    }
+
+    private boolean defaulted() {
+        return SwiftOperationView.truthy(field.defaultText());
+    }
+
+    /** The name of the property. */
+    public String name() {
+        return field.name();
+    }
+
+    /** The declared type of the property. */
+    public String typeText() {
+        return field.typeText();
+    }
+
+    /** The type of a present value of the property. */
+    public String valueTypeText() {
+        return Objects.toString(field.valueTypeText(), "");
+    }
+
+    /** The key of the property on the wire, as the inside of a string literal. */
+    public String wireLiteral() {
+        return Objects.toString(field.wireLiteral(), "");
+    }
+
+    /** The forms of the property that depend on whether it may be absent. */
+    public Map<String, String> fieldText() {
+        return field.fieldText();
+    }
+
+    /** The expressions that read and write the property. */
+    public Map<String, String> coded() {
+        return field.coded();
+    }
+
+    /** The default of the property, empty when it has none. */
+    public String defaultText() {
+        return Objects.toString(field.defaultText(), "");
+    }
+
+    /** The position of the property, counted from one. */
+    public int position() {
+        return index + 1;
+    }
+
+    /** What follows the property in a list on one line. */
+    public String separator() {
+        return last ? "" : ", ";
+    }
+
+    /** What follows the property in a conjunction. */
+    public String conjunction() {
+        return last ? "" : " && ";
+    }
+
+    /** The default value of the initialiser parameter, when the schema declares one. */
+    public List<String> parameterDefaults() {
+        return OptionalBlock.of(defaulted() ? defaultText() : null);
+    }
+
+    /** One item when the initialiser parameter defaults to nil. */
+    public List<Boolean> nilDefaults() {
+        return when(!defaulted() && !required());
+    }
+
+    /** The checked number reader of the property, when it has one. */
+    private boolean checked() {
+        return SwiftOperationView.truthy(field.checkedNumber());
+    }
+
+    /** The arity of the tuple the property holds, when it holds one. */
+    public List<Integer> tuples() {
+        return OptionalBlock.of(field.tupleArity());
+    }
+
+    /** One item when the property holds no tuple. */
+    public List<Boolean> singles() {
+        return when(field.tupleArity() == null);
+    }
+
+    /** The element indexes of the tuple the property holds. */
+    public List<String> tupleSlots() {
+        return field.tupleSlots();
+    }
+
+    /** One item when the value is masked in reflection. */
+    public List<Boolean> masked() {
+        return when(field.redacted());
+    }
+
+    /** One item when the value is shown in reflection. */
+    public List<Boolean> shown() {
+        return when(!field.redacted());
+    }
+
+    /** One item when the value must be an absolute URI. */
+    public List<Boolean> uriChecks() {
+        return when(shape(Shape::uri));
+    }
+
+    /** One item when the value must be an IPv4 address. */
+    public List<Boolean> ipv4Checks() {
+        return when(shape(Shape::ipv4));
+    }
+
+    /** One item when the value must be an IPv6 address. */
+    public List<Boolean> ipv6Checks() {
+        return when(shape(Shape::ipv6));
+    }
+
+    /** One item when every item must be an IPv4 address. */
+    public List<Boolean> ipv4ItemChecks() {
+        return when(item(Shape::ipv4));
+    }
+
+    /** One item when every item must be an IPv6 address. */
+    public List<Boolean> ipv6ItemChecks() {
+        return when(item(Shape::ipv6));
+    }
+
+    enum Codec {
+        TUPLE, DECIMAL, CHECKED, TEMPORAL_CONTAINER, TEMPORAL, PLAIN
+    }
+
+    Codec decoder() {
+        if (field.tupleArity() != null) {
+            return Codec.TUPLE;
+        }
+        if (shape(Shape::decimalString)) {
+            return Codec.DECIMAL;
+        }
+        if (checked()) {
+            return Codec.CHECKED;
+        }
+        return temporalOrPlain();
+    }
+
+    private Codec temporalOrPlain() {
+        if (!field.holdsTemporal()) {
+            return Codec.PLAIN;
+        }
+        return shape(Shape::list) || shape(Shape::map) ? Codec.TEMPORAL_CONTAINER : Codec.TEMPORAL;
+    }
+
+    private List<Boolean> decodes(Codec codec, boolean printed) {
+        return when(decoder() == codec && printed);
+    }
+
+    private boolean nullable() {
+        return field.nullable();
+    }
+
+    /** One item for a required decimal that may be null. */
+    public List<Boolean> nullableDecimalReads() {
+        return decodes(Codec.DECIMAL, required() && shape(Shape::nullable));
+    }
+
+    /** One item for a required decimal. */
+    public List<Boolean> requiredDecimalReads() {
+        return decodes(Codec.DECIMAL, required() && !shape(Shape::nullable));
+    }
+
+    /** One item for an optional decimal with a default. */
+    public List<Boolean> defaultedDecimalReads() {
+        return decodes(Codec.DECIMAL, !required() && defaulted());
+    }
+
+    /** One item for an optional decimal. */
+    public List<Boolean> optionalDecimalReads() {
+        return decodes(Codec.DECIMAL, !required() && !defaulted());
+    }
+
+    /** The reader of a checked number with a default. */
+    public List<String> defaultedCheckedReads() {
+        return OptionalBlock.of(decoder() == Codec.CHECKED && defaulted() ? field.checkedNumber() : null);
+    }
+
+    /** The reader of a checked number without a default. */
+    public List<String> checkedReads() {
+        return OptionalBlock.of(decoder() == Codec.CHECKED && !defaulted() ? field.checkedNumber() : null);
+    }
+
+    /** One item for a list or map of temporal values. */
+    public List<Boolean> temporalContainers() {
+        return decodes(Codec.TEMPORAL_CONTAINER, true);
+    }
+
+    /** One item for a required temporal value. */
+    public List<Boolean> requiredTemporalReads() {
+        return decodes(Codec.TEMPORAL, required());
+    }
+
+    /** One item for an optional temporal value with a default. */
+    public List<Boolean> defaultedTemporalReads() {
+        return decodes(Codec.TEMPORAL, !required() && defaulted());
+    }
+
+    /** One item for an optional temporal value. */
+    public List<Boolean> optionalTemporalReads() {
+        return decodes(Codec.TEMPORAL, !required() && !defaulted());
+    }
+
+    /** One item for a required value with a default. */
+    public List<Boolean> requiredDefaultedReads() {
+        return decodes(Codec.PLAIN, required() && defaulted());
+    }
+
+    /** One item for a required value. */
+    public List<Boolean> requiredReads() {
+        return decodes(Codec.PLAIN, required() && !defaulted());
+    }
+
+    /** One item for an optional value with a default. */
+    public List<Boolean> defaultedReads() {
+        return decodes(Codec.PLAIN, !required() && defaulted());
+    }
+
+    /** One item for an optional value. */
+    public List<Boolean> optionalReads() {
+        return decodes(Codec.PLAIN, !required() && !defaulted());
+    }
+
+    /** One item for a list or map of temporal values that is optional and has a default. */
+    public List<Boolean> defaultedContainerReads() {
+        return when(!required() && defaulted());
+    }
+
+    /** One item for a list or map of temporal values that is optional and has no default. */
+    public List<Boolean> optionalContainerReads() {
+        return when(!required() && !defaulted());
+    }
+
+    /** One item for a required list or map of temporal values that may be null. */
+    public List<Boolean> nullableContainers() {
+        return when(required() && nullable());
+    }
+
+    /** One item for a required list or map of temporal values. */
+    public List<Boolean> requiredContainers() {
+        return when(required() && !nullable());
+    }
+
+    /** One item for an optional list or map of temporal values. */
+    public List<Boolean> optionalContainers() {
+        return when(!required());
+    }
+
+    /** How an optional property is written: with its null, or left out when it is nil. */
+    public String optionalEncoder() {
+        return field.writesNull() ? "encode" : "encodeIfPresent";
+    }
+
+    enum Writer {
+        TUPLE, DECIMAL, TEMPORAL_CONTAINER, TEMPORAL, UUID, UUID_ITEMS, ORDERED
+    }
+
+    Writer encoder() {
+        if (field.tupleArity() != null) {
+            return Writer.TUPLE;
+        }
+        if (shape(Shape::decimalString)) {
+            return Writer.DECIMAL;
+        }
+        if (field.holdsTemporal()) {
+            return shape(Shape::list) || shape(Shape::map) ? Writer.TEMPORAL_CONTAINER : Writer.TEMPORAL;
+        }
+        if (shape(Shape::uuid)) {
+            return Writer.UUID;
+        }
+        return item(Shape::uuid) ? Writer.UUID_ITEMS : Writer.ORDERED;
+    }
+
+    private List<Boolean> encodes(Writer writer, boolean whenRequired) {
+        return when(encoder() == writer && required() == whenRequired);
+    }
+
+    /** One item for a required decimal. */
+    public List<Boolean> requiredDecimalWrites() {
+        return encodes(Writer.DECIMAL, true);
+    }
+
+    /** One item for an optional decimal. */
+    public List<Boolean> optionalDecimalWrites() {
+        return encodes(Writer.DECIMAL, false);
+    }
+
+    /** One item for a required temporal value. */
+    public List<Boolean> requiredTemporalWrites() {
+        return encodes(Writer.TEMPORAL, true);
+    }
+
+    /** One item for an optional temporal value. */
+    public List<Boolean> optionalTemporalWrites() {
+        return encodes(Writer.TEMPORAL, false);
+    }
+
+    /** One item for a required UUID. */
+    public List<Boolean> requiredUuidWrites() {
+        return encodes(Writer.UUID, true);
+    }
+
+    /** One item for an optional UUID. */
+    public List<Boolean> optionalUuidWrites() {
+        return encodes(Writer.UUID, false);
+    }
+
+    /** One item for a required collection of UUIDs. */
+    public List<Boolean> requiredUuidItemWrites() {
+        return encodes(Writer.UUID_ITEMS, true);
+    }
+
+    /** One item for an optional collection of UUIDs. */
+    public List<Boolean> optionalUuidItemWrites() {
+        return encodes(Writer.UUID_ITEMS, false);
+    }
+
+    /** One item for any other required value. */
+    public List<Boolean> requiredWrites() {
+        return encodes(Writer.ORDERED, true);
+    }
+
+    /** One item for any other optional value. */
+    public List<Boolean> optionalWrites() {
+        return encodes(Writer.ORDERED, false);
+    }
+
+    @Nullable
+    @Override
+    public String toString() {
+        return field.name();
+    }
+}

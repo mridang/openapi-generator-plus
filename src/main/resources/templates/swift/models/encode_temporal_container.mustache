@@ -1,11 +1,9 @@
-{{#required}}
-{{#nullable}}
+{{#nullableContainers}}
         try container.encode(try self.{{name}}.map { {{{coded.textEncode}}} }, forKey: .{{name}})
-{{/nullable}}
-{{^nullable}}
+{{/nullableContainers}}
+{{#requiredContainers}}
         try container.encode(try self.{{name}}.{{{coded.mapper}}} { {{{coded.itemEncode}}} }, forKey: .{{name}})
-{{/nullable}}
-{{/required}}
-{{^required}}
-        try container.{{#writesNull}}encode{{/writesNull}}{{^writesNull}}encodeIfPresent{{/writesNull}}(try self.{{name}}.map { {{{coded.textEncode}}} }, forKey: .{{name}})
-{{/required}}
+{{/requiredContainers}}
+{{#optionalContainers}}
+        try container.{{optionalEncoder}}(try self.{{name}}.map { {{{coded.textEncode}}} }, forKey: .{{name}})
+{{/optionalContainers}}

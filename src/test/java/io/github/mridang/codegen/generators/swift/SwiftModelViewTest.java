@@ -1,0 +1,53 @@
+package io.github.mridang.codegen.generators.swift;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+import org.openapitools.codegen.CodegenModel;
+
+class SwiftModelViewTest {
+
+    private final CodegenModel model = new CodegenModel();
+    private final SwiftModelView view = new SwiftModelView(model, text -> "<" + text + ">", text -> "[" + text + "]");
+
+    @Test
+    void anUndecidedModelDeclaresNothing() {
+        assertEquals(List.of(), view.enumerations());
+        assertEquals(List.of(), view.objects());
+        assertEquals(List.of(), view.oneOfs());
+        assertEquals(List.of(), view.anyOfs());
+    }
+
+    @Test
+    void theDescriptionIsCommentTextOrTheDefaultSentence() {
+        assertEquals(List.of(), view.descriptions());
+        assertEquals(1, view.undescribed().size());
+        model.description = "a pet";
+        assertEquals(List.of("<a pet>"), view.descriptions());
+        assertEquals(0, view.undescribed().size());
+    }
+
+    @Test
+    void theExternalDocumentationIsOneRow() {
+        assertEquals(List.of(), view.externalDocs());
+        model.externalDocumentation =
+                new io.swagger.v3.oas.models.ExternalDocumentation().url("u").description("d");
+        assertEquals(List.of(Map.of("url", "u", "description", "[d]")), view.externalDocs());
+    }
+
+    @Test
+    void additionalPropertiesAreUntypedUnlessASchemaTypesThem() {
+        assertEquals("AnyCodable", SwiftModelView.additional(true, null).get("type"));
+        assertEquals("Int?", SwiftModelView.additional(true, "Int?").get("type"));
+    }
+
+    @Test
+    void additionalPropertiesFollowTheDeclaredOnes() {
+        assertEquals(", ", SwiftModelView.additional(true, null).get("lead"));
+        assertEquals(List.of(true), SwiftModelView.additional(true, null).get("declaredKeys"));
+        assertEquals("", SwiftModelView.additional(false, null).get("lead"));
+        assertEquals(List.of(true), SwiftModelView.additional(false, null).get("noKeys"));
+    }
+}

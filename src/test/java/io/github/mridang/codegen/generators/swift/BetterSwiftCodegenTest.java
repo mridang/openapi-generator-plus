@@ -465,22 +465,6 @@ class BetterSwiftCodegenTest {
     }
 
     @Test
-    @DisplayName("additional properties are spelled with their value type, after the declared properties")
-    void additionalPropertiesText() {
-        final Map<String, Object> open = new HashMap<>();
-        BetterSwiftCodegen.decideAdditionalProperties(open, true, true, "Int?");
-        assertEquals(", additionalProperties: [String: Int?] = [:]", open.get("swiftAdditionalParameter"));
-        assertEquals(", additionalProperties: additionalProperties ?? self.additionalProperties",
-                open.get("swiftAdditionalCopyArgument"));
-        final Map<String, Object> closed = new HashMap<>();
-        BetterSwiftCodegen.decideAdditionalProperties(closed, false, false, null);
-        assertEquals("", closed.get("swiftAdditionalCopyParameter"));
-        assertEquals("AnyCodable", closed.get("swiftAdditionalType"));
-        assertEquals("Set<String>()", closed.get("swiftDeclaredKeys"));
-    }
-
-
-    @Test
     @DisplayName("each options field carries its mark, default and copy value")
     void optionRows() {
         final Map<String, Object> required = new java.util.HashMap<>(Map.of("name", "a", "required", true));
