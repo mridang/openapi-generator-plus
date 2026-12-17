@@ -61,66 +61,9 @@ void _check{{classname}}({{classname}} value, String prefix) {
 {{/strict}}
     final path = _at(prefix, '{{{vendorExtensions.wireLiteral}}}');
 {{#checks}}
-{{#isMinLength}}
-    if (_shorter(field.runes.length, {{limit}})) {
+    if ({{{condition}}}) {
       _fail(path, '{{#lambda.dartString}}{{{message}}}{{/lambda.dartString}}');
     }
-{{/isMinLength}}
-{{#isMaxLength}}
-    if (_longer(field.runes.length, {{limit}})) {
-      _fail(path, '{{#lambda.dartString}}{{{message}}}{{/lambda.dartString}}');
-    }
-{{/isMaxLength}}
-{{#isPattern}}
-    if (_mismatch(_{{patternName}}Pattern, field)) {
-      _fail(path, '{{#lambda.dartString}}{{{message}}}{{/lambda.dartString}}');
-    }
-{{/isPattern}}
-{{#isMinimum}}
-    if (field < {{#decimalNumber}}Decimal.parse('{{{limit}}}'){{/decimalNumber}}{{^decimalNumber}}{{{comparableLimit}}}{{/decimalNumber}}) {
-      _fail(path, '{{#lambda.dartString}}{{{message}}}{{/lambda.dartString}}');
-    }
-{{/isMinimum}}
-{{#isMaximum}}
-    if (field > {{#decimalNumber}}Decimal.parse('{{{limit}}}'){{/decimalNumber}}{{^decimalNumber}}{{{comparableLimit}}}{{/decimalNumber}}) {
-      _fail(path, '{{#lambda.dartString}}{{{message}}}{{/lambda.dartString}}');
-    }
-{{/isMaximum}}
-{{#isExclusiveMinimum}}
-    if (field <= {{#decimalNumber}}Decimal.parse('{{{limit}}}'){{/decimalNumber}}{{^decimalNumber}}{{{comparableLimit}}}{{/decimalNumber}}) {
-      _fail(path, '{{#lambda.dartString}}{{{message}}}{{/lambda.dartString}}');
-    }
-{{/isExclusiveMinimum}}
-{{#isExclusiveMaximum}}
-    if (field >= {{#decimalNumber}}Decimal.parse('{{{limit}}}'){{/decimalNumber}}{{^decimalNumber}}{{{comparableLimit}}}{{/decimalNumber}}) {
-      _fail(path, '{{#lambda.dartString}}{{{message}}}{{/lambda.dartString}}');
-    }
-{{/isExclusiveMaximum}}
-{{#isMultipleOf}}
-    if (!_multipleOf(field, {{limitDouble}})) {
-      _fail(path, '{{#lambda.dartString}}{{{message}}}{{/lambda.dartString}}');
-    }
-{{/isMultipleOf}}
-{{#isMinItems}}
-    if (_shorter(field.length, {{limit}})) {
-      _fail(path, '{{#lambda.dartString}}{{{message}}}{{/lambda.dartString}}');
-    }
-{{/isMinItems}}
-{{#isMaxItems}}
-    if (_longer(field.length, {{limit}})) {
-      _fail(path, '{{#lambda.dartString}}{{{message}}}{{/lambda.dartString}}');
-    }
-{{/isMaxItems}}
-{{#isMinProperties}}
-    if (_shorter(field.length, {{limit}})) {
-      _fail(path, '{{#lambda.dartString}}{{{message}}}{{/lambda.dartString}}');
-    }
-{{/isMinProperties}}
-{{#isMaxProperties}}
-    if (_longer(field.length, {{limit}})) {
-      _fail(path, '{{#lambda.dartString}}{{{message}}}{{/lambda.dartString}}');
-    }
-{{/isMaxProperties}}
 {{/checks}}
 {{#hasNestedModel}}
     _validateValue(field, '$path.');

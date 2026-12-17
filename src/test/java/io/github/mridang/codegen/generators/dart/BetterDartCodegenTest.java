@@ -1012,6 +1012,29 @@ class BetterDartCodegenTest {
   }
 
   @Test
+  @DisplayName("each validation keyword is checked by its own Dart condition")
+  void constraintConditions() {
+    assertThat(condition("isPattern", false)).isEqualTo("_mismatch(_petNamePattern, field)");
+    assertThat(condition("isMultipleOf", false)).isEqualTo("!_multipleOf(field, 2.0)");
+    assertThat(condition("isMinLength", false)).isEqualTo("_shorter(field.runes.length, 2)");
+    assertThat(condition("isMaxLength", false)).isEqualTo("_longer(field.runes.length, 2)");
+    assertThat(condition("isMinItems", false)).isEqualTo("_shorter(field.length, 2)");
+    assertThat(condition("isMaxItems", false)).isEqualTo("_longer(field.length, 2)");
+    assertThat(condition("isMinProperties", false)).isEqualTo("_shorter(field.length, 2)");
+    assertThat(condition("isMaxProperties", false)).isEqualTo("_longer(field.length, 2)");
+    assertThat(condition("isMinimum", false)).isEqualTo("field < 2");
+    assertThat(condition("isMaximum", true)).isEqualTo("field > Decimal.parse('2')");
+    assertThat(condition("isExclusiveMinimum", false)).isEqualTo("field <= 2");
+    assertThat(condition("isExclusiveMaximum", true)).isEqualTo("field >= Decimal.parse('2')");
+  }
+
+  private static String condition(final String kind, final boolean decimal) {
+    return BetterDartCodegen.constraintCondition(
+        Map.of(kind, true, "limit", 2, "limitDouble", "2.0", "comparableLimit", "2", "patternName", "petName"),
+        decimal);
+  }
+
+  @Test
   void serverSelectorPlacement() {
     org.junit.jupiter.api.Assertions.assertEquals(ServerPlacement.OPTIONS_MOVED_AFTER, new BetterDartCodegen().serverPlacement());
   }
