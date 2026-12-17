@@ -2,51 +2,48 @@ import 'dart:typed_data';
 
 import '../../cancellation_token.dart';
 import '../../object_serializer.dart';
-{{#hasBodySourceImport}}
+{{#dartBodySourceImports}}
 import '../../body_source.dart';
-{{/hasBodySourceImport}}
+{{/dartBodySourceImports}}
 
-{{#hasDartImports}}
+{{#dartModelImportBlocks}}
 {{#dartImports}}
 import '../../models/{{filename}}.dart';
 {{/dartImports}}
 
-{{/hasDartImports}}
-{{#hasAuthField}}
+{{/dartModelImportBlocks}}
+{{#dartAuthFields}}
 import '{{authImport}}';
 
-{{/hasAuthField}}
+{{/dartAuthFields}}
 /// Options for the {{operationId}} operation.
 class {{className}} {
 {{#params}}
-{{#description}}
-  /// {{#lambda.dartDocLines}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.dartDocLines}}
-{{/description}}
-{{#pluralExamples}}
-  /// ### `{{name}}` — {{#lambda.dartDocLines}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.dartDocLines}}
-  /// {{#lambda.dartDocLines}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.dartDocLines}}
+{{#dartDescriptions}}
+  /// {{{.}}}
+{{/dartDescriptions}}
+{{#dartExamples}}
+  /// ### `{{name}}` — {{{summary}}}
+  /// {{{description}}}
   /// ```json
-  /// {{#lambda.dartDocLines}}{{{value}}}{{/lambda.dartDocLines}}
+  /// {{{value}}}
   /// ```
-{{/pluralExamples}}
-{{#deprecated}}
+{{/dartExamples}}
+{{#dartDeprecations}}
   @Deprecated('This parameter is deprecated.')
-{{/deprecated}}
-{{#required}}
-  final {{{dataType}}}{{#requiredNullable}}?{{/requiredNullable}} {{name}};
-{{/required}}
-{{^required}}
-  final {{{dataType}}}? {{name}};
-{{/required}}
+{{/dartDeprecations}}
+{{#dartFields}}
+  final {{{dataType}}}{{suffix}} {{name}};
+{{/dartFields}}
 
 {{/params}}
-{{#hasAuthField}}
+{{#dartAuthFields}}
   /// Per-operation authenticator. When non-null it overrides the client's
   /// configured credentials for this call only; null falls back to the
   /// configured authenticator.
   final {{authFieldType}}? auth;
 
-{{/hasAuthField}}
+{{/dartAuthFields}}
   /// End-to-end timeout in milliseconds for this call only. When non-null it
   /// replaces the transport's timeout; null keeps it. Must not be negative.
   final int? timeout;
@@ -74,23 +71,23 @@ class {{className}} {
 
   const {{className}}({
 {{#params}}
-{{#required}}
+{{#dartRequired}}
     required this.{{name}},
-{{/required}}
-{{^required}}
+{{/dartRequired}}
+{{#dartOptional}}
     this.{{name}},
-{{/required}}
+{{/dartOptional}}
 {{/params}}
-{{#hasAuthField}}
+{{#dartAuthFields}}
     this.auth,
-{{/hasAuthField}}
+{{/dartAuthFields}}
     this.timeout,
     this.headers,
     this.maxRetries,
     this.rawQuery,
     this.cancellationToken,
   });
-{{#hasCursorCopy}}
+{{#dartCursorCopies}}
 
   /// Returns a copy of these options that continues the list at [cursor]: the
   /// same value for every other parameter and the same timeout, headers,
@@ -99,16 +96,16 @@ class {{className}} {
   /// its own cursor.
   {{className}} withCursor({{{cursorType}}} cursor) => {{className}}(
 {{#params}}
-        {{name}}: {{#isCursor}}cursor{{/isCursor}}{{^isCursor}}{{name}}{{/isCursor}},
+        {{name}}: {{dartCopiedValue}},
 {{/params}}
-{{#hasAuthField}}
+{{#dartAuthFields}}
         auth: auth,
-{{/hasAuthField}}
+{{/dartAuthFields}}
         timeout: timeout,
         headers: headers,
         maxRetries: maxRetries,
         rawQuery: rawQuery,
         cancellationToken: cancellationToken,
       );
-{{/hasCursorCopy}}
+{{/dartCursorCopies}}
 }

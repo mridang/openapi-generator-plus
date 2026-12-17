@@ -1149,6 +1149,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                 objs.put("errorImports", new ArrayList<>(errorImports.values()));
                 for (final CodegenOperation op : ops) {
                     op.vendorExtensions.put("dartOp", new DartOperationView(op, additionalProperties));
+                    DartOperationView.decideQueryParameters(op);
                 }
                 objs.put("dartOperationGroups", List.of(operations));
                 DartApiGroupText.decorate(operations, objs);
@@ -1680,7 +1681,18 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         context.put(
                 "authImport",
                 "../../auth/" + NamingConvention.SNAKE_CASE.apply(getAuthenticatorTypeName()) + ".dart");
+        DartFileViews.options(context);
         return true;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected Map<String, String> responseHeadersFiles(
+            CodegenOperation op,
+            io.github.mridang.codegen.generators.operation.DecidedResponseHeaders headers,
+            Map<String, Object> context) {
+        DartFileViews.responseHeaders(headers, context);
+        return super.responseHeadersFiles(op, headers, context);
     }
 
     /** {@inheritDoc} */

@@ -541,4 +541,114 @@ public final class DartOperationView {
         final Object pagination = deco().get("pagination");
         return OptionalBlock.when(pagination instanceof Map && present(((Map<?, ?>) pagination).get("nextUrlIsUri")));
     }
+
+    /** Printed when the operation declares security schemes. */
+    public List<Boolean> schemeSecured() {
+        return OptionalBlock.when(op.hasAuthMethods);
+    }
+
+    /** The requirement groups of an operation that needs several schemes at once. */
+    public List<Map<String, Object>> requirementAuth() {
+        if (!present(decided().opHasAllOfGroup())) {
+            return List.of();
+        }
+        final Object value = deco().get("securityGroups");
+        final List<Map<String, Object>> groups = new ArrayList<>();
+        if (value instanceof List) {
+            final List<?> rows = (List<?>) value;
+            for (int i = 0; i < rows.size(); i++) {
+                groups.add(Map.of(
+                        "schemes", separated(((Map<?, ?>) rows.get(i)).get("schemes"), "name"),
+                        "separator", i == rows.size() - 1 ? "" : ", "));
+            }
+        }
+        return List.of(Map.of("groups", groups));
+    }
+
+    /** The schemes of an operation any one of which authorises it. */
+    public List<Map<String, Object>> schemeAuth() {
+        return present(decided().opHasAllOfGroup())
+                ? List.of() : List.of(Map.of("schemes", separated(op.authMethods, "name")));
+    }
+
+    /** Printed when the operation has servers of its own to choose from. */
+    public List<Boolean> serverSelection() {
+        return OptionalBlock.when(op.servers != null && !op.servers.isEmpty());
+    }
+
+    /** Printed when the operation has cookie parameters. */
+    public List<Boolean> cookies() {
+        return OptionalBlock.when(op.cookieParams != null && !op.cookieParams.isEmpty());
+    }
+
+    /** Printed when the request body is built from form fields. */
+    public List<Boolean> form() {
+        return OptionalBlock.when(op.getHasFormParams());
+    }
+
+    /** The names of the form fields that are sent as raw bytes. */
+    public List<String> binaryFormFields() {
+        final List<String> out = new ArrayList<>();
+        for (final CodegenParameter p : op.formParams) {
+            final Object parameter = p.vendorExtensions.get("decided");
+            if (parameter instanceof DecidedParameter && present(((DecidedParameter) parameter).paramBinary())) {
+                out.add(p.paramName);
+            }
+        }
+        return out;
+    }
+
+    /** The name of the body argument, when the body is one argument. */
+    public List<String> bodyNames() {
+        return !op.getHasFormParams() && op.bodyParam != null ? List.of(op.bodyParam.paramName) : List.of();
+    }
+
+    /** Printed when the operation sends no body. */
+    public List<Boolean> noBody() {
+        return OptionalBlock.when(!op.getHasFormParams() && op.bodyParam == null);
+    }
+
+    /** Printed when a chosen content type must be one of the declared ones. */
+    public List<Boolean> exactConsumes() {
+        return OptionalBlock.when(!present(decided().opHasMediaRangeConsumes()));
+    }
+
+    /** Printed when a chosen content type may fall inside a declared media range. */
+    public List<Boolean> mediaRangeConsumes() {
+        return OptionalBlock.when(present(decided().opHasMediaRangeConsumes()));
+    }
+
+    /** The prefixes of the declared media ranges, each with the separator that follows it. */
+    public List<Map<String, String>> mediaRangePrefixes() {
+        return separated(decided().opMediaRangePrefixes(), "prefix");
+    }
+
+    /**
+     * How one query parameter is written: exactly one of the three lists has an item.
+     *
+     * @param requiredNullable whether the parameter is required and may be null
+     * @param allowEmptyValue whether the parameter may be sent empty
+     * @param deepObject whether the parameter is styled as a deep object
+     * @return the lists the template loops over
+     */
+    static Map<String, List<Boolean>> query(boolean requiredNullable, boolean allowEmptyValue, boolean deepObject) {
+        return Map.of(
+                "requiredNullable", OptionalBlock.when(requiredNullable),
+                "allowEmpty", OptionalBlock.when(!requiredNullable && allowEmptyValue),
+                "deepObject", OptionalBlock.when(!requiredNullable && !allowEmptyValue && deepObject),
+                "plain", OptionalBlock.when(!requiredNullable && !allowEmptyValue && !deepObject));
+    }
+
+    /**
+     * Puts on each query parameter of the operation how it is written.
+     *
+     * @param op the operation, with its parameters decided
+     */
+    static void decideQueryParameters(CodegenOperation op) {
+        for (final CodegenParameter p : op.queryParams) {
+            final DecidedParameter parameter = (DecidedParameter) Objects.requireNonNull(p.vendorExtensions.get("decided"));
+            p.vendorExtensions.put("dartQuery", query(
+                    present(parameter.queryRequiredNullable()), p.isAllowEmptyValue, present(parameter.queryDeepObject())));
+        }
+    }
 }
