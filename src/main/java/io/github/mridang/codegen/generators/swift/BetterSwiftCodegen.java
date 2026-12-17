@@ -223,6 +223,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                 decideEmptyTextGuards(op, "String");
                 markTupleResponses(op);
                 RequestText.decide(op, String.valueOf(operations.get("classname")));
+                OperationText.decide(op);
             }
         }
         return result;
@@ -462,6 +463,138 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                             ? "nil"
                             : "\"" + contentType + "\"")
                     + ", headers: [" + headerList + "])";
+        }
+    }
+
+    /**
+     * The texts of one operation that depend on how it was decided, under the {@code swift*} keys
+     * the API, README and SKILLS templates print.
+     */
+    static final class OperationText {
+        private OperationText() {}
+
+        @SuppressWarnings("unchecked")
+        static void decide(CodegenOperation op) {
+            final Map<String, Object> ext = op.vendorExtensions;
+            final Object decorator = ext.get("op");
+            final Map<String, Object> d =
+                    decorator instanceof Map ? (Map<String, Object>) decorator : Map.of();
+            ext.put("swiftDeprecation", op.isDeprecated
+                    ? "    @available(*, deprecated, message: \"This operation is deprecated.\")\n"
+                    : "");
+            final boolean selects = truthy(d.get("hasMultipleConsumes"));
+            ext.put("swiftContentTypeParameter", selects ? ", requestContentType: String?" : "");
+            ext.put("swiftContentTypeParameterWithDefault", selects ? ", requestContentType: String? = nil" : "");
+            ext.put("swiftContentTypeArgument", selects ? ", requestContentType: requestContentType" : "");
+            ext.put("swiftContentTypeNil", selects ? ", requestContentType: nil" : "");
+            ext.put("swiftContentType", selects
+                    ? "effectiveRequestContentType"
+                    : "\"" + Objects.toString(d.get("effectiveConsumes"), "") + "\"");
+
+            final Object required = d.get("signatureArgsRequired");
+            final List<Map<String, Object>> arguments =
+                    required instanceof List ? (List<Map<String, Object>>) required : List.of();
+            ext.put("swiftRequiredParameters", arguments.stream()
+                    .map(a -> a.get("paramName") + ": " + Objects.toString(a.get("dataType"), ""))
+                    .collect(Collectors.joining(", ")));
+            ext.put("swiftRequiredParametersTrailing", arguments.stream()
+                    .map(a -> ", " + a.get("paramName") + ": " + Objects.toString(a.get("dataType"), ""))
+                    .collect(Collectors.joining()));
+            ext.put("swiftRequiredArguments", arguments.stream()
+                    .map(a -> a.get("paramName") + ": " + a.get("paramName"))
+                    .collect(Collectors.joining(", ")));
+
+            final boolean optionsRequired = truthy(d.get("optionsParamRequired"));
+            ext.put("swiftOptionsMember", optionsRequired ? "options." : "options?.");
+            ext.put("swiftOptionsOrEmpty", optionsRequired
+                    ? "options"
+                    : "options ?? " + Objects.toString(d.get("optionsClassName"), "") + "()");
+
+            final Object pagination = d.get("pagination");
+            final boolean urlPaged =
+                    pagination instanceof Map && truthy(((Map<?, ?>) pagination).get("isUrlPaged"));
+            ext.put("swiftRequestPath", urlPaged ? "pageURL ?? path" : "path");
+            ext.put("swiftRequestQuery", urlPaged ? "pageURL == nil ? queryParams : [:]" : "queryParams");
+            ext.put("swiftRawQueryGuard", urlPaged ? "pageURL != nil ? nil : " : "");
+
+            ext.put("swiftOperationId",
+                    op.operationIdOriginal == null || op.operationIdOriginal.isEmpty()
+                            ? op.operationId
+                            : op.operationIdOriginal);
+            ext.put("swiftAuth", auth(d));
+            ext.put("swiftRawBody", op.bodyParam != null && op.bodyParam.isBinary
+                    ? ",\n            rawBody: true"
+                    : "");
+
+            final boolean hasServers = op.servers != null && !op.servers.isEmpty();
+            ext.put("swiftPathKeyword", op.pathParams.isEmpty() && !hasServers ? "let" : "var");
+            ext.put("swiftServerOverride", hasServers
+                    ? "        if let server = server {\n"
+                            + "            let serverUrl = server.getUrl()\n"
+                            + "            if serverUrl.hasPrefix(\"http://\") || serverUrl.hasPrefix(\"https://\") {\n"
+                            + "                path = serverUrl + path\n"
+                            + "            }\n"
+                            + "        }\n"
+                    : "");
+            ext.put("swiftQueryKeyword", op.queryParams.isEmpty() ? "let" : "var");
+            ext.put("swiftHeaderKeyword", op.headerParams.isEmpty() && op.cookieParams.isEmpty() ? "let" : "var");
+            ext.put("swiftRequestBody", requestBody(op, d, selects, optionsRequired));
+        }
+
+        private static boolean truthy(@Nullable Object value) {
+            return value != null
+                    && !Boolean.FALSE.equals(value)
+                    && !"".equals(value)
+                    && !(value instanceof List && ((List<?>) value).isEmpty());
+        }
+
+        static String auth(Map<String, Object> d) {
+            if (!truthy(d.get("hasSecuritySchemes"))) {
+                return truthy(d.get("securityNone")) ? "BaseApi.noAuthSentinel" : "nil";
+            }
+            if (truthy(d.get("hasAllOfGroup"))) {
+                return "requirementAuthenticator([" + rows(d.get("securityAlternatives")).stream()
+                        .map(alternative -> "[" + schemeIds(alternative.get("schemeIds")) + "]")
+                        .collect(Collectors.joining(", ")) + "])";
+            }
+            return "schemeAuthenticator([" + schemeIds(d.get("securitySchemeOrder")) + "])";
+        }
+
+        @SuppressWarnings("unchecked")
+        private static List<Map<String, Object>> rows(@Nullable Object value) {
+            return value instanceof List ? (List<Map<String, Object>>) value : List.of();
+        }
+
+        private static String schemeIds(@Nullable Object value) {
+            return rows(value).stream()
+                    .map(row -> "\"" + row.get("schemeId") + "\"")
+                    .collect(Collectors.joining(", "));
+        }
+
+        static String requestBody(CodegenOperation op, Map<String, Object> d, boolean selects, boolean optionsRequired) {
+            if (!op.getHasFormParams()) {
+                return "        let requestBody: Any? = " + (op.bodyParam == null ? "nil" : op.bodyParam.paramName);
+            }
+            if (!selects) {
+                return "        let requestBody: Any? = formBody";
+            }
+            final String binary = op.formParams.stream()
+                    .filter(p -> p.isBinary)
+                    .map(p -> (Boolean.TRUE.equals(((DecidedParameter) Objects.requireNonNull(
+                                    p.vendorExtensions.get("decided"))).optionsMayBeAbsent())
+                            ? "options?." : "options.") + p.paramName)
+                    .collect(Collectors.joining());
+            return "        /* This operation accepts multipart/form-data alongside a raw binary\n"
+                    + "         * content-type (e.g. application/octet-stream). When the caller\n"
+                    + "         * selects multipart, send the assembled form fields as a multipart\n"
+                    + "         * envelope; otherwise the selected content-type carries the single\n"
+                    + "         * binary part's bytes directly, with no multipart framing. */\n"
+                    + "        let requestBody: Any?\n"
+                    + "        if effectiveRequestContentType == \"multipart/form-data\" {\n"
+                    + "            requestBody = formBody\n"
+                    + "        } else {\n"
+                    + "            requestBody = " + binary + "\n"
+                    + "        }";
         }
     }
 

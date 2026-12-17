@@ -18,10 +18,7 @@ private final class Fake{{classname}}: {{classname}}Protocol, @unchecked Sendabl
 {{#operation}}
 {{#vendorExtensions.decided.opStreamOnly}}
 
-{{#vendorExtensions.decided.opDeprecated}}
-    @available(*, deprecated, message: "This operation is deprecated.")
-{{/vendorExtensions.decided.opDeprecated}}
-    public func {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decidedCall.callSignature}}{{{decidedSlot.slotText.parameter}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSignature}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, requestContentType: String?{{/vendorExtensions.decided.opHasMultipleConsumes}}{{#vendorExtensions.decidedCall.callSignature}}{{#-first}}, {{/-first}}{{/vendorExtensions.decidedCall.callSignature}}streamOptions: StreamOptions?) async throws -> {{{returnType}}} {
+{{{vendorExtensions.swiftDeprecation}}}    public func {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decidedCall.callSignature}}{{{decidedSlot.slotText.parameter}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSignature}}{{{vendorExtensions.swiftContentTypeParameter}}}{{#vendorExtensions.decidedCall.callSignature}}{{#-first}}, {{/-first}}{{/vendorExtensions.decidedCall.callSignature}}streamOptions: StreamOptions?) async throws -> {{{returnType}}} {
         let parts: [String] = [
 {{#vendorExtensions.decidedCall.callSignature}}{{{decidedSlot.slotText.recordedPath}}}{{/vendorExtensions.decidedCall.callSignature}}        ]
         var call = "{{vendorExtensions.op.streamMethodName}}(" + parts.joined(separator: ",") + ")"
@@ -31,10 +28,7 @@ private final class Fake{{classname}}: {{classname}}Protocol, @unchecked Sendabl
 {{/vendorExtensions.decided.opStreamOnly}}
 {{^vendorExtensions.decided.opStreamOnly}}
 
-{{#vendorExtensions.decided.opDeprecated}}
-    @available(*, deprecated, message: "This operation is deprecated.")
-{{/vendorExtensions.decided.opDeprecated}}
-    public func {{operationId}}({{#vendorExtensions.decidedCall.callSignature}}{{{decidedSlot.slotText.parameter}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSignature}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, requestContentType: String?{{/vendorExtensions.decided.opHasMultipleConsumes}}) async throws{{#vendorExtensions.decided.opReturns}} -> {{{.}}}{{/vendorExtensions.decided.opReturns}} {
+{{{vendorExtensions.swiftDeprecation}}}    public func {{operationId}}({{#vendorExtensions.decidedCall.callSignature}}{{{decidedSlot.slotText.parameter}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSignature}}{{{vendorExtensions.swiftContentTypeParameter}}}) async throws{{#vendorExtensions.decided.opReturns}} -> {{{.}}}{{/vendorExtensions.decided.opReturns}} {
         let parts: [String] = [
 {{#vendorExtensions.decidedCall.callSignature}}{{{decidedSlot.slotText.recordedPath}}}{{/vendorExtensions.decidedCall.callSignature}}        ]
         var call = "{{operationId}}(" + parts.joined(separator: ",") + ")"
@@ -42,10 +36,7 @@ private final class Fake{{classname}}: {{classname}}Protocol, @unchecked Sendabl
         throw NotFoundException(message: "missing")
     }
 
-{{#vendorExtensions.decided.opDeprecated}}
-    @available(*, deprecated, message: "This operation is deprecated.")
-{{/vendorExtensions.decided.opDeprecated}}
-    public func {{operationId}}WithHTTPInfo({{#vendorExtensions.decidedCall.callSignature}}{{{decidedSlot.slotText.parameter}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSignature}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, requestContentType: String?{{/vendorExtensions.decided.opHasMultipleConsumes}}) async throws -> ApiResult<{{{vendorExtensions.decidedCall.callReturnOrBoxedVoid}}}> {
+{{{vendorExtensions.swiftDeprecation}}}    public func {{operationId}}WithHTTPInfo({{#vendorExtensions.decidedCall.callSignature}}{{{decidedSlot.slotText.parameter}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSignature}}{{{vendorExtensions.swiftContentTypeParameter}}}) async throws -> ApiResult<{{{vendorExtensions.decidedCall.callReturnOrBoxedVoid}}}> {
         let parts: [String] = [
 {{#vendorExtensions.decidedCall.callSignature}}{{{decidedSlot.slotText.recordedPath}}}{{/vendorExtensions.decidedCall.callSignature}}        ]
         var call = "{{operationId}}WithHTTPInfo(" + parts.joined(separator: ",") + ")"
@@ -54,10 +45,7 @@ private final class Fake{{classname}}: {{classname}}Protocol, @unchecked Sendabl
     }
 {{#vendorExtensions.decided.opHasPagesMethod}}
 
-{{#vendorExtensions.decided.opDeprecated}}
-    @available(*, deprecated, message: "This operation is deprecated.")
-{{/vendorExtensions.decided.opDeprecated}}
-    public func {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decidedCall.callSignature}}{{{decidedSlot.slotText.parameter}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSignature}}) -> {{{vendorExtensions.op.pagination.paginatorType}}} {
+{{{vendorExtensions.swiftDeprecation}}}    public func {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decidedCall.callSignature}}{{{decidedSlot.slotText.parameter}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSignature}}) -> {{{vendorExtensions.op.pagination.paginatorType}}} {
         record("{{vendorExtensions.op.pagesMethodName}}")
 {{#vendorExtensions.decided.pagingToken}}
         return Paginator<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}>.ofCursor(

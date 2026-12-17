@@ -1,38 +1,14 @@
 {{#pathParams}}{{{vendorExtensions.swiftGuard}}}{{/pathParams}}{{#queryParams}}{{{vendorExtensions.swiftGuard}}}{{/queryParams}}{{#headerParams}}{{{vendorExtensions.swiftGuard}}}{{/headerParams}}{{#formParams}}{{{vendorExtensions.swiftGuard}}}{{/formParams}}{{#cookieParams}}{{{vendorExtensions.swiftGuard}}}{{/cookieParams}}
-{{#pathParams.0}}
-        var path = "{{{path}}}"
+        {{{vendorExtensions.swiftPathKeyword}}} path = "{{{path}}}"
 {{#pathParams}}
         path = path.replacingOccurrences(
             of: "{" + "{{{vendorExtensions.wireLiteral}}}" + "}",
             with: {{{vendorExtensions.swiftPathValue}}})
 {{/pathParams}}
-{{#servers.0}}
-        if let server = server {
-            let serverUrl = server.getUrl()
-            if serverUrl.hasPrefix("http://") || serverUrl.hasPrefix("https://") {
-                path = serverUrl + path
-            }
-        }
-{{/servers.0}}
-{{/pathParams.0}}
-{{^pathParams.0}}
-{{#servers.0}}
-        var path = "{{{path}}}"
-        if let server = server {
-            let serverUrl = server.getUrl()
-            if serverUrl.hasPrefix("http://") || serverUrl.hasPrefix("https://") {
-                path = serverUrl + path
-            }
-        }
-{{/servers.0}}
-{{^servers.0}}
-        let path = "{{{path}}}"
-{{/servers.0}}
-{{/pathParams.0}}
-
-        {{#queryParams.0}}var{{/queryParams.0}}{{^queryParams.0}}let{{/queryParams.0}} queryParams: OrderedParams<Any?> = [:]
+{{{vendorExtensions.swiftServerOverride}}}
+        {{{vendorExtensions.swiftQueryKeyword}}} queryParams: OrderedParams<Any?> = [:]
 {{#queryParams}}{{{vendorExtensions.swiftWrite}}}{{/queryParams}}
-        {{#headerParams.0}}var{{/headerParams.0}}{{^headerParams.0}}{{#hasCookieParams}}var{{/hasCookieParams}}{{^hasCookieParams}}let{{/hasCookieParams}}{{/headerParams.0}} headerParams: [String: String] = [:]{{#headerParams}}{{{vendorExtensions.swiftWrite}}}{{/headerParams}}
+        {{{vendorExtensions.swiftHeaderKeyword}}} headerParams: [String: String] = [:]{{#headerParams}}{{{vendorExtensions.swiftWrite}}}{{/headerParams}}
 {{#hasCookieParams}}
         var cookieParts: [String] = []
         /* Operation-level cookie params are interpolated straight into the
@@ -89,50 +65,24 @@
             effectiveRequestContentType = "{{vendorExtensions.op.effectiveConsumes}}"
         }
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
-{{#vendorExtensions.decided.opFormFields}}
-{{#vendorExtensions.decided.opHasMultipleConsumes}}
-        /* This operation accepts multipart/form-data alongside a raw binary
-         * content-type (e.g. application/octet-stream). When the caller
-         * selects multipart, send the assembled form fields as a multipart
-         * envelope; otherwise the selected content-type carries the single
-         * binary part's bytes directly, with no multipart framing. */
-        let requestBody: Any?
-        if effectiveRequestContentType == "multipart/form-data" {
-            requestBody = formBody
-        } else {
-            requestBody = {{#formParams}}{{#vendorExtensions.decided.paramBinary}}{{^vendorExtensions.decided.optionsMayBeAbsent}}options.{{paramName}}{{/vendorExtensions.decided.optionsMayBeAbsent}}{{#vendorExtensions.decided.optionsMayBeAbsent}}options?.{{paramName}}{{/vendorExtensions.decided.optionsMayBeAbsent}}{{/vendorExtensions.decided.paramBinary}}{{/formParams}}
-        }
-{{/vendorExtensions.decided.opHasMultipleConsumes}}
-{{^vendorExtensions.decided.opHasMultipleConsumes}}
-        let requestBody: Any? = formBody
-{{/vendorExtensions.decided.opHasMultipleConsumes}}
-{{/vendorExtensions.decided.opFormFields}}
-{{^vendorExtensions.decided.opFormFields}}
-{{#vendorExtensions.decided.opBodyParameter}}
-        let requestBody: Any? = {{paramName}}
-{{/vendorExtensions.decided.opBodyParameter}}
-{{^vendorExtensions.decided.opBodyParameter}}
-        let requestBody: Any? = nil
-{{/vendorExtensions.decided.opBodyParameter}}
-{{/vendorExtensions.decided.opFormFields}}
+{{{vendorExtensions.swiftRequestBody}}}
         let params = InvokeAPIParams(
             method: "{{httpMethod}}",
-            path: {{#vendorExtensions.decided.pagingUrlPaged}}pageURL ?? {{/vendorExtensions.decided.pagingUrlPaged}}path,
-            queryParams: {{#vendorExtensions.decided.pagingUrlPaged}}pageURL == nil ? queryParams : [:]{{/vendorExtensions.decided.pagingUrlPaged}}{{^vendorExtensions.decided.pagingUrlPaged}}queryParams{{/vendorExtensions.decided.pagingUrlPaged}},
+            path: {{{vendorExtensions.swiftRequestPath}}},
+            queryParams: {{{vendorExtensions.swiftRequestQuery}}},
             headerParams: headerParams,
             body: requestBody,
             accepts: [{{#produces}}"{{mediaType}}"{{^-last}}, {{/-last}}{{/produces}}],
-            contentType: {{#vendorExtensions.decided.opHasMultipleConsumes}}effectiveRequestContentType{{/vendorExtensions.decided.opHasMultipleConsumes}}{{^vendorExtensions.decided.opHasMultipleConsumes}}"{{vendorExtensions.op.effectiveConsumes}}"{{/vendorExtensions.decided.opHasMultipleConsumes}},
+            contentType: {{{vendorExtensions.swiftContentType}}},
             returnType: "{{#vendorExtensions.decided.opReturns}}{{{.}}}{{/vendorExtensions.decided.opReturns}}",
-            auth: {{#vendorExtensions.decided.opHasSecuritySchemes}}{{#vendorExtensions.decided.opHasAllOfGroup}}requirementAuthenticator([{{#vendorExtensions.decided.opSecurityAlternatives}}[{{#schemeIds}}"{{{schemeId}}}"{{^-last}}, {{/-last}}{{/schemeIds}}]{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSecurityAlternatives}}]){{/vendorExtensions.decided.opHasAllOfGroup}}{{^vendorExtensions.decided.opHasAllOfGroup}}schemeAuthenticator([{{#vendorExtensions.decided.opSecuritySchemeOrder}}"{{{schemeId}}}"{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSecuritySchemeOrder}}]){{/vendorExtensions.decided.opHasAllOfGroup}}{{/vendorExtensions.decided.opHasSecuritySchemes}}{{^vendorExtensions.decided.opHasSecuritySchemes}}{{#vendorExtensions.decided.opSecurityNone}}BaseApi.noAuthSentinel{{/vendorExtensions.decided.opSecurityNone}}{{^vendorExtensions.decided.opSecurityNone}}nil{{/vendorExtensions.decided.opSecurityNone}}{{/vendorExtensions.decided.opHasSecuritySchemes}},
+            auth: {{{vendorExtensions.swiftAuth}}},
             operation: "{{classname}}.{{operationId}}",
-            operationId: "{{#lambda.swiftString}}{{#vendorExtensions.decided.opIdAsWritten}}{{{.}}}{{/vendorExtensions.decided.opIdAsWritten}}{{^vendorExtensions.decided.opIdAsWritten}}{{{operationId}}}{{/vendorExtensions.decided.opIdAsWritten}}{{/lambda.swiftString}}",
-            urlTemplate: "{{#lambda.swiftString}}{{{path}}}{{/lambda.swiftString}}"{{#vendorExtensions.decided.opBodyParameter}}{{#vendorExtensions.decided.paramBinary}},
-            rawBody: true{{/vendorExtensions.decided.paramBinary}}{{/vendorExtensions.decided.opBodyParameter}}{{#vendorExtensions.op.hasOptionsObject}},
-            timeout: {{#vendorExtensions.decided.opOptionsParamRequired}}options.{{/vendorExtensions.decided.opOptionsParamRequired}}{{^vendorExtensions.decided.opOptionsParamRequired}}options?.{{/vendorExtensions.decided.opOptionsParamRequired}}timeout,
-            requestHeaders: {{#vendorExtensions.decided.opOptionsParamRequired}}options.{{/vendorExtensions.decided.opOptionsParamRequired}}{{^vendorExtensions.decided.opOptionsParamRequired}}options?.{{/vendorExtensions.decided.opOptionsParamRequired}}headers,
-            maxRetries: {{#vendorExtensions.decided.opOptionsParamRequired}}options.{{/vendorExtensions.decided.opOptionsParamRequired}}{{^vendorExtensions.decided.opOptionsParamRequired}}options?.{{/vendorExtensions.decided.opOptionsParamRequired}}maxRetries,
-            rawQuery: {{#vendorExtensions.decided.pagingUrlPaged}}pageURL != nil ? nil : {{/vendorExtensions.decided.pagingUrlPaged}}{{#vendorExtensions.decided.opOptionsParamRequired}}options.{{/vendorExtensions.decided.opOptionsParamRequired}}{{^vendorExtensions.decided.opOptionsParamRequired}}options?.{{/vendorExtensions.decided.opOptionsParamRequired}}rawQuery{{/vendorExtensions.op.hasOptionsObject}}{{#vendorExtensions.decided.opHasErrorSchemaResponses}},
+            operationId: "{{#lambda.swiftString}}{{{vendorExtensions.swiftOperationId}}}{{/lambda.swiftString}}",
+            urlTemplate: "{{#lambda.swiftString}}{{{path}}}{{/lambda.swiftString}}"{{{vendorExtensions.swiftRawBody}}}{{#vendorExtensions.op.hasOptionsObject}},
+            timeout: {{{vendorExtensions.swiftOptionsMember}}}timeout,
+            requestHeaders: {{{vendorExtensions.swiftOptionsMember}}}headers,
+            maxRetries: {{{vendorExtensions.swiftOptionsMember}}}maxRetries,
+            rawQuery: {{{vendorExtensions.swiftRawQueryGuard}}}{{{vendorExtensions.swiftOptionsMember}}}rawQuery{{/vendorExtensions.op.hasOptionsObject}}{{#vendorExtensions.decided.opHasErrorSchemaResponses}},
             errorSchemas: [
 {{#vendorExtensions.decided.opErrorSchemaResponses}}
                 "{{status}}": {{{schemaClassName}}}.fromErrorResponse{{^isLast}},{{/isLast}}

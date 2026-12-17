@@ -146,10 +146,7 @@ public final class {{classname}}: BaseApi, {{classname}}Protocol, @unchecked Sen
     /// {{#lambda.docCommentLine}}Extension {{{name}}}: {{{value}}}{{/lambda.docCommentLine}}
 {{/vendorExtensions.decided.opExposedExtensions}}
 {{#vendorExtensions.decided.opStreamOnly}}
-{{#vendorExtensions.decided.opDeprecated}}
-    @available(*, deprecated, message: "This operation is deprecated.")
-{{/vendorExtensions.decided.opDeprecated}}
-    public func {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decidedCall.callSignature}}{{{decidedSlot.slotText.parameterWithDefault}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSignature}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, requestContentType: String? = nil{{/vendorExtensions.decided.opHasMultipleConsumes}}{{#vendorExtensions.decidedCall.callSignature}}{{#-first}}, {{/-first}}{{/vendorExtensions.decidedCall.callSignature}}streamOptions: StreamOptions? = nil) async throws -> {{{returnType}}} {
+{{{vendorExtensions.swiftDeprecation}}}    public func {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decidedCall.callSignature}}{{{decidedSlot.slotText.parameterWithDefault}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSignature}}{{{vendorExtensions.swiftContentTypeParameterWithDefault}}}{{#vendorExtensions.decidedCall.callSignature}}{{#-first}}, {{/-first}}{{/vendorExtensions.decidedCall.callSignature}}streamOptions: StreamOptions? = nil) async throws -> {{{returnType}}} {
 {{>api/operation_prelude}}
 
 {{#vendorExtensions.decided.opStreamsSse}}
@@ -168,11 +165,8 @@ public final class {{classname}}: BaseApi, {{classname}}Protocol, @unchecked Sen
     }
 {{/vendorExtensions.decided.opStreamOnly}}
 {{^vendorExtensions.decided.opStreamOnly}}
-{{#vendorExtensions.decided.opDeprecated}}
-    @available(*, deprecated, message: "This operation is deprecated.")
-{{/vendorExtensions.decided.opDeprecated}}
-    public func {{operationId}}({{#vendorExtensions.decidedCall.callSignature}}{{{decidedSlot.slotText.parameterWithDefault}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSignature}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, requestContentType: String? = nil{{/vendorExtensions.decided.opHasMultipleConsumes}}) async throws{{#vendorExtensions.decided.opReturns}} -> {{{.}}}{{/vendorExtensions.decided.opReturns}} {
-        let result = try await {{operationId}}WithHTTPInfo({{#vendorExtensions.decidedCall.callSignature}}{{paramName}}: {{paramName}}{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSignature}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, requestContentType: requestContentType{{/vendorExtensions.decided.opHasMultipleConsumes}})
+{{{vendorExtensions.swiftDeprecation}}}    public func {{operationId}}({{#vendorExtensions.decidedCall.callSignature}}{{{decidedSlot.slotText.parameterWithDefault}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSignature}}{{{vendorExtensions.swiftContentTypeParameterWithDefault}}}) async throws{{#vendorExtensions.decided.opReturns}} -> {{{.}}}{{/vendorExtensions.decided.opReturns}} {
+        let result = try await {{operationId}}WithHTTPInfo({{#vendorExtensions.decidedCall.callSignature}}{{paramName}}: {{paramName}}{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSignature}}{{{vendorExtensions.swiftContentTypeArgument}}})
 {{#vendorExtensions.decided.opReturns}}
         guard let data = result.data else {
             throw ApiException(
@@ -191,10 +185,7 @@ public final class {{classname}}: BaseApi, {{classname}}Protocol, @unchecked Sen
 
     /// Performs the {{operationId}} operation and returns the full API result.
 {{>api/operation_doc_throws}}
-{{#vendorExtensions.decided.opDeprecated}}
-    @available(*, deprecated, message: "This operation is deprecated.")
-{{/vendorExtensions.decided.opDeprecated}}
-    public func {{operationId}}WithHTTPInfo({{#vendorExtensions.decidedCall.callSignature}}{{{decidedSlot.slotText.parameterWithDefault}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSignature}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, requestContentType: String? = nil{{/vendorExtensions.decided.opHasMultipleConsumes}}) async throws -> ApiResult<{{{vendorExtensions.decidedCall.callReturnOrBoxedVoid}}}> {
+{{{vendorExtensions.swiftDeprecation}}}    public func {{operationId}}WithHTTPInfo({{#vendorExtensions.decidedCall.callSignature}}{{{decidedSlot.slotText.parameterWithDefault}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSignature}}{{{vendorExtensions.swiftContentTypeParameterWithDefault}}}) async throws -> ApiResult<{{{vendorExtensions.decidedCall.callReturnOrBoxedVoid}}}> {
 {{#vendorExtensions.decided.pagingUrlPaged}}
         return try await {{operationId}}Page({{#vendorExtensions.decidedCall.callSignature}}{{paramName}}: {{paramName}}, {{/vendorExtensions.decidedCall.callSignature}}pageURL: nil)
     }

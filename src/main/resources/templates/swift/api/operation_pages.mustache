@@ -33,16 +33,13 @@
     /// The page after each one is the URL in its `{{vendorExtensions.op.pagination.nextUrlPropertyName}}` property,
     /// followed only within the origin of the client.
 {{/vendorExtensions.decided.pagingBody}}
-{{#vendorExtensions.decided.opDeprecated}}
-    @available(*, deprecated, message: "This operation is deprecated.")
-{{/vendorExtensions.decided.opDeprecated}}
-    public func {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decidedCall.callSignature}}{{{decidedSlot.slotText.parameterWithDefault}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSignature}}) -> {{{vendorExtensions.op.pagination.paginatorType}}} {
+{{{vendorExtensions.swiftDeprecation}}}    public func {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decidedCall.callSignature}}{{{decidedSlot.slotText.parameterWithDefault}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSignature}}) -> {{{vendorExtensions.op.pagination.paginatorType}}} {
 {{#vendorExtensions.decided.pagingToken}}
         return Paginator<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}>.ofCursor(
-            start: options{{^vendorExtensions.decided.opOptionsParamRequired}}?{{/vendorExtensions.decided.opOptionsParamRequired}}.{{vendorExtensions.op.pagination.requestParamName}},
+            start: {{{vendorExtensions.swiftOptionsMember}}}{{vendorExtensions.op.pagination.requestParamName}},
             requestPath: "{{#lambda.swiftString}}{{{path}}}{{/lambda.swiftString}}",
             fetch: { cursor in
-                let pageOptions = cursor.map { (options{{^vendorExtensions.decided.opOptionsParamRequired}} ?? {{{vendorExtensions.op.optionsClassName}}}(){{/vendorExtensions.decided.opOptionsParamRequired}}).withCursor($0) } ?? options
+                let pageOptions = cursor.map { ({{{vendorExtensions.swiftOptionsOrEmpty}}}).withCursor($0) } ?? options
                 return try await self.{{operationId}}WithHTTPInfo({{#vendorExtensions.decidedCall.callSignature}}{{{decidedSlot.slotText.pageArgument}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSignature}})
             },
             items: { $0.{{vendorExtensions.op.pagination.itemsPropertyName}} },
@@ -50,10 +47,10 @@
 {{/vendorExtensions.decided.pagingToken}}
 {{#vendorExtensions.decided.pagingId}}
         return Paginator<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}>.ofCursor(
-            start: options{{^vendorExtensions.decided.opOptionsParamRequired}}?{{/vendorExtensions.decided.opOptionsParamRequired}}.{{vendorExtensions.op.pagination.requestParamName}},
+            start: {{{vendorExtensions.swiftOptionsMember}}}{{vendorExtensions.op.pagination.requestParamName}},
             requestPath: "{{#lambda.swiftString}}{{{path}}}{{/lambda.swiftString}}",
             fetch: { cursor in
-                let pageOptions = cursor.map { (options{{^vendorExtensions.decided.opOptionsParamRequired}} ?? {{{vendorExtensions.op.optionsClassName}}}(){{/vendorExtensions.decided.opOptionsParamRequired}}).withCursor($0) } ?? options
+                let pageOptions = cursor.map { ({{{vendorExtensions.swiftOptionsOrEmpty}}}).withCursor($0) } ?? options
                 return try await self.{{operationId}}WithHTTPInfo({{#vendorExtensions.decidedCall.callSignature}}{{{decidedSlot.slotText.pageArgument}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSignature}})
             },
             items: { $0.{{vendorExtensions.op.pagination.itemsPropertyName}} },
@@ -62,10 +59,10 @@
 {{/vendorExtensions.decided.pagingId}}
 {{#vendorExtensions.decided.pagingOffset}}
         return Paginator<{{{vendorExtensions.op.pagination.itemType}}}, Int>.ofOffset(
-            start: options{{^vendorExtensions.decided.opOptionsParamRequired}}?{{/vendorExtensions.decided.opOptionsParamRequired}}.{{vendorExtensions.op.pagination.requestParamName}},
+            start: {{{vendorExtensions.swiftOptionsMember}}}{{vendorExtensions.op.pagination.requestParamName}},
             requestPath: "{{#lambda.swiftString}}{{{path}}}{{/lambda.swiftString}}",
             fetch: { offset in
-                let pageOptions = offset.map { (options{{^vendorExtensions.decided.opOptionsParamRequired}} ?? {{{vendorExtensions.op.optionsClassName}}}(){{/vendorExtensions.decided.opOptionsParamRequired}}).withCursor($0) } ?? options
+                let pageOptions = offset.map { ({{{vendorExtensions.swiftOptionsOrEmpty}}}).withCursor($0) } ?? options
                 return try await self.{{operationId}}WithHTTPInfo({{#vendorExtensions.decidedCall.callSignature}}{{{decidedSlot.slotText.pageArgument}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSignature}})
             },
             items: { $0.{{vendorExtensions.op.pagination.itemsPropertyName}} }{{#vendorExtensions.decided.pagingHasHasMore}},
@@ -73,10 +70,10 @@
 {{/vendorExtensions.decided.pagingOffset}}
 {{#vendorExtensions.decided.pagingPage}}
         return Paginator<{{{vendorExtensions.op.pagination.itemType}}}, Int>.ofPage(
-            start: options{{^vendorExtensions.decided.opOptionsParamRequired}}?{{/vendorExtensions.decided.opOptionsParamRequired}}.{{vendorExtensions.op.pagination.requestParamName}},
+            start: {{{vendorExtensions.swiftOptionsMember}}}{{vendorExtensions.op.pagination.requestParamName}},
             requestPath: "{{#lambda.swiftString}}{{{path}}}{{/lambda.swiftString}}",
             fetch: { page in
-                let pageOptions = page.map { (options{{^vendorExtensions.decided.opOptionsParamRequired}} ?? {{{vendorExtensions.op.optionsClassName}}}(){{/vendorExtensions.decided.opOptionsParamRequired}}).withCursor($0) } ?? options
+                let pageOptions = page.map { ({{{vendorExtensions.swiftOptionsOrEmpty}}}).withCursor($0) } ?? options
                 return try await self.{{operationId}}WithHTTPInfo({{#vendorExtensions.decidedCall.callSignature}}{{{decidedSlot.slotText.pageArgument}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSignature}})
             },
             items: { $0.{{vendorExtensions.op.pagination.itemsPropertyName}} }{{#vendorExtensions.decided.pagingHasHasMore}},

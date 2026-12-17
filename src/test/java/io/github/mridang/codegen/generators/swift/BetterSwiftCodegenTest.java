@@ -516,4 +516,48 @@ class BetterSwiftCodegenTest {
         p.vendorExtensions.put("decided", io.github.mridang.codegen.generators.operation.DecidedParameter.of(
                 p, "String", "Id", false));
     }
+
+    @Test
+    @DisplayName("the authenticator of an operation is spelled from its security decision")
+    void operationAuthenticatorText() {
+        assertEquals("nil", BetterSwiftCodegen.OperationText.auth(Map.of()));
+        assertEquals("BaseApi.noAuthSentinel", BetterSwiftCodegen.OperationText.auth(Map.of("securityNone", true)));
+        assertEquals("schemeAuthenticator([\"a\", \"b\"])", BetterSwiftCodegen.OperationText.auth(Map.of(
+                "hasSecuritySchemes", true,
+                "securitySchemeOrder", List.of(Map.of("schemeId", "a"), Map.of("schemeId", "b")))));
+        assertEquals("requirementAuthenticator([[\"a\", \"b\"], [\"c\"]])", BetterSwiftCodegen.OperationText.auth(Map.of(
+                "hasSecuritySchemes", true,
+                "hasAllOfGroup", true,
+                "securityAlternatives", List.of(
+                        Map.of("schemeIds", List.of(Map.of("schemeId", "a"), Map.of("schemeId", "b"))),
+                        Map.of("schemeIds", List.of(Map.of("schemeId", "c")))))));
+    }
+
+    @Test
+    @DisplayName("an operation carries the texts its signatures and request are printed with")
+    void operationTexts() {
+        final org.openapitools.codegen.CodegenOperation op = new org.openapitools.codegen.CodegenOperation();
+        op.operationId = "getThing";
+        op.isDeprecated = true;
+        op.vendorExtensions.put("op", Map.of(
+                "hasMultipleConsumes", true,
+                "optionsClassName", "GetThingOptions",
+                "pagination", Map.of("isUrlPaged", true),
+                "signatureArgsRequired", List.of(
+                        Map.of("paramName", "id", "dataType", "String"),
+                        Map.of("paramName", "size", "dataType", "Int"))));
+        BetterSwiftCodegen.OperationText.decide(op);
+        final Map<String, Object> ext = op.vendorExtensions;
+        assertEquals("    @available(*, deprecated, message: \"This operation is deprecated.\")\n",
+                ext.get("swiftDeprecation"));
+        assertEquals(", requestContentType: String? = nil", ext.get("swiftContentTypeParameterWithDefault"));
+        assertEquals("id: String, size: Int", ext.get("swiftRequiredParameters"));
+        assertEquals(", id: String, size: Int", ext.get("swiftRequiredParametersTrailing"));
+        assertEquals("id: id, size: size", ext.get("swiftRequiredArguments"));
+        assertEquals("options?.", ext.get("swiftOptionsMember"));
+        assertEquals("options ?? GetThingOptions()", ext.get("swiftOptionsOrEmpty"));
+        assertEquals("pageURL ?? path", ext.get("swiftRequestPath"));
+        assertEquals("let", ext.get("swiftPathKeyword"));
+        assertEquals("        let requestBody: Any? = nil", ext.get("swiftRequestBody"));
+    }
 }
