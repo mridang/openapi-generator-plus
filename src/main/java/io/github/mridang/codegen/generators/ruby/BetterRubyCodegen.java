@@ -717,50 +717,28 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         }
     }
 
-    /** Puts the superclass of every model and the declaration of every attribute beside them. */
+    /** Puts the superclass of every model and the values its templates read beside it. */
     private void spellModels(final Map<String, ModelsMap> models) {
-        final String module = String.valueOf(additionalProperties.get("moduleName"));
+        final RubyModelValues values = new RubyModelValues(docText());
         for (final ModelsMap modelsMap : models.values()) {
+            final List<CodegenModel> rendered = new ArrayList<>();
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final CodegenModel model = modelMap.getModel();
                 final Object view = model == null ? null : model.vendorExtensions.get("decided");
-                if (!(view instanceof DecidedModel)) {
+                if (model == null || !(view instanceof DecidedModel)) {
                     continue;
                 }
                 model.vendorExtensions.put("rubySuperclass", superclassText(((DecidedModel) view).parent()));
-                for (final CodegenProperty property : model.vars) {
-                    final Object field = property.vendorExtensions.get("decided");
-                    if (field instanceof DecidedModel.Field) {
-                        property.vendorExtensions.put("rubyAttribute",
-                                attributeText((DecidedModel.Field) field, module));
-                    }
-                }
+                values.put(model);
+                rendered.add(model);
             }
+            modelsMap.put("rubyModels", rendered);
         }
     }
 
     /** The superclass of a model class: its parent model, or the plain struct. */
     static String superclassText(@Nullable final String parent) {
         return parent == null || parent.isEmpty() ? "Dry::Struct" : parent;
-    }
-
-    /** What follows {@code attribute :} in a model class: the name, the dry type and the default. */
-    static String attributeText(final DecidedModel.Field field, final String module) {
-        final boolean tuple = field.shape() != null && field.shape().tuple();
-        final String instance = "Types::Instance(::" + module + "::Models::" + field.typeText() + ")";
-        final String type;
-        if (!field.required()) {
-            type = (tuple ? instance : "Types::Any") + ".optional.meta(omittable: true)";
-        } else if (tuple) {
-            type = instance + (field.nullable() ? ".optional" : "");
-        } else {
-            type = field.nullable() ? "Types::Any" : "Types::Required";
-        }
-        final String declared = field.defaultText();
-        final String fallback = declared == null || declared.isEmpty()
-                ? ""
-                : ".default(" + (field.emptyDefault() ? field.name() + "_default.freeze" : declared) + ")";
-        return field.name() + ", " + type + fallback;
     }
 
     /** Sentinel return type for a top-level {@code format: byte} response. */

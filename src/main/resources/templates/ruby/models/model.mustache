@@ -7,36 +7,30 @@ require 'time'
 require 'tod'
 require 'dry-struct'
 require_relative '../types'
-{{#models}}
-{{#model}}
-{{#vendorExtensions.decided}}
-{{#defaultedFiles}}
+{{#rubyModels}}
+{{#vendorExtensions.rubyM.defaultedFiles}}
 require_relative '{{{.}}}'
-{{/defaultedFiles}}
-{{#parentFile}}
+{{/vendorExtensions.rubyM.defaultedFiles}}
+{{#vendorExtensions.rubyM.parentFiles}}
 require '{{modulePath}}/models/{{{.}}}'
-{{/parentFile}}
-{{/vendorExtensions.decided}}
-{{/model}}
-{{/models}}
+{{/vendorExtensions.rubyM.parentFiles}}
+{{/rubyModels}}
 
 # :nodoc:
 module {{moduleName}}
   # Model classes generated from OpenAPI schemas.
   module Models
-{{#models}}
-{{#model}}
-{{#vendorExtensions.decided}}
-{{#enumeration}}
-    # {{#description}}{{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}{{/description}}{{^description}}Enumeration of allowed values for {{classname}}.{{/description}}
+{{#rubyModels}}
+{{#vendorExtensions.rubyM.enumerations}}
+    # {{#descriptions}}{{{.}}}{{/descriptions}}{{#undescribed}}Enumeration of allowed values for {{classname}}.{{/undescribed}}
     class {{typeName}}{{#members}}
-{{#doc}}
-      # {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/doc}}
+{{#docs}}
+      # {{{.}}}
+{{/docs}}
       {{{name}}} = {{{literal}}}{{/members}}
 
       # Frozen set of all allowed values, used for validation.
-      VALUES = [{{#members}}{{{name}}}{{^-last}}, {{/-last}}{{/members}}].freeze
+      VALUES = [{{#members}}{{{name}}}{{separator}}{{/members}}].freeze
 
       def self.all_vars
         VALUES
@@ -53,20 +47,20 @@ module {{moduleName}}
         raise ArgumentError, "Unknown enum value for {{typeName}}: #{value.inspect} (allowed: #{VALUES.inspect})"
       end
     end
-{{/enumeration}}
-{{#exclusiveUnion}}
-{{#description}}
-    # {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/description}}
-{{^description}}
+{{/vendorExtensions.rubyM.enumerations}}
+{{#vendorExtensions.rubyM.exclusiveUnions}}
+{{#vendorExtensions.rubyM.descriptions}}
+    # {{{.}}}
+{{/vendorExtensions.rubyM.descriptions}}
+{{#vendorExtensions.rubyM.undescribed}}
     # Union type for {{classname}}.
-{{/description}}
-{{#notedDeprecated}}
+{{/vendorExtensions.rubyM.undescribed}}
+{{#vendorExtensions.rubyM.deprecations}}
     # @deprecated This schema is deprecated.
-{{/notedDeprecated}}
-{{#externalDocumentation}}
-    # @see {{{url}}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
-{{/externalDocumentation}}
+{{/vendorExtensions.rubyM.deprecations}}
+{{#vendorExtensions.rubyM.links}}
+    # @see {{{url}}} {{{description}}}
+{{/vendorExtensions.rubyM.links}}
     module {{classname}}
       class << self
         # List of class defined in oneOf (OpenAPI v3)
@@ -83,17 +77,17 @@ module {{moduleName}}
         # exactly like the bare scalar +format: byte+ field path.
         def openapi_one_of
           %i[
-        {{#variants}}
-        {{#bytesScalar}}
+        {{#vendorExtensions.rubyM.variants}}
+        {{#byteScalars}}
             ByteArray
-        {{/bytesScalar}}
-        {{#bytesList}}
+        {{/byteScalars}}
+        {{#byteLists}}
             Array<ByteArray>
-        {{/bytesList}}
-        {{^bytesKind}}
-            {{#freeForm}}Object{{/freeForm}}{{^freeForm}}{{#anyType}}AnyType{{/anyType}}{{^anyType}}{{{compactTypeText}}}{{/anyType}}{{/freeForm}}
-        {{/bytesKind}}
-        {{/variants}}
+        {{/byteLists}}
+        {{#named}}
+            {{{name}}}
+        {{/named}}
+        {{/vendorExtensions.rubyM.variants}}
           ]
         end
 
@@ -114,48 +108,45 @@ module {{moduleName}}
         # object rather than a bare byte String.
         def serialize_oneof(value)
           return value if value.nil?
-{{#variants}}
-{{#bytesScalar}}
+{{#vendorExtensions.rubyM.variants}}
+{{#byteScalars}}
 
           # +format: byte+ scalar variant — base64-encode a bare byte String.
           if value.is_a?(String)
             return ::{{moduleName}}::ObjectSerializer.apply_format_on_serialize(value, 'byte')
           end
-{{/bytesScalar}}
-{{#bytesList}}
+{{/byteScalars}}
+{{#byteLists}}
 
           # +format: byte+ array variant — base64-encode every byte String.
           if value.is_a?(Array)
             return value.map { |item| ::{{moduleName}}::ObjectSerializer.apply_format_on_serialize(item, 'byte') }
           end
-{{/bytesList}}
-{{/variants}}
+{{/byteLists}}
+{{/vendorExtensions.rubyM.variants}}
 
           value
         end
-        {{#discriminator}}
+        {{#vendorExtensions.rubyM.discriminators}}
         # Discriminator's property name (OpenAPI v3)
         def openapi_discriminator_name
           :{{{.}}}
         end
 
 
-        {{/discriminator}}
-        {{#discriminatorMapping}}
-        {{#-first}}
+        {{/vendorExtensions.rubyM.discriminators}}
+        {{#vendorExtensions.rubyM.mappingBlocks}}
         # Discriminator's mapping (OpenAPI v3)
         def openapi_discriminator_mapping
           {
-        {{/-first}}
-            '{{{value}}}' => :{{{typeName}}}{{^-last}},{{/-last}}
-        {{#-last}}
+        {{#vendorExtensions.rubyM.mappingRows}}
+            '{{{value}}}' => :{{{typeName}}}{{separator}}
+        {{/vendorExtensions.rubyM.mappingRows}}
           }
         end
 
-        {{/-last}}
-        {{/discriminatorMapping}}
-{{#variants}}
-{{#hasClass}}
+        {{/vendorExtensions.rubyM.mappingBlocks}}
+{{#vendorExtensions.rubyM.classVariants}}
         # The +{{{typeText}}}+ variant of a built {{classname}} value.
         #
         # @param value [Object] the result of build
@@ -184,20 +175,18 @@ module {{moduleName}}
           raise ArgumentError, "Expected a {{{typeText}}} for {{classname}}, got #{variant.class}"
         end
 
-{{/hasClass}}
-{{/variants}}
+{{/vendorExtensions.rubyM.classVariants}}
         # Builds the object
         # @param data [Object] data to be matched against the list of oneOf items
         # @return [Object] Returns the model or the data itself
         def build(data)
-        {{#discriminatedByMapping}}
-        {{#discriminatorDefault}}
+        {{#vendorExtensions.rubyM.defaultedBuilds}}
           # defaultMapping (D187): a missing or unlisted value is the default variant.
           discriminator_value = data.is_a?(Hash) ? data[openapi_discriminator_name] : nil
-          klass_name = openapi_discriminator_mapping[discriminator_value.to_s] || '{{{discriminatorDefault}}}'
+          klass_name = openapi_discriminator_mapping[discriminator_value.to_s] || '{{{.}}}'
           ::{{moduleName}}::ObjectSerializer.convert_to_type(data, klass_name.to_s)
-        {{/discriminatorDefault}}
-        {{^discriminatorDefault}}
+        {{/vendorExtensions.rubyM.defaultedBuilds}}
+        {{#vendorExtensions.rubyM.strictBuilds}}
           discriminator_value = data[openapi_discriminator_name]
           # Raise on missing/unknown discriminator instead of silently
           # falling through to the base type. Aligns with Swift / Dart /
@@ -215,9 +204,8 @@ module {{moduleName}}
           end
 
           ::{{moduleName}}::ObjectSerializer.convert_to_type(data, klass_name.to_s)
-        {{/discriminatorDefault}}
-        {{/discriminatedByMapping}}
-        {{^discriminatedByMapping}}
+        {{/vendorExtensions.rubyM.strictBuilds}}
+        {{#vendorExtensions.rubyM.trialBuilds}}
           openapi_one_of.each do |klass_name|
             next if klass_name == :AnyType
 
@@ -232,24 +220,24 @@ module {{moduleName}}
           # Raise on union no-match (see comment above for cross-lang
           # rationale). Avoids silent nil that masks data-shape bugs.
           raise ::{{moduleName}}::Errors::SerializationException, 'JSON did not match any schema in the {{classname}} oneOf union'
-        {{/discriminatedByMapping}}
+        {{/vendorExtensions.rubyM.trialBuilds}}
         end
       end
     end
-{{/exclusiveUnion}}
-{{#inclusiveUnion}}
-{{#description}}
-    # {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/description}}
-{{^description}}
+{{/vendorExtensions.rubyM.exclusiveUnions}}
+{{#vendorExtensions.rubyM.inclusiveUnions}}
+{{#vendorExtensions.rubyM.descriptions}}
+    # {{{.}}}
+{{/vendorExtensions.rubyM.descriptions}}
+{{#vendorExtensions.rubyM.undescribed}}
     # Union type for {{classname}}.
-{{/description}}
-{{#notedDeprecated}}
+{{/vendorExtensions.rubyM.undescribed}}
+{{#vendorExtensions.rubyM.deprecations}}
     # @deprecated This schema is deprecated.
-{{/notedDeprecated}}
-{{#externalDocumentation}}
-    # @see {{{url}}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
-{{/externalDocumentation}}
+{{/vendorExtensions.rubyM.deprecations}}
+{{#vendorExtensions.rubyM.links}}
+    # @see {{{url}}} {{{description}}}
+{{/vendorExtensions.rubyM.links}}
     module {{classname}}
       # Composite returned by {{classname}}.build when an anyOf payload
       # satisfies MORE THAN ONE variant at once.
@@ -320,9 +308,9 @@ module {{moduleName}}
         # the first one retained. Duplicate type names collapse to one.
         def openapi_any_of
           %i[
-        {{#variants}}
-            {{#freeForm}}Object{{/freeForm}}{{^freeForm}}{{#anyType}}AnyType{{/anyType}}{{^anyType}}{{{compactTypeText}}}{{/anyType}}{{/freeForm}}
-        {{/variants}}
+        {{#vendorExtensions.rubyM.variants}}
+            {{{name}}}
+        {{/vendorExtensions.rubyM.variants}}
           ].uniq
         end
 
@@ -345,8 +333,7 @@ module {{moduleName}}
           [value]
         end
 
-{{#variants}}
-{{#hasClass}}
+{{#vendorExtensions.rubyM.classVariants}}
         # The +{{{typeText}}}+ variant of a built {{classname}} value.
         #
         # @param value [Object] the result of build
@@ -375,8 +362,7 @@ module {{moduleName}}
           raise ArgumentError, "Expected a {{{typeText}}} for {{classname}}, got #{variant.class}"
         end
 
-{{/hasClass}}
-{{/variants}}
+{{/vendorExtensions.rubyM.classVariants}}
         # Builds the object
         # @param data [Object] data to be matched against the list of anyOf items
         # @return [Object] Returns a single variant when exactly one matches, a
@@ -417,61 +403,52 @@ module {{moduleName}}
         end
       end
     end
-{{/inclusiveUnion}}
-{{#object}}
-{{#hasFields}}
-{{#positional}}
-    # Tuple model for {{classname}}: a JSON array of exactly {{arity}} elements, read and written in index order.
+{{/vendorExtensions.rubyM.inclusiveUnions}}
+{{#vendorExtensions.rubyM.tuples}}
+    # Tuple model for {{classname}}: a JSON array of exactly {{vendorExtensions.rubyM.arity}} elements, read and written in index order.
     # A value is immutable and is built positionally or by name. Decoding a shorter or longer array raises
     # Errors::SerializationException.
-    {{classname}} = Data.define({{#fields}}:{{{name}}}{{^-last}}, {{/-last}}{{/fields}})
+    {{classname}} = Data.define({{#vendorExtensions.rubyM.tupleFields}}:{{{name}}}{{separator}}{{/vendorExtensions.rubyM.tupleFields}})
 
     # Element types and formats of {{classname}}, in index order (read by ObjectSerializer#deserialize_tuple).
     class {{classname}}
       # The wire type of each element, in index order.
-      TUPLE_TYPES = [{{#fields}}'{{{typeText}}}'{{^-last}}, {{/-last}}{{/fields}}].freeze
+      TUPLE_TYPES = [{{#vendorExtensions.rubyM.tupleFields}}'{{{typeText}}}'{{separator}}{{/vendorExtensions.rubyM.tupleFields}}].freeze
 
       # Per-element OpenAPI format, keyed by element name, as on a model.
       # @type var openapi_formats: Hash[Symbol, String]
       openapi_formats = {
-        {{#fields}}
-        {{#shape}}
-        {{#bytes}}
-        {{{name}}}: 'byte',
-        {{/bytes}}
-        {{#uuid}}
-        {{{name}}}: 'uuid',
-        {{/uuid}}
-        {{/shape}}
-        {{/fields}}
+        {{#vendorExtensions.rubyM.tupleFormats}}
+        {{{name}}}: '{{format}}',
+        {{/vendorExtensions.rubyM.tupleFormats}}
       }
       OPENAPI_FORMATS = openapi_formats.freeze
     end
-{{/positional}}
-{{^positional}}
-    {{#description}}
-    # {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-    {{/description}}
-    {{^description}}
+{{/vendorExtensions.rubyM.tuples}}
+{{#vendorExtensions.rubyM.classes}}
+    {{#vendorExtensions.rubyM.descriptions}}
+    # {{{.}}}
+    {{/vendorExtensions.rubyM.descriptions}}
+    {{#vendorExtensions.rubyM.undescribed}}
     # Model class for {{classname}}.
-    {{/description}}
-    {{#notedDeprecated}}
+    {{/vendorExtensions.rubyM.undescribed}}
+    {{#vendorExtensions.rubyM.deprecations}}
     # @deprecated This schema is deprecated.
-    {{/notedDeprecated}}
-    {{#externalDocumentation}}
-    # @see {{{url}}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
-    {{/externalDocumentation}}
+    {{/vendorExtensions.rubyM.deprecations}}
+    {{#vendorExtensions.rubyM.links}}
+    # @see {{{url}}} {{{description}}}
+    {{/vendorExtensions.rubyM.links}}
     class {{classname}} < {{{vendorExtensions.rubySuperclass}}}
-{{#nestedEnums}}
+{{#vendorExtensions.rubyM.nestedEnums}}
       # Allowed values of the {{declaringField}} property.
       class {{typeName}}{{#members}}
-{{#doc}}
-        # {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/doc}}
+{{#docs}}
+        # {{{.}}}
+{{/docs}}
         {{{name}}} = {{{literal}}}{{/members}}
 
         # Frozen set of all allowed values, used for validation.
-        VALUES = [{{#members}}{{{name}}}{{^-last}}, {{/-last}}{{/members}}].freeze
+        VALUES = [{{#members}}{{{name}}}{{separator}}{{/members}}].freeze
 
         def self.all_vars
           VALUES
@@ -489,14 +466,14 @@ module {{moduleName}}
         end
       end
 
-{{/nestedEnums}}
+{{/vendorExtensions.rubyM.nestedEnums}}
       # Attribute mapping from ruby-style variable name to JSON key.
       ATTRIBUTE_MAP = {
-        {{#vars}}
-        {{#vendorExtensions.decided}}
-        {{name}}: '{{{wireLiteral}}}'{{^-last}},{{/-last}}
-        {{/vendorExtensions.decided}}
-        {{/vars}}
+        {{#vendorExtensions.rubyM.attributes}}
+        {{#decidedFields}}
+        {{name}}: '{{{wireLiteral}}}'{{separator}}
+        {{/decidedFields}}
+        {{/vendorExtensions.rubyM.attributes}}
       }.freeze
 
       # Inverse mapping from JSON key to ruby attribute name.
@@ -506,11 +483,11 @@ module {{moduleName}}
       # so decoding checks the value against the allowed ones and fails on an
       # unknown one; a model never checks it when it is built.
       OPENAPI_TYPES = {
-        {{#vars}}
-        {{#vendorExtensions.decided}}
-        {{{name}}}: '{{{typeText}}}'{{^-last}},{{/-last}}
-        {{/vendorExtensions.decided}}
-        {{/vars}}
+        {{#vendorExtensions.rubyM.attributes}}
+        {{#decidedFields}}
+        {{{name}}}: '{{{typeText}}}'{{separator}}
+        {{/decidedFields}}
+        {{/vendorExtensions.rubyM.attributes}}
       }.freeze
 
       # Per-attribute OpenAPI `format` for properties whose wire form
@@ -529,55 +506,9 @@ module {{moduleName}}
       # key instead of the real map/array attribute.
       # @type var openapi_formats: Hash[Symbol, String]
       openapi_formats = {
-        {{#vars}}
-        {{#vendorExtensions.decided}}
-        {{#shape}}
-        {{#bytes}}
-        {{{name}}}: 'byte',
-        {{/bytes}}
-        {{#uuid}}
-        {{{name}}}: 'uuid',
-        {{/uuid}}
-        {{#uri}}
-        {{{name}}}: 'uri',
-        {{/uri}}
-        {{#ipv4}}
-        {{{name}}}: 'ipv4',
-        {{/ipv4}}
-        {{#ipv6}}
-        {{{name}}}: 'ipv6',
-        {{/ipv6}}
-        {{#decimalString}}
-        {{{name}}}: 'decimal',
-        {{/decimalString}}
-        {{#int32}}
-        {{^enumModel}}
-        {{{name}}}: 'int32',
-        {{/enumModel}}
-        {{/int32}}
-        {{#list}}
-        {{#item}}
-        {{#bytes}}
-        {{{name}}}: 'byte[]',
-        {{/bytes}}
-        {{#uuid}}
-        {{{name}}}: 'uuid[]',
-        {{/uuid}}
-        {{/item}}
-        {{/list}}
-        {{#map}}
-        {{#item}}
-        {{#bytes}}
-        {{{name}}}: 'byte{}',
-        {{/bytes}}
-        {{#uuid}}
-        {{{name}}}: 'uuid{}',
-        {{/uuid}}
-        {{/item}}
-        {{/map}}
-        {{/shape}}
-        {{/vendorExtensions.decided}}
-        {{/vars}}
+        {{#vendorExtensions.rubyM.formats}}
+        {{{name}}}: '{{format}}',
+        {{/vendorExtensions.rubyM.formats}}
       }
       OPENAPI_FORMATS = openapi_formats.freeze
 
@@ -587,13 +518,9 @@ module {{moduleName}}
       # (D222), whose nil was set by the caller.
       # @type var required_nullable: Hash[Symbol, bool]
       required_nullable = {
-        {{#vars}}
-        {{#vendorExtensions.decided}}
-        {{#writesNull}}
-        {{{name}}}: true,
-        {{/writesNull}}
-        {{/vendorExtensions.decided}}
-        {{/vars}}
+        {{#vendorExtensions.rubyM.nullables}}
+        {{{.}}}: true,
+        {{/vendorExtensions.rubyM.nullables}}
       }
       REQUIRED_NULLABLE = required_nullable.freeze
 
@@ -602,13 +529,9 @@ module {{moduleName}}
       # unchanged and still sent and decoded like any other string.
       # @type var password_attributes: Hash[Symbol, bool]
       password_attributes = {
-        {{#vars}}
-        {{#vendorExtensions.decided}}
-        {{#shape.password}}
-        {{{name}}}: true,
-        {{/shape.password}}
-        {{/vendorExtensions.decided}}
-        {{/vars}}
+        {{#vendorExtensions.rubyM.passwords}}
+        {{{.}}}: true,
+        {{/vendorExtensions.rubyM.passwords}}
       }
       PASSWORD_ATTRIBUTES = password_attributes.freeze
       private_constant :PASSWORD_ATTRIBUTES
@@ -636,22 +559,22 @@ module {{moduleName}}
       # @return [{{classname}}] the copy
       # @raise [ArgumentError] if a key is not an attribute of this model
       def with(**changes)
-        known = self.class::ATTRIBUTE_MAP.keys{{#additionalPropertiesType}} + [:additional_properties]{{/additionalPropertiesType}}
+        known = self.class::ATTRIBUTE_MAP.keys{{#vendorExtensions.rubyM.additionals}} + [:additional_properties]{{/vendorExtensions.rubyM.additionals}}
         unknown = changes.keys - known
         raise ArgumentError, "Unknown attribute for {{classname}}: #{unknown.join(', ')}" unless unknown.empty?
 
         self.class.new(**attributes, **changes)
       end
 
-{{#discriminatedBase}}
+{{#vendorExtensions.rubyM.baseBlocks}}
       # The discriminator of this allOf base type and the subtype each of its
       # values names. Subtypes inherit this class but not these constants, so
       # ObjectSerializer decodes a subtype as itself and only the base routes.
-      OPENAPI_DISCRIMINATOR_NAME = '{{{discriminator}}}'
+      OPENAPI_DISCRIMINATOR_NAME = '{{#vendorExtensions.rubyM.discriminators}}{{{.}}}{{/vendorExtensions.rubyM.discriminators}}'
       OPENAPI_DISCRIMINATOR_MAPPING = {
-        {{#discriminatorMapping}}
-        '{{{value}}}' => '{{{typeName}}}'{{^-last}},{{/-last}}
-        {{/discriminatorMapping}}
+        {{#vendorExtensions.rubyM.mappingRows}}
+        '{{{value}}}' => '{{{typeName}}}'{{separator}}
+        {{/vendorExtensions.rubyM.mappingRows}}
       }.freeze
 
       # Decodes a payload into the subtype its discriminator value names.
@@ -667,12 +590,12 @@ module {{moduleName}}
         end
 
         discriminator_value = data.transform_keys(&:to_s)[OPENAPI_DISCRIMINATOR_NAME]
-{{#discriminatorDefault}}
+{{#vendorExtensions.rubyM.baseDefaults}}
         # defaultMapping (D187): a missing or unlisted value is the default variant.
         klass_name = OPENAPI_DISCRIMINATOR_MAPPING[discriminator_value.to_s] || '{{{.}}}'
         ::{{moduleName}}::ObjectSerializer.convert_to_type(data, klass_name)
-{{/discriminatorDefault}}
-{{^discriminatorDefault}}
+{{/vendorExtensions.rubyM.baseDefaults}}
+{{#vendorExtensions.rubyM.baseStrict}}
         if discriminator_value.nil?
           raise ::{{moduleName}}::Errors::SerializationException,
                 "Missing discriminator '#{OPENAPI_DISCRIMINATOR_NAME}' for {{classname}}"
@@ -685,42 +608,40 @@ module {{moduleName}}
         end
 
         ::{{moduleName}}::ObjectSerializer.convert_to_type(data, klass_name)
-{{/discriminatorDefault}}
+{{/vendorExtensions.rubyM.baseStrict}}
       end
-{{/discriminatedBase}}
+{{/vendorExtensions.rubyM.baseBlocks}}
 
       # Transform incoming hash keys from JSON format to Ruby attribute names.
       transform_keys do |key|
         JSON_KEY_MAP[key.to_s] || key.to_sym
       end
 
-{{#additionalPropertiesType}}
+{{#vendorExtensions.rubyM.additionals}}
       # Whether this model accepts additional properties not defined in the schema.
       ADDITIONAL_PROPERTIES = true
-{{#additionalShape}}
-{{^any}}
+{{#types}}
 
       # The type of additional property values.
-      ADDITIONAL_PROPERTIES_TYPE = '{{{additionalPropertiesType}}}'
-{{#bytes}}
+      ADDITIONAL_PROPERTIES_TYPE = '{{{type}}}'
+{{#byteBlocks}}
 
       # The wire format of additional property values, applied like the
       # format of a map property's elements.
       ADDITIONAL_PROPERTIES_FORMAT = 'byte'
-{{/bytes}}
-{{#uuid}}
+{{/byteBlocks}}
+{{#uuidBlocks}}
 
       # The wire format of additional property values, applied like the
       # format of a map property's elements.
       ADDITIONAL_PROPERTIES_FORMAT = 'uuid'
-{{/uuid}}
-{{#nullable}}
+{{/uuidBlocks}}
+{{#nullableBlocks}}
 
       # The value schema is nullable, so a null extra is kept.
       ADDITIONAL_PROPERTIES_NULLABLE = true
-{{/nullable}}
-{{/any}}
-{{/additionalShape}}
+{{/nullableBlocks}}
+{{/types}}
 
       # Undeclared JSON keys captured on deserialization and re-emitted
       # verbatim on serialization, so a round-trip preserves additional
@@ -731,8 +652,8 @@ module {{moduleName}}
       attribute :additional_properties,
                 Types::Hash.optional.constructor { |value| value&.dup&.freeze }.meta(omittable: true)
                 .default(additional_properties_default.freeze)
-{{/additionalPropertiesType}}
-{{#closed}}
+{{/vendorExtensions.rubyM.additionals}}
+{{#vendorExtensions.rubyM.closedBlocks}}
       # Gap AX.1 — OAS 3.1 / JSON Schema 2020-12 unevaluatedProperties:false.
       # Marker constant read by ObjectSerializer#deserialize_model, which
       # rejects any undeclared JSON key against the full raw payload before
@@ -742,60 +663,56 @@ module {{moduleName}}
       # the extras (it would silently drop them — the original bug).
       UNEVALUATED_PROPERTIES_FALSE = true
       private_constant :UNEVALUATED_PROPERTIES_FALSE
-{{/closed}}
-      {{#vars}}
-      {{#description}}
-      # {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-      {{/description}}
-      {{#example}}
-      # @example {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-      {{/example}}
-      {{#vendorExtensions.pluralExamples}}
-      # {{#lambda.docCommentLine}}{{{summary}}}{{/lambda.docCommentLine}}
-      # {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
-      # Example: {{#lambda.docCommentLine}}{{{value}}}{{/lambda.docCommentLine}}
-      {{/vendorExtensions.pluralExamples}}
-      {{#vendorExtensions.decided}}
-      {{#deprecated}}
+{{/vendorExtensions.rubyM.closedBlocks}}
+      {{#vendorExtensions.rubyM.attributes}}
+      {{#descriptions}}
+      # {{{.}}}
+      {{/descriptions}}
+      {{#samples}}
+      # @example {{{.}}}
+      {{/samples}}
+      {{#examples}}
+      # {{{summary}}}
+      # {{{description}}}
+      # Example: {{{value}}}
+      {{/examples}}
+      {{#decidedFields}}
+      {{#deprecations}}
       # @deprecated This property is deprecated.
-      {{/deprecated}}
-      {{#readOnly}}
+      {{/deprecations}}
+      {{#readOnlyBlocks}}
       # @return [Object] Read-only property.
-      {{/readOnly}}
-      {{#writeOnly}}
+      {{/readOnlyBlocks}}
+      {{#writeOnlyBlocks}}
       # @return [Object] Write-only property.
-      {{/writeOnly}}
-      {{#emptyDefault}}
-      {{name}}_default = {{{unfrozenDefaultText}}} #: {{{storedSignatureType}}}
-      {{/emptyDefault}}
-      {{/vendorExtensions.decided}}
-      attribute :{{{vendorExtensions.rubyAttribute}}}
-      {{/vars}}
+      {{/writeOnlyBlocks}}
+      {{#emptyDefaults}}
+      {{name}}_default = {{{.}}} #: {{{storedSignatureType}}}
+      {{/emptyDefaults}}
+      attribute :{{{name}}}, {{#instanceTypes}}Types::Instance(::{{moduleName}}::Models::{{{typeText}}}){{/instanceTypes}}{{#anyTypes}}Types::Any{{/anyTypes}}{{#requiredTypes}}Types::Required{{/requiredTypes}}{{#optionalTypes}}.optional{{/optionalTypes}}{{#omittableTypes}}.meta(omittable: true){{/omittableTypes}}{{#storedDefaults}}.default({{{name}}}_default.freeze){{/storedDefaults}}{{#literalDefaults}}.default({{{.}}}){{/literalDefaults}}
+      {{/decidedFields}}
+      {{/vendorExtensions.rubyM.attributes}}
     end
-{{/positional}}
-{{/hasFields}}
-{{^hasFields}}
-    {{#description}}
-    # {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-    {{/description}}
-    {{^description}}
+{{/vendorExtensions.rubyM.classes}}
+{{#vendorExtensions.rubyM.emptyClasses}}
+    {{#vendorExtensions.rubyM.descriptions}}
+    # {{{.}}}
+    {{/vendorExtensions.rubyM.descriptions}}
+    {{#vendorExtensions.rubyM.undescribed}}
     # Model class for {{classname}}.
-    {{/description}}
-    {{#notedDeprecated}}
+    {{/vendorExtensions.rubyM.undescribed}}
+    {{#vendorExtensions.rubyM.deprecations}}
     # @deprecated This schema is deprecated.
-    {{/notedDeprecated}}
-    {{#externalDocumentation}}
-    # @see {{{url}}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
-    {{/externalDocumentation}}
+    {{/vendorExtensions.rubyM.deprecations}}
+    {{#vendorExtensions.rubyM.links}}
+    # @see {{{url}}} {{{description}}}
+    {{/vendorExtensions.rubyM.links}}
     class {{classname}} < {{{vendorExtensions.rubySuperclass}}}
       ATTRIBUTE_MAP = {}.freeze
       JSON_KEY_MAP = ATTRIBUTE_MAP.invert.freeze
       OPENAPI_TYPES = {}.freeze
     end
-{{/hasFields}}
-{{/object}}
-{{/vendorExtensions.decided}}
-{{/model}}
-{{/models}}
+{{/vendorExtensions.rubyM.emptyClasses}}
+{{/rubyModels}}
   end
 end
