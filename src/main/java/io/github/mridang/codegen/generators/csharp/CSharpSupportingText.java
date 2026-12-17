@@ -1,0 +1,227 @@
+package io.github.mridang.codegen.generators.csharp;
+
+import io.github.mridang.codegen.generators.OptionalBlock;
+import io.github.mridang.codegen.generators.model.DecidedTuple;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.Function;
+import java.util.function.UnaryOperator;
+import javax.annotation.Nullable;
+import org.openapitools.codegen.CodegenModel;
+import org.openapitools.codegen.CodegenOperation;
+import org.openapitools.codegen.model.ModelMap;
+
+/**
+ * What the C# templates of the client-wide files print: every decision about them is taken here
+ * and handed over as a value or as a list the template loops over.
+ */
+final class CSharpSupportingText {
+    private final Function<String, Object> lookup;
+    private final UnaryOperator<String> literal;
+    private final UnaryOperator<String> singleLine;
+
+    CSharpSupportingText(
+            Function<String, Object> lookup, UnaryOperator<String> literal, UnaryOperator<String> singleLine) {
+        this.lookup = lookup;
+        this.literal = literal;
+        this.singleLine = singleLine;
+    }
+
+    private static boolean truthy(@Nullable Object value) {
+        return value != null && !Boolean.FALSE.equals(value);
+    }
+
+    private static List<?> rows(@Nullable Object value) {
+        return value instanceof List ? (List<?>) value : List.of();
+    }
+
+    private List<Boolean> when(String key) {
+        return OptionalBlock.when(truthy(lookup.apply(key)));
+    }
+
+    private List<Boolean> unless(String key) {
+        return OptionalBlock.when(!truthy(lookup.apply(key)));
+    }
+
+    /** Adds every list and value the client-wide templates read to {@code out}. */
+    void complete(Map<String, Object> out) {
+        putExample(out);
+        out.put("csApiGroups", apiGroups());
+        out.put("csClientSchemes", clientSchemes());
+        out.put("csDigests", when("hasDigestAuth"));
+        out.put("csTests", when("generateTests"));
+        out.put("csExamples", when("generateExamples"));
+        out.put("csModels", models());
+        putPackage(out);
+        putServers(out);
+        out.put("csTupleTypes", tupleTypes());
+        completeConstraints();
+    }
+
+    private void putExample(Map<String, Object> out) {
+        final Object example = lookup.apply("exampleOperation");
+        final Object group = lookup.apply("exampleOperationGroup");
+        final List<Map<String, Object>> returning = new ArrayList<>();
+        final List<Map<String, Object>> plain = new ArrayList<>();
+        if (truthy(lookup.apply("hasExampleOperation")) && example instanceof CodegenOperation
+                && group instanceof Map) {
+            final CodegenOperation op = (CodegenOperation) example;
+            final Map<String, Object> call = Map.of(
+                    "group", String.valueOf(((Map<?, ?>) group).get("clientPropertyName")),
+                    "operationId", String.valueOf(op.operationId));
+            (op.returnType == null ? plain : returning).add(call);
+        }
+        out.put("csReturningExamples", returning);
+        out.put("csVoidExamples", plain);
+    }
+
+    private List<Object> apiGroups() {
+        final List<Object> out = new ArrayList<>();
+        final Object apiInfo = lookup.apply("apiInfo");
+        if (apiInfo instanceof Map) {
+            for (final Object api : rows(((Map<?, ?>) apiInfo).get("apis"))) {
+                final Object operations = ((Map<?, ?>) api).get("operations");
+                if (operations != null) {
+                    out.add(operations);
+                }
+            }
+        }
+        return out;
+    }
+
+    @SuppressWarnings("unchecked")
+    private List<Map<String, Object>> clientSchemes() {
+        final List<?> schemes = rows(lookup.apply("clientSchemes"));
+        final List<Map<String, Object>> out = new ArrayList<>();
+        for (int i = 0; i < schemes.size(); i++) {
+            final Map<String, Object> row = new HashMap<>((Map<String, Object>) schemes.get(i));
+            row.put("separators", OptionalBlock.when(i < schemes.size() - 1));
+            out.add(row);
+        }
+        return out;
+    }
+
+    private List<CodegenModel> models() {
+        final List<CodegenModel> out = new ArrayList<>();
+        for (final Object entry : rows(lookup.apply("models"))) {
+            out.add(((ModelMap) entry).getModel());
+        }
+        return out;
+    }
+
+    private void putPackage(Map<String, Object> out) {
+        final Object appName = lookup.apply("appName");
+        final Object description = lookup.apply("appDescription");
+        out.put("csTitle", truthy(appName) ? appName : lookup.apply("packageName"));
+        out.put("csAppNames", OptionalBlock.of(appName));
+        out.put("csDescribed", when("appDescription"));
+        out.put("csUndescribed", unless("appDescription"));
+        out.put("csDescriptionLines", truthy(description)
+                ? List.of(singleLine.apply(String.valueOf(description))) : List.of());
+        out.put("csSpdxLicenses", when("licenseIsSpdx"));
+        out.put("csLicenseFiles", unless("licenseIsSpdx"));
+        out.put("csAuthors", when("authors"));
+        out.put("csHomepages", when("homepageUrl"));
+        out.put("csRepositories", when("repositoryUrl"));
+        out.put("csGitHubRepositories", when("repositoryIsGitHub"));
+    }
+
+    private List<String> literals(@Nullable Object value) {
+        return truthy(value) ? List.of(literal.apply(String.valueOf(value))) : List.of();
+    }
+
+    private void putServers(Map<String, Object> out) {
+        final List<Map<String, Object>> servers = new ArrayList<>();
+        final List<String> names = new ArrayList<>();
+        for (final Object entry : rows(lookup.apply("serverConfigs"))) {
+            final Map<?, ?> server = (Map<?, ?>) entry;
+            final Map<String, Object> row = new HashMap<>();
+            final Object url = server.get("serverUrl");
+            final Object description = server.get("serverDescription");
+            row.put("serverIndex", server.get("serverIndex"));
+            row.put("urlTexts", List.of(CSharpXmlText.of(url)));
+            row.put("descriptionTexts", CSharpXmlText.ifPresent(description));
+            row.put("urlLiteral", literal.apply(url == null ? "" : String.valueOf(url)));
+            row.put("descriptionLiterals", literals(description));
+            row.put("nullDescriptions", OptionalBlock.when(!truthy(description)));
+            row.put("nameLiterals", literals(server.get("serverName")));
+            final boolean variables = truthy(server.get("hasVariables"));
+            row.put("plains", OptionalBlock.when(!variables));
+            row.put("templated", OptionalBlock.when(variables));
+            final List<Map<String, Object>> declared = new ArrayList<>();
+            for (final Object item : rows(server.get("serverVariables"))) {
+                final Map<?, ?> variable = (Map<?, ?>) item;
+                final Map<String, Object> printed = new HashMap<>();
+                printed.put("nameLiteral", literal.apply(String.valueOf(variable.get("varName"))));
+                final Object value = variable.get("varDefault");
+                printed.put("defaultLiteral", literal.apply(value == null ? "" : String.valueOf(value)));
+                printed.put("descriptionLiterals", literals(variable.get("varDescription")));
+                printed.put("nullDescriptions", OptionalBlock.when(!truthy(variable.get("varDescription"))));
+                printed.put("varEnumValuesLiteral", variable.get("varEnumValuesLiteral"));
+                declared.add(printed);
+            }
+            row.put("serverVariables", declared);
+            servers.add(row);
+            names.add("Server" + server.get("serverIndex"));
+        }
+        out.put("csServers", servers);
+        out.put("csServerNames", String.join(", ", names));
+    }
+
+    private List<Map<String, Object>> tupleTypes() {
+        final List<Map<String, Object>> out = new ArrayList<>();
+        for (final Object entry : rows(lookup.apply("tupleTypes"))) {
+            final DecidedTuple tuple = (DecidedTuple) entry;
+            final List<String> names = new ArrayList<>();
+            tuple.items().forEach(item -> names.add("item" + item.number()));
+            final Map<String, Object> row = new HashMap<>();
+            row.put("typeName", tuple.typeName());
+            row.put("typeText", tuple.typeText());
+            row.put("arity", tuple.arity());
+            row.put("items", tuple.items());
+            row.put("singles", OptionalBlock.when(tuple.single()));
+            row.put("multiples", tuple.single() ? List.of() : List.of(Map.of("names", String.join(", ", names))));
+            out.add(row);
+        }
+        return out;
+    }
+
+    @SuppressWarnings("unchecked")
+    private void completeConstraints() {
+        for (final Object model : rows(lookup.apply("constraintModels"))) {
+            for (final Object entry : rows(((CodegenModel) model).vendorExtensions.get("constraintProps"))) {
+                final Map<String, Object> view = (Map<String, Object>) entry;
+                view.put("csNested", OptionalBlock.when(truthy(view.get("hasNestedModel"))));
+                view.put("csNestedItems", OptionalBlock.when(truthy(view.get("hasNestedItemsModel"))));
+                for (final Object check : rows(view.get("checks"))) {
+                    final Map<String, Object> row = (Map<String, Object>) check;
+                    row.put("csMessageLiteral", literal.apply(String.valueOf(row.get("message"))));
+                }
+            }
+        }
+    }
+
+    /** Decides what the template of an error class of a declared error schema prints. */
+    static void completeErrorSchema(Map<String, Object> schema) {
+        final List<String> statuses = new ArrayList<>();
+        rows(schema.get("statuses")).forEach(status -> statuses.add(String.valueOf(status)));
+        schema.put("csStatuses", String.join(", ", statuses));
+        schema.put("csFamilies", OptionalBlock.when(truthy(schema.get("parentIsFamily"))));
+    }
+
+    /** Decides what the template of a per-scheme authenticator prints. */
+    @SuppressWarnings("unchecked")
+    static void completeScheme(Map<String, Object> context) {
+        context.put("csDeprecations", OptionalBlock.when(truthy(context.get("schemeDeprecated"))));
+        context.put("csMetadataUrls", OptionalBlock.when(truthy(context.get("hasOAuth2MetadataUrl"))));
+        context.put("csBearers", OptionalBlock.when(truthy(context.get("isBearer"))));
+        for (final Object entry : rows(Objects.requireNonNull(context.get("credentialParams")))) {
+            final Map<String, Object> param = (Map<String, Object>) entry;
+            param.put("csUris", OptionalBlock.when(truthy(param.get("isUri"))));
+            param.put("csStrings", OptionalBlock.when(!truthy(param.get("isUri"))));
+        }
+    }
+}

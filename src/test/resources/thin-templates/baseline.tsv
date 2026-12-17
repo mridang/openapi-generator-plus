@@ -1,29 +1,5 @@
 # Thin-template baseline: template, violation key, count. It only shrinks.
 # Lower it with: etc/ci-local.sh mvn -Dtest=TemplatesStayThinTest -Dthin.update=true test
-csharp/auth/scheme_authenticator.mustache	section:credentialParams	2
-csharp/auth/scheme_authenticator.mustache	section:hasOAuth2MetadataUrl	1
-csharp/auth/scheme_authenticator.mustache	section:isBearer	1
-csharp/auth/scheme_authenticator.mustache	section:isUri	2
-csharp/auth/scheme_authenticator.mustache	section:schemeDeprecated	1
-csharp/base_api.mustache	branch:decided.clientHasDigestAuth	4
-csharp/client.mustache	branch:decided.clientClientSchemes	3
-csharp/constraint_validator.mustache	section:hasNestedItemsModel	1
-csharp/constraint_validator.mustache	section:hasNestedModel	1
-csharp/csproj.mustache	branch:appDescription	2
-csharp/csproj.mustache	section:authors	1
-csharp/csproj.mustache	section:licenseIsSpdx	2
-csharp/csproj.mustache	section:repositoryIsGitHub	1
-csharp/docfx.mustache	branch:appName	2
-csharp/docfx_index.mustache	branch:appDescription	2
-csharp/docfx_index.mustache	branch:appName	3
-csharp/editorconfig.mustache	branch:decided.clientHasDigestAuth	1
-csharp/editorconfig.mustache	branch:generateExamples	1
-csharp/editorconfig.mustache	branch:generateTests	1
-csharp/errors/SchemaException.mustache	section:parentIsFamily	5
-csharp/object_serializer.mustache	section:items	5
-csharp/object_serializer.mustache	section:last	2
-csharp/object_serializer.mustache	section:single	4
-csharp/object_serializer.mustache	section:tupleTypes	2
 csharp/readme.mustache	branch:-first	3
 csharp/readme.mustache	branch:decided.clientBinaryStreamOperation	1
 csharp/readme.mustache	branch:decided.clientExampleOperation	1
@@ -49,11 +25,6 @@ csharp/readme.mustache	section:bodyParam	3
 csharp/readme.mustache	section:hasInfoBlock	1
 csharp/readme.mustache	section:hasPagedOperation	1
 csharp/readme.mustache	section:isModel	3
-csharp/servers.mustache	branch:decided.clientServerConfigs	2
-csharp/servers.mustache	section:hasVariables	2
-csharp/servers.mustache	section:serverDescription	5
-csharp/servers.mustache	section:serverName	2
-csharp/servers.mustache	section:varDescription	2
 csharp/skills.mustache	branch:-first	5
 csharp/skills.mustache	branch:decided.clientBinaryStreamOperation	1
 csharp/skills.mustache	branch:decided.clientHasApiKeyAuth	1
@@ -93,7 +64,6 @@ csharp/test/MetadataTest.mustache	branch:-first	1
 csharp/test/MetadataTest.mustache	branch:decided.clientHasExampleOperation	1
 csharp/test/MetadataTest.mustache	branch:generateExamples	1
 csharp/test/OAuth2TokenManagerTest.mustache	branch:decided.clientHasOAuth2DeviceAuthorization	1
-csharp/test/ObjectSerializerTest.mustache	section:items	3
 csharp/test/ObjectSerializerTest.mustache	section:last	1
 csharp/test/ObjectSerializerTest.mustache	section:single	2
 csharp/test/ObjectSerializerTest.mustache	section:tupleTypes	1
@@ -113,9 +83,6 @@ csharp/test/SchemeAuthenticatorTest.mustache	section:isPasswordFlow	2
 csharp/test/SchemeAuthenticatorTest.mustache	section:isQueryKey	1
 csharp/test/SchemeAuthenticatorTest.mustache	section:isUri	18
 csharp/test/tests_csproj.mustache	branch:generateExamples	1
-csharp/usage_statements.mustache	branch:decided.clientExampleOperation	1
-csharp/usage_statements.mustache	branch:decided.clientHasExampleOperation	1
-csharp/usage_statements.mustache	section:returnType	2
 dart/abstract_api_client.mustache	branch:decided.clientApiKeyHeaderNames	1
 dart/abstract_api_client.mustache	section:nameLower	1
 dart/analysis_options.mustache	branch:generateTests	1
@@ -1881,7 +1848,6 @@ php/constraint_validator.mustache	section:hasNestedModel	1
 php/deserialize_arg.mustache	section:isArray	2
 php/deserialize_arg.mustache	section:isMap	2
 php/deserialize_arg.mustache	section:isPrimitiveType	2
-php/deserialize_arg.mustache	section:items	2
 php/errors/SchemaException.mustache	section:parentIsFamily	3
 php/models/inline_enum.mustache	section:doc	1
 php/models/inline_enum.mustache	section:inlineEnum.backedEnum	3

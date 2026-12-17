@@ -12,13 +12,9 @@ namespace {{packageName}};
 /// </summary>
 public interface I{{clientClassName}} : IDisposable
 {
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#csApiGroups}}
     /// <summary>API operations for the {{classname}} group.</summary>
     I{{classname}} {{clientPropertyName}} { get; }
 
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/csApiGroups}}
 }

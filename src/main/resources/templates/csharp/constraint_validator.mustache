@@ -75,14 +75,14 @@ internal static class ConstraintValidator
     {
 {{#vendorExtensions.constraintProps}}
 {{#checks}}
-        {{{checkOpen}}}model.{{name}}, {{{checkOperand}}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.stringLiteral}}{{{message}}}{{/lambda.stringLiteral}}");
+        {{{checkOpen}}}model.{{name}}, {{{checkOperand}}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{{csMessageLiteral}}}");
 {{/checks}}
-{{#hasNestedModel}}
+{{#csNested}}
         ValidateModel(model.{{name}}, prefix + "{{{vendorExtensions.wireLiteral}}}.");
-{{/hasNestedModel}}
-{{#hasNestedItemsModel}}
+{{/csNested}}
+{{#csNestedItems}}
         ValidateItems(model.{{name}}, prefix, "{{{vendorExtensions.wireLiteral}}}");
-{{/hasNestedItemsModel}}
+{{/csNestedItems}}
 {{/vendorExtensions.constraintProps}}
     }
 {{/constraintModels}}

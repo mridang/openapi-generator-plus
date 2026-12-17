@@ -620,6 +620,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         if (spec.isPrimary()) {
             recordSchemeAuthTest(spec, envVars, metadataUrlLiteral);
         }
+        CSharpSupportingText.completeScheme(ctx);
         return renderOptionsTemplate("auth/scheme_authenticator.mustache", ctx);
     }
 
@@ -970,6 +971,22 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         context.put("csHeaders", rows);
         context.put("csParseErrors", OptionalBlock.when(headers.parsesValues()));
         return super.responseHeadersFiles(op, headers, context);
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> postProcessSupportingFileData(Map<String, Object> objs) {
+        final Object schemas = additionalProperties.get("errorSchemas");
+        if (schemas instanceof List) {
+            ((List<Map<String, Object>>) schemas).forEach(CSharpSupportingText::completeErrorSchema);
+        }
+        final Map<String, Object> result = super.postProcessSupportingFileData(objs);
+        new CSharpSupportingText(
+                        key -> result.containsKey(key) ? result.get(key) : additionalProperties.get(key),
+                        BetterCSharpCodegen::escapeStringLiteralBody,
+                        docText()::singleLine)
+                .complete(result);
+        return result;
     }
 
     @Override

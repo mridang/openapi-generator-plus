@@ -1,12 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <Version>{{packageVersion}}</Version>
-{{#appDescription}}
+{{#csDescribed}}
     <Description>{{{decided.clientDescriptionXml}}}</Description>
-{{/appDescription}}
-{{^appDescription}}
-    <Description>Generated API client{{#appName}} for {{{appName}}}{{/appName}}</Description>
-{{/appDescription}}
+{{/csDescribed}}
+{{#csUndescribed}}
+    <Description>Generated API client{{#csAppNames}} for {{{.}}}{{/csAppNames}}</Description>
+{{/csUndescribed}}
     <TargetFramework>net10.0</TargetFramework>
     <LangVersion>14</LangVersion>
     <Nullable>enable</Nullable>
@@ -16,19 +16,19 @@
     <AnalysisLevel>latest-all</AnalysisLevel>
     <AnalysisMode>All</AnalysisMode>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
-{{#licenseIsSpdx}}    <PackageLicenseExpression>{{licenseId}}</PackageLicenseExpression>{{/licenseIsSpdx}}{{^licenseIsSpdx}}    <PackageLicenseFile>LICENSE</PackageLicenseFile>{{/licenseIsSpdx}}
-{{#authors}}
+{{#csSpdxLicenses}}    <PackageLicenseExpression>{{licenseId}}</PackageLicenseExpression>{{/csSpdxLicenses}}{{#csLicenseFiles}}    <PackageLicenseFile>LICENSE</PackageLicenseFile>{{/csLicenseFiles}}
+{{#csAuthors}}
     <Authors>{{{decided.clientAuthorsXml}}}</Authors>
-{{/authors}}
-{{#homepageUrl}}
+{{/csAuthors}}
+{{#csHomepages}}
     <PackageProjectUrl>{{{decided.clientHomepageXml}}}</PackageProjectUrl>
-{{/homepageUrl}}
-{{#repositoryUrl}}
+{{/csHomepages}}
+{{#csRepositories}}
     <RepositoryUrl>{{{decided.clientRepositoryXml}}}</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
-{{/repositoryUrl}}
+{{/csRepositories}}
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <Deterministic>true</Deterministic>
@@ -68,12 +68,12 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
     </PackageReference>
-{{#repositoryIsGitHub}}
+{{#csGitHubRepositories}}
     <PackageReference Include="Microsoft.SourceLink.GitHub" Version="8.0.0">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
     </PackageReference>
-{{/repositoryIsGitHub}}
+{{/csGitHubRepositories}}
     <!-- StyleCop.Analyzers dropped: hundreds of style-only SA violations
          (SA1200 using outside namespace, SA1513 brace blank-line, SA1633
          missing XML file header) that don't reflect real bugs and would

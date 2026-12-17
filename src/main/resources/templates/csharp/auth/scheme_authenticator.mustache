@@ -15,30 +15,30 @@ namespace {{packageName}}.{{authNamespace}};
 /// <item><description><c>{{envName}}</c> for <c>{{field}}</c></description></item>
 {{/envVars}}
 /// </list>
-{{#schemeDeprecated}}
+{{#csDeprecations}}
 /// <para>Deprecated: the API marks the security scheme '{{schemeName}}' as deprecated.</para>
-{{/schemeDeprecated}}
+{{/csDeprecations}}
 /// </summary>
 public sealed class {{className}} : {{baseClass}}
 {
-{{#hasOAuth2MetadataUrl}}
+{{#csMetadataUrls}}
     /// <summary>The OAuth 2.0 authorization server metadata URL (RFC 8414) the API declares for this scheme.</summary>
     public const string MetadataUrl = "{{{oauth2MetadataUrlLiteral}}}";
 
-{{/hasOAuth2MetadataUrl}}
+{{/csMetadataUrls}}
     /// <summary>Creates the authenticator, reading each credential left null from the environment.</summary>
     /// <param name="host">API base URL.</param>
 {{#credentialParams}}
     /// <param name="{{name}}">The {{name}}, or null to read <c>{{envName}}</c>.</param>
 {{/credentialParams}}
-    public {{className}}(string host{{#credentialParams}}, {{#isUri}}{{builtin.Uri}}{{/isUri}}{{^isUri}}string{{/isUri}}? {{name}} = null{{/credentialParams}})
+    public {{className}}(string host{{#credentialParams}}, {{#csUris}}{{builtin.Uri}}{{/csUris}}{{#csStrings}}string{{/csStrings}}? {{name}} = null{{/credentialParams}})
         : base({{{superCall}}}) { }
-{{#isBearer}}
+{{#csBearers}}
 
     /// <summary>Creates the authenticator with a token that a callback returns before every request.</summary>
     /// <param name="host">API base URL.</param>
     /// <param name="tokenProvider">Returns the current bearer token; it wins over the environment.</param>
     public {{className}}(string host, Func<CancellationToken, {{builtin.Task}}<string>> tokenProvider)
         : base(host, tokenProvider) { }
-{{/isBearer}}
+{{/csBearers}}
 }
