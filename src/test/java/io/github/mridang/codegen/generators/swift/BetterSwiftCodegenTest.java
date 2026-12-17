@@ -560,4 +560,40 @@ class BetterSwiftCodegenTest {
         assertEquals("let", ext.get("swiftPathKeyword"));
         assertEquals("        let requestBody: Any? = nil", ext.get("swiftRequestBody"));
     }
+
+    @Test
+    @DisplayName("a property is written by whether it may be absent or null")
+    void propertyPresenceForms() {
+        final io.github.mridang.codegen.generators.PresenceSyntax forms = new BetterSwiftCodegen().fieldSyntax();
+        final java.util.function.Function<String, Object> values = key -> "name".equals(key) ? "id" : "String";
+        final Map<String, String> required = forms.write(true, false, false, values);
+        final Map<String, String> nullable = forms.write(true, true, false, values);
+        final Map<String, String> optional = forms.write(false, false, false, values);
+        assertEquals("", required.get("tupleSuffix"));
+        assertEquals("IfPresent", nullable.get("tupleSuffix"));
+        assertEquals("IfPresent", optional.get("tupleSuffix"));
+        assertEquals("", required.get("chain"));
+        assertEquals("?", optional.get("chain"));
+        assertEquals("String? = .none", optional.get("copyType"));
+        assertEquals("self.id.description", required.get("decimalText"));
+        assertEquals("self.id.map { $0.description }", nullable.get("decimalText"));
+        assertEquals("ObjectSerializer.lowercaseUuids(self.id)", required.get("lowercaseUuids"));
+        assertEquals("(self.id)", required.get("encodeClose"));
+        assertEquals("($0) }", nullable.get("decodeClose"));
+    }
+
+    @Test
+    @DisplayName("additional properties are spelled with their value type, after the declared properties")
+    void additionalPropertiesText() {
+        final Map<String, Object> open = new HashMap<>();
+        BetterSwiftCodegen.decideAdditionalProperties(open, true, true, "Int?");
+        assertEquals(", additionalProperties: [String: Int?] = [:]", open.get("swiftAdditionalParameter"));
+        assertEquals(", additionalProperties: additionalProperties ?? self.additionalProperties",
+                open.get("swiftAdditionalCopyArgument"));
+        final Map<String, Object> closed = new HashMap<>();
+        BetterSwiftCodegen.decideAdditionalProperties(closed, false, false, null);
+        assertEquals("", closed.get("swiftAdditionalCopyParameter"));
+        assertEquals("AnyCodable", closed.get("swiftAdditionalType"));
+        assertEquals("Set<String>()", closed.get("swiftDeclaredKeys"));
+    }
 }

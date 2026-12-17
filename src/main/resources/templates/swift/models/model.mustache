@@ -108,7 +108,7 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 {{#fields}}
 {{#tupleArity}}
 {{#tupleSlots}}
-        hasher.combine({{name}}{{^required}}?{{/required}}{{#required}}{{#nullable}}?{{/nullable}}{{/required}}.{{.}})
+        hasher.combine({{name}}{{{fieldText.chain}}}.{{.}})
 {{/tupleSlots}}
 {{/tupleArity}}
 {{^tupleArity}}
@@ -120,7 +120,7 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 {{#openProperties}}
 
     /// Additional properties not defined in the schema.
-    public let additionalProperties: [String: {{#additionalShape}}{{{typeText}}}{{#additionalNullable}}?{{/additionalNullable}}{{/additionalShape}}{{^additionalShape}}AnyCodable{{/additionalShape}}]
+    public let additionalProperties: [String: {{{vendorExtensions.swiftAdditionalType}}}]
 {{/openProperties}}
 
 {{#hasFields}}
@@ -133,7 +133,7 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 
 {{#coded}}
     /// Creates a new {{classname}} instance.
-    public init({{#requiredThenOptional}}{{name}}: {{{typeText}}}{{#defaultText}} = {{{.}}}{{/defaultText}}{{^defaultText}}{{^required}} = nil{{/required}}{{/defaultText}}{{^-last}}, {{/-last}}{{/requiredThenOptional}}{{#openProperties}}{{#hasFields}}, {{/hasFields}}additionalProperties: [String: {{#additionalShape}}{{{typeText}}}{{#additionalNullable}}?{{/additionalNullable}}{{/additionalShape}}{{^additionalShape}}AnyCodable{{/additionalShape}}] = [:]{{/openProperties}}) {
+    public init({{#requiredThenOptional}}{{name}}: {{{typeText}}}{{#defaultText}} = {{{.}}}{{/defaultText}}{{^defaultText}}{{^required}} = nil{{/required}}{{/defaultText}}{{^-last}}, {{/-last}}{{/requiredThenOptional}}{{{vendorExtensions.swiftAdditionalParameter}}}) {
 {{#requiredThenOptional}}
         self.{{name}} = {{name}}
 {{/requiredThenOptional}}
@@ -145,8 +145,8 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
     /// Returns a copy of this instance with the given properties replaced. A
     /// property left out keeps its value; to clear an optional property pass
     /// `.some(nil)`, since a bare `nil` also means "keep".
-    public func copy({{#requiredThenOptional}}{{name}}: {{#required}}{{{typeText}}}? = nil{{/required}}{{^required}}{{{valueTypeText}}}?? = .none{{/required}}{{^-last}}, {{/-last}}{{/requiredThenOptional}}{{#openProperties}}{{#hasFields}}, {{/hasFields}}additionalProperties: [String: {{#additionalShape}}{{{typeText}}}{{#additionalNullable}}?{{/additionalNullable}}{{/additionalShape}}{{^additionalShape}}AnyCodable{{/additionalShape}}]? = nil{{/openProperties}}) -> {{classname}} {
-        return {{classname}}({{#requiredThenOptional}}{{name}}: {{name}} ?? self.{{name}}{{^-last}}, {{/-last}}{{/requiredThenOptional}}{{#openProperties}}{{#hasFields}}, {{/hasFields}}additionalProperties: additionalProperties ?? self.additionalProperties{{/openProperties}})
+    public func copy({{#requiredThenOptional}}{{name}}: {{{fieldText.copyType}}}{{^-last}}, {{/-last}}{{/requiredThenOptional}}{{{vendorExtensions.swiftAdditionalCopyParameter}}}) -> {{classname}} {
+        return {{classname}}({{#requiredThenOptional}}{{name}}: {{name}} ?? self.{{name}}{{^-last}}, {{/-last}}{{/requiredThenOptional}}{{{vendorExtensions.swiftAdditionalCopyArgument}}})
     }
 
     /// Decodes this instance from the given decoder.
@@ -178,17 +178,12 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 {{#openProperties}}
 
         /* Decode additional properties */
-{{#hasFields}}
-        let knownKeys = Set(CodingKeys.allCases.map { $0.rawValue })
-{{/hasFields}}
-{{^hasFields}}
-        let knownKeys = Set<String>()
-{{/hasFields}}
+        let knownKeys = {{{vendorExtensions.swiftDeclaredKeys}}}
         let dynamicContainer = try decoder.container(keyedBy: DynamicCodingKey.self)
-        var additionalProperties = [String: {{#additionalShape}}{{{typeText}}}{{#additionalNullable}}?{{/additionalNullable}}{{/additionalShape}}{{^additionalShape}}AnyCodable{{/additionalShape}}]()
+        var additionalProperties = [String: {{{vendorExtensions.swiftAdditionalType}}}]()
         for key in dynamicContainer.allKeys {
             if !knownKeys.contains(key.stringValue) {
-                let value = try dynamicContainer.decode({{#additionalShape}}{{{typeText}}}{{#additionalNullable}}?{{/additionalNullable}}{{/additionalShape}}{{^additionalShape}}AnyCodable{{/additionalShape}}.self, forKey: key)
+                let value = try dynamicContainer.decode({{{vendorExtensions.swiftAdditionalType}}}.self, forKey: key)
                 additionalProperties[key.stringValue] = value
             }
         }
@@ -256,12 +251,7 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 
         /* Encode additional properties */
         var dynamicContainer = encoder.container(keyedBy: DynamicCodingKey.self)
-{{#hasFields}}
-        let declaredKeys = Set(CodingKeys.allCases.map { $0.rawValue })
-{{/hasFields}}
-{{^hasFields}}
-        let declaredKeys = Set<String>()
-{{/hasFields}}
+        let declaredKeys = {{{vendorExtensions.swiftDeclaredKeys}}}
         for (key, value) in additionalProperties where !declaredKeys.contains(key) {
             let codingKey = DynamicCodingKey(stringValue: key)
             try dynamicContainer.encode(value, forKey: codingKey)

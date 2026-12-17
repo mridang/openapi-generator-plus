@@ -42,6 +42,7 @@ import org.openapitools.codegen.CodegenParameter;
 import org.openapitools.codegen.GeneratorLanguage;
 import org.openapitools.codegen.SupportingFile;
 import org.openapitools.codegen.model.ModelMap;
+import org.openapitools.codegen.model.ModelsMap;
 import org.openapitools.codegen.model.OperationsMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -596,6 +597,44 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                     + "            requestBody = " + binary + "\n"
                     + "        }";
         }
+    }
+
+    @Override
+    public Map<String, ModelsMap> postProcessAllModels(Map<String, ModelsMap> objs) {
+        final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
+        for (final ModelsMap models : result.values()) {
+            for (final ModelMap entry : models.getModels()) {
+                final Map<String, Object> ext = entry.getModel().vendorExtensions;
+                final Object decided = ext.get("decided");
+                if (decided instanceof DecidedModel) {
+                    final DecidedModel model = (DecidedModel) decided;
+                    final var shape = model.additionalShape();
+                    decideAdditionalProperties(ext, model.openProperties(), model.hasFields(),
+                            shape == null ? null : shape.typeText() + (model.additionalNullable() ? "?" : ""));
+                }
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Puts the texts of a model's additional properties under the {@code swiftAdditional*} keys the
+     * model template prints, each empty for a closed model.
+     *
+     * @param ext the model's vendor extensions
+     * @param open whether the model holds additional properties
+     * @param hasFields whether the model declares properties of its own
+     * @param valueType the printed type of an additional value, or null when it is untyped
+     */
+    static void decideAdditionalProperties(
+            Map<String, Object> ext, boolean open, boolean hasFields, @Nullable String valueType) {
+        final String type = valueType == null ? "AnyCodable" : valueType;
+        final String lead = (hasFields ? ", " : "") + "additionalProperties: ";
+        ext.put("swiftAdditionalType", type);
+        ext.put("swiftAdditionalParameter", open ? lead + "[String: " + type + "] = [:]" : "");
+        ext.put("swiftAdditionalCopyParameter", open ? lead + "[String: " + type + "]? = nil" : "");
+        ext.put("swiftAdditionalCopyArgument", open ? lead + "additionalProperties ?? self.additionalProperties" : "");
+        ext.put("swiftDeclaredKeys", hasFields ? "Set(CodingKeys.allCases.map { $0.rawValue })" : "Set<String>()");
     }
 
     /** Marks each response type that is a tuple, which is decoded through its box. */
@@ -1353,6 +1392,27 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         return new io.github.mridang.codegen.generators.PresenceSyntax()
                 .form("decodeSuffix", "required", "")
                 .form("decodeSuffix", "requiredNullable", "Nullable")
-                .form("decodeSuffix", "optional", "IfPresent");
+                .form("decodeSuffix", "optional", "IfPresent")
+                .form("tupleSuffix", "required", "")
+                .form("tupleSuffix", "*", "IfPresent")
+                .form("tupleSuffix", "nullable", "IfPresent")
+                .form("chain", "required", "")
+                .form("chain", "*", "?")
+                .form("chain", "nullable", "?")
+                .form("copyType", "required", "%{type}? = nil")
+                .form("copyType", "optional", "%{type}? = .none")
+                .form("decimalText", "*", "self.%{name}.description")
+                .form("decimalText", "nullable", "self.%{name}.map { $0.description }")
+                .form("lowercaseUuids", "*", "ObjectSerializer.lowercaseUuids(self.%{name})")
+                .form("lowercaseUuids", "nullable", "self.%{name}.map { ObjectSerializer.lowercaseUuids($0) }")
+                .form("encodeOpen", "*", "ObjectSerializer.encode")
+                .form("encodeOpen", "nullable", "self.%{name}.map { try ObjectSerializer.encode")
+                .form("encodeClose", "*", "(self.%{name})")
+                .form("encodeClose", "nullable", "($0) }")
+                .form("decodeOpen", "*", "try ObjectSerializer.decode")
+                .form("decodeOpen", "nullable",
+                        "try container.decode(String?.self, forKey: .%{name}).map { try ObjectSerializer.decode")
+                .form("decodeClose", "*", "(try container.decode(String.self, forKey: .%{name}))")
+                .form("decodeClose", "nullable", "($0) }");
     }
 }
