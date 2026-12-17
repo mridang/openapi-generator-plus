@@ -527,7 +527,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         writeInlineEnumFiles(result.keySet());
         for (final ModelsMap models : result.values()) {
             for (final ModelMap entry : models.getModels()) {
-                printModelDocs(entry.getModel(), docText());
+                PhpModelView.attach(entry.getModel(), docText());
                 printConstraintConditions(entry.getModel());
             }
         }
@@ -590,57 +590,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         return decimal
                 ? "$property->" + method + "(\\Brick\\Math\\BigDecimal::of('" + limit + "'))"
                 : "$property " + operator + " " + limit;
-    }
-
-    /**
-     * Writes the doc comment of each form a model can take: the class (its description, its deprecation and
-     * its external documentation, whichever it has), and the enum and the tuple, which state what they are
-     * when the schema has no description.
-     *
-     * @param model the model, with its decided view attached
-     * @param text the doc comment text rules of the language
-     */
-    static void printModelDocs(final CodegenModel model, final DocText text) {
-        final String description =
-                model.description == null || model.description.isEmpty() ? null : text.comment(model.description);
-        final ExternalDocumentation external = model.externalDocumentation;
-        final String see = external == null
-                ? null
-                : " * @see " + text.comment(Objects.toString(external.getUrl(), "")) + " "
-                        + text.comment(external.getDescription() != null
-                                ? external.getDescription()
-                                : Objects.toString(model.description, "")) + "\n";
-        final Object view = model.vendorExtensions.get("decided");
-        final List<String> blocks = new ArrayList<>();
-        if (view instanceof DecidedModel && ((DecidedModel) view).notedDeprecated()) {
-            if (description != null) {
-                blocks.add(" * " + description + "\n *\n");
-            }
-            blocks.add(" * @deprecated This schema is deprecated.\n");
-            if (see != null) {
-                blocks.add(see);
-            }
-        } else {
-            if (description != null) {
-                /* With external documentation the summary line is the documentation object as text. */
-                blocks.add(external == null
-                        ? " * " + description + "\n"
-                        : " * " + text.comment(external.toString()) + "\n *\n");
-            }
-            if (see != null) {
-                blocks.add(see);
-            }
-        }
-        model.vendorExtensions.put("phpClassDoc",
-                blocks.isEmpty() ? "" : "/**\n" + String.join("", blocks) + " */\n");
-        model.vendorExtensions.put("phpEnumDoc", "/**\n * "
-                + (description == null ? model.classname + " is an enumeration of allowed values." : description)
-                + "\n */\n");
-        model.vendorExtensions.put("phpTupleDoc", "/**\n * "
-                + (description == null
-                        ? model.classname + " is a fixed-length tuple, written as a JSON array of its elements in order."
-                        : description)
-                + "\n */\n");
     }
 
     /**
@@ -2077,7 +2026,8 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             ctx.put("modelPackage", modelPackage);
             ctx.put("modelClassname", owner == null ? key.substring(0, cut) : owner.typeName());
             ctx.put("baseName", location);
-            ctx.put("inlineEnum", view);
+            ctx.put("phpEnum", PhpModelView.enumeration(view, docText(),
+                    "Allowed values of the " + location + " property."));
             writePhpClassFile(modelFileFolder(), view.typeName(), "models/inline_enum.mustache", ctx);
         }
     }
