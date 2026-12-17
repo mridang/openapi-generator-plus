@@ -4,28 +4,23 @@ package {{packageName}}
 import (
 	"context"
 	"fmt"
-{{#operations}}
-{{#decided.clientStandardImports}}
+{{#operations.decided.clientStandardImports}}
 	"{{{.}}}"
-{{/decided.clientStandardImports}}
-{{#decided.clientExternalImports}}
+{{/operations.decided.clientStandardImports}}
+{{#operations.decided.clientExternalImports}}
 
 	"{{{.}}}"
-{{/decided.clientExternalImports}}
+{{/operations.decided.clientExternalImports}}
 
-{{#decided.clientOwnImports}}
+{{#operations.decided.clientOwnImports}}
 	. "{{packageName}}/pkg/{{{.}}}"
-{{/decided.clientOwnImports}}
-{{/operations}}
-{{#optionsImports}}
-{{#-first}}
+{{/operations.decided.clientOwnImports}}
+{{#goFile.optionsImports}}
 	opts "{{packageName}}/pkg/options"
-{{/-first}}
-{{/optionsImports}}
+{{/goFile.optionsImports}}
 )
 
-{{#operations}}
-{{#serverTypeDefs}}
+{{#operations.serverTypeDefs}}
 
 // {{serverTypeName}} is the interface for per-operation server URLs for {{operationId}}.
 type {{serverTypeName}} interface {
@@ -33,24 +28,24 @@ type {{serverTypeName}} interface {
 	GetUrl() string
 }
 {{#variants}}
-{{#serverVariables}}{{#hasEnumValues}}
+{{#serverVariables}}{{#goEnums}}
 
 // {{serverTypeName}}{{enumTypeName}} represents valid values for the {{name}} server variable.
 type {{serverTypeName}}{{enumTypeName}} string
 
 const (
 {{#enumValues}}
-	{{serverTypeName}}{{enumTypeName}}{{{identifierPart}}} {{serverTypeName}}{{enumTypeName}} = "{{#goStringLiteral}}{{{value}}}{{/goStringLiteral}}"
+	{{serverTypeName}}{{enumTypeName}}{{{identifierPart}}} {{serverTypeName}}{{enumTypeName}} = "{{{goValueLiteral}}}"
 {{/enumValues}}
 )
-{{/hasEnumValues}}{{/serverVariables}}
+{{/goEnums}}{{/serverVariables}}
 {{/variants}}
 {{#variants}}
 
 // {{serverTypeName}}{{variantName}} is a server variant for {{serverTypeName}}.
-{{#hasDescription}}
-// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
-{{/hasDescription}}
+{{#goDescriptionComments}}
+// {{{.}}}
+{{/goDescriptionComments}}
 type {{serverTypeName}}{{variantName}} struct {
 {{#serverVariables}}
 	{{pascalName}} {{{variableType}}}
@@ -61,153 +56,142 @@ type {{serverTypeName}}{{variantName}} struct {
 func (s {{serverTypeName}}{{variantName}}) GetUrl() string {
 	url := "{{url}}"
 {{#serverVariables}}
-	value{{pascalName}} := {{#hasEnumValues}}string(s.{{pascalName}}){{/hasEnumValues}}{{^hasEnumValues}}s.{{pascalName}}{{/hasEnumValues}}
-{{#defaultValue}}
+	value{{pascalName}} := {{#goEnums}}string(s.{{pascalName}}){{/goEnums}}{{#goPlains}}s.{{pascalName}}{{/goPlains}}
+{{#goDefaults}}
 	if value{{pascalName}} == "" {
-		value{{pascalName}} = "{{#goStringLiteral}}{{{defaultValue}}}{{/goStringLiteral}}"
+		value{{pascalName}} = "{{{.}}}"
 	}
-{{/defaultValue}}
+{{/goDefaults}}
 	url = strings.ReplaceAll(url, "{" + "{{name}}" + "}", value{{pascalName}})
 {{/serverVariables}}
 	return url
 }
 {{/variants}}
-{{/serverTypeDefs}}
+{{/operations.serverTypeDefs}}
 
-// {{classname}} provides methods for the {{baseName}} API group.
-{{#tagSummary}}
-// {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/tagSummary}}
-{{#tagDescription}}
-// {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/tagDescription}}
-{{#tagParent}}
-// It belongs to the {{{decided.clientTagParentComment}}} API group.
-{{/tagParent}}
-{{#tagExternalDocs}}
-// See {{url}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
-{{/tagExternalDocs}}
-type {{classname}} struct {
+// {{operations.classname}} provides methods for the {{baseName}} API group.
+{{#goFile.tagSummaryComments}}
+// {{{.}}}
+{{/goFile.tagSummaryComments}}
+{{#goFile.tagDescriptionComments}}
+// {{{.}}}
+{{/goFile.tagDescriptionComments}}
+{{#goFile.tagParents}}
+// It belongs to the {{{operations.decided.clientTagParentComment}}} API group.
+{{/goFile.tagParents}}
+{{#goFile.tagExternalDocs}}
+// See {{url}} {{{line}}}
+{{/goFile.tagExternalDocs}}
+type {{operations.classname}} struct {
 	*baseApi
 }
 
-// New{{classname}} creates a new {{classname}} instance. The authenticator is
+// New{{operations.classname}} creates a new {{operations.classname}} instance. The authenticator is
 // applied to every operation that is not declared without security; the
 // schemeAuthenticators give each security scheme its own credential (see
 // Credentials) and an operation uses the one its spec names. Pass nil and the
 // zero Credentials for the ones you do not use.
-func New{{classname}}(apiClient ApiClient, config *Configuration, authenticator Authenticator, schemeAuthenticators Credentials) *{{classname}} {
-	api := &{{classname}}{
+func New{{operations.classname}}(apiClient ApiClient, config *Configuration, authenticator Authenticator, schemeAuthenticators Credentials) *{{operations.classname}} {
+	api := &{{operations.classname}}{
 		baseApi: newBaseApi(apiClient, config, authenticator),
 	}
 	api.credentials = schemeAuthenticators.bySchemeId()
 	return api
 }
 
-// {{classname}}Interface is the set of operations {{classname}} provides. Depend
+// {{operations.classname}}Interface is the set of operations {{operations.classname}} provides. Depend
 // on it instead of the struct to substitute a fake in your own tests.
-type {{classname}}Interface interface {
-{{#operation}}
-{{#vendorExtensions.decided.opStreamOnly}}
+type {{operations.classname}}Interface interface {
+{{#operations.operation}}
+{{#vendorExtensions.go.streaming}}
 	{{vendorExtensions.op.streamMethodName}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (*{{{returnType}}}, error)
-{{/vendorExtensions.decided.opStreamOnly}}
-{{^vendorExtensions.decided.opStreamOnly}}
+{{/vendorExtensions.go.streaming}}
+{{#vendorExtensions.go.unary}}
 	{{operationId}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) ({{{vendorExtensions.goReturns}}}error)
 	{{operationId}}WithHTTPInfo(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (*ApiResult[{{{vendorExtensions.goResultType}}}], error)
-{{/vendorExtensions.decided.opStreamOnly}}
-{{#vendorExtensions.decided.opHasPagesMethod}}
+{{/vendorExtensions.go.unary}}
+{{#vendorExtensions.go.pagesMethods}}
 {{>api/operation_pages_interface}}
-{{/vendorExtensions.decided.opHasPagesMethod}}
-{{/operation}}
+{{/vendorExtensions.go.pagesMethods}}
+{{/operations.operation}}
 }
 
-var _ {{classname}}Interface = (*{{classname}})(nil)
-{{#operation}}
+var _ {{operations.classname}}Interface = (*{{operations.classname}})(nil)
+{{#operations.operation}}
 
-{{#summary}}
-// {{vendorExtensions.goMethodName}} {{{summary}}}
-{{/summary}}
-{{#notes}}
-// {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/notes}}
-{{#vendorExtensions.decided.opHasScopeSummary}}
+{{#vendorExtensions.go.summaries}}
+// {{vendorExtensions.goMethodName}} {{{.}}}
+{{/vendorExtensions.go.summaries}}
+{{#vendorExtensions.go.notesComments}}
+// {{{.}}}
+{{/vendorExtensions.go.notesComments}}
+{{#vendorExtensions.go.scopeNotes}}
 // {{{vendorExtensions.op.scopesNote}}}
-{{/vendorExtensions.decided.opHasScopeSummary}}
-{{#vendorExtensions.decided.opResponseSummaries}}
-// {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/vendorExtensions.decided.opResponseSummaries}}
-{{#externalDocs}}
-// See {{url}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
-{{/externalDocs}}
+{{/vendorExtensions.go.scopeNotes}}
+{{#vendorExtensions.go.responseSummaryComments}}
+// {{{.}}}
+{{/vendorExtensions.go.responseSummaryComments}}
+{{#vendorExtensions.go.externalDocs}}
+// See {{url}} {{{line}}}
+{{/vendorExtensions.go.externalDocs}}
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-{{#pathParams}}
-{{#description}}
-// param {{paramName}}: {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
-{{/description}}
-{{/pathParams}}
-{{#vendorExtensions.decided.opBodyParameter}}
-{{#description}}
-// param {{paramName}}: {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
-{{/description}}
-{{/vendorExtensions.decided.opBodyParameter}}
-{{#vendorExtensions.decided.opSignatureArgs}}
-{{#decidedSlot.slotOptions}}
-{{#vendorExtensions.decided.opHasOptionsParam}}
+{{#vendorExtensions.go.argumentDocs}}
+// param {{paramName}}: {{{line}}}
+{{/vendorExtensions.go.argumentDocs}}
+{{#vendorExtensions.go.optionsDocs}}
 // param options: Options for query, header, form, and cookie parameters.
-{{/vendorExtensions.decided.opHasOptionsParam}}
-{{^vendorExtensions.decided.opHasOptionsParam}}
+{{/vendorExtensions.go.optionsDocs}}
+{{#vendorExtensions.go.emptyOptionsDocs}}
 // param options: Options for this operation; it has no parameters of its own, so pass nil.
-{{/vendorExtensions.decided.opHasOptionsParam}}
-{{/decidedSlot.slotOptions}}
-{{/vendorExtensions.decided.opSignatureArgs}}
+{{/vendorExtensions.go.emptyOptionsDocs}}
 // param callOptions: Per-call options: {{vendorExtensions.goCallOptionsDoc}}.
 {{#allParams}}
 {{#vendorExtensions.decided.namedExamples}}
 // Example for `{{paramName}}` — {{{summary}}}: {{{value}}}
 {{/vendorExtensions.decided.namedExamples}}
 {{/allParams}}
-{{#vendorExtensions.decided.opHasOperationExamples}}
+{{#vendorExtensions.go.exampleSeparators}}
 //
-{{/vendorExtensions.decided.opHasOperationExamples}}
-{{#vendorExtensions.decided.opOperationExamples}}
+{{/vendorExtensions.go.exampleSeparators}}
+{{#vendorExtensions.go.examples}}
 // {{{decidedDoc.docHeading}}} example: {{{decidedDoc.docSummary}}}
-{{#hasDescription}}
-// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
-{{/hasDescription}}
+{{#descriptionComments}}
+// {{{.}}}
+{{/descriptionComments}}
 // {{{decidedDoc.docValue}}}
-{{/vendorExtensions.decided.opOperationExamples}}
-{{#vendorExtensions.decided.opHasExposedExtensions}}
+{{/vendorExtensions.go.examples}}
+{{#vendorExtensions.go.extensionSeparators}}
 //
-{{/vendorExtensions.decided.opHasExposedExtensions}}
+{{/vendorExtensions.go.extensionSeparators}}
 {{#vendorExtensions.decided.opExposedExtensions}}
 // Extension {{{decidedDoc.docName}}}: {{{decidedDoc.docValue}}}
 {{/vendorExtensions.decided.opExposedExtensions}}
-{{#vendorExtensions.decided.opHasErrorResponses}}
+{{#vendorExtensions.go.errorSections}}
 //
 // Declared errors:
-{{#vendorExtensions.decided.opErrorResponses}}
-//   - HTTP {{status}}: *{{#hasSchema}}{{{schemaClassName}}}, whose Body is a {{{schemaName}}}{{/hasSchema}}{{^hasSchema}}{{{statusClassName}}}{{/hasSchema}}
-{{/vendorExtensions.decided.opErrorResponses}}
-{{/vendorExtensions.decided.opHasErrorResponses}}
-{{#vendorExtensions.decided.opStreamOnly}}
+{{#vendorExtensions.go.errorResponses}}
+//   - HTTP {{status}}: *{{#schemaErrors}}{{{schemaClassName}}}, whose Body is a {{{schemaName}}}{{/schemaErrors}}{{#statusErrors}}{{{statusClassName}}}{{/statusErrors}}
+{{/vendorExtensions.go.errorResponses}}
+{{/vendorExtensions.go.errorSections}}
+{{#vendorExtensions.go.streaming}}
 //
 // The call returns once the response headers arrive: range over the stream's
 // All method to read it, and Close it when you stop early.
-{{/vendorExtensions.decided.opStreamOnly}}
-{{#vendorExtensions.decided.opStreamsBinary}}
+{{/vendorExtensions.go.streaming}}
+{{#vendorExtensions.go.binaryStreams}}
 //
 // The response body is returned unread as a *ByteStream: read it, then Close it
 // (Close aborts the connection, so close it when you stop early too).
-{{/vendorExtensions.decided.opStreamsBinary}}
+{{/vendorExtensions.go.binaryStreams}}
 //
 // {{httpMethod}} {{{path}}}
-{{#vendorExtensions.decided.opDeprecated}}
+{{#vendorExtensions.go.deprecations}}
 //
 // Deprecated: This operation is deprecated.
-{{/vendorExtensions.decided.opDeprecated}}
-{{#vendorExtensions.decided.opStreamOnly}}
-func (a *{{classname}}) {{vendorExtensions.op.streamMethodName}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (_ *{{{returnType}}}, callErr error) {
+{{/vendorExtensions.go.deprecations}}
+{{#vendorExtensions.go.streaming}}
+func (a *{{operations.classname}}) {{vendorExtensions.op.streamMethodName}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (_ *{{{returnType}}}, callErr error) {
 {{>api/operation_prelude}}
 	params := invokeApiParams{
 		ctx:          ctx,
@@ -221,34 +205,43 @@ func (a *{{classname}}) {{vendorExtensions.op.streamMethodName}}(ctx context.Con
 		queryParams:  queryParams,
 		headerParams: headerParams,
 		body:         requestBody,
-		accepts:      []string{ {{#produces}}"{{mediaType}}"{{^-last}}, {{/-last}}{{/produces}} },
+		accepts:      []string{ {{#vendorExtensions.go.accepts}}"{{mediaType}}"{{separator}}{{/vendorExtensions.go.accepts}} },
 		contentType:  {{{vendorExtensions.goContentType}}},
 		auth:         {{vendorExtensions.goAuth}},
-		schemes:      []string{ {{#authMethods}}"{{{name}}}"{{^-last}}, {{/-last}}{{/authMethods}} },
-		schemeGroups: [][]string{ {{#vendorExtensions.decided.opSecurityAlternatives}}{ {{#schemeIds}}"{{{schemeId}}}"{{^-last}}, {{/-last}}{{/schemeIds}} }, {{/vendorExtensions.decided.opSecurityAlternatives}} },
-{{#vendorExtensions.decided.opHasErrorSchemaResponses}}
+		schemes:      []string{ {{#vendorExtensions.go.schemes}}"{{{name}}}"{{separator}}{{/vendorExtensions.go.schemes}} },
+		schemeGroups: [][]string{ {{#vendorExtensions.go.schemeGroups}}{ {{#schemeIds}}"{{{schemeId}}}"{{separator}}{{/schemeIds}} }, {{/vendorExtensions.go.schemeGroups}} },
+{{#vendorExtensions.go.errorFactories}}
 		errorFactories: map[string]errorFactory{
 {{#vendorExtensions.decided.opErrorSchemaResponses}}
 			"{{{status}}}": New{{{schemaClassName}}}FromResponse,
 {{/vendorExtensions.decided.opErrorSchemaResponses}}
 		},
-{{/vendorExtensions.decided.opHasErrorSchemaResponses}}
+{{/vendorExtensions.go.errorFactories}}
 	}
-{{#vendorExtensions.decided.opStreamsSse}}
-{{{vendorExtensions.goSseTerminatorDecl}}}	return invokeSse(a.baseApi, params, {{{vendorExtensions.goStreamDecoder}}}, {{{vendorExtensions.goSseTerminatorArg}}})
-{{/vendorExtensions.decided.opStreamsSse}}
-{{#vendorExtensions.decided.opStreamsJsonLines}}
+{{#vendorExtensions.go.sseStreams}}
+{{#vendorExtensions.go.sseTerminators}}
+	terminator := "{{{.}}}"
+	return invokeSse(a.baseApi, params, {{{vendorExtensions.goStreamDecoder}}}, &terminator)
+{{/vendorExtensions.go.sseTerminators}}
+{{#vendorExtensions.go.sseUnterminated}}
+	return invokeSse(a.baseApi, params, {{{vendorExtensions.goStreamDecoder}}}, nil)
+{{/vendorExtensions.go.sseUnterminated}}
+{{/vendorExtensions.go.sseStreams}}
+{{#vendorExtensions.go.jsonLinesStreams}}
 	return invokeJsonLines(a.baseApi, params, {{{vendorExtensions.goStreamDecoder}}}, {{vendorExtensions.goRecordSeparated}})
-{{/vendorExtensions.decided.opStreamsJsonLines}}
+{{/vendorExtensions.go.jsonLinesStreams}}
 }
-{{/vendorExtensions.decided.opStreamOnly}}
-{{^vendorExtensions.decided.opStreamOnly}}
-func (a *{{classname}}) {{operationId}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) ({{{vendorExtensions.goReturns}}}error) {
-{{{vendorExtensions.goEmptyDecl}}}	result, err := a.{{operationId}}WithHTTPInfo(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions...)
+{{/vendorExtensions.go.streaming}}
+{{#vendorExtensions.go.unary}}
+func (a *{{operations.classname}}) {{operationId}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) ({{{vendorExtensions.goReturns}}}error) {
+{{#vendorExtensions.go.emptyValues}}
+	var empty {{{.}}}
+{{/vendorExtensions.go.emptyValues}}
+	result, err := a.{{operationId}}WithHTTPInfo(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions...)
 	if err != nil {
 		return {{{vendorExtensions.goErrReturn}}}err
 	}
-{{#vendorExtensions.decided.opReturns}}
+{{#vendorExtensions.go.returning}}
 	/* A body-returning operation that receives no decodable body must surface
 	 * a typed ApiException rather than hand back a silent nil / zero-value,
 	 * matching the throw-on-empty canonical of the other SDKs. */
@@ -256,39 +249,39 @@ func (a *{{classname}}) {{operationId}}(ctx context.Context, {{#vendorExtensions
 		return {{{vendorExtensions.goZero}}}, newEmptyBodyError("{{operationId}}", result.StatusCode, result.RawBody, result.Headers)
 	}
 	return {{{vendorExtensions.goDeref}}}result.Data, nil
-{{/vendorExtensions.decided.opReturns}}
-{{^vendorExtensions.decided.opReturns}}
+{{/vendorExtensions.go.returning}}
+{{#vendorExtensions.go.returningNothing}}
 	_ = result
 	return nil
-{{/vendorExtensions.decided.opReturns}}
+{{/vendorExtensions.go.returningNothing}}
 }
 
 // {{operationId}}WithHTTPInfo performs the {{operationId}} operation and returns the full API result.
-{{#vendorExtensions.decided.opDeprecated}}
+{{#vendorExtensions.go.deprecations}}
 //
 // Deprecated: This operation is deprecated.
-{{/vendorExtensions.decided.opDeprecated}}
-{{#vendorExtensions.decided.pagingUrlPaged}}
-func (a *{{classname}}) {{operationId}}WithHTTPInfo(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (*ApiResult[{{{vendorExtensions.goResultType}}}], error) {
+{{/vendorExtensions.go.deprecations}}
+{{#vendorExtensions.go.urlPaged}}
+func (a *{{operations.classname}}) {{operationId}}WithHTTPInfo(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (*ApiResult[{{{vendorExtensions.goResultType}}}], error) {
 	return a.fetch{{operationId}}Page(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}, {{/vendorExtensions.decided.opSignatureArgs}}nil, callOptions...)
 }
 
 /* fetch{{operationId}}Page sends one page of the list: the first when pageURL is nil,
  * else the URL the Link header of the page before it named. */
-func (a *{{classname}}) fetch{{operationId}}Page(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}pageURL *string, callOptions ...RequestOption) (_ *ApiResult[{{{vendorExtensions.goResultType}}}], callErr error) {
-{{/vendorExtensions.decided.pagingUrlPaged}}
-{{^vendorExtensions.decided.pagingUrlPaged}}
-func (a *{{classname}}) {{operationId}}WithHTTPInfo(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (_ *ApiResult[{{{vendorExtensions.goResultType}}}], callErr error) {
-{{/vendorExtensions.decided.pagingUrlPaged}}
+func (a *{{operations.classname}}) fetch{{operationId}}Page(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}pageURL *string, callOptions ...RequestOption) (_ *ApiResult[{{{vendorExtensions.goResultType}}}], callErr error) {
+{{/vendorExtensions.go.urlPaged}}
+{{#vendorExtensions.go.directlySent}}
+func (a *{{operations.classname}}) {{operationId}}WithHTTPInfo(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (_ *ApiResult[{{{vendorExtensions.goResultType}}}], callErr error) {
+{{/vendorExtensions.go.directlySent}}
 {{>api/operation_prelude}}
-{{#vendorExtensions.decided.pagingUrlPaged}}
+{{#vendorExtensions.go.urlPaged}}
 	if pageURL != nil {
 		path = *pageURL
 		queryParams = make(map[string]any)
 		/* The URL a Link header or a body named already holds the whole query. */
 		settings.rawQuery = ""
 	}
-{{/vendorExtensions.decided.pagingUrlPaged}}
+{{/vendorExtensions.go.urlPaged}}
 	{{{vendorExtensions.goInvoke}}}invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
@@ -301,30 +294,33 @@ func (a *{{classname}}) {{operationId}}WithHTTPInfo(ctx context.Context, {{#vend
 		queryParams:  queryParams,
 		headerParams: headerParams,
 		body:         requestBody,
-		accepts:      []string{ {{#produces}}"{{mediaType}}"{{^-last}}, {{/-last}}{{/produces}} },
+		accepts:      []string{ {{#vendorExtensions.go.accepts}}"{{mediaType}}"{{separator}}{{/vendorExtensions.go.accepts}} },
 		contentType:  {{{vendorExtensions.goContentType}}},
-		returnType:   "{{#vendorExtensions.decided.opReturns}}{{{.}}}{{/vendorExtensions.decided.opReturns}}",
+		returnType:   "{{#vendorExtensions.go.returning}}{{{.}}}{{/vendorExtensions.go.returning}}",
 		{{! An operation declared `security: []` has no auth
 		    methods. It must pass the noAuth sentinel (not nil) so base_api applies
 		    NO authentication instead of falling back to the client-level
 		    authenticator and leaking its credential. A secured op passes the
 		    per-call override (or nil for no-override), unchanged. }}
-{{{vendorExtensions.goRawBody}}}		auth:         {{vendorExtensions.goAuth}},
-		schemes:      []string{ {{#authMethods}}"{{{name}}}"{{^-last}}, {{/-last}}{{/authMethods}} },
-		schemeGroups: [][]string{ {{#vendorExtensions.decided.opSecurityAlternatives}}{ {{#schemeIds}}"{{{schemeId}}}"{{^-last}}, {{/-last}}{{/schemeIds}} }, {{/vendorExtensions.decided.opSecurityAlternatives}} },
-{{#vendorExtensions.decided.opHasErrorSchemaResponses}}
+{{#vendorExtensions.go.rawBodies}}
+		rawBody:      true,
+{{/vendorExtensions.go.rawBodies}}
+		auth:         {{vendorExtensions.goAuth}},
+		schemes:      []string{ {{#vendorExtensions.go.schemes}}"{{{name}}}"{{separator}}{{/vendorExtensions.go.schemes}} },
+		schemeGroups: [][]string{ {{#vendorExtensions.go.schemeGroups}}{ {{#schemeIds}}"{{{schemeId}}}"{{separator}}{{/schemeIds}} }, {{/vendorExtensions.go.schemeGroups}} },
+{{#vendorExtensions.go.errorFactories}}
 		errorFactories: map[string]errorFactory{
 {{#vendorExtensions.decided.opErrorSchemaResponses}}
 			"{{{status}}}": New{{{schemaClassName}}}FromResponse,
 {{/vendorExtensions.decided.opErrorSchemaResponses}}
 		},
-{{/vendorExtensions.decided.opHasErrorSchemaResponses}}
+{{/vendorExtensions.go.errorFactories}}
 	})
 	if err != nil {
 		return nil, err
 	}
 
-{{#vendorExtensions.decided.opStreamsBinary}}
+{{#vendorExtensions.go.binaryStreams}}
 	/* The success response is binary: the body is handed over unread, as a
 	 * ByteStream the caller reads and closes, never buffered here. */
 	data := NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body)
@@ -334,19 +330,17 @@ func (a *{{classname}}) {{operationId}}WithHTTPInfo(ctx context.Context, {{#vend
 		RawBody:    "",
 		Headers:    data.Headers(),
 	}, nil
-{{/vendorExtensions.decided.opStreamsBinary}}
-{{^vendorExtensions.decided.opStreamsBinary}}
-{{#vendorExtensions.decided.opReturns}}
+{{/vendorExtensions.go.binaryStreams}}
+{{#vendorExtensions.go.decodedResults}}
 	var data {{{.}}}
-{{#vendorExtensions.decided.opHasMultiple2xx}}
+{{#vendorExtensions.go.successUnions}}
 	/* The operation declares several success responses with different schemas:
 	 * the body is decoded as the schema of the status the server answered with,
 	 * never guessed from its shape, and wrapped in the union. A success status
 	 * the spec does not declare falls back to the union's own decode. */
 	decodeSuccess := func(status int, body []byte, target *{{{returnType}}}) error {
 		switch status {
-{{#vendorExtensions.decided.opSuccessResponses}}
-{{^isRange}}
+{{#vendorExtensions.go.exactSuccesses}}
 		case {{statusCode}}:
 			var variant {{{returnType}}}
 			if err := deserialize(body, &variant); err != nil {
@@ -354,11 +348,9 @@ func (a *{{classname}}) {{operationId}}WithHTTPInfo(ctx context.Context, {{#vend
 			}
 			*target = New{{{vendorExtensions.op.successUnionType}}}From{{variantName}}(variant)
 			return nil
-{{/isRange}}
-{{/vendorExtensions.decided.opSuccessResponses}}
+{{/vendorExtensions.go.exactSuccesses}}
 		}
-{{#vendorExtensions.decided.opSuccessResponses}}
-{{#isRange}}
+{{#vendorExtensions.go.rangeSuccesses}}
 		if status >= 200 && status < 300 {
 			var variant {{{returnType}}}
 			if err := deserialize(body, &variant); err != nil {
@@ -367,11 +359,10 @@ func (a *{{classname}}) {{operationId}}WithHTTPInfo(ctx context.Context, {{#vend
 			*target = New{{{vendorExtensions.op.successUnionType}}}From{{variantName}}(variant)
 			return nil
 		}
-{{/isRange}}
-{{/vendorExtensions.decided.opSuccessResponses}}
+{{/vendorExtensions.go.rangeSuccesses}}
 		return deserialize(body, target)
 	}
-{{/vendorExtensions.decided.opHasMultiple2xx}}
+{{/vendorExtensions.go.successUnions}}
 	/* dataPtr stays nil when the response carried no body, so the convenience
 	 * method can distinguish "no content" from a zero-valued struct and raise
 	 * the typed empty-body ApiException (convenience-empty-body-handling). */
@@ -425,7 +416,7 @@ func (a *{{classname}}) {{operationId}}WithHTTPInfo(ctx context.Context, {{#vend
 		} else {
 			/* Any other non-JSON Content-Type on a non-binary return type is a
 			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for {{classname}}.{{operationId}}: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "{{httpMethod}}", path)
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for {{operations.classname}}.{{operationId}}: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "{{httpMethod}}", path)
 		}
 		dataPtr = &data
 	}
@@ -436,20 +427,18 @@ func (a *{{classname}}) {{operationId}}WithHTTPInfo(ctx context.Context, {{#vend
 		RawBody:    response.Body,
 		Headers:    response.Headers,
 	}, nil
-{{/vendorExtensions.decided.opReturns}}
-{{^vendorExtensions.decided.opReturns}}
+{{/vendorExtensions.go.decodedResults}}
+{{#vendorExtensions.go.emptyResults}}
 	return &ApiResult[any]{
 		StatusCode: response.StatusCode,
 		Data:       nil,
 		RawBody:    response.Body,
 		Headers:    response.Headers,
 	}, nil
-{{/vendorExtensions.decided.opReturns}}
-{{/vendorExtensions.decided.opStreamsBinary}}
+{{/vendorExtensions.go.emptyResults}}
 }
-{{#vendorExtensions.decided.opHasPagesMethod}}
+{{#vendorExtensions.go.pagesMethods}}
 {{>api/operation_pages}}
-{{/vendorExtensions.decided.opHasPagesMethod}}
-{{/vendorExtensions.decided.opStreamOnly}}
-{{/operation}}
-{{/operations}}
+{{/vendorExtensions.go.pagesMethods}}
+{{/vendorExtensions.go.unary}}
+{{/operations.operation}}

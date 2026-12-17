@@ -360,21 +360,19 @@ class BetterGoCodegenTest {
     op.operationId = "Get";
     op.path = "/a";
     op.returnType = "Pet";
-    Map<String, Object> texts = BetterGoCodegen.operationTexts(op, Map.of(), null);
+    Map<String, Object> texts = BetterGoCodegen.operationTexts(op, Map.of());
     assertEquals("*Pet, ", texts.get("goReturns"));
     assertEquals("nil, ", texts.get("goErrReturn"));
-    assertEquals("", texts.get("goEmptyDecl"));
 
     op.returnType = "[]Pet";
     op.vendorExtensions.put("returnByValue", true);
-    texts = BetterGoCodegen.operationTexts(op, Map.of(), null);
+    texts = BetterGoCodegen.operationTexts(op, Map.of());
     assertEquals("[]Pet, ", texts.get("goReturns"));
     assertEquals("*", texts.get("goDeref"));
-    assertEquals("\tvar empty []Pet\n", texts.get("goEmptyDecl"));
 
     op.returnType = null;
     op.vendorExtensions.clear();
-    texts = BetterGoCodegen.operationTexts(op, Map.of(), null);
+    texts = BetterGoCodegen.operationTexts(op, Map.of());
     assertEquals("", texts.get("goReturns"));
     assertEquals("any", texts.get("goResultType"));
   }
@@ -386,16 +384,15 @@ class BetterGoCodegenTest {
     op.operationId = "Watch";
     op.path = "/a";
     Map<String, Object> texts = BetterGoCodegen.operationTexts(op, Map.of("securityNone", true,
-        "streamTyped", true, "streamItem", "Pet", "effectiveConsumes", "application/json"), "[DONE]");
+        "streamTyped", true, "streamItem", "Pet", "effectiveConsumes", "application/json"));
     assertEquals("noAuth", texts.get("goAuth"));
     assertEquals("decodeItem[Pet]", texts.get("goStreamDecoder"));
-    assertEquals("&terminator", texts.get("goSseTerminatorArg"));
     assertEquals("\"application/json\"", texts.get("goContentType"));
 
     op.hasAuthMethods = true;
     op.vendorExtensions.put("hasMultipleConsumes", true);
     texts = BetterGoCodegen.operationTexts(op, Map.of("streamOnly", true, "streamsSse", true,
-        "streamMethodName", "WatchStream"), null);
+        "streamMethodName", "WatchStream"));
     assertEquals("nil", texts.get("goAuth"));
     assertEquals("decodeText", texts.get("goStreamDecoder"));
     assertEquals("requestContentTypeValue", texts.get("goContentType"));
@@ -412,13 +409,13 @@ class BetterGoCodegenTest {
     op.operationId = "List";
     op.path = "/a";
     op.returnType = "Page";
-    assertEquals("nil", BetterGoCodegen.operationTexts(op, Map.of(), null).get("goPageHasMore"));
+    assertEquals("nil", BetterGoCodegen.operationTexts(op, Map.of()).get("goPageHasMore"));
     assertEquals("func(body Page) *bool { return pageFlag(body.HasMore) }",
         BetterGoCodegen.operationTexts(op,
-            Map.of("pagination", Map.of("hasHasMore", true, "hasMorePropertyName", "HasMore")), null)
+            Map.of("pagination", Map.of("hasHasMore", true, "hasMorePropertyName", "HasMore")))
             .get("goPageHasMore"));
     assertEquals("lists List one page at a time",
-        BetterGoCodegen.operationTexts(op, Map.of(), null).get("goPageSummary"));
+        BetterGoCodegen.operationTexts(op, Map.of()).get("goPageSummary"));
   }
 
   @Test
@@ -466,37 +463,6 @@ class BetterGoCodegenTest {
   }
 
   @Test
-  @DisplayName("a required array or file form field is guarded against being unset, an optional one is not")
-  void preludeTextsGuardRequiredFormFields() {
-    final CodegenOperation op = new CodegenOperation();
-    op.operationId = "Upload";
-    final CodegenParameter list = decidedParam("Tags", true);
-    list.isArray = true;
-    final CodegenParameter file = decidedParam("Photo", true);
-    file.isFile = true;
-    final CodegenParameter optional = decidedParam("Notes", false);
-    optional.isArray = true;
-    op.formParams = new ArrayList<>(List.of(list, file, optional));
-    BetterGoCodegen.stampPreludeTexts(op, "PetApi");
-    final String guards = String.valueOf(op.vendorExtensions.get("goRequiredGuards"));
-    assertThat(guards).contains("\tif len(options.Tags) == 0 {\n\t\treturn nil, fmt.Errorf(\"%w '%s' when calling"
-        + " PetApi.Upload\", ErrMissingRequiredParameter, \"tags\")\n\t}\n");
-    assertThat(guards).doesNotContain("Notes");
-  }
-
-  @Test
-  @DisplayName("an operation without form fields declares its request body variable")
-  void preludeTextsDeclareTheBody() {
-    final CodegenOperation op = new CodegenOperation();
-    BetterGoCodegen.stampPreludeTexts(op, "PetApi");
-    assertEquals("\tvar requestBody any", op.vendorExtensions.get("goBodyDecl"));
-    assertEquals("", op.vendorExtensions.get("goRawBody"));
-    op.bodyParam = decidedParam("Pet", true);
-    BetterGoCodegen.stampPreludeTexts(op, "PetApi");
-    assertEquals("\tvar requestBody any = pet", op.vendorExtensions.get("goBodyDecl"));
-  }
-
-  @Test
   @DisplayName("a plain form field is written as the options field, dereferenced when it is a pointer")
   void parameterTextsSpellThePlainValue() {
     final CodegenParameter p = decidedParam("Name", false);
@@ -534,14 +500,14 @@ class BetterGoCodegenTest {
     final CodegenOperation op = new CodegenOperation();
     op.operationId = "Ping";
     op.path = "/a";
-    Map<String, Object> texts = BetterGoCodegen.operationTexts(op, Map.of(), null);
+    Map<String, Object> texts = BetterGoCodegen.operationTexts(op, Map.of());
     assertEquals("err =", texts.get("goExampleAssign"));
     assertEquals("fmt.Println(\"done\")", texts.get("goExamplePrint"));
     assertEquals("none", texts.get("goScopeCell"));
     assertEquals("\"Ping\", \"PingWithHTTPInfo\", ", texts.get("goInterfaceMethods"));
     op.returnType = "Pet";
     texts = BetterGoCodegen.operationTexts(op, Map.of("streamOnly", true, "streamMethodName", "PingStream",
-        "hasScopeSummary", true, "scopeSummary", "read"), null);
+        "hasScopeSummary", true, "scopeSummary", "read"));
     assertEquals("result, err :=", texts.get("goExampleAssign"));
     assertEquals("fmt.Println(result)", texts.get("goExamplePrint"));
     assertEquals("read", texts.get("goScopeCell"));

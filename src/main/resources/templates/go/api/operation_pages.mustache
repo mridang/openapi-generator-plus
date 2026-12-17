@@ -5,42 +5,42 @@
 // range over its items or pages, and each next page is requested only when you
 // ask for more. Every page is an ordinary call of {{operationId}}WithHTTPInfo, with
 // the same options on each page.
-{{#vendorExtensions.decided.pagingToken}}
+{{#vendorExtensions.go.tokenPaging}}
 // The value of the {{vendorExtensions.op.pagination.goCursorField}} option is where the list starts, and the page after
 // each one is requested with the {{vendorExtensions.op.pagination.responsePropertyName}} it returned.
-{{/vendorExtensions.decided.pagingToken}}
-{{#vendorExtensions.decided.pagingId}}
+{{/vendorExtensions.go.tokenPaging}}
+{{#vendorExtensions.go.idPaging}}
 // The value of the {{vendorExtensions.op.pagination.goCursorField}} option is where the list starts, and the page after
 // each one is requested with the {{vendorExtensions.op.pagination.responsePropertyName}} it returned. The list ends when has_more is false.
-{{/vendorExtensions.decided.pagingId}}
-{{#vendorExtensions.decided.pagingOffset}}
+{{/vendorExtensions.go.idPaging}}
+{{#vendorExtensions.go.offsetPaging}}
 // The value of the {{vendorExtensions.op.pagination.goCursorField}} option is the offset where the list starts, and each next page
 // is requested with the offset past the items the page before it returned. The list ends on an empty page or when has_more is false.
-{{/vendorExtensions.decided.pagingOffset}}
-{{#vendorExtensions.decided.pagingPage}}
+{{/vendorExtensions.go.offsetPaging}}
+{{#vendorExtensions.go.pagePaging}}
 // The value of the {{vendorExtensions.op.pagination.goCursorField}} option is the page number where the list starts (none sends
 // the server's first page), and each next page is requested with the page after the one before it. The list ends on an empty page
 // or when has_more is false.
-{{/vendorExtensions.decided.pagingPage}}
-{{#vendorExtensions.decided.pagingLink}}
+{{/vendorExtensions.go.pagePaging}}
+{{#vendorExtensions.go.linkPaging}}
 // The page after each one is the rel="next" link of its Link header, followed
 // only within the origin of the client.
-{{/vendorExtensions.decided.pagingLink}}
-{{#vendorExtensions.decided.pagingBody}}
+{{/vendorExtensions.go.linkPaging}}
+{{#vendorExtensions.go.bodyPaging}}
 // The page after each one is the next URL in the body of its response, followed
 // only within the origin of the client.
-{{/vendorExtensions.decided.pagingBody}}
+{{/vendorExtensions.go.bodyPaging}}
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the page request in flight.
 {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.pageDoc}}}{{/vendorExtensions.decided.opSignatureArgs}}// param callOptions: Per-call options, applied to every page request.
 //
 // {{httpMethod}} {{{path}}}
-{{#vendorExtensions.decided.opDeprecated}}
+{{#vendorExtensions.go.deprecations}}
 //
 // Deprecated: This operation is deprecated.
-{{/vendorExtensions.decided.opDeprecated}}
-func (a *{{classname}}) {{vendorExtensions.op.pagesMethodName}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) {{{vendorExtensions.op.pagination.paginatorType}}} {
-{{#vendorExtensions.decided.pagingToken}}
+{{/vendorExtensions.go.deprecations}}
+func (a *{{operations.classname}}) {{vendorExtensions.op.pagesMethodName}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) {{{vendorExtensions.op.pagination.paginatorType}}} {
+{{#vendorExtensions.go.tokenPaging}}
 {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.pageBase}}}{{/vendorExtensions.decided.opSignatureArgs}}	return newCursorPaginator(base.{{vendorExtensions.op.pagination.goCursorField}}, "{{{vendorExtensions.goUrlTemplateLiteral}}}",
 		func(cursor *{{{vendorExtensions.op.pagination.cursorType}}}) (*ApiResult[{{{returnType}}}], error) {
 			page := base
@@ -53,8 +53,8 @@ func (a *{{classname}}) {{vendorExtensions.op.pagesMethodName}}(ctx context.Cont
 		func(_ *{{{vendorExtensions.op.pagination.cursorType}}}, body {{{returnType}}}) *{{{vendorExtensions.op.pagination.cursorType}}} {
 			return pageCursor[{{{vendorExtensions.op.pagination.cursorType}}}](body.{{vendorExtensions.op.pagination.responsePropertyName}})
 		})
-{{/vendorExtensions.decided.pagingToken}}
-{{#vendorExtensions.decided.pagingId}}
+{{/vendorExtensions.go.tokenPaging}}
+{{#vendorExtensions.go.idPaging}}
 {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.pageBase}}}{{/vendorExtensions.decided.opSignatureArgs}}	return newCursorPaginator(base.{{vendorExtensions.op.pagination.goCursorField}}, "{{{vendorExtensions.goUrlTemplateLiteral}}}",
 		func(cursor *{{{vendorExtensions.op.pagination.cursorType}}}) (*ApiResult[{{{returnType}}}], error) {
 			page := base
@@ -70,8 +70,8 @@ func (a *{{classname}}) {{vendorExtensions.op.pagesMethodName}}(ctx context.Cont
 			}
 			return pageCursor[{{{vendorExtensions.op.pagination.cursorType}}}](body.{{vendorExtensions.op.pagination.responsePropertyName}})
 		})
-{{/vendorExtensions.decided.pagingId}}
-{{#vendorExtensions.decided.pagingOffset}}
+{{/vendorExtensions.go.idPaging}}
+{{#vendorExtensions.go.offsetPaging}}
 {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.pageBase}}}{{/vendorExtensions.decided.opSignatureArgs}}	return newOffsetPaginator(base.{{vendorExtensions.op.pagination.goCursorField}}, "{{{vendorExtensions.goUrlTemplateLiteral}}}",
 		func(cursor *{{{vendorExtensions.op.pagination.cursorType}}}) (*ApiResult[{{{returnType}}}], error) {
 			page := base
@@ -82,8 +82,8 @@ func (a *{{classname}}) {{vendorExtensions.op.pagesMethodName}}(ctx context.Cont
 			return pageItems[{{{vendorExtensions.op.pagination.itemType}}}](body.{{vendorExtensions.op.pagination.itemsPropertyName}})
 		},
 		{{{vendorExtensions.goPageHasMore}}})
-{{/vendorExtensions.decided.pagingOffset}}
-{{#vendorExtensions.decided.pagingPage}}
+{{/vendorExtensions.go.offsetPaging}}
+{{#vendorExtensions.go.pagePaging}}
 {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.pageBase}}}{{/vendorExtensions.decided.opSignatureArgs}}	return newPagePaginator(base.{{vendorExtensions.op.pagination.goCursorField}}, "{{{vendorExtensions.goUrlTemplateLiteral}}}",
 		func(cursor *{{{vendorExtensions.op.pagination.cursorType}}}) (*ApiResult[{{{returnType}}}], error) {
 			page := base
@@ -94,22 +94,22 @@ func (a *{{classname}}) {{vendorExtensions.op.pagesMethodName}}(ctx context.Cont
 			return pageItems[{{{vendorExtensions.op.pagination.itemType}}}](body.{{vendorExtensions.op.pagination.itemsPropertyName}})
 		},
 		{{{vendorExtensions.goPageHasMore}}})
-{{/vendorExtensions.decided.pagingPage}}
-{{#vendorExtensions.decided.pagingLink}}
+{{/vendorExtensions.go.pagePaging}}
+{{#vendorExtensions.go.linkPaging}}
 	return newLinkPaginator(a.config.BaseURL(), "{{{vendorExtensions.goUrlTemplateLiteral}}}",
 		func(pageURL *string) (*ApiResult[{{{returnType}}}], error) {
 			return a.fetch{{operationId}}Page(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}, {{/vendorExtensions.decided.opSignatureArgs}}pageURL, callOptions...)
 		},
-{{#vendorExtensions.decided.pagingItemsFromBody}}
+{{#vendorExtensions.go.itemsFromBody}}
 		func(body {{{returnType}}}) []{{{vendorExtensions.op.pagination.itemType}}} { return body })
-{{/vendorExtensions.decided.pagingItemsFromBody}}
-{{^vendorExtensions.decided.pagingItemsFromBody}}
+{{/vendorExtensions.go.itemsFromBody}}
+{{#vendorExtensions.go.itemsFromProperty}}
 		func(body {{{returnType}}}) []{{{vendorExtensions.op.pagination.itemType}}} {
 			return pageItems[{{{vendorExtensions.op.pagination.itemType}}}](body.{{vendorExtensions.op.pagination.itemsPropertyName}})
 		})
-{{/vendorExtensions.decided.pagingItemsFromBody}}
-{{/vendorExtensions.decided.pagingLink}}
-{{#vendorExtensions.decided.pagingBody}}
+{{/vendorExtensions.go.itemsFromProperty}}
+{{/vendorExtensions.go.linkPaging}}
+{{#vendorExtensions.go.bodyPaging}}
 	return newNextURLPaginator(a.config.BaseURL(), "{{{vendorExtensions.goUrlTemplateLiteral}}}",
 		func(pageURL *string) (*ApiResult[{{{returnType}}}], error) {
 			return a.fetch{{operationId}}Page(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}, {{/vendorExtensions.decided.opSignatureArgs}}pageURL, callOptions...)
@@ -123,5 +123,5 @@ func (a *{{classname}}) {{vendorExtensions.op.pagesMethodName}}(ctx context.Cont
 			}
 			return pageNextURL(result.Data.{{vendorExtensions.op.pagination.nextUrlPropertyName}})
 		})
-{{/vendorExtensions.decided.pagingBody}}
+{{/vendorExtensions.go.bodyPaging}}
 }
