@@ -1,32 +1,32 @@
 {{>api_info}}
 
 {{#models}}
-{{#model}}
-{{#vendorExtensions.decided.enumeration}}
+{{#csModel}}
+{{#vendorExtensions.cs.enumerations}}
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace {{packageName}}.Models;
 
-{{#description}}
+{{#vendorExtensions.cs.descriptionTexts}}
 /// <summary>
-/// {{#lambda.escapeXml}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.escapeXml}}
+/// {{{open}}}{{{first}}}{{{close}}}
 /// </summary>
-{{/description}}
-{{#vendorExtensions.decided}}{{#integerEnum}}{{>integer_enum}}{{/integerEnum}}{{^integerEnum}}
+{{/vendorExtensions.cs.descriptionTexts}}
+{{#vendorExtensions.cs.integerEnums}}{{>integer_enum}}{{/vendorExtensions.cs.integerEnums}}{{#vendorExtensions.cs.textEnums}}
 [JsonConverter(typeof({{classname}}Converter))]
 public enum {{classname}}
 {
     {{#members}}
-    {{#doc}}
+    {{#docTexts}}
     /// <summary>
-    /// {{#lambda.escapeXml}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.escapeXml}}
+    /// {{{open}}}{{{first}}}{{{close}}}
     /// </summary>
-    {{/doc}}
+    {{/docTexts}}
     {{name}},
-{{^-last}}
+{{#separators}}
 
-{{/-last}}
+{{/separators}}
     {{/members}}
 }
 
@@ -62,37 +62,29 @@ internal sealed class {{classname}}Converter : JsonConverter<{{classname}}>
         }, options);
     }
 }
-{{/integerEnum}}{{/vendorExtensions.decided}}
-{{/vendorExtensions.decided.enumeration}}
-{{#vendorExtensions.decided.exclusiveUnion}}
+{{/vendorExtensions.cs.textEnums}}
+{{/vendorExtensions.cs.enumerations}}
+{{#vendorExtensions.cs.exclusiveUnions}}
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace {{packageName}}.Models;
 
-{{#vendorExtensions.decided.notedDeprecated}}
-{{#description}}
+{{#vendorExtensions.cs.descriptionTexts}}
 /// <summary>
-/// {{#lambda.escapeXml}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.escapeXml}}
+/// {{{open}}}{{{first}}}{{{close}}}
 /// </summary>
-{{/description}}
+{{/vendorExtensions.cs.descriptionTexts}}
+{{#vendorExtensions.cs.deprecations}}
 /// <remarks>Deprecated.</remarks>
-{{#externalDocumentation}}
-/// <seealso href="{{url}}">{{#lambda.escapeXml}}{{{description}}}{{/lambda.escapeXml}}</seealso>
-{{/externalDocumentation}}
+{{/vendorExtensions.cs.deprecations}}
+{{#vendorExtensions.cs.externalLinks}}
+/// <seealso href="{{url}}">{{#linkTexts}}{{{open}}}{{{first}}}{{{close}}}{{/linkTexts}}</seealso>
+{{/vendorExtensions.cs.externalLinks}}
+{{#vendorExtensions.cs.deprecations}}
 [Obsolete("This schema is deprecated.")]
-{{/vendorExtensions.decided.notedDeprecated}}
-{{^vendorExtensions.decided.notedDeprecated}}
-{{#description}}
-/// <summary>
-/// {{#lambda.escapeXml}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.escapeXml}}
-/// </summary>
-{{/description}}
-{{#externalDocumentation}}
-/// <seealso href="{{url}}">{{#lambda.escapeXml}}{{{description}}}{{/lambda.escapeXml}}</seealso>
-{{/externalDocumentation}}
-{{/vendorExtensions.decided.notedDeprecated}}
-{{#vendorExtensions.decided.discriminator}}
+{{/vendorExtensions.cs.deprecations}}
+{{#vendorExtensions.cs.discriminated}}
 [JsonConverter(typeof({{classname}}Converter))]
 public abstract record {{classname}}
 {
@@ -102,7 +94,7 @@ public abstract record {{classname}}
         {
             using JsonDocument doc = JsonDocument.ParseValue(ref reader);
             string raw = doc.RootElement.GetRawText();
-            {{#vendorExtensions.discriminatorDefault}}
+            {{#vendorExtensions.cs.discriminatorDefaults}}
             /* defaultMapping (D187): a missing or unlisted value is the default variant. */
             string? found = doc.RootElement.ValueKind == JsonValueKind.Object
                 && doc.RootElement.TryGetProperty("{{vendorExtensions.decided.discriminator}}", out JsonElement probe)
@@ -118,7 +110,7 @@ public abstract record {{classname}}
             {
                 return JsonSerializer.Deserialize<{{vendorExtensions.discriminatorDefault}}>(raw, options);
             }
-            {{/vendorExtensions.discriminatorDefault}}
+            {{/vendorExtensions.cs.discriminatorDefaults}}
             if (doc.RootElement.TryGetProperty("{{vendorExtensions.decided.discriminator}}", out JsonElement disc))
             {
                 if (disc.ValueKind == JsonValueKind.Null)
@@ -134,11 +126,9 @@ public abstract record {{classname}}
                 string? discValue = disc.GetString();
                 return discValue switch
                 {
-                    {{#vendorExtensions.decided.variants}}
-                    {{#derived}}
+                    {{#vendorExtensions.cs.derivedVariants}}
                     "{{discriminatorValue}}" => JsonSerializer.Deserialize<{{{typeText}}}>(raw, options),
-                    {{/derived}}
-                    {{/vendorExtensions.decided.variants}}
+                    {{/vendorExtensions.cs.derivedVariants}}
                     _ => throw new JsonException(
                         $"Unknown discriminator value for {{classname}}: '{discValue}'")
                 };
@@ -152,16 +142,16 @@ public abstract record {{classname}}
         }
     }
 }
-{{/vendorExtensions.decided.discriminator}}
-{{^vendorExtensions.decided.discriminator}}
+{{/vendorExtensions.cs.discriminated}}
+{{#vendorExtensions.cs.undiscriminated}}
 [JsonConverter(typeof({{classname}}Converter))]
 public class {{classname}}(object value) : IEquatable<{{classname}}>, global::{{packageName}}.IOneOfWrapper
 {
     /// <summary>The wrapped variant. The wrapper is immutable: to change it, build another one.</summary>
     public object? ActualInstance { get; } = value;
-{{#vendorExtensions.decided.variants}}
+{{#vendorExtensions.cs.variantRows}}
 
-    /// <summary>Wraps a <c>{{#lambda.escapeXml}}{{{typeText}}}{{/lambda.escapeXml}}</c> value as this union.</summary>
+    /// <summary>Wraps a <c>{{#typeTexts}}{{{open}}}{{{first}}}{{{close}}}{{/typeTexts}}</c> value as this union.</summary>
     /// <param name="value">The variant value.</param>
     /// <returns>A union holding <paramref name="value"/>.</returns>
     public static {{classname}} From{{name}}({{{typeText}}} value)
@@ -169,20 +159,20 @@ public class {{classname}}(object value) : IEquatable<{{classname}}>, global::{{
         return new {{classname}}(value);
     }
 
-    /// <summary>Whether the wrapped variant is a <c>{{#lambda.escapeXml}}{{{typeText}}}{{/lambda.escapeXml}}</c>.</summary>
+    /// <summary>Whether the wrapped variant is a <c>{{#typeTexts}}{{{open}}}{{{first}}}{{{close}}}{{/typeTexts}}</c>.</summary>
     /// <returns>True when it is.</returns>
     public bool Is{{name}}()
     {
         return ActualInstance is {{{patternText}}};
     }
 
-    /// <summary>The wrapped variant as a <c>{{#lambda.escapeXml}}{{{typeText}}}{{/lambda.escapeXml}}</c>.</summary>
+    /// <summary>The wrapped variant as a <c>{{#typeTexts}}{{{open}}}{{{first}}}{{{close}}}{{/typeTexts}}</c>.</summary>
     /// <returns>The variant, or null when another variant is wrapped.</returns>
     public {{{typeText}}}? As{{name}}()
     {
         return ActualInstance is {{{patternText}}} variant ? variant : null;
     }
-{{/vendorExtensions.decided.variants}}
+{{/vendorExtensions.cs.variantRows}}
 
     bool global::{{packageName}}.IOneOfWrapper.HoldsVariant =>
         false
@@ -241,36 +231,28 @@ public class {{classname}}(object value) : IEquatable<{{classname}}>, global::{{
         }
     }
 }
-{{/vendorExtensions.decided.discriminator}}
-{{/vendorExtensions.decided.exclusiveUnion}}
-{{#vendorExtensions.decided.inclusiveUnion}}
+{{/vendorExtensions.cs.undiscriminated}}
+{{/vendorExtensions.cs.exclusiveUnions}}
+{{#vendorExtensions.cs.inclusiveUnions}}
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace {{packageName}}.Models;
 
-{{#vendorExtensions.decided.notedDeprecated}}
-{{#description}}
+{{#vendorExtensions.cs.descriptionTexts}}
 /// <summary>
-/// {{#lambda.escapeXml}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.escapeXml}}
+/// {{{open}}}{{{first}}}{{{close}}}
 /// </summary>
-{{/description}}
+{{/vendorExtensions.cs.descriptionTexts}}
+{{#vendorExtensions.cs.deprecations}}
 /// <remarks>Deprecated.</remarks>
-{{#externalDocumentation}}
-/// <seealso href="{{url}}">{{#lambda.escapeXml}}{{{description}}}{{/lambda.escapeXml}}</seealso>
-{{/externalDocumentation}}
+{{/vendorExtensions.cs.deprecations}}
+{{#vendorExtensions.cs.externalLinks}}
+/// <seealso href="{{url}}">{{#linkTexts}}{{{open}}}{{{first}}}{{{close}}}{{/linkTexts}}</seealso>
+{{/vendorExtensions.cs.externalLinks}}
+{{#vendorExtensions.cs.deprecations}}
 [Obsolete("This schema is deprecated.")]
-{{/vendorExtensions.decided.notedDeprecated}}
-{{^vendorExtensions.decided.notedDeprecated}}
-{{#description}}
-/// <summary>
-/// {{#lambda.escapeXml}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.escapeXml}}
-/// </summary>
-{{/description}}
-{{#externalDocumentation}}
-/// <seealso href="{{url}}">{{#lambda.escapeXml}}{{{description}}}{{/lambda.escapeXml}}</seealso>
-{{/externalDocumentation}}
-{{/vendorExtensions.decided.notedDeprecated}}
+{{/vendorExtensions.cs.deprecations}}
 [JsonConverter(typeof({{classname}}Converter))]
 public record {{classname}}
 {
@@ -326,22 +308,22 @@ public record {{classname}}
     {
         MatchedInstances = matchedInstances;
     }
-{{#vendorExtensions.decided.variants}}
+{{#vendorExtensions.cs.variantRows}}
 
-    /// <summary>Whether a retained variant is a <c>{{#lambda.escapeXml}}{{{typeText}}}{{/lambda.escapeXml}}</c>.</summary>
+    /// <summary>Whether a retained variant is a <c>{{#typeTexts}}{{{open}}}{{{first}}}{{{close}}}{{/typeTexts}}</c>.</summary>
     /// <returns>True when one is.</returns>
     public bool Is{{name}}()
     {
         return MatchedInstances.Any(instance => instance is {{{patternText}}});
     }
 
-    /// <summary>The first retained variant that is a <c>{{#lambda.escapeXml}}{{{typeText}}}{{/lambda.escapeXml}}</c>.</summary>
+    /// <summary>The first retained variant that is a <c>{{#typeTexts}}{{{open}}}{{{first}}}{{{close}}}{{/typeTexts}}</c>.</summary>
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public {{{typeText}}}? As{{name}}()
     {
         return MatchedInstances.OfType<{{{typeText}}}>().FirstOrDefault();
     }
-{{/vendorExtensions.decided.variants}}
+{{/vendorExtensions.cs.variantRows}}
 
     private sealed class {{classname}}Converter : JsonConverter<{{classname}}>
     {
@@ -411,35 +393,35 @@ public record {{classname}}
         }
     }
 }
-{{/vendorExtensions.decided.inclusiveUnion}}
-{{#vendorExtensions.decided.object}}
+{{/vendorExtensions.cs.inclusiveUnions}}
+{{#vendorExtensions.cs.objects}}
 using System.Text.Json.Serialization;
 
 namespace {{packageName}}.Models;
 
-{{#description}}
+{{#vendorExtensions.cs.descriptionTexts}}
 /// <summary>
-/// {{#lambda.escapeXml}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.escapeXml}}
+/// {{{open}}}{{{first}}}{{{close}}}
 /// </summary>
-{{/description}}
-{{#vendorExtensions.decided.hasNotedRequired}}
-{{#vendorExtensions.decided.notedDeprecated}}
+{{/vendorExtensions.cs.descriptionTexts}}
+{{#vendorExtensions.cs.requiredRecords}}
+{{#vendorExtensions.cs.deprecations}}
 /// <remarks>Deprecated.</remarks>
 [Obsolete("This schema is deprecated.")]
-{{/vendorExtensions.decided.notedDeprecated}}
-{{#externalDocumentation}}
-/// <seealso href="{{url}}">{{#lambda.escapeXml}}{{{description}}}{{/lambda.escapeXml}}</seealso>
-{{/externalDocumentation}}
-{{#vendorExtensions.decided.closed}}
+{{/vendorExtensions.cs.deprecations}}
+{{#vendorExtensions.cs.externalLinks}}
+/// <seealso href="{{url}}">{{#linkTexts}}{{{open}}}{{{first}}}{{{close}}}{{/linkTexts}}</seealso>
+{{/vendorExtensions.cs.externalLinks}}
+{{#vendorExtensions.cs.closures}}
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
-{{/vendorExtensions.decided.closed}}
-{{#vendorExtensions.decided.discriminatedBase}}
+{{/vendorExtensions.cs.closures}}
+{{#vendorExtensions.cs.bases}}
 [JsonConverter(typeof({{classname}}Converter))]
-{{/vendorExtensions.decided.discriminatedBase}}
-public {{{vendorExtensions.cs.recordModifier}}}record {{classname}}{{{vendorExtensions.cs.recordBases}}}
+{{/vendorExtensions.cs.bases}}
+public {{#vendorExtensions.cs.bases}}abstract {{/vendorExtensions.cs.bases}}record {{classname}}{{#vendorExtensions.cs.parents}} : {{{.}}}{{/vendorExtensions.cs.parents}}{{#vendorExtensions.cs.decodeHooks}}{{{.}}}global::System.Text.Json.Serialization.IJsonOnDeserialized{{/vendorExtensions.cs.decodeHooks}}
 {
-{{#vendorExtensions.decided.discriminatedBase}}
-{{>allof_base_converter}}{{/vendorExtensions.decided.discriminatedBase}}    /// <summary>
+{{#vendorExtensions.cs.bases}}
+{{>allof_base_converter}}{{/vendorExtensions.cs.bases}}    /// <summary>
     /// Parameterless constructor used by System.Text.Json. Required members are
     /// populated through their init accessors during deserialization, so no
     /// constructor parameters are needed. This keeps the type trim-safe:
@@ -449,9 +431,11 @@ public {{{vendorExtensions.cs.recordModifier}}}record {{classname}}{{{vendorExte
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [System.Text.Json.Serialization.JsonConstructor]
-    {{{vendorExtensions.cs.constructorVisibility}}}{{classname}}()
+    {{#vendorExtensions.cs.bases}}protected {{/vendorExtensions.cs.bases}}{{#vendorExtensions.cs.unbased}}public {{/vendorExtensions.cs.unbased}}{{classname}}()
     {
-{{{vendorExtensions.cs.inheritedDefaults}}}
+{{#vendorExtensions.cs.inheritedDefaults}}{{! keeps the line break }}
+        this.{{name}} = {{{defaultText}}};
+{{/vendorExtensions.cs.inheritedDefaults}}{{! keeps the line break }}
     }
 
     /// <summary>
@@ -462,19 +446,21 @@ public {{{vendorExtensions.cs.recordModifier}}}record {{classname}}{{{vendorExte
     /// serializer, so they are safe to trim.
     /// </summary>
     [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
-    {{{vendorExtensions.cs.constructorVisibility}}}{{classname}}({{#vendorExtensions.decided.notedRequired}}{{{typeText}}} {{argName}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.notedRequired}})
+    {{#vendorExtensions.cs.bases}}protected {{/vendorExtensions.cs.bases}}{{#vendorExtensions.cs.unbased}}public {{/vendorExtensions.cs.unbased}}{{classname}}({{#vendorExtensions.cs.requiredParameters}}{{{separator}}}{{{type}}} {{{name}}}{{/vendorExtensions.cs.requiredParameters}})
     {
         {{#vendorExtensions.decided.notedRequired}}
         this.{{name}} = {{argName}};
         {{/vendorExtensions.decided.notedRequired}}
-{{{vendorExtensions.cs.inheritedDefaults}}}
+{{#vendorExtensions.cs.inheritedDefaults}}{{! keeps the line break }}
+        this.{{name}} = {{{defaultText}}};
+{{/vendorExtensions.cs.inheritedDefaults}}{{! keeps the line break }}
     }
 
 {{>nested_enums}}
 {{>model_properties}}
-{{#vendorExtensions.decided.openProperties}}
+{{#vendorExtensions.cs.openMaps}}
 
-{{#vendorExtensions.decided.typedAdditionalProperties}}
+{{#vendorExtensions.cs.typedMaps}}
     /// <summary>
     /// The additional, undeclared properties. They are decoded and encoded through the
     /// same converters as a declared property, so a value of the wrong JSON type, or a
@@ -491,14 +477,14 @@ public {{{vendorExtensions.cs.recordModifier}}}record {{classname}}{{{vendorExte
     [JsonExtensionData]
     [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
     public Dictionary<string, global::System.Text.Json.JsonElement> AdditionalPropertiesWire { get; init; } = new();
-{{/vendorExtensions.decided.typedAdditionalProperties}}
-{{^vendorExtensions.decided.typedAdditionalProperties}}
+{{/vendorExtensions.cs.typedMaps}}
+{{#vendorExtensions.cs.untypedMaps}}
     [JsonExtensionData]
     public {{{vendorExtensions.decided.additionalPropertiesMapType}}} AdditionalProperties { get; init; } = new();
-{{/vendorExtensions.decided.typedAdditionalProperties}}
-{{/vendorExtensions.decided.openProperties}}
+{{/vendorExtensions.cs.untypedMaps}}
+{{/vendorExtensions.cs.openMaps}}
 
-{{#vendorExtensions.decided.discriminatedBase}}
+{{#vendorExtensions.cs.bases}}
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -507,12 +493,12 @@ public {{{vendorExtensions.cs.recordModifier}}}record {{classname}}{{{vendorExte
     /// </summary>
     public virtual void OnDeserialized()
     {
-{{#vars}}{{{vendorExtensions.cs.decodeGuard}}}{{/vars}}    }
+{{#vars}}{{>decode_guard}}{{/vars}}    }
 
-{{/vendorExtensions.decided.discriminatedBase}}
-{{^vendorExtensions.decided.discriminatedBase}}
-{{#vendorExtensions.decided.guardsAny}}
-{{#vendorExtensions.decided.composesBase}}
+{{/vendorExtensions.cs.bases}}
+{{#vendorExtensions.cs.unbased}}
+{{#vendorExtensions.cs.guarded}}
+{{#vendorExtensions.cs.composed}}
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -522,10 +508,10 @@ public {{{vendorExtensions.cs.recordModifier}}}record {{classname}}{{{vendorExte
     public override void OnDeserialized()
     {
         base.OnDeserialized();
-{{#vars}}{{{vendorExtensions.cs.decodeGuard}}}{{/vars}}    }
+{{#vars}}{{>decode_guard}}{{/vars}}    }
 
-{{/vendorExtensions.decided.composesBase}}
-{{^vendorExtensions.decided.composesBase}}
+{{/vendorExtensions.cs.composed}}
+{{#vendorExtensions.cs.uncomposed}}
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -534,32 +520,32 @@ public {{{vendorExtensions.cs.recordModifier}}}record {{classname}}{{{vendorExte
     /// </summary>
     void global::System.Text.Json.Serialization.IJsonOnDeserialized.OnDeserialized()
     {
-{{#vars}}{{{vendorExtensions.cs.decodeGuard}}}{{/vars}}    }
+{{#vars}}{{>decode_guard}}{{/vars}}    }
 
-{{/vendorExtensions.decided.composesBase}}
-{{/vendorExtensions.decided.guardsAny}}
-{{/vendorExtensions.decided.discriminatedBase}}
-    /// <summary>Value-equality based on all declared fields{{{vendorExtensions.cs.equalitySummarySuffix}}}. Generated so
+{{/vendorExtensions.cs.uncomposed}}
+{{/vendorExtensions.cs.guarded}}
+{{/vendorExtensions.cs.unbased}}
+    /// <summary>Value-equality based on all declared fields{{#vendorExtensions.cs.openMaps}}
+    /// (including the AdditionalProperties dictionary){{/vendorExtensions.cs.openMaps}}. Generated so
     /// model instances work correctly as HashSet/Dictionary keys and in
     /// test assertions.</summary>
     public virtual bool Equals({{classname}}? other)
     {
         return other is not null
             && (ReferenceEquals(this, other)
-                || {{{vendorExtensions.cs.emptyEquality}}}{{#vars}}{{{vendorExtensions.cs.equality}}}{{^-last}}
-                    && {{/-last}}{{/vars}}{{#vendorExtensions.decided.openProperties}}
-                    && global::{{packageName}}.ObjectSerializer.StructuralEquals(this.AdditionalProperties, other.AdditionalProperties){{/vendorExtensions.decided.openProperties}});
+                || {{#vendorExtensions.cs.emptyEqualities}}true{{/vendorExtensions.cs.emptyEqualities}}{{#vars}}{{>property_equality}}{{/vars}}{{#vendorExtensions.cs.openMaps}}
+                    && global::{{packageName}}.ObjectSerializer.StructuralEquals(this.AdditionalProperties, other.AdditionalProperties){{/vendorExtensions.cs.openMaps}});
     }
 
     public override int GetHashCode()
     {
         HashCode hash = default;
         {{#vars}}
-        {{{vendorExtensions.cs.hash}}}
+{{>property_hash}}
         {{/vars}}
-        {{#vendorExtensions.decided.openProperties}}
+        {{#vendorExtensions.cs.openMaps}}
         hash.Add(global::{{packageName}}.ObjectSerializer.StructuralHashCode(this.AdditionalProperties));
-        {{/vendorExtensions.decided.openProperties}}
+        {{/vendorExtensions.cs.openMaps}}
         return hash.ToHashCode();
     }
 
@@ -569,45 +555,49 @@ public {{{vendorExtensions.cs.recordModifier}}}record {{classname}}{{{vendorExte
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
         {{#vars}}
-        {{{vendorExtensions.cs.describe}}}
+{{>property_describe}}
         {{/vars}}
-        {{#vendorExtensions.decided.openProperties}}
-        sb.Append("{{{vendorExtensions.cs.additionalSeparator}}}AdditionalProperties=").Append(global::{{packageName}}.ObjectSerializer.Describe(this.AdditionalProperties));
-        {{/vendorExtensions.decided.openProperties}}
+        {{#vendorExtensions.cs.openMaps}}
+        sb.Append("{{#vendorExtensions.cs.additionalSeparators}}, {{/vendorExtensions.cs.additionalSeparators}}AdditionalProperties=").Append(global::{{packageName}}.ObjectSerializer.Describe(this.AdditionalProperties));
+        {{/vendorExtensions.cs.openMaps}}
         sb.Append('}');
         return sb.ToString();
     }
 }
-{{/vendorExtensions.decided.hasNotedRequired}}
-{{^vendorExtensions.decided.hasNotedRequired}}
-{{#vendorExtensions.decided.notedDeprecated}}
+{{/vendorExtensions.cs.requiredRecords}}
+{{#vendorExtensions.cs.plainRecords}}
+{{#vendorExtensions.cs.deprecations}}
 /// <remarks>Deprecated.</remarks>
 [Obsolete("This schema is deprecated.")]
-{{/vendorExtensions.decided.notedDeprecated}}
-{{#externalDocumentation}}
-/// <seealso href="{{url}}">{{#lambda.escapeXml}}{{{description}}}{{/lambda.escapeXml}}</seealso>
-{{/externalDocumentation}}
-{{#vendorExtensions.decided.closed}}
+{{/vendorExtensions.cs.deprecations}}
+{{#vendorExtensions.cs.externalLinks}}
+/// <seealso href="{{url}}">{{#linkTexts}}{{{open}}}{{{first}}}{{{close}}}{{/linkTexts}}</seealso>
+{{/vendorExtensions.cs.externalLinks}}
+{{#vendorExtensions.cs.closures}}
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
-{{/vendorExtensions.decided.closed}}
-{{#vendorExtensions.decided.discriminatedBase}}
+{{/vendorExtensions.cs.closures}}
+{{#vendorExtensions.cs.bases}}
 [JsonConverter(typeof({{classname}}Converter))]
-{{/vendorExtensions.decided.discriminatedBase}}
-public {{{vendorExtensions.cs.recordModifier}}}record {{classname}}{{#vendorExtensions.decided.parent}} : {{{.}}}{{/vendorExtensions.decided.parent}}
+{{/vendorExtensions.cs.bases}}
+public {{#vendorExtensions.cs.bases}}abstract {{/vendorExtensions.cs.bases}}record {{classname}}{{#vendorExtensions.cs.parents}} : {{{.}}}{{/vendorExtensions.cs.parents}}
 {
-{{#vendorExtensions.decided.discriminatedBase}}
-{{>allof_base_converter}}{{/vendorExtensions.decided.discriminatedBase}}{{{vendorExtensions.cs.baseConstructor}}}{{#vendorExtensions.decided.composesBase}}
-    {{{vendorExtensions.cs.constructorVisibility}}}{{classname}}()
+{{#vendorExtensions.cs.bases}}
+{{>allof_base_converter}}{{/vendorExtensions.cs.bases}}{{#vendorExtensions.cs.baseConstructors}}
+    protected {{classname}}() { }
+{{/vendorExtensions.cs.baseConstructors}}{{#vendorExtensions.cs.composed}}
+    {{#vendorExtensions.cs.bases}}protected {{/vendorExtensions.cs.bases}}{{#vendorExtensions.cs.unbased}}public {{/vendorExtensions.cs.unbased}}{{classname}}()
     {
-{{{vendorExtensions.cs.inheritedDefaults}}}
+{{#vendorExtensions.cs.inheritedDefaults}}{{! keeps the line break }}
+        this.{{name}} = {{{defaultText}}};
+{{/vendorExtensions.cs.inheritedDefaults}}{{! keeps the line break }}
     }
 
-{{/vendorExtensions.decided.composesBase}}
+{{/vendorExtensions.cs.composed}}
 {{>nested_enums}}
 {{>model_properties}}
-{{#vendorExtensions.decided.openProperties}}
+{{#vendorExtensions.cs.openMaps}}
 
-{{#vendorExtensions.decided.typedAdditionalProperties}}
+{{#vendorExtensions.cs.typedMaps}}
     /// <summary>
     /// The additional, undeclared properties. They are decoded and encoded through the
     /// same converters as a declared property, so a value of the wrong JSON type, or a
@@ -624,14 +614,14 @@ public {{{vendorExtensions.cs.recordModifier}}}record {{classname}}{{#vendorExte
     [JsonExtensionData]
     [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
     public Dictionary<string, global::System.Text.Json.JsonElement> AdditionalPropertiesWire { get; init; } = new();
-{{/vendorExtensions.decided.typedAdditionalProperties}}
-{{^vendorExtensions.decided.typedAdditionalProperties}}
+{{/vendorExtensions.cs.typedMaps}}
+{{#vendorExtensions.cs.untypedMaps}}
     [JsonExtensionData]
     public {{{vendorExtensions.decided.additionalPropertiesMapType}}} AdditionalProperties { get; init; } = new();
-{{/vendorExtensions.decided.typedAdditionalProperties}}
-{{/vendorExtensions.decided.openProperties}}
+{{/vendorExtensions.cs.untypedMaps}}
+{{/vendorExtensions.cs.openMaps}}
 
-{{#vendorExtensions.decided.discriminatedBase}}
+{{#vendorExtensions.cs.bases}}
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -640,28 +630,28 @@ public {{{vendorExtensions.cs.recordModifier}}}record {{classname}}{{#vendorExte
     /// </summary>
     public virtual void OnDeserialized()
     {
-{{#vars}}{{{vendorExtensions.cs.decodeGuard}}}{{/vars}}    }
+{{#vars}}{{>decode_guard}}{{/vars}}    }
 
-{{/vendorExtensions.decided.discriminatedBase}}
-    /// <summary>Value-equality based on all declared fields{{{vendorExtensions.cs.equalitySummarySuffix}}}.</summary>
+{{/vendorExtensions.cs.bases}}
+    /// <summary>Value-equality based on all declared fields{{#vendorExtensions.cs.openMaps}}
+    /// (including the AdditionalProperties dictionary){{/vendorExtensions.cs.openMaps}}.</summary>
     public virtual bool Equals({{classname}}? other)
     {
         return other is not null
             && (ReferenceEquals(this, other)
-                || {{{vendorExtensions.cs.emptyEquality}}}{{#vars}}{{{vendorExtensions.cs.equality}}}{{^-last}}
-                    && {{/-last}}{{/vars}}{{#vendorExtensions.decided.openProperties}}
-                    && global::{{packageName}}.ObjectSerializer.StructuralEquals(this.AdditionalProperties, other.AdditionalProperties){{/vendorExtensions.decided.openProperties}});
+                || {{#vendorExtensions.cs.emptyEqualities}}true{{/vendorExtensions.cs.emptyEqualities}}{{#vars}}{{>property_equality}}{{/vars}}{{#vendorExtensions.cs.openMaps}}
+                    && global::{{packageName}}.ObjectSerializer.StructuralEquals(this.AdditionalProperties, other.AdditionalProperties){{/vendorExtensions.cs.openMaps}});
     }
 
     public override int GetHashCode()
     {
         HashCode hash = default;
         {{#vars}}
-        {{{vendorExtensions.cs.hash}}}
+{{>property_hash}}
         {{/vars}}
-        {{#vendorExtensions.decided.openProperties}}
+        {{#vendorExtensions.cs.openMaps}}
         hash.Add(global::{{packageName}}.ObjectSerializer.StructuralHashCode(this.AdditionalProperties));
-        {{/vendorExtensions.decided.openProperties}}
+        {{/vendorExtensions.cs.openMaps}}
         return hash.ToHashCode();
     }
 
@@ -671,16 +661,16 @@ public {{{vendorExtensions.cs.recordModifier}}}record {{classname}}{{#vendorExte
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
         {{#vars}}
-        {{{vendorExtensions.cs.describe}}}
+{{>property_describe}}
         {{/vars}}
-        {{#vendorExtensions.decided.openProperties}}
-        sb.Append("{{{vendorExtensions.cs.additionalSeparator}}}AdditionalProperties=").Append(global::{{packageName}}.ObjectSerializer.Describe(this.AdditionalProperties));
-        {{/vendorExtensions.decided.openProperties}}
+        {{#vendorExtensions.cs.openMaps}}
+        sb.Append("{{#vendorExtensions.cs.additionalSeparators}}, {{/vendorExtensions.cs.additionalSeparators}}AdditionalProperties=").Append(global::{{packageName}}.ObjectSerializer.Describe(this.AdditionalProperties));
+        {{/vendorExtensions.cs.openMaps}}
         sb.Append('}');
         return sb.ToString();
     }
 }
-{{/vendorExtensions.decided.hasNotedRequired}}
-{{/vendorExtensions.decided.object}}
-{{/model}}
+{{/vendorExtensions.cs.plainRecords}}
+{{/vendorExtensions.cs.objects}}
+{{/csModel}}
 {{/models}}

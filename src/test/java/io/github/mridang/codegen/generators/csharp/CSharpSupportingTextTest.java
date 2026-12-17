@@ -1,0 +1,233 @@
+package io.github.mridang.codegen.generators.csharp;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import io.github.mridang.codegen.generators.model.DecidedTuple;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.openapitools.codegen.CodegenModel;
+import org.openapitools.codegen.CodegenOperation;
+
+@DisplayName("what the client-wide C# templates print is decided before they render")
+class CSharpSupportingTextTest {
+  private static Map<String, Object> complete(Map<String, Object> data) {
+    final Map<String, Object> out = new HashMap<>();
+    new CSharpSupportingText(data::get, text -> "<" + text + ">", text -> text.replace('\n', ' '))
+        .complete(out);
+    return out;
+  }
+
+  @Test
+  @DisplayName("an example call keeps its result only when the operation returns a value")
+  void exampleCalls() {
+    final CodegenOperation op = new CodegenOperation();
+    op.operationId = "Ping";
+    final Map<String, Object> data = new HashMap<>(Map.of("hasExampleOperation", true,
+        "exampleOperation", op, "exampleOperationGroup", Map.of("clientPropertyName", "Health")));
+    final Map<String, Object> call = Map.of("group", "Health", "operationId", "Ping");
+    assertEquals(List.of(call), complete(data).get("csVoidExamples"));
+    assertEquals(List.of(), complete(data).get("csReturningExamples"));
+    op.returnType = "Pong";
+    assertEquals(List.of(call), complete(data).get("csReturningExamples"));
+    assertEquals(List.of(), complete(Map.of()).get("csReturningExamples"));
+  }
+
+  @Test
+  @DisplayName("every API group of the client is one row")
+  void apiGroups() {
+    final Map<String, Object> group = Map.of("classname", "PetApi");
+    assertEquals(List.of(group),
+        complete(Map.of("apiInfo", Map.of("apis", List.of(Map.of("operations", group))))).get("csApiGroups"));
+  }
+
+  @Test
+  @DisplayName("only the last client scheme has no separator")
+  void clientSchemes() {
+    final Object rows = complete(Map.of("clientSchemes",
+        List.of(Map.of("argName", "a"), Map.of("argName", "b")))).get("csClientSchemes");
+    assertEquals(List.of(Map.of("argName", "a", "separators", List.of(true)),
+        Map.of("argName", "b", "separators", List.of())), rows);
+  }
+
+  @Test
+  @DisplayName("package metadata is printed when it is configured")
+  void packageMetadata() {
+    final Map<String, Object> bare = complete(Map.of("packageName", "Acme"));
+    assertEquals("Acme", bare.get("csTitle"));
+    assertEquals(List.of(true), bare.get("csUndescribed"));
+    assertEquals(List.of(true), bare.get("csLicenseFiles"));
+    assertEquals(List.of(), bare.get("csAuthors"));
+    final Map<String, Object> full = complete(Map.of("appName", "Shop", "appDescription", "a\nb",
+        "licenseIsSpdx", true, "authors", "me", "homepageUrl", "h", "repositoryUrl", "r",
+        "repositoryIsGitHub", true));
+    assertEquals("Shop", full.get("csTitle"));
+    assertEquals(List.of("Shop"), full.get("csAppNames"));
+    assertEquals(List.of("a b"), full.get("csDescriptionLines"));
+    assertEquals(List.of(true), full.get("csSpdxLicenses"));
+    assertEquals(List.of(true), full.get("csGitHubRepositories"));
+  }
+
+  @Test
+  @DisplayName("digest support, tests and examples switch their blocks on")
+  void switches() {
+    final Map<String, Object> on =
+        complete(Map.of("hasDigestAuth", true, "generateTests", true, "generateExamples", true));
+    assertEquals(List.of(true), on.get("csDigests"));
+    assertEquals(List.of(true), on.get("csTests"));
+    assertEquals(List.of(true), on.get("csExamples"));
+    assertEquals(List.of(), complete(Map.of()).get("csDigests"));
+  }
+
+  @Test
+  @DisplayName("a server is printed plain or with its variables")
+  void servers() {
+    final Map<String, Object> out = complete(Map.of("serverConfigs", List.of(
+        Map.of("serverIndex", 0, "serverUrl", "https://a"),
+        Map.of("serverIndex", 1, "serverUrl", "https://{r}", "serverDescription", "regional",
+            "serverName", "eu", "hasVariables", true,
+            "serverVariables", List.of(Map.of("varName", "r", "varDefault", "eu"))))));
+    final List<?> servers = (List<?>) Objects.requireNonNull(out.get("csServers"));
+    final Map<?, ?> plain = (Map<?, ?>) servers.get(0);
+    assertEquals(List.of(true), plain.get("plains"));
+    assertEquals(List.of(true), plain.get("nullDescriptions"));
+    assertEquals(List.of(), plain.get("nameLiterals"));
+    final Map<?, ?> templated = (Map<?, ?>) servers.get(1);
+    assertEquals(List.of(true), templated.get("templated"));
+    assertEquals("", plain.get("separator"));
+    assertEquals(", ", templated.get("separator"));
+    assertEquals(List.of("<regional>"), templated.get("descriptionLiterals"));
+    assertEquals(List.of("<eu>"), templated.get("nameLiterals"));
+    final Map<?, ?> variable =
+        (Map<?, ?>) ((List<?>) Objects.requireNonNull(templated.get("serverVariables"))).get(0);
+    assertEquals("<r>", variable.get("nameLiteral"));
+  }
+
+  @Test
+  @DisplayName("no tuples, no tuple converters")
+  void tuples() {
+    assertEquals(List.of(), complete(Map.of("tupleTypes", List.<DecidedTuple>of())).get("csTupleTypes"));
+  }
+
+  @Test
+  @DisplayName("a constraint row says whether it descends into a model or its items")
+  void constraints() {
+    final Map<String, Object> check = new HashMap<>(Map.of("message", "too long"));
+    final Map<String, Object> view =
+        new HashMap<>(Map.of("hasNestedModel", true, "checks", List.of(check)));
+    final CodegenModel model = new CodegenModel();
+    model.vendorExtensions.put("constraintProps", List.of(view));
+    complete(Map.of("constraintModels", List.of(model)));
+    assertEquals(List.of(true), view.get("csNested"));
+    assertEquals(List.of(), view.get("csNestedItems"));
+    assertEquals("<too long>", check.get("csMessageLiteral"));
+  }
+
+  @Test
+  @DisplayName("an error class lists its statuses and knows whether its parent takes the status")
+  void errorSchema() {
+    final Map<String, Object> schema = new HashMap<>(Map.of("statuses", List.of("400", "422")));
+    CSharpSupportingText.completeErrorSchema(schema);
+    assertEquals("400, 422", schema.get("csStatuses"));
+    assertEquals(List.of(), schema.get("csFamilies"));
+  }
+
+  @Test
+  @DisplayName("a scheme authenticator takes a URI or a string for each credential")
+  void scheme() {
+    final Map<String, Object> uri = new HashMap<>(Map.of("isUri", true));
+    final Map<String, Object> context =
+        new HashMap<>(Map.of("isBearer", true, "credentialParams", List.of(uri)));
+    CSharpSupportingText.completeScheme(context);
+    assertEquals(List.of(true), context.get("csBearers"));
+    assertEquals(List.of(), context.get("csDeprecations"));
+    assertEquals(List.of(true), uri.get("csUris"));
+    assertEquals(List.of(), uri.get("csStrings"));
+  }
+
+  @Test
+  @DisplayName("the tests of a scheme are switched by its kind, and its variables are separated")
+  void schemeTests() {
+    final Map<String, Object> first = new HashMap<>(Map.of("isUri", true));
+    final Map<String, Object> last = new HashMap<>();
+    final Map<String, Object> scheme =
+        new HashMap<>(Map.of("isBearer", true, "envVars", List.of(first, last)));
+    complete(Map.of("schemeAuthTests", List.of(scheme)));
+    assertEquals(List.of(true), scheme.get("csBearers"));
+    assertEquals(List.of(true), scheme.get("csNotBasics"));
+    assertEquals(List.of(), scheme.get("csApiKeys"));
+    assertEquals(List.of(true), first.get("separators"));
+    assertEquals(List.of(true), first.get("csUris"));
+    assertEquals(List.of(), last.get("separators"));
+    assertEquals(List.of(true), last.get("csStrings"));
+  }
+
+  @Test
+  @DisplayName("only the first API group and the first error schema head their tests")
+  void firstRows() {
+    final Map<String, Object> first = Map.of("classname", "PetApi");
+    final Map<String, Object> out = complete(Map.of(
+        "apiInfo", Map.of("apis", List.of(Map.of("operations", first), Map.of("operations", Map.of()))),
+        "hasErrorSchemas", true, "errorSchemas", List.of(first, Map.of())));
+    assertEquals(List.of(first), out.get("csFirstApiGroups"));
+    assertEquals(List.of(first), out.get("csFirstErrorSchemas"));
+    assertEquals(List.of(), complete(Map.of()).get("csFirstErrorSchemas"));
+  }
+
+  @Test
+  @DisplayName("the README and the skills file switch their sections on what the spec declares")
+  void docSwitches() {
+    final Map<String, Object> out = complete(Map.of("hasBasicAuth", true, "hasInfoBlock", true,
+        "securitySchemeDescriptions", List.of(Map.of("schemeId", "key", "description", "two\nlines"))));
+    assertEquals(List.of(true), out.get("csBasicAuths"));
+    assertEquals(List.of(true), out.get("csInfoBlocks"));
+    assertEquals(List.of(), out.get("csApiKeyAuths"));
+    assertEquals(List.of(Map.of("schemeId", "key", "line", "two lines")), out.get("csSchemeRows"));
+    assertEquals(List.of(), out.get("csBinaryExamples"));
+    assertEquals(List.of(), out.get("csFirstCalls"));
+  }
+
+  @Test
+  @DisplayName("the copy example uses the first property of the first model, unless it is an enum")
+  void firstModel() {
+    final CodegenModel model = new CodegenModel();
+    model.classname = "Pet";
+    final org.openapitools.codegen.CodegenProperty property =
+        new org.openapitools.codegen.CodegenProperty();
+    property.name = "Name";
+    model.vars.add(property);
+    final org.openapitools.codegen.model.ModelMap entry = new org.openapitools.codegen.model.ModelMap();
+    entry.setModel(model);
+    final Map<String, Object> data = Map.of("models", List.of(entry));
+    assertEquals(List.of(Map.of("classname", "Pet", "name", "Name")), complete(data).get("csFirstModels"));
+    model.isEnum = true;
+    assertEquals(List.of(), complete(data).get("csFirstModels"));
+  }
+
+  @Test
+  @DisplayName("a documented call lists its arguments and asks for the usings it needs")
+  void callRows() {
+    final CodegenOperation op = new CodegenOperation();
+    op.operationId = "Upload";
+    final Map<String, Object> deco = new HashMap<>();
+    deco.put("signatureArgsNoServer", List.of(
+        new HashMap<>(Map.of("paramName", "id", "dataType", "string")),
+        new HashMap<>(Map.of("paramName", "options", "dataType", "UploadOptions", "isOptions", true))));
+    op.vendorExtensions.put("decidedCall",
+        io.github.mridang.codegen.generators.operation.DecidedCall.of(op, deco));
+    final Map<String, Object> row = CSharpSupportingText.callRow(op, "Files", true);
+    assertEquals("id, options", row.get("arguments"));
+    assertEquals("Files", row.get("group"));
+    assertEquals(List.of(true), row.get("modelUsings"));
+    assertEquals(List.of(true), row.get("optionsUsings"));
+
+    final Map<String, Object> data = new HashMap<>(Map.of("hasBinaryStreamOperation", true,
+        "binaryStreamOperation", op, "binaryStreamGroup", Map.of("clientPropertyName", "Files")));
+    assertEquals(1, ((List<?>) Objects.requireNonNull(complete(data).get("csBinaryExamples"))).size());
+    data.put("hasBinaryStreamOperation", false);
+    assertEquals(List.of(), complete(data).get("csBinaryExamples"));
+  }
+}

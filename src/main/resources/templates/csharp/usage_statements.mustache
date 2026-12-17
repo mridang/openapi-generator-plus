@@ -5,14 +5,10 @@ var token =
     {{{builtin.Environment}}}.GetEnvironmentVariable("{{envTokenVariable}}")
     ?? throw new InvalidOperationException("{{envTokenVariable}} is not set");
 using var client = {{clientClassName}}.WithToken(host, token);
-{{#decided.clientHasExampleOperation}}
-{{#decided.clientExampleOperation}}
-{{#returnType}}
-var result = await client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{operationId}}Async();
+{{#csReturningExamples}}
+var result = await client.{{group}}.{{operationId}}Async();
 Console.WriteLine(result);
-{{/returnType}}
-{{^returnType}}
-await client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{operationId}}Async();
-{{/returnType}}
-{{/decided.clientExampleOperation}}
-{{/decided.clientHasExampleOperation}}
+{{/csReturningExamples}}
+{{#csVoidExamples}}
+await client.{{group}}.{{operationId}}Async();
+{{/csVoidExamples}}

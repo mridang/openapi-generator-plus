@@ -9,15 +9,15 @@
 public enum {{classname}}
 {
     {{#members}}
-    {{#doc}}
+    {{#docTexts}}
     /// <summary>
-    /// {{#lambda.escapeXml}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.escapeXml}}
+    /// {{{open}}}{{{first}}}{{{close}}}
     /// </summary>
-    {{/doc}}
+    {{/docTexts}}
     {{name}} = {{{wire}}},
-{{^-last}}
+{{#separators}}
 
-{{/-last}}
+{{/separators}}
     {{/members}}
 }
 

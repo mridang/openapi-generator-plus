@@ -21,30 +21,30 @@ namespace {{packageName}};
 /// </summary>
 public static class Servers
 {
-{{#decided.clientServerConfigs}}
+{{#csServers}}
     /// <summary>
-    /// Server {{serverIndex}}: {{#lambda.escapeXml}}{{{serverUrl}}}{{/lambda.escapeXml}}{{#serverDescription}}
+    /// Server {{serverIndex}}: {{#urlTexts}}{{{open}}}{{{first}}}{{{close}}}{{/urlTexts}}{{#descriptionTexts}}
     ///
-    /// {{#lambda.escapeXml}}{{{serverDescription}}}{{/lambda.escapeXml}}{{/serverDescription}}
+    /// {{{open}}}{{{first}}}{{{close}}}{{/descriptionTexts}}
     /// </summary>
-    {{^hasVariables}}public static readonly ServerConfiguration Server{{serverIndex}} = new("{{#lambda.stringLiteral}}{{{serverUrl}}}{{/lambda.stringLiteral}}", {{#serverDescription}}"{{#lambda.stringLiteral}}{{{serverDescription}}}{{/lambda.stringLiteral}}"{{/serverDescription}}{{^serverDescription}}null{{/serverDescription}}, []{{#serverName}}, "{{#lambda.stringLiteral}}{{{serverName}}}{{/lambda.stringLiteral}}"{{/serverName}});{{/hasVariables}}{{#hasVariables}}public static readonly ServerConfiguration Server{{serverIndex}} = new(
-        "{{#lambda.stringLiteral}}{{{serverUrl}}}{{/lambda.stringLiteral}}",
-        {{#serverDescription}}"{{#lambda.stringLiteral}}{{{serverDescription}}}{{/lambda.stringLiteral}}"{{/serverDescription}}{{^serverDescription}}null{{/serverDescription}},
+    {{#plains}}public static readonly ServerConfiguration Server{{serverIndex}} = new("{{{urlLiteral}}}", {{#descriptionLiterals}}"{{{.}}}"{{/descriptionLiterals}}{{#nullDescriptions}}null{{/nullDescriptions}}, []{{#nameLiterals}}, "{{{.}}}"{{/nameLiterals}});{{/plains}}{{#templated}}public static readonly ServerConfiguration Server{{serverIndex}} = new(
+        "{{{urlLiteral}}}",
+        {{#descriptionLiterals}}"{{{.}}}"{{/descriptionLiterals}}{{#nullDescriptions}}null{{/nullDescriptions}},
         new Dictionary<string, ServerVariable>
         {
-{{#serverVariables}}            ["{{#lambda.stringLiteral}}{{{varName}}}{{/lambda.stringLiteral}}"] = new ServerVariable(
-                "{{#lambda.stringLiteral}}{{{varDefault}}}{{/lambda.stringLiteral}}",
-                {{#varDescription}}"{{#lambda.stringLiteral}}{{{varDescription}}}{{/lambda.stringLiteral}}"{{/varDescription}}{{^varDescription}}null{{/varDescription}},
+{{#serverVariables}}            ["{{{nameLiteral}}}"] = new ServerVariable(
+                "{{{defaultLiteral}}}",
+                {{#descriptionLiterals}}"{{{.}}}"{{/descriptionLiterals}}{{#nullDescriptions}}null{{/nullDescriptions}},
                 {{{varEnumValuesLiteral}}}),
-{{/serverVariables}}        }{{#serverName}},
-        "{{#lambda.stringLiteral}}{{{serverName}}}{{/lambda.stringLiteral}}"{{/serverName}}
-    );{{/hasVariables}}
+{{/serverVariables}}        }{{#nameLiterals}},
+        "{{{.}}}"{{/nameLiterals}}
+    );{{/templated}}
 
-{{/decided.clientServerConfigs}}
+{{/csServers}}
     /// <summary>
     /// All server configurations in declaration order.
     /// </summary>
-    public static readonly IReadOnlyList<ServerConfiguration> All = [{{#decided.clientServerConfigs}}Server{{serverIndex}}{{^-last}}, {{/-last}}{{/decided.clientServerConfigs}}];
+    public static readonly IReadOnlyList<ServerConfiguration> All = [{{#csServers}}{{{separator}}}Server{{serverIndex}}{{/csServers}}];
 
     /// <summary>
     /// The server the specification gives the name <paramref name="name"/> (OpenAPI 3.2 <c>name</c>).

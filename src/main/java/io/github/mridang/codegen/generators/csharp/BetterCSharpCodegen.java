@@ -12,6 +12,9 @@ import com.samskivert.mustache.Mustache;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.generators.operation.DecidedOptions;
 import io.github.mridang.codegen.generators.operation.DecidedCall;
+import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
+import io.github.mridang.codegen.generators.OptionalBlock;
+import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
@@ -27,6 +30,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.UnaryOperator;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -256,6 +260,8 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
      */
     @Override
     protected void planFiles() {
+        additionalProperties.put("csFileHeader",
+                new CSharpFileHeader(additionalProperties, text -> docText().comment(text)));
         final String sf = Optional.ofNullable((String) additionalProperties.get(CodegenConstants.SOURCE_FOLDER))
                 .orElse(sourceFolder);
         final String pkg = Optional.ofNullable((String) additionalProperties.get(CodegenConstants.PACKAGE_NAME))
@@ -614,6 +620,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         if (spec.isPrimary()) {
             recordSchemeAuthTest(spec, envVars, metadataUrlLiteral);
         }
+        CSharpSupportingText.completeScheme(ctx);
         return renderOptionsTemplate("auth/scheme_authenticator.mustache", ctx);
     }
 
@@ -768,17 +775,38 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             final CodegenParameter p = optionsParams.get(i);
             final Map<String, Object> param = options.rows().get(i);
             param.put("pascalParamName", accessorName(NamingConvention.PASCAL_CASE.apply(p.paramName)));
+            completeOptionRow(param);
             hasAnyModelImports |= !decidedModels(p).isEmpty();
         }
 
         context.put("packageName", packageName);
-        context.put("hasModelImports", hasAnyModelImports);
+        context.put("csModelUsings", OptionalBlock.when(hasAnyModelImports));
         /* A C# Options object copies itself only to carry the next request value. */
-        context.put("hasCopy", context.get("hasCursorCopy"));
+        context.put("csCopies", OptionalBlock.when(Boolean.TRUE.equals(context.get("hasCursorCopy"))));
         if (Boolean.TRUE.equals(context.get("hasCursorCopy"))) {
             context.put("cursorType", context.get("cursorType") + "?");
         }
         return true;
+    }
+
+    /** Decides what the Options template prints for one property from the row of its parameter. */
+    static void completeOptionRow(Map<String, Object> param) {
+        final boolean required = Boolean.TRUE.equals(param.get("required"));
+        param.put("csDescriptions", CSharpXmlText.ifPresent(param.get("description")));
+        final List<CSharpXmlText> examples = new ArrayList<>();
+        final Object declared = param.get("pluralExamples");
+        if (declared instanceof List) {
+            for (final Object example : (List<?>) declared) {
+                final Map<?, ?> row = (Map<?, ?>) example;
+                examples.add(CSharpXmlText.of(row.get("summary"), row.get("value")));
+            }
+        }
+        param.put("csExamples", examples);
+        param.put("csDeprecations", OptionalBlock.when(Boolean.TRUE.equals(param.get("deprecated"))));
+        param.put("csModifier", required ? "required " : "");
+        param.put("csNullableMark", !required || Boolean.TRUE.equals(param.get("requiredNullable")) ? "?" : "");
+        param.put("csCopyValue", Boolean.TRUE.equals(param.get("isCursor"))
+                ? "cursor" : "this." + param.get("pascalParamName"));
     }
 
     /** {@inheritDoc} */
@@ -835,6 +863,13 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         if (ops == null) {
             return result;
         }
+        result.put("csOperationGroups", List.of(operations));
+        putTagDocs(operations, result);
+        completeServerTypes(operations.get("serverTypeDefs"));
+        result.put("csOptionsUsings", OptionalBlock.when(hasItems(result.get("optionsImports"))));
+        for (int i = 0; i < ops.size(); i++) {
+            ops.get(i).vendorExtensions.put("csFollowed", OptionalBlock.when(i < ops.size() - 1));
+        }
         for (final CodegenOperation op : ops) {
             if (op.vendorExtensions == null) {
                 op.vendorExtensions = new HashMap<>();
@@ -863,13 +898,107 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         return result;
     }
 
+    /** A link to external documentation, as the template prints it. */
+    static Map<String, Object> externalLink(@Nullable Object url, @Nullable Object description) {
+        return Map.of("url", url == null ? "" : url, "linkTexts", List.of(CSharpXmlText.of(description)));
+    }
+
+    /** Puts the documentation of the tag of an API group where the template loops over it. */
+    static void putTagDocs(Map<String, Object> operations, Map<String, Object> result) {
+        result.put("csTagSummaries", CSharpXmlText.ifPresent(operations.get("tagSummary")));
+        result.put("csTagDescriptions", CSharpXmlText.ifPresent(operations.get("tagDescription")));
+        result.put("csTagParents", CSharpXmlText.ifPresent(operations.get("tagParent")));
+        final Object docs = operations.get("tagExternalDocs");
+        result.put("csTagLinks", docs instanceof Map
+                ? List.of(externalLink(((Map<?, ?>) docs).get("url"), ((Map<?, ?>) docs).get("description")))
+                : List.of());
+    }
+
+    /** Decides what the template prints for the server types of the operations of an API group. */
+    @SuppressWarnings("unchecked")
+    static void completeServerTypes(@Nullable Object typeDefs) {
+        if (!(typeDefs instanceof List)) {
+            return;
+        }
+        for (final Object typeDef : (List<?>) typeDefs) {
+            for (final Object entry : (List<?>) Objects.requireNonNull(((Map<?, ?>) typeDef).get("variants"))) {
+                final Map<String, Object> variant = (Map<String, Object>) entry;
+                final boolean described = Boolean.TRUE.equals(variant.get("hasDescription"));
+                final boolean variables = Boolean.TRUE.equals(variant.get("hasVariables"));
+                variant.put("csDescriptions", described
+                        ? CSharpXmlText.ifPresent(variant.get("description")) : List.of());
+                variant.put("csUndescribed", OptionalBlock.when(!described));
+                variant.put("csWithVariables", OptionalBlock.when(variables));
+                variant.put("csWithoutVariables", OptionalBlock.when(!variables));
+                final Object url = variant.get("url");
+                variant.put("csUrlLiteral", escapeStringLiteralBody(url == null ? "" : String.valueOf(url)));
+                final List<Map<String, String>> parameters = new ArrayList<>();
+                final Object declared = variant.get("serverVariables");
+                if (declared instanceof List) {
+                    for (final Object item : (List<?>) declared) {
+                        final Map<String, Object> variable = (Map<String, Object>) item;
+                        parameters.add(Map.of("separator", parameters.isEmpty() ? "" : ", ",
+                                "type", String.valueOf(variable.get("variableType")),
+                                "name", String.valueOf(variable.get("camelName"))));
+                        variable.put("csEnums", OptionalBlock.when(Boolean.TRUE.equals(variable.get("hasEnumValues"))));
+                        final Object values = variable.get("enumValues");
+                        if (values instanceof List) {
+                            final List<Map<String, Object>> rows = new ArrayList<>();
+                            for (final Object value : (List<?>) values) {
+                                final Map<String, Object> row = new HashMap<>((Map<String, Object>) value);
+                                row.put("csTexts", List.of(CSharpXmlText.of(row.get("value"))));
+                                row.put("csLiteral", escapeStringLiteralBody(String.valueOf(row.get("value"))));
+                                rows.add(row);
+                            }
+                            variable.put("enumValues", rows);
+                        }
+                    }
+                }
+                variant.put("csParameters", parameters);
+            }
+        }
+    }
+
+    /** Whether a value of the template data is a list with at least one item. */
+    static boolean hasItems(@Nullable Object value) {
+        return value instanceof List && !((List<?>) value).isEmpty();
+    }
+
+    /** Gives the template of a response headers type the rows it prints. */
+    @Override
+    protected Map<String, String> responseHeadersFiles(
+            CodegenOperation op, DecidedResponseHeaders headers, Map<String, Object> context) {
+        final List<CSharpResponseHeader> rows = new ArrayList<>();
+        headers.headers().forEach(header -> rows.add(new CSharpResponseHeader(header)));
+        context.put("csHeaders", rows);
+        context.put("csParseErrors", OptionalBlock.when(headers.parsesValues()));
+        return super.responseHeadersFiles(op, headers, context);
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> postProcessSupportingFileData(Map<String, Object> objs) {
+        final Object schemas = additionalProperties.get("errorSchemas");
+        if (schemas instanceof List) {
+            ((List<Map<String, Object>>) schemas).forEach(CSharpSupportingText::completeErrorSchema);
+        }
+        final Map<String, Object> result = super.postProcessSupportingFileData(objs);
+        new CSharpSupportingText(
+                        key -> result.containsKey(key) ? result.get(key) : additionalProperties.get(key),
+                        BetterCSharpCodegen::escapeStringLiteralBody,
+                        docText()::singleLine)
+                .complete(result);
+        return result;
+    }
+
     @Override
     public Map<String, ModelsMap> postProcessAllModels(Map<String, ModelsMap> objs) {
         final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
         for (final ModelsMap models : result.values()) {
             for (final ModelMap entry : models.getModels()) {
                 final CodegenModel model = entry.getModel();
-                model.vendorExtensions.put("cs", new ModelText(model));
+                entry.put("csModel", List.of(model));
+                model.vendorExtensions.put("cs", new ModelText(model, docText()::singleLine));
                 for (final CodegenProperty property : model.vars) {
                     property.vendorExtensions.put("cs", new PropertyText(model, property, packageName));
                 }
@@ -878,85 +1007,259 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         return result;
     }
 
-    /** The C# text of one model that depends on what was decided about it. */
+    /** What the model templates print for one model, each decision as a list they loop over. */
     public static final class ModelText {
-        private static final String DECODE_HOOK = "global::System.Text.Json.Serialization.IJsonOnDeserialized";
-
         private final CodegenModel model;
+        private final UnaryOperator<String> singleLine;
 
-        ModelText(CodegenModel model) {
+        ModelText(CodegenModel model, UnaryOperator<String> singleLine) {
             this.model = model;
+            this.singleLine = singleLine;
         }
 
         private DecidedModel decided() {
             return Objects.requireNonNull((DecidedModel) model.vendorExtensions.get("decided"));
         }
 
-        /** The visibility of a constructor of the record. */
-        public String constructorVisibility() {
-            return decided().discriminatedBase() ? "protected " : "public ";
+        private static List<Boolean> when(boolean printed) {
+            return OptionalBlock.when(printed);
         }
 
-        /** The modifier of the record declaration. */
-        public String recordModifier() {
-            return decided().discriminatedBase() ? "abstract " : "";
+        /** The documentation of the schema, when it has a description. */
+        public List<CSharpXmlText> descriptionTexts() {
+            return docTexts(model.description);
         }
 
-        /** The base list of the record: its parent and the decode hook it implements. */
-        public String recordBases() {
+        /** The link to the external documentation of the schema, when it declares one. */
+        public List<Map<String, Object>> externalLinks() {
+            return model.getExternalDocumentation() == null ? List.of()
+                    : List.of(externalLink(model.getExternalDocumentation().getUrl(),
+                            model.getExternalDocumentation().getDescription()));
+        }
+
+        /** What a deprecated schema adds. */
+        public List<Boolean> deprecations() {
+            return when(decided().notedDeprecated());
+        }
+
+        public List<Boolean> enumerations() {
+            return when(decided().enumeration());
+        }
+
+        public List<DecidedEnum> integerEnums() {
+            return decided().integerEnum() ? List.of(new DecidedEnum(decided(), singleLine)) : List.of();
+        }
+
+        public List<DecidedEnum> textEnums() {
+            return decided().integerEnum() ? List.of() : List.of(new DecidedEnum(decided(), singleLine));
+        }
+
+        /** The enums the properties of the model declare inline. */
+        public List<DecidedEnum> nestedEnums() {
+            final List<DecidedEnum> out = new ArrayList<>();
+            decided().nestedEnums().forEach(nested -> out.add(new DecidedEnum(nested, singleLine)));
+            return out;
+        }
+
+        public List<Boolean> exclusiveUnions() {
+            return when(decided().exclusiveUnion());
+        }
+
+        public List<Boolean> inclusiveUnions() {
+            return when(decided().inclusiveUnion());
+        }
+
+        public List<Boolean> objects() {
+            return when(decided().object());
+        }
+
+        public List<Boolean> discriminated() {
+            return when(discriminator() != null);
+        }
+
+        public List<Boolean> undiscriminated() {
+            return when(discriminator() == null);
+        }
+
+        @Nullable
+        private Object discriminator() {
+            return decided().discriminator();
+        }
+
+        /** The subtype a missing or unlisted discriminator value decodes as, when there is one. */
+        public List<Object> discriminatorDefaults() {
+            return OptionalBlock.of(model.vendorExtensions.get("discriminatorDefault"));
+        }
+
+        /** The variants of the union that derive from it. */
+        public List<DecidedModel.Variant> derivedVariants() {
+            final List<DecidedModel.Variant> out = new ArrayList<>(decided().variants());
+            out.removeIf(variant -> !variant.derived());
+            return out;
+        }
+
+        /** One row per variant of a wrapping union. */
+        public List<Map<String, Object>> variantRows() {
+            final List<Map<String, Object>> out = new ArrayList<>();
+            for (final DecidedModel.Variant variant : decided().variants()) {
+                out.add(Map.of("name", variant.name(), "typeText", variant.typeText(),
+                        "patternText", variant.patternText(),
+                        "typeTexts", List.of(CSharpXmlText.of(variant.typeText()))));
+            }
+            return out;
+        }
+
+        public List<Boolean> requiredRecords() {
+            return when(decided().hasNotedRequired());
+        }
+
+        public List<Boolean> plainRecords() {
+            return when(!decided().hasNotedRequired());
+        }
+
+        public List<Boolean> closures() {
+            return when(decided().closed());
+        }
+
+        public List<Boolean> bases() {
+            return when(decided().discriminatedBase());
+        }
+
+        public List<Boolean> unbased() {
+            return when(!decided().discriminatedBase());
+        }
+
+        public List<Boolean> composed() {
+            return when(decided().composesBase());
+        }
+
+        public List<Boolean> uncomposed() {
+            return when(!decided().composesBase());
+        }
+
+        public List<Boolean> guarded() {
+            return when(decided().guardsAny());
+        }
+
+        public List<Boolean> openMaps() {
+            return when(decided().openProperties());
+        }
+
+        public List<Boolean> typedMaps() {
+            return when(decided().typedAdditionalProperties());
+        }
+
+        public List<Boolean> untypedMaps() {
+            return when(!decided().typedAdditionalProperties());
+        }
+
+        /** The base record, when there is one. */
+        public List<String> parents() {
+            final String parent = decided().parent();
+            return OptionalBlock.of(parent == null || parent.isEmpty() ? null : parent);
+        }
+
+        /** What opens the decode hook in the base list, when the record implements it itself. */
+        public List<String> decodeHooks() {
             final DecidedModel view = decided();
-            final String parent = view.parent();
-            final String inherited = parent == null || parent.isEmpty() ? "" : " : " + parent;
             if (view.discriminatedBase()) {
-                return inherited + " : " + DECODE_HOOK;
+                return List.of(" : ");
             }
             if (view.composesBase() || !view.guardsAny()) {
-                return inherited;
+                return List.of();
             }
-            return inherited + (inherited.isEmpty() ? " : " : ", ") + DECODE_HOOK;
+            return List.of(parents().isEmpty() ? " : " : ", ");
         }
 
-        /** The assignments of the defaults of inherited properties, each on a line of its own. */
-        public String inheritedDefaults() {
-            final DecidedModel view = decided();
-            if (!view.composesBase()) {
-                return "";
+        /** The parameters of the constructor that takes every required value. */
+        public List<Map<String, String>> requiredParameters() {
+            final List<Map<String, String>> out = new ArrayList<>();
+            for (final DecidedModel.Field field : decided().notedRequired()) {
+                out.add(Map.of("separator", out.isEmpty() ? "" : ", ",
+                        "type", field.typeText(), "name", field.argName()));
             }
-            final StringBuilder out = new StringBuilder();
-            for (final DecidedModel.Field field : view.fields()) {
-                if (field.inherited() && field.defaultText() != null) {
-                    out.append("\n        this.").append(field.name()).append(" = ")
-                            .append(field.defaultText()).append(";\n");
+            return out;
+        }
+
+        /** The inherited properties a constructor assigns their default. */
+        public List<DecidedModel.Field> inheritedDefaults() {
+            final DecidedModel view = decided();
+            final List<DecidedModel.Field> out = new ArrayList<>();
+            if (view.composesBase()) {
+                for (final DecidedModel.Field field : view.fields()) {
+                    if (field.inherited() && field.defaultText() != null) {
+                        out.add(field);
+                    }
                 }
             }
-            return out.toString();
+            return out;
         }
 
         /** The parameterless constructor of an abstract base that composes no base itself. */
-        public String baseConstructor() {
-            final DecidedModel view = decided();
-            return view.discriminatedBase() && !view.composesBase()
-                    ? "\n    protected " + model.classname + "() { }\n" : "";
+        public List<Boolean> baseConstructors() {
+            return when(decided().discriminatedBase() && !decided().composesBase());
         }
 
         /** What an equality over no properties compares. */
-        public String emptyEquality() {
-            return model.vars.isEmpty() ? "true" : "";
-        }
-
-        /** What the equality summary adds for a record that keeps undeclared properties. */
-        public String equalitySummarySuffix() {
-            return decided().openProperties()
-                    ? "\n    /// (including the AdditionalProperties dictionary)" : "";
+        public List<Boolean> emptyEqualities() {
+            return when(model.vars.isEmpty());
         }
 
         /** The separator before the undeclared properties in the string form. */
-        public String additionalSeparator() {
-            return decided().hasFields() ? ", " : "";
+        public List<Boolean> additionalSeparators() {
+            return when(decided().hasFields());
         }
     }
 
-    /** The C# text of one model property that depends on what was decided about it. */
+    private static List<CSharpXmlText> docTexts(@Nullable String text) {
+        return text == null ? List.of()
+                : List.of(CSharpXmlText.of(DocText.Unescape.DOUBLE_QUOTED.apply(text)));
+    }
+
+    /** What the enum templates print for one enum, top-level or nested in a model. */
+    public static final class DecidedEnum {
+        private final DecidedModel view;
+        private final UnaryOperator<String> singleLine;
+
+        DecidedEnum(DecidedModel view, UnaryOperator<String> singleLine) {
+            this.view = view;
+            this.singleLine = singleLine;
+        }
+
+        public String typeName() {
+            return view.typeName();
+        }
+
+        @Nullable
+        public String rawType() {
+            return view.rawType();
+        }
+
+        public List<DecidedEnum> integers() {
+            return view.integerEnum() ? List.of(this) : List.of();
+        }
+
+        public List<DecidedEnum> texts() {
+            return view.integerEnum() ? List.of() : List.of(this);
+        }
+
+        /** One row per member, with its documentation and the blank line before the next one. */
+        public List<Map<String, Object>> members() {
+            final List<Map<String, Object>> out = new ArrayList<>();
+            final List<DecidedModel.Member> members = view.members();
+            for (int i = 0; i < members.size(); i++) {
+                final DecidedModel.Member member = members.get(i);
+                final String doc = member.doc();
+                out.add(Map.of("name", member.name(), "literal", member.literal(), "wire", member.wire(),
+                        "docTexts", doc == null ? List.of() : List.of(CSharpXmlText.of(
+                                singleLine.apply(DocText.Unescape.DOUBLE_QUOTED.apply(doc)))),
+                        "separators", OptionalBlock.when(i < members.size() - 1)));
+            }
+            return out;
+        }
+    }
+
+    /** What the model templates print for one property, each decision as a list they loop over. */
     public static final class PropertyText {
         private final CodegenModel model;
         private final CodegenProperty property;
@@ -972,86 +1275,147 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return Objects.requireNonNull((DecidedModel.Field) property.vendorExtensions.get("decided"));
         }
 
-        private String serializer() {
-            return "global::" + rootNamespace + ".ObjectSerializer.";
+        private static List<Boolean> when(boolean printed) {
+            return OptionalBlock.when(printed);
         }
 
-        /** The check that refuses a null this property was decoded with, nothing when it takes none. */
-        public String decodeGuard() {
-            final DecidedModel.Field field = decided();
-            if (field.inherited() || !field.guarded()) {
-                return "";
+        public String rootNamespace() {
+            return rootNamespace;
+        }
+
+        public String className() {
+            return model.classname;
+        }
+
+        public String name() {
+            return decided().name();
+        }
+
+        public String camelName() {
+            return decided().camelName();
+        }
+
+        public String typeText() {
+            return decided().typeText();
+        }
+
+        /** The check that refuses a null this property was decoded with, when it takes none. */
+        public List<Boolean> decodeGuards() {
+            return when(!decided().inherited() && decided().guarded());
+        }
+
+        /** The property's own declaration, which an inherited property does not have. */
+        public List<Boolean> declared() {
+            return when(!decided().inherited());
+        }
+
+        public List<CSharpXmlText> descriptionTexts() {
+            return docTexts(property.description);
+        }
+
+        public List<CSharpXmlText> exampleTexts() {
+            return CSharpXmlText.ifPresent(property.example);
+        }
+
+        public List<CSharpXmlText> pluralExampleTexts() {
+            final List<CSharpXmlText> out = new ArrayList<>();
+            final Object declared = property.vendorExtensions.get("pluralExamples");
+            if (declared instanceof List) {
+                for (final Object entry : (List<?>) declared) {
+                    final Map<?, ?> row = (Map<?, ?>) entry;
+                    out.add(CSharpXmlText.of(row.get("summary"), row.get("value")));
+                }
             }
-            return "        if (_" + field.camelName() + " is null)\n        {\n"
-                    + "            throw new System.Text.Json.JsonException(\"Required property '"
-                    + property.vendorExtensions.get("wireLiteral") + "' on " + model.classname
-                    + " was null\");\n        }\n";
+            return out;
         }
 
-        private String neverIgnored() {
-            return "    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]\n";
+        public List<Boolean> readOnlys() {
+            return when(decided().readOnly());
         }
 
-        /** The declaration of the property, with the attributes its presence and default call for. */
-        public String declaration() {
+        public List<Boolean> writeOnlys() {
+            return when(decided().writeOnly());
+        }
+
+        public List<Boolean> deprecations() {
+            return when(decided().deprecated());
+        }
+
+        public List<Boolean> obsoletes() {
+            return when(decided().obsolete());
+        }
+
+        public List<String> annotationLines() {
+            return decided().annotationLines();
+        }
+
+        public List<Boolean> jsonRequireds() {
+            return when(decided().defaultText() == null && decided().required());
+        }
+
+        /** The attribute that keeps a null on the wire. */
+        public List<Boolean> neverIgnores() {
             final DecidedModel.Field field = decided();
-            final String wire = "    [JsonPropertyName(\"" + property.vendorExtensions.get("wireLiteral") + "\")]\n";
-            final String type = field.typeText();
-            final String name = field.name();
-            if (field.defaultText() != null) {
-                return (field.nullable() ? neverIgnored() : "") + wire
-                        + "    public " + type + " " + name + " { get; init; } = " + field.defaultText() + ";\n";
+            if (field.defaultText() != null || field.required()) {
+                return when(field.nullable());
             }
-            final StringBuilder out = new StringBuilder();
-            if (field.required()) {
-                out.append("    [JsonRequired]\n").append(field.nullable() ? neverIgnored() : "");
-            } else if (Boolean.TRUE.equals(property.vendorExtensions.get("writesNull"))) {
-                out.append(neverIgnored());
-            }
-            out.append(wire);
-            if (field.guarded()) {
-                final String backing = "_" + field.camelName();
-                return out.append("    public required ").append(type).append(' ').append(name)
-                        .append("\n    {\n        get => ").append(backing)
-                        .append(";\n        init => ").append(backing).append(" = value;\n    }\n\n")
-                        .append("    private readonly ").append(type).append(' ').append(backing)
-                        .append(" = null!;\n").toString();
-            }
-            out.append("    public ").append(field.required() ? "required " : "").append(type).append(' ')
-                    .append(name).append(" { get; init; }");
-            if (!field.required() && Boolean.TRUE.equals(property.vendorExtensions.get("siblingDefaultIsEnum"))) {
-                out.append(" = global::").append(rootNamespace).append(".Models.")
-                        .append(property.vendorExtensions.get("siblingDefaultEnumType")).append('.')
-                        .append(property.vendorExtensions.get("siblingDefaultEnumVar")).append(';');
-            }
-            return out.append('\n').toString();
+            return when(Boolean.TRUE.equals(property.vendorExtensions.get("writesNull")));
         }
 
-        /** The comparison of this property with the other record's. */
-        public String equality() {
-            final DecidedModel.Field field = decided();
-            final String arguments = "(this." + field.name() + ", other." + field.name() + ")";
-            return field.equality().content()
-                    ? serializer() + "StructuralEquals" + arguments
-                    : "EqualityComparer<" + field.typeText() + ">.Default.Equals" + arguments;
+        /** The default the property is initialised with, when it has one. */
+        public List<String> defaultValues() {
+            return OptionalBlock.of(decided().defaultText());
         }
 
-        /** The statement that adds this property to the hash code. */
-        public String hash() {
-            final DecidedModel.Field field = decided();
-            final String value = "this." + field.name();
-            return "hash.Add(" + (field.equality().content()
-                    ? serializer() + "StructuralHashCode(" + value + ")" : value) + ");";
+        /** The declaration of a property that checks for null through a backing field. */
+        public List<Boolean> guardedBodies() {
+            return when(decided().defaultText() == null && decided().guarded());
         }
 
-        /** The statement that adds this property to the string form. */
-        public String describe() {
-            final DecidedModel.Field field = decided();
-            final String value = "this." + field.name();
-            return "sb.Append(\"" + (model.vars.indexOf(property) == 0 ? "" : ", ") + field.name()
-                    + "=\").Append(" + (field.redacted()
-                            ? value + " is null ? \"null\" : \"***\""
-                            : serializer() + "Describe(" + value + ")") + ");";
+        /** The declaration of a property with no default and no backing field. */
+        public List<Boolean> plainBodies() {
+            return when(decided().defaultText() == null && !decided().guarded());
+        }
+
+        public List<Boolean> requiredModifiers() {
+            return when(decided().required());
+        }
+
+        /** The enum member an optional property takes from a default declared beside its reference. */
+        public List<Map<String, Object>> enumDefaults() {
+            if (decided().required() || !Boolean.TRUE.equals(property.vendorExtensions.get("siblingDefaultIsEnum"))) {
+                return List.of();
+            }
+            return List.of(Map.of("namespace", rootNamespace,
+                    "type", String.valueOf(property.vendorExtensions.get("siblingDefaultEnumType")),
+                    "member", String.valueOf(property.vendorExtensions.get("siblingDefaultEnumVar"))));
+        }
+
+        /** What separates the property from the one after it. */
+        public List<Boolean> separators() {
+            return when(model.vars.indexOf(property) < model.vars.size() - 1);
+        }
+
+        /** The property is compared and hashed by its content. */
+        public List<Boolean> contentValues() {
+            return when(decided().equality().content());
+        }
+
+        /** The property is compared and hashed as it is. */
+        public List<Boolean> comparedValues() {
+            return when(!decided().equality().content());
+        }
+
+        public List<Boolean> leadingSeparators() {
+            return when(model.vars.indexOf(property) != 0);
+        }
+
+        public List<Boolean> redactions() {
+            return when(decided().redacted());
+        }
+
+        public List<Boolean> describedValues() {
+            return when(!decided().redacted());
         }
     }
 
@@ -1066,6 +1430,9 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         for (final List<CodegenParameter> params : List.of(
                 op.pathParams, op.queryParams, op.headerParams, op.cookieParams, op.formParams)) {
             params.forEach(p -> p.vendorExtensions.put("cs", new ParameterText(p, apiClass + "." + op.operationId)));
+        }
+        if (op.bodyParam != null) {
+            op.bodyParam.vendorExtensions.put("cs", new ParameterText(op.bodyParam));
         }
     }
 
@@ -1086,56 +1453,43 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             this.sseTerminator = sseTerminator;
         }
 
-        /** The arguments that decode a response with several success schemas or end an event stream. */
-        public String decodeArguments() {
-            final StringBuilder out = new StringBuilder();
-            if (!call().callStreamsAny() && call().callMultipleSuccesses()) {
-                out.append(statusDecoder());
-            }
-            if (call().callStreamsSse()) {
-                out.append(",\n                terminator: ")
-                        .append(sseTerminator.isEmpty() ? "null" : "\"" + sseTerminator + "\"");
-            }
-            return out.toString();
+        private static List<?> rows(@Nullable Object value) {
+            return value instanceof List ? (List<?>) value : List.of();
         }
 
-        private String statusDecoder() {
-            final List<?> rows = (List<?>) Objects.requireNonNull(call().callSuccessResponses());
+        private static boolean truthy(@Nullable Object value) {
+            return value != null && !Boolean.FALSE.equals(value);
+        }
+
+        /**
+         * The decoder of a response with several success schemas, at most one: the branch of each
+         * declared status, then the types an undeclared status is tried as.
+         */
+        public List<Map<String, Object>> statusDecoders() {
+            if (call().callStreamsAny() || !call().callMultipleSuccesses()) {
+                return List.of();
+            }
             final Object union = decorators().get("successUnionType");
-            final StringBuilder out = new StringBuilder(
-                    ",\n                decodeByStatus: (status, body) =>\n                {\n");
-            for (final Object entry : rows) {
+            final List<Map<String, Object>> branches = new ArrayList<>();
+            final List<Map<String, Object>> fallbacks = new ArrayList<>();
+            for (final Object entry : rows(call().callSuccessResponses())) {
                 final Map<?, ?> row = (Map<?, ?>) entry;
+                final boolean range = Boolean.TRUE.equals(row.get("isRange"));
+                final boolean last = Boolean.TRUE.equals(row.get("isLast"));
                 final Object type = row.get("returnType");
-                out.append("                    if (")
-                        .append(Boolean.TRUE.equals(row.get("isRange"))
-                                ? "status is >= 200 and < 300" : "status == " + row.get("statusCode"))
-                        .append(")\n                    {\n                        ").append(type)
-                        .append("? variant = Serializer.Deserialize<").append(type)
-                        .append(">(body);\n                        return variant is null ? null : new ")
-                        .append(union).append("(variant);\n                    }\n");
+                branches.add(Map.of("type", String.valueOf(type),
+                        "ranges", OptionalBlock.when(range),
+                        "codes", OptionalBlock.of(range ? null : String.valueOf(row.get("statusCode")))));
+                fallbacks.add(Map.of("type", String.valueOf(type),
+                        "tries", OptionalBlock.when(!last), "lastFallbacks", OptionalBlock.when(last)));
             }
-            out.append("                    /* An undeclared 2xx status names no schema: it decodes as the\n")
-                    .append("                       first declared success type that accepts the body, in\n")
-                    .append("                       declaration order. The last type's failure is the one raised. */\n");
-            for (final Object entry : rows) {
-                final Map<?, ?> row = (Map<?, ?>) entry;
-                final Object type = row.get("returnType");
-                if (Boolean.TRUE.equals(row.get("isLast"))) {
-                    out.append("                    ").append(type)
-                            .append("? lastVariant = Serializer.Deserialize<").append(type)
-                            .append(">(body);\n                    return lastVariant is null ? null : new ")
-                            .append(union).append("(lastVariant);\n");
-                } else {
-                    out.append("                    try\n                    {\n                        ").append(type)
-                            .append("? tried = Serializer.Deserialize<").append(type)
-                            .append(">(body);\n                        if (tried is not null)\n")
-                            .append("                        {\n                            return new ").append(union)
-                            .append("(tried);\n                        }\n                    }\n")
-                            .append("                    catch (SerializationException) { }\n");
-                }
-            }
-            return out.append("                }").toString();
+            return List.of(Map.of("union", String.valueOf(union), "branches", branches, "fallbacks", fallbacks));
+        }
+
+        /** The literal that ends an event stream, for a stream of server-sent events. */
+        public List<String> terminators() {
+            return OptionalBlock.of(!call().callStreamsSse() ? null
+                    : sseTerminator.isEmpty() ? "null" : "\"" + sseTerminator + "\"");
         }
 
         private DecidedCall call() {
@@ -1146,128 +1500,113 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return Objects.requireNonNull((Map<?, ?>) op.vendorExtensions.get("op"));
         }
 
-        private String declared(DecidedCall.Argument arg, boolean withDefault) {
+        private static String separator(List<?> before) {
+            return before.isEmpty() ? "" : ", ";
+        }
+
+        private static Map<String, Object> declared(
+                DecidedCall.Argument arg, boolean withDefault, String separator) {
             final boolean optional = Boolean.TRUE.equals(arg.get("nullable"));
             final Object type = arg.get("dataType");
-            return (type == null ? "" : type) + (optional ? "?" : "") + " " + arg.get("paramName")
-                    + (optional && withDefault ? " = null" : "");
+            return Map.of("separator", separator,
+                    "type", type == null ? "" : String.valueOf(type),
+                    "name", String.valueOf(arg.get("paramName")),
+                    "nullables", OptionalBlock.when(optional),
+                    "nullDefaults", OptionalBlock.when(optional && withDefault));
         }
 
-        private String declaredArguments() {
-            final List<String> out = new ArrayList<>();
+        /** The parameters of the method, as the caller passes them. */
+        public List<Map<String, Object>> arguments() {
+            final List<Map<String, Object>> out = new ArrayList<>();
             for (final DecidedCall.Argument arg : call().callSignature()) {
-                out.add(declared(arg, !arg.argBody() || !call().callOptionsRequired()));
+                out.add(declared(arg, !arg.argBody() || !call().callOptionsRequired(), separator(out)));
             }
-            return String.join(", ", out);
+            return out;
         }
 
-        private String selector() {
-            return call().callSelectsContentType() ? ", string? requestContentType = null" : "";
-        }
-
-        private String comma() {
-            return call().callCommaBeforeCancellation() ? ", " : "";
-        }
-
-        /** The parameters before the cancellation token, with the separating comma. */
-        public String parameters() {
-            return declaredArguments() + selector() + comma();
-        }
-
-        /** The parameters of the method the API class declares for the response or the stream. */
-        public String mainParameters() {
-            return parameters() + (call().callStreamOnly() ? "StreamOptions? streamOptions = null, " : "");
-        }
-
-        /** The parameters of a URL-paged method, which takes no content-type selector. */
-        public String urlPagedParameters() {
-            return declaredArguments() + comma();
-        }
-
-        /** The parameters of the private page method, each followed by a comma. */
-        public String pageParameters() {
-            final StringBuilder out = new StringBuilder();
-            call().callSignature().forEach(arg -> out.append(declared(arg, false)).append(", "));
-            return out.toString();
+        /** The parameters of the private page method, none of them with a default. */
+        public List<Map<String, Object>> pageArguments() {
+            final List<Map<String, Object>> out = new ArrayList<>();
+            call().callSignature().forEach(arg -> out.add(declared(arg, false, "")));
+            return out;
         }
 
         /** The parameters of the paginator method; an optional body has no default. */
-        public String paginatorParameters() {
-            final List<String> out = new ArrayList<>();
+        public List<Map<String, Object>> paginatorArguments() {
+            final List<Map<String, Object>> out = new ArrayList<>();
             for (final DecidedCall.Argument arg : call().callSignature()) {
-                out.add(declared(arg, !arg.argBody()));
+                out.add(declared(arg, !arg.argBody(), separator(out)));
             }
-            return String.join(", ", out) + comma();
+            return out;
         }
 
-        /** The arguments forwarded to the response method, before the cancellation token. */
-        public String forwarded() {
-            final List<String> out = new ArrayList<>();
-            call().callSignature().forEach(arg -> out.add(String.valueOf(arg.get("paramName"))));
-            return String.join(", ", out)
-                    + (call().callSelectsContentType() ? ", requestContentType" : "") + comma();
+        /** The parameters of an example method, without the server selector. */
+        public List<Map<String, Object>> exampleArguments() {
+            final List<Map<String, Object>> out = new ArrayList<>();
+            call().callSignatureNoServer().forEach(arg -> out.add(declared(arg, false, "")));
+            return out;
         }
 
-        /** The arguments of one page request, the Options object replaced by the one at the cursor. */
-        public String cursorArguments() {
-            final List<String> out = new ArrayList<>();
-            call().callSignature().forEach(arg -> out.add(arg.argOptions()
-                    ? "pageOptions.WithCursor(pageCursor)" : String.valueOf(arg.get("paramName"))));
-            return String.join(", ", out) + comma();
+        /** The comma between the arguments and the cancellation token, when one is needed. */
+        public List<Boolean> commas() {
+            return when(call().callCommaBeforeCancellation());
         }
 
-        /** The declared parameters of an example method, each after a comma, without the server selector. */
-        public String exampleParameters() {
-            final StringBuilder out = new StringBuilder();
-            call().callSignatureNoServer().forEach(arg -> out.append(", ").append(declared(arg, false)));
-            return out.toString();
-        }
-
-        /** The documentation lines of the error responses the operation declares, each after a line break. */
-        public String errorDocLines() {
-            final Object rows = call().callErrorResponses();
-            if (!(rows instanceof List)) {
-                return "";
+        /**
+         * The arguments forwarded to another method: each by name, and the Options object marked,
+         * since a page request replaces it with the one at the cursor.
+         */
+        public List<Map<String, Object>> forwardedArguments() {
+            final List<Map<String, Object>> out = new ArrayList<>();
+            for (final DecidedCall.Argument arg : call().callSignature()) {
+                out.add(Map.of("separator", separator(out), "name", String.valueOf(arg.get("paramName")),
+                        "plains", OptionalBlock.when(!arg.argOptions()),
+                        "cursors", OptionalBlock.when(arg.argOptions())));
             }
-            final StringBuilder out = new StringBuilder();
-            for (final Object entry : (List<?>) rows) {
+            return out;
+        }
+
+        /** One row per error response the operation declares, as its documentation names it. */
+        public List<Map<String, Object>> errorDocs() {
+            final List<Map<String, Object>> out = new ArrayList<>();
+            for (final Object entry : rows(call().callErrorResponses())) {
                 final Map<?, ?> row = (Map<?, ?>) entry;
                 final boolean schema = Boolean.TRUE.equals(row.get("hasSchema"));
-                out.append("\n    /// <exception cref=\"")
-                        .append(row.get(schema ? "schemaClassName" : "statusClassName"))
-                        .append("\">Thrown on HTTP ").append(row.get("status"))
-                        .append(schema ? " with a <see cref=\"" + row.get("schemaName") + "\"/> body" : "")
-                        .append(".</exception>");
+                out.add(Map.of(
+                        "cref", String.valueOf(row.get(schema ? "schemaClassName" : "statusClassName")),
+                        "status", String.valueOf(row.get("status")),
+                        "schemas", OptionalBlock.of(schema ? String.valueOf(row.get("schemaName")) : null)));
             }
-            return out.toString();
+            return out;
         }
 
-        /** The {@code <T>} after {@code Task}, nothing for an operation without a body. */
-        public String taskResult() {
-            return call().callReturns() ? "<" + op.returnType + ">" : "";
+        /** The type argument of the {@code Task}, when the operation returns a body. */
+        public List<String> taskResults() {
+            return OptionalBlock.of(call().callReturns() ? op.returnType : null);
         }
 
-        /** The documentation line of the Options parameter, nothing without one. */
-        public String optionsDocLine() {
-            if (call().callSignature().stream().noneMatch(DecidedCall.Argument::argOptions)) {
-                return "";
-            }
-            final boolean fields = !op.queryParams.isEmpty() || !op.headerParams.isEmpty()
+        private boolean hasOptions() {
+            return call().callSignature().stream().anyMatch(DecidedCall.Argument::argOptions);
+        }
+
+        private boolean hasFields() {
+            return !op.queryParams.isEmpty() || !op.headerParams.isEmpty()
                     || !op.formParams.isEmpty() || !op.cookieParams.isEmpty();
-            return "\n    /// <param name=\"options\">"
-                    + (fields ? "Options for query, header, form, and cookie parameters."
-                            : "Options carrying the per-call timeout, headers and retry budget.")
-                    + "</param>\n\n";
         }
 
-        /** The documentation line of the content-type selector, nothing without one. */
-        public String selectorDocLine() {
-            if (!call().callSelectsContentType()) {
-                return "";
-            }
-            return "    /// <param name=\"requestContentType\">Optional request Content-Type, chosen from the"
-                    + " operation's declared content-types (" + mediaTypes(op.consumes, "")
-                    + "). Defaults to the first declared type when null.</param>\n";
+        /** The documentation of an Options parameter that carries parameters of the operation. */
+        public List<Boolean> fieldOptionsDocs() {
+            return when(hasOptions() && hasFields());
+        }
+
+        /** The documentation of an Options parameter that carries only per-call settings. */
+        public List<Boolean> settingsOptionsDocs() {
+            return when(hasOptions() && !hasFields());
+        }
+
+        /** The documentation of the content-type selector, holding the declared types. */
+        public List<String> selectorDocs() {
+            return OptionalBlock.of(call().callSelectsContentType() ? mediaTypes(op.consumes, "") : null);
         }
 
         private static String mediaTypes(@Nullable List<Map<String, String>> types, String quote) {
@@ -1283,119 +1622,111 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return mediaTypes(op.consumes, "\"");
         }
 
-        /** The documentation line of the stream settings, nothing for a buffered operation. */
-        public String streamOptionsDocLine() {
-            return call().callStreamOnly()
-                    ? "    /// <param name=\"streamOptions\">The stream settings (idle timeout, reconnects,"
-                            + " last event id, size limit), or null for the defaults.</param>\n"
-                    : "";
+        /** The dispatch of an operation that answers with a stream of bytes. */
+        public List<Boolean> binaryInvokes() {
+            return when(call().callStreamsBinary());
         }
 
-        /** What the summary of the response method adds. */
-        public String summarySuffix() {
-            return call().callStreamOnly() ? "" : " (with HTTP info)";
+        /** The dispatch of an operation that answers with server-sent events. */
+        public List<Boolean> sseInvokes() {
+            return when(call().callStreamsSse());
         }
 
-        /** The description of what the response method returns. */
-        public String returnsText() {
-            return call().callStreamOnly()
-                    ? "The open stream; dispose it (<c>await using</c>) when you stop early."
-                    : "ApiResult containing the response data, status code, raw body, and headers.";
+        /** The dispatch of an operation that answers with JSON Lines. */
+        public List<Boolean> jsonLinesInvokes() {
+            return when(call().callStreamsJsonLines());
         }
 
-        /** The return type and name of the response or stream method. */
-        public String mainResult() {
-            return call().callStreamOnly() ? String.valueOf(op.returnType)
-                    : "ApiResult<" + call().callReturnOrObject() + ">";
+        /** The dispatch of an operation that answers with a whole response. */
+        public List<Boolean> resultInvokes() {
+            return when(!call().callStreamsAny());
         }
 
-        /** The name suffix of the response or stream method. */
-        public String mainSuffix() {
-            return call().callStreamOnly() ? "StreamAsync" : "WithHttpInfoAsync";
+        /** The name of the body argument of an operation that sends a body as it is. */
+        public List<String> bodyNames() {
+            return OptionalBlock.of(!op.getHasFormParams() && op.bodyParam != null ? op.bodyParam.paramName : null);
         }
 
-        /** The dispatch call the method makes, up to its opening parenthesis. */
-        public String invoker() {
-            final Object item = decorators().get("streamItem");
-            final StringBuilder out = new StringBuilder();
-            if (call().callStreamsBinary()) {
-                out.append("InvokeApiForStreamAsync(");
+        /** The body argument of an operation that sends nothing. */
+        public List<Boolean> noBodies() {
+            return when(!op.getHasFormParams() && op.bodyParam == null);
+        }
+
+        /** The accept argument of an operation that declares no response types. */
+        public List<Boolean> noAccepts() {
+            return when(op.produces == null || op.produces.isEmpty());
+        }
+
+        /** The request content type of an operation that offers no choice of one. */
+        public List<String> fixedContentTypes() {
+            return call().callSelectsContentType()
+                    ? List.of() : List.of(String.valueOf(decorators().get("effectiveConsumes")));
+        }
+
+        /** The argument line that carries the response type. */
+        public List<Boolean> typedResults() {
+            return when(!call().callStreamsAny() && call().callReturns());
+        }
+
+        /** The argument line of a whole response that has no body type. */
+        public List<Boolean> untypedResults() {
+            return when(!call().callStreamsAny() && !call().callReturns());
+        }
+
+        private boolean combines() {
+            return op.hasAuthMethods && call().callCombinesSchemes();
+        }
+
+        /** The credential of an operation whose security combines schemes, with each alternative. */
+        public List<Map<String, Object>> requirementAuths() {
+            if (!combines()) {
+                return List.of();
             }
-            if (call().callStreamsSse()) {
-                out.append("InvokeApiForSseAsync<").append(item).append(">(");
-            }
-            if (call().callStreamsJsonLines()) {
-                out.append("InvokeApiForJsonLinesAsync<").append(item).append(">(");
-            }
-            if (!call().callStreamsAny()) {
-                out.append("InvokeApiForResultAsync<").append(call().callReturnOrObject()).append(">(");
-            }
-            return out.toString();
-        }
-
-        /** The argument that carries the request body. */
-        public String bodyArgument() {
-            if (op.getHasFormParams()) {
-                return "formBody";
-            }
-            return op.bodyParam == null ? "null" : op.bodyParam.paramName;
-        }
-
-        /** The argument that carries the accepted response types. */
-        public String acceptArgument() {
-            return op.produces == null || op.produces.isEmpty() ? "[]" : op.operationId + "Accepts";
-        }
-
-        /** The argument that carries the request content type. */
-        public String contentTypeArgument() {
-            if (call().callSelectsContentType()) {
-                return "effectiveRequestContentType";
-            }
-            return "\"" + decorators().get("effectiveConsumes") + "\"";
-        }
-
-        /** The line that carries the response type, nothing for a streamed response. */
-        public String resultTypeLine() {
-            if (call().callStreamsAny()) {
-                return "";
-            }
-            return "                " + (call().callReturns() ? "typeof(" + op.returnType + ")" : "null") + ",\n";
-        }
-
-        /** The authenticator argument, with the raw-body flag of a binary body. */
-        public String authArguments() {
-            final StringBuilder out = new StringBuilder();
-            if (op.hasAuthMethods && call().callCombinesSchemes()) {
-                final List<String> alternatives = new ArrayList<>();
-                for (final Object alternative : (List<?>) Objects.requireNonNull(call().callSecurityAlternatives())) {
-                    final List<String> ids = new ArrayList<>();
-                    for (final Object scheme : (List<?>) Objects.requireNonNull(((Map<?, ?>) alternative).get("schemeIds"))) {
-                        ids.add("\"" + ((Map<?, ?>) scheme).get("schemeId") + "\"");
-                    }
-                    alternatives.add("new List<string> { " + String.join(", ", ids) + " }");
+            final List<Map<String, String>> alternatives = new ArrayList<>();
+            for (final Object alternative : rows(call().callSecurityAlternatives())) {
+                final List<String> ids = new ArrayList<>();
+                for (final Object scheme : rows(((Map<?, ?>) alternative).get("schemeIds"))) {
+                    ids.add("\"" + ((Map<?, ?>) scheme).get("schemeId") + "\"");
                 }
-                out.append("ResolveRequirementAuth(").append(String.join(", ", alternatives)).append(')');
-            } else if (op.hasAuthMethods) {
-                final List<String> names = new ArrayList<>();
-                op.authMethods.forEach(method -> names.add("\"" + method.name + "\""));
-                out.append("ResolveSchemeAuth(").append(String.join(", ", names)).append(')');
-            } else {
-                out.append(call().callAnonymous() ? "NoAuth.Instance" : "null");
+                alternatives.add(Map.of(
+                        "separator", alternatives.isEmpty() ? "" : ", ", "ids", String.join(", ", ids)));
             }
-            if (!op.getHasFormParams() && op.bodyParam != null && op.bodyParam.isBinary) {
-                out.append(",\n                rawBody: true");
-            }
-            return out.toString();
+            return List.of(Map.of("alternatives", alternatives));
         }
 
-        /** The arguments only a streamed response takes. */
-        public String streamArguments() {
-            if (!call().callStreamOnly()) {
-                return "";
+        /** The names of the schemes of an operation that takes the first credential it finds. */
+        public List<String> schemeAuths() {
+            if (!op.hasAuthMethods || combines()) {
+                return List.of();
             }
-            return (call().callStreamTyped() ? "" : ",\n                text: true")
-                    + ",\n                streamOptions: streamOptions"
-                    + (call().callStreamRecordSeparated() ? ",\n                recordSeparated: true" : "");
+            final List<String> names = new ArrayList<>();
+            op.authMethods.forEach(method -> names.add("\"" + method.name + "\""));
+            return List.of(String.join(", ", names));
+        }
+
+        /** The credential of an operation that is declared anonymous. */
+        public List<Boolean> anonymousAuths() {
+            return when(!op.hasAuthMethods && call().callAnonymous());
+        }
+
+        /** The credential of an operation that declares nothing about security. */
+        public List<Boolean> nullAuths() {
+            return when(!op.hasAuthMethods && !call().callAnonymous());
+        }
+
+        /** The argument of a binary request body, which is sent as it is. */
+        public List<Boolean> rawBodies() {
+            return when(!op.getHasFormParams() && op.bodyParam != null && op.bodyParam.isBinary);
+        }
+
+        /** The argument of a stream whose items are text. */
+        public List<Boolean> textStreams() {
+            return when(call().callStreamOnly() && !call().callStreamTyped());
+        }
+
+        /** The argument of a stream whose records are separated by the record separator. */
+        public List<Boolean> recordSeparatedStreams() {
+            return when(call().callStreamOnly() && call().callStreamRecordSeparated());
         }
 
         @Nullable
@@ -1404,14 +1735,18 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return paged instanceof Map ? ((Map<?, ?>) paged).get(key) : null;
         }
 
-        /** The raw query argument; a page that follows a URL drops it. */
-        public String rawQueryArgument() {
-            return Boolean.TRUE.equals(paging("isUrlPaged"))
-                    ? "pageUrl == null ? options?.RawQuery : null"
-                    : "options?.RawQuery";
+        /** The method and the arguments of a list that follows a URL. */
+        public List<Boolean> urlPagedMethods() {
+            return when(Boolean.TRUE.equals(paging("isUrlPaged")));
         }
 
-        private String optionsType() {
+        /** The method and the arguments of an operation that follows no URL. */
+        public List<Boolean> plainMethods() {
+            return when(!Boolean.TRUE.equals(paging("isUrlPaged")));
+        }
+
+        /** The type of the Options object, nothing without one. */
+        public String optionsType() {
             for (final DecidedCall.Argument arg : call().callSignature()) {
                 if (arg.argOptions()) {
                     return String.valueOf(arg.get("dataType"));
@@ -1420,41 +1755,263 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return "";
         }
 
-        /** The opening of the paginator method: the brace, the null check and the Options of the first page. */
-        public String pageOpening() {
-            final StringBuilder out = new StringBuilder("{");
-            if (call().callOptionsRequired()) {
-                out.append("\n        ArgumentNullException.ThrowIfNull(options);");
+        private static List<Boolean> when(boolean printed) {
+            return OptionalBlock.when(printed);
+        }
+
+        /** The remarks of the operation, when it has notes. */
+        public List<CSharpXmlText> noteTexts() {
+            return CSharpXmlText.ifPresent(op.notes);
+        }
+
+        /** The paragraph that names the scopes the operation needs. */
+        public List<Boolean> scopeNotes() {
+            return when(truthy(call().callScopeSummary()));
+        }
+
+        /** The tags around the descriptions of the responses, when there is any. */
+        public List<Boolean> responseRemarks() {
+            return when(!rows(call().callResponseSummaries()).isEmpty());
+        }
+
+        /** The descriptions of the responses, as documentation text. */
+        public List<CSharpXmlText> responseSummaryTexts() {
+            final List<CSharpXmlText> out = new ArrayList<>();
+            rows(call().callResponseSummaries()).forEach(text -> out.add(CSharpXmlText.of(text)));
+            return out;
+        }
+
+        /** The request body parameter, when the operation takes one. */
+        public List<CodegenParameter> bodyParams() {
+            return OptionalBlock.of(op.bodyParam);
+        }
+
+        /** What an operation with servers of its own adds for the server argument. */
+        public List<Boolean> serverSelectors() {
+            return when(op.servers != null && !op.servers.isEmpty());
+        }
+
+        /** The empty comment line before the examples, when there is any. */
+        public List<Boolean> exampleMarkers() {
+            return when(!rows(call().callExamples()).isEmpty());
+        }
+
+        /** The declared examples of the operation, as documentation text. */
+        public List<Map<String, Object>> examples() {
+            final List<Map<String, Object>> out = new ArrayList<>();
+            for (final Object entry : rows(call().callExamples())) {
+                final Map<?, ?> row = (Map<?, ?>) entry;
+                out.add(Map.of(
+                        "exampleHeadings", List.of(CSharpXmlText.of(row.get("heading"), row.get("summary"))),
+                        "descriptions", Boolean.TRUE.equals(row.get("hasDescription"))
+                                ? List.of(CSharpXmlText.of(row.get("description"))) : List.of(),
+                        "exampleValues", List.of(CSharpXmlText.of(row.get("value")))));
             }
-            if (!Boolean.TRUE.equals(paging("isUrlPaged"))) {
-                out.append("\n        ").append(optionsType()).append(" pageOptions = options")
-                        .append(call().callOptionsRequired() ? "" : " ?? new " + optionsType() + "()").append(';');
+            return out;
+        }
+
+        /** The empty comment line before the exposed extensions, when there is any. */
+        public List<Boolean> extensionMarkers() {
+            return when(!rows(call().callExposedExtensions()).isEmpty());
+        }
+
+        /** The exposed extensions of the operation, as documentation text. */
+        public List<CSharpXmlText> extensionTexts() {
+            final List<CSharpXmlText> out = new ArrayList<>();
+            for (final Object entry : rows(call().callExposedExtensions())) {
+                final Map<?, ?> row = (Map<?, ?>) entry;
+                out.add(CSharpXmlText.of(row.get("name"), row.get("value")));
             }
-            return out.toString();
+            return out;
         }
 
-        /** What the documentation of a counted list adds about its end. */
-        public String hasMoreDoc() {
-            return Boolean.TRUE.equals(paging("hasHasMore")) ? " or when its has_more flag is false" : "";
+        /** The link to the external documentation of the operation, when it declares one. */
+        public List<Map<String, Object>> externalLinks() {
+            return op.externalDocs == null ? List.of()
+                    : List.of(externalLink(op.externalDocs.getUrl(), op.externalDocs.getDescription()));
         }
 
-        /** The selector of whether a page has a successor. */
-        public String hasMoreArgument() {
-            return Boolean.TRUE.equals(paging("hasHasMore"))
-                    ? "page => page." + paging("hasMorePropertyName") + " != false"
-                    : "null";
+        /** The members of an operation that returns a value. */
+        public List<Boolean> returning() {
+            return when(call().callReturns());
         }
 
-        /** The selector of the items of a page that follows a Link header. */
-        public String linkItems() {
-            return Boolean.TRUE.equals(paging("itemsFromBody"))
-                    ? "page => page" : "page => page." + paging("itemsPropertyName");
+        /** The members of an operation that returns nothing. */
+        public List<Boolean> voiding() {
+            return when(!call().callReturns());
         }
 
-        /** The selector of the next URL of a page. */
-        public String nextUrl() {
-            return "page => page." + paging("nextUrlPropertyName")
-                    + (Boolean.TRUE.equals(paging("nextUrlIsUri")) ? "?.ToString()" : "");
+        /** The check that a response carried a body, which a stream of bytes does not need. */
+        public List<Boolean> bodyChecks() {
+            return when(!call().callStreamsBinary());
+        }
+
+        /** The quoted response types the operation accepts, joined, when it declares any. */
+        public List<String> acceptLists() {
+            return OptionalBlock.of(op.produces == null || op.produces.isEmpty()
+                    ? null : mediaTypes(op.produces, "\""));
+        }
+
+        /** The quoted prefixes of the media ranges the operation accepts, joined, when it has any. */
+        public List<String> mediaRangeLists() {
+            if (!call().callMediaRanges()) {
+                return List.of();
+            }
+            final List<String> out = new ArrayList<>();
+            for (final Object row : rows(call().callMediaRangePrefixes())) {
+                out.add("\"" + ((Map<?, ?>) row).get("prefix") + "\"");
+            }
+            return List.of(String.join(", ", out));
+        }
+
+        /** The selection of the request content type, when the operation offers one. */
+        public List<Boolean> contentSelectors() {
+            return when(call().callSelectsContentType());
+        }
+
+        /** The check of a chosen content type against declared media ranges. */
+        public List<Boolean> mediaRangeChecks() {
+            return when(call().callMediaRanges());
+        }
+
+        /** The check of a chosen content type against the declared types alone. */
+        public List<Boolean> exactTypeChecks() {
+            return when(!call().callMediaRanges());
+        }
+
+        /** What an operation with cookie parameters adds. */
+        public List<Boolean> cookieBlocks() {
+            return when(!op.cookieParams.isEmpty());
+        }
+
+        /** What an operation with form fields adds. */
+        public List<Boolean> formBlocks() {
+            return when(!op.formParams.isEmpty());
+        }
+
+        /** The error classes of an operation that declares error schemas. */
+        public List<Boolean> typedErrors() {
+            return when(call().callTypedErrors());
+        }
+
+        /** The operation id of the document as the body of a string literal. */
+        public String specIdLiteral() {
+            return escapeStringLiteralBody(call().callSpecOperationId());
+        }
+
+        private boolean pages(String style) {
+            final Object paged = call().callPagination();
+            return paged instanceof Map && Boolean.TRUE.equals(((Map<?, ?>) paged).get(style));
+        }
+
+        /** The marker of a deprecated operation. */
+        public List<Boolean> deprecations() {
+            return when(call().callDeprecated());
+        }
+
+        /** The members of an operation that is only offered as a stream. */
+        public List<Boolean> streamOnlyMethods() {
+            return when(call().callStreamOnly());
+        }
+
+        /** The members of an operation that answers with a whole response. */
+        public List<Boolean> bufferedMethods() {
+            return when(!call().callStreamOnly());
+        }
+
+        /** The words for a stream of server-sent events. */
+        public List<Boolean> sseStreams() {
+            return when(call().callStreamsSse());
+        }
+
+        /** The words for a stream of JSON Lines. */
+        public List<Boolean> jsonLinesStreams() {
+            return when(call().callStreamsJsonLines());
+        }
+
+        /** The paginator members of a paged operation. */
+        public List<Boolean> pagedMethods() {
+            return when(call().callPaged());
+        }
+
+        /** The text of a list that pages by token. */
+        public List<Boolean> tokenPages() {
+            return when(pages("isToken"));
+        }
+
+        /** The text of a list that pages by the id of an item. */
+        public List<Boolean> idPages() {
+            return when(pages("isId"));
+        }
+
+        /** The text of a list that pages by offset. */
+        public List<Boolean> offsetPages() {
+            return when(pages("isOffset"));
+        }
+
+        /** The text of a list that pages by page number. */
+        public List<Boolean> numberedPages() {
+            return when(pages("isPage"));
+        }
+
+        /** The text of a list that follows the Link header. */
+        public List<Boolean> linkPages() {
+            return when(pages("isLink"));
+        }
+
+        /** The text of a list that follows a URL in the body. */
+        public List<Boolean> nextUrlPages() {
+            return when(pages("isBody"));
+        }
+
+        /** The text for a method that takes an Options object. */
+        public List<Boolean> optionsArguments() {
+            return when(call().callSignature().stream().anyMatch(DecidedCall.Argument::argOptions));
+        }
+
+        /** The check of an Options object that must be passed. */
+        public List<Boolean> requiredOptions() {
+            return when(call().callOptionsRequired());
+        }
+
+        /** The default of an Options object that may be left out. */
+        public List<Boolean> optionalOptions() {
+            return when(!call().callOptionsRequired());
+        }
+
+        /** The Options object of the first page, for a list that sends a cursor in it. */
+        public List<Boolean> cursorOptions() {
+            return when(!Boolean.TRUE.equals(paging("isUrlPaged")));
+        }
+
+        /** The text for a list whose pages say whether more follow. */
+        public List<Boolean> hasMoreFlags() {
+            return when(Boolean.TRUE.equals(paging("hasHasMore")));
+        }
+
+        /** The text for a counted list whose pages do not say whether more follow. */
+        public List<Boolean> noHasMoreFlags() {
+            return when(!Boolean.TRUE.equals(paging("hasHasMore")));
+        }
+
+        /** The member access of a page whose items are a property of it. */
+        public List<Boolean> itemsMembers() {
+            return when(!Boolean.TRUE.equals(paging("itemsFromBody")));
+        }
+
+        /** The conversion of a next URL that is declared as a Uri. */
+        public List<Boolean> uriNextUrls() {
+            return when(Boolean.TRUE.equals(paging("nextUrlIsUri")));
+        }
+
+        /** The summary as documentation text. */
+        public List<CSharpXmlText> summaryTexts() {
+            return List.of(CSharpXmlText.of(op.summary));
+        }
+
+        /** The path template as the body of a string literal. */
+        public String pathLiteral() {
+            return escapeStringLiteralBody(op.path);
         }
     }
 
@@ -1475,38 +2032,120 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             this.call = call;
         }
 
-        private String missing() {
-            return "\"Missing the required parameter '" + p.paramName + "' when calling " + call + "\"";
+        /** The description as documentation text. */
+        public List<CSharpXmlText> descriptionTexts() {
+            return List.of(CSharpXmlText.of(p.description));
         }
 
-        /** The check that reports a null Options object through this field, nothing for an optional one. */
-        public String nullOptionsGuard() {
-            return p.required
-                    ? "            RequireOption(null, nameof(options) + \"." + p.vendorExtensions.get("pascalName")
-                            + "\", " + missing() + ");\n"
-                    : "";
+        /** The marker of a deprecated parameter. */
+        public List<Boolean> deprecations() {
+            return OptionalBlock.when(p.isDeprecated);
         }
 
-        /** The checks that this field of the Options object is set and not empty, nothing for an optional one. */
-        public String requiredGuard() {
-            if (!p.required) {
-                return "";
+        /** The operation the parameter belongs to, as the message about a missing value names it. */
+        public String callName() {
+            return call;
+        }
+
+        /** The check that reports a null Options object through this field. */
+        public List<Boolean> nullOptionsChecks() {
+            return OptionalBlock.when(p.required);
+        }
+
+        private boolean nullableQuery() {
+            return p.isQueryParam && decided().queryRequiredNullable();
+        }
+
+        /** The check that this field of the Options object is set. */
+        public List<Boolean> requiredChecks() {
+            return OptionalBlock.when(p.required && !nullableQuery());
+        }
+
+        /** The check that a required query value that may be null is not the empty text. */
+        public List<Boolean> emptyNullableChecks() {
+            return OptionalBlock.when(p.required && flagged("guardsEmpty") && nullableQuery());
+        }
+
+        /** The check that a required value is not the empty text. */
+        public List<Boolean> emptyTextChecks() {
+            return OptionalBlock.when(p.required && flagged("guardsEmpty") && !nullableQuery());
+        }
+
+        private boolean flagged(String key) {
+            return truthy(p.vendorExtensions.get(key));
+        }
+
+        /** The null check of a path parameter of a reference type. */
+        public List<Boolean> nullGuards() {
+            return OptionalBlock.when(flagged("guardsNull"));
+        }
+
+        /** The empty-text check of a path parameter. */
+        public List<Boolean> emptyGuards() {
+            return OptionalBlock.when(flagged("guardsEmpty"));
+        }
+
+        /** The examples of the parameter, as documentation text. */
+        public List<CSharpXmlText> exampleTexts() {
+            final List<CSharpXmlText> out = new ArrayList<>();
+            final Object declared = p.vendorExtensions.get("pluralExamples");
+            if (declared instanceof List) {
+                for (final Object entry : (List<?>) declared) {
+                    final Map<?, ?> row = (Map<?, ?>) entry;
+                    out.add(CSharpXmlText.of(row.get("summary"), row.get("value")));
+                }
             }
-            final boolean nullableQuery = p.isQueryParam && decided().queryRequiredNullable();
-            final String field = "options." + p.vendorExtensions.get("pascalName");
-            final String name = "nameof(options) + \".\" + nameof(" + field + ")";
-            final StringBuilder out = new StringBuilder();
-            if (!nullableQuery) {
-                out.append("        RequireOption(").append(field).append(", ").append(name).append(", ")
-                        .append(missing()).append(");\n");
-            }
-            if (truthy(p.vendorExtensions.get("guardsEmpty"))) {
-                out.append("        if (").append(field)
-                        .append(nullableQuery ? " is { Length: 0 }" : ".ToString().Length == 0")
-                        .append(")\n        {\n            throw new ArgumentException(").append(missing())
-                        .append(", ").append(name).append(");\n        }\n");
-            }
-            return out.toString();
+            return out;
+        }
+
+        /** The serialisation style of the parameter, as text. */
+        public String styleText() {
+            return String.valueOf(p.style);
+        }
+
+        /** A query value written as the JSON of its content type. */
+        public List<Boolean> contentQueries() {
+            return OptionalBlock.when(decided().queryContent());
+        }
+
+        /** A query value written as a deep object. */
+        public List<Boolean> deepQueries() {
+            return OptionalBlock.when(decided().queryDeepObject());
+        }
+
+        /** A required query value that may be null. */
+        public List<Boolean> nullableQueries() {
+            return OptionalBlock.when(decided().queryRequiredNullable());
+        }
+
+        /** A styled query value that may be sent empty. */
+        public List<Boolean> emptyStyledQueries() {
+            return OptionalBlock.when(decided().queryStyledAllowEmpty());
+        }
+
+        /** A styled query value. */
+        public List<Boolean> styledQueries() {
+            return OptionalBlock.when(decided().queryStyled());
+        }
+
+        /** A cookie written in the cookie style. */
+        public List<Boolean> cookieStyles() {
+            return OptionalBlock.when(decided().cookieStyle());
+        }
+
+        /** A cookie written as one validated name and value. */
+        public List<Boolean> plainCookies() {
+            return OptionalBlock.when(!decided().cookieStyle());
+        }
+
+        /** A form field that is always sent. */
+        public List<Boolean> requiredFields() {
+            return OptionalBlock.when(p.required);
+        }
+
+        /** A form field that is sent when it is set. */
+        public List<Boolean> optionalFields() {
+            return OptionalBlock.when(!p.required);
         }
 
         private DecidedParameter decided() {
@@ -1531,92 +2170,83 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return Boolean.TRUE.equals(p.vendorExtensions.get("contentJson"));
         }
 
-        private String styled(String name, String location, String indent) {
-            return indent + "ValueSerializer.SerializeStyled(\n"
-                    + indent + "    " + name + ",\n"
-                    + indent + "    " + ("header".equals(location) || "cookie".equals(location)
-                            ? "options." + p.vendorExtensions.get("pascalName") : p.paramName) + ",\n"
-                    + indent + "    \"" + location + "\",\n"
-                    + indent + "    \"" + p.dataType + "\",\n"
-                    + indent + "    null,\n"
-                    + indent + "    \"" + p.style + "\",\n"
-                    + indent + "    " + p.isExplode + "\n"
-                    + indent + ")!";
+        /** A value written as the JSON of its content type. */
+        public List<Boolean> jsonContents() {
+            return OptionalBlock.when(contentJson());
         }
 
-        /** The value that replaces the placeholder of a path parameter, as an argument line. */
-        public String pathValue() {
-            if (contentJson()) {
-                return "            SerializeContentParameter(" + p.paramName + ", \"path\"),";
-            }
-            final String call = "(string)ValueSerializer.SerializeStyled("
-                    + p.vendorExtensions.get("pathNameExpression") + ", " + p.paramName
-                    + ", \"path\", \"" + p.dataType + "\", null, \"" + p.style + "\", " + p.isExplode + ")!";
-            return decided().pathAllowReserved()
-                    ? "            ValueSerializer.AllowReservedInPath(\n                " + call
-                            + "\n            ),"
-                    : "            " + call + ",";
+        /** A header or cookie value written by the value serializer. */
+        public List<Boolean> styledValues() {
+            return OptionalBlock.when(!contentJson());
         }
 
-        /** The text a header parameter is assigned. */
-        public String headerValue() {
-            if (contentJson()) {
-                return "SerializeContentParameter(\n                options."
-                        + p.vendorExtensions.get("pascalName") + ",\n                \"header\"\n            );";
-            }
-            return "(string)\n"
-                    + styled("\"" + p.vendorExtensions.get("wireLiteral") + "\"", "header", "                ") + ";";
+        /** A path value that keeps reserved characters. */
+        public List<Boolean> reservedPaths() {
+            return OptionalBlock.when(!contentJson() && decided().pathAllowReserved());
         }
 
-        /** The text the value of a cookie parameter is assigned. */
-        public String cookieValue() {
-            if (contentJson()) {
-                return "SerializeContentParameter(\n                options."
-                        + p.vendorExtensions.get("pascalName") + ",\n                \"cookie\"\n            );";
-            }
-            return "(string)\n"
-                    + styled("\"" + p.vendorExtensions.get("wireLiteral") + "\"", "cookie", "                ") + ";";
+        /** A path value written by the value serializer alone. */
+        public List<Boolean> styledPaths() {
+            return OptionalBlock.when(!contentJson() && !decided().pathAllowReserved());
         }
 
-        /** The fields of a deep-object query parameter, as an argument. */
-        public String deepObjectFields() {
-            final String value = "options." + p.vendorExtensions.get("pascalName");
-            return p.isMap
-                    ? value + ".ToDictionary(\n                    entry => entry.Key,\n"
-                            + "                    entry => (object?)entry.Value\n                )"
-                    : "ToDeepObjectFields(" + value + ")";
+        /** A deep object read from a dictionary. */
+        public List<Boolean> mapFields() {
+            return OptionalBlock.when(p.isMap);
         }
 
-        /** The value this form field puts in the form body. */
-        public String formValue() {
-            final DecidedParameter d = decided();
-            final String wire = String.valueOf(p.vendorExtensions.get("wireLiteral"));
-            final String field = "options." + p.vendorExtensions.get("pascalName");
-            final boolean reserved = truthy(d.valueFormAllowReserved());
-            final String value;
-            if (truthy(d.valueFormStyled())) {
-                value = "ValueSerializer.MaybeAllowReserved(ValueSerializer.SerializeStyled(\"" + wire + "\", "
-                        + field + ", \"query\", \"" + p.dataType + "\", null, \"" + p.style + "\", "
-                        + p.isExplode + "), " + reserved + ")!";
-            } else {
-                value = reserved ? "new ValueSerializer.AllowReservedValue(" + field + ")" : field;
+        /** A deep object read from a model. */
+        public List<Boolean> objectFields() {
+            return OptionalBlock.when(!p.isMap);
+        }
+
+        /** A form field written by the value serializer. */
+        public List<Boolean> styledFields() {
+            return OptionalBlock.when(truthy(decided().valueFormStyled()));
+        }
+
+        /** Whether a form field keeps reserved characters, as a C# literal. */
+        public String formReservedLiteral() {
+            return String.valueOf(truthy(decided().valueFormAllowReserved()));
+        }
+
+        /** A form field that keeps reserved characters and is not styled. */
+        public List<Boolean> reservedFields() {
+            return OptionalBlock.when(!truthy(decided().valueFormStyled())
+                    && truthy(decided().valueFormAllowReserved()));
+        }
+
+        /** A form field taken as it is. */
+        public List<Boolean> plainFields() {
+            return OptionalBlock.when(!truthy(decided().valueFormStyled())
+                    && !truthy(decided().valueFormAllowReserved()));
+        }
+
+        /** The opening of a multipart part that declares a content type or headers. */
+        public List<Boolean> encodedParts() {
+            return OptionalBlock.when(truthy(decided().valuePartEncoded()));
+        }
+
+        /** The content type and headers of a multipart part that declares any. */
+        public List<Map<String, Object>> partTails() {
+            if (!truthy(decided().valuePartEncoded())) {
+                return List.of();
             }
-            if (!truthy(d.valuePartEncoded())) {
-                return value;
-            }
-            final Object contentType = d.valuePartContentType();
-            final List<String> headers = new ArrayList<>();
-            final Object declared = d.valuePartHeaders();
+            final Object contentType = decided().valuePartContentType();
+            final List<Map<String, String>> headers = new ArrayList<>();
+            final Object declared = decided().valuePartHeaders();
             if (declared instanceof List) {
                 for (final Object header : (List<?>) declared) {
                     final Map<?, ?> entry = (Map<?, ?>) header;
-                    headers.add("new(\"" + escapeStringLiteralBody(String.valueOf(entry.get("name"))) + "\", \""
-                            + escapeStringLiteralBody(String.valueOf(entry.get("value"))) + "\")");
+                    headers.add(Map.of("separator", headers.isEmpty() ? "" : ", ",
+                            "name", escapeStringLiteralBody(String.valueOf(entry.get("name"))),
+                            "value", escapeStringLiteralBody(String.valueOf(entry.get("value")))));
                 }
             }
-            return "new ValueSerializer.EncodedPart(" + value + ", "
-                    + (truthy(contentType) ? "\"" + escapeStringLiteralBody(String.valueOf(contentType)) + "\"" : "null")
-                    + ", [" + String.join(", ", headers) + "])";
+            return List.of(Map.of(
+                    "contentType", truthy(contentType)
+                            ? "\"" + escapeStringLiteralBody(String.valueOf(contentType)) + "\"" : "null",
+                    "headers", headers));
         }
     }
 

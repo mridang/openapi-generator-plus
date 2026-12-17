@@ -223,7 +223,7 @@ public sealed class ClientTest : IDisposable
         Assert.Equal(0, handler.Requests);
     }
 
-{{#decided.clientHasClientSchemes}}
+{{#csSchemeBlocks}}
     [Fact(DisplayName = "takes one optional keyword credential per security scheme named after it")]
     [Trait("bhv", "lifecycle015")]
     public void TakesOneOptionalKeywordCredentialPerSecuritySchemeNamedAfterIt()
@@ -233,11 +233,11 @@ public sealed class ClientTest : IDisposable
             .Single(c => c.GetParameters().Length > 0 && c.GetParameters()[0].ParameterType == typeof(string));
         var parameters = constructor.GetParameters().ToDictionary(p => p.Name!);
 
-{{#decided.clientClientSchemes}}
+{{#csClientSchemes}}
         Assert.True(parameters["{{paramName}}"].IsOptional);
         Assert.Null(parameters["{{paramName}}"].DefaultValue);
-{{/decided.clientClientSchemes}}
-        var expected = new List<string> { {{#decided.clientClientSchemes}}"{{paramName}}", {{/decided.clientClientSchemes}}"transportOptions", "callHook" };
+{{/csClientSchemes}}
+        var expected = new List<string> { {{#csClientSchemes}}"{{paramName}}", {{/csClientSchemes}}"transportOptions", "callHook" };
         Assert.Equal(
             expected.OrderBy(n => n, StringComparer.Ordinal),
             parameters.Keys.Where(n => n != "host").OrderBy(n => n, StringComparer.Ordinal));
@@ -282,7 +282,7 @@ public sealed class ClientTest : IDisposable
         }
     }
 
-{{/decided.clientHasClientSchemes}}
+{{/csSchemeBlocks}}
     [Fact(DisplayName = "with token fails when no token provider or environment variable gives one")]
     [Trait("bhv", "lifecycle016")]
     public async {{builtin.Task}} WithTokenFailsWhenNoTokenProviderOrEnvironmentVariableGivesOne()
@@ -539,23 +539,19 @@ public sealed class ClientTest : IDisposable
     [Trait("bhv", "mocking001")]
     public void EveryAPIGroupHasAnInterfaceListingItsOperationsAndTheWithHttpInfoVariants()
     {
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#csApiGroups}}
         Assert.True(typeof(I{{classname}}).IsAssignableFrom(typeof({{classname}})));
         var {{clientPropertyName}}Listed = typeof(I{{classname}}).GetMethods().Select(m => m.Name).ToHashSet();
 {{#operation}}
-{{#vendorExtensions.decidedCall.callStreamOnly}}
+{{#vendorExtensions.cs.streamOnlyMethods}}
         Assert.Contains("{{operationId}}StreamAsync", {{clientPropertyName}}Listed);
-{{/vendorExtensions.decidedCall.callStreamOnly}}
-{{^vendorExtensions.decidedCall.callStreamOnly}}
+{{/vendorExtensions.cs.streamOnlyMethods}}
+{{#vendorExtensions.cs.bufferedMethods}}
         Assert.Contains("{{operationId}}Async", {{clientPropertyName}}Listed);
         Assert.Contains("{{operationId}}WithHttpInfoAsync", {{clientPropertyName}}Listed);
-{{/vendorExtensions.decidedCall.callStreamOnly}}
+{{/vendorExtensions.cs.bufferedMethods}}
 {{/operation}}
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/csApiGroups}}
     }
 
     private static SortedSet<string> PublicMethodNames(IEnumerable<System.Reflection.MethodInfo> methods) =>
@@ -565,18 +561,14 @@ public sealed class ClientTest : IDisposable
     [Trait("bhv", "mocking002")]
     public void TheGroupInterfaceListsExactlyThePublicOperationsOfTheGroupClass()
     {
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#csApiGroups}}
         Assert.Equal(
             PublicMethodNames(typeof({{classname}}).GetMethods(
                 System.Reflection.BindingFlags.Public
                 | System.Reflection.BindingFlags.Instance
                 | System.Reflection.BindingFlags.DeclaredOnly)),
             PublicMethodNames(typeof(I{{classname}}).GetMethods()));
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/csApiGroups}}
     }
 
     [Fact(DisplayName = "the top level client interface exposes every group as its group interface plus close")]
@@ -586,14 +578,10 @@ public sealed class ClientTest : IDisposable
         var client = new {{clientClassName}}(_authenticator);
         I{{clientClassName}} viaInterface = client;
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#csApiGroups}}
         Assert.Equal(typeof(I{{classname}}), typeof(I{{clientClassName}}).GetProperty("{{clientPropertyName}}")!.PropertyType);
         Assert.Same(client.{{clientPropertyName}}, viaInterface.{{clientPropertyName}});
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/csApiGroups}}
         viaInterface.Dispose();
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => client.Store.GetInventoryAsync());
@@ -603,15 +591,11 @@ public sealed class ClientTest : IDisposable
     {
         public int Disposed { get; private set; }
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#csApiGroups}}
         public I{{classname}} {{clientPropertyName}} { get; } =
             System.Reflection.DispatchProxy.Create<I{{classname}}, NullProxy>();
 
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/csApiGroups}}
         public void Dispose() => Disposed++;
     }
 
@@ -627,13 +611,9 @@ public sealed class ClientTest : IDisposable
         var fake = new FakeClient();
         I{{clientClassName}} viaInterface = fake;
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#csApiGroups}}
         Assert.NotNull(viaInterface.{{clientPropertyName}});
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/csApiGroups}}
         viaInterface.Dispose();
         viaInterface.Dispose();
 
@@ -828,13 +808,9 @@ public sealed class ClientTest : IDisposable
     {
         using var client = new {{clientClassName}}(_authenticator);
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#csApiGroups}}
         Assert.NotNull(client.{{clientPropertyName}});
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/csApiGroups}}
     }
 
     private const string Host = "https://api.example.com";
@@ -1264,9 +1240,9 @@ public sealed class ClientTest : IDisposable
     [Trait("bhv", "misc073")]
     public void TheClientProvidesAGeneratedWrapperClassForEverySecuritySchemeTheSpecDeclares()
     {
-{{#decided.clientClientSchemes}}
+{{#csClientSchemes}}
         Assert.NotNull(typeof({{packageName}}.{{authNamespace}}.{{className}}));
-{{/decided.clientClientSchemes}}
+{{/csClientSchemes}}
     }
 
     [Fact(DisplayName = "closing a client whose credentials hold nothing that needs releasing succeeds")]

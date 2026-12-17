@@ -1627,7 +1627,7 @@ public class DefaultApiClientUnitTest
         Assert.Equal("Basic dXNlcjpwYXNz", client.ProxyAuthorizationHeader);
     }
 
-    {{#decided.clientHasApiKeyHeaderNames}}
+    {{#csApiKeyBlocks}}
     [Theory(DisplayName = "strips default headers and credential named headers on a cross origin redirect")]
     [Trait("bhv", "redirects025")]
     [InlineData("Cookie")]
@@ -1903,7 +1903,7 @@ public class DefaultApiClientUnitTest
         // The API-key header must be gone on the cross-origin follow-up.
         Assert.False(second.Headers.Contains(apiKeyHeader));
     }
-    {{/decided.clientHasApiKeyHeaderNames}}
+    {{/csApiKeyBlocks}}
 
     // ---- 307/308 replays every kind of request body ----
 

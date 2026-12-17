@@ -1,30 +1,52 @@
-    {{#vars}}{{#vendorExtensions.decided}}{{^inherited}}
-    {{#description}}
+    {{#vars}}{{#vendorExtensions.cs.declared}}
+    {{#vendorExtensions.cs.descriptionTexts}}
     /// <summary>
-    /// {{#lambda.escapeXml}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.escapeXml}}
+    /// {{{open}}}{{{first}}}{{{close}}}
     /// </summary>
-    {{/description}}
-{{#example}}
-    /// <example>{{#lambda.escapeXml}}{{{.}}}{{/lambda.escapeXml}}</example>
-{{/example}}
-{{#vendorExtensions.pluralExamples}}
-    /// <example>{{#lambda.escapeXml}}{{{summary}}}: {{{value}}}{{/lambda.escapeXml}}</example>
-{{/vendorExtensions.pluralExamples}}
-{{#readOnly}}
+    {{/vendorExtensions.cs.descriptionTexts}}
+{{#vendorExtensions.cs.exampleTexts}}
+    /// <example>{{{open}}}{{{first}}}{{{close}}}</example>
+{{/vendorExtensions.cs.exampleTexts}}
+{{#vendorExtensions.cs.pluralExampleTexts}}
+    /// <example>{{{open}}}{{{first}}}: {{{second}}}{{{close}}}</example>
+{{/vendorExtensions.cs.pluralExampleTexts}}
+{{#vendorExtensions.cs.readOnlys}}
     /// <remarks>This property is read-only.</remarks>
-{{/readOnly}}
-{{#writeOnly}}
+{{/vendorExtensions.cs.readOnlys}}
+{{#vendorExtensions.cs.writeOnlys}}
     /// <remarks>This property is write-only.</remarks>
-{{/writeOnly}}
-{{#deprecated}}
+{{/vendorExtensions.cs.writeOnlys}}
+{{#vendorExtensions.cs.deprecations}}
     /// <remarks>Deprecated.</remarks>
-{{/deprecated}}
-{{#obsolete}}
+{{/vendorExtensions.cs.deprecations}}
+{{#vendorExtensions.cs.obsoletes}}
     [Obsolete("This property is deprecated.")]
-{{/obsolete}}
-{{#annotationLines}}
+{{/vendorExtensions.cs.obsoletes}}
+{{#vendorExtensions.cs.annotationLines}}
     {{{.}}}
-{{/annotationLines}}
-{{{vendorExtensions.cs.declaration}}}{{^-last}}
-{{/-last}}
-    {{/inherited}}{{/vendorExtensions.decided}}{{/vars}}
+{{/vendorExtensions.cs.annotationLines}}
+{{#vendorExtensions.cs.jsonRequireds}}
+    [JsonRequired]
+{{/vendorExtensions.cs.jsonRequireds}}
+{{#vendorExtensions.cs.neverIgnores}}
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+{{/vendorExtensions.cs.neverIgnores}}
+    [JsonPropertyName("{{{vendorExtensions.wireLiteral}}}")]
+{{#vendorExtensions.cs.defaultValues}}
+    public {{{vendorExtensions.cs.typeText}}} {{{vendorExtensions.cs.name}}} { get; init; } = {{{.}}};
+{{/vendorExtensions.cs.defaultValues}}
+{{#vendorExtensions.cs.guardedBodies}}
+    public required {{{vendorExtensions.cs.typeText}}} {{{vendorExtensions.cs.name}}}
+    {
+        get => _{{{vendorExtensions.cs.camelName}}};
+        init => _{{{vendorExtensions.cs.camelName}}} = value;
+    }
+
+    private readonly {{{vendorExtensions.cs.typeText}}} _{{{vendorExtensions.cs.camelName}}} = null!;
+{{/vendorExtensions.cs.guardedBodies}}
+{{#vendorExtensions.cs.plainBodies}}
+    public {{#vendorExtensions.cs.requiredModifiers}}required {{/vendorExtensions.cs.requiredModifiers}}{{{vendorExtensions.cs.typeText}}} {{{vendorExtensions.cs.name}}} { get; init; }{{#vendorExtensions.cs.enumDefaults}} = global::{{{namespace}}}.Models.{{{type}}}.{{{member}}};{{/vendorExtensions.cs.enumDefaults}}
+{{/vendorExtensions.cs.plainBodies}}
+{{#vendorExtensions.cs.separators}}{{! keeps the line break }}
+{{/vendorExtensions.cs.separators}}
+    {{/vendorExtensions.cs.declared}}{{/vars}}

@@ -21,9 +21,9 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Remove="src/**" />
-{{#generateExamples}}
+{{#csExamples}}
     <Compile Remove="examples/**" />
-{{/generateExamples}}
+{{/csExamples}}
     <ProjectReference Include="src/{{packageName}}/{{packageName}}.csproj" />
   </ItemGroup>
   <ItemGroup>

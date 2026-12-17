@@ -519,9 +519,9 @@ internal partial class ObjectSerializer
         options.Converters.Add(new LiteralStringConverter());
         options.Converters.Add(new FiniteDoubleConverter());
         options.Converters.Add(new HashSetJsonConverterFactory());
-        {{#tupleTypes}}
+        {{#csTupleTypes}}
         options.Converters.Add(new {{typeName}}TupleConverter());
-        {{/tupleTypes}}
+        {{/csTupleTypes}}
         return options;
     }
 
@@ -1582,7 +1582,7 @@ internal sealed class HashSetJsonConverter<T> : JsonConverter<HashSet<T>>
     }
 }
 
-{{#tupleTypes}}
+{{#csTupleTypes}}
 /// <summary>
 /// Reads and writes the {{typeName}} tuple as a JSON array of exactly {{arity}}
 /// elements, in index order. A value that is not an array, or an array
@@ -1605,12 +1605,12 @@ internal sealed class {{typeName}}TupleConverter : JsonConverter<{{{typeText}}}>
         {{#items}}
         {{{typeText}}} item{{number}} = ReadElement<{{{typeText}}}>(root[{{index}}], options);
         {{/items}}
-        return {{#single}}{{#items}}new ValueTuple<{{{typeText}}}>(item1){{/items}}{{/single}}{{^single}}({{#items}}item{{number}}{{^last}}, {{/last}}{{/items}}){{/single}};
+        return {{#singles}}new ValueTuple<{{{typeText}}}>(item1){{/singles}}{{#multiples}}({{#names}}{{{separator}}}item{{number}}{{/names}}){{/multiples}};
     }
 
     public override void Write(Utf8JsonWriter writer, {{{typeText}}} value, JsonSerializerOptions options)
     {
-        {{#single}}var item1 = value.Item1;{{/single}}{{^single}}var ({{#items}}item{{number}}{{^last}}, {{/last}}{{/items}}) = value;{{/single}}
+        {{#singles}}var item1 = value.Item1;{{/singles}}{{#multiples}}var ({{#names}}{{{separator}}}item{{number}}{{/names}}) = value;{{/multiples}}
         writer.WriteStartArray();
         {{#items}}
         JsonSerializer.Serialize(writer, item{{number}}, options);
@@ -1624,7 +1624,7 @@ internal sealed class {{typeName}}TupleConverter : JsonConverter<{{{typeText}}}>
         return element.Deserialize<T>(options)!;
     }
 }
-{{/tupleTypes}}
+{{/csTupleTypes}}
 
 /// <summary>
 /// Writes every string value with the minimal JSON escaping: the quote, the

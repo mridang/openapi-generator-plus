@@ -12,10 +12,8 @@
 -->
 <linker>
   <assembly fullname="{{packageName}}">
-{{#models}}
-{{#model}}
+{{#csModels}}
     <type fullname="{{packageName}}.Models.{{classname}}" preserve="all" />
-{{/model}}
-{{/models}}
+{{/csModels}}
   </assembly>
 </linker>

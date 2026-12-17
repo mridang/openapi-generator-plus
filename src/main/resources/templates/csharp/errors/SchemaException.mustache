@@ -6,7 +6,7 @@ namespace {{packageName}}.Errors;
 
 /// <summary>
 /// Exception for a response whose body is a <see cref="{{schemaName}}"/>, declared under HTTP
-/// {{#statuses}}{{.}}{{^-last}}, {{/-last}}{{/statuses}}.
+/// {{csStatuses}}.
 /// </summary>
 public class {{className}} : {{parentClassName}}
 {
@@ -24,7 +24,7 @@ public class {{className}} : {{parentClassName}}
     public {{className}}(string message, Exception innerException)
         : base(message, innerException) { }
 
-{{#parentIsFamily}}
+{{#csFamilies}}
     /// <summary>Initializes a new instance of the <see cref="{{className}}"/> class with a status and a cause.</summary>
     /// <param name="statusCode">The HTTP status code of the response.</param>
     /// <param name="message">The error message.</param>
@@ -32,25 +32,25 @@ public class {{className}} : {{parentClassName}}
     public {{className}}(int statusCode, string message, Exception innerException)
         : base(statusCode, message, innerException) { }
 
-{{/parentIsFamily}}
+{{/csFamilies}}
     /// <summary>Initializes a new instance of the <see cref="{{className}}"/> class from a response.</summary>
-{{#parentIsFamily}}
+{{#csFamilies}}
     /// <param name="statusCode">The HTTP status code of the response.</param>
-{{/parentIsFamily}}
+{{/csFamilies}}
     /// <param name="message">The error message.</param>
     /// <param name="responseHeaders">The HTTP response headers, if available.</param>
     /// <param name="responseBody">The raw HTTP response body, if available.</param>
     /// <param name="errorBody">The response body decoded as <see cref="{{schemaName}}"/>, if available.</param>
     public {{className}}(
-{{#parentIsFamily}}
+{{#csFamilies}}
         int statusCode,
-{{/parentIsFamily}}
+{{/csFamilies}}
         string message,
         ResponseHeaders? responseHeaders = null,
         string? responseBody = null,
         {{schemaName}}? errorBody = null
     )
-        : base({{#parentIsFamily}}statusCode, {{/parentIsFamily}}message, responseHeaders, responseBody, errorBody) { }
+        : base({{#csFamilies}}statusCode, {{/csFamilies}}message, responseHeaders, responseBody, errorBody) { }
 
     /// <summary>
     /// The response body decoded as <see cref="{{schemaName}}"/>, or null when it is not available.
@@ -91,9 +91,9 @@ public class {{className}} : {{parentClassName}}
         {
             {{schemaName}} decoded = ApiException.DecodeErrorBody<{{schemaName}}>(responseBody);
             return new {{className}}(
-{{#parentIsFamily}}
+{{#csFamilies}}
                 statusCode,
-{{/parentIsFamily}}
+{{/csFamilies}}
                 status.Message,
                 status.ResponseHeaders,
                 responseBody,
