@@ -3443,6 +3443,144 @@ com.example.petstore.models.DocumentShapes: public final java.util.List<java.uti
 com.example.petstore.models.DocumentShapes: public int hashCode()
 com.example.petstore.models.DocumentShapes: public java.lang.String toString()
 com.example.petstore.models.DocumentShapes: public static com.example.petstore.models.DocumentShapes$Builder builder()
+com.example.petstore.models.DossierClassification$Builder: public com.example.petstore.models.DossierClassification build()
+com.example.petstore.models.DossierClassification$Builder: public com.example.petstore.models.DossierClassification$Builder template(com.example.petstore.models.DossierClassification$TemplateEnum)
+com.example.petstore.models.DossierClassification$TemplateEnum: public java.lang.String getValue()
+com.example.petstore.models.DossierClassification$TemplateEnum: public java.lang.String toString()
+com.example.petstore.models.DossierClassification$TemplateEnum: public static com.example.petstore.models.DossierClassification$TemplateEnum fromValue(java.lang.String)
+com.example.petstore.models.DossierClassification$TemplateEnum: public static com.example.petstore.models.DossierClassification$TemplateEnum valueOf(java.lang.String)
+com.example.petstore.models.DossierClassification$TemplateEnum: public static com.example.petstore.models.DossierClassification$TemplateEnum[] values()
+com.example.petstore.models.DossierClassification$TemplateEnum: public static final com.example.petstore.models.DossierClassification$TemplateEnum CONFIDENTIAL
+com.example.petstore.models.DossierClassification$TemplateEnum: public static final com.example.petstore.models.DossierClassification$TemplateEnum OPEN
+com.example.petstore.models.DossierClassification: public boolean equals(java.lang.Object)
+com.example.petstore.models.DossierClassification: public com.example.petstore.models.DossierClassification$Builder toBuilder()
+com.example.petstore.models.DossierClassification: public com.example.petstore.models.DossierClassification()
+com.example.petstore.models.DossierClassification: public final com.example.petstore.models.DossierClassification$TemplateEnum template
+com.example.petstore.models.DossierClassification: public int hashCode()
+com.example.petstore.models.DossierClassification: public java.lang.String toString()
+com.example.petstore.models.DossierClassification: public static com.example.petstore.models.DossierClassification$Builder builder()
+com.example.petstore.models.DossierFormType: public java.lang.String getValue()
+com.example.petstore.models.DossierFormType: public java.lang.String toString()
+com.example.petstore.models.DossierFormType: public static com.example.petstore.models.DossierFormType fromValue(java.lang.String)
+com.example.petstore.models.DossierFormType: public static com.example.petstore.models.DossierFormType valueOf(java.lang.String)
+com.example.petstore.models.DossierFormType: public static com.example.petstore.models.DossierFormType[] values()
+com.example.petstore.models.DossierFormType: public static final com.example.petstore.models.DossierFormType DOSSIER_FORM_TYPE_LONG
+com.example.petstore.models.DossierFormType: public static final com.example.petstore.models.DossierFormType DOSSIER_FORM_TYPE_SHORT
+com.example.petstore.models.DossierFormType: public static final com.example.petstore.models.DossierFormType DOSSIER_FORM_TYPE_UNKNOWN
+com.example.petstore.models.DossierHighlight$Builder: public com.example.petstore.models.DossierHighlight build()
+com.example.petstore.models.DossierHighlight$Builder: public com.example.petstore.models.DossierHighlight$Builder subject(com.example.petstore.models.DossierHighlightSubject)
+com.example.petstore.models.DossierHighlight: public boolean equals(java.lang.Object)
+com.example.petstore.models.DossierHighlight: public com.example.petstore.models.DossierHighlight$Builder toBuilder()
+com.example.petstore.models.DossierHighlight: public com.example.petstore.models.DossierHighlight()
+com.example.petstore.models.DossierHighlight: public final com.example.petstore.models.DossierHighlightSubject subject
+com.example.petstore.models.DossierHighlight: public int hashCode()
+com.example.petstore.models.DossierHighlight: public java.lang.String toString()
+com.example.petstore.models.DossierHighlight: public static com.example.petstore.models.DossierHighlight$Builder builder()
+com.example.petstore.models.DossierHighlightSubject: public boolean equals(java.lang.Object)
+com.example.petstore.models.DossierHighlightSubject: public boolean isDossierLetter()
+com.example.petstore.models.DossierHighlightSubject: public boolean isDossierParcel()
+com.example.petstore.models.DossierHighlightSubject: public com.example.petstore.models.DossierHighlightSubject(java.lang.Object)
+com.example.petstore.models.DossierHighlightSubject: public int hashCode()
+com.example.petstore.models.DossierHighlightSubject: public java.lang.Object getActualInstance()
+com.example.petstore.models.DossierHighlightSubject: public java.util.Optional<com.example.petstore.models.DossierLetter> asDossierLetter()
+com.example.petstore.models.DossierHighlightSubject: public java.util.Optional<com.example.petstore.models.DossierParcel> asDossierParcel()
+com.example.petstore.models.DossierHighlightSubject: public static com.example.petstore.models.DossierHighlightSubject ofDossierLetter(com.example.petstore.models.DossierLetter)
+com.example.petstore.models.DossierHighlightSubject: public static com.example.petstore.models.DossierHighlightSubject ofDossierParcel(com.example.petstore.models.DossierParcel)
+com.example.petstore.models.DossierLetter$Builder: public com.example.petstore.models.DossierLetter build()
+com.example.petstore.models.DossierLetter$Builder: public com.example.petstore.models.DossierLetter$Builder sheets(java.lang.Long)
+com.example.petstore.models.DossierLetter$Builder: public com.example.petstore.models.DossierLetter$Builder signer(com.example.petstore.models.DossierSigner)
+com.example.petstore.models.DossierLetter: public boolean equals(java.lang.Object)
+com.example.petstore.models.DossierLetter: public com.example.petstore.models.DossierLetter$Builder toBuilder()
+com.example.petstore.models.DossierLetter: public com.example.petstore.models.DossierLetter(java.lang.Long)
+com.example.petstore.models.DossierLetter: public final com.example.petstore.models.DossierSigner signer
+com.example.petstore.models.DossierLetter: public final java.lang.Long sheets
+com.example.petstore.models.DossierLetter: public int hashCode()
+com.example.petstore.models.DossierLetter: public java.lang.String toString()
+com.example.petstore.models.DossierLetter: public static com.example.petstore.models.DossierLetter$Builder builder()
+com.example.petstore.models.DossierParcel$Builder: public com.example.petstore.models.DossierParcel build()
+com.example.petstore.models.DossierParcel$Builder: public com.example.petstore.models.DossierParcel$Builder grams(java.lang.Long)
+com.example.petstore.models.DossierParcel$Builder: public com.example.petstore.models.DossierParcel$Builder signer(com.example.petstore.models.DossierSigner)
+com.example.petstore.models.DossierParcel: public boolean equals(java.lang.Object)
+com.example.petstore.models.DossierParcel: public com.example.petstore.models.DossierParcel$Builder toBuilder()
+com.example.petstore.models.DossierParcel: public com.example.petstore.models.DossierParcel(java.lang.Long)
+com.example.petstore.models.DossierParcel: public final com.example.petstore.models.DossierSigner signer
+com.example.petstore.models.DossierParcel: public final java.lang.Long grams
+com.example.petstore.models.DossierParcel: public int hashCode()
+com.example.petstore.models.DossierParcel: public java.lang.String toString()
+com.example.petstore.models.DossierParcel: public static com.example.petstore.models.DossierParcel$Builder builder()
+com.example.petstore.models.DossierRecord$Builder: public com.example.petstore.models.DossierRecord build()
+com.example.petstore.models.DossierRecord$Builder: public com.example.petstore.models.DossierRecord$Builder annotations(java.util.Map<java.lang.String, java.lang.String>)
+com.example.petstore.models.DossierRecord$Builder: public com.example.petstore.models.DossierRecord$Builder steps(java.util.List<com.example.petstore.models.DossierStep>)
+com.example.petstore.models.DossierRecord$Builder: public com.example.petstore.models.DossierRecord$Builder value(java.math.BigDecimal)
+com.example.petstore.models.DossierRecord: public boolean equals(java.lang.Object)
+com.example.petstore.models.DossierRecord: public com.example.petstore.models.DossierRecord$Builder toBuilder()
+com.example.petstore.models.DossierRecord: public com.example.petstore.models.DossierRecord()
+com.example.petstore.models.DossierRecord: public final java.math.BigDecimal value
+com.example.petstore.models.DossierRecord: public final java.util.List<com.example.petstore.models.DossierStep> steps
+com.example.petstore.models.DossierRecord: public final java.util.Map<java.lang.String, java.lang.String> annotations
+com.example.petstore.models.DossierRecord: public int hashCode()
+com.example.petstore.models.DossierRecord: public java.lang.String toString()
+com.example.petstore.models.DossierRecord: public static com.example.petstore.models.DossierRecord$Builder builder()
+com.example.petstore.models.DossierRemainder$Builder: public com.example.petstore.models.DossierRemainder build()
+com.example.petstore.models.DossierRemainder$Builder: public com.example.petstore.models.DossierRemainder$Builder form(com.example.petstore.models.DossierFormType)
+com.example.petstore.models.DossierRemainder$Builder: public com.example.petstore.models.DossierRemainder$Builder other(java.lang.String)
+com.example.petstore.models.DossierRemainder$Builder: public com.example.petstore.models.DossierRemainder$Builder seal(byte[])
+com.example.petstore.models.DossierRemainder: public boolean equals(java.lang.Object)
+com.example.petstore.models.DossierRemainder: public com.example.petstore.models.DossierRemainder$Builder toBuilder()
+com.example.petstore.models.DossierRemainder: public com.example.petstore.models.DossierRemainder()
+com.example.petstore.models.DossierRemainder: public final byte[] seal
+com.example.petstore.models.DossierRemainder: public final com.example.petstore.models.DossierFormType form
+com.example.petstore.models.DossierRemainder: public final java.lang.String other
+com.example.petstore.models.DossierRemainder: public int hashCode()
+com.example.petstore.models.DossierRemainder: public java.lang.String toString()
+com.example.petstore.models.DossierRemainder: public static com.example.petstore.models.DossierRemainder$Builder builder()
+com.example.petstore.models.DossierSigner$Builder: public com.example.petstore.models.DossierSigner build()
+com.example.petstore.models.DossierSigner$Builder: public com.example.petstore.models.DossierSigner$Builder initials(java.lang.String)
+com.example.petstore.models.DossierSigner: public boolean equals(java.lang.Object)
+com.example.petstore.models.DossierSigner: public com.example.petstore.models.DossierSigner$Builder toBuilder()
+com.example.petstore.models.DossierSigner: public com.example.petstore.models.DossierSigner()
+com.example.petstore.models.DossierSigner: public final java.lang.String initials
+com.example.petstore.models.DossierSigner: public int hashCode()
+com.example.petstore.models.DossierSigner: public java.lang.String toString()
+com.example.petstore.models.DossierSigner: public static com.example.petstore.models.DossierSigner$Builder builder()
+com.example.petstore.models.DossierStanding$Builder: public com.example.petstore.models.DossierStanding build()
+com.example.petstore.models.DossierStanding$Builder: public com.example.petstore.models.DossierStanding$Builder credit(java.lang.String)
+com.example.petstore.models.DossierStanding: public boolean equals(java.lang.Object)
+com.example.petstore.models.DossierStanding: public com.example.petstore.models.DossierStanding$Builder toBuilder()
+com.example.petstore.models.DossierStanding: public com.example.petstore.models.DossierStanding(java.lang.String)
+com.example.petstore.models.DossierStanding: public final java.lang.String credit
+com.example.petstore.models.DossierStanding: public int hashCode()
+com.example.petstore.models.DossierStanding: public java.lang.String toString()
+com.example.petstore.models.DossierStanding: public static com.example.petstore.models.DossierStanding$Builder builder()
+com.example.petstore.models.DossierStep$Builder: public com.example.petstore.models.DossierStep build()
+com.example.petstore.models.DossierStep$Builder: public com.example.petstore.models.DossierStep$Builder effect(com.example.petstore.models.DossierStep$EffectEnum)
+com.example.petstore.models.DossierStep$Builder: public com.example.petstore.models.DossierStep$Builder gate(com.example.petstore.models.DossierStepGate)
+com.example.petstore.models.DossierStep$Builder: public com.example.petstore.models.DossierStep$Builder outputs(java.util.List<java.lang.String>)
+com.example.petstore.models.DossierStep$EffectEnum: public java.lang.String getValue()
+com.example.petstore.models.DossierStep$EffectEnum: public java.lang.String toString()
+com.example.petstore.models.DossierStep$EffectEnum: public static com.example.petstore.models.DossierStep$EffectEnum fromValue(java.lang.String)
+com.example.petstore.models.DossierStep$EffectEnum: public static com.example.petstore.models.DossierStep$EffectEnum valueOf(java.lang.String)
+com.example.petstore.models.DossierStep$EffectEnum: public static com.example.petstore.models.DossierStep$EffectEnum[] values()
+com.example.petstore.models.DossierStep$EffectEnum: public static final com.example.petstore.models.DossierStep$EffectEnum ATTACH
+com.example.petstore.models.DossierStep$EffectEnum: public static final com.example.petstore.models.DossierStep$EffectEnum DETACH
+com.example.petstore.models.DossierStep: public boolean equals(java.lang.Object)
+com.example.petstore.models.DossierStep: public com.example.petstore.models.DossierStep$Builder toBuilder()
+com.example.petstore.models.DossierStep: public com.example.petstore.models.DossierStep()
+com.example.petstore.models.DossierStep: public final com.example.petstore.models.DossierStep$EffectEnum effect
+com.example.petstore.models.DossierStep: public final com.example.petstore.models.DossierStepGate gate
+com.example.petstore.models.DossierStep: public final java.util.List<java.lang.String> outputs
+com.example.petstore.models.DossierStep: public int hashCode()
+com.example.petstore.models.DossierStep: public java.lang.String toString()
+com.example.petstore.models.DossierStep: public static com.example.petstore.models.DossierStep$Builder builder()
+com.example.petstore.models.DossierStepGate$Builder: public com.example.petstore.models.DossierStepGate build()
+com.example.petstore.models.DossierStepGate$Builder: public com.example.petstore.models.DossierStepGate$Builder condition(java.lang.String)
+com.example.petstore.models.DossierStepGate: public boolean equals(java.lang.Object)
+com.example.petstore.models.DossierStepGate: public com.example.petstore.models.DossierStepGate$Builder toBuilder()
+com.example.petstore.models.DossierStepGate: public com.example.petstore.models.DossierStepGate()
+com.example.petstore.models.DossierStepGate: public final java.lang.String condition
+com.example.petstore.models.DossierStepGate: public int hashCode()
+com.example.petstore.models.DossierStepGate: public java.lang.String toString()
+com.example.petstore.models.DossierStepGate: public static com.example.petstore.models.DossierStepGate$Builder builder()
 com.example.petstore.models.DryFood$Builder: public com.example.petstore.models.DryFood build()
 com.example.petstore.models.DryFood$Builder: public com.example.petstore.models.DryFood$Builder foodType(java.lang.String)
 com.example.petstore.models.DryFood$Builder: public com.example.petstore.models.DryFood$Builder pricePerKg(java.math.BigDecimal)
@@ -5395,6 +5533,17 @@ public class com.example.petstore.models.Defaults
 public class com.example.petstore.models.DefaultsMeasure
 public class com.example.petstore.models.Department
 public class com.example.petstore.models.DocumentShapes
+public class com.example.petstore.models.DossierClassification
+public class com.example.petstore.models.DossierHighlight
+public class com.example.petstore.models.DossierHighlightSubject
+public class com.example.petstore.models.DossierLetter
+public class com.example.petstore.models.DossierParcel
+public class com.example.petstore.models.DossierRecord
+public class com.example.petstore.models.DossierRemainder
+public class com.example.petstore.models.DossierSigner
+public class com.example.petstore.models.DossierStanding
+public class com.example.petstore.models.DossierStep
+public class com.example.petstore.models.DossierStepGate
 public class com.example.petstore.models.DryFood extends com.example.petstore.models.PetFood
 public class com.example.petstore.models.EdgeCases
 public class com.example.petstore.models.Employee
@@ -5762,6 +5911,19 @@ public final class com.example.petstore.models.DocumentShapes$Builder
 public final class com.example.petstore.models.DocumentShapes$DirectionEnum extends java.lang.Enum<com.example.petstore.models.DocumentShapes$DirectionEnum>
 public final class com.example.petstore.models.DocumentShapes$ModeEnum extends java.lang.Enum<com.example.petstore.models.DocumentShapes$ModeEnum>
 public final class com.example.petstore.models.DocumentShapes$SignersEnum extends java.lang.Enum<com.example.petstore.models.DocumentShapes$SignersEnum>
+public final class com.example.petstore.models.DossierClassification$Builder
+public final class com.example.petstore.models.DossierClassification$TemplateEnum extends java.lang.Enum<com.example.petstore.models.DossierClassification$TemplateEnum>
+public final class com.example.petstore.models.DossierFormType extends java.lang.Enum<com.example.petstore.models.DossierFormType>
+public final class com.example.petstore.models.DossierHighlight$Builder
+public final class com.example.petstore.models.DossierLetter$Builder
+public final class com.example.petstore.models.DossierParcel$Builder
+public final class com.example.petstore.models.DossierRecord$Builder
+public final class com.example.petstore.models.DossierRemainder$Builder
+public final class com.example.petstore.models.DossierSigner$Builder
+public final class com.example.petstore.models.DossierStanding$Builder
+public final class com.example.petstore.models.DossierStep$Builder
+public final class com.example.petstore.models.DossierStep$EffectEnum extends java.lang.Enum<com.example.petstore.models.DossierStep$EffectEnum>
+public final class com.example.petstore.models.DossierStepGate$Builder
 public final class com.example.petstore.models.DryFood$Builder
 public final class com.example.petstore.models.EdgeCases$Builder
 public final class com.example.petstore.models.EdgeCases$PhaseEnum extends java.lang.Enum<com.example.petstore.models.EdgeCases$PhaseEnum>

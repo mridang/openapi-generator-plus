@@ -2205,6 +2205,116 @@ PetstoreClient\Models\DocumentShapesSignersEnum::public readonly string $value
 PetstoreClient\Models\DocumentShapesSignersEnum::public static function cases(): array
 PetstoreClient\Models\DocumentShapesSignersEnum::public static function from(string|int $value): static
 PetstoreClient\Models\DocumentShapesSignersEnum::public static function tryFrom(string|int $value): ?static
+PetstoreClient\Models\DossierClassification::public function __construct(?PetstoreClient\Models\DossierClassificationTemplateEnum $template = NULL)
+PetstoreClient\Models\DossierClassification::public function __toString(): string
+PetstoreClient\Models\DossierClassification::public function equals(mixed $other): bool
+PetstoreClient\Models\DossierClassification::public function hash(): mixed
+PetstoreClient\Models\DossierClassification::public function withTemplate(?PetstoreClient\Models\DossierClassificationTemplateEnum $template): PetstoreClient\Models\DossierClassification
+PetstoreClient\Models\DossierClassification::public readonly ?PetstoreClient\Models\DossierClassificationTemplateEnum $template
+PetstoreClient\Models\DossierClassificationTemplateEnum::case CONFIDENTIAL = 'confidential'
+PetstoreClient\Models\DossierClassificationTemplateEnum::case OPEN = 'open'
+PetstoreClient\Models\DossierClassificationTemplateEnum::public readonly string $name
+PetstoreClient\Models\DossierClassificationTemplateEnum::public readonly string $value
+PetstoreClient\Models\DossierClassificationTemplateEnum::public static function cases(): array
+PetstoreClient\Models\DossierClassificationTemplateEnum::public static function from(string|int $value): static
+PetstoreClient\Models\DossierClassificationTemplateEnum::public static function tryFrom(string|int $value): ?static
+PetstoreClient\Models\DossierFormType::case DOSSIER_FORM_TYPE_LONG = 'DOSSIER_FORM_TYPE_LONG'
+PetstoreClient\Models\DossierFormType::case DOSSIER_FORM_TYPE_SHORT = 'DOSSIER_FORM_TYPE_SHORT'
+PetstoreClient\Models\DossierFormType::case DOSSIER_FORM_TYPE_UNKNOWN = 'DOSSIER_FORM_TYPE_UNKNOWN'
+PetstoreClient\Models\DossierFormType::public readonly string $name
+PetstoreClient\Models\DossierFormType::public readonly string $value
+PetstoreClient\Models\DossierFormType::public static function cases(): array
+PetstoreClient\Models\DossierFormType::public static function from(string|int $value): static
+PetstoreClient\Models\DossierFormType::public static function tryFrom(string|int $value): ?static
+PetstoreClient\Models\DossierHighlight::public function __construct(?PetstoreClient\Models\DossierHighlightSubject $subject = NULL)
+PetstoreClient\Models\DossierHighlight::public function __toString(): string
+PetstoreClient\Models\DossierHighlight::public function equals(mixed $other): bool
+PetstoreClient\Models\DossierHighlight::public function hash(): mixed
+PetstoreClient\Models\DossierHighlight::public function withSubject(?PetstoreClient\Models\DossierHighlightSubject $subject): PetstoreClient\Models\DossierHighlight
+PetstoreClient\Models\DossierHighlight::public readonly ?PetstoreClient\Models\DossierHighlightSubject $subject
+PetstoreClient\Models\DossierHighlightSubject::public function __construct(mixed $actualInstance = NULL)
+PetstoreClient\Models\DossierHighlightSubject::public function asDossierLetter(): ?PetstoreClient\Models\DossierLetter
+PetstoreClient\Models\DossierHighlightSubject::public function asDossierParcel(): ?PetstoreClient\Models\DossierParcel
+PetstoreClient\Models\DossierHighlightSubject::public function equals(mixed $other): bool
+PetstoreClient\Models\DossierHighlightSubject::public function getActualInstance(): mixed
+PetstoreClient\Models\DossierHighlightSubject::public function hash(): mixed
+PetstoreClient\Models\DossierHighlightSubject::public function isDossierLetter(): bool
+PetstoreClient\Models\DossierHighlightSubject::public function isDossierParcel(): bool
+PetstoreClient\Models\DossierHighlightSubject::public static function build(mixed $data): PetstoreClient\Models\DossierHighlightSubject
+PetstoreClient\Models\DossierHighlightSubject::public static function fromDossierLetter(PetstoreClient\Models\DossierLetter $value): PetstoreClient\Models\DossierHighlightSubject
+PetstoreClient\Models\DossierHighlightSubject::public static function fromDossierParcel(PetstoreClient\Models\DossierParcel $value): PetstoreClient\Models\DossierHighlightSubject
+PetstoreClient\Models\DossierLetter::public function __construct(int $sheets, ?PetstoreClient\Models\DossierSigner $signer = NULL)
+PetstoreClient\Models\DossierLetter::public function __toString(): string
+PetstoreClient\Models\DossierLetter::public function equals(mixed $other): bool
+PetstoreClient\Models\DossierLetter::public function hash(): mixed
+PetstoreClient\Models\DossierLetter::public function withSheets(int $sheets): PetstoreClient\Models\DossierLetter
+PetstoreClient\Models\DossierLetter::public function withSigner(?PetstoreClient\Models\DossierSigner $signer): PetstoreClient\Models\DossierLetter
+PetstoreClient\Models\DossierLetter::public readonly ?PetstoreClient\Models\DossierSigner $signer
+PetstoreClient\Models\DossierLetter::public readonly int $sheets
+PetstoreClient\Models\DossierParcel::public function __construct(int $grams, ?PetstoreClient\Models\DossierSigner $signer = NULL)
+PetstoreClient\Models\DossierParcel::public function __toString(): string
+PetstoreClient\Models\DossierParcel::public function equals(mixed $other): bool
+PetstoreClient\Models\DossierParcel::public function hash(): mixed
+PetstoreClient\Models\DossierParcel::public function withGrams(int $grams): PetstoreClient\Models\DossierParcel
+PetstoreClient\Models\DossierParcel::public function withSigner(?PetstoreClient\Models\DossierSigner $signer): PetstoreClient\Models\DossierParcel
+PetstoreClient\Models\DossierParcel::public readonly ?PetstoreClient\Models\DossierSigner $signer
+PetstoreClient\Models\DossierParcel::public readonly int $grams
+PetstoreClient\Models\DossierRecord::public function __construct(?float $value = NULL, ?Ds\Map $annotations = NULL, ?Ds\Vector $steps = NULL) [doc $annotations: Ds\Map<string,string>|null; $steps: Ds\Vector<PetstoreClient\Models\DossierStep>|null]
+PetstoreClient\Models\DossierRecord::public function __toString(): string
+PetstoreClient\Models\DossierRecord::public function equals(mixed $other): bool
+PetstoreClient\Models\DossierRecord::public function hash(): mixed
+PetstoreClient\Models\DossierRecord::public function withAnnotations(?Ds\Map $annotations): PetstoreClient\Models\DossierRecord [doc $annotations: Ds\Map<string,string>|null]
+PetstoreClient\Models\DossierRecord::public function withSteps(?Ds\Vector $steps): PetstoreClient\Models\DossierRecord [doc $steps: Ds\Vector<PetstoreClient\Models\DossierStep>|null]
+PetstoreClient\Models\DossierRecord::public function withValue(?float $value): PetstoreClient\Models\DossierRecord
+PetstoreClient\Models\DossierRecord::public readonly ?Ds\Map $annotations [doc Ds\Map<string,string>|null]
+PetstoreClient\Models\DossierRecord::public readonly ?Ds\Vector $steps [doc Ds\Vector<PetstoreClient\Models\DossierStep>|null]
+PetstoreClient\Models\DossierRecord::public readonly ?float $value
+PetstoreClient\Models\DossierRemainder::protected const BYTE_PROPERTIES = [ 'seal' => 'scalar']
+PetstoreClient\Models\DossierRemainder::public function __construct(?string $other = NULL, ?PetstoreClient\Models\DossierFormType $form = NULL, ?string $seal = NULL)
+PetstoreClient\Models\DossierRemainder::public function __toString(): string
+PetstoreClient\Models\DossierRemainder::public function equals(mixed $other): bool
+PetstoreClient\Models\DossierRemainder::public function hash(): mixed
+PetstoreClient\Models\DossierRemainder::public function withForm(?PetstoreClient\Models\DossierFormType $form): PetstoreClient\Models\DossierRemainder
+PetstoreClient\Models\DossierRemainder::public function withOther(?string $other): PetstoreClient\Models\DossierRemainder
+PetstoreClient\Models\DossierRemainder::public function withSeal(?string $seal): PetstoreClient\Models\DossierRemainder
+PetstoreClient\Models\DossierRemainder::public readonly ?PetstoreClient\Models\DossierFormType $form
+PetstoreClient\Models\DossierRemainder::public readonly ?string $other
+PetstoreClient\Models\DossierRemainder::public readonly ?string $seal
+PetstoreClient\Models\DossierSigner::public function __construct(?string $initials = NULL)
+PetstoreClient\Models\DossierSigner::public function __toString(): string
+PetstoreClient\Models\DossierSigner::public function equals(mixed $other): bool
+PetstoreClient\Models\DossierSigner::public function hash(): mixed
+PetstoreClient\Models\DossierSigner::public function withInitials(?string $initials): PetstoreClient\Models\DossierSigner
+PetstoreClient\Models\DossierSigner::public readonly ?string $initials
+PetstoreClient\Models\DossierStanding::public function __construct(string $credit)
+PetstoreClient\Models\DossierStanding::public function __toString(): string
+PetstoreClient\Models\DossierStanding::public function equals(mixed $other): bool
+PetstoreClient\Models\DossierStanding::public function hash(): mixed
+PetstoreClient\Models\DossierStanding::public function withCredit(string $credit): PetstoreClient\Models\DossierStanding
+PetstoreClient\Models\DossierStanding::public readonly string $credit
+PetstoreClient\Models\DossierStep::public function __construct(?Ds\Vector $outputs = NULL, ?PetstoreClient\Models\DossierStepGate $gate = NULL, ?PetstoreClient\Models\DossierStepEffectEnum $effect = NULL) [doc $outputs: Ds\Vector<string>|null]
+PetstoreClient\Models\DossierStep::public function __toString(): string
+PetstoreClient\Models\DossierStep::public function equals(mixed $other): bool
+PetstoreClient\Models\DossierStep::public function hash(): mixed
+PetstoreClient\Models\DossierStep::public function withEffect(?PetstoreClient\Models\DossierStepEffectEnum $effect): PetstoreClient\Models\DossierStep
+PetstoreClient\Models\DossierStep::public function withGate(?PetstoreClient\Models\DossierStepGate $gate): PetstoreClient\Models\DossierStep
+PetstoreClient\Models\DossierStep::public function withOutputs(?Ds\Vector $outputs): PetstoreClient\Models\DossierStep [doc $outputs: Ds\Vector<string>|null]
+PetstoreClient\Models\DossierStep::public readonly ?Ds\Vector $outputs [doc Ds\Vector<string>|null]
+PetstoreClient\Models\DossierStep::public readonly ?PetstoreClient\Models\DossierStepEffectEnum $effect
+PetstoreClient\Models\DossierStep::public readonly ?PetstoreClient\Models\DossierStepGate $gate
+PetstoreClient\Models\DossierStepEffectEnum::case ATTACH = 'attach'
+PetstoreClient\Models\DossierStepEffectEnum::case DETACH = 'detach'
+PetstoreClient\Models\DossierStepEffectEnum::public readonly string $name
+PetstoreClient\Models\DossierStepEffectEnum::public readonly string $value
+PetstoreClient\Models\DossierStepEffectEnum::public static function cases(): array
+PetstoreClient\Models\DossierStepEffectEnum::public static function from(string|int $value): static
+PetstoreClient\Models\DossierStepEffectEnum::public static function tryFrom(string|int $value): ?static
+PetstoreClient\Models\DossierStepGate::public function __construct(?string $condition = NULL)
+PetstoreClient\Models\DossierStepGate::public function __toString(): string
+PetstoreClient\Models\DossierStepGate::public function equals(mixed $other): bool
+PetstoreClient\Models\DossierStepGate::public function hash(): mixed
+PetstoreClient\Models\DossierStepGate::public function withCondition(?string $condition): PetstoreClient\Models\DossierStepGate
+PetstoreClient\Models\DossierStepGate::public readonly ?string $condition
 PetstoreClient\Models\DryFood::public function __construct(float $weightKg, string $foodType = 'dry', ?Brick\Math\BigDecimal $pricePerKg = NULL)
 PetstoreClient\Models\DryFood::public function __toString(): string
 PetstoreClient\Models\DryFood::public function equals(mixed $other): bool
@@ -4078,6 +4188,17 @@ class PetstoreClient\Models\Defaults implements Ds\Hashable, Stringable
 class PetstoreClient\Models\DefaultsMeasure implements Ds\Hashable
 class PetstoreClient\Models\Department implements Ds\Hashable, Stringable
 class PetstoreClient\Models\DocumentShapes implements Ds\Hashable, Stringable
+class PetstoreClient\Models\DossierClassification implements Ds\Hashable, Stringable
+class PetstoreClient\Models\DossierHighlight implements Ds\Hashable, Stringable
+class PetstoreClient\Models\DossierHighlightSubject implements Ds\Hashable
+class PetstoreClient\Models\DossierLetter implements Ds\Hashable, Stringable
+class PetstoreClient\Models\DossierParcel implements Ds\Hashable, Stringable
+class PetstoreClient\Models\DossierRecord implements Ds\Hashable, Stringable
+class PetstoreClient\Models\DossierRemainder implements Ds\Hashable, Stringable
+class PetstoreClient\Models\DossierSigner implements Ds\Hashable, Stringable
+class PetstoreClient\Models\DossierStanding implements Ds\Hashable, Stringable
+class PetstoreClient\Models\DossierStep implements Ds\Hashable, Stringable
+class PetstoreClient\Models\DossierStepGate implements Ds\Hashable, Stringable
 class PetstoreClient\Models\DryFood implements Ds\Hashable, Stringable
 class PetstoreClient\Models\EdgeCases implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Employee implements Ds\Hashable, Stringable
@@ -4242,6 +4363,9 @@ enum PetstoreClient\Models\DefaultsModesEnum: string
 enum PetstoreClient\Models\DocumentShapesDirectionEnum: string
 enum PetstoreClient\Models\DocumentShapesModeEnum: string
 enum PetstoreClient\Models\DocumentShapesSignersEnum: string
+enum PetstoreClient\Models\DossierClassificationTemplateEnum: string
+enum PetstoreClient\Models\DossierFormType: string
+enum PetstoreClient\Models\DossierStepEffectEnum: string
 enum PetstoreClient\Models\EdgeCasesPhaseEnum: string
 enum PetstoreClient\Models\EnumFlagsFlagEnum
 enum PetstoreClient\Models\EnumFlagsRatioEnum

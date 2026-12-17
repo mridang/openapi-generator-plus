@@ -222,6 +222,18 @@ class petstore_client.models.defaults.Defaults(petstore_client._types.ApiModel(p
 class petstore_client.models.defaults_measure.DefaultsMeasure(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.department.Department(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.document_shapes.DocumentShapes(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.dossier_classification.DossierClassification(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.dossier_form_type.DossierFormType(str, enum.Enum)
+class petstore_client.models.dossier_highlight.DossierHighlight(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.dossier_highlight_subject.DossierHighlightSubject(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.dossier_letter.DossierLetter(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.dossier_parcel.DossierParcel(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.dossier_record.DossierRecord(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.dossier_remainder.DossierRemainder(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.dossier_signer.DossierSigner(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.dossier_standing.DossierStanding(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.dossier_step.DossierStep(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.dossier_step_gate.DossierStepGate(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.dry_food.DryFood(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.edge_cases.EdgeCases(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.employee.Employee(petstore_client._types.ApiModel(pydantic.main.BaseModel))
@@ -443,6 +455,18 @@ export petstore_client.Department = petstore_client.models.department.Department
 export petstore_client.DocumentShapes = petstore_client.models.document_shapes.DocumentShapes
 export petstore_client.DocumentsApi = petstore_client.api.documents_api.DocumentsApi
 export petstore_client.DocumentsApiProtocol = petstore_client.api.documents_api.DocumentsApiProtocol
+export petstore_client.DossierClassification = petstore_client.models.dossier_classification.DossierClassification
+export petstore_client.DossierFormType = petstore_client.models.dossier_form_type.DossierFormType
+export petstore_client.DossierHighlight = petstore_client.models.dossier_highlight.DossierHighlight
+export petstore_client.DossierHighlightSubject = petstore_client.models.dossier_highlight_subject.DossierHighlightSubject
+export petstore_client.DossierLetter = petstore_client.models.dossier_letter.DossierLetter
+export petstore_client.DossierParcel = petstore_client.models.dossier_parcel.DossierParcel
+export petstore_client.DossierRecord = petstore_client.models.dossier_record.DossierRecord
+export petstore_client.DossierRemainder = petstore_client.models.dossier_remainder.DossierRemainder
+export petstore_client.DossierSigner = petstore_client.models.dossier_signer.DossierSigner
+export petstore_client.DossierStanding = petstore_client.models.dossier_standing.DossierStanding
+export petstore_client.DossierStep = petstore_client.models.dossier_step.DossierStep
+export petstore_client.DossierStepGate = petstore_client.models.dossier_step_gate.DossierStepGate
 export petstore_client.DryFood = petstore_client.models.dry_food.DryFood
 export petstore_client.EdgeCases = petstore_client.models.edge_cases.EdgeCases
 export petstore_client.Employee = petstore_client.models.employee.Employee
@@ -855,6 +879,18 @@ export petstore_client.models.Defaults = petstore_client.models.defaults.Default
 export petstore_client.models.DefaultsMeasure = petstore_client.models.defaults_measure.DefaultsMeasure
 export petstore_client.models.Department = petstore_client.models.department.Department
 export petstore_client.models.DocumentShapes = petstore_client.models.document_shapes.DocumentShapes
+export petstore_client.models.DossierClassification = petstore_client.models.dossier_classification.DossierClassification
+export petstore_client.models.DossierFormType = petstore_client.models.dossier_form_type.DossierFormType
+export petstore_client.models.DossierHighlight = petstore_client.models.dossier_highlight.DossierHighlight
+export petstore_client.models.DossierHighlightSubject = petstore_client.models.dossier_highlight_subject.DossierHighlightSubject
+export petstore_client.models.DossierLetter = petstore_client.models.dossier_letter.DossierLetter
+export petstore_client.models.DossierParcel = petstore_client.models.dossier_parcel.DossierParcel
+export petstore_client.models.DossierRecord = petstore_client.models.dossier_record.DossierRecord
+export petstore_client.models.DossierRemainder = petstore_client.models.dossier_remainder.DossierRemainder
+export petstore_client.models.DossierSigner = petstore_client.models.dossier_signer.DossierSigner
+export petstore_client.models.DossierStanding = petstore_client.models.dossier_standing.DossierStanding
+export petstore_client.models.DossierStep = petstore_client.models.dossier_step.DossierStep
+export petstore_client.models.DossierStepGate = petstore_client.models.dossier_step_gate.DossierStepGate
 export petstore_client.models.DryFood = petstore_client.models.dry_food.DryFood
 export petstore_client.models.EdgeCases = petstore_client.models.edge_cases.EdgeCases
 export petstore_client.models.Employee = petstore_client.models.employee.Employee
@@ -3245,6 +3281,69 @@ petstore_client.models.document_shapes.DocumentShapes.mode: petstore_client.mode
 petstore_client.models.document_shapes.DocumentShapes.model_config: dict
 petstore_client.models.document_shapes.DocumentShapes.signers: list[list[petstore_client.models.document_shapes.DocumentShapesSignersEnum]] | None
 petstore_client.models.document_shapes.DocumentShapes.validation: str | None
+petstore_client.models.dossier_classification.DossierClassification.__init__(self, /, **data: Any) -> None
+petstore_client.models.dossier_classification.DossierClassification.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.dossier_classification.DossierClassification.model_config: dict
+petstore_client.models.dossier_classification.DossierClassification.template: petstore_client.models.dossier_classification.DossierClassificationTemplateEnum | None (alias '$template')
+petstore_client.models.dossier_form_type.DossierFormType.DOSSIER_FORM_TYPE_LONG = 'DOSSIER_FORM_TYPE_LONG'
+petstore_client.models.dossier_form_type.DossierFormType.DOSSIER_FORM_TYPE_SHORT = 'DOSSIER_FORM_TYPE_SHORT'
+petstore_client.models.dossier_form_type.DossierFormType.DOSSIER_FORM_TYPE_UNKNOWN = 'DOSSIER_FORM_TYPE_UNKNOWN'
+petstore_client.models.dossier_form_type.DossierFormType.__format__(self, format_spec)
+petstore_client.models.dossier_form_type.DossierFormType.__new__(cls, value)
+petstore_client.models.dossier_form_type.DossierFormType.__repr__(self)
+petstore_client.models.dossier_form_type.DossierFormType.__str__(self) -> str
+petstore_client.models.dossier_highlight.DossierHighlight.__init__(self, /, **data: Any) -> None
+petstore_client.models.dossier_highlight.DossierHighlight.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.dossier_highlight.DossierHighlight.model_config: dict
+petstore_client.models.dossier_highlight.DossierHighlight.subject: petstore_client.models.dossier_highlight_subject.DossierHighlightSubject | None
+petstore_client.models.dossier_highlight_subject.DossierHighlightSubject.__init__(self, *args: Any, **kwargs: Any) -> None
+petstore_client.models.dossier_highlight_subject.DossierHighlightSubject.__init__(self, /, **data: Any) -> None
+petstore_client.models.dossier_highlight_subject.DossierHighlightSubject.actual_instance: petstore_client.models.dossier_letter.DossierLetter | petstore_client.models.dossier_parcel.DossierParcel | None
+petstore_client.models.dossier_highlight_subject.DossierHighlightSubject.classmethod actual_instance_must_validate_oneof(cls, v: Any) -> Any
+petstore_client.models.dossier_highlight_subject.DossierHighlightSubject.classmethod decode_wire_value(cls, data: Any, handler: Any) -> Any
+petstore_client.models.dossier_highlight_subject.DossierHighlightSubject.classvar one_of_schemas: tuple[str, ...]
+petstore_client.models.dossier_highlight_subject.DossierHighlightSubject.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.dossier_highlight_subject.DossierHighlightSubject.model_config: dict
+petstore_client.models.dossier_letter.DossierLetter.__init__(self, /, **data: Any) -> None
+petstore_client.models.dossier_letter.DossierLetter.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.dossier_letter.DossierLetter.model_config: dict
+petstore_client.models.dossier_letter.DossierLetter.sheets: int
+petstore_client.models.dossier_letter.DossierLetter.signer: petstore_client.models.dossier_signer.DossierSigner | None
+petstore_client.models.dossier_parcel.DossierParcel.__init__(self, /, **data: Any) -> None
+petstore_client.models.dossier_parcel.DossierParcel.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.dossier_parcel.DossierParcel.grams: int
+petstore_client.models.dossier_parcel.DossierParcel.model_config: dict
+petstore_client.models.dossier_parcel.DossierParcel.signer: petstore_client.models.dossier_signer.DossierSigner | None
+petstore_client.models.dossier_record.DossierRecord.__init__(self, /, **data: Any) -> None
+petstore_client.models.dossier_record.DossierRecord.annotations: dict[str, str] | None
+petstore_client.models.dossier_record.DossierRecord.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.dossier_record.DossierRecord.model_config: dict
+petstore_client.models.dossier_record.DossierRecord.steps: list[petstore_client.models.dossier_step.DossierStep] | None
+petstore_client.models.dossier_record.DossierRecord.value: decimal.Decimal | None
+petstore_client.models.dossier_remainder.DossierRemainder.__init__(self, /, **data: Any) -> None
+petstore_client.models.dossier_remainder.DossierRemainder.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.dossier_remainder.DossierRemainder.form: petstore_client.models.dossier_form_type.DossierFormType | None
+petstore_client.models.dossier_remainder.DossierRemainder.model_config: dict
+petstore_client.models.dossier_remainder.DossierRemainder.other: str | None
+petstore_client.models.dossier_remainder.DossierRemainder.seal: bytes | None
+petstore_client.models.dossier_signer.DossierSigner.__init__(self, /, **data: Any) -> None
+petstore_client.models.dossier_signer.DossierSigner.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.dossier_signer.DossierSigner.initials: str | None
+petstore_client.models.dossier_signer.DossierSigner.model_config: dict
+petstore_client.models.dossier_standing.DossierStanding.__init__(self, /, **data: Any) -> None
+petstore_client.models.dossier_standing.DossierStanding.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.dossier_standing.DossierStanding.credit: str
+petstore_client.models.dossier_standing.DossierStanding.model_config: dict
+petstore_client.models.dossier_step.DossierStep.__init__(self, /, **data: Any) -> None
+petstore_client.models.dossier_step.DossierStep.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.dossier_step.DossierStep.effect: petstore_client.models.dossier_step.DossierStepEffectEnum | None
+petstore_client.models.dossier_step.DossierStep.gate: petstore_client.models.dossier_step_gate.DossierStepGate | None
+petstore_client.models.dossier_step.DossierStep.model_config: dict
+petstore_client.models.dossier_step.DossierStep.outputs: list[str] | None
+petstore_client.models.dossier_step_gate.DossierStepGate.__init__(self, /, **data: Any) -> None
+petstore_client.models.dossier_step_gate.DossierStepGate.condition: str | None
+petstore_client.models.dossier_step_gate.DossierStepGate.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.dossier_step_gate.DossierStepGate.model_config: dict
 petstore_client.models.dry_food.DryFood.__init__(self, /, **data: Any) -> None
 petstore_client.models.dry_food.DryFood.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.dry_food.DryFood.food_type: str (alias 'foodType')
