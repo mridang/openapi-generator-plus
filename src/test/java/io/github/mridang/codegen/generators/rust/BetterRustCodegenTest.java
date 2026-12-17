@@ -716,4 +716,31 @@ class BetterRustCodegenTest {
         assertEquals("options.is_some()", argumentForm("fakeArgumentOptions", "options", true));
         assertEquals("", argumentForm("fakeArgumentOptions", "server", true));
     }
+
+    private static String parameterForm(String form, boolean required) {
+        final org.openapitools.codegen.CodegenParameter parameter = new org.openapitools.codegen.CodegenParameter();
+        parameter.paramName = "photo";
+        parameter.required = required;
+        return String.valueOf(io.github.mridang.codegen.generators.operation.DecidedParameter.of(
+                        parameter, "String", "Photo", false)
+                .withSyntax(new BetterRustCodegen().parameterSyntax())
+                .paramText()
+                .get(form));
+    }
+
+    @org.junit.jupiter.api.Test
+    void aRequiredMultipartPartIsReadFromTheOptionsInPlace() {
+        assertEquals("            ", parameterForm("partOpen", true));
+        assertEquals("", parameterForm("partClose", true));
+        assertEquals("opts.photo", parameterForm("partValue", true));
+        assertEquals("&opts.photo", parameterForm("partBorrowed", true));
+    }
+
+    @org.junit.jupiter.api.Test
+    void anOptionalMultipartPartIsReadInsideTheBlockThatBindsIt() {
+        assertEquals("            if let Some(ref val) = opts.photo {\n                ", parameterForm("partOpen", false));
+        assertEquals("\n            }", parameterForm("partClose", false));
+        assertEquals("val", parameterForm("partValue", false));
+        assertEquals("val", parameterForm("partBorrowed", false));
+    }
 }

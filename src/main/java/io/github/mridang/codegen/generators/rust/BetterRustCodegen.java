@@ -808,6 +808,24 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                         "    /// * `options`: Options for query, header, form, and cookie parameters.\n");
     }
 
+    /**
+     * How an API file writes a parameter that is read from the Options struct: a required one is
+     * read in place, an optional one inside the block that binds it as {@code val}.
+     */
+    @Override
+    protected io.github.mridang.codegen.generators.PresenceSyntax parameterSyntax() {
+        return new io.github.mridang.codegen.generators.PresenceSyntax()
+                .form("partOpen", "required", "            ")
+                .form("partOpen", "optional",
+                        "            if let Some(ref val) = opts.%{name} {\n                ")
+                .form("partClose", "required", "")
+                .form("partClose", "optional", "\n            }")
+                .form("partValue", "required", "opts.%{name}")
+                .form("partValue", "optional", "val")
+                .form("partBorrowed", "required", "&opts.%{name}")
+                .form("partBorrowed", "optional", "val");
+    }
+
     /** How the constraint validator of the language is written. */
     @Override
     protected io.github.mridang.codegen.generators.ConstraintSyntax constraintSyntax() {
