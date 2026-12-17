@@ -146,4 +146,33 @@ class CSharpSupportingTextTest {
     assertEquals(List.of(true), uri.get("csUris"));
     assertEquals(List.of(), uri.get("csStrings"));
   }
+
+  @Test
+  @DisplayName("the tests of a scheme are switched by its kind, and its variables are separated")
+  void schemeTests() {
+    final Map<String, Object> first = new HashMap<>(Map.of("isUri", true));
+    final Map<String, Object> last = new HashMap<>();
+    final Map<String, Object> scheme =
+        new HashMap<>(Map.of("isBearer", true, "envVars", List.of(first, last)));
+    complete(Map.of("schemeAuthTests", List.of(scheme)));
+    assertEquals(List.of(true), scheme.get("csBearers"));
+    assertEquals(List.of(true), scheme.get("csNotBasics"));
+    assertEquals(List.of(), scheme.get("csApiKeys"));
+    assertEquals(List.of(true), first.get("separators"));
+    assertEquals(List.of(true), first.get("csUris"));
+    assertEquals(List.of(), last.get("separators"));
+    assertEquals(List.of(true), last.get("csStrings"));
+  }
+
+  @Test
+  @DisplayName("only the first API group and the first error schema head their tests")
+  void firstRows() {
+    final Map<String, Object> first = Map.of("classname", "PetApi");
+    final Map<String, Object> out = complete(Map.of(
+        "apiInfo", Map.of("apis", List.of(Map.of("operations", first), Map.of("operations", Map.of()))),
+        "hasErrorSchemas", true, "errorSchemas", List.of(first, Map.of())));
+    assertEquals(List.of(first), out.get("csFirstApiGroups"));
+    assertEquals(List.of(first), out.get("csFirstErrorSchemas"));
+    assertEquals(List.of(), complete(Map.of()).get("csFirstErrorSchemas"));
+  }
 }

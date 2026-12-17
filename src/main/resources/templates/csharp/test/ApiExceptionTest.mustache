@@ -995,9 +995,7 @@ public class ApiExceptionTest
         );
         Assert.IsType<NotFoundException>(ApiException.FromResponse(404, none, "{}", "GET", "/x", null));
     }
-{{#hasErrorSchemas}}
-{{#errorSchemas}}
-{{#-first}}
+{{#csFirstErrorSchemas}}
 
     [Fact(DisplayName = "a body that does not match its declared error schema keeps the raw body and a cause")]
     [Trait("bhv", "errors204")]
@@ -1024,14 +1022,12 @@ public class ApiExceptionTest
     [Trait("bhv", "langcsharp055")]
     public void ADeclaredErrorSchemaExceptionSubclassesItsStatusClassAndHoldsNoTypedBody()
     {
-        var ex = new {{className}}({{#parentIsFamily}}{{sampleStatus}}, {{/parentIsFamily}}"declared");
+        var ex = new {{className}}({{#csFamilies}}{{sampleStatus}}, {{/csFamilies}}"declared");
 
         Assert.IsAssignableFrom<{{parentClassName}}>(ex);
         Assert.Null(ex.ErrorBody);
     }
-{{/-first}}
-{{/errorSchemas}}
-{{/hasErrorSchemas}}
+{{/csFirstErrorSchemas}}
 
     [Fact(DisplayName = "status error constructors default the response context to null")]
     [Trait("bhv", "errors055")]

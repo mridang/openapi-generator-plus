@@ -116,7 +116,7 @@ public sealed class SchemeAuthenticatorTest
     public void AnAPIKeyIsReadFromTheEnvironmentWhenNoneIsPassedAndAPassedKeyWins()
     {
 {{#schemeAuthTests}}
-{{#isApiKey}}
+{{#csApiKeys}}
         WithEnvironment(Complete({{className}}Variables, {{className}}Fields), () =>
         {
             var fromEnvironment = new {{packageName}}.{{authNamespace}}.{{className}}(Host);
@@ -125,7 +125,7 @@ public sealed class SchemeAuthenticatorTest
             var passed = new {{packageName}}.{{authNamespace}}.{{className}}(Host, ExplicitValue("apiKey"));
             Assert.Contains(ExplicitValue("apiKey"), Carried(passed));
         });
-{{/isApiKey}}
+{{/csApiKeys}}
 {{/schemeAuthTests}}
     }
 
@@ -134,13 +134,13 @@ public sealed class SchemeAuthenticatorTest
     public void GeneratedAPIKeySchemeWrappersMaskTheKeyInTheirDebugOutput()
     {
 {{#schemeAuthTests}}
-{{#isApiKey}}
+{{#csApiKeys}}
         {
             Assert.Throws<ArgumentException>(() => new {{packageName}}.{{authNamespace}}.{{className}}(Host, "tok\r\nInjected: yes"));
             var masked = new {{packageName}}.{{authNamespace}}.{{className}}(Host, ExplicitValue("apiKey"));
             Assert.DoesNotContain(ExplicitValue("apiKey"), masked.ToString(), StringComparison.Ordinal);
         }
-{{/isApiKey}}
+{{/csApiKeys}}
 {{/schemeAuthTests}}
     }
 
@@ -149,7 +149,7 @@ public sealed class SchemeAuthenticatorTest
     public void AnEmptyEnvironmentTokenCountsAsUnsetAndConstructionFailsNamingTheVariable()
     {
 {{#schemeAuthTests}}
-{{#isBearer}}
+{{#csBearers}}
         foreach (string variable in {{className}}Variables)
         {
             WithEnvironment(Complete({{className}}Variables, {{className}}Fields, variable, ""), () =>
@@ -158,7 +158,7 @@ public sealed class SchemeAuthenticatorTest
                 Assert.Contains(variable, ex.Message, StringComparison.Ordinal);
             });
         }
-{{/isBearer}}
+{{/csBearers}}
 {{/schemeAuthTests}}
     }
 
@@ -167,7 +167,7 @@ public sealed class SchemeAuthenticatorTest
     public void TheEnvironmentVariableIsReadOnceAtConstruction()
     {
 {{#schemeAuthTests}}
-{{#isBearer}}
+{{#csBearers}}
         WithEnvironment(Complete({{className}}Variables, {{className}}Fields), () =>
         {
             var auth = new {{packageName}}.{{authNamespace}}.{{className}}(Host);
@@ -177,7 +177,7 @@ public sealed class SchemeAuthenticatorTest
             }
             Assert.Equal("Bearer " + EnvValue("token"), auth.GetAuthHeaders()["Authorization"]);
         });
-{{/isBearer}}
+{{/csBearers}}
 {{/schemeAuthTests}}
     }
 
@@ -188,22 +188,22 @@ public sealed class SchemeAuthenticatorTest
 {{#schemeAuthTests}}
         WithEnvironment(Complete({{className}}Variables, {{className}}Fields), () =>
         {
-            var auth = new {{packageName}}.{{authNamespace}}.{{className}}(Host{{#envVars}}, {{field}}: {{#isUri}}ExplicitUri{{/isUri}}{{^isUri}}ExplicitValue("{{field}}"){{/isUri}}{{/envVars}});
-{{#isBasic}}
+            var auth = new {{packageName}}.{{authNamespace}}.{{className}}(Host{{#envVars}}, {{field}}: {{#csUris}}ExplicitUri{{/csUris}}{{#csStrings}}ExplicitValue("{{field}}"){{/csStrings}}{{/envVars}});
+{{#csBasics}}
             Assert.Equal(BasicHeader(ExplicitValue("username"), ExplicitValue("password")), auth.GetAuthHeaders()["Authorization"]);
-{{/isBasic}}
-{{#isBearer}}
+{{/csBasics}}
+{{#csBearers}}
             Assert.Equal("Bearer " + ExplicitValue("token"), auth.GetAuthHeaders()["Authorization"]);
-{{/isBearer}}
-{{#isApiKey}}
+{{/csBearers}}
+{{#csApiKeys}}
             Assert.Contains(ExplicitValue("apiKey"), Carried(auth));
-{{/isApiKey}}
-{{#isOAuth}}
+{{/csApiKeys}}
+{{#csOAuths}}
             Assert.Contains("ClientId=" + ExplicitValue("clientId"), auth.ToString(), StringComparison.Ordinal);
-{{/isOAuth}}
-{{#isDigest}}
+{{/csOAuths}}
+{{#csDigestSchemes}}
             Assert.Contains("Username=" + ExplicitValue("username"), auth.ToString(), StringComparison.Ordinal);
-{{/isDigest}}
+{{/csDigestSchemes}}
         });
 {{/schemeAuthTests}}
     }
@@ -213,9 +213,9 @@ public sealed class SchemeAuthenticatorTest
     public void ASchemeThatDeclaresAMetadataURLExposesItAsAConstantOnItsWrapper()
     {
 {{#schemeAuthTests}}
-{{#hasOAuth2MetadataUrl}}
+{{#csMetadataUrls}}
         Assert.Equal("{{{oauth2MetadataUrlLiteral}}}", {{packageName}}.{{authNamespace}}.{{className}}.MetadataUrl);
-{{/hasOAuth2MetadataUrl}}
+{{/csMetadataUrls}}
 {{/schemeAuthTests}}
     }
 
@@ -224,7 +224,7 @@ public sealed class SchemeAuthenticatorTest
     public void AnEmptyBearerSchemeEnvironmentVariableCountsAsUnsetAndFailsNamingIt()
     {
 {{#schemeAuthTests}}
-{{#isBearer}}
+{{#csBearers}}
         foreach (string variable in {{className}}Variables)
         {
             WithEnvironment(Complete({{className}}Variables, {{className}}Fields, variable, ""), () =>
@@ -233,15 +233,15 @@ public sealed class SchemeAuthenticatorTest
                 Assert.Contains(variable, ex.Message, StringComparison.Ordinal);
             });
         }
-{{/isBearer}}
+{{/csBearers}}
 {{/schemeAuthTests}}
     }
 
 {{#schemeAuthTests}}
 
-    private static readonly string[] {{className}}Variables = [{{#envVars}}"{{envName}}"{{^-last}}, {{/-last}}{{/envVars}}];
+    private static readonly string[] {{className}}Variables = [{{#envVars}}"{{envName}}"{{#separators}}, {{/separators}}{{/envVars}}];
 
-    private static readonly string[] {{className}}Fields = [{{#envVars}}"{{field}}"{{^-last}}, {{/-last}}{{/envVars}}];
+    private static readonly string[] {{className}}Fields = [{{#envVars}}"{{field}}"{{#separators}}, {{/separators}}{{/envVars}}];
 {{/schemeAuthTests}}
 
     [Fact(DisplayName = "basic credentials are read from the environment when none are passed")]
@@ -249,7 +249,7 @@ public sealed class SchemeAuthenticatorTest
     public void BasicCredentialsAreReadFromTheEnvironmentWhenNoneArePassed()
     {
 {{#schemeAuthTests}}
-{{#isBasic}}
+{{#csBasics}}
         {
             WithEnvironment(Complete({{className}}Variables, {{className}}Fields), () =>
             {
@@ -257,7 +257,7 @@ public sealed class SchemeAuthenticatorTest
                 Assert.Equal(BasicHeader(EnvValue("username"), EnvValue("password")), auth.GetAuthHeaders()["Authorization"]);
             });
         }
-{{/isBasic}}
+{{/csBasics}}
 {{/schemeAuthTests}}
     }
 
@@ -266,26 +266,26 @@ public sealed class SchemeAuthenticatorTest
     public void ASchemeReadsItsOwnCredentialVariablesFromTheEnvironment()
     {
 {{#schemeAuthTests}}
-{{^isBasic}}
+{{#csNotBasics}}
         {
             WithEnvironment(Complete({{className}}Variables, {{className}}Fields), () =>
             {
                 var auth = new {{packageName}}.{{authNamespace}}.{{className}}(Host);
-{{#isBearer}}
+{{#csBearers}}
                 Assert.Equal("Bearer " + EnvValue("token"), auth.GetAuthHeaders()["Authorization"]);
-{{/isBearer}}
-{{#isApiKey}}
+{{/csBearers}}
+{{#csApiKeys}}
                 Assert.Contains(EnvValue("apiKey"), Carried(auth));
-{{/isApiKey}}
-{{#isOAuth}}
+{{/csApiKeys}}
+{{#csOAuths}}
                 Assert.Contains("ClientId=" + EnvValue("clientId"), auth.ToString(), StringComparison.Ordinal);
-{{/isOAuth}}
-{{#isDigest}}
+{{/csOAuths}}
+{{#csDigestSchemes}}
                 Assert.Contains("Username=" + EnvValue("username"), auth.ToString(), StringComparison.Ordinal);
-{{/isDigest}}
+{{/csDigestSchemes}}
             });
         }
-{{/isBasic}}
+{{/csNotBasics}}
 {{/schemeAuthTests}}
     }
 
@@ -294,15 +294,15 @@ public sealed class SchemeAuthenticatorTest
     public void ExplicitCredentialsWinOverTheEnvironment()
     {
 {{#schemeAuthTests}}
-{{#isBasic}}
+{{#csBasics}}
         {
             WithEnvironment(Complete({{className}}Variables, {{className}}Fields), () =>
             {
-                var auth = new {{packageName}}.{{authNamespace}}.{{className}}(Host{{#envVars}}, {{field}}: {{#isUri}}ExplicitUri{{/isUri}}{{^isUri}}ExplicitValue("{{field}}"){{/isUri}}{{/envVars}});
+                var auth = new {{packageName}}.{{authNamespace}}.{{className}}(Host{{#envVars}}, {{field}}: {{#csUris}}ExplicitUri{{/csUris}}{{#csStrings}}ExplicitValue("{{field}}"){{/csStrings}}{{/envVars}});
                 Assert.Equal(BasicHeader(ExplicitValue("username"), ExplicitValue("password")), auth.GetAuthHeaders()["Authorization"]);
             });
         }
-{{/isBasic}}
+{{/csBasics}}
 {{/schemeAuthTests}}
     }
 
@@ -311,15 +311,15 @@ public sealed class SchemeAuthenticatorTest
     public void AnExplicitTokenWinsOverTheEnvironment()
     {
 {{#schemeAuthTests}}
-{{#isBearer}}
+{{#csBearers}}
         {
             WithEnvironment(Complete({{className}}Variables, {{className}}Fields), () =>
             {
-                var auth = new {{packageName}}.{{authNamespace}}.{{className}}(Host{{#envVars}}, {{field}}: {{#isUri}}ExplicitUri{{/isUri}}{{^isUri}}ExplicitValue("{{field}}"){{/isUri}}{{/envVars}});
+                var auth = new {{packageName}}.{{authNamespace}}.{{className}}(Host{{#envVars}}, {{field}}: {{#csUris}}ExplicitUri{{/csUris}}{{#csStrings}}ExplicitValue("{{field}}"){{/csStrings}}{{/envVars}});
                 Assert.Equal("Bearer " + ExplicitValue("token"), auth.GetAuthHeaders()["Authorization"]);
             });
         }
-{{/isBearer}}
+{{/csBearers}}
 {{/schemeAuthTests}}
     }
 
@@ -328,15 +328,15 @@ public sealed class SchemeAuthenticatorTest
     public void AnExplicitKeyWinsOverTheEnvironment()
     {
 {{#schemeAuthTests}}
-{{#isApiKey}}
+{{#csApiKeys}}
         {
             WithEnvironment(Complete({{className}}Variables, {{className}}Fields), () =>
             {
-                var auth = new {{packageName}}.{{authNamespace}}.{{className}}(Host{{#envVars}}, {{field}}: {{#isUri}}ExplicitUri{{/isUri}}{{^isUri}}ExplicitValue("{{field}}"){{/isUri}}{{/envVars}});
+                var auth = new {{packageName}}.{{authNamespace}}.{{className}}(Host{{#envVars}}, {{field}}: {{#csUris}}ExplicitUri{{/csUris}}{{#csStrings}}ExplicitValue("{{field}}"){{/csStrings}}{{/envVars}});
                 Assert.Contains(ExplicitValue("apiKey"), Carried(auth));
             });
         }
-{{/isApiKey}}
+{{/csApiKeys}}
 {{/schemeAuthTests}}
     }
 
@@ -345,7 +345,7 @@ public sealed class SchemeAuthenticatorTest
     public void ExplicitArgumentsNeedNoEnvironment()
     {
 {{#schemeAuthTests}}
-{{#isBearer}}
+{{#csBearers}}
         {
             WithEnvironment(Complete({{className}}Variables, {{className}}Fields, {{className}}Variables[0], null), () =>
             {
@@ -353,16 +353,16 @@ public sealed class SchemeAuthenticatorTest
                 Assert.NotNull(auth);
             });
         }
-{{/isBearer}}
-{{#isOAuth}}
+{{/csBearers}}
+{{#csOAuths}}
         {
             WithEnvironment(Complete({{className}}Variables, {{className}}Fields), () =>
             {
-                var auth = new {{packageName}}.{{authNamespace}}.{{className}}(Host{{#envVars}}, {{field}}: {{#isUri}}ExplicitUri{{/isUri}}{{^isUri}}ExplicitValue("{{field}}"){{/isUri}}{{/envVars}});
+                var auth = new {{packageName}}.{{authNamespace}}.{{className}}(Host{{#envVars}}, {{field}}: {{#csUris}}ExplicitUri{{/csUris}}{{#csStrings}}ExplicitValue("{{field}}"){{/csStrings}}{{/envVars}});
                 Assert.Contains("ClientId=" + ExplicitValue("clientId"), auth.ToString(), StringComparison.Ordinal);
             });
         }
-{{/isOAuth}}
+{{/csOAuths}}
 {{/schemeAuthTests}}
     }
 
@@ -371,7 +371,7 @@ public sealed class SchemeAuthenticatorTest
     public void AnEmptyEnvironmentVariableOfASecondBearerSchemeCountsAsUnsetAndFailsNamingIt()
     {
 {{#schemeAuthTests}}
-{{#isBearer}}
+{{#csBearers}}
         {
             foreach (string variable in {{className}}Variables)
             {
@@ -382,7 +382,7 @@ public sealed class SchemeAuthenticatorTest
                 });
             }
         }
-{{/isBearer}}
+{{/csBearers}}
 {{/schemeAuthTests}}
     }
 
@@ -391,7 +391,7 @@ public sealed class SchemeAuthenticatorTest
     public void AnEmptyAPIKeySchemeEnvironmentVariableCountsAsUnsetAndFailsNamingIt()
     {
 {{#schemeAuthTests}}
-{{#isApiKey}}
+{{#csApiKeys}}
         {
             foreach (string variable in {{className}}Variables)
             {
@@ -402,12 +402,12 @@ public sealed class SchemeAuthenticatorTest
                 });
             }
         }
-{{/isApiKey}}
+{{/csApiKeys}}
 {{/schemeAuthTests}}
     }
 
 {{#schemeAuthTests}}
-{{#hasEmptyVariableBhv}}
+{{#csEmptyVariableTests}}
     [Fact(DisplayName = "{{className}} treats an empty variable as unset")]
     [Trait("bhv", "{{emptyVariableBhv}}")]
     public void {{className}}TreatsAnEmptyVariableAsUnset()
@@ -422,14 +422,14 @@ public sealed class SchemeAuthenticatorTest
         }
     }
 
-{{/hasEmptyVariableBhv}}
+{{/csEmptyVariableTests}}
 {{/schemeAuthTests}}
     [Fact(DisplayName = "an empty client credentials environment variable counts as unset and fails naming it")]
     [Trait("bhv", "authscheme013")]
     public void AnEmptyClientCredentialsEnvironmentVariableCountsAsUnsetAndFailsNamingIt()
     {
 {{#schemeAuthTests}}
-{{#isClientCredentialsFlow}}
+{{#csClientCredentialsFlows}}
         {
             foreach (string variable in {{className}}Variables)
             {
@@ -440,7 +440,7 @@ public sealed class SchemeAuthenticatorTest
                 });
             }
         }
-{{/isClientCredentialsFlow}}
+{{/csClientCredentialsFlows}}
 {{/schemeAuthTests}}
     }
 
@@ -449,7 +449,7 @@ public sealed class SchemeAuthenticatorTest
     public void AnEmptyPasswordSchemeEnvironmentVariableCountsAsUnsetAndFailsNamingIt()
     {
 {{#schemeAuthTests}}
-{{#isPasswordFlow}}
+{{#csPasswordFlows}}
         {
             foreach (string variable in {{className}}Variables)
             {
@@ -460,7 +460,7 @@ public sealed class SchemeAuthenticatorTest
                 });
             }
         }
-{{/isPasswordFlow}}
+{{/csPasswordFlows}}
 {{/schemeAuthTests}}
     }
 
@@ -469,7 +469,7 @@ public sealed class SchemeAuthenticatorTest
     public void AnEmptyAuthorizationCodeEnvironmentVariableCountsAsUnsetAndFailsNamingIt()
     {
 {{#schemeAuthTests}}
-{{#isAuthorizationCodeFlow}}
+{{#csAuthorizationCodeFlows}}
         {
             foreach (string variable in {{className}}Variables)
             {
@@ -480,7 +480,7 @@ public sealed class SchemeAuthenticatorTest
                 });
             }
         }
-{{/isAuthorizationCodeFlow}}
+{{/csAuthorizationCodeFlows}}
 {{/schemeAuthTests}}
     }
 
@@ -489,7 +489,7 @@ public sealed class SchemeAuthenticatorTest
     public void AnEmptyImplicitSchemeEnvironmentVariableCountsAsUnsetAndFailsNamingIt()
     {
 {{#schemeAuthTests}}
-{{#isImplicitFlow}}
+{{#csImplicitFlows}}
         {
             foreach (string variable in {{className}}Variables)
             {
@@ -500,7 +500,7 @@ public sealed class SchemeAuthenticatorTest
                 });
             }
         }
-{{/isImplicitFlow}}
+{{/csImplicitFlows}}
 {{/schemeAuthTests}}
     }
 
@@ -545,7 +545,7 @@ public sealed class SchemeAuthenticatorTest
     public async {{builtin.Task}} ASchemeAuthenticatorGivenATokenProviderUsesItOverTheEnvironmentVariable()
     {
 {{#schemeAuthTests}}
-{{#isBearer}}
+{{#csBearers}}
         {
             {{packageName}}.Auth.IAuthenticator? auth = null;
             WithEnvironment(Complete({{className}}Variables, {{className}}Fields), () =>
@@ -555,7 +555,7 @@ public sealed class SchemeAuthenticatorTest
 
             Assert.Equal("Bearer provided-token", headers["Authorization"]);
         }
-{{/isBearer}}
+{{/csBearers}}
 {{/schemeAuthTests}}
     }
 
@@ -564,7 +564,7 @@ public sealed class SchemeAuthenticatorTest
     public void TheBearerAuthenticatorNamesItselfWithTheTokenMasked()
     {
 {{#schemeAuthTests}}
-{{#isBearer}}
+{{#csBearers}}
         {
             string token = "tok-" + "marker";
             var auth = new {{packageName}}.Auth.{{className}}(Host, token: token);
@@ -572,7 +572,7 @@ public sealed class SchemeAuthenticatorTest
             Assert.StartsWith("{{className}}(", auth.ToString(), StringComparison.Ordinal);
             Assert.DoesNotContain(token, auth.ToString(), StringComparison.Ordinal);
         }
-{{/isBearer}}
+{{/csBearers}}
 {{/schemeAuthTests}}
     }
 
@@ -581,7 +581,7 @@ public sealed class SchemeAuthenticatorTest
     public void GeneratedSchemeWrapperEmitsABearerHeaderAndMasksTheToken()
     {
 {{#schemeAuthTests}}
-{{#isBearer}}
+{{#csBearers}}
         {
             string token = "tok-" + "marker";
             var auth = new {{packageName}}.Auth.{{className}}(Host, token: token);
@@ -589,7 +589,7 @@ public sealed class SchemeAuthenticatorTest
             Assert.Equal("Bearer " + token, auth.GetAuthHeaders()["Authorization"]);
             Assert.DoesNotContain(token, auth.ToString(), StringComparison.Ordinal);
         }
-{{/isBearer}}
+{{/csBearers}}
 {{/schemeAuthTests}}
     }
 
@@ -598,7 +598,7 @@ public sealed class SchemeAuthenticatorTest
     public void ReadsTheEnvironmentOnceWhenTheAuthenticatorIsBuilt()
     {
 {{#schemeAuthTests}}
-{{#isBearer}}
+{{#csBearers}}
         {
             WithEnvironment(Complete({{className}}Variables, {{className}}Fields), () =>
             {
@@ -608,7 +608,7 @@ public sealed class SchemeAuthenticatorTest
                 Assert.Equal("Bearer " + EnvValue("token"), auth.GetAuthHeaders()["Authorization"]);
             });
         }
-{{/isBearer}}
+{{/csBearers}}
 {{/schemeAuthTests}}
     }
 
@@ -617,7 +617,7 @@ public sealed class SchemeAuthenticatorTest
     public void GeneratedSchemeWrapperEmitsABasicHeaderAndMasksThePassword()
     {
 {{#schemeAuthTests}}
-{{#isBasic}}
+{{#csBasics}}
         {
             string password = "pw-" + "marker";
             var auth = new {{packageName}}.Auth.{{className}}(Host, username: ExplicitValue("username"), password: password);
@@ -625,7 +625,7 @@ public sealed class SchemeAuthenticatorTest
             Assert.Equal(BasicHeader(ExplicitValue("username"), password), auth.GetAuthHeaders()["Authorization"]);
             Assert.DoesNotContain(password, auth.ToString(), StringComparison.Ordinal);
         }
-{{/isBasic}}
+{{/csBasics}}
 {{/schemeAuthTests}}
     }
 
@@ -634,33 +634,33 @@ public sealed class SchemeAuthenticatorTest
     public void GeneratedSchemeWrappersEmitTheirKeyAtTheirSpecLocation()
     {
 {{#schemeAuthTests}}
-{{#isApiKey}}
+{{#csApiKeys}}
         {
             var auth = new {{packageName}}.{{authNamespace}}.{{className}}(Host{{#envVars}}, {{field}}: ExplicitValue("{{field}}"){{/envVars}});
 
             Assert.Single(Carried(auth));
-{{#isHeaderKey}}
+{{#csHeaderKeys}}
             Assert.Equal(ExplicitValue("apiKey"), auth.GetAuthHeaders()["{{apiKeyName}}"]);
-{{/isHeaderKey}}
-{{#isQueryKey}}
+{{/csHeaderKeys}}
+{{#csQueryKeys}}
             Assert.Equal(ExplicitValue("apiKey"), auth.GetQueryParams()["{{apiKeyName}}"]);
-{{/isQueryKey}}
-{{#isCookieKey}}
+{{/csQueryKeys}}
+{{#csCookieKeys}}
             Assert.Equal(ExplicitValue("apiKey"), auth.GetCookieParams()["{{apiKeyName}}"]);
-{{/isCookieKey}}
+{{/csCookieKeys}}
         }
-{{/isApiKey}}
+{{/csApiKeys}}
 {{/schemeAuthTests}}
     }
 {{#schemeAuthTests}}
-{{#isPasswordFlow}}
+{{#csPasswordFlows}}
 
     [Fact(DisplayName = "{{className}} scheme wrapper sends the spec scopes and urls")]
     [Trait("bhv", "authoauthtwoauthcode020")]
     public async {{builtin.Task}} {{className}}SchemeWrapperSendsTheSpecScopesAndUrls()
     {
         var client = new CapturingTokenClient();
-        var auth = new {{packageName}}.Auth.OAuth.{{className}}(Host{{#envVars}}, {{field}}: {{#isUri}}ExplicitUri{{/isUri}}{{^isUri}}ExplicitValue("{{field}}"){{/isUri}}{{/envVars}});
+        var auth = new {{packageName}}.Auth.OAuth.{{className}}(Host{{#envVars}}, {{field}}: {{#csUris}}ExplicitUri{{/csUris}}{{#csStrings}}ExplicitValue("{{field}}"){{/csStrings}}{{/envVars}});
         auth.SetApiClient(client);
 
         await auth.GetAuthHeadersAsync(TestContext.Current.CancellationToken);
@@ -672,15 +672,15 @@ public sealed class SchemeAuthenticatorTest
             Assert.Contains({{builtin.Uri}}.EscapeDataString(scope), client.LastBody!, StringComparison.Ordinal);
         }
     }
-{{/isPasswordFlow}}
-{{#isClientCredentialsFlow}}
+{{/csPasswordFlows}}
+{{#csClientCredentialsFlows}}
 
     [Fact(DisplayName = "{{className}} scheme wrapper sends the spec scopes to the spec token url")]
     [Trait("bhv", "authoauthtwoclientcred009")]
     public async {{builtin.Task}} {{className}}SchemeWrapperSendsTheSpecScopesToTheSpecTokenUrl()
     {
         var client = new CapturingTokenClient();
-        var auth = new {{packageName}}.Auth.OAuth.{{className}}(Host{{#envVars}}, {{field}}: {{#isUri}}ExplicitUri{{/isUri}}{{^isUri}}ExplicitValue("{{field}}"){{/isUri}}{{/envVars}});
+        var auth = new {{packageName}}.Auth.OAuth.{{className}}(Host{{#envVars}}, {{field}}: {{#csUris}}ExplicitUri{{/csUris}}{{#csStrings}}ExplicitValue("{{field}}"){{/csStrings}}{{/envVars}});
         auth.SetApiClient(client);
 
         await auth.GetAuthHeadersAsync(TestContext.Current.CancellationToken);
@@ -692,14 +692,14 @@ public sealed class SchemeAuthenticatorTest
             Assert.Contains({{builtin.Uri}}.EscapeDataString(scope), client.LastBody!, StringComparison.Ordinal);
         }
     }
-{{/isClientCredentialsFlow}}
-{{#isAuthorizationCodeFlow}}
+{{/csClientCredentialsFlows}}
+{{#csAuthorizationCodeFlows}}
 
     [Fact(DisplayName = "{{className}} scheme wrapper sends the spec scopes and urls")]
     [Trait("bhv", "authoauthtwoauthcode020")]
     public void {{className}}SchemeWrapperSendsTheSpecScopesAndUrls()
     {
-        var auth = new {{packageName}}.Auth.OAuth.{{className}}(Host{{#envVars}}, {{field}}: {{#isUri}}ExplicitUri{{/isUri}}{{^isUri}}ExplicitValue("{{field}}"){{/isUri}}{{/envVars}});
+        var auth = new {{packageName}}.Auth.OAuth.{{className}}(Host{{#envVars}}, {{field}}: {{#csUris}}ExplicitUri{{/csUris}}{{#csStrings}}ExplicitValue("{{field}}"){{/csStrings}}{{/envVars}});
 
         string url = auth.BuildAuthorizationUrl().OriginalString;
 
@@ -710,14 +710,14 @@ public sealed class SchemeAuthenticatorTest
             Assert.Contains({{builtin.Uri}}.EscapeDataString(scope), url, StringComparison.Ordinal);
         }
     }
-{{/isAuthorizationCodeFlow}}
-{{#isImplicitFlow}}
+{{/csAuthorizationCodeFlows}}
+{{#csImplicitFlows}}
 
     [Fact(DisplayName = "{{className}} generated scheme wrapper uses its spec url and scopes")]
     [Trait("bhv", "authoauthtwoimplicit006")]
     public void {{className}}GeneratedSchemeWrapperUsesItsSpecUrlAndScopes()
     {
-        var auth = new {{packageName}}.Auth.OAuth.{{className}}(Host{{#envVars}}, {{field}}: {{#isUri}}ExplicitUri{{/isUri}}{{^isUri}}ExplicitValue("{{field}}"){{/isUri}}{{/envVars}});
+        var auth = new {{packageName}}.Auth.OAuth.{{className}}(Host{{#envVars}}, {{field}}: {{#csUris}}ExplicitUri{{/csUris}}{{#csStrings}}ExplicitValue("{{field}}"){{/csStrings}}{{/envVars}});
 
         string url = auth.BuildAuthorizationUrl().OriginalString;
 
@@ -728,6 +728,6 @@ public sealed class SchemeAuthenticatorTest
             Assert.Contains({{builtin.Uri}}.EscapeDataString(scope), url, StringComparison.Ordinal);
         }
     }
-{{/isImplicitFlow}}
+{{/csImplicitFlows}}
 {{/schemeAuthTests}}
 }

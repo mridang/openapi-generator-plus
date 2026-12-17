@@ -59,6 +59,44 @@ final class CSharpSupportingText {
         putServers(out);
         out.put("csTupleTypes", tupleTypes());
         completeConstraints();
+        out.put("csSchemeBlocks", when("hasClientSchemes"));
+        out.put("csApiKeyBlocks", when("hasApiKeyHeaderNames"));
+        out.put("csDeviceFlows", when("hasOAuth2DeviceAuthorization"));
+        final List<Object> groups = apiGroups();
+        out.put("csFirstApiGroups", groups.isEmpty() ? List.of() : List.of(groups.get(0)));
+        final List<?> errors = rows(lookup.apply("errorSchemas"));
+        out.put("csFirstErrorSchemas", truthy(lookup.apply("hasErrorSchemas")) && !errors.isEmpty()
+                ? List.of(errors.get(0)) : List.of());
+        completeSchemeTests();
+    }
+
+    private static final Map<String, String> SCHEME_TEST_FLAGS = Map.ofEntries(
+            Map.entry("isApiKey", "csApiKeys"), Map.entry("isBasic", "csBasics"),
+            Map.entry("isBearer", "csBearers"), Map.entry("isOAuth", "csOAuths"),
+            Map.entry("isDigest", "csDigestSchemes"), Map.entry("isHeaderKey", "csHeaderKeys"),
+            Map.entry("isQueryKey", "csQueryKeys"), Map.entry("isCookieKey", "csCookieKeys"),
+            Map.entry("isPasswordFlow", "csPasswordFlows"),
+            Map.entry("isClientCredentialsFlow", "csClientCredentialsFlows"),
+            Map.entry("isAuthorizationCodeFlow", "csAuthorizationCodeFlows"),
+            Map.entry("isImplicitFlow", "csImplicitFlows"),
+            Map.entry("hasEmptyVariableBhv", "csEmptyVariableTests"),
+            Map.entry("hasOAuth2MetadataUrl", "csMetadataUrls"));
+
+    @SuppressWarnings("unchecked")
+    private void completeSchemeTests() {
+        for (final Object entry : rows(lookup.apply("schemeAuthTests"))) {
+            final Map<String, Object> scheme = (Map<String, Object>) entry;
+            SCHEME_TEST_FLAGS.forEach(
+                    (flag, list) -> scheme.put(list, OptionalBlock.when(truthy(scheme.get(flag)))));
+            scheme.put("csNotBasics", OptionalBlock.when(!truthy(scheme.get("isBasic"))));
+            final List<?> variables = rows(scheme.get("envVars"));
+            for (int i = 0; i < variables.size(); i++) {
+                final Map<String, Object> variable = (Map<String, Object>) variables.get(i);
+                variable.put("separators", OptionalBlock.when(i < variables.size() - 1));
+                variable.put("csUris", OptionalBlock.when(truthy(variable.get("isUri"))));
+                variable.put("csStrings", OptionalBlock.when(!truthy(variable.get("isUri"))));
+            }
+        }
     }
 
     private void putExample(Map<String, Object> out) {
@@ -74,6 +112,9 @@ final class CSharpSupportingText {
                     "operationId", String.valueOf(op.operationId));
             (op.returnType == null ? plain : returning).add(call);
         }
+        final List<Map<String, Object>> calls = new ArrayList<>(returning);
+        calls.addAll(plain);
+        out.put("csExampleCalls", calls);
         out.put("csReturningExamples", returning);
         out.put("csVoidExamples", plain);
     }
@@ -176,14 +217,20 @@ final class CSharpSupportingText {
         for (final Object entry : rows(lookup.apply("tupleTypes"))) {
             final DecidedTuple tuple = (DecidedTuple) entry;
             final List<String> names = new ArrayList<>();
-            tuple.items().forEach(item -> names.add("item" + item.number()));
+            final List<String> samples = new ArrayList<>();
+            tuple.items().forEach(item -> {
+                names.add("item" + item.number());
+                samples.add(item.sample());
+            });
             final Map<String, Object> row = new HashMap<>();
             row.put("typeName", tuple.typeName());
             row.put("typeText", tuple.typeText());
             row.put("arity", tuple.arity());
             row.put("items", tuple.items());
-            row.put("singles", OptionalBlock.when(tuple.single()));
-            row.put("multiples", tuple.single() ? List.of() : List.of(Map.of("names", String.join(", ", names))));
+            final List<Map<String, String>> printed = List.of(Map.of(
+                    "names", String.join(", ", names), "samples", String.join(", ", samples)));
+            row.put("singles", tuple.single() ? printed : List.of());
+            row.put("multiples", tuple.single() ? List.of() : printed);
             out.add(row);
         }
         return out;
