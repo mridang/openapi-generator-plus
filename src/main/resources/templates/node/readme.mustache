@@ -1,31 +1,31 @@
 # {{appNameBase}} SDK
 
 Auto-generated TypeScript SDK client for the {{appName}} API.
-{{#decided.clientHasInfoBlock}}
+{{#infoBlocks}}
 
 ## API information
 
-{{#appSummary}}
-{{{appSummary}}}
+{{#summaryLines}}
+{{{.}}}
 
-{{/appSummary}}
-{{#infoContactName}}
-- **Contact:** {{{infoContactName}}}
-{{/infoContactName}}
-{{#infoContactEmail}}
-- **Contact email:** {{{infoContactEmail}}}
-{{/infoContactEmail}}
-{{#infoContactUrl}}
-- **Contact URL:** {{{infoContactUrl}}}
-{{/infoContactUrl}}
-{{#licenseName}}
-- **License:** {{{licenseName}}}{{#licenseUrl}} ({{{licenseUrl}}}){{/licenseUrl}}
-{{/licenseName}}
-{{#infoTermsOfService}}
-- **Terms of service:** {{{infoTermsOfService}}}
-{{/infoTermsOfService}}
+{{/summaryLines}}
+{{#contactNameLines}}
+- **Contact:** {{{.}}}
+{{/contactNameLines}}
+{{#contactEmailLines}}
+- **Contact email:** {{{.}}}
+{{/contactEmailLines}}
+{{#contactUrlLines}}
+- **Contact URL:** {{{.}}}
+{{/contactUrlLines}}
+{{#licenses}}
+- **License:** {{{name}}}{{#urls}} ({{{.}}}){{/urls}}
+{{/licenses}}
+{{#termsLines}}
+- **Terms of service:** {{{.}}}
+{{/termsLines}}
 
-{{/decided.clientHasInfoBlock}}
+{{/infoBlocks}}
 
 ## Requirements
 
@@ -74,7 +74,7 @@ schemes, servers, custom transports, cancellation and testing are covered in
 
 The package declares `sideEffects`, so a bundler drops what you do not use. For a
 size-sensitive edge bundle, import a single API class (for example
-`{{#apiInfo}}{{#apis}}{{#-first}}{{classname}}{{/-first}}{{/apis}}{{/apiInfo}}`) instead of the `{{clientClassName}}` facade, which
+`{{#firstApis}}{{classname}}{{/firstApis}}`) instead of the `{{clientClassName}}` facade, which
 constructs every API group.
 
 ### Raw responses
@@ -157,42 +157,36 @@ written, for a parameter the specification does not declare; it may hold only UR
 characters and complete percent-encodings, and anything else is refused before the
 request is sent. A value that is not valid throws a `TypeError` before anything is sent.
 
-{{#decided.clientHasExampleOperation}}
-{{#decided.clientExampleOperation}}
+{{#requestExamples}}
 ```typescript file
 import { {{clientClassName}} } from '{{npmName}}';
 
 async function {{nickname}}WithinTwoSeconds(client: {{clientClassName}}): Promise<void> {
-  await client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{nickname}}({{#vendorExtensions.decided.opRequestWrapperFields}}{{^-last}}undefined, {{/-last}}{{/vendorExtensions.decided.opRequestWrapperFields}}{ timeout: 2000, maxRetries: 0, headers: { 'X-Trace-Id': 'abc' } });
+  await client.{{clientPropertyName}}.{{nickname}}({{#leadingArguments}}{{.}}, {{/leadingArguments}}{ timeout: 2000, maxRetries: 0, headers: { 'X-Trace-Id': 'abc' } });
 }
 ```
-{{/decided.clientExampleOperation}}
-{{/decided.clientHasExampleOperation}}
+{{/requestExamples}}
 
-{{#decided.clientHasSecuritySchemeDescriptions}}
+{{#schemeDescriptionBlocks}}
 ### Operations and OAuth scopes
 
 Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.
 
 | Operation | Method and path | OAuth scopes |
 | --- | --- | --- |
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
-{{#operation}}
-| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{#vendorExtensions.decided.opHasScopeSummary}}{{{vendorExtensions.op.scopeSummary}}}{{/vendorExtensions.decided.opHasScopeSummary}}{{^vendorExtensions.decided.opHasScopeSummary}}none{{/vendorExtensions.decided.opHasScopeSummary}} |
-{{/operation}}
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{#apiInfo.apis}}
+{{#operations.operation}}
+| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{#vendorExtensions.nodeScopes}}{{{.}}}{{/vendorExtensions.nodeScopes}}{{#vendorExtensions.nodeNoScopeBlocks}}none{{/vendorExtensions.nodeNoScopeBlocks}} |
+{{/operations.operation}}
+{{/apiInfo.apis}}
 
 ### Security schemes
 
-{{#decided.clientSecuritySchemeDescriptions}}
-- `{{schemeId}}`: {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}
-{{/decided.clientSecuritySchemeDescriptions}}
+{{#schemeDescriptionLines}}
+- `{{schemeId}}`: {{{descriptionLine}}}
+{{/schemeDescriptionLines}}
 
-{{/decided.clientHasSecuritySchemeDescriptions}}
+{{/schemeDescriptionBlocks}}
 
 ### Credentials
 
@@ -204,11 +198,9 @@ reads an environment variable once, when it is built (an empty variable counts a
 reads the variable named for that scheme, so two schemes with a field of the same name never
 share a variable:
 
-{{#decided.clientPerSchemeAuthEntries}}
-{{#envVarsText}}
+{{#schemeEnvironmentLines}}
 - `{{className}}`: {{{envVarsText}}}
-{{/envVarsText}}
-{{/decided.clientPerSchemeAuthEntries}}
+{{/schemeEnvironmentLines}}
 
 The OAuth 2.0 and OpenID Connect authenticators take their credentials as arguments only. A
 credential that is missing from both throws a `TypeError` when the authenticator (and so the client)
@@ -222,31 +214,31 @@ function clientWithRotatingToken(readToken: () => Promise<string>): {{clientClas
   return {{clientClassName}}.withToken('https://api.example.com', async () => await readToken());
 }
 ```
-{{#decided.clientHasOAuth2DeviceAuthorization}}
+{{#deviceFlowBlocks}}
 
 The device authorization flow (RFC 8628) gets an OAuth2DeviceAuthorizationAuthenticator: call requestDeviceAuthorization() to get the user code and verification URI to show to the user, then pollForToken() to wait for the approval.
-{{/decided.clientHasOAuth2DeviceAuthorization}}
-{{#decided.clientHasDigestAuth}}
+{{/deviceFlowBlocks}}
+{{#decided.clientDigestAuthBlocks}}
 
 HTTP Digest schemes get a DigestAuthenticator built from a username and a password: the first request goes without credentials, and the SDK answers the server's 401 challenge and replays the request once. The Negotiate scheme is not supported, because it needs a native Kerberos library.
-{{/decided.clientHasDigestAuth}}
+{{/decided.clientDigestAuthBlocks}}
 
-{{#decided.clientHasClientSchemes}}
+{{#clientSchemeBlocks}}
 ### Credentials per security scheme
 
-`{{clientClassName}}` takes one optional credential for each security scheme of the API, named after the scheme:{{#decided.clientClientSchemes}} `{{paramName}}`{{^-last}},{{/-last}}{{/decided.clientClientSchemes}}. Pass them as an object in place of the authenticator:
+`{{clientClassName}}` takes one optional credential for each security scheme of the API, named after the scheme:{{#clientSchemeItems}} `{{item}}`{{separator}}{{/clientSchemeItems}}. Pass them as an object in place of the authenticator:
 
 ```typescript file
 import { {{clientClassName}}, type Authenticator } from '{{npmName}}';
 
 function clientWithSchemeCredential(schemeAuthenticator: Authenticator): {{clientClassName}} {
-  return new {{clientClassName}}({ {{#decided.clientClientSchemes}}{{#-first}}{{paramName}}{{/-first}}{{/decided.clientClientSchemes}}: schemeAuthenticator });
+  return new {{clientClassName}}({ {{#firstClientSchemes}}{{paramName}}{{/firstClientSchemes}}: schemeAuthenticator });
 }
 ```
 
 Each operation uses the credential of the first scheme in its own security requirement that you gave, so a credential is only sent to an operation whose spec names its scheme, and there is no per-call override. An optional `authenticator` in the same object serves any operation none of your scheme credentials matches. An operation the spec marks as needing no authentication never sends a credential. The client takes its base URL from the first credential given (`authenticator` first), and is refused with a `TypeError` when it gets none.
 
-{{/decided.clientHasClientSchemes}}
+{{/clientSchemeBlocks}}
 ### Cookie parameters
 
 A cookie parameter is sent exactly as you give it when every character is an RFC 6265 cookie-octet: printable ASCII except space, double quote, comma, semicolon and backslash. The SDK does not encode it for you, so percent-encode a value that holds any other character before you pass it. A value that holds one is refused with a `TypeError` before anything is sent.
@@ -262,7 +254,7 @@ copy with the given fields replaced and leaves the original alone. Building a mo
 nothing: the constructor accepts any value and never throws, so the types you wrote are the only
 check until the model is decoded (see "Unknown enum values and discriminators").
 
-{{#models}}{{#model}}{{#-first}}
+{{#firstModels}}
 ```typescript file
 import { {{classname}} } from '{{npmName}}';
 
@@ -270,7 +262,7 @@ function copyOf(original: {{classname}}): {{classname}} {
   return original.with({});
 }
 ```
-{{/-first}}{{/model}}{{/models}}
+{{/firstModels}}
 
 ### Dates
 
@@ -287,20 +279,18 @@ Every operation takes a trailing `RequestOptions` object carrying an
 An operation with optional parameters takes them before the signal: pass `undefined` to skip
 them. The cancelled call rejects with the signal's reason (an `AbortError` by default).
 
-{{#decided.clientHasExampleOperation}}
-{{#decided.clientExampleOperation}}
+{{#requestExamples}}
 ```typescript file
 import { {{clientClassName}} } from '{{npmName}}';
 
 async function {{nickname}}Cancelled(client: {{clientClassName}}): Promise<void> {
   const controller = new AbortController();
-  const pending = client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{nickname}}({{#vendorExtensions.decided.opRequestWrapperFields}}{{^-last}}undefined, {{/-last}}{{/vendorExtensions.decided.opRequestWrapperFields}}{ signal: controller.signal });
+  const pending = client.{{clientPropertyName}}.{{nickname}}({{#leadingArguments}}{{.}}, {{/leadingArguments}}{ signal: controller.signal });
   controller.abort();
   await pending;
 }
 ```
-{{/decided.clientExampleOperation}}
-{{/decided.clientHasExampleOperation}}
+{{/requestExamples}}
 
 Set a client-level signal on the transport options
 (`new {{clientClassName}}(authenticator, TransportOptions.builder().cancellationToken(controller.signal).build())`)
@@ -312,7 +302,7 @@ either one cancels the call. Cancellation is distinct from the timeout, which st
 ### Streaming
 
 An operation whose success response is binary (an octet stream, an image, `type: string, format: binary`) returns a `ByteStream` instead of the whole body in memory, so a large download never has to fit in memory. The call returns as soon as the response headers arrive, and the body is read as you consume it. A `ByteStream` has the status code, the lower-cased headers and an idempotent `close()` that aborts the connection instead of draining it, so close it when you stop early (`try`/`finally`). `readAll()` reads the rest into memory and leaves the stream closed.
-{{#decided.clientHasBinaryStreamOperation}}
+{{#binaryStreamExamples}}
 
 ```typescript file
 import { createWriteStream } from 'node:fs';
@@ -322,9 +312,9 @@ import { {{clientClassName}} } from '{{npmName}}';
 async function saveTo(
   client: {{clientClassName}},
   path: string,
-  ...args: Parameters<{{clientClassName}}['{{#decided.clientBinaryStreamGroup}}{{clientPropertyName}}{{/decided.clientBinaryStreamGroup}}']['{{#decided.clientBinaryStreamOperation}}{{nickname}}{{/decided.clientBinaryStreamOperation}}']>
+  ...args: Parameters<{{clientClassName}}['{{clientPropertyName}}']['{{nickname}}']>
 ): Promise<void> {
-  const stream = await client.{{#decided.clientBinaryStreamGroup}}{{clientPropertyName}}{{/decided.clientBinaryStreamGroup}}.{{#decided.clientBinaryStreamOperation}}{{nickname}}{{/decided.clientBinaryStreamOperation}}(...args);
+  const stream = await client.{{clientPropertyName}}.{{nickname}}(...args);
   try {
     console.log(stream.statusCode);
     await stream.pipeTo(Writable.toWeb(createWriteStream(path)));
@@ -333,23 +323,23 @@ async function saveTo(
   }
 }
 ```
-{{/decided.clientHasBinaryStreamOperation}}
+{{/binaryStreamExamples}}
 
 The call `timeout` covers the wait for the response headers and stops there. `idleTimeout` (in `TransportOptions`, default 60 seconds, `0` or `null` disables it) bounds the gap between two reads of the body and raises `NetworkTimeoutException`. Retries, redirects, token refresh and the error contract apply up to the headers exactly as for a buffered call; a request is never retried after the first body byte, and a non-2xx status raises the usual typed error with its body read up to 64 KiB and never returns a stream. A connection reset, or a body that ends before its declared `Content-Length`, raises `StreamException`, a `NetworkException` with status 0. `client.close()` cancels the streams that are still open, and their next read raises the closed-client error. A custom transport that does not implement `sendStreaming` fails a stream call with `TypeError` naming it, and its buffered calls keep working.
 
 An operation whose request body is raw binary (`type: string, format: binary`) takes a `BodySource` instead of buffering the bytes, so a large upload never has to fit in memory. A `BodySource` is replayable, made with `BodySource.of(bytes)`, `BodySource.ofFile(path)` or `BodySource.fromFactory(factory)` (a factory that opens a fresh stream each time), or single use, made with `BodySource.once(stream)`. The body is sent as it is read: a known length (bytes, a file, or a length you pass) goes out as `Content-Length` and an unknown length is sent chunked. A replayable body is read again for a retry after a 5xx, a 429 or a network error and for a 307 or 308 redirect. A single-use body is never retried, so the original error is raised unchanged, and a 307 or 308 is refused with `Refusing to replay a streamed request body`; it is never buffered to make a replay possible. The SDK never closes a stream you pass to `once` and closes the streams it opens itself from a file or a factory. It is replayed for a retry or a redirect only when every file part is replayable. A 401 that refreshes the token follows the same rule, and an event stream request with a single-use body is never reconnected. A multipart file part is a `BodySource` too, and it is streamed: the parts are sent in order and each file part is read from its source as the body is sent, never held whole in memory, with `Content-Length` when every part's length is known and chunked otherwise. A multipart body is sent again for a retry, a redirect or a token refresh only when every file part is replayable.
 
 An operation whose success response is JSON Lines (`application/x-ndjson`, `application/jsonl`, `application/jsonlines`), a JSON text sequence (`application/json-seq`, or a `+json-seq` type such as `application/geo+json-seq`) or server-sent events (`text/event-stream`) has no buffered method. It has a `<operation>Stream` method that takes the operation's parameters, its options object and a trailing `StreamOptions`, and returns a `JsonLinesStream<T>` of the schema type or an `SseStream<T>` of `ServerSentEvent<T>` (`id`, `event`, `data`, `retry` and the raw `data` text; `T` is the schema of the `data`, or a string). Iterate it, and close it when you stop early. A JSON Lines line or JSON sequence record that does not decode, and a line or event longer than `maxEventBytes` (1 MiB), raise `SerializationException` and end the stream. A JSON sequence record starts with the RS byte (0x1E) and may span lines; a body with no RS byte is an error naming record 1.
-{{#decided.clientHasJsonLinesStreamOperation}}
+{{#jsonLinesExamples}}
 
 ```typescript file
 import { {{clientClassName}} } from '{{npmName}}';
 
 async function readFeed(
   client: {{clientClassName}},
-  ...args: Parameters<{{clientClassName}}['{{#decided.clientJsonLinesStreamGroup}}{{clientPropertyName}}{{/decided.clientJsonLinesStreamGroup}}']['{{#decided.clientJsonLinesStreamOperation}}{{vendorExtensions.op.streamMethodName}}{{/decided.clientJsonLinesStreamOperation}}']>
+  ...args: Parameters<{{clientClassName}}['{{clientPropertyName}}']['{{methodName}}']>
 ): Promise<void> {
-  const feed = await client.{{#decided.clientJsonLinesStreamGroup}}{{clientPropertyName}}{{/decided.clientJsonLinesStreamGroup}}.{{#decided.clientJsonLinesStreamOperation}}{{vendorExtensions.op.streamMethodName}}{{/decided.clientJsonLinesStreamOperation}}(...args);
+  const feed = await client.{{clientPropertyName}}.{{methodName}}(...args);
   try {
     for await (const item of feed) {
       console.log(item);
@@ -359,17 +349,17 @@ async function readFeed(
   }
 }
 ```
-{{/decided.clientHasJsonLinesStreamOperation}}
-{{#decided.clientHasSseStreamOperation}}
+{{/jsonLinesExamples}}
+{{#sseExamples}}
 
 ```typescript file
 import { {{clientClassName}} } from '{{npmName}}';
 
 async function readEvents(
   client: {{clientClassName}},
-  ...args: Parameters<{{clientClassName}}['{{#decided.clientSseStreamGroup}}{{clientPropertyName}}{{/decided.clientSseStreamGroup}}']['{{#decided.clientSseStreamOperation}}{{vendorExtensions.op.streamMethodName}}{{/decided.clientSseStreamOperation}}']>
+  ...args: Parameters<{{clientClassName}}['{{clientPropertyName}}']['{{methodName}}']>
 ): Promise<void> {
-  const feed = await client.{{#decided.clientSseStreamGroup}}{{clientPropertyName}}{{/decided.clientSseStreamGroup}}.{{#decided.clientSseStreamOperation}}{{vendorExtensions.op.streamMethodName}}{{/decided.clientSseStreamOperation}}(...args);
+  const feed = await client.{{clientPropertyName}}.{{methodName}}(...args);
   try {
     for await (const event of feed) {
       console.log(event.data);
@@ -379,24 +369,24 @@ async function readEvents(
   }
 }
 ```
-{{/decided.clientHasSseStreamOperation}}
+{{/sseExamples}}
 
 An event stream reconnects when the connection ends, fails or stays silent for the idle timeout: it asks again with fresh headers and `Last-Event-ID`, waits the server's `retry` value or `reconnectDelay` (1 second, doubling to 30 seconds with jitter), and raises the last failure after `maxReconnects` failures in a row without an event (5; 0 for a request with a body; `-1` is unlimited). It never reconnects after a 204, a status other than 408, 429 and 5xx, a response that is not `text/event-stream`, a cancellation or `client.close()`. An event named `error` raises `ApiException` with the response status and the data as its body, and a comment line such as a heartbeat counts as activity for the idle timeout. The generator option `sseTerminator` names a data value (such as `[DONE]`) that ends the stream and is not delivered. `StreamOptions` also takes `idleTimeout` and `lastEventId`.
 
 ### Pagination
 
 An operation that returns a list one page at a time has a `<operation>Pages` method next to its plain method. It takes the same parameters in the same order and returns a `Paginator<T, C>`, where `T` is the item type and `C` is the type of the cursor parameter. The method sends no request: the first request goes out when you first read an item or a page, and each next request goes out only when you ask for more, so stopping early sends nothing further and leaves nothing to close. Iterate the paginator with `for await` for the items (or call `items()`), call `pages()` for `Page<T, C>` values with `items`, `nextCursor` and `result`, the same `ApiResult` that the `WithHttpInfo` variant returns, so the status and headers stay reachable. Iterating again starts again from the starting position.
-{{#hasPagedOperation}}
+{{#pagedSectionBlocks}}
 
 ```typescript file
 import { {{clientClassName}} } from '{{npmName}}';
-{{#decided.clientPagedOperation}}
+{{#pagedExamples}}
 
 async function listEverything(
   client: {{clientClassName}},
-  ...args: Parameters<{{clientClassName}}['{{#decided.clientPagedGroup}}{{clientPropertyName}}{{/decided.clientPagedGroup}}']['{{vendorExtensions.op.pagesMethodName}}']>
+  ...args: Parameters<{{clientClassName}}['{{clientPropertyName}}']['{{methodName}}']>
 ): Promise<void> {
-  const list = client.{{#decided.clientPagedGroup}}{{clientPropertyName}}{{/decided.clientPagedGroup}}.{{vendorExtensions.op.pagesMethodName}}(...args);
+  const list = client.{{clientPropertyName}}.{{methodName}}(...args);
   for await (const item of list) {
     console.log(item);
   }
@@ -404,9 +394,9 @@ async function listEverything(
     console.log(`${page.items.length} items, status ${page.result.statusCode}`);
   }
 }
-{{/decided.clientPagedOperation}}
+{{/pagedExamples}}
 ```
-{{/hasPagedOperation}}
+{{/pagedSectionBlocks}}
 
 The cursor you pass to the method is the starting position, and the next cursor of a page resumes the list: pass it as the starting cursor of a new call. The page size and every other parameter, option and header are repeated unchanged on each page request, and each page is an ordinary call with its own retries, timeout, redirects, authentication and redaction. An error on a later page is raised from the read that needed it, after the items of the earlier pages were delivered, and ends the iteration; the SDK never skips a page. A list ends when the next cursor is absent, `null` or empty, and an empty page with a next cursor continues. A page that returns the cursor that was just sent raises `PaginationException`, a direct child of `{{errorPrefix}}Exception`, after its items were delivered, instead of looping. There is no total limit and no collect-all: use `break`.
 
@@ -429,22 +419,22 @@ those belong on the `fetch` you provide.
 
 ### Testing your code
 
-Every API group has an interface (`{{#apiInfo}}{{#apis}}{{#-first}}{{#operations}}{{classname}}Interface{{/operations}}{{/-first}}{{/apis}}{{/apiInfo}}`) and the client has one (`{{clientClassName}}Interface`), so a test can replace the SDK with a hand-written fake: no mocking library, no network.
+Every API group has an interface (`{{#firstApis}}{{classname}}Interface{{/firstApis}}`) and the client has one (`{{clientClassName}}Interface`), so a test can replace the SDK with a hand-written fake: no mocking library, no network.
 
 ```typescript file
-import type { {{#apiInfo}}{{#apis}}{{#operations}}{{classname}}Interface, {{/operations}}{{/apis}}{{/apiInfo}}{{clientClassName}}Interface } from '{{npmName}}';
+import type { {{#apiInfo.apis}}{{operations.classname}}Interface, {{/apiInfo.apis}}{{clientClassName}}Interface } from '{{npmName}}';
 
 // Code under test takes the group interface, never the generated class.
-function use(api: {{#apiInfo}}{{#apis}}{{#-first}}{{#operations}}{{classname}}Interface{{/operations}}{{/-first}}{{/apis}}{{/apiInfo}}): void {}
+function use(api: {{#firstApis}}{{classname}}Interface{{/firstApis}}): void {}
 
 // A fake is any object of that shape; Partial keeps the operations you do not fake out of the way.
 const calls: string[] = [];
-const fake = {} as Partial<{{#apiInfo}}{{#apis}}{{#-first}}{{#operations}}{{classname}}Interface{{/operations}}{{/-first}}{{/apis}}{{/apiInfo}}> as {{#apiInfo}}{{#apis}}{{#-first}}{{#operations}}{{classname}}Interface{{/operations}}{{/-first}}{{/apis}}{{/apiInfo}};
+const fake = {} as Partial<{{#firstApis}}{{classname}}Interface{{/firstApis}}> as {{#firstApis}}{{classname}}Interface{{/firstApis}};
 use(fake);
 
 const client: {{clientClassName}}Interface = {
-{{#apiInfo}}{{#apis}}{{#operations}}  {{clientPropertyName}}: fake as unknown as {{classname}}Interface,
-{{/operations}}{{/apis}}{{/apiInfo}}  close: async () => {
+{{#apiInfo.apis}}  {{operations.clientPropertyName}}: fake as unknown as {{operations.classname}}Interface,
+{{/apiInfo.apis}}  close: async () => {
     calls.push('close');
   },
 };
@@ -524,21 +514,21 @@ npm audit --omit=dev   # or: make audit
 - Name: `{{npmName}}`
 - Version: `{{packageVersion}}`
 - License: {{licenseId}}
-{{#authors}}
-- Authors: {{{authors}}}
-{{/authors}}
-{{#homepageUrl}}
-- Homepage: {{{homepageUrl}}}
-{{/homepageUrl}}
-{{#repositoryUrl}}
-- Repository: {{{repositoryUrl}}}
-{{/repositoryUrl}}
-{{#documentationUrl}}
-- Documentation: {{{documentationUrl}}}
-{{/documentationUrl}}
-{{#issueTrackerUrl}}
-- Issues: {{{issueTrackerUrl}}}
-{{/issueTrackerUrl}}
+{{#authorsLines}}
+- Authors: {{{.}}}
+{{/authorsLines}}
+{{#homepageUrlLines}}
+- Homepage: {{{.}}}
+{{/homepageUrlLines}}
+{{#repositoryUrlLines}}
+- Repository: {{{.}}}
+{{/repositoryUrlLines}}
+{{#documentationUrlLines}}
+- Documentation: {{{.}}}
+{{/documentationUrlLines}}
+{{#issueTrackerUrlLines}}
+- Issues: {{{.}}}
+{{/issueTrackerUrlLines}}
 
 ## Caveats
 

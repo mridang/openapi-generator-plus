@@ -314,6 +314,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         merged.putAll(data);
         final Set<String> given = new HashSet<>(merged.keySet());
         new NodeSupportBlocks(docText(), BetterNodeCodegen::toStringLiteral, BetterNodeCodegen::doubleQuotedBodyOf).apply(merged);
+        new NodeDocumentBlocks(docText()).apply(merged);
         merged.forEach((key, value) -> {
             if (!given.contains(key)) {
                 data.put(key, value);
