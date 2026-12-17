@@ -3764,7 +3764,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @param text the raw text
      * @return the quoted literal
      */
-    static String toDoubleQuotedLiteral(String text) {
+    protected static String toDoubleQuotedLiteral(String text) {
         return "\""
                 + text.replace("\\", "\\\\")
                         .replace("\"", "\\\"")

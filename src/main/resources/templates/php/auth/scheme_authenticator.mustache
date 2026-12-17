@@ -7,46 +7,41 @@ use {{.}};
 
 /**
  * Scheme-specific authenticator for the {{schemeName}} security scheme.
-{{#schemeDeprecated}}
+{{#phpScheme.deprecations}}
  *
  * Deprecated: the API marks the security scheme '{{schemeName}}' as deprecated.
-{{/schemeDeprecated}}
+{{/phpScheme.deprecations}}
  */
 final class {{className}} extends {{baseClass}}
 {
-{{#hasOAuth2MetadataUrl}}
+{{#phpScheme.metadata}}
     /** The OAuth 2.0 authorization server metadata URL (RFC 8414) the API declares for this scheme. */
-    public const string METADATA_URL = {{{oauth2MetadataUrlLiteral}}};
-{{#hasCredentialEnvVars}}
+    public const string METADATA_URL = {{{literal}}};
+{{#gaps}}
 
-{{/hasCredentialEnvVars}}
-{{^hasCredentialEnvVars}}
-{{#hasCustomConstructor}}
-
-{{/hasCustomConstructor}}
-{{/hasCredentialEnvVars}}
-{{/hasOAuth2MetadataUrl}}
-{{#hasCredentialEnvVars}}
+{{/gaps}}
+{{/phpScheme.metadata}}
+{{#phpScheme.environments}}
     protected const array ENV_VARS = [
-{{#credentialEnvVars}}
+{{#variables}}
         '{{field}}' => '{{envName}}',
-{{/credentialEnvVars}}
+{{/variables}}
     ];
-{{#hasCustomConstructor}}
+{{#gaps}}
 
-{{/hasCustomConstructor}}
-{{/hasCredentialEnvVars}}
-{{#hasCustomConstructor}}
+{{/gaps}}
+{{/phpScheme.environments}}
+{{#phpScheme.constructors}}
     public function __construct(
-        {{#constructorParams}}
-        {{#sensitive}}#[\SensitiveParameter] {{/sensitive}}{{type}} ${{name}}{{#defaultNull}} = null{{/defaultNull}}{{^-last}},{{/-last}}
-        {{/constructorParams}}
+        {{#params}}
+        {{#attributes}}#[\SensitiveParameter] {{/attributes}}{{type}} ${{name}}{{#defaults}} = null{{/defaults}}{{separator}}
+        {{/params}}
     ) {
         parent::__construct(
-            {{#superArgs}}
-            {{.}}{{^-last}},{{/-last}}
-            {{/superArgs}}
+            {{#args}}
+            {{value}}{{separator}}
+            {{/args}}
         );
     }
-{{/hasCustomConstructor}}
+{{/phpScheme.constructors}}
 }

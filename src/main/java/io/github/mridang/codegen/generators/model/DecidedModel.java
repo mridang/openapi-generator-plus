@@ -431,7 +431,7 @@ public final class DecidedModel {
         }
 
         /** True for a scalar 32-bit integer that is neither a container nor an enum. */
-        boolean int32Scalar() {
+        public boolean int32Scalar() {
             Shape shape = marks.shape;
             return shape != null && shape.int32() && !marks.container && enumModel == null;
         }
@@ -454,17 +454,17 @@ public final class DecidedModel {
             return copy;
         }
 
-        boolean dateOrDates() {
+        public boolean dateOrDates() {
             Shape shape = marks.shape;
             return shape != null && (shape.date() || (shape.list() && itemIs(shape, Shape::date)));
         }
 
-        boolean dateTimeItems() {
+        public boolean dateTimeItems() {
             Shape shape = marks.shape;
             return shape != null && shape.list() && itemIs(shape, Shape::dateTime);
         }
 
-        boolean writesNullTyped() {
+        public boolean writesNullTyped() {
             Shape shape = marks.shape;
             return marks.writesNull && (shape == null || !shape.any());
         }

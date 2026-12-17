@@ -1,16 +1,16 @@
 {{>api_info}}
 
 namespace {{namespace}};
-{{#hasModelImports}}
+{{#phpOptions.imports}}
 
-{{#modelImports}}
+{{#models}}
 use {{invokerPackage}}\Models\{{{.}}};
-{{/modelImports}}
-{{/hasModelImports}}
-{{#hasAuthField}}
+{{/models}}
+{{/phpOptions.imports}}
+{{#phpOptions.auth}}
 
 use {{authImport}};
-{{/hasAuthField}}
+{{/phpOptions.auth}}
 
 /**
  * Options for the {{operationId}} operation.
@@ -18,14 +18,12 @@ use {{authImport}};
 class {{className}}
 {
     /**
-{{#params}}
-{{#hasDocType}}
-     * @param {{phpDocType}}{{^required}}|null{{/required}}{{#requiredNullable}}|null{{/requiredNullable}} ${{paramName}}{{#description}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{/description}}
-{{#exampleLines}}
-     * @example {{#lambda.docTagValue}}{{{.}}}{{/lambda.docTagValue}}
-{{/exampleLines}}
-{{/hasDocType}}
-{{/params}}
+{{#phpOptions.docs}}
+     * @param {{type}}{{nullSuffix}} ${{paramName}}{{#descriptions}} {{{.}}}{{/descriptions}}
+{{#examples}}
+     * @example {{{.}}}
+{{/examples}}
+{{/phpOptions.docs}}
      * @param int|null $timeout Request timeout in milliseconds for this call; replaces the transport timeout
      * @param array<string, string>|null $headers Request headers for this call; they win over a header of the same name
      * @param int|null $maxRetries Retries after a transient failure for this call; replaces the transport retry count
@@ -35,21 +33,21 @@ class {{className}}
      * @param \{{invokerPackage}}\CancellationToken|null $cancellationToken Cancels this call; the transport's token cancels it too
      */
     public function __construct(
-{{#requiredParams}}
-{{#deprecated}}
+{{#phpOptions.required}}
+{{#deprecations}}
         /** @deprecated This parameter is deprecated. */
-{{/deprecated}}
-        public readonly {{^untypedMixed}}{{#requiredNullable}}?{{/requiredNullable}}{{/untypedMixed}}{{phpType}} ${{paramName}},
-{{/requiredParams}}
-{{#optionalParams}}
-{{#deprecated}}
+{{/deprecations}}
+        public readonly {{nullMark}}{{phpType}} ${{paramName}},
+{{/phpOptions.required}}
+{{#phpOptions.optional}}
+{{#deprecations}}
         /** @deprecated This parameter is deprecated. */
-{{/deprecated}}
-        public readonly {{^untypedMixed}}?{{/untypedMixed}}{{phpType}} ${{paramName}} = null,
-{{/optionalParams}}
-{{#hasAuthField}}
+{{/deprecations}}
+        public readonly {{nullMark}}{{phpType}} ${{paramName}} = null,
+{{/phpOptions.optional}}
+{{#phpOptions.auth}}
         public readonly ?{{authFieldType}} $auth = null,
-{{/hasAuthField}}
+{{/phpOptions.auth}}
         public readonly ?int $timeout = null,
         public readonly ?array $headers = null,
         public readonly ?int $maxRetries = null,
@@ -72,7 +70,7 @@ class {{className}}
             );
         }
     }
-{{#hasPageCursor}}
+{{#phpOptions.cursors}}
 
     /**
      * Returns a copy of these options with another value for the cursor parameter: the same value for
@@ -84,12 +82,12 @@ class {{className}}
     public function withPageCursor(?{{pageCursorType}} $cursor): self
     {
         return new self(
-{{#params}}
-            {{paramName}}: {{#isPageCursor}}$cursor{{/isPageCursor}}{{^isPageCursor}}$this->{{paramName}}{{/isPageCursor}},
-{{/params}}
-{{#hasAuthField}}
+{{#arguments}}
+            {{paramName}}: {{#replaced}}$cursor{{/replaced}}{{#kept}}$this->{{paramName}}{{/kept}},
+{{/arguments}}
+{{#auth}}
             auth: $this->auth,
-{{/hasAuthField}}
+{{/auth}}
             timeout: $this->timeout,
             headers: $this->headers,
             maxRetries: $this->maxRetries,
@@ -97,5 +95,5 @@ class {{className}}
             cancellationToken: $this->cancellationToken,
         );
     }
-{{/hasPageCursor}}
+{{/phpOptions.cursors}}
 }

@@ -14,6 +14,7 @@ import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
 import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.NamingConvention;
+import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelId;
@@ -527,7 +528,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         writeInlineEnumFiles(result.keySet());
         for (final ModelsMap models : result.values()) {
             for (final ModelMap entry : models.getModels()) {
-                printModelDocs(entry.getModel(), docText());
+                PhpModelView.attach(entry.getModel(), docText());
                 printConstraintConditions(entry.getModel());
             }
         }
@@ -548,100 +549,69 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         }
         for (final Map<String, Object> property : (List<Map<String, Object>>) properties) {
             final boolean decimal = Boolean.TRUE.equals(property.get("decimalNumber"));
-            for (final Map<String, Object> check : (List<Map<String, Object>>) Objects.requireNonNull(property.get("checks"))) {
-                check.put("phpCondition", constraintCondition(check, decimal));
+            property.put("phpNullables", OptionalBlock.when(PhpSupportView.truthy(property.get("admitsNull"))));
+            property.put("phpNestedModels", OptionalBlock.of(PhpSupportView.truthy(property.get("hasNestedModel"))
+                    ? property.get("nestedModel")
+                    : null));
+            property.put("phpNestedItems", OptionalBlock.when(PhpSupportView.truthy(property.get("hasNestedItemsModel"))));
+            final Object checks = property.get("checks");
+            if (!(checks instanceof List)) {
+                continue;
+            }
+            for (final Map<String, Object> check : (List<Map<String, Object>>) checks) {
+                markConstraintCondition(check, decimal);
+                check.put("phpMessage", PhpModelDescriptor.DESCRIPTOR.escapeString(
+                        Objects.toString(check.get("message"), "")));
             }
         }
-    }
-
-    private static String constraintCondition(final Map<String, Object> check, final boolean decimal) {
-        final String limit = Objects.toString(check.get("limit"), "");
-        switch (Objects.toString(check.get("keyword"), "")) {
-            case "minLength":
-                return "mb_strlen($property, 'UTF-8') < " + limit;
-            case "maxLength":
-                return "mb_strlen($property, 'UTF-8') > " + limit;
-            case "pattern":
-                return "!self::matches($property, '" + PhpModelDescriptor.DESCRIPTOR.escapeString(
-                        Objects.toString(check.get("patternText"), "")) + "')";
-            case "minimum":
-                return bound(decimal, "isLessThan", "<", limit);
-            case "maximum":
-                return bound(decimal, "isGreaterThan", ">", limit);
-            case "exclusiveMinimum":
-                return bound(decimal, "isLessThanOrEqualTo", "<=", limit);
-            case "exclusiveMaximum":
-                return bound(decimal, "isGreaterThanOrEqualTo", ">=", limit);
-            case "multipleOf":
-                return "!self::isMultipleOf($property, " + limit + ")";
-            case "minItems":
-            case "minProperties":
-                return "count($property) < " + limit;
-            case "maxItems":
-            case "maxProperties":
-                return "count($property) > " + limit;
-            default:
-                throw new IllegalArgumentException("No condition for the constraint " + check.get("keyword"));
-        }
-    }
-
-    private static String bound(final boolean decimal, final String method, final String operator,
-            final String limit) {
-        return decimal
-                ? "$property->" + method + "(\\Brick\\Math\\BigDecimal::of('" + limit + "'))"
-                : "$property " + operator + " " + limit;
     }
 
     /**
-     * Writes the doc comment of each form a model can take: the class (its description, its deprecation and
-     * its external documentation, whichever it has), and the enum and the tuple, which state what they are
-     * when the schema has no description.
-     *
-     * @param model the model, with its decided view attached
-     * @param text the doc comment text rules of the language
+     * The name of the form in which a check is printed, and the value that form holds. The template has
+     * the text of each form.
      */
-    static void printModelDocs(final CodegenModel model, final DocText text) {
-        final String description =
-                model.description == null || model.description.isEmpty() ? null : text.comment(model.description);
-        final ExternalDocumentation external = model.externalDocumentation;
-        final String see = external == null
-                ? null
-                : " * @see " + text.comment(Objects.toString(external.getUrl(), "")) + " "
-                        + text.comment(external.getDescription() != null
-                                ? external.getDescription()
-                                : Objects.toString(model.description, "")) + "\n";
-        final Object view = model.vendorExtensions.get("decided");
-        final List<String> blocks = new ArrayList<>();
-        if (view instanceof DecidedModel && ((DecidedModel) view).notedDeprecated()) {
-            if (description != null) {
-                blocks.add(" * " + description + "\n *\n");
-            }
-            blocks.add(" * @deprecated This schema is deprecated.\n");
-            if (see != null) {
-                blocks.add(see);
-            }
-        } else {
-            if (description != null) {
-                /* With external documentation the summary line is the documentation object as text. */
-                blocks.add(external == null
-                        ? " * " + description + "\n"
-                        : " * " + text.comment(external.toString()) + "\n *\n");
-            }
-            if (see != null) {
-                blocks.add(see);
-            }
+    private static void markConstraintCondition(final Map<String, Object> check, final boolean decimal) {
+        final String limit = Objects.toString(check.get("limit"), "");
+        final String keyword = Objects.toString(check.get("keyword"), "");
+        final String form;
+        switch (keyword) {
+            case "minimum":
+            case "maximum":
+            case "exclusiveMinimum":
+            case "exclusiveMaximum":
+                form = decimal ? "decimal" + Character.toUpperCase(keyword.charAt(0)) + keyword.substring(1) : keyword;
+                break;
+            case "minItems":
+            case "minProperties":
+                form = "minCount";
+                break;
+            case "maxItems":
+            case "maxProperties":
+                form = "maxCount";
+                break;
+            case "minLength":
+            case "maxLength":
+            case "pattern":
+            case "multipleOf":
+                form = keyword;
+                break;
+            default:
+                throw new IllegalArgumentException("No condition for the constraint " + keyword);
         }
-        model.vendorExtensions.put("phpClassDoc",
-                blocks.isEmpty() ? "" : "/**\n" + String.join("", blocks) + " */\n");
-        model.vendorExtensions.put("phpEnumDoc", "/**\n * "
-                + (description == null ? model.classname + " is an enumeration of allowed values." : description)
-                + "\n */\n");
-        model.vendorExtensions.put("phpTupleDoc", "/**\n * "
-                + (description == null
-                        ? model.classname + " is a fixed-length tuple, written as a JSON array of its elements in order."
-                        : description)
-                + "\n */\n");
+        final String value = "pattern".equals(keyword)
+                ? PhpModelDescriptor.DESCRIPTOR.escapeString(Objects.toString(check.get("patternText"), ""))
+                : limit;
+        final Map<String, Object> forms = new HashMap<>();
+        for (final String name : CONSTRAINT_FORMS) {
+            forms.put(name, OptionalBlock.of(name.equals(form) ? value : null));
+        }
+        check.put("phpCondition", forms);
     }
+
+    private static final List<String> CONSTRAINT_FORMS = List.of(
+            "minLength", "maxLength", "pattern", "multipleOf", "minCount", "maxCount",
+            "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum",
+            "decimalMinimum", "decimalMaximum", "decimalExclusiveMinimum", "decimalExclusiveMaximum");
 
     /**
      * Wraps a pattern in the {@code /} delimiters of PCRE with the {@code u} modifier, escaping
@@ -815,6 +785,8 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     @Override
     public void processOpts() {
         super.processOpts();
+        additionalProperties.put(
+                "phpHeader", new PhpFileHeader(additionalProperties, text -> docText().comment(text)));
 
         invokerPackage = getPropertyOrDefault(CodegenConstants.INVOKER_PACKAGE, invokerPackage);
         additionalProperties.put("invokerPackage", invokerPackage);
@@ -1193,7 +1165,50 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         ctx.put("superArgs", superArgs);
         ctx.put("hasCustomConstructor", !isPassthroughConstructor(constructorParams, superArgs));
         recordOAuth2MetadataUrl(ctx, spec.isPrimary());
+        ctx.put("phpScheme", schemeAuthenticatorView(ctx));
         return renderOptionsTemplate("auth/scheme_authenticator.mustache", ctx);
+    }
+
+    /**
+     * What a per-scheme authenticator class prints: its metadata constant, its environment variables
+     * and its constructor, each a list that is empty when the class has none, with the empty line
+     * that separates it from the member after it.
+     */
+    static Map<String, Object> schemeAuthenticatorView(Map<String, Object> ctx) {
+        final boolean environment = PhpSupportView.truthy(ctx.get("hasCredentialEnvVars"));
+        final boolean constructor = PhpSupportView.truthy(ctx.get("hasCustomConstructor"));
+        final Map<String, Object> out = new HashMap<>();
+        out.put("deprecations", OptionalBlock.when(PhpSupportView.truthy(ctx.get("schemeDeprecated"))));
+        out.put("metadata", OptionalBlock.of(PhpSupportView.truthy(ctx.get("hasOAuth2MetadataUrl"))
+                ? Map.of("literal", Objects.toString(ctx.get("oauth2MetadataUrlLiteral"), ""),
+                        "gaps", OptionalBlock.when(environment || constructor))
+                : null));
+        out.put("environments", OptionalBlock.of(environment
+                ? Map.of("variables", Objects.requireNonNull(ctx.get("credentialEnvVars")),
+                        "gaps", OptionalBlock.when(constructor))
+                : null));
+        if (!constructor) {
+            out.put("constructors", List.of());
+            return out;
+        }
+        final List<?> declared = (List<?>) Objects.requireNonNull(ctx.get("constructorParams"));
+        final List<Map<String, Object>> params = new ArrayList<>();
+        for (int i = 0; i < declared.size(); i++) {
+            final Map<?, ?> param = (Map<?, ?>) declared.get(i);
+            params.add(Map.of(
+                    "attributes", OptionalBlock.when(param.get("sensitive") != null),
+                    "type", String.valueOf(param.get("type")),
+                    "name", String.valueOf(param.get("name")),
+                    "defaults", OptionalBlock.when(param.get("defaultNull") != null),
+                    "separator", i + 1 < declared.size() ? "," : ""));
+        }
+        final List<?> values = (List<?>) Objects.requireNonNull(ctx.get("superArgs"));
+        final List<Map<String, Object>> args = new ArrayList<>();
+        for (int i = 0; i < values.size(); i++) {
+            args.add(Map.of("value", String.valueOf(values.get(i)), "separator", i + 1 < values.size() ? "," : ""));
+        }
+        out.put("constructors", List.of(Map.of("params", params, "args", args)));
+        return out;
     }
 
     /** The per-scheme authenticators that declare an oauth2MetadataUrl, for the test template (D190). */
@@ -1417,7 +1432,67 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         context.put("hasModelImports", !modelTypes.isEmpty());
         injectAuthFieldContext(op, context);
         context.put("authImport", invokerPackage + "\\Auth\\" + getAuthenticatorTypeName());
+        context.put("phpOptions", optionsView(context, options.rows(), docText()));
         return true;
+    }
+
+    /**
+     * What an options class prints: its imports, the documented fields, the required and optional
+     * fields with their nullability marks, and the copy with another cursor, each as a list.
+     */
+    static Map<String, Object> optionsView(Map<String, Object> context, List<Map<String, Object>> rows,
+            DocText text) {
+        final boolean auth = PhpSupportView.truthy(context.get("hasAuthField"));
+        final Map<String, Object> out = new HashMap<>();
+        out.put("imports", OptionalBlock.of(PhpSupportView.truthy(context.get("hasModelImports"))
+                ? Map.of("models", Objects.requireNonNull(context.get("modelImports")))
+                : null));
+        out.put("auth", OptionalBlock.when(auth));
+        final List<Map<String, Object>> docs = new ArrayList<>();
+        final List<Map<String, Object>> required = new ArrayList<>();
+        final List<Map<String, Object>> optional = new ArrayList<>();
+        final List<Map<String, Object>> arguments = new ArrayList<>();
+        for (final Map<String, Object> row : rows) {
+            final String name = Objects.toString(row.get("paramName"), "");
+            final boolean requiredNullable = PhpSupportView.truthy(row.get("requiredNullable"));
+            if (PhpSupportView.truthy(row.get("hasDocType"))) {
+                final Object description = row.get("description");
+                final Object lines = row.get("exampleLines");
+                final List<String> examples = new ArrayList<>();
+                if (lines instanceof List) {
+                    for (final Object line : (List<?>) lines) {
+                        examples.add(text.tagValue(String.valueOf(line)));
+                    }
+                }
+                docs.add(Map.of(
+                        "type", Objects.toString(row.get("phpDocType"), ""),
+                        "nullSuffix", (PhpSupportView.truthy(row.get("required")) ? "" : "|null")
+                                + (requiredNullable ? "|null" : ""),
+                        "paramName", name,
+                        "descriptions", OptionalBlock.of(description == null
+                                ? null
+                                : text.line(DocText.Unescape.DOUBLE_QUOTED.apply(description.toString()))),
+                        "examples", examples));
+            }
+            final boolean mixed = PhpSupportView.truthy(row.get("untypedMixed"));
+            final boolean isRequired = PhpSupportView.truthy(row.get("required"));
+            final Map<String, Object> field = Map.of(
+                    "deprecations", OptionalBlock.when(PhpSupportView.truthy(row.get("deprecated"))),
+                    "nullMark", !mixed && (!isRequired || requiredNullable) ? "?" : "",
+                    "phpType", Objects.toString(row.get("phpType"), ""),
+                    "paramName", name);
+            (isRequired ? required : optional).add(field);
+            final boolean cursor = PhpSupportView.truthy(row.get("isPageCursor"));
+            arguments.add(Map.of("paramName", name,
+                    "replaced", OptionalBlock.when(cursor), "kept", OptionalBlock.when(!cursor)));
+        }
+        out.put("docs", docs);
+        out.put("required", required);
+        out.put("optional", optional);
+        out.put("cursors", OptionalBlock.of(PhpSupportView.truthy(context.get("hasPageCursor"))
+                ? Map.of("arguments", arguments, "auth", OptionalBlock.when(auth))
+                : null));
+        return out;
     }
 
     /** {@inheritDoc} */
@@ -1739,9 +1814,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                         hasSseMethod |= sse;
                         hasStreamMethod |= sse || Boolean.TRUE.equals(sd.get("streamsJsonLines"));
                     }
-                    printCallText(op);
                     printParameterText(op, invokerPackage);
-                    printMethodDocs(op, docText());
                     DecidedBody.retypePrintedUpload(
                             op, "\\SplFileObject", "\\" + invokerPackage + "\\" + BINARY_BODY_CLASS);
                     final Object deco = op.vendorExtensions.get("op");
@@ -1753,6 +1826,14 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                     }
                 }
             }
+            final Object terminator = additionalProperties.get("sseTerminator");
+            final List<CodegenOperation> viewed = orderedOps == null ? List.of() : orderedOps;
+            for (int i = 0; i < viewed.size(); i++) {
+                PhpOperationView.attach(viewed.get(i), docText(),
+                        terminator == null ? null : terminator.toString(), i == viewed.size() - 1);
+            }
+            PhpApiFileView.attach(processed, processedOps, docText(), hasBinaryStream, hasPagedOperation,
+                    hasSseMethod, hasStreamMethod);
             processed.put("hasPagedOperation", hasPagedOperation);
             processed.put("hasBinaryStream", hasBinaryStream);
             processed.put("hasSseStream", hasSseMethod);
@@ -1901,122 +1982,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         arg.put("phpForwardOffset", options ? "$pageOptions->withPageCursor($pageOffset)" : name);
         arg.put("phpForwardNumber", options ? "$pageOptions->withPageCursor($pageNumber)" : name);
         arg.put("phpForwardUrl", options ? "$pageOptions" : name);
-        arg.put("phpPageOptionsLine", options
-                ? "        $pageOptions = " + (optional ? "$options ?? new " + type + "()" : "$options") + ";\n"
-                : "");
-    }
-
-    /**
-     * Writes the parts of an operation's methods that depend on whether the caller chooses the request content
-     * type, whether the operation is anonymous and whether its Options object must be passed.
-     *
-     * @param op the operation, already decorated by the shared pass
-     */
-    static void printCallText(final CodegenOperation op) {
-        final Map<?, ?> decorators = op.vendorExtensions.get("op") instanceof Map
-                ? (Map<?, ?>) op.vendorExtensions.get("op")
-                : Map.of();
-        final boolean selects = Boolean.TRUE.equals(decorators.get("hasMultipleConsumes"));
-        op.vendorExtensions.put("phpContentTypeParameter", selects ? ", ?string $requestContentType = null" : "");
-        op.vendorExtensions.put("phpContentTypeForward", selects ? ", $requestContentType" : "");
-        op.vendorExtensions.put("phpContentTypeFallback", selects ? "$requestContentType ?? " : "");
-        final boolean hasOptions = Boolean.TRUE.equals(decorators.get("hasOptionsParam"));
-        final boolean required = Boolean.TRUE.equals(decorators.get("optionsParamRequired"));
-        op.vendorExtensions.put("phpOptionsArrow", hasOptions && required ? "->" : "?->");
-        op.vendorExtensions.put("phpAuthArgument",
-                Boolean.TRUE.equals(decorators.get("securityNone")) ? "NoAuth::instance()" : "null");
-        op.vendorExtensions.put("phpOptionsDocNull", required ? "" : "|null");
-    }
-
-    /**
-     * Writes the parameter and return tags of an operation's doc comments: of the method itself and of its
-     * {@code WithHttpInfo} variant, in the class and in the interface, and the Options tag of its paged method.
-     * A described parameter is always documented; one without a description only when its native type does not
-     * say enough, which in the class is a collection body and in the interface a generic type.
-     *
-     * @param op the operation, with its stream return already printed
-     * @param text the doc comment text rules of the language
-     */
-    static void printMethodDocs(final CodegenOperation op, final DocText text) {
-        final Map<?, ?> decorators = op.vendorExtensions.get("op") instanceof Map
-                ? (Map<?, ?>) op.vendorExtensions.get("op")
-                : Map.of();
-        final String options = optionsDoc(op, decorators);
-        final String contentType = Boolean.TRUE.equals(decorators.get("hasMultipleConsumes"))
-                ? "     * @param string|null $requestContentType Optional request Content-Type; one of the declared"
-                        + " types, defaulting to the first (" + decorators.get("effectiveConsumes") + ")\n"
-                : "";
-        String end = options + contentType;
-        final String infoEnd = end;
-        if (Boolean.TRUE.equals(decorators.get("streamOnly"))) {
-            end += "     * @param StreamOptions|null $streamOptions The stream settings (idle timeout, reconnects,"
-                    + " last event id, size limit), or null for the defaults\n";
-        }
-        if (op.returnType != null && !op.returnType.isEmpty()) {
-            end += "     * @return " + Objects.toString(op.vendorExtensions.get("phpDocReturnType"), "") + "\n";
-        }
-        for (final boolean contract : new boolean[] {false, true}) {
-            final StringBuilder method = new StringBuilder();
-            final StringBuilder info = new StringBuilder();
-            for (final CodegenParameter p : op.pathParams) {
-                final boolean bare = Boolean.TRUE.equals(p.vendorExtensions.get("needsPhpDoc"));
-                method.append(parameterTag(p, text, contract, "", bare, true)).append(namedExamples(p, text));
-                info.append(parameterTag(p, text, contract, "", bare, false));
-            }
-            final CodegenParameter body = op.bodyParam;
-            if (body != null) {
-                final boolean bare = contract
-                        ? Boolean.TRUE.equals(body.vendorExtensions.get("needsPhpDoc"))
-                        : body.isArray;
-                final String orNull = body.required ? "" : "|null";
-                method.append(parameterTag(body, text, contract, orNull, bare, true))
-                        .append(namedExamples(body, text));
-                info.append(parameterTag(body, text, contract, orNull, bare, false));
-            }
-            final String prefix = contract ? "phpInterface" : "php";
-            op.vendorExtensions.put(prefix + "MethodDoc", method + end);
-            op.vendorExtensions.put(prefix + "WithHttpInfoDoc", info + infoEnd);
-        }
-        op.vendorExtensions.put("phpOptionsDoc", options);
-    }
-
-    private static String optionsDoc(final CodegenOperation op, final Map<?, ?> decorators) {
-        final String tag = "     * @param " + Objects.toString(decorators.get("optionsClassName"), "");
-        if (Boolean.TRUE.equals(decorators.get("hasOptionsParam"))) {
-            final String orNull = Boolean.TRUE.equals(decorators.get("optionsParamRequired")) ? "" : "|null";
-            return tag + orNull + " $options Options for query, header, form, and cookie parameters\n";
-        }
-        if (op.hasAuthMethods || Boolean.TRUE.equals(decorators.get("optionsMinted"))) {
-            return tag + "|null $options Options carrying the per-call timeout, headers and retry count\n";
-        }
-        return "";
-    }
-
-    private static String parameterTag(final CodegenParameter p, final DocText text, final boolean contract,
-            final String orNull, final boolean bare, final boolean deprecation) {
-        final String type = Objects.toString(p.vendorExtensions.get(contract ? "phpDocType" : "docType"), "");
-        final String tag = "     * @param " + type + orNull + " $" + p.paramName;
-        if (p.description != null && !p.description.isEmpty()) {
-            return tag + " " + text.line(DocText.Unescape.DOUBLE_QUOTED.apply(p.description))
-                    + (deprecation && p.isDeprecated ? " (deprecated)" : "") + "\n";
-        }
-        return bare ? tag + "\n" : "";
-    }
-
-    private static String namedExamples(final CodegenParameter p, final DocText text) {
-        final Object examples = p.vendorExtensions.get("pluralExamples");
-        if (!(examples instanceof List)) {
-            return "";
-        }
-        final StringBuilder lines = new StringBuilder();
-        for (final Object example : (List<?>) examples) {
-            final Map<?, ?> row = (Map<?, ?>) example;
-            lines.append("     * @example ")
-                    .append(text.comment(Objects.toString(row.get("value"), "") + " "
-                            + Objects.toString(row.get("summary"), "")))
-                    .append('\n');
-        }
-        return lines.toString();
     }
 
     /**
@@ -2146,11 +2111,69 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                 }
                 final Map<String, Object> ctx = new HashMap<>(variant);
                 ctx.put("serverTypeName", serverTypeName);
+                ctx.put("phpVariant", serverVariantView(variant, docText()));
                 writePhpClassFile(apiFileFolder(),
                         serverTypeName + variant.get("variantName"),
                         "api/server_variant.mustache", ctx);
             }
         }
+    }
+
+    /**
+     * What a server variant class prints: its doc comment when it has a description, and either its
+     * variables with the replacement that fills each into the URL (the last one returns) or its fixed URL.
+     */
+    static Map<String, Object> serverVariantView(Map<String, Object> variant, DocText text) {
+        final Map<String, Object> out = new HashMap<>();
+        out.put("docs", OptionalBlock.of(PhpSupportView.truthy(variant.get("hasDescription"))
+                ? text.comment(Objects.toString(variant.get("description"), ""))
+                : null));
+        final boolean templated = PhpSupportView.truthy(variant.get("hasVariables"));
+        final Object declared = variant.get("serverVariables");
+        final List<?> variables = declared instanceof List ? (List<?>) declared : List.of();
+        final int last = variables.size() - 1;
+        out.put("templated", OptionalBlock.of(templated
+                ? Map.of("variables", variables,
+                        "replaced", variables.subList(0, Math.max(last, 0)),
+                        "returned", variables.subList(Math.max(last, 0), variables.size()))
+                : null));
+        out.put("fixed", OptionalBlock.when(!templated));
+        return out;
+    }
+
+    /**
+     * What a per-schema exception class prints beyond its names: the statuses as a list with the text
+     * between them, and whether its parent covers a family of statuses and so takes the status.
+     */
+    static Map<String, Object> schemaErrorView(Map<String, Object> schema) {
+        final Object declared = schema.get("statuses");
+        final List<?> statuses = declared instanceof List ? (List<?>) declared : List.of();
+        final List<Map<String, Object>> rows = new ArrayList<>();
+        for (int i = 0; i < statuses.size(); i++) {
+            rows.add(Map.of("status", statuses.get(i), "separator", i + 1 < statuses.size() ? ", " : ""));
+        }
+        return Map.of("statusRows", rows, "families", OptionalBlock.when(PhpSupportView.truthy(schema.get("parentIsFamily"))));
+    }
+
+    /** {@inheritDoc} A per-schema exception class also gets its view. */
+    @Override
+    protected String renderOptionsTemplate(String templateName, Map<String, Object> context) {
+        if (templateName.equals(errorSchemaTemplate())) {
+            context.put("phpSchemaError", schemaErrorView(context));
+        }
+        return super.renderOptionsTemplate(templateName, context);
+    }
+
+    /** {@inheritDoc} Also attaches what the supporting-file templates print. */
+    @Override
+    public Map<String, Object> postProcessSupportingFileData(Map<String, Object> objs) {
+        final Map<String, Object> data = super.postProcessSupportingFileData(objs);
+        data.put("phpSupport", PhpSupportView.of(data, docText(), text -> {
+            final String literal = toDoubleQuotedLiteral(text);
+            return literal.substring(1, literal.length() - 1);
+        }));
+        data.put("phpDocs", PhpDocsView.of(data, docText()));
+        return data;
     }
 
     /**
@@ -2185,7 +2208,8 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             ctx.put("modelPackage", modelPackage);
             ctx.put("modelClassname", owner == null ? key.substring(0, cut) : owner.typeName());
             ctx.put("baseName", location);
-            ctx.put("inlineEnum", view);
+            ctx.put("phpEnum", PhpModelView.enumeration(view, docText(),
+                    "Allowed values of the " + location + " property."));
             writePhpClassFile(modelFileFolder(), view.typeName(), "models/inline_enum.mustache", ctx);
         }
     }
@@ -2249,11 +2273,52 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                 .docTypes((item, list) -> list ? "list<" + item + ">" : item);
     }
 
+    /**
+     * What a response headers class prints: each header with the one way its value is read, and the
+     * helper methods the class needs, each a list that is empty when no header uses it.
+     */
+    static Map<String, Object> responseHeadersView(DecidedResponseHeaders headers, DocText text) {
+        final List<Map<String, Object>> rows = new ArrayList<>();
+        for (final DecidedResponseHeaders.Header header : headers.headers()) {
+            final boolean array = header.isArray();
+            final boolean plain = !array && header.isString();
+            final Map<String, Object> read = new HashMap<>();
+            read.put("kind", header.kind());
+            read.put("itemType", header.itemType());
+            read.put("integers", OptionalBlock.when(header.isInteger() || header.isLong()));
+            read.put("doubles", OptionalBlock.when(header.isNumber()));
+            read.put("booleans", OptionalBlock.when(header.isBoolean()));
+            read.put("dateTimes", OptionalBlock.when(header.isDateTime()));
+            read.put("texts", OptionalBlock.when(header.isString()));
+            final Map<String, Object> row = new HashMap<>();
+            row.put("varName", header.varName());
+            row.put("wireName", header.wireName());
+            row.put("docType", header.docType());
+            row.put("fieldType", header.fieldType());
+            row.put("descriptions", OptionalBlock.of(header.hasDescription() ? text.comment(header.description()) : null));
+            row.put("examples", OptionalBlock.of(header.hasExample() ? text.comment(header.example()) : null));
+            row.put("texts", OptionalBlock.when(plain));
+            row.put("scalars", OptionalBlock.of(!array && !plain ? read : null));
+            row.put("arrays", OptionalBlock.of(array ? read : null));
+            rows.add(row);
+        }
+        final Map<String, Object> out = new HashMap<>();
+        out.put("headers", rows);
+        out.put("parsing", OptionalBlock.when(headers.parsesValues()));
+        out.put("lists", OptionalBlock.when(headers.hasArray()));
+        out.put("integers", OptionalBlock.when(headers.usesInteger()));
+        out.put("doubles", OptionalBlock.when(headers.usesDouble()));
+        out.put("booleans", OptionalBlock.when(headers.usesBoolean()));
+        out.put("dateTimes", OptionalBlock.when(headers.usesDateTime()));
+        return out;
+    }
+
     @Override
     protected Map<String, String> responseHeadersFiles(
             CodegenOperation op, DecidedResponseHeaders headers, Map<String, Object> context) {
         context.put("namespace", invokerPackage + "\\Api\\Options");
         context.put("invokerPackage", invokerPackage);
+        context.put("phpHeaders", responseHeadersView(headers, docText()));
         context.putIfAbsent("apiPackage", apiPackage);
         context.putIfAbsent("modelPackage", modelPackage);
         final String path =

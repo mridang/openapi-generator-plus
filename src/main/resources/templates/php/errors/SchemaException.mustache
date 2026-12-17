@@ -7,7 +7,7 @@ use Throwable;
 
 /**
  * Exception for a response whose body is a {@see {{schemaName}}}, declared under HTTP
- * {{#statuses}}{{.}}{{^-last}}, {{/-last}}{{/statuses}}.
+ * {{#phpSchemaError.statusRows}}{{status}}{{separator}}{{/phpSchemaError.statusRows}}.
  */
 class {{className}} extends {{parentClassName}}
 {
@@ -18,9 +18,9 @@ class {{className}} extends {{parentClassName}}
      * @param string|null $requestPath path (or URL) of the failed request; the query string is dropped
      */
     public function __construct(
-{{#parentIsFamily}}
+{{#phpSchemaError.families}}
         int $statusCode = 0,
-{{/parentIsFamily}}
+{{/phpSchemaError.families}}
         string $message = "",
         ?ResponseHeaders $responseHeaders = null,
         ?string $responseBody = null,
@@ -30,9 +30,9 @@ class {{className}} extends {{parentClassName}}
         ?string $requestPath = null
     ) {
         parent::__construct(
-{{#parentIsFamily}}
+{{#phpSchemaError.families}}
             $statusCode,
-{{/parentIsFamily}}
+{{/phpSchemaError.families}}
             $message,
             $responseHeaders,
             $responseBody,
@@ -93,9 +93,9 @@ class {{className}} extends {{parentClassName}}
         }
 
         return new self(
-{{#parentIsFamily}}
+{{#phpSchemaError.families}}
             $statusCode,
-{{/parentIsFamily}}
+{{/phpSchemaError.families}}
             $status->getMessage(),
             $responseHeaders,
             $responseBody,

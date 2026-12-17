@@ -1,0 +1,35 @@
+    public function {{vendorExtensions.op.streamMethodName}}({{{vendorExtensions.phpView.parameters}}}{{>api/content_type_parameter}}, ?StreamOptions $streamOptions = null): {{{vendorExtensions.phpNativeReturnType}}}
+    {
+{{>api/operation_prelude}}        /** @var {{{vendorExtensions.phpDocReturnType}}} $stream */
+        $stream = $this->{{vendorExtensions.phpView.streamInvoker}}(
+            '{{httpMethod}}',
+            $path,
+            $queryParams,
+            $headerParams,
+            $requestBody,
+            [{{#vendorExtensions.phpView.produces}}{{{separator}}}'{{mediaType}}'{{/vendorExtensions.phpView.produces}}],
+            {{>api/content_type_fallback}}'{{vendorExtensions.op.effectiveConsumes}}',
+{{#vendorExtensions.phpView.anonymous}}
+            NoAuth::instance(),
+{{/vendorExtensions.phpView.anonymous}}
+{{#vendorExtensions.phpView.authenticated}}
+            null,
+{{/vendorExtensions.phpView.authenticated}}
+            $allowReservedKeys{{#vendorExtensions.phpView.rawBodies}},
+            rawBody: true{{/vendorExtensions.phpView.rawBodies}},
+{{>per_call_arguments}}
+            itemType: {{#vendorExtensions.phpView.typedItems}}'{{{.}}}'{{/vendorExtensions.phpView.typedItems}}{{#vendorExtensions.phpView.untypedItems}}null{{/vendorExtensions.phpView.untypedItems}},
+{{#vendorExtensions.phpView.terminators}}
+            terminator: '{{{.}}}',
+{{/vendorExtensions.phpView.terminators}}
+{{#vendorExtensions.phpView.unterminated}}
+            terminator: null,
+{{/vendorExtensions.phpView.unterminated}}
+            streamOptions: $streamOptions,
+{{#vendorExtensions.phpView.recordSeparators}}
+            recordSeparated: true,
+{{/vendorExtensions.phpView.recordSeparators}}
+        );
+
+        return $stream;
+    }
