@@ -18,6 +18,7 @@ namespace PetstoreClient\Api;
 
 use PetstoreClient\ApiResult;
 use PetstoreClient\Api\Options\CreateAdoptionOptions;
+use PetstoreClient\Api\Options\FindPetsByStatusOptions;
 use PetstoreClient\Api\Options\GetAdoptionOptions;
 use PetstoreClient\Api\Options\UploadAdoptionContractOptions;
 
@@ -46,6 +47,28 @@ interface AdoptionsApiInterface
      */
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function createAdoptionWithHttpInfo(\PetstoreClient\Models\Adoption $adoption, ?CreateAdoptionOptions $options = null): ApiResult;
+
+    /**
+     * Finds Pets by status
+     * @param FindPetsByStatusOptions|null $options Options for query, header, form, and cookie parameters
+     * @return \Ds\Vector<\PetstoreClient\Models\Pet>
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\BadRequestException on HTTP 400
+     * @deprecated This operation is deprecated.
+     * @see https://example.com/docs/filtering Find out more about filtering
+     */
+    public function findPetsByStatus(?FindPetsByStatusOptions $options = null): \Ds\Vector;
+
+    /**
+     * @param FindPetsByStatusOptions|null $options Options for query, header, form, and cookie parameters
+     * @return ApiResult<\Ds\Vector<\PetstoreClient\Models\Pet>>
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\BadRequestException on HTTP 400
+     * @deprecated This operation is deprecated.
+     */
+    public function findPetsByStatusWithHttpInfo(?FindPetsByStatusOptions $options = null): ApiResult;
 
     /**
      * Fetch the decision on an adoption

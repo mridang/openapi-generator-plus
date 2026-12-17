@@ -59,7 +59,7 @@ public final class DartOperationView {
     }
 
     static String doc(@Nullable Object text) {
-        return BetterDartCodegen.toDartDocLines(
+        return BetterDartCodegen.toDartDocProse(
                 DocText.Unescape.DOUBLE_QUOTED.apply(Objects.toString(text, "")));
     }
 
@@ -331,8 +331,8 @@ public final class DartOperationView {
         if (extensions instanceof List) {
             for (final Object extension : (List<?>) extensions) {
                 out.add(Map.of(
-                        "name", BetterDartCodegen.toDartDocLines(field(extension, "name")),
-                        "value", BetterDartCodegen.toDartDocLines(field(extension, "value"))));
+                        "name", BetterDartCodegen.toDartDocProse(field(extension, "name")),
+                        "value", BetterDartCodegen.toDartDocProse(field(extension, "value"))));
             }
         }
         return out;

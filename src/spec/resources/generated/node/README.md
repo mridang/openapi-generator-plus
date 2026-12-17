@@ -175,11 +175,14 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | Operation                | Method and path                             | OAuth scopes                             |
 | ------------------------ | ------------------------------------------- | ---------------------------------------- |
 | `createAdoption`         | `POST /adoptions`                           | `adoptions:write` of `adoptionAuth`      |
+| `findPetsByStatus`       | `GET /pet/findByStatus`                     | none                                     |
 | `getAdoption`            | `GET /adoptions/{adoptionId}`               | `adoptions:read` of `adoptionClientAuth` |
 | `uploadAdoptionContract` | `PUT /adoptions/{adoptionId}/contract`      | none                                     |
 | `searchDocuments`        | `GET /search/documents`                     | none                                     |
 | `pingHealth`             | `GET /health/ping`                          | none                                     |
 | `probeHealth`            | `GET /health/probe/{probe}`                 | none                                     |
+| `acknowledgeNotice`      | `POST /notices/acknowledgement`             | none                                     |
+| `attachNoticeImage`      | `PUT /notices/attachment`                   | none                                     |
 | `addPet`                 | `POST /pet`                                 | none                                     |
 | `addPetLabel`            | `POST /pet/{petId}/label`                   | none                                     |
 | `addPetLabelForm`        | `POST /pet/{petId}/label`                   | none                                     |
@@ -527,6 +530,7 @@ import type {
   AdoptionsApiInterface,
   DocumentsApiInterface,
   HealthApiInterface,
+  NoticesApiInterface,
   PetApiInterface,
   ProblemsApiInterface,
   StoreApiInterface,
@@ -546,6 +550,7 @@ const client: ClientInterface = {
   adoptions: fake as unknown as AdoptionsApiInterface,
   documents: fake as unknown as DocumentsApiInterface,
   health: fake as unknown as HealthApiInterface,
+  notices: fake as unknown as NoticesApiInterface,
   pet: fake as unknown as PetApiInterface,
   problems: fake as unknown as ProblemsApiInterface,
   store: fake as unknown as StoreApiInterface,

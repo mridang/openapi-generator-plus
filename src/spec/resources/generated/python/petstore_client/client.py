@@ -21,6 +21,7 @@ from petstore_client.transport_options import TransportOptions
 from petstore_client.api.adoptions_api import AdoptionsApi, AdoptionsApiProtocol
 from petstore_client.api.documents_api import DocumentsApi, DocumentsApiProtocol
 from petstore_client.api.health_api import HealthApi, HealthApiProtocol
+from petstore_client.api.notices_api import NoticesApi, NoticesApiProtocol
 from petstore_client.api.pet_api import PetApi, PetApiProtocol
 from petstore_client.api.problems_api import ProblemsApi, ProblemsApiProtocol
 from petstore_client.api.store_api import StoreApi, StoreApiProtocol
@@ -52,6 +53,11 @@ class ClientProtocol(Protocol):
     @property
     def health(self) -> HealthApiProtocol:
         """API operations for the HealthApi group."""
+        ...
+
+    @property
+    def notices(self) -> NoticesApiProtocol:
+        """API operations for the NoticesApi group."""
         ...
 
     @property
@@ -270,6 +276,10 @@ class Client:
         )
         # API operations for the HealthApi group.
         self.health: HealthApi = HealthApi(api_client, config, authenticator, schemes)
+        # API operations for the NoticesApi group.
+        self.notices: NoticesApi = NoticesApi(
+            api_client, config, authenticator, schemes
+        )
         # API operations for the PetApi group.
         self.pet: PetApi = PetApi(api_client, config, authenticator, schemes)
         # API operations for the ProblemsApi group.

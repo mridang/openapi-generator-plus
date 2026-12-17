@@ -693,6 +693,7 @@ class ClientTest {
         assertNotNull(client.adoptions)
         assertNotNull(client.documents)
         assertNotNull(client.health)
+        assertNotNull(client.notices)
         assertNotNull(client.pet)
         assertNotNull(client.problems)
         assertNotNull(client.store)
@@ -710,6 +711,8 @@ class ClientTest {
                 .toSet()
         assertTrue("createAdoption" in adoptionsListed)
         assertTrue("createAdoptionWithHttpInfo" in adoptionsListed)
+        assertTrue("findPetsByStatus" in adoptionsListed)
+        assertTrue("findPetsByStatusWithHttpInfo" in adoptionsListed)
         assertTrue("getAdoption" in adoptionsListed)
         assertTrue("getAdoptionWithHttpInfo" in adoptionsListed)
         assertTrue("uploadAdoptionContract" in adoptionsListed)
@@ -730,6 +733,15 @@ class ClientTest {
         assertTrue("pingHealthWithHttpInfo" in healthListed)
         assertTrue("probeHealth" in healthListed)
         assertTrue("probeHealthWithHttpInfo" in healthListed)
+        assertTrue(com.example.petstore.api.NoticesApiInterface::class.java.isAssignableFrom(com.example.petstore.api.NoticesApi::class.java))
+        val noticesListed =
+            com.example.petstore.api.NoticesApiInterface::class.java.methods
+                .map { it.name }
+                .toSet()
+        assertTrue("acknowledgeNotice" in noticesListed)
+        assertTrue("acknowledgeNoticeWithHttpInfo" in noticesListed)
+        assertTrue("attachNoticeImage" in noticesListed)
+        assertTrue("attachNoticeImageWithHttpInfo" in noticesListed)
         assertTrue(com.example.petstore.api.PetApiInterface::class.java.isAssignableFrom(com.example.petstore.api.PetApi::class.java))
         val petListed =
             com.example.petstore.api.PetApiInterface::class.java.methods
@@ -973,6 +985,10 @@ class ClientTest {
             publicMethodNames(com.example.petstore.api.HealthApiInterface::class.java.methods),
         )
         assertEquals(
+            publicMethodNames(com.example.petstore.api.NoticesApi::class.java.declaredMethods),
+            publicMethodNames(com.example.petstore.api.NoticesApiInterface::class.java.methods),
+        )
+        assertEquals(
             publicMethodNames(com.example.petstore.api.PetApi::class.java.declaredMethods),
             publicMethodNames(com.example.petstore.api.PetApiInterface::class.java.methods),
         )
@@ -1012,6 +1028,11 @@ class ClientTest {
             ClientInterface::class.java.getMethod("getHealth").returnType,
         )
         assertSame(client.health, viaInterface.health)
+        assertEquals(
+            com.example.petstore.api.NoticesApiInterface::class.java,
+            ClientInterface::class.java.getMethod("getNotices").returnType,
+        )
+        assertSame(client.notices, viaInterface.notices)
         assertEquals(
             com.example.petstore.api.PetApiInterface::class.java,
             ClientInterface::class.java.getMethod("getPet").returnType,
@@ -1060,6 +1081,11 @@ class ClientTest {
                         com.example.petstore.api.HealthApiInterface::class.java.classLoader,
                         arrayOf(com.example.petstore.api.HealthApiInterface::class.java),
                     ) { _, _, _ -> null } as com.example.petstore.api.HealthApiInterface
+                override val notices: com.example.petstore.api.NoticesApiInterface =
+                    java.lang.reflect.Proxy.newProxyInstance(
+                        com.example.petstore.api.NoticesApiInterface::class.java.classLoader,
+                        arrayOf(com.example.petstore.api.NoticesApiInterface::class.java),
+                    ) { _, _, _ -> null } as com.example.petstore.api.NoticesApiInterface
                 override val pet: com.example.petstore.api.PetApiInterface =
                     java.lang.reflect.Proxy.newProxyInstance(
                         com.example.petstore.api.PetApiInterface::class.java.classLoader,
@@ -1089,6 +1115,7 @@ class ClientTest {
         assertNotNull(fake.adoptions)
         assertNotNull(fake.documents)
         assertNotNull(fake.health)
+        assertNotNull(fake.notices)
         assertNotNull(fake.pet)
         assertNotNull(fake.problems)
         assertNotNull(fake.store)

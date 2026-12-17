@@ -903,6 +903,11 @@ class BetterJavaCodegenTest {
     assertTrue(rule.find(), suppressions);
     assertTrue(Pattern.compile(rule.group(1)).matcher("src/main/java/x/api/StoreApiInterface.java").find());
     assertTrue(Pattern.compile(rule.group(1)).matcher("src/main/java/x/api/StoreApi.java").find());
+    final java.util.regex.Matcher models = Pattern
+        .compile("<suppress checks=\"MethodName\\|ParameterName\" files=\"([^\"]*models[^\"]*)\"/>")
+        .matcher(suppressions);
+    assertTrue(models.find(), suppressions);
+    assertTrue(Pattern.compile(models.group(1)).matcher("src/main/java/x/models/Workspace.java").find());
   }
 
   /** The SKILLS.md model example names a type from the models package, so it must import that package. */

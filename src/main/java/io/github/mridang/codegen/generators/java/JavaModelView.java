@@ -179,9 +179,7 @@ public final class JavaModelView {
             return List.of();
         }
         final Map<String, Object> doc = new HashMap<>(links().get(0));
-        /* This comment has always printed the external documentation object where the description
-         * belongs. It is kept as it is, because this change must not alter the output. */
-        doc.put("commentText", prose(String.valueOf(model.externalDocumentation)));
+        doc.put("commentText", descriptions().get(0));
         return List.of(doc);
     }
 

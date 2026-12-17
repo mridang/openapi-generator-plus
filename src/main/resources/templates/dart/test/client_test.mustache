@@ -63,7 +63,7 @@ void main() {
     });
 
     test('with token fails when no token provider or environment variable gives one', tags: ['lifecycle016'], () {
-      if (Platform.environment[BearerAuthenticator.defaultEnvironmentVariable] != null) {
+      if ({{builtin.Platform}}.environment[BearerAuthenticator.defaultEnvironmentVariable] != null) {
         return;
       }
 
@@ -75,7 +75,7 @@ void main() {
 
     test('an environment credential that is set but empty counts as unset and an empty value is refused', tags: ['misc068'], () {
       const host = '{{{basePath}}}';
-      if (Platform.environment[BearerAuthenticator.defaultEnvironmentVariable] != null) {
+      if ({{builtin.Platform}}.environment[BearerAuthenticator.defaultEnvironmentVariable] != null) {
         expect(() => {{clientClassName}}.withToken(host: host, accessToken: ''), returnsNormally);
         return;
       }
@@ -88,7 +88,7 @@ void main() {
     });
 
     test('a client built without a required host or token fails at once with a missing credential error', tags: ['misc204'], () {
-      if (Platform.environment[BearerAuthenticator.defaultEnvironmentVariable] != null) {
+      if ({{builtin.Platform}}.environment[BearerAuthenticator.defaultEnvironmentVariable] != null) {
         return;
       }
 
@@ -159,7 +159,7 @@ void main() {
 
     test('a client built without a host or token takes each from the environment when not passed', tags: ['misc187'], () {
       final fromEnvironment =
-          Platform.environment[BearerAuthenticator.defaultEnvironmentVariable];
+          {{builtin.Platform}}.environment[BearerAuthenticator.defaultEnvironmentVariable];
       if (fromEnvironment == null) {
         expect(
           () => {{clientClassName}}.withToken(host: '{{{basePath}}}'),
@@ -283,7 +283,7 @@ void main() {
 
     test('a client built without a token reads it from the environment', tags: ['authbearer010'], () {
       final fromEnvironment =
-          Platform.environment[BearerAuthenticator.defaultEnvironmentVariable];
+          {{builtin.Platform}}.environment[BearerAuthenticator.defaultEnvironmentVariable];
       if (fromEnvironment == null) {
         expect(
           () => {{clientClassName}}.withToken(host: '{{{basePath}}}'),
