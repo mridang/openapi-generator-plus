@@ -2595,9 +2595,9 @@ private struct MockChosenPetInfoServer: GetMultiServerPetInfoServer {
     func getUrl() -> String { return "https://chosen.example.net" }
 }
 
-{{#petGroup}}
+{{#decided.clientPetGroup}}
 {{>test/FakeGroup}}
-{{/petGroup}}
+{{/decided.clientPetGroup}}
 
 /* Code under test: it takes the group protocol, never the generated class. */
 private func lookUp<A: PetApiProtocol>(_ group: A, petId: Int64) async throws -> Pet {

@@ -962,8 +962,8 @@ class ApiExceptionTest {
             ApiException.fromResponse(404, ResponseHeaders.of(emptyMap()), "{}", "GET", "/x", null)::class,
         )
     }
-{{#hasErrorSchemas}}
-{{#errorSchemas}}
+{{#decided.clientHasErrorSchemas}}
+{{#decided.clientErrorSchemas}}
 {{#-first}}
 
     @Test
@@ -978,8 +978,8 @@ class ApiExceptionTest {
         assertNotNull(ex.cause)
     }
 {{/-first}}
-{{/errorSchemas}}
-{{/hasErrorSchemas}}
+{{/decided.clientErrorSchemas}}
+{{/decided.clientHasErrorSchemas}}
 
 
     @Test

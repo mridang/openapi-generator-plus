@@ -1,4 +1,4 @@
-{{#licenseIsSpdx}}// SPDX-License-Identifier: {{licenseId}}{{/licenseIsSpdx}}{{^licenseIsSpdx}}// License: {{licenseId}}{{/licenseIsSpdx}}
+{{#decided.clientLicenseIsSpdx}}// SPDX-License-Identifier: {{licenseId}}{{/decided.clientLicenseIsSpdx}}{{^decided.clientLicenseIsSpdx}}// License: {{licenseId}}{{/decided.clientLicenseIsSpdx}}
 plugins {
     kotlin("multiplatform") version "2.2.0"
     kotlin("plugin.serialization") version "2.2.0"
@@ -36,15 +36,15 @@ publishing {
 {{#homepageUrl}}
                 url.set("{{#lambda.kotlinString}}{{{homepageUrl}}}{{/lambda.kotlinString}}")
 {{/homepageUrl}}
-{{#hasAuthors}}
+{{#decided.clientHasAuthors}}
                 developers {
-{{#authorList}}
+{{#decided.clientAuthorList}}
                     developer {
                         name.set("{{#lambda.kotlinString}}{{{name}}}{{/lambda.kotlinString}}")
                     }
-{{/authorList}}
+{{/decided.clientAuthorList}}
                 }
-{{/hasAuthors}}
+{{/decided.clientHasAuthors}}
 {{#repositoryUrl}}
                 scm {
                     url.set("{{#lambda.kotlinString}}{{{repositoryUrl}}}{{/lambda.kotlinString}}")

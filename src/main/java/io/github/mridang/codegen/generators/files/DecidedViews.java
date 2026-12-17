@@ -498,6 +498,319 @@ public final class DecidedViews {
         }
     }
 
+    /**
+     * Attaches the view of the data one file is rendered from.
+     *
+     * @param data the data of the file
+     */
+    public static void file(Map<String, Object> data) {
+        data.put("decidedFile", new File(data));
+    }
+
+    /**
+     * Attaches the view of a row of a decided table (a response, an option, a security alternative) to
+     * the row.
+     *
+     * @param row the row
+     */
+    public static void row(Map<String, Object> row) {
+        row.put("decidedRow", new Row(row));
+    }
+
+    /** What is decided for one generated file as a whole: what it uses and which tables it holds. */
+    public static final class File {
+        private final Map<String, Object> data;
+
+        File(Map<String, Object> data) {
+            this.data = data;
+        }
+
+        /** The decided {@code hasPagedOps}. */
+        @Nullable
+        public Object fileHasPagedOps() {
+            return data.get("hasPagedOps");
+        }
+
+        /** The decided {@code hasCursorPagedOps}. */
+        @Nullable
+        public Object fileHasCursorPagedOps() {
+            return data.get("hasCursorPagedOps");
+        }
+
+        /** The decided {@code hasMorePagedOps}. */
+        @Nullable
+        public Object fileHasMorePagedOps() {
+            return data.get("hasMorePagedOps");
+        }
+
+        /** The decided {@code hasBodyPagedOps}. */
+        @Nullable
+        public Object fileHasBodyPagedOps() {
+            return data.get("hasBodyPagedOps");
+        }
+
+        /** The decided {@code hasAnySecurityNoneOp}. */
+        @Nullable
+        public Object fileHasAnySecurityNoneOp() {
+            return data.get("hasAnySecurityNoneOp");
+        }
+
+        /** The decided {@code hasSseStream}. */
+        @Nullable
+        public Object fileHasSseStream() {
+            return data.get("hasSseStream");
+        }
+
+        /** The decided {@code hasJsonLinesStream}. */
+        @Nullable
+        public Object fileHasJsonLinesStream() {
+            return data.get("hasJsonLinesStream");
+        }
+
+        /** The decided {@code hasEventStream}. */
+        @Nullable
+        public Object fileHasEventStream() {
+            return data.get("hasEventStream");
+        }
+
+        /** The decided {@code hasBodySource}. */
+        @Nullable
+        public Object fileHasBodySource() {
+            return data.get("hasBodySource");
+        }
+
+        /** The decided {@code hasBinaryStream}. */
+        @Nullable
+        public Object fileHasBinaryStream() {
+            return data.get("hasBinaryStream");
+        }
+
+        /** The decided {@code usesModels}. */
+        @Nullable
+        public Object fileUsesModels() {
+            return data.get("usesModels");
+        }
+
+        /** The decided {@code usesObjectSerializer}. */
+        @Nullable
+        public Object fileUsesObjectSerializer() {
+            return data.get("usesObjectSerializer");
+        }
+
+        /** The decided {@code usesValueSerializer}. */
+        @Nullable
+        public Object fileUsesValueSerializer() {
+            return data.get("usesValueSerializer");
+        }
+
+        /** The decided {@code usesSerializedValue}. */
+        @Nullable
+        public Object fileUsesSerializedValue() {
+            return data.get("usesSerializedValue");
+        }
+
+        /** The decided {@code optionsImports}. */
+        @Nullable
+        public Object fileOptionsImports() {
+            return data.get("optionsImports");
+        }
+
+        /** The decided {@code hasRequiredParams}. */
+        @Nullable
+        public Object fileHasRequiredParams() {
+            return data.get("hasRequiredParams");
+        }
+
+        /** The decided {@code hasOptionalParams}. */
+        @Nullable
+        public Object fileHasOptionalParams() {
+            return data.get("hasOptionalParams");
+        }
+
+        /** The decided {@code hasModelParams}. */
+        @Nullable
+        public Object fileHasModelParams() {
+            return data.get("hasModelParams");
+        }
+
+        /** The decided {@code hasBodySourceParams}. */
+        @Nullable
+        public Object fileHasBodySourceParams() {
+            return data.get("hasBodySourceParams");
+        }
+
+        /** The decided {@code requiredParams}. */
+        @Nullable
+        public Object fileRequiredParams() {
+            return data.get("requiredParams");
+        }
+
+        /** The decided {@code optionalParams}. */
+        @Nullable
+        public Object fileOptionalParams() {
+            return data.get("optionalParams");
+        }
+
+        /** The decided {@code extraImports}. */
+        @Nullable
+        public Object fileExtraImports() {
+            return data.get("extraImports");
+        }
+
+        /** The decided {@code hasExtraImports}. */
+        @Nullable
+        public Object fileHasExtraImports() {
+            return data.get("hasExtraImports");
+        }
+
+        /** The decided {@code modelImports}. */
+        @Nullable
+        public Object fileModelImports() {
+            return data.get("modelImports");
+        }
+
+        /** The decided {@code hasModelImports}. */
+        @Nullable
+        public Object fileHasModelImports() {
+            return data.get("hasModelImports");
+        }
+
+        /** The decided {@code hasCopy}. */
+        @Nullable
+        public Object fileHasCopy() {
+            return data.get("hasCopy");
+        }
+
+        /** The decided {@code hasCursorCopy}. */
+        @Nullable
+        public Object fileHasCursorCopy() {
+            return data.get("hasCursorCopy");
+        }
+
+        /** The decided {@code usesUuid}. */
+        @Nullable
+        public Object fileUsesUuid() {
+            return data.get("usesUuid");
+        }
+
+        /** The decided {@code callSettingsOnly}. */
+        @Nullable
+        public Object fileCallSettingsOnly() {
+            return data.get("callSettingsOnly");
+        }
+
+        /** The decided {@code examples}. */
+        @Nullable
+        public Object fileExamples() {
+            return data.get("examples");
+        }
+
+        /** The decided {@code modules}. */
+        @Nullable
+        public Object fileModules() {
+            return data.get("modules");
+        }
+
+        /** The decided {@code hasOptions}. */
+        @Nullable
+        public Object fileHasOptions() {
+            return data.get("hasOptions");
+        }
+
+        /** The decided {@code exports}. */
+        @Nullable
+        public Object fileExports() {
+            return data.get("exports");
+        }
+    }
+
+    /** One row of a decided table: a response, an option of an operation, a security alternative. */
+    public static final class Row {
+        private final Map<String, Object> row;
+
+        Row(Map<String, Object> row) {
+            this.row = row;
+        }
+
+        /** The decided {@code hasSchema}. */
+        @Nullable
+        public Object rowHasSchema() {
+            return row.get("hasSchema");
+        }
+
+        /** The decided {@code isRange}. */
+        @Nullable
+        public Object rowIsRange() {
+            return row.get("isRange");
+        }
+
+        /** The decided {@code examples}. */
+        @Nullable
+        public Object rowExamples() {
+            return row.get("examples");
+        }
+
+        /** The decided {@code isLast}. */
+        @Nullable
+        public Object rowIsLast() {
+            return row.get("isLast");
+        }
+
+        /** The decided {@code requiredNullable}. */
+        @Nullable
+        public Object rowRequiredNullable() {
+            return row.get("requiredNullable");
+        }
+
+        /** The decided {@code schemeIds}. */
+        @Nullable
+        public Object rowSchemeIds() {
+            return row.get("schemeIds");
+        }
+
+        /** The decided {@code schemes}. */
+        @Nullable
+        public Object rowSchemes() {
+            return row.get("schemes");
+        }
+
+        /** The decided {@code isCursor}. */
+        @Nullable
+        public Object rowIsCursor() {
+            return row.get("isCursor");
+        }
+
+        /** The decided {@code defaultValue}. */
+        @Nullable
+        public Object rowDefaultValue() {
+            return row.get("defaultValue");
+        }
+
+        /** The decided {@code isBodyParam}. */
+        @Nullable
+        public Object rowIsBodyParam() {
+            return row.get("isBodyParam");
+        }
+
+        /** The decided {@code pluralExamples}. */
+        @Nullable
+        public Object rowPluralExamples() {
+            return row.get("pluralExamples");
+        }
+
+        /** The decided {@code hasPluralExamples}. */
+        @Nullable
+        public Object rowHasPluralExamples() {
+            return row.get("hasPluralExamples");
+        }
+
+        /** The decided {@code reexport}. */
+        @Nullable
+        public Object rowReexport() {
+            return row.get("reexport");
+        }
+    }
+
     /** A server of the document or a server variant of an operation. */
     public static final class Server {
         private final Map<String, Object> entry;
@@ -564,6 +877,31 @@ public final class DecidedViews {
 
         Operations(Map<String, Object> data) {
             this.data = data;
+        }
+
+
+        /** The decided {@code tagSummary}. */
+        @Nullable
+        public Object operationsTagSummary() {
+            return data.get("tagSummary");
+        }
+
+        /** The decided {@code tagParent}. */
+        @Nullable
+        public Object operationsTagParent() {
+            return data.get("tagParent");
+        }
+
+        /** The decided {@code tagExternalDocs}. */
+        @Nullable
+        public Object operationsTagExternalDocs() {
+            return data.get("tagExternalDocs");
+        }
+
+        /** The decided {@code tagDescription}. */
+        @Nullable
+        public Object operationsTagDescription() {
+            return data.get("tagDescription");
         }
 
         /** The server selector types of the operations that declare servers of their own. */

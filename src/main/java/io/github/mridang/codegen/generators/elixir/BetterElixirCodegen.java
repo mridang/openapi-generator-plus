@@ -655,6 +655,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             final Map<String, Object> param = options.rows().get(i);
             param.put("name", NamingConvention.SNAKE_CASE.apply(p.paramName));
             param.put("typespec", toElixirTypespec(p, moduleName));
+            io.github.mridang.codegen.generators.files.DecidedViews.row(param);
             param.put("examples", toExampleDocs(p));
         }
 

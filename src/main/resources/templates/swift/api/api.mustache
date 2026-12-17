@@ -51,18 +51,18 @@ public struct {{serverTypeName}}{{variantName}}: {{serverTypeName}} {
 {{/decidedOperations.operationsServerTypes}}
 
 /// {{classname}} provides methods for the {{baseName}} API group.
-{{#tagSummary}}
+{{#decidedOperations.operationsTagSummary}}
 /// {{#lambda.docCommentLine}}{{{.}}}{{/lambda.docCommentLine}}
-{{/tagSummary}}
-{{#tagDescription}}
+{{/decidedOperations.operationsTagSummary}}
+{{#decidedOperations.operationsTagDescription}}
 /// {{#lambda.docCommentLine}}{{{.}}}{{/lambda.docCommentLine}}
-{{/tagDescription}}
-{{#tagParent}}
+{{/decidedOperations.operationsTagDescription}}
+{{#decidedOperations.operationsTagParent}}
 /// {{#lambda.docCommentLine}}It belongs to the {{{.}}} API group.{{/lambda.docCommentLine}}
-{{/tagParent}}
-{{#tagExternalDocs}}
+{{/decidedOperations.operationsTagParent}}
+{{#decidedOperations.operationsTagExternalDocs}}
 /// See {{{url}}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
-{{/tagExternalDocs}}
+{{/decidedOperations.operationsTagExternalDocs}}
 public final class {{classname}}: BaseApi, {{classname}}Protocol, @unchecked Sendable {
     /// Creates a new `{{classname}}`.
     public override init(
@@ -154,7 +154,7 @@ public final class {{classname}}: BaseApi, {{classname}}Protocol, @unchecked Sen
 
 {{#vendorExtensions.decided.opStreamsSse}}
         return try await invokeAPIForSse(
-            params, streamOptions: streamOptions,{{#hasSseTerminator}} terminator: "{{{sseTerminator}}}",{{/hasSseTerminator}}
+            params, streamOptions: streamOptions,{{#decided.clientHasSseTerminator}} terminator: "{{{sseTerminator}}}",{{/decided.clientHasSseTerminator}}
             decode: {{#vendorExtensions.decided.opStreamTyped}}{ try BaseApi.decodeStreamItem($0, as: {{{vendorExtensions.op.streamItem}}}{{#vendorExtensions.op.streamsTuple}}TupleBox{{/vendorExtensions.op.streamsTuple}}.self){{#vendorExtensions.op.streamsTuple}}.value{{/vendorExtensions.op.streamsTuple}} }{{/vendorExtensions.decided.opStreamTyped}}{{^vendorExtensions.decided.opStreamTyped}}{ (text: String) -> String in text }{{/vendorExtensions.decided.opStreamTyped}})
 {{/vendorExtensions.decided.opStreamsSse}}
 {{#vendorExtensions.decided.opStreamsJsonLines}}

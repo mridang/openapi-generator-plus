@@ -1,11 +1,11 @@
 {{! The glob is emitted only when a parameter is actually model-typed, so an
     options struct made entirely of primitives carries no unused import. }}
-{{#hasModelParams}}
+{{#decidedFile.fileHasModelParams}}
 use crate::models::*;
-{{/hasModelParams}}
-{{#hasBodySourceParams}}
+{{/decidedFile.fileHasModelParams}}
+{{#decidedFile.fileHasBodySourceParams}}
 use crate::body_source::BodySource;
-{{/hasBodySourceParams}}
+{{/decidedFile.fileHasBodySourceParams}}
 use std::collections::HashMap;
 use std::time::Duration;
 
@@ -18,12 +18,12 @@ use std::time::Duration;
     constructor that forces the caller to supply every required field, matching
     the required-param enforcement the other SDKs provide. Structs with only
     optional fields keep the cheap Default derive and a no-arg new(). }}
-{{#hasRequiredParams}}
+{{#decidedFile.fileHasRequiredParams}}
 #[derive(Debug, Clone)]
-{{/hasRequiredParams}}
-{{^hasRequiredParams}}
+{{/decidedFile.fileHasRequiredParams}}
+{{^decidedFile.fileHasRequiredParams}}
 #[derive(Debug, Clone, Default)]
-{{/hasRequiredParams}}
+{{/decidedFile.fileHasRequiredParams}}
 pub struct {{className}} {
 {{#params}}
 {{#description}}
@@ -40,12 +40,12 @@ pub struct {{className}} {
     #[deprecated]
 {{/deprecated}}
 {{#required}}
-{{#requiredNullable}}
+{{#decidedRow.rowRequiredNullable}}
     pub {{name}}: Option<{{{dataType}}}>,
-{{/requiredNullable}}
-{{^requiredNullable}}
+{{/decidedRow.rowRequiredNullable}}
+{{^decidedRow.rowRequiredNullable}}
     pub {{name}}: {{{dataType}}},
-{{/requiredNullable}}
+{{/decidedRow.rowRequiredNullable}}
 {{/required}}
 {{^required}}
     pub {{name}}: Option<{{{dataType}}}>,
@@ -68,20 +68,20 @@ pub struct {{className}} {
 }
 
 impl {{className}} {
-{{#hasRequiredParams}}
+{{#decidedFile.fileHasRequiredParams}}
     /// Creates a new {{className}}, requiring every required parameter up front.
     ///
-{{#hasOptionalParams}}
+{{#decidedFile.fileHasOptionalParams}}
     /// Required fields are taken as constructor arguments so they cannot be
     /// silently omitted; optional fields start as `None` and are populated via
     /// the chained setters below.
-{{/hasOptionalParams}}
-{{^hasOptionalParams}}
+{{/decidedFile.fileHasOptionalParams}}
+{{^decidedFile.fileHasOptionalParams}}
     /// Every field of this struct is required and is taken as a constructor
     /// argument so it cannot be silently omitted. The per-call timeout, retry
     /// budget and headers start unset and have chained setters below.
-{{/hasOptionalParams}}
-    pub fn new({{#params}}{{#required}}{{name}}: {{#requiredNullable}}Option<{{/requiredNullable}}{{{dataType}}}{{#requiredNullable}}>{{/requiredNullable}}, {{/required}}{{/params}}) -> Self {
+{{/decidedFile.fileHasOptionalParams}}
+    pub fn new({{#params}}{{#required}}{{name}}: {{#decidedRow.rowRequiredNullable}}Option<{{/decidedRow.rowRequiredNullable}}{{{dataType}}}{{#decidedRow.rowRequiredNullable}}>{{/decidedRow.rowRequiredNullable}}, {{/required}}{{/params}}) -> Self {
         Self {
 {{#params}}
 {{#required}}
@@ -97,13 +97,13 @@ impl {{className}} {
             raw_query: None,
         }
     }
-{{/hasRequiredParams}}
-{{^hasRequiredParams}}
+{{/decidedFile.fileHasRequiredParams}}
+{{^decidedFile.fileHasRequiredParams}}
     /// Creates a new {{className}} with default values.
     pub fn new() -> Self {
         Self::default()
     }
-{{/hasRequiredParams}}
+{{/decidedFile.fileHasRequiredParams}}
 {{#params}}
 {{^required}}
 

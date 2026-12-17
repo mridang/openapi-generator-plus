@@ -4,29 +4,29 @@
 package {{package}}
 
 import {{invokerPackage}}.ApiResult
-{{#hasBodySource}}
+{{#decidedFile.fileHasBodySource}}
 import {{invokerPackage}}.BodySource
-{{/hasBodySource}}
-{{#hasBinaryStream}}
+{{/decidedFile.fileHasBodySource}}
+{{#decidedFile.fileHasBinaryStream}}
 import {{invokerPackage}}.ByteStream
-{{/hasBinaryStream}}
-{{#hasJsonLinesStream}}
+{{/decidedFile.fileHasBinaryStream}}
+{{#decidedFile.fileHasJsonLinesStream}}
 import {{invokerPackage}}.JsonLinesStream
-{{/hasJsonLinesStream}}
-{{#hasPagedOps}}
+{{/decidedFile.fileHasJsonLinesStream}}
+{{#decidedFile.fileHasPagedOps}}
 import {{invokerPackage}}.Paginator
-{{/hasPagedOps}}
-{{#hasSseStream}}
+{{/decidedFile.fileHasPagedOps}}
+{{#decidedFile.fileHasSseStream}}
 import {{invokerPackage}}.SseStream
-{{/hasSseStream}}
-{{#hasEventStream}}
+{{/decidedFile.fileHasSseStream}}
+{{#decidedFile.fileHasEventStream}}
 import {{invokerPackage}}.StreamOptions
-{{/hasEventStream}}
+{{/decidedFile.fileHasEventStream}}
 {{#imports}}import {{import}}
 {{/imports}}
-{{#optionsImports}}
+{{#decidedFile.fileOptionsImports}}
 import {{package}}.options.{{optionsClassName}}
-{{/optionsImports}}
+{{/decidedFile.fileOptionsImports}}
 {{#operations}}
 {{#operation}}
 {{#vendorExtensions.op.successVariants}}

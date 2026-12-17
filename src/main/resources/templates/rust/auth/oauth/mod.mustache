@@ -45,7 +45,7 @@ pub use openid_connect_authenticator::*;
     schemes, e.g. machine_auth_client_credentials_authenticator. Rust needs an
     explicit `mod` for each or cargo drops the file as dead source; the list is
     populated during generation (perSchemeOAuthModules). }}
-{{#perSchemeOAuthModules}}
+{{#decided.clientPerSchemeOAuthModules}}
 pub mod {{module}};
 pub use {{module}}::*;
-{{/perSchemeOAuthModules}}
+{{/decided.clientPerSchemeOAuthModules}}

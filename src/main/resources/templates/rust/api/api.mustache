@@ -8,50 +8,50 @@ use crate::api::base_api::BaseApi;
 use crate::api::base_api::InvokeApiParams;
 use crate::api_client::ApiClient;
 use crate::api_client::MultipartValue;
-{{#hasBodySource}}
+{{#decidedFile.fileHasBodySource}}
 use crate::body_source::BodySource;
-{{/hasBodySource}}
-{{#hasPagedOps}}
-{{#hasCursorPagedOps}}
+{{/decidedFile.fileHasBodySource}}
+{{#decidedFile.fileHasPagedOps}}
+{{#decidedFile.fileHasCursorPagedOps}}
 use crate::paginator::CursorOf;
-{{/hasCursorPagedOps}}
-{{#hasMorePagedOps}}
+{{/decidedFile.fileHasCursorPagedOps}}
+{{#decidedFile.fileHasMorePagedOps}}
 use crate::paginator::MoreOf;
-{{/hasMorePagedOps}}
-{{#hasBodyPagedOps}}
+{{/decidedFile.fileHasMorePagedOps}}
+{{#decidedFile.fileHasBodyPagedOps}}
 use crate::paginator::UrlOf;
-{{/hasBodyPagedOps}}
+{{/decidedFile.fileHasBodyPagedOps}}
 use crate::paginator::{ItemsOf, PageFuture, Paginator};
-{{/hasPagedOps}}
+{{/decidedFile.fileHasPagedOps}}
 use crate::errors::api_exception::ApiException;
 use crate::api_result::ApiResult;
 use crate::auth::Authenticator;
-{{#hasBinaryStream}}
+{{#decidedFile.fileHasBinaryStream}}
 use crate::byte_stream::ByteStream;
-{{/hasBinaryStream}}
-{{#hasJsonLinesStream}}
+{{/decidedFile.fileHasBinaryStream}}
+{{#decidedFile.fileHasJsonLinesStream}}
 use crate::json_lines_stream::JsonLinesStream;
-{{/hasJsonLinesStream}}
-{{#hasSseStream}}
+{{/decidedFile.fileHasJsonLinesStream}}
+{{#decidedFile.fileHasSseStream}}
 use crate::sse_stream::SseStream;
-{{/hasSseStream}}
-{{#hasEventStream}}
+{{/decidedFile.fileHasSseStream}}
+{{#decidedFile.fileHasEventStream}}
 use crate::stream_options::StreamOptions;
-{{/hasEventStream}}
+{{/decidedFile.fileHasEventStream}}
 use crate::configuration::Configuration;
-{{#usesModels}}
+{{#decidedFile.fileUsesModels}}
 use crate::models::*;
-{{/usesModels}}
-{{#usesObjectSerializer}}
+{{/decidedFile.fileUsesModels}}
+{{#decidedFile.fileUsesObjectSerializer}}
 use crate::object_serializer;
-{{/usesObjectSerializer}}
-{{#usesValueSerializer}}
+{{/decidedFile.fileUsesObjectSerializer}}
+{{#decidedFile.fileUsesValueSerializer}}
 use crate::value_serializer;
-{{/usesValueSerializer}}
+{{/decidedFile.fileUsesValueSerializer}}
 use crate::api::options::*;
-{{#usesSerializedValue}}
+{{#decidedFile.fileUsesSerializedValue}}
 use crate::value_serializer::SerializedValue;
-{{/usesSerializedValue}}
+{{/decidedFile.fileUsesSerializedValue}}
 {{#operations}}
 {{#decidedOperations.operationsServerTypes}}
 
@@ -115,18 +115,18 @@ impl {{serverTypeName}} for {{serverTypeName}}{{variantName}} {
 {{/decidedOperations.operationsServerTypes}}
 
 /// {{classname}} provides methods for the {{baseName}} API group.
-{{#tagSummary}}
+{{#decidedOperations.operationsTagSummary}}
 /// {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/tagSummary}}
-{{#tagDescription}}
+{{/decidedOperations.operationsTagSummary}}
+{{#decidedOperations.operationsTagDescription}}
 /// {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/tagDescription}}
-{{#tagParent}}
+{{/decidedOperations.operationsTagDescription}}
+{{#decidedOperations.operationsTagParent}}
 /// It belongs to the {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} API group.
-{{/tagParent}}
-{{#tagExternalDocs}}
+{{/decidedOperations.operationsTagParent}}
+{{#decidedOperations.operationsTagExternalDocs}}
 /// See <{{url}}> {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
-{{/tagExternalDocs}}
+{{/decidedOperations.operationsTagExternalDocs}}
 #[derive(Clone)]
 pub struct {{classname}} {
     base: BaseApi,
@@ -292,7 +292,7 @@ impl {{classname}} {
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
 {{#vendorExtensions.decided.opErrorResponses}}
-    /// * HTTP {{status}}: {{#hasSchema}}[`{{{schemaClassName}}}`](crate::errors::{{{schemaClassName}}}), a {{{statusClassName}}} with a [`{{{schemaName}}}`](crate::models::{{{schemaName}}}) body{{/hasSchema}}{{^hasSchema}}[`{{{statusClassName}}}`](crate::errors::{{{statusClassName}}}){{/hasSchema}}
+    /// * HTTP {{status}}: {{#decidedRow.rowHasSchema}}[`{{{schemaClassName}}}`](crate::errors::{{{schemaClassName}}}), a {{{statusClassName}}} with a [`{{{schemaName}}}`](crate::models::{{{schemaName}}}) body{{/decidedRow.rowHasSchema}}{{^decidedRow.rowHasSchema}}[`{{{statusClassName}}}`](crate::errors::{{{statusClassName}}}){{/decidedRow.rowHasSchema}}
 {{/vendorExtensions.decided.opErrorResponses}}
 {{/vendorExtensions.decided.opHasErrorResponses}}
 {{#allParams}}{{#vendorExtensions.decided.namedExamples}}    /// ### `{{paramName}}` — {{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}
@@ -477,7 +477,7 @@ impl {{classname}} {
          * whose schemes the client all holds (an alternative that names two
          * schemes sends both credentials); otherwise None, and the base client
          * falls back to its single authenticator. There is no per-call override. */
-        let credential = self.base.authenticator_for_alternatives(&[{{#vendorExtensions.decided.opSecurityAlternatives}}&[{{#schemes}}"{{schemeId}}"{{^-last}}, {{/-last}}{{/schemes}}]{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSecurityAlternatives}}]);
+        let credential = self.base.authenticator_for_alternatives(&[{{#vendorExtensions.decided.opSecurityAlternatives}}&[{{#decidedRow.rowSchemes}}"{{schemeId}}"{{^-last}}, {{/-last}}{{/decidedRow.rowSchemes}}]{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSecurityAlternatives}}]);
         let auth: Option<&dyn Authenticator> = credential.as_deref();
 {{/vendorExtensions.decided.opAuthMethods}}
 {{#pathParams}}
@@ -1297,7 +1297,7 @@ impl {{classname}} {
                 None,
 {{/vendorExtensions.decided.opAuthMethods}}
                 stream_options,
-                {{#hasSseTerminator}}Some("{{{sseTerminator}}}"){{/hasSseTerminator}}{{^hasSseTerminator}}None{{/hasSseTerminator}},
+                {{#decided.clientHasSseTerminator}}Some("{{{sseTerminator}}}"){{/decided.clientHasSseTerminator}}{{^decided.clientHasSseTerminator}}None{{/decided.clientHasSseTerminator}},
                 {{^vendorExtensions.decided.opStreamTyped}}true{{/vendorExtensions.decided.opStreamTyped}}{{#vendorExtensions.decided.opStreamTyped}}false{{/vendorExtensions.decided.opStreamTyped}},
             )
             .await
@@ -1313,7 +1313,7 @@ impl {{classname}} {
             .invoke_api_for_status_union::<{{{.}}}, _>(params, |status, body| match status {
 {{#vendorExtensions.op}}
 {{#successResponses}}
-                {{#isRange}}200..=299{{/isRange}}{{^isRange}}{{statusCode}}{{/isRange}} => Ok(object_serializer::deserialize::<{{{returnType}}}>(body)?
+                {{#decidedRow.rowIsRange}}200..=299{{/decidedRow.rowIsRange}}{{^decidedRow.rowIsRange}}{{statusCode}}{{/decidedRow.rowIsRange}} => Ok(object_serializer::deserialize::<{{{returnType}}}>(body)?
                     .map({{{successUnionType}}}::{{variantName}})),
 {{/successResponses}}
 {{/vendorExtensions.op}}

@@ -112,22 +112,22 @@ end
 defmodule {{moduleName}}.Api.{{classname}} do
   @moduledoc ~S"""
   {{classname}} provides functions for the {{baseName}} API group.
-  {{#tagSummary}}
+  {{#decidedOperations.operationsTagSummary}}
 
   {{#lambda.singleLine}}{{{.}}}{{/lambda.singleLine}}
-  {{/tagSummary}}
-  {{#tagDescription}}
+  {{/decidedOperations.operationsTagSummary}}
+  {{#decidedOperations.operationsTagDescription}}
 
   {{#lambda.singleLine}}{{{.}}}{{/lambda.singleLine}}
-  {{/tagDescription}}
-  {{#tagParent}}
+  {{/decidedOperations.operationsTagDescription}}
+  {{#decidedOperations.operationsTagParent}}
 
   {{#lambda.singleLine}}It belongs to the {{{.}}} API group.{{/lambda.singleLine}}
-  {{/tagParent}}
-  {{#tagExternalDocs}}
+  {{/decidedOperations.operationsTagParent}}
+  {{#decidedOperations.operationsTagExternalDocs}}
 
   See [{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}]({{{url}}})
-  {{/tagExternalDocs}}
+  {{/decidedOperations.operationsTagExternalDocs}}
   """
 
   @behaviour {{moduleName}}.Api.{{classname}}Behaviour
@@ -247,7 +247,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
   gives the error of its status class, such as `{{moduleName}}.Errors.ClientException`.
   {{#vendorExtensions.decided.opErrorResponses}}
 
-    * HTTP {{status}}: `{{moduleName}}.Errors.{{#hasSchema}}{{{schemaClassName}}}{{/hasSchema}}{{^hasSchema}}{{{statusClassName}}}{{/hasSchema}}`{{#hasSchema}}, whose `typed_error_body/1` is a `{{moduleName}}.Models.{{{schemaName}}}`{{/hasSchema}}
+    * HTTP {{status}}: `{{moduleName}}.Errors.{{#decidedRow.rowHasSchema}}{{{schemaClassName}}}{{/decidedRow.rowHasSchema}}{{^decidedRow.rowHasSchema}}{{{statusClassName}}}{{/decidedRow.rowHasSchema}}`{{#decidedRow.rowHasSchema}}, whose `typed_error_body/1` is a `{{moduleName}}.Models.{{{schemaName}}}`{{/decidedRow.rowHasSchema}}
   {{/vendorExtensions.decided.opErrorResponses}}
   {{/vendorExtensions.decided.opHasErrorResponses}}
   {{#externalDocs}}
@@ -351,7 +351,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
     # leaves the call to the client-level authenticator. There is no per-call
     # credential.
 {{#vendorExtensions.decided.opHasAllOfGroup}}
-    auth = {{moduleName}}.Api.BaseApi.requirement_auth(api, [{{#vendorExtensions.decided.opSecurityAlternatives}}[{{#schemeIds}}"{{{schemeId}}}"{{^-last}}, {{/-last}}{{/schemeIds}}]{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSecurityAlternatives}}])
+    auth = {{moduleName}}.Api.BaseApi.requirement_auth(api, [{{#vendorExtensions.decided.opSecurityAlternatives}}[{{#decidedRow.rowSchemeIds}}"{{{schemeId}}}"{{^-last}}, {{/-last}}{{/decidedRow.rowSchemeIds}}]{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSecurityAlternatives}}])
 {{/vendorExtensions.decided.opHasAllOfGroup}}
 {{^vendorExtensions.decided.opHasAllOfGroup}}
     auth = {{moduleName}}.Api.BaseApi.scheme_auth(api, [{{#vendorExtensions.decided.opSecuritySchemeOrder}}"{{{schemeId}}}"{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSecuritySchemeOrder}}])
@@ -682,13 +682,13 @@ defmodule {{moduleName}}.Api.{{classname}} do
       api, :{{httpMethod}}, path, query_params, header_params, request_body,
       [{{#produces}}"{{mediaType}}"{{^-last}}, {{/-last}}{{/produces}}],
       {{#vendorExtensions.decided.opHasMultipleConsumes}}content_type{{/vendorExtensions.decided.opHasMultipleConsumes}}{{^vendorExtensions.decided.opHasMultipleConsumes}}"{{vendorExtensions.op.effectiveConsumes}}"{{/vendorExtensions.decided.opHasMultipleConsumes}},
-      {{#vendorExtensions.op.streamsAny}}nil{{/vendorExtensions.op.streamsAny}}{{^vendorExtensions.op.streamsAny}}{{#vendorExtensions.decided.opHasMultiple2xx}}{"{{{returnType}}}", [{{#vendorExtensions.decided.opSuccessResponses}}{"{{statusCode}}", "{{{returnType}}}"}{{^isLast}}, {{/isLast}}{{/vendorExtensions.decided.opSuccessResponses}}]}{{/vendorExtensions.decided.opHasMultiple2xx}}{{^vendorExtensions.decided.opHasMultiple2xx}}{{#returnType}}"{{{.}}}"{{/returnType}}{{^returnType}}nil{{/returnType}}{{/vendorExtensions.decided.opHasMultiple2xx}}{{/vendorExtensions.op.streamsAny}},
+      {{#vendorExtensions.op.streamsAny}}nil{{/vendorExtensions.op.streamsAny}}{{^vendorExtensions.op.streamsAny}}{{#vendorExtensions.decided.opHasMultiple2xx}}{"{{{returnType}}}", [{{#vendorExtensions.decided.opSuccessResponses}}{"{{statusCode}}", "{{{returnType}}}"}{{^decidedRow.rowIsLast}}, {{/decidedRow.rowIsLast}}{{/vendorExtensions.decided.opSuccessResponses}}]}{{/vendorExtensions.decided.opHasMultiple2xx}}{{^vendorExtensions.decided.opHasMultiple2xx}}{{#returnType}}"{{{.}}}"{{/returnType}}{{^returnType}}nil{{/returnType}}{{/vendorExtensions.decided.opHasMultiple2xx}}{{/vendorExtensions.op.streamsAny}},
       auth,
       Keyword.put(call, :operation, {"{{#lambda.elixirString}}{{#vendorExtensions.decided.opIdAsWritten}}{{{.}}}{{/vendorExtensions.decided.opIdAsWritten}}{{^vendorExtensions.decided.opIdAsWritten}}{{{operationId}}}{{/vendorExtensions.decided.opIdAsWritten}}{{/lambda.elixirString}}", "{{#lambda.elixirString}}{{{path}}}{{/lambda.elixirString}}"}),
       {{#vendorExtensions.decided.opHasErrorSchemaResponses}}
       %{
 {{#vendorExtensions.decided.opErrorSchemaResponses}}
-        "{{{status}}}" => {{moduleName}}.Errors.{{{schemaClassName}}}{{^isLast}},{{/isLast}}
+        "{{{status}}}" => {{moduleName}}.Errors.{{{schemaClassName}}}{{^decidedRow.rowIsLast}},{{/decidedRow.rowIsLast}}
 {{/vendorExtensions.decided.opErrorSchemaResponses}}
       }
       {{/vendorExtensions.decided.opHasErrorSchemaResponses}}
@@ -898,7 +898,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
       fn request_opts -> {{operationId}}_open(api{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, request_opts) end,
       opts,
       decoder: {{#vendorExtensions.decided.opStreamTyped}}fn data -> {{moduleName}}.ObjectSerializer.deserialize(data, "{{{vendorExtensions.op.streamItem}}}") end{{/vendorExtensions.decided.opStreamTyped}}{{^vendorExtensions.decided.opStreamTyped}}nil{{/vendorExtensions.decided.opStreamTyped}},
-      terminator: {{#hasSseTerminator}}"{{{sseTerminator}}}"{{/hasSseTerminator}}{{^hasSseTerminator}}nil{{/hasSseTerminator}},
+      terminator: {{#decided.clientHasSseTerminator}}"{{{sseTerminator}}}"{{/decided.clientHasSseTerminator}}{{^decided.clientHasSseTerminator}}nil{{/decided.clientHasSseTerminator}},
       has_body: {{#vendorExtensions.decided.opBodyParameter}}true{{/vendorExtensions.decided.opBodyParameter}}{{^vendorExtensions.decided.opBodyParameter}}{{#hasFormParams}}true{{/hasFormParams}}{{^hasFormParams}}false{{/hasFormParams}}{{/vendorExtensions.decided.opBodyParameter}},
       single_use_body: {{#vendorExtensions.decided.opBodyParameter}}{{moduleName}}.BodySource.single_use?({{paramName}}){{/vendorExtensions.decided.opBodyParameter}}{{^vendorExtensions.decided.opBodyParameter}}false{{/vendorExtensions.decided.opBodyParameter}},
       api_client: api.api_client

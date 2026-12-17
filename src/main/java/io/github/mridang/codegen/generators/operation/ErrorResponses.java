@@ -284,6 +284,7 @@ public final class ErrorResponses {
         row.put("statusClassName", statusNamer.apply(stem));
         row.put("schemaName", d.modelName);
         row.put("schemaClassName", d.modelName == null ? null : CodeNames.schemaErrorClassName(d.modelName, suffix));
+        io.github.mridang.codegen.generators.files.DecidedViews.row(row);
         row.put("hasSchema", d.modelName != null);
         row.put("isDefault", "default".equals(d.status));
         row.put("isRange", d.status.endsWith("XX"));

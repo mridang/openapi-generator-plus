@@ -1073,6 +1073,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             objs.put("exampleOperationGroup", exampleGroup);
         }
         objs.put("decided", DecidedClient.of(objs));
+        objs.put("decidedClient", DecidedClient.of(objs));
         DecidedViews.schemes(objs);
         return super.postProcessSupportingFileData(objs);
     }
@@ -1236,6 +1237,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         detectSecuritySchemes(openAPI);
         final List<Map<String, Object>> sharedClientSchemes = securityRequirements.schemeCredentials(openAPI);
         additionalProperties.put("decided", DecidedClient.of(additionalProperties));
+        additionalProperties.put("decidedClient", DecidedClient.of(additionalProperties));
         additionalProperties.put("clientSchemes", sharedClientSchemes);
         additionalProperties.put("hasClientSchemes", !sharedClientSchemes.isEmpty());
         final List<Map<String, Object>> sharedSchemeDescriptions = securityRequirements.schemeDescriptions(openAPI);
@@ -7565,6 +7567,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     public OperationsMap postProcessOperationsWithModels(
             OperationsMap objs, List<ModelMap> allModels) {
         objs = super.postProcessOperationsWithModels(objs, allModels);
+        DecidedViews.file(objs);
         applyWireLiteralsToOperations(objs);
         copyMediaVariantFields();
         paginationDetector.capture(allModels);
@@ -8757,6 +8760,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             context.putIfAbsent(entry.getKey(), entry.getValue());
         }
         DecidedViews.schemes(context);
+        DecidedViews.file(context);
         final String templatePath = embeddedTemplateDir + "/" + templateName;
         try (InputStream is =
                         getClass().getClassLoader().getResourceAsStream(templatePath);

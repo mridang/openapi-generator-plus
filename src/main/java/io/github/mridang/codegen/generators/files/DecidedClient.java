@@ -289,6 +289,114 @@ public final class DecidedClient {
     return data.get("hasInfoBlock");
   }
 
+  /** The decided value of {@code licenseIsSpdx}. */
+  @Nullable
+  public Object clientLicenseIsSpdx() {
+    return data.get("licenseIsSpdx");
+  }
+
+  /** The decided value of {@code hasAuthors}. */
+  @Nullable
+  public Object clientHasAuthors() {
+    return data.get("hasAuthors");
+  }
+
+  /** The decided value of {@code authorList}. */
+  @Nullable
+  public Object clientAuthorList() {
+    return data.get("authorList");
+  }
+
+  /** The decided value of {@code appSummary}. */
+  @Nullable
+  public Object clientAppSummary() {
+    return data.get("appSummary");
+  }
+
+  /** The decided value of {@code appDescriptionProse}. */
+  @Nullable
+  public Object clientAppDescriptionProse() {
+    return data.get("appDescriptionProse");
+  }
+
+  /** The decided value of {@code authorsList}. */
+  @Nullable
+  public Object clientAuthorsList() {
+    return data.get("authorsList");
+  }
+
+  /** The decided value of {@code authors}. */
+  @Nullable
+  public Object clientAuthors() {
+    return data.get("authors");
+  }
+
+  /** The decided value of {@code oauth2MetadataUrlSchemes}. */
+  @Nullable
+  public Object clientOauth2MetadataUrlSchemes() {
+    return data.get("oauth2MetadataUrlSchemes");
+  }
+
+  /** The decided value of {@code hasEventStreamOperation}. */
+  @Nullable
+  public Object clientHasEventStreamOperation() {
+    return data.get("hasEventStreamOperation");
+  }
+
+  /** The decided value of {@code hasBodySourceOperation}. */
+  @Nullable
+  public Object clientHasBodySourceOperation() {
+    return data.get("hasBodySourceOperation");
+  }
+
+  /** The decided value of {@code perSchemeAuthModules}. */
+  @Nullable
+  public Object clientPerSchemeAuthModules() {
+    return data.get("perSchemeAuthModules");
+  }
+
+  /** The decided value of {@code perSchemeOAuthModules}. */
+  @Nullable
+  public Object clientPerSchemeOAuthModules() {
+    return data.get("perSchemeOAuthModules");
+  }
+
+  /** The decided value of {@code homepageUrlLiteral}. */
+  @Nullable
+  public Object clientHomepageUrlLiteral() {
+    return data.get("homepageUrlLiteral");
+  }
+
+  /** The decided value of {@code repositoryUrlLiteral}. */
+  @Nullable
+  public Object clientRepositoryUrlLiteral() {
+    return data.get("repositoryUrlLiteral");
+  }
+
+  /** The decided value of {@code hasPackageLinks}. */
+  @Nullable
+  public Object clientHasPackageLinks() {
+    return data.get("hasPackageLinks");
+  }
+
+  /** The decided value of {@code hasSseTerminator}. */
+  @Nullable
+  public Object clientHasSseTerminator() {
+    return data.get("hasSseTerminator");
+  }
+
+  /** The decided value of {@code petGroup}. */
+  @Nullable
+  public Object clientPetGroup() {
+    return data.get("petGroup");
+  }
+
+  /** The decided value of {@code hasPagedOperation}. */
+  @Nullable
+  public Object clientHasPagedOperation() {
+    return data.get("hasPagedOperation");
+  }
+
   /** Whether any validated model checks a pattern. */
   public boolean clientChecksPattern() {
     return checksAny("pattern");

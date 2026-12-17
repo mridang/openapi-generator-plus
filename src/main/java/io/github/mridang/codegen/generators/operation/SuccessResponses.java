@@ -60,6 +60,7 @@ public final class SuccessResponses {
             row.put("statusCode", status);
             row.put("returnType", type);
             row.put("member", member);
+            io.github.mridang.codegen.generators.files.DecidedViews.row(row);
             row.put("isRange", status.endsWith("XX"));
             row.put("variantIndex", new ArrayList<>(codesByType.keySet()).indexOf(type));
             rows.add(row);

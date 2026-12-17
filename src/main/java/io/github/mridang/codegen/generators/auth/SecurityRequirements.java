@@ -5,6 +5,7 @@ import io.github.mridang.codegen.generators.model.SpecProse;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.security.SecurityScheme;
+import io.github.mridang.codegen.generators.files.DecidedViews;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -71,6 +72,7 @@ public final class SecurityRequirements {
             }
             if (!schemes.isEmpty()) {
                 final Map<String, Object> alternative = new LinkedHashMap<>();
+                DecidedViews.row(alternative);
                 alternative.put("schemes", schemes);
                 alternative.put("schemeIds", schemes);
                 alternative.put("isAnd", schemes.size() > 1);

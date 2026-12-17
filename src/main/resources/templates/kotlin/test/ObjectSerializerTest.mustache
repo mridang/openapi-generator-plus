@@ -4,9 +4,9 @@
 
 package {{invokerPackage}}
 
-{{#roundTripModels}}
+{{#decided.clientRoundTripModels}}
 import {{modelPackage}}.{{classname}} as RoundTrip{{classname}}
-{{/roundTripModels}}
+{{/decided.clientRoundTripModels}}
 import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
@@ -4691,13 +4691,13 @@ class ObjectSerializerTest {
     fun everyModelRoundTripsRandomSchemaValidValuesThroughJson() {
         val roundTrip = RoundTrip()
         val models: List<Pair<String, (String) -> Any?>> = listOf(
-{{#roundTripModels}}
+{{#decided.clientRoundTripModels}}
             "{{classname}}" to { json: String ->
                 serializer.deserialize<
                     RoundTrip{{classname}},
                 >(json)
             },
-{{/roundTripModels}}
+{{/decided.clientRoundTripModels}}
         )
         for ((name, decode) in models) {
             val random = RandomSource.seeded(ROUND_TRIP_SEED)
@@ -4733,9 +4733,9 @@ private const val ROUND_TRIP_SEED = 20261129L
 private const val ROUND_TRIP_CASES = 5
 
 private val ROUND_TRIP_SCHEMAS = listOf(
-{{#roundTripSchemaChunks}}
+{{#decided.clientRoundTripSchemaChunks}}
     "{{{chunk}}}",
-{{/roundTripSchemaChunks}}
+{{/decided.clientRoundTripSchemaChunks}}
 )
 
 /** Draws a JSON value for a round-trip schema from the faker. */

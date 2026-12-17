@@ -190,6 +190,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
             }
             final Map<String, Object> alternative = new HashMap<>();
             alternative.put("schemes", schemes);
+            io.github.mridang.codegen.generators.files.DecidedViews.row(alternative);
             alternatives.add(alternative);
         }
         return alternatives;

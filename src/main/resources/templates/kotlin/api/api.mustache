@@ -6,36 +6,36 @@ package {{package}}
 import {{invokerPackage}}.ApiClient
 import {{invokerPackage}}.errors.ApiException
 import {{invokerPackage}}.ApiResult
-{{#hasBodySource}}
+{{#decidedFile.fileHasBodySource}}
 import {{invokerPackage}}.BodySource
-{{/hasBodySource}}
-{{#hasBinaryStream}}
+{{/decidedFile.fileHasBodySource}}
+{{#decidedFile.fileHasBinaryStream}}
 import {{invokerPackage}}.ByteStream
-{{/hasBinaryStream}}
-{{#hasJsonLinesStream}}
+{{/decidedFile.fileHasBinaryStream}}
+{{#decidedFile.fileHasJsonLinesStream}}
 import {{invokerPackage}}.JsonLinesStream
-{{/hasJsonLinesStream}}
-{{#hasPagedOps}}
+{{/decidedFile.fileHasJsonLinesStream}}
+{{#decidedFile.fileHasPagedOps}}
 import {{invokerPackage}}.Paginator
-{{/hasPagedOps}}
-{{#hasSseStream}}
+{{/decidedFile.fileHasPagedOps}}
+{{#decidedFile.fileHasSseStream}}
 import {{invokerPackage}}.SseStream
-{{/hasSseStream}}
-{{#hasEventStream}}
+{{/decidedFile.fileHasSseStream}}
+{{#decidedFile.fileHasEventStream}}
 import {{invokerPackage}}.StreamOptions
-{{/hasEventStream}}
+{{/decidedFile.fileHasEventStream}}
 import {{invokerPackage}}.Configuration
 import {{invokerPackage}}.ObjectSerializer
 import {{invokerPackage}}.ValueSerializer
 import {{invokerPackage}}.auth.Authenticator
-{{#hasAnySecurityNoneOp}}
+{{#decidedFile.fileHasAnySecurityNoneOp}}
 import {{invokerPackage}}.auth.NoAuth
-{{/hasAnySecurityNoneOp}}
+{{/decidedFile.fileHasAnySecurityNoneOp}}
 {{#imports}}import {{import}}
 {{/imports}}
-{{#optionsImports}}
+{{#decidedFile.fileOptionsImports}}
 import {{package}}.options.{{optionsClassName}}
-{{/optionsImports}}
+{{/decidedFile.fileOptionsImports}}
 {{#operations}}
 {{#operation}}
 {{#vendorExtensions.op.successVariants}}
@@ -47,18 +47,18 @@ import {{package}}.options.{{optionsClassName}}
 {{#operations}}
 /**
  * {{classname}} provides methods for the {{baseName}} API group.
-{{#tagSummary}}
+{{#decidedOperations.operationsTagSummary}}
  * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/tagSummary}}
-{{#tagDescription}}
+{{/decidedOperations.operationsTagSummary}}
+{{#decidedOperations.operationsTagDescription}}
  * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/tagDescription}}
-{{#tagParent}}
+{{/decidedOperations.operationsTagDescription}}
+{{#decidedOperations.operationsTagParent}}
  * It belongs to the {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} API group.
-{{/tagParent}}
-{{#tagExternalDocs}}
+{{/decidedOperations.operationsTagParent}}
+{{#decidedOperations.operationsTagExternalDocs}}
  * @see <a href="{{{url}}}">{{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}</a>
-{{/tagExternalDocs}}
+{{/decidedOperations.operationsTagExternalDocs}}
  */
 class {{classname}} : BaseApi, {{classname}}Interface {
 {{#decidedOperations.operationsServerTypes}}
@@ -175,7 +175,7 @@ class {{classname}} : BaseApi, {{classname}}Interface {
                 {{#hasFormParams}}formBody{{/hasFormParams}}{{^hasFormParams}}{{#vendorExtensions.decidedCall.callBody}}{{paramName}}{{/vendorExtensions.decidedCall.callBody}}{{^vendorExtensions.decidedCall.callBody}}null{{/vendorExtensions.decidedCall.callBody}}{{/hasFormParams}},
                 arrayOf({{#produces}}"{{{mediaType}}}"{{^-last}}, {{/-last}}{{/produces}}),
                 {{#vendorExtensions.decidedCall.callSelectsContentType}}effectiveRequestContentType{{/vendorExtensions.decidedCall.callSelectsContentType}}{{^vendorExtensions.decidedCall.callSelectsContentType}}"{{vendorExtensions.op.effectiveConsumes}}"{{/vendorExtensions.decidedCall.callSelectsContentType}},
-                {{#vendorExtensions.decidedCall.callNamesSchemes}}{{#vendorExtensions.decidedCall.callCombinesSchemes}}requirementAuthenticator({{#vendorExtensions.decidedCall.callSecurityAlternatives}}arrayOf({{#schemeIds}}"{{#lambda.kotlinString}}{{{schemeId}}}{{/lambda.kotlinString}}"{{^-last}}, {{/-last}}{{/schemeIds}}){{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSecurityAlternatives}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{^vendorExtensions.decidedCall.callCombinesSchemes}}schemeAuthenticator({{#vendorExtensions.decidedCall.callSchemeOrder}}"{{#lambda.kotlinString}}{{{schemeId}}}{{/lambda.kotlinString}}"{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSchemeOrder}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{/vendorExtensions.decidedCall.callNamesSchemes}}{{^vendorExtensions.decidedCall.callNamesSchemes}}{{#vendorExtensions.decidedCall.callAnonymous}}NoAuth{{/vendorExtensions.decidedCall.callAnonymous}}{{^vendorExtensions.decidedCall.callAnonymous}}null{{/vendorExtensions.decidedCall.callAnonymous}}{{/vendorExtensions.decidedCall.callNamesSchemes}},
+                {{#vendorExtensions.decidedCall.callNamesSchemes}}{{#vendorExtensions.decidedCall.callCombinesSchemes}}requirementAuthenticator({{#vendorExtensions.decidedCall.callSecurityAlternatives}}arrayOf({{#decidedRow.rowSchemeIds}}"{{#lambda.kotlinString}}{{{schemeId}}}{{/lambda.kotlinString}}"{{^-last}}, {{/-last}}{{/decidedRow.rowSchemeIds}}){{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSecurityAlternatives}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{^vendorExtensions.decidedCall.callCombinesSchemes}}schemeAuthenticator({{#vendorExtensions.decidedCall.callSchemeOrder}}"{{#lambda.kotlinString}}{{{schemeId}}}{{/lambda.kotlinString}}"{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSchemeOrder}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{/vendorExtensions.decidedCall.callNamesSchemes}}{{^vendorExtensions.decidedCall.callNamesSchemes}}{{#vendorExtensions.decidedCall.callAnonymous}}NoAuth{{/vendorExtensions.decidedCall.callAnonymous}}{{^vendorExtensions.decidedCall.callAnonymous}}null{{/vendorExtensions.decidedCall.callAnonymous}}{{/vendorExtensions.decidedCall.callNamesSchemes}},
                 callTimeout = callTimeout,
                 callHeaders = callHeaders,
                 callMaxRetries = callMaxRetries,
@@ -185,7 +185,7 @@ class {{classname}} : BaseApi, {{classname}}Interface {
 {{#vendorExtensions.decidedCall.callErrorSchemaResponses}}
                     "{{{status}}}" to {{{invokerPackage}}}.errors.ErrorFactory { method, requestPath, status, headers, body ->
                         {{{invokerPackage}}}.errors.{{{schemaClassName}}}.fromErrorResponse(method, requestPath, status, headers, body)
-                    }{{^isLast}},{{/isLast}}
+                    }{{^decidedRow.rowIsLast}},{{/decidedRow.rowIsLast}}
 {{/vendorExtensions.decidedCall.callErrorSchemaResponses}}
                 ),
 {{/vendorExtensions.decidedCall.callTypedErrors}}
@@ -193,7 +193,7 @@ class {{classname}} : BaseApi, {{classname}}Interface {
                 urlTemplate = "{{#lambda.kotlinChunked}}{{#lambda.kotlinString}}{{{path}}}{{/lambda.kotlinString}}{{/lambda.kotlinChunked}}",
                 decoder = {{#vendorExtensions.decidedCall.callStreamTyped}}{ objectSerializer.deserialize<{{{vendorExtensions.op.streamItem}}}>(it) }{{/vendorExtensions.decidedCall.callStreamTyped}}{{^vendorExtensions.decidedCall.callStreamTyped}}null{{/vendorExtensions.decidedCall.callStreamTyped}},
 {{#vendorExtensions.decidedCall.callStreamsSse}}
-                terminator = {{#hasSseTerminator}}"{{{sseTerminator}}}"{{/hasSseTerminator}}{{^hasSseTerminator}}null{{/hasSseTerminator}},
+                terminator = {{#decided.clientHasSseTerminator}}"{{{sseTerminator}}}"{{/decided.clientHasSseTerminator}}{{^decided.clientHasSseTerminator}}null{{/decided.clientHasSseTerminator}},
 {{/vendorExtensions.decidedCall.callStreamsSse}}
 {{^vendorExtensions.decidedCall.callStreamsSse}}
 {{#vendorExtensions.decidedCall.callStreamRecordSeparated}}
@@ -317,7 +317,7 @@ class {{classname}} : BaseApi, {{classname}}Interface {
                 {{#hasFormParams}}formBody{{/hasFormParams}}{{^hasFormParams}}{{#vendorExtensions.decidedCall.callBody}}{{paramName}}{{/vendorExtensions.decidedCall.callBody}}{{^vendorExtensions.decidedCall.callBody}}null{{/vendorExtensions.decidedCall.callBody}}{{/hasFormParams}},
                 arrayOf({{#produces}}"{{{mediaType}}}"{{^-last}}, {{/-last}}{{/produces}}),
                 {{#vendorExtensions.decidedCall.callSelectsContentType}}effectiveRequestContentType{{/vendorExtensions.decidedCall.callSelectsContentType}}{{^vendorExtensions.decidedCall.callSelectsContentType}}"{{vendorExtensions.op.effectiveConsumes}}"{{/vendorExtensions.decidedCall.callSelectsContentType}},
-                {{#vendorExtensions.decidedCall.callNamesSchemes}}{{#vendorExtensions.decidedCall.callCombinesSchemes}}requirementAuthenticator({{#vendorExtensions.decidedCall.callSecurityAlternatives}}arrayOf({{#schemeIds}}"{{#lambda.kotlinString}}{{{schemeId}}}{{/lambda.kotlinString}}"{{^-last}}, {{/-last}}{{/schemeIds}}){{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSecurityAlternatives}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{^vendorExtensions.decidedCall.callCombinesSchemes}}schemeAuthenticator({{#vendorExtensions.decidedCall.callSchemeOrder}}"{{#lambda.kotlinString}}{{{schemeId}}}{{/lambda.kotlinString}}"{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSchemeOrder}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{/vendorExtensions.decidedCall.callNamesSchemes}}{{^vendorExtensions.decidedCall.callNamesSchemes}}{{#vendorExtensions.decidedCall.callAnonymous}}NoAuth{{/vendorExtensions.decidedCall.callAnonymous}}{{^vendorExtensions.decidedCall.callAnonymous}}null{{/vendorExtensions.decidedCall.callAnonymous}}{{/vendorExtensions.decidedCall.callNamesSchemes}},
+                {{#vendorExtensions.decidedCall.callNamesSchemes}}{{#vendorExtensions.decidedCall.callCombinesSchemes}}requirementAuthenticator({{#vendorExtensions.decidedCall.callSecurityAlternatives}}arrayOf({{#decidedRow.rowSchemeIds}}"{{#lambda.kotlinString}}{{{schemeId}}}{{/lambda.kotlinString}}"{{^-last}}, {{/-last}}{{/decidedRow.rowSchemeIds}}){{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSecurityAlternatives}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{^vendorExtensions.decidedCall.callCombinesSchemes}}schemeAuthenticator({{#vendorExtensions.decidedCall.callSchemeOrder}}"{{#lambda.kotlinString}}{{{schemeId}}}{{/lambda.kotlinString}}"{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSchemeOrder}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{/vendorExtensions.decidedCall.callNamesSchemes}}{{^vendorExtensions.decidedCall.callNamesSchemes}}{{#vendorExtensions.decidedCall.callAnonymous}}NoAuth{{/vendorExtensions.decidedCall.callAnonymous}}{{^vendorExtensions.decidedCall.callAnonymous}}null{{/vendorExtensions.decidedCall.callAnonymous}}{{/vendorExtensions.decidedCall.callNamesSchemes}},
 {{^vendorExtensions.decidedCall.callStreamsBinary}}
                 "{{classname}}.{{operationId}}",
 {{/vendorExtensions.decidedCall.callStreamsBinary}}
@@ -330,7 +330,7 @@ class {{classname}} : BaseApi, {{classname}}Interface {
                 decodeSuccess = { status, text ->
                     when {
 {{#vendorExtensions.decidedCall.callSuccessResponses}}
-                        {{#isRange}}status in 200..299{{/isRange}}{{^isRange}}status == {{statusCode}}{{/isRange}} ->
+                        {{#decidedRow.rowIsRange}}status in 200..299{{/decidedRow.rowIsRange}}{{^decidedRow.rowIsRange}}status == {{statusCode}}{{/decidedRow.rowIsRange}} ->
                             {{{vendorExtensions.op.successUnionType}}}(objectSerializer.deserialize<{{{returnType}}}>(text))
 {{/vendorExtensions.decidedCall.callSuccessResponses}}
                         else -> objectSerializer.deserialize<{{{vendorExtensions.op.successUnionType}}}>(text)
@@ -340,7 +340,7 @@ class {{classname}} : BaseApi, {{classname}}Interface {
 {{#vendorExtensions.decidedCall.callErrorSchemaResponses}}
                     "{{{status}}}" to {{{invokerPackage}}}.errors.ErrorFactory { method, requestPath, status, headers, body ->
                         {{{invokerPackage}}}.errors.{{{schemaClassName}}}.fromErrorResponse(method, requestPath, status, headers, body)
-                    }{{^isLast}},{{/isLast}}
+                    }{{^decidedRow.rowIsLast}},{{/decidedRow.rowIsLast}}
 {{/vendorExtensions.decidedCall.callErrorSchemaResponses}}
                 ){{/vendorExtensions.decidedCall.callTypedErrors}})
     }
