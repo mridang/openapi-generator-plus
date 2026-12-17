@@ -559,50 +559,59 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                 continue;
             }
             for (final Map<String, Object> check : (List<Map<String, Object>>) checks) {
-                check.put("phpCondition", constraintCondition(check, decimal));
+                markConstraintCondition(check, decimal);
                 check.put("phpMessage", PhpModelDescriptor.DESCRIPTOR.escapeString(
                         Objects.toString(check.get("message"), "")));
             }
         }
     }
 
-    private static String constraintCondition(final Map<String, Object> check, final boolean decimal) {
+    /**
+     * The name of the form in which a check is printed, and the value that form holds. The template has
+     * the text of each form.
+     */
+    private static void markConstraintCondition(final Map<String, Object> check, final boolean decimal) {
         final String limit = Objects.toString(check.get("limit"), "");
-        switch (Objects.toString(check.get("keyword"), "")) {
-            case "minLength":
-                return "mb_strlen($property, 'UTF-8') < " + limit;
-            case "maxLength":
-                return "mb_strlen($property, 'UTF-8') > " + limit;
-            case "pattern":
-                return "!self::matches($property, '" + PhpModelDescriptor.DESCRIPTOR.escapeString(
-                        Objects.toString(check.get("patternText"), "")) + "')";
+        final String keyword = Objects.toString(check.get("keyword"), "");
+        final String form;
+        switch (keyword) {
             case "minimum":
-                return bound(decimal, "isLessThan", "<", limit);
             case "maximum":
-                return bound(decimal, "isGreaterThan", ">", limit);
             case "exclusiveMinimum":
-                return bound(decimal, "isLessThanOrEqualTo", "<=", limit);
             case "exclusiveMaximum":
-                return bound(decimal, "isGreaterThanOrEqualTo", ">=", limit);
-            case "multipleOf":
-                return "!self::isMultipleOf($property, " + limit + ")";
+                form = decimal ? "decimal" + Character.toUpperCase(keyword.charAt(0)) + keyword.substring(1) : keyword;
+                break;
             case "minItems":
             case "minProperties":
-                return "count($property) < " + limit;
+                form = "minCount";
+                break;
             case "maxItems":
             case "maxProperties":
-                return "count($property) > " + limit;
+                form = "maxCount";
+                break;
+            case "minLength":
+            case "maxLength":
+            case "pattern":
+            case "multipleOf":
+                form = keyword;
+                break;
             default:
-                throw new IllegalArgumentException("No condition for the constraint " + check.get("keyword"));
+                throw new IllegalArgumentException("No condition for the constraint " + keyword);
         }
+        final String value = "pattern".equals(keyword)
+                ? PhpModelDescriptor.DESCRIPTOR.escapeString(Objects.toString(check.get("patternText"), ""))
+                : limit;
+        final Map<String, Object> forms = new HashMap<>();
+        for (final String name : CONSTRAINT_FORMS) {
+            forms.put(name, OptionalBlock.of(name.equals(form) ? value : null));
+        }
+        check.put("phpCondition", forms);
     }
 
-    private static String bound(final boolean decimal, final String method, final String operator,
-            final String limit) {
-        return decimal
-                ? "$property->" + method + "(\\Brick\\Math\\BigDecimal::of('" + limit + "'))"
-                : "$property " + operator + " " + limit;
-    }
+    private static final List<String> CONSTRAINT_FORMS = List.of(
+            "minLength", "maxLength", "pattern", "multipleOf", "minCount", "maxCount",
+            "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum",
+            "decimalMinimum", "decimalMaximum", "decimalExclusiveMinimum", "decimalExclusiveMaximum");
 
     /**
      * Wraps a pattern in the {@code /} delimiters of PCRE with the {@code u} modifier, escaping

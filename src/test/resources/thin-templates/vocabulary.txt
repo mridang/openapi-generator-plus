@@ -436,3 +436,17 @@ collection phpDocs.sseOperations
 collection phpDocs.sseSignature
 collection vendorExtensions.phpView.scopedRows
 collection vendorExtensions.phpView.unscopedRows
+collection phpCondition.decimalExclusiveMaximum
+collection phpCondition.decimalExclusiveMinimum
+collection phpCondition.decimalMaximum
+collection phpCondition.decimalMinimum
+collection phpCondition.exclusiveMaximum
+collection phpCondition.exclusiveMinimum
+collection phpCondition.maxCount
+collection phpCondition.maxLength
+collection phpCondition.maximum
+collection phpCondition.minCount
+collection phpCondition.minLength
+collection phpCondition.minimum
+collection phpCondition.multipleOf
+collection phpCondition.pattern

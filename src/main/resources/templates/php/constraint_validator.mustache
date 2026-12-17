@@ -127,7 +127,7 @@ final class ConstraintValidator
 {{/phpNullables}}
             $path = self::join($prefix, '{{{vendorExtensions.wireLiteral}}}');
 {{#checks}}
-            if ({{{phpCondition}}}) {
+            if ({{#phpCondition.minLength}}mb_strlen($property, 'UTF-8') < {{{.}}}{{/phpCondition.minLength}}{{#phpCondition.maxLength}}mb_strlen($property, 'UTF-8') > {{{.}}}{{/phpCondition.maxLength}}{{#phpCondition.pattern}}!self::matches($property, '{{{.}}}'){{/phpCondition.pattern}}{{#phpCondition.multipleOf}}!self::isMultipleOf($property, {{{.}}}){{/phpCondition.multipleOf}}{{#phpCondition.minCount}}count($property) < {{{.}}}{{/phpCondition.minCount}}{{#phpCondition.maxCount}}count($property) > {{{.}}}{{/phpCondition.maxCount}}{{#phpCondition.minimum}}$property < {{{.}}}{{/phpCondition.minimum}}{{#phpCondition.decimalMinimum}}$property->isLessThan(\Brick\Math\BigDecimal::of('{{{.}}}')){{/phpCondition.decimalMinimum}}{{#phpCondition.maximum}}$property > {{{.}}}{{/phpCondition.maximum}}{{#phpCondition.decimalMaximum}}$property->isGreaterThan(\Brick\Math\BigDecimal::of('{{{.}}}')){{/phpCondition.decimalMaximum}}{{#phpCondition.exclusiveMinimum}}$property <= {{{.}}}{{/phpCondition.exclusiveMinimum}}{{#phpCondition.decimalExclusiveMinimum}}$property->isLessThanOrEqualTo(\Brick\Math\BigDecimal::of('{{{.}}}')){{/phpCondition.decimalExclusiveMinimum}}{{#phpCondition.exclusiveMaximum}}$property >= {{{.}}}{{/phpCondition.exclusiveMaximum}}{{#phpCondition.decimalExclusiveMaximum}}$property->isGreaterThanOrEqualTo(\Brick\Math\BigDecimal::of('{{{.}}}')){{/phpCondition.decimalExclusiveMaximum}}) {
                 self::refuse($path, '{{{phpMessage}}}');
             }
 {{/checks}}

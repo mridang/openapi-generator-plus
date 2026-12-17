@@ -412,42 +412,41 @@ class BetterPHPCodegenTest {
         assertEquals("it\\'s short", check.get("phpMessage"));
     }
 
-    private static String condition(boolean decimal, Map<String, Object> entries) {
+    private static Map<String, Object> condition(boolean decimal, Map<String, Object> entries) {
         Map<String, Object> check = new HashMap<>(entries);
         org.openapitools.codegen.CodegenModel model = new org.openapitools.codegen.CodegenModel();
         model.vendorExtensions.put("constraintProps",
                 List.of(new HashMap<>(Map.of("decimalNumber", decimal, "checks", List.of(check)))));
         BetterPHPCodegen.printConstraintConditions(model);
-        return String.valueOf(check.get("phpCondition"));
+        Map<String, Object> chosen = new HashMap<>();
+        ((Map<?, ?>) java.util.Objects.requireNonNull(check.get("phpCondition"))).forEach((form, rows) -> {
+            if (!((List<?>) rows).isEmpty()) {
+                chosen.put(String.valueOf(form), ((List<?>) rows).get(0));
+            }
+        });
+        return chosen;
     }
 
     @Test
     void eachConstraintKeywordHasItsCondition() {
-        assertEquals("mb_strlen($property, 'UTF-8') < 2", condition(false, Map.of("keyword", "minLength", "limit", 2)));
-        assertEquals("mb_strlen($property, 'UTF-8') > 2", condition(false, Map.of("keyword", "maxLength", "limit", 2)));
-        assertEquals("!self::matches($property, '/a\\'b/u')",
+        for (String keyword : List.of("minLength", "maxLength", "minimum", "maximum", "exclusiveMinimum",
+                "exclusiveMaximum", "multipleOf")) {
+            assertEquals(Map.of(keyword, "2"), condition(false, Map.of("keyword", keyword, "limit", 2)));
+        }
+        assertEquals(Map.of("minCount", "2"), condition(false, Map.of("keyword", "minItems", "limit", 2)));
+        assertEquals(Map.of("maxCount", "2"), condition(false, Map.of("keyword", "maxItems", "limit", 2)));
+        assertEquals(Map.of("minCount", "2"), condition(false, Map.of("keyword", "minProperties", "limit", 2)));
+        assertEquals(Map.of("maxCount", "2"), condition(false, Map.of("keyword", "maxProperties", "limit", 2)));
+        assertEquals(Map.of("pattern", "/a\\'b/u"),
                 condition(false, Map.of("keyword", "pattern", "patternText", "/a'b/u")));
-        assertEquals("$property < 2", condition(false, Map.of("keyword", "minimum", "limit", 2)));
-        assertEquals("$property > 2", condition(false, Map.of("keyword", "maximum", "limit", 2)));
-        assertEquals("$property <= 2", condition(false, Map.of("keyword", "exclusiveMinimum", "limit", 2)));
-        assertEquals("$property >= 2", condition(false, Map.of("keyword", "exclusiveMaximum", "limit", 2)));
-        assertEquals("!self::isMultipleOf($property, 2)", condition(false, Map.of("keyword", "multipleOf", "limit", 2)));
-        assertEquals("count($property) < 2", condition(false, Map.of("keyword", "minItems", "limit", 2)));
-        assertEquals("count($property) > 2", condition(false, Map.of("keyword", "maxItems", "limit", 2)));
-        assertEquals("count($property) < 2", condition(false, Map.of("keyword", "minProperties", "limit", 2)));
-        assertEquals("count($property) > 2", condition(false, Map.of("keyword", "maxProperties", "limit", 2)));
     }
 
     @Test
     void theBoundsOfADecimalPropertyAreComparedAsDecimals() {
-        assertEquals("$property->isLessThan(\\Brick\\Math\\BigDecimal::of('1.5'))",
-                condition(true, Map.of("keyword", "minimum", "limit", "1.5")));
-        assertEquals("$property->isGreaterThan(\\Brick\\Math\\BigDecimal::of('1.5'))",
-                condition(true, Map.of("keyword", "maximum", "limit", "1.5")));
-        assertEquals("$property->isLessThanOrEqualTo(\\Brick\\Math\\BigDecimal::of('1.5'))",
-                condition(true, Map.of("keyword", "exclusiveMinimum", "limit", "1.5")));
-        assertEquals("$property->isGreaterThanOrEqualTo(\\Brick\\Math\\BigDecimal::of('1.5'))",
-                condition(true, Map.of("keyword", "exclusiveMaximum", "limit", "1.5")));
+        for (String keyword : List.of("minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum")) {
+            assertEquals(Map.of("decimal" + Character.toUpperCase(keyword.charAt(0)) + keyword.substring(1), "1.5"),
+                    condition(true, Map.of("keyword", keyword, "limit", "1.5")));
+        }
     }
 
     @Test
