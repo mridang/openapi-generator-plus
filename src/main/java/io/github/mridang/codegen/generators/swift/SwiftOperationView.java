@@ -405,7 +405,7 @@ public final class SwiftOperationView {
         }
         return List.of(Map.of(
                 "url", Objects.toString(operation.externalDocs.getUrl(), ""),
-                "description", line.apply(Objects.toString(operation.externalDocs.getDescription(), ""))));
+                "prose", line.apply(Objects.toString(operation.externalDocs.getDescription(), ""))));
     }
 
     /** One item when the signature has arguments to document. */
@@ -457,7 +457,7 @@ public final class SwiftOperationView {
                 examples.add(Map.of(
                         "paramName", p.paramName,
                         "summary", line.apply(Objects.toString(example.get("summary"), "")),
-                        "description", line.apply(Objects.toString(example.get("description"), "")),
+                        "prose", line.apply(Objects.toString(example.get("description"), "")),
                         "value", Objects.toString(example.get("value"), "")));
             }
         }

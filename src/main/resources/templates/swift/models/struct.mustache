@@ -8,7 +8,7 @@
 @available(*, deprecated, message: "This schema is deprecated.")
 {{/deprecations}}
 {{#externalDocs}}
-/// See {{{url}}} {{{description}}}
+/// See {{{url}}} {{{prose}}}
 {{/externalDocs}}
 {{#nestedEnums}}
 /// Typed enum for {{classname}}.{{declaringField}}.
@@ -54,7 +54,7 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 {{/examples}}
 {{#pluralExamples}}
     /// ## {{{summary}}}
-    /// {{{description}}}
+    /// {{{prose}}}
     /// ```json
     /// {{{value}}}
     /// ```

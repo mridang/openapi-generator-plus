@@ -62,7 +62,7 @@ public struct {{serverTypeName}}{{variantName}}: {{serverTypeName}} {
 /// It belongs to the {{{.}}} API group.
 {{/operations.swiftApi.tagParents}}
 {{#operations.swiftApi.tagExternalDocs}}
-/// See {{{url}}} {{{description}}}
+/// See {{{url}}} {{{prose}}}
 {{/operations.swiftApi.tagExternalDocs}}
 public final class {{operations.classname}}: BaseApi, {{operations.classname}}Protocol, @unchecked Sendable {
     /// Creates a new `{{operations.classname}}`.
@@ -89,7 +89,7 @@ public final class {{operations.classname}}: BaseApi, {{operations.classname}}Pr
     /// {{{.}}}
 {{/vendorExtensions.swiftView.responseSummaries}}
 {{#vendorExtensions.swiftView.externalDocs}}
-    /// See {{{url}}} {{{description}}}
+    /// See {{{url}}} {{{prose}}}
 {{/vendorExtensions.swiftView.externalDocs}}
 {{#vendorExtensions.swiftView.parameterHeadings}}
     ///
@@ -116,7 +116,7 @@ public final class {{operations.classname}}: BaseApi, {{operations.classname}}Pr
 {{#vendorExtensions.swiftView.namedExamples}}
     ///
     /// ### `{{paramName}}` — {{{summary}}}
-    /// {{{description}}}
+    /// {{{prose}}}
     /// ```json
     /// {{{value}}}
     /// ```

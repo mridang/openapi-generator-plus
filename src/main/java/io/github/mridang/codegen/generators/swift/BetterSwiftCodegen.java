@@ -230,85 +230,11 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
             for (final CodegenOperation op : (List<CodegenOperation>) operations.get("operation")) {
                 decideEmptyTextGuards(op, "String");
                 markTupleResponses(op);
-                OperationText.decide(op);
                 op.vendorExtensions.put("swiftView", new SwiftOperationView(
                         op, text -> docText().line(text), additionalProperties));
             }
         }
         return result;
-    }
-
-    /**
-     * The texts of one operation that depend on how it was decided, under the {@code swift*} keys
-     * the API, README and SKILLS templates print.
-     */
-    static final class OperationText {
-        private OperationText() {}
-
-        @SuppressWarnings("unchecked")
-        static void decide(CodegenOperation op) {
-            final Map<String, Object> ext = op.vendorExtensions;
-            final Object decorator = ext.get("op");
-            final Map<String, Object> d =
-                    decorator instanceof Map ? (Map<String, Object>) decorator : Map.of();
-            ext.put("swiftDeprecation", op.isDeprecated
-                    ? "    @available(*, deprecated, message: \"This operation is deprecated.\")\n"
-                    : "");
-            final boolean selects = truthy(d.get("hasMultipleConsumes"));
-            ext.put("swiftContentTypeParameter", selects ? ", requestContentType: String?" : "");
-            ext.put("swiftContentTypeParameterWithDefault", selects ? ", requestContentType: String? = nil" : "");
-            ext.put("swiftContentTypeArgument", selects ? ", requestContentType: requestContentType" : "");
-            ext.put("swiftContentTypeNil", selects ? ", requestContentType: nil" : "");
-
-            final Object required = d.get("signatureArgsRequired");
-            final List<Map<String, Object>> arguments =
-                    required instanceof List ? (List<Map<String, Object>>) required : List.of();
-            ext.put("swiftRequiredParameters", arguments.stream()
-                    .map(a -> a.get("paramName") + ": " + Objects.toString(a.get("dataType"), ""))
-                    .collect(Collectors.joining(", ")));
-            ext.put("swiftRequiredParametersTrailing", arguments.stream()
-                    .map(a -> ", " + a.get("paramName") + ": " + Objects.toString(a.get("dataType"), ""))
-                    .collect(Collectors.joining()));
-            ext.put("swiftRequiredArguments", arguments.stream()
-                    .map(a -> a.get("paramName") + ": " + a.get("paramName"))
-                    .collect(Collectors.joining(", ")));
-
-            final boolean optionsRequired = truthy(d.get("optionsParamRequired"));
-            ext.put("swiftOptionsMember", optionsRequired ? "options." : "options?.");
-            ext.put("swiftOptionsOrEmpty", optionsRequired
-                    ? "options"
-                    : "options ?? " + Objects.toString(d.get("optionsClassName"), "") + "()");
-
-            final Object pagination = d.get("pagination");
-            final boolean urlPaged =
-                    pagination instanceof Map && truthy(((Map<?, ?>) pagination).get("isUrlPaged"));
-
-
-            final boolean hasServers = op.servers != null && !op.servers.isEmpty();
-            ext.put("swiftLinkItems",
-                    pagination instanceof Map && truthy(((Map<?, ?>) pagination).get("itemsFromBody"))
-                            ? "{ $0 }"
-                            : "{ $0." + (pagination instanceof Map
-                                    ? Objects.toString(((Map<?, ?>) pagination).get("itemsPropertyName"), "")
-                                    : "") + " }");
-            ext.put("swiftStreamDecoder", streamDecoder(
-                    truthy(d.get("streamTyped")), Objects.toString(d.get("streamItem"), ""), truthy(d.get("streamsTuple"))));
-        }
-
-        static String streamDecoder(boolean typed, String item, boolean tuple) {
-            if (!typed) {
-                return "{ (text: String) -> String in text }";
-            }
-            return "{ try BaseApi.decodeStreamItem($0, as: " + item + (tuple ? "TupleBox" : "") + ".self)"
-                    + (tuple ? ".value" : "") + " }";
-        }
-
-        private static boolean truthy(@Nullable Object value) {
-            return value != null
-                    && !Boolean.FALSE.equals(value)
-                    && !"".equals(value)
-                    && !(value instanceof List && ((List<?>) value).isEmpty());
-        }
     }
 
     @Override

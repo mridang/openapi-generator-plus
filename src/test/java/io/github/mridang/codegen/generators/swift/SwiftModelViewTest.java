@@ -34,7 +34,7 @@ class SwiftModelViewTest {
         assertEquals(List.of(), view.externalDocs());
         model.externalDocumentation =
                 new io.swagger.v3.oas.models.ExternalDocumentation().url("u").description("d");
-        assertEquals(List.of(Map.of("url", "u", "description", "[d]")), view.externalDocs());
+        assertEquals(List.of(Map.of("url", "u", "prose", "[d]")), view.externalDocs());
     }
 
     @Test

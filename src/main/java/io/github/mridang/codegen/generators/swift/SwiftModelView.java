@@ -102,7 +102,7 @@ public final class SwiftModelView {
         }
         return List.of(Map.of(
                 "url", Objects.toString(model.externalDocumentation.getUrl(), ""),
-                "description", line.apply(DocText.Unescape.DOUBLE_QUOTED.apply(
+                "prose", line.apply(DocText.Unescape.DOUBLE_QUOTED.apply(
                         Objects.toString(model.externalDocumentation.getDescription(), "")))));
     }
 
@@ -150,7 +150,7 @@ public final class SwiftModelView {
                 final Map<?, ?> example = (Map<?, ?>) entry;
                 examples.add(Map.of(
                         "summary", line.apply(Objects.toString(example.get("summary"), "")),
-                        "description", line.apply(Objects.toString(example.get("description"), "")),
+                        "prose", line.apply(Objects.toString(example.get("description"), "")),
                         "value", Objects.toString(example.get("value"), "")));
             }
         }
@@ -290,7 +290,7 @@ public final class SwiftModelView {
             cases.add(Map.of("value", mapping.value(), "typeName", mapping.typeName()));
         }
         return List.of(Map.of(
-                "discriminator", Objects.toString(d.discriminator(), ""),
+                "discriminatorName", Objects.toString(d.discriminator(), ""),
                 "discriminatorMapping", cases,
                 "defaults", OptionalBlock.of(defaulted ? fallback : null),
                 "undefaulted", when(!defaulted)));

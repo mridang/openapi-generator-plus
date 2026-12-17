@@ -53,7 +53,7 @@ public final class SwiftApiFile {
         final Map<?, ?> values = (Map<?, ?>) docs;
         return List.of(Map.of(
                 "url", Objects.toString(values.get("url"), ""),
-                "description", line.apply(Objects.toString(values.get("description"), ""))));
+                "prose", line.apply(Objects.toString(values.get("description"), ""))));
     }
 
     /** The per-operation server types of the file. */

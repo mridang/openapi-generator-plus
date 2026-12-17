@@ -30,7 +30,7 @@ class SwiftApiFileTest {
         assertEquals(List.of("[s]"), file.tagSummaries());
         assertEquals(List.of("[d]"), file.tagDescriptions());
         assertEquals(List.of("[p]"), file.tagParents());
-        assertEquals(List.of(Map.of("url", "u", "description", "[e]")), file.tagExternalDocs());
+        assertEquals(List.of(Map.of("url", "u", "prose", "[e]")), file.tagExternalDocs());
     }
 
     @Test

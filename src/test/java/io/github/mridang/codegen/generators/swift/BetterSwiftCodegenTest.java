@@ -387,30 +387,6 @@ class BetterSwiftCodegenTest {
                 .slotText();
     }
 
-    @Test
-    @DisplayName("an operation carries the texts its signatures and request are printed with")
-    void operationTexts() {
-        final org.openapitools.codegen.CodegenOperation op = new org.openapitools.codegen.CodegenOperation();
-        op.operationId = "getThing";
-        op.isDeprecated = true;
-        op.vendorExtensions.put("op", Map.of(
-                "hasMultipleConsumes", true,
-                "optionsClassName", "GetThingOptions",
-                "pagination", Map.of("isUrlPaged", true),
-                "signatureArgsRequired", List.of(
-                        Map.of("paramName", "id", "dataType", "String"),
-                        Map.of("paramName", "size", "dataType", "Int"))));
-        BetterSwiftCodegen.OperationText.decide(op);
-        final Map<String, Object> ext = op.vendorExtensions;
-        assertEquals("    @available(*, deprecated, message: \"This operation is deprecated.\")\n",
-                ext.get("swiftDeprecation"));
-        assertEquals(", requestContentType: String? = nil", ext.get("swiftContentTypeParameterWithDefault"));
-        assertEquals("id: String, size: Int", ext.get("swiftRequiredParameters"));
-        assertEquals(", id: String, size: Int", ext.get("swiftRequiredParametersTrailing"));
-        assertEquals("id: id, size: size", ext.get("swiftRequiredArguments"));
-        assertEquals("options?.", ext.get("swiftOptionsMember"));
-        assertEquals("options ?? GetThingOptions()", ext.get("swiftOptionsOrEmpty"));
-    }
 
     @Test
     @DisplayName("a property is written by whether it may be absent or null")
