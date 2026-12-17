@@ -94,7 +94,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                     printStreamReturn(op, moduleName, decidedOperation(op).stream());
                     spellParameterValues(op);
                     final Map<String, String> text = new HashMap<>(operationText(op, decidedOperation(op)));
-                    text.putAll(functionText(op, moduleName));
+                    text.putAll(functionText(op, moduleName, additionalProperties));
                     text.put("bodyGuard", op.bodyParam == null ? ""
                             : requiredGuard(op.bodyParam, op.operationId, classNameOf(op)));
                     op.vendorExtensions.put("elixirText", text);
@@ -133,9 +133,11 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
      *
      * @param op the operation, with its decided view and decorators
      * @param moduleName the root module of the SDK
+     * @param options the generator's properties, which hold the SSE terminator
      * @return the texts by name
      */
-    static Map<String, String> functionText(CodegenOperation op, String moduleName) {
+    static Map<String, String> functionText(
+            CodegenOperation op, String moduleName, Map<String, Object> options) {
         final Object ops = op.vendorExtensions.get("op");
         final Map<?, ?> decorators = ops instanceof Map ? (Map<?, ?>) ops : Map.of();
         final Object decided = op.vendorExtensions.get("decided");
@@ -192,8 +194,8 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         text.put("sseDecoder", typed ? "fn data -> " + deserialize + "data, \"" + item + "\") end" : "nil");
         text.put("lineDecoder", typed ? "fn line -> " + deserialize + "line, \"" + item + "\") end" : "nil");
         text.put("recordSeparated", isSet(view.opStreamRecordSeparated()) ? ",\n      record_separated: true" : "");
-        text.put("sseTerminator", isSet(op.vendorExtensions.get("hasSseTerminator"))
-                ? "\"" + op.vendorExtensions.get("sseTerminator") + "\"" : "nil");
+        text.put("sseTerminator", isSet(options.get("hasSseTerminator"))
+                ? "\"" + options.get("sseTerminator") + "\"" : "nil");
         final boolean sse = isSet(view.opStreamsSse());
         text.put("sseSettingsDoc", sse ? ", `:max_reconnects`, `:reconnect_delay`, `:last_event_id`" : "");
         text.put("sseKeys", sse ? ", :max_reconnects, :reconnect_delay, :last_event_id" : "");

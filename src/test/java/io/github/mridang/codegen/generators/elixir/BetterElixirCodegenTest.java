@@ -514,6 +514,21 @@ class BetterElixirCodegenTest {
         }).get("line")).isEqualTo("    request_body = request_body ++ [{\"q\", Sdk.ValueSerializer.serialize_styled(\"q\", options.id, :query, \"String.t()\", nil, \"form\", false)}]");
     }
 
+    @org.junit.jupiter.api.Test
+    void aPathValueWithReservedCharactersKeepsThemInOpenApi32() {
+        final CodegenParameter param = new CodegenParameter();
+        param.paramName = "id";
+        param.dataType = "String.t()";
+        param.style = "simple";
+        param.isPathParam = true;
+        param.vendorExtensions.put("wireLiteral", "q");
+        param.vendorExtensions.put("allowReserved", true);
+        param.vendorExtensions.put("decided",
+                io.github.mridang.codegen.generators.operation.DecidedParameter.of(param, "String.t()", "Id", true));
+        assertThat(BetterElixirCodegen.parameterText(param, "Sdk").get("value"))
+                .endsWith(" |> to_string() |> Sdk.ValueSerializer.allow_reserved_in_path()");
+    }
+
     private static Map<String, String> textOf(java.util.function.Consumer<CodegenParameter> setup) {
         final CodegenParameter param = new CodegenParameter();
         param.paramName = "id";
@@ -571,11 +586,24 @@ class BetterElixirCodegenTest {
                 .containsEntry("errorModules", "%{\n        \"400\" => Sdk.Errors.Bad\n      }");
     }
 
+    @org.junit.jupiter.api.Test
+    void theSseTerminatorComesFromTheGeneratorOptions() {
+        final org.openapitools.codegen.CodegenOperation op = new org.openapitools.codegen.CodegenOperation();
+        op.vendorExtensions.put("decided",
+                new io.github.mridang.codegen.generators.operation.DecidedOperationView(op, key -> null));
+        assertThat(BetterElixirCodegen.functionText(op, "Sdk", Map.of()))
+                .containsEntry("sseTerminator", "nil");
+        assertThat(BetterElixirCodegen.functionText(
+                        op, "Sdk", Map.of("hasSseTerminator", true, "sseTerminator", "[DONE]")))
+                .containsEntry("sseTerminator", "\"[DONE]\"");
+    }
+
     private static Map<String, String> functionTextOf(
             org.openapitools.codegen.CodegenOperation op, Map<String, Object> decided) {
+        final Map<String, Object> options = Map.of();
         op.vendorExtensions.put("decided",
                 new io.github.mridang.codegen.generators.operation.DecidedOperationView(op, decided::get));
-        return BetterElixirCodegen.functionText(op, "Sdk");
+        return BetterElixirCodegen.functionText(op, "Sdk", options);
     }
 
     @org.junit.jupiter.api.Test
