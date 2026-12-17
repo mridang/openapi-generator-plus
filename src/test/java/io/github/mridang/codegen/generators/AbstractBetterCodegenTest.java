@@ -4261,6 +4261,23 @@ class AbstractBetterCodegenTest {
         assertNull(codegen.discriminatorDefaultFor(type, "\"other\""));
     }
 
+    @DisplayName("a Swift discriminator default on an inline enum names the enum of the owning model")
+    void aSwiftDiscriminatorDefaultOnAnInlineEnumIsQualifiedByItsOwner() {
+        final CodegenProperty type = new CodegenProperty();
+        type.isEnum = true;
+        type.enumName = "ActionTypeEnum";
+        type.datatypeWithEnum = "ActionTypeEnum";
+        type.allowableValues = new HashMap<>();
+        type.allowableValues.put("enumVars", List.of(Map.of("name", "script", "value", "\"script\"")));
+        final CodegenModel child = new CodegenModel();
+        child.classname = "ScriptAction";
+        final BetterSwiftCodegen codegen = new BetterSwiftCodegen();
+        assertEquals("ScriptActionActionTypeEnum.script",
+                codegen.discriminatorDefaultFor(child, type, "\"script\""));
+        assertNull(codegen.discriminatorDefaultFor(child, type, "\"other\""));
+    }
+
+    @Test
     @DisplayName("a language with a model descriptor escapes a reserved word with the descriptor's rule")
     void aDescriptorLanguageEscapesAReservedWordWithTheDescriptorRule() {
         assertEquals("class_", new BetterPythonCodegen().escapeReservedWord("class"));
