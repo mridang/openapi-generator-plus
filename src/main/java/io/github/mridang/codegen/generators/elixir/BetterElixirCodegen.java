@@ -909,28 +909,26 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
 
 
     /**
-     * Registers the {@code elixirTypespec} Mustache lambda. The shared codegen
-     * emits a model/operation data type as a bare module ALIAS in typespec
-     * position (e.g. {@code Category}, {@code [Tag]}, {@code Order}). A bare
-     * alias is not a valid type — Elixir's compiler and Dialyzer flag it as an
-     * undefined/unknown type. This lambda rewrites any bare model alias into the
+     * The shared codegen emits a model/operation data type as a bare module ALIAS
+     * (e.g. {@code Category}, {@code [Tag]}, {@code Order}). A bare alias is not a
+     * valid type in typespec position — Elixir's compiler and Dialyzer flag it as an
+     * undefined/unknown type. The signature spelling rewrites any bare model alias into the
      * fully-qualified struct type {@code <ModuleName>.Models.<Name>.t()},
      * recursing through list wrappers ({@code [Tag]} becomes
      * {@code [<ModuleName>.Models.Tag.t()]}). Stdlib/primitive descriptors
      * (anything already carrying {@code (}, a {@code %{...}} map, {@code nil},
      * or {@code term()}) pass through unchanged so {@code integer()},
      * {@code String.t()}, {@code DateTime.t()}, {@code MapSet.t(...)},
-     * {@code %{String.t() => any()}} and the like are left intact. The lambda is
-     * the single source of truth for typespec rendering shared by
-     * {@code models/model.mustache} and {@code api/api.mustache}.
+     * {@code %{String.t() => any()}} and the like are left intact.
      */
+    @Override
+    protected String signatureTypeSpelling(String type) {
+        return toModuleTypespec(type, moduleName);
+    }
+
     @Override
     protected ImmutableMap.Builder<String, Mustache.Lambda> addMustacheLambdas() {
         return super.addMustacheLambdas()
-                .put(
-                        "elixirTypespec",
-                        (fragment, writer) ->
-                                writer.write(toModuleTypespec(fragment.execute(), moduleName)))
                 .put(
                         "elixirSnake",
                         (fragment, writer) ->

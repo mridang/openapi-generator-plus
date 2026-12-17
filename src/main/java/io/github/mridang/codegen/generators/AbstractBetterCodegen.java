@@ -6285,8 +6285,20 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // innermost scope only, so without this mirror the op-level decorator
         // is invisible to parameter-scoped template blocks.
         propagateOpDecoratorToParams(op, d);
-        op.vendorExtensions.put("decided", new DecidedOperationView(op, d::get));
+        op.vendorExtensions.put("decided", new DecidedOperationView(op, d::get)
+                .withSignatureType(this::signatureTypeSpelling));
         op.vendorExtensions.put("decidedCall", DecidedCall.of(op, d));
+    }
+
+    /**
+     * How the language spells a printed type where it annotates a signature. Most languages annotate
+     * with the printed type itself.
+     *
+     * @param type the printed type
+     * @return the annotation
+     */
+    protected String signatureTypeSpelling(String type) {
+        return type;
     }
 
     /**
@@ -6895,7 +6907,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /** A decided argument under the keys the templates read it by. */
-    private static Map<String, Object> signatureArg(DecidedOperation.Argument argument) {
+    private Map<String, Object> signatureArg(DecidedOperation.Argument argument) {
         final String kind = argument.role().key();
         final TypeRef type = argument.type();
         final Map<String, Object> m = new HashMap<>();
@@ -6904,7 +6916,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         m.put("isBody", "body".equals(kind));
         m.put("isOptions", "options".equals(kind));
         m.put("isServer", "server".equals(kind));
-        m.put("decidedSlot", new DecidedArgumentSlot(kind));
+        m.put("decidedSlot", new DecidedArgumentSlot(kind).withSignatureType(m, this::signatureTypeSpelling));
         m.put("paramName", argument.name());
         m.put("dataType", type == null ? null : type.text());
         m.put("nullable", argument.optional());

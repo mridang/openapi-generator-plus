@@ -345,7 +345,6 @@ dart/union_variant_values.mustache	section:bytes	1
 dart/union_variant_values.mustache	section:list	1
 dart/union_variant_values.mustache	section:map	2
 elixir/api/api.mustache	lambda:elixirHeredoc	18
-elixir/api/api.mustache	lambda:elixirTypespec	28
 elixir/api/api.mustache	section:enumValues	2
 elixir/api/api.mustache	section:hasCookieParams	1
 elixir/api/api.mustache	section:hasEnumValues	2
@@ -355,7 +354,6 @@ elixir/api/api.mustache	section:hasSseTerminator	2
 elixir/api/api.mustache	section:hasVariables	5
 elixir/api/api.mustache	section:isExplode	1
 elixir/api/api.mustache	section:isLast	2
-elixir/api/api.mustache	section:isUuid	14
 elixir/api/api.mustache	section:returnType	2
 elixir/api/api.mustache	section:schemeIds	1
 elixir/api/api.mustache	section:serverTypeDefs	1

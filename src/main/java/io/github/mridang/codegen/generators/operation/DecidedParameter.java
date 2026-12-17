@@ -328,6 +328,21 @@ public final class DecidedParameter {
         return decorator("optionsNullable");
     }
 
+    /** Whether the value is written through the base64 encoder: it is binary, or its items are. */
+    public boolean valueWireBase64() {
+        return valueBase64() || valueBase64Items();
+    }
+
+    /** Whether the value is written through the UUID encoder: it is a UUID, or its items are. */
+    public boolean valueWireUuid() {
+        return !valueWireBase64() && (parameter.isUuid || (parameter.items != null && parameter.items.isUuid));
+    }
+
+    /** Whether the value is written as it is. */
+    public boolean valueWirePlain() {
+        return !valueWireBase64() && !valueWireUuid();
+    }
+
     @Nullable
     private Object decorator(String key) {
         final Object decorators = parameter.vendorExtensions.get("param");

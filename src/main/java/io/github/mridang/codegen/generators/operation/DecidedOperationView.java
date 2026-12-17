@@ -2,6 +2,7 @@ package io.github.mridang.codegen.generators.operation;
 
 import java.util.Map;
 import java.util.function.Function;
+import java.util.function.UnaryOperator;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenOperation;
 
@@ -18,6 +19,7 @@ public final class DecidedOperationView {
 
     private final CodegenOperation operation;
     private final Function<String, Object> decided;
+    private UnaryOperator<String> signatureType = UnaryOperator.identity();
 
     /**
      * Creates the view.
@@ -39,6 +41,22 @@ public final class DecidedOperationView {
     @Nullable
     public String opReturns() {
         return operation.returnType;
+    }
+
+    /** The return type as the language spells it in a signature annotation, empty when there is none. */
+    public String opReturnSignatureType() {
+        return operation.returnType == null ? "" : signatureType.apply(operation.returnType);
+    }
+
+    /**
+     * Gives the view the language's spelling of a type in a signature annotation.
+     *
+     * @param spelling the spelling of a printed type
+     * @return this view
+     */
+    public DecidedOperationView withSignatureType(UnaryOperator<String> spelling) {
+        this.signatureType = spelling;
+        return this;
     }
 
     /** The request body parameter, or null when the operation takes none. */
