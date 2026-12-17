@@ -2,18 +2,18 @@
 namespace {{apiPackage}};
 
 use {{invokerPackage}}\ApiResult;
-{{#hasBinaryStream}}
+{{#phpFile.byteStreamImports}}
 use {{invokerPackage}}\ByteStream;
-{{/hasBinaryStream}}
-{{#hasPagedOperation}}
+{{/phpFile.byteStreamImports}}
+{{#phpFile.paginatorImports}}
 use {{invokerPackage}}\Paginator;
-{{/hasPagedOperation}}
-{{#hasSseStream}}
+{{/phpFile.paginatorImports}}
+{{#phpFile.sseStreamImports}}
 use {{invokerPackage}}\SseStream;
-{{/hasSseStream}}
-{{#hasStreamMethod}}
+{{/phpFile.sseStreamImports}}
+{{#phpFile.streamOptionsImports}}
 use {{invokerPackage}}\StreamOptions;
-{{/hasStreamMethod}}
+{{/phpFile.streamOptionsImports}}
 {{#optionsImports}}
 use {{invokerPackage}}\Api\Options\{{optionsClassName}};
 {{/optionsImports}}
@@ -21,7 +21,7 @@ use {{invokerPackage}}\Api\Options\{{optionsClassName}};
 use {{invokerPackage}}\Models\{{.}};
 {{/enumParamImports}}
 
-{{#operations}}
+{{#phpFile.groups}}
 /**
  * Contract of {@see {{classname}}}: every operation of the {{baseName}} API group and its
  * `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
@@ -31,64 +31,52 @@ interface {{classname}}Interface
 {
 {{#operation}}
     /**
-     * {{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}
-{{#notes}}
-     * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/notes}}
-{{#vendorExtensions.decidedCall.callScopeSummary}}
-     * {{{vendorExtensions.op.scopesNote}}}
-{{/vendorExtensions.decidedCall.callScopeSummary}}
-{{#vendorExtensions.decidedCall.callResponseSummaries}}
-     * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/vendorExtensions.decidedCall.callResponseSummaries}}
+{{>api/operation_doc_summary}}
 {{>api/operation_doc_examples}}
-{{{vendorExtensions.phpInterfaceMethodDoc}}}     * @throws \{{invokerPackage}}\Errors\ApiException
-{{>api/operation_doc_throws}}
-{{#vendorExtensions.decidedCall.callDeprecated}}
-     * @deprecated This operation is deprecated.
-{{/vendorExtensions.decidedCall.callDeprecated}}
-{{#externalDocs}}
-     * @see {{#lambda.docComment}}{{{url}}}{{/lambda.docComment}} {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
-{{/externalDocs}}
-     */
-{{#vendorExtensions.decidedCall.callReturns}}
-    public function {{#vendorExtensions.decidedCall.callStreamOnly}}{{vendorExtensions.op.streamMethodName}}{{/vendorExtensions.decidedCall.callStreamOnly}}{{^vendorExtensions.decidedCall.callStreamOnly}}{{operationId}}{{/vendorExtensions.decidedCall.callStreamOnly}}({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{{phpParameter}}}{{/vendorExtensions.decidedCall.callSignature}}{{{vendorExtensions.phpContentTypeParameter}}}{{#vendorExtensions.decidedCall.callStreamOnly}}, ?StreamOptions $streamOptions = null{{/vendorExtensions.decidedCall.callStreamOnly}}){{#vendorExtensions.phpNativeReturnType}}: {{{vendorExtensions.phpNativeReturnType}}}{{/vendorExtensions.phpNativeReturnType}};
-{{/vendorExtensions.decidedCall.callReturns}}
-{{^vendorExtensions.decidedCall.callReturns}}
-    public function {{operationId}}({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{{phpParameter}}}{{/vendorExtensions.decidedCall.callSignature}}{{{vendorExtensions.phpContentTypeParameter}}}): void;
-{{/vendorExtensions.decidedCall.callReturns}}
-
-{{#returnType}}
-{{^vendorExtensions.decidedCall.callStreamOnly}}
-    /**
-{{{vendorExtensions.phpInterfaceWithHttpInfoDoc}}}     * @return ApiResult<{{{vendorExtensions.phpDocReturnType}}}>
+{{#vendorExtensions.phpView.interfaceMethodTags}}
+{{>api/operation_doc_param}}
+{{/vendorExtensions.phpView.interfaceMethodTags}}
+{{>api/operation_doc_info_tail}}
+{{>api/operation_doc_method_tail}}
      * @throws \{{invokerPackage}}\Errors\ApiException
 {{>api/operation_doc_throws}}
-{{#vendorExtensions.decidedCall.callDeprecated}}
-     * @deprecated This operation is deprecated.
-{{/vendorExtensions.decidedCall.callDeprecated}}
+{{>api/operation_doc_deprecated}}
+{{>api/operation_doc_see}}
      */
-    public function {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{{phpParameter}}}{{/vendorExtensions.decidedCall.callSignature}}{{{vendorExtensions.phpContentTypeParameter}}}): ApiResult;
-{{/vendorExtensions.decidedCall.callStreamOnly}}
-{{#vendorExtensions.decidedCall.callPaged}}
+{{#vendorExtensions.phpView.returningMethods}}
+    public function {{{vendorExtensions.phpView.methodName}}}({{{vendorExtensions.phpView.parameters}}}{{>api/content_type_parameter}}{{#vendorExtensions.phpView.streamParameters}}, ?StreamOptions $streamOptions = null{{/vendorExtensions.phpView.streamParameters}}){{#vendorExtensions.phpView.nativeReturns}}: {{{.}}}{{/vendorExtensions.phpView.nativeReturns}};
+{{/vendorExtensions.phpView.returningMethods}}
+{{#vendorExtensions.phpView.voidMethods}}
+    public function {{operationId}}({{{vendorExtensions.phpView.parameters}}}{{>api/content_type_parameter}}): void;
+{{/vendorExtensions.phpView.voidMethods}}
+
+{{#vendorExtensions.phpView.resultMethods}}
+    /**
+{{>api/operation_interface_info_doc}}
+     * @return ApiResult<{{{vendorExtensions.phpDocReturnType}}}>
+     * @throws \{{invokerPackage}}\Errors\ApiException
+{{>api/operation_doc_throws}}
+{{>api/operation_doc_deprecated}}
+     */
+    public function {{operationId}}WithHttpInfo({{{vendorExtensions.phpView.parameters}}}{{>api/content_type_parameter}}): ApiResult;
+{{/vendorExtensions.phpView.resultMethods}}
+{{#vendorExtensions.phpView.paged}}
 
 {{>api/operation_pages_interface}}
-{{/vendorExtensions.decidedCall.callPaged}}
-{{/returnType}}
-{{^returnType}}
+{{/vendorExtensions.phpView.paged}}
+{{#vendorExtensions.phpView.voidMethods}}
     /**
-{{{vendorExtensions.phpInterfaceWithHttpInfoDoc}}}     * @return ApiResult<null>
+{{>api/operation_interface_info_doc}}
+     * @return ApiResult<null>
      * @throws \{{invokerPackage}}\Errors\ApiException
 {{>api/operation_doc_throws}}
-{{#vendorExtensions.decidedCall.callDeprecated}}
-     * @deprecated This operation is deprecated.
-{{/vendorExtensions.decidedCall.callDeprecated}}
+{{>api/operation_doc_deprecated}}
      */
-    public function {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{{phpParameter}}}{{/vendorExtensions.decidedCall.callSignature}}{{{vendorExtensions.phpContentTypeParameter}}}): ApiResult;
-{{/returnType}}
-{{^-last}}
+    public function {{operationId}}WithHttpInfo({{{vendorExtensions.phpView.parameters}}}{{>api/content_type_parameter}}): ApiResult;
+{{/vendorExtensions.phpView.voidMethods}}
+{{#vendorExtensions.phpView.separators}}
 
-{{/-last}}
+{{/vendorExtensions.phpView.separators}}
 {{/operation}}
 }
-{{/operations}}
+{{/phpFile.groups}}

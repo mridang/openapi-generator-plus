@@ -89,7 +89,6 @@ class BetterPHPCodegenTest {
         assertEquals("int $id", arg.get("phpPageParameter"));
         assertEquals("$id", arg.get("phpForwardCursor"));
         assertEquals("$id", arg.get("phpForwardUrl"));
-        assertEquals("", arg.get("phpPageOptionsLine"));
     }
 
     @Test
@@ -99,7 +98,6 @@ class BetterPHPCodegenTest {
         assertEquals("?ListOptions $options = null", arg.get("phpParameter"));
         assertEquals("?ListOptions $options", arg.get("phpParameterNoDefault"));
         assertEquals("?ListOptions $options = null", arg.get("phpPagedParameter"));
-        assertEquals("        $pageOptions = $options ?? new ListOptions();\n", arg.get("phpPageOptionsLine"));
         assertEquals("$pageOptions->withPageCursor($pageCursor)", arg.get("phpForwardCursor"));
         assertEquals("$pageOptions->withPageCursor($pageOffset)", arg.get("phpForwardOffset"));
         assertEquals("$pageOptions->withPageCursor($pageNumber)", arg.get("phpForwardNumber"));
@@ -112,7 +110,6 @@ class BetterPHPCodegenTest {
                 Map.of("isOptions", true, "nullable", false, "dataType", "ListOptions", "paramName", "options"));
         assertEquals("ListOptions $options", arg.get("phpParameter"));
         assertEquals("?ListOptions $options", arg.get("phpPageParameter"));
-        assertEquals("        $pageOptions = $options;\n", arg.get("phpPageOptionsLine"));
     }
 
     @Test
@@ -121,38 +118,6 @@ class BetterPHPCodegenTest {
                 Map.of("isServer", true, "nullable", true, "dataType", "PetServer", "paramName", "server"));
         assertEquals("?PetServer $server = null", arg.get("phpParameter"));
         assertEquals("", arg.get("phpParameterNoDefault"));
-    }
-
-    @Test
-    void theContentTypeTextIsWrittenOnlyWhenTheCallerChooses() {
-        CodegenOperation chooses = new CodegenOperation();
-        chooses.vendorExtensions.put("op", Map.of("hasMultipleConsumes", true));
-        BetterPHPCodegen.printCallText(chooses);
-        assertEquals(", ?string $requestContentType = null",
-                chooses.vendorExtensions.get("phpContentTypeParameter"));
-        assertEquals(", $requestContentType", chooses.vendorExtensions.get("phpContentTypeForward"));
-        assertEquals("$requestContentType ?? ", chooses.vendorExtensions.get("phpContentTypeFallback"));
-        CodegenOperation fixed = new CodegenOperation();
-        BetterPHPCodegen.printCallText(fixed);
-        assertEquals("", fixed.vendorExtensions.get("phpContentTypeParameter"));
-        assertEquals("", fixed.vendorExtensions.get("phpContentTypeFallback"));
-    }
-
-    @Test
-    void optionsAreReadNullSafelyUnlessTheyMustBePassed() {
-        CodegenOperation required = new CodegenOperation();
-        required.vendorExtensions.put("op", Map.of("hasOptionsParam", true, "optionsParamRequired", true));
-        BetterPHPCodegen.printCallText(required);
-        assertEquals("->", required.vendorExtensions.get("phpOptionsArrow"));
-        assertEquals("", required.vendorExtensions.get("phpOptionsDocNull"));
-        CodegenOperation optional = new CodegenOperation();
-        optional.vendorExtensions.put("op", Map.of("hasOptionsParam", true));
-        BetterPHPCodegen.printCallText(optional);
-        assertEquals("?->", optional.vendorExtensions.get("phpOptionsArrow"));
-        assertEquals("|null", optional.vendorExtensions.get("phpOptionsDocNull"));
-        CodegenOperation none = new CodegenOperation();
-        BetterPHPCodegen.printCallText(none);
-        assertEquals("?->", none.vendorExtensions.get("phpOptionsArrow"));
     }
 
     private static CodegenParameter printedParameter(CodegenParameter p, Map<String, Object> decorators) {
@@ -229,66 +194,6 @@ class BetterPHPCodegenTest {
         assertEquals(" (deprecated)", p.vendorExtensions.get("phpDeprecatedSuffix"));
     }
 
-    private static CodegenOperation documented(Map<String, Object> decorators) {
-        CodegenOperation op = new CodegenOperation();
-        op.vendorExtensions.put("op", decorators);
-        CodegenParameter id = new CodegenParameter();
-        id.paramName = "id";
-        id.description = "The id";
-        id.isDeprecated = true;
-        id.vendorExtensions.put("docType", "int");
-        id.vendorExtensions.put("phpDocType", "int");
-        id.vendorExtensions.put("pluralExamples", List.of(Map.of("value", "7", "summary", "seven")));
-        op.pathParams.add(id);
-        op.bodyParam = new CodegenParameter();
-        op.bodyParam.paramName = "items";
-        op.bodyParam.isArray = true;
-        op.bodyParam.vendorExtensions.put("docType", "Item[]");
-        op.bodyParam.vendorExtensions.put("phpDocType", "\\Ds\\Vector<Item>");
-        BetterPHPCodegen.printMethodDocs(op,
-                new io.github.mridang.codegen.generators.model.DocText(PhpModelDescriptor.DESCRIPTOR));
-        return op;
-    }
-
-    @Test
-    void theMethodDocumentsDeprecationAndExamplesAndTheHttpInfoVariantDoesNot() {
-        CodegenOperation op = documented(Map.of());
-        assertEquals("     * @param int $id The id (deprecated)\n     * @example 7 seven\n"
-                + "     * @param Item[]|null $items\n", op.vendorExtensions.get("phpMethodDoc"));
-        assertEquals("     * @param int $id The id\n     * @param Item[]|null $items\n",
-                op.vendorExtensions.get("phpWithHttpInfoDoc"));
-    }
-
-    @Test
-    void theInterfaceDocumentsAnUndescribedBodyOnlyWhenItNeedsATag() {
-        assertEquals("     * @param int $id The id\n",
-                documented(Map.of()).vendorExtensions.get("phpInterfaceWithHttpInfoDoc"));
-    }
-
-    @Test
-    void theOptionsTagSaysWhetherTheOptionsMustBePassed() {
-        assertEquals("     * @param O $options Options for query, header, form, and cookie parameters\n",
-                documented(Map.of("optionsClassName", "O", "hasOptionsParam", true, "optionsParamRequired", true))
-                        .vendorExtensions.get("phpOptionsDoc"));
-        assertEquals("     * @param O|null $options Options carrying the per-call timeout, headers and retry count\n",
-                documented(Map.of("optionsClassName", "O", "optionsMinted", true))
-                        .vendorExtensions.get("phpOptionsDoc"));
-        assertEquals("", documented(Map.of()).vendorExtensions.get("phpOptionsDoc"));
-    }
-
-    @Test
-    void theStreamSettingsAreDocumentedOnlyOnTheMethodItself() {
-        CodegenOperation op = documented(Map.of("streamOnly", true));
-        assertTrue(String.valueOf(op.vendorExtensions.get("phpMethodDoc")).contains("$streamOptions"));
-        assertFalse(String.valueOf(op.vendorExtensions.get("phpWithHttpInfoDoc")).contains("$streamOptions"));
-    }
-
-    @Test
-    void theContentTypeTagNamesTheDefault() {
-        assertTrue(String.valueOf(documented(Map.of("hasMultipleConsumes", true, "effectiveConsumes", "application/json")).vendorExtensions.get("phpWithHttpInfoDoc"))
-                .contains("defaulting to the first (application/json)\n"));
-    }
-
     private static Map<String, Object> modelDocs(
             org.openapitools.codegen.CodegenModel model) {
         model.classname = "Pet";
@@ -357,17 +262,6 @@ class BetterPHPCodegenTest {
                 condition(true, Map.of("keyword", "exclusiveMinimum", "limit", "1.5")));
         assertEquals("$property->isGreaterThanOrEqualTo(\\Brick\\Math\\BigDecimal::of('1.5'))",
                 condition(true, Map.of("keyword", "exclusiveMaximum", "limit", "1.5")));
-    }
-
-    @Test
-    void anAnonymousOperationPassesTheNoAuthSentinel() {
-        CodegenOperation anonymous = new CodegenOperation();
-        anonymous.vendorExtensions.put("op", Map.of("securityNone", true));
-        BetterPHPCodegen.printCallText(anonymous);
-        assertEquals("NoAuth::instance()", anonymous.vendorExtensions.get("phpAuthArgument"));
-        CodegenOperation secured = new CodegenOperation();
-        BetterPHPCodegen.printCallText(secured);
-        assertEquals("null", secured.vendorExtensions.get("phpAuthArgument"));
     }
 
     @Test
