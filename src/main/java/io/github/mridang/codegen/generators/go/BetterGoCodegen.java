@@ -958,6 +958,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         if (spec.isPrimary()) {
             credentialSchemes.add(credentialScheme);
         }
+        ctx.put("go", new GoSchemeView(ctx, modelDescriptor()::stringLiteral));
         return renderOptionsTemplate("auth/scheme_authenticator.mustache", ctx);
     }
 

@@ -46,9 +46,56 @@ public final class GoClientView {
             final Map<String, Object> row = new HashMap<>();
             row.put("baseName", group.get("baseName") == null ? file.get("baseName") : group.get("baseName"));
             row.put("classname", group.get("classname"));
+            row.put("operation", group.get("operation") == null ? List.of() : group.get("operation"));
             groups.add(row);
         }
         return groups;
+    }
+
+    /** The first API group, when the client has one. */
+    public List<Map<String, Object>> firstApiGroups() {
+        final List<Map<String, Object>> groups = apiGroups();
+        return groups.isEmpty() ? List.of() : List.of(groups.get(0));
+    }
+
+    /** The error schema tests: the first schema, which the single-schema tests use, and all of them. */
+    public List<Map<String, Object>> errorSchemaTests() {
+        final Object declared = decided.clientErrorSchemas();
+        final List<?> schemas = declared instanceof List ? (List<?>) declared : List.of();
+        if (!set(decided.clientHasErrorSchemas()) || schemas.isEmpty()) {
+            return List.of();
+        }
+        return List.of(Map.of("first", List.of(schemas.get(0)), "schemas", schemas));
+    }
+
+    /** One item when the API declares a Digest scheme. */
+    public List<Boolean> digest() {
+        return OptionalBlock.when(set(decided.clientHasDigestAuth()));
+    }
+
+    /** One item when the API declares a header that carries an API key. */
+    public List<Boolean> apiKeyHeaderTests() {
+        return OptionalBlock.when(set(decided.clientHasApiKeyHeaderNames()));
+    }
+
+    /** One item when the API declares the OAuth2 device authorization flow. */
+    public List<Boolean> deviceFlows() {
+        return OptionalBlock.when(set(decided.clientHasOAuth2DeviceAuthorization()));
+    }
+
+    /** The models the round trip test covers, each with the way its values are compared. */
+    public List<Map<String, Object>> roundTripModels() {
+        final List<Map<String, Object>> models = new ArrayList<>();
+        final Object declared = decided.clientRoundTripModels();
+        for (final Object item : declared instanceof List ? (List<?>) declared : List.of()) {
+            final Map<?, ?> row = (Map<?, ?>) item;
+            final DecidedClient.Row view = (DecidedClient.Row) Objects.requireNonNull(row.get("decided"));
+            final boolean operator = view.rowComparesByOperator();
+            models.add(Map.of("classname", Objects.requireNonNull(row.get("classname")),
+                    "operatorComparisons", OptionalBlock.when(operator),
+                    "equalComparisons", OptionalBlock.when(!operator)));
+        }
+        return models;
     }
 
     /** One item when some model declares a validation keyword. */

@@ -22,8 +22,11 @@ class GoClientViewTest {
         Map.of("operations", Map.of("classname", "StoreApi", "baseName", "Store")),
         Map.of("baseName", "Empty"))));
     assertThat(view(data).apiGroups()).containsExactly(
-        Map.of("baseName", "Pet", "classname", "PetApi"),
-        Map.of("baseName", "Store", "classname", "StoreApi"));
+        Map.of("baseName", "Pet", "classname", "PetApi", "operation", List.of()),
+        Map.of("baseName", "Store", "classname", "StoreApi", "operation", List.of()));
+    assertThat(view(data).firstApiGroups()).containsExactly(
+        Map.of("baseName", "Pet", "classname", "PetApi", "operation", List.of()));
+    assertThat(view(Map.of()).firstApiGroups()).isEmpty();
     assertThat(view(Map.of()).apiGroups()).isEmpty();
   }
 
@@ -110,5 +113,36 @@ class GoClientViewTest {
             "familyParents", List.of(true), "statusParents", List.of()));
     assertThat(GoClientView.schemaError(Map.of("statuses", List.of(), "parentIsFamily", false)).get("statusParents"))
         .isEqualTo(List.of(true));
+  }
+
+  @Test
+  void theErrorSchemaTestsSingleOutTheFirstSchema() {
+    assertThat(view(Map.of("hasErrorSchemas", true, "errorSchemas", List.of("a", "b"))).errorSchemaTests())
+        .containsExactly(Map.of("first", List.of("a"), "schemas", List.of("a", "b")));
+    assertThat(view(Map.of("hasErrorSchemas", true)).errorSchemaTests()).isEmpty();
+    assertThat(view(Map.of("errorSchemas", List.of("a"))).errorSchemaTests()).isEmpty();
+  }
+
+  @Test
+  void theSchemeGatedTestsFollowTheSchemes() {
+    assertThat(view(Map.of("hasDigestAuth", true)).digest()).hasSize(1);
+    assertThat(view(Map.of()).digest()).isEmpty();
+    assertThat(view(Map.of("hasApiKeyHeaderNames", true)).apiKeyHeaderTests()).hasSize(1);
+    assertThat(view(Map.of()).apiKeyHeaderTests()).isEmpty();
+    assertThat(view(Map.of("hasOAuth2DeviceAuthorization", true)).deviceFlows()).hasSize(1);
+    assertThat(view(Map.of()).deviceFlows()).isEmpty();
+  }
+
+  @SuppressWarnings("unchecked")
+  @Test
+  void aRoundTripModelIsComparedByItsOperatorOrItsEqualMethod() {
+    assertThat(view(Map.of()).roundTripModels()).isEmpty();
+    final Map<String, Object> root = new HashMap<>();
+    final Map<String, Object> row = new HashMap<>(Map.of("classname", "Pet"));
+    row.put("decided", io.github.mridang.codegen.generators.files.DecidedClient.row(root, row));
+    final Map<String, Object> model = view(Map.of("roundTripModels", List.of(row))).roundTripModels().get(0);
+    assertThat(model.get("classname")).isEqualTo("Pet");
+    assertThat(List.<List<Object>>of(List.of(), List.of((Object) true))).contains(java.util.Objects.requireNonNull((List<Object>) model.get("operatorComparisons")));
+    assertThat(model.get("operatorComparisons")).isNotEqualTo(model.get("equalComparisons"));
   }
 }
