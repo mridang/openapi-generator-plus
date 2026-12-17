@@ -1,0 +1,124 @@
+package io.github.mridang.codegen.generators.ruby;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import io.github.mridang.codegen.generators.model.DocText;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+import org.openapitools.codegen.CodegenModel;
+
+@SuppressWarnings("NullAway")
+class RubySupportValuesTest {
+
+    private static final DocText DOC = new DocText(RubyModelDescriptor.DESCRIPTOR);
+    private static final List<Boolean> YES = List.of(true);
+    private static final List<Boolean> NO = List.of();
+
+    private static Map<String, Object> put(final Map<String, Object> properties) {
+        final Map<String, Object> data = new HashMap<>();
+        new RubySupportValues(DOC, data, properties::get).put();
+        return data;
+    }
+
+    @Test
+    void listedAuthorsReplaceTheFallback() {
+        final Map<String, Object> data = put(Map.of("hasAuthorList", true,
+                "authorList", List.of(Map.of("name", "A"), Map.of("name", "B"))));
+        assertEquals(List.of(Map.of("name", "A", "separator", ", "), Map.of("name", "B", "separator", "")),
+                data.get("rubyAuthors"));
+        assertEquals(NO, data.get("rubyFallbackAuthors"));
+    }
+
+    @Test
+    void theFallbackAuthorIsTheContactOrTheApplication() {
+        assertEquals(List.of("Ann"), put(Map.of("infoContactName", "Ann")).get("rubyFallbackAuthors"));
+        assertEquals(List.of("Shop"), put(Map.of("appNameBase", "Shop")).get("rubyFallbackAuthors"));
+    }
+
+    @Test
+    void theLicenseIsItsIdOrNonstandard() {
+        assertEquals(List.of("MIT"), put(Map.of("licenseIsSpdx", true, "licenseId", "MIT")).get("rubyLicenses"));
+        assertEquals(YES, put(Map.of()).get("rubyNonstandardLicenses"));
+    }
+
+    @Test
+    void anAddressIsWrittenFromItsLiteral() {
+        final Map<String, Object> data = put(Map.of("homepageUrl", "https://x", "homepageUrlLiteral", "lit"));
+        assertEquals(List.of("lit"), data.get("rubyHomepages"));
+        assertEquals(List.of(), data.get("rubyRepositories"));
+    }
+
+    @Test
+    void theDescriptionIsQuotedOrStock() {
+        assertEquals(List.of("it\\'s"), put(Map.of("appDescription", "it's")).get("rubyQuotedDescriptions"));
+        assertEquals(YES, put(Map.of()).get("rubyStockDescriptions"));
+    }
+
+    @Test
+    void thePasswordFlowLoadsTheAuthMethodOnlyWithoutClientCredentials() {
+        assertEquals(YES, put(Map.of("hasOAuth2Password", true)).get("rubyPasswordOnlyBlocks"));
+        assertEquals(NO, put(Map.of("hasOAuth2Password", true, "hasOAuth2ClientCredentials", true))
+                .get("rubyPasswordOnlyBlocks"));
+    }
+
+    @Test
+    void theApisCarryTheirFileAndTheirProperty() {
+        final Map<String, Object> data = put(Map.of("apiInfo", Map.of("apis", List.of(Map.of(
+                "classFilename", "pet_api",
+                "operations", Map.of("classname", "PetApi", "clientPropertyName", "pets"))))));
+        assertEquals(List.of("pet_api"), data.get("rubyApiFiles"));
+        assertEquals(List.of(Map.of("classname", "PetApi", "clientPropertyName", "pets")), data.get("rubyApis"));
+    }
+
+    @Test
+    void modelsWithoutATupleViewAreLoadedLast() {
+        final CodegenModel model = new CodegenModel();
+        model.classFilename = "pet";
+        final Map<String, Object> data = put(Map.of("models", List.of(Map.of("model", model))));
+        assertEquals(List.of("pet"), data.get("rubyModelFiles"));
+        assertEquals(List.of(), data.get("rubyTupleModelFiles"));
+    }
+
+    @Test
+    void aServerWithoutOptionalPartsOpensTheEmptyBranches() {
+        final Map<?, ?> row = (Map<?, ?>) ((List<?>) put(Map.of("serverConfigs",
+                List.of(Map.of("serverIndex", 0, "serverUrl", "https://x")))).get("rubyServers")).get(0);
+        assertEquals(YES, row.get("undescribed"));
+        assertEquals(YES, row.get("unnamed"));
+        assertEquals(YES, row.get("noVariables"));
+        assertEquals(NO, row.get("variableBlocks"));
+    }
+
+    @Test
+    void aServerVariableCarriesItsAllowedValues() {
+        final Map<?, ?> row = (Map<?, ?>) ((List<?>) put(Map.of("serverConfigs", List.of(Map.of(
+                "serverIndex", 0, "hasVariables", true, "serverVariables", List.of(Map.of(
+                        "varName", "env", "varDefault", "a", "hasEnumValues", true,
+                        "varEnumValues", List.of("a", "b"))))))).get("rubyServers")).get(0);
+        final Map<?, ?> block = (Map<?, ?>) ((List<?>) row.get("variableBlocks")).get(0);
+        final Map<?, ?> variable = (Map<?, ?>) ((List<?>) block.get("variables")).get(0);
+        assertEquals(List.of(Map.of("words", "a b")), variable.get("enumBlocks"));
+        assertEquals(NO, variable.get("noEnums"));
+        assertEquals("", variable.get("separator"));
+    }
+
+    @Test
+    void clientSchemesCarryTheirSpellings() {
+        final Map<String, Object> data = put(Map.of("hasClientSchemes", true,
+                "clientSchemes", List.of(Map.of("argName", "key", "schemeId", "o'k"))));
+        assertEquals(YES, data.get("rubySchemeClientBlocks"));
+        assertEquals(List.of(Map.of("argName", "key", "idLine", DOC.line("o'k"), "quotedId", "o\\'k",
+                "separator", "")), data.get("rubyClientSchemes"));
+    }
+
+    @Test
+    void aCheckOpensTheBlockOfItsKind() {
+        final Map<String, Object> check = new HashMap<>(Map.of("isMaximum", true, "message", "it's"));
+        RubySupportValues.putCheck(check);
+        assertEquals(YES, check.get("rubyMaximumBlocks"));
+        assertEquals(NO, check.get("rubyMinimumBlocks"));
+        assertEquals("it\\'s", check.get("rubyMessage"));
+    }
+}

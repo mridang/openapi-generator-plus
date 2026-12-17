@@ -86,71 +86,61 @@ require '{{modulePath}}/auth/base_authenticator'
 require '{{modulePath}}/auth/http_aware_authenticator'
 require '{{modulePath}}/auth/all_of_authenticator'
 require '{{modulePath}}/auth/all_of_http_aware_authenticator'
-{{#decided.clientHasBasicAuth}}
+{{#rubyBasicBlocks}}
 require '{{modulePath}}/auth/basic_authenticator'
-{{/decided.clientHasBasicAuth}}
-{{#decided.clientHasDigestAuth}}
+{{/rubyBasicBlocks}}
+{{#rubyDigestBlocks}}
 require '{{modulePath}}/auth/digest_authenticator'
-{{/decided.clientHasDigestAuth}}
+{{/rubyDigestBlocks}}
 require '{{modulePath}}/auth/bearer_authenticator'
-{{#decided.clientHasApiKeyAuth}}
+{{#rubyApiKeyBlocks}}
 require '{{modulePath}}/auth/api_key_location'
 require '{{modulePath}}/auth/api_key_authenticator'
-{{/decided.clientHasApiKeyAuth}}
-{{#hasAnyOAuth2}}
+{{/rubyApiKeyBlocks}}
+{{#rubyAnyOAuthBlocks}}
 require '{{modulePath}}/auth/oauth/oauth2_token_manager'
-{{/hasAnyOAuth2}}
-{{#decided.clientHasOAuth2ClientCredentials}}
+{{/rubyAnyOAuthBlocks}}
+{{#rubyClientCredentialBlocks}}
 require '{{modulePath}}/auth/oauth/client_auth_method'
 require '{{modulePath}}/auth/oauth/oauth2_client_credentials_authenticator'
-{{/decided.clientHasOAuth2ClientCredentials}}
-{{#decided.clientHasOAuth2Password}}
-{{^decided.clientHasOAuth2ClientCredentials}}
+{{/rubyClientCredentialBlocks}}
+{{#rubyPasswordBlocks}}
+{{#rubyPasswordOnlyBlocks}}
 require '{{modulePath}}/auth/oauth/client_auth_method'
-{{/decided.clientHasOAuth2ClientCredentials}}
+{{/rubyPasswordOnlyBlocks}}
 require '{{modulePath}}/auth/oauth/oauth2_password_authenticator'
-{{/decided.clientHasOAuth2Password}}
-{{#decided.clientHasOAuth2AuthorizationCode}}
+{{/rubyPasswordBlocks}}
+{{#rubyAuthorizationCodeBlocks}}
 require '{{modulePath}}/auth/oauth/oauth2_authorization_code_authenticator'
-{{/decided.clientHasOAuth2AuthorizationCode}}
-{{#hasOAuth2Implicit}}
+{{/rubyAuthorizationCodeBlocks}}
+{{#rubyImplicitBlocks}}
 require '{{modulePath}}/auth/oauth/oauth2_implicit_authenticator'
-{{/hasOAuth2Implicit}}
-{{#decided.clientHasOAuth2DeviceAuthorization}}
+{{/rubyImplicitBlocks}}
+{{#rubyDeviceAuthBlocks}}
 require '{{modulePath}}/auth/oauth/device_authorization'
 require '{{modulePath}}/auth/oauth/oauth2_device_authorization_authenticator'
-{{/decided.clientHasOAuth2DeviceAuthorization}}
-{{#hasOpenIdConnect}}
+{{/rubyDeviceAuthBlocks}}
+{{#rubyOpenIdBlocks}}
 require '{{modulePath}}/auth/oauth/openid_connect_authenticator'
-{{/hasOpenIdConnect}}
+{{/rubyOpenIdBlocks}}
 require '{{modulePath}}/{{clientClassFile}}'
 
 # Models: tuples first, because a model's class body names the tuples it holds.
-{{#models}}
-{{#model}}
-{{#vendorExtensions.decided.positional}}
-require '{{modulePath}}/models/{{{classFilename}}}'
-{{/vendorExtensions.decided.positional}}
-{{/model}}
-{{/models}}
-{{#models}}
-{{#model}}
-{{^vendorExtensions.decided.positional}}
-require '{{modulePath}}/models/{{{classFilename}}}'
-{{/vendorExtensions.decided.positional}}
-{{/model}}
-{{/models}}
+{{#rubyTupleModelFiles}}
+require '{{modulePath}}/models/{{{.}}}'
+{{/rubyTupleModelFiles}}
+{{#rubyModelFiles}}
+require '{{modulePath}}/models/{{{.}}}'
+{{/rubyModelFiles}}
 
 # APIs
-{{#apiInfo}}
-{{#apis}}
-require '{{modulePath}}/api/{{{classFilename}}}'
-{{/apis}}
-{{/apiInfo}}
+{{#rubyApiFiles}}
+require '{{modulePath}}/api/{{{.}}}'
+{{/rubyApiFiles}}
 
-{{#hasAnyOptionsClasses}}
+{{#rubyOptionRequireBlocks}}
 # Options
 {{#optionsRequires}}
 require '{{.}}'
 {{/optionsRequires}}
-{{/hasAnyOptionsClasses}}
+{{/rubyOptionRequireBlocks}}
