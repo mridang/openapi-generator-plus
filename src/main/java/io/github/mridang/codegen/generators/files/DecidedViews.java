@@ -1,6 +1,11 @@
 package io.github.mridang.codegen.generators.files;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import javax.annotation.Nullable;
 
 /**
@@ -42,6 +47,280 @@ public final class DecidedViews {
      */
     public static void operations(Map<String, Object> operations) {
         operations.put("decidedOperations", new Operations(operations));
+    }
+
+    /**
+     * Attaches the view of a security scheme wrapper or of an error class to every entry in the template
+     * data that describes one.
+     *
+     * @param data the template data, or a value inside it
+     */
+    public static void schemes(@Nullable Object data) {
+        schemes(data, Collections.newSetFromMap(new IdentityHashMap<>()));
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void schemes(@Nullable Object data, Set<Object> seen) {
+        if (data instanceof Map && seen.add(data)) {
+            final Map<String, Object> entry = (Map<String, Object>) data;
+            for (final Object value : new ArrayList<>(entry.values())) {
+                if (value instanceof Map || value instanceof List) {
+                    schemes(value, seen);
+                }
+            }
+            if (!Collections.disjoint(entry.keySet(), Scheme.KEYS) && !entry.containsKey("decidedScheme")) {
+                entry.put("decidedScheme", new Scheme(entry));
+            }
+        } else if (data instanceof List && seen.add(data)) {
+            for (final Object value : (List<Object>) data) {
+                schemes(value, seen);
+            }
+        }
+    }
+
+    /** A security scheme wrapper, a parameter of one, or an error class of a declared schema. */
+    public static final class Scheme {
+        static final Set<String> KEYS = Set.of("envVars", "hasEnvVars", "constructorParams", "isCredential", "superArgs", "envParams", "restEnvParams", "schemeDeprecated", "hasOAuth2MetadataUrl", "fallible", "throwing", "needsOverride", "needsApiKeyLocation", "isBearer", "isBasic", "isApiKey", "isBearerScheme", "isBasicScheme", "isFirstBearerScheme", "isFirstApiKeyScheme", "credentials", "metadataUrlTest", "deviceTest", "bearerIdOnce", "commonBhvOnce", "explicitWinsOnce", "explicitNotOverriddenOnce", "mixedOnce", "emptyVariableBhv", "hasEmptyVariableBhv", "hasSchemeTests", "parentIsFamily", "parentIsApi", "parentIsClient", "parentIsServer", "parentUnderClient", "parentUnderServer", "ancestorClassNames", "statuses");
+
+        private final Map<String, Object> entry;
+
+        Scheme(Map<String, Object> entry) {
+            this.entry = entry;
+        }
+
+        /** The environment variables the wrapper reads its credentials from. */
+        @Nullable
+        public Object schemeEnvironment() {
+            return entry.get("envVars");
+        }
+
+        /** Whether the wrapper reads a credential from the environment. */
+        @Nullable
+        public Object schemeReadsEnvironment() {
+            return entry.get("hasEnvVars");
+        }
+
+        /** The parameters of the constructor of the wrapper. */
+        @Nullable
+        public Object schemeParameters() {
+            return entry.get("constructorParams");
+        }
+
+        /** Whether the parameter is a credential, which the environment can supply. */
+        @Nullable
+        public Object schemeCredential() {
+            return entry.get("isCredential");
+        }
+
+        /** The arguments the wrapper passes to the authenticator it extends. */
+        @Nullable
+        public Object schemeBaseArguments() {
+            return entry.get("superArgs");
+        }
+
+        /** The credential parameters that have an environment variable. */
+        @Nullable
+        public Object schemeEnvironmentParameters() {
+            return entry.get("envParams");
+        }
+
+        /** The environment-backed parameters after the first. */
+        @Nullable
+        public Object schemeOtherEnvironmentParameters() {
+            return entry.get("restEnvParams");
+        }
+
+        /** Whether the document marks the scheme deprecated. */
+        @Nullable
+        public Object schemeMarkedDeprecated() {
+            return entry.get("schemeDeprecated");
+        }
+
+        /** Whether the scheme declares an OAuth 2 metadata URL. */
+        @Nullable
+        public Object schemeMetadataUrl() {
+            return entry.get("hasOAuth2MetadataUrl");
+        }
+
+        /** Whether the authenticator the wrapper extends can refuse its arguments. */
+        @Nullable
+        public Object schemeFallible() {
+            return entry.get("fallible");
+        }
+
+        /** Whether the constructor of the wrapper throws. */
+        @Nullable
+        public Object schemeThrowing() {
+            return entry.get("throwing");
+        }
+
+        /** Whether the constructor of the wrapper overrides one of its base. */
+        @Nullable
+        public Object schemeOverrides() {
+            return entry.get("needsOverride");
+        }
+
+        /** Whether the wrapper names where its API key is sent. */
+        @Nullable
+        public Object schemeLocated() {
+            return entry.get("needsApiKeyLocation");
+        }
+
+        /** Whether the scheme is HTTP bearer. */
+        @Nullable
+        public Object schemeBearer() {
+            return entry.get("isBearer");
+        }
+
+        /** Whether the scheme is HTTP basic. */
+        @Nullable
+        public Object schemeBasic() {
+            return entry.get("isBasic");
+        }
+
+        /** Whether the scheme is an API key. */
+        @Nullable
+        public Object schemeApiKey() {
+            return entry.get("isApiKey");
+        }
+
+        /** Whether the listed scheme is HTTP bearer. */
+        @Nullable
+        public Object schemeBearerEntry() {
+            return entry.get("isBearerScheme");
+        }
+
+        /** Whether the listed scheme is HTTP basic. */
+        @Nullable
+        public Object schemeBasicEntry() {
+            return entry.get("isBasicScheme");
+        }
+
+        /** Whether the listed scheme is the first bearer scheme. */
+        @Nullable
+        public Object schemeFirstBearer() {
+            return entry.get("isFirstBearerScheme");
+        }
+
+        /** Whether the listed scheme is the first API key scheme. */
+        @Nullable
+        public Object schemeFirstApiKey() {
+            return entry.get("isFirstApiKeyScheme");
+        }
+
+        /** The credentials of the listed scheme with their environment variables. */
+        @Nullable
+        public Object schemeListedSecrets() {
+            return entry.get("credentials");
+        }
+
+        /** Whether the metadata URL test is written for this scheme. */
+        @Nullable
+        public Object schemeTestsMetadataUrl() {
+            return entry.get("metadataUrlTest");
+        }
+
+        /** Whether the device flow test is written for this scheme. */
+        @Nullable
+        public Object schemeTestsDevice() {
+            return entry.get("deviceTest");
+        }
+
+        /** Whether the shared bearer tests are written for this scheme. */
+        @Nullable
+        public Object schemeTestsBearer() {
+            return entry.get("bearerIdOnce");
+        }
+
+        /** Whether the tests common to all wrappers are written for this scheme. */
+        @Nullable
+        public Object schemeTestsCommon() {
+            return entry.get("commonBhvOnce");
+        }
+
+        /** Whether the explicit-credential test is written for this scheme. */
+        @Nullable
+        public Object schemeTestsExplicit() {
+            return entry.get("explicitWinsOnce");
+        }
+
+        /** Whether the not-overridden test is written for this scheme. */
+        @Nullable
+        public Object schemeTestsNotOverridden() {
+            return entry.get("explicitNotOverriddenOnce");
+        }
+
+        /** Whether the mixed-credentials test is written for this scheme. */
+        @Nullable
+        public Object schemeTestsMixed() {
+            return entry.get("mixedOnce");
+        }
+
+        /** Whether the empty-variable test is written for this scheme. */
+        @Nullable
+        public Object schemeTestsEmptyVariable() {
+            return entry.get("emptyVariableBhv");
+        }
+
+        /** Whether any scheme has an empty-variable test. */
+        @Nullable
+        public Object schemeHasEmptyVariableTest() {
+            return entry.get("hasEmptyVariableBhv");
+        }
+
+        /** Whether the scheme has tests of its own. */
+        @Nullable
+        public Object schemeTested() {
+            return entry.get("hasSchemeTests");
+        }
+
+        /** Whether the error extends a class that takes the status. */
+        @Nullable
+        public Object errorParentIsFamily() {
+            return entry.get("parentIsFamily");
+        }
+
+        /** Whether the error extends the API error itself. */
+        @Nullable
+        public Object errorParentIsApi() {
+            return entry.get("parentIsApi");
+        }
+
+        /** Whether the error extends the client error. */
+        @Nullable
+        public Object errorParentIsClient() {
+            return entry.get("parentIsClient");
+        }
+
+        /** Whether the error extends the server error. */
+        @Nullable
+        public Object errorParentIsServer() {
+            return entry.get("parentIsServer");
+        }
+
+        /** Whether the error extends a status class under the client error. */
+        @Nullable
+        public Object errorParentUnderClient() {
+            return entry.get("parentUnderClient");
+        }
+
+        /** Whether the error extends a status class under the server error. */
+        @Nullable
+        public Object errorParentUnderServer() {
+            return entry.get("parentUnderServer");
+        }
+
+        /** The classes the error descends from. */
+        @Nullable
+        public Object errorAncestors() {
+            return entry.get("ancestorClassNames");
+        }
+
+        /** The statuses the error is raised for. */
+        @Nullable
+        public Object errorStatuses() {
+            return entry.get("statuses");
+        }
     }
 
     /** A server of the document or a server variant of an operation. */

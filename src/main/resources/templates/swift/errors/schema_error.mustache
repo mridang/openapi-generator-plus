@@ -4,11 +4,11 @@ import Foundation
 /// Error for a response that declares the ``{{{schemaName}}}`` schema: it is a
 /// ``{{{parentClassName}}}`` and carries the decoded body as ``typedErrorBody``.
 public class {{{className}}}: {{{parentClassName}}}, @unchecked Sendable {
-    /// Creates the error.{{^parentIsFamily}} The status is fixed by the parent type.{{/parentIsFamily}}
+    /// Creates the error.{{^decidedScheme.errorParentIsFamily}} The status is fixed by the parent type.{{/decidedScheme.errorParentIsFamily}}
     public init(
-{{#parentIsFamily}}
+{{#decidedScheme.errorParentIsFamily}}
         statusCode: Int,
-{{/parentIsFamily}}
+{{/decidedScheme.errorParentIsFamily}}
         message: String = "",
         responseBody: String? = nil,
         responseHeaders: ResponseHeaders? = nil,
@@ -18,9 +18,9 @@ public class {{{className}}}: {{{parentClassName}}}, @unchecked Sendable {
         requestPath: String? = nil
     ) {
         super.init(
-{{#parentIsFamily}}
+{{#decidedScheme.errorParentIsFamily}}
             statusCode: statusCode,
-{{/parentIsFamily}}
+{{/decidedScheme.errorParentIsFamily}}
             message: message,
             responseBody: responseBody,
             responseHeaders: responseHeaders,
@@ -58,9 +58,9 @@ public class {{{className}}}: {{{parentClassName}}}, @unchecked Sendable {
                 throw SerializationException(message: "Error body is empty")
             }
             return {{{className}}}(
-{{#parentIsFamily}}
+{{#decidedScheme.errorParentIsFamily}}
                 statusCode: statusCode,
-{{/parentIsFamily}}
+{{/decidedScheme.errorParentIsFamily}}
                 message: status.message,
                 responseBody: body,
                 responseHeaders: headers,

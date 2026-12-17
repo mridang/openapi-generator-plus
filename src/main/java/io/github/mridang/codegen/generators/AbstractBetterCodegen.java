@@ -1073,6 +1073,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             objs.put("exampleOperationGroup", exampleGroup);
         }
         objs.put("decided", DecidedClient.of(objs));
+        DecidedViews.schemes(objs);
         return super.postProcessSupportingFileData(objs);
     }
 
@@ -8755,6 +8756,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         for (Map.Entry<String, Object> entry : additionalProperties.entrySet()) {
             context.putIfAbsent(entry.getKey(), entry.getValue());
         }
+        DecidedViews.schemes(context);
         final String templatePath = embeddedTemplateDir + "/" + templateName;
         try (InputStream is =
                         getClass().getClassLoader().getResourceAsStream(templatePath);

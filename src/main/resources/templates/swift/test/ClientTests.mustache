@@ -581,7 +581,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     @Test("a scheme reads its own credential variables from the environment")
     func testASchemeReadsItsOwnCredentialVariablesFromTheEnvironment() throws {
 {{#decided.clientPerSchemeAuthEntries}}
-        _ = try {{className}}(host: "https://api.example.com", {{#envVars}}{{field}}: nil, {{/envVars}}environment: [{{#envVars}}"{{envName}}": "env-value", {{/envVars}}])
+        _ = try {{className}}(host: "https://api.example.com", {{#decidedScheme.schemeEnvironment}}{{field}}: nil, {{/decidedScheme.schemeEnvironment}}environment: [{{#decidedScheme.schemeEnvironment}}"{{envName}}": "env-value", {{/decidedScheme.schemeEnvironment}}])
 {{/decided.clientPerSchemeAuthEntries}}
     }
 
@@ -590,19 +590,19 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     @Test("explicit arguments need no environment")
     func testExplicitArgumentsNeedNoEnvironment() throws {
 {{#decided.clientPerSchemeAuthEntries}}
-        _ = try {{className}}(host: "https://api.example.com", {{#envVars}}{{field}}: "explicit-value", {{/envVars}}environment: [:])
+        _ = try {{className}}(host: "https://api.example.com", {{#decidedScheme.schemeEnvironment}}{{field}}: "explicit-value", {{/decidedScheme.schemeEnvironment}}environment: [:])
 {{/decided.clientPerSchemeAuthEntries}}
     }
 
 {{#decided.clientPerSchemeAuthEntries}}
-{{#metadataUrlTest}}
+{{#decidedScheme.schemeTestsMetadataUrl}}
     // bhv: authscheme700
     @Test("a scheme that declares a metadata URL exposes it as a constant on its wrapper")
     func testASchemeThatDeclaresAMetadataURLExposesItAsAConstantOnItsWrapper() {
         #expect({{className}}.metadataUrl == {{#lambda.quotedLiteral}}{{{oauth2MetadataUrl}}}{{/lambda.quotedLiteral}})
     }
 
-{{/metadataUrlTest}}
+{{/decidedScheme.schemeTestsMetadataUrl}}
 {{/decided.clientPerSchemeAuthEntries}}
     /* The credential keyword is optional: the public initializer takes the host alone. */
     // bhv: lifecycle015
@@ -636,35 +636,35 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     func testMissingCredentialsFailAtConstructionForEveryScheme() {
 {{#decided.clientPerSchemeAuthEntries}}
         do {
-{{#envVars}}
+{{#decidedScheme.schemeEnvironment}}
 {{#-first}}
             let missing = ConfigurationException.invalidArgument(
                 "Missing the credential '{{field}}': pass it, or set the {{envName}} environment variable")
 {{/-first}}
-{{/envVars}}
+{{/decidedScheme.schemeEnvironment}}
             #expect(throws: missing) {
-                _ = try {{className}}(host: "https://api.example.com", {{#envVars}}{{field}}: nil, {{/envVars}}environment: [:])
+                _ = try {{className}}(host: "https://api.example.com", {{#decidedScheme.schemeEnvironment}}{{field}}: nil, {{/decidedScheme.schemeEnvironment}}environment: [:])
             }
         }
 {{/decided.clientPerSchemeAuthEntries}}
     }
 
 {{#decided.clientPerSchemeAuthEntries}}
-{{#hasEmptyVariableBhv}}
+{{#decidedScheme.schemeHasEmptyVariableTest}}
     // bhv: {{emptyVariableBhv}}
     @Test("{{className}} treats an empty variable as unset")
     func test{{className}}TreatsAnEmptyVariableAsUnset() {
-{{#envVars}}
+{{#decidedScheme.schemeEnvironment}}
 {{#-first}}
         let missing = ConfigurationException.invalidArgument(
             "Missing the credential '{{field}}': pass it, or set the {{envName}} environment variable")
 {{/-first}}
-{{/envVars}}
+{{/decidedScheme.schemeEnvironment}}
         #expect(throws: missing) {
-            _ = try {{className}}(host: "https://api.example.com", {{#envVars}}{{field}}: nil, {{/envVars}}environment: [{{#envVars}}"{{envName}}": "", {{/envVars}}])
+            _ = try {{className}}(host: "https://api.example.com", {{#decidedScheme.schemeEnvironment}}{{field}}: nil, {{/decidedScheme.schemeEnvironment}}environment: [{{#decidedScheme.schemeEnvironment}}"{{envName}}": "", {{/decidedScheme.schemeEnvironment}}])
         }
     }
-{{/hasEmptyVariableBhv}}
+{{/decidedScheme.schemeHasEmptyVariableTest}}
 {{/decided.clientPerSchemeAuthEntries}}
     // MARK: - One credential per security scheme (F857)
 

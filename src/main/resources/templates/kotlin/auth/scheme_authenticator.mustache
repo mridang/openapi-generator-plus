@@ -7,28 +7,28 @@ import {{.}}
 
 /**
  * Authenticator for the `{{schemeName}}` security scheme.
-{{#schemeDeprecated}}
+{{#decidedScheme.schemeMarkedDeprecated}}
  *
  * Deprecated: the API marks the security scheme '{{schemeName}}' as deprecated.
-{{/schemeDeprecated}}
+{{/decidedScheme.schemeMarkedDeprecated}}
  */
 class {{className}} : {{baseClass}} {
     /**
      * Creates an authenticator for the `{{schemeName}}` security scheme.
      *
-{{#constructorParams}}
+{{#decidedScheme.schemeParameters}}
      * @param {{name}} {{{doc}}}
-{{/constructorParams}}
-{{#hasEnvVars}}
+{{/decidedScheme.schemeParameters}}
+{{#decidedScheme.schemeReadsEnvironment}}
      * @throws IllegalArgumentException if a credential is neither passed nor set in its variable
-{{/hasEnvVars}}
+{{/decidedScheme.schemeReadsEnvironment}}
      */
-    constructor({{#constructorParams}}{{name}}: {{{type}}}{{^-last}}, {{/-last}}{{/constructorParams}}) : super({{#superArgs}}{{{.}}}{{^-last}}, {{/-last}}{{/superArgs}})
-{{#hasOAuth2MetadataUrl}}
+    constructor({{#decidedScheme.schemeParameters}}{{name}}: {{{type}}}{{^-last}}, {{/-last}}{{/decidedScheme.schemeParameters}}) : super({{#decidedScheme.schemeBaseArguments}}{{{.}}}{{^-last}}, {{/-last}}{{/decidedScheme.schemeBaseArguments}})
+{{#decidedScheme.schemeMetadataUrl}}
 
     companion object {
         /** The OAuth 2.0 authorization server metadata URL (RFC 8414) the API declares for this scheme. */
         const val METADATA_URL: String = "{{{oauth2MetadataUrlLiteral}}}"
     }
-{{/hasOAuth2MetadataUrl}}
+{{/decidedScheme.schemeMetadataUrl}}
 }
