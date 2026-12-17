@@ -117,3 +117,13 @@ lambda javadocCode
 lambda quotedLiteral
 lambda doubleQuotedBody
 lambda escapeXml
+collection rubyHeaderNames
+collection rubyHeaderDescriptions
+collection rubyHeaderVersions
+collection rubyTestBlocks
+collection rubyExampleBlocks
+collection rubyUnitTestBlocks
+collection rubyErrorParentFiles
+collection familyParents
+collection nullableMarks
+collection copyMethods

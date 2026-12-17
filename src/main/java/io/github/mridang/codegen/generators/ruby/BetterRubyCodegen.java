@@ -373,6 +373,8 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     @Override
     public void processOpenAPI(final io.swagger.v3.oas.models.OpenAPI openAPI) {
         super.processOpenAPI(openAPI);
+        RubyTemplateValues.putHeader(additionalProperties, docText());
+        RubyTemplateValues.putOptions(additionalProperties);
         @SuppressWarnings("unchecked")
         final List<Map<String, Object>> schemes =
                 (List<Map<String, Object>>) additionalProperties.get("clientSchemes");
@@ -1368,6 +1370,8 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
      */
     @Override
     protected String renderSchemeAuthenticator(SchemeAuthSpec spec) {
+        // The scheme authenticators are written before processOpenAPI returns, and they open with the header.
+        RubyTemplateValues.putHeader(additionalProperties, docText());
         final Map<String, Object> ctx = baseSchemeContext(spec);
         ctx.put("isOAuth", spec.isOAuth());
         ctx.put("imports", List.of());
@@ -1755,7 +1759,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             final Map<String, Object> param = new HashMap<>();
             param.put("paramName", p.paramName);
             param.put("rbsType", optionRbsType(p));
-            param.put("required", p.required);
+            param.put("nullableMarks", io.github.mridang.codegen.generators.OptionalBlock.when(!p.required));
             params.add(param);
         }
 
@@ -1783,7 +1787,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         context.put("moduleName", moduleName);
         context.put("params", params);
         context.put("initializeSignature", sig.toString());
-        context.put("hasCopy", hasPagesMethod(op));
+        context.put("copyMethods", io.github.mridang.codegen.generators.OptionalBlock.when(hasPagesMethod(op)));
 
         final String content = renderOptionsTemplate("api/options_rbs.mustache", context);
 

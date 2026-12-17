@@ -2436,11 +2436,8 @@ ruby/api/options.mustache	section:hasCopy	1
 ruby/api/options.mustache	section:hasModelRequires	1
 ruby/api/options.mustache	section:modelRequires	1
 ruby/api/options.mustache	section:pluralExamples	1
-ruby/api/options_rbs.mustache	section:hasCopy	1
-ruby/api/options_rbs.mustache	section:required	2
 ruby/api/response_headers.mustache	branch:isArray	3
 ruby/api/response_headers.mustache	branch:isSetCookie	2
-ruby/api_info.mustache	section:appDescriptionProse	1
 ruby/auth/scheme_authenticator.mustache	section:hasOAuth2MetadataUrl	2
 ruby/auth/scheme_authenticator.mustache	section:hasResolutions	1
 ruby/auth/scheme_authenticator.mustache	section:isOAuth	2
@@ -2466,10 +2463,6 @@ ruby/constraint_validator.mustache	section:isMinimum	1
 ruby/constraint_validator.mustache	section:isMultipleOf	1
 ruby/constraint_validator.mustache	section:isPattern	2
 ruby/default_api_client.mustache	branch:decided.clientApiKeyHeaderNames	2
-ruby/errors/api_error.mustache	section:apiErrorParentFile	1
-ruby/errors/pagination_error.mustache	section:apiErrorParentFile	1
-ruby/errors/schema_error.mustache	section:parentIsFamily	1
-ruby/errors/serialization_error.mustache	section:apiErrorParentFile	1
 ruby/gem.mustache	branch:decided.clientHasApiKeyAuth	1
 ruby/gem.mustache	branch:decided.clientHasOAuth2ClientCredentials	2
 ruby/gem.mustache	branch:decided.clientHasOAuth2DeviceAuthorization	1
@@ -2480,7 +2473,6 @@ ruby/gem.mustache	section:hasAnyOptionsClasses	1
 ruby/gem.mustache	section:hasOAuth2Implicit	1
 ruby/gem.mustache	section:hasOpenIdConnect	1
 ruby/gem.mustache	section:optionsRequires	1
-ruby/gemfile.mustache	branch:generateTests	2
 ruby/gemspec.mustache	branch:appDescription	2
 ruby/gemspec.mustache	branch:infoContactName	2
 ruby/gemspec.mustache	section:hasAuthorList	2
@@ -2559,7 +2551,6 @@ ruby/models/model_rbs.mustache	branch:required	1
 ruby/models/model_rbs.mustache	section:any	1
 ruby/models/model_rbs.mustache	section:bytes	1
 ruby/models/model_rbs.mustache	section:uuid	1
-ruby/rakefile.mustache	branch:generateTests	1
 ruby/readme.mustache	branch:-first	1
 ruby/readme.mustache	branch:decided.clientBinaryStreamOperation	1
 ruby/readme.mustache	branch:decided.clientClientSchemes	1
@@ -2584,7 +2575,6 @@ ruby/readme.mustache	section:appSummary	1
 ruby/readme.mustache	section:hasByteExample	1
 ruby/readme.mustache	section:hasInfoBlock	1
 ruby/readme.mustache	section:hasPagedOperation	1
-ruby/rubocop.mustache	branch:generateTests	1
 ruby/servers.mustache	branch:decided.clientServerConfigs	2
 ruby/servers.mustache	section:hasEnumValues	2
 ruby/servers.mustache	section:hasVariables	2
@@ -2620,8 +2610,6 @@ ruby/skills.mustache	section:hasPagedOperation	1
 ruby/skills.mustache	section:hasPathParams	1
 ruby/skills.mustache	section:hasServers	1
 ruby/skills.mustache	section:isEnum	1
-ruby/steepfile.mustache	branch:generateExamples	1
-ruby/steepfile.mustache	section:emitUnitTests	1
 ruby/test/api_error_test.mustache	branch:-first	1
 ruby/test/api_error_test.mustache	section:hasErrorSchemas	1
 ruby/test/base_api_test.mustache	branch:decided.clientHasDigestAuth	2

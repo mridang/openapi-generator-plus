@@ -378,6 +378,8 @@ public final class ErrorResponses {
             schema.put("parentUnderClient", CLIENT.equals(parentStem(parent)));
             schema.put("parentUnderServer", SERVER.equals(parentStem(parent)));
             schema.put("statuses", new ArrayList<>(e.getValue()));
+            schema.put("statusList", String.join(", ", e.getValue()));
+            schema.put("familyParents", OptionalBlock.when(Boolean.TRUE.equals(schema.get("parentIsFamily"))));
             schema.put("hasMultipleStatuses", e.getValue().size() > 1);
             schema.put("sampleStatus", sampleStatus(e.getValue().iterator().next()));
             schemas.add(schema);

@@ -4,10 +4,10 @@
 
 require 'json'
 
-{{#apiErrorParentFile}}
-require_relative '{{apiErrorParentFile}}'
+{{#rubyErrorParentFiles}}
+require_relative '{{.}}'
 
-{{/apiErrorParentFile}}
+{{/rubyErrorParentFiles}}
 module {{moduleName}}
   module Errors
     # Represents an error returned by the API, including the HTTP status code,
