@@ -10,13 +10,13 @@ enum ConstraintValidator {
     /// the first violation as ``ConfigurationException/invalidRequestBody(_:)``. A
     /// body that is not a model with a keyword, or a list of one, passes.
     static func validateRequestBody(_ body: Any) throws {
-{{#decided.clientHasConstraintModels}}
+{{#swiftClient.constraints}}
         if let validated = body as? ConstraintValidated {
             try validated.validateConstraints(path: "")
         }
-{{/decided.clientHasConstraintModels}}
+{{/swiftClient.constraints}}
     }
-{{#decided.clientHasConstraintModels}}
+{{#swiftClient.constraints}}
 
     /// Runs the checks of one property and throws the first violation; an
     /// absent value is not checked.
@@ -33,9 +33,9 @@ enum ConstraintValidator {
     static func join(_ path: String, _ name: String) -> String {
         path.isEmpty ? name : "\(path).\(name)"
     }
-{{/decided.clientHasConstraintModels}}
+{{/swiftClient.constraints}}
 }
-{{#decided.clientHasConstraintModels}}
+{{#swiftClient.constraints}}
 
 /// What a check reads from a value: its text, its number or its size.
 enum ConstraintView {
@@ -209,40 +209,38 @@ extension Array: ConstraintValidated where Element: ConstraintValidated {
         }
     }
 }
-{{#decided.clientConstraintModels}}
+{{#models}}
 
 extension {{classname}}: ConstraintValidated {
     /// The checks of each property with a keyword, by wire name, compiled once.
     private static let constraintChecks: [(name: String, checks: [ConstraintCheck])] = [
-{{#vendorExtensions.constraintProps}}
-{{#hasChecks}}
-        ("{{{vendorExtensions.wireLiteral}}}", [
+{{#checkedProperties}}
+        ("{{{wire}}}", [
 {{#checks}}
             ConstraintCheck(
                 .{{checkKind}},
                 {{{checkArgument}}},
-                rule: "{{#lambda.swiftString}}{{{message}}}{{/lambda.swiftString}}"),
+                rule: "{{{messageLiteral}}}"),
 {{/checks}}
         ]),
-{{/hasChecks}}
-{{/vendorExtensions.constraintProps}}
+{{/checkedProperties}}
     ]
 
     func validateConstraints(path: String) throws {
-{{#vendorExtensions.constraintProps}}
-{{#hasChecks}}
+{{#validations}}
+{{#checked}}
         try ConstraintValidator.check(
-            self.{{name}}, path: ConstraintValidator.join(path, "{{{vendorExtensions.wireLiteral}}}"),
-            checks: Self.constraintChecks.first { $0.name == "{{{vendorExtensions.wireLiteral}}}" }?.checks ?? [])
-{{/hasChecks}}
-{{#hasNestedModel}}
-        try self.{{name}}.validateConstraints(path: ConstraintValidator.join(path, "{{{vendorExtensions.wireLiteral}}}"))
-{{/hasNestedModel}}
-{{#hasNestedItemsModel}}
-        try self.{{name}}.validateConstraints(path: ConstraintValidator.join(path, "{{{vendorExtensions.wireLiteral}}}"))
-{{/hasNestedItemsModel}}
-{{/vendorExtensions.constraintProps}}
+            self.{{name}}, path: ConstraintValidator.join(path, "{{{wire}}}"),
+            checks: Self.constraintChecks.first { $0.name == "{{{wire}}}" }?.checks ?? [])
+{{/checked}}
+{{#nested}}
+        try self.{{name}}.validateConstraints(path: ConstraintValidator.join(path, "{{{wire}}}"))
+{{/nested}}
+{{#nestedItems}}
+        try self.{{name}}.validateConstraints(path: ConstraintValidator.join(path, "{{{wire}}}"))
+{{/nestedItems}}
+{{/validations}}
     }
 }
-{{/decided.clientConstraintModels}}
-{{/decided.clientHasConstraintModels}}
+{{/models}}
+{{/swiftClient.constraints}}

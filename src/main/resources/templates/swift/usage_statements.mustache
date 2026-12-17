@@ -6,18 +6,18 @@ guard let token = environment["{{envTokenVariable}}"] else {
     throw ConfigurationException.invalidArgument("{{envTokenVariable}} is not set")
 }
 let client = try {{clientClassName}}.withToken(host: host, accessToken: token)
-{{#decided.clientHasExampleOperation}}
+{{#swiftClient.exampleCalls}}
 defer { client.close() }
-{{#decided.clientExampleOperation}}
-{{#vendorExtensions.decided.opReturns}}
-let result = try await client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{operationId}}()
+{{#calls}}
+{{#returns}}
+let result = try await client.{{property}}.{{operationId}}()
 print(result)
-{{/vendorExtensions.decided.opReturns}}
-{{^vendorExtensions.decided.opReturns}}
-try await client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{operationId}}()
-{{/vendorExtensions.decided.opReturns}}
-{{/decided.clientExampleOperation}}
-{{/decided.clientHasExampleOperation}}
-{{^decided.clientHasExampleOperation}}
+{{/returns}}
+{{#voids}}
+try await client.{{property}}.{{operationId}}()
+{{/voids}}
+{{/calls}}
+{{/swiftClient.exampleCalls}}
+{{#swiftClient.noExampleCalls}}
 client.close()
-{{/decided.clientHasExampleOperation}}
+{{/swiftClient.noExampleCalls}}

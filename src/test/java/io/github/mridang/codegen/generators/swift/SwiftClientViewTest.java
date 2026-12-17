@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 class SwiftClientViewTest {
 
     private final Map<String, Object> data = new HashMap<>();
-    private final SwiftClientView view = new SwiftClientView(data);
+    private final SwiftClientView view = new SwiftClientView(data, text -> "\"" + text + "\"", text -> "[" + text + "]");
 
     @Test
     void theSchemeBlocksFollowTheirFlags() {
@@ -57,5 +57,43 @@ class SwiftClientViewTest {
         assertEquals(List.of(), view.petGroups());
         data.put("petGroup", "pets");
         assertEquals(List.of("pets"), view.petGroups());
+    }
+
+    @Test
+    void aServerWithoutVariablesPrintsAnEmptyDictionary() {
+        data.put("serverConfigs", List.of(Map.of("serverUrl", "u", "serverDescription", "main")));
+        final Map<String, Object> server = view.servers().get(0);
+        assertEquals(List.of(true), server.get("noVariables"));
+        assertEquals(List.of("[main]"), server.get("descriptions"));
+        assertEquals("\"u\"", server.get("urlLiteral"));
+    }
+
+    @Test
+    void noConstraintBlockIsPrintedWithoutConstrainedModels() {
+        assertEquals(List.of(), view.constraints());
+        data.put("hasConstraintModels", true);
+        assertEquals(1, view.constraints().size());
+    }
+
+    @Test
+    void theUsageExampleCallsAnOperationWhenThereIsOne() {
+        assertEquals(List.of(true), view.noExampleCalls());
+        final org.openapitools.codegen.CodegenOperation operation = new org.openapitools.codegen.CodegenOperation();
+        operation.operationId = "ping";
+        data.put("hasExampleOperation", true);
+        data.put("exampleOperation", operation);
+        data.put("exampleOperationGroup", Map.of("clientPropertyName", "health"));
+        assertEquals("health", view.exampleCalls().get(0).get("property"));
+        assertEquals(List.of(), view.noExampleCalls());
+    }
+
+    @Test
+    void schemesAreSplitByTheirKind() {
+        data.put("perSchemeAuthEntries", List.of(
+                Map.of("className", "A", "isBasicScheme", true),
+                Map.of("className", "B", "isBearerScheme", true, "isFirstBearerScheme", true)));
+        assertEquals("A", view.basicSchemes().get(0).get("className"));
+        assertEquals("B", view.bearerSchemes().get(0).get("className"));
+        assertEquals("B", view.firstBearerSchemes().get(0).get("className"));
     }
 }

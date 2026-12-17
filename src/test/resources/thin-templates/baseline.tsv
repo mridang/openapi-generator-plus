@@ -138,7 +138,6 @@ csharp/readme.mustache	branch:decided.clientHasSseStreamOperation	1
 csharp/readme.mustache	branch:decided.clientJsonLinesStreamOperation	1
 csharp/readme.mustache	branch:decided.clientPagedOperation	1
 csharp/readme.mustache	branch:decided.clientSecuritySchemeDescriptions	1
-csharp/readme.mustache	branch:decided.clientSecuritySchemeEnvVars	1
 csharp/readme.mustache	branch:decided.clientSseStreamOperation	1
 csharp/readme.mustache	branch:licenseName	1
 csharp/readme.mustache	branch:vendorExtensions.decidedCall.callScopeSummary	2
@@ -169,7 +168,6 @@ csharp/skills.mustache	branch:decided.clientHasSseStreamOperation	1
 csharp/skills.mustache	branch:decided.clientJsonLinesStreamOperation	1
 csharp/skills.mustache	branch:decided.clientPagedOperation	1
 csharp/skills.mustache	branch:decided.clientSecuritySchemeDescriptions	1
-csharp/skills.mustache	branch:decided.clientSecuritySchemeEnvVars	1
 csharp/skills.mustache	branch:decided.clientSseStreamOperation	1
 csharp/skills.mustache	branch:vendorExtensions.decidedCall.callStreamTyped	4
 csharp/skills.mustache	section:bodyParam	4
@@ -685,7 +683,6 @@ elixir/readme.mustache	branch:decided.clientHasSseStreamOperation	1
 elixir/readme.mustache	branch:decided.clientJsonLinesStreamOperation	1
 elixir/readme.mustache	branch:decided.clientPagedOperation	1
 elixir/readme.mustache	branch:decided.clientSecuritySchemeDescriptions	1
-elixir/readme.mustache	branch:decided.clientSecuritySchemeEnvVars	1
 elixir/readme.mustache	branch:decided.clientSseStreamOperation	1
 elixir/readme.mustache	branch:licenseName	1
 elixir/readme.mustache	branch:vendorExtensions.decided.opHasScopeSummary	2
@@ -719,7 +716,6 @@ elixir/skills.mustache	branch:decided.clientHasSseStreamOperation	1
 elixir/skills.mustache	branch:decided.clientJsonLinesStreamOperation	1
 elixir/skills.mustache	branch:decided.clientPagedOperation	1
 elixir/skills.mustache	branch:decided.clientSecuritySchemeDescriptions	1
-elixir/skills.mustache	branch:decided.clientSecuritySchemeEnvVars	1
 elixir/skills.mustache	branch:decided.clientSseStreamOperation	1
 elixir/skills.mustache	branch:decidedSlot.slotOptions	1
 elixir/skills.mustache	branch:vendorExtensions.decided.opOptionsParamRequired	2
@@ -948,7 +944,6 @@ go/readme.mustache	branch:decided.clientHasSseStreamOperation	1
 go/readme.mustache	branch:decided.clientJsonLinesStreamOperation	1
 go/readme.mustache	branch:decided.clientPagedOperation	1
 go/readme.mustache	branch:decided.clientSecuritySchemeDescriptions	1
-go/readme.mustache	branch:decided.clientSecuritySchemeEnvVars	1
 go/readme.mustache	branch:decided.clientSseStreamOperation	1
 go/readme.mustache	branch:licenseName	1
 go/readme.mustache	section:appSummary	1
@@ -975,7 +970,6 @@ go/skills.mustache	branch:decided.clientHasSseStreamOperation	1
 go/skills.mustache	branch:decided.clientJsonLinesStreamOperation	1
 go/skills.mustache	branch:decided.clientPagedOperation	1
 go/skills.mustache	branch:decided.clientSecuritySchemeDescriptions	1
-go/skills.mustache	branch:decided.clientSecuritySchemeEnvVars	1
 go/skills.mustache	branch:decided.clientSseStreamOperation	1
 go/skills.mustache	section:hasPagedOperation	1
 go/test/api_error_test.mustache	branch:-first	1
@@ -1227,7 +1221,6 @@ java/readme.mustache	branch:decided.clientHasSseStreamOperation	1
 java/readme.mustache	branch:decided.clientJsonLinesStreamOperation	1
 java/readme.mustache	branch:decided.clientPagedOperation	1
 java/readme.mustache	branch:decided.clientSecuritySchemeDescriptions	1
-java/readme.mustache	branch:decided.clientSecuritySchemeEnvVars	1
 java/readme.mustache	branch:decided.clientSseStreamOperation	1
 java/readme.mustache	branch:licenseName	1
 java/readme.mustache	branch:vendorExtensions.decidedCall.callPagination.isLink	1
@@ -1261,7 +1254,6 @@ java/skills.mustache	branch:decided.clientHasSseStreamOperation	1
 java/skills.mustache	branch:decided.clientJsonLinesStreamOperation	1
 java/skills.mustache	branch:decided.clientPagedOperation	1
 java/skills.mustache	branch:decided.clientSecuritySchemeDescriptions	1
-java/skills.mustache	branch:decided.clientSecuritySchemeEnvVars	1
 java/skills.mustache	branch:decided.clientSseStreamOperation	1
 java/skills.mustache	branch:vendorExtensions.decidedCall.callPagination.isLink	1
 java/skills.mustache	branch:vendorExtensions.decidedCall.callPagination.itemModel	1
@@ -1287,13 +1279,11 @@ java/test/ObjectSerializerTest.mustache	section:isLast	2
 java/test/ReadmeTest.mustache	branch:-first	1
 java/test/ReadmeTest.mustache	branch:decided.clientHasExampleOperation	2
 java/test/ReadmeTest.mustache	branch:decided.clientHasSecuritySchemeEnvVars	1
-java/test/ReadmeTest.mustache	branch:decided.clientSecuritySchemeEnvVars	1
 java/test/ReadmeTest.mustache	branch:generateExamples	2
 java/test/SchemeAuthenticatorTest.mustache	branch:decided.clientHasApiKeyAuth	3
 java/test/SchemeAuthenticatorTest.mustache	branch:decided.clientHasBasicAuth	2
 java/test/SchemeAuthenticatorTest.mustache	section:hasBearerAuth	10
 java/test/SkillsTest.mustache	branch:decided.clientHasSecuritySchemeEnvVars	1
-java/test/SkillsTest.mustache	branch:decided.clientSecuritySchemeEnvVars	1
 java/usage_statements.mustache	branch:decided.clientExampleOperation	1
 java/usage_statements.mustache	branch:decided.clientHasExampleOperation	2
 java/usage_statements.mustache	section:returnType	2
@@ -1434,7 +1424,6 @@ kotlin/readme.mustache	branch:decided.clientHasSseStreamOperation	1
 kotlin/readme.mustache	branch:decided.clientJsonLinesStreamOperation	1
 kotlin/readme.mustache	branch:decided.clientPagedOperation	1
 kotlin/readme.mustache	branch:decided.clientSecuritySchemeDescriptions	1
-kotlin/readme.mustache	branch:decided.clientSecuritySchemeEnvVars	1
 kotlin/readme.mustache	branch:decided.clientSseStreamOperation	1
 kotlin/readme.mustache	branch:hasOpenTelemetryAdapter	1
 kotlin/readme.mustache	branch:licenseName	1
@@ -1469,7 +1458,6 @@ kotlin/skills.mustache	branch:decided.clientHasSseStreamOperation	1
 kotlin/skills.mustache	branch:decided.clientJsonLinesStreamOperation	1
 kotlin/skills.mustache	branch:decided.clientPagedOperation	1
 kotlin/skills.mustache	branch:decided.clientSecuritySchemeDescriptions	1
-kotlin/skills.mustache	branch:decided.clientSecuritySchemeEnvVars	1
 kotlin/skills.mustache	branch:decided.clientSseStreamOperation	1
 kotlin/skills.mustache	branch:hasOpenTelemetryAdapter	1
 kotlin/skills.mustache	branch:vendorExtensions.decidedCall.callPagination.isUrlPaged	2
@@ -1595,7 +1583,6 @@ node/api_info.mustache	branch:appName	1
 node/api_info.mustache	lambda:slashComment	2
 node/api_info.mustache	section:appDescriptionProse	1
 node/auth/scheme_authenticator.mustache	section:hasOAuth2MetadataUrl	1
-node/auth/scheme_authenticator.mustache	section:optional	1
 node/auth/scheme_authenticator.mustache	section:schemeDeprecated	1
 node/auth/scheme_authenticator.mustache	section:typeImports	1
 node/base_api.mustache	branch:decided.clientHasDigestAuth	5
@@ -2247,7 +2234,6 @@ python/readme.mustache	branch:decided.clientHasSseStreamOperation	1
 python/readme.mustache	branch:decided.clientJsonLinesStreamOperation	1
 python/readme.mustache	branch:decided.clientPagedOperation	1
 python/readme.mustache	branch:decided.clientSecuritySchemeDescriptions	1
-python/readme.mustache	branch:decided.clientSecuritySchemeEnvVars	1
 python/readme.mustache	branch:decided.clientSseStreamOperation	1
 python/readme.mustache	branch:licenseName	1
 python/readme.mustache	branch:vendorExtensions.decidedCall.callScopeSummary	2
@@ -2282,7 +2268,6 @@ python/skills.mustache	branch:decided.clientHasSseStreamOperation	1
 python/skills.mustache	branch:decided.clientJsonLinesStreamOperation	1
 python/skills.mustache	branch:decided.clientPagedOperation	1
 python/skills.mustache	branch:decided.clientSecuritySchemeDescriptions	1
-python/skills.mustache	branch:decided.clientSecuritySchemeEnvVars	1
 python/skills.mustache	branch:decided.clientSseStreamOperation	1
 python/skills.mustache	section:binaryStreamExample	1
 python/skills.mustache	section:bodyParam	1
@@ -2524,7 +2509,6 @@ ruby/readme.mustache	branch:decided.clientHasSseStreamOperation	1
 ruby/readme.mustache	branch:decided.clientJsonLinesStreamOperation	1
 ruby/readme.mustache	branch:decided.clientPagedOperation	1
 ruby/readme.mustache	branch:decided.clientSecuritySchemeDescriptions	1
-ruby/readme.mustache	branch:decided.clientSecuritySchemeEnvVars	1
 ruby/readme.mustache	branch:decided.clientSseStreamOperation	1
 ruby/readme.mustache	branch:licenseName	1
 ruby/readme.mustache	branch:vendorExtensions.decidedCall.callScopeSummary	2
@@ -2557,7 +2541,6 @@ ruby/skills.mustache	branch:decided.clientHasSseStreamOperation	1
 ruby/skills.mustache	branch:decided.clientJsonLinesStreamOperation	1
 ruby/skills.mustache	branch:decided.clientPagedOperation	1
 ruby/skills.mustache	branch:decided.clientSecuritySchemeDescriptions	1
-ruby/skills.mustache	branch:decided.clientSecuritySchemeEnvVars	1
 ruby/skills.mustache	branch:decided.clientSseStreamOperation	1
 ruby/skills.mustache	section:bodyParam	2
 ruby/skills.mustache	section:hasAnyOAuth2	1
@@ -2584,7 +2567,6 @@ ruby/test/oauth2_token_manager_test.mustache	section:schemeEnvironmentEntries	1
 ruby/test/readme_test.mustache	branch:-first	1
 ruby/test/readme_test.mustache	branch:decided.clientHasClientSchemes	1
 ruby/test/readme_test.mustache	branch:decided.clientHasExampleOperation	1
-ruby/test/readme_test.mustache	branch:decided.clientSecuritySchemeEnvVars	1
 ruby/test/readme_test.mustache	branch:generateExamples	1
 ruby/test/scheme_authenticator_test.mustache	branch:decided.clientHasApiKeyHeaderNames	1
 ruby/test/scheme_authenticator_test.mustache	section:credentials	1
@@ -2592,7 +2574,6 @@ ruby/test/scheme_authenticator_test.mustache	section:metadataUrlTest	1
 ruby/test/scheme_authenticator_test.mustache	section:schemeEnvironmentEntries	2
 ruby/test/skills_test.mustache	branch:-first	4
 ruby/test/skills_test.mustache	branch:decided.clientHasClientSchemes	1
-ruby/test/skills_test.mustache	branch:decided.clientSecuritySchemeEnvVars	1
 ruby/usage_statements.mustache	branch:decided.clientExampleOperation	1
 ruby/usage_statements.mustache	branch:decided.clientHasExampleOperation	2
 ruby/usage_statements.mustache	section:returnType	2
@@ -2828,7 +2809,6 @@ rust/readme.mustache	branch:decided.clientHasSseStreamOperation	1
 rust/readme.mustache	branch:decided.clientJsonLinesStreamOperation	3
 rust/readme.mustache	branch:decided.clientPagedOperation	1
 rust/readme.mustache	branch:decided.clientSecuritySchemeDescriptions	1
-rust/readme.mustache	branch:decided.clientSecuritySchemeEnvVars	1
 rust/readme.mustache	branch:decided.clientSseStreamOperation	3
 rust/readme.mustache	branch:hasOpenTelemetryAdapter	1
 rust/readme.mustache	branch:licenseName	1
@@ -2863,7 +2843,6 @@ rust/skills.mustache	branch:decided.clientHasSseStreamOperation	1
 rust/skills.mustache	branch:decided.clientJsonLinesStreamOperation	3
 rust/skills.mustache	branch:decided.clientPagedOperation	1
 rust/skills.mustache	branch:decided.clientSecuritySchemeDescriptions	1
-rust/skills.mustache	branch:decided.clientSecuritySchemeEnvVars	1
 rust/skills.mustache	branch:decided.clientSseStreamOperation	3
 rust/skills.mustache	branch:decidedSlot.slotOptions	1
 rust/skills.mustache	branch:decidedSlot.slotServer	1
@@ -2914,18 +2893,6 @@ rust/test/server_configuration_test.mustache	branch:decided.clientServerConfigs	
 rust/usage_statements.mustache	branch:decided.clientExampleOperation	1
 rust/usage_statements.mustache	branch:decided.clientHasExampleOperation	2
 rust/usage_statements.mustache	branch:vendorExtensions.decided.opReturns	2
-swift/auth/scheme_authenticator.mustache	section:fallible	2
-swift/auth/scheme_authenticator.mustache	section:hasEnvVars	2
-swift/auth/scheme_authenticator.mustache	section:hasOAuth2MetadataUrl	2
-swift/auth/scheme_authenticator.mustache	section:isBearer	1
-swift/auth/scheme_authenticator.mustache	section:needsOverride	2
-swift/auth/scheme_authenticator.mustache	section:schemeDeprecated	2
-swift/auth/scheme_authenticator.mustache	section:throwing	1
-swift/constraint_validator.mustache	branch:decided.clientConstraintModels	1
-swift/constraint_validator.mustache	branch:decided.clientHasConstraintModels	3
-swift/constraint_validator.mustache	section:hasChecks	2
-swift/constraint_validator.mustache	section:hasNestedItemsModel	1
-swift/constraint_validator.mustache	section:hasNestedModel	1
 swift/readme.mustache	branch:-first	3
 swift/readme.mustache	branch:decided.clientBinaryStreamOperation	1
 swift/readme.mustache	branch:decided.clientExampleOperation	1
@@ -2942,7 +2909,6 @@ swift/readme.mustache	branch:decided.clientHasSseStreamOperation	1
 swift/readme.mustache	branch:decided.clientJsonLinesStreamOperation	1
 swift/readme.mustache	branch:decided.clientPagedOperation	1
 swift/readme.mustache	branch:decided.clientSecuritySchemeDescriptions	1
-swift/readme.mustache	branch:decided.clientSecuritySchemeEnvVars	1
 swift/readme.mustache	branch:decided.clientSseStreamOperation	1
 swift/readme.mustache	branch:licenseName	1
 swift/readme.mustache	branch:vendorExtensions.decided.opHasScopeSummary	2
@@ -2950,11 +2916,6 @@ swift/readme.mustache	branch:vendorExtensions.decided.opReturns	1
 swift/readme.mustache	section:appSummary	1
 swift/readme.mustache	section:authors	1
 swift/readme.mustache	section:hasPagedOperation	1
-swift/servers.mustache	branch:decided.clientServerConfigs	2
-swift/servers.mustache	section:hasVariables	2
-swift/servers.mustache	section:serverDescription	2
-swift/servers.mustache	section:serverName	1
-swift/servers.mustache	section:varDescription	1
 swift/skills.mustache	branch:-first	4
 swift/skills.mustache	branch:decided.clientBinaryStreamOperation	1
 swift/skills.mustache	branch:decided.clientHasApiKeyAuth	1
@@ -2974,25 +2935,11 @@ swift/skills.mustache	branch:decided.clientHasSseStreamOperation	1
 swift/skills.mustache	branch:decided.clientJsonLinesStreamOperation	1
 swift/skills.mustache	branch:decided.clientPagedOperation	1
 swift/skills.mustache	branch:decided.clientSecuritySchemeDescriptions	1
-swift/skills.mustache	branch:decided.clientSecuritySchemeEnvVars	1
 swift/skills.mustache	branch:decided.clientSseStreamOperation	1
 swift/skills.mustache	section:hasPagedOperation	1
-swift/test/BasicAuthenticatorTests.mustache	branch:decided.clientHasDigestAuth	1
-swift/test/BasicAuthenticatorTests.mustache	branch:decided.clientPerSchemeAuthEntries	4
-swift/test/BasicAuthenticatorTests.mustache	section:isBasicScheme	4
-swift/test/BasicAuthenticatorTests.mustache	section:isBearerScheme	1
-swift/test/BearerAuthenticatorTests.mustache	branch:decided.clientPerSchemeAuthEntries	4
-swift/test/BearerAuthenticatorTests.mustache	section:isBearerScheme	4
-swift/test/BearerAuthenticatorTests.mustache	section:isFirstBearerScheme	1
 swift/test/ClientTests.mustache	branch:-first	5
 swift/test/ClientTests.mustache	branch:decided.clientPerSchemeAuthEntries	6
 swift/test/ClientTests.mustache	branch:vendorExtensions.decided.opHasPagesMethod	1
 swift/test/ClientTests.mustache	branch:vendorExtensions.decided.opStreamOnly	2
 swift/test/ClientTests.mustache	section:hasEmptyVariableBhv	1
 swift/test/ClientTests.mustache	section:metadataUrlTest	1
-swift/test/MetadataTests.mustache	branch:decided.clientHasExampleOperation	1
-swift/test/MetadataTests.mustache	branch:decided.clientHasSecuritySchemeEnvVars	1
-swift/test/MetadataTests.mustache	branch:generateExamples	1
-swift/usage_statements.mustache	branch:decided.clientExampleOperation	1
-swift/usage_statements.mustache	branch:decided.clientHasExampleOperation	2
-swift/usage_statements.mustache	branch:vendorExtensions.decided.opReturns	2

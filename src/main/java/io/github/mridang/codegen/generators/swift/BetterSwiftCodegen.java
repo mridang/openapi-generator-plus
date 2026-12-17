@@ -417,7 +417,8 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     public Map<String, Object> postProcessSupportingFileData(Map<String, Object> objs) {
         putGroupOperations(objs, "PetApi", "petGroup");
         final Map<String, Object> data = super.postProcessSupportingFileData(objs);
-        data.put("swiftClient", new SwiftClientView(data));
+        data.put("swiftClient", new SwiftClientView(
+                data, text -> modelDescriptor().stringLiteral(text), text -> docText().line(text)));
         return data;
     }
 
@@ -840,26 +841,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     @Override
     protected String renderSchemeAuthenticator(SchemeAuthSpec spec) {
         final Map<String, Object> ctx = baseSchemeContext(spec);
-        ctx.put("imports", List.of());
-        final boolean hasEnvVars = Boolean.TRUE.equals(ctx.get("hasEnvVars"));
-        /* Basic, Bearer and Digest take the same argument labels as their base class, so the
-           initializer of the scheme class overrides the base one. */
-        final boolean needsOverride =
-                spec.kind() == SchemeKind.BASIC
-                        || spec.kind() == SchemeKind.BEARER
-                        || spec.kind() == SchemeKind.DIGEST;
-        ctx.put("needsOverride", needsOverride);
-        ctx.put("isBearer", spec.kind() == SchemeKind.BEARER);
-        ctx.put("constructorSignature", buildSwiftConstructorSignature(spec, hasEnvVars, true));
-        ctx.put("environmentSignature", buildSwiftConstructorSignature(spec, hasEnvVars, false));
-        ctx.put("forwardArguments", buildSwiftForwardArguments(spec));
-        ctx.put("superCall", SwiftSchemeArguments.SUPER.joined(spec));
-        // Basic, Bearer, API-key and Digest initializers validate their credentials and
-        // throw ConfigurationException; the scheme subclass rethrows.
-        final boolean superThrows = spec.kind().validatesCredentials();
-        ctx.put("fallible", superThrows);
-        // A credential that can come from the environment can be missing, which throws.
-        ctx.put("throwing", superThrows || hasEnvVars);
+        SwiftSchemeArguments.decide(ctx, spec);
         if (spec.isPrimary()) {
             recordSchemeAuthenticator(spec, ctx);
         }
@@ -903,39 +885,6 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         perSchemeAuthEntries.add(entry);
         additionalProperties.put("perSchemeAuthEntries", perSchemeAuthEntries);
         additionalProperties.put("hasPerSchemeAuthEntries", true);
-    }
-
-    /**
-     * The parameter list of a scheme authenticator's initializer. A credential that has an
-     * environment variable is optional, so the variable can supply it; the host never is.
-     *
-     * @param spec the scheme
-     * @param optionalCredentials whether every credential is an optional {@code String?}
-     * @param withDefaults whether an optional credential defaults to {@code nil}
-     * @return the parameter list, such as {@code host: String, token: String? = nil}
-     */
-    static String buildSwiftConstructorSignature(
-            SchemeAuthSpec spec, boolean optionalCredentials, boolean withDefaults) {
-        return spec.paramNames().stream()
-                .map(
-                        name ->
-                                optionalCredentials && !"host".equals(name)
-                                        ? name + ": String?" + (withDefaults ? " = nil" : "")
-                                        : name + ": String")
-                .collect(Collectors.joining(", "));
-    }
-
-    /**
-     * The argument list that forwards a scheme authenticator's own parameters to another
-     * initializer of the same class.
-     *
-     * @param spec the scheme
-     * @return the arguments, such as {@code host: host, token: token}
-     */
-    static String buildSwiftForwardArguments(SchemeAuthSpec spec) {
-        return spec.paramNames().stream()
-                .map(name -> name + ": " + name)
-                .collect(Collectors.joining(", "));
     }
 
     static String formatSwiftScopes(@Nullable Map<String, String> scopes) {

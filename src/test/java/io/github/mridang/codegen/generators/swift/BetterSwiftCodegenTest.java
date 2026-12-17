@@ -1,6 +1,5 @@
 package io.github.mridang.codegen.generators.swift;
 
-import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
 import static org.assertj.core.api.Assertions.assertThat;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
@@ -62,38 +61,8 @@ class BetterSwiftCodegenTest {
         assertTrue(new BetterSwiftCodegen().mintsOptionsForEveryOperation());
     }
 
-    private static SchemeAuthSpec scheme(String baseClass, List<String> params) {
-        return new SchemeAuthSpec(
-                "scheme", "Scheme", "", baseClass, false, params, null, null, null, null, null, null, null);
-    }
 
     /* A credential that an environment variable can supply is optional; the host never is (F862). */
-    @Test
-    void credentialsThatTheEnvironmentCanSupplyAreOptional() {
-        final SchemeAuthSpec basic =
-                scheme("BasicAuthenticator", List.of("host", "username", "password"));
-        assertEquals(
-                "host: String, username: String? = nil, password: String? = nil",
-                BetterSwiftCodegen.buildSwiftConstructorSignature(basic, true, true));
-        assertEquals(
-                "host: String, username: String, password: String",
-                BetterSwiftCodegen.buildSwiftConstructorSignature(basic, false, true));
-        assertEquals(
-                "host: String, username: String?, password: String?",
-                BetterSwiftCodegen.buildSwiftConstructorSignature(basic, true, false));
-    }
-
-    @Test
-    void theForwardingCallPassesEveryParameterOn() {
-        assertEquals(
-                "host: host, clientId: clientId, clientSecret: clientSecret",
-                BetterSwiftCodegen.buildSwiftForwardArguments(
-                        scheme(
-                                "OAuth2ClientCredentialsAuthenticator",
-                                List.of("host", "clientId", "clientSecret"))));
-    }
-
-    /* An integer enum member follows the same lowerCamel naming as the rest of the SDK. */
     @Test
     void integerEnumMembersAreLowerCamelCase() {
         final BetterSwiftCodegen codegen = new BetterSwiftCodegen();
