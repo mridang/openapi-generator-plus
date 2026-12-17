@@ -2,6 +2,7 @@ package io.github.mridang.codegen;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.mridang.codegen.generators.helpers.LogiclessTemplates;
 import io.github.mridang.codegen.generators.helpers.ThinBaseline;
 import io.github.mridang.codegen.generators.helpers.ThinTemplateScanner;
 import java.io.IOException;
@@ -47,6 +48,17 @@ public class TemplatesStayThinTest {
     if (update) {
       Files.write(BASELINE, ThinBaseline.format(ThinBaseline.lowered(baseline, current)), StandardCharsets.UTF_8);
     }
+  }
+
+  @Test
+  void finishedTemplatesStayLogicless() throws IOException {
+    final List<String> problems =
+        LogiclessTemplates.problems(Paths.get("src/test/resources/thin-templates/logicless"), TEMPLATES_DIR);
+    assertTrue(
+        problems.isEmpty(),
+        "A template that is marked finished is not logicless. Make the decision in Java and hand the"
+            + " template a value or a list (see \"Logicless templates\" in generators/AGENTS.md):\n  "
+            + String.join("\n  ", problems));
   }
 
   private static void printSummary(

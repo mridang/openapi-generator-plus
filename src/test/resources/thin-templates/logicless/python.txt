@@ -1,0 +1,10 @@
+# Python templates that are finished: logicless, and kept that way by TemplatesStayThinTest.
+# `template <path>` marks a file finished (its partials must be finished too).
+# `loop <name>` names a section those templates may open; it must be a list that Java prepared.
+template python/api/operation_args.mustache
+template python/api/operation_doc_raises.mustache
+template python/api/operation_pages_protocol.mustache
+loop vendorExtensions.decidedCall.callSignature
+loop vendorExtensions.decidedCall.callContentTypeArguments
+loop vendorExtensions.decidedCall.callErrorResponses
+loop schemaBodies

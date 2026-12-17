@@ -2174,13 +2174,11 @@ python/api/api.mustache	section:tagExternalDocs	1
 python/api/api.mustache	section:tagParent	1
 python/api/api.mustache	section:tagSummary	1
 python/api/api.mustache	section:vendorExtensions.pluralExamples	2
-python/api/operation_args.mustache	branch:vendorExtensions.decidedCall.callContentTypeChoice	1
 python/api/operation_doc_examples.mustache	branch:vendorExtensions.decidedCall.callExamples	1
 python/api/operation_doc_examples.mustache	branch:vendorExtensions.decidedCall.callExposedExtensions	1
 python/api/operation_doc_examples.mustache	section:vendorExtensions.op.hasExposedExtensions	1
 python/api/operation_doc_examples.mustache	section:vendorExtensions.op.hasOperationExamples	1
 python/api/operation_doc_raises.mustache	branch:vendorExtensions.decidedCall.callErrorResponses	1
-python/api/operation_doc_raises.mustache	section:hasSchema	3
 python/api/operation_pages.mustache	branch:vendorExtensions.decidedCall.callBody	1
 python/api/operation_pages.mustache	branch:vendorExtensions.decidedCall.callContentTypeChoice	2
 python/api/operation_pages.mustache	branch:vendorExtensions.decidedCall.callDeprecated	1
@@ -2195,9 +2193,6 @@ python/api/operation_pages.mustache	branch:vendorExtensions.decidedCall.callPagi
 python/api/operation_pages.mustache	branch:vendorExtensions.decidedCall.callPagination.isUrlPaged	3
 python/api/operation_pages.mustache	branch:vendorExtensions.decidedCall.callPagination.itemsFromBody	2
 python/api/operation_pages.mustache	section:isDeprecated	2
-python/api/operation_pages_protocol.mustache	branch:vendorExtensions.decidedCall.callPagination.isOffset	1
-python/api/operation_pages_protocol.mustache	branch:vendorExtensions.decidedCall.callPagination.isPage	1
-python/api/operation_pages_protocol.mustache	branch:vendorExtensions.decidedCall.callPagination.isUrlPaged	1
 python/api/operation_prelude.mustache	branch:required	1
 python/api/operation_prelude.mustache	branch:vendorExtensions.decided.allowReserved	6
 python/api/operation_prelude.mustache	branch:vendorExtensions.decided.cookieStyle	2
