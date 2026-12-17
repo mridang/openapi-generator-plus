@@ -24,16 +24,10 @@ var (
 	/* Server{{serverIndex}} is the server configuration for: {{{decided.rowUrlBlockComment}}}{{#serverDescription}}
 	 * {{{decided.rowDescriptionBlockComment}}}{{/serverDescription}} */
 	Server{{serverIndex}} = NewNamedServerConfiguration(
-		"{{#serverName}}{{#goStringLiteral}}{{{serverName}}}{{/goStringLiteral}}{{/serverName}}",
-		"{{#goStringLiteral}}{{{serverUrl}}}{{/goStringLiteral}}",
-		"{{#serverDescription}}{{#goStringLiteral}}{{{serverDescription}}}{{/goStringLiteral}}{{/serverDescription}}",
-		{{#hasVariables}}map[string]ServerVariable{
-{{#serverVariables}}			"{{#goStringLiteral}}{{{varName}}}{{/goStringLiteral}}": NewServerVariable(
-				"{{#goStringLiteral}}{{{varDefault}}}{{/goStringLiteral}}",
-				"{{#varDescription}}{{#goStringLiteral}}{{{varDescription}}}{{/goStringLiteral}}{{/varDescription}}",
-				{{#hasEnumValues}}[]string{ {{#varEnumValues}}"{{#goStringLiteral}}{{{.}}}{{/goStringLiteral}}"{{^-last}}, {{/-last}}{{/varEnumValues}} }{{/hasEnumValues}}{{^hasEnumValues}}nil{{/hasEnumValues}},
-			),
-{{/serverVariables}}		}{{/hasVariables}}{{^hasVariables}}map[string]ServerVariable{}{{/hasVariables}},
+		"{{{goNameLiteral}}}",
+		"{{{goUrlLiteral}}}",
+		"{{{goDescriptionLiteral}}}",
+		{{{goVariables}}},
 	)
 
 {{/decided.clientServerConfigs}}

@@ -549,6 +549,30 @@ class BetterGoCodegenTest {
   }
 
   @Test
+  @DisplayName("a declared server is written with escaped literals and one entry per variable")
+  void serverTextsSpellTheVariables() {
+    final Map<String, Object> texts = BetterGoCodegen.serverTexts(Map.of(
+        "serverUrl", "https://{region}.example.com", "serverDescription", "say \"hi\"",
+        "serverVariables", List.of(
+            Map.of("varName", "region", "varDefault", "eu", "varEnumValues", List.of("eu", "us")),
+            Map.of("varName", "port", "varDefault", "443", "varDescription", "the port"))));
+    assertEquals("", texts.get("goNameLiteral"));
+    assertEquals("say \\\"hi\\\"", texts.get("goDescriptionLiteral"));
+    assertEquals("map[string]ServerVariable{\n"
+        + "\t\t\t\"region\": NewServerVariable(\n\t\t\t\t\"eu\",\n\t\t\t\t\"\",\n"
+        + "\t\t\t\t[]string{ \"eu\", \"us\" },\n\t\t\t),\n"
+        + "\t\t\t\"port\": NewServerVariable(\n\t\t\t\t\"443\",\n\t\t\t\t\"the port\",\n"
+        + "\t\t\t\tnil,\n\t\t\t),\n\t\t}", texts.get("goVariables"));
+  }
+
+  @Test
+  @DisplayName("a server without variables is written with an empty map")
+  void serverTextsWithoutVariables() {
+    assertEquals("map[string]ServerVariable{}",
+        BetterGoCodegen.serverTexts(Map.of("serverUrl", "/")).get("goVariables"));
+  }
+
+  @Test
   void serverSelectorPlacement() {
     org.junit.jupiter.api.Assertions.assertEquals(ServerPlacement.MOVED_BEFORE_OPTIONS, new BetterGoCodegen().serverPlacement());
   }

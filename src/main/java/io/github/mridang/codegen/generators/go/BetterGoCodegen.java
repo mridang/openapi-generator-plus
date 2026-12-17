@@ -1873,6 +1873,61 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     }
 
 
+    /** {@inheritDoc} */
+    @Override
+    public Map<String, Object> postProcessSupportingFileData(final Map<String, Object> objs) {
+        final Map<String, Object> data = super.postProcessSupportingFileData(objs);
+        final Object servers = additionalProperties.get("serverConfigs");
+        for (final Object server : servers instanceof List ? (List<?>) servers : List.of()) {
+            @SuppressWarnings("unchecked")
+            final Map<String, Object> row = (Map<String, Object>) server;
+            row.putAll(serverTexts(row));
+        }
+        return data;
+    }
+
+    /**
+     * The Go text of one declared server, by the name the servers template prints it under.
+     *
+     * @param server the server as the shared generator describes it
+     * @return the literal bodies of its name, URL and description, and the map of its variables
+     */
+    static Map<String, Object> serverTexts(final Map<String, Object> server) {
+        final Map<String, Object> texts = new LinkedHashMap<>();
+        texts.put("goNameLiteral", goStringBody(Objects.toString(server.get("serverName"), "")));
+        texts.put("goUrlLiteral", goStringBody(Objects.toString(server.get("serverUrl"), "")));
+        texts.put("goDescriptionLiteral", goStringBody(Objects.toString(server.get("serverDescription"), "")));
+        final StringBuilder variables = new StringBuilder("map[string]ServerVariable{");
+        final Object declared = server.get("serverVariables");
+        if (declared instanceof List) {
+            variables.append('\n');
+            for (final Object entry : (List<?>) declared) {
+                final Map<?, ?> variable = (Map<?, ?>) entry;
+                String values = "nil";
+                final Object enumValues = variable.get("varEnumValues");
+                if (enumValues instanceof List) {
+                    final StringBuilder list = new StringBuilder("[]string{ ");
+                    String separator = "";
+                    for (final Object value : (List<?>) enumValues) {
+                        list.append(separator).append('"').append(goStringBody(String.valueOf(value))).append('"');
+                        separator = ", ";
+                    }
+                    values = list.append(" }").toString();
+                }
+                variables.append("\t\t\t\"").append(goStringBody(Objects.toString(variable.get("varName"), "")))
+                        .append("\": NewServerVariable(\n\t\t\t\t\"")
+                        .append(goStringBody(Objects.toString(variable.get("varDefault"), "")))
+                        .append("\",\n\t\t\t\t\"")
+                        .append(goStringBody(Objects.toString(variable.get("varDescription"), "")))
+                        .append("\",\n\t\t\t\t").append(values).append(",\n\t\t\t),\n");
+            }
+            variables.append("\t\t");
+        }
+        texts.put("goVariables", variables.append('}').toString());
+        return texts;
+    }
+
+
     /** How the constraint validator of the language is written. */
     @Override
     protected io.github.mridang.codegen.generators.ConstraintSyntax constraintSyntax() {

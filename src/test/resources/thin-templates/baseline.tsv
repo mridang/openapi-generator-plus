@@ -1160,12 +1160,7 @@ go/readme.mustache	section:appSummary	1
 go/readme.mustache	section:hasAuthors	1
 go/readme.mustache	section:hasPagedOperation	1
 go/servers.mustache	branch:decided.clientServerConfigs	1
-go/servers.mustache	section:goStringLiteral	7
-go/servers.mustache	section:hasEnumValues	2
-go/servers.mustache	section:hasVariables	2
-go/servers.mustache	section:serverDescription	2
-go/servers.mustache	section:serverName	1
-go/servers.mustache	section:varDescription	1
+go/servers.mustache	section:serverDescription	1
 go/skills.mustache	branch:-first	12
 go/skills.mustache	branch:decided.clientBinaryStreamOperation	1
 go/skills.mustache	branch:decided.clientHasAnyOAuth2	1
