@@ -157,6 +157,7 @@ class BetterNodeCodegenTest {
         assertEquals("/**\n * A thing.\n *\n * @deprecated This schema is deprecated.\n"
                         + " * @see {@link https://example.com/items} More\n */\n",
                 BetterNodeCodegen.schemaDocBlock(DOC_TEXT, "A thing.", docs, true));
+        // Pins current output, which is a defect: the description is replaced by the object's toString.
         assertEquals("/**\n * " + DOC_TEXT.comment(docs.toString()) + "\n *\n"
                         + " * @see {@link https://example.com/items} More\n */\n",
                 BetterNodeCodegen.schemaDocBlock(DOC_TEXT, "A thing.", docs, false));
