@@ -117,3 +117,9 @@ lambda javadocCode
 lambda quotedLiteral
 lambda doubleQuotedBody
 lambda escapeXml
+
+# Elixir: lists ElixirTemplateView hands to logicless templates.
+collection elixirView.appDescriptions
+collection elixirView.appNameComments
+collection elixirView.examples
+collection elixirView.tests

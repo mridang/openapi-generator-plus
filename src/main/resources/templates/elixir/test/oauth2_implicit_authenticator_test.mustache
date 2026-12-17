@@ -1,4 +1,4 @@
-{{#generateTests}}
+{{#elixirView.tests}}
 defmodule {{moduleName}}.Auth.OAuth.OAuth2ImplicitAuthenticatorTest do
   use ExUnit.Case, async: true
 
@@ -205,4 +205,4 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2ImplicitAuthenticatorTest do
     end
   end
 end
-{{/generateTests}}
+{{/elixirView.tests}}

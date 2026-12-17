@@ -1,4 +1,4 @@
-{{#generateTests}}
+{{#elixirView.tests}}
 defmodule {{moduleName}}.Auth.OAuth.OAuth2TokenManagerTest do
   use ExUnit.Case, async: false
 
@@ -1978,4 +1978,4 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2TokenManagerTest do
   end
 {{/decided.clientHasOAuth2DeviceAuthorization}}
 end
-{{/generateTests}}
+{{/elixirView.tests}}

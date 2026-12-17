@@ -1,4 +1,4 @@
-{{#generateTests}}
+{{#elixirView.tests}}
 defmodule {{moduleName}}.SchemeAuthenticatorTest do
   use ExUnit.Case, async: false
 
@@ -309,4 +309,4 @@ defmodule {{moduleName}}.SchemeAuthenticatorTest do
     end
   end
 end
-{{/generateTests}}
+{{/elixirView.tests}}

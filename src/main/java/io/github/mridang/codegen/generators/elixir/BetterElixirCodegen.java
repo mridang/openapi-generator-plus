@@ -943,6 +943,8 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         additionalProperties.put(
                 "userAgentDefault", packageName + "/" + packageVersion + " (elixir)");
         additionalProperties.put("perSchemeAuthEntries", perSchemeAuthEntries);
+        additionalProperties.put(
+                "elixirView", new ElixirTemplateView(additionalProperties, text -> docText().comment(text)));
         putManifestProperties();
 
         final String libDir = Path.of("lib", packageName).toString();
