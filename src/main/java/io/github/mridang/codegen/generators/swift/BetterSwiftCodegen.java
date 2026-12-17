@@ -12,6 +12,7 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.generators.operation.DecidedOptions;
 import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
+import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
@@ -29,6 +30,7 @@ import java.util.Optional;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.UnaryOperator;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
@@ -655,64 +657,13 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         ext.put("swiftDeclaredKeys", hasFields ? "Set(CodingKeys.allCases.map { $0.rawValue })" : "Set<String>()");
     }
 
-    /** Adds the statements that read each declared header, which depend on the header's type. */
+    /** Adds the declared headers as the rows the logicless template prints. */
     @Override
     protected Map<String, String> responseHeadersFiles(
             CodegenOperation op, DecidedResponseHeaders headers, Map<String, Object> context) {
-        context.put("swiftHeaderReads", headerReads(headers.headers()));
+        context.put("swiftHeaders", SwiftResponseHeader.of(
+                headers.headers(), text -> docText().comment(text), text -> docText().line(text)));
         return super.responseHeadersFiles(op, headers, context);
-    }
-
-    /**
-     * The initialiser arguments that read the declared headers, one per header, each on its own
-     * lines.
-     *
-     * @param headers the declared headers, in order
-     * @return the arguments, empty when there is none
-     */
-    static String headerReads(List<DecidedResponseHeaders.Header> headers) {
-        final StringBuilder out = new StringBuilder();
-        for (int i = 0; i < headers.size(); i++) {
-            out.append(headerRead(headers.get(i))).append(i == headers.size() - 1 ? "\n" : ",\n");
-        }
-        return out.toString();
-    }
-
-    private static String headerRead(DecidedResponseHeaders.Header header) {
-        final String head = "            " + header.varName() + ": ";
-        final String name = "\"" + header.wireName() + "\"";
-        final String values = "headers.values(forName: " + name + ")";
-        if (header.isSetCookie()) {
-            return head + values + ".isEmpty ? nil : " + values;
-        }
-        if (header.isString()) {
-            return header.isArray()
-                    ? head + values + ".isEmpty ? nil : " + values + ".flatMap(items)"
-                    : head + "headers.value(forName: " + name + ")";
-        }
-        final String item = header.itemDataType();
-        final StringBuilder convert = new StringBuilder();
-        if (header.isBoolean()) {
-            convert.append("Bool($0)");
-        }
-        if (header.isInteger()) {
-            convert.append(item).append("($0)");
-        }
-        if (header.isLong()) {
-            convert.append(item).append("($0)");
-        }
-        if (header.isNumber()) {
-            convert.append(header.isDecimal()
-                    ? "ExactDecimal(string: $0)"
-                    : item + "($0).flatMap { $0.isFinite ? $0 : nil }");
-        }
-        if (header.isDateTime()) {
-            convert.append("ObjectSerializer.parseDate($0)");
-        }
-        final String parsed = ", " + name + ", \"" + header.kind() + "\") { " + convert + " }\n            }";
-        return header.isArray()
-                ? head + "try typedList(" + values + ") { item in\n                try parse(item" + parsed
-                : head + "try headers.value(forName: " + name + ").map { raw in\n                try parse(raw" + parsed;
     }
 
     /** Marks each response type that is a tuple, which is decoded through its box. */
@@ -1387,7 +1338,29 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     protected boolean completeOptions(DecidedOptions options) {
         final Map<String, Object> context = options.context();
         context.put("packageName", packageName);
+        decideOptionRows(options.rows(), text -> docText().comment(text));
+        context.put("swiftCursorCopies", OptionalBlock.when(SwiftOperationView.truthy(context.get("hasCursorCopy"))));
         return true;
+    }
+
+    /**
+     * Adds to each field of an Options struct what the logicless template prints for it: its
+     * documentation and deprecation as blocks, the mark and default of an optional type, and the value
+     * the copy that moves to another page gives the field.
+     *
+     * @param rows the fields
+     * @param comment how text is written in a doc comment
+     */
+    static void decideOptionRows(List<Map<String, Object>> rows, UnaryOperator<String> comment) {
+        for (final Map<String, Object> row : rows) {
+            final Object description = row.get("description");
+            final boolean required = SwiftOperationView.truthy(row.get("required"));
+            row.put("swiftDocs", OptionalBlock.of(description == null ? null : comment.apply(description.toString())));
+            row.put("swiftDeprecations", OptionalBlock.when(SwiftOperationView.truthy(row.get("deprecated"))));
+            row.put("swiftOptionalMark", !required || SwiftOperationView.truthy(row.get("requiredNullable")) ? "?" : "");
+            row.put("swiftNilDefaults", OptionalBlock.when(!required));
+            row.put("swiftCopyValue", SwiftOperationView.truthy(row.get("isCursor")) ? "cursor" : row.get("name"));
+        }
     }
 
     /** {@inheritDoc} */

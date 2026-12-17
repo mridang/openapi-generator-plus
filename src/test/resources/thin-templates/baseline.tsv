@@ -610,7 +610,6 @@ elixir/api/api.mustache	section:tagSummary	1
 elixir/api/api.mustache	section:vendorExtensions.op.streamsAny	2
 elixir/api/options.mustache	section:callSettingsOnly	1
 elixir/api/options.mustache	section:deprecated	1
-elixir/api/options.mustache	section:examples	1
 elixir/api/response_headers.mustache	branch:decided.readsBeyondText	1
 elixir/api/response_headers.mustache	branch:decided.usesBoolean	1
 elixir/api/response_headers.mustache	branch:decided.usesDateTime	1
@@ -3016,12 +3015,6 @@ swift/api/operation_prelude.mustache	branch:vendorExtensions.decided.opMediaRang
 swift/api/operation_prelude.mustache	section:hasCookieParams	1
 swift/api/operation_prelude.mustache	section:isLast	1
 swift/api/operation_prelude.mustache	section:vendorExtensions.op.hasOptionsObject	1
-swift/api/options.mustache	section:deprecated	1
-swift/api/options.mustache	section:hasCursorCopy	1
-swift/api/options.mustache	section:isCursor	2
-swift/api/options.mustache	section:required	4
-swift/api/options.mustache	section:requiredNullable	2
-swift/api/response_headers.mustache	branch:hasDescription	2
 swift/auth/scheme_authenticator.mustache	section:fallible	2
 swift/auth/scheme_authenticator.mustache	section:hasEnvVars	2
 swift/auth/scheme_authenticator.mustache	section:hasOAuth2MetadataUrl	2

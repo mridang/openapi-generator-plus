@@ -609,30 +609,20 @@ class BetterSwiftCodegenTest {
     }
 
     @Test
-    @DisplayName("each declared response header is read by its type")
-    void responseHeaderReadText() {
-        final org.openapitools.codegen.CodegenProperty text = new org.openapitools.codegen.CodegenProperty();
-        text.baseName = "X-Name";
-        text.name = "xName";
-        text.dataType = "String";
-        text.isString = true;
-        final org.openapitools.codegen.CodegenProperty flag = new org.openapitools.codegen.CodegenProperty();
-        flag.baseName = "X-Done";
-        flag.name = "xDone";
-        flag.dataType = "Bool";
-        flag.isBoolean = true;
-        final org.openapitools.codegen.CodegenResponse response = new org.openapitools.codegen.CodegenResponse();
-        response.is2xx = true;
-        response.headers.addAll(List.of(text, flag));
-        final org.openapitools.codegen.CodegenOperation op = new org.openapitools.codegen.CodegenOperation();
-        op.responses = new java.util.ArrayList<>(List.of(response));
-        final String reads = BetterSwiftCodegen.headerReads(
-                io.github.mridang.codegen.generators.operation.DecidedResponseHeaders
-                        .of(op, "Read", new BetterSwiftCodegen().responseHeaderDialect())
-                        .headers());
-        assertThat(reads)
-                .contains(": headers.value(forName: \"X-Name\"),\n")
-                .contains("try parse(raw, \"X-Done\", \"boolean\") { Bool($0) }\n            }\n");
-        assertEquals("", BetterSwiftCodegen.headerReads(List.of()));
+    @DisplayName("each options field carries its mark, default and copy value")
+    void optionRows() {
+        final Map<String, Object> required = new java.util.HashMap<>(Map.of("name", "a", "required", true));
+        final Map<String, Object> cursor = new java.util.HashMap<>(
+                Map.of("name", "b", "required", false, "isCursor", true, "deprecated", true, "description", "d"));
+        BetterSwiftCodegen.decideOptionRows(List.of(required, cursor), text -> "<" + text + ">");
+        assertEquals("", required.get("swiftOptionalMark"));
+        assertEquals(List.of(), required.get("swiftNilDefaults"));
+        assertEquals("a", required.get("swiftCopyValue"));
+        assertEquals(List.of(), required.get("swiftDocs"));
+        assertEquals("?", cursor.get("swiftOptionalMark"));
+        assertEquals(List.of(true), cursor.get("swiftNilDefaults"));
+        assertEquals("cursor", cursor.get("swiftCopyValue"));
+        assertEquals(List.of("<d>"), cursor.get("swiftDocs"));
+        assertEquals(List.of(true), cursor.get("swiftDeprecations"));
     }
 }
