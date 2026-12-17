@@ -1957,6 +1957,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         }
         data.put("goClient", new GoClientView(data, docText(), BetterGoCodegen::goStringBody));
         data.put("goDocs", new GoDocsView(data, docText()));
+        data.put("goSchemeTests", new GoSchemeTestsView(data, modelDescriptor()::stringLiteral));
         return data;
     }
 
