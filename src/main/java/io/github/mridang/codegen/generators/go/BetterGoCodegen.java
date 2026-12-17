@@ -257,6 +257,9 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         additionalProperties.put("userAgentDefault", packageName + "/" + packageVersion + " (go)");
 
         additionalProperties.put("schemeAuthTests", schemeAuthTests);
+        additionalProperties.put(
+                "goHeader",
+                new GoFileHeader(additionalProperties, this::headerCommentText, text -> docText().comment(text)));
 
         /* Package metadata options: the README shows only the ones that were given. */
         final List<Map<String, String>> authorsList = new ArrayList<>();

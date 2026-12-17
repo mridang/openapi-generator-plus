@@ -117,3 +117,6 @@ lambda javadocCode
 lambda quotedLiteral
 lambda doubleQuotedBody
 lambda escapeXml
+collection goHeader.appNameComments
+collection goHeader.descriptionComments
+collection goHeader.versionComments

@@ -889,7 +889,6 @@ go/api/response_headers.mustache	branch:isLong	1
 go/api/response_headers.mustache	branch:isNumber	1
 go/api/response_headers.mustache	branch:isSetCookie	2
 go/api/response_headers.mustache	branch:isTextValue	5
-go/api_info.mustache	section:appDescriptionProse	1
 go/auth/scheme_authenticator.mustache	section:envName	1
 go/auth/scheme_authenticator.mustache	section:fallible	3
 go/auth/scheme_authenticator.mustache	section:hasEnvVars	1
