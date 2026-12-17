@@ -381,10 +381,7 @@ dart/api/operation_pages_interface.mustache	branch:vendorExtensions.decided.pagi
 dart/api/operation_pages_interface.mustache	branch:vendorExtensions.decided.pagingToken	1
 dart/api/operation_pages_interface.mustache	lambda:dartDocLines	1
 dart/api/operation_prelude.mustache	branch:required	10
-dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.cookieStyle	6
 dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.emptyTextGuard	9
-dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.formAllowReserved	8
-dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.formStyled	8
 dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.opAuthMethods	1
 dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.opBodyParameter	2
 dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.opFormFields	2
@@ -394,14 +391,8 @@ dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.opHasMultipl
 dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.opMediaRangePrefixes	1
 dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.optionsMayBeAbsent	6
 dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.paramOptionsRequired	14
-dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.partContentType	8
-dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.partEncoded	8
-dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.partHeaders	4
-dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.pathAllowReserved	2
-dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.queryContent	20
 dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.queryDeepObject	6
 dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.queryRequiredNullable	3
-dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.valueList	6
 dart/api/operation_prelude.mustache	section:hasCookieParams	1
 dart/api/operation_prelude.mustache	section:isAllowEmptyValue	2
 dart/api/operation_prelude.mustache	section:required	5

@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators.dart;
 
+import java.util.StringJoiner;
+import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import io.github.mridang.codegen.generators.PresenceSyntax;
 import io.github.mridang.codegen.generators.model.TypeNode;
 import io.github.mridang.codegen.generators.operation.SuccessResponses;
@@ -1046,23 +1048,55 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         return objs;
     }
 
-    /** Spells the value each parameter hands to the serializer, for the forms of {@link #parameterSyntax()}. */
+    /** Spells the expressions each parameter is written with, for the forms of {@link #parameterSyntax()}. */
     static void decideParameterValues(final CodegenOperation op) {
         for (final List<CodegenParameter> params : List.of(
                 op.pathParams, op.queryParams, op.headerParams, op.formParams, op.cookieParams)) {
             for (final CodegenParameter p : params) {
-                final String field = "options." + p.paramName;
-                final String guarded = "(" + field + " == null ? null : stringifyDate(" + field + "!))";
-                final String plain = "stringifyDate(" + field + ")";
-                p.vendorExtensions.put("dartPathValue",
-                        parameterValue(p, p.paramName, "stringifyDate(" + p.paramName + ")"));
-                p.vendorExtensions.put("dartPlainValue", parameterValue(p, field, plain));
-                p.vendorExtensions.put("dartGuardedValue", parameterValue(p, field, guarded));
-                p.vendorExtensions.put("dartForcedValue", parameterValue(p, field, "stringifyDate(" + field + "!)"));
-                p.vendorExtensions.put("dartRequiredHeaderValue",
-                        parameterValue(p, field, p.isNullable ? guarded : plain));
+                decideParameterValue(p, Objects.requireNonNull((DecidedParameter) p.vendorExtensions.get("decided")));
             }
         }
+    }
+
+    private static void decideParameterValue(final CodegenParameter p, final DecidedParameter decided) {
+        final Map<String, Object> out = p.vendorExtensions;
+        final String wire = "'" + out.get("wireLiteral") + "'";
+        final String field = "options." + p.paramName;
+        final String guardedDate = "(" + field + " == null ? null : stringifyDate(" + field + "!))";
+        final String plainDate = "stringifyDate(" + field + ")";
+        final String path = parameterValue(p, p.paramName, "stringifyDate(" + p.paramName + ")");
+        final String plain = parameterValue(p, field, plainDate);
+        final String guarded = parameterValue(p, field, guardedDate);
+        final String forced = parameterValue(p, field, "stringifyDate(" + field + "!)");
+        final String requiredHeader = parameterValue(p, field, p.isNullable ? guardedDate : plainDate);
+        final String content = "serialize(" + field + ")";
+        final String plainStyled = styledQuery(p, decided, wire, plain);
+        final String guardedStyled = styledQuery(p, decided, wire, guarded);
+        out.put("dartPlainStyledQuery", plainStyled);
+        out.put("dartGuardedStyledQuery", guardedStyled);
+        out.put("dartPlainQueryValue", decided.queryContent() ? content : plainStyled);
+        out.put("dartGuardedQueryValue", decided.queryContent() ? content : guardedStyled);
+        out.put("dartQueryLead", decided.queryContent() ? "" : "\n");
+        out.put("dartDeepObjectReader", p.isArray ? "indexedObject" : "parameterObject");
+        final String styledPath = decided.queryContent()
+                ? "encodePathSegment(serialize(" + p.paramName + "))"
+                : "serializeStyled(" + wire + ", " + path + ", 'path','" + Objects.toString(p.dataType, "")
+                        + "', '', '" + Objects.toString(p.style, "") + "', " + p.isExplode + ").toString()";
+        out.put("dartPathExpression",
+                decided.pathAllowReserved() ? "allowReservedInPath(" + styledPath + ")" : styledPath);
+        out.put("dartHeaderExpression",
+                decided.queryContent() ? content : "'${" + styled(p, wire, guarded, "header") + "}'");
+        out.put("dartRequiredHeaderExpression",
+                decided.queryContent() ? content : "'${" + styled(p, wire, requiredHeader, "header") + "}'");
+        final String cookieValue = decided.queryContent()
+                ? "encodeContentCookie(" + content + ")"
+                : "'${" + styled(p, wire, guarded, "cookie") + "}'";
+        out.put("dartCookieStatement", decided.cookieStyle()
+                ? "cookieParts.addAll([cookiePairs(" + wire + ", " + guarded + ", " + p.isExplode
+                        + ")].where((pair) => pair.isNotEmpty));"
+                : "cookieParts.add(cookiePairs(" + wire + ", " + cookieValue + ", false));");
+        out.put("dartFormValue", formValue(p, decided, wire, plain));
+        out.put("dartForcedFormValue", formValue(p, decided, wire, forced));
     }
 
     private static String parameterValue(final CodegenParameter p, final String value, final String date) {
@@ -1075,14 +1109,53 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         return value;
     }
 
+    private static String styled(final CodegenParameter p, final String wire, final String value, final String in) {
+        return "serializeStyled(" + wire + ", " + value + ",'" + in + "', '" + Objects.toString(p.dataType, "")
+                + "', '', '" + Objects.toString(p.style, "") + "', " + p.isExplode + ")";
+    }
+
+    private static String styledQuery(final CodegenParameter p, final DecidedParameter decided, final String wire,
+            final String value) {
+        return "maybeAllowReserved(serializeStyled(" + wire + ", " + value + ",'query', '"
+                + Objects.toString(p.dataType, "") + "', '" + Objects.toString(p.collectionFormat, "") + "', '"
+                + Objects.toString(p.style, "") + "', " + p.isExplode + "), " + decided.allowReserved() + ")";
+    }
+
+    private static String formValue(final CodegenParameter p, final DecidedParameter decided, final String wire,
+            final String value) {
+        String written = value;
+        if (decided.formStyled()) {
+            written = "maybeAllowReserved(serializeStyled(" + wire + ", " + value + ", 'query', '"
+                    + Objects.toString(p.dataType, "") + "', '', '" + Objects.toString(p.style, "") + "', "
+                    + p.isExplode + "), " + decided.formAllowReserved() + ")";
+        } else if (decided.formAllowReserved()) {
+            written = "maybeAllowReserved(" + value + ", true)";
+        }
+        if (!decided.partEncoded()) {
+            return written;
+        }
+        final Object declared = decided.partContentType();
+        final String contentType = declared == null ? "null" : "r'" + declared + "'";
+        final StringJoiner headers = new StringJoiner(", ");
+        if (decided.partHeaders() instanceof List) {
+            for (final Object header : (List<?>) decided.partHeaders()) {
+                final Map<?, ?> entry = (Map<?, ?>) header;
+                headers.add("r'" + entry.get("name") + "': r'" + entry.get("value") + "'");
+            }
+        }
+        return "encodedPart(" + written + ", " + contentType + ", const <String, String>{ " + headers + " })";
+    }
+
     @Override
     protected PresenceSyntax parameterSyntax() {
-        return new PresenceSyntax()
-                .form("pathValue", "*", "%{ext:dartPathValue}")
-                .form("plainValue", "*", "%{ext:dartPlainValue}")
-                .form("guardedValue", "*", "%{ext:dartGuardedValue}")
-                .form("forcedValue", "*", "%{ext:dartForcedValue}")
-                .form("requiredHeaderValue", "*", "%{ext:dartRequiredHeaderValue}");
+        final PresenceSyntax syntax = new PresenceSyntax();
+        for (final String form : List.of(
+                "plainStyledQuery", "guardedStyledQuery", "plainQueryValue", "guardedQueryValue",
+                "queryLead", "deepObjectReader", "pathExpression", "headerExpression", "requiredHeaderExpression",
+                "cookieStatement", "formValue", "forcedFormValue")) {
+            syntax.form(form, "*", "%{ext:dart" + Character.toUpperCase(form.charAt(0)) + form.substring(1) + "}");
+        }
+        return syntax;
     }
 
     /** A paged operation returns a paginator of its items and cursor. */

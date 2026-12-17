@@ -30,6 +30,7 @@ import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeSet;
 import io.github.mridang.codegen.generators.operation.ServerPlacement;
+import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -783,40 +784,84 @@ class BetterDartCodegenTest {
   @Test
   @DisplayName("the value a parameter hands to the serializer is spelled by its date shape")
   void parameterValueForms() {
-    assertThat(valueForms(false, false, false, false))
-        .containsEntry("pathValue", "day")
-        .containsEntry("plainValue", "options.day")
-        .containsEntry("guardedValue", "options.day")
-        .containsEntry("forcedValue", "options.day")
-        .containsEntry("requiredHeaderValue", "options.day");
-    assertThat(valueForms(false, true, true, false))
-        .containsEntry("pathValue", "stringifyDates(day)")
-        .containsEntry("plainValue", "stringifyDates(options.day)")
-        .containsEntry("guardedValue", "stringifyDates(options.day)");
-    assertThat(valueForms(true, false, false, false))
-        .containsEntry("pathValue", "stringifyDate(day)")
-        .containsEntry("plainValue", "stringifyDate(options.day)")
-        .containsEntry("guardedValue", "(options.day == null ? null : stringifyDate(options.day!))")
-        .containsEntry("forcedValue", "stringifyDate(options.day!)")
-        .containsEntry("requiredHeaderValue", "stringifyDate(options.day)");
-    assertThat(valueForms(true, false, false, true))
-        .containsEntry("requiredHeaderValue", "(options.day == null ? null : stringifyDate(options.day!))");
+    assertThat(parameterForms(p -> {}))
+        .containsEntry("pathExpression", "serializeStyled('day', day, 'path','String', '', 'form', false).toString()")
+        .containsEntry("plainStyledQuery",
+            "maybeAllowReserved(serializeStyled('day', options.day,'query', 'String', '', 'form', false), false)")
+        .containsEntry("headerExpression", "'${serializeStyled('day', options.day,'header', 'String', '', 'form', false)}'")
+        .containsEntry("cookieStatement",
+            "cookieParts.add(cookiePairs('day', '${serializeStyled('day', options.day,'cookie', 'String', '', 'form', false)}', false));")
+        .containsEntry("formValue", "options.day")
+        .containsEntry("deepObjectReader", "parameterObject")
+        .containsEntry("queryLead", "\n");
+    assertThat(parameterForms(p -> {
+          p.isArray = true;
+          p.items = new CodegenProperty();
+          p.items.isDate = true;
+        }))
+        .containsEntry("formValue", "stringifyDates(options.day)")
+        .containsEntry("deepObjectReader", "indexedObject");
+    assertThat(parameterForms(p -> p.isDate = true))
+        .containsEntry("formValue", "stringifyDate(options.day)")
+        .containsEntry("forcedFormValue", "stringifyDate(options.day!)")
+        .containsEntry("guardedStyledQuery",
+            "maybeAllowReserved(serializeStyled('day', (options.day == null ? null : stringifyDate(options.day!)),'query', 'String', '', 'form', false), false)")
+        .containsEntry("requiredHeaderExpression",
+            "'${serializeStyled('day', stringifyDate(options.day),'header', 'String', '', 'form', false)}'");
+    assertThat(parameterForms(p -> {
+          p.isDate = true;
+          p.isNullable = true;
+        }))
+        .containsEntry("requiredHeaderExpression",
+            "'${serializeStyled('day', (options.day == null ? null : stringifyDate(options.day!)),'header', 'String', '', 'form', false)}'");
   }
 
-  private static Map<String, String> valueForms(
-      final boolean date, final boolean array, final boolean dateItems, final boolean nullable) {
+  @Test
+  @DisplayName("a parameter is written with its content codec, encoding style or part declaration")
+  void parameterEncodingForms() {
+    assertThat(parameterForms(p -> p.setContent(new LinkedHashMap<>(Map.of("application/json",
+            new org.openapitools.codegen.CodegenMediaType(null, null, null))))))
+        .containsEntry("plainQueryValue", "serialize(options.day)")
+        .containsEntry("headerExpression", "serialize(options.day)")
+        .containsEntry("pathExpression", "encodePathSegment(serialize(day))")
+        .containsEntry("cookieStatement", "cookieParts.add(cookiePairs('day', encodeContentCookie(serialize(options.day)), false));")
+        .containsEntry("queryLead", "");
+    assertThat(parameterForms(p -> p.vendorExtensions.put("cookieStyle", true)))
+        .containsEntry("cookieStatement",
+            "cookieParts.addAll([cookiePairs('day', options.day, false)].where((pair) => pair.isNotEmpty));");
+    assertThat(parameterForms(p -> {
+          p.isFormParam = true;
+          p.vendorExtensions.put("allowReserved", true);
+        }))
+        .containsEntry("formValue", "maybeAllowReserved(options.day, true)");
+    assertThat(parameterForms(p -> {
+          p.isFormParam = true;
+          p.vendorExtensions.put("formStyled", true);
+        }))
+        .containsEntry("formValue",
+            "maybeAllowReserved(serializeStyled('day', options.day, 'query', 'String', '', 'form', false), false)");
+    assertThat(parameterForms(p -> {
+          p.isFormParam = true;
+          p.vendorExtensions.put("partEncoded", true);
+          p.vendorExtensions.put("partHeaders", List.of(Map.of("name", "X-A", "value", "1")));
+        }))
+        .containsEntry("formValue", "encodedPart(options.day, null, const <String, String>{ r'X-A': r'1' })");
+  }
+
+  private static Map<String, String> parameterForms(final java.util.function.Consumer<CodegenParameter> shape) {
     final CodegenParameter parameter = new CodegenParameter();
     parameter.paramName = "day";
-    parameter.isDate = date;
-    parameter.isArray = array;
-    parameter.isNullable = nullable;
-    parameter.items = new CodegenProperty();
-    parameter.items.isDate = dateItems;
+    parameter.baseName = "day";
+    parameter.dataType = "String";
+    parameter.style = "form";
+    parameter.vendorExtensions.put("wireLiteral", "day");
+    shape.accept(parameter);
+    parameter.vendorExtensions.put("decided", DecidedParameter.of(parameter, "String", "Day", false));
     final CodegenOperation op = new CodegenOperation();
     op.queryParams.add(parameter);
     BetterDartCodegen.decideParameterValues(op);
     return new BetterDartCodegen().parameterSyntax()
-        .write(false, nullable, false, key -> parameter.vendorExtensions.get(key.substring(4)));
+        .write(false, false, false, key -> parameter.vendorExtensions.get(key.substring(4)));
   }
 
   @Test
