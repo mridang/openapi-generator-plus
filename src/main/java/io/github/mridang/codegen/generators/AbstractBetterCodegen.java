@@ -9775,6 +9775,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     continue;
                 }
                 model.vendorExtensions.put("decided", view);
+                model.vendorExtensions.put("classSnakeName", NamingConvention.SNAKE_CASE.apply(model.classname));
                 final Map<String, DecidedModel.Field> byWire = new HashMap<>();
                 for (final DecidedModel.Field field : view.fields()) {
                     byWire.putIfAbsent(field.wireName(), field);

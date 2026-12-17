@@ -1039,6 +1039,11 @@ public final class DecidedModel {
             return this;
         }
 
+        /** The variant's name in snake case. */
+        public String variantSnakeName() {
+            return io.github.mridang.codegen.generators.NamingConvention.SNAKE_CASE.apply(name);
+        }
+
         /** What the variant's value is, as a codec branches on it. */
         @Nullable
         public Shape shape() {

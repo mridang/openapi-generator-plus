@@ -881,10 +881,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
     protected ImmutableMap.Builder<String, Mustache.Lambda> addMustacheLambdas() {
         return super.addMustacheLambdas()
                 .put(
-                        "elixirSnake",
-                        (fragment, writer) ->
-                                writer.write(NamingConvention.SNAKE_CASE.apply(fragment.execute())))
-                .put(
                         "elixirComment",
                         (fragment, writer) -> writer.write(toLineComment(fragment.execute())))
                 .put(

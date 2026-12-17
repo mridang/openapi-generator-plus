@@ -181,6 +181,7 @@ public final class SecurityRequirements {
                     final Map<String, Object> entry = new LinkedHashMap<>();
                     entry.put("schemeId", schemeId);
                     entry.put("paramName", NamingConvention.CAMEL_CASE.apply(schemeId));
+                    entry.put("snakeName", snakeName(schemeId));
                     entry.put("scopes", requirementScopes(requirement, schemeId));
                     order.add(entry);
                 }
@@ -263,6 +264,7 @@ public final class SecurityRequirements {
             final Map<String, Object> scheme = new LinkedHashMap<>();
             scheme.put("schemeId", entry.getKey());
             scheme.put("paramName", NamingConvention.CAMEL_CASE.apply(entry.getKey()));
+            scheme.put("snakeName", snakeName(entry.getKey()));
             scheme.put(
                     "className",
                     authSpec.schemeClass() + authSpec.oauthSuffix() + "Authenticator");
@@ -303,5 +305,10 @@ public final class SecurityRequirements {
             out.add(described);
         }
         return out;
+    }
+
+    /** The snake-case spelling of the argument that takes the credential of a scheme. */
+    private static String snakeName(String schemeId) {
+        return NamingConvention.SNAKE_CASE.apply(NamingConvention.CAMEL_CASE.apply(schemeId));
     }
 }

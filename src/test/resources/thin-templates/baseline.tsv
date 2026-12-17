@@ -347,16 +347,10 @@ dart/union_variant_values.mustache	section:map	2
 elixir/api/api.mustache	lambda:elixirHeredoc	18
 elixir/api/response_headers.mustache	lambda:elixirHeredoc	1
 elixir/api_info.mustache	lambda:elixirComment	1
-elixir/auth/scheme_authenticator.mustache	lambda:elixirSnake	1
-elixir/client.mustache	lambda:elixirSnake	4
 elixir/mix_exs.mustache	lambda:elixirRawText	1
 elixir/models/model.mustache	lambda:elixirEnumWire	1
 elixir/models/model.mustache	lambda:elixirHeredoc	8
-elixir/models/model.mustache	lambda:elixirSnake	24
 elixir/models/model_fieldless.mustache	lambda:elixirHeredoc	2
-elixir/readme.mustache	lambda:elixirSnake	3
-elixir/skills.mustache	lambda:elixirSnake	3
-elixir/test/client_test.mustache	lambda:elixirSnake	7
 go/api/api.mustache	section:defaultValue	1
 go/api/api.mustache	section:enumValues	1
 go/api/api.mustache	section:goIdentPart	1

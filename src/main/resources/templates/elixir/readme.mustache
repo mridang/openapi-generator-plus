@@ -288,12 +288,12 @@ Each operation is listed with the OAuth scopes its security requirement declares
 ### Credentials
 
 {{#decided.clientHasClientSchemes}}
-`{{moduleName}}.{{clientClassName}}.new/3` takes one optional credential for each security scheme of the API, named after the scheme in a keyword list: {{#decided.clientClientSchemes}}`{{#lambda.elixirSnake}}{{paramName}}{{/lambda.elixirSnake}}`{{^-last}}, {{/-last}}{{/decided.clientClientSchemes}}. Each is an authenticator. An operation uses the credential of the first scheme its own security requirement lists that the client holds, and there is no per-call override. The optional first argument, the authenticator, serves an operation that none of the scheme credentials matches. An operation whose spec says `security: []` sends no credential. The base URL comes from the first credential given, the authenticator first. The client is refused (`ArgumentError`) when it gets no credential at all, or a key that names no scheme of this API.
+`{{moduleName}}.{{clientClassName}}.new/3` takes one optional credential for each security scheme of the API, named after the scheme in a keyword list: {{#decided.clientClientSchemes}}`{{snakeName}}`{{^-last}}, {{/-last}}{{/decided.clientClientSchemes}}. Each is an authenticator. An operation uses the credential of the first scheme its own security requirement lists that the client holds, and there is no per-call override. The optional first argument, the authenticator, serves an operation that none of the scheme credentials matches. An operation whose spec says `security: []` sends no credential. The base URL comes from the first credential given, the authenticator first. The client is refused (`ArgumentError`) when it gets no credential at all, or a key that names no scheme of this API.
 
 ```elixir file
 defmodule SchemeCredential do
   def client(credential) do
-    {{moduleName}}.{{clientClassName}}.new(nil, nil{{#decided.clientClientSchemes}}{{#-first}}, {{#lambda.elixirSnake}}{{paramName}}{{/lambda.elixirSnake}}: credential{{/-first}}{{/decided.clientClientSchemes}})
+    {{moduleName}}.{{clientClassName}}.new(nil, nil{{#decided.clientClientSchemes}}{{#-first}}, {{snakeName}}: credential{{/-first}}{{/decided.clientClientSchemes}})
   end
 end
 ```
@@ -307,7 +307,7 @@ Each security scheme reads its own variables, named `{{envVarPrefix}}_<FIELD>`, 
 | Security scheme | Credential | Environment variable |
 |---|---|---|
 {{#decided.clientSecuritySchemeEnvVars}}
-| `{{schemeId}}` | `{{#lambda.elixirSnake}}{{field}}{{/lambda.elixirSnake}}` | `{{envName}}` |
+| `{{schemeId}}` | `{{snakeField}}` | `{{envName}}` |
 {{/decided.clientSecuritySchemeEnvVars}}
 
 An authenticator you build without a scheme (`BearerAuthenticator`, `BasicAuthenticator` and `ApiKeyAuthenticator` on their own) reads `{{envTokenVariable}}`, `{{envVarPrefix}}_USERNAME`, `{{envVarPrefix}}_PASSWORD` or `{{envVarPrefix}}_API_KEY`. Set `envVarPrefix` when generating to change the `{{envVarPrefix}}` prefix.

@@ -37,7 +37,7 @@ defmodule {{moduleName}}.{{clientClassName}} do
 {{#decided.clientHasClientSchemes}}
 
   Each security scheme of the API also has one optional credential, named
-  after the scheme: {{#decided.clientClientSchemes}}`{{#lambda.elixirSnake}}{{paramName}}{{/lambda.elixirSnake}}`{{^-last}}, {{/-last}}{{/decided.clientClientSchemes}}. An operation uses the
+  after the scheme: {{#decided.clientClientSchemes}}`{{snakeName}}`{{^-last}}, {{/-last}}{{/decided.clientClientSchemes}}. An operation uses the
   credential of the first scheme its own security requirement lists that the
   client holds. When it holds none of them, the operation uses the
   authenticator. There is no per-call credential.
@@ -57,7 +57,7 @@ defmodule {{moduleName}}.{{clientClassName}} do
 {{#decided.clientHasClientSchemes}}
 
       # One credential per security scheme, no default authenticator
-      client = {{moduleName}}.{{clientClassName}}.new(nil, nil{{#decided.clientClientSchemes}}{{#-first}}, {{#lambda.elixirSnake}}{{paramName}}{{/lambda.elixirSnake}}: credential{{/-first}}{{/decided.clientClientSchemes}})
+      client = {{moduleName}}.{{clientClassName}}.new(nil, nil{{#decided.clientClientSchemes}}{{#-first}}, {{snakeName}}: credential{{/-first}}{{/decided.clientClientSchemes}})
 {{/decided.clientHasClientSchemes}}
   """
 
@@ -94,7 +94,7 @@ defmodule {{moduleName}}.{{clientClassName}} do
   # declares them.
   @schemes [
 {{#decided.clientClientSchemes}}
-    {:{{#lambda.elixirSnake}}{{paramName}}{{/lambda.elixirSnake}}, "{{{schemeId}}}"}{{^-last}},{{/-last}}
+    {:{{snakeName}}, "{{{schemeId}}}"}{{^-last}},{{/-last}}
 {{/decided.clientClientSchemes}}
   ]
 
@@ -114,7 +114,7 @@ defmodule {{moduleName}}.{{clientClassName}} do
     * `transport_options` - HTTP transport configuration (proxy, TLS, timeouts,
       etc.).
     * `schemes` - A keyword list with one optional credential per security
-      scheme, named after the scheme{{#decided.clientHasClientSchemes}} ({{#decided.clientClientSchemes}}`{{#lambda.elixirSnake}}{{paramName}}{{/lambda.elixirSnake}}`{{^-last}}, {{/-last}}{{/decided.clientClientSchemes}}){{/decided.clientHasClientSchemes}}. An operation
+      scheme, named after the scheme{{#decided.clientHasClientSchemes}} ({{#decided.clientClientSchemes}}`{{snakeName}}`{{^-last}}, {{/-last}}{{/decided.clientClientSchemes}}){{/decided.clientHasClientSchemes}}. An operation
       uses the credential of the first scheme its spec lists that is given
       here. A key that is not a scheme of this API raises `ArgumentError`. The
       base URL comes from the first credential given, `authenticator` first.

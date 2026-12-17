@@ -378,7 +378,7 @@ defmodule {{moduleName}}.ClientTest do
   test "takes one optional keyword credential per security scheme named after it" do
     credential = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePath}}}", "scheme-token")
 
-    client = {{moduleName}}.{{clientClassName}}.new(nil, nil{{#decided.clientClientSchemes}}{{#-first}}, {{#lambda.elixirSnake}}{{paramName}}{{/lambda.elixirSnake}}: credential{{/-first}}{{/decided.clientClientSchemes}})
+    client = {{moduleName}}.{{clientClassName}}.new(nil, nil{{#decided.clientClientSchemes}}{{#-first}}, {{snakeName}}: credential{{/-first}}{{/decided.clientClientSchemes}})
 
     assert client.authenticator == nil
     assert client.schemes == %{ {{#decided.clientClientSchemes}}{{#-first}}"{{{schemeId}}}" => credential{{/-first}}{{/decided.clientClientSchemes}} }
@@ -403,10 +403,10 @@ defmodule {{moduleName}}.ClientTest do
 {{#apis}}
 {{#operations}}
 {{#-first}}
-    with_default = {{moduleName}}.{{clientClassName}}.new(default, nil, {{#decided.clientClientSchemes}}{{#-first}}{{#lambda.elixirSnake}}{{paramName}}{{/lambda.elixirSnake}}: credential{{/-first}}{{/decided.clientClientSchemes}})
+    with_default = {{moduleName}}.{{clientClassName}}.new(default, nil, {{#decided.clientClientSchemes}}{{#-first}}{{snakeName}}: credential{{/-first}}{{/decided.clientClientSchemes}})
     assert with_default.{{clientPropertyName}}.config.base_url == "https://default.example.com"
 
-    schemes_only = {{moduleName}}.{{clientClassName}}.new(nil, nil{{#decided.clientClientSchemes}}{{#-first}}, {{#lambda.elixirSnake}}{{paramName}}{{/lambda.elixirSnake}}: credential{{/-first}}{{/decided.clientClientSchemes}})
+    schemes_only = {{moduleName}}.{{clientClassName}}.new(nil, nil{{#decided.clientClientSchemes}}{{#-first}}, {{snakeName}}: credential{{/-first}}{{/decided.clientClientSchemes}})
     assert schemes_only.{{clientPropertyName}}.config.base_url == "https://scheme.example.com"
 {{/-first}}
 {{/operations}}
@@ -475,7 +475,7 @@ defmodule {{moduleName}}.ClientTest do
     end
 
     assert_raise ArgumentError, ~r/At least one credential is required/, fn ->
-      {{moduleName}}.{{clientClassName}}.new(nil, nil{{#decided.clientClientSchemes}}{{#-first}}, {{#lambda.elixirSnake}}{{paramName}}{{/lambda.elixirSnake}}: nil{{/-first}}{{/decided.clientClientSchemes}})
+      {{moduleName}}.{{clientClassName}}.new(nil, nil{{#decided.clientClientSchemes}}{{#-first}}, {{snakeName}}: nil{{/-first}}{{/decided.clientClientSchemes}})
     end
   end
 
@@ -483,7 +483,7 @@ defmodule {{moduleName}}.ClientTest do
   test "closing a client releases the authenticator and each scheme credential exactly once" do
     default = %ClosingAuthenticator{notify: self(), label: :default}
     credential = %ClosingAuthenticator{notify: self(), label: :scheme}
-    client = {{moduleName}}.{{clientClassName}}.new(default, nil, {{#decided.clientClientSchemes}}{{#-first}}{{#lambda.elixirSnake}}{{paramName}}{{/lambda.elixirSnake}}: credential{{/-first}}{{/decided.clientClientSchemes}})
+    client = {{moduleName}}.{{clientClassName}}.new(default, nil, {{#decided.clientClientSchemes}}{{#-first}}{{snakeName}}: credential{{/-first}}{{/decided.clientClientSchemes}})
 
     assert {{moduleName}}.{{clientClassName}}.close(client) == :ok
     assert {{moduleName}}.{{clientClassName}}.close(client) == :ok
@@ -735,7 +735,7 @@ defmodule {{moduleName}}.ClientTest do
     credential = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePath}}}", "first-token")
 
     client =
-      {{moduleName}}.{{clientClassName}}.new(nil, nil{{#decided.clientClientSchemes}}{{#-first}}, {{#lambda.elixirSnake}}{{paramName}}{{/lambda.elixirSnake}}: credential{{/-first}}{{/decided.clientClientSchemes}})
+      {{moduleName}}.{{clientClassName}}.new(nil, nil{{#decided.clientClientSchemes}}{{#-first}}, {{snakeName}}: credential{{/-first}}{{/decided.clientClientSchemes}})
 
     credential = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePath}}}", "second-token")
 
@@ -768,7 +768,7 @@ defmodule {{moduleName}}.ClientTest do
     credential = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePath}}}", "scheme-token")
 
     client =
-      {{moduleName}}.{{clientClassName}}.new(authenticator, nil, {{#decided.clientClientSchemes}}{{#-first}}{{#lambda.elixirSnake}}{{paramName}}{{/lambda.elixirSnake}}: credential{{/-first}}{{/decided.clientClientSchemes}})
+      {{moduleName}}.{{clientClassName}}.new(authenticator, nil, {{#decided.clientClientSchemes}}{{#-first}}{{snakeName}}: credential{{/-first}}{{/decided.clientClientSchemes}})
 
 {{#apiInfo}}
 {{#apis}}
