@@ -3460,7 +3460,7 @@ rust/models/model.mustache	branch:openProperties	5
 rust/models/model.mustache	branch:positional	2
 rust/models/model.mustache	branch:readOnly	1
 rust/models/model.mustache	branch:redacted	2
-rust/models/model.mustache	branch:required	10
+rust/models/model.mustache	branch:required	7
 rust/models/model.mustache	branch:seedsDefaults	2
 rust/models/model.mustache	branch:shape.enumeration	7
 rust/models/model.mustache	branch:writeOnly	1

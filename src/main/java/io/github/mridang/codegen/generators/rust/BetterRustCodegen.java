@@ -834,6 +834,16 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                 .form("partBorrowed", "optional", "val");
     }
 
+    /** How a model file writes a field where the text depends on whether it is required. */
+    @Override
+    protected io.github.mridang.codegen.generators.PresenceSyntax fieldSyntax() {
+        return new io.github.mridang.codegen.generators.PresenceSyntax()
+                .form("constructorParameter", "required", "%{name}: %{type}, ")
+                .form("constructorParameter", "optional", "")
+                .form("assignedValue", "required", "%{name}")
+                .form("assignedValue", "optional", "Some(%{name})");
+    }
+
     /** How the constraint validator of the language is written. */
     @Override
     protected io.github.mridang.codegen.generators.ConstraintSyntax constraintSyntax() {

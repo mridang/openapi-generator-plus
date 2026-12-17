@@ -753,4 +753,27 @@ class BetterRustCodegenTest {
         assertEquals("        ", parameterForm("valueIndent", false));
         assertEquals("\n            }\n        }", parameterForm("valueClose", false));
     }
+
+    private static String fieldForm(String form, boolean required) {
+        final CodegenProperty property = new CodegenProperty();
+        property.name = "label";
+        property.dataType = "String";
+        property.required = required;
+        return String.valueOf(new io.github.mridang.codegen.generators.model.DecidedProperty(
+                        property, new BetterRustCodegen().fieldSyntax())
+                .fieldText()
+                .get(form));
+    }
+
+    @org.junit.jupiter.api.Test
+    void aRequiredFieldIsAConstructorParameterAndIsAssignedAsGiven() {
+        assertEquals("label: String, ", fieldForm("constructorParameter", true));
+        assertEquals("label", fieldForm("assignedValue", true));
+    }
+
+    @org.junit.jupiter.api.Test
+    void anOptionalFieldIsNoConstructorParameterAndIsAssignedAsSome() {
+        assertEquals("", fieldForm("constructorParameter", false));
+        assertEquals("Some(label)", fieldForm("assignedValue", false));
+    }
 }
