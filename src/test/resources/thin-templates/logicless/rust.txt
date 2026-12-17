@@ -399,7 +399,7 @@ loop vendorExtensions.rust.defaultDerive
 loop vendorExtensions.rust.defaultVariants
 loop vendorExtensions.rust.deprecations
 loop vendorExtensions.rust.descriptions
-loop vendorExtensions.rust.discriminator
+loop vendorExtensions.rust.holdsTag
 loop vendorExtensions.rust.emptyResult
 loop vendorExtensions.rust.encoded
 loop vendorExtensions.rust.enumSerdeDefault

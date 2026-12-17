@@ -36,14 +36,14 @@ pub type {{classname}} = ({{#vendorExtensions.rust.tupleItems}}{{{typeText}}}{{s
 {{#vendorExtensions.rust.struct}}
 {{#vars}}
 {{#vendorExtensions.rust.decided}}
-{{#vendorExtensions.rust.discriminator}}
+{{#vendorExtensions.rust.holdsTag}}
 /// Serde default for the discriminator `{{name}}`: a payload that leaves out
 /// `{{baseName}}` takes the value this schema's mapping declares.
 fn default_{{fieldBareName}}() -> {{#vendorExtensions.rust.enumShape}}String{{/vendorExtensions.rust.enumShape}}{{#vendorExtensions.rust.valueShape}}{{{valueTypeText}}}{{/vendorExtensions.rust.valueShape}} {
     {{{defaultText}}}.to_string()
 }
 
-{{/vendorExtensions.rust.discriminator}}
+{{/vendorExtensions.rust.holdsTag}}
 {{#vendorExtensions.rust.enumSerdeDefault}}
 /// Serde default for the optional `{{name}}` field: when the property is
 /// ABSENT from the wire payload the schema's `default` applies, so an
@@ -122,14 +122,14 @@ pub struct {{classname}} {
 {{#vendorExtensions.rust.deprecations}}
     #[deprecated(note = "This property is deprecated.")]
 {{/vendorExtensions.rust.deprecations}}
-{{#vendorExtensions.rust.discriminator}}
+{{#vendorExtensions.rust.holdsTag}}
     /* Discriminator field — always present on the wire so the parent
      * untagged enum can dispatch. Initialised by `new()` to the
      * mapping value; left as a plain (non-Option) field so callers
      * can read it without unwrapping. */
     #[serde(rename = "{{{wireLiteral}}}", default = "default_{{fieldBareName}}")]
     pub {{name}}: {{#vendorExtensions.rust.enumShape}}String{{/vendorExtensions.rust.enumShape}}{{#vendorExtensions.rust.valueShape}}{{{valueTypeText}}}{{/vendorExtensions.rust.valueShape}},
-{{/vendorExtensions.rust.discriminator}}
+{{/vendorExtensions.rust.holdsTag}}
 {{#vendorExtensions.rust.plain}}
 {{>model_field_serde}}
     pub {{name}}: {{{typeText}}},
@@ -342,7 +342,7 @@ impl<'de> serde::Deserialize<'de> for {{classname}} {
         let text = crate::object_serializer::json_text(deserializer)?;
         let value: serde_json::Value = serde_json::from_str(&text).map_err(D::Error::custom)?;
         let found = value
-            .get("{{{discriminator}}}")
+            .get("{{{vendorExtensions.rust.tagKey}}}")
             .and_then(|v| v.as_str());
 {{#vendorExtensions.rust.defaultVariants}}
         /* defaultMapping (D187): a missing or unlisted value is the default variant. */
@@ -351,7 +351,7 @@ impl<'de> serde::Deserialize<'de> for {{classname}} {
 {{#vendorExtensions.rust.noDefaultVariant}}
         let discriminator = found.ok_or_else(|| {
             D::Error::custom(
-                "missing discriminator field `{{{discriminator}}}` for {{classname}}"
+                "missing discriminator field `{{{vendorExtensions.rust.tagKey}}}` for {{classname}}"
                     .to_string(),
             )
         })?;
@@ -493,7 +493,7 @@ impl<'de> serde::Deserialize<'de> for {{classname}} {
         let text = crate::object_serializer::json_text(deserializer)?;
         let value: serde_json::Value = serde_json::from_str(&text).map_err(D::Error::custom)?;
         let found = value
-            .get("{{{discriminator}}}")
+            .get("{{{vendorExtensions.rust.tagKey}}}")
             .and_then(|v| v.as_str());
 {{#vendorExtensions.rust.defaultVariants}}
         /* defaultMapping (D187): a missing or unlisted value is the default variant. */
@@ -502,7 +502,7 @@ impl<'de> serde::Deserialize<'de> for {{classname}} {
 {{#vendorExtensions.rust.noDefaultVariant}}
         let discriminator = found.ok_or_else(|| {
             D::Error::custom(
-                "missing discriminator field `{{{discriminator}}}` for {{classname}}"
+                "missing discriminator field `{{{vendorExtensions.rust.tagKey}}}` for {{classname}}"
                     .to_string(),
             )
         })?;

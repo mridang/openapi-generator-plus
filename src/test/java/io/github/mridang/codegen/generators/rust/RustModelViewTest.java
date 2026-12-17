@@ -184,4 +184,10 @@ class RustModelViewTest {
     void aMapSchemaValueIsNotAUnion() {
         assertEquals(NO, view(struct(map(string(null)))).exclusiveUnion());
     }
+
+    @Test
+    void theTagKeyIsTheDiscriminatorOfAMappedUnion() {
+        assertEquals("kind", view(io.github.mridang.codegen.generators.helpers.ModelFixtures
+                .oneOf("kind", ref("Left"), ref("Right"))).tagKey());
+    }
 }

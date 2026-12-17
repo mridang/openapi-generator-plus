@@ -51,7 +51,7 @@ class RustFieldViewTest {
     void anOrdinaryFieldIsPlain() {
         final RustFieldView view = view(string(null), true);
         assertEquals(YES, view.plain());
-        assertEquals(NO, view.discriminator());
+        assertEquals(NO, view.holdsTag());
         assertEquals(NO, view.requiredDiscriminator());
         assertEquals(NO, view.optionalDiscriminator());
     }

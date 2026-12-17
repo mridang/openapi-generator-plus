@@ -53,7 +53,7 @@ public final class RustFieldView {
         return List.of(field());
     }
 
-    public List<Boolean> discriminator() {
+    public List<Boolean> holdsTag() {
         return when(field().holdsDiscriminator());
     }
 

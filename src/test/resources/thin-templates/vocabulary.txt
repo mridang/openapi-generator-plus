@@ -2437,7 +2437,7 @@ collection vendorExtensions.rust.decodedVariants
 collection vendorExtensions.rust.defaultDerive
 collection vendorExtensions.rust.defaultVariants
 collection vendorExtensions.rust.descriptions
-collection vendorExtensions.rust.discriminator
+collection vendorExtensions.rust.holdsTag
 collection vendorExtensions.rust.enumSerdeDefault
 collection vendorExtensions.rust.enumerations
 collection vendorExtensions.rust.examples

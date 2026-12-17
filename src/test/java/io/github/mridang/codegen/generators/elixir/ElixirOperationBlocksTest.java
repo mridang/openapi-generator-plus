@@ -133,7 +133,7 @@ class ElixirOperationBlocksTest {
     void externalDocumentationIsWrittenAsOneLine() {
         assertThat(blocks().externalDocs()).isEmpty();
         op.externalDocs = new io.swagger.v3.oas.models.ExternalDocumentation().description("more").url("u");
-        assertThat(blocks().externalDocs()).containsExactly(Map.of("description", "<more>", "url", "u"));
+        assertThat(blocks().externalDocs()).containsExactly(Map.of("linkText", "<more>", "url", "u"));
     }
 
     @Test

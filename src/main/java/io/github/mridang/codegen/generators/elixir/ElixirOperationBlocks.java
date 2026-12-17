@@ -197,7 +197,7 @@ public final class ElixirOperationBlocks {
         if (op.externalDocs == null) {
             return List.of();
         }
-        return List.of(Map.of("description", docLine.apply(text(op.externalDocs.getDescription())),
+        return List.of(Map.of("linkText", docLine.apply(text(op.externalDocs.getDescription())),
                 "url", text(op.externalDocs.getUrl())));
     }
 
