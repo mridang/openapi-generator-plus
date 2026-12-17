@@ -1,55 +1,49 @@
 {{#modelImports}}
 import type { {{.}} } from '../../models/index.js';
 {{/modelImports}}
-{{#hasTemporalImport}}
+{{#temporalBlocks}}
 import type { Temporal } from 'temporal-polyfill';
-{{/hasTemporalImport}}
-{{#hasBrandImports}}
+{{/temporalBlocks}}
+{{#brandBlocks}}
 import type { {{brandImports}} } from '../../brand.js';
-{{/hasBrandImports}}
-{{#hasBodySourceImport}}
+{{/brandBlocks}}
+{{#bodySourceBlocks}}
 import type { BodySource } from '../../body-source.js';
-{{/hasBodySourceImport}}
-{{#hasModelImports}}
+{{/bodySourceBlocks}}
+{{#modelGapBlocks}}
 
-{{/hasModelImports}}
+{{/modelGapBlocks}}
 /**
  * Options for the {{operationId}} operation.
  */
 export interface {{className}} {
 {{#params}}
-{{#hasPluralExamples}}
+{{#exampleDocs}}
   /**
-{{#description}}
-   * {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
-{{/description}}
-{{#pluralExamples}}
-   * @example {{paramName}}: {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
-{{/pluralExamples}}
-{{#deprecated}}
+{{#descriptions}}
+   * {{{.}}}
+{{/descriptions}}
+{{#lines}}
+   * @example {{paramName}}: {{{.}}}
+{{/lines}}
+{{#deprecatedBlocks}}
    * @deprecated This parameter is deprecated.
-{{/deprecated}}
+{{/deprecatedBlocks}}
    */
-{{/hasPluralExamples}}
-{{^hasPluralExamples}}
-{{#deprecated}}
-{{#description}}
+{{/exampleDocs}}
+{{#deprecatedDescriptions}}
   /**
-   * {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
+   * {{{.}}}
    *
    * @deprecated This parameter is deprecated.
    */
-{{/description}}
-{{^description}}
+{{/deprecatedDescriptions}}
+{{#bareDeprecatedBlocks}}
   /** @deprecated This parameter is deprecated. */
-{{/description}}
-{{/deprecated}}
-{{^deprecated}}
-{{#description}}
-  /** {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}} */
-{{/description}}
-{{/deprecated}}
-{{/hasPluralExamples}}
-  readonly {{paramName}}{{^required}}?{{/required}}: {{dataType}}{{#isNullable}} | null{{/isNullable}};
+{{/bareDeprecatedBlocks}}
+{{#plainDescriptions}}
+  /** {{{.}}} */
+{{/plainDescriptions}}
+  readonly {{paramName}}{{#optionalBlocks}}?{{/optionalBlocks}}: {{dataType}}{{#nullableBlocks}} | null{{/nullableBlocks}};
 {{/params}}
 }

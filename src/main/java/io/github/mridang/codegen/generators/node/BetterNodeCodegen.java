@@ -780,6 +780,8 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                 writeCallText((CodegenOperation) op);
             }
         }
+        new NodeOperationBlocks(docText(), BetterNodeCodegen::toStringLiteral, Escapers.HTML::escape,
+                NodeTemplateBlocks.string(additionalProperties.get("sseTerminator"))).file(objs);
         return objs;
     }
 
@@ -1156,7 +1158,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         text.put("responseKind", responseKind(op));
         writeSignatureText(op, text);
         writeRequestText(op, text);
-        writeDocText(op, text);
         op.vendorExtensions.put("nodeText", text);
         for (final List<CodegenParameter> params : List.of(op.pathParams, op.queryParams, op.headerParams,
                 op.cookieParams, op.formParams)) {
@@ -1205,18 +1206,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         text.put("contentType", selector ? "requestContentType ?? " + first : first);
         final CodegenParameter body = form ? null : op.bodyParam;
         text.put("bodyArgument", form ? (selector ? "requestBody" : "formBody") : body == null ? "null" : body.paramName);
-        final StringBuilder types = new StringBuilder();
-        if (body != null && body.isModel) {
-            types.append(",\n      ").append(toStringLiteral(body.baseType));
-        }
-        if (body != null && body.isArray && body.items != null && body.items.isModel) {
-            types.append(",\n      ").append(toStringLiteral(body.items.complexType));
-        }
-        text.put("bodyTypes", types.toString());
-        text.put("operationId", op.operationIdOriginal == null ? op.operationId : op.operationIdOriginal);
-        text.put("errorDecoders", errorDecoders(op));
-        text.put("returnTag", op.returnType == null || op.returnType.isEmpty()
-                ? "" : "   * @return " + op.returnType + "\n");
         final Object members = nodeOpFlag(op, "successResponses");
         for (final Object entry : members instanceof List ? (List<?>) members : List.of()) {
             @SuppressWarnings("unchecked")
@@ -1240,126 +1229,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         return value == null ? "" : value.toString();
     }
 
-    /** The map from an error status to the function that decodes its body, or {@code undefined}. */
-    static String errorDecoders(CodegenOperation op) {
-        if (!truthy(nodeOpFlag(op, "hasErrorSchemaResponses"))) {
-            return "      undefined,\n";
-        }
-        final StringBuilder out = new StringBuilder("      {\n");
-        final Object responses = nodeOpFlag(op, "errorSchemaResponses");
-        for (final Object entry : responses instanceof List ? (List<?>) responses : List.of()) {
-            final Map<?, ?> response = (Map<?, ?>) entry;
-            out.append("        '").append(response.get("status"))
-                    .append("': (statusCode, responseHeaders, responseBody, request) =>\n          ")
-                    .append(response.get("schemaClassName"))
-                    .append(".fromErrorResponse(statusCode, responseHeaders, responseBody, request)")
-                    .append(truthy(response.get("isLast")) ? "" : ",")
-                    .append('\n');
-        }
-        return out.append("      },\n").toString();
-    }
-
-    /** The lines of the operation's documentation comments that depend on what the operation declares. */
-    private void writeDocText(CodegenOperation op, Map<String, String> text) {
-        final DocText doc = docText();
-        text.put("deprecatedMember", op.isDeprecated ? "  /** @deprecated This operation is deprecated. */\n" : "");
-        text.put("deprecatedTag", op.isDeprecated ? "   * @deprecated This operation is deprecated.\n" : "");
-        text.put("externalDocsTag", externalDocsTag(doc, op.externalDocs));
-        text.put("throwsDocs", throwsDocs(nodeOpFlag(op, "errorResponses")));
-        text.put("paramDocs", parameterDocs(doc, op));
-        text.put("pageParamDocs", pageParameterDocs(doc, op));
-    }
-
-    /** The {@code @see} line that links the operation's external documentation, empty when it has none. */
-    static String externalDocsTag(DocText doc, @Nullable ExternalDocumentation docs) {
-        if (docs == null) {
-            return "";
-        }
-        return "   * @see {@link " + (docs.getUrl() == null ? "" : Escapers.HTML.escape(docs.getUrl())) + "} "
-                + doc.line(docs.getDescription() == null ? "" : docs.getDescription()) + "\n";
-    }
-
-    /** One {@code @throws} line per declared error response. */
-    static String throwsDocs(@Nullable Object responses) {
-        final StringBuilder out = new StringBuilder();
-        for (final Object entry : responses instanceof List ? (List<?>) responses : List.of()) {
-            final Map<?, ?> response = (Map<?, ?>) entry;
-            final boolean typed = Boolean.TRUE.equals(response.get("hasSchema"));
-            out.append("   * @throws ")
-                    .append(response.get(typed ? "schemaClassName" : "statusClassName"))
-                    .append(" on HTTP ")
-                    .append(response.get("status"))
-                    .append(typed ? " with a " + response.get("schemaName") + " body" : "")
-                    .append('\n');
-        }
-        return out.toString();
-    }
-
-    private static final String OPTIONS_PARAM_DOC =
-            "   * @param options options for query, header, form, and cookie parameters\n";
-
-    /** The {@code @param} lines of a method that sends the request. */
-    static String parameterDocs(DocText doc, CodegenOperation op) {
-        final StringBuilder out = new StringBuilder();
-        op.pathParams.forEach(p -> appendParameterDoc(out, doc, p, ""));
-        if (op.bodyParam != null) {
-            appendParameterDoc(out, doc, op.bodyParam, "");
-        }
-        if (truthy(nodeOpFlag(op, "hasOptionsParam"))) {
-            out.append(OPTIONS_PARAM_DOC);
-        }
-        for (final List<CodegenParameter> params
-                : List.of(op.queryParams, op.headerParams, op.formParams, op.cookieParams)) {
-            params.forEach(p -> appendParameterDoc(out, doc, p, "options."));
-        }
-        if (truthy(nodeOpFlag(op, "hasContentTypeSelector"))) {
-            final List<String> types = new ArrayList<>();
-            final Object options = nodeOpFlag(op, "contentTypeOptions");
-            for (final Object option : options instanceof List ? (List<?>) options : List.of()) {
-                types.add(String.valueOf(((Map<?, ?>) option).get("mediaTypeDoc")));
-            }
-            final Object first = nodeOpFlag(op, "effectiveConsumes");
-            out.append("   * @param requestContentType optional request Content-Type; one of ")
-                    .append(String.join(", ", types))
-                    .append(". Defaults to the first declared type (")
-                    .append(first == null ? "" : Escapers.HTML.escape(first.toString()))
-                    .append(") when omitted.\n");
-        }
-        return out.toString();
-    }
-
-    /** The {@code @param} lines of a method that returns a paginator. */
-    static String pageParameterDocs(DocText doc, CodegenOperation op) {
-        final StringBuilder out = new StringBuilder();
-        op.pathParams.forEach(p -> appendParameterLine(out, doc, p, "").append('\n'));
-        if (op.bodyParam != null) {
-            appendParameterLine(out, doc, op.bodyParam, "").append('\n');
-        }
-        if (truthy(nodeOpFlag(op, "hasOptionsParam"))) {
-            out.append(OPTIONS_PARAM_DOC);
-        }
-        return out.toString();
-    }
-
-    private static StringBuilder appendParameterLine(StringBuilder out, DocText doc, CodegenParameter parameter,
-            String prefix) {
-        final Object label = parameter.vendorExtensions.get("requiredLabel");
-        return out.append("   * @param ").append(prefix).append(parameter.paramName).append(' ')
-                .append(doc.line(parameter.description == null ? "" : parameter.description))
-                .append(label == null ? "" : label);
-    }
-
-    private static void appendParameterDoc(StringBuilder out, DocText doc, CodegenParameter parameter,
-            String prefix) {
-        appendParameterLine(out, doc, parameter, prefix).append(parameter.isDeprecated ? " (deprecated)" : "")
-                .append('\n');
-        final Object named = parameter.vendorExtensions.get("pluralExamples");
-        for (final Object example : named instanceof List ? (List<?>) named : List.of()) {
-            final Map<?, ?> entry = (Map<?, ?>) example;
-            out.append("   * @example ").append(prefix).append(parameter.paramName).append(": ")
-                    .append(doc.line(entry.get("summary") + " - " + entry.get("value"))).append('\n');
-        }
-    }
 
     private static boolean truthy(@Nullable Object value) {
         return value != null && !Boolean.FALSE.equals(value);
@@ -2302,6 +2171,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         context.put("modelImports", new ArrayList<>(modelTypes));
         context.put("hasModelImports", !modelTypes.isEmpty() || usesTemporal || !brands.isEmpty());
         context.put("hasTemporalImport", usesTemporal);
+        NodeFileBlocks.options(context, options.rows(), docText());
         injectAuthFieldContext(op, context);
         return true;
     }
@@ -2731,6 +2601,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     protected Map<String, String> responseHeadersFiles(
             CodegenOperation op, DecidedResponseHeaders headers, Map<String, Object> context) {
         final String fileName = NamingConvention.KEBAB_CASE.apply(headers.className());
+        NodeFileBlocks.responseHeaders(context, headers, docText());
         return Map.of("api/response_headers.mustache",
                 Path.of(outputFolder, "src", "api", "options", fileName + ".ts").toString());
     }

@@ -1,16 +1,16 @@
-{{#vendorExtensions.decided.opHasOperationExamples}}
+{{#vendorExtensions.nodeView.exampleLeadBlocks}}
    *
-{{/vendorExtensions.decided.opHasOperationExamples}}
-{{#vendorExtensions.decided.opOperationExamples}}
-   * {{#lambda.docCommentLine}}{{{heading}}} example: {{{summary}}}{{/lambda.docCommentLine}}
-{{#hasDescription}}
-   * {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
-{{/hasDescription}}
-   * {{#lambda.docCommentLine}}{{{value}}}{{/lambda.docCommentLine}}
-{{/vendorExtensions.decided.opOperationExamples}}
-{{#vendorExtensions.decided.opHasExposedExtensions}}
+{{/vendorExtensions.nodeView.exampleLeadBlocks}}
+{{#vendorExtensions.nodeView.exampleLines}}
+   * {{{headingLine}}}
+{{#descriptionLines}}
+   * {{{.}}}
+{{/descriptionLines}}
+   * {{{valueLine}}}
+{{/vendorExtensions.nodeView.exampleLines}}
+{{#vendorExtensions.nodeView.extensionLeadBlocks}}
    *
-{{/vendorExtensions.decided.opHasExposedExtensions}}
-{{#vendorExtensions.decided.opExposedExtensions}}
-   * {{#lambda.docCommentLine}}Extension {{{name}}}: {{{value}}}{{/lambda.docCommentLine}}
-{{/vendorExtensions.decided.opExposedExtensions}}
+{{/vendorExtensions.nodeView.extensionLeadBlocks}}
+{{#vendorExtensions.nodeView.extensionLines}}
+   * Extension {{{nameLine}}}: {{{valueLine}}}
+{{/vendorExtensions.nodeView.extensionLines}}
