@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.rust;
 
+import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.operation.MultipartFileParts;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
@@ -1350,10 +1351,15 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                     row.put(
                             "snakeName",
                             NamingConvention.SNAKE_CASE.apply(Objects.requireNonNull((String) row.get("className"))));
+                    row.put("rust", new RustSchemaErrorView(row));
                 }
             }
         }
         final Map<String, Object> data = super.postProcessSupportingFileData(objs);
+        data.put("rustClient", new RustClientView(data, docText(), text -> {
+            final String literal = toDoubleQuotedLiteral(text);
+            return literal.substring(1, literal.length() - 1);
+        }));
         data.put(
                 "hasEventStreamOperation",
                 Boolean.TRUE.equals(data.get("hasSseStreamOperation"))
@@ -1529,15 +1535,14 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                              * crate-internal) is declared but not re-exported:
                              * a glob that re-exports nothing is a rustc
                              * warning, not a no-op. */
-                            .map(name -> Map.<String, Object>of(
-                                    "name", name,
-                                    "reexport", exportsPublicItems(dir.resolve(name + ".rs"))))
+                            .map(name -> RustClientView.moduleRow(
+                                    name, exportsPublicItems(dir.resolve(name + ".rs"))))
                             .collect(Collectors.toList());
 
             final Map<String, Object> ctx = new HashMap<>();
             ctx.put("modules", modules);
-            ctx.put("hasOptions",
-                    dir.endsWith("api") && Files.isDirectory(dir.resolve("options")));
+            ctx.put("optionModules", OptionalBlock.when(
+                    dir.endsWith("api") && Files.isDirectory(dir.resolve("options"))));
 
             writeFile(dir.resolve("mod.rs").toString(),
                     renderOptionsTemplate("module_index.mustache", ctx));

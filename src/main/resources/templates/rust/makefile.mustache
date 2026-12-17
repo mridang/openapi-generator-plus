@@ -1,4 +1,4 @@
-.PHONY: all build test lint format audit docs clean{{#generateExamples}} examples examples-run{{/generateExamples}}
+.PHONY: all build test lint format audit docs clean{{#rustClient.examples}} examples examples-run{{/rustClient.examples}}
 
 all: build
 
@@ -25,7 +25,7 @@ docs:
 
 clean:
 	cargo clean
-{{#generateExamples}}
+{{#rustClient.examples}}
 
 # Builds every program under examples/ as a cargo example target.
 examples:
@@ -33,4 +33,4 @@ examples:
 
 examples-run: examples
 	{{envBaseUrlVariable}}="$(API_BASE_URL)" {{envTokenVariable}}=placeholder cargo run --example quickstart
-{{/generateExamples}}
+{{/rustClient.examples}}
