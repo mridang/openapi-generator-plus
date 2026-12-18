@@ -77,6 +77,28 @@ public class OAuth2ClientCredentialsAuthenticator implements HttpAwareAuthentica
     this.tokenManager = new OAuth2TokenManager();
   }
 
+  private OAuth2ClientCredentialsAuthenticator(
+      OAuth2ClientCredentialsAuthenticator source,
+      List<String> scopes,
+      OAuth2TokenManager tokenManager) {
+    this.host = source.host;
+    this.clientId = source.clientId;
+    this.clientSecret = source.clientSecret;
+    this.tokenUrl = source.tokenUrl;
+    this.scopes = List.copyOf(scopes);
+    this.clientAuthMethod = source.clientAuthMethod;
+    this.tokenManager = tokenManager;
+  }
+
+  @Override
+  public HttpAwareAuthenticator withScopes(List<String> scopes) {
+    if (scopes.isEmpty()
+        || new java.util.HashSet<>(scopes).equals(new java.util.HashSet<>(this.scopes))) {
+      return this;
+    }
+    return new OAuth2ClientCredentialsAuthenticator(this, scopes, tokenManager.forScopes(scopes));
+  }
+
   @Override
   public void setApiClient(ApiClient apiClient) {
     tokenManager.setApiClient(apiClient);

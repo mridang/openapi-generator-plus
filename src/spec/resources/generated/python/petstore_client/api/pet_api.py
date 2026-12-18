@@ -1764,7 +1764,12 @@ class PetApi(BaseApi):
             ["application/json"],
             "application/json",
             "Adoption",
-            self._scheme_authenticator("adoptionAuth"),
+            self._scheme_authenticator(
+                "adoptionAuth",
+                scopes={
+                    "adoptionAuth": ("adoptions:write",),
+                },
+            ),
             operation_name="create_adoption",
             operation_id="createAdoption",
             url_template="/adoptions",
@@ -1856,7 +1861,13 @@ class PetApi(BaseApi):
             [],
             "application/json",
             None,
-            self._scheme_authenticator("adminBasic", "machineAuth"),
+            self._scheme_authenticator(
+                "adminBasic",
+                "machineAuth",
+                scopes={
+                    "machineAuth": ("pets:write",),
+                },
+            ),
             operation_name="delete_pet",
             operation_id="deletePet",
             url_template="/pet/{petId}",
@@ -4720,7 +4731,12 @@ class PetApi(BaseApi):
             ["application/json"],
             "application/json",
             "Pet",
-            self._scheme_authenticator("machineAuth"),
+            self._scheme_authenticator(
+                "machineAuth",
+                scopes={
+                    "machineAuth": ("pets:read",),
+                },
+            ),
             operation_name="read_pet_as_machine",
             operation_id="readPetAsMachine",
             url_template="/pet/{petId}/machine-read",

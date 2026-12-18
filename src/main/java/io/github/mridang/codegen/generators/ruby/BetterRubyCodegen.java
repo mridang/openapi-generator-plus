@@ -1708,4 +1708,10 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         }
     }
 
+
+    /** A scope is written into a single-quoted Ruby literal. */
+    @Override
+    protected String scopeStringLiteral(final String name) {
+        return name.replace("\\", "\\\\").replace("'", "\\'");
+    }
 }

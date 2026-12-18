@@ -1887,6 +1887,7 @@ OAuth2AuthorizationCodeAuthenticator::static String pkceChallenge(String verifie
 OAuth2AuthorizationCodeAuthenticator::void invalidateAccessToken()
 OAuth2AuthorizationCodeAuthenticator::void resumePkce(String? verifier)
 OAuth2AuthorizationCodeAuthenticator::void setApiClient(ApiClient client)
+OAuth2ClientCredentialsAuthenticator::Authenticator withScopes(List<String> scopes)
 OAuth2ClientCredentialsAuthenticator::Future<Map<String, String>> authHeadersAsync({CancellationToken? cancellationToken})
 OAuth2ClientCredentialsAuthenticator::Map<String, String> authHeaders()
 OAuth2ClientCredentialsAuthenticator::OAuth2ClientCredentialsAuthenticator({required String host, String? clientId, String? clientSecret, String? clientIdVariable, String? clientSecretVariable, required String tokenUrl, List<String> scopes = const [], ClientAuthMethod clientAuthMethod = ClientAuthMethod.body, Map<String, String>? environment})
@@ -1912,6 +1913,7 @@ OAuth2ImplicitAuthenticator::String host()
 OAuth2ImplicitAuthenticator::String toString()
 OAuth2ImplicitAuthenticator::void setAccessToken(String token)
 OAuth2ImplicitAuthenticator::void setApiClient(ApiClient client)
+OAuth2PasswordAuthenticator::Authenticator withScopes(List<String> scopes)
 OAuth2PasswordAuthenticator::Future<Map<String, String>> authHeadersAsync({CancellationToken? cancellationToken})
 OAuth2PasswordAuthenticator::Map<String, String> authHeaders()
 OAuth2PasswordAuthenticator::OAuth2PasswordAuthenticator({required String host, String? clientId, String? clientSecret, String? clientIdVariable, String? clientSecretVariable, required String tokenUrl, String? username, String? password, String? usernameVariable, String? passwordVariable, List<String> scopes = const [], String? refreshUrl, ClientAuthMethod clientAuthMethod = ClientAuthMethod.body, Map<String, String>? environment})
@@ -1933,6 +1935,7 @@ OAuth2TokenException::final String message
 OAuth2TokenManager::Future<String> getAccessToken(String tokenUrl, Map<String, String> params, [Map<String, String> extraHeaders = const {}, String? refreshUrl, CancellationToken? cancellationToken])
 OAuth2TokenManager::Future<String> postForm(String url, Map<String, String> params)
 OAuth2TokenManager::Future<void> exchange(String tokenUrl, Map<String, String> params, [Map<String, String> extraHeaders = const {}, void Function(String?)? idTokenCheck])
+OAuth2TokenManager::OAuth2TokenManager forScopes(Iterable<String> scopes)
 OAuth2TokenManager::OAuth2TokenManager()
 OAuth2TokenManager::String get refreshToken
 OAuth2TokenManager::static int lifetimeSeconds(Object? raw)
@@ -2911,6 +2914,8 @@ SchedulePetReminderOptions::final String? rawQuery
 SchedulePetReminderOptions::final int? maxRetries
 SchedulePetReminderOptions::final int? snoozeMinutes
 SchedulePetReminderOptions::final int? timeout
+ScopedTokenRequesting::Authenticator withScopes(List<String> scopes)
+ScopedTokenRequesting::ScopedTokenRequesting()
 SearchDocumentsOptions::SearchDocumentsOptions({List<String>? contentTypes, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 SearchDocumentsOptions::final CancellationToken? cancellationToken
 SearchDocumentsOptions::final List<String>? contentTypes
@@ -4053,6 +4058,7 @@ abstract class GetStagingPetInfoServer
 abstract class HttpAwareAuthenticator implements Authenticator
 abstract class OpenAPIException implements Exception
 abstract class RetryingApiClient implements ApiClient
+abstract class ScopedTokenRequesting
 abstract class Shape
 abstract class StreamingApiClient implements ApiClient
 abstract class Vehicle
@@ -4278,10 +4284,10 @@ class NullableBalance
 class NullableContainers
 class NumberChoice
 class OAuth2AuthorizationCodeAuthenticator extends BaseAuthenticator implements HttpAwareAuthenticator, AccessTokenInvalidating
-class OAuth2ClientCredentialsAuthenticator extends BaseAuthenticator implements HttpAwareAuthenticator, AccessTokenInvalidating
+class OAuth2ClientCredentialsAuthenticator extends BaseAuthenticator implements HttpAwareAuthenticator, AccessTokenInvalidating, ScopedTokenRequesting
 class OAuth2DeviceAuthorizationAuthenticator extends BaseAuthenticator implements HttpAwareAuthenticator, AccessTokenInvalidating
 class OAuth2ImplicitAuthenticator extends BaseAuthenticator implements HttpAwareAuthenticator
-class OAuth2PasswordAuthenticator extends BaseAuthenticator implements HttpAwareAuthenticator, AccessTokenInvalidating
+class OAuth2PasswordAuthenticator extends BaseAuthenticator implements HttpAwareAuthenticator, AccessTokenInvalidating, ScopedTokenRequesting
 class OAuth2ServerException extends OpenAPIException
 class OAuth2TokenException extends OpenAPIException
 class OAuth2TokenManager

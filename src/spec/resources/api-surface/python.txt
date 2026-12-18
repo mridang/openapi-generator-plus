@@ -2858,6 +2858,7 @@ petstore_client.auth.oauth.oauth2_password_authenticator.OAuth2PasswordAuthentic
 petstore_client.auth.oauth.oauth2_password_authenticator.OAuth2PasswordAuthenticator.username: str
 petstore_client.auth.oauth.oauth2_token_manager.OAuth2TokenManager.__init__(self) -> None
 petstore_client.auth.oauth.oauth2_token_manager.OAuth2TokenManager.exchange(self, token_url: str, params: dict[str, str], extra_headers: dict[str, str] | None = None, id_token_check: Callable[[str | None], None] | None = None) -> str
+petstore_client.auth.oauth.oauth2_token_manager.OAuth2TokenManager.for_scopes(self, scopes: collections.abc.Iterable[str]) -> petstore_client.auth.oauth.oauth2_token_manager.OAuth2TokenManager
 petstore_client.auth.oauth.oauth2_token_manager.OAuth2TokenManager.get_access_token(self, token_url: str, params: dict[str, str], extra_headers: dict[str, str] | None = None, refresh_url: str | None = None) -> str
 petstore_client.auth.oauth.oauth2_token_manager.OAuth2TokenManager.invalidate_access_token(self) -> None
 petstore_client.auth.oauth.oauth2_token_manager.OAuth2TokenManager.property exchanged: bool

@@ -171,7 +171,8 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
         new String[] {"application/json"},
         "application/json",
         createAdoptionTypeRef,
-        resolveSchemeAuth("adoptionAuth"),
+        resolveSchemeAuth(
+            java.util.Map.of("adoptionAuth", java.util.List.of("adoptions:write")), "adoptionAuth"),
         callTimeout,
         callMaxRetries,
         null,
@@ -422,7 +423,9 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
         new String[] {"application/json"},
         "application/json",
         getAdoptionTypeRef,
-        resolveSchemeAuth("adoptionClientAuth"),
+        resolveSchemeAuth(
+            java.util.Map.of("adoptionClientAuth", java.util.List.of("adoptions:read")),
+            "adoptionClientAuth"),
         callTimeout,
         callMaxRetries,
         null,

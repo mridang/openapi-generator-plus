@@ -98,14 +98,51 @@ public abstract class BaseApi
     /// <returns>The authenticator for the first scheme the client holds a credential for, or null.</returns>
     protected IAuthenticator? ResolveSchemeAuth(params string[] schemes)
     {
+        return ResolveSchemeAuth(new Dictionary<string, string[]>(), schemes);
+    }
+
+    /// <summary>
+    /// Returns the credential for the given schemes, asking for a token with the OAuth scopes the
+    /// operation requires of the chosen scheme where the credential can request one.
+    /// </summary>
+    /// <param name="scopes">The scopes the operation requires, keyed by scheme name.</param>
+    /// <param name="schemes">The security schemes the operation accepts, in the spec's order.</param>
+    /// <returns>The authenticator to send, or null.</returns>
+    protected IAuthenticator? ResolveSchemeAuth(
+        IReadOnlyDictionary<string, string[]> scopes,
+        params string[] schemes
+    )
+    {
         foreach (string scheme in schemes)
         {
             if (_schemeAuthenticators.TryGetValue(scheme, out IAuthenticator? found))
             {
-                return found;
+                return Scoped(found, scopes, scheme);
             }
         }
-        return null;
+        return ScopedFallback(scopes);
+    }
+
+    private static IAuthenticator Scoped(
+        IAuthenticator found,
+        IReadOnlyDictionary<string, string[]> scopes,
+        string scheme
+    )
+    {
+        return
+            found is IHttpAwareAuthenticator httpAware
+            && scopes.TryGetValue(scheme, out string[]? wanted)
+            ? httpAware.WithScopes(wanted)
+            : found;
+    }
+
+    private IAuthenticator? ScopedFallback(IReadOnlyDictionary<string, string[]> scopes)
+    {
+        if (scopes.Count != 1 || Authenticator is not IHttpAwareAuthenticator httpAware)
+        {
+            return null;
+        }
+        return httpAware.WithScopes(scopes.Values.First());
     }
 
     /// <summary>
@@ -119,6 +156,21 @@ public abstract class BaseApi
     /// <returns>The authenticator to send, or null.</returns>
     protected IAuthenticator? ResolveRequirementAuth(params IReadOnlyList<string>[] groups)
     {
+        return ResolveRequirementAuth(new Dictionary<string, string[]>(), groups);
+    }
+
+    /// <summary>
+    /// Returns the credential for an operation whose security block lists alternative
+    /// requirements and OAuth scopes.
+    /// </summary>
+    /// <param name="scopes">The scopes the operation requires, keyed by scheme name.</param>
+    /// <param name="groups">The requirements in the spec's order, each the scheme names it needs together.</param>
+    /// <returns>The authenticator to send, or null.</returns>
+    protected IAuthenticator? ResolveRequirementAuth(
+        IReadOnlyDictionary<string, string[]> scopes,
+        params IReadOnlyList<string>[] groups
+    )
+    {
         List<IAuthenticator>? partial = null;
         foreach (IReadOnlyList<string> group in groups)
         {
@@ -127,7 +179,7 @@ public abstract class BaseApi
             {
                 if (_schemeAuthenticators.TryGetValue(scheme, out IAuthenticator? found))
                 {
-                    held.Add(found);
+                    held.Add(Scoped(found, scopes, scheme));
                 }
             }
             if (held.Count == 0)
@@ -142,7 +194,7 @@ public abstract class BaseApi
         }
         if (partial is null)
         {
-            return null;
+            return ScopedFallback(scopes);
         }
         return partial.Count == 1 ? partial[0] : AllOfAuthenticator.Of(partial);
     }

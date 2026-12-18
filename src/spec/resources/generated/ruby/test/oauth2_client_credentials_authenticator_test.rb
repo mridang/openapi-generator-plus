@@ -229,6 +229,27 @@ describe Petstore::Client::Auth::OAuth::OAuth2ClientCredentialsAuthenticator do
     _(caching_client.call_count).must_equal 1
   end
 
+  # bhv: authscopes001
+  it 'one token is requested and cached per scope set' do
+    scoped_client = ConfigurableClientCredentialsClient.new(
+      %w[read write-read base].map { |token| { status: 200, body: { 'access_token' => token, 'expires_in' => 3600 } } }
+    )
+    scoped_auth = Petstore::Client::Auth::OAuth::OAuth2ClientCredentialsAuthenticator.new(
+      'https://api.example.com',
+      'my_client_id',
+      'my_client_secret',
+      'https://auth.example.com/token',
+      %w[base]
+    )
+    scoped_auth.api_client = scoped_client
+
+    sets = [%w[read], %w[write read], %w[read], %w[read write], %w[base], []]
+    tokens = sets.map { |scopes| scoped_auth.with_scopes(scopes).auth_headers['Authorization'] }
+
+    _(tokens).must_equal(['Bearer read', 'Bearer write-read', 'Bearer read', 'Bearer write-read', 'Bearer base', 'Bearer base'])
+    _(scoped_client.call_count).must_equal 3
+  end
+
   # bhv: authoauthtwoclientcred002
   it 'basic auth url encodes client id and secret' do
     # Gap R: RFC 6749 §2.3.1 — when using client_secret_basic, both

@@ -1455,14 +1455,33 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             return Boolean.TRUE.equals(nodeOpFlag(op, "securityNone")) ? "NO_AUTH" : "undefined";
         }
         if (!Boolean.TRUE.equals(nodeOpFlag(op, "hasAllOfGroup"))) {
-            return "this.resolveSchemeAuth([" + schemeIdList(nodeOpFlag(op, "securitySchemeOrder")) + "])";
+            return "this.resolveSchemeAuth([" + schemeIdList(nodeOpFlag(op, "securitySchemeOrder")) + "]"
+                    + scopesArgument(nodeOpFlag(op, "scopedCalls")) + ")";
         }
         final List<String> alternatives = new ArrayList<>();
         final Object declared = nodeOpFlag(op, "securityAlternatives");
         for (final Object alternative : declared instanceof List ? (List<?>) declared : List.of()) {
             alternatives.add("[" + schemeIdList(((Map<?, ?>) alternative).get("schemeIds")) + "]");
         }
-        return "this.resolveRequirementAuth([" + String.join(", ", alternatives) + "])";
+        return "this.resolveRequirementAuth([" + String.join(", ", alternatives) + "]"
+                + scopesArgument(nodeOpFlag(op, "scopedCalls")) + ")";
+    }
+
+    /** The argument that hands the operation's OAuth scopes to the lookup, or nothing. */
+    static String scopesArgument(@Nullable Object scopedCalls) {
+        final List<String> schemes = new ArrayList<>();
+        for (final Object call : scopedCalls instanceof List ? (List<?>) scopedCalls : List.of()) {
+            for (final Object item : (List<?>) Objects.requireNonNull(((Map<?, ?>) call).get("schemes"))) {
+                final Map<?, ?> scheme = (Map<?, ?>) item;
+                final List<String> scopes = new ArrayList<>();
+                for (final Object scope : (List<?>) Objects.requireNonNull(scheme.get("scopes"))) {
+                    scopes.add('"' + String.valueOf(((Map<?, ?>) scope).get("literal")) + '"');
+                }
+                schemes.add('"' + String.valueOf(scheme.get("schemeLiteral")) + "\": ["
+                        + String.join(", ", scopes) + "]");
+            }
+        }
+        return schemes.isEmpty() ? "" : ", { " + String.join(", ", schemes) + " }";
     }
 
     private static String schemeIdList(@Nullable Object schemes) {

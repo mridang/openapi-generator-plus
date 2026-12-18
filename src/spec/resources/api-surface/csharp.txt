@@ -15,7 +15,9 @@ PetstoreClient.Api.BaseApi: protected .ctor(PetstoreClient.IApiClient apiClient,
 PetstoreClient.Api.BaseApi: protected .ctor(PetstoreClient.IApiClient apiClient, PetstoreClient.Configuration config, PetstoreClient.Auth.IAuthenticator? authenticator)
 PetstoreClient.Api.BaseApi: protected .ctor(PetstoreClient.IApiClient apiClient, PetstoreClient.Configuration config, PetstoreClient.Auth.IAuthenticator? authenticator, System.Collections.Generic.IReadOnlyDictionary<string, PetstoreClient.Auth.IAuthenticator>? schemeAuthenticators)
 PetstoreClient.Api.BaseApi: protected PetstoreClient.Auth.IAuthenticator? Authenticator { get; }
+PetstoreClient.Api.BaseApi: protected PetstoreClient.Auth.IAuthenticator? ResolveRequirementAuth(System.Collections.Generic.IReadOnlyDictionary<string, string[]> scopes, params System.Collections.Generic.IReadOnlyList<string>[] groups)
 PetstoreClient.Api.BaseApi: protected PetstoreClient.Auth.IAuthenticator? ResolveRequirementAuth(params System.Collections.Generic.IReadOnlyList<string>[] groups)
+PetstoreClient.Api.BaseApi: protected PetstoreClient.Auth.IAuthenticator? ResolveSchemeAuth(System.Collections.Generic.IReadOnlyDictionary<string, string[]> scopes, params string[] schemes)
 PetstoreClient.Api.BaseApi: protected PetstoreClient.Auth.IAuthenticator? ResolveSchemeAuth(params string[] schemes)
 PetstoreClient.Api.BaseApi: protected PetstoreClient.Configuration Config { get; }
 PetstoreClient.Api.BaseApi: protected PetstoreClient.IApiClient ApiClient { get; }
@@ -1251,6 +1253,7 @@ PetstoreClient.Auth.IAuthenticator: public default System.Collections.Generic.Di
 PetstoreClient.Auth.IAuthenticator: public default System.Threading.Tasks.Task<System.Collections.Generic.Dictionary<string, string>> GetAuthHeadersAsync()
 PetstoreClient.Auth.IAuthenticator: public default System.Threading.Tasks.Task<System.Collections.Generic.Dictionary<string, string>> GetAuthHeadersAsync(System.Threading.CancellationToken cancellationToken)
 PetstoreClient.Auth.IAuthenticator: public string GetHost()
+PetstoreClient.Auth.IHttpAwareAuthenticator: public default PetstoreClient.Auth.IHttpAwareAuthenticator WithScopes(System.Collections.Generic.IReadOnlyList<string> scopes)
 PetstoreClient.Auth.IHttpAwareAuthenticator: public void SetApiClient(PetstoreClient.IApiClient apiClient)
 PetstoreClient.Auth.IInvalidatableAuthenticator: public void InvalidateAccessToken()
 PetstoreClient.Auth.InternalApiKeyAuthenticator: public .ctor(string host, string? apiKey = null)
@@ -1287,6 +1290,7 @@ PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator: public override 
 PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator: public void InvalidateAccessToken()
 PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator: public void SetApiClient(PetstoreClient.IApiClient apiClient)
 PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator: public .ctor(string host, string clientId, string clientSecret, System.Uri tokenUrl, string[] scopes, PetstoreClient.Auth.OAuth.ClientAuthMethod clientAuthMethod = 0)
+PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator: public PetstoreClient.Auth.IHttpAwareAuthenticator WithScopes(System.Collections.Generic.IReadOnlyList<string> scopes)
 PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator: public override System.Collections.Generic.Dictionary<string, string> GetAuthHeaders()
 PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator: public override System.Threading.Tasks.Task<System.Collections.Generic.Dictionary<string, string>> GetAuthHeadersAsync(System.Threading.CancellationToken cancellationToken)
 PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator: public override string GetHost()
@@ -1310,6 +1314,7 @@ PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticator: public override string To
 PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticator: public void SetAccessToken(string token)
 PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticator: public void SetApiClient(PetstoreClient.IApiClient apiClient)
 PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticator: public .ctor(string host, string clientId, string clientSecret, System.Uri tokenUrl, string username, string password, string[] scopes, System.Uri? refreshUrl = null, PetstoreClient.Auth.OAuth.ClientAuthMethod clientAuthMethod = 0)
+PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticator: public PetstoreClient.Auth.IHttpAwareAuthenticator WithScopes(System.Collections.Generic.IReadOnlyList<string> scopes)
 PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticator: public override System.Collections.Generic.Dictionary<string, string> GetAuthHeaders()
 PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticator: public override System.Threading.Tasks.Task<System.Collections.Generic.Dictionary<string, string>> GetAuthHeadersAsync(System.Threading.CancellationToken cancellationToken)
 PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticator: public override string GetHost()
@@ -1317,6 +1322,7 @@ PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticator: public override string To
 PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticator: public void InvalidateAccessToken()
 PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticator: public void SetApiClient(PetstoreClient.IApiClient apiClient)
 PetstoreClient.Auth.OAuth.OAuth2TokenManager: public .ctor()
+PetstoreClient.Auth.OAuth.OAuth2TokenManager: public PetstoreClient.Auth.OAuth.OAuth2TokenManager ForScopes(System.Collections.Generic.IEnumerable<string> scopes)
 PetstoreClient.Auth.OAuth.OAuth2TokenManager: public System.Threading.Tasks.Task<string> ExchangeAsync(System.Uri tokenUrl, System.Collections.Generic.Dictionary<string, string> parameters, System.Collections.Generic.Dictionary<string, string>? extraHeaders = null, System.Action<string?>? idTokenCheck = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Auth.OAuth.OAuth2TokenManager: public System.Threading.Tasks.Task<string> GetAccessTokenAsync(System.Uri tokenUrl, System.Collections.Generic.Dictionary<string, string> parameters, System.Collections.Generic.Dictionary<string, string>? extraHeaders = null, System.Uri? refreshUrl = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Auth.OAuth.OAuth2TokenManager: public string? RefreshToken { get; }

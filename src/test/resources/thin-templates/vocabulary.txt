@@ -256,6 +256,8 @@ collection returning
 collection samples
 collection schemes
 collection scopes
+collection vendorExtensions.op.scopedCalls
+collection vendorExtensions.op.unscopedCalls
 collection cookieLines
 collection silent
 collection singles

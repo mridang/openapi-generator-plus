@@ -47,4 +47,17 @@ public interface HttpAwareAuthenticator extends Authenticator {
     default void invalidateAccessToken() {
         /* No cached token to drop by default. */
     }
+
+    /**
+     * This authenticator asking for a token with the OAuth scopes one operation requires.
+     *
+     * <p>The generated operations call it. A grant that can request a token on its own returns an
+     * authenticator that caches one token per scope set; every other one returns itself.
+     *
+     * @param scopes the scopes the operation requires
+     * @return the authenticator to send the operation with
+     */
+    default HttpAwareAuthenticator withScopes(java.util.List<String> scopes) {
+        return this;
+    }
 }

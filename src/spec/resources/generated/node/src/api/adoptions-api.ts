@@ -139,7 +139,9 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
       ["application/json"],
       "application/json",
       (json: unknown) => ObjectSerializer.deserialize(json, Adoption)!,
-      this.resolveSchemeAuth(["adoptionAuth"]),
+      this.resolveSchemeAuth(["adoptionAuth"], {
+        adoptionAuth: ["adoptions:write"],
+      }),
       false,
       "model",
       "createAdoption",
@@ -391,7 +393,9 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
       ["application/json"],
       "application/json",
       (json: unknown) => ObjectSerializer.deserialize(json, AdoptionResult)!,
-      this.resolveSchemeAuth(["adoptionClientAuth"]),
+      this.resolveSchemeAuth(["adoptionClientAuth"], {
+        adoptionClientAuth: ["adoptions:read"],
+      }),
       false,
       "model",
       "getAdoption",

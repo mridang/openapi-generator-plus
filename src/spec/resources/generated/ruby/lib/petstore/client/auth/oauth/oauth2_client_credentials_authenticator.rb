@@ -55,6 +55,17 @@ module Petstore::Client
           @token_manager.api_client = client
         end
 
+        # This authenticator asking for a token with the OAuth scopes one operation
+        # requires. Each scope set has its own cached token; no scopes, or the
+        # configured set, is this authenticator itself. The generated operations call it.
+        def with_scopes(scopes)
+          return self if scopes.empty? || scopes.uniq.sort == @scopes.uniq.sort
+
+          scoped = dup
+          scoped.__send__(:use_scopes, scopes, @token_manager.for_scopes(scopes))
+          scoped
+        end
+
         # Drop the cached access token so the next request obtains a new one
         # (a refresh grant first, where a refresh token is held). The API
         # classes call this when a request answers 401 before replaying it once.
@@ -85,6 +96,11 @@ module Petstore::Client
         alias to_s inspect
 
         private
+
+        def use_scopes(scopes, token_manager)
+          @scopes = scopes.dup.freeze
+          @token_manager = token_manager
+        end
 
         def body_or_basic_params
           params = { 'grant_type' => 'client_credentials' }

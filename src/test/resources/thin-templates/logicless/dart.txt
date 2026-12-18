@@ -492,3 +492,4 @@ loop vendorExtensions.dartStyledCookies
 loop vendorExtensions.dartUnguarded
 loop vendorExtensions.decided.opErrorSchemaResponses
 loop writeOnlyNotes
+loop vendorExtensions.op.scopedCalls

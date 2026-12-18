@@ -19,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.example.petstore.ApiClient;
 import com.example.petstore.ApiHttpResponse;
+import com.example.petstore.auth.HttpAwareAuthenticator;
 import com.example.petstore.errors.OAuth2ServerException;
 import java.util.List;
 import java.util.Map;
@@ -336,6 +337,51 @@ class OAuth2ClientCredentialsAuthenticatorTest {
     auth.setApiClient(client);
 
     assertThrowsExactly(OAuth2ServerException.class, auth::getAuthHeaders);
+  }
+
+  @Test
+  @Tag("authscopes001")
+  @DisplayName("one token is requested and cached per scope set")
+  void oneTokenIsRequestedAndCachedPerScopeSet() {
+    List<String> sent = new java.util.ArrayList<>();
+    ApiClient client =
+        (method, url, headers, body) -> {
+          String form = String.valueOf(body);
+          sent.add(form.substring(form.indexOf("scope=") + 6));
+          return new ApiHttpResponse(
+              200,
+              "{\"access_token\":\"t\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
+        };
+    OAuth2ClientCredentialsAuthenticator auth =
+        new OAuth2ClientCredentialsAuthenticator(
+            "https://api.example.com",
+            "my-client",
+            "cs",
+            "https://auth.example.com/token",
+            List.of("base"));
+    class Api extends com.example.petstore.api.BaseApi {
+      Api() {
+        super(client, com.example.petstore.Configuration.defaultConfiguration(), auth, Map.of());
+      }
+
+      void send(Map<String, List<String>> scopes) {
+        com.example.petstore.auth.Authenticator found = resolveSchemeAuth(scopes, "first");
+        HttpAwareAuthenticator used = found == null ? auth : (HttpAwareAuthenticator) found;
+        used.setApiClient(client);
+        used.getAuthHeaders();
+      }
+    }
+
+    auth.setApiClient(client);
+    Api api = new Api();
+    api.send(Map.of("first", List.of("read")));
+    api.send(Map.of("first", List.of("write", "read")));
+    api.send(Map.of("first", List.of("read")));
+    api.send(Map.of("first", List.of("read", "write")));
+    api.send(Map.of());
+    api.send(Map.of());
+    assertEquals(List.of("read", "write+read", "base"), sent);
   }
 
   @Test

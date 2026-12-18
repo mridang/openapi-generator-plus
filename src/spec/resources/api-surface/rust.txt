@@ -1373,6 +1373,7 @@ fn petstore::Authenticator::inject_api_client(&self, Arc<dyn petstore::ApiClient
 fn petstore::Authenticator::invalidate_access_token<'a>(self: &'a Self) -> Pin<Box<dyn Future<Output = bool> + Send + 'a>> (provided)
 fn petstore::Authenticator::query_params(&self) -> HashMap<String, String> (provided)
 fn petstore::Authenticator::try_auth_headers<'a>(self: &'a Self) -> Pin<Box<dyn Future<Output = Result<HashMap<String, String>, Box<dyn Error + Send + Sync>>> + Send + 'a>> (provided)
+fn petstore::Authenticator::with_scopes(&self, &[&str]) -> Option<Arc<dyn petstore::Authenticator>> (provided)
 fn petstore::BodySource::from_bytes(impl Into<bytes::Bytes>) -> Self
 fn petstore::BodySource::from_factory<F, S>(F) -> Self where F: Fn() -> S + Send + Sync + 'static, S: futures_core::Stream<Item = Result<bytes::Bytes>> + Send + 'static
 fn petstore::BodySource::from_path(impl Into<PathBuf>) -> Self
@@ -2472,6 +2473,7 @@ fn petstore::auth::oauth::OAuth2ImplicitAuthenticator::set_access_token(&self, &
 fn petstore::auth::oauth::OAuth2PasswordAuthenticator::new(&str, &str, &str, &str, &str, &str, Vec<String>, &str) -> Self
 fn petstore::auth::oauth::OAuth2PasswordAuthenticator::with_client_auth_method(self, petstore::auth::oauth::ClientAuthMethod) -> Self
 fn petstore::auth::oauth::OAuth2TokenManager::ensure_api_client(&self, Arc<dyn petstore::ApiClient>)
+fn petstore::auth::oauth::OAuth2TokenManager::for_scopes(&self, &[String]) -> Arc<petstore::auth::oauth::OAuth2TokenManager>
 fn petstore::auth::oauth::OAuth2TokenManager::is_exchanged(&self) -> bool
 fn petstore::auth::oauth::OAuth2TokenManager::new() -> Self
 fn petstore::auth::oauth::OAuth2TokenManager::set_api_client(&self, Arc<dyn petstore::ApiClient>)
