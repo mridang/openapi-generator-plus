@@ -1120,6 +1120,7 @@ collection textScalars
 collection wholeLines
 collection constructorFields
 collection discriminatorMapping
+collection allMapping
 collection distinctVariantTypes
 collection fields
 collection gaps

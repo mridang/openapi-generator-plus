@@ -172,7 +172,7 @@ loop defaulted
 loop deprecations
 loop described
 loop descriptions
-loop discriminatorMapping
+loop allMapping
 loop docs
 loop enumItems
 loop enumValues
