@@ -173,7 +173,7 @@ class DossierSeconds(
                         element =
                             com.example.petstore.ObjectSerializer.encodeVariant(
                                 typedJson,
-                                kotlinx.serialization.serializer<BigDecimal>(),
+                                typedJson.serializersModule.serializer<BigDecimal>(),
                                 instance as BigDecimal,
                             )
                     } catch (_: Exception) {
@@ -185,7 +185,7 @@ class DossierSeconds(
                         element =
                             com.example.petstore.ObjectSerializer.encodeVariant(
                                 typedJson,
-                                kotlinx.serialization.serializer<BigDecimal>(),
+                                typedJson.serializersModule.serializer<BigDecimal>(),
                                 instance as BigDecimal,
                             )
                     } catch (_: Exception) {
@@ -239,7 +239,7 @@ class DossierSeconds(
             try {
                 retained.add(
                     lenientJson.decodeFromJsonElement(
-                        kotlinx.serialization.serializer<BigDecimal>(),
+                        lenientJson.serializersModule.serializer<BigDecimal>(),
                         element,
                     ),
                 )
@@ -249,7 +249,7 @@ class DossierSeconds(
             try {
                 retained.add(
                     lenientJson.decodeFromJsonElement(
-                        kotlinx.serialization.serializer<BigDecimal>(),
+                        lenientJson.serializersModule.serializer<BigDecimal>(),
                         element,
                     ),
                 )

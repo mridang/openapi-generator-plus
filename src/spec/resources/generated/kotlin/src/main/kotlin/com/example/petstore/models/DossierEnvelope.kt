@@ -172,7 +172,7 @@ class DossierEnvelope(
                         element =
                             com.example.petstore.ObjectSerializer.encodeVariant(
                                 typedJson,
-                                kotlinx.serialization.serializer<DossierLetter>(),
+                                typedJson.serializersModule.serializer<DossierLetter>(),
                                 instance as DossierLetter,
                             )
                     } catch (_: Exception) {
@@ -184,7 +184,7 @@ class DossierEnvelope(
                         element =
                             com.example.petstore.ObjectSerializer.encodeVariant(
                                 typedJson,
-                                kotlinx.serialization.serializer<DossierParcel>(),
+                                typedJson.serializersModule.serializer<DossierParcel>(),
                                 instance as DossierParcel,
                             )
                     } catch (_: Exception) {
@@ -238,7 +238,7 @@ class DossierEnvelope(
             try {
                 retained.add(
                     lenientJson.decodeFromJsonElement(
-                        kotlinx.serialization.serializer<DossierLetter>(),
+                        lenientJson.serializersModule.serializer<DossierLetter>(),
                         element,
                     ),
                 )
@@ -248,7 +248,7 @@ class DossierEnvelope(
             try {
                 retained.add(
                     lenientJson.decodeFromJsonElement(
-                        kotlinx.serialization.serializer<DossierParcel>(),
+                        lenientJson.serializersModule.serializer<DossierParcel>(),
                         element,
                     ),
                 )
