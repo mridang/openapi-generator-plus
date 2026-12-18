@@ -316,7 +316,7 @@ Rule: every API group has an interface and the client has one where the language
 - Every file opens `module A::B` in compact form, and a lib file must declare exactly the constant its path names.
 - Steep must pass over `lib` with the committed `.rbs` signatures; a new Faraday hook needs an RBS declaration.
 - Do not use `strip` for credential blankness (it strips NUL); use the ASCII whitespace regex.
-- `bigdecimal` is pinned to `3.1.8` in the Gemfile so Bundler uses the precompiled default gem; the test image installs a compiler toolchain without `build-base` (fortify-headers breaks the zstd build on musl).
+- `bigdecimal` is declared as `>= 3.1, < 5` in the Gemfile and gemspec, so Bundler uses the copy Ruby 4.0 bundles (4.0.1); the test image has no compiler for a source build; the test image installs a compiler toolchain without `build-base` (fortify-headers breaks the zstd build on musl).
 - The test image must not set `BUNDLE_WITHOUT`; the `:optional` group is installed so the br/zstd tests run.
 - Add dependencies to a generated test only if every client's keep-listed manifest gets them too.
 - No `.github` workflow edits from this repo (S13); RuboCop cache lives under `/root/.cache/ruby/rubocop`.

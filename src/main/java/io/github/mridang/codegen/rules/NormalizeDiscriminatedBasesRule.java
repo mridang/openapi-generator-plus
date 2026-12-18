@@ -2,7 +2,6 @@ package io.github.mridang.codegen.rules;
 
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.media.Schema;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -19,8 +18,8 @@ import org.slf4j.Logger;
  * default it to a value outside its own enum, under an enum type that is not the base's), so the
  * discriminator is dropped and the children are plain compositions of the base.
  *
- * <p>A child of a base that keeps its discriminator may list an inherited optional property as
- * required. A subclass cannot narrow the type of an inherited member, so the property stays
+ * <p>A child may list an inherited optional property as required, with or without a discriminator
+ * on the base. A subclass cannot narrow the type of an inherited member, so the property stays
  * optional in the child, as the base declares it.
  */
 public class NormalizeDiscriminatedBasesRule implements CustomNormalizationRule {
@@ -158,19 +157,26 @@ public class NormalizeDiscriminatedBasesRule implements CustomNormalizationRule 
         return out;
     }
 
-    /** The properties a child inherits from a discriminated base that the base leaves optional. */
+    /**
+     * The properties a child inherits from a base that the base leaves optional. Every allOf member
+     * that is a reference contributes, discriminated or not: a child that redeclares one of them as
+     * required would otherwise narrow the type of the inherited member (#430).
+     */
     @SuppressWarnings("rawtypes")
     private static Set<String> inheritedOptional(Map<String, Schema> schemas, Schema<?> child) {
+        final Set<String> optional = new HashSet<>();
         for (Schema<?> member : child.getAllOf()) {
             final Schema<?> base = target(schemas, member.get$ref());
-            if (base != null && isAllOfBase(base)) {
-                final Set<String> optional = new HashSet<>(properties(schemas, base, new HashSet<>()).keySet());
-                optional.removeAll(required(schemas, base, new HashSet<>()));
-                optional.remove(base.getDiscriminator().getPropertyName());
-                return optional;
+            if (base != null) {
+                final Set<String> inherited = new HashSet<>(properties(schemas, base, new HashSet<>()).keySet());
+                inherited.removeAll(required(schemas, base, new HashSet<>()));
+                if (base.getDiscriminator() != null && base.getDiscriminator().getPropertyName() != null) {
+                    inherited.remove(base.getDiscriminator().getPropertyName());
+                }
+                optional.addAll(inherited);
             }
         }
-        return Collections.emptySet();
+        return optional;
     }
 
     private static void relax(Schema<?> schema, Set<String> optional) {
