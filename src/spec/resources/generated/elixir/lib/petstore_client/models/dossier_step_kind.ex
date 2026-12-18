@@ -27,7 +27,7 @@ defmodule PetstoreClient.Models.DossierStepKind do
   @doc "All allowed values as atoms."
   @spec all_values() :: [t(), ...]
   def all_values do
-    [review(), approve()]
+    [__MODULE__.review(), __MODULE__.approve()]
   end
 
   @doc "Map an atom to its wire string value."

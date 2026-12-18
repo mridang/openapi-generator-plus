@@ -3144,14 +3144,14 @@ PetstoreClient.Models.PackageRoots: protected .ctor(PetstoreClient.Models.Packag
 PetstoreClient.Models.PackageRoots: protected virtual System.Type EqualityContract { get; }
 PetstoreClient.Models.PackageRoots: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
 PetstoreClient.Models.PackageRoots: public .ctor()
-PetstoreClient.Models.PackageRoots: public .ctor(string java, string system)
+PetstoreClient.Models.PackageRoots: public .ctor(string java, string system2)
 PetstoreClient.Models.PackageRoots: public PetstoreClient.Models.PackageRoots.KindEnum? Kind { get; init; }
 PetstoreClient.Models.PackageRoots: public PetstoreClient.Models.PackageRoots.UiControlEnum? UiControl { get; init; }
 PetstoreClient.Models.PackageRoots: public override bool Equals(object? obj)
 PetstoreClient.Models.PackageRoots: public override int GetHashCode()
 PetstoreClient.Models.PackageRoots: public override string ToString()
 PetstoreClient.Models.PackageRoots: public required string Java { get; init; }
-PetstoreClient.Models.PackageRoots: public required string System { get; init; }
+PetstoreClient.Models.PackageRoots: public required string System2 { get; init; }
 PetstoreClient.Models.PackageRoots: public static bool op_Equality(PetstoreClient.Models.PackageRoots? left, PetstoreClient.Models.PackageRoots? right)
 PetstoreClient.Models.PackageRoots: public static bool op_Inequality(PetstoreClient.Models.PackageRoots? left, PetstoreClient.Models.PackageRoots? right)
 PetstoreClient.Models.PackageRoots: public virtual bool Equals(PetstoreClient.Models.PackageRoots? other)

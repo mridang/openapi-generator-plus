@@ -27,7 +27,7 @@ defmodule PetstoreClient.Models.DossierMode do
   @doc "All allowed values as atoms."
   @spec all_values() :: [t(), ...]
   def all_values do
-    [default(), strict()]
+    [__MODULE__.default(), __MODULE__.strict()]
   end
 
   @doc "Map an atom to its wire string value."

@@ -36,7 +36,10 @@ internal sealed class DossierModeConverter : JsonConverter<DossierMode>
         JsonSerializerOptions options
     )
     {
-        string? value = System.Text.Json.JsonSerializer.Deserialize<string>(ref reader, options);
+        string? value = global::System.Text.Json.JsonSerializer.Deserialize<string>(
+            ref reader,
+            options
+        );
         return value switch
         {
             "default" => DossierMode.Default,
@@ -51,7 +54,7 @@ internal sealed class DossierModeConverter : JsonConverter<DossierMode>
         JsonSerializerOptions options
     )
     {
-        System.Text.Json.JsonSerializer.Serialize(
+        global::System.Text.Json.JsonSerializer.Serialize(
             writer,
             value switch
             {

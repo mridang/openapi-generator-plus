@@ -29,7 +29,7 @@ defmodule PetstoreClient.Models.DossierOrigin do
     @doc "All allowed values as atoms."
     @spec all_values() :: [t(), ...]
     def all_values do
-      [portal(), courier()]
+      [__MODULE__.portal(), __MODULE__.courier()]
     end
 
     @doc "Map an atom to its wire value."
