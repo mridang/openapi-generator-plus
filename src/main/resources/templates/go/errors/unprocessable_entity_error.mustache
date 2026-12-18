@@ -1,0 +1,7 @@
+{{>api_info}}
+package errors
+
+// UnprocessableEntityException is the error for HTTP 422 Unprocessable Entity.
+type UnprocessableEntityException struct {
+	ClientException
+}

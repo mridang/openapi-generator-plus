@@ -1,0 +1,431 @@
+{{>api_info}}
+
+package {{invokerPackage}};
+
+import org.junit.jupiter.api.DisplayName;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+
+class ConfigurationTest {
+
+    @Test
+    @Tag("config005")
+    @DisplayName("builder produces correct defaults")
+    void builderProducesCorrectDefaults() {
+        Configuration config = Configuration.builder().build();
+
+        assertEquals("{{{basePath}}}", config.getBaseUrl());
+        assertTrue(config.getDefaultHeaders().isEmpty());
+    }
+
+    @Test
+    @Tag("config004")
+    @DisplayName("builder merges single and bulk headers")
+    void builderMergesSingleAndBulkHeaders() {
+        Configuration config = Configuration.builder()
+                .defaultHeader("X-First", "one")
+                .defaultHeaders(Map.of("X-Second", "two"))
+                .defaultHeader("X-Third", "three")
+                .build();
+
+        assertEquals(3, config.getDefaultHeaders().size());
+        assertEquals("one", config.getDefaultHeaders().get("X-First"));
+        assertEquals("two", config.getDefaultHeaders().get("X-Second"));
+        assertEquals("three", config.getDefaultHeaders().get("X-Third"));
+    }
+
+    @Test
+    @Tag("config007")
+    @DisplayName("builder returns configuration builder instance")
+    void builderReturnsConfigurationBuilderInstance() {
+        Configuration.Builder builder = Configuration.builder();
+
+        assertNotNull(builder);
+    }
+
+    @Test
+    @Tag("config011")
+    @DisplayName("builder sets base url")
+    void builderSetsBaseUrl() {
+        Configuration config = Configuration.builder()
+                .baseUrl("https://custom.example.com")
+                .build();
+
+        assertEquals("https://custom.example.com", config.getBaseUrl());
+    }
+
+    @Test
+    @Tag("config013")
+    @DisplayName("builder sets single default header")
+    void builderSetsSingleDefaultHeader() {
+        Configuration config = Configuration.builder()
+                .defaultHeader("Authorization", "Bearer token123")
+                .build();
+
+        assertEquals(Map.of("Authorization", "Bearer token123"), config.getDefaultHeaders());
+    }
+
+    @Test
+    @Tag("config012")
+    @DisplayName("builder sets multiple default headers")
+    void builderSetsMultipleDefaultHeaders() {
+        Configuration config = Configuration.builder()
+                .defaultHeaders(Map.of(
+                        "Authorization", "Bearer token123",
+                        "X-Custom", "value"))
+                .build();
+
+        assertEquals("Bearer token123", config.getDefaultHeaders().get("Authorization"));
+        assertEquals("value", config.getDefaultHeaders().get("X-Custom"));
+    }
+
+    @Test
+    @Tag("config002")
+    @DisplayName("builder accumulates headers")
+    void builderAccumulatesHeaders() {
+        Configuration config = Configuration.builder()
+                .defaultHeader("X-First", "one")
+                .defaultHeader("X-Second", "two")
+                .defaultHeaders(Map.of("X-Third", "three"))
+                .build();
+
+        assertEquals(3, config.getDefaultHeaders().size());
+        assertEquals("one", config.getDefaultHeaders().get("X-First"));
+        assertEquals("two", config.getDefaultHeaders().get("X-Second"));
+        assertEquals("three", config.getDefaultHeaders().get("X-Third"));
+    }
+
+    @Test
+    @Tag("config010")
+    @DisplayName("builder sets all fields")
+    void builderSetsAllFields() {
+        Configuration config = Configuration.builder()
+                .baseUrl("https://api.example.com")
+                .defaultHeader("Authorization", "Bearer token")
+                .defaultHeaders(Map.of("X-Custom", "value"))
+                .build();
+
+        assertEquals("https://api.example.com", config.getBaseUrl());
+        assertEquals("Bearer token", config.getDefaultHeaders().get("Authorization"));
+        assertEquals("value", config.getDefaultHeaders().get("X-Custom"));
+    }
+
+    @Test
+    @Tag("config008")
+    @DisplayName("builder server resolves url")
+    void builderServerResolvesUrl() {
+        ServerConfiguration server = new ServerConfiguration(
+                "https://{env}.example.com/api/{version}",
+                "Test server",
+                Map.of(
+                        "env", new ServerVariable("api", null, List.of("api", "staging")),
+                        "version", new ServerVariable("v3", null, List.of("v2", "v3"))));
+
+        Configuration config = Configuration.builder()
+                .server(server)
+                .build();
+
+        assertEquals("https://api.example.com/api/v3", config.getBaseUrl());
+    }
+
+    @Test
+    @Tag("config009")
+    @DisplayName("builder server with variable overrides")
+    void builderServerWithVariableOverrides() {
+        ServerConfiguration server = new ServerConfiguration(
+                "https://{env}.example.com/api/{version}",
+                null,
+                Map.of(
+                        "env", new ServerVariable("api", null, List.of("api", "staging")),
+                        "version", new ServerVariable("v3", null, List.of("v2", "v3"))));
+
+        Configuration config = Configuration.builder()
+                .server(server, Map.of("env", "staging", "version", "v2"))
+                .build();
+
+        assertEquals("https://staging.example.com/api/v2", config.getBaseUrl());
+    }
+
+    @Test
+    @Tag("config016")
+    @DisplayName("invalid server variable enum value throws")
+    void invalidServerVariableEnumValueThrows() {
+        ServerConfiguration server = new ServerConfiguration(
+                "https://{env}.example.com",
+                null,
+                Map.of("env", new ServerVariable("api", null, List.of("api", "staging"))));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> Configuration.builder()
+                        .server(server, Map.of("env", "invalid"))
+                        .build());
+    }
+
+    @Test
+    @Tag("config001")
+    @DisplayName("base url overrides server")
+    void baseUrlOverridesServer() {
+        ServerConfiguration server = new ServerConfiguration(
+                "https://api.example.com",
+                null,
+                Map.of());
+
+        Configuration config = Configuration.builder()
+                .server(server)
+                .baseUrl("https://override.example.com")
+                .build();
+
+        assertEquals("https://override.example.com", config.getBaseUrl());
+    }
+
+    @Test
+    @Tag("config019")
+    @DisplayName("the default configuration factory returns the spec base URL")
+    void theDefaultConfigurationFactoryReturnsTheSpecBaseURL() {
+        Configuration config = Configuration.defaultConfiguration();
+
+        assertNotNull(config);
+        assertEquals("{{{basePath}}}", config.getBaseUrl());
+        assertTrue(config.getDefaultHeaders().isEmpty());
+    }
+
+    @Test
+    @Tag("config015")
+    @DisplayName("inspect masks sensitive default headers")
+    void inspectMasksSensitiveDefaultHeaders() {
+        String text = Configuration.builder()
+                .defaultHeader("Authorization", "Bearer c0nfig-value")
+                .defaultHeader("X-Trace", "trace-1")
+                .build()
+                .toString();
+
+        assertFalse(text.contains("c0nfig-value"));
+        assertTrue(text.contains("Authorization=***"));
+        assertTrue(text.contains("X-Trace=trace-1"));
+    }
+
+    @Test
+    @Tag("config014")
+    @DisplayName("default configuration is stateless")
+    void defaultConfigurationIsStateless() {
+        // There is no settable process-wide default: every call hands back a
+        // fresh instance, so one caller cannot change what another gets.
+        Configuration first = Configuration.defaultConfiguration();
+        Configuration second = Configuration.defaultConfiguration();
+
+        assertNotSame(first, second);
+        assertEquals(first.getBaseUrl(), second.getBaseUrl());
+    }
+
+    @Test
+    @Tag("config017")
+    @DisplayName("configuration is immutable")
+    void configurationIsImmutable() {
+        Configuration config = Configuration.builder()
+                .defaultHeader("X-Key", "value")
+                .build();
+
+        assertThrows(UnsupportedOperationException.class,
+                () -> config.getDefaultHeaders().put("X-New", "value"));
+    }
+
+    @Test
+    @Tag("config006")
+    @DisplayName("builder produces independent instances")
+    void builderProducesIndependentInstances() {
+        Configuration.Builder builder = Configuration.builder().baseUrl("https://example.com");
+        Configuration first = builder.build();
+        Configuration second = builder.build();
+
+        assertNotSame(first, second);
+        assertEquals(first.getBaseUrl(), second.getBaseUrl());
+    }
+
+    @Test
+    @Tag("config003")
+    @DisplayName("builder is fluent")
+    void builderIsFluent() {
+        Configuration.Builder builder = Configuration.builder();
+
+        assertSame(builder, builder.baseUrl("https://example.com"));
+        assertSame(builder, builder.defaultHeader("X-Key", "value"));
+        assertSame(builder, builder.defaultHeaders(Map.of("X-Other", "val")));
+
+        ServerConfiguration server = new ServerConfiguration(
+                "https://example.com", null, Map.of());
+        assertSame(builder, builder.server(server));
+    }
+
+    @Test
+    @Tag("config018")
+    @DisplayName("a default constructed or built configuration uses the base URL from the spec")
+    void defaultConstructedOrBuiltConfigurationUsesTheBaseURLFromTheSpec() {
+        assertEquals("{{{basePath}}}", Configuration.builder().build().getBaseUrl());
+        assertEquals("{{{basePath}}}", Configuration.defaultConfiguration().getBaseUrl());
+    }
+
+    @Test
+    @Tag("config020")
+    @DisplayName("a configuration builder chain sets the base URL and default headers in one configuration")
+    void configurationBuilderChainSetsTheBaseURLAndDefaultHeadersInOneConfiguration() {
+        Configuration config = Configuration.builder()
+                .baseUrl("https://example.com/v2")
+                .defaultHeader("X-First", "one")
+                .defaultHeader("X-Second", "two")
+                .build();
+
+        assertEquals("https://example.com/v2", config.getBaseUrl());
+        assertEquals("one", config.getDefaultHeaders().get("X-First"));
+        assertEquals("two", config.getDefaultHeaders().get("X-Second"));
+    }
+
+    @Test
+    @Tag("config021")
+    @DisplayName("a server URL template resolves its variables to their defaults")
+    void serverURLTemplateResolvesItsVariablesToTheirDefaults() {
+        ServerConfiguration server = new ServerConfiguration(
+                "https://{env}.example.com/api/{version}",
+                null,
+                Map.of(
+                        "env", new ServerVariable("api", null, List.of("api", "staging")),
+                        "version", new ServerVariable("v3", null, List.of("v2", "v3"))));
+
+        Configuration config = Configuration.builder().server(server).build();
+
+        assertEquals("https://api.example.com/api/v3", config.getBaseUrl());
+    }
+
+    @Test
+    @Tag("config022")
+    @DisplayName("mutating the returned default headers does not change the configuration")
+    void mutatingTheReturnedDefaultHeadersDoesNotChangeTheConfiguration() {
+        Configuration config = Configuration.builder().defaultHeader("X-Key", "value").build();
+        Map<String, String> headers = config.getDefaultHeaders();
+
+        assertThrows(UnsupportedOperationException.class, () -> headers.put("X-New", "value"));
+        assertFalse(config.getDefaultHeaders().containsKey("X-New"));
+    }
+
+    @Test
+    @Tag("config023")
+    @DisplayName("repeated calls to the default configuration factory return the same base URL")
+    void repeatedCallsToTheDefaultConfigurationFactoryReturnTheSameBaseURL() {
+        Configuration first = Configuration.defaultConfiguration();
+        Configuration second = Configuration.defaultConfiguration();
+
+        assertNotSame(first, second);
+        assertEquals(first.getBaseUrl(), second.getBaseUrl());
+    }
+
+    @Test
+    @Tag("config024")
+    @DisplayName("no process wide default configuration exists so each lookup returns a fresh configuration")
+    void noProcessWideDefaultConfigurationExistsSoEachLookupReturnsAFreshConfiguration() {
+        boolean hasStaticSetter = java.util.Arrays.stream(Configuration.class.getMethods())
+                .anyMatch(m -> java.lang.reflect.Modifier.isStatic(m.getModifiers())
+                        && m.getName().startsWith("set"));
+        assertFalse(hasStaticSetter);
+    }
+
+    @Test
+    @Tag("langjava059")
+    @DisplayName("the configurations string form omits the call hook")
+    void theConfigurationsStringFormOmitsTheCallHook() {
+        CallHook hook = (info, headers) -> null;
+
+        assertFalse(Configuration.builder().callHook(hook).build().toString().contains("callHook"));
+    }
+
+    @Test
+    @Tag("config026")
+    @DisplayName("a configuration built through the builder returns the base URL set on the builder")
+    void configurationBuiltThroughTheBuilderReturnsTheBaseURLSetOnTheBuilder() {
+        assertEquals("https://api.example.com/v2",
+                Configuration.builder().baseUrl("https://api.example.com/v2").build().getBaseUrl());
+    }
+
+    @Test
+    @Tag("misc136")
+    @DisplayName("the configurations debug text shows the base URL and the non sensitive default headers")
+    void theConfigurationsDebugTextShowsTheBaseURLAndTheNonSensitiveDefaultHeaders() {
+        String text = Configuration.builder()
+                .baseUrl("https://api.example.com")
+                .defaultHeader("Accept", "text/plain")
+                .build()
+                .toString();
+        assertTrue(text.contains("https://api.example.com"), text);
+        assertTrue(text.contains("Accept=text/plain"), text);
+    }
+
+    @Test
+    @Tag("misc175")
+    @DisplayName("credential bearing header names are recognised in any letter case others are not")
+    void credentialBearingHeaderNamesAreRecognisedInAnyLetterCaseOthersAreNot() {
+        String text = Configuration.builder()
+                .defaultHeader("AUTHORIZATION", "Bearer secret")
+                .defaultHeader("cOoKiE", "session=secret")
+                .defaultHeader("Accept", "text/plain")
+                .build()
+                .toString();
+        assertFalse(text.contains("Bearer secret"), text);
+        assertFalse(text.contains("session=secret"), text);
+        assertTrue(text.contains("Accept=text/plain"), text);
+    }
+
+    @Test
+    @Tag("misc180")
+    @DisplayName("the inspect form shows the values of default headers whose names are not sensitive")
+    void theInspectFormShowsTheValuesOfDefaultHeadersWhoseNamesAreNotSensitive() {
+        String text = Configuration.builder()
+                .defaultHeader("X-Visible", "shown-value")
+                .defaultHeader("Authorization", "Bearer hidden-secret")
+                .build()
+                .toString();
+        assertTrue(text.contains("shown-value"), text);
+        assertFalse(text.contains("hidden-secret"), text);
+    }
+
+    @Test
+    @Tag("misc276")
+    @DisplayName("the default configuration and builder both use the base URL declared in the specification")
+    void theDefaultConfigurationAndBuilderBothUseTheBaseURLDeclaredInTheSpecification() {
+        assertEquals("{{{basePath}}}", Configuration.builder().build().getBaseUrl());
+        assertEquals("{{{basePath}}}", Configuration.defaultConfiguration().getBaseUrl());
+    }
+
+    @Test
+    @Tag("misc277")
+    @DisplayName("each call to the default configuration returns a distinct configuration object")
+    void eachCallToTheDefaultConfigurationReturnsADistinctConfigurationObject() {
+        assertNotSame(Configuration.defaultConfiguration(), Configuration.defaultConfiguration());
+    }
+
+    @Test
+    @Tag("misc279")
+    @DisplayName("changing the headers returned from a configuration does not change the headers it holds")
+    void changingTheHeadersReturnedFromAConfigurationDoesNotChangeTheHeadersItHolds() {
+        Configuration config = Configuration.builder()
+                .baseUrl("https://example.com")
+                .defaultHeader("X-Keep", "yes")
+                .build();
+
+        try {
+            config.getDefaultHeaders().put("X-New", "no");
+        } catch (UnsupportedOperationException ignored) {
+            // An unmodifiable view also leaves the configuration untouched.
+        }
+        assertFalse(config.getDefaultHeaders().containsKey("X-New"));
+        assertEquals("yes", config.getDefaultHeaders().get("X-Keep"));
+    }
+}

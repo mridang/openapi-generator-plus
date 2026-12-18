@@ -1,0 +1,17 @@
+String host = System.getenv("{{envBaseUrlVariable}}");
+String token = System.getenv("{{envTokenVariable}}");
+{{#javaFiles.exampleCalls}}
+try ({{clientClassName}} client = {{clientClassName}}.withToken(host, token)) {
+{{#returning}}
+    var result = client.{{group}}.{{operationId}}();
+    System.out.println(result);
+{{/returning}}
+{{#voiding}}
+    client.{{group}}.{{operationId}}();
+{{/voiding}}
+}
+{{/javaFiles.exampleCalls}}
+{{#javaFiles.noExampleCall}}
+{{clientClassName}} client = {{clientClassName}}.withToken(host, token);
+client.close();
+{{/javaFiles.noExampleCall}}

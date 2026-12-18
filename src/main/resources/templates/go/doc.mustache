@@ -1,0 +1,8 @@
+{{>api_info}}
+
+// Package {{packageName}} is the Go client for {{#goClient.appNames}}{{{.}}}{{/goClient.appNames}}{{#goClient.unnamed}}the API{{/goClient.unnamed}}.
+{{#goClient.descriptions}}
+//
+// {{{.}}}
+{{/goClient.descriptions}}
+package {{packageName}}

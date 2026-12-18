@@ -1,0 +1,82 @@
+{{>api_info}}
+namespace {{apiPackage}};
+
+use {{invokerPackage}}\ApiResult;
+{{#phpFile.byteStreamImports}}
+use {{invokerPackage}}\ByteStream;
+{{/phpFile.byteStreamImports}}
+{{#phpFile.paginatorImports}}
+use {{invokerPackage}}\Paginator;
+{{/phpFile.paginatorImports}}
+{{#phpFile.sseStreamImports}}
+use {{invokerPackage}}\SseStream;
+{{/phpFile.sseStreamImports}}
+{{#phpFile.streamOptionsImports}}
+use {{invokerPackage}}\StreamOptions;
+{{/phpFile.streamOptionsImports}}
+{{#optionsImports}}
+use {{invokerPackage}}\Api\Options\{{optionsClassName}};
+{{/optionsImports}}
+{{#enumParamImports}}
+use {{invokerPackage}}\Models\{{.}};
+{{/enumParamImports}}
+
+{{#phpFile.groups}}
+/**
+ * Contract of {@see {{classname}}}: every operation of the {{baseName}} API group and its
+ * `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
+ * your own tests.
+ */
+interface {{classname}}Interface
+{
+{{#operation}}
+    /**
+{{>api/operation_doc_summary}}
+{{>api/operation_doc_examples}}
+{{#vendorExtensions.phpView.interfaceMethodTags}}
+{{>api/operation_doc_param}}
+{{/vendorExtensions.phpView.interfaceMethodTags}}
+{{>api/operation_doc_info_tail}}
+{{>api/operation_doc_method_tail}}
+     * @throws \{{invokerPackage}}\Errors\ApiException
+{{>api/operation_doc_throws}}
+{{>api/operation_doc_deprecated}}
+{{>api/operation_doc_see}}
+     */
+{{#vendorExtensions.phpView.returningMethods}}
+    public function {{{vendorExtensions.phpView.methodName}}}({{{vendorExtensions.phpView.parameters}}}{{>api/content_type_parameter}}{{#vendorExtensions.phpView.streamParameters}}, ?StreamOptions $streamOptions = null{{/vendorExtensions.phpView.streamParameters}}){{#vendorExtensions.phpView.nativeReturns}}: {{{.}}}{{/vendorExtensions.phpView.nativeReturns}};
+{{/vendorExtensions.phpView.returningMethods}}
+{{#vendorExtensions.phpView.voidMethods}}
+    public function {{operationId}}({{{vendorExtensions.phpView.parameters}}}{{>api/content_type_parameter}}): void;
+{{/vendorExtensions.phpView.voidMethods}}
+
+{{#vendorExtensions.phpView.resultMethods}}
+    /**
+{{>api/operation_interface_info_doc}}
+     * @return ApiResult<{{{vendorExtensions.phpDocReturnType}}}>
+     * @throws \{{invokerPackage}}\Errors\ApiException
+{{>api/operation_doc_throws}}
+{{>api/operation_doc_deprecated}}
+     */
+    public function {{operationId}}WithHttpInfo({{{vendorExtensions.phpView.parameters}}}{{>api/content_type_parameter}}): ApiResult;
+{{/vendorExtensions.phpView.resultMethods}}
+{{#vendorExtensions.phpView.paged}}
+
+{{>api/operation_pages_interface}}
+{{/vendorExtensions.phpView.paged}}
+{{#vendorExtensions.phpView.voidMethods}}
+    /**
+{{>api/operation_interface_info_doc}}
+     * @return ApiResult<null>
+     * @throws \{{invokerPackage}}\Errors\ApiException
+{{>api/operation_doc_throws}}
+{{>api/operation_doc_deprecated}}
+     */
+    public function {{operationId}}WithHttpInfo({{{vendorExtensions.phpView.parameters}}}{{>api/content_type_parameter}}): ApiResult;
+{{/vendorExtensions.phpView.voidMethods}}
+{{#vendorExtensions.phpView.separators}}
+
+{{/vendorExtensions.phpView.separators}}
+{{/operation}}
+}
+{{/phpFile.groups}}

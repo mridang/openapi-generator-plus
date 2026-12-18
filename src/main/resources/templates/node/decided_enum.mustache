@@ -1,0 +1,9 @@
+export const {{typeName}} = {
+{{#memberRows}}
+{{#docLines}}
+  /** {{{.}}} */
+{{/docLines}}
+  {{{name}}}: {{{literal}}},
+{{/memberRows}}
+} as const;
+export type {{typeName}} = (typeof {{typeName}})[keyof typeof {{typeName}}];

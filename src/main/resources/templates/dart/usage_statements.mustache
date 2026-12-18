@@ -1,0 +1,25 @@
+final host = {{builtin.Platform}}.environment['{{envBaseUrlVariable}}'];
+if (host == null) {
+  throw StateError('{{envBaseUrlVariable}} is not set');
+}
+final token = {{builtin.Platform}}.environment['{{envTokenVariable}}'];
+if (token == null) {
+  throw StateError('{{envTokenVariable}} is not set');
+}
+final client = {{clientClassName}}.withToken(host: host, accessToken: token);
+{{#dartExampleCalls}}
+try {
+{{#returning}}
+  final result = await client.{{property}}.{{operationId}}({{#nulls}}null{{.}}{{/nulls}});
+  print(result);
+{{/returning}}
+{{#silent}}
+  await client.{{property}}.{{operationId}}({{#nulls}}null{{.}}{{/nulls}});
+{{/silent}}
+} finally {
+  client.close();
+}
+{{/dartExampleCalls}}
+{{#dartNoExample}}
+client.close();
+{{/dartNoExample}}

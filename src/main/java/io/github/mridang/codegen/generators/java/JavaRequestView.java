@@ -1,0 +1,205 @@
+package io.github.mridang.codegen.generators.java;
+
+import io.github.mridang.codegen.generators.OptionalBlock;
+import io.github.mridang.codegen.generators.operation.DecidedParameter;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.Function;
+import javax.annotation.Nullable;
+import org.openapitools.codegen.CodegenOperation;
+import org.openapitools.codegen.CodegenParameter;
+
+/**
+ * The lists the logicless Java templates loop over to put the parameters of one operation on a
+ * request, read as {@code vendorExtensions.javaRequest}. Each parameter comes as one item that holds
+ * it under the name of the case that prints it, so the parameters keep their order.
+ */
+public final class JavaRequestView {
+
+    /** The key the view is kept under in the vendor extensions. */
+    static final String KEY = "javaRequest";
+
+    private final CodegenOperation operation;
+
+    JavaRequestView(CodegenOperation operation) {
+        this.operation = operation;
+    }
+
+    private static DecidedParameter decided(CodegenParameter parameter) {
+        return (DecidedParameter) Objects.requireNonNull(parameter.vendorExtensions.get("decided"));
+    }
+
+    private static List<Map<String, Object>> cases(
+            @Nullable List<CodegenParameter> parameters, Function<CodegenParameter, String> kind) {
+        final List<Map<String, Object>> out = new ArrayList<>();
+        if (parameters != null) {
+            for (final CodegenParameter parameter : parameters) {
+                out.add(Map.of(kind.apply(parameter), List.of(parameter)));
+            }
+        }
+        return out;
+    }
+
+    private static List<CodegenParameter> required(@Nullable List<CodegenParameter> parameters) {
+        final List<CodegenParameter> out = new ArrayList<>();
+        if (parameters != null) {
+            parameters.stream().filter(p -> p.required).forEach(out::add);
+        }
+        return out;
+    }
+
+    private static String check(CodegenParameter parameter) {
+        return decided(parameter).stringTyped() ? "stringCheck" : "plainCheck";
+    }
+
+    /** The required path parameters, each under the check that refuses it. */
+    public List<Map<String, Object>> pathChecks() {
+        return cases(required(operation.pathParams), JavaRequestView::check);
+    }
+
+    /** The request body, when it is required. */
+    public List<CodegenParameter> bodyChecks() {
+        return operation.bodyParam != null && operation.bodyParam.required
+                ? List.of(operation.bodyParam)
+                : List.of();
+    }
+
+    /** The required query parameters, each under the check that refuses it. */
+    public List<Map<String, Object>> queryChecks() {
+        return cases(required(operation.queryParams), p -> {
+            if (!decided(p).queryRequiredNullable()) {
+                return check(p);
+            }
+            return decided(p).stringTyped() ? "nullableStringCheck" : "nullableCheck";
+        });
+    }
+
+    /** The required header parameters, each under the check that refuses it. */
+    public List<Map<String, Object>> headerChecks() {
+        return cases(required(operation.headerParams), JavaRequestView::check);
+    }
+
+    /** The required form fields, each under the check that refuses it. */
+    public List<Map<String, Object>> formChecks() {
+        return cases(required(operation.formParams), JavaRequestView::check);
+    }
+
+    /** The required cookie parameters, each under the check that refuses it. */
+    public List<Map<String, Object>> cookieChecks() {
+        return cases(required(operation.cookieParams), JavaRequestView::check);
+    }
+
+    /** One item when the path template has no parameters. */
+    public List<Boolean> literalPath() {
+        return OptionalBlock.when(operation.pathParams == null || operation.pathParams.isEmpty());
+    }
+
+    /** One item when the path template has parameters to fill in. */
+    public List<Boolean> templatedPath() {
+        return OptionalBlock.when(operation.pathParams != null && !operation.pathParams.isEmpty());
+    }
+
+    /** The path parameters, each under the way its value is written into the path. */
+    public List<Map<String, Object>> pathValues() {
+        return cases(operation.pathParams, p -> {
+            if (decided(p).queryContent()) {
+                return "contentValue";
+            }
+            return decided(p).pathAllowReserved() ? "reservedValue" : "styledValue";
+        });
+    }
+
+    /** The query parameters, each under the way it is put on the query. */
+    public List<Map<String, Object>> queryValues() {
+        return cases(operation.queryParams, p -> {
+            final DecidedParameter d = decided(p);
+            final String format = d.valueCollectionFormat();
+            final String suffix = format == null || format.isEmpty() ? "" : "Formatted";
+            if (d.queryDeepObject()) {
+                return "deepObjectQuery";
+            }
+            if (d.queryContent()) {
+                return "contentQuery";
+            }
+            if (d.queryRequiredNullable()) {
+                return "nullableQuery" + suffix;
+            }
+            if (d.queryStyledAllowEmpty() || d.queryStyled()) {
+                return "styledQuery" + suffix;
+            }
+            return "unsent";
+        });
+    }
+
+    /** The header parameters, each under the way its value is written. */
+    public List<Map<String, Object>> headerValues() {
+        return cases(operation.headerParams, p -> decided(p).queryContent() ? "contentHeader" : "styledHeader");
+    }
+
+    /** One item when the operation has cookie parameters. */
+    public List<Boolean> cookies() {
+        return OptionalBlock.when(operation.getHasCookieParams());
+    }
+
+    /** The cookie parameters, each under the way its value is written. */
+    public List<Map<String, Object>> cookieValues() {
+        return cases(operation.cookieParams, p -> {
+            if (decided(p).cookieStyle()) {
+                return "styleCookie";
+            }
+            return decided(p).queryContent() ? "contentCookie" : "styledCookie";
+        });
+    }
+
+    /** One item when the operation has form fields. */
+    public List<Boolean> form() {
+        return OptionalBlock.when(operation.getHasFormParams());
+    }
+
+    private static boolean truthy(@Nullable Object value) {
+        return JavaOperationView.truthy(value);
+    }
+
+    /** The form fields, each under the way it is put into the form, with the literals of an encoded part. */
+    public List<Map<String, Object>> formValues() {
+        final List<Map<String, Object>> out = new ArrayList<>();
+        if (operation.formParams == null) {
+            return out;
+        }
+        for (final CodegenParameter p : operation.formParams) {
+            final DecidedParameter d = decided(p);
+            final String kind;
+            final Map<String, Object> item = new HashMap<>();
+            if (truthy(d.valueFormStyled())) {
+                kind = "StyledField";
+            } else if (truthy(d.valuePartEncoded())) {
+                kind = truthy(d.valuePartContentType()) ? "TypedPart" : "UntypedPart";
+                final Object param = p.vendorExtensions.get("param");
+                item.put("partContentTypeLiteral", BetterJavaCodegen.escapeForJavaString(
+                        param instanceof Map ? Objects.toString(((Map<?, ?>) param).get("partContentType"), "") : ""));
+                item.put("partHeaderLiterals", headerLiterals(d.valuePartHeaders()));
+            } else {
+                kind = truthy(d.valueFormAllowReserved()) ? "ReservedField" : "PlainField";
+            }
+            item.put((p.required ? "required" : "optional") + kind, List.of(p));
+            out.add(item);
+        }
+        return out;
+    }
+
+    private static List<Map<String, String>> headerLiterals(@Nullable Object headers) {
+        final List<Map<String, String>> out = new ArrayList<>();
+        if (headers instanceof List) {
+            for (final Object row : (List<?>) headers) {
+                final Map<?, ?> header = (Map<?, ?>) row;
+                out.add(Map.of("lead", out.isEmpty() ? "" : ", ",
+                        "name", BetterJavaCodegen.escapeForJavaString(Objects.toString(header.get("name"), "")),
+                        "value", BetterJavaCodegen.escapeForJavaString(Objects.toString(header.get("value"), ""))));
+            }
+        }
+        return out;
+    }
+}

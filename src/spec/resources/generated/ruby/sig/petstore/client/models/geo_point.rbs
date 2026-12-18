@@ -1,0 +1,9 @@
+module Petstore::Client::Models
+  class GeoPoint < Data
+    TUPLE_TYPES: Array[String]
+    OPENAPI_FORMATS: Hash[Symbol, String]
+    attr_reader item0: Float
+    attr_reader item1: Float
+    attr_reader item2: String
+  end
+end

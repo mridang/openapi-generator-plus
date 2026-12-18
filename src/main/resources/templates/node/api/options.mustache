@@ -1,0 +1,49 @@
+{{#modelImports}}
+import type { {{.}} } from '../../models/index.js';
+{{/modelImports}}
+{{#temporalBlocks}}
+import type { Temporal } from 'temporal-polyfill';
+{{/temporalBlocks}}
+{{#brandBlocks}}
+import type { {{brandImports}} } from '../../brand.js';
+{{/brandBlocks}}
+{{#bodySourceBlocks}}
+import type { BodySource } from '../../body-source.js';
+{{/bodySourceBlocks}}
+{{#modelGapBlocks}}
+
+{{/modelGapBlocks}}
+/**
+ * Options for the {{operationId}} operation.
+ */
+export interface {{className}} {
+{{#params}}
+{{#exampleDocs}}
+  /**
+{{#descriptions}}
+   * {{{.}}}
+{{/descriptions}}
+{{#lines}}
+   * @example {{paramName}}: {{{.}}}
+{{/lines}}
+{{#deprecatedBlocks}}
+   * @deprecated This parameter is deprecated.
+{{/deprecatedBlocks}}
+   */
+{{/exampleDocs}}
+{{#deprecatedDescriptions}}
+  /**
+   * {{{.}}}
+   *
+   * @deprecated This parameter is deprecated.
+   */
+{{/deprecatedDescriptions}}
+{{#bareDeprecatedBlocks}}
+  /** @deprecated This parameter is deprecated. */
+{{/bareDeprecatedBlocks}}
+{{#plainDescriptions}}
+  /** {{{.}}} */
+{{/plainDescriptions}}
+  readonly {{paramName}}{{#optionalBlocks}}?{{/optionalBlocks}}: {{dataType}}{{#nullableBlocks}} | null{{/nullableBlocks}};
+{{/params}}
+}

@@ -1,0 +1,16 @@
+{{#vendorExtensions.dartRequiredChecks}}
+
+{{#missing}}
+    if ({{{.}}} == null) {
+      throw ArgumentError("Missing the required parameter '{{{name}}}' when calling {{{method}}}");
+    }
+{{/missing}}
+{{#nulls}}
+    ArgumentError.checkNotNull({{{.}}}, '{{{name}}}');
+{{/nulls}}
+{{#empties}}
+    if ({{{.}}} == '') {
+      throw ArgumentError("Missing the required parameter '{{{name}}}' when calling {{{method}}}");
+    }
+{{/empties}}
+{{/vendorExtensions.dartRequiredChecks}}

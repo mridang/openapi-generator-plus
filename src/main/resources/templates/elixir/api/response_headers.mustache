@@ -1,0 +1,127 @@
+{{>api_info}}
+
+defmodule {{moduleName}}.Api.ResponseHeaders.{{className}} do
+  @moduledoc """
+  The headers the success response of the `{{operationId}}` operation declares, in their
+  declared types. `from_headers/1` reads them from the `headers` of the `ApiResult` that
+  the `_with_http_info` function returns; a header the response does not carry is `nil`, and
+  a declared `Set-Cookie` is the list of its lines (`[]` when absent), read with `get_all/2`,
+  because a cookie's `Expires` date holds a comma and the lines are never joined. A declared list
+  header takes every line of the header and splits each line on commas.
+  """
+
+  @typedoc """
+{{#elixirHeaders.rows}}
+  * `{{fieldName}}` - The `{{wireName}}` header.{{#exDescriptions}} {{{.}}}{{/exDescriptions}}
+{{#exExamples}}
+
+    Example:
+
+        {{{headerExampleDoc}}}
+
+{{/exExamples}}
+{{/elixirHeaders.rows}}
+  """
+  @type t :: %__MODULE__{
+{{#elixirHeaders.rows}}
+          {{fieldName}}: {{{fieldType}}} | nil,
+{{/elixirHeaders.rows}}
+        }
+
+  defstruct [
+{{#elixirHeaders.rows}}
+    {{fieldName}}: nil,
+{{/elixirHeaders.rows}}
+  ]
+
+  @doc """
+  Reads the declared headers from the `ResponseHeaders` of a response, matching each name in any
+  letter case. Raises `{{moduleName}}.Errors.SerializationException` when a header value does not parse
+  as its declared type.
+  """
+  @spec from_headers({{moduleName}}.ResponseHeaders.t() | nil) :: t()
+  def from_headers(headers) do
+    %__MODULE__{
+{{#elixirHeaders.rows}}
+{{#exSetCookies}}
+      {{fieldName}}: {{moduleName}}.ResponseHeaders.get_all(headers, "{{lowerName}}"),
+{{/exSetCookies}}
+{{#exPlainTexts}}
+      {{fieldName}}: header(headers, "{{lowerName}}"),
+{{/exPlainTexts}}
+{{#exTextLists}}
+      {{fieldName}}: split_lines(headers, "{{lowerName}}"),
+{{/exTextLists}}
+{{#exParsedScalars}}
+      {{fieldName}}: with_value(header(headers, "{{lowerName}}"), &{{parser}}(&1, "{{wireName}}", "{{kind}}")),
+{{/exParsedScalars}}
+{{#exParsedLists}}
+      {{fieldName}}:
+        case split_lines(headers, "{{lowerName}}") do
+          nil -> nil
+          items -> Enum.map(items, &{{parser}}(&1, "{{wireName}}", "{{kind}}"))
+        end,
+{{/exParsedLists}}
+{{/elixirHeaders.rows}}
+    }
+  end
+{{#elixirHeaders.scalarReaders}}
+
+  defp header(headers, name), do: {{moduleName}}.ResponseHeaders.get(headers, name)
+{{/elixirHeaders.scalarReaders}}
+{{#elixirHeaders.valueReaders}}
+
+  defp with_value(nil, _parse), do: nil
+  defp with_value(value, parse), do: parse.(value)
+{{/elixirHeaders.valueReaders}}
+{{#elixirHeaders.lineSplitters}}
+
+  defp split_lines(headers, name) do
+    case {{moduleName}}.ResponseHeaders.get_all(headers, name) do
+      [] -> nil
+      lines -> Enum.flat_map(lines, fn line -> line |> String.split(",") |> Enum.map(&String.trim/1) end)
+    end
+  end
+{{/elixirHeaders.lineSplitters}}
+{{#elixirHeaders.integerParsers}}
+
+  defp parse_integer(value, wire_name, kind) do
+    case Integer.parse(value) do
+      {number, ""} -> number
+      _ -> invalid!(wire_name, kind, value)
+    end
+  end
+{{/elixirHeaders.integerParsers}}
+{{#elixirHeaders.numberParsers}}
+
+  defp parse_number(value, wire_name, kind) do
+    case Float.parse(value) do
+      {number, ""} -> number
+      _ -> invalid!(wire_name, kind, value)
+    end
+  end
+{{/elixirHeaders.numberParsers}}
+{{#elixirHeaders.booleanParsers}}
+
+  defp parse_boolean("true", _wire_name, _kind), do: true
+  defp parse_boolean("false", _wire_name, _kind), do: false
+  defp parse_boolean(value, wire_name, kind), do: invalid!(wire_name, kind, value)
+{{/elixirHeaders.booleanParsers}}
+{{#elixirHeaders.dateTimeParsers}}
+
+  defp parse_date_time(value, wire_name, kind) do
+    case DateTime.from_iso8601(value) do
+      {:ok, date_time, _offset} -> date_time
+      _ -> invalid!(wire_name, kind, value)
+    end
+  end
+{{/elixirHeaders.dateTimeParsers}}
+{{#elixirHeaders.invalidRaisers}}
+
+  @spec invalid!(String.t(), String.t(), String.t()) :: no_return()
+  defp invalid!(wire_name, kind, value) do
+    raise {{moduleName}}.Errors.SerializationException,
+      message: "Response header '#{wire_name}' is not a valid #{kind}: '#{value}'"
+  end
+{{/elixirHeaders.invalidRaisers}}
+end

@@ -1,0 +1,50 @@
+{{#descriptions}}
+/// {{{.}}}
+{{/descriptions}}
+{{#undescribed}}
+/// {{classname}} is an enumeration of allowed integer values.
+{{/undescribed}}
+///
+/// Integer-backed enums serialize as JSON numbers, which serde's string-only
+/// `rename` cannot express; `serde_repr` derives the numeric representation
+/// from the explicit discriminants instead. Decoding is written out so that
+/// an undeclared number fails with an error naming the enum and the value.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, serde_repr::Serialize_repr)]
+#[repr(i64)]
+pub enum {{typeName}} {
+{{#members}}
+{{#docs}}
+    /// {{{.}}}
+{{/docs}}
+{{#undocumented}}
+    /// Represents the value {{{literal}}}.
+{{/undocumented}}
+    {{#defaulted}}#[default]
+    {{/defaulted}}{{name}} = {{{literal}}},
+{{/members}}
+}
+
+impl<'de> serde::Deserialize<'de> for {{typeName}} {
+    /// Reads a declared number; any other value fails the decode with an
+    /// error that names the enum and the value.
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let value = <i64 as serde::Deserialize>::deserialize(deserializer)?;
+        match value {
+{{#members}}
+            {{{literal}}} => Ok({{typeName}}::{{name}}),
+{{/members}}
+            _ => Err(serde::de::Error::custom(format!("unknown value {value} for enum {{typeName}}"))),
+        }
+    }
+}
+
+impl {{typeName}} {
+    /// Returns all allowed values of {{classname}}.
+    pub fn all_values() -> Vec<{{typeName}}> {
+        vec![
+{{#members}}
+            {{typeName}}::{{name}},
+{{/members}}
+        ]
+    }
+}

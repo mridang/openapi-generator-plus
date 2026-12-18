@@ -1,0 +1,7 @@
+{{>api_info}}
+package errors
+
+// ConflictException is the error for HTTP 409 Conflict.
+type ConflictException struct {
+	ClientException
+}

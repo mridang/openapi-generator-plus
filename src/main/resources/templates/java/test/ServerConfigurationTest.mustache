@@ -1,0 +1,517 @@
+{{>api_info}}
+
+package {{invokerPackage}};
+
+import org.junit.jupiter.api.DisplayName;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import {{invokerPackage}}.errors.{{errorPrefix}}Exception;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+
+class ServerConfigurationTest {
+
+    @Test
+    @Tag("servers009")
+    @DisplayName("resolves url template using default variable values")
+    void resolvesUrlTemplateUsingDefaultVariableValues() {
+        ServerConfiguration config =
+                new ServerConfiguration(
+                        "https://{env}.api.example.com/v{version}",
+                        "primary server",
+                        Map.of(
+                                "env", new ServerVariable("prod", null, List.of("prod", "staging")),
+                                "version", new ServerVariable("1", null, List.of())));
+
+        assertEquals("https://prod.api.example.com/v1", config.getUrl());
+    }
+    @Test
+    @Tag("servers028")
+    @DisplayName("the generated server list and its variables cannot be changed after creation")
+    void theGeneratedServerListAndItsVariablesCannotBeChangedAfterCreation() {
+        org.junit.jupiter.api.Assertions.assertThrows(UnsupportedOperationException.class, () -> Servers.ALL.add(Servers.ALL.get(0)));
+    }
+
+
+    @Test
+    @Tag("servers001")
+    @DisplayName("a partial override keeps the other variables defaults")
+    void partialOverrideKeepsTheOtherVariablesDefaults() {
+        // "env" is overridden, "version" is left to its default — the resolved
+        // URL must mix both.
+        ServerConfiguration config =
+                new ServerConfiguration(
+                        "https://{env}.api.example.com/v{version}",
+                        null,
+                        Map.of(
+                                "env", new ServerVariable("prod", null, List.of("prod", "staging")),
+                                "version", new ServerVariable("1", null, List.of())));
+
+        assertEquals(
+                "https://staging.api.example.com/v1",
+                config.getUrl(Map.of("env", "staging")));
+    }
+
+    @Test
+    @Tag("servers006")
+    @DisplayName("exposes the raw template and description")
+    void exposesTheRawTemplateAndDescription() {
+        ServerConfiguration config =
+                new ServerConfiguration(
+                        "https://{env}.api.example.com",
+                        "primary server",
+                        Map.of("env", new ServerVariable("prod", null, List.of())));
+
+        assertEquals("https://{env}.api.example.com", config.getUrlTemplate());
+        assertEquals("primary server", config.getDescription());
+    }
+
+    @Test
+    @Tag("servers008")
+    @DisplayName("rejects override value outside the variable enum")
+    void rejectsOverrideValueOutsideTheVariableEnum() {
+        // server-variable-enum-validation: an override that is not in the
+        // variable's enum is rejected at resolution time.
+        ServerConfiguration config =
+                new ServerConfiguration(
+                        "https://{env}.api.example.com",
+                        null,
+                        Map.of(
+                                "env",
+                                new ServerVariable("prod", null, List.of("prod", "staging"))));
+
+        IllegalArgumentException ex = assertThrowsExactly(
+                IllegalArgumentException.class,
+                () -> config.getUrl(Map.of("env", "dev")));
+        // A server variable outside its enum is a caller mistake, not an SDK error.
+        assertFalse(((Object) ex) instanceof {{errorPrefix}}Exception);
+        assertEquals(
+                "Invalid value 'dev' for server variable 'env'. Allowed values: [prod, staging]",
+                ex.getMessage());
+    }
+
+    @Test
+    @Tag("servers004")
+    @DisplayName("default value outside the enum is rejected")
+    void defaultValueOutsideTheEnumIsRejected() {
+        ServerConfiguration config =
+                new ServerConfiguration(
+                        "https://{env}.api.example.com",
+                        null,
+                        Map.of("env", new ServerVariable("dev", null, List.of("prod"))));
+
+        IllegalArgumentException ex =
+                assertThrowsExactly(IllegalArgumentException.class, config::getUrl);
+        assertEquals(
+                "Invalid value 'dev' for server variable 'env'. Allowed values: [prod]",
+                ex.getMessage());
+    }
+
+    @Test
+    @Tag("servers014")
+    @DisplayName("variable without an enum accepts any override")
+    void variableWithoutAnEnumAcceptsAnyOverride() {
+        ServerConfiguration config =
+                new ServerConfiguration(
+                        "https://{env}.api.example.com",
+                        null,
+                        Map.of("env", new ServerVariable("prod", null, List.of())));
+
+        assertEquals(
+                "https://anything-goes.api.example.com",
+                config.getUrl(Map.of("env", "anything-goes")));
+    }
+
+    @Test
+    @Tag("servers011")
+    @DisplayName("template without variables is returned unchanged")
+    void templateWithoutVariablesIsReturnedUnchanged() {
+        ServerConfiguration config =
+                new ServerConfiguration("https://api.example.com/v1", null, Map.of());
+
+        assertEquals("https://api.example.com/v1", config.getUrl());
+        assertEquals("https://api.example.com/v1", config.getUrl(Map.of("env", "staging")));
+    }
+
+    @Test
+    @Tag("servers002")
+    @DisplayName("a variable repeated in the template is replaced everywhere")
+    void variableRepeatedInTheTemplateIsReplacedEverywhere() {
+        ServerConfiguration config =
+                new ServerConfiguration(
+                        "https://{region}.cdn.example.com/{region}/v1",
+                        null,
+                        Map.of("region", new ServerVariable("eu", null, List.of("eu", "us"))));
+
+        assertEquals("https://eu.cdn.example.com/eu/v1", config.getUrl());
+        assertEquals(
+                "https://us.cdn.example.com/us/v1", config.getUrl(Map.of("region", "us")));
+    }
+
+    @Test
+    @Tag("servers005")
+    @DisplayName("does not expand a placeholder that a substituted value introduces")
+    void doesNotExpandAPlaceholderThatASubstitutedValueIntroduces() {
+        ServerConfiguration config =
+                new ServerConfiguration(
+                        "https://{env}.api.example.com/{version}",
+                        null,
+                        Map.of(
+                                "env", new ServerVariable("prod", null, List.of()),
+                                "version", new ServerVariable("v1", null, List.of())));
+
+        assertEquals(
+                "https://{version}.api.example.com/v2",
+                config.getUrl(Map.of("env", "{version}", "version", "v2")));
+    }
+
+    @Test
+    @Tag("servers007")
+    @DisplayName("leaves an unknown placeholder in the template untouched")
+    void leavesAnUnknownPlaceholderInTheTemplateUntouched() {
+        ServerConfiguration config =
+                new ServerConfiguration(
+                        "https://{env}.api.example.com/{other}",
+                        null,
+                        Map.of("env", new ServerVariable("prod", null, List.of())));
+
+        assertEquals("https://prod.api.example.com/{other}", config.getUrl());
+    }
+
+    @Test
+    @Tag("servers025")
+    @DisplayName("changing the variables map a server configuration was built from does not change it")
+    void changingTheVariablesMapAServerConfigurationWasBuiltFromDoesNotChangeIt() {
+        java.util.Map<String, ServerVariable> source = new java.util.HashMap<>();
+        source.put("env", new ServerVariable("prod", null, List.of()));
+        ServerConfiguration config =
+                new ServerConfiguration("https://{env}.api.example.com", null, source);
+
+        source.put("env", new ServerVariable("other", null, List.of()));
+        source.put("extra", new ServerVariable("x", null, List.of()));
+
+        assertEquals("https://prod.api.example.com", config.getUrl());
+        assertEquals(1, config.getVariables().size());
+    }
+
+    @Test
+    @Tag("servers026")
+    @DisplayName("changing the allowed values a server variable was built from does not change them")
+    void changingTheAllowedValuesAServerVariableWasBuiltFromDoesNotChangeThem() {
+        java.util.List<String> allowed = new java.util.ArrayList<>(List.of("prod"));
+        ServerVariable variable = new ServerVariable("prod", null, allowed);
+        ServerConfiguration config =
+                new ServerConfiguration(
+                        "https://{env}.api.example.com", null, Map.of("env", variable));
+
+        allowed.add("dev");
+
+        assertEquals(List.of("prod"), variable.getEnumValues());
+        assertThrowsExactly(
+                IllegalArgumentException.class, () -> config.getUrl(Map.of("env", "dev")));
+    }
+
+    @Test
+    @Tag("servers003")
+    @DisplayName("accepts an override value that is in the variable enum")
+    void acceptsAnOverrideValueThatIsInTheVariableEnum() {
+        ServerConfiguration config =
+                new ServerConfiguration(
+                        "https://{env}.api.example.com",
+                        null,
+                        Map.of(
+                                "env",
+                                new ServerVariable("prod", null, List.of("prod", "staging"))));
+
+        assertEquals(
+                "https://staging.api.example.com", config.getUrl(Map.of("env", "staging")));
+    }
+
+    @Test
+    @Tag("servers010")
+    @DisplayName("substitutes variables with their default values")
+    void substitutesVariablesWithTheirDefaultValues() {
+        ServerConfiguration config =
+                new ServerConfiguration(
+                        "https://{env}.api.example.com/v{version}",
+                        null,
+                        Map.of(
+                                "env", new ServerVariable("staging", null, List.of("prod", "staging")),
+                                "version", new ServerVariable("2", null, List.of())));
+
+        assertEquals("https://staging.api.example.com/v2", config.getUrl(Map.of()));
+    }
+
+    @Test
+    @Tag("servers012")
+    @DisplayName("the rejection names the value the variable and the allowed values")
+    void theRejectionNamesTheValueTheVariableAndTheAllowedValues() {
+        ServerConfiguration config =
+                new ServerConfiguration(
+                        "https://{region}.cdn.example.com",
+                        null,
+                        Map.of("region", new ServerVariable("eu", null, List.of("eu", "us"))));
+
+        IllegalArgumentException ex =
+                assertThrowsExactly(
+                        IllegalArgumentException.class,
+                        () -> config.getUrl(Map.of("region", "ap")));
+        assertEquals(
+                "Invalid value 'ap' for server variable 'region'. Allowed values: [eu, us]",
+                ex.getMessage());
+    }
+
+    @Test
+    @Tag("servers501")
+    @DisplayName("a server keeps the name it was built with and a server built without a name has none")
+    void serverKeepsTheNameItWasBuiltWithAndAServerBuiltWithoutANameHasNone() {
+        ServerConfiguration named =
+                new ServerConfiguration("https://api.example.com", null, Map.of(), "primary");
+        ServerConfiguration unnamed =
+                new ServerConfiguration("https://api.example.com", null, Map.of());
+
+        assertEquals("primary", named.getName());
+        assertNull(unnamed.getName());
+    }
+
+    @Test
+    @Tag("servers502")
+    @DisplayName("looking up a server by a name that no server has fails listing the known names")
+    void lookingUpAServerByANameThatNoServerHasFailsListingTheKnownNames() {
+        IllegalArgumentException ex =
+                assertThrowsExactly(IllegalArgumentException.class, () -> Servers.byName("missing"));
+        assertEquals("Unknown server name 'missing'. Known names: []", ex.getMessage());
+    }
+
+    @Test
+    @Tag("servers015")
+    @DisplayName("allows a null description")
+    void allowsANullDescription() {
+        ServerConfiguration config =
+                new ServerConfiguration("https://api.example.com", null, Map.of());
+
+        assertNull(config.getDescription());
+        assertEquals("https://api.example.com", config.getUrl());
+    }
+
+    @Test
+    @Tag("servers013")
+    @DisplayName("the third global server keeps its hostile text unchanged")
+    void theThirdGlobalServerKeepsItsHostileTextUnchanged() {
+        ServerConfiguration server = Servers.SERVER_2;
+
+        assertEquals("https://{tenant}.example.com/api", server.getUrlTemplate());
+        assertEquals("Bob's \"sandbox\" & co: $5 #{x} a*/b", server.getDescription());
+        ServerVariable tenant = java.util.Objects.requireNonNull(server.getVariables().get("tenant"));
+        assertEquals("o'neil", tenant.getDefaultValue());
+        assertEquals("Tenant's \"id\"", tenant.getDescription());
+        assertEquals(List.of("o'neil", "a&b"), tenant.getEnumValues());
+    }
+
+    @Test
+    @Tag("servers020")
+    @DisplayName("a per operation server variable value outside its enum is rejected")
+    void perOperationServerVariableValueOutsideItsEnumIsRejected() {
+        ServerConfiguration server = Servers.SERVER_2;
+
+        IllegalArgumentException ex = assertThrowsExactly(IllegalArgumentException.class,
+                () -> server.getUrl(Map.of("tenant", "dev")));
+        assertTrue(java.util.Objects.requireNonNull(ex.getMessage()).contains("'dev' for server variable 'tenant'"));
+    }
+
+    @Test
+    @Tag("servers021")
+    @DisplayName("a server URL with special characters in its defaults and enum values resolves them raw")
+    void serverURLWithSpecialCharactersInItsDefaultsAndEnumValuesResolvesThemRaw() {
+        ServerConfiguration server = Servers.SERVER_2;
+
+        assertEquals("https://o'neil.example.com/api", server.getUrl());
+        assertEquals("https://a&b.example.com/api", server.getUrl(Map.of("tenant", "a&b")));
+    }
+
+    @Test
+    @Tag("servers023")
+    @DisplayName("a server variable value containing replacement patterns is substituted literally")
+    void serverVariableValueContainingReplacementPatternsIsSubstitutedLiterally() {
+        ServerConfiguration config =
+                new ServerConfiguration(
+                        "https://{env}.api.example.com",
+                        null,
+                        Map.of("env", new ServerVariable("api", null, List.of())));
+
+        assertEquals("https://$1$&$$.api.example.com", config.getUrl(Map.of("env", "$1$&$$")));
+    }
+
+    @Test
+    @Tag("misc154")
+    @DisplayName("editing the variables map from a server configuration does not change the configuration")
+    void editingTheVariablesMapFromAServerConfigurationDoesNotChangeTheConfiguration() {
+        ServerConfiguration config = new ServerConfiguration("https://{env}.example.com", null,
+                Map.of("env", new ServerVariable("prod", null, List.of("prod", "staging"))));
+        assertThrows(UnsupportedOperationException.class,
+                () -> config.getVariables().put("extra", new ServerVariable("x", null, List.of())));
+        assertEquals(List.of("env"), List.copyOf(config.getVariables().keySet()));
+        assertEquals("https://prod.example.com", config.getUrl());
+    }
+
+    @Test
+    @Tag("misc155")
+    @DisplayName("a server URL with an unset enum variable is refused naming the variable and its values")
+    void serverURLWithAnUnsetEnumVariableIsRefusedNamingTheVariableAndItsValues() {
+        IllegalArgumentException thrown = assertThrowsExactly(IllegalArgumentException.class,
+                () -> new ServerConfiguration("https://{env}.example.com", null,
+                        Map.of("env", new ServerVariable("prod", null, List.of("api", "staging")))).getUrl());
+        assertEquals("Invalid value 'prod' for server variable 'env'. Allowed values: [api, staging]",
+                thrown.getMessage());
+    }
+
+    @Test
+    @Tag("misc156")
+    @DisplayName("the list of all generated servers keeps the order in which they are declared")
+    void theListOfAllGeneratedServersKeepsTheOrderInWhichTheyAreDeclared() throws Exception {
+        List<ServerConfiguration> declared = new java.util.ArrayList<>();
+        for (int index = 0; ; index++) {
+            try {
+                declared.add((ServerConfiguration) Servers.class.getField("SERVER_" + index).get(null));
+            } catch (NoSuchFieldException absent) {
+                break;
+            }
+        }
+        assertEquals(declared, Servers.ALL);
+    }
+
+    @Test
+    @Tag("misc157")
+    @DisplayName("a server built with explicit variable values resolves those values into its URL")
+    void serverBuiltWithExplicitVariableValuesResolvesThoseValuesIntoItsURL() {
+        ServerConfiguration config = new ServerConfiguration("https://{env}.api.example.com/v{version}", null,
+                Map.of("env", new ServerVariable("prod", null, List.of("prod", "staging")),
+                        "version", new ServerVariable("1", null, List.of())));
+        assertEquals("https://staging.api.example.com/v2",
+                config.getUrl(Map.of("env", "staging", "version", "2")));
+    }
+
+    @Test
+    @Tag("misc158")
+    @DisplayName("a server built with a fixed URL reports exactly that URL unchanged")
+    void serverBuiltWithAFixedURLReportsExactlyThatURLUnchanged() {
+        assertEquals("https://example.com/api/v1", new ServerConfiguration("https://example.com/api/v1").getUrl());
+    }
+
+    @Test
+    @Tag("misc278")
+    @DisplayName("a templated server URL resolves from each variables default when no overrides are given")
+    void templatedServerURLResolvesFromEachVariablesDefaultWhenNoOverridesAreGiven() {
+        ServerConfiguration config = new ServerConfiguration(
+                "https://{env}.example.com/v{version}",
+                null,
+                Map.of("env", new ServerVariable("prod"), "version", new ServerVariable("2")));
+
+        assertEquals("https://prod.example.com/v2", config.getUrl());
+    }
+
+    @Test
+    @Tag("misc297")
+    @DisplayName("server URL template variables are replaced with the supplied values when the URL is built")
+    void serverURLTemplateVariablesAreReplacedWithTheSuppliedValuesWhenTheURLIsBuilt() {
+        ServerConfiguration config = new ServerConfiguration(
+                "https://{env}.{region}.example.com/v{version}", null,
+                Map.of("env", new ServerVariable("prod", null, List.of("prod")),
+                        "region", new ServerVariable("eu", null, List.of("eu", "us")),
+                        "version", new ServerVariable("3", null, List.of("3"))));
+
+        assertEquals("https://prod.us.example.com/v3", config.getUrl(Map.of("region", "us")));
+    }
+
+
+    @Test
+    @Tag("servers029")
+    @DisplayName("a placeholder introduced by a substituted value stays literal and is never expanded again")
+    void placeholderIntroducedByASubstitutedValueStaysLiteralAndIsNeverExpandedAgain() {
+        ServerConfiguration config = new ServerConfiguration(
+                "https://{env}.api.example.com/{version}",
+                null,
+                Map.of("env", new ServerVariable("{version}"), "version", new ServerVariable("v2")));
+
+        assertEquals("https://{version}.api.example.com/v2", config.getUrl());
+    }
+
+    @Test
+    @Tag("servers030")
+    @DisplayName("a value outside a server variables declared enum values is rejected with an error")
+    void valueOutsideAServerVariablesDeclaredEnumValuesIsRejectedWithAnError() {
+        ServerConfiguration config = new ServerConfiguration(
+                "https://api.example.com/{env}",
+                null,
+                Map.of("env", new ServerVariable("api", null, List.of("api", "staging"))));
+
+        assertThrowsExactly(IllegalArgumentException.class, () -> config.getUrl(Map.of("env", "bogus")));
+    }
+
+
+    @Test
+    @Tag("misc257")
+    @DisplayName("a variable declared with an empty enum accepts any value and the URL uses it")
+    void variableDeclaredWithAnEmptyEnumAcceptsAnyValueAndTheURLUsesIt() {
+        ServerConfiguration config =
+                new ServerConfiguration(
+                        "https://{env}.example.com", null,
+                        Map.of("env", new ServerVariable("x", null, List.of())));
+        assertEquals("https://anything.example.com", config.getUrl(Map.of("env", "anything")));
+    }
+
+    @Test
+    @Tag("misc258")
+    @DisplayName("when no override is supplied for a variable its default value is used in the URL")
+    void whenNoOverrideIsSuppliedForAVariableItsDefaultValueIsUsedInTheURL() {
+        ServerConfiguration config =
+                new ServerConfiguration(
+                        "https://{env}.example.com", null,
+                        Map.of("env", new ServerVariable("prod", null, List.of())));
+        assertEquals("https://prod.example.com", config.getUrl());
+    }
+
+    @Test
+    @Tag("misc259")
+    @DisplayName("a placeholder with no declared variable stays in the URL exactly as written")
+    void placeholderWithNoDeclaredVariableStaysInTheURLExactlyAsWritten() {
+        ServerConfiguration config =
+                new ServerConfiguration(
+                        "https://{env}.{region}.example.com", null,
+                        Map.of("env", new ServerVariable("prod", null, List.of())));
+        assertEquals("https://prod.{region}.example.com", config.getUrl());
+    }
+
+    @Test
+    @Tag("misc260")
+    @DisplayName("passing nil for an enum variable is rejected with an error instead of being substituted")
+    void passingNilForAnEnumVariableIsRejectedWithAnErrorInsteadOfBeingSubstituted() {
+        ServerConfiguration config =
+                new ServerConfiguration(
+                        "https://{env}.example.com", null,
+                        Map.of("env", new ServerVariable("prod", null, List.of("prod", "staging"))));
+        Map<String, String> overrides = new java.util.HashMap<>();
+        overrides.put("env", null);
+        assertThrows(IllegalArgumentException.class, () -> config.getUrl(overrides));
+    }
+
+    @Test
+    @Tag("misc261")
+    @DisplayName("a value containing backslash sequences is inserted into the URL exactly as given")
+    void valueContainingBackslashSequencesIsInsertedIntoTheURLExactlyAsGiven() {
+        ServerConfiguration config =
+                new ServerConfiguration(
+                        "https://example.com/{path}", null,
+                        Map.of("path", new ServerVariable("x", null, List.of())));
+        assertEquals(
+                "https://example.com/a\\b\\n", config.getUrl(Map.of("path", "a\\b\\n")));
+    }
+}

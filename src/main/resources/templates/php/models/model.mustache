@@ -1,0 +1,27 @@
+{{#models}}
+{{#model}}
+{{>api_info}}
+{{! Inline enums are rendered one per file (PSR-4) by BetterPHPCodegen
+    from models/inline_enum.mustache. }}
+namespace {{modelPackage}};
+
+{{#vendorExtensions.phpModel.enumerations}}
+{{>models/enum_declaration}}
+{{/vendorExtensions.phpModel.enumerations}}
+{{#vendorExtensions.phpModel.tuples}}
+{{>models/model_tuple}}
+{{/vendorExtensions.phpModel.tuples}}
+{{#vendorExtensions.phpModel.classes}}
+{{#exclusiveUnions}}
+{{>models/model_one_of}}
+{{/exclusiveUnions}}
+{{#inclusiveUnions}}
+{{>models/model_any_of}}
+{{/inclusiveUnions}}
+{{#objects}}
+{{>models/model_object}}
+{{/objects}}
+
+{{/vendorExtensions.phpModel.classes}}
+{{/model}}
+{{/models}}

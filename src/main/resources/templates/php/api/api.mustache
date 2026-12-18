@@ -1,0 +1,85 @@
+{{>api_info}}
+{{! The server-variant classes are rendered one class per file (PSR-4)
+    by BetterPHPCodegen. }}
+namespace {{apiPackage}};
+
+use {{invokerPackage}}\ApiClient;
+use {{invokerPackage}}\Errors\ApiException;
+use {{invokerPackage}}\ApiResult;
+{{#phpFile.byteStreamImports}}
+use {{invokerPackage}}\ByteStream;
+{{/phpFile.byteStreamImports}}
+{{#phpFile.paginatorImports}}
+use {{invokerPackage}}\Paginator;
+{{/phpFile.paginatorImports}}
+{{#phpFile.sseStreamImports}}
+use {{invokerPackage}}\SseStream;
+{{/phpFile.sseStreamImports}}
+{{#phpFile.streamOptionsImports}}
+use {{invokerPackage}}\StreamOptions;
+{{/phpFile.streamOptionsImports}}
+use {{invokerPackage}}\Configuration;
+use {{invokerPackage}}\DefaultApiClient;
+use {{invokerPackage}}\ValueSerializer;
+{{#phpFile.noAuthImports}}
+use {{invokerPackage}}\Auth\NoAuth;
+{{/phpFile.noAuthImports}}
+{{#optionsImports}}
+use {{invokerPackage}}\Api\Options\{{optionsClassName}};
+{{/optionsImports}}
+{{#enumParamImports}}
+use {{invokerPackage}}\Models\{{.}};
+{{/enumParamImports}}
+
+{{#phpFile.groups}}
+/**
+ * {{classname}} provides methods for the {{baseName}} API group.
+{{#phpTag.summaries}}
+ * {{{.}}}
+{{/phpTag.summaries}}
+{{#phpTag.descriptions}}
+ * {{{.}}}
+{{/phpTag.descriptions}}
+{{#phpTag.parents}}
+ * It belongs to the {{{.}}} API group.
+{{/phpTag.parents}}
+{{#phpTag.externalDocs}}
+ * @see {{{url}}} {{{label}}}
+{{/phpTag.externalDocs}}
+ */
+class {{classname}} extends BaseApi implements {{classname}}Interface
+{
+{{#operation}}
+    /**
+{{>api/operation_doc_summary}}
+{{>api/operation_doc_examples}}
+{{#vendorExtensions.phpView.methodTags}}
+{{>api/operation_doc_param}}
+{{/vendorExtensions.phpView.methodTags}}
+{{>api/operation_doc_info_tail}}
+{{>api/operation_doc_method_tail}}
+     * @throws \{{invokerPackage}}\Errors\ApiException
+     * @throws \{{invokerPackage}}\Errors\SerializationException when the request or response body cannot be encoded or decoded
+{{>api/operation_doc_throws}}
+{{>api/operation_doc_deprecated}}
+{{>api/operation_doc_see}}
+     */
+{{#vendorExtensions.phpView.streamMethods}}
+{{>api/operation_stream_method}}
+{{/vendorExtensions.phpView.streamMethods}}
+{{#vendorExtensions.phpView.resultMethods}}
+{{>api/operation_result_method}}
+{{/vendorExtensions.phpView.resultMethods}}
+{{#vendorExtensions.phpView.paged}}
+
+{{>api/operation_pages}}
+{{/vendorExtensions.phpView.paged}}
+{{#vendorExtensions.phpView.voidMethods}}
+{{>api/operation_void_method}}
+{{/vendorExtensions.phpView.voidMethods}}
+{{#vendorExtensions.phpView.separators}}
+
+{{/vendorExtensions.phpView.separators}}
+{{/operation}}
+}
+{{/phpFile.groups}}

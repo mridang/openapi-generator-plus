@@ -1,0 +1,8 @@
+{{>api_info}}
+
+{{#apiInfo.apis}}
+export * from './{{operations.classFilename}}{{importFileExtension}}';
+{{/apiInfo.apis}}
+{{#optionsBarrelBlocks}}
+export * from './options/index{{importFileExtension}}';
+{{/optionsBarrelBlocks}}

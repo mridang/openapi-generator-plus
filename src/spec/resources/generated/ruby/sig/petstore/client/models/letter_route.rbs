@@ -1,0 +1,8 @@
+module Petstore::Client::Models
+  class LetterRoute < Data
+    TUPLE_TYPES: Array[String]
+    OPENAPI_FORMATS: Hash[Symbol, String]
+    attr_reader item0: String
+    attr_reader item1: Integer
+  end
+end

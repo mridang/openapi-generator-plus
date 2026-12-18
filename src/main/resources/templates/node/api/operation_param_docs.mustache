@@ -1,0 +1,18 @@
+{{#vendorExtensions.nodeView.leadingParamLines}}
+   * @param {{prefix}}{{name}} {{{descriptionLine}}}{{{label}}}{{#deprecatedBlocks}} (deprecated){{/deprecatedBlocks}}
+{{#exampleLines}}
+   * @example {{prefix}}{{name}}: {{{line}}}
+{{/exampleLines}}
+{{/vendorExtensions.nodeView.leadingParamLines}}
+{{#vendorExtensions.nodeView.optionsDocBlocks}}
+   * @param options options for query, header, form, and cookie parameters
+{{/vendorExtensions.nodeView.optionsDocBlocks}}
+{{#vendorExtensions.nodeView.optionParamLines}}
+   * @param {{prefix}}{{name}} {{{descriptionLine}}}{{{label}}}{{#deprecatedBlocks}} (deprecated){{/deprecatedBlocks}}
+{{#exampleLines}}
+   * @example {{prefix}}{{name}}: {{{line}}}
+{{/exampleLines}}
+{{/vendorExtensions.nodeView.optionParamLines}}
+{{#vendorExtensions.nodeView.selectorBlocks}}
+   * @param requestContentType optional request Content-Type; one of {{#vendorExtensions.nodeView.contentTypeDocItems}}{{{item}}}{{separator}}{{/vendorExtensions.nodeView.contentTypeDocItems}}. Defaults to the first declared type ({{{vendorExtensions.op.effectiveConsumes}}}) when omitted.
+{{/vendorExtensions.nodeView.selectorBlocks}}

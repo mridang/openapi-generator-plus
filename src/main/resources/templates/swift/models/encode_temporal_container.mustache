@@ -1,0 +1,9 @@
+{{#nullableContainers}}
+        try container.encode(try self.{{name}}.map { {{{coded.textEncode}}} }, forKey: .{{name}})
+{{/nullableContainers}}
+{{#requiredContainers}}
+        try container.encode(try self.{{name}}.{{{coded.mapper}}} { {{{coded.itemEncode}}} }, forKey: .{{name}})
+{{/requiredContainers}}
+{{#optionalContainers}}
+        try container.{{optionalEncoder}}(try self.{{name}}.map { {{{coded.textEncode}}} }, forKey: .{{name}})
+{{/optionalContainers}}

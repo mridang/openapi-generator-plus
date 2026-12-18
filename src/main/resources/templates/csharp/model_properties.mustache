@@ -1,0 +1,52 @@
+    {{#vars}}{{#vendorExtensions.cs.declared}}
+    {{#vendorExtensions.cs.descriptionTexts}}
+    /// <summary>
+    /// {{{open}}}{{{first}}}{{{close}}}
+    /// </summary>
+    {{/vendorExtensions.cs.descriptionTexts}}
+{{#vendorExtensions.cs.exampleTexts}}
+    /// <example>{{{open}}}{{{first}}}{{{close}}}</example>
+{{/vendorExtensions.cs.exampleTexts}}
+{{#vendorExtensions.cs.pluralExampleTexts}}
+    /// <example>{{{open}}}{{{first}}}: {{{second}}}{{{close}}}</example>
+{{/vendorExtensions.cs.pluralExampleTexts}}
+{{#vendorExtensions.cs.readOnlys}}
+    /// <remarks>This property is read-only.</remarks>
+{{/vendorExtensions.cs.readOnlys}}
+{{#vendorExtensions.cs.writeOnlys}}
+    /// <remarks>This property is write-only.</remarks>
+{{/vendorExtensions.cs.writeOnlys}}
+{{#vendorExtensions.cs.deprecations}}
+    /// <remarks>Deprecated.</remarks>
+{{/vendorExtensions.cs.deprecations}}
+{{#vendorExtensions.cs.obsoletes}}
+    [Obsolete("This property is deprecated.")]
+{{/vendorExtensions.cs.obsoletes}}
+{{#vendorExtensions.cs.annotationLines}}
+    {{{.}}}
+{{/vendorExtensions.cs.annotationLines}}
+{{#vendorExtensions.cs.jsonRequireds}}
+    [JsonRequired]
+{{/vendorExtensions.cs.jsonRequireds}}
+{{#vendorExtensions.cs.neverIgnores}}
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+{{/vendorExtensions.cs.neverIgnores}}
+    [JsonPropertyName("{{{vendorExtensions.wireLiteral}}}")]
+{{#vendorExtensions.cs.defaultValues}}
+    public {{{vendorExtensions.cs.typeText}}} {{{vendorExtensions.cs.name}}} { get; init; } = {{{.}}};
+{{/vendorExtensions.cs.defaultValues}}
+{{#vendorExtensions.cs.guardedBodies}}
+    public required {{{vendorExtensions.cs.typeText}}} {{{vendorExtensions.cs.name}}}
+    {
+        get => _{{{vendorExtensions.cs.camelName}}};
+        init => _{{{vendorExtensions.cs.camelName}}} = value;
+    }
+
+    private readonly {{{vendorExtensions.cs.typeText}}} _{{{vendorExtensions.cs.camelName}}} = null!;
+{{/vendorExtensions.cs.guardedBodies}}
+{{#vendorExtensions.cs.plainBodies}}
+    public {{#vendorExtensions.cs.requiredModifiers}}required {{/vendorExtensions.cs.requiredModifiers}}{{{vendorExtensions.cs.typeText}}} {{{vendorExtensions.cs.name}}} { get; init; }{{#vendorExtensions.cs.enumDefaults}} = global::{{{namespace}}}.Models.{{{type}}}.{{{member}}};{{/vendorExtensions.cs.enumDefaults}}
+{{/vendorExtensions.cs.plainBodies}}
+{{#vendorExtensions.cs.separators}}{{! keeps the line break }}
+{{/vendorExtensions.cs.separators}}
+    {{/vendorExtensions.cs.declared}}{{/vars}}

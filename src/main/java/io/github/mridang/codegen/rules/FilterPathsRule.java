@@ -16,8 +16,8 @@ import java.util.regex.Pattern;
  * Only paths that match at least one of the provided regex patterns will be kept
  * in the OpenAPI specification. Paths that do not match any pattern are removed.
  * <p>
- * If the OpenAPI object's paths are null or empty, a {@code NoPathsException}
- * is thrown to indicate a critical issue.
+ * If the OpenAPI object's paths are null or empty there is nothing to filter, and the rule
+ * leaves the document as it is.
  */
 public class FilterPathsRule implements CustomNormalizationRule {
 
@@ -29,8 +29,6 @@ public class FilterPathsRule implements CustomNormalizationRule {
      *                   It expects a key defined by {@code RULE_VALUE_KEY}
      *                   whose value is a comma-separated string of regex patterns.
      * @param logger     A logger instance for logging messages.
-     * @throws NoPathsException If the OpenAPI object's paths are null or empty,
-     *                          preventing filtering.
      * @throws RuntimeException If no regex patterns are provided in the rule config.
      */
     @Override
@@ -47,10 +45,8 @@ public class FilterPathsRule implements CustomNormalizationRule {
 
         Paths originalPaths = openAPI.getPaths();
         if (originalPaths == null || originalPaths.isEmpty()) {
-            throw new NoPathsException(
-                "Error: Paths object is null or empty, cannot perform route regex " +
-                    "filtering."
-            );
+            logger.info("The document has no paths, so there is nothing to filter.");
+            return;
         }
 
         Paths newPaths = new Paths();
@@ -78,22 +74,5 @@ public class FilterPathsRule implements CustomNormalizationRule {
 
         openAPI.setPaths(newPaths);
         logger.info("FILTER_PATHS rule completed.");
-    }
-
-    /**
-     * Custom exception thrown when the OpenAPI specification contains no paths.
-     * This exception is re-declared here for self-containment of the rule.
-     */
-    public static class NoPathsException extends RuntimeException {
-        private static final long serialVersionUID = 4242125L;
-
-        /**
-         * Constructs a new NoPathsException with the specified detail message.
-         *
-         * @param message The detail message.
-         */
-        public NoPathsException(String message) {
-            super(message);
-        }
     }
 }

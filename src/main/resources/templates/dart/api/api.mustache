@@ -1,0 +1,392 @@
+{{>api_info}}
+import 'dart:typed_data';
+
+import '../api_client.dart';
+import '../api_result.dart';
+import '../auth/authenticator.dart';
+import '../body_source.dart';
+import '../byte_stream.dart';
+import '../json_lines_stream.dart';
+import '../paginator.dart';
+import '../sse_stream.dart';
+import '../stream_options.dart';
+import 'base_api.dart';
+import '../configuration.dart';
+import '../object_serializer.dart';
+import '../value_serializer.dart';
+import '../errors/api_exception.dart';
+{{#errorImports}}
+import '../errors/{{classFilename}}.dart';
+{{/errorImports}}
+{{#imports}}
+import '../models/{{filename}}.dart';
+{{/imports}}
+{{#optionsImports}}
+import 'options/{{optionsFileName}}.dart';
+{{/optionsImports}}
+
+{{#dartOperationGroups}}
+{{#serverTypeDefs}}
+
+/// Abstract base class for per-operation server URLs for {{operationId}}.
+abstract class {{serverTypeName}} {
+  /// Returns the server URL.
+  String getUrl();
+}
+{{#variants}}
+{{#serverVariables}}{{#dartEnumBlocks}}
+
+/// Valid values for the {{name}} server variable in {{serverTypeName}}.
+enum {{serverTypeName}}{{enumTypeName}} {
+{{#enumValues}}
+  {{{name}}}({{{literal}}}),
+{{/enumValues}}
+  ;
+
+  final String value;
+  const {{serverTypeName}}{{enumTypeName}}(this.value);
+}
+{{/dartEnumBlocks}}{{/serverVariables}}
+{{/variants}}
+{{#variants}}
+
+/// {{#dartDescriptions}}{{{.}}}{{/dartDescriptions}}{{#dartDefaultDescriptions}}Server variant for {{serverTypeName}}.{{/dartDefaultDescriptions}}
+class {{serverTypeName}}{{variantName}} extends {{serverTypeName}} {
+{{#serverVariables}}
+  final {{{variableType}}} {{camelName}};
+{{/serverVariables}}
+
+  {{serverTypeName}}{{variantName}}({{#serverVariables}}this.{{camelName}}{{dartSeparator}}{{/serverVariables}});
+
+  @override
+  String getUrl() {
+    var url = '{{{dartUrl}}}';
+{{#serverVariables}}
+    url = url.replaceAll('{' + '{{{name}}}' + '}', {{camelName}}{{variableValueSuffix}});
+{{/serverVariables}}
+    return url;
+  }
+}
+{{/variants}}
+{{/serverTypeDefs}}
+
+/// {{classname}} provides methods for the {{baseName}} API group.
+{{#dartTagSummaries}}
+/// {{{.}}}
+{{/dartTagSummaries}}
+{{#dartTagDescriptions}}
+/// {{{.}}}
+{{/dartTagDescriptions}}
+{{#dartTagParents}}
+/// It belongs to the {{{.}}} API group.
+{{/dartTagParents}}
+{{#dartTagExternalDocs}}
+/// See <{{{url}}}> {{{text}}}
+{{/dartTagExternalDocs}}
+/// The contract of [{{classname}}]: every operation of the {{baseName}} API group and its
+/// `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
+/// your own tests.
+abstract interface class {{classname}}Interface {
+{{#operation}}
+{{#vendorExtensions.dartOp.streamOnly}}
+{{#vendorExtensions.dartOp.deprecated}}
+  @Deprecated('This operation is deprecated.')
+{{/vendorExtensions.dartOp.deprecated}}
+  Future<{{{returnType}}}> {{vendorExtensions.op.streamMethodName}}({{{vendorExtensions.dartOp.parameters}}}, [{{#vendorExtensions.dartOp.multipleConsumes}}String? requestContentType, {{/vendorExtensions.dartOp.multipleConsumes}}StreamOptions? streamOptions]);
+{{/vendorExtensions.dartOp.streamOnly}}
+{{#vendorExtensions.dartOp.ordinary}}
+{{#vendorExtensions.dartOp.deprecated}}
+  @Deprecated('This operation is deprecated.')
+{{/vendorExtensions.dartOp.deprecated}}
+  Future<{{{vendorExtensions.dartOp.resultType}}}> {{operationId}}({{{vendorExtensions.dartOp.parameters}}}{{#vendorExtensions.dartOp.multipleConsumes}}, [String? requestContentType]{{/vendorExtensions.dartOp.multipleConsumes}});
+
+{{#vendorExtensions.dartOp.deprecated}}
+  @Deprecated('This operation is deprecated.')
+{{/vendorExtensions.dartOp.deprecated}}
+  Future<ApiResult<{{{vendorExtensions.dartOp.resultType}}}>> {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.dartOp.parameters}}}{{#vendorExtensions.dartOp.multipleConsumes}}, [String? requestContentType]{{/vendorExtensions.dartOp.multipleConsumes}});
+{{#vendorExtensions.dartOp.paged}}
+{{>api/operation_pages_interface}}
+{{/vendorExtensions.dartOp.paged}}
+{{/vendorExtensions.dartOp.ordinary}}
+{{/operation}}
+}
+
+class {{classname}} extends BaseApi implements {{classname}}Interface {
+  {{classname}}({
+    ApiClient? apiClient,
+    Configuration? config,
+    Authenticator? authenticator,
+    Map<String, Authenticator>? schemeAuthenticators,
+  }) : super(
+         apiClient: apiClient,
+         config: config,
+         authenticator: authenticator,
+         schemeAuthenticators: schemeAuthenticators,
+       );
+{{#operation}}
+{{#vendorExtensions.dartOp.streamOnly}}
+
+{{#vendorExtensions.dartOp.summaryDocs}}
+  /// {{{.}}}
+{{/vendorExtensions.dartOp.summaryDocs}}
+{{#vendorExtensions.dartOp.notesDocs}}
+  /// {{{.}}}
+{{/vendorExtensions.dartOp.notesDocs}}
+{{#vendorExtensions.dartOp.scopeNotes}}
+  /// {{{.}}}
+{{/vendorExtensions.dartOp.scopeNotes}}
+{{#vendorExtensions.dartOp.responseSummaryDocs}}
+  /// {{{.}}}
+{{/vendorExtensions.dartOp.responseSummaryDocs}}
+{{#vendorExtensions.dartOp.parameterDocs}}
+  /// `{{paramName}}` {{{text}}}
+{{/vendorExtensions.dartOp.parameterDocs}}
+{{#vendorExtensions.dartOp.optionsArgument}}
+  /// `options` {{#vendorExtensions.dartOp.parameterOptions}}options for query, header, form, and cookie parameters{{/vendorExtensions.dartOp.parameterOptions}}{{#vendorExtensions.dartOp.callOptions}}options carrying the per-call timeout, headers and retry budget{{/vendorExtensions.dartOp.callOptions}}
+{{/vendorExtensions.dartOp.optionsArgument}}
+  /// `streamOptions` the stream settings, or null for the defaults
+{{#vendorExtensions.dartOp.namedExampleDocs}}
+  /// ### `{{paramName}}` — {{{summary}}}
+  /// {{{prose}}}
+  /// ```json
+  /// {{{value}}}
+  /// ```
+{{/vendorExtensions.dartOp.namedExampleDocs}}
+{{>api/operation_doc_examples}}
+{{#vendorExtensions.dartOp.externalDocs}}
+  /// See <{{{url}}}> {{{text}}}
+{{/vendorExtensions.dartOp.externalDocs}}
+  /// Returns the open stream once the response headers arrive; close it when you stop early.
+{{>api/operation_doc_throws}}
+{{#vendorExtensions.dartOp.deprecated}}
+  @Deprecated('This operation is deprecated.')
+{{/vendorExtensions.dartOp.deprecated}}
+  @override
+  Future<{{{returnType}}}> {{vendorExtensions.op.streamMethodName}}({{{vendorExtensions.dartOp.parameters}}}, [{{#vendorExtensions.dartOp.multipleConsumes}}String? requestContentType, {{/vendorExtensions.dartOp.multipleConsumes}}StreamOptions? streamOptions]) async {
+{{>api/operation_prelude}}
+    return {{vendorExtensions.dartOp.streamInvoker}}<{{{vendorExtensions.op.streamItem}}}>(
+      method: '{{httpMethod}}',
+      operation: '{{classname}}.{{operationId}}',
+      operationId: '{{{vendorExtensions.dartOp.operationIdLiteral}}}',
+      urlTemplate: '{{{vendorExtensions.dartOp.urlTemplateLiteral}}}',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [{{#vendorExtensions.dartOp.acceptedTypes}}'{{{mediaType}}}'{{separator}}{{/vendorExtensions.dartOp.acceptedTypes}}],
+{{#vendorExtensions.dartOp.multipleConsumes}}
+      contentType: requestContentType ?? '{{{vendorExtensions.op.effectiveConsumes}}}',
+{{/vendorExtensions.dartOp.multipleConsumes}}
+{{#vendorExtensions.dartOp.singleConsumes}}
+      contentType: '{{{vendorExtensions.op.effectiveConsumes}}}',
+{{/vendorExtensions.dartOp.singleConsumes}}
+{{#vendorExtensions.dartOp.rawBody}}
+      rawBody: true,
+{{/vendorExtensions.dartOp.rawBody}}
+{{#vendorExtensions.dartOp.recordSeparated}}
+      recordSeparated: true,
+{{/vendorExtensions.dartOp.recordSeparated}}
+      auth: {{vendorExtensions.dartOp.authArgument}},
+{{#vendorExtensions.dartOp.optionsArgument}}
+      timeout: options{{{vendorExtensions.op.optionsSafeAccess}}}.timeout,
+      callHeaders: options{{{vendorExtensions.op.optionsSafeAccess}}}.headers,
+      maxRetries: options{{{vendorExtensions.op.optionsSafeAccess}}}.maxRetries,
+      rawQuery: options{{{vendorExtensions.op.optionsSafeAccess}}}.rawQuery,
+      cancellationToken: options{{{vendorExtensions.op.optionsSafeAccess}}}.cancellationToken,
+{{/vendorExtensions.dartOp.optionsArgument}}
+{{#vendorExtensions.dartOp.errorSchemas}}
+      errorSchemas: const {
+{{#vendorExtensions.decided.opErrorSchemaResponses}}
+        '{{{status}}}': {{{schemaClassName}}}.fromErrorResponse,
+{{/vendorExtensions.decided.opErrorSchemaResponses}}
+      },
+{{/vendorExtensions.dartOp.errorSchemas}}
+{{#vendorExtensions.dartOp.ownItemDecoders}}
+      decoder: (data) => {{{.}}},
+{{/vendorExtensions.dartOp.ownItemDecoders}}
+{{#vendorExtensions.dartOp.factoryItemDecoder}}
+      decoder: (data) => deserialize(data, {{{vendorExtensions.op.streamItem}}}.fromJson) as {{{vendorExtensions.op.streamItem}}},
+{{/vendorExtensions.dartOp.factoryItemDecoder}}
+{{#vendorExtensions.dartOp.rawItemDecoder}}
+      decoder: (data) => deserializeRaw(data) as {{{vendorExtensions.op.streamItem}}},
+{{/vendorExtensions.dartOp.rawItemDecoder}}
+{{#vendorExtensions.dartOp.terminators}}
+      terminator: '{{{.}}}',
+{{/vendorExtensions.dartOp.terminators}}
+      streamOptions: streamOptions,
+    );
+  }
+{{/vendorExtensions.dartOp.streamOnly}}
+{{#vendorExtensions.dartOp.ordinary}}
+
+{{#vendorExtensions.dartOp.summaryDocs}}
+  /// {{{.}}}
+{{/vendorExtensions.dartOp.summaryDocs}}
+{{#vendorExtensions.dartOp.notesDocs}}
+  /// {{{.}}}
+{{/vendorExtensions.dartOp.notesDocs}}
+{{#vendorExtensions.dartOp.scopeNotes}}
+  /// {{{.}}}
+{{/vendorExtensions.dartOp.scopeNotes}}
+{{#vendorExtensions.dartOp.responseSummaryDocs}}
+  /// {{{.}}}
+{{/vendorExtensions.dartOp.responseSummaryDocs}}
+{{#vendorExtensions.dartOp.parameterDocs}}
+  /// `{{paramName}}` {{{text}}}
+{{/vendorExtensions.dartOp.parameterDocs}}
+{{#vendorExtensions.dartOp.optionsArgument}}
+  /// `options` {{#vendorExtensions.dartOp.parameterOptions}}options for query, header, form, and cookie parameters{{/vendorExtensions.dartOp.parameterOptions}}{{#vendorExtensions.dartOp.callOptions}}options carrying the per-call timeout, headers and retry budget{{/vendorExtensions.dartOp.callOptions}}
+{{/vendorExtensions.dartOp.optionsArgument}}
+{{#vendorExtensions.dartOp.namedExampleDocs}}
+  /// ### `{{paramName}}` — {{{summary}}}
+  /// {{{prose}}}
+  /// ```json
+  /// {{{value}}}
+  /// ```
+{{/vendorExtensions.dartOp.namedExampleDocs}}
+{{>api/operation_doc_examples}}
+{{#vendorExtensions.dartOp.externalDocs}}
+  /// See <{{{url}}}> {{{text}}}
+{{/vendorExtensions.dartOp.externalDocs}}
+{{#vendorExtensions.dartOp.binary}}
+  /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
+  /// consumed, so close it when you stop early.
+{{/vendorExtensions.dartOp.binary}}
+{{>api/operation_doc_throws}}
+{{#vendorExtensions.dartOp.deprecated}}
+  @Deprecated('This operation is deprecated.')
+{{/vendorExtensions.dartOp.deprecated}}
+  @override
+  Future<{{{vendorExtensions.dartOp.resultType}}}> {{operationId}}({{{vendorExtensions.dartOp.parameters}}}{{#vendorExtensions.dartOp.multipleConsumes}}, [String? requestContentType]{{/vendorExtensions.dartOp.multipleConsumes}}) async {
+{{#vendorExtensions.dartOp.returning}}
+    final result = await {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.dartOp.argumentNames}}}{{#vendorExtensions.dartOp.multipleConsumes}}, requestContentType{{/vendorExtensions.dartOp.multipleConsumes}});
+    final data = result.data;
+    if (data == null) {
+      /* Cross-cutting `convenience-empty-body-handling`: a body-returning
+       * operation received an empty/undecodable body. Surface the uniform
+       * typed ApiException (matching C#/Swift) instead of the Dart runtime
+       * TypeError that `null as {{{returnType}}}` would otherwise throw, so
+       * callers can catch the empty-body condition the same way across SDKs. */
+      throw ApiException(
+        statusCode: result.statusCode,
+        message: 'Expected a response body for {{operationId}} but received none',
+        responseBody: result.rawBody,
+        responseHeaders: result.headers,
+      );
+    }
+    return data;
+{{/vendorExtensions.dartOp.returning}}
+{{#vendorExtensions.dartOp.returningNothing}}
+    await {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.dartOp.argumentNames}}}{{#vendorExtensions.dartOp.multipleConsumes}}, requestContentType{{/vendorExtensions.dartOp.multipleConsumes}});
+{{/vendorExtensions.dartOp.returningNothing}}
+  }
+
+  /// Performs the {{operationId}} operation and returns the full API result.
+{{#vendorExtensions.dartOp.binary}}
+  /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
+  /// consumed, so close it when you stop early.
+{{/vendorExtensions.dartOp.binary}}
+{{>api/operation_doc_throws}}
+{{#vendorExtensions.dartOp.deprecated}}
+  @Deprecated('This operation is deprecated.')
+{{/vendorExtensions.dartOp.deprecated}}
+  @override
+  Future<ApiResult<{{{vendorExtensions.dartOp.resultType}}}>> {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.dartOp.parameters}}}{{#vendorExtensions.dartOp.multipleConsumes}}, [String? requestContentType]{{/vendorExtensions.dartOp.multipleConsumes}}) async {
+{{#vendorExtensions.dartOp.urlPaged}}
+    return _{{operationId}}Page({{#vendorExtensions.dartOp.leadingArgumentNames}}{{{.}}}, {{/vendorExtensions.dartOp.leadingArgumentNames}}null);
+  }
+
+  /* One page of the list: the first when pageUrl is null, else the URL the Link header or the body named. */
+  Future<ApiResult<{{{vendorExtensions.dartOp.resultType}}}>> _{{operationId}}Page({{#vendorExtensions.dartOp.leadingParameters}}{{{.}}}, {{/vendorExtensions.dartOp.leadingParameters}}String? pageUrl) async {
+{{/vendorExtensions.dartOp.urlPaged}}
+{{>api/operation_prelude}}
+{{#vendorExtensions.dartOp.urlPaged}}
+    if (pageUrl != null) {
+      path = pageUrl;
+      queryParams.clear();
+    }
+{{/vendorExtensions.dartOp.urlPaged}}
+
+    return {{#vendorExtensions.dartOp.binary}}invokeApiForStream{{/vendorExtensions.dartOp.binary}}{{#vendorExtensions.dartOp.buffered}}invokeApiForResult<{{{vendorExtensions.dartOp.resultType}}}>{{/vendorExtensions.dartOp.buffered}}(
+      method: '{{httpMethod}}',
+      operation: '{{classname}}.{{operationId}}',
+      operationId: '{{{vendorExtensions.dartOp.operationIdLiteral}}}',
+      urlTemplate: '{{{vendorExtensions.dartOp.urlTemplateLiteral}}}',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [{{#vendorExtensions.dartOp.acceptedTypes}}'{{{mediaType}}}'{{separator}}{{/vendorExtensions.dartOp.acceptedTypes}}],
+{{! Optional request-content-type selector (decision H3). For an operation }}
+{{! that declares more than one request Content-Type, the caller may pass an }}
+{{! optional `requestContentType` to choose among the DECLARED types; when }}
+{{! null it defaults to the first declared type (effectiveConsumes), so }}
+{{! existing call sites keep sending the first type unchanged. Single-consume }}
+{{! operations keep the plain literal. }}
+{{#vendorExtensions.dartOp.multipleConsumes}}
+      contentType: requestContentType ?? '{{{vendorExtensions.op.effectiveConsumes}}}',
+{{/vendorExtensions.dartOp.multipleConsumes}}
+{{#vendorExtensions.dartOp.singleConsumes}}
+      contentType: '{{{vendorExtensions.op.effectiveConsumes}}}',
+{{/vendorExtensions.dartOp.singleConsumes}}
+{{#vendorExtensions.dartOp.buffered}}
+      returnType: '{{{vendorExtensions.dartOp.returnTypeName}}}',
+{{/vendorExtensions.dartOp.buffered}}
+{{#vendorExtensions.dartOp.rawBody}}
+      rawBody: true,
+{{/vendorExtensions.dartOp.rawBody}}
+      {{! security-none suppression: an operation without auth methods is }}
+      {{! declared `security: []` and must NOT inherit the client-level }}
+      {{! authenticator. Pass the `noAuth` sentinel (not `null`, which means }}
+      {{! "fall back to the client authenticator") so base_api suppresses auth }}
+      {{! entirely. A secured op passes its per-call override (`auth`, possibly }}
+      {{! null for "use the client credential") unchanged. }}
+      auth: {{vendorExtensions.dartOp.authArgument}},
+{{#vendorExtensions.dartOp.optionsArgument}}
+      timeout: options{{{vendorExtensions.op.optionsSafeAccess}}}.timeout,
+      callHeaders: options{{{vendorExtensions.op.optionsSafeAccess}}}.headers,
+      maxRetries: options{{{vendorExtensions.op.optionsSafeAccess}}}.maxRetries,
+      rawQuery: {{#vendorExtensions.dartOp.urlPaged}}pageUrl != null ? null : {{/vendorExtensions.dartOp.urlPaged}}options{{{vendorExtensions.op.optionsSafeAccess}}}.rawQuery,
+      cancellationToken: options{{{vendorExtensions.op.optionsSafeAccess}}}.cancellationToken,
+{{/vendorExtensions.dartOp.optionsArgument}}
+{{#vendorExtensions.dartOp.errorSchemas}}
+      errorSchemas: const {
+{{#vendorExtensions.decided.opErrorSchemaResponses}}
+        '{{{status}}}': {{{schemaClassName}}}.fromErrorResponse,
+{{/vendorExtensions.decided.opErrorSchemaResponses}}
+      },
+{{/vendorExtensions.dartOp.errorSchemas}}
+{{#vendorExtensions.dartOp.decodedByStatus}}
+{{! Several distinct 2xx schemas: a status a row declares is decoded by that row. }}
+{{! A success status no row names decodes as the first declared success type the }}
+{{! body fits, in declaration order; when none fits the last refusal is raised. }}
+      deserializeByStatus: (body, statusCode) {
+{{#vendorExtensions.dartOp.successRows}}
+        if ({{#ranges}}statusCode >= 200 && statusCode < 300{{/ranges}}{{#statusCodes}}statusCode == {{.}}{{/statusCodes}}) {
+          return {{{vendorExtensions.op.successUnionType}}}({{{decodeText}}});
+        }
+{{/vendorExtensions.dartOp.successRows}}
+        final failures = <SerializationException>[];
+{{#vendorExtensions.dartOp.successRows}}
+        try {
+          return {{{vendorExtensions.op.successUnionType}}}({{{decodeText}}});
+        } on SerializationException catch (e) {
+          failures.add(e);
+        }
+{{/vendorExtensions.dartOp.successRows}}
+        throw failures.last;
+      },
+{{/vendorExtensions.dartOp.decodedByStatus}}
+{{#vendorExtensions.dartOp.returnDeserializers}}
+{{{.}}}
+{{/vendorExtensions.dartOp.returnDeserializers}}
+    );
+  }
+{{#vendorExtensions.dartOp.paged}}
+{{>api/operation_pages}}
+{{/vendorExtensions.dartOp.paged}}
+{{/vendorExtensions.dartOp.ordinary}}
+{{/operation}}
+}
+
+{{/dartOperationGroups}}

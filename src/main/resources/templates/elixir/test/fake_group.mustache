@@ -1,0 +1,52 @@
+defmodule Fake{{classname}} do
+  @moduledoc """
+  A hand-written fake of the {{classname}} group: a module that implements the behaviour, tells the
+  test process about each call and fails with the typed not-found error.
+  """
+  @behaviour {{moduleName}}.Api.{{classname}}Behaviour
+
+  defp failure, do: {{moduleName}}.Errors.NotFoundException.exception("missing")
+{{#operation}}
+{{#vendorExtensions.ex.calls}}
+
+  @impl true
+  def {{operationId}}(_api{{{vendorExtensions.elixirText.fakeParams}}}, _opts \\ []) do
+    send(self(), {:called, :{{operationId}}, [{{{vendorExtensions.elixirText.fakePathArgs}}}]})
+    {:error, failure()}
+  end
+
+  @impl true
+  def {{operationId}}!(_api{{{vendorExtensions.elixirText.fakeParams}}}, _opts \\ []) do
+    send(self(), {:called, :{{operationId}}!, [{{{vendorExtensions.elixirText.fakePathArgs}}}]})
+    raise failure()
+  end
+
+  @impl true
+  def {{operationId}}_with_http_info(_api{{{vendorExtensions.elixirText.fakeParams}}}, _opts \\ []) do
+    send(self(), {:called, :{{operationId}}_with_http_info, [{{{vendorExtensions.elixirText.fakePathArgs}}}]})
+    {:error, failure()}
+  end
+{{#vendorExtensions.ex.pagesMethods}}
+
+  @impl true
+  def {{vendorExtensions.op.pagesMethodName}}(_api{{{vendorExtensions.elixirText.fakeParams}}}, _opts \\ []) do
+    send(self(), {:called, :{{vendorExtensions.op.pagesMethodName}}, [{{{vendorExtensions.elixirText.fakePathArgs}}}]})
+    {{moduleName}}.Paginator.of_cursor(nil, fn _cursor -> {:error, failure()} end, fn _page -> [] end, fn _page -> nil end, "/")
+  end
+{{/vendorExtensions.ex.pagesMethods}}
+{{/vendorExtensions.ex.calls}}
+{{#vendorExtensions.ex.streams}}
+  @impl true
+  def {{operationId}}_stream(_api{{{vendorExtensions.elixirText.fakeParams}}}, _opts \\ []) do
+    send(self(), {:called, :{{operationId}}_stream, []})
+    {:error, failure()}
+  end
+
+  @impl true
+  def {{operationId}}_stream!(_api{{{vendorExtensions.elixirText.fakeParams}}}, _opts \\ []) do
+    send(self(), {:called, :{{operationId}}_stream!, []})
+    raise failure()
+  end
+{{/vendorExtensions.ex.streams}}
+{{/operation}}
+end

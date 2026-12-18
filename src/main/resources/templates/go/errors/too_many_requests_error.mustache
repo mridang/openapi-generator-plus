@@ -1,0 +1,7 @@
+{{>api_info}}
+package errors
+
+// TooManyRequestsException is the error for HTTP 429 Too Many Requests.
+type TooManyRequestsException struct {
+	ClientException
+}

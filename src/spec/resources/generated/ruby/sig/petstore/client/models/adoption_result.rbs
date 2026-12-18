@@ -1,0 +1,15 @@
+module Petstore::Client::Models
+  module AdoptionResult
+    def self.openapi_one_of: () -> Array[Symbol]
+    def self.serialize_oneof: (untyped) -> untyped
+    def self.as_approved_adoption: (untyped) -> ApprovedAdoption?
+    def self.approved_adoption_variant?: (untyped) -> bool
+    def self.from_approved_adoption: (ApprovedAdoption) -> ApprovedAdoption
+    def self.as_rejected_adoption: (untyped) -> RejectedAdoption?
+    def self.rejected_adoption_variant?: (untyped) -> bool
+    def self.from_rejected_adoption: (RejectedAdoption) -> RejectedAdoption
+    def self.openapi_discriminator_name: () -> Symbol
+    def self.openapi_discriminator_mapping: () -> Hash[String, Symbol]
+    def self.build: (untyped) -> untyped
+  end
+end

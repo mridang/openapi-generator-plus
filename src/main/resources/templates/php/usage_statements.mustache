@@ -1,0 +1,19 @@
+$host = getenv('{{envBaseUrlVariable}}') ?: throw new \RuntimeException('{{envBaseUrlVariable}} is not set');
+$token = getenv('{{envTokenVariable}}') ?: throw new \RuntimeException('{{envTokenVariable}} is not set');
+$client = {{clientClassName}}::withToken($host, $token);
+{{#phpSupport.exampleCalls}}
+try {
+{{#results}}
+    $result = $client->{{group}}->{{operationId}}();
+    print_r($result);
+{{/results}}
+{{#voids}}
+    $client->{{group}}->{{operationId}}();
+{{/voids}}
+} finally {
+    $client->close();
+}
+{{/phpSupport.exampleCalls}}
+{{#phpSupport.noExampleCalls}}
+$client->close();
+{{/phpSupport.noExampleCalls}}

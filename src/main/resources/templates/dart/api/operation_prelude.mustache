@@ -1,0 +1,245 @@
+{{#vendorExtensions.dartOp.schemeSecured}}
+    {{! The credential of the security scheme this operation's spec names, set }}
+    {{! on the client; a scheme without a credential fails the call. }}
+{{#vendorExtensions.dartOp.requirementAuth}}
+    final Authenticator? auth = requirementAuthenticator(const <List<String>>[{{#groups}}[{{#schemes}}'{{name}}'{{separator}}{{/schemes}}]{{separator}}{{/groups}}]{{#vendorExtensions.op.scopedCalls}}, scopes: const { {{#schemes}}'{{{schemeLiteral}}}': [{{#scopes}}'{{{literal}}}'{{{separator}}}{{/scopes}}]{{{separator}}}{{/schemes}} }{{/vendorExtensions.op.scopedCalls}});
+{{/vendorExtensions.dartOp.requirementAuth}}
+{{#vendorExtensions.dartOp.schemeAuth}}
+    final Authenticator? auth = schemeAuthenticator(const [{{#schemes}}'{{name}}'{{separator}}{{/schemes}}]{{#vendorExtensions.op.scopedCalls}}, scopes: const { {{#schemes}}'{{{schemeLiteral}}}': [{{#scopes}}'{{{literal}}}'{{{separator}}}{{/scopes}}]{{{separator}}}{{/schemes}} }{{/vendorExtensions.op.scopedCalls}});
+{{/vendorExtensions.dartOp.schemeAuth}}
+{{/vendorExtensions.dartOp.schemeSecured}}
+{{! Cross-cutting `required-nested-param-validation`: a REQUIRED query/header/ }}
+{{! form/cookie param carried on the Options object must be rejected at }}
+{{! runtime when missing, for parity with the SDKs that throw. }}
+{{! }}
+{{! Two cases: }}
+{{!  - Options REQUIRED (optionsParamRequired): the field is generated }}
+{{!    non-nullable (`final String foo;` + `required this.foo`), so a missing }}
+{{!    value is already rejected by Dart's sound null safety at construction }}
+{{!    and at the call boundary — the type system IS the guard. We still emit }}
+{{!    an explicit ArgumentError.checkNotNull so the enforcement point is }}
+{{!    uniform across SDKs and survives a value that slips past static typing }}
+{{!    (e.g. an unsound-null caller). checkNotNull is lint-safe: it is a }}
+{{!    method call, not a `== null` comparison on a non-nullable. }}
+{{!  - Options OPTIONAL: the object itself can be null, which would silently }}
+{{!    drop the required param; guard the whole object so the call throws }}
+{{!    instead of sending an incomplete request. }}
+{{! }}
+{{! For a REQUIRED STRING param we additionally reject the empty string "", }}
+{{! matching go/rust/swift/elixir which treat "" as "absent" for required }}
+{{! string params. The check is gated on guardsEmpty, so only a param typed as String has it and others are }}
+{{! unaffected. The null check above is preserved. }}
+{{#pathParams}}{{>api/required_check}}{{/pathParams}}
+{{#queryParams}}{{>api/required_check}}{{/queryParams}}
+{{#headerParams}}{{>api/required_check}}{{/headerParams}}
+{{#formParams}}{{>api/required_check}}{{/formParams}}
+{{#cookieParams}}{{>api/required_check}}{{/cookieParams}}
+
+    var path = '{{{path}}}';
+{{#pathParams}}
+    /* Cross-cutting `path-double-encoding`: serializeStyled already
+     * percent-encodes each path segment via encodePathSegment, so wrapping
+     * the result in a second encoder would encode it twice (a space would
+     * become %2520, `a/b` would become a%252Fb). Substitute the styled
+     * value directly — it is encoded exactly once. A `format: date`
+     * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
+     * before it flows through serializeStyled. */
+    path = path.replaceAll('{' + '{{{vendorExtensions.wireLiteral}}}' + '}', {{{vendorExtensions.decided.paramText.pathExpression}}});
+{{/pathParams}}
+{{#vendorExtensions.dartOp.serverSelection}}
+    if (server != null) {
+      final serverUrl = server.getUrl();
+      if (serverUrl.startsWith('http://') || serverUrl.startsWith('https://')) {
+        path = serverUrl + path;
+      }
+    }
+{{/vendorExtensions.dartOp.serverSelection}}
+
+    final queryParams = <String, Object?>{};
+{{#queryParams}}
+{{#vendorExtensions.dartQuery.requiredNullable}}
+    if (options.{{paramName}} == null) {
+      queryParams['{{{vendorExtensions.wireLiteral}}}'] = '';
+    } else {
+      queryParams['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.guardedStyledQuery}}};
+    }
+{{/vendorExtensions.dartQuery.requiredNullable}}
+{{#vendorExtensions.dartQuery.allowEmpty}}
+{{#vendorExtensions.dartUnguarded}}
+    queryParams['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.plainStyledQuery}}};
+{{/vendorExtensions.dartUnguarded}}
+{{#vendorExtensions.dartGuarded}}
+    if ({{#vendorExtensions.dartOptionsChecks}}options != null && {{/vendorExtensions.dartOptionsChecks}}options.{{paramName}} != null) {
+      queryParams['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.guardedStyledQuery}}};
+    }
+{{/vendorExtensions.dartGuarded}}
+{{/vendorExtensions.dartQuery.allowEmpty}}
+{{#vendorExtensions.dartQuery.deepObject}}
+{{#vendorExtensions.dartUnguarded}}
+    serializeDeepObject('{{{vendorExtensions.wireLiteral}}}', {{{vendorExtensions.decided.paramText.deepObjectReader}}}(options.{{paramName}})).forEach((k, v) {
+      queryParams[k] = v;
+    });
+
+{{/vendorExtensions.dartUnguarded}}
+{{#vendorExtensions.dartGuarded}}
+    if ({{#vendorExtensions.dartOptionsChecks}}options != null && {{/vendorExtensions.dartOptionsChecks}}options.{{paramName}} != null) {
+      serializeDeepObject('{{{vendorExtensions.wireLiteral}}}', {{{vendorExtensions.decided.paramText.deepObjectReader}}}(options.{{paramName}})).forEach((k, v) {
+        queryParams[k] = v;
+      });
+
+    }
+{{/vendorExtensions.dartGuarded}}
+{{/vendorExtensions.dartQuery.deepObject}}
+{{#vendorExtensions.dartQuery.plain}}
+{{#vendorExtensions.dartUnguarded}}
+{{#vendorExtensions.dartQueryLeads}}
+
+{{/vendorExtensions.dartQueryLeads}}
+    queryParams['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.plainQueryValue}}};
+
+{{/vendorExtensions.dartUnguarded}}
+{{#vendorExtensions.dartGuarded}}
+    if ({{#vendorExtensions.dartOptionsChecks}}options != null && {{/vendorExtensions.dartOptionsChecks}}options.{{paramName}} != null) {
+{{#vendorExtensions.dartQueryLeads}}
+
+{{/vendorExtensions.dartQueryLeads}}
+      queryParams['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.guardedQueryValue}}};
+
+    }
+{{/vendorExtensions.dartGuarded}}
+{{/vendorExtensions.dartQuery.plain}}
+{{/queryParams}}
+
+    final headerParams = <String, String>{};
+{{#headerParams}}
+{{#vendorExtensions.dartUnguarded}}
+    headerParams['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.headerValue}}};
+{{/vendorExtensions.dartUnguarded}}
+{{#vendorExtensions.dartGuarded}}
+    if ({{#vendorExtensions.dartOptionsChecks}}options != null && {{/vendorExtensions.dartOptionsChecks}}options.{{paramName}} != null) {
+      headerParams['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.headerValue}}};
+    }
+{{/vendorExtensions.dartGuarded}}
+{{/headerParams}}
+{{#vendorExtensions.dartOp.cookies}}
+    final cookieParts = <String>[];
+    /* RFC 6265 cookie-value grammar, identical to the auth-cookie path in
+       base_api. Operation cookie params are interpolated straight into the
+       Cookie request header, so an attacker-controlled CR/LF/control-char
+       value would otherwise smuggle in extra headers. cookiePairs validates
+       every assembled value the same way the auth-cookie path does and fails
+       closed with the same ArgumentError so header injection is impossible;
+       a single styled string becomes exactly `name=value`. */
+{{#cookieParams}}
+{{#vendorExtensions.dartUnguarded}}
+{{#vendorExtensions.dartStyledCookies}}
+    cookieParts.addAll([cookiePairs({{{vendorExtensions.dartWire}}}, {{{vendorExtensions.decided.paramText.cookieValue}}}, {{vendorExtensions.dartExplode}})].where((pair) => pair.isNotEmpty));
+{{/vendorExtensions.dartStyledCookies}}
+{{#vendorExtensions.dartPlainCookies}}
+    cookieParts.add(cookiePairs({{{vendorExtensions.dartWire}}}, {{{vendorExtensions.decided.paramText.cookieValue}}}, false));
+{{/vendorExtensions.dartPlainCookies}}
+{{/vendorExtensions.dartUnguarded}}
+{{#vendorExtensions.dartGuarded}}
+    if ({{#vendorExtensions.dartOptionsChecks}}options != null && {{/vendorExtensions.dartOptionsChecks}}options.{{paramName}} != null) {
+{{#vendorExtensions.dartStyledCookies}}
+      cookieParts.addAll([cookiePairs({{{vendorExtensions.dartWire}}}, {{{vendorExtensions.decided.paramText.cookieValue}}}, {{vendorExtensions.dartExplode}})].where((pair) => pair.isNotEmpty));
+{{/vendorExtensions.dartStyledCookies}}
+{{#vendorExtensions.dartPlainCookies}}
+      cookieParts.add(cookiePairs({{{vendorExtensions.dartWire}}}, {{{vendorExtensions.decided.paramText.cookieValue}}}, false));
+{{/vendorExtensions.dartPlainCookies}}
+    }
+{{/vendorExtensions.dartGuarded}}
+{{/cookieParams}}
+    if (cookieParts.isNotEmpty) {
+      headerParams['Cookie'] = cookieParts.join('; ');
+    }
+{{/vendorExtensions.dartOp.cookies}}
+
+{{#vendorExtensions.dartOp.form}}
+    /* The form body is a `Map<String, Object?>` (NOT `Map<String, String>`)
+     * so values reach the serializer in their native shape:
+     *   - a `List` stays a list, which the form-urlencoded encoder expands
+     *     into repeated keys (`tags=a&tags=b`) and the multipart builder
+     *     emits as repeated parts (form-array-repeated-keys);
+     *   - a binary file (`Uint8List`/`List<int>`) stays bytes so the
+     *     multipart builder routes it through the binary branch with a
+     *     filename-derived Content-Type instead of stringifying the bytes;
+     *   - a scalar is stringified at the edge by the serializer.
+     * Optional null/absent fields are never added, so they are omitted on
+     * the wire (form-optional-null-omitted). A form-urlencoded field whose
+     * Encoding Object sets style or explode is written with the query
+     * styling, and a multipart field whose Encoding Object declares a part
+     * Content-Type or part headers is wrapped by encodedPart. */
+    final formBody = <String, Object?>{};
+{{#formParams}}
+{{#vendorExtensions.dartFormUnguarded}}
+    formBody['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.formAssignment}}};
+{{/vendorExtensions.dartFormUnguarded}}
+{{#vendorExtensions.dartFormPresence}}
+    if (options != null) {
+      formBody['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.formAssignment}}};
+    }
+{{/vendorExtensions.dartFormPresence}}
+{{#vendorExtensions.dartFormGuarded}}
+    if ({{#vendorExtensions.dartFormOptionsChecks}}options != null && {{/vendorExtensions.dartFormOptionsChecks}}options.{{paramName}} != null) {
+      formBody['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.formAssignment}}};
+    }
+{{/vendorExtensions.dartFormGuarded}}
+{{/formParams}}
+{{#vendorExtensions.dartOp.multipleConsumes}}
+    /* multi-content-type-binary-body: this operation declares more than one
+     * request Content-Type — `multipart/form-data` AND a raw binary type
+     * (e.g. `application/octet-stream`). When the caller selects a
+     * non-multipart type, the wire body must be the single binary part's RAW
+     * bytes (Content-Type: application/octet-stream), NOT a multipart/form-data
+     * envelope and NOT the formBody Map (which base_api would JSON-stringify
+     * for a non-multipart content type). Only build the multipart Map when the
+     * effective content type is `multipart/form-data`; otherwise stream the
+     * binary field's bytes directly, mirroring the single-binary-body path
+     * used by setPetAvatar. */
+    final Object? requestBody =
+        (requestContentType == null ||
+                requestContentType == 'multipart/form-data')
+            ? formBody
+{{#vendorExtensions.dartOp.binaryFormFields}}
+            : options.{{.}};
+{{/vendorExtensions.dartOp.binaryFormFields}}
+{{/vendorExtensions.dartOp.multipleConsumes}}
+{{#vendorExtensions.dartOp.singleConsumes}}
+    final Object? requestBody = formBody;
+{{/vendorExtensions.dartOp.singleConsumes}}
+{{/vendorExtensions.dartOp.form}}
+{{#vendorExtensions.dartOp.bodyNames}}
+    final Object? requestBody = {{.}};
+{{/vendorExtensions.dartOp.bodyNames}}
+{{#vendorExtensions.dartOp.noBody}}
+    final Object? requestBody = null;
+{{/vendorExtensions.dartOp.noBody}}
+{{#vendorExtensions.dartOp.multipleConsumes}}
+    /* Reject an unrecognised requestContentType client-side so a typo never
+     * rides the wire as an undeclared Content-Type (matching java/elixir and
+     * the other SDKs); null defaults to the first declared type below. */
+    const declaredConsumes = [{{#vendorExtensions.dartOp.declaredTypes}}'{{{mediaType}}}'{{separator}}{{/vendorExtensions.dartOp.declaredTypes}}];
+{{#vendorExtensions.dartOp.exactConsumes}}
+    if (requestContentType != null &&
+        !declaredConsumes.contains(requestContentType)) {
+{{/vendorExtensions.dartOp.exactConsumes}}
+{{#vendorExtensions.dartOp.mediaRangeConsumes}}
+    /* D216: a concrete type inside a declared media range is accepted; a
+     * range itself is never sent as a Content-Type. */
+    final chosen = (requestContentType ?? '').split(';').first.trim().toLowerCase();
+    final chosenConcrete = '/'.allMatches(chosen).length == 1 &&
+        !chosen.startsWith('/') &&
+        !chosen.endsWith('/') &&
+        !chosen.contains('*') &&
+        !chosen.contains(' ');
+    final inDeclaredRange = chosenConcrete &&
+        const <String>[{{#vendorExtensions.dartOp.mediaRangePrefixes}}'{{prefix}}'{{separator}}{{/vendorExtensions.dartOp.mediaRangePrefixes}}].any(chosen.startsWith);
+    if (requestContentType != null &&
+        (requestContentType.contains('*') ||
+            (!declaredConsumes.contains(requestContentType) && !inDeclaredRange))) {
+{{/vendorExtensions.dartOp.mediaRangeConsumes}}
+      throw ArgumentError(
+          "Unsupported request content-type '$requestContentType' for {{operationId}}; declared types are $declaredConsumes");
+    }
+{{/vendorExtensions.dartOp.multipleConsumes}}

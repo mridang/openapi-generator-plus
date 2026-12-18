@@ -1,0 +1,21 @@
+host = ENV.fetch('{{envBaseUrlVariable}}')
+token = ENV.fetch('{{envTokenVariable}}')
+client = {{moduleName}}::{{clientClassName}}.with_token(host, token)
+{{#rubyReturningExamples}}
+begin
+  result = client.{{exampleGroup}}.{{exampleMethod}}
+  pp result
+ensure
+  client.close
+end
+{{/rubyReturningExamples}}
+{{#rubySilentExamples}}
+begin
+  client.{{exampleGroup}}.{{exampleMethod}}
+ensure
+  client.close
+end
+{{/rubySilentExamples}}
+{{#rubyNoExampleBlocks}}
+client.close
+{{/rubyNoExampleBlocks}}

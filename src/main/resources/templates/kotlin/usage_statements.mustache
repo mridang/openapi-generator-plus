@@ -1,0 +1,16 @@
+val host = System.getenv("{{envBaseUrlVariable}}")
+val token = System.getenv("{{envTokenVariable}}")
+{{#kotlinClient.examples}}
+{{clientClassName}}.withToken(host, token).use { client ->
+{{#returning}}
+    val result = runBlocking { client.{{property}}.{{operation.operationId}}() }
+    println(result)
+{{/returning}}
+{{#returningNothing}}
+    runBlocking { client.{{property}}.{{operation.operationId}}() }
+{{/returningNothing}}
+}
+{{/kotlinClient.examples}}
+{{#kotlinClient.noExamples}}
+{{clientClassName}}.withToken(host, token).close()
+{{/kotlinClient.noExamples}}

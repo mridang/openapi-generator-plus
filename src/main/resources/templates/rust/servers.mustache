@@ -1,0 +1,95 @@
+{{>api_info}}
+
+use std::collections::HashMap;
+
+use crate::errors::configuration_exception::ConfigurationException;
+use crate::server_configuration::{ServerConfiguration, ServerVariable};
+
+/// Generated server configurations from the OpenAPI specification.
+///
+/// Each function corresponds to a server entry defined in the spec's
+/// `servers` array. Use these with `ConfigurationBuilder::server` to select a server:
+///
+/// ```rust,no_run
+/// # use std::collections::HashMap;
+/// # use {{packageName}}::ConfigurationBuilder;
+/// # use {{packageName}}::servers::server_0;
+/// let config = ConfigurationBuilder::new()
+///     .server(&server_0(), &HashMap::new()).unwrap()
+///     .build();
+/// ```
+///
+/// For servers with variables, pass overrides:
+///
+/// ```rust,no_run
+/// # use std::collections::HashMap;
+/// # use {{packageName}}::ConfigurationBuilder;
+/// # use {{packageName}}::servers::server_1;
+/// let mut vars = HashMap::new();
+/// vars.insert("environment".to_string(), "staging".to_string());
+/// let config = ConfigurationBuilder::new()
+///     .server(&server_1(), &vars).unwrap()
+///     .build();
+/// ```
+{{#rustClient.serverFactories}}
+/// Server {{serverIndex}}: `{{{serverUrl}}}`
+{{#descriptions}}
+///
+/// {{{.}}}
+{{/descriptions}}
+pub fn server_{{serverIndex}}() -> ServerConfiguration {
+    ServerConfiguration::new(
+        "{{{serverUrl}}}".to_string(),
+        "{{{descriptionInString}}}".to_string(),
+        {{#withVariables}}{
+            let mut vars = HashMap::new();
+{{#variables}}
+            vars.insert(
+                "{{{varName}}}".to_string(),
+                ServerVariable::new(
+                    "{{{varDefault}}}".to_string(),
+                    "{{{descriptionInString}}}".to_string(),
+                    {{#enumerated}}vec![{{#enumItems}}"{{{value}}}".to_string(){{{separator}}}{{/enumItems}}]{{/enumerated}}{{#unrestricted}}vec![]{{/unrestricted}},
+                ),
+            );
+{{/variables}}
+            vars
+        }{{/withVariables}}{{#withoutVariables}}HashMap::new(){{/withoutVariables}},
+    ){{#names}}
+    .with_name("{{{.}}}".to_string()){{/names}}
+}
+{{/rustClient.serverFactories}}
+
+/// All server configurations in declaration order.
+pub fn all_servers() -> Vec<ServerConfiguration> {
+    vec![
+{{#decided.clientServerConfigs}}
+        server_{{serverIndex}}(),
+{{/decided.clientServerConfigs}}
+    ]
+}
+
+/// The server the specification gives the name `name` (OpenAPI 3.2 `name`).
+///
+/// # Errors
+///
+/// Returns [`ConfigurationException::InvalidArgument`] when no server has that
+/// name; the message lists the known names.
+pub fn by_name(name: &str) -> Result<ServerConfiguration, ConfigurationException> {
+    let servers = all_servers();
+    let known: Vec<&str> = servers
+        .iter()
+        .map(ServerConfiguration::name)
+        .filter(|server_name| !server_name.is_empty())
+        .collect();
+    let message = format!(
+        "Unknown server name '{}'. Known names: [{}]",
+        name,
+        known.join(", ")
+    );
+    servers
+        .iter()
+        .find(|server| !server.name().is_empty() && server.name() == name)
+        .cloned()
+        .ok_or(ConfigurationException::InvalidArgument(message))
+}

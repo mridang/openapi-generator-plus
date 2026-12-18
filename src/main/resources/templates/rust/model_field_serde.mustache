@@ -1,0 +1,18 @@
+{{#vendorExtensions.rust.requiredNullable}}
+    /* Required AND nullable: the key must be present on decode (null is a legal
+     * value) and is always written on encode, as null when the value is None. */
+    #[serde(rename = "{{{wireLiteral}}}"{{#vendorExtensions.rust.nullableDeserializer}}, deserialize_with = "crate::object_serializer::required_nullable::deserialize"{{/vendorExtensions.rust.nullableDeserializer}}{{{coded.serdeNullable}}}{{#vendorExtensions.rust.sortedSet}}, serialize_with = "crate::object_serializer::sorted_set::option"{{/vendorExtensions.rust.sortedSet}}{{#vendorExtensions.rust.sortedListSet}}, serialize_with = "crate::object_serializer::sorted_set::option"{{/vendorExtensions.rust.sortedListSet}}{{#vendorExtensions.rust.sortedMap}}, serialize_with = "crate::object_serializer::sorted_map::option"{{/vendorExtensions.rust.sortedMap}})]
+{{/vendorExtensions.rust.requiredNullable}}
+{{#vendorExtensions.rust.requiredValue}}
+    #[serde(rename = "{{{wireLiteral}}}"{{{coded.serde}}}{{#vendorExtensions.rust.sortedSet}}, serialize_with = "crate::object_serializer::sorted_set::serialize"{{/vendorExtensions.rust.sortedSet}}{{#vendorExtensions.rust.sortedListSet}}, serialize_with = "crate::object_serializer::sorted_set::serialize"{{/vendorExtensions.rust.sortedListSet}}{{#vendorExtensions.rust.sortedMap}}, serialize_with = "crate::object_serializer::sorted_map::serialize"{{/vendorExtensions.rust.sortedMap}}{{#vendorExtensions.rust.uuid}}, deserialize_with = "crate::object_serializer::canonical_uuid::deserialize"{{/vendorExtensions.rust.uuid}})]
+{{/vendorExtensions.rust.requiredValue}}
+{{#vendorExtensions.rust.optional}}
+    {{! An optional field with a custom `with =` (de)serializer needs `default`
+        too: serde's `with` overrides Option's built-in absent-as-None handling,
+        so without `default` an OMITTED byte/duration field fails to deserialize
+        with a "missing field" error instead of decoding to None. A field with a
+        schema default already names its own `default = "default_..."`. A
+        nullable field with a schema default (D222) keeps its None on the wire as
+        null: unset, it holds the default, so a None was set by the caller. }}
+    #[serde(rename = "{{{wireLiteral}}}"{{#vendorExtensions.rust.namedDefault}}, default = "default_{{fieldBareName}}"{{/vendorExtensions.rust.namedDefault}}{{#vendorExtensions.rust.skippedWhenNone}}, skip_serializing_if = "Option::is_none"{{/vendorExtensions.rust.skippedWhenNone}}{{#vendorExtensions.rust.namedDefault}}{{{coded.serdeSeeded}}}{{/vendorExtensions.rust.namedDefault}}{{#vendorExtensions.rust.withoutDefault}}{{{coded.serdeOptional}}}{{/vendorExtensions.rust.withoutDefault}}{{#vendorExtensions.rust.sortedSet}}, serialize_with = "crate::object_serializer::sorted_set::option"{{/vendorExtensions.rust.sortedSet}}{{#vendorExtensions.rust.sortedListSet}}, serialize_with = "crate::object_serializer::sorted_set::option"{{/vendorExtensions.rust.sortedListSet}}{{#vendorExtensions.rust.sortedMap}}, serialize_with = "crate::object_serializer::sorted_map::option"{{/vendorExtensions.rust.sortedMap}}{{#vendorExtensions.rust.uuidWithoutDefault}}, default{{/vendorExtensions.rust.uuidWithoutDefault}}{{#vendorExtensions.rust.uuid}}, deserialize_with = "crate::object_serializer::canonical_uuid::option"{{/vendorExtensions.rust.uuid}})]
+{{/vendorExtensions.rust.optional}}

@@ -1,0 +1,103 @@
+{{>api_info}}
+package {{packageName}}
+
+import errors_pkg "{{packageName}}/pkg/errors"
+
+// The whole SDK error tree, declared in the errors package and re-exported
+// here so every error type can be named from the package root:
+// errors.As(err, new(*NotFoundException)) works from either package.
+type (
+	// {{errorPrefix}}Exception is the branded root every SDK error satisfies.
+	{{errorPrefix}}Exception = errors_pkg.{{errorPrefix}}Exception
+	// ResponseHeaders are the headers of a response: Get reads one value, Values every line.
+	ResponseHeaders = errors_pkg.ResponseHeaders
+	// ApiException is an HTTP-level failure.
+	ApiException = errors_pkg.ApiException
+	// ClientException is an HTTP 4xx failure.
+	ClientException = errors_pkg.ClientException
+	// BadRequestException is an HTTP 400 failure.
+	BadRequestException = errors_pkg.BadRequestException
+	// UnauthorizedException is an HTTP 401 failure.
+	UnauthorizedException = errors_pkg.UnauthorizedException
+	// ForbiddenException is an HTTP 403 failure.
+	ForbiddenException = errors_pkg.ForbiddenException
+	// NotFoundException is an HTTP 404 failure.
+	NotFoundException = errors_pkg.NotFoundException
+	// ConflictException is an HTTP 409 failure.
+	ConflictException = errors_pkg.ConflictException
+	// PaymentRequiredException is an HTTP 402 failure.
+	PaymentRequiredException = errors_pkg.PaymentRequiredException
+	// MethodNotAllowedException is an HTTP 405 failure.
+	MethodNotAllowedException = errors_pkg.MethodNotAllowedException
+	// RequestTimeoutException is an HTTP 408 failure.
+	RequestTimeoutException = errors_pkg.RequestTimeoutException
+	// GoneException is an HTTP 410 failure.
+	GoneException = errors_pkg.GoneException
+	// PayloadTooLargeException is an HTTP 413 failure.
+	PayloadTooLargeException = errors_pkg.PayloadTooLargeException
+	// UnsupportedMediaTypeException is an HTTP 415 failure.
+	UnsupportedMediaTypeException = errors_pkg.UnsupportedMediaTypeException
+	// LockedException is an HTTP 423 failure.
+	LockedException = errors_pkg.LockedException
+	// NotImplementedException is an HTTP 501 failure.
+	NotImplementedException = errors_pkg.NotImplementedException
+	// BadGatewayException is an HTTP 502 failure.
+	BadGatewayException = errors_pkg.BadGatewayException
+	// ServiceUnavailableException is an HTTP 503 failure.
+	ServiceUnavailableException = errors_pkg.ServiceUnavailableException
+	// GatewayTimeoutException is an HTTP 504 failure.
+	GatewayTimeoutException = errors_pkg.GatewayTimeoutException
+	// UnprocessableEntityException is an HTTP 422 failure.
+	UnprocessableEntityException = errors_pkg.UnprocessableEntityException
+	// TooManyRequestsException is an HTTP 429 failure.
+	TooManyRequestsException = errors_pkg.TooManyRequestsException
+	// ServerException is an HTTP 5xx failure.
+	ServerException = errors_pkg.ServerException
+	// InternalServerErrorException is an HTTP 500 failure.
+	InternalServerErrorException = errors_pkg.InternalServerErrorException
+	// NetworkException is a request that produced no HTTP response.
+	NetworkException = errors_pkg.NetworkException
+	// NetworkTimeoutException is a request that timed out.
+	NetworkTimeoutException = errors_pkg.NetworkTimeoutException
+	// StreamException is a response body that failed after its headers arrived.
+	StreamException = errors_pkg.StreamException
+	// ResponseTooLargeException is a buffered response body that passed MaxResponseBytes.
+	ResponseTooLargeException = errors_pkg.ResponseTooLargeException
+	// PaginationException is a paged list that cannot be followed safely.
+	PaginationException = errors_pkg.PaginationException
+	// SerializationException is a value that could not be encoded or decoded.
+	SerializationException = errors_pkg.SerializationException
+	// OAuth2ServerException is a non-2xx answer from the OAuth2 token endpoint.
+	OAuth2ServerException = errors_pkg.OAuth2ServerException
+	// OAuth2TokenException is a 2xx answer from the OAuth2 token endpoint that could not be used.
+	OAuth2TokenException = errors_pkg.OAuth2TokenException
+	// ErrorFactory builds the error of one declared error schema for a response.
+	ErrorFactory = errors_pkg.ErrorFactory
+{{#decided.clientErrorSchemas}}
+	// {{className}} is the error for a response whose body is a {{schemaName}}.
+	{{className}} = errors_pkg.{{className}}
+{{/decided.clientErrorSchemas}}
+)
+
+{{#goClient.errorSchemaFactories}}
+// The factories of the error schemas the operations declare, one per schema.
+var (
+{{#decided.clientErrorSchemas}}
+	// New{{className}}FromResponse builds a {{className}} from a response, or the status error when the body does not match.
+	New{{className}}FromResponse = errors_pkg.New{{className}}FromResponse
+{{/decided.clientErrorSchemas}}
+)
+
+{{/goClient.errorSchemaFactories}}
+// FromResponseWith is FromResponse for an operation that declares error
+// responses: it picks the factory for the status that arrived.
+var FromResponseWith = errors_pkg.FromResponseWith
+
+
+// FromResponse is the one status-to-error mapping, re-exported so the whole
+// error surface — the types above and the factory that builds them — can be
+// reached from the package root.
+var FromResponse = errors_pkg.FromResponse
+
+// NewResponseHeaders copies the headers of a response, as the transport reads them.
+var NewResponseHeaders = errors_pkg.NewResponseHeaders

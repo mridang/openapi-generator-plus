@@ -1,0 +1,12 @@
+{{>api_info}}
+
+import type { ResponseHeaders } from './response-headers{{importFileExtension}}';
+
+/**
+ * Represents an HTTP API response.
+ */
+export interface ApiHttpResponse {
+  readonly statusCode: number;
+  readonly body: string;
+  readonly headers: ResponseHeaders;
+}

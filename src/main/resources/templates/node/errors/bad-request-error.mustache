@@ -1,0 +1,28 @@
+{{>api_info}}
+
+import type { ResponseHeaders } from '../response-headers{{importFileExtension}}';
+import { ApiException } from './api-exception{{importFileExtension}}';
+import type { ApiErrorOptions } from './api-exception{{importFileExtension}}';
+import { ClientException } from './client-exception{{importFileExtension}}';
+
+/**
+ * Exception for HTTP 400 Bad Request.
+ */
+export class BadRequestException<T = unknown> extends ClientException<T> {
+  constructor(
+    message: string = '',
+    responseHeaders: ResponseHeaders | null = null,
+    responseBody: string | null = null,
+    errorBody: T | null = null,
+    options?: ApiErrorOptions
+  ) {
+    super(400, message, responseHeaders, responseBody, errorBody, options);
+    this.name = 'BadRequestException';
+  }
+}
+
+ApiException.registerStatusError(
+  400,
+  (_statusCode, message, headers, body, errorBody, options) =>
+    new BadRequestException(message, headers, body, errorBody, options)
+);

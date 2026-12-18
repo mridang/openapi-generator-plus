@@ -1,0 +1,7 @@
+{{>api_info}}
+package errors
+
+// BadRequestException is the error for HTTP 400 Bad Request.
+type BadRequestException struct {
+	ClientException
+}

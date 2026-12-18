@@ -1,0 +1,297 @@
+
+use Symfony\Component\Serializer\Attribute\SerializedName;
+
+{{#classDocs}}
+{{>models/model_class_doc}}
+{{/classDocs}}
+class {{classname}}{{#parents}} extends {{{.}}}{{/parents}} implements \Ds\Hashable
+{
+{{#discriminations}}
+    private const string DISCRIMINATOR_PROPERTY = '{{{property}}}';
+
+    /** @var array<string, class-string> */
+    private const array DISCRIMINATOR_MAPPING = [
+{{#mappings}}
+        '{{{value}}}' => {{{reference}}}{{separator}}
+{{/mappings}}
+    ];
+
+    /**
+     * The subtype the discriminator value names. Throws when the discriminator
+     * is missing, is not a string, or is not listed in the mapping. Called with
+     * a subtype's own class it returns that class, so decoding stops there.
+     *
+     * @param array<mixed> $payload
+     *
+     * @return class-string
+     *
+     * @throws \InvalidArgumentException
+     */
+    public static function subtypeClass(array $payload): string
+    {
+{{#mappedLookups}}
+{{#defaults}}
+        /* defaultMapping (D187): a missing or unlisted value is the default variant. */
+        $discValue = $payload[self::DISCRIMINATOR_PROPERTY] ?? null;
+        $mapped = is_string($discValue) ? (self::DISCRIMINATOR_MAPPING[$discValue] ?? null) : null;
+        if ($mapped === null) {
+            return \{{modelPackage}}\{{{.}}}::class;
+        }
+{{/defaults}}
+{{>models/model_subtype_lookup}}
+{{/mappedLookups}}
+{{#fixedLookups}}
+        return \{{modelPackage}}\{{{.}}}::class;
+{{/fixedLookups}}
+{{#refusals}}
+        if (!isset($payload[self::DISCRIMINATOR_PROPERTY])) {
+            throw new \InvalidArgumentException(
+                "Missing discriminator field '" . self::DISCRIMINATOR_PROPERTY
+                . "' in " . self::class . " payload"
+            );
+        }
+        throw new \InvalidArgumentException(
+            "Unknown discriminator value for " . self::class
+        );
+{{/refusals}}
+    }
+
+{{/discriminations}}
+{{#byteTables}}
+    /**
+     * The `format: byte` properties: they hold raw bytes and the serializer
+     * applies base64 at the wire boundary.
+     *
+     * @var array<string, string>
+     */
+    protected const array BYTE_PROPERTIES = [
+{{#byteFields}}
+        '{{name}}' => '{{{kind}}}',
+{{/byteFields}}
+    ];
+
+{{/byteTables}}
+{{#int32Tables}}
+    /**
+     * The wire names of the `int32` properties: the serializer refuses a decoded
+     * value outside the 32-bit range.
+     *
+     * @var list<string>
+     */
+    protected const array INT32_PROPERTIES = [
+{{#wires}}
+        '{{{.}}}',
+{{/wires}}
+    ];
+
+{{/int32Tables}}
+{{#dateTables}}
+    /**
+     * The wire names of the `format: date` properties: the serializer reads and
+     * writes them as a calendar day (YYYY-MM-DD), not as a date-time.
+     *
+     * @var list<string>
+     */
+    protected const array DATE_PROPERTIES = [
+{{#wires}}
+        '{{{.}}}',
+{{/wires}}
+    ];
+
+{{/dateTables}}
+{{#dateTimeItemTables}}
+    /**
+     * The wire names of the arrays of `format: date-time` properties: the serializer reads
+     * each element as a \DateTime, so an element decoded from the wire matches a default.
+     *
+     * @var list<string>
+     */
+    protected const array DATE_TIME_ITEM_PROPERTIES = [
+{{#wires}}
+        '{{{.}}}',
+{{/wires}}
+    ];
+
+{{/dateTimeItemTables}}
+{{#additionalTypes}}
+    /**
+     * The decode type of an additional property value: the serializer decodes each extra
+     * like the element of a map of this type.
+     */
+    protected const string ADDITIONAL_PROPERTIES_TYPE = '{{{type}}}';
+
+{{#int32s}}
+    /** The value schema is a 32-bit integer, so a decoded additional property outside that range is refused. */
+    protected const bool ADDITIONAL_PROPERTIES_INT32 = true;
+
+{{/int32s}}
+{{#nullables}}
+    /** The value schema is nullable, so a null additional property is kept. */
+    protected const bool ADDITIONAL_PROPERTIES_NULLABLE = true;
+
+{{/nullables}}
+{{/additionalTypes}}
+{{#writtenNullTables}}
+    /**
+     * The nullable properties whose null is written as null (D222): the required ones, whose key is
+     * always on the wire, and the optional ones with a schema default.
+     *
+     * @var list<string>
+     */
+    protected const array REQUIRED_NULLABLE_PROPERTIES = [
+{{#wires}}
+        '{{{.}}}',
+{{/wires}}
+    ];
+
+{{/writtenNullTables}}
+{{#properties}}
+{{#declarations}}
+{{>models/model_property}}
+{{/declarations}}
+{{#gaps}}
+
+{{/gaps}}
+{{/properties}}
+{{#mapTypes}}
+
+    /** @var {{{.}}} */
+    public readonly \Ds\Map $additionalProperties;
+{{/mapTypes}}
+{{#closures}}
+
+    /**
+     * Gap AX.1 — OAS 3.1 / JSON Schema 2020-12 unevaluatedProperties:false.
+     * Validates a decoded JSON payload and throws if it contains a key not
+     * declared on this schema. Callers should pipe payloads through this
+     * helper before invoking the constructor.
+     *
+     * @param array<string, mixed> $data
+     */
+    protected static function assertNoUnknownProperties(array $data): void
+    {
+        $declared = [{{#declared}}'{{{literal}}}'{{separator}}{{/declared}}];
+        foreach (array_keys($data) as $key) {
+            if (!in_array($key, $declared, true)) {
+                throw new \InvalidArgumentException(
+                    "Unknown property '" . (string) $key
+                        . "' on {{classname}} (unevaluatedProperties:false)"
+                );
+            }
+        }
+    }
+{{/closures}}
+
+    /**
+{{#parameterDocs}}
+     * @param {{{paramDoc}}} ${{argName}}
+{{/parameterDocs}}
+{{#mapTypes}}
+     * @param {{{.}}}|null $additionalProperties
+{{/mapTypes}}
+     */
+    public function __construct(
+{{#parameters}}
+        {{{parameterType}}} ${{argName}}{{#defaults}} = {{{.}}}{{/defaults}},
+{{/parameters}}
+{{#open}}
+        ?\Ds\Map $additionalProperties = null,
+{{/open}}
+    ) {
+{{#assignments}}
+{{#deferred}}
+        /** @var {{{valueTypeText}}} ${{argName}}Default */
+        ${{argName}}Default = {{{defaultText}}};
+        $this->{{name}} = ${{argName}} ?? ${{argName}}Default;
+{{/deferred}}
+{{#direct}}
+        $this->{{name}} = ${{argName}};
+{{/direct}}
+{{/assignments}}
+{{#open}}
+        $this->additionalProperties = $additionalProperties ?? new \Ds\Map();
+{{/open}}
+    }
+{{#copies}}
+
+    /**
+     * Returns a copy of this model with {{name}} replaced. This model is not changed.
+{{#varDocs}}
+     *
+     * @param {{{.}}} ${{argName}}
+{{/varDocs}}
+     */
+    public function with{{pascalName}}({{{propertyType}}} ${{argName}}): self
+    {
+        return new self(
+{{#copyArguments}}
+            {{{.}}},
+{{/copyArguments}}
+{{#open}}
+            additionalProperties: $this->additionalProperties,
+{{/open}}
+        );
+    }
+{{/copies}}
+{{#open}}
+
+    /**
+     * Returns a copy of this model with the additional properties replaced. This model is not changed.
+     *
+     * @param {{#mapTypes}}{{{.}}}{{/mapTypes}} $additionalProperties
+     */
+    public function withAdditionalProperties(\Ds\Map $additionalProperties): self
+    {
+        return new self(
+{{#storedFields}}
+            {{name}}: $this->{{name}},
+{{/storedFields}}
+            additionalProperties: $additionalProperties,
+        );
+    }
+{{/open}}
+{{#maskings}}
+
+    /**
+     * Masks the `format: password` properties so var_dump() and print_r() never
+     * print them.
+     *
+     * @return array<string, mixed>
+     */
+    public function __debugInfo(): array
+    {
+        $vars = get_object_vars($this);
+        foreach ([{{#secrets}}'{{.}}', {{/secrets}}] as $name) {
+            if (($vars[$name] ?? null) !== null) {
+                $vars[$name] = '***';
+            }
+        }
+
+        return $vars;
+    }
+{{/maskings}}
+
+    /**
+     * The string form names the class and lists each property with its contents (lists, maps and
+     * byte fields included), so interpolating a model shows what it holds. A password property is
+     * shown as *** and never printed, matching __debugInfo().
+     */
+    public function __toString(): string
+    {
+        $parts = [];
+        foreach (get_object_vars($this) as $name => $value) {
+{{#maskings}}
+            $masked = in_array($name, [{{#secrets}}'{{.}}', {{/secrets}}], true);
+            $parts[] = $name . '=' . ($masked && $value !== null
+                ? '***'
+                : \{{invokerPackage}}\ObjectSerializer::describeValue($value));
+{{/maskings}}
+{{#unmasked}}
+            $parts[] = $name . '=' . \{{invokerPackage}}\ObjectSerializer::describeValue($value);
+{{/unmasked}}
+        }
+
+        return (new \ReflectionClass($this))->getShortName() . '(' . implode(', ', $parts) . ')';
+    }
+{{>model_equals}}
+}

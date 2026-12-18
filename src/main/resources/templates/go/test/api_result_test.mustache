@@ -1,0 +1,150 @@
+{{>api_info}}
+package {{packageName}}_test
+
+import (
+	"testing"
+
+	"{{packageName}}/pkg"
+)
+
+// bhv: results003
+func TestApiResult_ExposesStatusCodeDataRawBodyAndHeaders(t *testing.T) {
+	t.Parallel()
+	data := "payload"
+	headers := {{packageName}}.NewResponseHeaders(map[string][]string{"Content-Type": {"application/json"}})
+
+	result := {{packageName}}.NewApiResult[string](200, &data, `{"ok":true}`, headers)
+
+	if result == nil {
+		t.Fatal("expected non-nil ApiResult")
+	}
+	if result.StatusCode != 200 {
+		t.Errorf("StatusCode = %d, want 200", result.StatusCode)
+	}
+	if result.Data == nil {
+		t.Fatal("expected non-nil Data")
+	}
+	if *result.Data != "payload" {
+		t.Errorf("Data = %q, want %q", *result.Data, "payload")
+	}
+	if result.RawBody != `{"ok":true}` {
+		t.Errorf("RawBody = %q, want %q", result.RawBody, `{"ok":true}`)
+	}
+	if result.Headers.Get("Content-Type") != "application/json" {
+		t.Errorf("Headers[Content-Type] = %q, want %q", result.Headers.Get("Content-Type"), "application/json")
+	}
+}
+
+// bhv: results001
+func TestApiResult_AllowsNilDataForEmptyResponses(t *testing.T) {
+	t.Parallel()
+	// A 204 No Content response carries no deserialized body, so Data is nil
+	// while the status, raw body, and headers are still populated.
+	result := {{packageName}}.NewApiResult[string](204, nil, "", {{packageName}}.NewResponseHeaders(map[string][]string{}))
+
+	if result.StatusCode != 204 {
+		t.Errorf("StatusCode = %d, want 204", result.StatusCode)
+	}
+	if result.Data != nil {
+		t.Errorf("Data = %v, want nil for a no-content response", result.Data)
+	}
+	if result.RawBody != "" {
+		t.Errorf("RawBody = %q, want empty", result.RawBody)
+	}
+	if result.Headers.Values("Content-Type") != nil {
+		t.Errorf("Headers = %v, want empty", result.Headers)
+	}
+}
+
+// bhv: langgo011
+func TestApiResult_ResultHoldsStructData(t *testing.T) {
+	t.Parallel()
+	// ApiResult is generic over the deserialized body type, so it must carry
+	// arbitrary struct payloads, not just primitives.
+	type payload struct {
+		ID   int
+		Name string
+	}
+	data := payload{ID: 7, Name: "rex"}
+
+	result := {{packageName}}.NewApiResult[payload](201, &data, "", {{packageName}}.NewResponseHeaders(map[string][]string{"Location": {"/resources/7"}}))
+
+	if result.StatusCode != 201 {
+		t.Errorf("StatusCode = %d, want 201", result.StatusCode)
+	}
+	if result.Data == nil {
+		t.Fatal("expected non-nil Data")
+	}
+	if result.Data.ID != 7 || result.Data.Name != "rex" {
+		t.Errorf("Data = %+v, want {ID:7 Name:rex}", *result.Data)
+	}
+	if result.Headers.Get("Location") != "/resources/7" {
+		t.Errorf("Headers[Location] = %q, want %q", result.Headers.Get("Location"), "/resources/7")
+	}
+}
+
+// bhv: results004
+func TestApiResult_AnAPIResultExposesTheDeserializedData(t *testing.T) {
+	t.Parallel()
+	data := "payload"
+
+	result := {{packageName}}.NewApiResult[string](200, &data, "", {{packageName}}.NewResponseHeaders(map[string][]string{}))
+
+	if result.Data == nil {
+		t.Fatal("expected the deserialized data to be exposed, got nil")
+	}
+	if *result.Data != "payload" {
+		t.Errorf("Data = %q, want %q", *result.Data, "payload")
+	}
+}
+
+// bhv: results005
+func TestApiResult_AResultExposesTheRawResponseBody(t *testing.T) {
+	t.Parallel()
+	raw := `{"ok":true}`
+
+	result := {{packageName}}.NewApiResult[string](200, nil, raw, {{packageName}}.NewResponseHeaders(map[string][]string{}))
+
+	if result.RawBody != raw {
+		t.Errorf("RawBody = %q, want %q", result.RawBody, raw)
+	}
+}
+
+// bhv: results002
+func TestApiResult_ExposesHeaders(t *testing.T) {
+	t.Parallel()
+	source := map[string][]string{"Content-Type": {"application/json"}}
+
+	result := {{packageName}}.NewApiResult[string](200, nil, "", {{packageName}}.NewResponseHeaders(source))
+	source["Content-Type"] = []string{"text/plain"}
+	source["X-Added"] = []string{"1"}
+
+	if result.Headers.Get("Content-Type") != "application/json" {
+		t.Errorf("Headers[Content-Type] = %q, want %q", result.Headers.Get("Content-Type"), "application/json")
+	}
+	if result.Headers.Values("X-Added") != nil {
+		t.Error("Headers aliases the caller's map; X-Added leaked into the result")
+	}
+}
+
+// The headers are a copy taken when the result is built, so a later removal from
+// the source map does not reach the result either.
+// bhv: results006
+func TestApiResult_TheHeadersOfAnAPIResultAreAReadOnlyCopyTakenWhenTheResultIsBuilt(t *testing.T) {
+	t.Parallel()
+	source := map[string][]string{"Content-Type": {"application/json"}, "X-Trace": {"abc"}}
+
+	result := {{packageName}}.NewApiResult[string](200, nil, "", {{packageName}}.NewResponseHeaders(source))
+	delete(source, "X-Trace")
+	delete(source, "Content-Type")
+
+	if result.Headers.Get("Content-Type") != "application/json" {
+		t.Errorf("Headers[Content-Type] = %q, want %q after the source was cleared", result.Headers.Get("Content-Type"), "application/json")
+	}
+	if result.Headers.Get("X-Trace") != "abc" {
+		t.Errorf("Headers[X-Trace] = %q, want %q after the source was cleared", result.Headers.Get("X-Trace"), "abc")
+	}
+	if result.Headers.Get("Content-Type") != "application/json" {
+		t.Errorf("expected the headers to survive the source change, got %v", result.Headers)
+	}
+}

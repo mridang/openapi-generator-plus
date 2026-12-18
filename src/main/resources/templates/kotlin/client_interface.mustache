@@ -1,0 +1,23 @@
+{{>api_info}}
+
+package {{invokerPackage}}
+
+{{#kotlinClient.groups}}
+import {{apiPackage}}.{{classname}}Interface
+{{/kotlinClient.groups}}
+
+/**
+ * {{clientClassName}}Interface is the contract of [{{clientClassName}}]: every API group typed as
+ * its group interface, plus [close]. Depend on it instead of the class to substitute a
+ * hand-written fake client in your own tests; a fake client built from fake groups opens no
+ * connection, and closing it does nothing.
+ */
+interface {{clientClassName}}Interface : AutoCloseable {
+{{#kotlinClient.groups}}
+    /** API operations for the {{classname}} group. */
+    val {{clientPropertyName}}: {{classname}}Interface
+
+{{/kotlinClient.groups}}
+    /** Closes the client; a fake client has nothing to release. */
+    override fun close()
+}

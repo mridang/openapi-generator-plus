@@ -1,0 +1,7 @@
+{{>api_info}}
+package errors
+
+// RequestTimeoutException is the error for HTTP 408 Request Timeout.
+type RequestTimeoutException struct {
+	ClientException
+}

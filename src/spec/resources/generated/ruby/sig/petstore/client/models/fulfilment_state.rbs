@@ -1,0 +1,9 @@
+module Petstore::Client::Models
+  class FulfilmentState
+    PENDING: String
+    SHIPPED: String
+    VALUES: Array[String]
+    def self.all_vars: () -> Array[String]
+    def self.validate!: (String?) -> String?
+  end
+end

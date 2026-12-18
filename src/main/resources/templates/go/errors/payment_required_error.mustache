@@ -1,0 +1,7 @@
+{{>api_info}}
+package errors
+
+// PaymentRequiredException is the error for HTTP 402 Payment Required.
+type PaymentRequiredException struct {
+	ClientException
+}

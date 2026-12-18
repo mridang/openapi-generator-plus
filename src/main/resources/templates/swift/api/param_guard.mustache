@@ -1,0 +1,5 @@
+{{#emptyGuards}}
+        guard {{#nullableGuards}}options.{{{name}}}?.isEmpty != true{{/nullableGuards}}{{#presentGuards}}!options.{{{name}}}.isEmpty{{/presentGuards}} else {
+            throw ConfigurationException.invalidArgument("Missing the required parameter '{{{name}}}' when calling {{operations.classname}}.{{operationId}}")
+        }
+{{/emptyGuards}}

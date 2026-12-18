@@ -1,0 +1,708 @@
+{{>api_info}}
+
+using {{packageName}}.Errors;
+using {{packageName}}.Auth;
+using {{packageName}}.Models;
+{{#csOptionsUsings}}{{! keeps the line break }}
+using {{packageName}}.Api.Options;
+{{/csOptionsUsings}}{{! keeps the line break }}
+
+namespace {{packageName}}.{{apiPackage}};
+
+{{#csOperationGroups}}
+{{#serverTypeDefs}}
+
+/// <summary>
+/// Server type for the {{operationId}} operation.
+/// </summary>
+public abstract class {{serverTypeName}}
+{
+    /// <summary>Gets the server URL.</summary>
+    public abstract string Url { get; }
+}
+{{#variants}}
+{{#serverVariables}}
+{{#csEnums}}
+
+/// <summary>Enum for the {{name}} server variable.</summary>
+public sealed class {{serverTypeName}}{{enumTypeName}}
+{
+    private {{serverTypeName}}{{enumTypeName}}(string value) { Value = value; }
+
+    /// <summary>Gets the string value.</summary>
+    public string Value { get; }
+{{#enumValues}}
+
+    /// <summary>The {{#csTexts}}{{{open}}}{{{first}}}{{{close}}}{{/csTexts}} value.</summary>
+    public static {{serverTypeName}}{{enumTypeName}} {{{name}}} { get; } = new("{{{csLiteral}}}");
+{{/enumValues}}
+}
+{{/csEnums}}
+{{/serverVariables}}
+{{/variants}}
+{{#variants}}
+
+{{#csDescriptions}}
+/// <summary>{{{open}}}{{{first}}}{{{close}}}</summary>
+{{/csDescriptions}}
+{{#csUndescribed}}
+/// <summary>Server variant {{variantName}} for the {{operationId}} operation.</summary>
+{{/csUndescribed}}
+{{#csWithVariables}}
+public sealed class {{serverTypeName}}{{variantName}}({{#csParameters}}{{{separator}}}{{{type}}} {{{name}}}{{/csParameters}}) : {{serverTypeName}}
+{
+{{#serverVariables}}
+    /// <summary>Gets the {{name}} value.</summary>
+    public {{{variableType}}} {{pascalName}} { get; } = {{camelName}};
+
+{{/serverVariables}}
+    /// <inheritdoc />
+    public override string Url
+    {
+        get
+        {
+            string url = "{{{csUrlLiteral}}}";
+{{#serverVariables}}
+            url = url.Replace("{" + "{{name}}" + "}", {{pascalName}}{{variableValueSuffix}}, StringComparison.Ordinal);
+{{/serverVariables}}
+            return url;
+        }
+    }
+}
+{{/csWithVariables}}
+{{#csWithoutVariables}}
+public sealed class {{serverTypeName}}{{variantName}} : {{serverTypeName}}
+{
+    /// <inheritdoc />
+    public override string Url => "{{{csUrlLiteral}}}";
+}
+{{/csWithoutVariables}}
+{{/variants}}
+{{/serverTypeDefs}}
+
+/// <summary>
+/// {{classname}} provides methods for the {{baseName}} API group.
+{{#csTagSummaries}}
+/// {{{open}}}{{{first}}}{{{close}}}
+{{/csTagSummaries}}
+{{#csTagDescriptions}}
+/// {{{open}}}{{{first}}}{{{close}}}
+{{/csTagDescriptions}}
+{{#csTagParents}}
+/// {{{open}}}It belongs to the {{{first}}} API group.{{{close}}}
+{{/csTagParents}}
+/// </summary>
+{{#csTagLinks}}
+/// <seealso href="{{url}}">{{#linkTexts}}{{{open}}}{{{first}}}{{{close}}}{{/linkTexts}}</seealso>
+{{/csTagLinks}}
+public class {{classname}} : BaseApi, I{{classname}}
+{
+{{#operation}}{{#vendorExtensions.cs.acceptLists}}
+    private static readonly string[] {{vendorExtensions.op.helperName}}Accepts = [{{{.}}}];
+{{/vendorExtensions.cs.acceptLists}}{{/operation}}
+{{#operation}}
+{{#vendorExtensions.cs.mediaRangeLists}}
+    private static readonly string[] {{vendorExtensions.op.helperName}}MediaRangePrefixes = [{{{.}}}];
+{{/vendorExtensions.cs.mediaRangeLists}}
+{{/operation}}
+    /// <summary>Initializes a new instance of <see cref="{{classname}}"/> with defaults.</summary>
+    public {{classname}}()
+        : base() { }
+
+    /// <summary>Initializes a new instance of <see cref="{{classname}}"/> with the given client and configuration.</summary>
+    /// <param name="apiClient">The HTTP client used to make API calls.</param>
+    /// <param name="config">The configuration for the API client.</param>
+    public {{classname}}(IApiClient apiClient, Configuration config)
+        : base(apiClient, config) { }
+
+    /// <summary>Initializes a new instance of <see cref="{{classname}}"/> with the given client, configuration, and default authenticator.</summary>
+    /// <param name="apiClient">The HTTP client used to make API calls.</param>
+    /// <param name="config">The configuration for the API client.</param>
+    /// <param name="authenticator">Optional default authenticator, used for an operation whose scheme has no credential in <paramref name="schemeAuthenticators"/>.</param>
+    /// <param name="schemeAuthenticators">Optional credential per security scheme, keyed by the scheme name; each operation uses the scheme its spec requires.</param>
+    public {{classname}}(
+        IApiClient apiClient,
+        Configuration config,
+        IAuthenticator? authenticator,
+        IReadOnlyDictionary<string, IAuthenticator>? schemeAuthenticators = null
+    )
+        : base(apiClient, config, authenticator, schemeAuthenticators) { }
+    {{#operation}}
+{{#vendorExtensions.cs.bufferedMethods}}
+
+    /// <summary>
+    /// {{#vendorExtensions.cs.summaryTexts}}{{{open}}}{{{first}}}{{{close}}}{{/vendorExtensions.cs.summaryTexts}}
+    /// </summary>
+{{#vendorExtensions.cs.noteTexts}}
+    /// <remarks>{{{open}}}{{{first}}}{{{close}}}</remarks>
+{{/vendorExtensions.cs.noteTexts}}
+{{#vendorExtensions.cs.scopeNotes}}
+    /// <para>{{{vendorExtensions.op.scopesNote}}}</para>
+{{/vendorExtensions.cs.scopeNotes}}
+{{#vendorExtensions.cs.responseRemarks}}
+    /// <remarks>
+{{/vendorExtensions.cs.responseRemarks}}
+{{#vendorExtensions.cs.responseSummaryTexts}}
+    /// <para>{{{open}}}{{{first}}}{{{close}}}</para>
+{{/vendorExtensions.cs.responseSummaryTexts}}
+{{#vendorExtensions.cs.responseRemarks}}
+    /// </remarks>
+{{/vendorExtensions.cs.responseRemarks}}
+    {{#pathParams}}
+    /// <param name="{{paramName}}">{{#vendorExtensions.cs.descriptionTexts}}{{{open}}}{{{first}}}{{{close}}}{{/vendorExtensions.cs.descriptionTexts}}{{#vendorExtensions.cs.deprecations}} (deprecated){{/vendorExtensions.cs.deprecations}}</param>
+    {{#vendorExtensions.cs.exampleTexts}}
+    /// <example>{{{open}}}{{{first}}}: {{{second}}}{{{close}}}</example>
+    {{/vendorExtensions.cs.exampleTexts}}
+    {{/pathParams}}
+    {{#vendorExtensions.cs.bodyParams}}
+    /// <param name="{{paramName}}">{{#vendorExtensions.cs.descriptionTexts}}{{{open}}}{{{first}}}{{{close}}}{{/vendorExtensions.cs.descriptionTexts}}{{#vendorExtensions.cs.deprecations}} (deprecated){{/vendorExtensions.cs.deprecations}}</param>
+    {{#vendorExtensions.cs.exampleTexts}}
+    /// <example>{{{open}}}{{{first}}}: {{{second}}}{{{close}}}</example>
+    {{/vendorExtensions.cs.exampleTexts}}
+    {{/vendorExtensions.cs.bodyParams}}
+{{#vendorExtensions.cs.serverSelectors}}
+    /// <param name="server">Optional per-operation server override.</param>
+{{/vendorExtensions.cs.serverSelectors}}
+{{#vendorExtensions.cs.fieldOptionsDocs}}
+
+    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+
+{{/vendorExtensions.cs.fieldOptionsDocs}}
+{{#vendorExtensions.cs.settingsOptionsDocs}}
+
+    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+
+{{/vendorExtensions.cs.settingsOptionsDocs}}
+{{! Multi-consume selector: when an operation declares more than one request
+    content-type, the last consume is "not first" (the not-first gate fires
+    exactly once for two-or-more types and never for a single type), so this
+    optional param doc and the matching signature/delegation slots below are
+    emitted only for multi-consume operations. The default (null) preserves
+    the first declared content-type, the prior behaviour, so existing call
+    sites are unchanged. }}
+
+{{#vendorExtensions.cs.selectorDocs}}
+    /// <param name="requestContentType">Optional request Content-Type, chosen from the operation's declared content-types ({{{.}}}). Defaults to the first declared type when null.</param>
+{{/vendorExtensions.cs.selectorDocs}}
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+{{#vendorExtensions.cs.exampleMarkers}}
+    ///
+{{/vendorExtensions.cs.exampleMarkers}}
+{{#vendorExtensions.cs.examples}}
+    /// <example>
+    /// <para>{{#exampleHeadings}}{{{open}}}{{{first}}} example: {{{second}}}{{{close}}}{{/exampleHeadings}}</para>
+{{#descriptions}}
+    /// <para>{{{open}}}{{{first}}}{{{close}}}</para>
+{{/descriptions}}
+    /// <para>{{#exampleValues}}{{{open}}}{{{first}}}{{{close}}}{{/exampleValues}}</para>
+    /// </example>
+{{/vendorExtensions.cs.examples}}
+{{#vendorExtensions.cs.extensionMarkers}}
+    ///
+{{/vendorExtensions.cs.extensionMarkers}}
+{{#vendorExtensions.cs.extensionTexts}}
+    /// <remarks>{{{open}}}Extension {{{first}}}: {{{second}}}{{{close}}}</remarks>
+{{/vendorExtensions.cs.extensionTexts}}
+    {{#vendorExtensions.cs.returning}}
+    /// <returns><![CDATA[{{{returnType}}}]]></returns>
+    {{/vendorExtensions.cs.returning}}
+{{#vendorExtensions.cs.externalLinks}}
+    /// <seealso href="{{url}}">{{#linkTexts}}{{{open}}}{{{first}}}{{{close}}}{{/linkTexts}}</seealso>
+{{/vendorExtensions.cs.externalLinks}}
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>{{#vendorExtensions.cs.errorDocs}}
+    /// <exception cref="{{{cref}}}">Thrown on HTTP {{{status}}}{{#schemas}} with a <see cref="{{{.}}}"/> body{{/schemas}}.</exception>{{/vendorExtensions.cs.errorDocs}}
+{{#vendorExtensions.cs.deprecations}}
+    [Obsolete("This operation is deprecated.")]
+{{/vendorExtensions.cs.deprecations}}
+    public async {{builtin.Task}}{{#vendorExtensions.cs.taskResults}}<{{{.}}}>{{/vendorExtensions.cs.taskResults}} {{operationId}}Async({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{#vendorExtensions.cs.contentSelectors}}, string? requestContentType = null{{/vendorExtensions.cs.contentSelectors}}{{#vendorExtensions.cs.commas}}, {{/vendorExtensions.cs.commas}}CancellationToken cancellationToken = default)
+    {
+        {{#vendorExtensions.cs.returning}}
+        {{builtin.Task}}<ApiResult<{{{returnType}}}>> task = {{operationId}}WithHttpInfoAsync({{#vendorExtensions.cs.forwardedArguments}}{{{separator}}}{{{name}}}{{/vendorExtensions.cs.forwardedArguments}}{{#vendorExtensions.cs.contentSelectors}}, requestContentType{{/vendorExtensions.cs.contentSelectors}}{{#vendorExtensions.cs.commas}}, {{/vendorExtensions.cs.commas}}cancellationToken);
+        ApiResult<{{{returnType}}}> result = await task.ConfigureAwait(false);
+        /* convenience-empty-body-handling: a body-returning operation that
+         * receives no decodable body surfaces the same typed, catchable
+         * ApiException as any other API failure (carrying the status code,
+         * headers and raw body) — never a silent null or a non-SDK
+         * exception type. Matches the harmonised cross-SDK canonical. The
+         * presence of a body is gated on the raw payload rather than on
+         * `Data`: for a value-type return (e.g. a bare enum), `default(T)`
+         * is the zero member — never null — so a `Data`-based null check
+         * would silently return the zero value for a 204/empty body. A bare
+         * JSON null payload is an absent body too: its raw text is non-empty
+         * but it decodes to a null reference, so reference-type returns also
+         * check the decoded value (boxed, so a value-type return compiles). */
+{{#vendorExtensions.cs.bodyChecks}}
+        if (string.IsNullOrEmpty(result.RawBody) || (object?)result.Data is null)
+        {
+            throw new ApiException(
+                result.StatusCode,
+                "Expected a response body for {{operationId}} but received none",
+                result.Headers,
+                result.RawBody);
+        }
+{{/vendorExtensions.cs.bodyChecks}}
+        return result.Data!;
+        {{/vendorExtensions.cs.returning}}
+        {{#vendorExtensions.cs.voiding}}
+        {{builtin.Task}}<ApiResult<object?>> task = {{operationId}}WithHttpInfoAsync({{#vendorExtensions.cs.forwardedArguments}}{{{separator}}}{{{name}}}{{/vendorExtensions.cs.forwardedArguments}}{{#vendorExtensions.cs.contentSelectors}}, requestContentType{{/vendorExtensions.cs.contentSelectors}}{{#vendorExtensions.cs.commas}}, {{/vendorExtensions.cs.commas}}cancellationToken);
+        _ = await task.ConfigureAwait(false);
+        {{/vendorExtensions.cs.voiding}}
+    }
+
+{{/vendorExtensions.cs.bufferedMethods}}
+
+    /// <summary>
+    /// {{#vendorExtensions.cs.summaryTexts}}{{{open}}}{{{first}}}{{{close}}}{{/vendorExtensions.cs.summaryTexts}}{{#vendorExtensions.cs.bufferedMethods}} (with HTTP info){{/vendorExtensions.cs.bufferedMethods}}
+    /// </summary>
+{{#vendorExtensions.cs.noteTexts}}
+    /// <remarks>{{{open}}}{{{first}}}{{{close}}}</remarks>
+{{/vendorExtensions.cs.noteTexts}}
+{{#vendorExtensions.cs.scopeNotes}}
+    /// <para>{{{vendorExtensions.op.scopesNote}}}</para>
+{{/vendorExtensions.cs.scopeNotes}}
+{{#vendorExtensions.cs.responseRemarks}}
+    /// <remarks>
+{{/vendorExtensions.cs.responseRemarks}}
+{{#vendorExtensions.cs.responseSummaryTexts}}
+    /// <para>{{{open}}}{{{first}}}{{{close}}}</para>
+{{/vendorExtensions.cs.responseSummaryTexts}}
+{{#vendorExtensions.cs.responseRemarks}}
+    /// </remarks>
+{{/vendorExtensions.cs.responseRemarks}}
+    {{#pathParams}}
+    /// <param name="{{paramName}}">{{#vendorExtensions.cs.descriptionTexts}}{{{open}}}{{{first}}}{{{close}}}{{/vendorExtensions.cs.descriptionTexts}}{{#vendorExtensions.cs.deprecations}} (deprecated){{/vendorExtensions.cs.deprecations}}</param>
+    {{/pathParams}}
+    {{#vendorExtensions.cs.bodyParams}}
+    /// <param name="{{paramName}}">{{#vendorExtensions.cs.descriptionTexts}}{{{open}}}{{{first}}}{{{close}}}{{/vendorExtensions.cs.descriptionTexts}}{{#vendorExtensions.cs.deprecations}} (deprecated){{/vendorExtensions.cs.deprecations}}</param>
+    {{/vendorExtensions.cs.bodyParams}}
+{{#vendorExtensions.cs.serverSelectors}}
+    /// <param name="server">Optional per-operation server override.</param>
+{{/vendorExtensions.cs.serverSelectors}}
+{{#vendorExtensions.cs.fieldOptionsDocs}}
+
+    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+
+{{/vendorExtensions.cs.fieldOptionsDocs}}
+{{#vendorExtensions.cs.settingsOptionsDocs}}
+
+    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+
+{{/vendorExtensions.cs.settingsOptionsDocs}}
+{{#vendorExtensions.cs.selectorDocs}}
+    /// <param name="requestContentType">Optional request Content-Type, chosen from the operation's declared content-types ({{{.}}}). Defaults to the first declared type when null.</param>
+{{/vendorExtensions.cs.selectorDocs}}
+{{#vendorExtensions.cs.streamOnlyMethods}}
+    /// <param name="streamOptions">The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults.</param>
+{{/vendorExtensions.cs.streamOnlyMethods}}
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+{{#vendorExtensions.cs.exampleMarkers}}
+    ///
+{{/vendorExtensions.cs.exampleMarkers}}
+{{#vendorExtensions.cs.examples}}
+    /// <example>
+    /// <para>{{#exampleHeadings}}{{{open}}}{{{first}}} example: {{{second}}}{{{close}}}{{/exampleHeadings}}</para>
+{{#descriptions}}
+    /// <para>{{{open}}}{{{first}}}{{{close}}}</para>
+{{/descriptions}}
+    /// <para>{{#exampleValues}}{{{open}}}{{{first}}}{{{close}}}{{/exampleValues}}</para>
+    /// </example>
+{{/vendorExtensions.cs.examples}}
+{{#vendorExtensions.cs.extensionMarkers}}
+    ///
+{{/vendorExtensions.cs.extensionMarkers}}
+{{#vendorExtensions.cs.extensionTexts}}
+    /// <remarks>{{{open}}}Extension {{{first}}}: {{{second}}}{{{close}}}</remarks>
+{{/vendorExtensions.cs.extensionTexts}}
+    /// <returns>{{#vendorExtensions.cs.streamOnlyMethods}}The open stream; dispose it (<c>await using</c>) when you stop early.{{/vendorExtensions.cs.streamOnlyMethods}}{{#vendorExtensions.cs.bufferedMethods}}ApiResult containing the response data, status code, raw body, and headers.{{/vendorExtensions.cs.bufferedMethods}}</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>{{#vendorExtensions.cs.errorDocs}}
+    /// <exception cref="{{{cref}}}">Thrown on HTTP {{{status}}}{{#schemas}} with a <see cref="{{{.}}}"/> body{{/schemas}}.</exception>{{/vendorExtensions.cs.errorDocs}}
+{{#vendorExtensions.cs.deprecations}}
+    [Obsolete("This operation is deprecated.")]
+{{/vendorExtensions.cs.deprecations}}
+{{#vendorExtensions.cs.urlPagedMethods}}
+    public {{builtin.Task}}<ApiResult<{{{vendorExtensions.decidedCall.callReturnOrObject}}}>> {{operationId}}WithHttpInfoAsync({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{#vendorExtensions.cs.commas}}, {{/vendorExtensions.cs.commas}}CancellationToken cancellationToken = default)
+    {
+        return {{operationId}}PageAsync({{#vendorExtensions.decidedCall.callSignature}}{{paramName}}, {{/vendorExtensions.decidedCall.callSignature}}null, cancellationToken);
+    }
+
+    {{! One page of the list: the first when pageUrl is null, else the URL the Link header named. }}
+    private async {{builtin.Task}}<ApiResult<{{{vendorExtensions.decidedCall.callReturnOrObject}}}>> {{operationId}}PageAsync({{#vendorExtensions.cs.pageArguments}}{{>api/declared_argument}}, {{/vendorExtensions.cs.pageArguments}}string? pageUrl, CancellationToken cancellationToken)
+{{/vendorExtensions.cs.urlPagedMethods}}
+{{#vendorExtensions.cs.plainMethods}}
+    public async {{builtin.Task}}<{{#vendorExtensions.cs.streamOnlyMethods}}{{{returnType}}}{{/vendorExtensions.cs.streamOnlyMethods}}{{#vendorExtensions.cs.bufferedMethods}}ApiResult<{{{vendorExtensions.decidedCall.callReturnOrObject}}}>{{/vendorExtensions.cs.bufferedMethods}}> {{operationId}}{{#vendorExtensions.cs.streamOnlyMethods}}StreamAsync{{/vendorExtensions.cs.streamOnlyMethods}}{{#vendorExtensions.cs.bufferedMethods}}WithHttpInfoAsync{{/vendorExtensions.cs.bufferedMethods}}({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{#vendorExtensions.cs.contentSelectors}}, string? requestContentType = null{{/vendorExtensions.cs.contentSelectors}}{{#vendorExtensions.cs.commas}}, {{/vendorExtensions.cs.commas}}{{#vendorExtensions.cs.streamOnlyMethods}}StreamOptions? streamOptions = null, {{/vendorExtensions.cs.streamOnlyMethods}}CancellationToken cancellationToken = default)
+{{/vendorExtensions.cs.plainMethods}}
+    {
+{{! L10: only guard `options` against null when the Options arg is non-nullable
+    (i.e. the operation has at least one REQUIRED query/header/form/cookie
+    param). When every param is optional the arg is generated as
+    `Options? options = null`, so the natural no-arg call passes null on
+    purpose; an unconditional ThrowIfNull(options) would make that call throw.
+    In that all-optional case the per-param accesses below are already null-safe
+    (`options != null && options.X`), so no guard is needed here. A null Options
+    object is reported through its first required field with the canonical
+    "Missing the required parameter" message. A missing path parameter is
+    checked first, so a call missing both names the path parameter. }}
+{{#pathParams}}
+{{#vendorExtensions.cs.nullGuards}}
+        ArgumentNullException.ThrowIfNull({{paramName}}, nameof({{paramName}}));
+{{/vendorExtensions.cs.nullGuards}}
+{{#vendorExtensions.cs.emptyGuards}}
+        if (string.IsNullOrEmpty({{paramName}}))
+        {
+            throw new ArgumentException("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}", nameof({{paramName}}));
+        }
+{{/vendorExtensions.cs.emptyGuards}}
+{{/pathParams}}
+{{#vendorExtensions.cs.requiredOptions}}
+        if (options is null)
+        {
+            /* A null Options object reads as its first missing required
+             * field: the first call below throws with the canonical message. */
+{{#queryParams}}
+{{>api/null_options_guard}}
+{{/queryParams}}
+{{#headerParams}}
+{{>api/null_options_guard}}
+{{/headerParams}}
+{{#formParams}}
+{{>api/null_options_guard}}
+{{/formParams}}
+{{#cookieParams}}
+{{>api/null_options_guard}}
+{{/cookieParams}}
+        }
+        ArgumentNullException.ThrowIfNull(options);
+{{/vendorExtensions.cs.requiredOptions}}
+{{#queryParams}}
+{{>api/required_guard}}
+{{/queryParams}}
+{{#headerParams}}
+{{>api/required_guard}}
+{{/headerParams}}
+{{#formParams}}
+{{>api/required_guard}}
+{{/formParams}}
+{{#cookieParams}}
+{{>api/required_guard}}
+{{/cookieParams}}
+        string path = "{{{path}}}";
+        {{#pathParams}}
+        path = path.Replace(
+            "{" + {{{vendorExtensions.pathNameExpression}}} + "}",
+{{#vendorExtensions.cs.jsonContents}}
+            SerializeContentParameter({{paramName}}, "path"),
+{{/vendorExtensions.cs.jsonContents}}
+{{#vendorExtensions.cs.reservedPaths}}
+            ValueSerializer.AllowReservedInPath(
+                (string)ValueSerializer.SerializeStyled({{{vendorExtensions.pathNameExpression}}}, {{paramName}}, "path", "{{{dataType}}}", null, "{{{vendorExtensions.cs.styleText}}}", {{isExplode}})!
+            ),
+{{/vendorExtensions.cs.reservedPaths}}
+{{#vendorExtensions.cs.styledPaths}}
+            (string)ValueSerializer.SerializeStyled({{{vendorExtensions.pathNameExpression}}}, {{paramName}}, "path", "{{{dataType}}}", null, "{{{vendorExtensions.cs.styleText}}}", {{isExplode}})!,
+{{/vendorExtensions.cs.styledPaths}}
+            StringComparison.Ordinal
+        );
+        {{/pathParams}}
+{{#vendorExtensions.cs.serverSelectors}}
+        if (server != null)
+        {
+            string serverUrl = server.Url;
+            if (serverUrl.StartsWith("http://", StringComparison.Ordinal) || serverUrl.StartsWith("https://", StringComparison.Ordinal))
+            {
+                path = serverUrl + path;
+            }
+        }
+{{/vendorExtensions.cs.serverSelectors}}
+
+        Dictionary<string, object?> queryParams = [];
+{{#queryParams}}
+{{#vendorExtensions.cs.contentQueries}}
+        if ({{{vendorExtensions.decided.paramText.optionPresent}}})
+        {
+            /* A content-encoded query value is the same compact JSON a
+             * request body would carry (SDK converters, wire names, no HTML
+             * or non-ASCII escaping); a failure is a SerializationException. */
+            queryParams["{{{vendorExtensions.wireLiteral}}}"] = Serializer.Serialize(
+                options.{{vendorExtensions.pascalName}}
+            );
+        }
+{{/vendorExtensions.cs.contentQueries}}
+{{#vendorExtensions.cs.deepQueries}}
+        if ({{{vendorExtensions.decided.paramText.optionPresent}}})
+        {
+            Dictionary<string, string> deepObj = ValueSerializer.SerializeDeepObject(
+                "{{{vendorExtensions.wireLiteral}}}",
+                {{#vendorExtensions.cs.mapFields}}options.{{vendorExtensions.pascalName}}.ToDictionary(
+                    entry => entry.Key,
+                    entry => (object?)entry.Value
+                ){{/vendorExtensions.cs.mapFields}}{{#vendorExtensions.cs.objectFields}}ToDeepObjectFields(options.{{vendorExtensions.pascalName}}){{/vendorExtensions.cs.objectFields}}
+            );
+            foreach (KeyValuePair<string, string> entry in deepObj)
+            {
+                queryParams[entry.Key] = entry.Value;
+            }
+        }
+{{/vendorExtensions.cs.deepQueries}}
+{{#vendorExtensions.cs.nullableQueries}}
+        if (options.{{vendorExtensions.pascalName}} == null)
+        {
+            queryParams["{{{vendorExtensions.wireLiteral}}}"] = "";
+        }
+        else
+        {
+            queryParams["{{{vendorExtensions.wireLiteral}}}"] = ValueSerializer.MaybeAllowReserved(
+                ValueSerializer.SerializeStyled(
+                    "{{{vendorExtensions.wireLiteral}}}",
+                    options.{{vendorExtensions.pascalName}},
+                    "query",
+                    "{{{dataType}}}",
+                    {{{vendorExtensions.cs.collectionFormatArgument}}},
+                    "{{style}}",
+                    {{isExplode}}
+                ),
+                {{{vendorExtensions.cs.allowReservedLiteral}}}
+            );
+        }
+{{/vendorExtensions.cs.nullableQueries}}
+{{#vendorExtensions.cs.emptyStyledQueries}}
+        if ({{{vendorExtensions.decided.paramText.optionPresent}}})
+        {
+            queryParams["{{{vendorExtensions.wireLiteral}}}"] = ValueSerializer.MaybeAllowReserved(
+                ValueSerializer.SerializeStyled(
+                    "{{{vendorExtensions.wireLiteral}}}",
+                    options.{{vendorExtensions.pascalName}},
+                    "query",
+                    "{{{dataType}}}",
+                    {{{vendorExtensions.cs.collectionFormatArgument}}},
+                    "{{style}}",
+                    {{isExplode}}
+                ),
+                {{{vendorExtensions.cs.allowReservedLiteral}}}
+            );
+        }
+{{/vendorExtensions.cs.emptyStyledQueries}}
+{{#vendorExtensions.cs.styledQueries}}
+        if ({{{vendorExtensions.decided.paramText.optionPresent}}})
+        {
+            queryParams["{{{vendorExtensions.wireLiteral}}}"] = ValueSerializer.MaybeAllowReserved(
+                ValueSerializer.SerializeStyled(
+                    "{{{vendorExtensions.wireLiteral}}}",
+                    options.{{vendorExtensions.pascalName}},
+                    "query",
+                    "{{{dataType}}}",
+                    {{{vendorExtensions.cs.collectionFormatArgument}}},
+                    "{{style}}",
+                    {{isExplode}}
+                ),
+                {{{vendorExtensions.cs.allowReservedLiteral}}}
+            );
+        }
+{{/vendorExtensions.cs.styledQueries}}
+{{/queryParams}}
+        Dictionary<string, string> headerParams = [];
+{{#headerParams}}
+        if ({{{vendorExtensions.decided.paramText.optionPresent}}})
+        {
+            headerParams["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.cs.jsonContents}}SerializeContentParameter(
+                options.{{vendorExtensions.pascalName}},
+                "header"
+            );{{/vendorExtensions.cs.jsonContents}}{{#vendorExtensions.cs.styledValues}}(string)
+                ValueSerializer.SerializeStyled(
+                    "{{{vendorExtensions.wireLiteral}}}",
+                    options.{{vendorExtensions.pascalName}},
+                    "header",
+                    "{{{dataType}}}",
+                    null,
+                    "{{{vendorExtensions.cs.styleText}}}",
+                    {{isExplode}}
+                )!;{{/vendorExtensions.cs.styledValues}}
+        }
+{{/headerParams}}
+{{#vendorExtensions.cs.cookieBlocks}}
+        List<string> cookieParts = [];
+{{#cookieParams}}
+{{#vendorExtensions.cs.cookieStyles}}
+        if ({{{vendorExtensions.decided.paramText.optionPresent}}})
+        {
+            /* OpenAPI 3.2 style: cookie. CookiePairs validates every item
+               against the RFC 6265 cookie-octet set and writes the pairs. */
+            string cookiePairs = ValueSerializer.CookiePairs(
+                "{{{vendorExtensions.wireLiteral}}}",
+                options.{{vendorExtensions.pascalName}},
+                {{isExplode}}
+            );
+            if (cookiePairs.Length > 0)
+            {
+                cookieParts.Add(cookiePairs);
+            }
+        }
+{{/vendorExtensions.cs.cookieStyles}}
+{{#vendorExtensions.cs.plainCookies}}
+        if ({{{vendorExtensions.decided.paramText.optionPresent}}})
+        {
+            /* RFC 6265 header-injection guard. An operation-level cookie
+               parameter (in: cookie) is interpolated straight into the
+               Cookie request header, so it must clear the same name/value
+               validation that auth-provided cookies pass through in
+               BaseApi. A CR/LF or control character here would otherwise
+               splice an extra header into the request — fail closed with
+               the identical ArgumentException the auth-cookie path raises. */
+            string cookieName = "{{{vendorExtensions.wireLiteral}}}";
+            string cookieValue = {{#vendorExtensions.cs.jsonContents}}SerializeContentParameter(
+                options.{{vendorExtensions.pascalName}},
+                "cookie"
+            );{{/vendorExtensions.cs.jsonContents}}{{#vendorExtensions.cs.styledValues}}(string)
+                ValueSerializer.SerializeStyled(
+                    "{{{vendorExtensions.wireLiteral}}}",
+                    options.{{vendorExtensions.pascalName}},
+                    "cookie",
+                    "{{{dataType}}}",
+                    null,
+                    "{{{vendorExtensions.cs.styleText}}}",
+                    {{isExplode}}
+                )!;{{/vendorExtensions.cs.styledValues}}
+            if (!IsValidCookieName(cookieName))
+            {
+                throw new ArgumentException(
+                    $"Cookie name '{cookieName}' contains characters forbidden by RFC 6265");
+            }
+            if (!IsValidCookieValue(cookieValue))
+            {
+                throw new ArgumentException(
+                    $"Cookie value for '{cookieName}' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it");
+            }
+            cookieParts.Add(cookieName + "=" + cookieValue);
+        }
+{{/vendorExtensions.cs.plainCookies}}
+{{/cookieParams}}
+        if (cookieParts.Count > 0)
+        {
+            headerParams["Cookie"] = string.Join("; ", cookieParts);
+        }
+{{/vendorExtensions.cs.cookieBlocks}}
+{{#vendorExtensions.cs.formBlocks}}
+        Dictionary<string, object> formBody = [];
+{{#formParams}}
+{{#vendorExtensions.cs.requiredFields}}
+        formBody["{{{vendorExtensions.wireLiteral}}}"] = {{>api/form_value}};
+{{/vendorExtensions.cs.requiredFields}}
+{{#vendorExtensions.cs.optionalFields}}
+        if ({{{vendorExtensions.decided.paramText.optionPresent}}})
+        {
+            formBody["{{{vendorExtensions.wireLiteral}}}"] = {{>api/form_value}};
+        }
+{{/vendorExtensions.cs.optionalFields}}
+{{/formParams}}
+{{/vendorExtensions.cs.formBlocks}}
+{{#vendorExtensions.cs.contentSelectors}}
+        /* Multi-consume operation: reject an unrecognised requestContentType
+         * client-side so a typo never rides the wire as an undeclared
+         * Content-Type (matching java/elixir and the other SDKs); null defaults
+         * to the first declared type. */
+        string effectiveRequestContentType = "{{{vendorExtensions.op.effectiveConsumes}}}";
+        if (requestContentType != null)
+        {
+            string[] declaredContentTypes = { {{{vendorExtensions.cs.declaredContentTypes}}} };
+{{#vendorExtensions.cs.mediaRangeChecks}}
+            /* D216: a concrete type inside a declared media range is accepted;
+             * a range itself is never sent as a Content-Type. */
+            string chosenEssence = requestContentType.Split(';', 2)[0].Trim();
+            int chosenSlash = chosenEssence.IndexOf('/', System.StringComparison.Ordinal);
+            bool chosenConcrete = chosenSlash > 0 && chosenSlash == chosenEssence.LastIndexOf('/')
+                && chosenSlash < chosenEssence.Length - 1
+                && !chosenEssence.Contains('*', System.StringComparison.Ordinal) && !chosenEssence.Contains(' ', System.StringComparison.Ordinal);
+            bool inDeclaredRange = chosenConcrete
+                && System.Array.Exists({{vendorExtensions.op.helperName}}MediaRangePrefixes, prefix => chosenEssence.StartsWith(prefix, System.StringComparison.OrdinalIgnoreCase));
+            if (requestContentType.Contains('*', System.StringComparison.Ordinal)
+                || (System.Array.IndexOf(declaredContentTypes, requestContentType) < 0 && !inDeclaredRange))
+{{/vendorExtensions.cs.mediaRangeChecks}}
+{{#vendorExtensions.cs.exactTypeChecks}}
+            if (System.Array.IndexOf(declaredContentTypes, requestContentType) < 0)
+{{/vendorExtensions.cs.exactTypeChecks}}
+            {
+                throw new System.ArgumentException(
+                    $"Unsupported request content-type '{requestContentType}' for {{operationId}}; declared types are [{string.Join(", ", declaredContentTypes)}]");
+            }
+            effectiveRequestContentType = requestContentType;
+        }
+{{/vendorExtensions.cs.contentSelectors}}
+{{#vendorExtensions.cs.urlPagedMethods}}
+        if (pageUrl != null)
+        {
+            path = pageUrl;
+            queryParams.Clear();
+        }
+{{/vendorExtensions.cs.urlPagedMethods}}
+        return await {{#vendorExtensions.cs.binaryInvokes}}InvokeApiForStreamAsync({{/vendorExtensions.cs.binaryInvokes}}{{#vendorExtensions.cs.sseInvokes}}InvokeApiForSseAsync<{{{vendorExtensions.op.streamItem}}}>({{/vendorExtensions.cs.sseInvokes}}{{#vendorExtensions.cs.jsonLinesInvokes}}InvokeApiForJsonLinesAsync<{{{vendorExtensions.op.streamItem}}}>({{/vendorExtensions.cs.jsonLinesInvokes}}{{#vendorExtensions.cs.resultInvokes}}InvokeApiForResultAsync<{{{vendorExtensions.decidedCall.callReturnOrObject}}}>({{/vendorExtensions.cs.resultInvokes}}
+                "{{httpMethod}}",
+                path,
+                queryParams,
+                headerParams,
+                {{#vendorExtensions.cs.formBlocks}}formBody{{/vendorExtensions.cs.formBlocks}}{{#vendorExtensions.cs.bodyNames}}{{{.}}}{{/vendorExtensions.cs.bodyNames}}{{#vendorExtensions.cs.noBodies}}null{{/vendorExtensions.cs.noBodies}},
+                {{#vendorExtensions.cs.acceptLists}}{{vendorExtensions.op.helperName}}Accepts{{/vendorExtensions.cs.acceptLists}}{{#vendorExtensions.cs.noAccepts}}[]{{/vendorExtensions.cs.noAccepts}},
+                {{#vendorExtensions.cs.contentSelectors}}effectiveRequestContentType{{/vendorExtensions.cs.contentSelectors}}{{#vendorExtensions.cs.fixedContentTypes}}"{{{.}}}"{{/vendorExtensions.cs.fixedContentTypes}},
+{{#vendorExtensions.cs.typedResults}}
+                typeof({{{returnType}}}),
+{{/vendorExtensions.cs.typedResults}}
+{{#vendorExtensions.cs.untypedResults}}
+                null,
+{{/vendorExtensions.cs.untypedResults}}
+                {{#vendorExtensions.cs.requirementAuths}}ResolveRequirementAuth({{#vendorExtensions.op.scopedCalls}}new Dictionary<string, string[]> { {{#schemes}}["{{{schemeLiteral}}}"] = [{{#scopes}}"{{{literal}}}"{{{separator}}}{{/scopes}}]{{{separator}}}{{/schemes}} }, {{/vendorExtensions.op.scopedCalls}}{{#alternatives}}{{{separator}}}new List<string> { {{{ids}}} }{{/alternatives}}){{/vendorExtensions.cs.requirementAuths}}{{#vendorExtensions.cs.schemeAuths}}ResolveSchemeAuth({{#vendorExtensions.op.scopedCalls}}new Dictionary<string, string[]> { {{#schemes}}["{{{schemeLiteral}}}"] = [{{#scopes}}"{{{literal}}}"{{{separator}}}{{/scopes}}]{{{separator}}}{{/schemes}} }, {{/vendorExtensions.op.scopedCalls}}{{{.}}}){{/vendorExtensions.cs.schemeAuths}}{{#vendorExtensions.cs.anonymousAuths}}NoAuth.Instance{{/vendorExtensions.cs.anonymousAuths}}{{#vendorExtensions.cs.nullAuths}}null{{/vendorExtensions.cs.nullAuths}}{{#vendorExtensions.cs.rawBodies}},
+                rawBody: true{{/vendorExtensions.cs.rawBodies}},
+                cancellationToken: cancellationToken,
+                operationName: "{{classname}}.{{operationId}}",
+                operationId: "{{{vendorExtensions.cs.specIdLiteral}}}",
+                urlTemplate: "{{{vendorExtensions.cs.pathLiteral}}}"{{#vendorExtensions.cs.statusDecoders}},
+                decodeByStatus: (status, body) =>
+                {
+{{#branches}}
+                    if ({{#ranges}}status is >= 200 and < 300{{/ranges}}{{#codes}}status == {{{.}}}{{/codes}})
+                    {
+                        {{{type}}}? variant = Serializer.Deserialize<{{{type}}}>(body);
+                        return variant is null ? null : new {{{union}}}(variant);
+                    }
+{{/branches}}
+                    /* An undeclared 2xx status names no schema: it decodes as the
+                       first declared success type that accepts the body, in
+                       declaration order. The last type's failure is the one raised. */
+{{#fallbacks}}
+{{#tries}}
+                    try
+                    {
+                        {{{type}}}? tried = Serializer.Deserialize<{{{type}}}>(body);
+                        if (tried is not null)
+                        {
+                            return new {{{union}}}(tried);
+                        }
+                    }
+                    catch (SerializationException) { }
+{{/tries}}
+{{#lastFallbacks}}
+                    {{{type}}}? lastVariant = Serializer.Deserialize<{{{type}}}>(body);
+                    return lastVariant is null ? null : new {{{union}}}(lastVariant);
+{{/lastFallbacks}}
+{{/fallbacks}}
+                }{{/vendorExtensions.cs.statusDecoders}}{{#vendorExtensions.cs.terminators}},
+                terminator: {{{.}}}{{/vendorExtensions.cs.terminators}}{{#vendorExtensions.cs.textStreams}},
+                text: true{{/vendorExtensions.cs.textStreams}}{{#vendorExtensions.cs.streamOnlyMethods}},
+                streamOptions: streamOptions{{/vendorExtensions.cs.streamOnlyMethods}}{{#vendorExtensions.cs.recordSeparatedStreams}},
+                recordSeparated: true{{/vendorExtensions.cs.recordSeparatedStreams}},
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                rawQuery: {{#vendorExtensions.cs.urlPagedMethods}}pageUrl == null ? options?.RawQuery : null{{/vendorExtensions.cs.urlPagedMethods}}{{#vendorExtensions.cs.plainMethods}}options?.RawQuery{{/vendorExtensions.cs.plainMethods}}{{#vendorExtensions.cs.typedErrors}},
+                errorSchemas: new Dictionary<string, ErrorFactory>
+                {
+{{#vendorExtensions.decidedCall.callErrorSchemaResponses}}
+                    ["{{{status}}}"] = {{{schemaClassName}}}.FromErrorResponse,
+{{/vendorExtensions.decidedCall.callErrorSchemaResponses}}
+                }{{/vendorExtensions.cs.typedErrors}}
+            )
+            .ConfigureAwait(false);
+    }
+{{#vendorExtensions.cs.pagedMethods}}
+{{>api/operation_pages}}
+{{/vendorExtensions.cs.pagedMethods}}
+    {{/operation}}
+}
+{{/csOperationGroups}}

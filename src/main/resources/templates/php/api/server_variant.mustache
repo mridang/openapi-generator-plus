@@ -1,0 +1,43 @@
+{{>api_info}}
+
+namespace {{apiPackage}};
+
+{{#phpVariant.docs}}
+/**
+ * {{{.}}}
+ */
+{{/phpVariant.docs}}
+final class {{serverTypeName}}{{variantName}} extends {{serverTypeName}}
+{
+{{#phpVariant.templated}}
+{{#variables}}
+    public readonly {{{variableType}}} ${{camelName}};
+{{/variables}}
+
+    public function __construct(
+{{#variables}}
+        {{{variableType}}} ${{camelName}},
+{{/variables}}
+    ) {
+{{#variables}}
+        $this->{{camelName}} = ${{camelName}};
+{{/variables}}
+    }
+
+{{/phpVariant.templated}}
+    public function getUrl(): string
+    {
+{{#phpVariant.templated}}
+        $url = '{{url}}';
+{{#replaced}}
+        $url = str_replace('{' . '{{name}}' . '}', $this->{{camelName}}{{variableValueSuffix}}, $url);
+{{/replaced}}
+{{#returned}}
+        return str_replace('{' . '{{name}}' . '}', $this->{{camelName}}{{variableValueSuffix}}, $url);
+{{/returned}}
+{{/phpVariant.templated}}
+{{#phpVariant.fixed}}
+        return '{{url}}';
+{{/phpVariant.fixed}}
+    }
+}

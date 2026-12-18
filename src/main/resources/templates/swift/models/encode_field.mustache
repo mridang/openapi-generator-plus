@@ -1,0 +1,36 @@
+{{#tuples}}
+        try ObjectSerializer.encodeTuple{{{fieldText.tupleSuffix}}}{{.}}(self.{{name}}, into: &container, forKey: .{{name}})
+{{/tuples}}
+{{#requiredDecimalWrites}}
+        try container.encode({{{fieldText.decimalText}}}, forKey: .{{name}})
+{{/requiredDecimalWrites}}
+{{#optionalDecimalWrites}}
+        try container.{{optionalEncoder}}(self.{{name}}.map { $0.description }, forKey: .{{name}})
+{{/optionalDecimalWrites}}
+{{#temporalContainers}}
+{{>models/encode_temporal_container}}
+{{/temporalContainers}}
+{{#requiredTemporalWrites}}
+        try container.encode(try {{{fieldText.encodeOpen}}}{{{coded.codec}}}{{{fieldText.encodeClose}}}, forKey: .{{name}})
+{{/requiredTemporalWrites}}
+{{#optionalTemporalWrites}}
+        try container.{{optionalEncoder}}(try self.{{name}}.map { try ObjectSerializer.encode{{{coded.codec}}}($0) }, forKey: .{{name}})
+{{/optionalTemporalWrites}}
+{{#requiredUuidWrites}}
+        try container.encode(self.{{name}}{{{fieldText.chain}}}.uuidString.lowercased(), forKey: .{{name}})
+{{/requiredUuidWrites}}
+{{#optionalUuidWrites}}
+        try container.{{optionalEncoder}}(self.{{name}}?.uuidString.lowercased(), forKey: .{{name}})
+{{/optionalUuidWrites}}
+{{#requiredUuidItemWrites}}
+        try container.encode({{{fieldText.lowercaseUuids}}}, forKey: .{{name}})
+{{/requiredUuidItemWrites}}
+{{#optionalUuidItemWrites}}
+        try container.{{optionalEncoder}}(self.{{name}}.map { ObjectSerializer.lowercaseUuids($0) }, forKey: .{{name}})
+{{/optionalUuidItemWrites}}
+{{#requiredWrites}}
+        try container.encode(ObjectSerializer.ordered(self.{{name}}), forKey: .{{name}})
+{{/requiredWrites}}
+{{#optionalWrites}}
+        try container.{{optionalEncoder}}(ObjectSerializer.ordered(self.{{name}}), forKey: .{{name}})
+{{/optionalWrites}}

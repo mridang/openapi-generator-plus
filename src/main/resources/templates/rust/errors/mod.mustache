@@ -1,0 +1,79 @@
+{{>api_info}}
+
+pub mod {{errorPrefixSnake}}_exception;
+pub mod api_exception;
+pub mod client_exception;
+pub mod server_exception;
+pub mod bad_request_exception;
+pub mod unauthorized_exception;
+pub mod forbidden_exception;
+pub mod not_found_exception;
+pub mod conflict_exception;
+pub mod payment_required_exception;
+pub mod method_not_allowed_exception;
+pub mod request_timeout_exception;
+pub mod gone_exception;
+pub mod payload_too_large_exception;
+pub mod unsupported_media_type_exception;
+pub mod locked_exception;
+pub mod not_implemented_exception;
+pub mod bad_gateway_exception;
+pub mod service_unavailable_exception;
+pub mod gateway_timeout_exception;
+pub mod unprocessable_entity_exception;
+pub mod too_many_requests_exception;
+pub mod internal_server_error_exception;
+pub mod network_exception;
+pub mod network_timeout_exception;
+pub mod stream_exception;
+pub mod cancelled_exception;
+pub mod response_too_large_exception;
+pub mod serialization_exception;
+pub mod pagination_exception;
+pub mod oauth2_server_exception;
+pub mod oauth2_token_exception;
+pub mod oauth2_authorization_code_exception;
+pub mod configuration_exception;
+{{#decided.clientErrorSchemas}}
+pub mod {{snakeName}};
+{{/decided.clientErrorSchemas}}
+
+pub use {{errorPrefixSnake}}_exception::{{errorPrefix}}Exception;
+pub use {{errorPrefixSnake}}_exception::Error;
+pub(crate) use {{errorPrefixSnake}}_exception::api_error_of;
+pub use api_exception::{ApiException, ApiErrorFields, ApiErrorInfo, ApiErrorKind, ErrorFactory};
+pub use client_exception::ClientException;
+pub use cancelled_exception::CancelledException;
+pub use server_exception::ServerException;
+pub use bad_request_exception::BadRequestException;
+pub use unauthorized_exception::UnauthorizedException;
+pub use forbidden_exception::ForbiddenException;
+pub use not_found_exception::NotFoundException;
+pub use conflict_exception::ConflictException;
+pub use payment_required_exception::PaymentRequiredException;
+pub use method_not_allowed_exception::MethodNotAllowedException;
+pub use request_timeout_exception::RequestTimeoutException;
+pub use gone_exception::GoneException;
+pub use payload_too_large_exception::PayloadTooLargeException;
+pub use unsupported_media_type_exception::UnsupportedMediaTypeException;
+pub use locked_exception::LockedException;
+pub use not_implemented_exception::NotImplementedException;
+pub use bad_gateway_exception::BadGatewayException;
+pub use service_unavailable_exception::ServiceUnavailableException;
+pub use gateway_timeout_exception::GatewayTimeoutException;
+pub use unprocessable_entity_exception::UnprocessableEntityException;
+pub use too_many_requests_exception::TooManyRequestsException;
+pub use internal_server_error_exception::InternalServerErrorException;
+pub use network_exception::NetworkException;
+pub use network_timeout_exception::NetworkTimeoutException;
+pub use stream_exception::StreamException;
+pub use response_too_large_exception::ResponseTooLargeException;
+pub use serialization_exception::SerializationException;
+pub use pagination_exception::PaginationException;
+pub use oauth2_server_exception::OAuth2ServerException;
+pub use oauth2_token_exception::OAuth2TokenException;
+pub use oauth2_authorization_code_exception::OAuth2AuthorizationCodeException;
+pub use configuration_exception::ConfigurationException;
+{{#decided.clientErrorSchemas}}
+pub use {{snakeName}}::{{className}};
+{{/decided.clientErrorSchemas}}

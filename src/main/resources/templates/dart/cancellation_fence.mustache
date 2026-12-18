@@ -1,0 +1,18 @@
+{{#dartExampleCalls}}
+```dart file
+import 'package:{{packageName}}/{{packageName}}.dart';
+
+Future<void> {{operationId}}Cancelled({{clientClassName}} client) async {
+  final cancellation = CancellationToken();
+  final pending = client.{{property}}.{{operationId}}({{#arguments}}{{#placeholders}}null, {{/placeholders}}{{#optionsTypes}}
+    {{{.}}}(cancellationToken: cancellation),
+  {{/optionsTypes}}{{/arguments}});
+  cancellation.cancel();
+  try {
+    await pending;
+  } on CancelledException {
+    /* The call was cancelled: nothing more was sent or read. */
+  }
+}
+```
+{{/dartExampleCalls}}

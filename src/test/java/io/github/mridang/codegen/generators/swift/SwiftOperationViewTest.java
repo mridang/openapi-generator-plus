@@ -1,0 +1,220 @@
+package io.github.mridang.codegen.generators.swift;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+import org.openapitools.codegen.CodegenOperation;
+
+class SwiftOperationViewTest {
+
+    private final CodegenOperation operation = new CodegenOperation();
+    private final Map<String, Object> decorators = new HashMap<>();
+    private final SwiftOperationView view;
+
+    SwiftOperationViewTest() {
+        operation.vendorExtensions.put("op", decorators);
+        view = new SwiftOperationView(operation);
+    }
+
+    @Test
+    void aValueIsTruthyWhenATemplateSectionWouldOpenOnIt() {
+        assertFalse(SwiftOperationView.truthy(null));
+        assertFalse(SwiftOperationView.truthy(false));
+        assertFalse(SwiftOperationView.truthy(""));
+        assertFalse(SwiftOperationView.truthy(List.of()));
+        assertTrue(SwiftOperationView.truthy(true));
+        assertTrue(SwiftOperationView.truthy("x"));
+        assertTrue(SwiftOperationView.truthy(List.of(1)));
+    }
+
+    @Test
+    void aDeprecatedOperationHasOneDeprecation() {
+        assertEquals(0, view.deprecations().size());
+        operation.isDeprecated = true;
+        assertEquals(1, view.deprecations().size());
+    }
+
+    @Test
+    void anOperationIsEitherAStreamOrACall() {
+        assertEquals(0, view.streams().size());
+        assertEquals(1, view.calls().size());
+        decorators.put("streamOnly", true);
+        assertEquals(1, view.streams().size());
+        assertEquals(0, view.calls().size());
+    }
+
+    @Test
+    void thePagedMethodIsOneItemOnlyWhenThereIsOne() {
+        assertEquals(0, view.pages().size());
+        decorators.put("hasPagesMethod", true);
+        assertEquals(1, view.pages().size());
+    }
+
+    @Test
+    void theContentTypeChoiceIsOneItemOnlyWhenTheCallerChooses() {
+        assertEquals(0, view.contentTypeChoices().size());
+        decorators.put("hasMultipleConsumes", true);
+        assertEquals(1, view.contentTypeChoices().size());
+    }
+
+    @Test
+    void theErrorHeadingIsOneItemOnlyWithErrorResponses() {
+        assertEquals(0, view.errorResponseHeadings().size());
+        decorators.put("hasErrorResponses", true);
+        assertEquals(1, view.errorResponseHeadings().size());
+    }
+
+    @Test
+    void theReturnTypeIsABlockThatIsEmptyForNoReturn() {
+        assertEquals(List.of(), view.returns());
+        operation.returnType = "";
+        assertEquals(List.of(), view.returns());
+        operation.returnType = "Pet";
+        assertEquals(List.of("Pet"), view.returns());
+    }
+
+    @Test
+    void everyRequiredArgumentButTheLastIsFollowedByAComma() {
+        decorators.put("signatureArgsRequired", List.of(Map.of("paramName", "a"), Map.of("paramName", "b")));
+        List<SwiftOperationView.Item> items = view.requiredSignature();
+        assertEquals("a", items.get(0).get("paramName"));
+        assertEquals(", ", items.get(0).get("separator"));
+        assertEquals("", items.get(1).get("separator"));
+    }
+
+    @Test
+    void theAuthenticatorFollowsTheSecurityDecision() {
+        assertEquals(1, view.nilAuths().size());
+        decorators.put("securityNone", true);
+        assertEquals(1, view.noAuths().size());
+        assertEquals(0, view.nilAuths().size());
+        decorators.put("hasSecuritySchemes", true);
+        decorators.put("securitySchemeOrder", List.of(Map.of("schemeId", "a"), Map.of("schemeId", "b")));
+        assertEquals(List.of("\"a\", \"b\""), view.schemeAuths());
+        decorators.put("hasAllOfGroup", true);
+        decorators.put("securityAlternatives", List.of(
+                Map.of("schemeIds", List.of(Map.of("schemeId", "a"), Map.of("schemeId", "b"))),
+                Map.of("schemeIds", List.of(Map.of("schemeId", "c")))));
+        assertEquals(List.of(), view.schemeAuths());
+        assertEquals(
+                List.of(Map.of("alternatives", List.of(
+                        Map.of("ids", "\"a\", \"b\"", "separator", ", "),
+                        Map.of("ids", "\"c\"", "separator", "")))),
+                view.requirementAuths());
+    }
+
+    @Test
+    void theRequestBodyIsOneOfFourForms() {
+        assertEquals(1, view.bodylessRequests().size());
+        operation.bodyParam = new org.openapitools.codegen.CodegenParameter();
+        operation.bodyParam.paramName = "pet";
+        assertEquals(List.of("pet"), view.bodyRequests());
+        assertEquals(0, view.bodylessRequests().size());
+        operation.formParams.add(new org.openapitools.codegen.CodegenParameter());
+        assertEquals(1, view.formRequests().size());
+        decorators.put("hasMultipleConsumes", true);
+        assertEquals(1, view.formOrBinaryRequests().size());
+        assertEquals(0, view.formRequests().size());
+    }
+
+    @Test
+    void aUrlPagedOperationRequestsThePageUrl() {
+        assertEquals(1, view.plainRequests().size());
+        decorators.put("pagination", Map.of("isUrlPaged", true));
+        assertEquals(1, view.pageRequests().size());
+        assertEquals(0, view.plainRequests().size());
+    }
+
+    @Test
+    void thePathIsAVariableWhenItIsRewritten() {
+        assertEquals("let", view.pathKeyword());
+        operation.pathParams.add(new org.openapitools.codegen.CodegenParameter());
+        assertEquals("var", view.pathKeyword());
+    }
+
+    @Test
+    void onlyTheLastErrorSchemaHasNoComma() {
+        decorators.put("errorSchemaResponses", List.of(
+                Map.of("status", "400", "schemaClassName", "Bad", "isLast", false),
+                Map.of("status", "404", "schemaClassName", "Missing", "isLast", true)));
+        assertEquals(",", view.errorSchemas().get(0).get("lineSeparator"));
+        assertEquals("", view.errorSchemas().get(1).get("lineSeparator"));
+    }
+
+    @Test
+    void theSummaryAndNotesAreBlocksThatMayBeEmpty() {
+        assertEquals(List.of(), view.summaries());
+        assertEquals(List.of(), view.notes());
+        operation.summary = "s";
+        operation.notes = "n";
+        assertEquals(List.of("s"), view.summaries());
+        assertEquals(List.of("n"), view.notes());
+    }
+
+    @Test
+    void onlyPathAndBodyArgumentsAreDocumentedByName() {
+        org.openapitools.codegen.CodegenParameter path = new org.openapitools.codegen.CodegenParameter();
+        path.paramName = "id";
+        path.isPathParam = true;
+        org.openapitools.codegen.CodegenParameter query = new org.openapitools.codegen.CodegenParameter();
+        query.paramName = "q";
+        operation.allParams.add(path);
+        operation.allParams.add(query);
+        assertEquals(1, view.argumentDocs().size());
+        assertEquals(List.of(true), view.argumentDocs().get(0).get("undescribedPaths"));
+    }
+
+    @Test
+    void aVoidOperationHasNoReturnType() {
+        assertEquals(1, view.voids().size());
+        operation.returnType = "Pet";
+        assertEquals(0, view.voids().size());
+        assertEquals(List.of("Pet"), view.plainReturns());
+        decorators.put("returnsTuple", true);
+        assertEquals(List.of("Pet"), view.tupleReturns());
+        assertEquals(List.of(), view.plainReturns());
+    }
+
+    @Test
+    void theStreamDecoderFollowsTheItemType() {
+        assertEquals(1, view.untypedStreams().size());
+        decorators.put("streamTyped", true);
+        decorators.put("streamItem", "Pair");
+        assertEquals(List.of("Pair"), view.typedStreams());
+        decorators.put("streamsTuple", true);
+        assertEquals(List.of("Pair"), view.tupleStreams());
+        assertEquals(List.of(), view.typedStreams());
+    }
+
+    @Test
+    void oneStyleOfPagingIsChosen() {
+        decorators.put("pagination", Map.of("isToken", true, "itemsPropertyName", "items"));
+        assertEquals(1, view.tokenPaging().size());
+        assertEquals(0, view.idPaging().size());
+        assertEquals(0, view.offsetPaging().size());
+        assertEquals(0, view.numberPaging().size());
+        assertEquals(0, view.linkPaging().size());
+        assertEquals(0, view.bodyPaging().size());
+        assertEquals(List.of("items"), view.propertyItems());
+    }
+
+    @Test
+    void anOptionalOptionsArgumentIsDefaulted() {
+        decorators.put("optionsClassName", "FooOptions");
+        assertEquals(List.of("FooOptions"), view.defaultedOptions());
+        decorators.put("optionsParamRequired", true);
+        assertEquals(List.of(), view.defaultedOptions());
+        assertEquals(1, view.requiredOptions().size());
+    }
+
+    @Test
+    void aSuccessResponseSaysWhetherItIsATuple() {
+        decorators.put("successResponses", List.of(Map.of("statusCode", "200", "returnType", "P", "swiftTuple", true)));
+        assertEquals(List.of(true), view.successResponses().get(0).get("tuples"));
+    }
+}

@@ -1,0 +1,7 @@
+{{>api_info}}
+package errors
+
+// GoneException is the error for HTTP 410 Gone.
+type GoneException struct {
+	ClientException
+}

@@ -1,0 +1,38 @@
+{{>api_info}}
+
+export { {{errorPrefix}}Exception } from './{{errorPrefixKebab}}-exception{{importFileExtension}}';
+export { ApiException } from './api-exception{{importFileExtension}}';
+export type { ApiErrorOptions, ErrorSchemaFactory, ErrorSchemas, StatusErrorFactory } from './api-exception{{importFileExtension}}';
+export { ClientException } from './client-exception{{importFileExtension}}';
+export { ServerException } from './server-exception{{importFileExtension}}';
+export { BadRequestException } from './bad-request-exception{{importFileExtension}}';
+export { UnauthorizedException } from './unauthorized-exception{{importFileExtension}}';
+export { ForbiddenException } from './forbidden-exception{{importFileExtension}}';
+export { NotFoundException } from './not-found-exception{{importFileExtension}}';
+export { ConflictException } from './conflict-exception{{importFileExtension}}';
+export { PaymentRequiredException } from './payment-required-exception{{importFileExtension}}';
+export { MethodNotAllowedException } from './method-not-allowed-exception{{importFileExtension}}';
+export { RequestTimeoutException } from './request-timeout-exception{{importFileExtension}}';
+export { GoneException } from './gone-exception{{importFileExtension}}';
+export { PayloadTooLargeException } from './payload-too-large-exception{{importFileExtension}}';
+export { UnsupportedMediaTypeException } from './unsupported-media-type-exception{{importFileExtension}}';
+export { LockedException } from './locked-exception{{importFileExtension}}';
+export { NotImplementedException } from './not-implemented-exception{{importFileExtension}}';
+export { BadGatewayException } from './bad-gateway-exception{{importFileExtension}}';
+export { ServiceUnavailableException } from './service-unavailable-exception{{importFileExtension}}';
+export { GatewayTimeoutException } from './gateway-timeout-exception{{importFileExtension}}';
+export { UnprocessableEntityException } from './unprocessable-entity-exception{{importFileExtension}}';
+export { TooManyRequestsException } from './too-many-requests-exception{{importFileExtension}}';
+export { InternalServerErrorException } from './internal-server-error-exception{{importFileExtension}}';
+export { NetworkException } from './network-exception{{importFileExtension}}';
+export { NetworkTimeoutException } from './network-timeout-exception{{importFileExtension}}';
+export { StreamException } from './stream-exception{{importFileExtension}}';
+export { ResponseTooLargeException } from './response-too-large-exception{{importFileExtension}}';
+export { PaginationException } from './pagination-exception{{importFileExtension}}';
+export { SerializationException } from './serialization-exception{{importFileExtension}}';
+export type { SerializationErrorResponse } from './serialization-exception{{importFileExtension}}';
+export { OAuth2ServerException } from './oauth2-server-exception{{importFileExtension}}';
+export { OAuth2TokenException } from './oauth2-token-exception{{importFileExtension}}';
+{{#decided.clientErrorSchemas}}
+export { {{className}} } from './{{classKebabFilename}}{{importFileExtension}}';
+{{/decided.clientErrorSchemas}}

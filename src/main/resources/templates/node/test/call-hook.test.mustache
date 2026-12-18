@@ -1,0 +1,78 @@
+{{>api_info}}
+
+import { ResponseHeaders } from '../src/response-headers{{importFileExtension}}';
+import { chain } from '../src/call-hook{{importFileExtension}}';
+import type { CallHook, CallInfo, CallObserver, CallOutcome } from '../src/call-hook{{importFileExtension}}';
+import { FakeClock } from './fake-clock{{importFileExtension}}';
+import { Temporal } from 'temporal-polyfill';
+
+const info: CallInfo = {
+  operationId: 'listItems',
+  method: 'GET',
+  urlTemplate: '/items',
+  url: 'https://api.example.com/items',
+  serverAddress: 'api.example.com',
+  clock: new FakeClock()
+};
+const outcome: CallOutcome = { statusCode: 200, headers: new ResponseHeaders(), error: null, duration: Temporal.Duration.from({ milliseconds: 0 }) };
+
+describe('chain', () => {
+  // bhv: hooks020
+  test('chained hooks start in order finish their observers in reverse and skip a no op hook', () => {
+    const order: string[] = [];
+    const named = (name: string): CallHook => ({
+      start: () => {
+        order.push(`start ${name}`);
+        const observer: CallObserver = { finish: () => void order.push(`finish ${name}`) };
+        return observer;
+      }
+    });
+    const silent: CallHook = { start: () => void order.push('start silent') };
+
+    const observer = chain(named('a'), silent, named('b')).start(info, {});
+    order.push('call');
+    observer?.finish(outcome);
+
+    expect(order).toEqual(['start a', 'start silent', 'start b', 'call', 'finish b', 'finish a']);
+  });
+
+  // bhv: langnode034
+  test('every hook sees the same headers so a later hook sees an earlier hooks edit', () => {
+    const first: CallHook = { start: (_info, headers) => void (headers['X-Step'] = 'one') };
+    let seen: string | undefined;
+    const second: CallHook = { start: (_info, headers) => void (seen = headers['X-Step']) };
+
+    chain(first, second).start(info, {});
+
+    expect(seen).toBe('one');
+  });
+
+  // bhv: langnode035
+  test('a failing observer does not stop the other observers', () => {
+    const finished: string[] = [];
+    const failing: CallHook = {
+      start: () => ({
+        finish: () => {
+          throw new Error('observer failed');
+        }
+      })
+    };
+    const recording: CallHook = { start: () => ({ finish: () => void finished.push('recorded') }) };
+
+    expect(() => chain(recording, failing).start(info, {})?.finish(outcome)).not.toThrow();
+
+    expect(finished).toEqual(['recorded']);
+  });
+
+  // bhv: langnode036
+  test('an error thrown by start propagates unchanged', () => {
+    const failure = new Error('refused');
+    const refusing: CallHook = {
+      start: () => {
+        throw failure;
+      }
+    };
+
+    expect(() => chain(refusing).start(info, {})).toThrow(failure);
+  });
+});

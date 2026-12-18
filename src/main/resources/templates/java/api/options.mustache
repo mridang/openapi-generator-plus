@@ -1,0 +1,301 @@
+package {{package}};
+
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+{{#modelImports}}
+import {{modelPackage}}.{{{.}}};
+{{/modelImports}}
+{{#extraImports}}
+import {{{.}}};
+{{/extraImports}}
+import javax.annotation.Nullable;
+
+/**
+ * Options for the {{operationId}} operation.
+ */
+public final class {{className}} {
+{{#params}}
+{{#deprecatedMarks}}
+    @Deprecated
+{{/deprecatedMarks}}
+{{#fixedFields}}
+    private final {{{dataType}}} {{paramName}};
+{{/fixedFields}}
+{{#nullableFields}}
+    @Nullable private final {{{dataType}}} {{paramName}};
+{{/nullableFields}}
+{{#optionalFields}}
+    @Nullable private {{{dataType}}} {{paramName}};
+{{/optionalFields}}
+{{/params}}
+    @Nullable private Integer timeout;
+    @Nullable private Integer maxRetries;
+    @Nullable private Map<String, String> headers;
+    @Nullable private String rawQuery;
+
+    /**
+     * Creates an options instance with the required parameters.
+     *
+{{#requiredParams}}
+     * @param {{paramName}} {{#descriptionDocs}}{{{.}}}{{/descriptionDocs}}{{#undescribedDocs}}the {@code {{paramName}}} parameter{{/undescribedDocs}}
+{{/requiredParams}}
+     */
+    public {{className}}({{#requiredParams}}{{lead}}{{#nullableMarks}}@Nullable {{/nullableMarks}}{{{dataType}}} {{paramName}}{{/requiredParams}}) {
+{{#requiredParams}}
+{{#collectionValues}}
+        this.{{paramName}} = {{copyFactory}}.copyOf({{paramName}});
+{{/collectionValues}}
+{{#uncopiedValues}}
+        this.{{paramName}} = {{paramName}};
+{{/uncopiedValues}}
+{{/requiredParams}}
+    }
+{{#params}}
+{{#optionalFields}}
+
+    /**
+     * Sets the {@code {{paramName}}} parameter.
+{{#descriptionDocs}}
+     *
+     * <p>{{{.}}}
+{{/descriptionDocs}}
+     *
+     * @param {{paramName}} {{#descriptionDocs}}{{{.}}}{{/descriptionDocs}}{{#undescribedDocs}}the {@code {{paramName}}} parameter{{/undescribedDocs}}
+{{#pluralExamples}}
+     *     Example — {{{decidedDoc.docSummary}}}: {{{decidedDoc.docValue}}}
+{{/pluralExamples}}
+     * @return this options instance for chaining
+{{#deprecatedMarks}}
+     * @deprecated This parameter is deprecated.
+{{/deprecatedMarks}}
+     */
+{{#deprecatedMarks}}
+    @Deprecated
+{{/deprecatedMarks}}
+    public {{className}} {{paramName}}({{{dataType}}} {{paramName}}) {
+{{#collectionValues}}
+        this.{{paramName}} = {{paramName}} == null ? null : {{copyFactory}}.copyOf({{paramName}});
+{{/collectionValues}}
+{{#byteValues}}
+        this.{{paramName}} = {{paramName}} == null ? null : {{paramName}}.clone();
+{{/byteValues}}
+{{#directValues}}
+        this.{{paramName}} = {{paramName}};
+{{/directValues}}
+        return this;
+    }
+
+    /**
+     * Returns the {@code {{paramName}}} parameter.
+{{#descriptionDocs}}
+     *
+     * <p>{{{.}}}
+{{/descriptionDocs}}
+     *
+     * @return the {@code {{paramName}}} parameter, or {@code null} if unset
+{{#deprecatedMarks}}
+     * @deprecated This parameter is deprecated.
+{{/deprecatedMarks}}
+     */
+    @Nullable
+{{/optionalFields}}
+{{#requiredFields}}
+    /**
+     * Returns the {@code {{paramName}}} parameter.
+{{#descriptionDocs}}
+     *
+     * <p>{{{.}}}
+{{/descriptionDocs}}
+     *
+     * @return the {@code {{paramName}}} parameter{{#nullableMarks}}, or {@code null}{{/nullableMarks}}
+{{#deprecatedMarks}}
+     * @deprecated This parameter is deprecated.
+{{/deprecatedMarks}}
+     */
+{{#nullableMarks}}
+    @Nullable
+{{/nullableMarks}}
+{{/requiredFields}}
+{{#deprecatedMarks}}
+    @Deprecated
+{{/deprecatedMarks}}
+    public {{{dataType}}} {{getterName}}() {
+{{#nullSafeClones}}
+        return {{paramName}} == null ? null : {{paramName}}.clone();
+{{/nullSafeClones}}
+{{#plainClones}}
+        return {{paramName}}.clone();
+{{/plainClones}}
+{{#plainReturns}}
+        return {{paramName}};
+{{/plainReturns}}
+    }
+{{/params}}
+{{#javaCopies}}
+
+    /**
+     * Returns an independent copy of these options: the same value for every parameter, the same
+     * timeout, retry count, headers and raw query. A paged list uses it to send each page with its
+     * own cursor.
+     *
+     * @return the copy
+     */
+    public {{className}} copy() {
+        {{className}} copy = new {{className}}({{#requiredParams}}{{lead}}{{paramName}}{{/requiredParams}});
+{{#params}}
+{{#collectionCopies}}
+        copy.{{paramName}} = this.{{paramName}} == null ? null : {{copyFactory}}.copyOf(this.{{paramName}});
+{{/collectionCopies}}
+{{#byteCopies}}
+        copy.{{paramName}} = this.{{paramName}} == null ? null : this.{{paramName}}.clone();
+{{/byteCopies}}
+{{#directCopies}}
+        copy.{{paramName}} = this.{{paramName}};
+{{/directCopies}}
+{{/params}}
+        copy.timeout = timeout;
+        copy.maxRetries = maxRetries;
+        copy.headers = headers == null ? null : java.util.Map.copyOf(headers);
+        copy.rawQuery = rawQuery;
+        return copy;
+    }
+{{/javaCopies}}
+
+    /**
+     * Sets the end-to-end timeout for this call only, in milliseconds. It replaces the
+     * transport's timeout for this call.
+     *
+     * @param timeout the timeout in milliseconds (positive), or {@code null} to keep the
+     *     transport's timeout
+     * @return this options instance for chaining
+     * @throws IllegalArgumentException if {@code timeout} is not positive
+     */
+    public {{className}} timeout(@Nullable Integer timeout) {
+        if (timeout != null && timeout <= 0) {
+            throw new IllegalArgumentException(
+                    "Invalid timeout: must be a positive number of milliseconds (got " + timeout + ")");
+        }
+        this.timeout = timeout;
+        return this;
+    }
+
+    /**
+     * Returns the per-call timeout in milliseconds.
+     *
+     * @return the timeout, or {@code null} to use the transport's timeout
+     */
+    @Nullable
+    public Integer timeout() {
+        return timeout;
+    }
+
+    /**
+     * Sets the retry count for this call only. It replaces the transport's retry count
+     * for this call.
+     *
+     * @param maxRetries the number of retries ({@code 0} disables retries), or {@code null}
+     *     to keep the transport's retry count
+     * @return this options instance for chaining
+     * @throws IllegalArgumentException if {@code maxRetries} is negative
+     */
+    public {{className}} maxRetries(@Nullable Integer maxRetries) {
+        if (maxRetries != null && maxRetries < 0) {
+            throw new IllegalArgumentException(
+                    "Invalid maxRetries: must not be negative (got " + maxRetries + ")");
+        }
+        this.maxRetries = maxRetries;
+        return this;
+    }
+
+    /**
+     * Returns the per-call retry count.
+     *
+     * @return the retry count, or {@code null} to use the transport's retry count
+     */
+    @Nullable
+    public Integer maxRetries() {
+        return maxRetries;
+    }
+
+    /**
+     * Sets extra request headers for this call only. They are sent after the default
+     * headers and replace a default header of the same name; the authentication headers
+     * are applied after them.
+     *
+     * @param headers the headers to send, or {@code null} for none
+     * @return this options instance for chaining
+     */
+    public {{className}} headers(@Nullable Map<String, String> headers) {
+        this.headers = headers == null ? null : java.util.Map.copyOf(headers);
+        return this;
+    }
+
+    /**
+     * Returns the per-call request headers.
+     *
+     * @return the headers, or {@code null} when none were set
+     */
+    @Nullable
+    public Map<String, String> headers() {
+        return headers;
+    }
+
+    /**
+     * Query text appended after the encoded query parameters exactly as written, for a parameter
+     * the specification does not declare. It may hold only URL query characters and complete
+     * percent-encodings.
+     *
+     * @param rawQuery the query text to append, or {@code null} (or empty) to append nothing
+     * @return this options instance for chaining
+     * @throws IllegalArgumentException if {@code rawQuery} holds a character that is not allowed
+     *     in a URL query or an incomplete percent-encoding
+     */
+    public {{className}} rawQuery(@Nullable String rawQuery) {
+        if (rawQuery != null && !isRawQuery(rawQuery)) {
+            throw new IllegalArgumentException(
+                    "Invalid raw query: must hold only URL query characters and complete percent-encodings");
+        }
+        this.rawQuery = rawQuery;
+        return this;
+    }
+
+    /**
+     * Returns the per-call raw query.
+     *
+     * @return the raw query, or {@code null} when none was set
+     */
+    @Nullable
+    public String rawQuery() {
+        return rawQuery;
+    }
+
+    /* RFC 3986 query characters: ASCII letters, digits, -._~, !$&'()*+,;=, :@/? and a percent
+     * sign followed by exactly two hex digits. */
+    private static boolean isRawQuery(String value) {
+        int i = 0;
+        while (i < value.length()) {
+            char c = value.charAt(i);
+            if (c == '%') {
+                if (i + 2 >= value.length()
+                        || !isHexDigit(value.charAt(i + 1))
+                        || !isHexDigit(value.charAt(i + 2))) {
+                    return false;
+                }
+                i += 3;
+            } else if ((c >= 'a' && c <= 'z')
+                    || (c >= 'A' && c <= 'Z')
+                    || (c >= '0' && c <= '9')
+                    || "-._~!$&'()*+,;=:@/?".indexOf(c) >= 0) {
+                i++;
+            } else {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean isHexDigit(char c) {
+        return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
+    }
+}

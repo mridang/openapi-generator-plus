@@ -1,0 +1,187 @@
+package io.github.mridang.codegen.generators.kotlin;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import com.samskivert.mustache.Mustache;
+import io.github.mridang.codegen.generators.operation.DecidedParameter;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Objects;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+import org.openapitools.codegen.CodegenOperation;
+
+class KotlinRequestViewsTest {
+
+    private static CodegenOperation operation() {
+        final CodegenOperation op = new CodegenOperation();
+        op.operationId = "find";
+        op.path = "/things";
+        return op;
+    }
+
+    @Test
+    void aPathWithoutParametersIsFixed() {
+        final Map<String, Object> out = KotlinRequestViews.of(operation(), "ThingApi");
+        assertEquals(List.of(Map.of("path", "/things")), out.get("fixedPaths"));
+        assertEquals(List.of(), out.get("templatedPaths"));
+    }
+
+    @Test
+    void anOperationWithoutParametersChecksAndWritesNothing() {
+        final Map<String, Object> out = KotlinRequestViews.of(operation(), "ThingApi");
+        for (final String list : List.of("checks", "paths", "queries", "headers", "cookies", "forms")) {
+            assertEquals(List.of(), out.get(list), list);
+        }
+    }
+
+    @Test
+    void eachQueryDecisionSelectsItsOwnBlock() {
+        assertEquals("deepObject", KotlinRequestViews.queryKind(DecidedParameter.Query.DEEP_OBJECT));
+        assertEquals("content", KotlinRequestViews.queryKind(DecidedParameter.Query.CONTENT));
+        assertEquals("emptyForNull", KotlinRequestViews.queryKind(DecidedParameter.Query.REQUIRED_NULLABLE));
+        assertEquals("styledAllowEmpty", KotlinRequestViews.queryKind(DecidedParameter.Query.STYLED_ALLOW_EMPTY));
+    }
+
+    @Test
+    void theHeadersOfAnEncodedPartAreSeparatedAndEscaped() {
+        assertEquals(
+                List.of(
+                        Map.of("separator", "", "name", "X-A", "value", "a\\\"b"),
+                        Map.of("separator", ", ", "name", "X-B", "value", "c")),
+                KotlinRequestViews.partHeaders(
+                        List.of(Map.of("name", "X-A", "value", "a\"b"), Map.of("name", "X-B", "value", "c"))));
+        assertEquals(List.of(), KotlinRequestViews.partHeaders(null));
+    }
+
+    private static String render(String partial, Map<String, Object> values) throws IOException {
+        final Map<String, Object> context = new HashMap<>();
+        for (final String block : List.of(
+                "guards", "deepObject", "content", "emptyForNull", "styledAllowEmpty", "styled", "joined",
+                "unjoined", "always", "pairs", "validated", "encoded", "plain", "contentTypes", "untyped", "headers",
+                "reservedValue", "rawValue")) {
+            context.put(block, List.of());
+        }
+        context.put("name", "tag");
+        context.put("wire", "tag");
+        context.put("dataType", "String");
+        context.put("style", "form");
+        context.put("explode", "true");
+        context.put("reserved", "false");
+        context.put("read", "options!!.tag");
+        context.put("indent", "        ");
+        context.put("value", "options.tag");
+        context.putAll(values);
+        try (InputStream in = Objects.requireNonNull(KotlinRequestViewsTest.class.getResourceAsStream(
+                "/templates/kotlin/api/" + partial + ".mustache"))) {
+            return Mustache.compiler()
+                    .escapeHTML(false)
+                    .compile(new String(in.readAllBytes(), StandardCharsets.UTF_8))
+                    .execute(context);
+        }
+    }
+
+    @Test
+    void anOptionalQueryParameterIsWrittenBehindItsProbe() throws IOException {
+        assertEquals(
+                String.join("\n",
+                        "        if (options?.tag != null) {",
+                        "            ValueSerializer.putQuery(queryParams, \"tag\", ValueSerializer.serializeStyled(\"tag\", "
+                                + "options!!.tag, \"query\", \"String\", null, \"form\", true), false)",
+                        "        }",
+                        ""),
+                render("query_write", Map.of(
+                        "styled", List.of(true),
+                        "unjoined", List.of(true),
+                        "guards", List.of(Map.of("probe", "options?.tag")))));
+    }
+
+    @Test
+    void aRequiredNullableQueryParameterSendsAnEmptyValueForNull() throws IOException {
+        assertEquals(
+                String.join("\n",
+                        "        val tagValue = options.tag",
+                        "        if (tagValue == null) {",
+                        "            queryParams[\"tag\"] = \"\"",
+                        "        } else {",
+                        "            ValueSerializer.putQuery(queryParams, \"tag\", ValueSerializer.serializeStyled(\"tag\", "
+                                + "tagValue, \"query\", \"String\", null, \"form\", true), false)",
+                        "        }",
+                        ""),
+                render("query_write", Map.of("emptyForNull", List.of(true), "unjoined", List.of(true))));
+    }
+
+    @Test
+    void aQueryParameterThatAllowsEmptyIsStyledFirst() throws IOException {
+        assertEquals(
+                String.join("\n",
+                        "        if (options != null) {",
+                        "            val tagStyled = ValueSerializer.serializeStyled(\"tag\", options.tag, \"query\", "
+                                + "\"String\", \"csv\", \"form\", true)",
+                        "            ValueSerializer.putQuery(queryParams, \"tag\", tagStyled, false)",
+                        "        }",
+                        ""),
+                render("query_write", Map.of(
+                        "styledAllowEmpty", List.of(true),
+                        "joined", List.of(Map.of("collectionFormat", "csv")))));
+    }
+
+    @Test
+    void aRequiredHeaderParameterIsWrittenUnconditionally() throws IOException {
+        assertEquals(
+                "            headerParams[\"tag\"] = ValueSerializer.serializeStyled(\"tag\", options!!.tag, "
+                        + "\"header\", \"String\", null, \"form\", true) as String\n",
+                render("header_write", Map.of("styled", List.of(true))));
+    }
+
+    @Test
+    void aStyledCookieIsAddedAsPairs() throws IOException {
+        assertEquals(
+                String.join("\n",
+                        "        run {",
+                        "            val tagPairs = ValueSerializer.cookiePairs(\"tag\", options!!.tag, true)",
+                        "            if (tagPairs.isNotEmpty()) {",
+                        "                cookieParts.add(tagPairs)",
+                        "            }",
+                        "        }",
+                        ""),
+                render("cookie_write", Map.of("always", List.of(true), "pairs", List.of(true))));
+    }
+
+    @Test
+    void anOptionalFormFieldIsWrittenBehindANullCheck() throws IOException {
+        assertEquals(
+                String.join("\n",
+                        "        if (options?.tag != null) {",
+                        "            formBody[\"tag\"] = options!!.tag",
+                        "        }",
+                        ""),
+                render("form_write", Map.of(
+                        "plain", List.of(true),
+                        "rawValue", List.of(true),
+                        "indent", "            ",
+                        "value", "options!!.tag",
+                        "guards", List.of(Map.of("probe", "options?.tag")))));
+    }
+
+    @Test
+    void anEncodedPartNamesItsContentTypeAndHeaders() throws IOException {
+        assertEquals(
+                String.join("\n",
+                        "        formBody[\"tag\"] =",
+                        "            ValueSerializer.encodedPart(",
+                        "                options.tag,",
+                        "                \"text/csv\",",
+                        "                linkedMapOf(\"X-A\" to \"a\", \"X-B\" to \"b\"),",
+                        "            )",
+                        ""),
+                render("form_write", Map.of(
+                        "encoded", List.of(true),
+                        "contentTypes", List.of("text/csv"),
+                        "headers", KotlinRequestViews.partHeaders(List.of(
+                                Map.of("name", "X-A", "value", "a"), Map.of("name", "X-B", "value", "b"))))));
+    }
+}

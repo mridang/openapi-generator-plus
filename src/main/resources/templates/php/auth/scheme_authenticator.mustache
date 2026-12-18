@@ -1,0 +1,47 @@
+{{>api_info}}
+namespace {{package}};
+{{#imports}}
+
+use {{.}};
+{{/imports}}
+
+/**
+ * Scheme-specific authenticator for the {{schemeName}} security scheme.
+{{#phpScheme.deprecations}}
+ *
+ * Deprecated: the API marks the security scheme '{{schemeName}}' as deprecated.
+{{/phpScheme.deprecations}}
+ */
+final class {{className}} extends {{baseClass}}
+{
+{{#phpScheme.metadata}}
+    /** The OAuth 2.0 authorization server metadata URL (RFC 8414) the API declares for this scheme. */
+    public const string METADATA_URL = {{{literal}}};
+{{#gaps}}
+
+{{/gaps}}
+{{/phpScheme.metadata}}
+{{#phpScheme.environments}}
+    protected const array ENV_VARS = [
+{{#variables}}
+        '{{field}}' => '{{envName}}',
+{{/variables}}
+    ];
+{{#gaps}}
+
+{{/gaps}}
+{{/phpScheme.environments}}
+{{#phpScheme.constructors}}
+    public function __construct(
+        {{#params}}
+        {{#attributes}}#[\SensitiveParameter] {{/attributes}}{{type}} ${{name}}{{#defaults}} = null{{/defaults}}{{separator}}
+        {{/params}}
+    ) {
+        parent::__construct(
+            {{#args}}
+            {{value}}{{separator}}
+            {{/args}}
+        );
+    }
+{{/phpScheme.constructors}}
+}

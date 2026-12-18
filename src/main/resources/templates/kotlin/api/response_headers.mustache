@@ -1,0 +1,154 @@
+
+package {{package}}
+
+import {{invokerPackage}}.ResponseHeaders
+import {{invokerPackage}}.errors.SerializationException
+{{#extraImports}}
+import {{{.}}}
+{{/extraImports}}
+
+/**
+ * The headers the success response of the {{operationId}} operation declares, read in their
+ * declared types. Build one from the headers of an `ApiResult` with [from].
+ */
+class {{className}}(
+{{#headerRows}}
+{{#exampleDocs}}
+    /**
+{{#exampleDescriptions}}
+     * {{{.}}}
+{{/exampleDescriptions}}
+{{#exampleFallbacks}}
+     * The `{{{header.wireName}}}` response header; null when the response does not carry it.
+{{/exampleFallbacks}}
+     * Example: `{{{header.headerExampleDoc}}}`
+     */
+{{/exampleDocs}}
+{{#plainDocs}}
+    /** {{{.}}} */
+{{/plainDocs}}
+{{#plainFallbacks}}
+    /** The `{{{header.wireName}}}` response header; null when the response does not carry it. */
+{{/plainFallbacks}}
+    val {{header.varName}}: {{{header.fieldType}}}? = null,
+{{/headerRows}}
+) {
+    companion object {
+{{#integralPatterns}}
+        private val INTEGER = Regex("[+-]?[0-9]+")
+{{/integralPatterns}}
+{{#fractionalPatterns}}
+        private val DECIMAL = Regex("[+-]?([0-9]+(\\.[0-9]*)?|\\.[0-9]+)([eE][+-]?[0-9]+)?")
+{{/fractionalPatterns}}
+
+        /**
+         * Reads the declared headers from the response headers of a call, matching each name in
+         * any letter case. A header the response does not carry stays null; a `Set-Cookie` row
+         * takes every line, and an array header takes every line split on commas, each item trimmed.
+         *
+         * @param headers the response headers, as `ApiResult.headers` holds them
+         * @return the declared headers in their declared types
+         * @throws SerializationException when a declared header does not parse as its type
+         */
+        fun from(headers: ResponseHeaders): {{className}} =
+            {{className}}(
+{{#headerRows}}
+{{#lineReads}}
+                {{header.varName}} = headers.getAll("{{{header.wireName}}}").takeIf { it.isNotEmpty() },
+{{/lineReads}}
+{{#textListReads}}
+                {{header.varName}} =
+                    headers.getAll("{{{header.wireName}}}").takeIf { it.isNotEmpty() }
+                        ?.flatMap { it.split(',') }
+                        ?.map { it.trim() },
+{{/textListReads}}
+{{#parsedListReads}}
+                {{header.varName}} =
+                    headers.getAll("{{{header.wireName}}}").takeIf { it.isNotEmpty() }
+                        ?.flatMap { it.split(',') }
+                        ?.map { {{{.}}}("{{{header.wireName}}}", it.trim()) },
+{{/parsedListReads}}
+{{#textReads}}
+                {{header.varName}} = header(headers, "{{{header.wireName}}}"),
+{{/textReads}}
+{{#parsedReads}}
+                {{header.varName}} = header(headers, "{{{header.wireName}}}")?.let { {{{.}}}("{{{header.wireName}}}", it) },
+{{/parsedReads}}
+{{/headerRows}}
+            )
+
+{{#scalarReaders}}
+        private fun header(
+            headers: ResponseHeaders,
+            name: String,
+        ): String? = headers[name]
+{{/scalarReaders}}
+{{#parserErrors}}
+
+        private fun invalid(
+            name: String,
+            kind: String,
+            value: String,
+        ): SerializationException = SerializationException("Response header '$name' is not a valid $kind: '$value'")
+{{/parserErrors}}
+{{#integerParsers}}
+
+        private fun parseInteger(
+            name: String,
+            value: String,
+        ): Int = value.takeIf { INTEGER.matches(it) }?.toIntOrNull() ?: throw invalid(name, "integer", value)
+{{/integerParsers}}
+{{#longParsers}}
+
+        private fun parseLong(
+            name: String,
+            value: String,
+        ): Long = value.takeIf { INTEGER.matches(it) }?.toLongOrNull() ?: throw invalid(name, "long", value)
+{{/longParsers}}
+{{#doubleParsers}}
+
+        private fun parseDouble(
+            name: String,
+            value: String,
+        ): Double = value.takeIf { DECIMAL.matches(it) }?.toDoubleOrNull() ?: throw invalid(name, "number", value)
+{{/doubleParsers}}
+{{#floatParsers}}
+
+        private fun parseFloat(
+            name: String,
+            value: String,
+        ): Float = value.takeIf { DECIMAL.matches(it) }?.toFloatOrNull() ?: throw invalid(name, "number", value)
+{{/floatParsers}}
+{{#decimalParsers}}
+
+        private fun parseDecimal(
+            name: String,
+            value: String,
+        ): BigDecimal = value.takeIf { DECIMAL.matches(it) }?.toBigDecimalOrNull() ?: throw invalid(name, "number", value)
+{{/decimalParsers}}
+{{#dateTimeParsers}}
+
+        private fun parseDateTime(
+            name: String,
+            value: String,
+        ): OffsetDateTime =
+            try {
+                OffsetDateTime.parse(value)
+            } catch (e: DateTimeParseException) {
+                throw SerializationException("Response header '$name' is not a valid date-time: '$value'", e)
+            }
+{{/dateTimeParsers}}
+{{#booleanParsers}}
+
+        private fun parseBoolean(
+            name: String,
+            value: String,
+        ): Boolean =
+            when (value) {
+                "true" -> true
+                "false" -> false
+                else -> throw invalid(name, "boolean", value)
+            }
+{{/booleanParsers}}
+    }
+}

@@ -1,0 +1,15 @@
+            timeout: $options{{{vendorExtensions.phpView.optionsArrow}}}timeout,
+            headers: $options{{{vendorExtensions.phpView.optionsArrow}}}headers,
+            maxRetries: $options{{{vendorExtensions.phpView.optionsArrow}}}maxRetries,
+            rawQuery: {{#vendorExtensions.phpView.urlPaged}}$pageUrl !== null ? null : {{/vendorExtensions.phpView.urlPaged}}$options{{{vendorExtensions.phpView.optionsArrow}}}rawQuery,
+            cancellationToken: $options{{{vendorExtensions.phpView.optionsArrow}}}cancellationToken,
+            operationId: '{{{vendorExtensions.phpView.specOperationId}}}',
+            urlTemplate: '{{{vendorExtensions.phpView.pathLiteral}}}',
+            securityRequirements: {{{vendorExtensions.phpSecurityRequirements}}},
+{{#vendorExtensions.phpView.errorMaps}}
+            errorSchemas: [
+{{#vendorExtensions.decidedCall.callErrorSchemaResponses}}
+                '{{{status}}}' => \{{{invokerPackage}}}\Errors\{{{schemaClassName}}}::fromErrorResponse(...),
+{{/vendorExtensions.decidedCall.callErrorSchemaResponses}}
+            ],
+{{/vendorExtensions.phpView.errorMaps}}

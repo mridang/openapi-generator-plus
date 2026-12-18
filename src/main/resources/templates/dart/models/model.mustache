@@ -1,0 +1,746 @@
+{{>api_info}}
+{{#models}}
+{{#dartModels}}
+{{>tuple_model}}
+{{#vendorExtensions.dartModel.classFile}}
+{{#vendorExtensions.importGroups}}{{{separator}}}{{#lines}}{{{.}}}{{/lines}}{{/vendorExtensions.importGroups}}
+
+{{#vendorExtensions.dartModel.enumerations}}
+{{#descriptions}}
+/// {{{.}}}
+{{/descriptions}}
+{{#undescribed}}
+/// {{classname}} is an enumeration of allowed values.
+{{/undescribed}}
+{{>models/enum_body}}
+{{/vendorExtensions.dartModel.enumerations}}
+{{#vendorExtensions.dartModel.objects}}
+{{#descriptions}}
+/// {{classname}} {{{.}}}
+{{/descriptions}}
+{{#undescribed}}
+/// {{classname}} is a model class generated from the OpenAPI schema.
+{{/undescribed}}
+{{#externalLinks}}
+/// See <{{{url}}}> {{{text}}}
+{{/externalLinks}}
+{{#deprecations}}
+@Deprecated('This schema is deprecated.')
+{{/deprecations}}
+{{#nestedEnums}}
+/// Typed enum for {{classname}}.{{declaringField}}.
+{{>models/enum_body}}
+
+{{/nestedEnums}}
+{{#abstractions}}abstract {{/abstractions}}class {{classname}}{{#parents}} extends {{{.}}}{{/parents}} {
+{{#variables}}
+{{#descriptions}}
+  /// {{{.}}}
+{{/descriptions}}
+{{#examples}}
+  /// Example: `{{{.}}}`
+{{/examples}}
+{{#namedExamples}}
+  /// ## {{{summary}}}
+  /// {{{prose}}}
+  /// ```json
+  /// {{{value}}}
+  /// ```
+{{/namedExamples}}
+{{#readOnlyNotes}}
+  ///
+  /// This property is read-only; it is still sent and received like any
+  /// other property.
+{{/readOnlyNotes}}
+{{#writeOnlyNotes}}
+  ///
+  /// This property is write-only; it is still sent and received like any
+  /// other property.
+{{/writeOnlyNotes}}
+{{#deprecations}}
+  @Deprecated('This property is deprecated.')
+{{/deprecations}}
+{{#declarations}}
+  final {{{typeText}}} {{name}};
+{{/declarations}}
+
+{{/variables}}
+{{#extras}}
+  /// Additional properties not defined in the schema. Reading them returns a
+  /// copy, so changing it leaves this model unchanged.
+  Map<String, {{{extraType}}}> get additionalProperties => Map.of(_additionalProperties);
+
+  final Map<String, {{{extraType}}}> _additionalProperties;
+
+{{/extras}}
+{{#fieldConstructors}}
+  const {{classname}}({
+{{#modelFields}}
+{{#constantDefaults}}
+    {{receiver}}.{{name}} = {{{.}}},
+{{/constantDefaults}}
+{{#requiredParameters}}
+    required {{receiver}}.{{name}},
+{{/requiredParameters}}
+{{#optionalParameters}}
+    {{receiver}}.{{name}},
+{{/optionalParameters}}
+{{/modelFields}}
+{{#extras}}
+    Map<String, {{{extraType}}}> additionalProperties = const {},
+{{/extras}}
+  }){{#extras}} : _additionalProperties = additionalProperties{{/extras}};
+{{/fieldConstructors}}
+{{#extraConstructors}}
+{{#extras}}
+  const {{classname}}({
+    Map<String, {{{extraType}}}> additionalProperties = const {},
+  }) : _additionalProperties = additionalProperties;
+{{/extras}}
+{{/extraConstructors}}
+{{#emptyConstructors}}
+  const {{classname}}();
+{{/emptyConstructors}}
+
+{{#dispatchers}}
+  /// Decodes the subtype that the discriminator value names. A payload without the
+  /// discriminator, or with a value no mapping lists, is a [SerializationException].
+  factory {{classname}}.fromJson(Map<String, dynamic> json) {
+    final disc = json['{{discriminatorProperty}}'];
+{{#requiredDiscriminators}}
+    if (disc == null) {
+      throw SerializationException(
+          "Missing discriminator property '{{discriminatorProperty}}' in payload for {{classname}}");
+    }
+{{/requiredDiscriminators}}
+    switch (disc) {
+{{#composed}}
+      case '{{{value}}}':
+        return {{{typeName}}}.fromJson(json);
+{{/composed}}
+      default:
+{{#fallbacks}}
+        /* defaultMapping (D187): a missing or unlisted value is the default variant. */
+        return {{{.}}}.fromJson(json);
+{{/fallbacks}}
+{{#requiredDiscriminators}}
+        throw SerializationException(
+            "Discriminator value '$disc' on '{{discriminatorProperty}}' is not listed in the schema mapping for {{classname}}");
+{{/requiredDiscriminators}}
+    }
+  }
+{{/dispatchers}}
+{{#decoders}}
+  /// Creates a [{{classname}}] from a JSON map.
+  factory {{classname}}.fromJson(Map<String, dynamic> json) {
+{{#extras}}
+    final knownKeys = <String>{
+{{#modelFields}}
+      '{{{wireLiteral}}}',
+{{/modelFields}}
+    };
+    final additionalPropertyEntries = <String, dynamic>{};
+    for (final entry in json.entries) {
+      if (!knownKeys.contains(entry.key)) {
+        additionalPropertyEntries[entry.key] = entry.value;
+      }
+    }
+{{#typedExtras}}
+    /* A typed extra is decoded like an element of a map of the same type, so a
+     * wrong JSON type fails with a SerializationException and a null is
+     * rejected unless the value schema is nullable. */
+    final additionalProperties = deserializeMap(additionalPropertyEntries, {{{shapeCoded.entryDecoder}}});
+{{/typedExtras}}
+{{#untypedExtras}}
+    final additionalProperties = additionalPropertyEntries;
+{{/untypedExtras}}
+{{/extras}}
+{{#closings}}
+    /* Gap AX.1 — OAS 3.1 / JSON Schema 2020-12 unevaluatedProperties:false.
+       Reject any JSON key not declared above. */
+    const _declaredKeys = <String>{
+{{#modelFields}}
+      '{{{wireLiteral}}}',
+{{/modelFields}}
+    };
+    for (final key in json.keys) {
+      if (!_declaredKeys.contains(key)) {
+        throw ArgumentError(
+            "Unknown property '$key' on {{classname}} (unevaluatedProperties:false)");
+      }
+    }
+{{/closings}}
+{{#modelFields}}
+{{#fillsDefault}}
+    /* A required property that carries a default (the synthetic oneOf
+       discriminator value, or a schema default) is filled with that default
+       when its key is ABSENT; an explicit null is left in place and is still
+       rejected by the required guard below. */
+    if (!json.containsKey('{{{wireLiteral}}}')) {
+      json = {...json, '{{{wireLiteral}}}': {{{.}}}};
+    }
+{{/fillsDefault}}
+{{/modelFields}}
+{{#modelFields}}
+{{#presenceChecks}}
+    /* A REQUIRED, nullable field must have its key present on the wire; an
+       explicit null is a legal value and is kept. */
+    if (!json.containsKey('{{{wireLiteral}}}')) {
+      throw SerializationException(
+          "Missing required field '{{{wireLiteral}}}' for {{classname}}");
+    }
+{{/presenceChecks}}
+{{#valueChecks}}
+    /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
+       non-null on the wire. An absent key reads as null in Dart, so this
+       single guard covers both the missing and explicitly-null cases. We
+       raise the SDK's own SerializationException (not an incidental cast/TypeError)
+       so callers see a uniform, catchable wire-shape failure. */
+    if (json['{{{wireLiteral}}}'] == null) {
+      throw SerializationException(
+          "Missing required field '{{{wireLiteral}}}' for {{classname}}");
+    }
+{{/valueChecks}}
+{{/modelFields}}
+    try {
+    return {{classname}}(
+{{#modelFields}}
+{{#requiredReads}}
+      {{name}}: {{{coded.read}}},
+{{/requiredReads}}
+{{#defaultedReads}}
+      /* A schema `default` fills in only when the key is OMITTED; an explicit
+         `null` is a provided value and is kept. */
+      {{name}}: json.containsKey('{{{wireLiteral}}}') ? ({{{coded.readOptional}}}) : {{{.}}},
+{{/defaultedReads}}
+{{#optionalReads}}
+      {{name}}: {{{coded.readOptional}}},
+{{/optionalReads}}
+{{/modelFields}}
+{{#extras}}
+      additionalProperties: additionalProperties,
+{{/extras}}
+    );
+    } on TypeError catch (e) {
+      throw SerializationException('Invalid value for {{classname}}: $e', e);
+    }
+  }
+{{/decoders}}
+
+  /// Converts this [{{classname}}] to a JSON map.
+{{#overrides}}  @override
+{{/overrides}}  Map<String, dynamic> toJson() {
+    final json = <String, dynamic>{};
+{{#modelFields}}
+{{#strictWrites}}
+    json['{{{wireLiteral}}}'] = {{{coded.write}}};
+{{/strictWrites}}
+{{#nullWrites}}
+    if ({{name}} == null) {
+      json['{{{wireLiteral}}}'] = null;
+    }
+{{/nullWrites}}
+{{#looseWrites}}
+    if ({{name}} != null) {
+      json['{{{wireLiteral}}}'] = {{{coded.writeOptional}}};
+    }
+{{/looseWrites}}
+{{/modelFields}}
+{{#extras}}
+    /* A declared property is authoritative: an additionalProperties entry
+     * whose key equals a declared wire name is dropped, so no key is written
+     * twice and the typed value wins. */
+    for (final entry in additionalProperties.entries) {
+      json.putIfAbsent(entry.key, () => {{{extraValue}}});
+    }
+{{/extras}}
+    return json;
+  }
+
+{{#copies}}
+  /// Returns a copy of this [{{classname}}] with the given fields replaced.
+  ///
+  /// The model is immutable: a field that is left out keeps its current value
+  /// and this instance never changes. A nullable field is set to `null` by
+  /// passing `null` explicitly.
+  {{classname}} copyWith({
+{{#modelFields}}
+{{#strictWrites}}
+    {{{typeText}}}? {{name}},
+{{/strictWrites}}
+{{#looseWrites}}
+    Object? {{name}} = copyUnset,
+{{/looseWrites}}
+{{/modelFields}}
+{{#extras}}
+    Map<String, {{{extraType}}}>? additionalProperties,
+{{/extras}}
+  }) {
+    return {{classname}}(
+{{#modelFields}}
+{{#strictWrites}}
+      {{name}}: {{name}} ?? this.{{name}},
+{{/strictWrites}}
+{{#looseWrites}}
+      {{name}}: copyField<{{{bareType}}}>({{name}}, this.{{name}}),
+{{/looseWrites}}
+{{/modelFields}}
+{{#extras}}
+      additionalProperties: additionalProperties ?? this.additionalProperties,
+{{/extras}}
+    );
+  }
+
+{{/copies}}
+  /// Value-equality based on all declared fields{{#extras}} (including the
+  /// additionalProperties map){{/extras}}. List, Map and Uint8List
+  /// fields are compared element-wise via `DeepCollectionEquality` (Dart's
+  /// built-in `==` on those is identity), so two instances decoded from
+  /// identical JSON are equal and usable as Set/Map keys.
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is {{classname}}{{#modelFields}} &&
+        {{#deepComparisons}}const DeepCollectionEquality().equals({{#shadowedFields}}this.{{/shadowedFields}}{{name}}, other.{{name}}){{/deepComparisons}}{{#plainComparisons}}{{#shadowedFields}}this.{{/shadowedFields}}{{name}} == other.{{name}}{{/plainComparisons}}{{/modelFields}}{{#extras}} &&
+        const DeepCollectionEquality().equals(additionalProperties, other.additionalProperties){{/extras}};
+  }
+
+  /// hashCode emits Object.hashAll which accepts an arbitrary-length
+  /// Iterable (Object.hash requires 2+ positional args, so it can't
+  /// represent the 0-var or 1-var cases without special-casing). Collection
+  /// and byte fields are hashed structurally via `DeepCollectionEquality.hash`
+  /// so equal instances hash equally.
+  @override
+  int get hashCode => Object.hashAll([{{#modelFields}}{{#deepComparisons}}const DeepCollectionEquality().hash({{name}}){{/deepComparisons}}{{#plainComparisons}}{{name}}{{/plainComparisons}}{{separator}}{{/modelFields}}{{#extraSeparators}}, {{/extraSeparators}}{{#extras}}const DeepCollectionEquality().hash(additionalProperties){{/extras}}]);
+
+  /// Dumps every field{{#extras}} and the additionalProperties map{{/extras}}; lists, maps
+  /// and byte data render element-wise through Dart's own container output.
+  /// A `format: password` property prints as `***`; the value on the wire is
+  /// unchanged.
+  @override
+  String toString() => '{{classname}}({{#modelFields}}{{name}}: {{#redactions}}***{{/redactions}}{{#printed}}${{{name}}}{{/printed}}{{separator}}{{/modelFields}}{{#extraSeparators}}, {{/extraSeparators}}{{#extras}}additionalProperties: $additionalProperties{{/extras}})';
+}
+{{/vendorExtensions.dartModel.objects}}
+{{#vendorExtensions.dartModel.valueOneOfs}}
+{{#descriptions}}
+/// {{classname}} {{{.}}}
+{{/descriptions}}
+{{#undescribed}}
+/// {{classname}} is a union type (oneOf) of primitive/array variants.
+{{/undescribed}}
+{{#deprecations}}
+@Deprecated('This schema is deprecated.')
+{{/deprecations}}
+class {{classname}} {
+  /// The decoded payload. For a `string`/`byte` variant this is a
+  /// [Uint8List]; for an array variant a [List]; for an object variant the
+  /// generated model instance. Never null once constructed from the wire.
+  final Object? _value;
+
+  /// Wraps an already-decoded value. The value must match one of the
+  /// declared oneOf variants; it is re-encoded verbatim by [toJson].
+  const {{classname}}(Object? actualInstance) : _value = actualInstance;
+
+  /// Returns the resolved variant of the union.
+  Object? get actualInstance => _value;
+
+{{#variants}}
+{{>union_variant}}
+{{/variants}}
+
+  /// Converts this union type back to its JSON wire value.
+  Object? toJson() => _encodeValue(_value);
+
+  /// Creates a [{{classname}}] from a decoded JSON value.
+  ///
+  /// Accepts a base64 [String] for a `byte` variant, a [List] for an array
+  /// variant, or a `Map<String, dynamic>` for an object variant.
+  factory {{classname}}.fromJson(Object? json) {
+{{#variants}}
+    try {
+      return {{classname}}(
+{{#decoded}}
+        {{{.}}},
+{{/decoded}}
+      );
+    } catch (_) {}
+{{/variants}}
+    /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
+       matched the wire shape. Throw a SerializationException rather than
+       returning a silently-empty union that drops the payload. */
+    throw SerializationException('Data does not match any oneOf schemas for {{classname}}');
+  }
+
+  /// Re-encodes a decoded value to its JSON wire form. Byte values are
+  /// base64-encoded; generated models delegate to their own toJson; plain
+  /// JSON primitives/maps pass through unchanged.
+  static Object? _encodeValue(Object? v) {
+    if (v == null) return null;
+    if (v is Uint8List) return base64Encode(v);
+    if (v is List) return v.map(_encodeValue).toList();
+    if (v is Map) return v;
+    try {
+      return (v as dynamic).toJson();
+    } catch (_) {
+      return v;
+    }
+  }
+
+  /// Value-equality on the decoded payload. The wrapped value may be a
+  /// [Uint8List] (byte variant) or a [List] (array variant), whose built-in
+  /// `==` is identity — so two unions decoded from identical wire bytes would
+  /// otherwise compare unequal. `DeepCollectionEquality` compares those
+  /// element-wise (and falls back to `==` for scalar/object variants), so
+  /// equal payloads compare equal and hash equally.
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is {{classname}} &&
+        const DeepCollectionEquality().equals(_value, other._value);
+  }
+
+  @override
+  int get hashCode => const DeepCollectionEquality().hash(_value);
+
+  @override
+  String toString() => '{{classname}}($_value)';
+}
+{{/vendorExtensions.dartModel.valueOneOfs}}
+{{#vendorExtensions.dartModel.oneOfs}}
+{{#descriptions}}
+/// {{classname}} {{{.}}}
+{{/descriptions}}
+{{#undescribed}}
+/// {{classname}} is a union type (oneOf).
+{{/undescribed}}
+{{#deprecations}}
+@Deprecated('This schema is deprecated.')
+{{/deprecations}}
+class {{classname}} {
+  final Object? _value;
+
+  /// Wraps a variant value, so a oneOf body can be built in code and not
+  /// only decoded from JSON.
+  const {{classname}}(Object? actualInstance) : _value = actualInstance;
+
+  /// Returns the resolved variant of the union.
+  Object? get actualInstance => _value;
+
+{{#variants}}
+{{>union_variant}}
+{{/variants}}
+
+  /// Converts this union type to a JSON value. A held value that is not one
+  /// of the variants fails with a [SerializationException] naming the union.
+  Object? toJson() {
+    final v = _value;
+    if (v == null) return null;
+    if (v is Map) return v;
+{{#typeChecks}}
+    if (!({{#variants}}v is {{{typeText}}} || {{/variants}}false)) {
+      throw SerializationException(
+        'Cannot serialize {{classname}}: ${v.runtimeType} is not a variant of {{classname}}',
+      );
+    }
+{{/typeChecks}}
+    try {
+      return (v as dynamic).toJson();
+    } catch (_) {
+      return v;
+    }
+  }
+
+  /// Creates a [{{classname}}] from a JSON value.
+  factory {{classname}}.fromJson(Object? json) {
+{{#triedDecoders}}
+{{#variants}}
+{{#unkeyed}}
+    try {
+      return {{classname}}({{{.}}});
+    } catch (_) {}
+{{/unkeyed}}
+{{/variants}}
+{{/triedDecoders}}
+    if (json is! Map<String, dynamic>) {
+      throw SerializationException('Data does not match any oneOf schemas for {{classname}}');
+    }
+{{#mappedDecoders}}
+    final disc = json['{{discriminatorProperty}}'];
+{{#requiredDiscriminators}}
+    if (disc == null) {
+      throw SerializationException(
+          "Missing discriminator property '{{discriminatorProperty}}' in payload for {{classname}}");
+    }
+{{/requiredDiscriminators}}
+    switch (disc) {
+{{#mappings}}
+      case '{{{value}}}':
+        return {{classname}}({{{decoded}}});
+{{/mappings}}
+{{#fallbacks}}
+      default:
+        /* defaultMapping (D187): a missing or unlisted value is the default variant. */
+        return {{classname}}({{{.}}}.fromJson(json));
+    }
+{{/fallbacks}}
+{{#requiredDiscriminators}}
+      default:
+        /* 4.7 — discriminator value not in the listed mappings.
+           Throw a SerializationException instead of falling through, so
+           callers can distinguish wire-shape failures from generic
+           argument errors. */
+        throw SerializationException(
+            'Unknown discriminator value for {{classname}}: $disc');
+    }
+{{/requiredDiscriminators}}
+{{/mappedDecoders}}
+{{#triedDecoders}}
+{{#variants}}
+{{#keyed}}
+    try {
+      return {{classname}}({{{.}}});
+    } catch (_) {}
+{{/keyed}}
+{{/variants}}
+    /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
+       matched the wire shape. Throw a SerializationException (the same family
+       as the discriminator no-match above) so the caller sees a wire-shape
+       failure instead of a silently-empty union. */
+    throw SerializationException('Data does not match any oneOf schemas for {{classname}}');
+{{/triedDecoders}}
+  }
+
+  /// Value equality on the held variant, element-wise for lists and bytes, so
+  /// two unions decoded from identical JSON are equal and hash equally.
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is {{classname}} &&
+        const DeepCollectionEquality().equals(_value, other._value);
+  }
+
+  @override
+  int get hashCode => const DeepCollectionEquality().hash(_value);
+
+  @override
+  String toString() => '{{classname}}($_value)';
+}
+{{/vendorExtensions.dartModel.oneOfs}}
+{{#vendorExtensions.dartModel.valueAnyOfs}}
+{{#descriptions}}
+/// {{classname}} {{{.}}}
+{{/descriptions}}
+{{#undescribed}}
+/// {{classname}} is a union type (anyOf) of primitive/array variants.
+{{/undescribed}}
+{{#deprecations}}
+@Deprecated('This schema is deprecated.')
+{{/deprecations}}
+class {{classname}} {
+  /// The decoded payload. For a `string`/`byte` variant this is a
+  /// [Uint8List]; for an array variant a [List]; for an object variant the
+  /// generated model instance. Never null once constructed from the wire.
+  final Object? _value;
+
+  /// Wraps an already-decoded value. The value must match one of the
+  /// declared anyOf variants; it is re-encoded verbatim by [toJson].
+  const {{classname}}(Object? actualInstance) : _value = actualInstance;
+
+  /// Returns the resolved variant of the union.
+  Object? get actualInstance => _value;
+
+{{#variants}}
+{{>union_variant}}
+{{/variants}}
+
+  /// Converts this union type back to its JSON wire value.
+  Object? toJson() => _encodeValue(_value);
+
+  /// Creates a [{{classname}}] from a decoded JSON value.
+  ///
+  /// Accepts a base64 [String] for a `byte` variant, a [List] for an array
+  /// variant, or a `Map<String, dynamic>` for an object variant.
+  factory {{classname}}.fromJson(Object? json) {
+{{#variants}}
+    try {
+      return {{classname}}(
+{{#decoded}}
+        {{{.}}},
+{{/decoded}}
+      );
+    } catch (_) {}
+{{/variants}}
+    /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
+       matched the wire shape. Throw a SerializationException rather than
+       returning a silently-empty union that drops the payload. */
+    throw SerializationException('Data does not match any anyOf schemas for {{classname}}');
+  }
+
+  /// Re-encodes a decoded value to its JSON wire form. Byte values are
+  /// base64-encoded; generated models delegate to their own toJson; plain
+  /// JSON primitives/maps pass through unchanged.
+  static Object? _encodeValue(Object? v) {
+    if (v == null) return null;
+    if (v is Uint8List) return base64Encode(v);
+    if (v is List) return v.map(_encodeValue).toList();
+    if (v is Map) return v;
+    try {
+      return (v as dynamic).toJson();
+    } catch (_) {
+      return v;
+    }
+  }
+
+  /// Value-equality on the decoded payload. The wrapped value may be a
+  /// [Uint8List] (byte variant) or a [List] (array variant), whose built-in
+  /// `==` is identity — so two unions decoded from identical wire bytes would
+  /// otherwise compare unequal. `DeepCollectionEquality` compares those
+  /// element-wise (and falls back to `==` for scalar/object variants), so
+  /// equal payloads compare equal and hash equally.
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is {{classname}} &&
+        const DeepCollectionEquality().equals(_value, other._value);
+  }
+
+  @override
+  int get hashCode => const DeepCollectionEquality().hash(_value);
+
+  @override
+  String toString() => '{{classname}}($_value)';
+}
+{{/vendorExtensions.dartModel.valueAnyOfs}}
+{{#vendorExtensions.dartModel.anyOfs}}
+{{#descriptions}}
+/// {{classname}} {{{.}}}
+{{/descriptions}}
+{{#undescribed}}
+/// {{classname}} is a union type (anyOf).
+{{/undescribed}}
+{{#deprecations}}
+@Deprecated('This schema is deprecated.')
+{{/deprecations}}
+class {{classname}} {
+  /* anyOf is NOT exclusive: a wire payload may satisfy several variants at
+     once (e.g. a body carrying both Medication and Surgery fields). Retaining
+     only the first match would silently drop the co-satisfied variants' data
+     and lose it on re-encode. We therefore keep EVERY variant that decodes
+     successfully and merge their field-sets on toJson, so the round-trip is
+     lossless. */
+  final List<Object?> _values;
+
+  const {{classname}}._(this._values);
+
+  /// Wraps every retained variant of this anyOf, in declaration order. Mirrors
+  /// the multi-instance constructors the other SDKs expose (e.g. Java's
+  /// `List<Object>` form) so a co-satisfying value can be built in code, not
+  /// only decoded.
+  const factory {{classname}}.ofValues(List<Object?> values) = {{classname}}._;
+
+  /// Returns the first decoded variant, for single-variant callers. Use
+  /// [matchedInstances] or [valueOf] to reach every retained variant.
+  Object? get actualInstance => _values.isEmpty ? null : _values.first;
+
+{{#variants}}
+{{>union_variant_values}}
+{{/variants}}
+
+  /// Returns every variant that successfully decoded from the wire payload.
+  /// For a co-satisfied anyOf this holds more than one element.
+  List<Object?> get matchedInstances => List.unmodifiable(_values);
+
+  /// Returns the retained variant of type [T], or null if no decoded variant
+  /// is a [T]. Lets callers reach a specific variant in a multi-match union.
+  T? valueOf<T>() {
+    for (final v in _values) {
+      if (v is T) return v;
+    }
+    return null;
+  }
+
+  /// Converts this union type to a JSON value, merging the field-sets of all
+  /// retained variants so co-satisfied data round-trips without loss. A lone
+  /// non-map variant is emitted verbatim.
+  Object? toJson() {
+    if (_values.isEmpty) return null;
+    if (_values.length == 1) {
+      final v = _values.first;
+      if (v == null) return null;
+      if (v is Map) return v;
+      try {
+        return (v as dynamic).toJson();
+      } catch (_) {
+        return v;
+      }
+    }
+    final merged = <String, dynamic>{};
+    for (final v in _values) {
+      if (v == null) continue;
+      Object? encoded;
+      if (v is Map) {
+        encoded = v;
+      } else {
+        try {
+          encoded = (v as dynamic).toJson();
+        } catch (_) {
+          encoded = v;
+        }
+      }
+      if (encoded is Map) {
+        encoded.forEach((key, dynamic val) => merged[key as String] = val);
+      }
+    }
+    return merged;
+  }
+
+  /// Creates a [{{classname}}] from a JSON value, retaining every variant
+  /// that decodes so a payload satisfying several variants keeps all data.
+  factory {{classname}}.fromJson(Object? json) {
+    final decoded = <Object?>[];
+{{#variants}}
+{{#freeForms}}
+    /* A free-form variant has no type to decode into: the payload itself is the value. */
+    decoded.add(json);
+{{/freeForms}}
+{{#merged}}
+    try {
+      decoded.add({{{.}}});
+    } catch (_) {}
+{{/merged}}
+{{#guarded}}
+    if (json is Map<String, dynamic>) {
+      try {
+        decoded.add({{{.}}});
+      } catch (_) {}
+    }
+{{/guarded}}
+{{/variants}}
+    if (decoded.isEmpty) {
+      /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
+         matched the wire shape — surface a SerializationException rather than
+         a silently-empty union. */
+      throw SerializationException('Data does not match any anyOf schemas for {{classname}}');
+    }
+    return {{classname}}._(decoded);
+  }
+
+  /// Value equality on the retained variants, compared in order, so two unions
+  /// decoded from identical JSON are equal and hash equally.
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is {{classname}} &&
+        const DeepCollectionEquality().equals(_values, other._values);
+  }
+
+  @override
+  int get hashCode => const DeepCollectionEquality().hash(_values);
+
+  @override
+  String toString() => '{{classname}}($_values)';
+}
+{{/vendorExtensions.dartModel.anyOfs}}
+{{/vendorExtensions.dartModel.classFile}}
+{{/dartModels}}
+{{/models}}

@@ -1,0 +1,22 @@
+{{>api_info}}
+import Foundation
+
+/// The contract of ``{{clientClassName}}``: every API group typed as its group protocol, plus
+/// ``close()``. Depend on it instead of the class to substitute a hand-written fake client in your
+/// own tests; a fake client built from fake groups opens no connection, and closing it does
+/// nothing. Each group is an associated type so that ``{{clientClassName}}`` keeps its concrete
+/// group classes.
+public protocol {{clientClassName}}Protocol: Sendable {
+{{#apiInfo.apis}}
+    /// The type of the {{operations.classname}} group.
+    associatedtype {{operations.classname}}Type: {{operations.classname}}Protocol
+
+{{/apiInfo.apis}}
+{{#apiInfo.apis}}
+    /// API operations for the {{operations.classname}} group.
+    var {{operations.clientPropertyName}}: {{operations.classname}}Type { get }
+
+{{/apiInfo.apis}}
+    /// Closes the client; a fake client has nothing to release.
+    func close()
+}

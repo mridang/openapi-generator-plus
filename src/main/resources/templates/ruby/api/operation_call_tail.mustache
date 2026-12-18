@@ -1,0 +1,19 @@
+          {{#vendorExtensions.rubyOp.noAuthBlocks}}::{{moduleName}}::Api::BaseApi::NO_AUTH{{/vendorExtensions.rubyOp.noAuthBlocks}}{{#vendorExtensions.rubyOp.defaultAuthBlocks}}nil{{/vendorExtensions.rubyOp.defaultAuthBlocks}}{{#vendorExtensions.rubyOp.schemeAuths}}scheme_authenticator({{#schemes}}'{{{id}}}'{{separator}}{{/schemes}}{{#vendorExtensions.op.scopedCalls}}, scopes: { {{#schemes}}'{{{schemeLiteral}}}' => [{{#scopes}}'{{{literal}}}'{{{separator}}}{{/scopes}}]{{{separator}}}{{/schemes}} }{{/vendorExtensions.op.scopedCalls}}){{/vendorExtensions.rubyOp.schemeAuths}}{{#vendorExtensions.rubyOp.requirementAuths}}requirement_authenticator({{#alternatives}}[{{#schemes}}'{{{id}}}'{{separator}}{{/schemes}}]{{separator}}{{/alternatives}}{{#vendorExtensions.op.scopedCalls}}, scopes: { {{#schemes}}'{{{schemeLiteral}}}' => [{{#scopes}}'{{{literal}}}'{{{separator}}}{{/scopes}}]{{{separator}}}{{/schemes}} }{{/vendorExtensions.op.scopedCalls}}){{/vendorExtensions.rubyOp.requirementAuths}}{{#vendorExtensions.rubyOp.rawBodies}},
+          raw_body: true{{/vendorExtensions.rubyOp.rawBodies}},
+{{#vendorExtensions.rubyOp.typedErrorBlocks}}
+          error_schemas: {
+{{#vendorExtensions.rubyOp.errorSchemas}}
+            '{{{status}}}' => ::{{{moduleName}}}::Errors::{{{schemaClassName}}}{{separator}}
+{{/vendorExtensions.rubyOp.errorSchemas}}
+          },
+{{/vendorExtensions.rubyOp.typedErrorBlocks}}
+          operation_id: '{{classname}}.{{operationId}}',
+          spec_operation_id: '{{{vendorExtensions.rubyOp.specOperationId}}}',
+          url_template: '{{{vendorExtensions.rubyOp.urlTemplate}}}',
+          request_options: options{{#vendorExtensions.rubyOp.streamOnlyBlocks}},
+          item_type: {{#vendorExtensions.rubyOp.itemTypes}}'{{{.}}}'{{/vendorExtensions.rubyOp.itemTypes}}{{#vendorExtensions.rubyOp.untypedItems}}nil{{/vendorExtensions.rubyOp.untypedItems}},
+{{#vendorExtensions.rubyOp.sseBlocks}}
+          terminator: {{#vendorExtensions.rubyOp.terminators}}'{{{.}}}'{{/vendorExtensions.rubyOp.terminators}}{{#vendorExtensions.rubyOp.noTerminators}}nil{{/vendorExtensions.rubyOp.noTerminators}},
+{{/vendorExtensions.rubyOp.sseBlocks}}
+          stream_options: stream_options{{#vendorExtensions.rubyOp.recordSeparatedBlocks}},
+          record_separated: true{{/vendorExtensions.rubyOp.recordSeparatedBlocks}}{{/vendorExtensions.rubyOp.streamOnlyBlocks}}

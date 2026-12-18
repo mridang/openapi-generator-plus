@@ -38,9 +38,8 @@ public class StripParametersRule implements CustomNormalizationRule {
         logger.info("Starting STRIP_PARAMS rule. Will remove: {}", paramsToRemove);
 
         if (openAPI.getPaths() == null || openAPI.getPaths().isEmpty()) {
-            throw new NoPathsException(
-                "Error: Paths object is null or empty, cannot strip parameters."
-            );
+            logger.info("The document has no paths, so there are no parameters to strip.");
+            return;
         }
 
 
@@ -53,7 +52,7 @@ public class StripParametersRule implements CustomNormalizationRule {
                 Iterator<Parameter> iterator = operation.getParameters().iterator();
                 while (iterator.hasNext()) {
                     Parameter parameter = iterator.next();
-                    String paramName = null;
+                    String paramName;
 
                     // New logic to handle both inline and $ref parameters
                     if (parameter.get$ref() != null) {
@@ -75,13 +74,5 @@ public class StripParametersRule implements CustomNormalizationRule {
             }
         }
         logger.info("STRIP_PARAMS rule completed.");
-    }
-
-    public static class NoPathsException extends RuntimeException {
-        private static final long serialVersionUID = 781561L;
-
-        public NoPathsException(String message) {
-            super(message);
-        }
     }
 }

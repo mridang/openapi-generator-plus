@@ -1,0 +1,448 @@
+package io.github.mridang.codegen.generators.java;
+
+import io.github.mridang.codegen.generators.OptionalBlock;
+import io.github.mridang.codegen.generators.model.DecidedModel;
+import io.github.mridang.codegen.generators.model.DocText;
+import io.github.mridang.codegen.generators.model.Shape;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import javax.annotation.Nullable;
+import org.openapitools.codegen.CodegenModel;
+import org.openapitools.codegen.CodegenProperty;
+
+/**
+ * The lists the logicless Java model template loops over, read as {@code
+ * vendorExtensions.javaModel}. Every answer is worked out when it is asked for, after the model
+ * has been decided.
+ */
+public final class JavaModelView {
+
+    private final CodegenModel model;
+    private final DocText docText;
+
+    JavaModelView(CodegenModel model, DocText docText) {
+        this.model = model;
+        this.docText = docText;
+    }
+
+    private DecidedModel decided() {
+        return (DecidedModel) Objects.requireNonNull(model.vendorExtensions.get("decided"));
+    }
+
+    private static List<Boolean> when(boolean printed) {
+        return OptionalBlock.when(printed);
+    }
+
+    private static List<String> text(@Nullable String value) {
+        return value == null || value.isEmpty() ? List.of() : List.of(value);
+    }
+
+    private String prose(String value) {
+        return docText.comment(DocText.Unescape.DOUBLE_QUOTED.apply(value));
+    }
+
+    private List<String> descriptions() {
+        final String description = model.description;
+        return description == null || description.isEmpty() ? List.of() : List.of(prose(description));
+    }
+
+    private boolean isEnumeration() {
+        return decided().enumeration();
+    }
+
+    private boolean isPositional() {
+        return !isEnumeration() && decided().positional();
+    }
+
+    private boolean plain() {
+        return !isEnumeration() && !isPositional();
+    }
+
+    /** One item when the file declares imports. */
+    public List<Boolean> importBlocks() {
+        return when(Boolean.TRUE.equals(model.vendorExtensions.get("hasImportLines")));
+    }
+
+    /** One item when the model is an enum. */
+    public List<Boolean> enumeration() {
+        return when(isEnumeration());
+    }
+
+    /** One item when the model is a tuple written as a record. */
+    public List<Boolean> tuple() {
+        return when(isPositional());
+    }
+
+    /** One item when the model is a oneOf union. */
+    public List<Boolean> exclusiveUnion() {
+        return when(plain() && decided().exclusiveUnion());
+    }
+
+    /** One item when the model is an anyOf union. */
+    public List<Boolean> inclusiveUnion() {
+        return when(plain() && decided().inclusiveUnion());
+    }
+
+    /** One item when the model is an object. */
+    public List<Boolean> object() {
+        return when(plain() && decided().object());
+    }
+
+    /** The description of an enum that has one. */
+    public List<String> description() {
+        return descriptions();
+    }
+
+    /** One item when the model has no description. */
+    public List<Boolean> undescribed() {
+        return when(descriptions().isEmpty());
+    }
+
+    /** The members of a top-level enum. */
+    public List<Map<String, Object>> members() {
+        return memberRows(decided().members(), docText);
+    }
+
+    static List<Map<String, Object>> memberRows(List<DecidedModel.Member> members, DocText docText) {
+        final List<Map<String, Object>> out = new ArrayList<>();
+        for (int i = 0; i < members.size(); i++) {
+            final DecidedModel.Member member = members.get(i);
+            final Map<String, Object> row = new HashMap<>();
+            final String doc = member.doc();
+            row.put("docs", doc == null || doc.isEmpty()
+                    ? List.of()
+                    : List.of(docText.comment(docText.singleLine(DocText.Unescape.DOUBLE_QUOTED.apply(doc)))));
+            row.put("undocumented", when(doc == null || doc.isEmpty()));
+            row.put("literal", member.literal());
+            row.put("name", member.name());
+            row.put("end", i == members.size() - 1 ? ";" : ",");
+            out.add(row);
+        }
+        return out;
+    }
+
+    /** One item when the raw value of the enum is compared with {@code ==}. */
+    public List<Boolean> primitiveComparison() {
+        return when(decided().rawPrimitive());
+    }
+
+    /** One item when the raw value of the enum is compared with {@code equals}. */
+    public List<Boolean> objectComparison() {
+        return when(!decided().rawPrimitive());
+    }
+
+    /** The enums declared inside the class. */
+    public List<Map<String, Object>> nestedEnums() {
+        final List<Map<String, Object>> out = new ArrayList<>();
+        for (final DecidedModel nested : decided().nestedEnums()) {
+            final Map<String, Object> row = new HashMap<>();
+            row.put("declaringField", nested.declaringField());
+            row.put("typeName", nested.typeName());
+            row.put("rawType", nested.rawType());
+            row.put("members", memberRows(nested.members(), docText));
+            row.put("primitiveComparison", when(nested.rawPrimitive()));
+            row.put("objectComparison", when(!nested.rawPrimitive()));
+            out.add(row);
+        }
+        return out;
+    }
+
+    private List<Map<String, Object>> links() {
+        if (model.externalDocumentation == null) {
+            return List.of();
+        }
+        final Map<String, Object> link = new HashMap<>();
+        link.put("url", model.externalDocumentation.getUrl());
+        link.put("text", model.vendorExtensions.get("externalDocText"));
+        return List.of(link);
+    }
+
+    private boolean deprecated() {
+        return decided().notedDeprecated();
+    }
+
+    /** The doc comment of a deprecated class: its description and its links. */
+    public List<Map<String, Object>> deprecatedDoc() {
+        if (!deprecated()) {
+            return List.of();
+        }
+        return List.of(Map.of("descriptions", descriptions(), "links", links()));
+    }
+
+    /** The doc comment of a described class with a link to more documentation. */
+    public List<Map<String, Object>> describedLinkedDoc() {
+        if (deprecated() || descriptions().isEmpty() || links().isEmpty()) {
+            return List.of();
+        }
+        final Map<String, Object> doc = new HashMap<>(links().get(0));
+        doc.put("commentText", descriptions().get(0));
+        return List.of(doc);
+    }
+
+    /** The one-line doc comment of a described class. */
+    public List<String> describedDoc() {
+        return deprecated() || !links().isEmpty() ? List.of() : descriptions();
+    }
+
+    /** The doc comment of a class that has a link and no description. */
+    public List<Map<String, Object>> linkedDoc() {
+        return deprecated() || !descriptions().isEmpty() ? List.of() : links();
+    }
+
+    /** One item when the doc comment is only the name of the class. */
+    public List<Boolean> nameDoc() {
+        return when(!deprecated() && descriptions().isEmpty() && links().isEmpty());
+    }
+
+    private List<CodegenProperty> vars() {
+        return model.vars;
+    }
+
+    /** One item per element of a tuple. */
+    public List<Map<String, Object>> elements() {
+        final List<Map<String, Object>> out = new ArrayList<>();
+        for (int i = 0; i < vars().size(); i++) {
+            final CodegenProperty property = vars().get(i);
+            final DecidedModel.Field field = field(property);
+            final Map<String, Object> row = new HashMap<>();
+            row.put("name", property.name);
+            row.put("index", field.index());
+            row.put("bareType", field.bareType());
+            row.put("end", i == vars().size() - 1 ? "" : ",");
+            out.add(row);
+        }
+        return out;
+    }
+
+    private static DecidedModel.Field field(CodegenProperty property) {
+        return (DecidedModel.Field) Objects.requireNonNull(property.vendorExtensions.get("decided"));
+    }
+
+    /** The number of elements of a tuple. */
+    public String arity() {
+        return String.valueOf(decided().arity());
+    }
+
+    /** One item when the variants of the union extend it. */
+    public List<Boolean> baseUnion() {
+        return when(decided().variantsExtendIt());
+    }
+
+    /** One item when the union wraps its variants. */
+    public List<Boolean> wrappingUnion() {
+        return when(!decided().variantsExtendIt());
+    }
+
+    /** The property that carries the discriminator. */
+    @Nullable
+    public String typeProperty() {
+        return decided().discriminator();
+    }
+
+    /** The type read when the discriminator is unknown, when there is one. */
+    public List<String> discriminatorDefaults() {
+        return text(decided().discriminatorDefault());
+    }
+
+    /** The discriminator values and the type each one selects. */
+    public List<Map<String, Object>> mappings() {
+        final List<Map<String, Object>> out = new ArrayList<>();
+        for (final DecidedModel.Mapping mapping : decided().discriminatorMapping()) {
+            out.add(Map.of("typeName", mapping.typeName(), "value", mapping.value(),
+                    "end", mapping.last() ? "" : ","));
+        }
+        return out;
+    }
+
+    /** The variants of a union. */
+    public List<Map<String, Object>> variants() {
+        final List<Map<String, Object>> out = new ArrayList<>();
+        for (final DecidedModel.Variant variant : decided().variants()) {
+            final Map<String, Object> row = new HashMap<>();
+            row.put("lead", out.isEmpty() ? "" : ",\n    ");
+            row.put("typeText", variant.typeText());
+            row.put("name", variant.name());
+            row.put("tests", when(variant.testable()));
+            row.put("anyValues", when(variant.anyType()));
+            row.put("typedValues", when(!variant.anyType()));
+            out.add(row);
+        }
+        return out;
+    }
+
+    /** One item when the class is the base the models of a composition extend. */
+    public List<Boolean> discriminatedBase() {
+        return when(decided().discriminatedBase());
+    }
+
+    /** One item when the class holds its own properties. */
+    public List<Boolean> concrete() {
+        return when(!decided().discriminatedBase());
+    }
+
+    /** The class this one extends, when there is one. */
+    public List<String> parents() {
+        return text(decided().parent());
+    }
+
+    /** One item when the parent has no discriminator of its own to declare here. */
+    public List<Boolean> plainSubtype() {
+        return when(!parents().isEmpty() && parentDiscriminators().isEmpty());
+    }
+
+    /** The discriminator of the parent, when it has one. */
+    public List<String> parentDiscriminators() {
+        return text(decided().parentDiscriminator());
+    }
+
+    /** Every property of the class, with the lists that choose how it is written. */
+    public List<Map<String, Object>> properties() {
+        final List<Map<String, Object>> out = new ArrayList<>();
+        for (int i = 0; i < vars().size(); i++) {
+            out.add(propertyRow(vars().get(i), i == 0));
+        }
+        return out;
+    }
+
+    Map<String, Object> propertyRow(CodegenProperty property, boolean first) {
+        final DecidedModel.Field field = field(property);
+        final Map<String, Object> row = new HashMap<>();
+        row.put("name", property.name);
+        row.put("lead", first ? "" : ", ");
+        row.put("andLead", first ? "" : "\n        && ");
+        row.put("wireLiteral", field.wireLiteral());
+        row.put("bareType", field.bareType());
+        row.put("fieldText", field.fieldText());
+        row.put("coded", field.coded());
+        row.put("equality", field.equality());
+        row.put("annotationLines", field.annotationLines());
+        final Map<String, String> annotations = field.annotations();
+        row.put("wireNameAnnotation", annotations.get("wireName"));
+        row.put("nullables", text(annotations.get("nullable")));
+        row.put("nullWriters", text(annotations.get("writesNull")));
+        row.put("deserializers", text(annotations.get("deserializer")));
+        row.put("itemDeserializers", text(annotations.get("itemDeserializer")));
+        row.put("defaults", text(field.defaultText()));
+        row.put("own", when(!field.inherited()));
+        final String description = property.description;
+        final boolean described = description != null && !description.isEmpty();
+        row.put("descriptions", described ? List.of(prose(description)) : List.of());
+        row.put("undescribed", when(!described));
+        final String example = property.example;
+        row.put("examples", example == null || example.isEmpty() ? List.of() : List.of(docText.comment(example)));
+        final Object plural = property.vendorExtensions.get("pluralExamples");
+        row.put("namedExamples", plural instanceof Collection ? plural : List.of());
+        row.put("readOnlyNotes", when(field.notedReadOnly()));
+        row.put("writeOnlyNotes", when(field.notedWriteOnly()));
+        row.put("deprecations", when(field.notedDeprecated()));
+        final boolean present = field.required() && !field.nullable();
+        row.put("requiredValues", when(present));
+        row.put("nullableValues", when(!present));
+        final boolean bytes = field.equality().content();
+        row.put("arrayText", when(bytes));
+        row.put("structuralText", when(!bytes && field.container()));
+        row.put("redactedText", when(!bytes && !field.container() && field.redacted()));
+        row.put("directText", when(!bytes && !field.container() && !field.redacted()));
+        row.put("textLead", first ? "" : ", ");
+        return row;
+    }
+
+    /** The value type of the undeclared properties, when the class keeps them. */
+    public List<String> extras() {
+        return text(decided().additionalValueType());
+    }
+
+    /** The wire names of the declared properties, inherited ones included. */
+    public List<Map<String, Object>> declaredNames() {
+        final List<Map<String, Object>> out = new ArrayList<>();
+        for (final DecidedModel.Field field : decided().fields()) {
+            out.add(Map.of("wireLiteral", field.wireLiteral(), "lead", out.isEmpty() ? "" : ", "));
+        }
+        return out;
+    }
+
+    /** One item when a property has to be given to construct the class. */
+    public List<Boolean> requiredConstructor() {
+        return when(!decided().notedRequired().isEmpty());
+    }
+
+    /** One item when the class is constructed with no arguments. */
+    public List<Boolean> emptyConstructor() {
+        return when(decided().notedRequired().isEmpty());
+    }
+
+    /** The properties the constructor takes, in order. */
+    public List<Map<String, Object>> constructorArguments() {
+        final List<Map<String, Object>> out = new ArrayList<>();
+        for (final DecidedModel.Field field : decided().notedRequired()) {
+            final Map<String, Object> row = new HashMap<>();
+            row.put("name", field.name());
+            row.put("bareType", field.bareType());
+            row.put("lead", out.isEmpty() ? "" : ", ");
+            row.put("nullables", text(field.annotations().get("nullable")));
+            out.add(row);
+        }
+        return out;
+    }
+
+    /** What the class passes to the constructor of its base. */
+    public List<Map<String, Object>> superArguments() {
+        final List<Map<String, Object>> out = new ArrayList<>();
+        for (final DecidedModel.Field field : decided().inheritedFields()) {
+            out.add(Map.of("value", String.valueOf(field.fieldText().get("superArgument")),
+                    "lead", out.isEmpty() ? "" : ", "));
+        }
+        return out;
+    }
+
+    private @Nullable Shape extraShape() {
+        return decided().additionalShape();
+    }
+
+    /** One item when an undeclared property may not be null. */
+    public List<Boolean> strictExtras() {
+        final Shape shape = extraShape();
+        return when(shape != null && !shape.nullable());
+    }
+
+    /** One item when an undeclared property may be null. */
+    public List<Boolean> nullableExtras() {
+        final Shape shape = extraShape();
+        return when(shape != null && shape.nullable());
+    }
+
+    /** One item when the undeclared properties are read as strings. */
+    public List<Boolean> textExtras() {
+        final Shape shape = extraShape();
+        return when(shape != null && shape.plainText());
+    }
+
+    /** One item when the undeclared properties are read by their declared type. */
+    public List<Boolean> typedExtras() {
+        return when(textExtras().isEmpty());
+    }
+
+    /** One item when the class refuses a property its schema does not declare. */
+    public List<Boolean> closed() {
+        return when(decided().closed());
+    }
+
+    /** What names the other object in equals, when anything of it is compared. */
+    public String otherBinding() {
+        return vars().isEmpty() && extras().isEmpty() ? "" : " other";
+    }
+
+    /** One item when the class has no properties to compare. */
+    public List<Boolean> propertyless() {
+        return when(vars().isEmpty());
+    }
+
+    /** What separates the undeclared properties from the properties before them. */
+    public String extrasLead() {
+        return vars().isEmpty() ? "" : ", ";
+    }
+}

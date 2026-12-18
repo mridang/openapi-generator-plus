@@ -1,0 +1,110 @@
+package io.github.mridang.codegen.generators.go;
+
+import static io.github.mridang.codegen.generators.go.GoOperationView.set;
+
+import io.github.mridang.codegen.generators.OptionalBlock;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.UnaryOperator;
+
+/**
+ * What the template of the per-scheme authenticator tests prints, as prepared lists. The template
+ * reads it as {@code goSchemeTests} and only loops.
+ *
+ * <p>Each behaviour id names one test, so the first scheme of a kind owns a test of its own and the
+ * others run as subtests of the single test that carries the id. Which block a scheme is printed in
+ * is decided here, once, as a list of one item or none on the scheme's row.
+ */
+public final class GoSchemeTestsView {
+
+    private final Map<String, Object> data;
+    private final UnaryOperator<String> quote;
+
+    GoSchemeTestsView(Map<String, Object> data, UnaryOperator<String> quote) {
+        this.data = data;
+        this.quote = quote;
+    }
+
+    /** One item when some scheme is HTTP Basic. */
+    public List<Boolean> basic() {
+        return OptionalBlock.when(set(data.get("hasSchemeBasic")));
+    }
+
+    /** One item when some scheme is a Bearer scheme. */
+    public List<Boolean> bearer() {
+        return OptionalBlock.when(set(data.get("hasSchemeBearer")));
+    }
+
+    /** One item when some scheme carries an API key. */
+    public List<Boolean> apiKey() {
+        return OptionalBlock.when(set(data.get("hasSchemeApiKey")));
+    }
+
+    /** One item when some scheme is OAuth2 or OpenID Connect. */
+    public List<Boolean> oauth() {
+        return OptionalBlock.when(set(data.get("hasSchemeOAuth")));
+    }
+
+    /** One row per scheme under test, with the blocks it is printed in. */
+    public List<Map<String, Object>> schemes() {
+        final List<Map<String, Object>> rows = new ArrayList<>();
+        final Object declared = data.get("schemeAuthTests");
+        for (final Object item : declared instanceof List ? (List<?>) declared : List.of()) {
+            rows.add(row((Map<?, ?>) item));
+        }
+        return rows;
+    }
+
+    /** The schemes as one group, for a test that holds a subtest per scheme; none without schemes. */
+    public List<Map<String, Object>> groups() {
+        final List<Map<String, Object>> schemes = schemes();
+        return schemes.isEmpty() ? List.of() : List.of(Map.of("schemes", schemes));
+    }
+
+    private Map<String, Object> row(Map<?, ?> scheme) {
+        final Map<String, Object> row = new HashMap<>();
+        scheme.forEach((key, value) -> row.put(String.valueOf(key), value));
+        final boolean firstBasic = set(scheme.get("firstBasic"));
+        final boolean firstBearer = set(scheme.get("firstBearer"));
+        final boolean firstApiKey = set(scheme.get("firstApiKey"));
+        final boolean firstEnvScheme = set(scheme.get("firstEnvScheme"));
+        final boolean bearer = set(scheme.get("isBearer"));
+        final boolean apiKey = set(scheme.get("isApiKey"));
+        final Object failsId = scheme.get("failsId");
+        final Object failsNamingId = scheme.get("failsNamingId");
+        row.put("basics", OptionalBlock.when(set(scheme.get("isBasic"))));
+        row.put("bearers", OptionalBlock.when(bearer));
+        row.put("apiKeys", OptionalBlock.when(apiKey));
+        row.put("oauths", OptionalBlock.when(set(scheme.get("isOAuth"))));
+        row.put("firstBasics", OptionalBlock.when(firstBasic));
+        row.put("firstBearers", OptionalBlock.when(firstBearer));
+        row.put("firstApiKeys", OptionalBlock.when(firstApiKey));
+        row.put("firstEnvSchemes", OptionalBlock.when(firstEnvScheme));
+        row.put("laterBearers", OptionalBlock.when(bearer && !firstBearer));
+        row.put("laterApiKeys", OptionalBlock.when(apiKey && !firstApiKey));
+        row.put("notFirstBearers", OptionalBlock.when(!firstBearer));
+        row.put("notFirstEnvSchemes", OptionalBlock.when(!firstEnvScheme));
+        row.put("neitherFirstBasicNorFirstEnv", OptionalBlock.when(!firstBasic && !firstEnvScheme));
+        row.put("notFirstOfItsKind", OptionalBlock.when(!firstBasic && !firstBearer && !firstApiKey));
+        row.put("unnamedFailures", OptionalBlock.when(!firstBasic && !firstBearer && !set(failsNamingId)));
+        row.put("unidentifiedFailures", OptionalBlock.when(!set(failsId)));
+        row.put("failsIds", failsId != null && set(failsId) ? List.of(failsId) : List.of());
+        row.put("failsNamingIds", failsNamingId != null && set(failsNamingId) ? List.of(failsNamingId) : List.of());
+        row.put("metadataUrls", OptionalBlock.of(set(scheme.get("metadataUrlTest"))
+                ? quote.apply(String.valueOf(scheme.get("oauth2MetadataUrl"))) : null));
+        final List<Map<String, Object>> variables = new ArrayList<>();
+        final Object envVars = scheme.get("envVars");
+        final List<?> declared = envVars instanceof List ? (List<?>) envVars : List.of();
+        for (int i = 0; i < declared.size(); i++) {
+            final Map<?, ?> variable = (Map<?, ?>) declared.get(i);
+            variables.add(Map.of("envName", Objects.toString(variable.get("envName"), ""),
+                    "field", Objects.toString(variable.get("field"), ""),
+                    "separator", i + 1 < declared.size() ? ", " : ""));
+        }
+        row.put("variables", variables);
+        return row;
+    }
+}

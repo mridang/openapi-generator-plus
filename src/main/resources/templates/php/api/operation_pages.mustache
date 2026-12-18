@@ -1,0 +1,104 @@
+    /**
+{{>api/operation_pages_doc}}
+     */
+    public function {{vendorExtensions.op.pagesMethodName}}({{{vendorExtensions.phpView.pagedParameters}}}): Paginator
+    {
+{{#vendorExtensions.phpView.pageOptionsDefaults}}
+        $pageOptions = $options ?? new {{{.}}}();
+{{/vendorExtensions.phpView.pageOptionsDefaults}}
+{{#vendorExtensions.phpView.pageOptionsPassed}}
+        $pageOptions = $options;
+{{/vendorExtensions.phpView.pageOptionsPassed}}
+{{#vendorExtensions.phpView.pagedToken}}
+
+        /** @var Paginator<{{{vendorExtensions.op.pagination.phpItemType}}}, {{{vendorExtensions.op.pagination.phpCursorType}}}> $pages */
+        $pages = Paginator::ofCursor(
+            $pageOptions->{{vendorExtensions.op.pagination.requestParamName}},
+            fn (?{{{vendorExtensions.op.pagination.phpCursorParamType}}} $pageCursor): ApiResult => $this->{{operationId}}WithHttpInfo({{{vendorExtensions.phpView.forwardCursor}}}),
+            static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): iterable => $page->{{vendorExtensions.op.pagination.itemsPropertyName}} ?? [],
+            static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): ?{{{vendorExtensions.op.pagination.phpCursorParamType}}} => $page->{{vendorExtensions.op.pagination.responsePropertyName}},
+            '{{{vendorExtensions.phpView.pathLiteral}}}'
+        );
+
+        return $pages;
+{{/vendorExtensions.phpView.pagedToken}}
+{{#vendorExtensions.phpView.pagedId}}
+
+        /** @var Paginator<{{{vendorExtensions.op.pagination.phpItemType}}}, {{{vendorExtensions.op.pagination.phpCursorType}}}> $pages */
+        $pages = Paginator::ofCursor(
+            $pageOptions->{{vendorExtensions.op.pagination.requestParamName}},
+            fn (?{{{vendorExtensions.op.pagination.phpCursorParamType}}} $pageCursor): ApiResult => $this->{{operationId}}WithHttpInfo({{{vendorExtensions.phpView.forwardCursor}}}),
+            static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): iterable => $page->{{vendorExtensions.op.pagination.itemsPropertyName}} ?? [],
+            static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): ?{{{vendorExtensions.op.pagination.phpCursorParamType}}} => $page->{{vendorExtensions.op.pagination.hasMorePropertyName}} === false ? null : $page->{{vendorExtensions.op.pagination.responsePropertyName}},
+            '{{{vendorExtensions.phpView.pathLiteral}}}'
+        );
+
+        return $pages;
+{{/vendorExtensions.phpView.pagedId}}
+{{#vendorExtensions.phpView.pagedOffset}}
+
+        /** @var Paginator<{{{vendorExtensions.op.pagination.phpItemType}}}, {{{vendorExtensions.op.pagination.phpCursorType}}}> $pages */
+        $pages = Paginator::ofOffset(
+            $pageOptions->{{vendorExtensions.op.pagination.requestParamName}},
+            fn (?{{{vendorExtensions.op.pagination.phpCursorParamType}}} $pageOffset): ApiResult => $this->{{operationId}}WithHttpInfo({{{vendorExtensions.phpView.forwardOffset}}}),
+            static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): iterable => $page->{{vendorExtensions.op.pagination.itemsPropertyName}} ?? [],
+{{#vendorExtensions.phpView.hasMore}}
+            static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): ?bool => $page->{{vendorExtensions.op.pagination.hasMorePropertyName}},
+{{/vendorExtensions.phpView.hasMore}}
+{{#vendorExtensions.phpView.noHasMore}}
+            null,
+{{/vendorExtensions.phpView.noHasMore}}
+            '{{{vendorExtensions.phpView.pathLiteral}}}'
+        );
+
+        return $pages;
+{{/vendorExtensions.phpView.pagedOffset}}
+{{#vendorExtensions.phpView.pagedPage}}
+
+        /** @var Paginator<{{{vendorExtensions.op.pagination.phpItemType}}}, {{{vendorExtensions.op.pagination.phpCursorType}}}> $pages */
+        $pages = Paginator::ofPage(
+            $pageOptions->{{vendorExtensions.op.pagination.requestParamName}},
+            fn (?{{{vendorExtensions.op.pagination.phpCursorParamType}}} $pageNumber): ApiResult => $this->{{operationId}}WithHttpInfo({{{vendorExtensions.phpView.forwardNumber}}}),
+            static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): iterable => $page->{{vendorExtensions.op.pagination.itemsPropertyName}} ?? [],
+{{#vendorExtensions.phpView.hasMore}}
+            static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): ?bool => $page->{{vendorExtensions.op.pagination.hasMorePropertyName}},
+{{/vendorExtensions.phpView.hasMore}}
+{{#vendorExtensions.phpView.noHasMore}}
+            null,
+{{/vendorExtensions.phpView.noHasMore}}
+            '{{{vendorExtensions.phpView.pathLiteral}}}'
+        );
+
+        return $pages;
+{{/vendorExtensions.phpView.pagedPage}}
+{{#vendorExtensions.phpView.pagedLink}}
+
+        /** @var Paginator<{{{vendorExtensions.op.pagination.phpItemType}}}, {{{vendorExtensions.op.pagination.phpCursorType}}}> $pages */
+        $pages = Paginator::ofLink(
+            $this->config->baseUrl,
+            fn (?string $pageUrl): ApiResult => $this->{{operationId}}Page({{{vendorExtensions.phpView.leadingUrlArguments}}}$pageUrl),
+{{#vendorExtensions.phpView.itemsFromBody}}
+            static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): iterable => $page,
+{{/vendorExtensions.phpView.itemsFromBody}}
+{{#vendorExtensions.phpView.itemsFromProperty}}
+            static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): iterable => $page->{{vendorExtensions.op.pagination.itemsPropertyName}} ?? [],
+{{/vendorExtensions.phpView.itemsFromProperty}}
+            '{{{vendorExtensions.phpView.pathLiteral}}}'
+        );
+
+        return $pages;
+{{/vendorExtensions.phpView.pagedLink}}
+{{#vendorExtensions.phpView.pagedBody}}
+
+        /** @var Paginator<{{{vendorExtensions.op.pagination.phpItemType}}}, {{{vendorExtensions.op.pagination.phpCursorType}}}> $pages */
+        $pages = Paginator::ofNextUrl(
+            $this->config->baseUrl,
+            fn (?string $pageUrl): ApiResult => $this->{{operationId}}Page({{{vendorExtensions.phpView.leadingUrlArguments}}}$pageUrl),
+            static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): iterable => $page->{{vendorExtensions.op.pagination.itemsPropertyName}} ?? [],
+            static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): ?string => $page->{{vendorExtensions.op.pagination.nextUrlPropertyName}},
+            '{{{vendorExtensions.phpView.pathLiteral}}}'
+        );
+
+        return $pages;
+{{/vendorExtensions.phpView.pagedBody}}
+    }

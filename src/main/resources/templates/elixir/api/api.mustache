@@ -1,0 +1,844 @@
+{{>api_info}}
+
+{{#elixirGroups}}
+{{#serverTypeDefs}}
+defmodule {{moduleName}}.Api.{{serverTypeName}} do
+  @moduledoc "Server type for the {{operationId}} operation."
+
+  @callback url(term()) :: String.t()
+end
+
+{{#variants}}
+{{#serverVariables}}{{#elixirEnums}}
+defmodule {{moduleName}}.Api.{{serverTypeName}}.{{enumTypeName}} do
+  @moduledoc "Valid values for {{name}} in {{serverTypeName}}."
+{{#enumValues}}
+  def {{nameLowercase}}, do: {{{literal}}}
+{{/enumValues}}
+end
+{{/elixirEnums}}{{/serverVariables}}
+
+defmodule {{moduleName}}.Api.{{serverTypeName}}.{{variantName}} do
+  {{#elixirDescriptions}}
+  @moduledoc {{{.}}}
+  {{/elixirDescriptions}}
+  {{#elixirDefaultDescriptions}}
+  @moduledoc "{{variantName}} server variant."
+  {{/elixirDefaultDescriptions}}
+
+  @behaviour {{moduleName}}.Api.{{serverTypeName}}
+
+  {{#elixirStructs}}
+  defstruct [{{#serverVariables}}:{{snakeName}}{{elixirSpacedSep}}{{/serverVariables}}]
+
+  @type t :: %__MODULE__{
+  {{#serverVariables}}
+          {{snakeName}}: String.t(){{elixirSep}}
+  {{/serverVariables}}
+        }
+
+  {{/elixirStructs}}
+  @impl true
+  def url({{#elixirStructs}}%__MODULE__{} = server{{/elixirStructs}}{{#elixirPlain}}_server{{/elixirPlain}}) do
+  {{#elixirStructs}}
+  {{#serverVariables}}
+  {{#elixirEnums}}
+    # Like the global ServerConfiguration, refuse a value outside the variable's
+    # enum: it would otherwise be spliced into the request host unchecked.
+    allowed_{{snakeName}} = [{{#enumValues}}{{{literal}}}{{elixirSpacedSep}}{{/enumValues}}]
+
+    if server.{{snakeName}} not in allowed_{{snakeName}} do
+      raise ArgumentError,
+            "Invalid value '#{server.{{snakeName}}}' for server variable '{{name}}'. Allowed values: [#{Enum.join(allowed_{{snakeName}}, ", ")}]"
+    end
+
+  {{/elixirEnums}}
+  {{/serverVariables}}
+    values = %{
+  {{#serverVariables}}
+      "{{name}}" => to_string(server.{{snakeName}}){{elixirSep}}
+  {{/serverVariables}}
+    }
+
+    # One pass over the template: a placeholder that a substituted value
+    # introduces is never expanded again.
+    Regex.replace(~r/\{([^{}]+)\}/, "{{url}}", fn placeholder, name ->
+      Map.get(values, name, placeholder)
+    end)
+  {{/elixirStructs}}
+  {{#elixirPlain}}
+    "{{url}}"
+  {{/elixirPlain}}
+  end
+end
+{{/variants}}
+{{/serverTypeDefs}}
+
+defmodule {{moduleName}}.Api.{{classname}}Behaviour do
+  @moduledoc """
+  The contract of `{{moduleName}}.Api.{{classname}}`: every operation of the {{baseName}} API group
+  with its bang and `_with_http_info` forms, at the full arity (the lower arities come from the
+  default arguments of the real module). Depend on it instead of the module to substitute a
+  hand-written fake module in your own tests.
+  """
+{{#operation}}
+{{#vendorExtensions.ex.calls}}
+
+  @callback {{operationId}}({{moduleName}}.Api.{{classname}}.t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) ::
+          {:ok, {{{vendorExtensions.ex.returnSpec}}}} | {:error, Exception.t()}
+
+  @callback {{operationId}}!({{moduleName}}.Api.{{classname}}.t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) ::
+          {{{vendorExtensions.ex.returnSpec}}}
+
+  @callback {{operationId}}_with_http_info({{moduleName}}.Api.{{classname}}.t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) ::
+          {:ok, {{moduleName}}.ApiResult.t()} | {:error, Exception.t()}
+{{#vendorExtensions.ex.pageMethods}}
+
+  @callback {{vendorExtensions.op.pagesMethodName}}({{moduleName}}.Api.{{classname}}.t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) ::
+          {{moduleName}}.Paginator.t()
+{{/vendorExtensions.ex.pageMethods}}
+{{/vendorExtensions.ex.calls}}
+{{#vendorExtensions.ex.streams}}
+
+  @callback {{operationId}}_stream({{moduleName}}.Api.{{classname}}.t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) ::
+          {:ok, {{{returnType}}}} | {:error, Exception.t()}
+
+  @callback {{operationId}}_stream!({{moduleName}}.Api.{{classname}}.t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) ::
+          {{{returnType}}}
+{{/vendorExtensions.ex.streams}}
+{{/operation}}
+end
+
+defmodule {{moduleName}}.Api.{{classname}} do
+  @moduledoc ~S"""
+  {{classname}} provides functions for the {{baseName}} API group.
+  {{#elixirTagSummaries}}
+
+  {{{.}}}
+  {{/elixirTagSummaries}}
+  {{#elixirTagDescriptions}}
+
+  {{{.}}}
+  {{/elixirTagDescriptions}}
+  {{#elixirTagParents}}
+
+  It belongs to the {{{.}}} API group.
+  {{/elixirTagParents}}
+  {{#elixirTagDocs}}
+
+  See [{{{description}}}]({{{url}}})
+  {{/elixirTagDocs}}
+  """
+
+  @behaviour {{moduleName}}.Api.{{classname}}Behaviour
+
+  @type t :: %__MODULE__{
+          api_client: term(),
+          config: {{moduleName}}.Configuration.t(),
+          authenticator: term(),
+          scheme_authenticators: %{optional(String.t()) => term()}
+        }
+
+  defstruct api_client: nil,
+            config: nil,
+            authenticator: nil,
+            scheme_authenticators: %{}
+
+  @doc """
+  Create a new {{classname}} instance.
+
+  ## Parameters
+
+    * `api_client` - The HTTP transport client (optional, defaults to DefaultApiClient).
+    * `config` - API-level configuration (optional, defaults to Configuration.default()).
+    * `authenticator` - The default credential (optional): used by an operation
+      when none of `scheme_authenticators` matches the schemes it names.
+    * `scheme_authenticators` - The credential of each security scheme, by the
+      scheme's name in the spec (optional).
+
+  """
+  @spec new(term(), {{moduleName}}.Configuration.t(), term(), %{optional(String.t()) => term()}) :: t()
+  def new(api_client \\ nil, config \\ {{moduleName}}.Configuration.default(), authenticator \\ nil, scheme_authenticators \\ %{}) do
+    %__MODULE__{
+      api_client: api_client || {{moduleName}}.DefaultApiClient.new(),
+      config: config,
+      authenticator: authenticator,
+      scheme_authenticators: scheme_authenticators
+    }
+  end
+{{#operation}}
+{{#vendorExtensions.ex.calls}}
+
+  @doc """
+  {{{summary}}}
+  {{#vendorExtensions.ex.notes}}
+
+  {{{.}}}
+  {{/vendorExtensions.ex.notes}}
+{{#vendorExtensions.ex.scopeNotes}}
+
+  {{{vendorExtensions.op.scopesNote}}}
+{{/vendorExtensions.ex.scopeNotes}}
+  {{#vendorExtensions.ex.exOpResponseSummaryDocs}}
+
+  {{{.}}}
+  {{/vendorExtensions.ex.exOpResponseSummaryDocs}}
+{{#vendorExtensions.ex.deprecations}}
+
+  **Deprecated**: This operation is deprecated.
+{{/vendorExtensions.ex.deprecations}}
+
+  ## Parameters
+  {{#pathParams}}
+    * `{{paramName}}` - {{{dataType}}}{{#vendorExtensions.ex.descriptions}} - {{{.}}}{{/vendorExtensions.ex.descriptions}}
+  {{#vendorExtensions.ex.exNamedExamples}}
+
+  ### `{{paramName}}` example — {{{decidedDoc.docSummary}}}
+
+      {{{decidedDoc.docValue}}}
+  {{/vendorExtensions.ex.exNamedExamples}}
+  {{/pathParams}}
+  {{#vendorExtensions.ex.bodyParameters}}
+    * `{{paramName}}` - {{{dataType}}}{{#vendorExtensions.ex.descriptions}} - {{{.}}}{{/vendorExtensions.ex.descriptions}}
+  {{#vendorExtensions.ex.exNamedExamples}}
+
+  ### `{{paramName}}` example — {{{decidedDoc.docSummary}}}
+
+      {{{decidedDoc.docValue}}}
+  {{/vendorExtensions.ex.exNamedExamples}}
+  {{/vendorExtensions.ex.bodyParameters}}
+{{#vendorExtensions.ex.optionsDocs}}
+  
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`){{#vendorExtensions.ex.optionalParameterNotes}}, the optional parameters (query, header, form, cookie){{/vendorExtensions.ex.optionalParameterNotes}}.
+{{/vendorExtensions.ex.optionsDocs}}
+  
+    * `opts` - Keyword list.{{#vendorExtensions.ex.serverOverrides}} Supports `:server` (per-call server override).{{/vendorExtensions.ex.serverOverrides}}{{#vendorExtensions.ex.contentTypeChoices}} Supports `:content_type` (select the request content-type among the declared types {{#exDeclared}}`{{{mediaType}}}`{{sep}}{{/exDeclared}}; defaults to `{{{defaultType}}}`).{{/vendorExtensions.ex.contentTypeChoices}}
+
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `{{moduleName}}.CancellationToken`: cancelling it cancels this call, which returns `{:error, %{{moduleName}}.Errors.CancelledException{}}`.
+{{#vendorExtensions.ex.operationExampleGaps}}
+
+{{/vendorExtensions.ex.operationExampleGaps}}
+{{#vendorExtensions.ex.operationExamples}}
+  {{{decidedDoc.docHeading}}} example: {{{decidedDoc.docSummary}}}
+  {{#exDescriptions}}
+
+  {{{decidedDoc.docDescription}}}
+  {{/exDescriptions}}
+
+      {{{decidedDoc.docValue}}}
+{{#exBreaks}}
+
+{{/exBreaks}}
+{{/vendorExtensions.ex.operationExamples}}
+{{#vendorExtensions.ex.exposedExtensionGaps}}
+
+{{/vendorExtensions.ex.exposedExtensionGaps}}
+{{#vendorExtensions.ex.exOpExposedExtensions}}
+  Extension {{{decidedDoc.docName}}}: {{{decidedDoc.docValue}}}
+{{/vendorExtensions.ex.exOpExposedExtensions}}
+
+  ## Returns
+
+    * `{:ok, {{{vendorExtensions.ex.returnDoc}}}}` on success.
+    * `{:error, exception}` on failure.
+  {{#vendorExtensions.ex.errorSections}}
+
+  ## Errors
+
+  The failure is one of these errors, by the status of the response. A status that is not listed
+  gives the error of its status class, such as `{{moduleName}}.Errors.ClientException`.
+  {{#vendorExtensions.ex.errorResponses}}
+
+    * HTTP {{status}}: `{{moduleName}}.Errors.{{{className}}}`{{#exSchemaNames}}, whose `typed_error_body/1` is a `{{moduleName}}.Models.{{{.}}}`{{/exSchemaNames}}
+  {{/vendorExtensions.ex.errorResponses}}
+  {{/vendorExtensions.ex.errorSections}}
+  {{#vendorExtensions.ex.externalDocs}}
+
+  ## See also
+
+    * [{{{linkText}}}]({{{url}}})
+  {{/vendorExtensions.ex.externalDocs}}
+
+  """
+{{#vendorExtensions.ex.deprecations}}
+  @deprecated "This operation is deprecated."
+{{/vendorExtensions.ex.deprecations}}
+  @spec {{operationId}}(t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) ::
+          {:ok, {{{vendorExtensions.ex.returnSpec}}}} | {:error, Exception.t()}
+  @impl true
+  def {{operationId}}(%__MODULE__{} = api{{{vendorExtensions.elixirText.argParams}}}, opts \\ []) do
+    case {{operationId}}_with_http_info(api{{{vendorExtensions.elixirText.argNames}}}, opts) do
+{{#vendorExtensions.ex.emptyBodyClauses}}
+      # convenience-empty-body-handling: a body-returning operation that
+      # comes back with no decodable body surfaces a typed ApiException rather
+      # than silently handing back nil, so callers never get a silent
+      # null for a declared-non-null return.
+      {:ok, %{data: nil} = result} ->
+        {:error,
+         {{moduleName}}.Errors.ApiException.exception(
+           message: "Expected a response body for {{{operationId}}} but received none",
+           status_code: result.status_code,
+           response_body: result.raw_body,
+           response_headers: result.headers
+         )}
+
+      {:ok, result} ->
+        {:ok, result.data}
+{{/vendorExtensions.ex.emptyBodyClauses}}
+{{#vendorExtensions.ex.plainOkClauses}}
+      {:ok, result} -> {:ok, result.data}
+{{/vendorExtensions.ex.plainOkClauses}}
+      {:error, _} = error -> error
+    end
+  end
+
+  @doc """
+  Bang version of `{{operationId}}`. Raises on error.
+  """
+{{#vendorExtensions.ex.deprecations}}
+  @deprecated "This operation is deprecated."
+{{/vendorExtensions.ex.deprecations}}
+  @spec {{operationId}}!(t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) ::
+          {{{vendorExtensions.ex.returnSpec}}}
+  @impl true
+  def {{operationId}}!(%__MODULE__{} = api{{{vendorExtensions.elixirText.argParams}}}, opts \\ []) do
+    case {{operationId}}(api{{{vendorExtensions.elixirText.argNames}}}, opts) do
+      {:ok, data} -> data
+      {:error, error} -> raise error
+    end
+  end
+
+  @doc """
+  Same as `{{operationId}}` but returns the full `ApiResult`.
+  """
+{{#vendorExtensions.ex.deprecations}}
+  @deprecated "This operation is deprecated."
+{{/vendorExtensions.ex.deprecations}}
+  @spec {{operationId}}_with_http_info(t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) ::
+          {:ok, {{moduleName}}.ApiResult.t()} | {:error, Exception.t()}
+  @impl true
+  def {{operationId}}_with_http_info(%__MODULE__{} = api{{{vendorExtensions.elixirText.argParams}}}, opts \\ []) do
+{{#vendorExtensions.ex.urlPaged}}
+    {{operationId}}_page(api{{{vendorExtensions.elixirText.argNames}}}, opts, nil)
+  end
+
+  # One page of the list: the first when `page_url` is nil, else the URL the Link header or the body named.
+  defp {{operationId}}_page(%__MODULE__{} = api{{{vendorExtensions.elixirText.argNames}}}, opts, page_url) do
+{{/vendorExtensions.ex.urlPaged}}
+{{/vendorExtensions.ex.calls}}
+{{#vendorExtensions.ex.streams}}
+
+  defp {{operationId}}_open(%__MODULE__{} = api{{{vendorExtensions.elixirText.argNames}}}, opts) do
+{{/vendorExtensions.ex.streams}}
+    # `opts` carries only the keys this operation reads: the per-call settings
+    # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:cancellation_token`, `:server` when it declares
+    # operation-level servers and `:content_type` when it declares more than
+    # one request content-type. Any other key (a misspelling, or a key the
+    # operation does not support) is rejected rather than silently ignored.
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token{{#vendorExtensions.ex.binaryStreams}}, :idle_timeout{{/vendorExtensions.ex.binaryStreams}}{{#vendorExtensions.ex.serverOverrides}}, :server{{/vendorExtensions.ex.serverOverrides}}{{#vendorExtensions.ex.contentTypeKeys}}, :content_type{{/vendorExtensions.ex.contentTypeKeys}}])
+
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
+    call = {{moduleName}}.Api.BaseApi.call_settings({{{vendorExtensions.ex.callOptions}}}, opts)
+{{#vendorExtensions.ex.binaryStreams}}
+
+    # A binary response is returned as a `ByteStream`, read as it arrives: the
+    # call is made as a stream.
+    call = Keyword.put(call, :stream, true)
+{{/vendorExtensions.ex.binaryStreams}}
+
+{{#vendorExtensions.ex.securedCalls}}
+    # The credential of the first scheme in this operation's own security
+    # order that the client holds; nil when it holds none of them, which
+    # leaves the call to the client-level authenticator. There is no per-call
+    # credential.
+{{/vendorExtensions.ex.securedCalls}}
+{{#vendorExtensions.ex.requirementAuths}}
+    auth = {{moduleName}}.Api.BaseApi.requirement_auth(api, [{{#exAlternatives}}[{{#exSchemes}}"{{{schemeId}}}"{{sep}}{{/exSchemes}}]{{sep}}{{/exAlternatives}}]{{#vendorExtensions.op.scopedCalls}}, %{ {{#schemes}}"{{{schemeLiteral}}}" => [{{#scopes}}"{{{literal}}}"{{{separator}}}{{/scopes}}]{{{separator}}}{{/schemes}} }{{/vendorExtensions.op.scopedCalls}})
+{{/vendorExtensions.ex.requirementAuths}}
+{{#vendorExtensions.ex.schemeAuths}}
+    auth = {{moduleName}}.Api.BaseApi.scheme_auth(api, [{{#exSchemes}}"{{{schemeId}}}"{{sep}}{{/exSchemes}}]{{#vendorExtensions.op.scopedCalls}}, %{ {{#schemes}}"{{{schemeLiteral}}}" => [{{#scopes}}"{{{literal}}}"{{{separator}}}{{/scopes}}]{{{separator}}}{{/schemes}} }{{/vendorExtensions.op.scopedCalls}})
+{{/vendorExtensions.ex.schemeAuths}}
+{{#vendorExtensions.ex.noAuths}}
+    # Operation declared `security: []` — no auth applied even if the client
+    # has a default authenticator configured (OpenAPI 3.0 spec). Pass the
+    # BaseApi no-auth SENTINEL (not nil) so BaseApi suppresses the client
+    # credential instead of falling back to it; nil would re-acquire the
+    # client-level authenticator and leak the credential on this unauthenticated
+    # operation.
+    auth = {{moduleName}}.Api.BaseApi.no_auth()
+{{/vendorExtensions.ex.noAuths}}
+{{#vendorExtensions.ex.clientAuths}}
+    # The operation names no scheme the client can hold a credential for; pass
+    # nil so BaseApi falls back to the client-level authenticator.
+    auth = nil
+{{/vendorExtensions.ex.clientAuths}}
+{{#vendorExtensions.ex.guards}}
+{{>api/required_guard}}
+{{/vendorExtensions.ex.guards}}
+    path = "{{{path}}}"
+{{#pathParams}}
+    path = String.replace(path, "{{{vendorExtensions.ex.placeholder}}}", {{{vendorExtensions.elixirText.value}}})
+{{/pathParams}}
+{{#vendorExtensions.ex.serverOverrides}}
+    # Per-operation server override: `:server` carries one of this operation's
+    # typed server variants, each generated as its own module above. Resolve the
+    # URL by dispatching on the passed variant's own `url/1` — a variant with no
+    # variables is passed as its module atom, one with variables as its struct —
+    # so the generated typed modules are actually used rather than
+    # `ServerConfiguration.url/2` (which only matches a `%ServerConfiguration{}`
+    # and so would raise on a typed variant). A bare `%ServerConfiguration{}`
+    # still resolves too, since its module also exposes `url/1`.
+    server = Keyword.get(opts, :server)
+    path = if server do
+      server_module = if is_atom(server), do: server, else: server.__struct__
+      server_url = server_module.url(server)
+      if String.starts_with?(server_url, "http://") or String.starts_with?(server_url, "https://"), do: server_url <> path, else: path
+    else
+      path
+    end
+{{/vendorExtensions.ex.serverOverrides}}
+    query_params = []
+{{#queryParams}}
+{{#vendorExtensions.ex.deepObjects}}
+    query_params =
+      if not is_nil(options) and options.{{paramName}} do
+        query_params ++ Enum.sort(Enum.to_list({{moduleName}}.ValueSerializer.serialize_deep_object("{{{vendorExtensions.wireLiteral}}}", options.{{paramName}})))
+      else
+        query_params
+      end
+{{/vendorExtensions.ex.deepObjects}}
+{{#vendorExtensions.ex.contents}}
+    query_params =
+      if not is_nil(options) and options.{{paramName}} do
+        query_params ++ [{"{{{vendorExtensions.wireLiteral}}}", {{moduleName}}.ObjectSerializer.serialize(options.{{paramName}})}]
+      else
+        query_params
+      end
+{{/vendorExtensions.ex.contents}}
+{{#vendorExtensions.ex.requiredNullables}}
+    query_params =
+      if is_nil(options.{{paramName}}) do
+        query_params ++ [{"{{{vendorExtensions.wireLiteral}}}", ""}]
+      else
+        query_params ++ [{"{{{vendorExtensions.wireLiteral}}}",
+          {{{vendorExtensions.elixirText.value}}}}]
+      end
+{{/vendorExtensions.ex.requiredNullables}}
+{{#vendorExtensions.ex.allowEmpties}}
+    # allowEmptyValue means the server tolerates an empty value IF the caller
+    # chooses to send the key — it does NOT mean the SDK must always emit the
+    # key. An omitted optional param is dropped entirely (bare presence check,
+    # no else-branch) so no spurious "{{{vendorExtensions.wireLiteral}}}=" appears on the wire; an
+    # explicit empty string still serialises through to a present empty value.
+    query_params =
+      if not is_nil(options) and not is_nil(options.{{paramName}}) do
+        query_params ++ [{"{{{vendorExtensions.wireLiteral}}}",
+          {{{vendorExtensions.elixirText.value}}}}]
+      else
+        query_params
+      end
+{{/vendorExtensions.ex.allowEmpties}}
+{{#vendorExtensions.ex.styled}}
+    query_params =
+      if not is_nil(options) and not is_nil(options.{{paramName}}){{#vendorExtensions.ex.emptyListGuards}} and options.{{paramName}} != []{{/vendorExtensions.ex.emptyListGuards}} do
+        query_params ++ [{"{{{vendorExtensions.wireLiteral}}}",
+          {{{vendorExtensions.elixirText.value}}}}]
+      else
+        query_params
+      end
+{{/vendorExtensions.ex.styled}}
+{{/queryParams}}
+    header_params = %{}
+{{#headerParams}}
+    header_params =
+      if not is_nil(options) and not is_nil(options.{{paramName}}) do
+        Map.put(header_params, "{{{vendorExtensions.wireLiteral}}}", {{{vendorExtensions.elixirText.value}}})
+      else
+        header_params
+      end
+{{/headerParams}}
+{{#vendorExtensions.ex.cookies}}
+    cookie_parts = []
+{{#cookieParams}}
+{{#vendorExtensions.ex.styledCookies}}
+    # OpenAPI 3.2 style: cookie; cookie_pairs/4 writes the name=value pairs and
+    # applies the RFC 6265 cookie-octet check to every item, key and value.
+    cookie_parts =
+      if not is_nil(options) and not is_nil(options.{{paramName}}) do
+        case {{moduleName}}.ValueSerializer.cookie_pairs("{{{vendorExtensions.wireLiteral}}}", {{{vendorExtensions.optionValue}}}, {{isExplode}}, "{{{dataType}}}") do
+          "" -> cookie_parts
+          pairs -> cookie_parts ++ [pairs]
+        end
+      else
+        cookie_parts
+      end
+{{/vendorExtensions.ex.styledCookies}}
+{{#vendorExtensions.ex.plainCookies}}
+    cookie_parts =
+      if not is_nil(options) and not is_nil(options.{{paramName}}) do
+        # RFC 6265 — operation-level cookie params are interpolated raw into the
+        # Cookie header just like auth-provided cookies in BaseApi, so they must
+        # pass the same cookie-value validation. A CR/LF/control-char value is a
+        # programmer error and would otherwise enable header injection; fail
+        # closed with the identical ArgumentError the auth-cookie path raises.
+        cookie_value =
+          {{{vendorExtensions.elixirText.value}}}
+          |> to_string()
+
+        unless cookie_value =~ ~r/\A[!\x23-\x2B\x2D-\x3A\x3C-\x5B\x5D-\x7E]*\z/ do
+          raise ArgumentError,
+                "Cookie value for '{{{vendorExtensions.wireLiteral}}}' contains characters forbidden by RFC 6265"
+        end
+
+        cookie_parts ++ ["{{{vendorExtensions.wireLiteral}}}=#{cookie_value}"]
+      else
+        cookie_parts
+      end
+{{/vendorExtensions.ex.plainCookies}}
+{{/cookieParams}}
+    header_params = if cookie_parts != [], do: Map.put(header_params, "Cookie", Enum.join(cookie_parts, "; ")), else: header_params
+{{/vendorExtensions.ex.cookies}}
+{{#vendorExtensions.ex.formBodies}}
+    request_body = []
+{{/vendorExtensions.ex.formBodies}}
+{{#vendorExtensions.ex.noBodies}}
+    request_body = nil
+{{/vendorExtensions.ex.noBodies}}
+{{#vendorExtensions.ex.binaryBodies}}
+    # A format:binary body is a BodySource, sent as it is read whichever declared
+    # content-type is selected; the tag keeps it out of the serializer.
+    request_body = {:raw_body, {{moduleName}}.BodySource.validate!({{{paramName}}})}
+{{/vendorExtensions.ex.binaryBodies}}
+{{#vendorExtensions.ex.modelBodies}}
+    request_body = {{moduleName}}.ObjectSerializer.prepare_body({{{paramName}}}, {{moduleName}}.Models.{{dataType}})
+{{/vendorExtensions.ex.modelBodies}}
+{{#vendorExtensions.ex.plainBodies}}
+    request_body = {{{paramName}}}
+{{/vendorExtensions.ex.plainBodies}}
+{{#formParams}}
+{{! Binary multipart parts are tagged with the {:raw, ...} marker (each array
+    element individually) so the body builder emits a FILE part — reusing the
+    field name as the filename with an extension-guessed Content-Type — rather
+    than a plain text part. A string is indistinguishable from raw bytes at
+    runtime in Elixir, so binary-ness must be tagged here at generation time.
+    A field whose Encoding Object declares a style is serialized here like a
+    query parameter, and a multipart field with a declared part Content-Type or
+    part headers is wrapped by ValueSerializer.encoded_part/3. }}
+{{#vendorExtensions.ex.requiredFields}}
+    request_body = request_body ++ [{"{{{vendorExtensions.wireLiteral}}}", {{{vendorExtensions.elixirText.formValue}}}}]
+{{/vendorExtensions.ex.requiredFields}}
+{{#vendorExtensions.ex.optionalFields}}
+    request_body = if not is_nil(options) and not is_nil(options.{{{paramName}}}), do: request_body ++ [{"{{{vendorExtensions.wireLiteral}}}", {{{vendorExtensions.elixirText.formValue}}}}], else: request_body
+{{/vendorExtensions.ex.optionalFields}}
+{{/formParams}}
+{{#vendorExtensions.ex.contentTypeSelections}}
+    # multiple-declared-consumes: this operation declares more than one request
+    # content-type ({{#vendorExtensions.ex.contentTypeChoices}}{{#exDeclared}}{{{raw}}}{{sep}}{{/exDeclared}}{{/vendorExtensions.ex.contentTypeChoices}}). The caller MAY select among the declared
+    # types via the optional `:content_type` key in `opts`; when omitted it
+    # defaults to the FIRST declared content-type ("{{{vendorExtensions.op.effectiveConsumes}}}"), so existing
+    # callers keep sending the first type unchanged. An unrecognised value is
+    # rejected so a typo cannot send an undeclared Content-Type on the wire.
+    declared_content_types = [{{#vendorExtensions.ex.contentTypeChoices}}{{#exDeclared}}"{{{raw}}}"{{sep}}{{/exDeclared}}{{/vendorExtensions.ex.contentTypeChoices}}]
+
+    content_type =
+      case Keyword.get(opts, :content_type) do
+        nil ->
+          "{{{vendorExtensions.op.effectiveConsumes}}}"
+
+        selected ->
+{{#vendorExtensions.ex.exactContentTypes}}
+          if selected in declared_content_types do
+{{/vendorExtensions.ex.exactContentTypes}}
+{{#vendorExtensions.ex.mediaRanges}}
+          # D216: a concrete type inside a declared media range is accepted; a
+          # range itself is never sent as a Content-Type.
+          chosen = selected |> String.split(";", parts: 2) |> hd() |> String.trim() |> String.downcase()
+
+          chosen_concrete =
+            length(String.split(chosen, "/")) == 2 and not String.starts_with?(chosen, "/") and
+              not String.ends_with?(chosen, "/") and not String.contains?(chosen, ["*", " "])
+
+          in_declared_range =
+            chosen_concrete and Enum.any?([{{#exPrefixes}}"{{prefix}}"{{sep}}{{/exPrefixes}}], &String.starts_with?(chosen, &1))
+
+          if not String.contains?(selected, "*") and
+               (selected in declared_content_types or in_declared_range) do
+{{/vendorExtensions.ex.mediaRanges}}
+            selected
+          else
+            raise ArgumentError,
+                  "Unsupported request content-type '#{selected}' for {{operationId}}; " <>
+                    "declared types are [#{Enum.join(declared_content_types, ", ")}]"
+          end
+      end
+
+{{#vendorExtensions.ex.rawBodyDispatches}}
+    # octet-stream-vs-multipart dispatch: this operation declares both
+    # multipart/form-data and a non-multipart binary content-type. The
+    # request_body above is always built as a multipart parts map, but that is
+    # only correct when the caller actually selected multipart/form-data — the
+    # transport turns any map body into a multipart envelope. When a non-multipart
+    # type (e.g. application/octet-stream) is selected the wire body must be the
+    # RAW bytes of the single binary part, NOT a multipart envelope. Collapse the
+    # parts map down to the binary file part's raw bytes in that case, mirroring
+    # the single-binary-body operations that pass their bytes straight through.
+    request_body =
+      if content_type == "multipart/form-data" do
+        request_body
+      else
+{{#vendorExtensions.ex.singleFileParameters}}
+        options.{{paramName}}
+{{/vendorExtensions.ex.singleFileParameters}}
+      end
+
+{{/vendorExtensions.ex.rawBodyDispatches}}
+{{/vendorExtensions.ex.contentTypeSelections}}
+{{#vendorExtensions.ex.urlPaged}}
+    {path, query_params} = if page_url, do: {page_url, []}, else: {path, query_params}
+    # A page URL from a Link header or the body is used as given: the raw query is not appended again.
+    call = if page_url, do: Keyword.delete(call, :raw_query), else: call
+
+{{/vendorExtensions.ex.urlPaged}}
+    {{moduleName}}.Api.BaseApi.invoke_api_for_result(
+      api, :{{httpMethod}}, path, query_params, header_params, request_body,
+      [{{#vendorExtensions.ex.produces}}"{{{mediaType}}}"{{sep}}{{/vendorExtensions.ex.produces}}],
+      {{{vendorExtensions.ex.contentTypeVariable}}}{{#vendorExtensions.ex.fixedContentTypes}}"{{{.}}}"{{/vendorExtensions.ex.fixedContentTypes}},
+      {{#vendorExtensions.ex.noReturns}}nil{{/vendorExtensions.ex.noReturns}}{{#vendorExtensions.ex.singleReturns}}"{{{.}}}"{{/vendorExtensions.ex.singleReturns}}{{#vendorExtensions.ex.multipleReturns}}{"{{{type}}}", [{{#responses}}{"{{{code}}}", "{{{type}}}"}{{sep}}{{/responses}}]}{{/vendorExtensions.ex.multipleReturns}},
+      auth,
+      Keyword.put(call, :operation, {"{{{vendorExtensions.ex.operationLiteral}}}", "{{{vendorExtensions.ex.pathLiteral}}}"}),
+      {{#vendorExtensions.ex.noErrorModules}}%{}{{/vendorExtensions.ex.noErrorModules}}{{#vendorExtensions.ex.errorModules}}%{
+{{#exRows}}
+        "{{{status}}}" => {{moduleName}}.Errors.{{{schemaClassName}}}{{sep}}
+{{/exRows}}
+      }{{/vendorExtensions.ex.errorModules}}
+    )
+  end
+{{#vendorExtensions.ex.pageMethods}}
+
+  @doc """
+  {{{summary}}}
+
+  Returns the items as a lazy `{{moduleName}}.Paginator`: no request is sent until you first read an
+  item or a page, and each next page is requested only when you ask for more. Every page is an
+  ordinary call of `{{operationId}}_with_http_info`, with the same options on each page.
+{{#vendorExtensions.ex.tokenPaged}}
+  The value of the `{{vendorExtensions.op.pagination.requestParamName}}` option is where the list starts, and the page after
+  each one is requested with the `{{vendorExtensions.op.pagination.responsePropertyName}}` it returned.
+{{/vendorExtensions.ex.tokenPaged}}
+{{#vendorExtensions.ex.idPaged}}
+  The value of the `{{vendorExtensions.op.pagination.requestParamName}}` option is where the list starts, the page after
+  each one is requested with the `{{vendorExtensions.op.pagination.responsePropertyName}}` it returned, and the list ends
+  when its `{{vendorExtensions.op.pagination.hasMorePropertyName}}` is false.
+{{/vendorExtensions.ex.idPaged}}
+{{#vendorExtensions.ex.offsetPaged}}
+  The value of the `{{vendorExtensions.op.pagination.requestParamName}}` option is the offset of the first item, and each
+  page after one is requested at the offset past the items it received. The list ends on an empty page
+  {{#vendorExtensions.ex.hasMoreProperties}}or when its `{{{.}}}` is false{{/vendorExtensions.ex.hasMoreProperties}}.
+{{/vendorExtensions.ex.offsetPaged}}
+{{#vendorExtensions.ex.numberPaged}}
+  The value of the `{{vendorExtensions.op.pagination.requestParamName}}` option is the page number of the first request, and
+  each page after one is requested with the next page number. The list ends on an empty page
+  {{#vendorExtensions.ex.hasMoreProperties}}or when its `{{{.}}}` is false{{/vendorExtensions.ex.hasMoreProperties}}.
+{{/vendorExtensions.ex.numberPaged}}
+{{#vendorExtensions.ex.linkPaged}}
+  The page after each one is the `rel="next"` link of its `Link` header, followed only within the
+  origin of the client.
+{{/vendorExtensions.ex.linkPaged}}
+{{#vendorExtensions.ex.bodyPaged}}
+  The page after each one is the URL in its `{{vendorExtensions.op.pagination.nextUrlPropertyName}}` property, followed only
+  within the origin of the client.
+{{/vendorExtensions.ex.bodyPaged}}
+
+  Enumerate it for the items, or call `{{moduleName}}.Paginator.pages/1` for the pages with their cursor
+  and result. A failed page raises its error from the read that needed it.
+{{#vendorExtensions.ex.deprecations}}
+
+  **Deprecated**: This operation is deprecated.
+{{/vendorExtensions.ex.deprecations}}
+  """
+{{#vendorExtensions.ex.deprecations}}
+  @deprecated "This operation is deprecated."
+{{/vendorExtensions.ex.deprecations}}
+  @spec {{vendorExtensions.op.pagesMethodName}}(t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) ::
+          {{moduleName}}.Paginator.t()
+  @impl true
+  def {{vendorExtensions.op.pagesMethodName}}(%__MODULE__{} = api{{{vendorExtensions.elixirText.argParams}}}, opts \\ []) do{{#vendorExtensions.ex.pageOptions}}{{>api/page_options}}{{/vendorExtensions.ex.pageOptions}}
+{{#vendorExtensions.ex.tokenPaged}}
+    {{moduleName}}.Paginator.of_cursor(
+      page_options.{{vendorExtensions.op.pagination.requestParamName}},
+      fn cursor ->
+        {{operationId}}_with_http_info(api{{{vendorExtensions.elixirText.argCursor}}}, opts)
+      end,
+      fn page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} end,
+      fn page -> page.{{vendorExtensions.op.pagination.responsePropertyName}} end,
+      "{{{vendorExtensions.ex.pathLiteral}}}"
+    )
+{{/vendorExtensions.ex.tokenPaged}}
+{{#vendorExtensions.ex.idPaged}}
+    {{moduleName}}.Paginator.of_id(
+      page_options.{{vendorExtensions.op.pagination.requestParamName}},
+      fn cursor ->
+        {{operationId}}_with_http_info(api{{{vendorExtensions.elixirText.argCursor}}}, opts)
+      end,
+      fn page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} end,
+      fn page -> page.{{vendorExtensions.op.pagination.responsePropertyName}} end,
+      fn page -> page.{{vendorExtensions.op.pagination.hasMorePropertyName}} end,
+      "{{{vendorExtensions.ex.pathLiteral}}}"
+    )
+{{/vendorExtensions.ex.idPaged}}
+{{#vendorExtensions.ex.offsetPaged}}
+    {{moduleName}}.Paginator.of_offset(
+      page_options.{{vendorExtensions.op.pagination.requestParamName}},
+      fn cursor ->
+        {{operationId}}_with_http_info(api{{{vendorExtensions.elixirText.argCursor}}}, opts)
+      end,
+      fn page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} end,
+      {{#vendorExtensions.ex.noHasMoreProperty}}nil{{/vendorExtensions.ex.noHasMoreProperty}}{{#vendorExtensions.ex.hasMoreProperties}}fn page -> page.{{{.}}} end{{/vendorExtensions.ex.hasMoreProperties}},
+      "{{{vendorExtensions.ex.pathLiteral}}}"
+    )
+{{/vendorExtensions.ex.offsetPaged}}
+{{#vendorExtensions.ex.numberPaged}}
+    {{moduleName}}.Paginator.of_page(
+      page_options.{{vendorExtensions.op.pagination.requestParamName}},
+      fn cursor ->
+        {{operationId}}_with_http_info(api{{{vendorExtensions.elixirText.argCursor}}}, opts)
+      end,
+      fn page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} end,
+      {{#vendorExtensions.ex.noHasMoreProperty}}nil{{/vendorExtensions.ex.noHasMoreProperty}}{{#vendorExtensions.ex.hasMoreProperties}}fn page -> page.{{{.}}} end{{/vendorExtensions.ex.hasMoreProperties}},
+      "{{{vendorExtensions.ex.pathLiteral}}}"
+    )
+{{/vendorExtensions.ex.numberPaged}}
+{{#vendorExtensions.ex.linkPaged}}
+    {{moduleName}}.Paginator.of_link(
+      api.config.base_url,
+      fn page_url -> {{operationId}}_page(api{{{vendorExtensions.elixirText.argPage}}}, opts, page_url) end,
+      {{#vendorExtensions.ex.itemsFromBody}}fn page -> page end{{/vendorExtensions.ex.itemsFromBody}}{{#vendorExtensions.ex.itemsProperties}}fn page -> page.{{{.}}} end{{/vendorExtensions.ex.itemsProperties}},
+      "{{{vendorExtensions.ex.pathLiteral}}}"
+    )
+{{/vendorExtensions.ex.linkPaged}}
+{{#vendorExtensions.ex.bodyPaged}}
+    {{moduleName}}.Paginator.of_next_url(
+      api.config.base_url,
+      fn page_url -> {{operationId}}_page(api{{{vendorExtensions.elixirText.argPage}}}, opts, page_url) end,
+      fn page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} end,
+      fn page -> page.{{vendorExtensions.op.pagination.nextUrlPropertyName}} end,
+      "{{{vendorExtensions.ex.pathLiteral}}}"
+    )
+{{/vendorExtensions.ex.bodyPaged}}
+  end
+{{/vendorExtensions.ex.pageMethods}}
+
+{{#vendorExtensions.ex.streams}}
+  @doc """
+  {{{summary}}}
+  {{#vendorExtensions.ex.notes}}
+
+  {{{.}}}
+  {{/vendorExtensions.ex.notes}}
+{{#vendorExtensions.ex.scopeNotes}}
+
+  {{{vendorExtensions.op.scopesNote}}}
+{{/vendorExtensions.ex.scopeNotes}}
+  {{#vendorExtensions.ex.exOpResponseSummaryDocs}}
+
+  {{{.}}}
+  {{/vendorExtensions.ex.exOpResponseSummaryDocs}}
+{{#vendorExtensions.ex.deprecations}}
+
+  **Deprecated**: This operation is deprecated.
+{{/vendorExtensions.ex.deprecations}}
+
+  The success response is {{#vendorExtensions.ex.sseStreams}}a server-sent events feed: the result is an `Enumerable` of `{{moduleName}}.ServerSentEvent` structs{{/vendorExtensions.ex.sseStreams}}{{#vendorExtensions.ex.jsonLinesStreams}}JSON Lines: the result is an `Enumerable` of the decoded items, one per line{{/vendorExtensions.ex.jsonLinesStreams}}. The first request is sent by this call and a failure of it is the `{:error, exception}`; a failure while reading raises. Close the stream with `close/1` when you stop early.
+
+  ## Parameters
+  {{#pathParams}}
+    * `{{paramName}}` - {{{dataType}}}{{#vendorExtensions.ex.descriptions}} - {{{.}}}{{/vendorExtensions.ex.descriptions}}
+  {{/pathParams}}
+  {{#vendorExtensions.ex.bodyParameters}}
+    * `{{paramName}}` - {{{dataType}}}{{#vendorExtensions.ex.descriptions}} - {{{.}}}{{/vendorExtensions.ex.descriptions}}
+  {{/vendorExtensions.ex.bodyParameters}}
+{{#vendorExtensions.ex.optionsDocs}}
+  
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`){{#vendorExtensions.ex.optionalParameterNotes}}, the optional parameters (query, header, form, cookie){{/vendorExtensions.ex.optionalParameterNotes}}.
+{{/vendorExtensions.ex.optionsDocs}}
+  
+    * `opts` - Keyword list. The per-call settings `:timeout`, `:headers`, `:max_retries`, `:raw_query` and `:cancellation_token`, and the stream settings `:idle_timeout`{{#vendorExtensions.ex.sseStreams}}, `:max_reconnects`, `:reconnect_delay`, `:last_event_id`{{/vendorExtensions.ex.sseStreams}}, `:max_event_bytes`.{{#vendorExtensions.ex.serverOverrides}} Supports `:server` (per-call server override).{{/vendorExtensions.ex.serverOverrides}}{{#vendorExtensions.ex.contentTypeKeys}} Supports `:content_type`.{{/vendorExtensions.ex.contentTypeKeys}}
+{{#vendorExtensions.ex.operationExampleGaps}}
+
+{{/vendorExtensions.ex.operationExampleGaps}}
+{{#vendorExtensions.ex.operationExamples}}
+  {{{decidedDoc.docHeading}}} example: {{{decidedDoc.docSummary}}}
+  {{#exDescriptions}}
+
+  {{{decidedDoc.docDescription}}}
+  {{/exDescriptions}}
+
+      {{{decidedDoc.docValue}}}
+{{#exBreaks}}
+
+{{/exBreaks}}
+{{/vendorExtensions.ex.operationExamples}}
+{{#vendorExtensions.ex.exposedExtensionGaps}}
+
+{{/vendorExtensions.ex.exposedExtensionGaps}}
+{{#vendorExtensions.ex.exOpExposedExtensions}}
+  Extension {{{decidedDoc.docName}}}: {{{decidedDoc.docValue}}}
+{{/vendorExtensions.ex.exOpExposedExtensions}}
+
+  ## Returns
+
+    * `{:ok, {{{returnType}}}}` on success.
+    * `{:error, exception}` on failure.
+  """
+{{#vendorExtensions.ex.deprecations}}
+  @deprecated "This operation is deprecated."
+{{/vendorExtensions.ex.deprecations}}
+  @spec {{operationId}}_stream(t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) ::
+          {:ok, {{{returnType}}}} | {:error, Exception.t()}
+  @impl true
+  def {{operationId}}_stream(%__MODULE__{} = api{{{vendorExtensions.elixirText.argParams}}}, opts \\ []) do
+    _ =
+      Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token, :idle_timeout, :max_event_bytes{{#vendorExtensions.ex.sseStreams}}, :max_reconnects, :reconnect_delay, :last_event_id{{/vendorExtensions.ex.sseStreams}}{{#vendorExtensions.ex.serverOverrides}}, :server{{/vendorExtensions.ex.serverOverrides}}{{#vendorExtensions.ex.contentTypeKeys}}, :content_type{{/vendorExtensions.ex.contentTypeKeys}}])
+
+{{#vendorExtensions.ex.sseStreams}}
+    {{moduleName}}.SseStream.open(
+      fn request_opts -> {{operationId}}_open(api{{{vendorExtensions.elixirText.argNames}}}, request_opts) end,
+      opts,
+      decoder: {{#vendorExtensions.ex.untypedItems}}nil{{/vendorExtensions.ex.untypedItems}}{{#vendorExtensions.ex.typedItems}}fn data -> {{moduleName}}.ObjectSerializer.deserialize(data, "{{{.}}}") end{{/vendorExtensions.ex.typedItems}},
+      terminator: {{#vendorExtensions.ex.noTerminator}}nil{{/vendorExtensions.ex.noTerminator}}{{#vendorExtensions.ex.terminators}}"{{{.}}}"{{/vendorExtensions.ex.terminators}},
+      has_body: {{{vendorExtensions.ex.hasBody}}},
+      single_use_body: {{#vendorExtensions.ex.reusableBodies}}false{{/vendorExtensions.ex.reusableBodies}}{{#vendorExtensions.ex.singleUseBodies}}{{moduleName}}.BodySource.single_use?({{{paramName}}}){{/vendorExtensions.ex.singleUseBodies}},
+      api_client: api.api_client
+    )
+{{/vendorExtensions.ex.sseStreams}}
+{{#vendorExtensions.ex.jsonLinesStreams}}
+    {{moduleName}}.JsonLinesStream.open(
+      fn request_opts -> {{operationId}}_open(api{{{vendorExtensions.elixirText.argNames}}}, request_opts) end,
+      opts,
+      decoder: {{#vendorExtensions.ex.untypedItems}}nil{{/vendorExtensions.ex.untypedItems}}{{#vendorExtensions.ex.typedItems}}fn line -> {{moduleName}}.ObjectSerializer.deserialize(line, "{{{.}}}") end{{/vendorExtensions.ex.typedItems}}{{#vendorExtensions.ex.recordSeparators}},
+      record_separated: true{{/vendorExtensions.ex.recordSeparators}}
+    )
+{{/vendorExtensions.ex.jsonLinesStreams}}
+  end
+
+  @doc """
+  Bang version of `{{operationId}}_stream`. Raises on error.
+  """
+{{#vendorExtensions.ex.deprecations}}
+  @deprecated "This operation is deprecated."
+{{/vendorExtensions.ex.deprecations}}
+  @spec {{operationId}}_stream!(t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) ::
+          {{{returnType}}}
+  @impl true
+  def {{operationId}}_stream!(%__MODULE__{} = api{{{vendorExtensions.elixirText.argParams}}}, opts \\ []) do
+    case {{operationId}}_stream(api{{{vendorExtensions.elixirText.argNames}}}, opts) do
+      {:ok, stream} -> stream
+      {:error, error} -> raise error
+    end
+  end
+{{/vendorExtensions.ex.streams}}
+
+{{/operation}}
+end
+{{/elixirGroups}}

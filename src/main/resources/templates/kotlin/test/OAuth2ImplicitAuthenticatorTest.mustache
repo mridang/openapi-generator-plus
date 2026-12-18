@@ -1,0 +1,264 @@
+{{>api_info}}
+
+package {{invokerPackage}}.auth.oauth
+
+import {{invokerPackage}}.auth.CredentialEnvironment
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.runBlocking
+import org.junit.jupiter.api.Assertions.*
+import org.junit.jupiter.api.DisplayName
+import org.junit.jupiter.api.Tag
+import org.junit.jupiter.api.Test
+
+class OAuth2ImplicitAuthenticatorTest {
+
+    @Test
+    @Tag("misc001")
+    @DisplayName("replacing the access token while others read headers is race free and each read sees one token")
+    fun replacingTheAccessTokenWhileOthersReadHeadersIsRaceFreeAndEachReadSeesOneToken() {
+        val auth = createAuthenticator()
+        auth.setAccessToken("tok-0")
+        val seen =
+            runBlocking {
+                kotlinx.coroutines.coroutineScope {
+                    (0 until 50).map { i ->
+                        async(kotlinx.coroutines.Dispatchers.Default) {
+                            auth.setAccessToken("tok-$i")
+                            auth.getAuthHeaders()["Authorization"]
+                        }
+                    }.awaitAll()
+                }
+            }
+        val allowed = (0 until 50).map { "Bearer tok-$it" }.toSet()
+        assertTrue(seen.all { it in allowed }, seen.toString())
+    }
+
+    private fun createAuthenticator(): OAuth2ImplicitAuthenticator {
+        return OAuth2ImplicitAuthenticator(
+            host = "https://api.example.com",
+            clientId = "my-client-id",
+            authorizationUrl = "https://auth.example.com/authorize",
+            scopes = listOf("read", "write")
+        )
+    }
+
+    @Test
+    @Tag("authoauthtwoimplicit003")
+    @DisplayName("builds authorization url with response type token")
+    fun buildsAuthorizationUrlWithResponseTypeToken() {
+        val auth = createAuthenticator()
+
+        val url = auth.buildAuthorizationUrl()
+
+        assertTrue(url.contains("response_type=token"))
+        assertTrue(url.startsWith("https://auth.example.com/authorize?"))
+    }
+
+    @Test
+    @Tag("auth049")
+    @DisplayName("the implicit flow builds an exact authorize URL with response type token and 20 scopes")
+    fun theImplicitFlowBuildsAnExactAuthorizeURLWithResponseTypeTokenAnd20Scopes() {
+        val auth = createAuthenticator()
+
+        assertEquals(
+            "https://auth.example.com/authorize?response_type=token&client_id=my-client-id&scope=read%20write",
+            auth.buildAuthorizationUrl(),
+        )
+    }
+
+    @Test
+    @Tag("authoauthtwoimplicit002")
+    @DisplayName("builds authorization url with client id")
+    fun buildsAuthorizationUrlWithClientId() {
+        val auth = createAuthenticator()
+
+        val url = auth.buildAuthorizationUrl()
+
+        assertTrue(url.contains("client_id=my-client-id"))
+    }
+
+    @Test
+    @Tag("authoauthtwoimplicit004")
+    @DisplayName("builds authorization url with scopes")
+    fun buildsAuthorizationUrlWithScopes() {
+        val auth = createAuthenticator()
+
+        val url = auth.buildAuthorizationUrl()
+
+        assertTrue(url.contains("scope=read%20write"), url)
+        assertFalse(url.contains("scope=read+write"), url)
+    }
+
+    @Test
+    @Tag("authoauthtwoauthcode007")
+    @DisplayName("builds authorization url with state")
+    fun buildsAuthorizationUrlWithState() {
+        val auth = createAuthenticator()
+
+        val url = auth.buildAuthorizationUrl("my-state")
+
+        assertTrue(url.contains("state=my-state"))
+    }
+
+    @Test
+    @Tag("authoauthtwoauthcode018")
+    @DisplayName("omits an empty state from the authorization url")
+    fun omitsAnEmptyStateFromTheAuthorizationUrl() {
+        val auth = createAuthenticator()
+
+        val url = auth.buildAuthorizationUrl("")
+
+        assertFalse(url.contains("state"), url)
+        assertEquals(auth.buildAuthorizationUrl(null), url)
+    }
+
+    @Test
+    @Tag("authoauthtwoimplicit013")
+    @DisplayName("throws when access token set to empty")
+    fun emptyAccessTokenIsTreatedAsUnset() {
+        val auth = createAuthenticator()
+        auth.setAccessToken("")
+
+        val ex = assertThrowsExactly(IllegalStateException::class.java) {
+            runBlocking { auth.getAuthHeaders() }
+        }
+        assertEquals("Must set the access token before making API requests", ex.message)
+    }
+
+    @Test
+    @Tag("authoauthtwoimplicit007")
+    @DisplayName("get auth headers returns bearer after set access token")
+    fun getAuthHeadersReturnsBearerAfterSetAccessToken() {
+        val auth = createAuthenticator()
+        auth.setAccessToken("implicit-tok")
+
+        val headers = runBlocking { auth.getAuthHeaders() }
+
+        assertEquals("Bearer implicit-tok", headers["Authorization"])
+    }
+
+    @Test
+    @Tag("authoauthtwoimplicit012")
+    @DisplayName("throws when access token not set")
+    fun throwsWhenAccessTokenNotSet() {
+        val auth = createAuthenticator()
+
+        val ex = assertThrowsExactly(IllegalStateException::class.java) {
+            runBlocking { auth.getAuthHeaders() }
+        }
+        assertTrue(ex.message!!.contains("Must set the access token before making API requests"))
+    }
+
+    @Test
+    @Tag("authoauthtwoauthcode014")
+    @DisplayName("get host returns configured host")
+    fun getHostReturnsConfiguredHost() {
+        val auth = createAuthenticator()
+
+        assertEquals("https://api.example.com", auth.getHost())
+    }
+
+    @Test
+    @Tag("authbasic006")
+    @DisplayName("redacts secret")
+    fun redactsSecret() {
+        val auth = createAuthenticator()
+        auth.setAccessToken("implicit-tok")
+        val rendered = auth.toString()
+        assertFalse(rendered.contains("implicit-tok"))
+        assertTrue(rendered.contains("***"))
+    }
+
+    @Test
+    @Tag("authoauthtwoauthcode025")
+    @DisplayName("the redacted repr shows the non secret fields")
+    fun theRedactedReprShowsTheNonSecretFields() {
+        val auth = createAuthenticator()
+        assertEquals(
+            "OAuth2ImplicitAuthenticator(host=https://api.example.com, clientId=my-client-id, " +
+                "authorizationUrl=https://auth.example.com/authorize, scopes=[read, write], accessToken=null)",
+            auth.toString(),
+        )
+        auth.setAccessToken("implicit-tok")
+        assertEquals(
+            "OAuth2ImplicitAuthenticator(host=https://api.example.com, clientId=my-client-id, " +
+                "authorizationUrl=https://auth.example.com/authorize, scopes=[read, write], accessToken=***)",
+            auth.toString(),
+        )
+    }
+
+    @Test
+    @Tag("authoauthtwoimplicit014")
+    @DisplayName("rejects a non ASCII access token with the RFC 7230 message")
+    fun rejectsANonASCIIAccessTokenWithTheRFC7230Message() {
+        // The token comes from a redirect fragment: CR/LF, other control
+        // characters and non-ASCII are refused so they cannot reach the
+        // Authorization header, and nothing is stored.
+        for (bad in listOf("tok\r\nX-Injected: 1", "tok\nx", "tok\u0000x", "tok\u007Fx", "tök")) {
+            val auth = createAuthenticator()
+            val ex = assertThrowsExactly(IllegalArgumentException::class.java) { auth.setAccessToken(bad) }
+            assertEquals(
+                "Access token must contain only printable ASCII characters (RFC 7230 §3.2.6)",
+                ex.message,
+            )
+            assertThrowsExactly(IllegalStateException::class.java) {
+                runBlocking { auth.getAuthHeaders() }
+            }
+        }
+    }
+
+    @Test
+    @Tag("authoauthtwoauthcode004")
+    @DisplayName("the implicit authorization URL percent encodes reserved punctuation and keeps tilde")
+    fun theImplicitAuthorizationURLPercentEncodesReservedPunctuationAndKeepsTilde() {
+        val auth = OAuth2ImplicitAuthenticator(
+            host = "https://api.example.com",
+            clientId = "id-._~*!'()",
+            authorizationUrl = "https://auth.example.com/authorize",
+            scopes = listOf("read")
+        )
+
+        val url = auth.buildAuthorizationUrl("st~*!'() x")
+
+        assertTrue(url.contains("client_id=id-._~%2A%21%27%28%29&"), url)
+        assertTrue(url.contains("state=st~%2A%21%27%28%29%20x"), url)
+    }
+
+    @Test
+    @Tag("authoauthtwoimplicit006")
+    @DisplayName("generated scheme wrapper uses its spec url and scopes")
+    fun generatedSchemeWrapperUsesItsSpecUrlAndScopes() {
+        val auth = BrowserAuthImplicitAuthenticator("https://api.example.com", "cid")
+
+        assertEquals(
+            "https://auth.example.com/authorize?response_type=token&client_id=cid&scope=read",
+            auth.buildAuthorizationUrl(),
+        )
+    }
+
+    @Test
+    @Tag("authscheme016")
+    @DisplayName("an empty implicit scheme environment variable counts as unset and fails naming it")
+    fun anEmptyImplicitSchemeEnvironmentVariableCountsAsUnsetAndFailsNamingIt() {
+        val saved = CredentialEnvironment.lookup
+        CredentialEnvironment.lookup = { name -> if (name == "{{envVarPrefix}}_BROWSER_AUTH_CLIENT_ID") "" else null }
+        try {
+            val ex = assertThrows(IllegalArgumentException::class.java) {
+                BrowserAuthImplicitAuthenticator("https://api.example.com")
+            }
+            assertTrue(ex.message!!.contains("{{envVarPrefix}}_BROWSER_AUTH_CLIENT_ID"), ex.message)
+        } finally {
+            CredentialEnvironment.lookup = saved
+        }
+    }
+
+    @Test
+    @Tag("authoauthtwoimplicit016")
+    @DisplayName("an implicit access token may contain a tab")
+    fun aTabIsAllowedInsideAnAccessToken() {
+        val auth = createAuthenticator()
+        auth.setAccessToken("a\tb")
+        assertEquals("Bearer a\tb", runBlocking { auth.getAuthHeaders() }["Authorization"])
+    }
+}

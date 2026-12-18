@@ -1,0 +1,76 @@
+{{>api_info}}
+
+defmodule {{moduleName}}.ResponseHeaders do
+  @moduledoc """
+  The headers of a response, with lower-cased names. Every line the server sent for a name is kept as
+  its own value, in the order received, and nothing is joined: a cookie's `Expires` date holds a comma.
+
+  `get/2` returns the first value of a name, and `get_all/2` returns every value. Both return `nil`
+  or `[]` when the header is absent. A `nil` argument counts as no headers, and a plain map of names to values, as a
+  transport returns it, is read as its headers would be built by `new/1`.
+  """
+
+  @typedoc "The headers of one response: the lines of each lower-cased name, in the order received."
+  @type t :: %__MODULE__{lines: %{optional(String.t()) => [String.t()]}}
+
+  defstruct lines: %{}
+
+  @doc """
+  Builds the headers from the map of names to values that a transport returns, where a value is a
+  line or a list of lines. Names are lower-cased, and the lines of names that differ only in case
+  are kept together. The headers already built are returned as they are, and `nil` gives none.
+  """
+  @spec new(t() | map() | nil) :: t()
+  def new(%__MODULE__{} = headers), do: headers
+  def new(nil), do: %__MODULE__{}
+
+  def new(headers) do
+    lines =
+      Enum.reduce(headers, %{}, fn {name, values}, acc ->
+        Map.update(acc, normalize_name(name), value_lines(values), &(&1 ++ value_lines(values)))
+      end)
+
+    %__MODULE__{lines: lines}
+  end
+
+  @doc "The first value of a header, or `nil` when the header is absent. Repeated values are never joined."
+  @spec get(t() | map() | nil, String.t()) :: String.t() | nil
+  def get(headers, name), do: List.first(lines_of(headers, normalize_name(name)))
+
+  @doc "Every value of a header, in the order received, or `[]` when the header is absent."
+  @spec get_all(t() | map() | nil, String.t()) :: [String.t()]
+  def get_all(headers, name), do: lines_of(headers, normalize_name(name))
+
+  @doc "Whether the headers carry no line at all."
+  @spec empty?(t() | map() | nil) :: boolean()
+  def empty?(headers), do: names(headers) == []
+
+  @doc "Removes the named headers, matched in any letter case."
+  @spec drop(t() | map() | nil, [String.t()]) :: t()
+  def drop(headers, names) do
+    headers = new(headers)
+    %{headers | lines: Map.drop(headers.lines, Enum.map(names, &normalize_name/1))}
+  end
+
+  @doc false
+  # Every header for display: a header sent once is its value, and a repeated header is the list of
+  # every value, so no value is joined.
+  @spec to_map(t() | map() | nil) :: %{optional(String.t()) => String.t() | [String.t()]}
+  def to_map(headers) do
+    Map.new(names(headers), fn name ->
+      case get_all(headers, name) do
+        [value] -> {name, value}
+        values -> {name, values}
+      end
+    end)
+  end
+
+  defp names(headers), do: Map.keys(new(headers).lines)
+
+  defp lines_of(headers, key), do: Map.get(new(headers).lines, key, [])
+
+  defp normalize_name(name), do: String.downcase(to_string(name))
+
+  defp value_lines(values) when is_list(values), do: Enum.map(values, &to_string/1)
+  defp value_lines(value), do: [to_string(value)]
+end

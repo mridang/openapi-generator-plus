@@ -1,0 +1,89 @@
+{{#classDocs}}
+{{>models/model_class_doc}}
+{{/classDocs}}
+class {{classname}} implements \Ds\Hashable
+{
+{{#candidateSets}}
+{{#byteVariants}}
+{{>one_of_byte_variants}}
+{{/byteVariants}}
+{{/candidateSets}}
+{{#mappingTables}}
+    private const string DISCRIMINATOR_PROPERTY = '{{{property}}}';
+
+    /** @var array<string, class-string|'object'> */
+    private const array DISCRIMINATOR_MAPPING = [
+{{#mappings}}
+        '{{{value}}}' => {{{reference}}}{{separator}}
+{{/mappings}}
+    ];
+{{/mappingTables}}
+{{#candidateSets}}
+{{>one_of_candidates}}
+{{/candidateSets}}
+
+    private mixed $actualInstance;
+
+    public function __construct(mixed $actualInstance = null)
+    {
+        $this->actualInstance = $actualInstance;
+    }
+
+    public function getActualInstance(): mixed
+    {
+        return $this->actualInstance;
+    }
+{{#accessors}}
+
+    /**
+     * Creates this union holding a {{label}}.
+     */
+    public static function from{{label}}({{{nativeType}}} $value): self
+    {
+        return new self($value);
+    }
+
+    /**
+     * Whether this union holds a {{label}}.
+     */
+    public function is{{label}}(): bool
+    {
+        $value = $this->actualInstance;
+
+        return {{{test}}};
+    }
+
+    /**
+     * The {{label}} this union holds, or null when it holds another variant.
+     */
+    public function as{{label}}(): ?{{{nativeType}}}
+    {
+        $value = $this->actualInstance;
+
+        return {{{test}}} ? $value : null;
+    }
+{{/accessors}}
+
+    public static function build(mixed $data): self
+    {
+{{#defaultBuilds}}
+        /* defaultMapping (D187): a missing or unlisted value is the default variant. */
+{{#mappedDefaults}}
+        $discValue = is_array($data) ? ($data[self::DISCRIMINATOR_PROPERTY] ?? null) : null;
+        $class = (is_string($discValue) ? (self::DISCRIMINATOR_MAPPING[$discValue] ?? null) : null)
+            ?? \{{modelPackage}}\{{{className}}}::class;
+{{/mappedDefaults}}
+{{#unmappedDefaults}}
+        $class = \{{modelPackage}}\{{{className}}}::class;
+{{/unmappedDefaults}}
+        return new self(\{{invokerPackage}}\ObjectSerializer::deserialize($data, $class));
+{{/defaultBuilds}}
+{{#strictBuilds}}
+{{>models/model_one_of_strict}}
+{{/strictBuilds}}
+{{#resolvedBuilds}}
+        return new self(\{{invokerPackage}}\ObjectSerializer::resolveOneOf($data, self::oneOfCandidates()));
+{{/resolvedBuilds}}
+    }
+{{>model_equals}}
+}

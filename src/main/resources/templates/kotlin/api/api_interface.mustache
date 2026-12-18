@@ -1,0 +1,92 @@
+{{>api_info}}
+@file:OptIn(kotlin.uuid.ExperimentalUuidApi::class)
+
+package {{package}}
+
+import {{invokerPackage}}.ApiResult
+{{#kotlinApi.hasBodySource}}
+import {{invokerPackage}}.BodySource
+{{/kotlinApi.hasBodySource}}
+{{#kotlinApi.hasBinaryStream}}
+import {{invokerPackage}}.ByteStream
+{{/kotlinApi.hasBinaryStream}}
+{{#kotlinApi.hasJsonLinesStream}}
+import {{invokerPackage}}.JsonLinesStream
+{{/kotlinApi.hasJsonLinesStream}}
+{{#kotlinApi.hasPagedOps}}
+import {{invokerPackage}}.Paginator
+{{/kotlinApi.hasPagedOps}}
+{{#kotlinApi.hasSseStream}}
+import {{invokerPackage}}.SseStream
+{{/kotlinApi.hasSseStream}}
+{{#kotlinApi.hasEventStream}}
+import {{invokerPackage}}.StreamOptions
+{{/kotlinApi.hasEventStream}}
+{{#imports}}import {{import}}
+{{/imports}}
+{{#optionsImports}}
+import {{package}}.options.{{optionsClassName}}
+{{/optionsImports}}
+{{#kotlinApi.groups}}
+{{#operation}}
+{{#vendorExtensions.op.successVariants}}
+{{{importLine}}}
+{{/vendorExtensions.op.successVariants}}
+{{/operation}}
+{{/kotlinApi.groups}}
+
+{{#kotlinApi.groups}}
+/**
+ * {{classname}}Interface is the contract of [{{classname}}]: every operation of the {{baseName}}
+ * API group and its `WithHttpInfo` variant. Depend on it instead of the class to substitute a
+ * hand-written fake in your own tests. A fake overrides the full form of each operation; the
+ * default values of the parameters live here, so an override does not restate them.
+ */
+interface {{classname}}Interface {
+{{#operation}}
+{{#vendorExtensions.kt.streamOnly}}
+
+    /** The `{{operationId}}` operation as a stream; it has no buffered form. */
+{{#vendorExtensions.kt.deprecated}}
+    @Deprecated("This operation is deprecated.")
+{{/vendorExtensions.kt.deprecated}}
+    suspend fun {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.kt.signature}}{{separator}}{{argument.paramName}}: {{#server}}{{classname}}.{{/server}}{{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullDefault}}}{{/vendorExtensions.kt.signature}}{{#vendorExtensions.kt.selects}}, requestContentType: String? = null{{/vendorExtensions.kt.selects}}, streamOptions: StreamOptions? = null): {{{returnType}}}
+{{/vendorExtensions.kt.streamOnly}}
+{{#vendorExtensions.kt.buffered}}
+{{#vendorExtensions.kt.servers}}
+
+    /** Same as [{{operationId}}] but sends the request to the default server. */
+{{#vendorExtensions.kt.deprecated}}
+    @Deprecated("This operation is deprecated.")
+{{/vendorExtensions.kt.deprecated}}
+    suspend fun {{operationId}}({{#vendorExtensions.kt.signatureNoServer}}{{separator}}{{argument.paramName}}: {{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullDefault}}}{{/vendorExtensions.kt.signatureNoServer}}{{#vendorExtensions.kt.selects}}, requestContentType: String? = null{{/vendorExtensions.kt.selects}}): {{{vendorExtensions.decidedCall.callReturnOrUnit}}} {
+        {{#vendorExtensions.kt.returns}}return {{/vendorExtensions.kt.returns}}{{operationId}}({{#vendorExtensions.kt.signatureNoServer}}{{separator}}{{argument.paramName}} = {{argument.paramName}}{{/vendorExtensions.kt.signatureNoServer}}, server = null{{#vendorExtensions.kt.selects}}, requestContentType = requestContentType{{/vendorExtensions.kt.selects}})
+    }
+
+    /** Same as [{{operationId}}WithHttpInfo] but sends the request to the default server. */
+{{#vendorExtensions.kt.deprecated}}
+    @Deprecated("This operation is deprecated.")
+{{/vendorExtensions.kt.deprecated}}
+    suspend fun {{operationId}}WithHttpInfo({{#vendorExtensions.kt.signatureNoServer}}{{separator}}{{argument.paramName}}: {{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullDefault}}}{{/vendorExtensions.kt.signatureNoServer}}{{#vendorExtensions.kt.selects}}, requestContentType: String? = null{{/vendorExtensions.kt.selects}}): ApiResult<{{{vendorExtensions.decidedCall.callReturnOrUnit}}}> {
+        return {{operationId}}WithHttpInfo({{#vendorExtensions.kt.signatureNoServer}}{{separator}}{{argument.paramName}} = {{argument.paramName}}{{/vendorExtensions.kt.signatureNoServer}}, server = null{{#vendorExtensions.kt.selects}}, requestContentType = requestContentType{{/vendorExtensions.kt.selects}})
+    }
+{{/vendorExtensions.kt.servers}}
+
+    /** The `{{operationId}}` operation. */
+{{#vendorExtensions.kt.deprecated}}
+    @Deprecated("This operation is deprecated.")
+{{/vendorExtensions.kt.deprecated}}
+    suspend fun {{operationId}}({{#vendorExtensions.kt.signature}}{{separator}}{{argument.paramName}}: {{#server}}{{classname}}.{{/server}}{{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullDefault}}}{{/vendorExtensions.kt.signature}}{{#vendorExtensions.kt.selects}}, requestContentType: String? = null{{/vendorExtensions.kt.selects}}): {{{vendorExtensions.decidedCall.callReturnOrUnit}}}
+
+    /** The `{{operationId}}` operation with its status code, headers and body. */
+{{#vendorExtensions.kt.deprecated}}
+    @Deprecated("This operation is deprecated.")
+{{/vendorExtensions.kt.deprecated}}
+    suspend fun {{operationId}}WithHttpInfo({{#vendorExtensions.kt.signature}}{{separator}}{{argument.paramName}}: {{#server}}{{classname}}.{{/server}}{{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullDefault}}}{{/vendorExtensions.kt.signature}}{{#vendorExtensions.kt.selects}}, requestContentType: String? = null{{/vendorExtensions.kt.selects}}): ApiResult<{{{vendorExtensions.decidedCall.callReturnOrUnit}}}>
+{{/vendorExtensions.kt.buffered}}
+{{#vendorExtensions.kt.paged}}
+{{>api/operation_pages_interface}}
+{{/vendorExtensions.kt.paged}}
+{{/operation}}
+}
+{{/kotlinApi.groups}}

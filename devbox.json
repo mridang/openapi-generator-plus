@@ -1,0 +1,41 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jetify-com/devbox/0.10.7/.schema/devbox.schema.json",
+  "packages": [
+    "jdk@25",
+    "maven@latest",
+    "lefthook@latest",
+    "gnupg@latest",
+    "elixir@latest",
+    "erlang@latest",
+    "github:mridang/nixpkgs?dir=pkgs/swift#swift"
+  ],
+  "shell": {
+    "init_hook": [
+      "lefthook install"
+    ],
+    "scripts": {
+      "format": [
+        "mvn spotless:apply"
+      ],
+      "test": [
+        "mvn verify"
+      ],
+      "check": [
+        "mvn compile"
+      ],
+      "replit": [
+        "docker build --tag java-repl --file Dockerfile .",
+        "docker run --rm --interactive --tty java-repl"
+      ],
+      "docgen": [
+        "mvn javadoc:javadoc"
+      ],
+      "swift-build": [
+        "cd src/spec/resources/generated/swift && swift build --build-system swiftbuild"
+      ],
+      "swift-test": [
+        "cd src/spec/resources/generated/swift && swift test --build-system swiftbuild"
+      ]
+    }
+  }
+}

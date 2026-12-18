@@ -1,0 +1,16 @@
+module Petstore::Client::Models
+  class DecimalContainers < Dry::Struct
+    ATTRIBUTE_MAP: Hash[Symbol, String]
+    JSON_KEY_MAP: Hash[String, Symbol]
+    OPENAPI_TYPES: Hash[Symbol, String]
+    OPENAPI_FORMATS: Hash[Symbol, String]
+    REQUIRED_NULLABLE: Hash[Symbol, bool]
+    PASSWORD_ATTRIBUTES: Hash[Symbol, bool]
+    def inspect: () -> String
+    def to_s: () -> String
+    def with: (**untyped) -> DecimalContainers
+    attr_reader amounts: Array[BigDecimal]?
+    attr_reader unique_amounts: Set[BigDecimal]?
+    attr_reader amounts_by_name: Hash[String, BigDecimal]?
+  end
+end

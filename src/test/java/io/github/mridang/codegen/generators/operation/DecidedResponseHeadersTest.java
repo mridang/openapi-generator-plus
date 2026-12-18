@@ -1,0 +1,234 @@
+package io.github.mridang.codegen.generators.operation;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders.Header;
+import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect.Kind;
+import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect.Parser;
+import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect.SetCookie;
+import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect.Value;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+import org.junit.jupiter.api.Test;
+import org.openapitools.codegen.CodegenOperation;
+import org.openapitools.codegen.CodegenProperty;
+import org.openapitools.codegen.CodegenResponse;
+
+class DecidedResponseHeadersTest {
+
+    private static ResponseHeaderDialect dialect(SetCookie setCookie) {
+        return ResponseHeaderDialect.of(setCookie, (kind, declared) -> {
+                    switch (kind) {
+                        case INTEGER:
+                            return Value.of("int", Parser.INTEGER, "parseInt");
+                        case LONG:
+                            return Value.of("long", Parser.LONG, "parseLong");
+                        case NUMBER:
+                            return Value.of(declared, Parser.DOUBLE, "parseDouble");
+                        case BOOLEAN:
+                            return Value.of("bool", Parser.BOOLEAN, "parseBool");
+                        case DATE_TIME:
+                            return Value.of("instant", Parser.DATE_TIME, "parseInstant");
+                        default:
+                            return Value.text("text");
+                    }
+                })
+                .fields((item, list) -> list ? item + "[]" : item);
+    }
+
+    private static CodegenProperty scalar(String name, Kind kind) {
+        CodegenProperty property = new CodegenProperty();
+        property.baseName = name;
+        property.name = name.replace("-", "");
+        property.dataType = kind.key();
+        property.isBoolean = kind == Kind.BOOLEAN;
+        property.isLong = kind == Kind.LONG;
+        property.isInteger = kind == Kind.INTEGER;
+        property.isNumber = kind == Kind.NUMBER;
+        property.isDateTime = kind == Kind.DATE_TIME;
+        return property;
+    }
+
+    private static CodegenProperty list(String name, Kind kind) {
+        CodegenProperty property = new CodegenProperty();
+        property.baseName = name;
+        property.name = name;
+        property.isArray = true;
+        property.items = scalar(name, kind);
+        return property;
+    }
+
+    private static CodegenResponse response(boolean success, CodegenProperty... headers) {
+        CodegenResponse response = new CodegenResponse();
+        response.is2xx = success;
+        response.headers.addAll(List.of(headers));
+        return response;
+    }
+
+    private static DecidedResponseHeaders decide(SetCookie setCookie, CodegenResponse... responses) {
+        CodegenOperation op = new CodegenOperation();
+        op.responses = new ArrayList<>(List.of(responses));
+        return DecidedResponseHeaders.of(op, "ReadItem", dialect(setCookie));
+    }
+
+    private static Header only(SetCookie setCookie, CodegenProperty header) {
+        return decide(setCookie, response(true, header)).headers().get(0);
+    }
+
+    @Test
+    void theHeadersOfTheSuccessResponsesAreMergedByNameWithoutCase() {
+        DecidedResponseHeaders decided = decide(
+                SetCookie.NONE,
+                response(true, scalar("X-Count", Kind.INTEGER), scalar("Content-Type", Kind.STRING)),
+                response(true, scalar("x-count", Kind.STRING), scalar("X-Done", Kind.BOOLEAN)),
+                response(false, scalar("X-Error", Kind.STRING)));
+        assertEquals(
+                List.of("X-Count", "X-Done"),
+                decided.headers().stream().map(Header::wireName).collect(Collectors.toList()));
+        assertEquals(1, decided.headers().get(1).index());
+        assertEquals("ReadItemResponseHeaders", decided.className());
+        assertTrue(decided.present());
+    }
+
+    @Test
+    void anOperationWithoutDeclaredHeadersHasNone() {
+        assertFalse(decide(SetCookie.NONE, response(false, scalar("X-Error", Kind.STRING))).present());
+        assertFalse(DecidedResponseHeaders.of(new CodegenOperation(), "Read", dialect(SetCookie.NONE)).present());
+    }
+
+    @Test
+    void theKindOfAValueComesFromItsSchema() {
+        for (Kind kind : Kind.values()) {
+            assertEquals(kind.key(), only(SetCookie.NONE, scalar("X", kind)).kind());
+            assertEquals(kind.key(), only(SetCookie.NONE, list("X", kind)).kind());
+        }
+    }
+
+    @Test
+    void aListIsTypedByItsItems() {
+        Header header = only(SetCookie.NONE, list("X-Ids", Kind.LONG));
+        assertTrue(header.isArray());
+        assertEquals("long", header.itemType());
+        assertEquals("long[]", header.fieldType());
+        assertEquals("long[]", header.docType());
+        assertEquals("parseLong", header.parser());
+        assertTrue(header.isParsedList());
+    }
+
+    @Test
+    void theShapeOfAFieldIsOneOfFour() {
+        assertTrue(only(SetCookie.NONE, scalar("X", Kind.STRING)).isPlainText());
+        assertTrue(only(SetCookie.NONE, list("X", Kind.STRING)).isTextList());
+        assertTrue(only(SetCookie.NONE, scalar("X", Kind.NUMBER)).isParsedScalar());
+        assertTrue(only(SetCookie.NONE, list("X", Kind.NUMBER)).isParsedList());
+    }
+
+    @Test
+    void setCookieFollowsTheDialect() {
+        CodegenProperty cookie = scalar("Set-Cookie", Kind.INTEGER);
+        Header none = only(SetCookie.NONE, cookie);
+        assertFalse(none.isSetCookie());
+        assertFalse(none.isArray());
+        Header marked = only(SetCookie.MARKED, cookie);
+        assertTrue(marked.isSetCookie());
+        assertFalse(marked.isArray());
+        assertEquals("int", marked.fieldType());
+        Header lines = only(SetCookie.LINES, cookie);
+        assertTrue(lines.isArray());
+        assertEquals("int[]", lines.fieldType());
+        Header strings = only(SetCookie.LINES_OF_STRINGS, cookie);
+        assertTrue(strings.isArray());
+        assertEquals("text[]", strings.fieldType());
+        assertTrue(strings.isTextValue());
+    }
+
+    @Test
+    void setCookieIsRecognisedInAnyCase() {
+        assertTrue(only(SetCookie.MARKED, scalar("SET-COOKIE", Kind.STRING)).isSetCookie());
+    }
+
+    @Test
+    void aDescriptionComesFromTheHeaderOrFromTheDeclaration() {
+        CodegenProperty described = scalar("X-A", Kind.STRING);
+        described.description = "How many";
+        CodegenOperation op = new CodegenOperation();
+        op.responses = new ArrayList<>(List.of(response(true, described, scalar("X-B", Kind.STRING))));
+        op.vendorExtensions.put(
+                "declaredResponseHeaders", Map.of("x-b", Map.of("description", "Which one", "example", "3")));
+        List<Header> headers = DecidedResponseHeaders
+                .of(op, "Read", dialect(SetCookie.NONE).descriptions(text -> text + "!"))
+                .headers();
+        assertEquals("How many!", headers.get(0).description());
+        assertFalse(headers.get(0).hasExample());
+        assertEquals("Which one!", headers.get(1).description());
+        assertTrue(headers.get(1).hasDescription());
+        assertEquals("3", headers.get(1).example());
+    }
+
+    @Test
+    void anExampleIsWrittenAsTheLanguageWritesDocumentation() {
+        CodegenOperation op = new CodegenOperation();
+        op.responses = new ArrayList<>(List.of(response(true, scalar("X-B", Kind.STRING))));
+        op.vendorExtensions.put("declaredResponseHeaders", Map.of("x-b", Map.of("example", "3")));
+        Header header = DecidedResponseHeaders.of(op, "Read", dialect(SetCookie.NONE))
+                .withDocBlock(text -> "b:" + text)
+                .headers()
+                .get(0);
+        assertEquals("b:3", header.headerExampleDoc());
+    }
+
+    @Test
+    void theFieldNameAndTheDocTypeAreTheLanguages() {
+        CodegenOperation op = new CodegenOperation();
+        op.responses = new ArrayList<>(List.of(response(true, list("X-Ids", Kind.STRING))));
+        Header header = DecidedResponseHeaders.of(op, "Read", dialect(SetCookie.NONE)
+                        .fieldNames((wireName, varName) -> wireName + "Field")
+                        .docTypes((item, list) -> "list<" + item + ">"))
+                .headers()
+                .get(0);
+        assertEquals("X-IdsField", header.fieldName());
+        assertEquals("list<text>", header.docType());
+        assertEquals("x-ids", header.lowerName());
+    }
+
+    @Test
+    void theFileNeedsExactlyTheParsersItsValuesUse() {
+        DecidedResponseHeaders decided = decide(
+                SetCookie.NONE,
+                response(true, scalar("A", Kind.INTEGER), list("B", Kind.DATE_TIME), scalar("C", Kind.STRING)));
+        assertTrue(decided.usesInteger());
+        assertTrue(decided.usesIntegral());
+        assertTrue(decided.usesNumeric());
+        assertTrue(decided.usesDateTime());
+        assertFalse(decided.usesLong());
+        assertFalse(decided.usesInt64());
+        assertFalse(decided.usesFractional());
+        assertFalse(decided.usesBoolean());
+        assertTrue(decided.usesParser());
+        assertTrue(decided.parsesValues());
+        assertTrue(decided.declaresParsedKinds());
+        assertTrue(decided.hasArray());
+        assertTrue(decided.hasScalar());
+        assertTrue(decided.hasSplitList());
+        assertFalse(decided.hasSetCookie());
+        assertTrue(decided.hasReaders());
+        assertTrue(decided.readsBeyondText());
+    }
+
+    @Test
+    void aTypeOfSetCookieLinesNeedsNoParserAndNoSplit() {
+        DecidedResponseHeaders decided =
+                decide(SetCookie.LINES_OF_STRINGS, response(true, scalar("Set-Cookie", Kind.NUMBER)));
+        assertTrue(decided.hasSetCookie());
+        assertFalse(decided.hasSplitList());
+        assertFalse(decided.hasReaders());
+        assertFalse(decided.usesParser());
+        assertFalse(decided.parsesValues());
+        assertFalse(decided.readsBeyondText());
+        assertTrue(decided.declaresParsedKinds());
+    }
+}

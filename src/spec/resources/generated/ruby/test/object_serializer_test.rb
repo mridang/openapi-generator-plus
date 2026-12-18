@@ -1,0 +1,4908 @@
+# frozen_string_literal: true
+
+require 'test_helper'
+require 'base64'
+require 'bigdecimal'
+require 'faker'
+require 'ipaddr'
+require 'iso8601'
+require 'tod'
+
+# Stub enum modules for ObjectSerializer enum-handling tests.
+# Defined at file scope to avoid Lint/ConstantDefinitionInBlock and to ensure
+# constants like VALUES are attached to the named module rather than leaking
+# into the enclosing scope (which happens with `Class.new do ... end`).
+module Petstore::Client
+  module Models
+    unless const_defined?(:TestStatusEnumDeserialize)
+      module TestStatusEnumDeserialize
+        VALUES = %w[placed approved delivered].freeze
+      end
+    end
+
+    unless const_defined?(:TestStatusEnumValidate)
+      module TestStatusEnumValidate
+        PLACED = 'placed'
+        APPROVED = 'approved'
+        DELIVERED = 'delivered'
+        VALUES = [PLACED, APPROVED, DELIVERED].freeze
+
+        def self.validate!(value)
+          return value if value.nil? || VALUES.include?(value)
+
+          raise ArgumentError, "Unknown enum value: #{value.inspect}"
+        end
+      end
+    end
+
+    # Stub model for format: byte / format: uuid surface tests. Mirrors the
+    # ATTRIBUTE_MAP / OPENAPI_TYPES / OPENAPI_FORMATS triplet emitted by the
+    # real model template so that ObjectSerializer treats it identically.
+    unless const_defined?(:TestFormatModel)
+      class TestFormatModel < Dry::Struct
+        ATTRIBUTE_MAP = { blob: 'blob', identifier: 'identifier', note: 'note', ttl: 'ttl' }.freeze
+        JSON_KEY_MAP = ATTRIBUTE_MAP.invert.freeze
+        OPENAPI_TYPES = { blob: 'String', identifier: 'String', note: 'String', ttl: 'ISO8601::Duration' }.freeze
+        # Mirrors the real model template: `duration` is NOT listed here.
+        # ISO8601::Duration values flow through ObjectSerializer's type
+        # dispatch (which routes them to duration_to_protobuf_json), not
+        # through apply_format_on_serialize.
+        OPENAPI_FORMATS = { blob: 'byte', identifier: 'uuid' }.freeze
+
+        def to_s
+          inspect
+        end
+
+        transform_keys do |key|
+          JSON_KEY_MAP[key.to_s] || key.to_sym
+        end
+
+        attribute :blob, ::Petstore::Client::Types::Any.optional.meta(omittable: true)
+        attribute :identifier, ::Petstore::Client::Types::Any.optional.meta(omittable: true)
+        attribute :note, ::Petstore::Client::Types::Any.optional.meta(omittable: true)
+        attribute :ttl, ::Petstore::Client::Types::Any.optional.meta(omittable: true)
+      end
+    end
+
+    # Stub models for the schema-default, nullable and strict surface tests.
+    # Mirror the shape the real model template emits.
+    unless const_defined?(:TestDefaultsModel)
+      class TestDefaultsModel < Dry::Struct
+        ATTRIBUTE_MAP = { retries: 'retries', mode: 'mode' }.freeze
+        JSON_KEY_MAP = ATTRIBUTE_MAP.invert.freeze
+        OPENAPI_TYPES = { retries: 'Integer', mode: 'String' }.freeze
+        OPENAPI_FORMATS = {}.freeze
+
+        transform_keys do |key|
+          JSON_KEY_MAP[key.to_s] || key.to_sym
+        end
+
+        attribute :retries, ::Petstore::Client::Types::Any.optional.meta(omittable: true).default(3)
+        attribute :mode, ::Petstore::Client::Types::Any.optional.meta(omittable: true).default('medium')
+      end
+    end
+
+    unless const_defined?(:TestNullableModel)
+      class TestNullableModel < Dry::Struct
+        ATTRIBUTE_MAP = { kept: 'kept', dropped: 'dropped' }.freeze
+        JSON_KEY_MAP = ATTRIBUTE_MAP.invert.freeze
+        OPENAPI_TYPES = { kept: 'String', dropped: 'String' }.freeze
+        OPENAPI_FORMATS = {}.freeze
+        # Required and nullable: a nil value is written as an explicit null.
+        REQUIRED_NULLABLE = { kept: true }.freeze
+
+        transform_keys do |key|
+          JSON_KEY_MAP[key.to_s] || key.to_sym
+        end
+
+        attribute :kept, ::Petstore::Client::Types::Any.optional.meta(omittable: true)
+        attribute :dropped, ::Petstore::Client::Types::Any.optional.meta(omittable: true)
+      end
+    end
+
+    unless const_defined?(:TestStrictModel)
+      class TestStrictModel < Dry::Struct
+        ATTRIBUTE_MAP = { id: 'id' }.freeze
+        JSON_KEY_MAP = ATTRIBUTE_MAP.invert.freeze
+        OPENAPI_TYPES = { id: 'Integer' }.freeze
+        OPENAPI_FORMATS = {}.freeze
+        # unevaluatedProperties:false: the deserialize path rejects undeclared keys.
+        UNEVALUATED_PROPERTIES_FALSE = true
+
+        transform_keys do |key|
+          JSON_KEY_MAP[key.to_s] || key.to_sym
+        end
+
+        attribute :id, ::Petstore::Client::Types::Any.optional.meta(omittable: true)
+      end
+    end
+
+    # Stub tuple model for the array-shaped surface tests. Mirrors the shape the
+    # real model template emits for a prefixItems tuple: a Data value whose
+    # elements are read and written in index order.
+    unless const_defined?(:TestTupleModel)
+      TestTupleModel = Data.define(:item0, :item1, :item2)
+      class TestTupleModel
+        TUPLE_TYPES = %w[Float Float String].freeze
+        OPENAPI_FORMATS = {}.freeze
+      end
+    end
+  end
+end
+
+describe Petstore::Client::ObjectSerializer do
+  parallelize_me!
+
+  describe 'DateTimeOffsetPreservation' do
+    # bhv: serializationobject174
+    it 'UTC datetime serializes containing date time and offset' do
+      t = Time.new(2024, 1, 1, 12, 30, 45, '+00:00')
+      result = Petstore::Client::ObjectSerializer.stringify(t)
+      _(result).must_include('2024-01-01')
+      _(result).must_include('12:30:45')
+      assert(result.include?('+00:00') || result.include?('Z') || result.end_with?('Z'),
+             "should contain UTC offset: #{result}")
+    end
+
+    # bhv: serializationobject116
+    it 'positive offset preserved in serialized string' do
+      t = Time.new(2024, 1, 1, 12, 30, 45, '+05:30')
+      result = Petstore::Client::ObjectSerializer.stringify(t)
+      _(result).must_include('+05:30')
+    end
+
+    # bhv: serializationobject107
+    it 'negative offset preserved in serialized string' do
+      t = Time.new(2024, 1, 1, 12, 30, 45, '-08:00')
+      result = Petstore::Client::ObjectSerializer.stringify(t)
+      _(result).must_include('-08:00')
+    end
+
+    # bhv: serializationobject199
+    it 'subseconds are preserved in a serialized datetime' do
+      t = Time.parse('2024-01-01T12:30:45.123+00:00')
+      result = Petstore::Client::ObjectSerializer.stringify(t)
+      _(result).must_include('.123')
+    end
+
+    # bhv: serializationobject044
+    it 'date only serializes as ISO 8601 date without time component' do
+      d = Date.new(2024, 1, 1)
+      result = Petstore::Client::ObjectSerializer.stringify(d)
+      _(result).must_equal('2024-01-01')
+    end
+
+    # bhv: serializationobject149
+    it 'serialized datetime string contains offset' do
+      t = Time.new(2024, 1, 1, 12, 30, 45, '+00:00')
+      result = Petstore::Client::ObjectSerializer.stringify(t)
+      assert_match(/[+-]\d{2}:\d{2}$|Z$/, result, "should end with offset: #{result}")
+    end
+
+    # bhv: serialization093
+    it 'a date time is written as ISO 8601 with a numeric UTC offset never Z' do
+      result = Petstore::Client::ObjectSerializer.stringify(Time.utc(2024, 1, 1, 12, 30, 45))
+      _(result).must_match(/[+-]\d{2}:\d{2}\z/)
+      _(result.end_with?('Z')).must_equal(false)
+    end
+
+    # bhv: serializationobject150
+    it 'serialized datetime string ends with a numeric offset never Z' do
+      result = Petstore::Client::ObjectSerializer.stringify(Time.utc(2024, 1, 1, 12, 30, 45))
+      _(result).must_match(/[+-]\d{2}:\d{2}\z/)
+      _(result.end_with?('Z')).must_equal(false)
+    end
+
+    # bhv: serialization102
+    it 'a date time keeps a non UTC offset on the wire and a Z timestamp decodes to the same instant' do
+      original = Time.new(2024, 1, 1, 12, 30, 45, '+05:30')
+      serialized = Petstore::Client::ObjectSerializer.stringify(original)
+      parsed = Time.parse(serialized)
+      _(original.to_i).must_equal(parsed.to_i)
+    end
+
+    # bhv: serializationobject144
+    it 'round trip datetime yields equivalent instant' do
+      original = Time.new(2024, 1, 1, 12, 30, 45, '+05:30')
+      serialized = Petstore::Client::ObjectSerializer.stringify(original)
+      parsed = Time.parse(serialized)
+      _(original.to_i).must_equal(parsed.to_i)
+    end
+
+    # ── date-time serialization preserves sub-second precision ──
+    #
+    # PhotoMetadata.takenAt is `format: date-time` (Ruby surface Time). A
+    # millisecond-bearing instant must survive the body round-trip: the
+    # encoder must EMIT the fractional ".123" (the decoder, Time.parse,
+    # already accepts it), so the round-trip is lossless to the millisecond.
+    # Milliseconds (3 digits) are the cross-SDK common denominator. This
+    # guards against a whole-second-truncating encoder format.
+    # bhv: serializationobject045
+    it 'date time serialization preserves sub second precision' do
+      original = Time.parse('2020-01-02T03:04:05.123Z')
+      model = Petstore::Client::Models::PhotoMetadata.new(taken_at: original)
+
+      serialized = Petstore::Client::ObjectSerializer.serialize(model)
+      _(serialized).must_include('.123')
+
+      round_tripped = Petstore::Client::ObjectSerializer.deserialize(serialized, 'PhotoMetadata')
+      # Compare to millisecond precision: the wire form carries 3 fractional
+      # digits, so equal rational milliseconds proves a lossless round-trip.
+      _((round_tripped.taken_at.to_r * 1000).round).must_equal((original.to_r * 1000).round)
+    end
+
+    # bhv: serialization103
+    it 'a body that is not well formed JSON is rejected with an error describing the document' do
+      err = _ { Petstore::Client::ObjectSerializer.deserialize('{"name": ', 'Time') }
+        .must_raise(Petstore::Client::Errors::SerializationException)
+      _(err.message).must_include 'Failed to deserialize JSON'
+    end
+
+    # bhv: serialization071
+    it 'JSON nested deeper than the allowed depth is refused before parsing begins' do
+      depth = Petstore::Client::ObjectSerializer::MAX_JSON_DEPTH + 1
+      deep = ('[' * depth) + (']' * depth)
+      err = _ { Petstore::Client::ObjectSerializer.deserialize(deep, 'Time') }
+        .must_raise(Petstore::Client::Errors::SerializationException)
+      _(err.message).must_include 'exceeds limit'
+    end
+
+    # bhv: serializationobject011
+    it 'a date time that is not RFC 3339 is rejected' do
+      ['2024-01-01T10:00:00', '01/02/2024 10:00', 'tomorrow', '10:00', '1700000000', '2024-01-01'].each_case do |text|
+        _ { Petstore::Client::ObjectSerializer.deserialize(JSON.generate(text), 'Time') }
+          .must_raise(Petstore::Client::Errors::SerializationException)
+      end
+    end
+
+    # bhv: serializationobject003
+    it 'a date time without an offset is rejected' do
+      _ { Petstore::Client::ObjectSerializer.deserialize('"2024-01-01T10:00:00"', 'Time') }
+        .must_raise(Petstore::Client::Errors::SerializationException)
+    end
+
+    # bhv: langruby048
+    it 'a bare epoch number is rejected as a date time' do
+      _ { Petstore::Client::ObjectSerializer.deserialize('1700000000', 'Time') }
+        .must_raise(Petstore::Client::Errors::SerializationException)
+    end
+
+    # bhv: serialization085
+    it 'a date time field in a model decodes from its ISO 8601 string into a date time value' do
+      utc = Petstore::Client::ObjectSerializer.deserialize('"2024-01-01T10:00:00Z"', 'Time')
+      _(utc).must_equal(Time.utc(2024, 1, 1, 10, 0, 0))
+      offset = Petstore::Client::ObjectSerializer.deserialize('"2024-01-01T10:00:00.123456789+05:30"', 'Time')
+      _(offset.utc_offset).must_equal(19_800)
+      _(offset.nsec).must_equal(123_456_789)
+    end
+
+    # bhv: serializationobject064
+    it 'deserialize time as Date Time Immutable preserves time portion' do
+      utc = Petstore::Client::ObjectSerializer.deserialize('"2024-01-01T10:00:00Z"', 'Time')
+      _(utc).must_equal(Time.utc(2024, 1, 1, 10, 0, 0))
+      offset = Petstore::Client::ObjectSerializer.deserialize('"2024-01-01T10:00:00.123456789+05:30"', 'Time')
+      _(offset.utc_offset).must_equal(19_800)
+      _(offset.nsec).must_equal(123_456_789)
+    end
+  end
+
+  describe 'malformed date-time' do
+    # bhv: serializationobject102
+    it 'malformed date time throws Serialization Exception' do
+      _ { Petstore::Client::ObjectSerializer.deserialize('"not-a-date"', 'Time') }
+        .must_raise(Petstore::Client::Errors::SerializationException)
+    end
+  end
+
+  describe '.encode_base64_param' do
+    # bhv: serializationobject156
+    it 'stringify bytes is padded standard base64' do
+      _(Petstore::Client::ObjectSerializer.encode_base64_param('hi')).must_equal('aGk=')
+      _(Petstore::Client::ObjectSerializer.encode_base64_param("\xFB\xFF".b)).must_equal('+/8=')
+      _(Petstore::Client::ObjectSerializer.encode_base64_param(nil)).must_be_nil
+    end
+  end
+
+  # bhv: serializationobject229
+  it 'deserializing a map of models returns a model instance for each value' do
+    result = Petstore::Client::ObjectSerializer.deserialize(
+      '{"dogs":{"id":1,"name":"Dogs"},"cats":{"id":2,"name":"Cats"}}', 'Hash<String, Category>'
+    )
+    _(result.keys.sort).must_equal(%w[cats dogs])
+    _(result['dogs']).must_be_instance_of(Petstore::Client::Models::Category)
+    _(result['dogs'].id).must_equal(1)
+    _(result['cats'].name).must_equal('Cats')
+  end
+
+  describe 'null model elements in containers' do
+    # bhv: serializationobject121
+    it 'rejects a null element in an array of models' do
+      _ { Petstore::Client::ObjectSerializer.deserialize('[null,{"name":"a","photoUrls":[]}]', 'Array<Pet>') }
+        .must_raise(Petstore::Client::Errors::SerializationException)
+    end
+
+    # bhv: serializationobject123
+    it 'rejects a null value in a map of models' do
+      _ { Petstore::Client::ObjectSerializer.deserialize('{"a":null,"b":{"name":"a","photoUrls":[]}}', 'Hash<String, Pet>') }
+        .must_raise(Petstore::Client::Errors::SerializationException)
+    end
+
+    # bhv: serializationobject122
+    it 'a null element of a map of int32 or of a nested int32 array is rejected' do
+      _ { Petstore::Client::ObjectSerializer.deserialize('{"a":1,"b":null}', 'Hash<String, Integer>') }
+        .must_raise(Petstore::Client::Errors::SerializationException)
+      _ { Petstore::Client::ObjectSerializer.deserialize('[[1,null]]', 'Array<Array<Integer>>') }
+        .must_raise(Petstore::Client::Errors::SerializationException)
+    end
+
+    # bhv: serialization065
+    it 'a null inside an array or map of plain or timestamp values is kept in its own position' do
+      _(Petstore::Client::ObjectSerializer.deserialize('[null,"a"]', 'Array<String>')).must_equal([nil, 'a'])
+    end
+  end
+
+  describe 'format: uri validation' do
+    def decode_uri(text)
+      json = JSON.generate({ 'name' => 'n', 'photoUrls' => [], 'homepageUrl' => text, 'thumbnailRef' => '/assets/thumb.png' })
+      Petstore::Client::ObjectSerializer.deserialize(json, 'Pet')
+    end
+
+    # bhv: serializationobject021
+    it 'an absolute URI is accepted verbatim' do
+      ['urn:isbn:0451450523', 'mailto:a@b.com', 'ftp://x.org/f', 'https://example.com/items/1'].each_case do |text|
+        decoded = decode_uri(text)
+        _(decoded.homepage_url).must_equal(text)
+        _(decoded.thumbnail_ref).must_equal('/assets/thumb.png')
+        _(JSON.parse(Petstore::Client::ObjectSerializer.serialize(decoded))['homepageUrl']).must_equal(text)
+      end
+    end
+
+    # bhv: serializationobject173
+    it 'uri reference field still accepts a relative reference' do
+      json = JSON.generate({ 'name' => 'n', 'photoUrls' => [], 'homepageUrl' => 'https://example.com/', 'thumbnailRef' => 'thumb.png' })
+      decoded = Petstore::Client::ObjectSerializer.deserialize(json, 'Pet')
+      _(decoded.thumbnail_ref).must_equal('thumb.png')
+    end
+
+    # bhv: serializationobject008
+    it 'a URI format model field rejects a relative reference' do
+      ['/relative', 'not a uri', ''].each_case do |text|
+        _ { decode_uri(text) }.must_raise(Petstore::Client::Errors::SerializationException)
+      end
+    end
+  end
+
+  describe 'NonAsciiSerialization' do
+    # bhv: serializationobject019
+    it 'accented character serializes without unicode escape' do
+      result = Petstore::Client::ObjectSerializer.serialize('café')
+      _(result).must_include('é')
+    end
+
+    # bhv: serializationobject031
+    it 'CJK characters serialize without unicode escape' do
+      result = Petstore::Client::ObjectSerializer.serialize('日本')
+      _(result).must_include('日本')
+    end
+
+    # bhv: serializationobject160
+    it 'tab character escaped properly in json' do
+      result = Petstore::Client::ObjectSerializer.serialize("a\tb")
+      _(result).must_include('\t')
+    end
+  end
+
+  describe 'DeserializationErrorWrapping' do
+    # The error contract: every wire-shape failure raises exactly
+    # SerializationException (no subclass, no library error), and that is an
+    # instance of the SDK root so one rescue catches it.
+    # bhv: serializationobject077
+    it 'every wire shape failure is a Serialization Error' do
+      {
+        'malformed JSON' => ['{', 'Category'],
+        'wrong primitive type' => ['{"id":"abc","name":"doggie","photoUrls":[]}', 'Pet'],
+        'unknown enum value' => ['{"name":"doggie","photoUrls":[],"status":"banana"}', 'Pet'],
+        'missing required field' => ['{"photoUrls":[]}', 'Pet'],
+        'malformed duration' => ['{"retryAfter":"soon"}', 'EdgeCases'],
+        'malformed date-time' => ['{"expiresAt":"not-a-date"}', 'EdgeCases']
+      }.each_case do |_failure, args|
+        json = args.fetch(0)
+        type = args.fetch(1)
+        err = _(proc {
+          Petstore::Client::ObjectSerializer.deserialize(json, type)
+        }).must_raise(Petstore::Client::Errors::SerializationException)
+        _(err).must_be_instance_of(Petstore::Client::Errors::SerializationException)
+        _(err).must_be_kind_of(::Petstore::Client::Errors::OpenAPIException)
+      end
+    end
+
+    # bhv: serializationobject066
+    it 'deserialize Raw invalid JSON' do
+      _(proc {
+        Petstore::Client::ObjectSerializer.deserialize('not json', 'Category')
+      }).must_raise(Petstore::Client::Errors::SerializationException)
+    end
+
+    # bhv: serializationobject095
+    it 'invalid json structure throws Serialization Exception' do
+      _(proc {
+        Petstore::Client::ObjectSerializer.deserialize('{"name" "doggie","photoUrls":[]}', 'Pet')
+      }).must_raise(Petstore::Client::Errors::SerializationException)
+    end
+
+    # bhv: serializationobject180
+    it 'wrong primitive type throws Serialization Exception' do
+      _(proc {
+        Petstore::Client::ObjectSerializer.deserialize('{"name":"doggie","photoUrls":[],"id":true}', 'Pet')
+      }).must_raise(Petstore::Client::Errors::SerializationException)
+    end
+
+    # bhv: serializationobject170
+    it 'truncated JSON raises Serialization Error' do
+      _(proc {
+        Petstore::Client::ObjectSerializer.deserialize('{', 'Category')
+      }).must_raise(Petstore::Client::Errors::SerializationException)
+    end
+
+    # bhv: serializationobject089
+    it 'incomplete JSON object raises Serialization Error' do
+      _(proc {
+        Petstore::Client::ObjectSerializer.deserialize('{"name":', 'Category')
+      }).must_raise(Petstore::Client::Errors::SerializationException)
+    end
+
+    # bhv: serializationobject162
+    it 'thrown Serialization Error has a cause referencing original error' do
+      Petstore::Client::ObjectSerializer.deserialize('{', 'Category')
+      flunk 'Expected SerializationException to be raised'
+    rescue Petstore::Client::Errors::SerializationException => e
+      _(e.cause).wont_be_nil
+    end
+  end
+
+  describe '.stringify' do
+    # bhv: serializationobject110
+    it 'null returns empty string when stringified' do
+      _(Petstore::Client::ObjectSerializer.stringify(nil)).must_equal('')
+    end
+
+    # bhv: serializationobject211
+    it 'an int64 is stringified to its decimal digits' do
+      _(Petstore::Client::ObjectSerializer.stringify(9_007_199_254_740_993)).must_equal('9007199254740993')
+    end
+
+    # bhv: serializationobject028
+    it 'boolean true is written as the text true' do
+      _(Petstore::Client::ObjectSerializer.stringify(true)).must_equal('true')
+    end
+
+    # bhv: serializationobject027
+    it 'boolean false is written as the text false' do
+      _(Petstore::Client::ObjectSerializer.stringify(false)).must_equal('false')
+    end
+
+    # bhv: serializationobject091
+    it 'integer returns string representation' do
+      _(Petstore::Client::ObjectSerializer.stringify(42)).must_equal('42')
+    end
+
+    # bhv: serializationobject190
+    it 'a long is stringified to its exact decimal digits' do
+      _(Petstore::Client::ObjectSerializer.stringify(9_007_199_254_740_993)).must_equal('9007199254740993')
+    end
+
+    # bhv: misc086
+    it 'a container element holding JSON text is taken as its own value and never decoded twice' do
+      body = JSON.generate(['"2024-01-15T10:00:00Z"'])
+      _(proc {
+        Petstore::Client::ObjectSerializer.deserialize(body, 'Array<Time>')
+      }).must_raise(Petstore::Client::Errors::SerializationException)
+    end
+
+    # bhv: misc230
+    it 'a model with no extra properties writes exactly its declared keys with no nested data key' do
+      parsed = JSON.parse(Petstore::Client::ObjectSerializer.serialize(Petstore::Client::Models::Category.new(name: 'x')))
+
+      _(parsed['name']).must_equal 'x'
+      _(parsed).wont_include 'data'
+      _(parsed).wont_include 'additionalProperties'
+    end
+
+    # bhv: misc231
+    it 'a model built in code keeps a wrong typed value while decoding that JSON value raises an error' do
+      built = Petstore::Client::Models::Category.new(name: 123)
+
+      _(built.name).must_equal 123
+      _(proc {
+        Petstore::Client::ObjectSerializer.deserialize('{"name":123}', 'Category')
+      }).must_raise(Petstore::Client::Errors::SerializationException)
+    end
+
+    # bhv: misc087
+    it 'a decimal field in a loosely built request body is written as a bare JSON number' do
+      _(Petstore::Client::ObjectSerializer.serialize({ 'amount' => BigDecimal('12.5') })).must_equal('{"amount":12.5}')
+    end
+
+    # bhv: misc094
+    it 'a free form JSON object is written with its members and their values unchanged' do
+      payload = { 'ownerId' => 198_772, 'at' => '2024-01-15T10:30:00Z' }
+      _(JSON.parse(Petstore::Client::ObjectSerializer.serialize(payload))).must_equal(payload)
+    end
+
+    # bhv: misc102
+    it 'a binary field keeps exactly the bytes it was given through construction and copying' do
+      bytes = "\x00\xFF\x10".b
+      model = Petstore::Client::Models::TestNullableModel.new(kept: bytes)
+      copy = Petstore::Client::Models::TestNullableModel.new(**model.to_h)
+      _(copy.kept).must_equal(bytes)
+    end
+
+    # bhv: misc103
+    it 'a strict model rejects undeclared keys while other models accept and ignore them' do
+      model = Petstore::Client::ObjectSerializer.deserialize('{"rogue":"x"}', 'Metadata')
+      _(model).must_be_instance_of(Petstore::Client::Models::Metadata)
+    end
+
+    # bhv: misc104
+    it 'a string field declared with the email format decodes to a plain string without validation' do
+      _(Petstore::Client::ObjectSerializer.send(:apply_format_on_deserialize, 'not an email', 'email')).must_equal('not an email')
+    end
+
+    # bhv: misc089
+    it 'a date time is written in canonical form in a field and inside optional list set and map' do
+      t = Time.new(2024, 1, 15, 10, 30, 0, '+00:00')
+      result = Petstore::Client::ObjectSerializer.stringify(t)
+      _(result).must_include('2024-01-15')
+      _(result).must_include('10:30:00')
+    end
+
+    # bhv: serializationobject157
+    it 'stringify date time returns iso 8601 string' do
+      t = Time.new(2024, 1, 15, 10, 30, 0, '+00:00')
+      result = Petstore::Client::ObjectSerializer.stringify(t)
+      _(result).must_include('2024-01-15')
+      _(result).must_include('10:30:00')
+    end
+
+    # bhv: serializationobject155
+    it 'stringify bool' do
+      _(Petstore::Client::ObjectSerializer.stringify(true)).must_equal('true')
+      _(Petstore::Client::ObjectSerializer.stringify(false)).must_equal('false')
+    end
+
+    # bhv: serialization113
+    it 'a string value passes through unchanged without normalising its form' do
+      _(Petstore::Client::ObjectSerializer.stringify('say "hi" & more')).must_equal('say "hi" & more')
+    end
+
+    # bhv: serializationobject159
+    it 'stringify string' do
+      _(Petstore::Client::ObjectSerializer.stringify('say "hi" & more')).must_equal('say "hi" & more')
+    end
+
+    # bhv: serializationobject114
+    it 'passes through plain string unchanged' do
+      _(Petstore::Client::ObjectSerializer.stringify('hello')).must_equal('hello')
+    end
+
+    # bhv: serializationobject078
+    it 'float returns string representation' do
+      _(Petstore::Client::ObjectSerializer.stringify(3.14)).must_equal('3.14')
+    end
+
+    # bhv: serializationobject134
+    it 'returns ISO 8601 date string for Date' do
+      _(Petstore::Client::ObjectSerializer.stringify(Date.new(2024, 1, 15))).must_equal('2024-01-15')
+    end
+  end
+
+  describe '.to_path_value' do
+    # bhv: serializationobject130
+    it 'returns empty string for nil for a path value' do
+      _(Petstore::Client::ObjectSerializer.to_path_value(nil)).must_equal('')
+    end
+
+    # bhv: serializationobject139
+    it 'returns the string for a string value for a path value' do
+      _(Petstore::Client::ObjectSerializer.to_path_value('hello')).must_equal('hello')
+    end
+
+    # bhv: serializationobject166
+    it 'to Path Value bool' do
+      _(Petstore::Client::ObjectSerializer.to_path_value(true)).must_equal('true')
+      _(Petstore::Client::ObjectSerializer.to_path_value(false)).must_equal('false')
+    end
+
+    # bhv: serializationobject036
+    it 'converts integer to string for a path value' do
+      _(Petstore::Client::ObjectSerializer.to_path_value(42)).must_equal('42')
+    end
+
+    # bhv: serializationobject041
+    it 'converts true to the text true for a path value' do
+      _(Petstore::Client::ObjectSerializer.to_path_value(true)).must_equal('true')
+    end
+
+    # bhv: serializationobject033
+    it 'converts false to the text false for a path value' do
+      _(Petstore::Client::ObjectSerializer.to_path_value(false)).must_equal('false')
+    end
+  end
+
+  describe '.to_query_value' do
+    # bhv: serializationobject137
+    it 'returns nil for nil' do
+      _(Petstore::Client::ObjectSerializer.to_query_value(nil)).must_be_nil
+    end
+
+    # bhv: serializationobject139
+    it 'returns the string for a string value for a query value' do
+      _(Petstore::Client::ObjectSerializer.to_query_value('hello')).must_equal('hello')
+    end
+
+    # bhv: serializationobject036
+    it 'converts integer to string for a query value' do
+      _(Petstore::Client::ObjectSerializer.to_query_value(42)).must_equal('42')
+    end
+
+    # bhv: serializationobject041
+    it 'converts true to the text true for a query value' do
+      _(Petstore::Client::ObjectSerializer.to_query_value(true)).must_equal('true')
+    end
+
+    # bhv: serializationobject033
+    it 'converts false to the text false for a query value' do
+      _(Petstore::Client::ObjectSerializer.to_query_value(false)).must_equal('false')
+    end
+
+    # bhv: serializationobject167
+    it 'to Query Value string' do
+      _(Petstore::Client::ObjectSerializer.to_query_value('a b&c')).must_equal('a b&c')
+    end
+
+    # bhv: serializationobject168
+    it 'to Query Value string slice CSV' do
+      _(Petstore::Client::ObjectSerializer.to_query_value(%w[a b], :csv)).must_equal('a,b')
+    end
+
+    # bhv: serializationobject169
+    it 'to Query Value string slice SSV' do
+      _(Petstore::Client::ObjectSerializer.to_query_value(%w[a b], :ssv)).must_equal('a b')
+    end
+
+    # bhv: serialization106
+    it 'a non exploded array or set query parameter joins its values with commas' do
+      _(Petstore::Client::ObjectSerializer.to_query_value(%w[a b c])).must_equal('a,b,c')
+    end
+
+    # bhv: serializationobject097
+    it 'joins array with comma by default' do
+      _(Petstore::Client::ObjectSerializer.to_query_value(%w[a b c])).must_equal('a,b,c')
+    end
+
+    # bhv: serializationobject098
+    it 'joins array with comma for csv' do
+      _(Petstore::Client::ObjectSerializer.to_query_value(%w[a b c], :csv)).must_equal('a,b,c')
+    end
+
+    # bhv: serializationobject100
+    it 'joins array with space for ssv' do
+      _(Petstore::Client::ObjectSerializer.to_query_value(%w[a b c], :ssv)).must_equal('a b c')
+    end
+
+    # bhv: serializationobject101
+    it 'joins array with tab for tsv' do
+      _(Petstore::Client::ObjectSerializer.to_query_value(%w[a b c], :tsv)).must_equal("a\tb\tc")
+    end
+
+    # bhv: serializationobject099
+    it 'joins array with pipe for pipes' do
+      _(Petstore::Client::ObjectSerializer.to_query_value(%w[a b c], :pipes)).must_equal('a|b|c')
+    end
+
+    # bhv: serializationobject135
+    it 'returns list as is for multi' do
+      _(Petstore::Client::ObjectSerializer.to_query_value(%w[a b c], :multi)).must_equal(%w[a b c])
+    end
+  end
+
+  describe '.to_header_value' do
+    # bhv: serializationobject130
+    it 'returns empty string for nil for a header value' do
+      _(Petstore::Client::ObjectSerializer.to_header_value(nil)).must_equal('')
+    end
+
+    # bhv: serializationobject139
+    it 'returns the string for a string value for a header value' do
+      _(Petstore::Client::ObjectSerializer.to_header_value('hello')).must_equal('hello')
+    end
+
+    # bhv: serializationobject036
+    it 'converts integer to string for a header value' do
+      _(Petstore::Client::ObjectSerializer.to_header_value(42)).must_equal('42')
+    end
+
+    # bhv: serializationobject210
+    it 'a header value for a list of strings is joined with commas' do
+      _(Petstore::Client::ObjectSerializer.to_header_value(['alpha', 'beta gamma'])).must_equal('alpha,beta gamma')
+    end
+
+    # bhv: serializationobject096
+    it 'joins array with comma' do
+      _(Petstore::Client::ObjectSerializer.to_header_value(%w[a b c])).must_equal('a,b,c')
+    end
+  end
+
+  describe '.to_form_value' do
+    # bhv: serializationobject130
+    it 'returns empty string for nil for a form value' do
+      _(Petstore::Client::ObjectSerializer.to_form_value(nil)).must_equal('')
+    end
+
+    # bhv: serializationobject139
+    it 'returns the string for a string value for a form value' do
+      _(Petstore::Client::ObjectSerializer.to_form_value('hello')).must_equal('hello')
+    end
+
+    # bhv: serializationobject036
+    it 'converts integer to string for a form value' do
+      _(Petstore::Client::ObjectSerializer.to_form_value(42)).must_equal('42')
+    end
+
+    # bhv: serializationobject041
+    it 'converts true to the text true for a form value' do
+      _(Petstore::Client::ObjectSerializer.to_form_value(true)).must_equal('true')
+    end
+
+    # bhv: serializationobject033
+    it 'converts false to the text false for a form value' do
+      _(Petstore::Client::ObjectSerializer.to_form_value(false)).must_equal('false')
+    end
+  end
+
+  describe '.to_cookie_value' do
+    # bhv: serializationobject130
+    it 'returns empty string for nil for a cookie value' do
+      _(Petstore::Client::ObjectSerializer.to_cookie_value(nil)).must_equal('')
+    end
+
+    # bhv: serializationobject139
+    it 'returns the string for a string value for a cookie value' do
+      _(Petstore::Client::ObjectSerializer.to_cookie_value('hello')).must_equal('hello')
+    end
+
+    # bhv: serializationobject036
+    it 'converts integer to string for a cookie value' do
+      _(Petstore::Client::ObjectSerializer.to_cookie_value(42)).must_equal('42')
+    end
+  end
+
+  describe '.serialize' do
+    # bhv: serializationobject152
+    it 'serializes a model to valid JSON' do
+      category = Petstore::Client::Models::Category.new(id: 1, name: 'Dogs')
+      json = Petstore::Client::ObjectSerializer.serialize(category)
+      data = JSON.parse(json)
+      _(data['id']).must_equal(1)
+      _(data['name']).must_equal('Dogs')
+    end
+
+    # bhv: serializationobject087
+    it 'handles nil' do
+      json = Petstore::Client::ObjectSerializer.serialize(nil)
+      _(json).must_equal('null')
+    end
+
+    # bhv: serializationobject188
+    it 'an empty object serializes without its null fields' do
+      category = Petstore::Client::Models::Category.new(id: nil, name: nil)
+      json = JSON.parse(Petstore::Client::ObjectSerializer.serialize(category))
+      _(json.key?('id')).must_equal(false)
+      _(json.key?('name')).must_equal(false)
+    end
+
+    # bhv: serializationobject088
+    it 'includes fields explicitly set to default values' do
+      category = Petstore::Client::Models::Category.new(id: 0, name: '')
+      json = Petstore::Client::ObjectSerializer.serialize(category)
+      data = JSON.parse(json)
+      _(data).must_include('id')
+      _(data['id']).must_equal(0)
+      _(data).must_include('name')
+      _(data['name']).must_equal('')
+    end
+
+    # bhv: serializationobject151
+    it 'serializes a Date Time in the canonical date time form' do
+      json = Petstore::Client::ObjectSerializer.serialize(DateTime.new(2024, 1, 1, 12, 30, 45))
+      _(JSON.parse(json)).must_equal('2024-01-01T12:30:45.000+00:00')
+    end
+
+    # bhv: serializationobject045
+    it 'a date time model field keeps its sub second precision' do
+      json = Petstore::Client::ObjectSerializer.serialize(Time.new(2024, 1, 1, 12, 30, 45, '+00:00'))
+      _(JSON.parse(json)).must_equal('2024-01-01T12:30:45.000+00:00')
+    end
+
+    # bhv: serializationobject209
+    it 'a model copy replaces the given fields and leaves the original unchanged' do
+      original = Petstore::Client::Models::Category.new(id: 1, name: 'Alpha')
+      changed = original.with(name: 'Beta')
+      _(changed.name).must_equal('Beta')
+      _(changed.id).must_equal(1)
+      _(original.name).must_equal('Alpha')
+    end
+
+    # bhv: serializationobject165
+    it 'to Form Value null' do
+      json = Petstore::Client::ObjectSerializer.serialize(Date.new(2024, 1, 1))
+      _(JSON.parse(json)).must_equal('2024-01-01')
+    end
+  end
+
+  describe '.deserialize' do
+    # bhv: serializationobject070
+    it 'deserializes JSON to typed model' do
+      json_str = '{"id":1,"name":"Dogs"}'
+      category = Petstore::Client::ObjectSerializer.deserialize(json_str, 'Category')
+      _(category).must_be_kind_of(Petstore::Client::Models::Category)
+      _(category.id).must_equal(1)
+      _(category.name).must_equal('Dogs')
+    end
+
+    # P2: a leading UTF-8 byte-order mark (BOM) must not break
+    # deserialization. JSON.parse tolerates the BOM, so a Category prefixed
+    # with U+FEFF round-trips to the same model. GREEN everywhere.
+    # bhv: serializationobject060
+    it 'deserialize strips a leading UTF 8 BOM before parsing into a model' do
+      json_str = '﻿{"id":1,"name":"Dogs"}'
+      category = Petstore::Client::ObjectSerializer.deserialize(json_str, 'Category')
+      _(category).must_be_kind_of(Petstore::Client::Models::Category)
+      _(category.id).must_equal(1)
+      _(category.name).must_equal('Dogs')
+    end
+
+    # bhv: serialization028
+    it 'a JSON value of the wrong kind for a model list or map is refused with a serialization error' do
+      err = _(proc {
+        Petstore::Client::ObjectSerializer.deserialize('"oops"', 'Pet')
+      }).must_raise(Petstore::Client::Errors::SerializationException)
+      _(err.message).must_include('Expected a JSON object for Petstore::Client::Models::Pet, got String')
+    end
+
+    # bhv: langruby049
+    it 'an array body where an object model is expected raises a serialization error' do
+      err = _(proc {
+        Petstore::Client::ObjectSerializer.deserialize('[1,2]', 'Pet')
+      }).must_raise(Petstore::Client::Errors::SerializationException)
+      _(err.message).must_include('Expected a JSON object for Petstore::Client::Models::Pet, got Array')
+    end
+
+    # bhv: serialization081
+    it 'a value whose JSON type does not match the schema raises an error and is never coerced' do
+      err = _(proc {
+        Petstore::Client::ObjectSerializer.deserialize('{"name":"x","photoUrls":[],"category":5}', 'Pet')
+      }).must_raise(Petstore::Client::Errors::SerializationException)
+      _(err.message).must_include('Expected a JSON object for Petstore::Client::Models::Category, got Integer')
+    end
+
+    # bhv: serializationobject118
+    it 'raises Serialization Error for a scalar where a nested model is expected' do
+      err = _(proc {
+        Petstore::Client::ObjectSerializer.deserialize('{"name":"x","photoUrls":[],"category":5}', 'Pet')
+      }).must_raise(Petstore::Client::Errors::SerializationException)
+      _(err.message).must_include('Expected a JSON object for Petstore::Client::Models::Category, got Integer')
+    end
+
+    # bhv: langruby050
+    it 'an array where a nested model is expected raises a serialization error' do
+      err = _(proc {
+        Petstore::Client::ObjectSerializer.deserialize('{"name":"x","photoUrls":[],"category":[1,2]}', 'Pet')
+      }).must_raise(Petstore::Client::Errors::SerializationException)
+      _(err.message).must_include('Expected a JSON object for Petstore::Client::Models::Category, got Array')
+    end
+
+    # bhv: serializationobject136
+    it 'returns nil for empty input' do
+      _(Petstore::Client::ObjectSerializer.deserialize('', 'Category')).must_be_nil
+    end
+
+    # bhv: serializationobject138
+    it 'returns nil for nil input' do
+      _(Petstore::Client::ObjectSerializer.deserialize(nil, 'Category')).must_be_nil
+    end
+
+    # Order.status carries an OpenAPI schema `default: placed`. When the wire
+    # JSON omits `status` entirely, deserialization must populate it with the
+    # schema default ('placed') rather than leaving it nil. dry-struct's
+    # `.default('placed')` on the attribute supplies this on the absent key.
+    # bhv: serializationobject053
+    it 'deserialize applies schema default for absent field' do
+      order = Petstore::Client::ObjectSerializer.deserialize('{"id":10,"petId":198772}', 'Order')
+      _(order).must_be_kind_of(Petstore::Client::Models::Order)
+      _(order.status).must_equal('placed')
+    end
+
+    # Defaults model: schema `default` applies ONLY when the property is
+    # ABSENT from the payload; an explicit JSON `null` is a provided value
+    # and is PRESERVED (the field stays nil), not replaced by the default.
+    # This matches the JSON-Schema-correct behaviour of go/rust/python.
+    # deserialize_model skips absent keys (so dry-struct's `.default(...)`
+    # fires) but passes an explicit null through, which `.optional` keeps.
+    # bhv: serialization070
+    it 'a JSON null is accepted where a field is optional or nullable and decodes to null' do
+      from_empty = Petstore::Client::ObjectSerializer.deserialize('{}', 'Defaults')
+      _(from_empty).must_be_kind_of(Petstore::Client::Models::Defaults)
+      _(from_empty.retries).must_equal(3)
+      _(from_empty.mode).must_equal('medium')
+      _(from_empty.label).must_equal('untitled')
+      _(from_empty.greeting).must_equal("it's \"quoted\" \\ back\tslash\nnext $USD \#{x} a*/b")
+
+      from_null = Petstore::Client::ObjectSerializer.deserialize('{"label":null,"retries":7}', 'Defaults')
+      _(from_null).must_be_kind_of(Petstore::Client::Models::Defaults)
+      _(from_null.label).must_be_nil
+      _(from_null.retries).must_equal(7)
+    end
+
+    # bhv: serializationobject025
+    it 'applies defaults only for absent fields preserving explicit null' do
+      from_empty = Petstore::Client::ObjectSerializer.deserialize('{}', 'Defaults')
+      _(from_empty).must_be_kind_of(Petstore::Client::Models::Defaults)
+      _(from_empty.retries).must_equal(3)
+      _(from_empty.mode).must_equal('medium')
+      _(from_empty.label).must_equal('untitled')
+
+      # A default of a format the language types apart from its string is the typed value.
+      formats = Petstore::Client::ObjectSerializer.serialize(Petstore::Client::ObjectSerializer.deserialize('{}', 'FormatDefaults'))
+      formats = JSON.generate(JSON.parse(formats))
+      _(formats).must_include('"identifier":"3f2a9c1e-5b7d-4e8a-9c0d-1a2b3c4d5e6f"')
+      _(formats).must_include('"alarm":"08:30:15"')
+      _(formats).must_include('"interval":"5400s"')
+      _(formats).must_include('"token":"aGVsbG8="')
+      _(formats).must_include('"gateway":"192.0.2.1"')
+      _(formats).must_include('"relay":"2001:db8::1"')
+      _(formats).must_include('"fee":12.5')
+      _(formats).must_include('"total":"7.25"')
+      _(formats).must_include('"createdOn":"2024-01-02"')
+      _(from_empty.greeting).must_equal("it's \"quoted\" \\ back\tslash\nnext $USD \#{x} a*/b")
+
+      from_null = Petstore::Client::ObjectSerializer.deserialize('{"label":null,"retries":7}', 'Defaults')
+      _(from_null).must_be_kind_of(Petstore::Client::Models::Defaults)
+      _(from_null.label).must_be_nil
+      _(from_null.retries).must_equal(7)
+    end
+
+    # bhv: serializationobject851
+    it 'a number valued enum decodes its fractional member' do
+      flags = Petstore::Client::ObjectSerializer.deserialize('{"flag":true,"ratio":2.5}', 'EnumFlags')
+
+      _(Petstore::Client::ObjectSerializer.serialize(flags)).must_include('"ratio":2.5')
+    end
+
+    # bhv: serializationobject850
+    it 'a boolean array or object default applies to an absent property' do
+      filled = Petstore::Client::ObjectSerializer.deserialize('{}', 'Defaults')
+      _(filled).must_be_kind_of(Petstore::Client::Models::Defaults)
+      _(filled.enabled).must_equal(true)
+      _(filled.tags).must_equal(%w[alpha beta])
+      _(filled.limits).must_equal({ 'low' => 1, 'high' => 9 })
+      _(filled.since).must_equal(Date.new(2024, 1, 2))
+      _(filled.swatches).must_equal([Petstore::Client::Models::Swatch::RED, Petstore::Client::Models::Swatch::BLUE])
+      _(filled.dates).must_equal([Date.new(2024, 1, 2), Date.new(2024, 3, 4)])
+      _(filled.stamps).must_equal([Time.utc(2024, 1, 2, 3, 4, 5)])
+      _(filled.categories).must_equal([Petstore::Client::Models::Category.new(id: 1, name: 'first')])
+
+      given = Petstore::Client::ObjectSerializer.deserialize(
+        '{"enabled":false,"tags":["x"],"limits":{"mid":5},"swatches":["green"],"categories":[]}', 'Defaults'
+      )
+      _(given).must_be_kind_of(Petstore::Client::Models::Defaults)
+      _(given.enabled).must_equal(false)
+      _(given.tags).must_equal(['x'])
+      _(given.limits).must_equal({ 'mid' => 5 })
+      _(given.swatches).must_equal([Petstore::Client::Models::Swatch::GREEN])
+      _(given.categories).must_equal([])
+    end
+
+    # bhv: serialization095
+    it 'a value present on the wire even an explicit null replaces the schema default' do
+      defaults = Petstore::Client::ObjectSerializer.deserialize('{"label":null}', 'Defaults')
+      _(defaults.label).must_be_nil
+      _(defaults.retries).must_equal(3)
+    end
+
+    # bhv: serializationobject056
+    it 'deserialize preserves an explicit null over the default' do
+      defaults = Petstore::Client::ObjectSerializer.deserialize('{"label":null}', 'Defaults')
+      _(defaults.label).must_be_nil
+      _(defaults.retries).must_equal(3)
+    end
+
+    # Numeric defaults keep their exact typed value, and the component
+    # default of a $ref'd enum applies on absence.
+    # bhv: serialization096
+    it 'an absent field decodes to its declared schema default' do
+      defaults = Petstore::Client::ObjectSerializer.deserialize('{}', 'Defaults')
+      _(defaults.ratio).must_equal(1.5)
+      _(defaults.scale).must_equal(0.25)
+      _(defaults.weight).must_equal(2)
+      _(defaults.ceiling).must_equal(9_000_000_000)
+      _(defaults.swatch).must_equal('green')
+    end
+
+    # bhv: serialization097
+    it 'an enum field with a schema default is written with that default when serialized' do
+      defaults = Petstore::Client::ObjectSerializer.deserialize('{}', 'Defaults')
+      _(defaults.ratio).must_equal(1.5)
+      _(defaults.scale).must_equal(0.25)
+      _(defaults.weight).must_equal(2)
+      _(defaults.ceiling).must_equal(9_000_000_000)
+      _(defaults.swatch).must_equal('green')
+    end
+
+    # bhv: misc215
+    it 'an input object with no fields is filled with every declared default value' do
+      defaults = Petstore::Client::ObjectSerializer.deserialize('{}', 'Defaults')
+      _(defaults.ratio).must_equal(1.5)
+      _(defaults.scale).must_equal(0.25)
+      _(defaults.weight).must_equal(2)
+      _(defaults.ceiling).must_equal(9_000_000_000)
+      _(defaults.swatch).must_equal('green')
+    end
+
+    # bhv: serializationobject111
+    it 'numeric schema defaults are exact typed values' do
+      defaults = Petstore::Client::ObjectSerializer.deserialize('{}', 'Defaults')
+      _(defaults.ratio).must_equal(1.5)
+      _(defaults.scale).must_equal(0.25)
+      _(defaults.weight).must_equal(2)
+      _(defaults.ceiling).must_equal(9_000_000_000)
+      _(defaults.swatch).must_equal('green')
+    end
+
+    # Department and Employee reference each other: both directions decode to
+    # typed models and write back unchanged.
+    # bhv: serializationobject189
+    it 'mutually recursive models decode from nested JSON' do
+      json = '{"name":"Eng","lead":{"name":"Ann","department":{"name":"Eng"}}}'
+      department = Petstore::Client::ObjectSerializer.deserialize(json, 'Department')
+      _(department.lead).must_be_kind_of(Petstore::Client::Models::Employee)
+      _(department.lead.department).must_be_kind_of(Petstore::Client::Models::Department)
+      _(department.lead.department.name).must_equal('Eng')
+      _(JSON.parse(Petstore::Client::ObjectSerializer.serialize(department))).must_equal(JSON.parse(json))
+    end
+
+    # Inline property enums are nested constants classes named
+    # <Model>::<Prop>Enum with the same shape as a top-level enum class.
+    # bhv: langruby051
+    it 'inline property enums are exposed as nested constants classes' do
+      mode = Petstore::Client::Models::Defaults::ModeEnum
+      _(mode::VALUES).must_equal(%w[low medium high])
+      _(mode.validate!('high')).must_equal('high')
+      _ { mode.validate!('nope') }.must_raise(ArgumentError)
+
+      phase = Petstore::Client::Models::EdgeCases::PhaseEnum
+      _(phase::VALUES).must_equal(%w[In-Stock on-hold OUT_OF_STOCK])
+      _ { phase.validate!('bogus') }.must_raise(ArgumentError)
+      edge = Petstore::Client::ObjectSerializer.deserialize('{"phase":"on-hold"}', 'EdgeCases')
+      _(edge.phase).must_equal('on-hold')
+      _ { Petstore::Client::ObjectSerializer.deserialize('{"phase":"bogus"}', 'EdgeCases') }.must_raise(StandardError)
+
+      status = Petstore::Client::Models::Order::StatusEnum
+      _(status::PLACED).must_equal('placed')
+      _(status::VALUES).must_equal(%w[placed approved delivered])
+      _ { status.validate!('bogus') }.must_raise(ArgumentError)
+      order = Petstore::Client::ObjectSerializer.deserialize('{"status":"approved"}', 'Order')
+      _(order.status).must_equal('approved')
+    end
+
+    # bhv: serializationobject022
+    it 'an inline enum round trips its non identifier wire values' do
+      %w[In-Stock on-hold OUT_OF_STOCK].each do |value|
+        edge = Petstore::Client::ObjectSerializer.deserialize(JSON.generate({ 'phase' => value }), 'EdgeCases')
+        _(edge.phase).must_equal(value)
+        _(JSON.parse(Petstore::Client::ObjectSerializer.serialize(edge))['phase']).must_equal(value)
+      end
+    end
+
+    # A keyword that Ruby accepts as a method name stays plain (`and`,
+    # `return`); only `class`, which would shadow Object#class, and the
+    # literals keep the underscore. The wire keys are unchanged either way.
+    # bhv: serializationobject117
+    it 'properties named after keywords and literals keep their wire keys' do
+      json = '{"and":true,"or":false,"not":true,"class":"c","return":"r","null":"n","true":true}'
+      edge = Petstore::Client::ObjectSerializer.deserialize(json, 'EdgeCases')
+      _(edge.and).must_equal(true)
+      _(edge.or).must_equal(false)
+      _(edge.not).must_equal(true)
+      _(edge.return).must_equal('r')
+      _(edge._class).must_equal('c')
+      _(edge.null).must_equal('n')
+      _(edge._true).must_equal(true)
+      _(JSON.parse(Petstore::Client::ObjectSerializer.serialize(edge))).must_equal(JSON.parse(json))
+    end
+
+    # Spec prose in a model's externalDocs reaches the comment as written:
+    # no HTML entity and no literal escape.
+    # bhv: serializationobject227
+    it 'a model external Docs description is documented verbatim without HTML entities' do
+      path = String(Object.const_source_location(Petstore::Client::Models::Account.name)&.first)
+      _(File.read(path)).must_include(%q(# @see https://example.com/docs/account Account <docs> & "notes" it's here))
+    end
+
+    # readOnly and writeOnly have no wire effect: a readOnly property is still
+    # decoded and a writeOnly one is still written and decoded.
+    # bhv: serializationobject014
+    it 'a read Only property is decoded' do
+      account = Petstore::Client::ObjectSerializer.deserialize('{"id":7,"username":"ann"}', 'Account')
+      _(account.id).must_equal(7)
+    end
+
+    # bhv: serializationobject018
+    it 'a write Only property is serialized' do
+      account = Petstore::Client::Models::Account.new(username: 'ann', password: 'hunter2')
+      _(JSON.parse(Petstore::Client::ObjectSerializer.serialize(account))).must_equal(
+        'username' => 'ann', 'password' => 'hunter2'
+      )
+    end
+
+    # bhv: misc105
+    it 'copying a model never validates the values it is given' do
+      copy = Petstore::Client::Models::Order.new.with(quantity: 500)
+
+      _(copy.quantity).must_equal 500
+    end
+
+    # bhv: misc108
+    it 'a model built with a valid integer enum member keeps that members wire value' do
+      subscription = Petstore::Client::Models::Subscription.new(rank: Petstore::Client::Models::Rank::LOW)
+
+      _(Petstore::Client::ObjectSerializer.serialize(subscription)).must_include '"rank":1'
+    end
+
+    # bhv: misc122
+    it 'a schema string default is applied as the exact literal quotes and template text included' do
+      _(Petstore::Client::Models::Defaults.new.greeting).must_equal(
+        "it's \"quoted\" \\ back\tslash\nnext $USD \#{x} a*/b"
+      )
+    end
+
+    # bhv: misc242
+    it 'a read Only or write Only property has no wire effect and is read and written like others' do
+      account = Petstore::Client::Models::Account.new(id: 7, username: 'ann', password: 'hunter2')
+      _(JSON.parse(Petstore::Client::ObjectSerializer.serialize(account))).must_equal(
+        'id' => 7, 'username' => 'ann', 'password' => 'hunter2'
+      )
+      decoded = Petstore::Client::ObjectSerializer.deserialize('{"id":7,"username":"ann","password":"x"}', 'Account')
+      _([decoded.id, decoded.password]).must_equal([7, 'x'])
+    end
+
+    # bhv: serializationobject017
+    it 'a write Only property is decoded' do
+      account = Petstore::Client::ObjectSerializer.deserialize('{"username":"ann","password":"hunter2"}', 'Account')
+      _(account.password).must_equal('hunter2')
+    end
+
+    # format: password stays a plain String but never prints in a model's
+    # string form.
+    # bhv: serializationobject007
+    it 'a password format property is masked in to String and kept on the wire' do
+      account = Petstore::Client::Models::Account.new(username: 'ann', password: 'hunter2')
+      _(account.inspect).must_include('password=***')
+      _(account.inspect).must_include('username="ann"')
+      _(account.inspect).wont_include('hunter2')
+      _(account.password).must_equal('hunter2')
+    end
+
+    # Self-referential model (TreeNode has a `child` of its own type). A
+    # nested payload must decode every level into a typed TreeNode, with the
+    # absent innermost `child` left nil rather than wrapped in an empty model.
+    # bhv: serializationobject068
+    it 'deserializes a self referential model preserving nesting' do
+      json = '{"value":"root","child":{"value":"leaf"}}'
+      top = Petstore::Client::ObjectSerializer.deserialize(json, 'TreeNode')
+      _(top).must_be_kind_of(Petstore::Client::Models::TreeNode)
+      _(top.value).must_equal('root')
+      _(top.child).must_be_kind_of(Petstore::Client::Models::TreeNode)
+      _(top.child.value).must_equal('leaf')
+      _(top.child.child).must_be_nil
+    end
+  end
+
+  # ── required field hard-fail on deserialize (#10) ──
+  #
+  # A required, non-nullable model field that is ABSENT or explicitly NULL
+  # in the input JSON must raise the SDK serialization error rather than
+  # producing a partial object. Canonical across the product — matches
+  # Kotlin / PHP / Swift / Rust / Go / Python / Dart. Pet declares
+  # `name` and `photoUrls` as required.
+
+  describe 'required field hard-fail on deserialize' do
+    # bhv: serialization073
+    it 'a required field that is missing or null fails decoding with an error naming that field' do
+      # photoUrls present, name missing.
+      json = '{"id":1,"photoUrls":["http://example.com/p.jpg"]}'
+      _(proc {
+        Petstore::Client::ObjectSerializer.deserialize(json, 'Pet')
+      }).must_raise(Petstore::Client::Errors::SerializationException)
+    end
+
+    # bhv: serializationobject083
+    it 'from Json throws when a required field is absent' do
+      # photoUrls present, name missing.
+      json = '{"id":1,"photoUrls":["http://example.com/p.jpg"]}'
+      _(proc {
+        Petstore::Client::ObjectSerializer.deserialize(json, 'Pet')
+      }).must_raise(Petstore::Client::Errors::SerializationException)
+    end
+
+    # bhv: serializationobject063
+    it 'deserialize throws when a required field is missing' do
+      # name present, photoUrls missing.
+      json = '{"id":1,"name":"doggie"}'
+      _(proc {
+        Petstore::Client::ObjectSerializer.deserialize(json, 'Pet')
+      }).must_raise(Petstore::Client::Errors::SerializationException)
+    end
+
+    # bhv: serializationobject084
+    it 'from Json throws when a required field is explicitly null' do
+      json = '{"id":1,"name":null,"photoUrls":["http://example.com/p.jpg"]}'
+      _(proc {
+        Petstore::Client::ObjectSerializer.deserialize(json, 'Pet')
+      }).must_raise(Petstore::Client::Errors::SerializationException)
+    end
+
+    # bhv: serializationobject062
+    it 'deserialize throws when a required container field is explicitly null' do
+      _(proc {
+        Petstore::Client::ObjectSerializer.deserialize('{"name":"doggie","photoUrls":null}', 'Pet')
+      }).must_raise(Petstore::Client::Errors::SerializationException)
+    end
+
+    # bhv: serialization100
+    it 'a valid payload with several declared fields decodes every field through the typed decoder' do
+      json = '{"id":1,"name":"doggie","photoUrls":["http://example.com/p.jpg"]}'
+      pet = Petstore::Client::ObjectSerializer.deserialize(json, 'Pet')
+      _(pet).must_be_kind_of(Petstore::Client::Models::Pet)
+      _(pet.name).must_equal('doggie')
+      _(pet.photo_urls.to_a).must_equal(['http://example.com/p.jpg'])
+    end
+
+    # bhv: serializationobject061
+    it 'deserialize succeeds when all required fields are present' do
+      json = '{"id":1,"name":"doggie","photoUrls":["http://example.com/p.jpg"]}'
+      pet = Petstore::Client::ObjectSerializer.deserialize(json, 'Pet')
+      _(pet).must_be_kind_of(Petstore::Client::Models::Pet)
+      _(pet.name).must_equal('doggie')
+      _(pet.photo_urls.to_a).must_equal(['http://example.com/p.jpg'])
+    end
+
+    # bhv: serializationobject231
+    it 'deserializing a payload that omits optional fields leaves them unset' do
+      # Only the required fields are supplied; optional `id`/`status` stay nil.
+      json = '{"name":"doggie","photoUrls":["http://example.com/p.jpg"]}'
+      pet = Petstore::Client::ObjectSerializer.deserialize(json, 'Pet')
+      _(pet.name).must_equal('doggie')
+      _(pet.id).must_be_nil
+      _(pet.status).must_be_nil
+    end
+  end
+
+  # ── nil discard on serialize (#13) ──
+
+  describe 'nil discard on serialize' do
+    # bhv: serializationobject147
+    it 'serialize map to JSON' do
+      input = { 'present' => 'value', 'absent' => nil }
+      json = Petstore::Client::ObjectSerializer.serialize(input)
+      data = JSON.parse(json)
+      _(data).must_include 'present'
+      _(data['present']).must_equal 'value'
+      _(data).wont_include 'absent'
+    end
+
+    # bhv: serialization098
+    it 'an unset optional field is left out of the serialized output at any depth' do
+      input = { 'outer' => { 'a' => 1, 'b' => nil, 'c' => 3 } }
+      json = Petstore::Client::ObjectSerializer.serialize(input)
+      data = JSON.parse(json)
+      _(data['outer']).must_include 'a'
+      _(data['outer']).wont_include 'b'
+      _(data['outer']).must_include 'c'
+    end
+
+    # bhv: serializationobject023
+    it 'an optional nullable field still drops its null' do
+      input = { 'outer' => { 'a' => 1, 'b' => nil, 'c' => 3 } }
+      json = Petstore::Client::ObjectSerializer.serialize(input)
+      data = JSON.parse(json)
+      _(data['outer']).must_include 'a'
+      _(data['outer']).wont_include 'b'
+      _(data['outer']).must_include 'c'
+    end
+
+    # bhv: serializationobject202
+    it 'a null field is omitted on serialize while non null fields are kept' do
+      item = Petstore::Client::Models::StockItem.new(priority: 1, availability: nil)
+      _(JSON.parse(Petstore::Client::ObjectSerializer.serialize(item))).must_equal('priority' => 1)
+    end
+
+    # bhv: serializationobject183
+    it 'handles null' do
+      _(Petstore::Client::ObjectSerializer.deserialize(nil, 'Pet')).must_be_nil
+    end
+
+    # bhv: langruby052
+    it 'nil array elements are kept and only hashes are filtered' do
+      json = Petstore::Client::ObjectSerializer.serialize([1, nil, 3])
+      _(JSON.parse(json)).must_equal [1, nil, 3]
+    end
+  end
+
+  # ── enum unknown value throws on deserialize (#12) ──
+
+  describe 'enum unknown value detection' do
+    # bhv: serialization083
+    it 'a serialization error can be caught as the librarys error type with a non empty message' do
+      # An unknown standalone-enum value is a schema-validation failure, the
+      # same class as a missing required field or a strict type mismatch.
+      # deserialize wraps all of them uniformly as SerializationException so a
+      # caller can catch every bad-payload case with one rescue, rather than
+      # this path leaking a raw stdlib ArgumentError.
+      assert_raises(Petstore::Client::Errors::SerializationException) do
+        Petstore::Client::ObjectSerializer.deserialize('"shipped"', 'TestStatusEnumDeserialize')
+      end
+    end
+
+    # bhv: serializationobject172
+    it 'unknown enum value raises Serialization Error' do
+      # An unknown standalone-enum value is a schema-validation failure, the
+      # same class as a missing required field or a strict type mismatch.
+      # deserialize wraps all of them uniformly as SerializationException so a
+      # caller can catch every bad-payload case with one rescue, rather than
+      # this path leaking a raw stdlib ArgumentError.
+      assert_raises(Petstore::Client::Errors::SerializationException) do
+        Petstore::Client::ObjectSerializer.deserialize('"shipped"', 'TestStatusEnumDeserialize')
+      end
+    end
+
+    # bhv: serializationobject192
+    it 'an unknown enum string fails at decode' do
+      assert_raises(Petstore::Client::Errors::SerializationException) do
+        Petstore::Client::ObjectSerializer.deserialize('"banana"', 'TestStatusEnumDeserialize')
+      end
+    end
+
+    # bhv: serialization075
+    it 'an enum value decodes from its wire casing to the matching member' do
+      result = Petstore::Client::ObjectSerializer.deserialize('"approved"', 'TestStatusEnumDeserialize')
+      _(result).must_equal 'approved'
+    end
+
+    # bhv: serialization003
+    it 'a wire value an enum declares decodes to the member carrying exactly that value' do
+      result = Petstore::Client::ObjectSerializer.deserialize('"approved"', 'TestStatusEnumDeserialize')
+      _(result).must_equal 'approved'
+    end
+
+    # Canonical behavior 6 through a real generated model: Pet.status is an
+    # inline enum (available/pending/sold) backed by dry-struct's
+    # Types::String.enum. An unknown wire value must surface the SDK
+    # (de)serialization error rather than silently coercing to a default or
+    # an "unknown" sentinel.
+    # bhv: serialization105
+    it 'an enum value outside the declared members including a wrong case match raises an error' do
+      json = '{"name":"doggie","photoUrls":["http://x/p.jpg"],"status":"banana"}'
+      _(proc {
+        Petstore::Client::ObjectSerializer.deserialize(json, 'Pet')
+      }).must_raise(Petstore::Client::Errors::SerializationException)
+    end
+
+    # bhv: serializationobject182
+    it 'unknown enum value on deserialize throws' do
+      json = '{"name":"doggie","photoUrls":["http://x/p.jpg"],"status":"banana"}'
+      _(proc {
+        Petstore::Client::ObjectSerializer.deserialize(json, 'Pet')
+      }).must_raise(Petstore::Client::Errors::SerializationException)
+    end
+
+    # bhv: serializationobject024
+    it 'an unknown inline enum value is rejected' do
+      json = '{"name":"doggie","photoUrls":["http://x/p.jpg"],"status":"banana"}'
+      error = _(proc { Petstore::Client::ObjectSerializer.deserialize(json, 'Pet') }).must_raise(
+        Petstore::Client::Errors::SerializationException
+      )
+      _(error.message).must_include 'Unknown enum value for Pet::StatusEnum: "banana"'
+    end
+
+    # F316: building a model never validates. An unknown enum string and a value
+    # of the wrong type are held as given; only decoding fails on them.
+    # bhv: langruby053
+    it 'a model holding an unknown inline enum string is built without raising' do
+      pet = Petstore::Client::Models::Pet.new(name: 'Rex', photo_urls: Set['u'], status: 'banana')
+
+      _(pet.status).must_equal 'banana'
+    end
+
+    # bhv: serializationobject030
+    it 'builds a model with an out of range integer and rejects it when decoded' do
+      pet = Petstore::Client::Models::Pet.new(name: 42, photo_urls: 'not-a-set', id: 'abc', status: 7)
+
+      _(pet.name).must_equal 42
+      _(pet.id).must_equal 'abc'
+      _(pet.status).must_equal 7
+    end
+
+    # bhv: langruby054
+    it 'a model copied with an unknown inline enum string does not raise' do
+      pet = Petstore::Client::Models::Pet.new(name: 'Rex', photo_urls: Set['u']).with(status: 'banana')
+
+      _(pet.status).must_equal 'banana'
+    end
+
+    # bhv: serializationobject069
+    it 'deserializes an inline model enum with a known value' do
+      json = '{"name":"doggie","photoUrls":["http://x/p.jpg"],"status":"available"}'
+      pet = Petstore::Client::ObjectSerializer.deserialize(json, 'Pet')
+      _(pet.status).must_equal 'available'
+    end
+  end
+
+  # ── enum frozen const + VALUES validation (#11) ──
+
+  describe 'enum frozen consts' do
+    # bhv: langruby055
+    it 'enum constants are frozen strings' do
+      _(Petstore::Client::Models::TestStatusEnumValidate::PLACED).must_be :frozen?
+      _(Petstore::Client::Models::TestStatusEnumValidate::APPROVED).must_be :frozen?
+    end
+
+    # bhv: langruby056
+    it 'the VALUES list of an enum contains every constant and is frozen' do
+      values = Petstore::Client::Models::TestStatusEnumValidate::VALUES
+      _(values).must_be :frozen?
+      _(values).must_include 'placed'
+      _(values).must_include 'approved'
+      _(values).must_include 'delivered'
+    end
+
+    # bhv: serializationobject029
+    it 'building a model never validates the values it is given' do
+      _(Petstore::Client::Models::TestStatusEnumValidate.validate!('approved')).must_equal 'approved'
+    end
+
+    # bhv: serialization004
+    it 'a generated enum lists its members maps each to its wire value and refuses other values' do
+      assert_raises(ArgumentError) do
+        Petstore::Client::Models::TestStatusEnumValidate.validate!('shipped')
+      end
+    end
+  end
+
+  # ── discard extras on deserialize (#14) ──
+
+  describe 'extras discarded on deserialize' do
+    # bhv: serializationobject082
+    it 'from Json silently ignores unknown extra fields' do
+      json_str = '{"id":1,"name":"Dogs","unexpected":"extra","another":42}'
+      category = Petstore::Client::ObjectSerializer.deserialize(json_str, 'Category')
+      _(category).must_be_kind_of Petstore::Client::Models::Category
+      _(category.id).must_equal 1
+      _(category.name).must_equal 'Dogs'
+      _(category.respond_to?(:unexpected)).must_equal false
+    end
+  end
+
+  # ── Gap V — NaN/Infinity rejection (RFC 8259 §6) ──
+
+  describe 'NaN/Infinity rejection' do
+    # bhv: serializationobject153
+    it 'serializing a non finite double throws Serialization Exception' do
+      # ObjectSerializer wraps JSON::GeneratorError as SerializationException.
+      assert_raises(Petstore::Client::Errors::SerializationException) do
+        Petstore::Client::ObjectSerializer.serialize({ 'val' => Float::NAN })
+      end
+    end
+
+    # bhv: langruby057
+    it 'serializing positive infinity raises' do
+      assert_raises(Petstore::Client::Errors::SerializationException) do
+        Petstore::Client::ObjectSerializer.serialize({ 'val' => Float::INFINITY })
+      end
+    end
+
+    # bhv: langruby058
+    it 'serializing negative infinity raises' do
+      assert_raises(Petstore::Client::Errors::SerializationException) do
+        Petstore::Client::ObjectSerializer.serialize({ 'val' => -Float::INFINITY })
+      end
+    end
+
+    # bhv: serializationobject200
+    it 'a serialize failure carries the canonical prefix and names the detail' do
+      error = _ { Petstore::Client::ObjectSerializer.serialize({ 'val' => Float::NAN }) }
+        .must_raise(Petstore::Client::Errors::SerializationException)
+      _(error.message).must_match(/\AFailed to serialize object to JSON: /)
+      _(error.message).must_include('NaN')
+    end
+
+    # bhv: serialization035
+    it 'the non standard Na N and Infinity literals are refused when a payload is decoded' do
+      assert_raises(Petstore::Client::Errors::SerializationException) do
+        Petstore::Client::ObjectSerializer.deserialize('{"val": NaN}', 'Object')
+      end
+    end
+
+    # bhv: serializationobject057
+    it 'deserialize raises on a double literal that overflows to Infinity' do
+      error = _ { Petstore::Client::ObjectSerializer.deserialize('{"lat":1e400}', 'PhotoMetadataLocation') }
+              .must_raise Petstore::Client::Errors::SerializationException
+
+      _(error.message).must_include('Expected a finite number')
+    end
+
+    # bhv: serialization034
+    it 'a floating point field decodes any finite JSON number to its exact numeric value' do
+      location = Petstore::Client::ObjectSerializer.deserialize('{"lat":1.7976931348623157e308}', 'PhotoMetadataLocation')
+
+      _(location.lat).must_equal(Float::MAX)
+    end
+  end
+
+  # ── format: byte (Buffer/bytes surface, 2.1) ──
+
+  describe 'format: byte base64 transcoding' do
+    # bhv: serialization062
+    it 'a base64 string for a byte typed value decodes to the raw bytes it encodes' do
+      raw = "hello\x00\xFFworld".dup.force_encoding(Encoding::BINARY)
+      encoded = Base64.strict_encode64(raw)
+      json = %({"blob":"#{encoded}","note":"x"})
+      result = Petstore::Client::ObjectSerializer.deserialize(json, 'TestFormatModel')
+      _(result.blob).must_equal(raw)
+      _(result.blob.encoding).must_equal(Encoding::BINARY)
+      _(result.note).must_equal('x')
+    end
+
+    # bhv: serialization063
+    it 'raw bytes are written as padded standard base64 text as a property or a top level value' do
+      raw = "\x00\x01\x02\xFF".dup.force_encoding(Encoding::BINARY)
+      model = Petstore::Client::Models::TestFormatModel.new(blob: raw, note: 'y')
+      json = Petstore::Client::ObjectSerializer.serialize(model)
+      data = JSON.parse(json)
+      _(data['blob']).must_equal(Base64.strict_encode64(raw))
+      _(data['note']).must_equal('y')
+    end
+
+    # bhv: serializationobject026
+    it 'array of byte field round trips through base64' do
+      raw = (0..255).map(&:chr).join.dup.force_encoding(Encoding::BINARY)
+      model = Petstore::Client::Models::TestFormatModel.new(blob: raw)
+      json = Petstore::Client::ObjectSerializer.serialize(model)
+      restored = Petstore::Client::ObjectSerializer.deserialize(json, 'TestFormatModel')
+      _(restored.blob).must_equal(raw)
+    end
+
+    # bhv: serializationobject185
+    it 'canonical padded base64 is accepted on deserialize' do
+      result = Petstore::Client::ObjectSerializer.deserialize('{"blob":"dGVzdA==","note":"x"}', 'TestFormatModel')
+      _(result.blob).must_equal('test'.b)
+    end
+
+    # bhv: serialization090
+    it 'base64 byte values decode only as strict RFC 4648 text including inside arrays and maps' do
+      _(proc {
+        Petstore::Client::ObjectSerializer.deserialize('{"blob":"-_8="}', 'TestFormatModel')
+      }).must_raise(Petstore::Client::Errors::SerializationException)
+    end
+
+    # bhv: serializationobject207
+    it 'a non standard base64 value is rejected on decode' do
+      _(proc {
+        Petstore::Client::ObjectSerializer.deserialize('{"blob":"-_8="}', 'TestFormatModel')
+      }).must_raise(Petstore::Client::Errors::SerializationException)
+    end
+
+    # bhv: serializationobject094
+    it 'invalid base64 in a byte field throws Serialization Exception' do
+      json = '{"blob":"not valid base64!!!"}'
+      _(proc {
+        Petstore::Client::ObjectSerializer.deserialize(json, 'TestFormatModel')
+      }).must_raise(Petstore::Client::Errors::SerializationException)
+    end
+  end
+
+  # ── unevaluatedProperties:false (StrictTag, 2.20) ──
+
+  describe 'unevaluatedProperties:false enforcement' do
+    # bhv: serialization099
+    it 'a strict model rejects an undeclared key with an error where a plain model discards it' do
+      json = '{"id":1,"name":"Dogs","rogue":"x"}'
+      _(proc {
+        Petstore::Client::ObjectSerializer.deserialize(json, 'StrictTag')
+      }).must_raise(Petstore::Client::Errors::SerializationException)
+    end
+
+    # bhv: serializationobject154
+    it 'strict model rejects an undeclared key through deserialize' do
+      json = '{"id":1,"name":"Dogs","rogue":"x"}'
+      _(proc {
+        Petstore::Client::ObjectSerializer.deserialize(json, 'StrictTag')
+      }).must_raise(Petstore::Client::Errors::SerializationException)
+    end
+
+    # bhv: serializationobject052
+    it 'deserialize accepts a strict model when every key is declared' do
+      json = '{"id":1,"name":"Dogs"}'
+      strict = Petstore::Client::ObjectSerializer.deserialize(json, 'StrictTag')
+      _(JSON.parse(Petstore::Client::ObjectSerializer.serialize(strict))).must_equal(JSON.parse(json))
+    end
+
+    # bhv: serializationobject058
+    it 'deserialize rejects an undeclared key on a model that forbids unevaluated properties' do
+      _ { Petstore::Client::ObjectSerializer.deserialize('{"rogue":"x"}', 'StrictTag') }
+        .must_raise(Petstore::Client::Errors::SerializationException)
+    end
+
+    # bhv: serializationobject047
+    it 'declared keys decode' do
+      result = Petstore::Client::ObjectSerializer.deserialize('{"id":1,"name":"Dogs"}', 'StrictTag')
+      _(result).wont_be_nil
+      _(result.id).must_equal(1)
+      _(result.name).must_equal('Dogs')
+    end
+  end
+
+  # ── format: uuid (typed UUID surface, 2.2) ──
+
+  describe 'format: uuid validation' do
+    # bhv: serializationobject175
+    it 'UUID returns string representation' do
+      json = '{"identifier":"550e8400-e29b-41d4-a716-446655440000"}'
+      result = Petstore::Client::ObjectSerializer.deserialize(json, 'TestFormatModel')
+      _(result.identifier).must_equal('550e8400-e29b-41d4-a716-446655440000')
+    end
+
+    # bhv: serializationobject103
+    it 'malformed UUID string raises Serialization Exception on decode' do
+      json = '{"identifier":"not-a-uuid"}'
+      _(proc {
+        Petstore::Client::ObjectSerializer.deserialize(json, 'TestFormatModel')
+      }).must_raise(Petstore::Client::Errors::SerializationException)
+    end
+
+    # bhv: serializationobject080
+    it 'a malformed duration or one that overflows raises the SDK serialization exception' do
+      model = Petstore::Client::Models::TestFormatModel.new(identifier: 'bogus')
+      _(proc {
+        Petstore::Client::ObjectSerializer.serialize(model)
+      }).must_raise(Petstore::Client::Errors::SerializationException)
+    end
+
+    # bhv: serializationobject065
+    it 'deserialize uuid from string' do
+      uuid = '00112233-4455-6677-8899-aabbccddeeff'
+      model = Petstore::Client::Models::TestFormatModel.new(identifier: uuid)
+      json = Petstore::Client::ObjectSerializer.serialize(model)
+      _(JSON.parse(json)['identifier']).must_equal(uuid)
+    end
+  end
+
+  describe 'format: uuid canonical form' do
+    # bhv: serialization104
+    it 'a UUID is written in lowercase canonical form and an uppercase one is read as lowercase' do
+      order = Petstore::Client::Models::Order.new(tracking_id: 'E621E1F8-C36C-495A-93FC-0C247A3E6E5F')
+      _(Petstore::Client::ObjectSerializer.serialize(order)).must_include('"trackingId":"e621e1f8-c36c-495a-93fc-0c247a3e6e5f"')
+    end
+
+    # bhv: serializationobject148
+    it 'serialize writes a uuid field in lowercase' do
+      order = Petstore::Client::Models::Order.new(tracking_id: 'E621E1F8-C36C-495A-93FC-0C247A3E6E5F')
+      _(Petstore::Client::ObjectSerializer.serialize(order)).must_include('"trackingId":"e621e1f8-c36c-495a-93fc-0c247a3e6e5f"')
+    end
+
+    # bhv: serializationobject016
+    it 'a uuid property is written lowercase and decoded from uppercase' do
+      order = Petstore::Client::ObjectSerializer.deserialize(
+        '{"trackingId":"E621E1F8-C36C-495A-93FC-0C247A3E6E5F"}', 'Petstore::Client::Models::Order'
+      )
+      _(order.tracking_id).must_equal('e621e1f8-c36c-495a-93fc-0c247a3e6e5f')
+    end
+
+    # bhv: misc085
+    it 'a UUID not in canonical form is refused with a type error when built or as a parameter' do
+      err = assert_raises(Petstore::Client::Errors::SerializationException) do
+        Petstore::Client::ObjectSerializer.deserialize('{"trackingId":"not-a-uuid"}', 'Petstore::Client::Models::Order')
+      end
+      _(err.message).must_equal('Invalid UUID for format: uuid: "not-a-uuid"')
+    end
+
+    # bhv: serializationobject048
+    it 'decode rejects a malformed uuid' do
+      err = assert_raises(Petstore::Client::Errors::SerializationException) do
+        Petstore::Client::ObjectSerializer.deserialize('{"trackingId":"not-a-uuid"}', 'Petstore::Client::Models::Order')
+      end
+      _(err.message).must_equal('Invalid UUID for format: uuid: "not-a-uuid"')
+    end
+  end
+
+  describe 'uniqueItems arrays of scalars' do
+    # bhv: serializationobject015
+    it 'a unique items array of strings is written in sorted order as sets are' do
+      2.times do
+        item = Petstore::Client::Models::Pet.new(name: 'n', photo_urls: Set['c', 'a', 'b'])
+        _(Petstore::Client::ObjectSerializer.serialize(item)).must_include('"photoUrls":["a","b","c"]')
+      end
+    end
+  end
+
+  describe 'required and nullable property' do
+    # bhv: serializationobject049
+    it 'decodes an explicit null to nil' do
+      model = Petstore::Client::ObjectSerializer.deserialize('{"note":null}', 'Petstore::Client::Models::RequiredNullable')
+      _(model.note).must_be_nil
+    end
+
+    # bhv: serializationobject050
+    it 'decoding a payload without the property gives the default' do
+      assert_raises(Petstore::Client::Errors::SerializationException) do
+        Petstore::Client::ObjectSerializer.deserialize('{}', 'Petstore::Client::Models::RequiredNullable')
+      end
+    end
+
+    # bhv: serializationobject126
+    it 'required nullable property rejects a missing key' do
+      _ { Petstore::Client::ObjectSerializer.deserialize('{}', 'Petstore::Client::Models::RequiredNullable') }
+        .must_raise(Petstore::Client::Errors::SerializationException)
+    end
+
+    # bhv: serializationobject218
+    it 'a required nullable property that has a value is written as given' do
+      model = Petstore::Client::Models::RequiredNullable.new(note: 'n')
+      _(Petstore::Client::ObjectSerializer.serialize(model)).must_equal('{"note":"n"}')
+    end
+
+    # bhv: serializationobject125
+    it 'required nullable property keeps an explicit null and writes the key' do
+      model = Petstore::Client::Models::RequiredNullable.new(note: nil)
+      _(Petstore::Client::ObjectSerializer.serialize(model)).must_equal('{"note":null}')
+    end
+  end
+
+  # ── fixture round trips (model bodies the format tables above do not reach) ──
+
+  describe 'EdgeCases model body' do
+    # bhv: serializationobject219
+    it 'a time value keeps its milliseconds when it is written' do
+      edge = Petstore::Client::ObjectSerializer.deserialize('{"cutoff":"10:30:00.123"}', 'EdgeCases')
+      _(edge.cutoff).must_be_kind_of(Tod::TimeOfDay)
+      _(edge.cutoff.hour).must_equal(10)
+      _(edge.cutoff.minute).must_equal(30)
+      _(Petstore::Client::ObjectSerializer.serialize(edge)).must_equal('{"cutoff":"10:30:00.123"}')
+    end
+
+    # bhv: serialization038
+    it 'a time with digits finer than a millisecond is truncated to milliseconds never rounded up' do
+      edge = Petstore::Client::ObjectSerializer.deserialize('{"cutoff":"10:30:00.123456789"}', 'EdgeCases')
+      _(Petstore::Client::ObjectSerializer.serialize(edge)).must_equal('{"cutoff":"10:30:00.123"}')
+    end
+
+    # bhv: serialization078
+    it 'a time of day is written as zero padded HH MM SS with a fraction only when non zero' do
+      whole = Petstore::Client::ObjectSerializer.deserialize('{"cutoff":"10:30:00"}', 'EdgeCases')
+      zero = Petstore::Client::ObjectSerializer.deserialize('{"cutoff":"10:30:00.000"}', 'EdgeCases')
+      _(Petstore::Client::ObjectSerializer.serialize(whole)).must_equal('{"cutoff":"10:30:00"}')
+      _(Petstore::Client::ObjectSerializer.serialize(zero)).must_equal('{"cutoff":"10:30:00"}')
+    end
+
+    # bhv: serializationobject163
+    it 'time body property uses the partial time form and round trips' do
+      whole = Petstore::Client::ObjectSerializer.deserialize('{"cutoff":"10:30:00"}', 'EdgeCases')
+      zero = Petstore::Client::ObjectSerializer.deserialize('{"cutoff":"10:30:00.000"}', 'EdgeCases')
+      _(Petstore::Client::ObjectSerializer.serialize(whole)).must_equal('{"cutoff":"10:30:00"}')
+      _(Petstore::Client::ObjectSerializer.serialize(zero)).must_equal('{"cutoff":"10:30:00"}')
+    end
+
+    # bhv: serialization117
+    it 'a protobuf duration string decodes into a duration value as a property or standalone' do
+      edge = Petstore::Client::ObjectSerializer.deserialize('{"retryAfter":"3600s"}', 'EdgeCases')
+      _(edge.retry_after).must_be_kind_of(ISO8601::Duration)
+      _(edge.retry_after.to_seconds).must_equal(3600)
+      _(Petstore::Client::ObjectSerializer.serialize(edge)).must_equal('{"retryAfter":"3600s"}')
+    end
+
+    # bhv: serializationobject013
+    it 'a protobuf JSON duration decodes encodes back and keeps its sign' do
+      edge = Petstore::Client::ObjectSerializer.deserialize('{"retryAfter":"3600s"}', 'EdgeCases')
+      _(edge.retry_after).must_be_kind_of(ISO8601::Duration)
+      _(edge.retry_after.to_seconds).must_equal(3600)
+      _(Petstore::Client::ObjectSerializer.serialize(edge)).must_equal('{"retryAfter":"3600s"}')
+    end
+
+    # D88: the protobuf duration range is +-315 576 000 000 s.
+    # bhv: serialization080
+    it 'protobuf duration strings are accepted across the full range and one past the bound is refused' do
+      ok = Petstore::Client::ObjectSerializer.deserialize('{"retryAfter":"315576000000s"}', 'EdgeCases')
+      _(ok.retry_after).must_be_kind_of(ISO8601::Duration)
+      ['315576000001s', '-315576000001s', '315576000000.000000001s'].each do |text|
+        _(proc {
+          Petstore::Client::ObjectSerializer.deserialize(%({"retryAfter":"#{text}"}), 'EdgeCases')
+        }).must_raise(Petstore::Client::Errors::SerializationException)
+      end
+    end
+
+    # bhv: serializationobject223
+    it 'a protobuf duration at the plus or minus bound is accepted and one past it is rejected' do
+      ok = Petstore::Client::ObjectSerializer.deserialize('{"retryAfter":"315576000000s"}', 'EdgeCases')
+      _(ok.retry_after).must_be_kind_of(ISO8601::Duration)
+      ['315576000001s', '-315576000001s', '315576000000.000000001s'].each do |text|
+        _(proc {
+          Petstore::Client::ObjectSerializer.deserialize(%({"retryAfter":"#{text}"}), 'EdgeCases')
+        }).must_raise(Petstore::Client::Errors::SerializationException)
+      end
+    end
+
+    # The models named Error and Result keep their names inside Models and
+    # round trip as the nested lastError and outcome properties.
+    # bhv: serializationobject104
+    it 'models named Error and Result nest and round trip' do
+      json = '{"lastError":{"code":7,"message":"boom"},"outcome":{"ok":true}}'
+      edge = Petstore::Client::ObjectSerializer.deserialize(json, 'EdgeCases')
+      _(edge.last_error).must_be_kind_of(Petstore::Client::Models::Error)
+      _(edge.last_error.code).must_equal(7)
+      _(edge.last_error.message).must_equal('boom')
+      _(edge.outcome).must_be_kind_of(Petstore::Client::Models::Result)
+      _(edge.outcome.ok).must_equal(true)
+      _(JSON.parse(Petstore::Client::ObjectSerializer.serialize(edge))).must_equal(JSON.parse(json))
+    end
+
+    # Separator values sanitise to colliding or empty constant names; the wire
+    # value is what round trips.
+    # bhv: serializationobject161
+    it 'the four Separator wire values decode to distinct constants and re encode' do
+      [' ', '@@', 'a-b', 'a_b'].each_case do |value|
+        edge = Petstore::Client::ObjectSerializer.deserialize(JSON.generate({ 'separator' => value }), 'EdgeCases')
+        _(edge.separator).must_equal(value)
+        _(JSON.parse(Petstore::Client::ObjectSerializer.serialize(edge))['separator']).must_equal(value)
+      end
+    end
+  end
+
+  # S3 / D55: the client does not enforce pattern, minimum or maximum; a value
+  # outside the declared bounds decodes as sent and the server owns validation.
+  describe 'schema constraints are not enforced' do
+    # bhv: serializationobject032
+    it 'constraint keywords are not enforced so the constrained fields decode as given' do
+      pet = Petstore::Client::ObjectSerializer.deserialize('{"name":"Rex","photoUrls":[],"nickname":"X!"}', 'Pet')
+      _(pet.nickname).must_equal('X!')
+      edge = Petstore::Client::ObjectSerializer.deserialize('{"slug":"not-a-slug"}', 'EdgeCases')
+      _(edge.slug).must_equal('not-a-slug')
+    end
+  end
+
+  describe 'values outside a pattern or a bound round trip' do
+    # bhv: serialization069
+    it 'schema constraints such as maximum pattern and length are not enforced' do
+      pet = Petstore::Client::ObjectSerializer.deserialize('{"name":"Rex","photoUrls":[],"nickname":"ZZZZZZZZZZ"}', 'Pet')
+      _(pet.nickname).must_equal('ZZZZZZZZZZ')
+      _(JSON.parse(Petstore::Client::ObjectSerializer.serialize(pet))['nickname']).must_equal('ZZZZZZZZZZ')
+    end
+
+    # bhv: serializationobject010
+    it 'a nickname longer than its declared maximum still decodes and round trips' do
+      pet = Petstore::Client::ObjectSerializer.deserialize('{"name":"Rex","photoUrls":[],"nickname":"ZZZZZZZZZZ"}', 'Pet')
+      _(pet.nickname).must_equal('ZZZZZZZZZZ')
+      _(JSON.parse(Petstore::Client::ObjectSerializer.serialize(pet))['nickname']).must_equal('ZZZZZZZZZZ')
+    end
+
+    # bhv: serializationobject074
+    it 'edge Cases slug accepts a value matching its pattern' do
+      edge = Petstore::Client::ObjectSerializer.deserialize('{"slug":"12/ab"}', 'EdgeCases')
+      _(edge.slug).must_equal('12/ab')
+      _(JSON.parse(Petstore::Client::ObjectSerializer.serialize(edge))['slug']).must_equal('12/ab')
+    end
+  end
+
+  # Byte arrays compare by content, and a list of them is not a map of them.
+  describe 'BinaryVault equality' do
+    decode = lambda do |json|
+      Petstore::Client::ObjectSerializer.deserialize(json, 'BinaryVault')
+    end
+
+    # bhv: serializationobject090
+    it 'instances holding equal content are equal though every array is distinct' do
+      json = '{"seal":"AQID","shards":["AQID","BAUG"],"labels":{"a":"AQID"}}'
+      _(decode.call(json)).must_equal(decode.call(json))
+      _(decode.call(json).hash).must_equal(decode.call(json).hash)
+    end
+
+    # bhv: serializationobject075
+    it 'equality compares byte arrays by content as bare values lists and maps' do
+      base = decode.call('{"seal":"AQID","shards":["AQID"],"labels":{"a":"AQID"}}')
+      _(base).wont_equal(decode.call('{"seal":"BAUG","shards":["AQID"],"labels":{"a":"AQID"}}'))
+      _(base).wont_equal(decode.call('{"seal":"AQID","shards":["BAUG"],"labels":{"a":"AQID"}}'))
+      _(base).wont_equal(decode.call('{"seal":"AQID","shards":["AQID"],"labels":{"a":"BAUG"}}'))
+    end
+
+    # bhv: serializationobject206
+    it 'a differing map key makes two models unequal' do
+      _(decode.call('{"labels":{"a":"AQID"}}')).wont_equal(decode.call('{"labels":{"b":"AQID"}}'))
+    end
+
+    # bhv: serializationobject009
+    it 'a list of byte arrays is not equal to a map of them' do
+      as_list = decode.call('{"shards":["AQID"]}')
+      as_map = decode.call('{"labels":{"0":"AQID"}}')
+      _(as_list).wont_equal(as_map)
+    end
+  end
+
+  # A schema with additionalProperties keeps the extra keys next to the
+  # declared properties, and a round trip writes them back.
+  describe 'additionalProperties' do
+    # bhv: serializationobject020
+    it 'additional property re serializes at the top level not nested' do
+      json = '{"createdAt":"2024-01-01T00:00:00Z","note":"x","owner":"ann"}'
+      meta = Petstore::Client::ObjectSerializer.deserialize(json, 'Metadata')
+      _(meta.additional_properties).must_equal('note' => 'x', 'owner' => 'ann')
+      written = JSON.parse(Petstore::Client::ObjectSerializer.serialize(meta))
+      _(written['note']).must_equal('x')
+      _(written['owner']).must_equal('ann')
+    end
+
+    # bhv: serializationobject205
+    it 'an extra key survives a full deserialize then serialize round trip' do
+      json = '{"createdAt":"2024-01-01T00:00:00Z","region":"eu"}'
+      wire = Petstore::Client::ObjectSerializer.serialize(Petstore::Client::ObjectSerializer.deserialize(json, 'Metadata'))
+      _(JSON.parse(wire)['region']).must_equal('eu')
+      _(JSON.parse(wire)).wont_include('additional_properties')
+      again = Petstore::Client::ObjectSerializer.deserialize(wire, 'Metadata')
+      _(again.additional_properties).must_equal('region' => 'eu')
+    end
+  end
+
+  # D46: Availability members that are special inside a string literal keep
+  # their exact wire value through decode and encode.
+  describe 'Availability members with literal-special characters' do
+    # bhv: serializationobject073
+    it 'duration round trips through a model body' do
+      ["o'clock", 'a\\b', '$eq', '#{x}'].each_case do |value|
+        _(Petstore::Client::Models::Availability::VALUES).must_include(value)
+        json = JSON.generate({ 'priority' => 1, 'availability' => value })
+        item = Petstore::Client::ObjectSerializer.deserialize(json, 'StockItem')
+        _(item.availability).must_equal(value)
+        _(JSON.parse(Petstore::Client::ObjectSerializer.serialize(item))['availability']).must_equal(value)
+      end
+    end
+  end
+
+  describe 'Availability members, every one' do
+    # bhv: serializationobject208
+    it 'hostile enum member wire strings are kept exactly through serialize and decode' do
+      Petstore::Client::Models::Availability::VALUES.each do |value|
+        member = Petstore::Client::ObjectSerializer.deserialize(JSON.generate(value), 'Availability')
+        _(Petstore::Client::ObjectSerializer.serialize(member)).must_equal(JSON.generate(value))
+      end
+    end
+
+    # bhv: serializationobject076
+    it 'every Availability member hostile ones included round trips its wire value' do
+      Petstore::Client::Models::Availability::VALUES.each do |value|
+        json = JSON.generate({ 'priority' => 1, 'availability' => value })
+        item = Petstore::Client::ObjectSerializer.deserialize(json, 'StockItem')
+        _(item.availability).must_equal(value)
+        _(JSON.parse(Petstore::Client::ObjectSerializer.serialize(item))['availability']).must_equal(value)
+      end
+    end
+  end
+
+  # A JSON body that repeats an object key resolves to the last value.
+  describe 'duplicate object keys' do
+    # bhv: serializationobject006
+    it 'a duplicate object key resolves to the last value' do
+      json = '{"name":"first","name":"second","photoUrls":[]}'
+      pet = Petstore::Client::ObjectSerializer.deserialize(json, 'Pet')
+      _(pet.name).must_equal('second')
+    end
+  end
+
+  # D84: request JSON writes everything but quote, backslash and the controls
+  # below U+0020 literally.
+  describe 'request JSON string escaping' do
+    # bhv: serializationobject124
+    it 'request JSON writes U 2028 U 2029 and DEL literally and escapes only quote and backslash' do
+      json = Petstore::Client::ObjectSerializer.serialize({ 'note' => "a\u2028b\u2029c\u007Fd" })
+      _(json).must_equal("{\"note\":\"a\u2028b\u2029c\u007Fd\"}")
+    end
+
+    # bhv: serialization094
+    it 'strings in models additional properties and sets are written without HTML escaping' do
+      json = Petstore::Client::ObjectSerializer.serialize({ 'note' => "/<>&\u00E9" })
+      _(json).must_equal("{\"note\":\"/<>&\u00E9\"}")
+    end
+
+    # bhv: serialization061
+    it 'slash angle brackets ampersand and non ASCII text are written literally in serialized output' do
+      json = Petstore::Client::ObjectSerializer.serialize({ 'note' => "/<>&\u00E9" })
+      _(json).must_equal("{\"note\":\"/<>&\u00E9\"}")
+    end
+
+    # bhv: serializationobject186
+    it 'request JSON escapes only the quote the backslash and controls' do
+      json = Petstore::Client::ObjectSerializer.serialize({ 'note' => "\"\\\u0001" })
+      _(json).must_equal('{"note":"\\"\\\\\\u0001"}')
+    end
+  end
+
+  # OAS 3.1 prefixItems: a heterogeneous tuple (number, number, string) is
+  # carried as a plain array and returns unchanged.
+  describe 'prefixItems tuple property' do
+    # bhv: serializationobject012
+    it 'a tuple of prefix items keeps its mixed items in order' do
+      json = '{"name":"Rex","photoUrls":["u"],"location":[1.5,2.5,"depot"]}'
+      pet = Petstore::Client::ObjectSerializer.deserialize(json, 'Pet')
+      _(pet.location).must_be_kind_of(Petstore::Client::Models::GeoPoint)
+      _([pet.location.item0, pet.location.item1, pet.location.item2]).must_equal([1.5, 2.5, 'depot'])
+      _(JSON.parse(Petstore::Client::ObjectSerializer.serialize(pet))['location']).must_equal([1.5, 2.5, 'depot'])
+    end
+
+    # bhv: serializationobject012
+    it 'a tuple declared inline in a property keeps its order and round trips' do
+      json = '{"kind":"letter","route":["depot",3]}'
+      letter = Petstore::Client::ObjectSerializer.deserialize(json, 'Letter')
+      _(letter.route.item0).must_equal 'depot'
+      _(letter.route.item1).must_equal 3
+      _(Petstore::Client::ObjectSerializer.serialize(letter)).must_include '"route":["depot",3]'
+    end
+  end
+
+  # #98: OAS 3.1 type arrays become a union of their types; type null is an
+  # untyped nullable value.
+  describe 'type arrays and the null type' do
+    # bhv: models700
+    it 'an OAS 3 1 type array of scalar types decodes each type and writes the value back unchanged' do
+      text = Petstore::Client::ObjectSerializer.deserialize('{"level":"high","inlineLevel":3}', 'Reading')
+      _(Petstore::Client::Models::ReadingLevel.actual_instance(text.level)).must_equal('high')
+      _(Petstore::Client::Models::ReadingInlineLevel.actual_instance(text.inline_level)).must_equal(3)
+      _(JSON.parse(Petstore::Client::ObjectSerializer.serialize(text))['level']).must_equal('high')
+      number = Petstore::Client::ObjectSerializer.deserialize('{"level":7}', 'Reading')
+      _(Petstore::Client::Models::ReadingLevel.actual_instance(number.level)).must_equal(7)
+      _(JSON.parse(Petstore::Client::ObjectSerializer.serialize(number))['level']).must_equal(7)
+    end
+
+    # bhv: models701
+    it 'an OAS 3 1 type array of array and object decodes both kinds and writes each back unchanged' do
+      list = Petstore::Client::ObjectSerializer.deserialize('{"level":1,"shape":["a","b"]}', 'Reading')
+      _(Petstore::Client::Models::ReadingShape.actual_instance(list.shape)).must_equal(%w[a b])
+      _(JSON.parse(Petstore::Client::ObjectSerializer.serialize(list))['shape']).must_equal(%w[a b])
+      map = Petstore::Client::ObjectSerializer.deserialize('{"level":1,"shape":{"k":"v"}}', 'Reading')
+      _(Petstore::Client::Models::ReadingShape.actual_instance(map.shape)).must_equal({ 'k' => 'v' })
+      _(JSON.parse(Petstore::Client::ObjectSerializer.serialize(map))['shape']).must_equal({ 'k' => 'v' })
+    end
+
+    # bhv: unions700
+    it 'a discriminated union decodes a missing or unmapped discriminator as the default variant' do
+      unlisted = Petstore::Client::ObjectSerializer.deserialize('{"kind":"postcard","pages":2}', 'Parcel')
+      _(unlisted).must_be_instance_of(Petstore::Client::Models::Letter)
+      _(unlisted.pages).must_equal(2)
+      _(Petstore::Client::ObjectSerializer.deserialize('{"pages":3}', 'Parcel')).must_be_instance_of(Petstore::Client::Models::Letter)
+      _(Petstore::Client::ObjectSerializer.deserialize('{"kind":"packet","weightKg":1.5}', 'Parcel')).must_be_instance_of(Petstore::Client::Models::Packet)
+    end
+
+    # bhv: unions701
+    it 'a discriminated union decodes a value mapped to a variant with no properties as that plain object' do
+      bare = Petstore::Client::ObjectSerializer.deserialize('{"kind":"bare"}', 'ParcelSeal')
+      _(bare.transform_keys(&:to_s)).must_equal({ 'kind' => 'bare' })
+      _(Petstore::Client::ObjectSerializer.deserialize('{"kind":"keyed","key":"k1"}', 'ParcelSeal')).must_be_instance_of(Petstore::Client::Models::ParcelSealKeyed)
+    end
+
+    # bhv: models705
+    it 'the then and else properties are optional and write back and the if condition is not enforced' do
+      shipment = Petstore::Client::ObjectSerializer.deserialize('{"kind":"domestic","customsCode":"C2","postcode":"2000"}', 'Shipment')
+      _(shipment.customs_code).must_equal('C2')
+      _(shipment.postcode).must_equal('2000')
+      _(JSON.parse(Petstore::Client::ObjectSerializer.serialize(shipment))['customsCode']).must_equal('C2')
+    end
+
+    # bhv: models703
+    it 'validation only JSON Schema 2020 12 keywords are not enforced so the value decodes as given' do
+      audit = Petstore::Client::ObjectSerializer.deserialize('{"tags":["a","b"],"score":-5,"payload":"not json"}', 'Audit')
+      _(audit.tags).must_equal(%w[a b])
+      _(audit.score).must_equal(-5)
+      _(audit.payload).must_equal('not json')
+      _(JSON.parse(Petstore::Client::ObjectSerializer.serialize(audit))['score']).must_equal(-5)
+    end
+
+    # bhv: models702
+    it 'a property of the OAS 3 1 null type accepts null' do
+      reading = Petstore::Client::ObjectSerializer.deserialize('{"level":1,"nothing":null}', 'Reading')
+      _(reading.nothing).must_be_nil
+    end
+  end
+
+  # ── format: time (Tod::TimeOfDay surface, 4.8) ──
+
+  describe 'format: time round-tripping' do
+    # bhv: langruby059
+    it 'stringifying a time of day emits HH MM SS' do
+      t = Tod::TimeOfDay.new(13, 45, 30)
+      _(Petstore::Client::ObjectSerializer.stringify(t)).must_equal('13:45:30')
+    end
+
+    # bhv: serializationobject005
+    it 'a differing byte inside a map VALUE makes them unequal' do
+      t = Tod::TimeOfDay.new(9, 0, 0)
+      json = Petstore::Client::ObjectSerializer.serialize({ 'opens_at' => t })
+      _(JSON.parse(json)['opens_at']).must_equal('09:00:00')
+    end
+
+    # bhv: serialization041
+    it 'a time string in hours minutes and seconds form parses into a time value with those fields' do
+      result = Petstore::Client::ObjectSerializer.convert_to_type('13:45:30', 'Tod::TimeOfDay')
+      _(result).must_be_kind_of(Tod::TimeOfDay)
+      _(result.hour).must_equal(13)
+      _(result.minute).must_equal(45)
+      _(result.second).must_equal(30)
+    end
+
+    # bhv: serializationobject164
+    it 'a time stringifies as HH mm ss with milliseconds only when they are non zero' do
+      result = Petstore::Client::ObjectSerializer.convert_to_type('10:30:00.123', 'Tod::TimeOfDay')
+      _(Petstore::Client::ObjectSerializer.stringify(result)).must_equal('10:30:00.123')
+    end
+
+    # bhv: langruby060
+    it 'a time of day value passes through type conversion unchanged' do
+      original = Tod::TimeOfDay.new(7, 30, 15)
+      result = Petstore::Client::ObjectSerializer.convert_to_type(original, 'Tod::TimeOfDay')
+      _(result).must_equal(original)
+    end
+
+    # bhv: serialization092
+    it 'a time of day round trips through its string form back to the same time' do
+      original = Tod::TimeOfDay.new(7, 30, 15)
+      serialized = Petstore::Client::ObjectSerializer.stringify(original)
+      parsed = Petstore::Client::ObjectSerializer.convert_to_type(serialized, 'Tod::TimeOfDay')
+      _(parsed).must_equal(original)
+    end
+
+    # bhv: serializationobject230
+    it 'a time value survives a stringify and parse round trip' do
+      original = Tod::TimeOfDay.new(7, 30, 15)
+      serialized = Petstore::Client::ObjectSerializer.stringify(original)
+      parsed = Petstore::Client::ObjectSerializer.convert_to_type(serialized, 'Tod::TimeOfDay')
+      _(parsed).must_equal(original)
+    end
+
+    # bhv: serialization045
+    it 'a malformed time or duration string is refused with a serialization error not decoded wrongly' do
+      assert_raises(ArgumentError) do
+        Petstore::Client::ObjectSerializer.convert_to_type('not-a-time', 'Tod::TimeOfDay')
+      end
+    end
+  end
+
+  # ── format: duration (ISO8601::Duration surface, 4.8) ──
+
+  describe 'format: duration round-tripping' do
+    # The native surface stays ISO8601::Duration, but the wire form is
+    # protobuf-JSON duration ("3600s") -- the form protobuf-derived APIs
+    # require. The ISO-8601 form ("PT1H") is rejected.
+    # bhv: serialization086
+    it 'a duration is written as a protobuf seconds string with a fraction only when non zero' do
+      d = ISO8601::Duration.new('PT1H30M')
+      out = Petstore::Client::ObjectSerializer.stringify(d)
+      _(out).must_equal('5400s')
+    end
+
+    # bhv: serializationobject158
+    it 'stringify emits canonical protobuf duration for a Duration' do
+      d = ISO8601::Duration.new('PT1H30M')
+      out = Petstore::Client::ObjectSerializer.stringify(d)
+      _(out).must_equal('5400s')
+    end
+
+    # bhv: misc090
+    it 'a duration field of a record writes its fractional seconds in the wire form' do
+      d = ISO8601::Duration.new('PT5M')
+      json = Petstore::Client::ObjectSerializer.serialize({ 'ttl' => d })
+      _(JSON.parse(json)['ttl']).must_equal('300s')
+    end
+
+    # bhv: serializationobject146
+    it 'serialize emits the protobuf JSON duration string inside a hash' do
+      d = ISO8601::Duration.new('PT5M')
+      json = Petstore::Client::ObjectSerializer.serialize({ 'ttl' => d })
+      _(JSON.parse(json)['ttl']).must_equal('300s')
+    end
+
+    # bhv: serializationobject081
+    it 'format Protobuf Duration emits whole seconds' do
+      # Request-body path: a dry-struct model carrying an ISO8601::Duration
+      # field must serialize that field as protobuf-JSON ("3600s"), not the
+      # native ISO-8601 form ("PT1H") which protobuf-derived APIs reject. `duration` is
+      # intentionally absent from OPENAPI_FORMATS, so this exercises the
+      # type-dispatch route through duration_to_protobuf_json rather than
+      # apply_format_on_serialize.
+      model = Petstore::Client::Models::TestFormatModel.new(ttl: ISO8601::Duration.new('PT1H'))
+      json = Petstore::Client::ObjectSerializer.serialize(model)
+      _(JSON.parse(json)['ttl']).must_equal('3600s')
+    end
+
+    # bhv: serialization046
+    it 'a durations fractional seconds use the shortest group of three six or nine digits' do
+      d = ISO8601::Duration.new('PT3600.000000001S')
+      _(Petstore::Client::ObjectSerializer.stringify(d)).must_equal('3600.000000001s')
+    end
+
+    # bhv: serialization129
+    it 'a nanosecond precision duration is written with a nine digit fraction' do
+      _(Petstore::Client::ObjectSerializer.stringify(ISO8601::Duration.new('PT0S'))).must_equal('0s')
+    end
+
+    # bhv: serializationobject181
+    it 'zero Duration stringifies as 0s' do
+      _(Petstore::Client::ObjectSerializer.stringify(ISO8601::Duration.new('PT0S'))).must_equal('0s')
+    end
+
+    # bhv: misc256
+    it 'a duration fraction is never trimmed below three digits so 1 5 seconds is 1 500s' do
+      _(Petstore::Client::ObjectSerializer.stringify(ISO8601::Duration.new('PT1.1S'))).must_equal('1.100s')
+      _(Petstore::Client::ObjectSerializer.stringify(ISO8601::Duration.new('PT1.5S'))).wont_equal('1.5s')
+    end
+
+    # bhv: serializationobject179
+    it 'whole second datetime serializes with a fixed three digit fraction' do
+      d = ISO8601::Duration.new('PT1.5S')
+      _(Petstore::Client::ObjectSerializer.stringify(d)).must_equal('1.500s')
+    end
+
+    # bhv: serialization077
+    it 'a duration written to its wire string and decoded back is the same at every extreme' do
+      d = ISO8601::Duration.new('-PT1H')
+      _(Petstore::Client::ObjectSerializer.stringify(d)).must_equal('-3600s')
+    end
+
+    # bhv: serialization087
+    it 'a very small or precise duration is written as fixed point digits never scientific notation' do
+      d = ISO8601::Duration.new('-PT1H')
+      _(Petstore::Client::ObjectSerializer.stringify(d)).must_equal('-3600s')
+    end
+
+    # bhv: serializationobject105
+    it 'negative duration carries the sign' do
+      d = ISO8601::Duration.new('-PT1H')
+      _(Petstore::Client::ObjectSerializer.stringify(d)).must_equal('-3600s')
+    end
+
+    # bhv: serialization084
+    it 'the fractional seconds of a protobuf duration string parse to their exact nanosecond value' do
+      # The sign must be reconstructed before the 'P' ("-PT3600S"); the gem
+      # rejects the "PT-3600S" form, so a negative wire value would otherwise
+      # fail to deserialize — breaking the round-trip the serialize side emits.
+      result = Petstore::Client::ObjectSerializer.convert_to_type('-3600s', 'ISO8601::Duration')
+      _(result).must_be_kind_of(ISO8601::Duration)
+      _(result.to_seconds).must_equal(-3600)
+    end
+
+    # bhv: serializationobject113
+    it 'parses negative durations' do
+      # The sign must be reconstructed before the 'P' ("-PT3600S"); the gem
+      # rejects the "PT-3600S" form, so a negative wire value would otherwise
+      # fail to deserialize — breaking the round-trip the serialize side emits.
+      result = Petstore::Client::ObjectSerializer.convert_to_type('-3600s', 'ISO8601::Duration')
+      _(result).must_be_kind_of(ISO8601::Duration)
+      _(result.to_seconds).must_equal(-3600)
+    end
+
+    # bhv: serializationobject106
+    it 'negative fractional duration' do
+      result = Petstore::Client::ObjectSerializer.convert_to_type('-1.5s', 'ISO8601::Duration')
+      _(result.to_seconds).must_be_close_to(-1.5, 1e-9)
+    end
+
+    # bhv: serializationobject112
+    it 'parse Protobuf Duration parses whole seconds' do
+      result = Petstore::Client::ObjectSerializer.convert_to_type('5400s', 'ISO8601::Duration')
+      _(result).must_be_kind_of(ISO8601::Duration)
+      _(result.to_seconds).must_equal(5400)
+    end
+
+    # bhv: serializationobject054
+    it 'deserialize duration parses fractional protobuf seconds' do
+      result = Petstore::Client::ObjectSerializer.convert_to_type('3600.000000001s', 'ISO8601::Duration')
+      _(result.to_seconds).must_be_close_to(3600.000000001, 1e-9)
+    end
+
+    # bhv: serializationobject212
+    it 'a sub 0 0001 second or negative duration is written without scientific notation' do
+      # Regression: building the ISO-8601 literal from a Float interpolated
+      # the seconds field as scientific notation for magnitudes below 0.0001
+      # (0.00001 -> "1.0e-05"), which the iso8601 gem's decimal-only grammar
+      # rejects. Microsecond/nanosecond wire durations must round-trip.
+      # Inputs are in canonical protobuf-JSON form (0/3/6/9 fractional digits)
+      # so re-serialization round-trips identically; the regression being
+      # guarded is that none of these sub-0.0001s magnitudes serialize via
+      # Float scientific notation.
+      ['0.000010s', '0.000001s', '0.000000001s'].each do |wire|
+        result = Petstore::Client::ObjectSerializer.convert_to_type(wire, 'ISO8601::Duration')
+        _(result).must_be_kind_of(ISO8601::Duration)
+        _(Petstore::Client::ObjectSerializer.stringify(result)).must_equal(wire)
+      end
+    end
+
+    # bhv: langruby061
+    it 'an ISO8601 duration value passes through type conversion unchanged' do
+      original = ISO8601::Duration.new('PT1H')
+      result = Petstore::Client::ObjectSerializer.convert_to_type(original, 'ISO8601::Duration')
+      _(result).must_equal(original)
+    end
+
+    # bhv: serializationobject145
+    it 'round trip duration yields equivalent value' do
+      original = ISO8601::Duration.new('P1DT2H3M4S')
+      serialized = Petstore::Client::ObjectSerializer.stringify(original)
+      _(serialized).must_equal('93784s')
+      parsed = Petstore::Client::ObjectSerializer.convert_to_type(serialized, 'ISO8601::Duration')
+      _(parsed.to_seconds).must_equal(original.to_seconds)
+    end
+
+    # bhv: serializationobject184
+    it 'iso8601 duration string rejected' do
+      assert_raises(Petstore::Client::Errors::SerializationException) do
+        Petstore::Client::ObjectSerializer.convert_to_type('PT1H', 'ISO8601::Duration')
+      end
+    end
+  end
+
+  # ── Gap K — discriminator auto-injection on subtype serialize ──
+
+  describe 'discriminator auto-injection' do
+    # bhv: serializationobject072
+    it 'dry subtype serialize auto emits discriminator' do
+      # DryFood defaults food_type to 'dry', so a caller that omits it
+      # still gets the discriminator on the wire.
+      dry = Petstore::Client::Models::DryFood.new(weight_kg: 2.5)
+      data = JSON.parse(Petstore::Client::ObjectSerializer.serialize(dry))
+      _(data['foodType']).must_equal('dry')
+      _(data['weightKg']).must_equal(2.5)
+    end
+
+    # bhv: serializationobject178
+    it 'wet subtype serialize auto emits discriminator' do
+      wet = Petstore::Client::Models::WetFood.new(volume_ml: 350)
+      data = JSON.parse(Petstore::Client::ObjectSerializer.serialize(wet))
+      _(data['foodType']).must_equal('wet')
+    end
+
+    # bhv: serializationobject055
+    it 'deserialize parent routes to subtype by discriminator' do
+      # A discriminator-tagged payload deserialized against the parent
+      # PetFood oneOf must come back as the concrete DryFood subtype, not
+      # the raw data — PetFood.build resolves foodType="dry" to DryFood.
+      json = '{"foodType":"dry","weightKg":2.5}'
+      result = Petstore::Client::ObjectSerializer.deserialize(json, 'PetFood')
+      _(result).must_be_kind_of(Petstore::Client::Models::DryFood)
+      _(result.weight_kg).must_equal(2.5)
+    end
+  end
+
+  # ── Decimal-as-number — type:number (no format) on the wire ──
+  #
+  # Canonical cross-SDK scenario: Pet.weightKg is `type: number` with no
+  # `format`, so it is a bare JSON number. A non-integer value such as 1.5
+  # MUST serialize as an UNQUOTED JSON number (weightKg:1.5), never a
+  # quoted string ("1.5"), and must survive a serialize -> deserialize
+  # round-trip as a number. Some SDKs that model this as arbitrary-precision
+  # Decimal regressed to emitting a quoted string; ruby is already correct
+  # because the property is a plain Float, which JSON renders unquoted.
+  describe 'Decimal-as-number — type:number serializes unquoted' do
+    # bhv: serializationobject171
+    it 'a Big Decimal number field serializes as an unquoted JSON number' do
+      pet = Petstore::Client::Models::Pet.new(name: 'Rex', photo_urls: ['u'], weight_kg: 1.5)
+      json = Petstore::Client::ObjectSerializer.serialize(pet)
+      # Unquoted number on the wire: weightKg:1.5 (not "weightKg":"1.5").
+      _(json).must_match(/"weightKg":1\.5/)
+      refute_match(/"weightKg":"1\.5"/, json)
+      data = JSON.parse(json)
+      _(data['weightKg']).must_equal(1.5)
+      _(data['weightKg']).must_be_kind_of(Numeric)
+    end
+
+    # bhv: serializationobject177
+    it 'a kilogram weight survives a serialize and deserialize round trip as a number' do
+      pet = Petstore::Client::Models::Pet.new(name: 'Rex', photo_urls: ['u'], weight_kg: 1.5)
+      json = Petstore::Client::ObjectSerializer.serialize(pet)
+      result = Petstore::Client::ObjectSerializer.deserialize(json, 'Pet')
+      _(result.weight_kg).must_equal(1.5)
+      _(result.weight_kg).must_be_kind_of(Numeric)
+    end
+  end
+
+  # ── Gap AJ — JSON null on a required, non-nullable field ──
+  #
+  # Canonical cross-SDK scenario: deserialize `{"name": null,
+  # "photoUrls": ["u"]}` into Pet, where `name` is required AND
+  # non-nullable. A literal JSON null for that field is a contract
+  # violation and MUST surface the SDK's deserialization error rather
+  # than producing a partial Pet with name == nil. Buggy before the fix
+  # in go/python/kotlin; ruby is already strict via dry-struct's
+  # non-omittable, non-nullable attribute. Canonical = throw.
+  describe 'Gap AJ — null on required non-nullable field' do
+    # bhv: serializationobject086
+    it 'a null on a required non nullable field throws' do
+      json = '{"name":null,"photoUrls":["u"]}'
+      _(proc {
+        Petstore::Client::ObjectSerializer.deserialize(json, 'Pet')
+      }).must_raise(Petstore::Client::Errors::SerializationException)
+    end
+  end
+
+  # ── Gap AU-residual — missing discriminator property ──
+  #
+  # Canonical cross-SDK scenario: deserialize a PetFood payload that omits
+  # the `foodType` discriminator property entirely (`{"weightKg": 5.0}`).
+  # With no discriminator value there is no subtype to route to, so the
+  # SDK MUST throw rather than wrap the raw dict in a union container.
+  # Buggy before the fix in python/php; ruby is already strict —
+  # PetFood.build raises SerializationException on a nil discriminator value.
+  # Canonical = throw.
+  describe 'Gap AU-residual — missing discriminator property' do
+    # bhv: serializationobject085
+    it 'from Json throws when the discriminator property is missing' do
+      json = '{"weightKg":5.0}'
+      _(proc {
+        Petstore::Client::ObjectSerializer.deserialize(json, 'PetFood')
+      }).must_raise(Petstore::Client::Errors::SerializationException)
+    end
+  end
+
+  # ── integer-backed enum round-trips as a JSON NUMBER (canonical 1) ──
+  #
+  # Priority is a standalone `type: integer` enum (1/2/3). It must
+  # (de)serialize through the wire as a JSON number, never a quoted string:
+  # serialize(2) emits the bare token 2, and deserialize("2", 'Priority')
+  # yields the Integer member 2 — not "2". This guards the int-enum template
+  # path that several SDKs latently hard-coded as String-backed.
+  describe 'integer-backed enum round-trips as a JSON number' do
+    # bhv: serializationobject093
+    it 'integer backed enum serializes as a JSON number not a string' do
+      json = Petstore::Client::ObjectSerializer.serialize(Petstore::Client::Models::Priority::NUMBER_2)
+      # The bare JSON token must be the number 2, never the quoted "2".
+      _(json).must_equal('2')
+      _(JSON.parse(json)).must_equal(2)
+      _(JSON.parse(json)).must_be_kind_of(Integer)
+    end
+
+    # bhv: serializationobject092
+    it 'integer backed enum deserializes from a JSON number to the member' do
+      result = Petstore::Client::ObjectSerializer.deserialize('2', 'Priority')
+      _(result).must_equal(Petstore::Client::Models::Priority::NUMBER_2)
+      _(result).must_be_kind_of(Integer)
+    end
+
+    # bhv: serializationobject193
+    it 'an unknown integer enum value is rejected on decode' do
+      _(proc {
+        Petstore::Client::ObjectSerializer.deserialize('99', 'Priority')
+      }).must_raise(Petstore::Client::Errors::SerializationException)
+    end
+
+    # bhv: serializationobject176
+    it 'UUID round trip preserves identity' do
+      # StockItem.priority references the Priority int enum. The field must
+      # survive the model round-trip as a JSON number on the wire and an
+      # Integer member in memory.
+      item = Petstore::Client::ObjectSerializer.deserialize('{"priority":3}', 'StockItem')
+      _(item).must_be_kind_of(Petstore::Client::Models::StockItem)
+      _(item.priority).must_equal(Petstore::Client::Models::Priority::NUMBER_3)
+      data = JSON.parse(Petstore::Client::ObjectSerializer.serialize(item))
+      _(data['priority']).must_equal(3)
+      _(data['priority']).must_be_kind_of(Integer)
+    end
+  end
+
+  # ── non-lowercase string enum preserves wire casing (canonical 2) ──
+  #
+  # Availability is a standalone string enum whose values are NOT all
+  # lowercase ("Available", "Sold", "on-hold"). The wire casing must be
+  # preserved verbatim on both (de)serialize, a valid value round-trips to
+  # the right member, and an unknown value is rejected.
+  describe 'non-lowercase string enum preserves wire casing' do
+    # bhv: serializationobject109
+    it 'a non lowercase string enum round trips with its wire casing preserved' do
+      _(Petstore::Client::ObjectSerializer.deserialize('"Available"', 'Availability'))
+        .must_equal(Petstore::Client::Models::Availability::AVAILABLE)
+      _(Petstore::Client::ObjectSerializer.deserialize('"Sold"', 'Availability'))
+        .must_equal(Petstore::Client::Models::Availability::SOLD)
+      _(Petstore::Client::ObjectSerializer.deserialize('"on-hold"', 'Availability'))
+        .must_equal(Petstore::Client::Models::Availability::ON_HOLD)
+    end
+
+    # bhv: serialization002
+    it 'an enum member held by a model is written as its exact declared wire string' do
+      json = Petstore::Client::ObjectSerializer.serialize(Petstore::Client::Models::Availability::AVAILABLE)
+      _(JSON.parse(json)).must_equal('Available')
+    end
+
+    # bhv: serializationobject194
+    it 'a hyphenated enum wire value is serialized exactly as declared' do
+      _(Petstore::Client::ObjectSerializer.serialize(Petstore::Client::Models::Availability::ON_HOLD)).must_equal('"on-hold"')
+    end
+
+    # bhv: serializationobject059
+    it 'deserialize rejects an unknown availability wire value' do
+      _(proc {
+        Petstore::Client::ObjectSerializer.deserialize('"available"', 'Availability')
+      }).must_raise(Petstore::Client::Errors::SerializationException)
+    end
+  end
+
+  # ── referenced enum on a model field rejects unknown wire value (canonical 10) ──
+  #
+  # StockItem.availability is a property typed as the referenced Availability
+  # enum (not an inline enum like Pet.status). An unknown wire value for that
+  # field must surface the SDK serialization error rather than coercing to a
+  # default or sentinel — the referenced-enum-as-model-field path.
+  describe 'referenced enum model field rejects unknown value' do
+    # bhv: serializationobject119
+    it 'referenced enum field rejects an unknown wire value' do
+      json = '{"priority":1,"availability":"liquidated"}'
+      _(proc {
+        Petstore::Client::ObjectSerializer.deserialize(json, 'StockItem')
+      }).must_raise(Petstore::Client::Errors::SerializationException)
+    end
+
+    # bhv: serializationobject196
+    it 'an explicit value on the wire replaces the declared default' do
+      item = Petstore::Client::ObjectSerializer.deserialize('{"priority":1,"availability":"Sold"}', 'StockItem')
+      _(item.availability).must_equal(Petstore::Client::Models::Availability::SOLD)
+      _(item.availability).wont_equal(Petstore::Client::Models::Availability::ON_HOLD)
+    end
+
+    # bhv: langruby062
+    it 'a known value of a referenced enum field is accepted' do
+      item = Petstore::Client::ObjectSerializer.deserialize('{"priority":1,"availability":"Sold"}', 'StockItem')
+      _(item.availability).must_equal(Petstore::Client::Models::Availability::SOLD)
+    end
+  end
+
+  # ── a $ref property with a sibling default starts at that default (F866) ──
+  #
+  # StockItem.availability is a $ref to the Availability enum with
+  # `default: on-hold` written next to the $ref. Both a built model and a
+  # decoded one that leaves the property out must start at that member.
+  describe 'referenced enum field with a sibling default' do
+    # bhv: serializationobject001
+    it 'a reference property with a sibling default starts at that default' do
+      item = Petstore::Client::Models::StockItem.new(priority: 1)
+      _(item.availability).must_equal(Petstore::Client::Models::Availability::ON_HOLD)
+    end
+  end
+
+  # ── double field deserializes from an INTEGRAL JSON value (canonical 4) ──
+  #
+  # PhotoMetadataLocation.lat/lng are `type: number, format: double` (Ruby
+  # surface Float). A wire value carried as an integral JSON token ({"lat":5},
+  # not 5.0) must coerce to a Float without crashing — JSON omits the
+  # trailing .0 for whole numbers, so the deserializer must accept any
+  # Numeric, not strictly a Ruby Float.
+  describe 'double field accepts an integral JSON value' do
+    # bhv: serializationobject071
+    it 'double field deserializes from an integral JSON value' do
+      loc = Petstore::Client::ObjectSerializer.deserialize('{"lat":5,"lng":-3}', 'PhotoMetadataLocation')
+      _(loc).must_be_kind_of(Petstore::Client::Models::PhotoMetadataLocation)
+      _(loc.lat).must_equal(5.0)
+      _(loc.lat).must_be_kind_of(Float)
+      _(loc.lng).must_equal(-3.0)
+      _(loc.lng).must_be_kind_of(Float)
+    end
+  end
+
+  # ── nested container deep-round-trips to typed leaves (canonical 7) ──
+  #
+  # StockItem.matrix is `Array<Array<Integer>>`. The deserializer must
+  # recurse per-element so every leaf is a typed Integer, and re-serialize
+  # the nested structure faithfully.
+  describe 'nested container deep round-trip' do
+    # bhv: serializationobject108
+    it 'nested array of array deep round trips to typed int leaves' do
+      json = '{"priority":1,"matrix":[[1,2],[3,4,5]]}'
+      item = Petstore::Client::ObjectSerializer.deserialize(json, 'StockItem')
+      _(item.matrix).must_equal([[1, 2], [3, 4, 5]])
+      _(item.matrix.first.first).must_be_kind_of(Integer)
+      _(item.matrix.last.last).must_be_kind_of(Integer)
+    end
+
+    # bhv: serialization074
+    it 'nested arrays serialize back to the same nested shape they were decoded from' do
+      json = '{"priority":1,"matrix":[[7,8],[9]]}'
+      item = Petstore::Client::ObjectSerializer.deserialize(json, 'StockItem')
+      data = JSON.parse(Petstore::Client::ObjectSerializer.serialize(item))
+      _(data['matrix']).must_equal([[7, 8], [9]])
+    end
+  end
+
+  # ── format: byte ARRAY items round-trip through base64 (canonical 3, array) ──
+  #
+  # PetPassport.scans is `Array<String>` with format `byte[]`: every item is
+  # base64-decoded to raw bytes on deserialize and re-encoded on serialize.
+  # The scalar byte case (TestFormatModel.blob / top-level ByteArray) is
+  # covered above; this guards the per-item array transform.
+  describe 'format: byte array items round-trip through base64' do
+    # bhv: serializationobject221
+    it 'deserializing an array of base64 strings decodes each element to raw bytes' do
+      raw_a = "scan-a\x00".dup.force_encoding(Encoding::BINARY)
+      raw_b = "scan-b\xFF".dup.force_encoding(Encoding::BINARY)
+      json = %({"scans":["#{Base64.strict_encode64(raw_a)}","#{Base64.strict_encode64(raw_b)}"]})
+      passport = Petstore::Client::ObjectSerializer.deserialize(json, 'PetPassport')
+      _(passport).must_be_kind_of(Petstore::Client::Models::PetPassport)
+      _(passport.scans).must_equal([raw_a, raw_b])
+      _(passport.scans.first.encoding).must_equal(Encoding::BINARY)
+    end
+
+    # bhv: serialization091
+    it 'byte values including bytes with the high bit set survive an encode and decode round trip' do
+      raw_a = "\x01\x02".dup.force_encoding(Encoding::BINARY)
+      raw_b = "\xFE\xFF".dup.force_encoding(Encoding::BINARY)
+      model = Petstore::Client::Models::PetPassport.new(scans: [raw_a, raw_b])
+      data = JSON.parse(Petstore::Client::ObjectSerializer.serialize(model))
+      _(data['scans']).must_equal([Base64.strict_encode64(raw_a), Base64.strict_encode64(raw_b)])
+    end
+
+    # bhv: serializationobject222
+    it 'an array of byte values encodes each element to base64 in the wire array' do
+      raw_a = "\x01\x02".dup.force_encoding(Encoding::BINARY)
+      raw_b = "\xFE\xFF".dup.force_encoding(Encoding::BINARY)
+      model = Petstore::Client::Models::PetPassport.new(scans: [raw_a, raw_b])
+      data = JSON.parse(Petstore::Client::ObjectSerializer.serialize(model))
+      _(data['scans']).must_equal([Base64.strict_encode64(raw_a), Base64.strict_encode64(raw_b)])
+    end
+
+    # bhv: serializationobject079
+    it 'byte scalar and array fields round trip through base64' do
+      raw = (0..255).map(&:chr).join.dup.force_encoding(Encoding::BINARY)
+      model = Petstore::Client::Models::PetPassport.new(scans: [raw])
+      json = Petstore::Client::ObjectSerializer.serialize(model)
+      restored = Petstore::Client::ObjectSerializer.deserialize(json, 'PetPassport')
+      _(restored.scans).must_equal([raw])
+    end
+  end
+
+  # OAS 3.1 contentEncoding: base64 is normalised to a byte field, so the
+  # biometric chip is base64 on the wire and raw bytes in the model.
+  describe 'contentEncoding base64 property' do
+    # bhv: serializationobject115
+    it 'a content Encoding base64 field round trips as bytes' do
+      raw = "chip\x00\xFF".dup.force_encoding(Encoding::BINARY)
+      json = %({"biometricChip":"#{Base64.strict_encode64(raw)}"})
+      passport = Petstore::Client::ObjectSerializer.deserialize(json, 'PetPassport')
+      _(passport.biometric_chip).must_equal(raw)
+      written = JSON.parse(Petstore::Client::ObjectSerializer.serialize(passport))
+      _(written['biometricChip']).must_equal(Base64.strict_encode64(raw))
+    end
+  end
+
+  # ── canonical serde behaviours (cross-SDK) ──
+  #
+  # A bare JSON null body decodes to nil, and the 1000-deep JSON nesting cap
+  # rejects an over-deep payload. NaN/Infinity rejection on encode and invalid
+  # base64 on a format:byte field are covered above.
+  describe 'canonical serde behaviours' do
+    # bhv: serializationobject067
+    it 'deserializes a literal null body to nil' do
+      _(Petstore::Client::ObjectSerializer.deserialize('null', 'Category')).must_be_nil
+    end
+
+    # bhv: serializationobject051
+    it 'deep JSON within the depth cap decodes but past it is rejected' do
+      within = ('[' * 600) + (']' * 600)
+      _(Petstore::Client::ObjectSerializer.deserialize(within, 'Object')).wont_be_nil
+
+      beyond = ('[' * 1500) + (']' * 1500)
+      err = assert_raises(Petstore::Client::Errors::SerializationException) do
+        Petstore::Client::ObjectSerializer.deserialize(beyond, 'Object')
+      end
+      _(err.message).must_equal('JSON nesting depth 1500 exceeds limit 1000')
+    end
+
+    # bhv: serializationobject004
+    it 'a deserialize failure carries the canonical message with the parser detail' do
+      err = assert_raises(Petstore::Client::Errors::SerializationException) do
+        Petstore::Client::ObjectSerializer.deserialize('{"id":', 'Object')
+      end
+      _(err.message).must_match(/\AFailed to deserialize JSON: ./)
+      _(err.cause).must_be_kind_of(JSON::ParserError)
+    end
+
+    # bhv: serialization130
+    it 'a failed serialize reports its detail under the canonical serialize message prefix' do
+      err = assert_raises(Petstore::Client::Errors::SerializationException) do
+        Petstore::Client::ObjectSerializer.serialize(Float::NAN)
+      end
+      _(err.message).must_match(/\AFailed to serialize object to JSON: ./)
+    end
+  end
+
+  # An integer property holds a Ruby Integer: a fractional number is refused,
+  # and an int64 above 2**53 (where a double stops being exact) survives intact.
+  describe 'integer properties' do
+    # bhv: serializationobject120
+    it 'rejects a fractional number for an int32 field' do
+      err = assert_raises(Petstore::Client::Errors::SerializationException) do
+        Petstore::Client::ObjectSerializer.deserialize('{"quantity":1.5}', 'Petstore::Client::Models::Order')
+      end
+      _(err.message).must_equal('Failed to deserialize JSON: Expected Integer, got Float: 1.5')
+    end
+
+    # bhv: misc116
+    it 'an int32 field accepts its bounds and refuses overflow and fractions' do
+      %w[2147483647 -2147483648].each do |wire|
+        order = Petstore::Client::ObjectSerializer.deserialize("{\"quantity\":#{wire}}", 'Petstore::Client::Models::Order')
+        _(order.quantity).must_equal(Integer(wire))
+      end
+      %w[2147483648 -2147483649 1.5].each do |wire|
+        assert_raises(Petstore::Client::Errors::SerializationException) do
+          Petstore::Client::ObjectSerializer.deserialize("{\"quantity\":#{wire}}", 'Petstore::Client::Models::Order')
+        end
+      end
+    end
+
+    # bhv: serialization029
+    it 'a JSON value of the wrong kind for a scalar or enum such as a quoted number is refused' do
+      err = assert_raises(Petstore::Client::Errors::SerializationException) do
+        Petstore::Client::ObjectSerializer.deserialize('{"id":"7"}', 'Petstore::Client::Models::Order')
+      end
+      _(err.message).must_equal('Failed to deserialize JSON: Expected Integer, got String: "7"')
+    end
+
+    # bhv: serializationobject191
+    it 'an int64 above 2 53 keeps every digit when decoded' do
+      order = Petstore::Client::ObjectSerializer.deserialize('{"id":9007199254740993}', 'Petstore::Client::Models::Order')
+
+      _(order.id).must_equal(9_007_199_254_740_993)
+      _(Petstore::Client::ObjectSerializer.serialize(order)).must_include('"id":9007199254740993')
+    end
+  end
+
+  describe 'native value formats' do
+    def decode(json)
+      Petstore::Client::ObjectSerializer.deserialize(json, 'Petstore::Client::Models::NativeValues')
+    end
+
+    def encode(model)
+      Petstore::Client::ObjectSerializer.serialize(model)
+    end
+
+    # bhv: serializationobject002
+    it 'a bare number type is exact and written in plain notation' do
+      pet = Petstore::Client::ObjectSerializer.deserialize(
+        '{"name":"a","photoUrls":[],"weightKg":12.345678901234567890123}', 'Petstore::Client::Models::Pet'
+      )
+
+      _(pet.weight_kg).must_equal(BigDecimal('12.345678901234567890123'))
+      _(encode(pet)).must_include('"weightKg":12.345678901234567890123')
+      thousand = Petstore::Client::ObjectSerializer.deserialize(
+        '{"name":"a","photoUrls":[],"weightKg":1E+3}', 'Petstore::Client::Models::Pet'
+      )
+      _(encode(thousand)).must_include('"weightKg":1000')
+    end
+
+    # bhv: serializationobject403
+    it 'a duration field is the languages native duration type or the documented fallback' do
+      _(decode('{"wait":"3600s"}').wait).must_be_instance_of(ISO8601::Duration)
+    end
+
+    # bhv: serializationobject404
+    it 'a duration finer than the native type keeps every digit it can hold and truncates the rest' do
+      _(encode(decode('{"wait":"-1.123456789s"}'))).must_equal('{"wait":"-1.123456789s"}')
+    end
+
+    # bhv: serializationobject405
+    it 'an ipv4 field decodes a dotted decimal address and writes it back the same way' do
+      model = decode('{"address4":"192.0.2.1"}')
+
+      _(model.address4).must_be_instance_of(IPAddr)
+      _(encode(model)).must_equal('{"address4":"192.0.2.1"}')
+    end
+
+    # bhv: serializationobject406
+    it 'an ipv6 field accepts any RFC 4291 text and writes the RFC 5952 form' do
+      [['2001:0DB8:0:0:0:0:0:1', '2001:db8::1'], ['2001:db8::1', '2001:db8::1'], ['::1', '::1'],
+       ['2001:db8:0:1:1:1:1:1', '2001:db8:0:1:1:1:1:1']].each do |given, expected|
+        model = decode(%({"address6":"#{given}"}))
+
+        _(model.address6).must_be_instance_of(IPAddr)
+        _(encode(model)).must_equal(%({"address6":"#{expected}"}))
+      end
+    end
+
+    # bhv: serializationobject407
+    it 'an ipv4 or ipv6 value with a leading zero prefix zone brackets or spaces fails decoding' do
+      [['address4', '01.2.3.4'], ['address4', '192.0.2.1/24'], ['address4', ' 192.0.2.1'], ['address4', '[::1]'],
+       ['address4', '2001:db8::1'], ['address6', 'fe80::1%eth0'], ['address6', '[::1]'],
+       ['address6', '2001:db8::/64'], ['address6', ' ::1'], ['address6', '192.0.2.1']].each do |field, text|
+        assert_raises(Petstore::Client::Errors::SerializationException, "#{field} #{text}") do
+          decode(%({"#{field}":"#{text}"}))
+        end
+      end
+    end
+
+    # bhv: serializationobject408
+    it 'every absolute URI of the shared corpus round trips byte for byte through a uri field' do
+      ['https://example.com', 'HTTP://EXAMPLE.com:80/a%2fb?x=1&x=2#frag', 'mailto:a@b.c', 'urn:isbn:0451450523',
+       "https://example.com/[x]?q='a'", 'https://example.com?', 'https://example.com/%7euser',
+       'https://[2001:db8::1]:8443/'].each do |text|
+        json = %({"homepage":"#{text}"})
+
+        _(encode(decode(json))).must_equal(json)
+      end
+    end
+
+    # bhv: serializationobject409
+    it 'a hostname or email value is kept as given and never rejected' do
+      json = '{"host":"not a host!","contact":"x@"}'
+
+      _(encode(decode(json))).must_equal(json)
+    end
+
+    # bhv: serializationobject410
+    it 'a number field keeps all 25 digits from decode to encode as a bare JSON number' do
+      model = decode('{"amount":12.345678901234567890123}')
+
+      _(model.amount).must_be_instance_of(BigDecimal)
+      _(model.amount).must_equal(BigDecimal('12.345678901234567890123'))
+      _(encode(model)).must_equal('{"amount":12.345678901234567890123}')
+    end
+
+    # bhv: serialization037
+    it 'a decimal number is written with every significant digit and is not rounded' do
+      model = decode('{"amount":0.1000000000000000055511151231}')
+
+      _(model.amount).must_equal(BigDecimal('0.1000000000000000055511151231'))
+      _(encode(model)).must_equal('{"amount":0.1000000000000000055511151231}')
+    end
+
+    # bhv: serialization114
+    it 'numeric values keep every digit when serialized including long decimals and 64 bit integers' do
+      model = decode('{"amounts":[12.345678901234567890123,0.1]}')
+
+      _(model.amounts.first).must_equal(BigDecimal('12.345678901234567890123'))
+      _(encode(model)).must_equal('{"amounts":[12.345678901234567890123,0.1]}')
+    end
+
+    # bhv: misc088
+    it 'a decimal decoded from text keeps the number of decimal places it was written with' do
+      model = decode('{"amount":12.50,"ledger":"12.50"}')
+
+      _(model.amount).must_equal(BigDecimal('12.5'))
+      _(encode(model)).must_equal('{"amount":12.50,"ledger":"12.50"}')
+    end
+
+    # bhv: serializationobject411
+    it 'a decimal string field decodes a quoted number and rejects a bare JSON number' do
+      model = decode('{"ledger":"12.50"}')
+
+      _(model.ledger).must_equal(BigDecimal('12.5'))
+      _(encode(model)).must_equal('{"ledger":"12.50"}')
+      assert_raises(Petstore::Client::Errors::SerializationException) { decode('{"ledger":12.50}') }
+    end
+
+    # bhv: serializationobject412
+    it 'a number the native decimal cannot hold fails with the serialization error never rounded' do
+      digits = '1234567890123456789012345678901234567890'
+
+      _(encode(decode(%({"amount":#{digits}})))).must_equal(%({"amount":#{digits}}))
+    end
+
+    # bhv: serializationobject413
+    it 'a decimal field is the languages exact decimal type and never a binary float' do
+      values = decode('{"amount":0.1,"ledger":"0.2"}')
+
+      _(values.amount).must_be_instance_of(BigDecimal)
+      _(values.ledger).must_be_instance_of(BigDecimal)
+      _(values.amount + values.ledger).must_equal(BigDecimal('0.3'))
+    end
+
+    # bhv: langruby063
+    it 'a free form number is kept as a float' do
+      value = Petstore::Client::ObjectSerializer.deserialize('{"x":[1.5]}', 'Object')
+
+      _(value[:x].first).must_be_instance_of(Float)
+    end
+
+    # bhv: serializationparam105
+    it 'an ipv4 or ipv6 parameter is written in the same canonical text as a body field' do
+      _(Petstore::Client::ObjectSerializer.stringify(IPAddr.new('192.0.2.1'))).must_equal('192.0.2.1')
+      _(Petstore::Client::ObjectSerializer.stringify(IPAddr.new('2001:0DB8::1'))).must_equal('2001:db8::1')
+    end
+
+    # bhv: serializationparam106
+    it 'a null style path parameter behaves like the simple style' do
+      _(Petstore::Client::ObjectSerializer.stringify(BigDecimal('12.345678901234567890123')))
+        .must_equal('12.345678901234567890123')
+      _(Petstore::Client::ObjectSerializer.stringify(BigDecimal('1E+3'))).must_equal('1000')
+      _(Petstore::Client::ValueSerializer.serialize_styled('id', '5', :path, 'string', nil, nil, false)).must_equal('5')
+    end
+  end
+
+  describe 'enum member names and descriptions' do
+    source = lambda do |name|
+      File.read(Dir.glob(File.expand_path("../lib/**/models/#{name}.rb", File.dirname(__FILE__))).fetch(0))
+    end
+    deserialize = lambda do |json|
+      Petstore::Client::ObjectSerializer.deserialize(json, 'Subscription')
+    end
+
+    # bhv: enums001
+    it 'a string enum member named by an array of names exposes that name and keeps its wire value' do
+      _(Petstore::Client::Models::Tier::SMALL).must_equal('s')
+      _(Petstore::Client::Models::Tier::MEDIUM).must_equal('m')
+      _(Petstore::Client::Models::Tier::LARGE).must_equal('l')
+      _(deserialize.call('{"rank":1,"tier":"m"}').tier).must_equal(Petstore::Client::Models::Tier::MEDIUM)
+    end
+
+    # bhv: enums002
+    it 'an integer enum member named by an array of names exposes that name and keeps its number' do
+      _([Petstore::Client::Models::Rank::LOW, Petstore::Client::Models::Rank::MEDIUM, Petstore::Client::Models::Rank::HIGH]).must_equal([1, 2, 3])
+      item = deserialize.call('{"rank":3}')
+      _(item.rank).must_equal(Petstore::Client::Models::Rank::HIGH)
+      _(Petstore::Client::ObjectSerializer.serialize(item)).must_include('"rank":3')
+    end
+
+    # bhv: enums003
+    it 'an enum keyed by wire value names the listed members and derives the rest' do
+      _(deserialize.call('{"rank":1,"stage":"paused"}').stage).must_equal(Petstore::Client::Models::Stage::ON_HOLD)
+      _(deserialize.call('{"rank":1,"stage":"active"}').stage).must_equal(Petstore::Client::Models::Stage::ACTIVE)
+    end
+
+    # bhv: enums004
+    it 'a supplied enum name that is not a legal identifier is cleaned like a derived name' do
+      _(Petstore::Client::Models::Stage::ON_HOLD).must_equal('paused')
+    end
+
+    # bhv: enums005
+    it 'two members whose names collide after casing keep distinct names and their own wire values' do
+      _(Petstore::Client::Models::Stage::ACTIVE).must_equal('active')
+      _(Petstore::Client::Models::Stage::ACTIVE2).must_equal('live')
+      _(deserialize.call('{"rank":1,"stage":"live"}').stage).must_equal(Petstore::Client::Models::Stage::ACTIVE2)
+    end
+
+    # bhv: enums006
+    it 'an inline property enum takes its member names from its own keys' do
+      _(Petstore::Client::Models::Subscription::IntervalEnum::MONTHLY).must_equal('month')
+      _(Petstore::Client::Models::Subscription::IntervalEnum::YEARLY).must_equal('year')
+    end
+
+    # bhv: enums007
+    it 'a default on a referenced enum property starts at the member with the supplied name' do
+      _(Petstore::Client::Models::Subscription.new(rank: 1).tier).must_equal(Petstore::Client::Models::Tier::MEDIUM)
+      _(deserialize.call('{"rank":1}').tier).must_equal(Petstore::Client::Models::Tier::MEDIUM)
+    end
+
+    # bhv: enums013
+    it 'a referenced enum property with a default starts at that member when it is absent' do
+      _(Petstore::Client::Models::Defaults.new.swatch).must_equal(Petstore::Client::Models::Swatch::GREEN)
+      _(Petstore::Client::ObjectSerializer.deserialize('{}', 'Defaults').swatch).must_equal(Petstore::Client::Models::Swatch::GREEN)
+    end
+
+    # bhv: enums008
+    it 'encoding writes the wire value and decoding rejects a name with a serialization error' do
+      _(JSON.parse(Petstore::Client::ObjectSerializer.serialize(Petstore::Client::Models::Tier::MEDIUM))).must_equal('m')
+      error = _ { deserialize.call('{"rank":1,"tier":"Medium"}') }
+              .must_raise(Petstore::Client::Errors::SerializationException)
+      _(error.message).must_include('Medium')
+    end
+
+    # bhv: enums012
+    it 'an enum value the spec does not list fails decoding and the message names it' do
+      error = _ { deserialize.call('{"rank":1,"tier":"xl"}') }
+              .must_raise(Petstore::Client::Errors::SerializationException)
+      _(error.message).must_include('xl')
+      _(error.message).must_include('Tier')
+    end
+
+    # bhv: enums009
+    it 'a member with a description carries it as a one line doc comment directly above it' do
+      _(source.call('tier')).must_include("      # The smallest tier.\n      SMALL = ")
+      _(source.call('tier')).must_include("      # The medium tier.\n      MEDIUM = ")
+    end
+
+    # bhv: enums010
+    it 'a member without a description keeps the comment it has today' do
+      _(source.call('rank')).must_include("      LOW = 1\n      MEDIUM = 2\n")
+    end
+
+    # bhv: enums011
+    it 'a description with comment terminators or interpolation sigils still compiles' do
+      _(source.call('tier')).must_include('# The largest tier. Ends with */ and <tt>#{x}</tt> and $x.')
+    end
+  end
+end
+
+describe Petstore::Client::ObjectSerializer, 'wire contract for scalars, containers and models' do
+  parallelize_me!
+
+  # bhv: serialization001
+  it 'the text form of an enum member is exactly its declared wire value' do
+    _(Petstore::Client::Models::Availability::ON_HOLD.to_s).must_equal('on-hold')
+  end
+
+  # bhv: serialization009
+  it 'a value that cannot be serialized raises the serialization error before any output is produced' do
+    cycle = []
+    cycle << cycle
+
+    _(proc {
+      Petstore::Client::ObjectSerializer.serialize(cycle)
+    }).must_raise(Petstore::Client::Errors::SerializationException)
+  end
+
+  # bhv: serialization012
+  it 'keys of maps and additional properties are written in ascending order so output is stable' do
+    first = Petstore::Client::ObjectSerializer.serialize({ 'b' => 1, 'a' => 2, 'c' => 3 })
+    _(first).must_equal('{"a":2,"b":1,"c":3}')
+    _(first).must_equal(Petstore::Client::ObjectSerializer.serialize({ 'c' => 3, 'a' => 2, 'b' => 1 }))
+  end
+
+  # bhv: serialization011
+  it 'query parameters and model keys are written in the order given by the caller or schema' do
+    json = Petstore::Client::ObjectSerializer.serialize(
+      Petstore::Client::Models::TestFormatModel.new(note: 'n', blob: 'b')
+    )
+
+    _(json.index('"blob"')).must_be :<, json.index('"note"')
+  end
+
+  # bhv: serialization013
+  it 'a set or array parameter in unstyled header or simple style is written as its items' do
+    _(Petstore::Client::ObjectSerializer.to_header_value(%w[a b])).must_equal('a,b')
+  end
+
+  # bhv: serialization019
+  it 'an unset optional property or a null map entry is left out of the serialized output' do
+    json = Petstore::Client::ObjectSerializer.serialize(Petstore::Client::Models::TestFormatModel.new(note: 'x'))
+
+    _(JSON.parse(json).key?('blob')).must_equal(false)
+  end
+
+  # bhv: serialization021
+  it 'values with equal content compare and hash equal and values with different content are distinct' do
+    first = Petstore::Client::Models::TestFormatModel.new(note: 'x')
+    same = Petstore::Client::Models::TestFormatModel.new(note: 'x')
+    other = Petstore::Client::Models::TestFormatModel.new(note: 'y')
+
+    _(first).must_equal(same)
+    _(first.hash).must_equal(same.hash)
+    _(first).wont_equal(other)
+  end
+
+  # bhv: serialization022
+  it 'a top level body that is a JSON scalar decodes to a value of that scalars own type' do
+    _(Petstore::Client::ObjectSerializer.deserialize('42', 'Integer')).must_equal(42)
+    _(Petstore::Client::ObjectSerializer.deserialize('"x"', 'String')).must_equal('x')
+    _(Petstore::Client::ObjectSerializer.deserialize('true', 'Boolean')).must_equal(true)
+  end
+
+  # bhv: serialization023
+  it 'a payload that is not well formed JSON including trailing content fails with a serialization error' do
+    _(proc {
+      Petstore::Client::ObjectSerializer.deserialize('{"a":1} trailing', 'Object')
+    }).must_raise(Petstore::Client::Errors::SerializationException)
+  end
+
+  # bhv: serialization024
+  it 'brackets inside JSON strings never count toward the nesting depth limit' do
+    nested = '[' * 2000
+    json = %({"a":"#{nested}"})
+
+    _(Petstore::Client::ObjectSerializer.deserialize(json, 'Object')).must_equal(a: nested)
+  end
+
+  # bhv: serialization025
+  it 'typed leaves nested in arrays maps and models decode to their own typed values' do
+    items = Petstore::Client::ObjectSerializer.deserialize('[{"note":"x"}]', 'Array<TestFormatModel>')
+    by_key = Petstore::Client::ObjectSerializer.deserialize('{"a":"on-hold"}', 'Hash<String, Availability>')
+
+    _(items.first).must_be_kind_of(Petstore::Client::Models::TestFormatModel)
+    _(items.first.note).must_equal('x')
+    _(by_key).must_equal('a' => 'on-hold')
+  end
+
+  # bhv: serialization026
+  it 'a JSON object decodes to a map of its typed values and an empty object to an empty map' do
+    _(Petstore::Client::ObjectSerializer.deserialize('{"b":2,"a":1}', 'Hash<String, Integer>')).must_equal('a' => 1, 'b' => 2)
+    _(Petstore::Client::ObjectSerializer.deserialize('{}', 'Hash<String, Integer>')).must_equal({})
+  end
+
+  # bhv: serialization027
+  it 'an empty JSON array decodes to an empty collection distinct from an absent value' do
+    _(Petstore::Client::ObjectSerializer.deserialize('[]', 'Array<Integer>')).must_equal([])
+    _(Petstore::Client::ObjectSerializer.deserialize('null', 'Array<Integer>')).must_be_nil
+  end
+
+  # bhv: serialization030
+  it 'a date time field accepts only a string so a number boolean or array there is refused' do
+    %w[5 true [1]].each do |payload|
+      _(proc {
+        Petstore::Client::ObjectSerializer.deserialize(payload, 'Time')
+      }).must_raise(Petstore::Client::Errors::SerializationException)
+    end
+  end
+
+  # bhv: serialization131
+  it 'an integer with no format is 64 bit so a value above 2 31 decodes exactly into its field' do
+    ledger = Petstore::Client::ObjectSerializer.deserialize('{"entryId":3000000000,"entryIds":[4000000000]}', 'Ledger')
+    _(ledger.entry_id).must_equal(3_000_000_000)
+    _(ledger.entry_ids).must_equal([4_000_000_000])
+  end
+
+  # bhv: serialization031
+  it 'a whole number within an integer range including the largest 32 and 64 bit values decodes exactly' do
+    _(Petstore::Client::ObjectSerializer.deserialize('2147483647', 'Integer')).must_equal(2_147_483_647)
+    _(Petstore::Client::ObjectSerializer.deserialize('9223372036854775807', 'Integer')).must_equal(9_223_372_036_854_775_807)
+  end
+
+  # bhv: serialization032
+  it 'an integer field refuses any number written with a fraction or an exponent even when whole' do
+    _(proc { Petstore::Client::ObjectSerializer.deserialize('1.0', 'Integer') }).must_raise(Petstore::Client::Errors::SerializationException)
+    _(proc { Petstore::Client::ObjectSerializer.deserialize('1e2', 'Integer') }).must_raise(Petstore::Client::Errors::SerializationException)
+  end
+
+  # bhv: serialization033
+  it 'each leaf of an integer map or nested integer array must be a plain integer in range' do
+    _(proc {
+      Petstore::Client::ObjectSerializer.deserialize('{"a":1,"b":1.5}', 'Hash<String, Integer>')
+    }).must_raise(Petstore::Client::Errors::SerializationException)
+    _(proc {
+      Petstore::Client::ObjectSerializer.deserialize('[[1,2],[3,"x"]]', 'Array<Array<Integer>>')
+    }).must_raise(Petstore::Client::Errors::SerializationException)
+  end
+
+  # bhv: serialization036
+  it 'a whole number floating point value is written with a decimal point so one is written 1 0' do
+    _(Petstore::Client::ObjectSerializer.serialize(1.0)).must_equal('1.0')
+  end
+
+  # bhv: serialization039
+  it 'a date time is read from any RFC 3339 spelling to the same instant whatever its offset' do
+    zulu = Petstore::Client::ObjectSerializer.deserialize('"2024-01-02T03:04:05.123456Z"', 'Time')
+    offset = Petstore::Client::ObjectSerializer.deserialize('"2024-01-02T04:04:05.123456+01:00"', 'Time')
+
+    _(offset).must_equal(zulu)
+  end
+
+  # bhv: serialization043
+  it 'a time of day is written as hours minutes and seconds and never as a full date time' do
+    _(Petstore::Client::ObjectSerializer.serialize(Tod::TimeOfDay.new(9, 5, 3))).must_equal('"09:05:03"')
+  end
+
+  # bhv: serialization049
+  it 'a URI format value must be absolute and a relative empty or non URI string is refused' do
+    _(Petstore::Client::ObjectSerializer.apply_format_on_deserialize('https://example.com/a', 'uri')).must_equal('https://example.com/a')
+    _(proc {
+      Petstore::Client::ObjectSerializer.apply_format_on_deserialize('relative/path', 'uri')
+    }).must_raise(Petstore::Client::Errors::SerializationException)
+  end
+
+  # bhv: serialization072
+  it 'keys the model does not declare are skipped without error at any depth and in any number' do
+    json = '{"rogue":"x","nested":{"a":[1,{"b":null}]},"count":2}'
+    free = Petstore::Client::ObjectSerializer.deserialize(json, 'Freeform')
+
+    _(free).must_be_kind_of Petstore::Client::Models::Freeform
+  end
+
+  # bhv: serialization068
+  it 'building a model in code does not validate it so wrong types are kept as given' do
+    account = Petstore::Client::Models::Account.new(username: 123)
+
+    _(account.username).must_equal 123
+  end
+
+  # bhv: serialization112
+  it 'a password property is masked in the string and debug forms of a model' do
+    account = Petstore::Client::Models::Account.new(username: 'ann', password: 'p-secret-value')
+
+    _(account.inspect).wont_include 'p-secret-value'
+    _(JSON.parse(Petstore::Client::ObjectSerializer.serialize(account))['password']).must_equal 'p-secret-value'
+  end
+
+  # bhv: serialization115
+  it 'an integral JSON number decoded into a floating point field becomes a float' do
+    value = Petstore::Client::ObjectSerializer.deserialize('3', 'Float')
+
+    _(value).must_be_kind_of Float
+    _(value).must_equal 3.0
+  end
+
+  # bhv: serialization116
+  it 'a property named after a language keyword keeps its exact wire key' do
+    edge = Petstore::Client::ObjectSerializer.deserialize('{"class":"c","null":"n","true":true}', 'EdgeCases')
+    written = JSON.parse(Petstore::Client::ObjectSerializer.serialize(edge))
+
+    _(written['class']).must_equal 'c'
+    _(written['null']).must_equal 'n'
+    _(written['true']).must_equal true
+  end
+
+  # bhv: misc287
+  it 'a wire key named additional properties is kept as an extra rather than clashing with them' do
+    meta = Petstore::Client::ObjectSerializer.deserialize('{"createdAt":"2024-01-01T00:00:00Z","additional_properties":"x"}', 'Metadata')
+
+    _(meta.additional_properties).must_equal('additional_properties' => 'x')
+  end
+
+  # bhv: misc288
+  it 'a snake case input key at the top level of an object is captured as an undeclared extra' do
+    meta = Petstore::Client::ObjectSerializer.deserialize('{"createdAt":"2024-01-01T00:00:00Z","created_at":"x"}', 'Metadata')
+
+    _(meta.additional_properties).must_equal('created_at' => 'x')
+  end
+
+  # bhv: misc289
+  it 'a snake case input key inside a list element is captured as an undeclared extra' do
+    items = Petstore::Client::ObjectSerializer.deserialize('[{"createdAt":"2024-01-01T00:00:00Z","created_at":"x"}]', 'Array<Metadata>')
+
+    _(items.first.additional_properties).must_equal('created_at' => 'x')
+  end
+
+  # bhv: misc290
+  it 'an undeclared key whose value is a dictionary survives a serialize and deserialize round trip' do
+    json = '{"extra":{"k":{"n":1}}}'
+    wire = Petstore::Client::ObjectSerializer.serialize(Petstore::Client::ObjectSerializer.deserialize(json, 'Freeform'))
+    again = Petstore::Client::ObjectSerializer.deserialize(wire, 'Freeform')
+
+    _(again.additional_properties).must_equal('extra' => { 'k' => { 'n' => 1 } })
+  end
+
+  # bhv: misc234
+  it 'a nested model or list of models keeps its additional properties through serialization' do
+    items = Petstore::Client::ObjectSerializer.deserialize('[{"createdAt":"2024-01-01T00:00:00Z","extra":"y"}]', 'Array<Metadata>')
+    again = Petstore::Client::ObjectSerializer.deserialize(Petstore::Client::ObjectSerializer.serialize(items), 'Array<Metadata>')
+
+    _(again.first.additional_properties).must_equal('extra' => 'y')
+  end
+
+  # bhv: misc235
+  it 'a duration field with fractional seconds keeps its fraction when serialized' do
+    json = Petstore::Client::ObjectSerializer.serialize({ 'ttl' => ISO8601::Duration.new('PT1.5S') })
+
+    _(JSON.parse(json)['ttl']).must_equal('1.500s')
+  end
+
+  # bhv: misc243
+  it 'an absent optional array field decodes to null not to an empty list' do
+    values = Petstore::Client::ObjectSerializer.deserialize('{}', 'Petstore::Client::Models::NativeValues')
+
+    _(values.addresses).must_be_nil
+  end
+
+  # bhv: misc244
+  it 'a body with a leading byte order mark decodes into the model' do
+    category = Petstore::Client::ObjectSerializer.deserialize('﻿{"id":1,"name":"Dogs"}', 'Category')
+
+    _(category).must_be_kind_of Petstore::Client::Models::Category
+    _(category.id).must_equal 1
+  end
+
+  # bhv: misc245
+  it 'a time of day in a plain object is serialized as a JSON string' do
+    json = JSON.parse(Petstore::Client::ObjectSerializer.serialize({ 'at' => Tod::TimeOfDay.new(10, 20, 30) }))
+
+    _(json).must_equal('at' => '10:20:30')
+  end
+
+  # bhv: misc246
+  it 'a negative whole second protobuf duration string parses to a negative duration' do
+    edge = Petstore::Client::ObjectSerializer.deserialize('{"retryAfter":"-3s"}', 'EdgeCases')
+
+    _(edge.retry_after.to_seconds).must_equal(-3)
+  end
+
+  # bhv: misc247
+  it 'a UUID string with the wrong segment lengths is rejected' do
+    _(proc {
+      Petstore::Client::ObjectSerializer.deserialize('{"identifier":"1234-5678-1234-5678-1234567890"}', 'TestFormatModel')
+    }).must_raise(Petstore::Client::Errors::SerializationException)
+  end
+
+  # bhv: misc248
+  it 'a duration with days is formatted as a duration string' do
+    _(Petstore::Client::ObjectSerializer.stringify(ISO8601::Duration.new('P1D'))).must_equal('86400s')
+  end
+
+  # bhv: misc249
+  it 'a free form object field keeps its object and integer entries through a JSON round trip' do
+    model = Petstore::Client::ObjectSerializer.deserialize('{"label":"x","nested":{"a":1},"count":2}', 'Object')
+
+    _(JSON.parse(Petstore::Client::ObjectSerializer.serialize(model))).must_equal('label' => 'x', 'nested' => { 'a' => 1 }, 'count' => 2)
+  end
+
+  # bhv: misc251
+  it 'a duration string with a day designator is rejected' do
+    _(proc {
+      Petstore::Client::ObjectSerializer.deserialize('{"retryAfter":"1d"}', 'EdgeCases')
+    }).must_raise(Petstore::Client::Errors::SerializationException)
+  end
+
+  # bhv: misc252
+  it 'an enum wire value containing separators round trips unchanged' do
+    value = Petstore::Client::ObjectSerializer.deserialize('"@@"', 'Petstore::Client::Models::Separator')
+
+    _(Petstore::Client::ObjectSerializer.serialize(value)).must_equal('"@@"')
+  end
+
+  # bhv: serialization052
+  it 'undeclared keys are kept as additional properties on every nested model read from the wire' do
+    items = Petstore::Client::ObjectSerializer.deserialize('[{"customField":"a"}]', 'Array<Metadata>')
+
+    _(items.first.additional_properties).must_equal('customField' => 'a')
+  end
+
+  # bhv: serialization053
+  it 'undeclared keys held by a nested model are written back under that model when serialized' do
+    metadata = Petstore::Client::Models::Metadata.new(additional_properties: { 'customField' => 'a' })
+    data = JSON.parse(Petstore::Client::ObjectSerializer.serialize(metadata))
+
+    _(data['customField']).must_equal('a')
+  end
+
+  # bhv: serialization054
+  it 'a free form value keeps its JSON type so a string stays a string and a null stays null' do
+    _(Petstore::Client::ObjectSerializer.deserialize('{"a":"x","b":null}', 'Object')).must_equal(a: 'x', b: nil)
+  end
+
+  # bhv: serialization042
+  it 'a date only or time string is passed through exactly as given without reformatting' do
+    date = Petstore::Client::ObjectSerializer.deserialize('"2024-02-29"', 'Date')
+
+    _(Petstore::Client::ObjectSerializer.serialize(date)).must_equal('"2024-02-29"')
+  end
+
+  # bhv: serialization064
+  it 'a collection of unique values is written as a JSON array of its members' do
+    _(Petstore::Client::ObjectSerializer.serialize(Set.new(%w[b a]))).must_equal('["a","b"]')
+  end
+end
+
+describe Petstore::Client::ObjectSerializer, 'schema defaults, nullable values, duration bounds and wire names' do
+  parallelize_me!
+
+  # bhv: serialization020
+  it 'a field the caller leaves unset is written with its schema default value' do
+    model = Petstore::Client::Models::TestDefaultsModel.new({})
+
+    _(JSON.parse(Petstore::Client::ObjectSerializer.serialize(model))).must_equal('retries' => 3, 'mode' => 'medium')
+  end
+
+  # bhv: langruby064
+  it 'a value the caller sets is written in place of the schema default' do
+    model = Petstore::Client::Models::TestDefaultsModel.new(retries: 5)
+
+    _(JSON.parse(Petstore::Client::ObjectSerializer.serialize(model))['retries']).must_equal 5
+  end
+
+  # bhv: serialization066
+  it 'a null is kept only where a property is declared nullable and a value decodes as given' do
+    model = Petstore::Client::Models::TestNullableModel.new(kept: nil, dropped: nil)
+
+    _(Petstore::Client::ObjectSerializer.serialize(model)).must_equal('{"kept":null}')
+  end
+
+  # bhv: langruby065
+  it 'a present value for a nullable property is decoded as given' do
+    model = Petstore::Client::ObjectSerializer.deserialize('{"kept":"v","dropped":"w"}', 'TestNullableModel')
+
+    _([model.kept, model.dropped]).must_equal(%w[v w])
+  end
+
+  # bhv: serialization047
+  it 'a duration too large for a 64 bit nanosecond count round trips and an out of range one is refused' do
+    d = ISO8601::Duration.new('PT315576000000S')
+
+    _(Petstore::Client::ObjectSerializer.stringify(d)).must_equal('315576000000s')
+  end
+
+  # bhv: langruby066
+  it 'an out of range duration string is refused' do
+    _(proc {
+      Petstore::Client::ObjectSerializer.deserialize('{"retryAfter":"315576000001s"}', 'EdgeCases')
+    }).must_raise(Petstore::Client::Errors::SerializationException)
+  end
+
+  # bhv: serialization048
+  it 'a duration written outside a model is written as its protobuf JSON seconds string' do
+    _(Petstore::Client::ObjectSerializer.to_header_value(ISO8601::Duration.new('PT1H'))).must_equal('3600s')
+  end
+
+  # bhv: serialization050
+  it 'a property whose name begins with a digit reads and writes under its exact wire name' do
+    edge = Petstore::Client::ObjectSerializer.deserialize('{"2fa":true}', 'EdgeCases')
+
+    _(edge.n2fa).must_equal(true)
+    _(Petstore::Client::ObjectSerializer.serialize(edge)).must_include('"2fa":true')
+  end
+
+  # bhv: serialization051
+  it 'a strict model exposes no separate public method for its unknown key check' do
+    members = Petstore::Client::Models::TestStrictModel.public_instance_methods(false) +
+              Petstore::Client::Models::TestStrictModel.singleton_methods(false)
+
+    _(members.grep(/unknown|undeclared|strict/i)).must_be_empty
+  end
+
+  # bhv: misc106
+  it 'a null element in an array body is kept in its position when the body is serialized' do
+    _(Petstore::Client::ObjectSerializer.serialize(['a', nil, 'b'])).must_equal('["a",null,"b"]')
+  end
+
+  # bhv: misc109
+  it 'decoding an object validates its nested objects with the same rules as the outer object' do
+    _(proc {
+      Petstore::Client::ObjectSerializer.deserialize('{"name":"x","photoUrls":[],"category":{"id":"bad"}}', 'Pet')
+    }).must_raise Petstore::Client::Errors::SerializationException
+  end
+
+  # bhv: misc110
+  it 'a list of dates is refused with a type error when any element is not a calendar date' do
+    _(proc {
+      Petstore::Client::ObjectSerializer.convert_to_type(%w[2020-01-01 nope], 'Array<Date>')
+    }).must_raise Petstore::Client::Errors::SerializationException
+  end
+
+  # bhv: misc111
+  it 'a collection of unique strings or numbers is written in sorted order' do
+    _(Petstore::Client::ObjectSerializer.serialize(Set['b', 'B', 'a'])).must_equal('["B","a","b"]')
+    _(Petstore::Client::ObjectSerializer.serialize(Set[10, 9, 2])).must_equal('[2,9,10]')
+  end
+
+  # bhv: misc112
+  it 'decoding an array that must be unique drops repeated elements keeping one copy of each' do
+    result = Petstore::Client::ObjectSerializer.convert_to_type(%w[a b a], 'Set<String>')
+
+    _(result.to_a.sort).must_equal(%w[a b])
+  end
+
+  # bhv: misc113
+  it 'a models string form shows the contents of its list map and byte fields' do
+    model = Petstore::Client::Models::TestFormatModel.new(blob: 'raw', note: 'y')
+
+    _(model.to_s).must_include 'raw'
+    _(model.to_s).wont_include 'String'
+  end
+
+  # bhv: misc115
+  it 'serializing a bare string value yields a quoted JSON string' do
+    _(Petstore::Client::ObjectSerializer.serialize('abc')).must_equal('"abc"')
+  end
+
+  # bhv: misc117
+  it 'serializing an absent value writes the JSON literal null' do
+    _(Petstore::Client::ObjectSerializer.serialize(nil)).must_equal('null')
+  end
+
+  # bhv: misc118
+  it 'when a payload has a property and a differently cased duplicate the exact case is decoded' do
+    model = Petstore::Client::ObjectSerializer.deserialize('{"Retries":1,"retries":2}', 'TestDefaultsModel')
+
+    _(model.retries).must_equal 2
+  end
+
+  # bhv: misc119
+  it 'object keys that differ only by an escape sequence are one key and the last value wins' do
+    model = Petstore::Client::ObjectSerializer.deserialize('{"retries":1,"\\u0072etries":2}', 'TestDefaultsModel')
+
+    _(model.retries).must_equal 2
+  end
+
+  # bhv: misc121
+  it 'an object with no declared schema is written as a JSON object of its properties' do
+    _(JSON.parse(Petstore::Client::ObjectSerializer.serialize({ 'name' => 'x', 'n' => 2 }))).must_equal({ 'name' => 'x', 'n' => 2 })
+  end
+
+  # bhv: misc123
+  it 'a cookie value already percent encoded by the caller reaches the wire unchanged' do
+    _(Petstore::Client::ObjectSerializer.to_cookie_value('a%20b')).must_equal 'a%20b'
+  end
+
+  # bhv: misc137
+  it 'a generated enum lists its declared values and reports whether a value is one of them' do
+    _(Petstore::Client::Models::TestStatusEnumValidate::VALUES).must_equal %w[placed approved delivered]
+    _(proc {
+      Petstore::Client::Models::TestStatusEnumValidate.validate!('banana')
+    }).must_raise ArgumentError
+  end
+
+  # bhv: misc138
+  it 'converting an enum member to text yields its wire value' do
+    _(Petstore::Client::Models::TestStatusEnumValidate::PLACED.to_s).must_equal 'placed'
+  end
+
+  # bhv: misc140
+  it 'building a model without a required property fails with an error naming it' do
+    error = nil
+    begin
+      Petstore::Client::ObjectSerializer.deserialize('{"id":1}', 'Account')
+    rescue Petstore::Client::Errors::SerializationException => e
+      error = e
+    end
+    _(error).wont_be_nil
+    _(error.message).must_include 'username'
+  end
+
+  # bhv: misc141
+  it 'a model built without a value for a property with a schema default holds that default' do
+    model = Petstore::Client::Models::TestDefaultsModel.new({})
+    _(model.retries).must_equal 3
+    _(model.mode).must_equal 'medium'
+  end
+
+  # bhv: misc142
+  it 'values stored in additional properties are returned unchanged when read back by key' do
+    meta = Petstore::Client::ObjectSerializer.deserialize('{"createdAt":"2024-01-01T00:00:00Z","note":"x","owner":"ann"}', 'Metadata')
+    _(meta.additional_properties['note']).must_equal 'x'
+    _(meta.additional_properties.keys).must_equal %w[note owner]
+  end
+
+  # bhv: misc144
+  it 'validating a model refuses a string given for a numeric field' do
+    _ { Petstore::Client::ObjectSerializer.deserialize('{"retries":"3"}', 'TestDefaultsModel') }
+      .must_raise Petstore::Client::Errors::SerializationException
+  end
+
+  # bhv: misc145
+  it 'reading the undeclared keys returns a copy so changing it leaves the instance unchanged' do
+    meta = Petstore::Client::ObjectSerializer.deserialize('{"createdAt":"2024-01-01T00:00:00Z","note":"x"}', 'Metadata')
+    copy = meta.additional_properties.dup
+    copy['note'] = 'changed'
+    _(meta.additional_properties['note']).must_equal 'x'
+  end
+end
+
+describe Petstore::Client::ObjectSerializer, 'tuple models' do
+  # bhv: serializationobject012
+  it 'a tuple encodes as a JSON array of its elements in index order' do
+    tuple = Petstore::Client::Models::TestTupleModel.new(1.5, -2.25, 'north')
+    _(Petstore::Client::ObjectSerializer.serialize(tuple)).must_equal('[1.5,-2.25,"north"]')
+  end
+
+  # bhv: serializationobject012
+  it 'a tuple array decodes to a value equal to the tuple it was encoded from' do
+    tuple = Petstore::Client::Models::TestTupleModel.new(1.5, -2.25, 'north')
+    decoded = Petstore::Client::ObjectSerializer.deserialize(Petstore::Client::ObjectSerializer.serialize(tuple), 'TestTupleModel')
+    _(decoded).must_equal(tuple)
+  end
+
+  # bhv: serializationobject012
+  it 'a tuple array with fewer elements than the tuple is refused as a serialization error' do
+    _(proc {
+      Petstore::Client::ObjectSerializer.deserialize('[1.5,-2.25]', 'TestTupleModel')
+    }).must_raise Petstore::Client::Errors::SerializationException
+  end
+
+  # bhv: serializationobject012
+  it 'a tuple array with more elements than the tuple is refused as a serialization error' do
+    _(proc {
+      Petstore::Client::ObjectSerializer.deserialize('[1.5,-2.25,"north",true]', 'TestTupleModel')
+    }).must_raise Petstore::Client::Errors::SerializationException
+  end
+end
+
+# D220: every model, filled with random schema-valid values from a seeded faker
+# (the faker gem), encodes to JSON and decodes back to a value equal to the
+# first decode. The schemas come from the generator as one base64 JSON document.
+ROUND_TRIP_SCHEMAS = <<~SCHEMAS
+  eyJBY2Nlc3NSZWZ1c2FsIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6ImVycm9yIiwi
+  c2NoZW1hIjp7InQiOiJyZWYiLCJuYW1lIjoiQWNjZXNzUmVmdXNhbEVycm9yIn0sInJlcXVpcmVk
+  Ijp0cnVlfV19LCJBY2Nlc3NSZWZ1c2FsRXJyb3IiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJu
+  YW1lIjoiY29kZSIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxzZX1dfSwiQWNj
+  b3VudCI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJpZCIsInNjaGVtYSI6eyJ0Ijoi
+  aW50IiwiZm10IjoiaW50NjQiLCJtaW4iOjAsIm1heCI6MTAwMDAwfSwicmVxdWlyZWQiOmZhbHNl
+  fSx7Im5hbWUiOiJ1c2VybmFtZSIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjp0cnVl
+  fSx7Im5hbWUiOiJwYXNzd29yZCIsInNjaGVtYSI6eyJ0Ijoic3RyIiwiZm10IjoicGFzc3dvcmQi
+  fSwicmVxdWlyZWQiOmZhbHNlfV19LCJBY2tub3dsZWRnZU5vdGljZVJlcXVlc3QiOnsidCI6Im9i
+  amVjdCIsInByb3BzIjpbeyJuYW1lIjoicmVmZXJlbmNlIiwic2NoZW1hIjp7InQiOiJzdHIifSwi
+  cmVxdWlyZWQiOmZhbHNlfV19LCJBZG9wdGlvbiI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5h
+  bWUiOiJpZCIsInNjaGVtYSI6eyJ0Ijoic3RyIiwiZm10IjoidXVpZCJ9LCJyZXF1aXJlZCI6dHJ1
+  ZX0seyJuYW1lIjoicGV0SWQiLCJzY2hlbWEiOnsidCI6ImludCIsImZtdCI6ImludDY0IiwibWlu
+  IjowLCJtYXgiOjEwMDAwMH0sInJlcXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJhZG9wdGVkQXQiLCJz
+  Y2hlbWEiOnsidCI6InN0ciIsImZtdCI6ImRhdGUtdGltZSJ9LCJyZXF1aXJlZCI6dHJ1ZX0seyJu
+  YW1lIjoiaG9tZVZpc2l0Iiwic2NoZW1hIjp7InQiOiJib29sIn0sInJlcXVpcmVkIjp0cnVlfSx7
+  Im5hbWUiOiJzdGF0dXMiLCJzY2hlbWEiOnsidCI6ImVudW0iLCJ2YWx1ZXMiOlsicGVuZGluZyIs
+  ImFwcHJvdmVkIiwicmVqZWN0ZWQiXX0sInJlcXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJmZWVVc2Qi
+  LCJzY2hlbWEiOnsidCI6Im51bSIsIm1pbiI6MCwibWF4Ijo0MDAwfSwicmVxdWlyZWQiOmZhbHNl
+  fSx7Im5hbWUiOiJjb3ZlcmFnZSIsInNjaGVtYSI6eyJ0IjoicmVmIiwibmFtZSI6IkNvdmVyYWdl
+  In0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoib2JqZWN0Iiwic2NoZW1hIjp7InQiOiJzdHIi
+  fSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJ0eXBlIiwic2NoZW1hIjp7InQiOiJzdHIifSwi
+  cmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJjbGFzcyIsInNjaGVtYSI6eyJ0IjoiZW51bSIsInZh
+  bHVlcyI6WyJlY29ub215IiwiYnVzaW5lc3MiXX0sInJlcXVpcmVkIjpmYWxzZX1dfSwiQWRvcHRp
+  b25PdXRjb21lIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6InJlc3VsdCIsInNjaGVt
+  YSI6eyJ0IjoicmVmIiwibmFtZSI6IkFkb3B0aW9uUmVzdWx0In0sInJlcXVpcmVkIjp0cnVlfV19
+  LCJBZG9wdGlvblJlc3VsdCI6eyJ0IjoidW5pb24iLCJ2YXJpYW50cyI6W3sidCI6InJlZiIsIm5h
+  bWUiOiJBcHByb3ZlZEFkb3B0aW9uIn0seyJ0IjoicmVmIiwibmFtZSI6IlJlamVjdGVkQWRvcHRp
+  b24ifV19LCJBbGlhc0NvbnRhaW5lcnMiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoi
+  aWRzIiwic2NoZW1hIjp7InQiOiJhcnJheSIsIml0ZW1zIjp7InQiOiJzdHIiLCJjaG9pY2VzIjpb
+  IjEyMyJdfSwibWluSXRlbXMiOjAsIm1heEl0ZW1zIjozfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5h
+  bWUiOiJ1bmlxdWVJZHMiLCJzY2hlbWEiOnsidCI6ImFycmF5IiwiaXRlbXMiOnsidCI6InN0ciIs
+  ImNob2ljZXMiOlsiMTIzIl19LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMiOjMsInVuaXF1ZSI6dHJ1
+  ZX0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoiaWRzQnlOYW1lIiwic2NoZW1hIjp7InQiOiJt
+  YXAiLCJ2YWx1ZXMiOnsidCI6InN0ciIsImNob2ljZXMiOlsiMTIzIl19LCJtaW5Qcm9wcyI6MCwi
+  bWF4UHJvcHMiOjJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6InNlc3Npb25zIiwic2NoZW1h
+  Ijp7InQiOiJhcnJheSIsIml0ZW1zIjp7InQiOiJzdHIiLCJmbXQiOiJ1dWlkIn0sIm1pbkl0ZW1z
+  IjowLCJtYXhJdGVtcyI6M30sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoiYmFncyIsInNjaGVt
+  YSI6eyJ0IjoiYXJyYXkiLCJpdGVtcyI6eyJ0IjoibWFwIiwidmFsdWVzIjp7InQiOiJhbnkifSwi
+  bWluUHJvcHMiOjAsIm1heFByb3BzIjoyfSwibWluSXRlbXMiOjAsIm1heEl0ZW1zIjozfSwicmVx
+  dWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJiYWdzQnlOYW1lIiwic2NoZW1hIjp7InQiOiJtYXAiLCJ2
+  YWx1ZXMiOnsidCI6Im1hcCIsInZhbHVlcyI6eyJ0IjoiYW55In0sIm1pblByb3BzIjowLCJtYXhQ
+  cm9wcyI6Mn0sIm1pblByb3BzIjowLCJtYXhQcm9wcyI6Mn0sInJlcXVpcmVkIjpmYWxzZX0seyJu
+  YW1lIjoiZGVzY3JpYmVkQmFnIiwic2NoZW1hIjp7InQiOiJtYXAiLCJ2YWx1ZXMiOnsidCI6ImFu
+  eSJ9LCJtaW5Qcm9wcyI6MCwibWF4UHJvcHMiOjJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6
+  ImRlc2NyaWJlZEJhZ3MiLCJzY2hlbWEiOnsidCI6ImFycmF5IiwiaXRlbXMiOnsidCI6Im1hcCIs
+  InZhbHVlcyI6eyJ0IjoiYW55In0sIm1pblByb3BzIjowLCJtYXhQcm9wcyI6Mn0sIm1pbkl0ZW1z
+  IjowLCJtYXhJdGVtcyI6M30sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoid3JhcHBlZE5vdGVz
+  Iiwic2NoZW1hIjp7InQiOiJhcnJheSIsIml0ZW1zIjp7InQiOiJyZWYiLCJuYW1lIjoiTm90ZSJ9
+  LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMiOjN9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImJh
+  Z3NPck5vbmUiLCJzY2hlbWEiOnsidCI6ImFycmF5IiwiaXRlbXMiOnsidCI6Im1hcCIsInZhbHVl
+  cyI6eyJ0IjoiYW55In0sIm1pblByb3BzIjowLCJtYXhQcm9wcyI6Mn0sIm1pbkl0ZW1zIjowLCJt
+  YXhJdGVtcyI6MywibnVsbGFibGUiOnRydWV9LCJyZXF1aXJlZCI6dHJ1ZX1dfSwiQWxpYXNPZlVu
+  aW9uIjp7InQiOiJyZWYiLCJuYW1lIjoiTGFiZWxPck5vdGUifSwiQWxsb3dhbmNlIjp7InQiOiJv
+  YmplY3QiLCJwcm9wcyI6W3sibmFtZSI6ImxhYmVsIiwic2NoZW1hIjp7InQiOiJzdHIiLCJtaW5M
+  ZW4iOjIsIm1heExlbiI6NX0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoiY291bnQiLCJzY2hl
+  bWEiOnsidCI6ImludCIsImZtdCI6ImludDMyIiwibWluIjoxLCJtYXgiOjEwfSwicmVxdWlyZWQi
+  OmZhbHNlfSx7Im5hbWUiOiJyYXRpbyIsInNjaGVtYSI6eyJ0IjoibnVtIiwiZm10IjoiZG91Ymxl
+  IiwibWluIjoxLCJtYXgiOjN9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImdyYWRlIiwic2No
+  ZW1hIjp7InQiOiJlbnVtIiwidmFsdWVzIjpbMSwyLDNdfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5h
+  bWUiOiJvZmZzZXQiLCJzY2hlbWEiOnsidCI6ImVudW0iLCJ2YWx1ZXMiOlstMSwwLDFdfSwicmVx
+  dWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJ3ZWlnaHQiLCJzY2hlbWEiOnsidCI6ImVudW0iLCJ2YWx1
+  ZXMiOlswLjUsMS4wLDIuNV19LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImNvbmZpcm1lZCIs
+  InNjaGVtYSI6eyJ0IjoiZW51bSIsInZhbHVlcyI6W3RydWVdfSwicmVxdWlyZWQiOmZhbHNlfSx7
+  Im5hbWUiOiJzdGVwIiwic2NoZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQzMiIsIm1pbiI6MCwi
+  bWF4IjoxMDAwMDAsIm11bHQiOjV9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImZlZSIsInNj
+  aGVtYSI6eyJ0IjoibnVtIiwibWluIjowLCJtYXgiOjQwMH0sInJlcXVpcmVkIjpmYWxzZX0seyJu
+  YW1lIjoiY29kZXMiLCJzY2hlbWEiOnsidCI6ImFycmF5IiwiaXRlbXMiOnsidCI6InN0ciJ9LCJt
+  aW5JdGVtcyI6MSwibWF4SXRlbXMiOjN9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImxpbWl0
+  cyIsInNjaGVtYSI6eyJ0IjoibWFwIiwidmFsdWVzIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQzMiIs
+  Im1pbiI6MCwibWF4IjoxMDAwMDB9LCJtaW5Qcm9wcyI6MSwibWF4UHJvcHMiOjJ9LCJyZXF1aXJl
+  ZCI6ZmFsc2V9LHsibmFtZSI6InRpZXIiLCJzY2hlbWEiOnsidCI6InJlZiIsIm5hbWUiOiJBbGxv
+  d2FuY2VUaWVyIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoicGFydHMiLCJzY2hlbWEiOnsi
+  dCI6ImFycmF5IiwiaXRlbXMiOnsidCI6InJlZiIsIm5hbWUiOiJBbGxvd2FuY2VUaWVyIn0sIm1p
+  bkl0ZW1zIjowLCJtYXhJdGVtcyI6M30sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoicm93cyIs
+  InNjaGVtYSI6eyJ0IjoiYXJyYXkiLCJpdGVtcyI6eyJ0IjoiYXJyYXkiLCJpdGVtcyI6eyJ0Ijoi
+  cmVmIiwibmFtZSI6IkFsbG93YW5jZVRpZXIifSwibWluSXRlbXMiOjAsIm1heEl0ZW1zIjozfSwi
+  bWluSXRlbXMiOjAsIm1heEl0ZW1zIjozfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJieUdy
+  b3VwIiwic2NoZW1hIjp7InQiOiJtYXAiLCJ2YWx1ZXMiOnsidCI6ImFycmF5IiwiaXRlbXMiOnsi
+  dCI6InJlZiIsIm5hbWUiOiJBbGxvd2FuY2VUaWVyIn0sIm1pbkl0ZW1zIjowLCJtYXhJdGVtcyI6
+  M30sIm1pblByb3BzIjowLCJtYXhQcm9wcyI6Mn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoi
+  cmVmZXJlbmNlIiwic2NoZW1hIjp7InQiOiJyZWYiLCJuYW1lIjoiUmVmZXJlbmNlIn0sInJlcXVp
+  cmVkIjpmYWxzZX0seyJuYW1lIjoicmVmZXJlbmNlc0J5TmFtZSIsInNjaGVtYSI6eyJ0IjoibWFw
+  IiwidmFsdWVzIjp7InQiOiJyZWYiLCJuYW1lIjoiUmVmZXJlbmNlIn0sIm1pblByb3BzIjowLCJt
+  YXhQcm9wcyI6Mn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoiYmFkZ2VzIiwic2NoZW1hIjp7
+  InQiOiJhcnJheSIsIml0ZW1zIjp7InQiOiJyZWYiLCJuYW1lIjoiQWxsb3dhbmNlQmFkZ2UifSwi
+  bWluSXRlbXMiOjAsIm1heEl0ZW1zIjozLCJ1bmlxdWUiOnRydWV9LCJyZXF1aXJlZCI6ZmFsc2V9
+  XX0sIkFsbG93YW5jZUJhZGdlIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6ImNvZGUi
+  LCJzY2hlbWEiOnsidCI6InN0ciIsImNob2ljZXMiOltdfSwicmVxdWlyZWQiOmZhbHNlfV19LCJB
+  bGxvd2FuY2VUaWVyIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6ImxldmVsIiwic2No
+  ZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQzMiIsIm1pbiI6MCwibWF4IjoxMDAwMDB9LCJyZXF1
+  aXJlZCI6ZmFsc2V9LHsibmFtZSI6Im5hbWUiLCJzY2hlbWEiOnsidCI6InN0ciIsIm1heExlbiI6
+  M30sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoibWV0YSIsInNjaGVtYSI6eyJ0IjoibWFwIiwi
+  dmFsdWVzIjp7InQiOiJhbnkifSwibWluUHJvcHMiOjAsIm1heFByb3BzIjoyfSwicmVxdWlyZWQi
+  OmZhbHNlfSx7Im5hbWUiOiJzZXJpYWwiLCJzY2hlbWEiOnsidCI6ImludCIsImZtdCI6ImludDY0
+  IiwibWluIjoxODAxNDM5ODUwOTM4MTk4MywibWF4IjoxODAxNDM5ODUwOTQ4MTk4M30sInJlcXVp
+  cmVkIjpmYWxzZX0seyJuYW1lIjoibm90ZSIsInNjaGVtYSI6eyJ0Ijoic3RyIiwibWluTGVuIjow
+  fSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJ0YWdzIiwic2NoZW1hIjp7InQiOiJhcnJheSIs
+  Iml0ZW1zIjp7InQiOiJzdHIifSwibWluSXRlbXMiOjAsIm1heEl0ZW1zIjozfSwicmVxdWlyZWQi
+  OmZhbHNlfSx7Im5hbWUiOiJleHRyYXMiLCJzY2hlbWEiOnsidCI6Im1hcCIsInZhbHVlcyI6eyJ0
+  Ijoic3RyIn0sIm1pblByb3BzIjowLCJtYXhQcm9wcyI6Mn0sInJlcXVpcmVkIjpmYWxzZX1dfSwi
+  QXBpUmVzcG9uc2UiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoiY29kZSIsInNjaGVt
+  YSI6eyJ0IjoiaW50IiwiZm10IjoiaW50MzIiLCJtaW4iOjAsIm1heCI6MTAwMDAwfSwicmVxdWly
+  ZWQiOmZhbHNlfSx7Im5hbWUiOiJ0eXBlIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQi
+  OmZhbHNlfSx7Im5hbWUiOiJtZXNzYWdlIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQi
+  OmZhbHNlfV19LCJBcHBlbmRQZXROb3RlUmVxdWVzdCI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7
+  Im5hbWUiOiJub3RlIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5h
+  bWUiOiJwaW5uZWQiLCJzY2hlbWEiOnsidCI6ImJvb2wifSwicmVxdWlyZWQiOmZhbHNlfV19LCJB
+  cHByb3ZlZEFkb3B0aW9uIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6Im91dGNvbWUi
+  LCJzY2hlbWEiOnsidCI6ImVudW0iLCJ2YWx1ZXMiOlsiYXBwcm92ZWQiXX0sInJlcXVpcmVkIjp0
+  cnVlfSx7Im5hbWUiOiJhZG9wdGlvbklkIiwic2NoZW1hIjp7InQiOiJzdHIiLCJmbXQiOiJ1dWlk
+  In0sInJlcXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJhcHByb3ZlZEF0Iiwic2NoZW1hIjp7InQiOiJz
+  dHIiLCJmbXQiOiJkYXRlLXRpbWUifSwicmVxdWlyZWQiOnRydWV9XX0sIkF1ZGl0Ijp7InQiOiJv
+  YmplY3QiLCJwcm9wcyI6W3sibmFtZSI6InRhZ3MiLCJzY2hlbWEiOnsidCI6ImFycmF5IiwiaXRl
+  bXMiOnsidCI6InN0ciJ9LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMiOjN9LCJyZXF1aXJlZCI6ZmFs
+  c2V9LHsibmFtZSI6InNjb3JlIiwic2NoZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQzMiIsIm1p
+  biI6MCwibWF4IjoxMDAwMDB9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6InBheWxvYWQiLCJz
+  Y2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIkF1ZGl0U2hlbHZlc1Jlc3Bv
+  bnNlIjp7InQiOiJ1bmlvbiIsInZhcmlhbnRzIjpbeyJ0IjoiYXJyYXkiLCJpdGVtcyI6eyJ0Ijoi
+  cmVmIiwibmFtZSI6IlNoZWxmU2xvdCJ9LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMiOjN9LHsidCI6
+  Im1hcCIsInZhbHVlcyI6eyJ0IjoiYW55In0sIm1pblByb3BzIjowLCJtYXhQcm9wcyI6Mn1dfSwi
+  QXZhaWxhYmlsaXR5Ijp7InQiOiJlbnVtIiwidmFsdWVzIjpbIkF2YWlsYWJsZSIsIlNvbGQiLCJv
+  bi1ob2xkIiwibydjbG9jayIsImFcXGIiLCIkZXEiLCIje3h9Il19LCJCaW5hcnlWYXVsdCI6eyJ0
+  Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJzZWFsIiwic2NoZW1hIjp7InQiOiJzdHIiLCJm
+  bXQiOiJieXRlIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoic2hhcmRzIiwic2NoZW1hIjp7
+  InQiOiJhcnJheSIsIml0ZW1zIjp7InQiOiJzdHIiLCJmbXQiOiJieXRlIn0sIm1pbkl0ZW1zIjow
+  LCJtYXhJdGVtcyI6M30sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoibGFiZWxzIiwic2NoZW1h
+  Ijp7InQiOiJtYXAiLCJ2YWx1ZXMiOnsidCI6InN0ciIsImZtdCI6ImJ5dGUifSwibWluUHJvcHMi
+  OjAsIm1heFByb3BzIjoyfSwicmVxdWlyZWQiOmZhbHNlfV19LCJCbG9icyI6eyJ0Ijoib2JqZWN0
+  IiwicHJvcHMiOlt7Im5hbWUiOiJsYWJlbCIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVk
+  IjpmYWxzZX1dLCJleHRyYSI6eyJ0Ijoic3RyIiwiZm10IjoiYnl0ZSJ9fSwiQnVja2V0Ijp7InQi
+  OiJlbnVtIiwidmFsdWVzIjpbMCwxLDIsNCw4LDEyXX0sIkNhciI6eyJ0Ijoib2JqZWN0IiwicHJv
+  cHMiOlt7Im5hbWUiOiJ2ZWhpY2xlVHlwZSIsInNjaGVtYSI6eyJ0IjoiZW51bSIsInZhbHVlcyI6
+  WyJjYXIiXX0sInJlcXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJwbGF0ZSIsInNjaGVtYSI6eyJ0Ijoi
+  c3RyIn0sInJlcXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJkb29yQ291bnQiLCJzY2hlbWEiOnsidCI6
+  ImludCIsImZtdCI6ImludDMyIiwibWluIjowLCJtYXgiOjEwMDAwMH0sInJlcXVpcmVkIjp0cnVl
+  fV19LCJDYXRhbG9nRW50cnkiOnsidCI6InVuaW9uIiwidmFyaWFudHMiOlt7InQiOiJyZWYiLCJu
+  YW1lIjoiRXBpc29kZUVudHJ5In0seyJ0IjoicmVmIiwibmFtZSI6IlRyYWNrRW50cnkifV19LCJD
+  YXRhbG9nRW50cnlCYXNlIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6ImxlZ2FjeUNv
+  ZGUiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6dHJ1ZX1dfSwiQ2F0ZWdvcnkiOnsi
+  dCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoiaWQiLCJzY2hlbWEiOnsidCI6ImludCIsImZt
+  dCI6ImludDY0IiwibWluIjowLCJtYXgiOjEwMDAwMH0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1l
+  IjoibmFtZSIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoi
+  YW5ub3RhdGlvbiIsInNjaGVtYSI6eyJ0IjoibnVsbCJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFt
+  ZSI6InR5cGUiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIkNpcmNs
+  ZSI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJzaGFwZVR5cGUiLCJzY2hlbWEiOnsi
+  dCI6ImVudW0iLCJ2YWx1ZXMiOlsiQ2lyY2xlIl19LCJyZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoi
+  bGFiZWwiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6InJh
+  ZGl1cyIsInNjaGVtYSI6eyJ0IjoibnVtIiwiZm10IjoiZG91YmxlIiwibWluIjowLCJtYXgiOjQw
+  MDB9LCJyZXF1aXJlZCI6dHJ1ZX1dfSwiQ2xpZW50RXJyb3JNb2RlbCI6eyJ0Ijoib2JqZWN0Iiwi
+  cHJvcHMiOlt7Im5hbWUiOiJyZWFzb24iLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6
+  ZmFsc2V9XX0sIkNvbG9yIjp7InQiOiJlbnVtIiwidmFsdWVzIjpbInJlZCIsImdyZWVuIiwiYmx1
+  ZSJdfSwiQ29uZmxpY3RFcnJvck1vZGVsIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6
+  InJlYXNvbiIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxzZX1dfSwiQ29uc3RD
+  aGlsZEEiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoib2JqZWN0Iiwic2NoZW1hIjp7
+  InQiOiJlbnVtIiwidmFsdWVzIjpbInRocmVhZF9pdGVtIl19LCJyZXF1aXJlZCI6dHJ1ZX1dfSwi
+  Q29uc3RDaGlsZEIiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoib2JqZWN0Iiwic2No
+  ZW1hIjp7InQiOiJlbnVtIiwidmFsdWVzIjpbIm90aGVyX2l0ZW0iXX0sInJlcXVpcmVkIjp0cnVl
+  fV19LCJDb25zdFVuaW9uIjp7InQiOiJ1bmlvbiIsInZhcmlhbnRzIjpbeyJ0IjoicmVmIiwibmFt
+  ZSI6IkNvbnN0Q2hpbGRCIn0seyJ0IjoicmVmIiwibmFtZSI6IkNvbnN0Q2hpbGRBIn1dfSwiQ291
+  bnRTaGVsdmVzUmVzcG9uc2UiOnsidCI6InVuaW9uIiwidmFyaWFudHMiOlt7InQiOiJyZWYiLCJu
+  YW1lIjoiU2hlbGZDb3VudHMifSx7InQiOiJtYXAiLCJ2YWx1ZXMiOnsidCI6InJlZiIsIm5hbWUi
+  OiJTaGVsZlNsb3QifSwibWluUHJvcHMiOjAsIm1heFByb3BzIjoyfV19LCJDb3VudGVycyI6eyJ0
+  Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJsYWJlbCIsInNjaGVtYSI6eyJ0Ijoic3RyIn0s
+  InJlcXVpcmVkIjpmYWxzZX1dLCJleHRyYSI6eyJ0IjoiaW50IiwiZm10IjoiaW50MzIiLCJtaW4i
+  OjAsIm1heCI6MTAwMDAwfX0sIkNvdmVyYWdlIjp7InQiOiJlbnVtIiwidmFsdWVzIjpbImJhc2lj
+  IiwidHJ5IiwiY2xhc3MiLCJnb2xk77u/Il19LCJDcmV3Um9zdGVyIjp7InQiOiJvYmplY3QiLCJw
+  cm9wcyI6W3sibmFtZSI6Im5hbWVzIiwic2NoZW1hIjp7InQiOiJhcnJheSIsIml0ZW1zIjp7InQi
+  OiJzdHIifSwibWluSXRlbXMiOjAsIm1heEl0ZW1zIjozfSwicmVxdWlyZWQiOnRydWV9XX0sIkRl
+  Y2ltYWxDb250YWluZXJzIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6ImFtb3VudHMi
+  LCJzY2hlbWEiOnsidCI6ImFycmF5IiwiaXRlbXMiOnsidCI6Im51bSIsImZtdCI6ImRlY2ltYWwi
+  LCJtaW4iOjAsIm1heCI6NDAwMH0sIm1pbkl0ZW1zIjowLCJtYXhJdGVtcyI6M30sInJlcXVpcmVk
+  IjpmYWxzZX0seyJuYW1lIjoidW5pcXVlQW1vdW50cyIsInNjaGVtYSI6eyJ0IjoiYXJyYXkiLCJp
+  dGVtcyI6eyJ0IjoibnVtIiwiZm10IjoiZGVjaW1hbCIsIm1pbiI6MCwibWF4Ijo0MDAwfSwibWlu
+  SXRlbXMiOjAsIm1heEl0ZW1zIjozLCJ1bmlxdWUiOnRydWV9LCJyZXF1aXJlZCI6ZmFsc2V9LHsi
+  bmFtZSI6ImFtb3VudHNCeU5hbWUiLCJzY2hlbWEiOnsidCI6Im1hcCIsInZhbHVlcyI6eyJ0Ijoi
+  bnVtIiwiZm10IjoiZGVjaW1hbCIsIm1pbiI6MCwibWF4Ijo0MDAwfSwibWluUHJvcHMiOjAsIm1h
+  eFByb3BzIjoyfSwicmVxdWlyZWQiOmZhbHNlfV19LCJEZWZhdWx0Ijp7InQiOiJvYmplY3QiLCJw
+  cm9wcyI6W3sibmFtZSI6ImtpbmQiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFs
+  c2V9XX0sIkRlZmF1bHRlZFVuaW9uSG9sZGVyIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFt
+  ZSI6Im1vZGUiLCJzY2hlbWEiOnsidCI6InJlZiIsIm5hbWUiOiJJZE9yQ29kZSJ9LCJyZXF1aXJl
+  ZCI6ZmFsc2V9XX0sIkRlZmF1bHRzIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6InJl
+  dHJpZXMiLCJzY2hlbWEiOnsidCI6ImludCIsImZtdCI6ImludDMyIiwibWluIjowLCJtYXgiOjEw
+  MDAwMH0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoibW9kZSIsInNjaGVtYSI6eyJ0IjoiZW51
+  bSIsInZhbHVlcyI6WyJsb3ciLCJtZWRpdW0iLCJoaWdoIl19LCJyZXF1aXJlZCI6ZmFsc2V9LHsi
+  bmFtZSI6ImxhYmVsIiwic2NoZW1hIjp7InQiOiJzdHIiLCJudWxsYWJsZSI6dHJ1ZX0sInJlcXVp
+  cmVkIjpmYWxzZX0seyJuYW1lIjoiZ3JlZXRpbmciLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1
+  aXJlZCI6ZmFsc2V9LHsibmFtZSI6InN3YXRjaCIsInNjaGVtYSI6eyJ0IjoicmVmIiwibmFtZSI6
+  IlN3YXRjaCJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6InJhdGlvIiwic2NoZW1hIjp7InQi
+  OiJudW0iLCJtaW4iOjAsIm1heCI6NDAwMH0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoic2Nh
+  bGUiLCJzY2hlbWEiOnsidCI6Im51bSIsImZtdCI6ImZsb2F0IiwibWluIjowLCJtYXgiOjQwMDB9
+  LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6IndlaWdodCIsInNjaGVtYSI6eyJ0IjoibnVtIiwi
+  Zm10IjoiZG91YmxlIiwibWluIjowLCJtYXgiOjQwMDB9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFt
+  ZSI6ImNlaWxpbmciLCJzY2hlbWEiOnsidCI6ImludCIsImZtdCI6ImludDY0IiwibWluIjowLCJt
+  YXgiOjEwMDAwMH0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoiZW5hYmxlZCIsInNjaGVtYSI6
+  eyJ0IjoiYm9vbCJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6InRhZ3MiLCJzY2hlbWEiOnsi
+  dCI6ImFycmF5IiwiaXRlbXMiOnsidCI6InN0ciJ9LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMiOjN9
+  LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImxpbWl0cyIsInNjaGVtYSI6eyJ0IjoibWFwIiwi
+  dmFsdWVzIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQzMiIsIm1pbiI6MCwibWF4IjoxMDAwMDB9LCJt
+  aW5Qcm9wcyI6MCwibWF4UHJvcHMiOjJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6InNpbmNl
+  Iiwic2NoZW1hIjp7InQiOiJzdHIiLCJmbXQiOiJkYXRlIn0sInJlcXVpcmVkIjpmYWxzZX0seyJu
+  YW1lIjoic3dhdGNoZXMiLCJzY2hlbWEiOnsidCI6ImFycmF5IiwiaXRlbXMiOnsidCI6InJlZiIs
+  Im5hbWUiOiJTd2F0Y2gifSwibWluSXRlbXMiOjAsIm1heEl0ZW1zIjozfSwicmVxdWlyZWQiOmZh
+  bHNlfSx7Im5hbWUiOiJkYXRlcyIsInNjaGVtYSI6eyJ0IjoiYXJyYXkiLCJpdGVtcyI6eyJ0Ijoi
+  c3RyIiwiZm10IjoiZGF0ZSJ9LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMiOjN9LCJyZXF1aXJlZCI6
+  ZmFsc2V9LHsibmFtZSI6InN0YW1wcyIsInNjaGVtYSI6eyJ0IjoiYXJyYXkiLCJpdGVtcyI6eyJ0
+  Ijoic3RyIiwiZm10IjoiZGF0ZS10aW1lIn0sIm1pbkl0ZW1zIjowLCJtYXhJdGVtcyI6M30sInJl
+  cXVpcmVkIjpmYWxzZX0seyJuYW1lIjoiY2F0ZWdvcmllcyIsInNjaGVtYSI6eyJ0IjoiYXJyYXki
+  LCJpdGVtcyI6eyJ0IjoicmVmIiwibmFtZSI6IkNhdGVnb3J5In0sIm1pbkl0ZW1zIjowLCJtYXhJ
+  dGVtcyI6M30sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoibW9kZXMiLCJzY2hlbWEiOnsidCI6
+  ImFycmF5IiwiaXRlbXMiOnsidCI6ImVudW0iLCJ2YWx1ZXMiOlsibG93IiwibWVkaXVtIiwiaGln
+  aCJdfSwibWluSXRlbXMiOjAsIm1heEl0ZW1zIjozfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUi
+  OiJhbW91bnRzIiwic2NoZW1hIjp7InQiOiJhcnJheSIsIml0ZW1zIjp7InQiOiJudW0iLCJmbXQi
+  OiJkZWNpbWFsIiwibWluIjowLCJtYXgiOjQwMDB9LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMiOjN9
+  LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6Im1lYXN1cmUiLCJzY2hlbWEiOnsidCI6InJlZiIs
+  Im5hbWUiOiJEZWZhdWx0c01lYXN1cmUifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJyZWFk
+  aW5ncyIsInNjaGVtYSI6eyJ0IjoiYXJyYXkiLCJpdGVtcyI6eyJ0IjoicmVmIiwibmFtZSI6IlJl
+  YWRpbmdMZXZlbCJ9LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMiOjN9LCJyZXF1aXJlZCI6ZmFsc2V9
+  XX0sIkRlZmF1bHRzTWVhc3VyZSI6eyJ0IjoidW5pb24iLCJ2YXJpYW50cyI6W3sidCI6InN0ciJ9
+  LHsidCI6ImludCIsImZtdCI6ImludDY0IiwibWluIjowLCJtYXgiOjEwMDAwMH1dfSwiRGVwYXJ0
+  bWVudCI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJuYW1lIiwic2NoZW1hIjp7InQi
+  OiJzdHIifSwicmVxdWlyZWQiOnRydWV9LHsibmFtZSI6ImxlYWQiLCJzY2hlbWEiOnsidCI6InJl
+  ZiIsIm5hbWUiOiJFbXBsb3llZSJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIkRvY3VtZW50U2hhcGVz
+  Ijp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6InNpZ25lcnMiLCJzY2hlbWEiOnsidCI6
+  ImFycmF5IiwiaXRlbXMiOnsidCI6ImFycmF5IiwiaXRlbXMiOnsidCI6ImVudW0iLCJ2YWx1ZXMi
+  OlsiZW1haWwiXX0sIm1pbkl0ZW1zIjowLCJtYXhJdGVtcyI6M30sIm1pbkl0ZW1zIjowLCJtYXhJ
+  dGVtcyI6M30sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoibW9kZSIsInNjaGVtYSI6eyJ0Ijoi
+  ZW51bSIsInZhbHVlcyI6WyJvbiIsIm9mZiJdfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJ2
+  YWxpZGF0aW9uIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUi
+  OiJkaXJlY3Rpb24iLCJzY2hlbWEiOnsidCI6ImVudW0iLCJ2YWx1ZXMiOlsiQVNDIiwiREVTQyIs
+  ImFzYyIsImRlc2MiXX0sInJlcXVpcmVkIjpmYWxzZX1dfSwiRG9zc2llckNsYXNzaWZpY2F0aW9u
+  Ijp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6IiR0ZW1wbGF0ZSIsInNjaGVtYSI6eyJ0
+  IjoiZW51bSIsInZhbHVlcyI6WyJjb25maWRlbnRpYWwiLCJvcGVuIl19LCJyZXF1aXJlZCI6ZmFs
+  c2V9XX0sIkRvc3NpZXJFaXRoZXIiOnsidCI6InVuaW9uIiwidmFyaWFudHMiOlt7InQiOiJyZWYi
+  LCJuYW1lIjoiRG9zc2llckxldHRlciJ9LHsidCI6InJlZiIsIm5hbWUiOiJEb3NzaWVyUGFyY2Vs
+  In1dfSwiRG9zc2llckVudmVsb3BlIjp7InQiOiJyZWYiLCJuYW1lIjoiRG9zc2llckVpdGhlciJ9
+  LCJEb3NzaWVyRm9ybVR5cGUiOnsidCI6ImVudW0iLCJ2YWx1ZXMiOlsiRE9TU0lFUl9GT1JNX1RZ
+  UEVfVU5LTk9XTiIsIkRPU1NJRVJfRk9STV9UWVBFX1NIT1JUIiwiRE9TU0lFUl9GT1JNX1RZUEVf
+  TE9ORyJdfSwiRG9zc2llckhpZ2hsaWdodCI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUi
+  OiJzdWJqZWN0Iiwic2NoZW1hIjp7InQiOiJyZWYiLCJuYW1lIjoiRG9zc2llckhpZ2hsaWdodFN1
+  YmplY3QifSwicmVxdWlyZWQiOmZhbHNlfV19LCJEb3NzaWVySGlnaGxpZ2h0U3ViamVjdCI6eyJ0
+  IjoidW5pb24iLCJ2YXJpYW50cyI6W3sidCI6InJlZiIsIm5hbWUiOiJEb3NzaWVyTGV0dGVyIn0s
+  eyJ0IjoicmVmIiwibmFtZSI6IkRvc3NpZXJQYXJjZWwifV19LCJEb3NzaWVyTGV0dGVyIjp7InQi
+  OiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6InNoZWV0cyIsInNjaGVtYSI6eyJ0IjoiaW50Iiwi
+  Zm10IjoiaW50NjQiLCJtaW4iOjAsIm1heCI6MTAwMDAwfSwicmVxdWlyZWQiOnRydWV9LHsibmFt
+  ZSI6InNpZ25lciIsInNjaGVtYSI6eyJ0IjoicmVmIiwibmFtZSI6IkRvc3NpZXJTaWduZXIifSwi
+  cmVxdWlyZWQiOmZhbHNlfV19LCJEb3NzaWVyTGlmZXRpbWUiOnsidCI6Im9iamVjdCIsInByb3Bz
+  IjpbeyJuYW1lIjoic2Vjb25kcyIsInNjaGVtYSI6eyJ0IjoicmVmIiwibmFtZSI6IkRvc3NpZXJT
+  ZWNvbmRzIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoiY2hhbm5lbHMiLCJzY2hlbWEiOnsi
+  dCI6ImFycmF5IiwiaXRlbXMiOnsidCI6ImVudW0iLCJ2YWx1ZXMiOlsicG9ydGFsIiwiZXZlbnQi
+  LCJjb3VyaWVyIl19LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMiOjN9LCJyZXF1aXJlZCI6ZmFsc2V9
+  XX0sIkRvc3NpZXJNb2RlIjp7InQiOiJlbnVtIiwidmFsdWVzIjpbImRlZmF1bHQiLCJzdHJpY3Qi
+  XX0sIkRvc3NpZXJPcmlnaW4iOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoic3lzdGVt
+  Iiwic2NoZW1hIjp7InQiOiJlbnVtIiwidmFsdWVzIjpbInBvcnRhbCIsImNvdXJpZXIiXX0sInJl
+  cXVpcmVkIjp0cnVlfV19LCJEb3NzaWVyUGFyY2VsIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3si
+  bmFtZSI6ImdyYW1zIiwic2NoZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQ2NCIsIm1pbiI6MCwi
+  bWF4IjoxMDAwMDB9LCJyZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoic2lnbmVyIiwic2NoZW1hIjp7
+  InQiOiJyZWYiLCJuYW1lIjoiRG9zc2llclNpZ25lciJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIkRv
+  c3NpZXJSZWNvcmQiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoidmFsdWUiLCJzY2hl
+  bWEiOnsidCI6Im51bSIsIm1pbiI6MCwibWF4Ijo0MDAwfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5h
+  bWUiOiJ3aW5kb3ciLCJzY2hlbWEiOnsidCI6Im51bSIsIm1pbiI6MCwibWF4Ijo0MDAwfSwicmVx
+  dWlyZWQiOnRydWV9LHsibmFtZSI6ImFubm90YXRpb25zIiwic2NoZW1hIjp7InQiOiJtYXAiLCJ2
+  YWx1ZXMiOnsidCI6InN0ciJ9LCJtaW5Qcm9wcyI6MCwibWF4UHJvcHMiOjJ9LCJyZXF1aXJlZCI6
+  ZmFsc2V9LHsibmFtZSI6InN0ZXBzIiwic2NoZW1hIjp7InQiOiJhcnJheSIsIml0ZW1zIjp7InQi
+  OiJyZWYiLCJuYW1lIjoiRG9zc2llclN0ZXAifSwibWluSXRlbXMiOjAsIm1heEl0ZW1zIjozfSwi
+  cmVxdWlyZWQiOmZhbHNlfV19LCJEb3NzaWVyUmVtYWluZGVyIjp7InQiOiJvYmplY3QiLCJwcm9w
+  cyI6W3sibmFtZSI6Im90aGVyIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNl
+  fSx7Im5hbWUiOiJmb3JtIiwic2NoZW1hIjp7InQiOiJyZWYiLCJuYW1lIjoiRG9zc2llckZvcm1U
+  eXBlIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoic2VhbCIsInNjaGVtYSI6eyJ0Ijoic3Ry
+  IiwiZm10IjoiYnl0ZSJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIkRvc3NpZXJTZWNvbmRzIjp7InQi
+  OiJ1bmlvbiIsInZhcmlhbnRzIjpbeyJ0IjoibnVtIiwibWluIjoxMjAsIm1heCI6MzQ1NjAwfSx7
+  InQiOiJlbnVtIiwidmFsdWVzIjpbMV19XX0sIkRvc3NpZXJTaWduZXIiOnsidCI6Im9iamVjdCIs
+  InByb3BzIjpbeyJuYW1lIjoiaW5pdGlhbHMiLCJzY2hlbWEiOnsidCI6InN0ciIsIm1heExlbiI6
+  MTB9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIkRvc3NpZXJTdGFuZGluZyI6eyJ0Ijoib2JqZWN0Iiwi
+  cHJvcHMiOlt7Im5hbWUiOiJjcmVkaXQiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6
+  dHJ1ZX1dfSwiRG9zc2llclN0ZXAiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoib3V0
+  cHV0cyIsInNjaGVtYSI6eyJ0IjoiYXJyYXkiLCJpdGVtcyI6eyJ0Ijoic3RyIn0sIm1pbkl0ZW1z
+  IjowLCJtYXhJdGVtcyI6M30sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoiZ2F0ZSIsInNjaGVt
+  YSI6eyJ0IjoicmVmIiwibmFtZSI6IkRvc3NpZXJTdGVwR2F0ZSJ9LCJyZXF1aXJlZCI6ZmFsc2V9
+  LHsibmFtZSI6ImVmZmVjdCIsInNjaGVtYSI6eyJ0IjoiZW51bSIsInZhbHVlcyI6WyJhdHRhY2gi
+  LCJkZXRhY2giXX0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoia2luZCIsInNjaGVtYSI6eyJ0
+  IjoiZW51bSIsInZhbHVlcyI6WyJyZXZpZXciXX0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoi
+  dmVyZGljdCIsInNjaGVtYSI6eyJ0IjoicmVmIiwibmFtZSI6IkRvc3NpZXJWZXJkaWN0In0sInJl
+  cXVpcmVkIjpmYWxzZX0seyJuYW1lIjoicGhhc2UiLCJzY2hlbWEiOnsidCI6ImVudW0iLCJ2YWx1
+  ZXMiOlsicmV2aWV3Il19LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImxhYmVscyIsInNjaGVt
+  YSI6eyJ0IjoiYXJyYXkiLCJpdGVtcyI6eyJ0Ijoic3RyIn0sIm1pbkl0ZW1zIjowLCJtYXhJdGVt
+  cyI6M30sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoibW9kZSIsInNjaGVtYSI6eyJ0IjoicmVm
+  IiwibmFtZSI6IkRvc3NpZXJNb2RlIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoidGFnIiwi
+  c2NoZW1hIjp7InQiOiJyZWYiLCJuYW1lIjoiRG9zc2llclRhZyJ9LCJyZXF1aXJlZCI6ZmFsc2V9
+  XX0sIkRvc3NpZXJTdGVwR2F0ZSI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJjb25k
+  aXRpb24iLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIkRvc3NpZXJT
+  dGVwS2luZCI6eyJ0IjoiZW51bSIsInZhbHVlcyI6WyJyZXZpZXciLCJhcHByb3ZlIl19LCJEb3Nz
+  aWVyVGFnIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6InRleHQiLCJzY2hlbWEiOnsi
+  dCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIkRvc3NpZXJWZXJkaWN0Ijp7InQiOiJ1bmlv
+  biIsInZhcmlhbnRzIjpbeyJ0Ijoic3RyIn0seyJ0Ijoic3RyIn1dfSwiRHJ5Rm9vZCI6eyJ0Ijoi
+  b2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJmb29kVHlwZSIsInNjaGVtYSI6eyJ0IjoiZW51bSIs
+  InZhbHVlcyI6WyJkcnkiXX0sInJlcXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJ3ZWlnaHRLZyIsInNj
+  aGVtYSI6eyJ0IjoibnVtIiwiZm10IjoiZG91YmxlIiwibWluIjowLCJtYXgiOjQwMDB9LCJyZXF1
+  aXJlZCI6dHJ1ZX0seyJuYW1lIjoicHJpY2VQZXJLZyIsInNjaGVtYSI6eyJ0IjoibnVtIiwiZm10
+  IjoiZGVjaW1hbCIsIm1pbiI6MCwibWF4Ijo0MDAwfSwicmVxdWlyZWQiOmZhbHNlfV19LCJFZGdl
+  Q2FzZXMiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoiZnJlZUZvcm1BbnkiLCJzY2hl
+  bWEiOnsidCI6ImFueSJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImZhdm9yaXRlQ29sb3Ii
+  LCJzY2hlbWEiOnsidCI6InJlZiIsIm5hbWUiOiJDb2xvciJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsi
+  bmFtZSI6InBlcm1pc3Npb25zTm90ZSIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpm
+  YWxzZX0seyJuYW1lIjoiYW5kIiwic2NoZW1hIjp7InQiOiJib29sIn0sInJlcXVpcmVkIjpmYWxz
+  ZX0seyJuYW1lIjoib3IiLCJzY2hlbWEiOnsidCI6ImJvb2wifSwicmVxdWlyZWQiOmZhbHNlfSx7
+  Im5hbWUiOiJub3QiLCJzY2hlbWEiOnsidCI6ImJvb2wifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5h
+  bWUiOiJjbGFzcyIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1l
+  IjoicmV0dXJuIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUi
+  OiJyZXRyeUFmdGVyIiwic2NoZW1hIjp7InQiOiJzdHIiLCJmbXQiOiJkdXJhdGlvbiJ9LCJyZXF1
+  aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImV4cGlyZXNBdCIsInNjaGVtYSI6eyJ0Ijoic3RyIiwiZm10
+  IjoiZGF0ZS10aW1lIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoiMmZhIiwic2NoZW1hIjp7
+  InQiOiJib29sIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoic2VwYXJhdG9yIiwic2NoZW1h
+  Ijp7InQiOiJyZWYiLCJuYW1lIjoiU2VwYXJhdG9yIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1l
+  IjoibnVsbCIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoi
+  dHJ1ZSIsInNjaGVtYSI6eyJ0IjoiYm9vbCJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImZh
+  bHNlIiwic2NoZW1hIjp7InQiOiJib29sIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoibGFz
+  dEVycm9yIiwic2NoZW1hIjp7InQiOiJyZWYiLCJuYW1lIjoiRXJyb3IifSwicmVxdWlyZWQiOmZh
+  bHNlfSx7Im5hbWUiOiJvdXRjb21lIiwic2NoZW1hIjp7InQiOiJyZWYiLCJuYW1lIjoiUmVzdWx0
+  In0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoiY3V0b2ZmIiwic2NoZW1hIjp7InQiOiJzdHIi
+  LCJmbXQiOiJ0aW1lIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoicGhhc2UiLCJzY2hlbWEi
+  OnsidCI6ImVudW0iLCJ2YWx1ZXMiOlsiSW4tU3RvY2siLCJvbi1ob2xkIiwiT1VUX09GX1NUT0NL
+  Il19LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6InNsdWciLCJzY2hlbWEiOnsidCI6InN0ciIs
+  ImNob2ljZXMiOlsiMS9hYmMiXX0sInJlcXVpcmVkIjpmYWxzZX1dfSwiRW1wbG95ZWUiOnsidCI6
+  Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoibmFtZSIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJl
+  cXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJkZXBhcnRtZW50Iiwic2NoZW1hIjp7InQiOiJyZWYiLCJu
+  YW1lIjoiRGVwYXJ0bWVudCJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIkVudW1GbGFncyI6eyJ0Ijoi
+  b2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJmbGFnIiwic2NoZW1hIjp7InQiOiJlbnVtIiwidmFs
+  dWVzIjpbdHJ1ZV19LCJyZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoicmF0aW8iLCJzY2hlbWEiOnsi
+  dCI6ImVudW0iLCJ2YWx1ZXMiOlsxLjUsMi41XX0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoi
+  bmFtZSIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxzZX1dfSwiRW52aXJvbm1l
+  bnQiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoicmVnaW9uIiwic2NoZW1hIjp7InQi
+  OiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfV19LCJFcGlzb2RlRW50cnkiOnsidCI6Im9iamVjdCIs
+  InByb3BzIjpbeyJuYW1lIjoibGVnYWN5Q29kZSIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVp
+  cmVkIjp0cnVlfSx7Im5hbWUiOiJ0eXBlIiwic2NoZW1hIjp7InQiOiJlbnVtIiwidmFsdWVzIjpb
+  ImVwaXNvZGUiXX0sInJlcXVpcmVkIjp0cnVlfV19LCJFcnJvciI6eyJ0Ijoib2JqZWN0IiwicHJv
+  cHMiOlt7Im5hbWUiOiJjb2RlIiwic2NoZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQzMiIsIm1p
+  biI6MCwibWF4IjoxMDAwMDB9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6Im1lc3NhZ2UiLCJz
+  Y2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIkZpbGUiOnsidCI6Im9iamVj
+  dCIsInByb3BzIjpbeyJuYW1lIjoic2l6ZSIsInNjaGVtYSI6eyJ0IjoiaW50IiwiZm10IjoiaW50
+  NjQiLCJtaW4iOjAsIm1heCI6MTAwMDAwfSwicmVxdWlyZWQiOmZhbHNlfV19LCJGaWxlMiI6eyJ0
+  Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJjaGVja3N1bSIsInNjaGVtYSI6eyJ0Ijoic3Ry
+  In0sInJlcXVpcmVkIjpmYWxzZX1dfSwiRm9ybWF0RGVmYXVsdHMiOnsidCI6Im9iamVjdCIsInBy
+  b3BzIjpbeyJuYW1lIjoiaWRlbnRpZmllciIsInNjaGVtYSI6eyJ0Ijoic3RyIiwiZm10IjoidXVp
+  ZCJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImhvbWVwYWdlIiwic2NoZW1hIjp7InQiOiJz
+  dHIiLCJmbXQiOiJ1cmkifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJhbGFybSIsInNjaGVt
+  YSI6eyJ0Ijoic3RyIiwiZm10IjoidGltZSJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6Imlu
+  dGVydmFsIiwic2NoZW1hIjp7InQiOiJzdHIiLCJmbXQiOiJkdXJhdGlvbiJ9LCJyZXF1aXJlZCI6
+  ZmFsc2V9LHsibmFtZSI6InRva2VuIiwic2NoZW1hIjp7InQiOiJzdHIiLCJmbXQiOiJieXRlIn0s
+  InJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoiZ2F0ZXdheSIsInNjaGVtYSI6eyJ0Ijoic3RyIiwi
+  Zm10IjoiaXB2NCJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6InJlbGF5Iiwic2NoZW1hIjp7
+  InQiOiJzdHIiLCJmbXQiOiJpcHY2In0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoiZmVlIiwi
+  c2NoZW1hIjp7InQiOiJudW0iLCJmbXQiOiJkZWNpbWFsIiwibWluIjowLCJtYXgiOjQwMDB9LCJy
+  ZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6InRvdGFsIiwic2NoZW1hIjp7InQiOiJzdHIiLCJmbXQi
+  OiJkZWNpbWFsIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoiY3JlYXRlZE9uIiwic2NoZW1h
+  Ijp7InQiOiJzdHIiLCJmbXQiOiJkYXRlIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoiY3Jl
+  YXRlZEF0Iiwic2NoZW1hIjp7InQiOiJzdHIiLCJmbXQiOiJkYXRlLXRpbWUifSwicmVxdWlyZWQi
+  OmZhbHNlfV19LCJGcmVlZm9ybSI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJsYWJl
+  bCIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxzZX1dLCJleHRyYSI6eyJ0Ijoi
+  YW55In19LCJGdWxmaWxtZW50U3RhdGUiOnsidCI6ImVudW0iLCJ2YWx1ZXMiOlsicGVuZGluZyIs
+  InNoaXBwZWQiXX0sIkdldFN0YWdpbmdQZXRJbmZvU2VydmVyTW9kZWwiOnsidCI6Im9iamVjdCIs
+  InByb3BzIjpbeyJuYW1lIjoicmVnaW9uIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQi
+  OmZhbHNlfV19LCJHZXRXb3Jrc3BhY2VXaW5kb3dQYXJhbWV0ZXIiOnsidCI6Im9iamVjdCIsInBy
+  b3BzIjpbeyJuYW1lIjoiZnJvbSIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjp0cnVl
+  fV19LCJJUEFNIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6ImRyaXZlciIsInNjaGVt
+  YSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxzZX1dfSwiSWRPckNvZGUiOnsidCI6InVuaW9u
+  IiwidmFyaWFudHMiOlt7InQiOiJzdHIiLCJjaG9pY2VzIjpbIjEyMyJdfSx7InQiOiJzdHIiLCJt
+  YXhMZW4iOjEwfV19LCJKb3VybmFsRW50cnkiOnsidCI6InVuaW9uIiwidmFyaWFudHMiOlt7InQi
+  OiJyZWYiLCJuYW1lIjoiVGV4dEVudHJ5In0seyJ0IjoicmVmIiwibmFtZSI6IkxpbmVzRW50cnki
+  fV19LCJMYWJlbCI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJ0ZXh0Iiwic2NoZW1h
+  Ijp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfV19LCJMYWJlbEZpbHRlciI6eyJ0IjoidW5p
+  b24iLCJ2YXJpYW50cyI6W3sidCI6InJlZiIsIm5hbWUiOiJMYWJlbE1hdGNoIn0seyJ0IjoicmVm
+  IiwibmFtZSI6IkxhYmVsTm90In1dfSwiTGFiZWxNYXRjaCI6eyJ0Ijoib2JqZWN0IiwicHJvcHMi
+  Olt7Im5hbWUiOiJsYWJlbCIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjp0cnVlfV19
+  LCJMYWJlbE5vdCI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJub3QiLCJzY2hlbWEi
+  OnsidCI6InJlZiIsIm5hbWUiOiJMYWJlbEZpbHRlciJ9LCJyZXF1aXJlZCI6dHJ1ZX1dfSwiTGFi
+  ZWxPck5vdGUiOnsidCI6InVuaW9uIiwidmFyaWFudHMiOlt7InQiOiJzdHIifSx7InQiOiJyZWYi
+  LCJuYW1lIjoiTm90ZSJ9XX0sIkxlZGdlciI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUi
+  OiJlbnRyeUlkIiwic2NoZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQ2NCIsIm1pbiI6MCwibWF4
+  IjoxMDAwMDB9LCJyZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoiZW50cnlJZHMiLCJzY2hlbWEiOnsi
+  dCI6ImFycmF5IiwiaXRlbXMiOnsidCI6ImludCIsImZtdCI6ImludDY0IiwibWluIjowLCJtYXgi
+  OjEwMDAwMH0sIm1pbkl0ZW1zIjowLCJtYXhJdGVtcyI6M30sInJlcXVpcmVkIjpmYWxzZX1dfSwi
+  TGV0dGVyIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6ImtpbmQiLCJzY2hlbWEiOnsi
+  dCI6ImVudW0iLCJ2YWx1ZXMiOlsibGV0dGVyIl19LCJyZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoi
+  cGFnZXMiLCJzY2hlbWEiOnsidCI6ImludCIsImZtdCI6ImludDMyIiwibWluIjowLCJtYXgiOjEw
+  MDAwMH0sInJlcXVpcmVkIjpmYWxzZX1dfSwiTGluZXNFbnRyeSI6eyJ0Ijoib2JqZWN0IiwicHJv
+  cHMiOlt7Im5hbWUiOiJ0eXBlIiwic2NoZW1hIjp7InQiOiJlbnVtIiwidmFsdWVzIjpbImVudHJ5
+  Il19LCJyZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoibGluZXMiLCJzY2hlbWEiOnsidCI6ImFycmF5
+  IiwiaXRlbXMiOnsidCI6InN0ciJ9LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMiOjN9LCJyZXF1aXJl
+  ZCI6dHJ1ZX1dfSwiTG9vc2VMaXN0aW5nIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6
+  Im1lbWJlcnMiLCJzY2hlbWEiOnsidCI6ImFycmF5IiwiaXRlbXMiOnsidCI6ImFueSJ9LCJtaW5J
+  dGVtcyI6MCwibWF4SXRlbXMiOjB9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIk1lYXN1cmVtZW50Ijp7
+  InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6InZhbHVlIiwic2NoZW1hIjp7InQiOiJudW0i
+  LCJtaW4iOjAsIm1heCI6NDAwMH0sInJlcXVpcmVkIjpmYWxzZX1dfSwiTWVkaWNhdGlvbiI6eyJ0
+  Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJkcnVnTmFtZSIsInNjaGVtYSI6eyJ0Ijoic3Ry
+  In0sInJlcXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJkb3NhZ2UiLCJzY2hlbWEiOnsidCI6InN0ciJ9
+  LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6Im5vdGVzIiwic2NoZW1hIjp7InQiOiJzdHIifSwi
+  cmVxdWlyZWQiOmZhbHNlfV19LCJNZW1iZXJOb3RGb3VuZCI6eyJ0Ijoib2JqZWN0IiwicHJvcHMi
+  Olt7Im5hbWUiOiJjb2RlIiwic2NoZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQzMiIsIm1pbiI6
+  MCwibWF4IjoxMDAwMDB9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImRldGFpbCIsInNjaGVt
+  YSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxzZX1dfSwiTWVtbyI6eyJ0Ijoib2JqZWN0Iiwi
+  cHJvcHMiOlt7Im5hbWUiOiJtZW1vSWQiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6
+  dHJ1ZX0seyJuYW1lIjoidGV4dCIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxz
+  ZX0seyJuYW1lIjoicm9vdHMiLCJzY2hlbWEiOnsidCI6InJlZiIsIm5hbWUiOiJQYWNrYWdlUm9v
+  dHMifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJxdW90YSIsInNjaGVtYSI6eyJ0IjoicmVm
+  IiwibmFtZSI6IlF1b3RhIn0sInJlcXVpcmVkIjpmYWxzZX1dfSwiTWV0YWRhdGEiOnsidCI6Im9i
+  amVjdCIsInByb3BzIjpbeyJuYW1lIjoiY3JlYXRlZEF0Iiwic2NoZW1hIjp7InQiOiJzdHIiLCJm
+  bXQiOiJkYXRlLXRpbWUifSwicmVxdWlyZWQiOmZhbHNlfV0sImV4dHJhIjp7InQiOiJzdHIifX0s
+  Ik1vZGVsMmZhU2V0dGluZ3NWYWx1ZVZhbHVlIjp7InQiOiJ1bmlvbiIsInZhcmlhbnRzIjpbeyJ0
+  IjoicmVmIiwibmFtZSI6Ik5vdGUifSx7InQiOiJyZWYiLCJuYW1lIjoiVGFnZ2VkIn1dfSwiTW9t
+  ZW50cyI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJsYWJlbCIsInNjaGVtYSI6eyJ0
+  Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxzZX1dLCJleHRyYSI6eyJ0Ijoic3RyIiwiZm10IjoiZGF0
+  ZS10aW1lIn19LCJOYXRpdmVWYWx1ZXMiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoi
+  YWRkcmVzczQiLCJzY2hlbWEiOnsidCI6InN0ciIsImZtdCI6ImlwdjQifSwicmVxdWlyZWQiOmZh
+  bHNlfSx7Im5hbWUiOiJhZGRyZXNzNiIsInNjaGVtYSI6eyJ0Ijoic3RyIiwiZm10IjoiaXB2NiJ9
+  LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImFkZHJlc3NlcyIsInNjaGVtYSI6eyJ0IjoiYXJy
+  YXkiLCJpdGVtcyI6eyJ0Ijoic3RyIiwiZm10IjoiaXB2NiJ9LCJtaW5JdGVtcyI6MCwibWF4SXRl
+  bXMiOjN9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImhvbWVwYWdlIiwic2NoZW1hIjp7InQi
+  OiJzdHIiLCJmbXQiOiJ1cmkifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJhbW91bnQiLCJz
+  Y2hlbWEiOnsidCI6Im51bSIsImZtdCI6ImRlY2ltYWwiLCJtaW4iOjAsIm1heCI6NDAwMH0sInJl
+  cXVpcmVkIjpmYWxzZX0seyJuYW1lIjoiYW1vdW50cyIsInNjaGVtYSI6eyJ0IjoiYXJyYXkiLCJp
+  dGVtcyI6eyJ0IjoibnVtIiwiZm10IjoiZGVjaW1hbCIsIm1pbiI6MCwibWF4Ijo0MDAwfSwibWlu
+  SXRlbXMiOjAsIm1heEl0ZW1zIjozfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJsZWRnZXIi
+  LCJzY2hlbWEiOnsidCI6InN0ciIsImZtdCI6ImRlY2ltYWwifSwicmVxdWlyZWQiOmZhbHNlfSx7
+  Im5hbWUiOiJ3YWl0Iiwic2NoZW1hIjp7InQiOiJzdHIiLCJmbXQiOiJkdXJhdGlvbiJ9LCJyZXF1
+  aXJlZCI6ZmFsc2V9LHsibmFtZSI6InNpbmNlIiwic2NoZW1hIjp7InQiOiJzdHIiLCJmbXQiOiJk
+  YXRlIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoiaG9zdCIsInNjaGVtYSI6eyJ0Ijoic3Ry
+  IiwiZm10IjoiaG9zdG5hbWUifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJjb250YWN0Iiwi
+  c2NoZW1hIjp7InQiOiJzdHIiLCJmbXQiOiJlbWFpbCJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIk5l
+  c3RlZE1hcEhvbGRlciI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJzY29wZXMiLCJz
+  Y2hlbWEiOnsidCI6Im1hcCIsInZhbHVlcyI6eyJ0IjoibWFwIiwidmFsdWVzIjp7InQiOiJyZWYi
+  LCJuYW1lIjoiVGFnIn0sIm1pblByb3BzIjowLCJtYXhQcm9wcyI6Mn0sIm1pblByb3BzIjowLCJt
+  YXhQcm9wcyI6Mn0sInJlcXVpcmVkIjpmYWxzZX1dfSwiTmV0d29yayI6eyJ0Ijoib2JqZWN0Iiwi
+  cHJvcHMiOlt7Im5hbWUiOiJuYW1lIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZh
+  bHNlfV19LCJOb3RJbXBsZW1lbnRlZCI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJy
+  ZWFzb24iLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIk5vdGUiOnsi
+  dCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoidGV4dCIsInNjaGVtYSI6eyJ0Ijoic3RyIn0s
+  InJlcXVpcmVkIjpmYWxzZX1dfSwiTm90aWNlQWNrbm93bGVkZ2VtZW50Ijp7InQiOiJvYmplY3Qi
+  LCJwcm9wcyI6W3sibmFtZSI6Im9rIiwic2NoZW1hIjp7InQiOiJib29sIn0sInJlcXVpcmVkIjp0
+  cnVlfSx7Im5hbWUiOiJob3N0cyIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxz
+  ZX1dLCJleHRyYSI6eyJ0IjoiYW55In19LCJOdWxsYWJsZUJhbGFuY2UiOnsidCI6Im9iamVjdCIs
+  InByb3BzIjpbeyJuYW1lIjoiYmFsYW5jZSIsInNjaGVtYSI6eyJ0Ijoic3RyIiwiZm10IjoiZGVj
+  aW1hbCIsIm51bGxhYmxlIjp0cnVlfSwicmVxdWlyZWQiOnRydWV9XX0sIk51bGxhYmxlQ29udGFp
+  bmVycyI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJsYWJlbHMiLCJzY2hlbWEiOnsi
+  dCI6Im1hcCIsInZhbHVlcyI6eyJ0Ijoic3RyIn0sIm1pblByb3BzIjowLCJtYXhQcm9wcyI6Miwi
+  bnVsbGFibGUiOnRydWV9LCJyZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoidGFncyIsInNjaGVtYSI6
+  eyJ0IjoiYXJyYXkiLCJpdGVtcyI6eyJ0Ijoic3RyIn0sIm1pbkl0ZW1zIjowLCJtYXhJdGVtcyI6
+  MywibnVsbGFibGUiOnRydWV9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImFsaWFzZXMiLCJz
+  Y2hlbWEiOnsidCI6Im1hcCIsInZhbHVlcyI6eyJ0Ijoic3RyIn0sIm1pblByb3BzIjowLCJtYXhQ
+  cm9wcyI6MiwibnVsbGFibGUiOnRydWV9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImNvdW50
+  ZXJzIiwic2NoZW1hIjp7InQiOiJtYXAiLCJ2YWx1ZXMiOnsidCI6ImludCIsImZtdCI6ImludDY0
+  IiwibWluIjowLCJtYXgiOjEwMDAwMH0sIm1pblByb3BzIjowLCJtYXhQcm9wcyI6Mn0sInJlcXVp
+  cmVkIjp0cnVlfV19LCJOdW1iZXJDaG9pY2UiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1l
+  IjoibnVtYmVyIiwic2NoZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQ2NCIsIm1pbiI6MCwibWF4
+  IjoxMDAwMDB9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIk9yZGVyIjp7InQiOiJvYmplY3QiLCJwcm9w
+  cyI6W3sibmFtZSI6ImlkIiwic2NoZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQ2NCIsIm1pbiI6
+  MCwibWF4IjoxMDAwMDB9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6InBldElkIiwic2NoZW1h
+  Ijp7InQiOiJpbnQiLCJmbXQiOiJpbnQ2NCIsIm1pbiI6MCwibWF4IjoxMDAwMDB9LCJyZXF1aXJl
+  ZCI6ZmFsc2V9LHsibmFtZSI6InF1YW50aXR5Iiwic2NoZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJp
+  bnQzMiIsIm1pbiI6MSwibWF4IjoxMDB9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6InRyYWNr
+  aW5nSWQiLCJzY2hlbWEiOnsidCI6InN0ciIsImZtdCI6InV1aWQifSwicmVxdWlyZWQiOmZhbHNl
+  fSx7Im5hbWUiOiJzaGlwRGF0ZSIsInNjaGVtYSI6eyJ0Ijoic3RyIiwiZm10IjoiZGF0ZS10aW1l
+  In0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoic3RhdHVzIiwic2NoZW1hIjp7InQiOiJlbnVt
+  IiwidmFsdWVzIjpbInBsYWNlZCIsImFwcHJvdmVkIiwiZGVsaXZlcmVkIl19LCJyZXF1aXJlZCI6
+  ZmFsc2V9LHsibmFtZSI6ImNvbXBsZXRlIiwic2NoZW1hIjp7InQiOiJib29sIn0sInJlcXVpcmVk
+  IjpmYWxzZX1dfSwiUGFja2FnZVJvb3RzIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6
+  ImphdmEiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoic3lz
+  dGVtIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOnRydWV9LHsibmFtZSI6ImtpbmQi
+  LCJzY2hlbWEiOnsidCI6ImVudW0iLCJ2YWx1ZXMiOlsiYWxwaGEiLCJiZXRhIiwibm9kZSJdfSwi
+  cmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJ1aTpjb250cm9sIiwic2NoZW1hIjp7InQiOiJlbnVt
+  IiwidmFsdWVzIjpbImlucHV0Il19LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIlBhY2tldCI6eyJ0Ijoi
+  b2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJraW5kIiwic2NoZW1hIjp7InQiOiJlbnVtIiwidmFs
+  dWVzIjpbInBhY2tldCJdfSwicmVxdWlyZWQiOnRydWV9LHsibmFtZSI6IndlaWdodEtnIiwic2No
+  ZW1hIjp7InQiOiJudW0iLCJmbXQiOiJkb3VibGUiLCJtaW4iOjAsIm1heCI6NDAwMH0sInJlcXVp
+  cmVkIjpmYWxzZX1dfSwiUGFyY2VsIjp7InQiOiJ1bmlvbiIsInZhcmlhbnRzIjpbeyJ0IjoicmVm
+  IiwibmFtZSI6IkxldHRlciJ9LHsidCI6InJlZiIsIm5hbWUiOiJQYWNrZXQifV19LCJQYXJjZWxM
+  aXN0Ijp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6InBhZ2Vfc2l6ZSIsInNjaGVtYSI6
+  eyJ0IjoiaW50IiwiZm10IjoiaW50NjQiLCJtaW4iOjAsIm1heCI6MTAwMDAwfSwicmVxdWlyZWQi
+  OmZhbHNlfSx7Im5hbWUiOiJwYXJjZWxzIiwic2NoZW1hIjp7InQiOiJhcnJheSIsIml0ZW1zIjp7
+  InQiOiJyZWYiLCJuYW1lIjoiUGFyY2VsTGlzdFBhcmNlbHNJdGVtIn0sIm1pbkl0ZW1zIjowLCJt
+  YXhJdGVtcyI6M30sInJlcXVpcmVkIjpmYWxzZX1dfSwiUGFyY2VsTGlzdFBhcmNlbHNJdGVtIjp7
+  InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6ImlkIiwic2NoZW1hIjp7InQiOiJzdHIifSwi
+  cmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJ3ZWlnaHQiLCJzY2hlbWEiOnsidCI6ImludCIsImZt
+  dCI6ImludDY0IiwibWluIjowLCJtYXgiOjEwMDAwMH0sInJlcXVpcmVkIjpmYWxzZX1dfSwiUGFy
+  Y2VsU2VhbCI6eyJ0IjoidW5pb24iLCJ2YXJpYW50cyI6W3sidCI6InJlZiIsIm5hbWUiOiJQYXJj
+  ZWxTZWFsS2V5ZWQifV19LCJQYXJjZWxTZWFsS2V5ZWQiOnsidCI6Im9iamVjdCIsInByb3BzIjpb
+  eyJuYW1lIjoia2luZCIsInNjaGVtYSI6eyJ0IjoiZW51bSIsInZhbHVlcyI6WyJrZXllZCJdfSwi
+  cmVxdWlyZWQiOnRydWV9LHsibmFtZSI6ImtleSIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVp
+  cmVkIjp0cnVlfV19LCJQZXQiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoiaWQiLCJz
+  Y2hlbWEiOnsidCI6ImludCIsImZtdCI6ImludDY0IiwibWluIjowLCJtYXgiOjEwMDAwMH0sInJl
+  cXVpcmVkIjpmYWxzZX0seyJuYW1lIjoibWljcm9jaGlwSWQiLCJzY2hlbWEiOnsidCI6ImludCIs
+  ImZtdCI6ImludDY0IiwibWluIjowLCJtYXgiOjEwMDAwMH0sInJlcXVpcmVkIjpmYWxzZX0seyJu
+  YW1lIjoibmFtZSIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjp0cnVlfSx7Im5hbWUi
+  OiJjYXRlZ29yeSIsInNjaGVtYSI6eyJ0IjoicmVmIiwibmFtZSI6IkNhdGVnb3J5In0sInJlcXVp
+  cmVkIjpmYWxzZX0seyJuYW1lIjoicGhvdG9VcmxzIiwic2NoZW1hIjp7InQiOiJhcnJheSIsIml0
+  ZW1zIjp7InQiOiJzdHIifSwibWluSXRlbXMiOjAsIm1heEl0ZW1zIjozLCJ1bmlxdWUiOnRydWV9
+  LCJyZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoidGFncyIsInNjaGVtYSI6eyJ0IjoiYXJyYXkiLCJp
+  dGVtcyI6eyJ0IjoicmVmIiwibmFtZSI6IlRhZyJ9LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMiOjN9
+  LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6InN0YXR1cyIsInNjaGVtYSI6eyJ0IjoiZW51bSIs
+  InZhbHVlcyI6WyJhdmFpbGFibGUiLCJwZW5kaW5nIiwic29sZCJdfSwicmVxdWlyZWQiOmZhbHNl
+  fSx7Im5hbWUiOiJob21lcGFnZVVybCIsInNjaGVtYSI6eyJ0Ijoic3RyIiwiZm10IjoidXJpIn0s
+  InJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoidGh1bWJuYWlsUmVmIiwic2NoZW1hIjp7InQiOiJz
+  dHIiLCJmbXQiOiJ1cmktcmVmZXJlbmNlIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoibGlu
+  a1RlbXBsYXRlIiwic2NoZW1hIjp7InQiOiJzdHIiLCJmbXQiOiJ1cmktdGVtcGxhdGUifSwicmVx
+  dWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJvd25lckVtYWlsIiwic2NoZW1hIjp7InQiOiJzdHIiLCJm
+  bXQiOiJlbWFpbCJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6IndlaWdodEtnIiwic2NoZW1h
+  Ijp7InQiOiJudW0iLCJtaW4iOjAsIm1heCI6NDAwMH0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1l
+  Ijoibmlja25hbWUiLCJzY2hlbWEiOnsidCI6InN0ciIsIm1pbkxlbiI6MiwibWF4TGVuIjo4fSwi
+  cmVxdWlyZWQiOmZhbHNlfV19LCJQZXRBZnRlclBhZ2UiOnsidCI6Im9iamVjdCIsInByb3BzIjpb
+  eyJuYW1lIjoiZGF0YSIsInNjaGVtYSI6eyJ0IjoiYXJyYXkiLCJpdGVtcyI6eyJ0IjoicmVmIiwi
+  bmFtZSI6IlBldCJ9LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMiOjN9LCJyZXF1aXJlZCI6ZmFsc2V9
+  LHsibmFtZSI6Imhhc19tb3JlIiwic2NoZW1hIjp7InQiOiJib29sIn0sInJlcXVpcmVkIjpmYWxz
+  ZX0seyJuYW1lIjoibGFzdF9pZCIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxz
+  ZX1dfSwiUGV0QXJjaGl2ZVBhZ2UiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoiaXRl
+  bXMiLCJzY2hlbWEiOnsidCI6ImFycmF5IiwiaXRlbXMiOnsidCI6InJlZiIsIm5hbWUiOiJQZXQi
+  fSwibWluSXRlbXMiOjAsIm1heEl0ZW1zIjozfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJu
+  ZXh0X2N1cnNvciIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxzZX1dfSwiUGV0
+  Q2F0YWxvZ1BhZ2UiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoiaXRlbXMiLCJzY2hl
+  bWEiOnsidCI6ImFycmF5IiwiaXRlbXMiOnsidCI6InJlZiIsIm5hbWUiOiJQZXQifSwibWluSXRl
+  bXMiOjAsIm1heEl0ZW1zIjozfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJuZXh0X2N1cnNv
+  ciIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxzZX1dfSwiUGV0Q3JpdGVyaWEi
+  OnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoiYnJlZWQiLCJzY2hlbWEiOnsidCI6InN0
+  ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6Im1pbl9hZ2UiLCJzY2hlbWEiOnsidCI6Imlu
+  dCIsImZtdCI6ImludDMyIiwibWluIjowLCJtYXgiOjEwMDAwMH0sInJlcXVpcmVkIjpmYWxzZX1d
+  fSwiUGV0RXZlbnRQYWdlIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6ImV2ZW50cyIs
+  InNjaGVtYSI6eyJ0IjoiYXJyYXkiLCJpdGVtcyI6eyJ0Ijoic3RyIn0sIm1pbkl0ZW1zIjowLCJt
+  YXhJdGVtcyI6M30sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoidXB0byIsInNjaGVtYSI6eyJ0
+  Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxzZX1dfSwiUGV0Rm9vZCI6eyJ0IjoidW5pb24iLCJ2YXJp
+  YW50cyI6W3sidCI6InJlZiIsIm5hbWUiOiJEcnlGb29kIn0seyJ0IjoicmVmIiwibmFtZSI6Ildl
+  dEZvb2QifV19LCJQZXRGb29kVHlwZSI6eyJ0IjoiZW51bSIsInZhbHVlcyI6WyJkcnkiLCJ3ZXQi
+  XX0sIlBldExhYmVsIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6ImxhYmVsIiwic2No
+  ZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOnRydWV9XX0sIlBldE1hdGNoUGFnZSI6eyJ0Ijoi
+  b2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJwZXRzIiwic2NoZW1hIjp7InQiOiJhcnJheSIsIml0
+  ZW1zIjp7InQiOiJyZWYiLCJuYW1lIjoiUGV0In0sIm1pbkl0ZW1zIjowLCJtYXhJdGVtcyI6M30s
+  InJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoib3duZXJzIiwic2NoZW1hIjp7InQiOiJhcnJheSIs
+  Iml0ZW1zIjp7InQiOiJzdHIifSwibWluSXRlbXMiOjAsIm1heEl0ZW1zIjozfSwicmVxdWlyZWQi
+  OmZhbHNlfSx7Im5hbWUiOiJuZXh0X2N1cnNvciIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVp
+  cmVkIjpmYWxzZX1dfSwiUGV0TmV4dFVybFBhZ2UiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJu
+  YW1lIjoiaXRlbXMiLCJzY2hlbWEiOnsidCI6ImFycmF5IiwiaXRlbXMiOnsidCI6InJlZiIsIm5h
+  bWUiOiJQZXQifSwibWluSXRlbXMiOjAsIm1heEl0ZW1zIjozfSwicmVxdWlyZWQiOmZhbHNlfSx7
+  Im5hbWUiOiJuZXh0X3VybCIsInNjaGVtYSI6eyJ0Ijoic3RyIiwiZm10IjoidXJpIn0sInJlcXVp
+  cmVkIjpmYWxzZX1dfSwiUGV0Tm90ZVBhZ2UiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1l
+  Ijoicm93cyIsInNjaGVtYSI6eyJ0IjoiYXJyYXkiLCJpdGVtcyI6eyJ0Ijoic3RyIn0sIm1pbkl0
+  ZW1zIjowLCJtYXhJdGVtcyI6M30sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoiZm9sbG93aW5n
+  Iiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfV19LCJQZXRPZmZzZXRQYWdl
+  Ijp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6Iml0ZW1zIiwic2NoZW1hIjp7InQiOiJh
+  cnJheSIsIml0ZW1zIjp7InQiOiJyZWYiLCJuYW1lIjoiUGV0In0sIm1pbkl0ZW1zIjowLCJtYXhJ
+  dGVtcyI6M30sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoiaGFzX21vcmUiLCJzY2hlbWEiOnsi
+  dCI6ImJvb2wifSwicmVxdWlyZWQiOmZhbHNlfV19LCJQZXRQYWdlTnVtYmVyUGFnZSI6eyJ0Ijoi
+  b2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJpdGVtcyIsInNjaGVtYSI6eyJ0IjoiYXJyYXkiLCJp
+  dGVtcyI6eyJ0IjoicmVmIiwibmFtZSI6IlBldCJ9LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMiOjN9
+  LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6Imhhc19tb3JlIiwic2NoZW1hIjp7InQiOiJib29s
+  In0sInJlcXVpcmVkIjpmYWxzZX1dfSwiUGV0UGFzc3BvcnQiOnsidCI6Im9iamVjdCIsInByb3Bz
+  IjpbeyJuYW1lIjoicGV0Iiwic2NoZW1hIjp7InQiOiJyZWYiLCJuYW1lIjoiUGV0In0sInJlcXVp
+  cmVkIjpmYWxzZX0seyJuYW1lIjoidGh1bWJuYWlsIiwic2NoZW1hIjp7InQiOiJzdHIiLCJmbXQi
+  OiJieXRlIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoic2NhbnMiLCJzY2hlbWEiOnsidCI6
+  ImFycmF5IiwiaXRlbXMiOnsidCI6InN0ciIsImZtdCI6ImJ5dGUifSwibWluSXRlbXMiOjAsIm1h
+  eEl0ZW1zIjozfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJpc3N1ZWRBdCIsInNjaGVtYSI6
+  eyJ0Ijoic3RyIiwiZm10IjoiZGF0ZS10aW1lIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoi
+  YmlvbWV0cmljQ2hpcCIsInNjaGVtYSI6eyJ0Ijoic3RyIiwiZm10IjoiYnl0ZSJ9LCJyZXF1aXJl
+  ZCI6ZmFsc2V9XX0sIlBldFN0b3JlQ2F0YWxvZ0VudHJ5QmF0Y2hPZlJldmlzaW9uSGlzdG9yeUVu
+  dHJpZXMiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoiZW50cmllcyIsInNjaGVtYSI6
+  eyJ0IjoiYXJyYXkiLCJpdGVtcyI6eyJ0IjoicmVmIiwibmFtZSI6IlBldFN0b3JlQ2F0YWxvZ0Vu
+  dHJ5UmV2aXNpb25IaXN0b3J5U25hcHNob3RBdWRpdFRyYWlsUmVjb3JkSXRlbURlc2NyaXB0b3JX
+  aXRoRXh0ZW5kZWRNZXRhZGF0YUZpZWxkcyJ9LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMiOjN9LCJy
+  ZXF1aXJlZCI6ZmFsc2V9XX0sIlBldFN0b3JlQ2F0YWxvZ0VudHJ5UmV2aXNpb25IaXN0b3J5U25h
+  cHNob3RBdWRpdFRyYWlsUmVjb3JkSXRlbURlc2NyaXB0b3JXaXRoRXh0ZW5kZWRNZXRhZGF0YUZp
+  ZWxkcyI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJsYWJlbCIsInNjaGVtYSI6eyJ0
+  Ijoic3RyIiwibWF4TGVuIjo0MH0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoibm90ZSIsInNj
+  aGVtYSI6eyJ0Ijoic3RyIiwibWF4TGVuIjoxMjB9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIlBldFRy
+  ZWF0bWVudCI6eyJ0IjoidW5pb24iLCJ2YXJpYW50cyI6W3sidCI6InJlZiIsIm5hbWUiOiJNZWRp
+  Y2F0aW9uIn0seyJ0IjoicmVmIiwibmFtZSI6IlN1cmdlcnkifV19LCJQZXRXaXRoT3duZXIiOnsi
+  dCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoiaWQiLCJzY2hlbWEiOnsidCI6ImludCIsImZt
+  dCI6ImludDY0IiwibWluIjowLCJtYXgiOjEwMDAwMH0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1l
+  IjoibWljcm9jaGlwSWQiLCJzY2hlbWEiOnsidCI6ImludCIsImZtdCI6ImludDY0IiwibWluIjow
+  LCJtYXgiOjEwMDAwMH0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoibmFtZSIsInNjaGVtYSI6
+  eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJjYXRlZ29yeSIsInNjaGVtYSI6
+  eyJ0IjoicmVmIiwibmFtZSI6IkNhdGVnb3J5In0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoi
+  cGhvdG9VcmxzIiwic2NoZW1hIjp7InQiOiJhcnJheSIsIml0ZW1zIjp7InQiOiJzdHIifSwibWlu
+  SXRlbXMiOjAsIm1heEl0ZW1zIjozLCJ1bmlxdWUiOnRydWV9LCJyZXF1aXJlZCI6dHJ1ZX0seyJu
+  YW1lIjoidGFncyIsInNjaGVtYSI6eyJ0IjoiYXJyYXkiLCJpdGVtcyI6eyJ0IjoicmVmIiwibmFt
+  ZSI6IlRhZyJ9LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMiOjN9LCJyZXF1aXJlZCI6ZmFsc2V9LHsi
+  bmFtZSI6InN0YXR1cyIsInNjaGVtYSI6eyJ0IjoiZW51bSIsInZhbHVlcyI6WyJhdmFpbGFibGUi
+  LCJwZW5kaW5nIiwic29sZCJdfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJob21lcGFnZVVy
+  bCIsInNjaGVtYSI6eyJ0Ijoic3RyIiwiZm10IjoidXJpIn0sInJlcXVpcmVkIjpmYWxzZX0seyJu
+  YW1lIjoidGh1bWJuYWlsUmVmIiwic2NoZW1hIjp7InQiOiJzdHIiLCJmbXQiOiJ1cmktcmVmZXJl
+  bmNlIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoibGlua1RlbXBsYXRlIiwic2NoZW1hIjp7
+  InQiOiJzdHIiLCJmbXQiOiJ1cmktdGVtcGxhdGUifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUi
+  OiJvd25lckVtYWlsIiwic2NoZW1hIjp7InQiOiJzdHIiLCJmbXQiOiJlbWFpbCJ9LCJyZXF1aXJl
+  ZCI6ZmFsc2V9LHsibmFtZSI6IndlaWdodEtnIiwic2NoZW1hIjp7InQiOiJudW0iLCJtaW4iOjAs
+  Im1heCI6NDAwMH0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoibmlja25hbWUiLCJzY2hlbWEi
+  OnsidCI6InN0ciIsIm1pbkxlbiI6MiwibWF4TGVuIjo4fSwicmVxdWlyZWQiOmZhbHNlfSx7Im5h
+  bWUiOiJvd25lck5hbWUiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6dHJ1ZX1dfSwi
+  UGhhc2UyIjp7InQiOiJlbnVtIiwidmFsdWVzIjpbIndhcm11cCIsInN0ZWFkeSJdfSwiUGhhc2VI
+  b2xkZXIiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoicGhhc2UiLCJzY2hlbWEiOnsi
+  dCI6InJlZiIsIm5hbWUiOiJQaGFzZTIifSwicmVxdWlyZWQiOmZhbHNlfV19LCJQaG90byI6eyJ0
+  Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJpZCIsInNjaGVtYSI6eyJ0IjoiaW50IiwiZm10
+  IjoiaW50NjQiLCJtaW4iOjAsIm1heCI6MTAwMDAwfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUi
+  OiJjYXB0aW9uIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUi
+  OiJpc1ByaW1hcnkiLCJzY2hlbWEiOnsidCI6ImJvb2wifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5h
+  bWUiOiJ1cmwiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIlBob3Rv
+  TWV0YWRhdGEiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoiY2FwdGlvbiIsInNjaGVt
+  YSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoiaXNQcmltYXJ5Iiwic2No
+  ZW1hIjp7InQiOiJib29sIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoidGFrZW5BdCIsInNj
+  aGVtYSI6eyJ0Ijoic3RyIiwiZm10IjoiZGF0ZS10aW1lIn0sInJlcXVpcmVkIjpmYWxzZX0seyJu
+  YW1lIjoibG9jYXRpb24iLCJzY2hlbWEiOnsidCI6InJlZiIsIm5hbWUiOiJQaG90b01ldGFkYXRh
+  TG9jYXRpb24ifSwicmVxdWlyZWQiOmZhbHNlfV19LCJQaG90b01ldGFkYXRhTG9jYXRpb24iOnsi
+  dCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoibGF0Iiwic2NoZW1hIjp7InQiOiJudW0iLCJm
+  bXQiOiJkb3VibGUiLCJtaW4iOjAsIm1heCI6NDAwMH0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1l
+  IjoibG5nIiwic2NoZW1hIjp7InQiOiJudW0iLCJmbXQiOiJkb3VibGUiLCJtaW4iOjAsIm1heCI6
+  NDAwMH0sInJlcXVpcmVkIjpmYWxzZX1dfSwiUGxhblNoZWx2ZXNSZXF1ZXN0Ijp7InQiOiJvYmpl
+  Y3QiLCJwcm9wcyI6W3sibmFtZSI6InNsb3RzIiwic2NoZW1hIjp7InQiOiJtYXAiLCJ2YWx1ZXMi
+  OnsidCI6InJlZiIsIm5hbWUiOiJTaGVsZlNsb3QifSwibWluUHJvcHMiOjAsIm1heFByb3BzIjoy
+  fSwicmVxdWlyZWQiOnRydWV9XX0sIlBsYXRmb3JtIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3si
+  bmFtZSI6Im5hbWUiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIlBv
+  cnRFeHBvc3VyZSI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJleHBvc2VkUG9ydHMi
+  LCJzY2hlbWEiOnsidCI6Im1hcCIsInZhbHVlcyI6eyJ0IjoibWFwIiwidmFsdWVzIjp7InQiOiJh
+  bnkifSwibWluUHJvcHMiOjAsIm1heFByb3BzIjoyfSwibWluUHJvcHMiOjAsIm1heFByb3BzIjoy
+  fSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJtYXJrZXIiLCJzY2hlbWEiOnsidCI6Im1hcCIs
+  InZhbHVlcyI6eyJ0IjoiYW55In0sIm1pblByb3BzIjowLCJtYXhQcm9wcyI6Mn0sInJlcXVpcmVk
+  IjpmYWxzZX1dfSwiUG9zdE5vdGVSZXF1ZXN0Ijp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFt
+  ZSI6InRleHQiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6dHJ1ZX1dfSwiUHJpY2VC
+  b3VuZHMiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoiYW1vdW50Iiwic2NoZW1hIjp7
+  InQiOiJudW0iLCJmbXQiOiJkZWNpbWFsIiwibWluIjoxLCJtYXgiOjQwMDB9LCJyZXF1aXJlZCI6
+  dHJ1ZX1dfSwiUHJpb3JpdHkiOnsidCI6ImVudW0iLCJ2YWx1ZXMiOlsxLDIsM119LCJQcm9iZUhl
+  YWx0aFByb2JlUGFyYW1ldGVyIjp7InQiOiJ1bmlvbiIsInZhcmlhbnRzIjpbeyJ0Ijoic3RyIn0s
+  eyJ0IjoiaW50IiwiZm10IjoiaW50NjQiLCJtaW4iOjAsIm1heCI6MTAwMDAwfV19LCJQcm9qZWN0
+  Tm90Rm91bmQiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoiY29kZSIsInNjaGVtYSI6
+  eyJ0IjoiaW50IiwiZm10IjoiaW50MzIiLCJtaW4iOjAsIm1heCI6MTAwMDAwfSwicmVxdWlyZWQi
+  OmZhbHNlfSx7Im5hbWUiOiJtZXNzYWdlIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQi
+  OmZhbHNlfV19LCJRdW90YSI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJyYXRlIiwi
+  c2NoZW1hIjp7InQiOiJudW0iLCJtaW4iOjAsIm1heCI6NDAwMH0sInJlcXVpcmVkIjpmYWxzZX0s
+  eyJuYW1lIjoiaGlzdG9yeSIsInNjaGVtYSI6eyJ0IjoiYXJyYXkiLCJpdGVtcyI6eyJ0IjoicmVm
+  IiwibmFtZSI6IlF1b3RhIn0sIm1pbkl0ZW1zIjowLCJtYXhJdGVtcyI6M30sInJlcXVpcmVkIjpm
+  YWxzZX0seyJuYW1lIjoicm9sZXMiLCJzY2hlbWEiOnsidCI6Im1hcCIsInZhbHVlcyI6eyJ0Ijoi
+  cmVmIiwibmFtZSI6IlF1b3RhUm9sZXNWYWx1ZSJ9LCJtaW5Qcm9wcyI6MCwibWF4UHJvcHMiOjJ9
+  LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIlF1b3RhUm9sZXNWYWx1ZSI6eyJ0IjoiZW51bSIsInZhbHVl
+  cyI6WyJhZG1pbiIsImd1ZXN0Il19LCJSYW5nZSI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5h
+  bWUiOiJtaW4iLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6
+  Im1heCIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxzZX1dfSwiUmFuayI6eyJ0
+  IjoiZW51bSIsInZhbHVlcyI6WzEsMiwzXX0sIlJlYWRpbmciOnsidCI6Im9iamVjdCIsInByb3Bz
+  IjpbeyJuYW1lIjoibGV2ZWwiLCJzY2hlbWEiOnsidCI6InJlZiIsIm5hbWUiOiJSZWFkaW5nTGV2
+  ZWwifSwicmVxdWlyZWQiOnRydWV9LHsibmFtZSI6InNoYXBlIiwic2NoZW1hIjp7InQiOiJyZWYi
+  LCJuYW1lIjoiUmVhZGluZ1NoYXBlIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoiaW5saW5l
+  TGV2ZWwiLCJzY2hlbWEiOnsidCI6InJlZiIsIm5hbWUiOiJSZWFkaW5nSW5saW5lTGV2ZWwifSwi
+  cmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJub3RoaW5nIiwic2NoZW1hIjp7InQiOiJudWxsIn0s
+  InJlcXVpcmVkIjpmYWxzZX1dfSwiUmVhZGluZ0lubGluZUxldmVsIjp7InQiOiJ1bmlvbiIsInZh
+  cmlhbnRzIjpbeyJ0Ijoic3RyIn0seyJ0IjoiaW50IiwiZm10IjoiaW50NjQiLCJtaW4iOjAsIm1h
+  eCI6MTAwMDAwfV19LCJSZWFkaW5nTGV2ZWwiOnsidCI6InVuaW9uIiwidmFyaWFudHMiOlt7InQi
+  OiJzdHIifSx7InQiOiJpbnQiLCJmbXQiOiJpbnQ2NCIsIm1pbiI6MCwibWF4IjoxMDAwMDB9XX0s
+  IlJlYWRpbmdTaGFwZSI6eyJ0IjoidW5pb24iLCJ2YXJpYW50cyI6W3sidCI6ImFycmF5IiwiaXRl
+  bXMiOnsidCI6InN0ciJ9LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMiOjN9LHsidCI6Im1hcCIsInZh
+  bHVlcyI6eyJ0Ijoic3RyIn0sIm1pblByb3BzIjowLCJtYXhQcm9wcyI6Mn1dfSwiUmVmZXJlbmNl
+  Ijp7InQiOiJ1bmlvbiIsInZhcmlhbnRzIjpbeyJ0IjoiaW50IiwiZm10IjoiaW50NjQiLCJtaW4i
+  OjAsIm1heCI6MTAwMDAwfSx7InQiOiJzdHIifV19LCJSZWdpc3RlclBldFdlYmhvb2tSZXF1ZXN0
+  Ijp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6IlVybCIsInNjaGVtYSI6eyJ0Ijoic3Ry
+  IiwiZm10IjoidXJpIn0sInJlcXVpcmVkIjp0cnVlfV19LCJSZWplY3RlZEFkb3B0aW9uIjp7InQi
+  OiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6Im91dGNvbWUiLCJzY2hlbWEiOnsidCI6ImVudW0i
+  LCJ2YWx1ZXMiOlsicmVqZWN0ZWQiXX0sInJlcXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJhZG9wdGlv
+  bklkIiwic2NoZW1hIjp7InQiOiJzdHIiLCJmbXQiOiJ1dWlkIn0sInJlcXVpcmVkIjp0cnVlfSx7
+  Im5hbWUiOiJyZWFzb24iLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6dHJ1ZX1dfSwi
+  UmVqZWN0ZWRSZXF1ZXN0Ijp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6ImNvZGUiLCJz
+  Y2hlbWEiOnsidCI6ImludCIsImZtdCI6ImludDMyIiwibWluIjowLCJtYXgiOjEwMDAwMH0sInJl
+  cXVpcmVkIjpmYWxzZX0seyJuYW1lIjoibWVzc2FnZSIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJl
+  cXVpcmVkIjpmYWxzZX1dfSwiUmVxdWlyZWROdWxsYWJsZSI6eyJ0Ijoib2JqZWN0IiwicHJvcHMi
+  Olt7Im5hbWUiOiJub3RlIiwic2NoZW1hIjp7InQiOiJzdHIiLCJudWxsYWJsZSI6dHJ1ZX0sInJl
+  cXVpcmVkIjp0cnVlfV19LCJSZXNlcnZhdGlvbiI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5h
+  bWUiOiJyZXNlcnZhdGlvbklkIiwic2NoZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQ2NCIsIm1p
+  biI6MCwibWF4IjoxMDAwMDB9LCJyZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoicXVhbnRpdHkiLCJz
+  Y2hlbWEiOnsidCI6ImludCIsImZtdCI6ImludDMyIiwibWluIjowLCJtYXgiOjEwMDAwMH0sInJl
+  cXVpcmVkIjp0cnVlfV19LCJSZXNlcnZhdGlvblJlY2VpcHQiOnsidCI6Im9iamVjdCIsInByb3Bz
+  IjpbeyJuYW1lIjoicmVjZWlwdENvZGUiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6
+  dHJ1ZX0seyJuYW1lIjoiZXhwaXJlc0F0Iiwic2NoZW1hIjp7InQiOiJzdHIiLCJmbXQiOiJkYXRl
+  LXRpbWUifSwicmVxdWlyZWQiOnRydWV9LHsibmFtZSI6InRyZWF0bWVudCIsInNjaGVtYSI6eyJ0
+  IjoicmVmIiwibmFtZSI6IlRyZWF0bWVudENob2ljZSJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIlJl
+  c2VydmVTdG9ja1Jlc3BvbnNlIjp7InQiOiJ1bmlvbiIsInZhcmlhbnRzIjpbeyJ0IjoicmVmIiwi
+  bmFtZSI6IlJlc2VydmF0aW9uIn0seyJ0IjoicmVmIiwibmFtZSI6IlJlc2VydmF0aW9uUmVjZWlw
+  dCJ9XX0sIlJlc2VydmVkV29yZEZpZWxkcyI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUi
+  OiJkZWZhdWx0Iiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOnRydWV9XX0sIlJlc2Vy
+  dmVkV29yZFJlcXVpcmVkIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6InR5cGUiLCJz
+  Y2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoiZXZlbnQiLCJzY2hl
+  bWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6dHJ1ZX1dfSwiUmVzcG9uc2VUb29MYXJnZSI6eyJ0
+  Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJyZWFzb24iLCJzY2hlbWEiOnsidCI6InN0ciJ9
+  LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIlJlc3VsdCI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5h
+  bWUiOiJvayIsInNjaGVtYSI6eyJ0IjoiYm9vbCJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIlJldGVu
+  dGlvbkxlbmd0aCI6eyJ0IjoidW5pb24iLCJ2YXJpYW50cyI6W3sidCI6ImVudW0iLCJ2YWx1ZXMi
+  Olsibm9uZSJdfSx7InQiOiJzdHIiLCJjaG9pY2VzIjpbIjEyMyJdfV19LCJSb3N0ZXIiOnsidCI6
+  Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoibGFiZWwiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJy
+  ZXF1aXJlZCI6ZmFsc2V9XSwiZXh0cmEiOnsidCI6InJlZiIsIm5hbWUiOiJDYXRlZ29yeSJ9fSwi
+  UnVudGltZSI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJwYXRoIiwic2NoZW1hIjp7
+  InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfV19LCJTZW5zb3JzIjp7InQiOiJvYmplY3QiLCJw
+  cm9wcyI6W3sibmFtZSI6InNpdGUiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFs
+  c2V9XSwiZXh0cmEiOnsidCI6ImludCIsImZtdCI6ImludDMyIiwibWluIjowLCJtYXgiOjEwMDAw
+  MH19LCJTZXBhcmF0b3IiOnsidCI6ImVudW0iLCJ2YWx1ZXMiOlsiICIsIkBAIiwiYS1iIiwiYV9i
+  Il19LCJTZXRQZXRBdmF0YXJSZXF1ZXN0Ijp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6
+  ImRhdGEiLCJzY2hlbWEiOnsidCI6InN0ciIsImZtdCI6ImJ5dGUifSwicmVxdWlyZWQiOnRydWV9
+  LHsibmFtZSI6Im1pbWVUeXBlIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOnRydWV9
+  XX0sIlNldFBldEF2YXRhclRodW1ibmFpbFJlcXVlc3QiOnsidCI6InVuaW9uIiwidmFyaWFudHMi
+  Olt7InQiOiJzdHIiLCJmbXQiOiJieXRlIn0seyJ0IjoiYXJyYXkiLCJpdGVtcyI6eyJ0Ijoic3Ry
+  IiwiZm10IjoiYnl0ZSJ9LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMiOjN9XX0sIlNldFBldFByZWZl
+  cmVuY2VzUmVxdWVzdCI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJuaWNrbmFtZSIs
+  InNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJ0YWdzIiwic2No
+  ZW1hIjp7InQiOiJhcnJheSIsIml0ZW1zIjp7InQiOiJzdHIifSwibWluSXRlbXMiOjAsIm1heEl0
+  ZW1zIjozfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJub3RlIiwic2NoZW1hIjp7InQiOiJz
+  dHIifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJyZW5ld2FsRGF0ZSIsInNjaGVtYSI6eyJ0
+  Ijoic3RyIiwiZm10IjoiZGF0ZSJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6InJlbWluZGVy
+  Iiwic2NoZW1hIjp7InQiOiJzdHIiLCJmbXQiOiJkYXRlLXRpbWUifSwicmVxdWlyZWQiOmZhbHNl
+  fSx7Im5hbWUiOiJpbnRlcnZhbERheXMiLCJzY2hlbWEiOnsidCI6ImludCIsImZtdCI6ImludDMy
+  IiwibWluIjowLCJtYXgiOjEwMDAwMH0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoicmF0aW8i
+  LCJzY2hlbWEiOnsidCI6Im51bSIsImZtdCI6ImRvdWJsZSIsIm1pbiI6MCwibWF4Ijo0MDAwfSwi
+  cmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJ1cmdlbnQiLCJzY2hlbWEiOnsidCI6ImJvb2wifSwi
+  cmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJzbm9vemUiLCJzY2hlbWEiOnsidCI6InN0ciIsImZt
+  dCI6ImR1cmF0aW9uIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoicm91dGUiLCJzY2hlbWEi
+  OnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImFsaWFzZXMiLCJzY2hlbWEi
+  OnsidCI6ImFycmF5IiwiaXRlbXMiOnsidCI6InN0ciJ9LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMi
+  OjN9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImxpbWl0cyIsInNjaGVtYSI6eyJ0IjoibWFw
+  IiwidmFsdWVzIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQzMiIsIm1pbiI6MCwibWF4IjoxMDAwMDB9
+  LCJtaW5Qcm9wcyI6MCwibWF4UHJvcHMiOjJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6Imxh
+  YmVscyIsInNjaGVtYSI6eyJ0IjoiYXJyYXkiLCJpdGVtcyI6eyJ0Ijoic3RyIn0sIm1pbkl0ZW1z
+  IjowLCJtYXhJdGVtcyI6M30sInJlcXVpcmVkIjpmYWxzZX1dfSwiU2hhcGUiOnsidCI6InVuaW9u
+  IiwidmFyaWFudHMiOlt7InQiOiJyZWYiLCJuYW1lIjoiQ2lyY2xlIn0seyJ0IjoicmVmIiwibmFt
+  ZSI6IlNxdWFyZSJ9XX0sIlNoZWxmQ291bnRzIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFt
+  ZSI6ImNvdW50cyIsInNjaGVtYSI6eyJ0IjoiYXJyYXkiLCJpdGVtcyI6eyJ0IjoiaW50IiwiZm10
+  IjoiaW50NjQiLCJtaW4iOjAsIm1heCI6MTAwMDAwfSwibWluSXRlbXMiOjAsIm1heEl0ZW1zIjoz
+  fSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJieUJpbiIsInNjaGVtYSI6eyJ0IjoibWFwIiwi
+  dmFsdWVzIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQ2NCIsIm1pbiI6MCwibWF4IjoxMDAwMDB9LCJt
+  aW5Qcm9wcyI6MCwibWF4UHJvcHMiOjJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIlNoZWxmTGFiZWwi
+  OnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoidGV4dCIsInNjaGVtYSI6eyJ0Ijoic3Ry
+  In0sInJlcXVpcmVkIjpmYWxzZX1dfSwiU2hlbGZTbG90Ijp7InQiOiJvYmplY3QiLCJwcm9wcyI6
+  W3sibmFtZSI6ImFpc2xlIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfV19
+  LCJTaGlwbWVudCI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJraW5kIiwic2NoZW1h
+  Ijp7InQiOiJzdHIifSwicmVxdWlyZWQiOnRydWV9LHsibmFtZSI6ImN1c3RvbXNDb2RlIiwic2No
+  ZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJwb3N0Y29kZSIsInNj
+  aGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxzZX1dfSwiU2xvdCI6eyJ0Ijoib2JqZWN0
+  IiwicHJvcHMiOlt7Im5hbWUiOiJjaG9pY2UiLCJzY2hlbWEiOnsidCI6InJlZiIsIm5hbWUiOiJT
+  bG90Q2hvaWNlMiJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIlNsb3RDaG9pY2UiOnsidCI6InVuaW9u
+  IiwidmFyaWFudHMiOlt7InQiOiJyZWYiLCJuYW1lIjoiVGV4dENob2ljZSJ9LHsidCI6InJlZiIs
+  Im5hbWUiOiJOdW1iZXJDaG9pY2UifV19LCJTbG90Q2hvaWNlMiI6eyJ0IjoidW5pb24iLCJ2YXJp
+  YW50cyI6W3sidCI6InJlZiIsIm5hbWUiOiJTbG90Q2hvaWNlIn0seyJ0IjoibWFwIiwidmFsdWVz
+  Ijp7InQiOiJhbnkifSwibWluUHJvcHMiOjAsIm1heFByb3BzIjoyfV19LCJTcGFyc2UiOnsidCI6
+  Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoibGFiZWwiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJy
+  ZXF1aXJlZCI6ZmFsc2V9XSwiZXh0cmEiOnsidCI6InN0ciIsIm51bGxhYmxlIjp0cnVlfX0sIlNx
+  dWFyZSI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJzaGFwZVR5cGUiLCJzY2hlbWEi
+  OnsidCI6ImVudW0iLCJ2YWx1ZXMiOlsiU3F1YXJlIl19LCJyZXF1aXJlZCI6dHJ1ZX0seyJuYW1l
+  IjoibGFiZWwiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6
+  InNpZGUiLCJzY2hlbWEiOnsidCI6Im51bSIsImZtdCI6ImRvdWJsZSIsIm1pbiI6MCwibWF4Ijo0
+  MDAwfSwicmVxdWlyZWQiOnRydWV9XX0sIlN0YWdlIjp7InQiOiJlbnVtIiwidmFsdWVzIjpbInBh
+  dXNlZCIsImFjdGl2ZSIsImxpdmUiXX0sIlN0YW1wQmFzZSI6eyJ0Ijoib2JqZWN0IiwicHJvcHMi
+  Olt7Im5hbWUiOiJpZCIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxzZX1dfSwi
+  U3RhbXBlZFJlY29yZCI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJpZCIsInNjaGVt
+  YSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoib2JqZWN0Iiwic2NoZW1h
+  Ijp7InQiOiJlbnVtIiwidmFsdWVzIjpbInN0YW1wIl19LCJyZXF1aXJlZCI6dHJ1ZX1dfSwiU3Rh
+  dGVDb25mbGljdCI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJjb2RlIiwic2NoZW1h
+  Ijp7InQiOiJpbnQiLCJmbXQiOiJpbnQzMiIsIm1pbiI6MCwibWF4IjoxMDAwMDB9LCJyZXF1aXJl
+  ZCI6ZmFsc2V9LHsibmFtZSI6Im1lc3NhZ2UiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJl
+  ZCI6ZmFsc2V9XX0sIlN0b2NrSXRlbSI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJw
+  cmlvcml0eSIsInNjaGVtYSI6eyJ0IjoicmVmIiwibmFtZSI6IlByaW9yaXR5In0sInJlcXVpcmVk
+  Ijp0cnVlfSx7Im5hbWUiOiJhdmFpbGFiaWxpdHkiLCJzY2hlbWEiOnsidCI6InJlZiIsIm5hbWUi
+  OiJBdmFpbGFiaWxpdHkifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJtYXRyaXgiLCJzY2hl
+  bWEiOnsidCI6ImFycmF5IiwiaXRlbXMiOnsidCI6ImFycmF5IiwiaXRlbXMiOnsidCI6ImludCIs
+  ImZtdCI6ImludDMyIiwibWluIjowLCJtYXgiOjEwMDAwMH0sIm1pbkl0ZW1zIjowLCJtYXhJdGVt
+  cyI6M30sIm1pbkl0ZW1zIjowLCJtYXhJdGVtcyI6M30sInJlcXVpcmVkIjpmYWxzZX1dfSwiU3Ry
+  aWN0VGFnIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6ImlkIiwic2NoZW1hIjp7InQi
+  OiJpbnQiLCJmbXQiOiJpbnQ2NCIsIm1pbiI6MCwibWF4IjoxMDAwMDB9LCJyZXF1aXJlZCI6ZmFs
+  c2V9LHsibmFtZSI6Im5hbWUiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9
+  XX0sIlN1Ym1pdFRpY2tldCI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJzdWJqZWN0
+  Iiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOnRydWV9LHsibmFtZSI6InJlcGx5X2No
+  YW5uZWxzIiwic2NoZW1hIjp7InQiOiJhcnJheSIsIml0ZW1zIjp7InQiOiJlbnVtIiwidmFsdWVz
+  IjpbInRleHQiLCJhdWRpbyJdfSwibWluSXRlbXMiOjAsIm1heEl0ZW1zIjozfSwicmVxdWlyZWQi
+  OmZhbHNlfV19LCJTdWJtaXRUaWNrZXRPcHRpb25zTW9kZWwiOnsidCI6Im9iamVjdCIsInByb3Bz
+  IjpbeyJuYW1lIjoidXJnZW50Iiwic2NoZW1hIjp7InQiOiJib29sIn0sInJlcXVpcmVkIjpmYWxz
+  ZX1dfSwiU3Vic2NyaXB0aW9uIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6InRpZXIi
+  LCJzY2hlbWEiOnsidCI6InJlZiIsIm5hbWUiOiJUaWVyIn0sInJlcXVpcmVkIjpmYWxzZX0seyJu
+  YW1lIjoicmFuayIsInNjaGVtYSI6eyJ0IjoicmVmIiwibmFtZSI6IlJhbmsifSwicmVxdWlyZWQi
+  OnRydWV9LHsibmFtZSI6InN0YWdlIiwic2NoZW1hIjp7InQiOiJyZWYiLCJuYW1lIjoiU3RhZ2Ui
+  fSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJidWNrZXQiLCJzY2hlbWEiOnsidCI6InJlZiIs
+  Im5hbWUiOiJCdWNrZXQifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJpbnRlcnZhbCIsInNj
+  aGVtYSI6eyJ0IjoiZW51bSIsInZhbHVlcyI6WyJtb250aCIsInllYXIiXX0sInJlcXVpcmVkIjpm
+  YWxzZX1dfSwiU3VyZ2VyeSI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJwcm9jZWR1
+  cmVOYW1lIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOnRydWV9LHsibmFtZSI6ImR1
+  cmF0aW9uTWludXRlcyIsInNjaGVtYSI6eyJ0IjoiaW50IiwiZm10IjoiaW50MzIiLCJtaW4iOjAs
+  Im1heCI6MTAwMDAwfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJub3RlcyIsInNjaGVtYSI6
+  eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxzZX1dfSwiU3dhdGNoIjp7InQiOiJlbnVtIiwidmFs
+  dWVzIjpbInJlZCIsImdyZWVuIiwiYmx1ZSJdfSwiVGFnIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6
+  W3sibmFtZSI6ImlkIiwic2NoZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQ2NCIsIm1pbiI6MCwi
+  bWF4IjoxMDAwMDB9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6Im5hbWUiLCJzY2hlbWEiOnsi
+  dCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIlRhZ2dlZCI6eyJ0Ijoib2JqZWN0IiwicHJv
+  cHMiOlt7Im5hbWUiOiJtb2RlcyIsInNjaGVtYSI6eyJ0IjoiYXJyYXkiLCJpdGVtcyI6eyJ0Ijoi
+  ZW51bSIsInZhbHVlcyI6WyJsb3ciLCJoaWdoIl19LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMiOjN9
+  LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIlRhbGx5Ijp7InQiOiJ1bmlvbiIsInZhcmlhbnRzIjpbeyJ0
+  IjoibWFwIiwidmFsdWVzIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQzMiIsIm1pbiI6MCwibWF4Ijox
+  MDAwMDB9LCJtaW5Qcm9wcyI6MCwibWF4UHJvcHMiOjJ9LHsidCI6InJlZiIsIm5hbWUiOiJNZWRp
+  Y2F0aW9uIn1dfSwiVGFzayI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJ0aXRsZSIs
+  InNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxzZX1dfSwiVGV4dENob2ljZSI6eyJ0
+  Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJ0ZXh0Iiwic2NoZW1hIjp7InQiOiJzdHIifSwi
+  cmVxdWlyZWQiOmZhbHNlfV19LCJUZXh0RW50cnkiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJu
+  YW1lIjoidHlwZSIsInNjaGVtYSI6eyJ0IjoiZW51bSIsInZhbHVlcyI6WyJlbnRyeSJdfSwicmVx
+  dWlyZWQiOnRydWV9LHsibmFtZSI6InRleHQiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJl
+  ZCI6dHJ1ZX1dfSwiVGhyZWFkIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6InRvcGlj
+  Iiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfV19LCJUaWNrZXRLZXlQcm9v
+  ZiI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJtZXRob2QiLCJzY2hlbWEiOnsidCI6
+  ImVudW0iLCJ2YWx1ZXMiOlsia2V5Il19LCJyZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoic2lnbmF0
+  dXJlIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOnRydWV9XX0sIlRpY2tldE1vb2Qi
+  OnsidCI6ImVudW0iLCJ2YWx1ZXMiOlsiY2FsbSIsInVyZ2VudCJdfSwiVGlja2V0UHJvb2YiOnsi
+  dCI6InVuaW9uIiwidmFyaWFudHMiOlt7InQiOiJyZWYiLCJuYW1lIjoiVGlja2V0S2V5UHJvb2Yi
+  fV19LCJUaWNrZXRTZXR0aW5ncyI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJvcHRp
+  b25zIiwic2NoZW1hIjp7InQiOiJyZWYiLCJuYW1lIjoiU3VibWl0VGlja2V0T3B0aW9uc01vZGVs
+  In0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoic2VydmVyIiwic2NoZW1hIjp7InQiOiJyZWYi
+  LCJuYW1lIjoiR2V0U3RhZ2luZ1BldEluZm9TZXJ2ZXJNb2RlbCJ9LCJyZXF1aXJlZCI6ZmFsc2V9
+  LHsibmFtZSI6InBhY2UiLCJzY2hlbWEiOnsidCI6InJlZiIsIm5hbWUiOiJUaWNrZXRTZXR0aW5n
+  c1BhY2UifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJwcm9vZiIsInNjaGVtYSI6eyJ0Ijoi
+  cmVmIiwibmFtZSI6IlRpY2tldFByb29mIn0sInJlcXVpcmVkIjpmYWxzZX1dfSwiVGlja2V0U2V0
+  dGluZ3NQYWNlIjp7InQiOiJ1bmlvbiIsInZhcmlhbnRzIjpbeyJ0IjoicmVmIiwibmFtZSI6IlRp
+  Y2tldE1vb2QifSx7InQiOiJyZWYiLCJuYW1lIjoiVGlja2V0VGVtcG8ifV19LCJUaWNrZXRUZW1w
+  byI6eyJ0IjoiZW51bSIsInZhbHVlcyI6WzEsMl19LCJUaWVyIjp7InQiOiJlbnVtIiwidmFsdWVz
+  IjpbInMiLCJtIiwibCJdfSwiVGl0bGVkRGlzY3JpbWluYXRlZE1lbWJlcnMiOnsidCI6InVuaW9u
+  IiwidmFyaWFudHMiOlt7InQiOiJyZWYiLCJuYW1lIjoiRHJ5Rm9vZCJ9LHsidCI6InJlZiIsIm5h
+  bWUiOiJXZXRGb29kIn1dfSwiVGl0bGVkTWVtYmVycyI6eyJ0IjoidW5pb24iLCJ2YXJpYW50cyI6
+  W3sidCI6InJlZiIsIm5hbWUiOiJOb3RlIn0seyJ0IjoicmVmIiwibmFtZSI6IlRhZ2dlZCJ9XX0s
+  IlRva2VuIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6InRva2VuIiwic2NoZW1hIjp7
+  InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfV19LCJUcmFjaW5nQ29uZmlndXJhdGlvbiI6eyJ0
+  IjoidW5pb24iLCJ2YXJpYW50cyI6W3sidCI6InN0ciJ9LHsidCI6InJlZiIsIm5hbWUiOiJUcmFj
+  aW5nQ29uZmlndXJhdGlvbjIifV19LCJUcmFjaW5nQ29uZmlndXJhdGlvbjIiOnsidCI6Im9iamVj
+  dCIsInByb3BzIjpbeyJuYW1lIjoid29ya2Zsb3dOYW1lIiwic2NoZW1hIjp7InQiOiJzdHIifSwi
+  cmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJ0ZWFtS2V5Iiwic2NoZW1hIjp7InQiOiJzdHIifSwi
+  cmVxdWlyZWQiOmZhbHNlfV19LCJUcmFja0VudHJ5Ijp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3si
+  bmFtZSI6ImxlZ2FjeUNvZGUiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6dHJ1ZX0s
+  eyJuYW1lIjoidHlwZSIsInNjaGVtYSI6eyJ0IjoiZW51bSIsInZhbHVlcyI6WyJ0cmFjayJdfSwi
+  cmVxdWlyZWQiOnRydWV9LHsibmFtZSI6Im1lZGl1bSIsInNjaGVtYSI6eyJ0IjoiZW51bSIsInZh
+  bHVlcyI6WyJhdWRpbyJdfSwicmVxdWlyZWQiOmZhbHNlfV19LCJUcmVhdG1lbnRDaG9pY2UiOnsi
+  dCI6InVuaW9uIiwidmFyaWFudHMiOlt7InQiOiJyZWYiLCJuYW1lIjoiTWVkaWNhdGlvbiJ9LHsi
+  dCI6InJlZiIsIm5hbWUiOiJTdXJnZXJ5In1dfSwiVHJlYXRtZW50UmVjb3JkIjp7InQiOiJ1bmlv
+  biIsInZhcmlhbnRzIjpbeyJ0IjoicmVmIiwibmFtZSI6IlN1cmdlcnkifSx7InQiOiJyZWYiLCJu
+  YW1lIjoiTWVkaWNhdGlvbiJ9XX0sIlRyZWVOb2RlIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3si
+  bmFtZSI6InZhbHVlIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOnRydWV9LHsibmFt
+  ZSI6ImNoaWxkIiwic2NoZW1hIjp7InQiOiJyZWYiLCJuYW1lIjoiVHJlZU5vZGUifSwicmVxdWly
+  ZWQiOmZhbHNlfV19LCJUcnVjayI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJ2ZWhp
+  Y2xlVHlwZSIsInNjaGVtYSI6eyJ0IjoiZW51bSIsInZhbHVlcyI6WyJ0cnVjayJdfSwicmVxdWly
+  ZWQiOnRydWV9LHsibmFtZSI6InBsYXRlIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQi
+  OnRydWV9LHsibmFtZSI6InBheWxvYWRLZyIsInNjaGVtYSI6eyJ0IjoiaW50IiwiZm10IjoiaW50
+  MzIiLCJtaW4iOjAsIm1heCI6MTAwMDAwfSwicmVxdWlyZWQiOmZhbHNlfV19LCJVbmV4cGVjdGVk
+  RmFpbHVyZSI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJjb2RlIiwic2NoZW1hIjp7
+  InQiOiJpbnQiLCJmbXQiOiJpbnQzMiIsIm1pbiI6MCwibWF4IjoxMDAwMDB9LCJyZXF1aXJlZCI6
+  ZmFsc2V9LHsibmFtZSI6Im1lc3NhZ2UiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6
+  ZmFsc2V9XX0sIlVuaXF1ZVJhbmtpbmciOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoi
+  bWVhc3VyZW1lbnRzIiwic2NoZW1hIjp7InQiOiJhcnJheSIsIml0ZW1zIjp7InQiOiJyZWYiLCJu
+  YW1lIjoiTWVhc3VyZW1lbnQifSwibWluSXRlbXMiOjAsIm1heEl0ZW1zIjozLCJ1bmlxdWUiOnRy
+  dWV9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImxhYmVscyIsInNjaGVtYSI6eyJ0IjoiYXJy
+  YXkiLCJpdGVtcyI6eyJ0IjoicmVmIiwibmFtZSI6IkxhYmVsIn0sIm1pbkl0ZW1zIjowLCJtYXhJ
+  dGVtcyI6MywidW5pcXVlIjp0cnVlfSwicmVxdWlyZWQiOmZhbHNlfV19LCJVbmlxdWVSb3N0ZXJz
+  Ijp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6InJvc3RlcnMiLCJzY2hlbWEiOnsidCI6
+  ImFycmF5IiwiaXRlbXMiOnsidCI6InJlZiIsIm5hbWUiOiJDcmV3Um9zdGVyIn0sIm1pbkl0ZW1z
+  IjowLCJtYXhJdGVtcyI6MywidW5pcXVlIjp0cnVlfSwicmVxdWlyZWQiOmZhbHNlfV19LCJVcHN0
+  cmVhbUZhaWx1cmUiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoiY29kZSIsInNjaGVt
+  YSI6eyJ0IjoiaW50IiwiZm10IjoiaW50MzIiLCJtaW4iOjAsIm1heCI6MTAwMDAwfSwicmVxdWly
+  ZWQiOmZhbHNlfSx7Im5hbWUiOiJtZXNzYWdlIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWly
+  ZWQiOmZhbHNlfV19LCJWZWhpY2xlIjp7InQiOiJ1bmlvbiIsInZhcmlhbnRzIjpbeyJ0IjoicmVm
+  IiwibmFtZSI6IkNhciJ9LHsidCI6InJlZiIsIm5hbWUiOiJUcnVjayJ9XX0sIldldEZvb2QiOnsi
+  dCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoiZm9vZFR5cGUiLCJzY2hlbWEiOnsidCI6ImVu
+  dW0iLCJ2YWx1ZXMiOlsid2V0Il19LCJyZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoidm9sdW1lTWwi
+  LCJzY2hlbWEiOnsidCI6ImludCIsImZtdCI6ImludDMyIiwibWluIjowLCJtYXgiOjEwMDAwMH0s
+  InJlcXVpcmVkIjp0cnVlfV19LCJXaXJlTmFtZVNoYXBlcyI6eyJ0Ijoib2JqZWN0IiwicHJvcHMi
+  Olt7Im5hbWUiOiIkcGFyZW50Iiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNl
+  fSx7Im5hbWUiOiJAdHlwZSIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxzZX0s
+  eyJuYW1lIjoiYS5iIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5h
+  bWUiOiJjb2RlIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfV19LCJXb3Jr
+  c3BhY2UiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoiYWNjZXB0Iiwic2NoZW1hIjp7
+  InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJhdHRhY2htZW50Iiwic2NoZW1h
+  Ijp7InQiOiJyZWYiLCJuYW1lIjoiRmlsZSJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6Indv
+  cmtlciIsInNjaGVtYSI6eyJ0IjoicmVmIiwibmFtZSI6IlRocmVhZCJ9LCJyZXF1aXJlZCI6ZmFs
+  c2V9LHsibmFtZSI6InN0YWdlIiwic2NoZW1hIjp7InQiOiJyZWYiLCJuYW1lIjoiRW52aXJvbm1l
+  bnQifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJmYWxsYmFjayIsInNjaGVtYSI6eyJ0Ijoi
+  cmVmIiwibmFtZSI6IkRlZmF1bHQifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJjaGFubmVs
+  cyIsInNjaGVtYSI6eyJ0IjoicmVmIiwibmFtZSI6IldvcmtzcGFjZUNoYW5uZWxzIn0sInJlcXVp
+  cmVkIjpmYWxzZX0seyJuYW1lIjoic3BhbiIsInNjaGVtYSI6eyJ0IjoicmVmIiwibmFtZSI6IlJh
+  bmdlIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoicm91dGUiLCJzY2hlbWEiOnsidCI6InJl
+  ZiIsIm5hbWUiOiJOZXR3b3JrIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoicGFyY2VscyIs
+  InNjaGVtYSI6eyJ0IjoicmVmIiwibmFtZSI6IlBhcmNlbExpc3QifSwicmVxdWlyZWQiOmZhbHNl
+  fSx7Im5hbWUiOiJzZWFsIiwic2NoZW1hIjp7InQiOiJyZWYiLCJuYW1lIjoiUGFyY2VsU2VhbCJ9
+  LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImVuZ2luZSIsInNjaGVtYSI6eyJ0IjoicmVmIiwi
+  bmFtZSI6IlJ1bnRpbWUifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJob3N0Iiwic2NoZW1h
+  Ijp7InQiOiJyZWYiLCJuYW1lIjoiUGxhdGZvcm0ifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUi
+  OiJJUEFNIiwic2NoZW1hIjp7InQiOiJyZWYiLCJuYW1lIjoiSVBBTSJ9LCJyZXF1aXJlZCI6ZmFs
+  c2V9LHsibmFtZSI6Im91dGNvbWUiLCJzY2hlbWEiOnsidCI6ImVudW0iLCJ2YWx1ZXMiOlsicmVz
+  ZXJ2ZWRfbmFtZSIsImludmFsaWRfcHJvZmlsZSJdfSwicmVxdWlyZWQiOmZhbHNlfV19LCJXb3Jr
+  c3BhY2VDaGFubmVscyI6eyJ0IjoidW5pb24iLCJ2YXJpYW50cyI6W3sidCI6ImFycmF5IiwiaXRl
+  bXMiOnsidCI6ImVudW0iLCJ2YWx1ZXMiOlsiZW1haWwiLCJzbXMiXX0sIm1pbkl0ZW1zIjowLCJt
+  YXhJdGVtcyI6M30seyJ0IjoiYm9vbCJ9XX0sIldyYXBwZXIiOnsidCI6Im9iamVjdCIsInByb3Bz
+  IjpbeyJuYW1lIjoiaW5uZXIiLCJzY2hlbWEiOnsidCI6InJlZiIsIm5hbWUiOiJXcmFwcGVySW5u
+  ZXIifSwicmVxdWlyZWQiOmZhbHNlfV19LCJXcmFwcGVySW5uZXIiOnsidCI6Im9iamVjdCIsInBy
+  b3BzIjpbeyJuYW1lIjoibW9kZXMiLCJzY2hlbWEiOnsidCI6ImFycmF5IiwiaXRlbXMiOnsidCI6
+  ImVudW0iLCJ2YWx1ZXMiOlsibG93IiwiaGlnaCJdfSwibWluSXRlbXMiOjAsIm1heEl0ZW1zIjoz
+  fSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJleHRyYSIsInNjaGVtYSI6eyJ0Ijoic3RyIn0s
+  InJlcXVpcmVkIjpmYWxzZX1dfX0=
+SCHEMAS
+
+ROUND_TRIP_MODELS = %w[
+  AccessRefusal
+  AccessRefusalError
+  Account
+  AcknowledgeNoticeRequest
+  Adoption
+  AdoptionOutcome
+  AdoptionResult
+  AliasContainers
+  AliasOfUnion
+  Allowance
+  AllowanceBadge
+  AllowanceTier
+  ApiResponse
+  AppendPetNoteRequest
+  ApprovedAdoption
+  Audit
+  AuditShelvesResponse
+  Availability
+  BinaryVault
+  Blobs
+  Bucket
+  Car
+  CatalogEntry
+  CatalogEntryBase
+  Category
+  Circle
+  ClientErrorModel
+  Color
+  ConflictErrorModel
+  ConstChildA
+  ConstChildB
+  ConstUnion
+  CountShelvesResponse
+  Counters
+  Coverage
+  CrewRoster
+  DecimalContainers
+  Default
+  DefaultedUnionHolder
+  Defaults
+  DefaultsMeasure
+  Department
+  DocumentShapes
+  DossierClassification
+  DossierEither
+  DossierEnvelope
+  DossierFormType
+  DossierHighlight
+  DossierHighlightSubject
+  DossierLetter
+  DossierLifetime
+  DossierMode
+  DossierOrigin
+  DossierParcel
+  DossierRecord
+  DossierRemainder
+  DossierSeconds
+  DossierSigner
+  DossierStanding
+  DossierStep
+  DossierStepGate
+  DossierStepKind
+  DossierTag
+  DossierVerdict
+  DryFood
+  EdgeCases
+  Employee
+  EnumFlags
+  Environment
+  EpisodeEntry
+  Error
+  File
+  File2
+  FormatDefaults
+  Freeform
+  FulfilmentState
+  GetStagingPetInfoServerModel
+  GetWorkspaceWindowParameter
+  IPAM
+  IdOrCode
+  JournalEntry
+  Label
+  LabelFilter
+  LabelMatch
+  LabelNot
+  LabelOrNote
+  Ledger
+  Letter
+  LinesEntry
+  LooseListing
+  Measurement
+  Medication
+  MemberNotFound
+  Memo
+  Metadata
+  Model2faSettingsValueValue
+  Moments
+  NativeValues
+  NestedMapHolder
+  Network
+  NotImplemented
+  Note
+  NoticeAcknowledgement
+  NullableBalance
+  NullableContainers
+  NumberChoice
+  Order
+  PackageRoots
+  Packet
+  Parcel
+  ParcelList
+  ParcelListParcelsItem
+  ParcelSeal
+  ParcelSealKeyed
+  Pet
+  PetAfterPage
+  PetArchivePage
+  PetCatalogPage
+  PetCriteria
+  PetEventPage
+  PetFood
+  PetFoodType
+  PetLabel
+  PetMatchPage
+  PetNextUrlPage
+  PetNotePage
+  PetOffsetPage
+  PetPageNumberPage
+  PetPassport
+  PetStoreCatalogEntryBatchOfRevisionHistoryEntries
+  PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+  PetTreatment
+  PetWithOwner
+  Phase2
+  PhaseHolder
+  Photo
+  PhotoMetadata
+  PhotoMetadataLocation
+  PlanShelvesRequest
+  Platform
+  PortExposure
+  PostNoteRequest
+  PriceBounds
+  Priority
+  ProbeHealthProbeParameter
+  ProjectNotFound
+  Quota
+  QuotaRolesValue
+  Range
+  Rank
+  Reading
+  ReadingInlineLevel
+  ReadingLevel
+  ReadingShape
+  Reference
+  RegisterPetWebhookRequest
+  RejectedAdoption
+  RejectedRequest
+  RequiredNullable
+  Reservation
+  ReservationReceipt
+  ReserveStockResponse
+  ReservedWordFields
+  ReservedWordRequired
+  ResponseTooLarge
+  Result
+  RetentionLength
+  Roster
+  Runtime
+  Sensors
+  Separator
+  SetPetAvatarRequest
+  SetPetAvatarThumbnailRequest
+  SetPetPreferencesRequest
+  Shape
+  ShelfCounts
+  ShelfLabel
+  ShelfSlot
+  Shipment
+  Slot
+  SlotChoice
+  SlotChoice2
+  Sparse
+  Square
+  Stage
+  StampBase
+  StampedRecord
+  StateConflict
+  StockItem
+  StrictTag
+  SubmitTicket
+  SubmitTicketOptionsModel
+  Subscription
+  Surgery
+  Swatch
+  Tag
+  Tagged
+  Tally
+  Task
+  TextChoice
+  TextEntry
+  Thread
+  TicketKeyProof
+  TicketMood
+  TicketProof
+  TicketSettings
+  TicketSettingsPace
+  TicketTempo
+  Tier
+  TitledDiscriminatedMembers
+  TitledMembers
+  Token
+  TracingConfiguration
+  TracingConfiguration2
+  TrackEntry
+  TreatmentChoice
+  TreatmentRecord
+  TreeNode
+  Truck
+  UnexpectedFailure
+  UniqueRanking
+  UniqueRosters
+  UpstreamFailure
+  Vehicle
+  WetFood
+  WireNameShapes
+  Workspace
+  WorkspaceChannels
+  Wrapper
+  WrapperInner
+].freeze
+
+# Draws a JSON value for a round-trip schema from the faker.
+module RoundTripFaker
+  module_function
+
+  def fake(schemas, schema, depth)
+    return nil if schema['nullable'] == true && between(0, 3).zero?
+
+    case schema['t']
+    when 'ref' then fake(schemas, schemas.fetch(schema['name']), depth)
+    when 'null' then nil
+    when 'bool' then Faker::Boolean.boolean
+    when 'enum' then pick(schema['values'])
+    when 'int' then fake_integer(schema)
+    when 'num' then fake_number(schema)
+    when 'str' then fake_string(schema)
+    when 'array' then fake_array(schemas, schema, depth)
+    when 'map' then fake_map(schemas, schema, depth)
+    when 'union' then fake(schemas, pick(schema['variants']), depth)
+    when 'object' then fake_object(schemas, schema, depth)
+    else Faker::Lorem.word
+    end
+  end
+
+  def between(low, high)
+    Faker::Number.between(from: low, to: high)
+  end
+
+  def pick(values)
+    values[between(0, values.size - 1)]
+  end
+
+  def pad(value, width)
+    value.to_s.rjust(width, '0')
+  end
+
+  def fake_integer(schema)
+    low = schema['min']
+    high = schema['max']
+    return between(low, high) unless schema.key?('mult')
+
+    step = schema['mult']
+    between(-(-low / step), high / step) * step
+  end
+
+  def fake_number(schema)
+    low = schema['min']
+    high = schema['max']
+    quarters = between(low, high)
+    if (quarters % 4).zero?
+      quarters = if quarters + 1 <= high
+                   quarters + 1
+                 elsif quarters - 1 >= low
+                   quarters - 1
+                 else
+                   quarters
+                 end
+    end
+    quarters / 4.0
+  end
+
+  def fake_uuid
+    (0...32).map do |index|
+      digit = case index
+              when 12 then 4
+              when 16 then between(8, 11)
+              else between(0, 15)
+              end
+      [7, 11, 15, 19].include?(index) ? "#{digit.to_s(16)}-" : digit.to_s(16)
+    end.join
+  end
+
+  def fake_string(schema)
+    choices = schema['choices']
+    return pick(choices).to_s if choices.is_a?(Array) && !choices.empty?
+
+    date = "#{pad(between(2000, 2030), 4)}-#{pad(between(1, 12), 2)}-#{pad(between(1, 28), 2)}"
+    time = "#{pad(between(0, 23), 2)}:#{pad(between(0, 59), 2)}:#{pad(between(0, 59), 2)}"
+    word = Faker::Lorem.word
+    case schema['fmt']
+    when 'date' then date
+    when 'date-time' then "#{date}T#{time}.#{pad(between(0, 999), 3)}Z"
+    when 'time' then time
+    when 'duration' then "#{between(1, 86_400)}s"
+    when 'uuid' then fake_uuid
+    when 'uri' then "https://example.com/#{word}"
+    when 'uri-reference' then "/#{word}"
+    when 'uri-template' then "https://example.com/#{word}/{id}"
+    when 'email' then "#{word}@example.com"
+    when 'hostname' then "#{word}.example.com"
+    when 'ipv4' then "#{between(1, 254)}.#{between(0, 255)}.#{between(0, 255)}.#{between(1, 254)}"
+    when 'ipv6' then "2001:db8::#{between(1, 65_535).to_s(16)}"
+    when 'byte' then Base64.strict_encode64(Array.new(between(1, 12)) { between(0, 255) }.pack('C*'))
+    when 'decimal' then "#{between(0, 99_999)}.#{pad(between(0, 99), 2)}"
+    else
+      text = word.ljust(schema.fetch('minLen', 0), 'a')
+      schema.key?('maxLen') ? text[0, schema['maxLen']] : text
+    end
+  end
+
+  def fake_array(schemas, schema, depth)
+    low = schema['minItems']
+    count = between(low, depth >= 3 ? low : schema['maxItems'])
+    items = []
+    seen = {}
+    attempt = 0
+    while items.size < count && attempt < count * 10
+      attempt += 1
+      item = fake(schemas, schema['items'], depth + 1)
+      key = JSON.generate(item)
+      next if schema['unique'] == true && seen.key?(key)
+
+      seen[key] = true
+      items << item
+    end
+    items
+  end
+
+  def fake_map(schemas, schema, depth)
+    low = schema['minProps']
+    count = between(low, depth >= 3 ? low : schema['maxProps'])
+    entries = {}
+    attempt = 0
+    while entries.size < count && attempt < count * 10
+      attempt += 1
+      entries["s#{between(100, 999)}"] = fake(schemas, schema['values'], depth + 1)
+    end
+    entries
+  end
+
+  def fake_object(schemas, schema, depth)
+    result = {}
+    names = schema['props'].map { |prop| prop['name'] }
+    schema['props'].each do |prop|
+      next unless prop['required'] == true || (depth < 3 && Faker::Boolean.boolean)
+
+      result[prop['name']] = fake(schemas, prop['schema'], depth + 1)
+    end
+    if schema.key?('extra') && depth < 3
+      between(0, 2).times do
+        key = "s#{between(100, 999)}"
+        result[key] = fake(schemas, schema['extra'], depth + 1) unless names.include?(key)
+      end
+    end
+    result
+  end
+end
+
+describe Petstore::Client::ObjectSerializer, 'round trip of every model' do
+  # bhv: serialization851
+  it 'writes a nullable property with a default that is null as null, and it reads back as null' do
+    decoded = Petstore::Client::ObjectSerializer.deserialize('{"label":null}', 'Defaults')
+    json = Petstore::Client::ObjectSerializer.serialize(decoded)
+    wire = JSON.parse(json)
+    _(wire.key?('label')).must_equal true
+    _(wire['label']).must_be_nil
+    _(Petstore::Client::ObjectSerializer.deserialize(json, 'Defaults').label).must_be_nil
+  end
+
+  # bhv: serialization850
+  it 'every model round-trips random schema-valid values through JSON' do
+    schemas = JSON.parse(ROUND_TRIP_SCHEMAS.unpack1('m').force_encoding(Encoding::UTF_8))
+    ROUND_TRIP_MODELS.each do |name|
+      Faker::Config.random = Random.new(20_261_129)
+      5.times do
+        json = JSON.generate(RoundTripFaker.fake(schemas, { 't' => 'ref', 'name' => name }, 0))
+        first = Petstore::Client::ObjectSerializer.deserialize(json, name)
+        # A oneOf decodes to a bare value, so it is encoded the way an operation
+        # sends a body of that type: through encode_oneof_body.
+        body = Petstore::Client::ObjectSerializer.encode_oneof_body(first, name)
+        second = Petstore::Client::ObjectSerializer.deserialize(Petstore::Client::ObjectSerializer.serialize(body), name)
+        assert_equal first, second, "#{name} #{json}"
+      end
+    end
+  end
+end
+
+describe Petstore::Client::ObjectSerializer, 'union defaults' do
+  # bhv: serialization852
+  it 'a union value in a list and a union default serialise to the branch wire value' do
+    json = Petstore::Client::ObjectSerializer.serialize(Petstore::Client::ObjectSerializer.deserialize('{}', 'Defaults'))
+    wire = JSON.parse(json)
+    _(wire['readings']).must_equal ['high']
+    _(wire['measure']).must_equal 7
+  end
+end

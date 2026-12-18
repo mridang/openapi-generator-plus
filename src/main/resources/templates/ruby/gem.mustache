@@ -1,0 +1,146 @@
+# frozen_string_literal: true
+
+{{>api_info}}
+
+# Dependencies
+require 'dry-struct'
+require 'dry-types'
+
+# Every file below opens the gem's module in its compact form, which needs
+# each enclosing module to exist already.
+{{{moduleNameNestedOpen}}}{{{moduleNameNestedClose}}}
+
+# Common files
+require '{{modulePath}}/errors/{{apiErrorParentFile}}'
+require '{{modulePath}}/errors/api_exception'
+require '{{modulePath}}/errors/client_exception'
+require '{{modulePath}}/errors/server_exception'
+require '{{modulePath}}/errors/bad_request_exception'
+require '{{modulePath}}/errors/unauthorized_exception'
+require '{{modulePath}}/errors/forbidden_exception'
+require '{{modulePath}}/errors/not_found_exception'
+require '{{modulePath}}/errors/conflict_exception'
+require '{{modulePath}}/errors/payment_required_exception'
+require '{{modulePath}}/errors/method_not_allowed_exception'
+require '{{modulePath}}/errors/request_timeout_exception'
+require '{{modulePath}}/errors/gone_exception'
+require '{{modulePath}}/errors/payload_too_large_exception'
+require '{{modulePath}}/errors/unsupported_media_type_exception'
+require '{{modulePath}}/errors/locked_exception'
+require '{{modulePath}}/errors/not_implemented_exception'
+require '{{modulePath}}/errors/bad_gateway_exception'
+require '{{modulePath}}/errors/service_unavailable_exception'
+require '{{modulePath}}/errors/gateway_timeout_exception'
+require '{{modulePath}}/errors/unprocessable_entity_exception'
+require '{{modulePath}}/errors/too_many_requests_exception'
+require '{{modulePath}}/errors/internal_server_error_exception'
+require '{{modulePath}}/errors/network_exception'
+require '{{modulePath}}/errors/network_timeout_exception'
+require '{{modulePath}}/errors/stream_exception'
+require '{{modulePath}}/errors/cancelled_exception'
+require '{{modulePath}}/errors/response_too_large_exception'
+require '{{modulePath}}/errors/pagination_exception'
+require '{{modulePath}}/errors/serialization_exception'
+require '{{modulePath}}/errors/oauth2_server_exception'
+require '{{modulePath}}/errors/oauth2_token_exception'
+{{#errorSchemas}}
+require '{{modulePath}}/errors/{{classFile}}'
+{{/errorSchemas}}
+require '{{modulePath}}/version'
+require '{{modulePath}}/types'
+require '{{modulePath}}/configuration'
+require '{{modulePath}}/system_clock'
+require '{{modulePath}}/transport_options'
+require '{{modulePath}}/server_variable'
+require '{{modulePath}}/server_configuration'
+require '{{modulePath}}/servers'
+require '{{modulePath}}/header_selector'
+require '{{modulePath}}/object_serializer'
+require '{{modulePath}}/value_serializer'
+require '{{modulePath}}/constraint_validator'
+require '{{modulePath}}/trace_context_util'
+require '{{modulePath}}/call_info'
+require '{{modulePath}}/response_headers'
+require '{{modulePath}}/call_outcome'
+require '{{modulePath}}/call_hook'
+require '{{modulePath}}/api_http_response'
+require '{{modulePath}}/api_result'
+require '{{modulePath}}/api_stream_response'
+require '{{modulePath}}/body_source'
+require '{{modulePath}}/cancellation_token'
+require '{{modulePath}}/byte_stream'
+require '{{modulePath}}/stream_body'
+require '{{modulePath}}/event_stream'
+require '{{modulePath}}/server_sent_event'
+require '{{modulePath}}/stream_options'
+require '{{modulePath}}/json_lines_stream'
+require '{{modulePath}}/sse_stream'
+require '{{modulePath}}/page'
+require '{{modulePath}}/link_header'
+require '{{modulePath}}/paginator'
+require '{{modulePath}}/api_client'
+require '{{modulePath}}/default_api_client'
+require '{{modulePath}}/api/base_api'
+require '{{modulePath}}/auth/authenticator'
+require '{{modulePath}}/auth/base_authenticator'
+require '{{modulePath}}/auth/http_aware_authenticator'
+require '{{modulePath}}/auth/all_of_authenticator'
+require '{{modulePath}}/auth/all_of_http_aware_authenticator'
+{{#rubyBasicBlocks}}
+require '{{modulePath}}/auth/basic_authenticator'
+{{/rubyBasicBlocks}}
+{{#rubyDigestBlocks}}
+require '{{modulePath}}/auth/digest_authenticator'
+{{/rubyDigestBlocks}}
+require '{{modulePath}}/auth/bearer_authenticator'
+{{#rubyApiKeyBlocks}}
+require '{{modulePath}}/auth/api_key_location'
+require '{{modulePath}}/auth/api_key_authenticator'
+{{/rubyApiKeyBlocks}}
+{{#rubyAnyOAuthBlocks}}
+require '{{modulePath}}/auth/oauth/oauth2_token_manager'
+{{/rubyAnyOAuthBlocks}}
+{{#rubyClientCredentialBlocks}}
+require '{{modulePath}}/auth/oauth/client_auth_method'
+require '{{modulePath}}/auth/oauth/oauth2_client_credentials_authenticator'
+{{/rubyClientCredentialBlocks}}
+{{#rubyPasswordBlocks}}
+{{#rubyPasswordOnlyBlocks}}
+require '{{modulePath}}/auth/oauth/client_auth_method'
+{{/rubyPasswordOnlyBlocks}}
+require '{{modulePath}}/auth/oauth/oauth2_password_authenticator'
+{{/rubyPasswordBlocks}}
+{{#rubyAuthorizationCodeBlocks}}
+require '{{modulePath}}/auth/oauth/oauth2_authorization_code_authenticator'
+{{/rubyAuthorizationCodeBlocks}}
+{{#rubyImplicitBlocks}}
+require '{{modulePath}}/auth/oauth/oauth2_implicit_authenticator'
+{{/rubyImplicitBlocks}}
+{{#rubyDeviceAuthBlocks}}
+require '{{modulePath}}/auth/oauth/device_authorization'
+require '{{modulePath}}/auth/oauth/oauth2_device_authorization_authenticator'
+{{/rubyDeviceAuthBlocks}}
+{{#rubyOpenIdBlocks}}
+require '{{modulePath}}/auth/oauth/openid_connect_authenticator'
+{{/rubyOpenIdBlocks}}
+require '{{modulePath}}/{{clientClassFile}}'
+
+# Models: tuples first, because a model's class body names the tuples it holds.
+{{#rubyTupleModelFiles}}
+require '{{modulePath}}/models/{{{.}}}'
+{{/rubyTupleModelFiles}}
+{{#rubyModelFiles}}
+require '{{modulePath}}/models/{{{.}}}'
+{{/rubyModelFiles}}
+
+# APIs
+{{#rubyApiFiles}}
+require '{{modulePath}}/api/{{{.}}}'
+{{/rubyApiFiles}}
+
+{{#rubyOptionRequireBlocks}}
+# Options
+{{#optionsRequires}}
+require '{{.}}'
+{{/optionsRequires}}
+{{/rubyOptionRequireBlocks}}

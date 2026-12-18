@@ -1,0 +1,51 @@
+{{>api_info}}
+defmodule {{moduleName}}.Clock do
+  @moduledoc """
+  The source of time the SDK reads and waits on.
+
+  A clock gives the wall-clock time (token expiry, the `exp` of an id_token, the date of a
+  `Retry-After` header), a monotonic millisecond count (deadlines, the lifetime of a cached token
+  and of OpenID discovery metadata) and a sleep (retry backoff, the reconnect delay of an event
+  stream, device flow polling). Pass a module that implements this behaviour as the `:clock` option
+  of `#{inspect({{moduleName}}.TransportOptions)}`. The default is `#{inspect({{moduleName}}.Clock.System)}`.
+  A test passes a clock it moves forward itself, so nothing waits on the real time.
+  """
+
+  @doc "The wall-clock time, in UTC."
+  @callback now() :: DateTime.t()
+
+  @doc "A monotonic time in milliseconds: only differences between two readings mean anything."
+  @callback monotonic_ms() :: integer()
+
+  @doc "Blocks the caller for `milliseconds` on this clock."
+  @callback sleep(milliseconds :: non_neg_integer()) :: :ok
+
+  @doc false
+  # The clock an API client reads. A client built by the SDK carries its transport options, and
+  # its clock is the `:clock` option; any other client gets the system clock.
+  @spec for_client(term()) :: module()
+  def for_client(%{transport_options: %{clock: clock}}) when is_atom(clock) and not is_nil(clock), do: clock
+  def for_client(%{clock: clock}) when is_atom(clock) and not is_nil(clock), do: clock
+  def for_client(_client), do: __MODULE__.System
+
+  defmodule System do
+    @moduledoc """
+    The system clock: `DateTime.utc_now/0` for the wall-clock time, the Erlang monotonic clock for
+    milliseconds and `Process.sleep/1` for waits.
+    """
+
+    @behaviour {{moduleName}}.Clock
+
+    @impl true
+    def now, do: DateTime.utc_now()
+
+    @impl true
+    def monotonic_ms, do: :erlang.monotonic_time(:millisecond)
+
+    @impl true
+    def sleep(milliseconds) do
+      Process.sleep(milliseconds)
+      :ok
+    end
+  end
+end

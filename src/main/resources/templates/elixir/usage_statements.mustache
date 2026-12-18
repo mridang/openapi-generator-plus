@@ -1,0 +1,19 @@
+host = System.fetch_env!("{{envBaseUrlVariable}}")
+token = System.fetch_env!("{{envTokenVariable}}")
+client = {{moduleName}}.{{clientClassName}}.with_token(host, token)
+{{#ex.examples}}
+{{#ex.exampleCalls}}
+
+try do
+  {:ok, result} =
+    {{moduleName}}.Api.{{classname}}.{{operationId}}(client.{{clientPropertyName}})
+
+  IO.inspect(result)
+after
+  :ok = {{moduleName}}.{{clientClassName}}.close(client)
+end
+{{/ex.exampleCalls}}
+{{/ex.examples}}
+{{#ex.noExamples}}
+:ok = {{moduleName}}.{{clientClassName}}.close(client)
+{{/ex.noExamples}}

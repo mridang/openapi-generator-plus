@@ -1,0 +1,44 @@
+     * {{{vendorExtensions.phpView.summary}}}
+     *
+     * Returns the items as a lazy {@see Paginator}: no request is sent until you first read an item or a
+     * page, and each next page is requested only when you ask for more. Every page is an ordinary call of
+     * {@see {{operationId}}WithHttpInfo()}, with the same options on each page.
+{{#vendorExtensions.phpView.pagedToken}}
+     * The value of the `{{vendorExtensions.op.pagination.requestParam}}` option is where the list starts,
+     * and the page after each one is requested with the `{{vendorExtensions.op.pagination.responseProperty}}`
+     * it returned.
+{{/vendorExtensions.phpView.pagedToken}}
+{{#vendorExtensions.phpView.pagedId}}
+     * The value of the `{{vendorExtensions.op.pagination.requestParam}}` option is where the list starts,
+     * the page after each one is requested with the `{{vendorExtensions.op.pagination.responseProperty}}`
+     * it returned, and the list ends when its `{{vendorExtensions.op.pagination.hasMorePropertyName}}` is false.
+{{/vendorExtensions.phpView.pagedId}}
+{{#vendorExtensions.phpView.pagedOffset}}
+     * The value of the `{{vendorExtensions.op.pagination.requestParam}}` option is the offset of the first
+     * item, and each page after one is requested at the offset past the items it received. The list ends on
+     * an empty page{{#vendorExtensions.phpView.hasMore}} or when its `{{vendorExtensions.op.pagination.hasMorePropertyName}}` is false{{/vendorExtensions.phpView.hasMore}}.
+{{/vendorExtensions.phpView.pagedOffset}}
+{{#vendorExtensions.phpView.pagedPage}}
+     * The value of the `{{vendorExtensions.op.pagination.requestParam}}` option is the page number of the
+     * first request, and each page after one is requested with the next page number. The list ends on an
+     * empty page{{#vendorExtensions.phpView.hasMore}} or when its `{{vendorExtensions.op.pagination.hasMorePropertyName}}` is false{{/vendorExtensions.phpView.hasMore}}.
+{{/vendorExtensions.phpView.pagedPage}}
+{{#vendorExtensions.phpView.pagedLink}}
+     * The page after each one is the `rel="next"` link of its `Link` header, followed only within the
+     * origin of the client.
+{{/vendorExtensions.phpView.pagedLink}}
+{{#vendorExtensions.phpView.pagedBody}}
+     * The page after each one is the URL in its `{{vendorExtensions.op.pagination.nextUrlProperty}}` property,
+     * followed only within the origin of the client.
+{{/vendorExtensions.phpView.pagedBody}}
+     *
+{{#pathParams}}
+     * @param {{{vendorExtensions.phpDocType}}} ${{paramName}}{{#vendorExtensions.phpView.pagedDescriptions}} {{{.}}}{{/vendorExtensions.phpView.pagedDescriptions}}
+{{/pathParams}}
+{{>api/operation_doc_options}}
+     * @return Paginator<{{{vendorExtensions.op.pagination.phpItemType}}}, {{{vendorExtensions.op.pagination.phpCursorType}}}>
+     * @throws \{{invokerPackage}}\Errors\ApiException
+     * @throws \{{invokerPackage}}\Errors\SerializationException when a response body cannot be decoded
+     * @throws \{{invokerPackage}}\Errors\PaginationException when the list cannot be followed
+     * @throws \{{invokerPackage}}\CancelledException when a page request is cancelled
+{{>api/operation_doc_deprecated}}

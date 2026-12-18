@@ -1,0 +1,421 @@
+package io.github.mridang.codegen.generators.dart;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import io.github.mridang.codegen.generators.operation.DecidedArgumentSlot;
+import io.github.mridang.codegen.generators.operation.DecidedOperationView;
+import io.swagger.v3.oas.models.ExternalDocumentation;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+import org.openapitools.codegen.CodegenOperation;
+import org.openapitools.codegen.CodegenParameter;
+import org.openapitools.codegen.CodegenSecurity;
+
+@SuppressWarnings("NullAway")
+class DartOperationViewTest {
+
+  private final CodegenOperation op = new CodegenOperation();
+  private final Map<String, Object> keys = new HashMap<>();
+  private final Map<String, Object> deco = new HashMap<>();
+  private final Map<String, Object> options = new HashMap<>();
+  private final DartOperationView view;
+
+  DartOperationViewTest() {
+    op.operationId = "find";
+    op.vendorExtensions.put("decided", new DecidedOperationView(op, keys::get));
+    op.vendorExtensions.put("op", deco);
+    view = new DartOperationView(op, options);
+  }
+
+  private List<?> call(String method) throws ReflectiveOperationException {
+    return (List<?>) DartOperationView.class.getMethod(method).invoke(view);
+  }
+
+  @Test
+  void aListHasAnItemExactlyWhenItsDecisionIsTrueForEachCase() throws ReflectiveOperationException {
+    new DartOperationViewTest().aListHasAnItemExactlyWhenItsDecisionIsTrue("streamOnly", "streamOnly");
+    new DartOperationViewTest().aListHasAnItemExactlyWhenItsDecisionIsTrue("paged", "hasPagesMethod");
+    new DartOperationViewTest().aListHasAnItemExactlyWhenItsDecisionIsTrue("multipleConsumes", "hasMultipleConsumes");
+    new DartOperationViewTest().aListHasAnItemExactlyWhenItsDecisionIsTrue("parameterOptions", "hasOptionsParam");
+    new DartOperationViewTest().aListHasAnItemExactlyWhenItsDecisionIsTrue("operationExamples", "hasOperationExamples");
+    new DartOperationViewTest().aListHasAnItemExactlyWhenItsDecisionIsTrue("exposedExtensions", "hasExposedExtensions");
+    new DartOperationViewTest().aListHasAnItemExactlyWhenItsDecisionIsTrue("recordSeparated", "streamRecordSeparated");
+    new DartOperationViewTest().aListHasAnItemExactlyWhenItsDecisionIsTrue("errorSchemas", "hasErrorSchemaResponses");
+    new DartOperationViewTest().aListHasAnItemExactlyWhenItsDecisionIsTrue("binary", "streamsBinary");
+    new DartOperationViewTest().aListHasAnItemExactlyWhenItsDecisionIsTrue("mediaRangeConsumes", "hasMediaRangeConsumes");
+  }
+
+  private void aListHasAnItemExactlyWhenItsDecisionIsTrue(String method, String key) throws ReflectiveOperationException {
+    assertThat(call(method)).isEmpty();
+    keys.put(key, true);
+    assertThat(call(method)).hasSize(1);
+  }
+
+  @Test
+  void anOppositeListHasAnItemExactlyWhenItsDecisionIsFalseForEachCase() throws ReflectiveOperationException {
+    new DartOperationViewTest().anOppositeListHasAnItemExactlyWhenItsDecisionIsFalse("ordinary", "streamOnly");
+    new DartOperationViewTest().anOppositeListHasAnItemExactlyWhenItsDecisionIsFalse("singleConsumes", "hasMultipleConsumes");
+    new DartOperationViewTest().anOppositeListHasAnItemExactlyWhenItsDecisionIsFalse("callOptions", "hasOptionsParam");
+    new DartOperationViewTest().anOppositeListHasAnItemExactlyWhenItsDecisionIsFalse("buffered", "streamsBinary");
+    new DartOperationViewTest().anOppositeListHasAnItemExactlyWhenItsDecisionIsFalse("exactConsumes", "hasMediaRangeConsumes");
+  }
+
+  private void anOppositeListHasAnItemExactlyWhenItsDecisionIsFalse(String method, String key) throws ReflectiveOperationException {
+    assertThat(call(method)).hasSize(1);
+    keys.put(key, true);
+    assertThat(call(method)).isEmpty();
+  }
+
+  @Test
+  void aPagingListFollowsThePaginationForEachCase() throws ReflectiveOperationException {
+    new DartOperationViewTest().aPagingListFollowsThePagination("urlPaged", "isUrlPaged");
+    new DartOperationViewTest().aPagingListFollowsThePagination("tokenPaged", "isToken");
+    new DartOperationViewTest().aPagingListFollowsThePagination("idPaged", "isId");
+    new DartOperationViewTest().aPagingListFollowsThePagination("offsetPaged", "isOffset");
+    new DartOperationViewTest().aPagingListFollowsThePagination("numberPaged", "isPage");
+    new DartOperationViewTest().aPagingListFollowsThePagination("linkPaged", "isLink");
+    new DartOperationViewTest().aPagingListFollowsThePagination("bodyPaged", "isBody");
+    new DartOperationViewTest().aPagingListFollowsThePagination("hasMore", "hasHasMore");
+    new DartOperationViewTest().aPagingListFollowsThePagination("itemsAreBody", "itemsFromBody");
+  }
+
+  private void aPagingListFollowsThePagination(String method, String key) throws ReflectiveOperationException {
+    assertThat(call(method)).isEmpty();
+    keys.put("pagination", Map.of(key, true));
+    assertThat(call(method)).hasSize(1);
+  }
+
+  @Test
+  void itemsAreAPropertyUnlessTheyAreTheBody() {
+    assertThat(view.itemsAreProperty()).hasSize(1);
+    keys.put("pagination", Map.of("itemsFromBody", true));
+    assertThat(view.itemsAreProperty()).isEmpty();
+  }
+
+  @Test
+  void aNextUrlTypedAsAUriIsNoted() {
+    assertThat(view.nextUrlIsUri()).isEmpty();
+    deco.put("pagination", Map.of("nextUrlIsUri", true));
+    assertThat(view.nextUrlIsUri()).hasSize(1);
+  }
+
+  @Test
+  void aDeprecatedOperationIsMarked() {
+    assertThat(view.deprecated()).isEmpty();
+    op.isDeprecated = true;
+    assertThat(view.deprecated()).hasSize(1);
+  }
+
+  @Test
+  void theReturnTypeDecidesTheResult() {
+    assertThat(view.resultType()).isEqualTo("void");
+    assertThat(view.returnTypeName()).isEmpty();
+    assertThat(view.returningNothing()).hasSize(1);
+    op.returnType = "Pet";
+    assertThat(view.resultType()).isEqualTo("Pet");
+    assertThat(view.returning()).hasSize(1);
+    assertThat(view.returningNothing()).isEmpty();
+  }
+
+  private void arguments(String... names) {
+    List<Map<String, Object>> args = new ArrayList<>();
+    for (String name : names) {
+      args.add(new HashMap<>(Map.of("paramName", name, "dataType", "FindOptions",
+          "decidedSlot", new DecidedArgumentSlot("options".equals(name) ? "options" : "path"))));
+    }
+    keys.put("signatureArgs", args);
+  }
+
+  @Test
+  void theArgumentsOfACallAreNamedInOrder() {
+    arguments("id", "options");
+    assertThat(view.leadingArgumentNames()).containsExactly("id", "options");
+    assertThat(view.argumentNames()).isEqualTo("id, options");
+    assertThat(view.leadingParameters()).hasSize(2);
+    assertThat(view.leadingPageArguments()).hasSize(2);
+    assertThat(view.optionsArgument()).hasSize(1);
+  }
+
+  @Test
+  void aPageFetchReplacesTheOptionsArgument() {
+    arguments("id", "options");
+    assertThat(view.fetchArguments()).containsExactly(
+        Map.of("separator", "", "pageOptions", List.of(), "plainNames", List.of("id")),
+        Map.of("separator", ", ", "pageOptions", List.of(true), "plainNames", List.of()));
+  }
+
+  @Test
+  void onlyOptionsThatMayBeLeftOutHaveADefault() {
+    arguments("options");
+    assertThat(view.defaultedOptionsTypes()).containsExactly("FindOptions");
+    keys.put("optionsParamRequired", true);
+    assertThat(view.defaultedOptionsTypes()).isEmpty();
+  }
+
+  @Test
+  void anOperationWithoutArgumentsHasNoParameters() {
+    assertThat(view.parameters()).isEmpty();
+    assertThat(view.optionsArgument()).isEmpty();
+  }
+
+  @Test
+  void summaryAndNotesAreDocumentationLines() {
+    assertThat(view.summaryDocs()).isEmpty();
+    op.summary = "Find";
+    op.notes = "Finds a pet";
+    assertThat(view.summaryDocs()).containsExactly("Find");
+    assertThat(view.notesDocs()).containsExactly("Finds a pet");
+  }
+
+  @Test
+  void theScopeNoteIsPrintedWhenThereAreScopes() {
+    deco.put("scopesNote", "read");
+    assertThat(view.scopeNotes()).isEmpty();
+    keys.put("hasScopeSummary", true);
+    assertThat(view.scopeNotes()).containsExactly("read");
+  }
+
+  @Test
+  void responseSummariesMayBeOneOrMany() {
+    assertThat(view.responseSummaryDocs()).isEmpty();
+    keys.put("responseSummaries", "OK");
+    assertThat(view.responseSummaryDocs()).containsExactly("OK");
+    keys.put("responseSummaries", List.of("OK", "Gone"));
+    assertThat(view.responseSummaryDocs()).containsExactly("OK", "Gone");
+  }
+
+  @Test
+  void onlyDescribedParametersAreDocumented() {
+    CodegenParameter described = new CodegenParameter();
+    described.paramName = "id";
+    described.description = "The id";
+    CodegenParameter bare = new CodegenParameter();
+    bare.paramName = "limit";
+    op.allParams = List.of(described, bare);
+    assertThat(view.parameterDocs()).containsExactly(Map.of("paramName", "id", "text", "The id"));
+  }
+
+  @Test
+  void parametersWithoutADecisionHaveNoNamedExamples() {
+    CodegenParameter parameter = new CodegenParameter();
+    parameter.paramName = "id";
+    op.allParams = List.of(parameter);
+    assertThat(view.namedExampleDocs()).isEmpty();
+  }
+
+  public static final class Holder {
+    public final String name = "by field";
+
+    public String value() {
+      return "by method";
+    }
+  }
+
+  @Test
+  void aFieldIsReadFromAMapAFieldOrAnAccessor() {
+    assertThat(DartOperationView.field(Map.of("name", "by key"), "name")).isEqualTo("by key");
+    assertThat(DartOperationView.field(new Holder(), "name")).isEqualTo("by field");
+    assertThat(DartOperationView.field(new Holder(), "value")).isEqualTo("by method");
+    org.assertj.core.api.Assertions.assertThatThrownBy(() -> DartOperationView.field(new Holder(), "absent"))
+        .isInstanceOf(IllegalStateException.class);
+  }
+
+  @Test
+  void presenceIsFalseForNullFalseEmptyListAndEmptyText() {
+    assertThat(DartOperationView.present(null)).isFalse();
+    assertThat(DartOperationView.present(false)).isFalse();
+    assertThat(DartOperationView.present(List.of())).isFalse();
+    assertThat(DartOperationView.present("")).isFalse();
+    assertThat(DartOperationView.present(true)).isTrue();
+    assertThat(DartOperationView.present(List.of(1))).isTrue();
+    assertThat(DartOperationView.present("x")).isTrue();
+  }
+
+  @Test
+  void externalDocumentationIsLinked() {
+    assertThat(view.externalDocs()).isEmpty();
+    op.externalDocs = new ExternalDocumentation().url("https://docs").description("Read");
+    assertThat(view.externalDocs()).containsExactly(Map.of("url", "https://docs", "text", "Read"));
+  }
+
+  @Test
+  void operationExamplesPrintADescriptionOnlyWhenTheyHaveOne() {
+    keys.put("operationExamples", List.of(
+        Map.of("heading", "A", "summary", "One", "hasDescription", true, "description", "First", "value", "1"),
+        Map.of("heading", "B", "summary", "Two", "value", "2")));
+    assertThat(view.operationExampleDocs()).containsExactly(
+        Map.of("heading", "A", "summary", "One", "descriptions", List.of("First"), "value", "1"),
+        Map.of("heading", "B", "summary", "Two", "descriptions", List.of(), "value", "2"));
+  }
+
+  @Test
+  void exposedExtensionsAreDocumented() {
+    keys.put("exposedExtensions", List.of(Map.of("name", "x-owner", "value", "pets")));
+    assertThat(view.exposedExtensionDocs()).containsExactly(Map.of("name", "x-owner", "value", "pets"));
+  }
+
+  @Test
+  void aThrownResponseIsNamedBySchemaOrByStatus() {
+    keys.put("errorResponses", List.of(
+        Map.of("status", "404", "statusClassName", "NotFoundException"),
+        Map.of("status", "409", "hasSchema", true, "schemaClassName", "ClashException", "schemaName", "Clash")));
+    assertThat(view.thrownDocs()).containsExactly(
+        Map.of("status", "404", "className", "NotFoundException", "schemaBodies", List.of()),
+        Map.of("status", "409", "className", "ClashException", "schemaBodies", List.of("Clash")));
+  }
+
+  @Test
+  void theOperationIdOnTheWireIsTheWrittenOneWhenThereIsOne() {
+    assertThat(view.operationIdLiteral()).isEqualTo("find");
+    op.operationIdOriginal = "find-pet";
+    assertThat(view.operationIdLiteral()).isEqualTo("find-pet");
+  }
+
+  @Test
+  void thePathIsEscaped() {
+    op.path = "/pets/$id";
+    assertThat(view.urlTemplateLiteral()).isEqualTo(BetterDartCodegen.escapeDartString("/pets/$id"));
+  }
+
+  @Test
+  void mediaTypesAreSeparated() {
+    op.produces = List.of(Map.of("mediaType", "application/json"), Map.of("mediaType", "text/plain"));
+    op.consumes = List.of(Map.of("mediaType", "application/xml"));
+    assertThat(view.acceptedTypes()).containsExactly(
+        Map.of("mediaType", "application/json", "separator", ", "), Map.of("mediaType", "text/plain", "separator", ""));
+    assertThat(view.declaredTypes()).containsExactly(Map.of("mediaType", "application/xml", "separator", ""));
+    assertThat(DartOperationView.separated(null, "name")).isEmpty();
+  }
+
+  @Test
+  void anOperationWithoutABodyParameterIsNotRaw() {
+    assertThat(view.rawBody()).isEmpty();
+  }
+
+  @Test
+  void theAuthArgumentFollowsTheSecurityOfTheOperation() {
+    assertThat(view.authArgument()).isEqualTo("null");
+    keys.put("securityNone", true);
+    assertThat(view.authArgument()).isEqualTo("noAuth");
+    op.hasAuthMethods = true;
+    assertThat(view.authArgument()).isEqualTo("auth");
+  }
+
+  @Test
+  void theStreamInvokerFollowsTheStreamKind() {
+    assertThat(view.streamInvoker()).isEqualTo("invokeApiForJsonLines");
+    keys.put("streamsSse", true);
+    assertThat(view.streamInvoker()).isEqualTo("invokeApiForSse");
+  }
+
+  @Test
+  void theItemDecoderOfATypedStreamIsOneOfThree() {
+    keys.put("streamTyped", true);
+    assertThat(view.rawItemDecoder()).hasSize(1);
+    deco.put("streamItemIsModel", true);
+    assertThat(view.factoryItemDecoder()).hasSize(1);
+    assertThat(view.rawItemDecoder()).isEmpty();
+    deco.put("streamItemDecode", "decodePet");
+    assertThat(view.ownItemDecoders()).containsExactly("decodePet");
+    assertThat(view.factoryItemDecoder()).isEmpty();
+  }
+
+  @Test
+  void aTerminatorIsPrintedForServerSentEventsThatHaveOne() {
+    keys.put("streamsSse", true);
+    assertThat(view.terminators()).isEmpty();
+    options.put("hasSseTerminator", true);
+    options.put("sseTerminator", "[DONE]");
+    assertThat(view.terminators()).containsExactly("[DONE]");
+  }
+
+  @Test
+  void theResponseIsDecodedByStatusOrByItsOneType() {
+    op.returnType = "Pet";
+    deco.put("returnDeserialize", "decodePet");
+    assertThat(view.returnDeserializers()).containsExactly("decodePet");
+    assertThat(view.decodedByStatus()).isEmpty();
+    keys.put("hasMultiple2xx", true);
+    assertThat(view.returnDeserializers()).isEmpty();
+    assertThat(view.decodedByStatus()).hasSize(1);
+  }
+
+  @Test
+  void successRowsAreARangeOrAStatus() {
+    keys.put("successResponses", List.of(
+        Map.of("isRange", true, "decodeText", "a"), Map.of("statusCode", "201", "decodeText", "b")));
+    assertThat(view.successRows()).containsExactly(
+        Map.of("ranges", List.of(true), "statusCodes", List.of(), "decodeText", "a"),
+        Map.of("ranges", List.of(), "statusCodes", List.of("201"), "decodeText", "b"));
+  }
+
+  @Test
+  void schemesAreRequiredTogetherOrOneByOne() {
+    CodegenSecurity key = new CodegenSecurity();
+    key.name = "key";
+    op.authMethods = List.of(key);
+    assertThat(view.requirementAuth()).isEmpty();
+    assertThat(view.schemeAuth()).containsExactly(
+        Map.of("schemes", List.of(Map.of("name", "key", "separator", ""))));
+    keys.put("hasAllOfGroup", true);
+    deco.put("securityGroups", List.of(
+        Map.of("schemes", List.of(Map.of("name", "a"), Map.of("name", "b"))),
+        Map.of("schemes", List.of(Map.of("name", "c")))));
+    assertThat(view.schemeAuth()).isEmpty();
+    assertThat(view.requirementAuth()).containsExactly(Map.of("groups", List.of(
+        Map.of("schemes", List.of(Map.of("name", "a", "separator", ", "), Map.of("name", "b", "separator", "")),
+            "separator", ", "),
+        Map.of("schemes", List.of(Map.of("name", "c", "separator", "")), "separator", ""))));
+  }
+
+  @Test
+  void securedServerAndCookiePartsFollowTheOperation() {
+    assertThat(view.schemeSecured()).isEmpty();
+    assertThat(view.serverSelection()).isEmpty();
+    assertThat(view.cookies()).isEmpty();
+    op.hasAuthMethods = true;
+    op.servers = List.of(new org.openapitools.codegen.CodegenServer());
+    op.cookieParams = List.of(new CodegenParameter());
+    assertThat(view.schemeSecured()).hasSize(1);
+    assertThat(view.serverSelection()).hasSize(1);
+    assertThat(view.cookies()).hasSize(1);
+  }
+
+  @Test
+  void theRequestBodyIsAFormOneArgumentOrNothing() {
+    assertThat(view.noBody()).hasSize(1);
+    assertThat(view.bodyNames()).isEmpty();
+    op.bodyParam = new CodegenParameter();
+    op.bodyParam.paramName = "pet";
+    assertThat(view.bodyNames()).containsExactly("pet");
+    assertThat(view.noBody()).isEmpty();
+    op.bodyParam = null;
+    op.formParams = List.of(new CodegenParameter());
+    assertThat(view.form()).hasSize(1);
+    assertThat(view.bodyNames()).isEmpty();
+    assertThat(view.binaryFormFields()).isEmpty();
+  }
+
+  @Test
+  void mediaRangePrefixesAreSeparated() {
+    keys.put("mediaRangePrefixes", List.of(Map.of("prefix", "image/"), Map.of("prefix", "audio/")));
+    assertThat(view.mediaRangePrefixes()).containsExactly(
+        Map.of("prefix", "image/", "separator", ", "), Map.of("prefix", "audio/", "separator", ""));
+  }
+
+  @Test
+  void aQueryParameterIsWrittenExactlyOneWayForEachCase() {
+    new DartOperationViewTest().aQueryParameterIsWrittenExactlyOneWay(true, true, true, "requiredNullable");
+    new DartOperationViewTest().aQueryParameterIsWrittenExactlyOneWay(false, true, true, "allowEmpty");
+    new DartOperationViewTest().aQueryParameterIsWrittenExactlyOneWay(false, false, true, "deepObject");
+    new DartOperationViewTest().aQueryParameterIsWrittenExactlyOneWay(false, false, false, "plain");
+  }
+
+  private void aQueryParameterIsWrittenExactlyOneWay(boolean requiredNullable, boolean allowEmpty, boolean deep, String chosen) {
+    Map<String, List<Boolean>> query = DartOperationView.query(requiredNullable, allowEmpty, deep);
+    query.forEach((way, items) -> assertThat(items).as(way).hasSize(way.equals(chosen) ? 1 : 0));
+  }
+}

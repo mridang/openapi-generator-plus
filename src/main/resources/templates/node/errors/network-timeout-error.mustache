@@ -1,0 +1,15 @@
+{{>api_info}}
+
+import { NetworkException } from './network-exception{{importFileExtension}}';
+import type { ApiErrorOptions } from './api-exception{{importFileExtension}}';
+
+/**
+ * Error for a request that timed out. The status code is always `0`; the
+ * underlying error is kept as `cause`.
+ */
+export class NetworkTimeoutException extends NetworkException {
+  constructor(message: string, options?: ApiErrorOptions) {
+    super(message, options);
+    this.name = 'NetworkTimeoutException';
+  }
+}

@@ -1,0 +1,11 @@
+{{#kotlinClient.examples}}
+```kotlin file
+import {{invokerPackage}}.{{clientClassName}}
+{{#arguments}}{{{argument.decidedSlot.slotText.optionsImport}}}{{/arguments}}
+suspend fun {{operation.operationId}}WithOptions(client: {{clientClassName}}) {
+{{#options}}
+    client.{{property}}.{{operation.operationId}}(options = {{{dataType}}}(timeout = 2_000, maxRetries = 0))
+{{/options}}
+}
+```
+{{/kotlinClient.examples}}

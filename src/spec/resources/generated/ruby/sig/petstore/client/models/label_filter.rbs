@@ -1,0 +1,13 @@
+module Petstore::Client::Models
+  module LabelFilter
+    def self.openapi_one_of: () -> Array[Symbol]
+    def self.serialize_oneof: (untyped) -> untyped
+    def self.as_label_match: (untyped) -> LabelMatch?
+    def self.label_match_variant?: (untyped) -> bool
+    def self.from_label_match: (LabelMatch) -> LabelMatch
+    def self.as_label_not: (untyped) -> LabelNot?
+    def self.label_not_variant?: (untyped) -> bool
+    def self.from_label_not: (LabelNot) -> LabelNot
+    def self.build: (untyped) -> untyped
+  end
+end
