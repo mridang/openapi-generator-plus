@@ -317,3 +317,6 @@ csharp | models717 | A C# property that is absent from the input takes the schem
 dart | models710 | A Dart field holds its value or null, and a missing key takes the schema default, so the field has no unset state of its own to observe; the absent key decodes to the default, which serializationobject050 pins
 dart | models713 | Dart has no pointer type and its fields are final, so a copy of a nullable field cannot be changed in place to show that the field keeps its value
 dart | models717 | A Dart field that is absent from the input takes the schema default, so it has no unset state of its own to stay in; the absent key decodes to the default, which serializationobject050 pins
+python | models710 | A Python attribute holds its value or None, and a missing key takes the schema default, so the attribute has no unset state of its own to observe; the absent key decodes to the default, which serializationobject050 pins
+python | models713 | Python has no pointer type and a str is immutable, so a copy of a nullable attribute cannot be changed in place to show that the field keeps its value
+python | models717 | A Python attribute that is absent from the input takes the schema default, so it has no unset state of its own to stay in; the absent key decodes to the default, which serializationobject050 pins
