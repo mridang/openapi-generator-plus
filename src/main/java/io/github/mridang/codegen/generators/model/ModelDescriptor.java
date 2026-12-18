@@ -497,6 +497,8 @@ public final class ModelDescriptor {
     @Nullable
     private final String boxingPattern;
     private final Map<Presence, FieldCell> fieldCells;
+    /** The cells of the fields that have a schema default, by presence; a presence with none takes its field cell. */
+    private final Map<Presence, FieldCell> defaultedFieldCells;
     private final Map<Presence, String> ifNilableContainer;
     private final Map<Literal.Kind, String> literals;
     private final Set<Literal.Kind> decimalPoint;
@@ -795,6 +797,7 @@ public final class ModelDescriptor {
         this.boxing = b.boxing;
         this.boxingPattern = b.boxingPattern;
         this.fieldCells = Collections.unmodifiableMap(new EnumMap<>(b.fieldCells));
+        this.defaultedFieldCells = Collections.unmodifiableMap(new EnumMap<>(b.defaultedFieldCells));
         this.ifNilableContainer = Collections.unmodifiableMap(new EnumMap<>(b.ifNilableContainer));
         this.literals = Collections.unmodifiableMap(new EnumMap<>(b.literals));
         this.decimalPoint = b.decimalPoint.isEmpty() ? Collections.<Literal.Kind>emptySet()
@@ -1956,6 +1959,20 @@ public final class ModelDescriptor {
         return Objects.requireNonNull(fieldCells.get(presence), "no field cell for " + presence);
     }
 
+    /**
+     * The cell of a field, given whether it has a schema default. An optional nullable field with a
+     * default takes the defaulted cell when the language declares one (D286), and every other field takes
+     * the cell of its presence, so a language that declares no defaulted cell is unchanged.
+     *
+     * @param presence the presence of the field
+     * @param defaulted whether the field has a schema default
+     * @return the cell the field is printed with
+     */
+    public FieldCell fieldCell(Presence presence, boolean defaulted) {
+        final FieldCell defaultedCell = defaulted ? defaultedFieldCells.get(presence) : null;
+        return defaultedCell != null ? defaultedCell : fieldCell(presence);
+    }
+
     /** True when the model's summary must end in sentence punctuation for the doc linter. */
     public boolean summaryEndsWithPeriod() {
         return summaryEndsWithPeriod;
@@ -2854,6 +2871,7 @@ public final class ModelDescriptor {
         @Nullable
         private String boxingPattern;
         private final Map<Presence, FieldCell> fieldCells = new EnumMap<>(Presence.class);
+        private final Map<Presence, FieldCell> defaultedFieldCells = new EnumMap<>(Presence.class);
         private final Map<Presence, String> ifNilableContainer = new EnumMap<>(Presence.class);
         private final Map<Literal.Kind, String> literals = new EnumMap<>(Literal.Kind.class);
         private final Set<Literal.Kind> decimalPoint = EnumSet.noneOf(Literal.Kind.class);
@@ -3560,6 +3578,16 @@ public final class ModelDescriptor {
 
         public Builder fieldCell(Presence presence, FieldCell cell) {
             fieldCells.put(presence, cell);
+            return this;
+        }
+
+        /**
+         * Declares the cell of a field of a presence that has a schema default (D286), such as Go's three-state
+         * {@code Nullable[T]} for an optional nullable field. Optional: a language that declares none prints the
+         * presence cell for every field.
+         */
+        public Builder defaultedFieldCell(Presence presence, FieldCell cell) {
+            defaultedFieldCells.put(presence, cell);
             return this;
         }
 
@@ -4367,6 +4395,9 @@ public final class ModelDescriptor {
                     throw new IllegalStateException(language + ": no field cell for " + presence);
                 }
                 requireHole(cell.type(), "field cell " + presence);
+            }
+            for (FieldCell cell : defaultedFieldCells.values()) {
+                requireHole(cell.type(), "defaulted field cell");
             }
             if (!ifNilableContainer.isEmpty()) {
                 for (Presence presence : Presence.values()) {

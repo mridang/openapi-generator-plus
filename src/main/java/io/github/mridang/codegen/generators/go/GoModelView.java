@@ -244,10 +244,15 @@ public final class GoModelView {
         return arguments;
     }
 
-    /** The fields an unset value gives their schema default when the model is written. */
+    /**
+     * The fields an unset value gives their schema default when the model is written. An optional nullable
+     * field with a default is among them: it is a {@code Nullable[T]} whose unset state is the zero value, so
+     * unset writes the default and null writes null (D286). Only a required field is left out, as it is always
+     * written.
+     */
     public List<DecidedModel.Field> seededFields() {
         final List<DecidedModel.Field> seeded = new ArrayList<>(decided.presetFields());
-        seeded.removeIf(field -> field.required() || field.writesNull());
+        seeded.removeIf(DecidedModel.Field::required);
         return seeded;
     }
 

@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.regex.Matcher;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 
@@ -26,6 +28,12 @@ import javax.annotation.Nullable;
 public final class PresenceSyntax {
 
     private static final Pattern PLACEHOLDER = Pattern.compile("%\\{([^}]+)}");
+
+    /** The form key of an optional nullable value that has a default, looked up before the others. */
+    public static final String DEFAULTED_OPTIONAL_NULLABLE = "optionalNullableDefaulted";
+
+    /** The form key of an optional value that is not nullable and has a default, looked up before the others. */
+    public static final String DEFAULTED_OPTIONAL = "optionalDefaulted";
 
     private final Map<String, Map<String, String>> forms = new HashMap<>();
     private final Map<String, String> whenOptionsRequired = new HashMap<>();
@@ -70,23 +78,46 @@ public final class PresenceSyntax {
      */
     public Map<String, String> write(
             boolean required, boolean nullable, boolean optionsOptional, Function<String, Object> values) {
+        return write(required, nullable, false, optionsOptional, values);
+    }
+
+    /**
+     * Every declared form for one value, with a presence that may carry a default.
+     *
+     * <p>An optional nullable value with a default is looked up first under {@code optionalNullableDefaulted},
+     * so a language that holds it in a three-state type (D286) declares that form. A language that declares
+     * no such form gets the same text as before.
+     *
+     * @param required whether the value must be present
+     * @param nullable whether the value may be null
+     * @param defaulted whether the value has a schema default
+     * @param optionsOptional whether the value is read from an Options object that may be left out
+     * @param values the value of a placeholder, null when it has none
+     * @return the text of each form, by form name
+     */
+    public Map<String, String> write(boolean required, boolean nullable, boolean defaulted, boolean optionsOptional,
+            Function<String, Object> values) {
         final Map<String, String> written = new HashMap<>();
         forms.forEach((form, patterns) -> written.put(form,
-                fill(pattern(form, patterns, required, nullable), optionsOptional, values)));
+                fill(pattern(form, patterns, required, nullable, defaulted), optionsOptional, values)));
         return written;
     }
 
-    private static String pattern(String form, Map<String, String> patterns, boolean required, boolean nullable) {
+    private static String pattern(
+            String form, Map<String, String> patterns, boolean required, boolean nullable, boolean defaulted) {
         final String base = required ? "required" : "optional";
-        final List<String> keys =
-                nullable ? List.of(base + "Nullable", "nullable", base, "*") : List.of(base, "*");
-        for (final String key : keys) {
+        final List<String> keys = nullable ? List.of(base + "Nullable", "nullable", base, "*") : List.of(base, "*");
+        final List<String> chain = defaulted && !required
+                ? Stream.concat(Stream.of(nullable ? DEFAULTED_OPTIONAL_NULLABLE : DEFAULTED_OPTIONAL), keys.stream())
+                        .collect(Collectors.toList())
+                : keys;
+        for (final String key : chain) {
             final String pattern = patterns.get(key);
             if (pattern != null) {
                 return pattern;
             }
         }
-        throw new IllegalStateException("The form " + form + " has no pattern for a " + keys.get(0) + " value");
+        throw new IllegalStateException("The form " + form + " has no pattern for a " + chain.get(0) + " value");
     }
 
     private String fill(String pattern, boolean optionsOptional, Function<String, Object> values) {

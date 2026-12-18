@@ -268,6 +268,10 @@ public final class GoModelDescriptor {
                 .fieldCell(Presence.REQUIRED_NULLABLE, new FieldCell("*{0}", "", IfIndirect.SKIP))
                 .fieldCell(Presence.OPTIONAL, new FieldCell("*{0}", "", IfIndirect.SKIP))
                 .fieldCell(Presence.OPTIONAL_NULLABLE, new FieldCell("*{0}", "", IfIndirect.SKIP))
+                // An optional nullable field with a default holds unset, null and a value apart (D286). Its zero
+                // value is unset, so a struct literal takes the default, and the value is held by pointer so a
+                // recursive model stays finite.
+                .defaultedFieldCell(Presence.OPTIONAL_NULLABLE, new FieldCell("Nullable[{0}]", "", IfIndirect.SKIP))
                 // An optional slice or map is a pointer like any optional field, so an absent key and an empty
                 // container stay distinct (the cells above apply to a container too).
                 .literal(Literal.Kind.STRING, "\"{0}\"")
@@ -282,7 +286,7 @@ public final class GoModelDescriptor {
                 .literal(Literal.Kind.FLOAT64, "{0}")
                 .literal(Literal.Kind.DECIMAL, "decimal.RequireFromString(\"{0}\")")
                 .importLine("\"{0}\"")
-                .builtinTypes(java.util.List.of("string", "bool", "int", "int32", "int64", "float32", "float64", "byte", "any", "map", "DateTime", "Set"))
+                .builtinTypes(java.util.List.of("string", "bool", "int", "int32", "int64", "float32", "float64", "byte", "any", "map", "DateTime", "Set", "Nullable"))
                 .layout("pkg/models", "{Name}.go")
                 .apiLayout("pkg")
                 .importFor("decimal", "github.com/shopspring/decimal")
