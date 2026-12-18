@@ -405,6 +405,46 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       decode: { try BaseApi.decodeStreamItem($0, as: Order.self) })
   }
 
+  /// Exports every order as a multipart/mixed body, one order per part
+  ///
+  /// - Parameters:
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`), or nil for the defaults.
+  public func exportOrderPartsStream(
+    options: ExportOrderPartsOptions? = nil, streamOptions: StreamOptions? = nil
+  ) async throws -> JsonLinesStream<Order> {
+
+    let path = "/store/orders/parts"
+
+    let queryParams: OrderedParams<Any?> = [:]
+
+    let headerParams: [String: String] = [:]
+
+    let requestBody: Any? = nil
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["multipart/mixed"],
+      contentType: "application/json",
+      returnType: "JsonLinesStream<Order>",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.exportOrderParts",
+      operationId: "exportOrderParts",
+      urlTemplate: "/store/orders/parts",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
+    )
+
+    return try await invokeAPIForJsonLines(
+      params, streamOptions: streamOptions,
+      decode: { try BaseApi.decodeStreamItem($0, as: Order.self) })
+  }
+
   /// Exports every order as JSON Lines
   ///
   /// - Parameters:

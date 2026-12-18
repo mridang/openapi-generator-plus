@@ -1160,6 +1160,12 @@ ExportOrderLinesOptions::final Map<String, String>? headers
 ExportOrderLinesOptions::final String? rawQuery
 ExportOrderLinesOptions::final int? maxRetries
 ExportOrderLinesOptions::final int? timeout
+ExportOrderPartsOptions::ExportOrderPartsOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+ExportOrderPartsOptions::final CancellationToken? cancellationToken
+ExportOrderPartsOptions::final Map<String, String>? headers
+ExportOrderPartsOptions::final String? rawQuery
+ExportOrderPartsOptions::final int? maxRetries
+ExportOrderPartsOptions::final int? timeout
 ExportOrdersOptions::ExportOrdersOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 ExportOrdersOptions::final CancellationToken? cancellationToken
 ExportOrdersOptions::final Map<String, String>? headers
@@ -1633,7 +1639,7 @@ JournalEntry::bool get isLinesEntry
 JournalEntry::bool get isTextEntry
 JournalEntry::int get hashCode
 JsonLinesStream::Future<void> close()
-JsonLinesStream::JsonLinesStream<T>(ByteStream _source, T Function(String) _decoder, int maxLineBytes, String _method, String _path, [bool recordSeparated = false])
+JsonLinesStream::JsonLinesStream<T>(ByteStream _source, T Function(String) _decoder, int _maxLineBytes, String _method, String _path, [bool recordSeparated = false])
 JsonLinesStream::ResponseHeaders get headers
 JsonLinesStream::StreamSubscription<T> listen(void Function(T)? onData, {Function? onError, void Function()? onDone, bool? cancelOnError})
 JsonLinesStream::String toString()
@@ -3461,6 +3467,7 @@ StoreApi::Future<Defaults> getDefaults(GetDefaultsOptions? options)
 StoreApi::Future<Department> getDepartment(GetDepartmentOptions? options)
 StoreApi::Future<File2> planShelves(PlanShelvesOptions options)
 StoreApi::Future<JsonLinesStream<Order>> exportOrderLinesStream(ExportOrderLinesOptions? options, [StreamOptions? streamOptions])
+StoreApi::Future<JsonLinesStream<Order>> exportOrderPartsStream(ExportOrderPartsOptions? options, [StreamOptions? streamOptions])
 StoreApi::Future<JsonLinesStream<Order>> exportOrdersSequenceStream(ExportOrdersSequenceOptions? options, [StreamOptions? streamOptions])
 StoreApi::Future<JsonLinesStream<Order>> exportOrdersStream(ExportOrdersOptions? options, [StreamOptions? streamOptions])
 StoreApi::Future<List<Decimal>> listNativeAmounts(ListNativeAmountsOptions? options) [uses decimal:Decimal]
@@ -3543,6 +3550,7 @@ StoreApiInterface::Future<Defaults> getDefaults(GetDefaultsOptions? options)
 StoreApiInterface::Future<Department> getDepartment(GetDepartmentOptions? options)
 StoreApiInterface::Future<File2> planShelves(PlanShelvesOptions options)
 StoreApiInterface::Future<JsonLinesStream<Order>> exportOrderLinesStream(ExportOrderLinesOptions? options, [StreamOptions? streamOptions])
+StoreApiInterface::Future<JsonLinesStream<Order>> exportOrderPartsStream(ExportOrderPartsOptions? options, [StreamOptions? streamOptions])
 StoreApiInterface::Future<JsonLinesStream<Order>> exportOrdersSequenceStream(ExportOrdersSequenceOptions? options, [StreamOptions? streamOptions])
 StoreApiInterface::Future<JsonLinesStream<Order>> exportOrdersStream(ExportOrdersOptions? options, [StreamOptions? streamOptions])
 StoreApiInterface::Future<List<Decimal>> listNativeAmounts(ListNativeAmountsOptions? options) [uses decimal:Decimal]
@@ -4364,6 +4372,7 @@ class EnumFlags
 class Environment
 class EpisodeEntry
 class ExportOrderLinesOptions
+class ExportOrderPartsOptions
 class ExportOrdersOptions
 class ExportOrdersSequenceOptions
 class File

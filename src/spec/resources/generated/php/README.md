@@ -190,6 +190,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `createAccount` | `POST /store/account` | none |
 | `deleteOrder` | `DELETE /store/order/{orderId}` | none |
 | `exportOrderLines` | `GET /store/orders/lines` | none |
+| `exportOrderParts` | `GET /store/orders/parts` | none |
 | `exportOrders` | `GET /store/orders/export` | none |
 | `exportOrdersSequence` | `GET /store/orders/sequence` | none |
 | `followOrders` | `GET /store/orders/feed` | none |

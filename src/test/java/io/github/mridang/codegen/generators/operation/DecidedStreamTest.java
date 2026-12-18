@@ -75,6 +75,27 @@ class DecidedStreamTest {
     }
 
     @Test
+    void aMultipartMixedResponseStreamsOnlyWhenItDeclaresAnItemSchema() {
+        CodegenOperation plain = responding("200", schema("Event"), "multipart/mixed");
+        assertEquals(Kind.NONE, decide(plain).kind());
+        CodegenOperation sequential = responding("200", schema("Event"));
+        sequential.responses.get(0).getContent().put("multipart/mixed; boundary=x", sequentialMedia(schema("Event")));
+        DecidedStream stream = decide(sequential);
+        assertEquals(Kind.JSON_LINES, stream.kind());
+        assertEquals("Event", stream.declaredItemType());
+        assertFalse(stream.recordSeparated());
+        assertTrue(stream.events());
+        assertTrue(DecidedStream.excludesPagination(sequential, bodyOf(sequential)));
+        assertFalse(DecidedStream.excludesPagination(plain, bodyOf(plain)));
+    }
+
+    private static CodegenMediaType sequentialMedia(CodegenProperty schema) {
+        CodegenMediaType media = new CodegenMediaType(schema, null, null);
+        media.vendorExtensions = Map.of("x-oas32-sequential", true);
+        return media;
+    }
+
+    @Test
     void aBinarySchemaStreamsWhateverItsMediaType() {
         CodegenProperty binary = schema("File");
         binary.isBinary = true;

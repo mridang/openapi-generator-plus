@@ -95,6 +95,13 @@ public interface IStoreApi
         CancellationToken cancellationToken = default
     );
 
+    /// <summary>The <c>ExportOrderParts</c> operation as a stream of JSON Lines items.</summary>
+    global::System.Threading.Tasks.Task<JsonLinesStream<Order>> ExportOrderPartsStreamAsync(
+        ExportOrderPartsOptions? options = null,
+        StreamOptions? streamOptions = null,
+        CancellationToken cancellationToken = default
+    );
+
     /// <summary>The <c>ExportOrders</c> operation as a stream of JSON Lines items.</summary>
     global::System.Threading.Tasks.Task<JsonLinesStream<Order>> ExportOrdersStreamAsync(
         ExportOrdersOptions? options = null,

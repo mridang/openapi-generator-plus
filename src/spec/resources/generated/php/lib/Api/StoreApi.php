@@ -31,6 +31,7 @@ use PetstoreClient\Api\Options\CountShelvesOptions;
 use PetstoreClient\Api\Options\CreateAccountOptions;
 use PetstoreClient\Api\Options\DeleteOrderOptions;
 use PetstoreClient\Api\Options\ExportOrderLinesOptions;
+use PetstoreClient\Api\Options\ExportOrderPartsOptions;
 use PetstoreClient\Api\Options\ExportOrdersOptions;
 use PetstoreClient\Api\Options\ExportOrdersSequenceOptions;
 use PetstoreClient\Api\Options\FollowOrdersOptions;
@@ -512,6 +513,58 @@ class StoreApi extends BaseApi implements StoreApiInterface
             securityRequirements: [],
             operationId: 'exportOrderLines',
             urlTemplate: '/store/orders/lines',
+            itemType: \PetstoreClient\Models\Order::class,
+            streamOptions: $streamOptions,
+            cancellationToken: $options?->cancellationToken,
+        );
+
+        return $stream;
+    }
+
+    /**
+     * Exports every order as a multipart/mixed body, one order per part
+     * @param ExportOrderPartsOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param StreamOptions|null $streamOptions The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults
+     * @return \Generator<int, \PetstoreClient\Models\Order>
+     * @throws \PetstoreClient\Errors\ApiException
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    public function exportOrderPartsStream(?ExportOrderPartsOptions $options = null, ?StreamOptions $streamOptions = null): \Generator
+    {
+        $path = '/store/orders/parts';
+        $queryParams = [];
+        /* OAS allowReserved: query parameters declared `allowReserved: true`
+         * keep RFC 3986 reserved characters literal on the wire. Their names
+         * are collected here and threaded to the query-string builder, which
+         * swaps in the reserved-preserving encoder for exactly those values.
+         * The set is empty for every other operation, so encoding is
+         * unchanged. */
+        $allowReservedKeys = [];
+        $headerParams = [];
+        $requestBody = null;
+
+        /** @var \Generator<int, \PetstoreClient\Models\Order> $stream */
+        $stream = $this->invokeApiForJsonLines(
+            'GET',
+            $path,
+            $queryParams,
+            $headerParams,
+            $requestBody,
+            ['multipart/mixed'],
+            'application/json',
+            NoAuth::instance(),
+            $allowReservedKeys,
+            timeout: $options?->timeout,
+            headers: $options?->headers,
+            maxRetries: $options?->maxRetries,
+            rawQuery: $options?->rawQuery,
+            securityRequirements: [],
+            operationId: 'exportOrderParts',
+            urlTemplate: '/store/orders/parts',
             itemType: \PetstoreClient\Models\Order::class,
             streamOptions: $streamOptions,
             cancellationToken: $options?->cancellationToken,

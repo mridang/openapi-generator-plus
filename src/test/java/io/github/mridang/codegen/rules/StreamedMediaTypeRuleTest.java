@@ -102,6 +102,31 @@ class StreamedMediaTypeRuleTest {
     }
 
     @Test
+    @DisplayName("a multipart/mixed item schema is the item and marks the media type as sequential")
+    void multipartMixedItemSchemaIsMarkedSequential() {
+        final OpenAPI openAPI = spec("            multipart/mixed:\n"
+                + "              x-oai-itemSchema:\n"
+                + "                $ref: '#/components/schemas/Order'\n");
+
+        assertTrue(warnings(openAPI).isEmpty());
+        final MediaType media = media(openAPI, "multipart/mixed");
+        assertEquals("#/components/schemas/Order", media.getSchema().get$ref());
+        assertEquals(true, nn(media.getExtensions()).get(StreamedMediaTypeRule.SEQUENTIAL_EXTENSION));
+    }
+
+    @Test
+    @DisplayName("a multipart/mixed schema with no item schema is not marked sequential")
+    void multipartMixedWithoutItemSchemaIsNotMarked() {
+        final OpenAPI openAPI = spec("            multipart/mixed:\n"
+                + "              schema: {$ref: '#/components/schemas/Order'}\n");
+
+        assertTrue(warnings(openAPI).isEmpty());
+        assertTrue(media(openAPI, "multipart/mixed").getExtensions() == null
+                || !media(openAPI, "multipart/mixed").getExtensions()
+                        .containsKey(StreamedMediaTypeRule.SEQUENTIAL_EXTENSION));
+    }
+
+    @Test
     @DisplayName("a server-sent event whose data declares a JSON contentSchema carries that schema")
     void sseDataTakesTheContentSchema() {
         final OpenAPI openAPI = spec("            text/event-stream:\n"

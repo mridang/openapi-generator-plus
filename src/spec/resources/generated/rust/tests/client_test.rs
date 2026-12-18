@@ -2843,6 +2843,19 @@ impl StoreApiTrait for FakeStoreApi {
         let failure = self.failure();
         async move { Err(failure) }
     }
+    fn export_order_parts_stream(
+        &self,
+        options: Option<&ExportOrderPartsOptions>,
+
+        stream_options: Option<&StreamOptions>,
+    ) -> impl Future<Output = Result<JsonLinesStream<Order>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "export_order_parts_stream( options={})",
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
     fn export_orders_stream(
         &self,
         options: Option<&ExportOrdersOptions>,
@@ -3991,6 +4004,7 @@ fn every_api_group_has_an_interface_listing_its_operations_and_the_with_http_inf
     assert!(store_listed.contains(&"delete_order".to_string()));
     assert!(store_listed.contains(&"delete_order_with_http_info".to_string()));
     assert!(store_listed.contains(&"export_order_lines_stream".to_string()));
+    assert!(store_listed.contains(&"export_order_parts_stream".to_string()));
     assert!(store_listed.contains(&"export_orders_stream".to_string()));
     assert!(store_listed.contains(&"export_orders_sequence_stream".to_string()));
     assert!(store_listed.contains(&"follow_orders".to_string()));

@@ -685,6 +685,7 @@ test('every API group has an interface listing its operations and the with http 
     expect($storeListed)->toContain('createAccount')->toContain('createAccountWithHttpInfo');
     expect($storeListed)->toContain('deleteOrder')->toContain('deleteOrderWithHttpInfo');
     expect($storeListed)->toContain('exportOrderLinesStream');
+    expect($storeListed)->toContain('exportOrderPartsStream');
     expect($storeListed)->toContain('exportOrdersStream');
     expect($storeListed)->toContain('exportOrdersSequenceStream');
     expect($storeListed)->toContain('followOrders')->toContain('followOrdersWithHttpInfo');

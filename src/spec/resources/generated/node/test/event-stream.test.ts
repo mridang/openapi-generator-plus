@@ -165,6 +165,35 @@ async function records(text: string): Promise<string[]> {
   return items;
 }
 
+function multipartBytes(
+  text: string,
+  contentType = "multipart/mixed; boundary=XYZ",
+): ByteStream {
+  return new ByteStream(
+    200,
+    new ResponseHeaders({ "content-type": contentType }),
+    sourceOf(text),
+  );
+}
+
+async function parts(
+  text: string,
+  contentType = "multipart/mixed; boundary=XYZ",
+): Promise<string[]> {
+  const stream = new JsonLinesStream<string>(
+    multipartBytes(text, contentType),
+    (part) => part,
+    1024,
+    "GET",
+    "/items",
+  );
+  const items: string[] = [];
+  for await (const item of stream) {
+    items.push(item);
+  }
+  return items;
+}
+
 describe("the line splitter and the JSON Lines stream", () => {
   // bhv: streaming002
   test("a JSON Lines stream yields one decoded item per line and skips blank lines", async () => {
@@ -258,6 +287,64 @@ describe("the line splitter and the JSON Lines stream", () => {
 
     expect(failure).toBeInstanceOf(SerializationException);
     expect((failure as SerializationException).message).toContain("Record 1");
+  });
+
+  // bhv: streaming039
+  test("a multipart/mixed stream yields one decoded item per part and ignores the preamble and the epilogue", async () => {
+    const body =
+      "preamble\r\n--XYZ\r\nContent-Type: application/json\r\n\r\na\r\n--XYZ\r\n\r\nb\r\n--XYZ--\r\nepilogue\r\n";
+
+    expect(await parts(body)).toEqual(["a", "b"]);
+  });
+
+  // bhv: streaming040
+  test("a multipart part may span several lines", async () => {
+    expect(await parts('--XYZ\n\n{"a":\n1}\n--XYZ--\n')).toEqual(['{"a":\n1}']);
+  });
+
+  // bhv: streaming041
+  test("an empty multipart part is skipped", async () => {
+    expect(
+      await parts("--XYZ\n\n\n--XYZ\n\na\n--XYZ\n\n  \n--XYZ--\n"),
+    ).toEqual(["a"]);
+  });
+
+  // bhv: streaming042
+  test("a multipart part that does not decode names its part number and ends the stream", async () => {
+    const body = "--XYZ\n\n1\n--XYZ\n\n2\n--XYZ\n\nnope\n--XYZ\n\n4\n--XYZ--\n";
+    const stream = new JsonLinesStream<number>(
+      multipartBytes(body),
+      numberOf,
+      1024,
+      "GET",
+      "/items",
+    );
+
+    expect((await stream.next()).value).toBe(1);
+    expect((await stream.next()).value).toBe(2);
+    const failure = await stream.next().catch((error: unknown) => error);
+
+    expect(failure).toBeInstanceOf(SerializationException);
+    expect((failure as SerializationException).message).toContain("Part 3");
+    expect((await stream.next()).done).toBe(true);
+  });
+
+  // bhv: streaming043
+  test("a multipart body whose last part has no closing delimiter is still decoded", async () => {
+    expect(await parts("--XYZ\n\na\n--XYZ\n\nb\n")).toEqual(["a", "b"]);
+  });
+
+  // bhv: streaming044
+  test("a multipart/mixed response with no boundary is a serialization error", async () => {
+    const failure = await parts(
+      "--XYZ\n\na\n--XYZ--\n",
+      "multipart/mixed",
+    ).catch((error: unknown) => error);
+
+    expect(failure).toBeInstanceOf(SerializationException);
+    expect((failure as SerializationException).message).toContain(
+      "no boundary",
+    );
   });
 
   // bhv: streaming005

@@ -28,6 +28,25 @@ func eventsResponse(text string) *ApiStreamResponse {
 	return NewApiStreamResponse(200, NewResponseHeaders(map[string][]string{"content-type": {"text/event-stream"}}), io.NopCloser(strings.NewReader(text)))
 }
 
+// multipartResponse is a 200 multipart/mixed response over canned bytes, with the given Content-Type.
+func multipartResponse(contentType, text string) *ApiStreamResponse {
+	return NewApiStreamResponse(200, NewResponseHeaders(map[string][]string{"content-type": {contentType}}), io.NopCloser(strings.NewReader(text)))
+}
+
+// partsOf reads the parts of a multipart/mixed body as strings.
+func partsOf(t *testing.T, text string) []string {
+	t.Helper()
+	stream := newJsonLinesStream(multipartResponse("multipart/mixed; boundary=XYZ", text), decodeText, 1024, "GET", "/items")
+	var items []string
+	for item, err := range stream.All() {
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		items = append(items, item)
+	}
+	return items
+}
+
 // noContentResponse is a 204 response.
 func noContentResponse() *ApiStreamResponse {
 	return NewApiStreamResponse(204, NewResponseHeaders(nil), io.NopCloser(strings.NewReader("")))
@@ -250,6 +269,78 @@ func TestEventStream_AJSONSequenceBodyWithNoRecordSeparatorIsASerializationError
 	var serialization *pkgerrors.SerializationException
 	if !errors.As(failure, &serialization) || !strings.Contains(failure.Error(), "record 1") {
 		t.Errorf("expected a *SerializationException naming record 1, got %v", failure)
+	}
+}
+
+// bhv: streaming039
+func TestEventStream_AMultipartMixedStreamYieldsOneDecodedItemPerPartAndIgnoresThePreambleAndTheEpilogue(t *testing.T) {
+	t.Parallel()
+	wantStrings(t, partsOf(t, "preamble\r\n--XYZ\r\nContent-Type: application/json\r\n\r\na\r\n--XYZ\r\n\r\nb\r\n--XYZ--\r\nepilogue\r\n"), "a", "b")
+}
+
+// bhv: streaming040
+func TestEventStream_AMultipartPartMaySpanSeveralLines(t *testing.T) {
+	t.Parallel()
+	wantStrings(t, partsOf(t, "--XYZ\n\n{\"a\":\n1}\n--XYZ--\n"), "{\"a\":\n1}")
+}
+
+// bhv: streaming041
+func TestEventStream_AnEmptyMultipartPartIsSkipped(t *testing.T) {
+	t.Parallel()
+	wantStrings(t, partsOf(t, "--XYZ\n\n\n--XYZ\n\na\n--XYZ--\n"), "a")
+}
+
+// bhv: streaming042
+func TestEventStream_AMultipartPartThatDoesNotDecodeNamesItsPartNumberAndEndsTheStream(t *testing.T) {
+	t.Parallel()
+	decode := func(part string) (int, error) {
+		number, err := strconv.Atoi(part)
+		if err != nil {
+			return 0, newSerializationException("not a number", err)
+		}
+		return number, nil
+	}
+	stream := newJsonLinesStream(multipartResponse("multipart/mixed; boundary=XYZ", "--XYZ\n\n1\n--XYZ\n\n2\n--XYZ\n\nnope\n--XYZ\n\n4\n--XYZ--\n"), decode, 1024, "GET", "/items")
+
+	var items []int
+	var failure error
+	for item, err := range stream.All() {
+		if err != nil {
+			failure = err
+			continue
+		}
+		items = append(items, item)
+	}
+
+	if len(items) != 2 || items[0] != 1 || items[1] != 2 {
+		t.Errorf("expected the items before the bad part, got %v", items)
+	}
+	var serialization *pkgerrors.SerializationException
+	if !errors.As(failure, &serialization) || !strings.Contains(failure.Error(), "Part 3") {
+		t.Errorf("expected a *SerializationException naming part 3, got %v", failure)
+	}
+}
+
+// bhv: streaming043
+func TestEventStream_AMultipartBodyWhoseLastPartHasNoClosingDelimiterIsStillDecoded(t *testing.T) {
+	t.Parallel()
+	wantStrings(t, partsOf(t, "--XYZ\n\na\n--XYZ\n\nb"), "a", "b")
+}
+
+// bhv: streaming044
+func TestEventStream_AMultipartMixedResponseWithNoBoundaryIsASerializationError(t *testing.T) {
+	t.Parallel()
+	stream := newJsonLinesStream(multipartResponse("multipart/mixed", "--XYZ\n\na\n--XYZ--\n"), decodeText, 1024, "GET", "/items")
+
+	var failure error
+	for _, err := range stream.All() {
+		if err != nil {
+			failure = err
+		}
+	}
+	var serialization *pkgerrors.SerializationException
+	if !errors.As(failure, &serialization) || !strings.Contains(failure.Error(), "no boundary") {
+		t.Errorf("expected a *SerializationException naming the missing boundary, got %v", failure)
 	}
 }
 

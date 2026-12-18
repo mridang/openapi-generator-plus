@@ -52,6 +52,7 @@ from .options.count_shelves_options import CountShelvesOptions
 from .options.create_account_options import CreateAccountOptions
 from .options.delete_order_options import DeleteOrderOptions
 from .options.export_order_lines_options import ExportOrderLinesOptions
+from .options.export_order_parts_options import ExportOrderPartsOptions
 from .options.export_orders_options import ExportOrdersOptions
 from .options.export_orders_sequence_options import ExportOrdersSequenceOptions
 from .options.follow_orders_options import FollowOrdersOptions
@@ -197,6 +198,14 @@ class StoreApiProtocol(Protocol):
         stream_options: Optional[StreamOptions] = None,
     ) -> JsonLinesStream[Order]:
         """The ``export_order_lines_stream`` operation: its JSON Lines items as a stream."""
+        ...
+
+    async def export_order_parts_stream(
+        self,
+        options: Optional[ExportOrderPartsOptions] = None,
+        stream_options: Optional[StreamOptions] = None,
+    ) -> JsonLinesStream[Order]:
+        """The ``export_order_parts_stream`` operation: its JSON Lines items as a stream."""
         ...
 
     async def export_orders_stream(
@@ -1078,6 +1087,38 @@ class StoreApi(BaseApi):
             operation_name="export_order_lines",
             operation_id="exportOrderLines",
             url_template="/store/orders/lines",
+            request_options=options,
+            item_type="Order",
+            stream_options=stream_options,
+        )
+
+    async def export_order_parts_stream(
+        self,
+        options: Optional[ExportOrderPartsOptions] = None,
+        stream_options: Optional[StreamOptions] = None,
+    ) -> JsonLinesStream[Order]:
+        """Exports every order as a multipart/mixed body, one order per part
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param stream_options: the stream settings: idle timeout, reconnects, reconnect delay, last event id and the longest line or event
+        :return: JsonLinesStream[Order]
+        :raises ApiException: if the first request fails
+        """
+        path = "/store/orders/parts"
+        query_params: Dict[str, Any] = {}
+        header_params: Dict[str, str] = {}
+        body = None
+        return await self._invoke_api_for_json_lines(
+            "GET",
+            path,
+            query_params,
+            header_params,
+            body,
+            ["multipart/mixed"],
+            "application/json",
+            NO_AUTH,
+            operation_name="export_order_parts",
+            operation_id="exportOrderParts",
+            url_template="/store/orders/parts",
             request_options=options,
             item_type="Order",
             stream_options=stream_options,

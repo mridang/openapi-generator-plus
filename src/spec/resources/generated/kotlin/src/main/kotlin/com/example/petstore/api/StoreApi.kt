@@ -24,6 +24,7 @@ import com.example.petstore.api.options.CountShelvesOptions
 import com.example.petstore.api.options.CreateAccountOptions
 import com.example.petstore.api.options.DeleteOrderOptions
 import com.example.petstore.api.options.ExportOrderLinesOptions
+import com.example.petstore.api.options.ExportOrderPartsOptions
 import com.example.petstore.api.options.ExportOrdersOptions
 import com.example.petstore.api.options.ExportOrdersSequenceOptions
 import com.example.petstore.api.options.FollowOrdersOptions
@@ -427,6 +428,44 @@ class StoreApi :
             callRawQuery = callRawQuery,
             operationId = "exportOrderLines",
             urlTemplate = "/store/orders/lines",
+            decoder = { objectSerializer.deserialize<Order>(it) },
+            streamOptions = streamOptions,
+        )
+    }
+
+    /**
+     * Exports every order as a multipart/mixed body, one order per part
+     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param streamOptions the stream settings, or null for the defaults
+     * @return the open stream; close it when you stop early
+     * @throws ApiException if fails to make API call
+     */
+    override suspend fun exportOrderPartsStream(
+        options: ExportOrderPartsOptions?,
+        streamOptions: StreamOptions?,
+    ): JsonLinesStream<Order> {
+        val callTimeout: Long? = options?.timeout
+        val callHeaders: Map<String, String>? = options?.headers
+        val callMaxRetries: Int? = options?.maxRetries
+        val callRawQuery: String? = options?.rawQuery
+        var path = "/store/orders/parts"
+        val queryParams = mutableMapOf<String, Any?>()
+        val headerParams = mutableMapOf<String, String>()
+        return invokeApiForJsonLines<Order>(
+            "GET",
+            path,
+            queryParams,
+            headerParams,
+            null,
+            arrayOf("multipart/mixed"),
+            "application/json",
+            NoAuth,
+            callTimeout = callTimeout,
+            callHeaders = callHeaders,
+            callMaxRetries = callMaxRetries,
+            callRawQuery = callRawQuery,
+            operationId = "exportOrderParts",
+            urlTemplate = "/store/orders/parts",
             decoder = { objectSerializer.deserialize<Order>(it) },
             streamOptions = streamOptions,
         )

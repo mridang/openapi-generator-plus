@@ -19,7 +19,8 @@ module Petstore::Client
   # It is an +Enumerable+: walk it with {#each} (or +lazy+, +first+, +take+) and
   # close it when you stop early. {#close} is idempotent and aborts the
   # connection instead of draining it. Closing the client cancels the streams
-  # still open. {#inspect} and {#to_s} show the status code and the lines read,
+  # still open. {#inspect} and {#to_s} show the status code and the lines,
+  # records or parts read,
   # never the content.
   #
   # With +record_separated+ the same class reads a JSON text sequence (RFC 7464):
@@ -28,11 +29,28 @@ module Petstore::Client
   # record that does not decode names its 1-based record number and ends the
   # stream, a final record without a newline is decoded, and a body with no RS
   # byte at all is a serialization error that names record 1.
+  #
+  # Otherwise, when the response Content-Type is +multipart/mixed+ (a sequential
+  # multipart body, one item per part), the class reads parts (RFC 2046): a line
+  # equal to +--BOUNDARY+ opens a part and ends the one before it,
+  # +--BOUNDARY--+ closes the body and anything after it is ignored, and lines
+  # before the first delimiter are ignored. The part headers, up to the first
+  # blank line, are not interpreted; the rest of the part, joined with a line
+  # feed, is decoded like a JSON Lines line. A part with a blank body is
+  # skipped, a part that does not decode names its 1-based part number and ends
+  # the stream, a last part without the closing delimiter is still decoded, and
+  # a Content-Type with no boundary is a serialization error.
   class JsonLinesStream
     include Enumerable
 
     # The record separator of RFC 7464.
     RECORD_SEPARATOR = "\u001e"
+
+    # A +multipart/mixed+ media type, parameters ignored.
+    MULTIPART_MIXED = %r{\A\s*multipart/mixed\s*(?:;|\z)}i
+
+    # The boundary parameter of a Content-Type, quoted or bare.
+    BOUNDARY_PARAMETER = /;\s*boundary\s*=\s*(?:"([^"]*)"|([^;\s]*))/i
 
     # @param source [ByteStream] the open body; this stream closes it
     # @param decoder [#call, nil] decodes one line, or one record, into an item, or nil to hand each line over as a string
@@ -51,6 +69,16 @@ module Petstore::Client
       @record = nil
       @record_number = 0
       @saw_separator = false
+      @max_line_bytes = max_line_bytes
+      content_type = source.headers.get('content-type').to_s
+      @multipart = !record_separated && content_type.match?(MULTIPART_MIXED)
+      boundary = @multipart ? content_type.match(BOUNDARY_PARAMETER) : nil
+      @boundary = (boundary && (boundary[1] || boundary[2])) || ''
+      @part = nil
+      @part_number = 0
+      @part_size = 0
+      @in_part_headers = false
+      @multipart_ended = false
       @done = false
     end
 
@@ -88,11 +116,17 @@ module Petstore::Client
       @source.close
     end
 
-    # Describes the stream by its status code and the lines read.
+    # Describes the stream by its status code and the lines, records or parts read.
     #
     # @return [String]
     def inspect
-      read = @record_separated ? @record_number : @line_number
+      read = if @record_separated
+               @record_number
+             elsif @multipart
+               @part_number
+             else
+               @line_number
+             end
       "#<#{self.class.name} status_code=#{status_code} lines_read=#{read}>"
     end
     alias to_s inspect
@@ -103,6 +137,7 @@ module Petstore::Client
     def read_item
       return nil if @done
       return read_record if @record_separated
+      return read_part if @multipart
 
       loop do
         line = @lines.read_line
@@ -117,7 +152,13 @@ module Petstore::Client
       end
     rescue EventStream::TooLongError => e
       close
-      unit = @record_separated ? "Record #{@record_number + 1} of the JSON sequence" : "Line #{@line_number + 1} of the JSON Lines"
+      unit = if @record_separated
+               "Record #{@record_number + 1} of the JSON sequence"
+             elsif @multipart
+               "Part #{@part.nil? ? @part_number + 1 : @part_number} of the multipart"
+             else
+               "Line #{@line_number + 1} of the JSON Lines"
+             end
       raise failure("#{unit} response is too long: #{e.message}", e)
     rescue IOError
       close
@@ -162,13 +203,69 @@ module Petstore::Client
       end
     end
 
-    # Decodes one finished record into a one-element array; nil for a record with no content.
-    def decode_record(text, number)
+    # The next part with a body in a one-element array, or nil at the end. A line
+    # equal to the delimiter opens a part and ends the one before it; the lines up
+    # to the first blank line after it are part headers and are dropped.
+    def read_part
+      raise failure('The multipart response has no boundary in its Content-Type', nil) if @boundary.empty?
+
+      if @multipart_ended
+        close
+        return nil
+      end
+
+      delimiter = "--#{@boundary}"
+      loop do
+        line = @lines.read_line
+        if line.nil?
+          last = @part
+          @part = nil
+          item = last && decode_record(last.join("\n"), @part_number, "Part #{@part_number} of the multipart")
+          close
+          return item
+        end
+        marker = line.sub(/[ \t]+\z/, '')
+        if [delimiter, "#{delimiter}--"].include?(marker)
+          previous = @part
+          previous_number = @part_number
+          if marker == delimiter
+            @part = []
+            @part_number += 1
+            @part_size = 0
+            @in_part_headers = true
+          else
+            @part = nil
+            @multipart_ended = true
+          end
+          item = previous && decode_record(previous.join("\n"), previous_number, "Part #{previous_number} of the multipart")
+          return item if item
+
+          if @multipart_ended
+            close
+            return nil
+          end
+          next
+        end
+        next if @part.nil?
+
+        if @in_part_headers
+          @in_part_headers = false if line.strip.empty?
+          next
+        end
+        @part_size += line.bytesize + 1
+        raise EventStream::TooLongError, "A part is longer than #{@max_line_bytes} bytes" if @part_size > @max_line_bytes
+
+        @part << line
+      end
+    end
+
+    # Decodes one finished record, or part when +unit+ names it, into a one-element array; nil for no content.
+    def decode_record(text, number, unit = nil)
       return nil if text.strip.empty?
 
       [@decoder ? @decoder.call(text) : text]
     rescue Errors::SerializationException => e
-      raise failure("Record #{number} of the JSON sequence response does not decode: #{e.message}", e)
+      raise failure("#{unit || "Record #{number} of the JSON sequence"} response does not decode: #{e.message}", e)
     end
 
     def missing_separator

@@ -22,6 +22,7 @@ import com.example.petstore.api.options.CountShelvesOptions;
 import com.example.petstore.api.options.CreateAccountOptions;
 import com.example.petstore.api.options.DeleteOrderOptions;
 import com.example.petstore.api.options.ExportOrderLinesOptions;
+import com.example.petstore.api.options.ExportOrderPartsOptions;
 import com.example.petstore.api.options.ExportOrdersOptions;
 import com.example.petstore.api.options.ExportOrdersSequenceOptions;
 import com.example.petstore.api.options.FollowOrdersOptions;
@@ -104,6 +105,9 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
       new TypeReference<Account>() {}.getType();
 
   private static final java.lang.reflect.Type exportOrderLinesItemType =
+      new TypeReference<Order>() {}.getType();
+
+  private static final java.lang.reflect.Type exportOrderPartsItemType =
       new TypeReference<Order>() {}.getType();
 
   private static final java.lang.reflect.Type exportOrdersItemType =
@@ -770,6 +774,48 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         "/store/orders/lines",
         callRawQuery,
         exportOrderLinesItemType,
+        streamOptions,
+        false);
+  }
+
+  /**
+   * Exports every order as a multipart/mixed body, one order per part
+   *
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param streamOptions the stream settings, or {@code null} for the defaults
+   * @return the open stream; close it when you stop early
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public JsonLinesStream<Order> exportOrderPartsStream(
+      @Nullable ExportOrderPartsOptions options, @Nullable StreamOptions streamOptions) {
+    String path = "/store/orders/parts";
+    Map<String, Object> queryParams = new LinkedHashMap<>();
+    Map<String, String> headerParams = new HashMap<>();
+    Integer callTimeout = options != null ? options.timeout() : null;
+    Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
+    if (callHeaders != null) {
+      headerParams.putAll(callHeaders);
+    }
+    return invokeApiForJsonLines(
+        "exportOrderParts",
+        "GET",
+        path,
+        queryParams,
+        headerParams,
+        null,
+        new String[] {"multipart/mixed"},
+        "application/json",
+        NO_AUTH,
+        callTimeout,
+        callMaxRetries,
+        null,
+        "exportOrderParts",
+        "/store/orders/parts",
+        callRawQuery,
+        exportOrderPartsItemType,
         streamOptions,
         false);
   }

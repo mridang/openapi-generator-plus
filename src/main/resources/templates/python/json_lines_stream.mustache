@@ -1,5 +1,6 @@
 {{>api_info}}
 
+import re
 from types import TracebackType
 from typing import Any, Callable, Generic, Optional, Type, TypeVar
 
@@ -12,6 +13,23 @@ T = TypeVar('T')
 
 # Returned by _decode_record for a record with no content, which is skipped.
 _NO_RECORD = object()
+
+_MEDIA_TYPE = re.compile(r'^\s*([^;\s]*)')
+_BOUNDARY = re.compile(r';\s*boundary\s*=\s*(?:"([^"]*)"|([^;\s]*))', re.IGNORECASE)
+
+
+def _boundary_of(content_type: Optional[str]) -> Optional[str]:
+    """The boundary of a ``multipart/mixed`` Content-Type, ``''`` when it has none, and ``None`` when
+    the media type is anything else."""
+    if content_type is None:
+        return None
+    media = _MEDIA_TYPE.match(content_type)
+    if media is None or media.group(1).lower() != 'multipart/mixed':
+        return None
+    found = _BOUNDARY.search(content_type)
+    if found is None:
+        return ''
+    return found.group(1) if found.group(1) is not None else found.group(2)
 
 
 class JsonLinesStream(Generic[T]):
@@ -30,7 +48,16 @@ class JsonLinesStream(Generic[T]):
     and ends the stream, a final record without a newline is decoded, and a body with no RS byte at
     all is a serialization error that names record 1.
 
-    ``repr`` shows the status code and the lines read, never the data.
+    Otherwise, when the response Content-Type is ``multipart/mixed`` (a sequential multipart body,
+    one item per part), the class reads parts (RFC 2046): a line equal to ``--BOUNDARY`` opens a part
+    and ends the one before it, ``--BOUNDARY--`` closes the body and anything after it is ignored, and
+    lines before the first delimiter are ignored. The part headers, up to the first blank line, are
+    not interpreted; the rest of the part, joined with a line feed, is decoded like a JSON Lines line.
+    A part with a blank body is skipped, a part that does not decode names its 1-based part number and
+    ends the stream, a last part without the closing delimiter is still decoded, and a Content-Type
+    with no boundary is a serialization error.
+
+    ``repr`` shows the status code and the lines, records or parts read, never the data.
     """
 
     def __init__(
@@ -63,6 +90,15 @@ class JsonLinesStream(Generic[T]):
         self._record: Optional[str] = None
         self._record_number = 0
         self._saw_separator = False
+        self._max_line_bytes = max_line_bytes
+        boundary = None if record_separated else _boundary_of(source.headers.get('content-type'))
+        self._multipart = boundary is not None
+        self._boundary = boundary or ''
+        self._part_lines: Optional[list[str]] = None
+        self._part_number = 0
+        self._part_size = 0
+        self._in_part_headers = False
+        self._multipart_ended = False
         self._done = False
 
     @property
@@ -84,6 +120,14 @@ class JsonLinesStream(Generic[T]):
         try:
             if self._record_separated:
                 return await self._next_record()
+            if self._multipart:
+                if not self._boundary:
+                    raise SerializationException(
+                        'The multipart response has no boundary in its Content-Type'
+                    )._with_response(
+                        self._source.status_code, self._source.headers, None, self._method, self._path
+                    )
+                return await self._next_part()
             while True:
                 try:
                     line = await self._lines.read_line()
@@ -107,11 +151,13 @@ class JsonLinesStream(Generic[T]):
                     ) from failure
         except TooLongError as too_long:
             self.close()
-            unit = (
-                f'Record {self._record_number + 1} of the JSON sequence'
-                if self._record_separated
-                else f'Line {self._line_number + 1} of the JSON Lines'
-            )
+            if self._record_separated:
+                unit = f'Record {self._record_number + 1} of the JSON sequence'
+            elif self._multipart:
+                open_part = self._part_number if self._part_lines is not None else self._part_number + 1
+                unit = f'Part {open_part} of the multipart'
+            else:
+                unit = f'Line {self._line_number + 1} of the JSON Lines'
             raise SerializationException(
                 f'{unit} response is too long: {too_long}',
                 too_long,
@@ -159,15 +205,72 @@ class JsonLinesStream(Generic[T]):
                 raise self._missing_separator()
             self._record = self._record + '\n' + line
 
-    def _decode_record(self, text: str, number: int) -> Any:
-        """Decodes one finished record; ``_NO_RECORD`` for a record with no content."""
+    async def _next_part(self) -> T:
+        """Reads parts until one with a body is decoded; ``--BOUNDARY`` opens a part and ends the one
+        before it, ``--BOUNDARY--`` ends the body. The lines up to the first blank line after a
+        delimiter are part headers and are dropped; the others are the body."""
+        if self._multipart_ended:
+            self.close()
+            raise StopAsyncIteration
+        delimiter = '--' + self._boundary
+        while True:
+            try:
+                line = await self._lines.read_line()
+            except ValueError:
+                # The caller closed the stream while it was reading.
+                line = None
+            if line is None:
+                last, last_number = self._part_lines, self._part_number
+                self._part_lines = None
+                self.close()
+                if last is not None:
+                    item = self._decode_record(
+                        '\n'.join(last), last_number, f'Part {last_number} of the multipart'
+                    )
+                    if item is not _NO_RECORD:
+                        return item  # type: ignore[return-value]
+                raise StopAsyncIteration
+            marker = line.rstrip(' \t')
+            if marker == delimiter or marker == delimiter + '--':
+                previous, previous_number = self._part_lines, self._part_number
+                if marker == delimiter:
+                    self._part_lines = []
+                    self._part_number += 1
+                    self._part_size = 0
+                    self._in_part_headers = True
+                else:
+                    self._part_lines = None
+                    self._multipart_ended = True
+                if previous is not None:
+                    item = self._decode_record(
+                        '\n'.join(previous), previous_number, f'Part {previous_number} of the multipart'
+                    )
+                    if item is not _NO_RECORD:
+                        return item  # type: ignore[return-value]
+                if self._multipart_ended:
+                    self.close()
+                    raise StopAsyncIteration
+                continue
+            if self._part_lines is None:
+                continue
+            if self._in_part_headers:
+                if not line.strip():
+                    self._in_part_headers = False
+                continue
+            self._part_size += len(line.encode('utf-8')) + 1
+            if self._part_size > self._max_line_bytes:
+                raise TooLongError(f'A part is longer than {self._max_line_bytes} bytes')
+            self._part_lines.append(line)
+
+    def _decode_record(self, text: str, number: int, unit: Optional[str] = None) -> Any:
+        """Decodes one finished record, or part when ``unit`` names it; ``_NO_RECORD`` for no content."""
         if not text.strip():
             return _NO_RECORD
         try:
             return self._decoder(text)
         except SerializationException as failure:
             raise SerializationException(
-                f'Record {number} of the JSON sequence response does not decode: {failure.message}',
+                f'{unit or f"Record {number} of the JSON sequence"} response does not decode: {failure.message}',
                 failure,
             )._with_response(
                 self._source.status_code, self._source.headers, None, self._method, self._path
@@ -195,6 +298,11 @@ class JsonLinesStream(Generic[T]):
         self.close()
 
     def __repr__(self) -> str:
-        """Shows the status code and the lines read so far."""
-        read = self._record_number if self._record_separated else self._line_number
+        """Shows the status code and the lines, records or parts read so far."""
+        if self._record_separated:
+            read = self._record_number
+        elif self._multipart:
+            read = self._part_number
+        else:
+            read = self._line_number
         return f'JsonLinesStream(status_code={self._source.status_code}, lines_read={read})'

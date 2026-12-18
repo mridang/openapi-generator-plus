@@ -32,6 +32,8 @@ public protocol StoreApiProtocol: Sendable {
     -> ApiResult<Void>
   func exportOrderLinesStream(options: ExportOrderLinesOptions?, streamOptions: StreamOptions?)
     async throws -> JsonLinesStream<Order>
+  func exportOrderPartsStream(options: ExportOrderPartsOptions?, streamOptions: StreamOptions?)
+    async throws -> JsonLinesStream<Order>
   func exportOrdersStream(options: ExportOrdersOptions?, streamOptions: StreamOptions?) async throws
     -> JsonLinesStream<Order>
   func exportOrdersSequenceStream(
@@ -206,6 +208,11 @@ extension StoreApiProtocol {
   /// The `exportOrderLinesStream` operation with every optional parameter left out.
   public func exportOrderLinesStream() async throws -> JsonLinesStream<Order> {
     try await self.exportOrderLinesStream(options: nil, streamOptions: nil)
+  }
+
+  /// The `exportOrderPartsStream` operation with every optional parameter left out.
+  public func exportOrderPartsStream() async throws -> JsonLinesStream<Order> {
+    try await self.exportOrderPartsStream(options: nil, streamOptions: nil)
   }
 
   /// The `exportOrdersStream` operation with every optional parameter left out.

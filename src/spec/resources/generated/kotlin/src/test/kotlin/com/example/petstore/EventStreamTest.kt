@@ -44,7 +44,8 @@ private class EventBytesBody(
 private fun bytes(
     text: String,
     chunk: Int = Int.MAX_VALUE,
-): ByteStream = ByteStream(200, ResponseHeaders.of(mapOf("content-type" to listOf("text/event-stream"))), EventBytesBody(text.toByteArray(Charsets.UTF_8), chunk))
+    contentType: String = "text/event-stream",
+): ByteStream = ByteStream(200, ResponseHeaders.of(mapOf("content-type" to listOf(contentType))), EventBytesBody(text.toByteArray(Charsets.UTF_8), chunk))
 
 private fun noContent(): ByteStream = ByteStream(204, ResponseHeaders.of(emptyMap()), EventBytesBody(ByteArray(0), 1))
 
@@ -103,6 +104,14 @@ class EventStreamTest {
     private fun records(text: String): List<String> =
         runBlocking {
             JsonLinesStream(bytes(text), { it }, 1024, "GET", "/items", recordSeparated = true).use { it.items().toList() }
+        }
+
+    private fun parts(
+        text: String,
+        contentType: String,
+    ): List<String> =
+        runBlocking {
+            JsonLinesStream(bytes(text, contentType = contentType), { it }, 1024, "GET", "/items").use { it.items().toList() }
         }
 
     @Test
@@ -191,6 +200,69 @@ class EventStreamTest {
     fun ajsonSequenceStreamBodyWithNoRecordSeparatorIsASerializationErrorNamingRecordOne() {
         val failure = assertThrows(SerializationException::class.java) { records("{\"a\":1}\n") }
         assertTrue(failure.message!!.contains("Record 1"), failure.message)
+    }
+
+    @Test
+    @Tag("streaming039")
+    @DisplayName("a multipart/mixed stream yields one decoded item per part and ignores the preamble and the epilogue")
+    fun amultipartStreamYieldsOneDecodedItemPerPartAndIgnoresThePreambleAndTheEpilogue() {
+        assertEquals(
+            listOf("a", "b"),
+            parts(
+                "preamble\r\n--XYZ\r\nContent-Type: application/json\r\n\r\na\r\n--XYZ\r\n\r\nb\r\n--XYZ--\r\nepilogue\r\n",
+                "multipart/mixed; boundary=XYZ",
+            ),
+        )
+    }
+
+    @Test
+    @Tag("streaming040")
+    @DisplayName("a multipart part may span several lines")
+    fun amultipartStreamPartMaySpanSeveralLines() {
+        assertEquals(listOf("{\"a\":\n1}"), parts("--XYZ\n\n{\"a\":\n1}\n--XYZ--\n", "multipart/mixed; boundary=\"XYZ\""))
+    }
+
+    @Test
+    @Tag("streaming041")
+    @DisplayName("an empty multipart part is skipped")
+    fun amultipartStreamEmptyPartIsSkipped() {
+        assertEquals(listOf("a"), parts("--XYZ\n\n\n--XYZ\n\na\n--XYZ--\n", "multipart/mixed; boundary=XYZ"))
+    }
+
+    @Test
+    @Tag("streaming042")
+    @DisplayName("a multipart part that does not decode names its part number and ends the stream")
+    fun amultipartStreamPartThatDoesNotDecodeNamesItsPartNumberAndEndsTheStream() {
+        val stream =
+            JsonLinesStream(
+                bytes("--XYZ\n\n1\n--XYZ\n\n2\n--XYZ\n\nnope\n--XYZ\n\n4\n--XYZ--\n", contentType = "multipart/mixed; boundary=XYZ"),
+                { part -> part.toIntOrNull() ?: throw SerializationException("not a number") },
+                1024,
+                "GET",
+                "/items",
+            )
+        runBlocking {
+            assertEquals(1, stream.next())
+            assertEquals(2, stream.next())
+            val failure = assertThrows(SerializationException::class.java) { runBlocking { stream.next() } }
+            assertTrue(failure.message!!.contains("Part 3"), failure.message)
+            assertNull(stream.next(), "the stream ended at the bad part")
+        }
+    }
+
+    @Test
+    @Tag("streaming043")
+    @DisplayName("a multipart body whose last part has no closing delimiter is still decoded")
+    fun amultipartStreamLastPartWithoutClosingDelimiterIsStillDecoded() {
+        assertEquals(listOf("a", "b"), parts("--XYZ\n\na\n--XYZ\n\nb", "multipart/mixed; boundary=XYZ"))
+    }
+
+    @Test
+    @Tag("streaming044")
+    @DisplayName("a multipart/mixed response with no boundary is a serialization error")
+    fun amultipartStreamResponseWithNoBoundaryIsASerializationError() {
+        val failure = assertThrows(SerializationException::class.java) { parts("--XYZ\n\na\n--XYZ--\n", "multipart/mixed") }
+        assertTrue(failure.message!!.contains("no boundary"), failure.message)
     }
 
     @Test

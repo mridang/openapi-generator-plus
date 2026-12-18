@@ -274,6 +274,7 @@ PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.
 PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.ApiResult<object?>> SubmitTicket_0WithHttpInfoAsync(PetstoreClient.Api.Options.SubmitTicket0Options? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.ApiResult<object?>> TraceMemoWithHttpInfoAsync(string memoId, PetstoreClient.Api.Options.TraceMemoOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.JsonLinesStream<PetstoreClient.Models.Order>> ExportOrderLinesStreamAsync(PetstoreClient.Api.Options.ExportOrderLinesOptions? options = null, PetstoreClient.StreamOptions? streamOptions = null, System.Threading.CancellationToken cancellationToken = default)
+PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.JsonLinesStream<PetstoreClient.Models.Order>> ExportOrderPartsStreamAsync(PetstoreClient.Api.Options.ExportOrderPartsOptions? options = null, PetstoreClient.StreamOptions? streamOptions = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.JsonLinesStream<PetstoreClient.Models.Order>> ExportOrdersSequenceStreamAsync(PetstoreClient.Api.Options.ExportOrdersSequenceOptions? options = null, PetstoreClient.StreamOptions? streamOptions = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.JsonLinesStream<PetstoreClient.Models.Order>> ExportOrdersStreamAsync(PetstoreClient.Api.Options.ExportOrdersOptions? options = null, PetstoreClient.StreamOptions? streamOptions = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.Models.Account> CreateAccountAsync(PetstoreClient.Models.Account account, PetstoreClient.Api.Options.CreateAccountOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
@@ -418,6 +419,11 @@ PetstoreClient.Api.Options.ExportOrderLinesOptions: public System.Collections.Ge
 PetstoreClient.Api.Options.ExportOrderLinesOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.ExportOrderLinesOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.ExportOrderLinesOptions: public string? RawQuery { get; init; }
+PetstoreClient.Api.Options.ExportOrderPartsOptions: public .ctor()
+PetstoreClient.Api.Options.ExportOrderPartsOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.ExportOrderPartsOptions: public int? MaxRetries { get; init; }
+PetstoreClient.Api.Options.ExportOrderPartsOptions: public int? Timeout { get; init; }
+PetstoreClient.Api.Options.ExportOrderPartsOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.ExportOrdersOptions: public .ctor()
 PetstoreClient.Api.Options.ExportOrdersOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.ExportOrdersOptions: public int? MaxRetries { get; init; }
@@ -1152,6 +1158,7 @@ PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.A
 PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.ApiResult<object?>> SubmitTicket_0WithHttpInfoAsync(PetstoreClient.Api.Options.SubmitTicket0Options? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.ApiResult<object?>> TraceMemoWithHttpInfoAsync(string memoId, PetstoreClient.Api.Options.TraceMemoOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.JsonLinesStream<PetstoreClient.Models.Order>> ExportOrderLinesStreamAsync(PetstoreClient.Api.Options.ExportOrderLinesOptions? options = null, PetstoreClient.StreamOptions? streamOptions = null, System.Threading.CancellationToken cancellationToken = default)
+PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.JsonLinesStream<PetstoreClient.Models.Order>> ExportOrderPartsStreamAsync(PetstoreClient.Api.Options.ExportOrderPartsOptions? options = null, PetstoreClient.StreamOptions? streamOptions = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.JsonLinesStream<PetstoreClient.Models.Order>> ExportOrdersSequenceStreamAsync(PetstoreClient.Api.Options.ExportOrdersSequenceOptions? options = null, PetstoreClient.StreamOptions? streamOptions = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.JsonLinesStream<PetstoreClient.Models.Order>> ExportOrdersStreamAsync(PetstoreClient.Api.Options.ExportOrdersOptions? options = null, PetstoreClient.StreamOptions? streamOptions = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.Models.Account> CreateAccountAsync(PetstoreClient.Models.Account account, PetstoreClient.Api.Options.CreateAccountOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
@@ -4920,6 +4927,7 @@ public sealed class PetstoreClient.Api.Options.DeleteOrderOptions
 public sealed class PetstoreClient.Api.Options.DeletePetOptions
 public sealed class PetstoreClient.Api.Options.DownloadPetDocumentOptions
 public sealed class PetstoreClient.Api.Options.ExportOrderLinesOptions
+public sealed class PetstoreClient.Api.Options.ExportOrderPartsOptions
 public sealed class PetstoreClient.Api.Options.ExportOrdersOptions
 public sealed class PetstoreClient.Api.Options.ExportOrdersSequenceOptions
 public sealed class PetstoreClient.Api.Options.FindPetsBornOnOptions

@@ -41,17 +41,34 @@ import (
 // 1-based record number and ends the stream, a final record without a line end
 // is accepted, and a body with no RS byte at all is an error naming record 1.
 //
-// String shows the status code and the number of lines read, never the headers,
-// the URL or the data.
+// A sequential multipart/mixed response (one item per part) is read by the same
+// stream in part mode: the boundary parameter of the response Content-Type
+// delimits the parts, the preamble and the epilogue are ignored, the headers of a
+// part are skipped and its body, which may span lines, is decoded like a line. A
+// part with a blank body is skipped, a part that does not decode names its
+// 1-based part number and ends the stream, a final part without the closing
+// delimiter is accepted, and a Content-Type with no boundary is an error.
+//
+// String shows the status code and the number of lines, records or parts read,
+// never the headers, the URL or the data.
 type JsonLinesStream[T any] struct {
 	source          *ApiStreamResponse
 	lines           *lineReader
 	decode          func(string) (T, error)
 	method          string
 	path            string
+	maxBytes        int
 	recordSeparated bool
+	modeChosen      bool
+	multipart       bool
+	boundary        string
 	lineNumber      atomic.Int64
 	recordNumber    atomic.Int64
+	partNumber      atomic.Int64
+	partOpen        bool
+	partInHeaders   bool
+	partBody        string
+	partLines       int
 	record          string
 	hasRecord       bool
 	sawSeparator    bool
@@ -64,11 +81,12 @@ const jsonSeqRecordSeparator = "\x1e"
 
 func newJsonLinesStream[T any](source *ApiStreamResponse, decode func(string) (T, error), maxLineBytes int, method, path string) *JsonLinesStream[T] {
 	return &JsonLinesStream[T]{
-		source: source,
-		lines:  newLineReader(source.Body, maxLineBytes),
-		decode: decode,
-		method: method,
-		path:   path,
+		source:   source,
+		lines:    newLineReader(source.Body, maxLineBytes),
+		decode:   decode,
+		maxBytes: maxLineBytes,
+		method:   method,
+		path:     path,
 	}
 }
 
@@ -103,8 +121,18 @@ func (s *JsonLinesStream[T]) next() (item T, ok bool, err error) {
 	if s.done || s.closed.Load() {
 		return zero, false, nil
 	}
+	if !s.modeChosen {
+		s.chooseMode()
+	}
 	if s.recordSeparated {
 		return s.nextRecord()
+	}
+	if s.multipart {
+		if s.boundary == "" {
+			s.done = true
+			return zero, false, s.serializationFailure("The multipart response has no boundary in its Content-Type", nil)
+		}
+		return s.nextPart()
 	}
 	for {
 		line, more, readErr := s.lines.readLine()
@@ -133,6 +161,112 @@ func (s *JsonLinesStream[T]) next() (item T, ok bool, err error) {
 		}
 		return decoded, true, nil
 	}
+}
+
+// chooseMode picks part mode for a multipart/mixed response that is not read in record
+// mode, and takes its boundary from the Content-Type, quoted or bare.
+func (s *JsonLinesStream[T]) chooseMode() {
+	s.modeChosen = true
+	if s.recordSeparated {
+		return
+	}
+	segments := strings.Split(s.source.Headers.Get("content-type"), ";")
+	if !strings.EqualFold(strings.TrimSpace(segments[0]), "multipart/mixed") {
+		return
+	}
+	s.multipart = true
+	for _, segment := range segments[1:] {
+		name, value, found := strings.Cut(segment, "=")
+		if found && strings.EqualFold(strings.TrimSpace(name), "boundary") {
+			s.boundary = strings.Trim(strings.TrimSpace(value), "\"")
+			return
+		}
+	}
+}
+
+// nextPart reads parts. A line equal to the delimiter opens a part and ends the one
+// before it, which is decoded (a part with a blank body is skipped); the closing
+// delimiter ends the body. The lines of a part up to the first blank line are its
+// headers and are ignored, the rest is its body, joined with LF.
+func (s *JsonLinesStream[T]) nextPart() (item T, ok bool, err error) {
+	var zero T
+	for {
+		line, more, readErr := s.lines.readLine()
+		if readErr != nil {
+			s.done = true
+			if tooLong, isLong := isTooLong(readErr); isLong {
+				return zero, false, s.partTooLong(tooLong.message, tooLong)
+			}
+			if errors.Is(readErr, io.ErrClosedPipe) {
+				return zero, false, nil
+			}
+			return zero, false, readErr
+		}
+		if !more {
+			s.done = true
+			return s.finishPart()
+		}
+		delimiter := strings.TrimRight(line, " \t")
+		if delimiter == "--"+s.boundary+"--" {
+			s.done = true
+			return s.finishPart()
+		}
+		if delimiter == "--"+s.boundary {
+			decoded, found, decodeErr := s.finishPart()
+			s.partNumber.Add(1)
+			s.partOpen, s.partInHeaders = true, true
+			if decodeErr != nil {
+				return zero, false, decodeErr
+			}
+			if found {
+				return decoded, true, nil
+			}
+			continue
+		}
+		if !s.partOpen {
+			continue
+		}
+		if s.partInHeaders {
+			if line == "" {
+				s.partInHeaders = false
+			}
+			continue
+		}
+		if s.partLines > 0 {
+			s.partBody += "\n"
+		}
+		s.partBody += line
+		s.partLines++
+		if len(s.partBody) > s.maxBytes {
+			s.done = true
+			return zero, false, s.partTooLong(fmt.Sprintf("the part is longer than %d bytes", s.maxBytes), nil)
+		}
+	}
+}
+
+// finishPart decodes the open part, if any, and closes it; found is false when there
+// is no open part or its body is blank.
+func (s *JsonLinesStream[T]) finishPart() (decoded T, found bool, err error) {
+	var zero T
+	body, wasOpen := s.partBody, s.partOpen
+	s.partOpen, s.partInHeaders, s.partBody, s.partLines = false, false, "", 0
+	if !wasOpen || strings.TrimSpace(body) == "" {
+		return zero, false, nil
+	}
+	value, decodeErr := s.decode(body)
+	if decodeErr != nil {
+		s.done = true
+		return zero, false, s.serializationFailure(fmt.Sprintf("Part %d of the multipart response does not decode: %s", s.partNumber.Load(), decodeErr.Error()), decodeErr)
+	}
+	return value, true, nil
+}
+
+func (s *JsonLinesStream[T]) partTooLong(message string, cause error) error {
+	number := s.partNumber.Load()
+	if !s.partOpen {
+		number++
+	}
+	return s.serializationFailure(fmt.Sprintf("Part %d of the multipart response is too long: %s", number, message), cause)
 }
 
 // nextRecord reads records. A line that starts with RS opens a record and ends the
@@ -237,6 +371,9 @@ func (s *JsonLinesStream[T]) String() string {
 	read := s.lineNumber.Load()
 	if s.recordSeparated {
 		read = s.recordNumber.Load()
+	}
+	if s.multipart {
+		read = s.partNumber.Load()
 	}
 	return fmt.Sprintf("JsonLinesStream{statusCode=%d, linesRead=%d}", s.source.StatusCode, read)
 }

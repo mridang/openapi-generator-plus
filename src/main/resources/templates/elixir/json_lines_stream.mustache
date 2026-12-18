@@ -23,6 +23,16 @@ defmodule {{moduleName}}.JsonLinesStream do
   without a line end is decoded, and a body with no RS byte at all is a serialization error that
   names record 1.
 
+  Otherwise, when the response `Content-Type` is `multipart/mixed`, the same module reads a
+  sequential multipart body (RFC 2046) with one item per part: a line equal to the delimiter
+  `--boundary` opens a part and ends the one before it, the closing delimiter `--boundary--` ends
+  the body, and the lines before the first delimiter and after the closing one are ignored. The
+  part headers up to the first blank line are ignored, the rest of the part is decoded like a JSON
+  Lines line, a part with no content is skipped, and a final part without the closing delimiter is
+  still decoded. A part that does not decode names its 1-based part number and ends the stream, as
+  does a part longer than `:max_event_bytes`, and a `multipart/mixed` response with no boundary is
+  a serialization error.
+
   `inspect/1` shows the status code and the items delivered, never the data.
   """
 
@@ -94,6 +104,11 @@ defmodule {{moduleName}}.JsonLinesStream do
   end
 
   defp start(stream) do
+    boundary =
+      if stream.record_separated,
+        do: nil,
+        else: multipart_boundary({{moduleName}}.ResponseHeaders.get(stream.headers, "content-type"))
+
     %{
       cont: &Enumerable.reduce(ByteStream.chunks(stream.source), &1, fn chunk, _acc -> {:suspend, chunk} end),
       lines: EventStream.new_lines(stream.max_bytes),
@@ -103,9 +118,47 @@ defmodule {{moduleName}}.JsonLinesStream do
       record_separated: stream.record_separated,
       record: nil,
       record_no: 0,
-      saw_rs: false
+      saw_rs: false,
+      max: stream.max_bytes,
+      boundary: boundary,
+      part: nil,
+      part_no: 0,
+      closed: false
     }
+    |> reject_missing_boundary()
   end
+
+  # A multipart response with no boundary can not be read: the first read raises.
+  defp reject_missing_boundary(%{boundary: ""} = state) do
+    error = %SerializationException{message: "The multipart response has no boundary in its Content-Type"}
+    %{state | queue: [{1, {:error, error}}], eof: true, closed: true}
+  end
+
+  defp reject_missing_boundary(state), do: state
+
+  # The boundary of a `multipart/mixed` content type ("" when it has none), or nil for any other type.
+  defp multipart_boundary(nil), do: nil
+
+  defp multipart_boundary(content_type) do
+    [type | parameters] = String.split(content_type, ";")
+
+    if String.downcase(String.trim(type)) == "multipart/mixed" do
+      Enum.find_value(parameters, "", &boundary_parameter/1)
+    end
+  end
+
+  defp boundary_parameter(parameter) do
+    case String.split(parameter, "=", parts: 2) do
+      [name, value] -> if String.downcase(String.trim(name)) == "boundary", do: strip_quotes(String.trim(value))
+      _other -> nil
+    end
+  end
+
+  defp strip_quotes(<<?", rest::binary>> = value) when byte_size(value) >= 2 do
+    if String.ends_with?(rest, "\""), do: binary_part(rest, 0, byte_size(rest) - 1), else: value
+  end
+
+  defp strip_quotes(value), do: value
 
   defp next(%{queue: [{_number, {:error, exception}} | _rest]}, _stream), do: raise(exception)
 
@@ -116,8 +169,7 @@ defmodule {{moduleName}}.JsonLinesStream do
       next(state, stream)
     else
       :atomics.add(stream.counters, 1, 1)
-      unit = if stream.record_separated, do: "Record", else: "Line"
-      {[decode(line, number, stream.decoder, unit)], state}
+      {[decode(line, number, stream.decoder, unit(state))], state}
     end
   end
 
@@ -132,11 +184,14 @@ defmodule {{moduleName}}.JsonLinesStream do
       _finished ->
         last = EventStream.rest(state.lines)
         state = enqueue(%{state | eof: true}, if(last, do: [last], else: []))
-        next(if(stream.record_separated, do: close_records(state), else: state), stream)
+        next(finish(state), stream)
     end
   end
 
   defp enqueue(%{record_separated: true} = state, lines), do: Enum.reduce(lines, state, &fold_record/2)
+
+  defp enqueue(%{boundary: boundary} = state, lines) when is_binary(boundary),
+    do: Enum.reduce(lines, state, &fold_part/2)
 
   defp enqueue(state, lines) do
     {numbered, line_no} = Enum.map_reduce(lines, state.line_no, fn line, count -> {{count + 1, line}, count + 1} end)
@@ -164,6 +219,66 @@ defmodule {{moduleName}}.JsonLinesStream do
   defp close_record(%{record: {number, text}} = state),
     do: %{state | record: nil, queue: state.queue ++ [{number, text}]}
 
+  defp finish(%{record_separated: true} = state), do: close_records(state)
+  defp finish(%{boundary: boundary} = state) when is_binary(boundary), do: close_part(state)
+  defp finish(state), do: state
+
+  # A delimiter line opens a part and ends the one before it, the closing delimiter ends the body,
+  # and the lines around the parts are ignored. Each finished part is queued as {number, text}.
+  defp fold_part(_line, %{closed: true} = state), do: state
+
+  defp fold_part({:error, exception}, state) do
+    number = max(state.part_no, 1)
+    error = %{exception | message: "Part #{number} of the multipart response is too long: #{exception.message}"}
+    %{state | part: nil, closed: true, eof: true, queue: state.queue ++ [{number, {:error, error}}]}
+  end
+
+  defp fold_part(line, %{boundary: boundary} = state) do
+    delimiter = "--" <> boundary
+
+    case String.replace(line, ~r/[ \t]+\z/, "") do
+      ^delimiter -> state |> close_part() |> open_part()
+      trimmed when trimmed == delimiter <> "--" -> %{close_part(state) | closed: true, eof: true}
+      _text -> add_part_line(line, state)
+    end
+  end
+
+  defp open_part(state) do
+    number = state.part_no + 1
+    %{state | part: {number, :headers, [], 0}, part_no: number}
+  end
+
+  defp add_part_line(_line, %{part: nil} = state), do: state
+
+  defp add_part_line(line, %{part: {number, :headers, lines, bytes}} = state) do
+    phase = if String.trim(line) == "", do: :body, else: :headers
+    %{state | part: {number, phase, lines, bytes}}
+  end
+
+  defp add_part_line(line, %{part: {number, :body, lines, bytes}} = state) do
+    bytes = bytes + byte_size(line) + 1
+
+    if bytes > state.max do
+      error = %SerializationException{
+        message: "Part #{number} of the multipart response is too long: A part is longer than #{state.max} bytes"
+      }
+
+      %{state | part: nil, closed: true, eof: true, queue: state.queue ++ [{number, {:error, error}}]}
+    else
+      %{state | part: {number, :body, [line | lines], bytes}}
+    end
+  end
+
+  defp close_part(%{part: nil} = state), do: state
+
+  defp close_part(%{part: {number, _phase, lines, _bytes}} = state) do
+    %{state | part: nil, queue: state.queue ++ [{number, lines |> Enum.reverse() |> Enum.join("\n")}]}
+  end
+
+  defp unit(%{record_separated: true}), do: {"Record", "the stream"}
+  defp unit(%{boundary: boundary}) when is_binary(boundary), do: {"Part", "the multipart response"}
+  defp unit(_state), do: {"Line", "the stream"}
+
   # At the end of the body the open record is finished, and a body that had no RS byte is an error.
   defp close_records(state) do
     state = close_record(state)
@@ -181,11 +296,11 @@ defmodule {{moduleName}}.JsonLinesStream do
 
   defp decode(line, _number, nil, _unit), do: line
 
-  defp decode(line, number, decoder, unit) do
+  defp decode(line, number, decoder, {unit, scope}) do
     decoder.(line)
   rescue
     error in [SerializationException] ->
-      reraise %{error | message: "#{unit} #{number} of the stream does not decode: #{error.message}"}, __STACKTRACE__
+      reraise %{error | message: "#{unit} #{number} of #{scope} does not decode: #{error.message}"}, __STACKTRACE__
   end
 
   defimpl Enumerable do

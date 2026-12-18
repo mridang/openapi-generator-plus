@@ -1166,6 +1166,7 @@ void main() {
         expect(storeInterface, contains(' deleteOrder('));
         expect(storeInterface, contains(' deleteOrderWithHttpInfo('));
         expect(storeInterface, contains(' exportOrderLinesStream('));
+        expect(storeInterface, contains(' exportOrderPartsStream('));
         expect(storeInterface, contains(' exportOrdersStream('));
         expect(storeInterface, contains(' exportOrdersSequenceStream('));
         expect(storeInterface, contains(' followOrders('));

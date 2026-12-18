@@ -3554,6 +3554,16 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func exportOrderPartsStream(
+    options: ExportOrderPartsOptions?, streamOptions: StreamOptions?
+  ) async throws -> JsonLinesStream<Order> {
+    let parts: [String] = []
+    var call = "exportOrderPartsStream(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundException(message: "missing")
+  }
+
   public func exportOrdersStream(options: ExportOrdersOptions?, streamOptions: StreamOptions?)
     async throws -> JsonLinesStream<Order>
   {
@@ -4546,6 +4556,7 @@ private func environmentClient(
     #expect(storeListed.contains("deleteOrder"))
     #expect(storeListed.contains("deleteOrderWithHTTPInfo"))
     #expect(storeListed.contains("exportOrderLinesStream"))
+    #expect(storeListed.contains("exportOrderPartsStream"))
     #expect(storeListed.contains("exportOrdersStream"))
     #expect(storeListed.contains("exportOrdersSequenceStream"))
     #expect(storeListed.contains("followOrders"))

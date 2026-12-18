@@ -22,6 +22,14 @@ namespace {{packageName}};
 /// 1-based record number and ends the stream, a final record without a newline is decoded, and a
 /// body with no RS byte at all is a serialization error that names record 1.
 ///
+/// Without <c>recordSeparated</c>, a response whose <c>Content-Type</c> is <c>multipart/mixed</c>
+/// (a sequential media type, one item per part) is read part by part: the body is split on the
+/// delimiter lines of its <c>boundary</c> (RFC 2046), the preamble and the epilogue are ignored,
+/// the part headers are skipped and each part body, its lines joined with a newline, is decoded
+/// like a line. A part with a blank body is skipped, a part that does not decode names its 1-based
+/// part number and ends the stream, a last part without the closing delimiter is still decoded,
+/// and a <c>multipart/mixed</c> response with no boundary is a serialization error.
+///
 /// <see cref="ToString"/> shows the status code and the lines read, never the data.
 /// </summary>
 /// <typeparam name="T">The type each line is decoded into, or a string.</typeparam>
@@ -33,12 +41,19 @@ public sealed class JsonLinesStream<T> : IAsyncEnumerable<T>, IAsyncDisposable, 
     private readonly string _method;
     private readonly string _path;
     private readonly bool _recordSeparated;
+    private readonly int _maxLineBytes;
+    private readonly bool _multipart;
+    private readonly string? _boundary;
     private long _lineNumber;
     private int _done;
     private T? _current;
     private StringBuilder? _record;
     private long _recordNumber;
     private bool _sawRecordSeparator;
+    private StringBuilder? _part;
+    private long _partNumber;
+    private bool _inPartHeaders;
+    private bool _partHasLine;
 
     /// <summary>The record separator of RFC 7464.</summary>
     private const string RecordSeparator = "\u001e";
@@ -61,6 +76,26 @@ public sealed class JsonLinesStream<T> : IAsyncEnumerable<T>, IAsyncDisposable, 
         _method = method;
         _path = path;
         _recordSeparated = recordSeparated;
+        _maxLineBytes = maxLineBytes;
+        string[] parameters = (ResponseHeaders.FirstOf(source.Headers.GetValues("content-type")) ?? "").Split(';');
+        _multipart = !recordSeparated
+            && string.Equals(parameters[0].Trim(), "multipart/mixed", StringComparison.OrdinalIgnoreCase);
+        string found = "";
+        foreach (string raw in parameters.Skip(1))
+        {
+            string parameter = raw.Trim();
+            int equals = parameter.IndexOf('=', StringComparison.Ordinal);
+            if (equals > 0
+                && string.Equals(parameter[..equals].Trim(), "boundary", StringComparison.OrdinalIgnoreCase))
+            {
+                found = parameter[(equals + 1)..].Trim();
+                if (found.Length >= 2 && found[0] == '"' && found[^1] == '"')
+                {
+                    found = found[1..^1];
+                }
+            }
+        }
+        _boundary = found.Length == 0 ? null : found;
     }
 
     /// <summary>The HTTP status code of the response.</summary>
@@ -100,16 +135,22 @@ public sealed class JsonLinesStream<T> : IAsyncEnumerable<T>, IAsyncDisposable, 
         }
         try
         {
-            return _recordSeparated
-                ? await ReadRecordAsync(cancellationToken).ConfigureAwait(false)
+            if (_recordSeparated)
+            {
+                return await ReadRecordAsync(cancellationToken).ConfigureAwait(false);
+            }
+            return _multipart
+                ? await ReadPartAsync(cancellationToken).ConfigureAwait(false)
                 : await ReadLineItemAsync(cancellationToken).ConfigureAwait(false);
         }
         catch (EventStream.TooLongException tooLong)
         {
             await DisposeAsync().ConfigureAwait(false);
-            string unit = _recordSeparated
-                ? $"Record {_recordNumber + 1} of the JSON sequence"
-                : $"Line {_lineNumber + 1} of the JSON Lines";
+            string unit = _multipart
+                ? $"Part {(_part is null ? _partNumber + 1 : _partNumber)} of the multipart"
+                : _recordSeparated
+                    ? $"Record {_recordNumber + 1} of the JSON sequence"
+                    : $"Line {_lineNumber + 1} of the JSON Lines";
             throw Attach(new SerializationException(
                 $"{unit} response is too long: {tooLong.Message}", tooLong));
         }
@@ -191,6 +232,107 @@ public sealed class JsonLinesStream<T> : IAsyncEnumerable<T>, IAsyncDisposable, 
         }
     }
 
+    /// <summary>
+    /// Reads the parts of a multipart body. A line equal to the delimiter opens a part and ends the
+    /// one before it, which is decoded (a part with a blank body is skipped); the closing delimiter
+    /// ends the body. The lines before the first delimiter and the part headers are ignored, and the
+    /// lines of a part body are joined with a newline.
+    /// </summary>
+    private async ValueTask<bool> ReadPartAsync(CancellationToken cancellationToken)
+    {
+        if (_boundary is null)
+        {
+            await DisposeAsync().ConfigureAwait(false);
+            throw Attach(new SerializationException("The multipart response has no boundary in its Content-Type"));
+        }
+        string delimiter = "--" + _boundary;
+        string closing = delimiter + "--";
+        while (true)
+        {
+            string? line = await _lines.ReadLineAsync(cancellationToken).ConfigureAwait(false);
+            if (line is null)
+            {
+                StringBuilder? last = _part;
+                _part = null;
+                await DisposeAsync().ConfigureAwait(false);
+                return last is not null && DecodePart(last, _partNumber);
+            }
+            string trimmed = line.TrimEnd();
+            bool opens = trimmed == delimiter;
+            if (opens || trimmed == closing)
+            {
+                StringBuilder? previous = _part;
+                long previousNumber = _partNumber;
+                if (opens)
+                {
+                    _part = new StringBuilder();
+                    _partNumber++;
+                    _inPartHeaders = true;
+                    _partHasLine = false;
+                }
+                else
+                {
+                    _part = null;
+                }
+                bool decoded = previous is not null && DecodePart(previous, previousNumber);
+                if (!opens)
+                {
+                    await DisposeAsync().ConfigureAwait(false);
+                    return decoded;
+                }
+                if (decoded)
+                {
+                    return true;
+                }
+                continue;
+            }
+            StringBuilder? open = _part;
+            if (open is null)
+            {
+                continue;
+            }
+            if (_inPartHeaders)
+            {
+                if (string.IsNullOrWhiteSpace(line))
+                {
+                    _inPartHeaders = false;
+                }
+                continue;
+            }
+            if (open.Length + line.Length + 1 > _maxLineBytes)
+            {
+                throw new EventStream.TooLongException($"A part is longer than {_maxLineBytes} bytes");
+            }
+            if (_partHasLine)
+            {
+                open.Append('\n');
+            }
+            open.Append(line);
+            _partHasLine = true;
+        }
+    }
+
+    /// <summary>Decodes a finished part into the current item; false for a part with a blank body.</summary>
+    private bool DecodePart(StringBuilder text, long number)
+    {
+        string value = text.ToString();
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return false;
+        }
+        try
+        {
+            _current = _decoder(value)
+                ?? throw new SerializationException($"Part {number} of the multipart response is null");
+        }
+        catch (SerializationException failure)
+        {
+            throw Attach(new SerializationException(
+                $"Part {number} of the multipart response does not decode: {failure.Message}", failure));
+        }
+        return true;
+    }
+
     /// <summary>Decodes a finished record into the current item; false for a record with no content.</summary>
     private bool DecodeRecord(StringBuilder text, long number)
     {
@@ -259,7 +401,7 @@ public sealed class JsonLinesStream<T> : IAsyncEnumerable<T>, IAsyncDisposable, 
     /// <returns>The redacted description.</returns>
     public override string ToString()
     {
-        long read = _recordSeparated ? _recordNumber : Interlocked.Read(ref _lineNumber);
+        long read = _multipart ? _partNumber : _recordSeparated ? _recordNumber : Interlocked.Read(ref _lineNumber);
         return $"{GetType().Name}(StatusCode={StatusCode}, LinesRead={read})";
     }
 }

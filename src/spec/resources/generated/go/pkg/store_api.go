@@ -74,6 +74,7 @@ type StoreApiInterface interface {
 	DeleteOrder(ctx context.Context, orderId int64, callOptions ...RequestOption) error
 	DeleteOrderWithHTTPInfo(ctx context.Context, orderId int64, callOptions ...RequestOption) (*ApiResult[any], error)
 	ExportOrderLinesStream(ctx context.Context, callOptions ...RequestOption) (*JsonLinesStream[Order], error)
+	ExportOrderPartsStream(ctx context.Context, callOptions ...RequestOption) (*JsonLinesStream[Order], error)
 	ExportOrdersStream(ctx context.Context, callOptions ...RequestOption) (*JsonLinesStream[Order], error)
 	ExportOrdersSequenceStream(ctx context.Context, callOptions ...RequestOption) (*JsonLinesStream[Order], error)
 	FollowOrders(ctx context.Context, callOptions ...RequestOption) (*Order, error)
@@ -770,6 +771,54 @@ func (a *StoreApi) ExportOrderLinesStream(ctx context.Context, callOptions ...Re
 		headerParams: headerParams,
 		body:         requestBody,
 		accepts:      []string{"application/x-ndjson"},
+		contentType:  "application/json",
+		auth:         noAuth,
+		schemes:      []string{},
+		schemeGroups: [][]string{},
+	}
+	return invokeJsonLines(a.baseApi, params, decodeItem[Order], false)
+}
+
+// ExportOrderPartsStream Exports every order as a multipart/mixed body, one order per part
+//
+// param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
+// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries, WithIdleTimeout and WithMaxEventBytes.
+//
+// The call returns once the response headers arrive: range over the stream's
+// All method to read it, and Close it when you stop early.
+//
+// GET /store/orders/parts
+func (a *StoreApi) ExportOrderPartsStream(ctx context.Context, callOptions ...RequestOption) (_ *JsonLinesStream[Order], callErr error) {
+	/* The call hook follows the call to its end, the decoding of the response
+	 * included: it is told how the call ended when this method returns. */
+	call := &callState{}
+	defer call.end(&callErr)
+	settings, err := newCallSettings(callOptions)
+	if err != nil {
+		return nil, err
+	}
+
+	path := "/store/orders/parts"
+
+	queryParams := make(map[string]any)
+
+	headerParams := make(map[string]string)
+
+	var requestBody any
+
+	params := invokeApiParams{
+		ctx:          ctx,
+		settings:     settings,
+		operationID:  "exportOrderParts",
+		urlTemplate:  "/store/orders/parts",
+		call:         call,
+		order:        []string{},
+		method:       "GET",
+		path:         path,
+		queryParams:  queryParams,
+		headerParams: headerParams,
+		body:         requestBody,
+		accepts:      []string{"multipart/mixed"},
 		contentType:  "application/json",
 		auth:         noAuth,
 		schemes:      []string{},

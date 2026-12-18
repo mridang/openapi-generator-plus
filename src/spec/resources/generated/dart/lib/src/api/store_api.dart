@@ -46,6 +46,7 @@ import 'options/count_shelves_options.dart';
 import 'options/create_account_options.dart';
 import 'options/delete_order_options.dart';
 import 'options/export_order_lines_options.dart';
+import 'options/export_order_parts_options.dart';
 import 'options/export_orders_options.dart';
 import 'options/export_orders_sequence_options.dart';
 import 'options/follow_orders_options.dart';
@@ -134,6 +135,10 @@ abstract interface class StoreApiInterface {
   );
   Future<JsonLinesStream<Order>> exportOrderLinesStream(
     ExportOrderLinesOptions? options, [
+    StreamOptions? streamOptions,
+  ]);
+  Future<JsonLinesStream<Order>> exportOrderPartsStream(
+    ExportOrderPartsOptions? options, [
     StreamOptions? streamOptions,
   ]);
   Future<JsonLinesStream<Order>> exportOrdersStream(
@@ -746,6 +751,44 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       headerParams: headerParams,
       body: requestBody,
       accepts: ['application/x-ndjson'],
+      contentType: 'application/json',
+      auth: noAuth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      cancellationToken: options?.cancellationToken,
+      decoder: (data) => deserialize(data, Order.fromJson) as Order,
+      streamOptions: streamOptions,
+    );
+  }
+
+  /// Exports every order as a multipart/mixed body, one order per part
+  /// `options` options carrying the per-call timeout, headers and retry budget
+  /// `streamOptions` the stream settings, or null for the defaults
+  /// Returns the open stream once the response headers arrive; close it when you stop early.
+  @override
+  Future<JsonLinesStream<Order>> exportOrderPartsStream(
+    ExportOrderPartsOptions? options, [
+    StreamOptions? streamOptions,
+  ]) async {
+    var path = '/store/orders/parts';
+
+    final queryParams = <String, Object?>{};
+
+    final headerParams = <String, String>{};
+
+    final Object? requestBody = null;
+    return invokeApiForJsonLines<Order>(
+      method: 'GET',
+      operation: 'StoreApi.exportOrderParts',
+      operationId: 'exportOrderParts',
+      urlTemplate: '/store/orders/parts',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['multipart/mixed'],
       contentType: 'application/json',
       auth: noAuth,
       timeout: options?.timeout,
