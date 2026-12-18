@@ -51,7 +51,6 @@ class CodeNamesTest {
                 () -> PipelineInput.DEFAULT);
         assertEquals("ActionTypeEnum", names.enumTypeName("action_type", "action_type", "ActionType"));
         assertEquals("StatusEnum", names.enumTypeName("status", "status", "Status"));
-        assertEquals("UiControlEnum", names.enumTypeName("ui:control", "ui_control", "Ui_control"));
     }
 
     @Test

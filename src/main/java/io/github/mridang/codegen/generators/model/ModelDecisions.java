@@ -237,6 +237,9 @@ public final class ModelDecisions {
         // The pattern is filled before the name is cased, so a reserved or shadowing word (class, object)
         // is checked on the whole name (ClassEnum) and not on the fragment.
         String pattern = descriptor.inlineEnumName();
+        // Punctuation in a wire name (ui:control) separates words like an underscore does, so the casing
+        // splits there; left in, the name would keep an underscore after the casing (Ui_control).
+        location = location.replaceAll("[^A-Za-z0-9_]", "_");
         String whole = pattern == null ? location : pattern.replace("{0}", location);
         return NamePipeline.apply(whole, CasingKind.TYPE, descriptor, key);
     }
