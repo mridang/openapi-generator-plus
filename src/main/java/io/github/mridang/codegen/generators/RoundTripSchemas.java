@@ -202,6 +202,60 @@ public final class RoundTripSchemas {
         return describeObject(model.classname, schema);
     }
 
+    /**
+     * The enum node of an allOf that holds a reference to an enum beside members that only narrow it:
+     * a list of values it keeps, or a {@code not} that lists values it drops. Null for any other allOf.
+     */
+    @Nullable
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private Map<String, Object> narrowedEnum(final Schema<?> schema) {
+        if (schema.getAllOf() == null || schema.getAllOf().size() < 2 || hasProperties(schema)) {
+            return null;
+        }
+        List<Object> values = null;
+        final List<List<Object>> keeps = new ArrayList<>();
+        final List<Object> drops = new ArrayList<>();
+        for (final Schema member : schema.getAllOf()) {
+            final Schema<?> resolved = member.get$ref() != null ? resolveRef(member) : member;
+            if (member.get$ref() != null && resolved.getEnum() != null && !resolved.getEnum().isEmpty()
+                    && values == null) {
+                values = new ArrayList<>(resolved.getEnum());
+            } else if (member.get$ref() == null && resolved.getEnum() != null && !resolved.getEnum().isEmpty()) {
+                keeps.add(new ArrayList<>(resolved.getEnum()));
+            } else if (member.get$ref() == null && resolved.getNot() != null
+                    && resolved.getNot().getEnum() != null) {
+                drops.addAll(resolved.getNot().getEnum());
+            } else if (member.get$ref() != null || hasStructure(resolved)) {
+                return null;
+            }
+        }
+        if (values == null) {
+            return null;
+        }
+        for (final List<Object> keep : keeps) {
+            values.retainAll(keep);
+        }
+        values.removeAll(drops);
+        if (values.isEmpty()) {
+            return null;
+        }
+        final Map<String, Object> node = new LinkedHashMap<>();
+        node.put("t", "enum");
+        final List<Object> out = new ArrayList<>();
+        for (final Object value : values) {
+            out.add(enumValue(value));
+        }
+        node.put("values", out);
+        return node;
+    }
+
+    private static boolean hasStructure(final Schema<?> schema) {
+        return hasProperties(schema) || schema.getItems() != null || schema.getAdditionalProperties() != null
+                || (schema.getOneOf() != null && !schema.getOneOf().isEmpty())
+                || (schema.getAnyOf() != null && !schema.getAnyOf().isEmpty())
+                || (schema.getAllOf() != null && !schema.getAllOf().isEmpty());
+    }
+
     /** An allOf of one union and nothing else is that union: it has no properties to build a value from. */
     private boolean wrapsOneUnion(final Schema<?> schema) {
         if (schema.getAllOf() == null || schema.getAllOf().size() != 1 || hasProperties(schema)) {
@@ -449,6 +503,7 @@ public final class RoundTripSchemas {
         }
         final Schema<?> schema = raw;
         final Map<String, Object> node;
+        final Map<String, Object> narrowed = narrowedEnum(schema);
         final List<Schema> variants = schema.getOneOf() != null && !schema.getOneOf().isEmpty()
                 ? schema.getOneOf()
                 : schema.getAnyOf();
@@ -469,6 +524,8 @@ public final class RoundTripSchemas {
                 }
             }
             node = union(described);
+        } else if (narrowed != null) {
+            node = narrowed;
         } else if (schema.getAllOf() != null && schema.getAllOf().size() == 1
                 && !hasProperties(schema)) {
             return describe(schema.getAllOf().get(0), depth + 1);

@@ -65,6 +65,17 @@ class RoundTripSchemasTest {
             "      oneOf:",
             "        - type: string",
             "        - $ref: '#/components/schemas/Colour'",
+            "    Narrowed:",
+            "      type: object",
+            "      properties:",
+            "        kept:",
+            "          allOf:",
+            "            - $ref: '#/components/schemas/Colour'",
+            "            - {type: string, enum: [red]}",
+            "        dropped:",
+            "          allOf:",
+            "            - $ref: '#/components/schemas/Colour'",
+            "            - {type: string, not: {enum: [red]}}",
             "    Wrapped:",
             "      type: object",
             "      allOf:",
@@ -103,7 +114,7 @@ class RoundTripSchemasTest {
         either.oneOf = new java.util.TreeSet<>(Set.of("String", "ModelColour"));
         final List<ModelMap> models = new ArrayList<>();
         for (final CodegenModel each :
-                List.of(base, model("First", false), model("Colour", true), either, model("Wrapped", false),
+                List.of(base, model("First", false), model("Colour", true), either, model("Wrapped", false), model("Narrowed", false),
                 model("Upload", false),
                         model("Gallery", false))) {
             final ModelMap entry = new ModelMap();
@@ -203,7 +214,7 @@ class RoundTripSchemasTest {
                 () -> assertEquals("ModelColour",
                         document.get("ModelEither").get("variants").get(1).get("name").asText()),
                 () -> assertFalse(document.has("ModelUpload")),
-                () -> assertEquals(List.of("ModelBase", "ModelFirst", "ModelColour", "ModelEither", "ModelWrapped"), names));
+                () -> assertEquals(List.of("ModelBase", "ModelFirst", "ModelColour", "ModelEither", "ModelWrapped", "ModelNarrowed"), names));
     }
 
     @Test
@@ -235,5 +246,14 @@ class RoundTripSchemasTest {
 
         assertEquals("ref", wrapped.get("t").asText());
         assertEquals("ModelEither", wrapped.get("name").asText());
+    }
+
+    @Test
+    @DisplayName("an allOf of a reference to an enum and a narrowing member holds only the values that stay")
+    void anAllOfThatNarrowsAnEnumKeepsTheValuesThatStay() throws Exception {
+        final JsonNode narrowed = document(describe()).get("ModelNarrowed");
+
+        assertEquals("[\"red\"]", property(narrowed, "kept").get("schema").get("values").toString());
+        assertEquals("[\"green\"]", property(narrowed, "dropped").get("schema").get("values").toString());
     }
 }
