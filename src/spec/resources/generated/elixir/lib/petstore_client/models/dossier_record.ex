@@ -17,13 +17,16 @@ defmodule PetstoreClient.Models.DossierRecord do
   @type t :: %__MODULE__{
           value: float() | nil,
           annotations: %{String.t() => String.t()} | nil,
-          steps: [PetstoreClient.Models.DossierStep.t()] | nil
+          steps: [PetstoreClient.Models.DossierStep.t()] | nil,
+          window: float()
         }
 
+  @enforce_keys []
   defstruct [
     :value,
     :annotations,
-    :steps
+    :steps,
+    window: 125
   ]
 
   @doc "Attribute mapping from Elixir field name to JSON key."
@@ -32,7 +35,8 @@ defmodule PetstoreClient.Models.DossierRecord do
     %{
       value: "value",
       annotations: "annotations",
-      steps: "steps"
+      steps: "steps",
+      window: "window"
     }
   end
 
@@ -47,6 +51,7 @@ defmodule PetstoreClient.Models.DossierRecord do
   def json_key_order do
     [
       "value",
+      "window",
       "annotations",
       "steps"
     ]
@@ -99,7 +104,8 @@ defmodule PetstoreClient.Models.DossierRecord do
     %{
       value: "float()",
       annotations: "%{String.t() => String.t()}",
-      steps: "[DossierStep]"
+      steps: "[DossierStep]",
+      window: "float()"
     }
   end
 end

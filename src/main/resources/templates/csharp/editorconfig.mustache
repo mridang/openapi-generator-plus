@@ -33,6 +33,9 @@ dotnet_diagnostic.CA1720.severity = none
 # wrong. CA1027 fires on any non-contiguous set of integers that contains powers of two (for example
 # Discord's message types), so the rule cannot tell a value set from a flags set; the enum is left unmarked.
 dotnet_diagnostic.CA1027.severity = none
+# A query, header or cookie parameter may have the wire name of a path parameter of the same call
+# (accountId); the literal is the wire name, not a reference to the method's argument, so nameof is no fix.
+dotnet_diagnostic.CA1507.severity = none
 
 # Models are transport records: the serializer materialises their collections,
 # so those properties are concrete lists and they are settable.

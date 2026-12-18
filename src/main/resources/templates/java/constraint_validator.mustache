@@ -50,13 +50,11 @@ final class ConstraintValidator {
         if (value == null) {
             return;
         }
-{{#javaFiles.constrained}}
-        if (value instanceof {{modelPackage}}.{{classname}} model
-                && value.getClass() == {{modelPackage}}.{{classname}}.class) {
-            validate{{classname}}(model, prefix);
+{{#javaFiles.constrainedParts}}
+        if (Part{{part}}.validate(value, prefix)) {
             return;
         }
-{{/javaFiles.constrained}}
+{{/javaFiles.constrainedParts}}
     }
 
     static void validateItems(@Nullable Collection<?> items, String prefix, String name) {
@@ -69,22 +67,41 @@ final class ConstraintValidator {
             index++;
         }
     }
-{{#javaFiles.constrained}}
+{{#javaFiles.constrainedParts}}
 
-    private static void validate{{classname}}({{modelPackage}}.{{classname}} model, String prefix) {
+    /* A part holds a bounded number of models: one class and one method of the JVM cannot hold the
+     * validators of every model of a large specification. */
+    private static final class Part{{part}} {
+        private Part{{part}}() {}
+
+        static boolean validate(Object value, String prefix) {
+{{#partModels}}
+            if (value instanceof {{modelPackage}}.{{classname}} model
+                    && value.getClass() == {{modelPackage}}.{{classname}}.class) {
+                validate{{classname}}(model, prefix);
+                return true;
+            }
+{{/partModels}}
+            return false;
+        }
+{{#partModels}}
+
+        private static void validate{{classname}}({{modelPackage}}.{{classname}} model, String prefix) {
 {{#properties}}
 {{#checks}}
-        {{{checkOpen}}}model.{{name}}, {{{checkOperand}}}, prefix, "{{{wireLiteral}}}", "{{{messageLiteral}}}");
+            {{{checkOpen}}}model.{{name}}, {{{checkOperand}}}, prefix, "{{{wireLiteral}}}", "{{{messageLiteral}}}");
 {{/checks}}
 {{#nested}}
-        validateModel(model.{{name}}, prefix + "{{{wireLiteral}}}.");
+            validateModel(model.{{name}}, prefix + "{{{wireLiteral}}}.");
 {{/nested}}
 {{#nestedItems}}
-        validateItems(model.{{name}}, prefix, "{{{wireLiteral}}}");
+            validateItems(model.{{name}}, prefix, "{{{wireLiteral}}}");
 {{/nestedItems}}
 {{/properties}}
+        }
+{{/partModels}}
     }
-{{/javaFiles.constrained}}
+{{/javaFiles.constrainedParts}}
 
     static IllegalArgumentException refused(String prefix, String name, String message) {
         return new IllegalArgumentException(

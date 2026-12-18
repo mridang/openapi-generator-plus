@@ -3800,3 +3800,6 @@ collection deviceSchemes
 collection vendorExtensions.op.successVariants
 collection vendorExtensions.decidedCall.callExposedExtensions
 collection decided.clientConstraintModels
+collection javaFiles.constrainedParts
+collection kotlinInfo.constraintParts
+collection partModels

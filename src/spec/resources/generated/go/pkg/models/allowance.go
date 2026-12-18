@@ -270,6 +270,7 @@ type Allowance struct {
 	Weight           *AllowanceWeightEnum        `json:"weight,omitempty"`
 	Confirmed        *AllowanceConfirmedEnum     `json:"confirmed,omitempty"`
 	Step             *int32                      `json:"step,omitempty"`
+	Fee              *float64                    `json:"fee,omitempty"`
 	Codes            *[]string                   `json:"codes,omitempty"`
 	Limits           *map[string]int32           `json:"limits,omitempty"`
 	Tier             *AllowanceTier              `json:"tier,omitempty"`
@@ -402,6 +403,18 @@ func (o Allowance) WithStep(value int32) Allowance {
 // WithoutStep returns a copy of the model with Step left unset; the receiver is unchanged.
 func (o Allowance) WithoutStep() Allowance {
 	o.Step = nil
+	return o
+}
+
+// WithFee returns a copy of the model with Fee replaced; the receiver is unchanged.
+func (o Allowance) WithFee(value float64) Allowance {
+	o.Fee = &value
+	return o
+}
+
+// WithoutFee returns a copy of the model with Fee left unset; the receiver is unchanged.
+func (o Allowance) WithoutFee() Allowance {
+	o.Fee = nil
 	return o
 }
 
@@ -589,6 +602,11 @@ func (o *Allowance) UnmarshalJSON(data []byte) error {
 	}
 	if value, ok := members["step"]; ok {
 		if err := unmarshalValue(value, &out.Step); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["fee"]; ok {
+		if err := unmarshalValue(value, &out.Fee); err != nil {
 			return err
 		}
 	}

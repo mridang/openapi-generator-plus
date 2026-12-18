@@ -158,7 +158,7 @@ class ReadingShape(
                         element =
                             com.example.petstore.ObjectSerializer.encodeVariant(
                                 typedJson,
-                                kotlinx.serialization.serializer<List<String>>(),
+                                typedJson.serializersModule.serializer<List<String>>(),
                                 instance as List<String>,
                             )
                     } catch (_: Exception) {
@@ -170,7 +170,7 @@ class ReadingShape(
                         element =
                             com.example.petstore.ObjectSerializer.encodeVariant(
                                 typedJson,
-                                kotlinx.serialization.serializer<Map<String, String>>(),
+                                typedJson.serializersModule.serializer<Map<String, String>>(),
                                 instance as Map<String, String>,
                             )
                     } catch (_: Exception) {
@@ -224,7 +224,7 @@ class ReadingShape(
             try {
                 retained.add(
                     lenientJson.decodeFromJsonElement(
-                        kotlinx.serialization.serializer<List<String>>(),
+                        lenientJson.serializersModule.serializer<List<String>>(),
                         element,
                     ),
                 )
@@ -234,7 +234,7 @@ class ReadingShape(
             try {
                 retained.add(
                     lenientJson.decodeFromJsonElement(
-                        kotlinx.serialization.serializer<Map<String, String>>(),
+                        lenientJson.serializersModule.serializer<Map<String, String>>(),
                         element,
                     ),
                 )

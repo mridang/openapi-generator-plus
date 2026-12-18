@@ -31,6 +31,7 @@ import com.example.petstore.api.options.GetDefaultsOptions
 import com.example.petstore.api.options.GetDepartmentOptions
 import com.example.petstore.api.options.GetGroupedCategoriesOptions
 import com.example.petstore.api.options.GetInventoryOptions
+import com.example.petstore.api.options.GetLedgerEntryOptions
 import com.example.petstore.api.options.GetMatrixOptions
 import com.example.petstore.api.options.GetMemoOptions
 import com.example.petstore.api.options.GetNativeAmountOptions
@@ -210,6 +211,20 @@ interface StoreApiInterface {
 
     /** The `getInventory` operation with its status code, headers and body. */
     suspend fun getInventoryWithHttpInfo(options: GetInventoryOptions? = null): ApiResult<Map<String, Int>>
+
+    /** The `getLedgerEntry` operation. */
+    suspend fun getLedgerEntry(
+        accountId: String,
+        pathParam: String,
+        options: GetLedgerEntryOptions? = null,
+    ): ApiResponse
+
+    /** The `getLedgerEntry` operation with its status code, headers and body. */
+    suspend fun getLedgerEntryWithHttpInfo(
+        accountId: String,
+        pathParam: String,
+        options: GetLedgerEntryOptions? = null,
+    ): ApiResult<ApiResponse>
 
     /** The `getMatrix` operation. */
     suspend fun getMatrix(options: GetMatrixOptions? = null): List<List<Int>>

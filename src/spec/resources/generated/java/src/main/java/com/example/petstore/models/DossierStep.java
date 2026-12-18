@@ -86,6 +86,36 @@ public class DossierStep {
   @Nullable
   public final EffectEnum effect;
 
+  /** The {@code kind} property. */
+  @JsonProperty("kind")
+  @Nullable
+  public final DossierStepKind kind;
+
+  /** The {@code verdict} property. */
+  @JsonProperty("verdict")
+  @Nullable
+  public final DossierVerdict verdict;
+
+  /** The {@code phase} property. */
+  @JsonProperty("phase")
+  @Nullable
+  public final DossierStepKind phase;
+
+  /** The {@code labels} property. */
+  @JsonProperty("labels")
+  @Nullable
+  public final List<String> labels;
+
+  /** The {@code mode} property. */
+  @JsonProperty("mode")
+  @Nullable
+  public final DossierMode mode;
+
+  /** The {@code tag} property. */
+  @JsonProperty("tag")
+  @Nullable
+  public final DossierTag tag;
+
   /** Creates an instance with every property at its default. */
   public DossierStep() {
     this(new Builder());
@@ -102,6 +132,15 @@ public class DossierStep {
             : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(builder.outputs));
     this.gate = builder.gate;
     this.effect = builder.effect;
+    this.kind = builder.kind;
+    this.verdict = builder.verdict;
+    this.phase = builder.phase;
+    this.labels =
+        builder.labels == null
+            ? null
+            : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(builder.labels));
+    this.mode = builder.mode;
+    this.tag = builder.tag;
   }
 
   /**
@@ -124,6 +163,12 @@ public class DossierStep {
     builder.outputs = this.outputs;
     builder.gate = this.gate;
     builder.effect = this.effect;
+    builder.kind = this.kind;
+    builder.verdict = this.verdict;
+    builder.phase = this.phase;
+    builder.labels = this.labels;
+    builder.mode = this.mode;
+    builder.tag = this.tag;
     return builder;
   }
 
@@ -139,6 +184,12 @@ public class DossierStep {
     @Nullable private List<String> outputs;
     @Nullable private DossierStepGate gate;
     @Nullable private EffectEnum effect;
+    @Nullable private DossierStepKind kind;
+    @Nullable private DossierVerdict verdict;
+    @Nullable private DossierStepKind phase;
+    @Nullable private List<String> labels;
+    @Nullable private DossierMode mode = DossierMode.DEFAULT_VALUE;
+    @Nullable private DossierTag tag;
 
     private Builder() {}
 
@@ -181,6 +232,81 @@ public class DossierStep {
       return this;
     }
 
+    /**
+     * Sets the "kind" property.
+     *
+     * @param kind the new value
+     * @return this builder
+     */
+    @JsonProperty("kind")
+    public Builder kind(@Nullable DossierStepKind kind) {
+      this.kind = kind;
+      return this;
+    }
+
+    /**
+     * Sets the "verdict" property.
+     *
+     * @param verdict the new value
+     * @return this builder
+     */
+    @JsonProperty("verdict")
+    public Builder verdict(@Nullable DossierVerdict verdict) {
+      this.verdict = verdict;
+      return this;
+    }
+
+    /**
+     * Sets the "phase" property.
+     *
+     * @param phase the new value
+     * @return this builder
+     */
+    @JsonProperty("phase")
+    public Builder phase(@Nullable DossierStepKind phase) {
+      this.phase = phase;
+      return this;
+    }
+
+    /**
+     * Sets the "labels" property.
+     *
+     * @param labels the new value
+     * @return this builder
+     */
+    @JsonProperty("labels")
+    public Builder labels(@Nullable List<String> labels) {
+      this.labels =
+          labels == null
+              ? null
+              : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(labels));
+      return this;
+    }
+
+    /**
+     * Sets the "mode" property.
+     *
+     * @param mode the new value
+     * @return this builder
+     */
+    @JsonProperty("mode")
+    public Builder mode(@Nullable DossierMode mode) {
+      this.mode = mode;
+      return this;
+    }
+
+    /**
+     * Sets the "tag" property.
+     *
+     * @param tag the new value
+     * @return this builder
+     */
+    @JsonProperty("tag")
+    public Builder tag(@Nullable DossierTag tag) {
+      this.tag = tag;
+      return this;
+    }
+
     /* A required nullable property accepts null but not silence, so it must have been set. */
     void requireNullableProperties() {}
 
@@ -211,13 +337,27 @@ public class DossierStep {
     }
     return com.example.petstore.ObjectSerializer.structuralEquals(this.outputs, other.outputs)
         && java.util.Objects.equals(this.gate, other.gate)
-        && java.util.Objects.equals(this.effect, other.effect);
+        && java.util.Objects.equals(this.effect, other.effect)
+        && java.util.Objects.equals(this.kind, other.kind)
+        && java.util.Objects.equals(this.verdict, other.verdict)
+        && java.util.Objects.equals(this.phase, other.phase)
+        && com.example.petstore.ObjectSerializer.structuralEquals(this.labels, other.labels)
+        && java.util.Objects.equals(this.mode, other.mode)
+        && java.util.Objects.equals(this.tag, other.tag);
   }
 
   @Override
   public int hashCode() {
     return java.util.Objects.hash(
-        com.example.petstore.ObjectSerializer.structuralHashCode(outputs), gate, effect);
+        com.example.petstore.ObjectSerializer.structuralHashCode(outputs),
+        gate,
+        effect,
+        kind,
+        verdict,
+        phase,
+        com.example.petstore.ObjectSerializer.structuralHashCode(labels),
+        mode,
+        tag);
   }
 
   @Override
@@ -227,6 +367,12 @@ public class DossierStep {
     sb.append("outputs=").append(com.example.petstore.ObjectSerializer.structuralToString(outputs));
     sb.append(", gate=").append(gate);
     sb.append(", effect=").append(effect);
+    sb.append(", kind=").append(kind);
+    sb.append(", verdict=").append(verdict);
+    sb.append(", phase=").append(phase);
+    sb.append(", labels=").append(com.example.petstore.ObjectSerializer.structuralToString(labels));
+    sb.append(", mode=").append(mode);
+    sb.append(", tag=").append(tag);
     sb.append("}");
     return sb.toString();
   }

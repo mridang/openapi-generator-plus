@@ -707,6 +707,83 @@ module Petstore::Client
         )
       end
 
+      # Read a ledger entry, whose path parameter is named like a local of the generated method
+      # The query parameter has the wire name of a path parameter, and the path parameter is named path.
+      # @param account_id [String]
+      # @param path_param [String]
+      # @param options [GetLedgerEntryOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [ApiResponse]
+      # @raise [ApiException] if fails to make API call
+      def get_ledger_entry(account_id, path_param, options = nil)
+        result = get_ledger_entry_with_http_info(account_id, path_param, options)
+        # This operation declares a non-void return type. When the server
+        # responds with an empty/undecodable body (204, empty 200), the
+        # unwrapped convenience method has no value to return. Surface this
+        # loudly as a typed ApiException instead of handing back a silent nil,
+        # so callers see the same catchable error across all SDKs.
+        if result.data.nil?
+          raise ::Petstore::Client::Errors::ApiException.new(
+            message: 'Expected a response body for get_ledger_entry but received none',
+            status_code: result.status_code,
+            response_headers: result.headers,
+            response_body: result.raw_body
+          )
+        end
+        result.data
+      end
+
+      # @return [ApiResult]
+      # @raise [ApiException] if fails to make API call
+      def get_ledger_entry_with_http_info(account_id, path_param, options = nil)
+        if account_id.nil?
+          raise ArgumentError,
+                "Missing the required parameter 'account_id' when calling StoreApi.get_ledger_entry"
+        end
+
+        if account_id == ''
+          raise ArgumentError,
+                "Missing the required parameter 'account_id' when calling StoreApi.get_ledger_entry"
+        end
+
+        if path_param.nil?
+          raise ArgumentError,
+                "Missing the required parameter 'path_param' when calling StoreApi.get_ledger_entry"
+        end
+
+        if path_param == ''
+          raise ArgumentError,
+                "Missing the required parameter 'path_param' when calling StoreApi.get_ledger_entry"
+        end
+
+        path = '/store/ledgers/{accountId}/{path}'
+        path = path.gsub('{accountId}', ::Petstore::Client::ValueSerializer.serialize_styled('accountId', account_id, :path, 'String', nil, 'simple', false).to_s)
+        path = path.gsub('{path}', ::Petstore::Client::ValueSerializer.serialize_styled('path', path_param, :path, 'String', nil, 'simple', false).to_s)
+        # @type var query_params: Hash[String, untyped]
+        query_params = {}
+        unless options.nil? || options.account_id2.nil?
+          query_params.merge!(
+            ::Petstore::Client::ValueSerializer.query_entries(
+              'accountId', options.account_id2, 'String', nil, 'form', true,
+              false
+            )
+          )
+        end
+        # @type var header_params: Hash[String, String]
+        header_params = {}
+        request_body = nil
+        invoke_api_for_result(
+          :GET, path, query_params, header_params, request_body,
+          ['application/json'],
+          'application/json',
+          'ApiResponse',
+          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+          operation_id: 'StoreApi.get_ledger_entry',
+          spec_operation_id: 'getLedgerEntry',
+          url_template: '/store/ledgers/{accountId}/{path}',
+          request_options: options
+        )
+      end
+
       # Returns a matrix as an array of integer arrays.
       # @param options [GetMatrixOptions] per-call options: the optional timeout, headers and max_retries
       # @return [Array<Array<Integer>>]

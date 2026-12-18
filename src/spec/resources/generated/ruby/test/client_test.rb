@@ -842,6 +842,10 @@ describe 'Client' do
     _(listed).must_include 'get_inventory_with_http_info'
     _(group).must_respond_to :get_inventory
     _(group).must_respond_to :get_inventory_with_http_info
+    _(listed).must_include 'get_ledger_entry'
+    _(listed).must_include 'get_ledger_entry_with_http_info'
+    _(group).must_respond_to :get_ledger_entry
+    _(group).must_respond_to :get_ledger_entry_with_http_info
     _(listed).must_include 'get_matrix'
     _(listed).must_include 'get_matrix_with_http_info'
     _(group).must_respond_to :get_matrix

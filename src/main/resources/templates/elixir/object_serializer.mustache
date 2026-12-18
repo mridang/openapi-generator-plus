@@ -599,16 +599,16 @@ defmodule {{moduleName}}.ObjectSerializer do
   # losslessly (no variant's fields are silently dropped on re-encode).
   # Earlier instances are merged first so later ones win on key collision,
   # matching the flatten order used when the composite was built.
+  # A variant that is not a map (a number, a string, a list) cannot be merged with another: it is
+  # the whole value, so the first retained variant is written.
   def sanitize_for_serialization(%{{moduleName}}.AnyOfComposite{instances: instances}) do
-    Enum.reduce(instances, %{}, fn instance, acc ->
-      sanitized = sanitize_for_serialization(instance)
+    sanitized = Enum.map(instances, &sanitize_for_serialization/1)
 
-      if is_map(sanitized) do
-        Map.merge(acc, sanitized)
-      else
-        acc
-      end
-    end)
+    if Enum.all?(sanitized, &is_map/1) do
+      Enum.reduce(sanitized, %{}, &Map.merge(&2, &1))
+    else
+      hd(sanitized)
+    end
   end
 
   def sanitize_for_serialization(%{__struct__: module} = struct) do

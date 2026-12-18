@@ -35,6 +35,7 @@ use PetstoreClient\Api\Options\GetDefaultsOptions;
 use PetstoreClient\Api\Options\GetDepartmentOptions;
 use PetstoreClient\Api\Options\GetGroupedCategoriesOptions;
 use PetstoreClient\Api\Options\GetInventoryOptions;
+use PetstoreClient\Api\Options\GetLedgerEntryOptions;
 use PetstoreClient\Api\Options\GetMatrixOptions;
 use PetstoreClient\Api\Options\GetMemoOptions;
 use PetstoreClient\Api\Options\GetNativeAmountOptions;
@@ -335,6 +336,25 @@ interface StoreApiInterface
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function getInventoryWithHttpInfo(?GetInventoryOptions $options = null): ApiResult;
+
+    /**
+     * Read a ledger entry, whose path parameter is named like a local of the generated method
+     * The query parameter has the wire name of a path parameter, and the path parameter is named path.
+     * @param GetLedgerEntryOptions|null $options Options for query, header, form, and cookie parameters
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    public function getLedgerEntry(string $accountId, string $path, ?GetLedgerEntryOptions $options = null): \PetstoreClient\Models\ApiResponse;
+
+    /**
+     * @param GetLedgerEntryOptions|null $options Options for query, header, form, and cookie parameters
+     * @return ApiResult<\PetstoreClient\Models\ApiResponse>
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    public function getLedgerEntryWithHttpInfo(string $accountId, string $path, ?GetLedgerEntryOptions $options = null): ApiResult;
 
     /**
      * Returns a matrix as an array of integer arrays.

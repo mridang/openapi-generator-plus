@@ -165,7 +165,7 @@ class SlotChoice2(
                         element =
                             com.example.petstore.ObjectSerializer.encodeVariant(
                                 typedJson,
-                                kotlinx.serialization.serializer<SlotChoice>(),
+                                typedJson.serializersModule.serializer<SlotChoice>(),
                                 instance as SlotChoice,
                             )
                     } catch (_: Exception) {
@@ -236,7 +236,7 @@ class SlotChoice2(
             try {
                 retained.add(
                     lenientJson.decodeFromJsonElement(
-                        kotlinx.serialization.serializer<SlotChoice>(),
+                        lenientJson.serializersModule.serializer<SlotChoice>(),
                         element,
                     ),
                 )

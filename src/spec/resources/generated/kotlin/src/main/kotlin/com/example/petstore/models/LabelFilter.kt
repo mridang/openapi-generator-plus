@@ -137,7 +137,7 @@ class LabelFilter(
                 jsonEncoder.encodeJsonElement(
                     com.example.petstore.ObjectSerializer.encodeVariant(
                         jsonEncoder.json,
-                        kotlinx.serialization.serializer<LabelMatch>(),
+                        jsonEncoder.json.serializersModule.serializer<LabelMatch>(),
                         instance as LabelMatch,
                     ),
                 )
@@ -149,7 +149,7 @@ class LabelFilter(
                 jsonEncoder.encodeJsonElement(
                     com.example.petstore.ObjectSerializer.encodeVariant(
                         jsonEncoder.json,
-                        kotlinx.serialization.serializer<LabelNot>(),
+                        jsonEncoder.json.serializersModule.serializer<LabelNot>(),
                         instance as LabelNot,
                     ),
                 )
@@ -188,7 +188,7 @@ class LabelFilter(
             try {
                 return LabelFilter(
                     strictJson.decodeFromJsonElement(
-                        kotlinx.serialization.serializer<LabelMatch>(),
+                        strictJson.serializersModule.serializer<LabelMatch>(),
                         element,
                     ),
                 )
@@ -198,7 +198,7 @@ class LabelFilter(
             try {
                 return LabelFilter(
                     strictJson.decodeFromJsonElement(
-                        kotlinx.serialization.serializer<LabelNot>(),
+                        strictJson.serializersModule.serializer<LabelNot>(),
                         element,
                     ),
                 )

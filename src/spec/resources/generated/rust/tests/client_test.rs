@@ -3067,6 +3067,37 @@ impl StoreApiTrait for FakeStoreApi {
         let failure = self.failure();
         async move { Err(failure) }
     }
+    fn get_ledger_entry(
+        &self,
+        account_id: String,
+        path_param: String,
+        options: Option<&GetLedgerEntryOptions>,
+    ) -> impl Future<Output = Result<ApiResponse, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "get_ledger_entry({:?},{:?}, options={})",
+            account_id,
+            path_param,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn get_ledger_entry_with_http_info(
+        &self,
+        account_id: String,
+        path_param: String,
+        options: Option<&GetLedgerEntryOptions>,
+    ) -> impl Future<Output = Result<ApiResult<ApiResponse>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "get_ledger_entry_with_http_info({:?},{:?}, options={})",
+            account_id,
+            path_param,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
     fn get_matrix(
         &self,
         options: Option<&GetMatrixOptions>,
@@ -4022,6 +4053,8 @@ fn every_api_group_has_an_interface_listing_its_operations_and_the_with_http_inf
     assert!(store_listed.contains(&"get_grouped_categories_with_http_info".to_string()));
     assert!(store_listed.contains(&"get_inventory".to_string()));
     assert!(store_listed.contains(&"get_inventory_with_http_info".to_string()));
+    assert!(store_listed.contains(&"get_ledger_entry".to_string()));
+    assert!(store_listed.contains(&"get_ledger_entry_with_http_info".to_string()));
     assert!(store_listed.contains(&"get_matrix".to_string()));
     assert!(store_listed.contains(&"get_matrix_with_http_info".to_string()));
     assert!(store_listed.contains(&"get_memo".to_string()));

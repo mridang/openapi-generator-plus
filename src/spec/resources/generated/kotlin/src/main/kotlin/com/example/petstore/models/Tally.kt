@@ -131,7 +131,7 @@ class Tally(
                 jsonEncoder.encodeJsonElement(
                     com.example.petstore.ObjectSerializer.encodeVariant(
                         jsonEncoder.json,
-                        kotlinx.serialization.serializer<Map<String, Int>>(),
+                        jsonEncoder.json.serializersModule.serializer<Map<String, Int>>(),
                         instance as Map<String, Int>,
                     ),
                 )
@@ -143,7 +143,7 @@ class Tally(
                 jsonEncoder.encodeJsonElement(
                     com.example.petstore.ObjectSerializer.encodeVariant(
                         jsonEncoder.json,
-                        kotlinx.serialization.serializer<Medication>(),
+                        jsonEncoder.json.serializersModule.serializer<Medication>(),
                         instance as Medication,
                     ),
                 )
@@ -182,7 +182,7 @@ class Tally(
             try {
                 return Tally(
                     strictJson.decodeFromJsonElement(
-                        kotlinx.serialization.serializer<Map<String, Int>>(),
+                        strictJson.serializersModule.serializer<Map<String, Int>>(),
                         element,
                     ),
                 )
@@ -192,7 +192,7 @@ class Tally(
             try {
                 return Tally(
                     strictJson.decodeFromJsonElement(
-                        kotlinx.serialization.serializer<Medication>(),
+                        strictJson.serializersModule.serializer<Medication>(),
                         element,
                     ),
                 )

@@ -3727,6 +3727,32 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func getLedgerEntry(accountId: String, path: String, options: GetLedgerEntryOptions?)
+    async throws -> ApiResponse
+  {
+    let parts: [String] = [
+      String(describing: accountId),
+      String(describing: path),
+    ]
+    var call = "getLedgerEntry(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getLedgerEntryWithHTTPInfo(
+    accountId: String, path: String, options: GetLedgerEntryOptions?
+  ) async throws -> ApiResult<ApiResponse> {
+    let parts: [String] = [
+      String(describing: accountId),
+      String(describing: path),
+    ]
+    var call = "getLedgerEntryWithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundException(message: "missing")
+  }
+
   public func getMatrix(options: GetMatrixOptions?) async throws -> [[Int]] {
     let parts: [String] = []
     var call = "getMatrix(" + parts.joined(separator: ",") + ")"
@@ -4574,6 +4600,8 @@ private func environmentClient(
     #expect(storeListed.contains("getGroupedCategoriesWithHTTPInfo"))
     #expect(storeListed.contains("getInventory"))
     #expect(storeListed.contains("getInventoryWithHTTPInfo"))
+    #expect(storeListed.contains("getLedgerEntry"))
+    #expect(storeListed.contains("getLedgerEntryWithHTTPInfo"))
     #expect(storeListed.contains("getMatrix"))
     #expect(storeListed.contains("getMatrixWithHTTPInfo"))
     #expect(storeListed.contains("getMemo"))

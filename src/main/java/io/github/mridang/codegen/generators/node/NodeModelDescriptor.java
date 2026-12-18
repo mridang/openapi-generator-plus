@@ -185,7 +185,9 @@ public final class NodeModelDescriptor {
             .docLineKeepsEdges()
             .operationCasing(NamingConvention.CAMEL_CASE)
             .parameterCasing(NamingConvention.CAMEL_CASE)
-            .injectedArguments("Param", "options", "requestOptions", "server")
+            .injectedArguments("Param", "options", "requestOptions", "server", "path", "queryParams", "headerParams",
+                    "formBody", "requestBody", "serverUrl", "deepObj", "cookieParts", "declaredContentTypes",
+                    "chosen", "chosenConcrete", "resolved", "candidates", "inDeclaredRange", "decode", "lastError")
             // Model properties keep their spec names, but an accessor of the client is a TypeScript
             // camelCase property (PetApi is pet).
             .clientPropertyCasing(NamingConvention.CAMEL_CASE)

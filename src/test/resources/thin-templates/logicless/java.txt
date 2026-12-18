@@ -542,3 +542,5 @@ loop vendorExtensions.decidedCall.callSignatureNoServer
 loop vendorExtensions.op.scopedCalls
 loop schemes
 loop scopes
+loop javaFiles.constrainedParts
+loop partModels

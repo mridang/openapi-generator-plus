@@ -25,6 +25,10 @@ public class DossierRecord {
   @Nullable
   public final BigDecimal value;
 
+  /** Seconds a record stays open */
+  @JsonProperty("window")
+  public final BigDecimal window;
+
   /** Free-form annotations of the dossier */
   @JsonProperty("annotations")
   @Nullable
@@ -35,9 +39,13 @@ public class DossierRecord {
   @Nullable
   public final List<DossierStep> steps;
 
-  /** Creates an instance with every property at its default. */
-  public DossierRecord() {
-    this(new Builder());
+  /**
+   * Creates an instance with all required properties.
+   *
+   * @param window the {@code window} property
+   */
+  public DossierRecord(BigDecimal window) {
+    this(new Builder().window(window));
   }
 
   /* The one place an instance is made, so the required properties are checked for the
@@ -46,6 +54,7 @@ public class DossierRecord {
   private DossierRecord(Builder builder) {
     builder.requireNullableProperties();
     this.value = builder.value;
+    this.window = java.util.Objects.requireNonNull(builder.window, "window is required");
     this.annotations =
         builder.annotations == null
             ? null
@@ -75,6 +84,7 @@ public class DossierRecord {
   public Builder toBuilder() {
     Builder builder = new Builder();
     builder.value = this.value;
+    builder.window = this.window;
     builder.annotations = this.annotations;
     builder.steps = this.steps;
     return builder;
@@ -90,6 +100,7 @@ public class DossierRecord {
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
     @Nullable private BigDecimal value;
+    @Nullable private BigDecimal window = new java.math.BigDecimal("125");
     @Nullable private Map<String, String> annotations;
     @Nullable private List<DossierStep> steps;
 
@@ -104,6 +115,18 @@ public class DossierRecord {
     @JsonProperty("value")
     public Builder value(@Nullable BigDecimal value) {
       this.value = value;
+      return this;
+    }
+
+    /**
+     * Sets the "window" property.
+     *
+     * @param window the new value
+     * @return this builder
+     */
+    @JsonProperty("window")
+    public Builder window(BigDecimal window) {
+      this.window = window;
       return this;
     }
 
@@ -166,6 +189,7 @@ public class DossierRecord {
       return false;
     }
     return com.example.petstore.ObjectSerializer.structuralEquals(this.value, other.value)
+        && com.example.petstore.ObjectSerializer.structuralEquals(this.window, other.window)
         && com.example.petstore.ObjectSerializer.structuralEquals(
             this.annotations, other.annotations)
         && com.example.petstore.ObjectSerializer.structuralEquals(this.steps, other.steps);
@@ -175,6 +199,7 @@ public class DossierRecord {
   public int hashCode() {
     return java.util.Objects.hash(
         com.example.petstore.ObjectSerializer.structuralHashCode(value),
+        com.example.petstore.ObjectSerializer.structuralHashCode(window),
         com.example.petstore.ObjectSerializer.structuralHashCode(annotations),
         com.example.petstore.ObjectSerializer.structuralHashCode(steps));
   }
@@ -184,6 +209,7 @@ public class DossierRecord {
     StringBuilder sb = new StringBuilder();
     sb.append(getClass().getSimpleName()).append("{");
     sb.append("value=").append(value);
+    sb.append(", window=").append(window);
     sb.append(", annotations=")
         .append(com.example.petstore.ObjectSerializer.structuralToString(annotations));
     sb.append(", steps=").append(com.example.petstore.ObjectSerializer.structuralToString(steps));

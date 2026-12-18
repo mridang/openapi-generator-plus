@@ -89,17 +89,29 @@ const NESTED_MODELS: Readonly<
   Department: [["lead", "Employee", false]],
   DocumentShapes: [],
   DossierClassification: [],
+  DossierEither: [["signer", "DossierSigner", false]],
+  DossierEnvelope: [["signer", "DossierSigner", false]],
   DossierFormType: [],
   DossierHighlight: [],
   DossierHighlightSubject: [["signer", "DossierSigner", false]],
   DossierLetter: [["signer", "DossierSigner", false]],
+  DossierLifetime: [],
+  DossierMode: [],
+  DossierOrigin: [],
   DossierParcel: [["signer", "DossierSigner", false]],
   DossierRecord: [["steps", "DossierStep", false]],
   DossierRemainder: [],
+  DossierSeconds: [],
   DossierSigner: [],
   DossierStanding: [],
-  DossierStep: [["gate", "DossierStepGate", false]],
+  DossierStep: [
+    ["gate", "DossierStepGate", false],
+    ["tag", "DossierTag", false],
+  ],
   DossierStepGate: [],
+  DossierStepKind: [],
+  DossierTag: [],
+  DossierVerdict: [],
   DryFood: [],
   EdgeCases: [
     ["lastError", "ModelError", false],
@@ -1044,6 +1056,19 @@ function decodeInt64Variant(json: unknown): unknown {
 }
 
 /**
+ * Decodes a JSON number as the Decimal variant of a union, from the number's exact text when it is
+ * known. Returns {@link NO_VARIANT_MATCH} for anything that is not a number.
+ */
+function decodeDecimalVariant(json: unknown): unknown {
+  if (typeof json !== "number") {
+    return NO_VARIANT_MATCH;
+  }
+  return (
+    decimalFromText(pendingNumberSource ?? String(json)) ?? NO_VARIANT_MATCH
+  );
+}
+
+/**
  * Decodes a JSON value as one variant of a union whose variants are not all
  * generated models, such as the union an OAS 3.1 type array becomes: a scalar,
  * an array or a map of a declared TypeScript shape, or a model by name. Returns
@@ -1064,6 +1089,9 @@ function decodePlainVariant(json: unknown, schemaName: string): unknown {
   }
   if (name === "bigint") {
     return decodeInt64Variant(json);
+  }
+  if (name === "Decimal") {
+    return decodeDecimalVariant(json);
   }
   const array = /^Array<(.+)>$/.exec(name);
   if (array) {
@@ -1674,6 +1702,13 @@ export class ObjectSerializer {
         ) {
           ObjectSerializer.assertOneOfVariant(value as object);
           value = (value as Record<string, unknown>).actualInstance;
+        }
+        /**
+         * A Decimal that an anyOf composite hands over whole (its toJSON cannot merge a number with
+         * another variant) is written as a bare JSON number of its plain digits.
+         */
+        if (isDecimal(value)) {
+          return rawDecimal(decimalText(value));
         }
         if (
           value !== null &&

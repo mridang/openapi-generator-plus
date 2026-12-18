@@ -126,7 +126,8 @@ public final class JavaModelDescriptor {
                 .docComment(" * ", io.github.mridang.codegen.generators.model.DocText.Escape.JAVADOC)
                 .operationCasing(NamingConvention.CAMEL_CASE)
                 .injectedArguments("Param", "options", "server", "requestContentType", "timeout",
-                        "maxRetries", "headers")
+                        "maxRetries", "headers", "path", "queryParams", "headerParams", "callTimeout",
+                        "callMaxRetries", "callHeaders", "callRawQuery")
                 .casing(CasingKind.TYPE, NamingConvention.PASCAL_CASE)
                 .casing(CasingKind.FIELD, NamingConvention.CAMEL_CASE)
                 .casing(CasingKind.ENUM_MEMBER, NamingConvention.UPPER_SNAKE_CASE)

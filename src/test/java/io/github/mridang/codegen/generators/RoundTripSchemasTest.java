@@ -65,6 +65,31 @@ class RoundTripSchemasTest {
             "      oneOf:",
             "        - type: string",
             "        - $ref: '#/components/schemas/Colour'",
+            "    Narrowed:",
+            "      type: object",
+            "      properties:",
+            "        kept:",
+            "          allOf:",
+            "            - $ref: '#/components/schemas/Colour'",
+            "            - {type: string, enum: [red]}",
+            "        dropped:",
+            "          allOf:",
+            "            - $ref: '#/components/schemas/Colour'",
+            "            - {type: string, not: {enum: [red]}}",
+            "    Names:",
+            "      type: array",
+            "      items: {type: string}",
+            "    Restated:",
+            "      type: object",
+            "      properties:",
+            "        labels:",
+            "          allOf:",
+            "            - $ref: '#/components/schemas/Names'",
+            "            - {type: array, items: {type: string}}",
+            "    Wrapped:",
+            "      type: object",
+            "      allOf:",
+            "        - $ref: '#/components/schemas/Either'",
             "    Upload:",
             "      type: object",
             "      required: [file]",
@@ -99,7 +124,8 @@ class RoundTripSchemasTest {
         either.oneOf = new java.util.TreeSet<>(Set.of("String", "ModelColour"));
         final List<ModelMap> models = new ArrayList<>();
         for (final CodegenModel each :
-                List.of(base, model("First", false), model("Colour", true), either, model("Upload", false),
+                List.of(base, model("First", false), model("Colour", true), either, model("Wrapped", false), model("Narrowed", false), model("Restated", false),
+                model("Upload", false),
                         model("Gallery", false))) {
             final ModelMap entry = new ModelMap();
             entry.setModel(each);
@@ -198,7 +224,7 @@ class RoundTripSchemasTest {
                 () -> assertEquals("ModelColour",
                         document.get("ModelEither").get("variants").get(1).get("name").asText()),
                 () -> assertFalse(document.has("ModelUpload")),
-                () -> assertEquals(List.of("ModelBase", "ModelFirst", "ModelColour", "ModelEither"), names));
+                () -> assertEquals(List.of("ModelBase", "ModelFirst", "ModelColour", "ModelEither", "ModelWrapped", "ModelNarrowed", "ModelRestated"), names));
     }
 
     @Test
@@ -221,5 +247,31 @@ class RoundTripSchemasTest {
                         .allMatch(chunk -> String.valueOf(chunk.get("chunk")).length() <= RoundTripSchemas.CHUNK)),
                 () -> assertTrue(Boolean.TRUE.equals(chunks.get(chunks.size() - 1).get("isLast"))),
                 () -> assertFalse(Boolean.TRUE.equals(chunks.get(0).get("isLast"))));
+    }
+
+    @Test
+    @DisplayName("an allOf of one union is a reference to that union, not an object with no properties")
+    void anAllOfOfOneUnionIsThatUnion() throws Exception {
+        final JsonNode wrapped = document(describe()).get("ModelWrapped");
+
+        assertEquals("ref", wrapped.get("t").asText());
+        assertEquals("ModelEither", wrapped.get("name").asText());
+    }
+
+    @Test
+    @DisplayName("an allOf of a reference to an enum and a narrowing member holds only the values that stay")
+    void anAllOfThatNarrowsAnEnumKeepsTheValuesThatStay() throws Exception {
+        final JsonNode narrowed = document(describe()).get("ModelNarrowed");
+
+        assertEquals("[\"red\"]", property(narrowed, "kept").get("schema").get("values").toString());
+        assertEquals("[\"green\"]", property(narrowed, "dropped").get("schema").get("values").toString());
+    }
+
+    @Test
+    @DisplayName("an allOf that restates a referenced list is drawn as a list")
+    void anAllOfThatRestatesAListIsAList() throws Exception {
+        final JsonNode restated = document(describe()).get("ModelRestated");
+
+        assertEquals("array", property(restated, "labels").get("schema").get("t").asText());
     }
 }

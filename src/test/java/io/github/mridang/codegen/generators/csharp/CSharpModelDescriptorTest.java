@@ -133,9 +133,9 @@ class CSharpModelDescriptorTest {
     }
 
     @Test
-    void theObjectMembersCloneAndHashCodeAreReservedMemberNames() {
+    void theObjectMembersCloneHashCodeAndTheSystemNamespaceAreReservedMemberNames() {
         assertEquals(Set.of("ToString", "Equals", "GetHashCode", "GetType", "MemberwiseClone", "Finalize",
-                "Clone", "HashCode"), CSHARP.reservedMembers());
+                "Clone", "HashCode", "System"), CSHARP.reservedMembers());
     }
 
     @Test

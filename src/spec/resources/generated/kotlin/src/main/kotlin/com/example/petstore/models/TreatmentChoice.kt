@@ -138,7 +138,7 @@ class TreatmentChoice(
                 jsonEncoder.encodeJsonElement(
                     com.example.petstore.ObjectSerializer.encodeVariant(
                         jsonEncoder.json,
-                        kotlinx.serialization.serializer<Medication>(),
+                        jsonEncoder.json.serializersModule.serializer<Medication>(),
                         instance as Medication,
                     ),
                 )
@@ -150,7 +150,7 @@ class TreatmentChoice(
                 jsonEncoder.encodeJsonElement(
                     com.example.petstore.ObjectSerializer.encodeVariant(
                         jsonEncoder.json,
-                        kotlinx.serialization.serializer<Surgery>(),
+                        jsonEncoder.json.serializersModule.serializer<Surgery>(),
                         instance as Surgery,
                     ),
                 )
@@ -189,7 +189,7 @@ class TreatmentChoice(
             try {
                 return TreatmentChoice(
                     strictJson.decodeFromJsonElement(
-                        kotlinx.serialization.serializer<Medication>(),
+                        strictJson.serializersModule.serializer<Medication>(),
                         element,
                     ),
                 )
@@ -199,7 +199,7 @@ class TreatmentChoice(
             try {
                 return TreatmentChoice(
                     strictJson.decodeFromJsonElement(
-                        kotlinx.serialization.serializer<Surgery>(),
+                        strictJson.serializersModule.serializer<Surgery>(),
                         element,
                     ),
                 )

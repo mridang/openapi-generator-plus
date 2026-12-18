@@ -1002,6 +1002,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Override
     public void processOpts() {
         sdkOwnNameCache = null;
+        baseModelNames.clear();
         operationTypeNames = Set.of();
         // A schema used only by a multipart or form request body is a model the shared graph declares and
         // other models extend (a oneOf parent of a variant). The generator's default drops it from the
@@ -1328,6 +1329,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         projectMetadata().putInfo(openAPI.getInfo());
         responseSummaries = RawSpecReader.responseSummaries(getInputSpec());
         discriminatorDefaults = RawSpecReader.discriminatorDefaults(getInputSpec());
+        // The pipeline input holds these by value and is built on first use, which a rule that ran
+        // before this point may already have been.
+        pipelineInput = null;
         computeSchemeEnvVars(openAPI);
         // Webhooks are out of scope (S11); the stock generator would write each one into an API
         // class as an ordinary operation and overwrite the untagged operations of the document.
@@ -2445,6 +2449,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         public String inlineEnumType(final CodegenProperty items, @Nullable final String ownerWire) {
             return AbstractBetterCodegen.this.inlineEnumType(items, ownerWire);
         }
+
+        @Override
+        @Nullable
+        public String declaredInlineEnumMember(@Nullable final String ownerWire, final String wire) {
+            return AbstractBetterCodegen.this.declaredInlineEnumMember(ownerWire, wire);
+        }
     });
 
     /**
@@ -2634,6 +2644,40 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     }
                 }
                 return null;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * The name the shared model declares for the member of an inline enum, so a default names the
+     * constant the enum declares and not the one {@link #toEnumVarName} gives a member outside the
+     * models. Null when the property or its model is not a decided one.
+     */
+    @Nullable
+    private String declaredInlineEnumMember(@Nullable final String ownerWire, final String wire) {
+        final SharedModelGenerator.Result generated = sharedModels();
+        if (generated == null || ownerWire == null) {
+            return null;
+        }
+        for (final DecidedModel enumeration : generated.models().values()) {
+            final String key = enumeration.id().key();
+            final int hash = key.indexOf('#');
+            if (hash < 0) {
+                continue;
+            }
+            String location = key.substring(hash + 1);
+            while (location.length() > 4 && location.endsWith("Item") && !ownerWire.endsWith("Item")) {
+                location = location.substring(0, location.length() - 4);
+            }
+            final DecidedModel owner = generated.models().get(ModelId.of(key.substring(0, hash)));
+            if (owner == null || !owner.typeName().equals(currentModelClassname()) || !ownerWire.equals(location)) {
+                continue;
+            }
+            for (final DecidedModel.Member member : enumeration.members()) {
+                if (wire.equals(member.wire())) {
+                    return member.name();
+                }
             }
         }
         return null;
@@ -4346,7 +4390,16 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @param schemaKeys the document's schema keys, in document order
      */
     void assignUniqueModelNames(final Collection<String> schemaKeys) {
-        final List<String> keys = new ArrayList<>(schemaKeys);
+        // A schema that declares no model (a string, a list or a wrapper of one) claims no class name, as
+        // the shared tree numbers only the models it declares: counting it here would call a model
+        // StreamLiveInput2 where every reference to it says StreamLiveInput.
+        final SharedModelGenerator.Result shared = sharedModels();
+        final List<String> keys = new ArrayList<>();
+        for (final String key : schemaKeys) {
+            if (shared == null || shared.declares(ModelId.of(key))) {
+                keys.add(key);
+            }
+        }
         final List<String> names =
                 NamePipeline.uniqueTypes(keys.stream().map(this::baseModelName).collect(Collectors.toList()));
         final Map<String, String> assigned = new HashMap<>();
@@ -4363,10 +4416,15 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     /** The class name of a schema name before any numbering for a clash with another schema. */
     private String baseModelName(String name) {
-        final ModelDescriptor descriptor = modelDescriptor();
-        return NamePipeline.typeName(NamePipeline.sanitizeTypeName(name, descriptor), descriptor,
-                new PipelineInput(this::sanitizeName, Map.of(), allSdkOwnTypeNames()));
+        return baseModelNames.computeIfAbsent(name, key -> {
+            final ModelDescriptor descriptor = modelDescriptor();
+            return NamePipeline.typeName(NamePipeline.sanitizeTypeName(key, descriptor), descriptor,
+                    new PipelineInput(this::sanitizeName, Map.of(), allSdkOwnTypeNames()));
+        });
     }
+
+    /** The class name of each schema name before numbering, kept because the name is asked for per model. */
+    private final Map<String, String> baseModelNames = new HashMap<>();
 
     /**
      * Converts a property name to a language-appropriate
@@ -5359,6 +5417,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         operationTypeNames = Set.copyOf(names);
         sdkOwnNameCache = null;
+        baseModelNames.clear();
         pipelineInput = null;
     }
 
@@ -7658,18 +7717,157 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 && openAPI.getComponents().getSchemas() != null) {
             liftInlineEnumsOfComponentContainers(openAPI.getComponents().getSchemas());
             reserveOperationTypeNames(openAPI);
-            assignUniqueModelNames(openAPI.getComponents().getSchemas().keySet());
             flattenWrapperChains(openAPI.getComponents().getSchemas());
+            mergeScalarAllOf(openAPI.getComponents().getSchemas());
             DiscriminatorWiring.deriveMappings(openAPI.getComponents().getSchemas());
+            assignUniqueModelNames(openAPI.getComponents().getSchemas().keySet());
         }
         if (openAPI != null) {
             inlineSecuritySchemeReferences(openAPI);
+            mergeTagsOfOneApi(openAPI);
         }
         super.preprocessOpenAPI(openAPI);
         if (openAPI == null) {
             return;
         }
         SpecProse.unescape(openAPI);
+    }
+
+    /**
+     * Gives each server and parameter of an operation an extension map of its own. The base class hands
+     * the map of the document's server or parameter to every operation that inherits it from its path, so
+     * the decided call that is put on one operation's server would otherwise be put on its siblings'.
+     */
+    static void giveServersAndParametersTheirOwnExtensions(final CodegenOperation op) {
+        if (op.servers != null) {
+            for (final CodegenServer server : op.servers) {
+                if (server != null && server.vendorExtensions != null) {
+                    server.vendorExtensions = new HashMap<>(server.vendorExtensions);
+                }
+            }
+        }
+        for (final List<CodegenParameter> params : Arrays.asList(
+                op.allParams, op.pathParams, op.queryParams, op.headerParams, op.cookieParams, op.formParams)) {
+            if (params == null) {
+                continue;
+            }
+            for (final CodegenParameter param : params) {
+                if (param != null && param.vendorExtensions != null) {
+                    param.vendorExtensions = new HashMap<>(param.vendorExtensions);
+                }
+            }
+        }
+    }
+
+    /**
+     * Gives the operations of tags that name one API class the first of those tags. A document that has
+     * both brand_protection and Brand Protection would otherwise get two groups of the one class
+     * BrandProtectionApi, which is two accessors of one name on the client.
+     */
+    void mergeTagsOfOneApi(final OpenAPI openAPI) {
+        if (openAPI.getPaths() == null) {
+            return;
+        }
+        final Map<String, String> firstTagOfApi = new HashMap<>();
+        for (final PathItem item : openAPI.getPaths().values()) {
+            for (final Operation operation : item.readOperations()) {
+                if (operation.getTags() == null) {
+                    continue;
+                }
+                final List<String> merged = new ArrayList<>();
+                for (final String tag : operation.getTags()) {
+                    final String canonical = firstTagOfApi.computeIfAbsent(toApiName(sanitizeTag(tag)), api -> tag);
+                    if (!merged.contains(canonical)) {
+                        merged.add(canonical);
+                    }
+                }
+                operation.setTags(merged);
+            }
+        }
+    }
+
+    /**
+     * Turns a component that is an {@code allOf} of scalars of one type (a string that also refers to a
+     * timestamp string) into that scalar. It declares no property of its own, so it would otherwise be an
+     * empty object where the wire holds a string, and a data class with no parameter in Kotlin.
+     */
+    @SuppressWarnings("rawtypes")
+    static void mergeScalarAllOf(final Map<String, Schema> components) {
+        for (final Map.Entry<String, Schema> entry : new ArrayList<>(components.entrySet())) {
+            final Schema<?> merged = scalarOfAllOf(entry.getValue(), components, new HashSet<>());
+            if (merged != null && entry.getValue() != null && entry.getValue().getAllOf() != null) {
+                if (merged.getDescription() == null) {
+                    merged.setDescription(entry.getValue().getDescription());
+                }
+                entry.setValue(merged);
+            }
+        }
+    }
+
+    /** The scalar the {@code allOf} of a schema comes to, or null when a branch is no scalar of that type. */
+    @Nullable
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static Schema<?> scalarOfAllOf(
+            @Nullable final Schema<?> schema, final Map<String, Schema> components, final Set<String> seen) {
+        if (schema == null || schema.getAllOf() == null || schema.getAllOf().isEmpty()
+                || schema.getProperties() != null || schema.getOneOf() != null || schema.getAnyOf() != null
+                || schema.getDiscriminator() != null || schema.getAdditionalProperties() != null) {
+            return null;
+        }
+        final Schema<?> merged = new Schema<>();
+        for (final Object branch : schema.getAllOf()) {
+            Schema<?> part = (Schema<?>) branch;
+            if (part.get$ref() != null) {
+                final String name = ModelUtils.getSimpleRef(part.get$ref());
+                if (!seen.add(name)) {
+                    return null;
+                }
+                final Schema<?> target = components.get(name);
+                part = target != null && target.getAllOf() != null ? scalarOfAllOf(target, components, seen) : target;
+            }
+            if (part == null || part.getAllOf() != null || part.getProperties() != null || part.getOneOf() != null
+                    || part.getAnyOf() != null || part.getAdditionalProperties() != null
+                    || part.getDiscriminator() != null || part.get$ref() != null) {
+                return null;
+            }
+            final String type = part.getType();
+            if (!"string".equals(type) && !"integer".equals(type) && !"number".equals(type)
+                    && !"boolean".equals(type)) {
+                return null;
+            }
+            if (merged.getType() != null && !merged.getType().equals(type)) {
+                return null;
+            }
+            merged.setType(type);
+            if (part.getFormat() != null) {
+                merged.setFormat(part.getFormat());
+            }
+            if (part.getEnum() != null && merged.getEnum() == null) {
+                ((Schema) merged).setEnum(new ArrayList<Object>(part.getEnum()));
+            }
+            if (part.getPattern() != null) {
+                merged.setPattern(part.getPattern());
+            }
+            if (part.getMinLength() != null) {
+                merged.setMinLength(part.getMinLength());
+            }
+            if (part.getMaxLength() != null) {
+                merged.setMaxLength(part.getMaxLength());
+            }
+            if (part.getMinimum() != null) {
+                merged.setMinimum(part.getMinimum());
+            }
+            if (part.getMaximum() != null) {
+                merged.setMaximum(part.getMaximum());
+            }
+            if (part.getDescription() != null && merged.getDescription() == null) {
+                merged.setDescription(part.getDescription());
+            }
+            if (Boolean.TRUE.equals(part.getNullable())) {
+                merged.setNullable(true);
+            }
+        }
+        return merged.getType() == null ? null : merged;
     }
 
         /** Puts the decided doc text of an operation where the templates read it. */
@@ -7840,6 +8038,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 if (literal != null) {
                     property.defaultValue = literal;
                     property.vendorExtensions.put("unionDefault", true);
+                } else {
+                    /* A value that matches no branch, or several, is no default (D235): the scalar the
+                     * base class read from the union would not be a value of the union's type. */
+                    property.defaultValue = null;
                 }
             }
         }
@@ -7915,9 +8117,34 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (isEnum) {
             property.vendorExtensions.put("siblingDefaultEnumType", toModelName(refName));
             property.vendorExtensions.put("siblingDefaultEnumFile", toModelFilename(refName));
-            property.vendorExtensions.put(
-                    "siblingDefaultEnumVar", enumMemberName(target, wire, "String"));
+            final String declaredMember = declaredMemberName(refName, wire);
+            property.vendorExtensions.put("siblingDefaultEnumVar",
+                    declaredMember != null ? declaredMember : enumMemberName(target, wire, "String"));
         }
+    }
+
+    /**
+     * The name the enum model declares for the member of a wire value, or null when the shared tree
+     * holds no such enum. A default names the constant the enum declares, so it reads the declared name
+     * and not the one {@link #toEnumVarName} gives a member outside the models (which escapes a member
+     * that is a reserved word, such as {@code default}, though the declaration does not).
+     */
+    @Nullable
+    private String declaredMemberName(final String component, final String wire) {
+        final SharedModelGenerator.Result shared = sharedModels();
+        if (shared == null) {
+            return null;
+        }
+        final DecidedModel enumeration = shared.models().get(ModelId.of(component));
+        if (enumeration == null) {
+            return null;
+        }
+        for (final DecidedModel.Member member : enumeration.members()) {
+            if (wire.equals(member.wire())) {
+                return member.name();
+            }
+        }
+        return null;
     }
 
     /**
@@ -8952,6 +9179,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final String resourcePath = Objects.requireNonNull(http.path());
         final String method = Objects.requireNonNull(http.method());
         final CodegenOperation op = super.fromOperation(resourcePath, method, operation, servers);
+        giveServersAndParametersTheirOwnExtensions(op);
         if (http.declared()) {
             op.httpMethod = method;
             declaredMethodOperations.add(op);
@@ -10319,6 +10547,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         for (final Map.Entry<ModelId, DecidedModel> entry : decided.entrySet()) {
             idByTypeName.putIfAbsent(entry.getValue().typeName(), entry.getKey());
         }
+        final Set<ModelMap> aliases = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
         for (final ModelsMap modelsMap : models.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final CodegenModel model = modelMap.getModel();
@@ -10329,6 +10558,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         : idByTypeName.getOrDefault(model.classname, ModelId.of(model.name));
                 final DecidedModel view = decided.get(owner);
                 if (view == null) {
+                    if (aliasOfScalar(components.get(model.name))) {
+                        aliases.add(modelMap);
+                    }
                     continue;
                 }
                 model.vendorExtensions.put("decided", view);
@@ -10417,6 +10649,33 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 }
             }
         }
+        // The normaliser can leave a schema that listed alternatives as a composed schema with none left
+        // (a string written with a oneOf of strings). It is a scalar the shared tree gives no model, so no
+        // file is written for it.
+        if (!aliases.isEmpty()) {
+            for (final ModelsMap modelsMap : models.values()) {
+                modelsMap.getModels().removeIf(aliases::contains);
+            }
+            models.values().removeIf(modelsMap -> modelsMap.getModels().isEmpty());
+        }
+    }
+
+    /**
+     * True for a composed schema that lists no member and no property of its own but states a scalar
+     * type, which is that scalar and declares no model.
+     */
+    @SuppressWarnings("rawtypes")
+    private static boolean aliasOfScalar(@Nullable final Schema<?> schema) {
+        if (!(schema instanceof io.swagger.v3.oas.models.media.ComposedSchema)) {
+            return false;
+        }
+        final String type = schema.getType();
+        return ("string".equals(type) || "integer".equals(type) || "number".equals(type) || "boolean".equals(type))
+                && (schema.getAllOf() == null || schema.getAllOf().isEmpty())
+                && (schema.getOneOf() == null || schema.getOneOf().isEmpty())
+                && (schema.getAnyOf() == null || schema.getAnyOf().isEmpty())
+                && (schema.getProperties() == null || schema.getProperties().isEmpty())
+                && (schema.getEnum() == null || schema.getEnum().isEmpty());
     }
 
     /** Gives the rows of the round-trip test the decided view its template reads. */

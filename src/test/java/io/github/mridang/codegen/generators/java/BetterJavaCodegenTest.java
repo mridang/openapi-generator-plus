@@ -206,6 +206,8 @@ class BetterJavaCodegenTest {
         assertEquals("optionsParam", codegen.toParamName("options"));
         assertEquals("serverParam", codegen.toParamName("server"));
         assertEquals("requestContentTypeParam", codegen.toParamName("requestContentType"));
+        assertEquals("pathParam", codegen.toParamName("path"));
+        assertEquals("queryParamsParam", codegen.toParamName("queryParams"));
     }
 
     @Test
