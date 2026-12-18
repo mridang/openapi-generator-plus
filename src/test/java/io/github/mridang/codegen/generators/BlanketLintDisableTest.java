@@ -55,7 +55,7 @@ class BlanketLintDisableTest {
           Pattern.compile("@ts-nocheck"),
           Pattern.compile("swiftlint:(disable|ignore)\\s+all\\b"),
           Pattern.compile("swiftlint:disable\\s*$"),
-          Pattern.compile("//\\s*nolint\\s*($|:\\s*(all)?\\s*$)"),
+          Pattern.compile("//\\s*nolint\\s*($|:\\s*(?:all\\s*)?$)"),
           Pattern.compile("nolint:all"),
           Pattern.compile("ignore_for_file:\\s*type\\s*=\\s*lint"),
           Pattern.compile("#!?\\[(allow|expect)\\((warnings|clippy::all|unused)\\)\\]"),
