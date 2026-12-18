@@ -14,7 +14,8 @@ use uuid::Uuid;
 
 use crate::clock::{Clock, SystemClock};
 use crate::api_client::{
-    insert_header, remove_header, ApiClient, MultipartValue, RequestBody, RequestOptions,
+    insert_header, ordered_multipart_part, remove_header, ApiClient, MultipartValue, NestedBody, RequestBody,
+    RequestOptions,
 };
 use crate::errors::api_exception::{ApiException, TransportFailure};
 use crate::errors::configuration_exception::ConfigurationException;
@@ -1652,6 +1653,69 @@ fn append_multipart_part(
             for item in items {
                 append_multipart_part(pieces, out, boundary, name, item, content_type, headers)?;
             }
+        }
+        MultipartValue::Nested { body } => {
+            /* A nested encoding applies to a multipart Content-Type only (#69). Its body is written under a boundary of
+             * its own, its parts follow, and the closing delimiter ends the part. */
+            let declared = content_type
+                .filter(|t| t.trim().to_ascii_lowercase().starts_with("multipart/"))
+                .ok_or_else(|| {
+                    ConfigurationException::InvalidArgument(
+                        "a nested encoding needs a multipart Content-Type on its part".to_string(),
+                    )
+                })?;
+            let inner = format!("----RustFormBoundary{}", Uuid::new_v4().simple());
+            let nested_type = format!("{declared}; boundary={inner}");
+            out.extend_from_slice(b"--");
+            out.extend_from_slice(boundary.as_bytes());
+            out.extend_from_slice(b"\r\n");
+            out.extend_from_slice(format!("Content-Disposition: {disposition}\r\n").as_bytes());
+            write_part_headers(out, Some(nested_type.as_str()), headers);
+            match body {
+                NestedBody::Ordered { items, prefix, item: later } => {
+                    for (index, item) in items.iter().enumerate() {
+                        let wrapped = ordered_multipart_part(item.clone(), index, prefix, *later);
+                        append_multipart_part(pieces, out, &inner, None, &wrapped, None, &[])?;
+                    }
+                }
+                NestedBody::Named { json, named } => {
+                    let fields: serde_json::Map<String, serde_json::Value> = serde_json::from_str(json).map_err(|e| {
+                        ConfigurationException::InvalidArgument(format!("nested multipart body is not a JSON object: {e}"))
+                    })?;
+                    for (key, field) in &fields {
+                        let declared_part: Option<PartEncoding> = named
+                            .iter()
+                            .find(|(name, _)| *name == key.as_str())
+                            .map(|(_, encoding)| *encoding);
+                        let part_type = declared_part.and_then(|encoding| encoding.content_type);
+                        let part_headers: Vec<(String, String)> = declared_part
+                            .map(|encoding| {
+                                encoding
+                                    .headers
+                                    .iter()
+                                    .map(|(name, text)| ((*name).to_string(), (*text).to_string()))
+                                    .collect()
+                            })
+                            .unwrap_or_default();
+                        let elements: Vec<&serde_json::Value> = match field {
+                            serde_json::Value::Array(list) => list.iter().collect(),
+                            other => vec![other],
+                        };
+                        for element in elements {
+                            let part = match element {
+                                serde_json::Value::Null => continue,
+                                serde_json::Value::String(text) => MultipartValue::Text(text.clone()),
+                                serde_json::Value::Object(_) | serde_json::Value::Array(_) => {
+                                    MultipartValue::Json(element.to_string())
+                                }
+                                other => MultipartValue::Text(other.to_string()),
+                            };
+                            append_multipart_part(pieces, out, &inner, Some(key.as_str()), &part, part_type, &part_headers)?;
+                        }
+                    }
+                }
+            }
+            out.extend_from_slice(format!("--{inner}--\r\n").as_bytes());
         }
         MultipartValue::Encoded {
             value,

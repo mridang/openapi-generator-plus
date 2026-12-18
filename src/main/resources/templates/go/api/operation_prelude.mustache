@@ -336,11 +336,11 @@
 		}
 {{/vendorExtensions.go.requiredStyledFields}}
 {{#vendorExtensions.go.requiredPlainFields}}
-		formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.go.encodedParts}}newEncodedPart({{/vendorExtensions.go.encodedParts}}{{#vendorExtensions.go.reservedFields}}maybeAllowReserved({{/vendorExtensions.go.reservedFields}}options.{{nameInPascalCase}}{{#vendorExtensions.go.reservedFields}}, true){{/vendorExtensions.go.reservedFields}}{{#vendorExtensions.go.encodedParts}}, "{{{contentType}}}"{{#headers}}, [2]string{"{{{name}}}", "{{{value}}}"{{! end of pair }}}{{/headers}}){{/vendorExtensions.go.encodedParts}}
+		formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.go.encodedParts}}{{#nestedOpen}}withNestedEncoding({{/nestedOpen}}newEncodedPart({{/vendorExtensions.go.encodedParts}}{{#vendorExtensions.go.reservedFields}}maybeAllowReserved({{/vendorExtensions.go.reservedFields}}options.{{nameInPascalCase}}{{#vendorExtensions.go.reservedFields}}, true){{/vendorExtensions.go.reservedFields}}{{#vendorExtensions.go.encodedParts}}, "{{{contentType}}}"{{#headers}}, [2]string{"{{{name}}}", "{{{value}}}"{{! end of pair }}}{{/headers}}){{#nestedOpen}}, {{{nestedLiteral}}}){{/nestedOpen}}{{/vendorExtensions.go.encodedParts}}
 {{/vendorExtensions.go.requiredPlainFields}}
 {{#vendorExtensions.go.optionalFileFields}}
 		if options.{{nameInPascalCase}} != nil {
-			formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.go.encodedParts}}newEncodedPart({{/vendorExtensions.go.encodedParts}}{{#vendorExtensions.go.reservedFields}}maybeAllowReserved({{/vendorExtensions.go.reservedFields}}options.{{nameInPascalCase}}{{#vendorExtensions.go.reservedFields}}, true){{/vendorExtensions.go.reservedFields}}{{#vendorExtensions.go.encodedParts}}, "{{{contentType}}}"{{#headers}}, [2]string{"{{{name}}}", "{{{value}}}"{{! end of pair }}}{{/headers}}){{/vendorExtensions.go.encodedParts}}
+			formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.go.encodedParts}}{{#nestedOpen}}withNestedEncoding({{/nestedOpen}}newEncodedPart({{/vendorExtensions.go.encodedParts}}{{#vendorExtensions.go.reservedFields}}maybeAllowReserved({{/vendorExtensions.go.reservedFields}}options.{{nameInPascalCase}}{{#vendorExtensions.go.reservedFields}}, true){{/vendorExtensions.go.reservedFields}}{{#vendorExtensions.go.encodedParts}}, "{{{contentType}}}"{{#headers}}, [2]string{"{{{name}}}", "{{{value}}}"{{! end of pair }}}{{/headers}}){{#nestedOpen}}, {{{nestedLiteral}}}){{/nestedOpen}}{{/vendorExtensions.go.encodedParts}}
 		}
 {{/vendorExtensions.go.optionalFileFields}}
 {{#vendorExtensions.go.optionalValueFields}}
@@ -358,7 +358,7 @@
 			}
 {{/vendorExtensions.go.styledFields}}
 {{#vendorExtensions.go.plainFields}}
-			formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.go.encodedParts}}newEncodedPart({{/vendorExtensions.go.encodedParts}}{{#vendorExtensions.go.reservedFields}}maybeAllowReserved({{/vendorExtensions.go.reservedFields}}*options.{{nameInPascalCase}}{{#vendorExtensions.go.reservedFields}}, true){{/vendorExtensions.go.reservedFields}}{{#vendorExtensions.go.encodedParts}}, "{{{contentType}}}"{{#headers}}, [2]string{"{{{name}}}", "{{{value}}}"{{! end of pair }}}{{/headers}}){{/vendorExtensions.go.encodedParts}}
+			formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.go.encodedParts}}{{#nestedOpen}}withNestedEncoding({{/nestedOpen}}newEncodedPart({{/vendorExtensions.go.encodedParts}}{{#vendorExtensions.go.reservedFields}}maybeAllowReserved({{/vendorExtensions.go.reservedFields}}*options.{{nameInPascalCase}}{{#vendorExtensions.go.reservedFields}}, true){{/vendorExtensions.go.reservedFields}}{{#vendorExtensions.go.encodedParts}}, "{{{contentType}}}"{{#headers}}, [2]string{"{{{name}}}", "{{{value}}}"{{! end of pair }}}{{/headers}}){{#nestedOpen}}, {{{nestedLiteral}}}){{/nestedOpen}}{{/vendorExtensions.go.encodedParts}}
 {{/vendorExtensions.go.plainFields}}
 		}
 {{/vendorExtensions.go.optionalValueFields}}

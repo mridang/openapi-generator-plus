@@ -160,6 +160,24 @@ type encodedPart struct {
 	value       any
 	contentType string
 	headers     [][2]string
+	nested      *nestedEncoding
+}
+
+// nestedEncoding is the nested encoding of a multipart part (OpenAPI 3.2, one level, #69): the
+// encodings of its own body's named properties, or of its leading and later positions.
+type nestedEncoding struct {
+	named  map[string]partEncoding
+	prefix []partEncoding
+	item   *partEncoding
+}
+
+// withNestedEncoding attaches a nested encoding to a wrapped part. A part that is nil stays nil.
+func withNestedEncoding(part any, nested *nestedEncoding) any {
+	if wrapped, ok := part.(encodedPart); ok {
+		wrapped.nested = nested
+		return wrapped
+	}
+	return part
 }
 
 // newEncodedPart wraps value in an encodedPart. A nil value is never wrapped,
@@ -180,6 +198,7 @@ type orderedParts []any
 type partEncoding struct {
 	contentType string
 	headers     [][2]string
+	nested      *nestedEncoding
 }
 
 // pairOrderedParts pairs each item with the encoding of its position: the leading positions take
@@ -195,7 +214,7 @@ func pairOrderedParts[T any](items []T, prefix []partEncoding, item *partEncodin
 			out[i] = v
 			continue
 		}
-		out[i] = newEncodedPart(v, enc.contentType, enc.headers...)
+		out[i] = withNestedEncoding(newEncodedPart(v, enc.contentType, enc.headers...), enc.nested)
 	}
 	return out
 }

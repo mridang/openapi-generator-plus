@@ -281,6 +281,16 @@ public final class SwiftRequestParameter {
         return OptionalBlock.of(declaredPartContentType());
     }
 
+    /** One item when the part carries a nested encoding (OpenAPI 3.2, #69). */
+    public List<Boolean> nestedOpen() {
+        return OptionalBlock.when(decided().valuePartNested() != null);
+    }
+
+    /** The Swift NestedEncoding of the part's nested encoding, or nil. */
+    public String nestedLiteral() {
+        return SwiftOperationView.nestedExpression(decided().valuePartNested());
+    }
+
     /** One item when the part declares no content type. */
     public List<Boolean> untypedParts() {
         return when(declaredPartContentType() == null);

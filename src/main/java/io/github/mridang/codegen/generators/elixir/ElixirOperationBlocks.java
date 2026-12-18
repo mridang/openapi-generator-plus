@@ -363,7 +363,44 @@ public final class ElixirOperationBlocks {
                         + escapeElixirLiteral(String.valueOf(header.get("value"))) + "\"}");
             }
         }
-        return "{" + type + ", [" + String.join(", ", pairs) + "]}";
+        final Object nested = described.get(PositionalParts.NESTED);
+        return "{" + type + ", [" + String.join(", ", pairs) + "]" + (nested == null ? "" : ", " + nestedExpression(nested))
+                + "}";
+    }
+
+    /**
+     * The Elixir map of a described nested encoding (OpenAPI 3.2, #69): its named properties, its leading and later
+     * positions.
+     *
+     * @param nested the described nested encoding, or null
+     * @return the map literal, or {@code "nil"}
+     */
+    public static String nestedExpression(@Nullable final Object nested) {
+        if (!(nested instanceof Map)) {
+            return "nil";
+        }
+        final Map<?, ?> described = (Map<?, ?>) nested;
+        final List<String> named = new ArrayList<>();
+        if (described.get(PositionalParts.NESTED_NAMED) instanceof Map) {
+            for (Map.Entry<?, ?> entry : ((Map<?, ?>) described.get(PositionalParts.NESTED_NAMED)).entrySet()) {
+                named.add("\"" + escapeElixirLiteral(String.valueOf(entry.getKey())) + "\" => "
+                        + encodingExpression(asStringMap(entry.getValue())));
+            }
+        }
+        final List<String> prefix = new ArrayList<>();
+        if (described.get(PositionalParts.NESTED_PREFIX) instanceof List) {
+            for (Object position : (List<?>) described.get(PositionalParts.NESTED_PREFIX)) {
+                prefix.add(encodingExpression(asStringMap(position)));
+            }
+        }
+        final Object item = described.get(PositionalParts.NESTED_ITEM);
+        return "%{named: %{" + String.join(", ", named) + "}, prefix: [" + String.join(", ", prefix) + "], item: "
+                + (item == null ? "nil" : encodingExpression(asStringMap(item))) + "}";
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> asStringMap(@Nullable final Object value) {
+        return value instanceof Map ? (Map<String, Object>) value : Map.of();
     }
 
     /** Escapes a value for a double-quoted Elixir string literal. */

@@ -421,5 +421,15 @@ class RustOperationViewTest {
         assertTrue(v.orderedBody().get(0).contains("MultipartValue::Text(object_serializer::stringify(item))"));
         assertTrue(v.orderedBody().get(0).contains("Some(&PartEncoding { content_type: Some(\"image/png\"), headers: &[] })"));
     }
-}
 
+    @org.junit.jupiter.api.Test
+    @org.junit.jupiter.api.DisplayName("a nested named body is built from its JSON form and its named encodings (#69)")
+    void aNestedNamedBodyIsBuiltAsItsVariant() {
+        java.util.Map<String, Object> named = java.util.Map.of("b",
+                java.util.Map.of("contentType", "text/plain", "headers", java.util.List.of()));
+        org.junit.jupiter.api.Assertions.assertEquals(
+                "MultipartValue::Nested { body: NestedBody::Named { json: object_serializer::serialize(item)?, "
+                        + "named: &[(\"b\", PartEncoding { content_type: Some(\"text/plain\"), headers: &[] })] } }",
+                RustOperationView.nestedPartExpression(java.util.Map.of("named", named), "item", null));
+    }
+}

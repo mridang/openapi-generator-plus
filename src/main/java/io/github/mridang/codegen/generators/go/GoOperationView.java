@@ -649,7 +649,46 @@ public final class GoOperationView {
                         + escapeGoLiteral(String.valueOf(header.get("value"))) + "\"}");
             }
         }
-        return "partEncoding{contentType: \"" + type + "\", headers: [][2]string{" + String.join(", ", pairs) + "}}";
+        final String nested = described.get(PositionalParts.NESTED) == null ? ""
+                : ", nested: " + nestedExpression(described.get(PositionalParts.NESTED));
+        return "partEncoding{contentType: \"" + type + "\", headers: [][2]string{" + String.join(", ", pairs) + "}"
+                + nested + "}";
+    }
+
+    /**
+     * The Go expression of a described nested encoding (OpenAPI 3.2, #69): its named properties, its leading and
+     * later positions.
+     *
+     * @param nested the described nested encoding, or null
+     * @return the nestedEncoding literal, or {@code "nil"}
+     */
+    public static String nestedExpression(@Nullable final Object nested) {
+        if (!(nested instanceof Map)) {
+            return "nil";
+        }
+        final Map<?, ?> described = (Map<?, ?>) nested;
+        final List<String> named = new ArrayList<>();
+        if (described.get(PositionalParts.NESTED_NAMED) instanceof Map) {
+            for (Map.Entry<?, ?> entry : ((Map<?, ?>) described.get(PositionalParts.NESTED_NAMED)).entrySet()) {
+                named.add("\"" + escapeGoLiteral(String.valueOf(entry.getKey())) + "\": "
+                        + partEncodingExpression(asStringMap(entry.getValue())));
+            }
+        }
+        final List<String> prefix = new ArrayList<>();
+        if (described.get(PositionalParts.NESTED_PREFIX) instanceof List) {
+            for (Object position : (List<?>) described.get(PositionalParts.NESTED_PREFIX)) {
+                prefix.add(partEncodingExpression(asStringMap(position)));
+            }
+        }
+        final Object item = described.get(PositionalParts.NESTED_ITEM);
+        return "&nestedEncoding{named: map[string]partEncoding{" + String.join(", ", named) + "}, prefix: []partEncoding{"
+                + String.join(", ", prefix) + "}, item: " + (item == null ? "nil" : "&" + partEncodingExpression(asStringMap(item)))
+                + "}";
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> asStringMap(@Nullable final Object value) {
+        return value instanceof Map ? (Map<String, Object>) value : Map.of();
     }
 
     /** Escapes a value for a double-quoted Go string literal. */

@@ -296,5 +296,15 @@ class ElixirOperationBlocksTest {
         assertThat(blocks().orderedBodies()).containsExactly(
                 "parts, [], {\"image/png\", [{\"X-A\", \"b\"}]}");
     }
-}
 
+    @org.junit.jupiter.api.Test
+    @org.junit.jupiter.api.DisplayName("a nested encoding is built from its named properties (#69)")
+    void aNestedEncodingIsBuiltAsItsMap() {
+        java.util.Map<String, Object> named = java.util.Map.of("b",
+                java.util.Map.of("contentType", "text/plain", "headers", java.util.List.of()));
+        org.junit.jupiter.api.Assertions.assertEquals(
+                "%{named: %{\"b\" => {\"text/plain\", []}}, prefix: [], item: nil}",
+                ElixirOperationBlocks.nestedExpression(java.util.Map.of("named", named)));
+        org.junit.jupiter.api.Assertions.assertEquals("nil", ElixirOperationBlocks.nestedExpression(null));
+    }
+}

@@ -1348,6 +1348,15 @@ public class BaseApi: @unchecked Sendable {
         let safeName = try name.map { try sanitizeQuotedHeaderValue($0) } ?? ""
         let dispositionName = name == nil ? "form-data" : "form-data; name=\"\(safeName)\""
 
+        /* A part whose nested encoding applies (OpenAPI 3.2, #69) is a multipart body of its own. */
+        if let part = part, let nested = part.nested, let declared = part.contentType,
+           declared.lowercased().hasPrefix("multipart/") {
+            try appendNestedPart(
+                &pieces, &body, boundary: boundary, dispositionName: dispositionName, declared: declared,
+                headers: part.headers, value: value, nested: nested)
+            return
+        }
+
         /* The part headers after Content-Disposition: a declared Content-Type
          * replaces the one chosen here (a part with none gets it), then each
          * declared header follows in declaration order. */
@@ -1397,6 +1406,65 @@ public class BaseApi: @unchecked Sendable {
                 body.append(Data("--\(boundary)\r\nContent-Disposition: \(dispositionName)\(partHeaders(nil))\r\n\r\n\(value)\r\n".utf8))
             }
         }
+    }
+
+    /// Appends a part whose nested encoding applies (OpenAPI 3.2, one level, #69): its head carries the body's own
+    /// boundary, then the body's parts, then the body's closing delimiter. A positional body writes each item with the
+    /// encoding of its position. A named body writes each property of its JSON form with the encoding declared for it.
+    private static func appendNestedPart(
+        _ pieces: inout [MultipartPiece], _ body: inout Data, boundary: String, dispositionName: String,
+        declared: String, headers: [(name: String, value: String)], value: Any, nested: ValueSerializer.NestedEncoding
+    ) throws {
+        let inner = UUID().uuidString
+        var lines = "\r\nContent-Type: \(declared); boundary=\(inner)"
+        for header in headers {
+            lines += "\r\n\(header.name): \(header.value)"
+        }
+        body.append(Data("--\(boundary)\r\n\(dispositionName)\(lines)\r\n\r\n".utf8))
+        if !nested.prefix.isEmpty || nested.item != nil {
+            guard let items = value as? [Any] else {
+                throw ConfigurationException.invalidArgument("a nested positional encoding needs a list value")
+            }
+            for (index, item) in items.enumerated() {
+                let encoding = index < nested.prefix.count ? nested.prefix[index] : nested.item
+                let positioned: Any = encoding.map {
+                    ValueSerializer.EncodedPart(value: item, contentType: $0.contentType, headers: $0.headers)
+                } ?? item
+                let unwrapped = ValueSerializer.unwrapFormField(positioned)
+                try appendMultipartField(
+                    &pieces, &body, boundary: inner, name: nil, value: unwrapped.value, part: unwrapped.part)
+            }
+        } else {
+            let json = try ObjectSerializer.serialize(value)
+            let fields = try JSONDecoder().decode([String: ValueSerializer.NestedJSONValue].self, from: Data(json.utf8))
+            for key in fields.keys.sorted() {
+                let declaredPart = nested.named[key]
+                let elements: [ValueSerializer.NestedJSONValue]
+                if case .array(let list)? = fields[key] {
+                    elements = list
+                } else {
+                    elements = [fields[key] ?? .null]
+                }
+                for element in elements {
+                    let text: String
+                    var chosenType: String? = declaredPart?.contentType
+                    switch element {
+                    case .null: continue
+                    case .string(let string): text = string
+                    case .bool(let flag): text = flag ? "true" : "false"
+                    case .int(let number): text = String(number)
+                    case .double(let number): text = String(number)
+                    case .array, .object:
+                        text = String(decoding: try JSONEncoder().encode(element), as: UTF8.self)
+                        chosenType = chosenType ?? "application/json"
+                    }
+                    let part = ValueSerializer.EncodedPart(
+                        value: text, contentType: chosenType, headers: declaredPart?.headers ?? [])
+                    try appendMultipartField(&pieces, &body, boundary: inner, name: key, value: text, part: part)
+                }
+            }
+        }
+        body.append(Data("--\(inner)--\r\n".utf8))
     }
 
     /// Whether a non-string multipart value is a primitive that is written as

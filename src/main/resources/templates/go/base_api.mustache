@@ -7,6 +7,7 @@ import (
 	"crypto/tls"
 	"crypto/x509"
 	"encoding/base64"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -1276,6 +1277,9 @@ func writeUnnamedPart(writer *multipart.Writer, sink *multipartSink, part any) e
 	if value == nil {
 		return nil
 	}
+	if isNestedMultipart(encoding) {
+		return writeNestedPart(writer, sink, "form-data", value, encoding)
+	}
 	switch v := value.(type) {
 	case string:
 		w, err := unnamedPartWriter(writer, "", encoding)
@@ -1336,11 +1340,115 @@ func unnamedPartWriter(writer *multipart.Writer, contentType string, encoding *e
 	return writer.CreatePart(header)
 }
 
+// isNestedMultipart reports whether a part carries a nested encoding and a multipart Content-Type, the only
+// type a nested encoding applies to (OpenAPI 3.2, #69).
+func isNestedMultipart(encoding *encodedPart) bool {
+	return encoding != nil && encoding.nested != nil && strings.HasPrefix(strings.ToLower(encoding.contentType), "multipart/")
+}
+
+// sliceItems returns the items of a list value, one per element.
+func sliceItems(value any) ([]any, error) {
+	rv := reflect.ValueOf(value)
+	if rv.Kind() != reflect.Slice && rv.Kind() != reflect.Array {
+		return nil, fmt.Errorf("a nested positional encoding needs a list value")
+	}
+	items := make([]any, rv.Len())
+	for i := range items {
+		items[i] = rv.Index(i).Interface()
+	}
+	return items, nil
+}
+
+// writeNestedPart writes a part whose nested encoding applies (#69): its header with the body's own boundary,
+// then the body's parts, written through a multipart writer on the same sink so that file parts stay streamed.
+func writeNestedPart(writer *multipart.Writer, sink *multipartSink, disposition string, value any, encoding *encodedPart) error {
+	inner := uuid.New().String()
+	header := *encoding
+	header.contentType = encoding.contentType + "; boundary=" + inner
+	part, err := createOrderedPart(writer, encodedPartFields(disposition, "", &header))
+	if err != nil {
+		return fmt.Errorf("failed to create nested multipart part: %w", err)
+	}
+	body := multipart.NewWriter(part)
+	if err := body.SetBoundary(inner); err != nil {
+		return err
+	}
+	if err := writeNestedBody(body, sink, value, encoding.nested); err != nil {
+		return err
+	}
+	return body.Close()
+}
+
+// writeNestedBody writes the parts of a nested body: one unnamed part per item with the encoding of its
+// position for a positional body, or each property of the JSON form with the encoding declared for it.
+// A binary property is sent as its base64 text (a recorded limit, D286).
+func writeNestedBody(body *multipart.Writer, sink *multipartSink, value any, nested *nestedEncoding) error {
+	if len(nested.prefix) > 0 || nested.item != nil {
+		items, err := sliceItems(value)
+		if err != nil {
+			return err
+		}
+		for _, part := range pairOrderedParts(items, nested.prefix, nested.item) {
+			if err := writeUnnamedPart(body, sink, part); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+	raw, err := serialize(value)
+	if err != nil {
+		return fmt.Errorf("failed to marshal nested multipart body as JSON: %w", err)
+	}
+	decoder := json.NewDecoder(bytes.NewReader(raw))
+	decoder.UseNumber()
+	var fields map[string]any
+	if err := decoder.Decode(&fields); err != nil {
+		return fmt.Errorf("failed to read nested multipart body: %w", err)
+	}
+	keys := make([]string, 0, len(fields))
+	for key := range fields {
+		keys = append(keys, key)
+	}
+	sort.Strings(keys)
+	for _, key := range keys {
+		var declared *encodedPart
+		if enc, ok := nested.named[key]; ok {
+			declared = &encodedPart{contentType: enc.contentType, headers: enc.headers}
+		}
+		items, isList := fields[key].([]any)
+		if !isList {
+			items = []any{fields[key]}
+		}
+		for _, item := range items {
+			if err := writeMultipartField(body, sink, key, item, declared); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// nestedValueReplayable reports whether the parts of a nested body can be sent again: every file part of a
+// positional body is replayable. A named body is JSON and carries no file part.
+func nestedValueReplayable(value any, encoding *encodedPart) bool {
+	if encoding == nil || encoding.nested == nil || len(encoding.nested.prefix) == 0 && encoding.nested.item == nil {
+		return true
+	}
+	items, err := sliceItems(value)
+	if err != nil {
+		return true
+	}
+	return orderedPartsReplayable(pairOrderedParts(items, encoding.nested.prefix, encoding.nested.item))
+}
+
 // orderedPartsReplayable reports whether an ordered multipart body can be sent again: every file
 // part is replayable.
 func orderedPartsReplayable(parts orderedParts) bool {
 	for _, part := range parts {
-		value, _, _ := unwrapFormValue(part)
+		value, _, encoding := unwrapFormValue(part)
+		if !nestedValueReplayable(value, encoding) {
+			return false
+		}
 		if source, ok := value.(*BodySource); ok && source != nil && !source.Replayable() {
 			return false
 		}
@@ -1352,7 +1460,19 @@ func orderedPartsReplayable(parts orderedParts) bool {
 // every file part (a *BodySource, or a slice of them) is replayable.
 func multipartFieldsReplayable(fields map[string]any) bool {
 	for _, field := range fields {
-		value, _, _ := unwrapFormValue(field)
+		value, _, encoding := unwrapFormValue(field)
+		if encoding != nil && encoding.nested != nil {
+			elements := []any{value}
+			if reflect.ValueOf(value).Kind() == reflect.Slice {
+				elements, _ = sliceItems(value)
+			}
+			for _, element := range elements {
+				if !nestedValueReplayable(element, encoding) {
+					return false
+				}
+			}
+			continue
+		}
 		if source, ok := value.(*BodySource); ok && source != nil && !source.Replayable() {
 			return false
 		}
@@ -1476,6 +1596,12 @@ func buildMultipartBodyOrdered(formFields map[string]any, boundary string, order
 func writeMultipartField(writer *multipart.Writer, sink *multipartSink, name string, value any, encoding *encodedPart) error {
 	if value == nil {
 		return nil
+	}
+	if isNestedMultipart(encoding) {
+		if err := validateMultipartFieldName(name); err != nil {
+			return err
+		}
+		return writeNestedPart(writer, sink, fmt.Sprintf(`form-data; name="%s"`, escapeQuotes(name)), value, encoding)
 	}
 	switch v := value.(type) {
 	case string:
