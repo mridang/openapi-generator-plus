@@ -409,4 +409,12 @@ class BasicAuthenticatorTest {
         )
     }
 {{/kotlinClient.hasDigestAuth}}
+
+    @Test
+    @DisplayName("a password given as a secret is sent as the same bytes and never printed")
+    fun aSecretPasswordIsSentAsTheSameBytes() = runBlocking {
+        val auth = BasicAuthenticator("https://api.example.com", "alice", {{secretTypeName}}("s3cret"))
+        assertEquals("Basic YWxpY2U6czNjcmV0", auth.getAuthHeaders()["Authorization"])
+        assertFalse(auth.toString().contains("s3cret"))
+    }
 }

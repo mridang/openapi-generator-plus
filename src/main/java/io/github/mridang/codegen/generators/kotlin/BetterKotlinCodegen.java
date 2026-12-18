@@ -789,6 +789,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                             "test/DefaultApiClientTest.mustache",
                             testFolder,
                             "DefaultApiClientTest.kt");
+            filePlan.add("test/SecretStringTest.mustache", testFolder, "SecretStringTest.kt");
             filePlan.add(
                             "test/ObjectSerializerTest.mustache",
                             testFolder,

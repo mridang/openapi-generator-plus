@@ -3208,11 +3208,11 @@ class ObjectSerializerTest {
         fun readOnlyAndWriteOnlyPropertiesHaveNoWireEffect() {
             val decoded = serializer.deserialize<{{modelPackage}}.Account>("{\"id\":7,\"username\":\"u\"}")
             assertEquals(7L, decoded!!.id)
-            val json = serializer.serialize({{modelPackage}}.Account(username = "u", password = "p"))
+            val json = serializer.serialize({{modelPackage}}.Account(username = "u", password = {{secretTypeName}}("p")))
             assertTrue(json.contains("\"password\":\"p\""), json)
             val withPassword =
                 serializer.deserialize<{{modelPackage}}.Account>("{\"id\":7,\"username\":\"u\",\"password\":\"p\"}")
-            assertEquals("p", withPassword!!.password)
+            assertEquals("p", withPassword!!.password!!.{{secretAccessor}}())
         }
 
         @Test
@@ -3237,12 +3237,12 @@ class ObjectSerializerTest {
         @Tag("misc242")
         @DisplayName("a read Only or write Only property has no wire effect and is read and written like others")
         fun aReadOnlyOrWriteOnlyPropertyHasNoWireEffectAndIsReadAndWrittenLikeOthers() {
-            val json = serializer.serialize({{modelPackage}}.Account(id = 7, username = "u", password = "p"))
+            val json = serializer.serialize({{modelPackage}}.Account(id = 7, username = "u", password = {{secretTypeName}}("p")))
             assertTrue(json.contains("\"id\":7"), json)
             assertTrue(json.contains("\"password\":\"p\""), json)
             val back = serializer.deserialize<{{modelPackage}}.Account>(json)
             assertEquals(7L, back!!.id)
-            assertEquals("p", back.password)
+            assertEquals("p", back.password!!.{{secretAccessor}}())
         }
 
         @Test
@@ -3257,7 +3257,7 @@ class ObjectSerializerTest {
         @Tag("serializationobject018")
         @DisplayName("a write Only property is serialized")
         fun writeOnlyPropertyIsSerialized() {
-            val json = serializer.serialize({{modelPackage}}.Account(username = "u", password = "p"))
+            val json = serializer.serialize({{modelPackage}}.Account(username = "u", password = {{secretTypeName}}("p")))
             assertTrue(json.contains("\"password\":\"p\""), json)
         }
 
@@ -3280,7 +3280,7 @@ class ObjectSerializerTest {
         @Tag("serializationobject007")
         @DisplayName("a password format property is masked in to String and kept on the wire")
         fun passwordIsRedactedInToString() {
-            val account = {{modelPackage}}.Account(username = "u", password = "hunter2")
+            val account = {{modelPackage}}.Account(username = "u", password = {{secretTypeName}}("hunter2"))
             assertFalse(account.toString().contains("hunter2"), account.toString())
             assertTrue(account.toString().contains("password=***"), account.toString())
             assertTrue(serializer.serialize(account).contains("\"password\":\"hunter2\""))
@@ -4550,7 +4550,7 @@ class ObjectSerializerTest {
     @Tag("serialization112")
     @DisplayName("a password property is masked in the string and debug forms of a model")
     fun aPasswordPropertyIsMaskedInTheStringAndDebugFormsOfAModel() = runBlocking<Unit> {
-        val user = {{modelPackage}}.Account(username = "u", password = "hunter2")
+        val user = {{modelPackage}}.Account(username = "u", password = {{secretTypeName}}("hunter2"))
         assertFalse(user.toString().contains("hunter2"), user.toString())
         assertTrue(serializer.serialize(user).contains("hunter2"))
     }
