@@ -34,6 +34,20 @@ public interface IAdoptionsApi
         CancellationToken cancellationToken = default
     );
 
+    /// <summary>The <c>FindPetsByStatus</c> operation.</summary>
+    [Obsolete("This operation is deprecated.")]
+    global::System.Threading.Tasks.Task<List<Pet>> FindPetsByStatusAsync(
+        FindPetsByStatusOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>FindPetsByStatus</c> operation with its status code, headers and body.</summary>
+    [Obsolete("This operation is deprecated.")]
+    global::System.Threading.Tasks.Task<ApiResult<List<Pet>>> FindPetsByStatusWithHttpInfoAsync(
+        FindPetsByStatusOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
     /// <summary>The <c>GetAdoption</c> operation.</summary>
     global::System.Threading.Tasks.Task<AdoptionResult> GetAdoptionAsync(
         Guid adoptionId,

@@ -152,6 +152,9 @@ func TestClient_ApiGroupsAreAccessible(t *testing.T) {
 	if client.Health == nil {
 		t.Fatal("expected non-nil API group field")
 	}
+	if client.Notices == nil {
+		t.Fatal("expected non-nil API group field")
+	}
 	if client.Pet == nil {
 		t.Fatal("expected non-nil API group field")
 	}
@@ -444,7 +447,7 @@ func TestClient_EveryAPIGroupHasAnInterfaceListingItsOperationsAndTheWithHttpInf
 	t.Parallel()
 	var _ petstore.AdoptionsApiInterface = (*petstore.AdoptionsApi)(nil)
 	groupAdoptionsApi := reflect.TypeOf((*petstore.AdoptionsApiInterface)(nil)).Elem()
-	for _, name := range []string{"CreateAdoption", "CreateAdoptionWithHTTPInfo", "GetAdoption", "GetAdoptionWithHTTPInfo", "UploadAdoptionContract", "UploadAdoptionContractWithHTTPInfo"} {
+	for _, name := range []string{"CreateAdoption", "CreateAdoptionWithHTTPInfo", "FindPetsByStatus", "FindPetsByStatusWithHTTPInfo", "GetAdoption", "GetAdoptionWithHTTPInfo", "UploadAdoptionContract", "UploadAdoptionContractWithHTTPInfo"} {
 		if _, ok := groupAdoptionsApi.MethodByName(name); !ok {
 			t.Errorf("expected AdoptionsApiInterface to list %s", name)
 		}
@@ -461,6 +464,13 @@ func TestClient_EveryAPIGroupHasAnInterfaceListingItsOperationsAndTheWithHttpInf
 	for _, name := range []string{"PingHealth", "PingHealthWithHTTPInfo", "ProbeHealth", "ProbeHealthWithHTTPInfo"} {
 		if _, ok := groupHealthApi.MethodByName(name); !ok {
 			t.Errorf("expected HealthApiInterface to list %s", name)
+		}
+	}
+	var _ petstore.NoticesApiInterface = (*petstore.NoticesApi)(nil)
+	groupNoticesApi := reflect.TypeOf((*petstore.NoticesApiInterface)(nil)).Elem()
+	for _, name := range []string{"AcknowledgeNotice", "AcknowledgeNoticeWithHTTPInfo", "AttachNoticeImage", "AttachNoticeImageWithHTTPInfo"} {
+		if _, ok := groupNoticesApi.MethodByName(name); !ok {
+			t.Errorf("expected NoticesApiInterface to list %s", name)
 		}
 	}
 	var _ petstore.PetApiInterface = (*petstore.PetApi)(nil)
@@ -499,6 +509,7 @@ func TestClient_TheGroupInterfaceListsExactlyThePublicOperationsOfTheGroupClass(
 	assertSameMethodNames(t, "AdoptionsApi", reflect.TypeOf((*petstore.AdoptionsApiInterface)(nil)).Elem(), reflect.TypeOf(&petstore.AdoptionsApi{}))
 	assertSameMethodNames(t, "DocumentsApi", reflect.TypeOf((*petstore.DocumentsApiInterface)(nil)).Elem(), reflect.TypeOf(&petstore.DocumentsApi{}))
 	assertSameMethodNames(t, "HealthApi", reflect.TypeOf((*petstore.HealthApiInterface)(nil)).Elem(), reflect.TypeOf(&petstore.HealthApi{}))
+	assertSameMethodNames(t, "NoticesApi", reflect.TypeOf((*petstore.NoticesApiInterface)(nil)).Elem(), reflect.TypeOf(&petstore.NoticesApi{}))
 	assertSameMethodNames(t, "PetApi", reflect.TypeOf((*petstore.PetApiInterface)(nil)).Elem(), reflect.TypeOf(&petstore.PetApi{}))
 	assertSameMethodNames(t, "ProblemsApi", reflect.TypeOf((*petstore.ProblemsApiInterface)(nil)).Elem(), reflect.TypeOf(&petstore.ProblemsApi{}))
 	assertSameMethodNames(t, "StoreApi", reflect.TypeOf((*petstore.StoreApiInterface)(nil)).Elem(), reflect.TypeOf(&petstore.StoreApi{}))
@@ -535,6 +546,10 @@ type fakeHealthApi struct {
 	petstore.HealthApiInterface
 }
 
+type fakeNoticesApi struct {
+	petstore.NoticesApiInterface
+}
+
 type fakePetApi struct {
 	petstore.PetApiInterface
 }
@@ -568,6 +583,9 @@ func TestClient_ClientInterfaceExposesEveryGroupTypedAsItsInterfaceAndClose(t *t
 	if viaInterface.HealthApi() != client.Health {
 		t.Errorf("expected HealthApi() to return the API group field")
 	}
+	if viaInterface.NoticesApi() != client.Notices {
+		t.Errorf("expected NoticesApi() to return the API group field")
+	}
 	if viaInterface.PetApi() != client.Pet {
 		t.Errorf("expected PetApi() to return the API group field")
 	}
@@ -592,6 +610,7 @@ func TestClient_AFakeClientBuiltFromFakeGroupsNeverOpensAConnectionAndClosingItD
 		Adoptions: fakeAdoptionsApi{},
 		Documents: fakeDocumentsApi{},
 		Health:    fakeHealthApi{},
+		Notices:   fakeNoticesApi{},
 		Pet:       fakePetApi{},
 		Problems:  fakeProblemsApi{},
 		Store:     fakeStoreApi{},

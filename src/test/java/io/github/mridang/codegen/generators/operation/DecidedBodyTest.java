@@ -186,6 +186,25 @@ class DecidedBodyTest {
     }
 
     @org.junit.jupiter.api.Test
+    void aRetypedBodyIsDocumentedAsTheNewType() {
+        org.openapitools.codegen.CodegenOperation op = new org.openapitools.codegen.CodegenOperation();
+        op.bodyParam = new org.openapitools.codegen.CodegenParameter();
+        op.bodyParam.dataType = "File";
+        op.bodyParam.vendorExtensions.put("docType", "File");
+        org.openapitools.codegen.CodegenParameter listed = new org.openapitools.codegen.CodegenParameter();
+        listed.isBodyParam = true;
+        listed.vendorExtensions.put("docType", "File");
+        org.openapitools.codegen.CodegenParameter query = new org.openapitools.codegen.CodegenParameter();
+        query.vendorExtensions.put("docType", "File");
+        op.allParams.add(listed);
+        op.allParams.add(query);
+        DecidedBody.retypePrintedUpload(op, "File", "Upload");
+        org.junit.jupiter.api.Assertions.assertEquals("Upload", op.bodyParam.vendorExtensions.get("docType"));
+        org.junit.jupiter.api.Assertions.assertEquals("Upload", listed.vendorExtensions.get("docType"));
+        org.junit.jupiter.api.Assertions.assertEquals("File", query.vendorExtensions.get("docType"));
+    }
+
+    @org.junit.jupiter.api.Test
     void aBodyPrintedAsAnotherTypeIsNotRetyped() {
         org.openapitools.codegen.CodegenOperation op = new org.openapitools.codegen.CodegenOperation();
         op.bodyParam = new org.openapitools.codegen.CodegenParameter();

@@ -12,15 +12,51 @@
 use super::Default;
 use super::Environment;
 use super::File;
-use super::Network;
-use super::ParcelList;
-use super::ParcelSeal;
-use super::Range;
+use super::Platform;
+use super::Runtime;
 use super::Thread;
 use super::WorkspaceChannels;
+use super::IPAM;
+
+/// Typed enum for Workspace.outcome.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize)]
+pub enum WorkspaceOutcomeEnum {
+    /// Represents the value "reserved_name".
+    #[default]
+    #[serde(rename = "reserved_name")]
+    ReservedName,
+    /// Represents the value "invalid_profile".
+    #[serde(rename = "invalid_profile")]
+    InvalidProfile,
+}
+
+impl std::fmt::Display for WorkspaceOutcomeEnum {
+    /// Writes the wire value, not the variant name.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            WorkspaceOutcomeEnum::ReservedName => "reserved_name",
+            WorkspaceOutcomeEnum::InvalidProfile => "invalid_profile",
+        })
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for WorkspaceOutcomeEnum {
+    /// Reads a declared wire value; any other value fails the decode with an
+    /// error that names the enum and the value.
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let value = <String as serde::Deserialize>::deserialize(deserializer)?;
+        match value.as_str() {
+            "reserved_name" => Ok(WorkspaceOutcomeEnum::ReservedName),
+            "invalid_profile" => Ok(WorkspaceOutcomeEnum::InvalidProfile),
+            _ => Err(serde::de::Error::custom(format!(
+                "unknown value {value:?} for enum WorkspaceOutcomeEnum"
+            ))),
+        }
+    }
+}
 
 /// Workspace is a model class generated from the OpenAPI schema.
-#[derive(Debug, Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize, serde::Deserialize)]
 pub struct Workspace {
     #[serde(rename = "accept", skip_serializing_if = "Option::is_none")]
     pub accept: Option<String>,
@@ -34,14 +70,14 @@ pub struct Workspace {
     pub fallback: Option<Default>,
     #[serde(rename = "channels", skip_serializing_if = "Option::is_none")]
     pub channels: Option<WorkspaceChannels>,
-    #[serde(rename = "span", skip_serializing_if = "Option::is_none")]
-    pub span: Option<Range>,
-    #[serde(rename = "route", skip_serializing_if = "Option::is_none")]
-    pub route: Option<Network>,
-    #[serde(rename = "parcels", skip_serializing_if = "Option::is_none")]
-    pub parcels: Option<ParcelList>,
-    #[serde(rename = "seal", skip_serializing_if = "Option::is_none")]
-    pub seal: Option<ParcelSeal>,
+    #[serde(rename = "engine", skip_serializing_if = "Option::is_none")]
+    pub engine: Option<Runtime>,
+    #[serde(rename = "host", skip_serializing_if = "Option::is_none")]
+    pub host: Option<Platform>,
+    #[serde(rename = "IPAM", skip_serializing_if = "Option::is_none")]
+    pub ipam: Option<IPAM>,
+    #[serde(rename = "outcome", skip_serializing_if = "Option::is_none")]
+    pub outcome: Option<WorkspaceOutcomeEnum>,
 }
 
 impl Workspace {
@@ -54,10 +90,10 @@ impl Workspace {
             stage: None,
             fallback: None,
             channels: None,
-            span: None,
-            route: None,
-            parcels: None,
-            seal: None,
+            engine: None,
+            host: None,
+            ipam: None,
+            outcome: None,
         }
     }
 
@@ -109,35 +145,35 @@ impl Workspace {
         self
     }
 
-    /// Returns this value with `span` replaced, every other field kept.
+    /// Returns this value with `engine` replaced, every other field kept.
     /// A model is not changed in place: bind the result, or call it on a
     /// clone to keep the original.
-    pub fn with_span(mut self, span: Range) -> Self {
-        self.span = Some(span);
+    pub fn with_engine(mut self, engine: Runtime) -> Self {
+        self.engine = Some(engine);
         self
     }
 
-    /// Returns this value with `route` replaced, every other field kept.
+    /// Returns this value with `host` replaced, every other field kept.
     /// A model is not changed in place: bind the result, or call it on a
     /// clone to keep the original.
-    pub fn with_route(mut self, route: Network) -> Self {
-        self.route = Some(route);
+    pub fn with_host(mut self, host: Platform) -> Self {
+        self.host = Some(host);
         self
     }
 
-    /// Returns this value with `parcels` replaced, every other field kept.
+    /// Returns this value with `ipam` replaced, every other field kept.
     /// A model is not changed in place: bind the result, or call it on a
     /// clone to keep the original.
-    pub fn with_parcels(mut self, parcels: ParcelList) -> Self {
-        self.parcels = Some(parcels);
+    pub fn with_ipam(mut self, ipam: IPAM) -> Self {
+        self.ipam = Some(ipam);
         self
     }
 
-    /// Returns this value with `seal` replaced, every other field kept.
+    /// Returns this value with `outcome` replaced, every other field kept.
     /// A model is not changed in place: bind the result, or call it on a
     /// clone to keep the original.
-    pub fn with_seal(mut self, seal: ParcelSeal) -> Self {
-        self.seal = Some(seal);
+    pub fn with_outcome(mut self, outcome: WorkspaceOutcomeEnum) -> Self {
+        self.outcome = Some(outcome);
         self
     }
 }

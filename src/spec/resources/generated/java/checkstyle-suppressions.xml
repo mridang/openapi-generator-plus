@@ -46,6 +46,11 @@
        lowercase letters. -->
   <suppress checks="MethodName|ParameterName" files="[\\/]api[\\/]options[\\/][^\\/]*(Options|ResponseHeaders)\.java$"/>
 
+  <!-- A model builder method and its parameter are named after the document's
+       property, which keeps its name when it equals its type (a property IPAM of
+       type IPAM), so the generator cannot guarantee a leading lowercase letter. -->
+  <suppress checks="MethodName|ParameterName" files="[\\/]models[\\/][^\\/]*\.java$"/>
+
   <!-- Operation names are identical in all twelve SDKs, and two operationIds that
        collide (status and Status, or a repeated id) get a numbered name such as
        submitTicket_0, so a method of an API file may carry an underscore. -->

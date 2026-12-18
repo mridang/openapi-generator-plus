@@ -10,12 +10,65 @@
 
 package com.example.petstore.models;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonValue;
 import javax.annotation.Nullable;
 
 /** Workspace. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = Workspace.Builder.class)
 public class Workspace {
+
+  /** Allowed values for the {@code outcome} property. */
+  public enum OutcomeEnum {
+    /** The {@code "reserved_name"} value. */
+    RESERVED_NAME("reserved_name"),
+    /** The {@code "invalid_profile"} value. */
+    INVALID_PROFILE("invalid_profile");
+
+    private final String value;
+
+    OutcomeEnum(String value) {
+      this.value = value;
+    }
+
+    /**
+     * Returns the wire value of this enum constant.
+     *
+     * @return the wire value
+     */
+    @JsonValue
+    public String getValue() {
+      return value;
+    }
+
+    /**
+     * Returns the wire value, so the string form of a constant is what is sent.
+     *
+     * @return the wire value as a string
+     */
+    @Override
+    public String toString() {
+      return String.valueOf(value);
+    }
+
+    /**
+     * Returns the enum constant for the given wire value.
+     *
+     * @param value the wire value
+     * @return the matching enum constant
+     * @throws IllegalArgumentException if no constant matches
+     */
+    @JsonCreator
+    public static OutcomeEnum fromValue(String value) {
+      for (OutcomeEnum b : values()) {
+        if (java.util.Objects.equals(b.value, value)) {
+          return b;
+        }
+      }
+      throw new IllegalArgumentException("Unexpected value '" + value + "' for enum OutcomeEnum");
+    }
+  }
 
   /** The {@code accept} property. */
   @JsonProperty("accept")
@@ -47,25 +100,25 @@ public class Workspace {
   @Nullable
   public final WorkspaceChannels channels;
 
-  /** The {@code span} property. */
-  @JsonProperty("span")
+  /** The {@code engine} property. */
+  @JsonProperty("engine")
   @Nullable
-  public final Range span;
+  public final ModelRuntime engine;
 
-  /** The {@code route} property. */
-  @JsonProperty("route")
+  /** The {@code host} property. */
+  @JsonProperty("host")
   @Nullable
-  public final Network route;
+  public final Platform host;
 
-  /** The {@code parcels} property. */
-  @JsonProperty("parcels")
+  /** The {@code IPAM} property. */
+  @JsonProperty("IPAM")
   @Nullable
-  public final ParcelList parcels;
+  public final IPAM IPAM;
 
-  /** The {@code seal} property. */
-  @JsonProperty("seal")
+  /** The {@code outcome} property. */
+  @JsonProperty("outcome")
   @Nullable
-  public final ParcelSeal seal;
+  public final OutcomeEnum outcome;
 
   /** Creates an instance with every property at its default. */
   public Workspace() {
@@ -83,10 +136,10 @@ public class Workspace {
     this.stage = builder.stage;
     this.fallback = builder.fallback;
     this.channels = builder.channels;
-    this.span = builder.span;
-    this.route = builder.route;
-    this.parcels = builder.parcels;
-    this.seal = builder.seal;
+    this.engine = builder.engine;
+    this.host = builder.host;
+    this.IPAM = builder.IPAM;
+    this.outcome = builder.outcome;
   }
 
   /**
@@ -112,10 +165,10 @@ public class Workspace {
     builder.stage = this.stage;
     builder.fallback = this.fallback;
     builder.channels = this.channels;
-    builder.span = this.span;
-    builder.route = this.route;
-    builder.parcels = this.parcels;
-    builder.seal = this.seal;
+    builder.engine = this.engine;
+    builder.host = this.host;
+    builder.IPAM = this.IPAM;
+    builder.outcome = this.outcome;
     return builder;
   }
 
@@ -134,10 +187,10 @@ public class Workspace {
     @Nullable private Environment stage;
     @Nullable private ModelDefault fallback;
     @Nullable private WorkspaceChannels channels;
-    @Nullable private Range span;
-    @Nullable private Network route;
-    @Nullable private ParcelList parcels;
-    @Nullable private ParcelSeal seal;
+    @Nullable private ModelRuntime engine;
+    @Nullable private Platform host;
+    @Nullable private IPAM IPAM;
+    @Nullable private OutcomeEnum outcome;
 
     private Builder() {}
 
@@ -214,50 +267,50 @@ public class Workspace {
     }
 
     /**
-     * Sets the "span" property.
+     * Sets the "engine" property.
      *
-     * @param span the new value
+     * @param engine the new value
      * @return this builder
      */
-    @JsonProperty("span")
-    public Builder span(@Nullable Range span) {
-      this.span = span;
+    @JsonProperty("engine")
+    public Builder engine(@Nullable ModelRuntime engine) {
+      this.engine = engine;
       return this;
     }
 
     /**
-     * Sets the "route" property.
+     * Sets the "host" property.
      *
-     * @param route the new value
+     * @param host the new value
      * @return this builder
      */
-    @JsonProperty("route")
-    public Builder route(@Nullable Network route) {
-      this.route = route;
+    @JsonProperty("host")
+    public Builder host(@Nullable Platform host) {
+      this.host = host;
       return this;
     }
 
     /**
-     * Sets the "parcels" property.
+     * Sets the "IPAM" property.
      *
-     * @param parcels the new value
+     * @param IPAM the new value
      * @return this builder
      */
-    @JsonProperty("parcels")
-    public Builder parcels(@Nullable ParcelList parcels) {
-      this.parcels = parcels;
+    @JsonProperty("IPAM")
+    public Builder IPAM(@Nullable IPAM IPAM) {
+      this.IPAM = IPAM;
       return this;
     }
 
     /**
-     * Sets the "seal" property.
+     * Sets the "outcome" property.
      *
-     * @param seal the new value
+     * @param outcome the new value
      * @return this builder
      */
-    @JsonProperty("seal")
-    public Builder seal(@Nullable ParcelSeal seal) {
-      this.seal = seal;
+    @JsonProperty("outcome")
+    public Builder outcome(@Nullable OutcomeEnum outcome) {
+      this.outcome = outcome;
       return this;
     }
 
@@ -295,16 +348,16 @@ public class Workspace {
         && java.util.Objects.equals(this.stage, other.stage)
         && java.util.Objects.equals(this.fallback, other.fallback)
         && java.util.Objects.equals(this.channels, other.channels)
-        && java.util.Objects.equals(this.span, other.span)
-        && java.util.Objects.equals(this.route, other.route)
-        && java.util.Objects.equals(this.parcels, other.parcels)
-        && java.util.Objects.equals(this.seal, other.seal);
+        && java.util.Objects.equals(this.engine, other.engine)
+        && java.util.Objects.equals(this.host, other.host)
+        && java.util.Objects.equals(this.IPAM, other.IPAM)
+        && java.util.Objects.equals(this.outcome, other.outcome);
   }
 
   @Override
   public int hashCode() {
     return java.util.Objects.hash(
-        accept, attachment, worker, stage, fallback, channels, span, route, parcels, seal);
+        accept, attachment, worker, stage, fallback, channels, engine, host, IPAM, outcome);
   }
 
   @Override
@@ -317,10 +370,10 @@ public class Workspace {
     sb.append(", stage=").append(stage);
     sb.append(", fallback=").append(fallback);
     sb.append(", channels=").append(channels);
-    sb.append(", span=").append(span);
-    sb.append(", route=").append(route);
-    sb.append(", parcels=").append(parcels);
-    sb.append(", seal=").append(seal);
+    sb.append(", engine=").append(engine);
+    sb.append(", host=").append(host);
+    sb.append(", IPAM=").append(IPAM);
+    sb.append(", outcome=").append(outcome);
     sb.append("}");
     return sb.toString();
   }

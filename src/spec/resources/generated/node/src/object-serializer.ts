@@ -42,6 +42,7 @@ const NESTED_MODELS: Readonly<
   AccessRefusal: [["error", "AccessRefusalError", false]],
   AccessRefusalError: [],
   Account: [],
+  AcknowledgeNoticeRequest: [],
   AddPetPhotosRequest: [["metadata", "PhotoMetadata", false]],
   Adoption: [],
   AdoptionOutcome: [],
@@ -67,6 +68,8 @@ const NESTED_MODELS: Readonly<
   Blobs: [],
   Bucket: [],
   Car: [],
+  CatalogEntry: [],
+  CatalogEntryBase: [],
   Category: [],
   Circle: [],
   ClientErrorModel: [],
@@ -93,6 +96,7 @@ const NESTED_MODELS: Readonly<
   Employee: [["department", "Department", false]],
   EnumFlags: [],
   Environment: [],
+  EpisodeEntry: [],
   File: [],
   File2: [],
   FormatDefaults: [],
@@ -101,6 +105,7 @@ const NESTED_MODELS: Readonly<
   GeoPoint: [],
   GetStagingPetInfoServerModel: [],
   GetWorkspaceWindowParameter: [],
+  IPAM: [],
   IdOrCode: [],
   JournalEntry: [],
   Label: [],
@@ -125,18 +130,14 @@ const NESTED_MODELS: Readonly<
   Moments: [],
   NativeValues: [],
   NestedMapHolder: [],
-  Network: [],
   Note: [],
+  NoticeAcknowledgement: [],
   NullableBalance: [],
   NullableContainers: [],
   NumberChoice: [],
   Order: [],
   Packet: [],
   Parcel: [],
-  ParcelList: [["parcels", "ParcelListParcelsItem", false]],
-  ParcelListParcelsItem: [],
-  ParcelSeal: [],
-  ParcelSealKeyed: [],
   Pet: [
     ["category", "Category", false],
     ["tags", "Tag", false],
@@ -175,13 +176,13 @@ const NESTED_MODELS: Readonly<
   PhotoMetadata: [["location", "PhotoMetadataLocation", false]],
   PhotoMetadataLocation: [],
   PlanShelvesRequest: [["slots", "ShelfSlot", true]],
+  Platform: [],
   PortExposure: [],
   PostNoteRequest: [],
   PriceBounds: [],
   Priority: [],
   ProbeHealthProbeParameter: [],
   ProjectNotFound: [],
-  Range: [],
   Rank: [],
   Reading: [],
   ReadingInlineLevel: [],
@@ -199,6 +200,7 @@ const NESTED_MODELS: Readonly<
   ReservedWordRequired: [],
   RetentionLength: [],
   Roster: [],
+  Runtime: [],
   Sensors: [],
   Separator: [],
   SetPetAvatarRequest: [],
@@ -245,6 +247,7 @@ const NESTED_MODELS: Readonly<
   Token: [],
   TracingConfiguration: [],
   TracingConfiguration2: [],
+  TrackEntry: [],
   TreatmentChoice: [],
   TreatmentRecord: [],
   TreeNode: [["child", "TreeNode", false]],
@@ -266,9 +269,9 @@ const NESTED_MODELS: Readonly<
     ["worker", "Thread", false],
     ["stage", "Environment", false],
     ["fallback", "ModelDefault", false],
-    ["span", "Range", false],
-    ["route", "Network", false],
-    ["parcels", "ParcelList", false],
+    ["engine", "Runtime", false],
+    ["host", "Platform", false],
+    ["IPAM", "IPAM", false],
   ],
   WorkspaceChannels: [],
   Wrapper: [["inner", "WrapperInner", false]],
@@ -1022,11 +1025,6 @@ function decodePlainVariant(json: unknown, schemaName: string): unknown {
   }
   if (name === "unknown" || name === "any") {
     return json;
-  }
-  if (name === "object") {
-    return json !== null && typeof json === "object" && !Array.isArray(json)
-      ? json
-      : NO_VARIANT_MATCH;
   }
   if (name === "bigint") {
     return decodeInt64Variant(json);
@@ -2048,11 +2046,6 @@ export class ObjectSerializer {
               );
               revalidateNestedFields(variant);
               return new (cls as unknown as new (i: unknown) => T)(variant);
-            }
-            /* A mapped value may select a variant that is no model class, such as an empty closed object. */
-            const plain = decodePlainVariant(json, targetName);
-            if (plain !== NO_VARIANT_MATCH) {
-              return new (cls as unknown as new (i: unknown) => T)(plain);
             }
             /**
              * 4.7 — The mapping names a class that doesn't exist in the

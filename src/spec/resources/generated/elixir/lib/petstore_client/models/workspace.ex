@@ -14,6 +14,40 @@ defmodule PetstoreClient.Models.Workspace do
 
   """
 
+  defmodule OutcomeEnum do
+    @moduledoc "Allowed values of Workspace.outcome"
+
+    @typedoc "One of the allowed enum atoms for Workspace.outcome."
+    @type t :: :reserved_name | :invalid_profile
+
+    @doc "Enum value `reserved_name`"
+    def reserved_name, do: :reserved_name
+
+    @doc "Enum value `invalid_profile`"
+    def invalid_profile, do: :invalid_profile
+
+    @doc "All allowed values as atoms."
+    @spec all_values() :: [t(), ...]
+    def all_values do
+      [reserved_name(), invalid_profile()]
+    end
+
+    @doc "Map an atom to its wire value."
+    @spec value(t()) :: String.t()
+    def value(:reserved_name), do: "reserved_name"
+    def value(:invalid_profile), do: "invalid_profile"
+
+    @doc """
+    Map a wire value back to its atom, the inverse of `value/1`.
+
+    Returns `{:error, value}` for an unrecognised wire value.
+    """
+    @spec from_value(term()) :: t() | {:error, term()}
+    def from_value("reserved_name"), do: :reserved_name
+    def from_value("invalid_profile"), do: :invalid_profile
+    def from_value(value), do: {:error, value}
+  end
+
   @type t :: %__MODULE__{
           accept: String.t() | nil,
           attachment: PetstoreClient.Models.File.t() | nil,
@@ -21,10 +55,10 @@ defmodule PetstoreClient.Models.Workspace do
           stage: PetstoreClient.Models.Environment.t() | nil,
           fallback: PetstoreClient.Models.Default.t() | nil,
           channels: PetstoreClient.Models.WorkspaceChannels.t() | nil,
-          span: PetstoreClient.Models.Range.t() | nil,
-          route: PetstoreClient.Models.Network.t() | nil,
-          parcels: PetstoreClient.Models.ParcelList.t() | nil,
-          seal: PetstoreClient.Models.ParcelSeal.t() | nil
+          engine: PetstoreClient.Models.Runtime.t() | nil,
+          host: PetstoreClient.Models.Platform.t() | nil,
+          ipam: PetstoreClient.Models.IPAM.t() | nil,
+          outcome: OutcomeEnum.t() | nil
         }
 
   defstruct [
@@ -34,10 +68,10 @@ defmodule PetstoreClient.Models.Workspace do
     :stage,
     :fallback,
     :channels,
-    :span,
-    :route,
-    :parcels,
-    :seal
+    :engine,
+    :host,
+    :ipam,
+    :outcome
   ]
 
   @doc "Attribute mapping from Elixir field name to JSON key."
@@ -50,10 +84,10 @@ defmodule PetstoreClient.Models.Workspace do
       stage: "stage",
       fallback: "fallback",
       channels: "channels",
-      span: "span",
-      route: "route",
-      parcels: "parcels",
-      seal: "seal"
+      engine: "engine",
+      host: "host",
+      ipam: "IPAM",
+      outcome: "outcome"
     }
   end
 
@@ -73,10 +107,10 @@ defmodule PetstoreClient.Models.Workspace do
       "stage",
       "fallback",
       "channels",
-      "span",
-      "route",
-      "parcels",
-      "seal"
+      "engine",
+      "host",
+      "IPAM",
+      "outcome"
     ]
   end
 
@@ -131,10 +165,10 @@ defmodule PetstoreClient.Models.Workspace do
       stage: "Environment",
       fallback: "Default",
       channels: "WorkspaceChannels",
-      span: "Range",
-      route: "Network",
-      parcels: "ParcelList",
-      seal: "ParcelSeal"
+      engine: "Runtime",
+      host: "Platform",
+      ipam: "IPAM",
+      outcome: "Enum<reserved_name=reserved_name,invalid_profile=invalid_profile>"
     }
   end
 end

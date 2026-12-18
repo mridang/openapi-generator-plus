@@ -409,7 +409,7 @@ Superseded by D214: the Go SDK decodes with the standard `encoding/json` again.
 
 Java is decided separately. A schema named `File` is a model and is referenced as `File`, not as the stream a binary format maps to, and the SDK's own code writes `java.io.File` in full.
 
-**Consequences.** A model named `Task` made about 1,300 C# compile errors and broke Swift's concurrency code; a model named `File` clashed with `dart:io` in Dart, and in Java it was silently replaced by a stream (#300). Now the models keep their names and the SDKs build. Swift's `Data`, `URL` and `Date` and Dart's `Directory` and `Platform` are not in the list yet; no petstore model has those names.
+**Consequences.** A model named `Task` made about 1,300 C# compile errors and broke Swift's concurrency code; a model named `File` clashed with `dart:io` in Dart, and in Java it was silently replaced by a stream (#300). Now the models keep their names and the SDKs build. Swift's `Data`, `URL` and `Date` and Dart's `Directory` are not in the list yet; no petstore model has those names.
 
 ## D169: Parameter, body, response and header examples are documented
 

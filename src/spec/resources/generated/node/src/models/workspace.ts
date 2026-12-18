@@ -9,11 +9,10 @@
 
 import { Environment } from "./environment.js";
 import { File } from "./file.js";
+import { IPAM } from "./ipam.js";
 import { ModelDefault } from "./model-default.js";
-import { Network } from "./network.js";
-import { ParcelList } from "./parcel-list.js";
-import { ParcelSeal } from "./parcel-seal.js";
-import { Range } from "./range.js";
+import { Platform } from "./platform.js";
+import { Runtime } from "./runtime.js";
 import { Thread } from "./thread.js";
 import { WorkspaceChannels } from "./workspace-channels.js";
 import { Expose, Transform, Type } from "class-transformer";
@@ -46,10 +45,10 @@ export class Workspace {
     "stage",
     "fallback",
     "channels",
-    "span",
-    "route",
-    "parcels",
-    "seal",
+    "engine",
+    "host",
+    "IPAM",
+    "outcome",
   ]);
 
   /**
@@ -139,58 +138,47 @@ export class Workspace {
     { toClassOnly: true },
   )
   readonly channels?: WorkspaceChannels;
-  @Expose({ name: "span" })
-  @Type(() => Range)
+  @Expose({ name: "engine" })
+  @Type(() => Runtime)
   /* A nested model that declares additionalProperties keeps its free-form
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
     ({ value, obj }) =>
       reattachAdditionalProperties(
         value,
-        (obj as Record<string, unknown>)["span"],
+        (obj as Record<string, unknown>)["engine"],
       ),
     { toClassOnly: true },
   )
-  readonly span?: Range;
-  @Expose({ name: "route" })
-  @Type(() => Network)
+  readonly engine?: Runtime;
+  @Expose({ name: "host" })
+  @Type(() => Platform)
   /* A nested model that declares additionalProperties keeps its free-form
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
     ({ value, obj }) =>
       reattachAdditionalProperties(
         value,
-        (obj as Record<string, unknown>)["route"],
+        (obj as Record<string, unknown>)["host"],
       ),
     { toClassOnly: true },
   )
-  readonly route?: Network;
-  @Expose({ name: "parcels" })
-  @Type(() => ParcelList)
+  readonly host?: Platform;
+  @Expose({ name: "IPAM" })
+  @Type(() => IPAM)
   /* A nested model that declares additionalProperties keeps its free-form
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
     ({ value, obj }) =>
       reattachAdditionalProperties(
         value,
-        (obj as Record<string, unknown>)["parcels"],
+        (obj as Record<string, unknown>)["IPAM"],
       ),
     { toClassOnly: true },
   )
-  readonly parcels?: ParcelList;
-  @Expose({ name: "seal" })
-  /* A oneOf or anyOf value may be a scalar or an array, so it is decoded through
-   * the union rules of the serializer rather than as a nested object. */
-  @Transform(
-    ({ obj }) => {
-      const wire = (obj as Record<string, unknown>)["seal"];
-      return wire === undefined || wire === null
-        ? wire
-        : ObjectSerializer.deserialize(wire, ParcelSeal);
-    },
-    { toClassOnly: true },
-  )
-  readonly seal?: ParcelSeal;
+  readonly IPAM?: IPAM;
+  @Expose({ name: "outcome" })
+  readonly outcome?: WorkspaceOutcomeEnum;
 
   constructor(data?: Partial<Workspace>) {
     Object.assign(
@@ -250,28 +238,37 @@ export class Workspace {
       );
     }
     if (
-      this.span != null &&
-      (typeof this.span !== "object" || Array.isArray(this.span))
+      this.engine != null &&
+      (typeof this.engine !== "object" || Array.isArray(this.engine))
     ) {
       throw new TypeError(
-        `span must be an object, got ${Array.isArray(this.span) ? "array" : typeof this.span}`,
+        `engine must be an object, got ${Array.isArray(this.engine) ? "array" : typeof this.engine}`,
       );
     }
     if (
-      this.route != null &&
-      (typeof this.route !== "object" || Array.isArray(this.route))
+      this.host != null &&
+      (typeof this.host !== "object" || Array.isArray(this.host))
     ) {
       throw new TypeError(
-        `route must be an object, got ${Array.isArray(this.route) ? "array" : typeof this.route}`,
+        `host must be an object, got ${Array.isArray(this.host) ? "array" : typeof this.host}`,
       );
     }
     if (
-      this.parcels != null &&
-      (typeof this.parcels !== "object" || Array.isArray(this.parcels))
+      this.IPAM != null &&
+      (typeof this.IPAM !== "object" || Array.isArray(this.IPAM))
     ) {
       throw new TypeError(
-        `parcels must be an object, got ${Array.isArray(this.parcels) ? "array" : typeof this.parcels}`,
+        `IPAM must be an object, got ${Array.isArray(this.IPAM) ? "array" : typeof this.IPAM}`,
       );
+    }
+    if (this.outcome != null) {
+      const outcomeValues = Object.values(WorkspaceOutcomeEnum);
+      if (!(outcomeValues as readonly unknown[]).includes(this.outcome)) {
+        throw new TypeError(
+          `Unknown enum value for outcome (WorkspaceOutcomeEnum): ${JSON.stringify(this.outcome)}. ` +
+            `Expected one of [${outcomeValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+        );
+      }
     }
   }
 
@@ -324,16 +321,16 @@ export class Workspace {
     if (!Workspace.__deepEquals(this.channels, (other as Workspace).channels)) {
       return false;
     }
-    if (!Workspace.__deepEquals(this.span, (other as Workspace).span)) {
+    if (!Workspace.__deepEquals(this.engine, (other as Workspace).engine)) {
       return false;
     }
-    if (!Workspace.__deepEquals(this.route, (other as Workspace).route)) {
+    if (!Workspace.__deepEquals(this.host, (other as Workspace).host)) {
       return false;
     }
-    if (!Workspace.__deepEquals(this.parcels, (other as Workspace).parcels)) {
+    if (!Workspace.__deepEquals(this.IPAM, (other as Workspace).IPAM)) {
       return false;
     }
-    if (!Workspace.__deepEquals(this.seal, (other as Workspace).seal)) {
+    if (!Workspace.__deepEquals(this.outcome, (other as Workspace).outcome)) {
       return false;
     }
     return true;
@@ -421,3 +418,10 @@ export class Workspace {
     return false;
   }
 }
+
+export const WorkspaceOutcomeEnum = {
+  ReservedName: "reserved_name",
+  InvalidProfile: "invalid_profile",
+} as const;
+export type WorkspaceOutcomeEnum =
+  (typeof WorkspaceOutcomeEnum)[keyof typeof WorkspaceOutcomeEnum];

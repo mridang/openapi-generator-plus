@@ -1205,9 +1205,11 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
      * Whether the operation's signature or request body names a generated model, which is what
      * the {@code use crate::models::*;} glob of its API file resolves.
      */
-    private static boolean opNamesModel(final CodegenOperation op) {
-        final boolean returnsModel = op.returnProperty != null && referencesModel(op.returnProperty);
-        return returnsModel || allParameters(op).stream().anyMatch(BetterRustCodegen::referencesModel);
+    private boolean opNamesModel(final CodegenOperation op) {
+        /* The shared walker knows the models of the operation. The flags of the return property do
+         * not: a model with properties and additionalProperties looks like a map there. */
+        return !decidedOperation(op).models().isEmpty()
+                || allParameters(op).stream().anyMatch(BetterRustCodegen::referencesModel);
     }
 
     /**
@@ -1234,23 +1236,29 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
 
     /**
      * Whether the operation serializes a parameter through {@code value_serializer}: every
-     * path, query, header, cookie and form parameter does, and a request body does not.
+     * path, query, header and cookie parameter does, a form field does only when its Encoding
+     * Object styles it like a query parameter, and a request body does not.
      */
     private static boolean opUsesValueSerializer(final CodegenOperation op) {
         return !op.pathParams.isEmpty()
                 || !op.queryParams.isEmpty()
                 || !op.headerParams.isEmpty()
                 || !op.cookieParams.isEmpty()
-                || !op.formParams.isEmpty();
+                || op.formParams.stream().anyMatch(BetterRustCodegen::isStyledFormField);
+    }
+
+    /** Whether the form field is styled like a query parameter (D165). */
+    private static boolean isStyledFormField(final CodegenParameter parameter) {
+        return Boolean.TRUE.equals(parameter.vendorExtensions.get("formStyled"));
     }
 
     /**
-     * Whether the operation matches on a {@code SerializedValue}: a path parameter, a query,
-     * header or cookie parameter that is not sent as JSON content, or a form field.
+     * Whether the operation matches on a {@code SerializedValue}: a path parameter, or a query,
+     * header or cookie parameter that is not sent as JSON content. A form field never does: a
+     * styled one goes through {@code styled_form_pairs}.
      */
     private static boolean opUsesSerializedValue(final CodegenOperation op) {
         return !op.pathParams.isEmpty()
-                || !op.formParams.isEmpty()
                 || op.queryParams.stream().anyMatch(p -> p.getContent() == null || p.getContent().isEmpty())
                 || op.headerParams.stream().anyMatch(p -> p.getContent() == null || p.getContent().isEmpty())
                 || op.cookieParams.stream().anyMatch(p -> p.getContent() == null || p.getContent().isEmpty());
@@ -1274,12 +1282,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
      * top-level enum, i.e. whether the options struct that carries it needs
      * {@code use crate::models::*;}.
      */
-    private static boolean referencesModel(CodegenProperty property) {
-        return property.isModel
-                || property.isEnumRef
-                || (property.items != null && referencesModel(property.items));
-    }
-
     private static boolean referencesModel(CodegenParameter parameter) {
         if (parameter.isModel || parameter.isEnumRef) {
             return true;

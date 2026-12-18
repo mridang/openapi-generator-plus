@@ -50,23 +50,44 @@ data class Workspace(
     @SerialName("channels")
     val channels: WorkspaceChannels? = null,
     /**
-     * The `span` property.
+     * The `engine` property.
      */
-    @SerialName("span")
-    val span: Range? = null,
+    @SerialName("engine")
+    val engine: Runtime? = null,
     /**
-     * The `route` property.
+     * The `host` property.
      */
-    @SerialName("route")
-    val route: Network? = null,
+    @SerialName("host")
+    val host: Platform? = null,
     /**
-     * The `parcels` property.
+     * The `IPAM` property.
      */
-    @SerialName("parcels")
-    val parcels: ParcelList? = null,
+    @SerialName("IPAM")
+    val IPAM: IPAM? = null,
     /**
-     * The `seal` property.
+     * The `outcome` property.
      */
-    @SerialName("seal")
-    val seal: ParcelSeal? = null,
-)
+    @SerialName("outcome")
+    val outcome: OutcomeEnum? = null,
+) {
+    @Serializable
+    enum class OutcomeEnum(
+        val value: String,
+    ) {
+        @SerialName("reserved_name")
+        RESERVED_NAME("reserved_name"),
+
+        @SerialName("invalid_profile")
+        INVALID_PROFILE("invalid_profile"),
+        ;
+
+        /** The wire value, so an enum interpolated into a string reads as it does on the wire. */
+        override fun toString(): String = value.toString()
+
+        companion object {
+            fun fromValue(value: String): OutcomeEnum =
+                entries.firstOrNull { it.value == value }
+                    ?: throw IllegalArgumentException("Unexpected value '$value' for enum OutcomeEnum")
+        }
+    }
+}

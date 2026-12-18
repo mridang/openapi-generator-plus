@@ -7715,6 +7715,7 @@ impl PetApi {
 
     /// Upload a scan of the pet's paperwork
     /// Accepts the scan in any image format and returns the processed scan in whatever format the server chooses.
+    /// * `body`: The scanned paperwork
     /// * `request_content_type`: the request Content-Type to send, one of
     ///   `image/*`; `None` sends the first declared one. Only the header changes:
     ///   the caller supplies a body the server accepts for the chosen type.

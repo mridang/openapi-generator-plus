@@ -36,7 +36,7 @@ class KotlinModelViewsTest {
     @Test
     void aLinkMakesTheDescriptionABlockComment() {
         final List<?> linked = (List<?>) java.util.Objects.requireNonNull(docs(false, true, true).get("ktLinkedDocs"));
-        assertEquals(1, linked.size());
+        assertEquals(List.of("c:a pet"), linked);
         assertEquals(List.of(), docs(false, true, true).get("ktPlainDocs"));
         assertEquals(List.of(Map.of("url", "https://example.com", "text", "l:more")), docs(false, true, true).get("ktLinks"));
     }

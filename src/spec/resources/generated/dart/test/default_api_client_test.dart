@@ -603,7 +603,7 @@ Future<void> main(List<String> args) async {
           );
           const deadProxy = 'http://127.0.0.1:1';
           final result = await Process.run(
-            Platform.resolvedExecutable,
+            io.Platform.resolvedExecutable,
             [
               '--packages=${packages.path}',
               script.path,

@@ -38,17 +38,17 @@ class Workspace implements \Ds\Hashable, \Stringable
     #[SerializedName('channels')]
     public readonly ?\PetstoreClient\Models\WorkspaceChannels $channels;
 
-    #[SerializedName('span')]
-    public readonly ?\PetstoreClient\Models\Range $span;
+    #[SerializedName('engine')]
+    public readonly ?\PetstoreClient\Models\Runtime $engine;
 
-    #[SerializedName('route')]
-    public readonly ?\PetstoreClient\Models\Network $route;
+    #[SerializedName('host')]
+    public readonly ?\PetstoreClient\Models\Platform $host;
 
-    #[SerializedName('parcels')]
-    public readonly ?\PetstoreClient\Models\ParcelList $parcels;
+    #[SerializedName('IPAM')]
+    public readonly ?\PetstoreClient\Models\IPAM $ipam;
 
-    #[SerializedName('seal')]
-    public readonly ?\PetstoreClient\Models\ParcelSeal $seal;
+    #[SerializedName('outcome')]
+    public readonly ?WorkspaceOutcomeEnum $outcome;
 
     /**
      */
@@ -59,10 +59,10 @@ class Workspace implements \Ds\Hashable, \Stringable
         ?\PetstoreClient\Models\Environment $stage = null,
         ?\PetstoreClient\Models\ModelDefault $fallback = null,
         ?\PetstoreClient\Models\WorkspaceChannels $channels = null,
-        ?\PetstoreClient\Models\Range $span = null,
-        ?\PetstoreClient\Models\Network $route = null,
-        ?\PetstoreClient\Models\ParcelList $parcels = null,
-        ?\PetstoreClient\Models\ParcelSeal $seal = null,
+        ?\PetstoreClient\Models\Runtime $engine = null,
+        ?\PetstoreClient\Models\Platform $host = null,
+        ?\PetstoreClient\Models\IPAM $ipam = null,
+        ?WorkspaceOutcomeEnum $outcome = null,
     ) {
         $this->accept = $accept;
         $this->attachment = $attachment;
@@ -70,10 +70,10 @@ class Workspace implements \Ds\Hashable, \Stringable
         $this->stage = $stage;
         $this->fallback = $fallback;
         $this->channels = $channels;
-        $this->span = $span;
-        $this->route = $route;
-        $this->parcels = $parcels;
-        $this->seal = $seal;
+        $this->engine = $engine;
+        $this->host = $host;
+        $this->ipam = $ipam;
+        $this->outcome = $outcome;
     }
 
     /**
@@ -88,10 +88,10 @@ class Workspace implements \Ds\Hashable, \Stringable
             stage: $this->stage,
             fallback: $this->fallback,
             channels: $this->channels,
-            span: $this->span,
-            route: $this->route,
-            parcels: $this->parcels,
-            seal: $this->seal,
+            engine: $this->engine,
+            host: $this->host,
+            ipam: $this->ipam,
+            outcome: $this->outcome,
         );
     }
 
@@ -107,10 +107,10 @@ class Workspace implements \Ds\Hashable, \Stringable
             stage: $this->stage,
             fallback: $this->fallback,
             channels: $this->channels,
-            span: $this->span,
-            route: $this->route,
-            parcels: $this->parcels,
-            seal: $this->seal,
+            engine: $this->engine,
+            host: $this->host,
+            ipam: $this->ipam,
+            outcome: $this->outcome,
         );
     }
 
@@ -126,10 +126,10 @@ class Workspace implements \Ds\Hashable, \Stringable
             stage: $this->stage,
             fallback: $this->fallback,
             channels: $this->channels,
-            span: $this->span,
-            route: $this->route,
-            parcels: $this->parcels,
-            seal: $this->seal,
+            engine: $this->engine,
+            host: $this->host,
+            ipam: $this->ipam,
+            outcome: $this->outcome,
         );
     }
 
@@ -145,10 +145,10 @@ class Workspace implements \Ds\Hashable, \Stringable
             stage: $stage,
             fallback: $this->fallback,
             channels: $this->channels,
-            span: $this->span,
-            route: $this->route,
-            parcels: $this->parcels,
-            seal: $this->seal,
+            engine: $this->engine,
+            host: $this->host,
+            ipam: $this->ipam,
+            outcome: $this->outcome,
         );
     }
 
@@ -164,10 +164,10 @@ class Workspace implements \Ds\Hashable, \Stringable
             stage: $this->stage,
             fallback: $fallback,
             channels: $this->channels,
-            span: $this->span,
-            route: $this->route,
-            parcels: $this->parcels,
-            seal: $this->seal,
+            engine: $this->engine,
+            host: $this->host,
+            ipam: $this->ipam,
+            outcome: $this->outcome,
         );
     }
 
@@ -183,17 +183,17 @@ class Workspace implements \Ds\Hashable, \Stringable
             stage: $this->stage,
             fallback: $this->fallback,
             channels: $channels,
-            span: $this->span,
-            route: $this->route,
-            parcels: $this->parcels,
-            seal: $this->seal,
+            engine: $this->engine,
+            host: $this->host,
+            ipam: $this->ipam,
+            outcome: $this->outcome,
         );
     }
 
     /**
-     * Returns a copy of this model with span replaced. This model is not changed.
+     * Returns a copy of this model with engine replaced. This model is not changed.
      */
-    public function withSpan(?\PetstoreClient\Models\Range $span): self
+    public function withEngine(?\PetstoreClient\Models\Runtime $engine): self
     {
         return new self(
             accept: $this->accept,
@@ -202,17 +202,17 @@ class Workspace implements \Ds\Hashable, \Stringable
             stage: $this->stage,
             fallback: $this->fallback,
             channels: $this->channels,
-            span: $span,
-            route: $this->route,
-            parcels: $this->parcels,
-            seal: $this->seal,
+            engine: $engine,
+            host: $this->host,
+            ipam: $this->ipam,
+            outcome: $this->outcome,
         );
     }
 
     /**
-     * Returns a copy of this model with route replaced. This model is not changed.
+     * Returns a copy of this model with host replaced. This model is not changed.
      */
-    public function withRoute(?\PetstoreClient\Models\Network $route): self
+    public function withHost(?\PetstoreClient\Models\Platform $host): self
     {
         return new self(
             accept: $this->accept,
@@ -221,17 +221,17 @@ class Workspace implements \Ds\Hashable, \Stringable
             stage: $this->stage,
             fallback: $this->fallback,
             channels: $this->channels,
-            span: $this->span,
-            route: $route,
-            parcels: $this->parcels,
-            seal: $this->seal,
+            engine: $this->engine,
+            host: $host,
+            ipam: $this->ipam,
+            outcome: $this->outcome,
         );
     }
 
     /**
-     * Returns a copy of this model with parcels replaced. This model is not changed.
+     * Returns a copy of this model with ipam replaced. This model is not changed.
      */
-    public function withParcels(?\PetstoreClient\Models\ParcelList $parcels): self
+    public function withIpam(?\PetstoreClient\Models\IPAM $ipam): self
     {
         return new self(
             accept: $this->accept,
@@ -240,17 +240,17 @@ class Workspace implements \Ds\Hashable, \Stringable
             stage: $this->stage,
             fallback: $this->fallback,
             channels: $this->channels,
-            span: $this->span,
-            route: $this->route,
-            parcels: $parcels,
-            seal: $this->seal,
+            engine: $this->engine,
+            host: $this->host,
+            ipam: $ipam,
+            outcome: $this->outcome,
         );
     }
 
     /**
-     * Returns a copy of this model with seal replaced. This model is not changed.
+     * Returns a copy of this model with outcome replaced. This model is not changed.
      */
-    public function withSeal(?\PetstoreClient\Models\ParcelSeal $seal): self
+    public function withOutcome(?WorkspaceOutcomeEnum $outcome): self
     {
         return new self(
             accept: $this->accept,
@@ -259,10 +259,10 @@ class Workspace implements \Ds\Hashable, \Stringable
             stage: $this->stage,
             fallback: $this->fallback,
             channels: $this->channels,
-            span: $this->span,
-            route: $this->route,
-            parcels: $this->parcels,
-            seal: $seal,
+            engine: $this->engine,
+            host: $this->host,
+            ipam: $this->ipam,
+            outcome: $outcome,
         );
     }
 

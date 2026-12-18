@@ -1,8 +1,8 @@
-final host = Platform.environment['{{envBaseUrlVariable}}'];
+final host = {{builtin.Platform}}.environment['{{envBaseUrlVariable}}'];
 if (host == null) {
   throw StateError('{{envBaseUrlVariable}} is not set');
 }
-final token = Platform.environment['{{envTokenVariable}}'];
+final token = {{builtin.Platform}}.environment['{{envTokenVariable}}'];
 if (token == null) {
   throw StateError('{{envTokenVariable}} is not set');
 }
