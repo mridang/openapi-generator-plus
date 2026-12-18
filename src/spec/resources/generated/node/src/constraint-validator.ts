@@ -342,6 +342,30 @@ function checkAllowanceTier(
 }
 
 /**
+ * Check a value of the DayRestriction model.
+ *
+ * @param value the value
+ * @param prefix the path of the value in the body, empty at the root
+ */
+function checkDayRestriction(
+  value: Record<string, unknown>,
+  prefix: string,
+): void {
+  {
+    const property = value["start_day_of_week"];
+    if (property != null) {
+      const path = ConstraintValidator.join(prefix, "start_day_of_week");
+      if (Number(property) < 1.0) {
+        ConstraintValidator.refuse(path, "must be greater than or equal to 1");
+      }
+      if (Number(property) > 7.0) {
+        ConstraintValidator.refuse(path, "must be less than or equal to 7");
+      }
+    }
+  }
+}
+
+/**
  * Check a value of the DossierLetter model.
  *
  * @param value the value
@@ -828,6 +852,30 @@ function checkQuota(value: Record<string, unknown>, prefix: string): void {
 }
 
 /**
+ * Check a value of the WeeklyRestriction model.
+ *
+ * @param value the value
+ * @param prefix the path of the value in the body, empty at the root
+ */
+function checkWeeklyRestriction(
+  value: Record<string, unknown>,
+  prefix: string,
+): void {
+  {
+    const property = value["start_day_of_week"];
+    if (property != null) {
+      const path = ConstraintValidator.join(prefix, "start_day_of_week");
+      if (Number(property) < 1.0) {
+        ConstraintValidator.refuse(path, "must be greater than or equal to 1");
+      }
+      if (Number(property) > 7.0) {
+        ConstraintValidator.refuse(path, "must be less than or equal to 7");
+      }
+    }
+  }
+}
+
+/**
  * Check a value of the WireNameShapes model.
  *
  * @param value the value
@@ -856,6 +904,7 @@ const MODEL_CHECKS: Readonly<Record<string, ModelCheck>> = {
   Allowance: checkAllowance,
   AllowanceBadge: checkAllowanceBadge,
   AllowanceTier: checkAllowanceTier,
+  DayRestriction: checkDayRestriction,
   DossierLetter: checkDossierLetter,
   DossierParcel: checkDossierParcel,
   DossierSigner: checkDossierSigner,
@@ -878,5 +927,6 @@ const MODEL_CHECKS: Readonly<Record<string, ModelCheck>> = {
   PetWithOwner: checkPetWithOwner,
   PriceBounds: checkPriceBounds,
   Quota: checkQuota,
+  WeeklyRestriction: checkWeeklyRestriction,
   WireNameShapes: checkWireNameShapes,
 };

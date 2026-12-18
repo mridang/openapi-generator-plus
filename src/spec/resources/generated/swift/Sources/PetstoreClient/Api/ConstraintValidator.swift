@@ -419,6 +419,31 @@ extension AllowanceTier: ConstraintValidated {
   }
 }
 
+extension DayRestriction: ConstraintValidated {
+  /// The checks of each property with a keyword, by wire name, compiled once.
+  private static let constraintChecks: [(name: String, checks: [ConstraintCheck])] = [
+    (
+      "start_day_of_week",
+      [
+        ConstraintCheck(
+          .minimum,
+          integerLimit: 1,
+          rule: "must be greater than or equal to 1"),
+        ConstraintCheck(
+          .maximum,
+          integerLimit: 7,
+          rule: "must be less than or equal to 7"),
+      ]
+    )
+  ]
+
+  func validateConstraints(path: String) throws {
+    try ConstraintValidator.check(
+      self.startDayOfWeek, path: ConstraintValidator.join(path, "start_day_of_week"),
+      checks: Self.constraintChecks.first { $0.name == "start_day_of_week" }?.checks ?? [])
+  }
+}
+
 extension DossierLetter: ConstraintValidated {
   /// The checks of each property with a keyword, by wire name, compiled once.
   private static let constraintChecks: [(name: String, checks: [ConstraintCheck])] = []
@@ -728,6 +753,31 @@ extension Quota: ConstraintValidated {
       self.rate, path: ConstraintValidator.join(path, "rate"),
       checks: Self.constraintChecks.first { $0.name == "rate" }?.checks ?? [])
     try self.history.validateConstraints(path: ConstraintValidator.join(path, "history"))
+  }
+}
+
+extension WeeklyRestriction: ConstraintValidated {
+  /// The checks of each property with a keyword, by wire name, compiled once.
+  private static let constraintChecks: [(name: String, checks: [ConstraintCheck])] = [
+    (
+      "start_day_of_week",
+      [
+        ConstraintCheck(
+          .minimum,
+          integerLimit: 1,
+          rule: "must be greater than or equal to 1"),
+        ConstraintCheck(
+          .maximum,
+          integerLimit: 7,
+          rule: "must be less than or equal to 7"),
+      ]
+    )
+  ]
+
+  func validateConstraints(path: String) throws {
+    try ConstraintValidator.check(
+      self.startDayOfWeek, path: ConstraintValidator.join(path, "start_day_of_week"),
+      checks: Self.constraintChecks.first { $0.name == "start_day_of_week" }?.checks ?? [])
   }
 }
 

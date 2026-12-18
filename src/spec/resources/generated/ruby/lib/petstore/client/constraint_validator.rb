@@ -57,6 +57,7 @@ module Petstore::Client
       return check_allowance(value, prefix) if value.instance_of?(::Petstore::Client::Models::Allowance)
       return check_allowance_badge(value, prefix) if value.instance_of?(::Petstore::Client::Models::AllowanceBadge)
       return check_allowance_tier(value, prefix) if value.instance_of?(::Petstore::Client::Models::AllowanceTier)
+      return check_day_restriction(value, prefix) if value.instance_of?(::Petstore::Client::Models::DayRestriction)
       return check_dossier_letter(value, prefix) if value.instance_of?(::Petstore::Client::Models::DossierLetter)
       return check_dossier_parcel(value, prefix) if value.instance_of?(::Petstore::Client::Models::DossierParcel)
       return check_dossier_signer(value, prefix) if value.instance_of?(::Petstore::Client::Models::DossierSigner)
@@ -77,6 +78,7 @@ module Petstore::Client
       return check_pet_with_owner(value, prefix) if value.instance_of?(::Petstore::Client::Models::PetWithOwner)
       return check_price_bounds(value, prefix) if value.instance_of?(::Petstore::Client::Models::PriceBounds)
       return check_quota(value, prefix) if value.instance_of?(::Petstore::Client::Models::Quota)
+      return check_weekly_restriction(value, prefix) if value.instance_of?(::Petstore::Client::Models::WeeklyRestriction)
       return check_wire_name_shapes(value, prefix) if value.instance_of?(::Petstore::Client::Models::WireNameShapes)
 
       nil
@@ -179,6 +181,20 @@ module Petstore::Client
       unless field.nil?
         path = "#{prefix}serial"
         fail_at(path, 'must be less than or equal to 18014398509481983') if above?(field, 18_014_398_509_481_983)
+      end
+      nil
+    end
+
+    # Checks the properties of a {Models::DayRestriction} in declaration order.
+    # @param value [Models::DayRestriction] the model
+    # @param prefix [String] the path of the model, ending in a dot when not empty
+    # @return [void]
+    def self.check_day_restriction(value, prefix)
+      field = value.start_day_of_week
+      unless field.nil?
+        path = "#{prefix}start_day_of_week"
+        fail_at(path, 'must be greater than or equal to 1') if below?(field, 1)
+        fail_at(path, 'must be less than or equal to 7') if above?(field, 7)
       end
       nil
     end
@@ -458,6 +474,20 @@ module Petstore::Client
       nil
     end
 
+    # Checks the properties of a {Models::WeeklyRestriction} in declaration order.
+    # @param value [Models::WeeklyRestriction] the model
+    # @param prefix [String] the path of the model, ending in a dot when not empty
+    # @return [void]
+    def self.check_weekly_restriction(value, prefix)
+      field = value.start_day_of_week
+      unless field.nil?
+        path = "#{prefix}start_day_of_week"
+        fail_at(path, 'must be greater than or equal to 1') if below?(field, 1)
+        fail_at(path, 'must be less than or equal to 7') if above?(field, 7)
+      end
+      nil
+    end
+
     # Checks the properties of a {Models::WireNameShapes} in declaration order.
     # @param value [Models::WireNameShapes] the model
     # @param prefix [String] the path of the model, ending in a dot when not empty
@@ -518,6 +548,7 @@ module Petstore::Client
                          :check_allowance,
                          :check_allowance_badge,
                          :check_allowance_tier,
+                         :check_day_restriction,
                          :check_dossier_letter,
                          :check_dossier_parcel,
                          :check_dossier_signer,
@@ -538,6 +569,7 @@ module Petstore::Client
                          :check_pet_with_owner,
                          :check_price_bounds,
                          :check_quota,
+                         :check_weekly_restriction,
                          :check_wire_name_shapes
   end
 end
