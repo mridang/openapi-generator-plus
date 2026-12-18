@@ -23,8 +23,16 @@ class SchemaDefaultsTest {
 
     /** The names of a generator that changes none of them, with the Java spellings. */
     private static final class PlainHost implements SchemaDefaults.Host {
-        private final ModelDescriptor descriptor = JavaModelDescriptor.DESCRIPTOR;
+        private final ModelDescriptor descriptor;
         private final OpenAPI openAPI = new OpenAPI();
+
+        PlainHost() {
+            this(JavaModelDescriptor.DESCRIPTOR);
+        }
+
+        PlainHost(ModelDescriptor descriptor) {
+            this.descriptor = descriptor;
+        }
 
         @Override
         public ModelDescriptor descriptor() {
@@ -107,6 +115,12 @@ class SchemaDefaultsTest {
     @Test
     void aStringDefaultIsAQuotedLiteral() {
         assertEquals("\"dry\"", defaults.of(new StringSchema()._default("dry")));
+    }
+
+    @Test
+    void aNumberWithNoFormatIsAFloatLiteralWhereTheLanguageDeclaresItAsTheDoubleFloat() {
+        SchemaDefaults go = new SchemaDefaults(new PlainHost(io.github.mridang.codegen.generators.go.GoModelDescriptor.DESCRIPTOR));
+        assertEquals("125", go.of(new io.swagger.v3.oas.models.media.NumberSchema()._default(new java.math.BigDecimal("125"))));
     }
 
     @Test

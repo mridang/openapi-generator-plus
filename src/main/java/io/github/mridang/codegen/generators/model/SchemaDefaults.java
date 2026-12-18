@@ -231,6 +231,14 @@ public final class SchemaDefaults {
                     return host.expandModelLayout(decimal);
                 }
             }
+            // A number with no format is declared as the language's number; where that is the double float,
+            // its default is a float literal and not the exact decimal it would be parsed as.
+            if (unaliased.getFormat() == null && descriptor.declaresScalar(TypeNode.ScalarKind.NUMBER)
+                    && descriptor.declaresScalar(TypeNode.ScalarKind.FLOAT64)
+                    && descriptor.scalarText(TypeNode.ScalarKind.NUMBER)
+                            .equals(descriptor.scalarText(TypeNode.ScalarKind.FLOAT64))) {
+                return literalOf(descriptor, Literal.Kind.FLOAT64, host.escapeText(String.valueOf(value)));
+            }
             return literalOf(descriptor, Literal.Kind.DECIMAL, host.escapeText(String.valueOf(value)));
         }
         if (ModelUtils.isIntegerSchema(unaliased)) {
