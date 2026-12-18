@@ -74,32 +74,32 @@ public record DossierSeconds
         MatchedInstances = matchedInstances;
     }
 
-    /// <summary>Whether a retained variant is a <c>string</c>.</summary>
+    /// <summary>Whether a retained variant is a <c>decimal</c>.</summary>
     /// <returns>True when one is.</returns>
-    public bool IsString()
+    public bool IsDecimal()
     {
-        return MatchedInstances.Any(instance => instance is string);
+        return MatchedInstances.Any(instance => instance is decimal);
     }
 
-    /// <summary>The first retained variant that is a <c>string</c>.</summary>
+    /// <summary>The first retained variant that is a <c>decimal</c>.</summary>
     /// <returns>The variant, or null when no retained variant is one.</returns>
-    public string? AsString()
+    public decimal? AsDecimal()
     {
-        return MatchedInstances.OfType<string>().FirstOrDefault();
+        return MatchedInstances.OfType<decimal>().FirstOrDefault();
     }
 
-    /// <summary>Whether a retained variant is a <c>bool</c>.</summary>
+    /// <summary>Whether a retained variant is a <c>decimal</c>.</summary>
     /// <returns>True when one is.</returns>
-    public bool IsBool()
+    public bool IsDecimal2()
     {
-        return MatchedInstances.Any(instance => instance is bool);
+        return MatchedInstances.Any(instance => instance is decimal);
     }
 
-    /// <summary>The first retained variant that is a <c>bool</c>.</summary>
+    /// <summary>The first retained variant that is a <c>decimal</c>.</summary>
     /// <returns>The variant, or null when no retained variant is one.</returns>
-    public bool? AsBool()
+    public decimal? AsDecimal2()
     {
-        return MatchedInstances.OfType<bool>().FirstOrDefault();
+        return MatchedInstances.OfType<decimal>().FirstOrDefault();
     }
 
     private sealed class DossierSecondsConverter : JsonConverter<DossierSeconds>
@@ -116,12 +116,12 @@ public record DossierSeconds
             /* Declaration order: the bare anyOf set is alphabetical. */
             try
             {
-                matched.Add(JsonSerializer.Deserialize<string>(raw, options)!);
+                matched.Add(JsonSerializer.Deserialize<decimal>(raw, options)!);
             }
             catch (JsonException) { }
             try
             {
-                matched.Add(JsonSerializer.Deserialize<bool>(raw, options)!);
+                matched.Add(JsonSerializer.Deserialize<decimal>(raw, options)!);
             }
             catch (JsonException) { }
             if (matched.Count > 0)
@@ -166,7 +166,10 @@ public record DossierSeconds
                 );
                 if (part.RootElement.ValueKind != JsonValueKind.Object)
                 {
-                    continue;
+                    /* A value that is not an object cannot be merged with another variant: it is
+                     * the whole value, so the first retained variant is written. */
+                    JsonSerializer.Serialize(writer, value.MatchedInstances[0], options);
+                    return;
                 }
                 foreach (JsonProperty property in part.RootElement.EnumerateObject())
                 {

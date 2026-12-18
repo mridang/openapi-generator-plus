@@ -90,8 +90,8 @@ module Petstore::Client
         # the first one retained. Duplicate type names collapse to one.
         def openapi_any_of
           %i[
-            String
-            Boolean
+            BigDecimal
+            BigDecimal
           ].uniq
         end
 

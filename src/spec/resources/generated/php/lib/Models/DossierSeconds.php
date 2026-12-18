@@ -23,9 +23,9 @@ class DossierSeconds implements \Ds\Hashable
     {
         return [
             /* phpcs:ignore Generic.Files.LineLength.TooLong */
-            fn (mixed $d): mixed => \PetstoreClient\ObjectSerializer::deserialize(is_string($d) ? json_encode($d, JSON_THROW_ON_ERROR) : $d, \PetstoreClient\ObjectSerializer::qualifySchemaName('string')),
+            fn (mixed $d): mixed => \PetstoreClient\ObjectSerializer::deserialize(is_string($d) ? json_encode($d, JSON_THROW_ON_ERROR) : $d, \PetstoreClient\ObjectSerializer::qualifySchemaName('float')),
             /* phpcs:ignore Generic.Files.LineLength.TooLong */
-            fn (mixed $d): mixed => \PetstoreClient\ObjectSerializer::deserialize(is_string($d) ? json_encode($d, JSON_THROW_ON_ERROR) : $d, \PetstoreClient\ObjectSerializer::qualifySchemaName('bool')),
+            fn (mixed $d): mixed => \PetstoreClient\ObjectSerializer::deserialize(is_string($d) ? json_encode($d, JSON_THROW_ON_ERROR) : $d, \PetstoreClient\ObjectSerializer::qualifySchemaName('float')),
         ];
     }
 
@@ -76,58 +76,28 @@ class DossierSeconds implements \Ds\Hashable
     }
 
     /**
-     * Creates this union holding a String.
+     * Creates this union holding a Float.
      */
-    public static function fromString(string $value): self
+    public static function fromFloat(float $value): self
     {
         return new self([$value]);
     }
 
     /**
-     * Whether a matched variant is a String.
+     * Whether a matched variant is a Float.
      */
-    public function isString(): bool
+    public function isFloat(): bool
     {
-        return $this->asString() !== null;
+        return $this->asFloat() !== null;
     }
 
     /**
-     * The first matched String, or null when no matched variant is one.
+     * The first matched Float, or null when no matched variant is one.
      */
-    public function asString(): ?string
+    public function asFloat(): ?float
     {
         foreach ($this->matchedInstances as $value) {
-            if (is_string($value)) {
-                return $value;
-            }
-        }
-
-        return null;
-    }
-
-    /**
-     * Creates this union holding a Bool.
-     */
-    public static function fromBool(bool $value): self
-    {
-        return new self([$value]);
-    }
-
-    /**
-     * Whether a matched variant is a Bool.
-     */
-    public function isBool(): bool
-    {
-        return $this->asBool() !== null;
-    }
-
-    /**
-     * The first matched Bool, or null when no matched variant is one.
-     */
-    public function asBool(): ?bool
-    {
-        foreach ($this->matchedInstances as $value) {
-            if (is_bool($value)) {
+            if (is_float($value)) {
                 return $value;
             }
         }

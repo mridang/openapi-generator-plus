@@ -9,6 +9,7 @@
 
 from __future__ import annotations
 
+from decimal import Decimal
 from typing import Any, ClassVar, Dict, List, Optional, Tuple, Union
 
 from pydantic import (
@@ -16,8 +17,6 @@ from pydantic import (
     ConfigDict,
     Field,
     SerializationInfo,
-    StrictBool,
-    StrictStr,
     TypeAdapter,
     ValidationError,
     field_validator,
@@ -33,7 +32,7 @@ class DossierSeconds(ApiModel):
     DossierSeconds
     """
 
-    actual_instance: Optional[Union[StrictStr, StrictBool]] = None
+    actual_instance: Optional[Union[Decimal]] = None
     # Retain-all (lossless) semantics: an anyOf payload may satisfy MORE than
     # one variant at once (the schema is documented as matching one variant,
     # another, OR BOTH). `matched_instances` holds EVERY variant the payload
@@ -41,15 +40,12 @@ class DossierSeconds(ApiModel):
     # never silently dropped. `actual_instance` keeps pointing at the first
     # match for backward compatibility with single-variant callers and the
     # ObjectSerializer `hasattr(obj, 'actual_instance')` dispatch.
-    matched_instances: List[Union[StrictStr, StrictBool]] = Field(default_factory=list)
+    matched_instances: List[Union[Decimal]] = Field(default_factory=list)
     # Declared-order tuple (NOT a set): the serializer trials these candidate
     # schemas in order so retained variants follow the declared order. A set
     # literal would iterate in hash order and make variant resolution
     # non-deterministic.
-    any_of_schemas: ClassVar[Tuple[str, ...]] = (
-        "StrictStr",
-        "StrictBool",
-    )
+    any_of_schemas: ClassVar[Tuple[str, ...]] = ("Decimal",)
 
     # Pydantic default mode (lenient) is kept here. strict=True was tried
     # for Gap S but it rejects legitimate JSON-to-Python coercions like
@@ -122,18 +118,13 @@ class DossierSeconds(ApiModel):
             return v
         match = 0
         try:
-            TypeAdapter(StrictStr).validate_python(v, strict=True)
-            match += 1
-        except ValidationError:
-            pass
-        try:
-            TypeAdapter(StrictBool).validate_python(v, strict=True)
+            TypeAdapter(Decimal).validate_python(v, strict=True)
             match += 1
         except ValidationError:
             pass
         if match == 0:
             raise ValueError(
-                "No match found when setting `actual_instance` in DossierSeconds with anyOf schemas: StrictStr, StrictBool"
+                "No match found when setting `actual_instance` in DossierSeconds with anyOf schemas: Decimal"
             )
         return v
 

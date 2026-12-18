@@ -11,6 +11,7 @@
 package com.example.petstore.models;
 
 import com.fasterxml.jackson.annotation.JsonValue;
+import java.math.BigDecimal;
 import javax.annotation.Nullable;
 
 /** DossierSeconds. */
@@ -24,8 +25,8 @@ public class DossierSeconds {
   private static final java.util.List<com.fasterxml.jackson.core.type.TypeReference<?>>
       ANY_OF_SCHEMAS =
           java.util.List.of(
-              new com.fasterxml.jackson.core.type.TypeReference<String>() {},
-              new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {});
+              new com.fasterxml.jackson.core.type.TypeReference<BigDecimal>() {},
+              new com.fasterxml.jackson.core.type.TypeReference<BigDecimal>() {});
 
   private static final java.util.List<Class<?>> ANY_OF_CLASSES =
       ANY_OF_SCHEMAS.stream()
@@ -123,33 +124,33 @@ public class DossierSeconds {
   }
 
   /**
-   * Wraps a {@code String} as this union.
+   * Wraps a {@code BigDecimal} as this union.
    *
-   * @param value the {@code String} variant
+   * @param value the {@code BigDecimal} variant
    * @return the union holding {@code value}
    */
-  public static DossierSeconds ofString(String value) {
+  public static DossierSeconds ofBigDecimal(BigDecimal value) {
     Object variant = value;
     return new DossierSeconds(variant);
   }
 
   /**
-   * Tells whether this union retained a {@code String}.
+   * Tells whether this union retained a {@code BigDecimal}.
    *
-   * @return {@code true} when a retained variant is a {@code String}
+   * @return {@code true} when a retained variant is a {@code BigDecimal}
    */
-  public boolean isString() {
-    return matchedInstances.stream().anyMatch(instance -> instance instanceof String);
+  public boolean isBigDecimal() {
+    return matchedInstances.stream().anyMatch(instance -> instance instanceof BigDecimal);
   }
 
   /**
-   * Returns the first retained variant that is a {@code String}.
+   * Returns the first retained variant that is a {@code BigDecimal}.
    *
-   * @return the variant, or empty when no retained variant is a {@code String}
+   * @return the variant, or empty when no retained variant is a {@code BigDecimal}
    */
-  public java.util.Optional<String> asString() {
+  public java.util.Optional<BigDecimal> asBigDecimal() {
     for (Object instance : matchedInstances) {
-      if (instance instanceof String variant) {
+      if (instance instanceof BigDecimal variant) {
         return java.util.Optional.of(variant);
       }
     }
@@ -157,33 +158,33 @@ public class DossierSeconds {
   }
 
   /**
-   * Wraps a {@code Boolean} as this union.
+   * Wraps a {@code BigDecimal} as this union.
    *
-   * @param value the {@code Boolean} variant
+   * @param value the {@code BigDecimal} variant
    * @return the union holding {@code value}
    */
-  public static DossierSeconds ofBoolean(Boolean value) {
+  public static DossierSeconds ofBigDecimal2(BigDecimal value) {
     Object variant = value;
     return new DossierSeconds(variant);
   }
 
   /**
-   * Tells whether this union retained a {@code Boolean}.
+   * Tells whether this union retained a {@code BigDecimal}.
    *
-   * @return {@code true} when a retained variant is a {@code Boolean}
+   * @return {@code true} when a retained variant is a {@code BigDecimal}
    */
-  public boolean isBoolean() {
-    return matchedInstances.stream().anyMatch(instance -> instance instanceof Boolean);
+  public boolean isBigDecimal2() {
+    return matchedInstances.stream().anyMatch(instance -> instance instanceof BigDecimal);
   }
 
   /**
-   * Returns the first retained variant that is a {@code Boolean}.
+   * Returns the first retained variant that is a {@code BigDecimal}.
    *
-   * @return the variant, or empty when no retained variant is a {@code Boolean}
+   * @return the variant, or empty when no retained variant is a {@code BigDecimal}
    */
-  public java.util.Optional<Boolean> asBoolean() {
+  public java.util.Optional<BigDecimal> asBigDecimal2() {
     for (Object instance : matchedInstances) {
-      if (instance instanceof Boolean variant) {
+      if (instance instanceof BigDecimal variant) {
         return java.util.Optional.of(variant);
       }
     }

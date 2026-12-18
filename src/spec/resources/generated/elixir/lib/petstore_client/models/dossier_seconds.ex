@@ -18,8 +18,8 @@ defmodule PetstoreClient.Models.DossierSeconds do
   @spec openapi_any_of() :: [String.t()]
   def openapi_any_of do
     [
-      "String.t()",
-      "boolean()"
+      "float()",
+      "float()"
     ]
   end
 

@@ -28,28 +28,28 @@ class DossierSeconds {
   /// Returns the resolved variant of the union.
   Object? get actualInstance => _value;
 
-  /// Wraps a [String] as this union.
-  const DossierSeconds.string(String value) : _value = value;
+  /// Wraps a [double] as this union.
+  const DossierSeconds.double_(double value) : _value = value;
 
-  /// Whether this union holds a [String].
-  bool get isString => _value is String;
+  /// Whether this union holds a [double].
+  bool get isDouble => _value is double;
 
-  /// The held [String], or null when this union holds another variant.
-  String? get asString {
+  /// The held [double], or null when this union holds another variant.
+  double? get asDouble {
     final v = _value;
-    return v is String ? v : null;
+    return v is double ? v : null;
   }
 
-  /// Wraps a [bool] as this union.
-  const DossierSeconds.bool_(bool value) : _value = value;
+  /// Wraps a [double] as this union.
+  const DossierSeconds.double2(double value) : _value = value;
 
-  /// Whether this union holds a [bool].
-  bool get isBool => _value is bool;
+  /// Whether this union holds a [double].
+  bool get isDouble2 => _value is double;
 
-  /// The held [bool], or null when this union holds another variant.
-  bool? get asBool {
+  /// The held [double], or null when this union holds another variant.
+  double? get asDouble2 {
     final v = _value;
-    return v is bool ? v : null;
+    return v is double ? v : null;
   }
 
   /// Converts this union type back to its JSON wire value.
@@ -61,10 +61,10 @@ class DossierSeconds {
   /// variant, or a `Map<String, dynamic>` for an object variant.
   factory DossierSeconds.fromJson(Object? json) {
     try {
-      return DossierSeconds(((Object? e) => e as String)(json));
+      return DossierSeconds(readDouble(json));
     } catch (_) {}
     try {
-      return DossierSeconds(((Object? e) => e as bool)(json));
+      return DossierSeconds(readDouble(json));
     } catch (_) {}
     /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
        matched the wire shape. Throw a SerializationException rather than
