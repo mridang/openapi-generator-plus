@@ -570,14 +570,18 @@ void main() {
       final fences =
           dartFences(usage.substring(0, usage.indexOf('\n## ', 1)));
       expect(fences, isNotEmpty);
+      /* dart format wraps a statement that passes 80 columns, so the quickstart and the fence
+         are compared with their whitespace removed. */
+      String squash(String text) => text.replaceAll(RegExp(r'\s+'), '');
+      final squashedQuickstart = squash(quickstart);
       var position = 0;
       for (final line in fences.first.body.split('\n').map((l) => l.trim())) {
         if (line.isEmpty || line.startsWith('import ')) {
           continue;
         }
-        final found = quickstart.indexOf(line, position);
+        final found = squashedQuickstart.indexOf(squash(line), position);
         expect((line: line, found: found >= 0), (line: line, found: true));
-        position = found + line.length;
+        position = found + squash(line).length;
       }
     });
 

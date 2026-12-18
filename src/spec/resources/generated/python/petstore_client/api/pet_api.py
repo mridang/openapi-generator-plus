@@ -6007,7 +6007,7 @@ class PetApi(BaseApi):
         """Upload a scan of the pet's paperwork
         Accepts the scan in any image format and returns the processed scan in whatever format the server chooses.
         :param pet_id:  (required)
-        :param body:  (required)
+        :param body: The scanned paperwork (required)
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
         :param request_content_type: overrides the request Content-Type header. Must be one of the declared request content types (``image/*``); defaults to the first declared type when omitted.
         :return: ByteStream
@@ -6044,7 +6044,7 @@ class PetApi(BaseApi):
         """Upload a scan of the pet's paperwork (with HTTP info)
         Accepts the scan in any image format and returns the processed scan in whatever format the server chooses.
         :param pet_id:  (required)
-        :param body:  (required)
+        :param body: The scanned paperwork (required)
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
         :param request_content_type: overrides the request Content-Type header. Must be one of the declared request content types (``image/*``); defaults to the first declared type when omitted.
         :return: ApiResult containing the response data, status code, raw body, and headers

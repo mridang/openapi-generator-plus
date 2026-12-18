@@ -102,8 +102,11 @@ paths:
 
   /pet/findByStatus:
     get:
+      # Two tags on an operation with an inline enum parameter: both API groups
+      # offer the operation, and the enum is declared once (#293).
       tags:
         - pet
+        - adoptions
       summary: Finds Pets by status
       operationId: findPetsByStatus
       deprecated: true
@@ -487,6 +490,7 @@ paths:
             type: integer
             format: int64
       requestBody:
+        description: The scanned paperwork
         required: true
         content:
           image/*:
@@ -503,6 +507,55 @@ paths:
                 format: binary
         '404':
           description: Pet not found
+
+  # ─── Notices ─────────────────────────────────────────────────────────────────
+  # An API group whose only model is an inline response with both properties and
+  # additionalProperties (#410), with bracketed prose that a KDoc parser would read
+  # as a link (#398), and a void operation whose request body is a media range (#423).
+
+  /notices/acknowledgement:
+    post:
+      tags:
+        - notices
+      summary: Acknowledge a notice
+      operationId: acknowledgeNotice
+      security: []
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                reference:
+                  type: string
+      responses:
+        '200':
+          description: The acknowledgement
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeAcknowledgement'
+              example:
+                ok: true
+                hosts: "see [Mozilla's code of conduct enforcement ladder][Mozilla CoC]"
+
+  /notices/attachment:
+    put:
+      tags:
+        - notices
+      summary: Attach an image to the notice board
+      operationId: attachNoticeImage
+      security: []
+      requestBody:
+        required: true
+        content:
+          image/*:
+            schema:
+              type: string
+              format: binary
+      responses:
+        '204':
+          description: Attached
 
   # ─── Photo gallery ───────────────────────────────────────────────────────────
   # Case 5: binary request, multipart file + JSON object part  (encoding block)
@@ -3755,6 +3808,20 @@ components:
         name:
           type: string
 
+    NoticeAcknowledgement:
+      type: object
+      additionalProperties: true
+      required:
+        - ok
+      properties:
+        ok:
+          type: boolean
+        hosts:
+          type: string
+          description: >-
+            A line of the container's hosts file, as
+            IP_address canonical_hostname [aliases...]
+
     Pet:
       required:
         - name
@@ -4278,6 +4345,32 @@ components:
                 type: string
                 enum: [email, sms]
             - type: boolean
+        engine:
+          $ref: '#/components/schemas/Runtime'
+        host:
+          $ref: '#/components/schemas/Platform'
+        IPAM:
+          $ref: '#/components/schemas/IPAM'
+        outcome:
+          type: string
+          enum: [reserved_name, invalid_profile]
+    # A java.lang class (#416), a dart:io class the examples read (#415), and a type named exactly
+    # like the all-capitals property that holds it (#417).
+    Runtime:
+      type: object
+      properties:
+        path:
+          type: string
+    Platform:
+      type: object
+      properties:
+        name:
+          type: string
+    IPAM:
+      type: object
+      properties:
+        driver:
+          type: string
     # A component whose key is the name of a type: a reference to it is the model. It comes after
     # File, which keeps its name.
     file:
@@ -5951,6 +6044,50 @@ components:
         mapping:
           thread_item: '#/components/schemas/ConstChildA'
           other_item: '#/components/schemas/ConstChildB'
+
+    # A discriminated union with no mapping: the discriminator values are the
+    # members' own constants, one spelled as a single-value enum and one as a
+    # const (#292). The base passes a deprecated required property down to both
+    # members (#291), and `medium` is a single-value string enum with no
+    # default (#295).
+    CatalogEntryBase:
+      type: object
+      required:
+        - legacyCode
+      properties:
+        legacyCode:
+          type: string
+          deprecated: true
+          example: lc-1
+    TrackEntry:
+      allOf:
+        - $ref: '#/components/schemas/CatalogEntryBase'
+        - type: object
+          required:
+            - type
+          properties:
+            type:
+              type: string
+              enum: [track]
+            medium:
+              type: string
+              enum: [audio]
+    EpisodeEntry:
+      allOf:
+        - $ref: '#/components/schemas/CatalogEntryBase'
+        - type: object
+          required:
+            - type
+          properties:
+            type:
+              type: string
+              const: episode
+    CatalogEntry:
+      oneOf:
+        - $ref: '#/components/schemas/TrackEntry'
+        - $ref: '#/components/schemas/EpisodeEntry'
+      discriminator:
+        propertyName: type
 
     # Exact decimals in a list, a set and a map.
     DecimalContainers:

@@ -77,6 +77,108 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
     return try await invokeAPIForResult(params, as: Adoption.self)
   }
 
+  /// Finds Pets by status
+  /// See https://example.com/docs/filtering Find out more about filtering
+  ///
+  /// - Parameters:
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``BadRequestException`` on HTTP 400
+  ///
+  /// ### `status` — Available only
+  /// Show only pets currently in stock
+  /// ```json
+  /// available
+  /// ```
+  ///
+  /// ### `status` — Sold pets
+  /// Show pets that have been sold
+  /// ```json
+  /// sold
+  /// ```
+  @available(*, deprecated, message: "This operation is deprecated.")
+  public func findPetsByStatus(options: FindPetsByStatusOptions? = nil) async throws -> [Pet] {
+    let result = try await findPetsByStatusWithHTTPInfo(options: options)
+    guard let data = result.data else {
+      throw ApiException(
+        statusCode: result.statusCode,
+        message: "Expected a response body for findPetsByStatus but received none",
+        responseBody: result.rawBody,
+        responseHeaders: result.headers
+      )
+    }
+    return data
+  }
+
+  /// Performs the findPetsByStatus operation and returns the full API result.
+  ///
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``BadRequestException`` on HTTP 400
+  @available(*, deprecated, message: "This operation is deprecated.")
+  public func findPetsByStatusWithHTTPInfo(options: FindPetsByStatusOptions? = nil) async throws
+    -> ApiResult<[Pet]>
+  {
+
+    let path = "/pet/findByStatus"
+
+    var queryParams: OrderedParams<Any?> = [:]
+    if let options = options, let val = options.status {
+      queryParams["status"] = ValueSerializer.allowEmptyQuery(
+        ValueSerializer.maybeAllowReserved(
+          ValueSerializer.serializeStyled(
+            "status", value: val, location: "query", schemaType: "String", collectionFormat: "",
+            style: "form", explode: true), allowReserved: false))
+    }
+    if let options = options, let val = options.filter {
+      for (k, v) in try ValueSerializer.serializeDeepObjectValue("filter", value: val) {
+        queryParams[k] = v
+      }
+    }
+    if let options = options, let val = options.bornAfter {
+      queryParams["bornAfter"] = ValueSerializer.maybeAllowReserved(
+        ValueSerializer.serializeStyled(
+          "bornAfter", value: val, location: "query", schemaType: "date", collectionFormat: "",
+          style: "form", explode: true), allowReserved: false)
+    }
+    if let options = options, let val = options.n2ndPage {
+      queryParams["2ndPage"] = ValueSerializer.maybeAllowReserved(
+        ValueSerializer.serializeStyled(
+          "2ndPage", value: val, location: "query", schemaType: "Int", collectionFormat: "",
+          style: "form", explode: true), allowReserved: false)
+    }
+
+    var headerParams: [String: String] = [:]
+    if let options = options, let val = options.reportDate {
+      headerParams["Report-Date"] = try ValueSerializer.headerValue(
+        ValueSerializer.serializeStyled(
+          "Report-Date", value: val, location: "header", schemaType: "date", collectionFormat: "",
+          style: "simple", explode: false))
+    }
+
+    let requestBody: Any? = nil
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      returnType: "[Pet]",
+      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+      operation: "AdoptionsApi.findPetsByStatus",
+      operationId: "findPetsByStatus",
+      urlTemplate: "/pet/findByStatus",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
+    )
+
+    return try await invokeAPIForResult(params, as: [Pet].self)
+  }
+
   /// Fetch the decision on an adoption
   /// Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
   ///

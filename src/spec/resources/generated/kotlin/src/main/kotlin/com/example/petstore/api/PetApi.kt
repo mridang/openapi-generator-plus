@@ -3861,7 +3861,7 @@ class PetApi :
      * Upload a scan of the pet's paperwork
      * Accepts the scan in any image format and returns the processed scan in whatever format the server chooses.
      * @param petId  (required)
-     * @param body  (required)
+     * @param body The scanned paperwork (required)
      * @param options the per-call timeout, headers, maxRetries and rawQuery
      * @param requestContentType one of the declared request content-types; when null the first declared type is used (defaults to the first declared content-type)
      * @return ByteStream

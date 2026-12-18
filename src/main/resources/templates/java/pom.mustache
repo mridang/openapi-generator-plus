@@ -122,7 +122,10 @@
                              cannot be silenced without an inline
                              @SuppressWarnings (which the house rule forbids), so
                              it is disabled project-wide here. -->
-                        <arg>-Xplugin:ErrorProne -Xep:InlineMeSuggester:OFF -Xep:TypeParameterUnusedInFormals:OFF -Xep:NullAway:ERROR -XepOpt:NullAway:AnnotatedPackages={{invokerPackage}}</arg>
+                        <!-- VariableNameSameAsType fires on a property named exactly like
+                             its schema type (IPAM IPAM). Both names come from the OpenAPI
+                             document and are the same in every SDK. -->
+                        <arg>-Xplugin:ErrorProne -Xep:InlineMeSuggester:OFF -Xep:TypeParameterUnusedInFormals:OFF -Xep:VariableNameSameAsType:OFF -Xep:NullAway:ERROR -XepOpt:NullAway:AnnotatedPackages={{invokerPackage}}</arg>
                         <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED</arg>
                         <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED</arg>
                         <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.main=ALL-UNNAMED</arg>

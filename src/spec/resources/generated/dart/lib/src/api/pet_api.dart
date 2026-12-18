@@ -5819,6 +5819,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Upload a scan of the pet's paperwork
   /// Accepts the scan in any image format and returns the processed scan in whatever format the server chooses.
+  /// `body` The scanned paperwork
   /// `options` options carrying the per-call timeout, headers and retry budget
   /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
   /// consumed, so close it when you stop early.

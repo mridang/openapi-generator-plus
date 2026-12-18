@@ -17,6 +17,12 @@ public protocol AdoptionsApiProtocol: Sendable {
   func createAdoption(adoption: Adoption, options: CreateAdoptionOptions?) async throws -> Adoption
   func createAdoptionWithHTTPInfo(adoption: Adoption, options: CreateAdoptionOptions?) async throws
     -> ApiResult<Adoption>
+  @available(*, deprecated, message: "This operation is deprecated.")
+  func findPetsByStatus(options: FindPetsByStatusOptions?) async throws -> [Pet]
+  @available(*, deprecated, message: "This operation is deprecated.")
+  func findPetsByStatusWithHTTPInfo(options: FindPetsByStatusOptions?) async throws -> ApiResult<
+    [Pet]
+  >
   func getAdoption(adoptionId: UUID, options: GetAdoptionOptions?) async throws -> AdoptionResult
   func getAdoptionWithHTTPInfo(adoptionId: UUID, options: GetAdoptionOptions?) async throws
     -> ApiResult<AdoptionResult>
@@ -37,6 +43,18 @@ extension AdoptionsApiProtocol {
   /// The `createAdoptionWithHTTPInfo` operation with every optional parameter left out.
   public func createAdoptionWithHTTPInfo(adoption: Adoption) async throws -> ApiResult<Adoption> {
     try await self.createAdoptionWithHTTPInfo(adoption: adoption, options: nil)
+  }
+
+  /// The `findPetsByStatus` operation with every optional parameter left out.
+  @available(*, deprecated, message: "This operation is deprecated.")
+  public func findPetsByStatus() async throws -> [Pet] {
+    try await self.findPetsByStatus(options: nil)
+  }
+
+  /// The `findPetsByStatusWithHTTPInfo` operation with every optional parameter left out.
+  @available(*, deprecated, message: "This operation is deprecated.")
+  public func findPetsByStatusWithHTTPInfo() async throws -> ApiResult<[Pet]> {
+    try await self.findPetsByStatusWithHTTPInfo(options: nil)
   }
 
   /// The `getAdoption` operation with every optional parameter left out.

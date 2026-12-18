@@ -13,6 +13,9 @@ from petstore_client.models.access_refusal_error import (
     AccessRefusalError as AccessRefusalError,
 )
 from petstore_client.models.account import Account as Account
+from petstore_client.models.acknowledge_notice_request import (
+    AcknowledgeNoticeRequest as AcknowledgeNoticeRequest,
+)
 from petstore_client.models.add_pet_photos_request import (
     AddPetPhotosRequest as AddPetPhotosRequest,
 )
@@ -43,6 +46,10 @@ from petstore_client.models.binary_vault import BinaryVault as BinaryVault
 from petstore_client.models.blobs import Blobs as Blobs
 from petstore_client.models.bucket import Bucket as Bucket
 from petstore_client.models.car import Car as Car
+from petstore_client.models.catalog_entry import CatalogEntry as CatalogEntry
+from petstore_client.models.catalog_entry_base import (
+    CatalogEntryBase as CatalogEntryBase,
+)
 from petstore_client.models.category import Category as Category
 from petstore_client.models.circle import Circle as Circle
 from petstore_client.models.client_error_model import (
@@ -77,6 +84,7 @@ from petstore_client.models.edge_cases import EdgeCases as EdgeCases
 from petstore_client.models.employee import Employee as Employee
 from petstore_client.models.enum_flags import EnumFlags as EnumFlags
 from petstore_client.models.environment import Environment as Environment
+from petstore_client.models.episode_entry import EpisodeEntry as EpisodeEntry
 from petstore_client.models.error import Error as Error
 from petstore_client.models.file import File as File
 from petstore_client.models.file2 import File2 as File2
@@ -90,6 +98,7 @@ from petstore_client.models.get_staging_pet_info_server_model import (
 from petstore_client.models.get_workspace_window_parameter import (
     GetWorkspaceWindowParameter as GetWorkspaceWindowParameter,
 )
+from petstore_client.models.ipam import IPAM as IPAM
 from petstore_client.models.id_or_code import IdOrCode as IdOrCode
 from petstore_client.models.journal_entry import JournalEntry as JournalEntry
 from petstore_client.models.label import Label as Label
@@ -114,6 +123,9 @@ from petstore_client.models.moments import Moments as Moments
 from petstore_client.models.native_values import NativeValues as NativeValues
 from petstore_client.models.nested_map_holder import NestedMapHolder as NestedMapHolder
 from petstore_client.models.note import Note as Note
+from petstore_client.models.notice_acknowledgement import (
+    NoticeAcknowledgement as NoticeAcknowledgement,
+)
 from petstore_client.models.nullable_balance import NullableBalance as NullableBalance
 from petstore_client.models.nullable_containers import (
     NullableContainers as NullableContainers,
@@ -157,6 +169,7 @@ from petstore_client.models.photo_metadata_location import (
 from petstore_client.models.plan_shelves_request import (
     PlanShelvesRequest as PlanShelvesRequest,
 )
+from petstore_client.models.platform import Platform as Platform
 from petstore_client.models.port_exposure import PortExposure as PortExposure
 from petstore_client.models.post_note_request import PostNoteRequest as PostNoteRequest
 from petstore_client.models.price_bounds import PriceBounds as PriceBounds
@@ -199,6 +212,7 @@ from petstore_client.models.reserved_word_required import (
 from petstore_client.models.result import Result as Result
 from petstore_client.models.retention_length import RetentionLength as RetentionLength
 from petstore_client.models.roster import Roster as Roster
+from petstore_client.models.runtime import Runtime as Runtime
 from petstore_client.models.sensors import Sensors as Sensors
 from petstore_client.models.separator import Separator as Separator
 from petstore_client.models.set_pet_avatar_request import (
@@ -258,6 +272,7 @@ from petstore_client.models.tracing_configuration import (
 from petstore_client.models.tracing_configuration2 import (
     TracingConfiguration2 as TracingConfiguration2,
 )
+from petstore_client.models.track_entry import TrackEntry as TrackEntry
 from petstore_client.models.treatment_choice import TreatmentChoice as TreatmentChoice
 from petstore_client.models.treatment_record import TreatmentRecord as TreatmentRecord
 from petstore_client.models.tree_node import TreeNode as TreeNode

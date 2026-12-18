@@ -77,6 +77,81 @@ module Petstore::Client
         )
       end
 
+      # Finds Pets by status
+      # @param options [FindPetsByStatusOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [Array<Pet>]
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
+      # @deprecated This operation is deprecated.
+      # @see https://example.com/docs/filtering Find out more about filtering
+      def find_pets_by_status(options = nil)
+        result = find_pets_by_status_with_http_info(options)
+        # This operation declares a non-void return type. When the server
+        # responds with an empty/undecodable body (204, empty 200), the
+        # unwrapped convenience method has no value to return. Surface this
+        # loudly as a typed ApiException instead of handing back a silent nil,
+        # so callers see the same catchable error across all SDKs.
+        if result.data.nil?
+          raise ::Petstore::Client::Errors::ApiException.new(
+            message: 'Expected a response body for find_pets_by_status but received none',
+            status_code: result.status_code,
+            response_headers: result.headers,
+            response_body: result.raw_body
+          )
+        end
+        result.data
+      end
+
+      # @return [ApiResult]
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
+      # @deprecated This operation is deprecated.
+      def find_pets_by_status_with_http_info(options = nil)
+        path = '/pet/findByStatus'
+        # @type var query_params: Hash[String, untyped]
+        query_params = {}
+        unless options.nil? || options.status.nil?
+          query_params.merge!(
+            ::Petstore::Client::ValueSerializer.query_entries(
+              'status', options.status, 'String', nil, 'form', true,
+              false
+            )
+          )
+        end
+        query_params.merge!(::Petstore::Client::ValueSerializer.serialize_deep_object('filter', options.filter)) unless options.nil? || options.filter.nil?
+        unless options.nil? || options.born_after.nil?
+          query_params.merge!(
+            ::Petstore::Client::ValueSerializer.query_entries(
+              'bornAfter', options.born_after, 'Date', nil, 'form', true,
+              false
+            )
+          )
+        end
+        unless options.nil? || options.n2nd_page.nil?
+          query_params.merge!(
+            ::Petstore::Client::ValueSerializer.query_entries(
+              '2ndPage', options.n2nd_page, 'Integer', nil, 'form', true,
+              false
+            )
+          )
+        end
+        # @type var header_params: Hash[String, String]
+        header_params = {}
+        header_params['Report-Date'] = ::Petstore::Client::ValueSerializer.serialize_styled('Report-Date', options.report_date, :header, 'Date', nil, 'simple', false).to_s unless options.nil? || options.report_date.nil?
+        request_body = nil
+        invoke_api_for_result(
+          :GET, path, query_params, header_params, request_body,
+          ['application/json'],
+          'application/json',
+          'Array<Pet>',
+          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+          operation_id: 'AdoptionsApi.find_pets_by_status',
+          spec_operation_id: 'findPetsByStatus',
+          url_template: '/pet/findByStatus',
+          request_options: options
+        )
+      end
+
       # Fetch the decision on an adoption
       # Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
       # @param adoption_id [String]

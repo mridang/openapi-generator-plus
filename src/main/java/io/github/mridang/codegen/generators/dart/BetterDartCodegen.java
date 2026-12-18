@@ -29,6 +29,7 @@ import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.BarrelFileEmitter;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
+import io.github.mridang.codegen.generators.model.DocText;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.security.SecurityScheme;
@@ -53,6 +54,7 @@ import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
+import java.util.stream.Collectors;
 import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CliOption;
@@ -1755,6 +1757,20 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
      */
     static String toDartDocLines(final String text) {
         return text.replace("\r\n", "\n").replace("\r", "\n").replace("\n", "\n/// ");
+    }
+
+    /**
+     * Spec prose inside a {@code ///} doc comment: the lines are continued as in
+     * {@link #toDartDocLines} and each is escaped for dartdoc, which reads
+     * {@code [name]} as a reference to a declaration. Text inside a code fence or
+     * a code span is not prose and goes through {@link #toDartDocLines}.
+     */
+    static String toDartDocProse(final String text) {
+        final String lines = text.replace("\r\n", "\n").replace("\r", "\n");
+        return toDartDocLines(lines.lines()
+                .map(DocText.Escape.DARTDOC::apply)
+                .collect(Collectors.joining("\n"))
+                + (lines.endsWith("\n") ? "\n" : ""));
     }
 
     /** Escapes text for the inside of a single-quoted Dart string literal. */

@@ -497,7 +497,7 @@ Future<void> main(List<String> args) async {
             {{builtin.File}}('${Directory.current.path}/.dart_tool/package_config.json');
         const deadProxy = 'http://127.0.0.1:1';
         final result = await Process.run(
-          Platform.resolvedExecutable,
+          {{builtin.Platform}}.resolvedExecutable,
           [
             '--packages=${packages.path}',
             script.path,

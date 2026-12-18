@@ -381,6 +381,7 @@ Still present: `BetterKotlinCodegen.markLongLine` and its `@Suppress("ktlint:sta
 - HTML entities are banned in generated text everywhere (generator comment rules); use numeric references such as `&#38;` where an ampersand is needed in prose.
 - Generated sources must not import siblings of their own package (`modelFilesImportModels` is false), since ktlint's `no-unused-imports` reports them; wildcard imports are allowed only for the SDK's own packages and JUnit's Assertions.
 - A `$` from a spec must be escaped to `\$` in every literal and enum value; `/*` and `*/` in prose must be neutralised in KDoc.
+- A square bracket in spec prose is escaped in KDoc unless it opens a Markdown link: KDoc reads `[text]` as a reference to a qualified name, so `[aliases...]` is a parse error and ktlint refuses the file, also inside a code span.
 - Gradle runs in the `gradle:9-jdk21` container with `GRADLE_USER_HOME=/root/.cache/kotlin/gradle`; a build that needs the network for the ktlint binary (the formatter step downloads ktlint 1.5.0 with retries) can flake locally, so rerun before treating it as a regression.
 - Regenerating the golden runs Docker-based formatters per language; commit all twelve goldens current, never a subset.
 

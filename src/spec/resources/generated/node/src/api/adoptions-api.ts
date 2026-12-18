@@ -18,7 +18,8 @@ import { ObjectSerializer } from "../object-serializer.js";
 import { ValueSerializer } from "../value-serializer.js";
 import type { DeepInput } from "../deep-input.js";
 import type { UUID } from "../brand.js";
-import { Adoption, AdoptionResult } from "../models/index.js";
+import { Adoption, AdoptionResult, Pet } from "../models/index.js";
+import type { FindPetsByStatusOptions } from "./options/find-pets-by-status-options.js";
 import type { GetAdoptionOptions } from "./options/get-adoption-options.js";
 
 /**
@@ -35,6 +36,16 @@ export interface AdoptionsApiInterface {
     adoption: DeepInput<Adoption>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Adoption>>;
+  /** @deprecated This operation is deprecated. */
+  findPetsByStatus(
+    options?: FindPetsByStatusOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<Array<Pet>>;
+  /** @deprecated This operation is deprecated. */
+  findPetsByStatusWithHttpInfo(
+    options?: FindPetsByStatusOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<Array<Pet>>>;
   getAdoption(
     adoptionId: UUID,
     options?: GetAdoptionOptions,
@@ -139,6 +150,140 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
       "createAdoption",
       "/adoptions",
       "Adoption",
+    );
+  }
+
+  /**
+   * Finds Pets by status
+   * @param options options for query, header, form, and cookie parameters
+   * @param options.status Status values that need to be considered for filter (optional) (deprecated)
+   * @example options.status: Available only - available
+   * @example options.status: Sold pets - sold
+   * @param options.filter Filter criteria as key-value pairs (optional)
+   * @param options.bornAfter Only return pets born on or after this date (optional)
+   * @param options.n2ndPage  (optional)
+   * @param options.reportDate Reference date for the report (optional)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @return Array<Pet>
+   * @throws {ApiException} if fails to make API call
+   * @throws BadRequestException on HTTP 400
+   * @deprecated This operation is deprecated.
+   * @see {@link https://example.com/docs/filtering} Find out more about filtering
+   */
+  async findPetsByStatus(
+    options?: FindPetsByStatusOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<Array<Pet>> {
+    const findPetsByStatusResult = await this.findPetsByStatusWithHttpInfo(
+      options,
+      requestOptions,
+    );
+    /* convenience-empty-body-handling: a body-returning operation that
+     * receives no decodable body (204 / empty / null) must surface a
+     * typed ApiException, never a silently-cast `undefined`. */
+    if (findPetsByStatusResult.data == null) {
+      throw new ApiException(
+        findPetsByStatusResult.statusCode,
+        "Expected a response body for findPetsByStatus but received none",
+        findPetsByStatusResult.headers,
+        findPetsByStatusResult.rawBody,
+        null,
+      );
+    }
+    return findPetsByStatusResult.data as Array<Pet>;
+  }
+
+  /**
+   * Finds Pets by status (with HTTP info)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @throws {ApiException} if fails to make API call
+   * @throws BadRequestException on HTTP 400
+   * @deprecated This operation is deprecated.
+   */
+  async findPetsByStatusWithHttpInfo(
+    options?: FindPetsByStatusOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<Array<Pet>>> {
+    const path = `/pet/findByStatus`;
+    const queryParams: Record<string, unknown> = {};
+    if (options?.status != null) {
+      queryParams["status"] = ValueSerializer.maybeAllowReserved(
+        ValueSerializer.serializeStyled(
+          "status",
+          options.status,
+          "query",
+          "string",
+          null,
+          "form",
+          true,
+        ),
+        false,
+      );
+    }
+    if (options?.filter != null) {
+      const deepObj = ValueSerializer.serializeDeepObject(
+        "filter",
+        options.filter as unknown as Record<string, unknown>,
+      );
+      Object.assign(queryParams, deepObj);
+    }
+    if (options?.bornAfter != null) {
+      queryParams["bornAfter"] = ValueSerializer.maybeAllowReserved(
+        ValueSerializer.serializeStyled(
+          "bornAfter",
+          ValueSerializer.stringifyDate(options.bornAfter),
+          "query",
+          "string",
+          null,
+          "form",
+          true,
+        ),
+        false,
+      );
+    }
+    if (options?.n2ndPage != null) {
+      queryParams["2ndPage"] = ValueSerializer.maybeAllowReserved(
+        ValueSerializer.serializeStyled(
+          "2ndPage",
+          options.n2ndPage,
+          "query",
+          "number",
+          null,
+          "form",
+          true,
+        ),
+        false,
+      );
+    }
+    const headerParams: Record<string, string> = {};
+    if (options?.reportDate != null) {
+      headerParams["Report-Date"] = ValueSerializer.serializeStyled(
+        "Report-Date",
+        ValueSerializer.stringifyDate(options.reportDate),
+        "header",
+        "string",
+        null,
+        "simple",
+        false,
+      ) as string;
+    }
+    return await this.invokeApiForResult(
+      "GET",
+      path,
+      queryParams,
+      headerParams,
+      null,
+      ["application/json"],
+      "application/json",
+      (json: unknown) => ObjectSerializer.deserializeArray(json, Pet),
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      false,
+      "model",
+      "findPetsByStatus",
+      requestOptions,
+      undefined,
+      "findPetsByStatus",
+      "/pet/findByStatus",
     );
   }
 
@@ -338,3 +483,11 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
     );
   }
 }
+
+export const FindPetsByStatusStatusEnum = {
+  Available: "available",
+  Pending: "pending",
+  Sold: "sold",
+} as const;
+export type FindPetsByStatusStatusEnum =
+  (typeof FindPetsByStatusStatusEnum)[keyof typeof FindPetsByStatusStatusEnum];

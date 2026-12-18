@@ -5586,6 +5586,7 @@ class PetApi extends BaseApi implements PetApiInterface
     /**
      * Upload a scan of the pet's paperwork
      * Accepts the scan in any image format and returns the processed scan in whatever format the server chooses.
+     * @param \PetstoreClient\BodySource $body The scanned paperwork
      * @param UploadPetScanOptions|null $options Options carrying the per-call timeout, headers and retry count
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param string|null $requestContentType Optional request Content-Type; one of the declared types, defaulting to the first (application/octet-stream)
@@ -5618,6 +5619,7 @@ class PetApi extends BaseApi implements PetApiInterface
     }
 
     /**
+     * @param \PetstoreClient\BodySource $body The scanned paperwork
      * @param UploadPetScanOptions|null $options Options carrying the per-call timeout, headers and retry count
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param string|null $requestContentType Optional request Content-Type; one of the declared types, defaulting to the first (application/octet-stream)

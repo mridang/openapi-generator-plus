@@ -20,6 +20,7 @@ import 'transport_options.dart';
 import 'api/adoptions_api.dart';
 import 'api/documents_api.dart';
 import 'api/health_api.dart';
+import 'api/notices_api.dart';
 import 'api/pet_api.dart';
 import 'api/problems_api.dart';
 import 'api/store_api.dart';
@@ -38,6 +39,9 @@ abstract interface class ClientInterface {
 
   /// API operations for the HealthApi group.
   HealthApiInterface get health;
+
+  /// API operations for the NoticesApi group.
+  NoticesApiInterface get notices;
 
   /// API operations for the PetApi group.
   PetApiInterface get pet;
@@ -92,6 +96,10 @@ class Client implements ClientInterface {
   @override
   final HealthApi health;
 
+  /// API operations for the NoticesApi group.
+  @override
+  final NoticesApi notices;
+
   /// API operations for the PetApi group.
   @override
   final PetApi pet;
@@ -132,6 +140,13 @@ class Client implements ClientInterface {
          callHook,
        ),
        health = _createHealthApi(
+         host,
+         authenticator,
+         schemes,
+         apiClient,
+         callHook,
+       ),
+       notices = _createNoticesApi(
          host,
          authenticator,
          schemes,
@@ -305,6 +320,25 @@ class Client implements ClientInterface {
         .callHook(callHook)
         .build();
     return HealthApi(
+      apiClient: apiClient,
+      config: config,
+      authenticator: authenticator,
+      schemeAuthenticators: schemes,
+    );
+  }
+
+  static NoticesApi _createNoticesApi(
+    Authenticator host,
+    Authenticator? authenticator,
+    Map<String, Authenticator> schemes,
+    DefaultApiClient apiClient,
+    CallHook? callHook,
+  ) {
+    final config = ConfigurationBuilder()
+        .baseUrl(host.host())
+        .callHook(callHook)
+        .build();
+    return NoticesApi(
       apiClient: apiClient,
       config: config,
       authenticator: authenticator,

@@ -1,6 +1,8 @@
 Petstore::Client.clock_of(api_client) [doc param api_client: Object; return: #now, #monotonic, #sleep]
 Petstore::Client::Api::AdoptionsApi#create_adoption(adoption, options = ?) [doc param adoption: Adoption; param options: CreateAdoptionOptions; raise: ApiException; return: Adoption]
 Petstore::Client::Api::AdoptionsApi#create_adoption_with_http_info(adoption, options = ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::AdoptionsApi#find_pets_by_status(options = ?) [doc param options: FindPetsByStatusOptions; raise: ApiException; raise: ::Petstore::Client::Errors::BadRequestException; return: Array<Pet>]
+Petstore::Client::Api::AdoptionsApi#find_pets_by_status_with_http_info(options = ?) [doc raise: ApiException; raise: ::Petstore::Client::Errors::BadRequestException; return: ApiResult]
 Petstore::Client::Api::AdoptionsApi#get_adoption(adoption_id, options = ?) [doc param adoption_id: String; param options: GetAdoptionOptions; raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: AdoptionResult]
 Petstore::Client::Api::AdoptionsApi#get_adoption_with_http_info(adoption_id, options = ?) [doc raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: ApiResult]
 Petstore::Client::Api::AdoptionsApi#upload_adoption_contract(adoption_id, body, options = ?) [doc param adoption_id: String; param body: BodySource; param options: UploadAdoptionContractOptions; raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: nil]
@@ -49,6 +51,17 @@ Petstore::Client::Api::HealthApi#ping_health_with_http_info(options = ?) [doc ra
 Petstore::Client::Api::HealthApi#probe_health(probe, options = ?) [doc param probe: ProbeHealthProbeParameter; param options: ProbeHealthOptions; raise: ApiException; return: String]
 Petstore::Client::Api::HealthApi#probe_health_with_http_info(probe, options = ?) [doc raise: ApiException; return: ApiResult]
 Petstore::Client::Api::HealthApi.new(api_client = ?, config = ?, authenticator = ?, scheme_authenticators = ?) [doc return: HealthApi]
+Petstore::Client::Api::NoticesApi#acknowledge_notice(options = ?) [doc param options: AcknowledgeNoticeOptions; raise: ApiException; return: NoticeAcknowledgement]
+Petstore::Client::Api::NoticesApi#acknowledge_notice_with_http_info(options = ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::NoticesApi#attach_notice_image(body, options = ?, request_content_type: ?) [doc param body: BodySource; param options: AttachNoticeImageOptions; param request_content_type: String, nil; raise: ApiException; return: nil]
+Petstore::Client::Api::NoticesApi#attach_notice_image_with_http_info(body, options = ?, request_content_type: ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::NoticesApi.new(api_client = ?, config = ?, authenticator = ?, scheme_authenticators = ?) [doc return: NoticesApi]
+Petstore::Client::Api::Options::AcknowledgeNoticeOptions#headers()
+Petstore::Client::Api::Options::AcknowledgeNoticeOptions#max_retries()
+Petstore::Client::Api::Options::AcknowledgeNoticeOptions#raw_query()
+Petstore::Client::Api::Options::AcknowledgeNoticeOptions#reference()
+Petstore::Client::Api::Options::AcknowledgeNoticeOptions#timeout()
+Petstore::Client::Api::Options::AcknowledgeNoticeOptions.new(reference: ?, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: AcknowledgeNoticeOptions]
 Petstore::Client::Api::Options::AddPetLabelFormOptions#headers()
 Petstore::Client::Api::Options::AddPetLabelFormOptions#label()
 Petstore::Client::Api::Options::AddPetLabelFormOptions#max_retries()
@@ -84,6 +97,11 @@ Petstore::Client::Api::Options::AppendPetNoteOptions#pinned()
 Petstore::Client::Api::Options::AppendPetNoteOptions#raw_query()
 Petstore::Client::Api::Options::AppendPetNoteOptions#timeout()
 Petstore::Client::Api::Options::AppendPetNoteOptions.new(note: ?, pinned: ?, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: AppendPetNoteOptions]
+Petstore::Client::Api::Options::AttachNoticeImageOptions#headers()
+Petstore::Client::Api::Options::AttachNoticeImageOptions#max_retries()
+Petstore::Client::Api::Options::AttachNoticeImageOptions#raw_query()
+Petstore::Client::Api::Options::AttachNoticeImageOptions#timeout()
+Petstore::Client::Api::Options::AttachNoticeImageOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: AttachNoticeImageOptions]
 Petstore::Client::Api::Options::AttachPetFilesOptions#caption()
 Petstore::Client::Api::Options::AttachPetFilesOptions#file()
 Petstore::Client::Api::Options::AttachPetFilesOptions#headers()
@@ -1221,6 +1239,15 @@ Petstore::Client::Models::Account::JSON_KEY_MAP = Hash
 Petstore::Client::Models::Account::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::Account::OPENAPI_TYPES = Hash
 Petstore::Client::Models::Account::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::AcknowledgeNoticeRequest#attribute reference?: String
+Petstore::Client::Models::AcknowledgeNoticeRequest#inspect() [doc return: String]
+Petstore::Client::Models::AcknowledgeNoticeRequest#to_s()
+Petstore::Client::Models::AcknowledgeNoticeRequest#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: AcknowledgeNoticeRequest]
+Petstore::Client::Models::AcknowledgeNoticeRequest::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::AcknowledgeNoticeRequest::JSON_KEY_MAP = Hash
+Petstore::Client::Models::AcknowledgeNoticeRequest::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::AcknowledgeNoticeRequest::OPENAPI_TYPES = Hash
+Petstore::Client::Models::AcknowledgeNoticeRequest::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::AddPetPhotosRequest#attribute files: Array<File>
 Petstore::Client::Models::AddPetPhotosRequest#attribute metadata: PhotoMetadata
 Petstore::Client::Models::AddPetPhotosRequest#inspect() [doc return: String]
@@ -1485,6 +1512,26 @@ Petstore::Client::Models::Car::JSON_KEY_MAP = Hash
 Petstore::Client::Models::Car::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::Car::OPENAPI_TYPES = Hash
 Petstore::Client::Models::Car::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::CatalogEntry.as_episode_entry(value) [doc param value: Object; return: EpisodeEntry, nil]
+Petstore::Client::Models::CatalogEntry.as_track_entry(value) [doc param value: Object; return: TrackEntry, nil]
+Petstore::Client::Models::CatalogEntry.build(data) [doc param data: Object; return: Object]
+Petstore::Client::Models::CatalogEntry.episode_entry_variant?(value) [doc param value: Object; return: Boolean]
+Petstore::Client::Models::CatalogEntry.from_episode_entry(variant) [doc param variant: EpisodeEntry; raise: ArgumentError; return: EpisodeEntry]
+Petstore::Client::Models::CatalogEntry.from_track_entry(variant) [doc param variant: TrackEntry; raise: ArgumentError; return: TrackEntry]
+Petstore::Client::Models::CatalogEntry.openapi_discriminator_mapping()
+Petstore::Client::Models::CatalogEntry.openapi_discriminator_name()
+Petstore::Client::Models::CatalogEntry.openapi_one_of()
+Petstore::Client::Models::CatalogEntry.serialize_oneof(value)
+Petstore::Client::Models::CatalogEntry.track_entry_variant?(value) [doc param value: Object; return: Boolean]
+Petstore::Client::Models::CatalogEntryBase#attribute legacy_code: String
+Petstore::Client::Models::CatalogEntryBase#inspect() [doc return: String]
+Petstore::Client::Models::CatalogEntryBase#to_s()
+Petstore::Client::Models::CatalogEntryBase#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: CatalogEntryBase]
+Petstore::Client::Models::CatalogEntryBase::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::CatalogEntryBase::JSON_KEY_MAP = Hash
+Petstore::Client::Models::CatalogEntryBase::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::CatalogEntryBase::OPENAPI_TYPES = Hash
+Petstore::Client::Models::CatalogEntryBase::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::Category#attribute annotation?: Object
 Petstore::Client::Models::Category#attribute id?: Integer
 Petstore::Client::Models::Category#attribute name?: String
@@ -1805,6 +1852,20 @@ Petstore::Client::Models::Environment::JSON_KEY_MAP = Hash
 Petstore::Client::Models::Environment::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::Environment::OPENAPI_TYPES = Hash
 Petstore::Client::Models::Environment::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::EpisodeEntry#attribute legacy_code: String
+Petstore::Client::Models::EpisodeEntry#attribute type: EpisodeEntry::TypeEnum
+Petstore::Client::Models::EpisodeEntry#inspect() [doc return: String]
+Petstore::Client::Models::EpisodeEntry#to_s()
+Petstore::Client::Models::EpisodeEntry#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: EpisodeEntry]
+Petstore::Client::Models::EpisodeEntry::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::EpisodeEntry::JSON_KEY_MAP = Hash
+Petstore::Client::Models::EpisodeEntry::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::EpisodeEntry::OPENAPI_TYPES = Hash
+Petstore::Client::Models::EpisodeEntry::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::EpisodeEntry::TypeEnum.all_vars()
+Petstore::Client::Models::EpisodeEntry::TypeEnum.validate!(value) [doc param value: Object; raise: ArgumentError; return: Object]
+Petstore::Client::Models::EpisodeEntry::TypeEnum::EPISODE = "episode"
+Petstore::Client::Models::EpisodeEntry::TypeEnum::VALUES = ["episode"]
 Petstore::Client::Models::Error#attribute code?: Integer
 Petstore::Client::Models::Error#attribute message?: String
 Petstore::Client::Models::Error#inspect() [doc return: String]
@@ -1895,6 +1956,15 @@ Petstore::Client::Models::GetWorkspaceWindowParameter::JSON_KEY_MAP = Hash
 Petstore::Client::Models::GetWorkspaceWindowParameter::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::GetWorkspaceWindowParameter::OPENAPI_TYPES = Hash
 Petstore::Client::Models::GetWorkspaceWindowParameter::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::IPAM#attribute driver?: String
+Petstore::Client::Models::IPAM#inspect() [doc return: String]
+Petstore::Client::Models::IPAM#to_s()
+Petstore::Client::Models::IPAM#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: IPAM]
+Petstore::Client::Models::IPAM::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::IPAM::JSON_KEY_MAP = Hash
+Petstore::Client::Models::IPAM::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::IPAM::OPENAPI_TYPES = Hash
+Petstore::Client::Models::IPAM::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::IdOrCode.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationException; return: Object]
 Petstore::Client::Models::IdOrCode.openapi_one_of()
 Petstore::Client::Models::IdOrCode.serialize_oneof(value)
@@ -2125,6 +2195,16 @@ Petstore::Client::Models::Note::JSON_KEY_MAP = Hash
 Petstore::Client::Models::Note::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::Note::OPENAPI_TYPES = Hash
 Petstore::Client::Models::Note::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::NoticeAcknowledgement#attribute hosts?: String
+Petstore::Client::Models::NoticeAcknowledgement#attribute ok: Boolean
+Petstore::Client::Models::NoticeAcknowledgement#inspect() [doc return: String]
+Petstore::Client::Models::NoticeAcknowledgement#to_s()
+Petstore::Client::Models::NoticeAcknowledgement#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: NoticeAcknowledgement]
+Petstore::Client::Models::NoticeAcknowledgement::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::NoticeAcknowledgement::JSON_KEY_MAP = Hash
+Petstore::Client::Models::NoticeAcknowledgement::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::NoticeAcknowledgement::OPENAPI_TYPES = Hash
+Petstore::Client::Models::NoticeAcknowledgement::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::NullableBalance#attribute balance: BigDecimal
 Petstore::Client::Models::NullableBalance#inspect() [doc return: String]
 Petstore::Client::Models::NullableBalance#to_s()
@@ -2486,6 +2566,15 @@ Petstore::Client::Models::PlanShelvesRequest::JSON_KEY_MAP = Hash
 Petstore::Client::Models::PlanShelvesRequest::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::PlanShelvesRequest::OPENAPI_TYPES = Hash
 Petstore::Client::Models::PlanShelvesRequest::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::Platform#attribute name?: String
+Petstore::Client::Models::Platform#inspect() [doc return: String]
+Petstore::Client::Models::Platform#to_s()
+Petstore::Client::Models::Platform#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: Platform]
+Petstore::Client::Models::Platform::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::Platform::JSON_KEY_MAP = Hash
+Petstore::Client::Models::Platform::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::Platform::OPENAPI_TYPES = Hash
+Petstore::Client::Models::Platform::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::PortExposure#attribute exposed_ports?: Hash<String, Hash<String, Object>>
 Petstore::Client::Models::PortExposure#attribute marker?: Object
 Petstore::Client::Models::PortExposure#inspect() [doc return: String]
@@ -2696,6 +2785,15 @@ Petstore::Client::Models::Roster::JSON_KEY_MAP = Hash
 Petstore::Client::Models::Roster::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::Roster::OPENAPI_TYPES = Hash
 Petstore::Client::Models::Roster::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::Runtime#attribute path?: String
+Petstore::Client::Models::Runtime#inspect() [doc return: String]
+Petstore::Client::Models::Runtime#to_s()
+Petstore::Client::Models::Runtime#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: Runtime]
+Petstore::Client::Models::Runtime::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::Runtime::JSON_KEY_MAP = Hash
+Petstore::Client::Models::Runtime::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::Runtime::OPENAPI_TYPES = Hash
+Petstore::Client::Models::Runtime::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::Sensors#attribute additional_properties?: untyped
 Petstore::Client::Models::Sensors#attribute site?: String
 Petstore::Client::Models::Sensors#inspect() [doc return: String]
@@ -3118,6 +3216,25 @@ Petstore::Client::Models::TracingConfiguration2::JSON_KEY_MAP = Hash
 Petstore::Client::Models::TracingConfiguration2::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::TracingConfiguration2::OPENAPI_TYPES = Hash
 Petstore::Client::Models::TracingConfiguration2::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::TrackEntry#attribute legacy_code: String
+Petstore::Client::Models::TrackEntry#attribute medium?: TrackEntry::MediumEnum
+Petstore::Client::Models::TrackEntry#attribute type: TrackEntry::TypeEnum
+Petstore::Client::Models::TrackEntry#inspect() [doc return: String]
+Petstore::Client::Models::TrackEntry#to_s()
+Petstore::Client::Models::TrackEntry#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: TrackEntry]
+Petstore::Client::Models::TrackEntry::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::TrackEntry::JSON_KEY_MAP = Hash
+Petstore::Client::Models::TrackEntry::MediumEnum.all_vars()
+Petstore::Client::Models::TrackEntry::MediumEnum.validate!(value) [doc param value: Object; raise: ArgumentError; return: Object]
+Petstore::Client::Models::TrackEntry::MediumEnum::AUDIO = "audio"
+Petstore::Client::Models::TrackEntry::MediumEnum::VALUES = ["audio"]
+Petstore::Client::Models::TrackEntry::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::TrackEntry::OPENAPI_TYPES = Hash
+Petstore::Client::Models::TrackEntry::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::TrackEntry::TypeEnum.all_vars()
+Petstore::Client::Models::TrackEntry::TypeEnum.validate!(value) [doc param value: Object; raise: ArgumentError; return: Object]
+Petstore::Client::Models::TrackEntry::TypeEnum::TRACK = "track"
+Petstore::Client::Models::TrackEntry::TypeEnum::VALUES = ["track"]
 Petstore::Client::Models::TreatmentChoice.as_medication(value) [doc param value: Object; return: Medication, nil]
 Petstore::Client::Models::TreatmentChoice.as_surgery(value) [doc param value: Object; return: Surgery, nil]
 Petstore::Client::Models::TreatmentChoice.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationException; return: Object]
@@ -3271,7 +3388,11 @@ Petstore::Client::Models::WireNameShapes::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::Workspace#attribute accept?: String
 Petstore::Client::Models::Workspace#attribute attachment?: File
 Petstore::Client::Models::Workspace#attribute channels?: WorkspaceChannels
+Petstore::Client::Models::Workspace#attribute engine?: Runtime
 Petstore::Client::Models::Workspace#attribute fallback?: Default
+Petstore::Client::Models::Workspace#attribute host?: Platform
+Petstore::Client::Models::Workspace#attribute ipam?: IPAM
+Petstore::Client::Models::Workspace#attribute outcome?: Workspace::OutcomeEnum
 Petstore::Client::Models::Workspace#attribute stage?: Environment
 Petstore::Client::Models::Workspace#attribute worker?: Thread
 Petstore::Client::Models::Workspace#inspect() [doc return: String]
@@ -3281,6 +3402,11 @@ Petstore::Client::Models::Workspace::ATTRIBUTE_MAP = Hash
 Petstore::Client::Models::Workspace::JSON_KEY_MAP = Hash
 Petstore::Client::Models::Workspace::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::Workspace::OPENAPI_TYPES = Hash
+Petstore::Client::Models::Workspace::OutcomeEnum.all_vars()
+Petstore::Client::Models::Workspace::OutcomeEnum.validate!(value) [doc param value: Object; raise: ArgumentError; return: Object]
+Petstore::Client::Models::Workspace::OutcomeEnum::INVALID_PROFILE = "invalid_profile"
+Petstore::Client::Models::Workspace::OutcomeEnum::RESERVED_NAME = "reserved_name"
+Petstore::Client::Models::Workspace::OutcomeEnum::VALUES = ["reserved_name", "invalid_profile"]
 Petstore::Client::Models::Workspace::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::WorkspaceChannels.actual_instance(value) [doc param value: Object; return: Object, nil]
 Petstore::Client::Models::WorkspaceChannels.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationException; return: Object]
@@ -3332,6 +3458,7 @@ Petstore::Client::Petstore#adoptions() [doc return: ::Petstore::Client::Api::Ado
 Petstore::Client::Petstore#close() [doc return: void]
 Petstore::Client::Petstore#documents() [doc return: ::Petstore::Client::Api::DocumentsApi]
 Petstore::Client::Petstore#health() [doc return: ::Petstore::Client::Api::HealthApi]
+Petstore::Client::Petstore#notices() [doc return: ::Petstore::Client::Api::NoticesApi]
 Petstore::Client::Petstore#pet() [doc return: ::Petstore::Client::Api::PetApi]
 Petstore::Client::Petstore#problems() [doc return: ::Petstore::Client::Api::ProblemsApi]
 Petstore::Client::Petstore#store() [doc return: ::Petstore::Client::Api::StoreApi]
@@ -3455,12 +3582,15 @@ class Petstore::Client::Api::GetPetByIdServerCDNBackedReadEndpointForPetDetails 
 class Petstore::Client::Api::GetStagingPetInfoServer
 class Petstore::Client::Api::GetStagingPetInfoServerStagingServer < Petstore::Client::Api::GetStagingPetInfoServer
 class Petstore::Client::Api::HealthApi < Petstore::Client::Api::BaseApi
+class Petstore::Client::Api::NoticesApi < Petstore::Client::Api::BaseApi
+class Petstore::Client::Api::Options::AcknowledgeNoticeOptions
 class Petstore::Client::Api::Options::AddPetLabelFormOptions
 class Petstore::Client::Api::Options::AddPetLabelOptions
 class Petstore::Client::Api::Options::AddPetOptions
 class Petstore::Client::Api::Options::AddPetPhotosOptions
 class Petstore::Client::Api::Options::AddPetTreatmentOptions
 class Petstore::Client::Api::Options::AppendPetNoteOptions
+class Petstore::Client::Api::Options::AttachNoticeImageOptions
 class Petstore::Client::Api::Options::AttachPetFilesOptions
 class Petstore::Client::Api::Options::AuditShelvesOptions
 class Petstore::Client::Api::Options::Auditr153Options
@@ -3640,6 +3770,7 @@ class Petstore::Client::JsonLinesStream include Enumerable
 class Petstore::Client::Models::AccessRefusal < Dry::Struct
 class Petstore::Client::Models::AccessRefusalError < Dry::Struct
 class Petstore::Client::Models::Account < Dry::Struct
+class Petstore::Client::Models::AcknowledgeNoticeRequest < Dry::Struct
 class Petstore::Client::Models::AddPetPhotosRequest < Dry::Struct
 class Petstore::Client::Models::Adoption < Dry::Struct
 class Petstore::Client::Models::Adoption::ClassEnum
@@ -3663,6 +3794,7 @@ class Petstore::Client::Models::BinaryVault < Dry::Struct
 class Petstore::Client::Models::Blobs < Dry::Struct
 class Petstore::Client::Models::Bucket
 class Petstore::Client::Models::Car < Petstore::Client::Models::Vehicle
+class Petstore::Client::Models::CatalogEntryBase < Dry::Struct
 class Petstore::Client::Models::Category < Dry::Struct
 class Petstore::Client::Models::Circle < Petstore::Client::Models::Shape
 class Petstore::Client::Models::ClientErrorModel < Dry::Struct
@@ -3695,6 +3827,8 @@ class Petstore::Client::Models::EnumFlags < Dry::Struct
 class Petstore::Client::Models::EnumFlags::FlagEnum
 class Petstore::Client::Models::EnumFlags::RatioEnum
 class Petstore::Client::Models::Environment < Dry::Struct
+class Petstore::Client::Models::EpisodeEntry < Dry::Struct
+class Petstore::Client::Models::EpisodeEntry::TypeEnum
 class Petstore::Client::Models::Error < Dry::Struct
 class Petstore::Client::Models::File < Dry::Struct
 class Petstore::Client::Models::File2 < Dry::Struct
@@ -3704,6 +3838,7 @@ class Petstore::Client::Models::FulfilmentState
 class Petstore::Client::Models::GeoPoint < Data
 class Petstore::Client::Models::GetStagingPetInfoServerModel < Dry::Struct
 class Petstore::Client::Models::GetWorkspaceWindowParameter < Dry::Struct
+class Petstore::Client::Models::IPAM < Dry::Struct
 class Petstore::Client::Models::JournalEntry::Composite
 class Petstore::Client::Models::Label < Dry::Struct
 class Petstore::Client::Models::LabelMatch < Dry::Struct
@@ -3724,6 +3859,7 @@ class Petstore::Client::Models::Moments < Dry::Struct
 class Petstore::Client::Models::NativeValues < Dry::Struct
 class Petstore::Client::Models::NestedMapHolder < Dry::Struct
 class Petstore::Client::Models::Note < Dry::Struct
+class Petstore::Client::Models::NoticeAcknowledgement < Dry::Struct
 class Petstore::Client::Models::NullableBalance < Dry::Struct
 class Petstore::Client::Models::NullableContainers < Dry::Struct
 class Petstore::Client::Models::NumberChoice < Dry::Struct
@@ -3756,6 +3892,7 @@ class Petstore::Client::Models::Photo < Dry::Struct
 class Petstore::Client::Models::PhotoMetadata < Dry::Struct
 class Petstore::Client::Models::PhotoMetadataLocation < Dry::Struct
 class Petstore::Client::Models::PlanShelvesRequest < Dry::Struct
+class Petstore::Client::Models::Platform < Dry::Struct
 class Petstore::Client::Models::PortExposure < Dry::Struct
 class Petstore::Client::Models::PostNoteRequest < Dry::Struct
 class Petstore::Client::Models::PriceBounds < Dry::Struct
@@ -3776,6 +3913,7 @@ class Petstore::Client::Models::ReservedWordFields < Dry::Struct
 class Petstore::Client::Models::ReservedWordRequired < Dry::Struct
 class Petstore::Client::Models::Result < Dry::Struct
 class Petstore::Client::Models::Roster < Dry::Struct
+class Petstore::Client::Models::Runtime < Dry::Struct
 class Petstore::Client::Models::Sensors < Dry::Struct
 class Petstore::Client::Models::Separator
 class Petstore::Client::Models::SetPetAvatarRequest < Dry::Struct
@@ -3817,6 +3955,9 @@ class Petstore::Client::Models::TicketTempo
 class Petstore::Client::Models::Tier
 class Petstore::Client::Models::Token < Dry::Struct
 class Petstore::Client::Models::TracingConfiguration2 < Dry::Struct
+class Petstore::Client::Models::TrackEntry < Dry::Struct
+class Petstore::Client::Models::TrackEntry::MediumEnum
+class Petstore::Client::Models::TrackEntry::TypeEnum
 class Petstore::Client::Models::TreatmentRecord::Composite
 class Petstore::Client::Models::TreeNode < Dry::Struct
 class Petstore::Client::Models::Truck < Petstore::Client::Models::Vehicle
@@ -3831,6 +3972,7 @@ class Petstore::Client::Models::Vehicle < Dry::Struct
 class Petstore::Client::Models::WetFood < Dry::Struct
 class Petstore::Client::Models::WireNameShapes < Dry::Struct
 class Petstore::Client::Models::Workspace < Dry::Struct
+class Petstore::Client::Models::Workspace::OutcomeEnum
 class Petstore::Client::Models::WorkspaceChannels::Composite
 class Petstore::Client::Models::Wrapper < Dry::Struct
 class Petstore::Client::Models::WrapperInner < Dry::Struct
@@ -3868,6 +4010,7 @@ module Petstore::Client::Models
 module Petstore::Client::Models::AdoptionResult
 module Petstore::Client::Models::AliasOfUnion
 module Petstore::Client::Models::AuditShelvesResponse
+module Petstore::Client::Models::CatalogEntry
 module Petstore::Client::Models::ConstUnion
 module Petstore::Client::Models::CountShelvesResponse
 module Petstore::Client::Models::DefaultsMeasure

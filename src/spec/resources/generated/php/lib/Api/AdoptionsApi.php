@@ -23,6 +23,7 @@ use PetstoreClient\Configuration;
 use PetstoreClient\DefaultApiClient;
 use PetstoreClient\ValueSerializer;
 use PetstoreClient\Api\Options\CreateAdoptionOptions;
+use PetstoreClient\Api\Options\FindPetsByStatusOptions;
 use PetstoreClient\Api\Options\GetAdoptionOptions;
 use PetstoreClient\Api\Options\UploadAdoptionContractOptions;
 
@@ -107,6 +108,137 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface
             securityRequirements: [['adoptionAuth' => ['adoptions:write']]],
             operationId: 'createAdoption',
             urlTemplate: '/adoptions',
+            cancellationToken: $options?->cancellationToken,
+        );
+        return $result;
+    }
+
+    /**
+     * Finds Pets by status
+     * @param FindPetsByStatusOptions|null $options Options for query, header, form, and cookie parameters
+     * @return \Ds\Vector<\PetstoreClient\Models\Pet>
+     * @throws \PetstoreClient\Errors\ApiException
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\BadRequestException on HTTP 400
+     * @deprecated This operation is deprecated.
+     * @see https://example.com/docs/filtering Find out more about filtering
+     */
+    public function findPetsByStatus(?FindPetsByStatusOptions $options = null): \Ds\Vector
+    {
+        $apiResult = $this->findPetsByStatusWithHttpInfo($options);
+        if ($apiResult->data === null) {
+            /* This operation declares a non-void return type, so an empty /
+             * undecodable response body is a contract violation. Surface it
+             * as the SDK's typed ApiException (with the status, body and
+             * headers) instead of returning a silent null, matching the
+             * throwing SDKs. */
+            throw new \PetstoreClient\Errors\ApiException(
+                $apiResult->statusCode,
+                'Expected a response body for findPetsByStatus but received none',
+                $apiResult->headers,
+                $apiResult->rawBody
+            );
+        }
+        /** @var \Ds\Vector<\PetstoreClient\Models\Pet> $result */
+        $result = $apiResult->data;
+        return $result;
+    }
+
+    /**
+     * @param FindPetsByStatusOptions|null $options Options for query, header, form, and cookie parameters
+     * @return ApiResult<\Ds\Vector<\PetstoreClient\Models\Pet>>
+     * @throws \PetstoreClient\Errors\ApiException
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\BadRequestException on HTTP 400
+     * @deprecated This operation is deprecated.
+     */
+    public function findPetsByStatusWithHttpInfo(?FindPetsByStatusOptions $options = null): ApiResult
+    {
+        $path = '/pet/findByStatus';
+        $queryParams = [];
+        /* OAS allowReserved: query parameters declared `allowReserved: true`
+         * keep RFC 3986 reserved characters literal on the wire. Their names
+         * are collected here and threaded to the query-string builder, which
+         * swaps in the reserved-preserving encoder for exactly those values.
+         * The set is empty for every other operation, so encoding is
+         * unchanged. */
+        $allowReservedKeys = [];
+        /* Optional allowEmptyValue query param: allowEmptyValue means the server
+         * tolerates an empty value IF the key is sent, not that the key must
+         * always be sent. When the caller omits it (null), omit the key entirely
+         * so no spurious 'status=' appears on the wire. */
+        if ($options instanceof \PetstoreClient\Api\Options\FindPetsByStatusOptions && $options->status !== null) {
+            /* phpcs:ignore Generic.Files.LineLength.TooLong */
+            $queryParams = ValueSerializer::putQueryParam($queryParams, 'status', ValueSerializer::serializeStyled('status', $options->status, 'query', 'string', null, 'form', true));
+        }
+        if ($options instanceof \PetstoreClient\Api\Options\FindPetsByStatusOptions && $options->filter !== null) {
+            $queryParams = array_merge($queryParams, ValueSerializer::serializeDeepObject('filter', $options->filter));
+        }
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        if ($options instanceof \PetstoreClient\Api\Options\FindPetsByStatusOptions && $options->bornAfter instanceof \DateTime) {
+            $queryParams = ValueSerializer::putQueryParam($queryParams, 'bornAfter', ValueSerializer::serializeStyled(
+                'bornAfter',
+                $options->bornAfter,
+                'query',
+                '\DateTime' . '|date',
+                null,
+                'form',
+                true,
+            ));
+        }
+        if ($options instanceof \PetstoreClient\Api\Options\FindPetsByStatusOptions && $options->n2ndPage !== null) {
+            $queryParams = ValueSerializer::putQueryParam($queryParams, '2ndPage', ValueSerializer::serializeStyled(
+                '2ndPage',
+                $options->n2ndPage,
+                'query',
+                'int',
+                null,
+                'form',
+                true,
+            ));
+        }
+        $headerParams = [];
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        if ($options instanceof \PetstoreClient\Api\Options\FindPetsByStatusOptions && $options->reportDate instanceof \DateTime) {
+            /** @var string $headerValue */
+            $headerValue = ValueSerializer::serializeStyled(
+                'Report-Date',
+                $options->reportDate,
+                'header',
+                '\DateTime' . '|date',
+                null,
+                'simple',
+                false,
+            );
+            $headerParams['Report-Date'] = $headerValue;
+        }
+        $requestBody = null;
+
+        /** @var ApiResult<\Ds\Vector<\PetstoreClient\Models\Pet>> $result */
+        $result = $this->invokeApiForResult(
+            'GET',
+            $path,
+            $queryParams,
+            $headerParams,
+            $requestBody,
+            ['application/json'],
+            'application/json',
+            '\Ds\Vector<Pet>',
+            /* The security requirement is passed below as scheme ids; null lets
+             * BaseApi pick the credential of the scheme the operation requires. */
+            null,
+            $allowReservedKeys,
+            timeout: $options?->timeout,
+            headers: $options?->headers,
+            maxRetries: $options?->maxRetries,
+            rawQuery: $options?->rawQuery,
+            securityRequirements: [['petStoreBasic'], ['petStoreBearer']],
+            operationId: 'findPetsByStatus',
+            urlTemplate: '/pet/findByStatus',
             cancellationToken: $options?->cancellationToken,
         );
         return $result;

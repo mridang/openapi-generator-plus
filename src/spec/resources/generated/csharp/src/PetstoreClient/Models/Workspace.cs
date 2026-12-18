@@ -14,6 +14,62 @@ namespace PetstoreClient.Models;
 
 public record Workspace
 {
+    [JsonConverter(typeof(OutcomeEnumConverter))]
+    public enum OutcomeEnum
+    {
+        ReservedName,
+
+        InvalidProfile,
+    }
+
+    /// <summary>
+    /// Serializes <see cref="OutcomeEnum"/> to and from its OpenAPI wire string
+    /// values -- an explicit replacement for the
+    /// <c>[JsonStringEnumMemberName]</c> attribute.
+    /// </summary>
+    private sealed class OutcomeEnumConverter : JsonConverter<OutcomeEnum>
+    {
+        public override OutcomeEnum Read(
+            ref System.Text.Json.Utf8JsonReader reader,
+            Type typeToConvert,
+            System.Text.Json.JsonSerializerOptions options
+        )
+        {
+            string? value = System.Text.Json.JsonSerializer.Deserialize<string>(
+                ref reader,
+                options
+            );
+            return value switch
+            {
+                "reserved_name" => OutcomeEnum.ReservedName,
+                "invalid_profile" => OutcomeEnum.InvalidProfile,
+                _ => throw new System.Text.Json.JsonException(
+                    $"Unknown value '{value}' for enum OutcomeEnum."
+                ),
+            };
+        }
+
+        public override void Write(
+            System.Text.Json.Utf8JsonWriter writer,
+            OutcomeEnum value,
+            System.Text.Json.JsonSerializerOptions options
+        )
+        {
+            System.Text.Json.JsonSerializer.Serialize(
+                writer,
+                value switch
+                {
+                    OutcomeEnum.ReservedName => "reserved_name",
+                    OutcomeEnum.InvalidProfile => "invalid_profile",
+                    _ => throw new System.Text.Json.JsonException(
+                        $"Unknown value '{value}' for enum OutcomeEnum."
+                    ),
+                },
+                options
+            );
+        }
+    }
+
     [JsonPropertyName("accept")]
     public string? Accept { get; init; }
 
@@ -32,6 +88,18 @@ public record Workspace
     [JsonPropertyName("channels")]
     public WorkspaceChannels? Channels { get; init; }
 
+    [JsonPropertyName("engine")]
+    public Runtime? Engine { get; init; }
+
+    [JsonPropertyName("host")]
+    public Platform? Host { get; init; }
+
+    [JsonPropertyName("IPAM")]
+    public IPAM? IPAM { get; init; }
+
+    [JsonPropertyName("outcome")]
+    public OutcomeEnum? Outcome { get; init; }
+
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(Workspace? other)
     {
@@ -47,6 +115,10 @@ public record Workspace
                         this.Channels,
                         other.Channels
                     )
+                    && EqualityComparer<Runtime?>.Default.Equals(this.Engine, other.Engine)
+                    && EqualityComparer<Platform?>.Default.Equals(this.Host, other.Host)
+                    && EqualityComparer<IPAM?>.Default.Equals(this.IPAM, other.IPAM)
+                    && EqualityComparer<OutcomeEnum?>.Default.Equals(this.Outcome, other.Outcome)
             );
     }
 
@@ -59,6 +131,10 @@ public record Workspace
         hash.Add(this.Stage);
         hash.Add(this.Fallback);
         hash.Add(this.Channels);
+        hash.Add(this.Engine);
+        hash.Add(this.Host);
+        hash.Add(this.IPAM);
+        hash.Add(this.Outcome);
         return hash.ToHashCode();
     }
 
@@ -77,6 +153,12 @@ public record Workspace
             .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Fallback));
         sb.Append(", Channels=")
             .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Channels));
+        sb.Append(", Engine=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Engine));
+        sb.Append(", Host=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Host));
+        sb.Append(", IPAM=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.IPAM));
+        sb.Append(", Outcome=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Outcome));
         sb.Append('}');
         return sb.ToString();
     }

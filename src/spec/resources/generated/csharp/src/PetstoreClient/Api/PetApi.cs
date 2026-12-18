@@ -6371,7 +6371,7 @@ public class PetApi : BaseApi, IPetApi
     /// </summary>
     /// <remarks>Accepts the scan in any image format and returns the processed scan in whatever format the server chooses.</remarks>
     /// <param name="petId"></param>
-    /// <param name="body"></param>
+    /// <param name="body">The scanned paperwork</param>
     /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
     /// <param name="requestContentType">Optional request Content-Type, chosen from the operation's declared content-types (image/*). Defaults to the first declared type when null.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
@@ -6415,7 +6415,7 @@ public class PetApi : BaseApi, IPetApi
     /// </summary>
     /// <remarks>Accepts the scan in any image format and returns the processed scan in whatever format the server chooses.</remarks>
     /// <param name="petId"></param>
-    /// <param name="body"></param>
+    /// <param name="body">The scanned paperwork</param>
     /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
     /// <param name="requestContentType">Optional request Content-Type, chosen from the operation's declared content-types (image/*). Defaults to the first declared type when null.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>

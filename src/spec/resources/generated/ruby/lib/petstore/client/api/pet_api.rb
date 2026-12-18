@@ -3459,7 +3459,7 @@ module Petstore::Client
       # Upload a scan of the pet's paperwork
       # Accepts the scan in any image format and returns the processed scan in whatever format the server chooses.
       # @param pet_id [Integer]
-      # @param body [BodySource]
+      # @param body [BodySource] The scanned paperwork
       # @param options [UploadPetScanOptions] per-call options: the optional timeout, headers and max_retries
       # @param request_content_type [String, nil] selects the request Content-Type among the declared types (image/*); defaults to 'application/octet-stream' when nil
       # @return [ByteStream]
