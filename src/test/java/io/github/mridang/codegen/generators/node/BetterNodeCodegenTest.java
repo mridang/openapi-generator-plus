@@ -442,6 +442,8 @@ class BetterNodeCodegenTest {
         assertEquals("optionsParam", codegen.toParamName("options"));
         assertEquals("requestOptionsParam", codegen.toParamName("requestOptions"));
         assertEquals("serverParam", codegen.toParamName("server"));
+        assertEquals("pathParam", codegen.toParamName("path"));
+        assertEquals("queryParamsParam", codegen.toParamName("queryParams"));
         assertEquals("petId", codegen.toParamName("petId"));
     }
 
