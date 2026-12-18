@@ -566,6 +566,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
     @Override
     protected void planOAuthTestFiles() {
         filePlan.when(FileCondition.TESTS, () -> {
+            filePlan.add("test/SecretStringTest.mustache", "Test", "SecretStringTest.cs");
             filePlan.add(FileCondition.BASIC, "test/BasicAuthenticatorTest.mustache", "Test", "BasicAuthenticatorTest.cs");
             filePlan.add(FileCondition.ANY_OAUTH_OR_OPENID, "test/OAuth2TokenManagerTest.mustache", "Test", "OAuth2TokenManagerTest.cs");
             filePlan.add(FileCondition.AUTHORIZATION_CODE, "test/OAuth2AuthCodeAuthenticatorTest.mustache", "Test", "OAuth2AuthorizationCodeAuthenticatorTest.cs");

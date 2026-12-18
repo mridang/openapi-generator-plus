@@ -22,6 +22,19 @@ public final class SensitiveValues {
     /** The accessor that returns the raw value; the idiomatic casing is each language's own. */
     public static final String ACCESSOR = "expose";
 
+    /** The accessor of the languages whose public methods are capitalised (C# and Go). */
+    public static final String CAPITALISED_ACCESSOR = "Expose";
+
+    /**
+     * The accessor of the secret type in a language.
+     *
+     * @param language the descriptor's language id
+     * @return {@code Expose} for C# and Go, otherwise {@link #ACCESSOR}
+     */
+    public static String accessorFor(final String language) {
+        return "csharp".equals(language) || "go".equals(language) ? CAPITALISED_ACCESSOR : ACCESSOR;
+    }
+
     /** The text every default string, structure or JSON form of a secret prints. */
     public static final String PLACEHOLDER = "***";
 

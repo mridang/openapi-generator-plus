@@ -515,6 +515,7 @@ internal partial class ObjectSerializer
          * an absolute URI; both replace the lenient System.Text.Json defaults. */
         options.Converters.Add(new StrictBase64Converter());
         options.Converters.Add(new AbsoluteUriConverter());
+        options.Converters.Add(new {{secretTypeName}}Converter());
         options.Converters.Add(new IPAddressConverter());
         options.Converters.Add(new LiteralStringConverter());
         options.Converters.Add(new FiniteDoubleConverter());
@@ -1424,6 +1425,29 @@ internal sealed class Ipv4AddressConverter : IPAddressConverter
 internal sealed class Ipv6AddressConverter : IPAddressConverter
 {
     protected override System.Net.Sockets.AddressFamily? Family => System.Net.Sockets.AddressFamily.InterNetworkV6;
+}
+
+/// <summary>
+/// Writes a <see cref="{{secretTypeName}}"/> as the JSON string it holds and reads a JSON string back into
+/// one, so the wire bytes are those of a plain string (D288).
+/// </summary>
+internal sealed class {{secretTypeName}}Converter : JsonConverter<{{secretTypeName}}>
+{
+    public override {{secretTypeName}} Read(ref Utf8JsonReader reader, {{builtin.Type}} typeToConvert, JsonSerializerOptions options)
+    {
+        if (reader.TokenType != JsonTokenType.String)
+        {
+            throw new JsonException($"Expected a JSON string but got {reader.TokenType}.");
+        }
+        return new {{secretTypeName}}(reader.GetString()!);
+    }
+
+    public override void Write(Utf8JsonWriter writer, {{secretTypeName}} value, JsonSerializerOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        ArgumentNullException.ThrowIfNull(value);
+        writer.WriteStringValue(value.{{secretAccessor}}());
+    }
 }
 
 /// <summary>

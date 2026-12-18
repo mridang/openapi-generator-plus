@@ -84,4 +84,12 @@ class SensitiveValuesTest {
       assertNotNull(getClass().getResource(path), path);
     }
   }
+
+  @Test
+  void theAccessorIsCapitalisedOnlyWhereTheLanguageCapitalisesPublicMethods() {
+    assertEquals("Expose", SensitiveValues.accessorFor("csharp"));
+    assertEquals("Expose", SensitiveValues.accessorFor("go"));
+    assertEquals("expose", SensitiveValues.accessorFor("java"));
+    assertEquals("expose", SensitiveValues.accessorFor("elixir"));
+  }
 }

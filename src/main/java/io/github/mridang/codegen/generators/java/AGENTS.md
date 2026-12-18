@@ -697,3 +697,6 @@ Where: `pom.mustache`.
 ## Nested serializer class names
 
 Rule: a union or alias model's nested deserializer is `<Model>Deserializer`, and a tuple's serializer is `<Model>Serializer`. When the model name is longer than 100 characters it is `Deserializer` or `Serializer` (numbered when a model has that name), because the class file name `<Model>$<Model>Deserializer.class` passes the 255-byte file name limit. Where: `BetterJavaCodegen.nestedName`. Test: `BetterJavaCodegenTest`.
+
+### SecretString in models and parameters (D288, #253)
+Rule: the descriptor declares `scalar(PASSWORD, "SecretString")`, so a `format: password` field and parameter print `SecretString` and `ModelResolver` gives the field the `PASSWORD` kind; `Shape.secret()` keeps a codec from casting or writing it as it is. The `secretModule()` of `object_serializer.mustache` writes and reads the plain JSON string, the model builder has a plain-`String` overload (`secretOverloads` of `JavaModelView`), and four authenticators hold a `SecretString`. Tests: `ObjectSerializerTest` (serializationobject007, 018), `SecretStringTest`, `BasicAuthenticatorTest`, `BearerAuthenticatorTest`, `ApiKeyAuthenticatorTest`.
