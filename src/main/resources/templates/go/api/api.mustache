@@ -205,8 +205,8 @@ func (a *{{operations.classname}}) {{vendorExtensions.op.streamMethodName}}(ctx 
 		queryParams:  queryParams,
 		headerParams: headerParams,
 		body:         requestBody,
-		accepts:      []string{ {{#vendorExtensions.go.accepts}}"{{mediaType}}"{{separator}}{{/vendorExtensions.go.accepts}} },
-		contentType:  {{#vendorExtensions.go.chosenContentTypes}}requestContentTypeValue{{/vendorExtensions.go.chosenContentTypes}}{{#vendorExtensions.go.fixedContentTypes}}"{{.}}"{{/vendorExtensions.go.fixedContentTypes}},
+		accepts:      []string{ {{#vendorExtensions.go.accepts}}"{{{mediaType}}}"{{separator}}{{/vendorExtensions.go.accepts}} },
+		contentType:  {{#vendorExtensions.go.chosenContentTypes}}requestContentTypeValue{{/vendorExtensions.go.chosenContentTypes}}{{#vendorExtensions.go.fixedContentTypes}}"{{{.}}}"{{/vendorExtensions.go.fixedContentTypes}},
 		auth:         {{#vendorExtensions.go.noAuth}}noAuth{{/vendorExtensions.go.noAuth}}{{#vendorExtensions.go.clientAuth}}nil{{/vendorExtensions.go.clientAuth}},
 		schemes:      []string{ {{#vendorExtensions.go.schemes}}"{{{name}}}"{{separator}}{{/vendorExtensions.go.schemes}} },
 		schemeGroups: [][]string{ {{#vendorExtensions.go.schemeGroups}}{ {{#schemeIds}}"{{{schemeId}}}"{{separator}}{{/schemeIds}} }, {{/vendorExtensions.go.schemeGroups}} },{{#vendorExtensions.op.scopedCalls}}
@@ -295,8 +295,8 @@ func (a *{{operations.classname}}) {{operationId}}WithHTTPInfo(ctx context.Conte
 		queryParams:  queryParams,
 		headerParams: headerParams,
 		body:         requestBody,
-		accepts:      []string{ {{#vendorExtensions.go.accepts}}"{{mediaType}}"{{separator}}{{/vendorExtensions.go.accepts}} },
-		contentType:  {{#vendorExtensions.go.chosenContentTypes}}requestContentTypeValue{{/vendorExtensions.go.chosenContentTypes}}{{#vendorExtensions.go.fixedContentTypes}}"{{.}}"{{/vendorExtensions.go.fixedContentTypes}},
+		accepts:      []string{ {{#vendorExtensions.go.accepts}}"{{{mediaType}}}"{{separator}}{{/vendorExtensions.go.accepts}} },
+		contentType:  {{#vendorExtensions.go.chosenContentTypes}}requestContentTypeValue{{/vendorExtensions.go.chosenContentTypes}}{{#vendorExtensions.go.fixedContentTypes}}"{{{.}}}"{{/vendorExtensions.go.fixedContentTypes}},
 		returnType:   "{{#vendorExtensions.go.returning}}{{{.}}}{{/vendorExtensions.go.returning}}",
 		{{! An operation declared `security: []` has no auth
 		    methods. It must pass the noAuth sentinel (not nil) so base_api applies

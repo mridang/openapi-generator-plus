@@ -4964,6 +4964,40 @@ class AbstractBetterCodegenTest {
   }
 
 
+  /** A request body whose media type carries a parameter with quotes, as in JSON:API extensions. */
+  private static final String QUOTED_MEDIA_TYPE_PARAMETER_SPEC = String.join(
+      "\n",
+      "openapi: 3.0.3",
+      "info: {title: Repro, version: '1'}",
+      "paths:",
+      "  /atomic:",
+      "    post:",
+      "      operationId: postAtomic",
+      "      requestBody:",
+      "        content:",
+      "          'application/vnd.api+json;ext=\"https://jsonapi.org/ext/atomic\"':",
+      "            schema: {type: object, properties: {name: {type: string}}}",
+      "      responses:",
+      "        '204': {description: Done}",
+      "");
+
+  @Test
+  @DisplayName("every SDK writes a request media type with a quoted parameter without HTML entities")
+  void everySdkWritesAQuotedMediaTypeParameterWithoutHtmlEntities(@TempDir final Path work)
+      throws IOException {
+    for (final String generator : ProbeGenerator.ALL_GENERATORS) {
+      final String text =
+          ProbeGenerator.generateText(
+              generator,
+              QUOTED_MEDIA_TYPE_PARAMETER_SPEC,
+              Files.createDirectory(work.resolve(generator)));
+      assertTrue(
+          !"java-plus".equals(generator) || text.contains("application/vnd.api+json;ext="), generator);
+      assertFalse(text.contains("ext&#x3D;"), generator);
+      assertFalse(text.contains("&quot;https://jsonapi.org"), generator);
+    }
+  }
+
   /** A response with an integer header that has no format, inline and as a referenced header. */
   private static final String UNFORMATTED_INTEGER_HEADER_SPEC = String.join(
       "\n",

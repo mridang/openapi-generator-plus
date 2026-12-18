@@ -240,7 +240,7 @@
         in_declared_range = chosen_concrete && [{{#vendorExtensions.rubyOp.prefixes}}'{{prefix}}'{{separator}}{{/vendorExtensions.rubyOp.prefixes}}].any? { |prefix| chosen.start_with?(prefix) }
         resolved_content_type =
           if request_content_type.nil?
-            '{{vendorExtensions.rubyOp.effectiveConsumes}}'
+            '{{{vendorExtensions.rubyOp.effectiveConsumes}}}'
           elsif !request_content_type.include?('*') &&
                 (declared_consumes.include?(request_content_type) || in_declared_range)
             request_content_type

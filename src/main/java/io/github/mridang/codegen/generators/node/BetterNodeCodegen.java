@@ -1212,7 +1212,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         final boolean form = op.getHasFormParams();
         final boolean selector = truthy(nodeOpFlag(op, "hasContentTypeSelector"));
         final Object consumes = nodeOpFlag(op, "effectiveConsumes");
-        final String first = "'" + (consumes == null ? "" : Escapers.HTML.escape(consumes.toString())) + "'";
+        final String first = "'" + (consumes == null ? "" : consumes.toString()) + "'";
         text.put("contentType", selector ? "requestContentType ?? " + first : first);
         final CodegenParameter body = form ? null : op.bodyParam;
         text.put("bodyArgument", form ? (selector ? "requestBody" : "formBody") : body == null ? "null" : body.paramName);

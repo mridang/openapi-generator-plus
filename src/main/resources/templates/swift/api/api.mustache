@@ -106,7 +106,7 @@ public final class {{operations.classname}}: BaseApi, {{operations.classname}}Pr
 {{/serverSlots}}
 {{/vendorExtensions.swiftView.slotDocs}}
 {{#vendorExtensions.swiftView.contentTypeChoices}}
-    ///   - requestContentType: Optional request Content-Type, chosen from the declared types ({{#vendorExtensions.swiftView.consumedTypes}}{{{mediaType}}}{{separator}}{{/vendorExtensions.swiftView.consumedTypes}}). Defaults to the first declared type ({{vendorExtensions.op.effectiveConsumes}}) when nil; an unrecognized value throws `ConfigurationException.invalidArgument`.
+    ///   - requestContentType: Optional request Content-Type, chosen from the declared types ({{#vendorExtensions.swiftView.consumedTypes}}{{{mediaType}}}{{separator}}{{/vendorExtensions.swiftView.consumedTypes}}). Defaults to the first declared type ({{{vendorExtensions.op.effectiveConsumes}}}) when nil; an unrecognized value throws `ConfigurationException.invalidArgument`.
 {{/vendorExtensions.swiftView.contentTypeChoices}}
 {{#vendorExtensions.swiftView.streams}}
     ///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`), or nil for the defaults.
