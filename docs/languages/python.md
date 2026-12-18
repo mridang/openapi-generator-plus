@@ -62,6 +62,8 @@ Pass options with `--additional-properties` or a config file. Options that apply
 | `repositoryUrl`, `homepageUrl`, `documentationUrl`, `issueTrackerUrl` | Written to the manifest and README only when given. |
 | `envVarPrefix` | The prefix of the environment variables the credentials default from (see "Credentials and environment variables"). It is shared by all twelve generators. Defaults to the API title without a trailing `SDK`, in upper snake case. |
 
+- **Secrets (D288).** A `format: password` property is a `SecretString` (`petstore_client.secret_string`; `str()` and `repr()` print `***`, `expose()` returns the value). It replaces the old `PasswordStr` alias. The model field reads a plain string or a `SecretString` and writes the plain string in JSON, so the wire bytes do not change. `ApiKeyAuthenticator`, `BasicAuthenticator`, `BearerAuthenticator` and the per-scheme authenticators take the credential as a `str` or a `SecretString` and hold it as a `SecretString`.
+
 ## Credentials and environment variables
 
 Every authenticator the generator writes for a security scheme (for example `PetStoreBearerAuthenticator`) takes its credentials from the constructor, and falls back to an environment variable. The order is fixed:

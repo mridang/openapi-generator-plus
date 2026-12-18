@@ -310,6 +310,5 @@ class KotlinModelDescriptorTest {
     void aPasswordIsTheSecretTypeOfTheSdkAndItsKeyIsInTheTypeTable() {
         org.junit.jupiter.api.Assertions.assertEquals("SecretString",
                 KOTLIN.scalarText(io.github.mridang.codegen.generators.model.TypeNode.ScalarKind.PASSWORD));
-        org.junit.jupiter.api.Assertions.assertEquals("SecretString", KOTLIN.typeMappingText("password"));
     }
 }

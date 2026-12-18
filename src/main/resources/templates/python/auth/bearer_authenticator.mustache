@@ -1,9 +1,10 @@
 {{>api_info}}
 
 from dataclasses import dataclass, field
-from typing import Callable, Dict, Optional
+from typing import Callable, Dict, Optional, Union
 
 from .base_authenticator import BaseAuthenticator
+from ..secret_string import {{secretTypeName}}
 
 # Only ASCII whitespace counts as blank; a Unicode space is not stripped.
 _ASCII_WHITESPACE = " \t\n\r\f\v"
@@ -39,15 +40,17 @@ class BearerAuthenticator(BaseAuthenticator):
     # repr=False so the bearer token is never leaked through the dataclass's
     # auto-generated repr/str (e.g. logging, f-strings, %r). The default
     # representation shows the host only.
-    token: str = field(default='', repr=False)
+    token: Union[str, {{secretTypeName}}] = field(default='', repr=False)
     token_provider: Optional[Callable[[], str]] = field(default=None, repr=False)
 
     def __post_init__(self) -> None:
+        raw = self.token.{{secretAccessor}}() if isinstance(self.token, {{secretTypeName}}) else self.token
         if self.token_provider is not None:
-            if self.token:
+            if raw:
                 raise ValueError('Give a bearer token or a token provider, not both')
             return
-        _check_token(self.token)
+        _check_token(raw)
+        object.__setattr__(self, 'token', {{secretTypeName}}(raw))
 
     def get_host(self) -> str:
         return self.host
@@ -56,7 +59,7 @@ class BearerAuthenticator(BaseAuthenticator):
         # Dedupe "Bearer " prefix (case-insensitive ASCII): tokens read
         # from env files are commonly stored already-prefixed; emitting
         # "Bearer Bearer xyz" would otherwise silently break auth.
-        value = self.token_provider() if self.token_provider is not None else self.token
+        value = self.token_provider() if self.token_provider is not None else self.token.{{secretAccessor}}()
         if self.token_provider is not None:
             _check_token(value)
         if len(value) >= 7 and value[:7].lower() == 'bearer ':

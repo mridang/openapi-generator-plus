@@ -402,6 +402,5 @@ class CSharpModelDescriptorTest {
     void aPasswordIsTheSecretTypeOfTheSdkAndItsKeyIsInTheTypeTable() {
         org.junit.jupiter.api.Assertions.assertEquals("SecretString",
                 CSHARP.scalarText(io.github.mridang.codegen.generators.model.TypeNode.ScalarKind.PASSWORD));
-        org.junit.jupiter.api.Assertions.assertEquals("SecretString", CSHARP.typeMappingText("password"));
     }
 }

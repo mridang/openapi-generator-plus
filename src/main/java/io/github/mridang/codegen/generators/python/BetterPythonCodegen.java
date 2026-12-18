@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.python;
 
+import io.github.mridang.codegen.generators.SensitiveValues;
 import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
@@ -884,6 +885,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                             "test/api/test_store_api.mustache",
                             testApiPath,
                             "test_store_api.py");
+            filePlan.add("test/test_secret_string.mustache", "test", "test_secret_string.py");
             filePlan.add(
                             "test/test_object_serializer.mustache",
                             "test",
@@ -1312,7 +1314,9 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             final Map<String, Object> param = new HashMap<>();
             final String snake = NamingConvention.SNAKE_CASE.apply(name);
             param.put("name", snake);
-            param.put("type", "str");
+            // A credential is given as the plain string or as the secret type (D288).
+            param.put("type", "password".equals(snake) || "token".equals(snake) || "api_key".equals(snake)
+                    ? "Union[str, " + SensitiveValues.TYPE_NAME + "]" : "str");
             param.put("hasEnv", false);
             for (final Map<String, Object> envVar : envVars) {
                 if (name.equals(envVar.get("field"))) {

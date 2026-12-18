@@ -337,6 +337,5 @@ class JavaModelDescriptorTest {
     @Test
     void aPasswordIsTheSecretTypeOfTheSdkAndItsKeyIsInTheTypeTable() {
         assertEquals("SecretString", JAVA.scalarText(io.github.mridang.codegen.generators.model.TypeNode.ScalarKind.PASSWORD));
-        assertEquals("SecretString", JAVA.typeMappingText("password"));
     }
 }

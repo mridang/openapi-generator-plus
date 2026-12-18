@@ -181,6 +181,10 @@ public final class ObjectSerializer {
         if (value == null) {
             return "";
         }
+        if (value instanceof {{secretTypeName}} secret) {
+            /* A password parameter goes on the wire as the value it holds (D288). */
+            return secret.{{secretAccessor}}();
+        }
         if (value instanceof byte[] bytes) {
             /* OAS format: byte is RFC 4648 standard-alphabet base64 with
                padding, the same form model bodies already use. */

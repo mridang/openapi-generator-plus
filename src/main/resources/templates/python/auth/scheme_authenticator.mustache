@@ -1,11 +1,12 @@
 {{>api_info}}
 
-from typing import {{#pyOne.bearer}}Callable, {{/pyOne.bearer}}{{#pyOne.metadataUrl}}ClassVar, {{/pyOne.metadataUrl}}Optional
+from typing import {{#pyOne.bearer}}Callable, {{/pyOne.bearer}}{{#pyOne.metadataUrl}}ClassVar, {{/pyOne.metadataUrl}}Optional, Union
 
 {{#imports}}
 from {{module}} import {{classNames}}
 {{/imports}}
 from {{packageName}}.auth._credentials import resolve_credential
+from {{packageName}}.secret_string import {{secretTypeName}}
 
 
 class {{className}}({{baseClass}}):

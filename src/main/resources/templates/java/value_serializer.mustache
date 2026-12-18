@@ -70,6 +70,10 @@ final class ValueSerializer {
             return "";
         }
 
+        if (value instanceof {{secretTypeName}} secret) {
+            return serialize(secret.{{secretAccessor}}(), location, schemaType, collectionFormat);
+        }
+
         LocalDate calendarDate = "date".equals(schemaType) ? calendarDateOf(value) : null;
         if (calendarDate != null) {
             return serialize(calendarDate, location, null, collectionFormat);
