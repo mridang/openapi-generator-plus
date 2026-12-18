@@ -1002,6 +1002,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Override
     public void processOpts() {
         sdkOwnNameCache = null;
+        baseModelNames.clear();
         operationTypeNames = Set.of();
         // A schema used only by a multipart or form request body is a model the shared graph declares and
         // other models extend (a oneOf parent of a variant). The generator's default drops it from the
@@ -4346,10 +4347,15 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     /** The class name of a schema name before any numbering for a clash with another schema. */
     private String baseModelName(String name) {
-        final ModelDescriptor descriptor = modelDescriptor();
-        return NamePipeline.typeName(NamePipeline.sanitizeTypeName(name, descriptor), descriptor,
-                new PipelineInput(this::sanitizeName, Map.of(), allSdkOwnTypeNames()));
+        return baseModelNames.computeIfAbsent(name, key -> {
+            final ModelDescriptor descriptor = modelDescriptor();
+            return NamePipeline.typeName(NamePipeline.sanitizeTypeName(key, descriptor), descriptor,
+                    new PipelineInput(this::sanitizeName, Map.of(), allSdkOwnTypeNames()));
+        });
     }
+
+    /** The class name of each schema name before numbering, kept because the name is asked for per model. */
+    private final Map<String, String> baseModelNames = new HashMap<>();
 
     /**
      * Converts a property name to a language-appropriate
@@ -5342,6 +5348,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         operationTypeNames = Set.copyOf(names);
         sdkOwnNameCache = null;
+        baseModelNames.clear();
         pipelineInput = null;
     }
 
