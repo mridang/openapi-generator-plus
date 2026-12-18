@@ -1,57 +1,57 @@
 {{#ktEquality.standard}}
-    if ({{decided.name}} != other.{{decided.name}}) return false
+    if ({{#ktReceivers}}this.{{/ktReceivers}}{{decided.name}} != other.{{decided.name}}) return false
 {{/ktEquality.standard}}
 {{#ktEquality.valueBased}}
-    if ({{decided.name}} == null) {
+    if ({{#ktReceivers}}this.{{/ktReceivers}}{{decided.name}} == null) {
       if (other.{{decided.name}} != null) return false
-    } else if (!{{decided.name}}.equals(other.{{decided.name}})) {
+    } else if (!{{#ktReceivers}}this.{{/ktReceivers}}{{decided.name}}.equals(other.{{decided.name}})) {
       return false
     }
 {{/ktEquality.valueBased}}
 {{#ktEquality.contentPresent}}
-    if (!{{decided.name}}.contentEquals(other.{{decided.name}})) return false
+    if (!{{#ktReceivers}}this.{{/ktReceivers}}{{decided.name}}.contentEquals(other.{{decided.name}})) return false
 {{/ktEquality.contentPresent}}
 {{#ktEquality.contentNullable}}
-    if ({{decided.name}} != null) {
+    if ({{#ktReceivers}}this.{{/ktReceivers}}{{decided.name}} != null) {
       if (other.{{decided.name}} == null) return false
-      if (!{{decided.name}}.contentEquals(other.{{decided.name}})) return false
+      if (!{{#ktReceivers}}this.{{/ktReceivers}}{{decided.name}}.contentEquals(other.{{decided.name}})) return false
     } else if (other.{{decided.name}} != null) {
       return false
     }
 {{/ktEquality.contentNullable}}
 {{#ktEquality.listContentPresent}}
-    if ({{decided.name}}.size != other.{{decided.name}}.size) return false
-    if (!{{decided.name}}.zip(other.{{decided.name}}).all { (a, b) -> a.contentEquals(b) }) return false
+    if ({{#ktReceivers}}this.{{/ktReceivers}}{{decided.name}}.size != other.{{decided.name}}.size) return false
+    if (!{{#ktReceivers}}this.{{/ktReceivers}}{{decided.name}}.zip(other.{{decided.name}}).all { (a, b) -> a.contentEquals(b) }) return false
 {{/ktEquality.listContentPresent}}
 {{#ktEquality.listContentNullable}}
-    if ({{decided.name}} != null) {
+    if ({{#ktReceivers}}this.{{/ktReceivers}}{{decided.name}} != null) {
       if (other.{{decided.name}} == null) return false
-      if ({{decided.name}}.size != other.{{decided.name}}.size) return false
-      if (!{{decided.name}}.zip(other.{{decided.name}}).all { (a, b) -> a.contentEquals(b) }) return false
+      if ({{#ktReceivers}}this.{{/ktReceivers}}{{decided.name}}.size != other.{{decided.name}}.size) return false
+      if (!{{#ktReceivers}}this.{{/ktReceivers}}{{decided.name}}.zip(other.{{decided.name}}).all { (a, b) -> a.contentEquals(b) }) return false
     } else if (other.{{decided.name}} != null) {
       return false
     }
 {{/ktEquality.listContentNullable}}
 {{#ktEquality.numericPresent}}
-    if ({{decided.name}}.compareTo(other.{{decided.name}}) != 0) return false
+    if ({{#ktReceivers}}this.{{/ktReceivers}}{{decided.name}}.compareTo(other.{{decided.name}}) != 0) return false
 {{/ktEquality.numericPresent}}
 {{#ktEquality.numericNullable}}
-    if ({{decided.name}} != null) {
+    if ({{#ktReceivers}}this.{{/ktReceivers}}{{decided.name}} != null) {
       if (other.{{decided.name}} == null) return false
-      if ({{decided.name}}.compareTo(other.{{decided.name}}) != 0) return false
+      if ({{#ktReceivers}}this.{{/ktReceivers}}{{decided.name}}.compareTo(other.{{decided.name}}) != 0) return false
     } else if (other.{{decided.name}} != null) {
       return false
     }
 {{/ktEquality.numericNullable}}
 {{#ktEquality.mapContentPresent}}
-    if ({{decided.name}}.keys != other.{{decided.name}}.keys) return false
-    if (!{{decided.name}}.all { (k, v) -> v.contentEquals(other.{{decided.name}}[k]) }) return false
+    if ({{#ktReceivers}}this.{{/ktReceivers}}{{decided.name}}.keys != other.{{decided.name}}.keys) return false
+    if (!{{#ktReceivers}}this.{{/ktReceivers}}{{decided.name}}.all { (k, v) -> v.contentEquals(other.{{decided.name}}[k]) }) return false
 {{/ktEquality.mapContentPresent}}
 {{#ktEquality.mapContentNullable}}
-    if ({{decided.name}} != null) {
+    if ({{#ktReceivers}}this.{{/ktReceivers}}{{decided.name}} != null) {
       if (other.{{decided.name}} == null) return false
-      if ({{decided.name}}.keys != other.{{decided.name}}!!.keys) return false
-      if (!{{decided.name}}.all { (k, v) -> v.contentEquals(other.{{decided.name}}!![k]) }) return false
+      if ({{#ktReceivers}}this.{{/ktReceivers}}{{decided.name}}.keys != other.{{decided.name}}!!.keys) return false
+      if (!{{#ktReceivers}}this.{{/ktReceivers}}{{decided.name}}.all { (k, v) -> v.contentEquals(other.{{decided.name}}!![k]) }) return false
     } else if (other.{{decided.name}} != null) {
       return false
     }
@@ -60,7 +60,7 @@
     if (!({{{decided.equality.deepEquals}}})) return false
 {{/ktEquality.deepPresent}}
 {{#ktEquality.deepNullable}}
-    if ({{decided.name}} == null) {
+    if ({{#ktReceivers}}this.{{/ktReceivers}}{{decided.name}} == null) {
       if (other.{{decided.name}} != null) return false
     } else if (other.{{decided.name}} == null || !({{{decided.equality.deepEquals}}})) {
       return false

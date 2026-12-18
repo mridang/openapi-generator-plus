@@ -113,10 +113,14 @@ class KotlinModelDescriptorTest {
     }
 
     private static DecidedModel.Equality equalityOf(Schema<?> property, boolean required) {
+        return equalityOf("a", property, required);
+    }
+
+    private static DecidedModel.Equality equalityOf(String name, Schema<?> property, boolean required) {
         Map<String, Schema<?>> props = new LinkedHashMap<>();
-        props.put("a", property);
+        props.put(name, property);
         Map<String, Schema<?>> components = new LinkedHashMap<>();
-        components.put("Holder", required ? object(props, "a") : object(props));
+        components.put("Holder", required ? object(props, name) : object(props));
         components.put("Mode", enumOf("1.5", "2.5"));
         return SharedModelGenerator.generate(components, KOTLIN).models().get(ModelId.of("Holder"))
                 .fields().get(0).equality();
@@ -143,6 +147,14 @@ class KotlinModelDescriptorTest {
         assertEquals("a.entries.fold(0) { acc1, (k1, v1) -> acc1 + (31 * k1.hashCode() + v1.fold(0)"
                 + " { acc2, e2 -> 31 * acc2 + e2.contentHashCode() }) }", byKey.deepHash());
         assertTrue(byKey.custom());
+    }
+
+    /* The parameter of equals is named other and hides a property of that name. */
+    @Test
+    void aPropertyNamedLikeTheParameterOfEqualsIsReadThroughThis() {
+        DecidedModel.Equality nested = equalityOf("other", array(array(string("byte"))), true);
+        assertEquals("this.other.size == other.other.size && this.other.zip(other.other).all { (x1, y1) ->"
+                + " x1.size == y1.size && x1.zip(y1).all { (x2, y2) -> x2.contentEquals(y2) } }", nested.deepEquals());
     }
 
     /* A set of byte arrays is compared as a whole, as the data class does. */

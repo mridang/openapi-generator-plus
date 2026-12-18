@@ -247,6 +247,8 @@ final class KotlinModelViews {
         final boolean present = field.required() && !field.nullable();
         row.put("ktEquality", Map.of(equalityKey(mode, present), List.of(true)));
         row.put("ktHash", Map.of(hashKey(mode, present), List.of(true)));
+        // The parameter of equals is named other, so a property of that name is read through this.
+        row.put("ktReceivers", OptionalBlock.when("other".equals(field.name())));
         return row;
     }
 

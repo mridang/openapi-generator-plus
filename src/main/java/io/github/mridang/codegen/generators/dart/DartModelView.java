@@ -218,6 +218,8 @@ public final class DartModelView {
         final boolean content = field.equality().content();
         row.put("deepComparisons", OptionalBlock.when(content));
         row.put("plainComparisons", OptionalBlock.when(!content));
+        // The parameter of operator == is named other, so a field of that name is read through this.
+        row.put("shadowedFields", OptionalBlock.when("other".equals(field.name())));
         row.put("redactions", OptionalBlock.when(field.redacted()));
         row.put("printed", OptionalBlock.when(!field.redacted()));
         return row;

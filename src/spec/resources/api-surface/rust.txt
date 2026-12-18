@@ -267,6 +267,10 @@ enum petstore::models::DefaultsModesEnum
 enum petstore::models::DocumentShapesDirectionEnum
 enum petstore::models::DocumentShapesModeEnum
 enum petstore::models::DocumentShapesSignersEnum
+enum petstore::models::DossierClassificationTemplateEnum
+enum petstore::models::DossierFormType
+enum petstore::models::DossierHighlightSubject
+enum petstore::models::DossierStepEffectEnum
 enum petstore::models::EdgeCasesPhaseEnum
 enum petstore::models::EnumFlagsFlagEnum
 enum petstore::models::EnumFlagsRatioEnum
@@ -1010,6 +1014,24 @@ field petstore::models::DocumentShapes::direction: Option<petstore::models::Docu
 field petstore::models::DocumentShapes::mode: Option<petstore::models::DocumentShapesModeEnum>
 field petstore::models::DocumentShapes::signers: Option<Vec<Vec<petstore::models::DocumentShapesSignersEnum>>>
 field petstore::models::DocumentShapes::validation: Option<String>
+field petstore::models::DossierClassification::template: Option<petstore::models::DossierClassificationTemplateEnum>
+field petstore::models::DossierHighlight::subject: Option<petstore::models::DossierHighlightSubject>
+field petstore::models::DossierLetter::sheets: i64
+field petstore::models::DossierLetter::signer: Option<petstore::models::DossierSigner>
+field petstore::models::DossierParcel::grams: i64
+field petstore::models::DossierParcel::signer: Option<petstore::models::DossierSigner>
+field petstore::models::DossierRecord::annotations: Option<HashMap<String, String>>
+field petstore::models::DossierRecord::steps: Option<Vec<petstore::models::DossierStep>>
+field petstore::models::DossierRecord::value: Option<f64>
+field petstore::models::DossierRemainder::form: Option<petstore::models::DossierFormType>
+field petstore::models::DossierRemainder::other: Option<String>
+field petstore::models::DossierRemainder::seal: Option<Vec<u8>>
+field petstore::models::DossierSigner::initials: Option<String>
+field petstore::models::DossierStanding::credit: String
+field petstore::models::DossierStep::effect: Option<petstore::models::DossierStepEffectEnum>
+field petstore::models::DossierStep::gate: Option<petstore::models::DossierStepGate>
+field petstore::models::DossierStep::outputs: Option<Vec<String>>
+field petstore::models::DossierStepGate::condition: Option<String>
 field petstore::models::DryFood::food_type: String
 field petstore::models::DryFood::price_per_kg: Option<rust_decimal::Decimal>
 field petstore::models::DryFood::weight_kg: f64
@@ -2769,6 +2791,35 @@ fn petstore::models::DocumentShapes::with_direction(self, petstore::models::Docu
 fn petstore::models::DocumentShapes::with_mode(self, petstore::models::DocumentShapesModeEnum) -> Self
 fn petstore::models::DocumentShapes::with_signers(self, Vec<Vec<petstore::models::DocumentShapesSignersEnum>>) -> Self
 fn petstore::models::DocumentShapes::with_validation(self, String) -> Self
+fn petstore::models::DossierClassification::new() -> Self
+fn petstore::models::DossierClassification::with_template(self, petstore::models::DossierClassificationTemplateEnum) -> Self
+fn petstore::models::DossierFormType::all_values() -> Vec<petstore::models::DossierFormType>
+fn petstore::models::DossierHighlight::new() -> Self
+fn petstore::models::DossierHighlight::with_subject(self, petstore::models::DossierHighlightSubject) -> Self
+fn petstore::models::DossierLetter::new(i64) -> Self
+fn petstore::models::DossierLetter::with_sheets(self, i64) -> Self
+fn petstore::models::DossierLetter::with_signer(self, petstore::models::DossierSigner) -> Self
+fn petstore::models::DossierParcel::new(i64) -> Self
+fn petstore::models::DossierParcel::with_grams(self, i64) -> Self
+fn petstore::models::DossierParcel::with_signer(self, petstore::models::DossierSigner) -> Self
+fn petstore::models::DossierRecord::new() -> Self
+fn petstore::models::DossierRecord::with_annotations(self, HashMap<String, String>) -> Self
+fn petstore::models::DossierRecord::with_steps(self, Vec<petstore::models::DossierStep>) -> Self
+fn petstore::models::DossierRecord::with_value(self, f64) -> Self
+fn petstore::models::DossierRemainder::new() -> Self
+fn petstore::models::DossierRemainder::with_form(self, petstore::models::DossierFormType) -> Self
+fn petstore::models::DossierRemainder::with_other(self, String) -> Self
+fn petstore::models::DossierRemainder::with_seal(self, Vec<u8>) -> Self
+fn petstore::models::DossierSigner::new() -> Self
+fn petstore::models::DossierSigner::with_initials(self, String) -> Self
+fn petstore::models::DossierStanding::new(String) -> Self
+fn petstore::models::DossierStanding::with_credit(self, String) -> Self
+fn petstore::models::DossierStep::new() -> Self
+fn petstore::models::DossierStep::with_effect(self, petstore::models::DossierStepEffectEnum) -> Self
+fn petstore::models::DossierStep::with_gate(self, petstore::models::DossierStepGate) -> Self
+fn petstore::models::DossierStep::with_outputs(self, Vec<String>) -> Self
+fn petstore::models::DossierStepGate::new() -> Self
+fn petstore::models::DossierStepGate::with_condition(self, String) -> Self
 fn petstore::models::DryFood::new(f64) -> Self
 fn petstore::models::DryFood::with_price_per_kg(self, rust_decimal::Decimal) -> Self
 fn petstore::models::DryFood::with_weight_kg(self, f64) -> Self
@@ -3507,6 +3558,20 @@ impl Clone for petstore::models::DocumentShapes
 impl Clone for petstore::models::DocumentShapesDirectionEnum
 impl Clone for petstore::models::DocumentShapesModeEnum
 impl Clone for petstore::models::DocumentShapesSignersEnum
+impl Clone for petstore::models::DossierClassification
+impl Clone for petstore::models::DossierClassificationTemplateEnum
+impl Clone for petstore::models::DossierFormType
+impl Clone for petstore::models::DossierHighlight
+impl Clone for petstore::models::DossierHighlightSubject
+impl Clone for petstore::models::DossierLetter
+impl Clone for petstore::models::DossierParcel
+impl Clone for petstore::models::DossierRecord
+impl Clone for petstore::models::DossierRemainder
+impl Clone for petstore::models::DossierSigner
+impl Clone for petstore::models::DossierStanding
+impl Clone for petstore::models::DossierStep
+impl Clone for petstore::models::DossierStepEffectEnum
+impl Clone for petstore::models::DossierStepGate
 impl Clone for petstore::models::DryFood
 impl Clone for petstore::models::EdgeCases
 impl Clone for petstore::models::EdgeCasesPhaseEnum
@@ -3976,6 +4041,20 @@ impl Debug for petstore::models::DocumentShapes
 impl Debug for petstore::models::DocumentShapesDirectionEnum
 impl Debug for petstore::models::DocumentShapesModeEnum
 impl Debug for petstore::models::DocumentShapesSignersEnum
+impl Debug for petstore::models::DossierClassification
+impl Debug for petstore::models::DossierClassificationTemplateEnum
+impl Debug for petstore::models::DossierFormType
+impl Debug for petstore::models::DossierHighlight
+impl Debug for petstore::models::DossierHighlightSubject
+impl Debug for petstore::models::DossierLetter
+impl Debug for petstore::models::DossierParcel
+impl Debug for petstore::models::DossierRecord
+impl Debug for petstore::models::DossierRemainder
+impl Debug for petstore::models::DossierSigner
+impl Debug for petstore::models::DossierStanding
+impl Debug for petstore::models::DossierStep
+impl Debug for petstore::models::DossierStepEffectEnum
+impl Debug for petstore::models::DossierStepGate
 impl Debug for petstore::models::DryFood
 impl Debug for petstore::models::EdgeCases
 impl Debug for petstore::models::EdgeCasesPhaseEnum
@@ -4328,6 +4407,19 @@ impl Default for petstore::models::DocumentShapes
 impl Default for petstore::models::DocumentShapesDirectionEnum
 impl Default for petstore::models::DocumentShapesModeEnum
 impl Default for petstore::models::DocumentShapesSignersEnum
+impl Default for petstore::models::DossierClassification
+impl Default for petstore::models::DossierClassificationTemplateEnum
+impl Default for petstore::models::DossierFormType
+impl Default for petstore::models::DossierHighlight
+impl Default for petstore::models::DossierLetter
+impl Default for petstore::models::DossierParcel
+impl Default for petstore::models::DossierRecord
+impl Default for petstore::models::DossierRemainder
+impl Default for petstore::models::DossierSigner
+impl Default for petstore::models::DossierStanding
+impl Default for petstore::models::DossierStep
+impl Default for petstore::models::DossierStepEffectEnum
+impl Default for petstore::models::DossierStepGate
 impl Default for petstore::models::DryFood
 impl Default for petstore::models::EdgeCases
 impl Default for petstore::models::EdgeCasesPhaseEnum
@@ -4564,6 +4656,9 @@ impl Display for petstore::models::DefaultsModesEnum
 impl Display for petstore::models::DocumentShapesDirectionEnum
 impl Display for petstore::models::DocumentShapesModeEnum
 impl Display for petstore::models::DocumentShapesSignersEnum
+impl Display for petstore::models::DossierClassificationTemplateEnum
+impl Display for petstore::models::DossierFormType
+impl Display for petstore::models::DossierStepEffectEnum
 impl Display for petstore::models::EdgeCasesPhaseEnum
 impl Display for petstore::models::EpisodeEntryTypeEnum
 impl Display for petstore::models::FulfilmentState
@@ -4645,6 +4740,19 @@ impl Eq for petstore::models::DocumentShapes
 impl Eq for petstore::models::DocumentShapesDirectionEnum
 impl Eq for petstore::models::DocumentShapesModeEnum
 impl Eq for petstore::models::DocumentShapesSignersEnum
+impl Eq for petstore::models::DossierClassification
+impl Eq for petstore::models::DossierClassificationTemplateEnum
+impl Eq for petstore::models::DossierFormType
+impl Eq for petstore::models::DossierHighlight
+impl Eq for petstore::models::DossierHighlightSubject
+impl Eq for petstore::models::DossierLetter
+impl Eq for petstore::models::DossierParcel
+impl Eq for petstore::models::DossierRemainder
+impl Eq for petstore::models::DossierSigner
+impl Eq for petstore::models::DossierStanding
+impl Eq for petstore::models::DossierStep
+impl Eq for petstore::models::DossierStepEffectEnum
+impl Eq for petstore::models::DossierStepGate
 impl Eq for petstore::models::EdgeCasesPhaseEnum
 impl Eq for petstore::models::Employee
 impl Eq for petstore::models::EnumFlags
@@ -4923,6 +5031,19 @@ impl Hash for petstore::models::DocumentShapes
 impl Hash for petstore::models::DocumentShapesDirectionEnum
 impl Hash for petstore::models::DocumentShapesModeEnum
 impl Hash for petstore::models::DocumentShapesSignersEnum
+impl Hash for petstore::models::DossierClassification
+impl Hash for petstore::models::DossierClassificationTemplateEnum
+impl Hash for petstore::models::DossierFormType
+impl Hash for petstore::models::DossierHighlight
+impl Hash for petstore::models::DossierHighlightSubject
+impl Hash for petstore::models::DossierLetter
+impl Hash for petstore::models::DossierParcel
+impl Hash for petstore::models::DossierRemainder
+impl Hash for petstore::models::DossierSigner
+impl Hash for petstore::models::DossierStanding
+impl Hash for petstore::models::DossierStep
+impl Hash for petstore::models::DossierStepEffectEnum
+impl Hash for petstore::models::DossierStepGate
 impl Hash for petstore::models::EdgeCasesPhaseEnum
 impl Hash for petstore::models::Employee
 impl Hash for petstore::models::EnumFlags
@@ -5137,6 +5258,20 @@ impl PartialEq for petstore::models::DocumentShapes
 impl PartialEq for petstore::models::DocumentShapesDirectionEnum
 impl PartialEq for petstore::models::DocumentShapesModeEnum
 impl PartialEq for petstore::models::DocumentShapesSignersEnum
+impl PartialEq for petstore::models::DossierClassification
+impl PartialEq for petstore::models::DossierClassificationTemplateEnum
+impl PartialEq for petstore::models::DossierFormType
+impl PartialEq for petstore::models::DossierHighlight
+impl PartialEq for petstore::models::DossierHighlightSubject
+impl PartialEq for petstore::models::DossierLetter
+impl PartialEq for petstore::models::DossierParcel
+impl PartialEq for petstore::models::DossierRecord
+impl PartialEq for petstore::models::DossierRemainder
+impl PartialEq for petstore::models::DossierSigner
+impl PartialEq for petstore::models::DossierStanding
+impl PartialEq for petstore::models::DossierStep
+impl PartialEq for petstore::models::DossierStepEffectEnum
+impl PartialEq for petstore::models::DossierStepGate
 impl PartialEq for petstore::models::DryFood
 impl PartialEq for petstore::models::EdgeCases
 impl PartialEq for petstore::models::EdgeCasesPhaseEnum
@@ -5393,6 +5528,20 @@ impl StructuralPartialEq for petstore::models::DocumentShapes
 impl StructuralPartialEq for petstore::models::DocumentShapesDirectionEnum
 impl StructuralPartialEq for petstore::models::DocumentShapesModeEnum
 impl StructuralPartialEq for petstore::models::DocumentShapesSignersEnum
+impl StructuralPartialEq for petstore::models::DossierClassification
+impl StructuralPartialEq for petstore::models::DossierClassificationTemplateEnum
+impl StructuralPartialEq for petstore::models::DossierFormType
+impl StructuralPartialEq for petstore::models::DossierHighlight
+impl StructuralPartialEq for petstore::models::DossierHighlightSubject
+impl StructuralPartialEq for petstore::models::DossierLetter
+impl StructuralPartialEq for petstore::models::DossierParcel
+impl StructuralPartialEq for petstore::models::DossierRecord
+impl StructuralPartialEq for petstore::models::DossierRemainder
+impl StructuralPartialEq for petstore::models::DossierSigner
+impl StructuralPartialEq for petstore::models::DossierStanding
+impl StructuralPartialEq for petstore::models::DossierStep
+impl StructuralPartialEq for petstore::models::DossierStepEffectEnum
+impl StructuralPartialEq for petstore::models::DossierStepGate
 impl StructuralPartialEq for petstore::models::DryFood
 impl StructuralPartialEq for petstore::models::EdgeCases
 impl StructuralPartialEq for petstore::models::EdgeCasesPhaseEnum
@@ -5666,6 +5815,9 @@ impl petstore::auth::HttpAwareAuthenticator for petstore::auth::oauth::OpenIdCon
 impl petstore::constraint_validator::Validated(private) for petstore::models::Allowance
 impl petstore::constraint_validator::Validated(private) for petstore::models::AllowanceBadge
 impl petstore::constraint_validator::Validated(private) for petstore::models::AllowanceTier
+impl petstore::constraint_validator::Validated(private) for petstore::models::DossierLetter
+impl petstore::constraint_validator::Validated(private) for petstore::models::DossierParcel
+impl petstore::constraint_validator::Validated(private) for petstore::models::DossierSigner
 impl petstore::constraint_validator::Validated(private) for petstore::models::EdgeCases
 impl petstore::constraint_validator::Validated(private) for petstore::models::Order
 impl petstore::constraint_validator::Validated(private) for petstore::models::Pet
@@ -5814,6 +5966,20 @@ impl serde::Serialize for petstore::models::DocumentShapes
 impl serde::Serialize for petstore::models::DocumentShapesDirectionEnum
 impl serde::Serialize for petstore::models::DocumentShapesModeEnum
 impl serde::Serialize for petstore::models::DocumentShapesSignersEnum
+impl serde::Serialize for petstore::models::DossierClassification
+impl serde::Serialize for petstore::models::DossierClassificationTemplateEnum
+impl serde::Serialize for petstore::models::DossierFormType
+impl serde::Serialize for petstore::models::DossierHighlight
+impl serde::Serialize for petstore::models::DossierHighlightSubject
+impl serde::Serialize for petstore::models::DossierLetter
+impl serde::Serialize for petstore::models::DossierParcel
+impl serde::Serialize for petstore::models::DossierRecord
+impl serde::Serialize for petstore::models::DossierRemainder
+impl serde::Serialize for petstore::models::DossierSigner
+impl serde::Serialize for petstore::models::DossierStanding
+impl serde::Serialize for petstore::models::DossierStep
+impl serde::Serialize for petstore::models::DossierStepEffectEnum
+impl serde::Serialize for petstore::models::DossierStepGate
 impl serde::Serialize for petstore::models::DryFood
 impl serde::Serialize for petstore::models::EdgeCases
 impl serde::Serialize for petstore::models::EdgeCasesPhaseEnum
@@ -6057,6 +6223,20 @@ impl<'de> serde::Deserialize<'de> for petstore::models::DocumentShapes
 impl<'de> serde::Deserialize<'de> for petstore::models::DocumentShapesDirectionEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::DocumentShapesModeEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::DocumentShapesSignersEnum
+impl<'de> serde::Deserialize<'de> for petstore::models::DossierClassification
+impl<'de> serde::Deserialize<'de> for petstore::models::DossierClassificationTemplateEnum
+impl<'de> serde::Deserialize<'de> for petstore::models::DossierFormType
+impl<'de> serde::Deserialize<'de> for petstore::models::DossierHighlight
+impl<'de> serde::Deserialize<'de> for petstore::models::DossierHighlightSubject
+impl<'de> serde::Deserialize<'de> for petstore::models::DossierLetter
+impl<'de> serde::Deserialize<'de> for petstore::models::DossierParcel
+impl<'de> serde::Deserialize<'de> for petstore::models::DossierRecord
+impl<'de> serde::Deserialize<'de> for petstore::models::DossierRemainder
+impl<'de> serde::Deserialize<'de> for petstore::models::DossierSigner
+impl<'de> serde::Deserialize<'de> for petstore::models::DossierStanding
+impl<'de> serde::Deserialize<'de> for petstore::models::DossierStep
+impl<'de> serde::Deserialize<'de> for petstore::models::DossierStepEffectEnum
+impl<'de> serde::Deserialize<'de> for petstore::models::DossierStepGate
 impl<'de> serde::Deserialize<'de> for petstore::models::DryFood
 impl<'de> serde::Deserialize<'de> for petstore::models::EdgeCases
 impl<'de> serde::Deserialize<'de> for petstore::models::EdgeCasesPhaseEnum
@@ -6616,6 +6796,16 @@ struct petstore::models::Defaults
 struct petstore::models::DefaultsMeasure
 struct petstore::models::Department
 struct petstore::models::DocumentShapes
+struct petstore::models::DossierClassification
+struct petstore::models::DossierHighlight
+struct petstore::models::DossierLetter
+struct petstore::models::DossierParcel
+struct petstore::models::DossierRecord
+struct petstore::models::DossierRemainder
+struct petstore::models::DossierSigner
+struct petstore::models::DossierStanding
+struct petstore::models::DossierStep
+struct petstore::models::DossierStepGate
 struct petstore::models::DryFood
 struct petstore::models::EdgeCases
 struct petstore::models::Employee
@@ -6954,6 +7144,15 @@ variant petstore::models::DocumentShapesDirectionEnum::Desc2
 variant petstore::models::DocumentShapesModeEnum::Off
 variant petstore::models::DocumentShapesModeEnum::On
 variant petstore::models::DocumentShapesSignersEnum::Email
+variant petstore::models::DossierClassificationTemplateEnum::Confidential
+variant petstore::models::DossierClassificationTemplateEnum::Open
+variant petstore::models::DossierFormType::DOSSIERFORMTYPELONG
+variant petstore::models::DossierFormType::DOSSIERFORMTYPESHORT
+variant petstore::models::DossierFormType::DOSSIERFORMTYPEUNKNOWN
+variant petstore::models::DossierHighlightSubject::DossierLetter(petstore::models::DossierLetter)
+variant petstore::models::DossierHighlightSubject::DossierParcel(petstore::models::DossierParcel)
+variant petstore::models::DossierStepEffectEnum::Attach
+variant petstore::models::DossierStepEffectEnum::Detach
 variant petstore::models::EdgeCasesPhaseEnum::InStock
 variant petstore::models::EdgeCasesPhaseEnum::OUTOFSTOCK
 variant petstore::models::EdgeCasesPhaseEnum::OnHold

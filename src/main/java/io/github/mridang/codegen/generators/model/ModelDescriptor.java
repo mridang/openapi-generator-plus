@@ -285,6 +285,8 @@ public final class ModelDescriptor {
         PLAIN_HASH,
         /** The other instance's field, {@code {a}} the field name. */
         OTHER_FIELD,
+        /** A field ({@code {a}}) read from this value where the parameter of the comparison has its name. */
+        SHADOWED_FIELD,
         /** The name a hash expression binds the field's non-null value to. */
         IMPLICIT_VALUE,
         /**
@@ -4318,6 +4320,7 @@ public final class ModelDescriptor {
             } else if (contentEquality.containsValue(ContentEquality.IDENTITY)) {
                 for (EqualityRole role : EqualityRole.values()) {
                     if (role != EqualityRole.FIELD_EQUALS && role != EqualityRole.FIELD_HASH
+                            && role != EqualityRole.SHADOWED_FIELD
                             && role != EqualityRole.STRUCTURAL_EQUALS && role != EqualityRole.STRUCTURAL_HASH) {
                         requireText(equalityPatterns.get(role), "equality pattern " + role);
                     }

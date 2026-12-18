@@ -1778,6 +1778,129 @@ Petstore::Client::Models::DocumentShapes::SignersEnum.all_vars()
 Petstore::Client::Models::DocumentShapes::SignersEnum.validate!(value) [doc param value: Object; raise: ArgumentError; return: Object]
 Petstore::Client::Models::DocumentShapes::SignersEnum::EMAIL = "email"
 Petstore::Client::Models::DocumentShapes::SignersEnum::VALUES = ["email"]
+Petstore::Client::Models::DossierClassification#attribute template?: DossierClassification::TemplateEnum
+Petstore::Client::Models::DossierClassification#inspect() [doc return: String]
+Petstore::Client::Models::DossierClassification#to_s()
+Petstore::Client::Models::DossierClassification#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: DossierClassification]
+Petstore::Client::Models::DossierClassification::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::DossierClassification::JSON_KEY_MAP = Hash
+Petstore::Client::Models::DossierClassification::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::DossierClassification::OPENAPI_TYPES = Hash
+Petstore::Client::Models::DossierClassification::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::DossierClassification::TemplateEnum.all_vars()
+Petstore::Client::Models::DossierClassification::TemplateEnum.validate!(value) [doc param value: Object; raise: ArgumentError; return: Object]
+Petstore::Client::Models::DossierClassification::TemplateEnum::CONFIDENTIAL = "confidential"
+Petstore::Client::Models::DossierClassification::TemplateEnum::OPEN = "open"
+Petstore::Client::Models::DossierClassification::TemplateEnum::VALUES = ["confidential", "open"]
+Petstore::Client::Models::DossierFormType.all_vars()
+Petstore::Client::Models::DossierFormType.validate!(value) [doc param value: Object; raise: ArgumentError; return: Object]
+Petstore::Client::Models::DossierFormType::DOSSIER_FORM_TYPE_LONG = "DOSSIER_FORM_TYPE_LONG"
+Petstore::Client::Models::DossierFormType::DOSSIER_FORM_TYPE_SHORT = "DOSSIER_FORM_TYPE_SHORT"
+Petstore::Client::Models::DossierFormType::DOSSIER_FORM_TYPE_UNKNOWN = "DOSSIER_FORM_TYPE_UNKNOWN"
+Petstore::Client::Models::DossierFormType::VALUES = ["DOSSIER_FORM_TYPE_UNKNOWN", "DOSSIER_FORM_TYPE_SHORT", "DOSSIER_FORM_TYPE_LONG"]
+Petstore::Client::Models::DossierHighlight#attribute subject?: DossierHighlightSubject
+Petstore::Client::Models::DossierHighlight#inspect() [doc return: String]
+Petstore::Client::Models::DossierHighlight#to_s()
+Petstore::Client::Models::DossierHighlight#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: DossierHighlight]
+Petstore::Client::Models::DossierHighlight::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::DossierHighlight::JSON_KEY_MAP = Hash
+Petstore::Client::Models::DossierHighlight::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::DossierHighlight::OPENAPI_TYPES = Hash
+Petstore::Client::Models::DossierHighlight::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::DossierHighlightSubject.as_dossier_letter(value) [doc param value: Object; return: DossierLetter, nil]
+Petstore::Client::Models::DossierHighlightSubject.as_dossier_parcel(value) [doc param value: Object; return: DossierParcel, nil]
+Petstore::Client::Models::DossierHighlightSubject.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationException; return: Object]
+Petstore::Client::Models::DossierHighlightSubject.dossier_letter_variant?(value) [doc param value: Object; return: Boolean]
+Petstore::Client::Models::DossierHighlightSubject.dossier_parcel_variant?(value) [doc param value: Object; return: Boolean]
+Petstore::Client::Models::DossierHighlightSubject.from_dossier_letter(variant) [doc param variant: DossierLetter; raise: ArgumentError; return: DossierLetter]
+Petstore::Client::Models::DossierHighlightSubject.from_dossier_parcel(variant) [doc param variant: DossierParcel; raise: ArgumentError; return: DossierParcel]
+Petstore::Client::Models::DossierHighlightSubject.openapi_one_of()
+Petstore::Client::Models::DossierHighlightSubject.serialize_oneof(value)
+Petstore::Client::Models::DossierLetter#attribute sheets: Integer
+Petstore::Client::Models::DossierLetter#attribute signer?: DossierSigner
+Petstore::Client::Models::DossierLetter#inspect() [doc return: String]
+Petstore::Client::Models::DossierLetter#to_s()
+Petstore::Client::Models::DossierLetter#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: DossierLetter]
+Petstore::Client::Models::DossierLetter::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::DossierLetter::JSON_KEY_MAP = Hash
+Petstore::Client::Models::DossierLetter::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::DossierLetter::OPENAPI_TYPES = Hash
+Petstore::Client::Models::DossierLetter::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::DossierParcel#attribute grams: Integer
+Petstore::Client::Models::DossierParcel#attribute signer?: DossierSigner
+Petstore::Client::Models::DossierParcel#inspect() [doc return: String]
+Petstore::Client::Models::DossierParcel#to_s()
+Petstore::Client::Models::DossierParcel#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: DossierParcel]
+Petstore::Client::Models::DossierParcel::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::DossierParcel::JSON_KEY_MAP = Hash
+Petstore::Client::Models::DossierParcel::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::DossierParcel::OPENAPI_TYPES = Hash
+Petstore::Client::Models::DossierParcel::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::DossierRecord#attribute annotations?: Hash<String, String>
+Petstore::Client::Models::DossierRecord#attribute steps?: Array<DossierStep>
+Petstore::Client::Models::DossierRecord#attribute value?: BigDecimal
+Petstore::Client::Models::DossierRecord#inspect() [doc return: String]
+Petstore::Client::Models::DossierRecord#to_s()
+Petstore::Client::Models::DossierRecord#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: DossierRecord]
+Petstore::Client::Models::DossierRecord::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::DossierRecord::JSON_KEY_MAP = Hash
+Petstore::Client::Models::DossierRecord::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::DossierRecord::OPENAPI_TYPES = Hash
+Petstore::Client::Models::DossierRecord::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::DossierRemainder#attribute form?: DossierFormType
+Petstore::Client::Models::DossierRemainder#attribute other?: String
+Petstore::Client::Models::DossierRemainder#attribute seal?: String
+Petstore::Client::Models::DossierRemainder#inspect() [doc return: String]
+Petstore::Client::Models::DossierRemainder#to_s()
+Petstore::Client::Models::DossierRemainder#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: DossierRemainder]
+Petstore::Client::Models::DossierRemainder::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::DossierRemainder::JSON_KEY_MAP = Hash
+Petstore::Client::Models::DossierRemainder::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::DossierRemainder::OPENAPI_TYPES = Hash
+Petstore::Client::Models::DossierRemainder::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::DossierSigner#attribute initials?: String
+Petstore::Client::Models::DossierSigner#inspect() [doc return: String]
+Petstore::Client::Models::DossierSigner#to_s()
+Petstore::Client::Models::DossierSigner#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: DossierSigner]
+Petstore::Client::Models::DossierSigner::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::DossierSigner::JSON_KEY_MAP = Hash
+Petstore::Client::Models::DossierSigner::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::DossierSigner::OPENAPI_TYPES = Hash
+Petstore::Client::Models::DossierSigner::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::DossierStanding#attribute credit: String
+Petstore::Client::Models::DossierStanding#inspect() [doc return: String]
+Petstore::Client::Models::DossierStanding#to_s()
+Petstore::Client::Models::DossierStanding#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: DossierStanding]
+Petstore::Client::Models::DossierStanding::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::DossierStanding::JSON_KEY_MAP = Hash
+Petstore::Client::Models::DossierStanding::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::DossierStanding::OPENAPI_TYPES = Hash
+Petstore::Client::Models::DossierStanding::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::DossierStep#attribute effect?: DossierStep::EffectEnum
+Petstore::Client::Models::DossierStep#attribute gate?: DossierStepGate
+Petstore::Client::Models::DossierStep#attribute outputs?: Array<String>
+Petstore::Client::Models::DossierStep#inspect() [doc return: String]
+Petstore::Client::Models::DossierStep#to_s()
+Petstore::Client::Models::DossierStep#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: DossierStep]
+Petstore::Client::Models::DossierStep::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::DossierStep::EffectEnum.all_vars()
+Petstore::Client::Models::DossierStep::EffectEnum.validate!(value) [doc param value: Object; raise: ArgumentError; return: Object]
+Petstore::Client::Models::DossierStep::EffectEnum::ATTACH = "attach"
+Petstore::Client::Models::DossierStep::EffectEnum::DETACH = "detach"
+Petstore::Client::Models::DossierStep::EffectEnum::VALUES = ["attach", "detach"]
+Petstore::Client::Models::DossierStep::JSON_KEY_MAP = Hash
+Petstore::Client::Models::DossierStep::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::DossierStep::OPENAPI_TYPES = Hash
+Petstore::Client::Models::DossierStep::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::DossierStepGate#attribute condition?: String
+Petstore::Client::Models::DossierStepGate#inspect() [doc return: String]
+Petstore::Client::Models::DossierStepGate#to_s()
+Petstore::Client::Models::DossierStepGate#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: DossierStepGate]
+Petstore::Client::Models::DossierStepGate::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::DossierStepGate::JSON_KEY_MAP = Hash
+Petstore::Client::Models::DossierStepGate::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::DossierStepGate::OPENAPI_TYPES = Hash
+Petstore::Client::Models::DossierStepGate::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::DryFood#attribute food_type: String
 Petstore::Client::Models::DryFood#attribute price_per_kg?: BigDecimal
 Petstore::Client::Models::DryFood#attribute weight_kg: Float
@@ -3893,6 +4016,19 @@ class Petstore::Client::Models::DocumentShapes < Dry::Struct
 class Petstore::Client::Models::DocumentShapes::DirectionEnum
 class Petstore::Client::Models::DocumentShapes::ModeEnum
 class Petstore::Client::Models::DocumentShapes::SignersEnum
+class Petstore::Client::Models::DossierClassification < Dry::Struct
+class Petstore::Client::Models::DossierClassification::TemplateEnum
+class Petstore::Client::Models::DossierFormType
+class Petstore::Client::Models::DossierHighlight < Dry::Struct
+class Petstore::Client::Models::DossierLetter < Dry::Struct
+class Petstore::Client::Models::DossierParcel < Dry::Struct
+class Petstore::Client::Models::DossierRecord < Dry::Struct
+class Petstore::Client::Models::DossierRemainder < Dry::Struct
+class Petstore::Client::Models::DossierSigner < Dry::Struct
+class Petstore::Client::Models::DossierStanding < Dry::Struct
+class Petstore::Client::Models::DossierStep < Dry::Struct
+class Petstore::Client::Models::DossierStep::EffectEnum
+class Petstore::Client::Models::DossierStepGate < Dry::Struct
 class Petstore::Client::Models::DryFood < Dry::Struct
 class Petstore::Client::Models::EdgeCases < Dry::Struct
 class Petstore::Client::Models::EdgeCases::PhaseEnum
@@ -4093,6 +4229,7 @@ module Petstore::Client::Models::CatalogEntry
 module Petstore::Client::Models::ConstUnion
 module Petstore::Client::Models::CountShelvesResponse
 module Petstore::Client::Models::DefaultsMeasure
+module Petstore::Client::Models::DossierHighlightSubject
 module Petstore::Client::Models::IdOrCode
 module Petstore::Client::Models::JournalEntry
 module Petstore::Client::Models::LabelFilter

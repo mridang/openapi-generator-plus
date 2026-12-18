@@ -73,6 +73,21 @@ final class ConstraintValidator {
       validateAllowanceTier(model, prefix);
       return;
     }
+    if (value instanceof com.example.petstore.models.DossierLetter model
+        && value.getClass() == com.example.petstore.models.DossierLetter.class) {
+      validateDossierLetter(model, prefix);
+      return;
+    }
+    if (value instanceof com.example.petstore.models.DossierParcel model
+        && value.getClass() == com.example.petstore.models.DossierParcel.class) {
+      validateDossierParcel(model, prefix);
+      return;
+    }
+    if (value instanceof com.example.petstore.models.DossierSigner model
+        && value.getClass() == com.example.petstore.models.DossierSigner.class) {
+      validateDossierSigner(model, prefix);
+      return;
+    }
     if (value instanceof com.example.petstore.models.EdgeCases model
         && value.getClass() == com.example.petstore.models.EdgeCases.class) {
       validateEdgeCases(model, prefix);
@@ -212,6 +227,21 @@ final class ConstraintValidator {
         prefix,
         "serial",
         "must be less than or equal to 18014398509481983");
+  }
+
+  private static void validateDossierLetter(
+      com.example.petstore.models.DossierLetter model, String prefix) {
+    validateModel(model.signer, prefix + "signer.");
+  }
+
+  private static void validateDossierParcel(
+      com.example.petstore.models.DossierParcel model, String prefix) {
+    validateModel(model.signer, prefix + "signer.");
+  }
+
+  private static void validateDossierSigner(
+      com.example.petstore.models.DossierSigner model, String prefix) {
+    maxLength(model.initials, 10, prefix, "initials", "must be at most 10 characters long");
   }
 
   private static void validateEdgeCases(

@@ -403,6 +403,45 @@ extension AllowanceTier: ConstraintValidated {
   }
 }
 
+extension DossierLetter: ConstraintValidated {
+  /// The checks of each property with a keyword, by wire name, compiled once.
+  private static let constraintChecks: [(name: String, checks: [ConstraintCheck])] = []
+
+  func validateConstraints(path: String) throws {
+    try self.signer.validateConstraints(path: ConstraintValidator.join(path, "signer"))
+  }
+}
+
+extension DossierParcel: ConstraintValidated {
+  /// The checks of each property with a keyword, by wire name, compiled once.
+  private static let constraintChecks: [(name: String, checks: [ConstraintCheck])] = []
+
+  func validateConstraints(path: String) throws {
+    try self.signer.validateConstraints(path: ConstraintValidator.join(path, "signer"))
+  }
+}
+
+extension DossierSigner: ConstraintValidated {
+  /// The checks of each property with a keyword, by wire name, compiled once.
+  private static let constraintChecks: [(name: String, checks: [ConstraintCheck])] = [
+    (
+      "initials",
+      [
+        ConstraintCheck(
+          .maxLength,
+          limit: 10,
+          rule: "must be at most 10 characters long")
+      ]
+    )
+  ]
+
+  func validateConstraints(path: String) throws {
+    try ConstraintValidator.check(
+      self.initials, path: ConstraintValidator.join(path, "initials"),
+      checks: Self.constraintChecks.first { $0.name == "initials" }?.checks ?? [])
+  }
+}
+
 extension EdgeCases: ConstraintValidated {
   /// The checks of each property with a keyword, by wire name, compiled once.
   private static let constraintChecks: [(name: String, checks: [ConstraintCheck])] = [

@@ -11,6 +11,9 @@ import 'package:decimal/decimal.dart';
 import 'models/allowance.dart';
 import 'models/allowance_badge.dart';
 import 'models/allowance_tier.dart';
+import 'models/dossier_letter.dart';
+import 'models/dossier_parcel.dart';
+import 'models/dossier_signer.dart';
 import 'models/edge_cases.dart';
 import 'models/order.dart';
 import 'models/pet.dart';
@@ -61,6 +64,18 @@ void _validateValue(Object? value, String prefix) {
   }
   if (value.runtimeType == AllowanceTier) {
     _checkAllowanceTier(value as AllowanceTier, prefix);
+    return;
+  }
+  if (value.runtimeType == DossierLetter) {
+    _checkDossierLetter(value as DossierLetter, prefix);
+    return;
+  }
+  if (value.runtimeType == DossierParcel) {
+    _checkDossierParcel(value as DossierParcel, prefix);
+    return;
+  }
+  if (value.runtimeType == DossierSigner) {
+    _checkDossierSigner(value as DossierSigner, prefix);
     return;
   }
   if (value.runtimeType == EdgeCases) {
@@ -251,6 +266,32 @@ void _checkAllowanceTier(AllowanceTier value, String prefix) {
     final path = _at(prefix, 'serial');
     if (field > 1.8014398509481984E16) {
       _fail(path, 'must be less than or equal to 18014398509481983');
+    }
+  }
+}
+
+/// Checks the properties of a [DossierLetter] in declaration order.
+void _checkDossierLetter(DossierLetter value, String prefix) {
+  if (value.signer case final field?) {
+    final path = _at(prefix, 'signer');
+    _validateValue(field, '$path.');
+  }
+}
+
+/// Checks the properties of a [DossierParcel] in declaration order.
+void _checkDossierParcel(DossierParcel value, String prefix) {
+  if (value.signer case final field?) {
+    final path = _at(prefix, 'signer');
+    _validateValue(field, '$path.');
+  }
+}
+
+/// Checks the properties of a [DossierSigner] in declaration order.
+void _checkDossierSigner(DossierSigner value, String prefix) {
+  if (value.initials case final field?) {
+    final path = _at(prefix, 'initials');
+    if (_longer(field.runes.length, 10)) {
+      _fail(path, 'must be at most 10 characters long');
     }
   }
 }

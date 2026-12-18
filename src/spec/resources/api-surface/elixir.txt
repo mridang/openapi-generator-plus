@@ -618,6 +618,20 @@
 @type PetstoreClient.Models.DocumentShapes.DirectionEnum.t() :: :asc | :desc | :asc2 | :desc2
 @type PetstoreClient.Models.DocumentShapes.ModeEnum.t() :: :on | :off
 @type PetstoreClient.Models.DocumentShapes.t() :: %PetstoreClient.Models.DocumentShapes{direction: PetstoreClient.Models.DocumentShapes.DirectionEnum.t() | nil, mode: PetstoreClient.Models.DocumentShapes.ModeEnum.t() | nil, signers: [[:email]] | nil, validation: String.t() | nil}
+@type PetstoreClient.Models.DossierClassification.TemplateEnum.t() :: :confidential | :open
+@type PetstoreClient.Models.DossierClassification.t() :: %PetstoreClient.Models.DossierClassification{template: PetstoreClient.Models.DossierClassification.TemplateEnum.t() | nil}
+@type PetstoreClient.Models.DossierFormType.t() :: :dossier_form_type_unknown | :dossier_form_type_short | :dossier_form_type_long
+@type PetstoreClient.Models.DossierHighlight.t() :: %PetstoreClient.Models.DossierHighlight{subject: PetstoreClient.Models.DossierHighlightSubject.t() | nil}
+@type PetstoreClient.Models.DossierHighlightSubject.t() :: term()
+@type PetstoreClient.Models.DossierLetter.t() :: %PetstoreClient.Models.DossierLetter{sheets: integer(), signer: PetstoreClient.Models.DossierSigner.t() | nil}
+@type PetstoreClient.Models.DossierParcel.t() :: %PetstoreClient.Models.DossierParcel{grams: integer(), signer: PetstoreClient.Models.DossierSigner.t() | nil}
+@type PetstoreClient.Models.DossierRecord.t() :: %PetstoreClient.Models.DossierRecord{annotations: %{required(String.t()) => String.t()} | nil, steps: [PetstoreClient.Models.DossierStep.t()] | nil, value: float() | nil}
+@type PetstoreClient.Models.DossierRemainder.t() :: %PetstoreClient.Models.DossierRemainder{form: PetstoreClient.Models.DossierFormType.t() | nil, other: String.t() | nil, seal: binary() | nil}
+@type PetstoreClient.Models.DossierSigner.t() :: %PetstoreClient.Models.DossierSigner{initials: String.t() | nil}
+@type PetstoreClient.Models.DossierStanding.t() :: %PetstoreClient.Models.DossierStanding{credit: String.t()}
+@type PetstoreClient.Models.DossierStep.EffectEnum.t() :: :attach | :detach
+@type PetstoreClient.Models.DossierStep.t() :: %PetstoreClient.Models.DossierStep{effect: PetstoreClient.Models.DossierStep.EffectEnum.t() | nil, gate: PetstoreClient.Models.DossierStepGate.t() | nil, outputs: [String.t()] | nil}
+@type PetstoreClient.Models.DossierStepGate.t() :: %PetstoreClient.Models.DossierStepGate{condition: String.t() | nil}
 @type PetstoreClient.Models.DryFood.t() :: %PetstoreClient.Models.DryFood{food_type: String.t(), price_per_kg: Decimal.t() | nil, weight_kg: float()}
 @type PetstoreClient.Models.EdgeCases.PhaseEnum.t() :: :in_stock | :on_hold | :out_of_stock
 @type PetstoreClient.Models.EdgeCases.t() :: %PetstoreClient.Models.EdgeCases{_and: boolean() | nil, _false: boolean() | nil, _not: boolean() | nil, _or: boolean() | nil, _true: boolean() | nil, class: String.t() | nil, cutoff: Time.t() | nil, expires_at: DateTime.t() | nil, favorite_color: PetstoreClient.Models.Color.t() | nil, free_form_any: any() | nil, last_error: PetstoreClient.Models.Error.t() | nil, n2fa: boolean() | nil, null: String.t() | nil, outcome: PetstoreClient.Models.Result.t() | nil, permissions_note: String.t() | nil, phase: PetstoreClient.Models.EdgeCases.PhaseEnum.t() | nil, retry_after: Duration.t() | nil, return: String.t() | nil, separator: PetstoreClient.Models.Separator.t() | nil, slug: String.t() | nil}
@@ -1690,6 +1704,90 @@ def PetstoreClient.Models.DocumentShapes.json_key_order/0 () :: [String.t()]
 def PetstoreClient.Models.DocumentShapes.openapi_types/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.DocumentShapes.required_fields/0 () :: [String.t()]
 def PetstoreClient.Models.DocumentShapes.required_nullable_fields/0 () :: [String.t()]
+def PetstoreClient.Models.DossierClassification.TemplateEnum.all_values/0 () :: [t(), ...]
+def PetstoreClient.Models.DossierClassification.TemplateEnum.confidential/0
+def PetstoreClient.Models.DossierClassification.TemplateEnum.from_value/1 (term()) :: t() | {:error, term()}
+def PetstoreClient.Models.DossierClassification.TemplateEnum.open/0
+def PetstoreClient.Models.DossierClassification.TemplateEnum.value/1 (t()) :: String.t()
+def PetstoreClient.Models.DossierClassification.attribute_map/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.DossierClassification.json_key_map/0 () :: %{required(String.t()) => atom()}
+def PetstoreClient.Models.DossierClassification.json_key_order/0 () :: [String.t()]
+def PetstoreClient.Models.DossierClassification.openapi_types/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.DossierClassification.required_fields/0 () :: [String.t()]
+def PetstoreClient.Models.DossierClassification.required_nullable_fields/0 () :: [String.t()]
+def PetstoreClient.Models.DossierFormType.all_values/0 () :: [t(), ...]
+def PetstoreClient.Models.DossierFormType.dossier_form_type_long/0
+def PetstoreClient.Models.DossierFormType.dossier_form_type_short/0
+def PetstoreClient.Models.DossierFormType.dossier_form_type_unknown/0
+def PetstoreClient.Models.DossierFormType.from_value/1 (term()) :: t() | {:error, term()}
+def PetstoreClient.Models.DossierFormType.value/1 (t()) :: String.t()
+def PetstoreClient.Models.DossierHighlight.attribute_map/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.DossierHighlight.json_key_map/0 () :: %{required(String.t()) => atom()}
+def PetstoreClient.Models.DossierHighlight.json_key_order/0 () :: [String.t()]
+def PetstoreClient.Models.DossierHighlight.openapi_types/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.DossierHighlight.required_fields/0 () :: [String.t()]
+def PetstoreClient.Models.DossierHighlight.required_nullable_fields/0 () :: [String.t()]
+def PetstoreClient.Models.DossierHighlightSubject.as_dossier_letter/1 (t()) :: PetstoreClient.Models.DossierLetter.t() | nil
+def PetstoreClient.Models.DossierHighlightSubject.as_dossier_parcel/1 (t()) :: PetstoreClient.Models.DossierParcel.t() | nil
+def PetstoreClient.Models.DossierHighlightSubject.build/1 (term()) :: term()
+def PetstoreClient.Models.DossierHighlightSubject.dossier_letter?/1 (t()) :: boolean()
+def PetstoreClient.Models.DossierHighlightSubject.dossier_parcel?/1 (t()) :: boolean()
+def PetstoreClient.Models.DossierHighlightSubject.from_dossier_letter/1 (PetstoreClient.Models.DossierLetter.t()) :: PetstoreClient.Models.DossierLetter.t()
+def PetstoreClient.Models.DossierHighlightSubject.from_dossier_parcel/1 (PetstoreClient.Models.DossierParcel.t()) :: PetstoreClient.Models.DossierParcel.t()
+def PetstoreClient.Models.DossierHighlightSubject.openapi_one_of/0 () :: [atom(), ...]
+def PetstoreClient.Models.DossierLetter.attribute_map/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.DossierLetter.json_key_map/0 () :: %{required(String.t()) => atom()}
+def PetstoreClient.Models.DossierLetter.json_key_order/0 () :: [String.t()]
+def PetstoreClient.Models.DossierLetter.openapi_types/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.DossierLetter.required_fields/0 () :: [String.t()]
+def PetstoreClient.Models.DossierLetter.required_nullable_fields/0 () :: [String.t()]
+def PetstoreClient.Models.DossierParcel.attribute_map/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.DossierParcel.json_key_map/0 () :: %{required(String.t()) => atom()}
+def PetstoreClient.Models.DossierParcel.json_key_order/0 () :: [String.t()]
+def PetstoreClient.Models.DossierParcel.openapi_types/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.DossierParcel.required_fields/0 () :: [String.t()]
+def PetstoreClient.Models.DossierParcel.required_nullable_fields/0 () :: [String.t()]
+def PetstoreClient.Models.DossierRecord.attribute_map/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.DossierRecord.json_key_map/0 () :: %{required(String.t()) => atom()}
+def PetstoreClient.Models.DossierRecord.json_key_order/0 () :: [String.t()]
+def PetstoreClient.Models.DossierRecord.openapi_types/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.DossierRecord.required_fields/0 () :: [String.t()]
+def PetstoreClient.Models.DossierRecord.required_nullable_fields/0 () :: [String.t()]
+def PetstoreClient.Models.DossierRemainder.attribute_map/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.DossierRemainder.json_key_map/0 () :: %{required(String.t()) => atom()}
+def PetstoreClient.Models.DossierRemainder.json_key_order/0 () :: [String.t()]
+def PetstoreClient.Models.DossierRemainder.openapi_types/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.DossierRemainder.required_fields/0 () :: [String.t()]
+def PetstoreClient.Models.DossierRemainder.required_nullable_fields/0 () :: [String.t()]
+def PetstoreClient.Models.DossierSigner.attribute_map/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.DossierSigner.json_key_map/0 () :: %{required(String.t()) => atom()}
+def PetstoreClient.Models.DossierSigner.json_key_order/0 () :: [String.t()]
+def PetstoreClient.Models.DossierSigner.openapi_types/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.DossierSigner.required_fields/0 () :: [String.t()]
+def PetstoreClient.Models.DossierSigner.required_nullable_fields/0 () :: [String.t()]
+def PetstoreClient.Models.DossierStanding.attribute_map/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.DossierStanding.json_key_map/0 () :: %{required(String.t()) => atom()}
+def PetstoreClient.Models.DossierStanding.json_key_order/0 () :: [String.t()]
+def PetstoreClient.Models.DossierStanding.openapi_types/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.DossierStanding.required_fields/0 () :: [String.t()]
+def PetstoreClient.Models.DossierStanding.required_nullable_fields/0 () :: [String.t()]
+def PetstoreClient.Models.DossierStep.EffectEnum.all_values/0 () :: [t(), ...]
+def PetstoreClient.Models.DossierStep.EffectEnum.attach/0
+def PetstoreClient.Models.DossierStep.EffectEnum.detach/0
+def PetstoreClient.Models.DossierStep.EffectEnum.from_value/1 (term()) :: t() | {:error, term()}
+def PetstoreClient.Models.DossierStep.EffectEnum.value/1 (t()) :: String.t()
+def PetstoreClient.Models.DossierStep.attribute_map/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.DossierStep.json_key_map/0 () :: %{required(String.t()) => atom()}
+def PetstoreClient.Models.DossierStep.json_key_order/0 () :: [String.t()]
+def PetstoreClient.Models.DossierStep.openapi_types/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.DossierStep.required_fields/0 () :: [String.t()]
+def PetstoreClient.Models.DossierStep.required_nullable_fields/0 () :: [String.t()]
+def PetstoreClient.Models.DossierStepGate.attribute_map/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.DossierStepGate.json_key_map/0 () :: %{required(String.t()) => atom()}
+def PetstoreClient.Models.DossierStepGate.json_key_order/0 () :: [String.t()]
+def PetstoreClient.Models.DossierStepGate.openapi_types/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.DossierStepGate.required_fields/0 () :: [String.t()]
+def PetstoreClient.Models.DossierStepGate.required_nullable_fields/0 () :: [String.t()]
 def PetstoreClient.Models.DryFood.attribute_map/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.DryFood.json_key_map/0 () :: %{required(String.t()) => atom()}
 def PetstoreClient.Models.DryFood.json_key_order/0 () :: [String.t()]
@@ -3108,6 +3206,20 @@ defmodule PetstoreClient.Models.Department
 defmodule PetstoreClient.Models.DocumentShapes
 defmodule PetstoreClient.Models.DocumentShapes.DirectionEnum
 defmodule PetstoreClient.Models.DocumentShapes.ModeEnum
+defmodule PetstoreClient.Models.DossierClassification
+defmodule PetstoreClient.Models.DossierClassification.TemplateEnum
+defmodule PetstoreClient.Models.DossierFormType
+defmodule PetstoreClient.Models.DossierHighlight
+defmodule PetstoreClient.Models.DossierHighlightSubject
+defmodule PetstoreClient.Models.DossierLetter
+defmodule PetstoreClient.Models.DossierParcel
+defmodule PetstoreClient.Models.DossierRecord
+defmodule PetstoreClient.Models.DossierRemainder
+defmodule PetstoreClient.Models.DossierSigner
+defmodule PetstoreClient.Models.DossierStanding
+defmodule PetstoreClient.Models.DossierStep
+defmodule PetstoreClient.Models.DossierStep.EffectEnum
+defmodule PetstoreClient.Models.DossierStepGate
 defmodule PetstoreClient.Models.DryFood
 defmodule PetstoreClient.Models.EdgeCases
 defmodule PetstoreClient.Models.EdgeCases.PhaseEnum
@@ -3391,6 +3503,9 @@ defstruct PetstoreClient.Models.Allowance [:badges, :by_group, :codes, :confirme
 defstruct PetstoreClient.Models.AllowanceBadge [:code]
 defstruct PetstoreClient.Models.AllowanceTier [:extras, :level, :meta, :name, :note, :serial, :tags]
 defstruct PetstoreClient.Models.Category [:annotation, :id, :name, :type]
+defstruct PetstoreClient.Models.DossierLetter [:sheets, :signer]
+defstruct PetstoreClient.Models.DossierParcel [:grams, :signer]
+defstruct PetstoreClient.Models.DossierSigner [:initials]
 defstruct PetstoreClient.Models.EdgeCases [:_and, :_false, :_not, :_or, :_true, :class, :cutoff, :expires_at, :favorite_color, :free_form_any, :last_error, :n2fa, :null, :outcome, :permissions_note, :phase, :retry_after, :return, :separator, :slug]
 defstruct PetstoreClient.Models.Order [:complete, :id, :pet_id, :quantity, :ship_date, :status, :tracking_id]
 defstruct PetstoreClient.Models.Pet [:category, :homepage_url, :id, :link_template, :location, :microchip_id, :name, :nickname, :owner_email, :photo_urls, :status, :tags, :thumbnail_ref, :weight_kg]

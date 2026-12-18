@@ -14,6 +14,9 @@ package com.example.petstore
 import com.example.petstore.models.Allowance
 import com.example.petstore.models.AllowanceBadge
 import com.example.petstore.models.AllowanceTier
+import com.example.petstore.models.DossierLetter
+import com.example.petstore.models.DossierParcel
+import com.example.petstore.models.DossierSigner
 import com.example.petstore.models.EdgeCases
 import com.example.petstore.models.Order
 import com.example.petstore.models.Pet
@@ -66,6 +69,18 @@ internal object ConstraintValidator {
             AllowanceTier::class to
                 checked(
                     ::validateAllowanceTier,
+                ),
+            DossierLetter::class to
+                checked(
+                    ::validateDossierLetter,
+                ),
+            DossierParcel::class to
+                checked(
+                    ::validateDossierParcel,
+                ),
+            DossierSigner::class to
+                checked(
+                    ::validateDossierSigner,
                 ),
             EdgeCases::class to
                 checked(
@@ -199,6 +214,27 @@ internal object ConstraintValidator {
         minimum(model.level, 0.0, prefix, "level", "must be greater than or equal to 0")
         maxLength(model.name, 3, prefix, "name", "must be at most 3 characters long")
         maximum(model.serial, 1.8014398509481984E16, prefix, "serial", "must be less than or equal to 18014398509481983")
+    }
+
+    private fun validateDossierLetter(
+        model: DossierLetter,
+        prefix: String,
+    ) {
+        validateModel(model.signer, prefix + "signer.")
+    }
+
+    private fun validateDossierParcel(
+        model: DossierParcel,
+        prefix: String,
+    ) {
+        validateModel(model.signer, prefix + "signer.")
+    }
+
+    private fun validateDossierSigner(
+        model: DossierSigner,
+        prefix: String,
+    ) {
+        maxLength(model.initials, 10, prefix, "initials", "must be at most 10 characters long")
     }
 
     private fun validateEdgeCases(
