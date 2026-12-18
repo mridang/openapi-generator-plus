@@ -16,7 +16,7 @@ import type { OpenedBody } from './body-source{{importFileExtension}}';
 import { ObjectSerializer, isTemporalValue } from './object-serializer{{importFileExtension}}';
 import { TransportOptions, type ContentDecoder } from './transport-options{{importFileExtension}}';
 import { systemClock, type Clock } from './clock{{importFileExtension}}';
-import { AllowReservedValue, EncodedPart } from './value-serializer{{importFileExtension}}';
+import { AllowReservedValue, EncodedPart, OrderedParts } from './value-serializer{{importFileExtension}}';
 import { base64Encode, concatBytes, utf8Bytes, utf8Text } from './bytes{{importFileExtension}}';
 
 /**
@@ -1223,7 +1223,9 @@ export abstract class AbstractApiClient implements ApiClient {
       /* The multipart body is a BodySource: its parts are streamed in order, so
        * a file part is read as it is sent, and it is replayed (a retry, a 307 or
        * 308 redirect) exactly when every file part is replayable. */
-      body = this.buildMultipartBody(body as Record<string, unknown>, boundary);
+      body = body instanceof OrderedParts
+        ? this.buildOrderedMultipartBody(body.parts, boundary)
+        : this.buildMultipartBody(body as Record<string, unknown>, boundary);
       wireBody = await openSource(body, mergedHeaders);
     } else if (body instanceof BodySource) {
       wireBody = await openSource(body, mergedHeaders);
@@ -1811,6 +1813,62 @@ export abstract class AbstractApiClient implements ApiClient {
   }
 
   /**
+   * Build a multipart body from an ordered list of unnamed parts (OpenAPI 3.2, D287): each part is sent with the
+   * encoding of its position and carries no name in its Content-Disposition.
+   *
+   * @param parts the parts, in order
+   * @param boundary the multipart boundary string
+   * @returns the multipart body, a {@link BodySource}
+   */
+  private buildOrderedMultipartBody(parts: ReadonlyArray<unknown>, boundary: string): BodySource {
+    const pieces: Array<Uint8Array | BodySource> = [];
+    for (const part of parts) {
+      if (part == null) continue;
+      const encoding = part instanceof EncodedPart ? part : null;
+      const raw: unknown = EncodedPart.unwrap(part);
+      const value: unknown = raw instanceof AllowReservedValue ? raw.value : raw;
+      pieces.push(...this.unnamedPart(value, boundary, encoding));
+    }
+    pieces.push(utf8Bytes(`--${boundary}--\r\n`));
+    return BodySource.composed(pieces);
+  }
+
+  /**
+   * The pieces of one unnamed part: its framing bytes, and for a file part the body source it is read from.
+   */
+  private unnamedPart(
+    value: unknown,
+    boundary: string,
+    encoding: EncodedPart | null
+  ): Array<Uint8Array | BodySource> {
+    if (value instanceof BodySource) {
+      return [
+        utf8Bytes(`--${boundary}\r\nContent-Disposition: form-data\r\n${AbstractApiClient.partHeaders('application/octet-stream', encoding)}\r\n`),
+        value,
+        utf8Bytes('\r\n'),
+      ];
+    }
+    if (value instanceof Uint8Array) {
+      const bytes: Uint8Array = value;
+      return [
+        utf8Bytes(`--${boundary}\r\nContent-Disposition: form-data\r\n${AbstractApiClient.partHeaders('application/octet-stream', encoding)}\r\n`),
+        BodySource.fromFactory(() => bytes.stream(), bytes.size),
+        utf8Bytes('\r\n'),
+      ];
+    }
+    const isScalarObject = value instanceof Date || isTemporalValue(value);
+    if (typeof value === 'object' && value !== null && !isScalarObject) {
+      const json = ObjectSerializer.serialize(value);
+      return [utf8Bytes(
+        `--${boundary}\r\nContent-Disposition: form-data\r\n${AbstractApiClient.partHeaders('application/json', encoding)}\r\n${json}\r\n`
+      )];
+    }
+    return [utf8Bytes(
+      `--${boundary}\r\nContent-Disposition: form-data\r\n${AbstractApiClient.partHeaders(null, encoding)}\r\n${ObjectSerializer.stringify(value)}\r\n`
+    )];
+  }
+
+  /**
    * Whether a request body can be sent again, which a retry, a 401 replay or a
    * redirect needs: no body, text, bytes, a replayable {@link BodySource}, or a
    * multipart form object whose file parts are all replayable.
@@ -1821,6 +1879,13 @@ export abstract class AbstractApiClient implements ApiClient {
   static isReplayableRequestBody(body: unknown): boolean {
     if (body instanceof BodySource) {
       return body.replayable;
+    }
+    if (body instanceof OrderedParts) {
+      return body.parts.every((part) => {
+        const raw: unknown = EncodedPart.unwrap(part);
+        const value = raw instanceof AllowReservedValue ? raw.value : raw;
+        return !(value instanceof BodySource) || value.replayable;
+      });
     }
     if (body == null || typeof body !== 'object' || ArrayBuffer.isView(body) || body instanceof ArrayBuffer || body instanceof Blob) {
       return true;

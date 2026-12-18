@@ -130,6 +130,42 @@ module {{moduleName}}
     # declared Content-Type replaces the one the SDK would choose, and each
     # header is written after it in declaration order. A list value applies
     # the encoding to each item.
+    # The encoding of one position of an ordered multipart body (OpenAPI 3.2, D287).
+    class PartEncoding
+      attr_reader :content_type, :headers
+
+      def initialize(content_type, headers)
+        @content_type = content_type
+        @headers = headers
+      end
+    end
+
+    # The parts of an ordered multipart body, sent in order. Each part is its
+    # plain value or an EncodedPart carrying the encoding of its position.
+    class OrderedParts
+      attr_reader :parts
+
+      def initialize(parts)
+        @parts = parts
+      end
+    end
+
+    # Pair each item with the encoding of its position: the leading positions
+    # take +prefix+ in order, and every later position takes +item+ (no
+    # encoding when it is nil).
+    def self.ordered_parts(items, prefix, item)
+      parts = items.each_with_index.map do |value, index|
+        encoding = index < prefix.length ? prefix[index] : item
+        value.nil? || encoding.nil? ? value : EncodedPart.new(value, encoding.content_type, encoding.headers)
+      end
+      OrderedParts.new(parts)
+    end
+
+    # The encoding of one ordered position; +headers+ are +[name, value]+ pairs.
+    def self.part_encoding(content_type, headers)
+      PartEncoding.new(content_type, headers.to_h)
+    end
+
     class EncodedPart
       attr_reader :value, :content_type, :headers
 

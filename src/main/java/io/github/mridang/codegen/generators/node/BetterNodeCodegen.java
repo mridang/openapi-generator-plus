@@ -2,6 +2,7 @@ package io.github.mridang.codegen.generators.node;
 
 import io.github.mridang.codegen.generators.model.SharedModelGenerator;
 import io.github.mridang.codegen.generators.model.TypeNode;
+import io.github.mridang.codegen.generators.operation.PositionalParts;
 import io.github.mridang.codegen.generators.operation.SuccessResponses;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
@@ -1215,13 +1216,51 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         final String first = "'" + (consumes == null ? "" : consumes.toString()) + "'";
         text.put("contentType", selector ? "requestContentType ?? " + first : first);
         final CodegenParameter body = form ? null : op.bodyParam;
-        text.put("bodyArgument", form ? (selector ? "requestBody" : "formBody") : body == null ? "null" : body.paramName);
+        text.put("bodyArgument", form ? (selector ? "requestBody" : "formBody")
+                : body == null ? "null" : orderedBodyArgument(body));
         final Object members = nodeOpFlag(op, "successResponses");
         for (final Object entry : members instanceof List ? (List<?>) members : List.of()) {
             @SuppressWarnings("unchecked")
             final Map<String, Object> member = (Map<String, Object>) entry;
             writeMemberText(member);
         }
+    }
+
+    /**
+     * The body argument of the request call: the ordered multipart parts (D287) built from the body's positional table,
+     * or the body parameter itself.
+     */
+    static String orderedBodyArgument(CodegenParameter body) {
+        if (!PositionalParts.isOrdered(body)) {
+            return body.paramName;
+        }
+        final List<String> prefix = new ArrayList<>();
+        for (Map<String, Object> described : PositionalParts.prefixOf(body)) {
+            prefix.add(partEncodingExpression(described));
+        }
+        final Map<String, Object> later = PositionalParts.itemOf(body);
+        return "ValueSerializer.orderedParts(" + body.paramName + ", [" + String.join(", ", prefix) + "], "
+                + (later == null ? "null" : partEncodingExpression(later)) + ")";
+    }
+
+    /** The object literal of one described part encoding, with its literals escaped. */
+    private static String partEncodingExpression(Map<String, Object> described) {
+        final Object contentType = described.get("contentType");
+        final String type = contentType == null ? "null" : "'" + escapeNodeLiteral(contentType.toString()) + "'";
+        final List<String> pairs = new ArrayList<>();
+        if (described.get("headers") instanceof List) {
+            for (Object row : (List<?>) described.get("headers")) {
+                final Map<?, ?> header = (Map<?, ?>) row;
+                pairs.add("['" + escapeNodeLiteral(String.valueOf(header.get("name"))) + "', '"
+                        + escapeNodeLiteral(String.valueOf(header.get("value"))) + "']");
+            }
+        }
+        return "{ contentType: " + type + ", headers: [" + String.join(", ", pairs) + "] }";
+    }
+
+    /** Escapes a value for a single-quoted TypeScript string literal. */
+    private static String escapeNodeLiteral(String value) {
+        return value.replace("\\", "\\\\").replace("'", "\\'");
     }
 
     /** The condition and the two decoding expressions of one of several success responses. */

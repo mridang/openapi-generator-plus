@@ -202,6 +202,9 @@
 {{/vendorExtensions.rubyP.optionalPlainForms}}
 {{/formParams}}
 {{/vendorExtensions.rubyOp.formBlocks}}
+{{#vendorExtensions.rubyOp.orderedTable}}
+        request_body = ::{{moduleName}}::ValueSerializer.ordered_parts({{argName}}, [{{#prefix}}{{lead}}{{{expr}}}{{/prefix}}], {{#item}}{{{expr}}}{{/item}}{{^item}}nil{{/item}})
+{{/vendorExtensions.rubyOp.orderedTable}}
 {{#vendorExtensions.rubyOp.unionBodies}}
         # A oneOf union body resolves to a bare Ruby value (e.g. a
         # `format: byte` variant is a plain base64-bearing String), so the

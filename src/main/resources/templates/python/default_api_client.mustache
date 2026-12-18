@@ -478,6 +478,10 @@ def _is_replayable_body(body: Any) -> bool:
 
     if isinstance(body, EncodedPart):
         return _is_replayable_body(body.value)
+    from {{packageName}}.value_serializer import OrderedParts
+
+    if isinstance(body, OrderedParts):
+        return all(_is_replayable_body(part) for part in body.parts)
     return True
 
 
@@ -1216,7 +1220,10 @@ class DefaultApiClient:
             )
 
         encoded_body: Any
-        if isinstance(body, dict):
+        # Imported lazily: value_serializer imports the models, which import this module's package.
+        from {{packageName}}.value_serializer import OrderedParts
+
+        if isinstance(body, (dict, OrderedParts)):
             boundary = str(uuid.uuid4())
             multipart_type = 'multipart/form-data'
             for header_name, header_value in merged_headers.items():
@@ -1226,7 +1233,11 @@ class DefaultApiClient:
                         multipart_type = declared
             _remove_header(merged_headers, 'Content-Type')
             merged_headers['Content-Type'] = f'{multipart_type}; boundary={boundary}'
-            encoded_body = self._build_multipart_body(body, boundary)
+            encoded_body = (
+                self._build_ordered_multipart_body(body.parts, boundary)
+                if isinstance(body, OrderedParts)
+                else self._build_multipart_body(body, boundary)
+            )
         elif isinstance(body, (bytes, bytearray, memoryview)):
             # Every byte-like binary body goes out verbatim; anything else
             # would fall through to the empty-body branch and upload nothing.
@@ -1874,6 +1885,38 @@ class DefaultApiClient:
         if any(isinstance(piece, BodySource) for piece in pieces):
             return BodySource._composed(pieces)
         return b''.join(piece for piece in pieces if isinstance(piece, bytes))
+
+    def _build_ordered_multipart_body(self, parts: List[Any], boundary: str) -> Union[bytes, BodySource]:
+        """Build a multipart/form-data body from an ordered list of unnamed parts (OpenAPI 3.2, D287).
+
+        Each part is sent with the encoding of its position and carries no name in its
+        Content-Disposition. A file part streamed from a source keeps the body a :class:`BodySource`.
+
+        Args:
+            parts: The parts, in order.
+            boundary: The multipart boundary string.
+
+        Returns:
+            Encoded multipart body as bytes, or a body source that reads it as it is sent.
+        """
+        pieces: List[Union[bytes, BodySource]] = []
+        for part in parts:
+            if part is None:
+                continue
+            pieces.extend(self._unnamed_pieces(part, boundary))
+        pieces.append(f'--{boundary}--\r\n'.encode('utf-8'))
+        if any(isinstance(piece, BodySource) for piece in pieces):
+            return BodySource._composed(pieces)
+        return b''.join(piece for piece in pieces if isinstance(piece, bytes))
+
+    @classmethod
+    def _unnamed_pieces(cls, value: Any, boundary: str) -> List[Union[bytes, BodySource]]:
+        """The pieces of one unnamed part: its named pieces with the empty name parameter removed."""
+        pieces = cls._multipart_pieces('', value, boundary)
+        head = pieces[0]
+        if isinstance(head, bytes):
+            pieces[0] = head.replace(b'; name=""', b'', 1)
+        return pieces
 
     @staticmethod
     def _build_disposition(name: str, filename: Optional[str]) -> str:

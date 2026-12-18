@@ -533,4 +533,23 @@ class PhpOperationViewTest {
         assertEquals(List.of(true), view().get("listedPlains"));
         assertEquals(List.of(), view().get("listedStreams"));
     }
+
+    @Test
+    void anOrderedBodyHasItsPhpTableAndNoSingleBodyLine() {
+        final CodegenParameter body = parameter("parts", true);
+        body.vendorExtensions.put(io.github.mridang.codegen.generators.operation.PositionalParts.POSITIONAL, true);
+        body.vendorExtensions.put(io.github.mridang.codegen.generators.operation.PositionalParts.POSITIONAL_PREFIX,
+                List.of(Map.of("contentType", "text/plain", "headers", List.of(Map.of("name", "X-A", "value", "b")))));
+        op.bodyParam = body;
+
+        final Map<?, ?> v = view();
+
+        assertEquals(List.of(), v.get("bodies"));
+        final List<?> table = (List<?>) Objects.requireNonNull(v.get("orderedTable"));
+        final Map<?, ?> row = (Map<?, ?>) table.get(0);
+        assertEquals("parts", row.get("argName"));
+        assertEquals(List.of(Map.of("lead", "", "expr",
+                "['contentType' => 'text/plain', 'headers' => ['X-A' => 'b']]")), row.get("prefix"));
+    }
 }
+

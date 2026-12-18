@@ -181,6 +181,48 @@ public final class PythonOperationView {
         return OptionalBlock.of(operation.bodyParam == null ? null : operation.bodyParam.paramName);
     }
 
+    /**
+     * The ordered multipart body (D287) for the prelude: its argument name, the Python expression of each leading
+     * position's encoding (with the separator before it) and of the later positions'. Empty when none.
+     */
+    public List<Map<String, Object>> orderedTable() {
+        if (!io.github.mridang.codegen.generators.operation.PositionalParts.isOrdered(operation.bodyParam)) {
+            return List.of();
+        }
+        final List<Map<String, Object>> prefix = new ArrayList<>();
+        for (Map<String, Object> described : io.github.mridang.codegen.generators.operation.PositionalParts
+                .prefixOf(operation.bodyParam)) {
+            prefix.add(Map.of("lead", prefix.isEmpty() ? "" : ", ", "expr", partEncodingExpression(described)));
+        }
+        final List<Map<String, Object>> item = new ArrayList<>();
+        final Map<String, Object> later = io.github.mridang.codegen.generators.operation.PositionalParts
+                .itemOf(operation.bodyParam);
+        if (later != null) {
+            item.add(Map.of("expr", partEncodingExpression(later)));
+        }
+        return List.of(Map.of("argName", operation.bodyParam.paramName, "prefix", prefix, "item", item));
+    }
+
+    /** The ValueSerializer.part_encoding call of one described part encoding, with its literals escaped. */
+    private static String partEncodingExpression(Map<String, Object> described) {
+        final Object contentType = described.get("contentType");
+        final String type = contentType == null ? "None" : "'" + escapePythonLiteral(contentType.toString()) + "'";
+        final List<String> pairs = new ArrayList<>();
+        if (described.get("headers") instanceof List) {
+            for (Object row : (List<?>) described.get("headers")) {
+                final Map<?, ?> header = (Map<?, ?>) row;
+                pairs.add("('" + escapePythonLiteral(String.valueOf(header.get("name"))) + "', '"
+                        + escapePythonLiteral(String.valueOf(header.get("value"))) + "')");
+            }
+        }
+        return "ValueSerializer.part_encoding(" + type + ", [" + String.join(", ", pairs) + "])";
+    }
+
+    /** Escapes a value for a single-quoted Python string literal. */
+    private static String escapePythonLiteral(String value) {
+        return value.replace("\\", "\\\\").replace("'", "\\'");
+    }
+
     public List<Boolean> noBody() {
         return OptionalBlock.when(operation.bodyParam == null);
     }

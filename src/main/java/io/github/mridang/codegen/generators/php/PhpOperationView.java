@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators.php;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
+import io.github.mridang.codegen.generators.operation.PositionalParts;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -318,7 +319,9 @@ public final class PhpOperationView {
         out.put("cookies", OptionalBlock.when(op.getHasCookieParams()));
         final boolean form = op.getHasFormParams();
         out.put("forms", OptionalBlock.when(form));
-        out.put("bodies", OptionalBlock.of(!form && op.bodyParam != null ? op.bodyParam.paramName : null));
+        final boolean ordered = !form && PositionalParts.isOrdered(op.bodyParam);
+        out.put("bodies", OptionalBlock.of(!form && op.bodyParam != null && !ordered ? op.bodyParam.paramName : null));
+        out.put("orderedTable", orderedTable(ordered ? op.bodyParam : null));
         out.put("bodiless", OptionalBlock.when(!form && op.bodyParam == null));
 
         final boolean selects = flag("hasMultipleConsumes");
@@ -464,5 +467,45 @@ public final class PhpOperationView {
 
     private static DecidedParameter decided(CodegenParameter p) {
         return Objects.requireNonNull((DecidedParameter) p.vendorExtensions.get("decided"));
+    }
+
+    /**
+     * The ordered multipart body (D287) for the prelude: its argument name, the PHP expression of each leading
+     * position's encoding (with the separator before it) and of the later positions'. Empty when none.
+     */
+    private static List<Map<String, Object>> orderedTable(@Nullable final CodegenParameter body) {
+        if (body == null) {
+            return List.of();
+        }
+        final List<Map<String, Object>> prefix = new ArrayList<>();
+        for (Map<String, Object> described : PositionalParts.prefixOf(body)) {
+            prefix.add(Map.of("lead", prefix.isEmpty() ? "" : ", ", "expr", partEncodingExpression(described)));
+        }
+        final List<Map<String, Object>> item = new ArrayList<>();
+        final Map<String, Object> later = PositionalParts.itemOf(body);
+        if (later != null) {
+            item.add(Map.of("expr", partEncodingExpression(later)));
+        }
+        return List.of(Map.of("argName", body.paramName, "prefix", prefix, "item", item));
+    }
+
+    /** The PHP array of one described part encoding, with its literals escaped. */
+    private static String partEncodingExpression(Map<String, Object> described) {
+        final Object contentType = described.get("contentType");
+        final String type = contentType == null ? "null" : "'" + escapePhpLiteral(contentType.toString()) + "'";
+        final List<String> pairs = new ArrayList<>();
+        if (described.get("headers") instanceof List) {
+            for (Object row : (List<?>) described.get("headers")) {
+                final Map<?, ?> header = (Map<?, ?>) row;
+                pairs.add("'" + escapePhpLiteral(String.valueOf(header.get("name"))) + "' => '"
+                        + escapePhpLiteral(String.valueOf(header.get("value"))) + "'");
+            }
+        }
+        return "['contentType' => " + type + ", 'headers' => [" + String.join(", ", pairs) + "]]";
+    }
+
+    /** Escapes a value for a single-quoted PHP string literal. */
+    private static String escapePhpLiteral(String value) {
+        return value.replace("\\", "\\\\").replace("'", "\\'");
     }
 }

@@ -1663,4 +1663,25 @@ class BetterNodeCodegenTest {
         org.junit.jupiter.api.Assertions.assertTrue(text.contains("SubmitTicketReplyChannelsEnum.Audio"), text);
         org.junit.jupiter.api.Assertions.assertFalse(text.contains("Reply_channelsEnum"), text);
     }
+
+    @Test
+    void anOrderedBodyIsBuiltFromItsPositionalTable() {
+        final CodegenParameter body = new CodegenParameter();
+        body.paramName = "parts";
+        body.vendorExtensions.put(io.github.mridang.codegen.generators.operation.PositionalParts.POSITIONAL, true);
+        body.vendorExtensions.put(io.github.mridang.codegen.generators.operation.PositionalParts.POSITIONAL_ITEM,
+                Map.of("contentType", "image/png", "headers", List.of(Map.of("name", "X-A", "value", "b"))));
+
+        assertEquals("ValueSerializer.orderedParts(parts, [], { contentType: 'image/png', headers: [['X-A', 'b']] })",
+                BetterNodeCodegen.orderedBodyArgument(body));
+    }
+
+    @Test
+    void aPlainBodyIsPassedByItsName() {
+        final CodegenParameter body = new CodegenParameter();
+        body.paramName = "pet";
+
+        assertEquals("pet", BetterNodeCodegen.orderedBodyArgument(body));
+    }
 }
+

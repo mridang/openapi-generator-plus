@@ -151,6 +151,10 @@
 {{#vendorExtensions.py.plainBody}}
         body = {{#vendorExtensions.py.bodyNames}}{{.}}{{/vendorExtensions.py.bodyNames}}{{#vendorExtensions.py.noBody}}None{{/vendorExtensions.py.noBody}}
 {{/vendorExtensions.py.plainBody}}
+{{#vendorExtensions.py.orderedTable}}
+        {{argName}}_ordered = ValueSerializer.ordered_parts({{argName}}, [{{#prefix}}{{lead}}{{{expr}}}{{/prefix}}], {{#item}}{{{expr}}}{{/item}}{{^item}}None{{/item}})
+        body = {{argName}}_ordered
+{{/vendorExtensions.py.orderedTable}}
 {{#vendorExtensions.py.contentTypeChoice}}
         # This operation declares more than one request content type. The
         # optional request_content_type selector overrides the Content-Type

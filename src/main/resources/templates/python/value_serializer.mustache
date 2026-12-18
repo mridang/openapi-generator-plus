@@ -33,6 +33,23 @@ class AllowReservedValue:
         self.value = value
 
 
+class PartEncoding:
+    """The encoding of one position of an ordered multipart body: its ``Content-Type`` (or ``None``)
+    and its fixed part headers, in declaration order."""
+
+    def __init__(self, content_type: Optional[str], headers: Dict[str, str]) -> None:
+        self.content_type = content_type
+        self.headers = headers
+
+
+class OrderedParts:
+    """The parts of an ordered multipart body, sent in order. Each part is its plain value or an
+    :class:`EncodedPart` carrying the encoding of its position."""
+
+    def __init__(self, parts: List[Any]) -> None:
+        self.parts = parts
+
+
 class EncodedPart:
     """Wraps a multipart part value with the ``Content-Type`` and part headers
     its Encoding Object declares. Produced by
@@ -224,6 +241,45 @@ class ValueSerializer:
         if value is None:
             return None
         return EncodedPart(value, content_type, headers)
+
+    @staticmethod
+    def part_encoding(content_type: Optional[str], headers: List[Tuple[str, str]]) -> 'PartEncoding':
+        """The encoding of one position of an ordered multipart body (OpenAPI 3.2, D287).
+
+        Args:
+            content_type: The declared part ``Content-Type``, or ``None``.
+            headers: The declared part headers as ``(name, value)`` pairs, in declaration order.
+
+        Returns:
+            The position's encoding.
+        """
+        return PartEncoding(content_type, dict(headers))
+
+    @staticmethod
+    def ordered_parts(
+        items: List[Any],
+        prefix: List['PartEncoding'],
+        item: Optional['PartEncoding'],
+    ) -> 'OrderedParts':
+        """Pair each item with the encoding of its position: the leading positions take ``prefix``
+        in order, and every later position takes ``item`` (no encoding when it is ``None``).
+
+        Args:
+            items: The items, in order.
+            prefix: The encodings of the leading positions.
+            item: The encoding of the later positions, or ``None``.
+
+        Returns:
+            The ordered parts.
+        """
+        parts: List[Any] = []
+        for index, value in enumerate(items):
+            encoding = prefix[index] if index < len(prefix) else item
+            if value is None or encoding is None:
+                parts.append(value)
+            else:
+                parts.append(EncodedPart(value, encoding.content_type, encoding.headers))
+        return OrderedParts(parts)
 
     @staticmethod
     def query_entries(

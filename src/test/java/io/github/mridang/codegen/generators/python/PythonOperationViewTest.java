@@ -235,4 +235,22 @@ class PythonOperationViewTest {
         assertEquals(YES, view().itemsFromBody());
         assertEquals(NO, view().valuePaged());
     }
+
+    @Test
+    void anOrderedBodyHasItsPythonTable() {
+        final CodegenParameter body = new CodegenParameter();
+        body.paramName = "parts";
+        body.vendorExtensions.put(io.github.mridang.codegen.generators.operation.PositionalParts.POSITIONAL, true);
+        body.vendorExtensions.put(io.github.mridang.codegen.generators.operation.PositionalParts.POSITIONAL_PREFIX,
+                List.of(Map.of("contentType", "text/plain", "headers", List.of(Map.of("name", "X-A", "value", "b")))));
+        op.bodyParam = body;
+
+        final Map<String, Object> row = view().orderedTable().get(0);
+
+        assertEquals("parts", row.get("argName"));
+        final List<?> prefix = (List<?>) java.util.Objects.requireNonNull(row.get("prefix"));
+        assertEquals("ValueSerializer.part_encoding('text/plain', [('X-A', 'b')])",
+                ((Map<?, ?>) prefix.get(0)).get("expr"));
+    }
 }
+

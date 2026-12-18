@@ -8,6 +8,7 @@ import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.operation.DecidedCall;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
+import io.github.mridang.codegen.generators.operation.PositionalParts;
 import io.swagger.v3.oas.models.ExternalDocumentation;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -222,11 +223,54 @@ final class RubyOperationValues {
         return row;
     }
 
+    /**
+     * The ordered multipart body (D287) for the prelude: its argument name, the Ruby expression of each leading
+     * position's encoding (with the separator before it) and of the later positions'. Empty when none.
+     */
+    private static List<Map<String, Object>> orderedTable(@Nullable final CodegenParameter body) {
+        if (body == null) {
+            return List.of();
+        }
+        final List<Map<String, Object>> prefix = new ArrayList<>();
+        for (Map<String, Object> described : io.github.mridang.codegen.generators.operation.PositionalParts
+                .prefixOf(body)) {
+            prefix.add(Map.of("lead", prefix.isEmpty() ? "" : ", ", "expr", partEncodingExpression(described)));
+        }
+        final List<Map<String, Object>> item = new ArrayList<>();
+        final Map<String, Object> later = PositionalParts.itemOf(body);
+        if (later != null) {
+            item.add(Map.of("expr", partEncodingExpression(later)));
+        }
+        return List.of(Map.of("argName", body.paramName, "prefix", prefix, "item", item));
+    }
+
+    /** The ValueSerializer.part_encoding call of one described part encoding, with its literals escaped. */
+    private static String partEncodingExpression(Map<String, Object> described) {
+        final Object contentType = described.get("contentType");
+        final String type = contentType == null ? "nil" : "'" + escapeRubyLiteral(contentType.toString()) + "'";
+        final List<String> pairs = new ArrayList<>();
+        if (described.get("headers") instanceof List) {
+            for (Object row : (List<?>) described.get("headers")) {
+                final Map<?, ?> header = (Map<?, ?>) row;
+                pairs.add("['" + escapeRubyLiteral(String.valueOf(header.get("name"))) + "', '"
+                        + escapeRubyLiteral(String.valueOf(header.get("value"))) + "']");
+            }
+        }
+        return "ValueSerializer.part_encoding(" + type + ", [" + String.join(", ", pairs) + "])";
+    }
+
+    /** Escapes a value for a single-quoted Ruby string literal. */
+    private static String escapeRubyLiteral(String value) {
+        return value.replace("\\", "\\\\").replace("'", "\\'");
+    }
+
     private void putRequest(final Map<String, Object> view, final CodegenOperation op, final DecidedCall call,
             final Map<?, ?> decorators) {
         view.put("cookieBlocks", when(!op.cookieParams.isEmpty()));
         view.put("formBlocks", when(!op.formParams.isEmpty()));
-        view.put("unionBodies", OptionalBlock.of(op.formParams.isEmpty() ? op.bodyParam : null));
+        final boolean ordered = op.formParams.isEmpty() && PositionalParts.isOrdered(op.bodyParam);
+        view.put("unionBodies", OptionalBlock.of(op.formParams.isEmpty() && !ordered ? op.bodyParam : null));
+        view.put("orderedTable", orderedTable(ordered ? op.bodyParam : null));
         view.put("noBodies", when(op.formParams.isEmpty() && op.bodyParam == null));
         view.put("rawBodies", when(op.formParams.isEmpty() && op.bodyParam != null && op.bodyParam.isBinary));
         view.put("rangeBlocks", when(call.callMediaRanges()));

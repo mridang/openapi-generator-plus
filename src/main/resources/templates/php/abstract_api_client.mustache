@@ -230,7 +230,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         bool $noRedirect = false,
         bool $noDefaultHeaders = false,
     ): ApiHttpResponse {
-        if (is_array($body)) {
+        if (is_array($body) || $body instanceof OrderedParts) {
             [$boundary, $body] = $this->multipartSource($body);
             $headers = self::multipartHeaders($headers, $boundary);
         }
@@ -760,7 +760,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         ?int $maxRetries = null,
         ?int $idleTimeoutMs = null,
     ): ByteStream {
-        if (is_array($body)) {
+        if (is_array($body) || $body instanceof OrderedParts) {
             [$boundary, $body] = $this->multipartSource($body);
             $attemptHeaders = $headers;
             $headers = static fn (): array => self::multipartHeaders($attemptHeaders(), $boundary);
@@ -1875,19 +1875,27 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
      *
      * @throws \InvalidArgumentException if a name or filename holds CR, LF or NUL, or a file cannot be read
      */
-    protected function multipartSource(array $body): array
+    protected function multipartSource(array|OrderedParts $body): array
     {
         $boundary = '----OpenAPIPhp' . bin2hex(random_bytes(16));
         $crlf = "\r\n";
         /** @var list<string|BodySource> $pieces */
         $pieces = [];
         $text = '';
-        foreach ($body as $name => $value) {
+        /* An ordered body (D287) has unnamed parts: each item is one part with a null name. */
+        $ordered = $body instanceof OrderedParts;
+        $fields = $body instanceof OrderedParts ? $body->parts : $body;
+        $entries = $ordered
+            ? array_map(static fn (mixed $part): array => [null, $part], $fields)
+            : array_map(static fn (mixed $value, int|string $name): array => [$name, $value], $fields, array_keys($fields));
+        foreach ($entries as [$name, $value]) {
             /* W-new-2: reject field-NAME CR/LF/NUL up-front to prevent
              * Content-Disposition header injection. */
-            self::validateMultipartFieldName((string) $name);
-            $quotedName = self::escapeMultipartFieldName((string) $name);
-            $values = is_array($value) ? $value : [$value];
+            if ($name !== null) {
+                self::validateMultipartFieldName((string) $name);
+            }
+            $quotedName = $name === null ? '' : self::escapeMultipartFieldName((string) $name);
+            $values = $ordered || !is_array($value) ? [$value] : $value;
             foreach ($values as $v) {
                 /* A part whose Encoding Object declares a Content-Type or part headers. */
                 $encoding = null;
@@ -1895,7 +1903,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                     $encoding = $v;
                     $v = $v->value;
                 }
-                $disposition = 'form-data; name="' . $quotedName . '"';
+                $disposition = $name === null ? 'form-data' : 'form-data; name="' . $quotedName . '"';
                 $partType = null;
                 $file = null;
                 $content = '';
@@ -1911,7 +1919,9 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                     $filename = (string) $name;
                     self::validateMultipartFilename($filename);
                     $partType = $this->guessMimeType(null, $filename);
-                    $disposition .= '; ' . self::buildFilenameDirective($filename);
+                    if ($name !== null) {
+                        $disposition .= '; ' . self::buildFilenameDirective($filename);
+                    }
                 } elseif ($v instanceof \SplFileObject) {
                     $path = $v->getRealPath();
                     $filename = $v->getFilename();
@@ -1932,7 +1942,9 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                     $filename = (string) $name;
                     self::validateMultipartFilename($filename);
                     $partType = $this->guessMimeType(null, $filename);
-                    $disposition .= '; ' . self::buildFilenameDirective($filename);
+                    if ($name !== null) {
+                        $disposition .= '; ' . self::buildFilenameDirective($filename);
+                    }
                 } elseif (is_object($v)) {
                     $partType = 'application/json';
                     $content = ObjectSerializer::serialize($v);

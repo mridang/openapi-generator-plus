@@ -775,6 +775,8 @@
     def build_connection: () -> untyped
     def proxy_settings: (String?) -> (String | Hash[Symbol, untyped])?
     def build_multipart_body: (Hash[String, untyped], String) -> (String | BodySource)
+    def build_ordered_multipart_body: (Array[untyped], String) -> String | BodySource
+    def ordered_part_pieces: (untyped, String, ValueSerializer::EncodedPart?) -> Array[String | BodySource]
     def multipart_pieces: (untyped, untyped, String, ?ValueSerializer::EncodedPart?) -> Array[String | BodySource]
     def multipart_part: (String, untyped, String, ?ValueSerializer::EncodedPart?) -> String
     def encoded_part_headers: (ValueSerializer::EncodedPart?) -> String
@@ -812,6 +814,20 @@
       attr_reader value: untyped
       def initialize: (untyped) -> void
     end
+
+    class PartEncoding
+      attr_reader content_type: String?
+      attr_reader headers: Hash[String, String]
+      def initialize: (String?, Hash[String, String]) -> void
+    end
+
+    class OrderedParts
+      attr_reader parts: Array[untyped]
+      def initialize: (Array[untyped]) -> void
+    end
+
+    def self.ordered_parts: (Array[untyped], Array[PartEncoding], PartEncoding?) -> OrderedParts
+    def self.part_encoding: (String?, Array[[String, String]]) -> PartEncoding
 
     class EncodedPart
       attr_reader value: untyped
