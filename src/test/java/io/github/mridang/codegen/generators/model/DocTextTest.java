@@ -56,6 +56,11 @@ class DocTextTest {
     }
 
     @Test
+    void anInlineTagInProseIsEscapedForTypeDoc() {
+        assertEquals("see \\{\\@code x}", of(NodeModelDescriptor.DESCRIPTOR).comment("see {@code x}"));
+    }
+
+    @Test
     void aCommentTerminatorIsEscapedInTheSpellingOfEachLanguage() {
         assertAll(
                 () -> assertEquals("a *{@literal /} b", of(JavaModelDescriptor.DESCRIPTOR).comment("a */ b")),

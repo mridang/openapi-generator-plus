@@ -67,11 +67,11 @@ public final class DocText {
                 return line.replace("*/", "*_/").replace("`", "");
             }
         },
-        /** TSDoc: no comment terminator. */
+        /** TSDoc: no comment terminator, and an inline tag the prose writes ({@code x}) is escaped so TypeDoc keeps it as text. */
         TSDOC {
             @Override
             public String apply(String line) {
-                return line.replace("*/", "*\\/");
+                return line.replace("*/", "*\\/").replace("{@", "\\{\\@");
             }
         },
         /** dartdoc: a square bracket is a reference to a declaration unless it opens a Markdown link. */

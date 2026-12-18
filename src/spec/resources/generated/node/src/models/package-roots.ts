@@ -10,7 +10,7 @@
 import { Expose } from "class-transformer";
 
 /**
- * Read the name through {@link java} and {@code system}, as the prose says.
+ * Read the name through \{\@link java} and \{\@code system}, as the prose says.
  */
 export class PackageRoots {
   /**
