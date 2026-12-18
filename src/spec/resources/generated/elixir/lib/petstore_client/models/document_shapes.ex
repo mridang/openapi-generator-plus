@@ -29,7 +29,7 @@ defmodule PetstoreClient.Models.DocumentShapes do
     @doc "All allowed values as atoms."
     @spec all_values() :: [t(), ...]
     def all_values do
-      [on(), off()]
+      [__MODULE__.on(), __MODULE__.off()]
     end
 
     @doc "Map an atom to its wire value."
@@ -69,7 +69,7 @@ defmodule PetstoreClient.Models.DocumentShapes do
     @doc "All allowed values as atoms."
     @spec all_values() :: [t(), ...]
     def all_values do
-      [asc(), desc(), asc2(), desc2()]
+      [__MODULE__.asc(), __MODULE__.desc(), __MODULE__.asc2(), __MODULE__.desc2()]
     end
 
     @doc "Map an atom to its wire value."

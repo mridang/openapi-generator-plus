@@ -23,7 +23,7 @@ public record Car : Vehicle
     /// <c>PublishTrimmed</c>/Blazor WASM, unlike a parameterized
     /// <c>[JsonConstructor]</c>.
     /// </summary>
-    [System.Text.Json.Serialization.JsonConstructor]
+    [global::System.Text.Json.Serialization.JsonConstructor]
     public Car()
     {
         this.VehicleType = "car";
@@ -36,7 +36,7 @@ public record Car : Vehicle
     /// sites keep compiling. Its parameter names are never read by the
     /// serializer, so they are safe to trim.
     /// </summary>
-    [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
+    [global::System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
     public Car(string plate, int doorCount)
     {
         this.Plate = plate;

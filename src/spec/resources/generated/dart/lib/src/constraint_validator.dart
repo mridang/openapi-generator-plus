@@ -15,6 +15,7 @@ import 'models/dossier_letter.dart';
 import 'models/dossier_parcel.dart';
 import 'models/dossier_signer.dart';
 import 'models/edge_cases.dart';
+import 'models/memo.dart';
 import 'models/order.dart';
 import 'models/pet.dart';
 import 'models/pet_after_page.dart';
@@ -29,6 +30,7 @@ import 'models/pet_store_catalog_entry_batch_of_revision_history_entries.dart';
 import 'models/pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields.dart';
 import 'models/pet_with_owner.dart';
 import 'models/price_bounds.dart';
+import 'models/quota.dart';
 import 'models/wire_name_shapes.dart';
 
 /// Checks a request body against the validation keywords of its schema
@@ -80,6 +82,10 @@ void _validateValue(Object? value, String prefix) {
   }
   if (value.runtimeType == EdgeCases) {
     _checkEdgeCases(value as EdgeCases, prefix);
+    return;
+  }
+  if (value.runtimeType == Memo) {
+    _checkMemo(value as Memo, prefix);
     return;
   }
   if (value.runtimeType == Order) {
@@ -144,6 +150,10 @@ void _validateValue(Object? value, String prefix) {
   }
   if (value.runtimeType == PriceBounds) {
     _checkPriceBounds(value as PriceBounds, prefix);
+    return;
+  }
+  if (value.runtimeType == Quota) {
+    _checkQuota(value as Quota, prefix);
     return;
   }
   if (value.runtimeType == WireNameShapes) {
@@ -303,6 +313,14 @@ void _checkEdgeCases(EdgeCases value, String prefix) {
     if (_mismatch(_edgeCasesSlugPattern, field)) {
       _fail(path, 'must match the pattern ^\\d+/[a-z]+\$');
     }
+  }
+}
+
+/// Checks the properties of a [Memo] in declaration order.
+void _checkMemo(Memo value, String prefix) {
+  if (value.quota case final field?) {
+    final path = _at(prefix, 'quota');
+    _validateValue(field, '$path.');
   }
 }
 
@@ -470,6 +488,22 @@ void _checkPriceBounds(PriceBounds value, String prefix) {
     final path = _at(prefix, 'amount');
     if (field <= Decimal.parse('0')) {
       _fail(path, 'must be greater than 0');
+    }
+  }
+}
+
+/// Checks the properties of a [Quota] in declaration order.
+void _checkQuota(Quota value, String prefix) {
+  if (value.rate case final field?) {
+    final path = _at(prefix, 'rate');
+    if (!_multipleOf(field, 0.01)) {
+      _fail(path, 'must be a multiple of 0.01');
+    }
+  }
+  if (value.history case final field?) {
+    final path = _at(prefix, 'history');
+    for (final (i, item) in field.indexed) {
+      _validateValue(item, '$path[$i].');
     }
   }
 }

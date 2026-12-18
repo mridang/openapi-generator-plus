@@ -23,7 +23,7 @@ public record StampedRecord
     /// <c>PublishTrimmed</c>/Blazor WASM, unlike a parameterized
     /// <c>[JsonConstructor]</c>.
     /// </summary>
-    [System.Text.Json.Serialization.JsonConstructor]
+    [global::System.Text.Json.Serialization.JsonConstructor]
     public StampedRecord() { }
 
     /// <summary>
@@ -33,7 +33,7 @@ public record StampedRecord
     /// sites keep compiling. Its parameter names are never read by the
     /// serializer, so they are safe to trim.
     /// </summary>
-    [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
+    [global::System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
     public StampedRecord(ObjectEnum _object)
     {
         this.Object = _object;
@@ -53,36 +53,36 @@ public record StampedRecord
     private sealed class ObjectEnumConverter : JsonConverter<ObjectEnum>
     {
         public override ObjectEnum Read(
-            ref System.Text.Json.Utf8JsonReader reader,
+            ref global::System.Text.Json.Utf8JsonReader reader,
             Type typeToConvert,
-            System.Text.Json.JsonSerializerOptions options
+            global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            string? value = System.Text.Json.JsonSerializer.Deserialize<string>(
+            string? value = global::System.Text.Json.JsonSerializer.Deserialize<string>(
                 ref reader,
                 options
             );
             return value switch
             {
                 "stamp" => ObjectEnum.Stamp,
-                _ => throw new System.Text.Json.JsonException(
+                _ => throw new global::System.Text.Json.JsonException(
                     $"Unknown value '{value}' for enum ObjectEnum."
                 ),
             };
         }
 
         public override void Write(
-            System.Text.Json.Utf8JsonWriter writer,
+            global::System.Text.Json.Utf8JsonWriter writer,
             ObjectEnum value,
-            System.Text.Json.JsonSerializerOptions options
+            global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            System.Text.Json.JsonSerializer.Serialize(
+            global::System.Text.Json.JsonSerializer.Serialize(
                 writer,
                 value switch
                 {
                     ObjectEnum.Stamp => "stamp",
-                    _ => throw new System.Text.Json.JsonException(
+                    _ => throw new global::System.Text.Json.JsonException(
                         $"Unknown value '{value}' for enum ObjectEnum."
                     ),
                 },

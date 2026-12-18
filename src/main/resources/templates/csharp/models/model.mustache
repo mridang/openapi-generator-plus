@@ -41,7 +41,7 @@ internal sealed class {{classname}}Converter : JsonConverter<{{classname}}>
 {
     public override {{classname}} Read(ref Utf8JsonReader reader, {{builtin.Type}} typeToConvert, JsonSerializerOptions options)
     {
-        {{{rawType}}}? value = System.Text.Json.JsonSerializer.Deserialize<{{{rawType}}}>(ref reader, options);
+        {{{rawType}}}? value = global::System.Text.Json.JsonSerializer.Deserialize<{{{rawType}}}>(ref reader, options);
         return value switch
         {
             {{#members}}
@@ -53,7 +53,7 @@ internal sealed class {{classname}}Converter : JsonConverter<{{classname}}>
 
     public override void Write(Utf8JsonWriter writer, {{classname}} value, JsonSerializerOptions options)
     {
-        System.Text.Json.JsonSerializer.Serialize(writer, value switch
+        global::System.Text.Json.JsonSerializer.Serialize(writer, value switch
         {
             {{#members}}
             {{classname}}.{{name}} => {{{literal}}},
@@ -430,7 +430,7 @@ public {{#vendorExtensions.cs.bases}}abstract {{/vendorExtensions.cs.bases}}reco
     /// <c>PublishTrimmed</c>/Blazor WASM, unlike a parameterized
     /// <c>[JsonConstructor]</c>.
     /// </summary>
-    [System.Text.Json.Serialization.JsonConstructor]
+    [global::System.Text.Json.Serialization.JsonConstructor]
     {{#vendorExtensions.cs.bases}}protected {{/vendorExtensions.cs.bases}}{{#vendorExtensions.cs.unbased}}public {{/vendorExtensions.cs.unbased}}{{classname}}()
     {
 {{#vendorExtensions.cs.inheritedDefaults}}{{! keeps the line break }}
@@ -445,7 +445,7 @@ public {{#vendorExtensions.cs.bases}}abstract {{/vendorExtensions.cs.bases}}reco
     /// sites keep compiling. Its parameter names are never read by the
     /// serializer, so they are safe to trim.
     /// </summary>
-    [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
+    [global::System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
     {{#vendorExtensions.cs.bases}}protected {{/vendorExtensions.cs.bases}}{{#vendorExtensions.cs.unbased}}public {{/vendorExtensions.cs.unbased}}{{classname}}({{#vendorExtensions.cs.requiredParameters}}{{{separator}}}{{{type}}} {{{name}}}{{/vendorExtensions.cs.requiredParameters}})
     {
         {{#vendorExtensions.decided.notedRequired}}
@@ -488,7 +488,7 @@ public {{#vendorExtensions.cs.bases}}abstract {{/vendorExtensions.cs.bases}}reco
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
-    /// <see cref="System.Text.Json.JsonException"/>. Nothing is checked when a
+    /// <see cref="global::System.Text.Json.JsonException"/>. Nothing is checked when a
     /// model is constructed in code: the check belongs to decoding only.
     /// </summary>
     public virtual void OnDeserialized()
@@ -502,7 +502,7 @@ public {{#vendorExtensions.cs.bases}}abstract {{/vendorExtensions.cs.bases}}reco
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
-    /// <see cref="System.Text.Json.JsonException"/>. Nothing is checked when a
+    /// <see cref="global::System.Text.Json.JsonException"/>. Nothing is checked when a
     /// model is constructed in code: the check belongs to decoding only.
     /// </summary>
     public override void OnDeserialized()
@@ -515,7 +515,7 @@ public {{#vendorExtensions.cs.bases}}abstract {{/vendorExtensions.cs.bases}}reco
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
-    /// <see cref="System.Text.Json.JsonException"/>. Nothing is checked when a
+    /// <see cref="global::System.Text.Json.JsonException"/>. Nothing is checked when a
     /// model is constructed in code: the check belongs to decoding only.
     /// </summary>
     void global::System.Text.Json.Serialization.IJsonOnDeserialized.OnDeserialized()
@@ -625,7 +625,7 @@ public {{#vendorExtensions.cs.bases}}abstract {{/vendorExtensions.cs.bases}}reco
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
-    /// <see cref="System.Text.Json.JsonException"/>. Nothing is checked when a
+    /// <see cref="global::System.Text.Json.JsonException"/>. Nothing is checked when a
     /// model is constructed in code: the check belongs to decoding only.
     /// </summary>
     public virtual void OnDeserialized()

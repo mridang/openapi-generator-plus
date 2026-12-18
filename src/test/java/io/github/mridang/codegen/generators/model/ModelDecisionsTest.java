@@ -257,6 +257,14 @@ class ModelDecisionsTest {
     }
 
     @Test
+    void anInlineEnumOfAFieldWithPunctuationInItsNameIsCasedAtThePunctuation() {
+        Map<String, Schema<?>> c = new LinkedHashMap<>();
+        c.put("Pet", object(props("ui:control", enumOf("input"))));
+        ModelDescriptor nesting = javaBuilder().nestsInlineEnums(true).inlineEnumName("{0}Enum").build();
+        assertEquals("UiControlEnum", ModelDecisions.decide(resolved(c), nesting).typeName(ModelId.of("Pet#ui:control")));
+    }
+
+    @Test
     void anInlineEnumIsNamedForItsOwnerItsFieldAndTheSuffixWhereTheLanguageSuffixesThem() {
         Map<String, Schema<?>> c = new LinkedHashMap<>();
         c.put("Pet", object(props("status", enumOf("on", "off"), "modes", array(enumOf("a", "b")))));

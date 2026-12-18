@@ -18,6 +18,7 @@ import com.example.petstore.models.DossierLetter
 import com.example.petstore.models.DossierParcel
 import com.example.petstore.models.DossierSigner
 import com.example.petstore.models.EdgeCases
+import com.example.petstore.models.Memo
 import com.example.petstore.models.Order
 import com.example.petstore.models.Pet
 import com.example.petstore.models.PetAfterPage
@@ -32,6 +33,7 @@ import com.example.petstore.models.PetStoreCatalogEntryBatchOfRevisionHistoryEnt
 import com.example.petstore.models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
 import com.example.petstore.models.PetWithOwner
 import com.example.petstore.models.PriceBounds
+import com.example.petstore.models.Quota
 import com.example.petstore.models.WireNameShapes
 
 /**
@@ -85,6 +87,10 @@ internal object ConstraintValidator {
             EdgeCases::class to
                 checked(
                     ::validateEdgeCases,
+                ),
+            Memo::class to
+                checked(
+                    ::validateMemo,
                 ),
             Order::class to
                 checked(
@@ -141,6 +147,10 @@ internal object ConstraintValidator {
             PriceBounds::class to
                 checked(
                     ::validatePriceBounds,
+                ),
+            Quota::class to
+                checked(
+                    ::validateQuota,
                 ),
             WireNameShapes::class to
                 checked(
@@ -242,6 +252,13 @@ internal object ConstraintValidator {
         prefix: String,
     ) {
         pattern(model.slug, "^\\d+/[a-z]+\$", prefix, "slug", "must match the pattern ^\\d+/[a-z]+\$")
+    }
+
+    private fun validateMemo(
+        model: Memo,
+        prefix: String,
+    ) {
+        validateModel(model.quota, prefix + "quota.")
     }
 
     private fun validateOrder(
@@ -346,6 +363,14 @@ internal object ConstraintValidator {
         prefix: String,
     ) {
         exclusiveMinimum(model.amount, 0.0, prefix, "amount", "must be greater than 0")
+    }
+
+    private fun validateQuota(
+        model: Quota,
+        prefix: String,
+    ) {
+        multipleOf(model.rate, 0.01, prefix, "rate", "must be a multiple of 0.01")
+        validateItems(model.history, prefix, "history")
     }
 
     private fun validateWireNameShapes(

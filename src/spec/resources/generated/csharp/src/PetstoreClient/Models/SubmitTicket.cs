@@ -23,7 +23,7 @@ public record SubmitTicket : global::System.Text.Json.Serialization.IJsonOnDeser
     /// <c>PublishTrimmed</c>/Blazor WASM, unlike a parameterized
     /// <c>[JsonConstructor]</c>.
     /// </summary>
-    [System.Text.Json.Serialization.JsonConstructor]
+    [global::System.Text.Json.Serialization.JsonConstructor]
     public SubmitTicket() { }
 
     /// <summary>
@@ -33,7 +33,7 @@ public record SubmitTicket : global::System.Text.Json.Serialization.IJsonOnDeser
     /// sites keep compiling. Its parameter names are never read by the
     /// serializer, so they are safe to trim.
     /// </summary>
-    [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
+    [global::System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
     public SubmitTicket(string subject)
     {
         this.Subject = subject;
@@ -55,12 +55,12 @@ public record SubmitTicket : global::System.Text.Json.Serialization.IJsonOnDeser
     private sealed class ReplyChannelsEnumConverter : JsonConverter<ReplyChannelsEnum>
     {
         public override ReplyChannelsEnum Read(
-            ref System.Text.Json.Utf8JsonReader reader,
+            ref global::System.Text.Json.Utf8JsonReader reader,
             Type typeToConvert,
-            System.Text.Json.JsonSerializerOptions options
+            global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            string? value = System.Text.Json.JsonSerializer.Deserialize<string>(
+            string? value = global::System.Text.Json.JsonSerializer.Deserialize<string>(
                 ref reader,
                 options
             );
@@ -68,25 +68,25 @@ public record SubmitTicket : global::System.Text.Json.Serialization.IJsonOnDeser
             {
                 "text" => ReplyChannelsEnum.Text,
                 "audio" => ReplyChannelsEnum.Audio,
-                _ => throw new System.Text.Json.JsonException(
+                _ => throw new global::System.Text.Json.JsonException(
                     $"Unknown value '{value}' for enum ReplyChannelsEnum."
                 ),
             };
         }
 
         public override void Write(
-            System.Text.Json.Utf8JsonWriter writer,
+            global::System.Text.Json.Utf8JsonWriter writer,
             ReplyChannelsEnum value,
-            System.Text.Json.JsonSerializerOptions options
+            global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            System.Text.Json.JsonSerializer.Serialize(
+            global::System.Text.Json.JsonSerializer.Serialize(
                 writer,
                 value switch
                 {
                     ReplyChannelsEnum.Text => "text",
                     ReplyChannelsEnum.Audio => "audio",
-                    _ => throw new System.Text.Json.JsonException(
+                    _ => throw new global::System.Text.Json.JsonException(
                         $"Unknown value '{value}' for enum ReplyChannelsEnum."
                     ),
                 },
@@ -113,7 +113,7 @@ public record SubmitTicket : global::System.Text.Json.Serialization.IJsonOnDeser
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
-    /// <see cref="System.Text.Json.JsonException"/>. Nothing is checked when a
+    /// <see cref="global::System.Text.Json.JsonException"/>. Nothing is checked when a
     /// model is constructed in code: the check belongs to decoding only.
     /// </summary>
     void global::System.Text.Json.Serialization.IJsonOnDeserialized.OnDeserialized()

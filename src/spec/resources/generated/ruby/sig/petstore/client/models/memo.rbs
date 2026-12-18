@@ -11,5 +11,7 @@ module Petstore::Client::Models
     def with: (**untyped) -> Memo
     attr_reader memo_id: String
     attr_reader text: String?
+    attr_reader roots: PackageRoots?
+    attr_reader quota: Quota?
   end
 end

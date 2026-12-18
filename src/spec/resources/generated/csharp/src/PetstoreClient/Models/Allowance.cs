@@ -154,12 +154,12 @@ public record Allowance
     private sealed class WeightEnumConverter : JsonConverter<WeightEnum>
     {
         public override WeightEnum Read(
-            ref System.Text.Json.Utf8JsonReader reader,
+            ref global::System.Text.Json.Utf8JsonReader reader,
             Type typeToConvert,
-            System.Text.Json.JsonSerializerOptions options
+            global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            double? value = System.Text.Json.JsonSerializer.Deserialize<double>(
+            double? value = global::System.Text.Json.JsonSerializer.Deserialize<double>(
                 ref reader,
                 options
             );
@@ -168,26 +168,26 @@ public record Allowance
                 0.5 => WeightEnum.Number0Dot5,
                 1.0 => WeightEnum.Number1Dot0,
                 2.5 => WeightEnum.Number2Dot5,
-                _ => throw new System.Text.Json.JsonException(
+                _ => throw new global::System.Text.Json.JsonException(
                     $"Unknown value '{value}' for enum WeightEnum."
                 ),
             };
         }
 
         public override void Write(
-            System.Text.Json.Utf8JsonWriter writer,
+            global::System.Text.Json.Utf8JsonWriter writer,
             WeightEnum value,
-            System.Text.Json.JsonSerializerOptions options
+            global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            System.Text.Json.JsonSerializer.Serialize(
+            global::System.Text.Json.JsonSerializer.Serialize(
                 writer,
                 value switch
                 {
                     WeightEnum.Number0Dot5 => 0.5,
                     WeightEnum.Number1Dot0 => 1.0,
                     WeightEnum.Number2Dot5 => 2.5,
-                    _ => throw new System.Text.Json.JsonException(
+                    _ => throw new global::System.Text.Json.JsonException(
                         $"Unknown value '{value}' for enum WeightEnum."
                     ),
                 },
@@ -210,33 +210,36 @@ public record Allowance
     private sealed class ConfirmedEnumConverter : JsonConverter<ConfirmedEnum>
     {
         public override ConfirmedEnum Read(
-            ref System.Text.Json.Utf8JsonReader reader,
+            ref global::System.Text.Json.Utf8JsonReader reader,
             Type typeToConvert,
-            System.Text.Json.JsonSerializerOptions options
+            global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            bool? value = System.Text.Json.JsonSerializer.Deserialize<bool>(ref reader, options);
+            bool? value = global::System.Text.Json.JsonSerializer.Deserialize<bool>(
+                ref reader,
+                options
+            );
             return value switch
             {
                 true => ConfirmedEnum.True,
-                _ => throw new System.Text.Json.JsonException(
+                _ => throw new global::System.Text.Json.JsonException(
                     $"Unknown value '{value}' for enum ConfirmedEnum."
                 ),
             };
         }
 
         public override void Write(
-            System.Text.Json.Utf8JsonWriter writer,
+            global::System.Text.Json.Utf8JsonWriter writer,
             ConfirmedEnum value,
-            System.Text.Json.JsonSerializerOptions options
+            global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            System.Text.Json.JsonSerializer.Serialize(
+            global::System.Text.Json.JsonSerializer.Serialize(
                 writer,
                 value switch
                 {
                     ConfirmedEnum.True => true,
-                    _ => throw new System.Text.Json.JsonException(
+                    _ => throw new global::System.Text.Json.JsonException(
                         $"Unknown value '{value}' for enum ConfirmedEnum."
                     ),
                 },

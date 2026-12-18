@@ -27,7 +27,7 @@ defmodule PetstoreClient.Models.TicketMood do
   @doc "All allowed values as atoms."
   @spec all_values() :: [t(), ...]
   def all_values do
-    [calm(), urgent()]
+    [__MODULE__.calm(), __MODULE__.urgent()]
   end
 
   @doc "Map an atom to its wire string value."

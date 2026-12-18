@@ -114,6 +114,14 @@ internal static class ConstraintValidator
             return;
         }
         if (
+            value is global::PetstoreClient.Models.Memo memoModel
+            && value.GetType() == typeof(global::PetstoreClient.Models.Memo)
+        )
+        {
+            ValidateMemo(memoModel, prefix);
+            return;
+        }
+        if (
             value is global::PetstoreClient.Models.Order orderModel
             && value.GetType() == typeof(global::PetstoreClient.Models.Order)
         )
@@ -236,6 +244,14 @@ internal static class ConstraintValidator
             return;
         }
         if (
+            value is global::PetstoreClient.Models.Quota quotaModel
+            && value.GetType() == typeof(global::PetstoreClient.Models.Quota)
+        )
+        {
+            ValidateQuota(quotaModel, prefix);
+            return;
+        }
+        if (
             value is global::PetstoreClient.Models.WireNameShapes wireNameShapesModel
             && value.GetType() == typeof(global::PetstoreClient.Models.WireNameShapes)
         )
@@ -274,7 +290,7 @@ internal static class ConstraintValidator
         Maximum((double?)model.Count, 10.0, prefix, "count", "must be less than or equal to 10");
         ExclusiveMinimum((double?)model.Ratio, 0.0, prefix, "ratio", "must be greater than 0");
         ExclusiveMaximum((double?)model.Ratio, 1.0, prefix, "ratio", "must be less than 1");
-        MultipleOf(model.Step, 5.0, prefix, "step", "must be a multiple of 5");
+        MultipleOf((double?)model.Step, 5.0, prefix, "step", "must be a multiple of 5");
         MinSize(model.Codes, 1, prefix, "codes", "must have at least 1 items");
         MaxSize(model.Codes, 3, prefix, "codes", "must have at most 3 items");
         MinEntries(model.Limits, 1, prefix, "limits", "must have at least 1 properties");
@@ -344,6 +360,11 @@ internal static class ConstraintValidator
             "slug",
             "must match the pattern ^\\d+/[a-z]+$"
         );
+    }
+
+    private static void ValidateMemo(global::PetstoreClient.Models.Memo model, string prefix)
+    {
+        ValidateModel(model.Quota, prefix + "quota.");
     }
 
     private static void ValidateOrder(global::PetstoreClient.Models.Order model, string prefix)
@@ -480,6 +501,12 @@ internal static class ConstraintValidator
     )
     {
         ExclusiveMinimum((double?)model.Amount, 0.0, prefix, "amount", "must be greater than 0");
+    }
+
+    private static void ValidateQuota(global::PetstoreClient.Models.Quota model, string prefix)
+    {
+        MultipleOf((double?)model.Rate, 0.01, prefix, "rate", "must be a multiple of 0.01");
+        ValidateItems(model.History, prefix, "history");
     }
 
     private static void ValidateWireNameShapes(

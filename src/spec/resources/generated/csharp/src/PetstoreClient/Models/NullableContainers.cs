@@ -23,7 +23,7 @@ public record NullableContainers
     /// <c>PublishTrimmed</c>/Blazor WASM, unlike a parameterized
     /// <c>[JsonConstructor]</c>.
     /// </summary>
-    [System.Text.Json.Serialization.JsonConstructor]
+    [global::System.Text.Json.Serialization.JsonConstructor]
     public NullableContainers() { }
 
     /// <summary>
@@ -33,7 +33,7 @@ public record NullableContainers
     /// sites keep compiling. Its parameter names are never read by the
     /// serializer, so they are safe to trim.
     /// </summary>
-    [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
+    [global::System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
     public NullableContainers(Dictionary<string, string>? labels, Dictionary<string, long> counters)
     {
         this.Labels = labels;

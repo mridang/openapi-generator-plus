@@ -23,7 +23,7 @@ public record Memo : global::System.Text.Json.Serialization.IJsonOnDeserialized
     /// <c>PublishTrimmed</c>/Blazor WASM, unlike a parameterized
     /// <c>[JsonConstructor]</c>.
     /// </summary>
-    [System.Text.Json.Serialization.JsonConstructor]
+    [global::System.Text.Json.Serialization.JsonConstructor]
     public Memo() { }
 
     /// <summary>
@@ -33,7 +33,7 @@ public record Memo : global::System.Text.Json.Serialization.IJsonOnDeserialized
     /// sites keep compiling. Its parameter names are never read by the
     /// serializer, so they are safe to trim.
     /// </summary>
-    [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
+    [global::System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
     public Memo(string memoId)
     {
         this.MemoId = memoId;
@@ -52,10 +52,16 @@ public record Memo : global::System.Text.Json.Serialization.IJsonOnDeserialized
     [JsonPropertyName("text")]
     public string? Text { get; init; }
 
+    [JsonPropertyName("roots")]
+    public PackageRoots? Roots { get; init; }
+
+    [JsonPropertyName("quota")]
+    public Quota? Quota { get; init; }
+
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
-    /// <see cref="System.Text.Json.JsonException"/>. Nothing is checked when a
+    /// <see cref="global::System.Text.Json.JsonException"/>. Nothing is checked when a
     /// model is constructed in code: the check belongs to decoding only.
     /// </summary>
     void global::System.Text.Json.Serialization.IJsonOnDeserialized.OnDeserialized()
@@ -76,6 +82,8 @@ public record Memo : global::System.Text.Json.Serialization.IJsonOnDeserialized
                 ReferenceEquals(this, other)
                 || EqualityComparer<string>.Default.Equals(this.MemoId, other.MemoId)
                     && EqualityComparer<string?>.Default.Equals(this.Text, other.Text)
+                    && EqualityComparer<PackageRoots?>.Default.Equals(this.Roots, other.Roots)
+                    && EqualityComparer<Quota?>.Default.Equals(this.Quota, other.Quota)
             );
     }
 
@@ -84,6 +92,8 @@ public record Memo : global::System.Text.Json.Serialization.IJsonOnDeserialized
         HashCode hash = default;
         hash.Add(this.MemoId);
         hash.Add(this.Text);
+        hash.Add(this.Roots);
+        hash.Add(this.Quota);
         return hash.ToHashCode();
     }
 
@@ -94,6 +104,8 @@ public record Memo : global::System.Text.Json.Serialization.IJsonOnDeserialized
         sb.Append(this.GetType().Name).Append('{');
         sb.Append("MemoId=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.MemoId));
         sb.Append(", Text=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Text));
+        sb.Append(", Roots=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Roots));
+        sb.Append(", Quota=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Quota));
         sb.Append('}');
         return sb.ToString();
     }

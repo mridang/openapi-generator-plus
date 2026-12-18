@@ -23,7 +23,7 @@ public record NoticeAcknowledgement
     /// <c>PublishTrimmed</c>/Blazor WASM, unlike a parameterized
     /// <c>[JsonConstructor]</c>.
     /// </summary>
-    [System.Text.Json.Serialization.JsonConstructor]
+    [global::System.Text.Json.Serialization.JsonConstructor]
     public NoticeAcknowledgement() { }
 
     /// <summary>
@@ -33,7 +33,7 @@ public record NoticeAcknowledgement
     /// sites keep compiling. Its parameter names are never read by the
     /// serializer, so they are safe to trim.
     /// </summary>
-    [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
+    [global::System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
     public NoticeAcknowledgement(bool ok)
     {
         this.Ok = ok;

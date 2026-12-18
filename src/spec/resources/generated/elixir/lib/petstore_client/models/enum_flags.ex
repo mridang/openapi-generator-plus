@@ -29,7 +29,7 @@ defmodule PetstoreClient.Models.EnumFlags do
     @doc "All allowed values as atoms."
     @spec all_values() :: [t(), ...]
     def all_values do
-      [number_1_dot_5(), number_2_dot_5()]
+      [__MODULE__.number_1_dot_5(), __MODULE__.number_2_dot_5()]
     end
 
     @doc "Map an atom to its wire value."
@@ -60,7 +60,7 @@ defmodule PetstoreClient.Models.EnumFlags do
     @doc "All allowed values as atoms."
     @spec all_values() :: [t(), ...]
     def all_values do
-      [_true()]
+      [__MODULE__._true()]
     end
 
     @doc "Map an atom to its wire value."

@@ -40,6 +40,13 @@ class JavaModelDescriptorTest {
     }
 
     @Test
+    void aFieldNamedLikeAPackageRootDoesNotHideThePackage() {
+        assertEquals("javaValue", NamePipeline.apply("java", CasingKind.FIELD, JAVA, "Crs.java"));
+        assertEquals("comValue", NamePipeline.apply("com", CasingKind.FIELD, JAVA, "Crs.com"));
+        assertEquals("Java", NamePipeline.apply("java", CasingKind.TYPE, JAVA, "java"));
+    }
+
+    @Test
     void aReservedUpperCaseNameTakesTheUpperCaseSuffix() {
         assertEquals("TRY_VALUE", NamePipeline.escapeReserved("TRY", JAVA));
     }

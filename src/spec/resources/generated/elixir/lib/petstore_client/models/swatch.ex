@@ -30,7 +30,7 @@ defmodule PetstoreClient.Models.Swatch do
   @doc "All allowed values as atoms."
   @spec all_values() :: [t(), ...]
   def all_values do
-    [red(), green(), blue()]
+    [__MODULE__.red(), __MODULE__.green(), __MODULE__.blue()]
   end
 
   @doc "Map an atom to its wire string value."

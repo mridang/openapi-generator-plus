@@ -2436,7 +2436,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                 .rule("checkOpen", "maximum", "Maximum((double?) ")
                 .rule("checkOpen", "exclusiveMinimum", "ExclusiveMinimum((double?) ")
                 .rule("checkOpen", "exclusiveMaximum", "ExclusiveMaximum((double?) ")
-                .rule("checkOpen", "multipleOf", "MultipleOf(")
+                .rule("checkOpen", "multipleOf", "MultipleOf((double?) ")
                 .rule("checkOpen", "minItems", "MinSize(")
                 .rule("checkOpen", "maxItems", "MaxSize(")
                 .rule("checkOpen", "minProperties", "MinEntries(")

@@ -30,7 +30,7 @@ defmodule PetstoreClient.Models.Priority do
   @doc "All allowed values as atoms."
   @spec all_values() :: [t(), ...]
   def all_values do
-    [number_1(), number_2(), number_3()]
+    [__MODULE__.number_1(), __MODULE__.number_2(), __MODULE__.number_3()]
   end
 
   @doc "Map an atom to its wire string value."

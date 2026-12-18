@@ -18,8 +18,10 @@ import (
 
 // Memo is a model class generated from the OpenAPI schema.
 type Memo struct {
-	MemoId string  `json:"memoId"`
-	Text   *string `json:"text,omitempty"`
+	MemoId string        `json:"memoId"`
+	Text   *string       `json:"text,omitempty"`
+	Roots  *PackageRoots `json:"roots,omitempty"`
+	Quota  *Quota        `json:"quota,omitempty"`
 }
 
 // Equal reports whether this Memo is value-equal to other.
@@ -68,6 +70,30 @@ func (o Memo) WithoutText() Memo {
 	return o
 }
 
+// WithRoots returns a copy of the model with Roots replaced; the receiver is unchanged.
+func (o Memo) WithRoots(value PackageRoots) Memo {
+	o.Roots = &value
+	return o
+}
+
+// WithoutRoots returns a copy of the model with Roots left unset; the receiver is unchanged.
+func (o Memo) WithoutRoots() Memo {
+	o.Roots = nil
+	return o
+}
+
+// WithQuota returns a copy of the model with Quota replaced; the receiver is unchanged.
+func (o Memo) WithQuota(value Quota) Memo {
+	o.Quota = &value
+	return o
+}
+
+// WithoutQuota returns a copy of the model with Quota left unset; the receiver is unchanged.
+func (o Memo) WithoutQuota() Memo {
+	o.Quota = nil
+	return o
+}
+
 // NewMemo creates a new Memo instance.
 func NewMemo(memoId string) *Memo {
 	return &Memo{
@@ -104,6 +130,16 @@ func (o *Memo) UnmarshalJSON(data []byte) error {
 	}
 	if value, ok := members["text"]; ok {
 		if err := unmarshalValue(value, &out.Text); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["roots"]; ok {
+		if err := unmarshalValue(value, &out.Roots); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["quota"]; ok {
+		if err := unmarshalValue(value, &out.Quota); err != nil {
 			return err
 		}
 	}

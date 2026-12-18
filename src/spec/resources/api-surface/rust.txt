@@ -282,6 +282,8 @@ enum petstore::models::LabelFilter
 enum petstore::models::LabelOrNote
 enum petstore::models::LinesEntryTypeEnum
 enum petstore::models::OrderStatusEnum
+enum petstore::models::PackageRootsKindEnum
+enum petstore::models::PackageRootsUiControlEnum
 enum petstore::models::Parcel
 enum petstore::models::ParcelSeal
 enum petstore::models::PetFood
@@ -291,6 +293,7 @@ enum petstore::models::PetWithOwnerStatusEnum
 enum petstore::models::Phase2
 enum petstore::models::Priority
 enum petstore::models::ProbeHealthProbeParameter
+enum petstore::models::QuotaRolesValue
 enum petstore::models::Rank
 enum petstore::models::Reference
 enum petstore::models::ReserveStockResponse
@@ -1109,6 +1112,8 @@ field petstore::models::Medication::notes: Option<String>
 field petstore::models::MemberNotFound::code: Option<i32>
 field petstore::models::MemberNotFound::detail: Option<String>
 field petstore::models::Memo::memo_id: String
+field petstore::models::Memo::quota: Option<petstore::models::Quota>
+field petstore::models::Memo::roots: Option<petstore::models::PackageRoots>
 field petstore::models::Memo::text: Option<String>
 field petstore::models::Metadata::additional_properties: HashMap<String, String>
 field petstore::models::Metadata::created_at: Option<petstore::date_time::DateTime>
@@ -1147,6 +1152,10 @@ field petstore::models::Order::quantity: Option<i32>
 field petstore::models::Order::ship_date: Option<petstore::date_time::DateTime>
 field petstore::models::Order::status: Option<petstore::models::OrderStatusEnum>
 field petstore::models::Order::tracking_id: Option<uuid::Uuid>
+field petstore::models::PackageRoots::java: String
+field petstore::models::PackageRoots::kind: Option<petstore::models::PackageRootsKindEnum>
+field petstore::models::PackageRoots::system: String
+field petstore::models::PackageRoots::ui_control: Option<petstore::models::PackageRootsUiControlEnum>
 field petstore::models::Packet::kind: String
 field petstore::models::Packet::weight_kg: Option<f64>
 field petstore::models::ParcelList::page_size: Option<i64>
@@ -1236,6 +1245,9 @@ field petstore::models::PostNoteRequest::text: String
 field petstore::models::PriceBounds::amount: rust_decimal::Decimal
 field petstore::models::ProjectNotFound::code: Option<i32>
 field petstore::models::ProjectNotFound::message: Option<String>
+field petstore::models::Quota::history: Option<Vec<petstore::models::Quota>>
+field petstore::models::Quota::rate: Option<f64>
+field petstore::models::Quota::roles: Option<HashMap<String, petstore::models::QuotaRolesValue>>
 field petstore::models::Range::max: Option<String>
 field petstore::models::Range::min: Option<String>
 field petstore::models::Reading::inline_level: Option<petstore::models::ReadingInlineLevel>
@@ -2940,6 +2952,8 @@ fn petstore::models::MemberNotFound::with_code(self, i32) -> Self
 fn petstore::models::MemberNotFound::with_detail(self, String) -> Self
 fn petstore::models::Memo::new(String) -> Self
 fn petstore::models::Memo::with_memo_id(self, String) -> Self
+fn petstore::models::Memo::with_quota(self, petstore::models::Quota) -> Self
+fn petstore::models::Memo::with_roots(self, petstore::models::PackageRoots) -> Self
 fn petstore::models::Memo::with_text(self, String) -> Self
 fn petstore::models::Metadata::new() -> Self
 fn petstore::models::Metadata::with_additional_properties(self, HashMap<String, String>) -> Self
@@ -2990,6 +3004,11 @@ fn petstore::models::Order::with_quantity(self, i32) -> Self
 fn petstore::models::Order::with_ship_date(self, petstore::date_time::DateTime) -> Self
 fn petstore::models::Order::with_status(self, petstore::models::OrderStatusEnum) -> Self
 fn petstore::models::Order::with_tracking_id(self, uuid::Uuid) -> Self
+fn petstore::models::PackageRoots::new(String, String) -> Self
+fn petstore::models::PackageRoots::with_java(self, String) -> Self
+fn petstore::models::PackageRoots::with_kind(self, petstore::models::PackageRootsKindEnum) -> Self
+fn petstore::models::PackageRoots::with_system(self, String) -> Self
+fn petstore::models::PackageRoots::with_ui_control(self, petstore::models::PackageRootsUiControlEnum) -> Self
 fn petstore::models::Packet::new() -> Self
 fn petstore::models::Packet::with_weight_kg(self, f64) -> Self
 fn petstore::models::ParcelList::new() -> Self
@@ -3109,6 +3128,11 @@ fn petstore::models::Priority::all_values() -> Vec<petstore::models::Priority>
 fn petstore::models::ProjectNotFound::new() -> Self
 fn petstore::models::ProjectNotFound::with_code(self, i32) -> Self
 fn petstore::models::ProjectNotFound::with_message(self, String) -> Self
+fn petstore::models::Quota::new() -> Self
+fn petstore::models::Quota::with_history(self, Vec<petstore::models::Quota>) -> Self
+fn petstore::models::Quota::with_rate(self, f64) -> Self
+fn petstore::models::Quota::with_roles(self, HashMap<String, petstore::models::QuotaRolesValue>) -> Self
+fn petstore::models::QuotaRolesValue::all_values() -> Vec<petstore::models::QuotaRolesValue>
 fn petstore::models::Range::new() -> Self
 fn petstore::models::Range::with_max(self, String) -> Self
 fn petstore::models::Range::with_min(self, String) -> Self
@@ -3658,6 +3682,9 @@ impl Clone for petstore::models::NullableContainers
 impl Clone for petstore::models::NumberChoice
 impl Clone for petstore::models::Order
 impl Clone for petstore::models::OrderStatusEnum
+impl Clone for petstore::models::PackageRoots
+impl Clone for petstore::models::PackageRootsKindEnum
+impl Clone for petstore::models::PackageRootsUiControlEnum
 impl Clone for petstore::models::Packet
 impl Clone for petstore::models::Parcel
 impl Clone for petstore::models::ParcelList
@@ -3698,6 +3725,8 @@ impl Clone for petstore::models::PriceBounds
 impl Clone for petstore::models::Priority
 impl Clone for petstore::models::ProbeHealthProbeParameter
 impl Clone for petstore::models::ProjectNotFound
+impl Clone for petstore::models::Quota
+impl Clone for petstore::models::QuotaRolesValue
 impl Clone for petstore::models::Range
 impl Clone for petstore::models::Rank
 impl Clone for petstore::models::Reading
@@ -4149,6 +4178,9 @@ impl Debug for petstore::models::NullableContainers
 impl Debug for petstore::models::NumberChoice
 impl Debug for petstore::models::Order
 impl Debug for petstore::models::OrderStatusEnum
+impl Debug for petstore::models::PackageRoots
+impl Debug for petstore::models::PackageRootsKindEnum
+impl Debug for petstore::models::PackageRootsUiControlEnum
 impl Debug for petstore::models::Packet
 impl Debug for petstore::models::Parcel
 impl Debug for petstore::models::ParcelList
@@ -4189,6 +4221,8 @@ impl Debug for petstore::models::PriceBounds
 impl Debug for petstore::models::Priority
 impl Debug for petstore::models::ProbeHealthProbeParameter
 impl Debug for petstore::models::ProjectNotFound
+impl Debug for petstore::models::Quota
+impl Debug for petstore::models::QuotaRolesValue
 impl Debug for petstore::models::Range
 impl Debug for petstore::models::Rank
 impl Debug for petstore::models::Reading
@@ -4516,6 +4550,9 @@ impl Default for petstore::models::NullableContainers
 impl Default for petstore::models::NumberChoice
 impl Default for petstore::models::Order
 impl Default for petstore::models::OrderStatusEnum
+impl Default for petstore::models::PackageRoots
+impl Default for petstore::models::PackageRootsKindEnum
+impl Default for petstore::models::PackageRootsUiControlEnum
 impl Default for petstore::models::Packet
 impl Default for petstore::models::ParcelList
 impl Default for petstore::models::ParcelListParcelsItem
@@ -4552,6 +4589,8 @@ impl Default for petstore::models::PostNoteRequest
 impl Default for petstore::models::PriceBounds
 impl Default for petstore::models::Priority
 impl Default for petstore::models::ProjectNotFound
+impl Default for petstore::models::Quota
+impl Default for petstore::models::QuotaRolesValue
 impl Default for petstore::models::Range
 impl Default for petstore::models::Rank
 impl Default for petstore::models::ReadingInlineLevel
@@ -4719,10 +4758,13 @@ impl Display for petstore::models::EpisodeEntryTypeEnum
 impl Display for petstore::models::FulfilmentState
 impl Display for petstore::models::LinesEntryTypeEnum
 impl Display for petstore::models::OrderStatusEnum
+impl Display for petstore::models::PackageRootsKindEnum
+impl Display for petstore::models::PackageRootsUiControlEnum
 impl Display for petstore::models::PetFoodType
 impl Display for petstore::models::PetStatusEnum
 impl Display for petstore::models::PetWithOwnerStatusEnum
 impl Display for petstore::models::Phase2
+impl Display for petstore::models::QuotaRolesValue
 impl Display for petstore::models::Separator
 impl Display for petstore::models::Stage
 impl Display for petstore::models::StampedRecordObjectEnum
@@ -4837,7 +4879,6 @@ impl Eq for petstore::models::LinesEntry
 impl Eq for petstore::models::LinesEntryTypeEnum
 impl Eq for petstore::models::Medication
 impl Eq for petstore::models::MemberNotFound
-impl Eq for petstore::models::Memo
 impl Eq for petstore::models::Model2faSettingsValueValue
 impl Eq for petstore::models::ModelResult
 impl Eq for petstore::models::NativeValues
@@ -4849,6 +4890,9 @@ impl Eq for petstore::models::NullableBalance
 impl Eq for petstore::models::NumberChoice
 impl Eq for petstore::models::Order
 impl Eq for petstore::models::OrderStatusEnum
+impl Eq for petstore::models::PackageRoots
+impl Eq for petstore::models::PackageRootsKindEnum
+impl Eq for petstore::models::PackageRootsUiControlEnum
 impl Eq for petstore::models::ParcelList
 impl Eq for petstore::models::ParcelListParcelsItem
 impl Eq for petstore::models::ParcelSealKeyed
@@ -4871,6 +4915,7 @@ impl Eq for petstore::models::PriceBounds
 impl Eq for petstore::models::Priority
 impl Eq for petstore::models::ProbeHealthProbeParameter
 impl Eq for petstore::models::ProjectNotFound
+impl Eq for petstore::models::QuotaRolesValue
 impl Eq for petstore::models::Range
 impl Eq for petstore::models::Rank
 impl Eq for petstore::models::ReadingInlineLevel
@@ -5134,7 +5179,6 @@ impl Hash for petstore::models::LinesEntry
 impl Hash for petstore::models::LinesEntryTypeEnum
 impl Hash for petstore::models::Medication
 impl Hash for petstore::models::MemberNotFound
-impl Hash for petstore::models::Memo
 impl Hash for petstore::models::Model2faSettingsValueValue
 impl Hash for petstore::models::ModelResult
 impl Hash for petstore::models::NativeValues
@@ -5146,6 +5190,9 @@ impl Hash for petstore::models::NullableBalance
 impl Hash for petstore::models::NumberChoice
 impl Hash for petstore::models::Order
 impl Hash for petstore::models::OrderStatusEnum
+impl Hash for petstore::models::PackageRoots
+impl Hash for petstore::models::PackageRootsKindEnum
+impl Hash for petstore::models::PackageRootsUiControlEnum
 impl Hash for petstore::models::ParcelList
 impl Hash for petstore::models::ParcelListParcelsItem
 impl Hash for petstore::models::ParcelSealKeyed
@@ -5168,6 +5215,7 @@ impl Hash for petstore::models::PriceBounds
 impl Hash for petstore::models::Priority
 impl Hash for petstore::models::ProbeHealthProbeParameter
 impl Hash for petstore::models::ProjectNotFound
+impl Hash for petstore::models::QuotaRolesValue
 impl Hash for petstore::models::Range
 impl Hash for petstore::models::Rank
 impl Hash for petstore::models::ReadingInlineLevel
@@ -5386,6 +5434,9 @@ impl PartialEq for petstore::models::NullableContainers
 impl PartialEq for petstore::models::NumberChoice
 impl PartialEq for petstore::models::Order
 impl PartialEq for petstore::models::OrderStatusEnum
+impl PartialEq for petstore::models::PackageRoots
+impl PartialEq for petstore::models::PackageRootsKindEnum
+impl PartialEq for petstore::models::PackageRootsUiControlEnum
 impl PartialEq for petstore::models::Packet
 impl PartialEq for petstore::models::Parcel
 impl PartialEq for petstore::models::ParcelList
@@ -5426,6 +5477,8 @@ impl PartialEq for petstore::models::PriceBounds
 impl PartialEq for petstore::models::Priority
 impl PartialEq for petstore::models::ProbeHealthProbeParameter
 impl PartialEq for petstore::models::ProjectNotFound
+impl PartialEq for petstore::models::Quota
+impl PartialEq for petstore::models::QuotaRolesValue
 impl PartialEq for petstore::models::Range
 impl PartialEq for petstore::models::Rank
 impl PartialEq for petstore::models::Reading
@@ -5661,6 +5714,9 @@ impl StructuralPartialEq for petstore::models::NullableContainers
 impl StructuralPartialEq for petstore::models::NumberChoice
 impl StructuralPartialEq for petstore::models::Order
 impl StructuralPartialEq for petstore::models::OrderStatusEnum
+impl StructuralPartialEq for petstore::models::PackageRoots
+impl StructuralPartialEq for petstore::models::PackageRootsKindEnum
+impl StructuralPartialEq for petstore::models::PackageRootsUiControlEnum
 impl StructuralPartialEq for petstore::models::Packet
 impl StructuralPartialEq for petstore::models::Parcel
 impl StructuralPartialEq for petstore::models::ParcelList
@@ -5701,6 +5757,8 @@ impl StructuralPartialEq for petstore::models::PriceBounds
 impl StructuralPartialEq for petstore::models::Priority
 impl StructuralPartialEq for petstore::models::ProbeHealthProbeParameter
 impl StructuralPartialEq for petstore::models::ProjectNotFound
+impl StructuralPartialEq for petstore::models::Quota
+impl StructuralPartialEq for petstore::models::QuotaRolesValue
 impl StructuralPartialEq for petstore::models::Range
 impl StructuralPartialEq for petstore::models::Rank
 impl StructuralPartialEq for petstore::models::Reading
@@ -5892,6 +5950,7 @@ impl petstore::constraint_validator::Validated(private) for petstore::models::Do
 impl petstore::constraint_validator::Validated(private) for petstore::models::DossierParcel
 impl petstore::constraint_validator::Validated(private) for petstore::models::DossierSigner
 impl petstore::constraint_validator::Validated(private) for petstore::models::EdgeCases
+impl petstore::constraint_validator::Validated(private) for petstore::models::Memo
 impl petstore::constraint_validator::Validated(private) for petstore::models::Order
 impl petstore::constraint_validator::Validated(private) for petstore::models::Pet
 impl petstore::constraint_validator::Validated(private) for petstore::models::PetAfterPage
@@ -5906,6 +5965,7 @@ impl petstore::constraint_validator::Validated(private) for petstore::models::Pe
 impl petstore::constraint_validator::Validated(private) for petstore::models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
 impl petstore::constraint_validator::Validated(private) for petstore::models::PetWithOwner
 impl petstore::constraint_validator::Validated(private) for petstore::models::PriceBounds
+impl petstore::constraint_validator::Validated(private) for petstore::models::Quota
 impl petstore::constraint_validator::Validated(private) for petstore::models::WireNameShapes
 impl petstore::errors::ApiErrorInfo for petstore::errors::AccessRefusalException
 impl petstore::errors::ApiErrorInfo for petstore::errors::ApiException
@@ -6107,6 +6167,9 @@ impl serde::Serialize for petstore::models::NullableContainers
 impl serde::Serialize for petstore::models::NumberChoice
 impl serde::Serialize for petstore::models::Order
 impl serde::Serialize for petstore::models::OrderStatusEnum
+impl serde::Serialize for petstore::models::PackageRoots
+impl serde::Serialize for petstore::models::PackageRootsKindEnum
+impl serde::Serialize for petstore::models::PackageRootsUiControlEnum
 impl serde::Serialize for petstore::models::Packet
 impl serde::Serialize for petstore::models::Parcel
 impl serde::Serialize for petstore::models::ParcelList
@@ -6147,6 +6210,8 @@ impl serde::Serialize for petstore::models::PriceBounds
 impl serde::Serialize for petstore::models::Priority
 impl serde::Serialize for petstore::models::ProbeHealthProbeParameter
 impl serde::Serialize for petstore::models::ProjectNotFound
+impl serde::Serialize for petstore::models::Quota
+impl serde::Serialize for petstore::models::QuotaRolesValue
 impl serde::Serialize for petstore::models::Range
 impl serde::Serialize for petstore::models::Rank
 impl serde::Serialize for petstore::models::Reading
@@ -6368,6 +6433,9 @@ impl<'de> serde::Deserialize<'de> for petstore::models::NullableContainers
 impl<'de> serde::Deserialize<'de> for petstore::models::NumberChoice
 impl<'de> serde::Deserialize<'de> for petstore::models::Order
 impl<'de> serde::Deserialize<'de> for petstore::models::OrderStatusEnum
+impl<'de> serde::Deserialize<'de> for petstore::models::PackageRoots
+impl<'de> serde::Deserialize<'de> for petstore::models::PackageRootsKindEnum
+impl<'de> serde::Deserialize<'de> for petstore::models::PackageRootsUiControlEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::Packet
 impl<'de> serde::Deserialize<'de> for petstore::models::Parcel
 impl<'de> serde::Deserialize<'de> for petstore::models::ParcelList
@@ -6408,6 +6476,8 @@ impl<'de> serde::Deserialize<'de> for petstore::models::PriceBounds
 impl<'de> serde::Deserialize<'de> for petstore::models::Priority
 impl<'de> serde::Deserialize<'de> for petstore::models::ProbeHealthProbeParameter
 impl<'de> serde::Deserialize<'de> for petstore::models::ProjectNotFound
+impl<'de> serde::Deserialize<'de> for petstore::models::Quota
+impl<'de> serde::Deserialize<'de> for petstore::models::QuotaRolesValue
 impl<'de> serde::Deserialize<'de> for petstore::models::Range
 impl<'de> serde::Deserialize<'de> for petstore::models::Rank
 impl<'de> serde::Deserialize<'de> for petstore::models::Reading
@@ -6937,6 +7007,7 @@ struct petstore::models::NullableBalance
 struct petstore::models::NullableContainers
 struct petstore::models::NumberChoice
 struct petstore::models::Order
+struct petstore::models::PackageRoots
 struct petstore::models::Packet
 struct petstore::models::ParcelList
 struct petstore::models::ParcelListParcelsItem
@@ -6968,6 +7039,7 @@ struct petstore::models::PortExposure
 struct petstore::models::PostNoteRequest
 struct petstore::models::PriceBounds
 struct petstore::models::ProjectNotFound
+struct petstore::models::Quota
 struct petstore::models::Range
 struct petstore::models::Reading
 struct petstore::models::ReadingInlineLevel
@@ -7268,6 +7340,10 @@ variant petstore::models::LinesEntryTypeEnum::Entry
 variant petstore::models::OrderStatusEnum::Approved
 variant petstore::models::OrderStatusEnum::Delivered
 variant petstore::models::OrderStatusEnum::Placed
+variant petstore::models::PackageRootsKindEnum::Alpha
+variant petstore::models::PackageRootsKindEnum::Beta
+variant petstore::models::PackageRootsKindEnum::Node
+variant petstore::models::PackageRootsUiControlEnum::Input
 variant petstore::models::Parcel::Letter(petstore::models::Letter)
 variant petstore::models::Parcel::Packet(petstore::models::Packet)
 variant petstore::models::ParcelSeal::CrateJsonValueJsonValue(petstore::JsonValue)
@@ -7289,6 +7365,8 @@ variant petstore::models::Priority::Number2 = 2
 variant petstore::models::Priority::Number3 = 3
 variant petstore::models::ProbeHealthProbeParameter::I64(i64)
 variant petstore::models::ProbeHealthProbeParameter::String(String)
+variant petstore::models::QuotaRolesValue::Admin
+variant petstore::models::QuotaRolesValue::Guest
 variant petstore::models::Rank::HIGH = 3
 variant petstore::models::Rank::LOW = 1
 variant petstore::models::Rank::MEDIUM = 2

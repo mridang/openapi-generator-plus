@@ -29,7 +29,7 @@ defmodule PetstoreClient.Models.Workspace do
     @doc "All allowed values as atoms."
     @spec all_values() :: [t(), ...]
     def all_values do
-      [reserved_name(), invalid_profile()]
+      [__MODULE__.reserved_name(), __MODULE__.invalid_profile()]
     end
 
     @doc "Map an atom to its wire value."
