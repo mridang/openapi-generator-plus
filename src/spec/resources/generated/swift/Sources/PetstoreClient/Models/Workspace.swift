@@ -10,6 +10,18 @@
 import Foundation
 
 /// Workspace is a model class generated from the OpenAPI schema.
+/// Typed enum for Workspace.outcome.
+public enum WorkspaceOutcomeEnum: String, Codable, Sendable, CaseIterable, CustomStringConvertible {
+  case reservedName = "reserved_name"
+  case invalidProfile = "invalid_profile"
+
+  /// The wire value (`"active"`, `2`), not the case name, so interpolating
+  /// the enum prints what the server sees.
+  public var description: String {
+    return "\(rawValue)"
+  }
+}
+
 public struct Workspace: Codable, Sendable, Equatable, Hashable {
   public let accept: String?
   public let attachment: File?
@@ -17,6 +29,10 @@ public struct Workspace: Codable, Sendable, Equatable, Hashable {
   public let stage: Environment?
   public let fallback: ModelDefault?
   public let channels: WorkspaceChannels?
+  public let engine: Runtime?
+  public let host: Platform?
+  public let ipam: IPAM?
+  public let outcome: WorkspaceOutcomeEnum?
 
   enum CodingKeys: String, CodingKey, CaseIterable {
     case accept = "accept"
@@ -25,12 +41,18 @@ public struct Workspace: Codable, Sendable, Equatable, Hashable {
     case stage = "stage"
     case fallback = "fallback"
     case channels = "channels"
+    case engine = "engine"
+    case host = "host"
+    case ipam = "IPAM"
+    case outcome = "outcome"
   }
 
   /// Creates a new Workspace instance.
   public init(
     accept: String? = nil, attachment: File? = nil, worker: Thread? = nil,
-    stage: Environment? = nil, fallback: ModelDefault? = nil, channels: WorkspaceChannels? = nil
+    stage: Environment? = nil, fallback: ModelDefault? = nil, channels: WorkspaceChannels? = nil,
+    engine: Runtime? = nil, host: Platform? = nil, ipam: IPAM? = nil,
+    outcome: WorkspaceOutcomeEnum? = nil
   ) {
     self.accept = accept
     self.attachment = attachment
@@ -38,6 +60,10 @@ public struct Workspace: Codable, Sendable, Equatable, Hashable {
     self.stage = stage
     self.fallback = fallback
     self.channels = channels
+    self.engine = engine
+    self.host = host
+    self.ipam = ipam
+    self.outcome = outcome
   }
 
   /// Returns a copy of this instance with the given properties replaced. A
@@ -46,12 +72,15 @@ public struct Workspace: Codable, Sendable, Equatable, Hashable {
   public func copy(
     accept: String?? = .none, attachment: File?? = .none, worker: Thread?? = .none,
     stage: Environment?? = .none, fallback: ModelDefault?? = .none,
-    channels: WorkspaceChannels?? = .none
+    channels: WorkspaceChannels?? = .none, engine: Runtime?? = .none, host: Platform?? = .none,
+    ipam: IPAM?? = .none, outcome: WorkspaceOutcomeEnum?? = .none
   ) -> Workspace {
     return Workspace(
       accept: accept ?? self.accept, attachment: attachment ?? self.attachment,
       worker: worker ?? self.worker, stage: stage ?? self.stage,
-      fallback: fallback ?? self.fallback, channels: channels ?? self.channels)
+      fallback: fallback ?? self.fallback, channels: channels ?? self.channels,
+      engine: engine ?? self.engine, host: host ?? self.host, ipam: ipam ?? self.ipam,
+      outcome: outcome ?? self.outcome)
   }
 
   /// Decodes this instance from the given decoder.
@@ -72,6 +101,10 @@ public struct Workspace: Codable, Sendable, Equatable, Hashable {
     self.stage = try container.decodeIfPresent(Environment.self, forKey: .stage)
     self.fallback = try container.decodeIfPresent(ModelDefault.self, forKey: .fallback)
     self.channels = try container.decodeIfPresent(WorkspaceChannels.self, forKey: .channels)
+    self.engine = try container.decodeIfPresent(Runtime.self, forKey: .engine)
+    self.host = try container.decodeIfPresent(Platform.self, forKey: .host)
+    self.ipam = try container.decodeIfPresent(IPAM.self, forKey: .ipam)
+    self.outcome = try container.decodeIfPresent(WorkspaceOutcomeEnum.self, forKey: .outcome)
   }
 
   /// Encodes this instance, omitting nil optional fields from the JSON output.
@@ -88,5 +121,9 @@ public struct Workspace: Codable, Sendable, Equatable, Hashable {
     try container.encodeIfPresent(ObjectSerializer.ordered(self.stage), forKey: .stage)
     try container.encodeIfPresent(ObjectSerializer.ordered(self.fallback), forKey: .fallback)
     try container.encodeIfPresent(ObjectSerializer.ordered(self.channels), forKey: .channels)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.engine), forKey: .engine)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.host), forKey: .host)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.ipam), forKey: .ipam)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.outcome), forKey: .outcome)
   }
 }

@@ -4467,14 +4467,14 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
       RawServer.start(fn _server, socket, _hit, _head ->
         RawServer.head(socket, 200, ["Transfer-Encoding: chunked"])
         RawServer.chunk(socket, "ab")
-        Process.sleep(1_200)
+        Process.sleep(4_500)
         RawServer.chunk(socket, "cd")
         RawServer.finish(socket)
       end)
 
-    response = stream_from(server, "/items/blob", %{}, timeout: 400, idle_timeout: nil)
+    response = stream_from(server, "/items/blob", %{}, timeout: 3_000, idle_timeout: nil)
 
-    assert Enum.join(response.body) == "abcd", "the body outlived the 400 ms timeout"
+    assert Enum.join(response.body) == "abcd", "the body outlived the 3 s timeout"
   end
 
   @tag bhv: "streaming011"

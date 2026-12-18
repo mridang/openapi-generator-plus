@@ -11,11 +11,40 @@ import '../object_serializer.dart';
 
 import 'environment.dart';
 import 'file.dart';
+import 'ipam.dart';
 import 'model_default.dart';
+import 'platform.dart';
+import 'runtime.dart';
 import 'thread.dart';
 import 'workspace_channels.dart';
 
 /// Workspace is a model class generated from the OpenAPI schema.
+/// Typed enum for Workspace.outcome.
+enum WorkspaceOutcomeEnum {
+  /// Represents the value 'reserved_name'.
+  reservedName('reserved_name'),
+
+  /// Represents the value 'invalid_profile'.
+  invalidProfile('invalid_profile');
+
+  final String value;
+  const WorkspaceOutcomeEnum(this.value);
+
+  /// Returns the enum value matching the given [value], or throws.
+  static WorkspaceOutcomeEnum fromJson(String value) {
+    return WorkspaceOutcomeEnum.values.firstWhere(
+      (e) => e.value == value,
+      orElse: () =>
+          throw ArgumentError('Unknown WorkspaceOutcomeEnum value: $value'),
+    );
+  }
+
+  String toJson() => value;
+
+  @override
+  String toString() => value;
+}
+
 class Workspace {
   final String? accept;
 
@@ -29,6 +58,14 @@ class Workspace {
 
   final WorkspaceChannels? channels;
 
+  final Runtime? engine;
+
+  final Platform? host;
+
+  final IPAM? ipam;
+
+  final WorkspaceOutcomeEnum? outcome;
+
   const Workspace({
     this.accept,
     this.attachment,
@@ -36,6 +73,10 @@ class Workspace {
     this.stage,
     this.fallback,
     this.channels,
+    this.engine,
+    this.host,
+    this.ipam,
+    this.outcome,
   });
 
   /// Creates a [Workspace] from a JSON map.
@@ -57,6 +98,18 @@ class Workspace {
             : null,
         channels: json['channels'] != null
             ? WorkspaceChannels.fromJson(json['channels'])
+            : null,
+        engine: json['engine'] != null
+            ? Runtime.fromJson(json['engine'] as Map<String, dynamic>)
+            : null,
+        host: json['host'] != null
+            ? Platform.fromJson(json['host'] as Map<String, dynamic>)
+            : null,
+        ipam: json['IPAM'] != null
+            ? IPAM.fromJson(json['IPAM'] as Map<String, dynamic>)
+            : null,
+        outcome: json['outcome'] != null
+            ? WorkspaceOutcomeEnum.fromJson(json['outcome'] as String)
             : null,
       );
     } on TypeError catch (e) {
@@ -85,6 +138,18 @@ class Workspace {
     if (channels != null) {
       json['channels'] = channels!.toJson();
     }
+    if (engine != null) {
+      json['engine'] = engine!.toJson();
+    }
+    if (host != null) {
+      json['host'] = host!.toJson();
+    }
+    if (ipam != null) {
+      json['IPAM'] = ipam!.toJson();
+    }
+    if (outcome != null) {
+      json['outcome'] = outcome!.toJson();
+    }
     return json;
   }
 
@@ -100,6 +165,10 @@ class Workspace {
     Object? stage = copyUnset,
     Object? fallback = copyUnset,
     Object? channels = copyUnset,
+    Object? engine = copyUnset,
+    Object? host = copyUnset,
+    Object? ipam = copyUnset,
+    Object? outcome = copyUnset,
   }) {
     return Workspace(
       accept: copyField<String>(accept, this.accept),
@@ -108,6 +177,10 @@ class Workspace {
       stage: copyField<Environment>(stage, this.stage),
       fallback: copyField<ModelDefault>(fallback, this.fallback),
       channels: copyField<WorkspaceChannels>(channels, this.channels),
+      engine: copyField<Runtime>(engine, this.engine),
+      host: copyField<Platform>(host, this.host),
+      ipam: copyField<IPAM>(ipam, this.ipam),
+      outcome: copyField<WorkspaceOutcomeEnum>(outcome, this.outcome),
     );
   }
 
@@ -124,7 +197,11 @@ class Workspace {
         worker == other.worker &&
         stage == other.stage &&
         fallback == other.fallback &&
-        channels == other.channels;
+        channels == other.channels &&
+        engine == other.engine &&
+        host == other.host &&
+        ipam == other.ipam &&
+        outcome == other.outcome;
   }
 
   /// hashCode emits Object.hashAll which accepts an arbitrary-length
@@ -133,8 +210,18 @@ class Workspace {
   /// and byte fields are hashed structurally via `DeepCollectionEquality.hash`
   /// so equal instances hash equally.
   @override
-  int get hashCode =>
-      Object.hashAll([accept, attachment, worker, stage, fallback, channels]);
+  int get hashCode => Object.hashAll([
+    accept,
+    attachment,
+    worker,
+    stage,
+    fallback,
+    channels,
+    engine,
+    host,
+    ipam,
+    outcome,
+  ]);
 
   /// Dumps every field; lists, maps
   /// and byte data render element-wise through Dart's own container output.
@@ -142,5 +229,5 @@ class Workspace {
   /// unchanged.
   @override
   String toString() =>
-      'Workspace(accept: $accept, attachment: $attachment, worker: $worker, stage: $stage, fallback: $fallback, channels: $channels)';
+      'Workspace(accept: $accept, attachment: $attachment, worker: $worker, stage: $stage, fallback: $fallback, channels: $channels, engine: $engine, host: $host, ipam: $ipam, outcome: $outcome)';
 }

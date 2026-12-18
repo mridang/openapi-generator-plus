@@ -14,10 +14,13 @@ package com.example.petstore.api
 import com.example.petstore.ApiResult
 import com.example.petstore.BodySource
 import com.example.petstore.api.options.CreateAdoptionOptions
+import com.example.petstore.api.options.FindPetsByStatusOptions
 import com.example.petstore.api.options.GetAdoptionOptions
 import com.example.petstore.api.options.UploadAdoptionContractOptions
 import com.example.petstore.models.Adoption
 import com.example.petstore.models.AdoptionResult
+import com.example.petstore.models.Pet
+import kotlin.collections.List
 import kotlin.uuid.Uuid
 
 /**
@@ -38,6 +41,14 @@ interface AdoptionsApiInterface {
         adoption: Adoption,
         options: CreateAdoptionOptions? = null,
     ): ApiResult<Adoption>
+
+    /** The `findPetsByStatus` operation. */
+    @Deprecated("This operation is deprecated.")
+    suspend fun findPetsByStatus(options: FindPetsByStatusOptions? = null): List<Pet>
+
+    /** The `findPetsByStatus` operation with its status code, headers and body. */
+    @Deprecated("This operation is deprecated.")
+    suspend fun findPetsByStatusWithHttpInfo(options: FindPetsByStatusOptions? = null): ApiResult<List<Pet>>
 
     /** The `getAdoption` operation. */
     suspend fun getAdoption(

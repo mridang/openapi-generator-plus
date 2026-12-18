@@ -132,13 +132,10 @@ final class PhpModelView {
         String paragraph = null;
         String summary = null;
         if (description != null) {
-            if (deprecated) {
+            if (deprecated || external != null) {
                 paragraph = description;
-            } else if (external == null) {
-                summary = description;
             } else {
-                /* With external documentation the summary line is the documentation object as text. */
-                paragraph = text.comment(external.toString());
+                summary = description;
             }
         }
         doc.put("paragraphs", OptionalBlock.of(paragraph));

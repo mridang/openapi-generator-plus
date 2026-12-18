@@ -327,10 +327,14 @@ describe 'gem manifest' do
     spec = Gem::Specification.load(gemspec_path)
     _(spec).wont_be_nil
 
-    declared = spec.dependencies.map(&:name)
-    %w[base64 json].each do |gem_name|
-      _(declared).must_include(gem_name)
+    declared = spec.dependencies.to_h { |dependency| [dependency.name, dependency.requirement] }
+    # Each requirement admits the version Ruby 4.0 bundles, so an application on
+    # Ruby 4.0 resolves the SDK without downgrading it.
+    { 'base64' => '0.3.0', 'bigdecimal' => '4.0.1', 'json' => '2.18.0' }.each do |gem_name, bundled|
+      _(declared.keys).must_include(gem_name)
+      _(declared[gem_name].satisfied_by?(Gem::Version.new(bundled))).must_equal(true)
     end
+    _(declared['bigdecimal'].satisfied_by?(Gem::Version.new('3.1.0'))).must_equal(true)
   end
 
   # set-gem-shadows-core: Set is core since Ruby 3.2, so the gemspec must not

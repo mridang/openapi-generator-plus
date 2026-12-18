@@ -58,6 +58,8 @@ dotnet_diagnostic.CA1032.severity = none
 
 # Type, member and enum-member names come from the OpenAPI document and from
 # the cross-SDK naming contract, so the generator cannot rename them.
+# CA1700 rejects any enum member whose name contains Reserved, such as the wire value reserved_name.
+dotnet_diagnostic.CA1700.severity = none
 dotnet_diagnostic.CA1008.severity = none
 dotnet_diagnostic.CA1707.severity = none
 dotnet_diagnostic.CA1711.severity = none

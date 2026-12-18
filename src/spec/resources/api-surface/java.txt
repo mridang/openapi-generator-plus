@@ -114,6 +114,8 @@ com.example.petstore.Client: public com.example.petstore.api.DocumentsApi getDoc
 com.example.petstore.Client: public com.example.petstore.api.DocumentsApiInterface getDocuments()
 com.example.petstore.Client: public com.example.petstore.api.HealthApi getHealth()
 com.example.petstore.Client: public com.example.petstore.api.HealthApiInterface getHealth()
+com.example.petstore.Client: public com.example.petstore.api.NoticesApi getNotices()
+com.example.petstore.Client: public com.example.petstore.api.NoticesApiInterface getNotices()
 com.example.petstore.Client: public com.example.petstore.api.PetApi getPet()
 com.example.petstore.Client: public com.example.petstore.api.PetApiInterface getPet()
 com.example.petstore.Client: public com.example.petstore.api.ProblemsApi getProblems()
@@ -125,6 +127,7 @@ com.example.petstore.Client: public com.example.petstore.api.TasksApiInterface g
 com.example.petstore.Client: public final com.example.petstore.api.AdoptionsApi adoptions
 com.example.petstore.Client: public final com.example.petstore.api.DocumentsApi documents
 com.example.petstore.Client: public final com.example.petstore.api.HealthApi health
+com.example.petstore.Client: public final com.example.petstore.api.NoticesApi notices
 com.example.petstore.Client: public final com.example.petstore.api.PetApi pet
 com.example.petstore.Client: public final com.example.petstore.api.ProblemsApi problems
 com.example.petstore.Client: public final com.example.petstore.api.StoreApi store
@@ -138,6 +141,7 @@ com.example.petstore.Client: public void close()
 com.example.petstore.ClientInterface: public abstract com.example.petstore.api.AdoptionsApiInterface getAdoptions()
 com.example.petstore.ClientInterface: public abstract com.example.petstore.api.DocumentsApiInterface getDocuments()
 com.example.petstore.ClientInterface: public abstract com.example.petstore.api.HealthApiInterface getHealth()
+com.example.petstore.ClientInterface: public abstract com.example.petstore.api.NoticesApiInterface getNotices()
 com.example.petstore.ClientInterface: public abstract com.example.petstore.api.PetApiInterface getPet()
 com.example.petstore.ClientInterface: public abstract com.example.petstore.api.ProblemsApiInterface getProblems()
 com.example.petstore.ClientInterface: public abstract com.example.petstore.api.StoreApiInterface getStore()
@@ -341,6 +345,8 @@ com.example.petstore.api.AdoptionsApi: public com.example.petstore.ApiResult<com
 com.example.petstore.api.AdoptionsApi: public com.example.petstore.ApiResult<com.example.petstore.models.AdoptionResult> getAdoptionWithHttpInfo(java.util.UUID, com.example.petstore.api.options.GetAdoptionOptions)
 com.example.petstore.api.AdoptionsApi: public com.example.petstore.ApiResult<java.lang.Void> uploadAdoptionContractWithHttpInfo(java.util.UUID, com.example.petstore.BodySource)
 com.example.petstore.api.AdoptionsApi: public com.example.petstore.ApiResult<java.lang.Void> uploadAdoptionContractWithHttpInfo(java.util.UUID, com.example.petstore.BodySource, com.example.petstore.api.options.UploadAdoptionContractOptions)
+com.example.petstore.api.AdoptionsApi: public com.example.petstore.ApiResult<java.util.List<com.example.petstore.models.Pet>> findPetsByStatusWithHttpInfo()
+com.example.petstore.api.AdoptionsApi: public com.example.petstore.ApiResult<java.util.List<com.example.petstore.models.Pet>> findPetsByStatusWithHttpInfo(com.example.petstore.api.options.FindPetsByStatusOptions)
 com.example.petstore.api.AdoptionsApi: public com.example.petstore.api.AdoptionsApi()
 com.example.petstore.api.AdoptionsApi: public com.example.petstore.api.AdoptionsApi(com.example.petstore.ApiClient, com.example.petstore.Configuration)
 com.example.petstore.api.AdoptionsApi: public com.example.petstore.api.AdoptionsApi(com.example.petstore.ApiClient, com.example.petstore.Configuration, com.example.petstore.auth.Authenticator)
@@ -349,19 +355,25 @@ com.example.petstore.api.AdoptionsApi: public com.example.petstore.models.Adopti
 com.example.petstore.api.AdoptionsApi: public com.example.petstore.models.Adoption createAdoption(com.example.petstore.models.Adoption, com.example.petstore.api.options.CreateAdoptionOptions)
 com.example.petstore.api.AdoptionsApi: public com.example.petstore.models.AdoptionResult getAdoption(java.util.UUID)
 com.example.petstore.api.AdoptionsApi: public com.example.petstore.models.AdoptionResult getAdoption(java.util.UUID, com.example.petstore.api.options.GetAdoptionOptions)
+com.example.petstore.api.AdoptionsApi: public java.util.List<com.example.petstore.models.Pet> findPetsByStatus()
+com.example.petstore.api.AdoptionsApi: public java.util.List<com.example.petstore.models.Pet> findPetsByStatus(com.example.petstore.api.options.FindPetsByStatusOptions)
 com.example.petstore.api.AdoptionsApi: public void uploadAdoptionContract(java.util.UUID, com.example.petstore.BodySource)
 com.example.petstore.api.AdoptionsApi: public void uploadAdoptionContract(java.util.UUID, com.example.petstore.BodySource, com.example.petstore.api.options.UploadAdoptionContractOptions)
 com.example.petstore.api.AdoptionsApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.models.Adoption> createAdoptionWithHttpInfo(com.example.petstore.models.Adoption, com.example.petstore.api.options.CreateAdoptionOptions)
 com.example.petstore.api.AdoptionsApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.models.AdoptionResult> getAdoptionWithHttpInfo(java.util.UUID, com.example.petstore.api.options.GetAdoptionOptions)
 com.example.petstore.api.AdoptionsApiInterface: public abstract com.example.petstore.ApiResult<java.lang.Void> uploadAdoptionContractWithHttpInfo(java.util.UUID, com.example.petstore.BodySource, com.example.petstore.api.options.UploadAdoptionContractOptions)
+com.example.petstore.api.AdoptionsApiInterface: public abstract com.example.petstore.ApiResult<java.util.List<com.example.petstore.models.Pet>> findPetsByStatusWithHttpInfo(com.example.petstore.api.options.FindPetsByStatusOptions)
 com.example.petstore.api.AdoptionsApiInterface: public abstract com.example.petstore.models.Adoption createAdoption(com.example.petstore.models.Adoption, com.example.petstore.api.options.CreateAdoptionOptions)
 com.example.petstore.api.AdoptionsApiInterface: public abstract com.example.petstore.models.AdoptionResult getAdoption(java.util.UUID, com.example.petstore.api.options.GetAdoptionOptions)
+com.example.petstore.api.AdoptionsApiInterface: public abstract java.util.List<com.example.petstore.models.Pet> findPetsByStatus(com.example.petstore.api.options.FindPetsByStatusOptions)
 com.example.petstore.api.AdoptionsApiInterface: public abstract void uploadAdoptionContract(java.util.UUID, com.example.petstore.BodySource, com.example.petstore.api.options.UploadAdoptionContractOptions)
 com.example.petstore.api.AdoptionsApiInterface: public default com.example.petstore.ApiResult<com.example.petstore.models.Adoption> createAdoptionWithHttpInfo(com.example.petstore.models.Adoption)
 com.example.petstore.api.AdoptionsApiInterface: public default com.example.petstore.ApiResult<com.example.petstore.models.AdoptionResult> getAdoptionWithHttpInfo(java.util.UUID)
 com.example.petstore.api.AdoptionsApiInterface: public default com.example.petstore.ApiResult<java.lang.Void> uploadAdoptionContractWithHttpInfo(java.util.UUID, com.example.petstore.BodySource)
+com.example.petstore.api.AdoptionsApiInterface: public default com.example.petstore.ApiResult<java.util.List<com.example.petstore.models.Pet>> findPetsByStatusWithHttpInfo()
 com.example.petstore.api.AdoptionsApiInterface: public default com.example.petstore.models.Adoption createAdoption(com.example.petstore.models.Adoption)
 com.example.petstore.api.AdoptionsApiInterface: public default com.example.petstore.models.AdoptionResult getAdoption(java.util.UUID)
+com.example.petstore.api.AdoptionsApiInterface: public default java.util.List<com.example.petstore.models.Pet> findPetsByStatus()
 com.example.petstore.api.AdoptionsApiInterface: public default void uploadAdoptionContract(java.util.UUID, com.example.petstore.BodySource)
 com.example.petstore.api.BaseApi: protected <T> T invokeApi(java.lang.String, java.lang.String, java.lang.String, java.util.Map<java.lang.String, java.lang.Object>, java.util.Map<java.lang.String, java.lang.String>, java.lang.Object, java.lang.String[], java.lang.String, java.lang.reflect.Type, com.example.petstore.auth.Authenticator)
 com.example.petstore.api.BaseApi: protected <T> com.example.petstore.ApiResult<T> invokeApiForResult(java.lang.String, java.lang.String, java.lang.String, java.util.Map<java.lang.String, java.lang.Object>, java.util.Map<java.lang.String, java.lang.String>, java.lang.Object, java.lang.String[], java.lang.String, java.lang.reflect.Type, com.example.petstore.auth.Authenticator)
@@ -419,6 +431,30 @@ com.example.petstore.api.HealthApiInterface: public default com.example.petstore
 com.example.petstore.api.HealthApiInterface: public default com.example.petstore.ApiResult<java.lang.String> probeHealthWithHttpInfo(com.example.petstore.models.ProbeHealthProbeParameter)
 com.example.petstore.api.HealthApiInterface: public default java.lang.String pingHealth()
 com.example.petstore.api.HealthApiInterface: public default java.lang.String probeHealth(com.example.petstore.models.ProbeHealthProbeParameter)
+com.example.petstore.api.NoticesApi: public com.example.petstore.ApiResult<com.example.petstore.models.NoticeAcknowledgement> acknowledgeNoticeWithHttpInfo()
+com.example.petstore.api.NoticesApi: public com.example.petstore.ApiResult<com.example.petstore.models.NoticeAcknowledgement> acknowledgeNoticeWithHttpInfo(com.example.petstore.api.options.AcknowledgeNoticeOptions)
+com.example.petstore.api.NoticesApi: public com.example.petstore.ApiResult<java.lang.Void> attachNoticeImageWithHttpInfo(com.example.petstore.BodySource)
+com.example.petstore.api.NoticesApi: public com.example.petstore.ApiResult<java.lang.Void> attachNoticeImageWithHttpInfo(com.example.petstore.BodySource, com.example.petstore.api.options.AttachNoticeImageOptions)
+com.example.petstore.api.NoticesApi: public com.example.petstore.ApiResult<java.lang.Void> attachNoticeImageWithHttpInfo(com.example.petstore.BodySource, com.example.petstore.api.options.AttachNoticeImageOptions, java.lang.String)
+com.example.petstore.api.NoticesApi: public com.example.petstore.api.NoticesApi()
+com.example.petstore.api.NoticesApi: public com.example.petstore.api.NoticesApi(com.example.petstore.ApiClient, com.example.petstore.Configuration)
+com.example.petstore.api.NoticesApi: public com.example.petstore.api.NoticesApi(com.example.petstore.ApiClient, com.example.petstore.Configuration, com.example.petstore.auth.Authenticator)
+com.example.petstore.api.NoticesApi: public com.example.petstore.api.NoticesApi(com.example.petstore.ApiClient, com.example.petstore.Configuration, com.example.petstore.auth.Authenticator, java.util.Map<java.lang.String, com.example.petstore.auth.Authenticator>)
+com.example.petstore.api.NoticesApi: public com.example.petstore.models.NoticeAcknowledgement acknowledgeNotice()
+com.example.petstore.api.NoticesApi: public com.example.petstore.models.NoticeAcknowledgement acknowledgeNotice(com.example.petstore.api.options.AcknowledgeNoticeOptions)
+com.example.petstore.api.NoticesApi: public void attachNoticeImage(com.example.petstore.BodySource)
+com.example.petstore.api.NoticesApi: public void attachNoticeImage(com.example.petstore.BodySource, com.example.petstore.api.options.AttachNoticeImageOptions)
+com.example.petstore.api.NoticesApi: public void attachNoticeImage(com.example.petstore.BodySource, com.example.petstore.api.options.AttachNoticeImageOptions, java.lang.String)
+com.example.petstore.api.NoticesApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.models.NoticeAcknowledgement> acknowledgeNoticeWithHttpInfo(com.example.petstore.api.options.AcknowledgeNoticeOptions)
+com.example.petstore.api.NoticesApiInterface: public abstract com.example.petstore.ApiResult<java.lang.Void> attachNoticeImageWithHttpInfo(com.example.petstore.BodySource, com.example.petstore.api.options.AttachNoticeImageOptions)
+com.example.petstore.api.NoticesApiInterface: public abstract com.example.petstore.ApiResult<java.lang.Void> attachNoticeImageWithHttpInfo(com.example.petstore.BodySource, com.example.petstore.api.options.AttachNoticeImageOptions, java.lang.String)
+com.example.petstore.api.NoticesApiInterface: public abstract com.example.petstore.models.NoticeAcknowledgement acknowledgeNotice(com.example.petstore.api.options.AcknowledgeNoticeOptions)
+com.example.petstore.api.NoticesApiInterface: public abstract void attachNoticeImage(com.example.petstore.BodySource, com.example.petstore.api.options.AttachNoticeImageOptions)
+com.example.petstore.api.NoticesApiInterface: public abstract void attachNoticeImage(com.example.petstore.BodySource, com.example.petstore.api.options.AttachNoticeImageOptions, java.lang.String)
+com.example.petstore.api.NoticesApiInterface: public default com.example.petstore.ApiResult<com.example.petstore.models.NoticeAcknowledgement> acknowledgeNoticeWithHttpInfo()
+com.example.petstore.api.NoticesApiInterface: public default com.example.petstore.ApiResult<java.lang.Void> attachNoticeImageWithHttpInfo(com.example.petstore.BodySource)
+com.example.petstore.api.NoticesApiInterface: public default com.example.petstore.models.NoticeAcknowledgement acknowledgeNotice()
+com.example.petstore.api.NoticesApiInterface: public default void attachNoticeImage(com.example.petstore.BodySource)
 com.example.petstore.api.PetApi$GetExternalPetInfoServer$Server0: public com.example.petstore.api.PetApi$GetExternalPetInfoServer$Server0()
 com.example.petstore.api.PetApi$GetExternalPetInfoServer$Server0: public final boolean equals(java.lang.Object)
 com.example.petstore.api.PetApi$GetExternalPetInfoServer$Server0: public final int hashCode()
@@ -1287,6 +1323,17 @@ com.example.petstore.api.options.AUDITR153Options: public java.lang.Integer maxR
 com.example.petstore.api.options.AUDITR153Options: public java.lang.Integer timeout()
 com.example.petstore.api.options.AUDITR153Options: public java.lang.String rawQuery()
 com.example.petstore.api.options.AUDITR153Options: public java.util.Map<java.lang.String, java.lang.String> headers()
+com.example.petstore.api.options.AcknowledgeNoticeOptions: public com.example.petstore.api.options.AcknowledgeNoticeOptions headers(java.util.Map<java.lang.String, java.lang.String>)
+com.example.petstore.api.options.AcknowledgeNoticeOptions: public com.example.petstore.api.options.AcknowledgeNoticeOptions maxRetries(java.lang.Integer)
+com.example.petstore.api.options.AcknowledgeNoticeOptions: public com.example.petstore.api.options.AcknowledgeNoticeOptions rawQuery(java.lang.String)
+com.example.petstore.api.options.AcknowledgeNoticeOptions: public com.example.petstore.api.options.AcknowledgeNoticeOptions reference(java.lang.String)
+com.example.petstore.api.options.AcknowledgeNoticeOptions: public com.example.petstore.api.options.AcknowledgeNoticeOptions timeout(java.lang.Integer)
+com.example.petstore.api.options.AcknowledgeNoticeOptions: public com.example.petstore.api.options.AcknowledgeNoticeOptions()
+com.example.petstore.api.options.AcknowledgeNoticeOptions: public java.lang.Integer maxRetries()
+com.example.petstore.api.options.AcknowledgeNoticeOptions: public java.lang.Integer timeout()
+com.example.petstore.api.options.AcknowledgeNoticeOptions: public java.lang.String rawQuery()
+com.example.petstore.api.options.AcknowledgeNoticeOptions: public java.lang.String reference()
+com.example.petstore.api.options.AcknowledgeNoticeOptions: public java.util.Map<java.lang.String, java.lang.String> headers()
 com.example.petstore.api.options.AddPetLabelFormOptions: public com.example.petstore.api.options.AddPetLabelFormOptions headers(java.util.Map<java.lang.String, java.lang.String>)
 com.example.petstore.api.options.AddPetLabelFormOptions: public com.example.petstore.api.options.AddPetLabelFormOptions maxRetries(java.lang.Integer)
 com.example.petstore.api.options.AddPetLabelFormOptions: public com.example.petstore.api.options.AddPetLabelFormOptions rawQuery(java.lang.String)
@@ -1348,6 +1395,15 @@ com.example.petstore.api.options.AppendPetNoteOptions: public java.lang.Integer 
 com.example.petstore.api.options.AppendPetNoteOptions: public java.lang.String note()
 com.example.petstore.api.options.AppendPetNoteOptions: public java.lang.String rawQuery()
 com.example.petstore.api.options.AppendPetNoteOptions: public java.util.Map<java.lang.String, java.lang.String> headers()
+com.example.petstore.api.options.AttachNoticeImageOptions: public com.example.petstore.api.options.AttachNoticeImageOptions headers(java.util.Map<java.lang.String, java.lang.String>)
+com.example.petstore.api.options.AttachNoticeImageOptions: public com.example.petstore.api.options.AttachNoticeImageOptions maxRetries(java.lang.Integer)
+com.example.petstore.api.options.AttachNoticeImageOptions: public com.example.petstore.api.options.AttachNoticeImageOptions rawQuery(java.lang.String)
+com.example.petstore.api.options.AttachNoticeImageOptions: public com.example.petstore.api.options.AttachNoticeImageOptions timeout(java.lang.Integer)
+com.example.petstore.api.options.AttachNoticeImageOptions: public com.example.petstore.api.options.AttachNoticeImageOptions()
+com.example.petstore.api.options.AttachNoticeImageOptions: public java.lang.Integer maxRetries()
+com.example.petstore.api.options.AttachNoticeImageOptions: public java.lang.Integer timeout()
+com.example.petstore.api.options.AttachNoticeImageOptions: public java.lang.String rawQuery()
+com.example.petstore.api.options.AttachNoticeImageOptions: public java.util.Map<java.lang.String, java.lang.String> headers()
 com.example.petstore.api.options.AttachPetFilesOptions: public com.example.petstore.BodySource file()
 com.example.petstore.api.options.AttachPetFilesOptions: public com.example.petstore.api.options.AttachPetFilesOptions caption(java.lang.String)
 com.example.petstore.api.options.AttachPetFilesOptions: public com.example.petstore.api.options.AttachPetFilesOptions headers(java.util.Map<java.lang.String, java.lang.String>)
@@ -2844,6 +2900,15 @@ com.example.petstore.models.Account: public final java.lang.String username
 com.example.petstore.models.Account: public int hashCode()
 com.example.petstore.models.Account: public java.lang.String toString()
 com.example.petstore.models.Account: public static com.example.petstore.models.Account$Builder builder()
+com.example.petstore.models.AcknowledgeNoticeRequest$Builder: public com.example.petstore.models.AcknowledgeNoticeRequest build()
+com.example.petstore.models.AcknowledgeNoticeRequest$Builder: public com.example.petstore.models.AcknowledgeNoticeRequest$Builder reference(java.lang.String)
+com.example.petstore.models.AcknowledgeNoticeRequest: public boolean equals(java.lang.Object)
+com.example.petstore.models.AcknowledgeNoticeRequest: public com.example.petstore.models.AcknowledgeNoticeRequest$Builder toBuilder()
+com.example.petstore.models.AcknowledgeNoticeRequest: public com.example.petstore.models.AcknowledgeNoticeRequest()
+com.example.petstore.models.AcknowledgeNoticeRequest: public final java.lang.String reference
+com.example.petstore.models.AcknowledgeNoticeRequest: public int hashCode()
+com.example.petstore.models.AcknowledgeNoticeRequest: public java.lang.String toString()
+com.example.petstore.models.AcknowledgeNoticeRequest: public static com.example.petstore.models.AcknowledgeNoticeRequest$Builder builder()
 com.example.petstore.models.AddPetPhotosRequest$Builder: public com.example.petstore.models.AddPetPhotosRequest build()
 com.example.petstore.models.AddPetPhotosRequest$Builder: public com.example.petstore.models.AddPetPhotosRequest$Builder files(java.util.List<java.io.InputStream>)
 com.example.petstore.models.AddPetPhotosRequest$Builder: public com.example.petstore.models.AddPetPhotosRequest$Builder metadata(com.example.petstore.models.PhotoMetadata)
@@ -3173,6 +3238,16 @@ com.example.petstore.models.Car: public final java.lang.Integer doorCount
 com.example.petstore.models.Car: public int hashCode()
 com.example.petstore.models.Car: public java.lang.String toString()
 com.example.petstore.models.Car: public static com.example.petstore.models.Car$Builder builder()
+com.example.petstore.models.CatalogEntry: protected com.example.petstore.models.CatalogEntry()
+com.example.petstore.models.CatalogEntryBase$Builder: public com.example.petstore.models.CatalogEntryBase build()
+com.example.petstore.models.CatalogEntryBase$Builder: public com.example.petstore.models.CatalogEntryBase$Builder legacyCode(java.lang.String)
+com.example.petstore.models.CatalogEntryBase: public boolean equals(java.lang.Object)
+com.example.petstore.models.CatalogEntryBase: public com.example.petstore.models.CatalogEntryBase$Builder toBuilder()
+com.example.petstore.models.CatalogEntryBase: public com.example.petstore.models.CatalogEntryBase(java.lang.String)
+com.example.petstore.models.CatalogEntryBase: public final java.lang.String legacyCode
+com.example.petstore.models.CatalogEntryBase: public int hashCode()
+com.example.petstore.models.CatalogEntryBase: public java.lang.String toString()
+com.example.petstore.models.CatalogEntryBase: public static com.example.petstore.models.CatalogEntryBase$Builder builder()
 com.example.petstore.models.Category$Builder: public com.example.petstore.models.Category build()
 com.example.petstore.models.Category$Builder: public com.example.petstore.models.Category$Builder annotation(java.lang.Object)
 com.example.petstore.models.Category$Builder: public com.example.petstore.models.Category$Builder id(java.lang.Long)
@@ -3695,6 +3770,23 @@ com.example.petstore.models.Environment: public final java.lang.String region
 com.example.petstore.models.Environment: public int hashCode()
 com.example.petstore.models.Environment: public java.lang.String toString()
 com.example.petstore.models.Environment: public static com.example.petstore.models.Environment$Builder builder()
+com.example.petstore.models.EpisodeEntry$Builder: public com.example.petstore.models.EpisodeEntry build()
+com.example.petstore.models.EpisodeEntry$Builder: public com.example.petstore.models.EpisodeEntry$Builder legacyCode(java.lang.String)
+com.example.petstore.models.EpisodeEntry$Builder: public com.example.petstore.models.EpisodeEntry$Builder type(com.example.petstore.models.EpisodeEntry$TypeEnum)
+com.example.petstore.models.EpisodeEntry$TypeEnum: public java.lang.String getValue()
+com.example.petstore.models.EpisodeEntry$TypeEnum: public java.lang.String toString()
+com.example.petstore.models.EpisodeEntry$TypeEnum: public static com.example.petstore.models.EpisodeEntry$TypeEnum fromValue(java.lang.String)
+com.example.petstore.models.EpisodeEntry$TypeEnum: public static com.example.petstore.models.EpisodeEntry$TypeEnum valueOf(java.lang.String)
+com.example.petstore.models.EpisodeEntry$TypeEnum: public static com.example.petstore.models.EpisodeEntry$TypeEnum[] values()
+com.example.petstore.models.EpisodeEntry$TypeEnum: public static final com.example.petstore.models.EpisodeEntry$TypeEnum EPISODE
+com.example.petstore.models.EpisodeEntry: public boolean equals(java.lang.Object)
+com.example.petstore.models.EpisodeEntry: public com.example.petstore.models.EpisodeEntry$Builder toBuilder()
+com.example.petstore.models.EpisodeEntry: public com.example.petstore.models.EpisodeEntry(java.lang.String)
+com.example.petstore.models.EpisodeEntry: public final com.example.petstore.models.EpisodeEntry$TypeEnum type
+com.example.petstore.models.EpisodeEntry: public final java.lang.String legacyCode
+com.example.petstore.models.EpisodeEntry: public int hashCode()
+com.example.petstore.models.EpisodeEntry: public java.lang.String toString()
+com.example.petstore.models.EpisodeEntry: public static com.example.petstore.models.EpisodeEntry$Builder builder()
 com.example.petstore.models.File$Builder: public com.example.petstore.models.File build()
 com.example.petstore.models.File$Builder: public com.example.petstore.models.File$Builder size(java.lang.Long)
 com.example.petstore.models.File2$Builder: public com.example.petstore.models.File2 build()
@@ -3788,6 +3880,15 @@ com.example.petstore.models.GetWorkspaceWindowParameter: public final java.lang.
 com.example.petstore.models.GetWorkspaceWindowParameter: public int hashCode()
 com.example.petstore.models.GetWorkspaceWindowParameter: public java.lang.String toString()
 com.example.petstore.models.GetWorkspaceWindowParameter: public static com.example.petstore.models.GetWorkspaceWindowParameter$Builder builder()
+com.example.petstore.models.IPAM$Builder: public com.example.petstore.models.IPAM build()
+com.example.petstore.models.IPAM$Builder: public com.example.petstore.models.IPAM$Builder driver(java.lang.String)
+com.example.petstore.models.IPAM: public boolean equals(java.lang.Object)
+com.example.petstore.models.IPAM: public com.example.petstore.models.IPAM$Builder toBuilder()
+com.example.petstore.models.IPAM: public com.example.petstore.models.IPAM()
+com.example.petstore.models.IPAM: public final java.lang.String driver
+com.example.petstore.models.IPAM: public int hashCode()
+com.example.petstore.models.IPAM: public java.lang.String toString()
+com.example.petstore.models.IPAM: public static com.example.petstore.models.IPAM$Builder builder()
 com.example.petstore.models.IdOrCode: public boolean equals(java.lang.Object)
 com.example.petstore.models.IdOrCode: public boolean isString()
 com.example.petstore.models.IdOrCode: public boolean isString2()
@@ -4016,6 +4117,15 @@ com.example.petstore.models.ModelError: public final java.lang.String message
 com.example.petstore.models.ModelError: public int hashCode()
 com.example.petstore.models.ModelError: public java.lang.String toString()
 com.example.petstore.models.ModelError: public static com.example.petstore.models.ModelError$Builder builder()
+com.example.petstore.models.ModelRuntime$Builder: public com.example.petstore.models.ModelRuntime build()
+com.example.petstore.models.ModelRuntime$Builder: public com.example.petstore.models.ModelRuntime$Builder path(java.lang.String)
+com.example.petstore.models.ModelRuntime: public boolean equals(java.lang.Object)
+com.example.petstore.models.ModelRuntime: public com.example.petstore.models.ModelRuntime$Builder toBuilder()
+com.example.petstore.models.ModelRuntime: public com.example.petstore.models.ModelRuntime()
+com.example.petstore.models.ModelRuntime: public final java.lang.String path
+com.example.petstore.models.ModelRuntime: public int hashCode()
+com.example.petstore.models.ModelRuntime: public java.lang.String toString()
+com.example.petstore.models.ModelRuntime: public static com.example.petstore.models.ModelRuntime$Builder builder()
 com.example.petstore.models.ModelThread$Builder: public com.example.petstore.models.ModelThread build()
 com.example.petstore.models.ModelThread$Builder: public com.example.petstore.models.ModelThread$Builder topic(java.lang.String)
 com.example.petstore.models.ModelThread: public boolean equals(java.lang.Object)
@@ -4086,6 +4196,17 @@ com.example.petstore.models.Note: public final java.lang.String text
 com.example.petstore.models.Note: public int hashCode()
 com.example.petstore.models.Note: public java.lang.String toString()
 com.example.petstore.models.Note: public static com.example.petstore.models.Note$Builder builder()
+com.example.petstore.models.NoticeAcknowledgement$Builder: public com.example.petstore.models.NoticeAcknowledgement build()
+com.example.petstore.models.NoticeAcknowledgement$Builder: public com.example.petstore.models.NoticeAcknowledgement$Builder hosts(java.lang.String)
+com.example.petstore.models.NoticeAcknowledgement$Builder: public com.example.petstore.models.NoticeAcknowledgement$Builder ok(java.lang.Boolean)
+com.example.petstore.models.NoticeAcknowledgement: public boolean equals(java.lang.Object)
+com.example.petstore.models.NoticeAcknowledgement: public com.example.petstore.models.NoticeAcknowledgement$Builder toBuilder()
+com.example.petstore.models.NoticeAcknowledgement: public com.example.petstore.models.NoticeAcknowledgement(java.lang.Boolean)
+com.example.petstore.models.NoticeAcknowledgement: public final java.lang.Boolean ok
+com.example.petstore.models.NoticeAcknowledgement: public final java.lang.String hosts
+com.example.petstore.models.NoticeAcknowledgement: public int hashCode()
+com.example.petstore.models.NoticeAcknowledgement: public java.lang.String toString()
+com.example.petstore.models.NoticeAcknowledgement: public static com.example.petstore.models.NoticeAcknowledgement$Builder builder()
 com.example.petstore.models.NullableBalance$Builder: public com.example.petstore.models.NullableBalance build()
 com.example.petstore.models.NullableBalance$Builder: public com.example.petstore.models.NullableBalance$Builder balance(java.math.BigDecimal)
 com.example.petstore.models.NullableBalance: public boolean equals(java.lang.Object)
@@ -4494,6 +4615,15 @@ com.example.petstore.models.PlanShelvesRequest: public final java.util.Map<java.
 com.example.petstore.models.PlanShelvesRequest: public int hashCode()
 com.example.petstore.models.PlanShelvesRequest: public java.lang.String toString()
 com.example.petstore.models.PlanShelvesRequest: public static com.example.petstore.models.PlanShelvesRequest$Builder builder()
+com.example.petstore.models.Platform$Builder: public com.example.petstore.models.Platform build()
+com.example.petstore.models.Platform$Builder: public com.example.petstore.models.Platform$Builder name(java.lang.String)
+com.example.petstore.models.Platform: public boolean equals(java.lang.Object)
+com.example.petstore.models.Platform: public com.example.petstore.models.Platform$Builder toBuilder()
+com.example.petstore.models.Platform: public com.example.petstore.models.Platform()
+com.example.petstore.models.Platform: public final java.lang.String name
+com.example.petstore.models.Platform: public int hashCode()
+com.example.petstore.models.Platform: public java.lang.String toString()
+com.example.petstore.models.Platform: public static com.example.petstore.models.Platform$Builder builder()
 com.example.petstore.models.PortExposure$Builder: public com.example.petstore.models.PortExposure build()
 com.example.petstore.models.PortExposure$Builder: public com.example.petstore.models.PortExposure$Builder exposedPorts(java.util.Map<java.lang.String, java.lang.Object>)
 com.example.petstore.models.PortExposure$Builder: public com.example.petstore.models.PortExposure$Builder marker(java.lang.Object)
@@ -5229,6 +5359,31 @@ com.example.petstore.models.TracingConfiguration: public java.util.Optional<com.
 com.example.petstore.models.TracingConfiguration: public java.util.Optional<java.lang.String> asString()
 com.example.petstore.models.TracingConfiguration: public static com.example.petstore.models.TracingConfiguration ofString(java.lang.String)
 com.example.petstore.models.TracingConfiguration: public static com.example.petstore.models.TracingConfiguration ofTracingConfiguration2(com.example.petstore.models.TracingConfiguration2)
+com.example.petstore.models.TrackEntry$Builder: public com.example.petstore.models.TrackEntry build()
+com.example.petstore.models.TrackEntry$Builder: public com.example.petstore.models.TrackEntry$Builder legacyCode(java.lang.String)
+com.example.petstore.models.TrackEntry$Builder: public com.example.petstore.models.TrackEntry$Builder medium(com.example.petstore.models.TrackEntry$MediumEnum)
+com.example.petstore.models.TrackEntry$Builder: public com.example.petstore.models.TrackEntry$Builder type(com.example.petstore.models.TrackEntry$TypeEnum)
+com.example.petstore.models.TrackEntry$MediumEnum: public java.lang.String getValue()
+com.example.petstore.models.TrackEntry$MediumEnum: public java.lang.String toString()
+com.example.petstore.models.TrackEntry$MediumEnum: public static com.example.petstore.models.TrackEntry$MediumEnum fromValue(java.lang.String)
+com.example.petstore.models.TrackEntry$MediumEnum: public static com.example.petstore.models.TrackEntry$MediumEnum valueOf(java.lang.String)
+com.example.petstore.models.TrackEntry$MediumEnum: public static com.example.petstore.models.TrackEntry$MediumEnum[] values()
+com.example.petstore.models.TrackEntry$MediumEnum: public static final com.example.petstore.models.TrackEntry$MediumEnum AUDIO
+com.example.petstore.models.TrackEntry$TypeEnum: public java.lang.String getValue()
+com.example.petstore.models.TrackEntry$TypeEnum: public java.lang.String toString()
+com.example.petstore.models.TrackEntry$TypeEnum: public static com.example.petstore.models.TrackEntry$TypeEnum fromValue(java.lang.String)
+com.example.petstore.models.TrackEntry$TypeEnum: public static com.example.petstore.models.TrackEntry$TypeEnum valueOf(java.lang.String)
+com.example.petstore.models.TrackEntry$TypeEnum: public static com.example.petstore.models.TrackEntry$TypeEnum[] values()
+com.example.petstore.models.TrackEntry$TypeEnum: public static final com.example.petstore.models.TrackEntry$TypeEnum TRACK
+com.example.petstore.models.TrackEntry: public boolean equals(java.lang.Object)
+com.example.petstore.models.TrackEntry: public com.example.petstore.models.TrackEntry$Builder toBuilder()
+com.example.petstore.models.TrackEntry: public com.example.petstore.models.TrackEntry(java.lang.String)
+com.example.petstore.models.TrackEntry: public final com.example.petstore.models.TrackEntry$MediumEnum medium
+com.example.petstore.models.TrackEntry: public final com.example.petstore.models.TrackEntry$TypeEnum type
+com.example.petstore.models.TrackEntry: public final java.lang.String legacyCode
+com.example.petstore.models.TrackEntry: public int hashCode()
+com.example.petstore.models.TrackEntry: public java.lang.String toString()
+com.example.petstore.models.TrackEntry: public static com.example.petstore.models.TrackEntry$Builder builder()
 com.example.petstore.models.TreatmentChoice: public boolean equals(java.lang.Object)
 com.example.petstore.models.TreatmentChoice: public boolean isMedication()
 com.example.petstore.models.TreatmentChoice: public boolean isSurgery()
@@ -5383,19 +5538,34 @@ com.example.petstore.models.WireNameShapes: public int hashCode()
 com.example.petstore.models.WireNameShapes: public java.lang.String toString()
 com.example.petstore.models.WireNameShapes: public static com.example.petstore.models.WireNameShapes$Builder builder()
 com.example.petstore.models.Workspace$Builder: public com.example.petstore.models.Workspace build()
+com.example.petstore.models.Workspace$Builder: public com.example.petstore.models.Workspace$Builder IPAM(com.example.petstore.models.IPAM)
 com.example.petstore.models.Workspace$Builder: public com.example.petstore.models.Workspace$Builder accept(java.lang.String)
 com.example.petstore.models.Workspace$Builder: public com.example.petstore.models.Workspace$Builder attachment(com.example.petstore.models.File)
 com.example.petstore.models.Workspace$Builder: public com.example.petstore.models.Workspace$Builder channels(com.example.petstore.models.WorkspaceChannels)
+com.example.petstore.models.Workspace$Builder: public com.example.petstore.models.Workspace$Builder engine(com.example.petstore.models.ModelRuntime)
 com.example.petstore.models.Workspace$Builder: public com.example.petstore.models.Workspace$Builder fallback(com.example.petstore.models.ModelDefault)
+com.example.petstore.models.Workspace$Builder: public com.example.petstore.models.Workspace$Builder host(com.example.petstore.models.Platform)
+com.example.petstore.models.Workspace$Builder: public com.example.petstore.models.Workspace$Builder outcome(com.example.petstore.models.Workspace$OutcomeEnum)
 com.example.petstore.models.Workspace$Builder: public com.example.petstore.models.Workspace$Builder stage(com.example.petstore.models.Environment)
 com.example.petstore.models.Workspace$Builder: public com.example.petstore.models.Workspace$Builder worker(com.example.petstore.models.ModelThread)
+com.example.petstore.models.Workspace$OutcomeEnum: public java.lang.String getValue()
+com.example.petstore.models.Workspace$OutcomeEnum: public java.lang.String toString()
+com.example.petstore.models.Workspace$OutcomeEnum: public static com.example.petstore.models.Workspace$OutcomeEnum fromValue(java.lang.String)
+com.example.petstore.models.Workspace$OutcomeEnum: public static com.example.petstore.models.Workspace$OutcomeEnum valueOf(java.lang.String)
+com.example.petstore.models.Workspace$OutcomeEnum: public static com.example.petstore.models.Workspace$OutcomeEnum[] values()
+com.example.petstore.models.Workspace$OutcomeEnum: public static final com.example.petstore.models.Workspace$OutcomeEnum INVALID_PROFILE
+com.example.petstore.models.Workspace$OutcomeEnum: public static final com.example.petstore.models.Workspace$OutcomeEnum RESERVED_NAME
 com.example.petstore.models.Workspace: public boolean equals(java.lang.Object)
 com.example.petstore.models.Workspace: public com.example.petstore.models.Workspace$Builder toBuilder()
 com.example.petstore.models.Workspace: public com.example.petstore.models.Workspace()
 com.example.petstore.models.Workspace: public final com.example.petstore.models.Environment stage
 com.example.petstore.models.Workspace: public final com.example.petstore.models.File attachment
+com.example.petstore.models.Workspace: public final com.example.petstore.models.IPAM IPAM
 com.example.petstore.models.Workspace: public final com.example.petstore.models.ModelDefault fallback
+com.example.petstore.models.Workspace: public final com.example.petstore.models.ModelRuntime engine
 com.example.petstore.models.Workspace: public final com.example.petstore.models.ModelThread worker
+com.example.petstore.models.Workspace: public final com.example.petstore.models.Platform host
+com.example.petstore.models.Workspace: public final com.example.petstore.models.Workspace$OutcomeEnum outcome
 com.example.petstore.models.Workspace: public final com.example.petstore.models.WorkspaceChannels channels
 com.example.petstore.models.Workspace: public final java.lang.String accept
 com.example.petstore.models.Workspace: public int hashCode()
@@ -5441,6 +5611,7 @@ com.example.petstore.models.WrapperInner: public static com.example.petstore.mod
 public abstract class com.example.petstore.api.BaseApi
 public abstract class com.example.petstore.auth.BaseAuthenticator implements com.example.petstore.auth.Authenticator
 public abstract class com.example.petstore.models.AdoptionResult
+public abstract class com.example.petstore.models.CatalogEntry
 public abstract class com.example.petstore.models.ConstUnion
 public abstract class com.example.petstore.models.Parcel
 public abstract class com.example.petstore.models.PetFood
@@ -5449,6 +5620,7 @@ public abstract class com.example.petstore.models.Vehicle
 public class com.example.petstore.api.AdoptionsApi extends com.example.petstore.api.BaseApi implements com.example.petstore.api.AdoptionsApiInterface
 public class com.example.petstore.api.DocumentsApi extends com.example.petstore.api.BaseApi implements com.example.petstore.api.DocumentsApiInterface
 public class com.example.petstore.api.HealthApi extends com.example.petstore.api.BaseApi implements com.example.petstore.api.HealthApiInterface
+public class com.example.petstore.api.NoticesApi extends com.example.petstore.api.BaseApi implements com.example.petstore.api.NoticesApiInterface
 public class com.example.petstore.api.PetApi extends com.example.petstore.api.BaseApi implements com.example.petstore.api.PetApiInterface
 public class com.example.petstore.api.ProblemsApi extends com.example.petstore.api.BaseApi implements com.example.petstore.api.ProblemsApiInterface
 public class com.example.petstore.api.StoreApi extends com.example.petstore.api.BaseApi implements com.example.petstore.api.StoreApiInterface
@@ -5501,6 +5673,7 @@ public class com.example.petstore.errors.UpstreamFailureException extends com.ex
 public class com.example.petstore.models.AccessRefusal
 public class com.example.petstore.models.AccessRefusalError
 public class com.example.petstore.models.Account
+public class com.example.petstore.models.AcknowledgeNoticeRequest
 public class com.example.petstore.models.AddPetPhotosRequest
 public class com.example.petstore.models.Adoption
 public class com.example.petstore.models.AdoptionOutcome
@@ -5518,6 +5691,7 @@ public class com.example.petstore.models.AuditShelvesResponse
 public class com.example.petstore.models.BinaryVault
 public class com.example.petstore.models.Blobs
 public class com.example.petstore.models.Car extends com.example.petstore.models.Vehicle
+public class com.example.petstore.models.CatalogEntryBase
 public class com.example.petstore.models.Category
 public class com.example.petstore.models.Circle extends com.example.petstore.models.Shape
 public class com.example.petstore.models.ClientErrorModel
@@ -5549,12 +5723,14 @@ public class com.example.petstore.models.EdgeCases
 public class com.example.petstore.models.Employee
 public class com.example.petstore.models.EnumFlags
 public class com.example.petstore.models.Environment
+public class com.example.petstore.models.EpisodeEntry extends com.example.petstore.models.CatalogEntry
 public class com.example.petstore.models.File
 public class com.example.petstore.models.File2
 public class com.example.petstore.models.FormatDefaults
 public class com.example.petstore.models.Freeform
 public class com.example.petstore.models.GetStagingPetInfoServerModel
 public class com.example.petstore.models.GetWorkspaceWindowParameter
+public class com.example.petstore.models.IPAM
 public class com.example.petstore.models.IdOrCode
 public class com.example.petstore.models.JournalEntry
 public class com.example.petstore.models.Label
@@ -5574,11 +5750,13 @@ public class com.example.petstore.models.Metadata
 public class com.example.petstore.models.Model2faSettingsValueValue
 public class com.example.petstore.models.ModelDefault
 public class com.example.petstore.models.ModelError
+public class com.example.petstore.models.ModelRuntime
 public class com.example.petstore.models.ModelThread
 public class com.example.petstore.models.Moments
 public class com.example.petstore.models.NativeValues
 public class com.example.petstore.models.NestedMapHolder
 public class com.example.petstore.models.Note
+public class com.example.petstore.models.NoticeAcknowledgement
 public class com.example.petstore.models.NullableBalance
 public class com.example.petstore.models.NullableContainers
 public class com.example.petstore.models.NumberChoice
@@ -5606,6 +5784,7 @@ public class com.example.petstore.models.Photo
 public class com.example.petstore.models.PhotoMetadata
 public class com.example.petstore.models.PhotoMetadataLocation
 public class com.example.petstore.models.PlanShelvesRequest
+public class com.example.petstore.models.Platform
 public class com.example.petstore.models.PortExposure
 public class com.example.petstore.models.PostNoteRequest
 public class com.example.petstore.models.PriceBounds
@@ -5663,6 +5842,7 @@ public class com.example.petstore.models.TitledMembers
 public class com.example.petstore.models.Token
 public class com.example.petstore.models.TracingConfiguration
 public class com.example.petstore.models.TracingConfiguration2
+public class com.example.petstore.models.TrackEntry extends com.example.petstore.models.CatalogEntry
 public class com.example.petstore.models.TreatmentChoice
 public class com.example.petstore.models.TreatmentRecord
 public class com.example.petstore.models.TreeNode
@@ -5726,12 +5906,14 @@ public final class com.example.petstore.api.PetApi$GetStagingPetInfoServer$Stagi
 public final class com.example.petstore.api.PetApi$GetStagingPetInfoServer$Version extends java.lang.Enum<com.example.petstore.api.PetApi$GetStagingPetInfoServer$Version>
 public final class com.example.petstore.api.StoreApi$GetMemoServer$Memos extends java.lang.Record implements com.example.petstore.api.StoreApi$GetMemoServer
 public final class com.example.petstore.api.options.AUDITR153Options
+public final class com.example.petstore.api.options.AcknowledgeNoticeOptions
 public final class com.example.petstore.api.options.AddPetLabelFormOptions
 public final class com.example.petstore.api.options.AddPetLabelOptions
 public final class com.example.petstore.api.options.AddPetOptions
 public final class com.example.petstore.api.options.AddPetPhotosOptions
 public final class com.example.petstore.api.options.AddPetTreatmentOptions
 public final class com.example.petstore.api.options.AppendPetNoteOptions
+public final class com.example.petstore.api.options.AttachNoticeImageOptions
 public final class com.example.petstore.api.options.AttachPetFilesOptions
 public final class com.example.petstore.api.options.AuditShelvesOptions
 public final class com.example.petstore.api.options.CountShelvesOptions
@@ -5866,6 +6048,7 @@ public final class com.example.petstore.auth.oauth.UserAuthAuthorizationCodeAuth
 public final class com.example.petstore.models.AccessRefusal$Builder
 public final class com.example.petstore.models.AccessRefusalError$Builder
 public final class com.example.petstore.models.Account$Builder
+public final class com.example.petstore.models.AcknowledgeNoticeRequest$Builder
 public final class com.example.petstore.models.AddPetPhotosRequest$Builder
 public final class com.example.petstore.models.Adoption$Builder
 public final class com.example.petstore.models.Adoption$ClassEnum extends java.lang.Enum<com.example.petstore.models.Adoption$ClassEnum>
@@ -5889,6 +6072,7 @@ public final class com.example.petstore.models.BinaryVault$Builder
 public final class com.example.petstore.models.Blobs$Builder
 public final class com.example.petstore.models.Bucket extends java.lang.Enum<com.example.petstore.models.Bucket>
 public final class com.example.petstore.models.Car$Builder
+public final class com.example.petstore.models.CatalogEntryBase$Builder
 public final class com.example.petstore.models.Category$Builder
 public final class com.example.petstore.models.Circle$Builder
 public final class com.example.petstore.models.ClientErrorModel$Builder
@@ -5932,6 +6116,8 @@ public final class com.example.petstore.models.EnumFlags$Builder
 public final class com.example.petstore.models.EnumFlags$FlagEnum extends java.lang.Enum<com.example.petstore.models.EnumFlags$FlagEnum>
 public final class com.example.petstore.models.EnumFlags$RatioEnum extends java.lang.Enum<com.example.petstore.models.EnumFlags$RatioEnum>
 public final class com.example.petstore.models.Environment$Builder
+public final class com.example.petstore.models.EpisodeEntry$Builder
+public final class com.example.petstore.models.EpisodeEntry$TypeEnum extends java.lang.Enum<com.example.petstore.models.EpisodeEntry$TypeEnum>
 public final class com.example.petstore.models.File$Builder
 public final class com.example.petstore.models.File2$Builder
 public final class com.example.petstore.models.FormatDefaults$Builder
@@ -5940,6 +6126,7 @@ public final class com.example.petstore.models.FulfilmentState extends java.lang
 public final class com.example.petstore.models.GeoPoint extends java.lang.Record
 public final class com.example.petstore.models.GetStagingPetInfoServerModel$Builder
 public final class com.example.petstore.models.GetWorkspaceWindowParameter$Builder
+public final class com.example.petstore.models.IPAM$Builder
 public final class com.example.petstore.models.JournalEntry$TypeEnum extends java.lang.Enum<com.example.petstore.models.JournalEntry$TypeEnum>
 public final class com.example.petstore.models.Label$Builder
 public final class com.example.petstore.models.LabelMatch$Builder
@@ -5958,11 +6145,13 @@ public final class com.example.petstore.models.Metadata$Builder
 public final class com.example.petstore.models.Model2faSettingsValueValue$ModesEnum extends java.lang.Enum<com.example.petstore.models.Model2faSettingsValueValue$ModesEnum>
 public final class com.example.petstore.models.ModelDefault$Builder
 public final class com.example.petstore.models.ModelError$Builder
+public final class com.example.petstore.models.ModelRuntime$Builder
 public final class com.example.petstore.models.ModelThread$Builder
 public final class com.example.petstore.models.Moments$Builder
 public final class com.example.petstore.models.NativeValues$Builder
 public final class com.example.petstore.models.NestedMapHolder$Builder
 public final class com.example.petstore.models.Note$Builder
+public final class com.example.petstore.models.NoticeAcknowledgement$Builder
 public final class com.example.petstore.models.NullableBalance$Builder
 public final class com.example.petstore.models.NullableContainers$Builder
 public final class com.example.petstore.models.NumberChoice$Builder
@@ -5994,6 +6183,7 @@ public final class com.example.petstore.models.Photo$Builder
 public final class com.example.petstore.models.PhotoMetadata$Builder
 public final class com.example.petstore.models.PhotoMetadataLocation$Builder
 public final class com.example.petstore.models.PlanShelvesRequest$Builder
+public final class com.example.petstore.models.Platform$Builder
 public final class com.example.petstore.models.PortExposure$Builder
 public final class com.example.petstore.models.PostNoteRequest$Builder
 public final class com.example.petstore.models.PriceBounds$Builder
@@ -6050,6 +6240,9 @@ public final class com.example.petstore.models.Tier extends java.lang.Enum<com.e
 public final class com.example.petstore.models.TitledMembers$ModesEnum extends java.lang.Enum<com.example.petstore.models.TitledMembers$ModesEnum>
 public final class com.example.petstore.models.Token$Builder
 public final class com.example.petstore.models.TracingConfiguration2$Builder
+public final class com.example.petstore.models.TrackEntry$Builder
+public final class com.example.petstore.models.TrackEntry$MediumEnum extends java.lang.Enum<com.example.petstore.models.TrackEntry$MediumEnum>
+public final class com.example.petstore.models.TrackEntry$TypeEnum extends java.lang.Enum<com.example.petstore.models.TrackEntry$TypeEnum>
 public final class com.example.petstore.models.TreeNode$Builder
 public final class com.example.petstore.models.Truck$Builder
 public final class com.example.petstore.models.UnexpectedFailure$Builder
@@ -6062,6 +6255,7 @@ public final class com.example.petstore.models.UpstreamFailure$Builder
 public final class com.example.petstore.models.WetFood$Builder
 public final class com.example.petstore.models.WireNameShapes$Builder
 public final class com.example.petstore.models.Workspace$Builder
+public final class com.example.petstore.models.Workspace$OutcomeEnum extends java.lang.Enum<com.example.petstore.models.Workspace$OutcomeEnum>
 public final class com.example.petstore.models.Wrapper$Builder
 public final class com.example.petstore.models.WrapperInner$Builder
 public final class com.example.petstore.models.WrapperInner$ModesEnum extends java.lang.Enum<com.example.petstore.models.WrapperInner$ModesEnum>
@@ -6074,6 +6268,7 @@ public interface com.example.petstore.TransportOptions$ContentDecoder
 public interface com.example.petstore.api.AdoptionsApiInterface
 public interface com.example.petstore.api.DocumentsApiInterface
 public interface com.example.petstore.api.HealthApiInterface
+public interface com.example.petstore.api.NoticesApiInterface
 public interface com.example.petstore.api.PetApi$GetExternalPetInfoServer
 public interface com.example.petstore.api.PetApi$GetMultiServerPetInfoServer
 public interface com.example.petstore.api.PetApi$GetPetByIdServer

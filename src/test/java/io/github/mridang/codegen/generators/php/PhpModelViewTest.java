@@ -148,7 +148,7 @@ class PhpModelViewTest {
         model.externalDocumentation = new ExternalDocumentation().url("https://example.com/pet");
         Map<?, ?> doc = first(classView(model), "classDocs");
         assertEquals("A pet.", first(doc, "sees").get("about"));
-        assertEquals(1, ((List<?>) doc.get("paragraphs")).size());
+        assertEquals(List.of("A pet."), doc.get("paragraphs"));
     }
 
     @Test
