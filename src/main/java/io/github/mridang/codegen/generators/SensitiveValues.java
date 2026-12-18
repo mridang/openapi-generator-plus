@@ -3,9 +3,10 @@ package io.github.mridang.codegen.generators;
 import java.util.Collection;
 import java.util.Locale;
 import java.util.Set;
+import javax.annotation.Nullable;
 
 /**
- * The one decision of what is sensitive in the twelve SDKs (D287).
+ * The one decision of what is sensitive in the twelve SDKs (D288).
  *
  * <p>Every language's {@code SecretString} is generated with the same name, the same accessor and
  * the same placeholder, so this class holds those values once. A header is sensitive when its
@@ -48,7 +49,7 @@ public final class SensitiveValues {
      * @param extraNames names the spec or the caller adds, compared case-insensitively; may be empty
      * @return {@code true} when the header must never be printed, logged or sent across origins
      */
-    public static boolean isSensitiveHeader(final String name, final Collection<String> extraNames) {
+    public static boolean isSensitiveHeader(@Nullable final String name, @Nullable final Collection<String> extraNames) {
         if (name == null) {
             return false;
         }
@@ -77,7 +78,7 @@ public final class SensitiveValues {
      * @param format the OpenAPI format, possibly {@code null}
      * @return {@code true} for {@code format: password}; {@code writeOnly} alone is not a secret
      */
-    public static boolean isSecretFormat(final String format) {
+    public static boolean isSecretFormat(@Nullable final String format) {
         return PASSWORD_FORMAT.equals(format);
     }
 }
