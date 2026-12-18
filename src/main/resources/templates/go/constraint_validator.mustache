@@ -170,12 +170,12 @@ func validate{{classname}}Constraints(o *models.{{classname}}, path string) erro
 	}
 {{#validatedProperties}}
 {{#checkSteps}}
-	if err := checkConstraints(o.{{name}}, joinConstraintPath(path, "{{{wire}}}"), constraints{{classname}}{{name}}); err != nil {
+	if err := checkConstraints(o.{{name}}{{{access}}}, joinConstraintPath(path, "{{{wire}}}"), constraints{{classname}}{{name}}); err != nil {
 		return err
 	}
 {{/checkSteps}}
 {{#nestedSteps}}
-	if err := validateConstraintValue(o.{{name}}, joinConstraintPath(path, "{{{wire}}}")); err != nil {
+	if err := validateConstraintValue(o.{{name}}{{{access}}}, joinConstraintPath(path, "{{{wire}}}")); err != nil {
 		return err
 	}
 {{/nestedSteps}}

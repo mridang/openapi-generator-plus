@@ -57,4 +57,34 @@ class PresenceSyntaxTest {
         final PresenceSyntax partial = new PresenceSyntax().form("f", "optional", "o");
         assertThrows(IllegalStateException.class, () -> partial.write(true, false, false, key -> null));
     }
+
+    @Test
+    void anOptionalNullableValueWithADefaultTakesTheDefaultedFormFirst() {
+        final PresenceSyntax defaulted = new PresenceSyntax()
+                .form("f", PresenceSyntax.DEFAULTED_OPTIONAL_NULLABLE, "defaulted nullable")
+                .form("f", "optionalNullable", "nullable")
+                .form("f", "*", "any");
+        assertEquals("defaulted nullable", defaulted.write(false, true, true, false, key -> null).get("f"));
+        assertEquals("nullable", defaulted.write(false, true, false, false, key -> null).get("f"));
+    }
+
+    @Test
+    void anOptionalValueWithADefaultTakesTheDefaultedFormOnlyWhenNotNullable() {
+        final PresenceSyntax defaulted = new PresenceSyntax()
+                .form("f", PresenceSyntax.DEFAULTED_OPTIONAL, "defaulted")
+                .form("f", "optional", "optional")
+                .form("f", "*", "any");
+        assertEquals("defaulted", defaulted.write(false, false, true, false, key -> null).get("f"));
+        assertEquals("optional", defaulted.write(false, false, false, false, key -> null).get("f"));
+    }
+
+    @Test
+    void aRequiredOrUndefaultedValueNeverTakesADefaultedForm() {
+        final PresenceSyntax defaulted = new PresenceSyntax()
+                .form("f", PresenceSyntax.DEFAULTED_OPTIONAL_NULLABLE, "defaulted nullable")
+                .form("f", PresenceSyntax.DEFAULTED_OPTIONAL, "defaulted")
+                .form("f", "*", "any");
+        assertEquals("any", defaulted.write(true, true, true, false, key -> null).get("f"));
+        assertEquals("any", defaulted.write(false, true, false, false, key -> null).get("f"));
+    }
 }

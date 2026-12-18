@@ -4177,6 +4177,58 @@ class ObjectSerializerTest {
     }
 
     @Test
+    @Tag("models711")
+    @DisplayName("a nullable property that is explicitly null holds null and is not replaced by its default")
+    void aNullablePropertyThatIsExplicitlyNullHoldsNullAndIsNotReplacedByItsDefault() throws Exception {
+        {{modelPackage}}.Defaults explicitNull = serializer.deserialize("{\"label\":null}", {{modelPackage}}.Defaults.class);
+        assertNull(explicitNull.label);
+    }
+
+    @Test
+    @Tag("models712")
+    @DisplayName("a nullable property decoded with a value holds that value")
+    void aNullablePropertyDecodedWithAValueHoldsThatValue() throws Exception {
+        {{modelPackage}}.Defaults valued = serializer.deserialize("{\"label\":\"kept\"}", {{modelPackage}}.Defaults.class);
+        assertEquals("kept", valued.label);
+    }
+
+    @Test
+    @Tag("models714")
+    @DisplayName("a nullable property that holds null is written as null")
+    void aNullablePropertyThatHoldsNullIsWrittenAsNull() throws Exception {
+        {{modelPackage}}.Defaults holdsNull = serializer.deserialize("{\"label\":null}", {{modelPackage}}.Defaults.class);
+        com.fasterxml.jackson.databind.JsonNode wire =
+                new com.fasterxml.jackson.databind.ObjectMapper().readTree(serializer.serialize(holdsNull));
+        assertTrue(wire.has("label") && wire.get("label").isNull());
+    }
+
+    @Test
+    @Tag("models715")
+    @DisplayName("a nullable property that holds a value is written as the JSON of that value")
+    void aNullablePropertyThatHoldsAValueIsWrittenAsTheJsonOfThatValue() throws Exception {
+        {{modelPackage}}.Defaults valued = serializer.deserialize("{\"label\":\"kept\"}", {{modelPackage}}.Defaults.class);
+        assertTrue(serializer.serialize(valued).contains("\"label\":\"kept\""));
+    }
+
+    @Test
+    @Tag("models716")
+    @DisplayName("a JSON null read and written again stays null and does not become the default")
+    void aJsonNullReadAndWrittenAgainStaysNullAndDoesNotBecomeTheDefault() throws Exception {
+        {{modelPackage}}.Defaults once = serializer.deserialize("{\"label\":null}", {{modelPackage}}.Defaults.class);
+        {{modelPackage}}.Defaults again = serializer.deserialize(serializer.serialize(once), {{modelPackage}}.Defaults.class);
+        assertNull(again.label);
+    }
+
+    @Test
+    @Tag("models718")
+    @DisplayName("a JSON value decodes to a nullable property that holds that value and encodes back unchanged")
+    void aJsonValueDecodesToANullablePropertyThatHoldsThatValueAndEncodesBackUnchanged() throws Exception {
+        {{modelPackage}}.Defaults decoded = serializer.deserialize("{\"label\":\"kept\"}", {{modelPackage}}.Defaults.class);
+        assertEquals("kept", decoded.label);
+        assertTrue(serializer.serialize(decoded).contains("\"label\":\"kept\""));
+    }
+
+    @Test
     @Tag("serialization097")
     @DisplayName("an enum field with a schema default is written with that default when serialized")
     void anEnumFieldWithASchemaDefaultIsWrittenWithThatDefaultWhenSerialized() throws Exception {

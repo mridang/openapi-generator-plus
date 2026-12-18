@@ -98,6 +98,16 @@ class GoModelDescriptorTest {
     }
 
     @Test
+    void anOptionalNullableFieldWithADefaultIsANullableValueAndTheOthersAreUnchanged() {
+        assertEquals("Nullable[{0}]", GO.fieldCell(io.github.mridang.codegen.generators.model.Presence.OPTIONAL_NULLABLE,
+                true).type());
+        assertEquals("*{0}", GO.fieldCell(io.github.mridang.codegen.generators.model.Presence.OPTIONAL_NULLABLE,
+                false).type());
+        assertEquals("*{0}", GO.fieldCell(io.github.mridang.codegen.generators.model.Presence.REQUIRED_NULLABLE,
+                true).type());
+    }
+
+    @Test
     void anUnformattedNumberIsAFloat64() {
         assertEquals("float64", GO.scalarText(ScalarKind.NUMBER));
         assertEquals("Set[{0}]", GO.setPattern());

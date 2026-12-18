@@ -568,6 +568,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                         "DEV-DEPENDENCIES");
                 filePlan.add("golangci.mustache", "", ".golangci.yml");
                 filePlan.add("models/set.mustache", "pkg/models", "set.go");
+                filePlan.add("models/nullable.mustache", "pkg/models", "nullable.go");
                 filePlan.add(
                         "models/json_marshal.mustache", "pkg/models", "json_marshal.go");
                 filePlan.add(
@@ -1823,7 +1824,29 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 .form("with", "optional", "\to.%{name} = &value")
                 .form("preset", "required", "\t\t%{name}: default%{name},")
                 .form("preset", "nullable", "\t\t%{name}: &default%{name},")
-                .form("preset", "optional", "\t\t%{name}: &default%{name},");
+                .form("preset", "optional", "\t\t%{name}: &default%{name},")
+                // An optional nullable field with a default is a Nullable[T] (D289): its unset state is the zero
+                // value, so it is seeded when unset, and it holds null and a value apart.
+                .form("mask", PresenceSyntax.DEFAULTED_OPTIONAL_NULLABLE,
+                        "\tif _, ok := masked.%{name}.Get(); ok {\n\t\tmasked.%{name} = NewNullable(\"***\")\n\t}")
+                .form("with", PresenceSyntax.DEFAULTED_OPTIONAL_NULLABLE, "\to.%{name} = NewNullable(value)")
+                .form("preset", PresenceSyntax.DEFAULTED_OPTIONAL_NULLABLE,
+                        "\t\t%{name}: NewNullable(default%{name}),")
+                .form("seed", PresenceSyntax.DEFAULTED_OPTIONAL_NULLABLE,
+                        "\tif o.%{name}.IsUnset() {\n\t\tvar default%{name} %{value} = %{default}\n"
+                                + "\t\to.%{name} = NewNullable(default%{name})\n\t}")
+                .form("seed", PresenceSyntax.DEFAULTED_OPTIONAL,
+                        "\tif o.%{name} == nil {\n\t\tvar default%{name} %{value} = %{default}\n"
+                                + "\t\to.%{name} = &default%{name}\n\t}")
+                .form("seed", "*", "")
+                .form("holds", PresenceSyntax.DEFAULTED_OPTIONAL_NULLABLE, "NewNullable(default%{name})")
+                .form("holds", "optional", "&default%{name}")
+                .form("holds", "*", "default%{name}")
+                .form("access", PresenceSyntax.DEFAULTED_OPTIONAL_NULLABLE, ".Ptr()")
+                .form("access", "*", "")
+                // Without leaves an optional field unset, so a defaulted one takes its zero value, which is unset.
+                .form("without", PresenceSyntax.DEFAULTED_OPTIONAL_NULLABLE, "\to.%{name} = Nullable[%{value}]{}")
+                .form("without", "*", "\to.%{name} = nil");
     }
 
 

@@ -84,6 +84,9 @@ Why: the canonical behaviour is shared by all twelve.
 Where: `models/model.mustache`, `models/json_marshal.mustache`.
 Test: `test/model_test.mustache`, `test/composed_schema_test.mustache` nullable `label` case.
 
+### Optional nullable with a default (D289)
+Rule: an optional nullable property with a schema default is `models.Nullable[T]` (`models/nullable.mustache`, in `pkg/models` beside `Set`). Its zero value is unset, `NewNullable(v)` holds a value, `NewNull[T]()` holds null, and `IsUnset()`, `IsNull()`, `Get()` and `Ptr()` read it. The model writes the default of an unset field (`fieldText.seed` in `MarshalJSON`), decodes an absent key to `NewNullable(default)` (`fieldText.holds`), `New` presets it (`fieldText.preset`), `With` sets it (`fieldText.with`), and `Without` makes it unset (`fieldText.without`, `Nullable[T]{}`). The constraint checks and the exact decimal encoder read the value through `Ptr()` (`fieldText.access`). Every form comes from `BetterGoCodegen.fieldSyntax`, keyed by `PresenceSyntax.DEFAULTED_OPTIONAL_NULLABLE`, and the cell `Nullable[{0}]` from `GoModelDescriptor`. Why: a nil pointer is both null and unset, so an unset field could not send its default (D289). Test: `test/model_test.mustache` (`TestNullable_*`), `GoModelViewTest` (`anOptionalNullableFieldWithADefault...`), `BetterGoCodegenTest.fieldSyntaxFollowsTheNullableWithADefault`.
+
 Query side (D98): a required nullable query parameter is a pointer field on the Options struct (`*T`); the api template tests `options.X == nil` before calling `serializeStyled` (a typed nil pointer in an `any` is a non-nil interface) and writes `""` for nil.
 
 ### uniqueItems order (S6, D69)

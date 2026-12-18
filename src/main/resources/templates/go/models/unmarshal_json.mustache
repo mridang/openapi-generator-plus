@@ -96,7 +96,7 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 {{#optionalDefaults}}
 	if _, ok := members["{{{wireLiteral}}}"]; !ok {
 		var default{{name}} {{{valueTypeText}}} = {{{.}}}
-		out.{{name}} = &default{{name}}
+		out.{{name}} = {{{fieldText.holds}}}
 	}
 {{/optionalDefaults}}
 {{/vendorExtensions.go.fieldViews}}

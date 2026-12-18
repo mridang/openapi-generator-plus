@@ -52,8 +52,8 @@ class GoClientViewTest {
         "checkedProperties", List.of(Map.of("name", "Name",
             "checks", List.of(Map.of("message", "too short", "messageLiteral", "<too short>")))),
         "validatedProperties", List.of(
-            Map.of("name", "Name", "wire", "<name>", "checkSteps", List.of(true), "nestedSteps", List.of()),
-            Map.of("name", "Owner", "wire", "<owner>", "checkSteps", List.of(),
+            Map.of("name", "Name", "wire", "<name>", "access", "", "checkSteps", List.of(true), "nestedSteps", List.of()),
+            Map.of("name", "Owner", "wire", "<owner>", "access", "", "checkSteps", List.of(),
                 "nestedSteps", List.of(true, true)))));
     assertThat(view(Map.of()).constraintModels()).isEmpty();
   }
