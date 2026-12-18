@@ -1168,7 +1168,7 @@ module Petstore::Client
         def lifetime_seconds: (untyped) -> Integer
         def access_token=: (String) -> void
         def invalidate_access_token: () -> void
-        @scoped: Hash[String, OAuth2TokenManager]?
+        @scoped: Hash[String, OAuth2TokenManager]
         def for_scopes: (Array[String]) -> OAuth2TokenManager
         def mark_exchanged: () -> void
         def exchanged?: () -> bool

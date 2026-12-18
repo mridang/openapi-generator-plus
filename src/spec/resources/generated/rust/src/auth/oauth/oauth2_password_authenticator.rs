@@ -204,7 +204,7 @@ impl Authenticator for OAuth2PasswordAuthenticator {
             refresh_url: self.refresh_url.clone(),
             username: self.username.clone(),
             password: self.password.clone(),
-            client_auth_method: self.client_auth_method.clone(),
+            client_auth_method: self.client_auth_method,
             token_manager: self.token_manager.for_scopes(&scopes),
             scopes,
         }))

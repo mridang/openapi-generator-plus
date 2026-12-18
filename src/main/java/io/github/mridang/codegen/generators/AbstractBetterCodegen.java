@@ -8920,7 +8920,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         opDecorator.put("scopesNote", scopeSummary.isEmpty()
                 ? "" : "Requires the OAuth scopes " + scopeSummary + ".");
         opDecorator.put("scopedCalls", SecurityRequirements.scopedCalls(alternatives, this::scopeStringLiteral));
-        decoratorMap(op.vendorExtensions, "rust").put("unscopedCalls", SecurityRequirements.unscopedCalls(alternatives));
+        opDecorator.put("unscopedCalls", SecurityRequirements.unscopedCalls(alternatives));
         final List<Map<String, Object>> groups = securityRequirements.securityGroups(operation, openAPI);
         opDecorator.put("securityGroups", groups);
         boolean allOf = false;

@@ -822,6 +822,9 @@ impl StoreApi {
          * whose schemes the client all holds (an alternative that names two
          * schemes sends both credentials); otherwise None, and the base client
          * falls back to its single authenticator. There is no per-call override. */
+        let credential = self
+            .base
+            .authenticator_for_alternatives(&[&["petStoreBearer", "apiKeyHeader"]]);
         let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/store/audit".to_string();

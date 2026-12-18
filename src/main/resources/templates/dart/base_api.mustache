@@ -108,7 +108,7 @@ class BaseApi {
   }
 
   Authenticator? _scopedFallback(Map<String, List<String>> scopes) {
-    final fallback = authenticator;
+    final fallback = _authenticator;
     if (scopes.length != 1 || fallback == null) {
       return null;
     }

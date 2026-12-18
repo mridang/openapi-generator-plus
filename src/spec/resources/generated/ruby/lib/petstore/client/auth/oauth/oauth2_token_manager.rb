@@ -56,6 +56,7 @@ module Petstore::Client
         # token requests are made.
         def initialize
           @mutex = Mutex.new
+          @scoped = {} # : Hash[String, OAuth2TokenManager]
           @api_client = nil
           @clock = ::Petstore::Client::SystemClock.new
           @access_token = nil
@@ -74,7 +75,7 @@ module Petstore::Client
         #
         # @return [void]
         def stop
-          @mutex.synchronize { (@scoped || {}).values }.each(&:stop)
+          @mutex.synchronize { @scoped.values }.each(&:stop)
           @mutex.synchronize do
             @stopped = true
             @access_token = nil
@@ -202,7 +203,7 @@ module Petstore::Client
         # each set is fetched once and cached on its own.
         def for_scopes(scopes)
           manager = @mutex.synchronize do
-            (@scoped ||= {})[scopes.uniq.sort.join(' ')] ||= OAuth2TokenManager.new
+            @scoped[scopes.uniq.sort.join(' ')] ||= OAuth2TokenManager.new
           end
           client = @api_client
           manager.api_client = client if client
@@ -216,7 +217,7 @@ module Petstore::Client
         #
         # @return [void]
         def invalidate_access_token
-          @mutex.synchronize { (@scoped || {}).values }.each(&:invalidate_access_token)
+          @mutex.synchronize { @scoped.values }.each(&:invalidate_access_token)
           @mutex.synchronize do
             @access_token = nil
             @token_expiry = nil

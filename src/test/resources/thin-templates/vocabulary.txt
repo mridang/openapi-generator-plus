@@ -257,7 +257,7 @@ collection samples
 collection schemes
 collection scopes
 collection vendorExtensions.op.scopedCalls
-collection vendorExtensions.rust.unscopedCalls
+collection vendorExtensions.op.unscopedCalls
 collection cookieLines
 collection silent
 collection singles

@@ -73,7 +73,7 @@ public final class OAuth2TokenManager: @unchecked Sendable {
   /// ``OAuth2TokenException/stopped``; stopping again does nothing.
   public func stop() {
     let managers = lock.withLock { Array(scoped.values) }
-    managers.forEach { $0.stop() }
+    for manager in managers { manager.stop() }
     lock.withLock { _stopped = true }
   }
 
@@ -357,7 +357,7 @@ public final class OAuth2TokenManager: @unchecked Sendable {
   /// token from the token endpoint. Intended for tests and recovery flows.
   public func invalidateAccessToken() {
     let managers = lock.withLock { Array(scoped.values) }
-    managers.forEach { $0.invalidateAccessToken() }
+    for manager in managers { manager.invalidateAccessToken() }
     lock.withLock {
       self.accessToken = ""
       self.tokenExpiry = nil
