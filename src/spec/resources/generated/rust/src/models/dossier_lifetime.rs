@@ -67,7 +67,7 @@ fn default_channels() -> Option<Vec<DossierLifetimeChannelsEnum>> {
 }
 
 /// DossierLifetime is a model class generated from the OpenAPI schema.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub struct DossierLifetime {
     #[serde(rename = "seconds", skip_serializing_if = "Option::is_none")]
     pub seconds: Option<DossierSeconds>,

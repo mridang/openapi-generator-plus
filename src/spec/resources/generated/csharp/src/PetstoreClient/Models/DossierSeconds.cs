@@ -74,32 +74,32 @@ public record DossierSeconds
         MatchedInstances = matchedInstances;
     }
 
-    /// <summary>Whether a retained variant is a <c>decimal</c>.</summary>
+    /// <summary>Whether a retained variant is a <c>string</c>.</summary>
     /// <returns>True when one is.</returns>
-    public bool IsDecimal()
+    public bool IsString()
     {
-        return MatchedInstances.Any(instance => instance is decimal);
+        return MatchedInstances.Any(instance => instance is string);
     }
 
-    /// <summary>The first retained variant that is a <c>decimal</c>.</summary>
+    /// <summary>The first retained variant that is a <c>string</c>.</summary>
     /// <returns>The variant, or null when no retained variant is one.</returns>
-    public decimal? AsDecimal()
+    public string? AsString()
     {
-        return MatchedInstances.OfType<decimal>().FirstOrDefault();
+        return MatchedInstances.OfType<string>().FirstOrDefault();
     }
 
-    /// <summary>Whether a retained variant is a <c>decimal</c>.</summary>
+    /// <summary>Whether a retained variant is a <c>bool</c>.</summary>
     /// <returns>True when one is.</returns>
-    public bool IsDecimal2()
+    public bool IsBool()
     {
-        return MatchedInstances.Any(instance => instance is decimal);
+        return MatchedInstances.Any(instance => instance is bool);
     }
 
-    /// <summary>The first retained variant that is a <c>decimal</c>.</summary>
+    /// <summary>The first retained variant that is a <c>bool</c>.</summary>
     /// <returns>The variant, or null when no retained variant is one.</returns>
-    public decimal? AsDecimal2()
+    public bool? AsBool()
     {
-        return MatchedInstances.OfType<decimal>().FirstOrDefault();
+        return MatchedInstances.OfType<bool>().FirstOrDefault();
     }
 
     private sealed class DossierSecondsConverter : JsonConverter<DossierSeconds>
@@ -116,12 +116,12 @@ public record DossierSeconds
             /* Declaration order: the bare anyOf set is alphabetical. */
             try
             {
-                matched.Add(JsonSerializer.Deserialize<decimal>(raw, options)!);
+                matched.Add(JsonSerializer.Deserialize<string>(raw, options)!);
             }
             catch (JsonException) { }
             try
             {
-                matched.Add(JsonSerializer.Deserialize<decimal>(raw, options)!);
+                matched.Add(JsonSerializer.Deserialize<bool>(raw, options)!);
             }
             catch (JsonException) { }
             if (matched.Count > 0)

@@ -34,34 +34,34 @@ public struct DossierSeconds: Codable, @unchecked Sendable {
     self._values = values
   }
 
-  /// Wraps a `Double` as this anyOf, without the failable initialiser: a single variant is never empty.
-  public static func fromExactDecimal(_ value: Double) -> DossierSeconds {
+  /// Wraps a `String` as this anyOf, without the failable initialiser: a single variant is never empty.
+  public static func fromString(_ value: String) -> DossierSeconds {
     return DossierSeconds(unchecked: [value])
   }
 
-  /// Whether any retained variant is a `Double`.
-  public var isExactDecimal: Bool {
-    return _values.contains { $0 is Double }
+  /// Whether any retained variant is a `String`.
+  public var isString: Bool {
+    return _values.contains { $0 is String }
   }
 
-  /// The first retained variant that is a `Double`, or nil when none is.
-  public var asExactDecimal: Double? {
-    return _values.lazy.compactMap { $0 as? Double }.first
+  /// The first retained variant that is a `String`, or nil when none is.
+  public var asString: String? {
+    return _values.lazy.compactMap { $0 as? String }.first
   }
 
-  /// Wraps a `Double` as this anyOf, without the failable initialiser: a single variant is never empty.
-  public static func fromExactDecimal2(_ value: Double) -> DossierSeconds {
+  /// Wraps a `Bool` as this anyOf, without the failable initialiser: a single variant is never empty.
+  public static func fromBool(_ value: Bool) -> DossierSeconds {
     return DossierSeconds(unchecked: [value])
   }
 
-  /// Whether any retained variant is a `Double`.
-  public var isExactDecimal2: Bool {
-    return _values.contains { $0 is Double }
+  /// Whether any retained variant is a `Bool`.
+  public var isBool: Bool {
+    return _values.contains { $0 is Bool }
   }
 
-  /// The first retained variant that is a `Double`, or nil when none is.
-  public var asExactDecimal2: Double? {
-    return _values.lazy.compactMap { $0 as? Double }.first
+  /// The first retained variant that is a `Bool`, or nil when none is.
+  public var asBool: Bool? {
+    return _values.lazy.compactMap { $0 as? Bool }.first
   }
 
   public init(from decoder: Decoder) throws {
@@ -71,10 +71,10 @@ public struct DossierSeconds: Codable, @unchecked Sendable {
 
     var matched: [Any] = []
     /* Try each anyOf type in declaration order and RETAIN every variant that decodes. */
-    if let v = try? ObjectSerializer.decodeFromData(rawData, as: Double.self) {
+    if let v = try? ObjectSerializer.decodeFromData(rawData, as: String.self) {
       matched.append(v)
     }
-    if let v = try? ObjectSerializer.decodeFromData(rawData, as: Double.self) {
+    if let v = try? ObjectSerializer.decodeFromData(rawData, as: Bool.self) {
       matched.append(v)
     }
     if matched.isEmpty {

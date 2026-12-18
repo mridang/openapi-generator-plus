@@ -17,7 +17,6 @@ import kotlinx.serialization.Contextual
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
 import kotlinx.serialization.serializer
-import java.math.BigDecimal
 
 /*
  * anyOf wrapper (lossless retain-all). A non-discriminated anyOf is documented
@@ -79,26 +78,26 @@ class DossierSeconds(
             else -> a.hashCode()
         }
 
-    /** Tells whether this union retained a [BigDecimal]. */
-    val isBigDecimal: Boolean
-        get() = matchedInstances.any { it is BigDecimal }
+    /** Tells whether this union retained a [String]. */
+    val isString: Boolean
+        get() = matchedInstances.any { it is String }
 
-    /** The first retained [BigDecimal], or null when this union retained none. */
-    fun asBigDecimal(): BigDecimal? = matchedInstances.firstOrNull { it is BigDecimal } as? BigDecimal
+    /** The first retained [String], or null when this union retained none. */
+    fun asString(): String? = matchedInstances.firstOrNull { it is String } as? String
 
-    /** Tells whether this union retained a [BigDecimal]. */
-    val isBigDecimal2: Boolean
-        get() = matchedInstances.any { it is BigDecimal }
+    /** Tells whether this union retained a [Boolean]. */
+    val isBoolean: Boolean
+        get() = matchedInstances.any { it is Boolean }
 
-    /** The first retained [BigDecimal], or null when this union retained none. */
-    fun asBigDecimal2(): BigDecimal? = matchedInstances.firstOrNull { it is BigDecimal } as? BigDecimal
+    /** The first retained [Boolean], or null when this union retained none. */
+    fun asBoolean(): Boolean? = matchedInstances.firstOrNull { it is Boolean } as? Boolean
 
     companion object {
-        /** Wraps a [BigDecimal] as this union. */
-        fun fromBigDecimal(value: BigDecimal): DossierSeconds = DossierSeconds(value)
+        /** Wraps a [String] as this union. */
+        fun fromString(value: String): DossierSeconds = DossierSeconds(value)
 
-        /** Wraps a [BigDecimal] as this union. */
-        fun fromBigDecimal2(value: BigDecimal): DossierSeconds = DossierSeconds(value)
+        /** Wraps a [Boolean] as this union. */
+        fun fromBoolean(value: Boolean): DossierSeconds = DossierSeconds(value)
     }
 
     internal object Serializer : kotlinx.serialization.KSerializer<DossierSeconds> {
@@ -173,8 +172,8 @@ class DossierSeconds(
                         element =
                             com.example.petstore.ObjectSerializer.encodeVariant(
                                 typedJson,
-                                kotlinx.serialization.serializer<BigDecimal>(),
-                                instance as BigDecimal,
+                                kotlinx.serialization.serializer<String>(),
+                                instance as String,
                             )
                     } catch (_: Exception) {
                         // wrapped value is not this variant; try the next
@@ -185,8 +184,8 @@ class DossierSeconds(
                         element =
                             com.example.petstore.ObjectSerializer.encodeVariant(
                                 typedJson,
-                                kotlinx.serialization.serializer<BigDecimal>(),
-                                instance as BigDecimal,
+                                kotlinx.serialization.serializer<Boolean>(),
+                                instance as Boolean,
                             )
                     } catch (_: Exception) {
                         // wrapped value is not this variant; try the next
@@ -239,7 +238,7 @@ class DossierSeconds(
             try {
                 retained.add(
                     lenientJson.decodeFromJsonElement(
-                        kotlinx.serialization.serializer<BigDecimal>(),
+                        kotlinx.serialization.serializer<String>(),
                         element,
                     ),
                 )
@@ -249,7 +248,7 @@ class DossierSeconds(
             try {
                 retained.add(
                     lenientJson.decodeFromJsonElement(
-                        kotlinx.serialization.serializer<BigDecimal>(),
+                        kotlinx.serialization.serializer<Boolean>(),
                         element,
                     ),
                 )

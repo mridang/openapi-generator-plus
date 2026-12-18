@@ -4838,11 +4838,9 @@ components:
       type: number
       default: 1
       anyOf:
-        - type: number
-          minimum: 30
-          maximum: 86400
-        - type: number
-          enum: [1]
+        - type: string
+          enum: [unlimited]
+        - type: boolean
     # A property named like a namespace the generated code names (System in C#) must not hide it.
     DossierOrigin:
       type: object

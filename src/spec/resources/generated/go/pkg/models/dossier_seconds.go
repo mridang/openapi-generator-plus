@@ -34,47 +34,47 @@ func NewDossierSeconds(matchedInstances ...any) DossierSeconds {
 	return DossierSeconds{matchedInstances: append([]any(nil), matchedInstances...)}
 }
 
-// NewDossierSecondsFromDecimal builds the union from a float64 variant.
-func NewDossierSecondsFromDecimal(value float64) DossierSeconds {
+// NewDossierSecondsFromString builds the union from a string variant.
+func NewDossierSecondsFromString(value string) DossierSeconds {
 	return DossierSeconds{matchedInstances: []any{value}}
 }
 
-// AsDecimal returns the first retained float64 variant, and false when the union holds none.
-func (o DossierSeconds) AsDecimal() (float64, bool) {
+// AsString returns the first retained string variant, and false when the union holds none.
+func (o DossierSeconds) AsString() (string, bool) {
 	for _, instance := range o.matchedInstances {
-		if value, ok := instance.(float64); ok {
+		if value, ok := instance.(string); ok {
 			return value, true
 		}
 	}
-	var none float64
+	var none string
 	return none, false
 }
 
-// IsDecimal reports whether the union holds a float64 variant.
-func (o DossierSeconds) IsDecimal() bool {
-	_, ok := o.AsDecimal()
+// IsString reports whether the union holds a string variant.
+func (o DossierSeconds) IsString() bool {
+	_, ok := o.AsString()
 	return ok
 }
 
-// NewDossierSecondsFromDecimal2 builds the union from a float64 variant.
-func NewDossierSecondsFromDecimal2(value float64) DossierSeconds {
+// NewDossierSecondsFromBool builds the union from a bool variant.
+func NewDossierSecondsFromBool(value bool) DossierSeconds {
 	return DossierSeconds{matchedInstances: []any{value}}
 }
 
-// AsDecimal2 returns the first retained float64 variant, and false when the union holds none.
-func (o DossierSeconds) AsDecimal2() (float64, bool) {
+// AsBool returns the first retained bool variant, and false when the union holds none.
+func (o DossierSeconds) AsBool() (bool, bool) {
 	for _, instance := range o.matchedInstances {
-		if value, ok := instance.(float64); ok {
+		if value, ok := instance.(bool); ok {
 			return value, true
 		}
 	}
-	var none float64
+	var none bool
 	return none, false
 }
 
-// IsDecimal2 reports whether the union holds a float64 variant.
-func (o DossierSeconds) IsDecimal2() bool {
-	_, ok := o.AsDecimal2()
+// IsBool reports whether the union holds a bool variant.
+func (o DossierSeconds) IsBool() bool {
+	_, ok := o.AsBool()
 	return ok
 }
 
@@ -88,7 +88,7 @@ func (o DossierSeconds) IsDecimal2() bool {
 func (o DossierSeconds) MarshalJSON() ([]byte, error) {
 	for _, instance := range o.matchedInstances {
 		switch instance.(type) {
-		case float64:
+		case string, bool:
 		default:
 			return nil, fmt.Errorf("%T is not a variant of DossierSeconds", instance)
 		}
@@ -121,13 +121,13 @@ func (o DossierSeconds) MarshalJSON() ([]byte, error) {
 // so a payload satisfying several variants keeps all of their fields.
 func (o *DossierSeconds) UnmarshalJSON(data []byte) error {
 	var matched []any
-	var decimalValue float64
-	if err := unmarshalValue(data, &decimalValue); err == nil {
-		matched = append(matched, decimalValue)
+	var stringValue string
+	if err := unmarshalValue(data, &stringValue); err == nil {
+		matched = append(matched, stringValue)
 	}
-	var decimal2 float64
-	if err := unmarshalValue(data, &decimal2); err == nil {
-		matched = append(matched, decimal2)
+	var boolValue bool
+	if err := unmarshalValue(data, &boolValue); err == nil {
+		matched = append(matched, boolValue)
 	}
 	if len(matched) == 0 {
 		return fmt.Errorf("data does not match any anyOf schemas for DossierSeconds")
