@@ -52,7 +52,7 @@ public final class SpelledDefaults {
                         }
                         if (prop.defaultValue != null && !prop.defaultValue.isEmpty()
                                 && !isImplicitContainerDefault(descriptor, prop)) {
-                            spelled.putIfAbsent(prop.baseName, prop.defaultValue);
+                            spelled.putIfAbsent(prop.baseName, enumMemberDefault(descriptor, layout, prop));
                             if (prop.isContainer) {
                                 containers.add(prop.baseName);
                             }
@@ -93,6 +93,24 @@ public final class SpelledDefaults {
                 }
             }
         }
+    }
+
+    /**
+     * The default of a property that references an enum and takes the default of that enum: the enum's
+     * member in the descriptor's form. The base class reads the raw value through a reference into an
+     * allOf (an integer for a member of an integer enum), which is no value of the enum's type.
+     */
+    static String enumMemberDefault(
+            final ModelDescriptor descriptor, final UnaryOperator<String> layout, final CodegenProperty prop) {
+        final String pattern = descriptor.defaultForm(ModelDescriptor.DefaultForm.ENUM_MEMBER);
+        if (pattern == null || prop.isContainer || !Boolean.TRUE.equals(prop.vendorExtensions.get("siblingDefaultIsEnum"))
+                || prop.vendorExtensions.get("siblingDefaultEnumType") == null
+                || prop.vendorExtensions.get("siblingDefaultEnumVar") == null) {
+            return prop.defaultValue;
+        }
+        return ModelDescriptor.fill(layout.apply(pattern),
+                String.valueOf(prop.vendorExtensions.get("siblingDefaultEnumType")),
+                String.valueOf(prop.vendorExtensions.get("siblingDefaultEnumVar")));
     }
 
     /** Whether a spelled default is the descriptor's literal for an empty list or map. */

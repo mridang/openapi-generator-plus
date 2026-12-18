@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.model;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -39,5 +40,24 @@ class SpelledDefaultsTest {
         prop.isContainer = true;
         prop.vendorExtensions.put("containerDefault", true);
         assertFalse(SpelledDefaults.isImplicitContainerDefault(JAVA, prop));
+    }
+
+    @Test
+    void aDefaultTakenFromAReferencedEnumIsTheEnumsMemberNotTheRawValue() {
+        CodegenProperty prop = new CodegenProperty();
+        prop.defaultValue = "100L";
+        prop.vendorExtensions.put("siblingDefaultIsEnum", true);
+        prop.vendorExtensions.put("siblingDefaultEnumType", "UploadSize");
+        prop.vendorExtensions.put("siblingDefaultEnumVar", "Number100");
+        String expected = ModelDescriptor.fill(
+                String.valueOf(JAVA.defaultForm(ModelDescriptor.DefaultForm.ENUM_MEMBER)), "UploadSize", "Number100");
+        assertEquals(expected, SpelledDefaults.enumMemberDefault(JAVA, UnaryOperator.identity(), prop));
+    }
+
+    @Test
+    void aDefaultThatIsNotAReferencedEnumsKeepsTheValueTheBaseClassWrote() {
+        CodegenProperty prop = new CodegenProperty();
+        prop.defaultValue = "100L";
+        assertEquals("100L", SpelledDefaults.enumMemberDefault(JAVA, UnaryOperator.identity(), prop));
     }
 }
