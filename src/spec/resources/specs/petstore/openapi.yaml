@@ -5976,6 +5976,7 @@ components:
     # System.Text), next to an inline enum, so a field cannot hide the package it sits beside.
     PackageRoots:
       type: object
+      description: Read the name through {@link java} and {@code system}, as the prose says.
       required: [java, system]
       properties:
         java:
