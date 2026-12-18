@@ -858,6 +858,12 @@ public final class DecidedModel {
             return shape != null && shape.leaf().declaredDecimal();
         }
 
+        /** The field holds a secret, alone or in lists and maps. */
+        public boolean holdsSecret() {
+            Shape shape = shape();
+            return shape != null && shape.leaf().secret();
+        }
+
         /** The field holds a decimal written as a JSON string, alone or in lists and maps. */
         public boolean holdsDecimalString() {
             Shape shape = shape();
@@ -2428,9 +2434,14 @@ public final class DecidedModel {
         return fields.stream().anyMatch(Field::holdsDecimal);
     }
 
-    /** True when an encoder must rewrite what the standard one writes for a duration or a decimal. */
+    /** True when a field holds a secret, alone or in a list or map, which an encoder must write as its value. */
+    public boolean hasSecretFields() {
+        return fields.stream().anyMatch(Field::holdsSecret);
+    }
+
+    /** True when an encoder must rewrite what the standard one writes for a duration, a decimal or a secret. */
     public boolean rewritesFields() {
-        return hasDurations() || hasDecimals();
+        return hasDurations() || hasDecimals() || hasSecretFields();
     }
 
     /** True when a field that may be absent takes its default while the model is read. */

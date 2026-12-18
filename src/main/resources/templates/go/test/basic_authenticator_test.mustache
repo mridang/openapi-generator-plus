@@ -12,6 +12,7 @@ import (
 	"{{packageName}}/internal/digestseam"
 {{/goClient.digest}}
 	"{{packageName}}/pkg/auth"
+	"{{packageName}}/pkg/secret"
 	apierrors "{{packageName}}/pkg/errors"
 )
 
@@ -346,3 +347,17 @@ func TestBasicAuthenticator_DigestCredentialsAreCheckedAtConstructionAndThePassw
 	}
 }
 {{/goClient.digest}}
+
+func TestBasicAuthenticator_ASecretPasswordIsSentAsItsValueAndNeverPrinted(t *testing.T) {
+	t.Parallel()
+	a, err := auth.NewBasicAuthenticatorFromSecret("https://api.example.com", "alice", secret.New{{secretTypeName}}("s3cret"))
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if got := a.AuthHeaders()["Authorization"]; got != "Basic YWxpY2U6czNjcmV0" {
+		t.Errorf("unexpected header %q", got)
+	}
+	if strings.Contains(fmt.Sprintf("%v %+v %#v", a, a, a), "s3cret") {
+		t.Errorf("the authenticator printed the password")
+	}
+}

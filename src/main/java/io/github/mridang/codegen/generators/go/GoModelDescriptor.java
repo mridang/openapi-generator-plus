@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.go;
 
+import io.github.mridang.codegen.generators.SensitiveValues;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.DecidedModel;
@@ -179,6 +180,7 @@ public final class GoModelDescriptor {
                 .casesNumericMembers(true)
                 .digitPrefix("N")
                 .scalar(ScalarKind.STRING, "string")
+                .scalar(ScalarKind.PASSWORD, "secret." + SensitiveValues.TYPE_NAME)
                 .scalar(ScalarKind.BOOL, "bool")
                 .scalar(ScalarKind.INT32, "int32")
                 .scalar(ScalarKind.INT64, "int64")
@@ -294,6 +296,7 @@ public final class GoModelDescriptor {
                 .importFor("exactdecimal", "{base}/pkg/internal/exactdecimal")
                 .importFor("protoduration", "{base}/pkg/internal/protoduration")
                 .importFor("tuple", "{base}/pkg/tuple")
+                .importFor("secret", "{base}/pkg/secret")
                 .importFor("civil", "cloud.google.com/go/civil")
                 .importFor("uuid", "github.com/google/uuid")
                 .capabilities(Equality.NONE, Hashing.NONE)
