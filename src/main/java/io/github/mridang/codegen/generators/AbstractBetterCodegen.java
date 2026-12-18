@@ -4320,7 +4320,16 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @param schemaKeys the document's schema keys, in document order
      */
     void assignUniqueModelNames(final Collection<String> schemaKeys) {
-        final List<String> keys = new ArrayList<>(schemaKeys);
+        // A schema that declares no model (a string, a list or a wrapper of one) claims no class name, as
+        // the shared tree numbers only the models it declares: counting it here would call a model
+        // StreamLiveInput2 where every reference to it says StreamLiveInput.
+        final SharedModelGenerator.Result shared = sharedModels();
+        final List<String> keys = new ArrayList<>();
+        for (final String key : schemaKeys) {
+            if (shared == null || shared.declares(ModelId.of(key))) {
+                keys.add(key);
+            }
+        }
         final List<String> names =
                 NamePipeline.uniqueTypes(keys.stream().map(this::baseModelName).collect(Collectors.toList()));
         final Map<String, String> assigned = new HashMap<>();
@@ -7630,9 +7639,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 && openAPI.getComponents().getSchemas() != null) {
             liftInlineEnumsOfComponentContainers(openAPI.getComponents().getSchemas());
             reserveOperationTypeNames(openAPI);
-            assignUniqueModelNames(openAPI.getComponents().getSchemas().keySet());
             flattenWrapperChains(openAPI.getComponents().getSchemas());
             DiscriminatorWiring.deriveMappings(openAPI.getComponents().getSchemas());
+            assignUniqueModelNames(openAPI.getComponents().getSchemas().keySet());
         }
         if (openAPI != null) {
             inlineSecuritySchemeReferences(openAPI);
@@ -7887,9 +7896,34 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (isEnum) {
             property.vendorExtensions.put("siblingDefaultEnumType", toModelName(refName));
             property.vendorExtensions.put("siblingDefaultEnumFile", toModelFilename(refName));
-            property.vendorExtensions.put(
-                    "siblingDefaultEnumVar", enumMemberName(target, wire, "String"));
+            final String declaredMember = declaredMemberName(refName, wire);
+            property.vendorExtensions.put("siblingDefaultEnumVar",
+                    declaredMember != null ? declaredMember : enumMemberName(target, wire, "String"));
         }
+    }
+
+    /**
+     * The name the enum model declares for the member of a wire value, or null when the shared tree
+     * holds no such enum. A default names the constant the enum declares, so it reads the declared name
+     * and not the one {@link #toEnumVarName} gives a member outside the models (which escapes a member
+     * that is a reserved word, such as {@code default}, though the declaration does not).
+     */
+    @Nullable
+    private String declaredMemberName(final String component, final String wire) {
+        final SharedModelGenerator.Result shared = sharedModels();
+        if (shared == null) {
+            return null;
+        }
+        final DecidedModel enumeration = shared.models().get(ModelId.of(component));
+        if (enumeration == null) {
+            return null;
+        }
+        for (final DecidedModel.Member member : enumeration.members()) {
+            if (wire.equals(member.wire())) {
+                return member.name();
+            }
+        }
+        return null;
     }
 
     /**

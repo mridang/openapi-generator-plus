@@ -4608,9 +4608,48 @@ components:
         # A string written as a oneOf of references to strings is a string and declares no model.
         verdict:
           $ref: '#/components/schemas/DossierVerdict'
+        # A reference to an enum that excludes some of its values: the property is the referenced enum.
+        phase:
+          allOf:
+            - $ref: '#/components/schemas/DossierStepKind'
+            - type: string
+              not:
+                enum: [approve]
+        # A reference to a list that the property restates with its items: the property is the list.
+        labels:
+          allOf:
+            - $ref: '#/components/schemas/DossierLabels'
+            - type: array
+              items:
+                type: string
+              minItems: 1
+        # An enum with a member that is a reserved word, which is also the default of the enum.
+        mode:
+          $ref: '#/components/schemas/DossierMode'
+        # A model named like a string schema that declares no class: the model takes the plain name.
+        tag:
+          $ref: '#/components/schemas/dossierTag'
     DossierStepKind:
       type: string
       enum: [review, approve]
+    DossierLabels:
+      description: The labels of a step
+      type: array
+      items:
+        type: string
+    DossierMode:
+      type: string
+      default: default
+      enum: [default, strict]
+    DossierTag:
+      description: The label of a step, written as a string
+      type: string
+    dossierTag:
+      description: The label of a step, written as an object
+      type: object
+      properties:
+        text:
+          type: string
     DossierVerdict:
       type: string
       oneOf:
