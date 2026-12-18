@@ -441,3 +441,16 @@ fn a_scheme_wrapper_with_no_token_from_its_argument_or_environment_fails_with_an
         other => panic!("expected ConfigurationException::InvalidArgument, got {:?}", other.err()),
     }
 }
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_secret_token_is_sent_as_its_value_and_never_printed() {
+    use {{packageName}}::SecretString;
+
+    let auth = BearerAuthenticator::new("https://api.example.com", SecretString::new("opaque-value")).unwrap();
+    let headers = auth.auth_headers().await;
+    assert_eq!(
+        headers.get("Authorization").map(|s| s.as_str()),
+        Some("Bearer opaque-value")
+    );
+    assert!(!format!("{:?}", auth).contains("opaque-value"));
+}

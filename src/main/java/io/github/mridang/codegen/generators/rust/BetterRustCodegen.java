@@ -303,6 +303,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                             "test/api/pet_api_test.mustache", "tests", "pet_api_test.rs");
             filePlan.add(
                             "test/api/store_api_test.mustache", "tests", "store_api_test.rs");
+            filePlan.add("test/secret_string_test.mustache", "tests", "secret_string_test.rs");
             filePlan.add(
                             "test/default_api_client_test.mustache",
                             "tests",
