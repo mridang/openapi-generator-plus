@@ -1,6 +1,7 @@
 {{>api_info}}
 
 import { BaseAuthenticator } from './base-authenticator{{importFileExtension}}';
+import { {{secretTypeName}} } from '../secret-string{{importFileExtension}}';
 import { resolveCredential } from './credentials{{importFileExtension}}';
 import { base64Encode, utf8Bytes } from '../bytes{{importFileExtension}}';
 
@@ -19,18 +20,18 @@ const PASSWORD_VARIABLE = '{{envVarPrefix}}_PASSWORD';
 export class BasicAuthenticator extends BaseAuthenticator {
   private readonly host: string;
   private readonly username: string;
-  private readonly password: string;
+  private readonly password: {{secretTypeName}};
 
   /**
    * @param host API base URL
    * @param username the user name, or `undefined` to read it from the environment
-   * @param password the password, or `undefined` to read it from the environment
+   * @param password the password (a string or a {{secretTypeName}}), or `undefined` to read it from the environment
    * @throws TypeError if a value is missing or malformed
    */
-  constructor(host: string, username: string | undefined, password: string | undefined) {
+  constructor(host: string, username: string | undefined, password: string | {{secretTypeName}} | undefined) {
     super();
     const resolvedUsername = resolveCredential(username, USERNAME_VARIABLE, 'Basic auth username');
-    const resolvedPassword = resolveCredential(password, PASSWORD_VARIABLE, 'Basic auth password');
+    const resolvedPassword = resolveCredential(password instanceof {{secretTypeName}} ? password.{{secretAccessor}}() : password, PASSWORD_VARIABLE, 'Basic auth password');
     /* RFC 7617 §2 — user-id MUST NOT contain ':' (it is the field
      * separator) and neither user-id nor password may carry CR/LF/NUL
      * (header-injection / smuggling vectors common when credentials are
@@ -54,7 +55,7 @@ export class BasicAuthenticator extends BaseAuthenticator {
     }
     this.host = host;
     this.username = resolvedUsername;
-    this.password = resolvedPassword;
+    this.password = new {{secretTypeName}}(resolvedPassword);
   }
 
   getHost(): string {
@@ -63,7 +64,7 @@ export class BasicAuthenticator extends BaseAuthenticator {
 
   getAuthHeaders(): Record<string, string> {
     const authHeader =
-      'Basic ' + base64Encode(utf8Bytes(`${this.username}:${this.password}`));
+      'Basic ' + base64Encode(utf8Bytes(`${this.username}:${this.password.{{secretAccessor}}()}`));
     return { Authorization: authHeader };
   }
 

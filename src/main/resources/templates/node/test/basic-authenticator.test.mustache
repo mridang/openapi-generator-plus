@@ -1,5 +1,6 @@
 {{>api_info}}
 
+import { {{secretTypeName}} } from '../src/secret-string{{importFileExtension}}';
 import * as util from 'node:util';
 import { BasicAuthenticator } from '../src/auth/basic-authenticator{{importFileExtension}}';
 {{#decided.clientDigestAuthBlocks}}
@@ -245,6 +246,12 @@ describe('DigestAuthenticator', () => {
     const auth = new DigestAuthenticator(host, 'Mufasa', secret);
     expect(util.inspect(auth)).toBe('DigestAuthenticator(host=https://api.example.com, username=Mufasa, password=***)');
     expect(JSON.stringify(auth)).not.toContain(secret);
+  });
+
+  it('a secret credential is accepted like the plain one and sent as its value', () => {
+    const auth = new BasicAuthenticator('https://api.example.com', 'alice', new {{secretTypeName}}('s3cret'));
+    expect(auth.getAuthHeaders()['Authorization']).toBe('Basic YWxpY2U6czNjcmV0');
+    expect(util.inspect(auth)).not.toMatch(/s3cret|opaque-value|abc123/);
   });
 });
 {{/decided.clientDigestAuthBlocks}}

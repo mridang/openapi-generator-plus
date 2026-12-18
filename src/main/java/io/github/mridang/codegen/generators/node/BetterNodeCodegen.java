@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.node;
 
+import io.github.mridang.codegen.generators.SensitiveValues;
 import io.github.mridang.codegen.generators.model.SharedModelGenerator;
 import io.github.mridang.codegen.generators.model.TypeNode;
 import io.github.mridang.codegen.generators.operation.SuccessResponses;
@@ -496,6 +497,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                             "test/default-api-client.test.mustache",
                             "test",
                             "default-api-client.test.ts");
+            filePlan.add("test/secret-string.test.mustache", "test", "secret-string.test.ts");
             filePlan.add(
                             "test/object-serializer.test.mustache",
                             "test",
@@ -1865,6 +1867,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         }
         ctx.put("imports", imports);
         final List<Map<String, String>> constructorParams = new ArrayList<>();
+        boolean secretParameter = false;
         for (final String name : spec.paramNames()) {
             final Map<String, String> param = new HashMap<>();
             param.put("name", name);
@@ -1876,6 +1879,12 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                     param.put("type", "string | CredentialProvider");
                 }
             }
+            if ((spec.kind() == SchemeKind.BASIC || spec.kind() == SchemeKind.BEARER || spec.kind() == SchemeKind.API_KEY)
+                    && ("password".equals(name) || "token".equals(name) || "apiKey".equals(name))) {
+                // The credential may also be given as the secret type (D288).
+                param.put("type", param.get("type").replaceFirst("^string", "string | " + SensitiveValues.TYPE_NAME));
+                secretParameter = true;
+            }
             constructorParams.add(param);
         }
         ctx.put("constructorParams", constructorParams);
@@ -1884,8 +1893,15 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         if (spec.isPrimary()) {
             recordDeviceAuthorizationScheme(spec, String.valueOf(ctx.get("className")));
         }
+        final List<Map<String, String>> typeImports = new ArrayList<>();
         if (spec.kind() == SchemeKind.BEARER) {
-            ctx.put("typeImports", List.of(imp("CredentialProvider", "./credentials")));
+            typeImports.add(imp("CredentialProvider", "./credentials"));
+        }
+        if (secretParameter) {
+            typeImports.add(imp(SensitiveValues.TYPE_NAME, "../secret-string"));
+        }
+        if (!typeImports.isEmpty()) {
+            ctx.put("typeImports", typeImports);
         }
         NodeSupportBlocks.schemeAuthenticator(ctx);
         return renderOptionsTemplate("auth/scheme_authenticator.mustache", ctx);

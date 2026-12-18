@@ -1,5 +1,6 @@
 {{>api_info}}
 
+import { {{secretTypeName}} } from '../src/secret-string{{importFileExtension}}';
 import * as util from 'node:util';
 import { BearerAuthenticator } from '../src/auth/bearer-authenticator{{importFileExtension}}';
 
@@ -375,5 +376,11 @@ describe('BearerAuthenticator misc behaviours', () => {
     }
     expect(error).toBeInstanceOf(TypeError);
     expect((error as Error).message).not.toContain('abc');
+  });
+
+  it('a secret credential is accepted like the plain one and sent as its value', () => {
+    const auth = new BearerAuthenticator('https://api.example.com', new {{secretTypeName}}('opaque-value'));
+    expect(auth.getAuthHeaders()['Authorization']).toBe('Bearer opaque-value');
+    expect(util.inspect(auth)).not.toMatch(/s3cret|opaque-value|abc123/);
   });
 });
