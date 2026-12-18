@@ -14,6 +14,7 @@ import io.github.mridang.codegen.generators.operation.DecidedOptions;
 import io.github.mridang.codegen.generators.operation.DecidedCall;
 import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
 import io.github.mridang.codegen.generators.OptionalBlock;
+import io.github.mridang.codegen.generators.operation.PositionalParts;
 import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
@@ -1644,7 +1645,50 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         /** The name of the body argument of an operation that sends a body as it is. */
         public List<String> bodyNames() {
-            return OptionalBlock.of(!op.getHasFormParams() && op.bodyParam != null ? op.bodyParam.paramName : null);
+            return OptionalBlock.of(!op.getHasFormParams() && op.bodyParam != null
+                    && !PositionalParts.isOrdered(op.bodyParam) ? op.bodyParam.paramName : null);
+        }
+
+        /** The argument of an ordered multipart body (D287): its name with the Ordered suffix. */
+        public List<String> orderedNames() {
+            return PositionalParts.isOrdered(op.bodyParam)
+                    ? List.of(op.bodyParam.paramName + "Ordered") : List.of();
+        }
+
+        /**
+         * The ordered multipart body for the prelude (D287): its argument name, the C# expression of each leading
+         * position's encoding (with the separator before it) and of the later positions'. Empty when none.
+         */
+        public List<Map<String, Object>> orderedTable() {
+            if (!PositionalParts.isOrdered(op.bodyParam)) {
+                return List.of();
+            }
+            final List<Map<String, Object>> prefix = new ArrayList<>();
+            for (Map<String, Object> described : PositionalParts.prefixOf(op.bodyParam)) {
+                prefix.add(Map.of("lead", prefix.isEmpty() ? "" : ", ", "expr", partEncodingExpression(described)));
+            }
+            final List<Map<String, Object>> item = new ArrayList<>();
+            final Map<String, Object> later = PositionalParts.itemOf(op.bodyParam);
+            if (later != null) {
+                item.add(Map.of("expr", partEncodingExpression(later)));
+            }
+            return List.of(Map.of("argName", op.bodyParam.paramName, "prefix", prefix, "item", item));
+        }
+
+        /** The ValueSerializer.PartEncodingOf call of one described part encoding, with its literals escaped. */
+        private static String partEncodingExpression(Map<String, Object> described) {
+            final Object contentType = described.get("contentType");
+            final String type = contentType == null ? "null"
+                    : "\"" + escapeStringLiteralBody(contentType.toString()) + "\"";
+            final List<String> pairs = new ArrayList<>();
+            if (described.get("headers") instanceof List) {
+                for (Object row : (List<?>) described.get("headers")) {
+                    final Map<?, ?> header = (Map<?, ?>) row;
+                    pairs.add("(\"" + escapeStringLiteralBody(String.valueOf(header.get("name"))) + "\", \""
+                            + escapeStringLiteralBody(String.valueOf(header.get("value"))) + "\")");
+                }
+            }
+            return "ValueSerializer.PartEncodingOf(" + type + ", [" + String.join(", ", pairs) + "])";
         }
 
         /** The body argument of an operation that sends nothing. */

@@ -2,6 +2,7 @@ package io.github.mridang.codegen.generators.java;
 
 import com.samskivert.mustache.Mustache;
 import io.github.mridang.codegen.generators.OptionalBlock;
+import io.github.mridang.codegen.generators.operation.PositionalParts;
 import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.operation.DecidedCall;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
@@ -348,7 +349,71 @@ public final class JavaOperationView {
 
     /** The request body parameter, when the operation sends it as it is. */
     public List<CodegenParameter> directBody() {
-        return operation.getHasFormParams() ? List.of() : OptionalBlock.of(operation.bodyParam);
+        return operation.getHasFormParams() || isOrdered() ? List.of() : OptionalBlock.of(operation.bodyParam);
+    }
+
+    /**
+     * The ordered multipart body, when the operation sends one (D287): its argument name, the encodings of the
+     * leading positions ({@code prefix}) and the encoding of the later ones ({@code item}, empty when none).
+     */
+    public List<Map<String, Object>> positionalBody() {
+        if (!isOrdered()) {
+            return List.of();
+        }
+        return List.of(Map.of("argName", operation.bodyParam.paramName, "prefix", positionalPrefix(),
+                "item", positionalItem()));
+    }
+
+    /** The encodings of the leading positions, each as a Java expression with the separator before it. */
+    public List<Map<String, Object>> positionalPrefix() {
+        final List<Map<String, Object>> out = new ArrayList<>();
+        final Object prefix = operation.bodyParam == null || operation.bodyParam.vendorExtensions == null
+                ? null : operation.bodyParam.vendorExtensions.get(PositionalParts.POSITIONAL_PREFIX);
+        if (prefix instanceof List) {
+            for (final Object entry : (List<?>) prefix) {
+                final Map<String, Object> item = new HashMap<>();
+                item.put("lead", out.isEmpty() ? "" : ", ");
+                item.put("expr", partEncodingExpression(entry));
+                out.add(item);
+            }
+        }
+        return out;
+    }
+
+    /** One item holding the Java expression of the later positions' encoding, when the document declares one. */
+    public List<Map<String, Object>> positionalItem() {
+        final List<Map<String, Object>> out = new ArrayList<>();
+        final Object item = operation.bodyParam == null || operation.bodyParam.vendorExtensions == null
+                ? null : operation.bodyParam.vendorExtensions.get(PositionalParts.POSITIONAL_ITEM);
+        if (item != null) {
+            out.add(Map.of("expr", partEncodingExpression(item)));
+        }
+        return out;
+    }
+
+    private boolean isOrdered() {
+        return operation.bodyParam != null && operation.bodyParam.vendorExtensions != null
+                && Boolean.TRUE.equals(operation.bodyParam.vendorExtensions.get(PositionalParts.POSITIONAL));
+    }
+
+    /** The {@code ValueSerializer.partEncoding} call of one described part encoding, with its literals escaped. */
+    private static String partEncodingExpression(@Nullable final Object described) {
+        final Map<?, ?> part = described instanceof Map ? (Map<?, ?>) described : Map.of();
+        final Object contentType = part.get("contentType");
+        final String type = contentType == null ? "null"
+                : "\"" + BetterJavaCodegen.escapeForJavaString(Objects.toString(contentType, "")) + "\"";
+        final List<String> entries = new ArrayList<>();
+        if (part.get("headers") instanceof List) {
+            for (final Object row : (List<?>) part.get("headers")) {
+                final Map<?, ?> header = (Map<?, ?>) row;
+                entries.add("java.util.Map.entry(\""
+                        + BetterJavaCodegen.escapeForJavaString(Objects.toString(header.get("name"), ""))
+                        + "\", \""
+                        + BetterJavaCodegen.escapeForJavaString(Objects.toString(header.get("value"), ""))
+                        + "\")");
+            }
+        }
+        return "ValueSerializer.partEncoding(" + type + ", java.util.List.of(" + String.join(", ", entries) + "))";
     }
 
     /** One item when the operation sends no body. */

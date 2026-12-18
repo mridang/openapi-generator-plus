@@ -128,6 +128,41 @@ Object? maybeAllowReserved(Object? value, bool allowReserved) {
 /// the multipart body builder, which writes [contentType] in place of the
 /// Content-Type it would choose and then each of [headers] in order; every
 /// other consumer of the form map uses [value] unchanged.
+/// The encoding of one position of an ordered multipart body (OpenAPI 3.2, D287): its
+/// Content-Type (null when none is declared) and its fixed part headers in order.
+class PartEncoding {
+  const PartEncoding(this.contentType, this.headers);
+
+  final String? contentType;
+  final Map<String, String> headers;
+}
+
+/// The parts of an ordered multipart body, in order; each part is its plain value or an
+/// [EncodedPart] carrying the encoding of its position.
+class OrderedParts {
+  const OrderedParts(this.parts);
+
+  final List<Object?> parts;
+}
+
+/// Pairs each item with the encoding of its position: the leading positions take [prefix] in
+/// order, and every later position takes [item] (no encoding when it is null).
+OrderedParts orderedParts(
+  List<Object?> items,
+  List<PartEncoding> prefix,
+  PartEncoding? item,
+) {
+  final parts = <Object?>[];
+  for (var index = 0; index < items.length; index++) {
+    final value = items[index];
+    final encoding = index < prefix.length ? prefix[index] : item;
+    parts.add(value == null || encoding == null
+        ? value
+        : EncodedPart(value, encoding.contentType, encoding.headers));
+  }
+  return OrderedParts(parts);
+}
+
 class EncodedPart {
   /// Creates the wrapper for the field [value] (a list applies the encoding
   /// to each item), its declared [contentType] (null keeps the chosen one)

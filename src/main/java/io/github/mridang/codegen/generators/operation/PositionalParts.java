@@ -1,7 +1,14 @@
 package io.github.mridang.codegen.generators.operation;
 
+import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.media.MediaType;
+import io.swagger.v3.oas.models.media.Schema;
+import io.swagger.v3.oas.models.parameters.RequestBody;
+import io.github.mridang.codegen.OpenApi32ParserExtension;
+import org.openapitools.codegen.CodegenParameter;
+import org.openapitools.codegen.utils.ModelUtils;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -17,6 +24,122 @@ import javax.annotation.Nullable;
 public final class PositionalParts {
 
     private PositionalParts() {
+    }
+
+    /** The vendor extension that marks a request body as an ordered multipart body (true when set). */
+    public static final String POSITIONAL = "positional";
+
+    /** The vendor extension holding the encodings of the leading positions, one map per position. */
+    public static final String POSITIONAL_PREFIX = "positionalPrefix";
+
+    /** The vendor extension holding the encoding of every later position, when the document declares one. */
+    public static final String POSITIONAL_ITEM = "positionalItem";
+
+    /**
+     * Marks a request body that is an ordered multipart body: its multipart media type declares
+     * {@code prefixEncoding} or {@code itemEncoding} and its schema is an array (D287). The body parameter gets the
+     * {@link #POSITIONAL} flag, its encoding per leading position ({@link #POSITIONAL_PREFIX}, each a map with
+     * {@code contentType} when one is declared and {@code headers} as name and value maps) and the encoding of the
+     * later positions ({@link #POSITIONAL_ITEM}). A body that is not ordered is left alone.
+     *
+     * @param body the request body parameter, possibly null
+     * @param requestBody the request body as declared, possibly a reference
+     * @param openAPI the document, which references resolve against
+     */
+    public static void stampBody(@Nullable final CodegenParameter body, @Nullable final RequestBody requestBody,
+            final OpenAPI openAPI) {
+        if (body == null || requestBody == null) {
+            return;
+        }
+        final RequestBody resolved = ModelUtils.getReferencedRequestBody(openAPI, requestBody);
+        if (resolved == null || resolved.getContent() == null) {
+            return;
+        }
+        final MediaType media = multipartMedia(resolved);
+        if (media == null || !isArray(openAPI, media) || !declaresPositions(media)) {
+            return;
+        }
+        if (body.vendorExtensions == null) {
+            body.vendorExtensions = new HashMap<>();
+        }
+        final List<Map<String, Object>> prefix = new ArrayList<>();
+        final Object carried = media.getExtensions().get(OpenApi32ParserExtension.PREFIX_ENCODING_CARRIER);
+        if (carried instanceof List) {
+            for (final Object entry : (List<?>) carried) {
+                if (entry instanceof Map) {
+                    prefix.add(describe(toPart(asMap(entry))));
+                }
+            }
+        }
+        body.vendorExtensions.put(POSITIONAL, true);
+        body.vendorExtensions.put(POSITIONAL_PREFIX, prefix);
+        final Object item = media.getExtensions().get(OpenApi32ParserExtension.ITEM_ENCODING_CARRIER);
+        if (item instanceof Map) {
+            body.vendorExtensions.put(POSITIONAL_ITEM, describe(toPart(asMap(item))));
+        }
+    }
+
+    /** Whether a body parameter is an ordered multipart body (see {@link #stampBody}). */
+    public static boolean isOrdered(@Nullable final CodegenParameter body) {
+        return body != null && body.vendorExtensions != null
+                && Boolean.TRUE.equals(body.vendorExtensions.get(POSITIONAL));
+    }
+
+    /** The described encodings of the leading positions of an ordered body, in order (empty when none). */
+    public static List<Map<String, Object>> prefixOf(final CodegenParameter body) {
+        final Object prefix = body.vendorExtensions == null ? null : body.vendorExtensions.get(POSITIONAL_PREFIX);
+        final List<Map<String, Object>> out = new ArrayList<>();
+        if (prefix instanceof List) {
+            for (final Object entry : (List<?>) prefix) {
+                out.add(asMap(entry));
+            }
+        }
+        return out;
+    }
+
+    /** The described encoding of the later positions of an ordered body, or null when none is declared. */
+    @Nullable
+    public static Map<String, Object> itemOf(final CodegenParameter body) {
+        final Object item = body.vendorExtensions == null ? null : body.vendorExtensions.get(POSITIONAL_ITEM);
+        return item == null ? null : asMap(item);
+    }
+
+    /** The first multipart media type of a body, or null. */
+    @Nullable
+    private static MediaType multipartMedia(final RequestBody body) {
+        for (final Map.Entry<String, MediaType> entry : body.getContent().entrySet()) {
+            if (entry.getKey().toLowerCase(java.util.Locale.ROOT).startsWith("multipart/")) {
+                return entry.getValue();
+            }
+        }
+        return null;
+    }
+
+    private static boolean isArray(final OpenAPI openAPI, final MediaType media) {
+        final Schema<?> schema = media.getSchema() == null
+                ? null : ModelUtils.getReferencedSchema(openAPI, media.getSchema());
+        return schema != null && "array".equals(schema.getType());
+    }
+
+    private static boolean declaresPositions(final MediaType media) {
+        return media.getExtensions() != null
+                && (media.getExtensions().containsKey(OpenApi32ParserExtension.PREFIX_ENCODING_CARRIER)
+                || media.getExtensions().containsKey(OpenApi32ParserExtension.ITEM_ENCODING_CARRIER));
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> asMap(final Object value) {
+        return (Map<String, Object>) value;
+    }
+
+    /** The part encoding as the templates read it: its content type (when it has one) and its headers. */
+    private static Map<String, Object> describe(final Part part) {
+        final Map<String, Object> out = new LinkedHashMap<>();
+        if (part.contentType() != null) {
+            out.put("contentType", part.contentType());
+        }
+        out.put("headers", part.headers());
+        return out;
     }
 
     /** The encoding of one part: its Content-Type (null when it has none) and its fixed headers. */

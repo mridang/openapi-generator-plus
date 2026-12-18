@@ -1,6 +1,7 @@
 package io.github.mridang.codegen.generators.kotlin;
 
 import io.github.mridang.codegen.generators.model.EnumValueKind;
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -1081,5 +1082,42 @@ class BetterKotlinCodegenTest {
             assertEquals(required ? "options.limit" : "options?.limit", param.vendorExtensions.get("optionProbe"));
             assertEquals(required ? "options.limit" : "options!!.limit", param.vendorExtensions.get("optionRead"));
         }
+    }
+
+    @Test
+    @DisplayName("an ordered multipart body has a Kotlin table of its positional encodings")
+    void anOrderedBodyHasItsKotlinTable() {
+        final org.openapitools.codegen.CodegenParameter body = new org.openapitools.codegen.CodegenParameter();
+        body.paramName = "body";
+        body.vendorExtensions.put(io.github.mridang.codegen.generators.operation.PositionalParts.POSITIONAL, true);
+        body.vendorExtensions.put(io.github.mridang.codegen.generators.operation.PositionalParts.POSITIONAL_PREFIX,
+                List.of(Map.of("contentType", "text/plain", "headers", List.of())));
+        body.vendorExtensions.put(io.github.mridang.codegen.generators.operation.PositionalParts.POSITIONAL_ITEM,
+                Map.of("headers", List.of(Map.of("name", "X-A", "value", "b"))));
+        final org.openapitools.codegen.CodegenOperation op = new org.openapitools.codegen.CodegenOperation();
+        op.bodyParam = body;
+
+        final List<Map<String, Object>> table = BetterKotlinCodegen.orderedTable(op);
+
+        final Map<?, ?> row = nn(table.get(0));
+        final Map<?, ?> prefix = (Map<?, ?>) nn(((List<?>) nn(row.get("prefix"))).get(0));
+        final Map<?, ?> item = (Map<?, ?>) nn(((List<?>) nn(row.get("item"))).get(0));
+        assertAll(
+                () -> assertEquals("body", row.get("argName")),
+                () -> assertEquals("ValueSerializer.partEncoding(\"text/plain\", listOf())", prefix.get("expr")),
+                () -> assertEquals("ValueSerializer.partEncoding(null, listOf(\"X-A\" to \"b\"))", item.get("expr")));
+    }
+
+    private static <T> T nn(@javax.annotation.Nullable final T value) {
+        return Objects.requireNonNull(value);
+    }
+
+    @Test
+    @DisplayName("a body that is not ordered has no Kotlin table")
+    void aPlainBodyHasNoKotlinTable() {
+        final org.openapitools.codegen.CodegenOperation op = new org.openapitools.codegen.CodegenOperation();
+        op.bodyParam = new org.openapitools.codegen.CodegenParameter();
+
+        assertTrue(BetterKotlinCodegen.orderedTable(op).isEmpty());
     }
 }

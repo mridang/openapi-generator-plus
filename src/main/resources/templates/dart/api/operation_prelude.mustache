@@ -212,6 +212,10 @@
 {{#vendorExtensions.dartOp.bodyNames}}
     final Object? requestBody = {{.}};
 {{/vendorExtensions.dartOp.bodyNames}}
+{{#vendorExtensions.dartOp.orderedTable}}
+    final {{argName}}Ordered = orderedParts({{argName}}, <PartEncoding>[{{#prefix}}{{lead}}{{{expr}}}{{/prefix}}], {{#item}}{{{expr}}}{{/item}}{{^item}}null{{/item}});
+    final Object? requestBody = {{argName}}Ordered;
+{{/vendorExtensions.dartOp.orderedTable}}
 {{#vendorExtensions.dartOp.noBody}}
     final Object? requestBody = null;
 {{/vendorExtensions.dartOp.noBody}}

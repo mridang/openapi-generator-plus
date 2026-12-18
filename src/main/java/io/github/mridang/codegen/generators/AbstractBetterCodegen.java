@@ -6886,6 +6886,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             return null;
         }
         cp.paramName = codeNames().argumentName(cp.paramName);
+        io.github.mridang.codegen.generators.operation.PositionalParts.stampBody(cp, body, openAPI);
         return cp;
     }
 

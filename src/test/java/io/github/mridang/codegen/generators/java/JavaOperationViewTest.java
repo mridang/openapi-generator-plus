@@ -1,15 +1,18 @@
 package io.github.mridang.codegen.generators.java;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.operation.DecidedCall;
+import io.github.mridang.codegen.generators.operation.PositionalParts;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.swagger.v3.oas.models.ExternalDocumentation;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
@@ -335,4 +338,38 @@ class JavaOperationViewTest {
         decorators.put("pagination", Map.of("isBody", true, "nextUrlIsUri", true));
         assertEquals(YES, view.bodyPagingByUri());
     }
+
+    @Test
+    @DisplayName("an ordered multipart body is sent as its parts, with each position's encoding as an expression")
+    void anOrderedBodyExposesItsPositionalTable() {
+        final CodegenParameter body = new CodegenParameter();
+        body.paramName = "body";
+        body.vendorExtensions.put(PositionalParts.POSITIONAL, true);
+        body.vendorExtensions.put(PositionalParts.POSITIONAL_PREFIX, List.of(
+                Map.of("contentType", "text/plain", "headers", List.of())));
+        body.vendorExtensions.put(PositionalParts.POSITIONAL_ITEM, Map.of("headers", List.of(
+                Map.of("name", "X-A", "value", "b"))));
+        operation.bodyParam = body;
+
+        assertAll(
+                () -> assertEquals("body", view.positionalBody().get(0).get("argName")),
+                () -> assertEquals(List.of(), view.directBody()),
+                () -> assertEquals("ValueSerializer.partEncoding(\"text/plain\", java.util.List.of())",
+                        view.positionalPrefix().get(0).get("expr")),
+                () -> assertEquals("", view.positionalPrefix().get(0).get("lead")),
+                () -> assertEquals("ValueSerializer.partEncoding(null, java.util.List.of("
+                        + "java.util.Map.entry(\"X-A\", \"b\")))", view.positionalItem().get(0).get("expr")));
+    }
+
+    @Test
+    @DisplayName("a body that is not ordered has no positional table and is sent directly")
+    void aPlainBodyHasNoPositionalTable() {
+        operation.bodyParam = new CodegenParameter();
+
+        assertAll(
+                () -> assertEquals(List.of(), view.positionalBody()),
+                () -> assertEquals(List.of(), view.positionalPrefix()),
+                () -> assertEquals(List.of(), view.positionalItem()));
+    }
 }
+

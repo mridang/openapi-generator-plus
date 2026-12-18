@@ -45,6 +45,7 @@ import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.TemporalAccessor;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
 import java.util.LinkedHashMap;
@@ -466,6 +467,33 @@ public final class ObjectSerializer {
         /** Keeps an unmodifiable copy of the headers, in declaration order. */
         public EncodedPart {
             headers = Collections.unmodifiableMap(new LinkedHashMap<>(headers));
+        }
+    }
+
+    /**
+     * The encoding of one position of an ordered multipart body (OpenAPI 3.2 prefixEncoding and itemEncoding):
+     * the part's Content-Type when it declares one, and its fixed headers in declaration order.
+     *
+     * @param contentType the declared part Content-Type, or {@code null}
+     * @param headers the declared part headers as name and value pairs
+     */
+    public record PartEncoding(@Nullable String contentType, Map<String, String> headers) {
+        /** Keeps an unmodifiable copy of the headers, in declaration order. */
+        public PartEncoding {
+            headers = Collections.unmodifiableMap(new LinkedHashMap<>(headers));
+        }
+    }
+
+    /**
+     * The parts of an ordered multipart body, sent in order. Each part is either its plain value or an
+     * {@link EncodedPart} carrying the encoding of its position.
+     *
+     * @param parts the parts in order
+     */
+    public record OrderedParts(List<Object> parts) {
+        /** Keeps an unmodifiable copy of the parts, in order. */
+        public OrderedParts {
+            parts = Collections.unmodifiableList(new ArrayList<>(parts));
         }
     }
 

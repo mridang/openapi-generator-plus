@@ -4,7 +4,9 @@ import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.operation.DecidedArgumentSlot;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
+import io.github.mridang.codegen.generators.operation.PositionalParts;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
+import io.github.mridang.codegen.generators.operation.PositionalParts;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -595,9 +597,50 @@ public final class DartOperationView {
         return out;
     }
 
-    /** The name of the body argument, when the body is one argument. */
+    /** The name of the body argument, when the body is one argument (an ordered multipart body is not, D287). */
     public List<String> bodyNames() {
-        return !op.getHasFormParams() && op.bodyParam != null ? List.of(op.bodyParam.paramName) : List.of();
+        return !op.getHasFormParams() && op.bodyParam != null && !PositionalParts.isOrdered(op.bodyParam)
+                ? List.of(op.bodyParam.paramName) : List.of();
+    }
+
+    /**
+     * The ordered multipart body (D287) for the prelude: its argument name, the Dart expression of each leading
+     * position's encoding (with the separator before it) and of the later positions'. Empty when none.
+     */
+    public List<Map<String, Object>> orderedTable() {
+        if (!PositionalParts.isOrdered(op.bodyParam)) {
+            return List.of();
+        }
+        final List<Map<String, Object>> prefix = new ArrayList<>();
+        for (Map<String, Object> described : PositionalParts.prefixOf(op.bodyParam)) {
+            prefix.add(Map.of("lead", prefix.isEmpty() ? "" : ", ", "expr", partEncodingExpression(described)));
+        }
+        final List<Map<String, Object>> item = new ArrayList<>();
+        final Map<String, Object> later = PositionalParts.itemOf(op.bodyParam);
+        if (later != null) {
+            item.add(Map.of("expr", partEncodingExpression(later)));
+        }
+        return List.of(Map.of("argName", op.bodyParam.paramName, "prefix", prefix, "item", item));
+    }
+
+    /** The PartEncoding constructor call of one described part encoding, with its literals escaped. */
+    private static String partEncodingExpression(Map<String, Object> described) {
+        final Object contentType = described.get("contentType");
+        final String type = contentType == null ? "null" : "'" + escapeDartLiteral(contentType.toString()) + "'";
+        final List<String> pairs = new ArrayList<>();
+        if (described.get("headers") instanceof List) {
+            for (Object row : (List<?>) described.get("headers")) {
+                final Map<?, ?> header = (Map<?, ?>) row;
+                pairs.add("'" + escapeDartLiteral(String.valueOf(header.get("name"))) + "': '"
+                        + escapeDartLiteral(String.valueOf(header.get("value"))) + "'");
+            }
+        }
+        return "PartEncoding(" + type + ", <String, String>{" + String.join(", ", pairs) + "})";
+    }
+
+    /** Escapes a value for a single-quoted Dart string literal. */
+    private static String escapeDartLiteral(String value) {
+        return value.replace("\\", "\\\\").replace("'", "\\'").replace("$", "\\$");
     }
 
     /** Printed when the operation sends no body. */

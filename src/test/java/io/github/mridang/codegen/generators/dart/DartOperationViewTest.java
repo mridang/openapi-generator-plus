@@ -418,4 +418,20 @@ class DartOperationViewTest {
     Map<String, List<Boolean>> query = DartOperationView.query(requiredNullable, allowEmpty, deep);
     query.forEach((way, items) -> assertThat(items).as(way).hasSize(way.equals(chosen) ? 1 : 0));
   }
+
+  @Test
+  void anOrderedBodyHasItsDartTableAndIsNotAPlainBodyName() {
+    final CodegenParameter body = new CodegenParameter();
+    body.paramName = "parts";
+    body.vendorExtensions.put(io.github.mridang.codegen.generators.operation.PositionalParts.POSITIONAL, true);
+    body.vendorExtensions.put(io.github.mridang.codegen.generators.operation.PositionalParts.POSITIONAL_ITEM,
+        Map.of("contentType", "image/png", "headers", List.of()));
+    op.bodyParam = body;
+
+    assertThat(view.bodyNames()).isEmpty();
+    assertThat(view.orderedTable().get(0).get("argName")).isEqualTo("parts");
+    assertThat(((List<?>) view.orderedTable().get(0).get("item")).get(0))
+        .isEqualTo(Map.of("expr", "PartEncoding('image/png', <String, String>{})"));
+  }
 }
+

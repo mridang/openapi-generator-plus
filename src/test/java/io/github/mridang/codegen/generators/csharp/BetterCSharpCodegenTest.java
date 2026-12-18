@@ -9,6 +9,7 @@ import static io.github.mridang.codegen.generators.helpers.ModelFixtures.object;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.nullable;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.enumOf;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.allOf;
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.github.mridang.codegen.generators.model.EnumValueKind;
@@ -1180,4 +1181,25 @@ class BetterCSharpCodegenTest {
       assertEquals(yes, new BetterCSharpCodegen.PropertyText(model, last, "Probe").leadingSeparators());
     }
   }
+
+    @Test
+    @DisplayName("an ordered multipart body has a C# table and an Ordered argument name")
+    void anOrderedBodyHasItsCSharpTable() {
+        final org.openapitools.codegen.CodegenParameter body = new org.openapitools.codegen.CodegenParameter();
+        body.paramName = "parts";
+        body.vendorExtensions.put(io.github.mridang.codegen.generators.operation.PositionalParts.POSITIONAL, true);
+        body.vendorExtensions.put(io.github.mridang.codegen.generators.operation.PositionalParts.POSITIONAL_PREFIX,
+                List.of(Map.of("contentType", "text/plain", "headers", List.of())));
+        final org.openapitools.codegen.CodegenOperation op = new org.openapitools.codegen.CodegenOperation();
+        op.bodyParam = body;
+        final BetterCSharpCodegen.OperationText view = new BetterCSharpCodegen.OperationText(op);
+
+        assertAll(
+                () -> assertEquals(List.of("partsOrdered"), view.orderedNames()),
+                () -> assertEquals(List.of(), view.bodyNames()),
+                () -> assertEquals("ValueSerializer.PartEncodingOf(\"text/plain\", [])",
+                        ((Map<?, ?>) ((List<?>) java.util.Objects.requireNonNull(
+                                view.orderedTable().get(0).get("prefix"))).get(0)).get("expr")));
+    }
 }
+

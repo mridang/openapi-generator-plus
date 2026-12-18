@@ -491,6 +491,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
             null or string or byte[] => true,
             BodySource source => source.IsReplayable,
             Dictionary<string, object> parts => parts.Values.All(IsReplayablePart),
+            ValueSerializer.OrderedParts ordered => ordered.Parts.All(part => part is null || IsReplayablePart(part)),
             _ => false,
         };
     }
@@ -876,6 +877,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
                 byte[] bytes => new ByteArrayContent(bytes),
                 {{builtin.Stream}} stream => new StreamContent(new CallerOwnedStream(stream)),
                 Dictionary<string, object> formParts => BuildMultipartContent(formParts, _serializer, null),
+                ValueSerializer.OrderedParts ordered => BuildOrderedContent(ordered.Parts, _serializer, null),
                 string text => CreateStringContent(text, contentType ?? "application/json"),
                 _ => CreateStringContent(body.ToString() ?? "", contentType ?? "application/json"),
             };
@@ -951,7 +953,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
                 {{builtin.Uri}} currentUrl = url;
                 /* A multipart body rebuilt for a redirect hop keeps the boundary of the first send,
                    so every hop carries the same Content-Type and the same bytes. */
-                string? multipartBoundary = body is Dictionary<string, object>
+                string? multipartBoundary = body is Dictionary<string, object> || body is ValueSerializer.OrderedParts
                     ? request.Content?.Headers.ContentType?.Parameters
                         .FirstOrDefault(parameter => string.Equals(parameter.Name, "boundary", StringComparison.OrdinalIgnoreCase))?.Value
                         ?.Trim('"')
@@ -1101,11 +1103,13 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
                                 ? null
                                 : System.Net.Http.Headers.MediaTypeHeaderValue.Parse(contentType));
                     }
-                    else if (nextBody is Dictionary<string, object> formParts)
+                    else if (nextBody is Dictionary<string, object> || nextBody is ValueSerializer.OrderedParts)
                     {
                         /* A multipart body is built again for every hop from its parts, so each
                            file part reopens its source and every hop carries the same bytes. */
-                        next.Content = BuildMultipartContent(formParts, _serializer, multipartBoundary);
+                        next.Content = nextBody is ValueSerializer.OrderedParts ordered
+                            ? BuildOrderedContent(ordered.Parts, _serializer, multipartBoundary)
+                            : BuildMultipartContent((Dictionary<string, object>)nextBody, _serializer, multipartBoundary);
                         if (
                             contentType != null
                             && next.Content.Headers.ContentType != null
@@ -1807,6 +1811,51 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
             {
                 AddMultipartField(multipart, wrappedPart.Key, partValue, serializer, encoding);
             }
+        }
+        return multipart;
+    }
+
+    /// <summary>
+    /// Builds a multipart body from an ordered list of unnamed parts (OpenAPI 3.2, D287). Each part is sent with the
+    /// encoding of its position and has no name in its Content-Disposition.
+    /// </summary>
+    private static MultipartFormDataContent BuildOrderedContent(
+        IReadOnlyList<object?> parts,
+        ObjectSerializer serializer,
+        string? boundary
+    )
+    {
+        MultipartFormDataContent multipart = boundary is null ? new() : new(boundary);
+        foreach (object? wrapped in parts)
+        {
+            if (wrapped is null)
+            {
+                continue;
+            }
+            ValueSerializer.EncodedPart? encoding = wrapped as ValueSerializer.EncodedPart;
+            object partValue = ValueSerializer.UnwrapFormValue(wrapped) ?? wrapped;
+            HttpContent content;
+            switch (partValue)
+            {
+                case byte[] bytes:
+                    content = new ByteArrayContent(bytes);
+                    content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/octet-stream");
+                    break;
+                case BodySource source:
+                    content = ContentOf(source);
+                    content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/octet-stream");
+                    break;
+                case string text:
+                    content = BuildTextPart(text);
+                    break;
+                default:
+                    content = ObjectSerializer.IsScalar(partValue)
+                        ? BuildTextPart(ObjectSerializer.Stringify(partValue))
+                        : CreateStringContent(serializer.Serialize(partValue), "application/json");
+                    break;
+            }
+            SetPartDisposition(content, "form-data");
+            multipart.Add(ApplyPartEncoding(content, encoding));
         }
         return multipart;
     }

@@ -140,6 +140,42 @@ internal static class ValueSerializer
         string? ContentType,
         IReadOnlyList<KeyValuePair<string, string>> Headers);
 
+    /// <summary>The encoding of one position of an ordered multipart body (OpenAPI 3.2, D287).</summary>
+    public sealed record PartEncoding(string? ContentType, IReadOnlyList<KeyValuePair<string, string>> Headers);
+
+    /// <summary>The parts of an ordered multipart body, in order; each is its plain value or an EncodedPart.</summary>
+    public sealed record OrderedParts(IReadOnlyList<object?> Parts);
+
+    /// <summary>Builds the encoding of one position from its Content-Type and its headers, in declaration order.</summary>
+    public static PartEncoding PartEncodingOf(string? contentType, IEnumerable<(string Name, string Value)> headers)
+    {
+        return new PartEncoding(
+            contentType,
+            headers.Select(header => new KeyValuePair<string, string>(header.Name, header.Value)).ToList());
+    }
+
+    /// <summary>
+    /// Pairs each item with the encoding of its position: the leading positions take <paramref name="prefix"/> in
+    /// order, and every later position takes <paramref name="item"/> (none when it is null).
+    /// </summary>
+    public static OrderedParts OrderedPartsOf<T>(
+        IEnumerable<T> items,
+        IReadOnlyList<PartEncoding> prefix,
+        PartEncoding? item)
+    {
+        List<object?> parts = [];
+        int index = 0;
+        foreach (T value in items)
+        {
+            PartEncoding? encoding = index < prefix.Count ? prefix[index] : item;
+            index++;
+            parts.Add(value is null || encoding is null
+                ? (object?)value
+                : new EncodedPart(value, encoding.ContentType, encoding.Headers));
+        }
+        return new OrderedParts(parts);
+    }
+
     /// <summary>
     /// Removes the <see cref="EncodedPart"/> and <see cref="AllowReservedValue"/>
     /// wrappers from a form field value.

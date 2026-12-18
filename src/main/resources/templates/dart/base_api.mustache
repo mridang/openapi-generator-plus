@@ -348,7 +348,7 @@ class BaseApi {
       }
       requestUrl = _appendRawQuery(requestUrl, rawQuery);
 
-      final isMultipart = multipartType != null && body is Map<String, Object?>;
+      final isMultipart = multipartType != null && (body is Map<String, Object?> || body is OrderedParts);
       final headers = _headerSelector.selectHeaders(accepts, contentType, isMultipart);
 
       /* A default or operation header replaces a negotiated header of the same
@@ -423,6 +423,10 @@ class BaseApi {
         final boundary = _generateUuid();
         headers['Content-Type'] = '$multipartType; boundary=$boundary';
         serializedBody = _buildMultipartBody(body, boundary);
+      } else if (multipartType != null && body is OrderedParts) {
+        final boundary = _generateUuid();
+        headers['Content-Type'] = '$multipartType; boundary=$boundary';
+        serializedBody = _buildOrderedMultipartBody(body, boundary);
       } else {
         serializedBody = _serializeBody(body, contentType, rawBody: rawBody);
       }
@@ -1309,7 +1313,7 @@ class BaseApi {
     }
 
     if (contentType == 'multipart/form-data' ||
-        (_multipartTypeOf(contentType) != null && body is Map<String, Object?>)) {
+        (_multipartTypeOf(contentType) != null && (body is Map<String, Object?> || body is OrderedParts))) {
       return null;
     }
 
@@ -1440,6 +1444,9 @@ class BaseApi {
     if (body is Map<String, Object?>) {
       return body.values.every(_fieldIsReplayable);
     }
+    if (body is OrderedParts) {
+      return body.parts.every(_fieldIsReplayable);
+    }
     return true;
   }
 
@@ -1451,6 +1458,52 @@ class BaseApi {
       return value.every(_fieldIsReplayable);
     }
     return value is! BodySource || value.isReplayable;
+  }
+
+  /// Build a multipart body from an ordered list of unnamed parts (OpenAPI 3.2, D287). Each part
+  /// is sent with the encoding of its position and carries no field name.
+  BodySource _buildOrderedMultipartBody(OrderedParts ordered, String boundary) {
+    final parts = <Object>[];
+    for (final part in ordered.parts) {
+      _appendUnnamedPart(parts, boundary, part);
+    }
+    parts.add(utf8.encode('--$boundary--\r\n'));
+    return BodySource.multipart(parts);
+  }
+
+  /// Appends one unnamed part of an ordered multipart body to [parts], with the encoding of its position.
+  void _appendUnnamedPart(List<Object> parts, String boundary, Object? part) {
+    var value = part;
+    String? contentType;
+    var partHeaders = const <String, String>{};
+    if (value is EncodedPart) {
+      contentType = value.contentType;
+      partHeaders = value.headers;
+      value = value.value;
+    }
+    if (value is AllowReservedValue) {
+      value = value.value;
+    }
+    final extraHeaders =
+        partHeaders.entries.map((h) => '${h.key}: ${h.value}\r\n').join();
+    if (value is BodySource || value is List<int>) {
+      parts.add(utf8.encode(
+        '--$boundary\r\nContent-Disposition: form-data\r\nContent-Type: ${contentType ?? 'application/octet-stream'}\r\n$extraHeaders\r\n',
+      ));
+      parts.add(value!);
+      parts.add(utf8.encode('\r\n'));
+    } else if (value != null && _isScalar(value)) {
+      final typeHeader =
+          contentType == null ? '' : 'Content-Type: $contentType\r\n';
+      parts.add(utf8.encode(
+        '--$boundary\r\nContent-Disposition: form-data\r\n$typeHeader$extraHeaders\r\n${stringify(value)}\r\n',
+      ));
+    } else if (value != null) {
+      final serialized = serialize(value);
+      parts.add(utf8.encode(
+        '--$boundary\r\nContent-Disposition: form-data\r\nContent-Type: ${contentType ?? 'application/json'}\r\n$extraHeaders\r\n$serialized\r\n',
+      ));
+    }
   }
 
   /// Appends one multipart field named [name] with [value] to [parts].

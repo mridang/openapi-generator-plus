@@ -814,6 +814,13 @@ class DefaultApiClient internal constructor(
             body == null && method in listOf("POST", "PUT", "PATCH") ->
                 builder.setBody(ByteArray(0))
             body == null -> {}
+            body is ValueSerializer.OrderedParts -> {
+                val parts = MultipartWriter()
+                for (wrapped in body.parts) {
+                    appendUnnamedPart(parts, ValueSerializer.unwrapFormValue(wrapped), wrapped as? ValueSerializer.EncodedPart)
+                }
+                builder.setBody(parts.build(declaredMultipartType(mergedHeaders["Content-Type"])))
+            }
             body is Map<*, *> -> {
                 val formFields = body as Map<String, Any?>
                 val parts = MultipartWriter()
@@ -873,6 +880,31 @@ class DefaultApiClient internal constructor(
             is BodySource -> body.length() == 0L
             else -> false
         }
+
+    /** Appends one unnamed part of an ordered multipart body, with the encoding of its position (D287). */
+    private fun appendUnnamedPart(
+        parts: MultipartWriter,
+        value: Any?,
+        encoding: ValueSerializer.EncodedPart?,
+    ) {
+        val declaredType = encoding?.contentType
+        val partHeaders = encoding?.headers.orEmpty()
+        when (value) {
+            null -> {}
+            is BodySource -> parts.filePart(null, null, declaredType ?: "application/octet-stream", value, partHeaders)
+            is ByteArray -> parts.part(null, null, declaredType ?: "application/octet-stream", value, partHeaders)
+            is String, is Number, is Boolean, is Enum<*>, is java.time.temporal.TemporalAccessor,
+            is java.time.Duration, is java.net.URI,
+            -> parts.part(null, null, declaredType, objectSerializer.stringify(value).toByteArray(Charsets.UTF_8), partHeaders)
+            else -> parts.part(
+                null,
+                null,
+                declaredType ?: ContentType.Application.Json.toString(),
+                objectSerializer.serialize(value).toByteArray(Charsets.UTF_8),
+                partHeaders,
+            )
+        }
+    }
 
     private fun appendFormField(
         parts: MultipartWriter,
@@ -1621,7 +1653,7 @@ internal class MultipartWriter {
      * [headers] (a part header the operation's Encoding Object declares) follows the Content-Type.
      */
     fun part(
-        name: String,
+        name: String?,
         filenameDirective: String?,
         contentType: String?,
         content: ByteArray,
@@ -1637,7 +1669,7 @@ internal class MultipartWriter {
      * are those of [part].
      */
     fun filePart(
-        name: String,
+        name: String?,
         filenameDirective: String?,
         contentType: String?,
         source: BodySource,
@@ -1649,15 +1681,16 @@ internal class MultipartWriter {
     }
 
     private fun writeHead(
-        name: String,
+        name: String?,
         filenameDirective: String?,
         contentType: String?,
         headers: Map<String, String>,
     ) {
-        val escapedName = name.replace("\\", "\\\\").replace("\"", "\\\"")
+        val escapedName = name?.replace("\\", "\\\\")?.replace("\"", "\\\"")
         val head = StringBuilder()
         head.append("--").append(boundary).append("\r\n")
-        head.append("Content-Disposition: form-data; name=\"").append(escapedName).append('"')
+        head.append("Content-Disposition: form-data")
+        if (escapedName != null) head.append("; name=\"").append(escapedName).append('"')
         if (filenameDirective != null) head.append("; ").append(filenameDirective)
         head.append("\r\n")
         if (contentType != null) head.append("Content-Type: ").append(contentType).append("\r\n")
@@ -1732,6 +1765,7 @@ internal fun isReplayableRequestBody(body: Any?): Boolean =
     when (body) {
         is BodySource -> body.isReplayable
         is Map<*, *> -> body.values.all { isReplayableFormValue(ValueSerializer.unwrapFormValue(it)) }
+        is ValueSerializer.OrderedParts -> body.parts.all { isReplayableFormValue(ValueSerializer.unwrapFormValue(it)) }
         else -> true
     }
 

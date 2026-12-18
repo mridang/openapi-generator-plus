@@ -580,6 +580,9 @@ public class {{classname}} : BaseApi, I{{classname}}
             headerParams["Cookie"] = string.Join("; ", cookieParts);
         }
 {{/vendorExtensions.cs.cookieBlocks}}
+{{#vendorExtensions.cs.orderedTable}}
+        object {{argName}}Ordered = ValueSerializer.OrderedPartsOf({{argName}}, [{{#prefix}}{{lead}}{{{expr}}}{{/prefix}}], {{#item}}{{{expr}}}{{/item}}{{^item}}null{{/item}});
+{{/vendorExtensions.cs.orderedTable}}
 {{#vendorExtensions.cs.formBlocks}}
         Dictionary<string, object> formBody = [];
 {{#formParams}}
@@ -638,7 +641,7 @@ public class {{classname}} : BaseApi, I{{classname}}
                 path,
                 queryParams,
                 headerParams,
-                {{#vendorExtensions.cs.formBlocks}}formBody{{/vendorExtensions.cs.formBlocks}}{{#vendorExtensions.cs.bodyNames}}{{{.}}}{{/vendorExtensions.cs.bodyNames}}{{#vendorExtensions.cs.noBodies}}null{{/vendorExtensions.cs.noBodies}},
+                {{#vendorExtensions.cs.formBlocks}}formBody{{/vendorExtensions.cs.formBlocks}}{{#vendorExtensions.cs.bodyNames}}{{{.}}}{{/vendorExtensions.cs.bodyNames}}{{#vendorExtensions.cs.orderedNames}}{{{.}}}{{/vendorExtensions.cs.orderedNames}}{{#vendorExtensions.cs.noBodies}}null{{/vendorExtensions.cs.noBodies}},
                 {{#vendorExtensions.cs.acceptLists}}{{vendorExtensions.op.helperName}}Accepts{{/vendorExtensions.cs.acceptLists}}{{#vendorExtensions.cs.noAccepts}}[]{{/vendorExtensions.cs.noAccepts}},
                 {{#vendorExtensions.cs.contentSelectors}}effectiveRequestContentType{{/vendorExtensions.cs.contentSelectors}}{{#vendorExtensions.cs.fixedContentTypes}}"{{{.}}}"{{/vendorExtensions.cs.fixedContentTypes}},
 {{#vendorExtensions.cs.typedResults}}

@@ -379,6 +379,47 @@ final class ValueSerializer {
     }
 
     /**
+     * The encoding of one position of an ordered multipart body.
+     *
+     * @param contentType the declared part Content-Type, or {@code null}
+     * @param headers the declared part headers as name and value pairs, in order
+     * @return the position's encoding
+     */
+    public static ObjectSerializer.PartEncoding partEncoding(
+            @Nullable String contentType,
+            List<Map.Entry<String, String>> headers) {
+        Map<String, String> ordered = new LinkedHashMap<>();
+        for (Map.Entry<String, String> header : headers) {
+            ordered.put(header.getKey(), header.getValue());
+        }
+        return new ObjectSerializer.PartEncoding(contentType, ordered);
+    }
+
+    /**
+     * Pairs each item of an ordered multipart body with the encoding of its position: the leading positions take
+     * {@code prefix} in order, and every later position takes {@code item} (no encoding when it is null).
+     *
+     * @param items the items, in order
+     * @param prefix the encodings of the leading positions
+     * @param item the encoding of the later positions, or null
+     * @return the ordered parts
+     */
+    public static ObjectSerializer.OrderedParts orderedParts(
+            List<?> items,
+            List<ObjectSerializer.PartEncoding> prefix,
+            @Nullable ObjectSerializer.PartEncoding item) {
+        List<Object> parts = new ArrayList<>();
+        for (int i = 0; i < items.size(); i++) {
+            Object value = items.get(i);
+            ObjectSerializer.PartEncoding encoding = i < prefix.size() ? prefix.get(i) : item;
+            parts.add(encoding == null
+                    ? value
+                    : new ObjectSerializer.EncodedPart(value, encoding.contentType(), encoding.headers()));
+        }
+        return new ObjectSerializer.OrderedParts(parts);
+    }
+
+    /**
      * Percent-encodes a query value while leaving RFC 3986 reserved characters
      * literal (OAS {@code allowReserved: true}).
      *

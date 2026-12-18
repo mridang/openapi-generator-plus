@@ -218,6 +218,9 @@
             headerParams.put("Cookie", cookieJoiner.toString());
         }
 {{/vendorExtensions.javaRequest.cookies}}
+{{#vendorExtensions.javaOp.positionalBody}}
+        ObjectSerializer.OrderedParts {{argName}}Ordered = ValueSerializer.orderedParts({{argName}}, java.util.List.of({{#prefix}}{{lead}}{{{expr}}}{{/prefix}}), {{#item}}{{{expr}}}{{/item}}{{^item}}null{{/item}});
+{{/vendorExtensions.javaOp.positionalBody}}
 {{#vendorExtensions.javaRequest.form}}
         Map<String, Object> formBody = new LinkedHashMap<>();
 {{#vendorExtensions.javaRequest.formValues}}

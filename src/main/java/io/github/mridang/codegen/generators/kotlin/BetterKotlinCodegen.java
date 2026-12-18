@@ -9,6 +9,7 @@ import org.openapitools.codegen.CodegenModel;
 import io.github.mridang.codegen.generators.PresenceSyntax;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.operation.MultipartFileParts;
+import io.github.mridang.codegen.generators.operation.PositionalParts;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
 import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.auth.SchemeKind;
@@ -1327,6 +1328,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         final Object decorators = op.vendorExtensions.get("op");
         final Map<?, ?> view = decorators instanceof Map ? (Map<?, ?>) decorators : Map.of();
         op.vendorExtensions.put("kotlinBodyArgument", bodyArgument(op));
+        op.vendorExtensions.put("kotlinOrdered", orderedTable(op));
         op.vendorExtensions.put("kotlinStreamInvoker", call.callStreamsSse() ? "invokeApiForSse" : "invokeApiForJsonLines");
         op.vendorExtensions.put("kotlinStreamItem", view.get("streamItem"));
         KotlinApiViews.share(op, apiViews().operation(op, call,
@@ -1341,7 +1343,46 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         if (op.getHasFormParams()) {
             return "formBody";
         }
+        if (PositionalParts.isOrdered(op.bodyParam)) {
+            return op.bodyParam.paramName + "Ordered";
+        }
         return op.bodyParam == null ? "null" : op.bodyParam.paramName;
+    }
+
+    /**
+     * The ordered multipart body of an operation (D287), as one map for the prelude: its argument name, the Kotlin
+     * expression of each leading position's encoding (with the separator before it) and of the later positions'
+     * encoding. Empty when the operation sends no ordered body.
+     */
+    static List<Map<String, Object>> orderedTable(CodegenOperation op) {
+        if (!PositionalParts.isOrdered(op.bodyParam)) {
+            return List.of();
+        }
+        final List<Map<String, Object>> prefix = new java.util.ArrayList<>();
+        for (Map<String, Object> described : PositionalParts.prefixOf(op.bodyParam)) {
+            prefix.add(Map.of("lead", prefix.isEmpty() ? "" : ", ", "expr", partEncodingExpression(described)));
+        }
+        final List<Map<String, Object>> item = new java.util.ArrayList<>();
+        final Map<String, Object> later = PositionalParts.itemOf(op.bodyParam);
+        if (later != null) {
+            item.add(Map.of("expr", partEncodingExpression(later)));
+        }
+        return List.of(Map.of("argName", op.bodyParam.paramName, "prefix", prefix, "item", item));
+    }
+
+    /** The {@code ValueSerializer.partEncoding} call of one described part encoding, with its literals escaped. */
+    private static String partEncodingExpression(Map<String, Object> described) {
+        final Object contentType = described.get("contentType");
+        final String type = contentType == null ? "null" : "\"" + escapeKotlinString(contentType.toString()) + "\"";
+        final List<String> pairs = new java.util.ArrayList<>();
+        if (described.get("headers") instanceof List) {
+            for (Object row : (List<?>) described.get("headers")) {
+                final Map<?, ?> header = (Map<?, ?>) row;
+                pairs.add("\"" + escapeKotlinString(String.valueOf(header.get("name"))) + "\" to \""
+                        + escapeKotlinString(String.valueOf(header.get("value"))) + "\"");
+            }
+        }
+        return "ValueSerializer.partEncoding(" + type + ", listOf(" + String.join(", ", pairs) + "))";
     }
 
     private static boolean truthy(@Nullable Object value) {

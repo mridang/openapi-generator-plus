@@ -1,11 +1,19 @@
 package io.github.mridang.codegen.generators.operation;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.mridang.codegen.OpenApi32ParserExtension;
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.media.ArraySchema;
+import io.swagger.v3.oas.models.media.Content;
 import io.swagger.v3.oas.models.media.MediaType;
+import io.swagger.v3.oas.models.media.ObjectSchema;
+import io.swagger.v3.oas.models.media.Schema;
+import io.swagger.v3.oas.models.parameters.RequestBody;
+import org.openapitools.codegen.CodegenParameter;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -96,5 +104,58 @@ class PositionalPartsTest {
 
         assertEquals("text/plain", PositionalParts.partAt(media, 0).contentType());
         assertEquals("application/json", PositionalParts.partAt(media, 3).contentType());
+    }
+
+    private static RequestBody multipart(final Schema<?> schema, final Map<String, Object> extensions) {
+        final MediaType media = new MediaType();
+        media.setSchema(schema);
+        media.setExtensions(extensions);
+        final Content content = new Content();
+        content.addMediaType("multipart/form-data", media);
+        final RequestBody body = new RequestBody();
+        body.setContent(content);
+        return body;
+    }
+
+    @Test
+    @DisplayName("an array multipart body with positional encoding is stamped with its table")
+    void anOrderedBodyIsStamped() {
+        final Map<String, Object> extensions = new LinkedHashMap<>();
+        extensions.put(OpenApi32ParserExtension.PREFIX_ENCODING_CARRIER,
+                List.of(map("contentType", "text/plain", "headers", List.of())));
+        extensions.put(OpenApi32ParserExtension.ITEM_ENCODING_CARRIER,
+                map("contentType", "image/png"));
+        final CodegenParameter body = new CodegenParameter();
+
+        PositionalParts.stampBody(body, multipart(new ArraySchema(), extensions), new OpenAPI());
+
+        assertAll(
+                () -> assertTrue(Boolean.TRUE.equals(body.vendorExtensions.get(PositionalParts.POSITIONAL))),
+                () -> assertEquals(List.of(map("contentType", "text/plain", "headers", List.of())),
+                        body.vendorExtensions.get(PositionalParts.POSITIONAL_PREFIX)),
+                () -> assertEquals(map("contentType", "image/png", "headers", List.of()),
+                        body.vendorExtensions.get(PositionalParts.POSITIONAL_ITEM)));
+    }
+
+    @Test
+    @DisplayName("a multipart body whose schema is not an array is not stamped")
+    void anObjectBodyIsNotStamped() {
+        final Map<String, Object> extensions = new LinkedHashMap<>();
+        extensions.put(OpenApi32ParserExtension.ITEM_ENCODING_CARRIER, map("contentType", "image/png"));
+        final CodegenParameter body = new CodegenParameter();
+
+        PositionalParts.stampBody(body, multipart(new ObjectSchema(), extensions), new OpenAPI());
+
+        assertNull(body.vendorExtensions.get(PositionalParts.POSITIONAL));
+    }
+
+    @Test
+    @DisplayName("an array multipart body without positional encoding is not stamped")
+    void anArrayBodyWithoutPositionsIsNotStamped() {
+        final CodegenParameter body = new CodegenParameter();
+
+        PositionalParts.stampBody(body, multipart(new ArraySchema(), new LinkedHashMap<>()), new OpenAPI());
+
+        assertNull(body.vendorExtensions.get(PositionalParts.POSITIONAL));
     }
 }
