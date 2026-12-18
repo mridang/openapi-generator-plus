@@ -1697,6 +1697,13 @@ export class ObjectSerializer {
           ObjectSerializer.assertOneOfVariant(value as object);
           value = (value as Record<string, unknown>).actualInstance;
         }
+        /**
+         * A Decimal that an anyOf composite hands over whole (its toJSON cannot merge a number with
+         * another variant) is written as a bare JSON number of its plain digits.
+         */
+        if (isDecimal(value)) {
+          return rawDecimal(decimalText(value));
+        }
         if (
           value !== null &&
           typeof value === "object" &&
