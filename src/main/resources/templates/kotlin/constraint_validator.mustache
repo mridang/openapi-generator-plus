@@ -241,14 +241,14 @@ internal object ConstraintValidator {
 private object ConstraintValidatorPart{{part}} {
     val validators: Map<kotlin.reflect.KClass<*>, (Any, String) -> Unit> =
         mapOf(
-{{#models}}
+{{#partModels}}
             {{classname}}::class to
                 checked(
                     ::validate{{classname}},
                 ),
-{{/models}}
+{{/partModels}}
         )
-{{#models}}
+{{#partModels}}
 
     private fun validate{{classname}}(
         model: {{classname}},
@@ -266,6 +266,6 @@ private object ConstraintValidatorPart{{part}} {
 {{/nestedItems}}
 {{/properties}}
     }
-{{/models}}
+{{/partModels}}
 }
 {{/kotlinInfo.constraintParts}}

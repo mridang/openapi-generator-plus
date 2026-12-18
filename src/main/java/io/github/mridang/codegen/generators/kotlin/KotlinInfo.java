@@ -88,7 +88,7 @@ public final class KotlinInfo {
                 io.github.mridang.codegen.generators.ConstraintChecks.parts(constraintModels())) {
             final Map<String, Object> row = new LinkedHashMap<>();
             row.put("part", out.size());
-            row.put("models", part);
+            row.put("partModels", part);
             out.add(row);
         }
         return out;

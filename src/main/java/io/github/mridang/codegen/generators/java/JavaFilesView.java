@@ -384,7 +384,7 @@ public final class JavaFilesView {
     public List<Map<String, Object>> constrainedParts() {
         final List<Map<String, Object>> out = new ArrayList<>();
         for (final List<Map<String, Object>> part : io.github.mridang.codegen.generators.ConstraintChecks.parts(constrained())) {
-            out.add(Map.of("part", out.size(), "models", part));
+            out.add(Map.of("part", out.size(), "partModels", part));
         }
         return out;
     }

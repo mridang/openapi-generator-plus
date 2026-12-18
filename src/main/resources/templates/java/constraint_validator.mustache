@@ -75,16 +75,16 @@ final class ConstraintValidator {
         private Part{{part}}() {}
 
         static boolean validate(Object value, String prefix) {
-{{#models}}
+{{#partModels}}
             if (value instanceof {{modelPackage}}.{{classname}} model
                     && value.getClass() == {{modelPackage}}.{{classname}}.class) {
                 validate{{classname}}(model, prefix);
                 return true;
             }
-{{/models}}
+{{/partModels}}
             return false;
         }
-{{#models}}
+{{#partModels}}
 
         private static void validate{{classname}}({{modelPackage}}.{{classname}} model, String prefix) {
 {{#properties}}
@@ -99,7 +99,7 @@ final class ConstraintValidator {
 {{/nestedItems}}
 {{/properties}}
         }
-{{/models}}
+{{/partModels}}
     }
 {{/javaFiles.constrainedParts}}
 

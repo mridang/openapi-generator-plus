@@ -499,3 +499,5 @@ loop vendorExtensions.ktRequest.templatedPaths
 loop vendorExtensions.op.successVariants
 loop vendorExtensions.op.scopedCalls
 loop scopes
+loop kotlinInfo.constraintParts
+loop partModels
