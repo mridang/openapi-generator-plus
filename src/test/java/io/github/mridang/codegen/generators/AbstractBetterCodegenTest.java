@@ -399,6 +399,28 @@ class AbstractBetterCodegenTest {
     }
 
     @Test
+    @DisplayName("a composed schema the normaliser left with a scalar type and no member declares no model")
+    void aComposedSchemaWithNoMembersAndAScalarTypeDeclaresNoModel() {
+        final io.swagger.v3.oas.models.media.ComposedSchema code =
+                new io.swagger.v3.oas.models.media.ComposedSchema();
+        code.setType("string");
+        final io.swagger.v3.oas.models.media.ObjectSchema holder =
+                new io.swagger.v3.oas.models.media.ObjectSchema();
+        holder.addProperty("code", new io.swagger.v3.oas.models.media.Schema<>().$ref("#/components/schemas/Code"));
+        final AbstractBetterCodegen codegen = codegen("java");
+        codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI().components(
+                new io.swagger.v3.oas.models.Components().addSchemas("Code", code).addSchemas("Holder", holder)));
+        final Map<String, ModelsMap> models = new java.util.HashMap<>();
+        models.put("Code", modelsMapOf(codegen.fromModel("Code", code)));
+        models.put("Holder", modelsMapOf(codegen.fromModel("Holder", holder)));
+
+        final Map<String, ModelsMap> processed = codegen.postProcessAllModels(models);
+
+        assertFalse(processed.containsKey("Code"));
+        assertTrue(processed.containsKey("Holder"));
+    }
+
+    @Test
     @DisplayName("a model import names the file of its own class when a schema key with the same name holds another class")
     void modelImportNamesTheFileOfItsClassWhenAKeyCollides() {
         final AbstractBetterCodegen codegen = codegen("python");

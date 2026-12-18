@@ -4598,6 +4598,30 @@ components:
             - type: string
               enum: [attach, detach]
             - description: What the step does
+        # A reference to an enum narrowed to one of its values by an inline enum: the property is the
+        # referenced enum, and the inline enum declares no second type.
+        kind:
+          allOf:
+            - $ref: '#/components/schemas/DossierStepKind'
+            - type: string
+              enum: [review]
+        # A string written as a oneOf of references to strings is a string and declares no model.
+        verdict:
+          $ref: '#/components/schemas/DossierVerdict'
+    DossierStepKind:
+      type: string
+      enum: [review, approve]
+    DossierVerdict:
+      type: string
+      oneOf:
+        - $ref: '#/components/schemas/DossierVerdictApproved'
+        - $ref: '#/components/schemas/DossierVerdictRejected'
+    DossierVerdictApproved:
+      description: The step passed
+      type: string
+    DossierVerdictRejected:
+      description: The step failed
+      type: string
     # Issue #437: a oneOf wrapped with a description is the oneOf; the members hold a constrained
     # model that the validator must not read from the union.
     DossierHighlight:

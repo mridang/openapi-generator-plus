@@ -10291,6 +10291,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         for (final Map.Entry<ModelId, DecidedModel> entry : decided.entrySet()) {
             idByTypeName.putIfAbsent(entry.getValue().typeName(), entry.getKey());
         }
+        final Set<ModelMap> aliases = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
         for (final ModelsMap modelsMap : models.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final CodegenModel model = modelMap.getModel();
@@ -10301,6 +10302,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         : idByTypeName.getOrDefault(model.classname, ModelId.of(model.name));
                 final DecidedModel view = decided.get(owner);
                 if (view == null) {
+                    if (aliasOfScalar(components.get(model.name))) {
+                        aliases.add(modelMap);
+                    }
                     continue;
                 }
                 model.vendorExtensions.put("decided", view);
@@ -10389,6 +10393,33 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 }
             }
         }
+        // The normaliser can leave a schema that listed alternatives as a composed schema with none left
+        // (a string written with a oneOf of strings). It is a scalar the shared tree gives no model, so no
+        // file is written for it.
+        if (!aliases.isEmpty()) {
+            for (final ModelsMap modelsMap : models.values()) {
+                modelsMap.getModels().removeIf(aliases::contains);
+            }
+            models.values().removeIf(modelsMap -> modelsMap.getModels().isEmpty());
+        }
+    }
+
+    /**
+     * True for a composed schema that lists no member and no property of its own but states a scalar
+     * type, which is that scalar and declares no model.
+     */
+    @SuppressWarnings("rawtypes")
+    private static boolean aliasOfScalar(@Nullable final Schema<?> schema) {
+        if (!(schema instanceof io.swagger.v3.oas.models.media.ComposedSchema)) {
+            return false;
+        }
+        final String type = schema.getType();
+        return ("string".equals(type) || "integer".equals(type) || "number".equals(type) || "boolean".equals(type))
+                && (schema.getAllOf() == null || schema.getAllOf().isEmpty())
+                && (schema.getOneOf() == null || schema.getOneOf().isEmpty())
+                && (schema.getAnyOf() == null || schema.getAnyOf().isEmpty())
+                && (schema.getProperties() == null || schema.getProperties().isEmpty())
+                && (schema.getEnum() == null || schema.getEnum().isEmpty());
     }
 
     /** Gives the rows of the round-trip test the decided view its template reads. */
