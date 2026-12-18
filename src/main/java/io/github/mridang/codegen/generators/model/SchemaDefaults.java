@@ -375,6 +375,21 @@ public final class SchemaDefaults {
         return null;
     }
 
+    /**
+     * The type of a list element as the model declares it: a free-form object nested in a container is a
+     * map of the any type, not the type the language declares for a free-form field of its own, as
+     * {@code ModelRenderer} prints it. A default typed by the field's own text would not fit the field.
+     */
+    @SuppressWarnings("rawtypes")
+    private String elementTypeText(final Schema items) {
+        final String text = host.typeText(items);
+        final ModelDescriptor descriptor = host.descriptor();
+        if (text.equals(descriptor.declaredFreeFormObject()) && !descriptor.freeFormObjectInContainers()) {
+            return descriptor.mapPattern().replace("{0}", descriptor.scalarText(TypeNode.ScalarKind.ANY));
+        }
+        return text;
+    }
+
     /** Renders {@code value} as a literal of {@code schema}, or {@code null} if unsupported. */
     @Nullable
     @SuppressWarnings({"rawtypes", "unchecked"})
@@ -400,7 +415,7 @@ public final class SchemaDefaults {
             }
             final String itemType = itemsProp != null && itemsProp.isEnum
                     && itemsProp.allowableValues != null
-                    ? host.inlineEnumType(itemsProp, defaultOwnerWire) : host.typeText(items);
+                    ? host.inlineEnumType(itemsProp, defaultOwnerWire) : elementTypeText(items);
             return formatArrayDefault(resolved, itemType, elements);
         }
         if (ModelUtils.isMapSchema(resolved)) {
