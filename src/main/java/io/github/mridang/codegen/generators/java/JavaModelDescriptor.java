@@ -130,6 +130,13 @@ public final class JavaModelDescriptor {
                 .casing(CasingKind.ENUM_MEMBER, NamingConvention.UPPER_SNAKE_CASE)
                 .casing(CasingKind.FILE, NamingConvention.PASCAL_CASE)
                 .reserved(reservedWords())
+                // A field or parameter named like the root of a package the generated code writes in full
+                // (java.util.Objects, com.fasterxml...) hides that package inside the class, so only
+                // names a member can take are escaped; a type, constant or file of that name is fine.
+                .reserved(PACKAGE_ROOTS)
+                .reservedFor(CasingKind.TYPE, reservedWords())
+                .reservedFor(CasingKind.ENUM_MEMBER, reservedWords())
+                .reservedFor(CasingKind.FILE, reservedWords())
                 // goTo is escaped like goto: the escape is by the word, not by its spelling.
                 .reservedIgnoresCase(true)
                 // Checkstyle's ParameterName and MemberName need a leading lower-case letter, so the
@@ -344,6 +351,8 @@ public final class JavaModelDescriptor {
      * {@code true} and {@code false} and the bare {@code _}, which are not keywords but are just
      * as illegal as an identifier.
      */
+    private static final Set<String> PACKAGE_ROOTS = Set.of("java", "javax", "com", "org", "io");
+
     private static Set<String> reservedWords() {
         final Set<String> words = new HashSet<>(AbstractBetterCodegen.loadReservedWords("/reserved-words/java.txt"));
         words.addAll(Set.of("null", "true", "false", "_"));

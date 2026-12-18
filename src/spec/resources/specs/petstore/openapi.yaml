@@ -6013,6 +6013,9 @@ components:
           type: integer
           format: int32
           multipleOf: 5
+        rate:
+          type: number
+          multipleOf: 0.01
         codes:
           type: array
           minItems: 1
