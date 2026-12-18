@@ -458,6 +458,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             filePlan.add("link_header.mustache", invokerFolder, "LinkHeader.php");
             filePlan.add("errors/PaginationException.mustache", errorsFolder, "PaginationException.php");
             filePlan.add("byte_stream.mustache", invokerFolder, "ByteStream.php");
+            filePlan.add("secret_string.mustache", invokerFolder, "SecretString.php");
             filePlan.add("event_stream.mustache", invokerFolder, "EventStream.php");
             filePlan.add("server_sent_event.mustache", invokerFolder, "ServerSentEvent.php");
             filePlan.add("sse_stream.mustache", invokerFolder, "SseStream.php");

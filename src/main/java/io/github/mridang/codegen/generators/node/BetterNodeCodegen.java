@@ -207,6 +207,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             filePlan.add("body_source.mustache", "src", "body-source.ts");
             filePlan.add("bytes.mustache", "src", "bytes.ts");
             filePlan.add("byte_stream.mustache", "src", "byte-stream.ts");
+            filePlan.add("secret_string.mustache", "src", "secret-string.ts");
             filePlan.add("paginator.mustache", "src", "paginator.ts");
             filePlan.add("link_header.mustache", "src", "link-header.ts");
             filePlan.add("errors/pagination-error.mustache", "src/errors", "pagination-exception.ts");

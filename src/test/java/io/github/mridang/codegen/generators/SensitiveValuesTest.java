@@ -76,7 +76,8 @@ class SensitiveValuesTest {
   @Test
   @DisplayName("the SecretString template ships for each language that has it")
   void secretTemplatesExist() {
-    for (final String lang : List.of("java", "kotlin", "csharp", "dart")) {
+    for (final String lang :
+        List.of("java", "kotlin", "csharp", "dart", "python", "ruby", "php", "node")) {
       final String path = "/templates/" + lang + "/secret_string.mustache";
       assertNotNull(getClass().getResource(path), path);
     }

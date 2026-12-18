@@ -295,6 +295,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             filePlan.add("body_source.mustache", libPath, "body_source.rb");
             filePlan.add("cancellation_token.mustache", libPath, "cancellation_token.rb");
             filePlan.add("byte_stream.mustache", libPath, "byte_stream.rb");
+            filePlan.add("secret_string.mustache", libPath, "secret_string.rb");
             filePlan.add("stream_body.mustache", libPath, "stream_body.rb");
             filePlan.add("event_stream.mustache", libPath, "event_stream.rb");
             filePlan.add("server_sent_event.mustache", libPath, "server_sent_event.rb");

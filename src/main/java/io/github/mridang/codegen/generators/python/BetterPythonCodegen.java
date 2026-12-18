@@ -662,6 +662,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             filePlan.add("page.mustache", packagePath, "page.py");
             filePlan.add("link_header.mustache", packagePath, "link_header.py");
             filePlan.add("byte_stream.mustache", packagePath, "byte_stream.py");
+            filePlan.add("secret_string.mustache", packagePath, "secret_string.py");
             filePlan.add("event_stream.mustache", packagePath, "event_stream.py");
             filePlan.add("server_sent_event.mustache", packagePath, "server_sent_event.py");
             filePlan.add("stream_options.mustache", packagePath, "stream_options.py");
