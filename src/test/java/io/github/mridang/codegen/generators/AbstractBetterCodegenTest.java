@@ -3842,11 +3842,15 @@ class AbstractBetterCodegenTest {
         schemas.put("Member", member);
         AbstractBetterCodegen.liftInlineEnumsOfComponentContainers(schemas);
         assertTrue(schemas.containsKey("MemberProjectsValue"), schemas.keySet().toString());
-        assertEquals(List.of("admin", "guest"), schemas.get("MemberProjectsValue").getEnum());
+        assertEquals(List.of("admin", "guest"),
+            java.util.Objects.requireNonNull(schemas.get("MemberProjectsValue")).getEnum());
+        final io.swagger.v3.oas.models.media.Schema<?> lifted =
+            (io.swagger.v3.oas.models.media.Schema<?>) java.util.Objects.requireNonNull(
+                member.getProperties().get("projects"));
         assertEquals(
             "#/components/schemas/MemberProjectsValue",
-            ((io.swagger.v3.oas.models.media.Schema<?>) ((io.swagger.v3.oas.models.media.Schema<?>) schemas
-                    .get("Member").getProperties().get("projects")).getAdditionalProperties()).get$ref());
+            ((io.swagger.v3.oas.models.media.Schema<?>) java.util.Objects.requireNonNull(
+                lifted.getAdditionalProperties())).get$ref());
     }
 
     /**
