@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.php;
 
+import io.github.mridang.codegen.generators.SensitiveValues;
 import io.github.mridang.codegen.generators.files.LineLengthDirectives;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
@@ -396,6 +397,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             filePlan.add("system_sleeper.mustache", invokerFolder, "SystemSleeper.php");
             filePlan.add("serializer/duration_normalizer.mustache", serializerFolder, "DurationNormalizer.php");
             filePlan.add("serializer/decimal_normalizer.mustache", serializerFolder, "DecimalNormalizer.php");
+            filePlan.add("serializer/secret_string_normalizer.mustache", serializerFolder, "SecretStringNormalizer.php");
             filePlan.add("serializer/ds_vector_normalizer.mustache", serializerFolder, "DsVectorNormalizer.php");
             filePlan.add("serializer/ds_set_normalizer.mustache", serializerFolder, "DsSetNormalizer.php");
             filePlan.add("serializer/ds_map_normalizer.mustache", serializerFolder, "DsMapNormalizer.php");
@@ -990,6 +992,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                             "tests/DefaultApiClientTest.mustache",
                             "tests",
                             "DefaultApiClientTest.php");
+            filePlan.add("tests/SecretStringTest.mustache", "tests", "SecretStringTest.php");
             filePlan.add(
                             "tests/ObjectSerializerTest.mustache",
                             "tests",
@@ -1155,6 +1158,10 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                 /* The credential may be left out and read from the environment. */
                 param.put("type", "?string");
                 param.put("defaultNull", "true");
+                if (!spec.isOAuth() && ("password".equals(name) || "token".equals(name) || "apiKey".equals(name))) {
+                    /* The credential may also be given as the secret type (D288). */
+                    param.put("type", "string|\\" + invokerPackage + "\\" + SensitiveValues.TYPE_NAME + "|null");
+                }
             }
             constructorParams.add(param);
         }

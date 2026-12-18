@@ -10,6 +10,7 @@ use {{invokerPackage}}\Serializer\DsSetNormalizer;
 use {{invokerPackage}}\Serializer\DsAwareObjectNormalizer;
 use {{invokerPackage}}\Serializer\DsVectorNormalizer;
 use {{invokerPackage}}\Serializer\DecimalNormalizer;
+use {{invokerPackage}}\Serializer\SecretStringNormalizer;
 use {{invokerPackage}}\Serializer\DurationNormalizer;
 use Symfony\Component\PropertyInfo\Extractor\PhpDocExtractor;
 use Symfony\Component\PropertyInfo\Extractor\ReflectionExtractor;
@@ -166,6 +167,8 @@ class ObjectSerializer
                 /* A `format: decimal` value is a Brick\Math\BigDecimal. The
                  * object normalizer would otherwise walk its internals. */
                 new DecimalNormalizer(),
+                /* A `format: password` value is a {{secretTypeName}}, written as its plain string. */
+                new SecretStringNormalizer(),
                 /* A `format: date-time` model field (\DateTime) decodes only
                  * from RFC 3339 text, through the same gate as a top-level
                  * value. Registered before DateTimeNormalizer, whose decode
@@ -408,6 +411,10 @@ class ObjectSerializer
 
         if ($data instanceof \Symfony\Component\Uid\Uuid) {
             return $data->toRfc4122();
+        }
+
+        if ($data instanceof {{secretTypeName}}) {
+            return $data->{{secretAccessor}}();
         }
 
         if ($data instanceof BigNumber) {
@@ -872,6 +879,10 @@ class ObjectSerializer
 
         if ($value instanceof \Symfony\Component\Uid\Uuid) {
             return $value->toRfc4122();
+        }
+
+        if ($value instanceof {{secretTypeName}}) {
+            return $value->{{secretAccessor}}();
         }
 
         if ($value instanceof BigNumber) {
@@ -2589,6 +2600,9 @@ class ObjectSerializer
              * by the wire value they encode to, as in the other SDKs. */
             return $right instanceof \DateInterval
                 && self::formatProtobufDuration($left) === self::formatProtobufDuration($right);
+        }
+        if ($left instanceof {{secretTypeName}}) {
+            return $right instanceof {{secretTypeName}} && $left->equals($right);
         }
         if ($left instanceof BigNumber) {
             /* Decimals compare by value, so 1.5 equals 1.50, as in the other SDKs. */
