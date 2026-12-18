@@ -853,6 +853,42 @@ class AbstractBetterCodegenTest {
   }
 
   @Test
+  @DisplayName("an Elixir union of two scalar variants is written as the first variant")
+  void anElixirUnionOfScalarVariantsIsWrittenWhole(@TempDir final Path dir) throws IOException {
+    final Path spec = dir.resolve("openapi.yaml");
+    Files.writeString(spec, "openapi: 3.1.0\ninfo:\n  title: Probe\n  version: '1'\npaths: {}\n"
+        + "components:\n  schemas:\n    Seconds:\n      anyOf:\n"
+        + "        - {type: number, minimum: 30}\n        - {type: number, maximum: 86400}\n",
+        StandardCharsets.UTF_8);
+    final Path out = dir.resolve("out");
+    ProbeGenerator.generate("elixir-plus", Map.of("skipFormatter", "true"), out, spec.toString());
+
+    try (java.util.stream.Stream<Path> files = Files.walk(out)) {
+      final String serializer = Files.readString(
+          files.filter(f -> f.endsWith("object_serializer.ex")).findFirst().orElseThrow());
+      assertTrue(serializer.contains("hd(sanitized)"), serializer);
+    }
+  }
+
+  @Test
+  @DisplayName("a Node union keeps a decimal variant whole instead of merging it as an object")
+  void aNodeUnionKeepsADecimalVariantWhole(@TempDir final Path dir) throws IOException {
+    final Path spec = dir.resolve("openapi.yaml");
+    Files.writeString(spec, "openapi: 3.1.0\ninfo:\n  title: Probe\n  version: '1'\npaths: {}\n"
+        + "components:\n  schemas:\n    Seconds:\n      anyOf:\n"
+        + "        - {type: number, minimum: 30}\n        - {type: number, maximum: 86400}\n",
+        StandardCharsets.UTF_8);
+    final Path out = dir.resolve("out");
+    ProbeGenerator.generate("node-plus", Map.of("skipFormatter", "true"), out, spec.toString());
+
+    try (java.util.stream.Stream<Path> files = Files.walk(out)) {
+      final String model = Files.readString(
+          files.filter(f -> f.endsWith("seconds.ts")).findFirst().orElseThrow());
+      assertTrue(model.contains("isDecimal?.(inst) === true"), model);
+    }
+  }
+
+  @Test
   @DisplayName("a property named like its model takes the Value suffix where the language forbids it")
   // Only C# can clash here: the camel-cased Swift and Dart field never equals the PascalCase type.
   void propertyNamedLikeItsModelIsRenamedWhereForbidden(@TempDir final Path dir) throws IOException {
