@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.mridang.codegen.OpenApi32ParserExtension;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.headers.Header;
@@ -14,6 +15,7 @@ import io.swagger.v3.oas.models.media.MediaType;
 import io.swagger.v3.oas.models.media.StringSchema;
 import io.swagger.v3.oas.models.parameters.RequestBody;
 import java.util.List;
+import java.util.Objects;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.openapitools.codegen.CodegenParameter;
@@ -175,5 +177,30 @@ class FormFieldEncodingTest {
     @Test
     void visibleTextWithSpacesAndTabsIsAHeaderValue() {
         assertTrue(FormFieldEncoding.isHeaderValue("gzip, br\tq=1"));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void aNestedEncodingIsStampedOnAMultipartPart() {
+        Encoding encoding = new Encoding().contentType("multipart/mixed");
+        encoding.addExtension(OpenApi32ParserExtension.NESTED_ENCODING_CARRIER,
+                Map.of("b", Map.of("contentType", "text/plain")));
+        CodegenParameter field = decided(MULTIPART, encoding);
+
+        Map<String, Object> nested = (Map<String, Object>) Objects.requireNonNull(
+                field.vendorExtensions.get(PositionalParts.NESTED));
+        Map<String, Object> named = (Map<String, Object>) Objects.requireNonNull(
+                nested.get(PositionalParts.NESTED_NAMED));
+        Map<String, Object> b = (Map<String, Object>) Objects.requireNonNull(named.get("b"));
+        assertEquals("text/plain", b.get("contentType"));
+    }
+
+    @Test
+    void aNestedEncodingOnAPartThatIsNotMultipartIsNotStamped() {
+        Encoding encoding = new Encoding().contentType("application/json");
+        encoding.addExtension(OpenApi32ParserExtension.NESTED_ENCODING_CARRIER,
+                Map.of("b", Map.of("contentType", "text/plain")));
+
+        assertNull(decided(MULTIPART, encoding).vendorExtensions.get(PositionalParts.NESTED));
     }
 }

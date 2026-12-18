@@ -16,6 +16,7 @@ import io.swagger.v3.oas.models.parameters.RequestBody;
 import org.openapitools.codegen.CodegenParameter;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Objects;
 import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -157,5 +158,41 @@ class PositionalPartsTest {
         PositionalParts.stampBody(body, multipart(new ArraySchema(), new LinkedHashMap<>()), new OpenAPI());
 
         assertNull(body.vendorExtensions.get(PositionalParts.POSITIONAL));
+    }
+
+    @Test
+    @DisplayName("a nested encoding of a multipart part is keyed by property name")
+    @SuppressWarnings("unchecked")
+    void aNestedNamedEncodingIsKeyedByName() {
+        Map<String, Object> encoding = map("contentType", "multipart/mixed",
+                OpenApi32ParserExtension.NESTED_ENCODING_CARRIER, map("b", map("contentType", "text/plain")));
+
+        Map<String, Object> nested = Objects.requireNonNull(PositionalParts.nestedOf(encoding));
+        Map<String, Object> named = (Map<String, Object>) Objects.requireNonNull(
+                nested.get(PositionalParts.NESTED_NAMED));
+        Map<String, Object> b = (Map<String, Object>) Objects.requireNonNull(named.get("b"));
+        assertEquals("text/plain", b.get("contentType"));
+    }
+
+    @Test
+    @DisplayName("a nested positional encoding carries its leading and later positions")
+    void aNestedPositionalEncodingCarriesItsPositions() {
+        Map<String, Object> encoding = map("contentType", "multipart/mixed",
+                OpenApi32ParserExtension.PREFIX_ENCODING_CARRIER, List.of(map("contentType", "image/png")),
+                OpenApi32ParserExtension.ITEM_ENCODING_CARRIER, map("contentType", "text/plain"));
+
+        Map<String, Object> nested = Objects.requireNonNull(PositionalParts.nestedOf(encoding));
+        List<?> prefix = (List<?>) Objects.requireNonNull(nested.get(PositionalParts.NESTED_PREFIX));
+        Map<?, ?> item = (Map<?, ?>) Objects.requireNonNull(nested.get(PositionalParts.NESTED_ITEM));
+        assertAll(
+                () -> assertEquals(1, prefix.size()),
+                () -> assertEquals("text/plain", item.get("contentType")));
+    }
+
+    @Test
+    @DisplayName("a nested encoding is not stamped on a part whose type is not multipart")
+    void aNestedEncodingNeedsAMultipartType() {
+        assertNull(PositionalParts.nestedOf(map("contentType", "application/json",
+                OpenApi32ParserExtension.NESTED_ENCODING_CARRIER, map("b", map("contentType", "text/plain")))));
     }
 }

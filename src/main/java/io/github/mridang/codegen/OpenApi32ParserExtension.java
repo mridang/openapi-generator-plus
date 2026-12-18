@@ -892,15 +892,14 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
 
     /**
      * Carries the encodings a part declares for its own nested multipart body ({@code encoding},
-     * {@code prefixEncoding}, {@code itemEncoding} of an Encoding Object, one level, #69) and reports them. Nothing
-     * generates a nested body yet, so the part is sent as it was before.
+     * {@code prefixEncoding}, {@code itemEncoding} of an Encoding Object, one level, #69). A part whose nested keywords
+     * the spec does not allow, or that nests deeper than one level, keeps them out of the model and is reported.
      */
     private static void rewriteNestedEncoding(final String mediaType, final ObjectNode object,
             final String pointer, final ArrayNode warnings) {
         if (!isMultipart(mediaType)) {
             return;
         }
-        boolean nested = false;
         final List<JsonNode> parts = new java.util.ArrayList<>();
         final JsonNode encoding = object.get("encoding");
         if (encoding instanceof ObjectNode) {
@@ -915,19 +914,55 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
             parts.add(item);
         }
         for (final JsonNode part : parts) {
-            if (part instanceof ObjectNode && (part.has("encoding") || part.has(PREFIX_ENCODING)
-                    || part.has(ITEM_ENCODING))) {
-                final ObjectNode nestedPart = (ObjectNode) part;
-                carry(nestedPart, "encoding", NESTED_ENCODING_CARRIER);
-                carry(nestedPart, PREFIX_ENCODING, PREFIX_ENCODING_CARRIER);
-                carry(nestedPart, ITEM_ENCODING, ITEM_ENCODING_CARRIER);
-                nested = true;
+            if (part instanceof ObjectNode && hasNestedKeywords((ObjectNode) part)) {
+                rewriteOnePart((ObjectNode) part, pointer, warnings);
             }
         }
-        if (nested) {
-            warn(warnings, pointer, "nested encoding in a multipart part is not generated yet;"
-                    + " the part is sent as declared (#69)");
+    }
+
+    /** Carries the nested keywords of one part, or reports why the part keeps them out of the model. */
+    private static void rewriteOnePart(final ObjectNode part, final String pointer, final ArrayNode warnings) {
+        final JsonNode contentType = part.get("contentType");
+        if (contentType == null || !contentType.isTextual() || !isMultipart(contentType.asText())) {
+            warn(warnings, pointer, "nested encoding needs a multipart contentType on its part;"
+                    + " the nested encoding is not generated (#69)");
+            return;
         }
+        final boolean named = part.has("encoding");
+        if (named && (part.has(PREFIX_ENCODING) || part.has(ITEM_ENCODING))) {
+            warn(warnings, pointer, "a nested encoding is exclusive with the nested prefixEncoding and itemEncoding;"
+                    + " the nested encoding is not generated (#69)");
+            return;
+        }
+        if (deeperNesting(part)) {
+            warn(warnings, pointer, "nested encoding is one level deep; deeper encoding is not generated (#69)");
+            return;
+        }
+        carry(part, "encoding", NESTED_ENCODING_CARRIER);
+        carry(part, PREFIX_ENCODING, PREFIX_ENCODING_CARRIER);
+        carry(part, ITEM_ENCODING, ITEM_ENCODING_CARRIER);
+    }
+
+    private static boolean hasNestedKeywords(final ObjectNode part) {
+        return part.has("encoding") || part.has(PREFIX_ENCODING) || part.has(ITEM_ENCODING);
+    }
+
+    /** Whether any Encoding Object nested in the part declares its own nested keywords. */
+    private static boolean deeperNesting(final ObjectNode part) {
+        final List<JsonNode> inner = new java.util.ArrayList<>();
+        final JsonNode named = part.get("encoding");
+        if (named instanceof ObjectNode) {
+            named.elements().forEachRemaining(inner::add);
+        }
+        final JsonNode prefix = part.get(PREFIX_ENCODING);
+        if (prefix instanceof ArrayNode) {
+            prefix.elements().forEachRemaining(inner::add);
+        }
+        final JsonNode item = part.get(ITEM_ENCODING);
+        if (item != null) {
+            inner.add(item);
+        }
+        return inner.stream().anyMatch(child -> child instanceof ObjectNode && hasNestedKeywords((ObjectNode) child));
     }
 
     private static boolean isMultipart(final String mediaType) {

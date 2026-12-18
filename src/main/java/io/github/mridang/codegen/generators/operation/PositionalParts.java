@@ -67,7 +67,7 @@ public final class PositionalParts {
         if (carried instanceof List) {
             for (final Object entry : (List<?>) carried) {
                 if (entry instanceof Map) {
-                    prefix.add(describe(toPart(asMap(entry))));
+                    prefix.add(describeEntry(asMap(entry)));
                 }
             }
         }
@@ -75,9 +75,21 @@ public final class PositionalParts {
         body.vendorExtensions.put(POSITIONAL_PREFIX, prefix);
         final Object item = media.getExtensions().get(OpenApi32ParserExtension.ITEM_ENCODING_CARRIER);
         if (item instanceof Map) {
-            body.vendorExtensions.put(POSITIONAL_ITEM, describe(toPart(asMap(item))));
+            body.vendorExtensions.put(POSITIONAL_ITEM, describeEntry(asMap(item)));
         }
     }
+
+    /** The key of a described part's nested encoding (#69), see {@link #nestedOf}. */
+    public static final String NESTED = "nested";
+
+    /** The key of a nested encoding keyed by property name. */
+    public static final String NESTED_NAMED = "named";
+
+    /** The key of a nested encoding for the leading positions of a nested positional body. */
+    public static final String NESTED_PREFIX = "prefix";
+
+    /** The key of a nested encoding for the later positions of a nested positional body. */
+    public static final String NESTED_ITEM = "item";
 
     /** Whether a body parameter is an ordered multipart body (see {@link #stampBody}). */
     public static boolean isOrdered(@Nullable final CodegenParameter body) {
@@ -140,6 +152,64 @@ public final class PositionalParts {
         }
         out.put("headers", part.headers());
         return out;
+    }
+
+    /**
+     * The described encoding of one carried Encoding Object, with its nested encoding when it declares one (#69).
+     *
+     * @param encoding the carried Encoding Object, possibly holding the nested carriers
+     * @return the described part, with a {@code nested} entry when {@link #nestedOf} applies
+     */
+    private static Map<String, Object> describeEntry(final Map<String, Object> encoding) {
+        final Map<String, Object> out = describe(toPart(encoding));
+        final Map<String, Object> nested = nestedOf(encoding);
+        if (nested != null) {
+            out.put(NESTED, nested);
+        }
+        return out;
+    }
+
+    /**
+     * The nested encoding of a part whose own body is multipart (#69, one level). Each property of the nested body is
+     * keyed by its name in {@code named}; a nested positional body carries {@code prefix} and {@code item} instead, as
+     * the outer body does. Only a multipart Content-Type applies, so a part with any other type gets none.
+     *
+     * @param encoding the carried Encoding Object, holding the nested carriers next to its own keys
+     * @return the nested encoding, or null when the part declares none that applies
+     */
+    @Nullable
+    public static Map<String, Object> nestedOf(final Map<String, Object> encoding) {
+        final Part part = toPart(encoding);
+        final String contentType = part.contentType();
+        if (contentType == null || !contentType.toLowerCase(java.util.Locale.ROOT).startsWith("multipart/")) {
+            return null;
+        }
+        final Map<String, Object> out = new LinkedHashMap<>();
+        final Object named = encoding.get(OpenApi32ParserExtension.NESTED_ENCODING_CARRIER);
+        if (named instanceof Map) {
+            final Map<String, Object> byName = new LinkedHashMap<>();
+            for (final Map.Entry<?, ?> entry : ((Map<?, ?>) named).entrySet()) {
+                if (entry.getValue() instanceof Map) {
+                    byName.put(String.valueOf(entry.getKey()), describe(toPart(asMap(entry.getValue()))));
+                }
+            }
+            out.put(NESTED_NAMED, byName);
+        }
+        final Object prefix = encoding.get(OpenApi32ParserExtension.PREFIX_ENCODING_CARRIER);
+        if (prefix instanceof List) {
+            final List<Map<String, Object>> positions = new ArrayList<>();
+            for (final Object entry : (List<?>) prefix) {
+                if (entry instanceof Map) {
+                    positions.add(describe(toPart(asMap(entry))));
+                }
+            }
+            out.put(NESTED_PREFIX, positions);
+        }
+        final Object item = encoding.get(OpenApi32ParserExtension.ITEM_ENCODING_CARRIER);
+        if (item instanceof Map) {
+            out.put(NESTED_ITEM, describe(toPart(asMap(item))));
+        }
+        return out.isEmpty() ? null : out;
     }
 
     /** The encoding of one part: its Content-Type (null when it has none) and its fixed headers. */
