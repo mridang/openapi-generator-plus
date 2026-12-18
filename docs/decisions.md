@@ -1034,7 +1034,7 @@ Nothing below is decided. Each item is an open issue, and the list can change.
 * [#131](https://github.com/mridang/openapi-generator-plus/issues/131), [#134](https://github.com/mridang/openapi-generator-plus/issues/134) and [#153](https://github.com/mridang/openapi-generator-plus/issues/153): the comparisons with ogen, progenitor and swift-openapi-generator.
 * [#189](https://github.com/mridang/openapi-generator-plus/issues/189): keep every SDK portable to alternative targets (wasm, GraalVM, AOT, browser).
 
-## D286: A multipart/mixed response with an item schema streams like JSON Lines
+## D291: A multipart/mixed response with an item schema streams like JSON Lines
 
 **Context.** OpenAPI 3.2 sequential media types include `multipart/mixed`, where `itemSchema` types each part ([#71](https://github.com/mridang/openapi-generator-plus/issues/71)). An ordinary `multipart/mixed` object body (a request with named parts) must not change.
 
