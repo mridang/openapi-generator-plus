@@ -5,10 +5,20 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.mridang.codegen.generators.java.JavaModelDescriptor;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.array;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.object;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.string;
+import io.github.mridang.codegen.generators.helpers.ModelFixtures;
+import io.swagger.v3.oas.models.media.ComposedSchema;
+import io.swagger.v3.oas.models.media.Schema;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.function.UnaryOperator;
 import org.junit.jupiter.api.Test;
 import org.openapitools.codegen.CodegenProperty;
 
+@SuppressWarnings("NullAway")
 class SpelledDefaultsTest {
 
     private static final ModelDescriptor JAVA = JavaModelDescriptor.DESCRIPTOR;
@@ -59,5 +69,24 @@ class SpelledDefaultsTest {
         CodegenProperty prop = new CodegenProperty();
         prop.defaultValue = "100L";
         assertEquals("100L", SpelledDefaults.enumMemberDefault(JAVA, UnaryOperator.identity(), prop));
+    }
+
+    @Test
+    void anImplicitEmptyListIsNoDefaultOfAFieldThatIsNotAList() {
+        Map<String, Schema<?>> union = new LinkedHashMap<>();
+        union.put("Either", new ComposedSchema().addAnyOfItem(string(null)).addAnyOfItem(array(string(null))));
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("result", new Schema<>().$ref("#/components/schemas/Either"));
+        props.put("tags", array(string(null)));
+        Map<String, Schema<?>> components = new LinkedHashMap<>(union);
+        components.put("Holder", object(props));
+        List<DecidedModel.Field> fields =
+                SharedModelGenerator.generate(components, ModelFixtures.java()).models().get(ModelId.of("Holder")).fields();
+        DecidedModel.Field result = fields.stream().filter(f -> f.wireName().equals("result")).findFirst().orElseThrow();
+        DecidedModel.Field tags = fields.stream().filter(f -> f.wireName().equals("tags")).findFirst().orElseThrow();
+
+        assertTrue(SpelledDefaults.isImplicitContainerOnNonContainer(true, true, result));
+        assertFalse(SpelledDefaults.isImplicitContainerOnNonContainer(true, true, tags));
+        assertFalse(SpelledDefaults.isImplicitContainerOnNonContainer(true, false, result));
     }
 }

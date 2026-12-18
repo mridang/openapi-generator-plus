@@ -2312,6 +2312,7 @@ class AbstractBetterCodegenTest {
         assertEquals("value2", enumVars("dart", List.of("x"), ext("x-enumNames", List.of("value")), "String").get(0).get("name"));
         assertEquals("description2", enumVars("swift", List.of("x"), ext("x-enumNames", List.of("description")), "String").get(0).get("name"));
         assertEquals("all_values_2", enumVars("elixir", List.of("x"), ext("x-enumNames", List.of("all values")), "String").get(0).get("name"));
+        assertEquals("binding2", enumVars("elixir", List.of("binding"), ext("x-enumNames", List.of("binding")), "String").get(0).get("name"));
     }
 
     @Test
@@ -2444,6 +2445,43 @@ class AbstractBetterCodegenTest {
         AbstractBetterCodegen.flattenWrapperChains(components);
 
         assertEquals("#/components/schemas/Name", ((Schema<?>) wrapper.getAllOf().get(0)).get$ref());
+    }
+
+    @Test
+    @DisplayName("tags that name one API class share the first of them")
+    void tagsThatNameOneApiClassShareTheFirstOfThem() {
+        final io.swagger.v3.oas.models.Operation first = new io.swagger.v3.oas.models.Operation()
+                .tags(new ArrayList<>(List.of("brand_protection")));
+        final io.swagger.v3.oas.models.Operation second = new io.swagger.v3.oas.models.Operation()
+                .tags(new ArrayList<>(List.of("Brand Protection", "other")));
+        final io.swagger.v3.oas.models.OpenAPI api = new io.swagger.v3.oas.models.OpenAPI().paths(
+                new io.swagger.v3.oas.models.Paths()
+                        .addPathItem("/a", new io.swagger.v3.oas.models.PathItem().get(first))
+                        .addPathItem("/b", new io.swagger.v3.oas.models.PathItem().get(second)));
+
+        codegen("python").mergeTagsOfOneApi(api);
+
+        assertEquals(List.of("brand_protection"), first.getTags());
+        assertEquals(List.of("brand_protection", "other"), second.getTags());
+    }
+
+    @Test
+    @SuppressWarnings("rawtypes")
+    @DisplayName("an allOf of strings is a string with the format of the branch that has one")
+    void anAllOfOfScalarsIsOneScalar() {
+        final Map<String, Schema> components = new LinkedHashMap<>();
+        components.put("Timestamp", new Schema<>().type("string").format("date-time"));
+        components.put("CreatedAt", new Schema<>()
+                .allOf(List.of(new Schema<>().type("string"), new Schema<>().$ref("#/components/schemas/Timestamp"))));
+        components.put("Mixed", new Schema<>()
+                .allOf(List.of(new Schema<>().type("string"), new Schema<>().type("object"))));
+
+        AbstractBetterCodegen.mergeScalarAllOf(components);
+
+        assertEquals("string", components.get("CreatedAt").getType());
+        assertEquals("date-time", components.get("CreatedAt").getFormat());
+        assertEquals(null, components.get("CreatedAt").getAllOf());
+        assertEquals(2, components.get("Mixed").getAllOf().size());
     }
 
     @Test
@@ -4103,7 +4141,7 @@ class AbstractBetterCodegenTest {
         assertEquals("pet_store", codegen.toModelFilename("PetStore"));
         assertEquals("_end", codegen.escapeReservedWord("end"));
         assertEquals("nameLowercase", codegen.enumMemberIdentifierKey());
-        assertEquals(Set.of("all_values", "ALL_VALUES"), codegen.getReservedEnumMemberNames());
+        assertEquals(Set.of("all_values", "ALL_VALUES", "binding", "node", "self", "make_ref"), codegen.getReservedEnumMemberNames());
         assertEquals("String.t()", codegen.typeMapping().get("string"));
         assertEquals(":inet.ip4_address()", codegen.typeMapping().get("ipv4"));
         assertEquals("map()", codegen.typeMapping().get("object"));

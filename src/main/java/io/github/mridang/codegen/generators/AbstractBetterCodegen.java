@@ -7689,17 +7689,130 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             liftInlineEnumsOfComponentContainers(openAPI.getComponents().getSchemas());
             reserveOperationTypeNames(openAPI);
             flattenWrapperChains(openAPI.getComponents().getSchemas());
+            mergeScalarAllOf(openAPI.getComponents().getSchemas());
             DiscriminatorWiring.deriveMappings(openAPI.getComponents().getSchemas());
             assignUniqueModelNames(openAPI.getComponents().getSchemas().keySet());
         }
         if (openAPI != null) {
             inlineSecuritySchemeReferences(openAPI);
+            mergeTagsOfOneApi(openAPI);
         }
         super.preprocessOpenAPI(openAPI);
         if (openAPI == null) {
             return;
         }
         SpecProse.unescape(openAPI);
+    }
+
+    /**
+     * Gives the operations of tags that name one API class the first of those tags. A document that has
+     * both brand_protection and Brand Protection would otherwise get two groups of the one class
+     * BrandProtectionApi, which is two accessors of one name on the client.
+     */
+    void mergeTagsOfOneApi(final OpenAPI openAPI) {
+        if (openAPI.getPaths() == null) {
+            return;
+        }
+        final Map<String, String> firstTagOfApi = new HashMap<>();
+        for (final PathItem item : openAPI.getPaths().values()) {
+            for (final Operation operation : item.readOperations()) {
+                if (operation.getTags() == null) {
+                    continue;
+                }
+                final List<String> merged = new ArrayList<>();
+                for (final String tag : operation.getTags()) {
+                    final String canonical = firstTagOfApi.computeIfAbsent(toApiName(sanitizeTag(tag)), api -> tag);
+                    if (!merged.contains(canonical)) {
+                        merged.add(canonical);
+                    }
+                }
+                operation.setTags(merged);
+            }
+        }
+    }
+
+    /**
+     * Turns a component that is an {@code allOf} of scalars of one type (a string that also refers to a
+     * timestamp string) into that scalar. It declares no property of its own, so it would otherwise be an
+     * empty object where the wire holds a string, and a data class with no parameter in Kotlin.
+     */
+    @SuppressWarnings("rawtypes")
+    static void mergeScalarAllOf(final Map<String, Schema> components) {
+        for (final Map.Entry<String, Schema> entry : new ArrayList<>(components.entrySet())) {
+            final Schema<?> merged = scalarOfAllOf(entry.getValue(), components, new HashSet<>());
+            if (merged != null && entry.getValue() != null && entry.getValue().getAllOf() != null) {
+                if (merged.getDescription() == null) {
+                    merged.setDescription(entry.getValue().getDescription());
+                }
+                entry.setValue(merged);
+            }
+        }
+    }
+
+    /** The scalar the {@code allOf} of a schema comes to, or null when a branch is no scalar of that type. */
+    @Nullable
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static Schema<?> scalarOfAllOf(
+            @Nullable final Schema<?> schema, final Map<String, Schema> components, final Set<String> seen) {
+        if (schema == null || schema.getAllOf() == null || schema.getAllOf().isEmpty()
+                || schema.getProperties() != null || schema.getOneOf() != null || schema.getAnyOf() != null
+                || schema.getDiscriminator() != null || schema.getAdditionalProperties() != null) {
+            return null;
+        }
+        final Schema<?> merged = new Schema<>();
+        for (final Object branch : schema.getAllOf()) {
+            Schema<?> part = (Schema<?>) branch;
+            if (part.get$ref() != null) {
+                final String name = ModelUtils.getSimpleRef(part.get$ref());
+                if (!seen.add(name)) {
+                    return null;
+                }
+                final Schema<?> target = components.get(name);
+                part = target != null && target.getAllOf() != null ? scalarOfAllOf(target, components, seen) : target;
+            }
+            if (part == null || part.getAllOf() != null || part.getProperties() != null || part.getOneOf() != null
+                    || part.getAnyOf() != null || part.getAdditionalProperties() != null
+                    || part.getDiscriminator() != null || part.get$ref() != null) {
+                return null;
+            }
+            final String type = part.getType();
+            if (!"string".equals(type) && !"integer".equals(type) && !"number".equals(type)
+                    && !"boolean".equals(type)) {
+                return null;
+            }
+            if (merged.getType() != null && !merged.getType().equals(type)) {
+                return null;
+            }
+            merged.setType(type);
+            if (part.getFormat() != null) {
+                merged.setFormat(part.getFormat());
+            }
+            if (part.getEnum() != null && merged.getEnum() == null) {
+                ((Schema) merged).setEnum(new ArrayList<Object>(part.getEnum()));
+            }
+            if (part.getPattern() != null) {
+                merged.setPattern(part.getPattern());
+            }
+            if (part.getMinLength() != null) {
+                merged.setMinLength(part.getMinLength());
+            }
+            if (part.getMaxLength() != null) {
+                merged.setMaxLength(part.getMaxLength());
+            }
+            if (part.getMinimum() != null) {
+                merged.setMinimum(part.getMinimum());
+            }
+            if (part.getMaximum() != null) {
+                merged.setMaximum(part.getMaximum());
+            }
+            if (part.getDescription() != null && merged.getDescription() == null) {
+                merged.setDescription(part.getDescription());
+            }
+            if (Boolean.TRUE.equals(part.getNullable())) {
+                merged.setNullable(true);
+            }
+        }
+        return merged.getType() == null ? null : merged;
     }
 
         /** Puts the decided doc text of an operation where the templates read it. */
