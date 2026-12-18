@@ -574,6 +574,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                             "test/transport_options_test.mustache",
                             "test",
                             "transport_options_test.rb");
+            filePlan.add("test/secret_string_test.mustache", "test", "secret_string_test.rb");
             filePlan.add(
                             "test/header_selector_test.mustache",
                             "test",

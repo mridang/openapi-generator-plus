@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.ruby;
 
+import io.github.mridang.codegen.generators.SensitiveValues;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.Literal;
@@ -67,7 +68,7 @@ public final class RubyModelDescriptor {
      */
     static final Set<String> PRIMITIVES = Set.of(
             "String", "Boolean", "Integer", "Float", "BigDecimal", "IPAddr", "Date", "Time",
-            "Tod::TimeOfDay", "ISO8601::Duration", "Array", "Set", "Hash", "File", "Object");
+            "Tod::TimeOfDay", "ISO8601::Duration", SensitiveValues.TYPE_NAME, "Array", "Set", "Hash", "File", "Object");
 
     /** The descriptor of the Ruby SDK. */
     public static final ModelDescriptor DESCRIPTOR = build();
@@ -107,6 +108,7 @@ public final class RubyModelDescriptor {
                 .invalidTypeStart("_")
                 .caseSensitiveFiles(true)
                 .scalar(ScalarKind.STRING, "String")
+                .scalar(ScalarKind.PASSWORD, SensitiveValues.TYPE_NAME)
                 .scalar(ScalarKind.BOOL, "Boolean")
                 .scalar(ScalarKind.INT32, "Integer")
                 .scalar(ScalarKind.INT64, "Integer")
