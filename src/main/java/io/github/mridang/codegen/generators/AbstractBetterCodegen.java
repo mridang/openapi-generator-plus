@@ -1329,6 +1329,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         projectMetadata().putInfo(openAPI.getInfo());
         responseSummaries = RawSpecReader.responseSummaries(getInputSpec());
         discriminatorDefaults = RawSpecReader.discriminatorDefaults(getInputSpec());
+        // The pipeline input holds these by value and is built on first use, which a rule that ran
+        // before this point may already have been.
+        pipelineInput = null;
         computeSchemeEnvVars(openAPI);
         // Webhooks are out of scope (S11); the stock generator would write each one into an API
         // class as an ordinary operation and overwrite the untagged operations of the document.
