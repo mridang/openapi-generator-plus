@@ -2,6 +2,7 @@ package io.github.mridang.codegen.generators;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
@@ -70,5 +71,14 @@ class SensitiveValuesTest {
     assertTrue(SensitiveValues.isSecretFormat("password"));
     assertFalse(SensitiveValues.isSecretFormat("byte"));
     assertFalse(SensitiveValues.isSecretFormat(null));
+  }
+
+  @Test
+  @DisplayName("the SecretString template ships for each language that has it")
+  void secretTemplatesExist() {
+    for (final String lang : List.of("java", "kotlin", "csharp", "dart")) {
+      final String path = "/templates/" + lang + "/secret_string.mustache";
+      assertNotNull(getClass().getResource(path), path);
+    }
   }
 }

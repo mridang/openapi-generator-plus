@@ -515,6 +515,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
             filePlan.add("clock.mustache", invokerFolder, "Clock.java");
             filePlan.add("system_clock.mustache", invokerFolder, "SystemClock.java");
             filePlan.add("byte_stream.mustache", invokerFolder, "ByteStream.java");
+            filePlan.add("secret_string.mustache", invokerFolder, "SecretString.java");
             filePlan.add("event_stream.mustache", invokerFolder, "EventStream.java");
             filePlan.add(
                 "server_sent_event.mustache", invokerFolder, "ServerSentEvent.java");

@@ -1420,6 +1420,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         additionalProperties.put("hasBearerAuth", hasBearerAuth);
         additionalProperties.put("hasDigestAuth", hasDigestAuth);
         additionalProperties.put("hasApiKeyAuth", hasApiKeyAuth);
+        additionalProperties.put("secretTypeName", SensitiveValues.TYPE_NAME);
+        additionalProperties.put("secretAccessor", SensitiveValues.ACCESSOR);
+        additionalProperties.put("secretPlaceholder", SensitiveValues.PLACEHOLDER);
         final List<Map<String, Object>> apiKeyHeaderNamesList = new ArrayList<>();
         for (final String name : apiKeyHeaderNames) {
             final Map<String, Object> entry = new HashMap<>();

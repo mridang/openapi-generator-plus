@@ -309,6 +309,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             filePlan.add("api_stream_response.mustache", invokerFolder, "ApiStreamResponse.cs");
             filePlan.add("body_source.mustache", invokerFolder, "BodySource.cs");
             filePlan.add("byte_stream.mustache", invokerFolder, "ByteStream.cs");
+            filePlan.add("secret_string.mustache", invokerFolder, "SecretString.cs");
             filePlan.add("event_stream.mustache", invokerFolder, "EventStream.cs");
             filePlan.add("server_sent_event.mustache", invokerFolder, "ServerSentEvent.cs");
             filePlan.add("stream_options.mustache", invokerFolder, "StreamOptions.cs");
