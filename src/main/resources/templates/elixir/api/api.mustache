@@ -534,17 +534,17 @@ defmodule {{moduleName}}.Api.{{classname}} do
 {{/formParams}}
 {{#vendorExtensions.ex.contentTypeSelections}}
     # multiple-declared-consumes: this operation declares more than one request
-    # content-type ({{#vendorExtensions.ex.contentTypeChoices}}{{#exDeclared}}{{raw}}{{sep}}{{/exDeclared}}{{/vendorExtensions.ex.contentTypeChoices}}). The caller MAY select among the declared
+    # content-type ({{#vendorExtensions.ex.contentTypeChoices}}{{#exDeclared}}{{{raw}}}{{sep}}{{/exDeclared}}{{/vendorExtensions.ex.contentTypeChoices}}). The caller MAY select among the declared
     # types via the optional `:content_type` key in `opts`; when omitted it
-    # defaults to the FIRST declared content-type ("{{vendorExtensions.op.effectiveConsumes}}"), so existing
+    # defaults to the FIRST declared content-type ("{{{vendorExtensions.op.effectiveConsumes}}}"), so existing
     # callers keep sending the first type unchanged. An unrecognised value is
     # rejected so a typo cannot send an undeclared Content-Type on the wire.
-    declared_content_types = [{{#vendorExtensions.ex.contentTypeChoices}}{{#exDeclared}}"{{raw}}"{{sep}}{{/exDeclared}}{{/vendorExtensions.ex.contentTypeChoices}}]
+    declared_content_types = [{{#vendorExtensions.ex.contentTypeChoices}}{{#exDeclared}}"{{{raw}}}"{{sep}}{{/exDeclared}}{{/vendorExtensions.ex.contentTypeChoices}}]
 
     content_type =
       case Keyword.get(opts, :content_type) do
         nil ->
-          "{{vendorExtensions.op.effectiveConsumes}}"
+          "{{{vendorExtensions.op.effectiveConsumes}}}"
 
         selected ->
 {{#vendorExtensions.ex.exactContentTypes}}
@@ -602,7 +602,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
 {{/vendorExtensions.ex.urlPaged}}
     {{moduleName}}.Api.BaseApi.invoke_api_for_result(
       api, :{{httpMethod}}, path, query_params, header_params, request_body,
-      [{{#vendorExtensions.ex.produces}}"{{mediaType}}"{{sep}}{{/vendorExtensions.ex.produces}}],
+      [{{#vendorExtensions.ex.produces}}"{{{mediaType}}}"{{sep}}{{/vendorExtensions.ex.produces}}],
       {{{vendorExtensions.ex.contentTypeVariable}}}{{#vendorExtensions.ex.fixedContentTypes}}"{{{.}}}"{{/vendorExtensions.ex.fixedContentTypes}},
       {{#vendorExtensions.ex.noReturns}}nil{{/vendorExtensions.ex.noReturns}}{{#vendorExtensions.ex.singleReturns}}"{{{.}}}"{{/vendorExtensions.ex.singleReturns}}{{#vendorExtensions.ex.multipleReturns}}{"{{{type}}}", [{{#responses}}{"{{{code}}}", "{{{type}}}"}{{sep}}{{/responses}}]}{{/vendorExtensions.ex.multipleReturns}},
       auth,
