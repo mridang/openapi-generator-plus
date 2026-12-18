@@ -10,8 +10,8 @@
 
 package com.example.petstore.models;
 
-/** AllowanceRolesValue. */
-public enum AllowanceRolesValue {
+/** QuotaRolesValue. */
+public enum QuotaRolesValue {
   /** The {@code "admin"} value. */
   ADMIN("admin"),
   /** The {@code "guest"} value. */
@@ -19,7 +19,7 @@ public enum AllowanceRolesValue {
 
   private final String value;
 
-  AllowanceRolesValue(String value) {
+  QuotaRolesValue(String value) {
     this.value = value;
   }
 
@@ -51,13 +51,12 @@ public enum AllowanceRolesValue {
    * @throws IllegalArgumentException if no constant matches
    */
   @com.fasterxml.jackson.annotation.JsonCreator
-  public static AllowanceRolesValue fromValue(String value) {
-    for (AllowanceRolesValue b : values()) {
+  public static QuotaRolesValue fromValue(String value) {
+    for (QuotaRolesValue b : values()) {
       if (java.util.Objects.equals(b.value, value)) {
         return b;
       }
     }
-    throw new IllegalArgumentException(
-        "Unexpected value '" + value + "' for enum AllowanceRolesValue");
+    throw new IllegalArgumentException("Unexpected value '" + value + "' for enum QuotaRolesValue");
   }
 }

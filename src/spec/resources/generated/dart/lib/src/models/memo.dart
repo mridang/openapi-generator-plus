@@ -10,6 +10,7 @@
 import '../object_serializer.dart';
 
 import 'package_roots.dart';
+import 'quota.dart';
 
 /// Memo is a model class generated from the OpenAPI schema.
 class Memo {
@@ -19,7 +20,9 @@ class Memo {
 
   final PackageRoots? roots;
 
-  const Memo({required this.memoId, this.text, this.roots});
+  final Quota? quota;
+
+  const Memo({required this.memoId, this.text, this.roots, this.quota});
 
   /// Creates a [Memo] from a JSON map.
   factory Memo.fromJson(Map<String, dynamic> json) {
@@ -38,6 +41,9 @@ class Memo {
         roots: json['roots'] != null
             ? PackageRoots.fromJson(json['roots'] as Map<String, dynamic>)
             : null,
+        quota: json['quota'] != null
+            ? Quota.fromJson(json['quota'] as Map<String, dynamic>)
+            : null,
       );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for Memo: $e', e);
@@ -54,6 +60,9 @@ class Memo {
     if (roots != null) {
       json['roots'] = roots!.toJson();
     }
+    if (quota != null) {
+      json['quota'] = quota!.toJson();
+    }
     return json;
   }
 
@@ -66,11 +75,13 @@ class Memo {
     String? memoId,
     Object? text = copyUnset,
     Object? roots = copyUnset,
+    Object? quota = copyUnset,
   }) {
     return Memo(
       memoId: memoId ?? this.memoId,
       text: copyField<String>(text, this.text),
       roots: copyField<PackageRoots>(roots, this.roots),
+      quota: copyField<Quota>(quota, this.quota),
     );
   }
 
@@ -84,7 +95,8 @@ class Memo {
     return other is Memo &&
         memoId == other.memoId &&
         text == other.text &&
-        roots == other.roots;
+        roots == other.roots &&
+        quota == other.quota;
   }
 
   /// hashCode emits Object.hashAll which accepts an arbitrary-length
@@ -93,12 +105,13 @@ class Memo {
   /// and byte fields are hashed structurally via `DeepCollectionEquality.hash`
   /// so equal instances hash equally.
   @override
-  int get hashCode => Object.hashAll([memoId, text, roots]);
+  int get hashCode => Object.hashAll([memoId, text, roots, quota]);
 
   /// Dumps every field; lists, maps
   /// and byte data render element-wise through Dart's own container output.
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() => 'Memo(memoId: $memoId, text: $text, roots: $roots)';
+  String toString() =>
+      'Memo(memoId: $memoId, text: $text, roots: $roots, quota: $quota)';
 }

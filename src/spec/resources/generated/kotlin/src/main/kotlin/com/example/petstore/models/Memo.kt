@@ -34,4 +34,9 @@ data class Memo(
      */
     @SerialName("roots")
     val roots: PackageRoots? = null,
+    /**
+     * The `quota` property.
+     */
+    @SerialName("quota")
+    val quota: Quota? = null,
 )

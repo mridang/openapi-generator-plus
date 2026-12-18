@@ -31,6 +31,11 @@ public class Memo {
   @Nullable
   public final PackageRoots roots;
 
+  /** The {@code quota} property. */
+  @JsonProperty("quota")
+  @Nullable
+  public final Quota quota;
+
   /**
    * Creates an instance with all required properties.
    *
@@ -48,6 +53,7 @@ public class Memo {
     this.memoId = java.util.Objects.requireNonNull(builder.memoId, "memoId is required");
     this.text = builder.text;
     this.roots = builder.roots;
+    this.quota = builder.quota;
   }
 
   /**
@@ -70,6 +76,7 @@ public class Memo {
     builder.memoId = this.memoId;
     builder.text = this.text;
     builder.roots = this.roots;
+    builder.quota = this.quota;
     return builder;
   }
 
@@ -85,6 +92,7 @@ public class Memo {
     @Nullable private String memoId;
     @Nullable private String text;
     @Nullable private PackageRoots roots;
+    @Nullable private Quota quota;
 
     private Builder() {}
 
@@ -124,6 +132,18 @@ public class Memo {
       return this;
     }
 
+    /**
+     * Sets the "quota" property.
+     *
+     * @param quota the new value
+     * @return this builder
+     */
+    @JsonProperty("quota")
+    public Builder quota(@Nullable Quota quota) {
+      this.quota = quota;
+      return this;
+    }
+
     /* A required nullable property accepts null but not silence, so it must have been set. */
     void requireNullableProperties() {}
 
@@ -154,12 +174,13 @@ public class Memo {
     }
     return java.util.Objects.equals(this.memoId, other.memoId)
         && java.util.Objects.equals(this.text, other.text)
-        && java.util.Objects.equals(this.roots, other.roots);
+        && java.util.Objects.equals(this.roots, other.roots)
+        && java.util.Objects.equals(this.quota, other.quota);
   }
 
   @Override
   public int hashCode() {
-    return java.util.Objects.hash(memoId, text, roots);
+    return java.util.Objects.hash(memoId, text, roots, quota);
   }
 
   @Override
@@ -169,6 +190,7 @@ public class Memo {
     sb.append("memoId=").append(memoId);
     sb.append(", text=").append(text);
     sb.append(", roots=").append(roots);
+    sb.append(", quota=").append(quota);
     sb.append("}");
     return sb.toString();
   }

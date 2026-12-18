@@ -10,9 +10,9 @@
 from enum import Enum
 
 
-class AllowanceRolesValue(str, Enum):
+class QuotaRolesValue(str, Enum):
     """
-    AllowanceRolesValue
+    QuotaRolesValue
     """
 
     ADMIN = "admin"

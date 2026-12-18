@@ -1,5 +1,5 @@
 module Petstore::Client::Models
-  class AllowanceRolesValue
+  class QuotaRolesValue
     ADMIN: String
     GUEST: String
     VALUES: Array[String]

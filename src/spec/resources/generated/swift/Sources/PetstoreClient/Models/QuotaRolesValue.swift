@@ -9,8 +9,8 @@
 
 import Foundation
 
-/// AllowanceRolesValue is an enumeration of allowed values.
-public enum AllowanceRolesValue: String, Codable, Sendable, CaseIterable, CustomStringConvertible {
+/// QuotaRolesValue is an enumeration of allowed values.
+public enum QuotaRolesValue: String, Codable, Sendable, CaseIterable, CustomStringConvertible {
   case admin = "admin"
   case guest = "guest"
 

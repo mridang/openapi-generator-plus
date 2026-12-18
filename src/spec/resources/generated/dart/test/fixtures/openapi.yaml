@@ -5971,6 +5971,8 @@ components:
           type: string
         roots:
           $ref: '#/components/schemas/PackageRoots'
+        quota:
+          $ref: '#/components/schemas/Quota'
 
     # Properties named like the root of a package the generated code writes in full (java.util,
     # System.Text), next to an inline enum, so a field cannot hide the package it sits beside.
@@ -5990,6 +5992,27 @@ components:
         'ui:control':
           type: string
           enum: [input]
+
+    # Shapes that broke the Vercel API in one language each: a number with a multipleOf step, an optional
+    # list with a default whose items are the model itself, and a map whose values are an inline enum.
+    Quota:
+      type: object
+      properties:
+        rate:
+          type: number
+          multipleOf: 0.01
+        # An optional list with a default is declared without null, so the validator must not test it for null.
+        history:
+          type: array
+          default: []
+          items:
+            $ref: '#/components/schemas/Quota'
+        # A map whose values are an inline enum has no model of its own, so the generator names one.
+        roles:
+          type: object
+          additionalProperties:
+            type: string
+            enum: [admin, guest]
 
     # Every JSON Schema validation keyword on one model and on a model it holds
     # (D189, #83). Only a client with constraint validation turned on enforces
@@ -6034,9 +6057,6 @@ components:
           type: integer
           format: int32
           multipleOf: 5
-        rate:
-          type: number
-          multipleOf: 0.01
         codes:
           type: array
           minItems: 1
@@ -6050,18 +6070,6 @@ components:
           additionalProperties:
             type: integer
             format: int32
-        # An optional list with a default is declared without null, so the validator must not test it for null.
-        history:
-          type: array
-          default: []
-          items:
-            $ref: '#/components/schemas/Allowance'
-        # A map whose values are an inline enum has no model of its own, so the generator names one.
-        roles:
-          type: object
-          additionalProperties:
-            type: string
-            enum: [admin, guest]
         tier:
           $ref: '#/components/schemas/AllowanceTier'
         parts:

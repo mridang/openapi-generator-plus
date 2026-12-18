@@ -15,7 +15,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonValue;
 import javax.annotation.Nullable;
 
-/** Read the name through &#123;@link java} and &#123;@code system}, as the prose says. */
+/**
+ * Read the name through {{@literal @}link java} and {{@literal @}code system}, as the prose says.
+ */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = PackageRoots.Builder.class)
 public class PackageRoots {
 

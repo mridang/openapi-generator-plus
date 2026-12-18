@@ -93,6 +93,11 @@ final class ConstraintValidator {
       validateEdgeCases(model, prefix);
       return;
     }
+    if (value instanceof com.example.petstore.models.Memo model
+        && value.getClass() == com.example.petstore.models.Memo.class) {
+      validateMemo(model, prefix);
+      return;
+    }
     if (value instanceof com.example.petstore.models.Order model
         && value.getClass() == com.example.petstore.models.Order.class) {
       validateOrder(model, prefix);
@@ -175,6 +180,11 @@ final class ConstraintValidator {
       validatePriceBounds(model, prefix);
       return;
     }
+    if (value instanceof com.example.petstore.models.Quota model
+        && value.getClass() == com.example.petstore.models.Quota.class) {
+      validateQuota(model, prefix);
+      return;
+    }
     if (value instanceof com.example.petstore.models.WireNameShapes model
         && value.getClass() == com.example.petstore.models.WireNameShapes.class) {
       validateWireNameShapes(model, prefix);
@@ -203,12 +213,10 @@ final class ConstraintValidator {
     exclusiveMinimum(model.ratio, 0.0, prefix, "ratio", "must be greater than 0");
     exclusiveMaximum(model.ratio, 1.0, prefix, "ratio", "must be less than 1");
     multipleOf(model.step, 5.0, prefix, "step", "must be a multiple of 5");
-    multipleOf(model.rate, 0.01, prefix, "rate", "must be a multiple of 0.01");
     minSize(model.codes, 1, prefix, "codes", "must have at least 1 items");
     maxSize(model.codes, 3, prefix, "codes", "must have at most 3 items");
     minEntries(model.limits, 1, prefix, "limits", "must have at least 1 properties");
     maxEntries(model.limits, 2, prefix, "limits", "must have at most 2 properties");
-    validateItems(model.history, prefix, "history");
     validateModel(model.tier, prefix + "tier.");
     validateItems(model.parts, prefix, "parts");
     validateItems(model.badges, prefix, "badges");
@@ -249,6 +257,10 @@ final class ConstraintValidator {
   private static void validateEdgeCases(
       com.example.petstore.models.EdgeCases model, String prefix) {
     pattern(model.slug, "^\\d+/[a-z]+$", prefix, "slug", "must match the pattern ^\\d+/[a-z]+$");
+  }
+
+  private static void validateMemo(com.example.petstore.models.Memo model, String prefix) {
+    validateModel(model.quota, prefix + "quota.");
   }
 
   private static void validateOrder(com.example.petstore.models.Order model, String prefix) {
@@ -338,6 +350,11 @@ final class ConstraintValidator {
   private static void validatePriceBounds(
       com.example.petstore.models.PriceBounds model, String prefix) {
     exclusiveMinimum(model.amount, 0.0, prefix, "amount", "must be greater than 0");
+  }
+
+  private static void validateQuota(com.example.petstore.models.Quota model, String prefix) {
+    multipleOf(model.rate, 0.01, prefix, "rate", "must be a multiple of 0.01");
+    validateItems(model.history, prefix, "history");
   }
 
   private static void validateWireNameShapes(

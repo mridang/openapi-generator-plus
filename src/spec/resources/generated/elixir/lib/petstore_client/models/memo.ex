@@ -17,7 +17,8 @@ defmodule PetstoreClient.Models.Memo do
   @type t :: %__MODULE__{
           memo_id: String.t(),
           text: String.t() | nil,
-          roots: PetstoreClient.Models.PackageRoots.t() | nil
+          roots: PetstoreClient.Models.PackageRoots.t() | nil,
+          quota: PetstoreClient.Models.Quota.t() | nil
         }
 
   @enforce_keys [
@@ -26,7 +27,8 @@ defmodule PetstoreClient.Models.Memo do
   defstruct [
     :memo_id,
     :text,
-    :roots
+    :roots,
+    :quota
   ]
 
   @doc "Attribute mapping from Elixir field name to JSON key."
@@ -35,7 +37,8 @@ defmodule PetstoreClient.Models.Memo do
     %{
       memo_id: "memoId",
       text: "text",
-      roots: "roots"
+      roots: "roots",
+      quota: "quota"
     }
   end
 
@@ -51,7 +54,8 @@ defmodule PetstoreClient.Models.Memo do
     [
       "memoId",
       "text",
-      "roots"
+      "roots",
+      "quota"
     ]
   end
 
@@ -103,7 +107,8 @@ defmodule PetstoreClient.Models.Memo do
     %{
       memo_id: "String.t()",
       text: "String.t()",
-      roots: "PackageRoots"
+      roots: "PackageRoots",
+      quota: "Quota"
     }
   end
 end

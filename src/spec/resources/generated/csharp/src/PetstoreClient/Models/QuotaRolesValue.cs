@@ -13,8 +13,8 @@ using System.Text.Json.Serialization;
 
 namespace PetstoreClient.Models;
 
-[JsonConverter(typeof(AllowanceRolesValueConverter))]
-public enum AllowanceRolesValue
+[JsonConverter(typeof(QuotaRolesValueConverter))]
+public enum QuotaRolesValue
 {
     Admin,
 
@@ -22,15 +22,15 @@ public enum AllowanceRolesValue
 }
 
 /// <summary>
-/// Serializes <see cref="AllowanceRolesValue"/> to and from its OpenAPI wire string
+/// Serializes <see cref="QuotaRolesValue"/> to and from its OpenAPI wire string
 /// values. This generated converter replaces the
 /// <c>[JsonStringEnumMemberName]</c> attribute so wire values stay explicit;
 /// unknown values throw a <see cref="JsonException"/>, matching the
 /// strict behaviour of the framework string-enum converter.
 /// </summary>
-internal sealed class AllowanceRolesValueConverter : JsonConverter<AllowanceRolesValue>
+internal sealed class QuotaRolesValueConverter : JsonConverter<QuotaRolesValue>
 {
-    public override AllowanceRolesValue Read(
+    public override QuotaRolesValue Read(
         ref Utf8JsonReader reader,
         Type typeToConvert,
         JsonSerializerOptions options
@@ -42,15 +42,15 @@ internal sealed class AllowanceRolesValueConverter : JsonConverter<AllowanceRole
         );
         return value switch
         {
-            "admin" => AllowanceRolesValue.Admin,
-            "guest" => AllowanceRolesValue.Guest,
-            _ => throw new JsonException($"Unknown value '{value}' for enum AllowanceRolesValue."),
+            "admin" => QuotaRolesValue.Admin,
+            "guest" => QuotaRolesValue.Guest,
+            _ => throw new JsonException($"Unknown value '{value}' for enum QuotaRolesValue."),
         };
     }
 
     public override void Write(
         Utf8JsonWriter writer,
-        AllowanceRolesValue value,
+        QuotaRolesValue value,
         JsonSerializerOptions options
     )
     {
@@ -58,11 +58,9 @@ internal sealed class AllowanceRolesValueConverter : JsonConverter<AllowanceRole
             writer,
             value switch
             {
-                AllowanceRolesValue.Admin => "admin",
-                AllowanceRolesValue.Guest => "guest",
-                _ => throw new JsonException(
-                    $"Unknown value '{value}' for enum AllowanceRolesValue."
-                ),
+                QuotaRolesValue.Admin => "admin",
+                QuotaRolesValue.Guest => "guest",
+                _ => throw new JsonException($"Unknown value '{value}' for enum QuotaRolesValue."),
             },
             options
         );

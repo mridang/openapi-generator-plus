@@ -952,6 +952,7 @@ module Petstore::Client
     def self.check_dossier_parcel: (untyped, String) -> void
     def self.check_dossier_signer: (untyped, String) -> void
     def self.check_edge_cases: (untyped, String) -> void
+    def self.check_memo: (untyped, String) -> void
     def self.check_order: (untyped, String) -> void
     def self.check_pet: (untyped, String) -> void
     def self.check_pet_after_page: (untyped, String) -> void
@@ -966,6 +967,7 @@ module Petstore::Client
     def self.check_pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: (untyped, String) -> void
     def self.check_pet_with_owner: (untyped, String) -> void
     def self.check_price_bounds: (untyped, String) -> void
+    def self.check_quota: (untyped, String) -> void
     def self.check_wire_name_shapes: (untyped, String) -> void
     def self.mismatch?: (Regexp?, String) -> bool
     def self.below?: (Integer | Float, Integer | Float) -> bool

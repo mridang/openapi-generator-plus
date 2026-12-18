@@ -13,7 +13,6 @@ package com.example.petstore.models;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonValue;
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -271,11 +270,6 @@ public class Allowance {
   @Nullable
   public final Integer step;
 
-  /** The {@code rate} property. */
-  @JsonProperty("rate")
-  @Nullable
-  public final BigDecimal rate;
-
   /** The {@code codes} property. */
   @JsonProperty("codes")
   @Nullable
@@ -285,16 +279,6 @@ public class Allowance {
   @JsonProperty("limits")
   @Nullable
   public final Map<String, Integer> limits;
-
-  /** The {@code history} property. */
-  @JsonProperty("history")
-  @Nullable
-  public final List<Allowance> history;
-
-  /** The {@code roles} property. */
-  @JsonProperty("roles")
-  @Nullable
-  public final Map<String, AllowanceRolesValue> roles;
 
   /** The {@code tier} property. */
   @JsonProperty("tier")
@@ -349,7 +333,6 @@ public class Allowance {
     this.weight = builder.weight;
     this.confirmed = builder.confirmed;
     this.step = builder.step;
-    this.rate = builder.rate;
     this.codes =
         builder.codes == null
             ? null
@@ -358,14 +341,6 @@ public class Allowance {
         builder.limits == null
             ? null
             : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(builder.limits));
-    this.history =
-        builder.history == null
-            ? null
-            : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(builder.history));
-    this.roles =
-        builder.roles == null
-            ? null
-            : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(builder.roles));
     this.tier = builder.tier;
     this.parts =
         builder.parts == null
@@ -416,11 +391,8 @@ public class Allowance {
     builder.weight = this.weight;
     builder.confirmed = this.confirmed;
     builder.step = this.step;
-    builder.rate = this.rate;
     builder.codes = this.codes;
     builder.limits = this.limits;
-    builder.history = this.history;
-    builder.roles = this.roles;
     builder.tier = this.tier;
     builder.parts = this.parts;
     builder.rows = this.rows;
@@ -448,11 +420,8 @@ public class Allowance {
     @Nullable private WeightEnum weight = WeightEnum.NUMBER_1_DOT_0;
     @Nullable private ConfirmedEnum confirmed = ConfirmedEnum.TRUE_VALUE;
     @Nullable private Integer step;
-    @Nullable private BigDecimal rate;
     @Nullable private List<String> codes;
     @Nullable private Map<String, Integer> limits;
-    @Nullable private List<Allowance> history = new java.util.ArrayList<>(java.util.List.of());
-    @Nullable private Map<String, AllowanceRolesValue> roles;
     @Nullable private AllowanceTier tier;
     @Nullable private List<AllowanceTier> parts;
     @Nullable private List<List<AllowanceTier>> rows;
@@ -560,18 +529,6 @@ public class Allowance {
     }
 
     /**
-     * Sets the "rate" property.
-     *
-     * @param rate the new value
-     * @return this builder
-     */
-    @JsonProperty("rate")
-    public Builder rate(@Nullable BigDecimal rate) {
-      this.rate = rate;
-      return this;
-    }
-
-    /**
      * Sets the "codes" property.
      *
      * @param codes the new value
@@ -598,36 +555,6 @@ public class Allowance {
           limits == null
               ? null
               : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(limits));
-      return this;
-    }
-
-    /**
-     * Sets the "history" property.
-     *
-     * @param history the new value
-     * @return this builder
-     */
-    @JsonProperty("history")
-    public Builder history(@Nullable List<Allowance> history) {
-      this.history =
-          history == null
-              ? null
-              : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(history));
-      return this;
-    }
-
-    /**
-     * Sets the "roles" property.
-     *
-     * @param roles the new value
-     * @return this builder
-     */
-    @JsonProperty("roles")
-    public Builder roles(@Nullable Map<String, AllowanceRolesValue> roles) {
-      this.roles =
-          roles == null
-              ? null
-              : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(roles));
       return this;
     }
 
@@ -767,11 +694,8 @@ public class Allowance {
         && java.util.Objects.equals(this.weight, other.weight)
         && java.util.Objects.equals(this.confirmed, other.confirmed)
         && java.util.Objects.equals(this.step, other.step)
-        && com.example.petstore.ObjectSerializer.structuralEquals(this.rate, other.rate)
         && com.example.petstore.ObjectSerializer.structuralEquals(this.codes, other.codes)
         && com.example.petstore.ObjectSerializer.structuralEquals(this.limits, other.limits)
-        && com.example.petstore.ObjectSerializer.structuralEquals(this.history, other.history)
-        && com.example.petstore.ObjectSerializer.structuralEquals(this.roles, other.roles)
         && java.util.Objects.equals(this.tier, other.tier)
         && com.example.petstore.ObjectSerializer.structuralEquals(this.parts, other.parts)
         && com.example.petstore.ObjectSerializer.structuralEquals(this.rows, other.rows)
@@ -793,11 +717,8 @@ public class Allowance {
         weight,
         confirmed,
         step,
-        com.example.petstore.ObjectSerializer.structuralHashCode(rate),
         com.example.petstore.ObjectSerializer.structuralHashCode(codes),
         com.example.petstore.ObjectSerializer.structuralHashCode(limits),
-        com.example.petstore.ObjectSerializer.structuralHashCode(history),
-        com.example.petstore.ObjectSerializer.structuralHashCode(roles),
         tier,
         com.example.petstore.ObjectSerializer.structuralHashCode(parts),
         com.example.petstore.ObjectSerializer.structuralHashCode(rows),
@@ -819,12 +740,8 @@ public class Allowance {
     sb.append(", weight=").append(weight);
     sb.append(", confirmed=").append(confirmed);
     sb.append(", step=").append(step);
-    sb.append(", rate=").append(rate);
     sb.append(", codes=").append(com.example.petstore.ObjectSerializer.structuralToString(codes));
     sb.append(", limits=").append(com.example.petstore.ObjectSerializer.structuralToString(limits));
-    sb.append(", history=")
-        .append(com.example.petstore.ObjectSerializer.structuralToString(history));
-    sb.append(", roles=").append(com.example.petstore.ObjectSerializer.structuralToString(roles));
     sb.append(", tier=").append(tier);
     sb.append(", parts=").append(com.example.petstore.ObjectSerializer.structuralToString(parts));
     sb.append(", rows=").append(com.example.petstore.ObjectSerializer.structuralToString(rows));

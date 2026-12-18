@@ -252,7 +252,6 @@ enum petstore::models::AliasOfUnion
 enum petstore::models::AllowanceConfirmedEnum
 enum petstore::models::AllowanceGradeEnum
 enum petstore::models::AllowanceOffsetEnum
-enum petstore::models::AllowanceRolesValue
 enum petstore::models::AllowanceWeightEnum
 enum petstore::models::AuditShelvesResponse
 enum petstore::models::Availability
@@ -294,6 +293,7 @@ enum petstore::models::PetWithOwnerStatusEnum
 enum petstore::models::Phase2
 enum petstore::models::Priority
 enum petstore::models::ProbeHealthProbeParameter
+enum petstore::models::QuotaRolesValue
 enum petstore::models::Rank
 enum petstore::models::Reference
 enum petstore::models::ReserveStockResponse
@@ -934,16 +934,13 @@ field petstore::models::Allowance::codes: Option<Vec<String>>
 field petstore::models::Allowance::confirmed: Option<petstore::models::AllowanceConfirmedEnum>
 field petstore::models::Allowance::count: Option<i32>
 field petstore::models::Allowance::grade: Option<petstore::models::AllowanceGradeEnum>
-field petstore::models::Allowance::history: Option<Vec<petstore::models::Allowance>>
 field petstore::models::Allowance::label: Option<String>
 field petstore::models::Allowance::limits: Option<HashMap<String, i32>>
 field petstore::models::Allowance::offset: Option<petstore::models::AllowanceOffsetEnum>
 field petstore::models::Allowance::parts: Option<Vec<petstore::models::AllowanceTier>>
-field petstore::models::Allowance::rate: Option<f64>
 field petstore::models::Allowance::ratio: Option<f64>
 field petstore::models::Allowance::reference: Option<petstore::models::Reference>
 field petstore::models::Allowance::references_by_name: Option<HashMap<String, petstore::models::Reference>>
-field petstore::models::Allowance::roles: Option<HashMap<String, petstore::models::AllowanceRolesValue>>
 field petstore::models::Allowance::rows: Option<Vec<Vec<petstore::models::AllowanceTier>>>
 field petstore::models::Allowance::step: Option<i32>
 field petstore::models::Allowance::tier: Option<petstore::models::AllowanceTier>
@@ -1115,6 +1112,7 @@ field petstore::models::Medication::notes: Option<String>
 field petstore::models::MemberNotFound::code: Option<i32>
 field petstore::models::MemberNotFound::detail: Option<String>
 field petstore::models::Memo::memo_id: String
+field petstore::models::Memo::quota: Option<petstore::models::Quota>
 field petstore::models::Memo::roots: Option<petstore::models::PackageRoots>
 field petstore::models::Memo::text: Option<String>
 field petstore::models::Metadata::additional_properties: HashMap<String, String>
@@ -1247,6 +1245,9 @@ field petstore::models::PostNoteRequest::text: String
 field petstore::models::PriceBounds::amount: rust_decimal::Decimal
 field petstore::models::ProjectNotFound::code: Option<i32>
 field petstore::models::ProjectNotFound::message: Option<String>
+field petstore::models::Quota::history: Option<Vec<petstore::models::Quota>>
+field petstore::models::Quota::rate: Option<f64>
+field petstore::models::Quota::roles: Option<HashMap<String, petstore::models::QuotaRolesValue>>
 field petstore::models::Range::max: Option<String>
 field petstore::models::Range::min: Option<String>
 field petstore::models::Reading::inline_level: Option<petstore::models::ReadingInlineLevel>
@@ -2711,16 +2712,13 @@ fn petstore::models::Allowance::with_codes(self, Vec<String>) -> Self
 fn petstore::models::Allowance::with_confirmed(self, petstore::models::AllowanceConfirmedEnum) -> Self
 fn petstore::models::Allowance::with_count(self, i32) -> Self
 fn petstore::models::Allowance::with_grade(self, petstore::models::AllowanceGradeEnum) -> Self
-fn petstore::models::Allowance::with_history(self, Vec<petstore::models::Allowance>) -> Self
 fn petstore::models::Allowance::with_label(self, String) -> Self
 fn petstore::models::Allowance::with_limits(self, HashMap<String, i32>) -> Self
 fn petstore::models::Allowance::with_offset(self, petstore::models::AllowanceOffsetEnum) -> Self
 fn petstore::models::Allowance::with_parts(self, Vec<petstore::models::AllowanceTier>) -> Self
-fn petstore::models::Allowance::with_rate(self, f64) -> Self
 fn petstore::models::Allowance::with_ratio(self, f64) -> Self
 fn petstore::models::Allowance::with_reference(self, petstore::models::Reference) -> Self
 fn petstore::models::Allowance::with_references_by_name(self, HashMap<String, petstore::models::Reference>) -> Self
-fn petstore::models::Allowance::with_roles(self, HashMap<String, petstore::models::AllowanceRolesValue>) -> Self
 fn petstore::models::Allowance::with_rows(self, Vec<Vec<petstore::models::AllowanceTier>>) -> Self
 fn petstore::models::Allowance::with_step(self, i32) -> Self
 fn petstore::models::Allowance::with_tier(self, petstore::models::AllowanceTier) -> Self
@@ -2730,7 +2728,6 @@ fn petstore::models::AllowanceBadge::with_code(self, String) -> Self
 fn petstore::models::AllowanceConfirmedEnum::all_values() -> Vec<petstore::models::AllowanceConfirmedEnum>
 fn petstore::models::AllowanceGradeEnum::all_values() -> Vec<petstore::models::AllowanceGradeEnum>
 fn petstore::models::AllowanceOffsetEnum::all_values() -> Vec<petstore::models::AllowanceOffsetEnum>
-fn petstore::models::AllowanceRolesValue::all_values() -> Vec<petstore::models::AllowanceRolesValue>
 fn petstore::models::AllowanceTier::new() -> Self
 fn petstore::models::AllowanceTier::with_extras(self, HashMap<String, String>) -> Self
 fn petstore::models::AllowanceTier::with_level(self, i32) -> Self
@@ -2955,6 +2952,7 @@ fn petstore::models::MemberNotFound::with_code(self, i32) -> Self
 fn petstore::models::MemberNotFound::with_detail(self, String) -> Self
 fn petstore::models::Memo::new(String) -> Self
 fn petstore::models::Memo::with_memo_id(self, String) -> Self
+fn petstore::models::Memo::with_quota(self, petstore::models::Quota) -> Self
 fn petstore::models::Memo::with_roots(self, petstore::models::PackageRoots) -> Self
 fn petstore::models::Memo::with_text(self, String) -> Self
 fn petstore::models::Metadata::new() -> Self
@@ -3130,6 +3128,11 @@ fn petstore::models::Priority::all_values() -> Vec<petstore::models::Priority>
 fn petstore::models::ProjectNotFound::new() -> Self
 fn petstore::models::ProjectNotFound::with_code(self, i32) -> Self
 fn petstore::models::ProjectNotFound::with_message(self, String) -> Self
+fn petstore::models::Quota::new() -> Self
+fn petstore::models::Quota::with_history(self, Vec<petstore::models::Quota>) -> Self
+fn petstore::models::Quota::with_rate(self, f64) -> Self
+fn petstore::models::Quota::with_roles(self, HashMap<String, petstore::models::QuotaRolesValue>) -> Self
+fn petstore::models::QuotaRolesValue::all_values() -> Vec<petstore::models::QuotaRolesValue>
 fn petstore::models::Range::new() -> Self
 fn petstore::models::Range::with_max(self, String) -> Self
 fn petstore::models::Range::with_min(self, String) -> Self
@@ -3574,7 +3577,6 @@ impl Clone for petstore::models::AllowanceBadge
 impl Clone for petstore::models::AllowanceConfirmedEnum
 impl Clone for petstore::models::AllowanceGradeEnum
 impl Clone for petstore::models::AllowanceOffsetEnum
-impl Clone for petstore::models::AllowanceRolesValue
 impl Clone for petstore::models::AllowanceTier
 impl Clone for petstore::models::AllowanceWeightEnum
 impl Clone for petstore::models::ApiResponse
@@ -3723,6 +3725,8 @@ impl Clone for petstore::models::PriceBounds
 impl Clone for petstore::models::Priority
 impl Clone for petstore::models::ProbeHealthProbeParameter
 impl Clone for petstore::models::ProjectNotFound
+impl Clone for petstore::models::Quota
+impl Clone for petstore::models::QuotaRolesValue
 impl Clone for petstore::models::Range
 impl Clone for petstore::models::Rank
 impl Clone for petstore::models::Reading
@@ -4069,7 +4073,6 @@ impl Debug for petstore::models::AllowanceBadge
 impl Debug for petstore::models::AllowanceConfirmedEnum
 impl Debug for petstore::models::AllowanceGradeEnum
 impl Debug for petstore::models::AllowanceOffsetEnum
-impl Debug for petstore::models::AllowanceRolesValue
 impl Debug for petstore::models::AllowanceTier
 impl Debug for petstore::models::AllowanceWeightEnum
 impl Debug for petstore::models::ApiResponse
@@ -4218,6 +4221,8 @@ impl Debug for petstore::models::PriceBounds
 impl Debug for petstore::models::Priority
 impl Debug for petstore::models::ProbeHealthProbeParameter
 impl Debug for petstore::models::ProjectNotFound
+impl Debug for petstore::models::Quota
+impl Debug for petstore::models::QuotaRolesValue
 impl Debug for petstore::models::Range
 impl Debug for petstore::models::Rank
 impl Debug for petstore::models::Reading
@@ -4449,7 +4454,6 @@ impl Default for petstore::models::AllowanceBadge
 impl Default for petstore::models::AllowanceConfirmedEnum
 impl Default for petstore::models::AllowanceGradeEnum
 impl Default for petstore::models::AllowanceOffsetEnum
-impl Default for petstore::models::AllowanceRolesValue
 impl Default for petstore::models::AllowanceTier
 impl Default for petstore::models::AllowanceWeightEnum
 impl Default for petstore::models::ApiResponse
@@ -4585,6 +4589,8 @@ impl Default for petstore::models::PostNoteRequest
 impl Default for petstore::models::PriceBounds
 impl Default for petstore::models::Priority
 impl Default for petstore::models::ProjectNotFound
+impl Default for petstore::models::Quota
+impl Default for petstore::models::QuotaRolesValue
 impl Default for petstore::models::Range
 impl Default for petstore::models::Rank
 impl Default for petstore::models::ReadingInlineLevel
@@ -4734,7 +4740,6 @@ impl Display for petstore::errors::UnsupportedMediaTypeException
 impl Display for petstore::errors::UpstreamFailureException
 impl Display for petstore::models::AdoptionClassEnum
 impl Display for petstore::models::AdoptionStatusEnum
-impl Display for petstore::models::AllowanceRolesValue
 impl Display for petstore::models::Availability
 impl Display for petstore::models::Color
 impl Display for petstore::models::ConstChildAObjectEnum
@@ -4759,6 +4764,7 @@ impl Display for petstore::models::PetFoodType
 impl Display for petstore::models::PetStatusEnum
 impl Display for petstore::models::PetWithOwnerStatusEnum
 impl Display for petstore::models::Phase2
+impl Display for petstore::models::QuotaRolesValue
 impl Display for petstore::models::Separator
 impl Display for petstore::models::Stage
 impl Display for petstore::models::StampedRecordObjectEnum
@@ -4800,7 +4806,6 @@ impl Eq for petstore::models::AllowanceBadge
 impl Eq for petstore::models::AllowanceConfirmedEnum
 impl Eq for petstore::models::AllowanceGradeEnum
 impl Eq for petstore::models::AllowanceOffsetEnum
-impl Eq for petstore::models::AllowanceRolesValue
 impl Eq for petstore::models::AllowanceWeightEnum
 impl Eq for petstore::models::ApiResponse
 impl Eq for petstore::models::AppendPetNoteRequest
@@ -4874,7 +4879,6 @@ impl Eq for petstore::models::LinesEntry
 impl Eq for petstore::models::LinesEntryTypeEnum
 impl Eq for petstore::models::Medication
 impl Eq for petstore::models::MemberNotFound
-impl Eq for petstore::models::Memo
 impl Eq for petstore::models::Model2faSettingsValueValue
 impl Eq for petstore::models::ModelResult
 impl Eq for petstore::models::NativeValues
@@ -4911,6 +4915,7 @@ impl Eq for petstore::models::PriceBounds
 impl Eq for petstore::models::Priority
 impl Eq for petstore::models::ProbeHealthProbeParameter
 impl Eq for petstore::models::ProjectNotFound
+impl Eq for petstore::models::QuotaRolesValue
 impl Eq for petstore::models::Range
 impl Eq for petstore::models::Rank
 impl Eq for petstore::models::ReadingInlineLevel
@@ -5101,7 +5106,6 @@ impl Hash for petstore::models::AllowanceBadge
 impl Hash for petstore::models::AllowanceConfirmedEnum
 impl Hash for petstore::models::AllowanceGradeEnum
 impl Hash for petstore::models::AllowanceOffsetEnum
-impl Hash for petstore::models::AllowanceRolesValue
 impl Hash for petstore::models::AllowanceWeightEnum
 impl Hash for petstore::models::ApiResponse
 impl Hash for petstore::models::AppendPetNoteRequest
@@ -5175,7 +5179,6 @@ impl Hash for petstore::models::LinesEntry
 impl Hash for petstore::models::LinesEntryTypeEnum
 impl Hash for petstore::models::Medication
 impl Hash for petstore::models::MemberNotFound
-impl Hash for petstore::models::Memo
 impl Hash for petstore::models::Model2faSettingsValueValue
 impl Hash for petstore::models::ModelResult
 impl Hash for petstore::models::NativeValues
@@ -5212,6 +5215,7 @@ impl Hash for petstore::models::PriceBounds
 impl Hash for petstore::models::Priority
 impl Hash for petstore::models::ProbeHealthProbeParameter
 impl Hash for petstore::models::ProjectNotFound
+impl Hash for petstore::models::QuotaRolesValue
 impl Hash for petstore::models::Range
 impl Hash for petstore::models::Rank
 impl Hash for petstore::models::ReadingInlineLevel
@@ -5325,7 +5329,6 @@ impl PartialEq for petstore::models::AllowanceBadge
 impl PartialEq for petstore::models::AllowanceConfirmedEnum
 impl PartialEq for petstore::models::AllowanceGradeEnum
 impl PartialEq for petstore::models::AllowanceOffsetEnum
-impl PartialEq for petstore::models::AllowanceRolesValue
 impl PartialEq for petstore::models::AllowanceTier
 impl PartialEq for petstore::models::AllowanceWeightEnum
 impl PartialEq for petstore::models::ApiResponse
@@ -5474,6 +5477,8 @@ impl PartialEq for petstore::models::PriceBounds
 impl PartialEq for petstore::models::Priority
 impl PartialEq for petstore::models::ProbeHealthProbeParameter
 impl PartialEq for petstore::models::ProjectNotFound
+impl PartialEq for petstore::models::Quota
+impl PartialEq for petstore::models::QuotaRolesValue
 impl PartialEq for petstore::models::Range
 impl PartialEq for petstore::models::Rank
 impl PartialEq for petstore::models::Reading
@@ -5604,7 +5609,6 @@ impl StructuralPartialEq for petstore::models::AllowanceBadge
 impl StructuralPartialEq for petstore::models::AllowanceConfirmedEnum
 impl StructuralPartialEq for petstore::models::AllowanceGradeEnum
 impl StructuralPartialEq for petstore::models::AllowanceOffsetEnum
-impl StructuralPartialEq for petstore::models::AllowanceRolesValue
 impl StructuralPartialEq for petstore::models::AllowanceTier
 impl StructuralPartialEq for petstore::models::AllowanceWeightEnum
 impl StructuralPartialEq for petstore::models::ApiResponse
@@ -5753,6 +5757,8 @@ impl StructuralPartialEq for petstore::models::PriceBounds
 impl StructuralPartialEq for petstore::models::Priority
 impl StructuralPartialEq for petstore::models::ProbeHealthProbeParameter
 impl StructuralPartialEq for petstore::models::ProjectNotFound
+impl StructuralPartialEq for petstore::models::Quota
+impl StructuralPartialEq for petstore::models::QuotaRolesValue
 impl StructuralPartialEq for petstore::models::Range
 impl StructuralPartialEq for petstore::models::Rank
 impl StructuralPartialEq for petstore::models::Reading
@@ -5944,6 +5950,7 @@ impl petstore::constraint_validator::Validated(private) for petstore::models::Do
 impl petstore::constraint_validator::Validated(private) for petstore::models::DossierParcel
 impl petstore::constraint_validator::Validated(private) for petstore::models::DossierSigner
 impl petstore::constraint_validator::Validated(private) for petstore::models::EdgeCases
+impl petstore::constraint_validator::Validated(private) for petstore::models::Memo
 impl petstore::constraint_validator::Validated(private) for petstore::models::Order
 impl petstore::constraint_validator::Validated(private) for petstore::models::Pet
 impl petstore::constraint_validator::Validated(private) for petstore::models::PetAfterPage
@@ -5958,6 +5965,7 @@ impl petstore::constraint_validator::Validated(private) for petstore::models::Pe
 impl petstore::constraint_validator::Validated(private) for petstore::models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
 impl petstore::constraint_validator::Validated(private) for petstore::models::PetWithOwner
 impl petstore::constraint_validator::Validated(private) for petstore::models::PriceBounds
+impl petstore::constraint_validator::Validated(private) for petstore::models::Quota
 impl petstore::constraint_validator::Validated(private) for petstore::models::WireNameShapes
 impl petstore::errors::ApiErrorInfo for petstore::errors::AccessRefusalException
 impl petstore::errors::ApiErrorInfo for petstore::errors::ApiException
@@ -6054,7 +6062,6 @@ impl serde::Serialize for petstore::models::AllowanceBadge
 impl serde::Serialize for petstore::models::AllowanceConfirmedEnum
 impl serde::Serialize for petstore::models::AllowanceGradeEnum
 impl serde::Serialize for petstore::models::AllowanceOffsetEnum
-impl serde::Serialize for petstore::models::AllowanceRolesValue
 impl serde::Serialize for petstore::models::AllowanceTier
 impl serde::Serialize for petstore::models::AllowanceWeightEnum
 impl serde::Serialize for petstore::models::ApiResponse
@@ -6203,6 +6210,8 @@ impl serde::Serialize for petstore::models::PriceBounds
 impl serde::Serialize for petstore::models::Priority
 impl serde::Serialize for petstore::models::ProbeHealthProbeParameter
 impl serde::Serialize for petstore::models::ProjectNotFound
+impl serde::Serialize for petstore::models::Quota
+impl serde::Serialize for petstore::models::QuotaRolesValue
 impl serde::Serialize for petstore::models::Range
 impl serde::Serialize for petstore::models::Rank
 impl serde::Serialize for petstore::models::Reading
@@ -6319,7 +6328,6 @@ impl<'de> serde::Deserialize<'de> for petstore::models::AllowanceBadge
 impl<'de> serde::Deserialize<'de> for petstore::models::AllowanceConfirmedEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::AllowanceGradeEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::AllowanceOffsetEnum
-impl<'de> serde::Deserialize<'de> for petstore::models::AllowanceRolesValue
 impl<'de> serde::Deserialize<'de> for petstore::models::AllowanceTier
 impl<'de> serde::Deserialize<'de> for petstore::models::AllowanceWeightEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::ApiResponse
@@ -6468,6 +6476,8 @@ impl<'de> serde::Deserialize<'de> for petstore::models::PriceBounds
 impl<'de> serde::Deserialize<'de> for petstore::models::Priority
 impl<'de> serde::Deserialize<'de> for petstore::models::ProbeHealthProbeParameter
 impl<'de> serde::Deserialize<'de> for petstore::models::ProjectNotFound
+impl<'de> serde::Deserialize<'de> for petstore::models::Quota
+impl<'de> serde::Deserialize<'de> for petstore::models::QuotaRolesValue
 impl<'de> serde::Deserialize<'de> for petstore::models::Range
 impl<'de> serde::Deserialize<'de> for petstore::models::Rank
 impl<'de> serde::Deserialize<'de> for petstore::models::Reading
@@ -7029,6 +7039,7 @@ struct petstore::models::PortExposure
 struct petstore::models::PostNoteRequest
 struct petstore::models::PriceBounds
 struct petstore::models::ProjectNotFound
+struct petstore::models::Quota
 struct petstore::models::Range
 struct petstore::models::Reading
 struct petstore::models::ReadingInlineLevel
@@ -7255,8 +7266,6 @@ variant petstore::models::AllowanceGradeEnum::Number3 = 3
 variant petstore::models::AllowanceOffsetEnum::Number0 = 0
 variant petstore::models::AllowanceOffsetEnum::Number1 = 1
 variant petstore::models::AllowanceOffsetEnum::NumberMinus1 = -1
-variant petstore::models::AllowanceRolesValue::Admin
-variant petstore::models::AllowanceRolesValue::Guest
 variant petstore::models::AllowanceWeightEnum::Number0Dot5
 variant petstore::models::AllowanceWeightEnum::Number1Dot0
 variant petstore::models::AllowanceWeightEnum::Number2Dot5
@@ -7356,6 +7365,8 @@ variant petstore::models::Priority::Number2 = 2
 variant petstore::models::Priority::Number3 = 3
 variant petstore::models::ProbeHealthProbeParameter::I64(i64)
 variant petstore::models::ProbeHealthProbeParameter::String(String)
+variant petstore::models::QuotaRolesValue::Admin
+variant petstore::models::QuotaRolesValue::Guest
 variant petstore::models::Rank::HIGH = 3
 variant petstore::models::Rank::LOW = 1
 variant petstore::models::Rank::MEDIUM = 2

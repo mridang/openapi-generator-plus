@@ -19,8 +19,8 @@ require_relative '../types'
 module Petstore::Client
   # Model classes generated from OpenAPI schemas.
   module Models
-    # Enumeration of allowed values for AllowanceRolesValue.
-    class AllowanceRolesValue
+    # Enumeration of allowed values for QuotaRolesValue.
+    class QuotaRolesValue
       ADMIN = 'admin'
       GUEST = 'guest'
 
@@ -39,7 +39,7 @@ module Petstore::Client
       def self.validate!(value)
         return value if value.nil? || VALUES.include?(value)
 
-        raise ArgumentError, "Unknown enum value for AllowanceRolesValue: #{value.inspect} (allowed: #{VALUES.inspect})"
+        raise ArgumentError, "Unknown enum value for QuotaRolesValue: #{value.inspect} (allowed: #{VALUES.inspect})"
       end
     end
   end

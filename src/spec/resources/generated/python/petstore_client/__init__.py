@@ -91,7 +91,6 @@ __all__ = [
     "AliasOfUnion",
     "Allowance",
     "AllowanceBadge",
-    "AllowanceRolesValue",
     "AllowanceTier",
     "ApiResponse",
     "AppendPetNoteRequest",
@@ -221,6 +220,8 @@ __all__ = [
     "Priority",
     "ProbeHealthProbeParameter",
     "ProjectNotFound",
+    "Quota",
+    "QuotaRolesValue",
     "Range",
     "Rank",
     "Reading",
@@ -434,9 +435,6 @@ from petstore_client.models.allowance import (
 )
 from petstore_client.models.allowance_badge import (
     AllowanceBadge as AllowanceBadge,
-)
-from petstore_client.models.allowance_roles_value import (
-    AllowanceRolesValue as AllowanceRolesValue,
 )
 from petstore_client.models.allowance_tier import (
     AllowanceTier as AllowanceTier,
@@ -824,6 +822,12 @@ from petstore_client.models.probe_health_probe_parameter import (
 )
 from petstore_client.models.project_not_found import (
     ProjectNotFound as ProjectNotFound,
+)
+from petstore_client.models.quota import (
+    Quota as Quota,
+)
+from petstore_client.models.quota_roles_value import (
+    QuotaRolesValue as QuotaRolesValue,
 )
 from petstore_client.models.range import (
     Range as Range,

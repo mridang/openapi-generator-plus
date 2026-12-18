@@ -52,6 +52,9 @@ defmodule PetstoreClient.ConstraintValidator do
   defp validate_value(%PetstoreClient.Models.EdgeCases{} = value, prefix),
     do: check_edge_cases(value, prefix)
 
+  defp validate_value(%PetstoreClient.Models.Memo{} = value, prefix),
+    do: check_memo(value, prefix)
+
   defp validate_value(%PetstoreClient.Models.Order{} = value, prefix),
     do: check_order(value, prefix)
 
@@ -106,6 +109,9 @@ defmodule PetstoreClient.ConstraintValidator do
   defp validate_value(%PetstoreClient.Models.PriceBounds{} = value, prefix),
     do: check_price_bounds(value, prefix)
 
+  defp validate_value(%PetstoreClient.Models.Quota{} = value, prefix),
+    do: check_quota(value, prefix)
+
   defp validate_value(%PetstoreClient.Models.WireNameShapes{} = value, prefix),
     do: check_wire_name_shapes(value, prefix)
 
@@ -141,11 +147,6 @@ defmodule PetstoreClient.ConstraintValidator do
       :ok
     end)
 
-    check_field(value.rate, prefix <> "rate", fn field, path ->
-      if not multiple_of?(field, 0.01), do: fail(path, "must be a multiple of 0.01")
-      :ok
-    end)
-
     check_field(value.codes, prefix <> "codes", fn field, path ->
       if shorter?(length(field), 1), do: fail(path, "must have at least 1 items")
       if longer?(length(field), 3), do: fail(path, "must have at most 3 items")
@@ -172,14 +173,6 @@ defmodule PetstoreClient.ConstraintValidator do
     end)
 
     check_field(value.badges, prefix <> "badges", fn field, path ->
-      field
-      |> Enum.with_index()
-      |> Enum.each(fn {item, index} -> validate_value(item, "#{path}[#{index}].") end)
-
-      :ok
-    end)
-
-    check_field(value.history, prefix <> "history", fn field, path ->
       field
       |> Enum.with_index()
       |> Enum.each(fn {item, index} -> validate_value(item, "#{path}[#{index}].") end)
@@ -260,6 +253,16 @@ defmodule PetstoreClient.ConstraintValidator do
   defp check_edge_cases(value, prefix) do
     check_field(value.slug, prefix <> "slug", fn field, path ->
       if mismatch?("^\\d+/[a-z]+$", field), do: fail(path, "must match the pattern ^\\d+/[a-z]+$")
+      :ok
+    end)
+
+    :ok
+  end
+
+  # Checks the properties of the model in declaration order.
+  defp check_memo(value, prefix) do
+    check_field(value.quota, prefix <> "quota", fn field, path ->
+      validate_value(field, path <> ".")
       :ok
     end)
 
@@ -454,6 +457,24 @@ defmodule PetstoreClient.ConstraintValidator do
   defp check_price_bounds(value, prefix) do
     check_field(value.amount, prefix <> "amount", fn field, path ->
       if field <= 0, do: fail(path, "must be greater than 0")
+      :ok
+    end)
+
+    :ok
+  end
+
+  # Checks the properties of the model in declaration order.
+  defp check_quota(value, prefix) do
+    check_field(value.rate, prefix <> "rate", fn field, path ->
+      if not multiple_of?(field, 0.01), do: fail(path, "must be a multiple of 0.01")
+      :ok
+    end)
+
+    check_field(value.history, prefix <> "history", fn field, path ->
+      field
+      |> Enum.with_index()
+      |> Enum.each(fn {item, index} -> validate_value(item, "#{path}[#{index}].") end)
+
       :ok
     end)
 

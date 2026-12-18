@@ -29,8 +29,6 @@ const petstore/pkg/models.AllowanceGradeEnumNumber3 petstore/pkg/models.Allowanc
 const petstore/pkg/models.AllowanceOffsetEnumNumber0 petstore/pkg/models.AllowanceOffsetEnum = 0
 const petstore/pkg/models.AllowanceOffsetEnumNumber1 petstore/pkg/models.AllowanceOffsetEnum = 1
 const petstore/pkg/models.AllowanceOffsetEnumNumberMinus1 petstore/pkg/models.AllowanceOffsetEnum = -1
-const petstore/pkg/models.AllowanceRolesValueAdmin petstore/pkg/models.AllowanceRolesValue = "admin"
-const petstore/pkg/models.AllowanceRolesValueGuest petstore/pkg/models.AllowanceRolesValue = "guest"
 const petstore/pkg/models.AllowanceWeightEnumNumber0Dot5 petstore/pkg/models.AllowanceWeightEnum = 1/2
 const petstore/pkg/models.AllowanceWeightEnumNumber1Dot0 petstore/pkg/models.AllowanceWeightEnum = 1
 const petstore/pkg/models.AllowanceWeightEnumNumber2Dot5 petstore/pkg/models.AllowanceWeightEnum = 5/2
@@ -106,6 +104,8 @@ const petstore/pkg/models.Phase2Warmup petstore/pkg/models.Phase2 = "warmup"
 const petstore/pkg/models.PriorityNumber1 petstore/pkg/models.Priority = 1
 const petstore/pkg/models.PriorityNumber2 petstore/pkg/models.Priority = 2
 const petstore/pkg/models.PriorityNumber3 petstore/pkg/models.Priority = 3
+const petstore/pkg/models.QuotaRolesValueAdmin petstore/pkg/models.QuotaRolesValue = "admin"
+const petstore/pkg/models.QuotaRolesValueGuest petstore/pkg/models.QuotaRolesValue = "guest"
 const petstore/pkg/models.RankHIGH petstore/pkg/models.Rank = 3
 const petstore/pkg/models.RankLOW petstore/pkg/models.Rank = 1
 const petstore/pkg/models.RankMEDIUM petstore/pkg/models.Rank = 2
@@ -329,16 +329,13 @@ field petstore/pkg/models.Allowance.Codes *[]string `json:"codes,omitempty"`
 field petstore/pkg/models.Allowance.Confirmed *petstore/pkg/models.AllowanceConfirmedEnum `json:"confirmed,omitempty"`
 field petstore/pkg/models.Allowance.Count *int32 `json:"count,omitempty"`
 field petstore/pkg/models.Allowance.Grade *petstore/pkg/models.AllowanceGradeEnum `json:"grade,omitempty"`
-field petstore/pkg/models.Allowance.History *[]petstore/pkg/models.Allowance `json:"history,omitempty"`
 field petstore/pkg/models.Allowance.Label *string `json:"label,omitempty"`
 field petstore/pkg/models.Allowance.Limits *map[string]int32 `json:"limits,omitempty"`
 field petstore/pkg/models.Allowance.Offset *petstore/pkg/models.AllowanceOffsetEnum `json:"offset,omitempty"`
 field petstore/pkg/models.Allowance.Parts *[]petstore/pkg/models.AllowanceTier `json:"parts,omitempty"`
-field petstore/pkg/models.Allowance.Rate *float64 `json:"rate,omitempty"`
 field petstore/pkg/models.Allowance.Ratio *float64 `json:"ratio,omitempty"`
 field petstore/pkg/models.Allowance.Reference *petstore/pkg/models.Reference `json:"reference,omitempty"`
 field petstore/pkg/models.Allowance.ReferencesByName *map[string]petstore/pkg/models.Reference `json:"referencesByName,omitempty"`
-field petstore/pkg/models.Allowance.Roles *map[string]petstore/pkg/models.AllowanceRolesValue `json:"roles,omitempty"`
 field petstore/pkg/models.Allowance.Rows *[][]petstore/pkg/models.AllowanceTier `json:"rows,omitempty"`
 field petstore/pkg/models.Allowance.Step *int32 `json:"step,omitempty"`
 field petstore/pkg/models.Allowance.Tier *petstore/pkg/models.AllowanceTier `json:"tier,omitempty"`
@@ -505,6 +502,7 @@ field petstore/pkg/models.Medication.Notes *string `json:"notes,omitempty"`
 field petstore/pkg/models.MemberNotFound.Code *int32 `json:"code,omitempty"`
 field petstore/pkg/models.MemberNotFound.Detail *string `json:"detail,omitempty"`
 field petstore/pkg/models.Memo.MemoId string `json:"memoId"`
+field petstore/pkg/models.Memo.Quota *petstore/pkg/models.Quota `json:"quota,omitempty"`
 field petstore/pkg/models.Memo.Roots *petstore/pkg/models.PackageRoots `json:"roots,omitempty"`
 field petstore/pkg/models.Memo.Text *string `json:"text,omitempty"`
 field petstore/pkg/models.Metadata.AdditionalProperties map[string]string `json:"-"`
@@ -635,6 +633,9 @@ field petstore/pkg/models.PostNoteRequest.Text string `json:"text"`
 field petstore/pkg/models.PriceBounds.Amount github.com/shopspring/decimal.Decimal `json:"amount"`
 field petstore/pkg/models.ProjectNotFound.Code *int32 `json:"code,omitempty"`
 field petstore/pkg/models.ProjectNotFound.Message *string `json:"message,omitempty"`
+field petstore/pkg/models.Quota.History *[]petstore/pkg/models.Quota `json:"history,omitempty"`
+field petstore/pkg/models.Quota.Rate *float64 `json:"rate,omitempty"`
+field petstore/pkg/models.Quota.Roles *map[string]petstore/pkg/models.QuotaRolesValue `json:"roles,omitempty"`
 field petstore/pkg/models.Reading.InlineLevel *petstore/pkg/models.ReadingInlineLevel `json:"inlineLevel,omitempty"`
 field petstore/pkg/models.Reading.Level petstore/pkg/models.ReadingLevel `json:"level"`
 field petstore/pkg/models.Reading.Nothing *any `json:"nothing,omitempty"`
@@ -1020,7 +1021,6 @@ func petstore/pkg/models.AllAdoptionStatusEnumValues() []petstore/pkg/models.Ado
 func petstore/pkg/models.AllAllowanceConfirmedEnumValues() []petstore/pkg/models.AllowanceConfirmedEnum
 func petstore/pkg/models.AllAllowanceGradeEnumValues() []petstore/pkg/models.AllowanceGradeEnum
 func petstore/pkg/models.AllAllowanceOffsetEnumValues() []petstore/pkg/models.AllowanceOffsetEnum
-func petstore/pkg/models.AllAllowanceRolesValueValues() []petstore/pkg/models.AllowanceRolesValue
 func petstore/pkg/models.AllAllowanceWeightEnumValues() []petstore/pkg/models.AllowanceWeightEnum
 func petstore/pkg/models.AllAvailabilityValues() []petstore/pkg/models.Availability
 func petstore/pkg/models.AllBucketValues() []petstore/pkg/models.Bucket
@@ -1050,6 +1050,7 @@ func petstore/pkg/models.AllPetStatusEnumValues() []petstore/pkg/models.PetStatu
 func petstore/pkg/models.AllPetWithOwnerStatusEnumValues() []petstore/pkg/models.PetWithOwnerStatusEnum
 func petstore/pkg/models.AllPhase2Values() []petstore/pkg/models.Phase2
 func petstore/pkg/models.AllPriorityValues() []petstore/pkg/models.Priority
+func petstore/pkg/models.AllQuotaRolesValueValues() []petstore/pkg/models.QuotaRolesValue
 func petstore/pkg/models.AllRankValues() []petstore/pkg/models.Rank
 func petstore/pkg/models.AllSeparatorValues() []petstore/pkg/models.Separator
 func petstore/pkg/models.AllStageValues() []petstore/pkg/models.Stage
@@ -1234,6 +1235,7 @@ func petstore/pkg/models.NewProbeHealthProbeParameter(any) petstore/pkg/models.P
 func petstore/pkg/models.NewProbeHealthProbeParameterFromInt64(int64) petstore/pkg/models.ProbeHealthProbeParameter
 func petstore/pkg/models.NewProbeHealthProbeParameterFromString(string) petstore/pkg/models.ProbeHealthProbeParameter
 func petstore/pkg/models.NewProjectNotFound() *petstore/pkg/models.ProjectNotFound
+func petstore/pkg/models.NewQuota() *petstore/pkg/models.Quota
 func petstore/pkg/models.NewReading(petstore/pkg/models.ReadingLevel) *petstore/pkg/models.Reading
 func petstore/pkg/models.NewReadingInlineLevel(...any) petstore/pkg/models.ReadingInlineLevel
 func petstore/pkg/models.NewReadingInlineLevelFromInt64(int64) petstore/pkg/models.ReadingInlineLevel
@@ -1846,7 +1848,6 @@ method (*petstore/pkg/models.AllowanceBadge).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.AllowanceConfirmedEnum).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.AllowanceGradeEnum).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.AllowanceOffsetEnum).UnmarshalJSON([]byte) error
-method (*petstore/pkg/models.AllowanceRolesValue).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.AllowanceTier).Equal(*petstore/pkg/models.AllowanceTier) bool
 method (*petstore/pkg/models.AllowanceTier).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.AllowanceWeightEnum).UnmarshalJSON([]byte) error
@@ -2116,6 +2117,9 @@ method (*petstore/pkg/models.ProbeHealthProbeParameter).Equal(*petstore/pkg/mode
 method (*petstore/pkg/models.ProbeHealthProbeParameter).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.ProjectNotFound).Equal(*petstore/pkg/models.ProjectNotFound) bool
 method (*petstore/pkg/models.ProjectNotFound).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.Quota).Equal(*petstore/pkg/models.Quota) bool
+method (*petstore/pkg/models.Quota).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.QuotaRolesValue).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Rank).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Reading).Equal(*petstore/pkg/models.Reading) bool
 method (*petstore/pkg/models.Reading).UnmarshalJSON([]byte) error
@@ -2472,16 +2476,13 @@ method (petstore/pkg/models.Allowance).WithCodes([]string) petstore/pkg/models.A
 method (petstore/pkg/models.Allowance).WithConfirmed(petstore/pkg/models.AllowanceConfirmedEnum) petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithCount(int32) petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithGrade(petstore/pkg/models.AllowanceGradeEnum) petstore/pkg/models.Allowance
-method (petstore/pkg/models.Allowance).WithHistory([]petstore/pkg/models.Allowance) petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithLabel(string) petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithLimits(map[string]int32) petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithOffset(petstore/pkg/models.AllowanceOffsetEnum) petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithParts([]petstore/pkg/models.AllowanceTier) petstore/pkg/models.Allowance
-method (petstore/pkg/models.Allowance).WithRate(float64) petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithRatio(float64) petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithReference(petstore/pkg/models.Reference) petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithReferencesByName(map[string]petstore/pkg/models.Reference) petstore/pkg/models.Allowance
-method (petstore/pkg/models.Allowance).WithRoles(map[string]petstore/pkg/models.AllowanceRolesValue) petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithRows([][]petstore/pkg/models.AllowanceTier) petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithStep(int32) petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithTier(petstore/pkg/models.AllowanceTier) petstore/pkg/models.Allowance
@@ -2492,16 +2493,13 @@ method (petstore/pkg/models.Allowance).WithoutCodes() petstore/pkg/models.Allowa
 method (petstore/pkg/models.Allowance).WithoutConfirmed() petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithoutCount() petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithoutGrade() petstore/pkg/models.Allowance
-method (petstore/pkg/models.Allowance).WithoutHistory() petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithoutLabel() petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithoutLimits() petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithoutOffset() petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithoutParts() petstore/pkg/models.Allowance
-method (petstore/pkg/models.Allowance).WithoutRate() petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithoutRatio() petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithoutReference() petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithoutReferencesByName() petstore/pkg/models.Allowance
-method (petstore/pkg/models.Allowance).WithoutRoles() petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithoutRows() petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithoutStep() petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithoutTier() petstore/pkg/models.Allowance
@@ -2519,9 +2517,6 @@ method (petstore/pkg/models.AllowanceGradeEnum).String() string
 method (petstore/pkg/models.AllowanceOffsetEnum).IsValid() bool
 method (petstore/pkg/models.AllowanceOffsetEnum).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.AllowanceOffsetEnum).String() string
-method (petstore/pkg/models.AllowanceRolesValue).IsValid() bool
-method (petstore/pkg/models.AllowanceRolesValue).MarshalJSON() ([]byte, error)
-method (petstore/pkg/models.AllowanceRolesValue).String() string
 method (petstore/pkg/models.AllowanceTier).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.AllowanceTier).String() string
 method (petstore/pkg/models.AllowanceTier).WithExtras(map[string]string) petstore/pkg/models.AllowanceTier
@@ -3057,8 +3052,10 @@ method (petstore/pkg/models.MemberNotFound).WithoutDetail() petstore/pkg/models.
 method (petstore/pkg/models.Memo).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Memo).String() string
 method (petstore/pkg/models.Memo).WithMemoId(string) petstore/pkg/models.Memo
+method (petstore/pkg/models.Memo).WithQuota(petstore/pkg/models.Quota) petstore/pkg/models.Memo
 method (petstore/pkg/models.Memo).WithRoots(petstore/pkg/models.PackageRoots) petstore/pkg/models.Memo
 method (petstore/pkg/models.Memo).WithText(string) petstore/pkg/models.Memo
+method (petstore/pkg/models.Memo).WithoutQuota() petstore/pkg/models.Memo
 method (petstore/pkg/models.Memo).WithoutRoots() petstore/pkg/models.Memo
 method (petstore/pkg/models.Memo).WithoutText() petstore/pkg/models.Memo
 method (petstore/pkg/models.Metadata).GetAdditionalProperties() map[string]string
@@ -3453,6 +3450,17 @@ method (petstore/pkg/models.ProjectNotFound).WithCode(int32) petstore/pkg/models
 method (petstore/pkg/models.ProjectNotFound).WithMessage(string) petstore/pkg/models.ProjectNotFound
 method (petstore/pkg/models.ProjectNotFound).WithoutCode() petstore/pkg/models.ProjectNotFound
 method (petstore/pkg/models.ProjectNotFound).WithoutMessage() petstore/pkg/models.ProjectNotFound
+method (petstore/pkg/models.Quota).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.Quota).String() string
+method (petstore/pkg/models.Quota).WithHistory([]petstore/pkg/models.Quota) petstore/pkg/models.Quota
+method (petstore/pkg/models.Quota).WithRate(float64) petstore/pkg/models.Quota
+method (petstore/pkg/models.Quota).WithRoles(map[string]petstore/pkg/models.QuotaRolesValue) petstore/pkg/models.Quota
+method (petstore/pkg/models.Quota).WithoutHistory() petstore/pkg/models.Quota
+method (petstore/pkg/models.Quota).WithoutRate() petstore/pkg/models.Quota
+method (petstore/pkg/models.Quota).WithoutRoles() petstore/pkg/models.Quota
+method (petstore/pkg/models.QuotaRolesValue).IsValid() bool
+method (petstore/pkg/models.QuotaRolesValue).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.QuotaRolesValue).String() string
 method (petstore/pkg/models.Rank).IsValid() bool
 method (petstore/pkg/models.Rank).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Rank).String() string
@@ -4469,7 +4477,6 @@ type petstore/pkg/models.AllowanceBadge struct
 type petstore/pkg/models.AllowanceConfirmedEnum bool
 type petstore/pkg/models.AllowanceGradeEnum int
 type petstore/pkg/models.AllowanceOffsetEnum int
-type petstore/pkg/models.AllowanceRolesValue string
 type petstore/pkg/models.AllowanceTier struct
 type petstore/pkg/models.AllowanceWeightEnum float64
 type petstore/pkg/models.ApiResponse struct
@@ -4621,6 +4628,8 @@ type petstore/pkg/models.PriceBounds struct
 type petstore/pkg/models.Priority int
 type petstore/pkg/models.ProbeHealthProbeParameter struct
 type petstore/pkg/models.ProjectNotFound struct
+type petstore/pkg/models.Quota struct
+type petstore/pkg/models.QuotaRolesValue string
 type petstore/pkg/models.Rank int
 type petstore/pkg/models.Reading struct
 type petstore/pkg/models.ReadingInlineLevel struct

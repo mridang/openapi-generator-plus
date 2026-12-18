@@ -55,6 +55,9 @@ public record Memo : global::System.Text.Json.Serialization.IJsonOnDeserialized
     [JsonPropertyName("roots")]
     public PackageRoots? Roots { get; init; }
 
+    [JsonPropertyName("quota")]
+    public Quota? Quota { get; init; }
+
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -80,6 +83,7 @@ public record Memo : global::System.Text.Json.Serialization.IJsonOnDeserialized
                 || EqualityComparer<string>.Default.Equals(this.MemoId, other.MemoId)
                     && EqualityComparer<string?>.Default.Equals(this.Text, other.Text)
                     && EqualityComparer<PackageRoots?>.Default.Equals(this.Roots, other.Roots)
+                    && EqualityComparer<Quota?>.Default.Equals(this.Quota, other.Quota)
             );
     }
 
@@ -89,6 +93,7 @@ public record Memo : global::System.Text.Json.Serialization.IJsonOnDeserialized
         hash.Add(this.MemoId);
         hash.Add(this.Text);
         hash.Add(this.Roots);
+        hash.Add(this.Quota);
         return hash.ToHashCode();
     }
 
@@ -100,6 +105,7 @@ public record Memo : global::System.Text.Json.Serialization.IJsonOnDeserialized
         sb.Append("MemoId=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.MemoId));
         sb.Append(", Text=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Text));
         sb.Append(", Roots=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Roots));
+        sb.Append(", Quota=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Quota));
         sb.Append('}');
         return sb.ToString();
     }

@@ -1827,7 +1827,7 @@ PetstoreClient\Models\AliasOfUnion::public static function build(mixed $data): P
 PetstoreClient\Models\AliasOfUnion::public static function fromNote(PetstoreClient\Models\Note $value): PetstoreClient\Models\AliasOfUnion
 PetstoreClient\Models\AliasOfUnion::public static function fromString(string $value): PetstoreClient\Models\AliasOfUnion
 PetstoreClient\Models\Allowance::protected const INT32_PROPERTIES = [ 0 => 'count', 1 => 'step']
-PetstoreClient\Models\Allowance::public function __construct(?string $label = NULL, ?int $count = NULL, ?float $ratio = NULL, ?PetstoreClient\Models\AllowanceGradeEnum $grade = NULL, ?PetstoreClient\Models\AllowanceOffsetEnum $offset = NULL, PetstoreClient\Models\AllowanceWeightEnum $weight = PetstoreClient\Models\AllowanceWeightEnum::NUMBER_1_DOT_0, PetstoreClient\Models\AllowanceConfirmedEnum $confirmed = PetstoreClient\Models\AllowanceConfirmedEnum::TRUE_, ?int $step = NULL, ?float $rate = NULL, ?Ds\Vector $codes = NULL, ?Ds\Map $limits = NULL, ?Ds\Vector $history = NULL, ?Ds\Map $roles = NULL, ?PetstoreClient\Models\AllowanceTier $tier = NULL, ?Ds\Vector $parts = NULL, ?Ds\Vector $rows = NULL, ?Ds\Map $byGroup = NULL, ?PetstoreClient\Models\Reference $reference = NULL, ?Ds\Map $referencesByName = NULL, ?Ds\Set $badges = NULL) [doc $codes: Ds\Vector<string>|null; $limits: Ds\Map<string,int>|null; $history: Ds\Vector<PetstoreClient\Models\Allowance>|null; $roles: Ds\Map<string,PetstoreClient\Models\AllowanceRolesValue>|null; $parts: Ds\Vector<PetstoreClient\Models\AllowanceTier>|null; $rows: Ds\Vector<Ds\Vector<PetstoreClient\Models\AllowanceTier>>|null; $byGroup: Ds\Map<string,Ds\Vector<PetstoreClient\Models\AllowanceTier>>|null; $referencesByName: Ds\Map<string,PetstoreClient\Models\Reference>|null; $badges: Ds\Set<PetstoreClient\Models\AllowanceBadge>|null]
+PetstoreClient\Models\Allowance::public function __construct(?string $label = NULL, ?int $count = NULL, ?float $ratio = NULL, ?PetstoreClient\Models\AllowanceGradeEnum $grade = NULL, ?PetstoreClient\Models\AllowanceOffsetEnum $offset = NULL, PetstoreClient\Models\AllowanceWeightEnum $weight = PetstoreClient\Models\AllowanceWeightEnum::NUMBER_1_DOT_0, PetstoreClient\Models\AllowanceConfirmedEnum $confirmed = PetstoreClient\Models\AllowanceConfirmedEnum::TRUE_, ?int $step = NULL, ?Ds\Vector $codes = NULL, ?Ds\Map $limits = NULL, ?PetstoreClient\Models\AllowanceTier $tier = NULL, ?Ds\Vector $parts = NULL, ?Ds\Vector $rows = NULL, ?Ds\Map $byGroup = NULL, ?PetstoreClient\Models\Reference $reference = NULL, ?Ds\Map $referencesByName = NULL, ?Ds\Set $badges = NULL) [doc $codes: Ds\Vector<string>|null; $limits: Ds\Map<string,int>|null; $parts: Ds\Vector<PetstoreClient\Models\AllowanceTier>|null; $rows: Ds\Vector<Ds\Vector<PetstoreClient\Models\AllowanceTier>>|null; $byGroup: Ds\Map<string,Ds\Vector<PetstoreClient\Models\AllowanceTier>>|null; $referencesByName: Ds\Map<string,PetstoreClient\Models\Reference>|null; $badges: Ds\Set<PetstoreClient\Models\AllowanceBadge>|null]
 PetstoreClient\Models\Allowance::public function __toString(): string
 PetstoreClient\Models\Allowance::public function equals(mixed $other): bool
 PetstoreClient\Models\Allowance::public function hash(): mixed
@@ -1837,16 +1837,13 @@ PetstoreClient\Models\Allowance::public function withCodes(?Ds\Vector $codes): P
 PetstoreClient\Models\Allowance::public function withConfirmed(PetstoreClient\Models\AllowanceConfirmedEnum $confirmed): PetstoreClient\Models\Allowance
 PetstoreClient\Models\Allowance::public function withCount(?int $count): PetstoreClient\Models\Allowance
 PetstoreClient\Models\Allowance::public function withGrade(?PetstoreClient\Models\AllowanceGradeEnum $grade): PetstoreClient\Models\Allowance
-PetstoreClient\Models\Allowance::public function withHistory(Ds\Vector $history): PetstoreClient\Models\Allowance [doc $history: Ds\Vector<PetstoreClient\Models\Allowance>]
 PetstoreClient\Models\Allowance::public function withLabel(?string $label): PetstoreClient\Models\Allowance
 PetstoreClient\Models\Allowance::public function withLimits(?Ds\Map $limits): PetstoreClient\Models\Allowance [doc $limits: Ds\Map<string,int>|null]
 PetstoreClient\Models\Allowance::public function withOffset(?PetstoreClient\Models\AllowanceOffsetEnum $offset): PetstoreClient\Models\Allowance
 PetstoreClient\Models\Allowance::public function withParts(?Ds\Vector $parts): PetstoreClient\Models\Allowance [doc $parts: Ds\Vector<PetstoreClient\Models\AllowanceTier>|null]
-PetstoreClient\Models\Allowance::public function withRate(?float $rate): PetstoreClient\Models\Allowance
 PetstoreClient\Models\Allowance::public function withRatio(?float $ratio): PetstoreClient\Models\Allowance
 PetstoreClient\Models\Allowance::public function withReference(?PetstoreClient\Models\Reference $reference): PetstoreClient\Models\Allowance
 PetstoreClient\Models\Allowance::public function withReferencesByName(?Ds\Map $referencesByName): PetstoreClient\Models\Allowance [doc $referencesByName: Ds\Map<string,PetstoreClient\Models\Reference>|null]
-PetstoreClient\Models\Allowance::public function withRoles(?Ds\Map $roles): PetstoreClient\Models\Allowance [doc $roles: Ds\Map<string,PetstoreClient\Models\AllowanceRolesValue>|null]
 PetstoreClient\Models\Allowance::public function withRows(?Ds\Vector $rows): PetstoreClient\Models\Allowance [doc $rows: Ds\Vector<Ds\Vector<PetstoreClient\Models\AllowanceTier>>|null]
 PetstoreClient\Models\Allowance::public function withStep(?int $step): PetstoreClient\Models\Allowance
 PetstoreClient\Models\Allowance::public function withTier(?PetstoreClient\Models\AllowanceTier $tier): PetstoreClient\Models\Allowance
@@ -1854,7 +1851,6 @@ PetstoreClient\Models\Allowance::public function withWeight(PetstoreClient\Model
 PetstoreClient\Models\Allowance::public readonly ?Ds\Map $byGroup [doc Ds\Map<string,Ds\Vector<PetstoreClient\Models\AllowanceTier>>|null]
 PetstoreClient\Models\Allowance::public readonly ?Ds\Map $limits [doc Ds\Map<string,int>|null]
 PetstoreClient\Models\Allowance::public readonly ?Ds\Map $referencesByName [doc Ds\Map<string,PetstoreClient\Models\Reference>|null]
-PetstoreClient\Models\Allowance::public readonly ?Ds\Map $roles [doc Ds\Map<string,PetstoreClient\Models\AllowanceRolesValue>|null]
 PetstoreClient\Models\Allowance::public readonly ?Ds\Set $badges [doc Ds\Set<PetstoreClient\Models\AllowanceBadge>|null]
 PetstoreClient\Models\Allowance::public readonly ?Ds\Vector $codes [doc Ds\Vector<string>|null]
 PetstoreClient\Models\Allowance::public readonly ?Ds\Vector $parts [doc Ds\Vector<PetstoreClient\Models\AllowanceTier>|null]
@@ -1863,12 +1859,10 @@ PetstoreClient\Models\Allowance::public readonly ?PetstoreClient\Models\Allowanc
 PetstoreClient\Models\Allowance::public readonly ?PetstoreClient\Models\AllowanceOffsetEnum $offset
 PetstoreClient\Models\Allowance::public readonly ?PetstoreClient\Models\AllowanceTier $tier
 PetstoreClient\Models\Allowance::public readonly ?PetstoreClient\Models\Reference $reference
-PetstoreClient\Models\Allowance::public readonly ?float $rate
 PetstoreClient\Models\Allowance::public readonly ?float $ratio
 PetstoreClient\Models\Allowance::public readonly ?int $count
 PetstoreClient\Models\Allowance::public readonly ?int $step
 PetstoreClient\Models\Allowance::public readonly ?string $label
-PetstoreClient\Models\Allowance::public readonly Ds\Vector $history [doc Ds\Vector<PetstoreClient\Models\Allowance>]
 PetstoreClient\Models\Allowance::public readonly PetstoreClient\Models\AllowanceConfirmedEnum $confirmed
 PetstoreClient\Models\Allowance::public readonly PetstoreClient\Models\AllowanceWeightEnum $weight
 PetstoreClient\Models\AllowanceBadge::public function __construct(?string $code = NULL)
@@ -1899,13 +1893,6 @@ PetstoreClient\Models\AllowanceOffsetEnum::public readonly string $name
 PetstoreClient\Models\AllowanceOffsetEnum::public static function cases(): array
 PetstoreClient\Models\AllowanceOffsetEnum::public static function from(string|int $value): static
 PetstoreClient\Models\AllowanceOffsetEnum::public static function tryFrom(string|int $value): ?static
-PetstoreClient\Models\AllowanceRolesValue::case ADMIN = 'admin'
-PetstoreClient\Models\AllowanceRolesValue::case GUEST = 'guest'
-PetstoreClient\Models\AllowanceRolesValue::public readonly string $name
-PetstoreClient\Models\AllowanceRolesValue::public readonly string $value
-PetstoreClient\Models\AllowanceRolesValue::public static function cases(): array
-PetstoreClient\Models\AllowanceRolesValue::public static function from(string|int $value): static
-PetstoreClient\Models\AllowanceRolesValue::public static function tryFrom(string|int $value): ?static
 PetstoreClient\Models\AllowanceTier::protected const INT32_PROPERTIES = [ 0 => 'level']
 PetstoreClient\Models\AllowanceTier::public function __construct(?int $level = NULL, ?string $name = NULL, ?object $meta = NULL, ?int $serial = NULL, ?string $note = NULL, ?Ds\Vector $tags = NULL, ?Ds\Map $extras = NULL) [doc $tags: Ds\Vector<string>|null; $extras: Ds\Map<string,string>|null]
 PetstoreClient\Models\AllowanceTier::public function __toString(): string
@@ -2749,14 +2736,16 @@ PetstoreClient\Models\MemberNotFound::public function withCode(?int $code): Pets
 PetstoreClient\Models\MemberNotFound::public function withDetail(?string $detail): PetstoreClient\Models\MemberNotFound
 PetstoreClient\Models\MemberNotFound::public readonly ?int $code
 PetstoreClient\Models\MemberNotFound::public readonly ?string $detail
-PetstoreClient\Models\Memo::public function __construct(string $memoId, ?string $text = NULL, ?PetstoreClient\Models\PackageRoots $roots = NULL)
+PetstoreClient\Models\Memo::public function __construct(string $memoId, ?string $text = NULL, ?PetstoreClient\Models\PackageRoots $roots = NULL, ?PetstoreClient\Models\Quota $quota = NULL)
 PetstoreClient\Models\Memo::public function __toString(): string
 PetstoreClient\Models\Memo::public function equals(mixed $other): bool
 PetstoreClient\Models\Memo::public function hash(): mixed
 PetstoreClient\Models\Memo::public function withMemoId(string $memoId): PetstoreClient\Models\Memo
+PetstoreClient\Models\Memo::public function withQuota(?PetstoreClient\Models\Quota $quota): PetstoreClient\Models\Memo
 PetstoreClient\Models\Memo::public function withRoots(?PetstoreClient\Models\PackageRoots $roots): PetstoreClient\Models\Memo
 PetstoreClient\Models\Memo::public function withText(?string $text): PetstoreClient\Models\Memo
 PetstoreClient\Models\Memo::public readonly ?PetstoreClient\Models\PackageRoots $roots
+PetstoreClient\Models\Memo::public readonly ?PetstoreClient\Models\Quota $quota
 PetstoreClient\Models\Memo::public readonly ?string $text
 PetstoreClient\Models\Memo::public readonly string $memoId
 PetstoreClient\Models\Metadata::protected const ADDITIONAL_PROPERTIES_TYPE = 'string'
@@ -3321,6 +3310,23 @@ PetstoreClient\Models\ProjectNotFound::public function withCode(?int $code): Pet
 PetstoreClient\Models\ProjectNotFound::public function withMessage(?string $message): PetstoreClient\Models\ProjectNotFound
 PetstoreClient\Models\ProjectNotFound::public readonly ?int $code
 PetstoreClient\Models\ProjectNotFound::public readonly ?string $message
+PetstoreClient\Models\Quota::public function __construct(?float $rate = NULL, ?Ds\Vector $history = NULL, ?Ds\Map $roles = NULL) [doc $history: Ds\Vector<PetstoreClient\Models\Quota>|null; $roles: Ds\Map<string,PetstoreClient\Models\QuotaRolesValue>|null]
+PetstoreClient\Models\Quota::public function __toString(): string
+PetstoreClient\Models\Quota::public function equals(mixed $other): bool
+PetstoreClient\Models\Quota::public function hash(): mixed
+PetstoreClient\Models\Quota::public function withHistory(Ds\Vector $history): PetstoreClient\Models\Quota [doc $history: Ds\Vector<PetstoreClient\Models\Quota>]
+PetstoreClient\Models\Quota::public function withRate(?float $rate): PetstoreClient\Models\Quota
+PetstoreClient\Models\Quota::public function withRoles(?Ds\Map $roles): PetstoreClient\Models\Quota [doc $roles: Ds\Map<string,PetstoreClient\Models\QuotaRolesValue>|null]
+PetstoreClient\Models\Quota::public readonly ?Ds\Map $roles [doc Ds\Map<string,PetstoreClient\Models\QuotaRolesValue>|null]
+PetstoreClient\Models\Quota::public readonly ?float $rate
+PetstoreClient\Models\Quota::public readonly Ds\Vector $history [doc Ds\Vector<PetstoreClient\Models\Quota>]
+PetstoreClient\Models\QuotaRolesValue::case ADMIN = 'admin'
+PetstoreClient\Models\QuotaRolesValue::case GUEST = 'guest'
+PetstoreClient\Models\QuotaRolesValue::public readonly string $name
+PetstoreClient\Models\QuotaRolesValue::public readonly string $value
+PetstoreClient\Models\QuotaRolesValue::public static function cases(): array
+PetstoreClient\Models\QuotaRolesValue::public static function from(string|int $value): static
+PetstoreClient\Models\QuotaRolesValue::public static function tryFrom(string|int $value): ?static
 PetstoreClient\Models\Range::public function __construct(?string $min = NULL, ?string $max = NULL)
 PetstoreClient\Models\Range::public function __toString(): string
 PetstoreClient\Models\Range::public function equals(mixed $other): bool
@@ -4579,6 +4585,7 @@ class PetstoreClient\Models\PostNoteRequest implements Ds\Hashable, Stringable
 class PetstoreClient\Models\PriceBounds implements Ds\Hashable, Stringable
 class PetstoreClient\Models\ProbeHealthProbeParameter implements Ds\Hashable
 class PetstoreClient\Models\ProjectNotFound implements Ds\Hashable, Stringable
+class PetstoreClient\Models\Quota implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Range implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Reading implements Ds\Hashable, Stringable
 class PetstoreClient\Models\ReadingInlineLevel implements Ds\Hashable
@@ -4669,7 +4676,6 @@ enum PetstoreClient\Models\AdoptionStatusEnum: string
 enum PetstoreClient\Models\AllowanceConfirmedEnum
 enum PetstoreClient\Models\AllowanceGradeEnum: int
 enum PetstoreClient\Models\AllowanceOffsetEnum: int
-enum PetstoreClient\Models\AllowanceRolesValue: string
 enum PetstoreClient\Models\AllowanceWeightEnum
 enum PetstoreClient\Models\Availability: string
 enum PetstoreClient\Models\Bucket: int
@@ -4699,6 +4705,7 @@ enum PetstoreClient\Models\PetStatusEnum: string
 enum PetstoreClient\Models\PetWithOwnerStatusEnum: string
 enum PetstoreClient\Models\Phase2: string
 enum PetstoreClient\Models\Priority: int
+enum PetstoreClient\Models\QuotaRolesValue: string
 enum PetstoreClient\Models\Rank: int
 enum PetstoreClient\Models\Separator: string
 enum PetstoreClient\Models\Stage: string

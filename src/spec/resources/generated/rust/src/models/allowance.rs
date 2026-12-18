@@ -10,7 +10,6 @@
  */
 
 use super::AllowanceBadge;
-use super::AllowanceRolesValue;
 use super::AllowanceTier;
 use super::Reference;
 
@@ -218,15 +217,6 @@ fn default_confirmed() -> Option<AllowanceConfirmedEnum> {
     Some(AllowanceConfirmedEnum::True)
 }
 
-/// Serde default for the optional `history` field: when the property is
-/// ABSENT from the wire payload the schema's `default` applies, so an
-/// omitted `history` deserializes to `Some(vec![])`,
-/// the schema default. An explicit `null` still maps to `None`, and a present
-/// value is taken as-is.
-fn default_history() -> Option<Vec<Allowance>> {
-    Some(vec![])
-}
-
 /// Allowance is a model class generated from the OpenAPI schema.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Allowance {
@@ -254,8 +244,6 @@ pub struct Allowance {
     pub confirmed: Option<AllowanceConfirmedEnum>,
     #[serde(rename = "step", skip_serializing_if = "Option::is_none")]
     pub step: Option<i32>,
-    #[serde(rename = "rate", skip_serializing_if = "Option::is_none")]
-    pub rate: Option<f64>,
     #[serde(rename = "codes", skip_serializing_if = "Option::is_none")]
     pub codes: Option<Vec<String>>,
     #[serde(
@@ -264,18 +252,6 @@ pub struct Allowance {
         serialize_with = "crate::object_serializer::sorted_map::option"
     )]
     pub limits: Option<std::collections::HashMap<String, i32>>,
-    #[serde(
-        rename = "history",
-        default = "default_history",
-        skip_serializing_if = "Option::is_none"
-    )]
-    pub history: Option<Vec<Allowance>>,
-    #[serde(
-        rename = "roles",
-        skip_serializing_if = "Option::is_none",
-        serialize_with = "crate::object_serializer::sorted_map::option"
-    )]
-    pub roles: Option<std::collections::HashMap<String, AllowanceRolesValue>>,
     #[serde(rename = "tier", skip_serializing_if = "Option::is_none")]
     pub tier: Option<AllowanceTier>,
     #[serde(rename = "parts", skip_serializing_if = "Option::is_none")]
@@ -326,11 +302,8 @@ impl Allowance {
              * so the declared variant is used rather than `Default::default()`. */
             confirmed: Some(AllowanceConfirmedEnum::True),
             step: None,
-            rate: None,
             codes: None,
             limits: None,
-            history: Some(vec![]),
-            roles: None,
             tier: None,
             parts: None,
             rows: None,
@@ -405,14 +378,6 @@ impl Allowance {
         self
     }
 
-    /// Returns this value with `rate` replaced, every other field kept.
-    /// A model is not changed in place: bind the result, or call it on a
-    /// clone to keep the original.
-    pub fn with_rate(mut self, rate: f64) -> Self {
-        self.rate = Some(rate);
-        self
-    }
-
     /// Returns this value with `codes` replaced, every other field kept.
     /// A model is not changed in place: bind the result, or call it on a
     /// clone to keep the original.
@@ -426,25 +391,6 @@ impl Allowance {
     /// clone to keep the original.
     pub fn with_limits(mut self, limits: std::collections::HashMap<String, i32>) -> Self {
         self.limits = Some(limits);
-        self
-    }
-
-    /// Returns this value with `history` replaced, every other field kept.
-    /// A model is not changed in place: bind the result, or call it on a
-    /// clone to keep the original.
-    pub fn with_history(mut self, history: Vec<Allowance>) -> Self {
-        self.history = Some(history);
-        self
-    }
-
-    /// Returns this value with `roles` replaced, every other field kept.
-    /// A model is not changed in place: bind the result, or call it on a
-    /// clone to keep the original.
-    pub fn with_roles(
-        mut self,
-        roles: std::collections::HashMap<String, AllowanceRolesValue>,
-    ) -> Self {
-        self.roles = Some(roles);
         self
     }
 
@@ -535,14 +481,8 @@ impl std::default::Default for Allowance {
              * SDKs) rather than emitting `None`. */
             confirmed: Some(AllowanceConfirmedEnum::True),
             step: None,
-            rate: None,
             codes: None,
             limits: None,
-            /* Optional field with a schema default: seed the declared default
-             * so `default()` matches `new()` (and the wire output of the other
-             * SDKs) rather than emitting `None`. */
-            history: Some(vec![]),
-            roles: None,
             tier: None,
             parts: None,
             rows: None,

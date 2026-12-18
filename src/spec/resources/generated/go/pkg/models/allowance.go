@@ -262,26 +262,23 @@ func (v AllowanceConfirmedEnum) MarshalJSON() ([]byte, error) {
 }
 
 type Allowance struct {
-	Label            *string                         `json:"label,omitempty"`
-	Count            *int32                          `json:"count,omitempty"`
-	Ratio            *float64                        `json:"ratio,omitempty"`
-	Grade            *AllowanceGradeEnum             `json:"grade,omitempty"`
-	Offset           *AllowanceOffsetEnum            `json:"offset,omitempty"`
-	Weight           *AllowanceWeightEnum            `json:"weight,omitempty"`
-	Confirmed        *AllowanceConfirmedEnum         `json:"confirmed,omitempty"`
-	Step             *int32                          `json:"step,omitempty"`
-	Rate             *float64                        `json:"rate,omitempty"`
-	Codes            *[]string                       `json:"codes,omitempty"`
-	Limits           *map[string]int32               `json:"limits,omitempty"`
-	History          *[]Allowance                    `json:"history,omitempty"`
-	Roles            *map[string]AllowanceRolesValue `json:"roles,omitempty"`
-	Tier             *AllowanceTier                  `json:"tier,omitempty"`
-	Parts            *[]AllowanceTier                `json:"parts,omitempty"`
-	Rows             *[][]AllowanceTier              `json:"rows,omitempty"`
-	ByGroup          *map[string][]AllowanceTier     `json:"byGroup,omitempty"`
-	Reference        *Reference                      `json:"reference,omitempty"`
-	ReferencesByName *map[string]Reference           `json:"referencesByName,omitempty"`
-	Badges           *Set[AllowanceBadge]            `json:"badges,omitempty"`
+	Label            *string                     `json:"label,omitempty"`
+	Count            *int32                      `json:"count,omitempty"`
+	Ratio            *float64                    `json:"ratio,omitempty"`
+	Grade            *AllowanceGradeEnum         `json:"grade,omitempty"`
+	Offset           *AllowanceOffsetEnum        `json:"offset,omitempty"`
+	Weight           *AllowanceWeightEnum        `json:"weight,omitempty"`
+	Confirmed        *AllowanceConfirmedEnum     `json:"confirmed,omitempty"`
+	Step             *int32                      `json:"step,omitempty"`
+	Codes            *[]string                   `json:"codes,omitempty"`
+	Limits           *map[string]int32           `json:"limits,omitempty"`
+	Tier             *AllowanceTier              `json:"tier,omitempty"`
+	Parts            *[]AllowanceTier            `json:"parts,omitempty"`
+	Rows             *[][]AllowanceTier          `json:"rows,omitempty"`
+	ByGroup          *map[string][]AllowanceTier `json:"byGroup,omitempty"`
+	Reference        *Reference                  `json:"reference,omitempty"`
+	ReferencesByName *map[string]Reference       `json:"referencesByName,omitempty"`
+	Badges           *Set[AllowanceBadge]        `json:"badges,omitempty"`
 }
 
 // Equal reports whether this Allowance is value-equal to other.
@@ -408,18 +405,6 @@ func (o Allowance) WithoutStep() Allowance {
 	return o
 }
 
-// WithRate returns a copy of the model with Rate replaced; the receiver is unchanged.
-func (o Allowance) WithRate(value float64) Allowance {
-	o.Rate = &value
-	return o
-}
-
-// WithoutRate returns a copy of the model with Rate left unset; the receiver is unchanged.
-func (o Allowance) WithoutRate() Allowance {
-	o.Rate = nil
-	return o
-}
-
 // WithCodes returns a copy of the model with Codes replaced; the receiver is unchanged.
 func (o Allowance) WithCodes(value []string) Allowance {
 	o.Codes = &value
@@ -441,30 +426,6 @@ func (o Allowance) WithLimits(value map[string]int32) Allowance {
 // WithoutLimits returns a copy of the model with Limits left unset; the receiver is unchanged.
 func (o Allowance) WithoutLimits() Allowance {
 	o.Limits = nil
-	return o
-}
-
-// WithHistory returns a copy of the model with History replaced; the receiver is unchanged.
-func (o Allowance) WithHistory(value []Allowance) Allowance {
-	o.History = &value
-	return o
-}
-
-// WithoutHistory returns a copy of the model with History left unset; the receiver is unchanged.
-func (o Allowance) WithoutHistory() Allowance {
-	o.History = nil
-	return o
-}
-
-// WithRoles returns a copy of the model with Roles replaced; the receiver is unchanged.
-func (o Allowance) WithRoles(value map[string]AllowanceRolesValue) Allowance {
-	o.Roles = &value
-	return o
-}
-
-// WithoutRoles returns a copy of the model with Roles left unset; the receiver is unchanged.
-func (o Allowance) WithoutRoles() Allowance {
-	o.Roles = nil
 	return o
 }
 
@@ -556,11 +517,9 @@ func (o Allowance) WithoutBadges() Allowance {
 func NewAllowance() *Allowance {
 	var defaultWeight AllowanceWeightEnum = AllowanceWeightEnumNumber1Dot0
 	var defaultConfirmed AllowanceConfirmedEnum = AllowanceConfirmedEnumTrue
-	var defaultHistory []Allowance = []Allowance{}
 	return &Allowance{
 		Weight:    &defaultWeight,
 		Confirmed: &defaultConfirmed,
-		History:   &defaultHistory,
 	}
 }
 
@@ -575,11 +534,6 @@ func (o Allowance) MarshalJSON() ([]byte, error) {
 	if o.Confirmed == nil {
 		var defaultConfirmed AllowanceConfirmedEnum = AllowanceConfirmedEnumTrue
 		o.Confirmed = &defaultConfirmed
-	}
-	/* A struct literal does not go through NewAllowance, so an unset field takes its schema default here (D225). */
-	if o.History == nil {
-		var defaultHistory []Allowance = []Allowance{}
-		o.History = &defaultHistory
 	}
 	type Alias Allowance
 	return marshalJSON((Alias)(o))
@@ -638,11 +592,6 @@ func (o *Allowance) UnmarshalJSON(data []byte) error {
 			return err
 		}
 	}
-	if value, ok := members["rate"]; ok {
-		if err := unmarshalValue(value, &out.Rate); err != nil {
-			return err
-		}
-	}
 	if value, ok := members["codes"]; ok {
 		if err := unmarshalValue(value, &out.Codes); err != nil {
 			return err
@@ -650,16 +599,6 @@ func (o *Allowance) UnmarshalJSON(data []byte) error {
 	}
 	if value, ok := members["limits"]; ok {
 		if err := unmarshalValue(value, &out.Limits); err != nil {
-			return err
-		}
-	}
-	if value, ok := members["history"]; ok {
-		if err := unmarshalValue(value, &out.History); err != nil {
-			return err
-		}
-	}
-	if value, ok := members["roles"]; ok {
-		if err := unmarshalValue(value, &out.Roles); err != nil {
 			return err
 		}
 	}
@@ -709,10 +648,6 @@ func (o *Allowance) UnmarshalJSON(data []byte) error {
 	if _, ok := members["confirmed"]; !ok {
 		var defaultConfirmed AllowanceConfirmedEnum = AllowanceConfirmedEnumTrue
 		out.Confirmed = &defaultConfirmed
-	}
-	if _, ok := members["history"]; !ok {
-		var defaultHistory []Allowance = []Allowance{}
-		out.History = &defaultHistory
 	}
 	*o = out
 	return nil

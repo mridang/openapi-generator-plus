@@ -17,9 +17,9 @@ declare(strict_types=1);
 namespace PetstoreClient\Models;
 
 /**
- * AllowanceRolesValue is an enumeration of allowed values.
+ * QuotaRolesValue is an enumeration of allowed values.
  */
-enum AllowanceRolesValue: string
+enum QuotaRolesValue: string
 {
     case ADMIN = 'admin';
     case GUEST = 'guest';

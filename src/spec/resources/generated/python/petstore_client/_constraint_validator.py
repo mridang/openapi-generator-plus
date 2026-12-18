@@ -23,6 +23,7 @@ from petstore_client.models.dossier_letter import DossierLetter
 from petstore_client.models.dossier_parcel import DossierParcel
 from petstore_client.models.dossier_signer import DossierSigner
 from petstore_client.models.edge_cases import EdgeCases
+from petstore_client.models.memo import Memo
 from petstore_client.models.order import Order
 from petstore_client.models.pet import Pet
 from petstore_client.models.pet_after_page import PetAfterPage
@@ -41,6 +42,7 @@ from petstore_client.models.pet_store_catalog_entry_revision_history_snapshot_au
 )
 from petstore_client.models.pet_with_owner import PetWithOwner
 from petstore_client.models.price_bounds import PriceBounds
+from petstore_client.models.quota import Quota
 from petstore_client.models.wire_name_shapes import WireNameShapes
 
 _PATTERNS: Dict[str, Optional[Pattern[str]]] = {}
@@ -141,11 +143,6 @@ def _check_allowance(value: Any, prefix: str) -> None:
         path = _join(prefix, "step")
         if _is_number(field_value) and not _is_multiple_of(field_value, 5):
             _refuse(path, "must be a multiple of 5")
-    field_value = getattr(value, "rate", None)
-    if field_value is not None:
-        path = _join(prefix, "rate")
-        if _is_number(field_value) and not _is_multiple_of(field_value, 0.01):
-            _refuse(path, "must be a multiple of 0.01")
     field_value = getattr(value, "codes", None)
     if field_value is not None:
         path = _join(prefix, "codes")
@@ -160,12 +157,6 @@ def _check_allowance(value: Any, prefix: str) -> None:
             _refuse(path, "must have at least 1 properties")
         if _size(field_value) > 2:
             _refuse(path, "must have at most 2 properties")
-    field_value = getattr(value, "history", None)
-    if field_value is not None:
-        path = _join(prefix, "history")
-        if isinstance(field_value, (list, tuple, set, frozenset)):
-            for index, item in enumerate(field_value):
-                _check_model(item, f"{path}[{index}]")
     field_value = getattr(value, "tier", None)
     if field_value is not None:
         path = _join(prefix, "tier")
@@ -244,6 +235,14 @@ def _check_edge_cases(value: Any, prefix: str) -> None:
         path = _join(prefix, "slug")
         if isinstance(field_value, str) and not _matches(field_value, "^\\d+/[a-z]+$"):
             _refuse(path, "must match the pattern ^\\d+/[a-z]+$")
+
+
+def _check_memo(value: Any, prefix: str) -> None:
+    """Check a value of the Memo model."""
+    field_value = getattr(value, "quota", None)
+    if field_value is not None:
+        path = _join(prefix, "quota")
+        _check_model(field_value, path)
 
 
 def _check_order(value: Any, prefix: str) -> None:
@@ -402,6 +401,21 @@ def _check_price_bounds(value: Any, prefix: str) -> None:
             _refuse(path, "must be greater than 0")
 
 
+def _check_quota(value: Any, prefix: str) -> None:
+    """Check a value of the Quota model."""
+    field_value = getattr(value, "rate", None)
+    if field_value is not None:
+        path = _join(prefix, "rate")
+        if _is_number(field_value) and not _is_multiple_of(field_value, 0.01):
+            _refuse(path, "must be a multiple of 0.01")
+    field_value = getattr(value, "history", None)
+    if field_value is not None:
+        path = _join(prefix, "history")
+        if isinstance(field_value, (list, tuple, set, frozenset)):
+            for index, item in enumerate(field_value):
+                _check_model(item, f"{path}[{index}]")
+
+
 def _check_wire_name_shapes(value: Any, prefix: str) -> None:
     """Check a value of the WireNameShapes model."""
     field_value = getattr(value, "code", None)
@@ -421,6 +435,7 @@ _CHECKS: Dict[type, Callable[[Any, str], None]] = {
     DossierParcel: _check_dossier_parcel,
     DossierSigner: _check_dossier_signer,
     EdgeCases: _check_edge_cases,
+    Memo: _check_memo,
     Order: _check_order,
     Pet: _check_pet,
     PetAfterPage: _check_pet_after_page,
@@ -435,5 +450,6 @@ _CHECKS: Dict[type, Callable[[Any, str], None]] = {
     PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: _check_pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields,
     PetWithOwner: _check_pet_with_owner,
     PriceBounds: _check_price_bounds,
+    Quota: _check_quota,
     WireNameShapes: _check_wire_name_shapes,
 }

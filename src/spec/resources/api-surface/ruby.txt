@@ -1360,16 +1360,13 @@ Petstore::Client::Models::Allowance#attribute codes?: Array<String>
 Petstore::Client::Models::Allowance#attribute confirmed?: Allowance::ConfirmedEnum
 Petstore::Client::Models::Allowance#attribute count?: Integer
 Petstore::Client::Models::Allowance#attribute grade?: Allowance::GradeEnum
-Petstore::Client::Models::Allowance#attribute history?: Array<Allowance>
 Petstore::Client::Models::Allowance#attribute label?: String
 Petstore::Client::Models::Allowance#attribute limits?: Hash<String, Integer>
 Petstore::Client::Models::Allowance#attribute offset?: Allowance::OffsetEnum
 Petstore::Client::Models::Allowance#attribute parts?: Array<AllowanceTier>
-Petstore::Client::Models::Allowance#attribute rate?: BigDecimal
 Petstore::Client::Models::Allowance#attribute ratio?: Float
 Petstore::Client::Models::Allowance#attribute reference?: Reference
 Petstore::Client::Models::Allowance#attribute references_by_name?: Hash<String, Reference>
-Petstore::Client::Models::Allowance#attribute roles?: Hash<String, AllowanceRolesValue>
 Petstore::Client::Models::Allowance#attribute rows?: Array<Array<AllowanceTier>>
 Petstore::Client::Models::Allowance#attribute step?: Integer
 Petstore::Client::Models::Allowance#attribute tier?: AllowanceTier
@@ -1413,11 +1410,6 @@ Petstore::Client::Models::AllowanceBadge::JSON_KEY_MAP = Hash
 Petstore::Client::Models::AllowanceBadge::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::AllowanceBadge::OPENAPI_TYPES = Hash
 Petstore::Client::Models::AllowanceBadge::REQUIRED_NULLABLE = Hash
-Petstore::Client::Models::AllowanceRolesValue.all_vars()
-Petstore::Client::Models::AllowanceRolesValue.validate!(value) [doc param value: Object; raise: ArgumentError; return: Object]
-Petstore::Client::Models::AllowanceRolesValue::ADMIN = "admin"
-Petstore::Client::Models::AllowanceRolesValue::GUEST = "guest"
-Petstore::Client::Models::AllowanceRolesValue::VALUES = ["admin", "guest"]
 Petstore::Client::Models::AllowanceTier#attribute extras?: Hash<String, String>
 Petstore::Client::Models::AllowanceTier#attribute level?: Integer
 Petstore::Client::Models::AllowanceTier#attribute meta?: Object
@@ -2263,6 +2255,7 @@ Petstore::Client::Models::MemberNotFound::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::MemberNotFound::OPENAPI_TYPES = Hash
 Petstore::Client::Models::MemberNotFound::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::Memo#attribute memo_id: String
+Petstore::Client::Models::Memo#attribute quota?: Quota
 Petstore::Client::Models::Memo#attribute roots?: PackageRoots
 Petstore::Client::Models::Memo#attribute text?: String
 Petstore::Client::Models::Memo#inspect() [doc return: String]
@@ -2855,6 +2848,22 @@ Petstore::Client::Models::ProjectNotFound::JSON_KEY_MAP = Hash
 Petstore::Client::Models::ProjectNotFound::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::ProjectNotFound::OPENAPI_TYPES = Hash
 Petstore::Client::Models::ProjectNotFound::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::Quota#attribute history?: Array<Quota>
+Petstore::Client::Models::Quota#attribute rate?: BigDecimal
+Petstore::Client::Models::Quota#attribute roles?: Hash<String, QuotaRolesValue>
+Petstore::Client::Models::Quota#inspect() [doc return: String]
+Petstore::Client::Models::Quota#to_s()
+Petstore::Client::Models::Quota#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: Quota]
+Petstore::Client::Models::Quota::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::Quota::JSON_KEY_MAP = Hash
+Petstore::Client::Models::Quota::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::Quota::OPENAPI_TYPES = Hash
+Petstore::Client::Models::Quota::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::QuotaRolesValue.all_vars()
+Petstore::Client::Models::QuotaRolesValue.validate!(value) [doc param value: Object; raise: ArgumentError; return: Object]
+Petstore::Client::Models::QuotaRolesValue::ADMIN = "admin"
+Petstore::Client::Models::QuotaRolesValue::GUEST = "guest"
+Petstore::Client::Models::QuotaRolesValue::VALUES = ["admin", "guest"]
 Petstore::Client::Models::Range#attribute max?: String
 Petstore::Client::Models::Range#attribute min?: String
 Petstore::Client::Models::Range#inspect() [doc return: String]
@@ -4065,7 +4074,6 @@ class Petstore::Client::Models::Allowance::GradeEnum
 class Petstore::Client::Models::Allowance::OffsetEnum
 class Petstore::Client::Models::Allowance::WeightEnum
 class Petstore::Client::Models::AllowanceBadge < Dry::Struct
-class Petstore::Client::Models::AllowanceRolesValue
 class Petstore::Client::Models::AllowanceTier < Dry::Struct
 class Petstore::Client::Models::ApiResponse < Dry::Struct
 class Petstore::Client::Models::AppendPetNoteRequest < Dry::Struct
@@ -4202,6 +4210,8 @@ class Petstore::Client::Models::PostNoteRequest < Dry::Struct
 class Petstore::Client::Models::PriceBounds < Dry::Struct
 class Petstore::Client::Models::Priority
 class Petstore::Client::Models::ProjectNotFound < Dry::Struct
+class Petstore::Client::Models::Quota < Dry::Struct
+class Petstore::Client::Models::QuotaRolesValue
 class Petstore::Client::Models::Range < Dry::Struct
 class Petstore::Client::Models::Rank
 class Petstore::Client::Models::Reading < Dry::Struct

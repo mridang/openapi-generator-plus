@@ -319,15 +319,6 @@ impl Validated for crate::models::Allowance {
             check(&self.step, &join(path, "step"), CHECKS)?;
         }
         {
-            const CHECKS: &[Check] = &[Check {
-                kind: Kind::MultipleOf,
-                limit: 0.01,
-                pattern: "",
-                rule: "must be a multiple of 0.01",
-            }];
-            check(&self.rate, &join(path, "rate"), CHECKS)?;
-        }
-        {
             const CHECKS: &[Check] = &[
                 Check {
                     kind: Kind::MinItems,
@@ -361,7 +352,6 @@ impl Validated for crate::models::Allowance {
             ];
             check(&self.limits, &join(path, "limits"), CHECKS)?;
         }
-        self.history.validate(&join(path, "history"))?;
         self.tier.validate(&join(path, "tier"))?;
         self.parts.validate(&join(path, "parts"))?;
         self.badges.validate(&join(path, "badges"))?;
@@ -457,6 +447,13 @@ impl Validated for crate::models::EdgeCases {
             }];
             check(&self.slug, &join(path, "slug"), CHECKS)?;
         }
+        Ok(())
+    }
+}
+
+impl Validated for crate::models::Memo {
+    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
+        self.quota.validate(&join(path, "quota"))?;
         Ok(())
     }
 }
@@ -648,6 +645,22 @@ impl Validated for crate::models::PriceBounds {
     }
 }
 
+impl Validated for crate::models::Quota {
+    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
+        {
+            const CHECKS: &[Check] = &[Check {
+                kind: Kind::MultipleOf,
+                limit: 0.01,
+                pattern: "",
+                rule: "must be a multiple of 0.01",
+            }];
+            check(&self.rate, &join(path, "rate"), CHECKS)?;
+        }
+        self.history.validate(&join(path, "history"))?;
+        Ok(())
+    }
+}
+
 impl Validated for crate::models::WireNameShapes {
     fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
         {
@@ -729,6 +742,15 @@ pub(crate) fn validate_request_body(body: &dyn Any) -> Result<(), ConfigurationE
         return models.validate("");
     }
     if let Some(model) = body.downcast_ref::<Option<crate::models::EdgeCases>>() {
+        return model.validate("");
+    }
+    if let Some(model) = body.downcast_ref::<crate::models::Memo>() {
+        return model.validate("");
+    }
+    if let Some(models) = body.downcast_ref::<Vec<crate::models::Memo>>() {
+        return models.validate("");
+    }
+    if let Some(model) = body.downcast_ref::<Option<crate::models::Memo>>() {
         return model.validate("");
     }
     if let Some(model) = body.downcast_ref::<crate::models::Order>() {
@@ -861,6 +883,15 @@ pub(crate) fn validate_request_body(body: &dyn Any) -> Result<(), ConfigurationE
         return models.validate("");
     }
     if let Some(model) = body.downcast_ref::<Option<crate::models::PriceBounds>>() {
+        return model.validate("");
+    }
+    if let Some(model) = body.downcast_ref::<crate::models::Quota>() {
+        return model.validate("");
+    }
+    if let Some(models) = body.downcast_ref::<Vec<crate::models::Quota>>() {
+        return models.validate("");
+    }
+    if let Some(model) = body.downcast_ref::<Option<crate::models::Quota>>() {
         return model.validate("");
     }
     if let Some(model) = body.downcast_ref::<crate::models::WireNameShapes>() {

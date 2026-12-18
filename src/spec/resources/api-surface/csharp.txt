@@ -1850,16 +1850,13 @@ PetstoreClient.Models.Allowance: public PetstoreClient.Models.Allowance.OffsetEn
 PetstoreClient.Models.Allowance: public PetstoreClient.Models.Allowance.WeightEnum? Weight { get; init; }
 PetstoreClient.Models.Allowance: public PetstoreClient.Models.AllowanceTier? Tier { get; init; }
 PetstoreClient.Models.Allowance: public PetstoreClient.Models.Reference? Reference { get; init; }
-PetstoreClient.Models.Allowance: public System.Collections.Generic.Dictionary<string, PetstoreClient.Models.AllowanceRolesValue>? Roles { get; init; }
 PetstoreClient.Models.Allowance: public System.Collections.Generic.Dictionary<string, PetstoreClient.Models.Reference>? ReferencesByName { get; init; }
 PetstoreClient.Models.Allowance: public System.Collections.Generic.Dictionary<string, System.Collections.Generic.List<PetstoreClient.Models.AllowanceTier>>? ByGroup { get; init; }
 PetstoreClient.Models.Allowance: public System.Collections.Generic.Dictionary<string, int>? Limits { get; init; }
 PetstoreClient.Models.Allowance: public System.Collections.Generic.HashSet<PetstoreClient.Models.AllowanceBadge>? Badges { get; init; }
-PetstoreClient.Models.Allowance: public System.Collections.Generic.List<PetstoreClient.Models.Allowance>? History { get; init; }
 PetstoreClient.Models.Allowance: public System.Collections.Generic.List<PetstoreClient.Models.AllowanceTier>? Parts { get; init; }
 PetstoreClient.Models.Allowance: public System.Collections.Generic.List<System.Collections.Generic.List<PetstoreClient.Models.AllowanceTier>>? Rows { get; init; }
 PetstoreClient.Models.Allowance: public System.Collections.Generic.List<string>? Codes { get; init; }
-PetstoreClient.Models.Allowance: public decimal? Rate { get; init; }
 PetstoreClient.Models.Allowance: public double? Ratio { get; init; }
 PetstoreClient.Models.Allowance: public int? Count { get; init; }
 PetstoreClient.Models.Allowance: public int? Step { get; init; }
@@ -1881,8 +1878,6 @@ PetstoreClient.Models.AllowanceBadge: public static bool op_Equality(PetstoreCli
 PetstoreClient.Models.AllowanceBadge: public static bool op_Inequality(PetstoreClient.Models.AllowanceBadge? left, PetstoreClient.Models.AllowanceBadge? right)
 PetstoreClient.Models.AllowanceBadge: public string? Code { get; init; }
 PetstoreClient.Models.AllowanceBadge: public virtual bool Equals(PetstoreClient.Models.AllowanceBadge? other)
-PetstoreClient.Models.AllowanceRolesValue: Admin = 0
-PetstoreClient.Models.AllowanceRolesValue: Guest = 1
 PetstoreClient.Models.AllowanceTier: protected .ctor(PetstoreClient.Models.AllowanceTier original)
 PetstoreClient.Models.AllowanceTier: protected virtual System.Type EqualityContract { get; }
 PetstoreClient.Models.AllowanceTier: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
@@ -2817,6 +2812,7 @@ PetstoreClient.Models.Memo: protected virtual bool PrintMembers(System.Text.Stri
 PetstoreClient.Models.Memo: public .ctor()
 PetstoreClient.Models.Memo: public .ctor(string memoId)
 PetstoreClient.Models.Memo: public PetstoreClient.Models.PackageRoots? Roots { get; init; }
+PetstoreClient.Models.Memo: public PetstoreClient.Models.Quota? Quota { get; init; }
 PetstoreClient.Models.Memo: public override bool Equals(object? obj)
 PetstoreClient.Models.Memo: public override int GetHashCode()
 PetstoreClient.Models.Memo: public override string ToString()
@@ -3501,6 +3497,21 @@ PetstoreClient.Models.ProjectNotFound: public static bool op_Equality(PetstoreCl
 PetstoreClient.Models.ProjectNotFound: public static bool op_Inequality(PetstoreClient.Models.ProjectNotFound? left, PetstoreClient.Models.ProjectNotFound? right)
 PetstoreClient.Models.ProjectNotFound: public string? Message { get; init; }
 PetstoreClient.Models.ProjectNotFound: public virtual bool Equals(PetstoreClient.Models.ProjectNotFound? other)
+PetstoreClient.Models.Quota: protected .ctor(PetstoreClient.Models.Quota original)
+PetstoreClient.Models.Quota: protected virtual System.Type EqualityContract { get; }
+PetstoreClient.Models.Quota: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
+PetstoreClient.Models.Quota: public .ctor()
+PetstoreClient.Models.Quota: public System.Collections.Generic.Dictionary<string, PetstoreClient.Models.QuotaRolesValue>? Roles { get; init; }
+PetstoreClient.Models.Quota: public System.Collections.Generic.List<PetstoreClient.Models.Quota>? History { get; init; }
+PetstoreClient.Models.Quota: public decimal? Rate { get; init; }
+PetstoreClient.Models.Quota: public override bool Equals(object? obj)
+PetstoreClient.Models.Quota: public override int GetHashCode()
+PetstoreClient.Models.Quota: public override string ToString()
+PetstoreClient.Models.Quota: public static bool op_Equality(PetstoreClient.Models.Quota? left, PetstoreClient.Models.Quota? right)
+PetstoreClient.Models.Quota: public static bool op_Inequality(PetstoreClient.Models.Quota? left, PetstoreClient.Models.Quota? right)
+PetstoreClient.Models.Quota: public virtual bool Equals(PetstoreClient.Models.Quota? other)
+PetstoreClient.Models.QuotaRolesValue: Admin = 0
+PetstoreClient.Models.QuotaRolesValue: Guest = 1
 PetstoreClient.Models.Range: protected .ctor(PetstoreClient.Models.Range original)
 PetstoreClient.Models.Range: protected virtual System.Type EqualityContract { get; }
 PetstoreClient.Models.Range: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
@@ -4752,7 +4763,6 @@ public enum PetstoreClient.Models.Allowance.ConfirmedEnum : int
 public enum PetstoreClient.Models.Allowance.GradeEnum : int
 public enum PetstoreClient.Models.Allowance.OffsetEnum : int
 public enum PetstoreClient.Models.Allowance.WeightEnum : int
-public enum PetstoreClient.Models.AllowanceRolesValue : int
 public enum PetstoreClient.Models.Availability : int
 public enum PetstoreClient.Models.Bucket : int
 public enum PetstoreClient.Models.Color : int
@@ -4781,6 +4791,7 @@ public enum PetstoreClient.Models.PetFoodType : int
 public enum PetstoreClient.Models.PetWithOwner.StatusEnum : int
 public enum PetstoreClient.Models.Phase2 : int
 public enum PetstoreClient.Models.Priority : int
+public enum PetstoreClient.Models.QuotaRolesValue : int
 public enum PetstoreClient.Models.Rank : int
 public enum PetstoreClient.Models.Separator : int
 public enum PetstoreClient.Models.Stage : int
@@ -4930,6 +4941,7 @@ public record PetstoreClient.Models.PortExposure : System.IEquatable<PetstoreCli
 public record PetstoreClient.Models.PostNoteRequest : System.IEquatable<PetstoreClient.Models.PostNoteRequest>, System.Text.Json.Serialization.IJsonOnDeserialized
 public record PetstoreClient.Models.PriceBounds : System.IEquatable<PetstoreClient.Models.PriceBounds>
 public record PetstoreClient.Models.ProjectNotFound : System.IEquatable<PetstoreClient.Models.ProjectNotFound>
+public record PetstoreClient.Models.Quota : System.IEquatable<PetstoreClient.Models.Quota>
 public record PetstoreClient.Models.Range : System.IEquatable<PetstoreClient.Models.Range>
 public record PetstoreClient.Models.Reading : System.IEquatable<PetstoreClient.Models.Reading>, System.Text.Json.Serialization.IJsonOnDeserialized
 public record PetstoreClient.Models.ReadingInlineLevel : System.IEquatable<PetstoreClient.Models.ReadingInlineLevel>

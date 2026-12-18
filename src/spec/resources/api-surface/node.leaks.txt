@@ -42,3 +42,4 @@ FormatDefaults.readonly interval?: Temporal.Duration | undefined [uses temporal-
 FormatDefaults.readonly total?: Decimal | undefined [uses decimal.js:Decimal] | format: decimal maps to decimal.js's Decimal, which the barrel re-exports so callers need no direct dependency
 NullableBalance.readonly balance: Decimal | null [uses decimal.js:Decimal] | format: decimal maps to decimal.js's Decimal, which the barrel re-exports so callers need no direct dependency
 DossierRecord.readonly value?: Decimal | undefined [uses decimal.js:Decimal] | format: decimal maps to decimal.js's Decimal, which the barrel re-exports so callers need no direct dependency
+Quota.readonly rate?: Decimal | undefined [uses decimal.js:Decimal] | format: decimal maps to decimal.js's Decimal, which the barrel re-exports so callers need no direct dependency

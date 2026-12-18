@@ -26,9 +26,6 @@ from petstore_client.models.alias_containers import AliasContainers as AliasCont
 from petstore_client.models.alias_of_union import AliasOfUnion as AliasOfUnion
 from petstore_client.models.allowance import Allowance as Allowance
 from petstore_client.models.allowance_badge import AllowanceBadge as AllowanceBadge
-from petstore_client.models.allowance_roles_value import (
-    AllowanceRolesValue as AllowanceRolesValue,
-)
 from petstore_client.models.allowance_tier import AllowanceTier as AllowanceTier
 from petstore_client.models.api_response import ApiResponse as ApiResponse
 from petstore_client.models.append_pet_note_request import (
@@ -210,6 +207,8 @@ from petstore_client.models.probe_health_probe_parameter import (
     ProbeHealthProbeParameter as ProbeHealthProbeParameter,
 )
 from petstore_client.models.project_not_found import ProjectNotFound as ProjectNotFound
+from petstore_client.models.quota import Quota as Quota
+from petstore_client.models.quota_roles_value import QuotaRolesValue as QuotaRolesValue
 from petstore_client.models.range import Range as Range
 from petstore_client.models.rank import Rank as Rank
 from petstore_client.models.reading import Reading as Reading

@@ -165,16 +165,13 @@ Allowance.readonly codes?: string[] | undefined
 Allowance.readonly confirmed?: true | undefined
 Allowance.readonly count?: number | undefined
 Allowance.readonly grade?: AllowanceGradeEnum | undefined
-Allowance.readonly history?: Allowance[] | undefined
 Allowance.readonly label?: string | undefined
 Allowance.readonly limits?: { [key: string]: number; } | undefined
 Allowance.readonly offset?: AllowanceOffsetEnum | undefined
 Allowance.readonly parts?: AllowanceTier[] | undefined
-Allowance.readonly rate?: Decimal | undefined [uses decimal.js:Decimal]
 Allowance.readonly ratio?: number | undefined
 Allowance.readonly reference?: Reference | undefined
 Allowance.readonly referencesByName?: { [key: string]: Reference; } | undefined
-Allowance.readonly roles?: { [key: string]: AllowanceRolesValue; } | undefined
 Allowance.readonly rows?: AllowanceTier[][] | undefined
 Allowance.readonly step?: number | undefined
 Allowance.readonly tier?: AllowanceTier | undefined
@@ -1326,6 +1323,7 @@ Memo.constructor(data?: Partial<Memo>)
 Memo.equals(other: unknown): boolean
 Memo.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
 Memo.readonly memoId: string
+Memo.readonly quota?: Quota | undefined
 Memo.readonly roots?: PackageRoots | undefined
 Memo.readonly text?: string | undefined
 Memo.static readonly __decimalFields: ReadonlySet<string>
@@ -2392,6 +2390,19 @@ ProjectNotFound.static readonly __uuidFields: ReadonlySet<string>
 ProjectNotFound.with(patch: Partial<ProjectNotFound>): ProjectNotFound
 ProjectNotFoundException.constructor(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: ProjectNotFound | null, options?: ApiErrorOptions)
 ProjectNotFoundException.static fromErrorResponse(statusCode: number, responseHeaders: ResponseHeaders | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; readonly clock?: Clock; }): ApiException
+Quota.__validate(): void
+Quota.constructor(data?: Partial<Quota>)
+Quota.equals(other: unknown): boolean
+Quota.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+Quota.readonly history?: Quota[] | undefined
+Quota.readonly rate?: Decimal | undefined [uses decimal.js:Decimal]
+Quota.readonly roles?: { [key: string]: QuotaRolesValue; } | undefined
+Quota.static readonly __decimalFields: ReadonlySet<string>
+Quota.static readonly __propertyNames: ReadonlySet<string>
+Quota.static readonly __requiredNullableFields: ReadonlySet<string>
+Quota.static readonly __stringDecimalFields: ReadonlySet<string>
+Quota.static readonly __uuidFields: ReadonlySet<string>
+Quota.with(patch: Partial<Quota>): Quota
 Range.__validate(): void
 Range.constructor(data?: Partial<Range>)
 Range.equals(other: unknown): boolean
@@ -3806,6 +3817,7 @@ class PriceBounds
 class ProblemsApi extends BaseApi implements ProblemsApiInterface
 class ProjectNotFound
 class ProjectNotFoundException extends NotFoundException<ProjectNotFound>
+class Quota
 class Range
 class Reading
 class ReadingInlineLevel
@@ -3912,7 +3924,6 @@ const AliasOfUnionVariants: readonly string[]
 const AllowanceConfirmedEnum: { readonly True: true; }
 const AllowanceGradeEnum: { readonly Number1: 1; readonly Number2: 2; readonly Number3: 3; }
 const AllowanceOffsetEnum: { readonly NumberMinus1: -1; readonly Number0: 0; readonly Number1: 1; }
-const AllowanceRolesValue: { readonly Admin: "admin"; readonly Guest: "guest"; }
 const AllowanceWeightEnum: { readonly Number0Dot5: 0.5; readonly Number1Dot0: 1; readonly Number2Dot5: 2.5; }
 const AuditShelvesResponse: new () => AuditShelvesResponse
 const AuditShelvesResponseVariants: readonly string[]
@@ -3960,6 +3971,7 @@ const Phase2: { readonly Warmup: "warmup"; readonly Steady: "steady"; }
 const Priority: { readonly Number1: 1; readonly Number2: 2; readonly Number3: 3; }
 const ProbeHealthProbeParameter: new () => ProbeHealthProbeParameter
 const ProbeHealthProbeParameterVariants: readonly string[]
+const QuotaRolesValue: { readonly Admin: "admin"; readonly Guest: "guest"; }
 const Rank: { readonly LOW: 1; readonly MEDIUM: 2; readonly HIGH: 3; }
 const Reference: new () => Reference
 const ReferenceVariants: readonly string[]
@@ -4079,7 +4091,6 @@ type AliasOfUnion = string | Note
 type AllowanceConfirmedEnum = (typeof AllowanceConfirmedEnum)[keyof typeof AllowanceConfirmedEnum]
 type AllowanceGradeEnum = (typeof AllowanceGradeEnum)[keyof typeof AllowanceGradeEnum]
 type AllowanceOffsetEnum = (typeof AllowanceOffsetEnum)[keyof typeof AllowanceOffsetEnum]
-type AllowanceRolesValue = (typeof AllowanceRolesValue)[keyof typeof AllowanceRolesValue]
 type AllowanceWeightEnum = (typeof AllowanceWeightEnum)[keyof typeof AllowanceWeightEnum]
 type AuditShelvesResponse = Array<ShelfSlot> | { [key: string]: unknown }
 type Availability = (typeof Availability)[keyof typeof Availability]
@@ -4140,6 +4151,7 @@ type PetWithOwnerStatusEnum = (typeof PetWithOwnerStatusEnum)[keyof typeof PetWi
 type Phase2 = (typeof Phase2)[keyof typeof Phase2]
 type Priority = (typeof Priority)[keyof typeof Priority]
 type ProbeHealthProbeParameter = string | number
+type QuotaRolesValue = (typeof QuotaRolesValue)[keyof typeof QuotaRolesValue]
 type Rank = (typeof Rank)[keyof typeof Rank]
 type ReadingInlineLevelType = string | number
 type ReadingLevelType = string | number

@@ -272,20 +272,11 @@ public record Allowance
     [JsonPropertyName("step")]
     public int? Step { get; init; }
 
-    [JsonPropertyName("rate")]
-    public decimal? Rate { get; init; }
-
     [JsonPropertyName("codes")]
     public List<string>? Codes { get; init; }
 
     [JsonPropertyName("limits")]
     public Dictionary<string, int>? Limits { get; init; }
-
-    [JsonPropertyName("history")]
-    public List<Allowance>? History { get; init; } = [];
-
-    [JsonPropertyName("roles")]
-    public Dictionary<string, AllowanceRolesValue>? Roles { get; init; }
 
     [JsonPropertyName("tier")]
     public AllowanceTier? Tier { get; init; }
@@ -325,7 +316,6 @@ public record Allowance
                         other.Confirmed
                     )
                     && EqualityComparer<int?>.Default.Equals(this.Step, other.Step)
-                    && EqualityComparer<decimal?>.Default.Equals(this.Rate, other.Rate)
                     && global::PetstoreClient.ObjectSerializer.StructuralEquals(
                         this.Codes,
                         other.Codes
@@ -333,14 +323,6 @@ public record Allowance
                     && global::PetstoreClient.ObjectSerializer.StructuralEquals(
                         this.Limits,
                         other.Limits
-                    )
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                        this.History,
-                        other.History
-                    )
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                        this.Roles,
-                        other.Roles
                     )
                     && EqualityComparer<AllowanceTier?>.Default.Equals(this.Tier, other.Tier)
                     && global::PetstoreClient.ObjectSerializer.StructuralEquals(
@@ -378,11 +360,8 @@ public record Allowance
         hash.Add(this.Weight);
         hash.Add(this.Confirmed);
         hash.Add(this.Step);
-        hash.Add(this.Rate);
         hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Codes));
         hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Limits));
-        hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.History));
-        hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Roles));
         hash.Add(this.Tier);
         hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Parts));
         hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Rows));
@@ -409,13 +388,9 @@ public record Allowance
         sb.Append(", Confirmed=")
             .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Confirmed));
         sb.Append(", Step=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Step));
-        sb.Append(", Rate=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Rate));
         sb.Append(", Codes=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Codes));
         sb.Append(", Limits=")
             .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Limits));
-        sb.Append(", History=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.History));
-        sb.Append(", Roles=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Roles));
         sb.Append(", Tier=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Tier));
         sb.Append(", Parts=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Parts));
         sb.Append(", Rows=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Rows));

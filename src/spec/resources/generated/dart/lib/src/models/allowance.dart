@@ -12,7 +12,6 @@ import 'package:collection/collection.dart';
 import '../object_serializer.dart';
 
 import 'allowance_badge.dart';
-import 'allowance_roles_value.dart';
 import 'allowance_tier.dart';
 import 'reference.dart';
 
@@ -144,15 +143,9 @@ class Allowance {
 
   final int? step;
 
-  final double? rate;
-
   final List<String>? codes;
 
   final Map<String, int>? limits;
-
-  final List<Allowance>? history;
-
-  final Map<String, AllowanceRolesValue>? roles;
 
   final AllowanceTier? tier;
 
@@ -177,11 +170,8 @@ class Allowance {
     this.weight = AllowanceWeightEnum.number1_dot_0,
     this.confirmed = AllowanceConfirmedEnum.true_,
     this.step,
-    this.rate,
     this.codes,
     this.limits,
-    this.history = const <Allowance>[],
-    this.roles,
     this.tier,
     this.parts,
     this.rows,
@@ -219,7 +209,6 @@ class Allowance {
                   : null)
             : AllowanceConfirmedEnum.true_,
         step: readInt32OrNull(json['step']),
-        rate: readDoubleOrNull(json['rate']),
         codes: json['codes'] != null
             ? deserializeArray(
                 json['codes'] as List,
@@ -230,23 +219,6 @@ class Allowance {
             ? deserializeMap(
                 json['limits'] as Map<String, dynamic>,
                 (Object? e) => readInt32(e),
-              )
-            : null,
-        /* A schema `default` fills in only when the key is OMITTED; an explicit
-         `null` is a provided value and is kept. */
-        history: json.containsKey('history')
-            ? (json['history'] != null
-                  ? deserializeArray(
-                      json['history'] as List,
-                      (Object? e) =>
-                          Allowance.fromJson(e as Map<String, dynamic>),
-                    )
-                  : null)
-            : const <Allowance>[],
-        roles: json['roles'] != null
-            ? deserializeMap(
-                json['roles'] as Map<String, dynamic>,
-                (Object? e) => AllowanceRolesValue.fromJson(e as String),
               )
             : null,
         tier: json['tier'] != null
@@ -328,23 +300,11 @@ class Allowance {
     if (step != null) {
       json['step'] = step;
     }
-    if (rate != null) {
-      json['rate'] = rate;
-    }
     if (codes != null) {
       json['codes'] = wireListOrNull(codes, codes);
     }
     if (limits != null) {
       json['limits'] = limits;
-    }
-    if (history != null) {
-      json['history'] = wireListOrNull(
-        history,
-        history?.map((e) => e.toJson()),
-      );
-    }
-    if (roles != null) {
-      json['roles'] = roles;
     }
     if (tier != null) {
       json['tier'] = tier!.toJson();
@@ -384,11 +344,8 @@ class Allowance {
     Object? weight = copyUnset,
     Object? confirmed = copyUnset,
     Object? step = copyUnset,
-    Object? rate = copyUnset,
     Object? codes = copyUnset,
     Object? limits = copyUnset,
-    Object? history = copyUnset,
-    Object? roles = copyUnset,
     Object? tier = copyUnset,
     Object? parts = copyUnset,
     Object? rows = copyUnset,
@@ -406,11 +363,8 @@ class Allowance {
       weight: copyField<AllowanceWeightEnum>(weight, this.weight),
       confirmed: copyField<AllowanceConfirmedEnum>(confirmed, this.confirmed),
       step: copyField<int>(step, this.step),
-      rate: copyField<double>(rate, this.rate),
       codes: copyField<List<String>>(codes, this.codes),
       limits: copyField<Map<String, int>>(limits, this.limits),
-      history: copyField<List<Allowance>>(history, this.history),
-      roles: copyField<Map<String, AllowanceRolesValue>>(roles, this.roles),
       tier: copyField<AllowanceTier>(tier, this.tier),
       parts: copyField<List<AllowanceTier>>(parts, this.parts),
       rows: copyField<List<List<AllowanceTier>>>(rows, this.rows),
@@ -443,11 +397,8 @@ class Allowance {
         weight == other.weight &&
         confirmed == other.confirmed &&
         step == other.step &&
-        rate == other.rate &&
         const DeepCollectionEquality().equals(codes, other.codes) &&
         const DeepCollectionEquality().equals(limits, other.limits) &&
-        const DeepCollectionEquality().equals(history, other.history) &&
-        const DeepCollectionEquality().equals(roles, other.roles) &&
         tier == other.tier &&
         const DeepCollectionEquality().equals(parts, other.parts) &&
         const DeepCollectionEquality().equals(rows, other.rows) &&
@@ -475,11 +426,8 @@ class Allowance {
     weight,
     confirmed,
     step,
-    rate,
     const DeepCollectionEquality().hash(codes),
     const DeepCollectionEquality().hash(limits),
-    const DeepCollectionEquality().hash(history),
-    const DeepCollectionEquality().hash(roles),
     tier,
     const DeepCollectionEquality().hash(parts),
     const DeepCollectionEquality().hash(rows),
@@ -495,5 +443,5 @@ class Allowance {
   /// unchanged.
   @override
   String toString() =>
-      'Allowance(label: $label, count: $count, ratio: $ratio, grade: $grade, offset: $offset, weight: $weight, confirmed: $confirmed, step: $step, rate: $rate, codes: $codes, limits: $limits, history: $history, roles: $roles, tier: $tier, parts: $parts, rows: $rows, byGroup: $byGroup, reference: $reference, referencesByName: $referencesByName, badges: $badges)';
+      'Allowance(label: $label, count: $count, ratio: $ratio, grade: $grade, offset: $offset, weight: $weight, confirmed: $confirmed, step: $step, codes: $codes, limits: $limits, tier: $tier, parts: $parts, rows: $rows, byGroup: $byGroup, reference: $reference, referencesByName: $referencesByName, badges: $badges)';
 }

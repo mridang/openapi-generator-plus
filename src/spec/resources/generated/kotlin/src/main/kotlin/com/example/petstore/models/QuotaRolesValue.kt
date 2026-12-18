@@ -18,7 +18,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
 
 @Serializable
-enum class AllowanceRolesValue(
+enum class QuotaRolesValue(
     val value: String,
 ) {
     @SerialName("admin")
@@ -32,8 +32,8 @@ enum class AllowanceRolesValue(
     override fun toString(): String = value.toString()
 
     companion object {
-        fun fromValue(value: String): AllowanceRolesValue =
+        fun fromValue(value: String): QuotaRolesValue =
             entries.firstOrNull { it.value == value }
-                ?: throw IllegalArgumentException("Unexpected value '$value' for enum AllowanceRolesValue")
+                ?: throw IllegalArgumentException("Unexpected value '$value' for enum QuotaRolesValue")
     }
 }

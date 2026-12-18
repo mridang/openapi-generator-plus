@@ -16,27 +16,27 @@ import (
 	"fmt"
 )
 
-// AllowanceRolesValue is an enumeration of allowed values.
-type AllowanceRolesValue string
+// QuotaRolesValue is an enumeration of allowed values.
+type QuotaRolesValue string
 
 const (
-	/* AllowanceRolesValueAdmin represents the value "admin". */
-	AllowanceRolesValueAdmin AllowanceRolesValue = "admin"
-	/* AllowanceRolesValueGuest represents the value "guest". */
-	AllowanceRolesValueGuest AllowanceRolesValue = "guest"
+	/* QuotaRolesValueAdmin represents the value "admin". */
+	QuotaRolesValueAdmin QuotaRolesValue = "admin"
+	/* QuotaRolesValueGuest represents the value "guest". */
+	QuotaRolesValueGuest QuotaRolesValue = "guest"
 )
 
-// AllAllowanceRolesValueValues returns all allowed values of AllowanceRolesValue.
-func AllAllowanceRolesValueValues() []AllowanceRolesValue {
-	return []AllowanceRolesValue{
-		AllowanceRolesValueAdmin,
-		AllowanceRolesValueGuest,
+// AllQuotaRolesValueValues returns all allowed values of QuotaRolesValue.
+func AllQuotaRolesValueValues() []QuotaRolesValue {
+	return []QuotaRolesValue{
+		QuotaRolesValueAdmin,
+		QuotaRolesValueGuest,
 	}
 }
 
-// IsValid reports whether the value is one of the allowed values of AllowanceRolesValue.
-func (v AllowanceRolesValue) IsValid() bool {
-	for _, allowed := range AllAllowanceRolesValueValues() {
+// IsValid reports whether the value is one of the allowed values of QuotaRolesValue.
+func (v QuotaRolesValue) IsValid() bool {
+	for _, allowed := range AllQuotaRolesValueValues() {
 		if allowed == v {
 			return true
 		}
@@ -46,39 +46,39 @@ func (v AllowanceRolesValue) IsValid() bool {
 
 // String returns the declared wire value of the enum.
 //
-// A parameter passed as *AllowanceRolesValue (the shape optional query/header params
+// A parameter passed as *QuotaRolesValue (the shape optional query/header params
 // take) must reach the wire as its declared value, not the fmt-default "%v" of
 // the pointer. Implementing fmt.Stringer lets the shared stringify helper render
 // the value for both the value and pointer forms.
-func (v AllowanceRolesValue) String() string {
+func (v QuotaRolesValue) String() string {
 	return fmt.Sprintf("%v", string(v))
 }
 
 // UnmarshalJSON enforces that the deserialized value is one of the
 // declared enum members and returns an error otherwise. The default
 // json.Unmarshal would silently accept any value, masking spec drift.
-func (v *AllowanceRolesValue) UnmarshalJSON(data []byte) error {
+func (v *QuotaRolesValue) UnmarshalJSON(data []byte) error {
 	var raw string
 	if err := json.Unmarshal(data, &raw); err != nil {
 		return err
 	}
-	candidate := AllowanceRolesValue(raw)
-	for _, allowed := range AllAllowanceRolesValueValues() {
+	candidate := QuotaRolesValue(raw)
+	for _, allowed := range AllQuotaRolesValueValues() {
 		if allowed == candidate {
 			*v = candidate
 			return nil
 		}
 	}
-	return fmt.Errorf("unexpected value %v for enum AllowanceRolesValue", raw)
+	return fmt.Errorf("unexpected value %v for enum QuotaRolesValue", raw)
 }
 
 // MarshalJSON enforces the same membership on the way out, so a value outside
 // the declared members is rejected instead of being sent.
-func (v AllowanceRolesValue) MarshalJSON() ([]byte, error) {
-	for _, allowed := range AllAllowanceRolesValueValues() {
+func (v QuotaRolesValue) MarshalJSON() ([]byte, error) {
+	for _, allowed := range AllQuotaRolesValueValues() {
 		if allowed == v {
 			return marshalJSON(string(v))
 		}
 	}
-	return nil, fmt.Errorf("unexpected value %v for enum AllowanceRolesValue", string(v))
+	return nil, fmt.Errorf("unexpected value %v for enum QuotaRolesValue", string(v))
 }

@@ -3068,16 +3068,13 @@ com.example.petstore.models.Allowance$Builder: public com.example.petstore.model
 com.example.petstore.models.Allowance$Builder: public com.example.petstore.models.Allowance$Builder confirmed(com.example.petstore.models.Allowance$ConfirmedEnum)
 com.example.petstore.models.Allowance$Builder: public com.example.petstore.models.Allowance$Builder count(java.lang.Integer)
 com.example.petstore.models.Allowance$Builder: public com.example.petstore.models.Allowance$Builder grade(com.example.petstore.models.Allowance$GradeEnum)
-com.example.petstore.models.Allowance$Builder: public com.example.petstore.models.Allowance$Builder history(java.util.List<com.example.petstore.models.Allowance>)
 com.example.petstore.models.Allowance$Builder: public com.example.petstore.models.Allowance$Builder label(java.lang.String)
 com.example.petstore.models.Allowance$Builder: public com.example.petstore.models.Allowance$Builder limits(java.util.Map<java.lang.String, java.lang.Integer>)
 com.example.petstore.models.Allowance$Builder: public com.example.petstore.models.Allowance$Builder offset(com.example.petstore.models.Allowance$OffsetEnum)
 com.example.petstore.models.Allowance$Builder: public com.example.petstore.models.Allowance$Builder parts(java.util.List<com.example.petstore.models.AllowanceTier>)
-com.example.petstore.models.Allowance$Builder: public com.example.petstore.models.Allowance$Builder rate(java.math.BigDecimal)
 com.example.petstore.models.Allowance$Builder: public com.example.petstore.models.Allowance$Builder ratio(java.lang.Double)
 com.example.petstore.models.Allowance$Builder: public com.example.petstore.models.Allowance$Builder reference(com.example.petstore.models.Reference)
 com.example.petstore.models.Allowance$Builder: public com.example.petstore.models.Allowance$Builder referencesByName(java.util.Map<java.lang.String, com.example.petstore.models.Reference>)
-com.example.petstore.models.Allowance$Builder: public com.example.petstore.models.Allowance$Builder roles(java.util.Map<java.lang.String, com.example.petstore.models.AllowanceRolesValue>)
 com.example.petstore.models.Allowance$Builder: public com.example.petstore.models.Allowance$Builder rows(java.util.List<java.util.List<com.example.petstore.models.AllowanceTier>>)
 com.example.petstore.models.Allowance$Builder: public com.example.petstore.models.Allowance$Builder step(java.lang.Integer)
 com.example.petstore.models.Allowance$Builder: public com.example.petstore.models.Allowance$Builder tier(com.example.petstore.models.AllowanceTier)
@@ -3125,12 +3122,9 @@ com.example.petstore.models.Allowance: public final java.lang.Double ratio
 com.example.petstore.models.Allowance: public final java.lang.Integer count
 com.example.petstore.models.Allowance: public final java.lang.Integer step
 com.example.petstore.models.Allowance: public final java.lang.String label
-com.example.petstore.models.Allowance: public final java.math.BigDecimal rate
-com.example.petstore.models.Allowance: public final java.util.List<com.example.petstore.models.Allowance> history
 com.example.petstore.models.Allowance: public final java.util.List<com.example.petstore.models.AllowanceTier> parts
 com.example.petstore.models.Allowance: public final java.util.List<java.lang.String> codes
 com.example.petstore.models.Allowance: public final java.util.List<java.util.List<com.example.petstore.models.AllowanceTier>> rows
-com.example.petstore.models.Allowance: public final java.util.Map<java.lang.String, com.example.petstore.models.AllowanceRolesValue> roles
 com.example.petstore.models.Allowance: public final java.util.Map<java.lang.String, com.example.petstore.models.Reference> referencesByName
 com.example.petstore.models.Allowance: public final java.util.Map<java.lang.String, java.lang.Integer> limits
 com.example.petstore.models.Allowance: public final java.util.Map<java.lang.String, java.util.List<com.example.petstore.models.AllowanceTier>> byGroup
@@ -3147,13 +3141,6 @@ com.example.petstore.models.AllowanceBadge: public final java.lang.String code
 com.example.petstore.models.AllowanceBadge: public int hashCode()
 com.example.petstore.models.AllowanceBadge: public java.lang.String toString()
 com.example.petstore.models.AllowanceBadge: public static com.example.petstore.models.AllowanceBadge$Builder builder()
-com.example.petstore.models.AllowanceRolesValue: public java.lang.String getValue()
-com.example.petstore.models.AllowanceRolesValue: public java.lang.String toString()
-com.example.petstore.models.AllowanceRolesValue: public static com.example.petstore.models.AllowanceRolesValue fromValue(java.lang.String)
-com.example.petstore.models.AllowanceRolesValue: public static com.example.petstore.models.AllowanceRolesValue valueOf(java.lang.String)
-com.example.petstore.models.AllowanceRolesValue: public static com.example.petstore.models.AllowanceRolesValue[] values()
-com.example.petstore.models.AllowanceRolesValue: public static final com.example.petstore.models.AllowanceRolesValue ADMIN
-com.example.petstore.models.AllowanceRolesValue: public static final com.example.petstore.models.AllowanceRolesValue GUEST
 com.example.petstore.models.AllowanceTier$Builder: public com.example.petstore.models.AllowanceTier build()
 com.example.petstore.models.AllowanceTier$Builder: public com.example.petstore.models.AllowanceTier$Builder extras(java.util.Map<java.lang.String, java.lang.String>)
 com.example.petstore.models.AllowanceTier$Builder: public com.example.petstore.models.AllowanceTier$Builder level(java.lang.Integer)
@@ -4120,12 +4107,14 @@ com.example.petstore.models.MemberNotFound: public java.lang.String toString()
 com.example.petstore.models.MemberNotFound: public static com.example.petstore.models.MemberNotFound$Builder builder()
 com.example.petstore.models.Memo$Builder: public com.example.petstore.models.Memo build()
 com.example.petstore.models.Memo$Builder: public com.example.petstore.models.Memo$Builder memoId(java.lang.String)
+com.example.petstore.models.Memo$Builder: public com.example.petstore.models.Memo$Builder quota(com.example.petstore.models.Quota)
 com.example.petstore.models.Memo$Builder: public com.example.petstore.models.Memo$Builder roots(com.example.petstore.models.PackageRoots)
 com.example.petstore.models.Memo$Builder: public com.example.petstore.models.Memo$Builder text(java.lang.String)
 com.example.petstore.models.Memo: public boolean equals(java.lang.Object)
 com.example.petstore.models.Memo: public com.example.petstore.models.Memo$Builder toBuilder()
 com.example.petstore.models.Memo: public com.example.petstore.models.Memo(java.lang.String)
 com.example.petstore.models.Memo: public final com.example.petstore.models.PackageRoots roots
+com.example.petstore.models.Memo: public final com.example.petstore.models.Quota quota
 com.example.petstore.models.Memo: public final java.lang.String memoId
 com.example.petstore.models.Memo: public final java.lang.String text
 com.example.petstore.models.Memo: public int hashCode()
@@ -4837,6 +4826,26 @@ com.example.petstore.models.ProjectNotFound: public final java.lang.String messa
 com.example.petstore.models.ProjectNotFound: public int hashCode()
 com.example.petstore.models.ProjectNotFound: public java.lang.String toString()
 com.example.petstore.models.ProjectNotFound: public static com.example.petstore.models.ProjectNotFound$Builder builder()
+com.example.petstore.models.Quota$Builder: public com.example.petstore.models.Quota build()
+com.example.petstore.models.Quota$Builder: public com.example.petstore.models.Quota$Builder history(java.util.List<com.example.petstore.models.Quota>)
+com.example.petstore.models.Quota$Builder: public com.example.petstore.models.Quota$Builder rate(java.math.BigDecimal)
+com.example.petstore.models.Quota$Builder: public com.example.petstore.models.Quota$Builder roles(java.util.Map<java.lang.String, com.example.petstore.models.QuotaRolesValue>)
+com.example.petstore.models.Quota: public boolean equals(java.lang.Object)
+com.example.petstore.models.Quota: public com.example.petstore.models.Quota$Builder toBuilder()
+com.example.petstore.models.Quota: public com.example.petstore.models.Quota()
+com.example.petstore.models.Quota: public final java.math.BigDecimal rate
+com.example.petstore.models.Quota: public final java.util.List<com.example.petstore.models.Quota> history
+com.example.petstore.models.Quota: public final java.util.Map<java.lang.String, com.example.petstore.models.QuotaRolesValue> roles
+com.example.petstore.models.Quota: public int hashCode()
+com.example.petstore.models.Quota: public java.lang.String toString()
+com.example.petstore.models.Quota: public static com.example.petstore.models.Quota$Builder builder()
+com.example.petstore.models.QuotaRolesValue: public java.lang.String getValue()
+com.example.petstore.models.QuotaRolesValue: public java.lang.String toString()
+com.example.petstore.models.QuotaRolesValue: public static com.example.petstore.models.QuotaRolesValue fromValue(java.lang.String)
+com.example.petstore.models.QuotaRolesValue: public static com.example.petstore.models.QuotaRolesValue valueOf(java.lang.String)
+com.example.petstore.models.QuotaRolesValue: public static com.example.petstore.models.QuotaRolesValue[] values()
+com.example.petstore.models.QuotaRolesValue: public static final com.example.petstore.models.QuotaRolesValue ADMIN
+com.example.petstore.models.QuotaRolesValue: public static final com.example.petstore.models.QuotaRolesValue GUEST
 com.example.petstore.models.Range$Builder: public com.example.petstore.models.Range build()
 com.example.petstore.models.Range$Builder: public com.example.petstore.models.Range$Builder max(java.lang.String)
 com.example.petstore.models.Range$Builder: public com.example.petstore.models.Range$Builder min(java.lang.String)
@@ -6007,6 +6016,7 @@ public class com.example.petstore.models.PostNoteRequest
 public class com.example.petstore.models.PriceBounds
 public class com.example.petstore.models.ProbeHealthProbeParameter
 public class com.example.petstore.models.ProjectNotFound
+public class com.example.petstore.models.Quota
 public class com.example.petstore.models.Range
 public class com.example.petstore.models.Reading
 public class com.example.petstore.models.ReadingInlineLevel
@@ -6285,7 +6295,6 @@ public final class com.example.petstore.models.Allowance$GradeEnum extends java.
 public final class com.example.petstore.models.Allowance$OffsetEnum extends java.lang.Enum<com.example.petstore.models.Allowance$OffsetEnum>
 public final class com.example.petstore.models.Allowance$WeightEnum extends java.lang.Enum<com.example.petstore.models.Allowance$WeightEnum>
 public final class com.example.petstore.models.AllowanceBadge$Builder
-public final class com.example.petstore.models.AllowanceRolesValue extends java.lang.Enum<com.example.petstore.models.AllowanceRolesValue>
 public final class com.example.petstore.models.AllowanceTier$Builder
 public final class com.example.petstore.models.ApiResponse$Builder
 public final class com.example.petstore.models.AppendPetNoteRequest$Builder
@@ -6422,6 +6431,8 @@ public final class com.example.petstore.models.PostNoteRequest$Builder
 public final class com.example.petstore.models.PriceBounds$Builder
 public final class com.example.petstore.models.Priority extends java.lang.Enum<com.example.petstore.models.Priority>
 public final class com.example.petstore.models.ProjectNotFound$Builder
+public final class com.example.petstore.models.Quota$Builder
+public final class com.example.petstore.models.QuotaRolesValue extends java.lang.Enum<com.example.petstore.models.QuotaRolesValue>
 public final class com.example.petstore.models.Range$Builder
 public final class com.example.petstore.models.Rank extends java.lang.Enum<com.example.petstore.models.Rank>
 public final class com.example.petstore.models.Reading$Builder

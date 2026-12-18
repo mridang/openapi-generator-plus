@@ -200,15 +200,6 @@ function checkAllowance(value: Record<string, unknown>, prefix: string): void {
     }
   }
   {
-    const property = value["rate"];
-    if (property != null) {
-      const path = ConstraintValidator.join(prefix, "rate");
-      if (!ConstraintValidator.isMultipleOf(property, 0.01)) {
-        ConstraintValidator.refuse(path, "must be a multiple of 0.01");
-      }
-    }
-  }
-  {
     const property = value["codes"];
     if (property != null) {
       const path = ConstraintValidator.join(prefix, "codes");
@@ -230,22 +221,6 @@ function checkAllowance(value: Record<string, unknown>, prefix: string): void {
       if (ConstraintValidator.sizeOf(property) > 2) {
         ConstraintValidator.refuse(path, "must have at most 2 properties");
       }
-    }
-  }
-  {
-    const property = value["history"];
-    if (property != null) {
-      const path = ConstraintValidator.join(prefix, "history");
-      ConstraintValidator.itemsOf(property).forEach(
-        (item: unknown, index: number) => {
-          if (item !== null && typeof item === "object") {
-            checkAllowance(
-              item as Record<string, unknown>,
-              `${path}[${index}]`,
-            );
-          }
-        },
-      );
     }
   }
   {
@@ -433,6 +408,24 @@ function checkEdgeCases(value: Record<string, unknown>, prefix: string): void {
           path,
           "must match the pattern ^\\d+/[a-z]+$",
         );
+      }
+    }
+  }
+}
+
+/**
+ * Check a value of the Memo model.
+ *
+ * @param value the value
+ * @param prefix the path of the value in the body, empty at the root
+ */
+function checkMemo(value: Record<string, unknown>, prefix: string): void {
+  {
+    const property = value["quota"];
+    if (property != null) {
+      const path = ConstraintValidator.join(prefix, "quota");
+      if (typeof property === "object") {
+        checkQuota(property as Record<string, unknown>, path);
       }
     }
   }
@@ -792,6 +785,37 @@ function checkPriceBounds(
 }
 
 /**
+ * Check a value of the Quota model.
+ *
+ * @param value the value
+ * @param prefix the path of the value in the body, empty at the root
+ */
+function checkQuota(value: Record<string, unknown>, prefix: string): void {
+  {
+    const property = value["rate"];
+    if (property != null) {
+      const path = ConstraintValidator.join(prefix, "rate");
+      if (!ConstraintValidator.isMultipleOf(property, 0.01)) {
+        ConstraintValidator.refuse(path, "must be a multiple of 0.01");
+      }
+    }
+  }
+  {
+    const property = value["history"];
+    if (property != null) {
+      const path = ConstraintValidator.join(prefix, "history");
+      ConstraintValidator.itemsOf(property).forEach(
+        (item: unknown, index: number) => {
+          if (item !== null && typeof item === "object") {
+            checkQuota(item as Record<string, unknown>, `${path}[${index}]`);
+          }
+        },
+      );
+    }
+  }
+}
+
+/**
  * Check a value of the WireNameShapes model.
  *
  * @param value the value
@@ -824,6 +848,7 @@ const MODEL_CHECKS: Readonly<Record<string, ModelCheck>> = {
   DossierParcel: checkDossierParcel,
   DossierSigner: checkDossierSigner,
   EdgeCases: checkEdgeCases,
+  Memo: checkMemo,
   Order: checkOrder,
   Pet: checkPet,
   PetAfterPage: checkPetAfterPage,
@@ -840,5 +865,6 @@ const MODEL_CHECKS: Readonly<Record<string, ModelCheck>> = {
     checkPetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
   PetWithOwner: checkPetWithOwner,
   PriceBounds: checkPriceBounds,
+  Quota: checkQuota,
   WireNameShapes: checkWireNameShapes,
 };

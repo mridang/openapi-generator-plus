@@ -200,7 +200,6 @@ class petstore_client.models.alias_containers.AliasContainers(petstore_client._t
 class petstore_client.models.alias_of_union.AliasOfUnion(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.allowance.Allowance(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.allowance_badge.AllowanceBadge(petstore_client._types.ApiModel(pydantic.main.BaseModel))
-class petstore_client.models.allowance_roles_value.AllowanceRolesValue(str, enum.Enum)
 class petstore_client.models.allowance_tier.AllowanceTier(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.api_response.ApiResponse(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.append_pet_note_request.AppendPetNoteRequest(petstore_client._types.ApiModel(pydantic.main.BaseModel))
@@ -328,6 +327,8 @@ class petstore_client.models.price_bounds.PriceBounds(petstore_client._types.Api
 class petstore_client.models.priority.Priority(int, enum.Enum)
 class petstore_client.models.probe_health_probe_parameter.ProbeHealthProbeParameter(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.project_not_found.ProjectNotFound(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.quota.Quota(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.quota_roles_value.QuotaRolesValue(str, enum.Enum)
 class petstore_client.models.range.Range(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.rank.Rank(int, enum.Enum)
 class petstore_client.models.reading.Reading(petstore_client._types.ApiModel(pydantic.main.BaseModel))
@@ -436,7 +437,6 @@ export petstore_client.AliasContainers = petstore_client.models.alias_containers
 export petstore_client.AliasOfUnion = petstore_client.models.alias_of_union.AliasOfUnion
 export petstore_client.Allowance = petstore_client.models.allowance.Allowance
 export petstore_client.AllowanceBadge = petstore_client.models.allowance_badge.AllowanceBadge
-export petstore_client.AllowanceRolesValue = petstore_client.models.allowance_roles_value.AllowanceRolesValue
 export petstore_client.AllowanceTier = petstore_client.models.allowance_tier.AllowanceTier
 export petstore_client.ApiClient = petstore_client.api_client.ApiClient
 export petstore_client.ApiException = petstore_client.errors.ApiException
@@ -611,6 +611,8 @@ export petstore_client.ProbeHealthProbeParameter = petstore_client.models.probe_
 export petstore_client.ProblemsApi = petstore_client.api.problems_api.ProblemsApi
 export petstore_client.ProblemsApiProtocol = petstore_client.api.problems_api.ProblemsApiProtocol
 export petstore_client.ProjectNotFound = petstore_client.models.project_not_found.ProjectNotFound
+export petstore_client.Quota = petstore_client.models.quota.Quota
+export petstore_client.QuotaRolesValue = petstore_client.models.quota_roles_value.QuotaRolesValue
 export petstore_client.Range = petstore_client.models.range.Range
 export petstore_client.Rank = petstore_client.models.rank.Rank
 export petstore_client.Reading = petstore_client.models.reading.Reading
@@ -909,7 +911,6 @@ export petstore_client.models.AliasContainers = petstore_client.models.alias_con
 export petstore_client.models.AliasOfUnion = petstore_client.models.alias_of_union.AliasOfUnion
 export petstore_client.models.Allowance = petstore_client.models.allowance.Allowance
 export petstore_client.models.AllowanceBadge = petstore_client.models.allowance_badge.AllowanceBadge
-export petstore_client.models.AllowanceRolesValue = petstore_client.models.allowance_roles_value.AllowanceRolesValue
 export petstore_client.models.AllowanceTier = petstore_client.models.allowance_tier.AllowanceTier
 export petstore_client.models.ApiResponse = petstore_client.models.api_response.ApiResponse
 export petstore_client.models.AppendPetNoteRequest = petstore_client.models.append_pet_note_request.AppendPetNoteRequest
@@ -1037,6 +1038,8 @@ export petstore_client.models.PriceBounds = petstore_client.models.price_bounds.
 export petstore_client.models.Priority = petstore_client.models.priority.Priority
 export petstore_client.models.ProbeHealthProbeParameter = petstore_client.models.probe_health_probe_parameter.ProbeHealthProbeParameter
 export petstore_client.models.ProjectNotFound = petstore_client.models.project_not_found.ProjectNotFound
+export petstore_client.models.Quota = petstore_client.models.quota.Quota
+export petstore_client.models.QuotaRolesValue = petstore_client.models.quota_roles_value.QuotaRolesValue
 export petstore_client.models.Range = petstore_client.models.range.Range
 export petstore_client.models.Rank = petstore_client.models.rank.Rank
 export petstore_client.models.Reading = petstore_client.models.reading.Reading
@@ -3216,17 +3219,14 @@ petstore_client.models.allowance.Allowance.confirmed: petstore_client.models.all
 petstore_client.models.allowance.Allowance.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.allowance.Allowance.count: int | None
 petstore_client.models.allowance.Allowance.grade: petstore_client.models.allowance.AllowanceGradeEnum | None
-petstore_client.models.allowance.Allowance.history: list[petstore_client.models.allowance.Allowance] | None
 petstore_client.models.allowance.Allowance.label: str | None
 petstore_client.models.allowance.Allowance.limits: dict[str, int] | None
 petstore_client.models.allowance.Allowance.model_config: dict
 petstore_client.models.allowance.Allowance.offset: petstore_client.models.allowance.AllowanceOffsetEnum | None
 petstore_client.models.allowance.Allowance.parts: list[petstore_client.models.allowance_tier.AllowanceTier] | None
-petstore_client.models.allowance.Allowance.rate: decimal.Decimal | None
 petstore_client.models.allowance.Allowance.ratio: float | None
 petstore_client.models.allowance.Allowance.reference: petstore_client.models.reference.Reference | None
 petstore_client.models.allowance.Allowance.references_by_name: dict[str, petstore_client.models.reference.Reference] | None (alias 'referencesByName')
-petstore_client.models.allowance.Allowance.roles: dict[str, petstore_client.models.allowance_roles_value.AllowanceRolesValue] | None
 petstore_client.models.allowance.Allowance.rows: list[list[petstore_client.models.allowance_tier.AllowanceTier]] | None
 petstore_client.models.allowance.Allowance.step: int | None
 petstore_client.models.allowance.Allowance.tier: petstore_client.models.allowance_tier.AllowanceTier | None
@@ -3235,12 +3235,6 @@ petstore_client.models.allowance_badge.AllowanceBadge.__init__(self, /, **data: 
 petstore_client.models.allowance_badge.AllowanceBadge.code: str | None
 petstore_client.models.allowance_badge.AllowanceBadge.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.allowance_badge.AllowanceBadge.model_config: dict
-petstore_client.models.allowance_roles_value.AllowanceRolesValue.ADMIN = 'admin'
-petstore_client.models.allowance_roles_value.AllowanceRolesValue.GUEST = 'guest'
-petstore_client.models.allowance_roles_value.AllowanceRolesValue.__format__(self, format_spec)
-petstore_client.models.allowance_roles_value.AllowanceRolesValue.__new__(cls, value)
-petstore_client.models.allowance_roles_value.AllowanceRolesValue.__repr__(self)
-petstore_client.models.allowance_roles_value.AllowanceRolesValue.__str__(self) -> str
 petstore_client.models.allowance_tier.AllowanceTier.__init__(self, /, **data: Any) -> None
 petstore_client.models.allowance_tier.AllowanceTier.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.allowance_tier.AllowanceTier.extras: dict[str, str] | None
@@ -3715,6 +3709,7 @@ petstore_client.models.memo.Memo.__init__(self, /, **data: Any) -> None
 petstore_client.models.memo.Memo.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.memo.Memo.memo_id: str (alias 'memoId')
 petstore_client.models.memo.Memo.model_config: dict
+petstore_client.models.memo.Memo.quota: petstore_client.models.quota.Quota | None
 petstore_client.models.memo.Memo.roots: petstore_client.models.package_roots.PackageRoots | None
 petstore_client.models.memo.Memo.text: str | None
 petstore_client.models.metadata.Metadata.__init__(self, /, **data: Any) -> None
@@ -4045,6 +4040,18 @@ petstore_client.models.project_not_found.ProjectNotFound.code: int | None
 petstore_client.models.project_not_found.ProjectNotFound.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.project_not_found.ProjectNotFound.message: str | None
 petstore_client.models.project_not_found.ProjectNotFound.model_config: dict
+petstore_client.models.quota.Quota.__init__(self, /, **data: Any) -> None
+petstore_client.models.quota.Quota.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.quota.Quota.history: list[petstore_client.models.quota.Quota] | None
+petstore_client.models.quota.Quota.model_config: dict
+petstore_client.models.quota.Quota.rate: decimal.Decimal | None
+petstore_client.models.quota.Quota.roles: dict[str, petstore_client.models.quota_roles_value.QuotaRolesValue] | None
+petstore_client.models.quota_roles_value.QuotaRolesValue.ADMIN = 'admin'
+petstore_client.models.quota_roles_value.QuotaRolesValue.GUEST = 'guest'
+petstore_client.models.quota_roles_value.QuotaRolesValue.__format__(self, format_spec)
+petstore_client.models.quota_roles_value.QuotaRolesValue.__new__(cls, value)
+petstore_client.models.quota_roles_value.QuotaRolesValue.__repr__(self)
+petstore_client.models.quota_roles_value.QuotaRolesValue.__str__(self) -> str
 petstore_client.models.range.Range.__init__(self, /, **data: Any) -> None
 petstore_client.models.range.Range.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.range.Range.max: str | None

@@ -25,7 +25,8 @@ module Petstore::Client
       ATTRIBUTE_MAP = {
         memo_id: 'memoId',
         text: 'text',
-        roots: 'roots'
+        roots: 'roots',
+        quota: 'quota'
       }.freeze
 
       # Inverse mapping from JSON key to ruby attribute name.
@@ -37,7 +38,8 @@ module Petstore::Client
       OPENAPI_TYPES = {
         memo_id: 'String',
         text: 'String',
-        roots: 'PackageRoots'
+        roots: 'PackageRoots',
+        quota: 'Quota'
       }.freeze
 
       # Per-attribute OpenAPI `format` for properties whose wire form
@@ -112,6 +114,7 @@ module Petstore::Client
       attribute :memo_id, Types::Required
       attribute :text, Types::Any.optional.meta(omittable: true)
       attribute :roots, Types::Any.optional.meta(omittable: true)
+      attribute :quota, Types::Any.optional.meta(omittable: true)
     end
   end
 end

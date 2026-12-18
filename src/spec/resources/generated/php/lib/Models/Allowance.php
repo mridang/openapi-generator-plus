@@ -55,9 +55,6 @@ class Allowance implements \Ds\Hashable, \Stringable
     #[SerializedName('step')]
     public readonly ?int $step;
 
-    #[SerializedName('rate')]
-    public readonly ?float $rate;
-
     /** @var \Ds\Vector<string>|null */
     #[SerializedName('codes')]
     public readonly ?\Ds\Vector $codes;
@@ -65,14 +62,6 @@ class Allowance implements \Ds\Hashable, \Stringable
     /** @var \Ds\Map<string, int>|null */
     #[SerializedName('limits')]
     public readonly ?\Ds\Map $limits;
-
-    /** @var \Ds\Vector<\PetstoreClient\Models\Allowance> */
-    #[SerializedName('history')]
-    public readonly \Ds\Vector $history;
-
-    /** @var \Ds\Map<string, \PetstoreClient\Models\AllowanceRolesValue>|null */
-    #[SerializedName('roles')]
-    public readonly ?\Ds\Map $roles;
 
     #[SerializedName('tier')]
     public readonly ?\PetstoreClient\Models\AllowanceTier $tier;
@@ -103,8 +92,6 @@ class Allowance implements \Ds\Hashable, \Stringable
     /**
      * @param \Ds\Vector<string>|null $codes
      * @param \Ds\Map<string, int>|null $limits
-     * @param \Ds\Vector<\PetstoreClient\Models\Allowance>|null $history
-     * @param \Ds\Map<string, \PetstoreClient\Models\AllowanceRolesValue>|null $roles
      * @param \Ds\Vector<\PetstoreClient\Models\AllowanceTier>|null $parts
      * @param \Ds\Vector<\Ds\Vector<\PetstoreClient\Models\AllowanceTier>>|null $rows
      * @param \Ds\Map<string, \Ds\Vector<\PetstoreClient\Models\AllowanceTier>>|null $byGroup
@@ -120,11 +107,8 @@ class Allowance implements \Ds\Hashable, \Stringable
         AllowanceWeightEnum $weight = AllowanceWeightEnum::NUMBER_1_DOT_0,
         AllowanceConfirmedEnum $confirmed = AllowanceConfirmedEnum::TRUE_,
         ?int $step = null,
-        ?float $rate = null,
         ?\Ds\Vector $codes = null,
         ?\Ds\Map $limits = null,
-        ?\Ds\Vector $history = null,
-        ?\Ds\Map $roles = null,
         ?\PetstoreClient\Models\AllowanceTier $tier = null,
         ?\Ds\Vector $parts = null,
         ?\Ds\Vector $rows = null,
@@ -141,13 +125,8 @@ class Allowance implements \Ds\Hashable, \Stringable
         $this->weight = $weight;
         $this->confirmed = $confirmed;
         $this->step = $step;
-        $this->rate = $rate;
         $this->codes = $codes;
         $this->limits = $limits;
-        /** @var \Ds\Vector<\PetstoreClient\Models\Allowance> $historyDefault */
-        $historyDefault = new \Ds\Vector([]);
-        $this->history = $history ?? $historyDefault;
-        $this->roles = $roles;
         $this->tier = $tier;
         $this->parts = $parts;
         $this->rows = $rows;
@@ -171,11 +150,8 @@ class Allowance implements \Ds\Hashable, \Stringable
             weight: $this->weight,
             confirmed: $this->confirmed,
             step: $this->step,
-            rate: $this->rate,
             codes: $this->codes,
             limits: $this->limits,
-            history: $this->history,
-            roles: $this->roles,
             tier: $this->tier,
             parts: $this->parts,
             rows: $this->rows,
@@ -200,11 +176,8 @@ class Allowance implements \Ds\Hashable, \Stringable
             weight: $this->weight,
             confirmed: $this->confirmed,
             step: $this->step,
-            rate: $this->rate,
             codes: $this->codes,
             limits: $this->limits,
-            history: $this->history,
-            roles: $this->roles,
             tier: $this->tier,
             parts: $this->parts,
             rows: $this->rows,
@@ -229,11 +202,8 @@ class Allowance implements \Ds\Hashable, \Stringable
             weight: $this->weight,
             confirmed: $this->confirmed,
             step: $this->step,
-            rate: $this->rate,
             codes: $this->codes,
             limits: $this->limits,
-            history: $this->history,
-            roles: $this->roles,
             tier: $this->tier,
             parts: $this->parts,
             rows: $this->rows,
@@ -258,11 +228,8 @@ class Allowance implements \Ds\Hashable, \Stringable
             weight: $this->weight,
             confirmed: $this->confirmed,
             step: $this->step,
-            rate: $this->rate,
             codes: $this->codes,
             limits: $this->limits,
-            history: $this->history,
-            roles: $this->roles,
             tier: $this->tier,
             parts: $this->parts,
             rows: $this->rows,
@@ -287,11 +254,8 @@ class Allowance implements \Ds\Hashable, \Stringable
             weight: $this->weight,
             confirmed: $this->confirmed,
             step: $this->step,
-            rate: $this->rate,
             codes: $this->codes,
             limits: $this->limits,
-            history: $this->history,
-            roles: $this->roles,
             tier: $this->tier,
             parts: $this->parts,
             rows: $this->rows,
@@ -316,11 +280,8 @@ class Allowance implements \Ds\Hashable, \Stringable
             weight: $weight,
             confirmed: $this->confirmed,
             step: $this->step,
-            rate: $this->rate,
             codes: $this->codes,
             limits: $this->limits,
-            history: $this->history,
-            roles: $this->roles,
             tier: $this->tier,
             parts: $this->parts,
             rows: $this->rows,
@@ -345,11 +306,8 @@ class Allowance implements \Ds\Hashable, \Stringable
             weight: $this->weight,
             confirmed: $confirmed,
             step: $this->step,
-            rate: $this->rate,
             codes: $this->codes,
             limits: $this->limits,
-            history: $this->history,
-            roles: $this->roles,
             tier: $this->tier,
             parts: $this->parts,
             rows: $this->rows,
@@ -374,40 +332,8 @@ class Allowance implements \Ds\Hashable, \Stringable
             weight: $this->weight,
             confirmed: $this->confirmed,
             step: $step,
-            rate: $this->rate,
             codes: $this->codes,
             limits: $this->limits,
-            history: $this->history,
-            roles: $this->roles,
-            tier: $this->tier,
-            parts: $this->parts,
-            rows: $this->rows,
-            byGroup: $this->byGroup,
-            reference: $this->reference,
-            referencesByName: $this->referencesByName,
-            badges: $this->badges,
-        );
-    }
-
-    /**
-     * Returns a copy of this model with rate replaced. This model is not changed.
-     */
-    public function withRate(?float $rate): self
-    {
-        return new self(
-            label: $this->label,
-            count: $this->count,
-            ratio: $this->ratio,
-            grade: $this->grade,
-            offset: $this->offset,
-            weight: $this->weight,
-            confirmed: $this->confirmed,
-            step: $this->step,
-            rate: $rate,
-            codes: $this->codes,
-            limits: $this->limits,
-            history: $this->history,
-            roles: $this->roles,
             tier: $this->tier,
             parts: $this->parts,
             rows: $this->rows,
@@ -434,11 +360,8 @@ class Allowance implements \Ds\Hashable, \Stringable
             weight: $this->weight,
             confirmed: $this->confirmed,
             step: $this->step,
-            rate: $this->rate,
             codes: $codes,
             limits: $this->limits,
-            history: $this->history,
-            roles: $this->roles,
             tier: $this->tier,
             parts: $this->parts,
             rows: $this->rows,
@@ -465,73 +388,8 @@ class Allowance implements \Ds\Hashable, \Stringable
             weight: $this->weight,
             confirmed: $this->confirmed,
             step: $this->step,
-            rate: $this->rate,
             codes: $this->codes,
             limits: $limits,
-            history: $this->history,
-            roles: $this->roles,
-            tier: $this->tier,
-            parts: $this->parts,
-            rows: $this->rows,
-            byGroup: $this->byGroup,
-            reference: $this->reference,
-            referencesByName: $this->referencesByName,
-            badges: $this->badges,
-        );
-    }
-
-    /**
-     * Returns a copy of this model with history replaced. This model is not changed.
-     *
-     * @param \Ds\Vector<\PetstoreClient\Models\Allowance> $history
-     */
-    public function withHistory(\Ds\Vector $history): self
-    {
-        return new self(
-            label: $this->label,
-            count: $this->count,
-            ratio: $this->ratio,
-            grade: $this->grade,
-            offset: $this->offset,
-            weight: $this->weight,
-            confirmed: $this->confirmed,
-            step: $this->step,
-            rate: $this->rate,
-            codes: $this->codes,
-            limits: $this->limits,
-            history: $history,
-            roles: $this->roles,
-            tier: $this->tier,
-            parts: $this->parts,
-            rows: $this->rows,
-            byGroup: $this->byGroup,
-            reference: $this->reference,
-            referencesByName: $this->referencesByName,
-            badges: $this->badges,
-        );
-    }
-
-    /**
-     * Returns a copy of this model with roles replaced. This model is not changed.
-     *
-     * @param \Ds\Map<string, \PetstoreClient\Models\AllowanceRolesValue>|null $roles
-     */
-    public function withRoles(?\Ds\Map $roles): self
-    {
-        return new self(
-            label: $this->label,
-            count: $this->count,
-            ratio: $this->ratio,
-            grade: $this->grade,
-            offset: $this->offset,
-            weight: $this->weight,
-            confirmed: $this->confirmed,
-            step: $this->step,
-            rate: $this->rate,
-            codes: $this->codes,
-            limits: $this->limits,
-            history: $this->history,
-            roles: $roles,
             tier: $this->tier,
             parts: $this->parts,
             rows: $this->rows,
@@ -556,11 +414,8 @@ class Allowance implements \Ds\Hashable, \Stringable
             weight: $this->weight,
             confirmed: $this->confirmed,
             step: $this->step,
-            rate: $this->rate,
             codes: $this->codes,
             limits: $this->limits,
-            history: $this->history,
-            roles: $this->roles,
             tier: $tier,
             parts: $this->parts,
             rows: $this->rows,
@@ -587,11 +442,8 @@ class Allowance implements \Ds\Hashable, \Stringable
             weight: $this->weight,
             confirmed: $this->confirmed,
             step: $this->step,
-            rate: $this->rate,
             codes: $this->codes,
             limits: $this->limits,
-            history: $this->history,
-            roles: $this->roles,
             tier: $this->tier,
             parts: $parts,
             rows: $this->rows,
@@ -618,11 +470,8 @@ class Allowance implements \Ds\Hashable, \Stringable
             weight: $this->weight,
             confirmed: $this->confirmed,
             step: $this->step,
-            rate: $this->rate,
             codes: $this->codes,
             limits: $this->limits,
-            history: $this->history,
-            roles: $this->roles,
             tier: $this->tier,
             parts: $this->parts,
             rows: $rows,
@@ -649,11 +498,8 @@ class Allowance implements \Ds\Hashable, \Stringable
             weight: $this->weight,
             confirmed: $this->confirmed,
             step: $this->step,
-            rate: $this->rate,
             codes: $this->codes,
             limits: $this->limits,
-            history: $this->history,
-            roles: $this->roles,
             tier: $this->tier,
             parts: $this->parts,
             rows: $this->rows,
@@ -678,11 +524,8 @@ class Allowance implements \Ds\Hashable, \Stringable
             weight: $this->weight,
             confirmed: $this->confirmed,
             step: $this->step,
-            rate: $this->rate,
             codes: $this->codes,
             limits: $this->limits,
-            history: $this->history,
-            roles: $this->roles,
             tier: $this->tier,
             parts: $this->parts,
             rows: $this->rows,
@@ -709,11 +552,8 @@ class Allowance implements \Ds\Hashable, \Stringable
             weight: $this->weight,
             confirmed: $this->confirmed,
             step: $this->step,
-            rate: $this->rate,
             codes: $this->codes,
             limits: $this->limits,
-            history: $this->history,
-            roles: $this->roles,
             tier: $this->tier,
             parts: $this->parts,
             rows: $this->rows,
@@ -740,11 +580,8 @@ class Allowance implements \Ds\Hashable, \Stringable
             weight: $this->weight,
             confirmed: $this->confirmed,
             step: $this->step,
-            rate: $this->rate,
             codes: $this->codes,
             limits: $this->limits,
-            history: $this->history,
-            roles: $this->roles,
             tier: $this->tier,
             parts: $this->parts,
             rows: $this->rows,

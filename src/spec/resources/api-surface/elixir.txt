@@ -584,9 +584,8 @@
 @type PetstoreClient.Models.Allowance.GradeEnum.t() :: :number_1 | :number_2 | :number_3
 @type PetstoreClient.Models.Allowance.OffsetEnum.t() :: :number_minus_1 | :number_0 | :number_1
 @type PetstoreClient.Models.Allowance.WeightEnum.t() :: :number_0_dot_5 | :number_1_dot_0 | :number_2_dot_5
-@type PetstoreClient.Models.Allowance.t() :: %PetstoreClient.Models.Allowance{badges: MapSet.t(PetstoreClient.Models.AllowanceBadge.t()) | nil, by_group: %{required(String.t()) => [PetstoreClient.Models.AllowanceTier.t()]} | nil, codes: [String.t()] | nil, confirmed: PetstoreClient.Models.Allowance.ConfirmedEnum.t() | nil, count: integer() | nil, grade: PetstoreClient.Models.Allowance.GradeEnum.t() | nil, history: [t()] | nil, label: String.t() | nil, limits: %{required(String.t()) => integer()} | nil, offset: PetstoreClient.Models.Allowance.OffsetEnum.t() | nil, parts: [PetstoreClient.Models.AllowanceTier.t()] | nil, rate: float() | nil, ratio: float() | nil, reference: PetstoreClient.Models.Reference.t() | nil, references_by_name: %{required(String.t()) => PetstoreClient.Models.Reference.t()} | nil, roles: %{required(String.t()) => PetstoreClient.Models.AllowanceRolesValue.t()} | nil, rows: [[PetstoreClient.Models.AllowanceTier.t()]] | nil, step: integer() | nil, tier: PetstoreClient.Models.AllowanceTier.t() | nil, weight: PetstoreClient.Models.Allowance.WeightEnum.t() | nil}
+@type PetstoreClient.Models.Allowance.t() :: %PetstoreClient.Models.Allowance{badges: MapSet.t(PetstoreClient.Models.AllowanceBadge.t()) | nil, by_group: %{required(String.t()) => [PetstoreClient.Models.AllowanceTier.t()]} | nil, codes: [String.t()] | nil, confirmed: PetstoreClient.Models.Allowance.ConfirmedEnum.t() | nil, count: integer() | nil, grade: PetstoreClient.Models.Allowance.GradeEnum.t() | nil, label: String.t() | nil, limits: %{required(String.t()) => integer()} | nil, offset: PetstoreClient.Models.Allowance.OffsetEnum.t() | nil, parts: [PetstoreClient.Models.AllowanceTier.t()] | nil, ratio: float() | nil, reference: PetstoreClient.Models.Reference.t() | nil, references_by_name: %{required(String.t()) => PetstoreClient.Models.Reference.t()} | nil, rows: [[PetstoreClient.Models.AllowanceTier.t()]] | nil, step: integer() | nil, tier: PetstoreClient.Models.AllowanceTier.t() | nil, weight: PetstoreClient.Models.Allowance.WeightEnum.t() | nil}
 @type PetstoreClient.Models.AllowanceBadge.t() :: %PetstoreClient.Models.AllowanceBadge{code: String.t() | nil}
-@type PetstoreClient.Models.AllowanceRolesValue.t() :: :admin | :guest
 @type PetstoreClient.Models.AllowanceTier.t() :: %PetstoreClient.Models.AllowanceTier{extras: %{required(String.t()) => String.t()} | nil, level: integer() | nil, meta: map() | nil, name: String.t() | nil, note: String.t() | nil, serial: integer() | nil, tags: [String.t()] | nil}
 @type PetstoreClient.Models.ApiResponse.t() :: %PetstoreClient.Models.ApiResponse{code: integer() | nil, message: String.t() | nil, type: String.t() | nil}
 @type PetstoreClient.Models.AppendPetNoteRequest.t() :: %PetstoreClient.Models.AppendPetNoteRequest{note: String.t() | nil, pinned: boolean() | nil}
@@ -675,7 +674,7 @@
 @type PetstoreClient.Models.Measurement.t() :: %PetstoreClient.Models.Measurement{value: float() | nil}
 @type PetstoreClient.Models.Medication.t() :: %PetstoreClient.Models.Medication{dosage: String.t() | nil, drug_name: String.t(), notes: String.t() | nil}
 @type PetstoreClient.Models.MemberNotFound.t() :: %PetstoreClient.Models.MemberNotFound{code: integer() | nil, detail: String.t() | nil}
-@type PetstoreClient.Models.Memo.t() :: %PetstoreClient.Models.Memo{memo_id: String.t(), roots: PetstoreClient.Models.PackageRoots.t() | nil, text: String.t() | nil}
+@type PetstoreClient.Models.Memo.t() :: %PetstoreClient.Models.Memo{memo_id: String.t(), quota: PetstoreClient.Models.Quota.t() | nil, roots: PetstoreClient.Models.PackageRoots.t() | nil, text: String.t() | nil}
 @type PetstoreClient.Models.Metadata.t() :: %PetstoreClient.Models.Metadata{additional_properties: %{required(String.t()) => String.t()}, created_at: DateTime.t() | nil}
 @type PetstoreClient.Models.Model2faSettingsValueValue.t() :: term()
 @type PetstoreClient.Models.Moments.t() :: %PetstoreClient.Models.Moments{additional_properties: %{required(String.t()) => DateTime.t()}, label: String.t() | nil}
@@ -733,6 +732,8 @@
 @type PetstoreClient.Models.Priority.t() :: :number_1 | :number_2 | :number_3
 @type PetstoreClient.Models.ProbeHealthProbeParameter.t() :: term()
 @type PetstoreClient.Models.ProjectNotFound.t() :: %PetstoreClient.Models.ProjectNotFound{code: integer() | nil, message: String.t() | nil}
+@type PetstoreClient.Models.Quota.t() :: %PetstoreClient.Models.Quota{history: [t()] | nil, rate: float() | nil, roles: %{required(String.t()) => PetstoreClient.Models.QuotaRolesValue.t()} | nil}
+@type PetstoreClient.Models.QuotaRolesValue.t() :: :admin | :guest
 @type PetstoreClient.Models.Range.t() :: %PetstoreClient.Models.Range{max: String.t() | nil, min: String.t() | nil}
 @type PetstoreClient.Models.Rank.t() :: :low | :medium | :high
 @type PetstoreClient.Models.Reading.t() :: %PetstoreClient.Models.Reading{inline_level: PetstoreClient.Models.ReadingInlineLevel.t() | nil, level: PetstoreClient.Models.ReadingLevel.t(), nothing: any() | nil, shape: PetstoreClient.Models.ReadingShape.t() | nil}
@@ -1488,11 +1489,6 @@ def PetstoreClient.Models.AllowanceBadge.json_key_order/0 () :: [String.t()]
 def PetstoreClient.Models.AllowanceBadge.openapi_types/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.AllowanceBadge.required_fields/0 () :: [String.t()]
 def PetstoreClient.Models.AllowanceBadge.required_nullable_fields/0 () :: [String.t()]
-def PetstoreClient.Models.AllowanceRolesValue.admin/0
-def PetstoreClient.Models.AllowanceRolesValue.all_values/0 () :: [t(), ...]
-def PetstoreClient.Models.AllowanceRolesValue.from_value/1 (term()) :: t() | {:error, term()}
-def PetstoreClient.Models.AllowanceRolesValue.guest/0
-def PetstoreClient.Models.AllowanceRolesValue.value/1 (t()) :: String.t()
 def PetstoreClient.Models.AllowanceTier.attribute_map/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.AllowanceTier.json_key_map/0 () :: %{required(String.t()) => atom()}
 def PetstoreClient.Models.AllowanceTier.json_key_order/0 () :: [String.t()]
@@ -2379,6 +2375,17 @@ def PetstoreClient.Models.ProjectNotFound.json_key_order/0 () :: [String.t()]
 def PetstoreClient.Models.ProjectNotFound.openapi_types/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.ProjectNotFound.required_fields/0 () :: [String.t()]
 def PetstoreClient.Models.ProjectNotFound.required_nullable_fields/0 () :: [String.t()]
+def PetstoreClient.Models.Quota.attribute_map/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.Quota.json_key_map/0 () :: %{required(String.t()) => atom()}
+def PetstoreClient.Models.Quota.json_key_order/0 () :: [String.t()]
+def PetstoreClient.Models.Quota.openapi_types/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.Quota.required_fields/0 () :: [String.t()]
+def PetstoreClient.Models.Quota.required_nullable_fields/0 () :: [String.t()]
+def PetstoreClient.Models.QuotaRolesValue.admin/0
+def PetstoreClient.Models.QuotaRolesValue.all_values/0 () :: [t(), ...]
+def PetstoreClient.Models.QuotaRolesValue.from_value/1 (term()) :: t() | {:error, term()}
+def PetstoreClient.Models.QuotaRolesValue.guest/0
+def PetstoreClient.Models.QuotaRolesValue.value/1 (t()) :: String.t()
 def PetstoreClient.Models.Range.attribute_map/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.Range.json_key_map/0 () :: %{required(String.t()) => atom()}
 def PetstoreClient.Models.Range.json_key_order/0 () :: [String.t()]
@@ -3239,7 +3246,6 @@ defmodule PetstoreClient.Models.Allowance.GradeEnum
 defmodule PetstoreClient.Models.Allowance.OffsetEnum
 defmodule PetstoreClient.Models.Allowance.WeightEnum
 defmodule PetstoreClient.Models.AllowanceBadge
-defmodule PetstoreClient.Models.AllowanceRolesValue
 defmodule PetstoreClient.Models.AllowanceTier
 defmodule PetstoreClient.Models.ApiResponse
 defmodule PetstoreClient.Models.AppendPetNoteRequest
@@ -3386,6 +3392,8 @@ defmodule PetstoreClient.Models.PriceBounds
 defmodule PetstoreClient.Models.Priority
 defmodule PetstoreClient.Models.ProbeHealthProbeParameter
 defmodule PetstoreClient.Models.ProjectNotFound
+defmodule PetstoreClient.Models.Quota
+defmodule PetstoreClient.Models.QuotaRolesValue
 defmodule PetstoreClient.Models.Range
 defmodule PetstoreClient.Models.Rank
 defmodule PetstoreClient.Models.Reading
@@ -3581,7 +3589,7 @@ defstruct PetstoreClient.Errors.UnsupportedMediaTypeException [:__exception__, :
 defstruct PetstoreClient.Errors.UpstreamFailureException [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
 defstruct PetstoreClient.JsonLinesStream [:counters, :decoder, :headers, :max_bytes, :record_separated, :source, :status_code]
 defstruct PetstoreClient.Models.Account [:id, :password, :username]
-defstruct PetstoreClient.Models.Allowance [:badges, :by_group, :codes, :confirmed, :count, :grade, :history, :label, :limits, :offset, :parts, :rate, :ratio, :reference, :references_by_name, :roles, :rows, :step, :tier, :weight]
+defstruct PetstoreClient.Models.Allowance [:badges, :by_group, :codes, :confirmed, :count, :grade, :label, :limits, :offset, :parts, :ratio, :reference, :references_by_name, :rows, :step, :tier, :weight]
 defstruct PetstoreClient.Models.AllowanceBadge [:code]
 defstruct PetstoreClient.Models.AllowanceTier [:extras, :level, :meta, :name, :note, :serial, :tags]
 defstruct PetstoreClient.Models.Category [:annotation, :id, :name, :type]
@@ -3589,6 +3597,7 @@ defstruct PetstoreClient.Models.DossierLetter [:sheets, :signer]
 defstruct PetstoreClient.Models.DossierParcel [:grams, :signer]
 defstruct PetstoreClient.Models.DossierSigner [:initials]
 defstruct PetstoreClient.Models.EdgeCases [:_and, :_false, :_not, :_or, :_true, :class, :cutoff, :expires_at, :favorite_color, :free_form_any, :last_error, :n2fa, :null, :outcome, :permissions_note, :phase, :retry_after, :return, :separator, :slug]
+defstruct PetstoreClient.Models.Memo [:memo_id, :quota, :roots, :text]
 defstruct PetstoreClient.Models.Order [:complete, :id, :pet_id, :quantity, :ship_date, :status, :tracking_id]
 defstruct PetstoreClient.Models.Pet [:category, :homepage_url, :id, :link_template, :location, :microchip_id, :name, :nickname, :owner_email, :photo_urls, :status, :tags, :thumbnail_ref, :weight_kg]
 defstruct PetstoreClient.Models.PetAfterPage [:data, :has_more, :last_id]
@@ -3603,6 +3612,7 @@ defstruct PetstoreClient.Models.PetStoreCatalogEntryBatchOfRevisionHistoryEntrie
 defstruct PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields [:label, :note]
 defstruct PetstoreClient.Models.PetWithOwner [:category, :homepage_url, :id, :link_template, :location, :microchip_id, :name, :nickname, :owner_email, :owner_name, :photo_urls, :status, :tags, :thumbnail_ref, :weight_kg]
 defstruct PetstoreClient.Models.PriceBounds [:amount]
+defstruct PetstoreClient.Models.Quota [:history, :rate, :roles]
 defstruct PetstoreClient.Models.WireNameShapes [:a_b, :code, :parent, :type]
 defstruct PetstoreClient.Page [:items, :next_cursor, :result]
 defstruct PetstoreClient.Paginator [:base_url, :fetch, :has_more, :items, :kind, :next, :path, :start]

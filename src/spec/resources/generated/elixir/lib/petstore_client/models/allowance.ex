@@ -167,10 +167,8 @@ defmodule PetstoreClient.Models.Allowance do
           grade: GradeEnum.t() | nil,
           offset: OffsetEnum.t() | nil,
           step: integer() | nil,
-          rate: float() | nil,
           codes: [String.t()] | nil,
           limits: %{String.t() => integer()} | nil,
-          roles: %{String.t() => PetstoreClient.Models.AllowanceRolesValue.t()} | nil,
           tier: PetstoreClient.Models.AllowanceTier.t() | nil,
           parts: [PetstoreClient.Models.AllowanceTier.t()] | nil,
           rows: [[PetstoreClient.Models.AllowanceTier.t()]] | nil,
@@ -179,8 +177,7 @@ defmodule PetstoreClient.Models.Allowance do
           references_by_name: %{String.t() => PetstoreClient.Models.Reference.t()} | nil,
           badges: MapSet.t(PetstoreClient.Models.AllowanceBadge.t()) | nil,
           weight: WeightEnum.t() | nil,
-          confirmed: ConfirmedEnum.t() | nil,
-          history: [PetstoreClient.Models.Allowance.t()] | nil
+          confirmed: ConfirmedEnum.t() | nil
         }
 
   defstruct [
@@ -190,10 +187,8 @@ defmodule PetstoreClient.Models.Allowance do
     :grade,
     :offset,
     :step,
-    :rate,
     :codes,
     :limits,
-    :roles,
     :tier,
     :parts,
     :rows,
@@ -202,8 +197,7 @@ defmodule PetstoreClient.Models.Allowance do
     :references_by_name,
     :badges,
     weight: :number_1_dot_0,
-    confirmed: :_true,
-    history: []
+    confirmed: :_true
   ]
 
   @doc "Attribute mapping from Elixir field name to JSON key."
@@ -216,10 +210,8 @@ defmodule PetstoreClient.Models.Allowance do
       grade: "grade",
       offset: "offset",
       step: "step",
-      rate: "rate",
       codes: "codes",
       limits: "limits",
-      roles: "roles",
       tier: "tier",
       parts: "parts",
       rows: "rows",
@@ -228,8 +220,7 @@ defmodule PetstoreClient.Models.Allowance do
       references_by_name: "referencesByName",
       badges: "badges",
       weight: "weight",
-      confirmed: "confirmed",
-      history: "history"
+      confirmed: "confirmed"
     }
   end
 
@@ -251,11 +242,8 @@ defmodule PetstoreClient.Models.Allowance do
       "weight",
       "confirmed",
       "step",
-      "rate",
       "codes",
       "limits",
-      "history",
-      "roles",
       "tier",
       "parts",
       "rows",
@@ -321,10 +309,8 @@ defmodule PetstoreClient.Models.Allowance do
       grade: "Enum<number_1=#1,number_2=#2,number_3=#3>",
       offset: "Enum<number_minus_1=#-1,number_0=#0,number_1=#1>",
       step: "integer()",
-      rate: "float()",
       codes: "[String.t()]",
       limits: "%{String.t() => integer()}",
-      roles: "%{String.t() => AllowanceRolesValue}",
       tier: "AllowanceTier",
       parts: "[AllowanceTier]",
       rows: "[[AllowanceTier]]",
@@ -333,8 +319,7 @@ defmodule PetstoreClient.Models.Allowance do
       references_by_name: "%{String.t() => Reference}",
       badges: "MapSet.t(AllowanceBadge)",
       weight: "Enum<number_0_dot_5=#0.5,number_1_dot_0=#1.0,number_2_dot_5=#2.5>",
-      confirmed: "Enum<_true=#true>",
-      history: "[Allowance]"
+      confirmed: "Enum<_true=#true>"
     }
   end
 end
