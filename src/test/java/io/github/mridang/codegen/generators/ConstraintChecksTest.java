@@ -140,6 +140,72 @@ class ConstraintChecksTest {
   }
 
   @Test
+  @DisplayName("a property whose generated type is a union is not read as a list of models")
+  void aUnionTypedPropertyHasNoItemCheck() {
+    final StringSchema code = new StringSchema();
+    code.setMaxLength(3);
+    final ObjectSchema item = new ObjectSchema();
+    item.addProperty("code", code);
+    final ArraySchema list = new ArraySchema();
+    list.setItems(new Schema<>().$ref("#/components/schemas/Item"));
+    final ComposedSchema union = new ComposedSchema();
+    union.addAnyOfItem(new StringSchema());
+    union.addAnyOfItem(list);
+    final ObjectSchema holder = new ObjectSchema();
+    holder.addProperty("result", new Schema<>().$ref("#/components/schemas/Union"));
+    final Map<String, Schema<?>> schemas = Map.of("Item", item, "Union", union, "Holder", holder);
+
+    final CodegenProperty codeProp = new CodegenProperty();
+    codeProp.baseName = "code";
+    codeProp.isString = true;
+    codeProp.maxLength = 3;
+    final CodegenModel itemModel = new CodegenModel();
+    itemModel.classname = "Item";
+    itemModel.schemaName = "Item";
+    itemModel.allVars = List.of(codeProp);
+    itemModel.vars = List.of(codeProp);
+
+    final CodegenProperty items = new CodegenProperty();
+    items.isModel = true;
+    items.complexType = "Item";
+    final CodegenProperty result = new CodegenProperty();
+    result.baseName = "result";
+    result.isArray = true;
+    result.items = items;
+    result.vendorExtensions.put(
+        "decided",
+        SharedModelGenerator.generate(schemas, DartModelDescriptor.DESCRIPTOR).models().entrySet().stream()
+            .filter(e -> e.getKey().toString().equals("Holder"))
+            .findFirst()
+            .orElseThrow()
+            .getValue()
+            .fields()
+            .get(0));
+    final CodegenModel holderModel = new CodegenModel();
+    holderModel.classname = "Holder";
+    holderModel.schemaName = "Holder";
+    holderModel.allVars = List.of(result);
+    holderModel.vars = List.of(result);
+
+    final ModelMap itemMap = new ModelMap();
+    itemMap.setModel(itemModel);
+    final ModelMap holderMap = new ModelMap();
+    holderMap.setModel(holderModel);
+    final ModelsMap itemsMap = new ModelsMap();
+    itemsMap.setModels(List.of(itemMap));
+    final ModelsMap holderModels = new ModelsMap();
+    holderModels.setModels(List.of(holderMap));
+    final Components components = new Components();
+    schemas.forEach(components::addSchemas);
+
+    ConstraintChecks.mark(
+        Map.of("Item", itemsMap, "Holder", holderModels), new OpenAPI().components(components));
+
+    assertEquals(null, holderModel.vendorExtensions.get("constraintProps"));
+    assertEquals(true, itemModel.vendorExtensions.get("hasConstraintValidation"));
+  }
+
+  @Test
   @DisplayName("a subtype comes before its parent and unrelated models keep their order")
   void subtypesComeBeforeTheirParents() {
     final CodegenModel parent = new CodegenModel();
