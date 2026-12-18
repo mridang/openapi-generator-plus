@@ -791,6 +791,30 @@ class AbstractBetterCodegenTest {
   }
 
   @Test
+  @DisplayName("a discriminator defaultMapping reaches the generated union whatever ran before the spec was read")
+  void aDefaultMappingReachesTheGeneratedUnion(@TempDir final Path dir) throws IOException {
+    final Path spec = dir.resolve("openapi.yaml");
+    Files.writeString(spec, "openapi: 3.1.0\ninfo:\n  title: Probe\n  version: '1'\npaths: {}\n"
+        + "components:\n  schemas:\n"
+        + "    Letter:\n      type: object\n      properties:\n        kind: {type: string}\n"
+        + "    Packet:\n      type: object\n      properties:\n        kind: {type: string}\n"
+        + "    Parcel:\n      oneOf:\n        - $ref: '#/components/schemas/Letter'\n"
+        + "        - $ref: '#/components/schemas/Packet'\n      discriminator:\n"
+        + "        propertyName: kind\n        mapping:\n          letter: '#/components/schemas/Letter'\n"
+        + "          packet: '#/components/schemas/Packet'\n"
+        + "        defaultMapping: '#/components/schemas/Letter'\n",
+        StandardCharsets.UTF_8);
+    final Path out = dir.resolve("out");
+    ProbeGenerator.generate("go-plus", Map.of("skipFormatter", "true"), out, spec.toString());
+
+    try (java.util.stream.Stream<Path> files = Files.walk(out)) {
+      final String model = Files.readString(
+          files.filter(f -> f.endsWith("parcel.go")).findFirst().orElseThrow());
+      assertTrue(model.contains("defaultMapping (D187)"), model);
+    }
+  }
+
+  @Test
   @DisplayName("a property named like its model takes the Value suffix where the language forbids it")
   // Only C# can clash here: the camel-cased Swift and Dart field never equals the PascalCase type.
   void propertyNamedLikeItsModelIsRenamedWhereForbidden(@TempDir final Path dir) throws IOException {
