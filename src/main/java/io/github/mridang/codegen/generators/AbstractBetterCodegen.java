@@ -10613,6 +10613,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // (direct self-reference or mutual recursion) so value-type languages
         // (Rust, Swift) compile instead of producing an infinite-size type.
         RecursionIndirection.apply(result, modelDescriptor());
+        // The defaults are spelled first: a validator asks the decided field whether it admits null, and a
+        // field with a default is declared without the null that the same field has before its default.
+        SpelledDefaults.overlay(result, modelDescriptor(), this::expandModelLayout);
         // D189: the models the opt-in constraint validator checks, for its supporting file.
         final List<CodegenModel> constraintModels = ConstraintChecks.mark(result, openAPI);
         constraintSyntax().spell(constraintModels);
@@ -10620,7 +10623,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         additionalProperties.put(
                 "constraintModelsBySubtype", ConstraintChecks.bySubtypeFirst(constraintModels));
         additionalProperties.put("hasConstraintModels", !constraintModels.isEmpty());
-        SpelledDefaults.overlay(result, modelDescriptor(), this::expandModelLayout);
         noteModels(result);
         final ModelDescriptor unionDescriptor = modelDescriptor();
         if (unionDescriptor.parentForm() == ModelDescriptor.ParentForm.UNION) {

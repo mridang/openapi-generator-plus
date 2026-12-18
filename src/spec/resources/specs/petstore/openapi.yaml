@@ -6045,6 +6045,12 @@ components:
           additionalProperties:
             type: integer
             format: int32
+        # An optional list with a default is declared without null, so the validator must not test it for null.
+        history:
+          type: array
+          default: []
+          items:
+            $ref: '#/components/schemas/Allowance'
         # A map whose values are an inline enum has no model of its own, so the generator names one.
         roles:
           type: object
