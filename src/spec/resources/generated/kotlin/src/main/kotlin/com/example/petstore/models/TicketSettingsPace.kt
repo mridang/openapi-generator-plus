@@ -137,7 +137,7 @@ class TicketSettingsPace(
                 jsonEncoder.encodeJsonElement(
                     com.example.petstore.ObjectSerializer.encodeVariant(
                         jsonEncoder.json,
-                        kotlinx.serialization.serializer<TicketMood>(),
+                        jsonEncoder.json.serializersModule.serializer<TicketMood>(),
                         instance as TicketMood,
                     ),
                 )
@@ -149,7 +149,7 @@ class TicketSettingsPace(
                 jsonEncoder.encodeJsonElement(
                     com.example.petstore.ObjectSerializer.encodeVariant(
                         jsonEncoder.json,
-                        kotlinx.serialization.serializer<TicketTempo>(),
+                        jsonEncoder.json.serializersModule.serializer<TicketTempo>(),
                         instance as TicketTempo,
                     ),
                 )
@@ -188,7 +188,7 @@ class TicketSettingsPace(
             try {
                 return TicketSettingsPace(
                     strictJson.decodeFromJsonElement(
-                        kotlinx.serialization.serializer<TicketMood>(),
+                        strictJson.serializersModule.serializer<TicketMood>(),
                         element,
                     ),
                 )
@@ -198,7 +198,7 @@ class TicketSettingsPace(
             try {
                 return TicketSettingsPace(
                     strictJson.decodeFromJsonElement(
-                        kotlinx.serialization.serializer<TicketTempo>(),
+                        strictJson.serializersModule.serializer<TicketTempo>(),
                         element,
                     ),
                 )

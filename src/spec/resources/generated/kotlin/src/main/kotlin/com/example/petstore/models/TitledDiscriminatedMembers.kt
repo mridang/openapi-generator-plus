@@ -137,7 +137,7 @@ class TitledDiscriminatedMembers(
                 jsonEncoder.encodeJsonElement(
                     com.example.petstore.ObjectSerializer.encodeVariant(
                         jsonEncoder.json,
-                        kotlinx.serialization.serializer<DryFood>(),
+                        jsonEncoder.json.serializersModule.serializer<DryFood>(),
                         instance as DryFood,
                     ),
                 )
@@ -149,7 +149,7 @@ class TitledDiscriminatedMembers(
                 jsonEncoder.encodeJsonElement(
                     com.example.petstore.ObjectSerializer.encodeVariant(
                         jsonEncoder.json,
-                        kotlinx.serialization.serializer<WetFood>(),
+                        jsonEncoder.json.serializersModule.serializer<WetFood>(),
                         instance as WetFood,
                     ),
                 )
@@ -188,7 +188,7 @@ class TitledDiscriminatedMembers(
             try {
                 return TitledDiscriminatedMembers(
                     strictJson.decodeFromJsonElement(
-                        kotlinx.serialization.serializer<DryFood>(),
+                        strictJson.serializersModule.serializer<DryFood>(),
                         element,
                     ),
                 )
@@ -198,7 +198,7 @@ class TitledDiscriminatedMembers(
             try {
                 return TitledDiscriminatedMembers(
                     strictJson.decodeFromJsonElement(
-                        kotlinx.serialization.serializer<WetFood>(),
+                        strictJson.serializersModule.serializer<WetFood>(),
                         element,
                     ),
                 )

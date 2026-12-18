@@ -147,6 +147,12 @@ defmodule PetstoreClient.ConstraintValidator do
       :ok
     end)
 
+    check_field(value.fee, prefix <> "fee", fn field, path ->
+      if field > 100, do: fail(path, "must be less than or equal to 100")
+      if not multiple_of?(field, 0.01), do: fail(path, "must be a multiple of 0.01")
+      :ok
+    end)
+
     check_field(value.codes, prefix <> "codes", fn field, path ->
       if shorter?(length(field), 1), do: fail(path, "must have at least 1 items")
       if longer?(length(field), 3), do: fail(path, "must have at most 3 items")

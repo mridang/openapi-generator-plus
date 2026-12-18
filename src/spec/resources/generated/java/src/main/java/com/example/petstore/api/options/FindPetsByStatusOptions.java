@@ -100,9 +100,9 @@ public final class FindPetsByStatusOptions {
   }
 
   /**
-   * Sets the {@code 2ndPage} parameter.
+   * Sets the {@code n2ndPage} parameter.
    *
-   * @param n2ndPage the {@code 2ndPage} parameter
+   * @param n2ndPage the {@code n2ndPage} parameter
    * @return this options instance for chaining
    */
   public FindPetsByStatusOptions n2ndPage(Integer n2ndPage) {
@@ -111,9 +111,9 @@ public final class FindPetsByStatusOptions {
   }
 
   /**
-   * Returns the {@code 2ndPage} parameter.
+   * Returns the {@code n2ndPage} parameter.
    *
-   * @return the {@code 2ndPage} parameter, or {@code null} if unset
+   * @return the {@code n2ndPage} parameter, or {@code null} if unset
    */
   @Nullable
   public Integer n2ndPage() {
@@ -121,7 +121,7 @@ public final class FindPetsByStatusOptions {
   }
 
   /**
-   * Sets the {@code Report-Date} parameter.
+   * Sets the {@code reportDate} parameter.
    *
    * <p>Reference date for the report.
    *
@@ -134,11 +134,11 @@ public final class FindPetsByStatusOptions {
   }
 
   /**
-   * Returns the {@code Report-Date} parameter.
+   * Returns the {@code reportDate} parameter.
    *
    * <p>Reference date for the report.
    *
-   * @return the {@code Report-Date} parameter, or {@code null} if unset
+   * @return the {@code reportDate} parameter, or {@code null} if unset
    */
   @Nullable
   public LocalDate reportDate() {

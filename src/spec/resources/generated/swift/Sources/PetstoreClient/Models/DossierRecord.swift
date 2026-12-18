@@ -12,20 +12,25 @@ import Foundation
 /// DossierRecord is a model class generated from the OpenAPI schema.
 public struct DossierRecord: Codable, Sendable, Equatable, Hashable {
   public let value: Double?
+  /// Seconds a record stays open
+  public let window: Double
   /// Free-form annotations of the dossier
   public let annotations: [String: String]?
   public let steps: [DossierStep]?
 
   enum CodingKeys: String, CodingKey, CaseIterable {
     case value = "value"
+    case window = "window"
     case annotations = "annotations"
     case steps = "steps"
   }
 
   /// Creates a new DossierRecord instance.
   public init(
-    value: Double? = nil, annotations: [String: String]? = nil, steps: [DossierStep]? = nil
+    window: Double = 125, value: Double? = nil, annotations: [String: String]? = nil,
+    steps: [DossierStep]? = nil
   ) {
+    self.window = window
     self.value = value
     self.annotations = annotations
     self.steps = steps
@@ -35,11 +40,12 @@ public struct DossierRecord: Codable, Sendable, Equatable, Hashable {
   /// property left out keeps its value; to clear an optional property pass
   /// `.some(nil)`, since a bare `nil` also means "keep".
   public func copy(
-    value: Double?? = .none, annotations: [String: String]?? = .none, steps: [DossierStep]?? = .none
+    window: Double? = nil, value: Double?? = .none, annotations: [String: String]?? = .none,
+    steps: [DossierStep]?? = .none
   ) -> DossierRecord {
     return DossierRecord(
-      value: value ?? self.value, annotations: annotations ?? self.annotations,
-      steps: steps ?? self.steps)
+      window: window ?? self.window, value: value ?? self.value,
+      annotations: annotations ?? self.annotations, steps: steps ?? self.steps)
   }
 
   /// Decodes this instance from the given decoder.
@@ -55,6 +61,12 @@ public struct DossierRecord: Codable, Sendable, Equatable, Hashable {
   public init(from decoder: Decoder) throws {
     let container = try decoder.container(keyedBy: CodingKeys.self)
     self.value = try container.decodeIfPresent(Double.self, forKey: .value)
+    /* A required property that carries a default (a discriminator value, for
+       one) is filled with that default when the key is absent. */
+    self.window =
+      container.contains(.window)
+      ? try container.decode(Double.self, forKey: .window)
+      : 125
     self.annotations = try container.decodeIfPresent([String: String].self, forKey: .annotations)
     self.steps = try container.decodeIfPresent([DossierStep].self, forKey: .steps)
   }
@@ -68,6 +80,7 @@ public struct DossierRecord: Codable, Sendable, Equatable, Hashable {
   public func encode(to encoder: Encoder) throws {
     var container = encoder.container(keyedBy: CodingKeys.self)
     try container.encodeIfPresent(ObjectSerializer.ordered(self.value), forKey: .value)
+    try container.encode(ObjectSerializer.ordered(self.window), forKey: .window)
     try container.encodeIfPresent(ObjectSerializer.ordered(self.annotations), forKey: .annotations)
     try container.encodeIfPresent(ObjectSerializer.ordered(self.steps), forKey: .steps)
   }

@@ -32,6 +32,7 @@ import com.example.petstore.api.options.GetDefaultsOptions;
 import com.example.petstore.api.options.GetDepartmentOptions;
 import com.example.petstore.api.options.GetGroupedCategoriesOptions;
 import com.example.petstore.api.options.GetInventoryOptions;
+import com.example.petstore.api.options.GetLedgerEntryOptions;
 import com.example.petstore.api.options.GetMatrixOptions;
 import com.example.petstore.api.options.GetMemoOptions;
 import com.example.petstore.api.options.GetNativeAmountOptions;
@@ -139,6 +140,9 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
 
   private static final java.lang.reflect.Type getInventoryTypeRef =
       new TypeReference<Map<String, Integer>>() {}.getType();
+
+  private static final java.lang.reflect.Type getLedgerEntryTypeRef =
+      new TypeReference<ApiResponse>() {}.getType();
 
   private static final java.lang.reflect.Type getMatrixTypeRef =
       new TypeReference<List<List<Integer>>>() {}.getType();
@@ -1551,6 +1555,126 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         null,
         "getInventory",
         "/store/inventory",
+        callRawQuery);
+  }
+
+  /**
+   * Read a ledger entry, whose path parameter is named like a local of the generated method
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param accountId (required)
+   * @param pathParam (required)
+   * @return {@code ApiResponse}
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public ApiResponse getLedgerEntry(String accountId, String pathParam) {
+    return getLedgerEntry(accountId, pathParam, null);
+  }
+
+  /**
+   * Read a ledger entry, whose path parameter is named like a local of the generated method
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param accountId (required)
+   * @param pathParam (required)
+   * @return the API result wrapping {@code ApiResponse}
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public ApiResult<ApiResponse> getLedgerEntryWithHttpInfo(String accountId, String pathParam) {
+    return getLedgerEntryWithHttpInfo(accountId, pathParam, null);
+  }
+
+  /**
+   * Read a ledger entry, whose path parameter is named like a local of the generated method The
+   * query parameter has the wire name of a path parameter, and the path parameter is named path.
+   *
+   * @param accountId (required)
+   * @param pathParam (required)
+   * @param options options for query, header, form, and cookie parameters
+   * @return {@code ApiResponse}
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public ApiResponse getLedgerEntry(
+      String accountId, String pathParam, @Nullable GetLedgerEntryOptions options) {
+    return requireBody(getLedgerEntryWithHttpInfo(accountId, pathParam, options), "getLedgerEntry");
+  }
+
+  /**
+   * Read a ledger entry, whose path parameter is named like a local of the generated method The
+   * query parameter has the wire name of a path parameter, and the path parameter is named path.
+   *
+   * @param accountId (required)
+   * @param pathParam (required)
+   * @param options options for query, header, form, and cookie parameters
+   * @return the API result wrapping {@code ApiResponse}
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public ApiResult<ApiResponse> getLedgerEntryWithHttpInfo(
+      String accountId, String pathParam, @Nullable GetLedgerEntryOptions options) {
+    if (accountId == null || accountId.isEmpty()) {
+      throw new IllegalArgumentException(
+          "Missing the required parameter 'accountId' when calling StoreApi.getLedgerEntry");
+    }
+    if (pathParam == null || pathParam.isEmpty()) {
+      throw new IllegalArgumentException(
+          "Missing the required parameter 'pathParam' when calling StoreApi.getLedgerEntry");
+    }
+    String path =
+        "/store/ledgers/{accountId}/{path}"
+            .replace(
+                "{" + "accountId" + "}",
+                (String)
+                    ValueSerializer.serializeStyled(
+                        "accountId", accountId, "path", "String", null, "simple", false))
+            .replace(
+                "{" + "path" + "}",
+                (String)
+                    ValueSerializer.serializeStyled(
+                        "path", pathParam, "path", "String", null, "simple", false));
+    Map<String, Object> queryParams = new LinkedHashMap<>();
+    if (options != null && options.accountId2() != null) {
+      ValueSerializer.putQuery(
+          queryParams,
+          "accountId",
+          ValueSerializer.serializeStyled(
+              "accountId", options.accountId2(), "query", "String", null, "form", true),
+          false);
+    }
+    Map<String, String> headerParams = new HashMap<>();
+    Integer callTimeout = options != null ? options.timeout() : null;
+    Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
+    if (callHeaders != null) {
+      headerParams.putAll(callHeaders);
+    }
+    return invokeApiForResult(
+        "getLedgerEntry",
+        "GET",
+        path,
+        queryParams,
+        headerParams,
+        null,
+        new String[] {"application/json"},
+        "application/json",
+        getLedgerEntryTypeRef,
+        resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+        callTimeout,
+        callMaxRetries,
+        null,
+        null,
+        "getLedgerEntry",
+        "/store/ledgers/{accountId}/{path}",
         callRawQuery);
   }
 

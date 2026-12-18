@@ -137,7 +137,7 @@ class RetentionLength(
                 jsonEncoder.encodeJsonElement(
                     com.example.petstore.ObjectSerializer.encodeVariant(
                         jsonEncoder.json,
-                        kotlinx.serialization.serializer<String>(),
+                        jsonEncoder.json.serializersModule.serializer<String>(),
                         instance as String,
                     ),
                 )
@@ -149,7 +149,7 @@ class RetentionLength(
                 jsonEncoder.encodeJsonElement(
                     com.example.petstore.ObjectSerializer.encodeVariant(
                         jsonEncoder.json,
-                        kotlinx.serialization.serializer<String>(),
+                        jsonEncoder.json.serializersModule.serializer<String>(),
                         instance as String,
                     ),
                 )
@@ -188,7 +188,7 @@ class RetentionLength(
             try {
                 return RetentionLength(
                     strictJson.decodeFromJsonElement(
-                        kotlinx.serialization.serializer<String>(),
+                        strictJson.serializersModule.serializer<String>(),
                         element,
                     ),
                 )
@@ -198,7 +198,7 @@ class RetentionLength(
             try {
                 return RetentionLength(
                     strictJson.decodeFromJsonElement(
-                        kotlinx.serialization.serializer<String>(),
+                        strictJson.serializersModule.serializer<String>(),
                         element,
                     ),
                 )

@@ -9,6 +9,7 @@
 
 from __future__ import annotations
 
+from decimal import Decimal
 from typing import Dict, List, Optional
 
 from pydantic import ConfigDict, Field, StrictStr
@@ -22,6 +23,11 @@ class DossierRecord(ApiModel):
     """
 
     value: Optional[JsonNumber] = Field(default=None, alias="value")
+    window: JsonNumber = Field(
+        default=Decimal("125"),
+        alias="window",
+        description="Seconds a record stays open",
+    )
     annotations: Optional[Dict[str, StrictStr]] = Field(
         default=None,
         alias="annotations",

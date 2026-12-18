@@ -243,7 +243,7 @@ profile() {
       ;;
     kotlin)
       IMAGE="gradle:9-jdk21@sha256:4a011ed0edfe2feb7dace27d1fedf22caf217918b59932a95605cb7beec142c4"
-      BUILD="gradle assemble compileTestKotlinJvm --console=plain"
+      BUILD="export GRADLE_OPTS=\"-Dorg.gradle.jvmargs=-Xmx6g -Dkotlin.daemon.jvmargs=-Xmx6g\"; gradle assemble compileTestKotlinJvm --console=plain"
       SMOKE_FILE="kotlin.kt"
       # The examples source set is compiled with the tests; the smoke program takes the place of the
       # quickstart there, so runQuickstart runs it with the SDK's own test runtime class path.
@@ -285,7 +285,7 @@ profile() {
       IMAGE="node:24-alpine"
       SETUP="npm install"
       # tsconfig.jest.json belongs to the generated tests; type-check it only when it exists.
-      BUILD="npx tsc --noEmit && if [ -f tsconfig.jest.json ]; then npx tsc -p tsconfig.jest.json; fi"
+      BUILD="export NODE_OPTIONS=--max-old-space-size=8192; npx tsc --noEmit && if [ -f tsconfig.jest.json ]; then npx tsc -p tsconfig.jest.json; fi"
       SMOKE_FILE="node.ts"
       # The package's exports point at dist/, so the SDK is built first; the program runs from the
       # SDK root so that it can import the package by name.
@@ -306,7 +306,7 @@ profile() {
       ;;
     rust)
       IMAGE="rust:1.96-slim"
-      BUILD="CARGO_BUILD_JOBS=2 cargo build"
+      BUILD="CARGO_PROFILE_DEV_DEBUG=0 CARGO_BUILD_JOBS=2 cargo build"
       SMOKE_FILE="rust.rs"
       SMOKE_RUN="mkdir -p examples && cp /smoke/rust.rs examples/smoke.rs && cargo run --quiet --example smoke"
       ;;

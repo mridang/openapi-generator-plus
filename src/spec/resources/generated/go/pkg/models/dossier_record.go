@@ -13,11 +13,14 @@ package models
 
 import (
 	"encoding/json"
+	"fmt"
 )
 
 // DossierRecord is a model class generated from the OpenAPI schema.
 type DossierRecord struct {
 	Value *float64 `json:"value,omitempty"`
+	/* Window Seconds a record stays open */
+	Window float64 `json:"window"`
 	/* Annotations Free-form annotations of the dossier */
 	Annotations *map[string]string `json:"annotations,omitempty"`
 	Steps       *[]DossierStep     `json:"steps,omitempty"`
@@ -63,6 +66,12 @@ func (o DossierRecord) WithoutValue() DossierRecord {
 	return o
 }
 
+// WithWindow returns a copy of the model with Window replaced; the receiver is unchanged.
+func (o DossierRecord) WithWindow(value float64) DossierRecord {
+	o.Window = value
+	return o
+}
+
 // WithAnnotations returns a copy of the model with Annotations replaced; the receiver is unchanged.
 func (o DossierRecord) WithAnnotations(value map[string]string) DossierRecord {
 	o.Annotations = &value
@@ -88,8 +97,10 @@ func (o DossierRecord) WithoutSteps() DossierRecord {
 }
 
 // NewDossierRecord creates a new DossierRecord instance.
-func NewDossierRecord() *DossierRecord {
-	return &DossierRecord{}
+func NewDossierRecord(window float64) *DossierRecord {
+	return &DossierRecord{
+		Window: window,
+	}
 }
 
 // MarshalJSON implements the json.Marshaler interface.
@@ -116,6 +127,14 @@ func (o *DossierRecord) UnmarshalJSON(data []byte) error {
 			return err
 		}
 	}
+	if value, ok := members["window"]; ok {
+		if isJSONNull(value) {
+			return fmt.Errorf("required field 'window' must not be null in DossierRecord")
+		}
+		if err := unmarshalValue(value, &out.Window); err != nil {
+			return err
+		}
+	}
 	if value, ok := members["annotations"]; ok {
 		if err := unmarshalValue(value, &out.Annotations); err != nil {
 			return err
@@ -125,6 +144,12 @@ func (o *DossierRecord) UnmarshalJSON(data []byte) error {
 		if err := unmarshalValue(value, &out.Steps); err != nil {
 			return err
 		}
+	}
+	if _, ok := members["window"]; !ok {
+		/* A required property that carries a default (the synthetic discriminator
+		 * default, or a schema default) is satisfied by that default when absent. */
+		var defaultWindow float64 = 125
+		out.Window = defaultWindow
 	}
 	*o = out
 	return nil

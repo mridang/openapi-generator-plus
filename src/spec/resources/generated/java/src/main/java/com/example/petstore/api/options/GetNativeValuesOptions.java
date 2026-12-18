@@ -127,9 +127,9 @@ public final class GetNativeValuesOptions {
   }
 
   /**
-   * Sets the {@code X-Address6} parameter.
+   * Sets the {@code xAddress6} parameter.
    *
-   * @param xAddress6 the {@code X-Address6} parameter
+   * @param xAddress6 the {@code xAddress6} parameter
    * @return this options instance for chaining
    */
   public GetNativeValuesOptions xAddress6(String xAddress6) {
@@ -138,9 +138,9 @@ public final class GetNativeValuesOptions {
   }
 
   /**
-   * Returns the {@code X-Address6} parameter.
+   * Returns the {@code xAddress6} parameter.
    *
-   * @return the {@code X-Address6} parameter, or {@code null} if unset
+   * @return the {@code xAddress6} parameter, or {@code null} if unset
    */
   @Nullable
   public String xAddress6() {

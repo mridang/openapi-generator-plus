@@ -137,7 +137,7 @@ class TracingConfiguration(
                 jsonEncoder.encodeJsonElement(
                     com.example.petstore.ObjectSerializer.encodeVariant(
                         jsonEncoder.json,
-                        kotlinx.serialization.serializer<String>(),
+                        jsonEncoder.json.serializersModule.serializer<String>(),
                         instance as String,
                     ),
                 )
@@ -149,7 +149,7 @@ class TracingConfiguration(
                 jsonEncoder.encodeJsonElement(
                     com.example.petstore.ObjectSerializer.encodeVariant(
                         jsonEncoder.json,
-                        kotlinx.serialization.serializer<TracingConfiguration2>(),
+                        jsonEncoder.json.serializersModule.serializer<TracingConfiguration2>(),
                         instance as TracingConfiguration2,
                     ),
                 )
@@ -188,7 +188,7 @@ class TracingConfiguration(
             try {
                 return TracingConfiguration(
                     strictJson.decodeFromJsonElement(
-                        kotlinx.serialization.serializer<String>(),
+                        strictJson.serializersModule.serializer<String>(),
                         element,
                     ),
                 )
@@ -198,7 +198,7 @@ class TracingConfiguration(
             try {
                 return TracingConfiguration(
                     strictJson.decodeFromJsonElement(
-                        kotlinx.serialization.serializer<TracingConfiguration2>(),
+                        strictJson.serializersModule.serializer<TracingConfiguration2>(),
                         element,
                     ),
                 )

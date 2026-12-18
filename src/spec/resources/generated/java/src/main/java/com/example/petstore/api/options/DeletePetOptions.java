@@ -15,7 +15,7 @@ public final class DeletePetOptions {
   public DeletePetOptions() {}
 
   /**
-   * Sets the {@code api_key} parameter.
+   * Sets the {@code apiKey} parameter.
    *
    * <p>Session cookie used for authentication.
    *
@@ -28,11 +28,11 @@ public final class DeletePetOptions {
   }
 
   /**
-   * Returns the {@code api_key} parameter.
+   * Returns the {@code apiKey} parameter.
    *
    * <p>Session cookie used for authentication.
    *
-   * @return the {@code api_key} parameter, or {@code null} if unset
+   * @return the {@code apiKey} parameter, or {@code null} if unset
    */
   @Nullable
   public String apiKey() {

@@ -1603,6 +1603,192 @@ impl StoreApi {
             .await
     }
 
+    /// Read a ledger entry, whose path parameter is named like a local of the generated method
+    /// The query parameter has the wire name of a path parameter, and the path parameter is named path.
+    /// * `options`: Options for query, header, form, and cookie parameters.
+    pub async fn get_ledger_entry(
+        &self,
+        account_id: String,
+        path_param: String,
+        options: Option<&GetLedgerEntryOptions>,
+    ) -> Result<ApiResponse, crate::Error> {
+        let result = self
+            .get_ledger_entry_with_http_info(account_id, path_param, options)
+            .await?;
+        /* convenience-empty-body-handling: a body-returning operation that
+         * receives no decodable body must surface the SDK's typed ApiException
+         * (not a silent null / zero value), matching the other SDKs. */
+        let status_code = result.status_code();
+        let raw_body = result.raw_body().to_string();
+        let headers = result.headers().clone();
+        match result.into_data() {
+            Some(data) => Ok(data),
+            None => Err(crate::Error::from(ApiException::new(
+                status_code,
+                "Expected a response body for get_ledger_entry but received none".to_string(),
+                Some(headers),
+                Some(raw_body),
+            ))),
+        }
+    }
+
+    /// Performs the get_ledger_entry operation and returns the full API result.
+    pub async fn get_ledger_entry_with_http_info(
+        &self,
+        account_id: String,
+        path_param: String,
+        options: Option<&GetLedgerEntryOptions>,
+    ) -> Result<ApiResult<ApiResponse>, crate::Error> {
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
+         * application/json, is the default
+         * and this operation declares no alternative to select. */
+        self.get_ledger_entry_invoke(account_id, path_param, options, None)
+            .await
+            .map_err(crate::Error::from)
+    }
+
+    /// Shared implementation for the get_ledger_entry operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn get_ledger_entry_invoke(
+        &self,
+        account_id: String,
+        path_param: String,
+        options: Option<&GetLedgerEntryOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> Result<ApiResult<ApiResponse>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+        if account_id.is_empty() {
+            return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling StoreApi.get_ledger_entry", "account_id"))));
+        }
+        /* A `.` or `..` segment is path navigation (RFC 3986 section 5.2.4): the
+         * URL parser would collapse it and silently re-route the request. */
+        if account_id == "." || account_id == ".." {
+            return Err(Box::new(
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
+                    format!("Path parameter '{}' must not be '.' or '..'", "accountId"),
+                ),
+            ));
+        }
+        if path_param.is_empty() {
+            return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling StoreApi.get_ledger_entry", "path_param"))));
+        }
+        /* A `.` or `..` segment is path navigation (RFC 3986 section 5.2.4): the
+         * URL parser would collapse it and silently re-route the request. */
+        if path_param == "." || path_param == ".." {
+            return Err(Box::new(
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
+                    format!("Path parameter '{}' must not be '.' or '..'", "path"),
+                ),
+            ));
+        }
+
+        let mut path = "/store/ledgers/{accountId}/{path}".to_string();
+        if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
+            "accountId",
+            Some(&object_serializer::stringify_param(
+                &account_id,
+                "simple",
+                false,
+            )?),
+            None,
+            "path",
+            "String",
+            "",
+            "simple",
+            false,
+        ) {
+            /* `serialize_styled` already percent-encodes path segments (preserving
+             * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
+             * serializer output directly — re-encoding here would double-encode
+             * (a space would become %2520, a slash %252F). */
+            path = path.replace("{accountId}", &v);
+        }
+        if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
+            "path",
+            Some(&object_serializer::stringify_param(
+                &path_param,
+                "simple",
+                false,
+            )?),
+            None,
+            "path",
+            "String",
+            "",
+            "simple",
+            false,
+        ) {
+            /* `serialize_styled` already percent-encodes path segments (preserving
+             * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
+             * serializer output directly — re-encoding here would double-encode
+             * (a space would become %2520, a slash %252F). */
+            path = path.replace("{path}", &v);
+        }
+
+        let mut query_params: Vec<(String, String, bool)> = Vec::new();
+        if let Some(opts) = options {
+            if let Some(ref val) = opts.account_id2 {
+                let object_pairs = object_serializer::object_query_pairs(val, "form", true)?;
+                if let Some(pairs) = object_pairs {
+                    for (k, v) in pairs {
+                        query_params.push((k, v, false));
+                    }
+                } else if let Some(serialized) = value_serializer::serialize_styled(
+                    "accountId",
+                    Some(&object_serializer::stringify_param(val, "form", true)?),
+                    None,
+                    "query",
+                    "String",
+                    "",
+                    "form",
+                    true,
+                ) {
+                    match serialized {
+                        SerializedValue::Single(v) => {
+                            query_params.push(("accountId".to_string(), v, false));
+                        }
+                        SerializedValue::Multi(values) => {
+                            for v in values {
+                                query_params.push(("accountId".to_string(), v, false));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        let mut header_params: HashMap<String, String> = HashMap::new();
+
+        let request_body: Option<Vec<u8>> = None;
+        let multipart: Option<Vec<(String, MultipartValue)>> = None;
+
+        let params = InvokeApiParams {
+            operation: "StoreApi.get_ledger_entry",
+            method: "GET",
+            path: &path,
+            operation_id: "getLedgerEntry",
+            url_template: "/store/ledgers/{accountId}/{path}",
+            query_params,
+            header_params,
+            body: request_body,
+            source: None,
+            multipart,
+            accepts: vec!["application/json"],
+            content_type: request_content_type,
+            return_type: "ApiResponse",
+            call: options.map(|o| o.call_options()).unwrap_or_default(),
+            error_schemas: &[],
+            /* This operation inherits the global security requirement; pass
+             * None so BaseApi falls back to the client-level authenticator. */
+            auth: None,
+        };
+
+        self.base.invoke_api_for_result::<ApiResponse>(params).await
+    }
+
     /// Returns a matrix as an array of integer arrays.
     /// * `options`: Options for query, header, form, and cookie parameters.
     pub async fn get_matrix(
@@ -4986,6 +5172,18 @@ pub trait StoreApiTrait {
         &self,
         options: Option<&GetInventoryOptions>,
     ) -> impl Future<Output = Result<ApiResult<std::collections::HashMap<String, i32>>, crate::Error>>;
+    fn get_ledger_entry(
+        &self,
+        account_id: String,
+        path_param: String,
+        options: Option<&GetLedgerEntryOptions>,
+    ) -> impl Future<Output = Result<ApiResponse, crate::Error>>;
+    fn get_ledger_entry_with_http_info(
+        &self,
+        account_id: String,
+        path_param: String,
+        options: Option<&GetLedgerEntryOptions>,
+    ) -> impl Future<Output = Result<ApiResult<ApiResponse>, crate::Error>>;
     fn get_matrix(
         &self,
         options: Option<&GetMatrixOptions>,
@@ -5452,6 +5650,23 @@ impl StoreApiTrait for StoreApi {
     ) -> impl Future<Output = Result<ApiResult<std::collections::HashMap<String, i32>>, crate::Error>>
     {
         StoreApi::get_inventory_with_http_info(self, options)
+    }
+    fn get_ledger_entry(
+        &self,
+        account_id: String,
+        path_param: String,
+        options: Option<&GetLedgerEntryOptions>,
+    ) -> impl Future<Output = Result<ApiResponse, crate::Error>> {
+        StoreApi::get_ledger_entry(self, account_id, path_param, options)
+    }
+
+    fn get_ledger_entry_with_http_info(
+        &self,
+        account_id: String,
+        path_param: String,
+        options: Option<&GetLedgerEntryOptions>,
+    ) -> impl Future<Output = Result<ApiResult<ApiResponse>, crate::Error>> {
+        StoreApi::get_ledger_entry_with_http_info(self, account_id, path_param, options)
     }
     fn get_matrix(
         &self,

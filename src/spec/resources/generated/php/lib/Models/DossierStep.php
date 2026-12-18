@@ -36,17 +36,49 @@ class DossierStep implements \Ds\Hashable, \Stringable
     #[SerializedName('effect')]
     public readonly ?DossierStepEffectEnum $effect;
 
+    #[SerializedName('kind')]
+    public readonly ?\PetstoreClient\Models\DossierStepKind $kind;
+
+    #[SerializedName('verdict')]
+    public readonly ?\PetstoreClient\Models\DossierVerdict $verdict;
+
+    #[SerializedName('phase')]
+    public readonly ?\PetstoreClient\Models\DossierStepKind $phase;
+
+    /** @var \Ds\Vector<string>|null */
+    #[SerializedName('labels')]
+    public readonly ?\Ds\Vector $labels;
+
+    #[SerializedName('mode')]
+    public readonly ?\PetstoreClient\Models\DossierMode $mode;
+
+    #[SerializedName('tag')]
+    public readonly ?\PetstoreClient\Models\DossierTag $tag;
+
     /**
      * @param \Ds\Vector<string>|null $outputs
+     * @param \Ds\Vector<string>|null $labels
      */
     public function __construct(
         ?\Ds\Vector $outputs = null,
         ?\PetstoreClient\Models\DossierStepGate $gate = null,
         ?DossierStepEffectEnum $effect = null,
+        ?\PetstoreClient\Models\DossierStepKind $kind = null,
+        ?\PetstoreClient\Models\DossierVerdict $verdict = null,
+        ?\PetstoreClient\Models\DossierStepKind $phase = null,
+        ?\Ds\Vector $labels = null,
+        ?\PetstoreClient\Models\DossierMode $mode = \PetstoreClient\Models\DossierMode::DEFAULT_,
+        ?\PetstoreClient\Models\DossierTag $tag = null,
     ) {
         $this->outputs = $outputs;
         $this->gate = $gate;
         $this->effect = $effect;
+        $this->kind = $kind;
+        $this->verdict = $verdict;
+        $this->phase = $phase;
+        $this->labels = $labels;
+        $this->mode = $mode;
+        $this->tag = $tag;
     }
 
     /**
@@ -60,6 +92,12 @@ class DossierStep implements \Ds\Hashable, \Stringable
             outputs: $outputs,
             gate: $this->gate,
             effect: $this->effect,
+            kind: $this->kind,
+            verdict: $this->verdict,
+            phase: $this->phase,
+            labels: $this->labels,
+            mode: $this->mode,
+            tag: $this->tag,
         );
     }
 
@@ -72,6 +110,12 @@ class DossierStep implements \Ds\Hashable, \Stringable
             outputs: $this->outputs,
             gate: $gate,
             effect: $this->effect,
+            kind: $this->kind,
+            verdict: $this->verdict,
+            phase: $this->phase,
+            labels: $this->labels,
+            mode: $this->mode,
+            tag: $this->tag,
         );
     }
 
@@ -84,6 +128,122 @@ class DossierStep implements \Ds\Hashable, \Stringable
             outputs: $this->outputs,
             gate: $this->gate,
             effect: $effect,
+            kind: $this->kind,
+            verdict: $this->verdict,
+            phase: $this->phase,
+            labels: $this->labels,
+            mode: $this->mode,
+            tag: $this->tag,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with kind replaced. This model is not changed.
+     */
+    public function withKind(?\PetstoreClient\Models\DossierStepKind $kind): self
+    {
+        return new self(
+            outputs: $this->outputs,
+            gate: $this->gate,
+            effect: $this->effect,
+            kind: $kind,
+            verdict: $this->verdict,
+            phase: $this->phase,
+            labels: $this->labels,
+            mode: $this->mode,
+            tag: $this->tag,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with verdict replaced. This model is not changed.
+     */
+    public function withVerdict(?\PetstoreClient\Models\DossierVerdict $verdict): self
+    {
+        return new self(
+            outputs: $this->outputs,
+            gate: $this->gate,
+            effect: $this->effect,
+            kind: $this->kind,
+            verdict: $verdict,
+            phase: $this->phase,
+            labels: $this->labels,
+            mode: $this->mode,
+            tag: $this->tag,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with phase replaced. This model is not changed.
+     */
+    public function withPhase(?\PetstoreClient\Models\DossierStepKind $phase): self
+    {
+        return new self(
+            outputs: $this->outputs,
+            gate: $this->gate,
+            effect: $this->effect,
+            kind: $this->kind,
+            verdict: $this->verdict,
+            phase: $phase,
+            labels: $this->labels,
+            mode: $this->mode,
+            tag: $this->tag,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with labels replaced. This model is not changed.
+     *
+     * @param \Ds\Vector<string>|null $labels
+     */
+    public function withLabels(?\Ds\Vector $labels): self
+    {
+        return new self(
+            outputs: $this->outputs,
+            gate: $this->gate,
+            effect: $this->effect,
+            kind: $this->kind,
+            verdict: $this->verdict,
+            phase: $this->phase,
+            labels: $labels,
+            mode: $this->mode,
+            tag: $this->tag,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with mode replaced. This model is not changed.
+     */
+    public function withMode(?\PetstoreClient\Models\DossierMode $mode): self
+    {
+        return new self(
+            outputs: $this->outputs,
+            gate: $this->gate,
+            effect: $this->effect,
+            kind: $this->kind,
+            verdict: $this->verdict,
+            phase: $this->phase,
+            labels: $this->labels,
+            mode: $mode,
+            tag: $this->tag,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with tag replaced. This model is not changed.
+     */
+    public function withTag(?\PetstoreClient\Models\DossierTag $tag): self
+    {
+        return new self(
+            outputs: $this->outputs,
+            gate: $this->gate,
+            effect: $this->effect,
+            kind: $this->kind,
+            verdict: $this->verdict,
+            phase: $this->phase,
+            labels: $this->labels,
+            mode: $this->mode,
+            tag: $tag,
         );
     }
 

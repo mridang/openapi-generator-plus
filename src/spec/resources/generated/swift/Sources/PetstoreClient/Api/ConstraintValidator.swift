@@ -285,6 +285,19 @@ extension Allowance: ConstraintValidated {
       ]
     ),
     (
+      "fee",
+      [
+        ConstraintCheck(
+          .maximum,
+          limit: 100.0,
+          rule: "must be less than or equal to 100"),
+        ConstraintCheck(
+          .multipleOf,
+          limit: 0.01,
+          rule: "must be a multiple of 0.01"),
+      ]
+    ),
+    (
       "codes",
       [
         ConstraintCheck(
@@ -325,6 +338,9 @@ extension Allowance: ConstraintValidated {
     try ConstraintValidator.check(
       self.step, path: ConstraintValidator.join(path, "step"),
       checks: Self.constraintChecks.first { $0.name == "step" }?.checks ?? [])
+    try ConstraintValidator.check(
+      self.fee, path: ConstraintValidator.join(path, "fee"),
+      checks: Self.constraintChecks.first { $0.name == "fee" }?.checks ?? [])
     try ConstraintValidator.check(
       self.codes, path: ConstraintValidator.join(path, "codes"),
       checks: Self.constraintChecks.first { $0.name == "codes" }?.checks ?? [])

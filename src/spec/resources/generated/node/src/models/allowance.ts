@@ -11,8 +11,10 @@ import { AllowanceBadge } from "./allowance-badge.js";
 import { AllowanceTier } from "./allowance-tier.js";
 import { Reference } from "./reference.js";
 import { Expose, Transform, Type } from "class-transformer";
+import { Decimal } from "../brand.js";
 import {
   ObjectSerializer,
+  decodePlainNumber,
   reattachAdditionalProperties,
 } from "../object-serializer.js";
 
@@ -26,7 +28,7 @@ export class Allowance {
    * plain notation via JSON.rawJSON, every digit kept. Empty when the model
    * has no such field.
    */
-  static readonly __decimalFields: ReadonlySet<string> = new Set([]);
+  static readonly __decimalFields: ReadonlySet<string> = new Set(["fee"]);
 
   /**
    * The runtime property names of the model. ObjectSerializer.serialize reads
@@ -42,6 +44,7 @@ export class Allowance {
     "weight",
     "confirmed",
     "step",
+    "fee",
     "codes",
     "limits",
     "tier",
@@ -97,6 +100,13 @@ export class Allowance {
   /** @multipleOf 5 */
   @Expose({ name: "step" })
   readonly step?: number;
+  /** @maximum 100 */
+  /** @multipleOf 0.01 */
+  @Expose({ name: "fee" })
+  /* A bare `type: number` is a JSON number: decode keeps its exact text (no
+   * float coercion) and rejects a quoted string. */
+  @Transform(({ obj }) => decodePlainNumber(obj, "fee"), { toClassOnly: true })
+  readonly fee?: Decimal;
   /** @minItems 1 */
   /** @maxItems 3 */
   @Expose({ name: "codes" })
@@ -279,6 +289,11 @@ export class Allowance {
       throw new TypeError(
         `step is outside the 32-bit integer range, got ${this.step}`,
       );
+    }
+    /* 2.5 — `type: number` (no numeric format, or `format: decimal`) is
+     * decoded into a decimal.js Decimal from the number's exact text. */
+    if (this.fee != null && !Decimal.isDecimal(this.fee)) {
+      throw new TypeError(`fee must be a Decimal, got ${typeof this.fee}`);
     }
     if (
       this.codes != null &&
@@ -480,6 +495,9 @@ export class Allowance {
       return false;
     }
     if (!Allowance.__deepEquals(this.step, (other as Allowance).step)) {
+      return false;
+    }
+    if (!Allowance.__deepEquals(this.fee, (other as Allowance).fee, true)) {
       return false;
     }
     if (!Allowance.__deepEquals(this.codes, (other as Allowance).codes)) {

@@ -210,9 +210,9 @@ public final class GetPetTagOptions {
   }
 
   /**
-   * Sets the {@code X-Criteria} parameter.
+   * Sets the {@code xCriteria} parameter.
    *
-   * @param xCriteria the {@code X-Criteria} parameter
+   * @param xCriteria the {@code xCriteria} parameter
    * @return this options instance for chaining
    */
   public GetPetTagOptions xCriteria(PetCriteria xCriteria) {
@@ -221,9 +221,9 @@ public final class GetPetTagOptions {
   }
 
   /**
-   * Returns the {@code X-Criteria} parameter.
+   * Returns the {@code xCriteria} parameter.
    *
-   * @return the {@code X-Criteria} parameter, or {@code null} if unset
+   * @return the {@code xCriteria} parameter, or {@code null} if unset
    */
   @Nullable
   public PetCriteria xCriteria() {
@@ -231,9 +231,9 @@ public final class GetPetTagOptions {
   }
 
   /**
-   * Sets the {@code X-Fingerprint} parameter.
+   * Sets the {@code xFingerprint} parameter.
    *
-   * @param xFingerprint the {@code X-Fingerprint} parameter
+   * @param xFingerprint the {@code xFingerprint} parameter
    * @return this options instance for chaining
    */
   public GetPetTagOptions xFingerprint(byte[] xFingerprint) {
@@ -242,9 +242,9 @@ public final class GetPetTagOptions {
   }
 
   /**
-   * Returns the {@code X-Fingerprint} parameter.
+   * Returns the {@code xFingerprint} parameter.
    *
-   * @return the {@code X-Fingerprint} parameter, or {@code null} if unset
+   * @return the {@code xFingerprint} parameter, or {@code null} if unset
    */
   @Nullable
   public byte[] xFingerprint() {

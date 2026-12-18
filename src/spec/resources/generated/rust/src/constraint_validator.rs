@@ -321,6 +321,23 @@ impl Validated for crate::models::Allowance {
         {
             const CHECKS: &[Check] = &[
                 Check {
+                    kind: Kind::Maximum,
+                    limit: 100.0,
+                    pattern: "",
+                    rule: "must be less than or equal to 100",
+                },
+                Check {
+                    kind: Kind::MultipleOf,
+                    limit: 0.01,
+                    pattern: "",
+                    rule: "must be a multiple of 0.01",
+                },
+            ];
+            check(&self.fee, &join(path, "fee"), CHECKS)?;
+        }
+        {
+            const CHECKS: &[Check] = &[
+                Check {
                     kind: Kind::MinItems,
                     limit: 1.0,
                     pattern: "",

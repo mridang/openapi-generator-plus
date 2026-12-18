@@ -257,6 +257,16 @@ final class ConstraintValidator
                 self::refuse($path, 'must be a multiple of 5');
             }
         }
+        $property = $value->fee;
+        if ($property !== null) {
+            $path = self::join($prefix, 'fee');
+            if ($property > 100) {
+                self::refuse($path, 'must be less than or equal to 100');
+            }
+            if (!self::isMultipleOf($property, 0.01)) {
+                self::refuse($path, 'must be a multiple of 0.01');
+            }
+        }
         $property = $value->codes;
         if ($property instanceof \Ds\Vector) {
             $path = self::join($prefix, 'codes');

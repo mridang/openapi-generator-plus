@@ -34,6 +34,36 @@ data class DossierStep(
      */
     @SerialName("effect")
     val effect: EffectEnum? = null,
+    /**
+     * The `kind` property.
+     */
+    @SerialName("kind")
+    val kind: DossierStepKind? = null,
+    /**
+     * The `verdict` property.
+     */
+    @SerialName("verdict")
+    val verdict: DossierVerdict? = null,
+    /**
+     * The `phase` property.
+     */
+    @SerialName("phase")
+    val phase: DossierStepKind? = null,
+    /**
+     * The `labels` property.
+     */
+    @SerialName("labels")
+    val labels: List<String>? = null,
+    /**
+     * The `mode` property.
+     */
+    @SerialName("mode")
+    val mode: DossierMode? = DossierMode.DEFAULT,
+    /**
+     * The `tag` property.
+     */
+    @SerialName("tag")
+    val tag: DossierTag? = null,
 ) {
     @Serializable
     enum class EffectEnum(

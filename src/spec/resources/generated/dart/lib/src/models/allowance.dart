@@ -143,6 +143,8 @@ class Allowance {
 
   final int? step;
 
+  final double? fee;
+
   final List<String>? codes;
 
   final Map<String, int>? limits;
@@ -170,6 +172,7 @@ class Allowance {
     this.weight = AllowanceWeightEnum.number1_dot_0,
     this.confirmed = AllowanceConfirmedEnum.true_,
     this.step,
+    this.fee,
     this.codes,
     this.limits,
     this.tier,
@@ -209,6 +212,7 @@ class Allowance {
                   : null)
             : AllowanceConfirmedEnum.true_,
         step: readInt32OrNull(json['step']),
+        fee: readDoubleOrNull(json['fee']),
         codes: json['codes'] != null
             ? deserializeArray(
                 json['codes'] as List,
@@ -300,6 +304,9 @@ class Allowance {
     if (step != null) {
       json['step'] = step;
     }
+    if (fee != null) {
+      json['fee'] = fee;
+    }
     if (codes != null) {
       json['codes'] = wireListOrNull(codes, codes);
     }
@@ -344,6 +351,7 @@ class Allowance {
     Object? weight = copyUnset,
     Object? confirmed = copyUnset,
     Object? step = copyUnset,
+    Object? fee = copyUnset,
     Object? codes = copyUnset,
     Object? limits = copyUnset,
     Object? tier = copyUnset,
@@ -363,6 +371,7 @@ class Allowance {
       weight: copyField<AllowanceWeightEnum>(weight, this.weight),
       confirmed: copyField<AllowanceConfirmedEnum>(confirmed, this.confirmed),
       step: copyField<int>(step, this.step),
+      fee: copyField<double>(fee, this.fee),
       codes: copyField<List<String>>(codes, this.codes),
       limits: copyField<Map<String, int>>(limits, this.limits),
       tier: copyField<AllowanceTier>(tier, this.tier),
@@ -397,6 +406,7 @@ class Allowance {
         weight == other.weight &&
         confirmed == other.confirmed &&
         step == other.step &&
+        fee == other.fee &&
         const DeepCollectionEquality().equals(codes, other.codes) &&
         const DeepCollectionEquality().equals(limits, other.limits) &&
         tier == other.tier &&
@@ -426,6 +436,7 @@ class Allowance {
     weight,
     confirmed,
     step,
+    fee,
     const DeepCollectionEquality().hash(codes),
     const DeepCollectionEquality().hash(limits),
     tier,
@@ -443,5 +454,5 @@ class Allowance {
   /// unchanged.
   @override
   String toString() =>
-      'Allowance(label: $label, count: $count, ratio: $ratio, grade: $grade, offset: $offset, weight: $weight, confirmed: $confirmed, step: $step, codes: $codes, limits: $limits, tier: $tier, parts: $parts, rows: $rows, byGroup: $byGroup, reference: $reference, referencesByName: $referencesByName, badges: $badges)';
+      'Allowance(label: $label, count: $count, ratio: $ratio, grade: $grade, offset: $offset, weight: $weight, confirmed: $confirmed, step: $step, fee: $fee, codes: $codes, limits: $limits, tier: $tier, parts: $parts, rows: $rows, byGroup: $byGroup, reference: $reference, referencesByName: $referencesByName, badges: $badges)';
 }

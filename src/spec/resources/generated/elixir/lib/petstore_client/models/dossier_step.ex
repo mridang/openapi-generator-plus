@@ -51,13 +51,25 @@ defmodule PetstoreClient.Models.DossierStep do
   @type t :: %__MODULE__{
           outputs: [String.t()] | nil,
           gate: PetstoreClient.Models.DossierStepGate.t() | nil,
-          effect: EffectEnum.t() | nil
+          effect: EffectEnum.t() | nil,
+          kind: PetstoreClient.Models.DossierStepKind.t() | nil,
+          verdict: PetstoreClient.Models.DossierVerdict.t() | nil,
+          phase: PetstoreClient.Models.DossierStepKind.t() | nil,
+          labels: [String.t()] | nil,
+          tag: PetstoreClient.Models.DossierTag.t() | nil,
+          mode: PetstoreClient.Models.DossierMode.t() | nil
         }
 
   defstruct [
     :outputs,
     :gate,
-    :effect
+    :effect,
+    :kind,
+    :verdict,
+    :phase,
+    :labels,
+    :tag,
+    mode: :default
   ]
 
   @doc "Attribute mapping from Elixir field name to JSON key."
@@ -66,7 +78,13 @@ defmodule PetstoreClient.Models.DossierStep do
     %{
       outputs: "outputs",
       gate: "gate",
-      effect: "effect"
+      effect: "effect",
+      kind: "kind",
+      verdict: "verdict",
+      phase: "phase",
+      labels: "labels",
+      tag: "tag",
+      mode: "mode"
     }
   end
 
@@ -82,7 +100,13 @@ defmodule PetstoreClient.Models.DossierStep do
     [
       "outputs",
       "gate",
-      "effect"
+      "effect",
+      "kind",
+      "verdict",
+      "phase",
+      "labels",
+      "mode",
+      "tag"
     ]
   end
 
@@ -133,7 +157,13 @@ defmodule PetstoreClient.Models.DossierStep do
     %{
       outputs: "[String.t()]",
       gate: "DossierStepGate",
-      effect: "Enum<attach=attach,detach=detach>"
+      effect: "Enum<attach=attach,detach=detach>",
+      kind: "DossierStepKind",
+      verdict: "DossierVerdict",
+      phase: "DossierStepKind",
+      labels: "[String.t()]",
+      tag: "DossierTag",
+      mode: "DossierMode"
     }
   end
 end

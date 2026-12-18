@@ -55,7 +55,9 @@ public final class ElixirModelDescriptor {
                 // A digit-leading field takes the letter n, as every language does (digitLeadingFallback).
                 .digitPrefix("n")
                 // An enum module defines all_values/0, so no member atom may take that name.
-                .reservedEnumMembers(Set.of("all_values", "ALL_VALUES"))
+                // A member is a zero-argument function of its module, so a member named like a Kernel function of
+                // no arguments conflicts with the import where all_values() calls it.
+                .reservedEnumMembers(Set.of("all_values", "ALL_VALUES", "binding", "node", "self", "make_ref"))
                 // An enum member is an atom, written in lower case.
                 .enumMemberSpelling(EnumMemberSpelling.LOWER_CASE)
                 // A module name starts with a letter, so __refvalue names its enum Refvalue, not __refvalueEnum.

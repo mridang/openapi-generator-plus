@@ -138,7 +138,7 @@ class DossierHighlightSubject(
                 jsonEncoder.encodeJsonElement(
                     com.example.petstore.ObjectSerializer.encodeVariant(
                         jsonEncoder.json,
-                        kotlinx.serialization.serializer<DossierLetter>(),
+                        jsonEncoder.json.serializersModule.serializer<DossierLetter>(),
                         instance as DossierLetter,
                     ),
                 )
@@ -150,7 +150,7 @@ class DossierHighlightSubject(
                 jsonEncoder.encodeJsonElement(
                     com.example.petstore.ObjectSerializer.encodeVariant(
                         jsonEncoder.json,
-                        kotlinx.serialization.serializer<DossierParcel>(),
+                        jsonEncoder.json.serializersModule.serializer<DossierParcel>(),
                         instance as DossierParcel,
                     ),
                 )
@@ -189,7 +189,7 @@ class DossierHighlightSubject(
             try {
                 return DossierHighlightSubject(
                     strictJson.decodeFromJsonElement(
-                        kotlinx.serialization.serializer<DossierLetter>(),
+                        strictJson.serializersModule.serializer<DossierLetter>(),
                         element,
                     ),
                 )
@@ -199,7 +199,7 @@ class DossierHighlightSubject(
             try {
                 return DossierHighlightSubject(
                     strictJson.decodeFromJsonElement(
-                        kotlinx.serialization.serializer<DossierParcel>(),
+                        strictJson.serializersModule.serializer<DossierParcel>(),
                         element,
                     ),
                 )

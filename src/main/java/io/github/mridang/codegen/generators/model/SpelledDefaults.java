@@ -42,6 +42,7 @@ public final class SpelledDefaults {
                 final Map<String, String> spelled = new HashMap<>();
                 final Set<String> discriminators = new HashSet<>();
                 final Set<String> containers = new HashSet<>();
+                final Set<String> implicit = new HashSet<>();
                 for (final List<CodegenProperty> props : Arrays.asList(model.vars, model.allVars)) {
                     if (props == null) {
                         continue;
@@ -52,9 +53,12 @@ public final class SpelledDefaults {
                         }
                         if (prop.defaultValue != null && !prop.defaultValue.isEmpty()
                                 && !isImplicitContainerDefault(descriptor, prop)) {
-                            spelled.putIfAbsent(prop.baseName, prop.defaultValue);
+                            spelled.putIfAbsent(prop.baseName, enumMemberDefault(descriptor, layout, prop));
                             if (prop.isContainer) {
                                 containers.add(prop.baseName);
+                                if (!Boolean.TRUE.equals(prop.vendorExtensions.get("containerDefault"))) {
+                                    implicit.add(prop.baseName);
+                                }
                             }
                         }
                     }
@@ -63,7 +67,10 @@ public final class SpelledDefaults {
                 final Map<String, DecidedModel.Field> byWire = new HashMap<>();
                 for (final DecidedModel.Field field : ((DecidedModel) view).fields()) {
                     DecidedModel.Field next = field;
-                    if (field.defaultText() == null && spelled.containsKey(field.wireName())) {
+                    if (field.defaultText() == null && spelled.containsKey(field.wireName())
+                            && !isObjectModelField(field)
+                            && !isImplicitContainerOnNonContainer(
+                                    containers.contains(field.wireName()), implicit.contains(field.wireName()), field)) {
                         next = field.withSpelledDefault(spelled.get(field.wireName()),
                                 containers.contains(field.wireName()), descriptor);
                     }
@@ -93,6 +100,46 @@ public final class SpelledDefaults {
                 }
             }
         }
+    }
+
+    /**
+     * The default of a property that references an enum and takes the default of that enum: the enum's
+     * member in the descriptor's form. The base class reads the raw value through a reference into an
+     * allOf (an integer for a member of an integer enum), which is no value of the enum's type.
+     */
+    static String enumMemberDefault(
+            final ModelDescriptor descriptor, final UnaryOperator<String> layout, final CodegenProperty prop) {
+        final String pattern = descriptor.defaultForm(ModelDescriptor.DefaultForm.ENUM_MEMBER);
+        if (pattern == null || prop.isContainer || !Boolean.TRUE.equals(prop.vendorExtensions.get("siblingDefaultIsEnum"))
+                || prop.vendorExtensions.get("siblingDefaultEnumType") == null
+                || prop.vendorExtensions.get("siblingDefaultEnumVar") == null) {
+            return prop.defaultValue;
+        }
+        return ModelDescriptor.fill(layout.apply(pattern),
+                String.valueOf(prop.vendorExtensions.get("siblingDefaultEnumType")),
+                String.valueOf(prop.vendorExtensions.get("siblingDefaultEnumVar")));
+    }
+
+    /**
+     * Whether the container default the base class spelled for a property is not one the schema declared
+     * and the generated field is no container. A child that restates an array its parent declares as a
+     * union (or a model) has the property's container shape in the base class and the parent's type here,
+     * and an empty list is no value of that type.
+     */
+    static boolean isImplicitContainerOnNonContainer(
+            final boolean container, final boolean implicit, final DecidedModel.Field field) {
+        final Shape shape = field.shape();
+        return container && implicit && shape != null && !shape.list() && !shape.map() && !shape.tuple();
+    }
+
+    /**
+     * Whether the field holds a model: a model-typed property that also lists additional properties has
+     * the base class's map literal as its default, which is no value of the model's type. A model's
+     * declared default is decided before this overlay, so none is left to spell here.
+     */
+    static boolean isObjectModelField(final DecidedModel.Field field) {
+        final Shape shape = field.shape();
+        return shape != null && shape.object() && !shape.freeForm() && shape.refName() != null;
     }
 
     /** Whether a spelled default is the descriptor's literal for an empty list or map. */

@@ -28,6 +28,12 @@ data class DossierRecord(
     @Contextual
     val value: BigDecimal? = null,
     /**
+     * Seconds a record stays open
+     */
+    @SerialName("window")
+    @Contextual
+    val window: BigDecimal = java.math.BigDecimal("125"),
+    /**
      * Free-form annotations of the dossier
      */
     @SerialName("annotations")
@@ -56,6 +62,7 @@ data class DossierRecord(
         } else if (other.value != null) {
             return false
         }
+        if (window.compareTo(other.window) != 0) return false
         if (annotations != other.annotations) return false
         if (steps != other.steps) return false
         return true
@@ -64,6 +71,7 @@ data class DossierRecord(
     override fun hashCode(): Int {
         var result = 0
         result = 31 * result + (value?.stripTrailingZeros()?.hashCode() ?: 0)
+        result = 31 * result + window.stripTrailingZeros().hashCode()
         result = 31 * result + (annotations?.hashCode() ?: 0)
         result = 31 * result + (steps?.hashCode() ?: 0)
         return result
@@ -78,6 +86,7 @@ data class DossierRecord(
     override fun toString(): String =
         listOf(
             "value=" + renderForToString(value),
+            "window=" + renderForToString(window),
             "annotations=" + renderForToString(annotations),
             "steps=" + renderForToString(steps),
         ).joinToString(", ", "DossierRecord(", ")")

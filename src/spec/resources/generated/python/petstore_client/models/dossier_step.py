@@ -40,6 +40,14 @@ class DossierStep(ApiModel):
     effect: Optional[DossierStepEffectEnum] = Field(
         default=None, alias="effect", description="What the step does"
     )
+    kind: Optional[DossierStepKind] = Field(default=None, alias="kind")
+    verdict: Optional[DossierVerdict] = Field(default=None, alias="verdict")
+    phase: Optional[DossierStepKind] = Field(default=None, alias="phase")
+    labels: Optional[List[StrictStr]] = Field(default=None, alias="labels")
+    mode: Optional[DossierMode] = Field(
+        default_factory=lambda: DossierMode.DEFAULT, alias="mode"
+    )
+    tag: Optional[DossierTag] = Field(default=None, alias="tag")
 
     # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs
@@ -55,6 +63,10 @@ class DossierStep(ApiModel):
         return hash_model(self)
 
 
+from petstore_client.models.dossier_mode import DossierMode
 from petstore_client.models.dossier_step_gate import DossierStepGate
+from petstore_client.models.dossier_step_kind import DossierStepKind
+from petstore_client.models.dossier_tag import DossierTag
+from petstore_client.models.dossier_verdict import DossierVerdict
 
 DossierStep.model_rebuild(raise_errors=False)

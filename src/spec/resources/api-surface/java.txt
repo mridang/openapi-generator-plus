@@ -1002,6 +1002,8 @@ com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<com.exa
 com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<com.example.petstore.models.Account> createAccountWithHttpInfo(com.example.petstore.models.Account, com.example.petstore.api.options.CreateAccountOptions)
 com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<com.example.petstore.models.ApiResponse> getAuditTrailWithHttpInfo()
 com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<com.example.petstore.models.ApiResponse> getAuditTrailWithHttpInfo(com.example.petstore.api.options.GetAuditTrailOptions)
+com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<com.example.petstore.models.ApiResponse> getLedgerEntryWithHttpInfo(java.lang.String, java.lang.String)
+com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<com.example.petstore.models.ApiResponse> getLedgerEntryWithHttpInfo(java.lang.String, java.lang.String, com.example.petstore.api.options.GetLedgerEntryOptions)
 com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<com.example.petstore.models.AuditShelvesResponse> auditShelvesWithHttpInfo()
 com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<com.example.petstore.models.AuditShelvesResponse> auditShelvesWithHttpInfo(com.example.petstore.api.options.AuditShelvesOptions)
 com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<com.example.petstore.models.Category> getBySwatchWithHttpInfo(com.example.petstore.models.Swatch)
@@ -1087,6 +1089,8 @@ com.example.petstore.api.StoreApi: public com.example.petstore.models.Account cr
 com.example.petstore.api.StoreApi: public com.example.petstore.models.Account createAccount(com.example.petstore.models.Account, com.example.petstore.api.options.CreateAccountOptions)
 com.example.petstore.api.StoreApi: public com.example.petstore.models.ApiResponse getAuditTrail()
 com.example.petstore.api.StoreApi: public com.example.petstore.models.ApiResponse getAuditTrail(com.example.petstore.api.options.GetAuditTrailOptions)
+com.example.petstore.api.StoreApi: public com.example.petstore.models.ApiResponse getLedgerEntry(java.lang.String, java.lang.String)
+com.example.petstore.api.StoreApi: public com.example.petstore.models.ApiResponse getLedgerEntry(java.lang.String, java.lang.String, com.example.petstore.api.options.GetLedgerEntryOptions)
 com.example.petstore.api.StoreApi: public com.example.petstore.models.AuditShelvesResponse auditShelves()
 com.example.petstore.api.StoreApi: public com.example.petstore.models.AuditShelvesResponse auditShelves(com.example.petstore.api.options.AuditShelvesOptions)
 com.example.petstore.api.StoreApi: public com.example.petstore.models.Category getBySwatch(com.example.petstore.models.Swatch)
@@ -1158,6 +1162,7 @@ com.example.petstore.api.StoreApi: public void traceMemo(java.lang.String)
 com.example.petstore.api.StoreApi: public void traceMemo(java.lang.String, com.example.petstore.api.options.TraceMemoOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.models.Account> createAccountWithHttpInfo(com.example.petstore.models.Account, com.example.petstore.api.options.CreateAccountOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.models.ApiResponse> getAuditTrailWithHttpInfo(com.example.petstore.api.options.GetAuditTrailOptions)
+com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.models.ApiResponse> getLedgerEntryWithHttpInfo(java.lang.String, java.lang.String, com.example.petstore.api.options.GetLedgerEntryOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.models.AuditShelvesResponse> auditShelvesWithHttpInfo(com.example.petstore.api.options.AuditShelvesOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.models.Category> getBySwatchWithHttpInfo(com.example.petstore.models.Swatch, com.example.petstore.api.options.GetBySwatchOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.models.CountShelvesResponse> countShelvesWithHttpInfo(com.example.petstore.api.options.CountShelvesOptions)
@@ -1203,6 +1208,7 @@ com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.SseStream<java.lang.String> watchNoticesStream(com.example.petstore.api.options.WatchNoticesOptions, com.example.petstore.StreamOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.models.Account createAccount(com.example.petstore.models.Account, com.example.petstore.api.options.CreateAccountOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.models.ApiResponse getAuditTrail(com.example.petstore.api.options.GetAuditTrailOptions)
+com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.models.ApiResponse getLedgerEntry(java.lang.String, java.lang.String, com.example.petstore.api.options.GetLedgerEntryOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.models.AuditShelvesResponse auditShelves(com.example.petstore.api.options.AuditShelvesOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.models.Category getBySwatch(com.example.petstore.models.Swatch, com.example.petstore.api.options.GetBySwatchOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.models.CountShelvesResponse countShelves(com.example.petstore.api.options.CountShelvesOptions)
@@ -1240,6 +1246,7 @@ com.example.petstore.api.StoreApiInterface: public abstract void submitTicket_0(
 com.example.petstore.api.StoreApiInterface: public abstract void traceMemo(java.lang.String, com.example.petstore.api.options.TraceMemoOptions)
 com.example.petstore.api.StoreApiInterface: public default com.example.petstore.ApiResult<com.example.petstore.models.Account> createAccountWithHttpInfo(com.example.petstore.models.Account)
 com.example.petstore.api.StoreApiInterface: public default com.example.petstore.ApiResult<com.example.petstore.models.ApiResponse> getAuditTrailWithHttpInfo()
+com.example.petstore.api.StoreApiInterface: public default com.example.petstore.ApiResult<com.example.petstore.models.ApiResponse> getLedgerEntryWithHttpInfo(java.lang.String, java.lang.String)
 com.example.petstore.api.StoreApiInterface: public default com.example.petstore.ApiResult<com.example.petstore.models.AuditShelvesResponse> auditShelvesWithHttpInfo()
 com.example.petstore.api.StoreApiInterface: public default com.example.petstore.ApiResult<com.example.petstore.models.Category> getBySwatchWithHttpInfo(com.example.petstore.models.Swatch)
 com.example.petstore.api.StoreApiInterface: public default com.example.petstore.ApiResult<com.example.petstore.models.CountShelvesResponse> countShelvesWithHttpInfo()
@@ -1284,6 +1291,7 @@ com.example.petstore.api.StoreApiInterface: public default com.example.petstore.
 com.example.petstore.api.StoreApiInterface: public default com.example.petstore.SseStream<java.lang.String> watchNoticesStream(com.example.petstore.api.options.WatchNoticesOptions)
 com.example.petstore.api.StoreApiInterface: public default com.example.petstore.models.Account createAccount(com.example.petstore.models.Account)
 com.example.petstore.api.StoreApiInterface: public default com.example.petstore.models.ApiResponse getAuditTrail()
+com.example.petstore.api.StoreApiInterface: public default com.example.petstore.models.ApiResponse getLedgerEntry(java.lang.String, java.lang.String)
 com.example.petstore.api.StoreApiInterface: public default com.example.petstore.models.AuditShelvesResponse auditShelves()
 com.example.petstore.api.StoreApiInterface: public default com.example.petstore.models.Category getBySwatch(com.example.petstore.models.Swatch)
 com.example.petstore.api.StoreApiInterface: public default com.example.petstore.models.CountShelvesResponse countShelves()
@@ -1668,6 +1676,17 @@ com.example.petstore.api.options.GetInventoryOptions: public java.lang.Integer m
 com.example.petstore.api.options.GetInventoryOptions: public java.lang.Integer timeout()
 com.example.petstore.api.options.GetInventoryOptions: public java.lang.String rawQuery()
 com.example.petstore.api.options.GetInventoryOptions: public java.util.Map<java.lang.String, java.lang.String> headers()
+com.example.petstore.api.options.GetLedgerEntryOptions: public com.example.petstore.api.options.GetLedgerEntryOptions accountId2(java.lang.String)
+com.example.petstore.api.options.GetLedgerEntryOptions: public com.example.petstore.api.options.GetLedgerEntryOptions headers(java.util.Map<java.lang.String, java.lang.String>)
+com.example.petstore.api.options.GetLedgerEntryOptions: public com.example.petstore.api.options.GetLedgerEntryOptions maxRetries(java.lang.Integer)
+com.example.petstore.api.options.GetLedgerEntryOptions: public com.example.petstore.api.options.GetLedgerEntryOptions rawQuery(java.lang.String)
+com.example.petstore.api.options.GetLedgerEntryOptions: public com.example.petstore.api.options.GetLedgerEntryOptions timeout(java.lang.Integer)
+com.example.petstore.api.options.GetLedgerEntryOptions: public com.example.petstore.api.options.GetLedgerEntryOptions()
+com.example.petstore.api.options.GetLedgerEntryOptions: public java.lang.Integer maxRetries()
+com.example.petstore.api.options.GetLedgerEntryOptions: public java.lang.Integer timeout()
+com.example.petstore.api.options.GetLedgerEntryOptions: public java.lang.String accountId2()
+com.example.petstore.api.options.GetLedgerEntryOptions: public java.lang.String rawQuery()
+com.example.petstore.api.options.GetLedgerEntryOptions: public java.util.Map<java.lang.String, java.lang.String> headers()
 com.example.petstore.api.options.GetMatrixOptions: public com.example.petstore.api.options.GetMatrixOptions headers(java.util.Map<java.lang.String, java.lang.String>)
 com.example.petstore.api.options.GetMatrixOptions: public com.example.petstore.api.options.GetMatrixOptions maxRetries(java.lang.Integer)
 com.example.petstore.api.options.GetMatrixOptions: public com.example.petstore.api.options.GetMatrixOptions rawQuery(java.lang.String)
@@ -3067,6 +3086,7 @@ com.example.petstore.models.Allowance$Builder: public com.example.petstore.model
 com.example.petstore.models.Allowance$Builder: public com.example.petstore.models.Allowance$Builder codes(java.util.List<java.lang.String>)
 com.example.petstore.models.Allowance$Builder: public com.example.petstore.models.Allowance$Builder confirmed(com.example.petstore.models.Allowance$ConfirmedEnum)
 com.example.petstore.models.Allowance$Builder: public com.example.petstore.models.Allowance$Builder count(java.lang.Integer)
+com.example.petstore.models.Allowance$Builder: public com.example.petstore.models.Allowance$Builder fee(java.math.BigDecimal)
 com.example.petstore.models.Allowance$Builder: public com.example.petstore.models.Allowance$Builder grade(com.example.petstore.models.Allowance$GradeEnum)
 com.example.petstore.models.Allowance$Builder: public com.example.petstore.models.Allowance$Builder label(java.lang.String)
 com.example.petstore.models.Allowance$Builder: public com.example.petstore.models.Allowance$Builder limits(java.util.Map<java.lang.String, java.lang.Integer>)
@@ -3122,6 +3142,7 @@ com.example.petstore.models.Allowance: public final java.lang.Double ratio
 com.example.petstore.models.Allowance: public final java.lang.Integer count
 com.example.petstore.models.Allowance: public final java.lang.Integer step
 com.example.petstore.models.Allowance: public final java.lang.String label
+com.example.petstore.models.Allowance: public final java.math.BigDecimal fee
 com.example.petstore.models.Allowance: public final java.util.List<com.example.petstore.models.AllowanceTier> parts
 com.example.petstore.models.Allowance: public final java.util.List<java.lang.String> codes
 com.example.petstore.models.Allowance: public final java.util.List<java.util.List<com.example.petstore.models.AllowanceTier>> rows
@@ -3586,6 +3607,30 @@ com.example.petstore.models.DossierClassification: public final com.example.pets
 com.example.petstore.models.DossierClassification: public int hashCode()
 com.example.petstore.models.DossierClassification: public java.lang.String toString()
 com.example.petstore.models.DossierClassification: public static com.example.petstore.models.DossierClassification$Builder builder()
+com.example.petstore.models.DossierEither: public boolean equals(java.lang.Object)
+com.example.petstore.models.DossierEither: public boolean isDossierLetter()
+com.example.petstore.models.DossierEither: public boolean isDossierParcel()
+com.example.petstore.models.DossierEither: public com.example.petstore.models.DossierEither(java.lang.Object)
+com.example.petstore.models.DossierEither: public com.example.petstore.models.DossierEither(java.util.List<java.lang.Object>)
+com.example.petstore.models.DossierEither: public int hashCode()
+com.example.petstore.models.DossierEither: public java.lang.Object getActualInstance()
+com.example.petstore.models.DossierEither: public java.util.List<java.lang.Object> getMatchedInstances()
+com.example.petstore.models.DossierEither: public java.util.Optional<com.example.petstore.models.DossierLetter> asDossierLetter()
+com.example.petstore.models.DossierEither: public java.util.Optional<com.example.petstore.models.DossierParcel> asDossierParcel()
+com.example.petstore.models.DossierEither: public static com.example.petstore.models.DossierEither ofDossierLetter(com.example.petstore.models.DossierLetter)
+com.example.petstore.models.DossierEither: public static com.example.petstore.models.DossierEither ofDossierParcel(com.example.petstore.models.DossierParcel)
+com.example.petstore.models.DossierEnvelope: public boolean equals(java.lang.Object)
+com.example.petstore.models.DossierEnvelope: public boolean isDossierLetter()
+com.example.petstore.models.DossierEnvelope: public boolean isDossierParcel()
+com.example.petstore.models.DossierEnvelope: public com.example.petstore.models.DossierEnvelope(java.lang.Object)
+com.example.petstore.models.DossierEnvelope: public com.example.petstore.models.DossierEnvelope(java.util.List<java.lang.Object>)
+com.example.petstore.models.DossierEnvelope: public int hashCode()
+com.example.petstore.models.DossierEnvelope: public java.lang.Object getActualInstance()
+com.example.petstore.models.DossierEnvelope: public java.util.List<java.lang.Object> getMatchedInstances()
+com.example.petstore.models.DossierEnvelope: public java.util.Optional<com.example.petstore.models.DossierLetter> asDossierLetter()
+com.example.petstore.models.DossierEnvelope: public java.util.Optional<com.example.petstore.models.DossierParcel> asDossierParcel()
+com.example.petstore.models.DossierEnvelope: public static com.example.petstore.models.DossierEnvelope ofDossierLetter(com.example.petstore.models.DossierLetter)
+com.example.petstore.models.DossierEnvelope: public static com.example.petstore.models.DossierEnvelope ofDossierParcel(com.example.petstore.models.DossierParcel)
 com.example.petstore.models.DossierFormType: public java.lang.String getValue()
 com.example.petstore.models.DossierFormType: public java.lang.String toString()
 com.example.petstore.models.DossierFormType: public static com.example.petstore.models.DossierFormType fromValue(java.lang.String)
@@ -3624,6 +3669,48 @@ com.example.petstore.models.DossierLetter: public final java.lang.Long sheets
 com.example.petstore.models.DossierLetter: public int hashCode()
 com.example.petstore.models.DossierLetter: public java.lang.String toString()
 com.example.petstore.models.DossierLetter: public static com.example.petstore.models.DossierLetter$Builder builder()
+com.example.petstore.models.DossierLifetime$Builder: public com.example.petstore.models.DossierLifetime build()
+com.example.petstore.models.DossierLifetime$Builder: public com.example.petstore.models.DossierLifetime$Builder channels(java.util.List<com.example.petstore.models.DossierLifetime$ChannelsEnum>)
+com.example.petstore.models.DossierLifetime$Builder: public com.example.petstore.models.DossierLifetime$Builder seconds(com.example.petstore.models.DossierSeconds)
+com.example.petstore.models.DossierLifetime$ChannelsEnum: public java.lang.String getValue()
+com.example.petstore.models.DossierLifetime$ChannelsEnum: public java.lang.String toString()
+com.example.petstore.models.DossierLifetime$ChannelsEnum: public static com.example.petstore.models.DossierLifetime$ChannelsEnum fromValue(java.lang.String)
+com.example.petstore.models.DossierLifetime$ChannelsEnum: public static com.example.petstore.models.DossierLifetime$ChannelsEnum valueOf(java.lang.String)
+com.example.petstore.models.DossierLifetime$ChannelsEnum: public static com.example.petstore.models.DossierLifetime$ChannelsEnum[] values()
+com.example.petstore.models.DossierLifetime$ChannelsEnum: public static final com.example.petstore.models.DossierLifetime$ChannelsEnum COURIER
+com.example.petstore.models.DossierLifetime$ChannelsEnum: public static final com.example.petstore.models.DossierLifetime$ChannelsEnum EVENT
+com.example.petstore.models.DossierLifetime$ChannelsEnum: public static final com.example.petstore.models.DossierLifetime$ChannelsEnum PORTAL
+com.example.petstore.models.DossierLifetime: public boolean equals(java.lang.Object)
+com.example.petstore.models.DossierLifetime: public com.example.petstore.models.DossierLifetime$Builder toBuilder()
+com.example.petstore.models.DossierLifetime: public com.example.petstore.models.DossierLifetime()
+com.example.petstore.models.DossierLifetime: public final com.example.petstore.models.DossierSeconds seconds
+com.example.petstore.models.DossierLifetime: public final java.util.List<com.example.petstore.models.DossierLifetime$ChannelsEnum> channels
+com.example.petstore.models.DossierLifetime: public int hashCode()
+com.example.petstore.models.DossierLifetime: public java.lang.String toString()
+com.example.petstore.models.DossierLifetime: public static com.example.petstore.models.DossierLifetime$Builder builder()
+com.example.petstore.models.DossierMode: public java.lang.String getValue()
+com.example.petstore.models.DossierMode: public java.lang.String toString()
+com.example.petstore.models.DossierMode: public static com.example.petstore.models.DossierMode fromValue(java.lang.String)
+com.example.petstore.models.DossierMode: public static com.example.petstore.models.DossierMode valueOf(java.lang.String)
+com.example.petstore.models.DossierMode: public static com.example.petstore.models.DossierMode[] values()
+com.example.petstore.models.DossierMode: public static final com.example.petstore.models.DossierMode DEFAULT_VALUE
+com.example.petstore.models.DossierMode: public static final com.example.petstore.models.DossierMode STRICT
+com.example.petstore.models.DossierOrigin$Builder: public com.example.petstore.models.DossierOrigin build()
+com.example.petstore.models.DossierOrigin$Builder: public com.example.petstore.models.DossierOrigin$Builder system(com.example.petstore.models.DossierOrigin$SystemEnum)
+com.example.petstore.models.DossierOrigin$SystemEnum: public java.lang.String getValue()
+com.example.petstore.models.DossierOrigin$SystemEnum: public java.lang.String toString()
+com.example.petstore.models.DossierOrigin$SystemEnum: public static com.example.petstore.models.DossierOrigin$SystemEnum fromValue(java.lang.String)
+com.example.petstore.models.DossierOrigin$SystemEnum: public static com.example.petstore.models.DossierOrigin$SystemEnum valueOf(java.lang.String)
+com.example.petstore.models.DossierOrigin$SystemEnum: public static com.example.petstore.models.DossierOrigin$SystemEnum[] values()
+com.example.petstore.models.DossierOrigin$SystemEnum: public static final com.example.petstore.models.DossierOrigin$SystemEnum COURIER
+com.example.petstore.models.DossierOrigin$SystemEnum: public static final com.example.petstore.models.DossierOrigin$SystemEnum PORTAL
+com.example.petstore.models.DossierOrigin: public boolean equals(java.lang.Object)
+com.example.petstore.models.DossierOrigin: public com.example.petstore.models.DossierOrigin$Builder toBuilder()
+com.example.petstore.models.DossierOrigin: public com.example.petstore.models.DossierOrigin(com.example.petstore.models.DossierOrigin$SystemEnum)
+com.example.petstore.models.DossierOrigin: public final com.example.petstore.models.DossierOrigin$SystemEnum system
+com.example.petstore.models.DossierOrigin: public int hashCode()
+com.example.petstore.models.DossierOrigin: public java.lang.String toString()
+com.example.petstore.models.DossierOrigin: public static com.example.petstore.models.DossierOrigin$Builder builder()
 com.example.petstore.models.DossierParcel$Builder: public com.example.petstore.models.DossierParcel build()
 com.example.petstore.models.DossierParcel$Builder: public com.example.petstore.models.DossierParcel$Builder grams(java.lang.Long)
 com.example.petstore.models.DossierParcel$Builder: public com.example.petstore.models.DossierParcel$Builder signer(com.example.petstore.models.DossierSigner)
@@ -3639,10 +3726,12 @@ com.example.petstore.models.DossierRecord$Builder: public com.example.petstore.m
 com.example.petstore.models.DossierRecord$Builder: public com.example.petstore.models.DossierRecord$Builder annotations(java.util.Map<java.lang.String, java.lang.String>)
 com.example.petstore.models.DossierRecord$Builder: public com.example.petstore.models.DossierRecord$Builder steps(java.util.List<com.example.petstore.models.DossierStep>)
 com.example.petstore.models.DossierRecord$Builder: public com.example.petstore.models.DossierRecord$Builder value(java.math.BigDecimal)
+com.example.petstore.models.DossierRecord$Builder: public com.example.petstore.models.DossierRecord$Builder window(java.math.BigDecimal)
 com.example.petstore.models.DossierRecord: public boolean equals(java.lang.Object)
 com.example.petstore.models.DossierRecord: public com.example.petstore.models.DossierRecord$Builder toBuilder()
-com.example.petstore.models.DossierRecord: public com.example.petstore.models.DossierRecord()
+com.example.petstore.models.DossierRecord: public com.example.petstore.models.DossierRecord(java.math.BigDecimal)
 com.example.petstore.models.DossierRecord: public final java.math.BigDecimal value
+com.example.petstore.models.DossierRecord: public final java.math.BigDecimal window
 com.example.petstore.models.DossierRecord: public final java.util.List<com.example.petstore.models.DossierStep> steps
 com.example.petstore.models.DossierRecord: public final java.util.Map<java.lang.String, java.lang.String> annotations
 com.example.petstore.models.DossierRecord: public int hashCode()
@@ -3661,6 +3750,18 @@ com.example.petstore.models.DossierRemainder: public final java.lang.String othe
 com.example.petstore.models.DossierRemainder: public int hashCode()
 com.example.petstore.models.DossierRemainder: public java.lang.String toString()
 com.example.petstore.models.DossierRemainder: public static com.example.petstore.models.DossierRemainder$Builder builder()
+com.example.petstore.models.DossierSeconds: public boolean equals(java.lang.Object)
+com.example.petstore.models.DossierSeconds: public boolean isBigDecimal()
+com.example.petstore.models.DossierSeconds: public boolean isBigDecimal2()
+com.example.petstore.models.DossierSeconds: public com.example.petstore.models.DossierSeconds(java.lang.Object)
+com.example.petstore.models.DossierSeconds: public com.example.petstore.models.DossierSeconds(java.util.List<java.lang.Object>)
+com.example.petstore.models.DossierSeconds: public int hashCode()
+com.example.petstore.models.DossierSeconds: public java.lang.Object getActualInstance()
+com.example.petstore.models.DossierSeconds: public java.util.List<java.lang.Object> getMatchedInstances()
+com.example.petstore.models.DossierSeconds: public java.util.Optional<java.math.BigDecimal> asBigDecimal()
+com.example.petstore.models.DossierSeconds: public java.util.Optional<java.math.BigDecimal> asBigDecimal2()
+com.example.petstore.models.DossierSeconds: public static com.example.petstore.models.DossierSeconds ofBigDecimal(java.math.BigDecimal)
+com.example.petstore.models.DossierSeconds: public static com.example.petstore.models.DossierSeconds ofBigDecimal2(java.math.BigDecimal)
 com.example.petstore.models.DossierSigner$Builder: public com.example.petstore.models.DossierSigner build()
 com.example.petstore.models.DossierSigner$Builder: public com.example.petstore.models.DossierSigner$Builder initials(java.lang.String)
 com.example.petstore.models.DossierSigner: public boolean equals(java.lang.Object)
@@ -3682,7 +3783,13 @@ com.example.petstore.models.DossierStanding: public static com.example.petstore.
 com.example.petstore.models.DossierStep$Builder: public com.example.petstore.models.DossierStep build()
 com.example.petstore.models.DossierStep$Builder: public com.example.petstore.models.DossierStep$Builder effect(com.example.petstore.models.DossierStep$EffectEnum)
 com.example.petstore.models.DossierStep$Builder: public com.example.petstore.models.DossierStep$Builder gate(com.example.petstore.models.DossierStepGate)
+com.example.petstore.models.DossierStep$Builder: public com.example.petstore.models.DossierStep$Builder kind(com.example.petstore.models.DossierStepKind)
+com.example.petstore.models.DossierStep$Builder: public com.example.petstore.models.DossierStep$Builder labels(java.util.List<java.lang.String>)
+com.example.petstore.models.DossierStep$Builder: public com.example.petstore.models.DossierStep$Builder mode(com.example.petstore.models.DossierMode)
 com.example.petstore.models.DossierStep$Builder: public com.example.petstore.models.DossierStep$Builder outputs(java.util.List<java.lang.String>)
+com.example.petstore.models.DossierStep$Builder: public com.example.petstore.models.DossierStep$Builder phase(com.example.petstore.models.DossierStepKind)
+com.example.petstore.models.DossierStep$Builder: public com.example.petstore.models.DossierStep$Builder tag(com.example.petstore.models.DossierTag)
+com.example.petstore.models.DossierStep$Builder: public com.example.petstore.models.DossierStep$Builder verdict(com.example.petstore.models.DossierVerdict)
 com.example.petstore.models.DossierStep$EffectEnum: public java.lang.String getValue()
 com.example.petstore.models.DossierStep$EffectEnum: public java.lang.String toString()
 com.example.petstore.models.DossierStep$EffectEnum: public static com.example.petstore.models.DossierStep$EffectEnum fromValue(java.lang.String)
@@ -3693,8 +3800,14 @@ com.example.petstore.models.DossierStep$EffectEnum: public static final com.exam
 com.example.petstore.models.DossierStep: public boolean equals(java.lang.Object)
 com.example.petstore.models.DossierStep: public com.example.petstore.models.DossierStep$Builder toBuilder()
 com.example.petstore.models.DossierStep: public com.example.petstore.models.DossierStep()
+com.example.petstore.models.DossierStep: public final com.example.petstore.models.DossierMode mode
 com.example.petstore.models.DossierStep: public final com.example.petstore.models.DossierStep$EffectEnum effect
 com.example.petstore.models.DossierStep: public final com.example.petstore.models.DossierStepGate gate
+com.example.petstore.models.DossierStep: public final com.example.petstore.models.DossierStepKind kind
+com.example.petstore.models.DossierStep: public final com.example.petstore.models.DossierStepKind phase
+com.example.petstore.models.DossierStep: public final com.example.petstore.models.DossierTag tag
+com.example.petstore.models.DossierStep: public final com.example.petstore.models.DossierVerdict verdict
+com.example.petstore.models.DossierStep: public final java.util.List<java.lang.String> labels
 com.example.petstore.models.DossierStep: public final java.util.List<java.lang.String> outputs
 com.example.petstore.models.DossierStep: public int hashCode()
 com.example.petstore.models.DossierStep: public java.lang.String toString()
@@ -3708,6 +3821,32 @@ com.example.petstore.models.DossierStepGate: public final java.lang.String condi
 com.example.petstore.models.DossierStepGate: public int hashCode()
 com.example.petstore.models.DossierStepGate: public java.lang.String toString()
 com.example.petstore.models.DossierStepGate: public static com.example.petstore.models.DossierStepGate$Builder builder()
+com.example.petstore.models.DossierStepKind: public java.lang.String getValue()
+com.example.petstore.models.DossierStepKind: public java.lang.String toString()
+com.example.petstore.models.DossierStepKind: public static com.example.petstore.models.DossierStepKind fromValue(java.lang.String)
+com.example.petstore.models.DossierStepKind: public static com.example.petstore.models.DossierStepKind valueOf(java.lang.String)
+com.example.petstore.models.DossierStepKind: public static com.example.petstore.models.DossierStepKind[] values()
+com.example.petstore.models.DossierStepKind: public static final com.example.petstore.models.DossierStepKind APPROVE
+com.example.petstore.models.DossierStepKind: public static final com.example.petstore.models.DossierStepKind REVIEW
+com.example.petstore.models.DossierTag$Builder: public com.example.petstore.models.DossierTag build()
+com.example.petstore.models.DossierTag$Builder: public com.example.petstore.models.DossierTag$Builder text(java.lang.String)
+com.example.petstore.models.DossierTag: public boolean equals(java.lang.Object)
+com.example.petstore.models.DossierTag: public com.example.petstore.models.DossierTag$Builder toBuilder()
+com.example.petstore.models.DossierTag: public com.example.petstore.models.DossierTag()
+com.example.petstore.models.DossierTag: public final java.lang.String text
+com.example.petstore.models.DossierTag: public int hashCode()
+com.example.petstore.models.DossierTag: public java.lang.String toString()
+com.example.petstore.models.DossierTag: public static com.example.petstore.models.DossierTag$Builder builder()
+com.example.petstore.models.DossierVerdict: public boolean equals(java.lang.Object)
+com.example.petstore.models.DossierVerdict: public boolean isString()
+com.example.petstore.models.DossierVerdict: public boolean isString2()
+com.example.petstore.models.DossierVerdict: public com.example.petstore.models.DossierVerdict(java.lang.Object)
+com.example.petstore.models.DossierVerdict: public int hashCode()
+com.example.petstore.models.DossierVerdict: public java.lang.Object getActualInstance()
+com.example.petstore.models.DossierVerdict: public java.util.Optional<java.lang.String> asString()
+com.example.petstore.models.DossierVerdict: public java.util.Optional<java.lang.String> asString2()
+com.example.petstore.models.DossierVerdict: public static com.example.petstore.models.DossierVerdict ofString(java.lang.String)
+com.example.petstore.models.DossierVerdict: public static com.example.petstore.models.DossierVerdict ofString2(java.lang.String)
 com.example.petstore.models.DryFood$Builder: public com.example.petstore.models.DryFood build()
 com.example.petstore.models.DryFood$Builder: public com.example.petstore.models.DryFood$Builder foodType(java.lang.String)
 com.example.petstore.models.DryFood$Builder: public com.example.petstore.models.DryFood$Builder pricePerKg(java.math.BigDecimal)
@@ -5927,16 +6066,23 @@ public class com.example.petstore.models.DefaultsMeasure
 public class com.example.petstore.models.Department
 public class com.example.petstore.models.DocumentShapes
 public class com.example.petstore.models.DossierClassification
+public class com.example.petstore.models.DossierEither
+public class com.example.petstore.models.DossierEnvelope
 public class com.example.petstore.models.DossierHighlight
 public class com.example.petstore.models.DossierHighlightSubject
 public class com.example.petstore.models.DossierLetter
+public class com.example.petstore.models.DossierLifetime
+public class com.example.petstore.models.DossierOrigin
 public class com.example.petstore.models.DossierParcel
 public class com.example.petstore.models.DossierRecord
 public class com.example.petstore.models.DossierRemainder
+public class com.example.petstore.models.DossierSeconds
 public class com.example.petstore.models.DossierSigner
 public class com.example.petstore.models.DossierStanding
 public class com.example.petstore.models.DossierStep
 public class com.example.petstore.models.DossierStepGate
+public class com.example.petstore.models.DossierTag
+public class com.example.petstore.models.DossierVerdict
 public class com.example.petstore.models.DryFood extends com.example.petstore.models.PetFood
 public class com.example.petstore.models.EdgeCases
 public class com.example.petstore.models.Employee
@@ -6170,6 +6316,7 @@ public final class com.example.petstore.api.options.GetExternalPetInfoOptions
 public final class com.example.petstore.api.options.GetFallbackOptions
 public final class com.example.petstore.api.options.GetGroupedCategoriesOptions
 public final class com.example.petstore.api.options.GetInventoryOptions
+public final class com.example.petstore.api.options.GetLedgerEntryOptions
 public final class com.example.petstore.api.options.GetMatrixOptions
 public final class com.example.petstore.api.options.GetMemberOptions
 public final class com.example.petstore.api.options.GetMemoOptions
@@ -6334,6 +6481,11 @@ public final class com.example.petstore.models.DossierClassification$TemplateEnu
 public final class com.example.petstore.models.DossierFormType extends java.lang.Enum<com.example.petstore.models.DossierFormType>
 public final class com.example.petstore.models.DossierHighlight$Builder
 public final class com.example.petstore.models.DossierLetter$Builder
+public final class com.example.petstore.models.DossierLifetime$Builder
+public final class com.example.petstore.models.DossierLifetime$ChannelsEnum extends java.lang.Enum<com.example.petstore.models.DossierLifetime$ChannelsEnum>
+public final class com.example.petstore.models.DossierMode extends java.lang.Enum<com.example.petstore.models.DossierMode>
+public final class com.example.petstore.models.DossierOrigin$Builder
+public final class com.example.petstore.models.DossierOrigin$SystemEnum extends java.lang.Enum<com.example.petstore.models.DossierOrigin$SystemEnum>
 public final class com.example.petstore.models.DossierParcel$Builder
 public final class com.example.petstore.models.DossierRecord$Builder
 public final class com.example.petstore.models.DossierRemainder$Builder
@@ -6342,6 +6494,8 @@ public final class com.example.petstore.models.DossierStanding$Builder
 public final class com.example.petstore.models.DossierStep$Builder
 public final class com.example.petstore.models.DossierStep$EffectEnum extends java.lang.Enum<com.example.petstore.models.DossierStep$EffectEnum>
 public final class com.example.petstore.models.DossierStepGate$Builder
+public final class com.example.petstore.models.DossierStepKind extends java.lang.Enum<com.example.petstore.models.DossierStepKind>
+public final class com.example.petstore.models.DossierTag$Builder
 public final class com.example.petstore.models.DryFood$Builder
 public final class com.example.petstore.models.EdgeCases$Builder
 public final class com.example.petstore.models.EdgeCases$PhaseEnum extends java.lang.Enum<com.example.petstore.models.EdgeCases$PhaseEnum>

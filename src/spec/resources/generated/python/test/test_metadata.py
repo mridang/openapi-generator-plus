@@ -1288,6 +1288,13 @@ class TestEveryOperationTakesOptions:
         (
             "petstore_client.api.store_api",
             "StoreApi",
+            "get_ledger_entry",
+            "GetLedgerEntryOptions",
+            False,
+        ),
+        (
+            "petstore_client.api.store_api",
+            "StoreApi",
             "get_matrix",
             "GetMatrixOptions",
             True,

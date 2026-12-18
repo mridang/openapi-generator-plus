@@ -4949,8 +4949,8 @@ public class PetApi : BaseApi, IPetApi
             );
             RequireOption(
                 null,
-                nameof(options) + ".Url",
-                "Missing the required parameter 'url' when calling PetApi.RegisterPetWebhook"
+                nameof(options) + ".UrlParam",
+                "Missing the required parameter 'urlParam' when calling PetApi.RegisterPetWebhook"
             );
         }
         ArgumentNullException.ThrowIfNull(options);
@@ -4960,9 +4960,9 @@ public class PetApi : BaseApi, IPetApi
             "Missing the required parameter 'callbackUri' when calling PetApi.RegisterPetWebhook"
         );
         RequireOption(
-            options.Url,
-            nameof(options) + "." + nameof(options.Url),
-            "Missing the required parameter 'url' when calling PetApi.RegisterPetWebhook"
+            options.UrlParam,
+            nameof(options) + "." + nameof(options.UrlParam),
+            "Missing the required parameter 'urlParam' when calling PetApi.RegisterPetWebhook"
         );
         string path = "/pet/{petId}/webhooks";
         path = path.Replace(
@@ -5013,7 +5013,7 @@ public class PetApi : BaseApi, IPetApi
         }
         Dictionary<string, string> headerParams = [];
         Dictionary<string, object> formBody = [];
-        formBody["Url"] = options.Url;
+        formBody["Url"] = options.UrlParam;
         return await InvokeApiForResultAsync<object?>(
                 "POST",
                 path,

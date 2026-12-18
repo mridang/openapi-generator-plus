@@ -59,7 +59,7 @@ class DartModelDescriptorTest {
         assertTrue(DART.reserved().contains("class"));
         assertTrue(DART.reserved().contains("tostring"));
         assertEquals(Set.of("type", "function"), DART.unreservedFields());
-        assertEquals(Set.of("int", "double", "num", "bool", "dynamic", "override"), DART.reservedMembers());
+        assertEquals(Set.of("int", "double", "num", "bool", "dynamic", "override", "json"), DART.reservedMembers());
         assertFalse(DART.memberMayShareTypeName());
         assertEquals(Map.of("File", "io.File", "Platform", "io.Platform"), DART.qualifiedBuiltins());
         assertTrue(DART.alwaysQualifyBuiltins());

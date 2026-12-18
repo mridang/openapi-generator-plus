@@ -138,7 +138,7 @@ class ReserveStockResponse(
                 jsonEncoder.encodeJsonElement(
                     com.example.petstore.ObjectSerializer.encodeVariant(
                         jsonEncoder.json,
-                        kotlinx.serialization.serializer<Reservation>(),
+                        jsonEncoder.json.serializersModule.serializer<Reservation>(),
                         instance as Reservation,
                     ),
                 )
@@ -150,7 +150,7 @@ class ReserveStockResponse(
                 jsonEncoder.encodeJsonElement(
                     com.example.petstore.ObjectSerializer.encodeVariant(
                         jsonEncoder.json,
-                        kotlinx.serialization.serializer<ReservationReceipt>(),
+                        jsonEncoder.json.serializersModule.serializer<ReservationReceipt>(),
                         instance as ReservationReceipt,
                     ),
                 )
@@ -189,7 +189,7 @@ class ReserveStockResponse(
             try {
                 return ReserveStockResponse(
                     strictJson.decodeFromJsonElement(
-                        kotlinx.serialization.serializer<Reservation>(),
+                        strictJson.serializersModule.serializer<Reservation>(),
                         element,
                     ),
                 )
@@ -199,7 +199,7 @@ class ReserveStockResponse(
             try {
                 return ReserveStockResponse(
                     strictJson.decodeFromJsonElement(
-                        kotlinx.serialization.serializer<ReservationReceipt>(),
+                        strictJson.serializersModule.serializer<ReservationReceipt>(),
                         element,
                     ),
                 )

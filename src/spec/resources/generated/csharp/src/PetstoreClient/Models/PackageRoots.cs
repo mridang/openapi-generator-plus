@@ -37,10 +37,10 @@ public record PackageRoots : global::System.Text.Json.Serialization.IJsonOnDeser
     /// serializer, so they are safe to trim.
     /// </summary>
     [global::System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
-    public PackageRoots(string java, string system)
+    public PackageRoots(string java, string system2)
     {
         this.Java = java;
-        this.System = system;
+        this.System2 = system2;
     }
 
     [JsonConverter(typeof(KindEnumConverter))]
@@ -167,13 +167,13 @@ public record PackageRoots : global::System.Text.Json.Serialization.IJsonOnDeser
 
     [JsonRequired]
     [JsonPropertyName("system")]
-    public required string System
+    public required string System2
     {
-        get => _system;
-        init => _system = value;
+        get => _system2;
+        init => _system2 = value;
     }
 
-    private readonly string _system = null!;
+    private readonly string _system2 = null!;
 
     [JsonPropertyName("kind")]
     public KindEnum? Kind { get; init; }
@@ -195,7 +195,7 @@ public record PackageRoots : global::System.Text.Json.Serialization.IJsonOnDeser
                 "Required property 'java' on PackageRoots was null"
             );
         }
-        if (_system is null)
+        if (_system2 is null)
         {
             throw new System.Text.Json.JsonException(
                 "Required property 'system' on PackageRoots was null"
@@ -212,7 +212,7 @@ public record PackageRoots : global::System.Text.Json.Serialization.IJsonOnDeser
             && (
                 ReferenceEquals(this, other)
                 || EqualityComparer<string>.Default.Equals(this.Java, other.Java)
-                    && EqualityComparer<string>.Default.Equals(this.System, other.System)
+                    && EqualityComparer<string>.Default.Equals(this.System2, other.System2)
                     && EqualityComparer<KindEnum?>.Default.Equals(this.Kind, other.Kind)
                     && EqualityComparer<UiControlEnum?>.Default.Equals(
                         this.UiControl,
@@ -225,7 +225,7 @@ public record PackageRoots : global::System.Text.Json.Serialization.IJsonOnDeser
     {
         HashCode hash = default;
         hash.Add(this.Java);
-        hash.Add(this.System);
+        hash.Add(this.System2);
         hash.Add(this.Kind);
         hash.Add(this.UiControl);
         return hash.ToHashCode();
@@ -237,8 +237,8 @@ public record PackageRoots : global::System.Text.Json.Serialization.IJsonOnDeser
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
         sb.Append("Java=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Java));
-        sb.Append(", System=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.System));
+        sb.Append(", System2=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.System2));
         sb.Append(", Kind=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Kind));
         sb.Append(", UiControl=")
             .Append(global::PetstoreClient.ObjectSerializer.Describe(this.UiControl));

@@ -2164,6 +2164,37 @@ paths:
         '400':
           description: Invalid Order
 
+  /store/ledgers/{accountId}/{path}:
+    get:
+      tags:
+        - store
+      summary: Read a ledger entry, whose path parameter is named like a local of the generated method
+      description: The query parameter has the wire name of a path parameter, and the path parameter is named path.
+      operationId: getLedgerEntry
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: path
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: accountId
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
   /store/allowance:
     post:
       tags:
@@ -4642,7 +4673,11 @@ components:
       allOf:
         - $ref: '#/components/schemas/Measurement'
         - type: object
+          required: [window]
           properties:
+            # A number with no format and a default, required in a composed model.
+            window:
+              $ref: '#/components/schemas/DossierWindow'
             annotations:
               allOf:
                 - type: object
@@ -4653,6 +4688,10 @@ components:
               type: array
               items:
                 $ref: '#/components/schemas/DossierStep'
+    DossierWindow:
+      description: Seconds a record stays open
+      type: number
+      default: 125
     DossierStep:
       type: object
       properties:
@@ -4674,6 +4713,69 @@ components:
             - type: string
               enum: [attach, detach]
             - description: What the step does
+        # A reference to an enum narrowed to one of its values by an inline enum: the property is the
+        # referenced enum, and the inline enum declares no second type.
+        kind:
+          allOf:
+            - $ref: '#/components/schemas/DossierStepKind'
+            - type: string
+              enum: [review]
+        # A string written as a oneOf of references to strings is a string and declares no model.
+        verdict:
+          $ref: '#/components/schemas/DossierVerdict'
+        # A reference to an enum that excludes some of its values: the property is the referenced enum.
+        phase:
+          allOf:
+            - $ref: '#/components/schemas/DossierStepKind'
+            - type: string
+              not:
+                enum: [approve]
+        # A reference to a list that the property restates with its items: the property is the list.
+        labels:
+          allOf:
+            - $ref: '#/components/schemas/DossierLabels'
+            - type: array
+              items:
+                type: string
+              minItems: 1
+        # An enum with a member that is a reserved word, which is also the default of the enum.
+        mode:
+          $ref: '#/components/schemas/DossierMode'
+        # A model named like a string schema that declares no class: the model takes the plain name.
+        tag:
+          $ref: '#/components/schemas/dossierTag'
+    DossierStepKind:
+      type: string
+      enum: [review, approve]
+    DossierLabels:
+      description: The labels of a step
+      type: array
+      items:
+        type: string
+    DossierMode:
+      type: string
+      default: default
+      enum: [default, strict]
+    DossierTag:
+      description: The label of a step, written as a string
+      type: string
+    dossierTag:
+      description: The label of a step, written as an object
+      type: object
+      properties:
+        text:
+          type: string
+    DossierVerdict:
+      type: string
+      oneOf:
+        - $ref: '#/components/schemas/DossierVerdictApproved'
+        - $ref: '#/components/schemas/DossierVerdictRejected'
+    DossierVerdictApproved:
+      description: The step passed
+      type: string
+    DossierVerdictRejected:
+      description: The step failed
+      type: string
     # Issue #437: a oneOf wrapped with a description is the oneOf; the members hold a constrained
     # model that the validator must not read from the union.
     DossierHighlight:
@@ -4707,6 +4809,48 @@ components:
         initials:
           type: string
           maxLength: 10
+    # A schema that wraps a single anyOf in an allOf is the union: it has no properties of its own, so the
+    # request body validator must not read the members' properties from it.
+    DossierEnvelope:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/DossierEither'
+    DossierEither:
+      type: object
+      anyOf:
+        - $ref: '#/components/schemas/DossierLetter'
+        - $ref: '#/components/schemas/DossierParcel'
+    # Properties whose defaults must stay valid values of their types: a reference to a union whose
+    # default matches two branches (the property keeps no default), and a list default naming an
+    # inline enum member that is also a keyword-like word.
+    DossierLifetime:
+      type: object
+      properties:
+        seconds:
+          $ref: '#/components/schemas/DossierSeconds'
+        channels:
+          type: array
+          default: [portal, event, courier]
+          items:
+            type: string
+            enum: [portal, event, courier]
+    DossierSeconds:
+      type: number
+      default: 1
+      anyOf:
+        - type: number
+          minimum: 30
+          maximum: 86400
+        - type: number
+          enum: [1]
+    # A property named like a namespace the generated code names (System in C#) must not hide it.
+    DossierOrigin:
+      type: object
+      required: [system]
+      properties:
+        system:
+          type: string
+          enum: [portal, courier]
     # Issue #435: the enum of a property whose name starts with a symbol is named from its letters.
     DossierClassification:
       type: object
@@ -6057,6 +6201,11 @@ components:
           type: integer
           format: int32
           multipleOf: 5
+        # A number with no format is a decimal in some languages; its multipleOf check must still compile.
+        fee:
+          type: number
+          maximum: 100
+          multipleOf: 0.01
         codes:
           type: array
           minItems: 1

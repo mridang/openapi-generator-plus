@@ -137,7 +137,7 @@ class TitledMembers(
                 jsonEncoder.encodeJsonElement(
                     com.example.petstore.ObjectSerializer.encodeVariant(
                         jsonEncoder.json,
-                        kotlinx.serialization.serializer<Note>(),
+                        jsonEncoder.json.serializersModule.serializer<Note>(),
                         instance as Note,
                     ),
                 )
@@ -149,7 +149,7 @@ class TitledMembers(
                 jsonEncoder.encodeJsonElement(
                     com.example.petstore.ObjectSerializer.encodeVariant(
                         jsonEncoder.json,
-                        kotlinx.serialization.serializer<Tagged>(),
+                        jsonEncoder.json.serializersModule.serializer<Tagged>(),
                         instance as Tagged,
                     ),
                 )
@@ -188,7 +188,7 @@ class TitledMembers(
             try {
                 return TitledMembers(
                     strictJson.decodeFromJsonElement(
-                        kotlinx.serialization.serializer<Note>(),
+                        strictJson.serializersModule.serializer<Note>(),
                         element,
                     ),
                 )
@@ -198,7 +198,7 @@ class TitledMembers(
             try {
                 return TitledMembers(
                     strictJson.decodeFromJsonElement(
-                        kotlinx.serialization.serializer<Tagged>(),
+                        strictJson.serializersModule.serializer<Tagged>(),
                         element,
                     ),
                 )

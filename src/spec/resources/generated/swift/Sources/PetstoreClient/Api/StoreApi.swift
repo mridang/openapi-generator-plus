@@ -946,6 +946,83 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return try await invokeAPIForResult(params, as: [String: Int].self)
   }
 
+  /// Read a ledger entry, whose path parameter is named like a local of the generated method
+  /// The query parameter has the wire name of a path parameter, and the path parameter is named path.
+  ///
+  /// - Parameters:
+  ///   - accountId: The accountId path parameter.
+  ///   - path: The path path parameter.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  public func getLedgerEntry(accountId: String, path: String, options: GetLedgerEntryOptions? = nil)
+    async throws -> ApiResponse
+  {
+    let result = try await getLedgerEntryWithHTTPInfo(
+      accountId: accountId, path: path, options: options)
+    guard let data = result.data else {
+      throw ApiException(
+        statusCode: result.statusCode,
+        message: "Expected a response body for getLedgerEntry but received none",
+        responseBody: result.rawBody,
+        responseHeaders: result.headers
+      )
+    }
+    return data
+  }
+
+  /// Performs the getLedgerEntry operation and returns the full API result.
+  public func getLedgerEntryWithHTTPInfo(
+    accountId: String, path: String, options: GetLedgerEntryOptions? = nil
+  ) async throws -> ApiResult<ApiResponse> {
+    try ValueSerializer.requirePathParam(
+      "accountId", accountId, style: "simple", operation: "StoreApi.getLedgerEntry")
+    try ValueSerializer.requirePathParam(
+      "path", path, style: "simple", operation: "StoreApi.getLedgerEntry")
+
+    var path = "/store/ledgers/{accountId}/{path}"
+    path = path.replacingOccurrences(
+      of: "{" + "accountId" + "}",
+      with:
+        "\(ValueSerializer.serializeStyled("accountId", value: accountId, location: "path", schemaType: "String", collectionFormat: "", style: "simple", explode: false) ?? "")"
+    )
+    path = path.replacingOccurrences(
+      of: "{" + "path" + "}",
+      with:
+        "\(ValueSerializer.serializeStyled("path", value: path, location: "path", schemaType: "String", collectionFormat: "", style: "simple", explode: false) ?? "")"
+    )
+
+    var queryParams: OrderedParams<Any?> = [:]
+    if let options = options, let val = options.accountId2 {
+      queryParams["accountId"] = ValueSerializer.maybeAllowReserved(
+        ValueSerializer.serializeStyled(
+          "accountId", value: val, location: "query", schemaType: "String", collectionFormat: "",
+          style: "form", explode: true), allowReserved: false)
+    }
+
+    let headerParams: [String: String] = [:]
+
+    let requestBody: Any? = nil
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      returnType: "ApiResponse",
+      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+      operation: "StoreApi.getLedgerEntry",
+      operationId: "getLedgerEntry",
+      urlTemplate: "/store/ledgers/{accountId}/{path}",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
+    )
+
+    return try await invokeAPIForResult(params, as: ApiResponse.self)
+  }
+
   /// Returns a matrix as an array of integer arrays.
   ///
   /// - Parameters:
