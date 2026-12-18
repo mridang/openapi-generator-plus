@@ -21,6 +21,9 @@ module Petstore::Client
       def export_order_lines_stream: (?Options::ExportOrderLinesOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::JsonLinesStream
       def export_orders_stream: (?Options::ExportOrdersOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::JsonLinesStream
       def export_orders_sequence_stream: (?Options::ExportOrdersSequenceOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::JsonLinesStream
+      def follow_orders: (?Options::FollowOrdersOptions? options) -> Models::Order
+      def follow_orders_with_http_info: (?Options::FollowOrdersOptions? options) -> ::Petstore::Client::ApiResult[Models::Order]
+      def follow_orders_stream: (?Options::FollowOrdersOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::SseStream
       def get_audit_trail: (?Options::GetAuditTrailOptions? options) -> Models::ApiResponse
       def get_audit_trail_with_http_info: (?Options::GetAuditTrailOptions? options) -> ::Petstore::Client::ApiResult[Models::ApiResponse]
       def get_by_swatch: (Models::Swatch path_swatch, ?Options::GetBySwatchOptions? options) -> Models::Category
@@ -102,6 +105,9 @@ module Petstore::Client
       def export_order_lines_stream: (?Options::ExportOrderLinesOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::JsonLinesStream
       def export_orders_stream: (?Options::ExportOrdersOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::JsonLinesStream
       def export_orders_sequence_stream: (?Options::ExportOrdersSequenceOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::JsonLinesStream
+      def follow_orders: (?Options::FollowOrdersOptions? options) -> Models::Order
+      def follow_orders_with_http_info: (?Options::FollowOrdersOptions? options) -> ::Petstore::Client::ApiResult[Models::Order]
+      def follow_orders_stream: (?Options::FollowOrdersOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::SseStream
       def get_audit_trail: (?Options::GetAuditTrailOptions? options) -> Models::ApiResponse
       def get_audit_trail_with_http_info: (?Options::GetAuditTrailOptions? options) -> ::Petstore::Client::ApiResult[Models::ApiResponse]
       def get_by_swatch: (Models::Swatch path_swatch, ?Options::GetBySwatchOptions? options) -> Models::Category

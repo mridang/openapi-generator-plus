@@ -37,6 +37,10 @@ public protocol StoreApiProtocol: Sendable {
   func exportOrdersSequenceStream(
     options: ExportOrdersSequenceOptions?, streamOptions: StreamOptions?
   ) async throws -> JsonLinesStream<Order>
+  func followOrders(options: FollowOrdersOptions?) async throws -> Order
+  func followOrdersWithHTTPInfo(options: FollowOrdersOptions?) async throws -> ApiResult<Order>
+  func followOrdersStream(options: FollowOrdersOptions?, streamOptions: StreamOptions?) async throws
+    -> SseStream<Order>
   func getAuditTrail(options: GetAuditTrailOptions?) async throws -> ApiResponse
   func getAuditTrailWithHTTPInfo(options: GetAuditTrailOptions?) async throws -> ApiResult<
     ApiResponse
@@ -212,6 +216,21 @@ extension StoreApiProtocol {
   /// The `exportOrdersSequenceStream` operation with every optional parameter left out.
   public func exportOrdersSequenceStream() async throws -> JsonLinesStream<Order> {
     try await self.exportOrdersSequenceStream(options: nil, streamOptions: nil)
+  }
+
+  /// The `followOrders` operation with every optional parameter left out.
+  public func followOrders() async throws -> Order {
+    try await self.followOrders(options: nil)
+  }
+
+  /// The `followOrdersWithHTTPInfo` operation with every optional parameter left out.
+  public func followOrdersWithHTTPInfo() async throws -> ApiResult<Order> {
+    try await self.followOrdersWithHTTPInfo(options: nil)
+  }
+
+  /// The `followOrdersStream` operation with every optional parameter left out.
+  public func followOrdersStream() async throws -> SseStream<Order> {
+    try await self.followOrdersStream(options: nil, streamOptions: nil)
   }
 
   /// The `getAuditTrail` operation with every optional parameter left out.

@@ -918,7 +918,7 @@ public class BaseApiTest
         var client = new ScriptedApiClient(200);
         var body = new Dictionary<string, object>
         {
-            ["a"] = new Dictionary<string, object> { ["lat"] = 1.5 },
+            ["a"] = new Dictionary<string, object> { ["lat"] = double.NaN },
         };
 
         var thrown = await Assert.ThrowsAsync<SerializationException>(() =>
@@ -3671,34 +3671,67 @@ public class BaseApiTest
         Assert.Equal("emoji=%F0%9F%98%80", client.CapturedBody.ToString());
     }
 
-    [Fact(DisplayName = "form urlencoded body rejects a nested object field")]
+    [Fact(DisplayName = "form urlencoded body writes a nested object field as JSON")]
     [Trait("bhv", "serializationwire014")]
-    public async global::System.Threading.Tasks.Task FormUrlencodedBodyRejectsANestedObjectField()
+    public async global::System.Threading.Tasks.Task FormUrlencodedBodyWritesANestedObjectFieldAsJson()
     {
-        var client = new CapturingApiClient();
-        var testApi = new TestableApi(client, "http://localhost");
-        var ex = await Assert.ThrowsAsync<SerializationException>(() =>
-            testApi.CallAsync<object>(
-                "POST",
-                "/test/echo",
-                new Dictionary<string, object?>(),
-                new Dictionary<string, string>(),
-                new Dictionary<string, object>
+        (Dictionary<string, object> Form, string Expected)[] cases =
+        [
+            (
+                new()
                 {
                     {
                         "location",
                         new Dictionary<string, object> { { "lat", 1.5 } }
                     },
                 },
+                "location=%7B%22lat%22%3A1.5%7D"
+            ),
+            (
+                new()
+                {
+                    {
+                        "location",
+                        new List<object>
+                        {
+                            new Dictionary<string, object> { { "lat", 1.5 } },
+                            new Dictionary<string, object> { { "lat", 2.5 } },
+                        }
+                    },
+                },
+                "location=%7B%22lat%22%3A1.5%7D&location=%7B%22lat%22%3A2.5%7D"
+            ),
+            (
+                new()
+                {
+                    {
+                        "labels",
+                        new ValueSerializer.EncodedPart(
+                            new List<string> { "a", "b" },
+                            "application/json",
+                            []
+                        )
+                    },
+                },
+                "labels=%5B%22a%22%2C%22b%22%5D"
+            ),
+        ];
+        foreach ((Dictionary<string, object> form, string expected) in cases)
+        {
+            var client = new CapturingApiClient();
+            var testApi = new TestableApi(client, "http://localhost");
+            await testApi.CallAsync<object>(
+                "POST",
+                "/test/echo",
+                new Dictionary<string, object?>(),
+                new Dictionary<string, string>(),
+                form,
                 ["application/json"],
                 "application/x-www-form-urlencoded"
-            )
-        );
-        Assert.Equal(
-            "form-urlencoded field location must be a scalar or array of scalars",
-            ex.Message
-        );
-        Assert.Null(client.CapturedBody);
+            );
+            Assert.NotNull(client.CapturedBody);
+            Assert.Equal(expected, client.CapturedBody.ToString());
+        }
     }
 
     [Fact(DisplayName = "handles empty query params")]

@@ -380,11 +380,11 @@ function readFeed(Client $client, ?ExportOrderLinesOptions $options): void
 
 ```php file
 use PetstoreClient\Client;
-use PetstoreClient\Api\Options\WatchNoticesOptions;
+use PetstoreClient\Api\Options\FollowOrdersOptions;
 
-function followEvents(Client $client, ?WatchNoticesOptions $options): void
+function followEvents(Client $client, ?FollowOrdersOptions $options): void
 {
-    $feed = $client->store->watchNoticesStream($options);
+    $feed = $client->store->followOrdersStream($options);
     try {
         foreach ($feed as $event) {
             echo $event->raw . "\n";

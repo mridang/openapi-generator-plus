@@ -26,6 +26,7 @@ import com.example.petstore.api.options.DeleteOrderOptions
 import com.example.petstore.api.options.ExportOrderLinesOptions
 import com.example.petstore.api.options.ExportOrdersOptions
 import com.example.petstore.api.options.ExportOrdersSequenceOptions
+import com.example.petstore.api.options.FollowOrdersOptions
 import com.example.petstore.api.options.GetAuditTrailOptions
 import com.example.petstore.api.options.GetBySwatchOptions
 import com.example.petstore.api.options.GetDefaultsOptions
@@ -504,6 +505,93 @@ class StoreApi :
             urlTemplate = "/store/orders/sequence",
             decoder = { objectSerializer.deserialize<Order>(it) },
             recordSeparated = true,
+            streamOptions = streamOptions,
+        )
+    }
+
+    /**
+     * Returns the latest order change, or streams the changes as server-sent events
+     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @return Order
+     * @throws ApiException if fails to make API call
+     */
+    override suspend fun followOrders(options: FollowOrdersOptions?): Order =
+        followOrdersWithHttpInfo(
+            options,
+        ).let { result ->
+            result.data ?: throw ApiException(
+                result.statusCode,
+                "Expected a response body for followOrders but received none",
+                result.headers,
+                result.rawBody,
+            )
+        }
+
+    /** Same as [followOrders] but returns the full [ApiResult] (status code, headers and body). */
+    override suspend fun followOrdersWithHttpInfo(options: FollowOrdersOptions?): ApiResult<Order> {
+        val callTimeout: Long? = options?.timeout
+        val callHeaders: Map<String, String>? = options?.headers
+        val callMaxRetries: Int? = options?.maxRetries
+        val callRawQuery: String? = options?.rawQuery
+        var path = "/store/orders/feed"
+        val queryParams = mutableMapOf<String, Any?>()
+        val headerParams = mutableMapOf<String, String>()
+        return invokeApiForResult<
+            Order,
+        >(
+            "GET",
+            path,
+            queryParams,
+            headerParams,
+            null,
+            arrayOf("application/json"),
+            "application/json",
+            NoAuth,
+            "StoreApi.followOrders",
+            callTimeout = callTimeout,
+            callHeaders = callHeaders,
+            callMaxRetries = callMaxRetries,
+            callRawQuery = callRawQuery,
+            operationId = "followOrders",
+            urlTemplate = "/store/orders/feed",
+        )
+    }
+
+    /**
+     * Returns the latest order change, or streams the changes as server-sent events
+     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param streamOptions the stream settings, or null for the defaults
+     * @return the open stream; close it when you stop early
+     * @throws ApiException if fails to make API call
+     */
+    override suspend fun followOrdersStream(
+        options: FollowOrdersOptions?,
+        streamOptions: StreamOptions?,
+    ): SseStream<Order> {
+        val callTimeout: Long? = options?.timeout
+        val callHeaders: Map<String, String>? = options?.headers
+        val callMaxRetries: Int? = options?.maxRetries
+        val callRawQuery: String? = options?.rawQuery
+        var path = "/store/orders/feed"
+        val queryParams = mutableMapOf<String, Any?>()
+        val headerParams = mutableMapOf<String, String>()
+        return invokeApiForSse<Order>(
+            "GET",
+            path,
+            queryParams,
+            headerParams,
+            null,
+            arrayOf("text/event-stream"),
+            "application/json",
+            NoAuth,
+            callTimeout = callTimeout,
+            callHeaders = callHeaders,
+            callMaxRetries = callMaxRetries,
+            callRawQuery = callRawQuery,
+            operationId = "followOrders",
+            urlTemplate = "/store/orders/feed",
+            decoder = { objectSerializer.deserialize<Order>(it) },
+            terminator = null,
             streamOptions = streamOptions,
         )
     }

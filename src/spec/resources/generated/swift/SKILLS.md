@@ -346,7 +346,7 @@ func readJsonLinesFeed(client: Client) async throws {
 import PetstoreClient
 
 func readSseFeed(client: Client) async throws {
-    let feed = try await client.store.watchNoticesStream()
+    let feed = try await client.store.followOrdersStream()
     defer { feed.close() }
     for try await event in feed {
         print(event.data)

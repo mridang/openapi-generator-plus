@@ -25,6 +25,8 @@ defmodule PetstoreClient.Api.Options.SetPetPreferencesOptions do
           snooze: Duration.t() | nil,
           route: String.t() | nil,
           aliases: list(String.t()) | nil,
+          limits: map() | nil,
+          labels: list(String.t()) | nil,
           timeout: pos_integer() | nil,
           headers: %{optional(String.t()) => String.t()} | nil,
           max_retries: non_neg_integer() | nil,
@@ -42,6 +44,8 @@ defmodule PetstoreClient.Api.Options.SetPetPreferencesOptions do
             snooze: nil,
             route: nil,
             aliases: nil,
+            limits: nil,
+            labels: nil,
             # Per-call settings: milliseconds for this call (replacing the transport's
             # timeout), headers added to this call, and how many times it is retried
             # (0 for none, replacing the transport's `max_retries`). nil keeps the

@@ -15,6 +15,8 @@ pub struct SetPetPreferencesOptions {
     pub snooze: Option<chrono::TimeDelta>,
     pub route: Option<String>,
     pub aliases: Option<Vec<String>>,
+    pub limits: Option<std::collections::HashMap<String, i32>>,
+    pub labels: Option<Vec<String>>,
     /// Replaces the client's end-to-end timeout for this call. Zero is refused
     /// with `ConfigurationException::InvalidTimeout` before anything is sent.
     pub timeout: Option<Duration>,
@@ -50,6 +52,8 @@ impl SetPetPreferencesOptions {
             snooze: None,
             route: None,
             aliases: None,
+            limits: None,
+            labels: None,
             timeout: None,
             max_retries: None,
             headers: HashMap::new(),
@@ -114,6 +118,18 @@ impl SetPetPreferencesOptions {
     /// Sets the aliases field.
     pub fn aliases(mut self, aliases: Vec<String>) -> Self {
         self.aliases = Some(aliases);
+        self
+    }
+
+    /// Sets the limits field.
+    pub fn limits(mut self, limits: std::collections::HashMap<String, i32>) -> Self {
+        self.limits = Some(limits);
+        self
+    }
+
+    /// Sets the labels field.
+    pub fn labels(mut self, labels: Vec<String>) -> Self {
+        self.labels = Some(labels);
         self
     }
 

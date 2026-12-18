@@ -22,4 +22,6 @@ type SetPetPreferencesOptions struct {
 	Snooze       *time.Duration
 	Route        *string
 	Aliases      *[]string
+	Limits       *map[string]int32
+	Labels       *[]string
 }

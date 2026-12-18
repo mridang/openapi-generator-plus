@@ -24,6 +24,8 @@ class SetPetPreferencesOptions
     /**
      * @param list<string>|null $tags
      * @param list<string>|null $aliases
+     * @param array<string, int>|null $limits
+     * @param list<string>|null $labels
      * @param int|null $timeout Request timeout in milliseconds for this call; replaces the transport timeout
      * @param array<string, string>|null $headers Request headers for this call; they win over a header of the same name
      * @param int|null $maxRetries Retries after a transient failure for this call; replaces the transport retry count
@@ -45,6 +47,8 @@ class SetPetPreferencesOptions
         public readonly ?\DateInterval $snooze = null,
         public readonly ?string $route = null,
         public readonly ?array $aliases = null,
+        public readonly ?array $limits = null,
+        public readonly ?array $labels = null,
         public readonly ?int $timeout = null,
         public readonly ?array $headers = null,
         public readonly ?int $maxRetries = null,

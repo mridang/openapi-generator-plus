@@ -1225,6 +1225,20 @@ class TestEveryOperationTakesOptions:
         (
             "petstore_client.api.store_api",
             "StoreApi",
+            "follow_orders",
+            "FollowOrdersOptions",
+            True,
+        ),
+        (
+            "petstore_client.api.store_api",
+            "StoreApi",
+            "follow_orders_stream",
+            "FollowOrdersOptions",
+            True,
+        ),
+        (
+            "petstore_client.api.store_api",
+            "StoreApi",
             "get_audit_trail",
             "GetAuditTrailOptions",
             False,

@@ -5696,6 +5696,14 @@ public class PetApi extends BaseApi implements PetApiInterface {
               "aliases", options.aliases(), "query", "List<String>", null, "pipeDelimited", false),
           false);
     }
+    if (options.limits() != null) {
+      formBody.put("limits", options.limits());
+    }
+    if (options.labels() != null) {
+      formBody.put(
+          "labels",
+          ValueSerializer.encodedPart(options.labels(), "application/json", java.util.List.of()));
+    }
 
     Integer callTimeout = options.timeout();
     Integer callMaxRetries = options.maxRetries();

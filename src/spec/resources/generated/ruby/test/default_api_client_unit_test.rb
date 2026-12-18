@@ -3898,6 +3898,11 @@ describe 'DefaultApiClientUnit' do
     response = client.send_request('GET', 'http://localhost/zstd', {}, nil)
     _(response.body.bytesize).must_equal 4_000_000
     stubs.verify_stubbed_calls
+    # Many threads decoding the same kind of frame at once must not crash the interpreter.
+    sizes = Array.new(8) do
+      Thread.new { Array.new(40) { client.send(:decompress_body, frame, 'zstd', {}).bytesize } }
+    end.flat_map(&:value)
+    _(sizes.uniq).must_equal [4_000_000]
   end
 
   # Serves one request on a loopback port: a made-up encoding the SDK has no

@@ -1380,19 +1380,16 @@ export abstract class BaseApi {
         }
         return text;
       };
-      /* A model, map or array of objects has no defined form-urlencoded
-       * encoding (no OAS encoding style is emitted), so it is rejected
-       * instead of being sent as '[object Object]'. */
+      /* A model, map or nested array is written as compact JSON, the default
+       * contentType of the specification for such a value. */
       const isScalarObject = (value: object): boolean =>
         value instanceof Date || value instanceof Uint8Array || isTemporalValue(value);
-      const scalar = (key: string, value: unknown): string => {
-        if (typeof value === 'object' && value !== null && !isScalarObject(value)) {
-          throw new SerializationException(
-            `form-urlencoded field ${key} must be a scalar or array of scalars`
-          );
-        }
-        return wellFormed(ObjectSerializer.stringify(value));
-      };
+      const fieldText = (value: unknown): string =>
+        wellFormed(
+          typeof value === 'object' && value !== null && !isScalarObject(value)
+            ? ObjectSerializer.serialize(value)
+            : ObjectSerializer.stringify(value)
+        );
       /* The serialized text only contains a percent sign as an escape, so
        * %7E is always an encoded tilde and a bare asterisk is always literal. */
       const encodeComponent = (text: string): string =>
@@ -1409,6 +1406,15 @@ export abstract class BaseApi {
          * encoded like any other. A part encoding (D166) only shapes a
          * multipart body, so it is unwrapped and ignored here. */
         let value: unknown = EncodedPart.unwrap(rawValue);
+        /* A field whose Encoding Object declares a JSON contentType is one
+         * JSON text, whatever its value. */
+        if (
+          rawValue instanceof EncodedPart &&
+          value != null &&
+          /json/i.test(rawValue.contentType ?? '')
+        ) {
+          value = ObjectSerializer.serialize(value);
+        }
         let allowReserved = false;
         if (value instanceof AllowReservedValue) {
           value = value.value;
@@ -1419,7 +1425,7 @@ export abstract class BaseApi {
         }
         const encodedKey = encodeComponent(wellFormed(key));
         const encodeValue = (item: unknown): string => {
-          const text = scalar(key, item);
+          const text = fieldText(item);
           return allowReserved ? ValueSerializer.encodeQueryAllowingReserved(text) : encodeComponent(text);
         };
         if (value instanceof ExplodedObject) {

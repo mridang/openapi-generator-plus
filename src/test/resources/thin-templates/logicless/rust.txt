@@ -416,6 +416,7 @@ loop vendorExtensions.rust.extensionBreaks
 loop vendorExtensions.rust.externalDocs
 loop vendorExtensions.rust.fileListPart
 loop vendorExtensions.rust.filePart
+loop vendorExtensions.rust.formJson
 loop vendorExtensions.rust.formPlain
 loop vendorExtensions.rust.formStyled
 loop vendorExtensions.rust.hasMore
