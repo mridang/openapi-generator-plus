@@ -143,6 +143,7 @@ from petstore_client.models.moments import Moments as Moments
 from petstore_client.models.native_values import NativeValues as NativeValues
 from petstore_client.models.nested_map_holder import NestedMapHolder as NestedMapHolder
 from petstore_client.models.network import Network as Network
+from petstore_client.models.not_implemented import NotImplemented as NotImplemented
 from petstore_client.models.note import Note as Note
 from petstore_client.models.notice_acknowledgement import (
     NoticeAcknowledgement as NoticeAcknowledgement,
@@ -237,6 +238,9 @@ from petstore_client.models.reserved_word_fields import (
 from petstore_client.models.reserved_word_required import (
     ReservedWordRequired as ReservedWordRequired,
 )
+from petstore_client.models.response_too_large import (
+    ResponseTooLarge as ResponseTooLarge,
+)
 from petstore_client.models.result import Result as Result
 from petstore_client.models.retention_length import RetentionLength as RetentionLength
 from petstore_client.models.roster import Roster as Roster
@@ -282,7 +286,9 @@ from petstore_client.models.task import Task as Task
 from petstore_client.models.text_choice import TextChoice as TextChoice
 from petstore_client.models.text_entry import TextEntry as TextEntry
 from petstore_client.models.thread import Thread as Thread
+from petstore_client.models.ticket_key_proof import TicketKeyProof as TicketKeyProof
 from petstore_client.models.ticket_mood import TicketMood as TicketMood
+from petstore_client.models.ticket_proof import TicketProof as TicketProof
 from petstore_client.models.ticket_settings import TicketSettings as TicketSettings
 from petstore_client.models.ticket_settings_pace import (
     TicketSettingsPace as TicketSettingsPace,

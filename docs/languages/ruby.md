@@ -38,11 +38,11 @@ The model classes declare their attributes as `Types::Any.optional`, and the rea
 
 ## Dependencies
 
-The generated `sig/faraday.rbs` stub gives Steep Faraday's types without a gem RBS collection, and it is emitted for every gem, so the gem type-checks on its own. The gemspec declares these runtime dependencies: `base64` (~> 0.3), `bigdecimal` (~> 3.1), `dry-struct` (~> 1.6), `dry-types` (~> 1.7), `faraday` (~> 2.0), `iso8601` (~> 0.13), `json` (~> 2.6), `set` (~> 1.1) and `tod` (~> 3.1). `base64`, `json` and `set` are declared explicitly because Ruby is moving them out of the default install.
+The generated `sig/faraday.rbs` stub gives Steep Faraday's types without a gem RBS collection, and it is emitted for every gem, so the gem type-checks on its own. The gemspec declares these runtime dependencies: `base64` (~> 0.3), `bigdecimal` (>= 3.1, < 5), `dry-struct` (~> 1.6), `dry-types` (~> 1.7), `faraday` (~> 2.0), `faraday-net_http_persistent` (~> 2.3), `iso8601` (~> 0.13), `json` (~> 2.6) and `tod` (~> 3.1). `base64` and `json` are declared explicitly because Ruby is moving them out of the default install.
 
 Response decompression for `br` and `zstd` is optional. The `Gemfile` puts `brotli` (~> 0.5) and `zstd-ruby` (~> 1.5) in an `optional` group. The client requires them inside `begin`/`rescue` and offers a codec in `Accept-Encoding` only when it loaded. Both are C extensions with no precompiled musl build, so install them on a glibc platform if you want them.
 
-The generated `Gemfile` also pins `bigdecimal` to 3.1.3, so Bundler uses the precompiled copy that ships with the Ruby base image instead of compiling a newer one on Alpine. That pin applies to the SDK's own tests, not to the gemspec.
+The generated `Gemfile` also declares `bigdecimal` with the same range, which covers the version bundled with Ruby 4.0, so Bundler reuses the copy that ships with the Ruby base image instead of compiling one on Alpine.
 
 Development tools (minitest, RuboCop, Steep, YARD, SimpleCov, and `bundler-audit` for `make audit`, D181) are in the `development` and `test` groups only. The tests of the OpenTelemetry recipe add `opentelemetry-sdk` (~> 1.5) and `opentelemetry-metrics-sdk` (~> 0.12) to the same groups. The SDK itself depends on no OpenTelemetry gem.
 

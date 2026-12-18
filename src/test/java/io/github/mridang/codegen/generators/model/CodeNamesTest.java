@@ -33,6 +33,19 @@ class CodeNamesTest {
     }
 
     @Test
+    void aSchemaErrorClassIsTheModelNameAndTheSuffix() {
+        assertEquals("MissingException", CodeNames.schemaErrorClassName("Missing", "Exception", Set.of()));
+    }
+
+    @Test
+    void aSchemaErrorClassNamedLikeAnSdkErrorTakesModelUntilItIsFree() {
+        assertEquals("NetworkModelException",
+                CodeNames.schemaErrorClassName("Network", "Exception", Set.of("NetworkException")));
+        assertEquals("NetworkModelModelException", CodeNames.schemaErrorClassName(
+                "Network", "Exception", Set.of("NetworkException", "NetworkModelException")));
+    }
+
+    @Test
     void anInlineEnumOfASnakeCaseFieldIsNamedInPascalCase() {
         CodeNames names = new CodeNames(RubyModelDescriptor.DESCRIPTOR, PipelineInput.DEFAULT::sanitize,
                 () -> PipelineInput.DEFAULT);

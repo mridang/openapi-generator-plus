@@ -71,6 +71,7 @@ public final class DartFileViews {
      */
     static void responseHeaders(DecidedResponseHeaders headers, Map<String, Object> context) {
         context.put("dartDateTime", OptionalBlock.when(headers.usesDateTime()));
+        context.put("dartScalar", OptionalBlock.when(headers.hasScalar()));
         context.put("dartSetCookie", OptionalBlock.when(headers.hasSetCookie()));
         context.put("dartSplitList", OptionalBlock.when(headers.hasSplitList()));
         context.put("dartInteger", OptionalBlock.when(headers.usesInteger()));

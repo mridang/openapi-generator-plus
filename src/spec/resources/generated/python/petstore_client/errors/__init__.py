@@ -440,6 +440,12 @@ from petstore_client.errors.rejected_request_exception import RejectedRequestExc
 from petstore_client.errors.upstream_failure_exception import UpstreamFailureException
 from petstore_client.errors.state_conflict_exception import StateConflictException
 from petstore_client.errors.access_refusal_exception import AccessRefusalException
+from petstore_client.errors.not_implemented_model_exception import (
+    NotImplementedModelException,
+)
+from petstore_client.errors.response_too_large_model_exception import (
+    ResponseTooLargeModelException,
+)
 
 __all__ = [
     "OpenAPIException",
@@ -481,4 +487,6 @@ __all__ = [
     "UpstreamFailureException",
     "StateConflictException",
     "AccessRefusalException",
+    "NotImplementedModelException",
+    "ResponseTooLargeModelException",
 ]

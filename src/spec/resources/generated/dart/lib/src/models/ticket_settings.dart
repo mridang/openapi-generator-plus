@@ -11,6 +11,7 @@ import '../object_serializer.dart';
 
 import 'get_staging_pet_info_server_model.dart';
 import 'submit_ticket_options_model.dart';
+import 'ticket_proof.dart';
 import 'ticket_settings_pace.dart';
 
 /// TicketSettings is a model class generated from the OpenAPI schema.
@@ -21,7 +22,9 @@ class TicketSettings {
 
   final TicketSettingsPace? pace;
 
-  const TicketSettings({this.options, this.server, this.pace});
+  final TicketProof? proof;
+
+  const TicketSettings({this.options, this.server, this.pace, this.proof});
 
   /// Creates a [TicketSettings] from a JSON map.
   factory TicketSettings.fromJson(Map<String, dynamic> json) {
@@ -39,6 +42,9 @@ class TicketSettings {
             : null,
         pace: json['pace'] != null
             ? TicketSettingsPace.fromJson(json['pace'])
+            : null,
+        proof: json['proof'] != null
+            ? TicketProof.fromJson(json['proof'])
             : null,
       );
     } on TypeError catch (e) {
@@ -58,6 +64,9 @@ class TicketSettings {
     if (pace != null) {
       json['pace'] = pace!.toJson();
     }
+    if (proof != null) {
+      json['proof'] = proof!.toJson();
+    }
     return json;
   }
 
@@ -70,11 +79,13 @@ class TicketSettings {
     Object? options = copyUnset,
     Object? server = copyUnset,
     Object? pace = copyUnset,
+    Object? proof = copyUnset,
   }) {
     return TicketSettings(
       options: copyField<SubmitTicketOptionsModel>(options, this.options),
       server: copyField<GetStagingPetInfoServerModel>(server, this.server),
       pace: copyField<TicketSettingsPace>(pace, this.pace),
+      proof: copyField<TicketProof>(proof, this.proof),
     );
   }
 
@@ -88,7 +99,8 @@ class TicketSettings {
     return other is TicketSettings &&
         options == other.options &&
         server == other.server &&
-        pace == other.pace;
+        pace == other.pace &&
+        proof == other.proof;
   }
 
   /// hashCode emits Object.hashAll which accepts an arbitrary-length
@@ -97,7 +109,7 @@ class TicketSettings {
   /// and byte fields are hashed structurally via `DeepCollectionEquality.hash`
   /// so equal instances hash equally.
   @override
-  int get hashCode => Object.hashAll([options, server, pace]);
+  int get hashCode => Object.hashAll([options, server, pace, proof]);
 
   /// Dumps every field; lists, maps
   /// and byte data render element-wise through Dart's own container output.
@@ -105,5 +117,5 @@ class TicketSettings {
   /// unchanged.
   @override
   String toString() =>
-      'TicketSettings(options: $options, server: $server, pace: $pace)';
+      'TicketSettings(options: $options, server: $server, pace: $pace, proof: $proof)';
 }

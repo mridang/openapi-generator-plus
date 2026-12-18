@@ -385,6 +385,7 @@ loop params
 loop parsedListReads
 loop parsedReads
 loop parserErrors
+loop scalarReaders
 loop pathParams
 loop plain
 loop plainDocs

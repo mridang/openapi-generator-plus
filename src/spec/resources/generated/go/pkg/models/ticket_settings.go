@@ -20,6 +20,7 @@ type TicketSettings struct {
 	Options *SubmitTicketOptionsModel     `json:"options,omitempty"`
 	Server  *GetStagingPetInfoServerModel `json:"server,omitempty"`
 	Pace    *TicketSettingsPace           `json:"pace,omitempty"`
+	Proof   *TicketProof                  `json:"proof,omitempty"`
 }
 
 // Equal reports whether this TicketSettings is value-equal to other.
@@ -86,6 +87,18 @@ func (o TicketSettings) WithoutPace() TicketSettings {
 	return o
 }
 
+// WithProof returns a copy of the model with Proof replaced; the receiver is unchanged.
+func (o TicketSettings) WithProof(value TicketProof) TicketSettings {
+	o.Proof = &value
+	return o
+}
+
+// WithoutProof returns a copy of the model with Proof left unset; the receiver is unchanged.
+func (o TicketSettings) WithoutProof() TicketSettings {
+	o.Proof = nil
+	return o
+}
+
 // NewTicketSettings creates a new TicketSettings instance.
 func NewTicketSettings() *TicketSettings {
 	return &TicketSettings{}
@@ -122,6 +135,11 @@ func (o *TicketSettings) UnmarshalJSON(data []byte) error {
 	}
 	if value, ok := members["pace"]; ok {
 		if err := unmarshalValue(value, &out.Pace); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["proof"]; ok {
+		if err := unmarshalValue(value, &out.Proof); err != nil {
 			return err
 		}
 	}

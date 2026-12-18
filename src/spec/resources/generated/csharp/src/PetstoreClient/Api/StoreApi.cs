@@ -3558,9 +3558,17 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="submitTicket"></param>
     /// <param name="options">Options for query, header, form, and cookie parameters.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    ///
+    /// <example>
+    /// <para>Request body example: A ticket that refers to an external schema URL.</para>
+    /// <para>The first line of the description and its second line.</para>
+    /// <para>{}</para>
+    /// </example>
     /// <returns><![CDATA[SubmitTicket]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="AccessRefusalException">Thrown on HTTP 403 with a <see cref="AccessRefusal"/> body.</exception>
+    /// <exception cref="NotImplementedModelException">Thrown on HTTP 501 with a <see cref="NotImplemented"/> body.</exception>
+    /// <exception cref="ResponseTooLargeModelException">Thrown on HTTP 503 with a <see cref="ResponseTooLarge"/> body.</exception>
     public async global::System.Threading.Tasks.Task<SubmitTicket> SubmitTicketAsync(
         SubmitTicket submitTicket,
         SubmitTicketOptions? options = null,
@@ -3600,9 +3608,17 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="submitTicket"></param>
     /// <param name="options">Options for query, header, form, and cookie parameters.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    ///
+    /// <example>
+    /// <para>Request body example: A ticket that refers to an external schema URL.</para>
+    /// <para>The first line of the description and its second line.</para>
+    /// <para>{}</para>
+    /// </example>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="AccessRefusalException">Thrown on HTTP 403 with a <see cref="AccessRefusal"/> body.</exception>
+    /// <exception cref="NotImplementedModelException">Thrown on HTTP 501 with a <see cref="NotImplemented"/> body.</exception>
+    /// <exception cref="ResponseTooLargeModelException">Thrown on HTTP 503 with a <see cref="ResponseTooLarge"/> body.</exception>
     public async global::System.Threading.Tasks.Task<
         ApiResult<SubmitTicket>
     > SubmitTicketWithHttpInfoAsync(
@@ -3649,6 +3665,8 @@ public class StoreApi : BaseApi, IStoreApi
                 errorSchemas: new Dictionary<string, ErrorFactory>
                 {
                     ["403"] = AccessRefusalException.FromErrorResponse,
+                    ["501"] = NotImplementedModelException.FromErrorResponse,
+                    ["503"] = ResponseTooLargeModelException.FromErrorResponse,
                 }
             )
             .ConfigureAwait(false);

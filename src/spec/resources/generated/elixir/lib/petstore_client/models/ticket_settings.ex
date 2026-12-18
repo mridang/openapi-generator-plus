@@ -17,12 +17,14 @@ defmodule PetstoreClient.Models.TicketSettings do
   @type t :: %__MODULE__{
           options: PetstoreClient.Models.SubmitTicketOptionsModel.t() | nil,
           server: PetstoreClient.Models.GetStagingPetInfoServerModel.t() | nil,
+          proof: PetstoreClient.Models.TicketProof.t() | nil,
           pace: PetstoreClient.Models.TicketSettingsPace.t() | nil
         }
 
   defstruct [
     :options,
     :server,
+    :proof,
     pace: :calm
   ]
 
@@ -32,6 +34,7 @@ defmodule PetstoreClient.Models.TicketSettings do
     %{
       options: "options",
       server: "server",
+      proof: "proof",
       pace: "pace"
     }
   end
@@ -48,7 +51,8 @@ defmodule PetstoreClient.Models.TicketSettings do
     [
       "options",
       "server",
-      "pace"
+      "pace",
+      "proof"
     ]
   end
 
@@ -99,6 +103,7 @@ defmodule PetstoreClient.Models.TicketSettings do
     %{
       options: "SubmitTicketOptionsModel",
       server: "GetStagingPetInfoServerModel",
+      proof: "TicketProof",
       pace: "TicketSettingsPace"
     }
   end

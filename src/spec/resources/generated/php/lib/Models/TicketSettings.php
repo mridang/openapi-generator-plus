@@ -29,16 +29,21 @@ class TicketSettings implements \Ds\Hashable, \Stringable
     #[SerializedName('pace')]
     public readonly ?\PetstoreClient\Models\TicketSettingsPace $pace;
 
+    #[SerializedName('proof')]
+    public readonly ?\PetstoreClient\Models\TicketProof $proof;
+
     /**
      */
     public function __construct(
         ?\PetstoreClient\Models\SubmitTicketOptionsModel $options = null,
         ?\PetstoreClient\Models\GetStagingPetInfoServerModel $server = null,
         ?\PetstoreClient\Models\TicketSettingsPace $pace = null,
+        ?\PetstoreClient\Models\TicketProof $proof = null,
     ) {
         $this->options = $options;
         $this->server = $server;
         $this->pace = $pace;
+        $this->proof = $proof;
     }
 
     /**
@@ -50,6 +55,7 @@ class TicketSettings implements \Ds\Hashable, \Stringable
             options: $options,
             server: $this->server,
             pace: $this->pace,
+            proof: $this->proof,
         );
     }
 
@@ -62,6 +68,7 @@ class TicketSettings implements \Ds\Hashable, \Stringable
             options: $this->options,
             server: $server,
             pace: $this->pace,
+            proof: $this->proof,
         );
     }
 
@@ -74,6 +81,20 @@ class TicketSettings implements \Ds\Hashable, \Stringable
             options: $this->options,
             server: $this->server,
             pace: $pace,
+            proof: $this->proof,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with proof replaced. This model is not changed.
+     */
+    public function withProof(?\PetstoreClient\Models\TicketProof $proof): self
+    {
+        return new self(
+            options: $this->options,
+            server: $this->server,
+            pace: $this->pace,
+            proof: $proof,
         );
     }
 

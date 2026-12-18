@@ -77,10 +77,12 @@ class {{className}}(
 {{/headerRows}}
             )
 
+{{#scalarReaders}}
         private fun header(
             headers: ResponseHeaders,
             name: String,
         ): String? = headers[name]
+{{/scalarReaders}}
 {{#parserErrors}}
 
         private fun invalid(

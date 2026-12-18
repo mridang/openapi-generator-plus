@@ -104,6 +104,16 @@ class DartFileViewsTest {
   }
 
   @Test
+  void theSingleValueReaderIsWrittenOnlyForAHeaderOfOneValue() {
+    Map<String, Object> single = new HashMap<>();
+    DartFileViews.responseHeaders(headers(header("X-Note", false, "")), single);
+    assertThat(single).containsEntry("dartScalar", List.of(true));
+    Map<String, Object> list = new HashMap<>();
+    DartFileViews.responseHeaders(headers(header("Set-Cookie", true, "")), list);
+    assertThat(list).containsEntry("dartScalar", List.of());
+  }
+
+  @Test
   void aTextHeaderIsReadAsItsText() {
     Map<String, Object> row = DartFileViews.header(headers(header("X-Note", false, "A note")).headers().get(0));
     assertThat(row)

@@ -3565,6 +3565,10 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.AccessRefusalException on HTTP 403 with a {@code
    *     AccessRefusal} body
+   * @throws com.example.petstore.errors.NotImplementedModelException on HTTP 501 with a {@code
+   *     NotImplemented} body
+   * @throws com.example.petstore.errors.ResponseTooLargeModelException on HTTP 503 with a {@code
+   *     ResponseTooLarge} body
    */
   @Override
   public SubmitTicket submitTicket(SubmitTicket submitTicket) {
@@ -3583,6 +3587,10 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.AccessRefusalException on HTTP 403 with a {@code
    *     AccessRefusal} body
+   * @throws com.example.petstore.errors.NotImplementedModelException on HTTP 501 with a {@code
+   *     NotImplemented} body
+   * @throws com.example.petstore.errors.ResponseTooLargeModelException on HTTP 503 with a {@code
+   *     ResponseTooLarge} body
    */
   @Override
   public ApiResult<SubmitTicket> submitTicketWithHttpInfo(SubmitTicket submitTicket) {
@@ -3592,12 +3600,19 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Submits a support ticket
    *
+   * <p>Request body example: A ticket that refers to an external schema URL. The first line of the
+   * description and its second line. {@code {}}
+   *
    * @param submitTicket (required)
    * @param options options for query, header, form, and cookie parameters
    * @return {@code SubmitTicket}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.AccessRefusalException on HTTP 403 with a {@code
    *     AccessRefusal} body
+   * @throws com.example.petstore.errors.NotImplementedModelException on HTTP 501 with a {@code
+   *     NotImplemented} body
+   * @throws com.example.petstore.errors.ResponseTooLargeModelException on HTTP 503 with a {@code
+   *     ResponseTooLarge} body
    */
   @Override
   public SubmitTicket submitTicket(
@@ -3608,12 +3623,19 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Submits a support ticket
    *
+   * <p>Request body example: A ticket that refers to an external schema URL. The first line of the
+   * description and its second line. {@code {}}
+   *
    * @param submitTicket (required)
    * @param options options for query, header, form, and cookie parameters
    * @return the API result wrapping {@code SubmitTicket}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.AccessRefusalException on HTTP 403 with a {@code
    *     AccessRefusal} body
+   * @throws com.example.petstore.errors.NotImplementedModelException on HTTP 501 with a {@code
+   *     NotImplemented} body
+   * @throws com.example.petstore.errors.ResponseTooLargeModelException on HTTP 503 with a {@code
+   *     ResponseTooLarge} body
    */
   @Override
   public ApiResult<SubmitTicket> submitTicketWithHttpInfo(
@@ -3663,7 +3685,15 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
             java.util.Map.entry(
                 "403",
                 (com.example.petstore.errors.ErrorFactory)
-                    com.example.petstore.errors.AccessRefusalException::fromErrorResponse)),
+                    com.example.petstore.errors.AccessRefusalException::fromErrorResponse),
+            java.util.Map.entry(
+                "501",
+                (com.example.petstore.errors.ErrorFactory)
+                    com.example.petstore.errors.NotImplementedModelException::fromErrorResponse),
+            java.util.Map.entry(
+                "503",
+                (com.example.petstore.errors.ErrorFactory)
+                    com.example.petstore.errors.ResponseTooLargeModelException::fromErrorResponse)),
         "submitTicket",
         "/store/tickets",
         callRawQuery);

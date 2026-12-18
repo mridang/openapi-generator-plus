@@ -2185,11 +2185,17 @@ class StoreApi :
 
     /**
      * Submits a support ticket
+     *
+     * Request body example: A ticket that refers to an external schema URL.
+     * The first line of the description and its second line.
+     * `{}`
      * @param submitTicket  (required)
      * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
      * @return SubmitTicket
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.AccessRefusalException on HTTP 403 with a `AccessRefusal` body
+     * @throws com.example.petstore.errors.NotImplementedModelException on HTTP 501 with a `NotImplemented` body
+     * @throws com.example.petstore.errors.ResponseTooLargeModelException on HTTP 503 with a `ResponseTooLarge` body
      */
     override suspend fun submitTicket(
         submitTicket: SubmitTicket,
@@ -2248,6 +2254,16 @@ class StoreApi :
                     "403" to
                         com.example.petstore.errors.ErrorFactory { method, requestPath, status, headers, body ->
                             com.example.petstore.errors.AccessRefusalException
+                                .fromErrorResponse(method, requestPath, status, headers, body)
+                        },
+                    "501" to
+                        com.example.petstore.errors.ErrorFactory { method, requestPath, status, headers, body ->
+                            com.example.petstore.errors.NotImplementedModelException
+                                .fromErrorResponse(method, requestPath, status, headers, body)
+                        },
+                    "503" to
+                        com.example.petstore.errors.ErrorFactory { method, requestPath, status, headers, body ->
+                            com.example.petstore.errors.ResponseTooLargeModelException
                                 .fromErrorResponse(method, requestPath, status, headers, body)
                         },
                 ),

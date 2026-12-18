@@ -82,12 +82,21 @@ public final class DocExamples {
                 value = exObj;
             }
             final Map<String, Object> mustacheEntry = new HashMap<>();
-            mustacheEntry.put("summary", summary == null ? "" : summary);
-            mustacheEntry.put("description", description == null ? "" : description);
+            mustacheEntry.put("summary", summary == null ? "" : oneLine(summary));
+            mustacheEntry.put("description", description == null ? "" : oneLine(description));
             mustacheEntry.put("value", render(value));
             result.add(mustacheEntry);
         }
         return result;
+    }
+
+    /**
+     * The text with each line break, and the space around it, written as one space. The templates put
+     * an example's summary, description and value into line comments, which a line break would end.
+     */
+    static String oneLine(String text) {
+        String folded = text.replaceAll("\\s*\\R\\s*", " ");
+        return folded.equals(text) ? text : folded.strip();
     }
 
     /**
@@ -102,7 +111,7 @@ public final class DocExamples {
         if (value instanceof CharSequence
                 || value instanceof Number
                 || value instanceof Boolean) {
-            return value.toString();
+            return oneLine(value.toString());
         }
         try {
             return io.swagger.v3.core.util.Json.mapper().writeValueAsString(value);

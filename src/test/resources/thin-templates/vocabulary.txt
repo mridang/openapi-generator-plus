@@ -173,6 +173,7 @@ collection dartSchemes
 collection dartServerSections
 collection dartServers
 collection dartSetCookie
+collection dartScalar
 collection dartShorterSize
 collection dartShorterText
 collection dartSpdxLicense
@@ -723,6 +724,7 @@ collection elixirHeaders.lineSplitters
 collection elixirHeaders.numberParsers
 collection elixirHeaders.rows
 collection elixirHeaders.valueReaders
+collection elixirHeaders.scalarReaders
 collection elixirPlain
 collection elixirStructs
 collection elixirTagDescriptions
@@ -1775,6 +1777,7 @@ collection literalDefaults
 collection nestedModels
 collection nullMarks
 collection parserErrors
+collection scalarReaders
 collection plainDocs
 collection plainFallbacks
 collection stringDefaults

@@ -269,6 +269,7 @@ loop dartSchemes
 loop dartServerSections
 loop dartServers
 loop dartSetCookie
+loop dartScalar
 loop dartShorterSize
 loop dartShorterText
 loop dartSpdxLicense

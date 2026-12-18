@@ -1048,6 +1048,15 @@
     "allPublicMethods": true
   },
   {
+    "name": "com.example.petstore.models.NotImplemented",
+    "allDeclaredConstructors": true,
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
+    "allPublicConstructors": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
     "name": "com.example.petstore.models.Note",
     "allDeclaredConstructors": true,
     "allDeclaredFields": true,
@@ -1609,6 +1618,15 @@
     "allPublicMethods": true
   },
   {
+    "name": "com.example.petstore.models.ResponseTooLarge",
+    "allDeclaredConstructors": true,
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
+    "allPublicConstructors": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
     "name": "com.example.petstore.models.Result",
     "allDeclaredConstructors": true,
     "allDeclaredFields": true,
@@ -1959,7 +1977,25 @@
     "allPublicMethods": true
   },
   {
+    "name": "com.example.petstore.models.TicketKeyProof",
+    "allDeclaredConstructors": true,
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
+    "allPublicConstructors": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
     "name": "com.example.petstore.models.TicketMood",
+    "allDeclaredConstructors": true,
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
+    "allPublicConstructors": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
+    "name": "com.example.petstore.models.TicketProof",
     "allDeclaredConstructors": true,
     "allDeclaredFields": true,
     "allDeclaredMethods": true,

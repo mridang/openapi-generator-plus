@@ -105,6 +105,7 @@
         <type fullname="PetstoreClient.Models.NativeValues" preserve="all" />
         <type fullname="PetstoreClient.Models.NestedMapHolder" preserve="all" />
         <type fullname="PetstoreClient.Models.Network" preserve="all" />
+        <type fullname="PetstoreClient.Models.NotImplemented" preserve="all" />
         <type fullname="PetstoreClient.Models.Note" preserve="all" />
         <type fullname="PetstoreClient.Models.NoticeAcknowledgement" preserve="all" />
         <type fullname="PetstoreClient.Models.NullableBalance" preserve="all" />
@@ -171,6 +172,7 @@
         <type fullname="PetstoreClient.Models.ReserveStockResponse" preserve="all" />
         <type fullname="PetstoreClient.Models.ReservedWordFields" preserve="all" />
         <type fullname="PetstoreClient.Models.ReservedWordRequired" preserve="all" />
+        <type fullname="PetstoreClient.Models.ResponseTooLarge" preserve="all" />
         <type fullname="PetstoreClient.Models.Result" preserve="all" />
         <type fullname="PetstoreClient.Models.RetentionLength" preserve="all" />
         <type fullname="PetstoreClient.Models.Roster" preserve="all" />
@@ -208,7 +210,9 @@
         <type fullname="PetstoreClient.Models.TextChoice" preserve="all" />
         <type fullname="PetstoreClient.Models.TextEntry" preserve="all" />
         <type fullname="PetstoreClient.Models.Thread" preserve="all" />
+        <type fullname="PetstoreClient.Models.TicketKeyProof" preserve="all" />
         <type fullname="PetstoreClient.Models.TicketMood" preserve="all" />
+        <type fullname="PetstoreClient.Models.TicketProof" preserve="all" />
         <type fullname="PetstoreClient.Models.TicketSettings" preserve="all" />
         <type fullname="PetstoreClient.Models.TicketSettingsPace" preserve="all" />
         <type fullname="PetstoreClient.Models.TicketTempo" preserve="all" />

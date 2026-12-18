@@ -4768,8 +4768,14 @@ func (a *StoreApi) SubmitAllowanceWithHTTPInfo(ctx context.Context, allowance Al
 // param options: Options for query, header, form, and cookie parameters.
 // param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries.
 //
+// Request body example: A ticket that refers to an external schema URL.
+// The first line of the description and its second line.
+// {}
+//
 // Declared errors:
 //   - HTTP 403: *AccessRefusalException, whose Body is a AccessRefusal
+//   - HTTP 501: *NotImplementedModelException, whose Body is a NotImplemented
+//   - HTTP 503: *ResponseTooLargeModelException, whose Body is a ResponseTooLarge
 //
 // POST /store/tickets
 func (a *StoreApi) SubmitTicket(ctx context.Context, submitTicket SubmitTicket, options *opts.SubmitTicketOptions, callOptions ...RequestOption) (*SubmitTicket, error) {
@@ -4834,6 +4840,8 @@ func (a *StoreApi) SubmitTicketWithHTTPInfo(ctx context.Context, submitTicket Su
 		schemeGroups: [][]string{},
 		errorFactories: map[string]errorFactory{
 			"403": NewAccessRefusalExceptionFromResponse,
+			"501": NewNotImplementedModelExceptionFromResponse,
+			"503": NewResponseTooLargeModelExceptionFromResponse,
 		},
 	})
 	if err != nil {

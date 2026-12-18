@@ -178,3 +178,6 @@ from .options_memo_response_headers import (
 from .patch_memo_response_headers import (
     PatchMemoResponseHeaders as PatchMemoResponseHeaders,
 )
+from .submit_ticket_response_headers import (
+    SubmitTicketResponseHeaders as SubmitTicketResponseHeaders,
+)
