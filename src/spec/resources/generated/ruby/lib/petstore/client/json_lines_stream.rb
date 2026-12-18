@@ -229,7 +229,7 @@ module Petstore::Client
           previous = @part
           previous_number = @part_number
           if marker == delimiter
-            @part = []
+            @part = [] # : Array[String]
             @part_number += 1
             @part_size = 0
             @in_part_headers = true
