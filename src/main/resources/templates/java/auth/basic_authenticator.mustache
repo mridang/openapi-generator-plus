@@ -6,6 +6,7 @@ import {{invokerPackage}}.SecretString;
 import java.util.Base64;
 import java.util.Collections;
 import java.util.Map;
+import javax.annotation.Nullable;
 
 /**
  * Authenticator for HTTP Basic authentication.
@@ -14,7 +15,7 @@ public final class BasicAuthenticator extends BaseAuthenticator {
 
     private final String host;
     private final String username;
-    private final {{secretTypeName}} passwordSecret;
+    @Nullable private final {{secretTypeName}} passwordSecret;
 
     /**
      * Creates an HTTP Basic authenticator.
@@ -34,7 +35,7 @@ public final class BasicAuthenticator extends BaseAuthenticator {
      * @param username the Basic auth user-id
      * @param passwordSecret the Basic auth password
      */
-    public BasicAuthenticator(String host, String username, {{secretTypeName}} passwordSecret) {
+    public BasicAuthenticator(String host, String username, @Nullable {{secretTypeName}} passwordSecret) {
         final String password = passwordSecret == null ? null : passwordSecret.{{secretAccessor}}();
         {{! RFC 7617 §2 — user-id MUST NOT contain ':' (it is the field }}
         {{! separator) and neither user-id nor password may carry CR/LF/NUL }}

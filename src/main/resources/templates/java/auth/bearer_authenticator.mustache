@@ -65,8 +65,8 @@ public final class BearerAuthenticator extends BaseAuthenticator {
      * fixed one when the request is made.
      *
      * @param host the base URL of the API
-     * @param token the bearer token, or {@code null} when {@code tokenProvider} is given
-     * @param tokenProvider returns the current bearer token, or {@code null} when {@code token}
+     * @param plainToken the bearer token, or {@code null} when {@code tokenProvider} is given
+     * @param tokenProvider returns the current bearer token, or {@code null} when {@code plainToken}
      *     is given
      * @throws IllegalArgumentException if both or neither is given, or if the fixed token is
      *     empty or holds a character that is not printable ASCII

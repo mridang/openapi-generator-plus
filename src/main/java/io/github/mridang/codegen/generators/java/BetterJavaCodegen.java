@@ -936,6 +936,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                             "test/DefaultApiClientTest.mustache",
                             testFolder,
                             "DefaultApiClientTest.java");
+            filePlan.add("test/SecretStringTest.mustache", testFolder, "SecretStringTest.java");
             filePlan.add(
                             "test/ObjectSerializerTest.mustache",
                             testFolder,

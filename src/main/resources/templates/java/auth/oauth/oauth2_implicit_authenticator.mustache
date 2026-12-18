@@ -91,7 +91,7 @@ public class OAuth2ImplicitAuthenticator implements HttpAwareAuthenticator {
      *
      * @param secret the access token
      */
-    public void setAccessToken({{secretTypeName}} secret) {
+    public void setAccessToken(@Nullable {{secretTypeName}} secret) {
         final String token = secret == null ? null : secret.{{secretAccessor}}();
         /* F-A5-04: validate at set time to mirror BearerAuthenticator's
          * RFC 7230 §3.2.6 check. setAccessToken would otherwise let a
