@@ -125,6 +125,7 @@ fn api_groups_are_accessible() {
     let _ = &client.adoptions;
     let _ = &client.documents;
     let _ = &client.health;
+    let _ = &client.notices;
     let _ = &client.pet;
     let _ = &client.problems;
     let _ = &client.store;
@@ -630,6 +631,31 @@ impl AdoptionsApiTrait for FakeAdoptionsApi {
         let failure = self.failure();
         async move { Err(failure) }
     }
+    #[allow(deprecated)]
+    fn find_pets_by_status(
+        &self,
+        options: Option<&FindPetsByStatusOptions>,
+    ) -> impl Future<Output = Result<Vec<Pet>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "find_pets_by_status( options={})",
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    #[allow(deprecated)]
+    fn find_pets_by_status_with_http_info(
+        &self,
+        options: Option<&FindPetsByStatusOptions>,
+    ) -> impl Future<Output = Result<ApiResult<Vec<Pet>>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "find_pets_by_status_with_http_info( options={})",
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
     fn get_adoption(
         &self,
         adoption_id: uuid::Uuid,
@@ -828,6 +854,95 @@ impl HealthApiTrait for FakeHealthApi {
         self.calls.lock().expect("calls lock").push(format!(
             "probe_health_with_http_info({:?}, options={})",
             probe,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+}
+
+/// A hand-written fake of the NoticesApi group: it implements every operation, records each
+/// call as "operation(path arguments, options)" and fails with the typed not-found error.
+struct FakeNoticesApi {
+    calls: std::sync::Mutex<Vec<String>>,
+}
+
+impl FakeNoticesApi {
+    fn new() -> Self {
+        Self {
+            calls: std::sync::Mutex::new(Vec::new()),
+        }
+    }
+
+    fn failure(&self) -> petstore::Error {
+        Self::fresh_failure()
+    }
+
+    fn fresh_failure() -> petstore::Error {
+        let api_error = petstore::errors::api_exception::ApiException::new(
+            404,
+            "missing".to_string(),
+            None,
+            None,
+        );
+        let client_error = petstore::errors::client_exception::ClientException::try_from(api_error)
+            .expect("a 404 is a client error");
+        petstore::Error::from(
+            petstore::errors::not_found_exception::NotFoundException::try_from(client_error)
+                .expect("a 404 is not found"),
+        )
+    }
+}
+
+#[allow(unused_variables)]
+impl NoticesApiTrait for FakeNoticesApi {
+    fn acknowledge_notice(
+        &self,
+        options: Option<&AcknowledgeNoticeOptions>,
+    ) -> impl Future<Output = Result<NoticeAcknowledgement, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "acknowledge_notice( options={})",
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn acknowledge_notice_with_http_info(
+        &self,
+        options: Option<&AcknowledgeNoticeOptions>,
+    ) -> impl Future<Output = Result<ApiResult<NoticeAcknowledgement>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "acknowledge_notice_with_http_info( options={})",
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+    fn attach_notice_image(
+        &self,
+        body: BodySource,
+        options: Option<&AttachNoticeImageOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> impl Future<Output = Result<(), petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "attach_notice_image( options={})",
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn attach_notice_image_with_http_info(
+        &self,
+        body: BodySource,
+        options: Option<&AttachNoticeImageOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> impl Future<Output = Result<ApiResult<()>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "attach_notice_image_with_http_info( options={})",
             options.is_some()
         ));
         let failure = self.failure();
@@ -3717,6 +3832,8 @@ fn every_api_group_has_an_interface_listing_its_operations_and_the_with_http_inf
     let (adoptions_listed, _) = read_group("src/api/adoptions_api.rs", "AdoptionsApiTrait");
     assert!(adoptions_listed.contains(&"create_adoption".to_string()));
     assert!(adoptions_listed.contains(&"create_adoption_with_http_info".to_string()));
+    assert!(adoptions_listed.contains(&"find_pets_by_status".to_string()));
+    assert!(adoptions_listed.contains(&"find_pets_by_status_with_http_info".to_string()));
     assert!(adoptions_listed.contains(&"get_adoption".to_string()));
     assert!(adoptions_listed.contains(&"get_adoption_with_http_info".to_string()));
     assert!(adoptions_listed.contains(&"upload_adoption_contract".to_string()));
@@ -3733,6 +3850,13 @@ fn every_api_group_has_an_interface_listing_its_operations_and_the_with_http_inf
     assert!(health_listed.contains(&"ping_health_with_http_info".to_string()));
     assert!(health_listed.contains(&"probe_health".to_string()));
     assert!(health_listed.contains(&"probe_health_with_http_info".to_string()));
+    fn is_notices_group<T: NoticesApiTrait>(_: &T) {}
+    is_notices_group(&client.notices);
+    let (notices_listed, _) = read_group("src/api/notices_api.rs", "NoticesApiTrait");
+    assert!(notices_listed.contains(&"acknowledge_notice".to_string()));
+    assert!(notices_listed.contains(&"acknowledge_notice_with_http_info".to_string()));
+    assert!(notices_listed.contains(&"attach_notice_image".to_string()));
+    assert!(notices_listed.contains(&"attach_notice_image_with_http_info".to_string()));
     fn is_pet_group<T: PetApiTrait>(_: &T) {}
     is_pet_group(&client.pet);
     let (pet_listed, _) = read_group("src/api/pet_api.rs", "PetApiTrait");
@@ -3987,6 +4111,12 @@ fn the_group_interface_lists_exactly_the_public_operations_of_the_group_class() 
     listed.sort();
     declared.sort();
     assert_eq!(listed, declared);
+    let (listed, declared) = read_group("src/api/notices_api.rs", "NoticesApiTrait");
+    let mut listed = listed;
+    let mut declared = declared;
+    listed.sort();
+    declared.sort();
+    assert_eq!(listed, declared);
     let (listed, declared) = read_group("src/api/pet_api.rs", "PetApiTrait");
     let mut listed = listed;
     let mut declared = declared;
@@ -4017,6 +4147,7 @@ fn exposes_every_group_and_closes<C: ClientTrait>(client: &C) -> bool {
     let _ = client.adoptions();
     let _ = client.documents();
     let _ = client.health();
+    let _ = client.notices();
     let _ = client.pet();
     let _ = client.problems();
     let _ = client.store();
@@ -4039,6 +4170,7 @@ struct FakeClient {
     adoptions: FakeAdoptionsApi,
     documents: FakeDocumentsApi,
     health: FakeHealthApi,
+    notices: FakeNoticesApi,
     pet: FakePetApi,
     problems: FakeProblemsApi,
     store: FakeStoreApi,
@@ -4049,6 +4181,7 @@ impl ClientTrait for FakeClient {
     type Adoptions = FakeAdoptionsApi;
     type Documents = FakeDocumentsApi;
     type Health = FakeHealthApi;
+    type Notices = FakeNoticesApi;
     type Pet = FakePetApi;
     type Problems = FakeProblemsApi;
     type Store = FakeStoreApi;
@@ -4064,6 +4197,10 @@ impl ClientTrait for FakeClient {
 
     fn health(&self) -> &Self::Health {
         &self.health
+    }
+
+    fn notices(&self) -> &Self::Notices {
+        &self.notices
     }
 
     fn pet(&self) -> &Self::Pet {
@@ -4100,6 +4237,7 @@ fn a_fake_client_built_from_fake_groups_never_opens_a_connection_and_closing_it_
         adoptions: FakeAdoptionsApi::new(),
         documents: FakeDocumentsApi::new(),
         health: FakeHealthApi::new(),
+        notices: FakeNoticesApi::new(),
         pet: FakePetApi::new(),
         problems: FakeProblemsApi::new(),
         store: FakeStoreApi::new(),

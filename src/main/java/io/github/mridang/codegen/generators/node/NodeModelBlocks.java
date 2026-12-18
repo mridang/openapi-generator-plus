@@ -151,7 +151,6 @@ final class NodeModelBlocks {
         final Map<String, String> docs = new HashMap<>();
         docs.put("url", text(model.externalDocumentation.getUrl()));
         docs.put("description", text(model.externalDocumentation.getDescription()));
-        docs.put("printed", model.externalDocumentation.toString());
         return docs;
     }
 
@@ -159,7 +158,7 @@ final class NodeModelBlocks {
      * The documentation comment above a schema's declaration.
      *
      * @param description the schema's description, or null
-     * @param docs the url, description and printed form of the external documentation, or null
+     * @param docs the url and description of the external documentation, or null
      * @param deprecated whether the schema is deprecated
      * @return no items when there is nothing to say, else the parts of the one comment
      */
@@ -169,9 +168,7 @@ final class NodeModelBlocks {
             return List.of();
         }
         final Map<String, Object> comment = new HashMap<>();
-        // Without a deprecation note the comment prints the external documentation object here (kept as is).
-        comment.put("descriptions", description == null ? List.of() : List.of(
-                doc.comment(!deprecated && docs != null ? text(docs.get("printed")) : description)));
+        comment.put("descriptions", description == null ? List.of() : List.of(doc.comment(description)));
         comment.put("gapBlocks", when(description != null && (deprecated || docs != null)));
         comment.put("deprecatedBlocks", when(deprecated));
         comment.put("links", docs == null ? List.of() : List.of(Map.of(

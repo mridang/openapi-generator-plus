@@ -132,6 +132,17 @@ class DocTextTest {
     }
 
     @Test
+    void squareBracketsInKdocProseAreEscapedButALinkIsKept() {
+        assertAll(
+                () -> assertEquals("canonical_hostname \\[aliases...\\]",
+                        DocText.Escape.KDOC.apply("canonical_hostname [aliases...]")),
+                () -> assertEquals("\\[Mozilla's code of conduct\\]\\[Mozilla CoC\\]",
+                        DocText.Escape.KDOC.apply("[Mozilla's code of conduct][Mozilla CoC]")),
+                () -> assertEquals("see [the docs](https://example.com) / * here",
+                        DocText.Escape.KDOC.apply("see [the docs](https://example.com) /* here")));
+    }
+
+    @Test
     void onlyAParenthesisedPhpTagValueIsQuoted() {
         assertAll(
                 () -> assertEquals("email", DocText.TagValue.PHPDOC.apply("email")),

@@ -15,6 +15,7 @@
         <type fullname="PetstoreClient.Models.AccessRefusal" preserve="all" />
         <type fullname="PetstoreClient.Models.AccessRefusalError" preserve="all" />
         <type fullname="PetstoreClient.Models.Account" preserve="all" />
+        <type fullname="PetstoreClient.Models.AcknowledgeNoticeRequest" preserve="all" />
         <type fullname="PetstoreClient.Models.AddPetPhotosRequest" preserve="all" />
         <type fullname="PetstoreClient.Models.Adoption" preserve="all" />
         <type fullname="PetstoreClient.Models.AdoptionOutcome" preserve="all" />
@@ -35,6 +36,8 @@
         <type fullname="PetstoreClient.Models.Blobs" preserve="all" />
         <type fullname="PetstoreClient.Models.Bucket" preserve="all" />
         <type fullname="PetstoreClient.Models.Car" preserve="all" />
+        <type fullname="PetstoreClient.Models.CatalogEntry" preserve="all" />
+        <type fullname="PetstoreClient.Models.CatalogEntryBase" preserve="all" />
         <type fullname="PetstoreClient.Models.Category" preserve="all" />
         <type fullname="PetstoreClient.Models.Circle" preserve="all" />
         <type fullname="PetstoreClient.Models.ClientErrorModel" preserve="all" />
@@ -58,6 +61,7 @@
         <type fullname="PetstoreClient.Models.Employee" preserve="all" />
         <type fullname="PetstoreClient.Models.EnumFlags" preserve="all" />
         <type fullname="PetstoreClient.Models.Environment" preserve="all" />
+        <type fullname="PetstoreClient.Models.EpisodeEntry" preserve="all" />
         <type fullname="PetstoreClient.Models.Error" preserve="all" />
         <type fullname="PetstoreClient.Models.File" preserve="all" />
         <type fullname="PetstoreClient.Models.File2" preserve="all" />
@@ -66,6 +70,7 @@
         <type fullname="PetstoreClient.Models.FulfilmentState" preserve="all" />
         <type fullname="PetstoreClient.Models.GetStagingPetInfoServerModel" preserve="all" />
         <type fullname="PetstoreClient.Models.GetWorkspaceWindowParameter" preserve="all" />
+        <type fullname="PetstoreClient.Models.IPAM" preserve="all" />
         <type fullname="PetstoreClient.Models.IdOrCode" preserve="all" />
         <type fullname="PetstoreClient.Models.JournalEntry" preserve="all" />
         <type fullname="PetstoreClient.Models.Label" preserve="all" />
@@ -88,6 +93,7 @@
         <type fullname="PetstoreClient.Models.NativeValues" preserve="all" />
         <type fullname="PetstoreClient.Models.NestedMapHolder" preserve="all" />
         <type fullname="PetstoreClient.Models.Note" preserve="all" />
+        <type fullname="PetstoreClient.Models.NoticeAcknowledgement" preserve="all" />
         <type fullname="PetstoreClient.Models.NullableBalance" preserve="all" />
         <type fullname="PetstoreClient.Models.NullableContainers" preserve="all" />
         <type fullname="PetstoreClient.Models.NumberChoice" preserve="all" />
@@ -125,6 +131,7 @@
         <type fullname="PetstoreClient.Models.PhotoMetadata" preserve="all" />
         <type fullname="PetstoreClient.Models.PhotoMetadataLocation" preserve="all" />
         <type fullname="PetstoreClient.Models.PlanShelvesRequest" preserve="all" />
+        <type fullname="PetstoreClient.Models.Platform" preserve="all" />
         <type fullname="PetstoreClient.Models.PortExposure" preserve="all" />
         <type fullname="PetstoreClient.Models.PostNoteRequest" preserve="all" />
         <type fullname="PetstoreClient.Models.PriceBounds" preserve="all" />
@@ -149,6 +156,7 @@
         <type fullname="PetstoreClient.Models.Result" preserve="all" />
         <type fullname="PetstoreClient.Models.RetentionLength" preserve="all" />
         <type fullname="PetstoreClient.Models.Roster" preserve="all" />
+        <type fullname="PetstoreClient.Models.Runtime" preserve="all" />
         <type fullname="PetstoreClient.Models.Sensors" preserve="all" />
         <type fullname="PetstoreClient.Models.Separator" preserve="all" />
         <type fullname="PetstoreClient.Models.SetPetAvatarRequest" preserve="all" />
@@ -192,6 +200,7 @@
         <type fullname="PetstoreClient.Models.Token" preserve="all" />
         <type fullname="PetstoreClient.Models.TracingConfiguration" preserve="all" />
         <type fullname="PetstoreClient.Models.TracingConfiguration2" preserve="all" />
+        <type fullname="PetstoreClient.Models.TrackEntry" preserve="all" />
         <type fullname="PetstoreClient.Models.TreatmentChoice" preserve="all" />
         <type fullname="PetstoreClient.Models.TreatmentRecord" preserve="all" />
         <type fullname="PetstoreClient.Models.TreeNode" preserve="all" />

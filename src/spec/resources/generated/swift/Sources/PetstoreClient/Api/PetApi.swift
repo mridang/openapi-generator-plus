@@ -3885,7 +3885,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.
-  ///   - body: The request body.
+  ///   - body: The scanned paperwork
   ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///   - requestContentType: Optional request Content-Type, chosen from the declared types (image/*). Defaults to the first declared type (application/octet-stream) when nil; an unrecognized value throws `ConfigurationException.invalidArgument`.
   ///

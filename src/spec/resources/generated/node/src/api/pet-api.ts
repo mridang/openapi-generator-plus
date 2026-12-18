@@ -5863,7 +5863,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * Upload a scan of the pet's paperwork
    * Accepts the scan in any image format and returns the processed scan in whatever format the server chooses.
    * @param petId  (required)
-   * @param body  (required)
+   * @param body The scanned paperwork (required)
    * @param requestContentType optional request Content-Type; one of image/*. Defaults to the first declared type (application/octet-stream) when omitted.
    * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
    * @return ByteStream
@@ -5986,13 +5986,6 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 }
 
-export const FindPetsByStatusStatusEnum = {
-  Available: "available",
-  Pending: "pending",
-  Sold: "sold",
-} as const;
-export type FindPetsByStatusStatusEnum =
-  (typeof FindPetsByStatusStatusEnum)[keyof typeof FindPetsByStatusStatusEnum];
 export const UploadPetDocumentDocumentTypeEnum = {
   HealthCertificate: "health_certificate",
   VaccinationRecord: "vaccination_record",

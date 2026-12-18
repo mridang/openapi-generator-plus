@@ -22,7 +22,7 @@ data class DocumentShapes(
     /**
      * Signers, each a list of the fields to collect.
      *
-     * Example: `[[email], [email]]`
+     * Example: `\[\[email\], \[email\]\]`
      */
     @SerialName("signers")
     val signers: List<List<SignersEnum>>? = null,
@@ -34,7 +34,7 @@ data class DocumentShapes(
     /**
      * A regular expression used for validation.
      *
-     * Example: `(^[a-zA-Z0-9._%+-]+)`
+     * Example: `(^\[a-zA-Z0-9._%+-\]+)`
      */
     @SerialName("validation")
     val validation: String? = null,

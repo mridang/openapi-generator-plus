@@ -17,7 +17,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
 
-/** Ends a comment early with *_/ or opens one with /_*, holds a regex ^[a-z]+$, a generic List<String>, #{interpolation}, $variable, \(swift) and an @example tag. */
+/** Ends a comment early with *_/ or opens one with /_*, holds a regex ^\[a-z\]+$, a generic List<String>, #{interpolation}, $variable, \(swift) and an @example tag. */
 @Serializable
 data class WireNameShapes(
     /**
@@ -38,7 +38,7 @@ data class WireNameShapes(
     /**
      * A pattern and an example that are regexes.
      *
-     * Example: `^[a-zA-Z-._%+-]+`
+     * Example: `^\[a-zA-Z-._%+-\]+`
      */
     @SerialName("code")
     val code: String? = null,

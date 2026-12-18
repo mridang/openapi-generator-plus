@@ -3603,6 +3603,23 @@ class DefaultApiClientUnitTest {
                 assertEquals(0, ex.statusCode)
                 assertSame(expired, ex.cause, "the expired deadline must be kept as the cause")
             }
+            // A read that times out closes the body channel, so the expiry can also arrive as
+            // the cause of an IOException. Coroutines may copy that IOException on its way out.
+            val timedOut = java.net.SocketTimeoutException("socket timed out")
+            listOf(
+                java.io.IOException("channel closed", timedOut),
+                java.io.IOException("channel closed", java.io.IOException(timedOut)),
+            ).forEach { closed ->
+                val client = HttpClient(FakeEngine { _ -> throw closed }) { followRedirects = false }
+                val ex =
+                    assertThrowsExactly(com.example.petstore.errors.NetworkTimeoutException::class.java) {
+                        runBlocking {
+                            DefaultApiClient(client).sendRequest("GET", "http://localhost/slow", emptyMap(), null)
+                        }
+                    }
+                assertEquals(0, ex.statusCode)
+                assertTrue(generateSequence(ex.cause) { it.cause }.any { it === timedOut }, "the expired deadline must be kept in the cause chain")
+            }
         }
 
         @Test

@@ -1,4 +1,7 @@
 from .create_adoption_options import CreateAdoptionOptions as CreateAdoptionOptions
+from .find_pets_by_status_options import (
+    FindPetsByStatusOptions as FindPetsByStatusOptions,
+)
 from .get_adoption_options import GetAdoptionOptions as GetAdoptionOptions
 from .upload_adoption_contract_options import (
     UploadAdoptionContractOptions as UploadAdoptionContractOptions,
@@ -6,6 +9,12 @@ from .upload_adoption_contract_options import (
 from .search_documents_options import SearchDocumentsOptions as SearchDocumentsOptions
 from .ping_health_options import PingHealthOptions as PingHealthOptions
 from .probe_health_options import ProbeHealthOptions as ProbeHealthOptions
+from .acknowledge_notice_options import (
+    AcknowledgeNoticeOptions as AcknowledgeNoticeOptions,
+)
+from .attach_notice_image_options import (
+    AttachNoticeImageOptions as AttachNoticeImageOptions,
+)
 from .add_pet_options import AddPetOptions as AddPetOptions
 from .add_pet_label_options import AddPetLabelOptions as AddPetLabelOptions
 from .add_pet_label_form_options import AddPetLabelFormOptions as AddPetLabelFormOptions
@@ -18,9 +27,6 @@ from .download_pet_document_options import (
     DownloadPetDocumentOptions as DownloadPetDocumentOptions,
 )
 from .find_pets_born_on_options import FindPetsBornOnOptions as FindPetsBornOnOptions
-from .find_pets_by_status_options import (
-    FindPetsByStatusOptions as FindPetsByStatusOptions,
-)
 from .get_external_pet_info_options import (
     GetExternalPetInfoOptions as GetExternalPetInfoOptions,
 )

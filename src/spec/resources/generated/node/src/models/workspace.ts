@@ -9,7 +9,10 @@
 
 import { Environment } from "./environment.js";
 import { File } from "./file.js";
+import { IPAM } from "./ipam.js";
 import { ModelDefault } from "./model-default.js";
+import { Platform } from "./platform.js";
+import { Runtime } from "./runtime.js";
 import { Thread } from "./thread.js";
 import { WorkspaceChannels } from "./workspace-channels.js";
 import { Expose, Transform, Type } from "class-transformer";
@@ -42,6 +45,10 @@ export class Workspace {
     "stage",
     "fallback",
     "channels",
+    "engine",
+    "host",
+    "IPAM",
+    "outcome",
   ]);
 
   /**
@@ -131,6 +138,47 @@ export class Workspace {
     { toClassOnly: true },
   )
   readonly channels?: WorkspaceChannels;
+  @Expose({ name: "engine" })
+  @Type(() => Runtime)
+  /* A nested model that declares additionalProperties keeps its free-form
+   * wire keys: class-transformer drops every key without an @Expose. */
+  @Transform(
+    ({ value, obj }) =>
+      reattachAdditionalProperties(
+        value,
+        (obj as Record<string, unknown>)["engine"],
+      ),
+    { toClassOnly: true },
+  )
+  readonly engine?: Runtime;
+  @Expose({ name: "host" })
+  @Type(() => Platform)
+  /* A nested model that declares additionalProperties keeps its free-form
+   * wire keys: class-transformer drops every key without an @Expose. */
+  @Transform(
+    ({ value, obj }) =>
+      reattachAdditionalProperties(
+        value,
+        (obj as Record<string, unknown>)["host"],
+      ),
+    { toClassOnly: true },
+  )
+  readonly host?: Platform;
+  @Expose({ name: "IPAM" })
+  @Type(() => IPAM)
+  /* A nested model that declares additionalProperties keeps its free-form
+   * wire keys: class-transformer drops every key without an @Expose. */
+  @Transform(
+    ({ value, obj }) =>
+      reattachAdditionalProperties(
+        value,
+        (obj as Record<string, unknown>)["IPAM"],
+      ),
+    { toClassOnly: true },
+  )
+  readonly IPAM?: IPAM;
+  @Expose({ name: "outcome" })
+  readonly outcome?: WorkspaceOutcomeEnum;
 
   constructor(data?: Partial<Workspace>) {
     Object.assign(
@@ -189,6 +237,39 @@ export class Workspace {
         `fallback must be an object, got ${Array.isArray(this.fallback) ? "array" : typeof this.fallback}`,
       );
     }
+    if (
+      this.engine != null &&
+      (typeof this.engine !== "object" || Array.isArray(this.engine))
+    ) {
+      throw new TypeError(
+        `engine must be an object, got ${Array.isArray(this.engine) ? "array" : typeof this.engine}`,
+      );
+    }
+    if (
+      this.host != null &&
+      (typeof this.host !== "object" || Array.isArray(this.host))
+    ) {
+      throw new TypeError(
+        `host must be an object, got ${Array.isArray(this.host) ? "array" : typeof this.host}`,
+      );
+    }
+    if (
+      this.IPAM != null &&
+      (typeof this.IPAM !== "object" || Array.isArray(this.IPAM))
+    ) {
+      throw new TypeError(
+        `IPAM must be an object, got ${Array.isArray(this.IPAM) ? "array" : typeof this.IPAM}`,
+      );
+    }
+    if (this.outcome != null) {
+      const outcomeValues = Object.values(WorkspaceOutcomeEnum);
+      if (!(outcomeValues as readonly unknown[]).includes(this.outcome)) {
+        throw new TypeError(
+          `Unknown enum value for outcome (WorkspaceOutcomeEnum): ${JSON.stringify(this.outcome)}. ` +
+            `Expected one of [${outcomeValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+        );
+      }
+    }
   }
 
   /**
@@ -238,6 +319,18 @@ export class Workspace {
       return false;
     }
     if (!Workspace.__deepEquals(this.channels, (other as Workspace).channels)) {
+      return false;
+    }
+    if (!Workspace.__deepEquals(this.engine, (other as Workspace).engine)) {
+      return false;
+    }
+    if (!Workspace.__deepEquals(this.host, (other as Workspace).host)) {
+      return false;
+    }
+    if (!Workspace.__deepEquals(this.IPAM, (other as Workspace).IPAM)) {
+      return false;
+    }
+    if (!Workspace.__deepEquals(this.outcome, (other as Workspace).outcome)) {
       return false;
     }
     return true;
@@ -325,3 +418,10 @@ export class Workspace {
     return false;
   }
 }
+
+export const WorkspaceOutcomeEnum = {
+  ReservedName: "reserved_name",
+  InvalidProfile: "invalid_profile",
+} as const;
+export type WorkspaceOutcomeEnum =
+  (typeof WorkspaceOutcomeEnum)[keyof typeof WorkspaceOutcomeEnum];

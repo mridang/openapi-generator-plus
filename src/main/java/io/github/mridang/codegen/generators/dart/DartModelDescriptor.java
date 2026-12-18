@@ -118,6 +118,9 @@ public final class DartModelDescriptor {
             // dart:io is imported with the prefix io in every file that uses it (#300), so File is
             // always written io.File, the only spelling a model named File cannot shadow.
             .qualifiedBuiltin("File", "io.File")
+            // The quickstart and the tests read the environment from dart:io's Platform beside the
+            // barrel that exports the models, so a model named Platform would shadow it too (#415).
+            .qualifiedBuiltin("Platform", "io.Platform")
             .alwaysQualifyBuiltins(true)
             // The members every Dart enum inherits from Enum and Object; a constant of the same name is a
             // duplicate member (the analyzer rejects index).

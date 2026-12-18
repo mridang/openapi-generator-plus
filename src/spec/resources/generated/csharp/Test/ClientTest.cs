@@ -730,6 +730,8 @@ public sealed class ClientTest : IDisposable
         var AdoptionsListed = typeof(IAdoptionsApi).GetMethods().Select(m => m.Name).ToHashSet();
         Assert.Contains("CreateAdoptionAsync", AdoptionsListed);
         Assert.Contains("CreateAdoptionWithHttpInfoAsync", AdoptionsListed);
+        Assert.Contains("FindPetsByStatusAsync", AdoptionsListed);
+        Assert.Contains("FindPetsByStatusWithHttpInfoAsync", AdoptionsListed);
         Assert.Contains("GetAdoptionAsync", AdoptionsListed);
         Assert.Contains("GetAdoptionWithHttpInfoAsync", AdoptionsListed);
         Assert.Contains("UploadAdoptionContractAsync", AdoptionsListed);
@@ -744,6 +746,12 @@ public sealed class ClientTest : IDisposable
         Assert.Contains("PingHealthWithHttpInfoAsync", HealthListed);
         Assert.Contains("ProbeHealthAsync", HealthListed);
         Assert.Contains("ProbeHealthWithHttpInfoAsync", HealthListed);
+        Assert.True(typeof(INoticesApi).IsAssignableFrom(typeof(NoticesApi)));
+        var NoticesListed = typeof(INoticesApi).GetMethods().Select(m => m.Name).ToHashSet();
+        Assert.Contains("AcknowledgeNoticeAsync", NoticesListed);
+        Assert.Contains("AcknowledgeNoticeWithHttpInfoAsync", NoticesListed);
+        Assert.Contains("AttachNoticeImageAsync", NoticesListed);
+        Assert.Contains("AttachNoticeImageWithHttpInfoAsync", NoticesListed);
         Assert.True(typeof(IPetApi).IsAssignableFrom(typeof(PetApi)));
         var PetListed = typeof(IPetApi).GetMethods().Select(m => m.Name).ToHashSet();
         Assert.Contains("AddPetAsync", PetListed);
@@ -993,6 +1001,16 @@ public sealed class ClientTest : IDisposable
         );
         Assert.Equal(
             PublicMethodNames(
+                typeof(NoticesApi).GetMethods(
+                    System.Reflection.BindingFlags.Public
+                        | System.Reflection.BindingFlags.Instance
+                        | System.Reflection.BindingFlags.DeclaredOnly
+                )
+            ),
+            PublicMethodNames(typeof(INoticesApi).GetMethods())
+        );
+        Assert.Equal(
+            PublicMethodNames(
                 typeof(PetApi).GetMethods(
                     System.Reflection.BindingFlags.Public
                         | System.Reflection.BindingFlags.Instance
@@ -1048,6 +1066,8 @@ public sealed class ClientTest : IDisposable
         Assert.Same(client.Documents, viaInterface.Documents);
         Assert.Equal(typeof(IHealthApi), typeof(IClient).GetProperty("Health")!.PropertyType);
         Assert.Same(client.Health, viaInterface.Health);
+        Assert.Equal(typeof(INoticesApi), typeof(IClient).GetProperty("Notices")!.PropertyType);
+        Assert.Same(client.Notices, viaInterface.Notices);
         Assert.Equal(typeof(IPetApi), typeof(IClient).GetProperty("Pet")!.PropertyType);
         Assert.Same(client.Pet, viaInterface.Pet);
         Assert.Equal(typeof(IProblemsApi), typeof(IClient).GetProperty("Problems")!.PropertyType);
@@ -1073,6 +1093,9 @@ public sealed class ClientTest : IDisposable
 
         public IHealthApi Health { get; } =
             System.Reflection.DispatchProxy.Create<IHealthApi, NullProxy>();
+
+        public INoticesApi Notices { get; } =
+            System.Reflection.DispatchProxy.Create<INoticesApi, NullProxy>();
 
         public IPetApi Pet { get; } = System.Reflection.DispatchProxy.Create<IPetApi, NullProxy>();
 
@@ -1108,6 +1131,7 @@ public sealed class ClientTest : IDisposable
         Assert.NotNull(viaInterface.Adoptions);
         Assert.NotNull(viaInterface.Documents);
         Assert.NotNull(viaInterface.Health);
+        Assert.NotNull(viaInterface.Notices);
         Assert.NotNull(viaInterface.Pet);
         Assert.NotNull(viaInterface.Problems);
         Assert.NotNull(viaInterface.Store);
@@ -1352,6 +1376,7 @@ public sealed class ClientTest : IDisposable
         Assert.NotNull(client.Adoptions);
         Assert.NotNull(client.Documents);
         Assert.NotNull(client.Health);
+        Assert.NotNull(client.Notices);
         Assert.NotNull(client.Pet);
         Assert.NotNull(client.Problems);
         Assert.NotNull(client.Store);

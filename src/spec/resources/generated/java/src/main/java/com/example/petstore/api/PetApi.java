@@ -6136,7 +6136,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * client's configured settings apply.
    *
    * @param petId (required)
-   * @param body (required)
+   * @param body The scanned paperwork (required)
    * @return {@code ByteStream}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -6154,7 +6154,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * client's configured settings apply.
    *
    * @param petId (required)
-   * @param body (required)
+   * @param body The scanned paperwork (required)
    * @return the API result wrapping {@code ByteStream}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -6169,7 +6169,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * processed scan in whatever format the server chooses.
    *
    * @param petId (required)
-   * @param body (required)
+   * @param body The scanned paperwork (required)
    * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return {@code ByteStream}
    * @throws ApiException if fails to make API call
@@ -6190,7 +6190,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * selector.
    *
    * @param petId (required)
-   * @param body (required)
+   * @param body The scanned paperwork (required)
    * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @param requestContentType the request content-type to send, or {@code null} for the default
    * @return {@code ByteStream}
@@ -6215,7 +6215,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Passing {@code null} defaults to the first declared type.
    *
    * @param petId (required)
-   * @param body (required)
+   * @param body The scanned paperwork (required)
    * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @param requestContentType the request content-type to send, or {@code null} for the default
    * @return the API result wrapping {@code ByteStream}
@@ -6236,7 +6236,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * processed scan in whatever format the server chooses.
    *
    * @param petId (required)
-   * @param body (required)
+   * @param body The scanned paperwork (required)
    * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return the API result wrapping {@code ByteStream}
    * @throws ApiException if fails to make API call

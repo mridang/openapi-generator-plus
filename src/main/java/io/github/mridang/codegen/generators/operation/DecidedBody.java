@@ -145,6 +145,13 @@ public final class DecidedBody {
             return;
         }
         op.bodyParam.dataType = replacement;
+        /* The documented type was spelled before the retype, so a doc comment would keep the old one. */
+        op.bodyParam.vendorExtensions.replace("docType", printed, replacement);
+        for (CodegenParameter param : op.allParams) {
+            if (param.isBodyParam) {
+                param.vendorExtensions.replace("docType", printed, replacement);
+            }
+        }
         Object decorators = op.vendorExtensions.get("op");
         if (!(decorators instanceof Map)) {
             return;

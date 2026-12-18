@@ -258,11 +258,14 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | Operation | Method and path | OAuth scopes |
 | --- | --- | --- |
 | `create_adoption` | `POST /adoptions` | `adoptions:write` of `adoptionAuth` |
+| `find_pets_by_status` | `GET /pet/findByStatus` | none |
 | `get_adoption` | `GET /adoptions/{adoptionId}` | `adoptions:read` of `adoptionClientAuth` |
 | `upload_adoption_contract` | `PUT /adoptions/{adoptionId}/contract` | none |
 | `search_documents` | `GET /search/documents` | none |
 | `ping_health` | `GET /health/ping` | none |
 | `probe_health` | `GET /health/probe/{probe}` | none |
+| `acknowledge_notice` | `POST /notices/acknowledgement` | none |
+| `attach_notice_image` | `PUT /notices/attachment` | none |
 | `add_pet` | `POST /pet` | none |
 | `add_pet_label` | `POST /pet/{petId}/label` | none |
 | `add_pet_label_form` | `POST /pet/{petId}/label` | none |

@@ -54,6 +54,12 @@ class _FakeHealthApi implements HealthApiInterface {
       throw UnimplementedError(invocation.memberName.toString());
 }
 
+class _FakeNoticesApi implements NoticesApiInterface {
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError(invocation.memberName.toString());
+}
+
 class _FakePetApi implements PetApiInterface {
   @override
   dynamic noSuchMethod(Invocation invocation) =>
@@ -89,6 +95,9 @@ class _FakeClient implements ClientInterface {
 
   @override
   final HealthApiInterface health = _FakeHealthApi();
+
+  @override
+  final NoticesApiInterface notices = _FakeNoticesApi();
 
   @override
   final PetApiInterface pet = _FakePetApi();
@@ -127,7 +136,7 @@ void main() {
       'with token fails when no token provider or environment variable gives one',
       tags: ['lifecycle016'],
       () {
-        if (Platform.environment[BearerAuthenticator
+        if (io.Platform.environment[BearerAuthenticator
                 .defaultEnvironmentVariable] !=
             null) {
           return;
@@ -145,7 +154,7 @@ void main() {
       tags: ['misc068'],
       () {
         const host = '/api/v3';
-        if (Platform.environment[BearerAuthenticator
+        if (io.Platform.environment[BearerAuthenticator
                 .defaultEnvironmentVariable] !=
             null) {
           expect(
@@ -172,7 +181,7 @@ void main() {
       'a client built without a required host or token fails at once with a missing credential error',
       tags: ['misc204'],
       () {
-        if (Platform.environment[BearerAuthenticator
+        if (io.Platform.environment[BearerAuthenticator
                 .defaultEnvironmentVariable] !=
             null) {
           return;
@@ -297,7 +306,8 @@ void main() {
       'a client built without a host or token takes each from the environment when not passed',
       tags: ['misc187'],
       () {
-        final fromEnvironment = Platform
+        final fromEnvironment = io
+            .Platform
             .environment[BearerAuthenticator.defaultEnvironmentVariable];
         if (fromEnvironment == null) {
           expect(
@@ -454,7 +464,8 @@ void main() {
       'a client built without a token reads it from the environment',
       tags: ['authbearer010'],
       () {
-        final fromEnvironment = Platform
+        final fromEnvironment = io
+            .Platform
             .environment[BearerAuthenticator.defaultEnvironmentVariable];
         if (fromEnvironment == null) {
           expect(
@@ -608,6 +619,7 @@ void main() {
       expect(client.adoptions, isNotNull);
       expect(client.documents, isNotNull);
       expect(client.health, isNotNull);
+      expect(client.notices, isNotNull);
       expect(client.pet, isNotNull);
       expect(client.problems, isNotNull);
       expect(client.store, isNotNull);
@@ -950,6 +962,8 @@ void main() {
         );
         expect(adoptionsInterface, contains(' createAdoption('));
         expect(adoptionsInterface, contains(' createAdoptionWithHttpInfo('));
+        expect(adoptionsInterface, contains(' findPetsByStatus('));
+        expect(adoptionsInterface, contains(' findPetsByStatusWithHttpInfo('));
         expect(adoptionsInterface, contains(' getAdoption('));
         expect(adoptionsInterface, contains(' getAdoptionWithHttpInfo('));
         expect(adoptionsInterface, contains(' uploadAdoptionContract('));
@@ -983,6 +997,21 @@ void main() {
         expect(healthInterface, contains(' pingHealthWithHttpInfo('));
         expect(healthInterface, contains(' probeHealth('));
         expect(healthInterface, contains(' probeHealthWithHttpInfo('));
+        final noticesGroup = client.notices as NoticesApiInterface;
+        expect(noticesGroup, isA<NoticesApi>());
+        final noticesSource = io.File(
+          'lib/src/api/notices_api.dart',
+        ).readAsStringSync();
+        final noticesInterface = noticesSource.substring(
+          noticesSource.indexOf(
+            'abstract interface class NoticesApiInterface {',
+          ),
+          noticesSource.indexOf('class NoticesApi extends BaseApi'),
+        );
+        expect(noticesInterface, contains(' acknowledgeNotice('));
+        expect(noticesInterface, contains(' acknowledgeNoticeWithHttpInfo('));
+        expect(noticesInterface, contains(' attachNoticeImage('));
+        expect(noticesInterface, contains(' attachNoticeImageWithHttpInfo('));
         final petGroup = client.pet as PetApiInterface;
         expect(petGroup, isA<PetApi>());
         final petSource = io.File(
@@ -1274,6 +1303,21 @@ void main() {
             .map((m) => m.group(1)!)
             .toSet();
         expect(healthDeclared, healthListed);
+        final noticesSource = io.File(
+          'lib/src/api/notices_api.dart',
+        ).readAsStringSync();
+        final noticesSplit = noticesSource.indexOf(
+          'class NoticesApi extends BaseApi',
+        );
+        final noticesListed = method
+            .allMatches(noticesSource.substring(0, noticesSplit))
+            .map((m) => m.group(1)!)
+            .toSet();
+        final noticesDeclared = method
+            .allMatches(noticesSource.substring(noticesSplit))
+            .map((m) => m.group(1)!)
+            .toSet();
+        expect(noticesDeclared, noticesListed);
         final petSource = io.File(
           'lib/src/api/pet_api.dart',
         ).readAsStringSync();
@@ -1348,6 +1392,8 @@ void main() {
         expect(documentsGroup, same(client.documents));
         final healthGroup = viaInterface.health;
         expect(healthGroup, same(client.health));
+        final noticesGroup = viaInterface.notices;
+        expect(noticesGroup, same(client.notices));
         final petGroup = viaInterface.pet;
         expect(petGroup, same(client.pet));
         final problemsGroup = viaInterface.problems;
@@ -1373,6 +1419,7 @@ void main() {
         expect(viaInterface.adoptions, isNotNull);
         expect(viaInterface.documents, isNotNull);
         expect(viaInterface.health, isNotNull);
+        expect(viaInterface.notices, isNotNull);
         expect(viaInterface.pet, isNotNull);
         expect(viaInterface.problems, isNotNull);
         expect(viaInterface.store, isNotNull);
@@ -1432,6 +1479,7 @@ void main() {
         expect(client.adoptions.config.callHook, same(hook));
         expect(client.documents.config.callHook, same(hook));
         expect(client.health.config.callHook, same(hook));
+        expect(client.notices.config.callHook, same(hook));
         expect(client.pet.config.callHook, same(hook));
         expect(client.problems.config.callHook, same(hook));
         expect(client.store.config.callHook, same(hook));

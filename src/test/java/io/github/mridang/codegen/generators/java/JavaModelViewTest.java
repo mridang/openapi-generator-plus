@@ -59,4 +59,22 @@ class JavaModelViewTest {
         final List<Map<String, Object>> rows = (List<Map<String, Object>>) links.invoke(view);
         assertTrue(rows.get(0).containsValue("https://example.com"));
     }
+
+    @Test
+    void aDescribedModelWithALinkIsCommentedWithItsDescription() {
+        model.description = "A pet.";
+        model.externalDocumentation = new ExternalDocumentation().url("https://example.com").description("More");
+        model.vendorExtensions.put("decided", decidedObject());
+        assertEquals("A pet.", view.describedLinkedDoc().get(0).get("commentText"));
+    }
+
+    @SuppressWarnings("NullAway")
+    private static io.github.mridang.codegen.generators.model.DecidedModel decidedObject() {
+        return io.github.mridang.codegen.generators.model.SharedModelGenerator.generate(
+                        Map.of("Pet", io.github.mridang.codegen.generators.helpers.ModelFixtures.object(
+                                Map.of("name", io.github.mridang.codegen.generators.helpers.ModelFixtures.string(null)))),
+                        JavaModelDescriptor.DESCRIPTOR)
+                .models()
+                .get(io.github.mridang.codegen.generators.model.ModelId.of("Pet"));
+    }
 }

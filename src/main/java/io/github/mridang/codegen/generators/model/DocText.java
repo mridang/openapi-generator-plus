@@ -35,11 +35,15 @@ public final class DocText {
                         .replace("*/", "*{@literal /}");
             }
         },
-        /** KDoc: Kotlin block comments nest, so an opening delimiter is as harmful as a closing one. */
+        /**
+         * KDoc: Kotlin block comments nest, so an opening delimiter is as harmful as a closing one, and
+         * a square bracket is a reference to a declaration unless it opens a Markdown link: text such
+         * as {@code [aliases...]} is read as a qualified name and does not parse.
+         */
         KDOC {
             @Override
             public String apply(String line) {
-                return line.replace("*/", "* /").replace("/*", "/ *");
+                return DARTDOC.apply(line.replace("*/", "* /").replace("/*", "/ *"));
             }
         },
         /** C# XML documentation: a line with a markup character is a CDATA section. */

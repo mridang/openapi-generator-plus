@@ -15,6 +15,7 @@ from petstore_client.auth.http_aware_authenticator import HttpAwareAuthenticator
 from petstore_client.api.adoptions_api import AdoptionsApi, AdoptionsApiProtocol
 from petstore_client.api.documents_api import DocumentsApi, DocumentsApiProtocol
 from petstore_client.api.health_api import HealthApi, HealthApiProtocol
+from petstore_client.api.notices_api import NoticesApi, NoticesApiProtocol
 from petstore_client.api.pet_api import PetApi, PetApiProtocol
 from petstore_client.api.problems_api import ProblemsApi, ProblemsApiProtocol
 from petstore_client.api.store_api import StoreApi, StoreApiProtocol
@@ -106,6 +107,7 @@ class TestClient:
         assert client.adoptions is not None
         assert client.documents is not None
         assert client.health is not None
+        assert client.notices is not None
         assert client.pet is not None
         assert client.problems is not None
         assert client.store is not None
@@ -488,6 +490,8 @@ class TestClientSchemeCredentials:
         assert list(client.documents._scheme_authenticators.values()) == [held]
         assert client.health._authenticator is default
         assert list(client.health._scheme_authenticators.values()) == [held]
+        assert client.notices._authenticator is default
+        assert list(client.notices._scheme_authenticators.values()) == [held]
         assert client.pet._authenticator is default
         assert list(client.pet._scheme_authenticators.values()) == [held]
         assert client.problems._authenticator is default
@@ -541,6 +545,7 @@ class TestClientSchemeCredentials:
         assert client.adoptions._config.call_hook is hook
         assert client.documents._config.call_hook is hook
         assert client.health._config.call_hook is hook
+        assert client.notices._config.call_hook is hook
         assert client.pet._config.call_hook is hook
         assert client.problems._config.call_hook is hook
         assert client.store._config.call_hook is hook
@@ -847,6 +852,7 @@ class _FakeClient:
         self._adoptions = cast(AdoptionsApiProtocol, _FakeGroup())
         self._documents = cast(DocumentsApiProtocol, _FakeGroup())
         self._health = cast(HealthApiProtocol, _FakeGroup())
+        self._notices = cast(NoticesApiProtocol, _FakeGroup())
         self._pet = cast(PetApiProtocol, _FakeGroup())
         self._problems = cast(ProblemsApiProtocol, _FakeGroup())
         self._store = cast(StoreApiProtocol, _FakeGroup())
@@ -863,6 +869,10 @@ class _FakeClient:
     @property
     def health(self) -> HealthApiProtocol:
         return self._health
+
+    @property
+    def notices(self) -> NoticesApiProtocol:
+        return self._notices
 
     @property
     def pet(self) -> PetApiProtocol:
@@ -904,6 +914,8 @@ class TestMocking:
         assert adoptions_group is client.adoptions
         assert "create_adoption" in adoptions_listed
         assert "create_adoption_with_http_info" in adoptions_listed
+        assert "find_pets_by_status" in adoptions_listed
+        assert "find_pets_by_status_with_http_info" in adoptions_listed
         assert "get_adoption" in adoptions_listed
         assert "get_adoption_with_http_info" in adoptions_listed
         assert "upload_adoption_contract" in adoptions_listed
@@ -920,6 +932,13 @@ class TestMocking:
         assert "ping_health_with_http_info" in health_listed
         assert "probe_health" in health_listed
         assert "probe_health_with_http_info" in health_listed
+        notices_group: NoticesApiProtocol = client.notices
+        notices_listed = _public_names(NoticesApiProtocol)
+        assert notices_group is client.notices
+        assert "acknowledge_notice" in notices_listed
+        assert "acknowledge_notice_with_http_info" in notices_listed
+        assert "attach_notice_image" in notices_listed
+        assert "attach_notice_image_with_http_info" in notices_listed
         pet_group: PetApiProtocol = client.pet
         pet_listed = _public_names(PetApiProtocol)
         assert pet_group is client.pet
@@ -1138,6 +1157,7 @@ class TestMocking:
         assert _public_names(AdoptionsApiProtocol) == _public_names(AdoptionsApi)
         assert _public_names(DocumentsApiProtocol) == _public_names(DocumentsApi)
         assert _public_names(HealthApiProtocol) == _public_names(HealthApi)
+        assert _public_names(NoticesApiProtocol) == _public_names(NoticesApi)
         assert _public_names(PetApiProtocol) == _public_names(PetApi)
         assert _public_names(ProblemsApiProtocol) == _public_names(ProblemsApi)
         assert _public_names(StoreApiProtocol) == _public_names(StoreApi)
@@ -1153,6 +1173,7 @@ class TestMocking:
         assert via_protocol.adoptions is client.adoptions
         assert via_protocol.documents is client.documents
         assert via_protocol.health is client.health
+        assert via_protocol.notices is client.notices
         assert via_protocol.pet is client.pet
         assert via_protocol.problems is client.problems
         assert via_protocol.store is client.store
@@ -1172,6 +1193,7 @@ class TestMocking:
         assert via_protocol.adoptions is not None
         assert via_protocol.documents is not None
         assert via_protocol.health is not None
+        assert via_protocol.notices is not None
         assert via_protocol.pet is not None
         assert via_protocol.problems is not None
         assert via_protocol.store is not None

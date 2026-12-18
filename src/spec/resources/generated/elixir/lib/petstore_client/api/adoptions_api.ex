@@ -40,6 +40,27 @@ defmodule PetstoreClient.Api.AdoptionsApiBehaviour do
             ) ::
               {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
 
+  @callback find_pets_by_status(
+              PetstoreClient.Api.AdoptionsApi.t(),
+              PetstoreClient.Api.Options.FindPetsByStatusOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, [PetstoreClient.Models.Pet.t()]} | {:error, Exception.t()}
+
+  @callback find_pets_by_status!(
+              PetstoreClient.Api.AdoptionsApi.t(),
+              PetstoreClient.Api.Options.FindPetsByStatusOptions.t() | nil,
+              keyword()
+            ) ::
+              [PetstoreClient.Models.Pet.t()]
+
+  @callback find_pets_by_status_with_http_info(
+              PetstoreClient.Api.AdoptionsApi.t(),
+              PetstoreClient.Api.Options.FindPetsByStatusOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+
   @callback get_adoption(
               PetstoreClient.Api.AdoptionsApi.t(),
               String.t(),
@@ -265,6 +286,239 @@ defmodule PetstoreClient.Api.AdoptionsApi do
       "Adoption",
       auth,
       Keyword.put(call, :operation, {"createAdoption", "/adoptions"}),
+      %{}
+    )
+  end
+
+  @doc """
+  Finds Pets by status
+
+  **Deprecated**: This operation is deprecated.
+
+  ## Parameters
+
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`), the optional parameters (query, header, form, cookie).
+
+    * `opts` - Keyword list.
+
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
+
+  ## Returns
+
+    * `{:ok, [Pet]}` on success.
+    * `{:error, exception}` on failure.
+
+  ## Errors
+
+  The failure is one of these errors, by the status of the response. A status that is not listed
+  gives the error of its status class, such as `PetstoreClient.Errors.ClientException`.
+
+    * HTTP 400: `PetstoreClient.Errors.BadRequestException`
+
+  ## See also
+
+    * [Find out more about filtering](https://example.com/docs/filtering)
+
+  """
+  @deprecated "This operation is deprecated."
+  @spec find_pets_by_status(
+          t(),
+          PetstoreClient.Api.Options.FindPetsByStatusOptions.t() | nil,
+          keyword()
+        ) ::
+          {:ok, [PetstoreClient.Models.Pet.t()]} | {:error, Exception.t()}
+  @impl true
+  def find_pets_by_status(%__MODULE__{} = api, options \\ nil, opts \\ []) do
+    case find_pets_by_status_with_http_info(api, options, opts) do
+      # convenience-empty-body-handling: a body-returning operation that
+      # comes back with no decodable body surfaces a typed ApiException rather
+      # than silently handing back nil, so callers never get a silent
+      # null for a declared-non-null return.
+      {:ok, %{data: nil} = result} ->
+        {:error,
+         PetstoreClient.Errors.ApiException.exception(
+           message: "Expected a response body for find_pets_by_status but received none",
+           status_code: result.status_code,
+           response_body: result.raw_body,
+           response_headers: result.headers
+         )}
+
+      {:ok, result} ->
+        {:ok, result.data}
+
+      {:error, _} = error ->
+        error
+    end
+  end
+
+  @doc """
+  Bang version of `find_pets_by_status`. Raises on error.
+  """
+  @deprecated "This operation is deprecated."
+  @spec find_pets_by_status!(
+          t(),
+          PetstoreClient.Api.Options.FindPetsByStatusOptions.t() | nil,
+          keyword()
+        ) ::
+          [PetstoreClient.Models.Pet.t()]
+  @impl true
+  def find_pets_by_status!(%__MODULE__{} = api, options \\ nil, opts \\ []) do
+    case find_pets_by_status(api, options, opts) do
+      {:ok, data} -> data
+      {:error, error} -> raise error
+    end
+  end
+
+  @doc """
+  Same as `find_pets_by_status` but returns the full `ApiResult`.
+  """
+  @deprecated "This operation is deprecated."
+  @spec find_pets_by_status_with_http_info(
+          t(),
+          PetstoreClient.Api.Options.FindPetsByStatusOptions.t() | nil,
+          keyword()
+        ) ::
+          {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+  @impl true
+  def find_pets_by_status_with_http_info(%__MODULE__{} = api, options \\ nil, opts \\ []) do
+    # `opts` carries only the keys this operation reads: the per-call settings
+    # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:cancellation_token`, `:server` when it declares
+    # operation-level servers and `:content_type` when it declares more than
+    # one request content-type. Any other key (a misspelling, or a key the
+    # operation does not support) is rejected rather than silently ignored.
+    _ =
+      Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token])
+
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
+    call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
+
+    # The credential of the first scheme in this operation's own security
+    # order that the client holds; nil when it holds none of them, which
+    # leaves the call to the client-level authenticator. There is no per-call
+    # credential.
+    auth = PetstoreClient.Api.BaseApi.scheme_auth(api, ["petStoreBasic", "petStoreBearer"])
+    path = "/pet/findByStatus"
+    query_params = []
+    # allowEmptyValue means the server tolerates an empty value IF the caller
+    # chooses to send the key — it does NOT mean the SDK must always emit the
+    # key. An omitted optional param is dropped entirely (bare presence check,
+    # no else-branch) so no spurious "status=" appears on the wire; an
+    # explicit empty string still serialises through to a present empty value.
+    query_params =
+      if not is_nil(options) and not is_nil(options.status) do
+        query_params ++
+          [
+            {"status",
+             PetstoreClient.ValueSerializer.maybe_allow_reserved(
+               PetstoreClient.ValueSerializer.serialize_styled(
+                 "status",
+                 options.status,
+                 :query,
+                 "String.t()",
+                 nil,
+                 "form",
+                 true
+               ),
+               false
+             )}
+          ]
+      else
+        query_params
+      end
+
+    query_params =
+      if not is_nil(options) and options.filter do
+        query_params ++
+          Enum.sort(
+            Enum.to_list(
+              PetstoreClient.ValueSerializer.serialize_deep_object("filter", options.filter)
+            )
+          )
+      else
+        query_params
+      end
+
+    query_params =
+      if not is_nil(options) and not is_nil(options.born_after) and options.born_after != [] do
+        query_params ++
+          [
+            {"bornAfter",
+             PetstoreClient.ValueSerializer.maybe_allow_reserved(
+               PetstoreClient.ValueSerializer.serialize_styled(
+                 "bornAfter",
+                 options.born_after,
+                 :query,
+                 "Date.t()",
+                 nil,
+                 "form",
+                 true
+               ),
+               false
+             )}
+          ]
+      else
+        query_params
+      end
+
+    query_params =
+      if not is_nil(options) and not is_nil(options.n2nd_page) and options.n2nd_page != [] do
+        query_params ++
+          [
+            {"2ndPage",
+             PetstoreClient.ValueSerializer.maybe_allow_reserved(
+               PetstoreClient.ValueSerializer.serialize_styled(
+                 "2ndPage",
+                 options.n2nd_page,
+                 :query,
+                 "integer()",
+                 nil,
+                 "form",
+                 true
+               ),
+               false
+             )}
+          ]
+      else
+        query_params
+      end
+
+    header_params = %{}
+
+    header_params =
+      if not is_nil(options) and not is_nil(options.report_date) do
+        Map.put(
+          header_params,
+          "Report-Date",
+          PetstoreClient.ValueSerializer.serialize_styled(
+            "Report-Date",
+            options.report_date,
+            :header,
+            "Date.t()",
+            nil,
+            "simple",
+            false
+          )
+          |> to_string()
+        )
+      else
+        header_params
+      end
+
+    request_body = nil
+
+    PetstoreClient.Api.BaseApi.invoke_api_for_result(
+      api,
+      :GET,
+      path,
+      query_params,
+      header_params,
+      request_body,
+      ["application/json"],
+      "application/json",
+      "[Pet]",
+      auth,
+      Keyword.put(call, :operation, {"findPetsByStatus", "/pet/findByStatus"}),
       %{}
     )
   end

@@ -10331,7 +10331,7 @@ defmodule PetstoreClient.Api.PetApi do
 
   ## Parameters
     * `pet_id` - integer()
-    * `body` - PetstoreClient.BodySource.t()
+    * `body` - PetstoreClient.BodySource.t() - The scanned paperwork
 
     * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).
 

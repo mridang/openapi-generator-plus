@@ -37,15 +37,37 @@ import java.util.Set;
 public final class JavaModelDescriptor {
 
     /**
-     * The {@code java.lang} types a model may not be named like: {@code Error} would shadow
-     * {@code java.lang.Error} (error-prone JavaLangClash), and {@code String} or {@code Object}
-     * would break every model that uses them. Such a model takes the {@code Model} prefix.
-     * {@code Result} has no {@code java.lang} counterpart and keeps its own name.
+     * The {@code java.lang} types a model may not be named like: Error Prone's JavaLangClash fails the
+     * generated build ({@code -Werror}) on a class named like one, and {@code String} or {@code Object}
+     * would break every model that uses them. Such a model takes the {@code Model} prefix. The list is
+     * every public top-level type of {@code java.lang} at {@code --release 21}, the release the
+     * generated pom compiles for, except {@code Module}, which JavaLangClash does not report; the test
+     * {@code everyJavaLangTypeThatClashesIsShadowed} keeps it so.
      */
     static final List<String> JAVA_LANG_CLASHES = List.of(
-            "Error", "Exception", "Throwable", "String", "Object", "Integer", "Long",
-            "Short", "Byte", "Double", "Float", "Boolean", "Character", "Number", "Void",
-            "Class", "Enum", "Record", "Override", "Deprecated", "Thread", "System");
+            "AbstractMethodError", "Appendable", "ArithmeticException", "ArrayIndexOutOfBoundsException",
+            "ArrayStoreException", "AssertionError", "AutoCloseable", "Boolean", "BootstrapMethodError",
+            "Byte", "CharSequence", "Character", "Class", "ClassCastException", "ClassCircularityError",
+            "ClassFormatError", "ClassLoader", "ClassNotFoundException", "ClassValue",
+            "CloneNotSupportedException", "Cloneable", "Comparable", "Deprecated", "Double", "Enum",
+            "EnumConstantNotPresentException", "Error", "Exception", "ExceptionInInitializerError", "Float",
+            "FunctionalInterface", "IllegalAccessError", "IllegalAccessException", "IllegalArgumentException",
+            "IllegalCallerException", "IllegalMonitorStateException", "IllegalStateException",
+            "IllegalThreadStateException", "IncompatibleClassChangeError", "IndexOutOfBoundsException",
+            "InheritableThreadLocal", "InstantiationError", "InstantiationException", "Integer",
+            "InternalError", "InterruptedException", "Iterable", "LayerInstantiationException",
+            "LinkageError", "Long", "MatchException", "Math", "ModuleLayer", "NegativeArraySizeException",
+            "NoClassDefFoundError", "NoSuchFieldError", "NoSuchFieldException", "NoSuchMethodError",
+            "NoSuchMethodException", "NullPointerException", "Number", "NumberFormatException", "Object",
+            "OutOfMemoryError", "Override", "Package", "Process", "ProcessBuilder", "ProcessHandle",
+            "Readable", "Record", "ReflectiveOperationException", "Runnable", "Runtime", "RuntimeException",
+            "RuntimePermission", "SafeVarargs", "ScopedValue", "SecurityException", "SecurityManager",
+            "Short", "StackOverflowError", "StackTraceElement", "StackWalker", "StrictMath", "String",
+            "StringBuffer", "StringBuilder", "StringIndexOutOfBoundsException", "StringTemplate",
+            "SuppressWarnings", "System", "Thread", "ThreadDeath", "ThreadGroup", "ThreadLocal", "Throwable",
+            "TypeNotPresentException", "UnknownError", "UnsatisfiedLinkError", "UnsupportedClassVersionError",
+            "UnsupportedOperationException", "VerifyError", "VirtualMachineError", "Void",
+            "WrongThreadException");
 
     /**
      * The simple names of the types a generated file imports ({@code importFor}). The explicit import

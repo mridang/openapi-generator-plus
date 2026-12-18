@@ -13,11 +13,14 @@ package com.example.petstore.api;
 import com.example.petstore.ApiResult;
 import com.example.petstore.BodySource;
 import com.example.petstore.api.options.CreateAdoptionOptions;
+import com.example.petstore.api.options.FindPetsByStatusOptions;
 import com.example.petstore.api.options.GetAdoptionOptions;
 import com.example.petstore.api.options.UploadAdoptionContractOptions;
 import com.example.petstore.errors.ApiException;
 import com.example.petstore.models.Adoption;
 import com.example.petstore.models.AdoptionResult;
+import com.example.petstore.models.Pet;
+import java.util.List;
 import java.util.UUID;
 import javax.annotation.Nullable;
 
@@ -79,6 +82,64 @@ public interface AdoptionsApiInterface {
    */
   ApiResult<Adoption> createAdoptionWithHttpInfo(
       Adoption adoption, @Nullable CreateAdoptionOptions options);
+
+  /**
+   * Finds Pets by status
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @return {@code List<Pet>}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.BadRequestException on HTTP 400
+   */
+  @Deprecated
+  default List<Pet> findPetsByStatus() {
+    return findPetsByStatus(null);
+  }
+
+  /**
+   * Finds Pets by status
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @return the API result wrapping {@code List<Pet>}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.BadRequestException on HTTP 400
+   */
+  @Deprecated
+  default ApiResult<List<Pet>> findPetsByStatusWithHttpInfo() {
+    return findPetsByStatusWithHttpInfo(null);
+  }
+
+  /**
+   * Finds Pets by status
+   *
+   * @param options options for query, header, form, and cookie parameters
+   * @return {@code List<Pet>}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.BadRequestException on HTTP 400
+   * @deprecated This operation is deprecated. Find out more about filtering
+   * @see <a href="https://example.com/docs/filtering">Find out more about filtering</a>
+   */
+  @Deprecated
+  List<Pet> findPetsByStatus(@Nullable FindPetsByStatusOptions options);
+
+  /**
+   * Finds Pets by status
+   *
+   * @param options options for query, header, form, and cookie parameters
+   * @return the API result wrapping {@code List<Pet>}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.BadRequestException on HTTP 400
+   * @deprecated This operation is deprecated. Find out more about filtering
+   * @see <a href="https://example.com/docs/filtering">Find out more about filtering</a>
+   */
+  @Deprecated
+  ApiResult<List<Pet>> findPetsByStatusWithHttpInfo(@Nullable FindPetsByStatusOptions options);
 
   /**
    * Fetch the decision on an adoption
