@@ -109,7 +109,7 @@ class GoModelViewTest {
         .contains("required field 'owner' is missing in Cat")
         .contains("var defaultLives int32 = 9")
         .contains("// An undeclared key is skipped.")
-        .contains("return marshalJSON((Alias)(o))");
+        .contains("encodeSecretFields(b");
   }
 
   @Test
