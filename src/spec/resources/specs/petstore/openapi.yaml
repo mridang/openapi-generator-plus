@@ -5984,7 +5984,7 @@ components:
           type: string
         kind:
           type: string
-          enum: [alpha, beta]
+          enum: [alpha, beta, node]
 
     # Every JSON Schema validation keyword on one model and on a model it holds
     # (D189, #83). Only a client with constraint validation turned on enforces
