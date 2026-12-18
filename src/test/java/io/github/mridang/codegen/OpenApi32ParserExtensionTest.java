@@ -308,6 +308,80 @@ class OpenApi32ParserExtensionTest {
     }
 
     @Test
+    @DisplayName("a multipart prefixEncoding and itemEncoding are carried and reported as not generated")
+    void positionalMultipartEncodingIsCarriedAndReported() throws IOException {
+        final ObjectNode root = (ObjectNode) Json.mapper().readTree(
+                "{\"openapi\":\"3.2.0\",\"paths\":{\"/x\":{\"post\":{\"requestBody\":{\"content\":"
+                        + "{\"multipart/form-data\":{\"schema\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},"
+                        + "\"prefixEncoding\":[{\"contentType\":\"text/plain\"}],"
+                        + "\"itemEncoding\":{\"contentType\":\"image/png\"}}}}}}}}}");
+
+        OpenApi32ParserExtension.toParsable(root, null);
+
+        final JsonNode media = root.at("/paths/~1x/post/requestBody/content/multipart~1form-data");
+        assertAll(
+                () -> assertTrue(media.get(OpenApi32ParserExtension.PREFIX_ENCODING_CARRIER).isArray()),
+                () -> assertEquals("image/png", media.get(OpenApi32ParserExtension.ITEM_ENCODING_CARRIER)
+                        .get("contentType").asText()),
+                () -> assertFalse(media.has("prefixEncoding")),
+                () -> assertFalse(media.has("itemEncoding")),
+                () -> assertEquals(List.of("positional multipart parts (prefixEncoding, itemEncoding) are not"
+                        + " generated yet; the body is sent with its named parts only (#69)"),
+                        loaderMessages(root)));
+    }
+
+    @Test
+    @DisplayName("prefixEncoding on a media type that is not multipart is reported and ignored")
+    void positionalEncodingOnAJsonMediaTypeIsReported() throws IOException {
+        final ObjectNode root = (ObjectNode) Json.mapper().readTree(
+                "{\"openapi\":\"3.2.0\",\"paths\":{\"/x\":{\"post\":{\"requestBody\":{\"content\":"
+                        + "{\"application/json\":{\"schema\":{\"type\":\"array\"},"
+                        + "\"itemEncoding\":{\"contentType\":\"text/plain\"}}}}}}}}}");
+
+        OpenApi32ParserExtension.toParsable(root, null);
+
+        assertEquals(List.of("prefixEncoding and itemEncoding apply only to multipart media types;"
+                + " the media type's positional encoding is ignored"), loaderMessages(root));
+    }
+
+    @Test
+    @DisplayName("positional encoding beside encoding is reported as exclusive")
+    void positionalEncodingBesideEncodingIsReported() throws IOException {
+        final ObjectNode root = (ObjectNode) Json.mapper().readTree(
+                "{\"openapi\":\"3.2.0\",\"paths\":{\"/x\":{\"post\":{\"requestBody\":{\"content\":"
+                        + "{\"multipart/form-data\":{\"schema\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},"
+                        + "\"encoding\":{\"a\":{\"contentType\":\"text/plain\"}},"
+                        + "\"itemEncoding\":{\"contentType\":\"text/plain\"}}}}}}}}}");
+
+        OpenApi32ParserExtension.toParsable(root, null);
+
+        assertEquals(List.of("encoding is exclusive with prefixEncoding and itemEncoding;"
+                + " the positional encoding is ignored"), loaderMessages(root));
+    }
+
+    @Test
+    @DisplayName("a multipart body without positional encoding reports nothing about it")
+    void multipartWithoutPositionalEncodingIsNotReported() throws IOException {
+        final ObjectNode root = (ObjectNode) Json.mapper().readTree(
+                "{\"openapi\":\"3.2.0\",\"paths\":{\"/x\":{\"post\":{\"requestBody\":{\"content\":"
+                        + "{\"multipart/form-data\":{\"schema\":{\"type\":\"object\"},"
+                        + "\"encoding\":{\"a\":{\"contentType\":\"text/plain\"}}}}}}}}}");
+
+        OpenApi32ParserExtension.toParsable(root, null);
+
+        assertEquals(List.of(), loaderMessages(root));
+    }
+
+    private static List<String> loaderMessages(final ObjectNode root) {
+        final JsonNode warnings = root.get(OpenApi32ParserExtension.LOADER_WARNINGS);
+        final List<String> messages = new java.util.ArrayList<>();
+        if (warnings != null) {
+            warnings.forEach(warning -> messages.add(warning.get("message").asText()));
+        }
+        return messages;
+    }
+
+    @Test
     @DisplayName("a fixed method or an unsendable name in additionalOperations is left out and reported")
     void badAdditionalOperationsAreReported(@TempDir final Path dir) throws IOException {
         final Path spec = dir.resolve("openapi.yaml");

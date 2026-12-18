@@ -93,6 +93,16 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
      */
     public static final String LOADER_WARNINGS = "x-oas32-warnings";
 
+    /** Carries a Media Type Object's {@code prefixEncoding}, the encodings of the leading ordered parts (#69). */
+    public static final String PREFIX_ENCODING_CARRIER = "x-oas32-prefixEncoding";
+
+    /** Carries a Media Type Object's {@code itemEncoding}, the encoding of each remaining part (#69). */
+    public static final String ITEM_ENCODING_CARRIER = "x-oas32-itemEncoding";
+
+    private static final String PREFIX_ENCODING = "prefixEncoding";
+
+    private static final String ITEM_ENCODING = "itemEncoding";
+
     /**
      * Separates the path from the method in the key of a path item that holds one operation the
      * 3.1 model cannot place. A space is never part of a path template (D159), so the key never
@@ -847,10 +857,40 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
                         + " the schema of each item");
             }
         }
+        rewritePositionalEncoding(mediaType, object, pointer, warnings);
         final JsonNode examples = object.get("examples");
         if (examples instanceof ObjectNode) {
             rewriteExamples((ObjectNode) examples, isJson(mediaType));
         }
+    }
+
+    /**
+     * Carries {@code prefixEncoding} and {@code itemEncoding} (D172, #69) to their carriers and reports them. They
+     * describe the unnamed, ordered parts of a multipart body, which no SDK generates yet, so the body is sent with
+     * the parts it declares as before. A use on a media type that is not multipart, or beside {@code encoding}
+     * (the specification makes them exclusive), is reported as such.
+     */
+    private static void rewritePositionalEncoding(final String mediaType, final ObjectNode object,
+            final String pointer, final ArrayNode warnings) {
+        if (!object.has(PREFIX_ENCODING) && !object.has(ITEM_ENCODING)) {
+            return;
+        }
+        carry(object, PREFIX_ENCODING, PREFIX_ENCODING_CARRIER);
+        carry(object, ITEM_ENCODING, ITEM_ENCODING_CARRIER);
+        if (!isMultipart(mediaType)) {
+            warn(warnings, pointer, "prefixEncoding and itemEncoding apply only to multipart media types;"
+                    + " the media type's positional encoding is ignored");
+        } else if (object.has("encoding")) {
+            warn(warnings, pointer, "encoding is exclusive with prefixEncoding and itemEncoding;"
+                    + " the positional encoding is ignored");
+        } else {
+            warn(warnings, pointer, "positional multipart parts (prefixEncoding, itemEncoding) are not"
+                    + " generated yet; the body is sent with its named parts only (#69)");
+        }
+    }
+
+    private static boolean isMultipart(final String mediaType) {
+        return mediaType.toLowerCase(Locale.ROOT).split(";", 2)[0].trim().startsWith("multipart/");
     }
 
     private static boolean isStreamed(final String mediaType) {
