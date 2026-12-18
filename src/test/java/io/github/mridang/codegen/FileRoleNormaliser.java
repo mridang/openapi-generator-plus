@@ -130,7 +130,7 @@ final class FileRoleNormaliser {
             names.schemas.add(roleName(schema + property.getKey()));
           }
           // the inline enum of a map property's values becomes a model named after the schema, the
-          // property and Value (Allowance.roles is AllowanceRolesValue)
+          // property and Value (Quota.roles is QuotaRolesValue)
           if (property.getValue().path("additionalProperties").path("enum").isArray()) {
             names.schemas.add(roleName(schema + property.getKey() + "Value"));
           }

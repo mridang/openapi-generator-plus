@@ -30,13 +30,13 @@ public final class DocText {
             @Override
             public String apply(String line) {
                 // An inline tag the prose writes ({@link x}) would be read as Javadoc, and a link to a name
-                // the class lacks fails the build: its opening brace is written as a character reference.
+                // the class lacks fails the build: its @ is written as a literal tag.
                 return line.replace("{@", "\u0000")
                         .replace("&", "{@literal &}")
                         .replace("<", "{@literal <}")
                         .replace(">", "{@literal >}")
                         .replace("*/", "*{@literal /}")
-                        .replace("\u0000", "&#123;@");
+                        .replace("\u0000", "{{@literal @}");
             }
         },
         /**

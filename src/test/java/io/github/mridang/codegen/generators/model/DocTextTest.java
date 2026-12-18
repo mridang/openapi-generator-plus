@@ -51,7 +51,7 @@ class DocTextTest {
 
     @Test
     void anInlineJavadocTagInProseIsWrittenInert() {
-        assertEquals("via &#123;@link applyToTeam} and {@literal <}",
+        assertEquals("via {{@literal @}link applyToTeam} and {@literal <}",
                 of(JavaModelDescriptor.DESCRIPTOR).comment("via {@link applyToTeam} and <"));
     }
 
