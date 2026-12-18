@@ -1357,8 +1357,8 @@ NoticesApi.protected readonly authenticator: Authenticator | null
 NoticesApi.protected readonly config: Configuration
 NoticesApi.protected readonly headerSelector: HeaderSelector
 NoticesApi.protected readonly schemeAuthenticators: Readonly<Record<string, Authenticator>>
-NoticesApi.protected resolveRequirementAuth(groups: ReadonlyArray<readonly string[]>): Authenticator | undefined
-NoticesApi.protected resolveSchemeAuth(schemes: readonly string[]): Authenticator | undefined
+NoticesApi.protected resolveRequirementAuth(groups: ReadonlyArray<readonly string[]>, scopes?: Readonly<Record<string, readonly string[]>>): Authenticator | undefined
+NoticesApi.protected resolveSchemeAuth(schemes: readonly string[], scopes?: Readonly<Record<string, readonly string[]>>): Authenticator | undefined
 NoticesApiInterface.acknowledgeNotice(options?: AcknowledgeNoticeOptions, requestOptions?: RequestOptions): Promise<NoticeAcknowledgement>
 NoticesApiInterface.acknowledgeNoticeWithHttpInfo(options?: AcknowledgeNoticeOptions, requestOptions?: RequestOptions): Promise<ApiResult<NoticeAcknowledgement>>
 NoticesApiInterface.attachNoticeImage(body: BodySource, requestContentType?: string, requestOptions?: RequestOptions): Promise<void>
