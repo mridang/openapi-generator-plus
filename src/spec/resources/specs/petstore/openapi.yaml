@@ -4789,6 +4789,29 @@ components:
       anyOf:
         - $ref: '#/components/schemas/DossierLetter'
         - $ref: '#/components/schemas/DossierParcel'
+    # Properties whose defaults must stay valid values of their types: a reference to a union whose
+    # default matches two branches (the property keeps no default), and a list default naming an
+    # inline enum member that is also a keyword-like word.
+    DossierLifetime:
+      type: object
+      properties:
+        seconds:
+          $ref: '#/components/schemas/DossierSeconds'
+        channels:
+          type: array
+          default: [portal, event, courier]
+          items:
+            type: string
+            enum: [portal, event, courier]
+    DossierSeconds:
+      type: number
+      default: 1
+      anyOf:
+        - type: number
+          minimum: 30
+          maximum: 86400
+        - type: number
+          enum: [1]
     # A property named like a namespace the generated code names (System in C#) must not hide it.
     DossierOrigin:
       type: object

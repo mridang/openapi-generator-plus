@@ -61,6 +61,10 @@ public final class SchemaDefaults {
 
         /** The type naming the inline enum of a property's elements. */
         String inlineEnumType(CodegenProperty items, @Nullable String ownerWire);
+
+        /** The member the shared model declares for a value of the inline enum of a property, or null. */
+        @Nullable
+        String declaredInlineEnumMember(@Nullable String ownerWire, String wire);
     }
 
     private final Host host;
@@ -524,7 +528,10 @@ public final class SchemaDefaults {
         final String wire = (String) value;
         for (final Object entry : (List<Object>) prop.allowableValues.get("enumVars")) {
             if (entry instanceof Map && wire.equals(((Map<String, Object>) entry).get("wire"))) {
-                Object name = ((Map<String, Object>) entry).get("name");
+                Object name = host.declaredInlineEnumMember(defaultOwnerWire, wire);
+                if (name == null) {
+                    name = ((Map<String, Object>) entry).get("name");
+                }
                 if (name == null || String.valueOf(name).isEmpty()) {
                     /* Dart names its variants in lower case. */
                     name = ((Map<String, Object>) entry).get("nameLowercase");

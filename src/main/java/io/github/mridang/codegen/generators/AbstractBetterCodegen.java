@@ -2443,6 +2443,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         public String inlineEnumType(final CodegenProperty items, @Nullable final String ownerWire) {
             return AbstractBetterCodegen.this.inlineEnumType(items, ownerWire);
         }
+
+        @Override
+        @Nullable
+        public String declaredInlineEnumMember(@Nullable final String ownerWire, final String wire) {
+            return AbstractBetterCodegen.this.declaredInlineEnumMember(ownerWire, wire);
+        }
     });
 
     /**
@@ -2629,6 +2635,34 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     if (ownerWire.equals(field.wireName()) && field.shape() != null
                             && field.shape().leaf().enumeration()) {
                         return codeNames().declaredInlineEnumType(model.typeName(), field.shape().leaf().typeText());
+                    }
+                }
+                return null;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * The name the shared model declares for the member of an inline enum, so a default names the
+     * constant the enum declares and not the one {@link #toEnumVarName} gives a member outside the
+     * models. Null when the property or its model is not a decided one.
+     */
+    @Nullable
+    private String declaredInlineEnumMember(@Nullable final String ownerWire, final String wire) {
+        final SharedModelGenerator.Result generated = sharedModels();
+        if (generated == null || ownerWire == null) {
+            return null;
+        }
+        for (final DecidedModel model : generated.models().values()) {
+            if (model.id().key().indexOf('#') < 0 && model.typeName().equals(currentModelClassname())) {
+                for (final DecidedModel.Field field : model.fields()) {
+                    if (ownerWire.equals(field.wireName()) && field.inlineEnum() != null) {
+                        for (final DecidedModel.Member member : field.inlineEnum().members()) {
+                            if (wire.equals(member.wire())) {
+                                return member.name();
+                            }
+                        }
                     }
                 }
                 return null;
@@ -7830,6 +7864,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 if (literal != null) {
                     property.defaultValue = literal;
                     property.vendorExtensions.put("unionDefault", true);
+                } else {
+                    /* A value that matches no branch, or several, is no default (D235): the scalar the
+                     * base class read from the union would not be a value of the union's type. */
+                    property.defaultValue = null;
                 }
             }
         }

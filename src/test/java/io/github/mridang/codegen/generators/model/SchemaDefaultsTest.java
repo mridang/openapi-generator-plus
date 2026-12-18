@@ -114,6 +114,14 @@ class SchemaDefaultsTest {
         public String inlineEnumType(CodegenProperty items, @Nullable String ownerWire) {
             return "ModeEnum";
         }
+
+        private final java.util.Map<String, String> declaredMembers = new java.util.HashMap<>();
+
+        @Override
+        @Nullable
+        public String declaredInlineEnumMember(@Nullable String ownerWire, String wire) {
+            return declaredMembers.get(wire);
+        }
     }
 
     private final SchemaDefaults defaults = new SchemaDefaults(new PlainHost());
@@ -194,5 +202,31 @@ class SchemaDefaultsTest {
                 d.defaultLiteral(ModelDescriptor.DefaultForm.ENUM_MEMBER,
                         DescriptorTypes.modelReference("Status", d, "models"), "ACTIVE"),
                 defaults.formatEnumDefault("Status", "ACTIVE"));
+    }
+
+    @Test
+    void anInlineEnumElementNamesTheMemberTheModelDeclaresNotTheOneOutsideTheModels() {
+        PlainHost host = new PlainHost();
+        host.declaredMembers.put("event", "Event");
+        ArraySchema kinds = new ArraySchema();
+        StringSchema item = new StringSchema();
+        item.setEnum(List.of("article", "event"));
+        kinds.setItems(item);
+        kinds.setDefault(List.of("event"));
+        CodegenProperty items = new CodegenProperty();
+        items.isEnum = true;
+        items.datatypeWithEnum = "KindsEnum";
+        items.allowableValues = new java.util.HashMap<>();
+        items.allowableValues.put("enumVars", List.of(
+                java.util.Map.of("wire", "article", "name", "Article"),
+                java.util.Map.of("wire", "event", "name", "_Event")));
+        CodegenProperty kindsProp = new CodegenProperty();
+        kindsProp.baseName = "kinds";
+        kindsProp.items = items;
+
+        String literal = java.util.Objects.requireNonNull(new SchemaDefaults(host).containerDefault(kinds, kindsProp));
+
+        assertTrue(literal.contains("ModeEnum.Event"), literal);
+        assertFalse(literal.contains("_Event"), literal);
     }
 }

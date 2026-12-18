@@ -2979,6 +2979,21 @@ class AbstractBetterCodegenTest {
   }
 
   @Test
+  @DisplayName("a referenced union whose scalar default matches two branches leaves the property with no default (D235)")
+  void aReferencedUnionDefaultMatchingTwoBranchesLeavesNoDefault() {
+    final Schema<Object> ttl = anyOfSchema(typed("number"), typed("number"));
+    ttl.setDefault(1);
+    final OpenAPI api = specWith(Map.of("Ttl", ttl));
+    final AbstractBetterCodegen codegen = codegen("java");
+    codegen.setOpenAPI(api);
+
+    final CodegenProperty property = codegen.fromProperty("ttl", refTo("Ttl"), false, false);
+
+    assertNull(property.defaultValue);
+    assertNull(property.vendorExtensions.get("unionDefault"));
+  }
+
+  @Test
   @DisplayName("a discriminated union default takes the branch its tag names (D235)")
   void aDiscriminatedUnionDefaultTakesTheTaggedBranch() {
     final Schema<Object> dry = objectSchema();
