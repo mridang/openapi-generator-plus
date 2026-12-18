@@ -112,7 +112,7 @@ public final class DartModelDescriptor {
             .unreservedFields(Set.of("type", "function"))
             // Members are camel-cased, so only the lowercase built-in types can collide with one: a
             // member int hides the type in the next int? int; reference. override is the annotation.
-            .reservedMembers(Set.of("int", "double", "num", "bool", "dynamic", "override"))
+            .reservedMembers(Set.of("int", "double", "num", "bool", "dynamic", "override", "json"))
             // The analyzer rejects a member named like its class (MEMBER_WITH_CLASS_NAME, #308).
             .forbidsMemberNamedLikeType()
             // dart:io is imported with the prefix io in every file that uses it (#300), so File is

@@ -761,8 +761,9 @@ public final class SchemaDefaults {
         }
         /* {2} is the raw type of the branch (Swift's fromString); {3} is the same name in field casing,
          * which Dart's named constructor takes (string, int). */
-        final String fieldCased = branchType.isEmpty()
+        final String lowered = branchType.isEmpty()
                 ? branchType : Character.toLowerCase(branchType.charAt(0)) + branchType.substring(1);
+        final String fieldCased = NamePipeline.escapeReserved(lowered, ModelDescriptor.CasingKind.FIELD, descriptor);
         final String variant = descriptor.variantBaseName(branchType);
         return ModelDescriptor.fill(pattern, unionType, literal, branchType, fieldCased, variant,
                 NamingConvention.SNAKE_CASE.apply(variant));

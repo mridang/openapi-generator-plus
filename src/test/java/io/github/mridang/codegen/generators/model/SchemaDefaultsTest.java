@@ -183,6 +183,13 @@ class SchemaDefaultsTest {
     }
 
     @Test
+    void aUnionDefaultNamesTheConstructorTheModelEscapesForAReservedTypeName() {
+        SchemaDefaults dart = new SchemaDefaults(new PlainHost(io.github.mridang.codegen.generators.dart.DartModelDescriptor.DESCRIPTOR));
+        assertEquals("RunWorkerFirst.bool_(false)", dart.formatUnionDefault("RunWorkerFirst", 1, "bool", "false"));
+        assertEquals("RunWorkerFirst.string(\"a\")", dart.formatUnionDefault("RunWorkerFirst", 0, "String", "\"a\""));
+    }
+
+    @Test
     void aUnionDefaultThatMatchesTwoBranchesIsDropped() {
         Schema<?> union = new ComposedSchema().addOneOfItem(new StringSchema()).addOneOfItem(new StringSchema());
         assertNull(defaults.unionDefault(union, "high", "Level"));

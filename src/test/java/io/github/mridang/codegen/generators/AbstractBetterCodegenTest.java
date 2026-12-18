@@ -3967,7 +3967,7 @@ class AbstractBetterCodegenTest {
         assertAll(
                 () -> assertEquals(Map.of("File", "io.File", "Platform", "io.Platform"), dart.shadowableBuiltinTypes()),
                 () -> assertTrue(dart.alwaysQualifyBuiltinTypes()),
-                () -> assertEquals(Set.of("int", "double", "num", "bool", "dynamic", "override"),
+                () -> assertEquals(Set.of("int", "double", "num", "bool", "dynamic", "override", "json"),
                         dart.reservedMemberNames()),
                 () -> assertEquals(Set.of("value"), dart.getReservedEnumMemberNames()),
                 () -> assertEquals(NamingConvention.CAMEL_CASE, dart.getVarCasing()),
