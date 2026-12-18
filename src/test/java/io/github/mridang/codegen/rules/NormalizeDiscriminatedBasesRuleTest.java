@@ -66,10 +66,10 @@ class NormalizeDiscriminatedBasesRuleTest extends BaseRuleTest<NormalizeDiscrimi
     }
 
     @Test
-    @DisplayName("a child of a base without a discriminator may require an inherited property")
-    void aChildOfAPlainBaseKeepsItsRequiredList() {
+    @DisplayName("an inherited optional property stays optional in a child of a base without a discriminator")
+    void anInheritedOptionalPropertyOfAPlainBaseStaysOptional() {
         final Schema<?> child = get(run("{type: string}", ""), "Weekly");
 
-        assertEquals(List.of("day", "extra", "id"), ((Schema<?>) child.getAllOf().get(1)).getRequired());
+        assertEquals(List.of("extra", "id"), ((Schema<?>) child.getAllOf().get(1)).getRequired());
     }
 }
