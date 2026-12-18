@@ -3508,10 +3508,14 @@ com/example/petstore/models/MemberNotFound: public static final field Companion 
 com/example/petstore/models/Memo$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/Memo: public final fun component1 ()Ljava/lang/String;
 com/example/petstore/models/Memo: public final fun component2 ()Ljava/lang/String;
-com/example/petstore/models/Memo: public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lcom/example/petstore/models/Memo;
+com/example/petstore/models/Memo: public final fun component3 ()Lcom/example/petstore/models/PackageRoots;
+com/example/petstore/models/Memo: public final fun component4 ()Lcom/example/petstore/models/Quota;
+com/example/petstore/models/Memo: public final fun copy (Ljava/lang/String;Ljava/lang/String;Lcom/example/petstore/models/PackageRoots;Lcom/example/petstore/models/Quota;)Lcom/example/petstore/models/Memo;
 com/example/petstore/models/Memo: public final fun getMemoId ()Ljava/lang/String;
+com/example/petstore/models/Memo: public final fun getQuota ()Lcom/example/petstore/models/Quota;
+com/example/petstore/models/Memo: public final fun getRoots ()Lcom/example/petstore/models/PackageRoots;
 com/example/petstore/models/Memo: public final fun getText ()Ljava/lang/String;
-com/example/petstore/models/Memo: public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+com/example/petstore/models/Memo: public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/example/petstore/models/PackageRoots;Lcom/example/petstore/models/Quota;)V
 com/example/petstore/models/Memo: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/Memo: public fun hashCode ()I
 com/example/petstore/models/Memo: public fun toString ()Ljava/lang/String;
@@ -3745,6 +3749,41 @@ com/example/petstore/models/Order: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/Order: public fun hashCode ()I
 com/example/petstore/models/Order: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/Order: public static final field Companion Lcom/example/petstore/models/Order$Companion;
+com/example/petstore/models/PackageRoots$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/PackageRoots$KindEnum$Companion: public final fun fromValue (Ljava/lang/String;)Lcom/example/petstore/models/PackageRoots$KindEnum;
+com/example/petstore/models/PackageRoots$KindEnum$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/PackageRoots$KindEnum: public final fun getValue ()Ljava/lang/String;
+com/example/petstore/models/PackageRoots$KindEnum: public fun toString ()Ljava/lang/String;
+com/example/petstore/models/PackageRoots$KindEnum: public static final field ALPHA Lcom/example/petstore/models/PackageRoots$KindEnum;
+com/example/petstore/models/PackageRoots$KindEnum: public static final field BETA Lcom/example/petstore/models/PackageRoots$KindEnum;
+com/example/petstore/models/PackageRoots$KindEnum: public static final field Companion Lcom/example/petstore/models/PackageRoots$KindEnum$Companion;
+com/example/petstore/models/PackageRoots$KindEnum: public static final field NODE Lcom/example/petstore/models/PackageRoots$KindEnum;
+com/example/petstore/models/PackageRoots$KindEnum: public static fun getEntries ()Lkotlin/enums/EnumEntries;
+com/example/petstore/models/PackageRoots$KindEnum: public static fun valueOf (Ljava/lang/String;)Lcom/example/petstore/models/PackageRoots$KindEnum;
+com/example/petstore/models/PackageRoots$KindEnum: public static fun values ()[Lcom/example/petstore/models/PackageRoots$KindEnum;
+com/example/petstore/models/PackageRoots$UiControlEnum$Companion: public final fun fromValue (Ljava/lang/String;)Lcom/example/petstore/models/PackageRoots$UiControlEnum;
+com/example/petstore/models/PackageRoots$UiControlEnum$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/PackageRoots$UiControlEnum: public final fun getValue ()Ljava/lang/String;
+com/example/petstore/models/PackageRoots$UiControlEnum: public fun toString ()Ljava/lang/String;
+com/example/petstore/models/PackageRoots$UiControlEnum: public static final field Companion Lcom/example/petstore/models/PackageRoots$UiControlEnum$Companion;
+com/example/petstore/models/PackageRoots$UiControlEnum: public static final field INPUT Lcom/example/petstore/models/PackageRoots$UiControlEnum;
+com/example/petstore/models/PackageRoots$UiControlEnum: public static fun getEntries ()Lkotlin/enums/EnumEntries;
+com/example/petstore/models/PackageRoots$UiControlEnum: public static fun valueOf (Ljava/lang/String;)Lcom/example/petstore/models/PackageRoots$UiControlEnum;
+com/example/petstore/models/PackageRoots$UiControlEnum: public static fun values ()[Lcom/example/petstore/models/PackageRoots$UiControlEnum;
+com/example/petstore/models/PackageRoots: public final fun component1 ()Ljava/lang/String;
+com/example/petstore/models/PackageRoots: public final fun component2 ()Ljava/lang/String;
+com/example/petstore/models/PackageRoots: public final fun component3 ()Lcom/example/petstore/models/PackageRoots$KindEnum;
+com/example/petstore/models/PackageRoots: public final fun component4 ()Lcom/example/petstore/models/PackageRoots$UiControlEnum;
+com/example/petstore/models/PackageRoots: public final fun copy (Ljava/lang/String;Ljava/lang/String;Lcom/example/petstore/models/PackageRoots$KindEnum;Lcom/example/petstore/models/PackageRoots$UiControlEnum;)Lcom/example/petstore/models/PackageRoots;
+com/example/petstore/models/PackageRoots: public final fun getJava ()Ljava/lang/String;
+com/example/petstore/models/PackageRoots: public final fun getKind ()Lcom/example/petstore/models/PackageRoots$KindEnum;
+com/example/petstore/models/PackageRoots: public final fun getSystem ()Ljava/lang/String;
+com/example/petstore/models/PackageRoots: public final fun getUiControl ()Lcom/example/petstore/models/PackageRoots$UiControlEnum;
+com/example/petstore/models/PackageRoots: public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/example/petstore/models/PackageRoots$KindEnum;Lcom/example/petstore/models/PackageRoots$UiControlEnum;)V
+com/example/petstore/models/PackageRoots: public fun equals (Ljava/lang/Object;)Z
+com/example/petstore/models/PackageRoots: public fun hashCode ()I
+com/example/petstore/models/PackageRoots: public fun toString ()Ljava/lang/String;
+com/example/petstore/models/PackageRoots: public static final field Companion Lcom/example/petstore/models/PackageRoots$Companion;
 com/example/petstore/models/Packet$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/Packet: public final fun component1 ()Ljava/lang/String;
 com/example/petstore/models/Packet: public final fun component2 ()Ljava/lang/Double;
@@ -4270,6 +4309,30 @@ com/example/petstore/models/ProjectNotFound: public fun equals (Ljava/lang/Objec
 com/example/petstore/models/ProjectNotFound: public fun hashCode ()I
 com/example/petstore/models/ProjectNotFound: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/ProjectNotFound: public static final field Companion Lcom/example/petstore/models/ProjectNotFound$Companion;
+com/example/petstore/models/Quota$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/Quota: public final fun component1 ()Ljava/math/BigDecimal;
+com/example/petstore/models/Quota: public final fun component2 ()Ljava/util/List;
+com/example/petstore/models/Quota: public final fun component3 ()Ljava/util/Map;
+com/example/petstore/models/Quota: public final fun copy (Ljava/math/BigDecimal;Ljava/util/List;Ljava/util/Map;)Lcom/example/petstore/models/Quota;
+com/example/petstore/models/Quota: public final fun getHistory ()Ljava/util/List;
+com/example/petstore/models/Quota: public final fun getRate ()Ljava/math/BigDecimal;
+com/example/petstore/models/Quota: public final fun getRoles ()Ljava/util/Map;
+com/example/petstore/models/Quota: public fun <init> ()V
+com/example/petstore/models/Quota: public fun <init> (Ljava/math/BigDecimal;Ljava/util/List;Ljava/util/Map;)V
+com/example/petstore/models/Quota: public fun equals (Ljava/lang/Object;)Z
+com/example/petstore/models/Quota: public fun hashCode ()I
+com/example/petstore/models/Quota: public fun toString ()Ljava/lang/String;
+com/example/petstore/models/Quota: public static final field Companion Lcom/example/petstore/models/Quota$Companion;
+com/example/petstore/models/QuotaRolesValue$Companion: public final fun fromValue (Ljava/lang/String;)Lcom/example/petstore/models/QuotaRolesValue;
+com/example/petstore/models/QuotaRolesValue$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/QuotaRolesValue: public final fun getValue ()Ljava/lang/String;
+com/example/petstore/models/QuotaRolesValue: public fun toString ()Ljava/lang/String;
+com/example/petstore/models/QuotaRolesValue: public static final field ADMIN Lcom/example/petstore/models/QuotaRolesValue;
+com/example/petstore/models/QuotaRolesValue: public static final field Companion Lcom/example/petstore/models/QuotaRolesValue$Companion;
+com/example/petstore/models/QuotaRolesValue: public static final field GUEST Lcom/example/petstore/models/QuotaRolesValue;
+com/example/petstore/models/QuotaRolesValue: public static fun getEntries ()Lkotlin/enums/EnumEntries;
+com/example/petstore/models/QuotaRolesValue: public static fun valueOf (Ljava/lang/String;)Lcom/example/petstore/models/QuotaRolesValue;
+com/example/petstore/models/QuotaRolesValue: public static fun values ()[Lcom/example/petstore/models/QuotaRolesValue;
 com/example/petstore/models/Range$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/Range: public final fun component1 ()Ljava/lang/String;
 com/example/petstore/models/Range: public final fun component2 ()Ljava/lang/String;
@@ -5968,6 +6031,12 @@ public final class com/example/petstore/models/Order
 public final class com/example/petstore/models/Order$Companion
 public final class com/example/petstore/models/Order$StatusEnum : java/lang/Enum
 public final class com/example/petstore/models/Order$StatusEnum$Companion
+public final class com/example/petstore/models/PackageRoots
+public final class com/example/petstore/models/PackageRoots$Companion
+public final class com/example/petstore/models/PackageRoots$KindEnum : java/lang/Enum
+public final class com/example/petstore/models/PackageRoots$KindEnum$Companion
+public final class com/example/petstore/models/PackageRoots$UiControlEnum : java/lang/Enum
+public final class com/example/petstore/models/PackageRoots$UiControlEnum$Companion
 public final class com/example/petstore/models/Packet
 public final class com/example/petstore/models/Packet$Companion
 public final class com/example/petstore/models/Parcel
@@ -6048,6 +6117,10 @@ public final class com/example/petstore/models/ProbeHealthProbeParameter
 public final class com/example/petstore/models/ProbeHealthProbeParameter$Companion
 public final class com/example/petstore/models/ProjectNotFound
 public final class com/example/petstore/models/ProjectNotFound$Companion
+public final class com/example/petstore/models/Quota
+public final class com/example/petstore/models/Quota$Companion
+public final class com/example/petstore/models/QuotaRolesValue : java/lang/Enum
+public final class com/example/petstore/models/QuotaRolesValue$Companion
 public final class com/example/petstore/models/Range
 public final class com/example/petstore/models/Range$Companion
 public final class com/example/petstore/models/Rank : java/lang/Enum

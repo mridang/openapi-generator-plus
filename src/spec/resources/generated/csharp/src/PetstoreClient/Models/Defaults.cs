@@ -32,12 +32,12 @@ public record Defaults
     private sealed class ModeEnumConverter : JsonConverter<ModeEnum>
     {
         public override ModeEnum Read(
-            ref System.Text.Json.Utf8JsonReader reader,
+            ref global::System.Text.Json.Utf8JsonReader reader,
             Type typeToConvert,
-            System.Text.Json.JsonSerializerOptions options
+            global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            string? value = System.Text.Json.JsonSerializer.Deserialize<string>(
+            string? value = global::System.Text.Json.JsonSerializer.Deserialize<string>(
                 ref reader,
                 options
             );
@@ -46,26 +46,26 @@ public record Defaults
                 "low" => ModeEnum.Low,
                 "medium" => ModeEnum.Medium,
                 "high" => ModeEnum.High,
-                _ => throw new System.Text.Json.JsonException(
+                _ => throw new global::System.Text.Json.JsonException(
                     $"Unknown value '{value}' for enum ModeEnum."
                 ),
             };
         }
 
         public override void Write(
-            System.Text.Json.Utf8JsonWriter writer,
+            global::System.Text.Json.Utf8JsonWriter writer,
             ModeEnum value,
-            System.Text.Json.JsonSerializerOptions options
+            global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            System.Text.Json.JsonSerializer.Serialize(
+            global::System.Text.Json.JsonSerializer.Serialize(
                 writer,
                 value switch
                 {
                     ModeEnum.Low => "low",
                     ModeEnum.Medium => "medium",
                     ModeEnum.High => "high",
-                    _ => throw new System.Text.Json.JsonException(
+                    _ => throw new global::System.Text.Json.JsonException(
                         $"Unknown value '{value}' for enum ModeEnum."
                     ),
                 },
@@ -92,12 +92,12 @@ public record Defaults
     private sealed class ModesEnumConverter : JsonConverter<ModesEnum>
     {
         public override ModesEnum Read(
-            ref System.Text.Json.Utf8JsonReader reader,
+            ref global::System.Text.Json.Utf8JsonReader reader,
             Type typeToConvert,
-            System.Text.Json.JsonSerializerOptions options
+            global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            string? value = System.Text.Json.JsonSerializer.Deserialize<string>(
+            string? value = global::System.Text.Json.JsonSerializer.Deserialize<string>(
                 ref reader,
                 options
             );
@@ -106,26 +106,26 @@ public record Defaults
                 "low" => ModesEnum.Low,
                 "medium" => ModesEnum.Medium,
                 "high" => ModesEnum.High,
-                _ => throw new System.Text.Json.JsonException(
+                _ => throw new global::System.Text.Json.JsonException(
                     $"Unknown value '{value}' for enum ModesEnum."
                 ),
             };
         }
 
         public override void Write(
-            System.Text.Json.Utf8JsonWriter writer,
+            global::System.Text.Json.Utf8JsonWriter writer,
             ModesEnum value,
-            System.Text.Json.JsonSerializerOptions options
+            global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            System.Text.Json.JsonSerializer.Serialize(
+            global::System.Text.Json.JsonSerializer.Serialize(
                 writer,
                 value switch
                 {
                     ModesEnum.Low => "low",
                     ModesEnum.Medium => "medium",
                     ModesEnum.High => "high",
-                    _ => throw new System.Text.Json.JsonException(
+                    _ => throw new global::System.Text.Json.JsonException(
                         $"Unknown value '{value}' for enum ModesEnum."
                     ),
                 },

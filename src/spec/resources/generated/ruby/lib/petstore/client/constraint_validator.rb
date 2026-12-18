@@ -61,6 +61,7 @@ module Petstore::Client
       return check_dossier_parcel(value, prefix) if value.instance_of?(::Petstore::Client::Models::DossierParcel)
       return check_dossier_signer(value, prefix) if value.instance_of?(::Petstore::Client::Models::DossierSigner)
       return check_edge_cases(value, prefix) if value.instance_of?(::Petstore::Client::Models::EdgeCases)
+      return check_memo(value, prefix) if value.instance_of?(::Petstore::Client::Models::Memo)
       return check_order(value, prefix) if value.instance_of?(::Petstore::Client::Models::Order)
       return check_pet(value, prefix) if value.instance_of?(::Petstore::Client::Models::Pet)
       return check_pet_after_page(value, prefix) if value.instance_of?(::Petstore::Client::Models::PetAfterPage)
@@ -75,6 +76,7 @@ module Petstore::Client
       return check_pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields(value, prefix) if value.instance_of?(::Petstore::Client::Models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields)
       return check_pet_with_owner(value, prefix) if value.instance_of?(::Petstore::Client::Models::PetWithOwner)
       return check_price_bounds(value, prefix) if value.instance_of?(::Petstore::Client::Models::PriceBounds)
+      return check_quota(value, prefix) if value.instance_of?(::Petstore::Client::Models::Quota)
       return check_wire_name_shapes(value, prefix) if value.instance_of?(::Petstore::Client::Models::WireNameShapes)
 
       nil
@@ -229,6 +231,19 @@ module Petstore::Client
       unless field.nil?
         path = "#{prefix}slug"
         fail_at(path, 'must match the pattern ^\\d+/[a-z]+$') if mismatch?(EDGE_CASES_SLUG_PATTERN, field)
+      end
+      nil
+    end
+
+    # Checks the properties of a {Models::Memo} in declaration order.
+    # @param value [Models::Memo] the model
+    # @param prefix [String] the path of the model, ending in a dot when not empty
+    # @return [void]
+    def self.check_memo(value, prefix)
+      field = value.quota
+      unless field.nil?
+        path = "#{prefix}quota"
+        validate_value(field, "#{path}.")
       end
       nil
     end
@@ -425,6 +440,24 @@ module Petstore::Client
       nil
     end
 
+    # Checks the properties of a {Models::Quota} in declaration order.
+    # @param value [Models::Quota] the model
+    # @param prefix [String] the path of the model, ending in a dot when not empty
+    # @return [void]
+    def self.check_quota(value, prefix)
+      field = value.rate
+      unless field.nil?
+        path = "#{prefix}rate"
+        fail_at(path, 'must be a multiple of 0.01') unless multiple_of?(field, 0.01)
+      end
+      field = value.history
+      unless field.nil?
+        path = "#{prefix}history"
+        field.each_with_index { |item, index| validate_value(item, "#{path}[#{index}].") }
+      end
+      nil
+    end
+
     # Checks the properties of a {Models::WireNameShapes} in declaration order.
     # @param value [Models::WireNameShapes] the model
     # @param prefix [String] the path of the model, ending in a dot when not empty
@@ -489,6 +522,7 @@ module Petstore::Client
                          :check_dossier_parcel,
                          :check_dossier_signer,
                          :check_edge_cases,
+                         :check_memo,
                          :check_order,
                          :check_pet,
                          :check_pet_after_page,
@@ -503,6 +537,7 @@ module Petstore::Client
                          :check_pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields,
                          :check_pet_with_owner,
                          :check_price_bounds,
+                         :check_quota,
                          :check_wire_name_shapes
   end
 end

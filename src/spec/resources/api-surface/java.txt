@@ -4246,10 +4246,14 @@ com.example.petstore.models.MemberNotFound: public java.lang.String toString()
 com.example.petstore.models.MemberNotFound: public static com.example.petstore.models.MemberNotFound$Builder builder()
 com.example.petstore.models.Memo$Builder: public com.example.petstore.models.Memo build()
 com.example.petstore.models.Memo$Builder: public com.example.petstore.models.Memo$Builder memoId(java.lang.String)
+com.example.petstore.models.Memo$Builder: public com.example.petstore.models.Memo$Builder quota(com.example.petstore.models.Quota)
+com.example.petstore.models.Memo$Builder: public com.example.petstore.models.Memo$Builder roots(com.example.petstore.models.PackageRoots)
 com.example.petstore.models.Memo$Builder: public com.example.petstore.models.Memo$Builder text(java.lang.String)
 com.example.petstore.models.Memo: public boolean equals(java.lang.Object)
 com.example.petstore.models.Memo: public com.example.petstore.models.Memo$Builder toBuilder()
 com.example.petstore.models.Memo: public com.example.petstore.models.Memo(java.lang.String)
+com.example.petstore.models.Memo: public final com.example.petstore.models.PackageRoots roots
+com.example.petstore.models.Memo: public final com.example.petstore.models.Quota quota
 com.example.petstore.models.Memo: public final java.lang.String memoId
 com.example.petstore.models.Memo: public final java.lang.String text
 com.example.petstore.models.Memo: public int hashCode()
@@ -4478,6 +4482,35 @@ com.example.petstore.models.Order: public final java.util.UUID trackingId
 com.example.petstore.models.Order: public int hashCode()
 com.example.petstore.models.Order: public java.lang.String toString()
 com.example.petstore.models.Order: public static com.example.petstore.models.Order$Builder builder()
+com.example.petstore.models.PackageRoots$Builder: public com.example.petstore.models.PackageRoots build()
+com.example.petstore.models.PackageRoots$Builder: public com.example.petstore.models.PackageRoots$Builder javaValue(java.lang.String)
+com.example.petstore.models.PackageRoots$Builder: public com.example.petstore.models.PackageRoots$Builder kind(com.example.petstore.models.PackageRoots$KindEnum)
+com.example.petstore.models.PackageRoots$Builder: public com.example.petstore.models.PackageRoots$Builder system(java.lang.String)
+com.example.petstore.models.PackageRoots$Builder: public com.example.petstore.models.PackageRoots$Builder uiControl(com.example.petstore.models.PackageRoots$UiControlEnum)
+com.example.petstore.models.PackageRoots$KindEnum: public java.lang.String getValue()
+com.example.petstore.models.PackageRoots$KindEnum: public java.lang.String toString()
+com.example.petstore.models.PackageRoots$KindEnum: public static com.example.petstore.models.PackageRoots$KindEnum fromValue(java.lang.String)
+com.example.petstore.models.PackageRoots$KindEnum: public static com.example.petstore.models.PackageRoots$KindEnum valueOf(java.lang.String)
+com.example.petstore.models.PackageRoots$KindEnum: public static com.example.petstore.models.PackageRoots$KindEnum[] values()
+com.example.petstore.models.PackageRoots$KindEnum: public static final com.example.petstore.models.PackageRoots$KindEnum ALPHA
+com.example.petstore.models.PackageRoots$KindEnum: public static final com.example.petstore.models.PackageRoots$KindEnum BETA
+com.example.petstore.models.PackageRoots$KindEnum: public static final com.example.petstore.models.PackageRoots$KindEnum NODE
+com.example.petstore.models.PackageRoots$UiControlEnum: public java.lang.String getValue()
+com.example.petstore.models.PackageRoots$UiControlEnum: public java.lang.String toString()
+com.example.petstore.models.PackageRoots$UiControlEnum: public static com.example.petstore.models.PackageRoots$UiControlEnum fromValue(java.lang.String)
+com.example.petstore.models.PackageRoots$UiControlEnum: public static com.example.petstore.models.PackageRoots$UiControlEnum valueOf(java.lang.String)
+com.example.petstore.models.PackageRoots$UiControlEnum: public static com.example.petstore.models.PackageRoots$UiControlEnum[] values()
+com.example.petstore.models.PackageRoots$UiControlEnum: public static final com.example.petstore.models.PackageRoots$UiControlEnum INPUT
+com.example.petstore.models.PackageRoots: public boolean equals(java.lang.Object)
+com.example.petstore.models.PackageRoots: public com.example.petstore.models.PackageRoots$Builder toBuilder()
+com.example.petstore.models.PackageRoots: public com.example.petstore.models.PackageRoots(java.lang.String, java.lang.String)
+com.example.petstore.models.PackageRoots: public final com.example.petstore.models.PackageRoots$KindEnum kind
+com.example.petstore.models.PackageRoots: public final com.example.petstore.models.PackageRoots$UiControlEnum uiControl
+com.example.petstore.models.PackageRoots: public final java.lang.String javaValue
+com.example.petstore.models.PackageRoots: public final java.lang.String system
+com.example.petstore.models.PackageRoots: public int hashCode()
+com.example.petstore.models.PackageRoots: public java.lang.String toString()
+com.example.petstore.models.PackageRoots: public static com.example.petstore.models.PackageRoots$Builder builder()
 com.example.petstore.models.Packet$Builder: public com.example.petstore.models.Packet build()
 com.example.petstore.models.Packet$Builder: public com.example.petstore.models.Packet$Builder kind(java.lang.String)
 com.example.petstore.models.Packet$Builder: public com.example.petstore.models.Packet$Builder weightKg(java.lang.Double)
@@ -4932,6 +4965,26 @@ com.example.petstore.models.ProjectNotFound: public final java.lang.String messa
 com.example.petstore.models.ProjectNotFound: public int hashCode()
 com.example.petstore.models.ProjectNotFound: public java.lang.String toString()
 com.example.petstore.models.ProjectNotFound: public static com.example.petstore.models.ProjectNotFound$Builder builder()
+com.example.petstore.models.Quota$Builder: public com.example.petstore.models.Quota build()
+com.example.petstore.models.Quota$Builder: public com.example.petstore.models.Quota$Builder history(java.util.List<com.example.petstore.models.Quota>)
+com.example.petstore.models.Quota$Builder: public com.example.petstore.models.Quota$Builder rate(java.math.BigDecimal)
+com.example.petstore.models.Quota$Builder: public com.example.petstore.models.Quota$Builder roles(java.util.Map<java.lang.String, com.example.petstore.models.QuotaRolesValue>)
+com.example.petstore.models.Quota: public boolean equals(java.lang.Object)
+com.example.petstore.models.Quota: public com.example.petstore.models.Quota$Builder toBuilder()
+com.example.petstore.models.Quota: public com.example.petstore.models.Quota()
+com.example.petstore.models.Quota: public final java.math.BigDecimal rate
+com.example.petstore.models.Quota: public final java.util.List<com.example.petstore.models.Quota> history
+com.example.petstore.models.Quota: public final java.util.Map<java.lang.String, com.example.petstore.models.QuotaRolesValue> roles
+com.example.petstore.models.Quota: public int hashCode()
+com.example.petstore.models.Quota: public java.lang.String toString()
+com.example.petstore.models.Quota: public static com.example.petstore.models.Quota$Builder builder()
+com.example.petstore.models.QuotaRolesValue: public java.lang.String getValue()
+com.example.petstore.models.QuotaRolesValue: public java.lang.String toString()
+com.example.petstore.models.QuotaRolesValue: public static com.example.petstore.models.QuotaRolesValue fromValue(java.lang.String)
+com.example.petstore.models.QuotaRolesValue: public static com.example.petstore.models.QuotaRolesValue valueOf(java.lang.String)
+com.example.petstore.models.QuotaRolesValue: public static com.example.petstore.models.QuotaRolesValue[] values()
+com.example.petstore.models.QuotaRolesValue: public static final com.example.petstore.models.QuotaRolesValue ADMIN
+com.example.petstore.models.QuotaRolesValue: public static final com.example.petstore.models.QuotaRolesValue GUEST
 com.example.petstore.models.Range$Builder: public com.example.petstore.models.Range build()
 com.example.petstore.models.Range$Builder: public com.example.petstore.models.Range$Builder max(java.lang.String)
 com.example.petstore.models.Range$Builder: public com.example.petstore.models.Range$Builder min(java.lang.String)
@@ -6075,6 +6128,7 @@ public class com.example.petstore.models.NullableBalance
 public class com.example.petstore.models.NullableContainers
 public class com.example.petstore.models.NumberChoice
 public class com.example.petstore.models.Order
+public class com.example.petstore.models.PackageRoots
 public class com.example.petstore.models.Packet extends com.example.petstore.models.Parcel
 public class com.example.petstore.models.ParcelList
 public class com.example.petstore.models.ParcelListParcelsItem
@@ -6108,6 +6162,7 @@ public class com.example.petstore.models.PostNoteRequest
 public class com.example.petstore.models.PriceBounds
 public class com.example.petstore.models.ProbeHealthProbeParameter
 public class com.example.petstore.models.ProjectNotFound
+public class com.example.petstore.models.Quota
 public class com.example.petstore.models.Range
 public class com.example.petstore.models.Reading
 public class com.example.petstore.models.ReadingInlineLevel
@@ -6492,6 +6547,9 @@ public final class com.example.petstore.models.NullableContainers$Builder
 public final class com.example.petstore.models.NumberChoice$Builder
 public final class com.example.petstore.models.Order$Builder
 public final class com.example.petstore.models.Order$StatusEnum extends java.lang.Enum<com.example.petstore.models.Order$StatusEnum>
+public final class com.example.petstore.models.PackageRoots$Builder
+public final class com.example.petstore.models.PackageRoots$KindEnum extends java.lang.Enum<com.example.petstore.models.PackageRoots$KindEnum>
+public final class com.example.petstore.models.PackageRoots$UiControlEnum extends java.lang.Enum<com.example.petstore.models.PackageRoots$UiControlEnum>
 public final class com.example.petstore.models.Packet$Builder
 public final class com.example.petstore.models.ParcelList$Builder
 public final class com.example.petstore.models.ParcelListParcelsItem$Builder
@@ -6527,6 +6585,8 @@ public final class com.example.petstore.models.PostNoteRequest$Builder
 public final class com.example.petstore.models.PriceBounds$Builder
 public final class com.example.petstore.models.Priority extends java.lang.Enum<com.example.petstore.models.Priority>
 public final class com.example.petstore.models.ProjectNotFound$Builder
+public final class com.example.petstore.models.Quota$Builder
+public final class com.example.petstore.models.QuotaRolesValue extends java.lang.Enum<com.example.petstore.models.QuotaRolesValue>
 public final class com.example.petstore.models.Range$Builder
 public final class com.example.petstore.models.Rank extends java.lang.Enum<com.example.petstore.models.Rank>
 public final class com.example.petstore.models.Reading$Builder

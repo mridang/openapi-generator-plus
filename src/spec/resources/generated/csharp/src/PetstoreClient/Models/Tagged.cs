@@ -30,12 +30,12 @@ public record Tagged
     private sealed class ModesEnumConverter : JsonConverter<ModesEnum>
     {
         public override ModesEnum Read(
-            ref System.Text.Json.Utf8JsonReader reader,
+            ref global::System.Text.Json.Utf8JsonReader reader,
             Type typeToConvert,
-            System.Text.Json.JsonSerializerOptions options
+            global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            string? value = System.Text.Json.JsonSerializer.Deserialize<string>(
+            string? value = global::System.Text.Json.JsonSerializer.Deserialize<string>(
                 ref reader,
                 options
             );
@@ -43,25 +43,25 @@ public record Tagged
             {
                 "low" => ModesEnum.Low,
                 "high" => ModesEnum.High,
-                _ => throw new System.Text.Json.JsonException(
+                _ => throw new global::System.Text.Json.JsonException(
                     $"Unknown value '{value}' for enum ModesEnum."
                 ),
             };
         }
 
         public override void Write(
-            System.Text.Json.Utf8JsonWriter writer,
+            global::System.Text.Json.Utf8JsonWriter writer,
             ModesEnum value,
-            System.Text.Json.JsonSerializerOptions options
+            global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            System.Text.Json.JsonSerializer.Serialize(
+            global::System.Text.Json.JsonSerializer.Serialize(
                 writer,
                 value switch
                 {
                     ModesEnum.Low => "low",
                     ModesEnum.High => "high",
-                    _ => throw new System.Text.Json.JsonException(
+                    _ => throw new global::System.Text.Json.JsonException(
                         $"Unknown value '{value}' for enum ModesEnum."
                     ),
                 },

@@ -23,7 +23,7 @@ public record CatalogEntryBase : global::System.Text.Json.Serialization.IJsonOnD
     /// <c>PublishTrimmed</c>/Blazor WASM, unlike a parameterized
     /// <c>[JsonConstructor]</c>.
     /// </summary>
-    [System.Text.Json.Serialization.JsonConstructor]
+    [global::System.Text.Json.Serialization.JsonConstructor]
     public CatalogEntryBase() { }
 
     /// <summary>
@@ -33,7 +33,7 @@ public record CatalogEntryBase : global::System.Text.Json.Serialization.IJsonOnD
     /// sites keep compiling. Its parameter names are never read by the
     /// serializer, so they are safe to trim.
     /// </summary>
-    [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
+    [global::System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
     public CatalogEntryBase(string legacyCode)
     {
         this.LegacyCode = legacyCode;
@@ -54,7 +54,7 @@ public record CatalogEntryBase : global::System.Text.Json.Serialization.IJsonOnD
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
-    /// <see cref="System.Text.Json.JsonException"/>. Nothing is checked when a
+    /// <see cref="global::System.Text.Json.JsonException"/>. Nothing is checked when a
     /// model is constructed in code: the check belongs to decoding only.
     /// </summary>
     void global::System.Text.Json.Serialization.IJsonOnDeserialized.OnDeserialized()

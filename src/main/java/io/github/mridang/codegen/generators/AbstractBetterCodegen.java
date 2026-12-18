@@ -4326,6 +4326,29 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             final Schema container = schemas.get(key);
             if (container != null) {
                 liftChildren(schemas, key, container, "");
+                liftMapProperties(schemas, key, container);
+            }
+        }
+    }
+
+    /**
+     * A property that is a map of an inline enum has no model of its own either: no language declared
+     * the enum its values name. The enum is moved to a component named {@code <Component><Property>Value}
+     * and the map refers to it. A property that is an array of an inline enum is left alone, because the
+     * languages that type it declare its enum with the model.
+     */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static void liftMapProperties(
+            final Map<String, Schema> schemas, final String owner, final Schema container) {
+        if (container.getProperties() == null) {
+            return;
+        }
+        for (final Map.Entry<String, Schema> property : new ArrayList<>(
+                ((Map<String, Schema>) container.getProperties()).entrySet())) {
+            final Schema value = property.getValue();
+            if (value != null && value.get$ref() == null && value.getAdditionalProperties() instanceof Schema) {
+                final String name = property.getKey();
+                liftChildren(schemas, owner + Character.toUpperCase(name.charAt(0)) + name.substring(1), value, "");
             }
         }
     }
@@ -10849,6 +10872,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // (direct self-reference or mutual recursion) so value-type languages
         // (Rust, Swift) compile instead of producing an infinite-size type.
         RecursionIndirection.apply(result, modelDescriptor());
+        // The defaults are spelled first: a validator asks the decided field whether it admits null, and a
+        // field with a default is declared without the null that the same field has before its default.
+        SpelledDefaults.overlay(result, modelDescriptor(), this::expandModelLayout);
         // D189: the models the opt-in constraint validator checks, for its supporting file.
         final List<CodegenModel> constraintModels = ConstraintChecks.mark(result, openAPI);
         constraintSyntax().spell(constraintModels);
@@ -10856,7 +10882,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         additionalProperties.put(
                 "constraintModelsBySubtype", ConstraintChecks.bySubtypeFirst(constraintModels));
         additionalProperties.put("hasConstraintModels", !constraintModels.isEmpty());
-        SpelledDefaults.overlay(result, modelDescriptor(), this::expandModelLayout);
         noteModels(result);
         final ModelDescriptor unionDescriptor = modelDescriptor();
         if (unionDescriptor.parentForm() == ModelDescriptor.ParentForm.UNION) {

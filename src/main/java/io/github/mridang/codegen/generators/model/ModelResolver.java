@@ -517,9 +517,12 @@ public final class ModelResolver {
         Object names = extension(s, NAME_KEYS);
         Object docs = extension(s, DESCRIPTION_KEYS);
         List<Model.Member> members = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
         int index = 0;
         for (Object v : s.getEnum()) {
-            if (v != null) {
+            // A value an enum lists twice is one member: the first listing wins, and the author's
+            // names and descriptions stay aligned to the declared positions.
+            if (v != null && seen.add(String.valueOf(v))) {
                 String wire = String.valueOf(v);
                 String doc = authorText(docs, index, wire);
                 members.add(new Model.Member(wire, authorName(names, index, wire),

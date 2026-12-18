@@ -13,23 +13,35 @@ import Foundation
 public struct Memo: Codable, Sendable, Equatable, Hashable {
   public let memoId: String
   public let text: String?
+  public let roots: PackageRoots?
+  public let quota: Quota?
 
   enum CodingKeys: String, CodingKey, CaseIterable {
     case memoId = "memoId"
     case text = "text"
+    case roots = "roots"
+    case quota = "quota"
   }
 
   /// Creates a new Memo instance.
-  public init(memoId: String, text: String? = nil) {
+  public init(memoId: String, text: String? = nil, roots: PackageRoots? = nil, quota: Quota? = nil)
+  {
     self.memoId = memoId
     self.text = text
+    self.roots = roots
+    self.quota = quota
   }
 
   /// Returns a copy of this instance with the given properties replaced. A
   /// property left out keeps its value; to clear an optional property pass
   /// `.some(nil)`, since a bare `nil` also means "keep".
-  public func copy(memoId: String? = nil, text: String?? = .none) -> Memo {
-    return Memo(memoId: memoId ?? self.memoId, text: text ?? self.text)
+  public func copy(
+    memoId: String? = nil, text: String?? = .none, roots: PackageRoots?? = .none,
+    quota: Quota?? = .none
+  ) -> Memo {
+    return Memo(
+      memoId: memoId ?? self.memoId, text: text ?? self.text, roots: roots ?? self.roots,
+      quota: quota ?? self.quota)
   }
 
   /// Decodes this instance from the given decoder.
@@ -46,6 +58,8 @@ public struct Memo: Codable, Sendable, Equatable, Hashable {
     let container = try decoder.container(keyedBy: CodingKeys.self)
     self.memoId = try container.decode(String.self, forKey: .memoId)
     self.text = try container.decodeIfPresent(String.self, forKey: .text)
+    self.roots = try container.decodeIfPresent(PackageRoots.self, forKey: .roots)
+    self.quota = try container.decodeIfPresent(Quota.self, forKey: .quota)
   }
 
   /// Encodes this instance, omitting nil optional fields from the JSON output.
@@ -58,5 +72,7 @@ public struct Memo: Codable, Sendable, Equatable, Hashable {
     var container = encoder.container(keyedBy: CodingKeys.self)
     try container.encode(ObjectSerializer.ordered(self.memoId), forKey: .memoId)
     try container.encodeIfPresent(ObjectSerializer.ordered(self.text), forKey: .text)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.roots), forKey: .roots)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.quota), forKey: .quota)
   }
 }

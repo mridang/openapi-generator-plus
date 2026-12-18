@@ -24,15 +24,19 @@ public final class DocText {
         /**
          * Javadoc: angle brackets and a bare ampersand are markup to doclint and a comment terminator
          * ends the comment, so each is wrapped in an inline literal tag. The ampersand goes first, so
-         * the tags added after it are not rewritten.
+         * the tags added after it are not rewritten. An inline tag in the prose is written inert.
          */
         JAVADOC {
             @Override
             public String apply(String line) {
-                return line.replace("&", "{@literal &}")
+                // An inline tag the prose writes ({@link x}) would be read as Javadoc, and a link to a name
+                // the class lacks fails the build: its @ is written as a literal tag.
+                return line.replace("{@", "\u0000")
+                        .replace("&", "{@literal &}")
                         .replace("<", "{@literal <}")
                         .replace(">", "{@literal >}")
-                        .replace("*/", "*{@literal /}");
+                        .replace("*/", "*{@literal /}")
+                        .replace("\u0000", "{{@literal @}");
             }
         },
         /**
@@ -63,11 +67,11 @@ public final class DocText {
                 return line.replace("*/", "*_/").replace("`", "");
             }
         },
-        /** TSDoc: no comment terminator. */
+        /** TSDoc: no comment terminator, and an inline tag the prose writes ({@code x}) is escaped so TypeDoc keeps it as text. */
         TSDOC {
             @Override
             public String apply(String line) {
-                return line.replace("*/", "*\\/");
+                return line.replace("*/", "*\\/").replace("{@", "\\{\\@");
             }
         },
         /** dartdoc: a square bracket is a reference to a declaration unless it opens a Markdown link. */

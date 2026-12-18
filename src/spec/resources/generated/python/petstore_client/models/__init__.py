@@ -163,6 +163,7 @@ from petstore_client.models.nullable_containers import (
 )
 from petstore_client.models.number_choice import NumberChoice as NumberChoice
 from petstore_client.models.order import Order as Order
+from petstore_client.models.package_roots import PackageRoots as PackageRoots
 from petstore_client.models.packet import Packet as Packet
 from petstore_client.models.parcel import Parcel as Parcel
 from petstore_client.models.parcel_list import ParcelList as ParcelList
@@ -215,6 +216,8 @@ from petstore_client.models.probe_health_probe_parameter import (
     ProbeHealthProbeParameter as ProbeHealthProbeParameter,
 )
 from petstore_client.models.project_not_found import ProjectNotFound as ProjectNotFound
+from petstore_client.models.quota import Quota as Quota
+from petstore_client.models.quota_roles_value import QuotaRolesValue as QuotaRolesValue
 from petstore_client.models.range import Range as Range
 from petstore_client.models.rank import Rank as Rank
 from petstore_client.models.reading import Reading as Reading

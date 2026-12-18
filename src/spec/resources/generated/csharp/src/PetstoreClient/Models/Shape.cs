@@ -18,54 +18,69 @@ public abstract record Shape : global::System.Text.Json.Serialization.IJsonOnDes
     /// <summary>
     /// Reads this base type by its discriminator and decodes the subtype that
     /// the value names (classic allOf inheritance). A missing or unknown value
-    /// fails with a <see cref="System.Text.Json.JsonException"/> that names it.
+    /// fails with a <see cref="global::System.Text.Json.JsonException"/> that names it.
     /// </summary>
     private sealed class ShapeConverter : JsonConverter<Shape>
     {
         public override Shape? Read(
-            ref System.Text.Json.Utf8JsonReader reader,
+            ref global::System.Text.Json.Utf8JsonReader reader,
             Type typeToConvert,
-            System.Text.Json.JsonSerializerOptions options
+            global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            using System.Text.Json.JsonDocument doc = System.Text.Json.JsonDocument.ParseValue(
-                ref reader
-            );
+            using global::System.Text.Json.JsonDocument doc =
+                global::System.Text.Json.JsonDocument.ParseValue(ref reader);
             string raw = doc.RootElement.GetRawText();
             if (
-                doc.RootElement.TryGetProperty("shapeType", out System.Text.Json.JsonElement disc)
-                && disc.ValueKind != System.Text.Json.JsonValueKind.Null
+                doc.RootElement.TryGetProperty(
+                    "shapeType",
+                    out global::System.Text.Json.JsonElement disc
+                )
+                && disc.ValueKind != global::System.Text.Json.JsonValueKind.Null
             )
             {
                 if (
-                    disc.ValueKind != System.Text.Json.JsonValueKind.String
-                    && disc.ValueKind != System.Text.Json.JsonValueKind.Null
+                    disc.ValueKind != global::System.Text.Json.JsonValueKind.String
+                    && disc.ValueKind != global::System.Text.Json.JsonValueKind.Null
                 )
                 {
-                    throw new System.Text.Json.JsonException(
+                    throw new global::System.Text.Json.JsonException(
                         $"Discriminator property 'shapeType' of Shape must be a string, got {disc.ValueKind}"
                     );
                 }
                 string? discValue = disc.GetString();
                 return discValue switch
                 {
-                    "Circle" => System.Text.Json.JsonSerializer.Deserialize<Circle>(raw, options),
-                    "Square" => System.Text.Json.JsonSerializer.Deserialize<Square>(raw, options),
-                    _ => throw new System.Text.Json.JsonException(
+                    "Circle" => global::System.Text.Json.JsonSerializer.Deserialize<Circle>(
+                        raw,
+                        options
+                    ),
+                    "Square" => global::System.Text.Json.JsonSerializer.Deserialize<Square>(
+                        raw,
+                        options
+                    ),
+                    _ => throw new global::System.Text.Json.JsonException(
                         $"Unknown discriminator value for Shape: '{discValue}'"
                     ),
                 };
             }
-            throw new System.Text.Json.JsonException("Missing discriminator property 'shapeType'");
+            throw new global::System.Text.Json.JsonException(
+                "Missing discriminator property 'shapeType'"
+            );
         }
 
         public override void Write(
-            System.Text.Json.Utf8JsonWriter writer,
+            global::System.Text.Json.Utf8JsonWriter writer,
             Shape value,
-            System.Text.Json.JsonSerializerOptions options
+            global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            System.Text.Json.JsonSerializer.Serialize(writer, value, value.GetType(), options);
+            global::System.Text.Json.JsonSerializer.Serialize(
+                writer,
+                value,
+                value.GetType(),
+                options
+            );
         }
     }
 
@@ -78,7 +93,7 @@ public abstract record Shape : global::System.Text.Json.Serialization.IJsonOnDes
     /// <c>PublishTrimmed</c>/Blazor WASM, unlike a parameterized
     /// <c>[JsonConstructor]</c>.
     /// </summary>
-    [System.Text.Json.Serialization.JsonConstructor]
+    [global::System.Text.Json.Serialization.JsonConstructor]
     protected Shape() { }
 
     /// <summary>
@@ -88,7 +103,7 @@ public abstract record Shape : global::System.Text.Json.Serialization.IJsonOnDes
     /// sites keep compiling. Its parameter names are never read by the
     /// serializer, so they are safe to trim.
     /// </summary>
-    [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
+    [global::System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
     protected Shape(string shapeType)
     {
         this.ShapeType = shapeType;
@@ -110,7 +125,7 @@ public abstract record Shape : global::System.Text.Json.Serialization.IJsonOnDes
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
-    /// <see cref="System.Text.Json.JsonException"/>. Nothing is checked when a
+    /// <see cref="global::System.Text.Json.JsonException"/>. Nothing is checked when a
     /// model is constructed in code: the check belongs to decoding only.
     /// </summary>
     public virtual void OnDeserialized()

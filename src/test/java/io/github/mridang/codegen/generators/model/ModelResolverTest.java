@@ -156,6 +156,18 @@ class ModelResolverTest {
     }
 
     @Test
+    void aValueAnEnumListsTwiceIsOneMemberAndTheFirstListingWins() {
+        Map<String, Schema<?>> c = components();
+        Schema<?> s = enumOf("a", "b", "a", "c", "b");
+        s.addExtension("x-enum-varnames", java.util.Arrays.asList("ALPHA", "BETA", "AGAIN", "GAMMA", "BETA_2"));
+        c.put("Letter", s);
+        EnumModel letter = assertInstanceOf(EnumModel.class, ModelResolver.resolve(c).models().get(ModelId.of("Letter")));
+        assertEquals(java.util.Arrays.asList("a", "b", "c"),
+                letter.members().stream().map(Model.Member::wireValue).collect(java.util.stream.Collectors.toList()));
+        assertEquals("GAMMA", letter.members().get(2).authorName());
+    }
+
+    @Test
     void dateAliasIsNotAModelAndReferenceIsUnaliased() {
         Map<String, Schema<?>> c = components();
         c.put("Day", string("date"));

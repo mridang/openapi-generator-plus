@@ -32,7 +32,7 @@ defmodule PetstoreClient.Models.Allowance do
     @doc "All allowed values as atoms."
     @spec all_values() :: [t(), ...]
     def all_values do
-      [number_1(), number_2(), number_3()]
+      [__MODULE__.number_1(), __MODULE__.number_2(), __MODULE__.number_3()]
     end
 
     @doc "Map an atom to its wire value."
@@ -71,7 +71,7 @@ defmodule PetstoreClient.Models.Allowance do
     @doc "All allowed values as atoms."
     @spec all_values() :: [t(), ...]
     def all_values do
-      [number_minus_1(), number_0(), number_1()]
+      [__MODULE__.number_minus_1(), __MODULE__.number_0(), __MODULE__.number_1()]
     end
 
     @doc "Map an atom to its wire value."
@@ -110,7 +110,7 @@ defmodule PetstoreClient.Models.Allowance do
     @doc "All allowed values as atoms."
     @spec all_values() :: [t(), ...]
     def all_values do
-      [number_0_dot_5(), number_1_dot_0(), number_2_dot_5()]
+      [__MODULE__.number_0_dot_5(), __MODULE__.number_1_dot_0(), __MODULE__.number_2_dot_5()]
     end
 
     @doc "Map an atom to its wire value."
@@ -143,7 +143,7 @@ defmodule PetstoreClient.Models.Allowance do
     @doc "All allowed values as atoms."
     @spec all_values() :: [t(), ...]
     def all_values do
-      [_true()]
+      [__MODULE__._true()]
     end
 
     @doc "Map an atom to its wire value."

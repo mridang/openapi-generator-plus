@@ -44,7 +44,10 @@ internal sealed class StageConverter : JsonConverter<Stage>
         JsonSerializerOptions options
     )
     {
-        string? value = System.Text.Json.JsonSerializer.Deserialize<string>(ref reader, options);
+        string? value = global::System.Text.Json.JsonSerializer.Deserialize<string>(
+            ref reader,
+            options
+        );
         return value switch
         {
             "paused" => Stage.OnHold,
@@ -56,7 +59,7 @@ internal sealed class StageConverter : JsonConverter<Stage>
 
     public override void Write(Utf8JsonWriter writer, Stage value, JsonSerializerOptions options)
     {
-        System.Text.Json.JsonSerializer.Serialize(
+        global::System.Text.Json.JsonSerializer.Serialize(
             writer,
             value switch
             {

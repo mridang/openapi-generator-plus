@@ -26,14 +26,24 @@ class Memo implements \Ds\Hashable, \Stringable
     #[SerializedName('text')]
     public readonly ?string $text;
 
+    #[SerializedName('roots')]
+    public readonly ?\PetstoreClient\Models\PackageRoots $roots;
+
+    #[SerializedName('quota')]
+    public readonly ?\PetstoreClient\Models\Quota $quota;
+
     /**
      */
     public function __construct(
         string $memoId,
         ?string $text = null,
+        ?\PetstoreClient\Models\PackageRoots $roots = null,
+        ?\PetstoreClient\Models\Quota $quota = null,
     ) {
         $this->memoId = $memoId;
         $this->text = $text;
+        $this->roots = $roots;
+        $this->quota = $quota;
     }
 
     /**
@@ -44,6 +54,8 @@ class Memo implements \Ds\Hashable, \Stringable
         return new self(
             memoId: $memoId,
             text: $this->text,
+            roots: $this->roots,
+            quota: $this->quota,
         );
     }
 
@@ -55,6 +67,34 @@ class Memo implements \Ds\Hashable, \Stringable
         return new self(
             memoId: $this->memoId,
             text: $text,
+            roots: $this->roots,
+            quota: $this->quota,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with roots replaced. This model is not changed.
+     */
+    public function withRoots(?\PetstoreClient\Models\PackageRoots $roots): self
+    {
+        return new self(
+            memoId: $this->memoId,
+            text: $this->text,
+            roots: $roots,
+            quota: $this->quota,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with quota replaced. This model is not changed.
+     */
+    public function withQuota(?\PetstoreClient\Models\Quota $quota): self
+    {
+        return new self(
+            memoId: $this->memoId,
+            text: $this->text,
+            roots: $this->roots,
+            quota: $quota,
         );
     }
 

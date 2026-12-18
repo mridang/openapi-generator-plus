@@ -298,6 +298,7 @@ class petstore_client.models.nullable_balance.NullableBalance(petstore_client._t
 class petstore_client.models.nullable_containers.NullableContainers(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.number_choice.NumberChoice(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.order.Order(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.package_roots.PackageRoots(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.packet.Packet(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.parcel.Parcel(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.parcel_list.ParcelList(petstore_client._types.ApiModel(pydantic.main.BaseModel))
@@ -336,6 +337,8 @@ class petstore_client.models.price_bounds.PriceBounds(petstore_client._types.Api
 class petstore_client.models.priority.Priority(int, enum.Enum)
 class petstore_client.models.probe_health_probe_parameter.ProbeHealthProbeParameter(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.project_not_found.ProjectNotFound(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.quota.Quota(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.quota_roles_value.QuotaRolesValue(str, enum.Enum)
 class petstore_client.models.range.Range(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.rank.Rank(int, enum.Enum)
 class petstore_client.models.reading.Reading(petstore_client._types.ApiModel(pydantic.main.BaseModel))
@@ -579,6 +582,7 @@ export petstore_client.OAuth2ServerException = petstore_client.errors.oauth2_ser
 export petstore_client.OAuth2TokenException = petstore_client.errors.oauth2_token_exception.OAuth2TokenException
 export petstore_client.OpenAPIException = petstore_client.errors.OpenAPIException
 export petstore_client.Order = petstore_client.models.order.Order
+export petstore_client.PackageRoots = petstore_client.models.package_roots.PackageRoots
 export petstore_client.Packet = petstore_client.models.packet.Packet
 export petstore_client.Page = petstore_client.page.Page
 export petstore_client.PaginationException = petstore_client.errors.pagination_exception.PaginationException
@@ -626,6 +630,8 @@ export petstore_client.ProbeHealthProbeParameter = petstore_client.models.probe_
 export petstore_client.ProblemsApi = petstore_client.api.problems_api.ProblemsApi
 export petstore_client.ProblemsApiProtocol = petstore_client.api.problems_api.ProblemsApiProtocol
 export petstore_client.ProjectNotFound = petstore_client.models.project_not_found.ProjectNotFound
+export petstore_client.Quota = petstore_client.models.quota.Quota
+export petstore_client.QuotaRolesValue = petstore_client.models.quota_roles_value.QuotaRolesValue
 export petstore_client.Range = petstore_client.models.range.Range
 export petstore_client.Rank = petstore_client.models.rank.Rank
 export petstore_client.Reading = petstore_client.models.reading.Reading
@@ -1022,6 +1028,7 @@ export petstore_client.models.NullableBalance = petstore_client.models.nullable_
 export petstore_client.models.NullableContainers = petstore_client.models.nullable_containers.NullableContainers
 export petstore_client.models.NumberChoice = petstore_client.models.number_choice.NumberChoice
 export petstore_client.models.Order = petstore_client.models.order.Order
+export petstore_client.models.PackageRoots = petstore_client.models.package_roots.PackageRoots
 export petstore_client.models.Packet = petstore_client.models.packet.Packet
 export petstore_client.models.Parcel = petstore_client.models.parcel.Parcel
 export petstore_client.models.ParcelList = petstore_client.models.parcel_list.ParcelList
@@ -1060,6 +1067,8 @@ export petstore_client.models.PriceBounds = petstore_client.models.price_bounds.
 export petstore_client.models.Priority = petstore_client.models.priority.Priority
 export petstore_client.models.ProbeHealthProbeParameter = petstore_client.models.probe_health_probe_parameter.ProbeHealthProbeParameter
 export petstore_client.models.ProjectNotFound = petstore_client.models.project_not_found.ProjectNotFound
+export petstore_client.models.Quota = petstore_client.models.quota.Quota
+export petstore_client.models.QuotaRolesValue = petstore_client.models.quota_roles_value.QuotaRolesValue
 export petstore_client.models.Range = petstore_client.models.range.Range
 export petstore_client.models.Rank = petstore_client.models.rank.Rank
 export petstore_client.models.Reading = petstore_client.models.reading.Reading
@@ -3815,6 +3824,8 @@ petstore_client.models.memo.Memo.__init__(self, /, **data: Any) -> None
 petstore_client.models.memo.Memo.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.memo.Memo.memo_id: str (alias 'memoId')
 petstore_client.models.memo.Memo.model_config: dict
+petstore_client.models.memo.Memo.quota: petstore_client.models.quota.Quota | None
+petstore_client.models.memo.Memo.roots: petstore_client.models.package_roots.PackageRoots | None
 petstore_client.models.memo.Memo.text: str | None
 petstore_client.models.metadata.Metadata.__init__(self, /, **data: Any) -> None
 petstore_client.models.metadata.Metadata.additional_properties: dict[str, str]
@@ -3896,6 +3907,13 @@ petstore_client.models.order.Order.quantity: int | None
 petstore_client.models.order.Order.ship_date: pydantic.types.AwareDatetime | None (alias 'shipDate')
 petstore_client.models.order.Order.status: petstore_client.models.order.OrderStatusEnum | None
 petstore_client.models.order.Order.tracking_id: uuid.UUID | None (alias 'trackingId')
+petstore_client.models.package_roots.PackageRoots.__init__(self, /, **data: Any) -> None
+petstore_client.models.package_roots.PackageRoots.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.package_roots.PackageRoots.java: str
+petstore_client.models.package_roots.PackageRoots.kind: petstore_client.models.package_roots.PackageRootsKindEnum | None
+petstore_client.models.package_roots.PackageRoots.model_config: dict
+petstore_client.models.package_roots.PackageRoots.system: str
+petstore_client.models.package_roots.PackageRoots.ui_control: petstore_client.models.package_roots.PackageRootsUiControlEnum | None (alias 'ui:control')
 petstore_client.models.packet.Packet.__init__(self, /, **data: Any) -> None
 petstore_client.models.packet.Packet.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.packet.Packet.kind: str
@@ -4137,6 +4155,18 @@ petstore_client.models.project_not_found.ProjectNotFound.code: int | None
 petstore_client.models.project_not_found.ProjectNotFound.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.project_not_found.ProjectNotFound.message: str | None
 petstore_client.models.project_not_found.ProjectNotFound.model_config: dict
+petstore_client.models.quota.Quota.__init__(self, /, **data: Any) -> None
+petstore_client.models.quota.Quota.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.quota.Quota.history: list[petstore_client.models.quota.Quota] | None
+petstore_client.models.quota.Quota.model_config: dict
+petstore_client.models.quota.Quota.rate: decimal.Decimal | None
+petstore_client.models.quota.Quota.roles: dict[str, petstore_client.models.quota_roles_value.QuotaRolesValue] | None
+petstore_client.models.quota_roles_value.QuotaRolesValue.ADMIN = 'admin'
+petstore_client.models.quota_roles_value.QuotaRolesValue.GUEST = 'guest'
+petstore_client.models.quota_roles_value.QuotaRolesValue.__format__(self, format_spec)
+petstore_client.models.quota_roles_value.QuotaRolesValue.__new__(cls, value)
+petstore_client.models.quota_roles_value.QuotaRolesValue.__repr__(self)
+petstore_client.models.quota_roles_value.QuotaRolesValue.__str__(self) -> str
 petstore_client.models.range.Range.__init__(self, /, **data: Any) -> None
 petstore_client.models.range.Range.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.range.Range.max: str | None

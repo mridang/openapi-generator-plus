@@ -32,7 +32,11 @@ defmodule PetstoreClient.Models.UploadPetDocumentRequest do
     @doc "All allowed values as atoms."
     @spec all_values() :: [t(), ...]
     def all_values do
-      [health_certificate(), vaccination_record(), microchip_record()]
+      [
+        __MODULE__.health_certificate(),
+        __MODULE__.vaccination_record(),
+        __MODULE__.microchip_record()
+      ]
     end
 
     @doc "Map an atom to its wire value."

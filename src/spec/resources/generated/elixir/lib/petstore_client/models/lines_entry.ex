@@ -26,7 +26,7 @@ defmodule PetstoreClient.Models.LinesEntry do
     @doc "All allowed values as atoms."
     @spec all_values() :: [t(), ...]
     def all_values do
-      [entry()]
+      [__MODULE__.entry()]
     end
 
     @doc "Map an atom to its wire value."

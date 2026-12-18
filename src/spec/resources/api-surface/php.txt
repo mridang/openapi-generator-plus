@@ -2856,12 +2856,16 @@ PetstoreClient\Models\MemberNotFound::public function withCode(?int $code): Pets
 PetstoreClient\Models\MemberNotFound::public function withDetail(?string $detail): PetstoreClient\Models\MemberNotFound
 PetstoreClient\Models\MemberNotFound::public readonly ?int $code
 PetstoreClient\Models\MemberNotFound::public readonly ?string $detail
-PetstoreClient\Models\Memo::public function __construct(string $memoId, ?string $text = NULL)
+PetstoreClient\Models\Memo::public function __construct(string $memoId, ?string $text = NULL, ?PetstoreClient\Models\PackageRoots $roots = NULL, ?PetstoreClient\Models\Quota $quota = NULL)
 PetstoreClient\Models\Memo::public function __toString(): string
 PetstoreClient\Models\Memo::public function equals(mixed $other): bool
 PetstoreClient\Models\Memo::public function hash(): mixed
 PetstoreClient\Models\Memo::public function withMemoId(string $memoId): PetstoreClient\Models\Memo
+PetstoreClient\Models\Memo::public function withQuota(?PetstoreClient\Models\Quota $quota): PetstoreClient\Models\Memo
+PetstoreClient\Models\Memo::public function withRoots(?PetstoreClient\Models\PackageRoots $roots): PetstoreClient\Models\Memo
 PetstoreClient\Models\Memo::public function withText(?string $text): PetstoreClient\Models\Memo
+PetstoreClient\Models\Memo::public readonly ?PetstoreClient\Models\PackageRoots $roots
+PetstoreClient\Models\Memo::public readonly ?PetstoreClient\Models\Quota $quota
 PetstoreClient\Models\Memo::public readonly ?string $text
 PetstoreClient\Models\Memo::public readonly string $memoId
 PetstoreClient\Models\Metadata::protected const ADDITIONAL_PROPERTIES_TYPE = 'string'
@@ -3012,6 +3016,32 @@ PetstoreClient\Models\OrderStatusEnum::public readonly string $value
 PetstoreClient\Models\OrderStatusEnum::public static function cases(): array
 PetstoreClient\Models\OrderStatusEnum::public static function from(string|int $value): static
 PetstoreClient\Models\OrderStatusEnum::public static function tryFrom(string|int $value): ?static
+PetstoreClient\Models\PackageRoots::public function __construct(string $java, string $system, ?PetstoreClient\Models\PackageRootsKindEnum $kind = NULL, PetstoreClient\Models\PackageRootsUiControlEnum $uiControl = PetstoreClient\Models\PackageRootsUiControlEnum::INPUT)
+PetstoreClient\Models\PackageRoots::public function __toString(): string
+PetstoreClient\Models\PackageRoots::public function equals(mixed $other): bool
+PetstoreClient\Models\PackageRoots::public function hash(): mixed
+PetstoreClient\Models\PackageRoots::public function withJava(string $java): PetstoreClient\Models\PackageRoots
+PetstoreClient\Models\PackageRoots::public function withKind(?PetstoreClient\Models\PackageRootsKindEnum $kind): PetstoreClient\Models\PackageRoots
+PetstoreClient\Models\PackageRoots::public function withSystem(string $system): PetstoreClient\Models\PackageRoots
+PetstoreClient\Models\PackageRoots::public function withUiControl(PetstoreClient\Models\PackageRootsUiControlEnum $uiControl): PetstoreClient\Models\PackageRoots
+PetstoreClient\Models\PackageRoots::public readonly ?PetstoreClient\Models\PackageRootsKindEnum $kind
+PetstoreClient\Models\PackageRoots::public readonly PetstoreClient\Models\PackageRootsUiControlEnum $uiControl
+PetstoreClient\Models\PackageRoots::public readonly string $java
+PetstoreClient\Models\PackageRoots::public readonly string $system
+PetstoreClient\Models\PackageRootsKindEnum::case ALPHA = 'alpha'
+PetstoreClient\Models\PackageRootsKindEnum::case BETA = 'beta'
+PetstoreClient\Models\PackageRootsKindEnum::case NODE = 'node'
+PetstoreClient\Models\PackageRootsKindEnum::public readonly string $name
+PetstoreClient\Models\PackageRootsKindEnum::public readonly string $value
+PetstoreClient\Models\PackageRootsKindEnum::public static function cases(): array
+PetstoreClient\Models\PackageRootsKindEnum::public static function from(string|int $value): static
+PetstoreClient\Models\PackageRootsKindEnum::public static function tryFrom(string|int $value): ?static
+PetstoreClient\Models\PackageRootsUiControlEnum::case INPUT = 'input'
+PetstoreClient\Models\PackageRootsUiControlEnum::public readonly string $name
+PetstoreClient\Models\PackageRootsUiControlEnum::public readonly string $value
+PetstoreClient\Models\PackageRootsUiControlEnum::public static function cases(): array
+PetstoreClient\Models\PackageRootsUiControlEnum::public static function from(string|int $value): static
+PetstoreClient\Models\PackageRootsUiControlEnum::public static function tryFrom(string|int $value): ?static
 PetstoreClient\Models\Packet::public function __construct(string $kind = 'packet', ?float $weightKg = NULL)
 PetstoreClient\Models\Packet::public function __toString(): string
 PetstoreClient\Models\Packet::public function equals(mixed $other): bool
@@ -3400,6 +3430,23 @@ PetstoreClient\Models\ProjectNotFound::public function withCode(?int $code): Pet
 PetstoreClient\Models\ProjectNotFound::public function withMessage(?string $message): PetstoreClient\Models\ProjectNotFound
 PetstoreClient\Models\ProjectNotFound::public readonly ?int $code
 PetstoreClient\Models\ProjectNotFound::public readonly ?string $message
+PetstoreClient\Models\Quota::public function __construct(?float $rate = NULL, ?Ds\Vector $history = NULL, ?Ds\Map $roles = NULL) [doc $history: Ds\Vector<PetstoreClient\Models\Quota>|null; $roles: Ds\Map<string,PetstoreClient\Models\QuotaRolesValue>|null]
+PetstoreClient\Models\Quota::public function __toString(): string
+PetstoreClient\Models\Quota::public function equals(mixed $other): bool
+PetstoreClient\Models\Quota::public function hash(): mixed
+PetstoreClient\Models\Quota::public function withHistory(Ds\Vector $history): PetstoreClient\Models\Quota [doc $history: Ds\Vector<PetstoreClient\Models\Quota>]
+PetstoreClient\Models\Quota::public function withRate(?float $rate): PetstoreClient\Models\Quota
+PetstoreClient\Models\Quota::public function withRoles(?Ds\Map $roles): PetstoreClient\Models\Quota [doc $roles: Ds\Map<string,PetstoreClient\Models\QuotaRolesValue>|null]
+PetstoreClient\Models\Quota::public readonly ?Ds\Map $roles [doc Ds\Map<string,PetstoreClient\Models\QuotaRolesValue>|null]
+PetstoreClient\Models\Quota::public readonly ?float $rate
+PetstoreClient\Models\Quota::public readonly Ds\Vector $history [doc Ds\Vector<PetstoreClient\Models\Quota>]
+PetstoreClient\Models\QuotaRolesValue::case ADMIN = 'admin'
+PetstoreClient\Models\QuotaRolesValue::case GUEST = 'guest'
+PetstoreClient\Models\QuotaRolesValue::public readonly string $name
+PetstoreClient\Models\QuotaRolesValue::public readonly string $value
+PetstoreClient\Models\QuotaRolesValue::public static function cases(): array
+PetstoreClient\Models\QuotaRolesValue::public static function from(string|int $value): static
+PetstoreClient\Models\QuotaRolesValue::public static function tryFrom(string|int $value): ?static
 PetstoreClient\Models\Range::public function __construct(?string $min = NULL, ?string $max = NULL)
 PetstoreClient\Models\Range::public function __toString(): string
 PetstoreClient\Models\Range::public function equals(mixed $other): bool
@@ -4630,6 +4677,7 @@ class PetstoreClient\Models\NullableBalance implements Ds\Hashable, Stringable
 class PetstoreClient\Models\NullableContainers implements Ds\Hashable, Stringable
 class PetstoreClient\Models\NumberChoice implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Order implements Ds\Hashable, Stringable
+class PetstoreClient\Models\PackageRoots implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Packet implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Parcel implements Ds\Hashable
 class PetstoreClient\Models\ParcelList implements Ds\Hashable, Stringable
@@ -4665,6 +4713,7 @@ class PetstoreClient\Models\PostNoteRequest implements Ds\Hashable, Stringable
 class PetstoreClient\Models\PriceBounds implements Ds\Hashable, Stringable
 class PetstoreClient\Models\ProbeHealthProbeParameter implements Ds\Hashable
 class PetstoreClient\Models\ProjectNotFound implements Ds\Hashable, Stringable
+class PetstoreClient\Models\Quota implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Range implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Reading implements Ds\Hashable, Stringable
 class PetstoreClient\Models\ReadingInlineLevel implements Ds\Hashable
@@ -4781,11 +4830,14 @@ enum PetstoreClient\Models\EpisodeEntryTypeEnum: string
 enum PetstoreClient\Models\FulfilmentState: string
 enum PetstoreClient\Models\LinesEntryTypeEnum: string
 enum PetstoreClient\Models\OrderStatusEnum: string
+enum PetstoreClient\Models\PackageRootsKindEnum: string
+enum PetstoreClient\Models\PackageRootsUiControlEnum: string
 enum PetstoreClient\Models\PetFoodType: string
 enum PetstoreClient\Models\PetStatusEnum: string
 enum PetstoreClient\Models\PetWithOwnerStatusEnum: string
 enum PetstoreClient\Models\Phase2: string
 enum PetstoreClient\Models\Priority: int
+enum PetstoreClient\Models\QuotaRolesValue: string
 enum PetstoreClient\Models\Rank: int
 enum PetstoreClient\Models\Separator: string
 enum PetstoreClient\Models\Stage: string

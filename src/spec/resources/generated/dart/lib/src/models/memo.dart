@@ -9,13 +9,20 @@
 
 import '../object_serializer.dart';
 
+import 'package_roots.dart';
+import 'quota.dart';
+
 /// Memo is a model class generated from the OpenAPI schema.
 class Memo {
   final String memoId;
 
   final String? text;
 
-  const Memo({required this.memoId, this.text});
+  final PackageRoots? roots;
+
+  final Quota? quota;
+
+  const Memo({required this.memoId, this.text, this.roots, this.quota});
 
   /// Creates a [Memo] from a JSON map.
   factory Memo.fromJson(Map<String, dynamic> json) {
@@ -31,6 +38,12 @@ class Memo {
       return Memo(
         memoId: json['memoId'] as String,
         text: json['text'] as String?,
+        roots: json['roots'] != null
+            ? PackageRoots.fromJson(json['roots'] as Map<String, dynamic>)
+            : null,
+        quota: json['quota'] != null
+            ? Quota.fromJson(json['quota'] as Map<String, dynamic>)
+            : null,
       );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for Memo: $e', e);
@@ -44,6 +57,12 @@ class Memo {
     if (text != null) {
       json['text'] = text;
     }
+    if (roots != null) {
+      json['roots'] = roots!.toJson();
+    }
+    if (quota != null) {
+      json['quota'] = quota!.toJson();
+    }
     return json;
   }
 
@@ -52,10 +71,17 @@ class Memo {
   /// The model is immutable: a field that is left out keeps its current value
   /// and this instance never changes. A nullable field is set to `null` by
   /// passing `null` explicitly.
-  Memo copyWith({String? memoId, Object? text = copyUnset}) {
+  Memo copyWith({
+    String? memoId,
+    Object? text = copyUnset,
+    Object? roots = copyUnset,
+    Object? quota = copyUnset,
+  }) {
     return Memo(
       memoId: memoId ?? this.memoId,
       text: copyField<String>(text, this.text),
+      roots: copyField<PackageRoots>(roots, this.roots),
+      quota: copyField<Quota>(quota, this.quota),
     );
   }
 
@@ -66,7 +92,11 @@ class Memo {
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    return other is Memo && memoId == other.memoId && text == other.text;
+    return other is Memo &&
+        memoId == other.memoId &&
+        text == other.text &&
+        roots == other.roots &&
+        quota == other.quota;
   }
 
   /// hashCode emits Object.hashAll which accepts an arbitrary-length
@@ -75,12 +105,13 @@ class Memo {
   /// and byte fields are hashed structurally via `DeepCollectionEquality.hash`
   /// so equal instances hash equally.
   @override
-  int get hashCode => Object.hashAll([memoId, text]);
+  int get hashCode => Object.hashAll([memoId, text, roots, quota]);
 
   /// Dumps every field; lists, maps
   /// and byte data render element-wise through Dart's own container output.
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() => 'Memo(memoId: $memoId, text: $text)';
+  String toString() =>
+      'Memo(memoId: $memoId, text: $text, roots: $roots, quota: $quota)';
 }

@@ -50,6 +50,17 @@ class DocTextTest {
     }
 
     @Test
+    void anInlineJavadocTagInProseIsWrittenInert() {
+        assertEquals("via {{@literal @}link applyToTeam} and {@literal <}",
+                of(JavaModelDescriptor.DESCRIPTOR).comment("via {@link applyToTeam} and <"));
+    }
+
+    @Test
+    void anInlineTagInProseIsEscapedForTypeDoc() {
+        assertEquals("see \\{\\@code x}", of(NodeModelDescriptor.DESCRIPTOR).comment("see {@code x}"));
+    }
+
+    @Test
     void aCommentTerminatorIsEscapedInTheSpellingOfEachLanguage() {
         assertAll(
                 () -> assertEquals("a *{@literal /} b", of(JavaModelDescriptor.DESCRIPTOR).comment("a */ b")),

@@ -34,7 +34,7 @@ defmodule PetstoreClient.Models.PetWithOwner do
     @doc "All allowed values as atoms."
     @spec all_values() :: [t(), ...]
     def all_values do
-      [available(), pending(), sold()]
+      [__MODULE__.available(), __MODULE__.pending(), __MODULE__.sold()]
     end
 
     @doc "Map an atom to its wire value."

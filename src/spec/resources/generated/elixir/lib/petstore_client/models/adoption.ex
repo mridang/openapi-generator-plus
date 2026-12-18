@@ -32,7 +32,7 @@ defmodule PetstoreClient.Models.Adoption do
     @doc "All allowed values as atoms."
     @spec all_values() :: [t(), ...]
     def all_values do
-      [pending(), approved(), rejected()]
+      [__MODULE__.pending(), __MODULE__.approved(), __MODULE__.rejected()]
     end
 
     @doc "Map an atom to its wire value."
@@ -68,7 +68,7 @@ defmodule PetstoreClient.Models.Adoption do
     @doc "All allowed values as atoms."
     @spec all_values() :: [t(), ...]
     def all_values do
-      [economy(), business()]
+      [__MODULE__.economy(), __MODULE__.business()]
     end
 
     @doc "Map an atom to its wire value."

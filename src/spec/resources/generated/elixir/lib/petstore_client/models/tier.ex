@@ -36,7 +36,7 @@ defmodule PetstoreClient.Models.Tier do
   @doc "All allowed values as atoms."
   @spec all_values() :: [t(), ...]
   def all_values do
-    [small(), medium(), large()]
+    [__MODULE__.small(), __MODULE__.medium(), __MODULE__.large()]
   end
 
   @doc "Map an atom to its wire string value."

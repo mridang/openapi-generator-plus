@@ -2932,11 +2932,13 @@ PetstoreClient.Memo: conforms to Swift.Equatable
 PetstoreClient.Memo: conforms to Swift.Hashable
 PetstoreClient.Memo: conforms to Swift.Sendable
 PetstoreClient.Memo: conforms to Swift.SendableMetatype
-PetstoreClient.Memo: func copy(memoId: String? = nil, text: String?? = .none) -> Memo
+PetstoreClient.Memo: func copy(memoId: String? = nil, text: String?? = .none, roots: PackageRoots?? = .none, quota: Quota?? = .none) -> Memo
 PetstoreClient.Memo: func encode(to: any Encoder) throws
 PetstoreClient.Memo: init(from: any Decoder) throws
-PetstoreClient.Memo: init(memoId: String, text: String? = nil)
+PetstoreClient.Memo: init(memoId: String, text: String? = nil, roots: PackageRoots? = nil, quota: Quota? = nil)
 PetstoreClient.Memo: let memoId: String
+PetstoreClient.Memo: let quota: Quota?
+PetstoreClient.Memo: let roots: PackageRoots?
 PetstoreClient.Memo: let text: String?
 PetstoreClient.Metadata: conforms to Swift.Decodable
 PetstoreClient.Metadata: conforms to Swift.Encodable
@@ -3396,6 +3398,46 @@ PetstoreClient.OrderStatusEnum: conforms to Swift.Sendable
 PetstoreClient.OrderStatusEnum: conforms to Swift.SendableMetatype
 PetstoreClient.OrderStatusEnum: init?(rawValue: String)
 PetstoreClient.OrderStatusEnum: var description: String { get }
+PetstoreClient.PackageRoots: conforms to Swift.Decodable
+PetstoreClient.PackageRoots: conforms to Swift.Encodable
+PetstoreClient.PackageRoots: conforms to Swift.Equatable
+PetstoreClient.PackageRoots: conforms to Swift.Hashable
+PetstoreClient.PackageRoots: conforms to Swift.Sendable
+PetstoreClient.PackageRoots: conforms to Swift.SendableMetatype
+PetstoreClient.PackageRoots: func copy(java: String? = nil, system: String? = nil, kind: PackageRootsKindEnum?? = .none, uiControl: PackageRootsUiControlEnum?? = .none) -> PackageRoots
+PetstoreClient.PackageRoots: func encode(to: any Encoder) throws
+PetstoreClient.PackageRoots: init(from: any Decoder) throws
+PetstoreClient.PackageRoots: init(java: String, system: String, kind: PackageRootsKindEnum? = nil, uiControl: PackageRootsUiControlEnum? = PackageRootsUiControlEnum.input)
+PetstoreClient.PackageRoots: let java: String
+PetstoreClient.PackageRoots: let kind: PackageRootsKindEnum?
+PetstoreClient.PackageRoots: let system: String
+PetstoreClient.PackageRoots: let uiControl: PackageRootsUiControlEnum?
+PetstoreClient.PackageRootsKindEnum: case alpha
+PetstoreClient.PackageRootsKindEnum: case beta
+PetstoreClient.PackageRootsKindEnum: case node
+PetstoreClient.PackageRootsKindEnum: conforms to Swift.CaseIterable
+PetstoreClient.PackageRootsKindEnum: conforms to Swift.CustomStringConvertible
+PetstoreClient.PackageRootsKindEnum: conforms to Swift.Decodable
+PetstoreClient.PackageRootsKindEnum: conforms to Swift.Encodable
+PetstoreClient.PackageRootsKindEnum: conforms to Swift.Equatable
+PetstoreClient.PackageRootsKindEnum: conforms to Swift.Hashable
+PetstoreClient.PackageRootsKindEnum: conforms to Swift.RawRepresentable
+PetstoreClient.PackageRootsKindEnum: conforms to Swift.Sendable
+PetstoreClient.PackageRootsKindEnum: conforms to Swift.SendableMetatype
+PetstoreClient.PackageRootsKindEnum: init?(rawValue: String)
+PetstoreClient.PackageRootsKindEnum: var description: String { get }
+PetstoreClient.PackageRootsUiControlEnum: case input
+PetstoreClient.PackageRootsUiControlEnum: conforms to Swift.CaseIterable
+PetstoreClient.PackageRootsUiControlEnum: conforms to Swift.CustomStringConvertible
+PetstoreClient.PackageRootsUiControlEnum: conforms to Swift.Decodable
+PetstoreClient.PackageRootsUiControlEnum: conforms to Swift.Encodable
+PetstoreClient.PackageRootsUiControlEnum: conforms to Swift.Equatable
+PetstoreClient.PackageRootsUiControlEnum: conforms to Swift.Hashable
+PetstoreClient.PackageRootsUiControlEnum: conforms to Swift.RawRepresentable
+PetstoreClient.PackageRootsUiControlEnum: conforms to Swift.Sendable
+PetstoreClient.PackageRootsUiControlEnum: conforms to Swift.SendableMetatype
+PetstoreClient.PackageRootsUiControlEnum: init?(rawValue: String)
+PetstoreClient.PackageRootsUiControlEnum: var description: String { get }
 PetstoreClient.Packet: conforms to Swift.Decodable
 PetstoreClient.Packet: conforms to Swift.Encodable
 PetstoreClient.Packet: conforms to Swift.Equatable
@@ -4492,6 +4534,32 @@ PetstoreClient.ProjectNotFoundException: inherits from PetstoreClient.NotFoundEx
 PetstoreClient.ProjectNotFoundException: init(message: String = "", responseBody: String? = nil, responseHeaders: ResponseHeaders? = nil, errorBody: ProjectNotFound? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
 PetstoreClient.ProjectNotFoundException: static func fromErrorResponse(statusCode: Int, headers: ResponseHeaders?, body: String, requestMethod: String?, requestPath: String?) -> ApiException
 PetstoreClient.ProjectNotFoundException: var typedErrorBody: ProjectNotFound? { get }
+PetstoreClient.Quota: conforms to Swift.Decodable
+PetstoreClient.Quota: conforms to Swift.Encodable
+PetstoreClient.Quota: conforms to Swift.Equatable
+PetstoreClient.Quota: conforms to Swift.Hashable
+PetstoreClient.Quota: conforms to Swift.Sendable
+PetstoreClient.Quota: conforms to Swift.SendableMetatype
+PetstoreClient.Quota: func copy(rate: Double?? = .none, history: [Quota]?? = .none, roles: [String: QuotaRolesValue]?? = .none) -> Quota
+PetstoreClient.Quota: func encode(to: any Encoder) throws
+PetstoreClient.Quota: init(from: any Decoder) throws
+PetstoreClient.Quota: init(rate: Double? = nil, history: [Quota]? = [], roles: [String: QuotaRolesValue]? = nil)
+PetstoreClient.Quota: let history: [Quota]?
+PetstoreClient.Quota: let rate: Double?
+PetstoreClient.Quota: let roles: [String: QuotaRolesValue]?
+PetstoreClient.QuotaRolesValue: case admin
+PetstoreClient.QuotaRolesValue: case guest
+PetstoreClient.QuotaRolesValue: conforms to Swift.CaseIterable
+PetstoreClient.QuotaRolesValue: conforms to Swift.CustomStringConvertible
+PetstoreClient.QuotaRolesValue: conforms to Swift.Decodable
+PetstoreClient.QuotaRolesValue: conforms to Swift.Encodable
+PetstoreClient.QuotaRolesValue: conforms to Swift.Equatable
+PetstoreClient.QuotaRolesValue: conforms to Swift.Hashable
+PetstoreClient.QuotaRolesValue: conforms to Swift.RawRepresentable
+PetstoreClient.QuotaRolesValue: conforms to Swift.Sendable
+PetstoreClient.QuotaRolesValue: conforms to Swift.SendableMetatype
+PetstoreClient.QuotaRolesValue: init?(rawValue: String)
+PetstoreClient.QuotaRolesValue: var description: String { get }
 PetstoreClient.Range: conforms to Swift.Decodable
 PetstoreClient.Range: conforms to Swift.Encodable
 PetstoreClient.Range: conforms to Swift.Equatable
@@ -6721,11 +6789,14 @@ PetstoreClient: enum LinesEntryTypeEnum
 PetstoreClient: enum OAuth2AuthorizationCodeException
 PetstoreClient: enum OAuth2TokenException
 PetstoreClient: enum OrderStatusEnum
+PetstoreClient: enum PackageRootsKindEnum
+PetstoreClient: enum PackageRootsUiControlEnum
 PetstoreClient: enum PetFoodType
 PetstoreClient: enum PetStatusEnum
 PetstoreClient: enum PetWithOwnerStatusEnum
 PetstoreClient: enum Phase2
 PetstoreClient: enum Priority
+PetstoreClient: enum QuotaRolesValue
 PetstoreClient: enum Rank
 PetstoreClient: enum Separator
 PetstoreClient: enum Servers
@@ -7008,6 +7079,7 @@ PetstoreClient: struct OAuth2ServerException
 PetstoreClient: struct OptionsMemoOptions
 PetstoreClient: struct OptionsMemoResponseHeaders
 PetstoreClient: struct Order
+PetstoreClient: struct PackageRoots
 PetstoreClient: struct Packet
 PetstoreClient: struct Page<T, C> where T: Sendable, C: Sendable
 PetstoreClient: struct PaginationException
@@ -7054,6 +7126,7 @@ PetstoreClient: struct PriceBounds
 PetstoreClient: struct ProbeHealthOptions
 PetstoreClient: struct ProbeHealthProbeParameter
 PetstoreClient: struct ProjectNotFound
+PetstoreClient: struct Quota
 PetstoreClient: struct Range
 PetstoreClient: struct ReadPetAsMachineOptions
 PetstoreClient: struct Reading

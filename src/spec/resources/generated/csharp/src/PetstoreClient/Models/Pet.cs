@@ -27,7 +27,7 @@ public record Pet : global::System.Text.Json.Serialization.IJsonOnDeserialized
     /// <c>PublishTrimmed</c>/Blazor WASM, unlike a parameterized
     /// <c>[JsonConstructor]</c>.
     /// </summary>
-    [System.Text.Json.Serialization.JsonConstructor]
+    [global::System.Text.Json.Serialization.JsonConstructor]
     public Pet() { }
 
     /// <summary>
@@ -37,7 +37,7 @@ public record Pet : global::System.Text.Json.Serialization.IJsonOnDeserialized
     /// sites keep compiling. Its parameter names are never read by the
     /// serializer, so they are safe to trim.
     /// </summary>
-    [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
+    [global::System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
     public Pet(string name, HashSet<string> photoUrls)
     {
         this.Name = name;
@@ -62,12 +62,12 @@ public record Pet : global::System.Text.Json.Serialization.IJsonOnDeserialized
     private sealed class StatusEnumConverter : JsonConverter<StatusEnum>
     {
         public override StatusEnum Read(
-            ref System.Text.Json.Utf8JsonReader reader,
+            ref global::System.Text.Json.Utf8JsonReader reader,
             Type typeToConvert,
-            System.Text.Json.JsonSerializerOptions options
+            global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            string? value = System.Text.Json.JsonSerializer.Deserialize<string>(
+            string? value = global::System.Text.Json.JsonSerializer.Deserialize<string>(
                 ref reader,
                 options
             );
@@ -76,26 +76,26 @@ public record Pet : global::System.Text.Json.Serialization.IJsonOnDeserialized
                 "available" => StatusEnum.Available,
                 "pending" => StatusEnum.Pending,
                 "sold" => StatusEnum.Sold,
-                _ => throw new System.Text.Json.JsonException(
+                _ => throw new global::System.Text.Json.JsonException(
                     $"Unknown value '{value}' for enum StatusEnum."
                 ),
             };
         }
 
         public override void Write(
-            System.Text.Json.Utf8JsonWriter writer,
+            global::System.Text.Json.Utf8JsonWriter writer,
             StatusEnum value,
-            System.Text.Json.JsonSerializerOptions options
+            global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            System.Text.Json.JsonSerializer.Serialize(
+            global::System.Text.Json.JsonSerializer.Serialize(
                 writer,
                 value switch
                 {
                     StatusEnum.Available => "available",
                     StatusEnum.Pending => "pending",
                     StatusEnum.Sold => "sold",
-                    _ => throw new System.Text.Json.JsonException(
+                    _ => throw new global::System.Text.Json.JsonException(
                         $"Unknown value '{value}' for enum StatusEnum."
                     ),
                 },
@@ -198,7 +198,7 @@ public record Pet : global::System.Text.Json.Serialization.IJsonOnDeserialized
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
-    /// <see cref="System.Text.Json.JsonException"/>. Nothing is checked when a
+    /// <see cref="global::System.Text.Json.JsonException"/>. Nothing is checked when a
     /// model is constructed in code: the check belongs to decoding only.
     /// </summary>
     void global::System.Text.Json.Serialization.IJsonOnDeserialized.OnDeserialized()

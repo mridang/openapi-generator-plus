@@ -86,6 +86,10 @@ final class ConstraintValidator
             self::checkEdgeCases($value, $prefix);
             return;
         }
+        if ($value instanceof \PetstoreClient\Models\Memo) {
+            self::checkMemo($value, $prefix);
+            return;
+        }
         if ($value instanceof \PetstoreClient\Models\Order) {
             self::checkOrder($value, $prefix);
             return;
@@ -142,6 +146,10 @@ final class ConstraintValidator
         }
         if ($value instanceof \PetstoreClient\Models\PriceBounds) {
             self::checkPriceBounds($value, $prefix);
+            return;
+        }
+        if ($value instanceof \PetstoreClient\Models\Quota) {
+            self::checkQuota($value, $prefix);
             return;
         }
         if ($value instanceof \PetstoreClient\Models\WireNameShapes) {
@@ -419,6 +427,22 @@ final class ConstraintValidator
             if (!self::matches($property, '/^\\d+\\/[a-z]+$/u')) {
                 self::refuse($path, 'must match the pattern ^\\d+/[a-z]+$');
             }
+        }
+    }
+
+    /**
+     * Check a value of the Memo model.
+     *
+     * @param \PetstoreClient\Models\Memo $value  the value
+     * @param string $prefix the path of the value in the body, empty at the root
+     * @throws \InvalidArgumentException naming the path and the rule of the first violation
+     */
+    private static function checkMemo(\PetstoreClient\Models\Memo $value, string $prefix): void
+    {
+        $property = $value->quota;
+        if ($property instanceof \PetstoreClient\Models\Quota) {
+            $path = self::join($prefix, 'quota');
+            self::checkQuota($property, $path);
         }
     }
 
@@ -710,6 +734,31 @@ final class ConstraintValidator
         $path = self::join($prefix, 'amount');
         if ($property->isLessThanOrEqualTo(\Brick\Math\BigDecimal::of('0'))) {
             self::refuse($path, 'must be greater than 0');
+        }
+    }
+
+    /**
+     * Check a value of the Quota model.
+     *
+     * @param \PetstoreClient\Models\Quota $value  the value
+     * @param string $prefix the path of the value in the body, empty at the root
+     * @throws \InvalidArgumentException naming the path and the rule of the first violation
+     */
+    private static function checkQuota(\PetstoreClient\Models\Quota $value, string $prefix): void
+    {
+        $property = $value->rate;
+        if ($property !== null) {
+            $path = self::join($prefix, 'rate');
+            if (!self::isMultipleOf($property, 0.01)) {
+                self::refuse($path, 'must be a multiple of 0.01');
+            }
+        }
+        $property = $value->history;
+        $path = self::join($prefix, 'history');
+        $index = 0;
+        foreach ($property as $item) {
+            self::checkModel($item, $path . '[' . $index . ']');
+            ++$index;
         }
     }
 

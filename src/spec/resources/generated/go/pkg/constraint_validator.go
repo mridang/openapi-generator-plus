@@ -180,6 +180,10 @@ var constraintsPriceBoundsAmount = []constraintCheck{
 	{kind: constraintExclusiveMinimum, limit: 0, rule: "must be greater than 0"},
 }
 
+var constraintsQuotaRate = []constraintCheck{
+	{kind: constraintMultipleOf, limit: 0.01, rule: "must be a multiple of 0.01"},
+}
+
 var constraintsWireNameShapesCode = []constraintCheck{
 	{kind: constraintPattern, pattern: "^[a-zA-Z-._%+-]+$", rule: "must match the pattern ^[a-zA-Z-._%+-]+$"},
 }
@@ -291,6 +295,20 @@ func validateConstraintValue(value any, path string) error {
 			}
 		}
 	case *[]models.EdgeCases:
+		if v != nil {
+			return validateConstraintValue(*v, path)
+		}
+	case models.Memo:
+		return validateMemoConstraints(&v, path)
+	case *models.Memo:
+		return validateMemoConstraints(v, path)
+	case []models.Memo:
+		for i := range v {
+			if err := validateMemoConstraints(&v[i], fmt.Sprintf("%s[%d]", path, i)); err != nil {
+				return err
+			}
+		}
+	case *[]models.Memo:
 		if v != nil {
 			return validateConstraintValue(*v, path)
 		}
@@ -490,6 +508,20 @@ func validateConstraintValue(value any, path string) error {
 		if v != nil {
 			return validateConstraintValue(*v, path)
 		}
+	case models.Quota:
+		return validateQuotaConstraints(&v, path)
+	case *models.Quota:
+		return validateQuotaConstraints(v, path)
+	case []models.Quota:
+		for i := range v {
+			if err := validateQuotaConstraints(&v[i], fmt.Sprintf("%s[%d]", path, i)); err != nil {
+				return err
+			}
+		}
+	case *[]models.Quota:
+		if v != nil {
+			return validateConstraintValue(*v, path)
+		}
 	case models.WireNameShapes:
 		return validateWireNameShapesConstraints(&v, path)
 	case *models.WireNameShapes:
@@ -638,6 +670,16 @@ func validateEdgeCasesConstraints(o *models.EdgeCases, path string) error {
 	return nil
 }
 
+func validateMemoConstraints(o *models.Memo, path string) error {
+	if o == nil {
+		return nil
+	}
+	if err := validateConstraintValue(o.Quota, joinConstraintPath(path, "quota")); err != nil {
+		return err
+	}
+	return nil
+}
+
 func validateOrderConstraints(o *models.Order, path string) error {
 	if o == nil {
 		return nil
@@ -776,6 +818,19 @@ func validatePriceBoundsConstraints(o *models.PriceBounds, path string) error {
 		return nil
 	}
 	if err := checkConstraints(o.Amount, joinConstraintPath(path, "amount"), constraintsPriceBoundsAmount); err != nil {
+		return err
+	}
+	return nil
+}
+
+func validateQuotaConstraints(o *models.Quota, path string) error {
+	if o == nil {
+		return nil
+	}
+	if err := checkConstraints(o.Rate, joinConstraintPath(path, "rate"), constraintsQuotaRate); err != nil {
+		return err
+	}
+	if err := validateConstraintValue(o.History, joinConstraintPath(path, "history")); err != nil {
 		return err
 	}
 	return nil

@@ -190,6 +190,7 @@ __all__ = [
     "NullableContainers",
     "NumberChoice",
     "Order",
+    "PackageRoots",
     "Packet",
     "Parcel",
     "ParcelList",
@@ -228,6 +229,8 @@ __all__ = [
     "Priority",
     "ProbeHealthProbeParameter",
     "ProjectNotFound",
+    "Quota",
+    "QuotaRolesValue",
     "Range",
     "Rank",
     "Reading",
@@ -739,6 +742,9 @@ from petstore_client.models.number_choice import (
 from petstore_client.models.order import (
     Order as Order,
 )
+from petstore_client.models.package_roots import (
+    PackageRoots as PackageRoots,
+)
 from petstore_client.models.packet import (
     Packet as Packet,
 )
@@ -852,6 +858,12 @@ from petstore_client.models.probe_health_probe_parameter import (
 )
 from petstore_client.models.project_not_found import (
     ProjectNotFound as ProjectNotFound,
+)
+from petstore_client.models.quota import (
+    Quota as Quota,
+)
+from petstore_client.models.quota_roles_value import (
+    QuotaRolesValue as QuotaRolesValue,
 )
 from petstore_client.models.range import (
     Range as Range,

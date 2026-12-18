@@ -479,6 +479,15 @@ extension EdgeCases: ConstraintValidated {
   }
 }
 
+extension Memo: ConstraintValidated {
+  /// The checks of each property with a keyword, by wire name, compiled once.
+  private static let constraintChecks: [(name: String, checks: [ConstraintCheck])] = []
+
+  func validateConstraints(path: String) throws {
+    try self.quota.validateConstraints(path: ConstraintValidator.join(path, "quota"))
+  }
+}
+
 extension Order: ConstraintValidated {
   /// The checks of each property with a keyword, by wire name, compiled once.
   private static let constraintChecks: [(name: String, checks: [ConstraintCheck])] = [
@@ -697,6 +706,28 @@ extension PriceBounds: ConstraintValidated {
     try ConstraintValidator.check(
       self.amount, path: ConstraintValidator.join(path, "amount"),
       checks: Self.constraintChecks.first { $0.name == "amount" }?.checks ?? [])
+  }
+}
+
+extension Quota: ConstraintValidated {
+  /// The checks of each property with a keyword, by wire name, compiled once.
+  private static let constraintChecks: [(name: String, checks: [ConstraintCheck])] = [
+    (
+      "rate",
+      [
+        ConstraintCheck(
+          .multipleOf,
+          limit: 0.01,
+          rule: "must be a multiple of 0.01")
+      ]
+    )
+  ]
+
+  func validateConstraints(path: String) throws {
+    try ConstraintValidator.check(
+      self.rate, path: ConstraintValidator.join(path, "rate"),
+      checks: Self.constraintChecks.first { $0.name == "rate" }?.checks ?? [])
+    try self.history.validateConstraints(path: ConstraintValidator.join(path, "history"))
   }
 }
 

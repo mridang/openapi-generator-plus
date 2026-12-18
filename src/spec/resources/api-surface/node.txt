@@ -1395,6 +1395,8 @@ Memo.constructor(data?: Partial<Memo>)
 Memo.equals(other: unknown): boolean
 Memo.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
 Memo.readonly memoId: string
+Memo.readonly quota?: Quota | undefined
+Memo.readonly roots?: PackageRoots | undefined
 Memo.readonly text?: string | undefined
 Memo.static readonly __decimalFields: ReadonlySet<string>
 Memo.static readonly __propertyNames: ReadonlySet<string>
@@ -1716,6 +1718,21 @@ Order.static readonly __requiredNullableFields: ReadonlySet<string>
 Order.static readonly __stringDecimalFields: ReadonlySet<string>
 Order.static readonly __uuidFields: ReadonlySet<string>
 Order.with(patch: Partial<Order>): Order
+PackageRoots.__validate(): void
+PackageRoots.constructor(data?: Partial<PackageRoots>)
+PackageRoots.equals(other: unknown): boolean
+PackageRoots.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+PackageRoots.readonly java: string
+PackageRoots.readonly kind?: PackageRootsKindEnum | undefined
+PackageRoots.readonly system: string
+PackageRoots.readonly ui_control?: "input" | undefined
+PackageRoots.static readonly __decimalFields: ReadonlySet<string>
+PackageRoots.static readonly __propertyNames: ReadonlySet<string>
+PackageRoots.static readonly __requiredNullableFields: ReadonlySet<string>
+PackageRoots.static readonly __stringDecimalFields: ReadonlySet<string>
+PackageRoots.static readonly __uuidFields: ReadonlySet<string>
+PackageRoots.static readonly __wireNames: Readonly<Record<string, string>>
+PackageRoots.with(patch: Partial<PackageRoots>): PackageRoots
 Packet.__validate(): void
 Packet.constructor(data?: Partial<Packet>)
 Packet.equals(other: unknown): boolean
@@ -2445,6 +2462,19 @@ ProjectNotFound.static readonly __uuidFields: ReadonlySet<string>
 ProjectNotFound.with(patch: Partial<ProjectNotFound>): ProjectNotFound
 ProjectNotFoundException.constructor(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: ProjectNotFound | null, options?: ApiErrorOptions)
 ProjectNotFoundException.static fromErrorResponse(statusCode: number, responseHeaders: ResponseHeaders | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; readonly clock?: Clock; }): ApiException
+Quota.__validate(): void
+Quota.constructor(data?: Partial<Quota>)
+Quota.equals(other: unknown): boolean
+Quota.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+Quota.readonly history?: Quota[] | undefined
+Quota.readonly rate?: Decimal | undefined [uses decimal.js:Decimal]
+Quota.readonly roles?: { [key: string]: QuotaRolesValue; } | undefined
+Quota.static readonly __decimalFields: ReadonlySet<string>
+Quota.static readonly __propertyNames: ReadonlySet<string>
+Quota.static readonly __requiredNullableFields: ReadonlySet<string>
+Quota.static readonly __stringDecimalFields: ReadonlySet<string>
+Quota.static readonly __uuidFields: ReadonlySet<string>
+Quota.with(patch: Partial<Quota>): Quota
 Range.__validate(): void
 Range.constructor(data?: Partial<Range>)
 Range.equals(other: unknown): boolean
@@ -3822,6 +3852,7 @@ class OpenAPIException extends Error
 class OpenIdConnectAuthenticator implements HttpAwareAuthenticator
 class OptionsMemoResponseHeaders
 class Order
+class PackageRoots
 class Packet
 class PaginationException extends OpenAPIException
 class Paginator<T, C = never> implements AsyncIterable<T>
@@ -3868,6 +3899,7 @@ class PriceBounds
 class ProblemsApi extends BaseApi implements ProblemsApiInterface
 class ProjectNotFound
 class ProjectNotFoundException extends NotFoundException<ProjectNotFound>
+class Quota
 class Range
 class Reading
 class ReadingInlineLevel
@@ -4018,6 +4050,8 @@ const LabelOrNoteVariants: readonly string[]
 const LetterRoute: new () => LetterRoute
 const LinesEntryTypeEnum: { readonly Entry: "entry"; }
 const OrderStatusEnum: { readonly Placed: "placed"; readonly Approved: "approved"; readonly Delivered: "delivered"; }
+const PackageRootsKindEnum: { readonly Alpha: "alpha"; readonly Beta: "beta"; readonly Node: "node"; }
+const PackageRootsUiControlEnum: { readonly Input: "input"; }
 const PetFoodType: { readonly Dry: "dry"; readonly Wet: "wet"; }
 const PetStatusEnum: { readonly Available: "available"; readonly Pending: "pending"; readonly Sold: "sold"; }
 const PetWithOwnerStatusEnum: { readonly Available: "available"; readonly Pending: "pending"; readonly Sold: "sold"; }
@@ -4025,6 +4059,7 @@ const Phase2: { readonly Warmup: "warmup"; readonly Steady: "steady"; }
 const Priority: { readonly Number1: 1; readonly Number2: 2; readonly Number3: 3; }
 const ProbeHealthProbeParameter: new () => ProbeHealthProbeParameter
 const ProbeHealthProbeParameterVariants: readonly string[]
+const QuotaRolesValue: { readonly Admin: "admin"; readonly Guest: "guest"; }
 const Rank: { readonly LOW: 1; readonly MEDIUM: 2; readonly HIGH: 3; }
 const Reference: new () => Reference
 const ReferenceVariants: readonly string[]
@@ -4201,6 +4236,8 @@ type LetterRoute = [string, number]
 type LinesEntryTypeEnum = (typeof LinesEntryTypeEnum)[keyof typeof LinesEntryTypeEnum]
 type Model2faSettingsValueValueType = Note | Tagged
 type OrderStatusEnum = (typeof OrderStatusEnum)[keyof typeof OrderStatusEnum]
+type PackageRootsKindEnum = (typeof PackageRootsKindEnum)[keyof typeof PackageRootsKindEnum]
+type PackageRootsUiControlEnum = (typeof PackageRootsUiControlEnum)[keyof typeof PackageRootsUiControlEnum]
 type ParcelSealType = ParcelSealKeyed | object
 type ParcelType = Letter | Packet
 type PetFoodType = (typeof PetFoodType)[keyof typeof PetFoodType]
@@ -4211,6 +4248,7 @@ type PetWithOwnerStatusEnum = (typeof PetWithOwnerStatusEnum)[keyof typeof PetWi
 type Phase2 = (typeof Phase2)[keyof typeof Phase2]
 type Priority = (typeof Priority)[keyof typeof Priority]
 type ProbeHealthProbeParameter = string | number
+type QuotaRolesValue = (typeof QuotaRolesValue)[keyof typeof QuotaRolesValue]
 type Rank = (typeof Rank)[keyof typeof Rank]
 type ReadingInlineLevelType = string | number
 type ReadingLevelType = string | number

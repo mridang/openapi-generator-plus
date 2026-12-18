@@ -28,7 +28,7 @@ defmodule PetstoreClient.Models.TrackEntry do
     @doc "All allowed values as atoms."
     @spec all_values() :: [t(), ...]
     def all_values do
-      [track()]
+      [__MODULE__.track()]
     end
 
     @doc "Map an atom to its wire value."
@@ -57,7 +57,7 @@ defmodule PetstoreClient.Models.TrackEntry do
     @doc "All allowed values as atoms."
     @spec all_values() :: [t(), ...]
     def all_values do
-      [audio()]
+      [__MODULE__.audio()]
     end
 
     @doc "Map an atom to its wire value."
