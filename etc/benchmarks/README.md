@@ -23,6 +23,7 @@ Planned next specs, each to be added as its own directory when it is run:
 | discord | https://raw.githubusercontent.com/discord/discord-api-spec/main/specs/openapi.json |
 | github | https://raw.githubusercontent.com/github/rest-api-description/main/descriptions/api.github.com/api.github.com.json |
 | cloudflare | https://raw.githubusercontent.com/cloudflare/api-schemas/main/openapi.json |
+| vercel | https://openapi.vercel.sh/ |
 
 ## Snapshots for refactors
 
