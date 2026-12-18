@@ -1059,3 +1059,12 @@ Nothing below is decided. Each item is an open issue, and the list can change.
 **How each language realises it.** Java, Kotlin, C#, Dart, Python, Ruby, PHP, Node, Go, Rust, Swift and Elixir each generate a `SecretString` file from one template with the shared name, accessor and placeholder. Equality compares the raw bytes in constant time in every language (`MessageDigest.isEqual`, `hmac.compare_digest`, `hash_equals`, `CryptographicOperations.FixedTimeEquals`, `subtle.ConstantTimeCompare`, a fold over the bytes elsewhere). Rust does not zero the buffer on drop, because that needs `unsafe`; the issue's zeroing promise is therefore not kept in Rust and this is a known gap. Go answers `%v`, `%+v`, `%#v` and `%q` through `Format` and writes a placeholder to `slog`. Elixir prints the placeholder through `Inspect` and `String.Chars`.
 
 **Not done yet.** The generator does not yet wrap `format: password` fields in models, nor the credentials that configurations and authenticators hold, and the serializer does not unwrap on encode or wrap on decode. Until those land, a secret is still a plain string in a model and the type is only available to callers. The petstore fixture shapes are added with the integration regeneration.
+
+**Public type changes (owner reads this list).** Decided by the owner for issue #253: every change below is made in all twelve SDKs, language idiom aside.
+
+1. A schema property, request or response, with `format: password` is a `SecretString` field, where it was a string. Each model's read accessor returns `SecretString`, and the constructor and setters accept a `SecretString` or a plain string. Serialization writes the raw value on the wire and reads a string back as a `SecretString`.
+2. A parameter with `format: password` (path, query, header or cookie) is taken as a `SecretString`, and a plain string is still accepted on the call.
+3. The credential getters of `Configuration` and of every authenticator return `SecretString` (the API key, the bearer token, the basic password, the OAuth access and refresh tokens, and the client secret), and the setters accept either a `SecretString` or a plain string.
+4. A new public type `SecretString` exists in every SDK, with `expose()` (`Expose()` in C# and Go, `expose/1` in Elixir).
+
+Nothing above is in the generated code yet; this list is the contract the remaining work must meet.
