@@ -196,7 +196,21 @@ public final class RoundTripSchemas {
         if (variants != null && !variants.isEmpty() && !hasProperties(schema)) {
             return describe(schema, 0);
         }
+        if (wrapsOneUnion(schema)) {
+            return describe(schema, 0);
+        }
         return describeObject(model.classname, schema);
+    }
+
+    /** An allOf of one union and nothing else is that union: it has no properties to build a value from. */
+    private boolean wrapsOneUnion(final Schema<?> schema) {
+        if (schema.getAllOf() == null || schema.getAllOf().size() != 1 || hasProperties(schema)) {
+            return false;
+        }
+        final Schema<?> member = resolveRef(schema.getAllOf().get(0));
+        return !hasProperties(member)
+                && ((member.getOneOf() != null && !member.getOneOf().isEmpty())
+                        || (member.getAnyOf() != null && !member.getAnyOf().isEmpty()));
     }
 
     private static boolean hasProperties(final Schema<?> schema) {
