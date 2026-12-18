@@ -36,7 +36,7 @@ public struct DossierLifetime: Codable, Sendable, Equatable, Hashable {
 
   /// Creates a new DossierLifetime instance.
   public init(
-    seconds: DossierSeconds? = DossierSeconds.fromDouble(1),
+    seconds: DossierSeconds? = nil,
     channels: [DossierLifetimeChannelsEnum]? = [
       DossierLifetimeChannelsEnum.portal, DossierLifetimeChannelsEnum.event,
       DossierLifetimeChannelsEnum.courier,
@@ -67,11 +67,7 @@ public struct DossierLifetime: Codable, Sendable, Equatable, Hashable {
   /// "discard extras on deserialise" expectation.
   public init(from decoder: Decoder) throws {
     let container = try decoder.container(keyedBy: CodingKeys.self)
-    /* An absent key takes the schema default; an explicit null stays nil. */
-    self.seconds =
-      container.contains(.seconds)
-      ? try container.decodeIfPresent(DossierSeconds.self, forKey: .seconds)
-      : DossierSeconds.fromDouble(1)
+    self.seconds = try container.decodeIfPresent(DossierSeconds.self, forKey: .seconds)
     /* An absent key takes the schema default; an explicit null stays nil. */
     self.channels =
       container.contains(.channels)

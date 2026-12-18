@@ -19,8 +19,10 @@ defmodule PetstoreClient.Models.DossierLifetime do
           channels: [:portal | :event | :courier] | nil
         }
 
-  defstruct seconds: 1,
-            channels: [:portal, :event, :courier]
+  defstruct [
+    :seconds,
+    channels: [:portal, :event, :courier]
+  ]
 
   @doc "Attribute mapping from Elixir field name to JSON key."
   @spec attribute_map() :: %{atom() => String.t()}

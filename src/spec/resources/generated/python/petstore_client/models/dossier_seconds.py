@@ -17,7 +17,6 @@ from pydantic import (
     ConfigDict,
     Field,
     SerializationInfo,
-    StrictStr,
     TypeAdapter,
     ValidationError,
     field_validator,
@@ -33,7 +32,7 @@ class DossierSeconds(ApiModel):
     DossierSeconds
     """
 
-    actual_instance: Optional[Union[Decimal, StrictStr]] = None
+    actual_instance: Optional[Union[Decimal]] = None
     # Retain-all (lossless) semantics: an anyOf payload may satisfy MORE than
     # one variant at once (the schema is documented as matching one variant,
     # another, OR BOTH). `matched_instances` holds EVERY variant the payload
@@ -41,15 +40,12 @@ class DossierSeconds(ApiModel):
     # never silently dropped. `actual_instance` keeps pointing at the first
     # match for backward compatibility with single-variant callers and the
     # ObjectSerializer `hasattr(obj, 'actual_instance')` dispatch.
-    matched_instances: List[Union[Decimal, StrictStr]] = Field(default_factory=list)
+    matched_instances: List[Union[Decimal]] = Field(default_factory=list)
     # Declared-order tuple (NOT a set): the serializer trials these candidate
     # schemas in order so retained variants follow the declared order. A set
     # literal would iterate in hash order and make variant resolution
     # non-deterministic.
-    any_of_schemas: ClassVar[Tuple[str, ...]] = (
-        "Decimal",
-        "StrictStr",
-    )
+    any_of_schemas: ClassVar[Tuple[str, ...]] = ("Decimal",)
 
     # Pydantic default mode (lenient) is kept here. strict=True was tried
     # for Gap S but it rejects legitimate JSON-to-Python coercions like
@@ -126,14 +122,9 @@ class DossierSeconds(ApiModel):
             match += 1
         except ValidationError:
             pass
-        try:
-            TypeAdapter(StrictStr).validate_python(v, strict=True)
-            match += 1
-        except ValidationError:
-            pass
         if match == 0:
             raise ValueError(
-                "No match found when setting `actual_instance` in DossierSeconds with anyOf schemas: Decimal, StrictStr"
+                "No match found when setting `actual_instance` in DossierSeconds with anyOf schemas: Decimal"
             )
         return v
 

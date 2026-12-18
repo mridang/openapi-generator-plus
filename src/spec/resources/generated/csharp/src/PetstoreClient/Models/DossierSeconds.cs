@@ -88,18 +88,18 @@ public record DossierSeconds
         return MatchedInstances.OfType<decimal>().FirstOrDefault();
     }
 
-    /// <summary>Whether a retained variant is a <c>string</c>.</summary>
+    /// <summary>Whether a retained variant is a <c>decimal</c>.</summary>
     /// <returns>True when one is.</returns>
-    public bool IsString()
+    public bool IsDecimal2()
     {
-        return MatchedInstances.Any(instance => instance is string);
+        return MatchedInstances.Any(instance => instance is decimal);
     }
 
-    /// <summary>The first retained variant that is a <c>string</c>.</summary>
+    /// <summary>The first retained variant that is a <c>decimal</c>.</summary>
     /// <returns>The variant, or null when no retained variant is one.</returns>
-    public string? AsString()
+    public decimal? AsDecimal2()
     {
-        return MatchedInstances.OfType<string>().FirstOrDefault();
+        return MatchedInstances.OfType<decimal>().FirstOrDefault();
     }
 
     private sealed class DossierSecondsConverter : JsonConverter<DossierSeconds>
@@ -121,7 +121,7 @@ public record DossierSeconds
             catch (JsonException) { }
             try
             {
-                matched.Add(JsonSerializer.Deserialize<string>(raw, options)!);
+                matched.Add(JsonSerializer.Deserialize<decimal>(raw, options)!);
             }
             catch (JsonException) { }
             if (matched.Count > 0)

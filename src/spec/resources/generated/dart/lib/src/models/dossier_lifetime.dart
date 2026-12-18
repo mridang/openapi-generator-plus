@@ -50,7 +50,7 @@ class DossierLifetime {
   final List<DossierLifetimeChannelsEnum>? channels;
 
   const DossierLifetime({
-    this.seconds = const DossierSeconds.double_(1),
+    this.seconds,
     this.channels = const <DossierLifetimeChannelsEnum>[
       DossierLifetimeChannelsEnum.portal,
       DossierLifetimeChannelsEnum.event,
@@ -62,13 +62,9 @@ class DossierLifetime {
   factory DossierLifetime.fromJson(Map<String, dynamic> json) {
     try {
       return DossierLifetime(
-        /* A schema `default` fills in only when the key is OMITTED; an explicit
-         `null` is a provided value and is kept. */
-        seconds: json.containsKey('seconds')
-            ? (json['seconds'] != null
-                  ? DossierSeconds.fromJson(json['seconds'])
-                  : null)
-            : const DossierSeconds.double_(1),
+        seconds: json['seconds'] != null
+            ? DossierSeconds.fromJson(json['seconds'])
+            : null,
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         channels: json.containsKey('channels')

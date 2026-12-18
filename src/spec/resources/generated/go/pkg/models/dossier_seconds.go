@@ -56,38 +56,39 @@ func (o DossierSeconds) IsDecimal() bool {
 	return ok
 }
 
-// NewDossierSecondsFromString builds the union from a string variant.
-func NewDossierSecondsFromString(value string) DossierSeconds {
+// NewDossierSecondsFromDecimal2 builds the union from a float64 variant.
+func NewDossierSecondsFromDecimal2(value float64) DossierSeconds {
 	return DossierSeconds{matchedInstances: []any{value}}
 }
 
-// AsString returns the first retained string variant, and false when the union holds none.
-func (o DossierSeconds) AsString() (string, bool) {
+// AsDecimal2 returns the first retained float64 variant, and false when the union holds none.
+func (o DossierSeconds) AsDecimal2() (float64, bool) {
 	for _, instance := range o.matchedInstances {
-		if value, ok := instance.(string); ok {
+		if value, ok := instance.(float64); ok {
 			return value, true
 		}
 	}
-	var none string
+	var none float64
 	return none, false
 }
 
-// IsString reports whether the union holds a string variant.
-func (o DossierSeconds) IsString() bool {
-	_, ok := o.AsString()
+// IsDecimal2 reports whether the union holds a float64 variant.
+func (o DossierSeconds) IsDecimal2() bool {
+	_, ok := o.AsDecimal2()
 	return ok
 }
 
 // MarshalJSON implements the json.Marshaler interface. A single retained
-// variant is marshalled directly; several are merged into one JSON object so
-// that co-satisfied data round-trips losslessly. Earlier variants are merged
+// variant is marshalled directly; several objects are merged into one JSON object so
+// that co-satisfied data round-trips losslessly. Variants that are not objects
+// cannot be merged, so the first one is marshalled. Earlier variants are merged
 // first; a key present in a later variant overrides the same key from an
 // earlier one. A value that is not one of the declared variants is rejected
 // rather than sent.
 func (o DossierSeconds) MarshalJSON() ([]byte, error) {
 	for _, instance := range o.matchedInstances {
 		switch instance.(type) {
-		case float64, string:
+		case float64:
 		default:
 			return nil, fmt.Errorf("%T is not a variant of DossierSeconds", instance)
 		}
@@ -100,6 +101,9 @@ func (o DossierSeconds) MarshalJSON() ([]byte, error) {
 		part, err := marshalJSON(instance)
 		if err != nil {
 			return nil, err
+		}
+		if len(part) == 0 || part[0] != '{' {
+			return marshalJSON(o.matchedInstances[0])
 		}
 		var fields map[string]json.RawMessage
 		if err := json.Unmarshal(part, &fields); err != nil {
@@ -121,9 +125,9 @@ func (o *DossierSeconds) UnmarshalJSON(data []byte) error {
 	if err := unmarshalValue(data, &decimalValue); err == nil {
 		matched = append(matched, decimalValue)
 	}
-	var stringValue string
-	if err := unmarshalValue(data, &stringValue); err == nil {
-		matched = append(matched, stringValue)
+	var decimal2 float64
+	if err := unmarshalValue(data, &decimal2); err == nil {
+		matched = append(matched, decimal2)
 	}
 	if len(matched) == 0 {
 		return fmt.Errorf("data does not match any anyOf schemas for DossierSeconds")

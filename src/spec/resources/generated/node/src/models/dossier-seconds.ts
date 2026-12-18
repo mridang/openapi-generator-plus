@@ -9,7 +9,7 @@
 
 import { Decimal } from "../brand.js";
 
-export type DossierSecondsType = Decimal | string;
+export type DossierSecondsType = Decimal;
 
 /**
  * Non-discriminated `anyOf` composite. Unlike `oneOf`, an `anyOf` payload may
@@ -23,7 +23,7 @@ export type DossierSecondsType = Decimal | string;
  * compatibility with callers that expect a single instance.
  */
 export class DossierSeconds {
-  static readonly ANY_OF_SCHEMAS: string[] = ["Decimal", "string"];
+  static readonly ANY_OF_SCHEMAS: string[] = ["Decimal"];
 
   /**
    * Marks this wrapper as a lossless `anyOf` composite. The serializer checks

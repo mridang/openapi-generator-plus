@@ -79,8 +79,9 @@ func (o DossierEither) IsDossierParcel() bool {
 }
 
 // MarshalJSON implements the json.Marshaler interface. A single retained
-// variant is marshalled directly; several are merged into one JSON object so
-// that co-satisfied data round-trips losslessly. Earlier variants are merged
+// variant is marshalled directly; several objects are merged into one JSON object so
+// that co-satisfied data round-trips losslessly. Variants that are not objects
+// cannot be merged, so the first one is marshalled. Earlier variants are merged
 // first; a key present in a later variant overrides the same key from an
 // earlier one. A value that is not one of the declared variants is rejected
 // rather than sent.
@@ -100,6 +101,9 @@ func (o DossierEither) MarshalJSON() ([]byte, error) {
 		part, err := marshalJSON(instance)
 		if err != nil {
 			return nil, err
+		}
+		if len(part) == 0 || part[0] != '{' {
+			return marshalJSON(o.matchedInstances[0])
 		}
 		var fields map[string]json.RawMessage
 		if err := json.Unmarshal(part, &fields); err != nil {

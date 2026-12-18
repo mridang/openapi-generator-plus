@@ -9,7 +9,6 @@
 
 import { DossierSeconds } from "./dossier-seconds.js";
 import { Expose, Transform } from "class-transformer";
-import { Decimal } from "../brand.js";
 import { ObjectSerializer } from "../object-serializer.js";
 
 export class DossierLifetime {
@@ -66,7 +65,7 @@ export class DossierLifetime {
     },
     { toClassOnly: true },
   )
-  readonly seconds?: DossierSeconds = new DossierSeconds(new Decimal("1"));
+  readonly seconds?: DossierSeconds;
   @Expose({ name: "channels" })
   readonly channels?: Array<DossierLifetimeChannelsEnum> = [
     DossierLifetimeChannelsEnum.Portal,
@@ -81,9 +80,6 @@ export class DossierLifetime {
         Object.entries(data ?? {}).filter(([key]) => key !== "__proto__"),
       ),
     );
-    if (this.seconds === undefined) {
-      this.seconds = new DossierSeconds(new Decimal("1"));
-    }
     if (this.channels === undefined) {
       this.channels = [
         DossierLifetimeChannelsEnum.Portal,

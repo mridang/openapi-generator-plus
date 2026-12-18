@@ -23,7 +23,7 @@ data class DossierLifetime(
      * The `seconds` property.
      */
     @SerialName("seconds")
-    val seconds: DossierSeconds? = DossierSeconds.fromBigDecimal(java.math.BigDecimal("1")),
+    val seconds: DossierSeconds? = null,
     /**
      * The `channels` property.
      */

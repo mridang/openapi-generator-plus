@@ -131,8 +131,7 @@ public class DossierLifetime {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable
-    private DossierSeconds seconds = DossierSeconds.ofBigDecimal(new java.math.BigDecimal("1"));
+    @Nullable private DossierSeconds seconds;
 
     @Nullable
     private List<ChannelsEnum> channels =
