@@ -1046,7 +1046,7 @@ Nothing below is decided. Each item is an open issue, and the list can change.
 
 **Consequences.** The petstore fixture gains `exportOrderParts` and the 3.2 fixture `streamLedgerParts`. `OnlyAllowJsonRule` now keeps `multipart/mixed`. Request bodies of sequential types stay deferred.
 
-## D286: A sensitive value is a SecretString in every SDK, and one predicate decides what is sensitive
+## D287: A sensitive value is a SecretString in every SDK, and one predicate decides what is sensitive
 
 **Context.** Issue #253 found that a secret reached the SDKs as a plain string: a `format: password` field, an API key in a header, query string or cookie, and a bearer, basic or OAuth token held by an authenticator. Name lists stopped printers from showing a header value but could not protect a body field or a token. Before fixing the shape, the reference SDKs were checked. OpenAI and Anthropic (Stainless) keep `api_key` as a plain `str`. Stripe's Python SDK keeps `api_key` as a plain `Optional[str]`. Azure's `AccessTokenInfo.__repr__` writes the token in clear text. AWS's Go v2 SDK keeps credentials as plain strings. None of them ships a secret type. The idioms that do exist are per language: pydantic `SecretStr`, the Rust `secrecy` crate, Go's `slog.LogValuer` and `fmt.Formatter`, and PHP's `#[\SensitiveParameter]`.
 
