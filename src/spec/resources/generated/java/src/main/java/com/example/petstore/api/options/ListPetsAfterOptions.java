@@ -16,7 +16,7 @@ public final class ListPetsAfterOptions {
   public ListPetsAfterOptions() {}
 
   /**
-   * Sets the {@code starting_after} parameter.
+   * Sets the {@code startingAfter} parameter.
    *
    * <p>The id of the last pet of the previous page.
    *
@@ -29,11 +29,11 @@ public final class ListPetsAfterOptions {
   }
 
   /**
-   * Returns the {@code starting_after} parameter.
+   * Returns the {@code startingAfter} parameter.
    *
    * <p>The id of the last pet of the previous page.
    *
-   * @return the {@code starting_after} parameter, or {@code null} if unset
+   * @return the {@code startingAfter} parameter, or {@code null} if unset
    */
   @Nullable
   public String startingAfter() {

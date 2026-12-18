@@ -159,8 +159,16 @@ export class ReadingShape {
       const inst = isWrapper
         ? (held as unknown as { actualInstance: unknown }).actualInstance
         : held;
-      /* A scalar or array variant (an OAS 3.1 type array) cannot be merged
+      /* A scalar, a decimal or an array variant (an OAS 3.1 type array) cannot be merged
        * field by field; it is the whole value, as in the other SDKs. */
+      const isDecimal =
+        (
+          inst as { constructor?: { isDecimal?: (value: unknown) => boolean } }
+        )?.constructor?.isDecimal?.(inst) === true;
+      if (isDecimal) {
+        /* A decimal is the whole value: the serializer writes it as a bare JSON number. */
+        return inst;
+      }
       if (inst === null || typeof inst !== "object" || Array.isArray(inst)) {
         return inst;
       }

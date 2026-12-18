@@ -25,7 +25,10 @@ export class DossierRecord {
    * plain notation via JSON.rawJSON, every digit kept. Empty when the model
    * has no such field.
    */
-  static readonly __decimalFields: ReadonlySet<string> = new Set(["value"]);
+  static readonly __decimalFields: ReadonlySet<string> = new Set([
+    "value",
+    "window",
+  ]);
 
   /**
    * The runtime property names of the model. ObjectSerializer.serialize reads
@@ -34,6 +37,7 @@ export class DossierRecord {
    */
   static readonly __propertyNames: ReadonlySet<string> = new Set([
     "value",
+    "window",
     "annotations",
     "steps",
   ]);
@@ -66,6 +70,16 @@ export class DossierRecord {
   })
   readonly value?: Decimal;
   /**
+   * Seconds a record stays open
+   */
+  @Expose({ name: "window" })
+  /* A bare `type: number` is a JSON number: decode keeps its exact text (no
+   * float coercion) and rejects a quoted string. */
+  @Transform(({ obj }) => decodePlainNumber(obj, "window"), {
+    toClassOnly: true,
+  })
+  readonly window: Decimal = new Decimal("125");
+  /**
    * Free-form annotations of the dossier
    */
   @Expose({ name: "annotations" })
@@ -91,6 +105,9 @@ export class DossierRecord {
         Object.entries(data ?? {}).filter(([key]) => key !== "__proto__"),
       ),
     );
+    if (this.window === undefined) {
+      this.window = new Decimal("125");
+    }
     if (this.annotations != null && typeof this.annotations === "object") {
       this.annotations = Object.freeze({
         ...this.annotations,
@@ -114,10 +131,22 @@ export class DossierRecord {
    * @throws TypeError when the decoded value breaks the schema
    */
   __validate(): void {
+    {
+      if (this.window == null) {
+        throw new TypeError("window is required");
+      }
+    }
     /* 2.5 — `type: number` (no numeric format, or `format: decimal`) is
      * decoded into a decimal.js Decimal from the number's exact text. */
     if (this.value != null && !Decimal.isDecimal(this.value)) {
       throw new TypeError(`value must be a Decimal, got ${typeof this.value}`);
+    }
+    /* 2.5 — `type: number` (no numeric format, or `format: decimal`) is
+     * decoded into a decimal.js Decimal from the number's exact text. */
+    if (this.window != null && !Decimal.isDecimal(this.window)) {
+      throw new TypeError(
+        `window must be a Decimal, got ${typeof this.window}`,
+      );
     }
     if (
       this.steps != null &&
@@ -170,6 +199,15 @@ export class DossierRecord {
       !DossierRecord.__deepEquals(
         this.value,
         (other as DossierRecord).value,
+        true,
+      )
+    ) {
+      return false;
+    }
+    if (
+      !DossierRecord.__deepEquals(
+        this.window,
+        (other as DossierRecord).window,
         true,
       )
     ) {

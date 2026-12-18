@@ -164,7 +164,7 @@ class ElixirModelDescriptorTest {
 
     @Test
     void anEnumModuleReservesAllValuesAndSpellsItsMembersAsLowerCaseAtoms() {
-        assertEquals(Set.of("all_values", "ALL_VALUES"), ELIXIR.reservedEnumMembers());
+        assertEquals(Set.of("all_values", "ALL_VALUES", "binding", "node", "self", "make_ref"), ELIXIR.reservedEnumMembers());
         assertEquals(EnumMemberSpelling.LOWER_CASE, ELIXIR.enumMemberSpelling());
     }
 

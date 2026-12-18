@@ -8,9 +8,11 @@ import io.github.mridang.codegen.generators.model.SharedModelGenerator;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.media.ArraySchema;
+import io.swagger.v3.oas.models.media.ComposedSchema;
 import io.swagger.v3.oas.models.media.IntegerSchema;
 import io.swagger.v3.oas.models.media.NumberSchema;
 import io.swagger.v3.oas.models.media.ObjectSchema;
+import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.media.StringSchema;
 import java.math.BigDecimal;
 import java.util.List;
@@ -92,6 +94,115 @@ class ConstraintChecksTest {
         new OpenAPI().components(new Components().addSchemas("LiveServerEvent", base)));
 
     assertEquals(null, model.vendorExtensions.get("constraintProps"));
+  }
+
+  @Test
+  @DisplayName("a schema that wraps one anyOf in an allOf is a union, so it gets no validator of its own")
+  void wrappedUnionIsNotAPlainStruct() {
+    final StringSchema code = new StringSchema();
+    code.setMaxLength(3);
+    final ObjectSchema member = new ObjectSchema();
+    member.addProperty("code", code);
+    final ComposedSchema either = new ComposedSchema();
+    either.addProperty("code", code);
+    either.addAnyOfItem(new Schema<>().$ref("#/components/schemas/Member"));
+    either.addAnyOfItem(new Schema<>().$ref("#/components/schemas/Other"));
+    final ComposedSchema wrapper = new ComposedSchema();
+    wrapper.addAllOfItem(new Schema<>().$ref("#/components/schemas/Either"));
+    final Map<String, Schema<?>> schemas =
+        Map.of("Member", member, "Other", new ObjectSchema(), "Either", either, "Wrapper", wrapper);
+    final CodegenProperty prop = new CodegenProperty();
+    prop.baseName = "code";
+    prop.isString = true;
+    prop.maxLength = 3;
+    final CodegenModel model = new CodegenModel();
+    model.classname = "Wrapper";
+    model.schemaName = "Wrapper";
+    model.allVars = List.of(prop);
+    model.vars = List.of(prop);
+    model.vendorExtensions.put(
+        "decided",
+        SharedModelGenerator.generate(schemas, DartModelDescriptor.DESCRIPTOR).models().entrySet().stream()
+            .filter(e -> e.getKey().toString().contains("Wrapper"))
+            .findFirst()
+            .orElseThrow()
+            .getValue());
+    final ModelMap modelMap = new ModelMap();
+    modelMap.setModel(model);
+    final ModelsMap modelsMap = new ModelsMap();
+    modelsMap.setModels(List.of(modelMap));
+
+    final Components components = new Components();
+    schemas.forEach(components::addSchemas);
+    ConstraintChecks.mark(Map.of("Wrapper", modelsMap), new OpenAPI().components(components));
+
+    assertEquals(null, model.vendorExtensions.get("constraintProps"));
+  }
+
+  @Test
+  @DisplayName("a property whose generated type is a union is not read as a list of models")
+  void aUnionTypedPropertyHasNoItemCheck() {
+    final StringSchema code = new StringSchema();
+    code.setMaxLength(3);
+    final ObjectSchema item = new ObjectSchema();
+    item.addProperty("code", code);
+    final ArraySchema list = new ArraySchema();
+    list.setItems(new Schema<>().$ref("#/components/schemas/Item"));
+    final ComposedSchema union = new ComposedSchema();
+    union.addAnyOfItem(new StringSchema());
+    union.addAnyOfItem(list);
+    final ObjectSchema holder = new ObjectSchema();
+    holder.addProperty("result", new Schema<>().$ref("#/components/schemas/Union"));
+    final Map<String, Schema<?>> schemas = Map.of("Item", item, "Union", union, "Holder", holder);
+
+    final CodegenProperty codeProp = new CodegenProperty();
+    codeProp.baseName = "code";
+    codeProp.isString = true;
+    codeProp.maxLength = 3;
+    final CodegenModel itemModel = new CodegenModel();
+    itemModel.classname = "Item";
+    itemModel.schemaName = "Item";
+    itemModel.allVars = List.of(codeProp);
+    itemModel.vars = List.of(codeProp);
+
+    final CodegenProperty items = new CodegenProperty();
+    items.isModel = true;
+    items.complexType = "Item";
+    final CodegenProperty result = new CodegenProperty();
+    result.baseName = "result";
+    result.isArray = true;
+    result.items = items;
+    result.vendorExtensions.put(
+        "decided",
+        SharedModelGenerator.generate(schemas, DartModelDescriptor.DESCRIPTOR).models().entrySet().stream()
+            .filter(e -> e.getKey().toString().equals("Holder"))
+            .findFirst()
+            .orElseThrow()
+            .getValue()
+            .fields()
+            .get(0));
+    final CodegenModel holderModel = new CodegenModel();
+    holderModel.classname = "Holder";
+    holderModel.schemaName = "Holder";
+    holderModel.allVars = List.of(result);
+    holderModel.vars = List.of(result);
+
+    final ModelMap itemMap = new ModelMap();
+    itemMap.setModel(itemModel);
+    final ModelMap holderMap = new ModelMap();
+    holderMap.setModel(holderModel);
+    final ModelsMap itemsMap = new ModelsMap();
+    itemsMap.setModels(List.of(itemMap));
+    final ModelsMap holderModels = new ModelsMap();
+    holderModels.setModels(List.of(holderMap));
+    final Components components = new Components();
+    schemas.forEach(components::addSchemas);
+
+    ConstraintChecks.mark(
+        Map.of("Item", itemsMap, "Holder", holderModels), new OpenAPI().components(components));
+
+    assertEquals(null, holderModel.vendorExtensions.get("constraintProps"));
+    assertEquals(true, itemModel.vendorExtensions.get("hasConstraintValidation"));
   }
 
   @Test
@@ -302,5 +413,31 @@ class ConstraintChecksTest {
     final Map<String, Object> view = Objects.requireNonNull(props.get(0));
     final Map<String, Object> ext = (Map<String, Object>) Objects.requireNonNull(view.get("vendorExtensions"));
     assertEquals("\\$parent", ext.get("wireLiteral"));
+  }
+
+  private static Map<String, Object> row(int checks) {
+    final List<Map<String, Object>> list = new java.util.ArrayList<>();
+    for (int i = 0; i < checks; i++) {
+      list.add(Map.of("check", "x"));
+    }
+    return Map.of("properties", List.of(Map.of("checks", list)));
+  }
+
+  @Test
+  @DisplayName("the validator rows are split so no part holds more models or weight than one JVM class and method")
+  void thePartsOfAValidatorAreBounded() {
+    final List<Map<String, Object>> many = new java.util.ArrayList<>();
+    for (int i = 0; i < ConstraintChecks.PART_MAX_MODELS * 2 + 1; i++) {
+      many.add(row(1));
+    }
+    final List<List<Map<String, Object>>> byCount = ConstraintChecks.parts(many);
+    assertEquals(3, byCount.size());
+    assertEquals(ConstraintChecks.PART_MAX_MODELS, byCount.get(0).size());
+    assertEquals(1, byCount.get(2).size());
+
+    final List<Map<String, Object>> heavy = List.of(row(600), row(600), row(600));
+    assertEquals(3, ConstraintChecks.parts(heavy).size());
+    assertEquals(1, ConstraintChecks.parts(List.of(row(1), row(1))).size());
+    assertTrue(ConstraintChecks.parts(List.of()).isEmpty());
   }
 }

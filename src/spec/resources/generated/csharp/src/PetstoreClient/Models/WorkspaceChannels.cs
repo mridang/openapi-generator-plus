@@ -166,7 +166,10 @@ public record WorkspaceChannels
                 );
                 if (part.RootElement.ValueKind != JsonValueKind.Object)
                 {
-                    continue;
+                    /* A value that is not an object cannot be merged with another variant: it is
+                     * the whole value, so the first retained variant is written. */
+                    JsonSerializer.Serialize(writer, value.MatchedInstances[0], options);
+                    return;
                 }
                 foreach (JsonProperty property in part.RootElement.EnumerateObject())
                 {

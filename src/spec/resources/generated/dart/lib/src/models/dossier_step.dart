@@ -11,7 +11,11 @@ import 'package:collection/collection.dart';
 
 import '../object_serializer.dart';
 
+import 'dossier_mode.dart';
 import 'dossier_step_gate.dart';
+import 'dossier_step_kind.dart';
+import 'dossier_tag.dart';
+import 'dossier_verdict.dart';
 
 /// DossierStep is a model class generated from the OpenAPI schema.
 /// Typed enum for DossierStep.effect.
@@ -49,7 +53,29 @@ class DossierStep {
   /// What the step does
   final DossierStepEffectEnum? effect;
 
-  const DossierStep({this.outputs, this.gate, this.effect});
+  final DossierStepKind? kind;
+
+  final DossierVerdict? verdict;
+
+  final DossierStepKind? phase;
+
+  final List<String>? labels;
+
+  final DossierMode? mode;
+
+  final DossierTag? tag;
+
+  const DossierStep({
+    this.outputs,
+    this.gate,
+    this.effect,
+    this.kind,
+    this.verdict,
+    this.phase,
+    this.labels,
+    this.mode = DossierMode.default_,
+    this.tag,
+  });
 
   /// Creates a [DossierStep] from a JSON map.
   factory DossierStep.fromJson(Map<String, dynamic> json) {
@@ -66,6 +92,31 @@ class DossierStep {
             : null,
         effect: json['effect'] != null
             ? DossierStepEffectEnum.fromJson(json['effect'] as String)
+            : null,
+        kind: json['kind'] != null
+            ? DossierStepKind.fromJson(json['kind'] as String)
+            : null,
+        verdict: json['verdict'] != null
+            ? DossierVerdict.fromJson(json['verdict'])
+            : null,
+        phase: json['phase'] != null
+            ? DossierStepKind.fromJson(json['phase'] as String)
+            : null,
+        labels: json['labels'] != null
+            ? deserializeArray(
+                json['labels'] as List,
+                (Object? e) => e as String,
+              )
+            : null,
+        /* A schema `default` fills in only when the key is OMITTED; an explicit
+         `null` is a provided value and is kept. */
+        mode: json.containsKey('mode')
+            ? (json['mode'] != null
+                  ? DossierMode.fromJson(json['mode'] as String)
+                  : null)
+            : DossierMode.default_,
+        tag: json['tag'] != null
+            ? DossierTag.fromJson(json['tag'] as Map<String, dynamic>)
             : null,
       );
     } on TypeError catch (e) {
@@ -85,6 +136,24 @@ class DossierStep {
     if (effect != null) {
       json['effect'] = effect!.toJson();
     }
+    if (kind != null) {
+      json['kind'] = kind!.toJson();
+    }
+    if (verdict != null) {
+      json['verdict'] = verdict!.toJson();
+    }
+    if (phase != null) {
+      json['phase'] = phase!.toJson();
+    }
+    if (labels != null) {
+      json['labels'] = wireListOrNull(labels, labels);
+    }
+    if (mode != null) {
+      json['mode'] = mode!.toJson();
+    }
+    if (tag != null) {
+      json['tag'] = tag!.toJson();
+    }
     return json;
   }
 
@@ -97,11 +166,23 @@ class DossierStep {
     Object? outputs = copyUnset,
     Object? gate = copyUnset,
     Object? effect = copyUnset,
+    Object? kind = copyUnset,
+    Object? verdict = copyUnset,
+    Object? phase = copyUnset,
+    Object? labels = copyUnset,
+    Object? mode = copyUnset,
+    Object? tag = copyUnset,
   }) {
     return DossierStep(
       outputs: copyField<List<String>>(outputs, this.outputs),
       gate: copyField<DossierStepGate>(gate, this.gate),
       effect: copyField<DossierStepEffectEnum>(effect, this.effect),
+      kind: copyField<DossierStepKind>(kind, this.kind),
+      verdict: copyField<DossierVerdict>(verdict, this.verdict),
+      phase: copyField<DossierStepKind>(phase, this.phase),
+      labels: copyField<List<String>>(labels, this.labels),
+      mode: copyField<DossierMode>(mode, this.mode),
+      tag: copyField<DossierTag>(tag, this.tag),
     );
   }
 
@@ -115,7 +196,13 @@ class DossierStep {
     return other is DossierStep &&
         const DeepCollectionEquality().equals(outputs, other.outputs) &&
         gate == other.gate &&
-        effect == other.effect;
+        effect == other.effect &&
+        kind == other.kind &&
+        verdict == other.verdict &&
+        phase == other.phase &&
+        const DeepCollectionEquality().equals(labels, other.labels) &&
+        mode == other.mode &&
+        tag == other.tag;
   }
 
   /// hashCode emits Object.hashAll which accepts an arbitrary-length
@@ -128,6 +215,12 @@ class DossierStep {
     const DeepCollectionEquality().hash(outputs),
     gate,
     effect,
+    kind,
+    verdict,
+    phase,
+    const DeepCollectionEquality().hash(labels),
+    mode,
+    tag,
   ]);
 
   /// Dumps every field; lists, maps
@@ -136,5 +229,5 @@ class DossierStep {
   /// unchanged.
   @override
   String toString() =>
-      'DossierStep(outputs: $outputs, gate: $gate, effect: $effect)';
+      'DossierStep(outputs: $outputs, gate: $gate, effect: $effect, kind: $kind, verdict: $verdict, phase: $phase, labels: $labels, mode: $mode, tag: $tag)';
 }

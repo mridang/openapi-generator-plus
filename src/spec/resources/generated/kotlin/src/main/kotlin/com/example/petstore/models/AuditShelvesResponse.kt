@@ -124,7 +124,7 @@ class AuditShelvesResponse(
                 jsonEncoder.encodeJsonElement(
                     com.example.petstore.ObjectSerializer.encodeVariant(
                         jsonEncoder.json,
-                        kotlinx.serialization.serializer<List<ShelfSlot>>(),
+                        jsonEncoder.json.serializersModule.serializer<List<ShelfSlot>>(),
                         instance as List<ShelfSlot>,
                     ),
                 )
@@ -175,7 +175,7 @@ class AuditShelvesResponse(
             try {
                 return AuditShelvesResponse(
                     strictJson.decodeFromJsonElement(
-                        kotlinx.serialization.serializer<List<ShelfSlot>>(),
+                        strictJson.serializersModule.serializer<List<ShelfSlot>>(),
                         element,
                     ),
                 )

@@ -34,6 +34,7 @@ import com.example.petstore.api.options.GetDefaultsOptions
 import com.example.petstore.api.options.GetDepartmentOptions
 import com.example.petstore.api.options.GetGroupedCategoriesOptions
 import com.example.petstore.api.options.GetInventoryOptions
+import com.example.petstore.api.options.GetLedgerEntryOptions
 import com.example.petstore.api.options.GetMatrixOptions
 import com.example.petstore.api.options.GetMemoOptions
 import com.example.petstore.api.options.GetNativeAmountOptions
@@ -943,6 +944,90 @@ class StoreApi :
             callRawQuery = callRawQuery,
             operationId = "getInventory",
             urlTemplate = "/store/inventory",
+        )
+    }
+
+    /**
+     * Read a ledger entry, whose path parameter is named like a local of the generated method
+     * The query parameter has the wire name of a path parameter, and the path parameter is named path.
+     * @param accountId  (required)
+     * @param pathParam  (required)
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @return ApiResponse
+     * @throws ApiException if fails to make API call
+     */
+    override suspend fun getLedgerEntry(
+        accountId: String,
+        pathParam: String,
+        options: GetLedgerEntryOptions?,
+    ): ApiResponse =
+        getLedgerEntryWithHttpInfo(
+            accountId,
+            pathParam,
+            options,
+        ).let { result ->
+            result.data ?: throw ApiException(
+                result.statusCode,
+                "Expected a response body for getLedgerEntry but received none",
+                result.headers,
+                result.rawBody,
+            )
+        }
+
+    /** Same as [getLedgerEntry] but returns the full [ApiResult] (status code, headers and body). */
+    override suspend fun getLedgerEntryWithHttpInfo(
+        accountId: String,
+        pathParam: String,
+        options: GetLedgerEntryOptions?,
+    ): ApiResult<ApiResponse> {
+        val callTimeout: Long? = options?.timeout
+        val callHeaders: Map<String, String>? = options?.headers
+        val callMaxRetries: Int? = options?.maxRetries
+        val callRawQuery: String? = options?.rawQuery
+        requireNotNull(accountId) {
+            "Missing the required parameter 'accountId' when calling StoreApi.getLedgerEntry"
+        }
+        require(accountId.isNotEmpty()) {
+            "Missing the required parameter 'accountId' when calling StoreApi.getLedgerEntry"
+        }
+        requireNotNull(pathParam) {
+            "Missing the required parameter 'pathParam' when calling StoreApi.getLedgerEntry"
+        }
+        require(pathParam.isNotEmpty()) {
+            "Missing the required parameter 'pathParam' when calling StoreApi.getLedgerEntry"
+        }
+        var path =
+            "/store/ledgers/{accountId}/{path}"
+                .replace(
+                    "{" + "accountId" + "}",
+                    ValueSerializer.serializeStyled("accountId", accountId, "path", "String", null, "simple", false) as String,
+                ).replace(
+                    "{" + "path" + "}",
+                    ValueSerializer.serializeStyled("path", pathParam, "path", "String", null, "simple", false) as String,
+                )
+        val queryParams = mutableMapOf<String, Any?>()
+        if (options?.accountId2 != null) {
+            ValueSerializer.putQuery(queryParams, "accountId", ValueSerializer.serializeStyled("accountId", options!!.accountId2, "query", "String", null, "form", true), false)
+        }
+        val headerParams = mutableMapOf<String, String>()
+        return invokeApiForResult<
+            ApiResponse,
+        >(
+            "GET",
+            path,
+            queryParams,
+            headerParams,
+            null,
+            arrayOf("application/json"),
+            "application/json",
+            schemeAuthenticator("petStoreBasic", "petStoreBearer"),
+            "StoreApi.getLedgerEntry",
+            callTimeout = callTimeout,
+            callHeaders = callHeaders,
+            callMaxRetries = callMaxRetries,
+            callRawQuery = callRawQuery,
+            operationId = "getLedgerEntry",
+            urlTemplate = "/store/ledgers/{accountId}/{path}",
         )
     }
 

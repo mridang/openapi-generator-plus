@@ -130,7 +130,7 @@ class SetPetAvatarThumbnailRequest(
                 jsonEncoder.encodeJsonElement(
                     com.example.petstore.ObjectSerializer.encodeVariant(
                         jsonEncoder.json,
-                        kotlinx.serialization.serializer<ByteArray>(),
+                        jsonEncoder.json.serializersModule.serializer<ByteArray>(),
                         instance as ByteArray,
                     ),
                 )
@@ -142,7 +142,7 @@ class SetPetAvatarThumbnailRequest(
                 jsonEncoder.encodeJsonElement(
                     com.example.petstore.ObjectSerializer.encodeVariant(
                         jsonEncoder.json,
-                        kotlinx.serialization.serializer<List<ByteArray>>(),
+                        jsonEncoder.json.serializersModule.serializer<List<ByteArray>>(),
                         instance as List<ByteArray>,
                     ),
                 )
@@ -181,7 +181,7 @@ class SetPetAvatarThumbnailRequest(
             try {
                 return SetPetAvatarThumbnailRequest(
                     strictJson.decodeFromJsonElement(
-                        kotlinx.serialization.serializer<List<ByteArray>>(),
+                        strictJson.serializersModule.serializer<List<ByteArray>>(),
                         element,
                     ),
                 )

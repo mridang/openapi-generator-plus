@@ -62,6 +62,7 @@ from .options.get_defaults_options import GetDefaultsOptions
 from .options.get_department_options import GetDepartmentOptions
 from .options.get_grouped_categories_options import GetGroupedCategoriesOptions
 from .options.get_inventory_options import GetInventoryOptions
+from .options.get_ledger_entry_options import GetLedgerEntryOptions
 from .options.get_matrix_options import GetMatrixOptions
 from .options.get_memo_options import GetMemoOptions
 from .options.get_native_amount_options import GetNativeAmountOptions
@@ -330,6 +331,24 @@ class StoreApiProtocol(Protocol):
         options: Optional[GetInventoryOptions] = None,
     ) -> "ApiResult[Dict[str, StrictInt]]":
         """The ``get_inventory`` operation with its status code, headers and body."""
+        ...
+
+    async def get_ledger_entry(
+        self,
+        account_id: StrictStr,
+        path: StrictStr,
+        options: Optional[GetLedgerEntryOptions] = None,
+    ) -> ApiResponse:
+        """The ``get_ledger_entry`` operation."""
+        ...
+
+    async def get_ledger_entry_with_http_info(
+        self,
+        account_id: StrictStr,
+        path: StrictStr,
+        options: Optional[GetLedgerEntryOptions] = None,
+    ) -> "ApiResult[ApiResponse]":
+        """The ``get_ledger_entry`` operation with its status code, headers and body."""
         ...
 
     async def get_matrix(
@@ -1658,6 +1677,117 @@ class StoreApi(BaseApi):
             operation_name="get_inventory",
             operation_id="getInventory",
             url_template="/store/inventory",
+            request_options=options,
+        )
+
+    async def get_ledger_entry(
+        self,
+        account_id: StrictStr,
+        path: StrictStr,
+        options: Optional[GetLedgerEntryOptions] = None,
+    ) -> ApiResponse:
+        """Read a ledger entry, whose path parameter is named like a local of the generated method
+        The query parameter has the wire name of a path parameter, and the path parameter is named path.
+        :param account_id:  (required)
+        :param path:  (required)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :return: ApiResponse
+        :raises ApiException: if fails to make API call
+        """
+        result = await self.get_ledger_entry_with_http_info(
+            account_id,
+            path,
+            options=options,
+        )
+
+        if result.data is None:
+            # This operation declares a non-void return type, so an empty /
+            # undecodable response body is a contract violation. Raise the
+            # SDK's typed ApiException (rather than an assert that vanishes
+            # under -O, or a silent None) so callers get one catchable error.
+            raise ApiException(
+                status_code=result.status_code,
+                message="Expected a response body for get_ledger_entry but received none",
+                response_body=result.raw_body,
+                response_headers=result.headers,
+            )
+        return result.data
+
+    async def get_ledger_entry_with_http_info(
+        self,
+        account_id: StrictStr,
+        path: StrictStr,
+        options: Optional[GetLedgerEntryOptions] = None,
+    ) -> "ApiResult[ApiResponse]":
+        """Read a ledger entry, whose path parameter is named like a local of the generated method (with HTTP info)
+        The query parameter has the wire name of a path parameter, and the path parameter is named path.
+        :param account_id:  (required)
+        :param path:  (required)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :return: ApiResult containing the response data, status code, raw body, and headers
+        :raises ApiException: if fails to make API call
+        """
+        if account_id is None or account_id == "":
+            raise ValueError(
+                "Missing the required parameter 'account_id' when calling StoreApi.get_ledger_entry"
+            )
+
+        if path is None or path == "":
+            raise ValueError(
+                "Missing the required parameter 'path' when calling StoreApi.get_ledger_entry"
+            )
+
+        path = "/store/ledgers/{accountId}/{path}"
+        path = path.replace(
+            "{" + "accountId" + "}",
+            str(
+                ValueSerializer.serialize_styled(
+                    "accountId", account_id, "path", "StrictStr", None, "simple", False
+                )
+            ),
+        )
+        path = path.replace(
+            "{" + "path" + "}",
+            str(
+                ValueSerializer.serialize_styled(
+                    "path", path, "path", "StrictStr", None, "simple", False
+                )
+            ),
+        )
+        query_params: Dict[str, Any] = {}
+        if options is not None and options.account_id2 is not None:
+            query_params.update(
+                ValueSerializer.query_entries(
+                    "accountId",
+                    ValueSerializer.maybe_allow_reserved(
+                        ValueSerializer.serialize_styled(
+                            "accountId",
+                            options.account_id2,
+                            "query",
+                            "StrictStr",
+                            None,
+                            "form",
+                            True,
+                        ),
+                        False,
+                    ),
+                )
+            )
+        header_params: Dict[str, str] = {}
+        body = None
+        return await self._invoke_api_for_result(
+            "GET",
+            path,
+            query_params,
+            header_params,
+            body,
+            ["application/json"],
+            "application/json",
+            "ApiResponse",
+            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            operation_name="get_ledger_entry",
+            operation_id="getLedgerEntry",
+            url_template="/store/ledgers/{accountId}/{path}",
             request_options=options,
         )
 

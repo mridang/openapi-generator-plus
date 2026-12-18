@@ -900,6 +900,8 @@ class ClientTest {
         assertTrue("getGroupedCategoriesWithHttpInfo" in storeListed)
         assertTrue("getInventory" in storeListed)
         assertTrue("getInventoryWithHttpInfo" in storeListed)
+        assertTrue("getLedgerEntry" in storeListed)
+        assertTrue("getLedgerEntryWithHttpInfo" in storeListed)
         assertTrue("getMatrix" in storeListed)
         assertTrue("getMatrixWithHttpInfo" in storeListed)
         assertTrue("getMemo" in storeListed)

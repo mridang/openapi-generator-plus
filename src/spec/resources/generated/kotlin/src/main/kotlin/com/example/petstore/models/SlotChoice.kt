@@ -137,7 +137,7 @@ class SlotChoice(
                 jsonEncoder.encodeJsonElement(
                     com.example.petstore.ObjectSerializer.encodeVariant(
                         jsonEncoder.json,
-                        kotlinx.serialization.serializer<TextChoice>(),
+                        jsonEncoder.json.serializersModule.serializer<TextChoice>(),
                         instance as TextChoice,
                     ),
                 )
@@ -149,7 +149,7 @@ class SlotChoice(
                 jsonEncoder.encodeJsonElement(
                     com.example.petstore.ObjectSerializer.encodeVariant(
                         jsonEncoder.json,
-                        kotlinx.serialization.serializer<NumberChoice>(),
+                        jsonEncoder.json.serializersModule.serializer<NumberChoice>(),
                         instance as NumberChoice,
                     ),
                 )
@@ -188,7 +188,7 @@ class SlotChoice(
             try {
                 return SlotChoice(
                     strictJson.decodeFromJsonElement(
-                        kotlinx.serialization.serializer<TextChoice>(),
+                        strictJson.serializersModule.serializer<TextChoice>(),
                         element,
                     ),
                 )
@@ -198,7 +198,7 @@ class SlotChoice(
             try {
                 return SlotChoice(
                     strictJson.decodeFromJsonElement(
-                        kotlinx.serialization.serializer<NumberChoice>(),
+                        strictJson.serializersModule.serializer<NumberChoice>(),
                         element,
                     ),
                 )

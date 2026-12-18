@@ -131,7 +131,7 @@ class CountShelvesResponse(
                 jsonEncoder.encodeJsonElement(
                     com.example.petstore.ObjectSerializer.encodeVariant(
                         jsonEncoder.json,
-                        kotlinx.serialization.serializer<ShelfCounts>(),
+                        jsonEncoder.json.serializersModule.serializer<ShelfCounts>(),
                         instance as ShelfCounts,
                     ),
                 )
@@ -143,7 +143,7 @@ class CountShelvesResponse(
                 jsonEncoder.encodeJsonElement(
                     com.example.petstore.ObjectSerializer.encodeVariant(
                         jsonEncoder.json,
-                        kotlinx.serialization.serializer<Map<String, ShelfSlot>>(),
+                        jsonEncoder.json.serializersModule.serializer<Map<String, ShelfSlot>>(),
                         instance as Map<String, ShelfSlot>,
                     ),
                 )
@@ -182,7 +182,7 @@ class CountShelvesResponse(
             try {
                 return CountShelvesResponse(
                     strictJson.decodeFromJsonElement(
-                        kotlinx.serialization.serializer<ShelfCounts>(),
+                        strictJson.serializersModule.serializer<ShelfCounts>(),
                         element,
                     ),
                 )
@@ -192,7 +192,7 @@ class CountShelvesResponse(
             try {
                 return CountShelvesResponse(
                     strictJson.decodeFromJsonElement(
-                        kotlinx.serialization.serializer<Map<String, ShelfSlot>>(),
+                        strictJson.serializersModule.serializer<Map<String, ShelfSlot>>(),
                         element,
                     ),
                 )

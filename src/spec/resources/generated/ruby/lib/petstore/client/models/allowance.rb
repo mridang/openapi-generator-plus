@@ -129,6 +129,7 @@ module Petstore::Client
         weight: 'weight',
         confirmed: 'confirmed',
         step: 'step',
+        fee: 'fee',
         codes: 'codes',
         limits: 'limits',
         tier: 'tier',
@@ -155,6 +156,7 @@ module Petstore::Client
         weight: 'Allowance::WeightEnum',
         confirmed: 'Allowance::ConfirmedEnum',
         step: 'Integer',
+        fee: 'BigDecimal',
         codes: 'Array<String>',
         limits: 'Hash<String, Integer>',
         tier: 'AllowanceTier',
@@ -246,6 +248,7 @@ module Petstore::Client
       attribute :weight, Types::Any.optional.meta(omittable: true).default(WeightEnum::NUMBER_1_DOT_0)
       attribute :confirmed, Types::Any.optional.meta(omittable: true).default(ConfirmedEnum::TRUE_)
       attribute :step, Types::Any.optional.meta(omittable: true)
+      attribute :fee, Types::Any.optional.meta(omittable: true)
       attribute :codes, Types::Any.optional.meta(omittable: true)
       attribute :limits, Types::Any.optional.meta(omittable: true)
       attribute :tier, Types::Any.optional.meta(omittable: true)

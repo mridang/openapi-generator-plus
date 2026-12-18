@@ -24,6 +24,12 @@ class DossierRecord implements \Ds\Hashable, \Stringable
     public readonly ?float $value;
 
     /**
+     * Seconds a record stays open
+     */
+    #[SerializedName('window')]
+    public readonly float $window;
+
+    /**
      * Free-form annotations of the dossier
      * @var \Ds\Map<string, string>|null
      */
@@ -39,11 +45,13 @@ class DossierRecord implements \Ds\Hashable, \Stringable
      * @param \Ds\Vector<\PetstoreClient\Models\DossierStep>|null $steps
      */
     public function __construct(
+        float $window = 125,
         ?float $value = null,
         ?\Ds\Map $annotations = null,
         ?\Ds\Vector $steps = null,
     ) {
         $this->value = $value;
+        $this->window = $window;
         $this->annotations = $annotations;
         $this->steps = $steps;
     }
@@ -54,7 +62,21 @@ class DossierRecord implements \Ds\Hashable, \Stringable
     public function withValue(?float $value): self
     {
         return new self(
+            window: $this->window,
             value: $value,
+            annotations: $this->annotations,
+            steps: $this->steps,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with window replaced. This model is not changed.
+     */
+    public function withWindow(float $window): self
+    {
+        return new self(
+            window: $window,
+            value: $this->value,
             annotations: $this->annotations,
             steps: $this->steps,
         );
@@ -68,6 +90,7 @@ class DossierRecord implements \Ds\Hashable, \Stringable
     public function withAnnotations(?\Ds\Map $annotations): self
     {
         return new self(
+            window: $this->window,
             value: $this->value,
             annotations: $annotations,
             steps: $this->steps,
@@ -82,6 +105,7 @@ class DossierRecord implements \Ds\Hashable, \Stringable
     public function withSteps(?\Ds\Vector $steps): self
     {
         return new self(
+            window: $this->window,
             value: $this->value,
             annotations: $this->annotations,
             steps: $steps,

@@ -173,7 +173,7 @@ class PetTreatment(
                         element =
                             com.example.petstore.ObjectSerializer.encodeVariant(
                                 typedJson,
-                                kotlinx.serialization.serializer<Medication>(),
+                                typedJson.serializersModule.serializer<Medication>(),
                                 instance as Medication,
                             )
                     } catch (_: Exception) {
@@ -185,7 +185,7 @@ class PetTreatment(
                         element =
                             com.example.petstore.ObjectSerializer.encodeVariant(
                                 typedJson,
-                                kotlinx.serialization.serializer<Surgery>(),
+                                typedJson.serializersModule.serializer<Surgery>(),
                                 instance as Surgery,
                             )
                     } catch (_: Exception) {
@@ -239,7 +239,7 @@ class PetTreatment(
             try {
                 retained.add(
                     lenientJson.decodeFromJsonElement(
-                        kotlinx.serialization.serializer<Medication>(),
+                        lenientJson.serializersModule.serializer<Medication>(),
                         element,
                     ),
                 )
@@ -249,7 +249,7 @@ class PetTreatment(
             try {
                 retained.add(
                     lenientJson.decodeFromJsonElement(
-                        kotlinx.serialization.serializer<Surgery>(),
+                        lenientJson.serializersModule.serializer<Surgery>(),
                         element,
                     ),
                 )

@@ -30,6 +30,7 @@ import com.example.petstore.api.options.GetDefaultsOptions;
 import com.example.petstore.api.options.GetDepartmentOptions;
 import com.example.petstore.api.options.GetGroupedCategoriesOptions;
 import com.example.petstore.api.options.GetInventoryOptions;
+import com.example.petstore.api.options.GetLedgerEntryOptions;
 import com.example.petstore.api.options.GetMatrixOptions;
 import com.example.petstore.api.options.GetMemoOptions;
 import com.example.petstore.api.options.GetNativeAmountOptions;
@@ -786,6 +787,64 @@ public interface StoreApiInterface {
    * @throws ApiException if fails to make API call
    */
   ApiResult<Map<String, Integer>> getInventoryWithHttpInfo(@Nullable GetInventoryOptions options);
+
+  /**
+   * Read a ledger entry, whose path parameter is named like a local of the generated method
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param accountId (required)
+   * @param pathParam (required)
+   * @return {@code ApiResponse}
+   * @throws ApiException if fails to make API call
+   */
+  default ApiResponse getLedgerEntry(String accountId, String pathParam) {
+    return getLedgerEntry(accountId, pathParam, null);
+  }
+
+  /**
+   * Read a ledger entry, whose path parameter is named like a local of the generated method
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param accountId (required)
+   * @param pathParam (required)
+   * @return the API result wrapping {@code ApiResponse}
+   * @throws ApiException if fails to make API call
+   */
+  default ApiResult<ApiResponse> getLedgerEntryWithHttpInfo(String accountId, String pathParam) {
+    return getLedgerEntryWithHttpInfo(accountId, pathParam, null);
+  }
+
+  /**
+   * Read a ledger entry, whose path parameter is named like a local of the generated method The
+   * query parameter has the wire name of a path parameter, and the path parameter is named path.
+   *
+   * @param accountId (required)
+   * @param pathParam (required)
+   * @param options options for query, header, form, and cookie parameters
+   * @return {@code ApiResponse}
+   * @throws ApiException if fails to make API call
+   */
+  ApiResponse getLedgerEntry(
+      String accountId, String pathParam, @Nullable GetLedgerEntryOptions options);
+
+  /**
+   * Read a ledger entry, whose path parameter is named like a local of the generated method The
+   * query parameter has the wire name of a path parameter, and the path parameter is named path.
+   *
+   * @param accountId (required)
+   * @param pathParam (required)
+   * @param options options for query, header, form, and cookie parameters
+   * @return the API result wrapping {@code ApiResponse}
+   * @throws ApiException if fails to make API call
+   */
+  ApiResult<ApiResponse> getLedgerEntryWithHttpInfo(
+      String accountId, String pathParam, @Nullable GetLedgerEntryOptions options);
 
   /**
    * Returns a matrix as an array of integer arrays.

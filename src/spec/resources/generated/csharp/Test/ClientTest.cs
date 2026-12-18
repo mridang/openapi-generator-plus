@@ -901,6 +901,8 @@ public sealed class ClientTest : IDisposable
         Assert.Contains("GetGroupedCategoriesWithHttpInfoAsync", StoreListed);
         Assert.Contains("GetInventoryAsync", StoreListed);
         Assert.Contains("GetInventoryWithHttpInfoAsync", StoreListed);
+        Assert.Contains("GetLedgerEntryAsync", StoreListed);
+        Assert.Contains("GetLedgerEntryWithHttpInfoAsync", StoreListed);
         Assert.Contains("GetMatrixAsync", StoreListed);
         Assert.Contains("GetMatrixWithHttpInfoAsync", StoreListed);
         Assert.Contains("GetMemoAsync", StoreListed);

@@ -138,7 +138,7 @@ class Reference(
                 jsonEncoder.encodeJsonElement(
                     com.example.petstore.ObjectSerializer.encodeVariant(
                         jsonEncoder.json,
-                        kotlinx.serialization.serializer<Long>(),
+                        jsonEncoder.json.serializersModule.serializer<Long>(),
                         instance as Long,
                     ),
                 )
@@ -150,7 +150,7 @@ class Reference(
                 jsonEncoder.encodeJsonElement(
                     com.example.petstore.ObjectSerializer.encodeVariant(
                         jsonEncoder.json,
-                        kotlinx.serialization.serializer<String>(),
+                        jsonEncoder.json.serializersModule.serializer<String>(),
                         instance as String,
                     ),
                 )
@@ -189,7 +189,7 @@ class Reference(
             try {
                 return Reference(
                     strictJson.decodeFromJsonElement(
-                        kotlinx.serialization.serializer<Long>(),
+                        strictJson.serializersModule.serializer<Long>(),
                         element,
                     ),
                 )
@@ -199,7 +199,7 @@ class Reference(
             try {
                 return Reference(
                     strictJson.decodeFromJsonElement(
-                        kotlinx.serialization.serializer<String>(),
+                        strictJson.serializersModule.serializer<String>(),
                         element,
                     ),
                 )

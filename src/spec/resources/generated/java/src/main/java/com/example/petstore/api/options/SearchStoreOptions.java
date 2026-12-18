@@ -88,9 +88,9 @@ public final class SearchStoreOptions {
   }
 
   /**
-   * Sets the {@code X-Filter} parameter.
+   * Sets the {@code xFilter} parameter.
    *
-   * @param xFilter the {@code X-Filter} parameter
+   * @param xFilter the {@code xFilter} parameter
    * @return this options instance for chaining
    */
   public SearchStoreOptions xFilter(Map<String, String> xFilter) {
@@ -99,9 +99,9 @@ public final class SearchStoreOptions {
   }
 
   /**
-   * Returns the {@code X-Filter} parameter.
+   * Returns the {@code xFilter} parameter.
    *
-   * @return the {@code X-Filter} parameter, or {@code null} if unset
+   * @return the {@code xFilter} parameter, or {@code null} if unset
    */
   @Nullable
   public Map<String, String> xFilter() {

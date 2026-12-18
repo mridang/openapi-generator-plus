@@ -14,6 +14,7 @@ require 'time'
 require 'tod'
 require 'dry-struct'
 require_relative '../types'
+require_relative 'dossier_mode'
 
 # :nodoc:
 module Petstore::Client
@@ -49,7 +50,13 @@ module Petstore::Client
       ATTRIBUTE_MAP = {
         outputs: 'outputs',
         gate: 'gate',
-        effect: 'effect'
+        effect: 'effect',
+        kind: 'kind',
+        verdict: 'verdict',
+        phase: 'phase',
+        labels: 'labels',
+        mode: 'mode',
+        tag: 'tag'
       }.freeze
 
       # Inverse mapping from JSON key to ruby attribute name.
@@ -61,7 +68,13 @@ module Petstore::Client
       OPENAPI_TYPES = {
         outputs: 'Array<String>',
         gate: 'DossierStepGate',
-        effect: 'DossierStep::EffectEnum'
+        effect: 'DossierStep::EffectEnum',
+        kind: 'DossierStepKind',
+        verdict: 'DossierVerdict',
+        phase: 'DossierStepKind',
+        labels: 'Array<String>',
+        mode: 'DossierMode',
+        tag: 'DossierTag'
       }.freeze
 
       # Per-attribute OpenAPI `format` for properties whose wire form
@@ -138,6 +151,12 @@ module Petstore::Client
       attribute :gate, Types::Any.optional.meta(omittable: true)
       # What the step does
       attribute :effect, Types::Any.optional.meta(omittable: true)
+      attribute :kind, Types::Any.optional.meta(omittable: true)
+      attribute :verdict, Types::Any.optional.meta(omittable: true)
+      attribute :phase, Types::Any.optional.meta(omittable: true)
+      attribute :labels, Types::Any.optional.meta(omittable: true)
+      attribute :mode, Types::Any.optional.meta(omittable: true).default(DossierMode::DEFAULT)
+      attribute :tag, Types::Any.optional.meta(omittable: true)
     end
   end
 end

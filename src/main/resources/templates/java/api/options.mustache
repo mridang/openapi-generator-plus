@@ -38,7 +38,7 @@ public final class {{className}} {
      * Creates an options instance with the required parameters.
      *
 {{#requiredParams}}
-     * @param {{paramName}} {{#descriptionDocs}}{{{.}}}{{/descriptionDocs}}{{#undescribedDocs}}the {@code {{baseName}}} parameter{{/undescribedDocs}}
+     * @param {{paramName}} {{#descriptionDocs}}{{{.}}}{{/descriptionDocs}}{{#undescribedDocs}}the {@code {{paramName}}} parameter{{/undescribedDocs}}
 {{/requiredParams}}
      */
     public {{className}}({{#requiredParams}}{{lead}}{{#nullableMarks}}@Nullable {{/nullableMarks}}{{{dataType}}} {{paramName}}{{/requiredParams}}) {
@@ -55,13 +55,13 @@ public final class {{className}} {
 {{#optionalFields}}
 
     /**
-     * Sets the {@code {{baseName}}} parameter.
+     * Sets the {@code {{paramName}}} parameter.
 {{#descriptionDocs}}
      *
      * <p>{{{.}}}
 {{/descriptionDocs}}
      *
-     * @param {{paramName}} {{#descriptionDocs}}{{{.}}}{{/descriptionDocs}}{{#undescribedDocs}}the {@code {{baseName}}} parameter{{/undescribedDocs}}
+     * @param {{paramName}} {{#descriptionDocs}}{{{.}}}{{/descriptionDocs}}{{#undescribedDocs}}the {@code {{paramName}}} parameter{{/undescribedDocs}}
 {{#pluralExamples}}
      *     Example — {{{decidedDoc.docSummary}}}: {{{decidedDoc.docValue}}}
 {{/pluralExamples}}
@@ -87,13 +87,13 @@ public final class {{className}} {
     }
 
     /**
-     * Returns the {@code {{baseName}}} parameter.
+     * Returns the {@code {{paramName}}} parameter.
 {{#descriptionDocs}}
      *
      * <p>{{{.}}}
 {{/descriptionDocs}}
      *
-     * @return the {@code {{baseName}}} parameter, or {@code null} if unset
+     * @return the {@code {{paramName}}} parameter, or {@code null} if unset
 {{#deprecatedMarks}}
      * @deprecated This parameter is deprecated.
 {{/deprecatedMarks}}
@@ -102,13 +102,13 @@ public final class {{className}} {
 {{/optionalFields}}
 {{#requiredFields}}
     /**
-     * Returns the {@code {{baseName}}} parameter.
+     * Returns the {@code {{paramName}}} parameter.
 {{#descriptionDocs}}
      *
      * <p>{{{.}}}
 {{/descriptionDocs}}
      *
-     * @return the {@code {{baseName}}} parameter{{#nullableMarks}}, or {@code null}{{/nullableMarks}}
+     * @return the {@code {{paramName}}} parameter{{#nullableMarks}}, or {@code null}{{/nullableMarks}}
 {{#deprecatedMarks}}
      * @deprecated This parameter is deprecated.
 {{/deprecatedMarks}}

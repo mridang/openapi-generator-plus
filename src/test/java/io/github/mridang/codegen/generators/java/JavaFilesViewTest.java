@@ -18,6 +18,21 @@ class JavaFilesViewTest {
             new JavaFilesView(data, Map.of("generateTests", true), new DocText(JavaModelDescriptor.DESCRIPTOR));
 
     @Test
+    void theConstrainedModelsComeInNumberedParts() {
+        assertEquals(List.of(), view.constrainedParts());
+        final org.openapitools.codegen.CodegenModel model = new org.openapitools.codegen.CodegenModel();
+        model.classname = "Pet";
+        data.put("models", List.of(Map.of("model", model)));
+        data.put("constraintModels", List.of(model));
+
+        final List<Map<String, Object>> parts = view.constrainedParts();
+
+        assertEquals(1, parts.size());
+        assertEquals(0, parts.get(0).get("part"));
+        assertEquals(1, ((List<?>) java.util.Objects.requireNonNull(parts.get(0).get("partModels"))).size());
+    }
+
+    @Test
     void aFlagIsReadFromTheDataOrTheProperties() {
         assertEquals(YES, view.tests());
         assertEquals(NO, view.examples());

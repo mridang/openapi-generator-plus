@@ -244,6 +244,8 @@ pub struct Allowance {
     pub confirmed: Option<AllowanceConfirmedEnum>,
     #[serde(rename = "step", skip_serializing_if = "Option::is_none")]
     pub step: Option<i32>,
+    #[serde(rename = "fee", skip_serializing_if = "Option::is_none")]
+    pub fee: Option<f64>,
     #[serde(rename = "codes", skip_serializing_if = "Option::is_none")]
     pub codes: Option<Vec<String>>,
     #[serde(
@@ -302,6 +304,7 @@ impl Allowance {
              * so the declared variant is used rather than `Default::default()`. */
             confirmed: Some(AllowanceConfirmedEnum::True),
             step: None,
+            fee: None,
             codes: None,
             limits: None,
             tier: None,
@@ -375,6 +378,14 @@ impl Allowance {
     /// clone to keep the original.
     pub fn with_step(mut self, step: i32) -> Self {
         self.step = Some(step);
+        self
+    }
+
+    /// Returns this value with `fee` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_fee(mut self, fee: f64) -> Self {
+        self.fee = Some(fee);
         self
     }
 
@@ -481,6 +492,7 @@ impl std::default::Default for Allowance {
              * SDKs) rather than emitting `None`. */
             confirmed: Some(AllowanceConfirmedEnum::True),
             step: None,
+            fee: None,
             codes: None,
             limits: None,
             tier: None,

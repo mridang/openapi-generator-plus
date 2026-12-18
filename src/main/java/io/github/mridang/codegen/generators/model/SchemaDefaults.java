@@ -61,6 +61,10 @@ public final class SchemaDefaults {
 
         /** The type naming the inline enum of a property's elements. */
         String inlineEnumType(CodegenProperty items, @Nullable String ownerWire);
+
+        /** The member the shared model declares for a value of the inline enum of a property, or null. */
+        @Nullable
+        String declaredInlineEnumMember(@Nullable String ownerWire, String wire);
     }
 
     private final Host host;
@@ -231,6 +235,14 @@ public final class SchemaDefaults {
                     return host.expandModelLayout(decimal);
                 }
             }
+            // A number with no format is declared as the language's number; where that is the double float,
+            // its default is a float literal and not the exact decimal it would be parsed as.
+            if (unaliased.getFormat() == null && descriptor.declaresScalar(TypeNode.ScalarKind.NUMBER)
+                    && descriptor.declaresScalar(TypeNode.ScalarKind.FLOAT64)
+                    && descriptor.scalarText(TypeNode.ScalarKind.NUMBER)
+                            .equals(descriptor.scalarText(TypeNode.ScalarKind.FLOAT64))) {
+                return literalOf(descriptor, Literal.Kind.FLOAT64, host.escapeText(String.valueOf(value)));
+            }
             return literalOf(descriptor, Literal.Kind.DECIMAL, host.escapeText(String.valueOf(value)));
         }
         if (ModelUtils.isIntegerSchema(unaliased)) {
@@ -367,6 +379,21 @@ public final class SchemaDefaults {
         return null;
     }
 
+    /**
+     * The type of a list element as the model declares it: a free-form object nested in a container is a
+     * map of the any type, not the type the language declares for a free-form field of its own, as
+     * {@code ModelRenderer} prints it. A default typed by the field's own text would not fit the field.
+     */
+    @SuppressWarnings("rawtypes")
+    private String elementTypeText(final Schema items) {
+        final String text = host.typeText(items);
+        final ModelDescriptor descriptor = host.descriptor();
+        if (text.equals(descriptor.declaredFreeFormObject()) && !descriptor.freeFormObjectInContainers()) {
+            return descriptor.mapPattern().replace("{0}", descriptor.scalarText(TypeNode.ScalarKind.ANY));
+        }
+        return text;
+    }
+
     /** Renders {@code value} as a literal of {@code schema}, or {@code null} if unsupported. */
     @Nullable
     @SuppressWarnings({"rawtypes", "unchecked"})
@@ -392,7 +419,7 @@ public final class SchemaDefaults {
             }
             final String itemType = itemsProp != null && itemsProp.isEnum
                     && itemsProp.allowableValues != null
-                    ? host.inlineEnumType(itemsProp, defaultOwnerWire) : host.typeText(items);
+                    ? host.inlineEnumType(itemsProp, defaultOwnerWire) : elementTypeText(items);
             return formatArrayDefault(resolved, itemType, elements);
         }
         if (ModelUtils.isMapSchema(resolved)) {
@@ -501,7 +528,10 @@ public final class SchemaDefaults {
         final String wire = (String) value;
         for (final Object entry : (List<Object>) prop.allowableValues.get("enumVars")) {
             if (entry instanceof Map && wire.equals(((Map<String, Object>) entry).get("wire"))) {
-                Object name = ((Map<String, Object>) entry).get("name");
+                Object name = host.declaredInlineEnumMember(defaultOwnerWire, wire);
+                if (name == null) {
+                    name = ((Map<String, Object>) entry).get("name");
+                }
                 if (name == null || String.valueOf(name).isEmpty()) {
                     /* Dart names its variants in lower case. */
                     name = ((Map<String, Object>) entry).get("nameLowercase");
@@ -731,8 +761,9 @@ public final class SchemaDefaults {
         }
         /* {2} is the raw type of the branch (Swift's fromString); {3} is the same name in field casing,
          * which Dart's named constructor takes (string, int). */
-        final String fieldCased = branchType.isEmpty()
+        final String lowered = branchType.isEmpty()
                 ? branchType : Character.toLowerCase(branchType.charAt(0)) + branchType.substring(1);
+        final String fieldCased = NamePipeline.escapeReserved(lowered, ModelDescriptor.CasingKind.FIELD, descriptor);
         final String variant = descriptor.variantBaseName(branchType);
         return ModelDescriptor.fill(pattern, unionType, literal, branchType, fieldCased, variant,
                 NamingConvention.SNAKE_CASE.apply(variant));

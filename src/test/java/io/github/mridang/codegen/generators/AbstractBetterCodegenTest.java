@@ -399,6 +399,45 @@ class AbstractBetterCodegenTest {
     }
 
     @Test
+    @DisplayName("a composed schema the normaliser left with a scalar type and no member declares no model")
+    void aComposedSchemaWithNoMembersAndAScalarTypeDeclaresNoModel() {
+        final io.swagger.v3.oas.models.media.ComposedSchema code =
+                new io.swagger.v3.oas.models.media.ComposedSchema();
+        code.setType("string");
+        final io.swagger.v3.oas.models.media.ObjectSchema holder =
+                new io.swagger.v3.oas.models.media.ObjectSchema();
+        holder.addProperty("code", new io.swagger.v3.oas.models.media.Schema<>().$ref("#/components/schemas/Code"));
+        final AbstractBetterCodegen codegen = codegen("java");
+        codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI().components(
+                new io.swagger.v3.oas.models.Components().addSchemas("Code", code).addSchemas("Holder", holder)));
+        final Map<String, ModelsMap> models = new java.util.HashMap<>();
+        models.put("Code", modelsMapOf(codegen.fromModel("Code", code)));
+        models.put("Holder", modelsMapOf(codegen.fromModel("Holder", holder)));
+
+        final Map<String, ModelsMap> processed = codegen.postProcessAllModels(models);
+
+        assertFalse(processed.containsKey("Code"));
+        assertTrue(processed.containsKey("Holder"));
+    }
+
+    @Test
+    @DisplayName("a string schema declares no class, so a model named like it keeps the plain class name")
+    void aSchemaThatDeclaresNoModelDoesNotNumberAModelNamedLikeIt() {
+        final io.swagger.v3.oas.models.media.ObjectSchema model =
+                new io.swagger.v3.oas.models.media.ObjectSchema();
+        model.addProperty("text", new io.swagger.v3.oas.models.media.StringSchema());
+        final AbstractBetterCodegen codegen = codegen("java");
+        codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI().components(
+                new io.swagger.v3.oas.models.Components()
+                        .addSchemas("Tag", new io.swagger.v3.oas.models.media.StringSchema())
+                        .addSchemas("tag", model)));
+
+        codegen.assignUniqueModelNames(List.of("Tag", "tag"));
+
+        assertEquals("Tag", codegen.toModelName("tag"));
+    }
+
+    @Test
     @DisplayName("a model import names the file of its own class when a schema key with the same name holds another class")
     void modelImportNamesTheFileOfItsClassWhenAKeyCollides() {
         final AbstractBetterCodegen codegen = codegen("python");
@@ -748,6 +787,143 @@ class AbstractBetterCodegenTest {
         final String root = "OpenAPI" + suffix;
         assertEquals(root + "Model", codegen.toModelName(root), language);
       }
+    }
+  }
+
+  @Test
+  @DisplayName("a discriminator defaultMapping reaches the generated union whatever ran before the spec was read")
+  void aDefaultMappingReachesTheGeneratedUnion(@TempDir final Path dir) throws IOException {
+    final Path spec = dir.resolve("openapi.yaml");
+    Files.writeString(spec, "openapi: 3.1.0\ninfo:\n  title: Probe\n  version: '1'\npaths: {}\n"
+        + "components:\n  schemas:\n"
+        + "    Letter:\n      type: object\n      properties:\n        kind: {type: string}\n"
+        + "    Packet:\n      type: object\n      properties:\n        kind: {type: string}\n"
+        + "    Parcel:\n      oneOf:\n        - $ref: '#/components/schemas/Letter'\n"
+        + "        - $ref: '#/components/schemas/Packet'\n      discriminator:\n"
+        + "        propertyName: kind\n        mapping:\n          letter: '#/components/schemas/Letter'\n"
+        + "          packet: '#/components/schemas/Packet'\n"
+        + "        defaultMapping: '#/components/schemas/Letter'\n",
+        StandardCharsets.UTF_8);
+    final Path out = dir.resolve("out");
+    ProbeGenerator.generate("go-plus", Map.of("skipFormatter", "true"), out, spec.toString());
+
+    try (java.util.stream.Stream<Path> files = Files.walk(out)) {
+      final String model = Files.readString(
+          files.filter(f -> f.endsWith("parcel.go")).findFirst().orElseThrow());
+      assertTrue(model.contains("defaultMapping (D187)"), model);
+    }
+  }
+
+  @Test
+  @DisplayName("a Go union of two scalar variants marshals the first instead of merging them as objects")
+  void aGoUnionOfScalarVariantsDoesNotMergeThem(@TempDir final Path dir) throws IOException {
+    final Path spec = dir.resolve("openapi.yaml");
+    Files.writeString(spec, "openapi: 3.1.0\ninfo:\n  title: Probe\n  version: '1'\npaths: {}\n"
+        + "components:\n  schemas:\n    Seconds:\n      anyOf:\n"
+        + "        - {type: number, minimum: 30}\n        - {type: number, maximum: 86400}\n",
+        StandardCharsets.UTF_8);
+    final Path out = dir.resolve("out");
+    ProbeGenerator.generate("go-plus", Map.of("skipFormatter", "true"), out, spec.toString());
+
+    try (java.util.stream.Stream<Path> files = Files.walk(out)) {
+      final String model = Files.readString(
+          files.filter(f -> f.endsWith("seconds.go")).findFirst().orElseThrow());
+      assertTrue(model.contains("part[0] != '{'"), model);
+    }
+  }
+
+  @Test
+  @DisplayName("a C# union of two scalar variants writes the first instead of an empty object")
+  void aCSharpUnionOfScalarVariantsIsWrittenWhole(@TempDir final Path dir) throws IOException {
+    final Path spec = dir.resolve("openapi.yaml");
+    Files.writeString(spec, "openapi: 3.1.0\ninfo:\n  title: Probe\n  version: '1'\npaths: {}\n"
+        + "components:\n  schemas:\n    Seconds:\n      anyOf:\n"
+        + "        - {type: number, minimum: 30}\n        - {type: number, maximum: 86400}\n",
+        StandardCharsets.UTF_8);
+    final Path out = dir.resolve("out");
+    ProbeGenerator.generate("csharp-plus", Map.of("skipFormatter", "true"), out, spec.toString());
+
+    try (java.util.stream.Stream<Path> files = Files.walk(out)) {
+      final String model = Files.readString(
+          files.filter(f -> f.endsWith("Seconds.cs")).findFirst().orElseThrow());
+      assertTrue(model.contains("JsonSerializer.Serialize(writer, value.MatchedInstances[0], options);"
+          + "\n                    return;"), model);
+      assertTrue(!model.contains("continue;"), model);
+    }
+  }
+
+  @Test
+  @DisplayName("an Elixir union of two scalar variants is written as the first variant")
+  void anElixirUnionOfScalarVariantsIsWrittenWhole(@TempDir final Path dir) throws IOException {
+    final Path spec = dir.resolve("openapi.yaml");
+    Files.writeString(spec, "openapi: 3.1.0\ninfo:\n  title: Probe\n  version: '1'\npaths: {}\n"
+        + "components:\n  schemas:\n    Seconds:\n      anyOf:\n"
+        + "        - {type: number, minimum: 30}\n        - {type: number, maximum: 86400}\n",
+        StandardCharsets.UTF_8);
+    final Path out = dir.resolve("out");
+    ProbeGenerator.generate("elixir-plus", Map.of("skipFormatter", "true"), out, spec.toString());
+
+    try (java.util.stream.Stream<Path> files = Files.walk(out)) {
+      final String serializer = Files.readString(
+          files.filter(f -> f.endsWith("object_serializer.ex")).findFirst().orElseThrow());
+      assertTrue(serializer.contains("hd(sanitized)"), serializer);
+    }
+  }
+
+  @Test
+  @DisplayName("a Node union keeps a decimal variant whole instead of merging it as an object")
+  void aNodeUnionKeepsADecimalVariantWhole(@TempDir final Path dir) throws IOException {
+    final Path spec = dir.resolve("openapi.yaml");
+    Files.writeString(spec, "openapi: 3.1.0\ninfo:\n  title: Probe\n  version: '1'\npaths: {}\n"
+        + "components:\n  schemas:\n    Seconds:\n      anyOf:\n"
+        + "        - {type: number, minimum: 30}\n        - {type: number, maximum: 86400}\n",
+        StandardCharsets.UTF_8);
+    final Path out = dir.resolve("out");
+    ProbeGenerator.generate("node-plus", Map.of("skipFormatter", "true"), out, spec.toString());
+
+    try (java.util.stream.Stream<Path> files = Files.walk(out)) {
+      final String model = Files.readString(
+          files.filter(f -> f.endsWith("seconds.ts")).findFirst().orElseThrow());
+      assertTrue(model.contains("isDecimal?.(inst) === true"), model);
+    }
+  }
+
+  @Test
+  @DisplayName("a Node union with a decimal variant decodes a JSON number as that decimal")
+  void aNodeUnionDecodesANumberAsItsDecimalVariant(@TempDir final Path dir) throws IOException {
+    final Path spec = dir.resolve("openapi.yaml");
+    Files.writeString(spec, "openapi: 3.1.0\ninfo:\n  title: Probe\n  version: '1'\npaths: {}\n"
+        + "components:\n  schemas:\n    Seconds:\n      anyOf:\n"
+        + "        - {type: number, minimum: 30}\n        - {type: number, maximum: 86400}\n",
+        StandardCharsets.UTF_8);
+    final Path out = dir.resolve("out");
+    ProbeGenerator.generate("node-plus", Map.of("skipFormatter", "true"), out, spec.toString());
+
+    try (java.util.stream.Stream<Path> files = Files.walk(out)) {
+      final String serializer = Files.readString(
+          files.filter(f -> f.endsWith("object-serializer.ts")).findFirst().orElseThrow());
+      assertTrue(serializer.contains("name === 'Decimal'"), serializer);
+      assertTrue(serializer.contains("function decodeDecimalVariant"), serializer);
+      assertTrue(serializer.contains("return rawDecimal(decimalText(value));"), serializer);
+    }
+  }
+
+  @Test
+  @DisplayName("a Kotlin union resolves its variant serializers through the module of the Json that codes it")
+  void aKotlinUnionResolvesItsVariantSerializersThroughTheModule(@TempDir final Path dir) throws IOException {
+    final Path spec = dir.resolve("openapi.yaml");
+    Files.writeString(spec, "openapi: 3.1.0\ninfo:\n  title: Probe\n  version: '1'\npaths: {}\n"
+        + "components:\n  schemas:\n    Seconds:\n      anyOf:\n"
+        + "        - {type: number, minimum: 30}\n        - {type: number, maximum: 86400}\n",
+        StandardCharsets.UTF_8);
+    final Path out = dir.resolve("out");
+    ProbeGenerator.generate("kotlin-plus", Map.of("skipFormatter", "true"), out, spec.toString());
+
+    try (java.util.stream.Stream<Path> files = Files.walk(out)) {
+      final String model = Files.readString(
+          files.filter(f -> f.endsWith("Seconds.kt")).findFirst().orElseThrow());
+      assertTrue(model.contains("lenientJson.serializersModule.serializer<BigDecimal>()"), model);
+      assertTrue(!model.contains("kotlinx.serialization.serializer<BigDecimal>()"), model);
     }
   }
 
@@ -1755,6 +1931,22 @@ class AbstractBetterCodegenTest {
   }
 
   @Test
+  @DisplayName("a default that names a member which is a reserved word is the member the enum declares")
+  void aDefaultNamingAReservedWordMemberIsTheDeclaredMember() {
+    final StringSchema mode = new StringSchema();
+    mode.setEnum(List.of("default", "strict"));
+    mode.setDefault("default");
+    final AbstractBetterCodegen codegen = codegen("go");
+    codegen.setOpenAPI(new OpenAPI().components(new Components().addSchemas("Mode", mode)));
+    final Schema<?> reference = new Schema<>();
+    reference.set$ref("#/components/schemas/Mode");
+
+    final CodegenProperty property = codegen.fromProperty("mode", reference, false, false);
+
+    assertEquals("Default", property.vendorExtensions.get("siblingDefaultEnumVar"));
+  }
+
+  @Test
   @DisplayName("a default the referenced enum component declares reaches the property")
   void aComponentEnumDefaultIsCarriedOntoTheProperty() {
     final StringSchema swatch = new StringSchema();
@@ -2257,6 +2449,7 @@ class AbstractBetterCodegenTest {
         assertEquals("value2", enumVars("dart", List.of("x"), ext("x-enumNames", List.of("value")), "String").get(0).get("name"));
         assertEquals("description2", enumVars("swift", List.of("x"), ext("x-enumNames", List.of("description")), "String").get(0).get("name"));
         assertEquals("all_values_2", enumVars("elixir", List.of("x"), ext("x-enumNames", List.of("all values")), "String").get(0).get("name"));
+        assertEquals("binding2", enumVars("elixir", List.of("binding"), ext("x-enumNames", List.of("binding")), "String").get(0).get("name"));
     }
 
     @Test
@@ -2389,6 +2582,63 @@ class AbstractBetterCodegenTest {
         AbstractBetterCodegen.flattenWrapperChains(components);
 
         assertEquals("#/components/schemas/Name", ((Schema<?>) wrapper.getAllOf().get(0)).get$ref());
+    }
+
+    @Test
+    @DisplayName("two operations of a path that declares servers do not share the extensions of a server")
+    void operationsOfOnePathDoNotShareTheExtensionsOfItsServers() {
+        final AbstractBetterCodegen codegen = codegen("java");
+        codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI());
+        final io.swagger.v3.oas.models.servers.Server server =
+                new io.swagger.v3.oas.models.servers.Server().url("https://stream.example.com");
+        server.addExtension("x-server-name", "stream");
+        final List<io.swagger.v3.oas.models.servers.Server> servers = List.of(server);
+        final List<org.openapitools.codegen.CodegenOperation> ops = new ArrayList<>();
+        for (final String id : List.of("deleteThing", "getThing")) {
+            final io.swagger.v3.oas.models.Operation operation = new io.swagger.v3.oas.models.Operation();
+            operation.setOperationId(id);
+            operation.setResponses(new io.swagger.v3.oas.models.responses.ApiResponses());
+            ops.add(codegen.fromOperation("/things", id.startsWith("get") ? "get" : "delete", operation, servers));
+        }
+
+        assertFalse(ops.get(0).servers.get(0).vendorExtensions == ops.get(1).servers.get(0).vendorExtensions);
+    }
+
+    @Test
+    @DisplayName("tags that name one API class share the first of them")
+    void tagsThatNameOneApiClassShareTheFirstOfThem() {
+        final io.swagger.v3.oas.models.Operation first = new io.swagger.v3.oas.models.Operation()
+                .tags(new ArrayList<>(List.of("brand_protection")));
+        final io.swagger.v3.oas.models.Operation second = new io.swagger.v3.oas.models.Operation()
+                .tags(new ArrayList<>(List.of("Brand Protection", "other")));
+        final io.swagger.v3.oas.models.OpenAPI api = new io.swagger.v3.oas.models.OpenAPI().paths(
+                new io.swagger.v3.oas.models.Paths()
+                        .addPathItem("/a", new io.swagger.v3.oas.models.PathItem().get(first))
+                        .addPathItem("/b", new io.swagger.v3.oas.models.PathItem().get(second)));
+
+        codegen("python").mergeTagsOfOneApi(api);
+
+        assertEquals(List.of("brand_protection"), first.getTags());
+        assertEquals(List.of("brand_protection", "other"), second.getTags());
+    }
+
+    @Test
+    @SuppressWarnings("rawtypes")
+    @DisplayName("an allOf of strings is a string with the format of the branch that has one")
+    void anAllOfOfScalarsIsOneScalar() {
+        final Map<String, Schema> components = new LinkedHashMap<>();
+        components.put("Timestamp", new Schema<>().type("string").format("date-time"));
+        components.put("CreatedAt", new Schema<>()
+                .allOf(List.of(new Schema<>().type("string"), new Schema<>().$ref("#/components/schemas/Timestamp"))));
+        components.put("Mixed", new Schema<>()
+                .allOf(List.of(new Schema<>().type("string"), new Schema<>().type("object"))));
+
+        AbstractBetterCodegen.mergeScalarAllOf(components);
+
+        assertEquals("string", components.get("CreatedAt").getType());
+        assertEquals("date-time", components.get("CreatedAt").getFormat());
+        assertEquals(null, components.get("CreatedAt").getAllOf());
+        assertEquals(2, components.get("Mixed").getAllOf().size());
     }
 
     @Test
@@ -2921,6 +3171,21 @@ class AbstractBetterCodegenTest {
     final CodegenProperty property = codegen.fromProperty("measure", measure, false, false);
 
     assertNull(property.defaultValue);
+  }
+
+  @Test
+  @DisplayName("a referenced union whose scalar default matches two branches leaves the property with no default (D235)")
+  void aReferencedUnionDefaultMatchingTwoBranchesLeavesNoDefault() {
+    final Schema<Object> ttl = anyOfSchema(typed("number"), typed("number"));
+    ttl.setDefault(1);
+    final OpenAPI api = specWith(Map.of("Ttl", ttl));
+    final AbstractBetterCodegen codegen = codegen("java");
+    codegen.setOpenAPI(api);
+
+    final CodegenProperty property = codegen.fromProperty("ttl", refTo("Ttl"), false, false);
+
+    assertNull(property.defaultValue);
+    assertNull(property.vendorExtensions.get("unionDefault"));
   }
 
   @Test
@@ -3863,7 +4128,7 @@ class AbstractBetterCodegenTest {
         assertAll(
                 () -> assertEquals(Map.of("File", "io.File", "Platform", "io.Platform"), dart.shadowableBuiltinTypes()),
                 () -> assertTrue(dart.alwaysQualifyBuiltinTypes()),
-                () -> assertEquals(Set.of("int", "double", "num", "bool", "dynamic", "override"),
+                () -> assertEquals(Set.of("int", "double", "num", "bool", "dynamic", "override", "json"),
                         dart.reservedMemberNames()),
                 () -> assertEquals(Set.of("value"), dart.getReservedEnumMemberNames()),
                 () -> assertEquals(NamingConvention.CAMEL_CASE, dart.getVarCasing()),
@@ -4057,7 +4322,7 @@ class AbstractBetterCodegenTest {
         assertEquals("pet_store", codegen.toModelFilename("PetStore"));
         assertEquals("_end", codegen.escapeReservedWord("end"));
         assertEquals("nameLowercase", codegen.enumMemberIdentifierKey());
-        assertEquals(Set.of("all_values", "ALL_VALUES"), codegen.getReservedEnumMemberNames());
+        assertEquals(Set.of("all_values", "ALL_VALUES", "binding", "node", "self", "make_ref"), codegen.getReservedEnumMemberNames());
         assertEquals("String.t()", codegen.typeMapping().get("string"));
         assertEquals(":inet.ip4_address()", codegen.typeMapping().get("ipv4"));
         assertEquals("map()", codegen.typeMapping().get("object"));

@@ -37,6 +37,8 @@ module Petstore::Client
       def get_grouped_categories_with_http_info: (?Options::GetGroupedCategoriesOptions? options) -> ::Petstore::Client::ApiResult[Array[Hash[String, Models::Category]]]
       def get_inventory: (?Options::GetInventoryOptions? options) -> Hash[String, Integer]
       def get_inventory_with_http_info: (?Options::GetInventoryOptions? options) -> ::Petstore::Client::ApiResult[Hash[String, Integer]]
+      def get_ledger_entry: (String account_id, String path_param, ?Options::GetLedgerEntryOptions? options) -> Models::ApiResponse
+      def get_ledger_entry_with_http_info: (String account_id, String path_param, ?Options::GetLedgerEntryOptions? options) -> ::Petstore::Client::ApiResult[Models::ApiResponse]
       def get_matrix: (?Options::GetMatrixOptions? options) -> Array[Array[Integer]]
       def get_matrix_with_http_info: (?Options::GetMatrixOptions? options) -> ::Petstore::Client::ApiResult[Array[Array[Integer]]]
       def get_memo: (String memo_id, ?Options::GetMemoOptions? options, ?server: GetMemoServer?) -> Models::Memo
@@ -122,6 +124,8 @@ module Petstore::Client
       def get_grouped_categories_with_http_info: (?Options::GetGroupedCategoriesOptions? options) -> ::Petstore::Client::ApiResult[Array[Hash[String, Models::Category]]]
       def get_inventory: (?Options::GetInventoryOptions? options) -> Hash[String, Integer]
       def get_inventory_with_http_info: (?Options::GetInventoryOptions? options) -> ::Petstore::Client::ApiResult[Hash[String, Integer]]
+      def get_ledger_entry: (String account_id, String path_param, ?Options::GetLedgerEntryOptions? options) -> Models::ApiResponse
+      def get_ledger_entry_with_http_info: (String account_id, String path_param, ?Options::GetLedgerEntryOptions? options) -> ::Petstore::Client::ApiResult[Models::ApiResponse]
       def get_matrix: (?Options::GetMatrixOptions? options) -> Array[Array[Integer]]
       def get_matrix_with_http_info: (?Options::GetMatrixOptions? options) -> ::Petstore::Client::ApiResult[Array[Array[Integer]]]
       def get_memo: (String memo_id, ?Options::GetMemoOptions? options, ?server: GetMemoServer?) -> Models::Memo
