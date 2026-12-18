@@ -799,6 +799,18 @@ public class {{classname}}{{#vendorExtensions.javaModel.parents}} extends {{{.}}
       this.{{name}} = {{{coded.copySetterArgument}}};{{{fieldText.markSetOnSet}}}
       return this;
     }
+{{#secretOverloads}}
+
+    /**
+     * Sets the "{{{wireLiteral}}}" property from its plain text, which is held as a secret.
+     *
+     * @param {{name}} the new value
+     * @return this builder
+     */
+    public Builder {{name}}({{#nullables}}{{{.}}} {{/nullables}}String {{name}}) {
+      return {{name}}({{name}} == null ? null : new {{secretTypeName}}({{name}}));
+    }
+{{/secretOverloads}}
 {{/vendorExtensions.javaModel.properties}}
 {{#vendorExtensions.javaModel.extras}}
 

@@ -345,6 +345,7 @@ public final class JavaModelView {
         final boolean bytes = field.equality().content();
         row.put("arrayText", when(bytes));
         row.put("structuralText", when(!bytes && field.container()));
+        row.put("secretOverloads", when(field.shape() != null && field.shape().secret()));
         row.put("redactedText", when(!bytes && !field.container() && field.redacted()));
         row.put("directText", when(!bytes && !field.container() && !field.redacted()));
         row.put("textLead", first ? "" : ", ");

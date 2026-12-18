@@ -1608,6 +1608,7 @@ public final class ModelDescriptor {
             Map.entry("duration", TypeNode.ScalarKind.DURATION),
             Map.entry("ipv4", TypeNode.ScalarKind.IPV4),
             Map.entry("ipv6", TypeNode.ScalarKind.IPV6),
+            Map.entry("password", TypeNode.ScalarKind.PASSWORD),
             Map.entry("UUID", TypeNode.ScalarKind.UUID),
             Map.entry("URI", TypeNode.ScalarKind.URI),
             Map.entry("ByteArray", TypeNode.ScalarKind.BYTES),

@@ -795,6 +795,7 @@ class BetterJavaCodegenTest {
         expected.put("number", "BigDecimal");
         expected.put("decimal", "BigDecimal");
         expected.put("char", "String");
+        expected.put("password", "SecretString");
         expected.put("object", "Object");
         expected.put("AnyType", "Object");
         expected.put("binary", "InputStream");

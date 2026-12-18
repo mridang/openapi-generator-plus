@@ -1186,7 +1186,8 @@ public final class ModelRenderer {
 
     private Shape shapeOf(TypeNode t, boolean nullable) {
         if (t instanceof TypeNode.Scalar) {
-            return Shape.scalar((TypeNode.Scalar) t, typeText(t), nullable);
+            Shape scalar = Shape.scalar((TypeNode.Scalar) t, typeText(t), nullable);
+            return descriptor.declaresScalar(TypeNode.ScalarKind.PASSWORD) ? scalar.asSecret() : scalar;
         }
         if (t instanceof TypeNode.ListOf) {
             TypeNode.ListOf list = (TypeNode.ListOf) t;
