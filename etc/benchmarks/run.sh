@@ -285,7 +285,7 @@ profile() {
       IMAGE="node:24-alpine"
       SETUP="npm install"
       # tsconfig.jest.json belongs to the generated tests; type-check it only when it exists.
-      BUILD="npx tsc --noEmit && if [ -f tsconfig.jest.json ]; then npx tsc -p tsconfig.jest.json; fi"
+      BUILD="export NODE_OPTIONS=--max-old-space-size=8192; npx tsc --noEmit && if [ -f tsconfig.jest.json ]; then npx tsc -p tsconfig.jest.json; fi"
       SMOKE_FILE="node.ts"
       # The package's exports point at dist/, so the SDK is built first; the program runs from the
       # SDK root so that it can import the package by name.
