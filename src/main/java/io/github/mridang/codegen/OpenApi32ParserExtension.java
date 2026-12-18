@@ -892,8 +892,9 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
 
     /**
      * Carries the encodings a part declares for its own nested multipart body ({@code encoding},
-     * {@code prefixEncoding}, {@code itemEncoding} of an Encoding Object, one level, #69). A part whose nested keywords
-     * the spec does not allow, or that nests deeper than one level, keeps them out of the model and is reported.
+     * {@code prefixEncoding}, {@code itemEncoding} of an Encoding Object, one level, #69). The model carries a valid
+     * nested encoding and reports that no SDK sends it yet. A part whose nested keywords the spec does not allow, or
+     * that nests deeper than one level, keeps them out of the model and is reported.
      */
     private static void rewriteNestedEncoding(final String mediaType, final ObjectNode object,
             final String pointer, final ArrayNode warnings) {
@@ -941,6 +942,9 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
         carry(part, "encoding", NESTED_ENCODING_CARRIER);
         carry(part, PREFIX_ENCODING, PREFIX_ENCODING_CARRIER);
         carry(part, ITEM_ENCODING, ITEM_ENCODING_CARRIER);
+        /* The model carries the encoding; no SDK sends the nested body yet, so the part is sent as declared. */
+        warn(warnings, pointer, "nested encoding in a multipart part is not generated yet;"
+                + " the part is sent as declared (#69)");
     }
 
     private static boolean hasNestedKeywords(final ObjectNode part) {
