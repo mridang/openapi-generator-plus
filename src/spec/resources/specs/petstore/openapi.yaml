@@ -4566,7 +4566,11 @@ components:
       allOf:
         - $ref: '#/components/schemas/Measurement'
         - type: object
+          required: [window]
           properties:
+            # A number with no format and a default, required in a composed model.
+            window:
+              $ref: '#/components/schemas/DossierWindow'
             annotations:
               allOf:
                 - type: object
@@ -4577,6 +4581,10 @@ components:
               type: array
               items:
                 $ref: '#/components/schemas/DossierStep'
+    DossierWindow:
+      description: Seconds a record stays open
+      type: number
+      default: 125
     DossierStep:
       type: object
       properties:
