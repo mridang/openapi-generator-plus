@@ -887,9 +887,6 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
         } else if (object.has("encoding")) {
             warn(warnings, pointer, "encoding is exclusive with prefixEncoding and itemEncoding;"
                     + " the positional encoding is ignored");
-        } else {
-            warn(warnings, pointer, "positional multipart parts (prefixEncoding, itemEncoding) are not"
-                    + " generated yet; the body is sent with its named parts only (#69)");
         }
     }
 

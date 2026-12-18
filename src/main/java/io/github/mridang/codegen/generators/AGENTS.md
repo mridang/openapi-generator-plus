@@ -680,6 +680,7 @@ Where: `src/main/java/io/github/mridang/codegen/OpenApi32ParserExtension.java` (
 | D170 | Option `exposedExtensions` (comma-separated `x-` names, default none); `vendorExtensions.op.exposedExtensions` rows `name`, `value`, rendered as `Extension <name>: <value>` in the operation doc. Operations only; documentation only. | Issue #93. The golden generation passes `x-audience` (`ClientGenerator`). Test: `AbstractBetterCodegenTest`, `OpenApi32ParserExtensionTest`. |
 | D171 | `inlineSecuritySchemeReferences` (start of `preprocessOpenAPI`) replaces a `components.securitySchemes` entry that is a `$ref` by a copy of its target (chain followed, cycle left alone, sibling description kept). | Issue #67 row `sec.ref`; generation crashed in all twelve. Test: `AbstractBetterCodegenTest`. Other rows: `docs/design/openapi-31-32.md` 3.4. |
 | D172 | `prefixEncoding` / `itemEncoding` (array-schema multipart) are not generated: they need a positional multipart body kind in every transport. | Issue #69 stays open. |
+| D287 | `prefixEncoding` and `itemEncoding` are generated in all twelve SDKs as an ordered list of unnamed parts (D287); the positional warning of D286 is gone. | Nested encoding in a part is still reported. |
 | D286 | `prefixEncoding` and `itemEncoding` are carried to `x-oas32-prefixEncoding` and `x-oas32-itemEncoding` and reported by the 3.2 loader (not generated, ignored off multipart, exclusive with `encoding`); the output is unchanged. | Issue #69 stays open. |
 
 ### API guard, dependency and log hygiene (D180-D182)

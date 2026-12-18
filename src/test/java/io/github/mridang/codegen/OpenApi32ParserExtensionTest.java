@@ -309,7 +309,7 @@ class OpenApi32ParserExtensionTest {
 
     @Test
     @DisplayName("a multipart prefixEncoding and itemEncoding are carried and reported as not generated")
-    void positionalMultipartEncodingIsCarriedAndReported() throws IOException {
+    void positionalMultipartEncodingIsCarriedWithoutWarning() throws IOException {
         final ObjectNode root = (ObjectNode) Json.mapper().readTree(
                 "{\"openapi\":\"3.2.0\",\"paths\":{\"/x\":{\"post\":{\"requestBody\":{\"content\":"
                         + "{\"multipart/form-data\":{\"schema\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},"
@@ -325,9 +325,7 @@ class OpenApi32ParserExtensionTest {
                         .get("contentType").asText()),
                 () -> assertFalse(media.has("prefixEncoding")),
                 () -> assertFalse(media.has("itemEncoding")),
-                () -> assertEquals(List.of("positional multipart parts (prefixEncoding, itemEncoding) are not"
-                        + " generated yet; the body is sent with its named parts only (#69)"),
-                        loaderMessages(root)));
+                () -> assertEquals(List.of(), loaderMessages(root)));
     }
 
     @Test
@@ -389,9 +387,7 @@ class OpenApi32ParserExtensionTest {
                 () -> assertEquals("text/plain", item.get(OpenApi32ParserExtension.PREFIX_ENCODING_CARRIER)
                         .get(0).get("contentType").asText()),
                 () -> assertFalse(item.has("prefixEncoding")),
-                () -> assertEquals(List.of("positional multipart parts (prefixEncoding, itemEncoding) are not"
-                                + " generated yet; the body is sent with its named parts only (#69)",
-                        "nested encoding in a multipart part is not generated yet; the part is sent as"
+                () -> assertEquals(List.of("nested encoding in a multipart part is not generated yet; the part is sent as"
                                 + " declared (#69)"), loaderMessages(root)));
     }
 
