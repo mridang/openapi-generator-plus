@@ -32,6 +32,11 @@ public class TicketSettings {
   @Nullable
   public final TicketSettingsPace pace;
 
+  /** The {@code proof} property. */
+  @JsonProperty("proof")
+  @Nullable
+  public final TicketProof proof;
+
   /** Creates an instance with every property at its default. */
   public TicketSettings() {
     this(new Builder());
@@ -45,6 +50,7 @@ public class TicketSettings {
     this.options = builder.options;
     this.server = builder.server;
     this.pace = builder.pace;
+    this.proof = builder.proof;
   }
 
   /**
@@ -67,6 +73,7 @@ public class TicketSettings {
     builder.options = this.options;
     builder.server = this.server;
     builder.pace = this.pace;
+    builder.proof = this.proof;
     return builder;
   }
 
@@ -82,6 +89,7 @@ public class TicketSettings {
     @Nullable private SubmitTicketOptionsModel options;
     @Nullable private GetStagingPetInfoServerModel server;
     @Nullable private TicketSettingsPace pace = TicketSettingsPace.ofTicketMood(TicketMood.CALM);
+    @Nullable private TicketProof proof;
 
     private Builder() {}
 
@@ -121,6 +129,18 @@ public class TicketSettings {
       return this;
     }
 
+    /**
+     * Sets the "proof" property.
+     *
+     * @param proof the new value
+     * @return this builder
+     */
+    @JsonProperty("proof")
+    public Builder proof(@Nullable TicketProof proof) {
+      this.proof = proof;
+      return this;
+    }
+
     /* A required nullable property accepts null but not silence, so it must have been set. */
     void requireNullableProperties() {}
 
@@ -151,12 +171,13 @@ public class TicketSettings {
     }
     return java.util.Objects.equals(this.options, other.options)
         && java.util.Objects.equals(this.server, other.server)
-        && java.util.Objects.equals(this.pace, other.pace);
+        && java.util.Objects.equals(this.pace, other.pace)
+        && java.util.Objects.equals(this.proof, other.proof);
   }
 
   @Override
   public int hashCode() {
-    return java.util.Objects.hash(options, server, pace);
+    return java.util.Objects.hash(options, server, pace, proof);
   }
 
   @Override
@@ -166,6 +187,7 @@ public class TicketSettings {
     sb.append("options=").append(options);
     sb.append(", server=").append(server);
     sb.append(", pace=").append(pace);
+    sb.append(", proof=").append(proof);
     sb.append("}");
     return sb.toString();
   }

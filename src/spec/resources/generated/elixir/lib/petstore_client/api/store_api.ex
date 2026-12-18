@@ -5828,6 +5828,12 @@ defmodule PetstoreClient.Api.StoreApi do
 
   `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
+  Request body example: A ticket that refers to an external schema URL.
+
+  The first line of the description and its second line.
+
+      {}
+
   ## Returns
 
     * `{:ok, SubmitTicket}` on success.
@@ -5839,6 +5845,10 @@ defmodule PetstoreClient.Api.StoreApi do
   gives the error of its status class, such as `PetstoreClient.Errors.ClientException`.
 
     * HTTP 403: `PetstoreClient.Errors.AccessRefusalException`, whose `typed_error_body/1` is a `PetstoreClient.Models.AccessRefusal`
+
+    * HTTP 501: `PetstoreClient.Errors.NotImplementedModelException`, whose `typed_error_body/1` is a `PetstoreClient.Models.NotImplemented`
+
+    * HTTP 503: `PetstoreClient.Errors.ResponseTooLargeModelException`, whose `typed_error_body/1` is a `PetstoreClient.Models.ResponseTooLarge`
 
   """
   @spec submit_ticket(
@@ -5970,7 +5980,9 @@ defmodule PetstoreClient.Api.StoreApi do
       auth,
       Keyword.put(call, :operation, {"submitTicket", "/store/tickets"}),
       %{
-        "403" => PetstoreClient.Errors.AccessRefusalException
+        "403" => PetstoreClient.Errors.AccessRefusalException,
+        "501" => PetstoreClient.Errors.NotImplementedModelException,
+        "503" => PetstoreClient.Errors.ResponseTooLargeModelException
       }
     )
   end

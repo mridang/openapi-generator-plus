@@ -65,8 +65,10 @@ defmodule {{moduleName}}.Api.ResponseHeaders.{{className}} do
 {{/elixirHeaders.rows}}
     }
   end
+{{#elixirHeaders.scalarReaders}}
 
   defp header(headers, name), do: {{moduleName}}.ResponseHeaders.get(headers, name)
+{{/elixirHeaders.scalarReaders}}
 {{#elixirHeaders.valueReaders}}
 
   defp with_value(nil, _parse), do: nil

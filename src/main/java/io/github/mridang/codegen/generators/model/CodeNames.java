@@ -391,9 +391,23 @@ public final class CodeNames {
         return renamed != null ? renamed : defaultStatusClassName(stem, suffix);
     }
 
-    /** The error class that carries a schema: the model name and the language's error suffix. */
-    public static String schemaErrorClassName(String modelName, String suffix) {
-        return modelName + suffix;
+    /**
+     * The error class that carries a schema: the model name and the language's error suffix. When that
+     * is the name of an error type the SDK declares itself (a schema {@code not_implemented} beside
+     * {@code NotImplementedException}), the class takes {@code Model} before the suffix (D285).
+     *
+     * @param modelName the model's class name
+     * @param suffix the language's error suffix
+     * @param sdkErrorNames the error type names the SDK declares itself
+     */
+    public static String schemaErrorClassName(String modelName, String suffix, Set<String> sdkErrorNames) {
+        String name = modelName + suffix;
+        String stem = modelName;
+        while (sdkErrorNames.contains(name)) {
+            stem = stem + "Model";
+            name = stem + suffix;
+        }
+        return name;
     }
 
     /** The file of a model or API class, without its extension: the class name in the file casing. */

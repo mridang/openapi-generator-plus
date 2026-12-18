@@ -1951,7 +1951,18 @@ Network::int get hashCode
 NetworkException::NetworkException({required String message, Object? cause, String? requestMethod, String? requestPath})
 NetworkTimeoutException::NetworkTimeoutException({required String message, Object? cause, String? requestMethod, String? requestPath})
 NotFoundException::NotFoundException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
+NotImplemented::Map<String, dynamic> toJson()
+NotImplemented::NotImplemented copyWith({Object? reason = copyUnset})
+NotImplemented::NotImplemented({String? reason})
+NotImplemented::NotImplemented.fromJson(Map<String, dynamic> json)
+NotImplemented::String toString()
+NotImplemented::bool ==(Object other)
+NotImplemented::final String? reason
+NotImplemented::int get hashCode
 NotImplementedException::NotImplementedException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
+NotImplementedModelException::NotImplemented? get errorBody
+NotImplementedModelException::NotImplementedModelException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, NotImplemented? errorBody, Object? cause, String? requestMethod, String? requestPath})
+NotImplementedModelException::static ApiException fromErrorResponse({required int statusCode, ResponseHeaders? responseHeaders, String? responseBody, String? requestMethod, String? requestPath})
 Note::Map<String, dynamic> toJson()
 Note::Note copyWith({Object? text = copyUnset})
 Note::Note({String? text})
@@ -3042,9 +3053,20 @@ ResponseHeaders::ResponseHeaders(Map<String, List<String>> lines)
 ResponseHeaders::ResponseHeaders.fromMap(Map<String, String> headers)
 ResponseHeaders::String? value(String name)
 ResponseHeaders::static final ResponseHeaders empty
+ResponseTooLarge::Map<String, dynamic> toJson()
+ResponseTooLarge::ResponseTooLarge copyWith({Object? reason = copyUnset})
+ResponseTooLarge::ResponseTooLarge({String? reason})
+ResponseTooLarge::ResponseTooLarge.fromJson(Map<String, dynamic> json)
+ResponseTooLarge::String toString()
+ResponseTooLarge::bool ==(Object other)
+ResponseTooLarge::final String? reason
+ResponseTooLarge::int get hashCode
 ResponseTooLargeException::ResponseTooLargeException({required int limit, required int statusCode, ResponseHeaders? responseHeaders, Object? cause, String? requestMethod, String? requestPath})
 ResponseTooLargeException::bool get isRetryable
 ResponseTooLargeException::final int limit
+ResponseTooLargeModelException::ResponseTooLarge? get errorBody
+ResponseTooLargeModelException::ResponseTooLargeModelException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, ResponseTooLarge? errorBody, Object? cause, String? requestMethod, String? requestPath})
+ResponseTooLargeModelException::static ApiException fromErrorResponse({required int statusCode, ResponseHeaders? responseHeaders, String? responseBody, String? requestMethod, String? requestPath})
 Result::Map<String, dynamic> toJson()
 Result::Result copyWith({Object? ok = copyUnset})
 Result::Result({bool? ok})
@@ -3645,6 +3667,9 @@ SubmitTicketReplyChannelsEnum::enum value audio
 SubmitTicketReplyChannelsEnum::enum value text
 SubmitTicketReplyChannelsEnum::final String value
 SubmitTicketReplyChannelsEnum::static SubmitTicketReplyChannelsEnum fromJson(String value)
+SubmitTicketResponseHeaders::SubmitTicketResponseHeaders({List<String>? setCookie})
+SubmitTicketResponseHeaders::SubmitTicketResponseHeaders.from(ResponseHeaders headers)
+SubmitTicketResponseHeaders::final List<String>? setCookie
 Subscription::Map<String, dynamic> toJson()
 Subscription::String toString()
 Subscription::Subscription copyWith({Object? tier = copyUnset, Rank? rank, Object? stage = copyUnset, Object? bucket = copyUnset, Object? interval = copyUnset})
@@ -3772,6 +3797,15 @@ Thread::Thread.fromJson(Map<String, dynamic> json)
 Thread::bool ==(Object other)
 Thread::final String? topic
 Thread::int get hashCode
+TicketKeyProof::Map<String, dynamic> toJson()
+TicketKeyProof::String toString()
+TicketKeyProof::TicketKeyProof copyWith({String? method, String? signature})
+TicketKeyProof::TicketKeyProof({String method = 'key', required String signature})
+TicketKeyProof::TicketKeyProof.fromJson(Map<String, dynamic> json)
+TicketKeyProof::bool ==(Object other)
+TicketKeyProof::final String method
+TicketKeyProof::final String signature
+TicketKeyProof::int get hashCode
 TicketMood::String toJson()
 TicketMood::String toString()
 TicketMood::TicketMood(String value)
@@ -3779,14 +3813,28 @@ TicketMood::enum value calm
 TicketMood::enum value urgent
 TicketMood::final String value
 TicketMood::static TicketMood fromJson(String value)
+TicketProof::Object? get actualInstance
+TicketProof::Object? get asObject
+TicketProof::Object? toJson()
+TicketProof::String toString()
+TicketProof::TicketKeyProof? get asTicketKeyProof
+TicketProof::TicketProof(Object? actualInstance)
+TicketProof::TicketProof.fromJson(Object? json)
+TicketProof::TicketProof.object(Object value)
+TicketProof::TicketProof.ticketKeyProof(TicketKeyProof value)
+TicketProof::bool ==(Object other)
+TicketProof::bool get isObject
+TicketProof::bool get isTicketKeyProof
+TicketProof::int get hashCode
 TicketSettings::Map<String, dynamic> toJson()
 TicketSettings::String toString()
-TicketSettings::TicketSettings copyWith({Object? options = copyUnset, Object? server = copyUnset, Object? pace = copyUnset})
-TicketSettings::TicketSettings({SubmitTicketOptionsModel? options, GetStagingPetInfoServerModel? server, TicketSettingsPace? pace})
+TicketSettings::TicketSettings copyWith({Object? options = copyUnset, Object? server = copyUnset, Object? pace = copyUnset, Object? proof = copyUnset})
+TicketSettings::TicketSettings({SubmitTicketOptionsModel? options, GetStagingPetInfoServerModel? server, TicketSettingsPace? pace, TicketProof? proof})
 TicketSettings::TicketSettings.fromJson(Map<String, dynamic> json)
 TicketSettings::bool ==(Object other)
 TicketSettings::final GetStagingPetInfoServerModel? server
 TicketSettings::final SubmitTicketOptionsModel? options
+TicketSettings::final TicketProof? proof
 TicketSettings::final TicketSettingsPace? pace
 TicketSettings::int get hashCode
 TicketSettingsPace::Object? get actualInstance
@@ -4472,7 +4520,9 @@ class Network
 class NetworkException extends ApiException
 class NetworkTimeoutException extends NetworkException
 class NotFoundException extends ClientException
+class NotImplemented
 class NotImplementedException extends ServerException
+class NotImplementedModelException extends NotImplementedException
 class Note
 class NoticeAcknowledgement
 class NoticesApi extends BaseApi implements NoticesApiInterface
@@ -4566,7 +4616,9 @@ class ReserveStockOptions
 class ReserveStockResponse
 class ReservedWordFields
 class ReservedWordRequired
+class ResponseTooLarge
 class ResponseTooLargeException extends ApiException
+class ResponseTooLargeModelException extends ServiceUnavailableException
 class Result
 class RetentionLength
 class Roster
@@ -4616,6 +4668,7 @@ class SubmitTicket
 class SubmitTicket0Options
 class SubmitTicketOptions
 class SubmitTicketOptionsModel
+class SubmitTicketResponseHeaders
 class Subscription
 class Surgery
 class SystemClock extends Clock
@@ -4628,6 +4681,8 @@ class TasksApi extends BaseApi implements TasksApiInterface
 class TextChoice
 class TextEntry
 class Thread
+class TicketKeyProof
+class TicketProof
 class TicketSettings
 class TicketSettingsPace
 class TicketsSettingsOptions

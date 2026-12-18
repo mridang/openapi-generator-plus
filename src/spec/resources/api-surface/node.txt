@@ -1456,7 +1456,20 @@ Network.with(patch: Partial<Network>): Network
 NetworkException.constructor(message: string, options?: ApiErrorOptions)
 NetworkTimeoutException.constructor(message: string, options?: ApiErrorOptions)
 NotFoundException.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
+NotImplemented.__validate(): void
+NotImplemented.constructor(data?: Partial<NotImplemented>)
+NotImplemented.equals(other: unknown): boolean
+NotImplemented.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+NotImplemented.readonly reason?: string | undefined
+NotImplemented.static readonly __decimalFields: ReadonlySet<string>
+NotImplemented.static readonly __propertyNames: ReadonlySet<string>
+NotImplemented.static readonly __requiredNullableFields: ReadonlySet<string>
+NotImplemented.static readonly __stringDecimalFields: ReadonlySet<string>
+NotImplemented.static readonly __uuidFields: ReadonlySet<string>
+NotImplemented.with(patch: Partial<NotImplemented>): NotImplemented
 NotImplementedException.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
+NotImplementedModelException.constructor(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: NotImplemented | null, options?: ApiErrorOptions)
+NotImplementedModelException.static fromErrorResponse(statusCode: number, responseHeaders: ResponseHeaders | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; readonly clock?: Clock; }): ApiException
 Note.__validate(): void
 Note.constructor(data?: Partial<Note>)
 Note.equals(other: unknown): boolean
@@ -2526,9 +2539,22 @@ ResponseHeaders.get(name: string): string | undefined
 ResponseHeaders.getAll(name: string): string[]
 ResponseHeaders.names(): string[]
 ResponseHeaders.without(names: readonly string[]): ResponseHeaders
+ResponseTooLarge.__validate(): void
+ResponseTooLarge.constructor(data?: Partial<ResponseTooLarge>)
+ResponseTooLarge.equals(other: unknown): boolean
+ResponseTooLarge.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+ResponseTooLarge.readonly reason?: string | undefined
+ResponseTooLarge.static readonly __decimalFields: ReadonlySet<string>
+ResponseTooLarge.static readonly __propertyNames: ReadonlySet<string>
+ResponseTooLarge.static readonly __requiredNullableFields: ReadonlySet<string>
+ResponseTooLarge.static readonly __stringDecimalFields: ReadonlySet<string>
+ResponseTooLarge.static readonly __uuidFields: ReadonlySet<string>
+ResponseTooLarge.with(patch: Partial<ResponseTooLarge>): ResponseTooLarge
 ResponseTooLargeException.constructor(limit: number, statusCode: number, responseHeaders?: ResponseHeaders | null, options?: ApiErrorOptions)
 ResponseTooLargeException.get isRetryable: boolean
 ResponseTooLargeException.readonly limit: number
+ResponseTooLargeModelException.constructor(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: ResponseTooLarge | null, options?: ApiErrorOptions)
+ResponseTooLargeModelException.static fromErrorResponse(statusCode: number, responseHeaders: ResponseHeaders | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; readonly clock?: Clock; }): ApiException
 Roster.[key: string]: unknown
 Roster.__validate(): void
 Roster.constructor(data?: Partial<Roster>)
@@ -3074,6 +3100,8 @@ SubmitTicketOptionsModel.static readonly __requiredNullableFields: ReadonlySet<s
 SubmitTicketOptionsModel.static readonly __stringDecimalFields: ReadonlySet<string>
 SubmitTicketOptionsModel.static readonly __uuidFields: ReadonlySet<string>
 SubmitTicketOptionsModel.with(patch: Partial<SubmitTicketOptionsModel>): SubmitTicketOptionsModel
+SubmitTicketResponseHeaders.readonly setCookie: string | undefined
+SubmitTicketResponseHeaders.static from(headers: ResponseHeaders): SubmitTicketResponseHeaders
 Subscription.__validate(): void
 Subscription.constructor(data?: Partial<Subscription>)
 Subscription.equals(other: unknown): boolean
@@ -3187,12 +3215,35 @@ Thread.static readonly __requiredNullableFields: ReadonlySet<string>
 Thread.static readonly __stringDecimalFields: ReadonlySet<string>
 Thread.static readonly __uuidFields: ReadonlySet<string>
 Thread.with(patch: Partial<Thread>): Thread
+TicketKeyProof.__validate(): void
+TicketKeyProof.constructor(data?: Partial<TicketKeyProof>)
+TicketKeyProof.equals(other: unknown): boolean
+TicketKeyProof.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+TicketKeyProof.readonly method: string
+TicketKeyProof.readonly signature: string
+TicketKeyProof.static readonly __decimalFields: ReadonlySet<string>
+TicketKeyProof.static readonly __propertyNames: ReadonlySet<string>
+TicketKeyProof.static readonly __requiredNullableFields: ReadonlySet<string>
+TicketKeyProof.static readonly __stringDecimalFields: ReadonlySet<string>
+TicketKeyProof.static readonly __uuidFields: ReadonlySet<string>
+TicketKeyProof.with(patch: Partial<TicketKeyProof>): TicketKeyProof
+TicketProof.asTicketKeyProof(): TicketKeyProof | null
+TicketProof.asTicketNoProof(): object | null
+TicketProof.constructor(instance: TicketProofType)
+TicketProof.equals(other: unknown): boolean
+TicketProof.getActualInstance(): TicketProofType
+TicketProof.isTicketKeyProof(): boolean
+TicketProof.isTicketNoProof(): boolean
+TicketProof.static readonly DISCRIMINATOR_MAPPING: Record<string, string>
+TicketProof.static readonly DISCRIMINATOR_PROPERTY: "method"
+TicketProof.static readonly ONE_OF_SCHEMAS: string[]
 TicketSettings.__validate(): void
 TicketSettings.constructor(data?: Partial<TicketSettings>)
 TicketSettings.equals(other: unknown): boolean
 TicketSettings.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
 TicketSettings.readonly options?: SubmitTicketOptionsModel | undefined
 TicketSettings.readonly pace?: TicketSettingsPace | undefined
+TicketSettings.readonly proof?: TicketProof | undefined
 TicketSettings.readonly server?: GetStagingPetInfoServerModel | undefined
 TicketSettings.static readonly __decimalFields: ReadonlySet<string>
 TicketSettings.static readonly __propertyNames: ReadonlySet<string>
@@ -3667,7 +3718,9 @@ class Network
 class NetworkException extends ApiException
 class NetworkTimeoutException extends NetworkException
 class NotFoundException<T = unknown> extends ClientException<T>
+class NotImplemented
 class NotImplementedException<T = unknown> extends ServerException<T>
+class NotImplementedModelException extends NotImplementedException<NotImplemented>
 class Note
 class NoticeAcknowledgement
 class NoticesApi extends BaseApi implements NoticesApiInterface
@@ -3748,7 +3801,9 @@ class ReserveStockResponse
 class ReservedWordFields
 class ReservedWordRequired
 class ResponseHeaders
+class ResponseTooLarge
 class ResponseTooLargeException extends ApiException
+class ResponseTooLargeModelException extends ServiceUnavailableException<ResponseTooLarge>
 class Roster
 class Runtime
 class Sensors
@@ -3784,6 +3839,7 @@ class StreamException extends NetworkException
 class StrictTag
 class SubmitTicket
 class SubmitTicketOptionsModel
+class SubmitTicketResponseHeaders
 class Subscription
 class Surgery
 class Tag
@@ -3793,6 +3849,8 @@ class TasksApi extends BaseApi implements TasksApiInterface
 class TextChoice
 class TextEntry
 class Thread
+class TicketKeyProof
+class TicketProof
 class TicketSettings
 class TitledDiscriminatedMembers
 class TitledMembers
@@ -4076,6 +4134,7 @@ type TaggedModesEnum = (typeof TaggedModesEnum)[keyof typeof TaggedModesEnum]
 type Tally = { [key: string]: number } | Medication
 type TextEntryTypeEnum = (typeof TextEntryTypeEnum)[keyof typeof TextEntryTypeEnum]
 type TicketMood = (typeof TicketMood)[keyof typeof TicketMood]
+type TicketProofType = object | TicketKeyProof
 type TicketSettingsPace = TicketMood | TicketTempo
 type TicketTempo = (typeof TicketTempo)[keyof typeof TicketTempo]
 type Tier = (typeof Tier)[keyof typeof Tier]

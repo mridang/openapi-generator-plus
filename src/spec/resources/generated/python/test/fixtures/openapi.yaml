@@ -3317,9 +3317,24 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/SubmitTicket'
+            examples:
+              # A summary and a description with a line break stay inside a line comment (#446).
+              wrapped:
+                summary: |-
+                  A ticket that refers to an external
+                  schema URL.
+                description: |-
+                  The first line of the description
+                  and its second line.
+                value: {}
       responses:
         '200':
           description: The ticket as stored
+          # Set-Cookie as the only declared header leaves no single-value header to read (#448).
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -3330,6 +3345,19 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AccessRefusal'
+        # Error bodies named like error types the SDK declares itself (#445).
+        '501':
+          description: Tickets are not supported here
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/not_implemented'
+        '503':
+          description: The answer of the ticket system is too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/response_too_large'
 
   # Differs from `submitTicket` only in case, so one of the two method names is numbered.
   /store/tickets/resubmissions:
@@ -3631,6 +3659,39 @@ components:
             - $ref: '#/components/schemas/TicketMood'
             - $ref: '#/components/schemas/TicketTempo'
           default: calm
+        proof:
+          $ref: '#/components/schemas/TicketProof'
+    # A discriminated union with a variant that is an empty closed object (#447).
+    TicketProof:
+      oneOf:
+        - $ref: '#/components/schemas/TicketNoProof'
+        - $ref: '#/components/schemas/TicketKeyProof'
+      discriminator:
+        propertyName: method
+        mapping:
+          none: '#/components/schemas/TicketNoProof'
+          key: '#/components/schemas/TicketKeyProof'
+    TicketNoProof:
+      type: object
+      additionalProperties: false
+    TicketKeyProof:
+      type: object
+      required: [method, signature]
+      properties:
+        method:
+          type: string
+        signature:
+          type: string
+    not_implemented:
+      type: object
+      properties:
+        reason:
+          type: string
+    response_too_large:
+      type: object
+      properties:
+        reason:
+          type: string
     AccessRefusal:
       type: object
       required: [error]

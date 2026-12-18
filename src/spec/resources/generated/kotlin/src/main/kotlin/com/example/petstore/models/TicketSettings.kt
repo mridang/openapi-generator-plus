@@ -34,4 +34,9 @@ data class TicketSettings(
      */
     @SerialName("pace")
     val pace: TicketSettingsPace? = TicketSettingsPace.fromTicketMood(TicketMood.CALM),
+    /**
+     * The `proof` property.
+     */
+    @SerialName("proof")
+    val proof: TicketProof? = null,
 )

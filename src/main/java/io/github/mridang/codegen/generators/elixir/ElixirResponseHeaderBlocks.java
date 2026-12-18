@@ -24,6 +24,11 @@ public final class ElixirResponseHeaderBlocks {
         return java.util.Collections.unmodifiableList(rows);
     }
 
+    /** One item when some header holds one value, which the {@code header} function reads. */
+    public List<Boolean> scalarReaders() {
+        return OptionalBlock.when(headers.hasScalar());
+    }
+
     /** One item when some header is read as more than text. */
     public List<Boolean> valueReaders() {
         return OptionalBlock.when(headers.readsBeyondText());

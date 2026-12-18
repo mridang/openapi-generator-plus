@@ -2896,6 +2896,17 @@ PetstoreClient.NotFoundException: conforms to Swift.Sendable
 PetstoreClient.NotFoundException: conforms to Swift.SendableMetatype
 PetstoreClient.NotFoundException: inherits from PetstoreClient.ClientException
 PetstoreClient.NotFoundException: init(message: String = "", responseBody: String? = nil, responseHeaders: ResponseHeaders? = nil, errorBody: Any? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
+PetstoreClient.NotImplemented: conforms to Swift.Decodable
+PetstoreClient.NotImplemented: conforms to Swift.Encodable
+PetstoreClient.NotImplemented: conforms to Swift.Equatable
+PetstoreClient.NotImplemented: conforms to Swift.Hashable
+PetstoreClient.NotImplemented: conforms to Swift.Sendable
+PetstoreClient.NotImplemented: conforms to Swift.SendableMetatype
+PetstoreClient.NotImplemented: func copy(reason: String?? = .none) -> NotImplemented
+PetstoreClient.NotImplemented: func encode(to: any Encoder) throws
+PetstoreClient.NotImplemented: init(from: any Decoder) throws
+PetstoreClient.NotImplemented: init(reason: String? = nil)
+PetstoreClient.NotImplemented: let reason: String?
 PetstoreClient.NotImplementedException: conforms to FoundationEssentials.LocalizedError
 PetstoreClient.NotImplementedException: conforms to PetstoreClient.OpenAPIException
 PetstoreClient.NotImplementedException: conforms to Swift.Error
@@ -2903,6 +2914,15 @@ PetstoreClient.NotImplementedException: conforms to Swift.Sendable
 PetstoreClient.NotImplementedException: conforms to Swift.SendableMetatype
 PetstoreClient.NotImplementedException: inherits from PetstoreClient.ServerException
 PetstoreClient.NotImplementedException: init(message: String = "", responseBody: String? = nil, responseHeaders: ResponseHeaders? = nil, errorBody: Any? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
+PetstoreClient.NotImplementedModelException: conforms to FoundationEssentials.LocalizedError
+PetstoreClient.NotImplementedModelException: conforms to PetstoreClient.OpenAPIException
+PetstoreClient.NotImplementedModelException: conforms to Swift.Error
+PetstoreClient.NotImplementedModelException: conforms to Swift.Sendable
+PetstoreClient.NotImplementedModelException: conforms to Swift.SendableMetatype
+PetstoreClient.NotImplementedModelException: inherits from PetstoreClient.NotImplementedException
+PetstoreClient.NotImplementedModelException: init(message: String = "", responseBody: String? = nil, responseHeaders: ResponseHeaders? = nil, errorBody: NotImplemented? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
+PetstoreClient.NotImplementedModelException: static func fromErrorResponse(statusCode: Int, headers: ResponseHeaders?, body: String, requestMethod: String?, requestPath: String?) -> ApiException
+PetstoreClient.NotImplementedModelException: var typedErrorBody: NotImplemented? { get }
 PetstoreClient.Note: conforms to Swift.Decodable
 PetstoreClient.Note: conforms to Swift.Encodable
 PetstoreClient.Note: conforms to Swift.Equatable
@@ -4576,6 +4596,17 @@ PetstoreClient.ResponseHeaders: init(lines: [String: [String]])
 PetstoreClient.ResponseHeaders: var cookies: [HTTPCookie] { get }
 PetstoreClient.ResponseHeaders: var isEmpty: Bool { get }
 PetstoreClient.ResponseHeaders: var names: [String] { get }
+PetstoreClient.ResponseTooLarge: conforms to Swift.Decodable
+PetstoreClient.ResponseTooLarge: conforms to Swift.Encodable
+PetstoreClient.ResponseTooLarge: conforms to Swift.Equatable
+PetstoreClient.ResponseTooLarge: conforms to Swift.Hashable
+PetstoreClient.ResponseTooLarge: conforms to Swift.Sendable
+PetstoreClient.ResponseTooLarge: conforms to Swift.SendableMetatype
+PetstoreClient.ResponseTooLarge: func copy(reason: String?? = .none) -> ResponseTooLarge
+PetstoreClient.ResponseTooLarge: func encode(to: any Encoder) throws
+PetstoreClient.ResponseTooLarge: init(from: any Decoder) throws
+PetstoreClient.ResponseTooLarge: init(reason: String? = nil)
+PetstoreClient.ResponseTooLarge: let reason: String?
 PetstoreClient.ResponseTooLargeException: conforms to FoundationEssentials.LocalizedError
 PetstoreClient.ResponseTooLargeException: conforms to PetstoreClient.OpenAPIException
 PetstoreClient.ResponseTooLargeException: conforms to Swift.Error
@@ -4585,6 +4616,15 @@ PetstoreClient.ResponseTooLargeException: inherits from PetstoreClient.ApiExcept
 PetstoreClient.ResponseTooLargeException: init(statusCode: Int, limit: Int, responseHeaders: ResponseHeaders? = nil, requestMethod: String? = nil, requestPath: String? = nil)
 PetstoreClient.ResponseTooLargeException: let limit: Int
 PetstoreClient.ResponseTooLargeException: override var isRetryable: Bool { get }
+PetstoreClient.ResponseTooLargeModelException: conforms to FoundationEssentials.LocalizedError
+PetstoreClient.ResponseTooLargeModelException: conforms to PetstoreClient.OpenAPIException
+PetstoreClient.ResponseTooLargeModelException: conforms to Swift.Error
+PetstoreClient.ResponseTooLargeModelException: conforms to Swift.Sendable
+PetstoreClient.ResponseTooLargeModelException: conforms to Swift.SendableMetatype
+PetstoreClient.ResponseTooLargeModelException: inherits from PetstoreClient.ServiceUnavailableException
+PetstoreClient.ResponseTooLargeModelException: init(message: String = "", responseBody: String? = nil, responseHeaders: ResponseHeaders? = nil, errorBody: ResponseTooLarge? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
+PetstoreClient.ResponseTooLargeModelException: static func fromErrorResponse(statusCode: Int, headers: ResponseHeaders?, body: String, requestMethod: String?, requestPath: String?) -> ApiException
+PetstoreClient.ResponseTooLargeModelException: var typedErrorBody: ResponseTooLarge? { get }
 PetstoreClient.RetentionLength: conforms to Swift.Copyable
 PetstoreClient.RetentionLength: conforms to Swift.Decodable
 PetstoreClient.RetentionLength: conforms to Swift.Encodable
@@ -5477,6 +5517,10 @@ PetstoreClient.SubmitTicketReplyChannelsEnum: conforms to Swift.Sendable
 PetstoreClient.SubmitTicketReplyChannelsEnum: conforms to Swift.SendableMetatype
 PetstoreClient.SubmitTicketReplyChannelsEnum: init?(rawValue: String)
 PetstoreClient.SubmitTicketReplyChannelsEnum: var description: String { get }
+PetstoreClient.SubmitTicketResponseHeaders: conforms to Swift.Sendable
+PetstoreClient.SubmitTicketResponseHeaders: conforms to Swift.SendableMetatype
+PetstoreClient.SubmitTicketResponseHeaders: let setCookie: [String]?
+PetstoreClient.SubmitTicketResponseHeaders: static func from(_: ResponseHeaders) throws -> SubmitTicketResponseHeaders
 PetstoreClient.Subscription: conforms to Swift.Decodable
 PetstoreClient.Subscription: conforms to Swift.Encodable
 PetstoreClient.Subscription: conforms to Swift.Equatable
@@ -5673,6 +5717,18 @@ PetstoreClient.Thread: func encode(to: any Encoder) throws
 PetstoreClient.Thread: init(from: any Decoder) throws
 PetstoreClient.Thread: init(topic: String? = nil)
 PetstoreClient.Thread: let topic: String?
+PetstoreClient.TicketKeyProof: conforms to Swift.Decodable
+PetstoreClient.TicketKeyProof: conforms to Swift.Encodable
+PetstoreClient.TicketKeyProof: conforms to Swift.Equatable
+PetstoreClient.TicketKeyProof: conforms to Swift.Hashable
+PetstoreClient.TicketKeyProof: conforms to Swift.Sendable
+PetstoreClient.TicketKeyProof: conforms to Swift.SendableMetatype
+PetstoreClient.TicketKeyProof: func copy(method: String? = nil, signature: String? = nil) -> TicketKeyProof
+PetstoreClient.TicketKeyProof: func encode(to: any Encoder) throws
+PetstoreClient.TicketKeyProof: init(from: any Decoder) throws
+PetstoreClient.TicketKeyProof: init(method: String = "key", signature: String)
+PetstoreClient.TicketKeyProof: let method: String
+PetstoreClient.TicketKeyProof: let signature: String
 PetstoreClient.TicketMood: case calm
 PetstoreClient.TicketMood: case urgent
 PetstoreClient.TicketMood: conforms to Swift.CaseIterable
@@ -5686,18 +5742,40 @@ PetstoreClient.TicketMood: conforms to Swift.Sendable
 PetstoreClient.TicketMood: conforms to Swift.SendableMetatype
 PetstoreClient.TicketMood: init?(rawValue: String)
 PetstoreClient.TicketMood: var description: String { get }
+PetstoreClient.TicketProof: conforms to Swift.Copyable
+PetstoreClient.TicketProof: conforms to Swift.Decodable
+PetstoreClient.TicketProof: conforms to Swift.Encodable
+PetstoreClient.TicketProof: conforms to Swift.Equatable
+PetstoreClient.TicketProof: conforms to Swift.Hashable
+PetstoreClient.TicketProof: conforms to Swift.Sendable
+PetstoreClient.TicketProof: conforms to Swift.SendableMetatype
+PetstoreClient.TicketProof: func actualInstance() -> Any
+PetstoreClient.TicketProof: func actualInstance<T>(as: T.Type) -> T?
+PetstoreClient.TicketProof: func encode(to: any Encoder) throws
+PetstoreClient.TicketProof: func hash(into: inout Hasher)
+PetstoreClient.TicketProof: init(_: AnyCodable)
+PetstoreClient.TicketProof: init(_: TicketKeyProof)
+PetstoreClient.TicketProof: init(from: any Decoder) throws
+PetstoreClient.TicketProof: static func == (: TicketProof,: TicketProof) -> Bool
+PetstoreClient.TicketProof: static func fromAnyCodable(_: AnyCodable) -> TicketProof
+PetstoreClient.TicketProof: static func fromTicketKeyProof(_: TicketKeyProof) -> TicketProof
+PetstoreClient.TicketProof: var asAnyCodable: AnyCodable? { get }
+PetstoreClient.TicketProof: var asTicketKeyProof: TicketKeyProof? { get }
+PetstoreClient.TicketProof: var isAnyCodable: Bool { get }
+PetstoreClient.TicketProof: var isTicketKeyProof: Bool { get }
 PetstoreClient.TicketSettings: conforms to Swift.Decodable
 PetstoreClient.TicketSettings: conforms to Swift.Encodable
 PetstoreClient.TicketSettings: conforms to Swift.Equatable
 PetstoreClient.TicketSettings: conforms to Swift.Hashable
 PetstoreClient.TicketSettings: conforms to Swift.Sendable
 PetstoreClient.TicketSettings: conforms to Swift.SendableMetatype
-PetstoreClient.TicketSettings: func copy(options: SubmitTicketOptionsModel?? = .none, server: GetStagingPetInfoServerModel?? = .none, pace: TicketSettingsPace?? = .none) -> TicketSettings
+PetstoreClient.TicketSettings: func copy(options: SubmitTicketOptionsModel?? = .none, server: GetStagingPetInfoServerModel?? = .none, pace: TicketSettingsPace?? = .none, proof: TicketProof?? = .none) -> TicketSettings
 PetstoreClient.TicketSettings: func encode(to: any Encoder) throws
 PetstoreClient.TicketSettings: init(from: any Decoder) throws
-PetstoreClient.TicketSettings: init(options: SubmitTicketOptionsModel? = nil, server: GetStagingPetInfoServerModel? = nil, pace: TicketSettingsPace? = nil)
+PetstoreClient.TicketSettings: init(options: SubmitTicketOptionsModel? = nil, server: GetStagingPetInfoServerModel? = nil, pace: TicketSettingsPace? = nil, proof: TicketProof? = nil)
 PetstoreClient.TicketSettings: let options: SubmitTicketOptionsModel?
 PetstoreClient.TicketSettings: let pace: TicketSettingsPace?
+PetstoreClient.TicketSettings: let proof: TicketProof?
 PetstoreClient.TicketSettings: let server: GetStagingPetInfoServerModel?
 PetstoreClient.TicketSettingsPace: conforms to Swift.Copyable
 PetstoreClient.TicketSettingsPace: conforms to Swift.Decodable
@@ -6379,6 +6457,7 @@ PetstoreClient: class NetworkException
 PetstoreClient: class NetworkTimeoutException
 PetstoreClient: class NotFoundException
 PetstoreClient: class NotImplementedException
+PetstoreClient: class NotImplementedModelException
 PetstoreClient: class OAuth2AuthorizationCodeAuthenticator
 PetstoreClient: class OAuth2ClientCredentialsAuthenticator
 PetstoreClient: class OAuth2DeviceAuthorizationAuthenticator
@@ -6391,6 +6470,7 @@ PetstoreClient: class ProjectNotFoundException
 PetstoreClient: class RejectedRequestException
 PetstoreClient: class RequestTimeoutException
 PetstoreClient: class ResponseTooLargeException
+PetstoreClient: class ResponseTooLargeModelException
 PetstoreClient: class ServerException
 PetstoreClient: class ServiceUnavailableException
 PetstoreClient: class StateConflictException
@@ -6707,6 +6787,7 @@ PetstoreClient: struct Moments
 PetstoreClient: struct NativeValues
 PetstoreClient: struct NestedMapHolder
 PetstoreClient: struct Network
+PetstoreClient: struct NotImplemented
 PetstoreClient: struct Note
 PetstoreClient: struct NoticeAcknowledgement
 PetstoreClient: struct NullableBalance
@@ -6782,6 +6863,7 @@ PetstoreClient: struct ReserveStockResponse
 PetstoreClient: struct ReservedWordFields
 PetstoreClient: struct ReservedWordRequired
 PetstoreClient: struct ResponseHeaders
+PetstoreClient: struct ResponseTooLarge
 PetstoreClient: struct RetentionLength
 PetstoreClient: struct Roster
 PetstoreClient: struct Runtime
@@ -6823,6 +6905,7 @@ PetstoreClient: struct SubmitTicket
 PetstoreClient: struct SubmitTicket0Options
 PetstoreClient: struct SubmitTicketOptions
 PetstoreClient: struct SubmitTicketOptionsModel
+PetstoreClient: struct SubmitTicketResponseHeaders
 PetstoreClient: struct Subscription
 PetstoreClient: struct Surgery
 PetstoreClient: struct SystemClock
@@ -6834,6 +6917,8 @@ PetstoreClient: struct Task
 PetstoreClient: struct TextChoice
 PetstoreClient: struct TextEntry
 PetstoreClient: struct Thread
+PetstoreClient: struct TicketKeyProof
+PetstoreClient: struct TicketProof
 PetstoreClient: struct TicketSettings
 PetstoreClient: struct TicketSettingsPace
 PetstoreClient: struct TicketsSettingsOptions

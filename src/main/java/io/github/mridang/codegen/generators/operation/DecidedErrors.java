@@ -5,9 +5,11 @@ import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.CodeNames;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.UnaryOperator;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenResponse;
@@ -21,6 +23,7 @@ public final class DecidedErrors {
 
     private final UnaryOperator<String> statusNamer;
     private final UnaryOperator<String> modelFileName;
+    private final UnaryOperator<String> schemaNamer;
     private final Map<String, List<Map<String, Object>>> rowsByOperation = new LinkedHashMap<>();
     private List<Map<String, Object>> schemas = List.of();
 
@@ -29,8 +32,13 @@ public final class DecidedErrors {
      *
      * @param statusNamer the class name of a status class, from its stem
      * @param modelFileName the file name of a model, from its class name
+     * @param rootErrorName the class name of the SDK's root error
      */
-    public DecidedErrors(UnaryOperator<String> statusNamer, UnaryOperator<String> modelFileName) {
+    public DecidedErrors(
+            UnaryOperator<String> statusNamer, UnaryOperator<String> modelFileName, String rootErrorName) {
+        Set<String> taken = new LinkedHashSet<>(ErrorResponses.sdkErrorClassNames(CodeNames.ERROR_SUFFIX));
+        taken.add(rootErrorName);
+        this.schemaNamer = model -> CodeNames.schemaErrorClassName(model, CodeNames.ERROR_SUFFIX, taken);
         this.statusNamer = statusNamer;
         this.modelFileName = modelFileName;
     }
@@ -65,8 +73,7 @@ public final class DecidedErrors {
                 declared.add(new ErrorResponses.Declared(response.code, model ? modelName(response.dataType) : null));
             }
         }
-        String suffix = CodeNames.ERROR_SUFFIX;
-        List<Map<String, Object>> rows = ErrorResponses.operationRows(declared, suffix, statusNamer);
+        List<Map<String, Object>> rows = ErrorResponses.operationRows(declared, statusNamer, schemaNamer);
         List<Map<String, Object>> withSchema = new ArrayList<>();
         for (Map<String, Object> row : rows) {
             if (Boolean.TRUE.equals(row.get("hasSchema"))) {
@@ -78,7 +85,8 @@ public final class DecidedErrors {
             withSchema.get(i).put("isLast", i == withSchema.size() - 1);
         }
         rowsByOperation.put(op.httpMethod + " " + op.path, rows);
-        schemas = ErrorResponses.distinctSchemas(new ArrayList<>(rowsByOperation.values()), suffix, statusNamer);
+        schemas = ErrorResponses.distinctSchemas(
+                new ArrayList<>(rowsByOperation.values()), statusNamer, schemaNamer);
         schemas.forEach(this::addFileNames);
 
         Map<String, Object> entries = new LinkedHashMap<>();

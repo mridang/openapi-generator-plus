@@ -720,11 +720,19 @@ interface StoreApiInterface
 
     /**
      * Submits a support ticket
+     *
+     * Request body example: A ticket that refers to an external schema URL.
+     * The first line of the description and its second line.
+     * {}
      * @param SubmitTicketOptions|null $options Options for query, header, form, and cookie parameters
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\AccessRefusalException on HTTP 403 with a {@see \PetstoreClient\Models\AccessRefusal} body
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @throws \PetstoreClient\Errors\NotImplementedModelException on HTTP 501 with a {@see \PetstoreClient\Models\NotImplemented} body
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @throws \PetstoreClient\Errors\ResponseTooLargeModelException on HTTP 503 with a {@see \PetstoreClient\Models\ResponseTooLarge} body
      */
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function submitTicket(\PetstoreClient\Models\SubmitTicket $submitTicket, ?SubmitTicketOptions $options = null): \PetstoreClient\Models\SubmitTicket;
@@ -736,6 +744,10 @@ interface StoreApiInterface
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\AccessRefusalException on HTTP 403 with a {@see \PetstoreClient\Models\AccessRefusal} body
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @throws \PetstoreClient\Errors\NotImplementedModelException on HTTP 501 with a {@see \PetstoreClient\Models\NotImplemented} body
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @throws \PetstoreClient\Errors\ResponseTooLargeModelException on HTTP 503 with a {@see \PetstoreClient\Models\ResponseTooLarge} body
      */
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function submitTicketWithHttpInfo(\PetstoreClient\Models\SubmitTicket $submitTicket, ?SubmitTicketOptions $options = null): ApiResult;

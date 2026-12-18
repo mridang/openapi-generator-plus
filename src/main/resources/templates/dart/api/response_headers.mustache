@@ -61,6 +61,7 @@ class {{className}} {
 {{/textValue}}
 {{/dartHeaders}}
       );
+{{#dartScalar}}
 
   /// The value of the header [name] in [headers] (see [ResponseHeaders.get]),
   /// run through [parse]; null when the header is absent.
@@ -72,6 +73,7 @@ class {{className}} {
     final value = headers.value(name);
     return value == null ? null : parse(value);
   }
+{{/dartScalar}}
 {{#dartSetCookie}}
 
   /// Every line of the header [name], or null when the response did not carry

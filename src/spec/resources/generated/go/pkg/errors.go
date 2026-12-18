@@ -97,6 +97,10 @@ type (
 	StateConflictException = errors_pkg.StateConflictException
 	// AccessRefusalException is the error for a response whose body is a AccessRefusal.
 	AccessRefusalException = errors_pkg.AccessRefusalException
+	// NotImplementedModelException is the error for a response whose body is a NotImplemented.
+	NotImplementedModelException = errors_pkg.NotImplementedModelException
+	// ResponseTooLargeModelException is the error for a response whose body is a ResponseTooLarge.
+	ResponseTooLargeModelException = errors_pkg.ResponseTooLargeModelException
 )
 
 // The factories of the error schemas the operations declare, one per schema.
@@ -115,6 +119,10 @@ var (
 	NewStateConflictExceptionFromResponse = errors_pkg.NewStateConflictExceptionFromResponse
 	// NewAccessRefusalExceptionFromResponse builds a AccessRefusalException from a response, or the status error when the body does not match.
 	NewAccessRefusalExceptionFromResponse = errors_pkg.NewAccessRefusalExceptionFromResponse
+	// NewNotImplementedModelExceptionFromResponse builds a NotImplementedModelException from a response, or the status error when the body does not match.
+	NewNotImplementedModelExceptionFromResponse = errors_pkg.NewNotImplementedModelExceptionFromResponse
+	// NewResponseTooLargeModelExceptionFromResponse builds a ResponseTooLargeModelException from a response, or the status error when the body does not match.
+	NewResponseTooLargeModelExceptionFromResponse = errors_pkg.NewResponseTooLargeModelExceptionFromResponse
 )
 
 // FromResponseWith is FromResponse for an operation that declares error

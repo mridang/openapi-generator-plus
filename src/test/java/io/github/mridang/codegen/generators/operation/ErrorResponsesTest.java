@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import java.util.Set;
 import java.util.Map;
 import javax.annotation.Nullable;
 import org.junit.jupiter.api.Test;
@@ -75,7 +76,13 @@ class ErrorResponsesTest {
         assertEquals("ApiException", CodeNames.defaultStatusClassName("Api", CodeNames.ERROR_SUFFIX));
         assertEquals(
                 "ProjectNotFoundException",
-                CodeNames.schemaErrorClassName("ProjectNotFound", "Exception"));
+                CodeNames.schemaErrorClassName(
+                        "ProjectNotFound", "Exception", ErrorResponses.sdkErrorClassNames("Exception")));
+        for (String model : List.of("NotImplemented", "TooManyRequests", "Network", "Serialization", "Stream")) {
+            assertEquals(
+                    model + "ModelException",
+                    CodeNames.schemaErrorClassName(model, "Exception", ErrorResponses.sdkErrorClassNames("Exception")));
+        }
     }
 
     @Test

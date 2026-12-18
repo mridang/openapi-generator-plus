@@ -29,6 +29,7 @@ use crate::errors::network_exception::NetworkException;
 use crate::errors::network_timeout_exception::NetworkTimeoutException;
 use crate::errors::not_found_exception::NotFoundException;
 use crate::errors::not_implemented_exception::NotImplementedException;
+use crate::errors::not_implemented_model_exception::NotImplementedModelException;
 use crate::errors::oauth2_authorization_code_exception::OAuth2AuthorizationCodeException;
 use crate::errors::oauth2_server_exception::OAuth2ServerException;
 use crate::errors::oauth2_token_exception::OAuth2TokenException;
@@ -39,6 +40,7 @@ use crate::errors::project_not_found_exception::ProjectNotFoundException;
 use crate::errors::rejected_request_exception::RejectedRequestException;
 use crate::errors::request_timeout_exception::RequestTimeoutException;
 use crate::errors::response_too_large_exception::ResponseTooLargeException;
+use crate::errors::response_too_large_model_exception::ResponseTooLargeModelException;
 use crate::errors::serialization_exception::SerializationException;
 use crate::errors::server_exception::ServerException;
 use crate::errors::service_unavailable_exception::ServiceUnavailableException;
@@ -127,6 +129,8 @@ impl OpenAPIException for RejectedRequestException {}
 impl OpenAPIException for UpstreamFailureException {}
 impl OpenAPIException for StateConflictException {}
 impl OpenAPIException for AccessRefusalException {}
+impl OpenAPIException for NotImplementedModelException {}
+impl OpenAPIException for ResponseTooLargeModelException {}
 
 /// Implements [`ApiErrorInfo`] for the named 4xx wrappers, which reach their
 /// [`ApiException`] through the [`ClientException`] they wrap.
@@ -308,6 +312,10 @@ pub enum Error {
     StateConflictException(Box<StateConflictException>),
     /// A response whose body is the declared error schema of its status.
     AccessRefusalException(Box<AccessRefusalException>),
+    /// A response whose body is the declared error schema of its status.
+    NotImplementedModelException(Box<NotImplementedModelException>),
+    /// A response whose body is the declared error schema of its status.
+    ResponseTooLargeModelException(Box<ResponseTooLargeModelException>),
     /// No HTTP response arrived: the connection was refused, reset or failed.
     Network(Box<NetworkException>),
     /// The call ran out of its time budget before a response arrived.
@@ -368,6 +376,8 @@ impl Error {
             Self::UpstreamFailureException(e) => Some(ApiErrorInfo::api_error(e.as_ref())),
             Self::StateConflictException(e) => Some(ApiErrorInfo::api_error(e.as_ref())),
             Self::AccessRefusalException(e) => Some(ApiErrorInfo::api_error(e.as_ref())),
+            Self::NotImplementedModelException(e) => Some(ApiErrorInfo::api_error(e.as_ref())),
+            Self::ResponseTooLargeModelException(e) => Some(ApiErrorInfo::api_error(e.as_ref())),
             Self::Network(e) => Some(ApiErrorInfo::api_error(e.as_ref())),
             Self::NetworkTimeout(e) => Some(ApiErrorInfo::api_error(e.as_ref())),
             Self::Stream(e) => Some(ApiErrorInfo::api_error(e.as_ref())),
@@ -425,6 +435,8 @@ impl Error {
             Self::UpstreamFailureException(e) => e.as_ref(),
             Self::StateConflictException(e) => e.as_ref(),
             Self::AccessRefusalException(e) => e.as_ref(),
+            Self::NotImplementedModelException(e) => e.as_ref(),
+            Self::ResponseTooLargeModelException(e) => e.as_ref(),
             Self::Network(e) => e.as_ref(),
             Self::NetworkTimeout(e) => e.as_ref(),
             Self::Stream(e) => e.as_ref(),
@@ -505,6 +517,8 @@ error_from!(
     UpstreamFailureException(UpstreamFailureException),
     StateConflictException(StateConflictException),
     AccessRefusalException(AccessRefusalException),
+    NotImplementedModelException(NotImplementedModelException),
+    ResponseTooLargeModelException(ResponseTooLargeModelException),
     Network(NetworkException),
     NetworkTimeout(NetworkTimeoutException),
     Stream(StreamException),
@@ -566,6 +580,8 @@ impl From<Box<dyn std::error::Error + Send + Sync>> for Error {
             UpstreamFailureException(UpstreamFailureException),
             StateConflictException(StateConflictException),
             AccessRefusalException(AccessRefusalException),
+            NotImplementedModelException(NotImplementedModelException),
+            ResponseTooLargeModelException(ResponseTooLargeModelException),
             Network(NetworkException),
             NetworkTimeout(NetworkTimeoutException),
             Stream(StreamException),
@@ -611,6 +627,12 @@ pub(crate) fn api_error_of<'a>(
         return Some(ApiErrorInfo::api_error(e));
     }
     if let Some(e) = error.downcast_ref::<AccessRefusalException>() {
+        return Some(ApiErrorInfo::api_error(e));
+    }
+    if let Some(e) = error.downcast_ref::<NotImplementedModelException>() {
+        return Some(ApiErrorInfo::api_error(e));
+    }
+    if let Some(e) = error.downcast_ref::<ResponseTooLargeModelException>() {
         return Some(ApiErrorInfo::api_error(e));
     }
     macro_rules! wrapped {

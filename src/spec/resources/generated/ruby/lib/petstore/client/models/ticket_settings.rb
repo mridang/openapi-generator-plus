@@ -26,7 +26,8 @@ module Petstore::Client
       ATTRIBUTE_MAP = {
         options: 'options',
         server: 'server',
-        pace: 'pace'
+        pace: 'pace',
+        proof: 'proof'
       }.freeze
 
       # Inverse mapping from JSON key to ruby attribute name.
@@ -38,7 +39,8 @@ module Petstore::Client
       OPENAPI_TYPES = {
         options: 'SubmitTicketOptionsModel',
         server: 'GetStagingPetInfoServerModel',
-        pace: 'TicketSettingsPace'
+        pace: 'TicketSettingsPace',
+        proof: 'TicketProof'
       }.freeze
 
       # Per-attribute OpenAPI `format` for properties whose wire form
@@ -113,6 +115,7 @@ module Petstore::Client
       attribute :options, Types::Any.optional.meta(omittable: true)
       attribute :server, Types::Any.optional.meta(omittable: true)
       attribute :pace, Types::Any.optional.meta(omittable: true).default(TicketMood::CALM)
+      attribute :proof, Types::Any.optional.meta(omittable: true)
     end
   end
 end
