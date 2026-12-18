@@ -945,6 +945,9 @@ module Petstore::Client
     def self.check_allowance: (untyped, String) -> void
     def self.check_allowance_badge: (untyped, String) -> void
     def self.check_allowance_tier: (untyped, String) -> void
+    def self.check_dossier_letter: (untyped, String) -> void
+    def self.check_dossier_parcel: (untyped, String) -> void
+    def self.check_dossier_signer: (untyped, String) -> void
     def self.check_edge_cases: (untyped, String) -> void
     def self.check_order: (untyped, String) -> void
     def self.check_pet: (untyped, String) -> void

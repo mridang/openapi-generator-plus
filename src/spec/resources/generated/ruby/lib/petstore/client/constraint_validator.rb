@@ -57,6 +57,9 @@ module Petstore::Client
       return check_allowance(value, prefix) if value.instance_of?(::Petstore::Client::Models::Allowance)
       return check_allowance_badge(value, prefix) if value.instance_of?(::Petstore::Client::Models::AllowanceBadge)
       return check_allowance_tier(value, prefix) if value.instance_of?(::Petstore::Client::Models::AllowanceTier)
+      return check_dossier_letter(value, prefix) if value.instance_of?(::Petstore::Client::Models::DossierLetter)
+      return check_dossier_parcel(value, prefix) if value.instance_of?(::Petstore::Client::Models::DossierParcel)
+      return check_dossier_signer(value, prefix) if value.instance_of?(::Petstore::Client::Models::DossierSigner)
       return check_edge_cases(value, prefix) if value.instance_of?(::Petstore::Client::Models::EdgeCases)
       return check_order(value, prefix) if value.instance_of?(::Petstore::Client::Models::Order)
       return check_pet(value, prefix) if value.instance_of?(::Petstore::Client::Models::Pet)
@@ -168,6 +171,45 @@ module Petstore::Client
       unless field.nil?
         path = "#{prefix}serial"
         fail_at(path, 'must be less than or equal to 18014398509481983') if above?(field, 18_014_398_509_481_983)
+      end
+      nil
+    end
+
+    # Checks the properties of a {Models::DossierLetter} in declaration order.
+    # @param value [Models::DossierLetter] the model
+    # @param prefix [String] the path of the model, ending in a dot when not empty
+    # @return [void]
+    def self.check_dossier_letter(value, prefix)
+      field = value.signer
+      unless field.nil?
+        path = "#{prefix}signer"
+        validate_value(field, "#{path}.")
+      end
+      nil
+    end
+
+    # Checks the properties of a {Models::DossierParcel} in declaration order.
+    # @param value [Models::DossierParcel] the model
+    # @param prefix [String] the path of the model, ending in a dot when not empty
+    # @return [void]
+    def self.check_dossier_parcel(value, prefix)
+      field = value.signer
+      unless field.nil?
+        path = "#{prefix}signer"
+        validate_value(field, "#{path}.")
+      end
+      nil
+    end
+
+    # Checks the properties of a {Models::DossierSigner} in declaration order.
+    # @param value [Models::DossierSigner] the model
+    # @param prefix [String] the path of the model, ending in a dot when not empty
+    # @return [void]
+    def self.check_dossier_signer(value, prefix)
+      field = value.initials
+      unless field.nil?
+        path = "#{prefix}initials"
+        fail_at(path, 'must be at most 10 characters long') if above?(field.length, 10)
       end
       nil
     end
@@ -437,6 +479,9 @@ module Petstore::Client
                          :check_allowance,
                          :check_allowance_badge,
                          :check_allowance_tier,
+                         :check_dossier_letter,
+                         :check_dossier_parcel,
+                         :check_dossier_signer,
                          :check_edge_cases,
                          :check_order,
                          :check_pet,

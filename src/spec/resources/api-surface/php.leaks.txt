@@ -543,6 +543,25 @@ class PetstoreClient\Models\LooseListing implements Ds\Hashable, Stringable | ar
 class PetstoreClient\Models\NullableBalance implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 class PetstoreClient\Models\PortExposure implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 class PetstoreClient\Models\UniqueRosters implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
+PetstoreClient\Models\DossierRecord::public function __construct(?float $value = NULL, ?Ds\Map $annotations = NULL, ?Ds\Vector $steps = NULL) [doc $annotations: Ds\Map<string,string>|null; $steps: Ds\Vector<PetstoreClient\Models\DossierStep>|null] | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
+PetstoreClient\Models\DossierRecord::public function withAnnotations(?Ds\Map $annotations): PetstoreClient\Models\DossierRecord [doc $annotations: Ds\Map<string,string>|null] | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
+PetstoreClient\Models\DossierRecord::public function withSteps(?Ds\Vector $steps): PetstoreClient\Models\DossierRecord [doc $steps: Ds\Vector<PetstoreClient\Models\DossierStep>|null] | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
+PetstoreClient\Models\DossierRecord::public readonly ?Ds\Map $annotations [doc Ds\Map<string,string>|null] | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
+PetstoreClient\Models\DossierRecord::public readonly ?Ds\Vector $steps [doc Ds\Vector<PetstoreClient\Models\DossierStep>|null] | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
+PetstoreClient\Models\DossierStep::public function __construct(?Ds\Vector $outputs = NULL, ?PetstoreClient\Models\DossierStepGate $gate = NULL, ?PetstoreClient\Models\DossierStepEffectEnum $effect = NULL) [doc $outputs: Ds\Vector<string>|null] | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
+PetstoreClient\Models\DossierStep::public function withOutputs(?Ds\Vector $outputs): PetstoreClient\Models\DossierStep [doc $outputs: Ds\Vector<string>|null] | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
+PetstoreClient\Models\DossierStep::public readonly ?Ds\Vector $outputs [doc Ds\Vector<string>|null] | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
+class PetstoreClient\Models\DossierClassification implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
+class PetstoreClient\Models\DossierHighlight implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
+class PetstoreClient\Models\DossierHighlightSubject implements Ds\Hashable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
+class PetstoreClient\Models\DossierLetter implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
+class PetstoreClient\Models\DossierParcel implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
+class PetstoreClient\Models\DossierRecord implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
+class PetstoreClient\Models\DossierRemainder implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
+class PetstoreClient\Models\DossierSigner implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
+class PetstoreClient\Models\DossierStanding implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
+class PetstoreClient\Models\DossierStep implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
+class PetstoreClient\Models\DossierStepGate implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 class PetstoreClient\Models\TrackEntry implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\EpisodeEntry implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\CatalogEntryBase implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections

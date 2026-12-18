@@ -138,6 +138,10 @@ var constraintsAllowanceTierSerial = []constraintCheck{
 	{kind: constraintMaximum, limit: 18014398509481983, rule: "must be less than or equal to 18014398509481983"},
 }
 
+var constraintsDossierSignerInitials = []constraintCheck{
+	{kind: constraintMaxLength, limit: 10, rule: "must be at most 10 characters long"},
+}
+
 var constraintsEdgeCasesSlug = []constraintCheck{
 	{kind: constraintPattern, pattern: "^\\d+/[a-z]+$", rule: "must match the pattern ^\\d+/[a-z]+$"},
 }
@@ -226,6 +230,48 @@ func validateConstraintValue(value any, path string) error {
 			}
 		}
 	case *[]models.AllowanceTier:
+		if v != nil {
+			return validateConstraintValue(*v, path)
+		}
+	case models.DossierLetter:
+		return validateDossierLetterConstraints(&v, path)
+	case *models.DossierLetter:
+		return validateDossierLetterConstraints(v, path)
+	case []models.DossierLetter:
+		for i := range v {
+			if err := validateDossierLetterConstraints(&v[i], fmt.Sprintf("%s[%d]", path, i)); err != nil {
+				return err
+			}
+		}
+	case *[]models.DossierLetter:
+		if v != nil {
+			return validateConstraintValue(*v, path)
+		}
+	case models.DossierParcel:
+		return validateDossierParcelConstraints(&v, path)
+	case *models.DossierParcel:
+		return validateDossierParcelConstraints(v, path)
+	case []models.DossierParcel:
+		for i := range v {
+			if err := validateDossierParcelConstraints(&v[i], fmt.Sprintf("%s[%d]", path, i)); err != nil {
+				return err
+			}
+		}
+	case *[]models.DossierParcel:
+		if v != nil {
+			return validateConstraintValue(*v, path)
+		}
+	case models.DossierSigner:
+		return validateDossierSignerConstraints(&v, path)
+	case *models.DossierSigner:
+		return validateDossierSignerConstraints(v, path)
+	case []models.DossierSigner:
+		for i := range v {
+			if err := validateDossierSignerConstraints(&v[i], fmt.Sprintf("%s[%d]", path, i)); err != nil {
+				return err
+			}
+		}
+	case *[]models.DossierSigner:
 		if v != nil {
 			return validateConstraintValue(*v, path)
 		}
@@ -539,6 +585,36 @@ func validateAllowanceTierConstraints(o *models.AllowanceTier, path string) erro
 		return err
 	}
 	if err := checkConstraints(o.Serial, joinConstraintPath(path, "serial"), constraintsAllowanceTierSerial); err != nil {
+		return err
+	}
+	return nil
+}
+
+func validateDossierLetterConstraints(o *models.DossierLetter, path string) error {
+	if o == nil {
+		return nil
+	}
+	if err := validateConstraintValue(o.Signer, joinConstraintPath(path, "signer")); err != nil {
+		return err
+	}
+	return nil
+}
+
+func validateDossierParcelConstraints(o *models.DossierParcel, path string) error {
+	if o == nil {
+		return nil
+	}
+	if err := validateConstraintValue(o.Signer, joinConstraintPath(path, "signer")); err != nil {
+		return err
+	}
+	return nil
+}
+
+func validateDossierSignerConstraints(o *models.DossierSigner, path string) error {
+	if o == nil {
+		return nil
+	}
+	if err := checkConstraints(o.Initials, joinConstraintPath(path, "initials"), constraintsDossierSignerInitials); err != nil {
 		return err
 	}
 	return nil

@@ -68,6 +68,26 @@ class KotlinModelViewsTest {
     }
 
     @Test
+    void aPropertyNamedLikeTheParameterOfEqualsIsReadThroughThis() {
+        assertEquals(List.of(true), receivers("other"));
+        assertEquals(List.of(), receivers("name"));
+    }
+
+    private Object receivers(String name) {
+        final Map<String, io.swagger.v3.oas.models.media.Schema<?>> components = new java.util.LinkedHashMap<>();
+        final Map<String, io.swagger.v3.oas.models.media.Schema<?>> properties = new java.util.LinkedHashMap<>();
+        properties.put(name, new io.swagger.v3.oas.models.media.StringSchema());
+        final io.swagger.v3.oas.models.media.ObjectSchema holder = new io.swagger.v3.oas.models.media.ObjectSchema();
+        holder.setProperties(new java.util.LinkedHashMap<>(properties));
+        components.put("Holder", holder);
+        return java.util.Objects.requireNonNull(views.property(new org.openapitools.codegen.CodegenProperty(),
+                java.util.Objects.requireNonNull(io.github.mridang.codegen.generators.model.SharedModelGenerator
+                        .generate(components, new BetterKotlinCodegen().modelDescriptor())
+                        .models().get(io.github.mridang.codegen.generators.model.ModelId.of("Holder")))
+                        .fields().get(0)).get("ktReceivers"));
+    }
+
+    @Test
     void aPropertyIsHashedByTheModeOfItsTypeAndWhetherItMayBeNull() {
         assertEquals("plainPresent", KotlinModelViews.hashKey(Mode.DEFAULT, true));
         assertEquals("plainNullable", KotlinModelViews.hashKey(Mode.VALUE_BASED, false));

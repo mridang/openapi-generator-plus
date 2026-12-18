@@ -257,6 +257,7 @@ public final class KotlinModelDescriptor {
                 .equalityPattern(EqualityRole.MAP_HASH_ITEM, "v{d}")
                 .equalityPattern(EqualityRole.PLAIN_HASH, "{a}.hashCode()")
                 .equalityPattern(EqualityRole.OTHER_FIELD, "other.{a}")
+                .equalityPattern(EqualityRole.SHADOWED_FIELD, "this.{a}")
                 .equalityPattern(EqualityRole.IMPLICIT_VALUE, "it")
                 .forms(ModelDescriptor.ObjectForm.DATA_CLASS, ModelDescriptor.EnumForm.NATIVE_ENUM,
                         ModelDescriptor.UnionForm.SEALED_INTERFACE);

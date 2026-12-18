@@ -82,6 +82,30 @@ internal static class ConstraintValidator
             return;
         }
         if (
+            value is global::PetstoreClient.Models.DossierLetter dossierLetterModel
+            && value.GetType() == typeof(global::PetstoreClient.Models.DossierLetter)
+        )
+        {
+            ValidateDossierLetter(dossierLetterModel, prefix);
+            return;
+        }
+        if (
+            value is global::PetstoreClient.Models.DossierParcel dossierParcelModel
+            && value.GetType() == typeof(global::PetstoreClient.Models.DossierParcel)
+        )
+        {
+            ValidateDossierParcel(dossierParcelModel, prefix);
+            return;
+        }
+        if (
+            value is global::PetstoreClient.Models.DossierSigner dossierSignerModel
+            && value.GetType() == typeof(global::PetstoreClient.Models.DossierSigner)
+        )
+        {
+            ValidateDossierSigner(dossierSignerModel, prefix);
+            return;
+        }
+        if (
             value is global::PetstoreClient.Models.EdgeCases edgeCasesModel
             && value.GetType() == typeof(global::PetstoreClient.Models.EdgeCases)
         )
@@ -282,6 +306,30 @@ internal static class ConstraintValidator
             "serial",
             "must be less than or equal to 18014398509481983"
         );
+    }
+
+    private static void ValidateDossierLetter(
+        global::PetstoreClient.Models.DossierLetter model,
+        string prefix
+    )
+    {
+        ValidateModel(model.Signer, prefix + "signer.");
+    }
+
+    private static void ValidateDossierParcel(
+        global::PetstoreClient.Models.DossierParcel model,
+        string prefix
+    )
+    {
+        ValidateModel(model.Signer, prefix + "signer.");
+    }
+
+    private static void ValidateDossierSigner(
+        global::PetstoreClient.Models.DossierSigner model,
+        string prefix
+    )
+    {
+        MaxLength(model.Initials, 10, prefix, "initials", "must be at most 10 characters long");
     }
 
     private static void ValidateEdgeCases(

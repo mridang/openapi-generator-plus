@@ -301,7 +301,7 @@
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     return other is {{classname}}{{#modelFields}} &&
-        {{#deepComparisons}}const DeepCollectionEquality().equals({{name}}, other.{{name}}){{/deepComparisons}}{{#plainComparisons}}{{name}} == other.{{name}}{{/plainComparisons}}{{/modelFields}}{{#extras}} &&
+        {{#deepComparisons}}const DeepCollectionEquality().equals({{#shadowedFields}}this.{{/shadowedFields}}{{name}}, other.{{name}}){{/deepComparisons}}{{#plainComparisons}}{{#shadowedFields}}this.{{/shadowedFields}}{{name}} == other.{{name}}{{/plainComparisons}}{{/modelFields}}{{#extras}} &&
         const DeepCollectionEquality().equals(additionalProperties, other.additionalProperties){{/extras}};
   }
 

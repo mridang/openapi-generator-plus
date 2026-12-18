@@ -63,6 +63,8 @@ dotnet_diagnostic.CA1700.severity = none
 dotnet_diagnostic.CA1008.severity = none
 dotnet_diagnostic.CA1707.severity = none
 dotnet_diagnostic.CA1711.severity = none
+# CA1712 rejects enum members that start with the name of their enum, such as FORM_TYPE_MISC in FormType.
+dotnet_diagnostic.CA1712.severity = none
 dotnet_diagnostic.CA1724.severity = none
 
 # IApiClient carries the default, no-op Dispose so a transport that owns

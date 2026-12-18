@@ -746,6 +746,133 @@ DocumentsApi.searchDocuments(options?: SearchDocumentsOptions, requestOptions?: 
 DocumentsApi.searchDocumentsWithHttpInfo(options?: SearchDocumentsOptions, requestOptions?: RequestOptions): Promise<ApiResult<DocumentShapes>>
 DocumentsApiInterface.searchDocuments(options?: SearchDocumentsOptions, requestOptions?: RequestOptions): Promise<DocumentShapes>
 DocumentsApiInterface.searchDocumentsWithHttpInfo(options?: SearchDocumentsOptions, requestOptions?: RequestOptions): Promise<ApiResult<DocumentShapes>>
+DossierClassification.__validate(): void
+DossierClassification.constructor(data?: Partial<DossierClassification>)
+DossierClassification.equals(other: unknown): boolean
+DossierClassification.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+DossierClassification.readonly template?: DossierClassificationTemplateEnum | undefined
+DossierClassification.static readonly __decimalFields: ReadonlySet<string>
+DossierClassification.static readonly __propertyNames: ReadonlySet<string>
+DossierClassification.static readonly __requiredNullableFields: ReadonlySet<string>
+DossierClassification.static readonly __stringDecimalFields: ReadonlySet<string>
+DossierClassification.static readonly __uuidFields: ReadonlySet<string>
+DossierClassification.static readonly __wireNames: Readonly<Record<string, string>>
+DossierClassification.with(patch: Partial<DossierClassification>): DossierClassification
+DossierHighlight.__validate(): void
+DossierHighlight.constructor(data?: Partial<DossierHighlight>)
+DossierHighlight.equals(other: unknown): boolean
+DossierHighlight.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+DossierHighlight.readonly subject?: DossierHighlightSubject | undefined
+DossierHighlight.static readonly __decimalFields: ReadonlySet<string>
+DossierHighlight.static readonly __propertyNames: ReadonlySet<string>
+DossierHighlight.static readonly __requiredNullableFields: ReadonlySet<string>
+DossierHighlight.static readonly __stringDecimalFields: ReadonlySet<string>
+DossierHighlight.static readonly __uuidFields: ReadonlySet<string>
+DossierHighlight.with(patch: Partial<DossierHighlight>): DossierHighlight
+DossierHighlightSubject.asDossierLetter(): DossierLetter | null
+DossierHighlightSubject.asDossierParcel(): DossierParcel | null
+DossierHighlightSubject.constructor(instance: DossierHighlightSubjectType)
+DossierHighlightSubject.equals(other: unknown): boolean
+DossierHighlightSubject.getActualInstance(): DossierHighlightSubjectType
+DossierHighlightSubject.isDossierLetter(): boolean
+DossierHighlightSubject.isDossierParcel(): boolean
+DossierHighlightSubject.static readonly ONE_OF_SCHEMAS: string[]
+DossierLetter.__validate(): void
+DossierLetter.constructor(data?: Partial<DossierLetter>)
+DossierLetter.equals(other: unknown): boolean
+DossierLetter.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+DossierLetter.readonly sheets: number
+DossierLetter.readonly signer?: DossierSigner | undefined
+DossierLetter.static readonly __decimalFields: ReadonlySet<string>
+DossierLetter.static readonly __propertyNames: ReadonlySet<string>
+DossierLetter.static readonly __requiredNullableFields: ReadonlySet<string>
+DossierLetter.static readonly __stringDecimalFields: ReadonlySet<string>
+DossierLetter.static readonly __uuidFields: ReadonlySet<string>
+DossierLetter.with(patch: Partial<DossierLetter>): DossierLetter
+DossierParcel.__validate(): void
+DossierParcel.constructor(data?: Partial<DossierParcel>)
+DossierParcel.equals(other: unknown): boolean
+DossierParcel.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+DossierParcel.readonly grams: number
+DossierParcel.readonly signer?: DossierSigner | undefined
+DossierParcel.static readonly __decimalFields: ReadonlySet<string>
+DossierParcel.static readonly __propertyNames: ReadonlySet<string>
+DossierParcel.static readonly __requiredNullableFields: ReadonlySet<string>
+DossierParcel.static readonly __stringDecimalFields: ReadonlySet<string>
+DossierParcel.static readonly __uuidFields: ReadonlySet<string>
+DossierParcel.with(patch: Partial<DossierParcel>): DossierParcel
+DossierRecord.__validate(): void
+DossierRecord.constructor(data?: Partial<DossierRecord>)
+DossierRecord.equals(other: unknown): boolean
+DossierRecord.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+DossierRecord.readonly annotations?: { [key: string]: string; } | undefined
+DossierRecord.readonly steps?: DossierStep[] | undefined
+DossierRecord.readonly value?: Decimal | undefined [uses decimal.js:Decimal]
+DossierRecord.static readonly __decimalFields: ReadonlySet<string>
+DossierRecord.static readonly __propertyNames: ReadonlySet<string>
+DossierRecord.static readonly __requiredNullableFields: ReadonlySet<string>
+DossierRecord.static readonly __stringDecimalFields: ReadonlySet<string>
+DossierRecord.static readonly __uuidFields: ReadonlySet<string>
+DossierRecord.with(patch: Partial<DossierRecord>): DossierRecord
+DossierRemainder.__validate(): void
+DossierRemainder.constructor(data?: Partial<DossierRemainder>)
+DossierRemainder.equals(other: unknown): boolean
+DossierRemainder.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+DossierRemainder.readonly form?: DossierFormType | undefined
+DossierRemainder.readonly other?: string | undefined
+DossierRemainder.readonly seal?: Uint8Array<ArrayBufferLike> | undefined
+DossierRemainder.static readonly __decimalFields: ReadonlySet<string>
+DossierRemainder.static readonly __propertyNames: ReadonlySet<string>
+DossierRemainder.static readonly __requiredNullableFields: ReadonlySet<string>
+DossierRemainder.static readonly __stringDecimalFields: ReadonlySet<string>
+DossierRemainder.static readonly __uuidFields: ReadonlySet<string>
+DossierRemainder.with(patch: Partial<DossierRemainder>): DossierRemainder
+DossierSigner.__validate(): void
+DossierSigner.constructor(data?: Partial<DossierSigner>)
+DossierSigner.equals(other: unknown): boolean
+DossierSigner.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+DossierSigner.readonly initials?: string | undefined
+DossierSigner.static readonly __decimalFields: ReadonlySet<string>
+DossierSigner.static readonly __propertyNames: ReadonlySet<string>
+DossierSigner.static readonly __requiredNullableFields: ReadonlySet<string>
+DossierSigner.static readonly __stringDecimalFields: ReadonlySet<string>
+DossierSigner.static readonly __uuidFields: ReadonlySet<string>
+DossierSigner.with(patch: Partial<DossierSigner>): DossierSigner
+DossierStanding.__validate(): void
+DossierStanding.constructor(data?: Partial<DossierStanding>)
+DossierStanding.equals(other: unknown): boolean
+DossierStanding.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+DossierStanding.readonly credit: string
+DossierStanding.static readonly __decimalFields: ReadonlySet<string>
+DossierStanding.static readonly __propertyNames: ReadonlySet<string>
+DossierStanding.static readonly __requiredNullableFields: ReadonlySet<string>
+DossierStanding.static readonly __stringDecimalFields: ReadonlySet<string>
+DossierStanding.static readonly __uuidFields: ReadonlySet<string>
+DossierStanding.with(patch: Partial<DossierStanding>): DossierStanding
+DossierStep.__validate(): void
+DossierStep.constructor(data?: Partial<DossierStep>)
+DossierStep.equals(other: unknown): boolean
+DossierStep.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+DossierStep.readonly effect?: DossierStepEffectEnum | undefined
+DossierStep.readonly gate?: DossierStepGate | undefined
+DossierStep.readonly outputs?: string[] | undefined
+DossierStep.static readonly __decimalFields: ReadonlySet<string>
+DossierStep.static readonly __propertyNames: ReadonlySet<string>
+DossierStep.static readonly __requiredNullableFields: ReadonlySet<string>
+DossierStep.static readonly __stringDecimalFields: ReadonlySet<string>
+DossierStep.static readonly __uuidFields: ReadonlySet<string>
+DossierStep.with(patch: Partial<DossierStep>): DossierStep
+DossierStepGate.__validate(): void
+DossierStepGate.constructor(data?: Partial<DossierStepGate>)
+DossierStepGate.equals(other: unknown): boolean
+DossierStepGate.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+DossierStepGate.readonly condition?: string | undefined
+DossierStepGate.static readonly __decimalFields: ReadonlySet<string>
+DossierStepGate.static readonly __propertyNames: ReadonlySet<string>
+DossierStepGate.static readonly __requiredNullableFields: ReadonlySet<string>
+DossierStepGate.static readonly __stringDecimalFields: ReadonlySet<string>
+DossierStepGate.static readonly __uuidFields: ReadonlySet<string>
+DossierStepGate.with(patch: Partial<DossierStepGate>): DossierStepGate
 DryFood.__validate(): void
 DryFood.constructor(data?: Partial<DryFood>)
 DryFood.equals(other: unknown): boolean
@@ -3520,6 +3647,17 @@ class DeviceAuthDeviceAuthorizationAuthenticator extends OAuth2DeviceAuthorizati
 class DigestAuthenticator extends BaseAuthenticator implements ChallengeAuthenticator
 class DocumentShapes
 class DocumentsApi extends BaseApi implements DocumentsApiInterface
+class DossierClassification
+class DossierHighlight
+class DossierHighlightSubject
+class DossierLetter
+class DossierParcel
+class DossierRecord
+class DossierRemainder
+class DossierSigner
+class DossierStanding
+class DossierStep
+class DossierStepGate
 class DryFood
 class EdgeCases
 class Employee
@@ -3768,6 +3906,9 @@ const DefaultsModesEnum: { readonly Low: "low"; readonly Medium: "medium"; reado
 const DocumentShapesDirectionEnum: { readonly ASC: "ASC"; readonly DESC: "DESC"; readonly Asc2: "asc"; readonly Desc2: "desc"; }
 const DocumentShapesModeEnum: { readonly On: "on"; readonly Off: "off"; }
 const DocumentShapesSignersEnum: { readonly Email: "email"; }
+const DossierClassificationTemplateEnum: { readonly Confidential: "confidential"; readonly Open: "open"; }
+const DossierFormType: { readonly DOSSIERFORMTYPEUNKNOWN: "DOSSIER_FORM_TYPE_UNKNOWN"; readonly DOSSIERFORMTYPESHORT: "DOSSIER_FORM_TYPE_SHORT"; readonly DOSSIERFORMTYPELONG: "DOSSIER_FORM_TYPE_LONG"; }
+const DossierStepEffectEnum: { readonly Attach: "attach"; readonly Detach: "detach"; }
 const EdgeCasesPhaseEnum: { readonly InStock: "In-Stock"; readonly OnHold: "on-hold"; readonly OUTOFSTOCK: "OUT_OF_STOCK"; }
 const EnumFlagsFlagEnum: { readonly True: true; }
 const EnumFlagsRatioEnum: { readonly Number1Dot5: 1.5; readonly Number2Dot5: 2.5; }
@@ -3934,6 +4075,10 @@ type DefaultsModesEnum = (typeof DefaultsModesEnum)[keyof typeof DefaultsModesEn
 type DocumentShapesDirectionEnum = (typeof DocumentShapesDirectionEnum)[keyof typeof DocumentShapesDirectionEnum]
 type DocumentShapesModeEnum = (typeof DocumentShapesModeEnum)[keyof typeof DocumentShapesModeEnum]
 type DocumentShapesSignersEnum = (typeof DocumentShapesSignersEnum)[keyof typeof DocumentShapesSignersEnum]
+type DossierClassificationTemplateEnum = (typeof DossierClassificationTemplateEnum)[keyof typeof DossierClassificationTemplateEnum]
+type DossierFormType = (typeof DossierFormType)[keyof typeof DossierFormType]
+type DossierHighlightSubjectType = DossierLetter | DossierParcel
+type DossierStepEffectEnum = (typeof DossierStepEffectEnum)[keyof typeof DossierStepEffectEnum]
 type EdgeCasesPhaseEnum = (typeof EdgeCasesPhaseEnum)[keyof typeof EdgeCasesPhaseEnum]
 type Email = string & { readonly __brand: "Email" }
 type EnumFlagsFlagEnum = (typeof EnumFlagsFlagEnum)[keyof typeof EnumFlagsFlagEnum]

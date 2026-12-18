@@ -1,12 +1,14 @@
 package io.github.mridang.codegen;
 
 import io.github.mridang.codegen.rules.DropEmptyPropertyNamesRule;
+import io.github.mridang.codegen.rules.DropScalarPropertiesRule;
 import io.github.mridang.codegen.rules.HoistDefsRule;
 import io.github.mridang.codegen.rules.HoistNestedAllOfObjectsRule;
 import io.github.mridang.codegen.rules.InlineDeepReferencesRule;
 import io.github.mridang.codegen.rules.MergeConditionalPropertiesRule;
 import io.github.mridang.codegen.rules.NormalizeDiscriminatedBasesRule;
 import io.github.mridang.codegen.rules.StreamedMediaTypeRule;
+import io.github.mridang.codegen.rules.UnwrapAnnotatedInlineSchemaRule;
 import io.github.mridang.codegen.rules.WarnUnsupportedKeywordsRule;
 import io.swagger.v3.oas.models.OpenAPI;
 import java.util.Collections;
@@ -38,6 +40,10 @@ public final class SpecPreChecks {
         new DropEmptyPropertyNamesRule().apply(openAPI, Collections.emptyMap(), logger);
         new HoistNestedAllOfObjectsRule().apply(openAPI, Collections.emptyMap(), logger);
         new MergeConditionalPropertiesRule().apply(openAPI, Collections.emptyMap(), logger);
+        // Both run before the stock normaliser and its inline model resolver, which name a model
+        // for every schema that looks like one.
+        new DropScalarPropertiesRule().apply(openAPI, Collections.emptyMap(), logger);
+        new UnwrapAnnotatedInlineSchemaRule().apply(openAPI, Collections.emptyMap(), logger);
         new NormalizeDiscriminatedBasesRule().apply(openAPI, Collections.emptyMap(), logger);
         StreamedMediaTypeRule.check(openAPI, logger);
         WarnUnsupportedKeywordsRule.check(openAPI, logger);

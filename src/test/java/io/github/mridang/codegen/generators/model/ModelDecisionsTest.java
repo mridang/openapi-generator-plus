@@ -243,6 +243,20 @@ class ModelDecisionsTest {
     }
 
     @Test
+    void anInlineEnumOfAFieldThatStartsWithASymbolIsNamedFromItsFirstLetter() {
+        Map<String, Schema<?>> c = new LinkedHashMap<>();
+        c.put("Pet", object(props("$template", enumOf("on", "off"), "__links", enumOf("a", "b"))));
+        ModelGraph g = resolved(c);
+        ModelDescriptor nesting = javaBuilder().nestsInlineEnums(true).inlineEnumName("{0}Enum").build();
+        ModelDecisions nested = ModelDecisions.decide(g, nesting);
+        assertEquals("TemplateEnum", nested.typeName(ModelId.of("Pet#$template")));
+        assertEquals("LinksEnum", nested.typeName(ModelId.of("Pet#__links")));
+        ModelDecisions suffixed = ModelDecisions.decide(g, javaBuilder().inlineEnumTypeSuffix("Enum").build());
+        assertEquals("PetTemplateEnum", suffixed.typeName(ModelId.of("Pet#$template")));
+        assertEquals("PetLinksEnum", suffixed.typeName(ModelId.of("Pet#__links")));
+    }
+
+    @Test
     void anInlineEnumIsNamedForItsOwnerItsFieldAndTheSuffixWhereTheLanguageSuffixesThem() {
         Map<String, Schema<?>> c = new LinkedHashMap<>();
         c.put("Pet", object(props("status", enumOf("on", "off"), "modes", array(enumOf("a", "b")))));

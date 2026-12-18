@@ -924,6 +924,129 @@ DocumentsApi::Future<DocumentShapes> searchDocuments(SearchDocumentsOptions? opt
 DocumentsApiInterface::DocumentsApiInterface()
 DocumentsApiInterface::Future<ApiResult<DocumentShapes>> searchDocumentsWithHttpInfo(SearchDocumentsOptions? options)
 DocumentsApiInterface::Future<DocumentShapes> searchDocuments(SearchDocumentsOptions? options)
+DossierClassification::DossierClassification copyWith({Object? template = copyUnset})
+DossierClassification::DossierClassification({DossierClassificationTemplateEnum? template})
+DossierClassification::DossierClassification.fromJson(Map<String, dynamic> json)
+DossierClassification::Map<String, dynamic> toJson()
+DossierClassification::String toString()
+DossierClassification::bool ==(Object other)
+DossierClassification::final DossierClassificationTemplateEnum? template
+DossierClassification::int get hashCode
+DossierClassificationTemplateEnum::DossierClassificationTemplateEnum(String value)
+DossierClassificationTemplateEnum::String toJson()
+DossierClassificationTemplateEnum::String toString()
+DossierClassificationTemplateEnum::enum value confidential
+DossierClassificationTemplateEnum::enum value open
+DossierClassificationTemplateEnum::final String value
+DossierClassificationTemplateEnum::static DossierClassificationTemplateEnum fromJson(String value)
+DossierFormType::DossierFormType(String value)
+DossierFormType::String toJson()
+DossierFormType::String toString()
+DossierFormType::enum value dossierformtypelong
+DossierFormType::enum value dossierformtypeshort
+DossierFormType::enum value dossierformtypeunknown
+DossierFormType::final String value
+DossierFormType::static DossierFormType fromJson(String value)
+DossierHighlight::DossierHighlight copyWith({Object? subject = copyUnset})
+DossierHighlight::DossierHighlight({DossierHighlightSubject? subject})
+DossierHighlight::DossierHighlight.fromJson(Map<String, dynamic> json)
+DossierHighlight::Map<String, dynamic> toJson()
+DossierHighlight::String toString()
+DossierHighlight::bool ==(Object other)
+DossierHighlight::final DossierHighlightSubject? subject
+DossierHighlight::int get hashCode
+DossierHighlightSubject::DossierHighlightSubject(Object? actualInstance)
+DossierHighlightSubject::DossierHighlightSubject.dossierLetter(DossierLetter value)
+DossierHighlightSubject::DossierHighlightSubject.dossierParcel(DossierParcel value)
+DossierHighlightSubject::DossierHighlightSubject.fromJson(Object? json)
+DossierHighlightSubject::DossierLetter? get asDossierLetter
+DossierHighlightSubject::DossierParcel? get asDossierParcel
+DossierHighlightSubject::Object? get actualInstance
+DossierHighlightSubject::Object? toJson()
+DossierHighlightSubject::String toString()
+DossierHighlightSubject::bool ==(Object other)
+DossierHighlightSubject::bool get isDossierLetter
+DossierHighlightSubject::bool get isDossierParcel
+DossierHighlightSubject::int get hashCode
+DossierLetter::DossierLetter copyWith({int? sheets, Object? signer = copyUnset})
+DossierLetter::DossierLetter({required int sheets, DossierSigner? signer})
+DossierLetter::DossierLetter.fromJson(Map<String, dynamic> json)
+DossierLetter::Map<String, dynamic> toJson()
+DossierLetter::String toString()
+DossierLetter::bool ==(Object other)
+DossierLetter::final DossierSigner? signer
+DossierLetter::final int sheets
+DossierLetter::int get hashCode
+DossierParcel::DossierParcel copyWith({int? grams, Object? signer = copyUnset})
+DossierParcel::DossierParcel({required int grams, DossierSigner? signer})
+DossierParcel::DossierParcel.fromJson(Map<String, dynamic> json)
+DossierParcel::Map<String, dynamic> toJson()
+DossierParcel::String toString()
+DossierParcel::bool ==(Object other)
+DossierParcel::final DossierSigner? signer
+DossierParcel::final int grams
+DossierParcel::int get hashCode
+DossierRecord::DossierRecord copyWith({Object? value = copyUnset, Object? annotations = copyUnset, Object? steps = copyUnset})
+DossierRecord::DossierRecord({double? value, Map<String, String>? annotations, List<DossierStep>? steps})
+DossierRecord::DossierRecord.fromJson(Map<String, dynamic> json)
+DossierRecord::Map<String, dynamic> toJson()
+DossierRecord::String toString()
+DossierRecord::bool ==(Object other)
+DossierRecord::final List<DossierStep>? steps
+DossierRecord::final Map<String, String>? annotations
+DossierRecord::final double? value
+DossierRecord::int get hashCode
+DossierRemainder::DossierRemainder copyWith({Object? other = copyUnset, Object? form = copyUnset, Object? seal = copyUnset})
+DossierRemainder::DossierRemainder({String? other, DossierFormType? form, Uint8List? seal})
+DossierRemainder::DossierRemainder.fromJson(Map<String, dynamic> json)
+DossierRemainder::Map<String, dynamic> toJson()
+DossierRemainder::String toString()
+DossierRemainder::bool ==(Object other)
+DossierRemainder::final DossierFormType? form
+DossierRemainder::final String? other
+DossierRemainder::final Uint8List? seal
+DossierRemainder::int get hashCode
+DossierSigner::DossierSigner copyWith({Object? initials = copyUnset})
+DossierSigner::DossierSigner({String? initials})
+DossierSigner::DossierSigner.fromJson(Map<String, dynamic> json)
+DossierSigner::Map<String, dynamic> toJson()
+DossierSigner::String toString()
+DossierSigner::bool ==(Object other)
+DossierSigner::final String? initials
+DossierSigner::int get hashCode
+DossierStanding::DossierStanding copyWith({String? credit})
+DossierStanding::DossierStanding({required String credit})
+DossierStanding::DossierStanding.fromJson(Map<String, dynamic> json)
+DossierStanding::Map<String, dynamic> toJson()
+DossierStanding::String toString()
+DossierStanding::bool ==(Object other)
+DossierStanding::final String credit
+DossierStanding::int get hashCode
+DossierStep::DossierStep copyWith({Object? outputs = copyUnset, Object? gate = copyUnset, Object? effect = copyUnset})
+DossierStep::DossierStep({List<String>? outputs, DossierStepGate? gate, DossierStepEffectEnum? effect})
+DossierStep::DossierStep.fromJson(Map<String, dynamic> json)
+DossierStep::Map<String, dynamic> toJson()
+DossierStep::String toString()
+DossierStep::bool ==(Object other)
+DossierStep::final DossierStepEffectEnum? effect
+DossierStep::final DossierStepGate? gate
+DossierStep::final List<String>? outputs
+DossierStep::int get hashCode
+DossierStepEffectEnum::DossierStepEffectEnum(String value)
+DossierStepEffectEnum::String toJson()
+DossierStepEffectEnum::String toString()
+DossierStepEffectEnum::enum value attach
+DossierStepEffectEnum::enum value detach
+DossierStepEffectEnum::final String value
+DossierStepEffectEnum::static DossierStepEffectEnum fromJson(String value)
+DossierStepGate::DossierStepGate copyWith({Object? condition = copyUnset})
+DossierStepGate::DossierStepGate({String? condition})
+DossierStepGate::DossierStepGate.fromJson(Map<String, dynamic> json)
+DossierStepGate::Map<String, dynamic> toJson()
+DossierStepGate::String toString()
+DossierStepGate::bool ==(Object other)
+DossierStepGate::final String? condition
+DossierStepGate::int get hashCode
 DownloadPetDocumentOptions::DownloadPetDocumentOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 DownloadPetDocumentOptions::final CancellationToken? cancellationToken
 DownloadPetDocumentOptions::final Map<String, String>? headers
@@ -4270,6 +4393,17 @@ class DeviceAuthorization
 class DigestAuthenticator extends BaseAuthenticator
 class DocumentShapes
 class DocumentsApi extends BaseApi implements DocumentsApiInterface
+class DossierClassification
+class DossierHighlight
+class DossierHighlightSubject
+class DossierLetter
+class DossierParcel
+class DossierRecord
+class DossierRemainder
+class DossierSigner
+class DossierStanding
+class DossierStep
+class DossierStepGate
 class DownloadPetDocumentOptions
 class DryFood
 class EdgeCases
@@ -4618,6 +4752,9 @@ enum DefaultsModesEnum
 enum DocumentShapesDirectionEnum
 enum DocumentShapesModeEnum
 enum DocumentShapesSignersEnum
+enum DossierClassificationTemplateEnum
+enum DossierFormType
+enum DossierStepEffectEnum
 enum EdgeCasesPhaseEnum
 enum EnumFlagsFlagEnum
 enum EnumFlagsRatioEnum

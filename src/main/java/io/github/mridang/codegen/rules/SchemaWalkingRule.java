@@ -31,15 +31,26 @@ abstract class SchemaWalkingRule implements CustomNormalizationRule {
     /** The document being rewritten, for a rule that follows a reference to its component. */
     @Nullable protected OpenAPI document;
 
+    /** The schema a component is replaced with before it is walked; the component itself by default. */
+    protected Schema<?> root(Schema<?> schema, Logger logger) {
+        return schema;
+    }
+
     /** Rewrites one schema in place; called once per schema, never for a {@code $ref}. */
     protected abstract void visit(Schema<?> schema, Logger logger);
 
     @Override
+    @SuppressWarnings("rawtypes")
     public final void apply(OpenAPI openAPI, Map<String, String> ruleConfig, Logger logger) {
         visited.clear();
         document = openAPI;
         if (openAPI.getComponents() != null) {
             if (openAPI.getComponents().getSchemas() != null) {
+                for (Map.Entry<String, Schema> entry : openAPI.getComponents().getSchemas().entrySet()) {
+                    if (entry.getValue() != null) {
+                        entry.setValue(root(entry.getValue(), logger));
+                    }
+                }
                 for (Object schema :
                         new ArrayList<Object>(openAPI.getComponents().getSchemas().values())) {
                     walk((Schema<?>) schema, logger);

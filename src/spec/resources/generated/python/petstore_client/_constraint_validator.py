@@ -19,6 +19,9 @@ from typing import Any, Callable, Dict, NoReturn, Optional, Pattern
 from petstore_client.models.allowance import Allowance
 from petstore_client.models.allowance_badge import AllowanceBadge
 from petstore_client.models.allowance_tier import AllowanceTier
+from petstore_client.models.dossier_letter import DossierLetter
+from petstore_client.models.dossier_parcel import DossierParcel
+from petstore_client.models.dossier_signer import DossierSigner
 from petstore_client.models.edge_cases import EdgeCases
 from petstore_client.models.order import Order
 from petstore_client.models.pet import Pet
@@ -196,6 +199,31 @@ def _check_allowance_tier(value: Any, prefix: str) -> None:
         path = _join(prefix, "serial")
         if _is_number(field_value) and field_value > 18014398509481983:
             _refuse(path, "must be less than or equal to 18014398509481983")
+
+
+def _check_dossier_letter(value: Any, prefix: str) -> None:
+    """Check a value of the DossierLetter model."""
+    field_value = getattr(value, "signer", None)
+    if field_value is not None:
+        path = _join(prefix, "signer")
+        _check_model(field_value, path)
+
+
+def _check_dossier_parcel(value: Any, prefix: str) -> None:
+    """Check a value of the DossierParcel model."""
+    field_value = getattr(value, "signer", None)
+    if field_value is not None:
+        path = _join(prefix, "signer")
+        _check_model(field_value, path)
+
+
+def _check_dossier_signer(value: Any, prefix: str) -> None:
+    """Check a value of the DossierSigner model."""
+    field_value = getattr(value, "initials", None)
+    if field_value is not None:
+        path = _join(prefix, "initials")
+        if isinstance(field_value, str) and len(field_value) > 10:
+            _refuse(path, "must be at most 10 characters long")
 
 
 def _check_edge_cases(value: Any, prefix: str) -> None:
@@ -378,6 +406,9 @@ _CHECKS: Dict[type, Callable[[Any, str], None]] = {
     Allowance: _check_allowance,
     AllowanceBadge: _check_allowance_badge,
     AllowanceTier: _check_allowance_tier,
+    DossierLetter: _check_dossier_letter,
+    DossierParcel: _check_dossier_parcel,
+    DossierSigner: _check_dossier_signer,
     EdgeCases: _check_edge_cases,
     Order: _check_order,
     Pet: _check_pet,

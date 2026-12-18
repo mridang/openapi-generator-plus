@@ -394,7 +394,7 @@ public final class CodeNames {
     /**
      * The error class that carries a schema: the model name and the language's error suffix. When that
      * is the name of an error type the SDK declares itself (a schema {@code not_implemented} beside
-     * {@code NotImplementedException}), the class takes {@code Model} before the suffix (D282).
+     * {@code NotImplementedException}), the class takes {@code Model} before the suffix (D285).
      *
      * @param modelName the model's class name
      * @param suffix the language's error suffix

@@ -230,7 +230,7 @@ public final class ModelDecisions {
      */
     private static String inlineEnumName(ModelId id, ModelDescriptor descriptor) {
         String key = id.key();
-        String location = key.substring(key.lastIndexOf('#') + 1);
+        String location = withoutLeadingSymbols(key.substring(key.lastIndexOf('#') + 1));
         while (location.length() > 4 && location.endsWith("Item")) {
             location = location.substring(0, location.length() - 4);
         }
@@ -274,7 +274,7 @@ public final class ModelDecisions {
         String key = id.key();
         int hash = key.indexOf('#');
         if (hash > 0 && model instanceof EnumModel && descriptor.inlineEnumTypeSuffix() != null) {
-            String location = key.substring(hash + 1);
+            String location = withoutLeadingSymbols(key.substring(hash + 1));
             while (location.endsWith("Item") && location.length() > 4) {
                 location = location.substring(0, location.length() - 4);
             }
@@ -290,6 +290,15 @@ public final class ModelDecisions {
                     + descriptor.inlineEnumTypeSuffix();
         }
         return key.replace('.', '_');
+    }
+
+    /**
+     * A field's wire name without the symbols it starts with ({@code $template}, {@code _links}), so
+     * the enum named after it starts with a letter: a type name that starts with an underscore is a
+     * variable in Elixir, is not a class name in RBS and is refused by ktlint.
+     */
+    private static String withoutLeadingSymbols(String location) {
+        return location.replaceFirst("^[^\\p{L}\\p{N}]+(?=\\p{L})", "");
     }
 
     private static String capitalize(String s) {

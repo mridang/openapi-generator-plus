@@ -360,6 +360,7 @@ loop perSchemeAuthModules
 loop perSchemeOAuthModules
 loop placeholders
 loop plainComparisons
+loop shadowedFields
 loop plainMethods
 loop plainNames
 loop presenceChecks
