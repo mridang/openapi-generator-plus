@@ -81,7 +81,7 @@ Every 3.1 and 3.2 construct, what happens today, and the plan. "Shared" means on
 | C22 | media type `itemSchema` | 3.2 | cannot load | the loader sets `schema` to the item schema (the streaming design types `T` as the schema of the media type) and carries `x-oas32-sequential`; behaviour is the streaming design's `<op>Stream` | #68 |
 | C23 | sequential media types (`application/jsonl`, `application/x-ndjson`, `application/json-seq`, `text/event-stream`) | 3.2 | `OnlyAllowJsonRule` strips them, except `application/json-seq`, which streams as records since #71 (D236); `multipart/mixed` with an item schema streams as parts (D285) | exactly `docs/design/streaming.md`; this plan adds only the `itemSchema` mapping and the `ONLY_ALLOW_JSON` exemption it already lists | #71, #72 |
 | C24 | response media type chosen among several | 3.0 | `effectiveMediaType` picks the first (`AbstractBetterCodegen.java:3645`) | new per-call choice; needs its own design (R9) | #73; done as D167 (per-call Accept) |
-| C25 | `prefixEncoding`, `itemEncoding` (ordered multipart) | 3.2 | cannot load | done in all twelve SDKs as an unnamed-part list (D287); nested encoding in a part still reported (D286) | #69; D287 |
+| C25 | `prefixEncoding`, `itemEncoding` (ordered multipart) | 3.2 | cannot load | done in all twelve SDKs as an unnamed-part list, nested encoding included (D287) | #69; D287 |
 | C26 | Encoding Object `headers`; `style`, `explode`, `allowReserved` | 3.0 | contentType only | needs its own design (R9) | #74, #75; done as D165 (style, explode) and D166 (contentType, headers) |
 | C27 | Response Object `summary` | 3.2 | cannot load | carrier; docs only; a response with no `description` is accepted; shared | #76 |
 | C28 | response `headers` as typed fields | 3.0 | raw map only (`ApiHttpResponse.headers`) | needs its own design (R9) | #77; done as D168 |
@@ -202,7 +202,7 @@ All in `src/main/java/io/github/mridang/codegen/` unless noted. Order is the ord
 | parameter `style: cookie` | `style` removed, `x-oas32-style: cookie` | shared decorator |
 | `components.mediaTypes` and `$ref` to one | each reference replaced by a copy, map removed | |
 | media type `itemSchema` | `schema` set to it when absent, `x-oas32-sequential: true` | streaming design |
-| `itemEncoding`, `prefixEncoding` | `x-oas32-itemEncoding`, `x-oas32-prefixEncoding` | multipart design (R9) |
+| `itemEncoding`, `prefixEncoding` | `x-oas32-itemEncoding`, `x-oas32-prefixEncoding` | done (D287) |
 | response `summary` | `x-oas32-summary` | doc builder |
 | Example `dataValue`, `serializedValue` | `x-oas32-dataValue`, `x-oas32-serializedValue` | doc builder |
 | Tag `summary`, `parent`, `kind` | `x-oas32-summary`, `x-oas32-parent`, `x-oas32-kind` | `injectTagMetadata` |

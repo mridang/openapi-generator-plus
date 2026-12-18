@@ -942,9 +942,7 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
         carry(part, "encoding", NESTED_ENCODING_CARRIER);
         carry(part, PREFIX_ENCODING, PREFIX_ENCODING_CARRIER);
         carry(part, ITEM_ENCODING, ITEM_ENCODING_CARRIER);
-        /* The model carries the encoding; no SDK sends the nested body yet, so the part is sent as declared. */
-        warn(warnings, pointer, "nested encoding in a multipart part is not generated yet;"
-                + " the part is sent as declared (#69)");
+        /* The part keeps its nested encoding, which every SDK sends as a multipart body of its own (D287). */
     }
 
     private static boolean hasNestedKeywords(final ObjectNode part) {

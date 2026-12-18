@@ -437,7 +437,7 @@ Java is decided separately. A schema named `File` is a model and is referenced a
 
 **Decision.** The 3.2 `prefixEncoding` and `itemEncoding` describe the parts of a multipart body whose schema is an array: unnamed parts in order, each with its own encoding. The SDKs build multipart bodies only from an object schema (one named part per property), so supporting them needs a new request body kind (an ordered list of unnamed parts, with per-position encoding) in all twelve transports, a new public argument shape, and a fixture that only a 3.2 document can hold, while the petstore must stay 3.1 for the mock server. The per-part machinery it would use (a part's Content-Type and headers) exists since D166. The work is left open in #69 rather than built half-way (#69).
 
-**Consequences.** A 3.2 document that declares them still loads; the keywords are carried and reported by the 3.2 loader (D286), and such a body is generated as it was before.
+**Consequences.** A 3.2 document that declares them still loads; the keywords are carried and reported by the 3.2 loader (D286), and such a body is generated as it was before. Superseded by D287: all twelve SDKs now generate the positional body and its nested encoding.
 
 ## D180: The public API guard is built from each documentation tool's own output
 
@@ -912,7 +912,7 @@ Each item below was weighed and left out on purpose, or deferred to an open issu
 ### Deferred to an issue
 
 * **Sequential request bodies (#71).** A request body that is a stream of JSON Lines items or multipart parts is not generated; request bodies stream only as bytes (O5). A caller serialises the items and passes the bytes.
-* **Positional multipart parts (#69, D172) and typed tuples (#85, D188).** Each changes generated output in all twelve languages and is waiting for its own change.
+* **Typed tuples (#85, D188)** change generated output in all twelve languages and are waiting for their own change. Positional multipart parts (#69, D172) are done in D287.
 * **Minimum-runtime test runs for java, php, ruby, dart, go and swift (#111) and the Dart browser client (#115).** The README and SKILLS fences are compiled already; these runs extend the test setup and do not change the SDKs.
 
 ### Settled differences between languages
@@ -1028,7 +1028,7 @@ Decision D251: the generated test suite that checks the generator against the pe
 
 Nothing below is decided. Each item is an open issue, and the list can change.
 
-* [#69](https://github.com/mridang/openapi-generator-plus/issues/69): positional multipart parts with `prefixEncoding` and `itemEncoding` (deferred by D172; the loader reports them, D286).
+* [#69](https://github.com/mridang/openapi-generator-plus/issues/69): positional multipart parts with `prefixEncoding` and `itemEncoding` (deferred by D172, then generated in all twelve SDKs by D287).
 * [#85](https://github.com/mridang/openapi-generator-plus/issues/85): typed tuples for `prefixItems` (deferred by D188).
 * [#111](https://github.com/mridang/openapi-generator-plus/issues/111): test the minimum supported runtimes (the code fences are compiled already).
 * [#115](https://github.com/mridang/openapi-generator-plus/issues/115): cover the Dart browser client and derive the keyword lists from the toolchains.
@@ -1054,7 +1054,7 @@ Nothing below is decided. Each item is an open issue, and the list can change.
 
 **Decision.** Option 3. The 3.2 loader moves `prefixEncoding` and `itemEncoding` to the carriers `x-oas32-prefixEncoding` and `x-oas32-itemEncoding` and warns once per media type: that the parts are not generated yet and the body is sent with its named parts only. A positional encoding on a media type that is not multipart is reported as ignored, and one beside `encoding` as exclusive, as the specification requires. Under `strictSpec` each warning fails the run, as any other loader warning does. The generated output is unchanged. Option 1 waits for the public argument shape of an ordered body, which is an owner decision (the design in [docs/design/openapi-31-32.md](design/openapi-31-32.md), R9), and nested `encoding` inside a part is still not read.
 
-**Consequences.** Superseded by D287 for the positional keywords: their "not generated yet" warning is removed now that all twelve SDKs generate them. The nested-encoding warning stays until nested encoding is generated. Test: `OpenApi32ParserExtensionTest`, the `positional` and `multipart` cases.
+**Consequences.** Superseded by D287: the warnings for positional keywords and for valid nested encoding are removed now that all twelve SDKs generate them. The loader still reports a nested encoding on a part that is not multipart, one nested deeper than one level, and one beside `encoding`. Test: `OpenApi32ParserExtensionTest`, the `positional` and `multipart` cases.
 
 ## D287: Ordered multipart parts are a list argument, with the encoding chosen by position
 
@@ -1064,4 +1064,4 @@ Nothing below is decided. Each item is an open issue, and the list can change.
 
 **Decision.** Option 2, in all twelve SDKs, only the idiom differing. A multipart body whose schema is an array (or that declares `itemSchema`) takes one ordered list argument named for the body, its element type the item type of the schema, with no wrapper type. The shared decision (`PositionalEncoding.encodingAt`) gives part `i` the Encoding Object of `prefixEncoding[i]`, else `itemEncoding`, and the wire rule applies that object's Content-Type and fixed headers as D166 does for a named part. An unnamed part has no `name` in its Content-Disposition. The loader carries `prefixEncoding`, `itemEncoding` and a part's nested `encoding`, `prefixEncoding`, `itemEncoding` to carriers (`x-oas32-*`), one level deep, and generation of a nested body is not built yet.
 
-**Consequences.** This is an additive public argument, not a change to existing names. All twelve SDKs now generate the ordered body: the shared model stamps the positional table (`PositionalParts`), and each language sends the list as unnamed parts (`be6a1c8124`, `b0472a2b74`, `9b50d4abf4`). No language needed an impossibility record. The loader no longer warns about positional parts, which D286 had reported. Nested encoding inside a part (`encoding`, `prefixEncoding`, `itemEncoding` one level in) is not generated yet and still gets the loader warning of D286. Tests: `PositionalEncodingTest`, `PositionalPartsTest`, the per-language view tests, and the positional and nested cases of `OpenApi32ParserExtensionTest`.
+**Consequences.** This is an additive public argument, not a change to existing names. All twelve SDKs now generate the ordered body: the shared model stamps the positional table (`PositionalParts`), and each language sends the list as unnamed parts (`be6a1c8124`, `b0472a2b74`, `9b50d4abf4`). No language needed an impossibility record. The loader no longer warns about positional parts, which D286 had reported. Nested encoding inside a part (`encoding`, `prefixEncoding`, `itemEncoding` one level in) is generated in all twelve SDKs: the part is sent as a multipart body of its own, under its declared multipart Content-Type and with its own boundary, a named body as its JSON form with each property under its declared encoding and a positional body as an ordered list. The recorded limit: a binary property of a named nested body is sent as its base64 text inside the JSON form in every SDK, not as raw bytes through the file-part path. Tests: `PositionalEncodingTest`, `PositionalPartsTest`, the per-language view tests, and the positional and nested cases of `OpenApi32ParserExtensionTest`.

@@ -371,7 +371,7 @@ class OpenApi32ParserExtensionTest {
     }
 
     @Test
-    @DisplayName("a valid nested encoding is carried and reported as not generated yet")
+    @DisplayName("a valid nested encoding is carried without a warning, as every SDK sends it (D287)")
     void nestedEncodingIsCarriedAndReported() throws IOException {
         final ObjectNode root = (ObjectNode) Json.mapper().readTree(
                 "{\"openapi\":\"3.2.0\",\"paths\":{\"/x\":{\"post\":{\"requestBody\":{\"content\":"
@@ -387,8 +387,7 @@ class OpenApi32ParserExtensionTest {
                 () -> assertEquals("text/plain", item.get(OpenApi32ParserExtension.PREFIX_ENCODING_CARRIER)
                         .get(0).get("contentType").asText()),
                 () -> assertFalse(item.has("prefixEncoding")),
-                () -> assertEquals(List.of("nested encoding in a multipart part is not generated yet; the part is sent"
-                        + " as declared (#69)"), loaderMessages(root)));
+                () -> assertEquals(List.of(), loaderMessages(root)));
     }
 
     @Test
