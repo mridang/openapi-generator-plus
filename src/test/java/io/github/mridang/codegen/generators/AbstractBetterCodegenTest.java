@@ -833,6 +833,26 @@ class AbstractBetterCodegenTest {
   }
 
   @Test
+  @DisplayName("a C# union of two scalar variants writes the first instead of an empty object")
+  void aCSharpUnionOfScalarVariantsIsWrittenWhole(@TempDir final Path dir) throws IOException {
+    final Path spec = dir.resolve("openapi.yaml");
+    Files.writeString(spec, "openapi: 3.1.0\ninfo:\n  title: Probe\n  version: '1'\npaths: {}\n"
+        + "components:\n  schemas:\n    Seconds:\n      anyOf:\n"
+        + "        - {type: number, minimum: 30}\n        - {type: number, maximum: 86400}\n",
+        StandardCharsets.UTF_8);
+    final Path out = dir.resolve("out");
+    ProbeGenerator.generate("csharp-plus", Map.of("skipFormatter", "true"), out, spec.toString());
+
+    try (java.util.stream.Stream<Path> files = Files.walk(out)) {
+      final String model = Files.readString(
+          files.filter(f -> f.endsWith("Seconds.cs")).findFirst().orElseThrow());
+      assertTrue(model.contains("JsonSerializer.Serialize(writer, value.MatchedInstances[0], options);"
+          + "\n                    return;"), model);
+      assertTrue(!model.contains("continue;"), model);
+    }
+  }
+
+  @Test
   @DisplayName("a property named like its model takes the Value suffix where the language forbids it")
   // Only C# can clash here: the camel-cased Swift and Dart field never equals the PascalCase type.
   void propertyNamedLikeItsModelIsRenamedWhereForbidden(@TempDir final Path dir) throws IOException {
