@@ -796,6 +796,7 @@ module Petstore::Client
     def unusable_response: (untyped, String) -> Errors::ApiException
     def advertised_encodings: () -> String
     def decompress_body: (untyped, untyped, Hash[String, _ContentDecoder]) -> untyped
+    def zstd_inflate: (String) -> String
     def connection: () -> untyped
     def build_connection: () -> untyped
     def proxy_settings: (String?) -> (String | Hash[Symbol, untyped])?
