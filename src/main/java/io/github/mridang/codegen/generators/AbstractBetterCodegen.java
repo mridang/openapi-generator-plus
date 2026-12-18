@@ -8973,6 +8973,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         opDecorator.put("hasScopeSummary", !scopeSummary.isEmpty());
         opDecorator.put("scopesNote", scopeSummary.isEmpty()
                 ? "" : "Requires the OAuth scopes " + scopeSummary + ".");
+        opDecorator.put("scopedCalls", SecurityRequirements.scopedCalls(alternatives, this::scopeStringLiteral));
+        opDecorator.put("unscopedCalls", SecurityRequirements.unscopedCalls(alternatives));
         final List<Map<String, Object>> groups = securityRequirements.securityGroups(operation, openAPI);
         opDecorator.put("securityGroups", groups);
         boolean allOf = false;
@@ -9104,6 +9106,17 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final String trimmed = title.trim();
         final String stripped = trimmed.replaceFirst("(?i)\\s+sdk$", "").trim();
         return stripped.isEmpty() ? trimmed : stripped;
+    }
+
+    /**
+     * Escapes a scope or scheme name for the inside of the string literal an operation passes
+     * its scopes in (#271). The default is a double-quoted literal without interpolation.
+     *
+     * @param name the name as the document spells it
+     * @return the body of the literal
+     */
+    protected String scopeStringLiteral(final String name) {
+        return name.replace("\\", "\\\\").replace("\"", "\\\"");
     }
 
     /**

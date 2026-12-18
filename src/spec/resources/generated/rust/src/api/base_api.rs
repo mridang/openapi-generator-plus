@@ -491,6 +491,43 @@ impl BaseApi {
             .find_map(|scheme| self.scheme_authenticators.get(*scheme).cloned())
     }
 
+    /// [`Self::authenticator_for_alternatives`] for an operation that requires
+    /// OAuth scopes: the chosen credential asks for a token with the scopes of
+    /// its scheme. With no scheme credential, the client's single authenticator
+    /// does so when exactly one scheme names scopes.
+    pub(crate) fn authenticator_for_scoped_alternatives(
+        &self,
+        alternatives: &[&[&str]],
+        scopes: &[(&str, &[&str])],
+    ) -> Option<Arc<dyn Authenticator>> {
+        let scoped = |found: Arc<dyn Authenticator>, wanted: &[&str]| {
+            found.with_scopes(wanted).unwrap_or(found)
+        };
+        for schemes in alternatives {
+            let held: Vec<Arc<dyn Authenticator>> = schemes
+                .iter()
+                .filter_map(|scheme| {
+                    let found = self.scheme_authenticators.get(*scheme).cloned()?;
+                    Some(match scopes.iter().find(|(id, _)| id == scheme) {
+                        Some((_, wanted)) => scoped(found, wanted),
+                        None => found,
+                    })
+                })
+                .collect();
+            if held.is_empty() || held.len() != schemes.len() {
+                continue;
+            }
+            if held.len() == 1 {
+                return held.into_iter().next();
+            }
+            return Some(Arc::new(CombinedAuthenticator { parts: held }));
+        }
+        match scopes {
+            [(_, wanted)] => self.authenticator.as_ref()?.with_scopes(wanted),
+            _ => None,
+        }
+    }
+
     /// The credential of the first alternative whose schemes the client all
     /// holds, or `None` when no alternative is fully held. An alternative that
     /// names several schemes needs all of them: their headers, query

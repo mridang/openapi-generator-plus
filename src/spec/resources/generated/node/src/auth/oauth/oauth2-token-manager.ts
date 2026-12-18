@@ -47,6 +47,30 @@ export class OAuth2TokenManager {
   /* The id_token of the last token response: null when it carried none, an
    * empty string when its value was not a JSON string. */
   private lastIdToken: string | null = null;
+  /* One manager per scope set an operation asks for, sharing this one's client. */
+  private readonly scoped = new Map<string, OAuth2TokenManager>();
+
+  /**
+   * The manager that caches the token of one scope set. The order and
+   * repetition of the scopes do not matter: the same set always yields the
+   * same manager, so each set is fetched once and cached on its own.
+   *
+   * @param scopes the scopes of the set
+   * @returns the manager of that set
+   */
+  forScopes(scopes: readonly string[]): OAuth2TokenManager {
+    const key = [...new Set(scopes)].sort().join(" ");
+    let manager = this.scoped.get(key);
+    if (manager === undefined) {
+      manager = new OAuth2TokenManager();
+      this.scoped.set(key, manager);
+    }
+    if (this.apiClient !== null) {
+      manager.setApiClient(this.apiClient);
+    }
+    manager.stopped = this.stopped;
+    return manager;
+  }
 
   /**
    * The wall clock, in milliseconds, every token expiry is measured against, read from the
@@ -62,6 +86,7 @@ export class OAuth2TokenManager {
    */
   stop(): void {
     this.stopped = true;
+    this.scoped.forEach((manager) => manager.stop());
   }
 
   /**
@@ -242,6 +267,7 @@ export class OAuth2TokenManager {
   invalidateAccessToken(): void {
     this.accessToken = null;
     this.tokenExpiry = null;
+    this.scoped.forEach((manager) => manager.invalidateAccessToken());
   }
 
   /**

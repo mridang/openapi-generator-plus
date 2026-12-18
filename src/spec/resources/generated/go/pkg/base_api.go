@@ -213,6 +213,7 @@ type invokeApiParams struct {
 	auth           Authenticator           // noAuth for an operation declared with `security: []`, otherwise nil
 	schemes        []string                // ids of the security schemes the operation accepts, in spec order
 	schemeGroups   [][]string              // the security alternatives in spec order; a group of several ids needs all of them at once
+	scopes         map[string][]string     // the OAuth scopes the operation requires, by scheme id; nil when it names none
 	rawBody        bool                    // body is a format:binary value sent verbatim under any contentType
 	ctx            context.Context         // per-call context; cancelling it aborts the request (nil means Background)
 	order          []string                // spec declaration order of the query and form parameter names
@@ -379,6 +380,11 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 	var effectiveAuth Authenticator
 	if params.auth != noAuth {
 		effectiveAuth = b.authenticator
+		if len(params.scopes) == 1 && effectiveAuth != nil {
+			for _, scopes := range params.scopes {
+				effectiveAuth = scopedAuthenticator(effectiveAuth, scopes)
+			}
+		}
 		/* An alternative that names several schemes is satisfied only when the
 		 * client holds a credential for each; the first satisfied alternative
 		 * with more than one scheme sends all of them. */
@@ -390,7 +396,7 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 			members := make([]Authenticator, 0, len(group))
 			for _, scheme := range group {
 				if credential := b.credentials[scheme]; credential != nil {
-					members = append(members, credential)
+					members = append(members, scopedAuthenticator(credential, params.scopes[scheme]))
 				}
 			}
 			if len(members) == len(group) {
@@ -404,7 +410,7 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 				break
 			}
 			if credential := b.credentials[scheme]; credential != nil {
-				effectiveAuth = credential
+				effectiveAuth = scopedAuthenticator(credential, params.scopes[scheme])
 				break
 			}
 		}
@@ -1768,4 +1774,19 @@ func isValidCookieValue(value string) bool {
 		}
 	}
 	return true
+}
+
+/* scopedAuthenticator is the authenticator asking for a token with the OAuth
+ * scopes of the operation, when its grant can request one. */
+func scopedAuthenticator(authenticator Authenticator, scopes []string) Authenticator {
+	scopable, ok := authenticator.(interface {
+		WithScopes(scopes []string) auth.HttpAwareAuthenticator
+	})
+	if !ok || len(scopes) == 0 {
+		return authenticator
+	}
+	if scoped, ok := scopable.WithScopes(scopes).(Authenticator); ok {
+		return scoped
+	}
+	return authenticator
 }

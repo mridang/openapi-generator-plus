@@ -260,7 +260,10 @@ defmodule PetstoreClient.Api.AdoptionsApi do
     # order that the client holds; nil when it holds none of them, which
     # leaves the call to the client-level authenticator. There is no per-call
     # credential.
-    auth = PetstoreClient.Api.BaseApi.scheme_auth(api, ["adoptionAuth"])
+    auth =
+      PetstoreClient.Api.BaseApi.scheme_auth(api, ["adoptionAuth"], %{
+        "adoptionAuth" => ["adoptions:write"]
+      })
 
     if is_nil(adoption) do
       raise ArgumentError,
@@ -627,7 +630,10 @@ defmodule PetstoreClient.Api.AdoptionsApi do
     # order that the client holds; nil when it holds none of them, which
     # leaves the call to the client-level authenticator. There is no per-call
     # credential.
-    auth = PetstoreClient.Api.BaseApi.scheme_auth(api, ["adoptionClientAuth"])
+    auth =
+      PetstoreClient.Api.BaseApi.scheme_auth(api, ["adoptionClientAuth"], %{
+        "adoptionClientAuth" => ["adoptions:read"]
+      })
 
     if is_nil(adoption_id) or adoption_id == "" do
       raise ArgumentError,

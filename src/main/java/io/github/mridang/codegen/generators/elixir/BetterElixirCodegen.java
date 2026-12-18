@@ -1603,4 +1603,10 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                 "response_headers", NamingConvention.SNAKE_CASE.apply(headers.className()) + ".ex").toString());
     }
 
+
+    /** A hash and a brace interpolate in an Elixir string literal. */
+    @Override
+    protected String scopeStringLiteral(final String name) {
+        return super.scopeStringLiteral(name).replace("#{", "\\#{");
+    }
 }

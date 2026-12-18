@@ -15,7 +15,7 @@ import Foundation
 /// shared ``ApiClient`` with the same transport configuration (proxy, TLS, timeouts)
 /// as regular API calls.
 public class OAuth2ClientCredentialsAuthenticator: BaseAuthenticator, HttpAwareAuthenticator,
-  AccessTokenInvalidating, @unchecked Sendable
+  AccessTokenInvalidating, ScopedTokenRequesting, @unchecked Sendable
 {
   private let _host: String
   private let clientID: String
@@ -23,7 +23,7 @@ public class OAuth2ClientCredentialsAuthenticator: BaseAuthenticator, HttpAwareA
   private let tokenURL: String
   private let scopes: [String]
   private let clientAuthMethod: ClientAuthMethod
-  private let tokenManager: OAuth2TokenManager
+  private var tokenManager: OAuth2TokenManager
 
   /// Creates a new client credentials authenticator.
   public init(
@@ -38,6 +38,18 @@ public class OAuth2ClientCredentialsAuthenticator: BaseAuthenticator, HttpAwareA
     self.clientAuthMethod = clientAuthMethod
     self.tokenManager = OAuth2TokenManager()
     super.init()
+  }
+
+  /// Returns an authenticator that requests and caches its tokens for the given scopes.
+  public func withScopes(_ scopes: [String]) -> any Authenticator {
+    if scopes.isEmpty || Set(scopes) == Set(self.scopes) {
+      return self
+    }
+    let scoped = OAuth2ClientCredentialsAuthenticator(
+      host: _host, clientID: clientID, clientSecret: clientSecret, tokenURL: tokenURL,
+      scopes: scopes, clientAuthMethod: clientAuthMethod)
+    scoped.tokenManager = tokenManager.forScopes(scopes)
+    return scoped
   }
 
   /// Drops the cached access token so that the next call fetches a fresh one

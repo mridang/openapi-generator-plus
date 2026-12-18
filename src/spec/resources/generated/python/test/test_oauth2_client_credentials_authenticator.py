@@ -20,6 +20,9 @@ from petstore_client.auth.oauth.oauth2_client_credentials_authenticator import (
 )
 from petstore_client.api_http_response import ApiHttpResponse, ResponseHeaders
 from petstore_client.errors import ApiException, OAuth2ServerException
+from petstore_client.api.base_api import BaseApi
+from petstore_client.auth.authenticator import Authenticator
+from urllib.parse import parse_qs
 
 
 class _SentRequest(NamedTuple):
@@ -256,6 +259,45 @@ class TestOAuth2ClientCredentialsAuthenticator:
         rendered = repr(auth)
         assert "my_client_secret" not in rendered
         assert "***" in rendered
+
+
+class TestOAuth2ClientCredentialsScopeSets:
+    @pytest.mark.bhv("authscopes001")
+    def test_one_token_is_requested_and_cached_per_scope_set(self) -> None:
+        api_client = _ScriptedApiClient(
+            ApiHttpResponse(200, '{"access_token": "t"}', ResponseHeaders({}))
+        )
+        auth = OAuth2ClientCredentialsAuthenticator(
+            host="https://api.example.com",
+            client_id="my-client",
+            client_secret="cs",
+            token_url="https://auth.example.com/token",
+            scopes=["base"],
+        )
+        auth.set_api_client(cast(Any, api_client))
+        base = _BaseApiUnderTest(auth)
+        for scopes in (
+            ["read"],
+            ["write", "read"],
+            ["read"],
+            ["read", "write"],
+            None,
+            None,
+        ):
+            declared = {"first": scopes} if scopes else None
+            found = base.resolve(declared) or auth
+            found.get_auth_headers()
+        sent = [parse_qs(str(request.body))["scope"] for request in api_client.requests]
+        assert sent == [["read"], ["write read"], ["base"]]
+
+
+class _BaseApiUnderTest(BaseApi):
+    def __init__(self, authenticator: Authenticator) -> None:
+        self._authenticator = authenticator
+        self._scheme_authenticators = {}
+
+    def resolve(self, scopes: Any) -> Any:
+        return self._scheme_authenticator("first", scopes=scopes)
 
 
 class TestOAuth2ClientCredentialsRequiredConfiguration:

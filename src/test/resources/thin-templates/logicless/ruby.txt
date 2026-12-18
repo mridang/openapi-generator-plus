@@ -523,3 +523,4 @@ loop vendorExtensions.rubyOp.binaryBlocks
 loop vendorExtensions.rubyOp.fileReturns
 loop vendorExtensions.rubyOp.typeReturns
 loop vendorExtensions.rubyOp.noReturns
+loop vendorExtensions.op.scopedCalls

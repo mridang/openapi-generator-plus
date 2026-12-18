@@ -1206,6 +1206,7 @@ def PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.new/8 (String
 def PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator.close/1
 def PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator.invalidate_access_token/1 (t()) :: :ok
 def PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator.new/6 (String.t(), String.t() | nil, String.t() | nil, String.t(), [String.t()], keyword()) :: t()
+def PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator.with_scopes/2 (t(), [String.t()]) :: t()
 def PetstoreClient.Auth.OAuth.OAuth2DeviceAuthorizationAuthenticator.close/1
 def PetstoreClient.Auth.OAuth.OAuth2DeviceAuthorizationAuthenticator.invalidate_access_token/1 (t()) :: :ok
 def PetstoreClient.Auth.OAuth.OAuth2DeviceAuthorizationAuthenticator.new/6 (String.t(), String.t() | nil, String.t(), String.t(), [String.t()], keyword()) :: t()
@@ -1217,6 +1218,7 @@ def PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticator.set_access_token/2 (t(
 def PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticator.close/1
 def PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticator.invalidate_access_token/1 (t()) :: :ok
 def PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticator.new/8 (String.t(), String.t() | nil, String.t() | nil, String.t(), String.t() | nil, String.t() | nil, [String.t()], keyword()) :: t()
+def PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticator.with_scopes/2 (t(), [String.t()]) :: t()
 def PetstoreClient.Auth.OAuth.OAuth2TokenManager.begin_pkce/1 (pid()) :: String.t()
 def PetstoreClient.Auth.OAuth.OAuth2TokenManager.child_spec/1
 def PetstoreClient.Auth.OAuth.OAuth2TokenManager.code_verifier/1 (pid()) :: String.t() | nil

@@ -177,6 +177,39 @@ class SecurityRequirementsTest {
     }
 
     @Test
+    @DisplayName("scoped calls hold each scheme with scopes once, from the first alternative that names it")
+    void scopedCallsHoldEachSchemeWithScopesOnce() {
+        final List<Map<String, Object>> alternatives = List.of(
+                alternativeOf("key", List.of()),
+                alternativeOf("machine", List.of("write", "a\"b")),
+                alternativeOf("machine", List.of("read")),
+                alternativeOf("user", List.of("me")));
+        final List<Map<String, Object>> expected = List.of(Map.of("schemes", List.of(
+                Map.of("schemeLiteral", "<machine>", "separator", ", ", "scopes", List.of(
+                        Map.of("literal", "<write>", "separator", ", "),
+                        Map.of("literal", "<a\"b>", "separator", ""))),
+                Map.of("schemeLiteral", "<user>", "separator", "", "scopes", List.of(
+                        Map.of("literal", "<me>", "separator", ""))))));
+        assertAll(
+                () -> assertEquals(expected,
+                        SecurityRequirements.scopedCalls(alternatives, name -> "<" + name + ">")),
+                () -> assertEquals(List.of(), SecurityRequirements.unscopedCalls(alternatives)));
+    }
+
+    @Test
+    @DisplayName("an operation whose schemes name no scope has no scoped call")
+    void unscopedCallsCoverOperationsWithoutScopes() {
+        final List<Map<String, Object>> alternatives = List.of(alternativeOf("key", List.of()));
+        assertAll(
+                () -> assertEquals(List.of(), SecurityRequirements.scopedCalls(alternatives, name -> name)),
+                () -> assertEquals(List.of(Map.of()), SecurityRequirements.unscopedCalls(alternatives)));
+    }
+
+    private static Map<String, Object> alternativeOf(String schemeId, List<String> scopes) {
+        return Map.of("schemes", List.of(Map.of("schemeId", schemeId, "scopes", scopes)));
+    }
+
+    @Test
     @DisplayName("only schemes that declare a description are listed, with the text decoded")
     void schemeDescriptionsListOnlyDescribedSchemes() {
         final Components components = new Components();

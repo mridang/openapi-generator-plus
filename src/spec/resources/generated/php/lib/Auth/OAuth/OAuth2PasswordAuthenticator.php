@@ -61,7 +61,7 @@ class OAuth2PasswordAuthenticator extends BaseAuthenticator implements HttpAware
     private readonly ClientAuthMethod $clientAuthMethod;
 
     /** @var OAuth2TokenManager Token lifecycle manager. */
-    private readonly OAuth2TokenManager $tokenManager;
+    private OAuth2TokenManager $tokenManager;
 
     /**
      * Create a new password authenticator.
@@ -97,6 +97,26 @@ class OAuth2PasswordAuthenticator extends BaseAuthenticator implements HttpAware
         $this->scopes = $scopes;
         $this->clientAuthMethod = $clientAuthMethod;
         $this->tokenManager = new OAuth2TokenManager();
+    }
+
+    /**
+     * This authenticator asking for a token with the OAuth scopes one operation
+     * requires. Each scope set has its own cached token; no scopes, or the
+     * configured set, is this authenticator itself. The generated operations call it.
+     *
+     * @param array<array-key, string> $scopes
+     */
+    public function withScopes(array $scopes): self
+    {
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        if ($scopes === [] || (array_diff($scopes, $this->scopes) === [] && array_diff($this->scopes, $scopes) === [])) {
+            return $this;
+        }
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        $scoped = new self($this->host, $this->clientId, $this->clientSecret, $this->tokenUrl, $this->username, $this->password, $scopes, $this->refreshUrl, $this->clientAuthMethod);
+        $scoped->tokenManager = $this->tokenManager->forScopes($scopes);
+
+        return $scoped;
     }
 
     /**

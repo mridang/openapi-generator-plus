@@ -424,3 +424,6 @@ loop vendorExtensions.ex.tokenPaged
 loop vendorExtensions.ex.typedItems
 loop vendorExtensions.ex.untypedItems
 loop vendorExtensions.ex.urlPaged
+loop vendorExtensions.op.scopedCalls
+loop schemes
+loop scopes

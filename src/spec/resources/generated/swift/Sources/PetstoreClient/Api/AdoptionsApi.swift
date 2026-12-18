@@ -64,7 +64,7 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
       accepts: ["application/json"],
       contentType: "application/json",
       returnType: "Adoption",
-      auth: schemeAuthenticator(["adoptionAuth"]),
+      auth: schemeAuthenticator(["adoptionAuth"], scopes: ["adoptionAuth": ["adoptions:write"]]),
       operation: "AdoptionsApi.createAdoption",
       operationId: "createAdoption",
       urlTemplate: "/adoptions",
@@ -246,7 +246,8 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
       accepts: ["application/json"],
       contentType: "application/json",
       returnType: "AdoptionResult",
-      auth: schemeAuthenticator(["adoptionClientAuth"]),
+      auth: schemeAuthenticator(
+        ["adoptionClientAuth"], scopes: ["adoptionClientAuth": ["adoptions:read"]]),
       operation: "AdoptionsApi.getAdoption",
       operationId: "getAdoption",
       urlTemplate: "/adoptions/{adoptionId}",

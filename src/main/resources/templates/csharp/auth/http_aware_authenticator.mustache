@@ -31,4 +31,13 @@ public interface IHttpAwareAuthenticator : IAuthenticator
     /// </summary>
     /// <param name="apiClient">The shared API client instance.</param>
     void SetApiClient(IApiClient apiClient);
+
+    /// <summary>
+    /// This authenticator asking for a token with the OAuth scopes one operation requires. The
+    /// generated operations call it. A grant that can request a token on its own returns an
+    /// authenticator that caches one token per scope set; every other one returns itself.
+    /// </summary>
+    /// <param name="scopes">The scopes the operation requires.</param>
+    /// <returns>The authenticator to send the operation with.</returns>
+    IHttpAwareAuthenticator WithScopes(IReadOnlyList<string> scopes) => this;
 }

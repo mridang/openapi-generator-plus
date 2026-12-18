@@ -1625,6 +1625,7 @@ method (*petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator).Host() st
 method (*petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator).InvalidateAccessToken()
 method (*petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator).SetApiClient(petstore/pkg/auth.ApiClient)
 method (*petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator).WithClientAuthMethod(petstore/pkg/auth/oauth.ClientAuthMethod) *petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator
+method (*petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator).WithScopes([]string) petstore/pkg/auth.HttpAwareAuthenticator
 method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).AuthHeaders() map[string]string
 method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).AuthHeadersOrError() (map[string]string, error)
 method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).AuthHeadersOrErrorContext(context.Context) (map[string]string, error)
@@ -1650,7 +1651,9 @@ method (*petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator).Host() string
 method (*petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator).InvalidateAccessToken()
 method (*petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator).SetApiClient(petstore/pkg/auth.ApiClient)
 method (*petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator).WithClientAuthMethod(petstore/pkg/auth/oauth.ClientAuthMethod) *petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator
+method (*petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator).WithScopes([]string) petstore/pkg/auth.HttpAwareAuthenticator
 method (*petstore/pkg/auth/oauth.OAuth2TokenManager).Exchange(string, map[string]string) error
+method (*petstore/pkg/auth/oauth.OAuth2TokenManager).ForScopes([]string) *petstore/pkg/auth/oauth.OAuth2TokenManager
 method (*petstore/pkg/auth/oauth.OAuth2TokenManager).GetAccessToken(string, map[string]string) (string, error)
 method (*petstore/pkg/auth/oauth.OAuth2TokenManager).GetAccessTokenWithHeaders(string, map[string]string, map[string]string) (string, error)
 method (*petstore/pkg/auth/oauth.OAuth2TokenManager).GetAccessTokenWithRefresh(string, string, map[string]string, map[string]string) (string, error)

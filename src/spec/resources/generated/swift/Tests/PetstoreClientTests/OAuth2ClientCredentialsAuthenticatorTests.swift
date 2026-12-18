@@ -312,6 +312,33 @@ import Testing
     #expect(auth.host() == "https://api.example.com")
   }
 
+  // bhv: authscopes001
+  @Test("one token is requested and cached per scope set")
+  func testOneTokenIsRequestedAndCachedPerScopeSet() async throws {
+    // Three responses are enqueued: a fourth token request would trap on an empty array.
+    let client = MockApiClient()
+    for token in ["read", "write-read", "base"] {
+      client.responses.append(
+        makeResponse(body: "{\"access_token\":\"\(token)\",\"expires_in\":3600}"))
+    }
+    let auth = OAuth2ClientCredentialsAuthenticator(
+      host: "https://api.example.com", clientID: "my-client", clientSecret: "cs",
+      tokenURL: "https://auth.example.com/token", scopes: ["base"])
+    auth.setApiClient(client)
+
+    var tokens: [String] = []
+    for scopes in [["read"], ["write", "read"], ["read"], ["read", "write"], ["base"], []] {
+      let headers = try await auth.withScopes(scopes).authHeaders()
+      tokens.append(headers["Authorization"] ?? "")
+    }
+
+    #expect(
+      tokens == [
+        "Bearer read", "Bearer write-read", "Bearer read", "Bearer write-read", "Bearer base",
+        "Bearer base",
+      ])
+  }
+
   // bhv: authoauthtwoclientcred003
   @Test("caches token across calls")
   func testCachesTokenAcrossCalls() async throws {

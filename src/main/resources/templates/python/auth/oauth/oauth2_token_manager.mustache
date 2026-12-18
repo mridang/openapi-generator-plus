@@ -3,7 +3,7 @@
 import json
 import re
 import threading
-from typing import Callable, Dict, Optional
+from typing import Callable, Dict, Iterable, Optional
 
 from ...api_client import ApiClient
 from ...clock import Clock, SystemClock, clock_of
@@ -47,6 +47,27 @@ class OAuth2TokenManager:
         self._last_id_token: Optional[str] = None
         self._stopped = False
         self._lock = threading.Lock()
+        # One manager per scope set an operation asks for, sharing this one's client.
+        self._scoped: Dict[str, "OAuth2TokenManager"] = {}
+        self._scoped_lock = threading.Lock()
+
+    def for_scopes(self, scopes: Iterable[str]) -> "OAuth2TokenManager":
+        """Return the manager that caches the token of one scope set.
+
+        The order and repetition of ``scopes`` do not matter: the same set
+        always yields the same manager, so each set is fetched once and
+        cached on its own.
+        """
+        key = " ".join(sorted(set(scopes)))
+        with self._scoped_lock:
+            manager = self._scoped.get(key)
+            if manager is None:
+                manager = OAuth2TokenManager()
+                self._scoped[key] = manager
+        if self._api_client is not None:
+            manager.set_api_client(self._api_client)
+        manager._stopped = self._stopped
+        return manager
 
     def stop(self) -> None:
         """Stop the token manager.
@@ -55,6 +76,9 @@ class OAuth2TokenManager:
         manager has been stopped; stopping again does nothing.
         """
         self._stopped = True
+        with self._scoped_lock:
+            for manager in self._scoped.values():
+                manager.stop()
 
     def _require_running(self) -> None:
         if self._stopped:
@@ -211,6 +235,10 @@ class OAuth2TokenManager:
         with self._lock:
             self._access_token = None
             self._token_expiry = None
+        with self._scoped_lock:
+            scoped = list(self._scoped.values())
+        for manager in scoped:
+            manager.invalidate_access_token()
 
     def set_access_token(self, token: str) -> None:
         """Manually set an access token, bypassing the token endpoint.

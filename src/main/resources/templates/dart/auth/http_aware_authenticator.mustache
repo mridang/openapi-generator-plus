@@ -29,6 +29,14 @@ abstract class HttpAwareAuthenticator implements Authenticator {
   void setApiClient(ApiClient client);
 }
 
+/// An authenticator that can request a token with the OAuth scopes one operation
+/// requires. Each scope set has its own cached token. The generated operations call it.
+abstract class ScopedTokenRequesting {
+  /// This authenticator asking for a token with [scopes]; no scopes, or the
+  /// configured set, is this authenticator itself.
+  Authenticator withScopes(List<String> scopes);
+}
+
 /// An authenticator that caches an access token and can drop it.
 ///
 /// The SDK calls [invalidateAccessToken] when the API answers 401, then asks

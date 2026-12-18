@@ -482,3 +482,5 @@ loop vendorExtensions.cs.fixedContentTypes
 template csharp/api/declared_argument.mustache
 loop nullables
 loop nullDefaults
+loop vendorExtensions.op.scopedCalls
+loop schemes

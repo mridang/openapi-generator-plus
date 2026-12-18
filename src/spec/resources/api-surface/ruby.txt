@@ -1033,6 +1033,7 @@ Petstore::Client::Auth::OAuth::OAuth2ClientCredentialsAuthenticator#host() [doc 
 Petstore::Client::Auth::OAuth::OAuth2ClientCredentialsAuthenticator#inspect() [doc return: String]
 Petstore::Client::Auth::OAuth::OAuth2ClientCredentialsAuthenticator#invalidate_access_token() [doc return: void]
 Petstore::Client::Auth::OAuth::OAuth2ClientCredentialsAuthenticator#to_s() [doc return: String]
+Petstore::Client::Auth::OAuth::OAuth2ClientCredentialsAuthenticator#with_scopes(scopes)
 Petstore::Client::Auth::OAuth::OAuth2ClientCredentialsAuthenticator.new(host, client_id, client_secret, token_url, scopes, client_auth_method: ?) [doc param host: String; param client_id: String; param client_secret: String; param token_url: String; param scopes: Array<String>; param client_auth_method: Symbol; return: OAuth2ClientCredentialsAuthenticator]
 Petstore::Client::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator#api_client=(client) [doc param client: ApiClient; return: void]
 Petstore::Client::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator#auth_headers() [doc return: Hash{String => String}]
@@ -1057,11 +1058,13 @@ Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator#host() [doc return: S
 Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator#inspect() [doc return: String]
 Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator#invalidate_access_token() [doc return: void]
 Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator#to_s() [doc return: String]
+Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator#with_scopes(scopes)
 Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator.new(host, client_id, client_secret, token_url, username, password, scopes, refresh_url: ?, client_auth_method: ?) [doc param host: String; param client_id: String; param client_secret: String; param token_url: String; param username: String; param password: String; param scopes: Array<String>; param refresh_url: String, nil; param client_auth_method: Symbol; return: OAuth2PasswordAuthenticator]
 Petstore::Client::Auth::OAuth::OAuth2TokenManager#access_token=(token) [doc param token: String; return: void]
 Petstore::Client::Auth::OAuth::OAuth2TokenManager#api_client=(value) [doc param value: ApiClient; return: void]
 Petstore::Client::Auth::OAuth::OAuth2TokenManager#exchange(token_url, params, extra_headers = ?, &id_token_check) [doc param token_url: String; param params: Hash{String => String}; return: String; yieldparam id_token: String, nil]
 Petstore::Client::Auth::OAuth::OAuth2TokenManager#exchanged?() [doc return: Boolean]
+Petstore::Client::Auth::OAuth::OAuth2TokenManager#for_scopes(scopes)
 Petstore::Client::Auth::OAuth::OAuth2TokenManager#get_access_token(token_url, params, extra_headers = ?, refresh_url: ?) [doc param token_url: String; param params: Hash{String => String}; param refresh_url: String, nil; raise: RuntimeError; raise: ::Petstore::Client::Errors::OAuth2ServerException; raise: ::Petstore::Client::Errors::OAuth2TokenException; return: String]
 Petstore::Client::Auth::OAuth::OAuth2TokenManager#invalidate_access_token() [doc return: void]
 Petstore::Client::Auth::OAuth::OAuth2TokenManager#mark_exchanged() [doc return: void]
@@ -4106,6 +4109,8 @@ protected Petstore::Client::Api::BaseApi#invoke_api_for_json_lines(method, path,
 protected Petstore::Client::Api::BaseApi#invoke_api_for_result(method, path, query_params, header_params, body, accepts, content_type, return_type, auth = ?, raw_body: ?, operation_id: ?, request_options: ?, error_schemas: ?, spec_operation_id: ?, url_template: ?, stream: ?, idle_timeout: ?) [doc param method: String; param path: String; param query_params: Hash; param header_params: Hash; param body: Object, nil; param accepts: Array<String>; param content_type: String, nil; param return_type: String, Hash{Integer, String => String}, nil; param auth: Object, nil; param operation_id: String, nil; param request_options: Object, nil; param error_schemas: Hash{String => Class}, nil; param spec_operation_id: String, nil; param url_template: String, nil; param stream: Boolean; param idle_timeout: Numeric, nil; raise: Errors::ApiException; raise: Errors::SerializationException; return: ApiResult]
 protected Petstore::Client::Api::BaseApi#invoke_api_for_sse(method, path, query_params, header_params, body, accepts, content_type, auth = ?, item_type: ?, terminator: ?, stream_options: ?, raw_body: ?, operation_id: ?, request_options: ?, error_schemas: ?, spec_operation_id: ?, url_template: ?) [doc param method: String; param path: String; param query_params: Hash; param header_params: Hash; param body: Object, nil; param accepts: Array<String>; param content_type: String, nil; param auth: Object, nil; param item_type: String, nil; param terminator: String, nil; param stream_options: StreamOptions, nil; param operation_id: String, nil; param request_options: Object, nil; param error_schemas: Hash{String => Class}, nil; param spec_operation_id: String, nil; param url_template: String, nil; raise: Errors::ApiException; return: SseStream]
 protected Petstore::Client::Api::BaseApi#invoke_api_for_stream(method, path, query_params, header_params, body, accepts, content_type, auth = ?, raw_body: ?, operation_id: ?, request_options: ?, error_schemas: ?, spec_operation_id: ?, url_template: ?) [doc param method: String; param path: String; param query_params: Hash; param header_params: Hash; param body: Object, nil; param accepts: Array<String>; param content_type: String, nil; param auth: Object, nil; param operation_id: String, nil; param request_options: Object, nil; param error_schemas: Hash{String => Class}, nil; param spec_operation_id: String, nil; param url_template: String, nil; raise: Errors::ApiException; return: ApiResult]
-protected Petstore::Client::Api::BaseApi#requirement_authenticator(*groups) [doc param groups: Array<Array<String>>; return: Authenticator, nil]
-protected Petstore::Client::Api::BaseApi#scheme_authenticator(*names) [doc param names: Array<String>; return: Authenticator, nil]
+protected Petstore::Client::Api::BaseApi#requirement_authenticator(*groups, scopes: ?) [doc param groups: Array<Array<String>>; return: Authenticator, nil]
+protected Petstore::Client::Api::BaseApi#scheme_authenticator(*names, scopes: ?) [doc param names: Array<String>; return: Authenticator, nil]
+protected Petstore::Client::Api::BaseApi#scoped_authenticator(found, scopes)
+protected Petstore::Client::Api::BaseApi#scoped_fallback(scopes)
 protected Petstore::Client::Auth::AllOfAuthenticator#parts()

@@ -147,6 +147,25 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticator do
     PetstoreClient.Auth.OAuth.OAuth2TokenManager.invalidate_access_token(self.token_manager)
   end
 
+  @doc """
+  This authenticator asking for a token with the OAuth scopes one operation
+  requires. Each scope set has its own cached token; no scopes, or the
+  configured set, is this authenticator itself. The generated operations call it.
+  """
+  @spec with_scopes(t(), [String.t()]) :: t()
+  def with_scopes(%__MODULE__{} = self, scopes) do
+    if scopes == [] or MapSet.equal?(MapSet.new(scopes), MapSet.new(self.scopes)) do
+      self
+    else
+      %{
+        self
+        | scopes: scopes,
+          token_manager:
+            PetstoreClient.Auth.OAuth.OAuth2TokenManager.for_scopes(self.token_manager, scopes)
+      }
+    end
+  end
+
   @impl PetstoreClient.Auth.Authenticator
   def host(%__MODULE__{} = self), do: self.host
 
