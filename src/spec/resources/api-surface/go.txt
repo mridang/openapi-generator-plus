@@ -72,8 +72,17 @@ const petstore/pkg/models.DossierClassificationTemplateEnumOpen petstore/pkg/mod
 const petstore/pkg/models.DossierFormTypeDOSSIERFORMTYPELONG petstore/pkg/models.DossierFormType = "DOSSIER_FORM_TYPE_LONG"
 const petstore/pkg/models.DossierFormTypeDOSSIERFORMTYPESHORT petstore/pkg/models.DossierFormType = "DOSSIER_FORM_TYPE_SHORT"
 const petstore/pkg/models.DossierFormTypeDOSSIERFORMTYPEUNKNOWN petstore/pkg/models.DossierFormType = "DOSSIER_FORM_TYPE_UNKNOWN"
+const petstore/pkg/models.DossierLifetimeChannelsEnumCourier petstore/pkg/models.DossierLifetimeChannelsEnum = "courier"
+const petstore/pkg/models.DossierLifetimeChannelsEnumEvent petstore/pkg/models.DossierLifetimeChannelsEnum = "event"
+const petstore/pkg/models.DossierLifetimeChannelsEnumPortal petstore/pkg/models.DossierLifetimeChannelsEnum = "portal"
+const petstore/pkg/models.DossierModeDefault petstore/pkg/models.DossierMode = "default"
+const petstore/pkg/models.DossierModeStrict petstore/pkg/models.DossierMode = "strict"
+const petstore/pkg/models.DossierOriginSystemEnumCourier petstore/pkg/models.DossierOriginSystemEnum = "courier"
+const petstore/pkg/models.DossierOriginSystemEnumPortal petstore/pkg/models.DossierOriginSystemEnum = "portal"
 const petstore/pkg/models.DossierStepEffectEnumAttach petstore/pkg/models.DossierStepEffectEnum = "attach"
 const petstore/pkg/models.DossierStepEffectEnumDetach petstore/pkg/models.DossierStepEffectEnum = "detach"
+const petstore/pkg/models.DossierStepKindApprove petstore/pkg/models.DossierStepKind = "approve"
+const petstore/pkg/models.DossierStepKindReview petstore/pkg/models.DossierStepKind = "review"
 const petstore/pkg/models.EdgeCasesPhaseEnumInStock petstore/pkg/models.EdgeCasesPhaseEnum = "In-Stock"
 const petstore/pkg/models.EdgeCasesPhaseEnumOUTOFSTOCK petstore/pkg/models.EdgeCasesPhaseEnum = "OUT_OF_STOCK"
 const petstore/pkg/models.EdgeCasesPhaseEnumOnHold petstore/pkg/models.EdgeCasesPhaseEnum = "on-hold"
@@ -322,6 +331,7 @@ field petstore/pkg/models.Allowance.ByGroup *map[string][]petstore/pkg/models.Al
 field petstore/pkg/models.Allowance.Codes *[]string `json:"codes,omitempty"`
 field petstore/pkg/models.Allowance.Confirmed *petstore/pkg/models.AllowanceConfirmedEnum `json:"confirmed,omitempty"`
 field petstore/pkg/models.Allowance.Count *int32 `json:"count,omitempty"`
+field petstore/pkg/models.Allowance.Fee *float64 `json:"fee,omitempty"`
 field petstore/pkg/models.Allowance.Grade *petstore/pkg/models.AllowanceGradeEnum `json:"grade,omitempty"`
 field petstore/pkg/models.Allowance.Label *string `json:"label,omitempty"`
 field petstore/pkg/models.Allowance.Limits *map[string]int32 `json:"limits,omitempty"`
@@ -413,11 +423,15 @@ field petstore/pkg/models.DossierClassification.Template *petstore/pkg/models.Do
 field petstore/pkg/models.DossierHighlight.Subject *petstore/pkg/models.DossierHighlightSubject `json:"subject,omitempty"`
 field petstore/pkg/models.DossierLetter.Sheets int64 `json:"sheets"`
 field petstore/pkg/models.DossierLetter.Signer *petstore/pkg/models.DossierSigner `json:"signer,omitempty"`
+field petstore/pkg/models.DossierLifetime.Channels *[]petstore/pkg/models.DossierLifetimeChannelsEnum `json:"channels,omitempty"`
+field petstore/pkg/models.DossierLifetime.Seconds *petstore/pkg/models.DossierSeconds `json:"seconds,omitempty"`
+field petstore/pkg/models.DossierOrigin.System petstore/pkg/models.DossierOriginSystemEnum `json:"system"`
 field petstore/pkg/models.DossierParcel.Grams int64 `json:"grams"`
 field petstore/pkg/models.DossierParcel.Signer *petstore/pkg/models.DossierSigner `json:"signer,omitempty"`
 field petstore/pkg/models.DossierRecord.Annotations *map[string]string `json:"annotations,omitempty"`
 field petstore/pkg/models.DossierRecord.Steps *[]petstore/pkg/models.DossierStep `json:"steps,omitempty"`
 field petstore/pkg/models.DossierRecord.Value *float64 `json:"value,omitempty"`
+field petstore/pkg/models.DossierRecord.Window float64 `json:"window"`
 field petstore/pkg/models.DossierRemainder.Form *petstore/pkg/models.DossierFormType `json:"form,omitempty"`
 field petstore/pkg/models.DossierRemainder.Other *string `json:"other,omitempty"`
 field petstore/pkg/models.DossierRemainder.Seal *[]byte `json:"seal,omitempty"`
@@ -425,8 +439,15 @@ field petstore/pkg/models.DossierSigner.Initials *string `json:"initials,omitemp
 field petstore/pkg/models.DossierStanding.Credit string `json:"credit"`
 field petstore/pkg/models.DossierStep.Effect *petstore/pkg/models.DossierStepEffectEnum `json:"effect,omitempty"`
 field petstore/pkg/models.DossierStep.Gate *petstore/pkg/models.DossierStepGate `json:"gate,omitempty"`
+field petstore/pkg/models.DossierStep.Kind *petstore/pkg/models.DossierStepKind `json:"kind,omitempty"`
+field petstore/pkg/models.DossierStep.Labels *[]string `json:"labels,omitempty"`
+field petstore/pkg/models.DossierStep.Mode *petstore/pkg/models.DossierMode `json:"mode,omitempty"`
 field petstore/pkg/models.DossierStep.Outputs *[]string `json:"outputs,omitempty"`
+field petstore/pkg/models.DossierStep.Phase *petstore/pkg/models.DossierStepKind `json:"phase,omitempty"`
+field petstore/pkg/models.DossierStep.Tag *petstore/pkg/models.DossierTag `json:"tag,omitempty"`
+field petstore/pkg/models.DossierStep.Verdict *petstore/pkg/models.DossierVerdict `json:"verdict,omitempty"`
 field petstore/pkg/models.DossierStepGate.Condition *string `json:"condition,omitempty"`
+field petstore/pkg/models.DossierTag.Text *string `json:"text,omitempty"`
 field petstore/pkg/models.DryFood.FoodType string `json:"foodType"`
 field petstore/pkg/models.DryFood.PricePerKg *github.com/shopspring/decimal.Decimal `json:"pricePerKg,omitempty"`
 field petstore/pkg/models.DryFood.WeightKg float64 `json:"weightKg"`
@@ -777,6 +798,7 @@ field petstore/pkg/options.GetAdoptionOptions.MaxFee *float64
 field petstore/pkg/options.GetAdoptionOptions.MinFee *float64
 field petstore/pkg/options.GetBySwatchOptions.PreferredSwatch *petstore/pkg/models.Swatch
 field petstore/pkg/options.GetBySwatchOptions.QuerySwatch *petstore/pkg/models.Swatch
+field petstore/pkg/options.GetLedgerEntryOptions.AccountId2 *string
 field petstore/pkg/options.GetNativeValuesOptions.Address4 *net/netip.Addr
 field petstore/pkg/options.GetNativeValuesOptions.Amount *github.com/shopspring/decimal.Decimal
 field petstore/pkg/options.GetNativeValuesOptions.Delay *time.Duration
@@ -1020,7 +1042,11 @@ func petstore/pkg/models.AllDocumentShapesModeEnumValues() []petstore/pkg/models
 func petstore/pkg/models.AllDocumentShapesSignersEnumValues() []petstore/pkg/models.DocumentShapesSignersEnum
 func petstore/pkg/models.AllDossierClassificationTemplateEnumValues() []petstore/pkg/models.DossierClassificationTemplateEnum
 func petstore/pkg/models.AllDossierFormTypeValues() []petstore/pkg/models.DossierFormType
+func petstore/pkg/models.AllDossierLifetimeChannelsEnumValues() []petstore/pkg/models.DossierLifetimeChannelsEnum
+func petstore/pkg/models.AllDossierModeValues() []petstore/pkg/models.DossierMode
+func petstore/pkg/models.AllDossierOriginSystemEnumValues() []petstore/pkg/models.DossierOriginSystemEnum
 func petstore/pkg/models.AllDossierStepEffectEnumValues() []petstore/pkg/models.DossierStepEffectEnum
+func petstore/pkg/models.AllDossierStepKindValues() []petstore/pkg/models.DossierStepKind
 func petstore/pkg/models.AllEdgeCasesPhaseEnumValues() []petstore/pkg/models.EdgeCasesPhaseEnum
 func petstore/pkg/models.AllEnumFlagsFlagEnumValues() []petstore/pkg/models.EnumFlagsFlagEnum
 func petstore/pkg/models.AllEnumFlagsRatioEnumValues() []petstore/pkg/models.EnumFlagsRatioEnum
@@ -1105,18 +1131,33 @@ func petstore/pkg/models.NewDefaultsMeasureFromString(string) petstore/pkg/model
 func petstore/pkg/models.NewDepartment(string) *petstore/pkg/models.Department
 func petstore/pkg/models.NewDocumentShapes() *petstore/pkg/models.DocumentShapes
 func petstore/pkg/models.NewDossierClassification() *petstore/pkg/models.DossierClassification
+func petstore/pkg/models.NewDossierEither(...any) petstore/pkg/models.DossierEither
+func petstore/pkg/models.NewDossierEitherFromDossierLetter(petstore/pkg/models.DossierLetter) petstore/pkg/models.DossierEither
+func petstore/pkg/models.NewDossierEitherFromDossierParcel(petstore/pkg/models.DossierParcel) petstore/pkg/models.DossierEither
+func petstore/pkg/models.NewDossierEnvelope(...any) petstore/pkg/models.DossierEnvelope
+func petstore/pkg/models.NewDossierEnvelopeFromDossierLetter(petstore/pkg/models.DossierLetter) petstore/pkg/models.DossierEnvelope
+func petstore/pkg/models.NewDossierEnvelopeFromDossierParcel(petstore/pkg/models.DossierParcel) petstore/pkg/models.DossierEnvelope
 func petstore/pkg/models.NewDossierHighlight() *petstore/pkg/models.DossierHighlight
 func petstore/pkg/models.NewDossierHighlightSubject(any) petstore/pkg/models.DossierHighlightSubject
 func petstore/pkg/models.NewDossierHighlightSubjectFromDossierLetter(petstore/pkg/models.DossierLetter) petstore/pkg/models.DossierHighlightSubject
 func petstore/pkg/models.NewDossierHighlightSubjectFromDossierParcel(petstore/pkg/models.DossierParcel) petstore/pkg/models.DossierHighlightSubject
 func petstore/pkg/models.NewDossierLetter(int64) *petstore/pkg/models.DossierLetter
+func petstore/pkg/models.NewDossierLifetime() *petstore/pkg/models.DossierLifetime
+func petstore/pkg/models.NewDossierOrigin(petstore/pkg/models.DossierOriginSystemEnum) *petstore/pkg/models.DossierOrigin
 func petstore/pkg/models.NewDossierParcel(int64) *petstore/pkg/models.DossierParcel
-func petstore/pkg/models.NewDossierRecord() *petstore/pkg/models.DossierRecord
+func petstore/pkg/models.NewDossierRecord(float64) *petstore/pkg/models.DossierRecord
 func petstore/pkg/models.NewDossierRemainder() *petstore/pkg/models.DossierRemainder
+func petstore/pkg/models.NewDossierSeconds(...any) petstore/pkg/models.DossierSeconds
+func petstore/pkg/models.NewDossierSecondsFromDecimal(float64) petstore/pkg/models.DossierSeconds
+func petstore/pkg/models.NewDossierSecondsFromDecimal2(float64) petstore/pkg/models.DossierSeconds
 func petstore/pkg/models.NewDossierSigner() *petstore/pkg/models.DossierSigner
 func petstore/pkg/models.NewDossierStanding(string) *petstore/pkg/models.DossierStanding
 func petstore/pkg/models.NewDossierStep() *petstore/pkg/models.DossierStep
 func petstore/pkg/models.NewDossierStepGate() *petstore/pkg/models.DossierStepGate
+func petstore/pkg/models.NewDossierTag() *petstore/pkg/models.DossierTag
+func petstore/pkg/models.NewDossierVerdict(any) petstore/pkg/models.DossierVerdict
+func petstore/pkg/models.NewDossierVerdictFromString(string) petstore/pkg/models.DossierVerdict
+func petstore/pkg/models.NewDossierVerdictFromString2(string) petstore/pkg/models.DossierVerdict
 func petstore/pkg/models.NewDryFood(float64) *petstore/pkg/models.DryFood
 func petstore/pkg/models.NewEdgeCases() *petstore/pkg/models.EdgeCases
 func petstore/pkg/models.NewEmployee(string) *petstore/pkg/models.Employee
@@ -1563,6 +1604,8 @@ method (*petstore/pkg.StoreApi).GetGroupedCategories(context.Context, ...petstor
 method (*petstore/pkg.StoreApi).GetGroupedCategoriesWithHTTPInfo(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[[]map[string]petstore/pkg/models.Category], error)
 method (*petstore/pkg.StoreApi).GetInventory(context.Context, ...petstore/pkg.RequestOption) (map[string]int32, error)
 method (*petstore/pkg.StoreApi).GetInventoryWithHTTPInfo(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[map[string]int32], error)
+method (*petstore/pkg.StoreApi).GetLedgerEntry(context.Context, string, string, *petstore/pkg/options.GetLedgerEntryOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.ApiResponse, error)
+method (*petstore/pkg.StoreApi).GetLedgerEntryWithHTTPInfo(context.Context, string, string, *petstore/pkg/options.GetLedgerEntryOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.ApiResponse], error)
 method (*petstore/pkg.StoreApi).GetMatrix(context.Context, ...petstore/pkg.RequestOption) ([][]int32, error)
 method (*petstore/pkg.StoreApi).GetMatrixWithHTTPInfo(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[[][]int32], error)
 method (*petstore/pkg.StoreApi).GetMemo(context.Context, string, petstore/pkg.GetMemoServer, ...petstore/pkg.RequestOption) (*petstore/pkg/models.Memo, error)
@@ -1901,6 +1944,10 @@ method (*petstore/pkg/models.DocumentShapesSignersEnum).UnmarshalJSON([]byte) er
 method (*petstore/pkg/models.DossierClassification).Equal(*petstore/pkg/models.DossierClassification) bool
 method (*petstore/pkg/models.DossierClassification).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.DossierClassificationTemplateEnum).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.DossierEither).Equal(*petstore/pkg/models.DossierEither) bool
+method (*petstore/pkg/models.DossierEither).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.DossierEnvelope).Equal(*petstore/pkg/models.DossierEnvelope) bool
+method (*petstore/pkg/models.DossierEnvelope).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.DossierFormType).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.DossierHighlight).Equal(*petstore/pkg/models.DossierHighlight) bool
 method (*petstore/pkg/models.DossierHighlight).UnmarshalJSON([]byte) error
@@ -1908,12 +1955,21 @@ method (*petstore/pkg/models.DossierHighlightSubject).Equal(*petstore/pkg/models
 method (*petstore/pkg/models.DossierHighlightSubject).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.DossierLetter).Equal(*petstore/pkg/models.DossierLetter) bool
 method (*petstore/pkg/models.DossierLetter).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.DossierLifetime).Equal(*petstore/pkg/models.DossierLifetime) bool
+method (*petstore/pkg/models.DossierLifetime).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.DossierLifetimeChannelsEnum).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.DossierMode).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.DossierOrigin).Equal(*petstore/pkg/models.DossierOrigin) bool
+method (*petstore/pkg/models.DossierOrigin).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.DossierOriginSystemEnum).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.DossierParcel).Equal(*petstore/pkg/models.DossierParcel) bool
 method (*petstore/pkg/models.DossierParcel).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.DossierRecord).Equal(*petstore/pkg/models.DossierRecord) bool
 method (*petstore/pkg/models.DossierRecord).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.DossierRemainder).Equal(*petstore/pkg/models.DossierRemainder) bool
 method (*petstore/pkg/models.DossierRemainder).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.DossierSeconds).Equal(*petstore/pkg/models.DossierSeconds) bool
+method (*petstore/pkg/models.DossierSeconds).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.DossierSigner).Equal(*petstore/pkg/models.DossierSigner) bool
 method (*petstore/pkg/models.DossierSigner).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.DossierStanding).Equal(*petstore/pkg/models.DossierStanding) bool
@@ -1923,6 +1979,11 @@ method (*petstore/pkg/models.DossierStep).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.DossierStepEffectEnum).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.DossierStepGate).Equal(*petstore/pkg/models.DossierStepGate) bool
 method (*petstore/pkg/models.DossierStepGate).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.DossierStepKind).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.DossierTag).Equal(*petstore/pkg/models.DossierTag) bool
+method (*petstore/pkg/models.DossierTag).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.DossierVerdict).Equal(*petstore/pkg/models.DossierVerdict) bool
+method (*petstore/pkg/models.DossierVerdict).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.DryFood).Equal(*petstore/pkg/models.DryFood) bool
 method (*petstore/pkg/models.DryFood).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.EdgeCases).Equal(*petstore/pkg/models.EdgeCases) bool
@@ -2448,6 +2509,7 @@ method (petstore/pkg/models.Allowance).WithByGroup(map[string][]petstore/pkg/mod
 method (petstore/pkg/models.Allowance).WithCodes([]string) petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithConfirmed(petstore/pkg/models.AllowanceConfirmedEnum) petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithCount(int32) petstore/pkg/models.Allowance
+method (petstore/pkg/models.Allowance).WithFee(float64) petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithGrade(petstore/pkg/models.AllowanceGradeEnum) petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithLabel(string) petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithLimits(map[string]int32) petstore/pkg/models.Allowance
@@ -2465,6 +2527,7 @@ method (petstore/pkg/models.Allowance).WithoutByGroup() petstore/pkg/models.Allo
 method (petstore/pkg/models.Allowance).WithoutCodes() petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithoutConfirmed() petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithoutCount() petstore/pkg/models.Allowance
+method (petstore/pkg/models.Allowance).WithoutFee() petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithoutGrade() petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithoutLabel() petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithoutLimits() petstore/pkg/models.Allowance
@@ -2748,6 +2811,20 @@ method (petstore/pkg/models.DossierClassification).WithoutTemplate() petstore/pk
 method (petstore/pkg/models.DossierClassificationTemplateEnum).IsValid() bool
 method (petstore/pkg/models.DossierClassificationTemplateEnum).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.DossierClassificationTemplateEnum).String() string
+method (petstore/pkg/models.DossierEither).ActualInstance() any
+method (petstore/pkg/models.DossierEither).AsDossierLetter() (petstore/pkg/models.DossierLetter, bool)
+method (petstore/pkg/models.DossierEither).AsDossierParcel() (petstore/pkg/models.DossierParcel, bool)
+method (petstore/pkg/models.DossierEither).IsDossierLetter() bool
+method (petstore/pkg/models.DossierEither).IsDossierParcel() bool
+method (petstore/pkg/models.DossierEither).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.DossierEither).MatchedInstances() []any
+method (petstore/pkg/models.DossierEnvelope).ActualInstance() any
+method (petstore/pkg/models.DossierEnvelope).AsDossierLetter() (petstore/pkg/models.DossierLetter, bool)
+method (petstore/pkg/models.DossierEnvelope).AsDossierParcel() (petstore/pkg/models.DossierParcel, bool)
+method (petstore/pkg/models.DossierEnvelope).IsDossierLetter() bool
+method (petstore/pkg/models.DossierEnvelope).IsDossierParcel() bool
+method (petstore/pkg/models.DossierEnvelope).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.DossierEnvelope).MatchedInstances() []any
 method (petstore/pkg/models.DossierFormType).IsValid() bool
 method (petstore/pkg/models.DossierFormType).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.DossierFormType).String() string
@@ -2766,6 +2843,24 @@ method (petstore/pkg/models.DossierLetter).String() string
 method (petstore/pkg/models.DossierLetter).WithSheets(int64) petstore/pkg/models.DossierLetter
 method (petstore/pkg/models.DossierLetter).WithSigner(petstore/pkg/models.DossierSigner) petstore/pkg/models.DossierLetter
 method (petstore/pkg/models.DossierLetter).WithoutSigner() petstore/pkg/models.DossierLetter
+method (petstore/pkg/models.DossierLifetime).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.DossierLifetime).String() string
+method (petstore/pkg/models.DossierLifetime).WithChannels([]petstore/pkg/models.DossierLifetimeChannelsEnum) petstore/pkg/models.DossierLifetime
+method (petstore/pkg/models.DossierLifetime).WithSeconds(petstore/pkg/models.DossierSeconds) petstore/pkg/models.DossierLifetime
+method (petstore/pkg/models.DossierLifetime).WithoutChannels() petstore/pkg/models.DossierLifetime
+method (petstore/pkg/models.DossierLifetime).WithoutSeconds() petstore/pkg/models.DossierLifetime
+method (petstore/pkg/models.DossierLifetimeChannelsEnum).IsValid() bool
+method (petstore/pkg/models.DossierLifetimeChannelsEnum).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.DossierLifetimeChannelsEnum).String() string
+method (petstore/pkg/models.DossierMode).IsValid() bool
+method (petstore/pkg/models.DossierMode).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.DossierMode).String() string
+method (petstore/pkg/models.DossierOrigin).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.DossierOrigin).String() string
+method (petstore/pkg/models.DossierOrigin).WithSystem(petstore/pkg/models.DossierOriginSystemEnum) petstore/pkg/models.DossierOrigin
+method (petstore/pkg/models.DossierOriginSystemEnum).IsValid() bool
+method (petstore/pkg/models.DossierOriginSystemEnum).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.DossierOriginSystemEnum).String() string
 method (petstore/pkg/models.DossierParcel).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.DossierParcel).String() string
 method (petstore/pkg/models.DossierParcel).WithGrams(int64) petstore/pkg/models.DossierParcel
@@ -2776,6 +2871,7 @@ method (petstore/pkg/models.DossierRecord).String() string
 method (petstore/pkg/models.DossierRecord).WithAnnotations(map[string]string) petstore/pkg/models.DossierRecord
 method (petstore/pkg/models.DossierRecord).WithSteps([]petstore/pkg/models.DossierStep) petstore/pkg/models.DossierRecord
 method (petstore/pkg/models.DossierRecord).WithValue(float64) petstore/pkg/models.DossierRecord
+method (petstore/pkg/models.DossierRecord).WithWindow(float64) petstore/pkg/models.DossierRecord
 method (petstore/pkg/models.DossierRecord).WithoutAnnotations() petstore/pkg/models.DossierRecord
 method (petstore/pkg/models.DossierRecord).WithoutSteps() petstore/pkg/models.DossierRecord
 method (petstore/pkg/models.DossierRecord).WithoutValue() petstore/pkg/models.DossierRecord
@@ -2787,6 +2883,13 @@ method (petstore/pkg/models.DossierRemainder).WithSeal([]byte) petstore/pkg/mode
 method (petstore/pkg/models.DossierRemainder).WithoutForm() petstore/pkg/models.DossierRemainder
 method (petstore/pkg/models.DossierRemainder).WithoutOther() petstore/pkg/models.DossierRemainder
 method (petstore/pkg/models.DossierRemainder).WithoutSeal() petstore/pkg/models.DossierRemainder
+method (petstore/pkg/models.DossierSeconds).ActualInstance() any
+method (petstore/pkg/models.DossierSeconds).AsDecimal() (float64, bool)
+method (petstore/pkg/models.DossierSeconds).AsDecimal2() (float64, bool)
+method (petstore/pkg/models.DossierSeconds).IsDecimal() bool
+method (petstore/pkg/models.DossierSeconds).IsDecimal2() bool
+method (petstore/pkg/models.DossierSeconds).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.DossierSeconds).MatchedInstances() []any
 method (petstore/pkg/models.DossierSigner).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.DossierSigner).String() string
 method (petstore/pkg/models.DossierSigner).WithInitials(string) petstore/pkg/models.DossierSigner
@@ -2798,10 +2901,22 @@ method (petstore/pkg/models.DossierStep).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.DossierStep).String() string
 method (petstore/pkg/models.DossierStep).WithEffect(petstore/pkg/models.DossierStepEffectEnum) petstore/pkg/models.DossierStep
 method (petstore/pkg/models.DossierStep).WithGate(petstore/pkg/models.DossierStepGate) petstore/pkg/models.DossierStep
+method (petstore/pkg/models.DossierStep).WithKind(petstore/pkg/models.DossierStepKind) petstore/pkg/models.DossierStep
+method (petstore/pkg/models.DossierStep).WithLabels([]string) petstore/pkg/models.DossierStep
+method (petstore/pkg/models.DossierStep).WithMode(petstore/pkg/models.DossierMode) petstore/pkg/models.DossierStep
 method (petstore/pkg/models.DossierStep).WithOutputs([]string) petstore/pkg/models.DossierStep
+method (petstore/pkg/models.DossierStep).WithPhase(petstore/pkg/models.DossierStepKind) petstore/pkg/models.DossierStep
+method (petstore/pkg/models.DossierStep).WithTag(petstore/pkg/models.DossierTag) petstore/pkg/models.DossierStep
+method (petstore/pkg/models.DossierStep).WithVerdict(petstore/pkg/models.DossierVerdict) petstore/pkg/models.DossierStep
 method (petstore/pkg/models.DossierStep).WithoutEffect() petstore/pkg/models.DossierStep
 method (petstore/pkg/models.DossierStep).WithoutGate() petstore/pkg/models.DossierStep
+method (petstore/pkg/models.DossierStep).WithoutKind() petstore/pkg/models.DossierStep
+method (petstore/pkg/models.DossierStep).WithoutLabels() petstore/pkg/models.DossierStep
+method (petstore/pkg/models.DossierStep).WithoutMode() petstore/pkg/models.DossierStep
 method (petstore/pkg/models.DossierStep).WithoutOutputs() petstore/pkg/models.DossierStep
+method (petstore/pkg/models.DossierStep).WithoutPhase() petstore/pkg/models.DossierStep
+method (petstore/pkg/models.DossierStep).WithoutTag() petstore/pkg/models.DossierStep
+method (petstore/pkg/models.DossierStep).WithoutVerdict() petstore/pkg/models.DossierStep
 method (petstore/pkg/models.DossierStepEffectEnum).IsValid() bool
 method (petstore/pkg/models.DossierStepEffectEnum).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.DossierStepEffectEnum).String() string
@@ -2809,6 +2924,19 @@ method (petstore/pkg/models.DossierStepGate).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.DossierStepGate).String() string
 method (petstore/pkg/models.DossierStepGate).WithCondition(string) petstore/pkg/models.DossierStepGate
 method (petstore/pkg/models.DossierStepGate).WithoutCondition() petstore/pkg/models.DossierStepGate
+method (petstore/pkg/models.DossierStepKind).IsValid() bool
+method (petstore/pkg/models.DossierStepKind).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.DossierStepKind).String() string
+method (petstore/pkg/models.DossierTag).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.DossierTag).String() string
+method (petstore/pkg/models.DossierTag).WithText(string) petstore/pkg/models.DossierTag
+method (petstore/pkg/models.DossierTag).WithoutText() petstore/pkg/models.DossierTag
+method (petstore/pkg/models.DossierVerdict).ActualInstance() any
+method (petstore/pkg/models.DossierVerdict).AsString() (string, bool)
+method (petstore/pkg/models.DossierVerdict).AsString2() (string, bool)
+method (petstore/pkg/models.DossierVerdict).IsString() bool
+method (petstore/pkg/models.DossierVerdict).IsString2() bool
+method (petstore/pkg/models.DossierVerdict).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.DryFood).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.DryFood).String() string
 method (petstore/pkg/models.DryFood).WithFoodType(string) petstore/pkg/models.DryFood
@@ -4138,6 +4266,8 @@ method petstore/pkg.StoreApiInterface.GetGroupedCategories(context.Context, ...p
 method petstore/pkg.StoreApiInterface.GetGroupedCategoriesWithHTTPInfo(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[[]map[string]petstore/pkg/models.Category], error)
 method petstore/pkg.StoreApiInterface.GetInventory(context.Context, ...petstore/pkg.RequestOption) (map[string]int32, error)
 method petstore/pkg.StoreApiInterface.GetInventoryWithHTTPInfo(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[map[string]int32], error)
+method petstore/pkg.StoreApiInterface.GetLedgerEntry(context.Context, string, string, *petstore/pkg/options.GetLedgerEntryOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.ApiResponse, error)
+method petstore/pkg.StoreApiInterface.GetLedgerEntryWithHTTPInfo(context.Context, string, string, *petstore/pkg/options.GetLedgerEntryOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.ApiResponse], error)
 method petstore/pkg.StoreApiInterface.GetMatrix(context.Context, ...petstore/pkg.RequestOption) ([][]int32, error)
 method petstore/pkg.StoreApiInterface.GetMatrixWithHTTPInfo(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[[][]int32], error)
 method petstore/pkg.StoreApiInterface.GetMemo(context.Context, string, petstore/pkg.GetMemoServer, ...petstore/pkg.RequestOption) (*petstore/pkg/models.Memo, error)
@@ -4464,18 +4594,29 @@ type petstore/pkg/models.DocumentShapesModeEnum string
 type petstore/pkg/models.DocumentShapesSignersEnum string
 type petstore/pkg/models.DossierClassification struct
 type petstore/pkg/models.DossierClassificationTemplateEnum string
+type petstore/pkg/models.DossierEither struct
+type petstore/pkg/models.DossierEnvelope struct
 type petstore/pkg/models.DossierFormType string
 type petstore/pkg/models.DossierHighlight struct
 type petstore/pkg/models.DossierHighlightSubject struct
 type petstore/pkg/models.DossierLetter struct
+type petstore/pkg/models.DossierLifetime struct
+type petstore/pkg/models.DossierLifetimeChannelsEnum string
+type petstore/pkg/models.DossierMode string
+type petstore/pkg/models.DossierOrigin struct
+type petstore/pkg/models.DossierOriginSystemEnum string
 type petstore/pkg/models.DossierParcel struct
 type petstore/pkg/models.DossierRecord struct
 type petstore/pkg/models.DossierRemainder struct
+type petstore/pkg/models.DossierSeconds struct
 type petstore/pkg/models.DossierSigner struct
 type petstore/pkg/models.DossierStanding struct
 type petstore/pkg/models.DossierStep struct
 type petstore/pkg/models.DossierStepEffectEnum string
 type petstore/pkg/models.DossierStepGate struct
+type petstore/pkg/models.DossierStepKind string
+type petstore/pkg/models.DossierTag struct
+type petstore/pkg/models.DossierVerdict struct
 type petstore/pkg/models.DryFood struct
 type petstore/pkg/models.EdgeCases struct
 type petstore/pkg/models.EdgeCasesPhaseEnum string
@@ -4677,6 +4818,7 @@ type petstore/pkg/options.FindPetsByStatusStatus string
 type petstore/pkg/options.GetAdoptionOptions struct
 type petstore/pkg/options.GetAuditTrailOptions struct
 type petstore/pkg/options.GetBySwatchOptions struct
+type petstore/pkg/options.GetLedgerEntryOptions struct
 type petstore/pkg/options.GetMemoResponseHeaders struct
 type petstore/pkg/options.GetNativeValuesOptions struct
 type petstore/pkg/options.GetOrderByTrackingIdOptions struct

@@ -44,8 +44,9 @@ impl<'de> serde::Deserialize<'de> for Parcel {
         let text = crate::object_serializer::json_text(deserializer)?;
         let value: serde_json::Value = serde_json::from_str(&text).map_err(D::Error::custom)?;
         let found = value.get("kind").and_then(|v| v.as_str());
-        /* defaultMapping (D187): a missing or unlisted value is the default variant. */
-        let discriminator = found.unwrap_or_default();
+        let discriminator = found.ok_or_else(|| {
+            D::Error::custom("missing discriminator field `kind` for Parcel".to_string())
+        })?;
         match discriminator {
             "letter" => crate::object_serializer::from_json_text::<Letter>(&text)
                 .map(Parcel::Letter)
@@ -53,9 +54,10 @@ impl<'de> serde::Deserialize<'de> for Parcel {
             "packet" => crate::object_serializer::from_json_text::<Packet>(&text)
                 .map(Parcel::Packet)
                 .map_err(D::Error::custom),
-            _ => crate::object_serializer::from_json_text::<Letter>(&text)
-                .map(Parcel::Letter)
-                .map_err(D::Error::custom),
+            other => Err(D::Error::custom(format!(
+                "unknown discriminator value `{}` for Parcel",
+                other
+            ))),
         }
     }
 }

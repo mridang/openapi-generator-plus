@@ -248,6 +248,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `GetDepartment` | `GET /store/department` | none |
 | `GetGroupedCategories` | `GET /store/grouped-categories` | none |
 | `GetInventory` | `GET /store/inventory` | none |
+| `GetLedgerEntry` | `GET /store/ledgers/{accountId}/{path}` | none |
 | `GetMatrix` | `GET /store/matrix` | none |
 | `GetMemo` | `GET /store/memos/{memoId}` | none |
 | `GetNativeAmount` | `GET /store/native-values/amount` | none |

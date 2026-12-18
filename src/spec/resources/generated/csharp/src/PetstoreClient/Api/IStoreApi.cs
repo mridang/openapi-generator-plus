@@ -215,6 +215,22 @@ public interface IStoreApi
         CancellationToken cancellationToken = default
     );
 
+    /// <summary>The <c>GetLedgerEntry</c> operation.</summary>
+    global::System.Threading.Tasks.Task<ApiResponse> GetLedgerEntryAsync(
+        string accountId,
+        string pathParam,
+        GetLedgerEntryOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>GetLedgerEntry</c> operation with its status code, headers and body.</summary>
+    global::System.Threading.Tasks.Task<ApiResult<ApiResponse>> GetLedgerEntryWithHttpInfoAsync(
+        string accountId,
+        string pathParam,
+        GetLedgerEntryOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
     /// <summary>The <c>GetMatrix</c> operation.</summary>
     global::System.Threading.Tasks.Task<List<List<int>>> GetMatrixAsync(
         GetMatrixOptions? options = null,

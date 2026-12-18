@@ -107,13 +107,14 @@ func (o *Parcel) UnmarshalJSON(data []byte) error {
 		o.value = v
 		return nil
 	}
-	/* defaultMapping (D187): a missing or unlisted value is the default variant. */
-	var fallback Letter
-	if err := unmarshalValue(data, &fallback); err != nil {
-		return err
+	if discriminator == "" {
+		return fmt.Errorf("missing discriminator property %q for Parcel", "kind")
 	}
-	o.value = fallback
-	return nil
+	// Gap AU — unknown discriminator value. Other 11 SDKs throw; Go
+	// previously returned nil silently, leaving the union uninitialized
+	// and producing a hard-to-debug `nil` downstream. Align by surfacing
+	// the error so callers see the malformed server response.
+	return fmt.Errorf("unknown discriminator value %q for Parcel", discriminator)
 }
 
 // ActualInstance returns the matched variant of the union type.

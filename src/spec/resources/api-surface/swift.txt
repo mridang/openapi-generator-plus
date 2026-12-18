@@ -308,15 +308,16 @@ PetstoreClient.Allowance: conforms to Swift.Equatable
 PetstoreClient.Allowance: conforms to Swift.Hashable
 PetstoreClient.Allowance: conforms to Swift.Sendable
 PetstoreClient.Allowance: conforms to Swift.SendableMetatype
-PetstoreClient.Allowance: func copy(label: String?? = .none, count: Int?? = .none, ratio: Double?? = .none, grade: AllowanceGradeEnum?? = .none, offset: AllowanceOffsetEnum?? = .none, weight: AllowanceWeightEnum?? = .none, confirmed: AllowanceConfirmedEnum?? = .none, step: Int?? = .none, codes: [String]?? = .none, limits: [String: Int]?? = .none, tier: AllowanceTier?? = .none, parts: [AllowanceTier]?? = .none, rows: [[AllowanceTier]]?? = .none, byGroup: [String: [AllowanceTier]]?? = .none, reference: Reference?? = .none, referencesByName: [String: Reference]?? = .none, badges: Set<AllowanceBadge>?? = .none) -> Allowance
+PetstoreClient.Allowance: func copy(label: String?? = .none, count: Int?? = .none, ratio: Double?? = .none, grade: AllowanceGradeEnum?? = .none, offset: AllowanceOffsetEnum?? = .none, weight: AllowanceWeightEnum?? = .none, confirmed: AllowanceConfirmedEnum?? = .none, step: Int?? = .none, fee: Double?? = .none, codes: [String]?? = .none, limits: [String: Int]?? = .none, tier: AllowanceTier?? = .none, parts: [AllowanceTier]?? = .none, rows: [[AllowanceTier]]?? = .none, byGroup: [String: [AllowanceTier]]?? = .none, reference: Reference?? = .none, referencesByName: [String: Reference]?? = .none, badges: Set<AllowanceBadge>?? = .none) -> Allowance
 PetstoreClient.Allowance: func encode(to: any Encoder) throws
 PetstoreClient.Allowance: init(from: any Decoder) throws
-PetstoreClient.Allowance: init(label: String? = nil, count: Int? = nil, ratio: Double? = nil, grade: AllowanceGradeEnum? = nil, offset: AllowanceOffsetEnum? = nil, weight: AllowanceWeightEnum? = AllowanceWeightEnum.number1Dot0, confirmed: AllowanceConfirmedEnum? = AllowanceConfirmedEnum._true, step: Int? = nil, codes: [String]? = nil, limits: [String: Int]? = nil, tier: AllowanceTier? = nil, parts: [AllowanceTier]? = nil, rows: [[AllowanceTier]]? = nil, byGroup: [String: [AllowanceTier]]? = nil, reference: Reference? = nil, referencesByName: [String: Reference]? = nil, badges: Set<AllowanceBadge>? = nil)
+PetstoreClient.Allowance: init(label: String? = nil, count: Int? = nil, ratio: Double? = nil, grade: AllowanceGradeEnum? = nil, offset: AllowanceOffsetEnum? = nil, weight: AllowanceWeightEnum? = AllowanceWeightEnum.number1Dot0, confirmed: AllowanceConfirmedEnum? = AllowanceConfirmedEnum._true, step: Int? = nil, fee: Double? = nil, codes: [String]? = nil, limits: [String: Int]? = nil, tier: AllowanceTier? = nil, parts: [AllowanceTier]? = nil, rows: [[AllowanceTier]]? = nil, byGroup: [String: [AllowanceTier]]? = nil, reference: Reference? = nil, referencesByName: [String: Reference]? = nil, badges: Set<AllowanceBadge>? = nil)
 PetstoreClient.Allowance: let badges: Set<AllowanceBadge>?
 PetstoreClient.Allowance: let byGroup: [String: [AllowanceTier]]?
 PetstoreClient.Allowance: let codes: [String]?
 PetstoreClient.Allowance: let confirmed: AllowanceConfirmedEnum?
 PetstoreClient.Allowance: let count: Int?
+PetstoreClient.Allowance: let fee: Double?
 PetstoreClient.Allowance: let grade: AllowanceGradeEnum?
 PetstoreClient.Allowance: let label: String?
 PetstoreClient.Allowance: let limits: [String: Int]?
@@ -1454,6 +1455,46 @@ PetstoreClient.DossierClassificationTemplateEnum: conforms to Swift.Sendable
 PetstoreClient.DossierClassificationTemplateEnum: conforms to Swift.SendableMetatype
 PetstoreClient.DossierClassificationTemplateEnum: init?(rawValue: String)
 PetstoreClient.DossierClassificationTemplateEnum: var description: String { get }
+PetstoreClient.DossierEither: conforms to Swift.Copyable
+PetstoreClient.DossierEither: conforms to Swift.Decodable
+PetstoreClient.DossierEither: conforms to Swift.Encodable
+PetstoreClient.DossierEither: conforms to Swift.Equatable
+PetstoreClient.DossierEither: conforms to Swift.Hashable
+PetstoreClient.DossierEither: conforms to Swift.Sendable
+PetstoreClient.DossierEither: conforms to Swift.SendableMetatype
+PetstoreClient.DossierEither: func actualInstance() -> Any
+PetstoreClient.DossierEither: func encode(to: any Encoder) throws
+PetstoreClient.DossierEither: func hash(into: inout Hasher)
+PetstoreClient.DossierEither: func matchedInstances() -> [Any]
+PetstoreClient.DossierEither: init(from: any Decoder) throws
+PetstoreClient.DossierEither: init?(_: [Any])
+PetstoreClient.DossierEither: static func == (: DossierEither,: DossierEither) -> Bool
+PetstoreClient.DossierEither: static func fromDossierLetter(_: DossierLetter) -> DossierEither
+PetstoreClient.DossierEither: static func fromDossierParcel(_: DossierParcel) -> DossierEither
+PetstoreClient.DossierEither: var asDossierLetter: DossierLetter? { get }
+PetstoreClient.DossierEither: var asDossierParcel: DossierParcel? { get }
+PetstoreClient.DossierEither: var isDossierLetter: Bool { get }
+PetstoreClient.DossierEither: var isDossierParcel: Bool { get }
+PetstoreClient.DossierEnvelope: conforms to Swift.Copyable
+PetstoreClient.DossierEnvelope: conforms to Swift.Decodable
+PetstoreClient.DossierEnvelope: conforms to Swift.Encodable
+PetstoreClient.DossierEnvelope: conforms to Swift.Equatable
+PetstoreClient.DossierEnvelope: conforms to Swift.Hashable
+PetstoreClient.DossierEnvelope: conforms to Swift.Sendable
+PetstoreClient.DossierEnvelope: conforms to Swift.SendableMetatype
+PetstoreClient.DossierEnvelope: func actualInstance() -> Any
+PetstoreClient.DossierEnvelope: func encode(to: any Encoder) throws
+PetstoreClient.DossierEnvelope: func hash(into: inout Hasher)
+PetstoreClient.DossierEnvelope: func matchedInstances() -> [Any]
+PetstoreClient.DossierEnvelope: init(from: any Decoder) throws
+PetstoreClient.DossierEnvelope: init?(_: [Any])
+PetstoreClient.DossierEnvelope: static func == (: DossierEnvelope,: DossierEnvelope) -> Bool
+PetstoreClient.DossierEnvelope: static func fromDossierLetter(_: DossierLetter) -> DossierEnvelope
+PetstoreClient.DossierEnvelope: static func fromDossierParcel(_: DossierParcel) -> DossierEnvelope
+PetstoreClient.DossierEnvelope: var asDossierLetter: DossierLetter? { get }
+PetstoreClient.DossierEnvelope: var asDossierParcel: DossierParcel? { get }
+PetstoreClient.DossierEnvelope: var isDossierLetter: Bool { get }
+PetstoreClient.DossierEnvelope: var isDossierParcel: Bool { get }
 PetstoreClient.DossierFormType: case dossierformtypelong
 PetstoreClient.DossierFormType: case dossierformtypeshort
 PetstoreClient.DossierFormType: case dossierformtypeunknown
@@ -1512,6 +1553,68 @@ PetstoreClient.DossierLetter: init(from: any Decoder) throws
 PetstoreClient.DossierLetter: init(sheets: Int64, signer: DossierSigner? = nil)
 PetstoreClient.DossierLetter: let sheets: Int64
 PetstoreClient.DossierLetter: let signer: DossierSigner?
+PetstoreClient.DossierLifetime: conforms to Swift.Decodable
+PetstoreClient.DossierLifetime: conforms to Swift.Encodable
+PetstoreClient.DossierLifetime: conforms to Swift.Equatable
+PetstoreClient.DossierLifetime: conforms to Swift.Hashable
+PetstoreClient.DossierLifetime: conforms to Swift.Sendable
+PetstoreClient.DossierLifetime: conforms to Swift.SendableMetatype
+PetstoreClient.DossierLifetime: func copy(seconds: DossierSeconds?? = .none, channels: [DossierLifetimeChannelsEnum]?? = .none) -> DossierLifetime
+PetstoreClient.DossierLifetime: func encode(to: any Encoder) throws
+PetstoreClient.DossierLifetime: init(from: any Decoder) throws
+PetstoreClient.DossierLifetime: init(seconds: DossierSeconds? = nil, channels: [DossierLifetimeChannelsEnum]? = [ DossierLifetimeChannelsEnum.portal, DossierLifetimeChannelsEnum.event, DossierLifetimeChannelsEnum.courier, ])
+PetstoreClient.DossierLifetime: let channels: [DossierLifetimeChannelsEnum]?
+PetstoreClient.DossierLifetime: let seconds: DossierSeconds?
+PetstoreClient.DossierLifetimeChannelsEnum: case courier
+PetstoreClient.DossierLifetimeChannelsEnum: case event
+PetstoreClient.DossierLifetimeChannelsEnum: case portal
+PetstoreClient.DossierLifetimeChannelsEnum: conforms to Swift.CaseIterable
+PetstoreClient.DossierLifetimeChannelsEnum: conforms to Swift.CustomStringConvertible
+PetstoreClient.DossierLifetimeChannelsEnum: conforms to Swift.Decodable
+PetstoreClient.DossierLifetimeChannelsEnum: conforms to Swift.Encodable
+PetstoreClient.DossierLifetimeChannelsEnum: conforms to Swift.Equatable
+PetstoreClient.DossierLifetimeChannelsEnum: conforms to Swift.Hashable
+PetstoreClient.DossierLifetimeChannelsEnum: conforms to Swift.RawRepresentable
+PetstoreClient.DossierLifetimeChannelsEnum: conforms to Swift.Sendable
+PetstoreClient.DossierLifetimeChannelsEnum: conforms to Swift.SendableMetatype
+PetstoreClient.DossierLifetimeChannelsEnum: init?(rawValue: String)
+PetstoreClient.DossierLifetimeChannelsEnum: var description: String { get }
+PetstoreClient.DossierMode: case strict
+PetstoreClient.DossierMode: conforms to Swift.CaseIterable
+PetstoreClient.DossierMode: conforms to Swift.CustomStringConvertible
+PetstoreClient.DossierMode: conforms to Swift.Decodable
+PetstoreClient.DossierMode: conforms to Swift.Encodable
+PetstoreClient.DossierMode: conforms to Swift.Equatable
+PetstoreClient.DossierMode: conforms to Swift.Hashable
+PetstoreClient.DossierMode: conforms to Swift.RawRepresentable
+PetstoreClient.DossierMode: conforms to Swift.Sendable
+PetstoreClient.DossierMode: conforms to Swift.SendableMetatype
+PetstoreClient.DossierMode: init?(rawValue: String)
+PetstoreClient.DossierMode: var description: String { get }
+PetstoreClient.DossierOrigin: conforms to Swift.Decodable
+PetstoreClient.DossierOrigin: conforms to Swift.Encodable
+PetstoreClient.DossierOrigin: conforms to Swift.Equatable
+PetstoreClient.DossierOrigin: conforms to Swift.Hashable
+PetstoreClient.DossierOrigin: conforms to Swift.Sendable
+PetstoreClient.DossierOrigin: conforms to Swift.SendableMetatype
+PetstoreClient.DossierOrigin: func copy(system: DossierOriginSystemEnum? = nil) -> DossierOrigin
+PetstoreClient.DossierOrigin: func encode(to: any Encoder) throws
+PetstoreClient.DossierOrigin: init(from: any Decoder) throws
+PetstoreClient.DossierOrigin: init(system: DossierOriginSystemEnum)
+PetstoreClient.DossierOrigin: let system: DossierOriginSystemEnum
+PetstoreClient.DossierOriginSystemEnum: case courier
+PetstoreClient.DossierOriginSystemEnum: case portal
+PetstoreClient.DossierOriginSystemEnum: conforms to Swift.CaseIterable
+PetstoreClient.DossierOriginSystemEnum: conforms to Swift.CustomStringConvertible
+PetstoreClient.DossierOriginSystemEnum: conforms to Swift.Decodable
+PetstoreClient.DossierOriginSystemEnum: conforms to Swift.Encodable
+PetstoreClient.DossierOriginSystemEnum: conforms to Swift.Equatable
+PetstoreClient.DossierOriginSystemEnum: conforms to Swift.Hashable
+PetstoreClient.DossierOriginSystemEnum: conforms to Swift.RawRepresentable
+PetstoreClient.DossierOriginSystemEnum: conforms to Swift.Sendable
+PetstoreClient.DossierOriginSystemEnum: conforms to Swift.SendableMetatype
+PetstoreClient.DossierOriginSystemEnum: init?(rawValue: String)
+PetstoreClient.DossierOriginSystemEnum: var description: String { get }
 PetstoreClient.DossierParcel: conforms to Swift.Decodable
 PetstoreClient.DossierParcel: conforms to Swift.Encodable
 PetstoreClient.DossierParcel: conforms to Swift.Equatable
@@ -1530,13 +1633,14 @@ PetstoreClient.DossierRecord: conforms to Swift.Equatable
 PetstoreClient.DossierRecord: conforms to Swift.Hashable
 PetstoreClient.DossierRecord: conforms to Swift.Sendable
 PetstoreClient.DossierRecord: conforms to Swift.SendableMetatype
-PetstoreClient.DossierRecord: func copy(value: Double?? = .none, annotations: [String: String]?? = .none, steps: [DossierStep]?? = .none) -> DossierRecord
+PetstoreClient.DossierRecord: func copy(window: Double? = nil, value: Double?? = .none, annotations: [String: String]?? = .none, steps: [DossierStep]?? = .none) -> DossierRecord
 PetstoreClient.DossierRecord: func encode(to: any Encoder) throws
 PetstoreClient.DossierRecord: init(from: any Decoder) throws
-PetstoreClient.DossierRecord: init(value: Double? = nil, annotations: [String: String]? = nil, steps: [DossierStep]? = nil)
+PetstoreClient.DossierRecord: init(window: Double = 125, value: Double? = nil, annotations: [String: String]? = nil, steps: [DossierStep]? = nil)
 PetstoreClient.DossierRecord: let annotations: [String: String]?
 PetstoreClient.DossierRecord: let steps: [DossierStep]?
 PetstoreClient.DossierRecord: let value: Double?
+PetstoreClient.DossierRecord: let window: Double
 PetstoreClient.DossierRemainder: conforms to Swift.Decodable
 PetstoreClient.DossierRemainder: conforms to Swift.Encodable
 PetstoreClient.DossierRemainder: conforms to Swift.Equatable
@@ -1550,6 +1654,26 @@ PetstoreClient.DossierRemainder: init(other: String? = nil, form: DossierFormTyp
 PetstoreClient.DossierRemainder: let form: DossierFormType?
 PetstoreClient.DossierRemainder: let other: String?
 PetstoreClient.DossierRemainder: let seal: Data?
+PetstoreClient.DossierSeconds: conforms to Swift.Copyable
+PetstoreClient.DossierSeconds: conforms to Swift.Decodable
+PetstoreClient.DossierSeconds: conforms to Swift.Encodable
+PetstoreClient.DossierSeconds: conforms to Swift.Equatable
+PetstoreClient.DossierSeconds: conforms to Swift.Hashable
+PetstoreClient.DossierSeconds: conforms to Swift.Sendable
+PetstoreClient.DossierSeconds: conforms to Swift.SendableMetatype
+PetstoreClient.DossierSeconds: func actualInstance() -> Any
+PetstoreClient.DossierSeconds: func encode(to: any Encoder) throws
+PetstoreClient.DossierSeconds: func hash(into: inout Hasher)
+PetstoreClient.DossierSeconds: func matchedInstances() -> [Any]
+PetstoreClient.DossierSeconds: init(from: any Decoder) throws
+PetstoreClient.DossierSeconds: init?(_: [Any])
+PetstoreClient.DossierSeconds: static func == (: DossierSeconds,: DossierSeconds) -> Bool
+PetstoreClient.DossierSeconds: static func fromExactDecimal(_: Double) -> DossierSeconds
+PetstoreClient.DossierSeconds: static func fromExactDecimal2(_: Double) -> DossierSeconds
+PetstoreClient.DossierSeconds: var asExactDecimal2: Double? { get }
+PetstoreClient.DossierSeconds: var asExactDecimal: Double? { get }
+PetstoreClient.DossierSeconds: var isExactDecimal2: Bool { get }
+PetstoreClient.DossierSeconds: var isExactDecimal: Bool { get }
 PetstoreClient.DossierSigner: conforms to Swift.Decodable
 PetstoreClient.DossierSigner: conforms to Swift.Encodable
 PetstoreClient.DossierSigner: conforms to Swift.Equatable
@@ -1578,13 +1702,19 @@ PetstoreClient.DossierStep: conforms to Swift.Equatable
 PetstoreClient.DossierStep: conforms to Swift.Hashable
 PetstoreClient.DossierStep: conforms to Swift.Sendable
 PetstoreClient.DossierStep: conforms to Swift.SendableMetatype
-PetstoreClient.DossierStep: func copy(outputs: [String]?? = .none, gate: DossierStepGate?? = .none, effect: DossierStepEffectEnum?? = .none) -> DossierStep
+PetstoreClient.DossierStep: func copy(outputs: [String]?? = .none, gate: DossierStepGate?? = .none, effect: DossierStepEffectEnum?? = .none, kind: DossierStepKind?? = .none, verdict: DossierVerdict?? = .none, phase: DossierStepKind?? = .none, labels: [String]?? = .none, mode: DossierMode?? = .none, tag: DossierTag?? = .none) -> DossierStep
 PetstoreClient.DossierStep: func encode(to: any Encoder) throws
 PetstoreClient.DossierStep: init(from: any Decoder) throws
-PetstoreClient.DossierStep: init(outputs: [String]? = nil, gate: DossierStepGate? = nil, effect: DossierStepEffectEnum? = nil)
+PetstoreClient.DossierStep: init(outputs: [String]? = nil, gate: DossierStepGate? = nil, effect: DossierStepEffectEnum? = nil, kind: DossierStepKind? = nil, verdict: DossierVerdict? = nil, phase: DossierStepKind? = nil, labels: [String]? = nil, mode: DossierMode? = DossierMode._default, tag: DossierTag? = nil)
 PetstoreClient.DossierStep: let effect: DossierStepEffectEnum?
 PetstoreClient.DossierStep: let gate: DossierStepGate?
+PetstoreClient.DossierStep: let kind: DossierStepKind?
+PetstoreClient.DossierStep: let labels: [String]?
+PetstoreClient.DossierStep: let mode: DossierMode?
 PetstoreClient.DossierStep: let outputs: [String]?
+PetstoreClient.DossierStep: let phase: DossierStepKind?
+PetstoreClient.DossierStep: let tag: DossierTag?
+PetstoreClient.DossierStep: let verdict: DossierVerdict?
 PetstoreClient.DossierStepEffectEnum: case attach
 PetstoreClient.DossierStepEffectEnum: case detach
 PetstoreClient.DossierStepEffectEnum: conforms to Swift.CaseIterable
@@ -1609,6 +1739,50 @@ PetstoreClient.DossierStepGate: func encode(to: any Encoder) throws
 PetstoreClient.DossierStepGate: init(condition: String? = nil)
 PetstoreClient.DossierStepGate: init(from: any Decoder) throws
 PetstoreClient.DossierStepGate: let condition: String?
+PetstoreClient.DossierStepKind: case approve
+PetstoreClient.DossierStepKind: case review
+PetstoreClient.DossierStepKind: conforms to Swift.CaseIterable
+PetstoreClient.DossierStepKind: conforms to Swift.CustomStringConvertible
+PetstoreClient.DossierStepKind: conforms to Swift.Decodable
+PetstoreClient.DossierStepKind: conforms to Swift.Encodable
+PetstoreClient.DossierStepKind: conforms to Swift.Equatable
+PetstoreClient.DossierStepKind: conforms to Swift.Hashable
+PetstoreClient.DossierStepKind: conforms to Swift.RawRepresentable
+PetstoreClient.DossierStepKind: conforms to Swift.Sendable
+PetstoreClient.DossierStepKind: conforms to Swift.SendableMetatype
+PetstoreClient.DossierStepKind: init?(rawValue: String)
+PetstoreClient.DossierStepKind: var description: String { get }
+PetstoreClient.DossierTag: conforms to Swift.Decodable
+PetstoreClient.DossierTag: conforms to Swift.Encodable
+PetstoreClient.DossierTag: conforms to Swift.Equatable
+PetstoreClient.DossierTag: conforms to Swift.Hashable
+PetstoreClient.DossierTag: conforms to Swift.Sendable
+PetstoreClient.DossierTag: conforms to Swift.SendableMetatype
+PetstoreClient.DossierTag: func copy(text: String?? = .none) -> DossierTag
+PetstoreClient.DossierTag: func encode(to: any Encoder) throws
+PetstoreClient.DossierTag: init(from: any Decoder) throws
+PetstoreClient.DossierTag: init(text: String? = nil)
+PetstoreClient.DossierTag: let text: String?
+PetstoreClient.DossierVerdict: conforms to Swift.Copyable
+PetstoreClient.DossierVerdict: conforms to Swift.Decodable
+PetstoreClient.DossierVerdict: conforms to Swift.Encodable
+PetstoreClient.DossierVerdict: conforms to Swift.Equatable
+PetstoreClient.DossierVerdict: conforms to Swift.Hashable
+PetstoreClient.DossierVerdict: conforms to Swift.Sendable
+PetstoreClient.DossierVerdict: conforms to Swift.SendableMetatype
+PetstoreClient.DossierVerdict: func actualInstance() -> Any
+PetstoreClient.DossierVerdict: func actualInstance<T>(as: T.Type) -> T?
+PetstoreClient.DossierVerdict: func encode(to: any Encoder) throws
+PetstoreClient.DossierVerdict: func hash(into: inout Hasher)
+PetstoreClient.DossierVerdict: init(_: String)
+PetstoreClient.DossierVerdict: init(from: any Decoder) throws
+PetstoreClient.DossierVerdict: static func == (: DossierVerdict,: DossierVerdict) -> Bool
+PetstoreClient.DossierVerdict: static func fromString(_: String) -> DossierVerdict
+PetstoreClient.DossierVerdict: static func fromString2(_: String) -> DossierVerdict
+PetstoreClient.DossierVerdict: var asString2: String? { get }
+PetstoreClient.DossierVerdict: var asString: String? { get }
+PetstoreClient.DossierVerdict: var isString2: Bool { get }
+PetstoreClient.DossierVerdict: var isString: Bool { get }
 PetstoreClient.DownloadPetDocumentOptions: conforms to Swift.Sendable
 PetstoreClient.DownloadPetDocumentOptions: conforms to Swift.SendableMetatype
 PetstoreClient.DownloadPetDocumentOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
@@ -1991,6 +2165,14 @@ PetstoreClient.GetInventoryOptions: let headers: [String: String]?
 PetstoreClient.GetInventoryOptions: let maxRetries: Int?
 PetstoreClient.GetInventoryOptions: let rawQuery: String?
 PetstoreClient.GetInventoryOptions: let timeout: Int?
+PetstoreClient.GetLedgerEntryOptions: conforms to Swift.Sendable
+PetstoreClient.GetLedgerEntryOptions: conforms to Swift.SendableMetatype
+PetstoreClient.GetLedgerEntryOptions: init(accountId2: String? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
+PetstoreClient.GetLedgerEntryOptions: let accountId2: String?
+PetstoreClient.GetLedgerEntryOptions: let headers: [String: String]?
+PetstoreClient.GetLedgerEntryOptions: let maxRetries: Int?
+PetstoreClient.GetLedgerEntryOptions: let rawQuery: String?
+PetstoreClient.GetLedgerEntryOptions: let timeout: Int?
 PetstoreClient.GetMatrixOptions: conforms to Swift.Sendable
 PetstoreClient.GetMatrixOptions: conforms to Swift.SendableMetatype
 PetstoreClient.GetMatrixOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
@@ -5222,6 +5404,8 @@ PetstoreClient.StoreApi: func getGroupedCategories(options: GetGroupedCategories
 PetstoreClient.StoreApi: func getGroupedCategoriesWithHTTPInfo(options: GetGroupedCategoriesOptions? = nil) async throws -> ApiResult<[[String: Category]]>
 PetstoreClient.StoreApi: func getInventory(options: GetInventoryOptions? = nil) async throws -> [String: Int]
 PetstoreClient.StoreApi: func getInventoryWithHTTPInfo(options: GetInventoryOptions? = nil) async throws -> ApiResult<[String: Int]>
+PetstoreClient.StoreApi: func getLedgerEntry(accountId: String, path: String, options: GetLedgerEntryOptions? = nil) async throws -> ApiResponse
+PetstoreClient.StoreApi: func getLedgerEntryWithHTTPInfo(accountId: String, path: String, options: GetLedgerEntryOptions? = nil) async throws -> ApiResult<ApiResponse>
 PetstoreClient.StoreApi: func getMatrix(options: GetMatrixOptions? = nil) async throws -> [[Int]]
 PetstoreClient.StoreApi: func getMatrixWithHTTPInfo(options: GetMatrixOptions? = nil) async throws -> ApiResult<[[Int]]>
 PetstoreClient.StoreApi: func getMemo(memoId: String, server: (any GetMemoServer)? = nil, options: GetMemoOptions? = nil) async throws -> Memo
@@ -5337,6 +5521,10 @@ PetstoreClient.StoreApiProtocol: func getInventory() async throws -> [String: In
 PetstoreClient.StoreApiProtocol: func getInventory(options: GetInventoryOptions?) async throws -> [String: Int]
 PetstoreClient.StoreApiProtocol: func getInventoryWithHTTPInfo() async throws -> ApiResult<[String: Int]>
 PetstoreClient.StoreApiProtocol: func getInventoryWithHTTPInfo(options: GetInventoryOptions?) async throws -> ApiResult<[String: Int]>
+PetstoreClient.StoreApiProtocol: func getLedgerEntry(accountId: String, path: String) async throws -> ApiResponse
+PetstoreClient.StoreApiProtocol: func getLedgerEntry(accountId: String, path: String, options: GetLedgerEntryOptions?) async throws -> ApiResponse
+PetstoreClient.StoreApiProtocol: func getLedgerEntryWithHTTPInfo(accountId: String, path: String) async throws -> ApiResult<ApiResponse>
+PetstoreClient.StoreApiProtocol: func getLedgerEntryWithHTTPInfo(accountId: String, path: String, options: GetLedgerEntryOptions?) async throws -> ApiResult<ApiResponse>
 PetstoreClient.StoreApiProtocol: func getMatrix() async throws -> [[Int]]
 PetstoreClient.StoreApiProtocol: func getMatrix(options: GetMatrixOptions?) async throws -> [[Int]]
 PetstoreClient.StoreApiProtocol: func getMatrixWithHTTPInfo() async throws -> ApiResult<[[Int]]>
@@ -6514,7 +6702,11 @@ PetstoreClient: enum DocumentShapesModeEnum
 PetstoreClient: enum DocumentShapesSignersEnum
 PetstoreClient: enum DossierClassificationTemplateEnum
 PetstoreClient: enum DossierFormType
+PetstoreClient: enum DossierLifetimeChannelsEnum
+PetstoreClient: enum DossierMode
+PetstoreClient: enum DossierOriginSystemEnum
 PetstoreClient: enum DossierStepEffectEnum
+PetstoreClient: enum DossierStepKind
 PetstoreClient: enum EdgeCasesPhaseEnum
 PetstoreClient: enum EnumFlagsFlagEnum
 PetstoreClient: enum EnumFlagsRatioEnum
@@ -6683,16 +6875,23 @@ PetstoreClient: struct Department
 PetstoreClient: struct DeviceAuthorization
 PetstoreClient: struct DocumentShapes
 PetstoreClient: struct DossierClassification
+PetstoreClient: struct DossierEither
+PetstoreClient: struct DossierEnvelope
 PetstoreClient: struct DossierHighlight
 PetstoreClient: struct DossierHighlightSubject
 PetstoreClient: struct DossierLetter
+PetstoreClient: struct DossierLifetime
+PetstoreClient: struct DossierOrigin
 PetstoreClient: struct DossierParcel
 PetstoreClient: struct DossierRecord
 PetstoreClient: struct DossierRemainder
+PetstoreClient: struct DossierSeconds
 PetstoreClient: struct DossierSigner
 PetstoreClient: struct DossierStanding
 PetstoreClient: struct DossierStep
 PetstoreClient: struct DossierStepGate
+PetstoreClient: struct DossierTag
+PetstoreClient: struct DossierVerdict
 PetstoreClient: struct DownloadPetDocumentOptions
 PetstoreClient: struct DryFood
 PetstoreClient: struct EdgeCases
@@ -6723,6 +6922,7 @@ PetstoreClient: struct GetExternalPetInfoServerServer0
 PetstoreClient: struct GetFallbackOptions
 PetstoreClient: struct GetGroupedCategoriesOptions
 PetstoreClient: struct GetInventoryOptions
+PetstoreClient: struct GetLedgerEntryOptions
 PetstoreClient: struct GetMatrixOptions
 PetstoreClient: struct GetMemberOptions
 PetstoreClient: struct GetMemoOptions

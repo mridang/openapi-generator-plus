@@ -269,6 +269,9 @@ public record Allowance
     [JsonPropertyName("step")]
     public int? Step { get; init; }
 
+    [JsonPropertyName("fee")]
+    public decimal? Fee { get; init; }
+
     [JsonPropertyName("codes")]
     public List<string>? Codes { get; init; }
 
@@ -313,6 +316,7 @@ public record Allowance
                         other.Confirmed
                     )
                     && EqualityComparer<int?>.Default.Equals(this.Step, other.Step)
+                    && EqualityComparer<decimal?>.Default.Equals(this.Fee, other.Fee)
                     && global::PetstoreClient.ObjectSerializer.StructuralEquals(
                         this.Codes,
                         other.Codes
@@ -357,6 +361,7 @@ public record Allowance
         hash.Add(this.Weight);
         hash.Add(this.Confirmed);
         hash.Add(this.Step);
+        hash.Add(this.Fee);
         hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Codes));
         hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Limits));
         hash.Add(this.Tier);
@@ -385,6 +390,7 @@ public record Allowance
         sb.Append(", Confirmed=")
             .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Confirmed));
         sb.Append(", Step=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Step));
+        sb.Append(", Fee=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Fee));
         sb.Append(", Codes=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Codes));
         sb.Append(", Limits=")
             .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Limits));

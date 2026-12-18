@@ -16,7 +16,7 @@ public final class GetPetByNameOptions {
    * Creates an options instance with the required parameters.
    *
    * @param category the {@code category} parameter
-   * @param xCorrelationId the {@code X-Correlation-Id} parameter
+   * @param xCorrelationId the {@code xCorrelationId} parameter
    */
   public GetPetByNameOptions(String category, String xCorrelationId) {
     this.category = category;
@@ -33,9 +33,9 @@ public final class GetPetByNameOptions {
   }
 
   /**
-   * Returns the {@code X-Correlation-Id} parameter.
+   * Returns the {@code xCorrelationId} parameter.
    *
-   * @return the {@code X-Correlation-Id} parameter
+   * @return the {@code xCorrelationId} parameter
    */
   public String xCorrelationId() {
     return xCorrelationId;

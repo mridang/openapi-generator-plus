@@ -748,6 +748,8 @@ class ClientTest {
     assertTrue(storeListed.contains("getGroupedCategoriesWithHttpInfo"));
     assertTrue(storeListed.contains("getInventory"));
     assertTrue(storeListed.contains("getInventoryWithHttpInfo"));
+    assertTrue(storeListed.contains("getLedgerEntry"));
+    assertTrue(storeListed.contains("getLedgerEntryWithHttpInfo"));
     assertTrue(storeListed.contains("getMatrix"));
     assertTrue(storeListed.contains("getMatrixWithHttpInfo"));
     assertTrue(storeListed.contains("getMemo"));

@@ -16,6 +16,9 @@ use super::DossierStep;
 pub struct DossierRecord {
     #[serde(rename = "value", skip_serializing_if = "Option::is_none")]
     pub value: Option<f64>,
+    /// Seconds a record stays open
+    #[serde(rename = "window")]
+    pub window: f64,
     /// Free-form annotations of the dossier
     #[serde(
         rename = "annotations",
@@ -29,8 +32,9 @@ pub struct DossierRecord {
 
 impl DossierRecord {
     /// Creates a new DossierRecord instance with required parameters.
-    pub fn new() -> Self {
+    pub fn new(window: f64) -> Self {
         Self {
+            window,
             value: None,
             annotations: None,
             steps: None,
@@ -42,6 +46,14 @@ impl DossierRecord {
     /// clone to keep the original.
     pub fn with_value(mut self, value: f64) -> Self {
         self.value = Some(value);
+        self
+    }
+
+    /// Returns this value with `window` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_window(mut self, window: f64) -> Self {
+        self.window = window;
         self
     }
 

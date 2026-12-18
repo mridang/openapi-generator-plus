@@ -365,6 +365,33 @@ defmodule PetstoreClient.Api.StoreApiBehaviour do
             ) ::
               {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
 
+  @callback get_ledger_entry(
+              PetstoreClient.Api.StoreApi.t(),
+              String.t(),
+              String.t(),
+              PetstoreClient.Api.Options.GetLedgerEntryOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.Models.ApiResponse.t()} | {:error, Exception.t()}
+
+  @callback get_ledger_entry!(
+              PetstoreClient.Api.StoreApi.t(),
+              String.t(),
+              String.t(),
+              PetstoreClient.Api.Options.GetLedgerEntryOptions.t() | nil,
+              keyword()
+            ) ::
+              PetstoreClient.Models.ApiResponse.t()
+
+  @callback get_ledger_entry_with_http_info(
+              PetstoreClient.Api.StoreApi.t(),
+              String.t(),
+              String.t(),
+              PetstoreClient.Api.Options.GetLedgerEntryOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+
   @callback get_matrix(
               PetstoreClient.Api.StoreApi.t(),
               PetstoreClient.Api.Options.GetMatrixOptions.t() | nil,
@@ -2986,6 +3013,202 @@ defmodule PetstoreClient.Api.StoreApi do
       "%{String.t() => integer()}",
       auth,
       Keyword.put(call, :operation, {"getInventory", "/store/inventory"}),
+      %{}
+    )
+  end
+
+  @doc """
+  Read a ledger entry, whose path parameter is named like a local of the generated method
+
+  The query parameter has the wire name of a path parameter, and the path parameter is named path.
+
+  ## Parameters
+    * `account_id` - String.t()
+    * `path_param` - String.t()
+
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`), the optional parameters (query, header, form, cookie).
+
+    * `opts` - Keyword list.
+
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
+
+  ## Returns
+
+    * `{:ok, ApiResponse}` on success.
+    * `{:error, exception}` on failure.
+
+  """
+  @spec get_ledger_entry(
+          t(),
+          String.t(),
+          String.t(),
+          PetstoreClient.Api.Options.GetLedgerEntryOptions.t() | nil,
+          keyword()
+        ) ::
+          {:ok, PetstoreClient.Models.ApiResponse.t()} | {:error, Exception.t()}
+  @impl true
+  def get_ledger_entry(%__MODULE__{} = api, account_id, path_param, options \\ nil, opts \\ []) do
+    case get_ledger_entry_with_http_info(api, account_id, path_param, options, opts) do
+      # convenience-empty-body-handling: a body-returning operation that
+      # comes back with no decodable body surfaces a typed ApiException rather
+      # than silently handing back nil, so callers never get a silent
+      # null for a declared-non-null return.
+      {:ok, %{data: nil} = result} ->
+        {:error,
+         PetstoreClient.Errors.ApiException.exception(
+           message: "Expected a response body for get_ledger_entry but received none",
+           status_code: result.status_code,
+           response_body: result.raw_body,
+           response_headers: result.headers
+         )}
+
+      {:ok, result} ->
+        {:ok, result.data}
+
+      {:error, _} = error ->
+        error
+    end
+  end
+
+  @doc """
+  Bang version of `get_ledger_entry`. Raises on error.
+  """
+  @spec get_ledger_entry!(
+          t(),
+          String.t(),
+          String.t(),
+          PetstoreClient.Api.Options.GetLedgerEntryOptions.t() | nil,
+          keyword()
+        ) ::
+          PetstoreClient.Models.ApiResponse.t()
+  @impl true
+  def get_ledger_entry!(%__MODULE__{} = api, account_id, path_param, options \\ nil, opts \\ []) do
+    case get_ledger_entry(api, account_id, path_param, options, opts) do
+      {:ok, data} -> data
+      {:error, error} -> raise error
+    end
+  end
+
+  @doc """
+  Same as `get_ledger_entry` but returns the full `ApiResult`.
+  """
+  @spec get_ledger_entry_with_http_info(
+          t(),
+          String.t(),
+          String.t(),
+          PetstoreClient.Api.Options.GetLedgerEntryOptions.t() | nil,
+          keyword()
+        ) ::
+          {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+  @impl true
+  def get_ledger_entry_with_http_info(
+        %__MODULE__{} = api,
+        account_id,
+        path_param,
+        options \\ nil,
+        opts \\ []
+      ) do
+    # `opts` carries only the keys this operation reads: the per-call settings
+    # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:cancellation_token`, `:server` when it declares
+    # operation-level servers and `:content_type` when it declares more than
+    # one request content-type. Any other key (a misspelling, or a key the
+    # operation does not support) is rejected rather than silently ignored.
+    _ =
+      Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token])
+
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
+    call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
+
+    # The credential of the first scheme in this operation's own security
+    # order that the client holds; nil when it holds none of them, which
+    # leaves the call to the client-level authenticator. There is no per-call
+    # credential.
+    auth = PetstoreClient.Api.BaseApi.scheme_auth(api, ["petStoreBasic", "petStoreBearer"])
+
+    if is_nil(account_id) or account_id == "" do
+      raise ArgumentError,
+            "Missing the required parameter 'account_id' when calling StoreApi.get_ledger_entry"
+    end
+
+    if is_nil(path_param) or path_param == "" do
+      raise ArgumentError,
+            "Missing the required parameter 'path_param' when calling StoreApi.get_ledger_entry"
+    end
+
+    path = "/store/ledgers/{accountId}/{path}"
+
+    path =
+      String.replace(
+        path,
+        "{accountId}",
+        PetstoreClient.ValueSerializer.serialize_styled(
+          "accountId",
+          account_id,
+          :path,
+          "String.t()",
+          nil,
+          "simple",
+          false
+        )
+        |> to_string()
+      )
+
+    path =
+      String.replace(
+        path,
+        "{path}",
+        PetstoreClient.ValueSerializer.serialize_styled(
+          "path",
+          path_param,
+          :path,
+          "String.t()",
+          nil,
+          "simple",
+          false
+        )
+        |> to_string()
+      )
+
+    query_params = []
+
+    query_params =
+      if not is_nil(options) and not is_nil(options.account_id2) and options.account_id2 != [] do
+        query_params ++
+          [
+            {"accountId",
+             PetstoreClient.ValueSerializer.maybe_allow_reserved(
+               PetstoreClient.ValueSerializer.serialize_styled(
+                 "accountId",
+                 options.account_id2,
+                 :query,
+                 "String.t()",
+                 nil,
+                 "form",
+                 true
+               ),
+               false
+             )}
+          ]
+      else
+        query_params
+      end
+
+    header_params = %{}
+    request_body = nil
+
+    PetstoreClient.Api.BaseApi.invoke_api_for_result(
+      api,
+      :GET,
+      path,
+      query_params,
+      header_params,
+      request_body,
+      ["application/json"],
+      "application/json",
+      "ApiResponse",
+      auth,
+      Keyword.put(call, :operation, {"getLedgerEntry", "/store/ledgers/{accountId}/{path}"}),
       %{}
     )
   end

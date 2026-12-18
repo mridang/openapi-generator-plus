@@ -135,9 +135,22 @@ module Petstore::Client
         # @param data [Object] data to be matched against the list of oneOf items
         # @return [Object] Returns the model or the data itself
         def build(data)
-          # defaultMapping (D187): a missing or unlisted value is the default variant.
-          discriminator_value = data.is_a?(Hash) ? data[openapi_discriminator_name] : nil
-          klass_name = openapi_discriminator_mapping[discriminator_value.to_s] || 'Letter'
+          discriminator_value = data[openapi_discriminator_name]
+          # Raise on missing/unknown discriminator instead of silently
+          # falling through to the base type. Aligns with Swift / Dart /
+          # Go / Rust / Python which throw on union no-match (5 of 12
+          # SDKs already strict; we promote the other 7 here).
+          if discriminator_value.nil?
+            raise ::Petstore::Client::Errors::SerializationException,
+                  "Missing discriminator '#{openapi_discriminator_name}' for Parcel"
+          end
+
+          klass_name = openapi_discriminator_mapping[discriminator_value.to_s]
+          unless klass_name
+            raise ::Petstore::Client::Errors::SerializationException,
+                  "Unknown discriminator value for Parcel: '#{discriminator_value}'"
+          end
+
           ::Petstore::Client::ObjectSerializer.convert_to_type(data, klass_name.to_s)
         end
       end

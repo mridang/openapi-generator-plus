@@ -226,8 +226,8 @@ AliasOfUnion::bool ==(Object other)
 AliasOfUnion::bool get isNote
 AliasOfUnion::bool get isString
 AliasOfUnion::int get hashCode
-Allowance::Allowance copyWith({Object? label = copyUnset, Object? count = copyUnset, Object? ratio = copyUnset, Object? grade = copyUnset, Object? offset = copyUnset, Object? weight = copyUnset, Object? confirmed = copyUnset, Object? step = copyUnset, Object? codes = copyUnset, Object? limits = copyUnset, Object? tier = copyUnset, Object? parts = copyUnset, Object? rows = copyUnset, Object? byGroup = copyUnset, Object? reference = copyUnset, Object? referencesByName = copyUnset, Object? badges = copyUnset})
-Allowance::Allowance({String? label, int? count, double? ratio, AllowanceGradeEnum? grade, AllowanceOffsetEnum? offset, AllowanceWeightEnum? weight = AllowanceWeightEnum.number1_dot_0, AllowanceConfirmedEnum? confirmed = AllowanceConfirmedEnum.true_, int? step, List<String>? codes, Map<String, int>? limits, AllowanceTier? tier, List<AllowanceTier>? parts, List<List<AllowanceTier>>? rows, Map<String, List<AllowanceTier>>? byGroup, Reference? reference, Map<String, Reference>? referencesByName, Set<AllowanceBadge>? badges})
+Allowance::Allowance copyWith({Object? label = copyUnset, Object? count = copyUnset, Object? ratio = copyUnset, Object? grade = copyUnset, Object? offset = copyUnset, Object? weight = copyUnset, Object? confirmed = copyUnset, Object? step = copyUnset, Object? fee = copyUnset, Object? codes = copyUnset, Object? limits = copyUnset, Object? tier = copyUnset, Object? parts = copyUnset, Object? rows = copyUnset, Object? byGroup = copyUnset, Object? reference = copyUnset, Object? referencesByName = copyUnset, Object? badges = copyUnset})
+Allowance::Allowance({String? label, int? count, double? ratio, AllowanceGradeEnum? grade, AllowanceOffsetEnum? offset, AllowanceWeightEnum? weight = AllowanceWeightEnum.number1_dot_0, AllowanceConfirmedEnum? confirmed = AllowanceConfirmedEnum.true_, int? step, double? fee, List<String>? codes, Map<String, int>? limits, AllowanceTier? tier, List<AllowanceTier>? parts, List<List<AllowanceTier>>? rows, Map<String, List<AllowanceTier>>? byGroup, Reference? reference, Map<String, Reference>? referencesByName, Set<AllowanceBadge>? badges})
 Allowance::Allowance.fromJson(Map<String, dynamic> json)
 Allowance::Map<String, dynamic> toJson()
 Allowance::String toString()
@@ -246,6 +246,7 @@ Allowance::final Map<String, int>? limits
 Allowance::final Reference? reference
 Allowance::final Set<AllowanceBadge>? badges
 Allowance::final String? label
+Allowance::final double? fee
 Allowance::final double? ratio
 Allowance::final int? count
 Allowance::final int? step
@@ -939,6 +940,36 @@ DossierClassificationTemplateEnum::enum value confidential
 DossierClassificationTemplateEnum::enum value open
 DossierClassificationTemplateEnum::final String value
 DossierClassificationTemplateEnum::static DossierClassificationTemplateEnum fromJson(String value)
+DossierEither::DossierEither.dossierLetter(DossierLetter value)
+DossierEither::DossierEither.dossierParcel(DossierParcel value)
+DossierEither::DossierEither.fromJson(Object? json)
+DossierEither::DossierEither.ofValues(List<Object?> values)
+DossierEither::DossierLetter? get asDossierLetter
+DossierEither::DossierParcel? get asDossierParcel
+DossierEither::List<Object?> get matchedInstances
+DossierEither::Object? get actualInstance
+DossierEither::Object? toJson()
+DossierEither::String toString()
+DossierEither::T? valueOf<T>()
+DossierEither::bool ==(Object other)
+DossierEither::bool get isDossierLetter
+DossierEither::bool get isDossierParcel
+DossierEither::int get hashCode
+DossierEnvelope::DossierEnvelope.dossierLetter(DossierLetter value)
+DossierEnvelope::DossierEnvelope.dossierParcel(DossierParcel value)
+DossierEnvelope::DossierEnvelope.fromJson(Object? json)
+DossierEnvelope::DossierEnvelope.ofValues(List<Object?> values)
+DossierEnvelope::DossierLetter? get asDossierLetter
+DossierEnvelope::DossierParcel? get asDossierParcel
+DossierEnvelope::List<Object?> get matchedInstances
+DossierEnvelope::Object? get actualInstance
+DossierEnvelope::Object? toJson()
+DossierEnvelope::String toString()
+DossierEnvelope::T? valueOf<T>()
+DossierEnvelope::bool ==(Object other)
+DossierEnvelope::bool get isDossierLetter
+DossierEnvelope::bool get isDossierParcel
+DossierEnvelope::int get hashCode
 DossierFormType::DossierFormType(String value)
 DossierFormType::String toJson()
 DossierFormType::String toString()
@@ -977,6 +1008,45 @@ DossierLetter::bool ==(Object other)
 DossierLetter::final DossierSigner? signer
 DossierLetter::final int sheets
 DossierLetter::int get hashCode
+DossierLifetime::DossierLifetime copyWith({Object? seconds = copyUnset, Object? channels = copyUnset})
+DossierLifetime::DossierLifetime({DossierSeconds? seconds, List<DossierLifetimeChannelsEnum>? channels = const <DossierLifetimeChannelsEnum>[DossierLifetimeChannelsEnum.portal, DossierLifetimeChannelsEnum.event, DossierLifetimeChannelsEnum.courier]})
+DossierLifetime::DossierLifetime.fromJson(Map<String, dynamic> json)
+DossierLifetime::Map<String, dynamic> toJson()
+DossierLifetime::String toString()
+DossierLifetime::bool ==(Object other)
+DossierLifetime::final DossierSeconds? seconds
+DossierLifetime::final List<DossierLifetimeChannelsEnum>? channels
+DossierLifetime::int get hashCode
+DossierLifetimeChannelsEnum::DossierLifetimeChannelsEnum(String value)
+DossierLifetimeChannelsEnum::String toJson()
+DossierLifetimeChannelsEnum::String toString()
+DossierLifetimeChannelsEnum::enum value courier
+DossierLifetimeChannelsEnum::enum value event
+DossierLifetimeChannelsEnum::enum value portal
+DossierLifetimeChannelsEnum::final String value
+DossierLifetimeChannelsEnum::static DossierLifetimeChannelsEnum fromJson(String value)
+DossierMode::DossierMode(String value)
+DossierMode::String toJson()
+DossierMode::String toString()
+DossierMode::enum value default_
+DossierMode::enum value strict
+DossierMode::final String value
+DossierMode::static DossierMode fromJson(String value)
+DossierOrigin::DossierOrigin copyWith({DossierOriginSystemEnum? system})
+DossierOrigin::DossierOrigin({required DossierOriginSystemEnum system})
+DossierOrigin::DossierOrigin.fromJson(Map<String, dynamic> json)
+DossierOrigin::Map<String, dynamic> toJson()
+DossierOrigin::String toString()
+DossierOrigin::bool ==(Object other)
+DossierOrigin::final DossierOriginSystemEnum system
+DossierOrigin::int get hashCode
+DossierOriginSystemEnum::DossierOriginSystemEnum(String value)
+DossierOriginSystemEnum::String toJson()
+DossierOriginSystemEnum::String toString()
+DossierOriginSystemEnum::enum value courier
+DossierOriginSystemEnum::enum value portal
+DossierOriginSystemEnum::final String value
+DossierOriginSystemEnum::static DossierOriginSystemEnum fromJson(String value)
 DossierParcel::DossierParcel copyWith({int? grams, Object? signer = copyUnset})
 DossierParcel::DossierParcel({required int grams, DossierSigner? signer})
 DossierParcel::DossierParcel.fromJson(Map<String, dynamic> json)
@@ -986,14 +1056,15 @@ DossierParcel::bool ==(Object other)
 DossierParcel::final DossierSigner? signer
 DossierParcel::final int grams
 DossierParcel::int get hashCode
-DossierRecord::DossierRecord copyWith({Object? value = copyUnset, Object? annotations = copyUnset, Object? steps = copyUnset})
-DossierRecord::DossierRecord({double? value, Map<String, String>? annotations, List<DossierStep>? steps})
+DossierRecord::DossierRecord copyWith({Object? value = copyUnset, double? window, Object? annotations = copyUnset, Object? steps = copyUnset})
+DossierRecord::DossierRecord({double? value, double window = 125, Map<String, String>? annotations, List<DossierStep>? steps})
 DossierRecord::DossierRecord.fromJson(Map<String, dynamic> json)
 DossierRecord::Map<String, dynamic> toJson()
 DossierRecord::String toString()
 DossierRecord::bool ==(Object other)
 DossierRecord::final List<DossierStep>? steps
 DossierRecord::final Map<String, String>? annotations
+DossierRecord::final double window
 DossierRecord::final double? value
 DossierRecord::int get hashCode
 DossierRemainder::DossierRemainder copyWith({Object? other = copyUnset, Object? form = copyUnset, Object? seal = copyUnset})
@@ -1006,6 +1077,19 @@ DossierRemainder::final DossierFormType? form
 DossierRemainder::final String? other
 DossierRemainder::final Uint8List? seal
 DossierRemainder::int get hashCode
+DossierSeconds::DossierSeconds(Object? actualInstance)
+DossierSeconds::DossierSeconds.double2(double value)
+DossierSeconds::DossierSeconds.double_(double value)
+DossierSeconds::DossierSeconds.fromJson(Object? json)
+DossierSeconds::Object? get actualInstance
+DossierSeconds::Object? toJson()
+DossierSeconds::String toString()
+DossierSeconds::bool ==(Object other)
+DossierSeconds::bool get isDouble
+DossierSeconds::bool get isDouble2
+DossierSeconds::double? get asDouble
+DossierSeconds::double? get asDouble2
+DossierSeconds::int get hashCode
 DossierSigner::DossierSigner copyWith({Object? initials = copyUnset})
 DossierSigner::DossierSigner({String? initials})
 DossierSigner::DossierSigner.fromJson(Map<String, dynamic> json)
@@ -1022,14 +1106,20 @@ DossierStanding::String toString()
 DossierStanding::bool ==(Object other)
 DossierStanding::final String credit
 DossierStanding::int get hashCode
-DossierStep::DossierStep copyWith({Object? outputs = copyUnset, Object? gate = copyUnset, Object? effect = copyUnset})
-DossierStep::DossierStep({List<String>? outputs, DossierStepGate? gate, DossierStepEffectEnum? effect})
+DossierStep::DossierStep copyWith({Object? outputs = copyUnset, Object? gate = copyUnset, Object? effect = copyUnset, Object? kind = copyUnset, Object? verdict = copyUnset, Object? phase = copyUnset, Object? labels = copyUnset, Object? mode = copyUnset, Object? tag = copyUnset})
+DossierStep::DossierStep({List<String>? outputs, DossierStepGate? gate, DossierStepEffectEnum? effect, DossierStepKind? kind, DossierVerdict? verdict, DossierStepKind? phase, List<String>? labels, DossierMode? mode = DossierMode.default_, DossierTag? tag})
 DossierStep::DossierStep.fromJson(Map<String, dynamic> json)
 DossierStep::Map<String, dynamic> toJson()
 DossierStep::String toString()
 DossierStep::bool ==(Object other)
+DossierStep::final DossierMode? mode
 DossierStep::final DossierStepEffectEnum? effect
 DossierStep::final DossierStepGate? gate
+DossierStep::final DossierStepKind? kind
+DossierStep::final DossierStepKind? phase
+DossierStep::final DossierTag? tag
+DossierStep::final DossierVerdict? verdict
+DossierStep::final List<String>? labels
 DossierStep::final List<String>? outputs
 DossierStep::int get hashCode
 DossierStepEffectEnum::DossierStepEffectEnum(String value)
@@ -1047,6 +1137,34 @@ DossierStepGate::String toString()
 DossierStepGate::bool ==(Object other)
 DossierStepGate::final String? condition
 DossierStepGate::int get hashCode
+DossierStepKind::DossierStepKind(String value)
+DossierStepKind::String toJson()
+DossierStepKind::String toString()
+DossierStepKind::enum value approve
+DossierStepKind::enum value review
+DossierStepKind::final String value
+DossierStepKind::static DossierStepKind fromJson(String value)
+DossierTag::DossierTag copyWith({Object? text = copyUnset})
+DossierTag::DossierTag({String? text})
+DossierTag::DossierTag.fromJson(Map<String, dynamic> json)
+DossierTag::Map<String, dynamic> toJson()
+DossierTag::String toString()
+DossierTag::bool ==(Object other)
+DossierTag::final String? text
+DossierTag::int get hashCode
+DossierVerdict::DossierVerdict(Object? actualInstance)
+DossierVerdict::DossierVerdict.fromJson(Object? json)
+DossierVerdict::DossierVerdict.string(String value)
+DossierVerdict::DossierVerdict.string2(String value)
+DossierVerdict::Object? get actualInstance
+DossierVerdict::Object? toJson()
+DossierVerdict::String toString()
+DossierVerdict::String? get asString
+DossierVerdict::String? get asString2
+DossierVerdict::bool ==(Object other)
+DossierVerdict::bool get isString
+DossierVerdict::bool get isString2
+DossierVerdict::int get hashCode
 DownloadPetDocumentOptions::DownloadPetDocumentOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 DownloadPetDocumentOptions::final CancellationToken? cancellationToken
 DownloadPetDocumentOptions::final Map<String, String>? headers
@@ -1321,6 +1439,13 @@ GetInventoryOptions::final Map<String, String>? headers
 GetInventoryOptions::final String? rawQuery
 GetInventoryOptions::final int? maxRetries
 GetInventoryOptions::final int? timeout
+GetLedgerEntryOptions::GetLedgerEntryOptions({String? accountId2, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+GetLedgerEntryOptions::final CancellationToken? cancellationToken
+GetLedgerEntryOptions::final Map<String, String>? headers
+GetLedgerEntryOptions::final String? accountId2
+GetLedgerEntryOptions::final String? rawQuery
+GetLedgerEntryOptions::final int? maxRetries
+GetLedgerEntryOptions::final int? timeout
 GetMatrixOptions::GetMatrixOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 GetMatrixOptions::final CancellationToken? cancellationToken
 GetMatrixOptions::final Map<String, String>? headers
@@ -3444,8 +3569,10 @@ StockItem::final Priority priority
 StockItem::int get hashCode
 StoreApi::Future<Account> createAccount(Account account, CreateAccountOptions? options)
 StoreApi::Future<ApiResponse> getAuditTrail(GetAuditTrailOptions? options)
+StoreApi::Future<ApiResponse> getLedgerEntry(String accountId, String pathParam, GetLedgerEntryOptions? options)
 StoreApi::Future<ApiResult<Account>> createAccountWithHttpInfo(Account account, CreateAccountOptions? options)
 StoreApi::Future<ApiResult<ApiResponse>> getAuditTrailWithHttpInfo(GetAuditTrailOptions? options)
+StoreApi::Future<ApiResult<ApiResponse>> getLedgerEntryWithHttpInfo(String accountId, String pathParam, GetLedgerEntryOptions? options)
 StoreApi::Future<ApiResult<AuditShelvesResponse>> auditShelvesWithHttpInfo(AuditShelvesOptions? options)
 StoreApi::Future<ApiResult<Category>> getBySwatchWithHttpInfo(Swatch pathSwatch, GetBySwatchOptions? options)
 StoreApi::Future<ApiResult<CountShelvesResponse>> countShelvesWithHttpInfo(CountShelvesOptions? options)
@@ -3527,8 +3654,10 @@ StoreApi::Future<void> traceMemo(String memoId, TraceMemoOptions? options)
 StoreApi::StoreApi({ApiClient? apiClient, Configuration? config, Authenticator? authenticator, Map<String, Authenticator>? schemeAuthenticators})
 StoreApiInterface::Future<Account> createAccount(Account account, CreateAccountOptions? options)
 StoreApiInterface::Future<ApiResponse> getAuditTrail(GetAuditTrailOptions? options)
+StoreApiInterface::Future<ApiResponse> getLedgerEntry(String accountId, String pathParam, GetLedgerEntryOptions? options)
 StoreApiInterface::Future<ApiResult<Account>> createAccountWithHttpInfo(Account account, CreateAccountOptions? options)
 StoreApiInterface::Future<ApiResult<ApiResponse>> getAuditTrailWithHttpInfo(GetAuditTrailOptions? options)
+StoreApiInterface::Future<ApiResult<ApiResponse>> getLedgerEntryWithHttpInfo(String accountId, String pathParam, GetLedgerEntryOptions? options)
 StoreApiInterface::Future<ApiResult<AuditShelvesResponse>> auditShelvesWithHttpInfo(AuditShelvesOptions? options)
 StoreApiInterface::Future<ApiResult<Category>> getBySwatchWithHttpInfo(Swatch pathSwatch, GetBySwatchOptions? options)
 StoreApiInterface::Future<ApiResult<CountShelvesResponse>> countShelvesWithHttpInfo(CountShelvesOptions? options)
@@ -4402,16 +4531,23 @@ class DigestAuthenticator extends BaseAuthenticator
 class DocumentShapes
 class DocumentsApi extends BaseApi implements DocumentsApiInterface
 class DossierClassification
+class DossierEither
+class DossierEnvelope
 class DossierHighlight
 class DossierHighlightSubject
 class DossierLetter
+class DossierLifetime
+class DossierOrigin
 class DossierParcel
 class DossierRecord
 class DossierRemainder
+class DossierSeconds
 class DossierSigner
 class DossierStanding
 class DossierStep
 class DossierStepGate
+class DossierTag
+class DossierVerdict
 class DownloadPetDocumentOptions
 class DryFood
 class EdgeCases
@@ -4443,6 +4579,7 @@ class GetExternalPetInfoServerServer0 extends GetExternalPetInfoServer
 class GetFallbackOptions
 class GetGroupedCategoriesOptions
 class GetInventoryOptions
+class GetLedgerEntryOptions
 class GetMatrixOptions
 class GetMemberOptions
 class GetMemoOptions
@@ -4763,7 +4900,11 @@ enum DocumentShapesModeEnum
 enum DocumentShapesSignersEnum
 enum DossierClassificationTemplateEnum
 enum DossierFormType
+enum DossierLifetimeChannelsEnum
+enum DossierMode
+enum DossierOriginSystemEnum
 enum DossierStepEffectEnum
+enum DossierStepKind
 enum EdgeCasesPhaseEnum
 enum EnumFlagsFlagEnum
 enum EnumFlagsRatioEnum

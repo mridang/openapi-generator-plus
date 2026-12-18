@@ -61,12 +61,12 @@ public struct Parcel: Codable, @unchecked Sendable {
     let data = try container.decode(AnyCodable.self)
 
     struct DiscriminatorHelper: Decodable {
-      let kind: String?
+      let kind: String
     }
     let rawData = try ObjectSerializer.encodeToData(data)
     let disc = try ObjectSerializer.decodeFromData(rawData, as: DiscriminatorHelper.self)
 
-    switch disc.kind ?? "" {
+    switch disc.kind {
     case "letter":
       let v = try ObjectSerializer.decodeFromData(rawData, as: Letter.self)
       self._value = v
@@ -76,8 +76,12 @@ public struct Parcel: Codable, @unchecked Sendable {
       self._value = v
       return
     default:
-      /* defaultMapping (D187): a missing or unlisted value is the default variant. */
-      self._value = try ObjectSerializer.decodeFromData(rawData, as: Letter.self)
+      throw DecodingError.dataCorrupted(
+        DecodingError.Context(
+          codingPath: decoder.codingPath,
+          debugDescription: "Unknown discriminator value: \(disc.kind)"
+        )
+      )
     }
   }
 

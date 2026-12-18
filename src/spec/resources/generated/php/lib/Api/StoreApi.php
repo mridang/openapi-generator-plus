@@ -41,6 +41,7 @@ use PetstoreClient\Api\Options\GetDefaultsOptions;
 use PetstoreClient\Api\Options\GetDepartmentOptions;
 use PetstoreClient\Api\Options\GetGroupedCategoriesOptions;
 use PetstoreClient\Api\Options\GetInventoryOptions;
+use PetstoreClient\Api\Options\GetLedgerEntryOptions;
 use PetstoreClient\Api\Options\GetMatrixOptions;
 use PetstoreClient\Api\Options\GetMemoOptions;
 use PetstoreClient\Api\Options\GetNativeAmountOptions;
@@ -1319,6 +1320,143 @@ class StoreApi extends BaseApi implements StoreApiInterface
             securityRequirements: [],
             operationId: 'getInventory',
             urlTemplate: '/store/inventory',
+            cancellationToken: $options?->cancellationToken,
+        );
+        return $result;
+    }
+
+    /**
+     * Read a ledger entry, whose path parameter is named like a local of the generated method
+     * The query parameter has the wire name of a path parameter, and the path parameter is named path.
+     * @param GetLedgerEntryOptions|null $options Options for query, header, form, and cookie parameters
+     * @throws \PetstoreClient\Errors\ApiException
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    public function getLedgerEntry(string $accountId, string $path, ?GetLedgerEntryOptions $options = null): \PetstoreClient\Models\ApiResponse
+    {
+        $apiResult = $this->getLedgerEntryWithHttpInfo($accountId, $path, $options);
+        if ($apiResult->data === null) {
+            /* This operation declares a non-void return type, so an empty /
+             * undecodable response body is a contract violation. Surface it
+             * as the SDK's typed ApiException (with the status, body and
+             * headers) instead of returning a silent null, matching the
+             * throwing SDKs. */
+            throw new \PetstoreClient\Errors\ApiException(
+                $apiResult->statusCode,
+                'Expected a response body for getLedgerEntry but received none',
+                $apiResult->headers,
+                $apiResult->rawBody
+            );
+        }
+        /** @var \PetstoreClient\Models\ApiResponse $result */
+        $result = $apiResult->data;
+        return $result;
+    }
+
+    /**
+     * @param GetLedgerEntryOptions|null $options Options for query, header, form, and cookie parameters
+     * @return ApiResult<\PetstoreClient\Models\ApiResponse>
+     * @throws \PetstoreClient\Errors\ApiException
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    public function getLedgerEntryWithHttpInfo(string $accountId, string $path, ?GetLedgerEntryOptions $options = null): ApiResult
+    {
+        if ($accountId === '') {
+            /* phpcs:ignore Generic.Files.LineLength.TooLong */
+            throw new \InvalidArgumentException("Missing the required parameter 'accountId' when calling StoreApi.getLedgerEntry");
+        }
+        if ($path === '') {
+            /* phpcs:ignore Generic.Files.LineLength.TooLong */
+            throw new \InvalidArgumentException("Missing the required parameter 'path' when calling StoreApi.getLedgerEntry");
+        }
+        $path = '/store/ledgers/{accountId}/{path}';
+        /** @var string $pathValue */
+        $pathValue = ValueSerializer::serializeStyled(
+            'accountId',
+            $accountId,
+            'path',
+            'string',
+            null,
+            'simple',
+            false,
+        );
+        /* URL-encode the styled value for use as a URL path segment, preserving
+         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
+        $pathValue = strtr(rawurlencode($pathValue), [
+            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
+            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
+            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
+            '%2B' => '+',
+        ]);
+        $path = str_replace('{' . 'accountId' . '}', $pathValue, $path);
+        /** @var string $pathValue */
+        $pathValue = ValueSerializer::serializeStyled(
+            'path',
+            $path,
+            'path',
+            'string',
+            null,
+            'simple',
+            false,
+        );
+        /* URL-encode the styled value for use as a URL path segment, preserving
+         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
+        $pathValue = strtr(rawurlencode($pathValue), [
+            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
+            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
+            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
+            '%2B' => '+',
+        ]);
+        $path = str_replace('{' . 'path' . '}', $pathValue, $path);
+        $queryParams = [];
+        /* OAS allowReserved: query parameters declared `allowReserved: true`
+         * keep RFC 3986 reserved characters literal on the wire. Their names
+         * are collected here and threaded to the query-string builder, which
+         * swaps in the reserved-preserving encoder for exactly those values.
+         * The set is empty for every other operation, so encoding is
+         * unchanged. */
+        $allowReservedKeys = [];
+        if ($options instanceof \PetstoreClient\Api\Options\GetLedgerEntryOptions && $options->accountId2 !== null) {
+            $queryParams = ValueSerializer::putQueryParam($queryParams, 'accountId', ValueSerializer::serializeStyled(
+                'accountId',
+                $options->accountId2,
+                'query',
+                'string',
+                null,
+                'form',
+                true,
+            ));
+        }
+        $headerParams = [];
+        $requestBody = null;
+
+        /** @var ApiResult<\PetstoreClient\Models\ApiResponse> $result */
+        $result = $this->invokeApiForResult(
+            'GET',
+            $path,
+            $queryParams,
+            $headerParams,
+            $requestBody,
+            ['application/json'],
+            'application/json',
+            \PetstoreClient\Models\ApiResponse::class,
+            /* The security requirement is passed below as scheme ids; null lets
+             * BaseApi pick the credential of the scheme the operation requires. */
+            null,
+            $allowReservedKeys,
+            timeout: $options?->timeout,
+            headers: $options?->headers,
+            maxRetries: $options?->maxRetries,
+            rawQuery: $options?->rawQuery,
+            securityRequirements: [['petStoreBasic'], ['petStoreBearer']],
+            operationId: 'getLedgerEntry',
+            urlTemplate: '/store/ledgers/{accountId}/{path}',
             cancellationToken: $options?->cancellationToken,
         );
         return $result;

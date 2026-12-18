@@ -100,6 +100,7 @@ public struct Allowance: Codable, Sendable, Equatable, Hashable {
   public let weight: AllowanceWeightEnum?
   public let confirmed: AllowanceConfirmedEnum?
   public let step: Int?
+  public let fee: Double?
   public let codes: [String]?
   public let limits: [String: Int]?
   public let tier: AllowanceTier?
@@ -119,6 +120,7 @@ public struct Allowance: Codable, Sendable, Equatable, Hashable {
     case weight = "weight"
     case confirmed = "confirmed"
     case step = "step"
+    case fee = "fee"
     case codes = "codes"
     case limits = "limits"
     case tier = "tier"
@@ -136,8 +138,8 @@ public struct Allowance: Codable, Sendable, Equatable, Hashable {
     offset: AllowanceOffsetEnum? = nil,
     weight: AllowanceWeightEnum? = AllowanceWeightEnum.number1Dot0,
     confirmed: AllowanceConfirmedEnum? = AllowanceConfirmedEnum._true, step: Int? = nil,
-    codes: [String]? = nil, limits: [String: Int]? = nil, tier: AllowanceTier? = nil,
-    parts: [AllowanceTier]? = nil, rows: [[AllowanceTier]]? = nil,
+    fee: Double? = nil, codes: [String]? = nil, limits: [String: Int]? = nil,
+    tier: AllowanceTier? = nil, parts: [AllowanceTier]? = nil, rows: [[AllowanceTier]]? = nil,
     byGroup: [String: [AllowanceTier]]? = nil, reference: Reference? = nil,
     referencesByName: [String: Reference]? = nil, badges: Set<AllowanceBadge>? = nil
   ) {
@@ -149,6 +151,7 @@ public struct Allowance: Codable, Sendable, Equatable, Hashable {
     self.weight = weight
     self.confirmed = confirmed
     self.step = step
+    self.fee = fee
     self.codes = codes
     self.limits = limits
     self.tier = tier
@@ -167,18 +170,18 @@ public struct Allowance: Codable, Sendable, Equatable, Hashable {
     label: String?? = .none, count: Int?? = .none, ratio: Double?? = .none,
     grade: AllowanceGradeEnum?? = .none, offset: AllowanceOffsetEnum?? = .none,
     weight: AllowanceWeightEnum?? = .none, confirmed: AllowanceConfirmedEnum?? = .none,
-    step: Int?? = .none, codes: [String]?? = .none, limits: [String: Int]?? = .none,
-    tier: AllowanceTier?? = .none, parts: [AllowanceTier]?? = .none,
-    rows: [[AllowanceTier]]?? = .none, byGroup: [String: [AllowanceTier]]?? = .none,
-    reference: Reference?? = .none, referencesByName: [String: Reference]?? = .none,
-    badges: Set<AllowanceBadge>?? = .none
+    step: Int?? = .none, fee: Double?? = .none, codes: [String]?? = .none,
+    limits: [String: Int]?? = .none, tier: AllowanceTier?? = .none,
+    parts: [AllowanceTier]?? = .none, rows: [[AllowanceTier]]?? = .none,
+    byGroup: [String: [AllowanceTier]]?? = .none, reference: Reference?? = .none,
+    referencesByName: [String: Reference]?? = .none, badges: Set<AllowanceBadge>?? = .none
   ) -> Allowance {
     return Allowance(
       label: label ?? self.label, count: count ?? self.count, ratio: ratio ?? self.ratio,
       grade: grade ?? self.grade, offset: offset ?? self.offset, weight: weight ?? self.weight,
-      confirmed: confirmed ?? self.confirmed, step: step ?? self.step, codes: codes ?? self.codes,
-      limits: limits ?? self.limits, tier: tier ?? self.tier, parts: parts ?? self.parts,
-      rows: rows ?? self.rows, byGroup: byGroup ?? self.byGroup,
+      confirmed: confirmed ?? self.confirmed, step: step ?? self.step, fee: fee ?? self.fee,
+      codes: codes ?? self.codes, limits: limits ?? self.limits, tier: tier ?? self.tier,
+      parts: parts ?? self.parts, rows: rows ?? self.rows, byGroup: byGroup ?? self.byGroup,
       reference: reference ?? self.reference,
       referencesByName: referencesByName ?? self.referencesByName, badges: badges ?? self.badges)
   }
@@ -213,6 +216,7 @@ public struct Allowance: Codable, Sendable, Equatable, Hashable {
       : AllowanceConfirmedEnum._true
     /* An integer property is an Int, but it is read as 32 bits, so a value past the 32-bit range or a fraction is refused. */
     self.step = try container.decodeInt32IfPresent(forKey: .step)
+    self.fee = try container.decodeIfPresent(Double.self, forKey: .fee)
     self.codes = try container.decodeIfPresent([String].self, forKey: .codes)
     self.limits = try container.decodeIfPresent([String: Int].self, forKey: .limits)
     self.tier = try container.decodeIfPresent(AllowanceTier.self, forKey: .tier)
@@ -241,6 +245,7 @@ public struct Allowance: Codable, Sendable, Equatable, Hashable {
     try container.encodeIfPresent(ObjectSerializer.ordered(self.weight), forKey: .weight)
     try container.encodeIfPresent(ObjectSerializer.ordered(self.confirmed), forKey: .confirmed)
     try container.encodeIfPresent(ObjectSerializer.ordered(self.step), forKey: .step)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.fee), forKey: .fee)
     try container.encodeIfPresent(ObjectSerializer.ordered(self.codes), forKey: .codes)
     try container.encodeIfPresent(ObjectSerializer.ordered(self.limits), forKey: .limits)
     try container.encodeIfPresent(ObjectSerializer.ordered(self.tier), forKey: .tier)

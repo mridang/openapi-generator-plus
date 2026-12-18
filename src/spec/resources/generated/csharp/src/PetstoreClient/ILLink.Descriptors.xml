@@ -57,17 +57,26 @@
         <type fullname="PetstoreClient.Models.Department" preserve="all" />
         <type fullname="PetstoreClient.Models.DocumentShapes" preserve="all" />
         <type fullname="PetstoreClient.Models.DossierClassification" preserve="all" />
+        <type fullname="PetstoreClient.Models.DossierEither" preserve="all" />
+        <type fullname="PetstoreClient.Models.DossierEnvelope" preserve="all" />
         <type fullname="PetstoreClient.Models.DossierFormType" preserve="all" />
         <type fullname="PetstoreClient.Models.DossierHighlight" preserve="all" />
         <type fullname="PetstoreClient.Models.DossierHighlightSubject" preserve="all" />
         <type fullname="PetstoreClient.Models.DossierLetter" preserve="all" />
+        <type fullname="PetstoreClient.Models.DossierLifetime" preserve="all" />
+        <type fullname="PetstoreClient.Models.DossierMode" preserve="all" />
+        <type fullname="PetstoreClient.Models.DossierOrigin" preserve="all" />
         <type fullname="PetstoreClient.Models.DossierParcel" preserve="all" />
         <type fullname="PetstoreClient.Models.DossierRecord" preserve="all" />
         <type fullname="PetstoreClient.Models.DossierRemainder" preserve="all" />
+        <type fullname="PetstoreClient.Models.DossierSeconds" preserve="all" />
         <type fullname="PetstoreClient.Models.DossierSigner" preserve="all" />
         <type fullname="PetstoreClient.Models.DossierStanding" preserve="all" />
         <type fullname="PetstoreClient.Models.DossierStep" preserve="all" />
         <type fullname="PetstoreClient.Models.DossierStepGate" preserve="all" />
+        <type fullname="PetstoreClient.Models.DossierStepKind" preserve="all" />
+        <type fullname="PetstoreClient.Models.DossierTag" preserve="all" />
+        <type fullname="PetstoreClient.Models.DossierVerdict" preserve="all" />
         <type fullname="PetstoreClient.Models.DryFood" preserve="all" />
         <type fullname="PetstoreClient.Models.EdgeCases" preserve="all" />
         <type fullname="PetstoreClient.Models.Employee" preserve="all" />

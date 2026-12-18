@@ -372,6 +372,13 @@ PetstoreClient\Api\Options\GetInventoryOptions::public readonly ?array $headers
 PetstoreClient\Api\Options\GetInventoryOptions::public readonly ?int $maxRetries
 PetstoreClient\Api\Options\GetInventoryOptions::public readonly ?int $timeout
 PetstoreClient\Api\Options\GetInventoryOptions::public readonly ?string $rawQuery
+PetstoreClient\Api\Options\GetLedgerEntryOptions::public function __construct(promoted ?string $accountId2 = NULL, promoted ?int $timeout = NULL, promoted ?array $headers = NULL, promoted ?int $maxRetries = NULL, promoted ?string $rawQuery = NULL, promoted ?PetstoreClient\CancellationToken $cancellationToken = NULL) [doc $timeout: int|null; $headers: array<string,string>|null; $maxRetries: int|null; $rawQuery: string|null; $cancellationToken: PetstoreClient\CancellationToken|null]
+PetstoreClient\Api\Options\GetLedgerEntryOptions::public readonly ?PetstoreClient\CancellationToken $cancellationToken
+PetstoreClient\Api\Options\GetLedgerEntryOptions::public readonly ?array $headers
+PetstoreClient\Api\Options\GetLedgerEntryOptions::public readonly ?int $maxRetries
+PetstoreClient\Api\Options\GetLedgerEntryOptions::public readonly ?int $timeout
+PetstoreClient\Api\Options\GetLedgerEntryOptions::public readonly ?string $accountId2
+PetstoreClient\Api\Options\GetLedgerEntryOptions::public readonly ?string $rawQuery
 PetstoreClient\Api\Options\GetMatrixOptions::public function __construct(promoted ?int $timeout = NULL, promoted ?array $headers = NULL, promoted ?int $maxRetries = NULL, promoted ?string $rawQuery = NULL, promoted ?PetstoreClient\CancellationToken $cancellationToken = NULL) [doc $timeout: int|null; $headers: array<string,string>|null; $maxRetries: int|null; $rawQuery: string|null; $cancellationToken: PetstoreClient\CancellationToken|null]
 PetstoreClient\Api\Options\GetMatrixOptions::public readonly ?PetstoreClient\CancellationToken $cancellationToken
 PetstoreClient\Api\Options\GetMatrixOptions::public readonly ?array $headers
@@ -1210,6 +1217,8 @@ PetstoreClient\Api\StoreApi::public function getGroupedCategories(?PetstoreClien
 PetstoreClient\Api\StoreApi::public function getGroupedCategoriesWithHttpInfo(?PetstoreClient\Api\Options\GetGroupedCategoriesOptions $options = NULL): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\GetGroupedCategoriesOptions|null; return PetstoreClient\ApiResult<Ds\Vector<Ds\Map<string,PetstoreClient\Models\Category>>>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\StoreApi::public function getInventory(?PetstoreClient\Api\Options\GetInventoryOptions $options = NULL): Ds\Map [doc $options: PetstoreClient\Api\Options\GetInventoryOptions|null; return Ds\Map<string,int>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\StoreApi::public function getInventoryWithHttpInfo(?PetstoreClient\Api\Options\GetInventoryOptions $options = NULL): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\GetInventoryOptions|null; return PetstoreClient\ApiResult<Ds\Map<string,int>>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
+PetstoreClient\Api\StoreApi::public function getLedgerEntry(string $accountId, string $path, ?PetstoreClient\Api\Options\GetLedgerEntryOptions $options = NULL): PetstoreClient\Models\ApiResponse [doc $options: PetstoreClient\Api\Options\GetLedgerEntryOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
+PetstoreClient\Api\StoreApi::public function getLedgerEntryWithHttpInfo(string $accountId, string $path, ?PetstoreClient\Api\Options\GetLedgerEntryOptions $options = NULL): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\GetLedgerEntryOptions|null; return PetstoreClient\ApiResult<PetstoreClient\Models\ApiResponse>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\StoreApi::public function getMatrix(?PetstoreClient\Api\Options\GetMatrixOptions $options = NULL): Ds\Vector [doc $options: PetstoreClient\Api\Options\GetMatrixOptions|null; return Ds\Vector<Ds\Vector<int>>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\StoreApi::public function getMatrixWithHttpInfo(?PetstoreClient\Api\Options\GetMatrixOptions $options = NULL): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\GetMatrixOptions|null; return PetstoreClient\ApiResult<Ds\Vector<Ds\Vector<int>>>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\StoreApi::public function getMemo(string $memoId, ?PetstoreClient\Api\GetMemoServer $server = NULL, ?PetstoreClient\Api\Options\GetMemoOptions $options = NULL): PetstoreClient\Models\Memo [doc $memoId: string; $options: PetstoreClient\Api\Options\GetMemoOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
@@ -1292,6 +1301,8 @@ PetstoreClient\Api\StoreApiInterface::abstract public function getGroupedCategor
 PetstoreClient\Api\StoreApiInterface::abstract public function getGroupedCategoriesWithHttpInfo(?PetstoreClient\Api\Options\GetGroupedCategoriesOptions $options = NULL): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\GetGroupedCategoriesOptions|null; return PetstoreClient\ApiResult<Ds\Vector<Ds\Map<string,PetstoreClient\Models\Category>>>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\StoreApiInterface::abstract public function getInventory(?PetstoreClient\Api\Options\GetInventoryOptions $options = NULL): Ds\Map [doc $options: PetstoreClient\Api\Options\GetInventoryOptions|null; return Ds\Map<string,int>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\StoreApiInterface::abstract public function getInventoryWithHttpInfo(?PetstoreClient\Api\Options\GetInventoryOptions $options = NULL): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\GetInventoryOptions|null; return PetstoreClient\ApiResult<Ds\Map<string,int>>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
+PetstoreClient\Api\StoreApiInterface::abstract public function getLedgerEntry(string $accountId, string $path, ?PetstoreClient\Api\Options\GetLedgerEntryOptions $options = NULL): PetstoreClient\Models\ApiResponse [doc $options: PetstoreClient\Api\Options\GetLedgerEntryOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
+PetstoreClient\Api\StoreApiInterface::abstract public function getLedgerEntryWithHttpInfo(string $accountId, string $path, ?PetstoreClient\Api\Options\GetLedgerEntryOptions $options = NULL): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\GetLedgerEntryOptions|null; return PetstoreClient\ApiResult<PetstoreClient\Models\ApiResponse>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\StoreApiInterface::abstract public function getMatrix(?PetstoreClient\Api\Options\GetMatrixOptions $options = NULL): Ds\Vector [doc $options: PetstoreClient\Api\Options\GetMatrixOptions|null; return Ds\Vector<Ds\Vector<int>>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\StoreApiInterface::abstract public function getMatrixWithHttpInfo(?PetstoreClient\Api\Options\GetMatrixOptions $options = NULL): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\GetMatrixOptions|null; return PetstoreClient\ApiResult<Ds\Vector<Ds\Vector<int>>>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\StoreApiInterface::abstract public function getMemo(string $memoId, ?PetstoreClient\Api\GetMemoServer $server = NULL, ?PetstoreClient\Api\Options\GetMemoOptions $options = NULL): PetstoreClient\Models\Memo [doc $memoId: string; $options: PetstoreClient\Api\Options\GetMemoOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
@@ -1827,7 +1838,7 @@ PetstoreClient\Models\AliasOfUnion::public static function build(mixed $data): P
 PetstoreClient\Models\AliasOfUnion::public static function fromNote(PetstoreClient\Models\Note $value): PetstoreClient\Models\AliasOfUnion
 PetstoreClient\Models\AliasOfUnion::public static function fromString(string $value): PetstoreClient\Models\AliasOfUnion
 PetstoreClient\Models\Allowance::protected const INT32_PROPERTIES = [ 0 => 'count', 1 => 'step']
-PetstoreClient\Models\Allowance::public function __construct(?string $label = NULL, ?int $count = NULL, ?float $ratio = NULL, ?PetstoreClient\Models\AllowanceGradeEnum $grade = NULL, ?PetstoreClient\Models\AllowanceOffsetEnum $offset = NULL, PetstoreClient\Models\AllowanceWeightEnum $weight = PetstoreClient\Models\AllowanceWeightEnum::NUMBER_1_DOT_0, PetstoreClient\Models\AllowanceConfirmedEnum $confirmed = PetstoreClient\Models\AllowanceConfirmedEnum::TRUE_, ?int $step = NULL, ?Ds\Vector $codes = NULL, ?Ds\Map $limits = NULL, ?PetstoreClient\Models\AllowanceTier $tier = NULL, ?Ds\Vector $parts = NULL, ?Ds\Vector $rows = NULL, ?Ds\Map $byGroup = NULL, ?PetstoreClient\Models\Reference $reference = NULL, ?Ds\Map $referencesByName = NULL, ?Ds\Set $badges = NULL) [doc $codes: Ds\Vector<string>|null; $limits: Ds\Map<string,int>|null; $parts: Ds\Vector<PetstoreClient\Models\AllowanceTier>|null; $rows: Ds\Vector<Ds\Vector<PetstoreClient\Models\AllowanceTier>>|null; $byGroup: Ds\Map<string,Ds\Vector<PetstoreClient\Models\AllowanceTier>>|null; $referencesByName: Ds\Map<string,PetstoreClient\Models\Reference>|null; $badges: Ds\Set<PetstoreClient\Models\AllowanceBadge>|null]
+PetstoreClient\Models\Allowance::public function __construct(?string $label = NULL, ?int $count = NULL, ?float $ratio = NULL, ?PetstoreClient\Models\AllowanceGradeEnum $grade = NULL, ?PetstoreClient\Models\AllowanceOffsetEnum $offset = NULL, PetstoreClient\Models\AllowanceWeightEnum $weight = PetstoreClient\Models\AllowanceWeightEnum::NUMBER_1_DOT_0, PetstoreClient\Models\AllowanceConfirmedEnum $confirmed = PetstoreClient\Models\AllowanceConfirmedEnum::TRUE_, ?int $step = NULL, ?float $fee = NULL, ?Ds\Vector $codes = NULL, ?Ds\Map $limits = NULL, ?PetstoreClient\Models\AllowanceTier $tier = NULL, ?Ds\Vector $parts = NULL, ?Ds\Vector $rows = NULL, ?Ds\Map $byGroup = NULL, ?PetstoreClient\Models\Reference $reference = NULL, ?Ds\Map $referencesByName = NULL, ?Ds\Set $badges = NULL) [doc $codes: Ds\Vector<string>|null; $limits: Ds\Map<string,int>|null; $parts: Ds\Vector<PetstoreClient\Models\AllowanceTier>|null; $rows: Ds\Vector<Ds\Vector<PetstoreClient\Models\AllowanceTier>>|null; $byGroup: Ds\Map<string,Ds\Vector<PetstoreClient\Models\AllowanceTier>>|null; $referencesByName: Ds\Map<string,PetstoreClient\Models\Reference>|null; $badges: Ds\Set<PetstoreClient\Models\AllowanceBadge>|null]
 PetstoreClient\Models\Allowance::public function __toString(): string
 PetstoreClient\Models\Allowance::public function equals(mixed $other): bool
 PetstoreClient\Models\Allowance::public function hash(): mixed
@@ -1836,6 +1847,7 @@ PetstoreClient\Models\Allowance::public function withByGroup(?Ds\Map $byGroup): 
 PetstoreClient\Models\Allowance::public function withCodes(?Ds\Vector $codes): PetstoreClient\Models\Allowance [doc $codes: Ds\Vector<string>|null]
 PetstoreClient\Models\Allowance::public function withConfirmed(PetstoreClient\Models\AllowanceConfirmedEnum $confirmed): PetstoreClient\Models\Allowance
 PetstoreClient\Models\Allowance::public function withCount(?int $count): PetstoreClient\Models\Allowance
+PetstoreClient\Models\Allowance::public function withFee(?float $fee): PetstoreClient\Models\Allowance
 PetstoreClient\Models\Allowance::public function withGrade(?PetstoreClient\Models\AllowanceGradeEnum $grade): PetstoreClient\Models\Allowance
 PetstoreClient\Models\Allowance::public function withLabel(?string $label): PetstoreClient\Models\Allowance
 PetstoreClient\Models\Allowance::public function withLimits(?Ds\Map $limits): PetstoreClient\Models\Allowance [doc $limits: Ds\Map<string,int>|null]
@@ -1859,6 +1871,7 @@ PetstoreClient\Models\Allowance::public readonly ?PetstoreClient\Models\Allowanc
 PetstoreClient\Models\Allowance::public readonly ?PetstoreClient\Models\AllowanceOffsetEnum $offset
 PetstoreClient\Models\Allowance::public readonly ?PetstoreClient\Models\AllowanceTier $tier
 PetstoreClient\Models\Allowance::public readonly ?PetstoreClient\Models\Reference $reference
+PetstoreClient\Models\Allowance::public readonly ?float $fee
 PetstoreClient\Models\Allowance::public readonly ?float $ratio
 PetstoreClient\Models\Allowance::public readonly ?int $count
 PetstoreClient\Models\Allowance::public readonly ?int $step
@@ -2303,6 +2316,30 @@ PetstoreClient\Models\DossierClassificationTemplateEnum::public readonly string 
 PetstoreClient\Models\DossierClassificationTemplateEnum::public static function cases(): array
 PetstoreClient\Models\DossierClassificationTemplateEnum::public static function from(string|int $value): static
 PetstoreClient\Models\DossierClassificationTemplateEnum::public static function tryFrom(string|int $value): ?static
+PetstoreClient\Models\DossierEither::public function __construct(array $matchedInstances = [)) [doc $matchedInstances: array<int,mixed>]
+PetstoreClient\Models\DossierEither::public function asDossierLetter(): ?PetstoreClient\Models\DossierLetter
+PetstoreClient\Models\DossierEither::public function asDossierParcel(): ?PetstoreClient\Models\DossierParcel
+PetstoreClient\Models\DossierEither::public function equals(mixed $other): bool
+PetstoreClient\Models\DossierEither::public function getActualInstance(): mixed
+PetstoreClient\Models\DossierEither::public function getMatchedInstances(): array [doc return array<int,mixed>]
+PetstoreClient\Models\DossierEither::public function hash(): mixed
+PetstoreClient\Models\DossierEither::public function isDossierLetter(): bool
+PetstoreClient\Models\DossierEither::public function isDossierParcel(): bool
+PetstoreClient\Models\DossierEither::public static function build(mixed $data): PetstoreClient\Models\DossierEither
+PetstoreClient\Models\DossierEither::public static function fromDossierLetter(PetstoreClient\Models\DossierLetter $value): PetstoreClient\Models\DossierEither
+PetstoreClient\Models\DossierEither::public static function fromDossierParcel(PetstoreClient\Models\DossierParcel $value): PetstoreClient\Models\DossierEither
+PetstoreClient\Models\DossierEnvelope::public function __construct(array $matchedInstances = [)) [doc $matchedInstances: array<int,mixed>]
+PetstoreClient\Models\DossierEnvelope::public function asDossierLetter(): ?PetstoreClient\Models\DossierLetter
+PetstoreClient\Models\DossierEnvelope::public function asDossierParcel(): ?PetstoreClient\Models\DossierParcel
+PetstoreClient\Models\DossierEnvelope::public function equals(mixed $other): bool
+PetstoreClient\Models\DossierEnvelope::public function getActualInstance(): mixed
+PetstoreClient\Models\DossierEnvelope::public function getMatchedInstances(): array [doc return array<int,mixed>]
+PetstoreClient\Models\DossierEnvelope::public function hash(): mixed
+PetstoreClient\Models\DossierEnvelope::public function isDossierLetter(): bool
+PetstoreClient\Models\DossierEnvelope::public function isDossierParcel(): bool
+PetstoreClient\Models\DossierEnvelope::public static function build(mixed $data): PetstoreClient\Models\DossierEnvelope
+PetstoreClient\Models\DossierEnvelope::public static function fromDossierLetter(PetstoreClient\Models\DossierLetter $value): PetstoreClient\Models\DossierEnvelope
+PetstoreClient\Models\DossierEnvelope::public static function fromDossierParcel(PetstoreClient\Models\DossierParcel $value): PetstoreClient\Models\DossierEnvelope
 PetstoreClient\Models\DossierFormType::case DOSSIER_FORM_TYPE_LONG = 'DOSSIER_FORM_TYPE_LONG'
 PetstoreClient\Models\DossierFormType::case DOSSIER_FORM_TYPE_SHORT = 'DOSSIER_FORM_TYPE_SHORT'
 PetstoreClient\Models\DossierFormType::case DOSSIER_FORM_TYPE_UNKNOWN = 'DOSSIER_FORM_TYPE_UNKNOWN'
@@ -2336,6 +2373,42 @@ PetstoreClient\Models\DossierLetter::public function withSheets(int $sheets): Pe
 PetstoreClient\Models\DossierLetter::public function withSigner(?PetstoreClient\Models\DossierSigner $signer): PetstoreClient\Models\DossierLetter
 PetstoreClient\Models\DossierLetter::public readonly ?PetstoreClient\Models\DossierSigner $signer
 PetstoreClient\Models\DossierLetter::public readonly int $sheets
+PetstoreClient\Models\DossierLifetime::public function __construct(?PetstoreClient\Models\DossierSeconds $seconds = NULL, ?Ds\Vector $channels = NULL) [doc $channels: Ds\Vector<PetstoreClient\Models\DossierLifetimeChannelsEnum>|null]
+PetstoreClient\Models\DossierLifetime::public function __toString(): string
+PetstoreClient\Models\DossierLifetime::public function equals(mixed $other): bool
+PetstoreClient\Models\DossierLifetime::public function hash(): mixed
+PetstoreClient\Models\DossierLifetime::public function withChannels(Ds\Vector $channels): PetstoreClient\Models\DossierLifetime [doc $channels: Ds\Vector<PetstoreClient\Models\DossierLifetimeChannelsEnum>]
+PetstoreClient\Models\DossierLifetime::public function withSeconds(?PetstoreClient\Models\DossierSeconds $seconds): PetstoreClient\Models\DossierLifetime
+PetstoreClient\Models\DossierLifetime::public readonly ?PetstoreClient\Models\DossierSeconds $seconds
+PetstoreClient\Models\DossierLifetime::public readonly Ds\Vector $channels [doc Ds\Vector<PetstoreClient\Models\DossierLifetimeChannelsEnum>]
+PetstoreClient\Models\DossierLifetimeChannelsEnum::case COURIER = 'courier'
+PetstoreClient\Models\DossierLifetimeChannelsEnum::case EVENT = 'event'
+PetstoreClient\Models\DossierLifetimeChannelsEnum::case PORTAL = 'portal'
+PetstoreClient\Models\DossierLifetimeChannelsEnum::public readonly string $name
+PetstoreClient\Models\DossierLifetimeChannelsEnum::public readonly string $value
+PetstoreClient\Models\DossierLifetimeChannelsEnum::public static function cases(): array
+PetstoreClient\Models\DossierLifetimeChannelsEnum::public static function from(string|int $value): static
+PetstoreClient\Models\DossierLifetimeChannelsEnum::public static function tryFrom(string|int $value): ?static
+PetstoreClient\Models\DossierMode::case DEFAULT_ = 'default'
+PetstoreClient\Models\DossierMode::case STRICT = 'strict'
+PetstoreClient\Models\DossierMode::public readonly string $name
+PetstoreClient\Models\DossierMode::public readonly string $value
+PetstoreClient\Models\DossierMode::public static function cases(): array
+PetstoreClient\Models\DossierMode::public static function from(string|int $value): static
+PetstoreClient\Models\DossierMode::public static function tryFrom(string|int $value): ?static
+PetstoreClient\Models\DossierOrigin::public function __construct(PetstoreClient\Models\DossierOriginSystemEnum $system)
+PetstoreClient\Models\DossierOrigin::public function __toString(): string
+PetstoreClient\Models\DossierOrigin::public function equals(mixed $other): bool
+PetstoreClient\Models\DossierOrigin::public function hash(): mixed
+PetstoreClient\Models\DossierOrigin::public function withSystem(PetstoreClient\Models\DossierOriginSystemEnum $system): PetstoreClient\Models\DossierOrigin
+PetstoreClient\Models\DossierOrigin::public readonly PetstoreClient\Models\DossierOriginSystemEnum $system
+PetstoreClient\Models\DossierOriginSystemEnum::case COURIER = 'courier'
+PetstoreClient\Models\DossierOriginSystemEnum::case PORTAL = 'portal'
+PetstoreClient\Models\DossierOriginSystemEnum::public readonly string $name
+PetstoreClient\Models\DossierOriginSystemEnum::public readonly string $value
+PetstoreClient\Models\DossierOriginSystemEnum::public static function cases(): array
+PetstoreClient\Models\DossierOriginSystemEnum::public static function from(string|int $value): static
+PetstoreClient\Models\DossierOriginSystemEnum::public static function tryFrom(string|int $value): ?static
 PetstoreClient\Models\DossierParcel::public function __construct(int $grams, ?PetstoreClient\Models\DossierSigner $signer = NULL)
 PetstoreClient\Models\DossierParcel::public function __toString(): string
 PetstoreClient\Models\DossierParcel::public function equals(mixed $other): bool
@@ -2344,16 +2417,18 @@ PetstoreClient\Models\DossierParcel::public function withGrams(int $grams): Pets
 PetstoreClient\Models\DossierParcel::public function withSigner(?PetstoreClient\Models\DossierSigner $signer): PetstoreClient\Models\DossierParcel
 PetstoreClient\Models\DossierParcel::public readonly ?PetstoreClient\Models\DossierSigner $signer
 PetstoreClient\Models\DossierParcel::public readonly int $grams
-PetstoreClient\Models\DossierRecord::public function __construct(?float $value = NULL, ?Ds\Map $annotations = NULL, ?Ds\Vector $steps = NULL) [doc $annotations: Ds\Map<string,string>|null; $steps: Ds\Vector<PetstoreClient\Models\DossierStep>|null]
+PetstoreClient\Models\DossierRecord::public function __construct(float $window = 125.0, ?float $value = NULL, ?Ds\Map $annotations = NULL, ?Ds\Vector $steps = NULL) [doc $annotations: Ds\Map<string,string>|null; $steps: Ds\Vector<PetstoreClient\Models\DossierStep>|null]
 PetstoreClient\Models\DossierRecord::public function __toString(): string
 PetstoreClient\Models\DossierRecord::public function equals(mixed $other): bool
 PetstoreClient\Models\DossierRecord::public function hash(): mixed
 PetstoreClient\Models\DossierRecord::public function withAnnotations(?Ds\Map $annotations): PetstoreClient\Models\DossierRecord [doc $annotations: Ds\Map<string,string>|null]
 PetstoreClient\Models\DossierRecord::public function withSteps(?Ds\Vector $steps): PetstoreClient\Models\DossierRecord [doc $steps: Ds\Vector<PetstoreClient\Models\DossierStep>|null]
 PetstoreClient\Models\DossierRecord::public function withValue(?float $value): PetstoreClient\Models\DossierRecord
+PetstoreClient\Models\DossierRecord::public function withWindow(float $window): PetstoreClient\Models\DossierRecord
 PetstoreClient\Models\DossierRecord::public readonly ?Ds\Map $annotations [doc Ds\Map<string,string>|null]
 PetstoreClient\Models\DossierRecord::public readonly ?Ds\Vector $steps [doc Ds\Vector<PetstoreClient\Models\DossierStep>|null]
 PetstoreClient\Models\DossierRecord::public readonly ?float $value
+PetstoreClient\Models\DossierRecord::public readonly float $window
 PetstoreClient\Models\DossierRemainder::protected const BYTE_PROPERTIES = [ 'seal' => 'scalar']
 PetstoreClient\Models\DossierRemainder::public function __construct(?string $other = NULL, ?PetstoreClient\Models\DossierFormType $form = NULL, ?string $seal = NULL)
 PetstoreClient\Models\DossierRemainder::public function __toString(): string
@@ -2365,6 +2440,15 @@ PetstoreClient\Models\DossierRemainder::public function withSeal(?string $seal):
 PetstoreClient\Models\DossierRemainder::public readonly ?PetstoreClient\Models\DossierFormType $form
 PetstoreClient\Models\DossierRemainder::public readonly ?string $other
 PetstoreClient\Models\DossierRemainder::public readonly ?string $seal
+PetstoreClient\Models\DossierSeconds::public function __construct(array $matchedInstances = [)) [doc $matchedInstances: array<int,mixed>]
+PetstoreClient\Models\DossierSeconds::public function asFloat(): ?float
+PetstoreClient\Models\DossierSeconds::public function equals(mixed $other): bool
+PetstoreClient\Models\DossierSeconds::public function getActualInstance(): mixed
+PetstoreClient\Models\DossierSeconds::public function getMatchedInstances(): array [doc return array<int,mixed>]
+PetstoreClient\Models\DossierSeconds::public function hash(): mixed
+PetstoreClient\Models\DossierSeconds::public function isFloat(): bool
+PetstoreClient\Models\DossierSeconds::public static function build(mixed $data): PetstoreClient\Models\DossierSeconds
+PetstoreClient\Models\DossierSeconds::public static function fromFloat(float $value): PetstoreClient\Models\DossierSeconds
 PetstoreClient\Models\DossierSigner::public function __construct(?string $initials = NULL)
 PetstoreClient\Models\DossierSigner::public function __toString(): string
 PetstoreClient\Models\DossierSigner::public function equals(mixed $other): bool
@@ -2377,16 +2461,28 @@ PetstoreClient\Models\DossierStanding::public function equals(mixed $other): boo
 PetstoreClient\Models\DossierStanding::public function hash(): mixed
 PetstoreClient\Models\DossierStanding::public function withCredit(string $credit): PetstoreClient\Models\DossierStanding
 PetstoreClient\Models\DossierStanding::public readonly string $credit
-PetstoreClient\Models\DossierStep::public function __construct(?Ds\Vector $outputs = NULL, ?PetstoreClient\Models\DossierStepGate $gate = NULL, ?PetstoreClient\Models\DossierStepEffectEnum $effect = NULL) [doc $outputs: Ds\Vector<string>|null]
+PetstoreClient\Models\DossierStep::public function __construct(?Ds\Vector $outputs = NULL, ?PetstoreClient\Models\DossierStepGate $gate = NULL, ?PetstoreClient\Models\DossierStepEffectEnum $effect = NULL, ?PetstoreClient\Models\DossierStepKind $kind = NULL, ?PetstoreClient\Models\DossierVerdict $verdict = NULL, ?PetstoreClient\Models\DossierStepKind $phase = NULL, ?Ds\Vector $labels = NULL, ?PetstoreClient\Models\DossierMode $mode = PetstoreClient\Models\DossierMode::DEFAULT_, ?PetstoreClient\Models\DossierTag $tag = NULL) [doc $outputs: Ds\Vector<string>|null; $labels: Ds\Vector<string>|null]
 PetstoreClient\Models\DossierStep::public function __toString(): string
 PetstoreClient\Models\DossierStep::public function equals(mixed $other): bool
 PetstoreClient\Models\DossierStep::public function hash(): mixed
 PetstoreClient\Models\DossierStep::public function withEffect(?PetstoreClient\Models\DossierStepEffectEnum $effect): PetstoreClient\Models\DossierStep
 PetstoreClient\Models\DossierStep::public function withGate(?PetstoreClient\Models\DossierStepGate $gate): PetstoreClient\Models\DossierStep
+PetstoreClient\Models\DossierStep::public function withKind(?PetstoreClient\Models\DossierStepKind $kind): PetstoreClient\Models\DossierStep
+PetstoreClient\Models\DossierStep::public function withLabels(?Ds\Vector $labels): PetstoreClient\Models\DossierStep [doc $labels: Ds\Vector<string>|null]
+PetstoreClient\Models\DossierStep::public function withMode(?PetstoreClient\Models\DossierMode $mode): PetstoreClient\Models\DossierStep
 PetstoreClient\Models\DossierStep::public function withOutputs(?Ds\Vector $outputs): PetstoreClient\Models\DossierStep [doc $outputs: Ds\Vector<string>|null]
+PetstoreClient\Models\DossierStep::public function withPhase(?PetstoreClient\Models\DossierStepKind $phase): PetstoreClient\Models\DossierStep
+PetstoreClient\Models\DossierStep::public function withTag(?PetstoreClient\Models\DossierTag $tag): PetstoreClient\Models\DossierStep
+PetstoreClient\Models\DossierStep::public function withVerdict(?PetstoreClient\Models\DossierVerdict $verdict): PetstoreClient\Models\DossierStep
+PetstoreClient\Models\DossierStep::public readonly ?Ds\Vector $labels [doc Ds\Vector<string>|null]
 PetstoreClient\Models\DossierStep::public readonly ?Ds\Vector $outputs [doc Ds\Vector<string>|null]
+PetstoreClient\Models\DossierStep::public readonly ?PetstoreClient\Models\DossierMode $mode
 PetstoreClient\Models\DossierStep::public readonly ?PetstoreClient\Models\DossierStepEffectEnum $effect
 PetstoreClient\Models\DossierStep::public readonly ?PetstoreClient\Models\DossierStepGate $gate
+PetstoreClient\Models\DossierStep::public readonly ?PetstoreClient\Models\DossierStepKind $kind
+PetstoreClient\Models\DossierStep::public readonly ?PetstoreClient\Models\DossierStepKind $phase
+PetstoreClient\Models\DossierStep::public readonly ?PetstoreClient\Models\DossierTag $tag
+PetstoreClient\Models\DossierStep::public readonly ?PetstoreClient\Models\DossierVerdict $verdict
 PetstoreClient\Models\DossierStepEffectEnum::case ATTACH = 'attach'
 PetstoreClient\Models\DossierStepEffectEnum::case DETACH = 'detach'
 PetstoreClient\Models\DossierStepEffectEnum::public readonly string $name
@@ -2400,6 +2496,27 @@ PetstoreClient\Models\DossierStepGate::public function equals(mixed $other): boo
 PetstoreClient\Models\DossierStepGate::public function hash(): mixed
 PetstoreClient\Models\DossierStepGate::public function withCondition(?string $condition): PetstoreClient\Models\DossierStepGate
 PetstoreClient\Models\DossierStepGate::public readonly ?string $condition
+PetstoreClient\Models\DossierStepKind::case APPROVE = 'approve'
+PetstoreClient\Models\DossierStepKind::case REVIEW = 'review'
+PetstoreClient\Models\DossierStepKind::public readonly string $name
+PetstoreClient\Models\DossierStepKind::public readonly string $value
+PetstoreClient\Models\DossierStepKind::public static function cases(): array
+PetstoreClient\Models\DossierStepKind::public static function from(string|int $value): static
+PetstoreClient\Models\DossierStepKind::public static function tryFrom(string|int $value): ?static
+PetstoreClient\Models\DossierTag::public function __construct(?string $text = NULL)
+PetstoreClient\Models\DossierTag::public function __toString(): string
+PetstoreClient\Models\DossierTag::public function equals(mixed $other): bool
+PetstoreClient\Models\DossierTag::public function hash(): mixed
+PetstoreClient\Models\DossierTag::public function withText(?string $text): PetstoreClient\Models\DossierTag
+PetstoreClient\Models\DossierTag::public readonly ?string $text
+PetstoreClient\Models\DossierVerdict::public function __construct(mixed $actualInstance = NULL)
+PetstoreClient\Models\DossierVerdict::public function asString(): ?string
+PetstoreClient\Models\DossierVerdict::public function equals(mixed $other): bool
+PetstoreClient\Models\DossierVerdict::public function getActualInstance(): mixed
+PetstoreClient\Models\DossierVerdict::public function hash(): mixed
+PetstoreClient\Models\DossierVerdict::public function isString(): bool
+PetstoreClient\Models\DossierVerdict::public static function build(mixed $data): PetstoreClient\Models\DossierVerdict
+PetstoreClient\Models\DossierVerdict::public static function fromString(string $value): PetstoreClient\Models\DossierVerdict
 PetstoreClient\Models\DryFood::public function __construct(float $weightKg, string $foodType = 'dry', ?Brick\Math\BigDecimal $pricePerKg = NULL)
 PetstoreClient\Models\DryFood::public function __toString(): string
 PetstoreClient\Models\DryFood::public function equals(mixed $other): bool
@@ -4278,6 +4395,7 @@ class PetstoreClient\Api\Options\GetExternalPetInfoOptions
 class PetstoreClient\Api\Options\GetFallbackOptions
 class PetstoreClient\Api\Options\GetGroupedCategoriesOptions
 class PetstoreClient\Api\Options\GetInventoryOptions
+class PetstoreClient\Api\Options\GetLedgerEntryOptions
 class PetstoreClient\Api\Options\GetMatrixOptions
 class PetstoreClient\Api\Options\GetMemberOptions
 class PetstoreClient\Api\Options\GetMemoOptions
@@ -4449,16 +4567,23 @@ class PetstoreClient\Models\DefaultsMeasure implements Ds\Hashable
 class PetstoreClient\Models\Department implements Ds\Hashable, Stringable
 class PetstoreClient\Models\DocumentShapes implements Ds\Hashable, Stringable
 class PetstoreClient\Models\DossierClassification implements Ds\Hashable, Stringable
+class PetstoreClient\Models\DossierEither implements Ds\Hashable
+class PetstoreClient\Models\DossierEnvelope implements Ds\Hashable
 class PetstoreClient\Models\DossierHighlight implements Ds\Hashable, Stringable
 class PetstoreClient\Models\DossierHighlightSubject implements Ds\Hashable
 class PetstoreClient\Models\DossierLetter implements Ds\Hashable, Stringable
+class PetstoreClient\Models\DossierLifetime implements Ds\Hashable, Stringable
+class PetstoreClient\Models\DossierOrigin implements Ds\Hashable, Stringable
 class PetstoreClient\Models\DossierParcel implements Ds\Hashable, Stringable
 class PetstoreClient\Models\DossierRecord implements Ds\Hashable, Stringable
 class PetstoreClient\Models\DossierRemainder implements Ds\Hashable, Stringable
+class PetstoreClient\Models\DossierSeconds implements Ds\Hashable
 class PetstoreClient\Models\DossierSigner implements Ds\Hashable, Stringable
 class PetstoreClient\Models\DossierStanding implements Ds\Hashable, Stringable
 class PetstoreClient\Models\DossierStep implements Ds\Hashable, Stringable
 class PetstoreClient\Models\DossierStepGate implements Ds\Hashable, Stringable
+class PetstoreClient\Models\DossierTag implements Ds\Hashable, Stringable
+class PetstoreClient\Models\DossierVerdict implements Ds\Hashable
 class PetstoreClient\Models\DryFood implements Ds\Hashable, Stringable
 class PetstoreClient\Models\EdgeCases implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Employee implements Ds\Hashable, Stringable
@@ -4641,7 +4766,11 @@ enum PetstoreClient\Models\DocumentShapesModeEnum: string
 enum PetstoreClient\Models\DocumentShapesSignersEnum: string
 enum PetstoreClient\Models\DossierClassificationTemplateEnum: string
 enum PetstoreClient\Models\DossierFormType: string
+enum PetstoreClient\Models\DossierLifetimeChannelsEnum: string
+enum PetstoreClient\Models\DossierMode: string
+enum PetstoreClient\Models\DossierOriginSystemEnum: string
 enum PetstoreClient\Models\DossierStepEffectEnum: string
+enum PetstoreClient\Models\DossierStepKind: string
 enum PetstoreClient\Models\EdgeCasesPhaseEnum: string
 enum PetstoreClient\Models\EnumFlagsFlagEnum
 enum PetstoreClient\Models\EnumFlagsRatioEnum

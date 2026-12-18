@@ -82,7 +82,13 @@ type DossierStep struct {
 	Outputs *[]string        `json:"outputs,omitempty"`
 	Gate    *DossierStepGate `json:"gate,omitempty"`
 	/* Effect What the step does */
-	Effect *DossierStepEffectEnum `json:"effect,omitempty"`
+	Effect  *DossierStepEffectEnum `json:"effect,omitempty"`
+	Kind    *DossierStepKind       `json:"kind,omitempty"`
+	Verdict *DossierVerdict        `json:"verdict,omitempty"`
+	Phase   *DossierStepKind       `json:"phase,omitempty"`
+	Labels  *[]string              `json:"labels,omitempty"`
+	Mode    *DossierMode           `json:"mode,omitempty"`
+	Tag     *DossierTag            `json:"tag,omitempty"`
 }
 
 // Equal reports whether this DossierStep is value-equal to other.
@@ -149,13 +155,93 @@ func (o DossierStep) WithoutEffect() DossierStep {
 	return o
 }
 
+// WithKind returns a copy of the model with Kind replaced; the receiver is unchanged.
+func (o DossierStep) WithKind(value DossierStepKind) DossierStep {
+	o.Kind = &value
+	return o
+}
+
+// WithoutKind returns a copy of the model with Kind left unset; the receiver is unchanged.
+func (o DossierStep) WithoutKind() DossierStep {
+	o.Kind = nil
+	return o
+}
+
+// WithVerdict returns a copy of the model with Verdict replaced; the receiver is unchanged.
+func (o DossierStep) WithVerdict(value DossierVerdict) DossierStep {
+	o.Verdict = &value
+	return o
+}
+
+// WithoutVerdict returns a copy of the model with Verdict left unset; the receiver is unchanged.
+func (o DossierStep) WithoutVerdict() DossierStep {
+	o.Verdict = nil
+	return o
+}
+
+// WithPhase returns a copy of the model with Phase replaced; the receiver is unchanged.
+func (o DossierStep) WithPhase(value DossierStepKind) DossierStep {
+	o.Phase = &value
+	return o
+}
+
+// WithoutPhase returns a copy of the model with Phase left unset; the receiver is unchanged.
+func (o DossierStep) WithoutPhase() DossierStep {
+	o.Phase = nil
+	return o
+}
+
+// WithLabels returns a copy of the model with Labels replaced; the receiver is unchanged.
+func (o DossierStep) WithLabels(value []string) DossierStep {
+	o.Labels = &value
+	return o
+}
+
+// WithoutLabels returns a copy of the model with Labels left unset; the receiver is unchanged.
+func (o DossierStep) WithoutLabels() DossierStep {
+	o.Labels = nil
+	return o
+}
+
+// WithMode returns a copy of the model with Mode replaced; the receiver is unchanged.
+func (o DossierStep) WithMode(value DossierMode) DossierStep {
+	o.Mode = &value
+	return o
+}
+
+// WithoutMode returns a copy of the model with Mode left unset; the receiver is unchanged.
+func (o DossierStep) WithoutMode() DossierStep {
+	o.Mode = nil
+	return o
+}
+
+// WithTag returns a copy of the model with Tag replaced; the receiver is unchanged.
+func (o DossierStep) WithTag(value DossierTag) DossierStep {
+	o.Tag = &value
+	return o
+}
+
+// WithoutTag returns a copy of the model with Tag left unset; the receiver is unchanged.
+func (o DossierStep) WithoutTag() DossierStep {
+	o.Tag = nil
+	return o
+}
+
 // NewDossierStep creates a new DossierStep instance.
 func NewDossierStep() *DossierStep {
-	return &DossierStep{}
+	var defaultMode DossierMode = DossierModeDefault
+	return &DossierStep{
+		Mode: &defaultMode,
+	}
 }
 
 // MarshalJSON implements the json.Marshaler interface.
 func (o DossierStep) MarshalJSON() ([]byte, error) {
+	/* A struct literal does not go through NewDossierStep, so an unset field takes its schema default here (D225). */
+	if o.Mode == nil {
+		var defaultMode DossierMode = DossierModeDefault
+		o.Mode = &defaultMode
+	}
 	type Alias DossierStep
 	return marshalJSON((Alias)(o))
 }
@@ -187,6 +273,44 @@ func (o *DossierStep) UnmarshalJSON(data []byte) error {
 		if err := unmarshalValue(value, &out.Effect); err != nil {
 			return err
 		}
+	}
+	if value, ok := members["kind"]; ok {
+		if err := unmarshalValue(value, &out.Kind); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["verdict"]; ok {
+		if err := unmarshalValue(value, &out.Verdict); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["phase"]; ok {
+		if err := unmarshalValue(value, &out.Phase); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["labels"]; ok {
+		if err := unmarshalValue(value, &out.Labels); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["mode"]; ok {
+		if err := unmarshalValue(value, &out.Mode); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["tag"]; ok {
+		if err := unmarshalValue(value, &out.Tag); err != nil {
+			return err
+		}
+	}
+	/* Rather than pre-seed optional fields that declare a schema default
+	 * before decoding, the decode checks which keys it read and gives each
+	 * absent one its default here; a key that is present, null included,
+	 * keeps what it decoded to, matching the other SDKs. */
+	if _, ok := members["mode"]; !ok {
+		var defaultMode DossierMode = DossierModeDefault
+		out.Mode = &defaultMode
 	}
 	*o = out
 	return nil

@@ -17,18 +17,44 @@ import 'dossier_step.dart';
 class DossierRecord {
   final double? value;
 
+  /// Seconds a record stays open
+  final double window;
+
   /// Free-form annotations of the dossier
   final Map<String, String>? annotations;
 
   final List<DossierStep>? steps;
 
-  const DossierRecord({this.value, this.annotations, this.steps});
+  const DossierRecord({
+    this.value,
+    this.window = 125,
+    this.annotations,
+    this.steps,
+  });
 
   /// Creates a [DossierRecord] from a JSON map.
   factory DossierRecord.fromJson(Map<String, dynamic> json) {
+    /* A required property that carries a default (the synthetic oneOf
+       discriminator value, or a schema default) is filled with that default
+       when its key is ABSENT; an explicit null is left in place and is still
+       rejected by the required guard below. */
+    if (!json.containsKey('window')) {
+      json = {...json, 'window': 125};
+    }
+    /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
+       non-null on the wire. An absent key reads as null in Dart, so this
+       single guard covers both the missing and explicitly-null cases. We
+       raise the SDK's own SerializationException (not an incidental cast/TypeError)
+       so callers see a uniform, catchable wire-shape failure. */
+    if (json['window'] == null) {
+      throw SerializationException(
+        "Missing required field 'window' for DossierRecord",
+      );
+    }
     try {
       return DossierRecord(
         value: readDoubleOrNull(json['value']),
+        window: readDouble(json['window']),
         annotations: (json['annotations'] as Map<String, dynamic>?)
             ?.cast<String, String>(),
         steps: json['steps'] != null
@@ -49,6 +75,7 @@ class DossierRecord {
     if (value != null) {
       json['value'] = value;
     }
+    json['window'] = window;
     if (annotations != null) {
       json['annotations'] = annotations;
     }
@@ -65,11 +92,13 @@ class DossierRecord {
   /// passing `null` explicitly.
   DossierRecord copyWith({
     Object? value = copyUnset,
+    double? window,
     Object? annotations = copyUnset,
     Object? steps = copyUnset,
   }) {
     return DossierRecord(
       value: copyField<double>(value, this.value),
+      window: window ?? this.window,
       annotations: copyField<Map<String, String>>(
         annotations,
         this.annotations,
@@ -87,6 +116,7 @@ class DossierRecord {
     if (identical(this, other)) return true;
     return other is DossierRecord &&
         value == other.value &&
+        window == other.window &&
         const DeepCollectionEquality().equals(annotations, other.annotations) &&
         const DeepCollectionEquality().equals(steps, other.steps);
   }
@@ -99,6 +129,7 @@ class DossierRecord {
   @override
   int get hashCode => Object.hashAll([
     value,
+    window,
     const DeepCollectionEquality().hash(annotations),
     const DeepCollectionEquality().hash(steps),
   ]);
@@ -109,5 +140,5 @@ class DossierRecord {
   /// unchanged.
   @override
   String toString() =>
-      'DossierRecord(value: $value, annotations: $annotations, steps: $steps)';
+      'DossierRecord(value: $value, window: $window, annotations: $annotations, steps: $steps)';
 }

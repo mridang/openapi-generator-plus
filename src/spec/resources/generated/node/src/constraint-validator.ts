@@ -200,6 +200,18 @@ function checkAllowance(value: Record<string, unknown>, prefix: string): void {
     }
   }
   {
+    const property = value["fee"];
+    if (property != null) {
+      const path = ConstraintValidator.join(prefix, "fee");
+      if (Number(property) > 100.0) {
+        ConstraintValidator.refuse(path, "must be less than or equal to 100");
+      }
+      if (!ConstraintValidator.isMultipleOf(property, 0.01)) {
+        ConstraintValidator.refuse(path, "must be a multiple of 0.01");
+      }
+    }
+  }
+  {
     const property = value["codes"];
     if (property != null) {
       const path = ConstraintValidator.join(prefix, "codes");

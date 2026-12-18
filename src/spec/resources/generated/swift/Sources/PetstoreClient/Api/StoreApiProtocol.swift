@@ -64,6 +64,10 @@ public protocol StoreApiProtocol: Sendable {
   func getInventoryWithHTTPInfo(options: GetInventoryOptions?) async throws -> ApiResult<
     [String: Int]
   >
+  func getLedgerEntry(accountId: String, path: String, options: GetLedgerEntryOptions?) async throws
+    -> ApiResponse
+  func getLedgerEntryWithHTTPInfo(accountId: String, path: String, options: GetLedgerEntryOptions?)
+    async throws -> ApiResult<ApiResponse>
   func getMatrix(options: GetMatrixOptions?) async throws -> [[Int]]
   func getMatrixWithHTTPInfo(options: GetMatrixOptions?) async throws -> ApiResult<[[Int]]>
   func getMemo(memoId: String, server: (any GetMemoServer)?, options: GetMemoOptions?) async throws
@@ -298,6 +302,18 @@ extension StoreApiProtocol {
   /// The `getInventoryWithHTTPInfo` operation with every optional parameter left out.
   public func getInventoryWithHTTPInfo() async throws -> ApiResult<[String: Int]> {
     try await self.getInventoryWithHTTPInfo(options: nil)
+  }
+
+  /// The `getLedgerEntry` operation with every optional parameter left out.
+  public func getLedgerEntry(accountId: String, path: String) async throws -> ApiResponse {
+    try await self.getLedgerEntry(accountId: accountId, path: path, options: nil)
+  }
+
+  /// The `getLedgerEntryWithHTTPInfo` operation with every optional parameter left out.
+  public func getLedgerEntryWithHTTPInfo(accountId: String, path: String) async throws -> ApiResult<
+    ApiResponse
+  > {
+    try await self.getLedgerEntryWithHTTPInfo(accountId: accountId, path: path, options: nil)
   }
 
   /// The `getMatrix` operation with every optional parameter left out.

@@ -14,7 +14,7 @@ from typing import Dict, List, Optional, Set
 
 from pydantic import ConfigDict, Field, StrictInt, StrictStr
 
-from petstore_client._types import ApiModel, LaxFloat, hash_model
+from petstore_client._types import ApiModel, JsonNumber, LaxFloat, hash_model
 
 
 class AllowanceGradeEnum(int, Enum):
@@ -84,6 +84,7 @@ class Allowance(ApiModel):
     step: Optional[StrictInt] = Field(
         default=None, alias="step", ge=-2147483648, le=2147483647
     )
+    fee: Optional[JsonNumber] = Field(default=None, alias="fee")
     codes: Optional[List[StrictStr]] = Field(default=None, alias="codes")
     limits: Optional[Dict[str, StrictInt]] = Field(default=None, alias="limits")
     tier: Optional[AllowanceTier] = Field(default=None, alias="tier")

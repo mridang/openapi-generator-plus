@@ -82,6 +82,8 @@ from petstore_client.models.document_shapes import DocumentShapes as DocumentSha
 from petstore_client.models.dossier_classification import (
     DossierClassification as DossierClassification,
 )
+from petstore_client.models.dossier_either import DossierEither as DossierEither
+from petstore_client.models.dossier_envelope import DossierEnvelope as DossierEnvelope
 from petstore_client.models.dossier_form_type import DossierFormType as DossierFormType
 from petstore_client.models.dossier_highlight import (
     DossierHighlight as DossierHighlight,
@@ -90,15 +92,22 @@ from petstore_client.models.dossier_highlight_subject import (
     DossierHighlightSubject as DossierHighlightSubject,
 )
 from petstore_client.models.dossier_letter import DossierLetter as DossierLetter
+from petstore_client.models.dossier_lifetime import DossierLifetime as DossierLifetime
+from petstore_client.models.dossier_mode import DossierMode as DossierMode
+from petstore_client.models.dossier_origin import DossierOrigin as DossierOrigin
 from petstore_client.models.dossier_parcel import DossierParcel as DossierParcel
 from petstore_client.models.dossier_record import DossierRecord as DossierRecord
 from petstore_client.models.dossier_remainder import (
     DossierRemainder as DossierRemainder,
 )
+from petstore_client.models.dossier_seconds import DossierSeconds as DossierSeconds
 from petstore_client.models.dossier_signer import DossierSigner as DossierSigner
 from petstore_client.models.dossier_standing import DossierStanding as DossierStanding
 from petstore_client.models.dossier_step import DossierStep as DossierStep
 from petstore_client.models.dossier_step_gate import DossierStepGate as DossierStepGate
+from petstore_client.models.dossier_step_kind import DossierStepKind as DossierStepKind
+from petstore_client.models.dossier_tag import DossierTag as DossierTag
+from petstore_client.models.dossier_verdict import DossierVerdict as DossierVerdict
 from petstore_client.models.dry_food import DryFood as DryFood
 from petstore_client.models.edge_cases import EdgeCases as EdgeCases
 from petstore_client.models.employee import Employee as Employee

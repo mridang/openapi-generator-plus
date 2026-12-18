@@ -202,6 +202,15 @@ void _checkAllowance(Allowance value, String prefix) {
       _fail(path, 'must be a multiple of 5');
     }
   }
+  if (value.fee case final field?) {
+    final path = _at(prefix, 'fee');
+    if (field > 100) {
+      _fail(path, 'must be less than or equal to 100');
+    }
+    if (!_multipleOf(field, 0.01)) {
+      _fail(path, 'must be a multiple of 0.01');
+    }
+  }
   if (value.codes case final field?) {
     final path = _at(prefix, 'codes');
     if (_shorter(field.length, 1)) {

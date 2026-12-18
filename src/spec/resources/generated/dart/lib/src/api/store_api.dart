@@ -58,6 +58,7 @@ import 'options/get_defaults_options.dart';
 import 'options/get_department_options.dart';
 import 'options/get_grouped_categories_options.dart';
 import 'options/get_inventory_options.dart';
+import 'options/get_ledger_entry_options.dart';
 import 'options/get_matrix_options.dart';
 import 'options/get_memo_options.dart';
 import 'options/get_native_amount_options.dart';
@@ -191,6 +192,17 @@ abstract interface class StoreApiInterface {
 
   Future<ApiResult<Map<String, int>>> getInventoryWithHttpInfo(
     GetInventoryOptions? options,
+  );
+  Future<ApiResponse> getLedgerEntry(
+    String accountId,
+    String pathParam,
+    GetLedgerEntryOptions? options,
+  );
+
+  Future<ApiResult<ApiResponse>> getLedgerEntryWithHttpInfo(
+    String accountId,
+    String pathParam,
+    GetLedgerEntryOptions? options,
   );
   Future<List<List<int>>> getMatrix(GetMatrixOptions? options);
 
@@ -1378,6 +1390,144 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       deserialize: (body) =>
           deserializeMapFromJson(body, (Object? e) => readInt32(e))
               as Map<String, int>,
+    );
+  }
+
+  /// Read a ledger entry, whose path parameter is named like a local of the generated method
+  /// The query parameter has the wire name of a path parameter, and the path parameter is named path.
+  /// `options` options for query, header, form, and cookie parameters
+  @override
+  Future<ApiResponse> getLedgerEntry(
+    String accountId,
+    String pathParam,
+    GetLedgerEntryOptions? options,
+  ) async {
+    final result = await getLedgerEntryWithHttpInfo(
+      accountId,
+      pathParam,
+      options,
+    );
+    final data = result.data;
+    if (data == null) {
+      /* Cross-cutting `convenience-empty-body-handling`: a body-returning
+       * operation received an empty/undecodable body. Surface the uniform
+       * typed ApiException (matching C#/Swift) instead of the Dart runtime
+       * TypeError that `null as ApiResponse` would otherwise throw, so
+       * callers can catch the empty-body condition the same way across SDKs. */
+      throw ApiException(
+        statusCode: result.statusCode,
+        message:
+            'Expected a response body for getLedgerEntry but received none',
+        responseBody: result.rawBody,
+        responseHeaders: result.headers,
+      );
+    }
+    return data;
+  }
+
+  /// Performs the getLedgerEntry operation and returns the full API result.
+  @override
+  Future<ApiResult<ApiResponse>> getLedgerEntryWithHttpInfo(
+    String accountId,
+    String pathParam,
+    GetLedgerEntryOptions? options,
+  ) async {
+    if (accountId == '') {
+      throw ArgumentError(
+        "Missing the required parameter 'accountId' when calling StoreApi.getLedgerEntry",
+      );
+    }
+
+    if (pathParam == '') {
+      throw ArgumentError(
+        "Missing the required parameter 'pathParam' when calling StoreApi.getLedgerEntry",
+      );
+    }
+
+    var path = '/store/ledgers/{accountId}/{path}';
+    /* Cross-cutting `path-double-encoding`: serializeStyled already
+     * percent-encodes each path segment via encodePathSegment, so wrapping
+     * the result in a second encoder would encode it twice (a space would
+     * become %2520, `a/b` would become a%252Fb). Substitute the styled
+     * value directly — it is encoded exactly once. A `format: date`
+     * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
+     * before it flows through serializeStyled. */
+    path = path.replaceAll(
+      '{'
+      'accountId'
+      '}',
+      serializeStyled(
+        'accountId',
+        accountId,
+        'path',
+        'String',
+        '',
+        'simple',
+        false,
+      ).toString(),
+    );
+    /* Cross-cutting `path-double-encoding`: serializeStyled already
+     * percent-encodes each path segment via encodePathSegment, so wrapping
+     * the result in a second encoder would encode it twice (a space would
+     * become %2520, `a/b` would become a%252Fb). Substitute the styled
+     * value directly — it is encoded exactly once. A `format: date`
+     * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
+     * before it flows through serializeStyled. */
+    path = path.replaceAll(
+      '{'
+      'path'
+      '}',
+      serializeStyled(
+        'path',
+        pathParam,
+        'path',
+        'String',
+        '',
+        'simple',
+        false,
+      ).toString(),
+    );
+
+    final queryParams = <String, Object?>{};
+    if (options != null && options.accountId2 != null) {
+      queryParams['accountId'] = maybeAllowReserved(
+        serializeStyled(
+          'accountId',
+          options.accountId2,
+          'query',
+          'String',
+          '',
+          'form',
+          true,
+        ),
+        false,
+      );
+    }
+
+    final headerParams = <String, String>{};
+
+    final Object? requestBody = null;
+
+    return invokeApiForResult<ApiResponse>(
+      method: 'GET',
+      operation: 'StoreApi.getLedgerEntry',
+      operationId: 'getLedgerEntry',
+      urlTemplate: '/store/ledgers/{accountId}/{path}',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/json'],
+      contentType: 'application/json',
+      returnType: 'ApiResponse',
+      auth: null,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      cancellationToken: options?.cancellationToken,
+      deserialize: (body) =>
+          deserialize(body, ApiResponse.fromJson) as ApiResponse,
     );
   }
 

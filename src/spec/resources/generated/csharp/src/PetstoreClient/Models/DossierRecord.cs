@@ -14,8 +14,39 @@ namespace PetstoreClient.Models;
 
 public record DossierRecord
 {
+    /// <summary>
+    /// Parameterless constructor used by System.Text.Json. Required members are
+    /// populated through their init accessors during deserialization, so no
+    /// constructor parameters are needed. This keeps the type trim-safe:
+    /// ILLink cannot strip the names of constructor parameters that do not
+    /// exist, so the model deserializes correctly under
+    /// <c>PublishTrimmed</c>/Blazor WASM, unlike a parameterized
+    /// <c>[JsonConstructor]</c>.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonConstructor]
+    public DossierRecord() { }
+
+    /// <summary>
+    /// Convenience constructor accepting every required property.
+    /// <c>[SetsRequiredMembers]</c> declares that it satisfies the
+    /// <c>required</c> members, so existing <c>new DossierRecord(...)</c> call
+    /// sites keep compiling. Its parameter names are never read by the
+    /// serializer, so they are safe to trim.
+    /// </summary>
+    [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
+    public DossierRecord(decimal window)
+    {
+        this.Window = window;
+    }
+
     [JsonPropertyName("value")]
     public decimal? Value { get; init; }
+
+    /// <summary>
+    /// Seconds a record stays open
+    /// </summary>
+    [JsonPropertyName("window")]
+    public decimal Window { get; init; } = 125m;
 
     /// <summary>
     /// Free-form annotations of the dossier
@@ -26,13 +57,16 @@ public record DossierRecord
     [JsonPropertyName("steps")]
     public List<DossierStep>? Steps { get; init; }
 
-    /// <summary>Value-equality based on all declared fields.</summary>
+    /// <summary>Value-equality based on all declared fields. Generated so
+    /// model instances work correctly as HashSet/Dictionary keys and in
+    /// test assertions.</summary>
     public virtual bool Equals(DossierRecord? other)
     {
         return other is not null
             && (
                 ReferenceEquals(this, other)
                 || EqualityComparer<decimal?>.Default.Equals(this.Value, other.Value)
+                    && EqualityComparer<decimal>.Default.Equals(this.Window, other.Window)
                     && global::PetstoreClient.ObjectSerializer.StructuralEquals(
                         this.Annotations,
                         other.Annotations
@@ -48,6 +82,7 @@ public record DossierRecord
     {
         HashCode hash = default;
         hash.Add(this.Value);
+        hash.Add(this.Window);
         hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Annotations));
         hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Steps));
         return hash.ToHashCode();
@@ -59,6 +94,8 @@ public record DossierRecord
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
         sb.Append("Value=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Value));
+        sb.Append(", Window=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Window));
         sb.Append(", Annotations=")
             .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Annotations));
         sb.Append(", Steps=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Steps));

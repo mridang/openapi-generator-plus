@@ -38,9 +38,9 @@ public final class GetBySwatchOptions {
   }
 
   /**
-   * Sets the {@code Preferred-Swatch} parameter.
+   * Sets the {@code preferredSwatch} parameter.
    *
-   * @param preferredSwatch the {@code Preferred-Swatch} parameter
+   * @param preferredSwatch the {@code preferredSwatch} parameter
    * @return this options instance for chaining
    */
   public GetBySwatchOptions preferredSwatch(Swatch preferredSwatch) {
@@ -49,9 +49,9 @@ public final class GetBySwatchOptions {
   }
 
   /**
-   * Returns the {@code Preferred-Swatch} parameter.
+   * Returns the {@code preferredSwatch} parameter.
    *
-   * @return the {@code Preferred-Swatch} parameter, or {@code null} if unset
+   * @return the {@code preferredSwatch} parameter, or {@code null} if unset
    */
   @Nullable
   public Swatch preferredSwatch() {

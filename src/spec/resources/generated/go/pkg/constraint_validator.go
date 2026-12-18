@@ -112,6 +112,11 @@ var constraintsAllowanceStep = []constraintCheck{
 	{kind: constraintMultipleOf, limit: 5, rule: "must be a multiple of 5"},
 }
 
+var constraintsAllowanceFee = []constraintCheck{
+	{kind: constraintMaximum, limit: 100, rule: "must be less than or equal to 100"},
+	{kind: constraintMultipleOf, limit: 0.01, rule: "must be a multiple of 0.01"},
+}
+
 var constraintsAllowanceCodes = []constraintCheck{
 	{kind: constraintMinItems, limit: 1, rule: "must have at least 1 items"},
 	{kind: constraintMaxItems, limit: 3, rule: "must have at most 3 items"},
@@ -544,6 +549,9 @@ func validateAllowanceConstraints(o *models.Allowance, path string) error {
 		return err
 	}
 	if err := checkConstraints(o.Step, joinConstraintPath(path, "step"), constraintsAllowanceStep); err != nil {
+		return err
+	}
+	if err := checkConstraints(o.Fee, joinConstraintPath(path, "fee"), constraintsAllowanceFee); err != nil {
 		return err
 	}
 	if err := checkConstraints(o.Codes, joinConstraintPath(path, "codes"), constraintsAllowanceCodes); err != nil {

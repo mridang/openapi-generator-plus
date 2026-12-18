@@ -203,6 +203,8 @@ final class ConstraintValidator {
     exclusiveMinimum(model.ratio, 0.0, prefix, "ratio", "must be greater than 0");
     exclusiveMaximum(model.ratio, 1.0, prefix, "ratio", "must be less than 1");
     multipleOf(model.step, 5.0, prefix, "step", "must be a multiple of 5");
+    maximum(model.fee, 100.0, prefix, "fee", "must be less than or equal to 100");
+    multipleOf(model.fee, 0.01, prefix, "fee", "must be a multiple of 0.01");
     minSize(model.codes, 1, prefix, "codes", "must have at least 1 items");
     maxSize(model.codes, 3, prefix, "codes", "must have at most 3 items");
     minEntries(model.limits, 1, prefix, "limits", "must have at least 1 properties");

@@ -41,7 +41,7 @@ public final class ListPetPageNumbersOptions {
   }
 
   /**
-   * Sets the {@code per_page} parameter.
+   * Sets the {@code perPage} parameter.
    *
    * <p>The number of pets on a page.
    *
@@ -54,11 +54,11 @@ public final class ListPetPageNumbersOptions {
   }
 
   /**
-   * Returns the {@code per_page} parameter.
+   * Returns the {@code perPage} parameter.
    *
    * <p>The number of pets on a page.
    *
-   * @return the {@code per_page} parameter, or {@code null} if unset
+   * @return the {@code perPage} parameter, or {@code null} if unset
    */
   @Nullable
   public Integer perPage() {

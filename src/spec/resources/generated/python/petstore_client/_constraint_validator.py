@@ -141,6 +141,13 @@ def _check_allowance(value: Any, prefix: str) -> None:
         path = _join(prefix, "step")
         if _is_number(field_value) and not _is_multiple_of(field_value, 5):
             _refuse(path, "must be a multiple of 5")
+    field_value = getattr(value, "fee", None)
+    if field_value is not None:
+        path = _join(prefix, "fee")
+        if _is_number(field_value) and field_value > 100:
+            _refuse(path, "must be less than or equal to 100")
+        if _is_number(field_value) and not _is_multiple_of(field_value, 0.01):
+            _refuse(path, "must be a multiple of 0.01")
     field_value = getattr(value, "codes", None)
     if field_value is not None:
         path = _join(prefix, "codes")
