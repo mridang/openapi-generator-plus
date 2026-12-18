@@ -25,7 +25,9 @@ defmodule PetstoreClient.Models.SetPetPreferencesRequest do
           urgent: boolean() | nil,
           snooze: Duration.t() | nil,
           route: String.t() | nil,
-          aliases: [String.t()] | nil
+          aliases: [String.t()] | nil,
+          limits: %{String.t() => integer()} | nil,
+          labels: [String.t()] | nil
         }
 
   @enforce_keys [
@@ -42,7 +44,9 @@ defmodule PetstoreClient.Models.SetPetPreferencesRequest do
     :urgent,
     :snooze,
     :route,
-    :aliases
+    :aliases,
+    :limits,
+    :labels
   ]
 
   @doc "Attribute mapping from Elixir field name to JSON key."
@@ -59,7 +63,9 @@ defmodule PetstoreClient.Models.SetPetPreferencesRequest do
       urgent: "urgent",
       snooze: "snooze",
       route: "route",
-      aliases: "aliases"
+      aliases: "aliases",
+      limits: "limits",
+      labels: "labels"
     }
   end
 
@@ -83,7 +89,9 @@ defmodule PetstoreClient.Models.SetPetPreferencesRequest do
       "urgent",
       "snooze",
       "route",
-      "aliases"
+      "aliases",
+      "limits",
+      "labels"
     ]
   end
 
@@ -144,7 +152,9 @@ defmodule PetstoreClient.Models.SetPetPreferencesRequest do
       urgent: "boolean()",
       snooze: "Duration.t()",
       route: "String.t()",
-      aliases: "[String.t()]"
+      aliases: "[String.t()]",
+      limits: "%{String.t() => integer()}",
+      labels: "[String.t()]"
     }
   end
 end

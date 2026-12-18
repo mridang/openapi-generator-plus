@@ -23,17 +23,19 @@ import (
 
 // SetPetPreferencesRequest is a model class generated from the OpenAPI schema.
 type SetPetPreferencesRequest struct {
-	Nickname     string         `json:"nickname"`
-	Tags         *[]string      `json:"tags,omitempty"`
-	Note         *string        `json:"note,omitempty"`
-	RenewalDate  *civil.Date    `json:"renewalDate,omitempty"`
-	Reminder     *DateTime      `json:"reminder,omitempty"`
-	IntervalDays *int32         `json:"intervalDays,omitempty"`
-	Ratio        *float64       `json:"ratio,omitempty"`
-	Urgent       *bool          `json:"urgent,omitempty"`
-	Snooze       *time.Duration `json:"snooze,omitempty"`
-	Route        *string        `json:"route,omitempty"`
-	Aliases      *[]string      `json:"aliases,omitempty"`
+	Nickname     string            `json:"nickname"`
+	Tags         *[]string         `json:"tags,omitempty"`
+	Note         *string           `json:"note,omitempty"`
+	RenewalDate  *civil.Date       `json:"renewalDate,omitempty"`
+	Reminder     *DateTime         `json:"reminder,omitempty"`
+	IntervalDays *int32            `json:"intervalDays,omitempty"`
+	Ratio        *float64          `json:"ratio,omitempty"`
+	Urgent       *bool             `json:"urgent,omitempty"`
+	Snooze       *time.Duration    `json:"snooze,omitempty"`
+	Route        *string           `json:"route,omitempty"`
+	Aliases      *[]string         `json:"aliases,omitempty"`
+	Limits       *map[string]int32 `json:"limits,omitempty"`
+	Labels       *[]string         `json:"labels,omitempty"`
 }
 
 // Equal reports whether this SetPetPreferencesRequest is value-equal to other.
@@ -190,6 +192,30 @@ func (o SetPetPreferencesRequest) WithoutAliases() SetPetPreferencesRequest {
 	return o
 }
 
+// WithLimits returns a copy of the model with Limits replaced; the receiver is unchanged.
+func (o SetPetPreferencesRequest) WithLimits(value map[string]int32) SetPetPreferencesRequest {
+	o.Limits = &value
+	return o
+}
+
+// WithoutLimits returns a copy of the model with Limits left unset; the receiver is unchanged.
+func (o SetPetPreferencesRequest) WithoutLimits() SetPetPreferencesRequest {
+	o.Limits = nil
+	return o
+}
+
+// WithLabels returns a copy of the model with Labels replaced; the receiver is unchanged.
+func (o SetPetPreferencesRequest) WithLabels(value []string) SetPetPreferencesRequest {
+	o.Labels = &value
+	return o
+}
+
+// WithoutLabels returns a copy of the model with Labels left unset; the receiver is unchanged.
+func (o SetPetPreferencesRequest) WithoutLabels() SetPetPreferencesRequest {
+	o.Labels = nil
+	return o
+}
+
 // NewSetPetPreferencesRequest creates a new SetPetPreferencesRequest instance.
 func NewSetPetPreferencesRequest(nickname string) *SetPetPreferencesRequest {
 	return &SetPetPreferencesRequest{
@@ -279,6 +305,16 @@ func (o *SetPetPreferencesRequest) UnmarshalJSON(data []byte) error {
 	}
 	if value, ok := members["aliases"]; ok {
 		if err := unmarshalValue(value, &out.Aliases); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["limits"]; ok {
+		if err := unmarshalValue(value, &out.Limits); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["labels"]; ok {
+		if err := unmarshalValue(value, &out.Labels); err != nil {
 			return err
 		}
 	}

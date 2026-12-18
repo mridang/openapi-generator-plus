@@ -109,6 +109,25 @@ public interface IStoreApi
         CancellationToken cancellationToken = default
     );
 
+    /// <summary>The <c>FollowOrders</c> operation.</summary>
+    global::System.Threading.Tasks.Task<Order> FollowOrdersAsync(
+        FollowOrdersOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>FollowOrders</c> operation with its status code, headers and body.</summary>
+    global::System.Threading.Tasks.Task<ApiResult<Order>> FollowOrdersWithHttpInfoAsync(
+        FollowOrdersOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>FollowOrders</c> operation as a stream of server-sent events.</summary>
+    global::System.Threading.Tasks.Task<SseStream<Order>> FollowOrdersStreamAsync(
+        FollowOrdersOptions? options = null,
+        StreamOptions? streamOptions = null,
+        CancellationToken cancellationToken = default
+    );
+
     /// <summary>The <c>GetAuditTrail</c> operation.</summary>
     global::System.Threading.Tasks.Task<ApiResponse> GetAuditTrailAsync(
         GetAuditTrailOptions? options = null,

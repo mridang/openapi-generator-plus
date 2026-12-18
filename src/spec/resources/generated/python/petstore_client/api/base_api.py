@@ -714,50 +714,40 @@ class BaseApi:
                     # inside an array are skipped. Each key and value is then
                     # percent-encoded with `quote_plus`, so a space becomes
                     # `+` (HTML form encoding), not `%20`.
-                    # A model, map or array of objects has no defined form encoding
-                    # (no OAS encoding style is emitted), so it is rejected rather
-                    # than sent as its Python repr.
+                    # A model, map or nested list is written as compact JSON, the
+                    # default contentType of the specification for such a value, and
+                    # so is a whole field whose Encoding Object declares a JSON type.
                     # A field wrapped in AllowReservedValue (its Encoding Object
                     # sets allowReserved: true) keeps the RFC 3986 reserved
                     # characters literal, like an allowReserved query value; its
                     # key and every other field are encoded as above.
                     form_pairs: List[tuple[str, str, bool]] = []
                     for form_key, form_value in body.items():
+                        form_json = (
+                            isinstance(form_value, EncodedPart)
+                            and "json" in (form_value.content_type or "").lower()
+                        )
                         form_value = _without_encoded_part(form_value)
                         form_reserved = isinstance(form_value, AllowReservedValue)
                         if isinstance(form_value, AllowReservedValue):
                             form_value = form_value.value
                         if form_value is None:
                             continue
-                        if isinstance(form_value, (BaseModel, dict)) or (
-                            isinstance(form_value, list)
-                            and any(
-                                isinstance(item, (BaseModel, dict, list))
-                                for item in form_value
+                        form_items = (
+                            form_value
+                            if isinstance(form_value, list) and not form_json
+                            else [form_value]
+                        )
+                        for form_item in form_items:
+                            if form_item is None:
+                                continue
+                            form_text = (
+                                self._object_serializer.serialize(form_item)
+                                if form_json
+                                or isinstance(form_item, (BaseModel, dict, list))
+                                else self._object_serializer.stringify(form_item)
                             )
-                        ):
-                            raise SerializationException(
-                                f"form-urlencoded field {form_key} must be a scalar or array of scalars"
-                            )
-                        if isinstance(form_value, list):
-                            for form_item in form_value:
-                                if form_item is None:
-                                    continue
-                                form_pairs.append(
-                                    (
-                                        form_key,
-                                        self._object_serializer.stringify(form_item),
-                                        form_reserved,
-                                    )
-                                )
-                        else:
-                            form_pairs.append(
-                                (
-                                    form_key,
-                                    self._object_serializer.stringify(form_value),
-                                    form_reserved,
-                                )
-                            )
+                            form_pairs.append((form_key, form_text, form_reserved))
                     serialized_body = "&".join(
                         quote_plus(pair_key)
                         + "="

@@ -54,6 +54,7 @@ from .options.delete_order_options import DeleteOrderOptions
 from .options.export_order_lines_options import ExportOrderLinesOptions
 from .options.export_orders_options import ExportOrdersOptions
 from .options.export_orders_sequence_options import ExportOrdersSequenceOptions
+from .options.follow_orders_options import FollowOrdersOptions
 from .options.get_audit_trail_options import GetAuditTrailOptions
 from .options.get_by_swatch_options import GetBySwatchOptions
 from .options.get_defaults_options import GetDefaultsOptions
@@ -212,6 +213,28 @@ class StoreApiProtocol(Protocol):
         stream_options: Optional[StreamOptions] = None,
     ) -> JsonLinesStream[Order]:
         """The ``export_orders_sequence_stream`` operation: its JSON Lines items as a stream."""
+        ...
+
+    async def follow_orders(
+        self,
+        options: Optional[FollowOrdersOptions] = None,
+    ) -> Order:
+        """The ``follow_orders`` operation."""
+        ...
+
+    async def follow_orders_with_http_info(
+        self,
+        options: Optional[FollowOrdersOptions] = None,
+    ) -> "ApiResult[Order]":
+        """The ``follow_orders`` operation with its status code, headers and body."""
+        ...
+
+    async def follow_orders_stream(
+        self,
+        options: Optional[FollowOrdersOptions] = None,
+        stream_options: Optional[StreamOptions] = None,
+    ) -> SseStream[Order]:
+        """The ``follow_orders_stream`` operation: its server-sent events as a stream."""
         ...
 
     async def get_audit_trail(
@@ -1122,6 +1145,93 @@ class StoreApi(BaseApi):
             request_options=options,
             item_type="Order",
             record_separated=True,
+            stream_options=stream_options,
+        )
+
+    async def follow_orders(
+        self,
+        options: Optional[FollowOrdersOptions] = None,
+    ) -> Order:
+        """Returns the latest order change, or streams the changes as server-sent events
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :return: Order
+        :raises ApiException: if fails to make API call
+        """
+        result = await self.follow_orders_with_http_info(
+            options=options,
+        )
+
+        if result.data is None:
+            # This operation declares a non-void return type, so an empty /
+            # undecodable response body is a contract violation. Raise the
+            # SDK's typed ApiException (rather than an assert that vanishes
+            # under -O, or a silent None) so callers get one catchable error.
+            raise ApiException(
+                status_code=result.status_code,
+                message="Expected a response body for follow_orders but received none",
+                response_body=result.raw_body,
+                response_headers=result.headers,
+            )
+        return result.data
+
+    async def follow_orders_with_http_info(
+        self,
+        options: Optional[FollowOrdersOptions] = None,
+    ) -> "ApiResult[Order]":
+        """Returns the latest order change, or streams the changes as server-sent events (with HTTP info)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :return: ApiResult containing the response data, status code, raw body, and headers
+        :raises ApiException: if fails to make API call
+        """
+        path = "/store/orders/feed"
+        query_params: Dict[str, Any] = {}
+        header_params: Dict[str, str] = {}
+        body = None
+        return await self._invoke_api_for_result(
+            "GET",
+            path,
+            query_params,
+            header_params,
+            body,
+            ["application/json"],
+            "application/json",
+            "Order",
+            NO_AUTH,
+            operation_name="follow_orders",
+            operation_id="followOrders",
+            url_template="/store/orders/feed",
+            request_options=options,
+        )
+
+    async def follow_orders_stream(
+        self,
+        options: Optional[FollowOrdersOptions] = None,
+        stream_options: Optional[StreamOptions] = None,
+    ) -> SseStream[Order]:
+        """Returns the latest order change, or streams the changes as server-sent events
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param stream_options: the stream settings: idle timeout, reconnects, reconnect delay, last event id and the longest line or event
+        :return: SseStream[Order]
+        :raises ApiException: if the first request fails
+        """
+        path = "/store/orders/feed"
+        query_params: Dict[str, Any] = {}
+        header_params: Dict[str, str] = {}
+        body = None
+        return await self._invoke_api_for_sse(
+            "GET",
+            path,
+            query_params,
+            header_params,
+            body,
+            ["text/event-stream"],
+            "application/json",
+            NO_AUTH,
+            operation_name="follow_orders",
+            operation_id="followOrders",
+            url_template="/store/orders/feed",
+            request_options=options,
+            item_type="Order",
             stream_options=stream_options,
         )
 

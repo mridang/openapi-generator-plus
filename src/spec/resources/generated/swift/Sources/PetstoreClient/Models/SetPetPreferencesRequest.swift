@@ -22,6 +22,8 @@ public struct SetPetPreferencesRequest: Codable, Sendable, Equatable, Hashable {
   public let snooze: Duration?
   public let route: String?
   public let aliases: [String]?
+  public let limits: [String: Int]?
+  public let labels: [String]?
 
   enum CodingKeys: String, CodingKey, CaseIterable {
     case nickname = "nickname"
@@ -35,6 +37,8 @@ public struct SetPetPreferencesRequest: Codable, Sendable, Equatable, Hashable {
     case snooze = "snooze"
     case route = "route"
     case aliases = "aliases"
+    case limits = "limits"
+    case labels = "labels"
   }
 
   /// Creates a new SetPetPreferencesRequest instance.
@@ -42,7 +46,7 @@ public struct SetPetPreferencesRequest: Codable, Sendable, Equatable, Hashable {
     nickname: String, tags: [String]? = nil, note: String? = nil,
     renewalDate: DateComponents? = nil, reminder: Date? = nil, intervalDays: Int? = nil,
     ratio: Double? = nil, urgent: Bool? = nil, snooze: Duration? = nil, route: String? = nil,
-    aliases: [String]? = nil
+    aliases: [String]? = nil, limits: [String: Int]? = nil, labels: [String]? = nil
   ) {
     self.nickname = nickname
     self.tags = tags
@@ -55,6 +59,8 @@ public struct SetPetPreferencesRequest: Codable, Sendable, Equatable, Hashable {
     self.snooze = snooze
     self.route = route
     self.aliases = aliases
+    self.limits = limits
+    self.labels = labels
   }
 
   /// Returns a copy of this instance with the given properties replaced. A
@@ -64,14 +70,16 @@ public struct SetPetPreferencesRequest: Codable, Sendable, Equatable, Hashable {
     nickname: String? = nil, tags: [String]?? = .none, note: String?? = .none,
     renewalDate: DateComponents?? = .none, reminder: Date?? = .none, intervalDays: Int?? = .none,
     ratio: Double?? = .none, urgent: Bool?? = .none, snooze: Duration?? = .none,
-    route: String?? = .none, aliases: [String]?? = .none
+    route: String?? = .none, aliases: [String]?? = .none, limits: [String: Int]?? = .none,
+    labels: [String]?? = .none
   ) -> SetPetPreferencesRequest {
     return SetPetPreferencesRequest(
       nickname: nickname ?? self.nickname, tags: tags ?? self.tags, note: note ?? self.note,
       renewalDate: renewalDate ?? self.renewalDate, reminder: reminder ?? self.reminder,
       intervalDays: intervalDays ?? self.intervalDays, ratio: ratio ?? self.ratio,
       urgent: urgent ?? self.urgent, snooze: snooze ?? self.snooze, route: route ?? self.route,
-      aliases: aliases ?? self.aliases)
+      aliases: aliases ?? self.aliases, limits: limits ?? self.limits, labels: labels ?? self.labels
+    )
   }
 
   /// Decodes this instance from the given decoder.
@@ -102,6 +110,8 @@ public struct SetPetPreferencesRequest: Codable, Sendable, Equatable, Hashable {
     }
     self.route = try container.decodeIfPresent(String.self, forKey: .route)
     self.aliases = try container.decodeIfPresent([String].self, forKey: .aliases)
+    self.limits = try container.decodeIfPresent([String: Int].self, forKey: .limits)
+    self.labels = try container.decodeIfPresent([String].self, forKey: .labels)
   }
 
   /// Encodes this instance, omitting nil optional fields from the JSON output.
@@ -126,5 +136,7 @@ public struct SetPetPreferencesRequest: Codable, Sendable, Equatable, Hashable {
       try self.snooze.map { try ObjectSerializer.encodeDuration($0) }, forKey: .snooze)
     try container.encodeIfPresent(ObjectSerializer.ordered(self.route), forKey: .route)
     try container.encodeIfPresent(ObjectSerializer.ordered(self.aliases), forKey: .aliases)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.limits), forKey: .limits)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.labels), forKey: .labels)
   }
 }

@@ -180,6 +180,11 @@ Petstore::Client::Api::Options::FindPetsByStatusOptions#report_date()
 Petstore::Client::Api::Options::FindPetsByStatusOptions#status()
 Petstore::Client::Api::Options::FindPetsByStatusOptions#timeout()
 Petstore::Client::Api::Options::FindPetsByStatusOptions.new(status: ?, filter: ?, born_after: ?, n2nd_page: ?, report_date: ?, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: FindPetsByStatusOptions]
+Petstore::Client::Api::Options::FollowOrdersOptions#headers()
+Petstore::Client::Api::Options::FollowOrdersOptions#max_retries()
+Petstore::Client::Api::Options::FollowOrdersOptions#raw_query()
+Petstore::Client::Api::Options::FollowOrdersOptions#timeout()
+Petstore::Client::Api::Options::FollowOrdersOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: FollowOrdersOptions]
 Petstore::Client::Api::Options::GetAdoptionOptions#headers()
 Petstore::Client::Api::Options::GetAdoptionOptions#max_fee()
 Petstore::Client::Api::Options::GetAdoptionOptions#max_retries()
@@ -621,6 +626,8 @@ Petstore::Client::Api::Options::SetPetAvatarThumbnailOptions.new(timeout: ?, hea
 Petstore::Client::Api::Options::SetPetPreferencesOptions#aliases()
 Petstore::Client::Api::Options::SetPetPreferencesOptions#headers()
 Petstore::Client::Api::Options::SetPetPreferencesOptions#interval_days()
+Petstore::Client::Api::Options::SetPetPreferencesOptions#labels()
+Petstore::Client::Api::Options::SetPetPreferencesOptions#limits()
 Petstore::Client::Api::Options::SetPetPreferencesOptions#max_retries()
 Petstore::Client::Api::Options::SetPetPreferencesOptions#nickname()
 Petstore::Client::Api::Options::SetPetPreferencesOptions#note()
@@ -633,7 +640,7 @@ Petstore::Client::Api::Options::SetPetPreferencesOptions#snooze()
 Petstore::Client::Api::Options::SetPetPreferencesOptions#tags()
 Petstore::Client::Api::Options::SetPetPreferencesOptions#timeout()
 Petstore::Client::Api::Options::SetPetPreferencesOptions#urgent()
-Petstore::Client::Api::Options::SetPetPreferencesOptions.new(nickname:, tags: ?, note: ?, renewal_date: ?, reminder: ?, interval_days: ?, ratio: ?, urgent: ?, snooze: ?, route: ?, aliases: ?, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: SetPetPreferencesOptions]
+Petstore::Client::Api::Options::SetPetPreferencesOptions.new(nickname:, tags: ?, note: ?, renewal_date: ?, reminder: ?, interval_days: ?, ratio: ?, urgent: ?, snooze: ?, route: ?, aliases: ?, limits: ?, labels: ?, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: SetPetPreferencesOptions]
 Petstore::Client::Api::Options::SubmitAllowanceOptions#headers()
 Petstore::Client::Api::Options::SubmitAllowanceOptions#max_retries()
 Petstore::Client::Api::Options::SubmitAllowanceOptions#raw_query()
@@ -857,6 +864,9 @@ Petstore::Client::Api::StoreApi#delete_order_with_http_info(order_id, options = 
 Petstore::Client::Api::StoreApi#export_order_lines_stream(options = ?, stream_options = ?) [doc param options: ExportOrderLinesOptions; param stream_options: StreamOptions, nil; raise: ApiException; return: JsonLinesStream]
 Petstore::Client::Api::StoreApi#export_orders_sequence_stream(options = ?, stream_options = ?) [doc param options: ExportOrdersSequenceOptions; param stream_options: StreamOptions, nil; raise: ApiException; return: JsonLinesStream]
 Petstore::Client::Api::StoreApi#export_orders_stream(options = ?, stream_options = ?) [doc param options: ExportOrdersOptions; param stream_options: StreamOptions, nil; raise: ApiException; return: JsonLinesStream]
+Petstore::Client::Api::StoreApi#follow_orders(options = ?) [doc param options: FollowOrdersOptions; raise: ApiException; return: Order]
+Petstore::Client::Api::StoreApi#follow_orders_stream(options = ?, stream_options = ?) [doc param options: FollowOrdersOptions; param stream_options: StreamOptions, nil; raise: ApiException; return: SseStream]
+Petstore::Client::Api::StoreApi#follow_orders_with_http_info(options = ?) [doc raise: ApiException; return: ApiResult]
 Petstore::Client::Api::StoreApi#get_audit_trail(options = ?) [doc param options: GetAuditTrailOptions; raise: ApiException; return: ApiResponse]
 Petstore::Client::Api::StoreApi#get_audit_trail_with_http_info(options = ?) [doc raise: ApiException; return: ApiResult]
 Petstore::Client::Api::StoreApi#get_by_swatch(path_swatch, options = ?) [doc param path_swatch: Swatch; param options: GetBySwatchOptions; raise: ApiException; return: Category]
@@ -2825,6 +2835,8 @@ Petstore::Client::Models::SetPetAvatarThumbnailRequest.openapi_one_of()
 Petstore::Client::Models::SetPetAvatarThumbnailRequest.serialize_oneof(value)
 Petstore::Client::Models::SetPetPreferencesRequest#attribute aliases?: Array<String>
 Petstore::Client::Models::SetPetPreferencesRequest#attribute interval_days?: Integer
+Petstore::Client::Models::SetPetPreferencesRequest#attribute labels?: Array<String>
+Petstore::Client::Models::SetPetPreferencesRequest#attribute limits?: Hash<String, Integer>
 Petstore::Client::Models::SetPetPreferencesRequest#attribute nickname: String
 Petstore::Client::Models::SetPetPreferencesRequest#attribute note?: String
 Petstore::Client::Models::SetPetPreferencesRequest#attribute ratio?: Float
@@ -3602,6 +3614,7 @@ class Petstore::Client::Api::Options::ExportOrdersOptions
 class Petstore::Client::Api::Options::ExportOrdersSequenceOptions
 class Petstore::Client::Api::Options::FindPetsBornOnOptions
 class Petstore::Client::Api::Options::FindPetsByStatusOptions
+class Petstore::Client::Api::Options::FollowOrdersOptions
 class Petstore::Client::Api::Options::GetAdoptionOptions
 class Petstore::Client::Api::Options::GetAuditTrailOptions
 class Petstore::Client::Api::Options::GetBySwatchOptions

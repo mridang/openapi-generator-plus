@@ -1137,10 +1137,8 @@ public class BaseApi: @unchecked Sendable {
                     let pct = s.addingPercentEncoding(withAllowedCharacters: formSafe) ?? s
                     return pct.replacingOccurrences(of: "%20", with: "+")
                 }
-                /* A model, map or array of objects has no defined encoding in a
-                 * form body (the generator does not surface the OAS encoding
-                 * style/explode), so it is rejected instead of emitting the
-                 * value's Swift description. */
+                /* A model, map or nested array is written as compact JSON, the
+                 * default contentType of the specification for such a value. */
                 func isFormScalar(_ value: Any) -> Bool {
                     let mirror = Mirror(reflecting: value)
                     if mirror.displayStyle == .optional {
@@ -1165,13 +1163,28 @@ public class BaseApi: @unchecked Sendable {
                     let unwrapped = ValueSerializer.unwrapFormField(field)
                     let rawValue = unwrapped.value
                     let encodeValue: (String) -> String = unwrapped.allowReserved ? reservedEncode : formEncode
+                    let key = formEncode(rawKey)
+                    /* A field whose Encoding Object declares a JSON contentType is
+                     * one JSON text, whatever its value. */
+                    if unwrapped.part?.contentType?.lowercased().contains("json") == true {
+                        parts.append("\(key)=\(encodeValue(try ObjectSerializer.serialize(rawValue)))")
+                        continue
+                    }
                     let elements: [Any] = (rawValue as? [Any]) ?? [rawValue]
                     if !elements.allSatisfy({ isFormScalar($0) }) {
-                        throw SerializationException(
-                            message: "form-urlencoded field \(rawKey) must be a scalar or array of scalars"
-                        )
+                        for element in elements {
+                            let mirror = Mirror(reflecting: element)
+                            if mirror.displayStyle == .optional && mirror.children.isEmpty {
+                                continue
+                            }
+                            let text =
+                                isFormScalar(element)
+                                ? ObjectSerializer.stringify(element)
+                                : try ObjectSerializer.serialize(element)
+                            parts.append("\(key)=\(encodeValue(text))")
+                        }
+                        continue
                     }
-                    let key = formEncode(rawKey)
                     /* Array values are emitted as repeated keys
                      * (`tags=a&tags=b`), never bracketed or joined, matching
                      * the canonical cross-SDK behaviour. A nil array element is

@@ -23,6 +23,7 @@ import com.example.petstore.api.options.DeleteOrderOptions
 import com.example.petstore.api.options.ExportOrderLinesOptions
 import com.example.petstore.api.options.ExportOrdersOptions
 import com.example.petstore.api.options.ExportOrdersSequenceOptions
+import com.example.petstore.api.options.FollowOrdersOptions
 import com.example.petstore.api.options.GetAuditTrailOptions
 import com.example.petstore.api.options.GetBySwatchOptions
 import com.example.petstore.api.options.GetDefaultsOptions
@@ -148,6 +149,18 @@ interface StoreApiInterface {
         options: ExportOrdersSequenceOptions? = null,
         streamOptions: StreamOptions? = null,
     ): JsonLinesStream<Order>
+
+    /** The `followOrders` operation. */
+    suspend fun followOrders(options: FollowOrdersOptions? = null): Order
+
+    /** The `followOrders` operation with its status code, headers and body. */
+    suspend fun followOrdersWithHttpInfo(options: FollowOrdersOptions? = null): ApiResult<Order>
+
+    /** The `followOrders` operation as a stream; it has no buffered form. */
+    suspend fun followOrdersStream(
+        options: FollowOrdersOptions? = null,
+        streamOptions: StreamOptions? = null,
+    ): SseStream<Order>
 
     /** The `getAuditTrail` operation. */
     suspend fun getAuditTrail(options: GetAuditTrailOptions? = null): ApiResponse

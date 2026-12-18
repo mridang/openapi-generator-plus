@@ -29,6 +29,10 @@ public sealed class SetPetPreferencesOptions
 
     public List<string>? Aliases { get; init; }
 
+    public Dictionary<string, int>? Limits { get; init; }
+
+    public List<string>? Labels { get; init; }
+
     /// <summary>
     /// End-to-end timeout in milliseconds for this call only: it replaces
     /// <see cref="TransportOptions.Timeout"/> and must be greater than zero.

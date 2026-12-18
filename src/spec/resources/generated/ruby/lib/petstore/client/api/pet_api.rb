@@ -3181,6 +3181,8 @@ module Petstore::Client
             )
           )
         end
+        request_body['limits'] = options.limits unless options.nil? || options.limits.nil?
+        request_body['labels'] = ::Petstore::Client::ValueSerializer.encoded_part(options.labels, 'application/json', []) unless options.nil? || options.labels.nil?
         invoke_api_for_result(
           :POST, path, query_params, header_params, request_body,
           ['application/json'],

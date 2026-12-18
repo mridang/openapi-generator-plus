@@ -103,6 +103,15 @@ class RustParameterViewTest {
     }
 
     @Test
+    void aFormFieldWithAJsonContentTypeIsOneJsonText() {
+        parameter.isFormParam = true;
+        assertEquals(NO, view().formJson());
+        parameter.vendorExtensions.put("partEncoded", true);
+        assertEquals(YES, view().formJson());
+        assertEquals(NO, view().formPlain());
+    }
+
+    @Test
     void aListOfFilesIsAFileListPart() {
         parameter.isArray = true;
         parameter.items = new CodegenProperty();

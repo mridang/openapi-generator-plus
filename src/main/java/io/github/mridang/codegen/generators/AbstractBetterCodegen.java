@@ -292,6 +292,7 @@ import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.SuccessResponses;
 import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
+import io.github.mridang.codegen.generators.operation.MixedStreamResponses;
 import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
@@ -431,6 +432,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     /** Each method variant (D261) mapped to the plain variant it belongs to, until its fields are copied. */
     private final java.util.IdentityHashMap<CodegenOperation, CodegenOperation>
             mediaVariantPlains = new java.util.IdentityHashMap<>();
+
+    /** Each stream method of a mixed operation (D120) mapped to its buffered method. */
+    private final java.util.IdentityHashMap<CodegenOperation, CodegenOperation>
+            streamTwinPlains = new java.util.IdentityHashMap<>();
 
     /** Accumulates Options file metadata across per-tag postProcessOperationsWithModels calls. */
     private final List<Map<String, String>> accumulatedOptionsFiles = new ArrayList<>();
@@ -5694,6 +5699,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         d.put("streamEventIsText", stream.eventIsText());
         d.put("hasStreamRequestBody", stream.requestBody());
         d.put("streamMethodName", streamMethodName(stream));
+        // A stream method of a mixed operation shares the operation id of its buffered method, so the private
+        // members a template names after the id take this name instead.
+        d.put("helperName", streamTwinPlains.containsKey(op) ? streamMethodName(stream) : op.operationId);
         d.put("streamsBinary", stream.binary());
         d.put("streamsSse", stream.sse());
         d.put("streamsJsonLines", stream.jsonLines());
@@ -7974,6 +7982,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         objs = super.postProcessOperationsWithModels(objs, allModels);
         applyWireLiteralsToOperations(objs);
         copyMediaVariantFields();
+        nameStreamTwins(objs);
         paginationDetector.capture(allModels);
         final Map<String, Object> operations = (Map<String, Object>) objs.get("operations");
         if (operations != null) {
@@ -8380,6 +8389,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     && !mintsOptionsForEveryOperation()) {
                 continue;
             }
+            // The stream method of a mixed operation takes the Options class of its buffered method.
+            if (streamTwinPlains.containsKey(op)) {
+                continue;
+            }
             // Whether any Options-class field is required is exposed to
             // templates via the operation decorator's
             // {@code vendorExtensions.op.optionsParamRequired} flag (populated
@@ -8727,7 +8740,17 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             String path, String httpMethod, Operation operation, List<Server> servers) {
         final List<String> types = requestMediaTypes(operation);
         if (types.size() <= 1) {
-            return fromSingleOperation(path, httpMethod, operation, servers);
+            final MixedStreamResponses mixed = MixedStreamResponses.of(openAPI, operation);
+            if (mixed == null) {
+                return fromSingleOperation(path, httpMethod, operation, servers);
+            }
+            final CodegenOperation buffered =
+                    fromSingleOperation(path, httpMethod, mixed.buffered(), servers);
+            pendingMediaVariants.put(
+                    buffered,
+                    List.of(new MediaVariant(
+                            mixed.streamed(), this.fromOperation(path, httpMethod, mixed.streamed(), servers), true)));
+            return buffered;
         }
         final List<String> suffixes = MediaTypeVariants.suffixes(types);
         final int plainIndex = MediaTypeVariants.primaryIndex(types);
@@ -8747,7 +8770,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                             operation,
                             types.get(i),
                             MediaTypeVariants.rawSuffix(suffixes.get(i)));
-            variants.add(new MediaVariant(restricted, this.fromOperation(path, httpMethod, restricted, servers)));
+            variants.add(new MediaVariant(
+                    restricted, this.fromOperation(path, httpMethod, restricted, servers), false));
         }
         pendingMediaVariants.put(plain, variants);
         return plain;
@@ -8775,8 +8799,31 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         for (final MediaVariant variant : variants) {
             super.addOperationToGroup(
                     tag, resourcePath, variant.operation, variant.codegen, operations);
+            if (variant.streamTwin) {
+                // The stream method is named after the operation, so the twin keeps the id of its plain method.
+                variant.codegen.operationId = co.operationId;
+                streamTwinPlains.put(variant.codegen, co);
+            }
             variant.codegen.nickname = variant.codegen.operationId;
             mediaVariantPlains.put(variant.codegen, co);
+        }
+    }
+
+    /**
+     * Gives each stream method of a mixed operation the nickname of its buffered method, from which the stream
+     * method is named. The parent numbers a nickname that occurs twice in one group, and these share one.
+     */
+    @SuppressWarnings("unchecked")
+    private void nameStreamTwins(OperationsMap objs) {
+        final Map<String, Object> operations = (Map<String, Object>) objs.get("operations");
+        if (operations == null || operations.get("operation") == null) {
+            return;
+        }
+        for (final CodegenOperation op : (List<CodegenOperation>) operations.get("operation")) {
+            final CodegenOperation plain = streamTwinPlains.get(op);
+            if (plain != null) {
+                op.nickname = plain.nickname;
+            }
         }
     }
 
@@ -8848,14 +8895,19 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return copy;
     }
 
-    /** One method variant of an operation with several request media types (D261). */
+    /**
+     * One further method of an operation: a variant for another request media type (D261), or the stream method of
+     * an operation whose success response is also declared as a stream (D120).
+     */
     private static final class MediaVariant {
         final Operation operation;
         final CodegenOperation codegen;
+        final boolean streamTwin;
 
-        MediaVariant(Operation operation, CodegenOperation codegen) {
+        MediaVariant(Operation operation, CodegenOperation codegen, boolean streamTwin) {
             this.operation = operation;
             this.codegen = codegen;
+            this.streamTwin = streamTwin;
         }
     }
 

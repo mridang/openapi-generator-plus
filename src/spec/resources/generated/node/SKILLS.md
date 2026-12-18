@@ -413,9 +413,9 @@ import { Client } from "petstore-client";
 
 async function readEvents(
   client: Client,
-  ...args: Parameters<Client["store"]["watchNoticesStream"]>
+  ...args: Parameters<Client["store"]["followOrdersStream"]>
 ): Promise<void> {
-  const feed = await client.store.watchNoticesStream(...args);
+  const feed = await client.store.followOrdersStream(...args);
   try {
     for await (const event of feed) {
       console.log(event.data);

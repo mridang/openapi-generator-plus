@@ -1124,10 +1124,16 @@ public abstract class BaseApi {
          *     %2A and '~' is '~' (see formEncode). */
         StringJoiner joiner = new StringJoiner("&");
         for (Map.Entry<?, ?> entry : formParams.entrySet()) {
-          /* A multipart part encoding has no effect on a form-urlencoded field. */
           Object value = ObjectSerializer.withoutPartEncoding(entry.getValue());
           if (value == null) {
             continue;
+          }
+          /* A field whose Encoding Object declares a JSON contentType is one JSON text;
+           * the rest of a part encoding has no effect on a form-urlencoded field. */
+          if (entry.getValue() instanceof ObjectSerializer.EncodedPart part
+              && part.contentType() != null
+              && part.contentType().toLowerCase(java.util.Locale.ROOT).contains("json")) {
+            value = objectSerializer.serialize(value);
           }
           /* An Encoding Object with allowReserved: true keeps the RFC 3986
            * reserved characters of the value literal, like a query value. */
@@ -1136,23 +1142,16 @@ public abstract class BaseApi {
             value = reserved.value();
             allowReserved = true;
           }
-          String name = String.valueOf(entry.getKey());
-          String key = formEncode(name);
+          String key = formEncode(String.valueOf(entry.getKey()));
           if (value instanceof Iterable<?> values) {
             for (Object element : values) {
               if (element == null) {
                 continue;
               }
-              requireFormScalar(name, element);
-              joiner.add(
-                  key
-                      + "="
-                      + formEncodeValue(ObjectSerializer.toFormValue(element), allowReserved));
+              joiner.add(key + "=" + formEncodeValue(formText(element), allowReserved));
             }
           } else {
-            requireFormScalar(name, value);
-            joiner.add(
-                key + "=" + formEncodeValue(ObjectSerializer.toFormValue(value), allowReserved));
+            joiner.add(key + "=" + formEncodeValue(formText(value), allowReserved));
           }
         }
         requestBody = joiner.toString();
@@ -1873,17 +1872,15 @@ public abstract class BaseApi {
   }
 
   /**
-   * Reject a form-urlencoded field value that has no defined encoding.
+   * The text of one form-urlencoded field value: a scalar (string, number, boolean, enum, temporal
+   * value, UUID, URI or byte array) in its canonical form, and a model, map or nested array as
+   * compact JSON, the default contentType of the specification for such a value.
    *
-   * <p>Only scalars (strings, numbers, booleans, enums, temporal values, UUIDs, URIs and byte
-   * arrays) and arrays of scalars are encoded. A model, map or nested array would otherwise reach
-   * the wire as its {@code toString()} text, so it is refused instead.
-   *
-   * @param name the form field name
    * @param value the non-null field value
-   * @throws SerializationException if the value is not a scalar
+   * @return the text, before it is percent-encoded
+   * @throws SerializationException if the value cannot be serialized
    */
-  static void requireFormScalar(String name, Object value) {
+  String formText(Object value) {
     if (value instanceof CharSequence
         || value instanceof Number
         || value instanceof Boolean
@@ -1895,9 +1892,8 @@ public abstract class BaseApi {
         || value instanceof java.util.UUID
         || value instanceof java.net.URI
         || value instanceof byte[]) {
-      return;
+      return ObjectSerializer.toFormValue(value);
     }
-    throw new SerializationException(
-        "form-urlencoded field " + name + " must be a scalar or array of scalars");
+    return objectSerializer.serialize(value);
   }
 }

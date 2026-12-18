@@ -245,6 +245,7 @@ PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.
 PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.ApiResult<PetstoreClient.Models.Memo>> GetMemoWithHttpInfoAsync(string memoId, PetstoreClient.Api.GetMemoServer? server = null, PetstoreClient.Api.Options.GetMemoOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.ApiResult<PetstoreClient.Models.Memo>> PatchMemoWithHttpInfoAsync(string memoId, PetstoreClient.Models.Memo memo, PetstoreClient.Api.Options.PatchMemoOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.ApiResult<PetstoreClient.Models.NativeValues>> GetNativeValuesWithHttpInfoAsync(PetstoreClient.Api.Options.GetNativeValuesOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
+PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.ApiResult<PetstoreClient.Models.Order>> FollowOrdersWithHttpInfoAsync(PetstoreClient.Api.Options.FollowOrdersOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.ApiResult<PetstoreClient.Models.Order>> GetOrderByIdWithHttpInfoAsync(long orderId, PetstoreClient.Api.Options.GetOrderByIdOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.ApiResult<PetstoreClient.Models.Order>> GetOrderByTrackingIdWithHttpInfoAsync(System.Guid trackingId, PetstoreClient.Api.Options.GetOrderByTrackingIdOptions options, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.ApiResult<PetstoreClient.Models.Order>> PlaceOrderWithHttpInfoAsync(PetstoreClient.Models.Order? order = null, PetstoreClient.Api.Options.PlaceOrderOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
@@ -284,6 +285,7 @@ PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.
 PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.Models.Memo> GetMemoAsync(string memoId, PetstoreClient.Api.GetMemoServer? server = null, PetstoreClient.Api.Options.GetMemoOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.Models.Memo> PatchMemoAsync(string memoId, PetstoreClient.Models.Memo memo, PetstoreClient.Api.Options.PatchMemoOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.Models.NativeValues> GetNativeValuesAsync(PetstoreClient.Api.Options.GetNativeValuesOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
+PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.Models.Order> FollowOrdersAsync(PetstoreClient.Api.Options.FollowOrdersOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.Models.Order> GetOrderByIdAsync(long orderId, PetstoreClient.Api.Options.GetOrderByIdOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.Models.Order> GetOrderByTrackingIdAsync(System.Guid trackingId, PetstoreClient.Api.Options.GetOrderByTrackingIdOptions options, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.Models.Order> PlaceOrderAsync(PetstoreClient.Models.Order? order = null, PetstoreClient.Api.Options.PlaceOrderOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
@@ -294,6 +296,7 @@ PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.
 PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.Models.TicketSettings> TicketsSettingsAsync(string ticketCode, PetstoreClient.Api.Options.TicketsSettingsOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.Models.TreeNode> GetTreeAsync(PetstoreClient.Api.Options.GetTreeOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.Models.Workspace> GetWorkspaceAsync(string quote, PetstoreClient.Api.Options.GetWorkspaceOptions options, System.Threading.CancellationToken cancellationToken = default)
+PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.SseStream<PetstoreClient.Models.Order>> FollowOrdersStreamAsync(PetstoreClient.Api.Options.FollowOrdersOptions? options = null, PetstoreClient.StreamOptions? streamOptions = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.SseStream<PetstoreClient.Models.Order>> WatchOrderEnvelopesStreamAsync(PetstoreClient.Api.Options.WatchOrderEnvelopesOptions? options = null, PetstoreClient.StreamOptions? streamOptions = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.SseStream<PetstoreClient.Models.Order>> WatchOrdersStreamAsync(PetstoreClient.Api.Options.WatchOrdersOptions? options = null, PetstoreClient.StreamOptions? streamOptions = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.SseStream<string>> WatchNoticesStreamAsync(PetstoreClient.Api.Options.WatchNoticesOptions? options = null, PetstoreClient.StreamOptions? streamOptions = null, System.Threading.CancellationToken cancellationToken = default)
@@ -438,6 +441,11 @@ PetstoreClient.Api.Options.FindPetsByStatusOptions: public int? N2ndPage { get; 
 PetstoreClient.Api.Options.FindPetsByStatusOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.FindPetsByStatusOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.FindPetsByStatusOptions: public string? Status { get; init; }
+PetstoreClient.Api.Options.FollowOrdersOptions: public .ctor()
+PetstoreClient.Api.Options.FollowOrdersOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.FollowOrdersOptions: public int? MaxRetries { get; init; }
+PetstoreClient.Api.Options.FollowOrdersOptions: public int? Timeout { get; init; }
+PetstoreClient.Api.Options.FollowOrdersOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetAdoptionOptions: public .ctor()
 PetstoreClient.Api.Options.GetAdoptionOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.GetAdoptionOptions: public decimal? MaxFee { get; init; }
@@ -863,8 +871,10 @@ PetstoreClient.Api.Options.SetPetAvatarThumbnailOptions: public int? MaxRetries 
 PetstoreClient.Api.Options.SetPetAvatarThumbnailOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.SetPetAvatarThumbnailOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.SetPetPreferencesOptions: public .ctor()
+PetstoreClient.Api.Options.SetPetPreferencesOptions: public System.Collections.Generic.Dictionary<string, int>? Limits { get; init; }
 PetstoreClient.Api.Options.SetPetPreferencesOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.SetPetPreferencesOptions: public System.Collections.Generic.List<string>? Aliases { get; init; }
+PetstoreClient.Api.Options.SetPetPreferencesOptions: public System.Collections.Generic.List<string>? Labels { get; init; }
 PetstoreClient.Api.Options.SetPetPreferencesOptions: public System.Collections.Generic.List<string>? Tags { get; init; }
 PetstoreClient.Api.Options.SetPetPreferencesOptions: public System.DateOnly? RenewalDate { get; init; }
 PetstoreClient.Api.Options.SetPetPreferencesOptions: public System.DateTimeOffset? Reminder { get; init; }
@@ -1113,6 +1123,7 @@ PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.A
 PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.ApiResult<PetstoreClient.Models.Memo>> GetMemoWithHttpInfoAsync(string memoId, PetstoreClient.Api.GetMemoServer? server = null, PetstoreClient.Api.Options.GetMemoOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.ApiResult<PetstoreClient.Models.Memo>> PatchMemoWithHttpInfoAsync(string memoId, PetstoreClient.Models.Memo memo, PetstoreClient.Api.Options.PatchMemoOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.ApiResult<PetstoreClient.Models.NativeValues>> GetNativeValuesWithHttpInfoAsync(PetstoreClient.Api.Options.GetNativeValuesOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
+PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.ApiResult<PetstoreClient.Models.Order>> FollowOrdersWithHttpInfoAsync(PetstoreClient.Api.Options.FollowOrdersOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.ApiResult<PetstoreClient.Models.Order>> GetOrderByIdWithHttpInfoAsync(long orderId, PetstoreClient.Api.Options.GetOrderByIdOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.ApiResult<PetstoreClient.Models.Order>> GetOrderByTrackingIdWithHttpInfoAsync(System.Guid trackingId, PetstoreClient.Api.Options.GetOrderByTrackingIdOptions options, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.ApiResult<PetstoreClient.Models.Order>> PlaceOrderWithHttpInfoAsync(PetstoreClient.Models.Order? order = null, PetstoreClient.Api.Options.PlaceOrderOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
@@ -1152,6 +1163,7 @@ PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.M
 PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.Models.Memo> GetMemoAsync(string memoId, PetstoreClient.Api.GetMemoServer? server = null, PetstoreClient.Api.Options.GetMemoOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.Models.Memo> PatchMemoAsync(string memoId, PetstoreClient.Models.Memo memo, PetstoreClient.Api.Options.PatchMemoOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.Models.NativeValues> GetNativeValuesAsync(PetstoreClient.Api.Options.GetNativeValuesOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
+PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.Models.Order> FollowOrdersAsync(PetstoreClient.Api.Options.FollowOrdersOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.Models.Order> GetOrderByIdAsync(long orderId, PetstoreClient.Api.Options.GetOrderByIdOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.Models.Order> GetOrderByTrackingIdAsync(System.Guid trackingId, PetstoreClient.Api.Options.GetOrderByTrackingIdOptions options, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.Models.Order> PlaceOrderAsync(PetstoreClient.Models.Order? order = null, PetstoreClient.Api.Options.PlaceOrderOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
@@ -1162,6 +1174,7 @@ PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.M
 PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.Models.TicketSettings> TicketsSettingsAsync(string ticketCode, PetstoreClient.Api.Options.TicketsSettingsOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.Models.TreeNode> GetTreeAsync(PetstoreClient.Api.Options.GetTreeOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.Models.Workspace> GetWorkspaceAsync(string quote, PetstoreClient.Api.Options.GetWorkspaceOptions options, System.Threading.CancellationToken cancellationToken = default)
+PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.SseStream<PetstoreClient.Models.Order>> FollowOrdersStreamAsync(PetstoreClient.Api.Options.FollowOrdersOptions? options = null, PetstoreClient.StreamOptions? streamOptions = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.SseStream<PetstoreClient.Models.Order>> WatchOrderEnvelopesStreamAsync(PetstoreClient.Api.Options.WatchOrderEnvelopesOptions? options = null, PetstoreClient.StreamOptions? streamOptions = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.SseStream<PetstoreClient.Models.Order>> WatchOrdersStreamAsync(PetstoreClient.Api.Options.WatchOrdersOptions? options = null, PetstoreClient.StreamOptions? streamOptions = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.SseStream<string>> WatchNoticesStreamAsync(PetstoreClient.Api.Options.WatchNoticesOptions? options = null, PetstoreClient.StreamOptions? streamOptions = null, System.Threading.CancellationToken cancellationToken = default)
@@ -3513,7 +3526,9 @@ PetstoreClient.Models.SetPetPreferencesRequest: protected virtual System.Type Eq
 PetstoreClient.Models.SetPetPreferencesRequest: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
 PetstoreClient.Models.SetPetPreferencesRequest: public .ctor()
 PetstoreClient.Models.SetPetPreferencesRequest: public .ctor(string nickname)
+PetstoreClient.Models.SetPetPreferencesRequest: public System.Collections.Generic.Dictionary<string, int>? Limits { get; init; }
 PetstoreClient.Models.SetPetPreferencesRequest: public System.Collections.Generic.List<string>? Aliases { get; init; }
+PetstoreClient.Models.SetPetPreferencesRequest: public System.Collections.Generic.List<string>? Labels { get; init; }
 PetstoreClient.Models.SetPetPreferencesRequest: public System.Collections.Generic.List<string>? Tags { get; init; }
 PetstoreClient.Models.SetPetPreferencesRequest: public System.DateOnly? RenewalDate { get; init; }
 PetstoreClient.Models.SetPetPreferencesRequest: public System.DateTimeOffset? Reminder { get; init; }
@@ -4669,6 +4684,7 @@ public sealed class PetstoreClient.Api.Options.ExportOrdersOptions
 public sealed class PetstoreClient.Api.Options.ExportOrdersSequenceOptions
 public sealed class PetstoreClient.Api.Options.FindPetsBornOnOptions
 public sealed class PetstoreClient.Api.Options.FindPetsByStatusOptions
+public sealed class PetstoreClient.Api.Options.FollowOrdersOptions
 public sealed class PetstoreClient.Api.Options.GetAdoptionOptions
 public sealed class PetstoreClient.Api.Options.GetAuditTrailOptions
 public sealed class PetstoreClient.Api.Options.GetBySwatchOptions

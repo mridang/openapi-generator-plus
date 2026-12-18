@@ -1,6 +1,7 @@
 package io.github.mridang.codegen.generators.operation;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import io.github.mridang.codegen.generators.MediaTypeVariants;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.headers.Header;
 import io.swagger.v3.oas.models.media.Encoding;
@@ -32,8 +33,8 @@ public final class FormFieldEncoding {
      * <p>A field of an {@code application/x-www-form-urlencoded} body whose Encoding Object declares
      * {@code allowReserved: true} keeps its reserved characters literal (D164); the specification gives
      * {@code allowReserved} no effect in a multipart body. A declared {@code style} or {@code explode} writes the
-     * field with the query rules (D165). A part of a multipart body carries its declared Content-Type and fixed
-     * part headers (D166).
+     * field with the query rules (D165), and a declared JSON {@code contentType} writes it as one JSON text (D39).
+     * A part of a multipart body carries its declared Content-Type and fixed part headers (D166).
      *
      * @param openAPI the document, which references of the body and of part headers resolve against
      * @param requestBody the request body as declared, possibly a reference
@@ -75,6 +76,9 @@ public final class FormFieldEncoding {
         }
         boolean styled = encoding.getExplode() != null
                 || (encoding.getStyle() != null && encoding.getStyle() != Encoding.StyleEnum.FORM);
+        if (!styled && !alsoMultipart && !Boolean.TRUE.equals(encoding.getAllowReserved())) {
+            decideJsonField(field, encoding);
+        }
         if (!styled || alsoMultipart) {
             return;
         }
@@ -83,6 +87,22 @@ public final class FormFieldEncoding {
             field.style = style;
             field.isExplode = encoding.getExplode() != null ? encoding.getExplode() : "form".equals(style);
             field.vendorExtensions.put("formStyled", true);
+        }
+    }
+
+    /**
+     * A single JSON {@code contentType} makes the whole value of a form-urlencoded field one JSON text. The field
+     * travels in the same wrapper as an encoded part, which the form encoder of every SDK reads for the type. The
+     * specification gives {@code contentType} no effect beside {@code style}, {@code explode} or
+     * {@code allowReserved}, and any other type leaves the default encoding.
+     */
+    private static void decideJsonField(CodegenParameter field, Encoding encoding) {
+        String declared = encoding.getContentType() == null ? "" : encoding.getContentType().trim();
+        if (!declared.contains(",") && !declared.contains("*") && isHeaderValue(declared)
+                && MediaTypeVariants.isJson(declared)) {
+            field.vendorExtensions.put("partEncoded", true);
+            field.vendorExtensions.put("partContentType", declared);
+            field.vendorExtensions.put("partHeaders", new ArrayList<Map<String, Object>>());
         }
     }
 

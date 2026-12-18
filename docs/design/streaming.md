@@ -116,6 +116,7 @@ Decisions of the first proposal kept: additive second method (`<operation>Stream
 | --- | --- | --- |
 | 2xx response media type | `text/event-stream` | `<op>Stream` returning `SseStream<T>`, an iterator of `ServerSentEvent<T>`; there is no buffered method (a buffered SSE call never ends) |
 | 2xx response media type | `application/x-ndjson`, `application/jsonl`, `application/jsonlines` (one kind), `application/json-seq` and `+json-seq` types (the same kind, read as records) | `<op>Stream` returning `JsonLinesStream<T>`, `T` the schema of the media type; no buffered method |
+| 2xx response media type | a streaming type beside a JSON or binary one | both methods: the buffered one built without the streaming types, and `<op>Stream` built from the streaming types alone (#269) |
 | 2xx response media type | `application/octet-stream`, a schema `type: string, format: binary`, or any other binary media type | the operation itself returns `ByteStream` (0.2); no buffered method and no `Stream` twin |
 | request body | a raw binary body (`requestBodyKind == "binary"`) | the operation itself takes the body as a `BodySource` (0.4 item 6), sent without buffering |
 

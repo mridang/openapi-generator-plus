@@ -3574,6 +3574,34 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func followOrders(options: FollowOrdersOptions?) async throws -> Order {
+    let parts: [String] = []
+    var call = "followOrders(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func followOrdersWithHTTPInfo(options: FollowOrdersOptions?) async throws -> ApiResult<
+    Order
+  > {
+    let parts: [String] = []
+    var call = "followOrdersWithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func followOrdersStream(options: FollowOrdersOptions?, streamOptions: StreamOptions?)
+    async throws -> SseStream<Order>
+  {
+    let parts: [String] = []
+    var call = "followOrdersStream(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundException(message: "missing")
+  }
+
   public func getAuditTrail(options: GetAuditTrailOptions?) async throws -> ApiResponse {
     let parts: [String] = []
     var call = "getAuditTrail(" + parts.joined(separator: ",") + ")"
@@ -4520,6 +4548,9 @@ private func environmentClient(
     #expect(storeListed.contains("exportOrderLinesStream"))
     #expect(storeListed.contains("exportOrdersStream"))
     #expect(storeListed.contains("exportOrdersSequenceStream"))
+    #expect(storeListed.contains("followOrders"))
+    #expect(storeListed.contains("followOrdersWithHTTPInfo"))
+    #expect(storeListed.contains("followOrdersStream"))
     #expect(storeListed.contains("getAuditTrail"))
     #expect(storeListed.contains("getAuditTrailWithHTTPInfo"))
     #expect(storeListed.contains("getBySwatch"))

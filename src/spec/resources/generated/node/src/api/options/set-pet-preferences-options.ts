@@ -15,4 +15,6 @@ export interface SetPetPreferencesOptions {
   readonly snooze?: Temporal.Duration;
   readonly route?: string;
   readonly aliases?: Array<string>;
+  readonly limits?: { [key: string]: number };
+  readonly labels?: Array<string>;
 }
