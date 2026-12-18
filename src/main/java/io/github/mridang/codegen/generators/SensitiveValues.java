@@ -1,0 +1,83 @@
+package io.github.mridang.codegen.generators;
+
+import java.util.Collection;
+import java.util.Locale;
+import java.util.Set;
+
+/**
+ * The one decision of what is sensitive in the twelve SDKs (D287).
+ *
+ * <p>Every language's {@code SecretString} is generated with the same name, the same accessor and
+ * the same placeholder, so this class holds those values once. A header is sensitive when its
+ * name is in {@link #ALWAYS_SENSITIVE_HEADERS}, contains one of {@link #SENSITIVE_HEADER_WORDS}, or
+ * is one of the names the caller or the spec adds. A schema property or parameter holds a secret
+ * when its format is {@code password}.
+ */
+public final class SensitiveValues {
+
+    /** The class name of the secret type in every SDK. */
+    public static final String TYPE_NAME = "SecretString";
+
+    /** The accessor that returns the raw value; the idiomatic casing is each language's own. */
+    public static final String ACCESSOR = "expose";
+
+    /** The text every default string, structure or JSON form of a secret prints. */
+    public static final String PLACEHOLDER = "***";
+
+    /** Header names that are always sensitive, compared case-insensitively. */
+    public static final Set<String> ALWAYS_SENSITIVE_HEADERS = Set.of(
+            "authorization",
+            "proxy-authorization",
+            "cookie",
+            "set-cookie",
+            "www-authenticate",
+            "proxy-authenticate");
+
+    /** A header whose name contains one of these words is sensitive, compared case-insensitively. */
+    public static final Set<String> SENSITIVE_HEADER_WORDS = Set.of("key", "token", "secret");
+
+    /** The format a schema property or parameter carries when it holds a secret. */
+    public static final String PASSWORD_FORMAT = "password";
+
+    private SensitiveValues() {}
+
+    /**
+     * Whether a header is sensitive under the one rule.
+     *
+     * @param name the header name, in any letter case; {@code null} is not sensitive
+     * @param extraNames names the spec or the caller adds, compared case-insensitively; may be empty
+     * @return {@code true} when the header must never be printed, logged or sent across origins
+     */
+    public static boolean isSensitiveHeader(final String name, final Collection<String> extraNames) {
+        if (name == null) {
+            return false;
+        }
+        final String lower = name.toLowerCase(Locale.ROOT);
+        if (ALWAYS_SENSITIVE_HEADERS.contains(lower)) {
+            return true;
+        }
+        for (final String word : SENSITIVE_HEADER_WORDS) {
+            if (lower.contains(word)) {
+                return true;
+            }
+        }
+        if (extraNames != null) {
+            for (final String extra : extraNames) {
+                if (extra != null && extra.toLowerCase(Locale.ROOT).equals(lower)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Whether a schema property or parameter with this format holds a secret.
+     *
+     * @param format the OpenAPI format, possibly {@code null}
+     * @return {@code true} for {@code format: password}; {@code writeOnly} alone is not a secret
+     */
+    public static boolean isSecretFormat(final String format) {
+        return PASSWORD_FORMAT.equals(format);
+    }
+}
