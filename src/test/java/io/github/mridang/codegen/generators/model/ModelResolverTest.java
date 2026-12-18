@@ -553,6 +553,24 @@ class ModelResolverTest {
         assertFalse(g.models().containsKey(ModelId.of("Dossier#kind")));
     }
 
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    @Test
+    void aReferenceExcludedFromSomeValuesOrRestatedAsAListResolvesToTheReference() {
+        Schema<Object> excluding = new Schema<>();
+        excluding.setNot(enumOf("end_user"));
+        Schema<Object> restated = new Schema<>();
+        restated.setType("array");
+        restated.setItems(string(null));
+        Map<String, Schema<?>> c = components();
+        c.put("Kind", enumOf("self_hosted", "end_user"));
+        c.put("Names", array(string(null)));
+        c.put("Holder", object(props("kind", ModelFixtures.allOf(ref("Kind"), excluding),
+                "names", ModelFixtures.allOf(ref("Names"), restated))));
+        ObjectModel holder = objectAt(ModelResolver.resolve(c), "Holder");
+        assertEquals(new TypeNode.Ref(ModelId.of("Kind")), field(holder, "kind").type());
+        assertInstanceOf(TypeNode.ListOf.class, field(holder, "names").type());
+    }
+
     @Test
     void aNumberWithNoFormatRecordsThatItHadNone() {
         assertEquals(TypeNode.Origin.UNFORMATTED_NUMBER, ModelResolver.scalarOf(primitive("number", null)).origin());

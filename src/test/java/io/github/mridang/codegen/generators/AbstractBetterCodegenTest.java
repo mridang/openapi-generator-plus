@@ -421,6 +421,23 @@ class AbstractBetterCodegenTest {
     }
 
     @Test
+    @DisplayName("a string schema declares no class, so a model named like it keeps the plain class name")
+    void aSchemaThatDeclaresNoModelDoesNotNumberAModelNamedLikeIt() {
+        final io.swagger.v3.oas.models.media.ObjectSchema model =
+                new io.swagger.v3.oas.models.media.ObjectSchema();
+        model.addProperty("text", new io.swagger.v3.oas.models.media.StringSchema());
+        final AbstractBetterCodegen codegen = codegen("java");
+        codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI().components(
+                new io.swagger.v3.oas.models.Components()
+                        .addSchemas("Tag", new io.swagger.v3.oas.models.media.StringSchema())
+                        .addSchemas("tag", model)));
+
+        codegen.assignUniqueModelNames(List.of("Tag", "tag"));
+
+        assertEquals("Tag", codegen.toModelName("tag"));
+    }
+
+    @Test
     @DisplayName("a model import names the file of its own class when a schema key with the same name holds another class")
     void modelImportNamesTheFileOfItsClassWhenAKeyCollides() {
         final AbstractBetterCodegen codegen = codegen("python");
@@ -1774,6 +1791,22 @@ class AbstractBetterCodegenTest {
     assertEquals("on-hold", property.vendorExtensions.get("siblingDefault"));
     assertEquals(true, property.vendorExtensions.get("siblingDefaultIsEnum"));
     assertEquals("Availability", property.vendorExtensions.get("siblingDefaultEnumType"));
+  }
+
+  @Test
+  @DisplayName("a default that names a member which is a reserved word is the member the enum declares")
+  void aDefaultNamingAReservedWordMemberIsTheDeclaredMember() {
+    final StringSchema mode = new StringSchema();
+    mode.setEnum(List.of("default", "strict"));
+    mode.setDefault("default");
+    final AbstractBetterCodegen codegen = codegen("go");
+    codegen.setOpenAPI(new OpenAPI().components(new Components().addSchemas("Mode", mode)));
+    final Schema<?> reference = new Schema<>();
+    reference.set$ref("#/components/schemas/Mode");
+
+    final CodegenProperty property = codegen.fromProperty("mode", reference, false, false);
+
+    assertEquals("Default", property.vendorExtensions.get("siblingDefaultEnumVar"));
   }
 
   @Test
