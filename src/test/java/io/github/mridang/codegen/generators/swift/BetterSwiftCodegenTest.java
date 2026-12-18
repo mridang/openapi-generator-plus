@@ -246,6 +246,8 @@ class BetterSwiftCodegenTest {
   void aModelNamedDurationTakesTheSuffix() {
     final BetterSwiftCodegen codegen = new BetterSwiftCodegen();
     assertEquals("DurationModel", codegen.toModelName("Duration"));
+    assertEquals("Int32Model", codegen.toModelName("Int32"));
+    assertEquals("Int64Model", codegen.toModelName("Int64"));
     assertEquals("Widget", codegen.toModelName("Widget"));
   }
 

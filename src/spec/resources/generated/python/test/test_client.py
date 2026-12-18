@@ -1091,6 +1091,8 @@ class TestMocking:
         assert "get_grouped_categories_with_http_info" in store_listed
         assert "get_inventory" in store_listed
         assert "get_inventory_with_http_info" in store_listed
+        assert "get_ledger_entry" in store_listed
+        assert "get_ledger_entry_with_http_info" in store_listed
         assert "get_matrix" in store_listed
         assert "get_matrix_with_http_info" in store_listed
         assert "get_memo" in store_listed

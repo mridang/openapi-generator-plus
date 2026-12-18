@@ -172,7 +172,7 @@ class JournalEntry(
                         element =
                             com.example.petstore.ObjectSerializer.encodeVariant(
                                 typedJson,
-                                kotlinx.serialization.serializer<TextEntry>(),
+                                typedJson.serializersModule.serializer<TextEntry>(),
                                 instance as TextEntry,
                             )
                     } catch (_: Exception) {
@@ -184,7 +184,7 @@ class JournalEntry(
                         element =
                             com.example.petstore.ObjectSerializer.encodeVariant(
                                 typedJson,
-                                kotlinx.serialization.serializer<LinesEntry>(),
+                                typedJson.serializersModule.serializer<LinesEntry>(),
                                 instance as LinesEntry,
                             )
                     } catch (_: Exception) {
@@ -238,7 +238,7 @@ class JournalEntry(
             try {
                 retained.add(
                     lenientJson.decodeFromJsonElement(
-                        kotlinx.serialization.serializer<TextEntry>(),
+                        lenientJson.serializersModule.serializer<TextEntry>(),
                         element,
                     ),
                 )
@@ -248,7 +248,7 @@ class JournalEntry(
             try {
                 retained.add(
                     lenientJson.decodeFromJsonElement(
-                        kotlinx.serialization.serializer<LinesEntry>(),
+                        lenientJson.serializersModule.serializer<LinesEntry>(),
                         element,
                     ),
                 )

@@ -15,9 +15,9 @@ public final class SubmitTicketOptions {
   public SubmitTicketOptions() {}
 
   /**
-   * Sets the {@code X-Ticket-Channel} parameter.
+   * Sets the {@code xTicketChannel} parameter.
    *
-   * @param xTicketChannel the {@code X-Ticket-Channel} parameter
+   * @param xTicketChannel the {@code xTicketChannel} parameter
    * @return this options instance for chaining
    */
   public SubmitTicketOptions xTicketChannel(String xTicketChannel) {
@@ -26,9 +26,9 @@ public final class SubmitTicketOptions {
   }
 
   /**
-   * Returns the {@code X-Ticket-Channel} parameter.
+   * Returns the {@code xTicketChannel} parameter.
    *
-   * @return the {@code X-Ticket-Channel} parameter, or {@code null} if unset
+   * @return the {@code xTicketChannel} parameter, or {@code null} if unset
    */
   @Nullable
   public String xTicketChannel() {

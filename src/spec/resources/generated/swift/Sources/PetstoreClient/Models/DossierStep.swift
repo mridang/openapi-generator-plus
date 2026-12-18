@@ -29,20 +29,40 @@ public struct DossierStep: Codable, Sendable, Equatable, Hashable {
   public let gate: DossierStepGate?
   /// What the step does
   public let effect: DossierStepEffectEnum?
+  public let kind: DossierStepKind?
+  public let verdict: DossierVerdict?
+  public let phase: DossierStepKind?
+  public let labels: [String]?
+  public let mode: DossierMode?
+  public let tag: DossierTag?
 
   enum CodingKeys: String, CodingKey, CaseIterable {
     case outputs = "outputs"
     case gate = "gate"
     case effect = "effect"
+    case kind = "kind"
+    case verdict = "verdict"
+    case phase = "phase"
+    case labels = "labels"
+    case mode = "mode"
+    case tag = "tag"
   }
 
   /// Creates a new DossierStep instance.
   public init(
-    outputs: [String]? = nil, gate: DossierStepGate? = nil, effect: DossierStepEffectEnum? = nil
+    outputs: [String]? = nil, gate: DossierStepGate? = nil, effect: DossierStepEffectEnum? = nil,
+    kind: DossierStepKind? = nil, verdict: DossierVerdict? = nil, phase: DossierStepKind? = nil,
+    labels: [String]? = nil, mode: DossierMode? = DossierMode._default, tag: DossierTag? = nil
   ) {
     self.outputs = outputs
     self.gate = gate
     self.effect = effect
+    self.kind = kind
+    self.verdict = verdict
+    self.phase = phase
+    self.labels = labels
+    self.mode = mode
+    self.tag = tag
   }
 
   /// Returns a copy of this instance with the given properties replaced. A
@@ -50,10 +70,14 @@ public struct DossierStep: Codable, Sendable, Equatable, Hashable {
   /// `.some(nil)`, since a bare `nil` also means "keep".
   public func copy(
     outputs: [String]?? = .none, gate: DossierStepGate?? = .none,
-    effect: DossierStepEffectEnum?? = .none
+    effect: DossierStepEffectEnum?? = .none, kind: DossierStepKind?? = .none,
+    verdict: DossierVerdict?? = .none, phase: DossierStepKind?? = .none, labels: [String]?? = .none,
+    mode: DossierMode?? = .none, tag: DossierTag?? = .none
   ) -> DossierStep {
     return DossierStep(
-      outputs: outputs ?? self.outputs, gate: gate ?? self.gate, effect: effect ?? self.effect)
+      outputs: outputs ?? self.outputs, gate: gate ?? self.gate, effect: effect ?? self.effect,
+      kind: kind ?? self.kind, verdict: verdict ?? self.verdict, phase: phase ?? self.phase,
+      labels: labels ?? self.labels, mode: mode ?? self.mode, tag: tag ?? self.tag)
   }
 
   /// Decodes this instance from the given decoder.
@@ -71,6 +95,16 @@ public struct DossierStep: Codable, Sendable, Equatable, Hashable {
     self.outputs = try container.decodeIfPresent([String].self, forKey: .outputs)
     self.gate = try container.decodeIfPresent(DossierStepGate.self, forKey: .gate)
     self.effect = try container.decodeIfPresent(DossierStepEffectEnum.self, forKey: .effect)
+    self.kind = try container.decodeIfPresent(DossierStepKind.self, forKey: .kind)
+    self.verdict = try container.decodeIfPresent(DossierVerdict.self, forKey: .verdict)
+    self.phase = try container.decodeIfPresent(DossierStepKind.self, forKey: .phase)
+    self.labels = try container.decodeIfPresent([String].self, forKey: .labels)
+    /* An absent key takes the schema default; an explicit null stays nil. */
+    self.mode =
+      container.contains(.mode)
+      ? try container.decodeIfPresent(DossierMode.self, forKey: .mode)
+      : DossierMode._default
+    self.tag = try container.decodeIfPresent(DossierTag.self, forKey: .tag)
   }
 
   /// Encodes this instance, omitting nil optional fields from the JSON output.
@@ -84,5 +118,11 @@ public struct DossierStep: Codable, Sendable, Equatable, Hashable {
     try container.encodeIfPresent(ObjectSerializer.ordered(self.outputs), forKey: .outputs)
     try container.encodeIfPresent(ObjectSerializer.ordered(self.gate), forKey: .gate)
     try container.encodeIfPresent(ObjectSerializer.ordered(self.effect), forKey: .effect)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.kind), forKey: .kind)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.verdict), forKey: .verdict)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.phase), forKey: .phase)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.labels), forKey: .labels)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.mode), forKey: .mode)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.tag), forKey: .tag)
   }
 }

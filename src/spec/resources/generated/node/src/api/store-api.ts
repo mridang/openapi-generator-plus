@@ -52,6 +52,7 @@ import {
   ResponseTooLargeModelException,
 } from "../errors/index.js";
 import type { GetBySwatchOptions } from "./options/get-by-swatch-options.js";
+import type { GetLedgerEntryOptions } from "./options/get-ledger-entry-options.js";
 import type { GetNativeValuesOptions } from "./options/get-native-values-options.js";
 import type { GetOrderByTrackingIdOptions } from "./options/get-order-by-tracking-id-options.js";
 import type { GetStockItemOptions } from "./options/get-stock-item-options.js";
@@ -157,6 +158,18 @@ export interface StoreApiInterface {
   getInventoryWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<{ [key: string]: number }>>;
+  getLedgerEntry(
+    accountId: string,
+    pathParam: string,
+    options?: GetLedgerEntryOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResponse>;
+  getLedgerEntryWithHttpInfo(
+    accountId: string,
+    pathParam: string,
+    options?: GetLedgerEntryOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<ApiResponse>>;
   getMatrix(requestOptions?: RequestOptions): Promise<Array<Array<number>>>;
   getMatrixWithHttpInfo(
     requestOptions?: RequestOptions,
@@ -1304,6 +1317,128 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       undefined,
       "getInventory",
       "/store/inventory",
+    );
+  }
+
+  /**
+   * Read a ledger entry, whose path parameter is named like a local of the generated method
+   * The query parameter has the wire name of a path parameter, and the path parameter is named path.
+   * @param accountId  (required)
+   * @param pathParam  (required)
+   * @param options options for query, header, form, and cookie parameters
+   * @param options.accountId2  (optional)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @return ApiResponse
+   * @throws {ApiException} if fails to make API call
+   */
+  async getLedgerEntry(
+    accountId: string,
+    pathParam: string,
+    options?: GetLedgerEntryOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResponse> {
+    const getLedgerEntryResult = await this.getLedgerEntryWithHttpInfo(
+      accountId,
+      pathParam,
+      options,
+      requestOptions,
+    );
+    /* convenience-empty-body-handling: a body-returning operation that
+     * receives no decodable body (204 / empty / null) must surface a
+     * typed ApiException, never a silently-cast `undefined`. */
+    if (getLedgerEntryResult.data == null) {
+      throw new ApiException(
+        getLedgerEntryResult.statusCode,
+        "Expected a response body for getLedgerEntry but received none",
+        getLedgerEntryResult.headers,
+        getLedgerEntryResult.rawBody,
+        null,
+      );
+    }
+    return getLedgerEntryResult.data as ApiResponse;
+  }
+
+  /**
+   * Read a ledger entry, whose path parameter is named like a local of the generated method (with HTTP info)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @throws {ApiException} if fails to make API call
+   */
+  async getLedgerEntryWithHttpInfo(
+    accountId: string,
+    pathParam: string,
+    options?: GetLedgerEntryOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<ApiResponse>> {
+    if (accountId == null || accountId === "") {
+      throw new TypeError(
+        "Missing the required parameter 'accountId' when calling StoreApi.getLedgerEntry",
+      );
+    }
+    if (pathParam == null || pathParam === "") {
+      throw new TypeError(
+        "Missing the required parameter 'pathParam' when calling StoreApi.getLedgerEntry",
+      );
+    }
+    let path = `/store/ledgers/{accountId}/{path}`;
+    path = path.replace(
+      `{${"accountId"}}`,
+      () =>
+        ValueSerializer.serializeStyled(
+          "accountId",
+          accountId,
+          "path",
+          "string",
+          null,
+          "simple",
+          false,
+        ) as string,
+    );
+    path = path.replace(
+      `{${"path"}}`,
+      () =>
+        ValueSerializer.serializeStyled(
+          "path",
+          pathParam,
+          "path",
+          "string",
+          null,
+          "simple",
+          false,
+        ) as string,
+    );
+    const queryParams: Record<string, unknown> = {};
+    if (options?.accountId2 != null) {
+      queryParams["accountId"] = ValueSerializer.maybeAllowReserved(
+        ValueSerializer.serializeStyled(
+          "accountId",
+          options.accountId2,
+          "query",
+          "string",
+          null,
+          "form",
+          true,
+        ),
+        false,
+      );
+    }
+    const headerParams: Record<string, string> = {};
+    return await this.invokeApiForResult(
+      "GET",
+      path,
+      queryParams,
+      headerParams,
+      null,
+      ["application/json"],
+      "application/json",
+      (json: unknown) => ObjectSerializer.deserialize(json, ApiResponse)!,
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      false,
+      "model",
+      "getLedgerEntry",
+      requestOptions,
+      undefined,
+      "getLedgerEntry",
+      "/store/ledgers/{accountId}/{path}",
     );
   }
 

@@ -111,6 +111,12 @@ module Petstore::Client
         path = "#{prefix}step"
         fail_at(path, 'must be a multiple of 5') unless multiple_of?(field, 5.0)
       end
+      field = value.fee
+      unless field.nil?
+        path = "#{prefix}fee"
+        fail_at(path, 'must be less than or equal to 100') if above?(field, 100)
+        fail_at(path, 'must be a multiple of 0.01') unless multiple_of?(field, 0.01)
+      end
       field = value.codes
       unless field.nil?
         path = "#{prefix}codes"

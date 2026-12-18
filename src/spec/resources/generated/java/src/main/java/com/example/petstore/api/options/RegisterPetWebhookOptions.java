@@ -18,7 +18,7 @@ public final class RegisterPetWebhookOptions {
    * Creates an options instance with the required parameters.
    *
    * @param callbackUri the {@code callbackUri} parameter
-   * @param url the {@code Url} parameter
+   * @param url the {@code url} parameter
    */
   public RegisterPetWebhookOptions(URI callbackUri, URI url) {
     this.callbackUri = callbackUri;
@@ -35,9 +35,9 @@ public final class RegisterPetWebhookOptions {
   }
 
   /**
-   * Returns the {@code Url} parameter.
+   * Returns the {@code url} parameter.
    *
-   * @return the {@code Url} parameter
+   * @return the {@code url} parameter
    */
   public URI url() {
     return url;

@@ -1184,6 +1184,8 @@ void main() {
         expect(storeInterface, contains(' getGroupedCategoriesWithHttpInfo('));
         expect(storeInterface, contains(' getInventory('));
         expect(storeInterface, contains(' getInventoryWithHttpInfo('));
+        expect(storeInterface, contains(' getLedgerEntry('));
+        expect(storeInterface, contains(' getLedgerEntryWithHttpInfo('));
         expect(storeInterface, contains(' getMatrix('));
         expect(storeInterface, contains(' getMatrixWithHttpInfo('));
         expect(storeInterface, contains(' getMemo('));

@@ -55,6 +55,9 @@ class Allowance implements \Ds\Hashable, \Stringable
     #[SerializedName('step')]
     public readonly ?int $step;
 
+    #[SerializedName('fee')]
+    public readonly ?float $fee;
+
     /** @var \Ds\Vector<string>|null */
     #[SerializedName('codes')]
     public readonly ?\Ds\Vector $codes;
@@ -107,6 +110,7 @@ class Allowance implements \Ds\Hashable, \Stringable
         AllowanceWeightEnum $weight = AllowanceWeightEnum::NUMBER_1_DOT_0,
         AllowanceConfirmedEnum $confirmed = AllowanceConfirmedEnum::TRUE_,
         ?int $step = null,
+        ?float $fee = null,
         ?\Ds\Vector $codes = null,
         ?\Ds\Map $limits = null,
         ?\PetstoreClient\Models\AllowanceTier $tier = null,
@@ -125,6 +129,7 @@ class Allowance implements \Ds\Hashable, \Stringable
         $this->weight = $weight;
         $this->confirmed = $confirmed;
         $this->step = $step;
+        $this->fee = $fee;
         $this->codes = $codes;
         $this->limits = $limits;
         $this->tier = $tier;
@@ -150,6 +155,7 @@ class Allowance implements \Ds\Hashable, \Stringable
             weight: $this->weight,
             confirmed: $this->confirmed,
             step: $this->step,
+            fee: $this->fee,
             codes: $this->codes,
             limits: $this->limits,
             tier: $this->tier,
@@ -176,6 +182,7 @@ class Allowance implements \Ds\Hashable, \Stringable
             weight: $this->weight,
             confirmed: $this->confirmed,
             step: $this->step,
+            fee: $this->fee,
             codes: $this->codes,
             limits: $this->limits,
             tier: $this->tier,
@@ -202,6 +209,7 @@ class Allowance implements \Ds\Hashable, \Stringable
             weight: $this->weight,
             confirmed: $this->confirmed,
             step: $this->step,
+            fee: $this->fee,
             codes: $this->codes,
             limits: $this->limits,
             tier: $this->tier,
@@ -228,6 +236,7 @@ class Allowance implements \Ds\Hashable, \Stringable
             weight: $this->weight,
             confirmed: $this->confirmed,
             step: $this->step,
+            fee: $this->fee,
             codes: $this->codes,
             limits: $this->limits,
             tier: $this->tier,
@@ -254,6 +263,7 @@ class Allowance implements \Ds\Hashable, \Stringable
             weight: $this->weight,
             confirmed: $this->confirmed,
             step: $this->step,
+            fee: $this->fee,
             codes: $this->codes,
             limits: $this->limits,
             tier: $this->tier,
@@ -280,6 +290,7 @@ class Allowance implements \Ds\Hashable, \Stringable
             weight: $weight,
             confirmed: $this->confirmed,
             step: $this->step,
+            fee: $this->fee,
             codes: $this->codes,
             limits: $this->limits,
             tier: $this->tier,
@@ -306,6 +317,7 @@ class Allowance implements \Ds\Hashable, \Stringable
             weight: $this->weight,
             confirmed: $confirmed,
             step: $this->step,
+            fee: $this->fee,
             codes: $this->codes,
             limits: $this->limits,
             tier: $this->tier,
@@ -332,6 +344,34 @@ class Allowance implements \Ds\Hashable, \Stringable
             weight: $this->weight,
             confirmed: $this->confirmed,
             step: $step,
+            fee: $this->fee,
+            codes: $this->codes,
+            limits: $this->limits,
+            tier: $this->tier,
+            parts: $this->parts,
+            rows: $this->rows,
+            byGroup: $this->byGroup,
+            reference: $this->reference,
+            referencesByName: $this->referencesByName,
+            badges: $this->badges,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with fee replaced. This model is not changed.
+     */
+    public function withFee(?float $fee): self
+    {
+        return new self(
+            label: $this->label,
+            count: $this->count,
+            ratio: $this->ratio,
+            grade: $this->grade,
+            offset: $this->offset,
+            weight: $this->weight,
+            confirmed: $this->confirmed,
+            step: $this->step,
+            fee: $fee,
             codes: $this->codes,
             limits: $this->limits,
             tier: $this->tier,
@@ -360,6 +400,7 @@ class Allowance implements \Ds\Hashable, \Stringable
             weight: $this->weight,
             confirmed: $this->confirmed,
             step: $this->step,
+            fee: $this->fee,
             codes: $codes,
             limits: $this->limits,
             tier: $this->tier,
@@ -388,6 +429,7 @@ class Allowance implements \Ds\Hashable, \Stringable
             weight: $this->weight,
             confirmed: $this->confirmed,
             step: $this->step,
+            fee: $this->fee,
             codes: $this->codes,
             limits: $limits,
             tier: $this->tier,
@@ -414,6 +456,7 @@ class Allowance implements \Ds\Hashable, \Stringable
             weight: $this->weight,
             confirmed: $this->confirmed,
             step: $this->step,
+            fee: $this->fee,
             codes: $this->codes,
             limits: $this->limits,
             tier: $tier,
@@ -442,6 +485,7 @@ class Allowance implements \Ds\Hashable, \Stringable
             weight: $this->weight,
             confirmed: $this->confirmed,
             step: $this->step,
+            fee: $this->fee,
             codes: $this->codes,
             limits: $this->limits,
             tier: $this->tier,
@@ -470,6 +514,7 @@ class Allowance implements \Ds\Hashable, \Stringable
             weight: $this->weight,
             confirmed: $this->confirmed,
             step: $this->step,
+            fee: $this->fee,
             codes: $this->codes,
             limits: $this->limits,
             tier: $this->tier,
@@ -498,6 +543,7 @@ class Allowance implements \Ds\Hashable, \Stringable
             weight: $this->weight,
             confirmed: $this->confirmed,
             step: $this->step,
+            fee: $this->fee,
             codes: $this->codes,
             limits: $this->limits,
             tier: $this->tier,
@@ -524,6 +570,7 @@ class Allowance implements \Ds\Hashable, \Stringable
             weight: $this->weight,
             confirmed: $this->confirmed,
             step: $this->step,
+            fee: $this->fee,
             codes: $this->codes,
             limits: $this->limits,
             tier: $this->tier,
@@ -552,6 +599,7 @@ class Allowance implements \Ds\Hashable, \Stringable
             weight: $this->weight,
             confirmed: $this->confirmed,
             step: $this->step,
+            fee: $this->fee,
             codes: $this->codes,
             limits: $this->limits,
             tier: $this->tier,
@@ -580,6 +628,7 @@ class Allowance implements \Ds\Hashable, \Stringable
             weight: $this->weight,
             confirmed: $this->confirmed,
             step: $this->step,
+            fee: $this->fee,
             codes: $this->codes,
             limits: $this->limits,
             tier: $this->tier,

@@ -128,6 +128,7 @@ from .get_grouped_categories_options import (
     GetGroupedCategoriesOptions as GetGroupedCategoriesOptions,
 )
 from .get_inventory_options import GetInventoryOptions as GetInventoryOptions
+from .get_ledger_entry_options import GetLedgerEntryOptions as GetLedgerEntryOptions
 from .get_matrix_options import GetMatrixOptions as GetMatrixOptions
 from .get_memo_options import GetMemoOptions as GetMemoOptions
 from .get_native_amount_options import GetNativeAmountOptions as GetNativeAmountOptions

@@ -85,6 +85,24 @@ public record DossierStep
     [JsonPropertyName("effect")]
     public EffectEnum? Effect { get; init; }
 
+    [JsonPropertyName("kind")]
+    public DossierStepKind? Kind { get; init; }
+
+    [JsonPropertyName("verdict")]
+    public DossierVerdict? Verdict { get; init; }
+
+    [JsonPropertyName("phase")]
+    public DossierStepKind? Phase { get; init; }
+
+    [JsonPropertyName("labels")]
+    public List<string>? Labels { get; init; }
+
+    [JsonPropertyName("mode")]
+    public DossierMode? Mode { get; init; } = global::PetstoreClient.Models.DossierMode.Default;
+
+    [JsonPropertyName("tag")]
+    public DossierTag? Tag { get; init; }
+
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(DossierStep? other)
     {
@@ -97,6 +115,15 @@ public record DossierStep
                 )
                     && EqualityComparer<DossierStepGate?>.Default.Equals(this.Gate, other.Gate)
                     && EqualityComparer<EffectEnum?>.Default.Equals(this.Effect, other.Effect)
+                    && EqualityComparer<DossierStepKind?>.Default.Equals(this.Kind, other.Kind)
+                    && EqualityComparer<DossierVerdict?>.Default.Equals(this.Verdict, other.Verdict)
+                    && EqualityComparer<DossierStepKind?>.Default.Equals(this.Phase, other.Phase)
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.Labels,
+                        other.Labels
+                    )
+                    && EqualityComparer<DossierMode?>.Default.Equals(this.Mode, other.Mode)
+                    && EqualityComparer<DossierTag?>.Default.Equals(this.Tag, other.Tag)
             );
     }
 
@@ -106,6 +133,12 @@ public record DossierStep
         hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Outputs));
         hash.Add(this.Gate);
         hash.Add(this.Effect);
+        hash.Add(this.Kind);
+        hash.Add(this.Verdict);
+        hash.Add(this.Phase);
+        hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Labels));
+        hash.Add(this.Mode);
+        hash.Add(this.Tag);
         return hash.ToHashCode();
     }
 
@@ -119,6 +152,14 @@ public record DossierStep
         sb.Append(", Gate=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Gate));
         sb.Append(", Effect=")
             .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Effect));
+        sb.Append(", Kind=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Kind));
+        sb.Append(", Verdict=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Verdict));
+        sb.Append(", Phase=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Phase));
+        sb.Append(", Labels=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Labels));
+        sb.Append(", Mode=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Mode));
+        sb.Append(", Tag=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Tag));
         sb.Append('}');
         return sb.ToString();
     }

@@ -23,8 +23,22 @@ class SchemaDefaultsTest {
 
     /** The names of a generator that changes none of them, with the Java spellings. */
     private static final class PlainHost implements SchemaDefaults.Host {
-        private final ModelDescriptor descriptor = JavaModelDescriptor.DESCRIPTOR;
+        private final ModelDescriptor descriptor;
         private final OpenAPI openAPI = new OpenAPI();
+        private final String elementText;
+
+        PlainHost() {
+            this(JavaModelDescriptor.DESCRIPTOR);
+        }
+
+        PlainHost(ModelDescriptor descriptor) {
+            this(descriptor, descriptor.scalarText(TypeNode.ScalarKind.STRING));
+        }
+
+        PlainHost(ModelDescriptor descriptor, String elementText) {
+            this.descriptor = descriptor;
+            this.elementText = elementText;
+        }
 
         @Override
         public ModelDescriptor descriptor() {
@@ -78,7 +92,7 @@ class SchemaDefaultsTest {
 
         @Override
         public String typeText(Schema<?> schema) {
-            return descriptor.scalarText(TypeNode.ScalarKind.STRING);
+            return elementText;
         }
 
         @Override
@@ -100,6 +114,14 @@ class SchemaDefaultsTest {
         public String inlineEnumType(CodegenProperty items, @Nullable String ownerWire) {
             return "ModeEnum";
         }
+
+        private final java.util.Map<String, String> declaredMembers = new java.util.HashMap<>();
+
+        @Override
+        @Nullable
+        public String declaredInlineEnumMember(@Nullable String ownerWire, String wire) {
+            return declaredMembers.get(wire);
+        }
     }
 
     private final SchemaDefaults defaults = new SchemaDefaults(new PlainHost());
@@ -107,6 +129,22 @@ class SchemaDefaultsTest {
     @Test
     void aStringDefaultIsAQuotedLiteral() {
         assertEquals("\"dry\"", defaults.of(new StringSchema()._default("dry")));
+    }
+
+    @Test
+    void aNumberWithNoFormatIsAFloatLiteralWhereTheLanguageDeclaresItAsTheDoubleFloat() {
+        SchemaDefaults go = new SchemaDefaults(new PlainHost(io.github.mridang.codegen.generators.go.GoModelDescriptor.DESCRIPTOR));
+        assertEquals("125", go.of(new io.swagger.v3.oas.models.media.NumberSchema()._default(new java.math.BigDecimal("125"))));
+    }
+
+    @Test
+    void aFreeFormObjectInAListDefaultIsAMapOfTheAnyTypeWhereTheModelDeclaresIt() {
+        SchemaDefaults go = new SchemaDefaults(new PlainHost(
+                io.github.mridang.codegen.generators.go.GoModelDescriptor.DESCRIPTOR, "any"));
+        ArraySchema objects = new ArraySchema();
+        objects.setItems(new io.swagger.v3.oas.models.media.ObjectSchema());
+        objects.setDefault(List.of());
+        assertEquals("[]map[string]any{}", go.of(objects));
     }
 
     @Test
@@ -145,6 +183,13 @@ class SchemaDefaultsTest {
     }
 
     @Test
+    void aUnionDefaultNamesTheConstructorTheModelEscapesForAReservedTypeName() {
+        SchemaDefaults dart = new SchemaDefaults(new PlainHost(io.github.mridang.codegen.generators.dart.DartModelDescriptor.DESCRIPTOR));
+        assertEquals("RunWorkerFirst.bool_(false)", dart.formatUnionDefault("RunWorkerFirst", 1, "bool", "false"));
+        assertEquals("RunWorkerFirst.string(\"a\")", dart.formatUnionDefault("RunWorkerFirst", 0, "String", "\"a\""));
+    }
+
+    @Test
     void aUnionDefaultThatMatchesTwoBranchesIsDropped() {
         Schema<?> union = new ComposedSchema().addOneOfItem(new StringSchema()).addOneOfItem(new StringSchema());
         assertNull(defaults.unionDefault(union, "high", "Level"));
@@ -164,5 +209,31 @@ class SchemaDefaultsTest {
                 d.defaultLiteral(ModelDescriptor.DefaultForm.ENUM_MEMBER,
                         DescriptorTypes.modelReference("Status", d, "models"), "ACTIVE"),
                 defaults.formatEnumDefault("Status", "ACTIVE"));
+    }
+
+    @Test
+    void anInlineEnumElementNamesTheMemberTheModelDeclaresNotTheOneOutsideTheModels() {
+        PlainHost host = new PlainHost();
+        host.declaredMembers.put("event", "Event");
+        ArraySchema kinds = new ArraySchema();
+        StringSchema item = new StringSchema();
+        item.setEnum(List.of("article", "event"));
+        kinds.setItems(item);
+        kinds.setDefault(List.of("event"));
+        CodegenProperty items = new CodegenProperty();
+        items.isEnum = true;
+        items.datatypeWithEnum = "KindsEnum";
+        items.allowableValues = new java.util.HashMap<>();
+        items.allowableValues.put("enumVars", List.of(
+                java.util.Map.of("wire", "article", "name", "Article"),
+                java.util.Map.of("wire", "event", "name", "_Event")));
+        CodegenProperty kindsProp = new CodegenProperty();
+        kindsProp.baseName = "kinds";
+        kindsProp.items = items;
+
+        String literal = java.util.Objects.requireNonNull(new SchemaDefaults(host).containerDefault(kinds, kindsProp));
+
+        assertTrue(literal.contains("ModeEnum.Event"), literal);
+        assertFalse(literal.contains("_Event"), literal);
     }
 }

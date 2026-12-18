@@ -165,7 +165,7 @@ class WorkspaceChannels(
                         element =
                             com.example.petstore.ObjectSerializer.encodeVariant(
                                 typedJson,
-                                kotlinx.serialization.serializer<List<String>>(),
+                                typedJson.serializersModule.serializer<List<String>>(),
                                 instance as List<String>,
                             )
                     } catch (_: Exception) {
@@ -177,7 +177,7 @@ class WorkspaceChannels(
                         element =
                             com.example.petstore.ObjectSerializer.encodeVariant(
                                 typedJson,
-                                kotlinx.serialization.serializer<Boolean>(),
+                                typedJson.serializersModule.serializer<Boolean>(),
                                 instance as Boolean,
                             )
                     } catch (_: Exception) {
@@ -231,7 +231,7 @@ class WorkspaceChannels(
             try {
                 retained.add(
                     lenientJson.decodeFromJsonElement(
-                        kotlinx.serialization.serializer<List<String>>(),
+                        lenientJson.serializersModule.serializer<List<String>>(),
                         element,
                     ),
                 )
@@ -241,7 +241,7 @@ class WorkspaceChannels(
             try {
                 retained.add(
                     lenientJson.decodeFromJsonElement(
-                        kotlinx.serialization.serializer<Boolean>(),
+                        lenientJson.serializersModule.serializer<Boolean>(),
                         element,
                     ),
                 )

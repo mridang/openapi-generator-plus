@@ -24,6 +24,7 @@ module Petstore::Client
       # Attribute mapping from ruby-style variable name to JSON key.
       ATTRIBUTE_MAP = {
         value: 'value',
+        window: 'window',
         annotations: 'annotations',
         steps: 'steps'
       }.freeze
@@ -36,6 +37,7 @@ module Petstore::Client
       # unknown one; a model never checks it when it is built.
       OPENAPI_TYPES = {
         value: 'BigDecimal',
+        window: 'BigDecimal',
         annotations: 'Hash<String, String>',
         steps: 'Array<DossierStep>'
       }.freeze
@@ -110,6 +112,8 @@ module Petstore::Client
       end
 
       attribute :value, Types::Any.optional.meta(omittable: true)
+      # Seconds a record stays open
+      attribute :window, Types::Required.default(125)
       # Free-form annotations of the dossier
       attribute :annotations, Types::Any.optional.meta(omittable: true)
       attribute :steps, Types::Any.optional.meta(omittable: true)

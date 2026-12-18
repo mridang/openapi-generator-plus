@@ -172,7 +172,7 @@ class Model2faSettingsValueValue(
                         element =
                             com.example.petstore.ObjectSerializer.encodeVariant(
                                 typedJson,
-                                kotlinx.serialization.serializer<Note>(),
+                                typedJson.serializersModule.serializer<Note>(),
                                 instance as Note,
                             )
                     } catch (_: Exception) {
@@ -184,7 +184,7 @@ class Model2faSettingsValueValue(
                         element =
                             com.example.petstore.ObjectSerializer.encodeVariant(
                                 typedJson,
-                                kotlinx.serialization.serializer<Tagged>(),
+                                typedJson.serializersModule.serializer<Tagged>(),
                                 instance as Tagged,
                             )
                     } catch (_: Exception) {
@@ -238,7 +238,7 @@ class Model2faSettingsValueValue(
             try {
                 retained.add(
                     lenientJson.decodeFromJsonElement(
-                        kotlinx.serialization.serializer<Note>(),
+                        lenientJson.serializersModule.serializer<Note>(),
                         element,
                     ),
                 )
@@ -248,7 +248,7 @@ class Model2faSettingsValueValue(
             try {
                 retained.add(
                     lenientJson.decodeFromJsonElement(
-                        kotlinx.serialization.serializer<Tagged>(),
+                        lenientJson.serializersModule.serializer<Tagged>(),
                         element,
                     ),
                 )

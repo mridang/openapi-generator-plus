@@ -172,7 +172,7 @@ class ReadingLevel(
                         element =
                             com.example.petstore.ObjectSerializer.encodeVariant(
                                 typedJson,
-                                kotlinx.serialization.serializer<String>(),
+                                typedJson.serializersModule.serializer<String>(),
                                 instance as String,
                             )
                     } catch (_: Exception) {
@@ -184,7 +184,7 @@ class ReadingLevel(
                         element =
                             com.example.petstore.ObjectSerializer.encodeVariant(
                                 typedJson,
-                                kotlinx.serialization.serializer<Long>(),
+                                typedJson.serializersModule.serializer<Long>(),
                                 instance as Long,
                             )
                     } catch (_: Exception) {
@@ -238,7 +238,7 @@ class ReadingLevel(
             try {
                 retained.add(
                     lenientJson.decodeFromJsonElement(
-                        kotlinx.serialization.serializer<String>(),
+                        lenientJson.serializersModule.serializer<String>(),
                         element,
                     ),
                 )
@@ -248,7 +248,7 @@ class ReadingLevel(
             try {
                 retained.add(
                     lenientJson.decodeFromJsonElement(
-                        kotlinx.serialization.serializer<Long>(),
+                        lenientJson.serializersModule.serializer<Long>(),
                         element,
                     ),
                 )

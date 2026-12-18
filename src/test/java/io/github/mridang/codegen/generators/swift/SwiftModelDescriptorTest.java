@@ -120,6 +120,7 @@ class SwiftModelDescriptorTest {
     void theBuiltinTaskIsQualifiedByItsModule() {
         assertEquals("_Concurrency.Task", SWIFT.qualifiedBuiltins().get("Task"));
         assertTrue(SWIFT.suffixedTypeNames().contains("Duration"));
+        assertTrue(SWIFT.suffixedTypeNames().containsAll(java.util.List.of("Int32", "Int64", "UInt8")));
         assertFalse(SWIFT.memberMayShareTypeName());
     }
 

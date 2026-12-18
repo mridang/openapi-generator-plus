@@ -696,6 +696,7 @@ test('every API group has an interface listing its operations and the with http 
     expect($storeListed)->toContain('getDepartment')->toContain('getDepartmentWithHttpInfo');
     expect($storeListed)->toContain('getGroupedCategories')->toContain('getGroupedCategoriesWithHttpInfo');
     expect($storeListed)->toContain('getInventory')->toContain('getInventoryWithHttpInfo');
+    expect($storeListed)->toContain('getLedgerEntry')->toContain('getLedgerEntryWithHttpInfo');
     expect($storeListed)->toContain('getMatrix')->toContain('getMatrixWithHttpInfo');
     expect($storeListed)->toContain('getMemo')->toContain('getMemoWithHttpInfo');
     expect($storeListed)->toContain('getNativeAmount')->toContain('getNativeAmountWithHttpInfo');

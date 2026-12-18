@@ -291,6 +291,8 @@ internal static class ConstraintValidator
         ExclusiveMinimum((double?)model.Ratio, 0.0, prefix, "ratio", "must be greater than 0");
         ExclusiveMaximum((double?)model.Ratio, 1.0, prefix, "ratio", "must be less than 1");
         MultipleOf((double?)model.Step, 5.0, prefix, "step", "must be a multiple of 5");
+        Maximum((double?)model.Fee, 100.0, prefix, "fee", "must be less than or equal to 100");
+        MultipleOf((double?)model.Fee, 0.01, prefix, "fee", "must be a multiple of 0.01");
         MinSize(model.Codes, 1, prefix, "codes", "must have at least 1 items");
         MaxSize(model.Codes, 3, prefix, "codes", "must have at most 3 items");
         MinEntries(model.Limits, 1, prefix, "limits", "must have at least 1 properties");

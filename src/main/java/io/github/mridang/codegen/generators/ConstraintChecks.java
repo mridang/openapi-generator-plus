@@ -162,6 +162,51 @@ public final class ConstraintChecks {
         return sorted;
     }
 
+    /** The most model rows one part of a validator holds, whatever they weigh. */
+    static final int PART_MAX_MODELS = 150;
+
+    /** The most weight one part of a validator holds; a check weighs three, a model six. */
+    static final int PART_MAX_WEIGHT = 3000;
+
+    /**
+     * Splits the model rows of a validator into parts that each stay within what one class and one
+     * method of the JVM hold (65535 constants, 64 KiB of code). A validator of every model of a large
+     * specification in one class overflows both.
+     *
+     * @param rows one row per model, each with a {@code properties} list whose rows list their {@code checks}
+     * @return the rows in their given order, grouped; empty when there are none
+     */
+    public static List<List<Map<String, Object>>> parts(List<Map<String, Object>> rows) {
+        final List<List<Map<String, Object>>> parts = new ArrayList<>();
+        List<Map<String, Object>> current = new ArrayList<>();
+        int weight = 0;
+        for (final Map<String, Object> row : rows) {
+            final int own = weightOf(row);
+            if (!current.isEmpty() && (weight + own > PART_MAX_WEIGHT || current.size() >= PART_MAX_MODELS)) {
+                parts.add(current);
+                current = new ArrayList<>();
+                weight = 0;
+            }
+            current.add(row);
+            weight += own;
+        }
+        if (!current.isEmpty()) {
+            parts.add(current);
+        }
+        return parts;
+    }
+
+    private static int weightOf(Map<String, Object> row) {
+        int weight = 6;
+        final Object props = row.get("properties");
+        for (final Object prop : props instanceof List ? (List<?>) props : List.<Object>of()) {
+            weight += 3;
+            final Object checks = prop instanceof Map ? ((Map<?, ?>) prop).get("checks") : null;
+            weight += 3 * (checks instanceof List ? ((List<?>) checks).size() : 0);
+        }
+        return weight;
+    }
+
     private static int inheritanceDepth(CodegenModel model) {
         int depth = 0;
         for (CodegenModel parent = model.parentModel; parent != null && depth < 64; parent = parent.parentModel) {
@@ -198,6 +243,12 @@ public final class ConstraintChecks {
      * too, even when its variants are not listed on it, so it is not a plain struct.
      */
     private static boolean isPlainObject(CodegenModel model) {
+        // A schema that wraps a single union in an allOf has no oneOf or anyOf of its own, but the decided
+        // model is a union all the same and the generated type has no properties to validate.
+        final Object decided = model.vendorExtensions.get("decided");
+        if (decided instanceof DecidedModel && ((DecidedModel) decided).kind() != DecidedModel.Kind.OBJECT) {
+            return false;
+        }
         return !model.isEnum
                 && model.discriminator == null
                 && (model.oneOf == null || model.oneOf.isEmpty())
@@ -214,6 +265,15 @@ public final class ConstraintChecks {
 
     @Nullable
     private static String nestedItemsModel(CodegenProperty prop) {
+        // A child that restates the array its parent declares as a union holds the parent's type, which is
+        // no list: only the decided type says what the generated property is.
+        final Object decided = prop.vendorExtensions.get("decided");
+        if (decided instanceof DecidedModel.Field) {
+            final Shape shape = ((DecidedModel.Field) decided).shape();
+            if (shape != null && !shape.list()) {
+                return null;
+            }
+        }
         return prop.isArray && prop.items != null && prop.items.isModel ? prop.items.complexType : null;
     }
 

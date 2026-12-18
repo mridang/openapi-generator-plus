@@ -87,6 +87,28 @@ class BetterCSharpCodegenTest {
   }
 
   @Test
+  void renamesAParameterNamedLikeALocalOfTheOperationBody() {
+    final BetterCSharpCodegen codegen = new BetterCSharpCodegen();
+
+    assertThat(codegen.toParamName("path")).isEqualTo("pathParam");
+    assertThat(codegen.toParamName("queryParams")).isEqualTo("queryParamsParam");
+    assertThat(codegen.toParamName("formBody")).isEqualTo("formBodyParam");
+  }
+
+  @Test
+  void multipleOfCastsTheValueToADoubleLikeTheOtherBounds() {
+    final BetterCSharpCodegen codegen = new BetterCSharpCodegen();
+    final Map<String, Object> check = new HashMap<>();
+    check.put("keyword", "multipleOf");
+    check.put("limit", "0.01");
+    check.put("limitDouble", "0.01");
+
+    codegen.constraintSyntax().write(check);
+
+    assertThat(check.get("checkOpen")).isEqualTo("MultipleOf((double?) ");
+  }
+
+  @Test
   void renamesAParameterNamedLikeAPerCallOption() {
     final BetterCSharpCodegen codegen = new BetterCSharpCodegen();
 

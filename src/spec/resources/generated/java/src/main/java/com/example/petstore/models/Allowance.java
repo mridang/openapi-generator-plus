@@ -13,6 +13,7 @@ package com.example.petstore.models;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonValue;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -270,6 +271,11 @@ public class Allowance {
   @Nullable
   public final Integer step;
 
+  /** The {@code fee} property. */
+  @JsonProperty("fee")
+  @Nullable
+  public final BigDecimal fee;
+
   /** The {@code codes} property. */
   @JsonProperty("codes")
   @Nullable
@@ -333,6 +339,7 @@ public class Allowance {
     this.weight = builder.weight;
     this.confirmed = builder.confirmed;
     this.step = builder.step;
+    this.fee = builder.fee;
     this.codes =
         builder.codes == null
             ? null
@@ -391,6 +398,7 @@ public class Allowance {
     builder.weight = this.weight;
     builder.confirmed = this.confirmed;
     builder.step = this.step;
+    builder.fee = this.fee;
     builder.codes = this.codes;
     builder.limits = this.limits;
     builder.tier = this.tier;
@@ -420,6 +428,7 @@ public class Allowance {
     @Nullable private WeightEnum weight = WeightEnum.NUMBER_1_DOT_0;
     @Nullable private ConfirmedEnum confirmed = ConfirmedEnum.TRUE_VALUE;
     @Nullable private Integer step;
+    @Nullable private BigDecimal fee;
     @Nullable private List<String> codes;
     @Nullable private Map<String, Integer> limits;
     @Nullable private AllowanceTier tier;
@@ -525,6 +534,18 @@ public class Allowance {
     @JsonProperty("step")
     public Builder step(@Nullable Integer step) {
       this.step = step;
+      return this;
+    }
+
+    /**
+     * Sets the "fee" property.
+     *
+     * @param fee the new value
+     * @return this builder
+     */
+    @JsonProperty("fee")
+    public Builder fee(@Nullable BigDecimal fee) {
+      this.fee = fee;
       return this;
     }
 
@@ -694,6 +715,7 @@ public class Allowance {
         && java.util.Objects.equals(this.weight, other.weight)
         && java.util.Objects.equals(this.confirmed, other.confirmed)
         && java.util.Objects.equals(this.step, other.step)
+        && com.example.petstore.ObjectSerializer.structuralEquals(this.fee, other.fee)
         && com.example.petstore.ObjectSerializer.structuralEquals(this.codes, other.codes)
         && com.example.petstore.ObjectSerializer.structuralEquals(this.limits, other.limits)
         && java.util.Objects.equals(this.tier, other.tier)
@@ -717,6 +739,7 @@ public class Allowance {
         weight,
         confirmed,
         step,
+        com.example.petstore.ObjectSerializer.structuralHashCode(fee),
         com.example.petstore.ObjectSerializer.structuralHashCode(codes),
         com.example.petstore.ObjectSerializer.structuralHashCode(limits),
         tier,
@@ -740,6 +763,7 @@ public class Allowance {
     sb.append(", weight=").append(weight);
     sb.append(", confirmed=").append(confirmed);
     sb.append(", step=").append(step);
+    sb.append(", fee=").append(fee);
     sb.append(", codes=").append(com.example.petstore.ObjectSerializer.structuralToString(codes));
     sb.append(", limits=").append(com.example.petstore.ObjectSerializer.structuralToString(limits));
     sb.append(", tier=").append(tier);

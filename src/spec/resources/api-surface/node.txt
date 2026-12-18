@@ -164,6 +164,7 @@ Allowance.readonly byGroup?: { [key: string]: AllowanceTier[]; } | undefined
 Allowance.readonly codes?: string[] | undefined
 Allowance.readonly confirmed?: true | undefined
 Allowance.readonly count?: number | undefined
+Allowance.readonly fee?: Decimal | undefined [uses decimal.js:Decimal]
 Allowance.readonly grade?: AllowanceGradeEnum | undefined
 Allowance.readonly label?: string | undefined
 Allowance.readonly limits?: { [key: string]: number; } | undefined
@@ -758,6 +759,28 @@ DossierClassification.static readonly __stringDecimalFields: ReadonlySet<string>
 DossierClassification.static readonly __uuidFields: ReadonlySet<string>
 DossierClassification.static readonly __wireNames: Readonly<Record<string, string>>
 DossierClassification.with(patch: Partial<DossierClassification>): DossierClassification
+DossierEither.asDossierLetter(): DossierLetter | null
+DossierEither.asDossierParcel(): DossierParcel | null
+DossierEither.constructor(instance: DossierEitherType | DossierEitherType[])
+DossierEither.equals(other: unknown): boolean
+DossierEither.getActualInstance(): DossierEitherType
+DossierEither.getMatchedInstances(): DossierEitherType[]
+DossierEither.isDossierLetter(): boolean
+DossierEither.isDossierParcel(): boolean
+DossierEither.readonly __isAnyOfComposite: true
+DossierEither.static readonly ANY_OF_SCHEMAS: string[]
+DossierEither.toJSON(): unknown
+DossierEnvelope.asDossierLetter(): DossierLetter | null
+DossierEnvelope.asDossierParcel(): DossierParcel | null
+DossierEnvelope.constructor(instance: DossierEnvelopeType | DossierEnvelopeType[])
+DossierEnvelope.equals(other: unknown): boolean
+DossierEnvelope.getActualInstance(): DossierEnvelopeType
+DossierEnvelope.getMatchedInstances(): DossierEnvelopeType[]
+DossierEnvelope.isDossierLetter(): boolean
+DossierEnvelope.isDossierParcel(): boolean
+DossierEnvelope.readonly __isAnyOfComposite: true
+DossierEnvelope.static readonly ANY_OF_SCHEMAS: string[]
+DossierEnvelope.toJSON(): unknown
 DossierHighlight.__validate(): void
 DossierHighlight.constructor(data?: Partial<DossierHighlight>)
 DossierHighlight.equals(other: unknown): boolean
@@ -789,6 +812,29 @@ DossierLetter.static readonly __requiredNullableFields: ReadonlySet<string>
 DossierLetter.static readonly __stringDecimalFields: ReadonlySet<string>
 DossierLetter.static readonly __uuidFields: ReadonlySet<string>
 DossierLetter.with(patch: Partial<DossierLetter>): DossierLetter
+DossierLifetime.__validate(): void
+DossierLifetime.constructor(data?: Partial<DossierLifetime>)
+DossierLifetime.equals(other: unknown): boolean
+DossierLifetime.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+DossierLifetime.readonly channels?: DossierLifetimeChannelsEnum[] | undefined
+DossierLifetime.readonly seconds?: DossierSeconds | undefined
+DossierLifetime.static readonly __decimalFields: ReadonlySet<string>
+DossierLifetime.static readonly __propertyNames: ReadonlySet<string>
+DossierLifetime.static readonly __requiredNullableFields: ReadonlySet<string>
+DossierLifetime.static readonly __stringDecimalFields: ReadonlySet<string>
+DossierLifetime.static readonly __uuidFields: ReadonlySet<string>
+DossierLifetime.with(patch: Partial<DossierLifetime>): DossierLifetime
+DossierOrigin.__validate(): void
+DossierOrigin.constructor(data?: Partial<DossierOrigin>)
+DossierOrigin.equals(other: unknown): boolean
+DossierOrigin.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+DossierOrigin.readonly system: DossierOriginSystemEnum
+DossierOrigin.static readonly __decimalFields: ReadonlySet<string>
+DossierOrigin.static readonly __propertyNames: ReadonlySet<string>
+DossierOrigin.static readonly __requiredNullableFields: ReadonlySet<string>
+DossierOrigin.static readonly __stringDecimalFields: ReadonlySet<string>
+DossierOrigin.static readonly __uuidFields: ReadonlySet<string>
+DossierOrigin.with(patch: Partial<DossierOrigin>): DossierOrigin
 DossierParcel.__validate(): void
 DossierParcel.constructor(data?: Partial<DossierParcel>)
 DossierParcel.equals(other: unknown): boolean
@@ -808,6 +854,7 @@ DossierRecord.protected static __deepEquals(a: unknown, b: unknown, decimal?: bo
 DossierRecord.readonly annotations?: { [key: string]: string; } | undefined
 DossierRecord.readonly steps?: DossierStep[] | undefined
 DossierRecord.readonly value?: Decimal | undefined [uses decimal.js:Decimal]
+DossierRecord.readonly window: Decimal [uses decimal.js:Decimal]
 DossierRecord.static readonly __decimalFields: ReadonlySet<string>
 DossierRecord.static readonly __propertyNames: ReadonlySet<string>
 DossierRecord.static readonly __requiredNullableFields: ReadonlySet<string>
@@ -827,6 +874,13 @@ DossierRemainder.static readonly __requiredNullableFields: ReadonlySet<string>
 DossierRemainder.static readonly __stringDecimalFields: ReadonlySet<string>
 DossierRemainder.static readonly __uuidFields: ReadonlySet<string>
 DossierRemainder.with(patch: Partial<DossierRemainder>): DossierRemainder
+DossierSeconds.constructor(instance: DossierSecondsType | DossierSecondsType[]) [uses decimal.js:Decimal]
+DossierSeconds.equals(other: unknown): boolean
+DossierSeconds.getActualInstance(): DossierSecondsType [uses decimal.js:Decimal]
+DossierSeconds.getMatchedInstances(): DossierSecondsType[] [uses decimal.js:Decimal]
+DossierSeconds.readonly __isAnyOfComposite: true
+DossierSeconds.static readonly ANY_OF_SCHEMAS: string[]
+DossierSeconds.toJSON(): unknown
 DossierSigner.__validate(): void
 DossierSigner.constructor(data?: Partial<DossierSigner>)
 DossierSigner.equals(other: unknown): boolean
@@ -855,7 +909,13 @@ DossierStep.equals(other: unknown): boolean
 DossierStep.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
 DossierStep.readonly effect?: DossierStepEffectEnum | undefined
 DossierStep.readonly gate?: DossierStepGate | undefined
+DossierStep.readonly kind?: DossierStepKind | undefined
+DossierStep.readonly labels?: string[] | undefined
+DossierStep.readonly mode?: DossierMode | undefined
 DossierStep.readonly outputs?: string[] | undefined
+DossierStep.readonly phase?: DossierStepKind | undefined
+DossierStep.readonly tag?: DossierTag | undefined
+DossierStep.readonly verdict?: string | undefined
 DossierStep.static readonly __decimalFields: ReadonlySet<string>
 DossierStep.static readonly __propertyNames: ReadonlySet<string>
 DossierStep.static readonly __requiredNullableFields: ReadonlySet<string>
@@ -873,6 +933,17 @@ DossierStepGate.static readonly __requiredNullableFields: ReadonlySet<string>
 DossierStepGate.static readonly __stringDecimalFields: ReadonlySet<string>
 DossierStepGate.static readonly __uuidFields: ReadonlySet<string>
 DossierStepGate.with(patch: Partial<DossierStepGate>): DossierStepGate
+DossierTag.__validate(): void
+DossierTag.constructor(data?: Partial<DossierTag>)
+DossierTag.equals(other: unknown): boolean
+DossierTag.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+DossierTag.readonly text?: string | undefined
+DossierTag.static readonly __decimalFields: ReadonlySet<string>
+DossierTag.static readonly __propertyNames: ReadonlySet<string>
+DossierTag.static readonly __requiredNullableFields: ReadonlySet<string>
+DossierTag.static readonly __stringDecimalFields: ReadonlySet<string>
+DossierTag.static readonly __uuidFields: ReadonlySet<string>
+DossierTag.with(patch: Partial<DossierTag>): DossierTag
 DryFood.__validate(): void
 DryFood.constructor(data?: Partial<DryFood>)
 DryFood.equals(other: unknown): boolean
@@ -1038,6 +1109,7 @@ GetBySwatchOptions.readonly querySwatch?: Swatch | undefined
 GetExternalPetInfoServer.abstract getUrl(): string
 GetExternalPetInfoServerServer0.constructor()
 GetExternalPetInfoServerServer0.getUrl(): string
+GetLedgerEntryOptions.readonly accountId2?: string | undefined
 GetMemoResponseHeaders.readonly xArchived: boolean | undefined
 GetMemoResponseHeaders.readonly xExpiresAt: Date | undefined
 GetMemoResponseHeaders.readonly xLabels: string[] | undefined
@@ -2942,6 +3014,8 @@ StoreApi.getGroupedCategories(requestOptions?: RequestOptions): Promise<Array<{ 
 StoreApi.getGroupedCategoriesWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<Array<{ [key: string]: Category; }>>>
 StoreApi.getInventory(requestOptions?: RequestOptions): Promise<{ [key: string]: number; }>
 StoreApi.getInventoryWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<{ [key: string]: number; }>>
+StoreApi.getLedgerEntry(accountId: string, pathParam: string, options?: GetLedgerEntryOptions, requestOptions?: RequestOptions): Promise<ApiResponse>
+StoreApi.getLedgerEntryWithHttpInfo(accountId: string, pathParam: string, options?: GetLedgerEntryOptions, requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
 StoreApi.getMatrix(requestOptions?: RequestOptions): Promise<Array<Array<number>>>
 StoreApi.getMatrixWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<Array<Array<number>>>>
 StoreApi.getMemo(memoId: string, server?: GetMemoServer, requestOptions?: RequestOptions): Promise<Memo>
@@ -3036,6 +3110,8 @@ StoreApiInterface.getGroupedCategories(requestOptions?: RequestOptions): Promise
 StoreApiInterface.getGroupedCategoriesWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<Array<{ [key: string]: Category; }>>>
 StoreApiInterface.getInventory(requestOptions?: RequestOptions): Promise<{ [key: string]: number; }>
 StoreApiInterface.getInventoryWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<{ [key: string]: number; }>>
+StoreApiInterface.getLedgerEntry(accountId: string, pathParam: string, options?: GetLedgerEntryOptions, requestOptions?: RequestOptions): Promise<ApiResponse>
+StoreApiInterface.getLedgerEntryWithHttpInfo(accountId: string, pathParam: string, options?: GetLedgerEntryOptions, requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
 StoreApiInterface.getMatrix(requestOptions?: RequestOptions): Promise<Array<Array<number>>>
 StoreApiInterface.getMatrixWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<Array<Array<number>>>>
 StoreApiInterface.getMemo(memoId: string, server?: GetMemoServer, requestOptions?: RequestOptions): Promise<Memo>
@@ -3680,16 +3756,22 @@ class DigestAuthenticator extends BaseAuthenticator implements ChallengeAuthenti
 class DocumentShapes
 class DocumentsApi extends BaseApi implements DocumentsApiInterface
 class DossierClassification
+class DossierEither
+class DossierEnvelope
 class DossierHighlight
 class DossierHighlightSubject
 class DossierLetter
+class DossierLifetime
+class DossierOrigin
 class DossierParcel
 class DossierRecord
 class DossierRemainder
+class DossierSeconds
 class DossierSigner
 class DossierStanding
 class DossierStep
 class DossierStepGate
+class DossierTag
 class DryFood
 class EdgeCases
 class Employee
@@ -3942,7 +4024,13 @@ const DocumentShapesModeEnum: { readonly On: "on"; readonly Off: "off"; }
 const DocumentShapesSignersEnum: { readonly Email: "email"; }
 const DossierClassificationTemplateEnum: { readonly Confidential: "confidential"; readonly Open: "open"; }
 const DossierFormType: { readonly DOSSIERFORMTYPEUNKNOWN: "DOSSIER_FORM_TYPE_UNKNOWN"; readonly DOSSIERFORMTYPESHORT: "DOSSIER_FORM_TYPE_SHORT"; readonly DOSSIERFORMTYPELONG: "DOSSIER_FORM_TYPE_LONG"; }
+const DossierLifetimeChannelsEnum: { readonly Portal: "portal"; readonly Event: "event"; readonly Courier: "courier"; }
+const DossierMode: { readonly Default: "default"; readonly Strict: "strict"; }
+const DossierOriginSystemEnum: { readonly Portal: "portal"; readonly Courier: "courier"; }
 const DossierStepEffectEnum: { readonly Attach: "attach"; readonly Detach: "detach"; }
+const DossierStepKind: { readonly Review: "review"; readonly Approve: "approve"; }
+const DossierVerdict: new () => DossierVerdict
+const DossierVerdictVariants: readonly string[]
 const EdgeCasesPhaseEnum: { readonly InStock: "In-Stock"; readonly OnHold: "on-hold"; readonly OUTOFSTOCK: "OUT_OF_STOCK"; }
 const EnumFlagsFlagEnum: { readonly True: true; }
 const EnumFlagsRatioEnum: { readonly Number1Dot5: 1.5; readonly Number2Dot5: 2.5; }
@@ -4036,6 +4124,7 @@ interface DocumentsApiInterface
 interface FindPetsByStatusOptions
 interface GetAdoptionOptions
 interface GetBySwatchOptions
+interface GetLedgerEntryOptions
 interface GetNativeValuesOptions
 interface GetOrderByTrackingIdOptions
 interface GetPetByNameOptions
@@ -4113,9 +4202,17 @@ type DocumentShapesDirectionEnum = (typeof DocumentShapesDirectionEnum)[keyof ty
 type DocumentShapesModeEnum = (typeof DocumentShapesModeEnum)[keyof typeof DocumentShapesModeEnum]
 type DocumentShapesSignersEnum = (typeof DocumentShapesSignersEnum)[keyof typeof DocumentShapesSignersEnum]
 type DossierClassificationTemplateEnum = (typeof DossierClassificationTemplateEnum)[keyof typeof DossierClassificationTemplateEnum]
+type DossierEitherType = DossierLetter | DossierParcel
+type DossierEnvelopeType = DossierLetter | DossierParcel
 type DossierFormType = (typeof DossierFormType)[keyof typeof DossierFormType]
 type DossierHighlightSubjectType = DossierLetter | DossierParcel
+type DossierLifetimeChannelsEnum = (typeof DossierLifetimeChannelsEnum)[keyof typeof DossierLifetimeChannelsEnum]
+type DossierMode = (typeof DossierMode)[keyof typeof DossierMode]
+type DossierOriginSystemEnum = (typeof DossierOriginSystemEnum)[keyof typeof DossierOriginSystemEnum]
+type DossierSecondsType = Decimal [uses decimal.js:Decimal]
 type DossierStepEffectEnum = (typeof DossierStepEffectEnum)[keyof typeof DossierStepEffectEnum]
+type DossierStepKind = (typeof DossierStepKind)[keyof typeof DossierStepKind]
+type DossierVerdict = string
 type EdgeCasesPhaseEnum = (typeof EdgeCasesPhaseEnum)[keyof typeof EdgeCasesPhaseEnum]
 type Email = string & { readonly __brand: "Email" }
 type EnumFlagsFlagEnum = (typeof EnumFlagsFlagEnum)[keyof typeof EnumFlagsFlagEnum]
