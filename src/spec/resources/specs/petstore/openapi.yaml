@@ -6045,6 +6045,12 @@ components:
           additionalProperties:
             type: integer
             format: int32
+        # A map whose values are an inline enum has no model of its own, so the generator names one.
+        roles:
+          type: object
+          additionalProperties:
+            type: string
+            enum: [admin, guest]
         tier:
           $ref: '#/components/schemas/AllowanceTier'
         parts:

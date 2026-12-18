@@ -133,7 +133,7 @@ public final class JavaModelDescriptor {
                 // A field or parameter named like the root of a package the generated code writes in full
                 // (java.util.Objects, com.fasterxml...) hides that package inside the class, so only
                 // names a member can take are escaped; a type, constant or file of that name is fine.
-                .reserved(PACKAGE_ROOTS)
+                .reserved(packageRoots())
                 .reservedFor(CasingKind.TYPE, reservedWords())
                 .reservedFor(CasingKind.ENUM_MEMBER, reservedWords())
                 .reservedFor(CasingKind.FILE, reservedWords())
@@ -351,7 +351,9 @@ public final class JavaModelDescriptor {
      * {@code true} and {@code false} and the bare {@code _}, which are not keywords but are just
      * as illegal as an identifier.
      */
-    private static final Set<String> PACKAGE_ROOTS = Set.of("java", "javax", "com", "org", "io");
+    private static Set<String> packageRoots() {
+        return Set.of("java", "javax", "com", "org", "io");
+    }
 
     private static Set<String> reservedWords() {
         final Set<String> words = new HashSet<>(AbstractBetterCodegen.loadReservedWords("/reserved-words/java.txt"));

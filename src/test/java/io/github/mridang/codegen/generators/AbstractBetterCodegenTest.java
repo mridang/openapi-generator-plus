@@ -3829,6 +3829,26 @@ class AbstractBetterCodegenTest {
                 .getAdditionalProperties()).get$ref());
     }
 
+    @Test
+    @DisplayName("an inline enum in a map property moves to its own component the map refers to")
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    void anInlineEnumOfAMapPropertyBecomesAComponent() {
+        final Map<String, io.swagger.v3.oas.models.media.Schema> schemas = new HashMap<>();
+        final io.swagger.v3.oas.models.media.Schema<?> roles =
+            new io.swagger.v3.oas.models.media.MapSchema();
+        roles.setAdditionalProperties(new StringSchema()._enum(List.of("admin", "guest")));
+        final io.swagger.v3.oas.models.media.Schema<?> member = new io.swagger.v3.oas.models.media.ObjectSchema();
+        member.addProperty("projects", roles);
+        schemas.put("Member", member);
+        AbstractBetterCodegen.liftInlineEnumsOfComponentContainers(schemas);
+        assertTrue(schemas.containsKey("MemberProjectsValue"), schemas.keySet().toString());
+        assertEquals(List.of("admin", "guest"), schemas.get("MemberProjectsValue").getEnum());
+        assertEquals(
+            "#/components/schemas/MemberProjectsValue",
+            ((io.swagger.v3.oas.models.media.Schema<?>) ((io.swagger.v3.oas.models.media.Schema<?>) schemas
+                    .get("Member").getProperties().get("projects")).getAdditionalProperties()).get$ref());
+    }
+
     /**
      * A migrated language overrides none of the naming hooks: each reads the language's model
      * descriptor, so Dart's member, built-in and casing rules reach the generator from its data.
