@@ -176,7 +176,9 @@ public final class ModelResolver {
      * The reference a schema is only a wrapper of: an {@code allOf} of one {@code $ref} that adds
      * annotations (a default, a description, a restated type) and no structure, alone or next to
      * members that only annotate (the {@code [$ref, {default, type}]} form a document uses for a
-     * reference with a default). Returns the schema itself otherwise.
+     * reference with a default) or only narrow it to some of its values (the
+     * {@code [$ref, {enum, type}]} form a document uses to pin a discriminator). Returns the schema
+     * itself otherwise.
      */
     @SuppressWarnings("rawtypes")
     private static Schema<?> unwrapSoleRef(Schema<?> s) {
@@ -191,7 +193,7 @@ public final class ModelResolver {
                         return s;
                     }
                     only = m;
-                } else if (!annotationOnly(m)) {
+                } else if (!annotationOnly(m) && !enumNarrowing(m)) {
                     return s;
                 }
             }
@@ -207,6 +209,18 @@ public final class ModelResolver {
                 && m.getItems() == null && !nonEmpty(m.getAllOf()) && !nonEmpty(m.getOneOf())
                 && !nonEmpty(m.getAnyOf()) && m.getAdditionalProperties() == null
                 && (m.getEnum() == null || m.getEnum().isEmpty()) && m.getNot() == null
+                && m.getDiscriminator() == null;
+    }
+
+    /**
+     * True for a member of an {@code allOf} that lists values and declares no structure: beside a
+     * reference it narrows the referenced enum, so it is that enum and declares no second type.
+     */
+    @SuppressWarnings("rawtypes")
+    private static boolean enumNarrowing(Schema<?> m) {
+        return m.get$ref() == null && nonEmpty(m.getEnum()) && (m.getProperties() == null || m.getProperties().isEmpty())
+                && m.getItems() == null && !nonEmpty(m.getAllOf()) && !nonEmpty(m.getOneOf())
+                && !nonEmpty(m.getAnyOf()) && m.getAdditionalProperties() == null && m.getNot() == null
                 && m.getDiscriminator() == null;
     }
 

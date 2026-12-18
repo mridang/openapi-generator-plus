@@ -544,6 +544,16 @@ class ModelResolverTest {
     }
 
     @Test
+    void aReferenceNarrowedByAnInlineEnumInAnAllOfResolvesToTheReferencedEnum() {
+        Map<String, Schema<?>> c = components();
+        c.put("Kind", enumOf("letter", "parcel"));
+        c.put("Dossier", object(props("kind", ModelFixtures.allOf(ref("Kind"), enumOf("letter")))));
+        ModelGraph g = ModelResolver.resolve(c);
+        assertEquals(new TypeNode.Ref(ModelId.of("Kind")), field(objectAt(g, "Dossier"), "kind").type());
+        assertFalse(g.models().containsKey(ModelId.of("Dossier#kind")));
+    }
+
+    @Test
     void aNumberWithNoFormatRecordsThatItHadNone() {
         assertEquals(TypeNode.Origin.UNFORMATTED_NUMBER, ModelResolver.scalarOf(primitive("number", null)).origin());
         assertEquals(TypeNode.Origin.DECLARED, ModelResolver.scalarOf(primitive("number", "double")).origin());
