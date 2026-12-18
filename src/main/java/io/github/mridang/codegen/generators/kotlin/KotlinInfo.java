@@ -77,6 +77,23 @@ public final class KotlinInfo {
         return out;
     }
 
+    /**
+     * The constraint models in parts, each small enough for one class and one method of the JVM.
+     *
+     * @return one row per part, with its number and its model rows
+     */
+    public List<Map<String, Object>> constraintParts() {
+        final List<Map<String, Object>> out = new ArrayList<>();
+        for (final List<Map<String, Object>> part :
+                io.github.mridang.codegen.generators.ConstraintChecks.parts(constraintModels())) {
+            final Map<String, Object> row = new LinkedHashMap<>();
+            row.put("part", out.size());
+            row.put("models", part);
+            out.add(row);
+        }
+        return out;
+    }
+
     private static List<?> list(@Nullable Object value) {
         return value instanceof List ? (List<?>) value : List.of();
     }

@@ -414,4 +414,30 @@ class ConstraintChecksTest {
     final Map<String, Object> ext = (Map<String, Object>) Objects.requireNonNull(view.get("vendorExtensions"));
     assertEquals("\\$parent", ext.get("wireLiteral"));
   }
+
+  private static Map<String, Object> row(int checks) {
+    final List<Map<String, Object>> list = new java.util.ArrayList<>();
+    for (int i = 0; i < checks; i++) {
+      list.add(Map.of("check", "x"));
+    }
+    return Map.of("properties", List.of(Map.of("checks", list)));
+  }
+
+  @Test
+  @DisplayName("the validator rows are split so no part holds more models or weight than one JVM class and method")
+  void thePartsOfAValidatorAreBounded() {
+    final List<Map<String, Object>> many = new java.util.ArrayList<>();
+    for (int i = 0; i < ConstraintChecks.PART_MAX_MODELS * 2 + 1; i++) {
+      many.add(row(1));
+    }
+    final List<List<Map<String, Object>>> byCount = ConstraintChecks.parts(many);
+    assertEquals(3, byCount.size());
+    assertEquals(ConstraintChecks.PART_MAX_MODELS, byCount.get(0).size());
+    assertEquals(1, byCount.get(2).size());
+
+    final List<Map<String, Object>> heavy = List.of(row(600), row(600), row(600));
+    assertEquals(3, ConstraintChecks.parts(heavy).size());
+    assertEquals(1, ConstraintChecks.parts(List.of(row(1), row(1))).size());
+    assertTrue(ConstraintChecks.parts(List.of()).isEmpty());
+  }
 }

@@ -380,6 +380,15 @@ public final class JavaFilesView {
         return out;
     }
 
+    /** The constrained models in parts, each small enough for one class and one method of the JVM. */
+    public List<Map<String, Object>> constrainedParts() {
+        final List<Map<String, Object>> out = new ArrayList<>();
+        for (final List<Map<String, Object>> part : io.github.mridang.codegen.generators.ConstraintChecks.parts(constrained())) {
+            out.add(Map.of("part", out.size(), "models", part));
+        }
+        return out;
+    }
+
     private static Map<String, Object> constrainedProperty(Map<?, ?> entry) {
         final CodegenProperty property = (CodegenProperty) java.util.Objects.requireNonNull(entry.get("prop"));
         final Map<String, Object> row = new HashMap<>();

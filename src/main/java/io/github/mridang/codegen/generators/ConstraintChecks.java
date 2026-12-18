@@ -162,6 +162,51 @@ public final class ConstraintChecks {
         return sorted;
     }
 
+    /** The most model rows one part of a validator holds, whatever they weigh. */
+    static final int PART_MAX_MODELS = 150;
+
+    /** The most weight one part of a validator holds; a check weighs three, a model six. */
+    static final int PART_MAX_WEIGHT = 3000;
+
+    /**
+     * Splits the model rows of a validator into parts that each stay within what one class and one
+     * method of the JVM hold (65535 constants, 64 KiB of code). A validator of every model of a large
+     * specification in one class overflows both.
+     *
+     * @param rows one row per model, each with a {@code properties} list whose rows list their {@code checks}
+     * @return the rows in their given order, grouped; empty when there are none
+     */
+    public static List<List<Map<String, Object>>> parts(List<Map<String, Object>> rows) {
+        final List<List<Map<String, Object>>> parts = new ArrayList<>();
+        List<Map<String, Object>> current = new ArrayList<>();
+        int weight = 0;
+        for (final Map<String, Object> row : rows) {
+            final int own = weightOf(row);
+            if (!current.isEmpty() && (weight + own > PART_MAX_WEIGHT || current.size() >= PART_MAX_MODELS)) {
+                parts.add(current);
+                current = new ArrayList<>();
+                weight = 0;
+            }
+            current.add(row);
+            weight += own;
+        }
+        if (!current.isEmpty()) {
+            parts.add(current);
+        }
+        return parts;
+    }
+
+    private static int weightOf(Map<String, Object> row) {
+        int weight = 6;
+        final Object props = row.get("properties");
+        for (final Object prop : props instanceof List ? (List<?>) props : List.<Object>of()) {
+            weight += 3;
+            final Object checks = prop instanceof Map ? ((Map<?, ?>) prop).get("checks") : null;
+            weight += 3 * (checks instanceof List ? ((List<?>) checks).size() : 0);
+        }
+        return weight;
+    }
+
     private static int inheritanceDepth(CodegenModel model) {
         int depth = 0;
         for (CodegenModel parent = model.parentModel; parent != null && depth < 64; parent = parent.parentModel) {
