@@ -455,7 +455,8 @@ class {{classname}}(
         {{/ktModelMappings}}
         {{#ktPlainMappings}}
         is Map<*, *> ->
-          jsonEncoder.encodeJsonElement(jsonEncoder.json.encodeToJsonElement<Any>(instance))
+          jsonEncoder.encodeJsonElement(
+            jsonEncoder.json.encodeToJsonElement(jsonEncoder.json.serializersModule.getContextual(Any::class)!!, instance))
         {{/ktPlainMappings}}
         {{/ktUnionMappings}}
         else -> throw kotlinx.serialization.SerializationException(
@@ -492,7 +493,7 @@ class {{classname}}(
         {{/ktModelMappings}}
         {{#ktPlainMappings}}
         "{{value}}" ->
-          jsonDecoder.json.decodeFromJsonElement<Any>(obj)
+          jsonDecoder.json.decodeFromJsonElement(jsonDecoder.json.serializersModule.getContextual(Any::class)!!, obj)
         {{/ktPlainMappings}}
         {{/ktUnionMappings}}
 {{#ktDefaultVariants}}
@@ -867,7 +868,7 @@ sealed interface {{classname}} {
         {{/ktModelMappings}}
         {{#ktPlainMappings}}
         "{{value}}" ->
-          jsonDecoder.json.decodeFromJsonElement<Any>(obj)
+          jsonDecoder.json.decodeFromJsonElement(jsonDecoder.json.serializersModule.getContextual(Any::class)!!, obj)
         {{/ktPlainMappings}}
         {{/ktUnionMappings}}
 {{#ktDefaultVariants}}

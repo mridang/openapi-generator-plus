@@ -109,7 +109,9 @@ class ParcelSeal(
             // needed and the variant's own (possibly contextual) serializer is used.
             when (instance) {
                 is Map<*, *> ->
-                    jsonEncoder.encodeJsonElement(jsonEncoder.json.encodeToJsonElement<Any>(instance))
+                    jsonEncoder.encodeJsonElement(
+                        jsonEncoder.json.encodeToJsonElement(jsonEncoder.json.serializersModule.getContextual(Any::class)!!, instance),
+                    )
                 is ParcelSealKeyed ->
                     jsonEncoder.encodeJsonElement(
                         com.example.petstore.ObjectSerializer
@@ -147,7 +149,7 @@ class ParcelSeal(
             val instance: Any =
                 when (discriminator) {
                     "bare" ->
-                        jsonDecoder.json.decodeFromJsonElement<Any>(obj)
+                        jsonDecoder.json.decodeFromJsonElement(jsonDecoder.json.serializersModule.getContextual(Any::class)!!, obj)
                     "keyed" ->
                         jsonDecoder.json.decodeFromJsonElement(ParcelSealKeyed.serializer(), obj)
                     else -> throw kotlinx.serialization.SerializationException(

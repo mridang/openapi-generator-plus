@@ -100,6 +100,26 @@ public class Workspace {
   @Nullable
   public final WorkspaceChannels channels;
 
+  /** The {@code span} property. */
+  @JsonProperty("span")
+  @Nullable
+  public final Range span;
+
+  /** The {@code route} property. */
+  @JsonProperty("route")
+  @Nullable
+  public final Network route;
+
+  /** The {@code parcels} property. */
+  @JsonProperty("parcels")
+  @Nullable
+  public final ParcelList parcels;
+
+  /** The {@code seal} property. */
+  @JsonProperty("seal")
+  @Nullable
+  public final ParcelSeal seal;
+
   /** The {@code engine} property. */
   @JsonProperty("engine")
   @Nullable
@@ -136,6 +156,10 @@ public class Workspace {
     this.stage = builder.stage;
     this.fallback = builder.fallback;
     this.channels = builder.channels;
+    this.span = builder.span;
+    this.route = builder.route;
+    this.parcels = builder.parcels;
+    this.seal = builder.seal;
     this.engine = builder.engine;
     this.host = builder.host;
     this.IPAM = builder.IPAM;
@@ -165,6 +189,10 @@ public class Workspace {
     builder.stage = this.stage;
     builder.fallback = this.fallback;
     builder.channels = this.channels;
+    builder.span = this.span;
+    builder.route = this.route;
+    builder.parcels = this.parcels;
+    builder.seal = this.seal;
     builder.engine = this.engine;
     builder.host = this.host;
     builder.IPAM = this.IPAM;
@@ -187,6 +215,10 @@ public class Workspace {
     @Nullable private Environment stage;
     @Nullable private ModelDefault fallback;
     @Nullable private WorkspaceChannels channels;
+    @Nullable private Range span;
+    @Nullable private Network route;
+    @Nullable private ParcelList parcels;
+    @Nullable private ParcelSeal seal;
     @Nullable private ModelRuntime engine;
     @Nullable private Platform host;
     @Nullable private IPAM IPAM;
@@ -263,6 +295,54 @@ public class Workspace {
     @JsonProperty("channels")
     public Builder channels(@Nullable WorkspaceChannels channels) {
       this.channels = channels;
+      return this;
+    }
+
+    /**
+     * Sets the "span" property.
+     *
+     * @param span the new value
+     * @return this builder
+     */
+    @JsonProperty("span")
+    public Builder span(@Nullable Range span) {
+      this.span = span;
+      return this;
+    }
+
+    /**
+     * Sets the "route" property.
+     *
+     * @param route the new value
+     * @return this builder
+     */
+    @JsonProperty("route")
+    public Builder route(@Nullable Network route) {
+      this.route = route;
+      return this;
+    }
+
+    /**
+     * Sets the "parcels" property.
+     *
+     * @param parcels the new value
+     * @return this builder
+     */
+    @JsonProperty("parcels")
+    public Builder parcels(@Nullable ParcelList parcels) {
+      this.parcels = parcels;
+      return this;
+    }
+
+    /**
+     * Sets the "seal" property.
+     *
+     * @param seal the new value
+     * @return this builder
+     */
+    @JsonProperty("seal")
+    public Builder seal(@Nullable ParcelSeal seal) {
+      this.seal = seal;
       return this;
     }
 
@@ -348,6 +428,10 @@ public class Workspace {
         && java.util.Objects.equals(this.stage, other.stage)
         && java.util.Objects.equals(this.fallback, other.fallback)
         && java.util.Objects.equals(this.channels, other.channels)
+        && java.util.Objects.equals(this.span, other.span)
+        && java.util.Objects.equals(this.route, other.route)
+        && java.util.Objects.equals(this.parcels, other.parcels)
+        && java.util.Objects.equals(this.seal, other.seal)
         && java.util.Objects.equals(this.engine, other.engine)
         && java.util.Objects.equals(this.host, other.host)
         && java.util.Objects.equals(this.IPAM, other.IPAM)
@@ -357,7 +441,20 @@ public class Workspace {
   @Override
   public int hashCode() {
     return java.util.Objects.hash(
-        accept, attachment, worker, stage, fallback, channels, engine, host, IPAM, outcome);
+        accept,
+        attachment,
+        worker,
+        stage,
+        fallback,
+        channels,
+        span,
+        route,
+        parcels,
+        seal,
+        engine,
+        host,
+        IPAM,
+        outcome);
   }
 
   @Override
@@ -370,6 +467,10 @@ public class Workspace {
     sb.append(", stage=").append(stage);
     sb.append(", fallback=").append(fallback);
     sb.append(", channels=").append(channels);
+    sb.append(", span=").append(span);
+    sb.append(", route=").append(route);
+    sb.append(", parcels=").append(parcels);
+    sb.append(", seal=").append(seal);
     sb.append(", engine=").append(engine);
     sb.append(", host=").append(host);
     sb.append(", IPAM=").append(IPAM);

@@ -1315,6 +1315,17 @@ NestedMapHolder.static readonly __requiredNullableFields: ReadonlySet<string>
 NestedMapHolder.static readonly __stringDecimalFields: ReadonlySet<string>
 NestedMapHolder.static readonly __uuidFields: ReadonlySet<string>
 NestedMapHolder.with(patch: Partial<NestedMapHolder>): NestedMapHolder
+Network.__validate(): void
+Network.constructor(data?: Partial<Network>)
+Network.equals(other: unknown): boolean
+Network.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+Network.readonly name?: string | undefined
+Network.static readonly __decimalFields: ReadonlySet<string>
+Network.static readonly __propertyNames: ReadonlySet<string>
+Network.static readonly __requiredNullableFields: ReadonlySet<string>
+Network.static readonly __stringDecimalFields: ReadonlySet<string>
+Network.static readonly __uuidFields: ReadonlySet<string>
+Network.with(patch: Partial<Network>): Network
 NetworkException.constructor(message: string, options?: ApiErrorOptions)
 NetworkTimeoutException.constructor(message: string, options?: ApiErrorOptions)
 NotFoundException.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
@@ -1527,6 +1538,52 @@ Parcel.static readonly DISCRIMINATOR_DEFAULT: "Letter"
 Parcel.static readonly DISCRIMINATOR_MAPPING: Record<string, string>
 Parcel.static readonly DISCRIMINATOR_PROPERTY: "kind"
 Parcel.static readonly ONE_OF_SCHEMAS: string[]
+ParcelList.__validate(): void
+ParcelList.constructor(data?: Partial<ParcelList>)
+ParcelList.equals(other: unknown): boolean
+ParcelList.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+ParcelList.readonly page_size?: number | undefined
+ParcelList.readonly parcels?: ParcelListParcelsItem[] | undefined
+ParcelList.static readonly __decimalFields: ReadonlySet<string>
+ParcelList.static readonly __propertyNames: ReadonlySet<string>
+ParcelList.static readonly __requiredNullableFields: ReadonlySet<string>
+ParcelList.static readonly __stringDecimalFields: ReadonlySet<string>
+ParcelList.static readonly __uuidFields: ReadonlySet<string>
+ParcelList.with(patch: Partial<ParcelList>): ParcelList
+ParcelListParcelsItem.__validate(): void
+ParcelListParcelsItem.constructor(data?: Partial<ParcelListParcelsItem>)
+ParcelListParcelsItem.equals(other: unknown): boolean
+ParcelListParcelsItem.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+ParcelListParcelsItem.readonly id?: string | undefined
+ParcelListParcelsItem.readonly weight?: number | undefined
+ParcelListParcelsItem.static readonly __decimalFields: ReadonlySet<string>
+ParcelListParcelsItem.static readonly __propertyNames: ReadonlySet<string>
+ParcelListParcelsItem.static readonly __requiredNullableFields: ReadonlySet<string>
+ParcelListParcelsItem.static readonly __stringDecimalFields: ReadonlySet<string>
+ParcelListParcelsItem.static readonly __uuidFields: ReadonlySet<string>
+ParcelListParcelsItem.with(patch: Partial<ParcelListParcelsItem>): ParcelListParcelsItem
+ParcelSeal.asParcelSealBare(): object | null
+ParcelSeal.asParcelSealKeyed(): ParcelSealKeyed | null
+ParcelSeal.constructor(instance: ParcelSealType)
+ParcelSeal.equals(other: unknown): boolean
+ParcelSeal.getActualInstance(): ParcelSealType
+ParcelSeal.isParcelSealBare(): boolean
+ParcelSeal.isParcelSealKeyed(): boolean
+ParcelSeal.static readonly DISCRIMINATOR_MAPPING: Record<string, string>
+ParcelSeal.static readonly DISCRIMINATOR_PROPERTY: "kind"
+ParcelSeal.static readonly ONE_OF_SCHEMAS: string[]
+ParcelSealKeyed.__validate(): void
+ParcelSealKeyed.constructor(data?: Partial<ParcelSealKeyed>)
+ParcelSealKeyed.equals(other: unknown): boolean
+ParcelSealKeyed.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+ParcelSealKeyed.readonly key: string
+ParcelSealKeyed.readonly kind: string
+ParcelSealKeyed.static readonly __decimalFields: ReadonlySet<string>
+ParcelSealKeyed.static readonly __propertyNames: ReadonlySet<string>
+ParcelSealKeyed.static readonly __requiredNullableFields: ReadonlySet<string>
+ParcelSealKeyed.static readonly __stringDecimalFields: ReadonlySet<string>
+ParcelSealKeyed.static readonly __uuidFields: ReadonlySet<string>
+ParcelSealKeyed.with(patch: Partial<ParcelSealKeyed>): ParcelSealKeyed
 PartnerAuthClientCredentialsAuthenticator.constructor(host: string, clientId?: string, clientSecret?: string)
 PatchMemoResponseHeaders.readonly xArchived: boolean | undefined
 PatchMemoResponseHeaders.readonly xExpiresAt: Date | undefined
@@ -2174,6 +2231,18 @@ ProjectNotFound.static readonly __uuidFields: ReadonlySet<string>
 ProjectNotFound.with(patch: Partial<ProjectNotFound>): ProjectNotFound
 ProjectNotFoundException.constructor(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: ProjectNotFound | null, options?: ApiErrorOptions)
 ProjectNotFoundException.static fromErrorResponse(statusCode: number, responseHeaders: ResponseHeaders | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; readonly clock?: Clock; }): ApiException
+Range.__validate(): void
+Range.constructor(data?: Partial<Range>)
+Range.equals(other: unknown): boolean
+Range.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+Range.readonly max?: string | undefined
+Range.readonly min?: string | undefined
+Range.static readonly __decimalFields: ReadonlySet<string>
+Range.static readonly __propertyNames: ReadonlySet<string>
+Range.static readonly __requiredNullableFields: ReadonlySet<string>
+Range.static readonly __stringDecimalFields: ReadonlySet<string>
+Range.static readonly __uuidFields: ReadonlySet<string>
+Range.with(patch: Partial<Range>): Range
 Reading.__validate(): void
 Reading.constructor(data?: Partial<Reading>)
 Reading.equals(other: unknown): boolean
@@ -3276,6 +3345,10 @@ Workspace.readonly engine?: Runtime | undefined
 Workspace.readonly fallback?: ModelDefault | undefined
 Workspace.readonly host?: Platform | undefined
 Workspace.readonly outcome?: WorkspaceOutcomeEnum | undefined
+Workspace.readonly parcels?: ParcelList | undefined
+Workspace.readonly route?: Network | undefined
+Workspace.readonly seal?: ParcelSeal | undefined
+Workspace.readonly span?: Range | undefined
 Workspace.readonly stage?: Environment | undefined
 Workspace.readonly worker?: Thread | undefined
 Workspace.static readonly __decimalFields: ReadonlySet<string>
@@ -3440,6 +3513,7 @@ class ModelResult
 class Moments
 class NativeValues
 class NestedMapHolder
+class Network
 class NetworkException extends ApiException
 class NetworkTimeoutException extends NetworkException
 class NotFoundException<T = unknown> extends ClientException<T>
@@ -3465,6 +3539,10 @@ class Packet
 class PaginationException extends OpenAPIException
 class Paginator<T, C = never> implements AsyncIterable<T>
 class Parcel
+class ParcelList
+class ParcelListParcelsItem
+class ParcelSeal
+class ParcelSealKeyed
 class PartnerAuthClientCredentialsAuthenticator extends OAuth2ClientCredentialsAuthenticator
 class PatchMemoResponseHeaders
 class PayloadTooLargeException<T = unknown> extends ClientException<T>
@@ -3503,6 +3581,7 @@ class PriceBounds
 class ProblemsApi extends BaseApi implements ProblemsApiInterface
 class ProjectNotFound
 class ProjectNotFoundException extends NotFoundException<ProjectNotFound>
+class Range
 class Reading
 class ReadingInlineLevel
 class ReadingLevel
@@ -3808,6 +3887,7 @@ type LetterRoute = [string, number]
 type LinesEntryTypeEnum = (typeof LinesEntryTypeEnum)[keyof typeof LinesEntryTypeEnum]
 type Model2faSettingsValueValueType = Note | Tagged
 type OrderStatusEnum = (typeof OrderStatusEnum)[keyof typeof OrderStatusEnum]
+type ParcelSealType = ParcelSealKeyed | object
 type ParcelType = Letter | Packet
 type PetFoodType = (typeof PetFoodType)[keyof typeof PetFoodType]
 type PetFoodType2 = DryFood | WetFood

@@ -2678,6 +2678,17 @@ PetstoreClient.NestedMapHolder: func encode(to: any Encoder) throws
 PetstoreClient.NestedMapHolder: init(from: any Decoder) throws
 PetstoreClient.NestedMapHolder: init(scopes: [String: [String: Tag]]? = nil)
 PetstoreClient.NestedMapHolder: let scopes: [String: [String: Tag]]?
+PetstoreClient.Network: conforms to Swift.Decodable
+PetstoreClient.Network: conforms to Swift.Encodable
+PetstoreClient.Network: conforms to Swift.Equatable
+PetstoreClient.Network: conforms to Swift.Hashable
+PetstoreClient.Network: conforms to Swift.Sendable
+PetstoreClient.Network: conforms to Swift.SendableMetatype
+PetstoreClient.Network: func copy(name: String?? = .none) -> Network
+PetstoreClient.Network: func encode(to: any Encoder) throws
+PetstoreClient.Network: init(from: any Decoder) throws
+PetstoreClient.Network: init(name: String? = nil)
+PetstoreClient.Network: let name: String?
 PetstoreClient.NetworkException: conforms to FoundationEssentials.LocalizedError
 PetstoreClient.NetworkException: conforms to PetstoreClient.OpenAPIException
 PetstoreClient.NetworkException: conforms to Swift.Error
@@ -3061,6 +3072,63 @@ PetstoreClient.Parcel: var asLetter: Letter? { get }
 PetstoreClient.Parcel: var asPacket: Packet? { get }
 PetstoreClient.Parcel: var isLetter: Bool { get }
 PetstoreClient.Parcel: var isPacket: Bool { get }
+PetstoreClient.ParcelList: conforms to Swift.Decodable
+PetstoreClient.ParcelList: conforms to Swift.Encodable
+PetstoreClient.ParcelList: conforms to Swift.Equatable
+PetstoreClient.ParcelList: conforms to Swift.Hashable
+PetstoreClient.ParcelList: conforms to Swift.Sendable
+PetstoreClient.ParcelList: conforms to Swift.SendableMetatype
+PetstoreClient.ParcelList: func copy(pageSize: Int64?? = .none, parcels: [ParcelListParcelsItem]?? = .none) -> ParcelList
+PetstoreClient.ParcelList: func encode(to: any Encoder) throws
+PetstoreClient.ParcelList: init(from: any Decoder) throws
+PetstoreClient.ParcelList: init(pageSize: Int64? = nil, parcels: [ParcelListParcelsItem]? = nil)
+PetstoreClient.ParcelList: let pageSize: Int64?
+PetstoreClient.ParcelList: let parcels: [ParcelListParcelsItem]?
+PetstoreClient.ParcelListParcelsItem: conforms to Swift.Decodable
+PetstoreClient.ParcelListParcelsItem: conforms to Swift.Encodable
+PetstoreClient.ParcelListParcelsItem: conforms to Swift.Equatable
+PetstoreClient.ParcelListParcelsItem: conforms to Swift.Hashable
+PetstoreClient.ParcelListParcelsItem: conforms to Swift.Sendable
+PetstoreClient.ParcelListParcelsItem: conforms to Swift.SendableMetatype
+PetstoreClient.ParcelListParcelsItem: func copy(id: String?? = .none, weight: Int64?? = .none) -> ParcelListParcelsItem
+PetstoreClient.ParcelListParcelsItem: func encode(to: any Encoder) throws
+PetstoreClient.ParcelListParcelsItem: init(from: any Decoder) throws
+PetstoreClient.ParcelListParcelsItem: init(id: String? = nil, weight: Int64? = nil)
+PetstoreClient.ParcelListParcelsItem: let id: String?
+PetstoreClient.ParcelListParcelsItem: let weight: Int64?
+PetstoreClient.ParcelSeal: conforms to Swift.Copyable
+PetstoreClient.ParcelSeal: conforms to Swift.Decodable
+PetstoreClient.ParcelSeal: conforms to Swift.Encodable
+PetstoreClient.ParcelSeal: conforms to Swift.Equatable
+PetstoreClient.ParcelSeal: conforms to Swift.Hashable
+PetstoreClient.ParcelSeal: conforms to Swift.Sendable
+PetstoreClient.ParcelSeal: conforms to Swift.SendableMetatype
+PetstoreClient.ParcelSeal: func actualInstance() -> Any
+PetstoreClient.ParcelSeal: func actualInstance<T>(as: T.Type) -> T?
+PetstoreClient.ParcelSeal: func encode(to: any Encoder) throws
+PetstoreClient.ParcelSeal: func hash(into: inout Hasher)
+PetstoreClient.ParcelSeal: init(_: AnyCodable)
+PetstoreClient.ParcelSeal: init(_: ParcelSealKeyed)
+PetstoreClient.ParcelSeal: init(from: any Decoder) throws
+PetstoreClient.ParcelSeal: static func == (: ParcelSeal,: ParcelSeal) -> Bool
+PetstoreClient.ParcelSeal: static func fromAnyCodable(_: AnyCodable) -> ParcelSeal
+PetstoreClient.ParcelSeal: static func fromParcelSealKeyed(_: ParcelSealKeyed) -> ParcelSeal
+PetstoreClient.ParcelSeal: var asAnyCodable: AnyCodable? { get }
+PetstoreClient.ParcelSeal: var asParcelSealKeyed: ParcelSealKeyed? { get }
+PetstoreClient.ParcelSeal: var isAnyCodable: Bool { get }
+PetstoreClient.ParcelSeal: var isParcelSealKeyed: Bool { get }
+PetstoreClient.ParcelSealKeyed: conforms to Swift.Decodable
+PetstoreClient.ParcelSealKeyed: conforms to Swift.Encodable
+PetstoreClient.ParcelSealKeyed: conforms to Swift.Equatable
+PetstoreClient.ParcelSealKeyed: conforms to Swift.Hashable
+PetstoreClient.ParcelSealKeyed: conforms to Swift.Sendable
+PetstoreClient.ParcelSealKeyed: conforms to Swift.SendableMetatype
+PetstoreClient.ParcelSealKeyed: func copy(kind: String? = nil, key: String? = nil) -> ParcelSealKeyed
+PetstoreClient.ParcelSealKeyed: func encode(to: any Encoder) throws
+PetstoreClient.ParcelSealKeyed: init(from: any Decoder) throws
+PetstoreClient.ParcelSealKeyed: init(kind: String = "keyed", key: String)
+PetstoreClient.ParcelSealKeyed: let key: String
+PetstoreClient.ParcelSealKeyed: let kind: String
 PetstoreClient.PartnerAuthClientCredentialsAuthenticator: conforms to PetstoreClient.AccessTokenInvalidating
 PetstoreClient.PartnerAuthClientCredentialsAuthenticator: conforms to PetstoreClient.Authenticator
 PetstoreClient.PartnerAuthClientCredentialsAuthenticator: conforms to PetstoreClient.HttpAwareAuthenticator
@@ -4021,6 +4089,18 @@ PetstoreClient.ProjectNotFoundException: inherits from PetstoreClient.NotFoundEx
 PetstoreClient.ProjectNotFoundException: init(message: String = "", responseBody: String? = nil, responseHeaders: ResponseHeaders? = nil, errorBody: ProjectNotFound? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
 PetstoreClient.ProjectNotFoundException: static func fromErrorResponse(statusCode: Int, headers: ResponseHeaders?, body: String, requestMethod: String?, requestPath: String?) -> ApiException
 PetstoreClient.ProjectNotFoundException: var typedErrorBody: ProjectNotFound? { get }
+PetstoreClient.Range: conforms to Swift.Decodable
+PetstoreClient.Range: conforms to Swift.Encodable
+PetstoreClient.Range: conforms to Swift.Equatable
+PetstoreClient.Range: conforms to Swift.Hashable
+PetstoreClient.Range: conforms to Swift.Sendable
+PetstoreClient.Range: conforms to Swift.SendableMetatype
+PetstoreClient.Range: func copy(min: String?? = .none, max: String?? = .none) -> Range
+PetstoreClient.Range: func encode(to: any Encoder) throws
+PetstoreClient.Range: init(from: any Decoder) throws
+PetstoreClient.Range: init(min: String? = nil, max: String? = nil)
+PetstoreClient.Range: let max: String?
+PetstoreClient.Range: let min: String?
 PetstoreClient.Rank: case high
 PetstoreClient.Rank: case low
 PetstoreClient.Rank: case medium
@@ -5977,9 +6057,9 @@ PetstoreClient.Workspace: conforms to Swift.Equatable
 PetstoreClient.Workspace: conforms to Swift.Hashable
 PetstoreClient.Workspace: conforms to Swift.Sendable
 PetstoreClient.Workspace: conforms to Swift.SendableMetatype
-PetstoreClient.Workspace: func copy(accept: String?? = .none, attachment: File?? = .none, worker: Thread?? = .none, stage: Environment?? = .none, fallback: ModelDefault?? = .none, channels: WorkspaceChannels?? = .none, engine: Runtime?? = .none, host: Platform?? = .none, ipam: IPAM?? = .none, outcome: WorkspaceOutcomeEnum?? = .none) -> Workspace
+PetstoreClient.Workspace: func copy(accept: String?? = .none, attachment: File?? = .none, worker: Thread?? = .none, stage: Environment?? = .none, fallback: ModelDefault?? = .none, channels: WorkspaceChannels?? = .none, span: Range?? = .none, route: Network?? = .none, parcels: ParcelList?? = .none, seal: ParcelSeal?? = .none, engine: Runtime?? = .none, host: Platform?? = .none, ipam: IPAM?? = .none, outcome: WorkspaceOutcomeEnum?? = .none) -> Workspace
 PetstoreClient.Workspace: func encode(to: any Encoder) throws
-PetstoreClient.Workspace: init(accept: String? = nil, attachment: File? = nil, worker: Thread? = nil, stage: Environment? = nil, fallback: ModelDefault? = nil, channels: WorkspaceChannels? = nil, engine: Runtime? = nil, host: Platform? = nil, ipam: IPAM? = nil, outcome: WorkspaceOutcomeEnum? = nil)
+PetstoreClient.Workspace: init(accept: String? = nil, attachment: File? = nil, worker: Thread? = nil, stage: Environment? = nil, fallback: ModelDefault? = nil, channels: WorkspaceChannels? = nil, span: Range? = nil, route: Network? = nil, parcels: ParcelList? = nil, seal: ParcelSeal? = nil, engine: Runtime? = nil, host: Platform? = nil, ipam: IPAM? = nil, outcome: WorkspaceOutcomeEnum? = nil)
 PetstoreClient.Workspace: init(from: any Decoder) throws
 PetstoreClient.Workspace: let accept: String?
 PetstoreClient.Workspace: let attachment: File?
@@ -5989,6 +6069,10 @@ PetstoreClient.Workspace: let fallback: ModelDefault?
 PetstoreClient.Workspace: let host: Platform?
 PetstoreClient.Workspace: let ipam: IPAM?
 PetstoreClient.Workspace: let outcome: WorkspaceOutcomeEnum?
+PetstoreClient.Workspace: let parcels: ParcelList?
+PetstoreClient.Workspace: let route: Network?
+PetstoreClient.Workspace: let seal: ParcelSeal?
+PetstoreClient.Workspace: let span: Range?
 PetstoreClient.Workspace: let stage: Environment?
 PetstoreClient.Workspace: let worker: Thread?
 PetstoreClient.WorkspaceChannels: conforms to Swift.Copyable
@@ -6395,6 +6479,7 @@ PetstoreClient: struct ModelResult
 PetstoreClient: struct Moments
 PetstoreClient: struct NativeValues
 PetstoreClient: struct NestedMapHolder
+PetstoreClient: struct Network
 PetstoreClient: struct Note
 PetstoreClient: struct NoticeAcknowledgement
 PetstoreClient: struct NullableBalance
@@ -6409,6 +6494,10 @@ PetstoreClient: struct Page<T, C> where T: Sendable, C: Sendable
 PetstoreClient: struct PaginationException
 PetstoreClient: struct Paginator<T, C> where T: Sendable, C: Sendable
 PetstoreClient: struct Parcel
+PetstoreClient: struct ParcelList
+PetstoreClient: struct ParcelListParcelsItem
+PetstoreClient: struct ParcelSeal
+PetstoreClient: struct ParcelSealKeyed
 PetstoreClient: struct PatchMemoOptions
 PetstoreClient: struct PatchMemoResponseHeaders
 PetstoreClient: struct Pet
@@ -6446,6 +6535,7 @@ PetstoreClient: struct PriceBounds
 PetstoreClient: struct ProbeHealthOptions
 PetstoreClient: struct ProbeHealthProbeParameter
 PetstoreClient: struct ProjectNotFound
+PetstoreClient: struct Range
 PetstoreClient: struct ReadPetAsMachineOptions
 PetstoreClient: struct Reading
 PetstoreClient: struct ReadingInlineLevel
