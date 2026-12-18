@@ -885,6 +885,7 @@ class AbstractBetterCodegenTest {
       final String model = Files.readString(
           files.filter(f -> f.endsWith("seconds.ts")).findFirst().orElseThrow());
       assertTrue(model.contains("isDecimal?.(inst) === true"), model);
+      assertTrue(model.contains("rawJson(text)"), model);
     }
   }
 
