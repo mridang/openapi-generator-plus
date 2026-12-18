@@ -2116,6 +2116,59 @@ fn an_absent_field_decodes_to_its_declared_schema_default() {
 }
 
 #[test]
+/* bhv: models711 */
+fn a_nullable_property_that_is_explicitly_null_holds_null_and_is_not_replaced_by_its_default() {
+    use {{packageName}}::models::Defaults;
+    let decoded: Defaults = serde_json::from_str(r#"{"label":null}"#).unwrap();
+    assert!(decoded.label.is_none());
+}
+
+#[test]
+/* bhv: models712 */
+fn a_nullable_property_decoded_with_a_value_holds_that_value() {
+    use {{packageName}}::models::Defaults;
+    let decoded: Defaults = serde_json::from_str(r#"{"label":"kept"}"#).unwrap();
+    assert_eq!(decoded.label.as_deref(), Some("kept"));
+}
+
+#[test]
+/* bhv: models714 */
+fn a_nullable_property_that_holds_null_is_written_as_null() {
+    use {{packageName}}::models::Defaults;
+    let decoded: Defaults = serde_json::from_str(r#"{"label":null}"#).unwrap();
+    let wire: serde_json::Value = serde_json::from_str(&serde_json::to_string(&decoded).unwrap()).unwrap();
+    assert!(wire.get("label").is_some_and(serde_json::Value::is_null));
+}
+
+#[test]
+/* bhv: models715 */
+fn a_nullable_property_that_holds_a_value_is_written_as_the_json_of_that_value() {
+    use {{packageName}}::models::Defaults;
+    let decoded: Defaults = serde_json::from_str(r#"{"label":"kept"}"#).unwrap();
+    let wire: serde_json::Value = serde_json::from_str(&serde_json::to_string(&decoded).unwrap()).unwrap();
+    assert_eq!(wire["label"], serde_json::json!("kept"));
+}
+
+#[test]
+/* bhv: models716 */
+fn a_json_null_read_and_written_again_stays_null_and_does_not_become_the_default() {
+    use {{packageName}}::models::Defaults;
+    let once: Defaults = serde_json::from_str(r#"{"label":null}"#).unwrap();
+    let again: Defaults = serde_json::from_str(&serde_json::to_string(&once).unwrap()).unwrap();
+    assert_eq!(again.label, None);
+}
+
+#[test]
+/* bhv: models718 */
+fn a_json_value_decodes_to_a_nullable_property_that_holds_that_value_and_encodes_back_unchanged() {
+    use {{packageName}}::models::Defaults;
+    let decoded: Defaults = serde_json::from_str(r#"{"label":"kept"}"#).unwrap();
+    assert_eq!(decoded.label.as_deref(), Some("kept"));
+    let wire: serde_json::Value = serde_json::from_str(&serde_json::to_string(&decoded).unwrap()).unwrap();
+    assert_eq!(wire["label"], serde_json::json!("kept"));
+}
+
+#[test]
 /* bhv: serialization098 */
 fn an_unset_optional_field_is_left_out_of_the_serialized_output_at_any_depth() {
     use {{packageName}}::models::{Category, Pet};
