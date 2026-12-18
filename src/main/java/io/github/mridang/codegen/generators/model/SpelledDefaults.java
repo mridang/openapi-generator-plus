@@ -68,6 +68,7 @@ public final class SpelledDefaults {
                 for (final DecidedModel.Field field : ((DecidedModel) view).fields()) {
                     DecidedModel.Field next = field;
                     if (field.defaultText() == null && spelled.containsKey(field.wireName())
+                            && !isObjectModelField(field)
                             && !isImplicitContainerOnNonContainer(
                                     containers.contains(field.wireName()), implicit.contains(field.wireName()), field)) {
                         next = field.withSpelledDefault(spelled.get(field.wireName()),
@@ -129,6 +130,16 @@ public final class SpelledDefaults {
             final boolean container, final boolean implicit, final DecidedModel.Field field) {
         final Shape shape = field.shape();
         return container && implicit && shape != null && !shape.list() && !shape.map() && !shape.tuple();
+    }
+
+    /**
+     * Whether the field holds a model: a model-typed property that also lists additional properties has
+     * the base class's map literal as its default, which is no value of the model's type. A model's
+     * declared default is decided before this overlay, so none is left to spell here.
+     */
+    static boolean isObjectModelField(final DecidedModel.Field field) {
+        final Shape shape = field.shape();
+        return shape != null && shape.object() && !shape.freeForm() && shape.refName() != null;
     }
 
     /** Whether a spelled default is the descriptor's literal for an empty list or map. */

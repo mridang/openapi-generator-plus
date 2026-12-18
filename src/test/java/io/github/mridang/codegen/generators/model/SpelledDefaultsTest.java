@@ -89,4 +89,23 @@ class SpelledDefaultsTest {
         assertFalse(SpelledDefaults.isImplicitContainerOnNonContainer(true, true, tags));
         assertFalse(SpelledDefaults.isImplicitContainerOnNonContainer(true, false, result));
     }
+
+    @Test
+    void aFieldThatHoldsAModelTakesNoSpelledDefault() {
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("element", new Schema<>().$ref("#/components/schemas/Node"));
+        props.put("tags", array(string(null)));
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        Map<String, Schema<?>> nodeProps = new LinkedHashMap<>();
+        nodeProps.put("key", string(null));
+        components.put("Node", object(nodeProps));
+        components.put("Holder", object(props));
+        List<DecidedModel.Field> fields =
+                SharedModelGenerator.generate(components, ModelFixtures.java()).models().get(ModelId.of("Holder")).fields();
+        DecidedModel.Field element = fields.stream().filter(f -> f.wireName().equals("element")).findFirst().orElseThrow();
+        DecidedModel.Field tags = fields.stream().filter(f -> f.wireName().equals("tags")).findFirst().orElseThrow();
+
+        assertTrue(SpelledDefaults.isObjectModelField(element));
+        assertFalse(SpelledDefaults.isObjectModelField(tags));
+    }
 }
