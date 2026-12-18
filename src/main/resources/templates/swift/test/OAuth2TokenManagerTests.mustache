@@ -1585,7 +1585,7 @@ import Testing
         #expect(error?.code == nil)
         #expect(error?.errorDescription?.contains("plain text failure") == true)
     }
-{{#hasOAuth2DeviceAuthorization}}
+{{#swiftClient.deviceAuthorization}}
 
     // MARK: - Device authorization (RFC 8628)
 
@@ -1799,5 +1799,5 @@ import Testing
         #expect(client.requests[0].body == "client_id=device-client&scope=pets%3Aread+pets%3Awrite")
         #expect(client.requests[1].url == "https://auth.example.com/oauth/token")
     }
-{{/hasOAuth2DeviceAuthorization}}
+{{/swiftClient.deviceAuthorization}}
 }

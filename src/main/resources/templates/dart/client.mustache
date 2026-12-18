@@ -9,28 +9,20 @@ import 'clock.dart';
 import 'configuration.dart';
 import 'default_api_client.dart';
 import 'transport_options.dart';
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#dartApiGroups}}
 import 'api/{{classFilename}}.dart';
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/dartApiGroups}}
 
 /// The contract of [{{clientClassName}}]: every API group typed as its group interface, plus
 /// `close()`. Depend on it instead of the class to substitute a hand-written fake client in your
 /// own tests; a fake client built from fake groups opens no connection, and closing it does
 /// nothing.
 abstract interface class {{clientClassName}}Interface {
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#dartApiGroups}}
   /// API operations for the {{classname}} group.
   {{classname}}Interface get {{clientPropertyName}};
 
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/dartApiGroups}}
   /// Closes the client; a fake client has nothing to release.
   void close();
 }
@@ -60,15 +52,11 @@ abstract interface class {{clientClassName}}Interface {
 /// );
 /// ```
 class {{clientClassName}} implements {{clientClassName}}Interface {
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#dartApiGroups}}
   /// API operations for the {{classname}} group.
   @override
   final {{classname}} {{clientPropertyName}};
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/dartApiGroups}}
 
   final DefaultApiClient _apiClient;
 
@@ -79,13 +67,13 @@ class {{clientClassName}} implements {{clientClassName}}Interface {
     required DefaultApiClient apiClient,
     CallHook? callHook,
   }) : _apiClient = apiClient,
-       {{#apiInfo}}{{#apis}}{{#operations}}{{clientPropertyName}} = _create{{classname}}(host, authenticator, schemes, apiClient, callHook){{^-last}},
-       {{/-last}}{{#-last}};{{/-last}}{{/operations}}{{/apis}}{{/apiInfo}}
+       {{#dartApiGroups}}{{clientPropertyName}} = _create{{classname}}(host, authenticator, schemes, apiClient, callHook){{#continues}},
+       {{/continues}}{{#ends}};{{/ends}}{{/dartApiGroups}}
 
   /// Creates a new client from its credentials and transport options.
   ///
   /// Each security scheme of the API has one optional credential, named after
-  /// the scheme{{#clientSchemes}}{{#-first}} (`{{/-first}}{{paramName}}{{^-last}}`, `{{/-last}}{{#-last}}`){{/-last}}{{/clientSchemes}}. An operation uses the credential
+  /// the scheme{{#dartSchemeNotes}} (`{{#names}}{{paramName}}{{#continues}}`, `{{/continues}}{{/names}}`){{/dartSchemeNotes}}. An operation uses the credential
   /// of the scheme its spec requires, and there is no per-call override. When
   /// no scheme you configured matches, the operation uses [authenticator] if
   /// one is given and otherwise fails before a request is sent. The base URL
@@ -104,17 +92,17 @@ class {{clientClassName}} implements {{clientClassName}}Interface {
   ///     (see [CallHook])
   factory {{clientClassName}}({
     Authenticator? authenticator,
-{{#clientSchemes}}
+{{#dartSchemes}}
     Authenticator? {{paramName}},
-{{/clientSchemes}}
+{{/dartSchemes}}
     TransportOptions? transportOptions,
     CallHook? callHook,
     Clock? clock,
   }) {
     final schemes = <String, Authenticator>{
-{{#clientSchemes}}
+{{#dartSchemes}}
       if ({{paramName}} != null) '{{schemeName}}': {{paramName}},
-{{/clientSchemes}}
+{{/dartSchemes}}
     };
     final host = authenticator ?? (schemes.isEmpty ? null : schemes.values.first);
     if (host == null) {
@@ -138,9 +126,7 @@ class {{clientClassName}} implements {{clientClassName}}Interface {
     );
   }
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#dartApiGroups}}
   static {{classname}} _create{{classname}}(
     Authenticator host,
     Authenticator? authenticator,
@@ -157,9 +143,7 @@ class {{clientClassName}} implements {{clientClassName}}Interface {
       schemeAuthenticators: schemes,
     );
   }
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/dartApiGroups}}
 
   /// Releases the HTTP transport this client built for itself.
   ///
@@ -175,7 +159,7 @@ class {{clientClassName}} implements {{clientClassName}}Interface {
   ///
   /// The token is [accessToken], or what [tokenProvider] returns on every
   /// request (use it for a token that rotates or expires), or, when neither is
-  /// given, the value of the `{{#lambda.uppercase}}{{packageName}}{{/lambda.uppercase}}_TOKEN` environment variable read
+  /// given, the value of the `{{dartTokenPrefix}}_TOKEN` environment variable read
   /// now. When no token is found the client is not built: an [ArgumentError] is
   /// thrown.
   ///

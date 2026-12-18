@@ -1,4 +1,4 @@
-{{#generateTests}}
+{{#elixirView.tests}}
 defmodule {{moduleName}}.Api.StoreApiTest do
   use ExUnit.Case, async: true
 
@@ -906,7 +906,8 @@ defmodule {{moduleName}}.Api.StoreApiTest do
     {[tier: %{{moduleName}}.Models.AllowanceTier{level: -1}], "tier.level must be greater than or equal to 0"},
     {[tier: %{{moduleName}}.Models.AllowanceTier{name: "abcd"}], "tier.name must be at most 3 characters long"},
     {[parts: [%{{moduleName}}.Models.AllowanceTier{level: 0}, %{{moduleName}}.Models.AllowanceTier{level: -1}]],
-     "parts[1].level must be greater than or equal to 0"}
+     "parts[1].level must be greater than or equal to 0"},
+    {[badges: MapSet.new([%{{moduleName}}.Models.AllowanceBadge{code: "bad"}])], "badges[0].code must match the pattern ^[A-Z]+$"}
   ]
 
   defp validating_store_api do
@@ -1041,4 +1042,4 @@ defmodule {{moduleName}}.Api.StoreApiTest do
   end
 
 end
-{{/generateTests}}
+{{/elixirView.tests}}

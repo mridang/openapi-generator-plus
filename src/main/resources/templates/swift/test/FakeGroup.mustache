@@ -16,132 +16,79 @@ private final class Fake{{classname}}: {{classname}}Protocol, @unchecked Sendabl
         lock.unlock()
     }
 {{#operation}}
-{{#vendorExtensions.op.streamOnly}}
+{{#vendorExtensions.swiftView.streams}}
 
-{{#isDeprecated}}
-    @available(*, deprecated, message: "This operation is deprecated.")
-{{/isDeprecated}}
-    public func {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.op.signatureArgs}}{{paramName}}: {{#isServer}}(any {{{dataType}}}){{/isServer}}{{^isServer}}{{{dataType}}}{{/isServer}}{{#isBody}}{{#nullable}}?{{/nullable}}{{/isBody}}{{#isOptions}}{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{#isServer}}?{{/isServer}}{{^-last}}, {{/-last}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType: String?{{/vendorExtensions.op.hasMultipleConsumes}}{{#vendorExtensions.op.signatureArgs.0}}, {{/vendorExtensions.op.signatureArgs.0}}streamOptions: StreamOptions?) async throws -> {{{returnType}}} {
+{{>api/deprecation}}
+    public func {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameter}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{#vendorExtensions.swiftView.contentTypeChoices}}, requestContentType: String?{{/vendorExtensions.swiftView.contentTypeChoices}}{{vendorExtensions.swiftView.afterSignature}}streamOptions: StreamOptions?) async throws -> {{{returnType}}} {
         let parts: [String] = [
-{{#vendorExtensions.op.signatureArgs}}
-{{#isPath}}
-            String(describing: {{paramName}}),
-{{/isPath}}
-{{/vendorExtensions.op.signatureArgs}}
-        ]
+{{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.recordedPath}}}{{/vendorExtensions.swiftView.signature}}        ]
         var call = "{{vendorExtensions.op.streamMethodName}}(" + parts.joined(separator: ",") + ")"
-{{#vendorExtensions.op.signatureArgs}}
-{{#isOptions}}
-{{^vendorExtensions.op.optionsParamRequired}}
-        call += options == nil ? " options=none" : " options=set"
-{{/vendorExtensions.op.optionsParamRequired}}
-{{#vendorExtensions.op.optionsParamRequired}}
-        call += " options=set"
-{{/vendorExtensions.op.optionsParamRequired}}
-{{/isOptions}}
-{{/vendorExtensions.op.signatureArgs}}
-        record(call)
+{{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.recordedOptions}}}{{/vendorExtensions.swiftView.signature}}        record(call)
         throw NotFoundException(message: "missing")
     }
-{{/vendorExtensions.op.streamOnly}}
-{{^vendorExtensions.op.streamOnly}}
+{{/vendorExtensions.swiftView.streams}}
+{{#vendorExtensions.swiftView.calls}}
 
-{{#isDeprecated}}
-    @available(*, deprecated, message: "This operation is deprecated.")
-{{/isDeprecated}}
-    public func {{operationId}}({{#vendorExtensions.op.signatureArgs}}{{paramName}}: {{#isServer}}(any {{{dataType}}}){{/isServer}}{{^isServer}}{{{dataType}}}{{/isServer}}{{#isBody}}{{#nullable}}?{{/nullable}}{{/isBody}}{{#isOptions}}{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{#isServer}}?{{/isServer}}{{^-last}}, {{/-last}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType: String?{{/vendorExtensions.op.hasMultipleConsumes}}) async throws{{#returnType}} -> {{{.}}}{{/returnType}} {
+{{>api/deprecation}}
+    public func {{operationId}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameter}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{#vendorExtensions.swiftView.contentTypeChoices}}, requestContentType: String?{{/vendorExtensions.swiftView.contentTypeChoices}}) async throws{{#vendorExtensions.swiftView.returns}} -> {{{.}}}{{/vendorExtensions.swiftView.returns}} {
         let parts: [String] = [
-{{#vendorExtensions.op.signatureArgs}}
-{{#isPath}}
-            String(describing: {{paramName}}),
-{{/isPath}}
-{{/vendorExtensions.op.signatureArgs}}
-        ]
+{{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.recordedPath}}}{{/vendorExtensions.swiftView.signature}}        ]
         var call = "{{operationId}}(" + parts.joined(separator: ",") + ")"
-{{#vendorExtensions.op.signatureArgs}}
-{{#isOptions}}
-{{^vendorExtensions.op.optionsParamRequired}}
-        call += options == nil ? " options=none" : " options=set"
-{{/vendorExtensions.op.optionsParamRequired}}
-{{#vendorExtensions.op.optionsParamRequired}}
-        call += " options=set"
-{{/vendorExtensions.op.optionsParamRequired}}
-{{/isOptions}}
-{{/vendorExtensions.op.signatureArgs}}
-        record(call)
+{{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.recordedOptions}}}{{/vendorExtensions.swiftView.signature}}        record(call)
         throw NotFoundException(message: "missing")
     }
 
-{{#isDeprecated}}
-    @available(*, deprecated, message: "This operation is deprecated.")
-{{/isDeprecated}}
-    public func {{operationId}}WithHTTPInfo({{#vendorExtensions.op.signatureArgs}}{{paramName}}: {{#isServer}}(any {{{dataType}}}){{/isServer}}{{^isServer}}{{{dataType}}}{{/isServer}}{{#isBody}}{{#nullable}}?{{/nullable}}{{/isBody}}{{#isOptions}}{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{#isServer}}?{{/isServer}}{{^-last}}, {{/-last}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType: String?{{/vendorExtensions.op.hasMultipleConsumes}}) async throws -> ApiResult<{{#returnType}}{{{.}}}{{/returnType}}{{^returnType}}Void{{/returnType}}> {
+{{>api/deprecation}}
+    public func {{operationId}}WithHTTPInfo({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameter}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{#vendorExtensions.swiftView.contentTypeChoices}}, requestContentType: String?{{/vendorExtensions.swiftView.contentTypeChoices}}) async throws -> ApiResult<{{{vendorExtensions.decidedCall.callReturnOrBoxedVoid}}}> {
         let parts: [String] = [
-{{#vendorExtensions.op.signatureArgs}}
-{{#isPath}}
-            String(describing: {{paramName}}),
-{{/isPath}}
-{{/vendorExtensions.op.signatureArgs}}
-        ]
+{{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.recordedPath}}}{{/vendorExtensions.swiftView.signature}}        ]
         var call = "{{operationId}}WithHTTPInfo(" + parts.joined(separator: ",") + ")"
-{{#vendorExtensions.op.signatureArgs}}
-{{#isOptions}}
-{{^vendorExtensions.op.optionsParamRequired}}
-        call += options == nil ? " options=none" : " options=set"
-{{/vendorExtensions.op.optionsParamRequired}}
-{{#vendorExtensions.op.optionsParamRequired}}
-        call += " options=set"
-{{/vendorExtensions.op.optionsParamRequired}}
-{{/isOptions}}
-{{/vendorExtensions.op.signatureArgs}}
-        record(call)
+{{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.recordedOptions}}}{{/vendorExtensions.swiftView.signature}}        record(call)
         throw NotFoundException(message: "missing")
     }
-{{#vendorExtensions.op.hasPagesMethod}}
+{{#vendorExtensions.swiftView.pages}}
 
-{{#isDeprecated}}
-    @available(*, deprecated, message: "This operation is deprecated.")
-{{/isDeprecated}}
-    public func {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.op.signatureArgs}}{{paramName}}: {{#isServer}}(any {{{dataType}}}){{/isServer}}{{^isServer}}{{{dataType}}}{{/isServer}}{{#isBody}}{{#nullable}}?{{/nullable}}{{/isBody}}{{#isOptions}}{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{#isServer}}?{{/isServer}}{{^-last}}, {{/-last}}{{/vendorExtensions.op.signatureArgs}}) -> {{{vendorExtensions.op.pagination.paginatorType}}} {
+{{>api/deprecation}}
+    public func {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameter}}}{{separator}}{{/vendorExtensions.swiftView.signature}}) -> {{{vendorExtensions.op.pagination.paginatorType}}} {
         record("{{vendorExtensions.op.pagesMethodName}}")
-{{#vendorExtensions.op.pagination.isToken}}
+{{#vendorExtensions.swiftView.tokenPaging}}
         return Paginator<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}>.ofCursor(
             start: nil, requestPath: "",
             fetch: { (_: {{{vendorExtensions.op.pagination.cursorType}}}?) async throws -> ApiResult<{{{returnType}}}> in throw NotFoundException(message: "missing") },
             items: { _ in nil }, next: { _ in nil })
-{{/vendorExtensions.op.pagination.isToken}}
-{{#vendorExtensions.op.pagination.isId}}
+{{/vendorExtensions.swiftView.tokenPaging}}
+{{#vendorExtensions.swiftView.idPaging}}
         return Paginator<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}>.ofCursor(
             start: nil, requestPath: "",
             fetch: { (_: {{{vendorExtensions.op.pagination.cursorType}}}?) async throws -> ApiResult<{{{returnType}}}> in throw NotFoundException(message: "missing") },
             items: { _ in nil }, next: { _ in nil }, hasMore: { _ in nil })
-{{/vendorExtensions.op.pagination.isId}}
-{{#vendorExtensions.op.pagination.isOffset}}
+{{/vendorExtensions.swiftView.idPaging}}
+{{#vendorExtensions.swiftView.offsetPaging}}
         return Paginator<{{{vendorExtensions.op.pagination.itemType}}}, Int>.ofOffset(
             start: nil, requestPath: "",
             fetch: { (_: Int?) async throws -> ApiResult<{{{returnType}}}> in throw NotFoundException(message: "missing") },
             items: { _ in nil })
-{{/vendorExtensions.op.pagination.isOffset}}
-{{#vendorExtensions.op.pagination.isPage}}
+{{/vendorExtensions.swiftView.offsetPaging}}
+{{#vendorExtensions.swiftView.numberPaging}}
         return Paginator<{{{vendorExtensions.op.pagination.itemType}}}, Int>.ofPage(
             start: nil, requestPath: "",
             fetch: { (_: Int?) async throws -> ApiResult<{{{returnType}}}> in throw NotFoundException(message: "missing") },
             items: { _ in nil })
-{{/vendorExtensions.op.pagination.isPage}}
-{{#vendorExtensions.op.pagination.isLink}}
+{{/vendorExtensions.swiftView.numberPaging}}
+{{#vendorExtensions.swiftView.linkPaging}}
         return Paginator<{{{vendorExtensions.op.pagination.itemType}}}, Void>.ofLink(
             baseURL: "", requestPath: "",
             fetch: { (_: String?) async throws -> ApiResult<{{{returnType}}}> in throw NotFoundException(message: "missing") },
             items: { _ in nil })
-{{/vendorExtensions.op.pagination.isLink}}
-{{#vendorExtensions.op.pagination.isBody}}
+{{/vendorExtensions.swiftView.linkPaging}}
+{{#vendorExtensions.swiftView.bodyPaging}}
         return Paginator<{{{vendorExtensions.op.pagination.itemType}}}, Void>.ofNextUrl(
             baseURL: "", requestPath: "",
             fetch: { (_: String?) async throws -> ApiResult<{{{returnType}}}> in throw NotFoundException(message: "missing") },
             items: { _ in nil }, next: { _ in nil })
-{{/vendorExtensions.op.pagination.isBody}}
+{{/vendorExtensions.swiftView.bodyPaging}}
     }
-{{/vendorExtensions.op.hasPagesMethod}}
-{{/vendorExtensions.op.streamOnly}}
+{{/vendorExtensions.swiftView.pages}}
+{{/vendorExtensions.swiftView.calls}}
 {{/operation}}
 }

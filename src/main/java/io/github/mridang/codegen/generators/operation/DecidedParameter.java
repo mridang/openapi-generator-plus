@@ -45,6 +45,8 @@ public final class DecidedParameter {
     }
 
     private final CodegenParameter parameter;
+    private io.github.mridang.codegen.generators.PresenceSyntax syntax =
+            new io.github.mridang.codegen.generators.PresenceSyntax();
     private final Query query;
     private final boolean stringTyped;
     private final String getterName;
@@ -79,6 +81,42 @@ public final class DecidedParameter {
 
     private static boolean flag(CodegenParameter parameter, String key) {
         return parameter.vendorExtensions != null && Boolean.TRUE.equals(parameter.vendorExtensions.get(key));
+    }
+
+    /**
+     * Gives the parameter the forms the language writes by presence.
+     *
+     * @param forms the language's presence syntax
+     * @return this parameter
+     */
+    @edu.umd.cs.findbugs.annotations.SuppressFBWarnings(value = "EI_EXPOSE_REP2",
+            justification = "the syntax is the language's declaration and is only read")
+    public DecidedParameter withSyntax(io.github.mridang.codegen.generators.PresenceSyntax forms) {
+        this.syntax = forms;
+        return this;
+    }
+
+    /** The parameter in each form the language declares by presence, by form name. */
+    public Map<String, String> paramText() {
+        return syntax.write(parameter.required, parameter.isNullable, Boolean.TRUE.equals(valueOptionsNullable()),
+                this::placeholder);
+    }
+
+    @Nullable
+    private Object placeholder(String key) {
+        if (key.startsWith("ext:")) {
+            return parameter.vendorExtensions.get(key.substring(4));
+        }
+        switch (key) {
+            case "name":
+                return parameter.paramName;
+            case "type":
+                return parameter.dataType;
+            case "wire":
+                return parameter.baseName;
+            default:
+                return null;
+        }
     }
 
     /** How the parameter is written when it is a query parameter. */
@@ -132,6 +170,143 @@ public final class DecidedParameter {
     /** Whether reserved characters of a path value stay literal, which only OpenAPI 3.2 allows (D164). */
     public boolean pathAllowReserved() {
         return pathAllowReserved;
+    }
+
+    /** Whether reserved characters of a form-urlencoded field stay literal (D164). */
+    public boolean formAllowReserved() {
+        return allowReserved && parameter.isFormParam;
+    }
+
+    /** Whether a form-urlencoded field is written with the style and explode of its Encoding Object (D165). */
+    public boolean formStyled() {
+        return parameter.isFormParam && flag(parameter, "formStyled");
+    }
+
+    /** Whether a multipart part declares a Content-Type or fixed part headers (D166). */
+    public boolean partEncoded() {
+        return parameter.isFormParam && flag(parameter, "partEncoded");
+    }
+
+    /** The Content-Type a multipart part declares, or null when it declares none. */
+    @Nullable
+    public Object partContentType() {
+        return partEncoded() ? parameter.vendorExtensions.get("partContentType") : null;
+    }
+
+    /** The fixed headers a multipart part declares, or null when it declares none. */
+    @Nullable
+    public Object partHeaders() {
+        return partEncoded() ? parameter.vendorExtensions.get("partHeaders") : null;
+    }
+
+    /** The named examples of the parameter, or null when it has none. */
+    @Nullable
+    public Object namedExamples() {
+        return parameter.vendorExtensions == null ? null : parameter.vendorExtensions.get("pluralExamples");
+    }
+
+    /** Whether a missing value of the parameter is detected by comparing it with empty text. */
+    @Nullable
+    public Object emptyTextGuard() {
+        return parameter.vendorExtensions == null ? null : parameter.vendorExtensions.get("guardsEmpty");
+    }
+
+    /** Whether the Options object holding the parameter may be absent. */
+    @Nullable
+    public Object optionsMayBeAbsent() {
+        Object decorators = parameter.vendorExtensions == null ? null : parameter.vendorExtensions.get("param");
+        return decorators instanceof java.util.Map ? ((java.util.Map<?, ?>) decorators).get("optionsNullable") : null;
+    }
+
+    /** Whether the parameter is a calendar date. */
+    public boolean paramDate() {
+        return parameter.isDate;
+    }
+
+    /** Whether the parameter is a UUID. */
+    public boolean paramUuid() {
+        return parameter.isUuid;
+    }
+
+    /** Whether the parameter is base64 text. */
+    public boolean paramByteArray() {
+        return parameter.isByteArray;
+    }
+
+    /** How the language writes a description as one line of documentation. */
+    private java.util.function.UnaryOperator<String> docLine = java.util.function.UnaryOperator.identity();
+
+    /**
+     * Sets how the language writes a description as one line of documentation.
+     *
+     * @param spelling how a description is written
+     * @return this view
+     */
+    public DecidedParameter withDocLine(java.util.function.UnaryOperator<String> spelling) {
+        this.docLine = spelling;
+        return this;
+    }
+
+    /** The description as the language writes it in one line of documentation, empty when it has none. */
+    public String paramDocLine() {
+        return docLine.apply(parameter.description == null ? "" : parameter.description);
+    }
+
+    /** Whether the parameter is raw bytes. */
+    public boolean paramBinary() {
+        return parameter.isBinary;
+    }
+
+    /** Whether the parameter is a file. */
+    public boolean paramFile() {
+        return parameter.isFile;
+    }
+
+    /** Whether the parameter is a generated model. */
+    public boolean paramModel() {
+        return parameter.isModel;
+    }
+
+    /** Whether the parameter is a map. */
+    public boolean paramMap() {
+        return parameter.isMap;
+    }
+
+    /** Whether the parameter accepts null. */
+    public boolean paramNullable() {
+        return parameter.isNullable;
+    }
+
+    /** Whether the parameter is a named enum of the document. */
+    public boolean paramEnumReference() {
+        return parameter.isEnumRef;
+    }
+
+    /** How the values of an array parameter are joined, or null when the parameter declares no joining. */
+    @Nullable
+    public String paramCollectionFormat() {
+        return parameter.collectionFormat;
+    }
+
+    /** Whether the Options object holding the parameter must be passed. */
+    @Nullable
+    public Object paramOptionsRequired() {
+        Object decorators = parameter.vendorExtensions == null ? null : parameter.vendorExtensions.get("op");
+        return decorators instanceof java.util.Map
+                ? ((java.util.Map<?, ?>) decorators).get("optionsParamRequired")
+                : null;
+    }
+
+    /** Whether the Swift SDK writes the parameter through the codec of the media type it declares. */
+    @Nullable
+    public Object paramSwiftContent() {
+        return parameter.vendorExtensions == null ? null : parameter.vendorExtensions.get("swiftContent");
+    }
+
+    /** Whether the Go SDK writes the parameter through the codec of the media type it declares. */
+    @Nullable
+    public Object paramGoContent() {
+        return parameter.vendorExtensions == null ? null : parameter.vendorExtensions.get("goContent");
     }
 
     /** Whether the value is a list. A deepObject writes a list under its indexes: {@code name[0]}. */

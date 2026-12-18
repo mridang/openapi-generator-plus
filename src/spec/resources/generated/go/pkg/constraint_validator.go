@@ -122,6 +122,10 @@ var constraintsAllowanceLimits = []constraintCheck{
 	{kind: constraintMaxProperties, limit: 2, rule: "must have at most 2 properties"},
 }
 
+var constraintsAllowanceBadgeCode = []constraintCheck{
+	{kind: constraintPattern, pattern: "^[A-Z]+$", rule: "must match the pattern ^[A-Z]+$"},
+}
+
 var constraintsAllowanceTierLevel = []constraintCheck{
 	{kind: constraintMinimum, limit: 0, rule: "must be greater than or equal to 0"},
 }
@@ -194,6 +198,20 @@ func validateConstraintValue(value any, path string) error {
 			}
 		}
 	case *[]models.Allowance:
+		if v != nil {
+			return validateConstraintValue(*v, path)
+		}
+	case models.AllowanceBadge:
+		return validateAllowanceBadgeConstraints(&v, path)
+	case *models.AllowanceBadge:
+		return validateAllowanceBadgeConstraints(v, path)
+	case []models.AllowanceBadge:
+		for i := range v {
+			if err := validateAllowanceBadgeConstraints(&v[i], fmt.Sprintf("%s[%d]", path, i)); err != nil {
+				return err
+			}
+		}
+	case *[]models.AllowanceBadge:
 		if v != nil {
 			return validateConstraintValue(*v, path)
 		}
@@ -435,6 +453,25 @@ func validateConstraintValue(value any, path string) error {
 		if v != nil {
 			return validateConstraintValue(*v, path)
 		}
+	default:
+		return validateConstraintItems(reflect.ValueOf(value), path)
+	}
+	return nil
+}
+
+/* validateConstraintItems checks the items of a list no case above matches,
+ * such as a uniqueItems property, which is a models.Set. */
+func validateConstraintItems(rv reflect.Value, path string) error {
+	for rv.Kind() == reflect.Pointer {
+		rv = rv.Elem()
+	}
+	if rv.Kind() != reflect.Slice || rv.Type().Elem().Kind() == reflect.Uint8 {
+		return nil
+	}
+	for i := range rv.Len() {
+		if err := validateConstraintValue(rv.Index(i).Interface(), fmt.Sprintf("%s[%d]", path, i)); err != nil {
+			return err
+		}
 	}
 	return nil
 }
@@ -473,6 +510,19 @@ func validateAllowanceConstraints(o *models.Allowance, path string) error {
 		return err
 	}
 	if err := validateConstraintValue(o.Parts, joinConstraintPath(path, "parts")); err != nil {
+		return err
+	}
+	if err := validateConstraintValue(o.Badges, joinConstraintPath(path, "badges")); err != nil {
+		return err
+	}
+	return nil
+}
+
+func validateAllowanceBadgeConstraints(o *models.AllowanceBadge, path string) error {
+	if o == nil {
+		return nil
+	}
+	if err := checkConstraints(o.Code, joinConstraintPath(path, "code"), constraintsAllowanceBadgeCode); err != nil {
 		return err
 	}
 	return nil

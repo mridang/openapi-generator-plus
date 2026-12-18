@@ -1,0 +1,347 @@
+package io.github.mridang.codegen.generators.kotlin;
+
+import io.github.mridang.codegen.generators.OptionalBlock;
+import io.github.mridang.codegen.generators.operation.DecidedCall;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.UnaryOperator;
+import javax.annotation.Nullable;
+import org.openapitools.codegen.CodegenModel;
+import org.openapitools.codegen.CodegenOperation;
+import org.openapitools.codegen.CodegenProperty;
+import org.openapitools.codegen.model.ModelMap;
+
+/**
+ * Prepares what the logicless Kotlin templates of the client print: the client itself, its servers, the
+ * build file, the README and the skills file.
+ */
+final class KotlinClientViews {
+
+    private KotlinClientViews() {}
+
+    /**
+     * The view of the files that are generated once for the client.
+     *
+     * @param data the data of the supporting files
+     * @param singleLine writes a description on one line
+     * @return the values and lists, by the name the templates use
+     */
+    static Map<String, Object> of(Map<String, Object> data, UnaryOperator<String> singleLine) {
+        final Map<String, Object> out = new LinkedHashMap<>();
+        metadata(out, data);
+        buildFile(out, data);
+        for (final String flag : List.of(
+                "hasInfoBlock", "generateTests", "generateExamples", "hasOpenTelemetryAdapter", "hasDigestAuth",
+                "hasClientSchemes", "hasBasicAuth", "hasApiKeyAuth", "hasOAuth2ClientCredentials",
+                "hasOAuth2AuthorizationCode", "hasOAuth2Password", "hasOAuth2DeviceAuthorization",
+                "hasOAuth2Implicit", "hasOpenIdConnect", "hasAnyOAuth2", "hasServers", "hasApiKeyHeaderNames")) {
+            out.put(flag, OptionalBlock.when(KotlinApiViews.present(data.get(flag))));
+        }
+        schemes(out, data, singleLine);
+        final List<Map<String, Object>> headers = apiKeyHeaders(rows(data.get("apiKeyHeaderNames")));
+        out.put("apiKeyHeaders", headers);
+        out.put("firstApiKeyHeaders", headers.isEmpty() ? List.of() : List.of(headers.get(0)));
+        final List<Map<?, ?>> errors =
+                KotlinApiViews.present(data.get("hasErrorSchemas")) ? rows(data.get("errorSchemas")) : List.of();
+        out.put("firstErrorSchemas", errors.isEmpty() ? List.of() : List.of(errors.get(0)));
+        out.put("servers", servers(rows(data.get("serverConfigs"))));
+        groups(out, data);
+        examples(out, data);
+        out.put("modelCopies", modelCopies(data.get("models")));
+        return out;
+    }
+
+    private static List<Object> ofValue(@Nullable Object value) {
+        return value != null && KotlinApiViews.present(value) ? List.of(value) : List.of();
+    }
+
+    private static List<Object> ofEscaped(@Nullable Object value) {
+        return value != null && KotlinApiViews.present(value) ? List.of(escape(value)) : List.of();
+    }
+
+    private static String escape(@Nullable Object value) {
+        return BetterKotlinCodegen.escapeKotlinString(value == null ? "" : value.toString());
+    }
+
+    static List<Map<?, ?>> rows(@Nullable Object value) {
+        final List<Map<?, ?>> out = new ArrayList<>();
+        if (value instanceof List) {
+            for (final Object row : (List<?>) value) {
+                out.add((Map<?, ?>) row);
+            }
+        }
+        return out;
+    }
+
+    private static void metadata(Map<String, Object> out, Map<String, Object> data) {
+        for (final String key : List.of(
+                "appSummary", "infoContactName", "infoContactEmail", "infoContactUrl", "infoTermsOfService",
+                "repositoryUrl", "homepageUrl", "documentationUrl", "issueTrackerUrl")) {
+            out.put(key, ofValue(data.get(key)));
+        }
+        final Object license = data.get("licenseName");
+        final Map<String, Object> named = new LinkedHashMap<>();
+        if (license != null) {
+            named.put("name", license);
+            named.put("urls", ofValue(data.get("licenseUrl")));
+        }
+        out.put("licenses", KotlinApiViews.present(license) ? List.of(named) : List.of());
+        final List<Map<?, ?>> authors =
+                KotlinApiViews.present(data.get("hasAuthors")) ? rows(data.get("authorList")) : List.of();
+        final List<Map<String, Object>> names = new ArrayList<>();
+        for (final Map<?, ?> author : authors) {
+            final Map<String, Object> row = new LinkedHashMap<>();
+            row.put("separator", names.isEmpty() ? "" : ", ");
+            row.put("name", author.get("name"));
+            row.put("literal", escape(author.get("name")));
+            names.add(row);
+        }
+        out.put("authors", names.isEmpty() ? List.of() : List.of(Map.of("names", names)));
+    }
+
+    private static void buildFile(Map<String, Object> out, Map<String, Object> data) {
+        final boolean spdx = KotlinApiViews.present(data.get("licenseIsSpdx"));
+        out.put("spdxLicenses", OptionalBlock.when(spdx));
+        out.put("otherLicenses", OptionalBlock.when(!spdx));
+        final Object contact = data.get("infoContactName");
+        final Map<String, Object> developer = new LinkedHashMap<>();
+        if (contact != null) {
+            developer.put("name", escape(contact));
+            developer.put("urls", ofEscaped(data.get("infoContactUrl")));
+        }
+        out.put("contacts", KotlinApiViews.present(contact) ? List.of(developer) : List.of());
+        out.put("homepageLiterals", ofEscaped(data.get("homepageUrl")));
+        out.put("repositoryLiterals", ofEscaped(data.get("repositoryUrl")));
+        out.put("issueTrackerLiterals", ofEscaped(data.get("issueTrackerUrl")));
+        final List<String> extra = new ArrayList<>();
+        if (KotlinApiViews.present(data.get("generateTests"))) {
+            extra.add("src/test/kotlin");
+            extra.add("src/spec/kotlin");
+        }
+        if (KotlinApiViews.present(data.get("generateExamples"))) {
+            extra.add("src/examples/kotlin");
+        }
+        final List<Map<String, Object>> directories = new ArrayList<>();
+        for (final String path : extra) {
+            directories.add(Map.of("path", path, "separator", directories.isEmpty() ? "" : ", "));
+        }
+        out.put("sourceDirectories", directories);
+    }
+
+    private static void schemes(
+            Map<String, Object> out, Map<String, Object> data, UnaryOperator<String> singleLine) {
+        final List<Map<String, Object>> schemes = new ArrayList<>();
+        for (final Map<?, ?> scheme : rows(data.get("clientSchemes"))) {
+            final Map<String, Object> row = new LinkedHashMap<>();
+            row.put("scheme", scheme);
+            row.put("literal", escape(scheme.get("schemeId")));
+            row.put("separator", schemes.isEmpty() ? "" : ",");
+            schemes.add(row);
+        }
+        out.put("schemes", schemes);
+        out.put("firstSchemes", schemes.isEmpty() ? List.of() : List.of(schemes.get(0)));
+        final List<Map<String, Object>> descriptions = new ArrayList<>();
+        final boolean described = KotlinApiViews.present(data.get("hasSecuritySchemeDescriptions"));
+        if (described) {
+            for (final Map<?, ?> scheme : rows(data.get("securitySchemeDescriptions"))) {
+                final Map<String, Object> row = new LinkedHashMap<>();
+                row.put("schemeId", scheme.get("schemeId"));
+                final Object description = scheme.get("description");
+                row.put("text", singleLine.apply(description == null ? "" : description.toString()));
+                descriptions.add(row);
+            }
+        }
+        out.put("schemeDescriptions",
+                described ? List.of(Map.of("rows", descriptions)) : List.of());
+        out.put("schemeVariables", KotlinApiViews.present(data.get("hasSecuritySchemeEnvVars"))
+                ? List.of(Map.of("rows", rows(data.get("securitySchemeEnvVars")))) : List.of());
+    }
+
+    private static List<Map<String, Object>> apiKeyHeaders(List<Map<?, ?>> headers) {
+        final List<Map<String, Object>> out = new ArrayList<>();
+        for (final Map<?, ?> header : headers) {
+            out.add(Map.of("literal", escape(header.get("lowerName")), "nameLiteral", escape(header.get("name"))));
+        }
+        return out;
+    }
+
+    static List<Map<String, Object>> servers(List<Map<?, ?>> configs) {
+        final List<Map<String, Object>> out = new ArrayList<>();
+        for (int i = 0; i < configs.size(); i++) {
+            final Map<?, ?> config = configs.get(i);
+            final Map<String, Object> row = new LinkedHashMap<>();
+            row.put("server", config);
+            row.put("separator", i == configs.size() - 1 ? "" : ",");
+            row.put("urlLiteral", escape(config.get("serverUrl")));
+            final Object description = config.get("serverDescription");
+            final boolean described = KotlinApiViews.present(description);
+            row.put("descriptions", OptionalBlock.when(described));
+            row.put("descriptionLiterals", ofEscaped(description));
+            row.put("undescribed", OptionalBlock.when(!described));
+            row.put("nameLiterals", ofEscaped(config.get("serverName")));
+            row.put("unnamed", OptionalBlock.when(!KotlinApiViews.present(config.get("serverName"))));
+            final boolean variable = KotlinApiViews.present(config.get("hasVariables"));
+            row.put("variableMaps", variable
+                    ? List.of(Map.of("variables", variables(rows(config.get("serverVariables"))))) : List.of());
+            row.put("noVariables", OptionalBlock.when(!variable));
+            out.add(row);
+        }
+        return out;
+    }
+
+    private static List<Map<String, Object>> variables(List<Map<?, ?>> variables) {
+        final List<Map<String, Object>> out = new ArrayList<>();
+        for (int i = 0; i < variables.size(); i++) {
+            final Map<?, ?> variable = variables.get(i);
+            final Map<String, Object> row = new LinkedHashMap<>();
+            row.put("nameLiteral", escape(variable.get("varName")));
+            row.put("defaultLiteral", escape(variable.get("varDefault")));
+            row.put("descriptionLiterals", ofEscaped(variable.get("varDescription")));
+            row.put("undescribed", OptionalBlock.when(!KotlinApiViews.present(variable.get("varDescription"))));
+            row.put("values", variable.get("varEnumValuesLiteral"));
+            row.put("separator", i == variables.size() - 1 ? "" : ",");
+            out.add(row);
+        }
+        return out;
+    }
+
+    private static void groups(Map<String, Object> out, Map<String, Object> data) {
+        final List<Map<?, ?>> groups = new ArrayList<>();
+        final List<Map<String, Object>> operations = new ArrayList<>();
+        final List<Map<String, Object>> groupMethods = new ArrayList<>();
+        final List<Map<String, Object>> firstOperations = new ArrayList<>();
+        final Object info = data.get("apiInfo");
+        final List<Map<?, ?>> apis = info instanceof Map ? rows(((Map<?, ?>) info).get("apis")) : List.of();
+        for (int i = 0; i < apis.size(); i++) {
+            final Object group = apis.get(i).get("operations");
+            if (!(group instanceof Map)) {
+                continue;
+            }
+            groups.add((Map<?, ?>) group);
+            final Object list = ((Map<?, ?>) group).get("operation");
+            final List<?> ops = list instanceof List ? (List<?>) list : List.of();
+            groupMethods.add(methods((Map<?, ?>) group, ops));
+            for (int j = 0; j < ops.size(); j++) {
+                final CodegenOperation op = (CodegenOperation) ops.get(j);
+                operations.add(scoped(op));
+                if (i == 0 && j == 0) {
+                    firstOperations.add(call(op, group));
+                }
+            }
+        }
+        out.put("groups", groups);
+        out.put("firstGroups",
+                groups.isEmpty() || !(apis.get(0).get("operations") instanceof Map)
+                        ? List.of() : List.of(groups.get(0)));
+        out.put("operations", operations);
+        out.put("groupMethods", groupMethods);
+        out.put("firstOperations", firstOperations);
+    }
+
+    static Map<String, Object> methods(Map<?, ?> group, List<?> operations) {
+        final List<Map<String, Object>> rows = new ArrayList<>();
+        for (final Object item : operations) {
+            final CodegenOperation op = (CodegenOperation) item;
+            final Object call = op.vendorExtensions.get("decidedCall");
+            final boolean streamOnly = call instanceof DecidedCall && ((DecidedCall) call).callStreamOnly();
+            final Map<String, Object> row = new LinkedHashMap<>();
+            row.put("operation", op);
+            row.put("streamOnly", OptionalBlock.when(streamOnly));
+            row.put("buffered", OptionalBlock.when(!streamOnly));
+            rows.add(row);
+        }
+        final Map<String, Object> out = new LinkedHashMap<>();
+        out.put("group", group);
+        out.put("methods", rows);
+        return out;
+    }
+
+    static Map<String, Object> scoped(CodegenOperation op) {
+        final Map<String, Object> row = new LinkedHashMap<>();
+        row.put("operation", op);
+        final Object call = op.vendorExtensions.get("decidedCall");
+        final boolean scopes = call instanceof DecidedCall
+                && KotlinApiViews.present(((DecidedCall) call).callScopeSummary());
+        row.put("scope", scopes ? decorator(op, "scopeSummary") : "none");
+        return row;
+    }
+
+    @Nullable
+    private static Object decorator(CodegenOperation op, String key) {
+        final Object decorators = op.vendorExtensions.get("op");
+        return decorators instanceof Map ? ((Map<?, ?>) decorators).get(key) : null;
+    }
+
+    private static void examples(Map<String, Object> out, Map<String, Object> data) {
+        final boolean plain = KotlinApiViews.present(data.get("hasExampleOperation"));
+        out.put("examples", example(data, plain, "exampleOperation", "exampleOperationGroup"));
+        out.put("noExamples", OptionalBlock.when(!plain));
+        out.put("binaryStreams", guarded(data, "hasBinaryStreamOperation", "binaryStream"));
+        out.put("jsonLinesStreams", guarded(data, "hasJsonLinesStreamOperation", "jsonLinesStream"));
+        out.put("sseStreams", guarded(data, "hasSseStreamOperation", "sseStream"));
+        out.put("pagedSections", KotlinApiViews.present(data.get("hasPagedOperation"))
+                ? List.of(Map.of("calls", example(data, true, "pagedOperation", "pagedGroup"))) : List.of());
+    }
+
+    private static List<Map<String, Object>> guarded(Map<String, Object> data, String flag, String stem) {
+        return KotlinApiViews.present(data.get(flag))
+                ? List.of(Map.of("calls", example(data, true, stem + "Operation", stem + "Group"))) : List.of();
+    }
+
+    private static List<Map<String, Object>> example(
+            Map<String, Object> data, boolean shown, String operation, String group) {
+        final Object op = data.get(operation);
+        return shown && op instanceof CodegenOperation
+                ? List.of(call((CodegenOperation) op, data.get(group))) : List.of();
+    }
+
+    static Map<String, Object> call(CodegenOperation op, @Nullable Object group) {
+        final Map<String, Object> out = new LinkedHashMap<>();
+        out.put("operation", op);
+        out.put("property", group instanceof Map ? ((Map<?, ?>) group).get("clientPropertyName") : null);
+        out.put("returning", OptionalBlock.when(KotlinApiViews.present(op.returnType)));
+        out.put("returningNothing", OptionalBlock.when(!KotlinApiViews.present(op.returnType)));
+        out.put("bodyModels", OptionalBlock.of(
+                op.bodyParam != null && op.bodyParam.isModel ? op.bodyParam.dataType : null));
+        final Object call = op.vendorExtensions.get("decidedCall");
+        final List<Map<String, Object>> arguments = new ArrayList<>();
+        final List<Object> options = new ArrayList<>();
+        if (call instanceof DecidedCall) {
+            for (final DecidedCall.Argument argument : ((DecidedCall) call).callSignatureNoServer()) {
+                final Map<String, Object> row = new LinkedHashMap<>();
+                row.put("argument", argument);
+                row.put("separator", arguments.isEmpty() ? "" : ", ");
+                arguments.add(row);
+                if (argument.argOptions()) {
+                    options.add(argument);
+                }
+            }
+        }
+        out.put("arguments", arguments);
+        out.put("options", options);
+        final Object pagination = decorator(op, "pagination");
+        final Map<?, ?> paged = pagination instanceof Map ? (Map<?, ?>) pagination : Map.of();
+        out.put("itemModels", ofValue(paged.get("itemModel")));
+        final boolean url = KotlinApiViews.present(paged.get("isUrlPaged"));
+        out.put("urlPaged", OptionalBlock.when(url));
+        out.put("cursorPaged", OptionalBlock.when(!url));
+        return out;
+    }
+
+    static List<Map<String, Object>> modelCopies(@Nullable Object models) {
+        if (!(models instanceof List) || ((List<?>) models).isEmpty()) {
+            return List.of();
+        }
+        final CodegenModel first = ((ModelMap) ((List<?>) models).get(0)).getModel();
+        if (first.isEnum || first.vars.isEmpty()) {
+            return List.of();
+        }
+        final CodegenProperty property = first.vars.get(0);
+        final Map<String, Object> row = new LinkedHashMap<>();
+        row.put("classname", first.classname);
+        row.put("property", property);
+        return List.of(row);
+    }
+}

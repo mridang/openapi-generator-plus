@@ -2398,7 +2398,7 @@ public class BaseApiTest
         Assert.Equal(1, auth.Invalidations);
         Assert.Equal(2, client.Authorizations.Count);
     }
-{{#decided.clientHasDigestAuth}}
+{{#csDigests}}
 
     /* Answers with the given statuses in turn (the last one repeats); a 401 carries a Digest challenge. */
     private sealed class DigestChallengeApiClient(params int[] statuses) : IApiClient
@@ -2462,7 +2462,7 @@ public class BaseApiTest
         Assert.Equal(3, client.Authorizations.Count);
         Assert.Contains(", nc=00000002, ", client.Authorizations[2], StringComparison.Ordinal);
     }
-{{/decided.clientHasDigestAuth}}
+{{/csDigests}}
 
     [Fact(DisplayName = "allow empty value param omitted when value is null in options")]
     [Trait("bhv", "serializationwire001")]
@@ -4357,6 +4357,13 @@ public class BaseApiTest
             () => ConstraintApi(client, true).SubmitAllowanceAsync(ValidAllowance with { Tier = ok with { Name = "abcd" } })
         );
 
+        ArgumentException inSet = await Assert.ThrowsAsync<ArgumentException>(
+            () => ConstraintApi(client, true).SubmitAllowanceAsync(
+                ValidAllowance with { Badges = [new global::{{packageName}}.Models.AllowanceBadge { Code = "bad" }] }
+            )
+        );
+
+        Assert.Equal("Invalid request body: badges[0].code must match the pattern ^[A-Z]+$", inSet.Message);
         Assert.Equal("Invalid request body: tier.level must be greater than or equal to 0", held.Message);
         Assert.Equal("Invalid request body: parts[1].level must be greater than or equal to 0", listed.Message);
         Assert.Equal("Invalid request body: tier.name must be at most 3 characters long", named.Message);

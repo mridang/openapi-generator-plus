@@ -1,4 +1,7 @@
 from .create_adoption_options import CreateAdoptionOptions as CreateAdoptionOptions
+from .find_pets_by_status_options import (
+    FindPetsByStatusOptions as FindPetsByStatusOptions,
+)
 from .get_adoption_options import GetAdoptionOptions as GetAdoptionOptions
 from .upload_adoption_contract_options import (
     UploadAdoptionContractOptions as UploadAdoptionContractOptions,
@@ -6,6 +9,12 @@ from .upload_adoption_contract_options import (
 from .search_documents_options import SearchDocumentsOptions as SearchDocumentsOptions
 from .ping_health_options import PingHealthOptions as PingHealthOptions
 from .probe_health_options import ProbeHealthOptions as ProbeHealthOptions
+from .acknowledge_notice_options import (
+    AcknowledgeNoticeOptions as AcknowledgeNoticeOptions,
+)
+from .attach_notice_image_options import (
+    AttachNoticeImageOptions as AttachNoticeImageOptions,
+)
 from .add_pet_options import AddPetOptions as AddPetOptions
 from .add_pet_label_options import AddPetLabelOptions as AddPetLabelOptions
 from .add_pet_label_form_options import AddPetLabelFormOptions as AddPetLabelFormOptions
@@ -18,9 +27,6 @@ from .download_pet_document_options import (
     DownloadPetDocumentOptions as DownloadPetDocumentOptions,
 )
 from .find_pets_born_on_options import FindPetsBornOnOptions as FindPetsBornOnOptions
-from .find_pets_by_status_options import (
-    FindPetsByStatusOptions as FindPetsByStatusOptions,
-)
 from .get_external_pet_info_options import (
     GetExternalPetInfoOptions as GetExternalPetInfoOptions,
 )
@@ -99,6 +105,7 @@ from .get_range_options import GetRangeOptions as GetRangeOptions
 from .get_upstream_options import GetUpstreamOptions as GetUpstreamOptions
 from .take_lock_options import TakeLockOptions as TakeLockOptions
 from .audit_shelves_options import AuditShelvesOptions as AuditShelvesOptions
+from .auditr153_options import Auditr153Options as Auditr153Options
 from .count_shelves_options import CountShelvesOptions as CountShelvesOptions
 from .create_account_options import CreateAccountOptions as CreateAccountOptions
 from .delete_order_options import DeleteOrderOptions as DeleteOrderOptions
@@ -146,6 +153,7 @@ from .search_store_options import SearchStoreOptions as SearchStoreOptions
 from .submit_allowance_options import SubmitAllowanceOptions as SubmitAllowanceOptions
 from .submit_ticket_options import SubmitTicketOptions as SubmitTicketOptions
 from .submit_ticket0_options import SubmitTicket0Options as SubmitTicket0Options
+from .tickets_settings_options import TicketsSettingsOptions as TicketsSettingsOptions
 from .trace_memo_options import TraceMemoOptions as TraceMemoOptions
 from .watch_notices_options import WatchNoticesOptions as WatchNoticesOptions
 from .watch_order_envelopes_options import (

@@ -8,9 +8,9 @@ is not exported from the package.
 import re
 from typing import Any, Callable, Dict, NoReturn, Optional, Pattern
 
-{{#constraintModels}}
+{{#pySdk.constraintModels}}
 from {{modelPackage}}.{{classFilename}} import {{classname}}
-{{/constraintModels}}
+{{/pySdk.constraintModels}}
 
 _PATTERNS: Dict[str, Optional[Pattern[str]]] = {}
 
@@ -78,79 +78,33 @@ def _matches(value: str, pattern: str) -> bool:
             _PATTERNS[pattern] = None
     compiled = _PATTERNS[pattern]
     return compiled is None or compiled.search(value) is not None
-{{#constraintModels}}
+{{#pySdk.constraintModels}}
 
 
 def _check_{{classFilename}}(value: Any, prefix: str) -> None:
     """Check a value of the {{classname}} model."""
-{{#vendorExtensions.constraintProps}}
-    field_value = getattr(value, {{#lambda.quotedLiteral}}{{{name}}}{{/lambda.quotedLiteral}}, None)
+{{#pyProperties}}
+    field_value = getattr(value, {{{pyName}}}, None)
     if field_value is not None:
         path = _join(prefix, '{{{vendorExtensions.wireLiteral}}}')
-{{#checks}}
-{{#isMinLength}}
-        if isinstance(field_value, str) and len(field_value) < {{{limit}}}:
-            _refuse(path, {{#lambda.quotedLiteral}}{{{message}}}{{/lambda.quotedLiteral}})
-{{/isMinLength}}
-{{#isMaxLength}}
-        if isinstance(field_value, str) and len(field_value) > {{{limit}}}:
-            _refuse(path, {{#lambda.quotedLiteral}}{{{message}}}{{/lambda.quotedLiteral}})
-{{/isMaxLength}}
-{{#isPattern}}
-        if isinstance(field_value, str) and not _matches(field_value, {{#lambda.quotedLiteral}}{{{pattern}}}{{/lambda.quotedLiteral}}):
-            _refuse(path, {{#lambda.quotedLiteral}}{{{message}}}{{/lambda.quotedLiteral}})
-{{/isPattern}}
-{{#isMinimum}}
-        if _is_number(field_value) and field_value < {{{limit}}}:
-            _refuse(path, {{#lambda.quotedLiteral}}{{{message}}}{{/lambda.quotedLiteral}})
-{{/isMinimum}}
-{{#isMaximum}}
-        if _is_number(field_value) and field_value > {{{limit}}}:
-            _refuse(path, {{#lambda.quotedLiteral}}{{{message}}}{{/lambda.quotedLiteral}})
-{{/isMaximum}}
-{{#isExclusiveMinimum}}
-        if _is_number(field_value) and field_value <= {{{limit}}}:
-            _refuse(path, {{#lambda.quotedLiteral}}{{{message}}}{{/lambda.quotedLiteral}})
-{{/isExclusiveMinimum}}
-{{#isExclusiveMaximum}}
-        if _is_number(field_value) and field_value >= {{{limit}}}:
-            _refuse(path, {{#lambda.quotedLiteral}}{{{message}}}{{/lambda.quotedLiteral}})
-{{/isExclusiveMaximum}}
-{{#isMultipleOf}}
-        if _is_number(field_value) and not _is_multiple_of(field_value, {{{limit}}}):
-            _refuse(path, {{#lambda.quotedLiteral}}{{{message}}}{{/lambda.quotedLiteral}})
-{{/isMultipleOf}}
-{{#isMinItems}}
-        if 0 <= _size(field_value) < {{{limit}}}:
-            _refuse(path, {{#lambda.quotedLiteral}}{{{message}}}{{/lambda.quotedLiteral}})
-{{/isMinItems}}
-{{#isMaxItems}}
-        if _size(field_value) > {{{limit}}}:
-            _refuse(path, {{#lambda.quotedLiteral}}{{{message}}}{{/lambda.quotedLiteral}})
-{{/isMaxItems}}
-{{#isMinProperties}}
-        if 0 <= _size(field_value) < {{{limit}}}:
-            _refuse(path, {{#lambda.quotedLiteral}}{{{message}}}{{/lambda.quotedLiteral}})
-{{/isMinProperties}}
-{{#isMaxProperties}}
-        if _size(field_value) > {{{limit}}}:
-            _refuse(path, {{#lambda.quotedLiteral}}{{{message}}}{{/lambda.quotedLiteral}})
-{{/isMaxProperties}}
-{{/checks}}
-{{#hasNestedModel}}
+{{#pyChecks}}
+        if {{{checkOperand}}}:
+            _refuse(path, {{{pyMessage}}})
+{{/pyChecks}}
+{{#pyNested}}
         _check_model(field_value, path)
-{{/hasNestedModel}}
-{{#hasNestedItemsModel}}
+{{/pyNested}}
+{{#pyNestedItems}}
         if isinstance(field_value, (list, tuple, set, frozenset)):
             for index, item in enumerate(field_value):
                 _check_model(item, f'{path}[{index}]')
-{{/hasNestedItemsModel}}
-{{/vendorExtensions.constraintProps}}
-{{/constraintModels}}
+{{/pyNestedItems}}
+{{/pyProperties}}
+{{/pySdk.constraintModels}}
 
 
 _CHECKS: Dict[type, Callable[[Any, str], None]] = {
-{{#constraintModels}}
+{{#pySdk.constraintModels}}
     {{classname}}: _check_{{classFilename}},
-{{/constraintModels}}
+{{/pySdk.constraintModels}}
 }

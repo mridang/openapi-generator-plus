@@ -1,0 +1,6 @@
+{{#contentValues}}
+        {{indent}}headerParams["{{{wire}}}"] = try ObjectSerializer.serialize({{{value}}})
+{{/contentValues}}
+{{#styledValues}}
+        {{indent}}headerParams["{{{wire}}}"] = try ValueSerializer.headerValue({{>api/styled_header_value}})
+{{/styledValues}}

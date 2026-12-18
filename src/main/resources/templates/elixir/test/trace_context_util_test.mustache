@@ -1,4 +1,4 @@
-{{#generateTests}}
+{{#elixirView.tests}}
 defmodule {{moduleName}}.TraceContextUtilTest do
   use ExUnit.Case, async: true
 
@@ -166,4 +166,4 @@ defmodule {{moduleName}}.TraceContextUtilTest do
     end
   end
 end
-{{/generateTests}}
+{{/elixirView.tests}}

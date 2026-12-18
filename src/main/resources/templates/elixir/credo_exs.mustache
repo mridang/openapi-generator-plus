@@ -24,12 +24,12 @@
         included: [
           "lib/",
           "src/",
-{{#generateTests}}          "test/",
-{{/generateTests}}          "web/",
+{{#elixirView.tests}}          "test/",
+{{/elixirView.tests}}          "web/",
           "apps/*/lib/",
           "apps/*/src/",
-{{#generateTests}}          "apps/*/test/",
-{{/generateTests}}          "apps/*/web/"
+{{#elixirView.tests}}          "apps/*/test/",
+{{/elixirView.tests}}          "apps/*/web/"
         ],
         excluded: [~r"/_build/", ~r"/deps/", ~r"/node_modules/"]
       },

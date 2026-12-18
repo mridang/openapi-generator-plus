@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
 {{> api_info}}
-{{#apiErrorParentFile}}
-require_relative '{{apiErrorParentFile}}'
+{{#rubyErrorParentFiles}}
+require_relative '{{.}}'
 
-{{/apiErrorParentFile}}
+{{/rubyErrorParentFiles}}
 module {{moduleName}}
   module Errors
     # Raised when a paged list cannot be followed safely: the server returned

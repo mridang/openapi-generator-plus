@@ -15,7 +15,7 @@ from {{packageName}}.transport_options import TransportOptions
 from {{packageName}}.errors import OAuth2ServerException, OAuth2TokenException
 from {{packageName}}.api_http_response import ApiHttpResponse, ResponseHeaders
 from {{packageName}}.errors import {{errorPrefix}}Exception
-{{#decided.clientHasOAuth2DeviceAuthorization}}
+{{#pySdk.oauth2DeviceAuthorization}}
 from typing import Tuple
 from urllib.parse import parse_qs
 
@@ -23,7 +23,7 @@ from {{packageName}}.auth.oauth.oauth2_device_authorization_authenticator import
     DeviceAuthorization,
     OAuth2DeviceAuthorizationAuthenticator,
 )
-{{/decided.clientHasOAuth2DeviceAuthorization}}
+{{/pySdk.oauth2DeviceAuthorization}}
 
 
 class _SentRequest(NamedTuple):
@@ -1443,7 +1443,7 @@ class TestTokenTransportFailure:
             manager.get_access_token(_TOKEN_URL, _FIRST_GRANT)
 
         assert excinfo.value is grant_failure
-{{#decided.clientHasOAuth2DeviceAuthorization}}
+{{#pySdk.oauth2DeviceAuthorization}}
 
 
 _DEVICE_URL = 'https://auth.example.com/device'
@@ -1613,4 +1613,4 @@ class TestOAuth2DeviceAuthorizationAuthenticator:
         assert [call.url for call in client.requests] == ["{{{deviceAuthorizationUrlLiteral}}}", "{{{tokenUrlLiteral}}}"]
         assert parse_qs(client.requests[0].body)['scope'] == ["{{{scopeLiteral}}}"]
 {{/deviceAuthorizationSchemes}}
-{{/decided.clientHasOAuth2DeviceAuthorization}}
+{{/pySdk.oauth2DeviceAuthorization}}

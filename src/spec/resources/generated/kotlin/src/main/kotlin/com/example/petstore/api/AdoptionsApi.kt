@@ -17,12 +17,15 @@ import com.example.petstore.BodySource
 import com.example.petstore.Configuration
 import com.example.petstore.ValueSerializer
 import com.example.petstore.api.options.CreateAdoptionOptions
+import com.example.petstore.api.options.FindPetsByStatusOptions
 import com.example.petstore.api.options.GetAdoptionOptions
 import com.example.petstore.api.options.UploadAdoptionContractOptions
 import com.example.petstore.auth.Authenticator
 import com.example.petstore.errors.ApiException
 import com.example.petstore.models.Adoption
 import com.example.petstore.models.AdoptionResult
+import com.example.petstore.models.Pet
+import kotlin.collections.List
 import kotlin.uuid.Uuid
 
 /**
@@ -102,6 +105,76 @@ class AdoptionsApi :
             callRawQuery = callRawQuery,
             operationId = "createAdoption",
             urlTemplate = "/adoptions",
+        )
+    }
+
+    /**
+     * Finds Pets by status
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @return List<Pet>
+     * @throws ApiException if fails to make API call
+     * @throws com.example.petstore.errors.BadRequestException on HTTP 400
+     * @deprecated This operation is deprecated.
+     * Find out more about filtering
+     * @see <a href="https://example.com/docs/filtering">Find out more about filtering</a>
+     */
+    @Deprecated("This operation is deprecated.")
+    override suspend fun findPetsByStatus(options: FindPetsByStatusOptions?): List<Pet> =
+        findPetsByStatusWithHttpInfo(
+            options,
+        ).let { result ->
+            result.data ?: throw ApiException(
+                result.statusCode,
+                "Expected a response body for findPetsByStatus but received none",
+                result.headers,
+                result.rawBody,
+            )
+        }
+
+    /** Same as [findPetsByStatus] but returns the full [ApiResult] (status code, headers and body). */
+    @Deprecated("This operation is deprecated.")
+    override suspend fun findPetsByStatusWithHttpInfo(options: FindPetsByStatusOptions?): ApiResult<List<Pet>> {
+        val callTimeout: Long? = options?.timeout
+        val callHeaders: Map<String, String>? = options?.headers
+        val callMaxRetries: Int? = options?.maxRetries
+        val callRawQuery: String? = options?.rawQuery
+        var path = "/pet/findByStatus"
+        val queryParams = mutableMapOf<String, Any?>()
+        if (options != null) {
+            val statusStyled = ValueSerializer.serializeStyled("status", options.status, "query", "String", null, "form", true)
+            ValueSerializer.putQuery(queryParams, "status", statusStyled, false)
+        }
+        if (options?.filter != null) {
+            queryParams.putAll(ValueSerializer.serializeDeepObject("filter", options!!.filter))
+        }
+        if (options?.bornAfter != null) {
+            ValueSerializer.putQuery(queryParams, "bornAfter", ValueSerializer.serializeStyled("bornAfter", options!!.bornAfter, "query", "LocalDate", null, "form", true), false)
+        }
+        if (options?.n2ndPage != null) {
+            ValueSerializer.putQuery(queryParams, "2ndPage", ValueSerializer.serializeStyled("2ndPage", options!!.n2ndPage, "query", "Int", null, "form", true), false)
+        }
+        val headerParams = mutableMapOf<String, String>()
+        if (options?.reportDate != null) {
+            headerParams["Report-Date"] = ValueSerializer.serializeStyled("Report-Date", options!!.reportDate, "header", "LocalDate", null, "simple", false) as String
+        }
+        return invokeApiForResult<
+            List<Pet>,
+        >(
+            "GET",
+            path,
+            queryParams,
+            headerParams,
+            null,
+            arrayOf("application/json"),
+            "application/json",
+            schemeAuthenticator("petStoreBasic", "petStoreBearer"),
+            "AdoptionsApi.findPetsByStatus",
+            callTimeout = callTimeout,
+            callHeaders = callHeaders,
+            callMaxRetries = callMaxRetries,
+            callRawQuery = callRawQuery,
+            operationId = "findPetsByStatus",
+            urlTemplate = "/pet/findByStatus",
         )
     }
 

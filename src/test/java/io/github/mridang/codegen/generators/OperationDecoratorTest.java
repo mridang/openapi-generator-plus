@@ -11,6 +11,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
+import com.samskivert.mustache.Mustache;
+import io.github.mridang.codegen.generators.files.DecidedClient;
 import org.junit.jupiter.api.Test;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
@@ -689,6 +691,28 @@ class OperationDecoratorTest {
         assertEquals(false, deco.get("optionsMinted"));
         assertEquals(false, deco.get("optionsForEveryOperation"));
         assertEquals(false, hasOptionsSignatureEntry(op));
+    }
+
+    @Test
+    void theClientViewIsReadableInsideALoopOverSignatureArguments() {
+        final CodegenOperation op = bareOperation();
+        final AbstractBetterCodegen codegen =
+                new BetterJavaCodegen() {
+                    @Override
+                    protected boolean mintsOptionsForEveryOperation() {
+                        return true;
+                    }
+                };
+        codegen.populateOperationDecorators(op);
+
+        final Map<String, Object> data = new java.util.HashMap<>();
+        data.put("decided", DecidedClient.of(java.util.Collections.singletonMap("exampleOperationGroup", "items")));
+        data.put("args", decorator(op).get("signatureArgs"));
+        final String rendered = Mustache.compiler()
+                .compile("{{#args}}{{#decidedSlot.slotOptions}}{{#decided.clientExampleOperationGroup}}{{.}}"
+                        + "{{/decided.clientExampleOperationGroup}}{{/decidedSlot.slotOptions}}{{/args}}")
+                .execute(data);
+        assertEquals("items", rendered);
     }
 
     @Test

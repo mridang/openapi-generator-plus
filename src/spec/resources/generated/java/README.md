@@ -238,6 +238,7 @@ Every API group has an interface (`AdoptionsApiInterface`) and the client has on
 import com.example.petstore.api.AdoptionsApiInterface;
 import com.example.petstore.api.DocumentsApiInterface;
 import com.example.petstore.api.HealthApiInterface;
+import com.example.petstore.api.NoticesApiInterface;
 import com.example.petstore.api.PetApiInterface;
 import com.example.petstore.api.ProblemsApiInterface;
 import com.example.petstore.api.StoreApiInterface;
@@ -280,6 +281,11 @@ final class FakeExample {
             @Override
             public HealthApiInterface getHealth() {
                 return fake(HealthApiInterface.class, calls);
+            }
+
+            @Override
+            public NoticesApiInterface getNotices() {
+                return fake(NoticesApiInterface.class, calls);
             }
 
             @Override
@@ -369,11 +375,14 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | Operation | Method and path | OAuth scopes |
 | --- | --- | --- |
 | `createAdoption` | `POST /adoptions` | `adoptions:write` of `adoptionAuth` |
+| `findPetsByStatus` | `GET /pet/findByStatus` | none |
 | `getAdoption` | `GET /adoptions/{adoptionId}` | `adoptions:read` of `adoptionClientAuth` |
 | `uploadAdoptionContract` | `PUT /adoptions/{adoptionId}/contract` | none |
 | `searchDocuments` | `GET /search/documents` | none |
 | `pingHealth` | `GET /health/ping` | none |
 | `probeHealth` | `GET /health/probe/{probe}` | none |
+| `acknowledgeNotice` | `POST /notices/acknowledgement` | none |
+| `attachNoticeImage` | `PUT /notices/attachment` | none |
 | `addPet` | `POST /pet` | none |
 | `addPetLabel` | `POST /pet/{petId}/label` | none |
 | `addPetLabelForm` | `POST /pet/{petId}/label` | none |
@@ -432,6 +441,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `getUpstream` | `GET /upstreams/{upstreamId}` | none |
 | `takeLock` | `PUT /locks/{lockId}` | none |
 | `auditShelves` | `GET /store/shelf-audit` | none |
+| `auditr153` | `GET /store/tickets/audits` | none |
 | `countShelves` | `GET /store/shelf-count` | none |
 | `createAccount` | `POST /store/account` | none |
 | `deleteOrder` | `DELETE /store/order/{orderId}` | none |
@@ -467,6 +477,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `submitAllowance` | `POST /store/allowance` | none |
 | `submitTicket` | `POST /store/tickets` | none |
 | `submitTicket_0` | `POST /store/tickets/resubmissions` | none |
+| `ticketsSettings` | `GET /store/tickets/settings/{ticketCode}` | none |
 | `traceMemo` | `TRACE /store/memos/{memoId}/revisions` | none |
 | `watchNotices` | `GET /store/notices` | none |
 | `watchOrderEnvelopes` | `GET /store/orders/envelopes` | none |

@@ -419,18 +419,18 @@ import Testing
         #expect(text.contains("API returned status code 404 for GET /items/7"))
     }
 
-{{#hasSecuritySchemeEnvVars}}
+{{#swiftClient.environmentVariableBlocks}}
     @Test(arguments: [
-{{#securitySchemeEnvVars}}
+{{#decided.clientSecuritySchemeEnvVars}}
         "{{envName}}",
-{{/securitySchemeEnvVars}}
+{{/decided.clientSecuritySchemeEnvVars}}
     ])
     // bhv: langswift044
     func testTheREADMENamesTheEnvironmentVariableOfEveryAuthenticationScheme(variable: String) throws {
         #expect(try readme().contains("`\(variable)`"))
     }
 
-{{/hasSecuritySchemeEnvVars}}
+{{/swiftClient.environmentVariableBlocks}}
     // bhv: langswift045
     @Test("the README says every operation takes an options struct")
     func testTheREADMESaysEveryOperationTakesAnOptionsStruct() throws {
@@ -478,7 +478,7 @@ import Testing
     func testTheREADMECarriesAnAPIInformationSectionWithTheSpecMetadata() throws {
         #expect(try readme().contains("\n## API information\n"))
     }
-{{#generateExamples}}
+{{#swiftProject.examples}}
 
     // MARK: - Compiled examples
 
@@ -518,9 +518,9 @@ import Testing
         let quickstart = try rootFile("examples/quickstart.swift")
         #expect(quickstart.contains("import {{packageName}}"))
         #expect(quickstart.contains("{{clientClassName}}.withToken(host: host, accessToken: token)"))
-{{#hasExampleOperation}}
-        #expect(quickstart.contains("client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}.{{#exampleOperation}}{{operationId}}{{/exampleOperation}}("))
-{{/hasExampleOperation}}
+{{#swiftClient.exampleCalls}}
+        #expect(quickstart.contains("client.{{property}}.{{operationId}}("))
+{{/swiftClient.exampleCalls}}
         #expect(quickstart.contains("client.close()"))
     }
 
@@ -570,7 +570,7 @@ import Testing
     // bhv: langswift090
     @Test("no fence tagged with the SDK language holds a placeholder line")
     func testNoFenceTaggedWithTheSDKLanguageHoldsAPlaceholderLine() throws {
-        let models: [String] = [{{#models}}{{#model}}"{{classname}}", {{/model}}{{/models}}]
+        let models: [String] = [{{#models}}"{{model.classname}}", {{/models}}]
         for name in ["README.md", "SKILLS.md"] {
             for fence in swiftFences(try rootFile(name)) {
                 for line in fence.body.components(separatedBy: "\n") {
@@ -594,7 +594,7 @@ import Testing
         #expect(makefile.contains("swift build --product Quickstart"))
         #expect(try rootFile("Package.swift").contains("path: \"examples\""))
     }
-{{/generateExamples}}
+{{/swiftProject.examples}}
 
     // MARK: - Behaviour catalogue: model construction, copies and additional properties
 

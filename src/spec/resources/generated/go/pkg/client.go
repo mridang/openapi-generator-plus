@@ -70,6 +70,9 @@ type Client struct {
 	/* Health holds the API operations for the HealthApi group, typed as
 	 * HealthApiInterface so that a fake can stand in for the real group. */
 	Health HealthApiInterface
+	/* Notices holds the API operations for the NoticesApi group, typed as
+	 * NoticesApiInterface so that a fake can stand in for the real group. */
+	Notices NoticesApiInterface
 	/* Pet holds the API operations for the PetApi group, typed as
 	 * PetApiInterface so that a fake can stand in for the real group. */
 	Pet PetApiInterface
@@ -141,6 +144,8 @@ type ClientInterface interface {
 	DocumentsApi() DocumentsApiInterface
 	// HealthApi returns the API operations for the HealthApi group.
 	HealthApi() HealthApiInterface
+	// NoticesApi returns the API operations for the NoticesApi group.
+	NoticesApi() NoticesApiInterface
 	// PetApi returns the API operations for the PetApi group.
 	PetApi() PetApiInterface
 	// ProblemsApi returns the API operations for the ProblemsApi group.
@@ -171,6 +176,12 @@ func (c *Client) DocumentsApi() DocumentsApiInterface {
 // Health field.
 func (c *Client) HealthApi() HealthApiInterface {
 	return c.Health
+}
+
+// NoticesApi returns the API operations for the NoticesApi group, the
+// Notices field.
+func (c *Client) NoticesApi() NoticesApiInterface {
+	return c.Notices
 }
 
 // PetApi returns the API operations for the PetApi group, the
@@ -263,6 +274,8 @@ func newClient(host string, authenticator Authenticator, credentials map[string]
 	apiDocuments.credentials = credentials
 	apiHealth := NewHealthApi(apiClient, config, authenticator, Credentials{})
 	apiHealth.credentials = credentials
+	apiNotices := NewNoticesApi(apiClient, config, authenticator, Credentials{})
+	apiNotices.credentials = credentials
 	apiPet := NewPetApi(apiClient, config, authenticator, Credentials{})
 	apiPet.credentials = credentials
 	apiProblems := NewProblemsApi(apiClient, config, authenticator, Credentials{})
@@ -278,6 +291,7 @@ func newClient(host string, authenticator Authenticator, credentials map[string]
 		Adoptions:     apiAdoptions,
 		Documents:     apiDocuments,
 		Health:        apiHealth,
+		Notices:       apiNotices,
 		Pet:           apiPet,
 		Problems:      apiProblems,
 		Store:         apiStore,

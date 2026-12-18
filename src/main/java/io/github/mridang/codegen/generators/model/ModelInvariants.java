@@ -354,23 +354,11 @@ public final class ModelInvariants {
                 continue;
             }
             Model m = graph.models().get(cur);
-            if (m instanceof ObjectModel) {
-                for (Model.Field f : ((ObjectModel) m).fields()) {
-                    addDirect(f.type(), stack);
-                }
-            } else if (m instanceof UnionModel && !d.unionsBreakRecursion()) {
-                for (Model.Variant v : ((UnionModel) m).variants()) {
-                    addDirect(v.type(), stack);
-                }
+            if (m != null && !(m instanceof UnionModel && d.unionsBreakRecursion())) {
+                stack.addAll(ModelDecisions.directSuccessors(graph, m, d));
             }
         }
         return false;
-    }
-
-    private static void addDirect(TypeNode t, List<ModelId> stack) {
-        if (t instanceof TypeNode.Ref) {
-            stack.add(((TypeNode.Ref) t).target());
-        }
     }
 
     private static List<TypeNode> typesOf(Model m) {

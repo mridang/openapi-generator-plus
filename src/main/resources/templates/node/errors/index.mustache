@@ -33,6 +33,6 @@ export { SerializationException } from './serialization-exception{{importFileExt
 export type { SerializationErrorResponse } from './serialization-exception{{importFileExtension}}';
 export { OAuth2ServerException } from './oauth2-server-exception{{importFileExtension}}';
 export { OAuth2TokenException } from './oauth2-token-exception{{importFileExtension}}';
-{{#errorSchemas}}
+{{#decided.clientErrorSchemas}}
 export { {{className}} } from './{{classKebabFilename}}{{importFileExtension}}';
-{{/errorSchemas}}
+{{/decided.clientErrorSchemas}}

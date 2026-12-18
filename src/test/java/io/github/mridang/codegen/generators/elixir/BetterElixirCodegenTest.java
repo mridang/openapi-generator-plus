@@ -406,4 +406,194 @@ class BetterElixirCodegenTest {
     final String client = Files.readString(out.resolve("test/client_test.exs"));
     assertThat(client).doesNotContain("schemes[]").doesNotContain(", )");
   }
+
+    @org.junit.jupiter.api.Test
+    void aValidationCheckIsSpelledForTheValidatorFile() {
+        {
+            final java.util.Map<String, Object> check = new java.util.HashMap<>(java.util.Map.of("limit", "2"));
+            check.put("keyword", "minLength");
+            new BetterElixirCodegen().constraintSyntax().write(check);
+            org.junit.jupiter.api.Assertions.assertEquals("shorter?(length(String.to_charlist(field)), 2)", check.get("checkCondition"));
+        }
+        {
+            final java.util.Map<String, Object> check = new java.util.HashMap<>(java.util.Map.of("limit", "9"));
+            check.put("keyword", "maximum");
+            new BetterElixirCodegen().constraintSyntax().write(check);
+            org.junit.jupiter.api.Assertions.assertEquals("field > 9", check.get("checkCondition"));
+        }
+        {
+            final java.util.Map<String, Object> check = new java.util.HashMap<>(java.util.Map.of("limit", "3", "limitDouble", "3.0"));
+            check.put("keyword", "multipleOf");
+            new BetterElixirCodegen().constraintSyntax().write(check);
+            org.junit.jupiter.api.Assertions.assertEquals("not multiple_of?(field, 3.0)", check.get("checkCondition"));
+        }
+    }
+
+    @org.junit.jupiter.api.Test
+    void aParameterValueIsEncodedByItsTypeOrTheTypeOfItsItems() {
+        final org.openapitools.codegen.CodegenParameter param = new org.openapitools.codegen.CodegenParameter();
+        org.junit.jupiter.api.Assertions.assertEquals("id", BetterElixirCodegen.encodedValue(param, "Sdk", "id"));
+        param.isUuid = true;
+        org.junit.jupiter.api.Assertions.assertEquals(
+                "Sdk.ObjectSerializer.encode_uuid_param(id)", BetterElixirCodegen.encodedValue(param, "Sdk", "id"));
+        param.items = new org.openapitools.codegen.CodegenProperty();
+        param.items.isByteArray = true;
+        org.junit.jupiter.api.Assertions.assertEquals(
+                "Sdk.ObjectSerializer.encode_base64_param(id)", BetterElixirCodegen.encodedValue(param, "Sdk", "id"));
+    }
+
+    @org.junit.jupiter.api.Test
+    void theArgumentListsOfAnOperationCarryDefaultsAndTheOptionsStruct() {
+        final var role = io.github.mridang.codegen.generators.operation.DecidedOperation.Argument.Role.PATH;
+        final var args = List.of(
+                new BetterElixirCodegen.SignatureArgument(role, "id", "Pet", false),
+                new BetterElixirCodegen.SignatureArgument(
+                        io.github.mridang.codegen.generators.operation.DecidedOperation.Argument.Role.BODY, "body", "Tag", true),
+                new BetterElixirCodegen.SignatureArgument(
+                        io.github.mridang.codegen.generators.operation.DecidedOperation.Argument.Role.SERVER, "server", "S", true),
+                new BetterElixirCodegen.SignatureArgument(
+                        io.github.mridang.codegen.generators.operation.DecidedOperation.Argument.Role.OPTIONS, "options", "O", true));
+        final Map<String, String> optional = BetterElixirCodegen.argumentText(args, "Sdk", "GetOptions", false, "after");
+        assertEquals(", Sdk.Models.Pet.t(), Sdk.Models.Tag.t() | nil, Sdk.Api.Options.GetOptions.t() | nil", optional.get("argTypes"));
+        assertEquals(", id, body \\\\ nil, options \\\\ nil", optional.get("argParams"));
+        assertEquals(", id, body, options", optional.get("argNames"));
+        assertEquals(", id, _body \\\\ nil, _options \\\\ nil", optional.get("fakeParams"));
+        assertEquals("id, ", optional.get("fakePathArgs"));
+        assertEquals(", id, body, %{page_options | after: cursor}", optional.get("argCursor"));
+        assertEquals(", id, body, page_options", optional.get("argPage"));
+        final Map<String, String> required = BetterElixirCodegen.argumentText(args, "Sdk", "GetOptions", true, "after");
+        assertThat(required.get("argTypes")).endsWith(", Sdk.Api.Options.GetOptions.t()");
+        assertThat(required.get("argParams")).endsWith(", options");
+        assertThat(BetterElixirCodegen.argumentText(args.subList(0, 1), "Sdk", "GetOptions", false, ""))
+                .containsEntry("argNames", ", id");
+    }
+
+    @org.junit.jupiter.api.Test
+    void aParameterIsSerializedByWhereItIsSent() {
+        assertThat(textOf(p -> p.isPathParam = true).get("value"))
+                .isEqualTo("Sdk.ValueSerializer.serialize_styled(\"q\", id, :path, \"String.t()\", nil, \"form\", false) |> to_string()");
+        assertThat(textOf(p -> p.isHeaderParam = true).get("value"))
+                .isEqualTo("Sdk.ValueSerializer.serialize_styled(\"q\", options.id, :header, \"String.t()\", nil, \"form\", false) |> to_string()");
+        assertThat(textOf(p -> p.isCookieParam = true).get("value"))
+                .isEqualTo("Sdk.ValueSerializer.serialize_styled(\"q\", options.id, :cookie, \"String.t()\", nil, \"form\", false)");
+        assertThat(textOf(p -> {
+            p.isQueryParam = true;
+            p.collectionFormat = "csv";
+            p.isExplode = true;
+        })).containsEntry("value", "Sdk.ValueSerializer.maybe_allow_reserved(\n            Sdk.ValueSerializer.serialize_styled(\"q\", options.id, :query, \"String.t()\", :csv, \"form\", true),\n            false)")
+                .containsEntry("nilGuard", " or is_nil(options.id)");
+    }
+
+    @org.junit.jupiter.api.Test
+    void aFormFieldIsAddedToTheBodyAsItsEncodingSays() {
+        assertThat(textOf(p -> {
+            p.isFormParam = true;
+            p.required = true;
+            p.isFile = true;
+        }).get("formValue")).isEqualTo("{:raw, options.id}");
+        assertThat(textOf(p -> {
+            p.isFormParam = true;
+            p.isArray = true;
+            p.items = new CodegenProperty();
+            p.items.isFile = true;
+            p.vendorExtensions.put("partEncoded", true);
+            p.vendorExtensions.put("partContentType", "image/png");
+            p.vendorExtensions.put("partHeaders", List.of(Map.of("name", "X-A", "value", "1")));
+        }).get("formValue")).isEqualTo("Sdk.ValueSerializer.encoded_part(Enum.map(options.id, &{:raw, &1}), \"image/png\", [{\"X-A\", \"1\"}])");
+        assertThat(textOf(p -> {
+            p.isFormParam = true;
+            p.required = true;
+            p.vendorExtensions.put("formStyled", true);
+        }).get("formValue")).isEqualTo("Sdk.ValueSerializer.serialize_styled(\"q\", options.id, :query, \"String.t()\", nil, \"form\", false)");
+    }
+
+    @org.junit.jupiter.api.Test
+    void aPathValueWithReservedCharactersKeepsThemInOpenApi32() {
+        final CodegenParameter param = new CodegenParameter();
+        param.paramName = "id";
+        param.dataType = "String.t()";
+        param.style = "simple";
+        param.isPathParam = true;
+        param.vendorExtensions.put("wireLiteral", "q");
+        param.vendorExtensions.put("allowReserved", true);
+        param.vendorExtensions.put("decided",
+                io.github.mridang.codegen.generators.operation.DecidedParameter.of(param, "String.t()", "Id", true));
+        assertThat(BetterElixirCodegen.parameterText(param, "Sdk").get("value"))
+                .endsWith(" |> to_string() |> Sdk.ValueSerializer.allow_reserved_in_path()");
+    }
+
+    private static Map<String, String> textOf(java.util.function.Consumer<CodegenParameter> setup) {
+        final CodegenParameter param = new CodegenParameter();
+        param.paramName = "id";
+        param.dataType = "String.t()";
+        param.style = "form";
+        param.vendorExtensions.put("wireLiteral", "q");
+        setup.accept(param);
+        param.vendorExtensions.put("decided",
+                io.github.mridang.codegen.generators.operation.DecidedParameter.of(param, "String.t()", "Id", false));
+        return BetterElixirCodegen.parameterText(param, "Sdk");
+    }
+
+    @org.junit.jupiter.api.Test
+    void theFirstSchemeCredentialNamesTheExampleKeyword() {
+        assertThat(BetterElixirCodegen.firstSchemeText(List.of(
+                        Map.of("snakeName", "api_key", "schemeId", "apiKey"), Map.of("snakeName", "b", "schemeId", "b"))))
+                .containsEntry("elixirFirstSchemeName", "api_key")
+                .containsEntry("elixirFirstSchemeId", "apiKey");
+        assertThat(BetterElixirCodegen.firstSchemeText(List.of())).isEmpty();
+        assertThat(BetterElixirCodegen.firstSchemeText(null)).isEmpty();
+    }
+
+    @Test
+    void aServerVariantIsDescribedByItsOwnTextOrTheDefault() {
+        final Map<String, Object> described = new HashMap<>(Map.of("hasDescription", true, "description", "eu"));
+        BetterElixirCodegen.decideServerVariant(described, text -> '<' + text + '>');
+        assertThat(described).containsEntry("elixirDescriptions", List.of("<eu>"))
+                .containsEntry("elixirDefaultDescriptions", List.of())
+                .containsEntry("elixirPlain", List.of(true)).containsEntry("elixirStructs", List.of());
+        final Map<String, Object> bare = new HashMap<>();
+        BetterElixirCodegen.decideServerVariant(bare, text -> text);
+        assertThat(bare).containsEntry("elixirDefaultDescriptions", List.of(true));
+    }
+
+    @Test
+    void theVariablesOfAServerVariantAreSeparated() {
+        final Map<String, Object> first = new HashMap<>(Map.of("hasEnumValues", true,
+                "enumValues", List.of(new HashMap<String, Object>(), new HashMap<String, Object>())));
+        final Map<String, Object> last = new HashMap<>();
+        final Map<String, Object> variant =
+                new HashMap<>(Map.of("hasVariables", true, "serverVariables", List.of(first, last)));
+        BetterElixirCodegen.decideServerVariant(variant, text -> text);
+        assertThat(variant).containsEntry("elixirStructs", List.of(true));
+        assertThat(first).containsEntry("elixirSep", ",").containsEntry("elixirEnums", List.of(true));
+        assertThat(last).containsEntry("elixirSep", "").containsEntry("elixirEnums", List.of());
+        assertThat(((List<?>) java.util.Objects.requireNonNull(first.get("enumValues"))).get(0))
+                .isEqualTo(Map.of("elixirSep", ",", "elixirSpacedSep", ", "));
+    }
+
+    @Test
+    void theSchemeAuthenticatorContextCarriesItsBlocks() {
+        final Map<String, Object> ctx = new HashMap<>(Map.of(
+                "schemeDeprecated", false, "hasEnvVars", true,
+                "hasOAuth2MetadataUrl", true, "metadataUrlLiteral", "\"u\"",
+                "constructorParams", List.of(Map.of("name", "host"), Map.of("name", "token", "isCredential", true)),
+                "superArgs", List.of("host", "token")));
+        BetterElixirCodegen.putSchemeBlocks(ctx);
+        assertThat(ctx).containsEntry("exDeprecations", List.of()).containsEntry("exEnvironments", List.of(true))
+                .containsEntry("exMetadataUrls", List.of("\"u\""))
+                .containsEntry("exSuperArguments", List.of(
+                        Map.of("text", "host", "comma", ",", "spacedComma", ", "),
+                        Map.of("text", "token", "comma", "", "spacedComma", "")));
+        assertThat((List<?>) java.util.Objects.requireNonNull(ctx.get("exCredentials"))).hasSize(1);
+    }
+
+    @Test
+    void theListsOfASchemaErrorAreSeparated() {
+        final Map<String, Object> context = new HashMap<>(Map.of("statuses", List.of("400", "404")));
+        BetterElixirCodegen.putErrorSchemaLists(context);
+        assertThat(context).containsEntry("exStatusesSeparated", List.of(
+                Map.of("text", "400", "spacedComma", ", ", "pipe", " | "),
+                Map.of("text", "404", "spacedComma", "", "pipe", "")))
+                .doesNotContainKey("exAncestorClassNamesSeparated");
+    }
 }

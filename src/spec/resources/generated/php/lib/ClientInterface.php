@@ -19,6 +19,7 @@ namespace PetstoreClient;
 use PetstoreClient\Api\AdoptionsApiInterface;
 use PetstoreClient\Api\DocumentsApiInterface;
 use PetstoreClient\Api\HealthApiInterface;
+use PetstoreClient\Api\NoticesApiInterface;
 use PetstoreClient\Api\PetApiInterface;
 use PetstoreClient\Api\ProblemsApiInterface;
 use PetstoreClient\Api\StoreApiInterface;
@@ -40,6 +41,9 @@ interface ClientInterface
 
     /** API operations for the HealthApi group. */
     public function getHealth(): HealthApiInterface;
+
+    /** API operations for the NoticesApi group. */
+    public function getNotices(): NoticesApiInterface;
 
     /** API operations for the PetApi group. */
     public function getPet(): PetApiInterface;

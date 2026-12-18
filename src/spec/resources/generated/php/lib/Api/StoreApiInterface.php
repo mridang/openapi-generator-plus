@@ -20,6 +20,7 @@ use PetstoreClient\ApiResult;
 use PetstoreClient\SseStream;
 use PetstoreClient\StreamOptions;
 use PetstoreClient\Api\Options\AuditShelvesOptions;
+use PetstoreClient\Api\Options\AUDITR153Options;
 use PetstoreClient\Api\Options\CountShelvesOptions;
 use PetstoreClient\Api\Options\CreateAccountOptions;
 use PetstoreClient\Api\Options\DeleteOrderOptions;
@@ -55,6 +56,7 @@ use PetstoreClient\Api\Options\SearchStoreOptions;
 use PetstoreClient\Api\Options\SubmitAllowanceOptions;
 use PetstoreClient\Api\Options\SubmitTicketOptions;
 use PetstoreClient\Api\Options\SubmitTicket0Options;
+use PetstoreClient\Api\Options\TicketsSettingsOptions;
 use PetstoreClient\Api\Options\TraceMemoOptions;
 use PetstoreClient\Api\Options\WatchNoticesOptions;
 use PetstoreClient\Api\Options\WatchOrderEnvelopesOptions;
@@ -83,6 +85,22 @@ interface StoreApiInterface
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function auditShelvesWithHttpInfo(?AuditShelvesOptions $options = null): ApiResult;
+
+    /**
+     * Checks the ticket audit log
+     * @param AUDITR153Options|null $options Options carrying the per-call timeout, headers and retry count
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function auditr153(?AUDITR153Options $options = null): void;
+
+    /**
+     * @param AUDITR153Options|null $options Options carrying the per-call timeout, headers and retry count
+     * @return ApiResult<null>
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function auditr153WithHttpInfo(?AUDITR153Options $options = null): ApiResult;
 
     /**
      * Count the shelves, answering with the counts or with a task that was accepted
@@ -708,6 +726,23 @@ interface StoreApiInterface
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function submitTicket_0WithHttpInfo(?SubmitTicket0Options $options = null): ApiResult;
+
+    /**
+     * Reads the settings of a ticket
+     * @param TicketsSettingsOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    public function ticketsSettings(string $ticketCode, ?TicketsSettingsOptions $options = null): \PetstoreClient\Models\TicketSettings;
+
+    /**
+     * @param TicketsSettingsOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @return ApiResult<\PetstoreClient\Models\TicketSettings>
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function ticketsSettingsWithHttpInfo(string $ticketCode, ?TicketsSettingsOptions $options = null): ApiResult;
 
     /**
      * Echoes a memo request with a TRACE request

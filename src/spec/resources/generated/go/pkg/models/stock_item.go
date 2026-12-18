@@ -93,6 +93,11 @@ func NewStockItem(priority Priority) *StockItem {
 
 // MarshalJSON implements the json.Marshaler interface.
 func (o StockItem) MarshalJSON() ([]byte, error) {
+	/* A struct literal does not go through NewStockItem, so an unset field takes its schema default here (D225). */
+	if o.Availability == nil {
+		var defaultAvailability Availability = AvailabilityOnHold
+		o.Availability = &defaultAvailability
+	}
 	type Alias StockItem
 	return marshalJSON((Alias)(o))
 }

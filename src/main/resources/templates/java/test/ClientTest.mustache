@@ -116,7 +116,7 @@ class ClientTest {
                 .sorted()
                 .collect(java.util.stream.Collectors.toList());
 
-        assertEquals(java.util.List.of({{#decided.clientClientSchemes}}"{{methodName}}", {{/decided.clientClientSchemes}}"build", "callHook", "transportOptions").stream()
+        assertEquals(java.util.List.of({{#javaFiles.schemes}}"{{methodName}}", {{/javaFiles.schemes}}"build", "callHook", "transportOptions").stream()
                         .sorted()
                         .collect(java.util.stream.Collectors.toList()),
                 setters);
@@ -297,13 +297,9 @@ class ClientTest {
     void apiGroupsAreAccessible() throws ApiException {
         {{clientClassName}} client = new {{clientClassName}}(authenticator);
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#javaFiles.groups}}
         assertNotNull(client.{{clientPropertyName}});
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/javaFiles.groups}}
     }    @Test
     @Tag("lifecycle010")
     @DisplayName("construct with authenticator and nil transport options")
@@ -454,41 +450,33 @@ class ClientTest {
     @Tag("mocking001")
     @DisplayName("every API group has an interface listing its operations and the with http info variants")
     void everyAPIGroupHasAnInterfaceListingItsOperationsAndTheWithHttpInfoVariants() {
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#javaFiles.groupListings}}
         assertTrue({{apiPackage}}.{{classname}}Interface.class.isAssignableFrom({{apiPackage}}.{{classname}}.class));
         java.util.Set<String> {{clientPropertyName}}Listed = new java.util.HashSet<>();
         for (java.lang.reflect.Method method : {{apiPackage}}.{{classname}}Interface.class.getMethods()) {
             {{clientPropertyName}}Listed.add(method.getName());
         }
-{{#operation}}
-{{#vendorExtensions.decidedCall.callStreamOnly}}
-        assertTrue({{clientPropertyName}}Listed.contains("{{vendorExtensions.op.streamMethodName}}"));
-{{/vendorExtensions.decidedCall.callStreamOnly}}
-{{^vendorExtensions.decidedCall.callStreamOnly}}
-        assertTrue({{clientPropertyName}}Listed.contains("{{operationId}}"));
-        assertTrue({{clientPropertyName}}Listed.contains("{{operationId}}WithHttpInfo"));
-{{/vendorExtensions.decidedCall.callStreamOnly}}
-{{/operation}}
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{#listings}}
+{{#streamed}}
+        assertTrue({{clientPropertyName}}Listed.contains("{{.}}"));
+{{/streamed}}
+{{#called}}
+        assertTrue({{clientPropertyName}}Listed.contains("{{.}}"));
+        assertTrue({{clientPropertyName}}Listed.contains("{{.}}WithHttpInfo"));
+{{/called}}
+{{/listings}}
+{{/javaFiles.groupListings}}
     }
 
     @Test
     @Tag("mocking002")
     @DisplayName("the group interface lists exactly the public operations of the group class")
     void theGroupInterfaceListsExactlyThePublicOperationsOfTheGroupClass() {
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#javaFiles.groups}}
         assertEquals(
                 publicMethodNames({{apiPackage}}.{{classname}}.class.getDeclaredMethods()),
                 publicMethodNames({{apiPackage}}.{{classname}}Interface.class.getMethods()));
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/javaFiles.groups}}
     }
 
     private static java.util.Set<String> publicMethodNames(java.lang.reflect.Method[] methods) {
@@ -508,16 +496,12 @@ class ClientTest {
         {{clientClassName}} client = new {{clientClassName}}(authenticator);
         {{clientClassName}}Interface viaInterface = client;
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#javaFiles.groups}}
         assertEquals(
                 {{apiPackage}}.{{classname}}Interface.class,
                 {{clientClassName}}Interface.class.getMethod("get{{clientAccessorSuffix}}").getReturnType());
         assertSame(client.{{clientPropertyName}}, viaInterface.get{{clientAccessorSuffix}}());
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/javaFiles.groups}}
         viaInterface.close();
         assertThrows(IllegalStateException.class,
                 () -> client.transport().sendRequest("GET", "http://localhost:1/", java.util.Map.of(), null));
@@ -529,9 +513,7 @@ class ClientTest {
     void fakeClientBuiltFromFakeGroupsNeverOpensAConnectionAndClosingItDoesNotFail() {
         int[] closed = {0};
         {{clientClassName}}Interface fake = new {{clientClassName}}Interface() {
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#javaFiles.groups}}
             @Override
             public {{apiPackage}}.{{classname}}Interface get{{clientAccessorSuffix}}() {
                 return ({{apiPackage}}.{{classname}}Interface) java.lang.reflect.Proxy.newProxyInstance(
@@ -540,22 +522,16 @@ class ClientTest {
                         (proxy, method, args) -> null);
             }
 
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/javaFiles.groups}}
             @Override
             public void close() {
                 closed[0]++;
             }
         };
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#javaFiles.groups}}
         assertNotNull(fake.get{{clientAccessorSuffix}}());
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/javaFiles.groups}}
         fake.close();
         fake.close();
         assertEquals(2, closed[0]);
@@ -735,7 +711,7 @@ class ClientTest {
     @Tag("misc073")
     @DisplayName("the client provides a generated wrapper class for every security scheme the spec declares")
     void theClientProvidesAGeneratedWrapperClassForEverySecuritySchemeTheSpecDeclares() {
-        java.util.stream.Stream.of({{#decided.clientClientSchemes}}{{{importName}}}.class, {{/decided.clientClientSchemes}}Authenticator.class)
+        java.util.stream.Stream.of({{#javaFiles.schemes}}{{{importName}}}.class, {{/javaFiles.schemes}}Authenticator.class)
                 .forEach(wrapper -> assertTrue(Authenticator.class.isAssignableFrom(wrapper), wrapper.getName()));
     }
 }

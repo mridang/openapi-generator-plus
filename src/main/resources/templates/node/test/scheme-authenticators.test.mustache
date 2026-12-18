@@ -1,7 +1,7 @@
 {{>api_info}}
 
 import { ResponseHeaders } from '../src/response-headers{{importFileExtension}}';
-import { {{#perSchemeAuthImports}}{{name}}{{^-last}}, {{/-last}}{{/perSchemeAuthImports}} } from '../src/index{{importFileExtension}}';
+import { {{#schemeImportItems}}{{item.name}}{{separator}}{{/schemeImportItems}} } from '../src/index{{importFileExtension}}';
 import type { ApiClient } from '../src/api-client{{importFileExtension}}';
 import type { ApiHttpResponse } from '../src/api-http-response{{importFileExtension}}';
 import { FakeClock } from './fake-clock{{importFileExtension}}';
@@ -12,16 +12,16 @@ describe('SchemeAuthenticators', () => {
   // bhv: langnode100
   it('a scheme class is exported from the package entry point and extends its base', () => {
     for (const [, cls, base] of [
-{{#perSchemeAuthEntries}}
+{{#decided.clientPerSchemeAuthEntries}}
     ['{{className}}', {{className}}, {{baseClass}}],
-{{/perSchemeAuthEntries}}
+{{/decided.clientPerSchemeAuthEntries}}
   ] as const) {
       expect(typeof cls).toBe('function');
       expect(Object.getPrototypeOf(cls)).toBe(base);
     }
   });
 
-{{#oauth2MetadataUrlSchemes.0}}
+{{#metadataSchemeBlocks}}
   // bhv: authscheme700
   it('a scheme that declares a metadata URL exposes it as a constant on its wrapper', () => {
 {{#oauth2MetadataUrlSchemes}}
@@ -29,13 +29,13 @@ describe('SchemeAuthenticators', () => {
 {{/oauth2MetadataUrlSchemes}}
   });
 
-{{/oauth2MetadataUrlSchemes.0}}
+{{/metadataSchemeBlocks}}
   // bhv: misc073
   it('the client provides a generated wrapper class for every security scheme the spec declares', () => {
     const wrappers: unknown[] = [
-{{#perSchemeAuthEntries}}
+{{#decided.clientPerSchemeAuthEntries}}
       {{className}},
-{{/perSchemeAuthEntries}}
+{{/decided.clientPerSchemeAuthEntries}}
     ];
     for (const wrapper of wrappers) {
       expect(typeof wrapper).toBe('function');
@@ -43,11 +43,11 @@ describe('SchemeAuthenticators', () => {
   });
 
   const environmentSchemes: Array<[string, new (host: string, ...credentials: string[]) => unknown, string[]]> = [
-{{#perSchemeAuthEntries}}
+{{#decided.clientPerSchemeAuthEntries}}
 {{#envVars}}
     ['{{className}}', {{className}}, [{{{.}}}]],
 {{/envVars}}
-{{/perSchemeAuthEntries}}
+{{/decided.clientPerSchemeAuthEntries}}
   ];
 
   const withVariables = (variables: string[], values: Array<string | undefined>, body: () => void): void => {
@@ -124,9 +124,9 @@ describe('SchemeAuthenticators', () => {
 
   type SchemeWrapper = new (host: string, ...credentials: string[]) => unknown;
   const schemeWrappers: Array<[string, SchemeWrapper, { name: string }]> = [
-{{#perSchemeAuthEntries}}
+{{#decided.clientPerSchemeAuthEntries}}
     ['{{className}}', {{className}}, {{baseClass}}],
-{{/perSchemeAuthEntries}}
+{{/decided.clientPerSchemeAuthEntries}}
   ];
 
   const placeholders = (cls: { length: number }): string[] =>

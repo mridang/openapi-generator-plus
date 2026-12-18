@@ -3,18 +3,18 @@
 package {{packageName}}
 
 import (
-{{#decided.usesParser}}
+{{#goHeaders.fmtImports}}
 	"fmt"
-{{/decided.usesParser}}
-{{#decided.usesNumeric}}
+{{/goHeaders.fmtImports}}
+{{#goHeaders.strconvImports}}
 	"strconv"
-{{/decided.usesNumeric}}
+{{/goHeaders.strconvImports}}
 	"strings"
 
 	pkgerrors "{{moduleName}}/pkg/errors"
-{{#decided.usesDateTime}}
+{{#goHeaders.modelsImports}}
 	"{{moduleName}}/pkg/models"
-{{/decided.usesDateTime}}
+{{/goHeaders.modelsImports}}
 )
 
 // {{className}} holds the headers a successful {{operationId}} response
@@ -22,26 +22,26 @@ import (
 // New{{className}}From from the headers of the raw response
 // (ApiResult.Headers); a header the response did not carry reads as nil.
 type {{className}} struct {
-{{#decided.headers}}
+{{#goHeaders.all}}
 	{{fieldName}} {{fieldType}}
-{{/decided.headers}}
+{{/goHeaders.all}}
 }
 
-{{#decided.headers}}
+{{#goHeaders.all}}
 // {{varName}} returns the {{wireName}} response header, or nil when the response did not carry it.
-{{#hasDescription}}
+{{#descriptions}}
 //
-// {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
-{{/hasDescription}}
-{{#hasExample}}
+// {{{.}}}
+{{/descriptions}}
+{{#examples}}
 //
-// Example: {{#goLineComment}}{{{example}}}{{/goLineComment}}
-{{/hasExample}}
+// Example: {{{.}}}
+{{/examples}}
 func (h *{{className}}) {{varName}}() {{fieldType}} {
 	return h.{{fieldName}}
 }
 
-{{/decided.headers}}
+{{/goHeaders.all}}
 // New{{className}}From reads the declared headers from the raw response
 // headers, matching each name without regard to case. A declared Set-Cookie
 // array takes each line as one item, and every other array is split on commas
@@ -52,58 +52,57 @@ func (h *{{className}}) {{varName}}() {{fieldType}} {
 // *errors.SerializationException naming the header.
 func New{{className}}From(headers pkgerrors.ResponseHeaders) (*{{className}}, error) {
 	result := &{{className}}{}
-{{#decided.headers}}
+{{#goHeaders.all}}
 	if lines := headers.Values("{{lowerName}}"); lines != nil {
-{{#isArray}}
+{{#lists}}
 		var parts []string
 		for _, line := range lines {
-{{#isSetCookie}}
+{{#wholeLines}}
 			parts = append(parts, line)
-{{/isSetCookie}}
-{{^isSetCookie}}
+{{/wholeLines}}
+{{#splitLines}}
 			parts = append(parts, strings.Split(line, ",")...)
-{{/isSetCookie}}
+{{/splitLines}}
 		}
 		values := make({{fieldType}}, 0, len(parts))
 		for _, part := range parts {
 			item := strings.TrimSpace(part)
-{{#isTextValue}}
+{{#textItems}}
 			values = append(values, item)
-{{/isTextValue}}
-{{^isTextValue}}
+{{/textItems}}
+{{#parsedItems}}
 			value, err := parse{{className}}{{varName}}(item)
 			if err != nil {
 				return nil, err
 			}
 			values = append(values, value)
-{{/isTextValue}}
+{{/parsedItems}}
 		}
 		result.{{fieldName}} = values
-{{/isArray}}
-{{^isArray}}
+{{/lists}}
+{{#scalars}}
 		raw := headers.Get("{{lowerName}}")
-{{#isTextValue}}
+{{#textScalars}}
 		value := raw
 		result.{{fieldName}} = &value
-{{/isTextValue}}
-{{^isTextValue}}
+{{/textScalars}}
+{{#parsedScalars}}
 		value, err := parse{{className}}{{varName}}(raw)
 		if err != nil {
 			return nil, err
 		}
 		result.{{fieldName}} = &value
-{{/isTextValue}}
-{{/isArray}}
+{{/parsedScalars}}
+{{/scalars}}
 	}
-{{/decided.headers}}
+{{/goHeaders.all}}
 	return result, nil
 }
-{{#decided.headers}}
-{{^isTextValue}}
+{{#goHeaders.parsed}}
 
 // parse{{className}}{{varName}} reads one {{kind}} value of the {{wireName}} header.
 func parse{{className}}{{varName}}(raw string) ({{itemType}}, error) {
-{{#isBoolean}}
+{{#booleanParsers}}
 	switch raw {
 	case "true":
 		return true, nil
@@ -111,35 +110,34 @@ func parse{{className}}{{varName}}(raw string) ({{itemType}}, error) {
 		return false, nil
 	}
 	return false, pkgerrors.NewSerializationException(fmt.Sprintf("Response header '%s' is not a valid %s: '%s'", "{{wireName}}", "{{kind}}", raw), nil)
-{{/isBoolean}}
-{{#isInteger}}
+{{/booleanParsers}}
+{{#integerParsers}}
 	value, err := strconv.ParseInt(raw, 10, 32)
 	if err != nil {
 		return 0, pkgerrors.NewSerializationException(fmt.Sprintf("Response header '%s' is not a valid %s: '%s'", "{{wireName}}", "{{kind}}", raw), nil)
 	}
 	return int32(value), nil
-{{/isInteger}}
-{{#isLong}}
+{{/integerParsers}}
+{{#longParsers}}
 	value, err := strconv.ParseInt(raw, 10, 64)
 	if err != nil {
 		return 0, pkgerrors.NewSerializationException(fmt.Sprintf("Response header '%s' is not a valid %s: '%s'", "{{wireName}}", "{{kind}}", raw), nil)
 	}
 	return value, nil
-{{/isLong}}
-{{#isNumber}}
+{{/longParsers}}
+{{#numberParsers}}
 	value, err := strconv.ParseFloat(raw, {{parser}})
 	if err != nil || strings.ContainsAny(raw, "xXnNiI_") {
 		return 0, pkgerrors.NewSerializationException(fmt.Sprintf("Response header '%s' is not a valid %s: '%s'", "{{wireName}}", "{{kind}}", raw), nil)
 	}
 	return {{itemType}}(value), nil
-{{/isNumber}}
-{{#isDateTime}}
+{{/numberParsers}}
+{{#dateTimeParsers}}
 	var value models.DateTime
 	if err := value.UnmarshalText([]byte(raw)); err != nil {
 		return value, pkgerrors.NewSerializationException(fmt.Sprintf("Response header '%s' is not a valid %s: '%s'", "{{wireName}}", "{{kind}}", raw), nil)
 	}
 	return value, nil
-{{/isDateTime}}
+{{/dateTimeParsers}}
 }
-{{/isTextValue}}
-{{/decided.headers}}
+{{/goHeaders.parsed}}

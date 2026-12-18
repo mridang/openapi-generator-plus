@@ -1,20 +1,20 @@
-{{#description}}
-/// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
-{{/description}}
-{{^description}}
+{{#descriptions}}
+/// {{{.}}}
+{{/descriptions}}
+{{#undescribed}}
 /// {{typeName}} is an enumeration of allowed values.
-{{/description}}
+{{/undescribed}}
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Default)]
 pub enum {{typeName}} {
 {{#members}}
-{{#doc}}
-    /// {{#lambda.docCommentLine}}{{{.}}}{{/lambda.docCommentLine}}
-{{/doc}}
-{{^doc}}
+{{#docs}}
+    /// {{{.}}}
+{{/docs}}
+{{#undocumented}}
     /// Represents the value {{{literal}}}.
-{{/doc}}
-    {{#-first}}#[default]
-    {{/-first}}{{name}},
+{{/undocumented}}
+    {{#defaulted}}#[default]
+    {{/defaulted}}{{name}},
 {{/members}}
 }
 

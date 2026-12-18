@@ -30,6 +30,7 @@ import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeSet;
 import io.github.mridang.codegen.generators.operation.ServerPlacement;
+import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -779,6 +780,345 @@ class BetterDartCodegenTest {
     assertEquals("create", codegen.toEnumVarName("create", "string"));
   }
 
+
+  @Test
+  @DisplayName("the value a parameter hands to the serializer is spelled by its date shape")
+  void parameterValueForms() {
+    assertThat(parameterForms(p -> {}))
+        .containsEntry("pathExpression", "serializeStyled('day', day, 'path','String', '', 'form', false).toString()")
+        .containsEntry("guardedStyledQuery",
+            "maybeAllowReserved(serializeStyled('day', options.day,'query', 'String', '', 'form', false), false)")
+        .containsEntry("headerValue", "'${serializeStyled('day', options.day,'header', 'String', '', 'form', false)}'")
+        .containsEntry("cookieValue", "'${serializeStyled('day', options.day,'cookie', 'String', '', 'form', false)}'")
+        .containsEntry("formAssignment", "options.day")
+        .containsEntry("deepObjectReader", "parameterObject");
+    assertThat(parameterExtensions(p -> {}))
+        .containsEntry("dartQueryLeads", List.of(true))
+        .containsEntry("dartPlainCookies", List.of(true))
+        .containsEntry("dartStyledCookies", List.of());
+    assertThat(parameterForms(p -> {
+          p.isArray = true;
+          p.items = new CodegenProperty();
+          p.items.isDate = true;
+        }))
+        .containsEntry("formAssignment", "stringifyDates(options.day)")
+        .containsEntry("deepObjectReader", "indexedObject");
+    assertThat(parameterForms(p -> p.isDate = true))
+        .containsEntry("formAssignment", "stringifyDate(options.day!)")
+        .containsEntry("guardedStyledQuery",
+            "maybeAllowReserved(serializeStyled('day', (options.day == null ? null : stringifyDate(options.day!)),'query', 'String', '', 'form', false), false)")
+        .containsEntry("headerValue",
+            "'${serializeStyled('day', (options.day == null ? null : stringifyDate(options.day!)),'header', 'String', '', 'form', false)}'");
+    assertThat(parameterForms(p -> {
+          p.isDate = true;
+          p.required = true;
+          p.vendorExtensions.put("op", Map.of("optionsParamRequired", true));
+        }))
+        .containsEntry("headerValue",
+            "'${serializeStyled('day', stringifyDate(options.day),'header', 'String', '', 'form', false)}'");
+    assertThat(parameterForms(p -> {
+          p.isDate = true;
+          p.required = true;
+          p.isNullable = true;
+          p.vendorExtensions.put("op", Map.of("optionsParamRequired", true));
+        }))
+        .containsEntry("headerValue",
+            "'${serializeStyled('day', (options.day == null ? null : stringifyDate(options.day!)),'header', 'String', '', 'form', false)}'");
+  }
+
+  @Test
+  @DisplayName("a parameter is written with its content codec, encoding style or part declaration")
+  void parameterEncodingForms() {
+    assertThat(parameterForms(p -> p.setContent(new LinkedHashMap<>(Map.of("application/json",
+            new org.openapitools.codegen.CodegenMediaType(null, null, null))))))
+        .containsEntry("guardedQueryValue", "serialize(options.day)")
+        .containsEntry("headerValue", "serialize(options.day)")
+        .containsEntry("pathExpression", "encodePathSegment(serialize(day))")
+        .containsEntry("cookieValue", "encodeContentCookie(serialize(options.day))");
+    assertThat(parameterExtensions(p -> p.setContent(new LinkedHashMap<>(Map.of("application/json",
+            new org.openapitools.codegen.CodegenMediaType(null, null, null))))))
+        .containsEntry("dartQueryLeads", List.of());
+    assertThat(parameterExtensions(p -> p.vendorExtensions.put("cookieStyle", true)))
+        .containsEntry("dartStyledCookies", List.of(true))
+        .containsEntry("dartCookieValue", "options.day")
+        .containsEntry("dartExplode", "false")
+        .containsEntry("dartWire", "'day'");
+    assertThat(parameterForms(p -> {
+          p.isFormParam = true;
+          p.vendorExtensions.put("allowReserved", true);
+        }))
+        .containsEntry("formAssignment", "maybeAllowReserved(options.day, true)");
+    assertThat(parameterForms(p -> {
+          p.isFormParam = true;
+          p.vendorExtensions.put("formStyled", true);
+        }))
+        .containsEntry("formAssignment",
+            "maybeAllowReserved(serializeStyled('day', options.day, 'query', 'String', '', 'form', false), false)");
+    assertThat(parameterForms(p -> {
+          p.isFormParam = true;
+          p.vendorExtensions.put("partEncoded", true);
+          p.vendorExtensions.put("partHeaders", List.of(Map.of("name", "X-A", "value", "1")));
+        }))
+        .containsEntry("formAssignment", "encodedPart(options.day, null, const <String, String>{ r'X-A': r'1' })");
+  }
+
+  @Test
+  @DisplayName("a parameter is guarded unless it is required and its Options object must be passed")
+  void parameterGuardForms() {
+    assertThat(parameterExtensions(p -> {
+          p.required = true;
+          p.vendorExtensions.put("op", Map.of("optionsParamRequired", true));
+        }))
+        .containsEntry("dartUnguarded", List.of(true))
+        .containsEntry("dartGuarded", List.of());
+    assertThat(parameterExtensions(p -> p.vendorExtensions.put("op", Map.of("optionsParamRequired", true))))
+        .containsEntry("dartUnguarded", List.of())
+        .containsEntry("dartGuarded", List.of(true))
+        .containsEntry("dartOptionsChecks", List.of());
+    assertThat(parameterExtensions(p -> p.required = true))
+        .containsEntry("dartGuarded", List.of(true))
+        .containsEntry("dartOptionsChecks", List.of(true));
+  }
+
+  @Test
+  @DisplayName("a form field is written bare, behind the Options object or behind its own value")
+  void formGuards() {
+    assertThat(parameterExtensions(p -> {
+          p.required = true;
+          p.vendorExtensions.put("param", Map.of("optionsNullable", true));
+        }))
+        .containsEntry("dartFormPresence", List.of(true))
+        .containsEntry("dartFormUnguarded", List.of())
+        .containsEntry("dartFormGuarded", List.of());
+    assertThat(parameterExtensions(p -> p.required = true))
+        .containsEntry("dartFormUnguarded", List.of(true))
+        .containsEntry("dartFormPresence", List.of());
+    assertThat(parameterExtensions(p -> {}))
+        .containsEntry("dartFormGuarded", List.of(true))
+        .containsEntry("dartFormOptionsChecks", List.of());
+    assertThat(parameterExtensions(p -> p.vendorExtensions.put("param", Map.of("optionsNullable", true))))
+        .containsEntry("dartFormOptionsChecks", List.of(true));
+  }
+
+  private static Map<String, Object> check(final List<String> missing, final List<String> nulls,
+      final List<String> empties) {
+    return Map.of("name", "day", "method", "DaysApi.find", "missing", missing, "nulls", nulls, "empties", empties);
+  }
+
+  @Test
+  @DisplayName("a required parameter is refused when it is missing, and a required string when it is empty")
+  void requiredParameterChecks() {
+    assertThat(parameterExtensions(p -> {})).containsEntry("dartRequiredChecks", List.of());
+    assertThat(parameterExtensions(p -> p.required = true))
+        .containsEntry("dartRequiredChecks", List.of(check(List.of("options?.day"), List.of(), List.of())));
+    assertThat(parameterExtensions(p -> {
+          p.required = true;
+          p.vendorExtensions.put("guardsEmpty", true);
+        }))
+        .containsEntry("dartRequiredChecks", List.of(check(List.of("options?.day"), List.of(), List.of("options?.day"))));
+    assertThat(parameterExtensions(p -> {
+          p.required = true;
+          p.vendorExtensions.put("op", Map.of("optionsParamRequired", true));
+        }))
+        .containsEntry("dartRequiredChecks", List.of(check(List.of(), List.of("options.day"), List.of())));
+    assertThat(parameterExtensions(p -> {
+          p.required = true;
+          p.isNullable = true;
+          p.vendorExtensions.put("op", Map.of("optionsParamRequired", true));
+        }))
+        .containsEntry("dartRequiredChecks", List.of(check(List.of(), List.of(), List.of())));
+  }
+
+  private static Map<String, String> parameterForms(final java.util.function.Consumer<CodegenParameter> shape) {
+    final CodegenParameter parameter = decidedParameter(shape);
+    return new BetterDartCodegen().parameterSyntax()
+        .write(false, false, false, key -> parameter.vendorExtensions.get(key.substring(4)));
+  }
+
+  private static Map<String, Object> parameterExtensions(final java.util.function.Consumer<CodegenParameter> shape) {
+    return decidedParameter(shape).vendorExtensions;
+  }
+
+  private static CodegenParameter decidedParameter(final java.util.function.Consumer<CodegenParameter> shape) {
+    final CodegenParameter parameter = new CodegenParameter();
+    parameter.paramName = "day";
+    parameter.baseName = "day";
+    parameter.dataType = "String";
+    parameter.style = "form";
+    parameter.vendorExtensions.put("wireLiteral", "day");
+    parameter.isQueryParam = true;
+    shape.accept(parameter);
+    parameter.vendorExtensions.put("decided", DecidedParameter.of(parameter, "String", "Day", false));
+    final CodegenOperation op = new CodegenOperation();
+    op.queryParams.add(parameter);
+    BetterDartCodegen.decideParameterValues(op);
+    BetterDartCodegen.decideRequiredChecks(op, "DaysApi.find");
+    return parameter;
+  }
+
+  @Test
+  @DisplayName("an element of a list or map is decoded by its own type, at any depth")
+  void itemDecoderByType() {
+    assertThat(decoderOf(p -> p.isByteArray = true)).isEqualTo("(Object? e) => decodeBase64(e as String)");
+    assertThat(decoderOf(p -> p.isEnum = true)).isEqualTo("(Object? e) => T.fromJson(e as String)");
+    assertThat(decoderOf(p -> {
+          p.isEnumRef = true;
+          p.isLong = true;
+        })).isEqualTo("(Object? e) => T.fromJson(e as int)");
+    assertThat(decoderOf(p -> p.isDateTime = true)).isEqualTo("(Object? e) => parseDateTime(e as String)");
+    assertThat(decoderOf(p -> p.isDate = true)).isEqualTo("(Object? e) => DateTime.parse(e as String)");
+    assertThat(decoderOf(p -> p.isUuid = true)).isEqualTo("(Object? e) => UuidValue.fromString(e as String)");
+    assertThat(decoderOf(p -> p.vendorExtensions.put("isDuration", true)))
+        .isEqualTo("(Object? e) => parseProtobufDuration(e as String)");
+    assertThat(decoderOf(p -> p.vendorExtensions.put("dartTupleCodec", "pair")))
+        .isEqualTo("(Object? e) => pairFromJson(e)");
+    assertThat(decoderOf(p -> p.vendorExtensions.put("isUnionItem", true))).isEqualTo("(Object? e) => T.fromJson(e)");
+    assertThat(decoderOf(p -> {})).isEqualTo("(Object? e) => T.fromJson(e as Map<String, dynamic>)");
+    assertThat(decoderOf(p -> {
+          p.isArray = true;
+          p.items = new CodegenProperty();
+          p.items.isDate = true;
+        })).isEqualTo("(Object? e) => deserializeArray(e, (Object? e) => DateTime.parse(e as String))");
+    assertThat(decoderOf(p -> {
+          p.isMap = true;
+          p.items = new CodegenProperty();
+          p.items.isUuid = true;
+        })).isEqualTo("(Object? e) => deserializeMap(e, (Object? e) => UuidValue.fromString(e as String))");
+  }
+
+  @Test
+  @DisplayName("a primitive element is read by its numeric kind, and cast otherwise")
+  void itemDecoderOfAPrimitive() {
+    assertThat(primitiveDecoderOf(p -> p.vendorExtensions.put("isDecimalNumber", true)))
+        .isEqualTo("(Object? e) => readDecimalValue(e)");
+    assertThat(primitiveDecoderOf(p -> p.vendorExtensions.put("isDecimalString", true)))
+        .isEqualTo("(Object? e) => parseDecimalString(e)");
+    assertThat(primitiveDecoderOf(p -> p.isNumber = true)).isEqualTo("(Object? e) => readDouble(e)");
+    assertThat(primitiveDecoderOf(p -> p.isInteger = true)).isEqualTo("(Object? e) => readInt32(e)");
+    assertThat(primitiveDecoderOf(p -> p.isLong = true)).isEqualTo("(Object? e) => readInt64(e)");
+    assertThat(primitiveDecoderOf(p -> {})).isEqualTo("(Object? e) => e as T");
+  }
+
+  @Test
+  @DisplayName("a response body is decoded by the shape the operation returns")
+  void returnDeserializerByShape() {
+    assertThat(returnDecoderOf(op -> op.returnTypeIsPrimitive = true)).isEqualTo("deserializeRaw(body) as R");
+    assertThat(returnDecoderOf(op -> {
+          op.returnTypeIsPrimitive = true;
+          op.returnProperty.vendorExtensions.put("isDecimalNumber", true);
+        })).isEqualTo("readDecimalBody(body)");
+    assertThat(returnDecoderOf(op -> {
+          op.returnTypeIsPrimitive = true;
+          op.returnProperty.vendorExtensions.put("isDecimalString", true);
+        })).isEqualTo("parseDecimalString(deserializeRaw(body))");
+    assertThat(returnDecoderOf(op -> {
+          op.returnTypeIsPrimitive = true;
+          op.isArray = true;
+        }))
+        .isEqualTo("deserializeArrayFromJson(body, (Object? e) => T.fromJson(e as Map<String, dynamic>)) as R");
+    assertThat(returnDecoderOf(op -> {
+          op.returnTypeIsPrimitive = true;
+          op.isMap = true;
+        }))
+        .isEqualTo("deserializeMapFromJson(body, (Object? e) => T.fromJson(e as Map<String, dynamic>)) as R");
+    assertThat(returnDecoderOf(op -> op.isArray = true)).isEqualTo("deserializeList(body, B.fromJson) as R");
+    assertThat(returnDecoderOf(op -> {
+          op.isArray = true;
+          op.returnProperty.items.isMap = true;
+          op.returnProperty.items.items = new CodegenProperty();
+          op.returnProperty.items.items.isDate = true;
+        }))
+        .startsWith("deserializeArrayFromJson(body, (Object? e) => deserializeMap(e, ");
+    assertThat(returnDecoderOf(op -> op.isMap = true))
+        .isEqualTo("(deserializeRaw(body) as Map<dynamic, dynamic>).cast<String, T>()");
+    assertThat(returnDecoderOf(op -> {
+          op.isMap = true;
+          op.returnProperty.items.isArray = true;
+          op.returnProperty.items.items = new CodegenProperty();
+          op.returnProperty.items.items.isDate = true;
+        }))
+        .startsWith("deserializeMapFromJson(body, (Object? e) => deserializeArray(e, ");
+    assertThat(returnDecoderOf(op -> {})).isEqualTo("deserialize(body, B.fromJson) as R");
+    assertThat(returnDecoderOf(op -> op.returnProperty = null)).isEqualTo("deserialize(body, B.fromJson) as R");
+  }
+
+  private static String decoderOf(final java.util.function.Consumer<CodegenProperty> shape) {
+    final CodegenProperty property = new CodegenProperty();
+    property.dataType = "T";
+    shape.accept(property);
+    return BetterDartCodegen.itemDecoder(property);
+  }
+
+  private static String primitiveDecoderOf(final java.util.function.Consumer<CodegenProperty> shape) {
+    return decoderOf(p -> {
+      p.isPrimitiveType = true;
+      shape.accept(p);
+    });
+  }
+
+  private static String returnDecoderOf(final java.util.function.Consumer<CodegenOperation> shape) {
+    final CodegenOperation op = new CodegenOperation();
+    op.returnType = "R";
+    op.returnBaseType = "B";
+    op.returnProperty = new CodegenProperty();
+    op.returnProperty.items = new CodegenProperty();
+    op.returnProperty.items.dataType = "T";
+    shape.accept(op);
+    return Objects.requireNonNull(BetterDartCodegen.returnDeserializer(op, null));
+  }
+
+  @Test
+  @DisplayName("import groups without a line are left out and the others are set apart")
+  void importGroupsAreSeparated() {
+    assertThat(BetterDartCodegen.importGroups(
+            List.of(List.of(), List.of("import 'a';", "import 'b';"), List.of("import 'c';"))))
+        .containsExactly(
+            Map.of("separator", "", "lines", List.of("import 'a';\n", "import 'b';")),
+            Map.of("separator", "\n\n", "lines", List.of("import 'c';")));
+  }
+
+  @Test
+  @DisplayName("tests and examples are printed exactly when they are generated")
+  void testAndExampleListsFollowTheOptions() {
+    for (final boolean on : List.of(true, false)) {
+      final BetterDartCodegen codegen = new BetterDartCodegen();
+      codegen.additionalProperties().put("generateTests", on);
+      codegen.additionalProperties().put("generateExamples", on);
+      codegen.processOpts();
+      assertThat((List<?>) codegen.additionalProperties().get("dartTests")).hasSize(on ? 1 : 0);
+      assertThat((List<?>) codegen.additionalProperties().get("dartExamples")).hasSize(on ? 1 : 0);
+    }
+  }
+
+  @Test
+  @DisplayName("an error schema file is rendered with its header and its decided parts")
+  void errorSchemaFilesAreDecorated() {
+    final Map<String, Object> context = new HashMap<>();
+    context.put("className", "ClashException");
+    context.put("parentClassName", "ApiException");
+    context.put("parentIsApi", true);
+    context.put("schemaName", "Clash");
+    context.put("schemaFilename", "clash");
+    context.put("statuses", List.of(409));
+    final BetterDartCodegen codegen = new BetterDartCodegen();
+    assertThat(codegen.renderOptionsTemplate(codegen.errorSchemaTemplate(), context))
+        .contains("class ClashException extends ApiException");
+    assertThat(context).containsKeys("dartHeader", "dartStatuses");
+  }
+
+  @Test
+  @DisplayName("prose in a doc comment escapes the brackets dartdoc reads as references, on every line")
+  void docProseEscapesBrackets() {
+    assertThat(BetterDartCodegen.toDartDocProse("the value of [id]\r\nor [name], see [docs](https://example.com)"))
+        .isEqualTo("the value of \\[id\\]\n/// or \\[name\\], see [docs](https://example.com)");
+    assertThat(BetterDartCodegen.toDartDocProse("ends [x]\n")).isEqualTo("ends \\[x\\]\n/// ");
+  }
+
+  @Test
+  @DisplayName("text of a code fence or a code span keeps its brackets")
+  void docLinesKeepBrackets() {
+    assertThat(BetterDartCodegen.toDartDocLines("[1,\n2]")).isEqualTo("[1,\n/// 2]");
+  }
 
   @Test
   void serverSelectorPlacement() {

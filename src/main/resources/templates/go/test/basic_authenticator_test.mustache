@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-{{#hasDigestAuth}}
+{{#goClient.digest}}
 	"{{packageName}}/internal/digestseam"
-{{/hasDigestAuth}}
+{{/goClient.digest}}
 	"{{packageName}}/pkg/auth"
 	apierrors "{{packageName}}/pkg/errors"
 )
@@ -207,7 +207,7 @@ func TestBasicAuthenticator_ABasicAuthenticatorRejectsAUsernameContainingAColonW
 		t.Errorf("expected ErrBasicAuthUsernameColon and no authenticator, got %v %v", a, err)
 	}
 }
-{{#hasDigestAuth}}
+{{#goClient.digest}}
 
 // The RFC 7616 section 3.9.1 example: its nonce, opaque and client nonce.
 const (
@@ -345,4 +345,4 @@ func TestBasicAuthenticator_DigestCredentialsAreCheckedAtConstructionAndThePassw
 		}
 	}
 }
-{{/hasDigestAuth}}
+{{/goClient.digest}}

@@ -10,25 +10,25 @@ module {{moduleName}}
       #
       # Build one from the response headers with +from_headers+, for example
       # the +headers+ of the ApiResult a +_with_http_info+ call returns.
-{{#decided.headers}}
+{{#rubyHeaders}}
       # @!attribute [r] {{varName}}
-      #   @return [{{{fieldType}}}, nil] the +{{wireName}}+ header{{#hasDescription}}: {{#lambda.rubyDocComment}}{{{description}}}{{/lambda.rubyDocComment}}{{/hasDescription}}
-{{#hasExample}}
-      #   Example: {{#lambda.rubyComment}}{{{example}}}{{/lambda.rubyComment}}
-{{/hasExample}}
-{{/decided.headers}}
+      #   @return [{{{fieldType}}}, nil] the +{{wireName}}+ header{{#descriptions}}: {{{.}}}{{/descriptions}}
+{{#examples}}
+      #   Example: {{{.}}}
+{{/examples}}
+{{/rubyHeaders}}
       class {{className}}
         # A decimal number: an optional sign, digits with an optional fraction,
         # and an optional exponent.
         DECIMAL = /\A[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?\z/
         private_constant :DECIMAL
 
-        attr_reader {{#decided.headers}}:{{varName}}{{^-last}}, {{/-last}}{{/decided.headers}}
+        attr_reader {{#rubyHeaders}}:{{varName}}{{listSeparator}}{{/rubyHeaders}}
 
-        def initialize({{#decided.headers}}{{varName}}: nil{{^-last}}, {{/-last}}{{/decided.headers}})
-{{#decided.headers}}
-          @{{varName}} = {{varName}}{{#isArray}}&.freeze{{/isArray}}
-{{/decided.headers}}
+        def initialize({{#rubyHeaders}}{{varName}}: nil{{listSeparator}}{{/rubyHeaders}})
+{{#rubyHeaders}}
+          @{{varName}} = {{varName}}{{#freezes}}&.freeze{{/freezes}}
+{{/rubyHeaders}}
           freeze
         end
 
@@ -44,19 +44,17 @@ module {{moduleName}}
         def self.from_headers(headers)
           headers = ::{{moduleName}}::ResponseHeaders.wrap(headers) || ::{{moduleName}}::ResponseHeaders.new
           new(
-{{#decided.headers}}
-{{#isArray}}
-{{#isSetCookie}}
-            {{varName}}: lines_of(headers, '{{wireName}}')&.map { |line| parse_value('{{wireName}}', '{{kind}}', '{{parser}}', line) }{{^-last}},{{/-last}}
-{{/isSetCookie}}
-{{^isSetCookie}}
-            {{varName}}: headers.get('{{wireName}}')&.split(',')&.map { |item| parse_value('{{wireName}}', '{{kind}}', '{{parser}}', item.strip) }{{^-last}},{{/-last}}
-{{/isSetCookie}}
-{{/isArray}}
-{{^isArray}}
-            {{varName}}: headers.get('{{wireName}}')&.then { |value| parse_value('{{wireName}}', '{{kind}}', '{{parser}}', value) }{{^-last}},{{/-last}}
-{{/isArray}}
-{{/decided.headers}}
+{{#rubyHeaders}}
+{{#cookieLists}}
+            {{varName}}: lines_of(headers, '{{wireName}}')&.map { |line| parse_value('{{wireName}}', '{{kind}}', '{{parser}}', line) }{{lineSeparator}}
+{{/cookieLists}}
+{{#splitLists}}
+            {{varName}}: headers.get('{{wireName}}')&.split(',')&.map { |item| parse_value('{{wireName}}', '{{kind}}', '{{parser}}', item.strip) }{{lineSeparator}}
+{{/splitLists}}
+{{#scalars}}
+            {{varName}}: headers.get('{{wireName}}')&.then { |value| parse_value('{{wireName}}', '{{kind}}', '{{parser}}', value) }{{lineSeparator}}
+{{/scalars}}
+{{/rubyHeaders}}
           )
         end
 

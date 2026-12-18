@@ -92,7 +92,9 @@ class Parcel(
 
     internal object Serializer : kotlinx.serialization.KSerializer<Parcel> {
         override val descriptor =
-            kotlinx.serialization.descriptors.buildClassSerialDescriptor("Parcel")
+            kotlinx.serialization.descriptors.buildClassSerialDescriptor("Parcel") {
+                annotations = listOf(com.example.petstore.UnionWrapper())
+            }
 
         override fun serialize(
             encoder: kotlinx.serialization.encoding.Encoder,
@@ -114,9 +116,15 @@ class Parcel(
             // needed and the variant's own (possibly contextual) serializer is used.
             when (instance) {
                 is Letter ->
-                    jsonEncoder.encodeSerializableValue(Letter.serializer(), instance)
+                    jsonEncoder.encodeJsonElement(
+                        com.example.petstore.ObjectSerializer
+                            .encodeVariant(jsonEncoder.json, Letter.serializer(), instance),
+                    )
                 is Packet ->
-                    jsonEncoder.encodeSerializableValue(Packet.serializer(), instance)
+                    jsonEncoder.encodeJsonElement(
+                        com.example.petstore.ObjectSerializer
+                            .encodeVariant(jsonEncoder.json, Packet.serializer(), instance),
+                    )
                 else -> throw kotlinx.serialization.SerializationException(
                     "Unsupported Parcel variant: ${instance::class.simpleName}",
                 )

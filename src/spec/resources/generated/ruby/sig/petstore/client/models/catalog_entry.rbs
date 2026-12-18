@@ -1,0 +1,15 @@
+module Petstore::Client::Models
+  module CatalogEntry
+    def self.openapi_one_of: () -> Array[Symbol]
+    def self.serialize_oneof: (untyped) -> untyped
+    def self.as_track_entry: (untyped) -> TrackEntry?
+    def self.track_entry_variant?: (untyped) -> bool
+    def self.from_track_entry: (TrackEntry) -> TrackEntry
+    def self.as_episode_entry: (untyped) -> EpisodeEntry?
+    def self.episode_entry_variant?: (untyped) -> bool
+    def self.from_episode_entry: (EpisodeEntry) -> EpisodeEntry
+    def self.openapi_discriminator_name: () -> Symbol
+    def self.openapi_discriminator_mapping: () -> Hash[String, Symbol]
+    def self.build: (untyped) -> untyped
+  end
+end

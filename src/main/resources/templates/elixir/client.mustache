@@ -11,15 +11,11 @@ defmodule {{moduleName}}.{{clientClassName}}Behaviour do
   built from fake groups never opens a connection.
   """
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#ex.groups}}
   @doc "The `{{clientPropertyName}}` group of the client."
   @callback {{clientPropertyName}}(client :: term()) :: term()
 
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/ex.groups}}
   @doc "Closes the client. Idempotent."
   @callback close(client :: term()) :: :ok
 end
@@ -34,14 +30,14 @@ defmodule {{moduleName}}.{{clientClassName}} do
   `#{inspect({{moduleName}}.Auth.HttpAwareAuthenticator)}`, the shared
   `ApiClient` is injected so that authentication HTTP calls (token exchange,
   discovery) use the same transport configuration as regular API calls.
-{{#hasClientSchemes}}
+{{#ex.schemeCredentials}}
 
   Each security scheme of the API also has one optional credential, named
-  after the scheme: {{#clientSchemes}}`{{#lambda.elixirSnake}}{{paramName}}{{/lambda.elixirSnake}}`{{^-last}}, {{/-last}}{{/clientSchemes}}. An operation uses the
+  after the scheme: {{#ex.clientSchemes}}`{{snakeName}}`{{spacedComma}}{{/ex.clientSchemes}}. An operation uses the
   credential of the first scheme its own security requirement lists that the
   client holds. When it holds none of them, the operation uses the
   authenticator. There is no per-call credential.
-{{/hasClientSchemes}}
+{{/ex.schemeCredentials}}
 
   ## Examples
 
@@ -54,11 +50,11 @@ defmodule {{moduleName}}.{{clientClassName}} do
         timeout: 5000
       )
       client = {{moduleName}}.{{clientClassName}}.new(authenticator, transport)
-{{#hasClientSchemes}}
+{{#ex.schemeCredentials}}
 
       # One credential per security scheme, no default authenticator
-      client = {{moduleName}}.{{clientClassName}}.new(nil, nil{{#clientSchemes}}{{#-first}}, {{#lambda.elixirSnake}}{{paramName}}{{/lambda.elixirSnake}}: credential{{/-first}}{{/clientSchemes}})
-{{/hasClientSchemes}}
+      client = {{moduleName}}.{{clientClassName}}.new(nil, nil{{#ex.firstClientSchemes}}, {{snakeName}}: credential{{/ex.firstClientSchemes}})
+{{/ex.schemeCredentials}}
   """
 
   @behaviour {{moduleName}}.{{clientClassName}}Behaviour
@@ -67,25 +63,17 @@ defmodule {{moduleName}}.{{clientClassName}} do
           api_client: {{moduleName}}.DefaultApiClient.t(),
           authenticator: term() | nil,
           schemes: %{optional(String.t()) => term()},
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
-          {{clientPropertyName}}: {{moduleName}}.Api.{{classname}}.t(){{^-last}},{{/-last}}
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{#ex.groups}}
+          {{clientPropertyName}}: {{moduleName}}.Api.{{classname}}.t(){{comma}}
+{{/ex.groups}}
         }
 
   defstruct [
     :api_client,
     :authenticator,
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#ex.groups}}
     :{{clientPropertyName}},
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/ex.groups}}
     schemes: %{}
   ]
 
@@ -93,9 +81,9 @@ defmodule {{moduleName}}.{{clientClassName}} do
   # names one and the scheme's name in the spec, in the order the spec
   # declares them.
   @schemes [
-{{#clientSchemes}}
-    {:{{#lambda.elixirSnake}}{{paramName}}{{/lambda.elixirSnake}}, "{{{schemeId}}}"}{{^-last}},{{/-last}}
-{{/clientSchemes}}
+{{#ex.clientSchemes}}
+    {:{{snakeName}}, "{{{schemeId}}}"}{{comma}}
+{{/ex.clientSchemes}}
   ]
 
   @doc """
@@ -114,7 +102,7 @@ defmodule {{moduleName}}.{{clientClassName}} do
     * `transport_options` - HTTP transport configuration (proxy, TLS, timeouts,
       etc.).
     * `schemes` - A keyword list with one optional credential per security
-      scheme, named after the scheme{{#hasClientSchemes}} ({{#clientSchemes}}`{{#lambda.elixirSnake}}{{paramName}}{{/lambda.elixirSnake}}`{{^-last}}, {{/-last}}{{/clientSchemes}}){{/hasClientSchemes}}. An operation
+      scheme, named after the scheme{{#ex.schemeCredentials}} ({{#ex.clientSchemes}}`{{snakeName}}`{{spacedComma}}{{/ex.clientSchemes}}){{/ex.schemeCredentials}}. An operation
       uses the credential of the first scheme its spec lists that is given
       here. A key that is not a scheme of this API raises `ArgumentError`. The
       base URL comes from the first credential given, `authenticator` first.
@@ -163,13 +151,9 @@ defmodule {{moduleName}}.{{clientClassName}} do
       api_client: api_client,
       authenticator: authenticator,
       schemes: credentials,
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
-      {{clientPropertyName}}: {{moduleName}}.Api.{{classname}}.new(api_client, config, authenticator, credentials){{^-last}},{{/-last}}
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{#ex.groups}}
+      {{clientPropertyName}}: {{moduleName}}.Api.{{classname}}.new(api_client, config, authenticator, credentials){{comma}}
+{{/ex.groups}}
     }
   end
 
@@ -229,17 +213,13 @@ defmodule {{moduleName}}.{{clientClassName}} do
     new(authenticator, transport_options, [], opts)
   end
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#ex.groups}}
   @doc "The `{{clientPropertyName}}` group of the client."
   @impl true
   @spec {{clientPropertyName}}(t()) :: {{moduleName}}.Api.{{classname}}.t()
   def {{clientPropertyName}}(%__MODULE__{} = client), do: client.{{clientPropertyName}}
 
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/ex.groups}}
   @doc """
   Closes the client. Idempotent.
 

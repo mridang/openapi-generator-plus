@@ -195,7 +195,7 @@ fn a_basic_authenticator_rejects_a_username_containing_a_colon_with_an_error() {
         other => panic!("expected ConfigurationException::InvalidArgument, got {:?}", other),
     }
 }
-{{#hasDigestAuth}}
+{{#rustClient.digestAuth}}
 
 /// The RFC 7616 section 3.9.1 example: its nonce, opaque and client nonce.
 const DIGEST_NONCE: &str = "7ypf/xlj9XXwfDPEoM4URrv/xwf94BcCAzFZH4GiTo0v";
@@ -328,4 +328,4 @@ fn digest_credentials_are_checked_at_construction_and_the_password_is_masked() {
         format!("{:?}", auth)
     );
 }
-{{/hasDigestAuth}}
+{{/rustClient.digestAuth}}

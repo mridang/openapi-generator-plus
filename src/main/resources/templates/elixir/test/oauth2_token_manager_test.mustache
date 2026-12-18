@@ -1,4 +1,4 @@
-{{#generateTests}}
+{{#elixirView.tests}}
 defmodule {{moduleName}}.Auth.OAuth.OAuth2TokenManagerTest do
   use ExUnit.Case, async: false
 
@@ -1771,7 +1771,7 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2TokenManagerTest do
       assert Enum.all?(seen, &(&1 in tokens))
     end
   end
-{{#hasOAuth2DeviceAuthorization}}
+{{#ex.deviceAuthorization}}
 
   describe "OAuth2DeviceAuthorizationAuthenticator" do
     alias {{moduleName}}.Auth.OAuth.DeviceAuthorization
@@ -1962,8 +1962,8 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2TokenManagerTest do
       assert OAuth2DeviceAuthorizationAuthenticator.auth_headers(auth) == %{"Authorization" => "Bearer device_tok"}
       assert inspect(auth) =~ ~s(client_id: "device_client")
     end
-{{#perSchemeAuthEntries}}
-{{#deviceTest}}
+{{#ex.schemeEntries}}
+{{#exDeviceTests}}
 
     @tag bhv: "authoauthtwodevice706"
     test "the generated device scheme wrapper passes the spec URLs and scopes in declared order" do
@@ -1973,9 +1973,9 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2TokenManagerTest do
       assert auth.token_url == {{{deviceTokenUrlLiteral}}}
       assert auth.scopes == {{{deviceScopes}}}
     end
-{{/deviceTest}}
-{{/perSchemeAuthEntries}}
+{{/exDeviceTests}}
+{{/ex.schemeEntries}}
   end
-{{/hasOAuth2DeviceAuthorization}}
+{{/ex.deviceAuthorization}}
 end
-{{/generateTests}}
+{{/elixirView.tests}}

@@ -1,4 +1,4 @@
-{{#generateTests}}
+{{#elixirView.tests}}
 defmodule {{moduleName}}.Api.BaseApiTest do
   use ExUnit.Case, async: true
   alias __MODULE__.AuthAppliedCapturingApiClient
@@ -5675,7 +5675,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     assert paged == []
     assert Keyword.has_key?(functions, :export_orders_stream)
   end
-{{#hasDigestAuth}}
+{{#ex.digestAuth}}
 
   # ---------------------------------------------------------------------------
   # D192: a Digest challenge is answered and the request replayed once
@@ -5770,6 +5770,6 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     assert List.last(sent_authorization(client)) == digest_header("PUT", "/things", "00000002")
     assert length(ScriptedApiClient.requests(client)) == 3
   end
-{{/hasDigestAuth}}
+{{/ex.digestAuth}}
 end
-{{/generateTests}}
+{{/elixirView.tests}}

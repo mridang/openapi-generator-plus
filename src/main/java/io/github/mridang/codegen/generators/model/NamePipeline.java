@@ -297,8 +297,9 @@ public final class NamePipeline {
         }
         String shadowed = descriptor.shadowedBuiltins().get(cased);
         if (shadowed != null) {
-            return shadowed;
+            return freeForbiddenTypeName(shadowed, descriptor);
         }
+        cased = freeForbiddenTypeName(cased, descriptor);
         if (!descriptor.typeClashPrefix().isEmpty() && descriptor.primitives().contains(cased)) {
             return descriptor.typeClashPrefix() + cased;
         }

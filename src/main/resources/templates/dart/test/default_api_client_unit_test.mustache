@@ -1,5 +1,5 @@
 {{>api_info}}
-{{#generateTests}}
+{{#dartTests}}
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -2077,7 +2077,7 @@ void main() {
       }
     });
 
-{{#hasApiKeyHeaderNames}}
+{{#dartApiKeyHeaderTests}}
     /* Gap 3.1 (spec-driven apiKey headers): every apiKey-in-header scheme
      * the spec declares is folded into the cross-origin strip set at
      * codegen time, so a custom credential header (e.g. `X-API-Key`) does
@@ -2086,9 +2086,9 @@ void main() {
     test('api key header stripped on cross origin redirect', tags: ['redirects011'],
         () async {
       final apiKeyHeader = <String>[
-{{#apiKeyHeaderNames}}
+{{#headers}}
         '{{name}}',
-{{/apiKeyHeaderNames}}
+{{/headers}}
       ].first;
 
       String? targetApiKey;
@@ -2126,7 +2126,7 @@ void main() {
         await target.close();
       }
     });
-{{/hasApiKeyHeaderNames}}
+{{/dartApiKeyHeaderTests}}
 
     /* Gap 3.2: when sendRequest is called with noRedirect:true the
      * client must surface the raw 3xx response instead of following the
@@ -6527,4 +6527,4 @@ void main() {
     });
   });
 }
-{{/generateTests}}
+{{/dartTests}}

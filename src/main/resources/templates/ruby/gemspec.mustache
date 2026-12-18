@@ -10,32 +10,32 @@ Gem::Specification.new do |s|
   s.name        = '{{gemName}}'
   s.version     = ::{{moduleName}}::VERSION
   s.platform    = Gem::Platform::RUBY
-{{#hasAuthorList}}
-  s.authors     = [{{#authorList}}'{{{name}}}'{{^-last}}, {{/-last}}{{/authorList}}]
-{{/hasAuthorList}}
-{{^hasAuthorList}}
-  s.authors     = ['{{#infoContactName}}{{infoContactName}}{{/infoContactName}}{{^infoContactName}}{{appNameBase}}{{/infoContactName}}']
-{{/hasAuthorList}}
-{{#infoContactEmail}}
-  s.email       = '{{infoContactEmail}}'
-{{/infoContactEmail}}
+{{#rubyAuthorBlocks}}
+  s.authors     = [{{#rubyAuthors}}'{{{name}}}'{{separator}}{{/rubyAuthors}}]
+{{/rubyAuthorBlocks}}
+{{#rubyFallbackAuthors}}
+  s.authors     = ['{{.}}']
+{{/rubyFallbackAuthors}}
+{{#rubyEmails}}
+  s.email       = '{{.}}'
+{{/rubyEmails}}
   s.summary     = '{{appNameBase}} Ruby Gem'
-  s.description = '{{#appDescription}}{{#lambda.rubyQuoted}}{{{appDescription}}}{{/lambda.rubyQuoted}}{{/appDescription}}{{^appDescription}}{{appNameBase}} Ruby Gem{{/appDescription}}'
-  s.license     = '{{#licenseIsSpdx}}{{licenseId}}{{/licenseIsSpdx}}{{^licenseIsSpdx}}Nonstandard{{/licenseIsSpdx}}'
+  s.description = '{{#rubyQuotedDescriptions}}{{{.}}}{{/rubyQuotedDescriptions}}{{#rubyStockDescriptions}}{{appNameBase}} Ruby Gem{{/rubyStockDescriptions}}'
+  s.license     = '{{#rubyLicenses}}{{.}}{{/rubyLicenses}}{{#rubyNonstandardLicenses}}Nonstandard{{/rubyNonstandardLicenses}}'
   s.required_ruby_version = '>= 4.0'
-{{#homepageUrl}}
-  s.homepage = '{{{homepageUrlLiteral}}}'
-{{/homepageUrl}}
+{{#rubyHomepages}}
+  s.homepage = '{{{.}}}'
+{{/rubyHomepages}}
   s.metadata['rubygems_mfa_required'] = 'true'
-{{#repositoryUrl}}
-  s.metadata['source_code_uri'] = '{{{repositoryUrlLiteral}}}'
-{{/repositoryUrl}}
-{{#documentationUrl}}
-  s.metadata['documentation_uri'] = '{{{documentationUrlLiteral}}}'
-{{/documentationUrl}}
-{{#issueTrackerUrl}}
-  s.metadata['bug_tracker_uri'] = '{{{issueTrackerUrlLiteral}}}'
-{{/issueTrackerUrl}}
+{{#rubyRepositories}}
+  s.metadata['source_code_uri'] = '{{{.}}}'
+{{/rubyRepositories}}
+{{#rubyDocumentations}}
+  s.metadata['documentation_uri'] = '{{{.}}}'
+{{/rubyDocumentations}}
+{{#rubyIssueTrackers}}
+  s.metadata['bug_tracker_uri'] = '{{{.}}}'
+{{/rubyIssueTrackers}}
 
   # base64 and json are default gems that Ruby is unbundling from the
   # standard library (base64 is no longer a default gem on Ruby 3.4+).

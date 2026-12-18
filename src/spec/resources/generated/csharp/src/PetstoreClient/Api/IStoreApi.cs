@@ -20,6 +20,18 @@ namespace PetstoreClient.Api;
 /// </summary>
 public interface IStoreApi
 {
+    /// <summary>The <c>AUDITR153</c> operation.</summary>
+    global::System.Threading.Tasks.Task AUDITR153Async(
+        AUDITR153Options? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>AUDITR153</c> operation with its status code, headers and body.</summary>
+    global::System.Threading.Tasks.Task<ApiResult<object?>> AUDITR153WithHttpInfoAsync(
+        AUDITR153Options? options = null,
+        CancellationToken cancellationToken = default
+    );
+
     /// <summary>The <c>AuditShelves</c> operation.</summary>
     global::System.Threading.Tasks.Task<AuditShelvesResponse> AuditShelvesAsync(
         AuditShelvesOptions? options = null,
@@ -484,6 +496,20 @@ public interface IStoreApi
     /// <summary>The <c>SubmitTicket_0</c> operation with its status code, headers and body.</summary>
     global::System.Threading.Tasks.Task<ApiResult<object?>> SubmitTicket_0WithHttpInfoAsync(
         SubmitTicket0Options? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>TicketsSettings</c> operation.</summary>
+    global::System.Threading.Tasks.Task<TicketSettings> TicketsSettingsAsync(
+        string ticketCode,
+        TicketsSettingsOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>TicketsSettings</c> operation with its status code, headers and body.</summary>
+    global::System.Threading.Tasks.Task<ApiResult<TicketSettings>> TicketsSettingsWithHttpInfoAsync(
+        string ticketCode,
+        TicketsSettingsOptions? options = null,
         CancellationToken cancellationToken = default
     );
 

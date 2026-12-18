@@ -767,9 +767,7 @@ class TestRequestContext:
         assert type(ApiException.from_response(502, ResponseHeaders({}), '{}', 'GET', '/x', {})) is BadGatewayException
         assert type(ApiException.from_response(404, ResponseHeaders({}), '{}', 'GET', '/x', None)) is NotFoundException
         assert type(ApiException.from_response(5000, ResponseHeaders({}), '{}', 'GET', '/x', {'5XX': factory('range')})) is ApiException
-{{#hasErrorSchemas}}
-{{#errorSchemas}}
-{{#-first}}
+{{#pySdk.firstErrorSchemas}}
 
     @pytest.mark.bhv("errors204")
     def test_a_body_that_does_not_match_its_declared_error_schema_keeps_the_raw_body_and_a_cause(self) -> None:
@@ -782,9 +780,7 @@ class TestRequestContext:
         assert err.response_body == '[1, 2'
         assert err.status_code == {{sampleStatus}}
         assert err.__cause__ is not None
-{{/-first}}
-{{/errorSchemas}}
-{{/hasErrorSchemas}}
+{{/pySdk.firstErrorSchemas}}
 
     @pytest.mark.parametrize(
         'make',

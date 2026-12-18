@@ -25,9 +25,9 @@ import (
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 	"go.opentelemetry.io/otel/sdk/trace/tracetest"
 
-{{#hasDigestAuth}}
+{{#goClient.digest}}
 	"{{packageName}}/internal/digestseam"
-{{/hasDigestAuth}}
+{{/goClient.digest}}
 	"{{packageName}}/pkg"
 	"{{packageName}}/pkg/auth"
 	"{{packageName}}/pkg/auth/oauth"
@@ -2590,7 +2590,7 @@ func TestBaseApi_ABearerAuthenticatorNeverReplays(t *testing.T) {
 	}
 }
 
-{{#hasDigestAuth}}
+{{#goClient.digest}}
 // ── D192: a 401 with a Digest challenge is answered and replayed once ──
 
 // digestChallengeHeader is the RFC 7616 example challenge.
@@ -2682,7 +2682,7 @@ func TestBaseApi_ALaterRequestAnswersTheRememberedChallengeUpFrontWithTheNonceCo
 	}
 }
 
-{{/hasDigestAuth}}
+{{/goClient.digest}}
 // ── F823: automatic retries with backoff ──
 
 // scriptedReply is one answer of a scriptedServer.
@@ -5722,6 +5722,7 @@ func TestBaseApi_ConstraintValidationNamesThePathOfAHeldModel(t *testing.T) {
 	}{
 		{"held model", base.WithTier(models.NewAllowanceTier().WithLevel(-1)), "Invalid request body: tier.level must be greater than or equal to 0"},
 		{"list of models", base.WithParts([]models.AllowanceTier{models.NewAllowanceTier().WithLevel(0), models.NewAllowanceTier().WithLevel(-1)}), "Invalid request body: parts[1].level must be greater than or equal to 0"},
+		{"set of models", base.WithBadges(models.Set[models.AllowanceBadge]{models.NewAllowanceBadge().WithCode("bad")}), "Invalid request body: badges[0].code must match the pattern ^[A-Z]+$"},
 	}
 	for _, row := range rows {
 		t.Run(row.name, func(t *testing.T) {

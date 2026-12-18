@@ -1,4 +1,4 @@
-{{#generateTests}}
+{{#elixirView.tests}}
 defmodule {{moduleName}}.Auth.BasicAuthenticatorTest do
   use ExUnit.Case, async: true
 
@@ -270,7 +270,7 @@ defmodule {{moduleName}}.Auth.BasicAuthenticatorTest do
     refute Exception.message(error) =~ "sec"
     refute Exception.message(error) =~ "ret-9"
   end
-{{#hasDigestAuth}}
+{{#ex.digestAuth}}
 
   describe "DigestAuthenticator" do
     alias {{moduleName}}.Auth.DigestAuthenticator
@@ -366,7 +366,7 @@ defmodule {{moduleName}}.Auth.BasicAuthenticatorTest do
       refute shown =~ "Circle of Life"
     end
   end
-{{/hasDigestAuth}}
+{{/ex.digestAuth}}
 
 end
-{{/generateTests}}
+{{/elixirView.tests}}

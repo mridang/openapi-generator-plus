@@ -33,6 +33,14 @@ class CodeNamesTest {
     }
 
     @Test
+    void anInlineEnumOfASnakeCaseFieldIsNamedInPascalCase() {
+        CodeNames names = new CodeNames(RubyModelDescriptor.DESCRIPTOR, PipelineInput.DEFAULT::sanitize,
+                () -> PipelineInput.DEFAULT);
+        assertEquals("ActionTypeEnum", names.enumTypeName("action_type", "action_type", "ActionType"));
+        assertEquals("StatusEnum", names.enumTypeName("status", "status", "Status"));
+    }
+
+    @Test
     void aReservedMethodNameTakesThePrefixOfItsLanguage() {
         assertEquals("call_end", names(RubyModelDescriptor.DESCRIPTOR).methodName("end"));
     }
@@ -113,6 +121,57 @@ class CodeNamesTest {
             throw new AssertionError("asked before the document is read");
         });
         assertEquals("pet_store", names.fileName("PetStore"));
+    }
+
+    @Test
+    void aFileNameTheGoToolWouldLeaveOutOfTheBuildTakesATrailingUnderscore() {
+        CodeNames go = names(GoModelDescriptor.DESCRIPTOR);
+        assertAll(
+                () -> assertEquals("load_test_", go.fileName("LoadTest")),
+                () -> assertEquals("foo_linux_", go.fileName("FooLinux")),
+                () -> assertEquals("foo_windows_", go.fileName("FooWindows")),
+                () -> assertEquals("foo_js_", go.fileName("FooJs")),
+                () -> assertEquals("foo_wasm_", go.fileName("FooWasm")),
+                () -> assertEquals("foo_linux_test_", go.fileName("FooLinuxTest")));
+    }
+
+    @Test
+    void aFileNameTheGoToolBuildsIsUnchanged() {
+        CodeNames go = names(GoModelDescriptor.DESCRIPTOR);
+        assertAll(
+                () -> assertEquals("test", go.fileName("Test")),
+                () -> assertEquals("linux", go.fileName("Linux")),
+                () -> assertEquals("latest", go.fileName("Latest")),
+                () -> assertEquals("test_result", go.fileName("TestResult")),
+                () -> assertEquals("contest_entry", go.fileName("ContestEntry")),
+                () -> assertEquals("foo_unix", go.fileName("FooUnix")));
+    }
+
+    @Test
+    void aFileNameTheGeneratorWritesItselfTakesATrailingUnderscore() {
+        assertAll(
+                () -> assertEquals("mod_", names(RustModelDescriptor.DESCRIPTOR).fileName("Mod")),
+                () -> assertEquals("base64_serde_", names(RustModelDescriptor.DESCRIPTOR).fileName("Base64Serde")),
+                () -> assertEquals("index_", names(NodeModelDescriptor.DESCRIPTOR).fileName("Index")),
+                () -> assertEquals("models_module_", names(ElixirModelDescriptor.DESCRIPTOR).fileName("ModelsModule")),
+                () -> assertEquals("json_marshal_", names(GoModelDescriptor.DESCRIPTOR).fileName("JsonMarshal")));
+    }
+
+    @Test
+    void aFileNameThatOnlyContainsAReservedFileNameIsUnchanged() {
+        assertAll(
+                () -> assertEquals("mod_info", names(RustModelDescriptor.DESCRIPTOR).fileName("ModInfo")),
+                () -> assertEquals("index-entry", names(NodeModelDescriptor.DESCRIPTOR).fileName("IndexEntry")),
+                () -> assertEquals("search-index", names(NodeModelDescriptor.DESCRIPTOR).fileName("SearchIndex")),
+                () -> assertEquals("models", names(ElixirModelDescriptor.DESCRIPTOR).fileName("Models")),
+                () -> assertEquals("json", names(GoModelDescriptor.DESCRIPTOR).fileName("Json")),
+                () -> assertEquals("index", names(RubyModelDescriptor.DESCRIPTOR).fileName("Index")),
+                () -> assertEquals("mod", names(PythonModelDescriptor.DESCRIPTOR).fileName("Mod")));
+    }
+
+    @Test
+    void aFileNameIsNotEscapedInALanguageThatReservesNoSuffix() {
+        assertEquals("load_test", names(RubyModelDescriptor.DESCRIPTOR).fileName("LoadTest"));
     }
 
     @Test

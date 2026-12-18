@@ -15,6 +15,7 @@ import com.example.petstore.ApiResult
 import com.example.petstore.JsonLinesStream
 import com.example.petstore.SseStream
 import com.example.petstore.StreamOptions
+import com.example.petstore.api.options.AUDITR153Options
 import com.example.petstore.api.options.AuditShelvesOptions
 import com.example.petstore.api.options.CountShelvesOptions
 import com.example.petstore.api.options.CreateAccountOptions
@@ -51,6 +52,7 @@ import com.example.petstore.api.options.SearchStoreOptions
 import com.example.petstore.api.options.SubmitAllowanceOptions
 import com.example.petstore.api.options.SubmitTicket0Options
 import com.example.petstore.api.options.SubmitTicketOptions
+import com.example.petstore.api.options.TicketsSettingsOptions
 import com.example.petstore.api.options.TraceMemoOptions
 import com.example.petstore.api.options.WatchNoticesOptions
 import com.example.petstore.api.options.WatchOrderEnvelopesOptions
@@ -71,6 +73,7 @@ import com.example.petstore.models.ReserveStockResponse
 import com.example.petstore.models.StockItem
 import com.example.petstore.models.SubmitTicket
 import com.example.petstore.models.Swatch
+import com.example.petstore.models.TicketSettings
 import com.example.petstore.models.TreeNode
 import com.example.petstore.models.Workspace
 import java.math.BigDecimal
@@ -91,6 +94,12 @@ interface StoreApiInterface {
 
     /** The `auditShelves` operation with its status code, headers and body. */
     suspend fun auditShelvesWithHttpInfo(options: AuditShelvesOptions? = null): ApiResult<AuditShelvesResponse>
+
+    /** The `auditr153` operation. */
+    suspend fun auditr153(options: AUDITR153Options? = null): Unit
+
+    /** The `auditr153` operation with its status code, headers and body. */
+    suspend fun auditr153WithHttpInfo(options: AUDITR153Options? = null): ApiResult<Unit>
 
     /** The `countShelves` operation. */
     suspend fun countShelves(options: CountShelvesOptions? = null): CountShelvesResponse
@@ -395,6 +404,18 @@ interface StoreApiInterface {
 
     /** The `submitTicket_0` operation with its status code, headers and body. */
     suspend fun submitTicket_0WithHttpInfo(options: SubmitTicket0Options? = null): ApiResult<Unit>
+
+    /** The `ticketsSettings` operation. */
+    suspend fun ticketsSettings(
+        ticketCode: String,
+        options: TicketsSettingsOptions? = null,
+    ): TicketSettings
+
+    /** The `ticketsSettings` operation with its status code, headers and body. */
+    suspend fun ticketsSettingsWithHttpInfo(
+        ticketCode: String,
+        options: TicketsSettingsOptions? = null,
+    ): ApiResult<TicketSettings>
 
     /** The `traceMemo` operation. */
     suspend fun traceMemo(

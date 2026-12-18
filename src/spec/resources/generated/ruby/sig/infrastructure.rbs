@@ -920,6 +920,7 @@ module Petstore::Client
 
   module ConstraintValidator
     ALLOWANCE_LABEL_PATTERN: Regexp?
+    ALLOWANCE_BADGE_CODE_PATTERN: Regexp?
     EDGE_CASES_SLUG_PATTERN: Regexp?
     PET_NICKNAME_PATTERN: Regexp?
     PET_WITH_OWNER_NICKNAME_PATTERN: Regexp?
@@ -931,6 +932,7 @@ module Petstore::Client
     def self.compile: (String) -> Regexp?
     def self.validate_value: (untyped, String) -> void
     def self.check_allowance: (untyped, String) -> void
+    def self.check_allowance_badge: (untyped, String) -> void
     def self.check_allowance_tier: (untyped, String) -> void
     def self.check_edge_cases: (untyped, String) -> void
     def self.check_order: (untyped, String) -> void
@@ -1186,6 +1188,7 @@ module Petstore::Client
     def adoptions: () -> Api::_AdoptionsApiInterface
     def documents: () -> Api::_DocumentsApiInterface
     def health: () -> Api::_HealthApiInterface
+    def notices: () -> Api::_NoticesApiInterface
     def pet: () -> Api::_PetApiInterface
     def problems: () -> Api::_ProblemsApiInterface
     def store: () -> Api::_StoreApiInterface
@@ -1197,6 +1200,7 @@ module Petstore::Client
     attr_reader adoptions: Api::AdoptionsApi
     attr_reader documents: Api::DocumentsApi
     attr_reader health: Api::HealthApi
+    attr_reader notices: Api::NoticesApi
     attr_reader pet: Api::PetApi
     attr_reader problems: Api::ProblemsApi
     attr_reader store: Api::StoreApi

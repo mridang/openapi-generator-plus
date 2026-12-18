@@ -1,5 +1,5 @@
 {{>api_info}}
-{{#generateTests}}
+{{#dartTests}}
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:opentelemetry/sdk.dart' as otel_sdk;
@@ -386,4 +386,4 @@ class _InMemorySpanExporter implements otel_sdk.SpanExporter {
   @override
   void shutdown() {}
 }
-{{/generateTests}}
+{{/dartTests}}

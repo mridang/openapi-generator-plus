@@ -89,6 +89,21 @@ public final class DecidedPagination {
         return text("cursorType");
     }
 
+    /**
+     * The cursor argument of the paginator type. Which of the three it is depends only on how the list
+     * pages; a language declares how it writes the two that are not the parameter's own type.
+     *
+     * @param countedType the type of an offset or a page number, as the language writes it
+     * @param noCursorType what the language writes for a list that follows a URL
+     * @return the printed type
+     */
+    public String cursorTypeArgument(String countedType, String noCursorType) {
+        if (urlPaged()) {
+            return noCursorType;
+        }
+        return countsPages() ? countedType : String.valueOf(cursorType());
+    }
+
     @Nullable
     private String text(String key) {
         Object value = values.get(key);

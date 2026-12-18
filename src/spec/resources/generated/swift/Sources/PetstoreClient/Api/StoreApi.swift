@@ -125,6 +125,49 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     }
   }
 
+  /// Checks the ticket audit log
+  ///
+  /// - Parameters:
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  public func auditr153(options: AUDITR153Options? = nil) async throws {
+    let result = try await auditr153WithHTTPInfo(options: options)
+    _ = result
+  }
+
+  /// Performs the auditr153 operation and returns the full API result.
+  public func auditr153WithHTTPInfo(options: AUDITR153Options? = nil) async throws -> ApiResult<
+    Void
+  > {
+
+    let path = "/store/tickets/audits"
+
+    let queryParams: OrderedParams<Any?> = [:]
+
+    let headerParams: [String: String] = [:]
+
+    let requestBody: Any? = nil
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [],
+      contentType: "application/json",
+      returnType: "",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.auditr153",
+      operationId: "AUDIT_r153",
+      urlTemplate: "/store/tickets/audits",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
+    )
+
+    return try await invokeAPIForEmptyResult(params)
+  }
+
   /// Count the shelves, answering with the counts or with a task that was accepted
   ///
   /// - Parameters:
@@ -2223,6 +2266,67 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     )
 
     return try await invokeAPIForEmptyResult(params)
+  }
+
+  /// Reads the settings of a ticket
+  ///
+  /// - Parameters:
+  ///   - ticketCode: The ticketCode path parameter.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  public func ticketsSettings(ticketCode: String, options: TicketsSettingsOptions? = nil)
+    async throws -> TicketSettings
+  {
+    let result = try await ticketsSettingsWithHTTPInfo(ticketCode: ticketCode, options: options)
+    guard let data = result.data else {
+      throw ApiException(
+        statusCode: result.statusCode,
+        message: "Expected a response body for ticketsSettings but received none",
+        responseBody: result.rawBody,
+        responseHeaders: result.headers
+      )
+    }
+    return data
+  }
+
+  /// Performs the ticketsSettings operation and returns the full API result.
+  public func ticketsSettingsWithHTTPInfo(
+    ticketCode: String, options: TicketsSettingsOptions? = nil
+  ) async throws -> ApiResult<TicketSettings> {
+    try ValueSerializer.requirePathParam(
+      "ticketCode", ticketCode, style: "simple", operation: "StoreApi.ticketsSettings")
+
+    var path = "/store/tickets/settings/{ticketCode}"
+    path = path.replacingOccurrences(
+      of: "{" + "ticketCode" + "}",
+      with:
+        "\(ValueSerializer.serializeStyled("ticketCode", value: ticketCode, location: "path", schemaType: "String", collectionFormat: "", style: "simple", explode: false) ?? "")"
+    )
+
+    let queryParams: OrderedParams<Any?> = [:]
+
+    let headerParams: [String: String] = [:]
+
+    let requestBody: Any? = nil
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      returnType: "TicketSettings",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.ticketsSettings",
+      operationId: "tickets/settings",
+      urlTemplate: "/store/tickets/settings/{ticketCode}",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
+    )
+
+    return try await invokeAPIForResult(params, as: TicketSettings.self)
   }
 
   /// Echoes a memo request with a TRACE request

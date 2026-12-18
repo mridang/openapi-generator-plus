@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.operation;
 
+import io.github.mridang.codegen.generators.files.DecidedClient;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect.Kind;
 import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect.Parser;
@@ -23,14 +24,26 @@ import org.openapitools.codegen.CodegenResponse;
  * type of every SDK reads them. The headers of the 2xx responses are merged in status order: the first
  * declaration of a name wins, names are compared without case and Content-Type is left out.
  */
-public final class DecidedResponseHeaders {
+public final class DecidedResponseHeaders extends DecidedClient {
 
     private final String className;
     private final List<Header> headers;
 
-    private DecidedResponseHeaders(String className, List<Header> headers) {
+    private DecidedResponseHeaders(Map<String, Object> root, String className, List<Header> headers) {
+        super(root);
         this.className = className;
         this.headers = Collections.unmodifiableList(headers);
+    }
+
+    /**
+     * Gives the headers the way the language writes a value in documentation.
+     *
+     * @param block how a value that may run over several lines is written
+     * @return this view
+     */
+    public DecidedResponseHeaders withDocBlock(java.util.function.UnaryOperator<String> block) {
+        headers().forEach(header -> header.docBlock = block);
+        return this;
     }
 
     /**
@@ -41,8 +54,22 @@ public final class DecidedResponseHeaders {
      * @param dialect how the language writes a header
      * @return the headers, which may be none
      */
-    @SuppressFBWarnings(value = "IMPROPER_UNICODE", justification = "HTTP header and identifier names are ASCII")
     public static DecidedResponseHeaders of(CodegenOperation op, String typeStem, ResponseHeaderDialect dialect) {
+        return of(Map.of(), op, typeStem, dialect);
+    }
+
+    /**
+     * Decides the response headers of an operation of a client.
+     *
+     * @param root the template data of the client, which the view answers for as well
+     * @param op the operation, with the header types as the language prints them
+     * @param typeStem the stem of the operation's type names
+     * @param dialect how the language writes a header
+     * @return the headers, which may be none
+     */
+    @SuppressFBWarnings(value = "IMPROPER_UNICODE", justification = "HTTP header and identifier names are ASCII")
+    public static DecidedResponseHeaders of(
+            Map<String, Object> root, CodegenOperation op, String typeStem, ResponseHeaderDialect dialect) {
         List<Header> headers = new ArrayList<>();
         Set<String> seen = new HashSet<>();
         @SuppressWarnings("unchecked")
@@ -73,7 +100,7 @@ public final class DecidedResponseHeaders {
                 }
             }
         }
-        return new DecidedResponseHeaders(typeStem + "ResponseHeaders", headers);
+        return new DecidedResponseHeaders(root, typeStem + "ResponseHeaders", headers);
     }
 
     static Kind kindOf(CodegenProperty value) {
@@ -228,6 +255,7 @@ public final class DecidedResponseHeaders {
         private final String description;
         private final boolean hasDescription;
         private final String example;
+        private java.util.function.UnaryOperator<String> docBlock = java.util.function.UnaryOperator.identity();
         private final boolean cookieOfStrings;
 
         @SuppressFBWarnings(value = "IMPROPER_UNICODE", justification = "HTTP header and identifier names are ASCII")
@@ -254,6 +282,11 @@ public final class DecidedResponseHeaders {
             this.description = dialect.description(description);
             this.hasDescription = !description.isEmpty();
             this.example = example;
+        }
+
+        /** The example of the header as the language writes it in documentation. */
+        public String headerExampleDoc() {
+            return docBlock.apply(example);
         }
 
         /** The position of the header among the declared ones. */

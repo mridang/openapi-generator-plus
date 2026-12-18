@@ -164,9 +164,9 @@
   end
 
   module Servers
-{{#decided.clientServerConfigs}}
-    SERVER_{{serverIndex}}: ServerConfiguration
-{{/decided.clientServerConfigs}}
+{{#rubyServers}}
+    SERVER_{{index}}: ServerConfiguration
+{{/rubyServers}}
     ALL: Array[ServerConfiguration]
     def self.by_name: (String) -> ServerConfiguration
   end
@@ -502,11 +502,11 @@
   end
 
   module Errors
-{{#brandedErrorRoot}}
+{{#rubyBrandedRootBlocks}}
     class {{apiErrorParentSimpleName}} < StandardError
     end
 
-{{/brandedErrorRoot}}
+{{/rubyBrandedRootBlocks}}
     class ApiException < {{apiErrorParent}}
       attr_reader status_code: Integer
       attr_reader response_headers: ResponseHeaders?
@@ -893,28 +893,28 @@
 {{#constraintModels}}
 {{#vendorExtensions.constraintProps}}
 {{#checks}}
-{{#isPattern}}
-    {{#lambda.uppercase}}{{#lambda.rubySnake}}{{classname}}{{/lambda.rubySnake}}_{{name}}{{/lambda.uppercase}}_PATTERN: Regexp?
-{{/isPattern}}
+{{#rubyPatternBlocks}}
+    {{patternName}}_PATTERN: Regexp?
+{{/rubyPatternBlocks}}
 {{/checks}}
 {{/vendorExtensions.constraintProps}}
 {{/constraintModels}}
     def self.validate: (untyped) -> void
-{{#hasConstraintModels}}
+{{#rubyConstraintBlocks}}
 
     private
 
     def self.compile: (String) -> Regexp?
     def self.validate_value: (untyped, String) -> void
 {{#constraintModels}}
-    def self.check_{{#lambda.rubySnake}}{{classname}}{{/lambda.rubySnake}}: (untyped, String) -> void
+    def self.check_{{vendorExtensions.validatorName}}: (untyped, String) -> void
 {{/constraintModels}}
     def self.mismatch?: (Regexp?, String) -> bool
     def self.below?: (Integer | Float, Integer | Float) -> bool
     def self.above?: (Integer | Float, Integer | Float) -> bool
     def self.multiple_of?: (Integer | Float, Float) -> bool
     def self.fail_at: (String, String) -> bot
-{{/hasConstraintModels}}
+{{/rubyConstraintBlocks}}
   end
 
   class HeaderSelector
@@ -963,23 +963,23 @@
       def api_client=: (ApiClient) -> void
       def invalidate_access_token: () -> void
     end
-{{#decided.clientHasApiKeyAuth}}
+{{#rubyApiKeyBlocks}}
 
     module ApiKeyLocation
       HEADER: Symbol
       QUERY: Symbol
       COOKIE: Symbol
     end
-{{/decided.clientHasApiKeyAuth}}
-{{#decided.clientHasBasicAuth}}
+{{/rubyApiKeyBlocks}}
+{{#rubyBasicBlocks}}
 
     class BasicAuthenticator < BaseAuthenticator
       def initialize: (String, ?String?, ?String?, ?env: untyped, ?username_env: String, ?password_env: String) -> void
       def inspect: () -> String
       def to_s: () -> String
     end
-{{/decided.clientHasBasicAuth}}
-{{#decided.clientHasDigestAuth}}
+{{/rubyBasicBlocks}}
+{{#rubyDigestBlocks}}
 
     class DigestAuthenticator < BaseAuthenticator
       HASHES: Hash[String, singleton(Digest::Base)]
@@ -1005,7 +1005,7 @@
       def parse_challenges: (String) -> Array[[String, Hash[String, String]]]
       def quoted_value: (StringScanner) -> String
     end
-{{/decided.clientHasDigestAuth}}
+{{/rubyDigestBlocks}}
 
     class BearerAuthenticator < BaseAuthenticator
       def initialize: (String, ?String?, ?token_provider: (^() -> String)?, ?env: untyped, ?token_env: String) -> void
@@ -1018,7 +1018,7 @@
       def fresh_token: () -> String
       def validate_token!: (String?) -> void
     end
-{{#decided.clientHasApiKeyAuth}}
+{{#rubyApiKeyBlocks}}
 
     class ApiKeyAuthenticator < BaseAuthenticator
       def initialize: (String, String, String?, Symbol, ?env: untyped, ?api_key_env: String) -> void
@@ -1027,15 +1027,15 @@
       private
       def validate_api_key!: (String, String?, Symbol) -> void
     end
-{{/decided.clientHasApiKeyAuth}}
-{{#hasAnyOAuth2}}
+{{/rubyApiKeyBlocks}}
+{{#rubyAnyOAuthBlocks}}
 
     module OAuth
       module ClientAuthMethod
         BODY: :body
         BASIC: :basic
       end
-{{#decided.clientHasOAuth2ClientCredentials}}
+{{#rubyClientCredentialBlocks}}
       class OAuth2ClientCredentialsAuthenticator < BaseAuthenticator
         include HttpAwareAuthenticator
         def initialize: (String, String, String, String, Array[String], ?client_auth_method: Symbol) -> void
@@ -1047,8 +1047,8 @@
         def body_or_basic_params: () -> [Hash[String, String], Hash[String, String]]
         def basic_credentials: () -> String
       end
-{{/decided.clientHasOAuth2ClientCredentials}}
-{{#decided.clientHasOAuth2Password}}
+{{/rubyClientCredentialBlocks}}
+{{#rubyPasswordBlocks}}
       class OAuth2PasswordAuthenticator < BaseAuthenticator
         include HttpAwareAuthenticator
         def initialize: (String, String, String, String, String, String, Array[String], ?refresh_url: String?, ?client_auth_method: Symbol) -> void
@@ -1060,8 +1060,8 @@
         def basic_auth_headers: () -> Hash[String, String]
         def password_grant_params: () -> Hash[String, String]
       end
-{{/decided.clientHasOAuth2Password}}
-{{#decided.clientHasOAuth2AuthorizationCode}}
+{{/rubyPasswordBlocks}}
+{{#rubyAuthorizationCodeBlocks}}
       class OAuth2AuthorizationCodeAuthenticator < BaseAuthenticator
         include HttpAwareAuthenticator
         def initialize: (String, String, String, String, String, String, Array[String], ?refresh_url: String?, ?token_manager: OAuth2TokenManager?, ?pkce_verifier: String?) -> void
@@ -1073,8 +1073,8 @@
         def exchange_code: (String) -> void
         def exchange_code_checking_id_token: (String) ?{ (String?) -> void } -> void
       end
-{{/decided.clientHasOAuth2AuthorizationCode}}
-{{#hasOAuth2Implicit}}
+{{/rubyAuthorizationCodeBlocks}}
+{{#rubyImplicitBlocks}}
       class OAuth2ImplicitAuthenticator < BaseAuthenticator
         include HttpAwareAuthenticator
         def initialize: (String, String, String, Array[String]) -> void
@@ -1082,8 +1082,8 @@
         def build_authorization_url: (?String?) -> String
         def access_token=: (String) -> void
       end
-{{/hasOAuth2Implicit}}
-{{#decided.clientHasOAuth2DeviceAuthorization}}
+{{/rubyImplicitBlocks}}
+{{#rubyDeviceAuthBlocks}}
       class DeviceAuthorization < Data
         attr_reader device_code: String
         attr_reader user_code: String
@@ -1108,8 +1108,8 @@
         private
         def parse_device_authorization: (String) -> DeviceAuthorization
       end
-{{/decided.clientHasOAuth2DeviceAuthorization}}
-{{#hasOpenIdConnect}}
+{{/rubyDeviceAuthBlocks}}
+{{#rubyOpenIdBlocks}}
       class OpenIdConnectAuthenticator < BaseAuthenticator
         include HttpAwareAuthenticator
         DEFAULT_DISCOVERY_MAX_AGE_SECONDS: Integer
@@ -1131,7 +1131,7 @@
         def decode_id_token: (String) -> Hash[String, untyped]
         def audience_contains?: (untyped) -> bool
       end
-{{/hasOpenIdConnect}}
+{{/rubyOpenIdBlocks}}
 
       class OAuth2TokenManager
         EXPIRY_SAFETY_MARGIN_S: Integer
@@ -1163,30 +1163,22 @@
         def parse_raw_expires_in: (untyped) -> Integer
       end
     end
-{{/hasAnyOAuth2}}
+{{/rubyAnyOAuthBlocks}}
   end
 
   interface _{{clientClassName}}Interface
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#rubyApis}}
     def {{clientPropertyName}}: () -> Api::_{{classname}}Interface
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/rubyApis}}
     def close: () -> void
   end
 
   class {{clientClassName}}
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#rubyApis}}
     attr_reader {{clientPropertyName}}: Api::{{classname}}
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/rubyApis}}
     @api_client: DefaultApiClient
-    def initialize: ({{#decided.clientHasClientSchemes}}?Auth::Authenticator?{{/decided.clientHasClientSchemes}}{{^decided.clientHasClientSchemes}}Auth::Authenticator{{/decided.clientHasClientSchemes}}, ?TransportOptions?{{#decided.clientClientSchemes}}, ?{{argName}}: Auth::Authenticator?{{/decided.clientClientSchemes}}, ?call_hook: _CallHook?, ?clock: untyped) -> void
+    def initialize: ({{#rubySchemeClientBlocks}}?Auth::Authenticator?{{/rubySchemeClientBlocks}}{{#rubyPlainClientBlocks}}Auth::Authenticator{{/rubyPlainClientBlocks}}, ?TransportOptions?{{#rubyClientSchemes}}, ?{{argName}}: Auth::Authenticator?{{/rubyClientSchemes}}, ?call_hook: _CallHook?, ?clock: untyped) -> void
     def close: () -> void
     def self.with_token: (String, ?String?, ?TransportOptions?, ?token_provider: (^() -> String)?, ?call_hook: _CallHook?, ?clock: untyped) -> {{clientClassName}}
     def self.with_authenticator: (Auth::Authenticator, ?TransportOptions?, ?call_hook: _CallHook?, ?clock: untyped) -> {{clientClassName}}

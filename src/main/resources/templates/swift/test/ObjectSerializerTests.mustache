@@ -3145,6 +3145,10 @@ import Testing
     func testRequiredNullablePropertyKeepsAnExplicitNullAndWritesTheKey() throws {
         #expect(try ObjectSerializer.serialize(RequiredNullable(note: nil)) == "{\"note\":null}")
         #expect(try ObjectSerializer.serialize(RequiredNullable(note: "n")) == "{\"note\":\"n\"}")
+        /* A required decimal string that admits null through anyOf decodes its null. */
+        let balance = try ObjectSerializer.deserialize("{\"balance\":null}", as: NullableBalance.self)
+        #expect(balance?.balance == nil)
+        #expect(try balance.map { try ObjectSerializer.serialize($0) } == "{\"balance\":null}")
     }
 
     // MARK: - Container elements
@@ -4317,9 +4321,9 @@ import Testing
         let document = try #require(Data(base64Encoded: roundTripSchemas.joined()))
         let schemas = try #require(try JSONSerialization.jsonObject(with: document) as? [String: Any])
         let models: [(String, (Data) throws -> Bool)] = [
-{{#roundTripModels}}
+{{#decided.clientRoundTripModels}}
             ("{{classname}}", { try roundTripMatches($0, as: {{packageName}}.{{classname}}.self) }),
-{{/roundTripModels}}
+{{/decided.clientRoundTripModels}}
         ]
         for (name, matches) in models {
             let faker = RoundTripFaker(seed: roundTripSeed, schemas: schemas)
@@ -4337,9 +4341,9 @@ private let roundTripSeed: UInt64 = 20_261_129
 private let roundTripCases = 5
 
 private let roundTripSchemas = [
-{{#roundTripSchemaChunks}}
+{{#decided.clientRoundTripSchemaChunks}}
     "{{{chunk}}}",
-{{/roundTripSchemaChunks}}
+{{/decided.clientRoundTripSchemaChunks}}
 ]
 
 /* Decodes a model, encodes it and decodes it again, and compares the two decodes. */

@@ -27,6 +27,7 @@ from {{packageName}}.api.options.reserve_stock_options import ReserveStockOption
 from {{packageName}}.models.reservation import Reservation
 from {{packageName}}.models.reservation_receipt import ReservationReceipt
 from {{packageName}}.models.allowance import Allowance
+from {{packageName}}.models.allowance_badge import AllowanceBadge
 from {{packageName}}.models.allowance_tier import AllowanceTier
 from {{packageName}}.models.pet import Pet
 from {{packageName}}.models.pet_catalog_page import PetCatalogPage
@@ -38,10 +39,10 @@ from {{packageName}}.transport_options import TransportOptions
 from {{packageName}}.api_client import ApiClient
 from {{packageName}}.auth.authenticator import Authenticator
 from {{packageName}}.auth.oauth.oauth2_client_credentials_authenticator import OAuth2ClientCredentialsAuthenticator
-{{#decided.clientHasDigestAuth}}
+{{#pySdk.digestAuth}}
 import re
 from {{packageName}}.auth.digest_authenticator import DigestAuthenticator
-{{/decided.clientHasDigestAuth}}
+{{/pySdk.digestAuth}}
 from {{packageName}}.auth.http_aware_authenticator import HttpAwareAuthenticator
 from {{packageName}}.api_http_response import ResponseHeaders
 from {{packageName}}.errors import ApiException, NetworkException, {{errorPrefix}}Exception
@@ -3163,7 +3164,7 @@ class TestUnauthorizedReplay:
         assert len(server.requests) == 1
 
 
-{{#decided.clientHasDigestAuth}}
+{{#pySdk.digestAuth}}
 _DIGEST_CHALLENGE: Reply = (
     401, {'WWW-Authenticate': 'Basic realm="other", Digest realm="r", nonce="n", qop="auth"'}, '{}'
 )
@@ -3219,7 +3220,7 @@ class TestDigestChallenge:
         assert re.fullmatch(_digest_answer('00000002'), server.requests[2]['authorization'])
 
 
-{{/decided.clientHasDigestAuth}}
+{{/pySdk.digestAuth}}
 class _SlowAuthenticator(StubAuthenticator):
     """Authenticator whose header lookup is slow, so it is offloaded and awaited."""
 
@@ -5084,6 +5085,11 @@ class TestConstraintValidation:
 
         assert type(error) is ValueError
         assert str(error) == 'Invalid request body: parts[1].level must be greater than or equal to 0'
+        assert sends == 0
+
+        error, sends = await _submit_validating(_valid_allowance().model_copy(update={'badges': {AllowanceBadge(code='bad')}}))
+
+        assert str(error) == 'Invalid request body: badges[0].code must match the pattern ^[A-Z]+$'
         assert sends == 0
 
     @pytest.mark.bhv("models708")

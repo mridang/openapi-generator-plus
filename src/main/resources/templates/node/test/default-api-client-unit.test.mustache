@@ -1449,16 +1449,16 @@ describe('SENSITIVE_HEADER_NAMES allowlist', () => {
 
   /*
    * node-hardcoded-redirect-strip-list: the stripped set must be derived
-   * from the spec's apiKey-in-header security schemes ({{#apiKeyHeaderNames}}{{name}}{{^-last}}, {{/-last}}{{/apiKeyHeaderNames}})
+   * from the spec's apiKey-in-header security schemes ({{#apiKeyHeaderItems}}{{item.name}}{{separator}}{{/apiKeyHeaderItems}})
    * rather than a hardcoded SaaS-provider list. Every apiKey-in-header
    * scheme this spec declares must be present; query/cookie apiKeys are NOT
    * header credentials and must be absent.
    */
   // bhv: transport056
   it('sensitive header names includes api key header names', () => {
-{{#apiKeyHeaderNames}}
+{{#decided.clientApiKeyHeaderNames}}
     expect(SENSITIVE_HEADER_NAMES.has('{{nameLower}}')).toBe(true);
-{{/apiKeyHeaderNames}}
+{{/decided.clientApiKeyHeaderNames}}
   });
 
   // bhv: langnode070
@@ -1466,7 +1466,7 @@ describe('SENSITIVE_HEADER_NAMES allowlist', () => {
     const own = fs.readFileSync(path.join(process.cwd(), 'test', 'default-api-client-unit.test.ts'), 'utf8');
     const listed = new RegExp('security schemes \\(([^)]*)\\)').exec(own);
 
-    expect(listed?.[1]).toBe([{{#apiKeyHeaderNames}}'{{name}}'{{^-last}}, {{/-last}}{{/apiKeyHeaderNames}}].join(', '));
+    expect(listed?.[1]).toBe([{{#apiKeyHeaderItems}}'{{item.name}}'{{separator}}{{/apiKeyHeaderItems}}].join(', '));
   });
 
   // bhv: langnode071
@@ -1616,9 +1616,9 @@ describe('cross-origin redirect strips API-key headers', () => {
       `${srcUrl}/start`,
       {
         Authorization: 'Bearer secret',
-{{#apiKeyHeaderNames}}
+{{#decided.clientApiKeyHeaderNames}}
         '{{name}}': 'k-12345',
-{{/apiKeyHeaderNames}}
+{{/decided.clientApiKeyHeaderNames}}
         Cookie: 'session=xyz',
         'Proxy-Authorization': 'Basic abc',
         Accept: 'application/json',
@@ -1629,14 +1629,14 @@ describe('cross-origin redirect strips API-key headers', () => {
     expect(lastReceivedHeaders['authorization']).toBeUndefined();
     expect(lastReceivedHeaders['cookie']).toBeUndefined();
     expect(lastReceivedHeaders['proxy-authorization']).toBeUndefined();
-{{#hasApiKeyHeaderNames}}
+{{#apiKeyHeaderBlocks}}
     // The spec's apiKey-in-header scheme names are also stripped; they are
     // derived from the spec at codegen time, so a spec without such schemes
     // renders this block empty and asserts nothing here.
-{{#apiKeyHeaderNames}}
+{{#decided.clientApiKeyHeaderNames}}
     expect(lastReceivedHeaders['{{nameLower}}']).toBeUndefined();
-{{/apiKeyHeaderNames}}
-{{/hasApiKeyHeaderNames}}
+{{/decided.clientApiKeyHeaderNames}}
+{{/apiKeyHeaderBlocks}}
     // Non-sensitive headers should still be forwarded.
     expect(lastReceivedHeaders['accept']).toBe('application/json');
   });

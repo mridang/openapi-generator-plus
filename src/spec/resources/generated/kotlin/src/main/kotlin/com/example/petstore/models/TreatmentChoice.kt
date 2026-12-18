@@ -88,7 +88,9 @@ class TreatmentChoice(
 
     internal object Serializer : kotlinx.serialization.KSerializer<TreatmentChoice> {
         override val descriptor =
-            kotlinx.serialization.descriptors.buildClassSerialDescriptor("TreatmentChoice")
+            kotlinx.serialization.descriptors.buildClassSerialDescriptor("TreatmentChoice") {
+                annotations = listOf(com.example.petstore.UnionWrapper())
+            }
 
         @Suppress("UNCHECKED_CAST")
         override fun serialize(
@@ -133,18 +135,24 @@ class TreatmentChoice(
             // it; a value matching no variant fails loud. encodeSerializableValue is
             // an Encoder member, so no extra import is needed.
             try {
-                jsonEncoder.encodeSerializableValue(
-                    kotlinx.serialization.serializer<Medication>(),
-                    instance as Medication,
+                jsonEncoder.encodeJsonElement(
+                    com.example.petstore.ObjectSerializer.encodeVariant(
+                        jsonEncoder.json,
+                        kotlinx.serialization.serializer<Medication>(),
+                        instance as Medication,
+                    ),
                 )
                 return
             } catch (_: Exception) {
                 // wrapped value is not this variant; try the next
             }
             try {
-                jsonEncoder.encodeSerializableValue(
-                    kotlinx.serialization.serializer<Surgery>(),
-                    instance as Surgery,
+                jsonEncoder.encodeJsonElement(
+                    com.example.petstore.ObjectSerializer.encodeVariant(
+                        jsonEncoder.json,
+                        kotlinx.serialization.serializer<Surgery>(),
+                        instance as Surgery,
+                    ),
                 )
                 return
             } catch (_: Exception) {

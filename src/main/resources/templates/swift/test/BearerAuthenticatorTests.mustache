@@ -224,30 +224,26 @@ import Testing
     // bhv: authbearer010
     @Test("reads the token from the environment when none is passed")
     func testReadsTheTokenFromTheEnvironmentWhenNoneIsPassed() async throws {
-{{#perSchemeAuthEntries}}
-{{#isBearerScheme}}
+{{#swiftClient.bearerSchemes}}
         do {
             let fromEnvironment = try {{className}}(host: "https://api.example.com", token: nil, environment: [{{#envVars}}"{{envName}}": "env-token"{{/envVars}}])
             #expect(try await fromEnvironment.authHeaders() == ["Authorization": "Bearer env-token"])
             let explicit = try {{className}}(host: "https://api.example.com", token: "explicit-token", environment: [{{#envVars}}"{{envName}}": "env-token"{{/envVars}}])
             #expect(try await explicit.authHeaders() == ["Authorization": "Bearer explicit-token"])
         }
-{{/isBearerScheme}}
-{{/perSchemeAuthEntries}}
+{{/swiftClient.bearerSchemes}}
     }
 
     /* An explicit token wins over the environment, whatever the variable holds. */
     // bhv: authbearer018
     @Test("an explicit token wins over the environment")
     func testAnExplicitTokenWinsOverTheEnvironment() async throws {
-{{#perSchemeAuthEntries}}
-{{#isBearerScheme}}
+{{#swiftClient.bearerSchemes}}
         do {
             let auth = try {{className}}(host: "https://api.example.com", token: "explicit-token", environment: [{{#envVars}}"{{envName}}": "from-environment", {{/envVars}}])
             #expect(try await auth.authHeaders() == ["Authorization": "Bearer explicit-token"])
         }
-{{/isBearerScheme}}
-{{/perSchemeAuthEntries}}
+{{/swiftClient.bearerSchemes}}
     }
 
     /* The variable is read once, when the authenticator is built: a later change to
@@ -266,21 +262,17 @@ import Testing
     // bhv: lifecycle025
     @Test("reads the environment once when the authenticator is built")
     func testReadsTheEnvironmentOnceWhenTheAuthenticatorIsBuilt() async throws {
-{{#perSchemeAuthEntries}}
-{{#isBearerScheme}}
+{{#swiftClient.bearerSchemes}}
         do {
             var environment = [{{#envVars}}"{{envName}}": "first", {{/envVars}}]
             let auth = try {{className}}(host: "https://api.example.com", token: nil, environment: environment)
             environment = [{{#envVars}}"{{envName}}": "second", {{/envVars}}]
             #expect(try await auth.authHeaders() == ["Authorization": "Bearer first"])
         }
-{{/isBearerScheme}}
-{{/perSchemeAuthEntries}}
+{{/swiftClient.bearerSchemes}}
     }
 
-{{#perSchemeAuthEntries}}
-{{#isBearerScheme}}
-{{#isFirstBearerScheme}}
+{{#swiftClient.firstBearerSchemes}}
     /* The variable is read once at construction, under the behaviour id of the first bearer scheme. */
     // bhv: authbearer025
     @Test("{{className}} the environment variable is read once at construction")
@@ -290,9 +282,7 @@ import Testing
         environment = [{{#envVars}}"{{envName}}": "second", {{/envVars}}]
         #expect(try await auth.authHeaders() == ["Authorization": "Bearer first"])
     }
-{{/isFirstBearerScheme}}
-{{/isBearerScheme}}
-{{/perSchemeAuthEntries}}
+{{/swiftClient.firstBearerSchemes}}
     private static func schemeWrapper(_ scheme: String, token: String) throws -> BearerAuthenticator {
         let host = "https://api.example.com"
         switch scheme {

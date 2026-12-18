@@ -1,0 +1,468 @@
+package io.github.mridang.codegen.generators.php;
+
+import io.github.mridang.codegen.generators.OptionalBlock;
+import io.github.mridang.codegen.generators.model.DocText;
+import io.github.mridang.codegen.generators.operation.DecidedParameter;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import javax.annotation.Nullable;
+import org.openapitools.codegen.CodegenOperation;
+import org.openapitools.codegen.CodegenParameter;
+import org.openapitools.codegen.CodegenProperty;
+
+/**
+ * What the logicless PHP API templates print for an operation and for each of its parameters, read as
+ * {@code vendorExtensions.phpView}. Every decision is made here: a value is spelled, and a part that may
+ * be left out is a list of no items or one item. The code and the doc text stay in the templates.
+ */
+public final class PhpOperationView {
+
+    static final String KEY = "phpView";
+
+    private final CodegenOperation op;
+    private final Map<?, ?> decorators;
+    private final DocText text;
+
+    private PhpOperationView(CodegenOperation op, DocText text) {
+        this.op = op;
+        this.decorators = op.vendorExtensions.get("op") instanceof Map
+                ? (Map<?, ?>) op.vendorExtensions.get("op")
+                : Map.of();
+        this.text = text;
+    }
+
+    /**
+     * Attaches the view to the operation and to each of its parameters, after the shared pass has
+     * decorated them and the PHP signature and return types are printed.
+     *
+     * @param op the operation
+     * @param text the doc comment rules of PHP
+     * @param sseTerminator the event that ends a stream of server-sent events, or null for none
+     * @param last whether this is the last operation of its API class
+     */
+    static void attach(CodegenOperation op, DocText text, @Nullable String sseTerminator, boolean last) {
+        final PhpOperationView view = new PhpOperationView(op, text);
+        final Map<String, Object> out = new HashMap<>();
+        view.describe(out);
+        view.tags(out);
+        view.methods(out, sseTerminator);
+        view.request(out);
+        view.pages(out);
+        out.put("separators", OptionalBlock.when(!last));
+        op.vendorExtensions.put(KEY, out);
+        view.parameters();
+    }
+
+    static boolean truthy(@Nullable Object value) {
+        if (value == null || Boolean.FALSE.equals(value)) {
+            return false;
+        }
+        if (value instanceof Collection) {
+            return !((Collection<?>) value).isEmpty();
+        }
+        return !"".equals(value);
+    }
+
+    private boolean flag(String key) {
+        return truthy(decorators.get(key));
+    }
+
+    private List<?> list(String key) {
+        final Object value = decorators.get(key);
+        return value instanceof List ? (List<?>) value : List.of();
+    }
+
+    private static String field(Map<?, ?> row, String key) {
+        return Objects.toString(row.get(key), "");
+    }
+
+    private static List<String> filled(@Nullable String value) {
+        return OptionalBlock.of(value == null || value.isEmpty() ? null : value);
+    }
+
+    private boolean returns() {
+        return op.returnType != null && !op.returnType.isEmpty();
+    }
+
+    private void describe(Map<String, Object> out) {
+        out.put("summary", DocText.Unescape.DOUBLE_QUOTED.apply(Objects.toString(op.summary, "")));
+        out.put("notes", op.notes == null || op.notes.isEmpty() ? List.of() : List.of(text.comment(op.notes)));
+        out.put("scopeNotes", OptionalBlock.of(
+                flag("hasScopeSummary") ? Objects.toString(decorators.get("scopesNote"), "") : null));
+        final List<String> summaries = new ArrayList<>();
+        for (final Object summary : list("responseSummaries")) {
+            summaries.add(text.comment(String.valueOf(summary)));
+        }
+        out.put("responseSummaries", summaries);
+        final boolean examples = flag("hasOperationExamples");
+        out.put("exampleHeads", OptionalBlock.when(examples));
+        final List<Map<String, Object>> rows = new ArrayList<>();
+        for (final Object element : examples ? list("operationExamples") : List.of()) {
+            final Map<?, ?> example = (Map<?, ?>) element;
+            final Map<String, Object> row = new HashMap<>();
+            row.put("heading", text.comment(field(example, "heading")));
+            row.put("summaries", filled(text.comment(field(example, "summary"))));
+            row.put("descriptions", truthy(example.get("hasDescription"))
+                    ? List.of(text.comment(field(example, "description")))
+                    : List.of());
+            row.put("value", text.comment(field(example, "value")));
+            rows.add(row);
+        }
+        out.put("examples", rows);
+        final boolean exposed = flag("hasExposedExtensions");
+        out.put("extensionHeads", OptionalBlock.when(exposed));
+        final List<String> extensions = new ArrayList<>();
+        for (final Object element : exposed ? list("exposedExtensions") : List.of()) {
+            final Map<?, ?> extension = (Map<?, ?>) element;
+            extensions.add(text.comment(field(extension, "name") + ": " + field(extension, "value")));
+        }
+        out.put("extensions", extensions);
+        out.put("deprecations", OptionalBlock.when(op.isDeprecated));
+        final List<Map<String, String>> docs = new ArrayList<>();
+        if (op.externalDocs != null) {
+            docs.add(Map.of(
+                    "url", text.comment(op.externalDocs.getUrl()),
+                    "label", text.comment(op.externalDocs.getDescription())));
+        }
+        out.put("externalDocs", docs);
+    }
+
+    private void tags(Map<String, Object> out) {
+        for (final boolean contract : new boolean[] {false, true}) {
+            final List<Map<String, Object>> method = new ArrayList<>();
+            final List<Map<String, Object>> info = new ArrayList<>();
+            for (final CodegenParameter p : op.pathParams) {
+                final boolean bare = truthy(p.vendorExtensions.get("needsPhpDoc"));
+                method.add(parameterTag(p, contract, "", bare, true));
+                info.add(parameterTag(p, contract, "", bare, false));
+            }
+            final CodegenParameter body = op.bodyParam;
+            if (body != null) {
+                final boolean bare = contract ? truthy(body.vendorExtensions.get("needsPhpDoc")) : body.isArray;
+                final String orNull = body.required ? "" : "|null";
+                method.add(parameterTag(body, contract, orNull, bare, true));
+                info.add(parameterTag(body, contract, orNull, bare, false));
+            }
+            out.put(contract ? "interfaceMethodTags" : "methodTags", method);
+            out.put(contract ? "interfaceInfoTags" : "infoTags", info);
+        }
+        final boolean declared = flag("hasOptionsParam");
+        out.put("optionsTags", OptionalBlock.of(declared
+                ? Map.of("className", Objects.toString(decorators.get("optionsClassName"), ""),
+                        "orNull", flag("optionsParamRequired") ? "" : "|null")
+                : null));
+        out.put("perCallOptionsTags", OptionalBlock.of(!declared && (op.hasAuthMethods || flag("optionsMinted"))
+                ? Objects.toString(decorators.get("optionsClassName"), "")
+                : null));
+        out.put("contentTypeTags", OptionalBlock.of(flag("hasMultipleConsumes")
+                ? Objects.toString(decorators.get("effectiveConsumes"), "")
+                : null));
+        out.put("streamOptionsTags", OptionalBlock.when(flag("streamOnly")));
+        out.put("returnTags", OptionalBlock.of(returns()
+                ? Objects.toString(op.vendorExtensions.get("phpDocReturnType"), "")
+                : null));
+    }
+
+    /**
+     * The {@code @param} tag of a parameter and, on the method itself, the {@code @example} tags of its
+     * named examples. A parameter with neither a description nor a type that needs saying has no tag.
+     */
+    private Map<String, Object> parameterTag(
+            CodegenParameter p, boolean contract, String orNull, boolean bare, boolean method) {
+        final boolean described = p.description != null && !p.description.isEmpty();
+        final Map<String, Object> row = new HashMap<>();
+        row.put("tags", OptionalBlock.when(described || bare));
+        row.put("type", Objects.toString(p.vendorExtensions.get(contract ? "phpDocType" : "docType"), ""));
+        row.put("orNull", orNull);
+        row.put("name", Objects.toString(p.paramName, ""));
+        row.put("descriptions", described
+                ? List.of(text.line(DocText.Unescape.DOUBLE_QUOTED.apply(p.description)))
+                : List.of());
+        row.put("deprecations", OptionalBlock.when(described && method && p.isDeprecated));
+        final List<String> examples = new ArrayList<>();
+        final Object named = p.vendorExtensions.get("pluralExamples");
+        if (method && named instanceof List) {
+            for (final Object element : (List<?>) named) {
+                final Map<?, ?> example = (Map<?, ?>) element;
+                examples.add(text.comment(field(example, "value") + " " + field(example, "summary")));
+            }
+        }
+        row.put("examples", examples);
+        return row;
+    }
+
+    private void methods(Map<String, Object> out, @Nullable String sseTerminator) {
+        final boolean streamOnly = returns() && flag("streamOnly");
+        out.put("streamMethods", OptionalBlock.when(streamOnly));
+        final Object scopes = decorators.get("scopeSummary");
+        final boolean scoped = flag("scopeSummary");
+        out.put("scopedRows", OptionalBlock.of(scoped ? Objects.toString(scopes, "") : null));
+        out.put("unscopedRows", OptionalBlock.when(!scoped));
+        out.put("listedStreams", OptionalBlock.of(flag("streamOnly")
+                ? Objects.toString(decorators.get("streamMethodName"), "")
+                : null));
+        out.put("listedPlains", OptionalBlock.when(!flag("streamOnly")));
+        out.put("resultMethods", OptionalBlock.when(returns() && !streamOnly));
+        out.put("voidMethods", OptionalBlock.when(!returns()));
+        out.put("returningMethods", OptionalBlock.when(returns()));
+        out.put("methodName", flag("streamOnly")
+                ? Objects.toString(decorators.get("streamMethodName"), "")
+                : Objects.toString(op.operationId, ""));
+        out.put("streamParameters", OptionalBlock.when(flag("streamOnly")));
+        out.put("nativeReturns", OptionalBlock.of(op.vendorExtensions.get("phpNativeReturnType")));
+
+        final List<String> parameters = new ArrayList<>();
+        final List<String> forwarded = new ArrayList<>();
+        final StringBuilder forwardedBefore = new StringBuilder();
+        final StringBuilder pageParameters = new StringBuilder();
+        for (final Object element : list("signatureArgs")) {
+            final Map<?, ?> argument = (Map<?, ?>) element;
+            parameters.add(field(argument, "phpParameter"));
+            forwarded.add("$" + field(argument, "paramName"));
+            forwardedBefore.append('$').append(field(argument, "paramName")).append(", ");
+            pageParameters.append(field(argument, "phpPageParameter")).append(", ");
+        }
+        out.put("parameters", String.join(", ", parameters));
+        out.put("arguments", String.join(", ", forwarded));
+        out.put("leadingArguments", forwardedBefore.toString());
+        out.put("leadingPageParameters", pageParameters.toString());
+
+        out.put("contentTypeChoices", OptionalBlock.when(flag("hasMultipleConsumes")));
+        out.put("optionsArrow", flag("hasOptionsParam") && flag("optionsParamRequired") ? "->" : "?->");
+        final boolean anonymous = flag("securityNone");
+        out.put("anonymous", OptionalBlock.when(anonymous));
+        out.put("authenticated", OptionalBlock.when(!anonymous));
+        out.put("produces", mediaTypes(op.produces));
+        out.put("rawBodies", OptionalBlock.when(op.bodyParam != null && op.bodyParam.isBinary));
+
+        final boolean sse = flag("streamsSse");
+        out.put("streamInvoker", sse ? "invokeApiForSse" : flag("streamsJsonLines") ? "invokeApiForJsonLines" : "");
+        out.put("typedItems", OptionalBlock.of(flag("streamTyped") ? decorators.get("streamItem") : null));
+        out.put("untypedItems", OptionalBlock.when(!flag("streamTyped")));
+        final boolean terminated = sseTerminator != null && !sseTerminator.isEmpty();
+        out.put("terminators", OptionalBlock.of(sse && terminated ? sseTerminator : null));
+        out.put("unterminated", OptionalBlock.when(sse && !terminated));
+        out.put("recordSeparators", OptionalBlock.when(!sse && flag("streamRecordSeparated")));
+
+        final boolean binary = flag("streamsBinary");
+        out.put("resultInvoker", binary ? "invokeApiForStream" : "invokeApiForResult");
+        out.put("returnTypes", !returns() || binary ? List.of() : List.of(returnTypeSpelling(op)));
+        out.put("successMaps", OptionalBlock.when(!binary && flag("hasMultiple2xx")));
+        out.put("errorMaps", OptionalBlock.when(flag("hasErrorSchemaResponses")));
+        final String original = op.operationIdOriginal;
+        out.put("specOperationId", PhpModelDescriptor.DESCRIPTOR.escapeString(
+                original == null || original.isEmpty() ? Objects.toString(op.operationId, "") : original));
+        out.put("pathLiteral", PhpModelDescriptor.DESCRIPTOR.escapeString(Objects.toString(op.path, "")));
+    }
+
+    /** How the success type of an operation is named to the deserializer. */
+    static String returnTypeSpelling(CodegenOperation op) {
+        final CodegenProperty property = op.returnProperty;
+        if (truthy(op.returnContainer)) {
+            final String items = property == null || property.items == null ? "" : deserializedAs(property.items);
+            return "'" + op.returnType + "<" + items + ">'";
+        }
+        if (property == null) {
+            return "'" + op.returnType + "'";
+        }
+        if (property.isModel) {
+            return op.returnType + "::class";
+        }
+        return "'" + (property.isByteArray ? "byte" : op.returnType) + "'";
+    }
+
+    /** How the deserializer names one level of a container, with the levels below it. */
+    static String deserializedAs(CodegenProperty property) {
+        if (property.isArray || property.isMap) {
+            return property.dataType + "<" + (property.items == null ? "" : deserializedAs(property.items)) + ">";
+        }
+        return Objects.toString(property.isPrimitiveType ? property.dataType : property.complexType, "");
+    }
+
+    private static List<Map<String, String>> mediaTypes(@Nullable List<Map<String, String>> declared) {
+        final List<Map<String, String>> out = new ArrayList<>();
+        for (final Map<String, String> entry : declared == null ? List.<Map<String, String>>of() : declared) {
+            out.add(Map.of("separator", out.isEmpty() ? "" : ", ",
+                    "mediaType", Objects.toString(entry.get("mediaType"), "")));
+        }
+        return out;
+    }
+
+    private void request(Map<String, Object> out) {
+        final List<Map<String, String>> guards = new ArrayList<>();
+        for (final CodegenParameter p : op.pathParams) {
+            if (guarded(p)) {
+                guards.add(Map.of("variable", "$" + p.paramName, "name", Objects.toString(p.paramName, "")));
+            }
+        }
+        final List<Map<String, Object>> optionGuards = new ArrayList<>();
+        for (final List<CodegenParameter> parameters
+                : List.of(op.queryParams, op.headerParams, op.formParams, op.cookieParams)) {
+            for (final CodegenParameter p : parameters) {
+                /* Every required one has a place, guarded or not: it is followed by an empty line. */
+                if (p.required) {
+                    optionGuards.add(Map.of("guards", OptionalBlock.of(guarded(p)
+                            ? Map.of("variable", "$options->" + p.paramName,
+                                    "name", Objects.toString(p.vendorExtensions.get("wireLiteralDouble"), ""))
+                            : null)));
+                }
+            }
+        }
+        out.put("emptyGuards", guards);
+        out.put("optionGuards", optionGuards);
+        out.put("serverOverrides", OptionalBlock.when(op.servers != null && !op.servers.isEmpty()));
+        out.put("cookies", OptionalBlock.when(op.getHasCookieParams()));
+        final boolean form = op.getHasFormParams();
+        out.put("forms", OptionalBlock.when(form));
+        out.put("bodies", OptionalBlock.of(!form && op.bodyParam != null ? op.bodyParam.paramName : null));
+        out.put("bodiless", OptionalBlock.when(!form && op.bodyParam == null));
+
+        final boolean selects = flag("hasMultipleConsumes");
+        final boolean ranges = selects && flag("hasMediaRangeConsumes");
+        out.put("contentTypeSelections", OptionalBlock.when(selects));
+        out.put("rangeChecks", OptionalBlock.when(ranges));
+        out.put("exactChecks", OptionalBlock.when(selects && !ranges));
+        out.put("consumes", mediaTypes(op.consumes));
+        final List<Map<String, String>> prefixes = new ArrayList<>();
+        for (final Object element : list("mediaRangePrefixes")) {
+            prefixes.add(Map.of("separator", prefixes.isEmpty() ? "" : ", ",
+                    "prefix", field((Map<?, ?>) element, "prefix")));
+        }
+        out.put("rangePrefixes", prefixes);
+    }
+
+    private static boolean guarded(CodegenParameter p) {
+        return p.required && !p.isUuid && truthy(p.vendorExtensions.get("phpStringTyped"));
+    }
+
+    private void pages(Map<String, Object> out) {
+        final Object value = decorators.get("pagination");
+        final Map<?, ?> pagination = value instanceof Map ? (Map<?, ?>) value : Map.of();
+        out.put("paged", OptionalBlock.when(returns() && flag("hasPagesMethod")));
+        final boolean urlPaged = truthy(pagination.get("isUrlPaged"));
+        out.put("urlPaged", OptionalBlock.when(urlPaged));
+        for (final String style : List.of("Token", "Id", "Offset", "Page", "Link", "Body")) {
+            out.put("paged" + style, OptionalBlock.when(truthy(pagination.get("is" + style))));
+        }
+        final boolean more = truthy(pagination.get("hasHasMore"));
+        out.put("hasMore", OptionalBlock.when(more));
+        out.put("noHasMore", OptionalBlock.when(!more));
+        final boolean fromBody = truthy(pagination.get("itemsFromBody"));
+        out.put("itemsFromBody", OptionalBlock.when(fromBody));
+        out.put("itemsFromProperty", OptionalBlock.when(!fromBody));
+
+        final List<String> parameters = new ArrayList<>();
+        final Map<String, List<String>> forwards = new HashMap<>();
+        final StringBuilder leadingUrl = new StringBuilder();
+        List<?> optionsDefaults = List.of();
+        List<Boolean> optionsPassed = List.of();
+        for (final Object element : list("signatureArgs")) {
+            final Map<?, ?> argument = (Map<?, ?>) element;
+            parameters.add(field(argument, "phpPagedParameter"));
+            for (final String kind : List.of("Cursor", "Offset", "Number")) {
+                forwards.computeIfAbsent(kind, k -> new ArrayList<>()).add(field(argument, "phpForward" + kind));
+            }
+            leadingUrl.append(field(argument, "phpForwardUrl")).append(", ");
+            if (truthy(argument.get("isOptions"))) {
+                final boolean optional = truthy(argument.get("nullable"));
+                optionsDefaults = OptionalBlock.of(optional ? field(argument, "dataType") : null);
+                optionsPassed = OptionalBlock.when(!optional);
+            }
+        }
+        out.put("pagedParameters", String.join(", ", parameters));
+        for (final String kind : List.of("Cursor", "Offset", "Number")) {
+            out.put("forward" + kind, String.join(", ", forwards.getOrDefault(kind, List.of())));
+        }
+        out.put("leadingUrlArguments", leadingUrl.toString());
+        out.put("pageOptionsDefaults", optionsDefaults);
+        out.put("pageOptionsPassed", optionsPassed);
+    }
+
+    private void parameters() {
+        for (final CodegenParameter p : op.pathParams) {
+            final DecidedParameter d = decided(p);
+            final Map<String, Object> out = new HashMap<>();
+            out.put("content", OptionalBlock.when(d.queryContent()));
+            out.put("styled", OptionalBlock.when(!d.queryContent()));
+            out.put("encoded", OptionalBlock.when(!d.pathAllowReserved()));
+            out.put("reserved", OptionalBlock.when(d.pathAllowReserved()));
+            out.put("reservedContent", OptionalBlock.when(d.pathAllowReserved() && d.queryContent()));
+            out.put("pagedDescriptions", p.description == null || p.description.isEmpty()
+                    ? List.of()
+                    : List.of(text.line(DocText.Unescape.DOUBLE_QUOTED.apply(p.description))));
+            p.vendorExtensions.put(KEY, out);
+        }
+        final boolean optionsRequired = flag("optionsParamRequired");
+        for (final CodegenParameter p : op.queryParams) {
+            final DecidedParameter d = decided(p);
+            final Map<String, Object> out = new HashMap<>();
+            out.put("allowReserved", OptionalBlock.when(d.allowReserved()));
+            out.put("content", OptionalBlock.when(d.queryContent()));
+            out.put("deepAlways", OptionalBlock.when(d.queryDeepObject() && d.valueAlwaysSet()));
+            out.put("deepGuarded", OptionalBlock.when(d.queryDeepObject() && !d.valueAlwaysSet()));
+            out.put("requiredNullable", OptionalBlock.when(d.queryRequiredNullable()));
+            out.put("allowEmptyRequiredOptions", OptionalBlock.when(d.queryStyledAllowEmpty() && optionsRequired));
+            out.put("allowEmptyNullableOptions", OptionalBlock.when(d.queryStyledAllowEmpty() && !optionsRequired));
+            out.put("styledRequired", OptionalBlock.when(d.queryStyled() && p.required));
+            out.put("styledOptional", OptionalBlock.when(d.queryStyled() && !p.required));
+            p.vendorExtensions.put(KEY, out);
+        }
+        for (final CodegenParameter p : op.headerParams) {
+            final boolean content = decided(p).queryContent();
+            final Map<String, Object> out = new HashMap<>();
+            out.put("requiredContent", OptionalBlock.when(p.required && content));
+            out.put("requiredStyled", OptionalBlock.when(p.required && !content));
+            out.put("optionalContent", OptionalBlock.when(!p.required && content));
+            out.put("optionalStyled", OptionalBlock.when(!p.required && !content));
+            p.vendorExtensions.put(KEY, out);
+        }
+        for (final CodegenParameter p : op.cookieParams) {
+            final DecidedParameter d = decided(p);
+            final boolean pairs = d.cookieStyle();
+            final boolean content = !pairs && d.queryContent();
+            final boolean styled = !pairs && !d.queryContent();
+            final Map<String, Object> out = new HashMap<>();
+            out.put("requiredPairs", OptionalBlock.when(p.required && pairs));
+            out.put("requiredContent", OptionalBlock.when(p.required && content));
+            out.put("requiredStyled", OptionalBlock.when(p.required && styled));
+            out.put("optionalPairs", OptionalBlock.when(!p.required && pairs));
+            out.put("optionalContent", OptionalBlock.when(!p.required && content));
+            out.put("optionalStyled", OptionalBlock.when(!p.required && styled));
+            p.vendorExtensions.put(KEY, out);
+        }
+        for (final CodegenParameter p : op.formParams) {
+            final DecidedParameter d = decided(p);
+            final boolean styled = truthy(d.valueFormStyled());
+            final boolean part = truthy(d.valuePartEncoded());
+            final boolean plain = !styled && !part;
+            final Map<String, Object> out = new HashMap<>();
+            out.put("allowReserved", OptionalBlock.when(truthy(d.valueFormAllowReserved())));
+            out.put("requiredStyled", OptionalBlock.when(p.required && styled));
+            out.put("requiredPart", OptionalBlock.when(p.required && part));
+            out.put("requiredPlain", OptionalBlock.when(p.required && plain));
+            out.put("optionalOpenings", OptionalBlock.when(!p.required));
+            out.put("optionalStyled", OptionalBlock.when(!p.required && styled));
+            out.put("optionalPart", OptionalBlock.when(!p.required && part));
+            out.put("optionalPlain", OptionalBlock.when(!p.required && plain));
+            final List<Map<String, String>> headers = new ArrayList<>();
+            final Object declared = d.valuePartHeaders();
+            for (final Object element : declared instanceof List ? (List<?>) declared : List.of()) {
+                final Map<?, ?> header = (Map<?, ?>) element;
+                headers.add(Map.of(
+                        "separator", headers.isEmpty() ? "" : ", ",
+                        "name", PhpModelDescriptor.DESCRIPTOR.escapeString(field(header, "name")),
+                        "value", PhpModelDescriptor.DESCRIPTOR.escapeString(field(header, "value"))));
+            }
+            out.put("partHeaders", headers);
+            p.vendorExtensions.put(KEY, out);
+        }
+    }
+
+    private static DecidedParameter decided(CodegenParameter p) {
+        return Objects.requireNonNull((DecidedParameter) p.vendorExtensions.get("decided"));
+    }
+}

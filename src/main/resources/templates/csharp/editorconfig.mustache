@@ -58,6 +58,8 @@ dotnet_diagnostic.CA1032.severity = none
 
 # Type, member and enum-member names come from the OpenAPI document and from
 # the cross-SDK naming contract, so the generator cannot rename them.
+# CA1700 rejects any enum member whose name contains Reserved, such as the wire value reserved_name.
+dotnet_diagnostic.CA1700.severity = none
 dotnet_diagnostic.CA1008.severity = none
 dotnet_diagnostic.CA1707.severity = none
 dotnet_diagnostic.CA1711.severity = none
@@ -92,15 +94,15 @@ dotnet_diagnostic.CS0618.severity = none
 # Next, ...); the model keeps the spec's name, as in the other SDKs.
 dotnet_diagnostic.CA1716.severity = none
 
-{{#decided.clientHasDigestAuth}}
+{{#csDigests}}
 # HTTP Digest (RFC 7616) makes MD5 its default algorithm, so a server that offers
 # only MD5 can be answered only with MD5. The Digest authenticator hashes with
 # SHA-256 whenever the challenge names it; MD5 appears nowhere else.
 [**/Auth/DigestAuthenticator.cs]
 dotnet_diagnostic.CA5351.severity = none
 
-{{/decided.clientHasDigestAuth}}
-{{#generateTests}}
+{{/csDigests}}
+{{#csTests}}
 [Test/**.cs]
 dotnet_diagnostic.CS0618.severity = none
 # xunit discovers only public test classes, nested ones included, and a fixture
@@ -111,12 +113,12 @@ dotnet_diagnostic.CA1515.severity = none
 # xunit's own analyzer (xUnit1030) forbids ConfigureAwait(false) in a test, as
 # it would let the test leave the runner's synchronization context.
 dotnet_diagnostic.CA2007.severity = none
-{{/generateTests}}
-{{#generateExamples}}
+{{/csTests}}
+{{#csExamples}}
 
 [examples/**.cs]
 # The examples are applications: an entry point has no caller whose
 # synchronization context ConfigureAwait(false) could protect, so the rule is
 # limited to libraries with the option the analyzer itself offers.
 dotnet_code_quality.CA2007.output_kind = DynamicallyLinkedLibrary
-{{/generateExamples}}
+{{/csExamples}}

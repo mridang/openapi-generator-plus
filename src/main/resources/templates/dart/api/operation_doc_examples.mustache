@@ -1,18 +1,18 @@
-{{#vendorExtensions.op.hasOperationExamples}}
+{{#vendorExtensions.dartOp.operationExamples}}
   ///
-{{/vendorExtensions.op.hasOperationExamples}}
-{{#vendorExtensions.op.operationExamples}}
-  /// {{{heading}}} example: {{#lambda.dartDocLines}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.dartDocLines}}
-{{#hasDescription}}
-  /// {{#lambda.dartDocLines}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.dartDocLines}}
-{{/hasDescription}}
+{{/vendorExtensions.dartOp.operationExamples}}
+{{#vendorExtensions.dartOp.operationExampleDocs}}
+  /// {{{heading}}} example: {{{summary}}}
+{{#descriptions}}
+  /// {{{.}}}
+{{/descriptions}}
   /// ```json
-  /// {{#lambda.dartDocLines}}{{{value}}}{{/lambda.dartDocLines}}
+  /// {{{value}}}
   /// ```
-{{/vendorExtensions.op.operationExamples}}
-{{#vendorExtensions.op.hasExposedExtensions}}
+{{/vendorExtensions.dartOp.operationExampleDocs}}
+{{#vendorExtensions.dartOp.exposedExtensions}}
   ///
-{{/vendorExtensions.op.hasExposedExtensions}}
-{{#vendorExtensions.op.exposedExtensions}}
-  /// Extension {{#lambda.dartDocLines}}{{{name}}}{{/lambda.dartDocLines}}: {{#lambda.dartDocLines}}{{{value}}}{{/lambda.dartDocLines}}
-{{/vendorExtensions.op.exposedExtensions}}
+{{/vendorExtensions.dartOp.exposedExtensions}}
+{{#vendorExtensions.dartOp.exposedExtensionDocs}}
+  /// Extension {{{name}}}: {{{value}}}
+{{/vendorExtensions.dartOp.exposedExtensionDocs}}

@@ -10,6 +10,8 @@ module Petstore::Client
     interface _StoreApiInterface
       def audit_shelves: (?Options::AuditShelvesOptions? options) -> Models::AuditShelvesResponse
       def audit_shelves_with_http_info: (?Options::AuditShelvesOptions? options) -> ::Petstore::Client::ApiResult[Models::AuditShelvesResponse]
+      def auditr153: (?Options::Auditr153Options? options) -> void
+      def auditr153_with_http_info: (?Options::Auditr153Options? options) -> ::Petstore::Client::ApiResult[nil]
       def count_shelves: (?Options::CountShelvesOptions? options) -> Models::CountShelvesResponse
       def count_shelves_with_http_info: (?Options::CountShelvesOptions? options) -> ::Petstore::Client::ApiResult[Models::CountShelvesResponse]
       def create_account: (Models::Account account, ?Options::CreateAccountOptions? options) -> Models::Account
@@ -77,6 +79,8 @@ module Petstore::Client
       def submit_ticket_with_http_info: (Models::SubmitTicket submit_ticket, ?Options::SubmitTicketOptions? options) -> ::Petstore::Client::ApiResult[Models::SubmitTicket]
       def submit_ticket_0: (?Options::SubmitTicket0Options? options) -> void
       def submit_ticket_0_with_http_info: (?Options::SubmitTicket0Options? options) -> ::Petstore::Client::ApiResult[nil]
+      def tickets_settings: (String ticket_code, ?Options::TicketsSettingsOptions? options) -> Models::TicketSettings
+      def tickets_settings_with_http_info: (String ticket_code, ?Options::TicketsSettingsOptions? options) -> ::Petstore::Client::ApiResult[Models::TicketSettings]
       def trace_memo: (String memo_id, ?Options::TraceMemoOptions? options) -> void
       def trace_memo_with_http_info: (String memo_id, ?Options::TraceMemoOptions? options) -> ::Petstore::Client::ApiResult[nil]
       def watch_notices_stream: (?Options::WatchNoticesOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::SseStream
@@ -87,6 +91,8 @@ module Petstore::Client
       def initialize: (?::Petstore::Client::ApiClient? api_client, ?::Petstore::Client::Configuration config, ?::Petstore::Client::Auth::Authenticator? authenticator, ?Hash[String, ::Petstore::Client::Auth::Authenticator] scheme_authenticators) -> void
       def audit_shelves: (?Options::AuditShelvesOptions? options) -> Models::AuditShelvesResponse
       def audit_shelves_with_http_info: (?Options::AuditShelvesOptions? options) -> ::Petstore::Client::ApiResult[Models::AuditShelvesResponse]
+      def auditr153: (?Options::Auditr153Options? options) -> void
+      def auditr153_with_http_info: (?Options::Auditr153Options? options) -> ::Petstore::Client::ApiResult[nil]
       def count_shelves: (?Options::CountShelvesOptions? options) -> Models::CountShelvesResponse
       def count_shelves_with_http_info: (?Options::CountShelvesOptions? options) -> ::Petstore::Client::ApiResult[Models::CountShelvesResponse]
       def create_account: (Models::Account account, ?Options::CreateAccountOptions? options) -> Models::Account
@@ -154,6 +160,8 @@ module Petstore::Client
       def submit_ticket_with_http_info: (Models::SubmitTicket submit_ticket, ?Options::SubmitTicketOptions? options) -> ::Petstore::Client::ApiResult[Models::SubmitTicket]
       def submit_ticket_0: (?Options::SubmitTicket0Options? options) -> void
       def submit_ticket_0_with_http_info: (?Options::SubmitTicket0Options? options) -> ::Petstore::Client::ApiResult[nil]
+      def tickets_settings: (String ticket_code, ?Options::TicketsSettingsOptions? options) -> Models::TicketSettings
+      def tickets_settings_with_http_info: (String ticket_code, ?Options::TicketsSettingsOptions? options) -> ::Petstore::Client::ApiResult[Models::TicketSettings]
       def trace_memo: (String memo_id, ?Options::TraceMemoOptions? options) -> void
       def trace_memo_with_http_info: (String memo_id, ?Options::TraceMemoOptions? options) -> ::Petstore::Client::ApiResult[nil]
       def watch_notices_stream: (?Options::WatchNoticesOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::SseStream

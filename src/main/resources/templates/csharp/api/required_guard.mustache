@@ -1,0 +1,15 @@
+{{#vendorExtensions.cs.requiredChecks}}
+        RequireOption(options.{{{vendorExtensions.pascalName}}}, nameof(options) + "." + nameof(options.{{{vendorExtensions.pascalName}}}), "Missing the required parameter '{{{paramName}}}' when calling {{{vendorExtensions.cs.callName}}}");
+{{/vendorExtensions.cs.requiredChecks}}
+{{#vendorExtensions.cs.emptyNullableChecks}}
+        if (options.{{{vendorExtensions.pascalName}}} is { Length: 0 })
+        {
+            throw new ArgumentException("Missing the required parameter '{{{paramName}}}' when calling {{{vendorExtensions.cs.callName}}}", nameof(options) + "." + nameof(options.{{{vendorExtensions.pascalName}}}));
+        }
+{{/vendorExtensions.cs.emptyNullableChecks}}
+{{#vendorExtensions.cs.emptyTextChecks}}
+        if (options.{{{vendorExtensions.pascalName}}}.ToString().Length == 0)
+        {
+            throw new ArgumentException("Missing the required parameter '{{{paramName}}}' when calling {{{vendorExtensions.cs.callName}}}", nameof(options) + "." + nameof(options.{{{vendorExtensions.pascalName}}}));
+        }
+{{/vendorExtensions.cs.emptyTextChecks}}

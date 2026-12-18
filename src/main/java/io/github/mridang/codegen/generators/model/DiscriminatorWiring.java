@@ -1,9 +1,11 @@
 package io.github.mridang.codegen.generators.model;
 
+import io.swagger.v3.oas.models.media.Schema;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -22,6 +24,87 @@ import org.openapitools.codegen.model.ModelsMap;
 public final class DiscriminatorWiring {
 
     private DiscriminatorWiring() {
+    }
+
+    private static final String SCHEMA_REF_PREFIX = "#/components/schemas/";
+
+    /**
+     * Gives every oneOf or anyOf whose discriminator has no mapping the mapping its members declare: the
+     * constant (a {@code const} or a single-value enum) each referenced member puts on the discriminator
+     * property. The mapping is all or nothing: unless every member is a reference with a constant of its
+     * own, the discriminator is left as it is, so no member loses the value its schema name implies.
+     *
+     * @param schemas the component schemas, with inline schemas already lifted into them
+     */
+    @SuppressWarnings("rawtypes")
+    public static void deriveMappings(Map<String, Schema> schemas) {
+        for (Schema<?> union : schemas.values()) {
+            if (union == null || union.getDiscriminator() == null
+                    || union.getDiscriminator().getPropertyName() == null
+                    || (union.getDiscriminator().getMapping() != null
+                            && !union.getDiscriminator().getMapping().isEmpty())) {
+                continue;
+            }
+            List<Schema> members = union.getOneOf() != null ? union.getOneOf() : union.getAnyOf();
+            if (members == null) {
+                continue;
+            }
+            Map<String, String> mapping = new LinkedHashMap<>();
+            for (Schema<?> member : members) {
+                String ref = member.get$ref();
+                if (ref == null || !ref.startsWith(SCHEMA_REF_PREFIX)) {
+                    continue;
+                }
+                String value = constantOf(schemas, member, union.getDiscriminator().getPropertyName(),
+                        new HashSet<>());
+                if (value == null) {
+                    continue;
+                }
+                mapping.putIfAbsent(value, ref);
+            }
+            if (!mapping.isEmpty() && mapping.size() == members.size()) {
+                union.getDiscriminator().setMapping(mapping);
+            }
+        }
+    }
+
+    @Nullable
+    @SuppressWarnings("rawtypes")
+    private static String constantOf(Map<String, Schema> schemas, @Nullable Schema<?> schema, String property,
+            Set<String> seen) {
+        if (schema == null) {
+            return null;
+        }
+        String ref = schema.get$ref();
+        if (ref != null) {
+            if (!ref.startsWith(SCHEMA_REF_PREFIX) || !seen.add(ref)) {
+                return null;
+            }
+            return constantOf(schemas, schemas.get(ref.substring(SCHEMA_REF_PREFIX.length())), property, seen);
+        }
+        Schema<?> declared = schema.getProperties() == null ? null : (Schema<?>) schema.getProperties().get(property);
+        if (declared != null && declared.get$ref() != null
+                && declared.get$ref().startsWith(SCHEMA_REF_PREFIX)) {
+            declared = schemas.get(declared.get$ref().substring(SCHEMA_REF_PREFIX.length()));
+        }
+        if (declared != null) {
+            if (declared.getConst() instanceof String) {
+                return (String) declared.getConst();
+            }
+            List<?> values = declared.getEnum();
+            if (values != null && values.size() == 1 && values.get(0) instanceof String) {
+                return (String) values.get(0);
+            }
+        }
+        if (schema.getAllOf() != null) {
+            for (Schema<?> part : schema.getAllOf()) {
+                String value = constantOf(schemas, part, property, new HashSet<>(seen));
+                if (value != null) {
+                    return value;
+                }
+            }
+        }
+        return null;
     }
 
     /** How a language spells the default of one child model's discriminator property. */

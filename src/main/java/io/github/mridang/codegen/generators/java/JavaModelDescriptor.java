@@ -5,6 +5,7 @@ import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.Literal;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
+import io.github.mridang.codegen.generators.model.ShapeCodec;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.AnnotationRole;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.Container;
@@ -36,15 +37,37 @@ import java.util.Set;
 public final class JavaModelDescriptor {
 
     /**
-     * The {@code java.lang} types a model may not be named like: {@code Error} would shadow
-     * {@code java.lang.Error} (error-prone JavaLangClash), and {@code String} or {@code Object}
-     * would break every model that uses them. Such a model takes the {@code Model} prefix.
-     * {@code Result} has no {@code java.lang} counterpart and keeps its own name.
+     * The {@code java.lang} types a model may not be named like: Error Prone's JavaLangClash fails the
+     * generated build ({@code -Werror}) on a class named like one, and {@code String} or {@code Object}
+     * would break every model that uses them. Such a model takes the {@code Model} prefix. The list is
+     * every public top-level type of {@code java.lang} at {@code --release 21}, the release the
+     * generated pom compiles for, except {@code Module}, which JavaLangClash does not report; the test
+     * {@code everyJavaLangTypeThatClashesIsShadowed} keeps it so.
      */
     static final List<String> JAVA_LANG_CLASHES = List.of(
-            "Error", "Exception", "Throwable", "String", "Object", "Integer", "Long",
-            "Short", "Byte", "Double", "Float", "Boolean", "Character", "Number", "Void",
-            "Class", "Enum", "Record", "Override", "Deprecated", "Thread", "System");
+            "AbstractMethodError", "Appendable", "ArithmeticException", "ArrayIndexOutOfBoundsException",
+            "ArrayStoreException", "AssertionError", "AutoCloseable", "Boolean", "BootstrapMethodError",
+            "Byte", "CharSequence", "Character", "Class", "ClassCastException", "ClassCircularityError",
+            "ClassFormatError", "ClassLoader", "ClassNotFoundException", "ClassValue",
+            "CloneNotSupportedException", "Cloneable", "Comparable", "Deprecated", "Double", "Enum",
+            "EnumConstantNotPresentException", "Error", "Exception", "ExceptionInInitializerError", "Float",
+            "FunctionalInterface", "IllegalAccessError", "IllegalAccessException", "IllegalArgumentException",
+            "IllegalCallerException", "IllegalMonitorStateException", "IllegalStateException",
+            "IllegalThreadStateException", "IncompatibleClassChangeError", "IndexOutOfBoundsException",
+            "InheritableThreadLocal", "InstantiationError", "InstantiationException", "Integer",
+            "InternalError", "InterruptedException", "Iterable", "LayerInstantiationException",
+            "LinkageError", "Long", "MatchException", "Math", "ModuleLayer", "NegativeArraySizeException",
+            "NoClassDefFoundError", "NoSuchFieldError", "NoSuchFieldException", "NoSuchMethodError",
+            "NoSuchMethodException", "NullPointerException", "Number", "NumberFormatException", "Object",
+            "OutOfMemoryError", "Override", "Package", "Process", "ProcessBuilder", "ProcessHandle",
+            "Readable", "Record", "ReflectiveOperationException", "Runnable", "Runtime", "RuntimeException",
+            "RuntimePermission", "SafeVarargs", "ScopedValue", "SecurityException", "SecurityManager",
+            "Short", "StackOverflowError", "StackTraceElement", "StackWalker", "StrictMath", "String",
+            "StringBuffer", "StringBuilder", "StringIndexOutOfBoundsException", "StringTemplate",
+            "SuppressWarnings", "System", "Thread", "ThreadDeath", "ThreadGroup", "ThreadLocal", "Throwable",
+            "TypeNotPresentException", "UnknownError", "UnsatisfiedLinkError", "UnsupportedClassVersionError",
+            "UnsupportedOperationException", "VerifyError", "VirtualMachineError", "Void",
+            "WrongThreadException");
 
     /**
      * The simple names of the types a generated file imports ({@code importFor}). The explicit import
@@ -281,6 +304,7 @@ public final class JavaModelDescriptor {
                 .importFor("Nullable", "javax.annotation.Nullable")
                 // An array is compared by content and a decimal by value, so a model's equals cannot
                 // use Objects.equals for them; a stream is compared as the object it is.
+                .shapeCodec(shapeCodec())
                 .contentEquality(ScalarKind.BYTES, ContentEquality.IDENTITY)
                 .contentEquality(ScalarKind.BINARY, ContentEquality.NONE)
                 .contentEquality(ScalarKind.DECIMAL, ContentEquality.NUMERIC)
@@ -324,5 +348,36 @@ public final class JavaModelDescriptor {
         final Set<String> words = new HashSet<>(AbstractBetterCodegen.loadReservedWords("/reserved-words/java.txt"));
         words.addAll(Set.of("null", "true", "false", "_"));
         return words;
+    }
+
+    /**
+     * How a property is copied into a model or its builder: an array is cloned, a collection is
+     * copied into an unmodifiable one and anything else is taken as it is.
+     */
+    static ShapeCodec shapeCodec() {
+        final ShapeCodec codec = ShapeCodec.declare();
+        copies(codec, "copyParameter", "%{name}", "%{name}", "", "            ", "            ");
+        copies(codec, "copyNullableParameter", "%{name}", "%{name}",
+                "%{name} == null ? null : ", "%{name} == null\n            ? null\n            : ", "                ");
+        copies(codec, "copyNullableProperty", "builder.%{name}", "builder.%{name}",
+                "builder.%{name} == null ? null : ",
+                "builder.%{name} == null\n            ? null\n            : ", "                ");
+        copies(codec, "copySetterArgument", "%{name}", "%{name}",
+                "%{name} == null ? null : ", "%{name} == null\n          ? null\n          : ", "              ");
+        final String present = "java.util.Objects.requireNonNull(builder.%{name}, \"%{name} is required\")";
+        copies(codec, "copyRequiredProperty", present, "\n                " + present, "", "", "            ");
+        return codec;
+    }
+
+    private static void copies(ShapeCodec codec, String set, String value, String element, String bytesGuard,
+            String collectionGuard, String indent) {
+        final String open = collectionGuard.isBlank() ? "java.util.Collections.unmodifiable"
+                : collectionGuard + "java.util.Collections.unmodifiable";
+        final String close = "(\n" + indent + "new java.util.";
+        codec.rule(set, "bytes,!list,!map", bytesGuard + value + ".clone()")
+                .rule(set, "list,!unique", open + "List" + close + "ArrayList<>(" + element + "))")
+                .rule(set, "list,unique", open + "Set" + close + "LinkedHashSet<>(" + element + "))")
+                .rule(set, "map", open + "Map" + close + "LinkedHashMap<>(" + element + "))")
+                .rule(set, "!bytes,!list,!map", value);
     }
 }

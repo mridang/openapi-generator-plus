@@ -8,7 +8,7 @@ import javax.annotation.Nullable;
 
 /**
  * Exception for a response whose body is a {@link {{schemaName}}}, declared under HTTP
- * {{#statuses}}{{.}}{{^-last}}, {{/-last}}{{/statuses}}.
+ * {{#declaredStatuses}}{{lead}}{{status}}{{/declaredStatuses}}.
  */
 public class {{className}} extends {{parentClassName}} {
     @java.io.Serial
@@ -17,9 +17,9 @@ public class {{className}} extends {{parentClassName}} {
     /**
      * Creates a new exception.
      *
-{{#parentIsFamily}}
+{{#familyParts}}
      * @param statusCode the HTTP status code of the response
-{{/parentIsFamily}}
+{{/familyParts}}
      * @param message the error message
      * @param responseHeaders the HTTP response headers, if available
      * @param responseBody the raw HTTP response body, if available
@@ -29,9 +29,9 @@ public class {{className}} extends {{parentClassName}} {
      * @param requestPath the path of the request, if known; a query string is stripped
      */
     public {{className}}(
-{{#parentIsFamily}}
+{{#familyParts}}
             int statusCode,
-{{/parentIsFamily}}
+{{/familyParts}}
             String message,
             @Nullable ApiHttpResponse.ResponseHeaders responseHeaders,
             @Nullable String responseBody,
@@ -39,7 +39,7 @@ public class {{className}} extends {{parentClassName}} {
             @Nullable Throwable cause,
             @Nullable String requestMethod,
             @Nullable String requestPath) {
-        super({{#parentIsFamily}}statusCode, {{/parentIsFamily}}message, responseHeaders, responseBody, errorBody, cause, requestMethod, requestPath);
+        super({{#familyParts}}statusCode, {{/familyParts}}message, responseHeaders, responseBody, errorBody, cause, requestMethod, requestPath);
     }
 
     /**
@@ -83,9 +83,9 @@ public class {{className}} extends {{parentClassName}} {
         try {
             {{schemaName}} decoded = ApiException.decodeErrorBody(responseBody, {{schemaName}}.class);
             return new {{className}}(
-{{#parentIsFamily}}
+{{#familyParts}}
                     statusCode,
-{{/parentIsFamily}}
+{{/familyParts}}
                     message,
                     responseHeaders,
                     responseBody,

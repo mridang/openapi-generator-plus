@@ -1,5 +1,5 @@
 {{>api_info}}
-{{#generateTests}}
+{{#dartTests}}
 import 'dart:convert';
 import 'dart:io' as io;
 import 'dart:typed_data';
@@ -3265,22 +3265,20 @@ void main() {
    * to the first decode. The schemas come from the generator as one base64
    * JSON document. */
   group('round trip of every model', () {
-{{#roundTripModels}}
-{{#model.vendorExtensions.isTuple}}
+{{#dartTupleRoundTrips}}
     test('{{classname}} reads its JSON array and writes the same array back', () {
-      final sample = <Object?>[{{#model.vars}}{{#isDouble}}1.5{{/isDouble}}{{#isFloat}}1.5{{/isFloat}}{{#isNumber}}1.5{{/isNumber}}{{#isInteger}}2{{/isInteger}}{{#isLong}}2{{/isLong}}{{#isString}}'sample'{{/isString}}{{#isBoolean}}true{{/isBoolean}}{{^-last}}, {{/-last}}{{/model.vars}}];
-      final decoded = {{model.vendorExtensions.dartTupleCodec}}FromJson(sample);
-      final wire = jsonDecode(jsonEncode({{model.vendorExtensions.dartTupleCodec}}ToJson(decoded)));
-      expect({{model.vendorExtensions.dartTupleCodec}}FromJson(wire), equals(decoded));
+      final sample = <Object?>[{{#samples}}{{#decimals}}1.5{{/decimals}}{{#integers}}2{{/integers}}{{#texts}}'sample'{{/texts}}{{#booleans}}true{{/booleans}}{{separator}}{{/samples}}];
+      final decoded = {{codec}}FromJson(sample);
+      final wire = jsonDecode(jsonEncode({{codec}}ToJson(decoded)));
+      expect({{codec}}FromJson(wire), equals(decoded));
       expect(wire, equals(sample));
     });
 
     test('{{classname}} rejects a JSON array of the wrong length', () {
-      final sample = <Object?>[{{#model.vars}}{{#isDouble}}1.5{{/isDouble}}{{#isFloat}}1.5{{/isFloat}}{{#isNumber}}1.5{{/isNumber}}{{#isInteger}}2{{/isInteger}}{{#isLong}}2{{/isLong}}{{#isString}}'sample'{{/isString}}{{#isBoolean}}true{{/isBoolean}}{{^-last}}, {{/-last}}{{/model.vars}}];
-      expect(() => {{model.vendorExtensions.dartTupleCodec}}FromJson(<Object?>[...sample, sample.first]), throwsA(isA<SerializationException>()));
+      final sample = <Object?>[{{#samples}}{{#decimals}}1.5{{/decimals}}{{#integers}}2{{/integers}}{{#texts}}'sample'{{/texts}}{{#booleans}}true{{/booleans}}{{separator}}{{/samples}}];
+      expect(() => {{codec}}FromJson(<Object?>[...sample, sample.first]), throwsA(isA<SerializationException>()));
     });
-{{/model.vendorExtensions.isTuple}}
-{{/roundTripModels}}
+{{/dartTupleRoundTrips}}
 
     test('a nullable property with a default that is null is written as null and reads back as null', tags: ['serialization851'], () {
       final decoded = Defaults.fromJson(jsonDecode('{"label":null}') as Map<String, dynamic>);
@@ -3294,11 +3292,9 @@ void main() {
     test('every model round-trips random schema-valid values through JSON', tags: ['serialization850'], () {
       final schemas = jsonDecode(utf8.decode(base64Decode(_roundTripSchemas.join()))) as Map<String, Object?>;
       final models = <String, Object? Function(Object?)>{
-{{#roundTripModels}}
-{{^model.vendorExtensions.isTuple}}
-        '{{classname}}': (Object? value) => Function.apply({{classname}}.fromJson, <Object?>[value]),
-{{/model.vendorExtensions.isTuple}}
-{{/roundTripModels}}
+{{#dartModelRoundTrips}}
+        '{{.}}': (Object? value) => Function.apply({{.}}.fromJson, <Object?>[value]),
+{{/dartModelRoundTrips}}
       };
       for (final entry in models.entries) {
         final faker = fake.Faker.withGenerator(fake.RandomGenerator(seed: _roundTripSeed));
@@ -3316,9 +3312,9 @@ void main() {
 const _roundTripSeed = 20261129;
 const _roundTripCases = 5;
 const _roundTripSchemas = <String>[
-{{#roundTripSchemaChunks}}
+{{#decided.clientRoundTripSchemaChunks}}
   '{{{chunk}}}',
-{{/roundTripSchemaChunks}}
+{{/decided.clientRoundTripSchemaChunks}}
 ];
 
 /// Draws a JSON value for a round-trip schema from the faker.
@@ -3517,4 +3513,4 @@ Map<String, Object?> _roundTripObject(
   }
   return result;
 }
-{{/generateTests}}
+{{/dartTests}}

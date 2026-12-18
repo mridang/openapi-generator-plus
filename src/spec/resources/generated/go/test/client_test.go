@@ -152,6 +152,9 @@ func TestClient_ApiGroupsAreAccessible(t *testing.T) {
 	if client.Health == nil {
 		t.Fatal("expected non-nil API group field")
 	}
+	if client.Notices == nil {
+		t.Fatal("expected non-nil API group field")
+	}
 	if client.Pet == nil {
 		t.Fatal("expected non-nil API group field")
 	}
@@ -444,7 +447,7 @@ func TestClient_EveryAPIGroupHasAnInterfaceListingItsOperationsAndTheWithHttpInf
 	t.Parallel()
 	var _ petstore.AdoptionsApiInterface = (*petstore.AdoptionsApi)(nil)
 	groupAdoptionsApi := reflect.TypeOf((*petstore.AdoptionsApiInterface)(nil)).Elem()
-	for _, name := range []string{"CreateAdoption", "CreateAdoptionWithHTTPInfo", "GetAdoption", "GetAdoptionWithHTTPInfo", "UploadAdoptionContract", "UploadAdoptionContractWithHTTPInfo"} {
+	for _, name := range []string{"CreateAdoption", "CreateAdoptionWithHTTPInfo", "FindPetsByStatus", "FindPetsByStatusWithHTTPInfo", "GetAdoption", "GetAdoptionWithHTTPInfo", "UploadAdoptionContract", "UploadAdoptionContractWithHTTPInfo"} {
 		if _, ok := groupAdoptionsApi.MethodByName(name); !ok {
 			t.Errorf("expected AdoptionsApiInterface to list %s", name)
 		}
@@ -463,6 +466,13 @@ func TestClient_EveryAPIGroupHasAnInterfaceListingItsOperationsAndTheWithHttpInf
 			t.Errorf("expected HealthApiInterface to list %s", name)
 		}
 	}
+	var _ petstore.NoticesApiInterface = (*petstore.NoticesApi)(nil)
+	groupNoticesApi := reflect.TypeOf((*petstore.NoticesApiInterface)(nil)).Elem()
+	for _, name := range []string{"AcknowledgeNotice", "AcknowledgeNoticeWithHTTPInfo", "AttachNoticeImage", "AttachNoticeImageWithHTTPInfo"} {
+		if _, ok := groupNoticesApi.MethodByName(name); !ok {
+			t.Errorf("expected NoticesApiInterface to list %s", name)
+		}
+	}
 	var _ petstore.PetApiInterface = (*petstore.PetApi)(nil)
 	groupPetApi := reflect.TypeOf((*petstore.PetApiInterface)(nil)).Elem()
 	for _, name := range []string{"AddPet", "AddPetWithHTTPInfo", "AddPetLabel", "AddPetLabelWithHTTPInfo", "AddPetLabelForm", "AddPetLabelFormWithHTTPInfo", "AddPetPhotos", "AddPetPhotosWithHTTPInfo", "AddPetTreatment", "AddPetTreatmentWithHTTPInfo", "AppendPetNote", "AppendPetNoteWithHTTPInfo", "AttachPetFiles", "AttachPetFilesWithHTTPInfo", "CreateAdoption", "CreateAdoptionWithHTTPInfo", "DeletePet", "DeletePetWithHTTPInfo", "DownloadPetDocument", "DownloadPetDocumentWithHTTPInfo", "FindPetsBornOn", "FindPetsBornOnWithHTTPInfo", "FindPetsByStatus", "FindPetsByStatusWithHTTPInfo", "GetExternalPetInfo", "GetExternalPetInfoWithHTTPInfo", "GetMultiServerPetInfo", "GetMultiServerPetInfoWithHTTPInfo", "GetPetAvatar", "GetPetAvatarWithHTTPInfo", "GetPetAvatarThumbnail", "GetPetAvatarThumbnailWithHTTPInfo", "GetPetById", "GetPetByIdWithHTTPInfo", "GetPetByName", "GetPetByNameWithHTTPInfo", "GetPetByNote", "GetPetByNoteWithHTTPInfo", "GetPetPassport", "GetPetPassportWithHTTPInfo", "GetPetPhoto", "GetPetPhotoWithHTTPInfo", "GetPetSummary", "GetPetSummaryWithHTTPInfo", "GetPetTag", "GetPetTagWithHTTPInfo", "GetStagingPetInfo", "GetStagingPetInfoWithHTTPInfo", "ListPetArchive", "ListPetArchiveWithHTTPInfo", "ListPetCatalog", "ListPetCatalogWithHTTPInfo", "ListPetEvents", "ListPetEventsWithHTTPInfo", "ListPetFeed", "ListPetFeedWithHTTPInfo", "ListPetMatches", "ListPetMatchesWithHTTPInfo", "ListPetNextUrl", "ListPetNextUrlWithHTTPInfo", "ListPetNotes", "ListPetNotesWithHTTPInfo", "ListPetOffsets", "ListPetOffsetsWithHTTPInfo", "ListPetPageNumbers", "ListPetPageNumbersWithHTTPInfo", "ListPetsAfter", "ListPetsAfterWithHTTPInfo", "PostNote", "PostNoteWithHTTPInfo", "PostNoteXml", "PostNoteXmlWithHTTPInfo", "ReadPetAsMachine", "ReadPetAsMachineWithHTTPInfo", "RecordPetCatalogEntry", "RecordPetCatalogEntryWithHTTPInfo", "RegisterPetWebhook", "RegisterPetWebhookWithHTTPInfo", "SchedulePetReminder", "SchedulePetReminderWithHTTPInfo", "SearchPetsByOwner", "SearchPetsByOwnerWithHTTPInfo", "SetPetAvatar", "SetPetAvatarWithHTTPInfo", "SetPetAvatarJpeg", "SetPetAvatarJpegWithHTTPInfo", "SetPetAvatarPng", "SetPetAvatarPngWithHTTPInfo", "SetPetAvatarThumbnail", "SetPetAvatarThumbnailWithHTTPInfo", "SetPetPreferences", "SetPetPreferencesWithHTTPInfo", "UpdatePet", "UpdatePetWithHTTPInfo", "UploadPetCertificate", "UploadPetCertificateWithHTTPInfo", "UploadPetDocument", "UploadPetDocumentWithHTTPInfo", "UploadPetDocumentOctet", "UploadPetDocumentOctetWithHTTPInfo", "UploadPetScan", "UploadPetScanWithHTTPInfo"} {
@@ -479,7 +489,7 @@ func TestClient_EveryAPIGroupHasAnInterfaceListingItsOperationsAndTheWithHttpInf
 	}
 	var _ petstore.StoreApiInterface = (*petstore.StoreApi)(nil)
 	groupStoreApi := reflect.TypeOf((*petstore.StoreApiInterface)(nil)).Elem()
-	for _, name := range []string{"AuditShelves", "AuditShelvesWithHTTPInfo", "CountShelves", "CountShelvesWithHTTPInfo", "CreateAccount", "CreateAccountWithHTTPInfo", "DeleteOrder", "DeleteOrderWithHTTPInfo", "ExportOrderLinesStream", "ExportOrdersStream", "ExportOrdersSequenceStream", "GetAuditTrail", "GetAuditTrailWithHTTPInfo", "GetBySwatch", "GetBySwatchWithHTTPInfo", "GetDefaults", "GetDefaultsWithHTTPInfo", "GetDepartment", "GetDepartmentWithHTTPInfo", "GetGroupedCategories", "GetGroupedCategoriesWithHTTPInfo", "GetInventory", "GetInventoryWithHTTPInfo", "GetMatrix", "GetMatrixWithHTTPInfo", "GetMemo", "GetMemoWithHTTPInfo", "GetNativeAmount", "GetNativeAmountWithHTTPInfo", "GetNativeValues", "GetNativeValuesWithHTTPInfo", "GetOrderById", "GetOrderByIdWithHTTPInfo", "GetOrderByTrackingId", "GetOrderByTrackingIdWithHTTPInfo", "GetStockItem", "GetStockItemWithHTTPInfo", "GetSwatch", "GetSwatchWithHTTPInfo", "GetSwatchGroups", "GetSwatchGroupsWithHTTPInfo", "GetTimestampGroups", "GetTimestampGroupsWithHTTPInfo", "GetTree", "GetTreeWithHTTPInfo", "GetWorkspace", "GetWorkspaceWithHTTPInfo", "HeadMemo", "HeadMemoWithHTTPInfo", "ListNativeAmounts", "ListNativeAmountsWithHTTPInfo", "OptionsMemo", "OptionsMemoWithHTTPInfo", "PatchMemo", "PatchMemoWithHTTPInfo", "PlaceOrder", "PlaceOrderWithHTTPInfo", "PlanShelves", "PlanShelvesWithHTTPInfo", "ReserveStock", "ReserveStockWithHTTPInfo", "SearchStore", "SearchStoreWithHTTPInfo", "SubmitAllowance", "SubmitAllowanceWithHTTPInfo", "SubmitTicket", "SubmitTicketWithHTTPInfo", "SubmitTicket_0", "SubmitTicket_0WithHTTPInfo", "TraceMemo", "TraceMemoWithHTTPInfo", "WatchNoticesStream", "WatchOrderEnvelopesStream", "WatchOrdersStream"} {
+	for _, name := range []string{"AUDITR153", "AUDITR153WithHTTPInfo", "AuditShelves", "AuditShelvesWithHTTPInfo", "CountShelves", "CountShelvesWithHTTPInfo", "CreateAccount", "CreateAccountWithHTTPInfo", "DeleteOrder", "DeleteOrderWithHTTPInfo", "ExportOrderLinesStream", "ExportOrdersStream", "ExportOrdersSequenceStream", "GetAuditTrail", "GetAuditTrailWithHTTPInfo", "GetBySwatch", "GetBySwatchWithHTTPInfo", "GetDefaults", "GetDefaultsWithHTTPInfo", "GetDepartment", "GetDepartmentWithHTTPInfo", "GetGroupedCategories", "GetGroupedCategoriesWithHTTPInfo", "GetInventory", "GetInventoryWithHTTPInfo", "GetMatrix", "GetMatrixWithHTTPInfo", "GetMemo", "GetMemoWithHTTPInfo", "GetNativeAmount", "GetNativeAmountWithHTTPInfo", "GetNativeValues", "GetNativeValuesWithHTTPInfo", "GetOrderById", "GetOrderByIdWithHTTPInfo", "GetOrderByTrackingId", "GetOrderByTrackingIdWithHTTPInfo", "GetStockItem", "GetStockItemWithHTTPInfo", "GetSwatch", "GetSwatchWithHTTPInfo", "GetSwatchGroups", "GetSwatchGroupsWithHTTPInfo", "GetTimestampGroups", "GetTimestampGroupsWithHTTPInfo", "GetTree", "GetTreeWithHTTPInfo", "GetWorkspace", "GetWorkspaceWithHTTPInfo", "HeadMemo", "HeadMemoWithHTTPInfo", "ListNativeAmounts", "ListNativeAmountsWithHTTPInfo", "OptionsMemo", "OptionsMemoWithHTTPInfo", "PatchMemo", "PatchMemoWithHTTPInfo", "PlaceOrder", "PlaceOrderWithHTTPInfo", "PlanShelves", "PlanShelvesWithHTTPInfo", "ReserveStock", "ReserveStockWithHTTPInfo", "SearchStore", "SearchStoreWithHTTPInfo", "SubmitAllowance", "SubmitAllowanceWithHTTPInfo", "SubmitTicket", "SubmitTicketWithHTTPInfo", "SubmitTicket_0", "SubmitTicket_0WithHTTPInfo", "TicketsSettings", "TicketsSettingsWithHTTPInfo", "TraceMemo", "TraceMemoWithHTTPInfo", "WatchNoticesStream", "WatchOrderEnvelopesStream", "WatchOrdersStream"} {
 		if _, ok := groupStoreApi.MethodByName(name); !ok {
 			t.Errorf("expected StoreApiInterface to list %s", name)
 		}
@@ -499,6 +509,7 @@ func TestClient_TheGroupInterfaceListsExactlyThePublicOperationsOfTheGroupClass(
 	assertSameMethodNames(t, "AdoptionsApi", reflect.TypeOf((*petstore.AdoptionsApiInterface)(nil)).Elem(), reflect.TypeOf(&petstore.AdoptionsApi{}))
 	assertSameMethodNames(t, "DocumentsApi", reflect.TypeOf((*petstore.DocumentsApiInterface)(nil)).Elem(), reflect.TypeOf(&petstore.DocumentsApi{}))
 	assertSameMethodNames(t, "HealthApi", reflect.TypeOf((*petstore.HealthApiInterface)(nil)).Elem(), reflect.TypeOf(&petstore.HealthApi{}))
+	assertSameMethodNames(t, "NoticesApi", reflect.TypeOf((*petstore.NoticesApiInterface)(nil)).Elem(), reflect.TypeOf(&petstore.NoticesApi{}))
 	assertSameMethodNames(t, "PetApi", reflect.TypeOf((*petstore.PetApiInterface)(nil)).Elem(), reflect.TypeOf(&petstore.PetApi{}))
 	assertSameMethodNames(t, "ProblemsApi", reflect.TypeOf((*petstore.ProblemsApiInterface)(nil)).Elem(), reflect.TypeOf(&petstore.ProblemsApi{}))
 	assertSameMethodNames(t, "StoreApi", reflect.TypeOf((*petstore.StoreApiInterface)(nil)).Elem(), reflect.TypeOf(&petstore.StoreApi{}))
@@ -535,6 +546,10 @@ type fakeHealthApi struct {
 	petstore.HealthApiInterface
 }
 
+type fakeNoticesApi struct {
+	petstore.NoticesApiInterface
+}
+
 type fakePetApi struct {
 	petstore.PetApiInterface
 }
@@ -568,6 +583,9 @@ func TestClient_ClientInterfaceExposesEveryGroupTypedAsItsInterfaceAndClose(t *t
 	if viaInterface.HealthApi() != client.Health {
 		t.Errorf("expected HealthApi() to return the API group field")
 	}
+	if viaInterface.NoticesApi() != client.Notices {
+		t.Errorf("expected NoticesApi() to return the API group field")
+	}
 	if viaInterface.PetApi() != client.Pet {
 		t.Errorf("expected PetApi() to return the API group field")
 	}
@@ -592,6 +610,7 @@ func TestClient_AFakeClientBuiltFromFakeGroupsNeverOpensAConnectionAndClosingItD
 		Adoptions: fakeAdoptionsApi{},
 		Documents: fakeDocumentsApi{},
 		Health:    fakeHealthApi{},
+		Notices:   fakeNoticesApi{},
 		Pet:       fakePetApi{},
 		Problems:  fakeProblemsApi{},
 		Store:     fakeStoreApi{},

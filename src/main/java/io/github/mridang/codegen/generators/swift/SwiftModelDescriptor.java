@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.swift;
 
+import io.github.mridang.codegen.generators.model.ShapeCodec;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.Literal;
@@ -59,6 +60,7 @@ public final class SwiftModelDescriptor {
 
     private static ModelDescriptor build() {
         return ModelDescriptor.builder("swift")
+                .shapeCodec(shapeCodec())
                 .docComment("/// ", io.github.mridang.codegen.generators.model.DocText.Escape.NONE)
                 .operationCasing(NamingConvention.CAMEL_CASE)
                 .injectedArguments("Param", "options", "server", "requestContentType", "timeout", "headers",
@@ -206,4 +208,26 @@ public final class SwiftModelDescriptor {
                         ModelDescriptor.UnionForm.ENUM_WITH_PAYLOAD)
                 .build();
     }
+
+    /** How Swift reads and writes a value whose temporal parts travel as text. */
+    static ShapeCodec shapeCodec() {
+        final ShapeCodec codec = ShapeCodec.declare()
+                .rule("codec", "date", "Date")
+                .rule("codec", "time", "Time")
+                .rule("codec", "duration", "Duration")
+                .rule("mapper", "map", "mapValues")
+                .rule("mapper", "!map", "map")
+                .rule("textWire", "list", "[%{item:textWire}]")
+                .rule("textWire", "map", "[String: %{item:textWire}]")
+                .rule("textWire", "!list,!map", "String");
+        for (final String direction : new String[] {"Decode", "Encode"}) {
+            final String function = "Decode".equals(direction) ? "decode" : "encode";
+            codec.rule("text" + direction, "list", "try $0.map { %{item:text" + direction + "} }")
+                    .rule("text" + direction, "map", "try $0.mapValues { %{item:text" + direction + "} }")
+                    .rule("text" + direction, "!list,!map", "try ObjectSerializer." + function + "%{self:codec}($0)")
+                    .rule("item" + direction, "", "%{item:text" + direction + "}");
+        }
+        return codec;
+    }
+
 }

@@ -1,0 +1,20 @@
+{{#guards}}
+        if ({{{probe}}} != null) {
+{{/guards}}
+{{#styled}}
+{{indent}}ValueSerializer.putQuery(formBody, "{{{wire}}}", ValueSerializer.serializeStyled("{{{wire}}}", {{{value}}}, "query", "{{{dataType}}}", null, "{{{style}}}", {{explode}}), {{reserved}})
+{{/styled}}
+{{#encoded}}
+{{indent}}formBody["{{{wire}}}"] =
+{{indent}}    ValueSerializer.encodedPart(
+{{indent}}        {{{value}}},
+{{indent}}        {{#contentTypes}}"{{{.}}}"{{/contentTypes}}{{#untyped}}null{{/untyped}},
+{{indent}}        linkedMapOf({{#headers}}{{separator}}"{{{name}}}" to "{{{value}}}"{{/headers}}),
+{{indent}}    )
+{{/encoded}}
+{{#plain}}
+{{indent}}formBody["{{{wire}}}"] = {{#reservedValue}}ValueSerializer.maybeAllowReserved({{{value}}}, true){{/reservedValue}}{{#rawValue}}{{{value}}}{{/rawValue}}
+{{/plain}}
+{{#guards}}
+        }
+{{/guards}}

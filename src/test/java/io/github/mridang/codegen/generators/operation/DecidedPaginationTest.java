@@ -53,6 +53,22 @@ class DecidedPaginationTest {
     }
 
     @Test
+    void theCursorArgumentIsTheParameterTypeACounterOrNothing() {
+        for (String style : new String[] {"token", "id"}) {
+            Map<String, Object> values = new HashMap<>();
+            values.put("style", style);
+            values.put("cursorType", "Cursor");
+            assertEquals("Cursor", new DecidedPagination(values).cursorTypeArgument("int", "None"), style);
+        }
+        for (String style : new String[] {"offset", "page"}) {
+            assertEquals("int", of(style, false).cursorTypeArgument("int", "None"), style);
+        }
+        for (String style : new String[] {"link", "body"}) {
+            assertEquals("None", of(style, false).cursorTypeArgument("int", "None"), style);
+        }
+    }
+
+    @Test
     void theViewIsACopy() {
         DecidedPagination paged = of("token", false);
         paged.view().put("paginatorType", "X");

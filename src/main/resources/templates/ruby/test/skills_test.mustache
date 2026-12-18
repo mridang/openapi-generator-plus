@@ -14,8 +14,8 @@ describe 'SKILLS' do
 
   # bhv: langruby080
   it 'the skills document defines the error handling example as a method taking the operation' do
-    _(error_handling_example).must_include 'def {{#apiInfo}}{{#apis}}{{#-first}}{{#operations}}{{#operation}}{{#-first}}{{operationId}}{{/-first}}{{/operation}}{{/operations}}{{/-first}}{{/apis}}{{/apiInfo}}_or_report(client'
-    _(error_handling_example).must_include '  client.{{#apiInfo}}{{#apis}}{{#-first}}{{#operations}}{{#operation}}{{#-first}}{{clientPropertyName}}.{{operationId}}{{/-first}}{{/operation}}{{/operations}}{{/-first}}{{/apis}}{{/apiInfo}}('
+    _(error_handling_example).must_include 'def {{#rubyFirstOperations}}{{operationId}}{{/rubyFirstOperations}}_or_report(client'
+    _(error_handling_example).must_include '  client.{{#rubyFirstOperations}}{{clientPropertyName}}.{{operationId}}{{/rubyFirstOperations}}('
   end
 
   # bhv: langruby081
@@ -65,9 +65,9 @@ describe 'SKILLS' do
   # bhv: langruby085
   it 'the skills document names the environment variable of every credential and option' do
     skills = File.read(File.join(File.expand_path('..', File.dirname(__FILE__)), 'SKILLS.md'))
-{{#decided.clientSecuritySchemeEnvVars}}
+{{#securitySchemeEnvVars}}
     _(skills).must_include '| `{{schemeId}}` | `{{fieldSnake}}` | `{{envName}}` |'
-{{/decided.clientSecuritySchemeEnvVars}}
+{{/securitySchemeEnvVars}}
     _(skills).must_include '### Credentials from the environment'
     _(skills).must_include '### Per-call options'
   end
@@ -75,13 +75,13 @@ describe 'SKILLS' do
   # bhv: langruby086
   it 'the skills document documents credentials per security scheme closing the client and cookies' do
     skills = File.read(File.join(File.expand_path('..', File.dirname(__FILE__)), 'SKILLS.md'))
-{{#decided.clientHasClientSchemes}}
+{{#rubySchemeClientBlocks}}
     _(skills).must_include '### Credentials per security scheme'
-{{#decided.clientClientSchemes}}
+{{#rubyClientSchemes}}
     _(skills).must_include '`{{argName}}:`'
-{{/decided.clientClientSchemes}}
+{{/rubyClientSchemes}}
     _(skills).must_include 'there is no per-call override'
-{{/decided.clientHasClientSchemes}}
+{{/rubySchemeClientBlocks}}
     _(skills).must_include '### Closing the client'
     _(skills).must_include 'a request already in flight finishes'
     _(skills).must_include '### Cookie parameters'

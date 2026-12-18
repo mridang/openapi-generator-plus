@@ -1,0 +1,132 @@
+package io.github.mridang.codegen.generators.rust;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import io.github.mridang.codegen.generators.model.DocText;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+
+class RustApiViewTest {
+
+    private static final List<Boolean> YES = List.of(true);
+    private static final List<Boolean> NO = List.of();
+
+    private final Map<String, Object> file = new HashMap<>();
+    private final Map<String, Object> operations = new HashMap<>();
+    private final Map<String, Object> client = new HashMap<>();
+    private final RustApiView view =
+            new RustApiView(file, operations, client, new DocText(RustModelDescriptor.DESCRIPTOR));
+
+    @Test
+    void theFileIsOneGroupOfOperations() {
+        assertEquals(List.of(operations), view.groups());
+    }
+
+    @Test
+    void anImportIsPrintedOnlyWhenTheFileUsesIt() {
+        assertEquals(NO, view.bodySourceImports());
+        assertEquals(NO, view.binaryStreamImports());
+        assertEquals(NO, view.jsonLinesImports());
+        assertEquals(NO, view.sseImports());
+        assertEquals(NO, view.streamOptionsImports());
+        assertEquals(NO, view.modelImports());
+        assertEquals(NO, view.objectSerializerImports());
+        assertEquals(NO, view.valueSerializerImports());
+        assertEquals(NO, view.serializedValueImports());
+        for (final String key : List.of("hasBodySource", "hasBinaryStream", "hasJsonLinesStream", "hasSseStream",
+                "hasEventStream", "usesModels", "usesObjectSerializer", "usesValueSerializer",
+                "usesSerializedValue")) {
+            file.put(key, true);
+        }
+        assertEquals(YES, view.bodySourceImports());
+        assertEquals(YES, view.binaryStreamImports());
+        assertEquals(YES, view.jsonLinesImports());
+        assertEquals(YES, view.sseImports());
+        assertEquals(YES, view.streamOptionsImports());
+        assertEquals(YES, view.modelImports());
+        assertEquals(YES, view.objectSerializerImports());
+        assertEquals(YES, view.valueSerializerImports());
+        assertEquals(YES, view.serializedValueImports());
+    }
+
+    @Test
+    void thePagingImportsNeedAPagedOperation() {
+        operations.put("hasCursorPagedOps", true);
+        operations.put("hasMorePagedOps", true);
+        operations.put("hasBodyPagedOps", true);
+        assertEquals(NO, view.cursorImports());
+        assertEquals(NO, view.pagedImports());
+        operations.put("hasPagedOps", true);
+        assertEquals(YES, view.cursorImports());
+        assertEquals(YES, view.moreImports());
+        assertEquals(YES, view.urlImports());
+        assertEquals(YES, view.pagedImports());
+    }
+
+    @Test
+    void theEndMarkerOfAnEventStreamIsOptional() {
+        assertEquals(List.of(), view.terminators());
+        assertEquals(YES, view.noTerminator());
+        client.put("hasSseTerminator", true);
+        client.put("sseTerminator", "[DONE]");
+        assertEquals(List.of("[DONE]"), view.terminators());
+        assertEquals(NO, view.noTerminator());
+    }
+
+    @Test
+    void theTagTextsAreDocComments() {
+        assertEquals(List.of(), view.tagSummaries());
+        operations.put("tagSummary", "one\ntwo");
+        operations.put("tagDescription", "three");
+        operations.put("tagParent", "four");
+        assertEquals(List.of("one\n/// two"), view.tagSummaries());
+        assertEquals(List.of("three"), view.tagDescriptions());
+        assertEquals(List.of("four"), view.tagParents());
+    }
+
+    @Test
+    void theExternalDocumentationOfATagIsOptional() {
+        assertEquals(List.of(), view.tagExternalDocs());
+        operations.put("tagExternalDocs", Map.of("url", "https://example.com", "description", "Docs"));
+        assertEquals(
+                List.of(Map.of("url", "https://example.com", "descriptionLine", "Docs")), view.tagExternalDocs());
+    }
+
+    private Map<?, ?> variant(Map<String, Object> variant) {
+        operations.put("serverTypeDefs", List.of(Map.of("variants", List.of(variant))));
+        return (Map<?, ?>) ((List<?>) java.util.Objects.requireNonNull(view.serverTypes().get(0).get("variants"))).get(0);
+    }
+
+    @Test
+    void aVariantWithoutVariablesHasAFixedUrl() {
+        final Map<?, ?> decided = variant(Map.of());
+        assertEquals(YES, decided.get("fixed"));
+        assertEquals(YES, decided.get("undescribed"));
+        assertEquals(List.of(), decided.get("descriptions"));
+    }
+
+    @Test
+    void aVariantIsDocumentedWithItsDescription() {
+        final Map<?, ?> decided = variant(Map.of("hasDescription", true, "description", "Live"));
+        assertEquals(List.of("Live"), decided.get("descriptions"));
+        assertEquals(NO, decided.get("undescribed"));
+    }
+
+    @Test
+    void theFirstAndLastVariableOpenAndCloseTheExpansion() {
+        final Map<?, ?> decided = variant(Map.of(
+                "serverVariables", List.of(Map.of("hasEnumValues", true), Map.of("hasEnumValues", false))));
+        final List<?> variables = (List<?>) java.util.Objects.requireNonNull(decided.get("serverVariables"));
+        final Map<?, ?> first = (Map<?, ?>) variables.get(0);
+        final Map<?, ?> last = (Map<?, ?>) variables.get(1);
+        assertEquals(YES, first.get("opening"));
+        assertEquals(NO, first.get("closing"));
+        assertEquals(NO, last.get("opening"));
+        assertEquals(YES, last.get("closing"));
+        assertEquals(YES, first.get("enumerated"));
+        assertEquals(YES, last.get("freeText"));
+        assertEquals(NO, decided.get("fixed"));
+    }
+}

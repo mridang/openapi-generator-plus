@@ -19,28 +19,28 @@ import Foundation
 /// let url = try Servers.server1.url(variables: ["environment": "staging"])
 /// ```
 public enum Servers {
-{{#serverConfigs}}
-    /// Server {{serverIndex}}: `{{serverUrl}}`{{#serverDescription}}
+{{#swiftClient.servers}}
+    /// Server {{serverIndex}}: `{{serverUrl}}`{{#descriptions}}
     ///
-    /// {{#lambda.docCommentLine}}{{{serverDescription}}}{{/lambda.docCommentLine}}{{/serverDescription}}
+    /// {{{.}}}{{/descriptions}}
     public static let server{{serverIndex}} = ServerConfiguration(
-        urlTemplate: {{#lambda.quotedLiteral}}{{{serverUrl}}}{{/lambda.quotedLiteral}},
-        description: {{#lambda.quotedLiteral}}{{#serverDescription}}{{{serverDescription}}}{{/serverDescription}}{{/lambda.quotedLiteral}},
-        variables: {{#hasVariables}}[
-{{#serverVariables}}            "{{{varName}}}": ServerVariable(
-                defaultValue: {{#lambda.quotedLiteral}}{{{varDefault}}}{{/lambda.quotedLiteral}},
-                description: {{#lambda.quotedLiteral}}{{#varDescription}}{{{varDescription}}}{{/varDescription}}{{/lambda.quotedLiteral}},
-                enumValues: {{#hasEnumValues}}[{{#varEnumValues}}{{#lambda.quotedLiteral}}{{{.}}}{{/lambda.quotedLiteral}}{{^-last}}, {{/-last}}{{/varEnumValues}}]{{/hasEnumValues}}{{^hasEnumValues}}[]{{/hasEnumValues}}
-            ){{^-last}},{{/-last}}
-{{/serverVariables}}        ]{{/hasVariables}}{{^hasVariables}}[:]{{/hasVariables}},
-        name: {{#lambda.quotedLiteral}}{{#serverName}}{{{serverName}}}{{/serverName}}{{/lambda.quotedLiteral}}
+        urlTemplate: {{{urlLiteral}}},
+        description: {{{descriptionLiteral}}},
+        variables: {{#variableBlocks}}[
+{{#variables}}            "{{{varName}}}": ServerVariable(
+                defaultValue: {{{defaultLiteral}}},
+                description: {{{descriptionLiteral}}},
+                enumValues: {{{varEnumValuesLiteral}}}
+            ){{separator}}
+{{/variables}}        ]{{/variableBlocks}}{{#noVariables}}[:]{{/noVariables}},
+        name: {{{nameLiteral}}}
     )
 
-{{/serverConfigs}}
+{{/swiftClient.servers}}
     /// All server configurations in declaration order.
     public static let all: [ServerConfiguration] = [
-{{#serverConfigs}}        server{{serverIndex}}{{^-last}},{{/-last}}
-{{/serverConfigs}}    ]
+{{#swiftClient.servers}}        server{{serverIndex}}{{separator}}
+{{/swiftClient.servers}}    ]
 
     /// The server the specification gives the name `name` (OpenAPI 3.2 `name`).
     ///

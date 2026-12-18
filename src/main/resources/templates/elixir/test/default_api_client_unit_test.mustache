@@ -1,4 +1,4 @@
-{{#generateTests}}
+{{#elixirView.tests}}
 defmodule {{moduleName}}.DefaultApiClientUnitTest do
   use ExUnit.Case, async: true
 
@@ -1056,13 +1056,13 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert target_headers["x-trace"] == "keep"
   end
 
-  {{#hasApiKeyHeaderNames}}
+  {{#ex.apiKeyHeaders}}
   # 3.1: spec-declared apiKey-in-header names are merged into the
   # cross-origin sensitive-header allowlist at codegen time, so an API key
   # sent in a custom header (e.g. X-API-Key) is stripped on the hop too.
   @tag bhv: "redirects011"
   test "api key header stripped on cross origin redirect" do
-    api_key_header_names = [{{#apiKeyHeaderNames}}"{{name}}"{{^-last}}, {{/-last}}{{/apiKeyHeaderNames}}]
+    api_key_header_names = [{{#ex.apiKeyHeaderNames}}"{{name}}"{{spacedComma}}{{/ex.apiKeyHeaderNames}}]
     api_key_header = List.first(api_key_header_names)
 
     {target_url, _} = start_header_capture_server()
@@ -1082,7 +1082,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     refute Map.has_key?(target_headers, String.downcase(api_key_header)),
            "API-key header #{api_key_header} leaked on cross-origin redirect"
   end
-  {{/hasApiKeyHeaderNames}}
+  {{/ex.apiKeyHeaders}}
 
   @tag bhv: "langelixir049"
   test "a redirect from HTTPS to HTTP is the only change flagged as a downgrade" do
@@ -3601,14 +3601,14 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
       RawServer.start(fn _server, socket, _hit, _head ->
         RawServer.head(socket, 200, ["Transfer-Encoding: chunked"])
         RawServer.chunk(socket, "ab")
-        Process.sleep(1_200)
+        Process.sleep(4_500)
         RawServer.chunk(socket, "cd")
         RawServer.finish(socket)
       end)
 
-    response = stream_from(server, "/items/blob", %{}, timeout: 400, idle_timeout: nil)
+    response = stream_from(server, "/items/blob", %{}, timeout: 3_000, idle_timeout: nil)
 
-    assert Enum.join(response.body) == "abcd", "the body outlived the 400 ms timeout"
+    assert Enum.join(response.body) == "abcd", "the body outlived the 3 s timeout"
   end
 
   @tag bhv: "streaming011"
@@ -3979,4 +3979,4 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
   end
 
 end
-{{/generateTests}}
+{{/elixirView.tests}}

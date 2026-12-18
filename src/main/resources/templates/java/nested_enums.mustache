@@ -1,15 +1,15 @@
-{{#vendorExtensions.decided.nestedEnums}}
+{{#vendorExtensions.javaModel.nestedEnums}}
 
   /** Allowed values for the {@code {{declaringField}}} property. */
   public enum {{typeName}} {
     {{#members}}
-    {{#doc}}
-    /** {{#lambda.javadocDescription}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.javadocDescription}} */
-    {{/doc}}
-    {{^doc}}
+    {{#docs}}
+    /** {{{.}}} */
+    {{/docs}}
+    {{#undocumented}}
     /** The {@code {{{literal}}}} value. */
-    {{/doc}}
-    {{{name}}}({{{literal}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}
+    {{/undocumented}}
+    {{{name}}}({{{literal}}}){{end}}
     {{/members}}
 
     private final {{{rawType}}} value;
@@ -48,11 +48,11 @@
     @JsonCreator
     public static {{typeName}} fromValue({{{rawType}}} value) {
       for ({{typeName}} b : values()) {
-        {{#rawPrimitive}}if (b.value == value) {{/rawPrimitive}}{{^rawPrimitive}}if (java.util.Objects.equals(b.value, value)) {{/rawPrimitive}}{
+        {{#primitiveComparison}}if (b.value == value) {{/primitiveComparison}}{{#objectComparison}}if (java.util.Objects.equals(b.value, value)) {{/objectComparison}}{
           return b;
         }
       }
       throw new IllegalArgumentException("Unexpected value '" + value + "' for enum {{typeName}}");
     }
   }
-{{/vendorExtensions.decided.nestedEnums}}
+{{/vendorExtensions.javaModel.nestedEnums}}

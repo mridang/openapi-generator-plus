@@ -1,4 +1,4 @@
-.PHONY: all get test lint analyze format docs clean{{#generateExamples}} examples examples-run{{/generateExamples}}
+.PHONY: all get test lint analyze format docs clean{{#dartExamples}} examples examples-run{{/dartExamples}}
 
 all: get
 
@@ -34,7 +34,7 @@ clean:
 	rm -rf .dart_tool/
 	rm -rf build/
 	rm -rf doc/
-{{#generateExamples}}
+{{#dartExamples}}
 
 # Analyses every file under examples with the package's analyzer rules.
 examples: get
@@ -42,4 +42,4 @@ examples: get
 
 examples-run: examples
 	{{envBaseUrlVariable}}="$(API_BASE_URL)" {{envTokenVariable}}=placeholder dart run examples/quickstart.dart
-{{/generateExamples}}
+{{/dartExamples}}

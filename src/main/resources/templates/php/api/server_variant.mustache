@@ -2,44 +2,42 @@
 
 namespace {{apiPackage}};
 
-{{#hasDescription}}
+{{#phpVariant.docs}}
 /**
- * {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
+ * {{{.}}}
  */
-{{/hasDescription}}
+{{/phpVariant.docs}}
 final class {{serverTypeName}}{{variantName}} extends {{serverTypeName}}
 {
-{{#hasVariables}}
-{{#serverVariables}}
-    public readonly {{#hasEnumValues}}{{serverTypeName}}{{enumTypeName}}{{/hasEnumValues}}{{^hasEnumValues}}string{{/hasEnumValues}} ${{camelName}};
-{{/serverVariables}}
+{{#phpVariant.templated}}
+{{#variables}}
+    public readonly {{{variableType}}} ${{camelName}};
+{{/variables}}
 
     public function __construct(
-{{#serverVariables}}
-        {{#hasEnumValues}}{{serverTypeName}}{{enumTypeName}}{{/hasEnumValues}}{{^hasEnumValues}}string{{/hasEnumValues}} ${{camelName}},
-{{/serverVariables}}
+{{#variables}}
+        {{{variableType}}} ${{camelName}},
+{{/variables}}
     ) {
-{{#serverVariables}}
+{{#variables}}
         $this->{{camelName}} = ${{camelName}};
-{{/serverVariables}}
+{{/variables}}
     }
 
-{{/hasVariables}}
+{{/phpVariant.templated}}
     public function getUrl(): string
     {
-{{#hasVariables}}
+{{#phpVariant.templated}}
         $url = '{{url}}';
-{{#serverVariables}}
-{{^-last}}
-        $url = str_replace('{' . '{{name}}' . '}', {{#hasEnumValues}}$this->{{camelName}}->value{{/hasEnumValues}}{{^hasEnumValues}}$this->{{camelName}}{{/hasEnumValues}}, $url);
-{{/-last}}
-{{#-last}}
-        return str_replace('{' . '{{name}}' . '}', {{#hasEnumValues}}$this->{{camelName}}->value{{/hasEnumValues}}{{^hasEnumValues}}$this->{{camelName}}{{/hasEnumValues}}, $url);
-{{/-last}}
-{{/serverVariables}}
-{{/hasVariables}}
-{{^hasVariables}}
+{{#replaced}}
+        $url = str_replace('{' . '{{name}}' . '}', $this->{{camelName}}{{variableValueSuffix}}, $url);
+{{/replaced}}
+{{#returned}}
+        return str_replace('{' . '{{name}}' . '}', $this->{{camelName}}{{variableValueSuffix}}, $url);
+{{/returned}}
+{{/phpVariant.templated}}
+{{#phpVariant.fixed}}
         return '{{url}}';
-{{/hasVariables}}
+{{/phpVariant.fixed}}
     }
 }

@@ -31,41 +31,41 @@ use crate::server_configuration::{ServerConfiguration, ServerVariable};
 ///     .server(&server_1(), &vars).unwrap()
 ///     .build();
 /// ```
-{{#serverConfigs}}
+{{#rustClient.serverFactories}}
 /// Server {{serverIndex}}: `{{{serverUrl}}}`
-{{#serverDescription}}
+{{#descriptions}}
 ///
-/// {{#lambda.docComment}}{{{serverDescription}}}{{/lambda.docComment}}
-{{/serverDescription}}
+/// {{{.}}}
+{{/descriptions}}
 pub fn server_{{serverIndex}}() -> ServerConfiguration {
     ServerConfiguration::new(
         "{{{serverUrl}}}".to_string(),
-        "{{#serverDescription}}{{#lambda.rustString}}{{{serverDescription}}}{{/lambda.rustString}}{{/serverDescription}}".to_string(),
-        {{#hasVariables}}{
+        "{{{descriptionInString}}}".to_string(),
+        {{#withVariables}}{
             let mut vars = HashMap::new();
-{{#serverVariables}}
+{{#variables}}
             vars.insert(
                 "{{{varName}}}".to_string(),
                 ServerVariable::new(
                     "{{{varDefault}}}".to_string(),
-                    "{{#varDescription}}{{#lambda.rustString}}{{{varDescription}}}{{/lambda.rustString}}{{/varDescription}}".to_string(),
-                    {{#hasEnumValues}}vec![{{#varEnumValues}}"{{#lambda.rustString}}{{{.}}}{{/lambda.rustString}}".to_string(){{^-last}}, {{/-last}}{{/varEnumValues}}]{{/hasEnumValues}}{{^hasEnumValues}}vec![]{{/hasEnumValues}},
+                    "{{{descriptionInString}}}".to_string(),
+                    {{#enumerated}}vec![{{#enumItems}}"{{{value}}}".to_string(){{{separator}}}{{/enumItems}}]{{/enumerated}}{{#unrestricted}}vec![]{{/unrestricted}},
                 ),
             );
-{{/serverVariables}}
+{{/variables}}
             vars
-        }{{/hasVariables}}{{^hasVariables}}HashMap::new(){{/hasVariables}},
-    ){{#serverName}}
-    .with_name("{{#lambda.rustString}}{{{serverName}}}{{/lambda.rustString}}".to_string()){{/serverName}}
+        }{{/withVariables}}{{#withoutVariables}}HashMap::new(){{/withoutVariables}},
+    ){{#names}}
+    .with_name("{{{.}}}".to_string()){{/names}}
 }
-{{/serverConfigs}}
+{{/rustClient.serverFactories}}
 
 /// All server configurations in declaration order.
 pub fn all_servers() -> Vec<ServerConfiguration> {
     vec![
-{{#serverConfigs}}
+{{#decided.clientServerConfigs}}
         server_{{serverIndex}}(),
-{{/serverConfigs}}
+{{/decided.clientServerConfigs}}
     ]
 }
 

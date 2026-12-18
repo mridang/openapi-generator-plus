@@ -1672,6 +1672,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     #expect(client.adoptions.config.callHook != nil)
     #expect(client.documents.config.callHook != nil)
     #expect(client.health.config.callHook != nil)
+    #expect(client.notices.config.callHook != nil)
     #expect(client.pet.config.callHook != nil)
     #expect(client.problems.config.callHook != nil)
     #expect(client.store.config.callHook != nil)
@@ -1686,6 +1687,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     #expect(client.adoptions.config.callHook == nil)
     #expect(client.documents.config.callHook == nil)
     #expect(client.health.config.callHook == nil)
+    #expect(client.notices.config.callHook == nil)
     #expect(client.pet.config.callHook == nil)
     #expect(client.problems.config.callHook == nil)
     #expect(client.store.config.callHook == nil)
@@ -1715,6 +1717,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     _ = client.adoptions
     _ = client.documents
     _ = client.health
+    _ = client.notices
     _ = client.pet
     _ = client.problems
     _ = client.store
@@ -1806,6 +1809,26 @@ private final class FakeAdoptionsApi: AdoptionsApiProtocol, @unchecked Sendable 
   {
     let parts: [String] = []
     var call = "createAdoptionWithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  @available(*, deprecated, message: "This operation is deprecated.")
+  public func findPetsByStatus(options: FindPetsByStatusOptions?) async throws -> [Pet] {
+    let parts: [String] = []
+    var call = "findPetsByStatus(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  @available(*, deprecated, message: "This operation is deprecated.")
+  public func findPetsByStatusWithHTTPInfo(options: FindPetsByStatusOptions?) async throws
+    -> ApiResult<[Pet]>
+  {
+    let parts: [String] = []
+    var call = "findPetsByStatusWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
     throw NotFoundException(message: "missing")
@@ -1951,6 +1974,65 @@ private final class FakeHealthApi: HealthApiProtocol, @unchecked Sendable {
       String(describing: probe)
     ]
     var call = "probeHealthWithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundException(message: "missing")
+  }
+}
+
+/* A hand-written fake of the NoticesApi group: it implements every operation, records each
+ * call as "operation(path arguments)" and fails with the typed not-found error. */
+private final class FakeNoticesApi: NoticesApiProtocol, @unchecked Sendable {
+  private let lock = NSLock()
+  private var recorded: [String] = []
+
+  var calls: [String] {
+    lock.lock()
+    defer { lock.unlock() }
+    return recorded
+  }
+
+  private func record(_ call: String) {
+    lock.lock()
+    recorded.append(call)
+    lock.unlock()
+  }
+
+  public func acknowledgeNotice(options: AcknowledgeNoticeOptions?) async throws
+    -> NoticeAcknowledgement
+  {
+    let parts: [String] = []
+    var call = "acknowledgeNotice(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func acknowledgeNoticeWithHTTPInfo(options: AcknowledgeNoticeOptions?) async throws
+    -> ApiResult<NoticeAcknowledgement>
+  {
+    let parts: [String] = []
+    var call = "acknowledgeNoticeWithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func attachNoticeImage(
+    body: BodySource, options: AttachNoticeImageOptions?, requestContentType: String?
+  ) async throws {
+    let parts: [String] = []
+    var call = "attachNoticeImage(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func attachNoticeImageWithHTTPInfo(
+    body: BodySource, options: AttachNoticeImageOptions?, requestContentType: String?
+  ) async throws -> ApiResult<Void> {
+    let parts: [String] = []
+    var call = "attachNoticeImageWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
     throw NotFoundException(message: "missing")
@@ -3386,6 +3468,22 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func auditr153(options: AUDITR153Options?) async throws {
+    let parts: [String] = []
+    var call = "auditr153(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func auditr153WithHTTPInfo(options: AUDITR153Options?) async throws -> ApiResult<Void> {
+    let parts: [String] = []
+    var call = "auditr153WithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundException(message: "missing")
+  }
+
   public func countShelves(options: CountShelvesOptions?) async throws -> CountShelvesResponse {
     let parts: [String] = []
     var call = "countShelves(" + parts.joined(separator: ",") + ")"
@@ -4035,6 +4133,30 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func ticketsSettings(ticketCode: String, options: TicketsSettingsOptions?) async throws
+    -> TicketSettings
+  {
+    let parts: [String] = [
+      String(describing: ticketCode)
+    ]
+    var call = "ticketsSettings(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func ticketsSettingsWithHTTPInfo(ticketCode: String, options: TicketsSettingsOptions?)
+    async throws -> ApiResult<TicketSettings>
+  {
+    let parts: [String] = [
+      String(describing: ticketCode)
+    ]
+    var call = "ticketsSettingsWithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundException(message: "missing")
+  }
+
   public func traceMemo(memoId: String, options: TraceMemoOptions?) async throws {
     let parts: [String] = [
       String(describing: memoId)
@@ -4131,6 +4253,7 @@ private final class FakeClient: ClientProtocol, @unchecked Sendable {
   let adoptions = FakeAdoptionsApi()
   let documents = FakeDocumentsApi()
   let health = FakeHealthApi()
+  let notices = FakeNoticesApi()
   let pet = FakePetApi()
   let problems = FakeProblemsApi()
   let store = FakeStoreApi()
@@ -4153,6 +4276,7 @@ private func exposesEveryGroupAndCloses<C: ClientProtocol>(_ client: C) {
   _ = client.adoptions
   _ = client.documents
   _ = client.health
+  _ = client.notices
   _ = client.pet
   _ = client.problems
   _ = client.store
@@ -4214,6 +4338,8 @@ private func environmentClient(
       to: "extension AdoptionsApiProtocol", prefix: "func ")
     #expect(adoptionsListed.contains("createAdoption"))
     #expect(adoptionsListed.contains("createAdoptionWithHTTPInfo"))
+    #expect(adoptionsListed.contains("findPetsByStatus"))
+    #expect(adoptionsListed.contains("findPetsByStatusWithHTTPInfo"))
     #expect(adoptionsListed.contains("getAdoption"))
     #expect(adoptionsListed.contains("getAdoptionWithHTTPInfo"))
     #expect(adoptionsListed.contains("uploadAdoptionContract"))
@@ -4234,6 +4360,15 @@ private func environmentClient(
     #expect(healthListed.contains("pingHealthWithHTTPInfo"))
     #expect(healthListed.contains("probeHealth"))
     #expect(healthListed.contains("probeHealthWithHTTPInfo"))
+    func isNoticesApi<T: NoticesApiProtocol>(_ group: T) {}
+    isNoticesApi(client.notices)
+    let noticesListed = try operationNames(
+      file: "NoticesApiProtocol.swift", from: "public protocol NoticesApiProtocol",
+      to: "extension NoticesApiProtocol", prefix: "func ")
+    #expect(noticesListed.contains("acknowledgeNotice"))
+    #expect(noticesListed.contains("acknowledgeNoticeWithHTTPInfo"))
+    #expect(noticesListed.contains("attachNoticeImage"))
+    #expect(noticesListed.contains("attachNoticeImageWithHTTPInfo"))
     func isPetApi<T: PetApiProtocol>(_ group: T) {}
     isPetApi(client.pet)
     let petListed = try operationNames(
@@ -4374,6 +4509,8 @@ private func environmentClient(
       to: "extension StoreApiProtocol", prefix: "func ")
     #expect(storeListed.contains("auditShelves"))
     #expect(storeListed.contains("auditShelvesWithHTTPInfo"))
+    #expect(storeListed.contains("auditr153"))
+    #expect(storeListed.contains("auditr153WithHTTPInfo"))
     #expect(storeListed.contains("countShelves"))
     #expect(storeListed.contains("countShelvesWithHTTPInfo"))
     #expect(storeListed.contains("createAccount"))
@@ -4441,6 +4578,8 @@ private func environmentClient(
     #expect(storeListed.contains("submitTicketWithHTTPInfo"))
     #expect(storeListed.contains("submitTicket_0"))
     #expect(storeListed.contains("submitTicket_0WithHTTPInfo"))
+    #expect(storeListed.contains("ticketsSettings"))
+    #expect(storeListed.contains("ticketsSettingsWithHTTPInfo"))
     #expect(storeListed.contains("traceMemo"))
     #expect(storeListed.contains("traceMemoWithHTTPInfo"))
     #expect(storeListed.contains("watchNoticesStream"))
@@ -4479,6 +4618,13 @@ private func environmentClient(
       file: "HealthApi.swift", from: "public final class HealthApi", to: nil, prefix: "public func "
     )
     #expect(Set(healthListed) == Set(healthDeclared))
+    let noticesListed = try operationNames(
+      file: "NoticesApiProtocol.swift", from: "public protocol NoticesApiProtocol",
+      to: "extension NoticesApiProtocol", prefix: "func ")
+    let noticesDeclared = try operationNames(
+      file: "NoticesApi.swift", from: "public final class NoticesApi", to: nil,
+      prefix: "public func ")
+    #expect(Set(noticesListed) == Set(noticesDeclared))
     let petListed = try operationNames(
       file: "PetApiProtocol.swift", from: "public protocol PetApiProtocol",
       to: "extension PetApiProtocol", prefix: "func ")

@@ -278,6 +278,7 @@ type Allowance struct {
 	ByGroup          *map[string][]AllowanceTier `json:"byGroup,omitempty"`
 	Reference        *Reference                  `json:"reference,omitempty"`
 	ReferencesByName *map[string]Reference       `json:"referencesByName,omitempty"`
+	Badges           *Set[AllowanceBadge]        `json:"badges,omitempty"`
 }
 
 // Equal reports whether this Allowance is value-equal to other.
@@ -500,6 +501,18 @@ func (o Allowance) WithoutReferencesByName() Allowance {
 	return o
 }
 
+// WithBadges returns a copy of the model with Badges replaced; the receiver is unchanged.
+func (o Allowance) WithBadges(value Set[AllowanceBadge]) Allowance {
+	o.Badges = &value
+	return o
+}
+
+// WithoutBadges returns a copy of the model with Badges left unset; the receiver is unchanged.
+func (o Allowance) WithoutBadges() Allowance {
+	o.Badges = nil
+	return o
+}
+
 // NewAllowance creates a new Allowance instance.
 func NewAllowance() *Allowance {
 	var defaultWeight AllowanceWeightEnum = AllowanceWeightEnumNumber1Dot0
@@ -512,6 +525,16 @@ func NewAllowance() *Allowance {
 
 // MarshalJSON implements the json.Marshaler interface.
 func (o Allowance) MarshalJSON() ([]byte, error) {
+	/* A struct literal does not go through NewAllowance, so an unset field takes its schema default here (D225). */
+	if o.Weight == nil {
+		var defaultWeight AllowanceWeightEnum = AllowanceWeightEnumNumber1Dot0
+		o.Weight = &defaultWeight
+	}
+	/* A struct literal does not go through NewAllowance, so an unset field takes its schema default here (D225). */
+	if o.Confirmed == nil {
+		var defaultConfirmed AllowanceConfirmedEnum = AllowanceConfirmedEnumTrue
+		o.Confirmed = &defaultConfirmed
+	}
 	type Alias Allowance
 	return marshalJSON((Alias)(o))
 }
@@ -606,6 +629,11 @@ func (o *Allowance) UnmarshalJSON(data []byte) error {
 	}
 	if value, ok := members["referencesByName"]; ok {
 		if err := unmarshalValue(value, &out.ReferencesByName); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["badges"]; ok {
+		if err := unmarshalValue(value, &out.Badges); err != nil {
 			return err
 		}
 	}

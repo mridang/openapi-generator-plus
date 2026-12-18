@@ -163,6 +163,7 @@ describe 'Client' do
     _(client.adoptions).wont_be_nil
     _(client.documents).wont_be_nil
     _(client.health).wont_be_nil
+    _(client.notices).wont_be_nil
     _(client.pet).wont_be_nil
     _(client.problems).wont_be_nil
     _(client.store).wont_be_nil
@@ -505,6 +506,10 @@ describe 'Client' do
     _(listed).must_include 'create_adoption_with_http_info'
     _(group).must_respond_to :create_adoption
     _(group).must_respond_to :create_adoption_with_http_info
+    _(listed).must_include 'find_pets_by_status'
+    _(listed).must_include 'find_pets_by_status_with_http_info'
+    _(group).must_respond_to :find_pets_by_status
+    _(group).must_respond_to :find_pets_by_status_with_http_info
     _(listed).must_include 'get_adoption'
     _(listed).must_include 'get_adoption_with_http_info'
     _(group).must_respond_to :get_adoption
@@ -531,6 +536,17 @@ describe 'Client' do
     _(listed).must_include 'probe_health_with_http_info'
     _(group).must_respond_to :probe_health
     _(group).must_respond_to :probe_health_with_http_info
+    source = File.read(Dir.glob(File.join(signature_dir, '**', 'notices_api.rbs')).fetch(0))
+    listed = interface_methods(source, '_NoticesApiInterface')
+    group = Petstore::Client::Api::NoticesApi.new(nil, TEST_CONFIGURATION)
+    _(listed).must_include 'acknowledge_notice'
+    _(listed).must_include 'acknowledge_notice_with_http_info'
+    _(group).must_respond_to :acknowledge_notice
+    _(group).must_respond_to :acknowledge_notice_with_http_info
+    _(listed).must_include 'attach_notice_image'
+    _(listed).must_include 'attach_notice_image_with_http_info'
+    _(group).must_respond_to :attach_notice_image
+    _(group).must_respond_to :attach_notice_image_with_http_info
     source = File.read(Dir.glob(File.join(signature_dir, '**', 'pet_api.rbs')).fetch(0))
     listed = interface_methods(source, '_PetApiInterface')
     group = Petstore::Client::Api::PetApi.new(nil, TEST_CONFIGURATION)
@@ -772,6 +788,10 @@ describe 'Client' do
     _(listed).must_include 'audit_shelves_with_http_info'
     _(group).must_respond_to :audit_shelves
     _(group).must_respond_to :audit_shelves_with_http_info
+    _(listed).must_include 'auditr153'
+    _(listed).must_include 'auditr153_with_http_info'
+    _(group).must_respond_to :auditr153
+    _(group).must_respond_to :auditr153_with_http_info
     _(listed).must_include 'count_shelves'
     _(listed).must_include 'count_shelves_with_http_info'
     _(group).must_respond_to :count_shelves
@@ -906,6 +926,10 @@ describe 'Client' do
     _(listed).must_include 'submit_ticket_0_with_http_info'
     _(group).must_respond_to :submit_ticket_0
     _(group).must_respond_to :submit_ticket_0_with_http_info
+    _(listed).must_include 'tickets_settings'
+    _(listed).must_include 'tickets_settings_with_http_info'
+    _(group).must_respond_to :tickets_settings
+    _(group).must_respond_to :tickets_settings_with_http_info
     _(listed).must_include 'trace_memo'
     _(listed).must_include 'trace_memo_with_http_info'
     _(group).must_respond_to :trace_memo
@@ -936,6 +960,9 @@ describe 'Client' do
     source = File.read(Dir.glob(File.join(signature_dir, '**', 'health_api.rbs')).fetch(0))
     _(interface_methods(source, '_HealthApiInterface'))
       .must_equal Petstore::Client::Api::HealthApi.public_instance_methods(false).map(&:to_s).sort
+    source = File.read(Dir.glob(File.join(signature_dir, '**', 'notices_api.rbs')).fetch(0))
+    _(interface_methods(source, '_NoticesApiInterface'))
+      .must_equal Petstore::Client::Api::NoticesApi.public_instance_methods(false).map(&:to_s).sort
     source = File.read(Dir.glob(File.join(signature_dir, '**', 'pet_api.rbs')).fetch(0))
     _(interface_methods(source, '_PetApiInterface'))
       .must_equal Petstore::Client::Api::PetApi.public_instance_methods(false).map(&:to_s).sort
@@ -966,6 +993,9 @@ describe 'Client' do
     _(listed).must_include 'health'
     _(source).must_include 'def health: () -> Api::_HealthApiInterface'
     _(client).must_respond_to :health
+    _(listed).must_include 'notices'
+    _(source).must_include 'def notices: () -> Api::_NoticesApiInterface'
+    _(client).must_respond_to :notices
     _(listed).must_include 'pet'
     _(source).must_include 'def pet: () -> Api::_PetApiInterface'
     _(client).must_respond_to :pet
@@ -985,9 +1015,9 @@ describe 'Client' do
   # bhv: mocking008
   it 'a fake client built from fake groups never opens a connection and closing it does not fail' do
     closed = 0
-    fake = Struct.new(:adoptions, :documents, :health, :pet, :problems, :store, :tasks, :closer) do
+    fake = Struct.new(:adoptions, :documents, :health, :notices, :pet, :problems, :store, :tasks, :closer) do
       define_method(:close) { closer.call }
-    end.new(Object.new, Object.new, Object.new, Object.new, Object.new, Object.new, Object.new, -> { closed += 1 })
+    end.new(Object.new, Object.new, Object.new, Object.new, Object.new, Object.new, Object.new, Object.new, -> { closed += 1 })
 
     fake.close
     fake.close

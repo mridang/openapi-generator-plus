@@ -498,7 +498,7 @@ test('no process wide default configuration exists so each lookup returns a fres
     expect($reflection->hasMethod('setDefaultConfiguration'))->toBeFalse();
     expect($reflection->hasMethod('setDefault'))->toBeFalse();
 })->group('config024');
-{{#generateExamples}}
+{{#phpSupport.examples}}
 
 /**
  * The info string and the body of every fence tagged php, in file order.
@@ -526,9 +526,9 @@ test('a generated SDK ships a quickstart example that builds a client and calls 
 
     expect($quickstart)->toContain("require __DIR__ . '/../vendor/autoload.php';");
     expect($quickstart)->toContain('$client = {{clientClassName}}::withToken($host, $token);');
-{{#decided.clientHasExampleOperation}}
-    expect($quickstart)->toContain('$client->{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}->{{#decided.clientExampleOperation}}{{operationId}}{{/decided.clientExampleOperation}}();');
-{{/decided.clientHasExampleOperation}}
+{{#phpSupport.exampleCalls}}
+    expect($quickstart)->toContain('$client->{{group}}->{{operationId}}();');
+{{/phpSupport.exampleCalls}}
     expect($quickstart)->toContain('$client->close();');
 })->group('langswift086');
 
@@ -600,4 +600,4 @@ test('the SDK Makefile has an examples target that builds every file under examp
     expect($makefile)->toContain("find examples -name '*.php'");
     expect($makefile)->toContain('vendor/bin/phpstan analyse --no-progress --memory-limit=-1 examples');
 })->group('langswift091');
-{{/generateExamples}}
+{{/phpSupport.examples}}

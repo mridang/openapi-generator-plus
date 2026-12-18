@@ -17,6 +17,8 @@ __all__ = [
     "DocumentsApiProtocol",
     "HealthApi",
     "HealthApiProtocol",
+    "NoticesApi",
+    "NoticesApiProtocol",
     "PetApi",
     "PetApiProtocol",
     "ProblemsApi",
@@ -80,6 +82,7 @@ __all__ = [
     "AccessRefusal",
     "AccessRefusalError",
     "Account",
+    "AcknowledgeNoticeRequest",
     "AddPetPhotosRequest",
     "Adoption",
     "AdoptionOutcome",
@@ -87,6 +90,7 @@ __all__ = [
     "AliasContainers",
     "AliasOfUnion",
     "Allowance",
+    "AllowanceBadge",
     "AllowanceTier",
     "ApiResponse",
     "AppendPetNoteRequest",
@@ -99,6 +103,8 @@ __all__ = [
     "Blobs",
     "Bucket",
     "Car",
+    "CatalogEntry",
+    "CatalogEntryBase",
     "Category",
     "Circle",
     "ClientErrorModel",
@@ -110,6 +116,7 @@ __all__ = [
     "CountShelvesResponse",
     "Counters",
     "Coverage",
+    "CrewRoster",
     "DecimalContainers",
     "Default",
     "DefaultedUnionHolder",
@@ -122,6 +129,7 @@ __all__ = [
     "Employee",
     "EnumFlags",
     "Environment",
+    "EpisodeEntry",
     "Error",
     "File",
     "File2",
@@ -129,7 +137,9 @@ __all__ = [
     "Freeform",
     "FulfilmentState",
     "GeoPoint",
+    "GetStagingPetInfoServerModel",
     "GetWorkspaceWindowParameter",
+    "IPAM",
     "IdOrCode",
     "JournalEntry",
     "Label",
@@ -141,6 +151,7 @@ __all__ = [
     "Letter",
     "LetterRoute",
     "LinesEntry",
+    "LooseListing",
     "Measurement",
     "Medication",
     "MemberNotFound",
@@ -151,6 +162,8 @@ __all__ = [
     "NativeValues",
     "NestedMapHolder",
     "Note",
+    "NoticeAcknowledgement",
+    "NullableBalance",
     "NullableContainers",
     "NumberChoice",
     "Order",
@@ -181,6 +194,8 @@ __all__ = [
     "PhotoMetadata",
     "PhotoMetadataLocation",
     "PlanShelvesRequest",
+    "Platform",
+    "PortExposure",
     "PostNoteRequest",
     "PriceBounds",
     "Priority",
@@ -204,6 +219,7 @@ __all__ = [
     "Result",
     "RetentionLength",
     "Roster",
+    "Runtime",
     "Sensors",
     "Separator",
     "SetPetAvatarRequest",
@@ -226,6 +242,7 @@ __all__ = [
     "StockItem",
     "StrictTag",
     "SubmitTicket",
+    "SubmitTicketOptionsModel",
     "Subscription",
     "Surgery",
     "Swatch",
@@ -236,18 +253,24 @@ __all__ = [
     "TextChoice",
     "TextEntry",
     "Thread",
+    "TicketMood",
+    "TicketSettings",
+    "TicketSettingsPace",
+    "TicketTempo",
     "Tier",
     "TitledDiscriminatedMembers",
     "TitledMembers",
     "Token",
     "TracingConfiguration",
     "TracingConfiguration2",
+    "TrackEntry",
     "TreatmentChoice",
     "TreatmentRecord",
     "TreeNode",
     "Truck",
     "UnexpectedFailure",
     "UniqueRanking",
+    "UniqueRosters",
     "UploadPetCertificateRequest",
     "UploadPetDocumentRequest",
     "UpstreamFailure",
@@ -271,6 +294,8 @@ from petstore_client.api.documents_api import (
 )
 from petstore_client.api.health_api import HealthApi as HealthApi
 from petstore_client.api.health_api import HealthApiProtocol as HealthApiProtocol
+from petstore_client.api.notices_api import NoticesApi as NoticesApi
+from petstore_client.api.notices_api import NoticesApiProtocol as NoticesApiProtocol
 from petstore_client.api.pet_api import PetApi as PetApi
 from petstore_client.api.pet_api import PetApiProtocol as PetApiProtocol
 from petstore_client.api.problems_api import ProblemsApi as ProblemsApi
@@ -359,6 +384,9 @@ from petstore_client.models.access_refusal_error import (
 from petstore_client.models.account import (
     Account as Account,
 )
+from petstore_client.models.acknowledge_notice_request import (
+    AcknowledgeNoticeRequest as AcknowledgeNoticeRequest,
+)
 from petstore_client.models.add_pet_photos_request import (
     AddPetPhotosRequest as AddPetPhotosRequest,
 )
@@ -379,6 +407,9 @@ from petstore_client.models.alias_of_union import (
 )
 from petstore_client.models.allowance import (
     Allowance as Allowance,
+)
+from petstore_client.models.allowance_badge import (
+    AllowanceBadge as AllowanceBadge,
 )
 from petstore_client.models.allowance_tier import (
     AllowanceTier as AllowanceTier,
@@ -416,6 +447,12 @@ from petstore_client.models.bucket import (
 from petstore_client.models.car import (
     Car as Car,
 )
+from petstore_client.models.catalog_entry import (
+    CatalogEntry as CatalogEntry,
+)
+from petstore_client.models.catalog_entry_base import (
+    CatalogEntryBase as CatalogEntryBase,
+)
 from petstore_client.models.category import (
     Category as Category,
 )
@@ -448,6 +485,9 @@ from petstore_client.models.counters import (
 )
 from petstore_client.models.coverage import (
     Coverage as Coverage,
+)
+from petstore_client.models.crew_roster import (
+    CrewRoster as CrewRoster,
 )
 from petstore_client.models.decimal_containers import (
     DecimalContainers as DecimalContainers,
@@ -485,6 +525,9 @@ from petstore_client.models.enum_flags import (
 from petstore_client.models.environment import (
     Environment as Environment,
 )
+from petstore_client.models.episode_entry import (
+    EpisodeEntry as EpisodeEntry,
+)
 from petstore_client.models.error import (
     Error as Error,
 )
@@ -506,8 +549,14 @@ from petstore_client.models.fulfilment_state import (
 from petstore_client.models.geo_point import (
     GeoPoint as GeoPoint,
 )
+from petstore_client.models.get_staging_pet_info_server_model import (
+    GetStagingPetInfoServerModel as GetStagingPetInfoServerModel,
+)
 from petstore_client.models.get_workspace_window_parameter import (
     GetWorkspaceWindowParameter as GetWorkspaceWindowParameter,
+)
+from petstore_client.models.ipam import (
+    IPAM as IPAM,
 )
 from petstore_client.models.id_or_code import (
     IdOrCode as IdOrCode,
@@ -542,6 +591,9 @@ from petstore_client.models.letter_route import (
 from petstore_client.models.lines_entry import (
     LinesEntry as LinesEntry,
 )
+from petstore_client.models.loose_listing import (
+    LooseListing as LooseListing,
+)
 from petstore_client.models.measurement import (
     Measurement as Measurement,
 )
@@ -571,6 +623,12 @@ from petstore_client.models.nested_map_holder import (
 )
 from petstore_client.models.note import (
     Note as Note,
+)
+from petstore_client.models.notice_acknowledgement import (
+    NoticeAcknowledgement as NoticeAcknowledgement,
+)
+from petstore_client.models.nullable_balance import (
+    NullableBalance as NullableBalance,
 )
 from petstore_client.models.nullable_containers import (
     NullableContainers as NullableContainers,
@@ -662,6 +720,12 @@ from petstore_client.models.photo_metadata_location import (
 from petstore_client.models.plan_shelves_request import (
     PlanShelvesRequest as PlanShelvesRequest,
 )
+from petstore_client.models.platform import (
+    Platform as Platform,
+)
+from petstore_client.models.port_exposure import (
+    PortExposure as PortExposure,
+)
 from petstore_client.models.post_note_request import (
     PostNoteRequest as PostNoteRequest,
 )
@@ -731,6 +795,9 @@ from petstore_client.models.retention_length import (
 from petstore_client.models.roster import (
     Roster as Roster,
 )
+from petstore_client.models.runtime import (
+    Runtime as Runtime,
+)
 from petstore_client.models.sensors import (
     Sensors as Sensors,
 )
@@ -797,6 +864,9 @@ from petstore_client.models.strict_tag import (
 from petstore_client.models.submit_ticket import (
     SubmitTicket as SubmitTicket,
 )
+from petstore_client.models.submit_ticket_options_model import (
+    SubmitTicketOptionsModel as SubmitTicketOptionsModel,
+)
 from petstore_client.models.subscription import (
     Subscription as Subscription,
 )
@@ -827,6 +897,18 @@ from petstore_client.models.text_entry import (
 from petstore_client.models.thread import (
     Thread as Thread,
 )
+from petstore_client.models.ticket_mood import (
+    TicketMood as TicketMood,
+)
+from petstore_client.models.ticket_settings import (
+    TicketSettings as TicketSettings,
+)
+from petstore_client.models.ticket_settings_pace import (
+    TicketSettingsPace as TicketSettingsPace,
+)
+from petstore_client.models.ticket_tempo import (
+    TicketTempo as TicketTempo,
+)
 from petstore_client.models.tier import (
     Tier as Tier,
 )
@@ -845,6 +927,9 @@ from petstore_client.models.tracing_configuration import (
 from petstore_client.models.tracing_configuration2 import (
     TracingConfiguration2 as TracingConfiguration2,
 )
+from petstore_client.models.track_entry import (
+    TrackEntry as TrackEntry,
+)
 from petstore_client.models.treatment_choice import (
     TreatmentChoice as TreatmentChoice,
 )
@@ -862,6 +947,9 @@ from petstore_client.models.unexpected_failure import (
 )
 from petstore_client.models.unique_ranking import (
     UniqueRanking as UniqueRanking,
+)
+from petstore_client.models.unique_rosters import (
+    UniqueRosters as UniqueRosters,
 )
 from petstore_client.models.upload_pet_certificate_request import (
     UploadPetCertificateRequest as UploadPetCertificateRequest,

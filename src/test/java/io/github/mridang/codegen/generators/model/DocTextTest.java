@@ -132,10 +132,48 @@ class DocTextTest {
     }
 
     @Test
+    void squareBracketsInKdocProseAreEscapedButALinkIsKept() {
+        assertAll(
+                () -> assertEquals("canonical_hostname \\[aliases...\\]",
+                        DocText.Escape.KDOC.apply("canonical_hostname [aliases...]")),
+                () -> assertEquals("\\[Mozilla's code of conduct\\]\\[Mozilla CoC\\]",
+                        DocText.Escape.KDOC.apply("[Mozilla's code of conduct][Mozilla CoC]")),
+                () -> assertEquals("see [the docs](https://example.com) / * here",
+                        DocText.Escape.KDOC.apply("see [the docs](https://example.com) /* here")));
+    }
+
+    @Test
     void onlyAParenthesisedPhpTagValueIsQuoted() {
         assertAll(
                 () -> assertEquals("email", DocText.TagValue.PHPDOC.apply("email")),
                 () -> assertEquals("\"(^[a-zA-Z0-9._%+-]+)\"", DocText.TagValue.PHPDOC.apply("(^[a-zA-Z0-9._%+-]+)")),
                 () -> assertEquals("sold Sold pets", DocText.TagValue.PHPDOC.apply("sold Sold pets")));
+    }
+
+    @Test
+    void aLanguageCanKeepTheEdgesOfAFoldedLine() {
+        DocText text = new DocText(io.github.mridang.codegen.generators.node.NodeModelDescriptor.DESCRIPTOR);
+        org.junit.jupiter.api.Assertions.assertEquals(" a *\\/ b ", text.line(" a */ \n  b\n"));
+    }
+
+    @Test
+    void reStructuredTextMarkupIsEscaped() {
+        assertEquals("a\\*b \\`c\\` d\\_e \\|f", DocText.Escape.RST.apply("a*b `c` d_e |f"));
+    }
+
+    @Test
+    void onlyTheStarOfADocstringIsEscaped() {
+        assertEquals("a\\\\*b `c`", DocText.Escape.RST_STAR.apply("a*b `c`"));
+    }
+
+    @Test
+    void onlyTheTerminatorOfABlockCommentIsEscaped() {
+        assertEquals("a *\\/ <b>", DocText.Escape.BLOCK_END.apply("a */ <b>"));
+    }
+
+    @Test
+    void aCommentWithItsOwnEscapingDoesNotUseTheDocEscaping() {
+        assertEquals("a <b>\n# c",
+                of(JavaModelDescriptor.DESCRIPTOR).comment("a <b>\nc", "# ", DocText.Escape.NONE));
     }
 }

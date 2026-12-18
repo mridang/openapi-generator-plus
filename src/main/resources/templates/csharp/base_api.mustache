@@ -459,7 +459,7 @@ public abstract class BaseApi
         return cut >= 0 ? path[..cut] : path;
     }
 
-{{#decided.clientHasDigestAuth}}
+{{#csDigests}}
     /// <summary>The request target of a URL for a Digest answer: its path and query.</summary>
     private static string RequestTargetOf(string url)
     {
@@ -480,7 +480,7 @@ public abstract class BaseApi
         return challenge is not null && challenged.AcceptChallenge(challenge);
     }
 
-{{/decided.clientHasDigestAuth}}
+{{/csDigests}}
     /// <summary>The most of an error body a stream call reads before it raises the error.</summary>
     private const int StreamErrorBodyLimit = 64 * 1024;
 
@@ -629,7 +629,7 @@ public abstract class BaseApi
                     SetHeaderIgnoringCase(built, header.Key, header.Value);
                     _ = authKeys.Add(header.Key);
                 }
-{{#decided.clientHasDigestAuth}}
+{{#csDigests}}
 
                 /* A Digest authenticator answers the challenge it remembers up front (D192). */
                 if (effectiveAuth is IChallengeAuthenticator challenged
@@ -638,7 +638,7 @@ public abstract class BaseApi
                     SetHeaderIgnoringCase(built, "Authorization", answer);
                     _ = authKeys.Add("Authorization");
                 }
-{{/decided.clientHasDigestAuth}}
+{{/csDigests}}
 
                 Dictionary<string, string> cookies = effectiveAuth.GetCookieParams();
                 if (cookies.Count > 0)
@@ -940,12 +940,12 @@ public abstract class BaseApi
            reported below as the usual error. A single-use body source, or a
            multipart body holding one, was consumed by the first send and is never
            replayed, and the API key,
-           basic and bearer authenticators never replay.{{#decided.clientHasDigestAuth}} A Digest
+           basic and bearer authenticators never replay.{{#csDigests}} A Digest
            authenticator that accepts the response's challenge answers it in the
-           rebuilt headers and is replayed under the same rules (D192).{{/decided.clientHasDigestAuth}} */
+           rebuilt headers and is replayed under the same rules (D192).{{/csDigests}} */
         if (
             response.StatusCode == 401
-            && (effectiveAuth is IInvalidatableAuthenticator{{#decided.clientHasDigestAuth}} || AcceptsChallenge(effectiveAuth, response.Headers){{/decided.clientHasDigestAuth}})
+            && (effectiveAuth is IInvalidatableAuthenticator{{#csDigests}} || AcceptsChallenge(effectiveAuth, response.Headers){{/csDigests}})
             && DefaultApiClient.IsReplayableBody(requestBody)
         )
         {

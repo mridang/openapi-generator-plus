@@ -1,13 +1,14 @@
-import 'dart:io';
+import 'dart:io' as io;
 
 import 'package:petstore_client/petstore_client.dart';
 
 Future<void> main() async {
-  final host = Platform.environment['SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL'];
+  final host =
+      io.Platform.environment['SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL'];
   if (host == null) {
     throw StateError('SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL is not set');
   }
-  final token = Platform.environment['SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN'];
+  final token = io.Platform.environment['SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN'];
   if (token == null) {
     throw StateError('SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN is not set');
   }

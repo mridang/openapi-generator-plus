@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.rust;
 
+import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.operation.MultipartFileParts;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
@@ -55,6 +56,7 @@ import org.openapitools.codegen.GeneratorLanguage;
 import org.openapitools.codegen.SupportingFile;
 import org.openapitools.codegen.model.ModelMap;
 import org.openapitools.codegen.model.ModelsMap;
+import org.openapitools.codegen.CodegenModel;
 import org.openapitools.codegen.model.OperationsMap;
 import org.openapitools.codegen.utils.ModelUtils;
 import org.slf4j.Logger;
@@ -200,6 +202,8 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
     public void processOpts() {
         super.processOpts();
         additionalProperties.put("perSchemeAuthEntries", perSchemeAuthEntries);
+        additionalProperties.put(
+                "rustFile", new RustFileView(additionalProperties, docText(), this::headerCommentText));
 
         /* The environment-variable prefix of the credentials the client reads once at
          * construction ({PREFIX}_TOKEN, {PREFIX}_BASE_URL). */
@@ -611,8 +615,38 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
             result.put("hasJsonLinesStream", anyJsonLines);
             result.put("hasEventStream", anyEventStream || anyJsonLines);
             sanitizeServerEnumNames(operations.get("serverTypeDefs"));
+            attachViews(apiOps == null ? List.of() : apiOps);
+            result.put("rustApi", new RustApiView(result, operations, additionalProperties, docText()));
         }
         return result;
+    }
+
+    @Override
+    public Map<String, org.openapitools.codegen.model.ModelsMap> postProcessAllModels(
+            Map<String, org.openapitools.codegen.model.ModelsMap> objs) {
+        final Map<String, org.openapitools.codegen.model.ModelsMap> result = super.postProcessAllModels(objs);
+        for (final org.openapitools.codegen.model.ModelsMap models : result.values()) {
+            for (final org.openapitools.codegen.model.ModelMap entry : models.getModels()) {
+                final org.openapitools.codegen.CodegenModel model = entry.getModel();
+                model.vendorExtensions.put("rust", new RustModelView(model, docText()));
+                for (final org.openapitools.codegen.CodegenProperty property : model.vars) {
+                    property.vendorExtensions.put("rust", new RustFieldView(property, docText()));
+                }
+            }
+        }
+        return result;
+    }
+
+    /** Gives every operation and each of its parameters the view the logicless API template reads. */
+    private void attachViews(List<CodegenOperation> operations) {
+        for (final CodegenOperation op : operations) {
+            op.vendorExtensions.put("rust", new RustOperationView(op, docText()));
+            final List<CodegenParameter> parameters = allParameters(op);
+            parameters.addAll(op.allParams);
+            for (final CodegenParameter parameter : parameters) {
+                parameter.vendorExtensions.put("rust", new RustParameterView(parameter));
+            }
+        }
     }
 
     /**
@@ -712,6 +746,168 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         return "src/auth";
     }
 
+    /** {@inheritDoc} */
+    @Override
+    protected String headerCommentText(String text) {
+        return escapeBlockComment(io.github.mridang.codegen.generators.model.DocText.Unescape.DOUBLE_QUOTED.apply(text));
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String moduleDocText(String text) {
+        return docText().comment(text, "//! ");
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String blockCommentText(String text) {
+        return escapeBlockComment(text);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String bareIdentifier(String name) {
+        return name.startsWith("r#") ? name.substring(2) : name;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String optionalDefaultText(String value) {
+        return optionDefault(value);
+    }
+
+    /**
+     * How an API file writes the arguments of an operation: the declaration of each, the call that
+     * forwards them, and the lines a paginator derives from them. A form prints nothing for a slot
+     * that another form writes.
+     */
+    @Override
+    protected io.github.mridang.codegen.generators.operation.ArgumentSyntax argumentSyntax() {
+        return new io.github.mridang.codegen.generators.operation.ArgumentSyntax()
+                .form("declare", "*", "")
+                .form("declare", "path", "\n        %{name}: %{type},")
+                .form("declare", "body", "\n        %{name}: %{type},")
+                .form("declare", "body?", "\n        %{name}: Option<%{type}>,")
+                .form("declareServer", "*", "")
+                .form("declareServer", "server", "\n        server: Option<&dyn %{type}>,")
+                .form("declareOptions", "*", "")
+                .form("declareOptions", "options", "\n        options: Option<&%{type}>,")
+                .form("forward", "*", "")
+                .form("forward", "path", "\n            %{name},")
+                .form("forward", "body", "\n            %{name},")
+                .form("forwardServer", "*", "")
+                .form("forwardServer", "server", "\n            server,")
+                .form("forwardOptions", "*", "")
+                .form("forwardOptions", "options", "\n            options,")
+                .form("forwardPage", "*", "")
+                .form("forwardPage", "path", "\n                        %{name},")
+                .form("forwardPage", "body", "\n                        %{name},")
+                .form("forwardPage", "options", "\n                        page_options.as_ref(),")
+                .form("cloneLine", "*", "")
+                .form("cloneLine", "path", "\n                let %{name} = Clone::clone(&%{name});")
+                .form("cloneLine", "body", "\n                let %{name} = Clone::clone(&%{name});")
+                .form("baseOptionsLine", "*", "")
+                .form("baseOptionsLine", "options", "\n        let base_options: Option<%{type}> = options.cloned();")
+                .form("pageOptionsLine", "*", "")
+                .form("pageOptionsLine", "options", "                let page_options = base_options.clone();\n")
+                .form("exampleDeclare", "*", "")
+                .form("exampleDeclare", "path", "\n    %{name}: %{type},")
+                .form("exampleDeclare", "body", "\n    %{name}: %{type},")
+                .form("exampleDeclare", "body?", "\n    %{name}: Option<%{type}>,")
+                .form("exampleDeclareServer", "*", "")
+                .form("exampleDeclareServer", "server", "\n    server: Option<&dyn %{type}>,")
+                .form("exampleDeclareOptions", "*", "")
+                .form("exampleDeclareOptions", "options", "\n    options: Option<&%{type}>,")
+                .form("exampleForward", "*", "")
+                .form("exampleForward", "path", "%{name}, ")
+                .form("exampleForward", "body", "%{name}, ")
+                .form("exampleForwardServer", "*", "")
+                .form("exampleForwardServer", "server", "server, ")
+                .form("exampleForwardOptions", "*", "")
+                .form("exampleForwardOptions", "options", "options")
+                .form("exampleNoneServer", "*", "")
+                .form("exampleNoneServer", "server", "None, ")
+                .form("exampleNoneOptions", "*", "")
+                .form("exampleNoneOptions", "options", "None")
+                .form("fakeFormat", "*", "")
+                .form("fakeFormat", "path", "{:?},")
+                .form("fakeFormatOptions", "*", "")
+                .form("fakeFormatOptions", "options", " options={}")
+                .form("fakeArgument", "*", "")
+                .form("fakeArgument", "path", "%{name}, ")
+                .form("fakeArgumentOptions", "*", "")
+                .form("fakeArgumentOptions", "options", "options.is_some()")
+                .form("optionsDoc", "*", "")
+                .form("optionsDoc", "options",
+                        "    /// * `options`: Options for query, header, form, and cookie parameters.\n");
+    }
+
+    /**
+     * How an API file writes a parameter that is read from the Options struct: a required one is
+     * read in place, an optional one inside the block that binds it as {@code val}.
+     */
+    @Override
+    protected io.github.mridang.codegen.generators.PresenceSyntax parameterSyntax() {
+        return new io.github.mridang.codegen.generators.PresenceSyntax()
+                .form("partOpen", "required", "            ")
+                .form("partOpen", "optional",
+                        "            if let Some(ref val) = opts.%{name} {\n                ")
+                .form("partClose", "required", "")
+                .form("partClose", "optional", "\n            }")
+                .form("valueIndent", "required", "")
+                .form("valueIndent", "optional", "        ")
+                .form("valueClose", "required", "")
+                .form("valueClose", "optional", "\n            }\n        }")
+                .form("objectPairsNote", "required",
+                        "        /* An object-valued parameter in form style with explode=true becomes one\n"
+                                + "         * `name=value` pair per property, in declaration order (D47). */\n")
+                .form("objectPairsNote", "optional", "")
+                .form("partValue", "required", "opts.%{name}")
+                .form("partValue", "optional", "val")
+                .form("partBorrowed", "required", "&opts.%{name}")
+                .form("partBorrowed", "optional", "val");
+    }
+
+    /** How a model file writes a field where the text depends on whether it is required. */
+    @Override
+    protected io.github.mridang.codegen.generators.PresenceSyntax fieldSyntax() {
+        return new io.github.mridang.codegen.generators.PresenceSyntax()
+                .form("constructorParameter", "required", "%{name}: %{type}, ")
+                .form("constructorParameter", "optional", "")
+                .form("assignedValue", "required", "%{name}")
+                .form("assignedValue", "optional", "Some(%{name})");
+    }
+
+    /** How the constraint validator of the language is written. */
+    @Override
+    protected io.github.mridang.codegen.generators.ConstraintSyntax constraintSyntax() {
+        return io.github.mridang.codegen.generators.ConstraintSyntax.declare()
+                .rule("checkKind", "", "%{Keyword}")
+                .rule("checkLimit", "pattern", "0.0")
+                .rule("checkLimit", "+limitDouble", "%{limitDouble}")
+                .rule("checkLimit", "", "%{limit}.0")
+                .rule("checkPattern", "pattern", "%{pattern}")
+                .rule("checkPattern", "", "");
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String docProseText(String text) {
+        return io.github.mridang.codegen.generators.model.DocText.Escape.RUSTDOC.apply(io.github.mridang.codegen.generators.model.DocText.Unescape.DOUBLE_QUOTED.apply(text));
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String docBlockText(String text) {
+        return docLines(text);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String docLineText(String text) {
+        return text;
+    }
+
     /**
      * Adds the {@code rustdoc} lambda. Spec descriptions are prose, but rustdoc
      * reads a doc comment as Markdown: {@code <admin>} becomes an unclosed HTML
@@ -722,31 +918,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
     @Override
     protected ImmutableMap.Builder<String, Mustache.Lambda> addMustacheLambdas() {
         return super.addMustacheLambdas()
-                // A name without its raw-identifier prefix, for the names built from it (with_type).
-                .put(
-                        "unraw",
-                        (fragment, writer) -> {
-                            final String name = fragment.execute();
-                            writer.write(name.startsWith("r#") ? name.substring(2) : name);
-                        })
-                .put(
-                        "rustdoc",
-                        (fragment, writer) -> writer.write(io.github.mridang.codegen.generators.model.DocText.Escape.RUSTDOC.apply(fragment.execute())))
-                // An optional field's default is already an Option: a null default is None, not Some(None).
-                .put(
-                        "optionDefault",
-                        (fragment, writer) -> writer.write(optionDefault(fragment.execute())))
-                .put(
-                        "docCommentInner",
-                        (fragment, writer) ->
-                                writer.write(docText().comment(fragment.execute(), "//! ")))
-                .put(
-                        "blockComment",
-                        (fragment, writer) -> writer.write(escapeBlockComment(fragment.execute())))
-                // A multi-line example is a block of doc lines: every line needs the doc prefix.
-                .put(
-                        "docLines",
-                        (fragment, writer) -> writer.write(docLines(fragment.execute())))
                 .put(
                         "rustString",
                         (fragment, writer) ->
@@ -916,9 +1087,11 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         }
         final boolean bearer = spec.kind() == SchemeKind.BEARER;
         ctx.put("isBearer", bearer);
+        ctx.put("rust", new RustSchemeView(ctx));
         final String stem =
                 spec.fileStem();
         final Map<String, Object> entry = new HashMap<>();
+        entry.put("rust", new RustSchemeView(entry));
         entry.put("className", ctx.get("className"));
         entry.put("schemeId", spec.schemeName());
         entry.put("fieldName", NamingConvention.SNAKE_CASE.apply(spec.schemeName()));
@@ -949,42 +1122,12 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         entry.put("emptyVariableBhv", emptyVariableBhv != null);
         entry.put("emptyVariableToken", emptyVariableBhv == null ? "" : emptyVariableBhv);
         entry.put("firstParam", envParams.isEmpty() ? "" : envParams.get(0).get("name"));
-        final List<String> explicitArgs = new ArrayList<>();
-        final List<String> bareArgs = new ArrayList<>();
-        for (final Map<String, String> param : credentialParams) {
-            final String name = param.get("name");
-            if ("true".equals(param.get("isCredential"))) {
-                explicitArgs.add("Some(\"explicit-" + name + "\")");
-                bareArgs.add("None");
-            } else if ("host".equals(name)) {
-                explicitArgs.add("\"https://api.example.com\"");
-                bareArgs.add("\"https://api.example.com\"");
-            } else {
-                explicitArgs.add("\"https://app.example.com/callback\"");
-                bareArgs.add("\"https://app.example.com/callback\"");
-            }
-        }
-        entry.put("explicitArgs", String.join(", ", explicitArgs));
-        entry.put("bareArgs", String.join(", ", bareArgs));
+        entry.put("credentialParams", credentialParams);
         /* A scheme with two or more credential fields also gets a mixed call (catalogue auth024):
          * the first field is passed, the others come from their own variables. */
         final boolean mixedOnce = envParams.size() >= 2 && claimFirstScheme("mixed_fields", spec);
         entry.put("mixedOnce", mixedOnce);
         if (mixedOnce) {
-            final List<String> mixedArgs = new ArrayList<>();
-            boolean firstDone = false;
-            for (final Map<String, String> param : credentialParams) {
-                final String name = param.get("name");
-                if ("true".equals(param.get("isCredential"))) {
-                    mixedArgs.add(firstDone ? "None" : "Some(\"explicit-" + name + "\")");
-                    firstDone = true;
-                } else if ("host".equals(name)) {
-                    mixedArgs.add("\"https://api.example.com\"");
-                } else {
-                    mixedArgs.add("\"https://app.example.com/callback\"");
-                }
-            }
-            entry.put("mixedArgs", String.join(", ", mixedArgs));
             entry.put("restEnvParams", new ArrayList<>(envParams.subList(1, envParams.size())));
             entry.put("secondEnvName", envParams.get(1).get("envName"));
         }
@@ -1048,6 +1191,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
             }
         }
 
+        context.put("rustOptions", new RustOptionsView(options, docText()));
         context.put("packageName", packageName);
         /* The glob import of the models is written only when a field resolves through it. */
         context.put("hasModelParams", optionsParams.stream().anyMatch(p -> !decidedModels(p).isEmpty()));
@@ -1061,9 +1205,11 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
      * Whether the operation's signature or request body names a generated model, which is what
      * the {@code use crate::models::*;} glob of its API file resolves.
      */
-    private static boolean opNamesModel(final CodegenOperation op) {
-        final boolean returnsModel = op.returnProperty != null && referencesModel(op.returnProperty);
-        return returnsModel || allParameters(op).stream().anyMatch(BetterRustCodegen::referencesModel);
+    private boolean opNamesModel(final CodegenOperation op) {
+        /* The shared walker knows the models of the operation. The flags of the return property do
+         * not: a model with properties and additionalProperties looks like a map there. */
+        return !decidedOperation(op).models().isEmpty()
+                || allParameters(op).stream().anyMatch(BetterRustCodegen::referencesModel);
     }
 
     /**
@@ -1090,23 +1236,29 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
 
     /**
      * Whether the operation serializes a parameter through {@code value_serializer}: every
-     * path, query, header, cookie and form parameter does, and a request body does not.
+     * path, query, header and cookie parameter does, a form field does only when its Encoding
+     * Object styles it like a query parameter, and a request body does not.
      */
     private static boolean opUsesValueSerializer(final CodegenOperation op) {
         return !op.pathParams.isEmpty()
                 || !op.queryParams.isEmpty()
                 || !op.headerParams.isEmpty()
                 || !op.cookieParams.isEmpty()
-                || !op.formParams.isEmpty();
+                || op.formParams.stream().anyMatch(BetterRustCodegen::isStyledFormField);
+    }
+
+    /** Whether the form field is styled like a query parameter (D165). */
+    private static boolean isStyledFormField(final CodegenParameter parameter) {
+        return Boolean.TRUE.equals(parameter.vendorExtensions.get("formStyled"));
     }
 
     /**
-     * Whether the operation matches on a {@code SerializedValue}: a path parameter, a query,
-     * header or cookie parameter that is not sent as JSON content, or a form field.
+     * Whether the operation matches on a {@code SerializedValue}: a path parameter, or a query,
+     * header or cookie parameter that is not sent as JSON content. A form field never does: a
+     * styled one goes through {@code styled_form_pairs}.
      */
     private static boolean opUsesSerializedValue(final CodegenOperation op) {
         return !op.pathParams.isEmpty()
-                || !op.formParams.isEmpty()
                 || op.queryParams.stream().anyMatch(p -> p.getContent() == null || p.getContent().isEmpty())
                 || op.headerParams.stream().anyMatch(p -> p.getContent() == null || p.getContent().isEmpty())
                 || op.cookieParams.stream().anyMatch(p -> p.getContent() == null || p.getContent().isEmpty());
@@ -1130,12 +1282,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
      * top-level enum, i.e. whether the options struct that carries it needs
      * {@code use crate::models::*;}.
      */
-    private static boolean referencesModel(CodegenProperty property) {
-        return property.isModel
-                || property.isEnumRef
-                || (property.items != null && referencesModel(property.items));
-    }
-
     private static boolean referencesModel(CodegenParameter parameter) {
         if (parameter.isModel || parameter.isEnumRef) {
             return true;
@@ -1179,10 +1325,15 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                     row.put(
                             "snakeName",
                             NamingConvention.SNAKE_CASE.apply(Objects.requireNonNull((String) row.get("className"))));
+                    row.put("rust", new RustSchemaErrorView(row));
                 }
             }
         }
         final Map<String, Object> data = super.postProcessSupportingFileData(objs);
+        data.put("rustClient", new RustClientView(data, docText(), text -> {
+            final String literal = toDoubleQuotedLiteral(text);
+            return literal.substring(1, literal.length() - 1);
+        }));
         data.put(
                 "hasEventStreamOperation",
                 Boolean.TRUE.equals(data.get("hasSseStreamOperation"))
@@ -1196,8 +1347,8 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
      */
     @Override
     protected void printPagination(DecidedPagination paged, CodegenOperation op, Map<String, Object> view) {
-        view.put("paginatorType", "Paginator<" + paged.itemType() + ", "
-                + (paged.urlPaged() ? "()" : paged.cursorType()) + ", " + op.returnType + ">");
+        view.put("paginatorItem", paged.itemType());
+        view.put("paginatorCursor", paged.cursorType());
     }
 
     @Override
@@ -1358,15 +1509,14 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                              * crate-internal) is declared but not re-exported:
                              * a glob that re-exports nothing is a rustc
                              * warning, not a no-op. */
-                            .map(name -> Map.<String, Object>of(
-                                    "name", name,
-                                    "reexport", exportsPublicItems(dir.resolve(name + ".rs"))))
+                            .map(name -> RustClientView.moduleRow(
+                                    name, exportsPublicItems(dir.resolve(name + ".rs"))))
                             .collect(Collectors.toList());
 
             final Map<String, Object> ctx = new HashMap<>();
             ctx.put("modules", modules);
-            ctx.put("hasOptions",
-                    dir.endsWith("api") && Files.isDirectory(dir.resolve("options")));
+            ctx.put("optionModules", OptionalBlock.when(
+                    dir.endsWith("api") && Files.isDirectory(dir.resolve("options"))));
 
             writeFile(dir.resolve("mod.rs").toString(),
                     renderOptionsTemplate("module_index.mustache", ctx));
@@ -1422,6 +1572,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         if (responseHeadersModules.contains(module)) {
             return Map.of();
         }
+        context.put("rustHeaders", new RustHeadersView(headers, docText()));
         return Map.of("api/response_headers.mustache",
                 Path.of(getOutputDir(), "src", "api", "options", module + ".rs").toString());
     }

@@ -1416,9 +1416,8 @@ func TestApiError_TheErrorFactoryOfAnOperationIsChosenByExactStatusThenRangeThen
 		}
 	}
 }
-{{#hasErrorSchemas}}
-{{#errorSchemas}}
-{{#-first}}
+{{#goClient.errorSchemaTests}}
+{{#first}}
 
 // bhv: errors204
 func TestApiError_ABodyThatDoesNotMatchItsDeclaredErrorSchemaKeepsTheRawBodyAndACause(t *testing.T) {
@@ -1442,14 +1441,13 @@ func TestApiError_ABodyThatDoesNotMatchItsDeclaredErrorSchemaKeepsTheRawBodyAndA
 		t.Errorf("expected the request path without its query, got %q", apiErr.RequestPath())
 	}
 }
-{{/-first}}
-{{/errorSchemas}}
+{{/first}}
 
-{{#errorSchemas}}{{#-first}}
+
 // bhv: langgo126
 func TestApiError_ATypedErrorMatchesEveryLevelOfItsHierarchyAboveIt(t *testing.T) {
 	t.Parallel()
-{{/-first}}
+{{#schemas}}
 	t.Run("{{{className}}}", func(t *testing.T) {
 		got := apierrors.New{{{className}}}FromResponse("GET", "/x?q=1", {{sampleStatus}}, apierrors.NewResponseHeaders(map[string][]string{"x-request-id": {"r1"}}), `{"code":7,"error":{"code":"denied"}}`)
 		typed, ok := got.(*apierrors.{{{className}}})
@@ -1478,11 +1476,9 @@ func TestApiError_ATypedErrorMatchesEveryLevelOfItsHierarchyAboveIt(t *testing.T
 			t.Error("expected errors.As to reach the {{errorPrefix}}Exception root")
 		}
 	})
-{{#-last}}
+{{/schemas}}
 }
-{{/-last}}
-{{/errorSchemas}}
-{{/hasErrorSchemas}}
+{{/goClient.errorSchemaTests}}
 
 // A carriage return, line feed or other control character in a response body appears escaped in the rendered message.
 // bhv: errors085

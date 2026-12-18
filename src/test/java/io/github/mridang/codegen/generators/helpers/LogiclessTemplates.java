@@ -1,0 +1,123 @@
+package io.github.mridang.codegen.generators.helpers;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+/**
+ * Checks the templates that are marked finished against the logicless rule: a template holds variables,
+ * partials that are finished themselves, and loops over lists that Java prepared, and nothing else. The
+ * finished templates and the loops they may open are listed per language in {@code
+ * src/test/resources/thin-templates/logicless/<lang>.txt}.
+ */
+public final class LogiclessTemplates {
+
+  private static final Pattern COMMENT = Pattern.compile("\\{\\{!.*?}}", Pattern.DOTALL);
+  private static final Pattern TAG = Pattern.compile("\\{\\{\\s*([#^>=])\\s*([^}\\s]*)");
+
+  private LogiclessTemplates() {}
+
+  /**
+   * What is wrong with one template.
+   *
+   * @param path the template, relative to the templates directory
+   * @param text its source
+   * @param finished the templates marked finished
+   * @param loops the section names a finished template may open
+   * @return one message per tag that breaks the rule, empty when none does
+   */
+  public static List<String> problems(String path, String text, Set<String> finished, Set<String> loops) {
+    final List<String> problems = new ArrayList<>();
+    final String language = path.substring(0, path.indexOf('/') + 1);
+    final Matcher m = TAG.matcher(COMMENT.matcher(text).replaceAll(""));
+    while (m.find()) {
+      final String kind = m.group(1);
+      final String name = m.group(2);
+      if ("^".equals(kind)) {
+        problems.add(path + ": inverted section {{^" + name + "}}");
+      } else if ("=".equals(kind)) {
+        problems.add(path + ": the delimiters are changed, so the template cannot be checked");
+      } else if ("#".equals(kind) && !loops.contains(name)) {
+        problems.add(path + ": section {{#" + name + "}} is not a listed loop over a prepared list");
+      } else if (">".equals(kind) && !finished.contains(language + name + ".mustache")) {
+        problems.add(path + ": partial {{>" + name + "}} is not marked finished");
+      }
+    }
+    return problems;
+  }
+
+  /**
+   * The templates that no language's list marks finished.
+   *
+   * @param lists the directory of the per-language lists
+   * @param templates the templates directory
+   * @return the unmarked templates, relative to the templates directory and sorted
+   * @throws IOException when a list or the templates directory cannot be read
+   */
+  public static List<String> unfinished(Path lists, Path templates) throws IOException {
+    final Set<String> finished = new HashSet<>();
+    try (Stream<Path> found = Files.list(lists)) {
+      for (final Path file : found.filter(p -> p.toString().endsWith(".txt")).collect(Collectors.toList())) {
+        for (final String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
+          if (line.startsWith("template ")) {
+            finished.add(line.substring(9).trim());
+          }
+        }
+      }
+    }
+    try (Stream<Path> found = Files.walk(templates)) {
+      return found
+          .filter(p -> p.toString().endsWith(".mustache"))
+          .map(p -> templates.relativize(p).toString().replace('\\', '/'))
+          .filter(path -> !finished.contains(path))
+          .sorted()
+          .collect(Collectors.toList());
+    }
+  }
+
+  /**
+   * What is wrong with all the finished templates, language by language.
+   *
+   * @param lists the directory of the per-language lists
+   * @param templates the templates directory
+   * @return one message per problem
+   * @throws IOException when a list or a template cannot be read
+   */
+  public static List<String> problems(Path lists, Path templates) throws IOException {
+    final List<Path> files = new ArrayList<>();
+    try (Stream<Path> found = Files.list(lists)) {
+      found.filter(p -> p.toString().endsWith(".txt")).sorted().forEach(files::add);
+    }
+    final List<String> problems = new ArrayList<>();
+    for (final Path file : files) {
+      final Set<String> finished = new HashSet<>();
+      final Set<String> loops = new HashSet<>();
+      for (final String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
+        if (line.startsWith("template ")) {
+          finished.add(line.substring(9).trim());
+        } else if (line.startsWith("loop ")) {
+          loops.add(line.substring(5).trim());
+        }
+      }
+      finished.stream().sorted().forEach(path -> {
+        try {
+          problems.addAll(
+              problems(path, Files.readString(templates.resolve(path), StandardCharsets.UTF_8), finished, loops));
+        } catch (IOException e) {
+          throw new UncheckedIOException(e);
+        }
+      });
+    }
+    return problems;
+  }
+}

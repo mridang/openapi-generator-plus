@@ -88,7 +88,9 @@ class ReadingShape(
 
     internal object Serializer : kotlinx.serialization.KSerializer<ReadingShape> {
         override val descriptor =
-            kotlinx.serialization.descriptors.buildClassSerialDescriptor("ReadingShape")
+            kotlinx.serialization.descriptors.buildClassSerialDescriptor("ReadingShape") {
+                annotations = listOf(com.example.petstore.UnionWrapper())
+            }
 
         @Suppress("UNCHECKED_CAST")
         override fun serialize(
@@ -154,7 +156,8 @@ class ReadingShape(
                 if (element == null) {
                     try {
                         element =
-                            typedJson.encodeToJsonElement(
+                            com.example.petstore.ObjectSerializer.encodeVariant(
+                                typedJson,
                                 kotlinx.serialization.serializer<List<String>>(),
                                 instance as List<String>,
                             )
@@ -165,7 +168,8 @@ class ReadingShape(
                 if (element == null) {
                     try {
                         element =
-                            typedJson.encodeToJsonElement(
+                            com.example.petstore.ObjectSerializer.encodeVariant(
+                                typedJson,
                                 kotlinx.serialization.serializer<Map<String, String>>(),
                                 instance as Map<String, String>,
                             )

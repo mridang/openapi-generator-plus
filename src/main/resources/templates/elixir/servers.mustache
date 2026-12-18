@@ -16,37 +16,37 @@ defmodule {{moduleName}}.Servers do
       url = {{moduleName}}.Servers.server_1() |> {{moduleName}}.ServerConfiguration.url(%{"environment" => "staging"})
   """
 
-{{#serverConfigs}}
+{{#ex.serverConfigs}}
   @doc ~S"""
-  Server {{serverIndex}}: {{{serverUrl}}}{{#serverDescription}}
+  Server {{serverIndex}}: {{{serverUrl}}}{{#exDescriptionDocs}}
 
-  {{#lambda.docComment}}{{{serverDescription}}}{{/lambda.docComment}}{{/serverDescription}}
+  {{{.}}}{{/exDescriptionDocs}}
   """
   @spec server_{{serverIndex}}() :: {{moduleName}}.ServerConfiguration.t()
   def server_{{serverIndex}} do
     %{{moduleName}}.ServerConfiguration{
-      url_template: {{#lambda.quotedLiteral}}{{{serverUrl}}}{{/lambda.quotedLiteral}},
-      description: {{#serverDescription}}{{#lambda.quotedLiteral}}{{{serverDescription}}}{{/lambda.quotedLiteral}}{{/serverDescription}}{{^serverDescription}}nil{{/serverDescription}},
-      variables: {{#hasVariables}}%{
+      url_template: {{{urlLiteral}}},
+      description: {{#exDescriptionLiterals}}{{{.}}}{{/exDescriptionLiterals}}{{#exNoDescription}}nil{{/exNoDescription}},
+      variables: {{#exVariableMaps}}%{
 {{#serverVariables}}        "{{{varName}}}" => %{{moduleName}}.ServerVariable{
-          default_value: {{#lambda.quotedLiteral}}{{{varDefault}}}{{/lambda.quotedLiteral}},
-          description: {{#varDescription}}{{#lambda.quotedLiteral}}{{{varDescription}}}{{/lambda.quotedLiteral}}{{/varDescription}}{{^varDescription}}nil{{/varDescription}},
-          enum_values: {{#hasEnumValues}}[{{#varEnumValues}}{{#lambda.quotedLiteral}}{{{.}}}{{/lambda.quotedLiteral}}{{^-last}}, {{/-last}}{{/varEnumValues}}]{{/hasEnumValues}}{{^hasEnumValues}}[]{{/hasEnumValues}}
-        }{{^-last}},{{/-last}}
-{{/serverVariables}}      }{{/hasVariables}}{{^hasVariables}}%{}{{/hasVariables}},
-      name: {{#serverName}}{{#lambda.quotedLiteral}}{{{serverName}}}{{/lambda.quotedLiteral}}{{/serverName}}{{^serverName}}nil{{/serverName}}
+          default_value: {{{defaultLiteral}}},
+          description: {{#exDescriptionLiterals}}{{{.}}}{{/exDescriptionLiterals}}{{#exNoDescription}}nil{{/exNoDescription}},
+          enum_values: [{{#enumValues}}{{{literal}}}{{spacedComma}}{{/enumValues}}]
+        }{{comma}}
+{{/serverVariables}}      }{{/exVariableMaps}}{{#exNoVariables}}%{}{{/exNoVariables}},
+      name: {{#exNameLiterals}}{{{.}}}{{/exNameLiterals}}{{#exNoName}}nil{{/exNoName}}
     }
   end
 
-{{/serverConfigs}}
+{{/ex.serverConfigs}}
   @doc """
   All server configurations in declaration order.
   """
   @spec all() :: [{{moduleName}}.ServerConfiguration.t()]
   def all do
     [
-{{#serverConfigs}}      server_{{serverIndex}}(){{^-last}},{{/-last}}
-{{/serverConfigs}}    ]
+{{#ex.serverConfigs}}      server_{{serverIndex}}(){{comma}}
+{{/ex.serverConfigs}}    ]
   end
 
   @doc """

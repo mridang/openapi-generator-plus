@@ -1,24 +1,24 @@
-{{#licenseIsSpdx}}# SPDX-License-Identifier: {{licenseId}}{{/licenseIsSpdx}}{{^licenseIsSpdx}}# License: {{licenseId}}{{/licenseIsSpdx}}
+{{#dartSpdxLicense}}# SPDX-License-Identifier: {{licenseId}}{{/dartSpdxLicense}}{{#dartOtherLicense}}# License: {{licenseId}}{{/dartOtherLicense}}
 name: {{packageName}}
-{{#appDescription}}
+{{#dartDescriptions}}
 description: "{{{.}}}"
-{{/appDescription}}
-{{^appDescription}}
-description: "Generated API client for {{#appName}}{{{.}}}{{/appName}}"
-{{/appDescription}}
+{{/dartDescriptions}}
+{{#dartDefaultDescriptions}}
+description: "Generated API client for {{{.}}}"
+{{/dartDefaultDescriptions}}
 version: {{{packageVersion}}}
-{{#homepageUrl}}
-homepage: {{#lambda.doubleQuoted}}{{{.}}}{{/lambda.doubleQuoted}}
-{{/homepageUrl}}
-{{#repositoryUrl}}
-repository: {{#lambda.doubleQuoted}}{{{.}}}{{/lambda.doubleQuoted}}
-{{/repositoryUrl}}
-{{#issueTrackerUrl}}
-issue_tracker: {{#lambda.doubleQuoted}}{{{.}}}{{/lambda.doubleQuoted}}
-{{/issueTrackerUrl}}
-{{#documentationUrl}}
-documentation: {{#lambda.doubleQuoted}}{{{.}}}{{/lambda.doubleQuoted}}
-{{/documentationUrl}}
+{{#dartHomepageUrl}}
+homepage: "{{{.}}}"
+{{/dartHomepageUrl}}
+{{#dartRepositoryUrl}}
+repository: "{{{.}}}"
+{{/dartRepositoryUrl}}
+{{#dartIssueTrackerUrl}}
+issue_tracker: "{{{.}}}"
+{{/dartIssueTrackerUrl}}
+{{#dartDocumentationUrl}}
+documentation: "{{{.}}}"
+{{/dartDocumentationUrl}}
 
 environment:
   sdk: '>=3.11.0 <4.0.0'

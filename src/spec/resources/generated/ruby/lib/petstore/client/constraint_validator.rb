@@ -29,6 +29,7 @@ module Petstore::Client
       nil
     end
     ALLOWANCE_LABEL_PATTERN = compile('^[a-z]+$')
+    ALLOWANCE_BADGE_CODE_PATTERN = compile('^[A-Z]+$')
     EDGE_CASES_SLUG_PATTERN = compile('^\\d+/[a-z]+$')
     PET_NICKNAME_PATTERN = compile('^(?!admin)[a-z\']+$')
     PET_WITH_OWNER_NICKNAME_PATTERN = compile('^(?!admin)[a-z\']+$')
@@ -54,6 +55,7 @@ module Petstore::Client
     # @return [void]
     def self.validate_value(value, prefix)
       return check_allowance(value, prefix) if value.instance_of?(::Petstore::Client::Models::Allowance)
+      return check_allowance_badge(value, prefix) if value.instance_of?(::Petstore::Client::Models::AllowanceBadge)
       return check_allowance_tier(value, prefix) if value.instance_of?(::Petstore::Client::Models::AllowanceTier)
       return check_edge_cases(value, prefix) if value.instance_of?(::Petstore::Client::Models::EdgeCases)
       return check_order(value, prefix) if value.instance_of?(::Petstore::Client::Models::Order)
@@ -125,6 +127,24 @@ module Petstore::Client
       unless field.nil?
         path = "#{prefix}parts"
         field.each_with_index { |item, index| validate_value(item, "#{path}[#{index}].") }
+      end
+      field = value.badges
+      unless field.nil?
+        path = "#{prefix}badges"
+        field.each_with_index { |item, index| validate_value(item, "#{path}[#{index}].") }
+      end
+      nil
+    end
+
+    # Checks the properties of a {Models::AllowanceBadge} in declaration order.
+    # @param value [Models::AllowanceBadge] the model
+    # @param prefix [String] the path of the model, ending in a dot when not empty
+    # @return [void]
+    def self.check_allowance_badge(value, prefix)
+      field = value.code
+      unless field.nil?
+        path = "#{prefix}code"
+        fail_at(path, 'must match the pattern ^[A-Z]+$') if mismatch?(ALLOWANCE_BADGE_CODE_PATTERN, field)
       end
       nil
     end
@@ -415,6 +435,7 @@ module Petstore::Client
     end
     private_class_method :compile, :validate_value, :mismatch?, :below?, :above?, :multiple_of?, :fail_at,
                          :check_allowance,
+                         :check_allowance_badge,
                          :check_allowance_tier,
                          :check_edge_cases,
                          :check_order,

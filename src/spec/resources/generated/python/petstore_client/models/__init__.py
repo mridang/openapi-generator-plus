@@ -13,6 +13,9 @@ from petstore_client.models.access_refusal_error import (
     AccessRefusalError as AccessRefusalError,
 )
 from petstore_client.models.account import Account as Account
+from petstore_client.models.acknowledge_notice_request import (
+    AcknowledgeNoticeRequest as AcknowledgeNoticeRequest,
+)
 from petstore_client.models.add_pet_photos_request import (
     AddPetPhotosRequest as AddPetPhotosRequest,
 )
@@ -22,6 +25,7 @@ from petstore_client.models.adoption_result import AdoptionResult as AdoptionRes
 from petstore_client.models.alias_containers import AliasContainers as AliasContainers
 from petstore_client.models.alias_of_union import AliasOfUnion as AliasOfUnion
 from petstore_client.models.allowance import Allowance as Allowance
+from petstore_client.models.allowance_badge import AllowanceBadge as AllowanceBadge
 from petstore_client.models.allowance_tier import AllowanceTier as AllowanceTier
 from petstore_client.models.api_response import ApiResponse as ApiResponse
 from petstore_client.models.append_pet_note_request import (
@@ -42,6 +46,10 @@ from petstore_client.models.binary_vault import BinaryVault as BinaryVault
 from petstore_client.models.blobs import Blobs as Blobs
 from petstore_client.models.bucket import Bucket as Bucket
 from petstore_client.models.car import Car as Car
+from petstore_client.models.catalog_entry import CatalogEntry as CatalogEntry
+from petstore_client.models.catalog_entry_base import (
+    CatalogEntryBase as CatalogEntryBase,
+)
 from petstore_client.models.category import Category as Category
 from petstore_client.models.circle import Circle as Circle
 from petstore_client.models.client_error_model import (
@@ -59,6 +67,7 @@ from petstore_client.models.count_shelves_response import (
 )
 from petstore_client.models.counters import Counters as Counters
 from petstore_client.models.coverage import Coverage as Coverage
+from petstore_client.models.crew_roster import CrewRoster as CrewRoster
 from petstore_client.models.decimal_containers import (
     DecimalContainers as DecimalContainers,
 )
@@ -75,6 +84,7 @@ from petstore_client.models.edge_cases import EdgeCases as EdgeCases
 from petstore_client.models.employee import Employee as Employee
 from petstore_client.models.enum_flags import EnumFlags as EnumFlags
 from petstore_client.models.environment import Environment as Environment
+from petstore_client.models.episode_entry import EpisodeEntry as EpisodeEntry
 from petstore_client.models.error import Error as Error
 from petstore_client.models.file import File as File
 from petstore_client.models.file2 import File2 as File2
@@ -82,9 +92,13 @@ from petstore_client.models.format_defaults import FormatDefaults as FormatDefau
 from petstore_client.models.freeform import Freeform as Freeform
 from petstore_client.models.fulfilment_state import FulfilmentState as FulfilmentState
 from petstore_client.models.geo_point import GeoPoint as GeoPoint
+from petstore_client.models.get_staging_pet_info_server_model import (
+    GetStagingPetInfoServerModel as GetStagingPetInfoServerModel,
+)
 from petstore_client.models.get_workspace_window_parameter import (
     GetWorkspaceWindowParameter as GetWorkspaceWindowParameter,
 )
+from petstore_client.models.ipam import IPAM as IPAM
 from petstore_client.models.id_or_code import IdOrCode as IdOrCode
 from petstore_client.models.journal_entry import JournalEntry as JournalEntry
 from petstore_client.models.label import Label as Label
@@ -96,6 +110,7 @@ from petstore_client.models.ledger import Ledger as Ledger
 from petstore_client.models.letter import Letter as Letter
 from petstore_client.models.letter_route import LetterRoute as LetterRoute
 from petstore_client.models.lines_entry import LinesEntry as LinesEntry
+from petstore_client.models.loose_listing import LooseListing as LooseListing
 from petstore_client.models.measurement import Measurement as Measurement
 from petstore_client.models.medication import Medication as Medication
 from petstore_client.models.member_not_found import MemberNotFound as MemberNotFound
@@ -108,6 +123,10 @@ from petstore_client.models.moments import Moments as Moments
 from petstore_client.models.native_values import NativeValues as NativeValues
 from petstore_client.models.nested_map_holder import NestedMapHolder as NestedMapHolder
 from petstore_client.models.note import Note as Note
+from petstore_client.models.notice_acknowledgement import (
+    NoticeAcknowledgement as NoticeAcknowledgement,
+)
+from petstore_client.models.nullable_balance import NullableBalance as NullableBalance
 from petstore_client.models.nullable_containers import (
     NullableContainers as NullableContainers,
 )
@@ -150,6 +169,8 @@ from petstore_client.models.photo_metadata_location import (
 from petstore_client.models.plan_shelves_request import (
     PlanShelvesRequest as PlanShelvesRequest,
 )
+from petstore_client.models.platform import Platform as Platform
+from petstore_client.models.port_exposure import PortExposure as PortExposure
 from petstore_client.models.post_note_request import PostNoteRequest as PostNoteRequest
 from petstore_client.models.price_bounds import PriceBounds as PriceBounds
 from petstore_client.models.priority import Priority as Priority
@@ -191,6 +212,7 @@ from petstore_client.models.reserved_word_required import (
 from petstore_client.models.result import Result as Result
 from petstore_client.models.retention_length import RetentionLength as RetentionLength
 from petstore_client.models.roster import Roster as Roster
+from petstore_client.models.runtime import Runtime as Runtime
 from petstore_client.models.sensors import Sensors as Sensors
 from petstore_client.models.separator import Separator as Separator
 from petstore_client.models.set_pet_avatar_request import (
@@ -219,6 +241,9 @@ from petstore_client.models.state_conflict import StateConflict as StateConflict
 from petstore_client.models.stock_item import StockItem as StockItem
 from petstore_client.models.strict_tag import StrictTag as StrictTag
 from petstore_client.models.submit_ticket import SubmitTicket as SubmitTicket
+from petstore_client.models.submit_ticket_options_model import (
+    SubmitTicketOptionsModel as SubmitTicketOptionsModel,
+)
 from petstore_client.models.subscription import Subscription as Subscription
 from petstore_client.models.surgery import Surgery as Surgery
 from petstore_client.models.swatch import Swatch as Swatch
@@ -229,6 +254,12 @@ from petstore_client.models.task import Task as Task
 from petstore_client.models.text_choice import TextChoice as TextChoice
 from petstore_client.models.text_entry import TextEntry as TextEntry
 from petstore_client.models.thread import Thread as Thread
+from petstore_client.models.ticket_mood import TicketMood as TicketMood
+from petstore_client.models.ticket_settings import TicketSettings as TicketSettings
+from petstore_client.models.ticket_settings_pace import (
+    TicketSettingsPace as TicketSettingsPace,
+)
+from petstore_client.models.ticket_tempo import TicketTempo as TicketTempo
 from petstore_client.models.tier import Tier as Tier
 from petstore_client.models.titled_discriminated_members import (
     TitledDiscriminatedMembers as TitledDiscriminatedMembers,
@@ -241,6 +272,7 @@ from petstore_client.models.tracing_configuration import (
 from petstore_client.models.tracing_configuration2 import (
     TracingConfiguration2 as TracingConfiguration2,
 )
+from petstore_client.models.track_entry import TrackEntry as TrackEntry
 from petstore_client.models.treatment_choice import TreatmentChoice as TreatmentChoice
 from petstore_client.models.treatment_record import TreatmentRecord as TreatmentRecord
 from petstore_client.models.tree_node import TreeNode as TreeNode
@@ -249,6 +281,7 @@ from petstore_client.models.unexpected_failure import (
     UnexpectedFailure as UnexpectedFailure,
 )
 from petstore_client.models.unique_ranking import UniqueRanking as UniqueRanking
+from petstore_client.models.unique_rosters import UniqueRosters as UniqueRosters
 from petstore_client.models.upload_pet_certificate_request import (
     UploadPetCertificateRequest as UploadPetCertificateRequest,
 )

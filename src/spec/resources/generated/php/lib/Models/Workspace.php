@@ -38,6 +38,18 @@ class Workspace implements \Ds\Hashable, \Stringable
     #[SerializedName('channels')]
     public readonly ?\PetstoreClient\Models\WorkspaceChannels $channels;
 
+    #[SerializedName('engine')]
+    public readonly ?\PetstoreClient\Models\Runtime $engine;
+
+    #[SerializedName('host')]
+    public readonly ?\PetstoreClient\Models\Platform $host;
+
+    #[SerializedName('IPAM')]
+    public readonly ?\PetstoreClient\Models\IPAM $ipam;
+
+    #[SerializedName('outcome')]
+    public readonly ?WorkspaceOutcomeEnum $outcome;
+
     /**
      */
     public function __construct(
@@ -47,6 +59,10 @@ class Workspace implements \Ds\Hashable, \Stringable
         ?\PetstoreClient\Models\Environment $stage = null,
         ?\PetstoreClient\Models\ModelDefault $fallback = null,
         ?\PetstoreClient\Models\WorkspaceChannels $channels = null,
+        ?\PetstoreClient\Models\Runtime $engine = null,
+        ?\PetstoreClient\Models\Platform $host = null,
+        ?\PetstoreClient\Models\IPAM $ipam = null,
+        ?WorkspaceOutcomeEnum $outcome = null,
     ) {
         $this->accept = $accept;
         $this->attachment = $attachment;
@@ -54,6 +70,10 @@ class Workspace implements \Ds\Hashable, \Stringable
         $this->stage = $stage;
         $this->fallback = $fallback;
         $this->channels = $channels;
+        $this->engine = $engine;
+        $this->host = $host;
+        $this->ipam = $ipam;
+        $this->outcome = $outcome;
     }
 
     /**
@@ -68,6 +88,10 @@ class Workspace implements \Ds\Hashable, \Stringable
             stage: $this->stage,
             fallback: $this->fallback,
             channels: $this->channels,
+            engine: $this->engine,
+            host: $this->host,
+            ipam: $this->ipam,
+            outcome: $this->outcome,
         );
     }
 
@@ -83,6 +107,10 @@ class Workspace implements \Ds\Hashable, \Stringable
             stage: $this->stage,
             fallback: $this->fallback,
             channels: $this->channels,
+            engine: $this->engine,
+            host: $this->host,
+            ipam: $this->ipam,
+            outcome: $this->outcome,
         );
     }
 
@@ -98,6 +126,10 @@ class Workspace implements \Ds\Hashable, \Stringable
             stage: $this->stage,
             fallback: $this->fallback,
             channels: $this->channels,
+            engine: $this->engine,
+            host: $this->host,
+            ipam: $this->ipam,
+            outcome: $this->outcome,
         );
     }
 
@@ -113,6 +145,10 @@ class Workspace implements \Ds\Hashable, \Stringable
             stage: $stage,
             fallback: $this->fallback,
             channels: $this->channels,
+            engine: $this->engine,
+            host: $this->host,
+            ipam: $this->ipam,
+            outcome: $this->outcome,
         );
     }
 
@@ -128,6 +164,10 @@ class Workspace implements \Ds\Hashable, \Stringable
             stage: $this->stage,
             fallback: $fallback,
             channels: $this->channels,
+            engine: $this->engine,
+            host: $this->host,
+            ipam: $this->ipam,
+            outcome: $this->outcome,
         );
     }
 
@@ -143,6 +183,86 @@ class Workspace implements \Ds\Hashable, \Stringable
             stage: $this->stage,
             fallback: $this->fallback,
             channels: $channels,
+            engine: $this->engine,
+            host: $this->host,
+            ipam: $this->ipam,
+            outcome: $this->outcome,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with engine replaced. This model is not changed.
+     */
+    public function withEngine(?\PetstoreClient\Models\Runtime $engine): self
+    {
+        return new self(
+            accept: $this->accept,
+            attachment: $this->attachment,
+            worker: $this->worker,
+            stage: $this->stage,
+            fallback: $this->fallback,
+            channels: $this->channels,
+            engine: $engine,
+            host: $this->host,
+            ipam: $this->ipam,
+            outcome: $this->outcome,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with host replaced. This model is not changed.
+     */
+    public function withHost(?\PetstoreClient\Models\Platform $host): self
+    {
+        return new self(
+            accept: $this->accept,
+            attachment: $this->attachment,
+            worker: $this->worker,
+            stage: $this->stage,
+            fallback: $this->fallback,
+            channels: $this->channels,
+            engine: $this->engine,
+            host: $host,
+            ipam: $this->ipam,
+            outcome: $this->outcome,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with ipam replaced. This model is not changed.
+     */
+    public function withIpam(?\PetstoreClient\Models\IPAM $ipam): self
+    {
+        return new self(
+            accept: $this->accept,
+            attachment: $this->attachment,
+            worker: $this->worker,
+            stage: $this->stage,
+            fallback: $this->fallback,
+            channels: $this->channels,
+            engine: $this->engine,
+            host: $this->host,
+            ipam: $ipam,
+            outcome: $this->outcome,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with outcome replaced. This model is not changed.
+     */
+    public function withOutcome(?WorkspaceOutcomeEnum $outcome): self
+    {
+        return new self(
+            accept: $this->accept,
+            attachment: $this->attachment,
+            worker: $this->worker,
+            stage: $this->stage,
+            fallback: $this->fallback,
+            channels: $this->channels,
+            engine: $this->engine,
+            host: $this->host,
+            ipam: $this->ipam,
+            outcome: $outcome,
         );
     }
 

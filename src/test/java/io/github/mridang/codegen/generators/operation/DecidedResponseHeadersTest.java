@@ -170,6 +170,18 @@ class DecidedResponseHeadersTest {
     }
 
     @Test
+    void anExampleIsWrittenAsTheLanguageWritesDocumentation() {
+        CodegenOperation op = new CodegenOperation();
+        op.responses = new ArrayList<>(List.of(response(true, scalar("X-B", Kind.STRING))));
+        op.vendorExtensions.put("declaredResponseHeaders", Map.of("x-b", Map.of("example", "3")));
+        Header header = DecidedResponseHeaders.of(op, "Read", dialect(SetCookie.NONE))
+                .withDocBlock(text -> "b:" + text)
+                .headers()
+                .get(0);
+        assertEquals("b:3", header.headerExampleDoc());
+    }
+
+    @Test
     void theFieldNameAndTheDocTypeAreTheLanguages() {
         CodegenOperation op = new CodegenOperation();
         op.responses = new ArrayList<>(List.of(response(true, list("X-Ids", Kind.STRING))));

@@ -774,7 +774,7 @@ import Testing
         #expect(client.seenAuthorization == ["Bearer t1", "Bearer t2"])
     }
 
-{{#hasDigestAuth}}
+{{#swiftClient.digestAuth}}
     // MARK: - HTTP Digest (D192)
 
     /// Answers each request with the next status (the last repeats), with the
@@ -856,7 +856,7 @@ import Testing
             ])
     }
 
-{{/hasDigestAuth}}
+{{/swiftClient.digestAuth}}
     // bhv: retries008
     @Test("reports a second 401 as unauthorized after exactly one replay")
     func testReportsASecond401AsUnauthorizedAfterExactlyOneReplay() async throws {
@@ -1561,6 +1561,10 @@ import Testing
             Allowance(parts: [AllowanceTier(level: 0), AllowanceTier(level: -1)]),
             "Invalid request body: parts[1].level must be greater than or equal to 0"
         ),
+        (
+            Allowance(badges: [AllowanceBadge(code: "bad")]),
+            "Invalid request body: badges[0].code must match the pattern ^[A-Z]+$"
+        ),
     ])
     // bhv: models708
     func testConstraintValidationNamesThePathOfAHeldModel(allowance: Allowance, message: String) async {
@@ -2207,7 +2211,7 @@ import Testing
             "Client-level authenticator should be applied when op-level auth is omitted")
     }
 
-{{#hasOAuth2AuthorizationCode}}
+{{#swiftClient.authorizationCode}}
     // bhv: errors037
     @Test("throws correct exception")
     func testThrowsCorrectException() async throws {
@@ -2232,7 +2236,7 @@ import Testing
         #expect(mockClient.lastURL.isEmpty,
             "transport must NOT be called when the authenticator cannot produce credentials")
     }
-{{/hasOAuth2AuthorizationCode}}
+{{/swiftClient.authorizationCode}}
 
     /* F857: the client holds one credential per security scheme, and an
      * operation uses the first scheme in its own order that the client holds.

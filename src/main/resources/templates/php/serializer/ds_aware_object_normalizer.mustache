@@ -86,6 +86,21 @@ final class DsAwareObjectNormalizer extends AbstractObjectNormalizer
     }
 
     /**
+     * Every model is read here, the top-level one and each one nested in it, so
+     * what a model's own declaration asks of its wire values is applied here.
+     *
+     * @param array<string, mixed> $context
+     */
+    public function denormalize(mixed $data, string $type, ?string $format = null, array $context = []): mixed
+    {
+        if (is_array($data)) {
+            $data = \{{invokerPackage}}\ObjectSerializer::readDateFields($data, $type);
+        }
+
+        return parent::denormalize($data, $type, $format, $context);
+    }
+
+    /**
      * @return array<string, bool|null>
      */
     public function getSupportedTypes(?string $format): array

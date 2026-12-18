@@ -2370,6 +2370,15 @@ describe('ObjectSerializer', () => {
     test('a field the caller leaves unset is written with its schema default value', () => {
       const item = new StockItem({ priority: Priority.Number1 });
       expect(JSON.parse(ObjectSerializer.serialize(item)).availability).toBe('on-hold');
+      const literal = ObjectSerializer.withSchemaDefaults({ priority: Priority.Number1 }, 'StockItem');
+      expect(JSON.parse(ObjectSerializer.serialize(literal)).availability).toBe('on-hold');
+      const given = ObjectSerializer.withSchemaDefaults({ availability: Availability.Sold }, 'StockItem');
+      expect(JSON.parse(ObjectSerializer.serialize(given)).availability).toBe('Sold');
+      const nested = ObjectSerializer.withSchemaDefaults(
+        { since: null, categories: [{ name: 'a' }] },
+        'Defaults',
+      ) as { categories: unknown[] };
+      expect(nested.categories).toEqual([{ name: 'a', type: 'standard' }]);
     });
 
     // bhv: serializationobject196
@@ -4181,68 +4190,38 @@ describe('ObjectSerializer misc decoding and duration behaviours', () => {
 const ROUND_TRIP_SEED = 20261129;
 const ROUND_TRIP_CASES = 5;
 const ROUND_TRIP_SCHEMAS = [
-{{#roundTripSchemaChunks}}
+{{#decided.clientRoundTripSchemaChunks}}
   '{{{chunk}}}',
-{{/roundTripSchemaChunks}}
+{{/decided.clientRoundTripSchemaChunks}}
 ];
 
 type RoundTripSchema = Record<string, unknown>;
 
 const roundTripModels: Array<[string, (value: unknown) => unknown]> = [
-{{#roundTripModels}}
-{{#isEnum}}
+{{#roundTripRows}}
+{{#enumBlocks}}
   ['{{classname}}', (value: unknown) => ObjectSerializer.deserializeEnum(value, RoundTripModels.{{classname}})],
-{{/isEnum}}
-{{#isObject}}
-{{^model.vendorExtensions.isTuple}}
-{{^model.vendorExtensions.decided.aliasUnion}}
+{{/enumBlocks}}
+{{#classBlocks}}
   ['{{classname}}', (value: unknown) => ObjectSerializer.deserialize(value, RoundTripModels.{{classname}})],
-{{/model.vendorExtensions.decided.aliasUnion}}
-{{#model.vendorExtensions.decided.aliasUnion}}
+{{/classBlocks}}
+{{#firstOfBlocks}}
   [
     '{{classname}}',
     (value: unknown) =>
       roundTripFirst(value, [
-{{#model.vendorExtensions.decided.variants}}
-{{#hasClass}}
-        (variant: unknown) => ObjectSerializer.deserialize(variant, RoundTripModels.{{{typeText}}}),
-{{/hasClass}}
-{{^hasClass}}
+{{#variants}}
+{{#classTypes}}
+        (variant: unknown) => ObjectSerializer.deserialize(variant, RoundTripModels.{{{.}}}),
+{{/classTypes}}
+{{#plainBlocks}}
         (variant: unknown) => variant,
-{{/hasClass}}
-{{/model.vendorExtensions.decided.variants}}
+{{/plainBlocks}}
+{{/variants}}
       ]),
   ],
-{{/model.vendorExtensions.decided.aliasUnion}}
-{{/model.vendorExtensions.isTuple}}
-{{/isObject}}
-{{#isUnion}}
-{{#hasDiscriminator}}
-  ['{{classname}}', (value: unknown) => ObjectSerializer.deserialize(value, RoundTripModels.{{classname}})],
-{{/hasDiscriminator}}
-{{^hasDiscriminator}}
-{{^isOneOf}}
-  ['{{classname}}', (value: unknown) => ObjectSerializer.deserialize(value, RoundTripModels.{{classname}})],
-{{/isOneOf}}
-{{#isOneOf}}
-  [
-    '{{classname}}',
-    (value: unknown) =>
-      roundTripFirst(value, [
-{{#model.composedSchemas.oneOf}}
-{{#isModel}}
-        (variant: unknown) => ObjectSerializer.deserialize(variant, RoundTripModels.{{complexType}}),
-{{/isModel}}
-{{^isModel}}
-        (variant: unknown) => variant,
-{{/isModel}}
-{{/model.composedSchemas.oneOf}}
-      ]),
-  ],
-{{/isOneOf}}
-{{/hasDiscriminator}}
-{{/isUnion}}
-{{/roundTripModels}}
+{{/firstOfBlocks}}
+{{/roundTripRows}}
 ];
 
 describe('round trip of every model', () => {

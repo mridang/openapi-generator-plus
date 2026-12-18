@@ -1,5 +1,12 @@
 package io.github.mridang.codegen.generators.kotlin;
 
+import org.openapitools.codegen.CodegenServer;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
+import io.github.mridang.codegen.generators.operation.DecidedParameter;
+import io.github.mridang.codegen.generators.operation.DecidedCall;
+import org.openapitools.codegen.CodegenProperty;
+import org.openapitools.codegen.CodegenModel;
+import io.github.mridang.codegen.generators.PresenceSyntax;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.operation.MultipartFileParts;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
@@ -232,6 +239,70 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         return count % 2 != 0;
     }
 
+    /** {@inheritDoc} */
+    @Override
+    protected String urlTemplateText(String path) {
+        return chunkKotlinString(escapeKotlinString(path));
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String manifestDescriptionText(String description, String appName) {
+        return chunkKotlinString(description.isEmpty()
+                ? "Generated API client for " + appName
+                : description.replace("$", "\\$"));
+    }
+
+    /** How the constraint validator of the language is written. */
+    @Override
+    protected io.github.mridang.codegen.generators.ConstraintSyntax constraintSyntax() {
+        return io.github.mridang.codegen.generators.ConstraintSyntax.declare()
+                .rule("checkFunction", "minItems", "minSize")
+                .rule("checkFunction", "maxItems", "maxSize")
+                .rule("checkFunction", "minProperties", "minEntries")
+                .rule("checkFunction", "maxProperties", "maxEntries")
+                .rule("checkFunction", "", "%{keyword}")
+                .rule("checkArgument", "pattern", "%{literal}")
+                .rule("checkArgument", "+limitDouble", "%{limitDouble}")
+                .rule("checkArgument", "", "%{limit}")
+                .literal(pattern -> "\"" + escapeKotlinString(pattern) + "\"");
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected ArgumentSyntax argumentSyntax() {
+        return new ArgumentSyntax()
+                .form("nullMark", "*", "")
+                .form("nullMark", "*?", "?")
+                .form("nullDefault", "*", "")
+                .form("nullDefault", "*?", "? = null")
+                .form("pageOptions", "*", "")
+                .form("pageOptions", "options", "        val pageOptions = %{name}\n")
+                .form("pageOptions", "options?", "        val pageOptions = %{name} ?: %{type}()\n")
+                .form("pageArgument", "*", "%{name}")
+                .form("pageArgument", "options", "pageOptions.copy(")
+                .form("optionsImport", "*", "")
+                .form("optionsImport", "options", "import " + apiPackage() + ".options.%{type}\n");
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String docProseText(String text) {
+        return docText().comment(text);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String docBlockText(String text) {
+        return docText().comment(text);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String docLineText(String text) {
+        return docText().comment(docText().singleLine(io.github.mridang.codegen.generators.model.DocText.Unescape.DOUBLE_QUOTED.apply(text)));
+    }
+
     /**
      * Registers the Kotlin escaping lambdas: {@code kotlinString} escapes raw
      * text for a string literal body, {@code kotlinDollar} escapes only the
@@ -246,17 +317,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                 .put(
                         "kotlinString",
                         (fragment, writer) ->
-                                writer.write(escapeKotlinString(fragment.execute())))
-                .put(
-                        "kotlinDollar",
-                        (fragment, writer) ->
-                                writer.write(fragment.execute().replace("$", "\\$")))
-                .put(
-                        "kotlinChunked",
-                        (fragment, writer) -> writer.write(chunkKotlinString(fragment.execute())))
-                .put(
-                        "kdoc",
-                        (fragment, writer) -> writer.write(docText().comment(fragment.execute())));
+                                writer.write(escapeKotlinString(fragment.execute())));
     }
 
     /** {@inheritDoc} */
@@ -616,6 +677,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         sourceFolder = getPropertyOrDefault("sourceFolder", sourceFolder);
         invokerPackage = getPropertyOrDefault("invokerPackage", invokerPackage);
         additionalProperties.put("invokerPackage", invokerPackage);
+        additionalProperties.put("kotlinInfo", new KotlinInfo(additionalProperties, docText()::comment));
         // Owner decision: ktlint's max-line-length rule is off in generated Kotlin projects only.
         additionalProperties.put("ktlintMaxLineLength", "disabled");
         // Operation names are identical in every language, so a colliding name such as status_0 stays;
@@ -880,6 +942,18 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         return true;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * <p>Adds the view the logicless templates of the client print from.
+     */
+    @Override
+    public Map<String, Object> postProcessSupportingFileData(Map<String, Object> objs) {
+        final Map<String, Object> data = super.postProcessSupportingFileData(objs);
+        data.put("kotlinClient", KotlinClientViews.of(data, docText()::singleLine));
+        return data;
+    }
+
     /** {@inheritDoc} */
     @Override
     protected String renderSchemeAuthenticator(SchemeAuthSpec spec) {
@@ -897,11 +971,8 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         for (final String name : spec.paramNames()) {
             final Map<String, String> param = new HashMap<>();
             param.put("name", name);
-            param.put("type", "host".equals(name) ? "String" : "String? = null");
-            param.put("doc", "host".equals(name)
-                    ? "the base URL of the API"
-                    : "the " + name + " credential; left out, it is read once from `"
-                            + envNames.get(name) + "` (an empty value counts as unset)");
+            param.put("kind", "host".equals(name) ? "host" : "credential");
+            param.put("variable", String.valueOf(envNames.get(name)));
             constructorParams.add(param);
         }
         if (spec.kind() == SchemeKind.BEARER) {
@@ -912,6 +983,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         ctx.put("constructorParams", constructorParams);
         ctx.put("superArgs", KotlinSchemeArguments.SUPER.of(spec, envNames));
         recordOAuth2MetadataUrl(ctx, spec.isPrimary());
+        KotlinFileViews.authenticator(ctx);
         return renderOptionsTemplate("auth/scheme_authenticator.mustache", ctx);
     }
 
@@ -942,9 +1014,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     private static Map<String, String> providerParam(final String name) {
         final Map<String, String> param = new HashMap<>();
         param.put("name", name);
-        param.put("type", "(suspend () -> String)? = null");
-        param.put("doc", "returns the current credential on every request, used when neither"
-                + " the argument nor the environment variable is set");
+        param.put("kind", "provider");
         return param;
     }
 
@@ -1023,6 +1093,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         context.put("extraImports", new ArrayList<>(extraImports));
         context.put("hasExtraImports", !extraImports.isEmpty());
         context.put("usesUuid", usesUuid);
+        KotlinOptionsViews.options(context, docText()::comment);
         return true;
     }
 
@@ -1080,6 +1151,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         }
         context.put("package", apiPackage() + ".options");
         context.put("extraImports", new ArrayList<>(extraImports));
+        KotlinOptionsViews.responseHeaders(headers, context, docText()::comment);
         return super.responseHeadersFiles(op, headers, context);
     }
 
@@ -1140,6 +1212,19 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         return "errors/SchemaException.mustache";
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * <p>Adds the lists the logicless template of an error schema prints from.
+     */
+    @Override
+    protected String renderOptionsTemplate(String templateName, Map<String, Object> context) {
+        if (templateName.equals(errorSchemaTemplate())) {
+            KotlinFileViews.errorSchema(context);
+        }
+        return super.renderOptionsTemplate(templateName, context);
+    }
+
     /** {@inheritDoc} */
     @Override
     protected String errorSchemaFilePath(String className) {
@@ -1177,16 +1262,92 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                             .filter(path -> !path.startsWith("kotlin.collections."))
                             .map(path -> Map.of("import", path.replace("{base}", runtimePackage())))
                             .collect(Collectors.toList()));
+                    modelsMap.put("kotlinModels", List.of(new KotlinModelViews(docText()::comment, docText()::line)
+                            .model(modelMap.getModel(), (DecidedModel) decided)));
                 }
             }
         }
         return result;
     }
 
+
     @Override
     protected String runtimePackage() {
         return invokerPackage;
     }
+
+    /**
+     * Gives every parameter of the operation the two expressions that read it from the options
+     * object: the one that tests it for null and the one that uses its value. An options object
+     * that may be absent is read through {@code ?.} and, once tested, through {@code !!.}.
+     *
+     * @param op the operation, after its decorators were populated
+     */
+    static void spellOptionReads(CodegenOperation op) {
+        final Object decorators = op.vendorExtensions.get("op");
+        final boolean required = decorators instanceof Map
+                && Boolean.TRUE.equals(((Map<?, ?>) decorators).get("optionsParamRequired"));
+        for (final List<CodegenParameter> params : List.of(
+                op.allParams, op.queryParams, op.headerParams, op.cookieParams)) {
+            for (final CodegenParameter param : params) {
+                param.vendorExtensions.put("optionProbe", "options" + (required ? "." : "?.") + param.paramName);
+                param.vendorExtensions.put("optionRead", "options" + (required ? "." : "!!.") + param.paramName);
+            }
+        }
+    }
+
+    /**
+     * Gives the operation and each of its parameters the statements the request prelude prints:
+     * the check of a required value and the lines that write the value into the path, the query,
+     * the headers, the cookies or the form body.
+     *
+     * @param op the operation, after its parameters carry their decisions and option reads
+     * @param classname the API class the operation is declared in
+     */
+    static void spellRequest(CodegenOperation op, String classname) {
+        final Object view = op.vendorExtensions.get("decidedCall");
+        final boolean passed = view instanceof DecidedCall
+                && truthy(((DecidedCall) view).callHasOptions())
+                && truthy(((DecidedCall) view).callOptionsRequired());
+        op.vendorExtensions.put("kotlinOptionsAccess", passed ? "." : "?.");
+        op.vendorExtensions.put("ktRequest", KotlinRequestViews.of(op, classname));
+    }
+
+    /**
+     * Prepares what the API templates print for the operation: see {@link KotlinApiViews}.
+     *
+     * @param op the operation, after its decorators were populated
+     */
+    void viewCall(CodegenOperation op) {
+        final Object found = op.vendorExtensions.get("decidedCall");
+        if (!(found instanceof DecidedCall)) {
+            return;
+        }
+        final DecidedCall call = (DecidedCall) found;
+        final Object decorators = op.vendorExtensions.get("op");
+        final Map<?, ?> view = decorators instanceof Map ? (Map<?, ?>) decorators : Map.of();
+        op.vendorExtensions.put("kotlinBodyArgument", bodyArgument(op));
+        op.vendorExtensions.put("kotlinStreamInvoker", call.callStreamsSse() ? "invokeApiForSse" : "invokeApiForJsonLines");
+        op.vendorExtensions.put("kotlinStreamItem", view.get("streamItem"));
+        KotlinApiViews.share(op, apiViews().operation(op, call,
+                String.valueOf(additionalProperties.getOrDefault("sseTerminator", ""))));
+    }
+
+    private KotlinApiViews apiViews() {
+        return new KotlinApiViews(docText()::comment, docText()::line, BetterKotlinCodegen::escapeKotlinString);
+    }
+
+    private static String bodyArgument(CodegenOperation op) {
+        if (op.getHasFormParams()) {
+            return "formBody";
+        }
+        return op.bodyParam == null ? "null" : op.bodyParam.paramName;
+    }
+
+    private static boolean truthy(@Nullable Object value) {
+        return value != null && !Boolean.FALSE.equals(value) && !"".equals(value);
+    }
+
 
     /**
      * Puts the per-operation server before the optional-parameters object in
@@ -1220,6 +1381,9 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                     continue;
                 }
                 printStreamReturn(op, decidedOperation(op).stream());
+                spellOptionReads(op);
+                spellRequest(op, result.getOperations().getClassname());
+                viewCall(op);
                 addPagedItemImport(op, imports);
                 anyBodySource |= op.bodyParam != null && "BodySource".equals(op.bodyParam.dataType);
                 anyBodySource |= usesMultipartFile(op);
@@ -1238,6 +1402,9 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         result.put("hasSseStream", anySseStream);
         result.put("hasJsonLinesStream", anyJsonLinesStream);
         result.put("hasEventStream", anySseStream || anyJsonLinesStream);
+        if (result.getOperations() != null) {
+            result.put("kotlinApi", apiViews().group(result, result.getOperations()));
+        }
         return result;
     }
 
@@ -1345,5 +1512,20 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                     ? "import " + modelPackage() + "." + variant.get("returnType")
                     : "");
         }
+    }
+
+    @Override
+    protected String serverEnumValuesLiteral(List<String> values) {
+        if (values.isEmpty()) {
+            return "emptyList()";
+        }
+        return values.stream()
+                .map(value -> modelDescriptor().stringLiteral(value))
+                .collect(Collectors.joining(", ", "listOf(", ")"));
+    }
+
+    @Override
+    protected String serverEnumValueSuffix() {
+        return ".value";
     }
 }

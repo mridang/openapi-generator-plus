@@ -79,6 +79,36 @@ module Petstore::Client
         )
       end
 
+      # Checks the ticket audit log
+      # @param options [Auditr153Options] per-call options: the optional timeout, headers and max_retries
+      # @return [nil]
+      # @raise [ApiException] if fails to make API call
+      def auditr153(options = nil)
+        auditr153_with_http_info(options).data
+      end
+
+      # @return [ApiResult]
+      # @raise [ApiException] if fails to make API call
+      def auditr153_with_http_info(options = nil)
+        path = '/store/tickets/audits'
+        # @type var query_params: Hash[String, untyped]
+        query_params = {}
+        # @type var header_params: Hash[String, String]
+        header_params = {}
+        request_body = nil
+        invoke_api_for_result(
+          :GET, path, query_params, header_params, request_body,
+          [],
+          'application/json',
+          nil,
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.auditr153',
+          spec_operation_id: 'AUDIT_r153',
+          url_template: '/store/tickets/audits',
+          request_options: options
+        )
+      end
+
       # Count the shelves, answering with the counts or with a task that was accepted
       # @param options [CountShelvesOptions] per-call options: the optional timeout, headers and max_retries
       # @return [CountShelvesResponse]
@@ -1808,6 +1838,62 @@ module Petstore::Client
           operation_id: 'StoreApi.submit_ticket_0',
           spec_operation_id: 'SubmitTicket',
           url_template: '/store/tickets/resubmissions',
+          request_options: options
+        )
+      end
+
+      # Reads the settings of a ticket
+      # @param ticket_code [String]
+      # @param options [TicketsSettingsOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [TicketSettings]
+      # @raise [ApiException] if fails to make API call
+      def tickets_settings(ticket_code, options = nil)
+        result = tickets_settings_with_http_info(ticket_code, options)
+        # This operation declares a non-void return type. When the server
+        # responds with an empty/undecodable body (204, empty 200), the
+        # unwrapped convenience method has no value to return. Surface this
+        # loudly as a typed ApiException instead of handing back a silent nil,
+        # so callers see the same catchable error across all SDKs.
+        if result.data.nil?
+          raise ::Petstore::Client::Errors::ApiException.new(
+            message: 'Expected a response body for tickets_settings but received none',
+            status_code: result.status_code,
+            response_headers: result.headers,
+            response_body: result.raw_body
+          )
+        end
+        result.data
+      end
+
+      # @return [ApiResult]
+      # @raise [ApiException] if fails to make API call
+      def tickets_settings_with_http_info(ticket_code, options = nil)
+        if ticket_code.nil?
+          raise ArgumentError,
+                "Missing the required parameter 'ticket_code' when calling StoreApi.tickets_settings"
+        end
+
+        if ticket_code == ''
+          raise ArgumentError,
+                "Missing the required parameter 'ticket_code' when calling StoreApi.tickets_settings"
+        end
+
+        path = '/store/tickets/settings/{ticketCode}'
+        path = path.gsub('{ticketCode}', ::Petstore::Client::ValueSerializer.serialize_styled('ticketCode', ticket_code, :path, 'String', nil, 'simple', false).to_s)
+        # @type var query_params: Hash[String, untyped]
+        query_params = {}
+        # @type var header_params: Hash[String, String]
+        header_params = {}
+        request_body = nil
+        invoke_api_for_result(
+          :GET, path, query_params, header_params, request_body,
+          ['application/json'],
+          'application/json',
+          'TicketSettings',
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.tickets_settings',
+          spec_operation_id: 'tickets/settings',
+          url_template: '/store/tickets/settings/{ticketCode}',
           request_options: options
         )
       end

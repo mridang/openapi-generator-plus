@@ -18,6 +18,8 @@ public protocol StoreApiProtocol: Sendable {
   func auditShelvesWithHTTPInfo(options: AuditShelvesOptions?) async throws -> ApiResult<
     AuditShelvesResponse
   >
+  func auditr153(options: AUDITR153Options?) async throws
+  func auditr153WithHTTPInfo(options: AUDITR153Options?) async throws -> ApiResult<Void>
   func countShelves(options: CountShelvesOptions?) async throws -> CountShelvesResponse
   func countShelvesWithHTTPInfo(options: CountShelvesOptions?) async throws -> ApiResult<
     CountShelvesResponse
@@ -128,6 +130,10 @@ public protocol StoreApiProtocol: Sendable {
     async throws -> ApiResult<SubmitTicket>
   func submitTicket_0(options: SubmitTicket0Options?) async throws
   func submitTicket_0WithHTTPInfo(options: SubmitTicket0Options?) async throws -> ApiResult<Void>
+  func ticketsSettings(ticketCode: String, options: TicketsSettingsOptions?) async throws
+    -> TicketSettings
+  func ticketsSettingsWithHTTPInfo(ticketCode: String, options: TicketsSettingsOptions?)
+    async throws -> ApiResult<TicketSettings>
   func traceMemo(memoId: String, options: TraceMemoOptions?) async throws
   func traceMemoWithHTTPInfo(memoId: String, options: TraceMemoOptions?) async throws -> ApiResult<
     Void
@@ -151,6 +157,16 @@ extension StoreApiProtocol {
   /// The `auditShelvesWithHTTPInfo` operation with every optional parameter left out.
   public func auditShelvesWithHTTPInfo() async throws -> ApiResult<AuditShelvesResponse> {
     try await self.auditShelvesWithHTTPInfo(options: nil)
+  }
+
+  /// The `auditr153` operation with every optional parameter left out.
+  public func auditr153() async throws {
+    try await self.auditr153(options: nil)
+  }
+
+  /// The `auditr153WithHTTPInfo` operation with every optional parameter left out.
+  public func auditr153WithHTTPInfo() async throws -> ApiResult<Void> {
+    try await self.auditr153WithHTTPInfo(options: nil)
   }
 
   /// The `countShelves` operation with every optional parameter left out.
@@ -495,6 +511,18 @@ extension StoreApiProtocol {
   /// The `submitTicket_0WithHTTPInfo` operation with every optional parameter left out.
   public func submitTicket_0WithHTTPInfo() async throws -> ApiResult<Void> {
     try await self.submitTicket_0WithHTTPInfo(options: nil)
+  }
+
+  /// The `ticketsSettings` operation with every optional parameter left out.
+  public func ticketsSettings(ticketCode: String) async throws -> TicketSettings {
+    try await self.ticketsSettings(ticketCode: ticketCode, options: nil)
+  }
+
+  /// The `ticketsSettingsWithHTTPInfo` operation with every optional parameter left out.
+  public func ticketsSettingsWithHTTPInfo(ticketCode: String) async throws -> ApiResult<
+    TicketSettings
+  > {
+    try await self.ticketsSettingsWithHTTPInfo(ticketCode: ticketCode, options: nil)
   }
 
   /// The `traceMemo` operation with every optional parameter left out.

@@ -1,5 +1,5 @@
 {{>api_info}}
-{{#generateTests}}
+{{#dartTests}}
 import 'package:test/test.dart';
 import 'package:{{packageName}}/{{packageName}}.dart';
 
@@ -355,4 +355,4 @@ class _NoopHook implements CallHook {
   @override
   CallObserver? start(CallInfo info, Map<String, String> headers) => null;
 }
-{{/generateTests}}
+{{/dartTests}}

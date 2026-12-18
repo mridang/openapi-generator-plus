@@ -218,6 +218,11 @@ func NewOrder() *Order {
 
 // MarshalJSON implements the json.Marshaler interface.
 func (o Order) MarshalJSON() ([]byte, error) {
+	/* A struct literal does not go through NewOrder, so an unset field takes its schema default here (D225). */
+	if o.Status == nil {
+		var defaultStatus OrderStatusEnum = OrderStatusEnumPlaced
+		o.Status = &defaultStatus
+	}
 	type Alias Order
 	return marshalJSON((Alias)(o))
 }

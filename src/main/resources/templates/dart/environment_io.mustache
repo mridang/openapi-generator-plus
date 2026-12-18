@@ -1,5 +1,5 @@
 {{>api_info}}
-import 'dart:io';
+import 'dart:io' as io;
 
 /// The environment of the running process.
-Map<String, String> processEnvironment() => Platform.environment;
+Map<String, String> processEnvironment() => {{builtin.Platform}}.environment;

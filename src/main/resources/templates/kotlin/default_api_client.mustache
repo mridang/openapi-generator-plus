@@ -60,8 +60,8 @@ class DefaultApiClient internal constructor(
         internal val SENSITIVE_HEADER_NAMES: Set<String> = setOf(
             "authorization",
             "cookie",
-            "proxy-authorization",{{#decided.clientApiKeyHeaderNames}}
-            "{{#lambda.kotlinString}}{{{lowerName}}}{{/lambda.kotlinString}}",{{/decided.clientApiKeyHeaderNames}}
+            "proxy-authorization",{{#kotlinClient.apiKeyHeaders}}
+            "{{{literal}}}",{{/kotlinClient.apiKeyHeaders}}
         )
 
         /**
@@ -768,7 +768,8 @@ class DefaultApiClient internal constructor(
      * Map a failure raised while sending a request or reading its response to
      * the SDK's error types.
      *
-     * - A timeout becomes [NetworkTimeoutException].
+     * - A timeout becomes [NetworkTimeoutException], also when the engine wraps it: a read
+     *   that times out can close the body channel, which reports the timeout as its cause.
      * - Coroutine cancellation is rethrown untouched, so `withTimeout` and
      *   scope cancellation keep working (structured concurrency).
      * - A caller mistake ([IllegalArgumentException], such as a multipart
@@ -787,7 +788,20 @@ class DefaultApiClient internal constructor(
             is java.nio.channels.UnresolvedAddressException -> NetworkException(redactUrlsInMessage(e.toString()), e)
             is IllegalArgumentException -> e
             is {{errorPrefix}}Exception -> e
-            else -> NetworkException(redactUrlsInMessage(e.toString()), e)
+            else ->
+                if (isTimeoutCause(e)) {
+                    NetworkTimeoutException(redactUrlsInMessage(e.toString()), e)
+                } else {
+                    NetworkException(redactUrlsInMessage(e.toString()), e)
+                }
+        }
+
+    /** Whether a timeout is among the causes of [e]. The walk is bounded, so a cyclic chain ends it. */
+    private fun isTimeoutCause(e: Throwable): Boolean =
+        generateSequence(e.cause) { it.cause }.take(16).any {
+            it is io.ktor.client.plugins.HttpRequestTimeoutException ||
+                it is io.ktor.client.network.sockets.ConnectTimeoutException ||
+                it is java.net.SocketTimeoutException
         }
 
     private fun buildRequestBody(

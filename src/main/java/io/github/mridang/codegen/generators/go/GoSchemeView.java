@@ -1,0 +1,99 @@
+package io.github.mridang.codegen.generators.go;
+
+import static io.github.mridang.codegen.generators.go.GoOperationView.set;
+
+import io.github.mridang.codegen.generators.OptionalBlock;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.UnaryOperator;
+
+/**
+ * What the template of one per-scheme authenticator prints, as prepared lists. The template reads
+ * it as {@code go} and only loops.
+ */
+public final class GoSchemeView {
+
+    private final Map<String, Object> context;
+    private final UnaryOperator<String> quote;
+
+    GoSchemeView(Map<String, Object> context, UnaryOperator<String> quote) {
+        this.context = new HashMap<>(context);
+        this.quote = quote;
+    }
+
+    /** One item when the API marks the scheme deprecated. */
+    public List<Boolean> deprecations() {
+        return OptionalBlock.when(set(context.get("schemeDeprecated")));
+    }
+
+    /** The metadata URL of the scheme as a Go string literal, when it declares one. */
+    public List<String> metadataUrls() {
+        return OptionalBlock.of(set(context.get("hasOAuth2MetadataUrl"))
+                ? quote.apply(String.valueOf(context.get("oauth2MetadataUrl"))) : null);
+    }
+
+    /** One item when the scheme is a Bearer scheme. */
+    public List<Boolean> bearers() {
+        return OptionalBlock.when(set(context.get("isBearer")));
+    }
+
+    /** One item when the base constructor returns an error. */
+    public List<Boolean> fallibleConstructors() {
+        return OptionalBlock.when(set(context.get("fallible")));
+    }
+
+    /** One item when the base constructor cannot fail. */
+    public List<Boolean> infallibleConstructors() {
+        return OptionalBlock.when(!set(context.get("fallible")));
+    }
+
+    /** One item when some credential can be read from the environment. */
+    public List<Boolean> environmentReads() {
+        return OptionalBlock.when(set(context.get("hasEnvVars")));
+    }
+
+    private List<?> list(String key) {
+        return (List<?>) Objects.requireNonNull(context.get(key), key);
+    }
+
+    /** The parameters of the constructor, each with the separator that follows it. */
+    public List<Map<String, Object>> parameters() {
+        final List<Map<String, Object>> rows = new ArrayList<>();
+        final List<?> declared = list("constructorParams");
+        for (int i = 0; i < declared.size(); i++) {
+            final Map<?, ?> param = (Map<?, ?>) declared.get(i);
+            rows.add(Map.of("name", Objects.requireNonNull(param.get("name")),
+                    "type", Objects.requireNonNull(param.get("type")),
+                    "separator", i + 1 < declared.size() ? ", " : ""));
+        }
+        return rows;
+    }
+
+    /** The parameters that fall back to an environment variable, with the error each returns. */
+    public List<Map<String, Object>> resolvedParameters() {
+        final boolean bearer = set(context.get("isBearer"));
+        final List<Map<String, Object>> rows = new ArrayList<>();
+        for (final Object declared : list("constructorParams")) {
+            final Map<?, ?> param = (Map<?, ?>) declared;
+            final Object envName = param.get("envName");
+            if (envName != null && set(envName)) {
+                rows.add(Map.of("name", Objects.requireNonNull(param.get("name")), "envName", envName,
+                        "bearerFailures", OptionalBlock.when(bearer), "plainFailures", OptionalBlock.when(!bearer)));
+            }
+        }
+        return rows;
+    }
+
+    /** The arguments of the base constructor, each with the separator that follows it. */
+    public List<Map<String, Object>> superArguments() {
+        final List<Map<String, Object>> rows = new ArrayList<>();
+        final List<?> declared = list("superArgs");
+        for (int i = 0; i < declared.size(); i++) {
+            rows.add(Map.of("argument", declared.get(i), "separator", i + 1 < declared.size() ? ", " : ""));
+        }
+        return rows;
+    }
+}

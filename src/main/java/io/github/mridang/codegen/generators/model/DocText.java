@@ -35,11 +35,15 @@ public final class DocText {
                         .replace("*/", "*{@literal /}");
             }
         },
-        /** KDoc: Kotlin block comments nest, so an opening delimiter is as harmful as a closing one. */
+        /**
+         * KDoc: Kotlin block comments nest, so an opening delimiter is as harmful as a closing one, and
+         * a square bracket is a reference to a declaration unless it opens a Markdown link: text such
+         * as {@code [aliases...]} is read as a qualified name and does not parse.
+         */
         KDOC {
             @Override
             public String apply(String line) {
-                return line.replace("*/", "* /").replace("/*", "/ *");
+                return DARTDOC.apply(line.replace("*/", "* /").replace("/*", "/ *"));
             }
         },
         /** C# XML documentation: a line with a markup character is a CDATA section. */
@@ -102,6 +106,27 @@ public final class DocText {
             @Override
             public String apply(String line) {
                 return line.replace("\"\"\"", "\\\"\\\"\\\"");
+            }
+        },
+        /** reStructuredText: the characters Sphinx reads as inline markup are escaped. */
+        RST {
+            @Override
+            public String apply(String line) {
+                return line.replaceAll("([\\\\*`|_])", "\\\\$1");
+            }
+        },
+        /** A star in a Python docstring, which reStructuredText reads as emphasis. */
+        RST_STAR {
+            @Override
+            public String apply(String line) {
+                return line.replace("*", "\\\\*");
+            }
+        },
+        /** A block comment whose only hazard is its own terminator. */
+        BLOCK_END {
+            @Override
+            public String apply(String line) {
+                return line.replace("*/", "*\\/");
             }
         },
         /** An Elixir heredoc: a backslash and an interpolation are read, and a triple quote ends it. */
@@ -214,6 +239,9 @@ public final class DocText {
 
     /** A text folded onto one line and made safe for the language's comment syntax. */
     public String line(String text) {
+        if (descriptor.docLineKeepsEdges()) {
+            return escapeLine(text.replaceAll("\\s*(\\r\\n|\\r|\\n)\\s*", " "));
+        }
         return escapeLine(singleLine(text));
     }
 
@@ -234,6 +262,19 @@ public final class DocText {
      * @return the comment body, without the marker of the first line
      */
     public String comment(@Nullable String text, String prefix) {
+        return comment(text, prefix, descriptor.docLineEscape());
+    }
+
+    /**
+     * Free prose as the body of a comment with an explicit continuation prefix and escaping, for a
+     * comment that is not the language's doc comment and so has other hazards.
+     *
+     * @param text the raw description, or {@code null}
+     * @param prefix the marker written before every line after the first
+     * @param escape what the comment escapes in one line
+     * @return the comment body, without the marker of the first line
+     */
+    public String comment(@Nullable String text, String prefix, Escape escape) {
         if (text == null) {
             return "";
         }
@@ -241,7 +282,7 @@ public final class DocText {
         String[] lines = prose.split("\n", -1);
         StringBuilder out = new StringBuilder(prose.length() + lines.length * prefix.length());
         for (int i = 0; i < lines.length; i++) {
-            String line = escapeLine(lines[i].stripTrailing());
+            String line = escape.apply(lines[i].stripTrailing());
             if (i > 0) {
                 out.append('\n');
                 out.append(line.isEmpty() ? prefix.stripTrailing() : prefix + line);

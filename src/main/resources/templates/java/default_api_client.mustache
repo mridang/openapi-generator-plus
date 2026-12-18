@@ -401,9 +401,9 @@ public final class DefaultApiClient implements ApiClient {
         s.add("authorization");
         s.add("cookie");
         s.add("proxy-authorization");
-        {{#decided.clientApiKeyHeaderNames}}
+        {{#javaFiles.apiKeyHeaders}}
         s.add("{{{lowerName}}}");
-        {{/decided.clientApiKeyHeaderNames}}
+        {{/javaFiles.apiKeyHeaders}}
         SENSITIVE_HEADER_NAMES = java.util.Collections.unmodifiableSet(s);
     }
 

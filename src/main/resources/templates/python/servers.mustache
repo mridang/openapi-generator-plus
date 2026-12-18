@@ -17,32 +17,32 @@ For servers with variables, pass overrides::
 
 from typing import Tuple
 
-from {{packageName}}.server_configuration import ServerConfiguration{{#hasAnyServerVariables}}, ServerVariable{{/hasAnyServerVariables}}
+from {{packageName}}.server_configuration import ServerConfiguration{{#pySdk.serverVariables}}, ServerVariable{{/pySdk.serverVariables}}
 
 
-{{#decided.clientServerConfigs}}
+{{#pySdk.servers}}
 SERVER_{{serverIndex}}: ServerConfiguration = ServerConfiguration(
-    url_template={{#lambda.quotedLiteral}}{{{serverUrl}}}{{/lambda.quotedLiteral}},
-    {{#serverDescription}}description={{#lambda.quotedLiteral}}{{{serverDescription}}}{{/lambda.quotedLiteral}},{{/serverDescription}}{{^serverDescription}}description=None,{{/serverDescription}}
-    {{#hasVariables}}variables={
-{{#serverVariables}}        '{{varName}}': ServerVariable(
-            default_value={{#lambda.quotedLiteral}}{{{varDefault}}}{{/lambda.quotedLiteral}},
-            {{#varDescription}}description={{#lambda.quotedLiteral}}{{{varDescription}}}{{/lambda.quotedLiteral}},{{/varDescription}}{{^varDescription}}description=None,{{/varDescription}}
-            {{#hasEnumValues}}enum_values=({{#varEnumValues}}{{#lambda.quotedLiteral}}{{{.}}}{{/lambda.quotedLiteral}},{{^-last}} {{/-last}}{{/varEnumValues}}),{{/hasEnumValues}}{{^hasEnumValues}}enum_values=(),{{/hasEnumValues}}
+    url_template={{{pyUrl}}},
+    description={{#pyDescription}}{{{.}}}{{/pyDescription}}{{#pyDescriptionMissing}}None{{/pyDescriptionMissing}},
+    {{#pyWithVariables}}variables={
+{{#pyVariables}}        '{{varName}}': ServerVariable(
+            default_value={{{pyDefault}}},
+            description={{#pyDescription}}{{{.}}}{{/pyDescription}}{{#pyDescriptionMissing}}None{{/pyDescriptionMissing}},
+            enum_values=({{#pyEnumValues}}{{{literal}}},{{{separator}}}{{/pyEnumValues}}),
         ),
-{{/serverVariables}}    },{{/hasVariables}}{{^hasVariables}}variables={},{{/hasVariables}}
-    {{#serverName}}name={{#lambda.quotedLiteral}}{{{serverName}}}{{/lambda.quotedLiteral}},{{/serverName}}{{^serverName}}name=None,{{/serverName}}
+{{/pyVariables}}    },{{/pyWithVariables}}{{#pyWithoutVariables}}variables={},{{/pyWithoutVariables}}
+    name={{#pyName}}{{{.}}}{{/pyName}}{{#pyNameMissing}}None{{/pyNameMissing}},
 )
-"""Server {{serverIndex}}: {{{serverUrl}}}{{#serverDescription}}
+"""Server {{serverIndex}}: {{{serverUrl}}}{{#pyDescribed}}
 
-{{#lambda.pyDocstring}}{{{serverDescription}}}{{/lambda.pyDocstring}}{{/serverDescription}}
+{{{serverDescriptionBlock}}}{{/pyDescribed}}
 """
 
-{{/decided.clientServerConfigs}}
+{{/pySdk.servers}}
 
 ALL: Tuple[ServerConfiguration, ...] = (
-{{#decided.clientServerConfigs}}    SERVER_{{serverIndex}},
-{{/decided.clientServerConfigs}})
+{{#pySdk.servers}}    SERVER_{{serverIndex}},
+{{/pySdk.servers}})
 """All server configurations in declaration order, as an immutable tuple."""
 
 

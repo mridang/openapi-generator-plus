@@ -41,6 +41,8 @@ public final class Client: ClientProtocol, Sendable {
   public let documents: DocumentsApi
   /// API operations for the HealthApi group.
   public let health: HealthApi
+  /// API operations for the NoticesApi group.
+  public let notices: NoticesApi
   /// API operations for the PetApi group.
   public let pet: PetApi
   /// API operations for the ProblemsApi group.
@@ -232,6 +234,9 @@ public final class Client: ClientProtocol, Sendable {
       apiClient: apiClient, config: config, authenticator: authenticator,
       schemeAuthenticators: schemes)
     self.health = HealthApi(
+      apiClient: apiClient, config: config, authenticator: authenticator,
+      schemeAuthenticators: schemes)
+    self.notices = NoticesApi(
       apiClient: apiClient, config: config, authenticator: authenticator,
       schemeAuthenticators: schemes)
     self.pet = PetApi(

@@ -1251,9 +1251,9 @@ var sensitiveHeaderAllowlist = []string{
 	"Authorization",
 	"Cookie",
 	"Proxy-Authorization",
-{{#apiKeyHeaderNames}}
-	"{{#goStringLiteral}}{{{name}}}{{/goStringLiteral}}",
-{{/apiKeyHeaderNames}}
+{{#goClient.apiKeyHeaders}}
+	"{{{.}}}",
+{{/goClient.apiKeyHeaders}}
 }
 
 // sameOrigin reports whether two URLs share scheme, host, and effective

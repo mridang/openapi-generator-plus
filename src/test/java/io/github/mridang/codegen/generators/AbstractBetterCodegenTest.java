@@ -790,6 +790,48 @@ class AbstractBetterCodegenTest {
   }
 
   @Test
+  @DisplayName("an error schema declared under 429 and by a later operation under 404 is a client error in every language")
+  void anErrorSchemaSharedAcrossOperationsTakesItsParentFromEveryStatus(@TempDir final Path dir)
+      throws IOException {
+    final Path spec = dir.resolve("openapi.yaml");
+    Files.writeString(spec, "openapi: 3.1.0\ninfo:\n  title: Probe\n  version: '1'\npaths:\n"
+        + sharedErrorOperation("first", "429") + sharedErrorOperation("second", "404")
+        + "components:\n  schemas:\n    SharedFailure:\n      type: object\n      properties:\n"
+        + "        detail:\n          type: string\n",
+        StandardCharsets.UTF_8);
+    for (final String language : CODEGENS.keySet()) {
+      final Path out = dir.resolve(language);
+      ProbeGenerator.generate(language + "-plus", Map.of("skipFormatter", "true"), out, spec.toString());
+      final List<Path> types;
+      try (java.util.stream.Stream<Path> files = Files.walk(out)) {
+        types = files.filter(Files::isRegularFile)
+            .filter(f -> String.valueOf(f.getFileName()).toLowerCase(Locale.ROOT).replaceAll("[_-]", "")
+                .matches("sharedfailure(exception|error)\\..+"))
+            .filter(f -> !String.valueOf(f.getFileName()).endsWith(".rbs"))
+            .collect(Collectors.toList());
+      }
+      assertEquals(1, types.size(), language);
+      final String type = Files.readString(types.get(0), StandardCharsets.UTF_8);
+      assertFalse(type.contains("TooManyRequests"), language + ":\n" + type);
+      assertFalse(type.contains("NotFound"), language + ":\n" + type);
+      if ("go".equals(language)) {
+        assertTrue(type.contains("newClientExceptionFromBase"), type);
+      }
+      if ("rust".equals(language)) {
+        assertTrue(type.contains("ClientException::try_from(base.clone()).ok()"), type);
+      }
+    }
+  }
+
+  private static String sharedErrorOperation(final String name, final String status) {
+    return "  /" + name + ":\n    get:\n      operationId: " + name + "\n      responses:\n"
+        + "        '200':\n          description: ok\n"
+        + "        '" + status + "':\n          description: failed\n          content:\n"
+        + "            application/json:\n              schema:\n"
+        + "                $ref: '#/components/schemas/SharedFailure'\n";
+  }
+
+  @Test
   @DisplayName("a model whose name is not an SDK type name keeps its name in every language")
   void unrelatedModelNamesAreUnchangedInEveryLanguage() {
     for (final String language : CODEGENS.keySet()) {
@@ -2605,6 +2647,23 @@ class AbstractBetterCodegenTest {
     }
 
     @Test
+    @DisplayName("a request body that declares examples and no schema gives the operation no body parameter")
+    void aRequestBodyWithoutASchemaGivesNoBodyParameter() {
+        final io.swagger.v3.oas.models.Operation operation = new io.swagger.v3.oas.models.Operation()
+                .operationId("readContent")
+                .requestBody(new io.swagger.v3.oas.models.parameters.RequestBody().content(
+                        new io.swagger.v3.oas.models.media.Content().addMediaType("application/json",
+                                new io.swagger.v3.oas.models.media.MediaType().examples(Map.of(
+                                        "file", new io.swagger.v3.oas.models.examples.Example())))))
+                .responses(new io.swagger.v3.oas.models.responses.ApiResponses().addApiResponse("204",
+                        new io.swagger.v3.oas.models.responses.ApiResponse().description("ok")));
+        final AbstractBetterCodegen codegen = codegen("kotlin");
+        codegen.setOpenAPI(new OpenAPI().paths(new io.swagger.v3.oas.models.Paths().addPathItem(
+                "/content", new io.swagger.v3.oas.models.PathItem().get(operation))));
+        assertNull(codegen.fromOperation("/content", "get", operation, new ArrayList<>()).bodyParam);
+    }
+
+    @Test
     @DisplayName("a security scheme named like one of the SDK's own authenticators gets a name of its own")
     void schemeAuthenticatorNamesNeverTakeABuiltInName() {
         assertAll(
@@ -2691,8 +2750,10 @@ class AbstractBetterCodegenTest {
                 () -> assertEquals("done", examples.get(2).get("value")),
                 () -> assertEquals("3", headers.get(0).example()),
                 () -> assertEquals("i1", param.get(0).get("value")),
-                () -> assertEquals(List.of(Map.of("name", "x-audience", "value", "internal")),
-                        deco.get("exposedExtensions")));
+                () -> assertEquals(List.of("x-audience=internal"),
+                        Objects.requireNonNull((List<Map<String, Object>>) deco.get("exposedExtensions")).stream()
+                                .map(row -> row.get("name") + "=" + row.get("value"))
+                                .collect(Collectors.toList())));
     }
 
     @Test
@@ -3004,12 +3065,12 @@ class AbstractBetterCodegenTest {
     final Set<String> safe =
             Set.of(
                     "docComment", "singleLine", "pyDocstring", "doubleQuotedBody", "rubyQuoted",
-                    "quotedLiteral", "tsComment", "rubyComment", "dartDocLines", "goLineComment",
+                    "quotedLiteral", "dartDocLines", "goLineComment",
                     "goBlockComment", "escapeXml", "elixirComment", "javadocDescription",
-                    "phpdocDescription", "kdoc", "kotlinString", "kotlinDollar", "kotlinChunked",
+                    "kdoc", "kotlinString", "kotlinDollar", "kotlinChunked",
                     "javaString", "stringLiteral", "tsString", "dartString", "rustString",
                     "swiftString", "phpSingleQuoted", "elixirString", "goStringLiteral",
-                    "rubyDocComment", "blockComment", "docCommentLine", "docCommentInner");
+                    "blockComment", "docCommentLine", "docCommentInner");
     final java.util.regex.Pattern tag = java.util.regex.Pattern.compile("\\{\\{\\{?([#^/!]?)([^{}]*)\\}?\\}\\}");
     final java.util.regex.Pattern description = java.util.regex.Pattern.compile("\\w*[dD]escription");
     final java.util.regex.Pattern commentLine = java.util.regex.Pattern.compile("\\s*(\\*|/\\/|#|/\\*\\*).*");
@@ -3776,7 +3837,7 @@ class AbstractBetterCodegenTest {
     void theNamingHooksOfAMigratedLanguageReadItsDescriptor() {
         final BetterDartCodegen dart = new BetterDartCodegen();
         assertAll(
-                () -> assertEquals(Map.of("File", "io.File"), dart.shadowableBuiltinTypes()),
+                () -> assertEquals(Map.of("File", "io.File", "Platform", "io.Platform"), dart.shadowableBuiltinTypes()),
                 () -> assertTrue(dart.alwaysQualifyBuiltinTypes()),
                 () -> assertEquals(Set.of("int", "double", "num", "bool", "dynamic", "override"),
                         dart.reservedMemberNames()),
@@ -4200,6 +4261,23 @@ class AbstractBetterCodegenTest {
         assertNull(codegen.discriminatorDefaultFor(type, "\"other\""));
     }
 
+    @DisplayName("a Swift discriminator default on an inline enum names the enum of the owning model")
+    void aSwiftDiscriminatorDefaultOnAnInlineEnumIsQualifiedByItsOwner() {
+        final CodegenProperty type = new CodegenProperty();
+        type.isEnum = true;
+        type.enumName = "ActionTypeEnum";
+        type.datatypeWithEnum = "ActionTypeEnum";
+        type.allowableValues = new HashMap<>();
+        type.allowableValues.put("enumVars", List.of(Map.of("name", "script", "value", "\"script\"")));
+        final CodegenModel child = new CodegenModel();
+        child.classname = "ScriptAction";
+        final BetterSwiftCodegen codegen = new BetterSwiftCodegen();
+        assertEquals("ScriptActionActionTypeEnum.script",
+                codegen.discriminatorDefaultFor(child, type, "\"script\""));
+        assertNull(codegen.discriminatorDefaultFor(child, type, "\"other\""));
+    }
+
+    @Test
     @DisplayName("a language with a model descriptor escapes a reserved word with the descriptor's rule")
     void aDescriptorLanguageEscapesAReservedWordWithTheDescriptorRule() {
         assertEquals("class_", new BetterPythonCodegen().escapeReservedWord("class"));

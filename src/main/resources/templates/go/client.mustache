@@ -51,15 +51,11 @@ var ErrMissingCredential = auth.ErrMissingCredential
 //		HttpClient(myHTTPClient).
 //		Build()
 type {{clientClassName}} struct {
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#goClient.apiGroups}}
 	/* {{baseName}} holds the API operations for the {{classname}} group, typed as
 	 * {{classname}}Interface so that a fake can stand in for the real group. */
 	{{baseName}} {{classname}}Interface
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/goClient.apiGroups}}
 
 	apiClient     ApiClient
 	config        *Configuration
@@ -113,31 +109,23 @@ func (c *{{clientClassName}}) Close() error {
 // typed as the group's interface, plus Close. *{{clientClassName}} implements it,
 // so code that depends on it can be handed a fake.
 type {{clientClassName}}Interface interface {
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#goClient.apiGroups}}
 	// {{classname}} returns the API operations for the {{classname}} group.
 	{{classname}}() {{classname}}Interface
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/goClient.apiGroups}}
 	// Close releases the transport the client built.
 	Close() error
 }
 
 var _ {{clientClassName}}Interface = (*{{clientClassName}})(nil)
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#goClient.apiGroups}}
 
 // {{classname}} returns the API operations for the {{classname}} group, the
 // {{baseName}} field.
 func (c *{{clientClassName}}) {{classname}}() {{classname}}Interface {
 	return c.{{baseName}}
 }
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/goClient.apiGroups}}
 
 // New{{clientClassName}} creates a new client with the given authenticator and transport options.
 //
@@ -199,25 +187,17 @@ func newClient(host string, authenticator Authenticator, credentials map[string]
 		CallHook(settings.callHook).
 		Build()
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#goClient.apiGroups}}
 	api{{baseName}} := New{{classname}}(apiClient, config, authenticator, Credentials{})
 	api{{baseName}}.credentials = credentials
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/goClient.apiGroups}}
 	return &{{clientClassName}}{
 		apiClient:     apiClient,
 		config:        config,
 		authenticator: authenticator,
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#goClient.apiGroups}}
 		{{baseName}}: api{{baseName}},
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/goClient.apiGroups}}
 	}
 }
 

@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.github.mridang.codegen.generators.operation.DecidedParameter.Query;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.openapitools.codegen.CodegenMediaType;
@@ -111,6 +112,85 @@ class DecidedParameterTest {
     }
 
     @Test
+    void readsTheEncodingOfAFormField() {
+        CodegenParameter param = new CodegenParameter();
+        param.vendorExtensions.put("allowReserved", true);
+        param.vendorExtensions.put("formStyled", true);
+        param.vendorExtensions.put("partEncoded", true);
+        param.vendorExtensions.put("partContentType", "text/csv");
+        param.vendorExtensions.put("partHeaders", List.of("X-Part"));
+        assertFalse(decide(param).formAllowReserved());
+        assertFalse(decide(param).formStyled());
+        assertFalse(decide(param).partEncoded());
+        assertNull(decide(param).partContentType());
+        assertNull(decide(param).partHeaders());
+
+        param.isFormParam = true;
+        assertTrue(decide(param).formAllowReserved());
+        assertTrue(decide(param).formStyled());
+        assertTrue(decide(param).partEncoded());
+        assertEquals("text/csv", decide(param).partContentType());
+        assertEquals(List.of("X-Part"), decide(param).partHeaders());
+    }
+
+    @Test
+    void readsWhatIsDecidedAfterTheView() {
+        CodegenParameter param = query();
+        DecidedParameter decided = decide(param);
+        assertNull(decided.namedExamples());
+        assertNull(decided.emptyTextGuard());
+        assertNull(decided.optionsMayBeAbsent());
+
+        param.vendorExtensions.put("pluralExamples", List.of("one"));
+        param.vendorExtensions.put("guardsEmpty", true);
+        param.vendorExtensions.put("param", Map.of("optionsNullable", true));
+        assertEquals(List.of("one"), decided.namedExamples());
+        assertEquals(true, decided.emptyTextGuard());
+        assertEquals(true, decided.optionsMayBeAbsent());
+    }
+
+    @Test
+    void readsTheTypeFlagsOfTheParameter() {
+        CodegenParameter param = query();
+        DecidedParameter decided = decide(param);
+        assertFalse(decided.paramDate() || decided.paramUuid() || decided.paramByteArray()
+                || decided.paramBinary() || decided.paramFile() || decided.paramModel() || decided.paramMap()
+                || decided.paramNullable() || decided.paramEnumReference());
+        assertNull(decided.paramCollectionFormat());
+
+        param.isDate = true;
+        param.isUuid = true;
+        param.isByteArray = true;
+        param.isBinary = true;
+        param.isFile = true;
+        param.isModel = true;
+        param.isMap = true;
+        param.isNullable = true;
+        param.isEnumRef = true;
+        param.collectionFormat = "csv";
+        assertTrue(decided.paramDate() && decided.paramUuid() && decided.paramByteArray()
+                && decided.paramBinary() && decided.paramFile() && decided.paramModel() && decided.paramMap()
+                && decided.paramNullable() && decided.paramEnumReference());
+        assertEquals("csv", decided.paramCollectionFormat());
+    }
+
+    @Test
+    void readsTheFlagsOtherPassesLeaveOnTheParameter() {
+        CodegenParameter param = query();
+        DecidedParameter decided = decide(param);
+        assertNull(decided.paramOptionsRequired());
+        assertNull(decided.paramSwiftContent());
+        assertNull(decided.paramGoContent());
+
+        param.vendorExtensions.put("op", Map.of("optionsParamRequired", true));
+        param.vendorExtensions.put("swiftContent", true);
+        param.vendorExtensions.put("goContent", true);
+        assertEquals(true, decided.paramOptionsRequired());
+        assertEquals(true, decided.paramSwiftContent());
+        assertEquals(true, decided.paramGoContent());
+    }
+
+    @Test
     void keepsTheGetterName() {
         assertEquals("PetId", decide(query()).getterName());
     }
@@ -199,4 +279,16 @@ class DecidedParameterTest {
                 () -> org.junit.jupiter.api.Assertions.assertTrue(
                         DecidedParameter.of(list, null, "Expand", false).valueList()));
     }
+
+    @Test
+    void theDescriptionIsWrittenAsTheLanguageSpellsALineOfDocumentation() {
+        org.openapitools.codegen.CodegenParameter parameter = new org.openapitools.codegen.CodegenParameter();
+        parameter.description = "a b";
+        DecidedParameter view = DecidedParameter.of(parameter, "String", "getX", false)
+                .withDocLine(text -> "<" + text + ">");
+        org.junit.jupiter.api.Assertions.assertEquals("<a b>", view.paramDocLine());
+        parameter.description = null;
+        org.junit.jupiter.api.Assertions.assertEquals("<>", view.paramDocLine());
+    }
+
 }

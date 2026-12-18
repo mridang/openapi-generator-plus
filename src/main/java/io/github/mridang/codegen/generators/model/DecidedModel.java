@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.model;
 
+import io.github.mridang.codegen.generators.NamingConvention;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -303,7 +304,7 @@ public final class DecidedModel {
             return new Field(name, argName, camelName, wireName, typeText, valueTypeText, marker, text, boxed, readOnly, writeOnly, doc, equality,
                     annotationLines, required, nullable, true, deprecated, false, deprecated, redacted, enumModel)
                     .inheritedIf(inherited).marked(marks).copying(copyArguments).wireLiteral(wireLiteral).index(index).stored(storedTypeText)
-                    .annotated(annotation).discriminating(discriminator).constantly(constant).deferring(buildsDefault).constantAs(this);
+                    .annotated(annotation).discriminating(discriminator).constantly(constant).deferring(buildsDefault).constantAs(this).spelledAs(this);
         }
 
         /** This field marked as one the model takes from its parent. */
@@ -311,7 +312,7 @@ public final class DecidedModel {
             return new Field(name, argName, camelName, wireName, typeText, valueTypeText, marker, defaultText, boxed, readOnly, writeOnly, doc,
                     equality, annotationLines, required, nullable, absentable, obsolete, guarded, deprecated,
                     redacted, enumModel).inheritedIf(true).marked(marks).copying(copyArguments).wireLiteral(wireLiteral).index(index).stored(storedTypeText)
-                    .annotated(annotation).discriminating(discriminator).constantly(constant).deferring(buildsDefault).constantAs(this);
+                    .annotated(annotation).discriminating(discriminator).constantly(constant).deferring(buildsDefault).constantAs(this).spelledAs(this);
         }
 
         private Field inheritedIf(boolean value) {
@@ -430,7 +431,7 @@ public final class DecidedModel {
         }
 
         /** True for a scalar 32-bit integer that is neither a container nor an enum. */
-        boolean int32Scalar() {
+        public boolean int32Scalar() {
             Shape shape = marks.shape;
             return shape != null && shape.int32() && !marks.container && enumModel == null;
         }
@@ -453,17 +454,17 @@ public final class DecidedModel {
             return copy;
         }
 
-        boolean dateOrDates() {
+        public boolean dateOrDates() {
             Shape shape = marks.shape;
             return shape != null && (shape.date() || (shape.list() && itemIs(shape, Shape::date)));
         }
 
-        boolean dateTimeItems() {
+        public boolean dateTimeItems() {
             Shape shape = marks.shape;
             return shape != null && shape.list() && itemIs(shape, Shape::dateTime);
         }
 
-        boolean writesNullTyped() {
+        public boolean writesNullTyped() {
             Shape shape = marks.shape;
             return marks.writesNull && (shape == null || !shape.any());
         }
@@ -473,7 +474,15 @@ public final class DecidedModel {
             return new Field(name, argName, camelName, wireName, typeText, valueTypeText, marker, defaultText,
                     boxed, readOnly, writeOnly, doc, equality, annotationLines, required, nullable, absentable,
                     obsolete, guarded, deprecated, redacted, enumModel)
-                    .inheritedIf(inherited).marked(marks).stored(storedTypeText).wireLiteral(wireLiteral).index(index).annotated(annotation).discriminating(discriminator).constantly(constant).deferring(buildsDefault);
+                    .inheritedIf(inherited).marked(marks).stored(storedTypeText).wireLiteral(wireLiteral).index(index).annotated(annotation).discriminating(discriminator).constantly(constant).deferring(buildsDefault).spelledAs(this);
+        }
+
+        private Field spelledAs(Field other) {
+            this.bareName = other.bareName;
+            this.optionalDefault = other.optionalDefault;
+            this.docSpelling = other.docSpelling;
+            this.syntax = other.syntax;
+            return this;
         }
 
         private Field discriminating(boolean value) {
@@ -630,6 +639,18 @@ public final class DecidedModel {
             return this;
         }
 
+        /** The stored type as an RBS signature writes it. */
+        public String storedSignatureType() {
+            return RbsSpelling.of(storedTypeText());
+        }
+
+        /** The default without its freezing calls, for a value that is frozen as a whole. */
+        @Nullable
+        public String unfrozenDefaultText() {
+            final String text = defaultText();
+            return text == null ? null : text.replace(".freeze", "");
+        }
+
         /**
          * The printed type of the value the field holds, for a language whose enum is a set of constants
          * and whose field therefore holds the raw value: {@link #typeText()} with each enum the type
@@ -763,6 +784,12 @@ public final class DecidedModel {
 
         public String typeText() {
             return typeText;
+        }
+
+        /** The expressions that read and write the field, by the name of their rule set. */
+        public java.util.Map<String, String> coded() {
+            final Shape value = shape();
+            return value == null ? java.util.Map.of() : value.codedAs(name(), String.valueOf(wireLiteral()));
         }
 
         /** What the field's value is: the scalar, container or referenced kind a codec branches on. */
@@ -921,6 +948,22 @@ public final class DecidedModel {
         }
 
         /** The printed default, or null. */
+        private java.util.function.UnaryOperator<String> bareName = java.util.function.UnaryOperator.identity();
+        private java.util.function.UnaryOperator<String> optionalDefault =
+                java.util.function.UnaryOperator.identity();
+
+        /** The name of the field without the mark that lets it be a keyword, for names built from it. */
+        public String fieldBareName() {
+            return bareName.apply(name);
+        }
+
+        /** The default of the field as the language writes it for a field that may be absent. */
+        @Nullable
+        public String fieldOptionalDefault() {
+            final String text = defaultText();
+            return text == null ? null : optionalDefault.apply(text);
+        }
+
         @Nullable
         public String defaultText() {
             return defaultText;
@@ -940,6 +983,32 @@ public final class DecidedModel {
 
         public String doc() {
             return doc;
+        }
+
+        private java.util.function.UnaryOperator<String> docSpelling = java.util.function.UnaryOperator.identity();
+        private io.github.mridang.codegen.generators.PresenceSyntax syntax =
+                new io.github.mridang.codegen.generators.PresenceSyntax();
+
+        /** The field in each form the language declares by presence, by form name. */
+        public Map<String, String> fieldText() {
+            return syntax.write(required, nullable, false, key -> {
+                switch (key) {
+                    case "name":
+                        return name;
+                    case "type":
+                        return typeText;
+                    case "wire":
+                        return wireName;
+                    default:
+                        return null;
+                }
+            });
+        }
+
+        /** The description of the field as the language writes it in one line of documentation. */
+        @Nullable
+        public String docLine() {
+            return doc == null ? null : docSpelling.apply(doc);
         }
 
         public Equality equality() {
@@ -978,8 +1047,23 @@ public final class DecidedModel {
             return doc;
         }
 
+        private java.util.function.UnaryOperator<String> docSpelling = java.util.function.UnaryOperator.identity();
+
+        /** The description of the member as the language writes it in one line of documentation. */
+        @Nullable
+        public String docLine() {
+            return doc == null ? null : docSpelling.apply(doc);
+        }
+
         public String name() {
             return name;
+        }
+
+        private java.util.function.UnaryOperator<String> wireToken = java.util.function.UnaryOperator.identity();
+
+        /** The member's literal as it is written inside a runtime type name. */
+        public String memberWireToken() {
+            return wireToken.apply(literal());
         }
 
         public String literal() {
@@ -1004,6 +1088,24 @@ public final class DecidedModel {
         private boolean untyped;
         @Nullable
         private String anyText;
+
+        @Nullable
+        private String localName;
+
+        /**
+         * Sets the name of a local variable that holds a value of this variant.
+         *
+         * @param name the name
+         */
+        public void localName(String name) {
+            this.localName = name;
+        }
+
+        /** The name of a local variable that holds a value of this variant. */
+        @Nullable
+        public String localName() {
+            return localName;
+        }
 
         /** Records that the variant refers to a tuple, which a language may write as an alias with no class. */
         Variant tupleReference(boolean tuple) {
@@ -1208,6 +1310,15 @@ public final class DecidedModel {
         }
 
         private String distinctTypeText = "";
+        /** The variant's name in snake case. */
+        public String snakeName() {
+            return NamingConvention.SNAKE_CASE.apply(name);
+        }
+
+        /** The type text with no whitespace. */
+        public String compactTypeText() {
+            return typeText.replaceAll("\\s+", "");
+        }
 
         void distinct(String text) {
             this.distinctTypeText = text;
@@ -1474,28 +1585,54 @@ public final class DecidedModel {
         return optional;
     }
 
+    private List<String> defaultedTypes = List.of();
+
+    /** The names of the files that declare the models the field defaults name. */
+    public List<String> defaultedFiles() {
+        return defaultedTypes.stream().map(NamingConvention.SNAKE_CASE::apply)
+                .collect(java.util.stream.Collectors.toList());
+    }
+
     /**
-     * The other models a field default names, sorted: a language that evaluates defaults when the class loads must load
-     * them first. Nested types ({@code Model::Enum}) are part of this model and are not listed.
+     * The other models a field default names, sorted, as {@link #resolveDefaultedTypes} found them.
+     *
+     * @return the named models other than this one
      */
     public List<String> defaultedTypes() {
+        return defaultedTypes;
+    }
+
+    /**
+     * Finds the other models a field default names, sorted: a language that evaluates defaults when the class loads must load
+     * them first. The names are read from the default text itself, outside its string literals, because a default names
+     * more than the type of its field: the enum branch of a union (D235), or a model inside a model literal. A nested
+     * type ({@code Model::Enum}) is part of its model and is listed only through that model.
+     *
+     * @param modelNames the type name of every model of the document
+     */
+    public void resolveDefaultedTypes(final java.util.Collection<String> modelNames) {
         final java.util.SortedSet<String> names = new java.util.TreeSet<>();
         for (final Field field : fields) {
-            Shape shape = field.shape();
-            while (shape != null && (shape.list() || shape.map())) {
-                shape = shape.item();
-            }
             final String text = field.defaultText();
-            if (shape == null || text == null) {
+            if (text == null) {
                 continue;
             }
-            final String name = shape.refName();
-            if (name != null && !name.equals(typeName) && name.indexOf(':') < 0 && text.contains(name)) {
-                names.add(name);
+            final java.util.regex.Matcher constant = CONSTANT_RECEIVER.matcher(STRING_LITERAL.matcher(text).replaceAll("''"));
+            while (constant.find()) {
+                final String name = constant.group(1);
+                if (modelNames.contains(name) && !name.equals(typeName)) {
+                    names.add(name);
+                }
             }
         }
-        return new java.util.ArrayList<>(names);
+        defaultedTypes = List.copyOf(names);
     }
+
+    private static final java.util.regex.Pattern STRING_LITERAL =
+            java.util.regex.Pattern.compile("\"(?:[^\"\\\\]|\\\\.)*\"|'(?:[^'\\\\]|\\\\.)*'");
+
+    private static final java.util.regex.Pattern CONSTANT_RECEIVER =
+            java.util.regex.Pattern.compile("(?<!\\w)([A-Z]\\w*)(?=::|\\.)");
 
     /** True when a field holds raw bytes, or a list or map of them. */
     public boolean hasBytes() {
@@ -1675,6 +1812,44 @@ public final class DecidedModel {
         return rawType;
     }
 
+    private List<String> declaredEnumNames = List.of();
+
+    /**
+     * Records what openapi-generator and the shared passes state about the model this view is printed
+     * for.
+     *
+     * @param model the processed model
+     */
+    public void noteModel(org.openapitools.codegen.CodegenModel model) {
+        List<String> names = new java.util.ArrayList<>();
+        for (org.openapitools.codegen.CodegenProperty property : model.vars) {
+            if (property.isEnum) {
+                names.add(String.valueOf(property.enumName));
+            }
+        }
+        this.declaredEnumNames = List.copyOf(names);
+    }
+
+    /** The names of the enum types declared inside the model, in property order. */
+    public List<String> declaredEnumNames() {
+        return declaredEnumNames;
+    }
+
+    /** True when the values of the additional properties end in a duration. */
+    public boolean additionalDurations() {
+        return additionalShape != null && additionalShape.leaf().duration();
+    }
+
+    /** True when the additional properties hold bytes. */
+    public boolean additionalBytes() {
+        return additionalShape != null && additionalShape.bytes();
+    }
+
+    /** The name of the type as the name of a local declaration. */
+    public String variableName() {
+        return io.github.mridang.codegen.generators.NamingConvention.CAMEL_CASE.apply(typeName());
+    }
+
     public ModelId id() {
         return id;
     }
@@ -1723,6 +1898,69 @@ public final class DecidedModel {
 
     public String doc() {
         return doc;
+    }
+
+    private java.util.function.UnaryOperator<String> docSpelling = java.util.function.UnaryOperator.identity();
+
+    /** The description of the model as the language writes it in one line of documentation. */
+    @Nullable
+    public String docLine() {
+        return doc == null ? null : docSpelling.apply(doc);
+    }
+
+    /**
+     * Gives the fields and members of the model and of its nested enums the way the language spells
+     * what is derived from their names and values.
+     *
+     * @param bareName how a field name is written without the mark that lets it be a keyword
+     * @param optionalDefault how the default of a field that may be absent is written
+     * @param wireToken how a member's literal is written inside a runtime type name
+     */
+    public void spellNames(java.util.function.UnaryOperator<String> bareName,
+            java.util.function.UnaryOperator<String> optionalDefault,
+            java.util.function.UnaryOperator<String> wireToken) {
+        for (final Field field : fields()) {
+            field.bareName = bareName;
+            field.optionalDefault = optionalDefault;
+            if (field.inlineEnum() != null) {
+                field.inlineEnum().spellNames(bareName, optionalDefault, wireToken);
+            }
+        }
+        members().forEach(member -> member.wireToken = wireToken);
+        nestedEnums().forEach(nested -> nested.spellNames(bareName, optionalDefault, wireToken));
+    }
+
+    /**
+     * Gives the model, its fields, members and nested enums the way the language writes a description
+     * in one line of documentation.
+     *
+     * @param spelling how a description is written
+     */
+    public void spellDocs(java.util.function.UnaryOperator<String> spelling) {
+        this.docSpelling = spelling;
+        for (final Field field : fields()) {
+            field.docSpelling = spelling;
+            if (field.inlineEnum() != null) {
+                field.inlineEnum().spellDocs(spelling);
+            }
+        }
+        members().forEach(member -> member.docSpelling = spelling);
+        nestedEnums().forEach(nested -> nested.spellDocs(spelling));
+    }
+
+    /**
+     * Gives the fields of the model and of its nested enums the forms the language writes by presence.
+     *
+     * @param forms the language's presence syntax
+     */
+    public void spellPresence(io.github.mridang.codegen.generators.PresenceSyntax forms) {
+        for (final Field field : fields()) {
+            field.syntax = forms;
+            if (field.inlineEnum() != null) {
+                field.inlineEnum().spellPresence(forms);
+            }
+        }
+        nestedEnums().forEach(nested -> nested.spellPresence(forms));
     }
 
     @Nullable
@@ -1800,6 +2038,16 @@ public final class DecidedModel {
     @Nullable
     public String discriminator() {
         return discriminator;
+    }
+
+    /** The stem of the names of the functions that read and write the model when it is a tuple. */
+    public String functionStem() {
+        return ShapeCodec.functionStem(typeName());
+    }
+
+    /** The type of the additional properties as an RBS signature writes it. */
+    public String additionalSignatureType() {
+        return RbsSpelling.of(additionalPropertiesType);
     }
 
     /** The printed type of additional properties, or null. */

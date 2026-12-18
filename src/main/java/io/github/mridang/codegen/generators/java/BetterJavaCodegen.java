@@ -14,6 +14,9 @@ import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
 import io.github.mridang.codegen.generators.model.ModelId;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
+import io.github.mridang.codegen.generators.PresenceSyntax;
+import io.github.mridang.codegen.generators.model.DocText;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.swagger.v3.oas.models.OpenAPI;
@@ -156,6 +159,8 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                 final CodegenModel model = modelMap.getModel();
                 model.vendorExtensions.put("deserializerName",
                         nestedName(model.classname, "Deserializer", generatedModelNames()));
+                model.vendorExtensions.put("javaModel", new JavaModelView(model, docText()));
+                modelsMap.put("javaModels", List.of(model));
                 model.vendorExtensions.put("serializerName",
                         nestedName(model.classname, "Serializer", generatedModelNames()));
             }
@@ -244,11 +249,25 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                 for (final CodegenOperation op : ops) {
                     op.vendorExtensions.put("hasOptionalBodyOnly", hasOptionalBodyOnly(op));
                     printStreamReturn(op, decidedOperation(op).stream());
+                    mirrorOperationView(op);
+                    JavaOperationView.attach(op, docText(), String.valueOf(additionalProperties.get("sseTerminator")));
                 }
                 putSignatureImports(processed, ops, path -> true);
             }
+            JavaApiView.attach(processed, docText());
         }
         return processed;
+    }
+
+    /**
+     * Puts the decided view of the operation on its servers. A server carries vendor extensions of
+     * its own, so a template inside the loop over the servers would otherwise not find the view.
+     */
+    static void mirrorOperationView(CodegenOperation op) {
+        if (op.servers != null) {
+            op.servers.forEach(
+                    server -> server.vendorExtensions.put("decided", op.vendorExtensions.get("decided")));
+        }
     }
 
     /**
@@ -650,6 +669,73 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         return out;
     }
 
+    /** Javadoc reads prose as HTML, so prose of the document is unescaped and then escaped for it. */
+    @Override
+    protected String docProseText(String text) {
+        return docText().comment(DocText.Unescape.DOUBLE_QUOTED.apply(text));
+    }
+
+    @Override
+    protected String docLineText(String text) {
+        return docProseText(text);
+    }
+
+    @Override
+    protected String docBlockText(String text) {
+        return javadocCode(text, docText());
+    }
+
+    /** A required property that may be null is tracked as set, because null is a value it accepts. */
+    @Override
+    protected PresenceSyntax fieldSyntax() {
+        return new PresenceSyntax()
+                .form("markSetOnCopy", "*", "")
+                .form("markSetOnCopy", "requiredNullable", "\n    builder.%{name}IsSet = true;")
+                .form("markSetOnSet", "*", "")
+                .form("markSetOnSet", "requiredNullable", "\n      this.%{name}IsSet = true;")
+                .form("setFlag", "*", "")
+                .form("setFlag", "requiredNullable", "\n    private boolean %{name}IsSet;")
+                .form("requireSet", "*", "")
+                .form("requireSet", "requiredNullable",
+                        "      if (!%{name}IsSet) {\n"
+                                + "        throw new IllegalArgumentException(\"%{name} is required\");\n"
+                                + "      }\n")
+                .form("superArgument", "*", "builder.%{name}")
+                .form("superArgument", "required",
+                        "java.util.Objects.requireNonNull(builder.%{name}, \"%{name} is required\")")
+                .form("superArgument", "requiredNullable", "builder.%{name}");
+    }
+
+    /** An Options object the caller may leave out is tested for null before a field of it is read. */
+    @Override
+    protected PresenceSyntax parameterSyntax() {
+        return new PresenceSyntax()
+                .options("guard", "", "options != null && ")
+                .options("nullCheck", "java.util.Objects.isNull(options) || ", "")
+                .form("optionsGuard", "*", "%{guard}")
+                .form("optionsNullCheck", "*", "%{nullCheck}");
+    }
+
+    @Override
+    protected ArgumentSyntax argumentSyntax() {
+        return new ArgumentSyntax()
+                .form("nullableMark", "*", "")
+                .form("nullableMark", "*?", "@Nullable ")
+                .form("nullOptions", "*", "%{name}")
+                .form("nullOptions", "options", "null")
+                .form("pageOptions", "*", "%{name}")
+                .form("pageOptions", "options", "pageOptions")
+                .form("unlessOptions", "*", "%{name}")
+                .form("unlessOptions", "options", "")
+                .form("pageOptionsDeclaration", "*", "")
+                .form("pageOptionsDeclaration", "options",
+                        "        final %{type} pageOptions = options.copy();")
+                .form("pageOptionsDeclaration", "options?",
+                        "        final %{type} pageOptions = options == null ? new %{type}() : options.copy();")
+                .form("optionsImport", "*", "")
+                .form("optionsImport", "options", "import " + apiPackage() + ".options.%{type};\n");
+    }
+
     /** Java ships an adapter on the OpenTelemetry API, an optional dependency of the SDK. */
     @Override
     protected boolean hasOpenTelemetryAdapter() {
@@ -698,7 +784,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
      * @param text the raw text
      * @return the text escaped for a Java string literal
      */
-    private static String escapeForJavaString(@Nullable String text) {
+    static String escapeForJavaString(@Nullable String text) {
         if (text == null) {
             return "";
         }
@@ -1030,6 +1116,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         ctx.put("schemeNameLiteral", escapeJavaLiteral(spec.schemeName()));
         ctx.put("superArgs", schemeSuperArgs(spec, envNameByField));
         recordOAuth2MetadataUrl(ctx, spec.isPrimary());
+        JavaSchemeView.attachScheme(ctx);
         return renderOptionsTemplate("auth/scheme_authenticator.mustache", ctx);
     }
 
@@ -1144,6 +1231,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         context.put("hasModelImports", !modelTypes.isEmpty());
         context.put("extraImports", new ArrayList<>(extraImports));
         context.put("hasExtraImports", !extraImports.isEmpty());
+        JavaOptionsView.attach(context, options.rows(), docText());
         return true;
     }
 
@@ -1168,6 +1256,23 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
             return p.dataType == null || p.dataType.startsWith("List<") ? "java.util.List" : null;
         }
         return null;
+    }
+
+    /** Gives the template of a schema error type the lists it loops over. */
+    @Override
+    protected String renderOptionsTemplate(String templateName, Map<String, Object> context) {
+        if (templateName.equals(errorSchemaTemplate())) {
+            JavaSchemeView.attachError(context);
+        }
+        return super.renderOptionsTemplate(templateName, context);
+    }
+
+    @Override
+    public Map<String, Object> postProcessSupportingFileData(Map<String, Object> objs) {
+        final Map<String, Object> result = super.postProcessSupportingFileData(objs);
+        result.put("javaFiles", new JavaFilesView(result, additionalProperties, docText()));
+        result.put("javaDocs", new JavaDocsView(result, additionalProperties, docText()));
+        return result;
     }
 
     /** {@inheritDoc} */
@@ -1250,6 +1355,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     @Override
     protected Map<String, String> responseHeadersFiles(
             CodegenOperation op, DecidedResponseHeaders headers, Map<String, Object> context) {
+        context.put("javaHeaders", new JavaResponseHeadersView(headers, docText()));
         context.put("package", apiPackage() + ".options");
         return super.responseHeadersFiles(op, headers, context);
     }
@@ -1270,5 +1376,44 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
             final String qualifier = isModelMember(row) ? modelPackage() + "." : "";
             row.put("decodeType", qualifier + row.get("returnType"));
         }
+    }
+
+    /** How the constraint validator of the language is written. */
+    @Override
+    protected io.github.mridang.codegen.generators.ConstraintSyntax constraintSyntax() {
+        return io.github.mridang.codegen.generators.ConstraintSyntax.declare()
+                .rule("checkOpen", "minLength", "minLength(")
+                .rule("checkOpen", "maxLength", "maxLength(")
+                .rule("checkOpen", "pattern", "pattern(")
+                .rule("checkOpen", "minimum", "minimum(")
+                .rule("checkOpen", "maximum", "maximum(")
+                .rule("checkOpen", "exclusiveMinimum", "exclusiveMinimum(")
+                .rule("checkOpen", "exclusiveMaximum", "exclusiveMaximum(")
+                .rule("checkOpen", "multipleOf", "multipleOf(")
+                .rule("checkOpen", "minItems", "minSize(")
+                .rule("checkOpen", "maxItems", "maxSize(")
+                .rule("checkOpen", "minProperties", "minEntries(")
+                .rule("checkOpen", "maxProperties", "maxEntries(")
+                .rule("checkOperand", "pattern", "%{literal}")
+                .rule("checkOperand", "minimum", "%{limitDouble}")
+                .rule("checkOperand", "maximum", "%{limitDouble}")
+                .rule("checkOperand", "exclusiveMinimum", "%{limitDouble}")
+                .rule("checkOperand", "exclusiveMaximum", "%{limitDouble}")
+                .rule("checkOperand", "multipleOf", "%{limitDouble}")
+                .rule("checkOperand", "", "%{limit}")
+                .literal(pattern -> "\"" + escapeForJavaString(pattern) + "\"");
+    }
+
+
+    @Override
+    protected String serverEnumValuesLiteral(List<String> values) {
+        return values.stream()
+                .map(value -> modelDescriptor().stringLiteral(value))
+                .collect(Collectors.joining(", ", "List.of(", ")"));
+    }
+
+    @Override
+    protected String serverEnumValueSuffix() {
+        return ".getValue()";
     }
 }

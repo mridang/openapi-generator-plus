@@ -362,15 +362,9 @@ public class MetadataTest
         int end = readme.IndexOf("\n### ", start + 4, StringComparison.Ordinal);
         string section = end < 0 ? readme[start..] : readme[start..end];
 
-{{#apiInfo}}
-{{#apis}}
-{{#-first}}
-{{#operations}}
+{{#csFirstApiGroups}}
         Assert.Contains("I{{classname}}", section, StringComparison.Ordinal);
-{{/operations}}
-{{/-first}}
-{{/apis}}
-{{/apiInfo}}
+{{/csFirstApiGroups}}
         Assert.Contains("I{{clientClassName}}", section, StringComparison.Ordinal);
     }
 
@@ -633,7 +627,7 @@ public class MetadataTest
 
         Assert.Contains("\"k\":\"2\"", _serializer.Serialize(metadata), StringComparison.Ordinal);
     }
-{{#generateExamples}}
+{{#csExamples}}
 
     private static string Quickstart() =>
         {{builtin.File}}.ReadAllText(Path.Combine(ProjectRoot().FullName, "examples", "Quickstart", "Program.cs"));
@@ -661,12 +655,12 @@ public class MetadataTest
         var quickstart = Quickstart();
 
         Assert.Contains("using var client = {{clientClassName}}.WithToken(host, token);", quickstart, StringComparison.Ordinal);
-{{#decided.clientHasExampleOperation}}
+{{#csExampleCalls}}
         Assert.Contains(
-            "await client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{#decided.clientExampleOperation}}{{operationId}}{{/decided.clientExampleOperation}}Async()",
+            "await client.{{group}}.{{operationId}}Async()",
             quickstart,
             StringComparison.Ordinal);
-{{/decided.clientHasExampleOperation}}
+{{/csExampleCalls}}
     }
 
     [Fact(DisplayName = "the quickstart reads the host and token from the environment and holds no literal credential")]
@@ -759,5 +753,5 @@ public class MetadataTest
         Assert.Contains("\nexamples-run: examples\n", makefile, StringComparison.Ordinal);
         Assert.Contains("dotnet build examples/Quickstart/Quickstart.csproj", makefile, StringComparison.Ordinal);
     }
-{{/generateExamples}}
+{{/csExamples}}
 }

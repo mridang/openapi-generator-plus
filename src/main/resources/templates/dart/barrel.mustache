@@ -1,57 +1,55 @@
 {{>api_info}}
-/// {{#appName}}{{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}{{/appName}} API client library.
+/// {{{dartLibraryName}}} API client library.
 ///
-/// {{#appDescriptionProse}}{{#lambda.dartDocLines}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.dartDocLines}}{{/appDescriptionProse}}
+/// {{{dartLibraryProse}}}
 library;
 
-{{#apiInfo}}
-{{#apis}}
+{{#dartApis}}
 export 'src/api/{{classFilename}}.dart';
-{{/apis}}
-{{/apiInfo}}
+{{/dartApis}}
 export 'src/api_client.dart';
 export 'src/clock.dart';
 export 'src/api_http_response.dart';
 export 'src/api_result.dart';
 export 'src/api_stream_response.dart';
-{{#hasApiKeyAuth}}
+{{#dartApiKeyAuth}}
 export 'src/auth/api_key_authenticator.dart';
 export 'src/auth/api_key_location.dart';
-{{/hasApiKeyAuth}}
+{{/dartApiKeyAuth}}
 export 'src/auth/authenticator.dart' hide NoAuthAuthenticator, noAuth;
 export 'src/auth/base_authenticator.dart';
-{{#hasBasicAuth}}
+{{#dartBasicAuth}}
 export 'src/auth/basic_authenticator.dart';
-{{/hasBasicAuth}}
+{{/dartBasicAuth}}
 export 'src/auth/bearer_authenticator.dart';
-{{#hasDigestAuth}}
+{{#dartDigest}}
 export 'src/auth/digest_authenticator.dart';
-{{/hasDigestAuth}}
+{{/dartDigest}}
 export 'src/auth/http_aware_authenticator.dart';
-{{#hasClientAuthMethod}}
+{{#dartClientAuthMethod}}
 export 'src/auth/oauth/client_auth_method.dart';
-{{/hasClientAuthMethod}}
-{{#hasOAuth2AuthorizationCode}}
+{{/dartClientAuthMethod}}
+{{#dartAuthorizationCode}}
 export 'src/auth/oauth/oauth2_authorization_code_authenticator.dart';
-{{/hasOAuth2AuthorizationCode}}
-{{#hasOAuth2ClientCredentials}}
+{{/dartAuthorizationCode}}
+{{#dartClientCredentials}}
 export 'src/auth/oauth/oauth2_client_credentials_authenticator.dart';
-{{/hasOAuth2ClientCredentials}}
-{{#hasOAuth2DeviceAuthorization}}
+{{/dartClientCredentials}}
+{{#dartDeviceFlow}}
 export 'src/auth/oauth/oauth2_device_authorization_authenticator.dart';
-{{/hasOAuth2DeviceAuthorization}}
-{{#hasOAuth2Implicit}}
+{{/dartDeviceFlow}}
+{{#dartImplicit}}
 export 'src/auth/oauth/oauth2_implicit_authenticator.dart';
-{{/hasOAuth2Implicit}}
-{{#hasOAuth2Password}}
+{{/dartImplicit}}
+{{#dartPassword}}
 export 'src/auth/oauth/oauth2_password_authenticator.dart';
-{{/hasOAuth2Password}}
-{{#hasOAuth2TokenManager}}
+{{/dartPassword}}
+{{#dartTokenManager}}
 export 'src/auth/oauth/oauth2_token_manager.dart';
-{{/hasOAuth2TokenManager}}
-{{#hasOpenIdConnect}}
+{{/dartTokenManager}}
+{{#dartOpenId}}
 export 'src/auth/oauth/openid_connect_authenticator.dart';
-{{/hasOpenIdConnect}}
+{{/dartOpenId}}
 {{#perSchemeAuthModules}}
 export 'src/auth/{{module}}.dart';
 {{/perSchemeAuthModules}}
@@ -99,16 +97,14 @@ export 'src/errors/too_many_requests_exception.dart';
 export 'src/errors/unauthorized_exception.dart';
 export 'src/errors/unprocessable_entity_exception.dart';
 export 'src/errors/unsupported_media_type_exception.dart';
-{{#errorSchemas}}
+{{#dartErrorSchemas}}
 export 'src/errors/{{classFilename}}.dart';
-{{/errorSchemas}}
+{{/dartErrorSchemas}}
 export 'src/iso8601_duration.dart';
 export 'src/json_lines_stream.dart';
 export 'src/object_serializer.dart' show Decimal, UuidValue;
 {{#models}}
-{{#model}}
-export 'src/models/{{classFilename}}.dart';
-{{/model}}
+export 'src/models/{{model.classFilename}}.dart';
 {{/models}}
 export 'src/page.dart';
 export 'src/paginator.dart';

@@ -34,7 +34,7 @@
 The class keeps these facts, each for a reason outside the model generator:
 
 - `renamePreludeModels` in `fromOperation`: a return type or error body still carries the raw schema name, so it is pointed at the renamed model.
-- The `unraw` mustache lambda: a function name built from a raw identifier (`r#type`) drops the `r#` (`with_type`). It only edits text.
+- The `bareIdentifier` hook: a function name built from a raw identifier (`r#type`) drops the `r#` (`with_type`). Templates print `fieldBareName`.
 - Operation and parameter names are decided by `CodeNames` from the descriptor's `operationCasing`, `parameterCasing` and `injectedArguments`.
 
 Type text, reserved words and casing come from `RustModelDescriptor`, for operations too.
@@ -64,7 +64,7 @@ Each is an intended difference:
 | Ownership | `ApiResult::into_data(self)` moves the payload out | by-value counterpart exists only with ownership |
 | Support types | newtypes `JsonValue`, `DateTime`, `Base64Serde`, `ProtoDuration` | orphan rule and serde: no serde_json type leaks into a public signature |
 | Model names | `Result`, `Option`, `Vec`, `Box`, `Some`, `None`, `Ok`, `Err` get the `Model` prefix (D45) | `use super::*` in `models/*.rs` would shadow the prelude |
-| Recursive models | recursive properties become `Box<T>` (`RecursionIndirection`) | infinite-size struct (E0072) |
+| Recursive models | recursive properties become `Box<T>` (`ModelDecisions`), a cycle through a discriminated allOf base included | infinite-size struct (E0072) |
 | Identifiers | real keywords become `r#name`; `crate`, `self`, `super`, `Self` keep a leading underscore | raw identifiers are rejected for those four |
 | Numbers | a bare `type: number` is `f64`, documented lossy (D83); `format: decimal` is `rust_decimal::Decimal`, exact (D135); integer enum members are `Number<n>` (`NumberMinus1`) | native binary float; the standard library has no decimal |
 | Cancellation | drop the future, or a tokio-util `CancellationToken` on `RequestOptions` / `TransportOptionsBuilder` (D202); `timeout` bounds a call | native async cancellation plus the ecosystem token; see S7 below |
@@ -572,7 +572,7 @@ Test: `test/base_api_test.mustache` (`streaming023` to `027`, a raw server that 
 ## Pagination (#163, D123, D124)
 
 ### The detector is shared, the Rust templates render it
-Rule: `AbstractBetterCodegen.populatePaginationDecorators` computes `vendorExtensions.op.pagination` and `hasPagesMethod`/`pagesMethodName`; `BetterRustCodegen.printPagination` adds `paginatorType` (`Paginator<Item, Cursor, Body>`, `()` for a `Link` or next URL list, keyed on `isUrlPaged`, the body being `returnType`) after the shared pass and `postProcessOperationsWithModels` hands the API template `hasPagedOps`, `hasCursorPagedOps` (token or id, which read the cursor of the page), `hasMorePagedOps` (a `has_more` flag is read) and `hasBodyPagedOps` (a next URL in the body is read) (the imports are emitted only where used, because an unused import fails `-D warnings`); `AbstractBetterCodegen.postProcessSupportingFileData` hands the README, SKILLS and the facade test the first paged operation (`pagedOperation`, `pagedGroup`, `hasPagedOperation`). The Options struct is already `Clone`, so there is no `copy()`.
+Rule: `AbstractBetterCodegen.populatePaginationDecorators` computes `vendorExtensions.op.pagination` and `hasPagesMethod`/`pagesMethodName`; `BetterRustCodegen.printPagination` adds `paginatorItem` and `paginatorCursor`, from which the templates write `Paginator<Item, Cursor, Body>` (`()` for a `Link` or next URL list, the body being `returnType`), after the shared pass and `postProcessOperationsWithModels` hands the API template `hasPagedOps`, `hasCursorPagedOps` (token or id, which read the cursor of the page), `hasMorePagedOps` (a `has_more` flag is read) and `hasBodyPagedOps` (a next URL in the body is read) (the imports are emitted only where used, because an unused import fails `-D warnings`); `AbstractBetterCodegen.postProcessSupportingFileData` hands the README, SKILLS and the facade test the first paged operation (`pagedOperation`, `pagedGroup`, `hasPagedOperation`). The Options struct is already `Clone`, so there is no `copy()`.
 Where: `BetterRustCodegen`, `api/api.mustache`.
 Test: `OperationDecoratorTest` (shared).
 

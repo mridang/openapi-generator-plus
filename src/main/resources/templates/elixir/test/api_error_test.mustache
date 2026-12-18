@@ -1,4 +1,4 @@
-{{#generateTests}}
+{{#elixirView.tests}}
 defmodule {{moduleName}}.ApiErrorTest do
   use ExUnit.Case, async: true
 
@@ -544,9 +544,7 @@ defmodule {{moduleName}}.ApiErrorTest do
     assert %{{moduleName}}.Errors.BadGatewayException{} = from.(502, %{})
     assert %{{moduleName}}.Errors.NotFoundException{} = from.(404, %{"5XX" => RangeFactory})
   end
-{{#hasErrorSchemas}}
-{{#errorSchemas}}
-{{#-first}}
+{{#ex.firstErrorSchemas}}
 
   @tag bhv: "errors204"
   test "a body that does not match its declared error schema keeps the raw body and a cause" do
@@ -567,9 +565,7 @@ defmodule {{moduleName}}.ApiErrorTest do
     assert {{moduleName}}.Errors.{{{className}}}.typed_error_body(error) == nil
     assert {{moduleName}}.Errors.{{errorPrefix}}Exception.{{errorPrefixSnake}}_error?(error)
   end
-{{/-first}}
-{{/errorSchemas}}
-{{/hasErrorSchemas}}
+{{/ex.firstErrorSchemas}}
 
   describe "SDK error grouping" do
     @tag bhv: "errors025"
@@ -1100,4 +1096,4 @@ defmodule {{moduleName}}.ApiErrorTest do
   end
 
 end
-{{/generateTests}}
+{{/elixirView.tests}}

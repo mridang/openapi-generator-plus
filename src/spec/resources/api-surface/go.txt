@@ -73,6 +73,7 @@ const petstore/pkg/models.EdgeCasesPhaseEnumOnHold petstore/pkg/models.EdgeCases
 const petstore/pkg/models.EnumFlagsFlagEnumTrue petstore/pkg/models.EnumFlagsFlagEnum = true
 const petstore/pkg/models.EnumFlagsRatioEnumNumber1Dot5 petstore/pkg/models.EnumFlagsRatioEnum = 3/2
 const petstore/pkg/models.EnumFlagsRatioEnumNumber2Dot5 petstore/pkg/models.EnumFlagsRatioEnum = 5/2
+const petstore/pkg/models.EpisodeEntryTypeEnumEpisode petstore/pkg/models.EpisodeEntryTypeEnum = "episode"
 const petstore/pkg/models.FulfilmentStatePending petstore/pkg/models.FulfilmentState = "pending"
 const petstore/pkg/models.FulfilmentStateShipped petstore/pkg/models.FulfilmentState = "shipped"
 const petstore/pkg/models.LinesEntryTypeEnumEntry petstore/pkg/models.LinesEntryTypeEnum = "entry"
@@ -113,12 +114,20 @@ const petstore/pkg/models.SwatchRed petstore/pkg/models.Swatch = "red"
 const petstore/pkg/models.TaggedModesEnumHigh petstore/pkg/models.TaggedModesEnum = "high"
 const petstore/pkg/models.TaggedModesEnumLow petstore/pkg/models.TaggedModesEnum = "low"
 const petstore/pkg/models.TextEntryTypeEnumEntry petstore/pkg/models.TextEntryTypeEnum = "entry"
+const petstore/pkg/models.TicketMoodCalm petstore/pkg/models.TicketMood = "calm"
+const petstore/pkg/models.TicketMoodUrgent petstore/pkg/models.TicketMood = "urgent"
+const petstore/pkg/models.TicketTempoNumber1 petstore/pkg/models.TicketTempo = 1
+const petstore/pkg/models.TicketTempoNumber2 petstore/pkg/models.TicketTempo = 2
 const petstore/pkg/models.TierLarge petstore/pkg/models.Tier = "l"
 const petstore/pkg/models.TierMedium petstore/pkg/models.Tier = "m"
 const petstore/pkg/models.TierSmall petstore/pkg/models.Tier = "s"
+const petstore/pkg/models.TrackEntryMediumEnumAudio petstore/pkg/models.TrackEntryMediumEnum = "audio"
+const petstore/pkg/models.TrackEntryTypeEnumTrack petstore/pkg/models.TrackEntryTypeEnum = "track"
 const petstore/pkg/models.UploadPetDocumentRequestDocumentTypeEnumHealthCertificate petstore/pkg/models.UploadPetDocumentRequestDocumentTypeEnum = "health_certificate"
 const petstore/pkg/models.UploadPetDocumentRequestDocumentTypeEnumMicrochipRecord petstore/pkg/models.UploadPetDocumentRequestDocumentTypeEnum = "microchip_record"
 const petstore/pkg/models.UploadPetDocumentRequestDocumentTypeEnumVaccinationRecord petstore/pkg/models.UploadPetDocumentRequestDocumentTypeEnum = "vaccination_record"
+const petstore/pkg/models.WorkspaceOutcomeEnumInvalidProfile petstore/pkg/models.WorkspaceOutcomeEnum = "invalid_profile"
+const petstore/pkg/models.WorkspaceOutcomeEnumReservedName petstore/pkg/models.WorkspaceOutcomeEnum = "reserved_name"
 const petstore/pkg/models.WrapperInnerModesEnumHigh petstore/pkg/models.WrapperInnerModesEnum = "high"
 const petstore/pkg/models.WrapperInnerModesEnumLow petstore/pkg/models.WrapperInnerModesEnum = "low"
 const petstore/pkg/options.FindPetsByStatusStatusAvailable petstore/pkg/options.FindPetsByStatusStatus = "available"
@@ -153,6 +162,7 @@ field petstore/pkg.CallOutcome.StatusCode int
 field petstore/pkg.Client.Adoptions petstore/pkg.AdoptionsApiInterface
 field petstore/pkg.Client.Documents petstore/pkg.DocumentsApiInterface
 field petstore/pkg.Client.Health petstore/pkg.HealthApiInterface
+field petstore/pkg.Client.Notices petstore/pkg.NoticesApiInterface
 field petstore/pkg.Client.Pet petstore/pkg.PetApiInterface
 field petstore/pkg.Client.Problems petstore/pkg.ProblemsApiInterface
 field petstore/pkg.Client.Store petstore/pkg.StoreApiInterface
@@ -274,6 +284,7 @@ field petstore/pkg/models.AccessRefusalError.Code *string `json:"code,omitempty"
 field petstore/pkg/models.Account.Id *int64 `json:"id,omitempty"`
 field petstore/pkg/models.Account.Password *string `json:"password,omitempty"`
 field petstore/pkg/models.Account.Username string `json:"username"`
+field petstore/pkg/models.AcknowledgeNoticeRequest.Reference *string `json:"reference,omitempty"`
 field petstore/pkg/models.AddPetPhotosRequest.Files []io.Reader `json:"files"`
 field petstore/pkg/models.AddPetPhotosRequest.Metadata petstore/pkg/models.PhotoMetadata `json:"metadata"`
 field petstore/pkg/models.Adoption.AdoptedAt petstore/pkg/models.DateTime `json:"adoptedAt"`
@@ -297,6 +308,7 @@ field petstore/pkg/models.AliasContainers.IdsByName *map[string]string `json:"id
 field petstore/pkg/models.AliasContainers.Sessions *[]github.com/google/uuid.UUID `json:"sessions,omitempty"`
 field petstore/pkg/models.AliasContainers.UniqueIds *petstore/pkg/models.Set[string] `json:"uniqueIds,omitempty"`
 field petstore/pkg/models.AliasContainers.WrappedNotes *[]petstore/pkg/models.Note `json:"wrappedNotes,omitempty"`
+field petstore/pkg/models.Allowance.Badges *petstore/pkg/models.Set[petstore/pkg/models.AllowanceBadge] `json:"badges,omitempty"`
 field petstore/pkg/models.Allowance.ByGroup *map[string][]petstore/pkg/models.AllowanceTier `json:"byGroup,omitempty"`
 field petstore/pkg/models.Allowance.Codes *[]string `json:"codes,omitempty"`
 field petstore/pkg/models.Allowance.Confirmed *petstore/pkg/models.AllowanceConfirmedEnum `json:"confirmed,omitempty"`
@@ -313,6 +325,7 @@ field petstore/pkg/models.Allowance.Rows *[][]petstore/pkg/models.AllowanceTier 
 field petstore/pkg/models.Allowance.Step *int32 `json:"step,omitempty"`
 field petstore/pkg/models.Allowance.Tier *petstore/pkg/models.AllowanceTier `json:"tier,omitempty"`
 field petstore/pkg/models.Allowance.Weight *petstore/pkg/models.AllowanceWeightEnum `json:"weight,omitempty"`
+field petstore/pkg/models.AllowanceBadge.Code *string `json:"code,omitempty"`
 field petstore/pkg/models.AllowanceTier.Extras *map[string]string `json:"extras,omitempty"`
 field petstore/pkg/models.AllowanceTier.Level *int32 `json:"level,omitempty"`
 field petstore/pkg/models.AllowanceTier.Meta *any `json:"meta,omitempty"`
@@ -341,6 +354,7 @@ field petstore/pkg/models.Blobs.Label *string `json:"label,omitempty"`
 field petstore/pkg/models.Car.DoorCount int32 `json:"doorCount"`
 field petstore/pkg/models.Car.Plate string `json:"plate"`
 field petstore/pkg/models.Car.VehicleType string `json:"vehicleType"`
+field petstore/pkg/models.CatalogEntryBase.LegacyCode string `json:"legacyCode"`
 field petstore/pkg/models.Category.Annotation *any `json:"annotation,omitempty"`
 field petstore/pkg/models.Category.Id *int64 `json:"id,omitempty"`
 field petstore/pkg/models.Category.Name *string `json:"name,omitempty"`
@@ -354,6 +368,7 @@ field petstore/pkg/models.ConstChildA.Object petstore/pkg/models.ConstChildAObje
 field petstore/pkg/models.ConstChildB.Object petstore/pkg/models.ConstChildBObjectEnum `json:"object"`
 field petstore/pkg/models.Counters.AdditionalProperties map[string]int32 `json:"-"`
 field petstore/pkg/models.Counters.Label *string `json:"label,omitempty"`
+field petstore/pkg/models.CrewRoster.Names []string `json:"names"`
 field petstore/pkg/models.DecimalContainers.Amounts *[]github.com/shopspring/decimal.Decimal `json:"amounts,omitempty"`
 field petstore/pkg/models.DecimalContainers.AmountsByName *map[string]github.com/shopspring/decimal.Decimal `json:"amountsByName,omitempty"`
 field petstore/pkg/models.DecimalContainers.UniqueAmounts *petstore/pkg/models.Set[github.com/shopspring/decimal.Decimal] `json:"uniqueAmounts,omitempty"`
@@ -414,6 +429,8 @@ field petstore/pkg/models.EnumFlags.Flag petstore/pkg/models.EnumFlagsFlagEnum `
 field petstore/pkg/models.EnumFlags.Name *string `json:"name,omitempty"`
 field petstore/pkg/models.EnumFlags.Ratio *petstore/pkg/models.EnumFlagsRatioEnum `json:"ratio,omitempty"`
 field petstore/pkg/models.Environment.Region *string `json:"region,omitempty"`
+field petstore/pkg/models.EpisodeEntry.LegacyCode string `json:"legacyCode"`
+field petstore/pkg/models.EpisodeEntry.Type petstore/pkg/models.EpisodeEntryTypeEnum `json:"type"`
 field petstore/pkg/models.Error.Code *int32 `json:"code,omitempty"`
 field petstore/pkg/models.Error.Message *string `json:"message,omitempty"`
 field petstore/pkg/models.File.Size *int64 `json:"size,omitempty"`
@@ -431,7 +448,9 @@ field petstore/pkg/models.FormatDefaults.Token *[]byte `json:"token,omitempty"`
 field petstore/pkg/models.FormatDefaults.Total *github.com/shopspring/decimal.Decimal `json:"total,omitempty"`
 field petstore/pkg/models.Freeform.AdditionalProperties map[string]any `json:"-"`
 field petstore/pkg/models.Freeform.Label *string `json:"label,omitempty"`
+field petstore/pkg/models.GetStagingPetInfoServerModel.Region *string `json:"region,omitempty"`
 field petstore/pkg/models.GetWorkspaceWindowParameter.From string `json:"from"`
+field petstore/pkg/models.IPAM.Driver *string `json:"driver,omitempty"`
 field petstore/pkg/models.Label.Text *string `json:"text,omitempty"`
 field petstore/pkg/models.LabelMatch.Label string `json:"label"`
 field petstore/pkg/models.LabelNot.Not petstore/pkg/models.LabelFilter `json:"not"`
@@ -442,6 +461,7 @@ field petstore/pkg/models.Letter.Pages *int32 `json:"pages,omitempty"`
 field petstore/pkg/models.Letter.Route *petstore/pkg/models.LetterRoute `json:"route,omitempty"`
 field petstore/pkg/models.LinesEntry.Lines []string `json:"lines"`
 field petstore/pkg/models.LinesEntry.Type petstore/pkg/models.LinesEntryTypeEnum `json:"type"`
+field petstore/pkg/models.LooseListing.Members *[]any `json:"members,omitempty"`
 field petstore/pkg/models.Measurement.Value *float64 `json:"value,omitempty"`
 field petstore/pkg/models.Medication.Dosage *string `json:"dosage,omitempty"`
 field petstore/pkg/models.Medication.DrugName string `json:"drugName"`
@@ -468,6 +488,9 @@ field petstore/pkg/models.NativeValues.Since *cloud.google.com/go/civil.Date `js
 field petstore/pkg/models.NativeValues.Wait *time.Duration `json:"wait,omitempty"`
 field petstore/pkg/models.NestedMapHolder.Scopes *map[string]map[string]petstore/pkg/models.Tag `json:"scopes,omitempty"`
 field petstore/pkg/models.Note.Text *string `json:"text,omitempty"`
+field petstore/pkg/models.NoticeAcknowledgement.Hosts *string `json:"hosts,omitempty"`
+field petstore/pkg/models.NoticeAcknowledgement.Ok bool `json:"ok"`
+field petstore/pkg/models.NullableBalance.Balance *github.com/shopspring/decimal.Decimal `json:"balance"`
 field petstore/pkg/models.NullableContainers.Aliases *map[string]string `json:"aliases,omitempty"`
 field petstore/pkg/models.NullableContainers.Counters map[string]int64 `json:"counters"`
 field petstore/pkg/models.NullableContainers.Labels *map[string]string `json:"labels"`
@@ -554,6 +577,9 @@ field petstore/pkg/models.PhotoMetadata.TakenAt *petstore/pkg/models.DateTime `j
 field petstore/pkg/models.PhotoMetadataLocation.Lat *float64 `json:"lat,omitempty"`
 field petstore/pkg/models.PhotoMetadataLocation.Lng *float64 `json:"lng,omitempty"`
 field petstore/pkg/models.PlanShelvesRequest.Slots map[string]petstore/pkg/models.ShelfSlot `json:"slots"`
+field petstore/pkg/models.Platform.Name *string `json:"name,omitempty"`
+field petstore/pkg/models.PortExposure.ExposedPorts *map[string]map[string]any `json:"exposedPorts,omitempty"`
+field petstore/pkg/models.PortExposure.Marker *any `json:"marker,omitempty"`
 field petstore/pkg/models.PostNoteRequest.Text string `json:"text"`
 field petstore/pkg/models.PriceBounds.Amount github.com/shopspring/decimal.Decimal `json:"amount"`
 field petstore/pkg/models.ProjectNotFound.Code *int32 `json:"code,omitempty"`
@@ -580,6 +606,7 @@ field petstore/pkg/models.ReservedWordRequired.Type string `json:"type"`
 field petstore/pkg/models.Result.Ok *bool `json:"ok,omitempty"`
 field petstore/pkg/models.Roster.AdditionalProperties map[string]petstore/pkg/models.Category `json:"-"`
 field petstore/pkg/models.Roster.Label *string `json:"label,omitempty"`
+field petstore/pkg/models.Runtime.Path *string `json:"path,omitempty"`
 field petstore/pkg/models.Sensors.AdditionalProperties map[string]int32 `json:"-"`
 field petstore/pkg/models.Sensors.Site *string `json:"site,omitempty"`
 field petstore/pkg/models.SetPetAvatarRequest.Data []byte `json:"data"`
@@ -620,6 +647,7 @@ field petstore/pkg/models.StrictTag.Id *int64 `json:"id,omitempty"`
 field petstore/pkg/models.StrictTag.Name *string `json:"name,omitempty"`
 field petstore/pkg/models.SubmitTicket.ReplyChannels *[]petstore/pkg/models.SubmitTicketReplyChannelsEnum `json:"reply_channels,omitempty"`
 field petstore/pkg/models.SubmitTicket.Subject string `json:"subject"`
+field petstore/pkg/models.SubmitTicketOptionsModel.Urgent *bool `json:"urgent,omitempty"`
 field petstore/pkg/models.Subscription.Bucket *petstore/pkg/models.Bucket `json:"bucket,omitempty"`
 field petstore/pkg/models.Subscription.Interval *petstore/pkg/models.SubscriptionIntervalEnum `json:"interval,omitempty"`
 field petstore/pkg/models.Subscription.Rank petstore/pkg/models.Rank `json:"rank"`
@@ -636,9 +664,15 @@ field petstore/pkg/models.TextChoice.Text *string `json:"text,omitempty"`
 field petstore/pkg/models.TextEntry.Text string `json:"text"`
 field petstore/pkg/models.TextEntry.Type petstore/pkg/models.TextEntryTypeEnum `json:"type"`
 field petstore/pkg/models.Thread.Topic *string `json:"topic,omitempty"`
+field petstore/pkg/models.TicketSettings.Options *petstore/pkg/models.SubmitTicketOptionsModel `json:"options,omitempty"`
+field petstore/pkg/models.TicketSettings.Pace *petstore/pkg/models.TicketSettingsPace `json:"pace,omitempty"`
+field petstore/pkg/models.TicketSettings.Server *petstore/pkg/models.GetStagingPetInfoServerModel `json:"server,omitempty"`
 field petstore/pkg/models.Token.Token *string `json:"token,omitempty"`
 field petstore/pkg/models.TracingConfiguration2.TeamKey *string `json:"teamKey,omitempty"`
 field petstore/pkg/models.TracingConfiguration2.WorkflowName *string `json:"workflowName,omitempty"`
+field petstore/pkg/models.TrackEntry.LegacyCode string `json:"legacyCode"`
+field petstore/pkg/models.TrackEntry.Medium *petstore/pkg/models.TrackEntryMediumEnum `json:"medium,omitempty"`
+field petstore/pkg/models.TrackEntry.Type petstore/pkg/models.TrackEntryTypeEnum `json:"type"`
 field petstore/pkg/models.TreeNode.Child *petstore/pkg/models.TreeNode `json:"child,omitempty"`
 field petstore/pkg/models.TreeNode.Value string `json:"value"`
 field petstore/pkg/models.Truck.PayloadKg *int32 `json:"payloadKg,omitempty"`
@@ -648,6 +682,7 @@ field petstore/pkg/models.UnexpectedFailure.Code *int32 `json:"code,omitempty"`
 field petstore/pkg/models.UnexpectedFailure.Message *string `json:"message,omitempty"`
 field petstore/pkg/models.UniqueRanking.Labels *petstore/pkg/models.Set[petstore/pkg/models.Label] `json:"labels,omitempty"`
 field petstore/pkg/models.UniqueRanking.Measurements *petstore/pkg/models.Set[petstore/pkg/models.Measurement] `json:"measurements,omitempty"`
+field petstore/pkg/models.UniqueRosters.Rosters *petstore/pkg/models.Set[petstore/pkg/models.CrewRoster] `json:"rosters,omitempty"`
 field petstore/pkg/models.UploadPetCertificateRequest.File io.Reader `json:"file"`
 field petstore/pkg/models.UploadPetDocumentRequest.DocumentType *petstore/pkg/models.UploadPetDocumentRequestDocumentTypeEnum `json:"documentType,omitempty"`
 field petstore/pkg/models.UploadPetDocumentRequest.File io.Reader `json:"file"`
@@ -667,12 +702,17 @@ field petstore/pkg/models.WireNameShapes.Type *string `json:"@type,omitempty"`
 field petstore/pkg/models.Workspace.Accept *string `json:"accept,omitempty"`
 field petstore/pkg/models.Workspace.Attachment *petstore/pkg/models.File `json:"attachment,omitempty"`
 field petstore/pkg/models.Workspace.Channels *petstore/pkg/models.WorkspaceChannels `json:"channels,omitempty"`
+field petstore/pkg/models.Workspace.Engine *petstore/pkg/models.Runtime `json:"engine,omitempty"`
 field petstore/pkg/models.Workspace.Fallback *petstore/pkg/models.ModelDefault `json:"fallback,omitempty"`
+field petstore/pkg/models.Workspace.Host *petstore/pkg/models.Platform `json:"host,omitempty"`
+field petstore/pkg/models.Workspace.IPAM *petstore/pkg/models.IPAM `json:"IPAM,omitempty"`
+field petstore/pkg/models.Workspace.Outcome *petstore/pkg/models.WorkspaceOutcomeEnum `json:"outcome,omitempty"`
 field petstore/pkg/models.Workspace.Stage *petstore/pkg/models.Environment `json:"stage,omitempty"`
 field petstore/pkg/models.Workspace.Worker *petstore/pkg/models.Thread `json:"worker,omitempty"`
 field petstore/pkg/models.Wrapper.Inner *petstore/pkg/models.WrapperInner `json:"inner,omitempty"`
 field petstore/pkg/models.WrapperInner.Extra *string `json:"extra,omitempty"`
 field petstore/pkg/models.WrapperInner.Modes *[]petstore/pkg/models.WrapperInnerModesEnum `json:"modes,omitempty"`
+field petstore/pkg/options.AcknowledgeNoticeOptions.Reference *string
 field petstore/pkg/options.AddPetLabelFormOptions.Label string
 field petstore/pkg/options.AddPetPhotosOptions.Files []*petstore/pkg/internal/bodysource.BodySource
 field petstore/pkg/options.AddPetPhotosOptions.Metadata petstore/pkg/models.PhotoMetadata
@@ -829,6 +869,7 @@ func petstore/pkg.NewDefaultApiClient(*petstore/pkg.TransportOptions) *petstore/
 func petstore/pkg.NewDocumentsApi(petstore/pkg.ApiClient, *petstore/pkg.Configuration, petstore/pkg.Authenticator, petstore/pkg.Credentials) *petstore/pkg.DocumentsApi
 func petstore/pkg.NewHealthApi(petstore/pkg.ApiClient, *petstore/pkg.Configuration, petstore/pkg.Authenticator, petstore/pkg.Credentials) *petstore/pkg.HealthApi
 func petstore/pkg.NewNamedServerConfiguration(string, string, string, map[string]petstore/pkg.ServerVariable) *petstore/pkg.ServerConfiguration
+func petstore/pkg.NewNoticesApi(petstore/pkg.ApiClient, *petstore/pkg.Configuration, petstore/pkg.Authenticator, petstore/pkg.Credentials) *petstore/pkg.NoticesApi
 func petstore/pkg.NewPetApi(petstore/pkg.ApiClient, *petstore/pkg.Configuration, petstore/pkg.Authenticator, petstore/pkg.Credentials) *petstore/pkg.PetApi
 func petstore/pkg.NewProblemsApi(petstore/pkg.ApiClient, *petstore/pkg.Configuration, petstore/pkg.Authenticator, petstore/pkg.Credentials) *petstore/pkg.ProblemsApi
 func petstore/pkg.NewServerConfiguration(string, string, map[string]petstore/pkg.ServerVariable) *petstore/pkg.ServerConfiguration
@@ -929,6 +970,7 @@ func petstore/pkg/models.AllDocumentShapesSignersEnumValues() []petstore/pkg/mod
 func petstore/pkg/models.AllEdgeCasesPhaseEnumValues() []petstore/pkg/models.EdgeCasesPhaseEnum
 func petstore/pkg/models.AllEnumFlagsFlagEnumValues() []petstore/pkg/models.EnumFlagsFlagEnum
 func petstore/pkg/models.AllEnumFlagsRatioEnumValues() []petstore/pkg/models.EnumFlagsRatioEnum
+func petstore/pkg/models.AllEpisodeEntryTypeEnumValues() []petstore/pkg/models.EpisodeEntryTypeEnum
 func petstore/pkg/models.AllFulfilmentStateValues() []petstore/pkg/models.FulfilmentState
 func petstore/pkg/models.AllLinesEntryTypeEnumValues() []petstore/pkg/models.LinesEntryTypeEnum
 func petstore/pkg/models.AllOrderStatusEnumValues() []petstore/pkg/models.OrderStatusEnum
@@ -946,12 +988,18 @@ func petstore/pkg/models.AllSubscriptionIntervalEnumValues() []petstore/pkg/mode
 func petstore/pkg/models.AllSwatchValues() []petstore/pkg/models.Swatch
 func petstore/pkg/models.AllTaggedModesEnumValues() []petstore/pkg/models.TaggedModesEnum
 func petstore/pkg/models.AllTextEntryTypeEnumValues() []petstore/pkg/models.TextEntryTypeEnum
+func petstore/pkg/models.AllTicketMoodValues() []petstore/pkg/models.TicketMood
+func petstore/pkg/models.AllTicketTempoValues() []petstore/pkg/models.TicketTempo
 func petstore/pkg/models.AllTierValues() []petstore/pkg/models.Tier
+func petstore/pkg/models.AllTrackEntryMediumEnumValues() []petstore/pkg/models.TrackEntryMediumEnum
+func petstore/pkg/models.AllTrackEntryTypeEnumValues() []petstore/pkg/models.TrackEntryTypeEnum
 func petstore/pkg/models.AllUploadPetDocumentRequestDocumentTypeEnumValues() []petstore/pkg/models.UploadPetDocumentRequestDocumentTypeEnum
+func petstore/pkg/models.AllWorkspaceOutcomeEnumValues() []petstore/pkg/models.WorkspaceOutcomeEnum
 func petstore/pkg/models.AllWrapperInnerModesEnumValues() []petstore/pkg/models.WrapperInnerModesEnum
 func petstore/pkg/models.NewAccessRefusal(petstore/pkg/models.AccessRefusalError) *petstore/pkg/models.AccessRefusal
 func petstore/pkg/models.NewAccessRefusalError() *petstore/pkg/models.AccessRefusalError
 func petstore/pkg/models.NewAccount(string) *petstore/pkg/models.Account
+func petstore/pkg/models.NewAcknowledgeNoticeRequest() *petstore/pkg/models.AcknowledgeNoticeRequest
 func petstore/pkg/models.NewAddPetPhotosRequest([]io.Reader, petstore/pkg/models.PhotoMetadata) *petstore/pkg/models.AddPetPhotosRequest
 func petstore/pkg/models.NewAdoption(github.com/google/uuid.UUID, int64, petstore/pkg/models.DateTime, bool, petstore/pkg/models.AdoptionStatusEnum) *petstore/pkg/models.Adoption
 func petstore/pkg/models.NewAdoptionOutcome(petstore/pkg/models.AdoptionResult) *petstore/pkg/models.AdoptionOutcome
@@ -963,6 +1011,7 @@ func petstore/pkg/models.NewAliasOfUnion(any) petstore/pkg/models.AliasOfUnion
 func petstore/pkg/models.NewAliasOfUnionFromNote(petstore/pkg/models.Note) petstore/pkg/models.AliasOfUnion
 func petstore/pkg/models.NewAliasOfUnionFromString(string) petstore/pkg/models.AliasOfUnion
 func petstore/pkg/models.NewAllowance() *petstore/pkg/models.Allowance
+func petstore/pkg/models.NewAllowanceBadge() *petstore/pkg/models.AllowanceBadge
 func petstore/pkg/models.NewAllowanceTier() *petstore/pkg/models.AllowanceTier
 func petstore/pkg/models.NewApiResponse() *petstore/pkg/models.ApiResponse
 func petstore/pkg/models.NewAppendPetNoteRequest() *petstore/pkg/models.AppendPetNoteRequest
@@ -975,6 +1024,10 @@ func petstore/pkg/models.NewAuditShelvesResponseFromShelfSlotSlice([]petstore/pk
 func petstore/pkg/models.NewBinaryVault() *petstore/pkg/models.BinaryVault
 func petstore/pkg/models.NewBlobs() *petstore/pkg/models.Blobs
 func petstore/pkg/models.NewCar(string, int32) *petstore/pkg/models.Car
+func petstore/pkg/models.NewCatalogEntry(any) petstore/pkg/models.CatalogEntry
+func petstore/pkg/models.NewCatalogEntryBase(string) *petstore/pkg/models.CatalogEntryBase
+func petstore/pkg/models.NewCatalogEntryFromEpisodeEntry(petstore/pkg/models.EpisodeEntry) petstore/pkg/models.CatalogEntry
+func petstore/pkg/models.NewCatalogEntryFromTrackEntry(petstore/pkg/models.TrackEntry) petstore/pkg/models.CatalogEntry
 func petstore/pkg/models.NewCategory() *petstore/pkg/models.Category
 func petstore/pkg/models.NewCircle(float64) *petstore/pkg/models.Circle
 func petstore/pkg/models.NewClientErrorModel() *petstore/pkg/models.ClientErrorModel
@@ -988,6 +1041,7 @@ func petstore/pkg/models.NewCountShelvesResponse(any) petstore/pkg/models.CountS
 func petstore/pkg/models.NewCountShelvesResponseFromShelfCounts(petstore/pkg/models.ShelfCounts) petstore/pkg/models.CountShelvesResponse
 func petstore/pkg/models.NewCountShelvesResponseFromShelfSlotMap(map[string]petstore/pkg/models.ShelfSlot) petstore/pkg/models.CountShelvesResponse
 func petstore/pkg/models.NewCounters() *petstore/pkg/models.Counters
+func petstore/pkg/models.NewCrewRoster([]string) *petstore/pkg/models.CrewRoster
 func petstore/pkg/models.NewDecimalContainers() *petstore/pkg/models.DecimalContainers
 func petstore/pkg/models.NewDefaultedUnionHolder() *petstore/pkg/models.DefaultedUnionHolder
 func petstore/pkg/models.NewDefaults() *petstore/pkg/models.Defaults
@@ -1001,12 +1055,15 @@ func petstore/pkg/models.NewEdgeCases() *petstore/pkg/models.EdgeCases
 func petstore/pkg/models.NewEmployee(string) *petstore/pkg/models.Employee
 func petstore/pkg/models.NewEnumFlags(petstore/pkg/models.EnumFlagsFlagEnum) *petstore/pkg/models.EnumFlags
 func petstore/pkg/models.NewEnvironment() *petstore/pkg/models.Environment
+func petstore/pkg/models.NewEpisodeEntry(string) *petstore/pkg/models.EpisodeEntry
 func petstore/pkg/models.NewError() *petstore/pkg/models.Error
 func petstore/pkg/models.NewFile() *petstore/pkg/models.File
 func petstore/pkg/models.NewFile2() *petstore/pkg/models.File2
 func petstore/pkg/models.NewFormatDefaults() *petstore/pkg/models.FormatDefaults
 func petstore/pkg/models.NewFreeform() *petstore/pkg/models.Freeform
+func petstore/pkg/models.NewGetStagingPetInfoServerModel() *petstore/pkg/models.GetStagingPetInfoServerModel
 func petstore/pkg/models.NewGetWorkspaceWindowParameter(string) *petstore/pkg/models.GetWorkspaceWindowParameter
+func petstore/pkg/models.NewIPAM() *petstore/pkg/models.IPAM
 func petstore/pkg/models.NewIdOrCode(any) petstore/pkg/models.IdOrCode
 func petstore/pkg/models.NewIdOrCodeFromString(string) petstore/pkg/models.IdOrCode
 func petstore/pkg/models.NewIdOrCodeFromString2(string) petstore/pkg/models.IdOrCode
@@ -1025,6 +1082,7 @@ func petstore/pkg/models.NewLabelOrNoteFromString(string) petstore/pkg/models.La
 func petstore/pkg/models.NewLedger(int64) *petstore/pkg/models.Ledger
 func petstore/pkg/models.NewLetter() *petstore/pkg/models.Letter
 func petstore/pkg/models.NewLinesEntry(petstore/pkg/models.LinesEntryTypeEnum, []string) *petstore/pkg/models.LinesEntry
+func petstore/pkg/models.NewLooseListing() *petstore/pkg/models.LooseListing
 func petstore/pkg/models.NewMeasurement() *petstore/pkg/models.Measurement
 func petstore/pkg/models.NewMedication(string) *petstore/pkg/models.Medication
 func petstore/pkg/models.NewMemberNotFound() *petstore/pkg/models.MemberNotFound
@@ -1038,6 +1096,8 @@ func petstore/pkg/models.NewMoments() *petstore/pkg/models.Moments
 func petstore/pkg/models.NewNativeValues() *petstore/pkg/models.NativeValues
 func petstore/pkg/models.NewNestedMapHolder() *petstore/pkg/models.NestedMapHolder
 func petstore/pkg/models.NewNote() *petstore/pkg/models.Note
+func petstore/pkg/models.NewNoticeAcknowledgement(bool) *petstore/pkg/models.NoticeAcknowledgement
+func petstore/pkg/models.NewNullableBalance(*github.com/shopspring/decimal.Decimal) *petstore/pkg/models.NullableBalance
 func petstore/pkg/models.NewNullableContainers(*map[string]string, map[string]int64) *petstore/pkg/models.NullableContainers
 func petstore/pkg/models.NewNumberChoice() *petstore/pkg/models.NumberChoice
 func petstore/pkg/models.NewOrder() *petstore/pkg/models.Order
@@ -1072,6 +1132,8 @@ func petstore/pkg/models.NewPhoto() *petstore/pkg/models.Photo
 func petstore/pkg/models.NewPhotoMetadata() *petstore/pkg/models.PhotoMetadata
 func petstore/pkg/models.NewPhotoMetadataLocation() *petstore/pkg/models.PhotoMetadataLocation
 func petstore/pkg/models.NewPlanShelvesRequest(map[string]petstore/pkg/models.ShelfSlot) *petstore/pkg/models.PlanShelvesRequest
+func petstore/pkg/models.NewPlatform() *petstore/pkg/models.Platform
+func petstore/pkg/models.NewPortExposure() *petstore/pkg/models.PortExposure
 func petstore/pkg/models.NewPostNoteRequest(string) *petstore/pkg/models.PostNoteRequest
 func petstore/pkg/models.NewPriceBounds(github.com/shopspring/decimal.Decimal) *petstore/pkg/models.PriceBounds
 func petstore/pkg/models.NewProbeHealthProbeParameter(any) petstore/pkg/models.ProbeHealthProbeParameter
@@ -1107,6 +1169,7 @@ func petstore/pkg/models.NewRetentionLength(any) petstore/pkg/models.RetentionLe
 func petstore/pkg/models.NewRetentionLengthFromString(string) petstore/pkg/models.RetentionLength
 func petstore/pkg/models.NewRetentionLengthFromString2(string) petstore/pkg/models.RetentionLength
 func petstore/pkg/models.NewRoster() *petstore/pkg/models.Roster
+func petstore/pkg/models.NewRuntime() *petstore/pkg/models.Runtime
 func petstore/pkg/models.NewSensors() *petstore/pkg/models.Sensors
 func petstore/pkg/models.NewSetPetAvatarRequest([]byte, string) *petstore/pkg/models.SetPetAvatarRequest
 func petstore/pkg/models.NewSetPetAvatarThumbnailRequest(any) petstore/pkg/models.SetPetAvatarThumbnailRequest
@@ -1135,6 +1198,7 @@ func petstore/pkg/models.NewStateConflict() *petstore/pkg/models.StateConflict
 func petstore/pkg/models.NewStockItem(petstore/pkg/models.Priority) *petstore/pkg/models.StockItem
 func petstore/pkg/models.NewStrictTag() *petstore/pkg/models.StrictTag
 func petstore/pkg/models.NewSubmitTicket(string) *petstore/pkg/models.SubmitTicket
+func petstore/pkg/models.NewSubmitTicketOptionsModel() *petstore/pkg/models.SubmitTicketOptionsModel
 func petstore/pkg/models.NewSubscription(petstore/pkg/models.Rank) *petstore/pkg/models.Subscription
 func petstore/pkg/models.NewSurgery(string) *petstore/pkg/models.Surgery
 func petstore/pkg/models.NewTag() *petstore/pkg/models.Tag
@@ -1146,6 +1210,10 @@ func petstore/pkg/models.NewTask() *petstore/pkg/models.Task
 func petstore/pkg/models.NewTextChoice() *petstore/pkg/models.TextChoice
 func petstore/pkg/models.NewTextEntry(petstore/pkg/models.TextEntryTypeEnum, string) *petstore/pkg/models.TextEntry
 func petstore/pkg/models.NewThread() *petstore/pkg/models.Thread
+func petstore/pkg/models.NewTicketSettings() *petstore/pkg/models.TicketSettings
+func petstore/pkg/models.NewTicketSettingsPace(any) petstore/pkg/models.TicketSettingsPace
+func petstore/pkg/models.NewTicketSettingsPaceFromTicketMood(petstore/pkg/models.TicketMood) petstore/pkg/models.TicketSettingsPace
+func petstore/pkg/models.NewTicketSettingsPaceFromTicketTempo(petstore/pkg/models.TicketTempo) petstore/pkg/models.TicketSettingsPace
 func petstore/pkg/models.NewTitledDiscriminatedMembers(any) petstore/pkg/models.TitledDiscriminatedMembers
 func petstore/pkg/models.NewTitledDiscriminatedMembersFromDryFood(petstore/pkg/models.DryFood) petstore/pkg/models.TitledDiscriminatedMembers
 func petstore/pkg/models.NewTitledDiscriminatedMembersFromWetFood(petstore/pkg/models.WetFood) petstore/pkg/models.TitledDiscriminatedMembers
@@ -1157,6 +1225,7 @@ func petstore/pkg/models.NewTracingConfiguration(any) petstore/pkg/models.Tracin
 func petstore/pkg/models.NewTracingConfiguration2() *petstore/pkg/models.TracingConfiguration2
 func petstore/pkg/models.NewTracingConfigurationFromString(string) petstore/pkg/models.TracingConfiguration
 func petstore/pkg/models.NewTracingConfigurationFromTracingConfiguration2(petstore/pkg/models.TracingConfiguration2) petstore/pkg/models.TracingConfiguration
+func petstore/pkg/models.NewTrackEntry(string) *petstore/pkg/models.TrackEntry
 func petstore/pkg/models.NewTreatmentChoice(any) petstore/pkg/models.TreatmentChoice
 func petstore/pkg/models.NewTreatmentChoiceFromMedication(petstore/pkg/models.Medication) petstore/pkg/models.TreatmentChoice
 func petstore/pkg/models.NewTreatmentChoiceFromSurgery(petstore/pkg/models.Surgery) petstore/pkg/models.TreatmentChoice
@@ -1167,6 +1236,7 @@ func petstore/pkg/models.NewTreeNode(string) *petstore/pkg/models.TreeNode
 func petstore/pkg/models.NewTruck(string) *petstore/pkg/models.Truck
 func petstore/pkg/models.NewUnexpectedFailure() *petstore/pkg/models.UnexpectedFailure
 func petstore/pkg/models.NewUniqueRanking() *petstore/pkg/models.UniqueRanking
+func petstore/pkg/models.NewUniqueRosters() *petstore/pkg/models.UniqueRosters
 func petstore/pkg/models.NewUploadPetCertificateRequest(io.Reader) *petstore/pkg/models.UploadPetCertificateRequest
 func petstore/pkg/models.NewUploadPetDocumentRequest(io.Reader) *petstore/pkg/models.UploadPetDocumentRequest
 func petstore/pkg/models.NewUpstreamFailure() *petstore/pkg/models.UpstreamFailure
@@ -1192,6 +1262,8 @@ func petstore/pkg/otelhook.WithPropagator(go.opentelemetry.io/otel/propagation.T
 func petstore/pkg/otelhook.WithTracerProvider(go.opentelemetry.io/otel/trace.TracerProvider) petstore/pkg/otelhook.Option
 method (*petstore/pkg.AdoptionsApi).CreateAdoption(context.Context, petstore/pkg/models.Adoption, *petstore/pkg/options.CreateAdoptionOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.Adoption, error)
 method (*petstore/pkg.AdoptionsApi).CreateAdoptionWithHTTPInfo(context.Context, petstore/pkg/models.Adoption, *petstore/pkg/options.CreateAdoptionOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.Adoption], error)
+method (*petstore/pkg.AdoptionsApi).FindPetsByStatus(context.Context, *petstore/pkg/options.FindPetsByStatusOptions, ...petstore/pkg.RequestOption) ([]petstore/pkg/models.Pet, error)
+method (*petstore/pkg.AdoptionsApi).FindPetsByStatusWithHTTPInfo(context.Context, *petstore/pkg/options.FindPetsByStatusOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[[]petstore/pkg/models.Pet], error)
 method (*petstore/pkg.AdoptionsApi).GetAdoption(context.Context, github.com/google/uuid.UUID, *petstore/pkg/options.GetAdoptionOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.AdoptionResult, error)
 method (*petstore/pkg.AdoptionsApi).GetAdoptionWithHTTPInfo(context.Context, github.com/google/uuid.UUID, *petstore/pkg/options.GetAdoptionOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.AdoptionResult], error)
 method (*petstore/pkg.AdoptionsApi).UploadAdoptionContract(context.Context, github.com/google/uuid.UUID, *petstore/pkg.BodySource, ...petstore/pkg.RequestOption) error
@@ -1208,6 +1280,7 @@ method (*petstore/pkg.Client).AdoptionsApi() petstore/pkg.AdoptionsApiInterface
 method (*petstore/pkg.Client).Close() error
 method (*petstore/pkg.Client).DocumentsApi() petstore/pkg.DocumentsApiInterface
 method (*petstore/pkg.Client).HealthApi() petstore/pkg.HealthApiInterface
+method (*petstore/pkg.Client).NoticesApi() petstore/pkg.NoticesApiInterface
 method (*petstore/pkg.Client).PetApi() petstore/pkg.PetApiInterface
 method (*petstore/pkg.Client).ProblemsApi() petstore/pkg.ProblemsApiInterface
 method (*petstore/pkg.Client).StoreApi() petstore/pkg.StoreApiInterface
@@ -1239,6 +1312,10 @@ method (*petstore/pkg.JsonLinesStream).GoString() string
 method (*petstore/pkg.JsonLinesStream).Headers() petstore/pkg.ResponseHeaders
 method (*petstore/pkg.JsonLinesStream).StatusCode() int
 method (*petstore/pkg.JsonLinesStream).String() string
+method (*petstore/pkg.NoticesApi).AcknowledgeNotice(context.Context, *petstore/pkg/options.AcknowledgeNoticeOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.NoticeAcknowledgement, error)
+method (*petstore/pkg.NoticesApi).AcknowledgeNoticeWithHTTPInfo(context.Context, *petstore/pkg/options.AcknowledgeNoticeOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.NoticeAcknowledgement], error)
+method (*petstore/pkg.NoticesApi).AttachNoticeImage(context.Context, *petstore/pkg.BodySource, ...petstore/pkg.RequestOption) error
+method (*petstore/pkg.NoticesApi).AttachNoticeImageWithHTTPInfo(context.Context, *petstore/pkg.BodySource, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
 method (*petstore/pkg.Paginator).Items() iter.Seq2[T, error]
 method (*petstore/pkg.Paginator).Pages() iter.Seq2[*petstore/pkg.Page[T, C], error]
 method (*petstore/pkg.PetApi).AddPet(context.Context, petstore/pkg/models.Pet, *petstore/pkg/options.AddPetOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.Pet, error)
@@ -1375,6 +1452,8 @@ method (*petstore/pkg.SseStream).GoString() string
 method (*petstore/pkg.SseStream).Headers() petstore/pkg.ResponseHeaders
 method (*petstore/pkg.SseStream).StatusCode() int
 method (*petstore/pkg.SseStream).String() string
+method (*petstore/pkg.StoreApi).AUDITR153(context.Context, ...petstore/pkg.RequestOption) error
+method (*petstore/pkg.StoreApi).AUDITR153WithHTTPInfo(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
 method (*petstore/pkg.StoreApi).AuditShelves(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg/models.AuditShelvesResponse, error)
 method (*petstore/pkg.StoreApi).AuditShelvesWithHTTPInfo(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.AuditShelvesResponse], error)
 method (*petstore/pkg.StoreApi).CountShelves(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg/models.CountShelvesResponse, error)
@@ -1444,6 +1523,8 @@ method (*petstore/pkg.StoreApi).SubmitTicket(context.Context, petstore/pkg/model
 method (*petstore/pkg.StoreApi).SubmitTicketWithHTTPInfo(context.Context, petstore/pkg/models.SubmitTicket, *petstore/pkg/options.SubmitTicketOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.SubmitTicket], error)
 method (*petstore/pkg.StoreApi).SubmitTicket_0(context.Context, ...petstore/pkg.RequestOption) error
 method (*petstore/pkg.StoreApi).SubmitTicket_0WithHTTPInfo(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
+method (*petstore/pkg.StoreApi).TicketsSettings(context.Context, string, ...petstore/pkg.RequestOption) (*petstore/pkg/models.TicketSettings, error)
+method (*petstore/pkg.StoreApi).TicketsSettingsWithHTTPInfo(context.Context, string, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.TicketSettings], error)
 method (*petstore/pkg.StoreApi).TraceMemo(context.Context, string, ...petstore/pkg.RequestOption) error
 method (*petstore/pkg.StoreApi).TraceMemoWithHTTPInfo(context.Context, string, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
 method (*petstore/pkg.StoreApi).WatchNoticesStream(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.SseStream[string], error)
@@ -1631,6 +1712,8 @@ method (*petstore/pkg/models.AccessRefusalError).Equal(*petstore/pkg/models.Acce
 method (*petstore/pkg/models.AccessRefusalError).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Account).Equal(*petstore/pkg/models.Account) bool
 method (*petstore/pkg/models.Account).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.AcknowledgeNoticeRequest).Equal(*petstore/pkg/models.AcknowledgeNoticeRequest) bool
+method (*petstore/pkg/models.AcknowledgeNoticeRequest).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.AddPetPhotosRequest).Equal(*petstore/pkg/models.AddPetPhotosRequest) bool
 method (*petstore/pkg/models.AddPetPhotosRequest).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Adoption).Equal(*petstore/pkg/models.Adoption) bool
@@ -1647,6 +1730,8 @@ method (*petstore/pkg/models.AliasOfUnion).Equal(*petstore/pkg/models.AliasOfUni
 method (*petstore/pkg/models.AliasOfUnion).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Allowance).Equal(*petstore/pkg/models.Allowance) bool
 method (*petstore/pkg/models.Allowance).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.AllowanceBadge).Equal(*petstore/pkg/models.AllowanceBadge) bool
+method (*petstore/pkg/models.AllowanceBadge).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.AllowanceConfirmedEnum).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.AllowanceGradeEnum).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.AllowanceOffsetEnum).UnmarshalJSON([]byte) error
@@ -1673,6 +1758,10 @@ method (*petstore/pkg/models.Blobs).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Bucket).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Car).Equal(*petstore/pkg/models.Car) bool
 method (*petstore/pkg/models.Car).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.CatalogEntry).Equal(*petstore/pkg/models.CatalogEntry) bool
+method (*petstore/pkg/models.CatalogEntry).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.CatalogEntryBase).Equal(*petstore/pkg/models.CatalogEntryBase) bool
+method (*petstore/pkg/models.CatalogEntryBase).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Category).Equal(*petstore/pkg/models.Category) bool
 method (*petstore/pkg/models.Category).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Circle).Equal(*petstore/pkg/models.Circle) bool
@@ -1695,6 +1784,8 @@ method (*petstore/pkg/models.CountShelvesResponse).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Counters).Equal(*petstore/pkg/models.Counters) bool
 method (*petstore/pkg/models.Counters).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Coverage).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.CrewRoster).Equal(*petstore/pkg/models.CrewRoster) bool
+method (*petstore/pkg/models.CrewRoster).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.DateTime).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.DateTime).UnmarshalText([]byte) error
 method (*petstore/pkg/models.DecimalContainers).Equal(*petstore/pkg/models.DecimalContainers) bool
@@ -1727,6 +1818,9 @@ method (*petstore/pkg/models.EnumFlagsFlagEnum).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.EnumFlagsRatioEnum).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Environment).Equal(*petstore/pkg/models.Environment) bool
 method (*petstore/pkg/models.Environment).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.EpisodeEntry).Equal(*petstore/pkg/models.EpisodeEntry) bool
+method (*petstore/pkg/models.EpisodeEntry).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.EpisodeEntryTypeEnum).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Error).Equal(*petstore/pkg/models.Error) bool
 method (*petstore/pkg/models.Error).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.File).Equal(*petstore/pkg/models.File) bool
@@ -1738,8 +1832,12 @@ method (*petstore/pkg/models.FormatDefaults).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Freeform).Equal(*petstore/pkg/models.Freeform) bool
 method (*petstore/pkg/models.Freeform).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.FulfilmentState).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.GetStagingPetInfoServerModel).Equal(*petstore/pkg/models.GetStagingPetInfoServerModel) bool
+method (*petstore/pkg/models.GetStagingPetInfoServerModel).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.GetWorkspaceWindowParameter).Equal(*petstore/pkg/models.GetWorkspaceWindowParameter) bool
 method (*petstore/pkg/models.GetWorkspaceWindowParameter).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.IPAM).Equal(*petstore/pkg/models.IPAM) bool
+method (*petstore/pkg/models.IPAM).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.IdOrCode).Equal(*petstore/pkg/models.IdOrCode) bool
 method (*petstore/pkg/models.IdOrCode).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.JournalEntry).Equal(*petstore/pkg/models.JournalEntry) bool
@@ -1761,6 +1859,8 @@ method (*petstore/pkg/models.Letter).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.LinesEntry).Equal(*petstore/pkg/models.LinesEntry) bool
 method (*petstore/pkg/models.LinesEntry).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.LinesEntryTypeEnum).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.LooseListing).Equal(*petstore/pkg/models.LooseListing) bool
+method (*petstore/pkg/models.LooseListing).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Measurement).Equal(*petstore/pkg/models.Measurement) bool
 method (*petstore/pkg/models.Measurement).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Medication).Equal(*petstore/pkg/models.Medication) bool
@@ -1783,6 +1883,10 @@ method (*petstore/pkg/models.NestedMapHolder).Equal(*petstore/pkg/models.NestedM
 method (*petstore/pkg/models.NestedMapHolder).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Note).Equal(*petstore/pkg/models.Note) bool
 method (*petstore/pkg/models.Note).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.NoticeAcknowledgement).Equal(*petstore/pkg/models.NoticeAcknowledgement) bool
+method (*petstore/pkg/models.NoticeAcknowledgement).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.NullableBalance).Equal(*petstore/pkg/models.NullableBalance) bool
+method (*petstore/pkg/models.NullableBalance).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.NullableContainers).Equal(*petstore/pkg/models.NullableContainers) bool
 method (*petstore/pkg/models.NullableContainers).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.NumberChoice).Equal(*petstore/pkg/models.NumberChoice) bool
@@ -1844,6 +1948,10 @@ method (*petstore/pkg/models.PhotoMetadataLocation).Equal(*petstore/pkg/models.P
 method (*petstore/pkg/models.PhotoMetadataLocation).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.PlanShelvesRequest).Equal(*petstore/pkg/models.PlanShelvesRequest) bool
 method (*petstore/pkg/models.PlanShelvesRequest).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.Platform).Equal(*petstore/pkg/models.Platform) bool
+method (*petstore/pkg/models.Platform).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.PortExposure).Equal(*petstore/pkg/models.PortExposure) bool
+method (*petstore/pkg/models.PortExposure).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.PostNoteRequest).Equal(*petstore/pkg/models.PostNoteRequest) bool
 method (*petstore/pkg/models.PostNoteRequest).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.PriceBounds).Equal(*petstore/pkg/models.PriceBounds) bool
@@ -1888,6 +1996,8 @@ method (*petstore/pkg/models.RetentionLength).Equal(*petstore/pkg/models.Retenti
 method (*petstore/pkg/models.RetentionLength).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Roster).Equal(*petstore/pkg/models.Roster) bool
 method (*petstore/pkg/models.Roster).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.Runtime).Equal(*petstore/pkg/models.Runtime) bool
+method (*petstore/pkg/models.Runtime).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Sensors).Equal(*petstore/pkg/models.Sensors) bool
 method (*petstore/pkg/models.Sensors).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Separator).UnmarshalJSON([]byte) error
@@ -1932,6 +2042,8 @@ method (*petstore/pkg/models.StrictTag).Equal(*petstore/pkg/models.StrictTag) bo
 method (*petstore/pkg/models.StrictTag).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.SubmitTicket).Equal(*petstore/pkg/models.SubmitTicket) bool
 method (*petstore/pkg/models.SubmitTicket).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.SubmitTicketOptionsModel).Equal(*petstore/pkg/models.SubmitTicketOptionsModel) bool
+method (*petstore/pkg/models.SubmitTicketOptionsModel).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.SubmitTicketReplyChannelsEnum).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Subscription).Equal(*petstore/pkg/models.Subscription) bool
 method (*petstore/pkg/models.Subscription).UnmarshalJSON([]byte) error
@@ -1955,6 +2067,12 @@ method (*petstore/pkg/models.TextEntry).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.TextEntryTypeEnum).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Thread).Equal(*petstore/pkg/models.Thread) bool
 method (*petstore/pkg/models.Thread).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.TicketMood).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.TicketSettings).Equal(*petstore/pkg/models.TicketSettings) bool
+method (*petstore/pkg/models.TicketSettings).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.TicketSettingsPace).Equal(*petstore/pkg/models.TicketSettingsPace) bool
+method (*petstore/pkg/models.TicketSettingsPace).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.TicketTempo).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Tier).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.TitledDiscriminatedMembers).Equal(*petstore/pkg/models.TitledDiscriminatedMembers) bool
 method (*petstore/pkg/models.TitledDiscriminatedMembers).UnmarshalJSON([]byte) error
@@ -1966,6 +2084,10 @@ method (*petstore/pkg/models.TracingConfiguration).Equal(*petstore/pkg/models.Tr
 method (*petstore/pkg/models.TracingConfiguration).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.TracingConfiguration2).Equal(*petstore/pkg/models.TracingConfiguration2) bool
 method (*petstore/pkg/models.TracingConfiguration2).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.TrackEntry).Equal(*petstore/pkg/models.TrackEntry) bool
+method (*petstore/pkg/models.TrackEntry).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.TrackEntryMediumEnum).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.TrackEntryTypeEnum).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.TreatmentChoice).Equal(*petstore/pkg/models.TreatmentChoice) bool
 method (*petstore/pkg/models.TreatmentChoice).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.TreatmentRecord).Equal(*petstore/pkg/models.TreatmentRecord) bool
@@ -1978,6 +2100,8 @@ method (*petstore/pkg/models.UnexpectedFailure).Equal(*petstore/pkg/models.Unexp
 method (*petstore/pkg/models.UnexpectedFailure).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.UniqueRanking).Equal(*petstore/pkg/models.UniqueRanking) bool
 method (*petstore/pkg/models.UniqueRanking).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.UniqueRosters).Equal(*petstore/pkg/models.UniqueRosters) bool
+method (*petstore/pkg/models.UniqueRosters).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.UploadPetCertificateRequest).Equal(*petstore/pkg/models.UploadPetCertificateRequest) bool
 method (*petstore/pkg/models.UploadPetCertificateRequest).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.UploadPetDocumentRequest).Equal(*petstore/pkg/models.UploadPetDocumentRequest) bool
@@ -1995,6 +2119,7 @@ method (*petstore/pkg/models.Workspace).Equal(*petstore/pkg/models.Workspace) bo
 method (*petstore/pkg/models.Workspace).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.WorkspaceChannels).Equal(*petstore/pkg/models.WorkspaceChannels) bool
 method (*petstore/pkg/models.WorkspaceChannels).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.WorkspaceOutcomeEnum).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Wrapper).Equal(*petstore/pkg/models.Wrapper) bool
 method (*petstore/pkg/models.Wrapper).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.WrapperInner).Equal(*petstore/pkg/models.WrapperInner) bool
@@ -2109,6 +2234,10 @@ method (petstore/pkg/models.Account).WithPassword(string) petstore/pkg/models.Ac
 method (petstore/pkg/models.Account).WithUsername(string) petstore/pkg/models.Account
 method (petstore/pkg/models.Account).WithoutId() petstore/pkg/models.Account
 method (petstore/pkg/models.Account).WithoutPassword() petstore/pkg/models.Account
+method (petstore/pkg/models.AcknowledgeNoticeRequest).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.AcknowledgeNoticeRequest).String() string
+method (petstore/pkg/models.AcknowledgeNoticeRequest).WithReference(string) petstore/pkg/models.AcknowledgeNoticeRequest
+method (petstore/pkg/models.AcknowledgeNoticeRequest).WithoutReference() petstore/pkg/models.AcknowledgeNoticeRequest
 method (petstore/pkg/models.AddPetPhotosRequest).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.AddPetPhotosRequest).String() string
 method (petstore/pkg/models.AddPetPhotosRequest).WithFiles([]io.Reader) petstore/pkg/models.AddPetPhotosRequest
@@ -2175,6 +2304,7 @@ method (petstore/pkg/models.AliasOfUnion).IsString() bool
 method (petstore/pkg/models.AliasOfUnion).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Allowance).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Allowance).String() string
+method (petstore/pkg/models.Allowance).WithBadges(petstore/pkg/models.Set[petstore/pkg/models.AllowanceBadge]) petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithByGroup(map[string][]petstore/pkg/models.AllowanceTier) petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithCodes([]string) petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithConfirmed(petstore/pkg/models.AllowanceConfirmedEnum) petstore/pkg/models.Allowance
@@ -2191,6 +2321,7 @@ method (petstore/pkg/models.Allowance).WithRows([][]petstore/pkg/models.Allowanc
 method (petstore/pkg/models.Allowance).WithStep(int32) petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithTier(petstore/pkg/models.AllowanceTier) petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithWeight(petstore/pkg/models.AllowanceWeightEnum) petstore/pkg/models.Allowance
+method (petstore/pkg/models.Allowance).WithoutBadges() petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithoutByGroup() petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithoutCodes() petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithoutConfirmed() petstore/pkg/models.Allowance
@@ -2207,6 +2338,10 @@ method (petstore/pkg/models.Allowance).WithoutRows() petstore/pkg/models.Allowan
 method (petstore/pkg/models.Allowance).WithoutStep() petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithoutTier() petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithoutWeight() petstore/pkg/models.Allowance
+method (petstore/pkg/models.AllowanceBadge).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.AllowanceBadge).String() string
+method (petstore/pkg/models.AllowanceBadge).WithCode(string) petstore/pkg/models.AllowanceBadge
+method (petstore/pkg/models.AllowanceBadge).WithoutCode() petstore/pkg/models.AllowanceBadge
 method (petstore/pkg/models.AllowanceConfirmedEnum).IsValid() bool
 method (petstore/pkg/models.AllowanceConfirmedEnum).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.AllowanceConfirmedEnum).String() string
@@ -2298,6 +2433,15 @@ method (petstore/pkg/models.Car).String() string
 method (petstore/pkg/models.Car).WithDoorCount(int32) petstore/pkg/models.Car
 method (petstore/pkg/models.Car).WithPlate(string) petstore/pkg/models.Car
 method (petstore/pkg/models.Car).WithVehicleType(string) petstore/pkg/models.Car
+method (petstore/pkg/models.CatalogEntry).ActualInstance() any
+method (petstore/pkg/models.CatalogEntry).AsEpisodeEntry() (petstore/pkg/models.EpisodeEntry, bool)
+method (petstore/pkg/models.CatalogEntry).AsTrackEntry() (petstore/pkg/models.TrackEntry, bool)
+method (petstore/pkg/models.CatalogEntry).IsEpisodeEntry() bool
+method (petstore/pkg/models.CatalogEntry).IsTrackEntry() bool
+method (petstore/pkg/models.CatalogEntry).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.CatalogEntryBase).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.CatalogEntryBase).String() string
+method (petstore/pkg/models.CatalogEntryBase).WithLegacyCode(string) petstore/pkg/models.CatalogEntryBase
 method (petstore/pkg/models.Category).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Category).String() string
 method (petstore/pkg/models.Category).WithAnnotation(any) petstore/pkg/models.Category
@@ -2358,6 +2502,9 @@ method (petstore/pkg/models.Counters).WithoutLabel() petstore/pkg/models.Counter
 method (petstore/pkg/models.Coverage).IsValid() bool
 method (petstore/pkg/models.Coverage).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Coverage).String() string
+method (petstore/pkg/models.CrewRoster).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.CrewRoster).String() string
+method (petstore/pkg/models.CrewRoster).WithNames([]string) petstore/pkg/models.CrewRoster
 method (petstore/pkg/models.DateTime).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.DateTime).MarshalText() ([]byte, error)
 method (petstore/pkg/models.DateTime).String() string
@@ -2528,6 +2675,13 @@ method (petstore/pkg/models.Environment).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Environment).String() string
 method (petstore/pkg/models.Environment).WithRegion(string) petstore/pkg/models.Environment
 method (petstore/pkg/models.Environment).WithoutRegion() petstore/pkg/models.Environment
+method (petstore/pkg/models.EpisodeEntry).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.EpisodeEntry).String() string
+method (petstore/pkg/models.EpisodeEntry).WithLegacyCode(string) petstore/pkg/models.EpisodeEntry
+method (petstore/pkg/models.EpisodeEntry).WithType(petstore/pkg/models.EpisodeEntryTypeEnum) petstore/pkg/models.EpisodeEntry
+method (petstore/pkg/models.EpisodeEntryTypeEnum).IsValid() bool
+method (petstore/pkg/models.EpisodeEntryTypeEnum).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.EpisodeEntryTypeEnum).String() string
 method (petstore/pkg/models.Error).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Error).String() string
 method (petstore/pkg/models.Error).WithCode(int32) petstore/pkg/models.Error
@@ -2575,9 +2729,17 @@ method (petstore/pkg/models.Freeform).WithoutLabel() petstore/pkg/models.Freefor
 method (petstore/pkg/models.FulfilmentState).IsValid() bool
 method (petstore/pkg/models.FulfilmentState).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.FulfilmentState).String() string
+method (petstore/pkg/models.GetStagingPetInfoServerModel).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.GetStagingPetInfoServerModel).String() string
+method (petstore/pkg/models.GetStagingPetInfoServerModel).WithRegion(string) petstore/pkg/models.GetStagingPetInfoServerModel
+method (petstore/pkg/models.GetStagingPetInfoServerModel).WithoutRegion() petstore/pkg/models.GetStagingPetInfoServerModel
 method (petstore/pkg/models.GetWorkspaceWindowParameter).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.GetWorkspaceWindowParameter).String() string
 method (petstore/pkg/models.GetWorkspaceWindowParameter).WithFrom(string) petstore/pkg/models.GetWorkspaceWindowParameter
+method (petstore/pkg/models.IPAM).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.IPAM).String() string
+method (petstore/pkg/models.IPAM).WithDriver(string) petstore/pkg/models.IPAM
+method (petstore/pkg/models.IPAM).WithoutDriver() petstore/pkg/models.IPAM
 method (petstore/pkg/models.IdOrCode).ActualInstance() any
 method (petstore/pkg/models.IdOrCode).AsString() (string, bool)
 method (petstore/pkg/models.IdOrCode).AsString2() (string, bool)
@@ -2632,6 +2794,10 @@ method (petstore/pkg/models.LinesEntry).WithType(petstore/pkg/models.LinesEntryT
 method (petstore/pkg/models.LinesEntryTypeEnum).IsValid() bool
 method (petstore/pkg/models.LinesEntryTypeEnum).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.LinesEntryTypeEnum).String() string
+method (petstore/pkg/models.LooseListing).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.LooseListing).String() string
+method (petstore/pkg/models.LooseListing).WithMembers([]any) petstore/pkg/models.LooseListing
+method (petstore/pkg/models.LooseListing).WithoutMembers() petstore/pkg/models.LooseListing
 method (petstore/pkg/models.Measurement).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Measurement).String() string
 method (petstore/pkg/models.Measurement).WithValue(float64) petstore/pkg/models.Measurement
@@ -2709,6 +2875,15 @@ method (petstore/pkg/models.Note).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Note).String() string
 method (petstore/pkg/models.Note).WithText(string) petstore/pkg/models.Note
 method (petstore/pkg/models.Note).WithoutText() petstore/pkg/models.Note
+method (petstore/pkg/models.NoticeAcknowledgement).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.NoticeAcknowledgement).String() string
+method (petstore/pkg/models.NoticeAcknowledgement).WithHosts(string) petstore/pkg/models.NoticeAcknowledgement
+method (petstore/pkg/models.NoticeAcknowledgement).WithOk(bool) petstore/pkg/models.NoticeAcknowledgement
+method (petstore/pkg/models.NoticeAcknowledgement).WithoutHosts() petstore/pkg/models.NoticeAcknowledgement
+method (petstore/pkg/models.NullableBalance).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.NullableBalance).String() string
+method (petstore/pkg/models.NullableBalance).WithBalance(github.com/shopspring/decimal.Decimal) petstore/pkg/models.NullableBalance
+method (petstore/pkg/models.NullableBalance).WithoutBalance() petstore/pkg/models.NullableBalance
 method (petstore/pkg/models.NullableContainers).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.NullableContainers).String() string
 method (petstore/pkg/models.NullableContainers).WithAliases(map[string]string) petstore/pkg/models.NullableContainers
@@ -2956,6 +3131,16 @@ method (petstore/pkg/models.PhotoMetadataLocation).WithoutLng() petstore/pkg/mod
 method (petstore/pkg/models.PlanShelvesRequest).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.PlanShelvesRequest).String() string
 method (petstore/pkg/models.PlanShelvesRequest).WithSlots(map[string]petstore/pkg/models.ShelfSlot) petstore/pkg/models.PlanShelvesRequest
+method (petstore/pkg/models.Platform).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.Platform).String() string
+method (petstore/pkg/models.Platform).WithName(string) petstore/pkg/models.Platform
+method (petstore/pkg/models.Platform).WithoutName() petstore/pkg/models.Platform
+method (petstore/pkg/models.PortExposure).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.PortExposure).String() string
+method (petstore/pkg/models.PortExposure).WithExposedPorts(map[string]map[string]any) petstore/pkg/models.PortExposure
+method (petstore/pkg/models.PortExposure).WithMarker(any) petstore/pkg/models.PortExposure
+method (petstore/pkg/models.PortExposure).WithoutExposedPorts() petstore/pkg/models.PortExposure
+method (petstore/pkg/models.PortExposure).WithoutMarker() petstore/pkg/models.PortExposure
 method (petstore/pkg/models.PostNoteRequest).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.PostNoteRequest).String() string
 method (petstore/pkg/models.PostNoteRequest).WithText(string) petstore/pkg/models.PostNoteRequest
@@ -3073,6 +3258,10 @@ method (petstore/pkg/models.Roster).String() string
 method (petstore/pkg/models.Roster).WithAdditionalProperties(map[string]petstore/pkg/models.Category) petstore/pkg/models.Roster
 method (petstore/pkg/models.Roster).WithLabel(string) petstore/pkg/models.Roster
 method (petstore/pkg/models.Roster).WithoutLabel() petstore/pkg/models.Roster
+method (petstore/pkg/models.Runtime).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.Runtime).String() string
+method (petstore/pkg/models.Runtime).WithPath(string) petstore/pkg/models.Runtime
+method (petstore/pkg/models.Runtime).WithoutPath() petstore/pkg/models.Runtime
 method (petstore/pkg/models.Sensors).GetAdditionalProperties() map[string]int32
 method (petstore/pkg/models.Sensors).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Sensors).String() string
@@ -3211,6 +3400,10 @@ method (petstore/pkg/models.SubmitTicket).String() string
 method (petstore/pkg/models.SubmitTicket).WithReplyChannels([]petstore/pkg/models.SubmitTicketReplyChannelsEnum) petstore/pkg/models.SubmitTicket
 method (petstore/pkg/models.SubmitTicket).WithSubject(string) petstore/pkg/models.SubmitTicket
 method (petstore/pkg/models.SubmitTicket).WithoutReplyChannels() petstore/pkg/models.SubmitTicket
+method (petstore/pkg/models.SubmitTicketOptionsModel).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.SubmitTicketOptionsModel).String() string
+method (petstore/pkg/models.SubmitTicketOptionsModel).WithUrgent(bool) petstore/pkg/models.SubmitTicketOptionsModel
+method (petstore/pkg/models.SubmitTicketOptionsModel).WithoutUrgent() petstore/pkg/models.SubmitTicketOptionsModel
 method (petstore/pkg/models.SubmitTicketReplyChannelsEnum).IsValid() bool
 method (petstore/pkg/models.SubmitTicketReplyChannelsEnum).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.SubmitTicketReplyChannelsEnum).String() string
@@ -3276,6 +3469,26 @@ method (petstore/pkg/models.Thread).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Thread).String() string
 method (petstore/pkg/models.Thread).WithTopic(string) petstore/pkg/models.Thread
 method (petstore/pkg/models.Thread).WithoutTopic() petstore/pkg/models.Thread
+method (petstore/pkg/models.TicketMood).IsValid() bool
+method (petstore/pkg/models.TicketMood).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.TicketMood).String() string
+method (petstore/pkg/models.TicketSettings).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.TicketSettings).String() string
+method (petstore/pkg/models.TicketSettings).WithOptions(petstore/pkg/models.SubmitTicketOptionsModel) petstore/pkg/models.TicketSettings
+method (petstore/pkg/models.TicketSettings).WithPace(petstore/pkg/models.TicketSettingsPace) petstore/pkg/models.TicketSettings
+method (petstore/pkg/models.TicketSettings).WithServer(petstore/pkg/models.GetStagingPetInfoServerModel) petstore/pkg/models.TicketSettings
+method (petstore/pkg/models.TicketSettings).WithoutOptions() petstore/pkg/models.TicketSettings
+method (petstore/pkg/models.TicketSettings).WithoutPace() petstore/pkg/models.TicketSettings
+method (petstore/pkg/models.TicketSettings).WithoutServer() petstore/pkg/models.TicketSettings
+method (petstore/pkg/models.TicketSettingsPace).ActualInstance() any
+method (petstore/pkg/models.TicketSettingsPace).AsTicketMood() (petstore/pkg/models.TicketMood, bool)
+method (petstore/pkg/models.TicketSettingsPace).AsTicketTempo() (petstore/pkg/models.TicketTempo, bool)
+method (petstore/pkg/models.TicketSettingsPace).IsTicketMood() bool
+method (petstore/pkg/models.TicketSettingsPace).IsTicketTempo() bool
+method (petstore/pkg/models.TicketSettingsPace).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.TicketTempo).IsValid() bool
+method (petstore/pkg/models.TicketTempo).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.TicketTempo).String() string
 method (petstore/pkg/models.Tier).IsValid() bool
 method (petstore/pkg/models.Tier).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Tier).String() string
@@ -3307,6 +3520,18 @@ method (petstore/pkg/models.TracingConfiguration2).WithTeamKey(string) petstore/
 method (petstore/pkg/models.TracingConfiguration2).WithWorkflowName(string) petstore/pkg/models.TracingConfiguration2
 method (petstore/pkg/models.TracingConfiguration2).WithoutTeamKey() petstore/pkg/models.TracingConfiguration2
 method (petstore/pkg/models.TracingConfiguration2).WithoutWorkflowName() petstore/pkg/models.TracingConfiguration2
+method (petstore/pkg/models.TrackEntry).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.TrackEntry).String() string
+method (petstore/pkg/models.TrackEntry).WithLegacyCode(string) petstore/pkg/models.TrackEntry
+method (petstore/pkg/models.TrackEntry).WithMedium(petstore/pkg/models.TrackEntryMediumEnum) petstore/pkg/models.TrackEntry
+method (petstore/pkg/models.TrackEntry).WithType(petstore/pkg/models.TrackEntryTypeEnum) petstore/pkg/models.TrackEntry
+method (petstore/pkg/models.TrackEntry).WithoutMedium() petstore/pkg/models.TrackEntry
+method (petstore/pkg/models.TrackEntryMediumEnum).IsValid() bool
+method (petstore/pkg/models.TrackEntryMediumEnum).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.TrackEntryMediumEnum).String() string
+method (petstore/pkg/models.TrackEntryTypeEnum).IsValid() bool
+method (petstore/pkg/models.TrackEntryTypeEnum).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.TrackEntryTypeEnum).String() string
 method (petstore/pkg/models.TreatmentChoice).ActualInstance() any
 method (petstore/pkg/models.TreatmentChoice).AsMedication() (petstore/pkg/models.Medication, bool)
 method (petstore/pkg/models.TreatmentChoice).AsSurgery() (petstore/pkg/models.Surgery, bool)
@@ -3343,6 +3568,10 @@ method (petstore/pkg/models.UniqueRanking).WithLabels(petstore/pkg/models.Set[pe
 method (petstore/pkg/models.UniqueRanking).WithMeasurements(petstore/pkg/models.Set[petstore/pkg/models.Measurement]) petstore/pkg/models.UniqueRanking
 method (petstore/pkg/models.UniqueRanking).WithoutLabels() petstore/pkg/models.UniqueRanking
 method (petstore/pkg/models.UniqueRanking).WithoutMeasurements() petstore/pkg/models.UniqueRanking
+method (petstore/pkg/models.UniqueRosters).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.UniqueRosters).String() string
+method (petstore/pkg/models.UniqueRosters).WithRosters(petstore/pkg/models.Set[petstore/pkg/models.CrewRoster]) petstore/pkg/models.UniqueRosters
+method (petstore/pkg/models.UniqueRosters).WithoutRosters() petstore/pkg/models.UniqueRosters
 method (petstore/pkg/models.UploadPetCertificateRequest).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.UploadPetCertificateRequest).String() string
 method (petstore/pkg/models.UploadPetCertificateRequest).WithFile(io.Reader) petstore/pkg/models.UploadPetCertificateRequest
@@ -3395,13 +3624,21 @@ method (petstore/pkg/models.Workspace).String() string
 method (petstore/pkg/models.Workspace).WithAccept(string) petstore/pkg/models.Workspace
 method (petstore/pkg/models.Workspace).WithAttachment(petstore/pkg/models.File) petstore/pkg/models.Workspace
 method (petstore/pkg/models.Workspace).WithChannels(petstore/pkg/models.WorkspaceChannels) petstore/pkg/models.Workspace
+method (petstore/pkg/models.Workspace).WithEngine(petstore/pkg/models.Runtime) petstore/pkg/models.Workspace
 method (petstore/pkg/models.Workspace).WithFallback(petstore/pkg/models.ModelDefault) petstore/pkg/models.Workspace
+method (petstore/pkg/models.Workspace).WithHost(petstore/pkg/models.Platform) petstore/pkg/models.Workspace
+method (petstore/pkg/models.Workspace).WithIPAM(petstore/pkg/models.IPAM) petstore/pkg/models.Workspace
+method (petstore/pkg/models.Workspace).WithOutcome(petstore/pkg/models.WorkspaceOutcomeEnum) petstore/pkg/models.Workspace
 method (petstore/pkg/models.Workspace).WithStage(petstore/pkg/models.Environment) petstore/pkg/models.Workspace
 method (petstore/pkg/models.Workspace).WithWorker(petstore/pkg/models.Thread) petstore/pkg/models.Workspace
 method (petstore/pkg/models.Workspace).WithoutAccept() petstore/pkg/models.Workspace
 method (petstore/pkg/models.Workspace).WithoutAttachment() petstore/pkg/models.Workspace
 method (petstore/pkg/models.Workspace).WithoutChannels() petstore/pkg/models.Workspace
+method (petstore/pkg/models.Workspace).WithoutEngine() petstore/pkg/models.Workspace
 method (petstore/pkg/models.Workspace).WithoutFallback() petstore/pkg/models.Workspace
+method (petstore/pkg/models.Workspace).WithoutHost() petstore/pkg/models.Workspace
+method (petstore/pkg/models.Workspace).WithoutIPAM() petstore/pkg/models.Workspace
+method (petstore/pkg/models.Workspace).WithoutOutcome() petstore/pkg/models.Workspace
 method (petstore/pkg/models.Workspace).WithoutStage() petstore/pkg/models.Workspace
 method (petstore/pkg/models.Workspace).WithoutWorker() petstore/pkg/models.Workspace
 method (petstore/pkg/models.WorkspaceChannels).ActualInstance() any
@@ -3411,6 +3648,9 @@ method (petstore/pkg/models.WorkspaceChannels).IsBool() bool
 method (petstore/pkg/models.WorkspaceChannels).IsStringSlice() bool
 method (petstore/pkg/models.WorkspaceChannels).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.WorkspaceChannels).MatchedInstances() []any
+method (petstore/pkg/models.WorkspaceOutcomeEnum).IsValid() bool
+method (petstore/pkg/models.WorkspaceOutcomeEnum).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.WorkspaceOutcomeEnum).String() string
 method (petstore/pkg/models.Wrapper).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Wrapper).String() string
 method (petstore/pkg/models.Wrapper).WithInner(petstore/pkg/models.WrapperInner) petstore/pkg/models.Wrapper
@@ -3435,6 +3675,8 @@ method (petstore/pkg/tuple.Tuple7).MarshalJSON() ([]byte, error)
 method (petstore/pkg/tuple.Tuple8).MarshalJSON() ([]byte, error)
 method petstore/pkg.AdoptionsApiInterface.CreateAdoption(context.Context, petstore/pkg/models.Adoption, *petstore/pkg/options.CreateAdoptionOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.Adoption, error)
 method petstore/pkg.AdoptionsApiInterface.CreateAdoptionWithHTTPInfo(context.Context, petstore/pkg/models.Adoption, *petstore/pkg/options.CreateAdoptionOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.Adoption], error)
+method petstore/pkg.AdoptionsApiInterface.FindPetsByStatus(context.Context, *petstore/pkg/options.FindPetsByStatusOptions, ...petstore/pkg.RequestOption) ([]petstore/pkg/models.Pet, error)
+method petstore/pkg.AdoptionsApiInterface.FindPetsByStatusWithHTTPInfo(context.Context, *petstore/pkg/options.FindPetsByStatusOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[[]petstore/pkg/models.Pet], error)
 method petstore/pkg.AdoptionsApiInterface.GetAdoption(context.Context, github.com/google/uuid.UUID, *petstore/pkg/options.GetAdoptionOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.AdoptionResult, error)
 method petstore/pkg.AdoptionsApiInterface.GetAdoptionWithHTTPInfo(context.Context, github.com/google/uuid.UUID, *petstore/pkg/options.GetAdoptionOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.AdoptionResult], error)
 method petstore/pkg.AdoptionsApiInterface.UploadAdoptionContract(context.Context, github.com/google/uuid.UUID, *petstore/pkg.BodySource, ...petstore/pkg.RequestOption) error
@@ -3452,6 +3694,7 @@ method petstore/pkg.ClientInterface.AdoptionsApi() petstore/pkg.AdoptionsApiInte
 method petstore/pkg.ClientInterface.Close() error
 method petstore/pkg.ClientInterface.DocumentsApi() petstore/pkg.DocumentsApiInterface
 method petstore/pkg.ClientInterface.HealthApi() petstore/pkg.HealthApiInterface
+method petstore/pkg.ClientInterface.NoticesApi() petstore/pkg.NoticesApiInterface
 method petstore/pkg.ClientInterface.PetApi() petstore/pkg.PetApiInterface
 method petstore/pkg.ClientInterface.ProblemsApi() petstore/pkg.ProblemsApiInterface
 method petstore/pkg.ClientInterface.StoreApi() petstore/pkg.StoreApiInterface
@@ -3468,6 +3711,10 @@ method petstore/pkg.HealthApiInterface.PingHealthWithHTTPInfo(context.Context, .
 method petstore/pkg.HealthApiInterface.ProbeHealth(context.Context, petstore/pkg/models.ProbeHealthProbeParameter, ...petstore/pkg.RequestOption) (string, error)
 method petstore/pkg.HealthApiInterface.ProbeHealthWithHTTPInfo(context.Context, petstore/pkg/models.ProbeHealthProbeParameter, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[string], error)
 method petstore/pkg.HttpDoer.Do(*net/http.Request) (*net/http.Response, error)
+method petstore/pkg.NoticesApiInterface.AcknowledgeNotice(context.Context, *petstore/pkg/options.AcknowledgeNoticeOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.NoticeAcknowledgement, error)
+method petstore/pkg.NoticesApiInterface.AcknowledgeNoticeWithHTTPInfo(context.Context, *petstore/pkg/options.AcknowledgeNoticeOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.NoticeAcknowledgement], error)
+method petstore/pkg.NoticesApiInterface.AttachNoticeImage(context.Context, *petstore/pkg.BodySource, ...petstore/pkg.RequestOption) error
+method petstore/pkg.NoticesApiInterface.AttachNoticeImageWithHTTPInfo(context.Context, *petstore/pkg.BodySource, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
 method petstore/pkg.PetApiInterface.AddPet(context.Context, petstore/pkg/models.Pet, *petstore/pkg/options.AddPetOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.Pet, error)
 method petstore/pkg.PetApiInterface.AddPetLabel(context.Context, int64, petstore/pkg/models.PetLabel, ...petstore/pkg.RequestOption) error
 method petstore/pkg.PetApiInterface.AddPetLabelForm(context.Context, int64, *petstore/pkg/options.AddPetLabelFormOptions, ...petstore/pkg.RequestOption) error
@@ -3591,6 +3838,8 @@ method petstore/pkg.ProblemsApiInterface.GetUpstream(context.Context, string, ..
 method petstore/pkg.ProblemsApiInterface.GetUpstreamWithHTTPInfo(context.Context, string, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.Result], error)
 method petstore/pkg.ProblemsApiInterface.TakeLock(context.Context, string, ...petstore/pkg.RequestOption) (*petstore/pkg/models.Result, error)
 method petstore/pkg.ProblemsApiInterface.TakeLockWithHTTPInfo(context.Context, string, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.Result], error)
+method petstore/pkg.StoreApiInterface.AUDITR153(context.Context, ...petstore/pkg.RequestOption) error
+method petstore/pkg.StoreApiInterface.AUDITR153WithHTTPInfo(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
 method petstore/pkg.StoreApiInterface.AuditShelves(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg/models.AuditShelvesResponse, error)
 method petstore/pkg.StoreApiInterface.AuditShelvesWithHTTPInfo(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.AuditShelvesResponse], error)
 method petstore/pkg.StoreApiInterface.CountShelves(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg/models.CountShelvesResponse, error)
@@ -3660,6 +3909,8 @@ method petstore/pkg.StoreApiInterface.SubmitTicket(context.Context, petstore/pkg
 method petstore/pkg.StoreApiInterface.SubmitTicketWithHTTPInfo(context.Context, petstore/pkg/models.SubmitTicket, *petstore/pkg/options.SubmitTicketOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.SubmitTicket], error)
 method petstore/pkg.StoreApiInterface.SubmitTicket_0(context.Context, ...petstore/pkg.RequestOption) error
 method petstore/pkg.StoreApiInterface.SubmitTicket_0WithHTTPInfo(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
+method petstore/pkg.StoreApiInterface.TicketsSettings(context.Context, string, ...petstore/pkg.RequestOption) (*petstore/pkg/models.TicketSettings, error)
+method petstore/pkg.StoreApiInterface.TicketsSettingsWithHTTPInfo(context.Context, string, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.TicketSettings], error)
 method petstore/pkg.StoreApiInterface.TraceMemo(context.Context, string, ...petstore/pkg.RequestOption) error
 method petstore/pkg.StoreApiInterface.TraceMemoWithHTTPInfo(context.Context, string, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
 method petstore/pkg.StoreApiInterface.WatchNoticesStream(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.SseStream[string], error)
@@ -3744,6 +3995,8 @@ type petstore/pkg.NetworkTimeoutException = petstore/pkg/errors.NetworkTimeoutEx
 type petstore/pkg.NoCursor struct
 type petstore/pkg.NotFoundException = petstore/pkg/errors.NotFoundException
 type petstore/pkg.NotImplementedException = petstore/pkg/errors.NotImplementedException
+type petstore/pkg.NoticesApi struct
+type petstore/pkg.NoticesApiInterface interface
 type petstore/pkg.OAuth2ServerException = petstore/pkg/errors.OAuth2ServerException
 type petstore/pkg.OAuth2TokenException = petstore/pkg/errors.OAuth2TokenException
 type petstore/pkg.OpenAPIException = petstore/pkg/errors.OpenAPIException
@@ -3875,6 +4128,7 @@ type petstore/pkg/errors.UpstreamFailureException struct
 type petstore/pkg/models.AccessRefusal struct
 type petstore/pkg/models.AccessRefusalError struct
 type petstore/pkg/models.Account struct
+type petstore/pkg/models.AcknowledgeNoticeRequest struct
 type petstore/pkg/models.AddPetPhotosRequest struct
 type petstore/pkg/models.Adoption struct
 type petstore/pkg/models.AdoptionClassEnum string
@@ -3884,6 +4138,7 @@ type petstore/pkg/models.AdoptionStatusEnum string
 type petstore/pkg/models.AliasContainers struct
 type petstore/pkg/models.AliasOfUnion struct
 type petstore/pkg/models.Allowance struct
+type petstore/pkg/models.AllowanceBadge struct
 type petstore/pkg/models.AllowanceConfirmedEnum bool
 type petstore/pkg/models.AllowanceGradeEnum int
 type petstore/pkg/models.AllowanceOffsetEnum int
@@ -3900,6 +4155,8 @@ type petstore/pkg/models.BinaryVault struct
 type petstore/pkg/models.Blobs struct
 type petstore/pkg/models.Bucket int
 type petstore/pkg/models.Car struct
+type petstore/pkg/models.CatalogEntry struct
+type petstore/pkg/models.CatalogEntryBase struct
 type petstore/pkg/models.Category struct
 type petstore/pkg/models.Circle struct
 type petstore/pkg/models.ClientErrorModel struct
@@ -3913,6 +4170,7 @@ type petstore/pkg/models.ConstUnion struct
 type petstore/pkg/models.CountShelvesResponse struct
 type petstore/pkg/models.Counters struct
 type petstore/pkg/models.Coverage string
+type petstore/pkg/models.CrewRoster struct
 type petstore/pkg/models.DateTime struct
 type petstore/pkg/models.DecimalContainers struct
 type petstore/pkg/models.DefaultedUnionHolder struct
@@ -3933,6 +4191,8 @@ type petstore/pkg/models.EnumFlags struct
 type petstore/pkg/models.EnumFlagsFlagEnum bool
 type petstore/pkg/models.EnumFlagsRatioEnum float64
 type petstore/pkg/models.Environment struct
+type petstore/pkg/models.EpisodeEntry struct
+type petstore/pkg/models.EpisodeEntryTypeEnum string
 type petstore/pkg/models.Error struct
 type petstore/pkg/models.File struct
 type petstore/pkg/models.File2 struct
@@ -3940,7 +4200,9 @@ type petstore/pkg/models.FormatDefaults struct
 type petstore/pkg/models.Freeform struct
 type petstore/pkg/models.FulfilmentState string
 type petstore/pkg/models.GeoPoint = petstore/pkg/tuple.Tuple3[float64, float64, string]
+type petstore/pkg/models.GetStagingPetInfoServerModel struct
 type petstore/pkg/models.GetWorkspaceWindowParameter struct
+type petstore/pkg/models.IPAM struct
 type petstore/pkg/models.IdOrCode struct
 type petstore/pkg/models.JournalEntry struct
 type petstore/pkg/models.Label struct
@@ -3953,6 +4215,7 @@ type petstore/pkg/models.Letter struct
 type petstore/pkg/models.LetterRoute = petstore/pkg/tuple.Tuple2[string, int32]
 type petstore/pkg/models.LinesEntry struct
 type petstore/pkg/models.LinesEntryTypeEnum string
+type petstore/pkg/models.LooseListing struct
 type petstore/pkg/models.Measurement struct
 type petstore/pkg/models.Medication struct
 type petstore/pkg/models.MemberNotFound struct
@@ -3964,6 +4227,8 @@ type petstore/pkg/models.Moments struct
 type petstore/pkg/models.NativeValues struct
 type petstore/pkg/models.NestedMapHolder struct
 type petstore/pkg/models.Note struct
+type petstore/pkg/models.NoticeAcknowledgement struct
+type petstore/pkg/models.NullableBalance struct
 type petstore/pkg/models.NullableContainers struct
 type petstore/pkg/models.NumberChoice struct
 type petstore/pkg/models.Order struct
@@ -3997,6 +4262,8 @@ type petstore/pkg/models.Photo struct
 type petstore/pkg/models.PhotoMetadata struct
 type petstore/pkg/models.PhotoMetadataLocation struct
 type petstore/pkg/models.PlanShelvesRequest struct
+type petstore/pkg/models.Platform struct
+type petstore/pkg/models.PortExposure struct
 type petstore/pkg/models.PostNoteRequest struct
 type petstore/pkg/models.PriceBounds struct
 type petstore/pkg/models.Priority int
@@ -4020,12 +4287,13 @@ type petstore/pkg/models.ReservedWordRequired struct
 type petstore/pkg/models.Result struct
 type petstore/pkg/models.RetentionLength struct
 type petstore/pkg/models.Roster struct
+type petstore/pkg/models.Runtime struct
 type petstore/pkg/models.Sensors struct
 type petstore/pkg/models.Separator string
 type petstore/pkg/models.SetPetAvatarRequest struct
 type petstore/pkg/models.SetPetAvatarThumbnailRequest struct
 type petstore/pkg/models.SetPetPreferencesRequest struct
-type petstore/pkg/models.Set[T comparable] []T
+type petstore/pkg/models.Set[T any] []T
 type petstore/pkg/models.Shape struct
 type petstore/pkg/models.ShelfCounts struct
 type petstore/pkg/models.ShelfLabel struct
@@ -4044,6 +4312,7 @@ type petstore/pkg/models.StateConflict struct
 type petstore/pkg/models.StockItem struct
 type petstore/pkg/models.StrictTag struct
 type petstore/pkg/models.SubmitTicket struct
+type petstore/pkg/models.SubmitTicketOptionsModel struct
 type petstore/pkg/models.SubmitTicketReplyChannelsEnum string
 type petstore/pkg/models.Subscription struct
 type petstore/pkg/models.SubscriptionIntervalEnum string
@@ -4058,18 +4327,26 @@ type petstore/pkg/models.TextChoice struct
 type petstore/pkg/models.TextEntry struct
 type petstore/pkg/models.TextEntryTypeEnum string
 type petstore/pkg/models.Thread struct
+type petstore/pkg/models.TicketMood string
+type petstore/pkg/models.TicketSettings struct
+type petstore/pkg/models.TicketSettingsPace struct
+type petstore/pkg/models.TicketTempo int
 type petstore/pkg/models.Tier string
 type petstore/pkg/models.TitledDiscriminatedMembers struct
 type petstore/pkg/models.TitledMembers struct
 type petstore/pkg/models.Token struct
 type petstore/pkg/models.TracingConfiguration struct
 type petstore/pkg/models.TracingConfiguration2 struct
+type petstore/pkg/models.TrackEntry struct
+type petstore/pkg/models.TrackEntryMediumEnum string
+type petstore/pkg/models.TrackEntryTypeEnum string
 type petstore/pkg/models.TreatmentChoice struct
 type petstore/pkg/models.TreatmentRecord struct
 type petstore/pkg/models.TreeNode struct
 type petstore/pkg/models.Truck struct
 type petstore/pkg/models.UnexpectedFailure struct
 type petstore/pkg/models.UniqueRanking struct
+type petstore/pkg/models.UniqueRosters struct
 type petstore/pkg/models.UploadPetCertificateRequest struct
 type petstore/pkg/models.UploadPetDocumentRequest struct
 type petstore/pkg/models.UploadPetDocumentRequestDocumentTypeEnum string
@@ -4079,9 +4356,11 @@ type petstore/pkg/models.WetFood struct
 type petstore/pkg/models.WireNameShapes struct
 type petstore/pkg/models.Workspace struct
 type petstore/pkg/models.WorkspaceChannels struct
+type petstore/pkg/models.WorkspaceOutcomeEnum string
 type petstore/pkg/models.Wrapper struct
 type petstore/pkg/models.WrapperInner struct
 type petstore/pkg/models.WrapperInnerModesEnum string
+type petstore/pkg/options.AcknowledgeNoticeOptions struct
 type petstore/pkg/options.AddPetLabelFormOptions struct
 type petstore/pkg/options.AddPetOptions struct
 type petstore/pkg/options.AddPetPhotosOptions struct

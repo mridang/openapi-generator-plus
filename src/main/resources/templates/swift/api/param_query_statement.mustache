@@ -1,0 +1,18 @@
+{{#emptyValueQueries}}
+            queryParams["{{{wire}}}"] = ValueSerializer.allowEmptyQuery(ValueSerializer.maybeAllowReserved({{>api/styled_query_value}}, allowReserved: {{allowReserved}}))
+{{/emptyValueQueries}}
+{{#deepObjectQueries}}
+            for (k, v) in try ValueSerializer.serializeDeepObjectValue("{{{wire}}}", value: val) {
+                queryParams[k] = v
+            }
+{{/deepObjectQueries}}
+{{#contentQueries}}
+            /* Serialize through ObjectSerializer so a Date-bearing content param
+             * emits RFC 3339 via the shared date-strategy encoder, matching every
+             * other serialization path (a bare JSONEncoder would default to
+             * .deferredToDate and emit epoch-seconds doubles instead). */
+            queryParams["{{{wire}}}"] = try ObjectSerializer.serialize(val)
+{{/contentQueries}}
+{{#styledQueries}}
+            queryParams["{{{wire}}}"] = ValueSerializer.maybeAllowReserved({{>api/styled_query_value}}, allowReserved: {{allowReserved}})
+{{/styledQueries}}

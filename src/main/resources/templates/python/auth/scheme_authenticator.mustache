@@ -1,6 +1,6 @@
 {{>api_info}}
 
-from typing import {{#isBearer}}Callable, {{/isBearer}}{{#hasOAuth2MetadataUrl}}ClassVar, {{/hasOAuth2MetadataUrl}}Optional
+from typing import {{#pyOne.bearer}}Callable, {{/pyOne.bearer}}{{#pyOne.metadataUrl}}ClassVar, {{/pyOne.metadataUrl}}Optional
 
 {{#imports}}
 from {{module}} import {{classNames}}
@@ -15,53 +15,53 @@ class {{className}}({{baseClass}}):
     read once when the authenticator is built (an empty variable counts as
     unset). A credential found in neither place raises ``ValueError`` here, not
     on the first request.
-{{#constructorParams}}
-{{#hasEnv}}
+{{#pyOne.parameters}}
+{{#pyEnv}}
 
     ``{{name}}``: ``{{envName}}``
-{{/hasEnv}}
-{{/constructorParams}}
-{{#isBearer}}
+{{/pyEnv}}
+{{/pyOne.parameters}}
+{{#pyOne.bearer}}
 
     Instead of a static ``token`` you can pass ``token_provider``, a callable
     that returns the current token and runs for every request; it replaces the
     environment variable, and giving both raises ``ValueError``.
-{{/isBearer}}
-{{#schemeDeprecated}}
+{{/pyOne.bearer}}
+{{#pyOne.deprecated}}
 
     Deprecated: the API marks the security scheme '{{schemeName}}' as deprecated.
-{{/schemeDeprecated}}
+{{/pyOne.deprecated}}
     """
-{{#hasOAuth2MetadataUrl}}
+{{#pyOne.metadataUrl}}
 
     METADATA_URL: ClassVar[str] = "{{{oauth2MetadataUrlLiteral}}}"
     """The OAuth 2.0 authorization server metadata URL (RFC 8414) the API declares for this scheme."""
-{{/hasOAuth2MetadataUrl}}
+{{/pyOne.metadataUrl}}
 
     def __init__(
         self,
-{{#constructorParams}}
-{{#hasEnv}}
+{{#pyOne.parameters}}
+{{#pyEnv}}
         {{name}}: Optional[{{type}}] = None,
-{{/hasEnv}}
-{{^hasEnv}}
+{{/pyEnv}}
+{{#pyNoEnv}}
         {{name}}: {{type}},
-{{/hasEnv}}
-{{/constructorParams}}
-{{#isBearer}}
+{{/pyNoEnv}}
+{{/pyOne.parameters}}
+{{#pyOne.bearer}}
         token_provider: Optional[Callable[[], str]] = None,
-{{/isBearer}}
+{{/pyOne.bearer}}
     ) -> None:
-{{#isBearer}}
+{{#pyOne.bearer}}
         if token_provider is not None:
             if token is not None:
                 raise ValueError('Give a bearer token or a token provider, not both')
             super().__init__(host, token_provider=token_provider)
             return
-{{/isBearer}}
-{{#constructorParams}}
-{{#hasEnv}}
+{{/pyOne.bearer}}
+{{#pyOne.parameters}}
+{{#pyEnv}}
         {{name}} = resolve_credential({{name}}, '{{envName}}', '{{name}}')
-{{/hasEnv}}
-{{/constructorParams}}
-        super().__init__({{#superArgs}}{{.}}{{^-last}}, {{/-last}}{{/superArgs}})
+{{/pyEnv}}
+{{/pyOne.parameters}}
+        super().__init__({{#pyOne.superArguments}}{{{text}}}{{{separator}}}{{/pyOne.superArguments}})

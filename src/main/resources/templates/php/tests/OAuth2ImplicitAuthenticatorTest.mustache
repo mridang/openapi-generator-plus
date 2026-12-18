@@ -165,7 +165,7 @@ test('the redacted repr shows the non secret fields', function (): void {
     expect($printR)->toContain('[accessToken] => ***');
 })->group('authoauthtwoauthcode025');
 
-{{#oauthImplicitScheme}}
+{{#phpSupport.implicitSchemes}}
 test('an empty implicit scheme environment variable counts as unset and fails naming it', function (): void {
     $wrappers = 0;
     foreach (glob(dirname(__DIR__) . '/lib/Auth/OAuth/*.php') ?: [] as $file) {
@@ -199,7 +199,7 @@ test('an empty implicit scheme environment variable counts as unset and fails na
     }
     expect($wrappers)->toBeGreaterThan(0);
 })->group('authscheme016');
-{{/oauthImplicitScheme}}
+{{/phpSupport.implicitSchemes}}
 
 test('the implicit flow builds an exact authorize URL with response type token and 20 scopes', function (): void {
     $authenticator = new OAuth2ImplicitAuthenticator('https://api.example.com', 'my-client-id', 'https://auth.example.com/authorize', ['read', 'write']);

@@ -1,0 +1,59 @@
+package io.github.mridang.codegen.generators.elixir;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import io.github.mridang.codegen.generators.operation.DecidedParameter;
+import org.junit.jupiter.api.Test;
+import org.openapitools.codegen.CodegenParameter;
+
+class ElixirParameterBlocksTest {
+
+    private final CodegenParameter param = new CodegenParameter();
+
+    private ElixirParameterBlocks blocks() {
+        param.paramName = "id";
+        param.dataType = "String.t()";
+        param.vendorExtensions.put("wireLiteral", "id");
+        param.vendorExtensions.put("decided", DecidedParameter.of(param, "String.t()", "Id", false));
+        return new ElixirParameterBlocks(param, text -> "<" + text + ">");
+    }
+
+    @Test
+    void aDescriptionIsABlockOnlyWhenWritten() {
+        assertThat(blocks().descriptions()).isEmpty();
+        param.description = "the id";
+        assertThat(blocks().descriptions()).containsExactly("<the id>");
+    }
+
+    @Test
+    void thePlaceholderIsTheWireNameInBraces() {
+        assertThat(blocks().placeholder()).isEqualTo("{id}");
+    }
+
+    @Test
+    void anExplodedParameterGuardsAgainstAnEmptyList() {
+        assertThat(blocks().emptyListGuards()).isEmpty();
+        param.isExplode = true;
+        assertThat(blocks().emptyListGuards()).containsExactly(true);
+    }
+
+    @Test
+    void aFormFieldIsAddedAlwaysOrWhenSet() {
+        assertThat(blocks().optionalFields()).containsExactly(true);
+        assertThat(blocks().requiredFields()).isEmpty();
+        param.required = true;
+        assertThat(blocks().requiredFields()).containsExactly(true);
+        assertThat(blocks().optionalFields()).isEmpty();
+    }
+
+    @Test
+    void aPlainParameterHasNoQueryOrCookieStyleBlocks() {
+        final ElixirParameterBlocks blocks = blocks();
+        assertThat(blocks.deepObjects()).isEmpty();
+        assertThat(blocks.contents()).isEmpty();
+        assertThat(blocks.requiredNullables()).isEmpty();
+        assertThat(blocks.allowEmpties()).isEmpty();
+        assertThat(blocks.styledCookies()).isEmpty();
+        assertThat(blocks.plainCookies()).containsExactly(true);
+    }
+}

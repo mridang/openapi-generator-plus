@@ -87,7 +87,9 @@ class TitledDiscriminatedMembers(
 
     internal object Serializer : kotlinx.serialization.KSerializer<TitledDiscriminatedMembers> {
         override val descriptor =
-            kotlinx.serialization.descriptors.buildClassSerialDescriptor("TitledDiscriminatedMembers")
+            kotlinx.serialization.descriptors.buildClassSerialDescriptor("TitledDiscriminatedMembers") {
+                annotations = listOf(com.example.petstore.UnionWrapper())
+            }
 
         @Suppress("UNCHECKED_CAST")
         override fun serialize(
@@ -132,18 +134,24 @@ class TitledDiscriminatedMembers(
             // it; a value matching no variant fails loud. encodeSerializableValue is
             // an Encoder member, so no extra import is needed.
             try {
-                jsonEncoder.encodeSerializableValue(
-                    kotlinx.serialization.serializer<DryFood>(),
-                    instance as DryFood,
+                jsonEncoder.encodeJsonElement(
+                    com.example.petstore.ObjectSerializer.encodeVariant(
+                        jsonEncoder.json,
+                        kotlinx.serialization.serializer<DryFood>(),
+                        instance as DryFood,
+                    ),
                 )
                 return
             } catch (_: Exception) {
                 // wrapped value is not this variant; try the next
             }
             try {
-                jsonEncoder.encodeSerializableValue(
-                    kotlinx.serialization.serializer<WetFood>(),
-                    instance as WetFood,
+                jsonEncoder.encodeJsonElement(
+                    com.example.petstore.ObjectSerializer.encodeVariant(
+                        jsonEncoder.json,
+                        kotlinx.serialization.serializer<WetFood>(),
+                        instance as WetFood,
+                    ),
                 )
                 return
             } catch (_: Exception) {

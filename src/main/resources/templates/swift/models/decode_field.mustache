@@ -1,98 +1,61 @@
-{{#tupleArity}}
-        self.{{name}} = try ObjectSerializer.decodeTuple{{^required}}IfPresent{{/required}}{{#required}}{{#nullable}}IfPresent{{/nullable}}{{/required}}{{.}}(container, forKey: .{{name}})
-{{/tupleArity}}
-{{^tupleArity}}
-{{#shape}}
-{{#decimalString}}
-{{#required}}
-{{#nullable}}
+{{#tuples}}
+        self.{{name}} = try ObjectSerializer.decodeTuple{{{fieldText.tupleSuffix}}}{{.}}(container, forKey: .{{name}})
+{{/tuples}}
+{{#nullableDecimalReads}}
         self.{{name}} = try container.decode(String?.self, forKey: .{{name}}).map { try ObjectSerializer.decodeDecimalString($0) }
-{{/nullable}}
-{{^nullable}}
+{{/nullableDecimalReads}}
+{{#requiredDecimalReads}}
         self.{{name}} = try ObjectSerializer.decodeDecimalString(try container.decode(String.self, forKey: .{{name}}))
-{{/nullable}}
-{{/required}}
-{{^required}}
-{{#defaultText}}
+{{/requiredDecimalReads}}
+{{#defaultedDecimalReads}}
         self.{{name}} = container.contains(.{{name}})
             ? try container.decodeIfPresent(String.self, forKey: .{{name}}).map { try ObjectSerializer.decodeDecimalString($0) }
             : {{{defaultText}}}
-{{/defaultText}}
-{{^defaultText}}
+{{/defaultedDecimalReads}}
+{{#optionalDecimalReads}}
         self.{{name}} = try container.decodeIfPresent(String.self, forKey: .{{name}}).map { try ObjectSerializer.decodeDecimalString($0) }
-{{/defaultText}}
-{{/required}}
-{{/decimalString}}
-{{/shape}}
-{{^shape.decimalString}}
-{{#checkedNumber}}
+{{/optionalDecimalReads}}
+{{#defaultedCheckedReads}}
         /* An integer property is an Int, but it is read as 32 bits, so a value past the 32-bit range or a fraction is refused. */
-{{#defaultText}}
         self.{{name}} = container.contains(.{{name}})
-            ? try container.decode{{checkedNumber}}{{^required}}IfPresent{{/required}}{{#required}}{{#nullable}}Nullable{{/nullable}}{{/required}}(forKey: .{{name}})
+            ? try container.decode{{.}}{{fieldText.decodeSuffix}}(forKey: .{{name}})
             : {{{defaultText}}}
-{{/defaultText}}
-{{^defaultText}}
-        self.{{name}} = try container.decode{{checkedNumber}}{{^required}}IfPresent{{/required}}{{#required}}{{#nullable}}Nullable{{/nullable}}{{/required}}(forKey: .{{name}})
-{{/defaultText}}
-{{/checkedNumber}}
-{{^checkedNumber}}
-{{#holdsTemporal}}
-{{#shape.list}}
+{{/defaultedCheckedReads}}
+{{#checkedReads}}
+        /* An integer property is an Int, but it is read as 32 bits, so a value past the 32-bit range or a fraction is refused. */
+        self.{{name}} = try container.decode{{.}}{{fieldText.decodeSuffix}}(forKey: .{{name}})
+{{/checkedReads}}
+{{#temporalContainers}}
 {{>models/decode_temporal_container}}
-{{/shape.list}}
-{{#shape.map}}
-{{>models/decode_temporal_container}}
-{{/shape.map}}
-{{^shape.list}}
-{{^shape.map}}
-{{#required}}
-{{#nullable}}
-        self.{{name}} = try container.decode(String?.self, forKey: .{{name}}).map { try ObjectSerializer.decode{{#shape}}{{>models/codec_name}}{{/shape}}($0) }
-{{/nullable}}
-{{^nullable}}
-        self.{{name}} = try ObjectSerializer.decode{{#shape}}{{>models/codec_name}}{{/shape}}(try container.decode(String.self, forKey: .{{name}}))
-{{/nullable}}
-{{/required}}
-{{^required}}
-{{#defaultText}}
+{{/temporalContainers}}
+{{#requiredTemporalReads}}
+        self.{{name}} = {{{fieldText.decodeOpen}}}{{{coded.codec}}}{{{fieldText.decodeClose}}}
+{{/requiredTemporalReads}}
+{{#defaultedTemporalReads}}
         /* The default is already a value of the property's type; only a present value is decoded. */
         self.{{name}} = container.contains(.{{name}})
-            ? try container.decodeIfPresent(String.self, forKey: .{{name}}).map { try ObjectSerializer.decode{{#shape}}{{>models/codec_name}}{{/shape}}($0) }
+            ? try container.decodeIfPresent(String.self, forKey: .{{name}}).map { try ObjectSerializer.decode{{{coded.codec}}}($0) }
             : {{{defaultText}}}
-{{/defaultText}}
-{{^defaultText}}
-        self.{{name}} = try container.decodeIfPresent(String.self, forKey: .{{name}}).map { try ObjectSerializer.decode{{#shape}}{{>models/codec_name}}{{/shape}}($0) }
-{{/defaultText}}
-{{/required}}
-{{/shape.map}}
-{{/shape.list}}
-{{/holdsTemporal}}
-{{^holdsTemporal}}
-{{#required}}
-{{#defaultText}}
+{{/defaultedTemporalReads}}
+{{#optionalTemporalReads}}
+        self.{{name}} = try container.decodeIfPresent(String.self, forKey: .{{name}}).map { try ObjectSerializer.decode{{{coded.codec}}}($0) }
+{{/optionalTemporalReads}}
+{{#requiredDefaultedReads}}
         /* A required property that carries a default (a discriminator value, for
            one) is filled with that default when the key is absent. */
         self.{{name}} = container.contains(.{{name}})
             ? try container.decode({{{typeText}}}.self, forKey: .{{name}})
-            : {{{.}}}
-{{/defaultText}}
-{{^defaultText}}
+            : {{{defaultText}}}
+{{/requiredDefaultedReads}}
+{{#requiredReads}}
         self.{{name}} = try container.decode({{{typeText}}}.self, forKey: .{{name}})
-{{/defaultText}}
-{{/required}}
-{{^required}}
-{{#defaultText}}
+{{/requiredReads}}
+{{#defaultedReads}}
         /* An absent key takes the schema default; an explicit null stays nil. */
         self.{{name}} = container.contains(.{{name}})
             ? try container.decodeIfPresent({{{valueTypeText}}}.self, forKey: .{{name}})
-            : {{{.}}}
-{{/defaultText}}
-{{^defaultText}}
+            : {{{defaultText}}}
+{{/defaultedReads}}
+{{#optionalReads}}
         self.{{name}} = try container.decodeIfPresent({{{valueTypeText}}}.self, forKey: .{{name}})
-{{/defaultText}}
-{{/required}}
-{{/holdsTemporal}}
-{{/checkedNumber}}
-{{/shape.decimalString}}
-{{/tupleArity}}
+{{/optionalReads}}

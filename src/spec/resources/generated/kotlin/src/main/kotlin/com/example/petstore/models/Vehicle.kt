@@ -33,7 +33,9 @@ sealed interface Vehicle {
 
     object Serializer : kotlinx.serialization.KSerializer<Vehicle> {
         override val descriptor =
-            kotlinx.serialization.descriptors.buildClassSerialDescriptor("Vehicle")
+            kotlinx.serialization.descriptors.buildClassSerialDescriptor("Vehicle") {
+                annotations = listOf(com.example.petstore.UnionWrapper())
+            }
 
         override fun serialize(
             encoder: kotlinx.serialization.encoding.Encoder,
@@ -46,9 +48,15 @@ sealed interface Vehicle {
                     )
             when (value) {
                 is Car ->
-                    jsonEncoder.encodeSerializableValue(Car.serializer(), value)
+                    jsonEncoder.encodeJsonElement(
+                        com.example.petstore.ObjectSerializer
+                            .encodeVariant(jsonEncoder.json, Car.serializer(), value),
+                    )
                 is Truck ->
-                    jsonEncoder.encodeSerializableValue(Truck.serializer(), value)
+                    jsonEncoder.encodeJsonElement(
+                        com.example.petstore.ObjectSerializer
+                            .encodeVariant(jsonEncoder.json, Truck.serializer(), value),
+                    )
             }
         }
 

@@ -43,6 +43,49 @@ class DecidedModelTest {
     }
 
     @Test
+    void aCopiedFieldKeepsTheSpellingOfTheLanguage() {
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("tags", array(string(null)));
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Pet", object(props));
+        DecidedModel pet = SharedModelGenerator.generate(components, java()).models().get(ModelId.of("Pet"));
+        pet.spellNames(name -> "bare:" + name, value -> "some:" + value, literal -> literal);
+        DecidedModel.Field field = pet.fields().get(0);
+        for (DecidedModel.Field copy : java.util.List.of(
+                field.withDefault("x"), field.withInherited().withDefault("x"), field.duplicate().withDefault("x"))) {
+            assertEquals("bare:tags", copy.fieldBareName());
+            assertEquals("some:x", copy.fieldOptionalDefault());
+        }
+    }
+
+    @Test
+    void descriptionsAreSpelledAsTheLanguageWritesOneLine() {
+        Schema<?> nameSchema = string(null);
+        nameSchema.setDescription("The name");
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("name", nameSchema);
+        Schema<?> described = object(props);
+        described.setDescription("A pet");
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Pet", described);
+        DecidedModel pet = SharedModelGenerator.generate(components, java()).models().get(ModelId.of("Pet"));
+        pet.spellDocs(text -> "doc:" + text);
+        assertEquals("doc:" + pet.doc(), pet.docLine());
+        DecidedModel.Field name = pet.fields().get(0);
+        assertEquals("doc:" + name.doc(), name.docLine());
+        assertEquals("doc:" + name.doc(), name.withDefault("x").docLine());
+    }
+
+    @Test
+    void anEnumMemberPrintsItsLiteralAsTheLanguagesToken() {
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Status", enumOf("open"));
+        DecidedModel status = SharedModelGenerator.generate(components, java()).models().get(ModelId.of("Status"));
+        status.spellNames(name -> name, value -> value, literal -> "token:" + literal);
+        assertEquals("token:" + status.members().get(0).literal(), status.members().get(0).memberWireToken());
+    }
+
+    @Test
     void aModelWithReplacedFieldsKeepsTheEnumsItDeclares() {
         Map<String, Schema<?>> props = new LinkedHashMap<>();
         props.put("status", enumOf("open", "closed"));
@@ -209,7 +252,15 @@ class DecidedModelTest {
                 pet.fields().get(0).withDefault("[Tag.A]"),
                 pet.fields().get(1).withDefault("[]"),
                 pet.fields().get(2).withDefault("[\"Label\"]")));
+        java.util.Set<String> names = java.util.Set.of("Pet", "Tag", "Label", "Choice");
+        spelled.resolveDefaultedTypes(names);
         assertEquals(java.util.Collections.singletonList("Tag"), spelled.defaultedTypes());
+        DecidedModel union = pet.withFields(java.util.Arrays.asList(
+                pet.fields().get(0).withDefault("Choice::AUTO"),
+                pet.fields().get(1).withDefault("Label.new(name: 'Tag::A')"),
+                pet.fields().get(2).withDefault("Pet::Kind::A")));
+        union.resolveDefaultedTypes(names);
+        assertEquals(java.util.List.of("Choice", "Label"), union.defaultedTypes());
     }
 
     @Test
@@ -347,5 +398,45 @@ class DecidedModelTest {
         assertEquals("System.ValueTuple<string, long>",
                 new DecidedModel.Variant("StringLong", "w", null, "(string, long)", false).patternText());
         assertEquals("string", new DecidedModel.Variant("Text", "w", null, "string", false).patternText());
+    }
+
+    @Test
+    void theEnumsDeclaredInsideAModelAreNoted() {
+        org.openapitools.codegen.CodegenModel model = new org.openapitools.codegen.CodegenModel();
+        org.openapitools.codegen.CodegenProperty kind = new org.openapitools.codegen.CodegenProperty();
+        kind.isEnum = true;
+        kind.enumName = "KindEnum";
+        model.vars = java.util.List.of(kind, new org.openapitools.codegen.CodegenProperty());
+        DecidedModel view = noteTarget();
+        view.noteModel(model);
+        assertEquals(java.util.List.of("KindEnum"), view.declaredEnumNames());
+    }
+
+    @Test
+    void theNameOfALocalDeclarationIsTheTypeNameInCamelCase() {
+        assertEquals("pet", noteTarget().variableName());
+    }
+
+    @Test
+    void aVariantKeepsTheNameOfItsLocalVariable() {
+        DecidedModel.Variant variant = new DecidedModel.Variant("Text", "w", null, "string", false);
+        variant.localName("textValue");
+        assertEquals("textValue", variant.localName());
+    }
+
+    @Test
+    void aModelWithoutAdditionalPropertiesHoldsNeitherDurationsNorBytes() {
+        DecidedModel view = noteTarget();
+        assertFalse(view.additionalDurations());
+        assertFalse(view.additionalBytes());
+    }
+
+    private static DecidedModel noteTarget() {
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("a", string(null));
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Pet", object(props));
+        return java.util.Objects.requireNonNull(
+                SharedModelGenerator.generate(components, javaBuilder().build()).models().get(ModelId.of("Pet")));
     }
 }

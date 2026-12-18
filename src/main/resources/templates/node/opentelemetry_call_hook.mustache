@@ -20,10 +20,10 @@ import type { CallHook, CallInfo, CallObserver, CallOutcome } from './call-hook{
 import { NetworkException, NetworkTimeoutException, SerializationException } from './errors/index{{importFileExtension}}';
 
 /** The instrumentation scope: the published package name. */
-const SCOPE_NAME = {{#lambda.tsString}}{{{npmName}}}{{/lambda.tsString}};
+const SCOPE_NAME = {{{npmNameLiteral}}};
 
 /** The instrumentation scope version: the version of this SDK. */
-const SCOPE_VERSION = {{#lambda.tsString}}{{{packageVersion}}}{{/lambda.tsString}};
+const SCOPE_VERSION = {{{packageVersionLiteral}}};
 
 /**
  * Options of {@link createOpenTelemetryCallHook}. Every field is optional: a

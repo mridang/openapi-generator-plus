@@ -93,7 +93,9 @@ class PetFood(
 
     internal object Serializer : kotlinx.serialization.KSerializer<PetFood> {
         override val descriptor =
-            kotlinx.serialization.descriptors.buildClassSerialDescriptor("PetFood")
+            kotlinx.serialization.descriptors.buildClassSerialDescriptor("PetFood") {
+                annotations = listOf(com.example.petstore.UnionWrapper())
+            }
 
         override fun serialize(
             encoder: kotlinx.serialization.encoding.Encoder,
@@ -115,9 +117,15 @@ class PetFood(
             // needed and the variant's own (possibly contextual) serializer is used.
             when (instance) {
                 is DryFood ->
-                    jsonEncoder.encodeSerializableValue(DryFood.serializer(), instance)
+                    jsonEncoder.encodeJsonElement(
+                        com.example.petstore.ObjectSerializer
+                            .encodeVariant(jsonEncoder.json, DryFood.serializer(), instance),
+                    )
                 is WetFood ->
-                    jsonEncoder.encodeSerializableValue(WetFood.serializer(), instance)
+                    jsonEncoder.encodeJsonElement(
+                        com.example.petstore.ObjectSerializer
+                            .encodeVariant(jsonEncoder.json, WetFood.serializer(), instance),
+                    )
                 else -> throw kotlinx.serialization.SerializationException(
                     "Unsupported PetFood variant: ${instance::class.simpleName}",
                 )

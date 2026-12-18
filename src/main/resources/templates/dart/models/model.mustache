@@ -1,150 +1,143 @@
 {{>api_info}}
 {{#models}}
-{{#model}}
-{{#vendorExtensions.decided.positional}}
+{{#dartModels}}
 {{>tuple_model}}
-{{/vendorExtensions.decided.positional}}
-{{^vendorExtensions.decided.positional}}
-{{{vendorExtensions.importBlock}}}
+{{#vendorExtensions.dartModel.classFile}}
+{{#vendorExtensions.importGroups}}{{{separator}}}{{#lines}}{{{.}}}{{/lines}}{{/vendorExtensions.importGroups}}
 
-{{#vendorExtensions.decided}}
-{{#enumeration}}
-{{#description}}
-/// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
-{{/description}}
-{{^description}}
+{{#vendorExtensions.dartModel.enumerations}}
+{{#descriptions}}
+/// {{{.}}}
+{{/descriptions}}
+{{#undescribed}}
 /// {{classname}} is an enumeration of allowed values.
-{{/description}}
+{{/undescribed}}
 {{>models/enum_body}}
-{{/enumeration}}
-{{#object}}
-{{#description}}
-/// {{classname}} {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/description}}
-{{^description}}
+{{/vendorExtensions.dartModel.enumerations}}
+{{#vendorExtensions.dartModel.objects}}
+{{#descriptions}}
+/// {{classname}} {{{.}}}
+{{/descriptions}}
+{{#undescribed}}
 /// {{classname}} is a model class generated from the OpenAPI schema.
-{{/description}}
-{{#externalDocumentation}}
-/// See <{{{url}}}> {{#lambda.dartDocLines}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.dartDocLines}}
-{{/externalDocumentation}}
-{{#notedDeprecated}}
+{{/undescribed}}
+{{#externalLinks}}
+/// See <{{{url}}}> {{{text}}}
+{{/externalLinks}}
+{{#deprecations}}
 @Deprecated('This schema is deprecated.')
-{{/notedDeprecated}}
+{{/deprecations}}
 {{#nestedEnums}}
 /// Typed enum for {{classname}}.{{declaringField}}.
 {{>models/enum_body}}
 
 {{/nestedEnums}}
-{{#extended}}abstract {{/extended}}class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
-{{#vars}}
-{{^vendorExtensions.decided.inherited}}
-{{#description}}
-  /// {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/description}}
-{{#example}}
-  /// Example: `{{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}`
-{{/example}}
-{{#vendorExtensions.pluralExamples}}
-  /// ## {{#lambda.dartDocLines}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.dartDocLines}}
-  /// {{#lambda.dartDocLines}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.dartDocLines}}
+{{#abstractions}}abstract {{/abstractions}}class {{classname}}{{#parents}} extends {{{.}}}{{/parents}} {
+{{#variables}}
+{{#descriptions}}
+  /// {{{.}}}
+{{/descriptions}}
+{{#examples}}
+  /// Example: `{{{.}}}`
+{{/examples}}
+{{#namedExamples}}
+  /// ## {{{summary}}}
+  /// {{{prose}}}
   /// ```json
-  /// {{#lambda.dartDocLines}}{{{value}}}{{/lambda.dartDocLines}}
+  /// {{{value}}}
   /// ```
-{{/vendorExtensions.pluralExamples}}
-{{#vendorExtensions.decided.readOnly}}
+{{/namedExamples}}
+{{#readOnlyNotes}}
   ///
   /// This property is read-only; it is still sent and received like any
   /// other property.
-{{/vendorExtensions.decided.readOnly}}
-{{#vendorExtensions.decided.writeOnly}}
+{{/readOnlyNotes}}
+{{#writeOnlyNotes}}
   ///
   /// This property is write-only; it is still sent and received like any
   /// other property.
-{{/vendorExtensions.decided.writeOnly}}
-{{#vendorExtensions.decided.deprecated}}
+{{/writeOnlyNotes}}
+{{#deprecations}}
   @Deprecated('This property is deprecated.')
-{{/vendorExtensions.decided.deprecated}}
-{{#vendorExtensions.decided}}
+{{/deprecations}}
+{{#declarations}}
   final {{{typeText}}} {{name}};
-{{/vendorExtensions.decided}}
+{{/declarations}}
 
-{{/vendorExtensions.decided.inherited}}
-{{/vars}}
-{{#additionalPropertiesType}}
+{{/variables}}
+{{#extras}}
   /// Additional properties not defined in the schema. Reading them returns a
   /// copy, so changing it leaves this model unchanged.
-  Map<String, {{#typedAdditionalProperties}}{{#additionalShape}}{{{typeText}}}{{#nullable}}?{{/nullable}}{{/additionalShape}}{{/typedAdditionalProperties}}{{^typedAdditionalProperties}}dynamic{{/typedAdditionalProperties}}> get additionalProperties => Map.of(_additionalProperties);
+  Map<String, {{{extraType}}}> get additionalProperties => Map.of(_additionalProperties);
 
-  final Map<String, {{#typedAdditionalProperties}}{{#additionalShape}}{{{typeText}}}{{#nullable}}?{{/nullable}}{{/additionalShape}}{{/typedAdditionalProperties}}{{^typedAdditionalProperties}}dynamic{{/typedAdditionalProperties}}> _additionalProperties;
+  final Map<String, {{{extraType}}}> _additionalProperties;
 
-{{/additionalPropertiesType}}
-{{#hasFields}}
+{{/extras}}
+{{#fieldConstructors}}
   const {{classname}}({
-{{#fields}}
-{{#constantDefault}}
-    {{#inherited}}super{{/inherited}}{{^inherited}}this{{/inherited}}.{{name}} = {{{.}}},
-{{/constantDefault}}
-{{^constantDefault}}
-{{#required}}
-    required {{#inherited}}super{{/inherited}}{{^inherited}}this{{/inherited}}.{{name}},
-{{/required}}
-{{^required}}
-    {{#inherited}}super{{/inherited}}{{^inherited}}this{{/inherited}}.{{name}},
-{{/required}}
-{{/constantDefault}}
-{{/fields}}
-{{#additionalPropertiesType}}
-    Map<String, {{#typedAdditionalProperties}}{{#additionalShape}}{{{typeText}}}{{#nullable}}?{{/nullable}}{{/additionalShape}}{{/typedAdditionalProperties}}{{^typedAdditionalProperties}}dynamic{{/typedAdditionalProperties}}> additionalProperties = const {},
-{{/additionalPropertiesType}}
-  }){{#additionalPropertiesType}} : _additionalProperties = additionalProperties{{/additionalPropertiesType}};
-{{/hasFields}}
-{{^hasFields}}
-{{#additionalPropertiesType}}
+{{#modelFields}}
+{{#constantDefaults}}
+    {{receiver}}.{{name}} = {{{.}}},
+{{/constantDefaults}}
+{{#requiredParameters}}
+    required {{receiver}}.{{name}},
+{{/requiredParameters}}
+{{#optionalParameters}}
+    {{receiver}}.{{name}},
+{{/optionalParameters}}
+{{/modelFields}}
+{{#extras}}
+    Map<String, {{{extraType}}}> additionalProperties = const {},
+{{/extras}}
+  }){{#extras}} : _additionalProperties = additionalProperties{{/extras}};
+{{/fieldConstructors}}
+{{#extraConstructors}}
+{{#extras}}
   const {{classname}}({
-    Map<String, {{#typedAdditionalProperties}}{{#additionalShape}}{{{typeText}}}{{#nullable}}?{{/nullable}}{{/additionalShape}}{{/typedAdditionalProperties}}{{^typedAdditionalProperties}}dynamic{{/typedAdditionalProperties}}> additionalProperties = const {},
+    Map<String, {{{extraType}}}> additionalProperties = const {},
   }) : _additionalProperties = additionalProperties;
-{{/additionalPropertiesType}}
-{{^additionalPropertiesType}}
+{{/extras}}
+{{/extraConstructors}}
+{{#emptyConstructors}}
   const {{classname}}();
-{{/additionalPropertiesType}}
-{{/hasFields}}
+{{/emptyConstructors}}
 
-{{#extended}}
+{{#dispatchers}}
   /// Decodes the subtype that the discriminator value names. A payload without the
   /// discriminator, or with a value no mapping lists, is a [SerializationException].
   factory {{classname}}.fromJson(Map<String, dynamic> json) {
-    final disc = json['{{discriminator}}'];
-{{^discriminatorDefault}}
+    final disc = json['{{discriminatorProperty}}'];
+{{#requiredDiscriminators}}
     if (disc == null) {
       throw SerializationException(
-          "Missing discriminator property '{{discriminator}}' in payload for {{classname}}");
+          "Missing discriminator property '{{discriminatorProperty}}' in payload for {{classname}}");
     }
-{{/discriminatorDefault}}
+{{/requiredDiscriminators}}
     switch (disc) {
 {{#composed}}
       case '{{{value}}}':
         return {{{typeName}}}.fromJson(json);
 {{/composed}}
       default:
-{{#discriminatorDefault}}
+{{#fallbacks}}
         /* defaultMapping (D187): a missing or unlisted value is the default variant. */
         return {{{.}}}.fromJson(json);
-{{/discriminatorDefault}}
-{{^discriminatorDefault}}
+{{/fallbacks}}
+{{#requiredDiscriminators}}
         throw SerializationException(
-            "Discriminator value '$disc' on '{{discriminator}}' is not listed in the schema mapping for {{classname}}");
-{{/discriminatorDefault}}
+            "Discriminator value '$disc' on '{{discriminatorProperty}}' is not listed in the schema mapping for {{classname}}");
+{{/requiredDiscriminators}}
     }
   }
-{{/extended}}
-{{^extended}}
+{{/dispatchers}}
+{{#decoders}}
   /// Creates a [{{classname}}] from a JSON map.
   factory {{classname}}.fromJson(Map<String, dynamic> json) {
-{{#additionalPropertiesType}}
+{{#extras}}
     final knownKeys = <String>{
-{{#fields}}
+{{#modelFields}}
       '{{{wireLiteral}}}',
-{{/fields}}
+{{/modelFields}}
     };
     final additionalPropertyEntries = <String, dynamic>{};
     for (final entry in json.entries) {
@@ -152,25 +145,23 @@
         additionalPropertyEntries[entry.key] = entry.value;
       }
     }
-{{#typedAdditionalProperties}}
+{{#typedExtras}}
     /* A typed extra is decoded like an element of a map of the same type, so a
      * wrong JSON type fails with a SerializationException and a null is
      * rejected unless the value schema is nullable. */
-{{#additionalShape}}
-    final additionalProperties = deserializeMap(additionalPropertyEntries, {{#nullable}}(Object? e) => deserializeNullable(e, {{>models/decode}}){{/nullable}}{{^nullable}}{{>models/decode}}{{/nullable}});
-{{/additionalShape}}
-{{/typedAdditionalProperties}}
-{{^typedAdditionalProperties}}
+    final additionalProperties = deserializeMap(additionalPropertyEntries, {{{shapeCoded.entryDecoder}}});
+{{/typedExtras}}
+{{#untypedExtras}}
     final additionalProperties = additionalPropertyEntries;
-{{/typedAdditionalProperties}}
-{{/additionalPropertiesType}}
-{{#closed}}
+{{/untypedExtras}}
+{{/extras}}
+{{#closings}}
     /* Gap AX.1 — OAS 3.1 / JSON Schema 2020-12 unevaluatedProperties:false.
        Reject any JSON key not declared above. */
     const _declaredKeys = <String>{
-{{#fields}}
+{{#modelFields}}
       '{{{wireLiteral}}}',
-{{/fields}}
+{{/modelFields}}
     };
     for (final key in json.keys) {
       if (!_declaredKeys.contains(key)) {
@@ -178,33 +169,28 @@
             "Unknown property '$key' on {{classname}} (unevaluatedProperties:false)");
       }
     }
-{{/closed}}
-{{#fields}}
-{{#required}}
-{{#constantDefault}}
-{{#shape.writtenAsIs}}
+{{/closings}}
+{{#modelFields}}
+{{#fillsDefault}}
     /* A required property that carries a default (the synthetic oneOf
        discriminator value, or a schema default) is filled with that default
        when its key is ABSENT; an explicit null is left in place and is still
        rejected by the required guard below. */
     if (!json.containsKey('{{{wireLiteral}}}')) {
-      json = {...json, '{{{wireLiteral}}}': {{{defaultText}}}};
+      json = {...json, '{{{wireLiteral}}}': {{{.}}}};
     }
-{{/shape.writtenAsIs}}
-{{/constantDefault}}
-{{/required}}
-{{/fields}}
-{{#fields}}
-{{#required}}
-{{#nullable}}
+{{/fillsDefault}}
+{{/modelFields}}
+{{#modelFields}}
+{{#presenceChecks}}
     /* A REQUIRED, nullable field must have its key present on the wire; an
        explicit null is a legal value and is kept. */
     if (!json.containsKey('{{{wireLiteral}}}')) {
       throw SerializationException(
           "Missing required field '{{{wireLiteral}}}' for {{classname}}");
     }
-{{/nullable}}
-{{^nullable}}
+{{/presenceChecks}}
+{{#valueChecks}}
     /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
        non-null on the wire. An absent key reads as null in Dart, so this
        single guard covers both the missing and explicitly-null cases. We
@@ -214,156 +200,109 @@
       throw SerializationException(
           "Missing required field '{{{wireLiteral}}}' for {{classname}}");
     }
-{{/nullable}}
-{{/required}}
-{{/fields}}
+{{/valueChecks}}
+{{/modelFields}}
     try {
     return {{classname}}(
-{{#fields}}
-{{#required}}
-{{^nullable}}
-      {{name}}: {{#shape}}{{>models/read}}{{/shape}},
-{{/nullable}}
-{{#nullable}}
-      {{name}}: {{#shape}}{{>models/read_optional}}{{/shape}},
-{{/nullable}}
-{{/required}}
-{{^required}}
-{{#defaultText}}
+{{#modelFields}}
+{{#requiredReads}}
+      {{name}}: {{{coded.read}}},
+{{/requiredReads}}
+{{#defaultedReads}}
       /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
-      {{name}}: json.containsKey('{{{wireLiteral}}}') ? ({{#shape}}{{>models/read_optional}}{{/shape}}) : {{{.}}},
-{{/defaultText}}
-{{^defaultText}}
-      {{name}}: {{#shape}}{{>models/read_optional}}{{/shape}},
-{{/defaultText}}
-{{/required}}
-{{/fields}}
-{{#additionalPropertiesType}}
+      {{name}}: json.containsKey('{{{wireLiteral}}}') ? ({{{coded.readOptional}}}) : {{{.}}},
+{{/defaultedReads}}
+{{#optionalReads}}
+      {{name}}: {{{coded.readOptional}}},
+{{/optionalReads}}
+{{/modelFields}}
+{{#extras}}
       additionalProperties: additionalProperties,
-{{/additionalPropertiesType}}
+{{/extras}}
     );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for {{classname}}: $e', e);
     }
   }
-{{/extended}}
+{{/decoders}}
 
   /// Converts this [{{classname}}] to a JSON map.
-{{#parent}}  @override
-{{/parent}}  Map<String, dynamic> toJson() {
+{{#overrides}}  @override
+{{/overrides}}  Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-{{#fields}}
-{{#strict}}
-    json['{{{wireLiteral}}}'] = {{>models/write}};
-{{/strict}}
-{{^strict}}
-{{#writesNull}}
+{{#modelFields}}
+{{#strictWrites}}
+    json['{{{wireLiteral}}}'] = {{{coded.write}}};
+{{/strictWrites}}
+{{#nullWrites}}
     if ({{name}} == null) {
       json['{{{wireLiteral}}}'] = null;
     }
-{{/writesNull}}
+{{/nullWrites}}
+{{#looseWrites}}
     if ({{name}} != null) {
-      json['{{{wireLiteral}}}'] = {{>models/write_optional}};
+      json['{{{wireLiteral}}}'] = {{{coded.writeOptional}}};
     }
-{{/strict}}
-{{/fields}}
-{{#additionalPropertiesType}}
+{{/looseWrites}}
+{{/modelFields}}
+{{#extras}}
     /* A declared property is authoritative: an additionalProperties entry
      * whose key equals a declared wire name is dropped, so no key is written
      * twice and the typed value wins. */
     for (final entry in additionalProperties.entries) {
-      json.putIfAbsent(entry.key, () => {{#additionalShape}}{{#projected}}{{#nullable}}entry.value == null ? null : {{/nullable}}{{>models/encode_open}}entry.value{{#nullable}}!{{/nullable}}{{>models/encode_close}}{{/projected}}{{^projected}}entry.value{{/projected}}{{/additionalShape}}{{^additionalShape}}entry.value{{/additionalShape}});
+      json.putIfAbsent(entry.key, () => {{{extraValue}}});
     }
-{{/additionalPropertiesType}}
+{{/extras}}
     return json;
   }
 
-{{^extended}}
-{{#hasFields}}
+{{#copies}}
   /// Returns a copy of this [{{classname}}] with the given fields replaced.
   ///
   /// The model is immutable: a field that is left out keeps its current value
   /// and this instance never changes. A nullable field is set to `null` by
   /// passing `null` explicitly.
   {{classname}} copyWith({
-{{#fields}}
-{{#strict}}
+{{#modelFields}}
+{{#strictWrites}}
     {{{typeText}}}? {{name}},
-{{/strict}}
-{{^strict}}
+{{/strictWrites}}
+{{#looseWrites}}
     Object? {{name}} = copyUnset,
-{{/strict}}
-{{/fields}}
-{{#additionalPropertiesType}}
-    Map<String, {{#typedAdditionalProperties}}{{#additionalShape}}{{{typeText}}}{{#nullable}}?{{/nullable}}{{/additionalShape}}{{/typedAdditionalProperties}}{{^typedAdditionalProperties}}dynamic{{/typedAdditionalProperties}}>? additionalProperties,
-{{/additionalPropertiesType}}
+{{/looseWrites}}
+{{/modelFields}}
+{{#extras}}
+    Map<String, {{{extraType}}}>? additionalProperties,
+{{/extras}}
   }) {
     return {{classname}}(
-{{#fields}}
-{{#strict}}
+{{#modelFields}}
+{{#strictWrites}}
       {{name}}: {{name}} ?? this.{{name}},
-{{/strict}}
-{{^strict}}
+{{/strictWrites}}
+{{#looseWrites}}
       {{name}}: copyField<{{{bareType}}}>({{name}}, this.{{name}}),
-{{/strict}}
-{{/fields}}
-{{#additionalPropertiesType}}
+{{/looseWrites}}
+{{/modelFields}}
+{{#extras}}
       additionalProperties: additionalProperties ?? this.additionalProperties,
-{{/additionalPropertiesType}}
+{{/extras}}
     );
   }
 
-{{/hasFields}}
-{{^hasFields}}
-{{#additionalPropertiesType}}
-  /// Returns a copy of this [{{classname}}] with the given fields replaced.
-  ///
-  /// The model is immutable: a field that is left out keeps its current value
-  /// and this instance never changes. A nullable field is set to `null` by
-  /// passing `null` explicitly.
-  {{classname}} copyWith({
-{{#fields}}
-{{#strict}}
-    {{{typeText}}}? {{name}},
-{{/strict}}
-{{^strict}}
-    Object? {{name}} = copyUnset,
-{{/strict}}
-{{/fields}}
-{{#additionalPropertiesType}}
-    Map<String, {{#typedAdditionalProperties}}{{#additionalShape}}{{{typeText}}}{{#nullable}}?{{/nullable}}{{/additionalShape}}{{/typedAdditionalProperties}}{{^typedAdditionalProperties}}dynamic{{/typedAdditionalProperties}}>? additionalProperties,
-{{/additionalPropertiesType}}
-  }) {
-    return {{classname}}(
-{{#fields}}
-{{#strict}}
-      {{name}}: {{name}} ?? this.{{name}},
-{{/strict}}
-{{^strict}}
-      {{name}}: copyField<{{{bareType}}}>({{name}}, this.{{name}}),
-{{/strict}}
-{{/fields}}
-{{#additionalPropertiesType}}
-      additionalProperties: additionalProperties ?? this.additionalProperties,
-{{/additionalPropertiesType}}
-    );
-  }
-
-{{/additionalPropertiesType}}
-{{/hasFields}}
-{{/extended}}
-  /// Value-equality based on all declared fields{{#additionalPropertiesType}} (including the
-  /// additionalProperties map){{/additionalPropertiesType}}. List, Map and Uint8List
+{{/copies}}
+  /// Value-equality based on all declared fields{{#extras}} (including the
+  /// additionalProperties map){{/extras}}. List, Map and Uint8List
   /// fields are compared element-wise via `DeepCollectionEquality` (Dart's
   /// built-in `==` on those is identity), so two instances decoded from
   /// identical JSON are equal and usable as Set/Map keys.
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    return other is {{classname}}{{#fields}} &&
-        {{#equality.content}}const DeepCollectionEquality().equals({{name}}, other.{{name}}){{/equality.content}}{{^equality.content}}{{name}} == other.{{name}}{{/equality.content}}{{/fields}}{{#additionalPropertiesType}} &&
-        const DeepCollectionEquality().equals(additionalProperties, other.additionalProperties){{/additionalPropertiesType}};
+    return other is {{classname}}{{#modelFields}} &&
+        {{#deepComparisons}}const DeepCollectionEquality().equals({{name}}, other.{{name}}){{/deepComparisons}}{{#plainComparisons}}{{name}} == other.{{name}}{{/plainComparisons}}{{/modelFields}}{{#extras}} &&
+        const DeepCollectionEquality().equals(additionalProperties, other.additionalProperties){{/extras}};
   }
 
   /// hashCode emits Object.hashAll which accepts an arbitrary-length
@@ -372,27 +311,26 @@
   /// and byte fields are hashed structurally via `DeepCollectionEquality.hash`
   /// so equal instances hash equally.
   @override
-  int get hashCode => Object.hashAll([{{#fields}}{{#equality.content}}const DeepCollectionEquality().hash({{name}}){{/equality.content}}{{^equality.content}}{{name}}{{/equality.content}}{{^-last}}, {{/-last}}{{/fields}}{{#additionalPropertiesType}}{{#hasFields}}, {{/hasFields}}const DeepCollectionEquality().hash(additionalProperties){{/additionalPropertiesType}}]);
+  int get hashCode => Object.hashAll([{{#modelFields}}{{#deepComparisons}}const DeepCollectionEquality().hash({{name}}){{/deepComparisons}}{{#plainComparisons}}{{name}}{{/plainComparisons}}{{separator}}{{/modelFields}}{{#extraSeparators}}, {{/extraSeparators}}{{#extras}}const DeepCollectionEquality().hash(additionalProperties){{/extras}}]);
 
-  /// Dumps every field{{#additionalPropertiesType}} and the additionalProperties map{{/additionalPropertiesType}}; lists, maps
+  /// Dumps every field{{#extras}} and the additionalProperties map{{/extras}}; lists, maps
   /// and byte data render element-wise through Dart's own container output.
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() => '{{classname}}({{#fields}}{{name}}: {{#redacted}}***{{/redacted}}{{^redacted}}${{{name}}}{{/redacted}}{{^-last}}, {{/-last}}{{/fields}}{{#additionalPropertiesType}}{{#hasFields}}, {{/hasFields}}additionalProperties: $additionalProperties{{/additionalPropertiesType}})';
+  String toString() => '{{classname}}({{#modelFields}}{{name}}: {{#redactions}}***{{/redactions}}{{#printed}}${{{name}}}{{/printed}}{{separator}}{{/modelFields}}{{#extraSeparators}}, {{/extraSeparators}}{{#extras}}additionalProperties: $additionalProperties{{/extras}})';
 }
-{{/object}}
-{{#exclusiveUnion}}
-{{#valueUnion}}
-{{#description}}
-/// {{classname}} {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/description}}
-{{^description}}
+{{/vendorExtensions.dartModel.objects}}
+{{#vendorExtensions.dartModel.valueOneOfs}}
+{{#descriptions}}
+/// {{classname}} {{{.}}}
+{{/descriptions}}
+{{#undescribed}}
 /// {{classname}} is a union type (oneOf) of primitive/array variants.
-{{/description}}
-{{#notedDeprecated}}
+{{/undescribed}}
+{{#deprecations}}
 @Deprecated('This schema is deprecated.')
-{{/notedDeprecated}}
+{{/deprecations}}
 class {{classname}} {
   /// The decoded payload. For a `string`/`byte` variant this is a
   /// [Uint8List]; for an array variant a [List]; for an object variant the
@@ -421,9 +359,9 @@ class {{classname}} {
 {{#variants}}
     try {
       return {{classname}}(
-{{#shape}}
-        {{>models/variant}},
-{{/shape}}
+{{#decoded}}
+        {{{.}}},
+{{/decoded}}
       );
     } catch (_) {}
 {{/variants}}
@@ -467,17 +405,17 @@ class {{classname}} {
   @override
   String toString() => '{{classname}}($_value)';
 }
-{{/valueUnion}}
-{{^valueUnion}}
-{{#description}}
-/// {{classname}} {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/description}}
-{{^description}}
+{{/vendorExtensions.dartModel.valueOneOfs}}
+{{#vendorExtensions.dartModel.oneOfs}}
+{{#descriptions}}
+/// {{classname}} {{{.}}}
+{{/descriptions}}
+{{#undescribed}}
 /// {{classname}} is a union type (oneOf).
-{{/description}}
-{{#notedDeprecated}}
+{{/undescribed}}
+{{#deprecations}}
 @Deprecated('This schema is deprecated.')
-{{/notedDeprecated}}
+{{/deprecations}}
 class {{classname}} {
   final Object? _value;
 
@@ -498,13 +436,13 @@ class {{classname}} {
     final v = _value;
     if (v == null) return null;
     if (v is Map) return v;
-{{^holdsAnyValue}}
+{{#typeChecks}}
     if (!({{#variants}}v is {{{typeText}}} || {{/variants}}false)) {
       throw SerializationException(
         'Cannot serialize {{classname}}: ${v.runtimeType} is not a variant of {{classname}}',
       );
     }
-{{/holdsAnyValue}}
+{{/typeChecks}}
     try {
       return (v as dynamic).toJson();
     } catch (_) {
@@ -514,44 +452,38 @@ class {{classname}} {
 
   /// Creates a [{{classname}}] from a JSON value.
   factory {{classname}}.fromJson(Object? json) {
-{{^mapsDiscriminator}}
+{{#triedDecoders}}
 {{#variants}}
-{{#shape}}
-{{^object}}
-{{^union}}
-{{^map}}
+{{#unkeyed}}
     try {
-      return {{classname}}({{>models/variant}});
+      return {{classname}}({{{.}}});
     } catch (_) {}
-{{/map}}
-{{/union}}
-{{/object}}
-{{/shape}}
+{{/unkeyed}}
 {{/variants}}
-{{/mapsDiscriminator}}
+{{/triedDecoders}}
     if (json is! Map<String, dynamic>) {
       throw SerializationException('Data does not match any oneOf schemas for {{classname}}');
     }
-{{#mapsDiscriminator}}
-    final disc = json['{{discriminator}}'];
-{{^discriminatorDefault}}
+{{#mappedDecoders}}
+    final disc = json['{{discriminatorProperty}}'];
+{{#requiredDiscriminators}}
     if (disc == null) {
       throw SerializationException(
-          "Missing discriminator property '{{discriminator}}' in payload for {{classname}}");
+          "Missing discriminator property '{{discriminatorProperty}}' in payload for {{classname}}");
     }
-{{/discriminatorDefault}}
+{{/requiredDiscriminators}}
     switch (disc) {
-{{#discriminatorMapping}}
+{{#mappings}}
       case '{{{value}}}':
         return {{classname}}({{{typeName}}}.fromJson(json));
-{{/discriminatorMapping}}
-{{#discriminatorDefault}}
+{{/mappings}}
+{{#fallbacks}}
       default:
         /* defaultMapping (D187): a missing or unlisted value is the default variant. */
         return {{classname}}({{{.}}}.fromJson(json));
     }
-{{/discriminatorDefault}}
-{{^discriminatorDefault}}
+{{/fallbacks}}
+{{#requiredDiscriminators}}
       default:
         /* 4.7 — discriminator value not in the listed mappings.
            Throw a SerializationException instead of falling through, so
@@ -560,34 +492,22 @@ class {{classname}} {
         throw SerializationException(
             'Unknown discriminator value for {{classname}}: $disc');
     }
-{{/discriminatorDefault}}
-{{/mapsDiscriminator}}
-{{^mapsDiscriminator}}
+{{/requiredDiscriminators}}
+{{/mappedDecoders}}
+{{#triedDecoders}}
 {{#variants}}
-{{#shape}}
-{{#object}}
+{{#keyed}}
     try {
-      return {{classname}}({{>models/variant}});
+      return {{classname}}({{{.}}});
     } catch (_) {}
-{{/object}}
-{{#union}}
-    try {
-      return {{classname}}({{>models/variant}});
-    } catch (_) {}
-{{/union}}
-{{#map}}
-    try {
-      return {{classname}}({{>models/variant}});
-    } catch (_) {}
-{{/map}}
-{{/shape}}
+{{/keyed}}
 {{/variants}}
     /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
        matched the wire shape. Throw a SerializationException (the same family
        as the discriminator no-match above) so the caller sees a wire-shape
        failure instead of a silently-empty union. */
     throw SerializationException('Data does not match any oneOf schemas for {{classname}}');
-{{/mapsDiscriminator}}
+{{/triedDecoders}}
   }
 
   /// Value equality on the held variant, element-wise for lists and bytes, so
@@ -605,19 +525,17 @@ class {{classname}} {
   @override
   String toString() => '{{classname}}($_value)';
 }
-{{/valueUnion}}
-{{/exclusiveUnion}}
-{{#inclusiveUnion}}
-{{#valueUnion}}
-{{#description}}
-/// {{classname}} {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/description}}
-{{^description}}
+{{/vendorExtensions.dartModel.oneOfs}}
+{{#vendorExtensions.dartModel.valueAnyOfs}}
+{{#descriptions}}
+/// {{classname}} {{{.}}}
+{{/descriptions}}
+{{#undescribed}}
 /// {{classname}} is a union type (anyOf) of primitive/array variants.
-{{/description}}
-{{#notedDeprecated}}
+{{/undescribed}}
+{{#deprecations}}
 @Deprecated('This schema is deprecated.')
-{{/notedDeprecated}}
+{{/deprecations}}
 class {{classname}} {
   /// The decoded payload. For a `string`/`byte` variant this is a
   /// [Uint8List]; for an array variant a [List]; for an object variant the
@@ -646,9 +564,9 @@ class {{classname}} {
 {{#variants}}
     try {
       return {{classname}}(
-{{#shape}}
-        {{>models/variant}},
-{{/shape}}
+{{#decoded}}
+        {{{.}}},
+{{/decoded}}
       );
     } catch (_) {}
 {{/variants}}
@@ -692,17 +610,17 @@ class {{classname}} {
   @override
   String toString() => '{{classname}}($_value)';
 }
-{{/valueUnion}}
-{{^valueUnion}}
-{{#description}}
-/// {{classname}} {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/description}}
-{{^description}}
+{{/vendorExtensions.dartModel.valueAnyOfs}}
+{{#vendorExtensions.dartModel.anyOfs}}
+{{#descriptions}}
+/// {{classname}} {{{.}}}
+{{/descriptions}}
+{{#undescribed}}
 /// {{classname}} is a union type (anyOf).
-{{/description}}
-{{#notedDeprecated}}
+{{/undescribed}}
+{{#deprecations}}
 @Deprecated('This schema is deprecated.')
-{{/notedDeprecated}}
+{{/deprecations}}
 class {{classname}} {
   /* anyOf is NOT exclusive: a wire payload may satisfy several variants at
      once (e.g. a body carrying both Medication and Surgery fields). Retaining
@@ -781,44 +699,22 @@ class {{classname}} {
   factory {{classname}}.fromJson(Object? json) {
     final decoded = <Object?>[];
 {{#variants}}
-{{#freeForm}}
+{{#freeForms}}
     /* A free-form variant has no type to decode into: the payload itself is the value. */
     decoded.add(json);
-{{/freeForm}}
-{{^freeForm}}
-{{#shape}}
-{{^object}}
-{{^union}}
-{{^map}}
+{{/freeForms}}
+{{#merged}}
     try {
-      decoded.add({{>models/variant}});
+      decoded.add({{{.}}});
     } catch (_) {}
-{{/map}}
-{{/union}}
-{{/object}}
-{{#object}}
+{{/merged}}
+{{#guarded}}
     if (json is Map<String, dynamic>) {
       try {
-        decoded.add({{>models/variant}});
+        decoded.add({{{.}}});
       } catch (_) {}
     }
-{{/object}}
-{{#union}}
-    if (json is Map<String, dynamic>) {
-      try {
-        decoded.add({{>models/variant}});
-      } catch (_) {}
-    }
-{{/union}}
-{{#map}}
-    if (json is Map<String, dynamic>) {
-      try {
-        decoded.add({{>models/variant}});
-      } catch (_) {}
-    }
-{{/map}}
-{{/shape}}
-{{/freeForm}}
+{{/guarded}}
 {{/variants}}
     if (decoded.isEmpty) {
       /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
@@ -844,9 +740,7 @@ class {{classname}} {
   @override
   String toString() => '{{classname}}($_values)';
 }
-{{/valueUnion}}
-{{/inclusiveUnion}}
-{{/vendorExtensions.decided}}
-{{/vendorExtensions.decided.positional}}
-{{/model}}
+{{/vendorExtensions.dartModel.anyOfs}}
+{{/vendorExtensions.dartModel.classFile}}
+{{/dartModels}}
 {{/models}}

@@ -233,11 +233,14 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | Operation | Method and path | OAuth scopes |
 | --- | --- | --- |
 | `create_adoption` | `POST /adoptions` | `adoptions:write` of `adoptionAuth` |
+| `find_pets_by_status` | `GET /pet/findByStatus` | none |
 | `get_adoption` | `GET /adoptions/{adoptionId}` | `adoptions:read` of `adoptionClientAuth` |
 | `upload_adoption_contract` | `PUT /adoptions/{adoptionId}/contract` | none |
 | `search_documents` | `GET /search/documents` | none |
 | `ping_health` | `GET /health/ping` | none |
 | `probe_health` | `GET /health/probe/{probe}` | none |
+| `acknowledge_notice` | `POST /notices/acknowledgement` | none |
+| `attach_notice_image` | `PUT /notices/attachment` | none |
 | `add_pet` | `POST /pet` | none |
 | `add_pet_label` | `POST /pet/{petId}/label` | none |
 | `add_pet_label_form` | `POST /pet/{petId}/label` | none |
@@ -296,6 +299,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `get_upstream` | `GET /upstreams/{upstreamId}` | none |
 | `take_lock` | `PUT /locks/{lockId}` | none |
 | `audit_shelves` | `GET /store/shelf-audit` | none |
+| `auditr153` | `GET /store/tickets/audits` | none |
 | `count_shelves` | `GET /store/shelf-count` | none |
 | `create_account` | `POST /store/account` | none |
 | `delete_order` | `DELETE /store/order/{orderId}` | none |
@@ -331,6 +335,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `submit_allowance` | `POST /store/allowance` | none |
 | `submit_ticket` | `POST /store/tickets` | none |
 | `submit_ticket_0` | `POST /store/tickets/resubmissions` | none |
+| `tickets_settings` | `GET /store/tickets/settings/{ticketCode}` | none |
 | `trace_memo` | `TRACE /store/memos/{memoId}/revisions` | none |
 | `watch_notices` | `GET /store/notices` | none |
 | `watch_order_envelopes` | `GET /store/orders/envelopes` | none |

@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.elixir;
 
+import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.operation.MultipartFileParts;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
@@ -10,7 +11,10 @@ import io.github.mridang.codegen.generators.files.FileCondition;
 import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import io.github.mridang.codegen.generators.operation.DecidedOperation;
+import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.github.mridang.codegen.generators.operation.DecidedOptions;
+import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
 import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
@@ -30,6 +34,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.UnaryOperator;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CliOption;
 import org.openapitools.codegen.CodegenConstants;
@@ -40,6 +45,7 @@ import org.openapitools.codegen.CodegenParameter;
 import org.openapitools.codegen.GeneratorLanguage;
 import org.openapitools.codegen.SupportingFile;
 import org.openapitools.codegen.model.ModelMap;
+import org.openapitools.codegen.model.ModelsMap;
 import org.openapitools.codegen.model.OperationsMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -68,6 +74,18 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
      * becomes {@code <module>.ByteStream.t()} (D119).
      */
     @Override
+    public Map<String, ModelsMap> postProcessAllModels(Map<String, ModelsMap> objs) {
+        final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
+        for (final ModelsMap modelsMap : result.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                model.vendorExtensions.put("ex", List.of(new ElixirModelBlocks(model, text -> docText().singleLine(text))));
+            }
+        }
+        return result;
+    }
+
+    @Override
     @SuppressWarnings("unchecked")
     public OperationsMap postProcessOperationsWithModels(
             OperationsMap objs, List<ModelMap> allModels) {
@@ -80,17 +98,316 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             }
         }
         final OperationsMap processed = super.postProcessOperationsWithModels(objs, allModels);
+        apiClassName = processed.get("operations") instanceof Map
+                ? String.valueOf(((Map<?, ?>) processed.get("operations")).get("classname")) : "";
         final Map<String, Object> operations = (Map<String, Object>) processed.get("operations");
         if (operations != null) {
+            decideGroup(operations);
+            processed.put("elixirGroups", List.of(operations));
             final List<CodegenOperation> ops =
                     (List<CodegenOperation>) operations.get("operation");
             if (ops != null) {
                 for (final CodegenOperation op : ops) {
                     printStreamReturn(op, moduleName, decidedOperation(op).stream());
+                    spellParameterValues(op);
+                    op.vendorExtensions.put("elixirText", operationText(op, decidedOperation(op)));
+                    op.vendorExtensions.put("ex", operationBlocks(op, decidedOperation(op)));
                 }
             }
         }
         return processed;
+    }
+
+    /**
+     * The argument lists of an operation's functions, which depend on its signature.
+     */
+    private Map<String, String> operationText(CodegenOperation op, DecidedOperation decided) {
+        final Object ops = op.vendorExtensions.get("op");
+        final Map<?, ?> decorators = ops instanceof Map ? (Map<?, ?>) ops : Map.of();
+        final Object pagination = decorators.get("pagination");
+        final Object cursor = pagination instanceof Map ? ((Map<?, ?>) pagination).get("requestParamName") : null;
+        final List<SignatureArgument> arguments = new ArrayList<>();
+        for (final DecidedOperation.Argument argument : decided.arguments()) {
+            arguments.add(new SignatureArgument(argument.role(), String.valueOf(argument.name()),
+                    argument.type() == null ? "" : argument.type().text(), argument.optional()));
+        }
+        return argumentText(arguments, moduleName, String.valueOf(decorators.get("optionsClassName")),
+                optionsRequired(op), cursor == null ? "" : cursor.toString());
+    }
+
+    private static boolean optionsRequired(CodegenOperation op) {
+        final Object view = op.vendorExtensions.get("decided");
+        return view instanceof DecidedOperationView
+                && Boolean.TRUE.equals(((DecidedOperationView) view).opOptionsParamRequired());
+    }
+
+    private ElixirOperationBlocks operationBlocks(CodegenOperation op, DecidedOperation decided) {
+        String optionsName = null;
+        for (final DecidedOperation.Argument argument : decided.arguments()) {
+            if (argument.role() == DecidedOperation.Argument.Role.OPTIONS) {
+                optionsName = String.valueOf(argument.name());
+            }
+        }
+        final DecidedOperationView view =
+                (DecidedOperationView) Objects.requireNonNull(op.vendorExtensions.get("decided"));
+        return new ElixirOperationBlocks(op, view, apiClassName, moduleName, additionalProperties,
+                text -> docText().line(text), optionsName, optionsRequired(op),
+                Boolean.TRUE.equals(view.opHasOptionsParam()));
+    }
+
+    /** Decides the blocks of an API group's header: its tag documentation and its server types. */
+    @SuppressWarnings("unchecked")
+    private void decideGroup(Map<String, Object> operations) {
+        operations.put("elixirTagSummaries", tagLines(operations.get("tagSummary")));
+        operations.put("elixirTagDescriptions", tagLines(operations.get("tagDescription")));
+        operations.put("elixirTagParents", tagLines(operations.get("tagParent")));
+        final Object docs = operations.get("tagExternalDocs");
+        operations.put("elixirTagDocs", docs instanceof Map
+                ? List.of(Map.of(
+                        "description", docText().singleLine(String.valueOf(((Map<?, ?>) docs).get("description"))),
+                        "url", String.valueOf(((Map<?, ?>) docs).get("url"))))
+                : List.of());
+        final Object typeDefs = operations.get("serverTypeDefs");
+        for (final Object typeDef : typeDefs instanceof List ? (List<?>) typeDefs : List.of()) {
+            for (final Object variant : (List<?>) Objects.requireNonNull(((Map<?, ?>) typeDef).get("variants"))) {
+                decideServerVariant((Map<String, Object>) variant,
+                        text -> modelDescriptor().stringLiteral(text));
+            }
+        }
+    }
+
+    private List<String> tagLines(@Nullable Object value) {
+        return OptionalBlock.of(ElixirTemplateView.isSet(value) ? docText().singleLine(String.valueOf(value)) : null);
+    }
+
+    /**
+     * Decides the blocks and separators of one server variant of an operation.
+     *
+     * @param variant the variant, to which the blocks are added
+     * @param literal how a text is written as a string literal
+     */
+    @SuppressWarnings("unchecked")
+    static void decideServerVariant(Map<String, Object> variant, UnaryOperator<String> literal) {
+        final boolean described = ElixirTemplateView.isSet(variant.get("hasDescription"));
+        variant.put("elixirDescriptions",
+                OptionalBlock.of(described ? literal.apply(String.valueOf(variant.get("description"))) : null));
+        variant.put("elixirDefaultDescriptions", OptionalBlock.when(!described));
+        final boolean variables = ElixirTemplateView.isSet(variant.get("hasVariables"));
+        variant.put("elixirStructs", OptionalBlock.when(variables));
+        variant.put("elixirPlain", OptionalBlock.when(!variables));
+        final List<Map<String, Object>> vars = variant.get("serverVariables") instanceof List
+                ? (List<Map<String, Object>>) variant.get("serverVariables") : List.of();
+        putSeparators(vars);
+        for (final Map<String, Object> variable : vars) {
+            variable.put("elixirEnums", OptionalBlock.when(ElixirTemplateView.isSet(variable.get("hasEnumValues"))));
+            if (variable.get("enumValues") instanceof List) {
+                putSeparators((List<Map<String, Object>>) variable.get("enumValues"));
+            }
+        }
+    }
+
+    private static void putSeparators(List<Map<String, Object>> items) {
+        for (int i = 0; i < items.size(); i++) {
+            final boolean last = i + 1 == items.size();
+            items.get(i).put("elixirSep", last ? "" : ",");
+            items.get(i).put("elixirSpacedSep", last ? "" : ", ");
+        }
+    }
+
+    /** One argument of an operation's functions: its role, name, printed type and optionality. */
+    static final class SignatureArgument {
+        private final DecidedOperation.Argument.Role role;
+        private final String name;
+        private final String type;
+        private final boolean optional;
+
+        SignatureArgument(DecidedOperation.Argument.Role role, String name, String type, boolean optional) {
+            this.role = role;
+            this.name = name;
+            this.type = type;
+            this.optional = optional;
+        }
+    }
+
+    /**
+     * The argument lists of an operation's functions, without the server argument, each entry led by
+     * a comma.
+     *
+     * @param arguments the decided signature arguments
+     * @param moduleName the root module of the SDK
+     * @param optionsClass the name of the operation's Options module
+     * @param optionsRequired whether the Options struct must be passed
+     * @param cursorParam the Options field a paginator sets for each page
+     * @return the texts by name
+     */
+    static Map<String, String> argumentText(List<SignatureArgument> arguments, String moduleName,
+            String optionsClass, boolean optionsRequired, String cursorParam) {
+        final StringBuilder types = new StringBuilder();
+        final StringBuilder params = new StringBuilder();
+        final StringBuilder names = new StringBuilder();
+        final StringBuilder cursor = new StringBuilder();
+        final StringBuilder page = new StringBuilder();
+        final StringBuilder fakeParams = new StringBuilder();
+        final StringBuilder fakePathArgs = new StringBuilder();
+        final String options = moduleName + ".Api.Options." + optionsClass;
+        for (final SignatureArgument argument : arguments) {
+            if (argument.role == DecidedOperation.Argument.Role.SERVER) {
+                continue;
+            }
+            final String name = argument.name;
+            final String type = toModuleTypespec(argument.type, moduleName);
+            names.append(", ").append(name);
+            switch (argument.role) {
+                case OPTIONS:
+                    types.append(", ").append(options).append(optionsRequired ? ".t()" : ".t() | nil");
+                    params.append(", ").append(name).append(optionsRequired ? "" : " \\\\ nil");
+                    fakeParams.append(", _").append(name).append(optionsRequired ? "" : " \\\\ nil");
+                    cursor.append(", %{page_options | ").append(cursorParam).append(": cursor}");
+                    page.append(", page_options");
+                    continue;
+                case BODY:
+                    fakeParams.append(", _").append(name).append(argument.optional ? " \\\\ nil" : "");
+                    types.append(", ").append(type).append(argument.optional ? " | nil" : "");
+                    params.append(", ").append(name).append(argument.optional ? " \\\\ nil" : "");
+                    break;
+                default:
+                    types.append(", ").append(type);
+                    params.append(", ").append(name);
+                    fakeParams.append(", ").append(name);
+                    fakePathArgs.append(name).append(", ");
+                    break;
+            }
+            cursor.append(", ").append(name);
+            page.append(", ").append(name);
+        }
+        return Map.of("argTypes", types.toString(), "argParams", params.toString(), "argNames", names.toString(),
+                "argCursor", cursor.toString(), "argPage", page.toString(), "fakeParams", fakeParams.toString(),
+                "fakePathArgs", fakePathArgs.toString());
+    }
+
+    private String apiClassName = "";
+
+    private void spellParameterValues(CodegenOperation op) {
+        if (op.bodyParam != null) {
+            op.bodyParam.vendorExtensions.put("ex", new ElixirParameterBlocks(op.bodyParam, text -> docText().comment(text)));
+        }
+        for (final List<CodegenParameter> params : List.of(
+                op.allParams, op.pathParams, op.queryParams, op.headerParams, op.cookieParams, op.formParams)) {
+            for (final CodegenParameter param : params) {
+                param.vendorExtensions.put("argumentValue", encodedValue(param, moduleName, param.paramName));
+                param.vendorExtensions.put(
+                        "optionValue", encodedValue(param, moduleName, "options." + param.paramName));
+                param.vendorExtensions.put("elixirText", parameterText(param, moduleName));
+                param.vendorExtensions.put("ex", new ElixirParameterBlocks(param, text -> docText().comment(text)));
+            }
+        }
+    }
+
+    /**
+     * The texts an API function writes for one parameter, decided by where the parameter is sent and
+     * how it is serialized.
+     *
+     * @param param the parameter, with its decided view and wire spelling
+     * @param moduleName the root module of the SDK
+     * @return the texts by name
+     */
+    static Map<String, String> parameterText(CodegenParameter param, String moduleName) {
+        final Object view = param.vendorExtensions.get("decided");
+        if (!(view instanceof DecidedParameter)) {
+            return Map.of();
+        }
+        final DecidedParameter decided = (DecidedParameter) view;
+        final Object wire = param.vendorExtensions.get("wireLiteral");
+        final String values = moduleName + ".ValueSerializer";
+        final String option = "options." + param.paramName;
+        final String styled = values + ".serialize_styled(\"" + wire + "\", ";
+        final String tail = ", \"" + param.style + "\", " + param.isExplode + ")";
+        final Map<String, String> text = new HashMap<>();
+        if (param.isPathParam) {
+            text.put("value", decided.queryContent()
+                    ? "URI.encode(" + moduleName + ".ObjectSerializer.serialize(" + param.paramName
+                            + "), &URI.char_unreserved?/1)"
+                    : styled + encodedValue(param, moduleName, param.paramName) + ", :path, \"" + param.dataType
+                            + "\", nil" + tail + " |> to_string()"
+                            + (decided.pathAllowReserved() ? " |> " + values + ".allow_reserved_in_path()" : ""));
+        } else if (param.isHeaderParam) {
+            text.put("value", decided.queryContent()
+                    ? moduleName + ".ObjectSerializer.serialize(" + option + ")"
+                    : styled + encodedValue(param, moduleName, option) + ", :header, \"" + param.dataType
+                            + "\", nil" + tail + " |> to_string()");
+        } else if (param.isCookieParam) {
+            text.put("value", decided.queryContent()
+                    ? values + ".encode_content_cookie(" + moduleName + ".ObjectSerializer.serialize(" + option + "))"
+                    : styled + encodedValue(param, moduleName, option) + ", :cookie, \"" + param.dataType
+                            + "\", nil" + tail);
+        } else if (param.isQueryParam) {
+            final String format = param.collectionFormat == null || param.collectionFormat.isEmpty()
+                    ? "nil" : ":" + param.collectionFormat;
+            text.put("value", values + ".maybe_allow_reserved(\n            " + styled
+                    + encodedValue(param, moduleName, option) + ", :query, \"" + param.dataType + "\", " + format
+                    + tail + ",\n            " + decided.allowReserved() + ")");
+            text.put("nilGuard", decided.queryRequiredNullable() ? "" : " or is_nil(" + option + ")");
+        } else if (param.isFormParam) {
+            text.put("formValue", formValue(param, decided, moduleName, String.valueOf(wire)));
+        }
+        return text;
+    }
+
+    /** The value of one form field or multipart part of the request body. */
+    private static String formValue(CodegenParameter param, DecidedParameter decided, String moduleName, String wire) {
+        final String values = moduleName + ".ValueSerializer";
+        final String option = "options." + param.paramName;
+        final String raw;
+        if (param.isArray) {
+            raw = param.items != null && param.items.isFile ? "Enum.map(" + option + ", &{:raw, &1})" : option;
+        } else {
+            raw = decided.paramFile() ? "{:raw, " + option + "}" : option;
+        }
+        String value = raw;
+        if (decided.formStyled()) {
+            value = values + ".serialize_styled(\"" + wire + "\", " + value + ", :query, \"" + param.dataType
+                    + "\", nil, \"" + param.style + "\", " + param.isExplode + ")";
+        }
+        if (decided.formAllowReserved()) {
+            value = values + ".maybe_allow_reserved(" + value + ", true)";
+        }
+        if (decided.partEncoded()) {
+            final Object contentType = decided.partContentType();
+            final List<String> headers = new ArrayList<>();
+            final Object declared = decided.partHeaders();
+            if (declared instanceof List) {
+                for (final Object header : (List<?>) declared) {
+                    final Map<?, ?> entry = (Map<?, ?>) header;
+                    headers.add("{\"" + toStringLiteralBody(String.valueOf(entry.get("name"))) + "\", \""
+                            + toStringLiteralBody(String.valueOf(entry.get("value"))) + "\"}");
+                }
+            }
+            value = values + ".encoded_part(" + value + ", "
+                    + (contentType == null || contentType.toString().isEmpty()
+                            ? "nil" : "\"" + toStringLiteralBody(contentType.toString()) + "\"")
+                    + ", [" + String.join(", ", headers) + "])";
+        }
+        return value;
+    }
+
+    /**
+     * The expression that hands a parameter's value to the value serializer: binary data and UUIDs
+     * pass through their encoder first, whether the parameter is one or a list of them.
+     *
+     * @param param the parameter
+     * @param moduleName the root module of the SDK
+     * @param value the expression that reads the value
+     * @return the value, encoded where its type needs it
+     */
+    static String encodedValue(CodegenParameter param, String moduleName, String value) {
+        final boolean itemsBinary = param.items != null && param.items.isByteArray;
+        if (param.isByteArray || itemsBinary) {
+            return moduleName + ".ObjectSerializer.encode_base64_param(" + value + ")";
+        }
+        if (param.isUuid || (param.items != null && param.items.isUuid)) {
+            return moduleName + ".ObjectSerializer.encode_uuid_param(" + value + ")";
+        }
+        return value;
     }
 
     @Override
@@ -121,7 +438,27 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
     public Map<String, Object> postProcessSupportingFileData(Map<String, Object> objs) {
         putGroupOperations(objs, "PetApi", "petGroup");
         objs.putAll(constraintHelperUse(objs.get("constraintModels")));
-        return super.postProcessSupportingFileData(objs);
+        objs.putAll(firstSchemeText(additionalProperties.get("clientSchemes")));
+        final Map<String, Object> data = super.postProcessSupportingFileData(objs);
+        data.put("ex", new ElixirClientBlocks(data, new ElixirClientBlocks.Spelling(
+                text -> modelDescriptor().stringLiteral(text),
+                text -> toStringLiteralBody(text),
+                text -> docText().singleLine(text),
+                text -> docText().comment(text))));
+        return data;
+    }
+
+    /**
+     * The keyword and the spec name of the client's first scheme credential, which the examples and
+     * tests of a client with scheme credentials are written with.
+     */
+    static Map<String, String> firstSchemeText(@Nullable Object clientSchemes) {
+        if (!(clientSchemes instanceof List) || ((List<?>) clientSchemes).isEmpty()) {
+            return Map.of();
+        }
+        final Map<?, ?> first = (Map<?, ?>) ((List<?>) clientSchemes).get(0);
+        return Map.of("elixirFirstSchemeName", String.valueOf(first.get("snakeName")),
+                "elixirFirstSchemeId", String.valueOf(first.get("schemeId")));
     }
 
     /** {@inheritDoc} */
@@ -470,6 +807,8 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         additionalProperties.put(
                 "userAgentDefault", packageName + "/" + packageVersion + " (elixir)");
         additionalProperties.put("perSchemeAuthEntries", perSchemeAuthEntries);
+        additionalProperties.put(
+                "elixirView", new ElixirTemplateView(additionalProperties, text -> docText().comment(text)));
         putManifestProperties();
 
         final String libDir = Path.of("lib", packageName).toString();
@@ -599,13 +938,12 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         additionalProperties.put("authorList", authorList);
         additionalProperties.put("hasAuthors", !authorList.isEmpty());
 
-        final List<String> links = new ArrayList<>();
+        final List<Map<String, String>> links = new ArrayList<>();
         addManifestLink(links, "Repository", "repositoryUrl");
         addManifestLink(links, "Homepage", "homepageUrl");
         addManifestLink(links, "Documentation", "documentationUrl");
         addManifestLink(links, "Issues", "issueTrackerUrl");
-        additionalProperties.put("hasPackageLinks", !links.isEmpty());
-        additionalProperties.put("packageLinksLiteral", "%{" + String.join(", ", links) + "}");
+        additionalProperties.put("manifestLinks", links);
         for (final String option : new String[] {"repositoryUrl", "homepageUrl"}) {
             final String literal = manifestUrlLiteral(option);
             if (literal != null) {
@@ -614,10 +952,10 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         }
     }
 
-    private void addManifestLink(final List<String> links, final String label, final String option) {
+    private void addManifestLink(final List<Map<String, String>> links, final String label, final String option) {
         final String url = manifestUrlLiteral(option);
         if (url != null) {
-            links.add(toElixirStringLiteral(label) + " => " + url);
+            links.add(Map.of("label", toElixirStringLiteral(label), "url", url));
         }
     }
 
@@ -705,12 +1043,13 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             final Map<String, Object> param = options.rows().get(i);
             param.put("name", NamingConvention.SNAKE_CASE.apply(p.paramName));
             param.put("typespec", toElixirTypespec(p, moduleName));
-            param.put("examples", toExampleDocs(p));
+            param.put("exExamples", toExampleDocs(p));
+            param.put("exDeprecations", OptionalBlock.when(p.isDeprecated));
         }
 
         context.put("moduleName", moduleName);
         context.put("packageName", packageName);
-        context.put("callSettingsOnly", optionsParams.isEmpty());
+        context.put("exCallSettingsOnlyNotes", OptionalBlock.when(optionsParams.isEmpty()));
         return true;
     }
 
@@ -886,7 +1225,33 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                 perSchemeAuthEntries.add(entry);
             }
         }
+        putSchemeBlocks(ctx);
         return renderOptionsTemplate("auth/scheme_authenticator.mustache", ctx);
+    }
+
+    /** Adds the blocks and the separated lists the logicless scheme authenticator template loops over. */
+    static void putSchemeBlocks(final Map<String, Object> ctx) {
+        ctx.put("exDeprecations", OptionalBlock.when(ElixirTemplateView.isSet(ctx.get("schemeDeprecated"))));
+        ctx.put("exEnvironments", OptionalBlock.when(ElixirTemplateView.isSet(ctx.get("hasEnvVars"))));
+        ctx.put("exMetadataUrls", ElixirTemplateView.isSet(ctx.get("hasOAuth2MetadataUrl"))
+                ? OptionalBlock.of(ctx.get("metadataUrlLiteral")) : List.of());
+        final List<Map<String, Object>> parameters =
+                ElixirClientBlocks.separated((List<?>) Objects.requireNonNull(ctx.get("constructorParams")));
+        final List<Map<String, Object>> credentials = new ArrayList<>();
+        for (final Map<String, Object> parameter : parameters) {
+            final boolean credential = ElixirTemplateView.isSet(parameter.get("isCredential"));
+            parameter.put("exDefaults", OptionalBlock.when(credential));
+            if (credential) {
+                credentials.add(parameter);
+            }
+        }
+        ctx.put("constructorParams", parameters);
+        ctx.put("exCredentials", credentials);
+        final List<Map<String, Object>> arguments = new ArrayList<>();
+        for (final Object argument : (List<?>) Objects.requireNonNull(ctx.get("superArgs"))) {
+            arguments.add(Map.of("text", argument));
+        }
+        ctx.put("exSuperArguments", ElixirClientBlocks.separated(arguments));
     }
 
     /**
@@ -909,49 +1274,110 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
 
 
     /**
-     * Registers the {@code elixirTypespec} Mustache lambda. The shared codegen
-     * emits a model/operation data type as a bare module ALIAS in typespec
-     * position (e.g. {@code Category}, {@code [Tag]}, {@code Order}). A bare
-     * alias is not a valid type — Elixir's compiler and Dialyzer flag it as an
-     * undefined/unknown type. This lambda rewrites any bare model alias into the
+     * The shared codegen emits a model/operation data type as a bare module ALIAS
+     * (e.g. {@code Category}, {@code [Tag]}, {@code Order}). A bare alias is not a
+     * valid type in typespec position — Elixir's compiler and Dialyzer flag it as an
+     * undefined/unknown type. The signature spelling rewrites any bare model alias into the
      * fully-qualified struct type {@code <ModuleName>.Models.<Name>.t()},
      * recursing through list wrappers ({@code [Tag]} becomes
      * {@code [<ModuleName>.Models.Tag.t()]}). Stdlib/primitive descriptors
      * (anything already carrying {@code (}, a {@code %{...}} map, {@code nil},
      * or {@code term()}) pass through unchanged so {@code integer()},
      * {@code String.t()}, {@code DateTime.t()}, {@code MapSet.t(...)},
-     * {@code %{String.t() => any()}} and the like are left intact. The lambda is
-     * the single source of truth for typespec rendering shared by
-     * {@code models/model.mustache} and {@code api/api.mustache}.
+     * {@code %{String.t() => any()}} and the like are left intact.
      */
+    @Override
+    protected String signatureTypeSpelling(String type) {
+        return toModuleTypespec(type, moduleName);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String headerCommentText(String text) {
+        return toLineComment(text);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String enumWireToken(String literal) {
+        return toEnumWireToken(literal);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String manifestDescriptionText(String description, String appName) {
+        return description.isEmpty()
+                ? String.valueOf(additionalProperties.get("appNameBase")) + " Elixir SDK"
+                : io.github.mridang.codegen.generators.model.DocText.Unescape.DOUBLE_QUOTED.apply(description).replace("\\#{", "#{");
+    }
+
+    /** How the constraint validator of the language is written. */
+    @Override
+    protected io.github.mridang.codegen.generators.ConstraintSyntax constraintSyntax() {
+        return io.github.mridang.codegen.generators.ConstraintSyntax.declare()
+                .rule("checkCondition", "minLength", "shorter?(length(String.to_charlist(field)), %{limit})")
+                .rule("checkCondition", "maxLength", "longer?(length(String.to_charlist(field)), %{limit})")
+                .rule("checkCondition", "pattern", "mismatch?(%{literal}, field)")
+                .rule("checkCondition", "minimum", "field < %{limit}")
+                .rule("checkCondition", "maximum", "field > %{limit}")
+                .rule("checkCondition", "exclusiveMinimum", "field <= %{limit}")
+                .rule("checkCondition", "exclusiveMaximum", "field >= %{limit}")
+                .rule("checkCondition", "multipleOf", "not multiple_of?(field, %{limitDouble})")
+                .rule("checkCondition", "minItems", "shorter?(length(field), %{limit})")
+                .rule("checkCondition", "maxItems", "longer?(length(field), %{limit})")
+                .rule("checkCondition", "minProperties", "shorter?(map_size(field), %{limit})")
+                .rule("checkCondition", "", "longer?(map_size(field), %{limit})")
+                .literal(pattern -> "\"" + toStringLiteralBody(pattern) + "\"");
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String docProseText(String text) {
+        return io.github.mridang.codegen.generators.model.DocText.heredoc(text);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String docBlockText(String text) {
+        return io.github.mridang.codegen.generators.model.DocText.heredoc(text);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String docLineText(String text) {
+        return docText().singleLine(io.github.mridang.codegen.generators.model.DocText.heredoc(io.github.mridang.codegen.generators.model.DocText.Unescape.DOUBLE_QUOTED.apply(text)));
+    }
+
+    /** Gives the error of a schema the separated lists its logicless template loops over. */
+    @Override
+    protected String renderOptionsTemplate(String templateName, Map<String, Object> context) {
+        putErrorSchemaLists(context);
+        return super.renderOptionsTemplate(templateName, context);
+    }
+
+    static void putErrorSchemaLists(final Map<String, Object> context) {
+        for (final String key : List.of("statuses", "ancestorClassNames")) {
+            final Object values = context.get(key);
+            if (!(values instanceof List)) {
+                continue;
+            }
+            final List<?> items = (List<?>) values;
+            final List<Map<String, Object>> rows = new ArrayList<>();
+            for (int i = 0; i < items.size(); i++) {
+                final boolean last = i == items.size() - 1;
+                rows.add(Map.of("text", items.get(i), "spacedComma", last ? "" : ", ", "pipe", last ? "" : " | "));
+            }
+            context.put("ex" + Character.toUpperCase(key.charAt(0)) + key.substring(1) + "Separated", rows);
+        }
+    }
+
     @Override
     protected ImmutableMap.Builder<String, Mustache.Lambda> addMustacheLambdas() {
         return super.addMustacheLambdas()
                 .put(
-                        "elixirTypespec",
-                        (fragment, writer) ->
-                                writer.write(toModuleTypespec(fragment.execute(), moduleName)))
-                .put(
-                        "elixirSnake",
-                        (fragment, writer) ->
-                                writer.write(NamingConvention.SNAKE_CASE.apply(fragment.execute())))
-                .put(
-                        "elixirComment",
-                        (fragment, writer) -> writer.write(toLineComment(fragment.execute())))
-                .put(
-                        "elixirHeredoc",
-                        (fragment, writer) -> writer.write(io.github.mridang.codegen.generators.model.DocText.heredoc(fragment.execute())))
-                .put(
-                        "elixirRawText",
-                        (fragment, writer) ->
-                                writer.write(fragment.execute().replace("\\#{", "#{")))
-                .put(
                         "elixirString",
                         (fragment, writer) ->
-                                writer.write(toStringLiteralBody(fragment.execute())))
-                .put(
-                        "elixirEnumWire",
-                        (fragment, writer) -> writer.write(toEnumWireToken(fragment.execute())));
+                                writer.write(toStringLiteralBody(fragment.execute())));
     }
 
     /**
@@ -1172,6 +1598,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
     protected Map<String, String> responseHeadersFiles(
             CodegenOperation op, DecidedResponseHeaders headers, Map<String, Object> context) {
         context.put("moduleName", moduleName);
+        context.put("elixirHeaders", new ElixirResponseHeaderBlocks(headers, text -> docText().comment(text)));
         return Map.of("api/response_headers.mustache", Path.of(getOutputDir(), "lib", packageName, "api",
                 "response_headers", NamingConvention.SNAKE_CASE.apply(headers.className()) + ".ex").toString());
     }

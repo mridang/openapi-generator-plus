@@ -2,19 +2,15 @@
 
 package {{invokerPackage}};
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#javaFiles.groups}}
 import {{apiPackage}}.{{classname}};
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/javaFiles.groups}}
 import {{invokerPackage}}.auth.Authenticator;
 import {{invokerPackage}}.auth.BearerAuthenticator;
 import {{invokerPackage}}.auth.HttpAwareAuthenticator;
-{{#decided.clientClientSchemes}}
+{{#javaFiles.schemes}}
 import {{{importName}}};
-{{/decided.clientClientSchemes}}
+{{/javaFiles.schemes}}
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -45,16 +41,16 @@ import javax.annotation.Nullable;
  *     .timeout(5000)
  *     .build();
  * {{clientClassName}} client = new {{clientClassName}}(authenticator, transport);
-{{#decided.clientHasClientSchemes}}
+{{#javaFiles.schemeSetters}}
  *
  * // One optional credential per security scheme, named after the scheme
  * {{clientClassName}} client = {{clientClassName}}.builder(host)
-{{#decided.clientClientSchemes}}
+{{#javaFiles.schemes}}
  *     .{{methodName}}(...)
-{{/decided.clientClientSchemes}}
+{{/javaFiles.schemes}}
  *     .transportOptions(transport)
  *     .build();
-{{/decided.clientHasClientSchemes}}
+{{/javaFiles.schemeSetters}}
  * }</pre>
  *
  * <p>The client is {@link AutoCloseable}, and {@link #close()} is graceful and idempotent: it
@@ -71,14 +67,10 @@ public final class {{clientClassName}} implements {{clientClassName}}Interface {
 
     private final ApiClient apiClient;
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#javaFiles.groups}}
     /** API operations for the {{classname}} group. */
     public final {{classname}} {{clientPropertyName}};
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/javaFiles.groups}}
 
     /**
      * Creates a new client with the given authenticator and default transport settings.
@@ -128,13 +120,9 @@ public final class {{clientClassName}} implements {{clientClassName}}Interface {
                 .baseUrl(host)
                 .callHook(callHook)
                 .build();
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#javaFiles.groups}}
         this.{{clientPropertyName}} = new {{classname}}(apiClient, config, authenticator, schemeAuthenticators);
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/javaFiles.groups}}
     }
 
     private static String hostOf(Authenticator authenticator) {
@@ -165,18 +153,18 @@ public final class {{clientClassName}} implements {{clientClassName}}Interface {
         private Builder(String host) {
             this.host = Objects.requireNonNull(host, "host");
         }
-{{#decided.clientClientSchemes}}
+{{#javaFiles.schemes}}
 
         /**
-         * Sets the credential for the {@code {{#lambda.javadocDescription}}{{{schemeId}}}{{/lambda.javadocDescription}}} security scheme.
+         * Sets the credential for the {@code {{{schemeDoc}}}} security scheme.
          *
          * @param authenticator the credential, or {@code null} for none
          * @return this builder
          */
         public Builder {{methodName}}(@Nullable {{className}} authenticator) {
-            return scheme("{{#lambda.javaString}}{{{schemeId}}}{{/lambda.javaString}}", authenticator);
+            return scheme("{{{schemeLiteral}}}", authenticator);
         }
-{{/decided.clientClientSchemes}}
+{{/javaFiles.schemes}}
 
         /**
          * Sets the HTTP transport configuration (proxy, TLS, timeouts, etc.).
@@ -214,7 +202,7 @@ public final class {{clientClassName}} implements {{clientClassName}}Interface {
             return new {{clientClassName}}(host, null, new LinkedHashMap<>(schemes), transport, callHook);
         }
 
-{{#decided.clientHasClientSchemes}}
+{{#javaFiles.schemeSetters}}
 
         private Builder scheme(String schemeId, @Nullable Authenticator authenticator) {
             if (authenticator == null) {
@@ -224,12 +212,10 @@ public final class {{clientClassName}} implements {{clientClassName}}Interface {
             }
             return this;
         }
-{{/decided.clientHasClientSchemes}}
+{{/javaFiles.schemeSetters}}
     }
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#javaFiles.groups}}
     /**
      * Returns the API operations of the {{classname}} group, the interface form of the
      * {@link #{{clientPropertyName}}} field.
@@ -241,9 +227,7 @@ public final class {{clientClassName}} implements {{clientClassName}}Interface {
         return {{clientPropertyName}};
     }
 
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/javaFiles.groups}}
     /**
      * Closes the client gracefully. The first call marks it closed and returns at once; requests
      * already in flight finish, and the HTTP stack the SDK built is released when the last of

@@ -34,6 +34,111 @@ import org.openapitools.codegen.CodegenComposedSchemas;
 class BetterKotlinCodegenTest {
 
     /** The Kotlin generator, with the shared hooks it inherits from its descriptor made callable. */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    private static org.openapitools.codegen.CodegenParameter requestParameter(boolean required) {
+        final org.openapitools.codegen.CodegenParameter param = new org.openapitools.codegen.CodegenParameter();
+        param.paramName = "tag";
+        param.baseName = "tag";
+        param.dataType = "String";
+        param.isString = true;
+        param.required = required;
+        param.style = "form";
+        param.isExplode = true;
+        param.vendorExtensions.put("wireLiteral", "tag");
+        param.vendorExtensions.put("optionProbe", "options?.tag");
+        param.vendorExtensions.put("optionRead", "options!!.tag");
+        return param;
+    }
+
+    private static org.openapitools.codegen.CodegenOperation spelled(
+            java.util.function.Consumer<org.openapitools.codegen.CodegenOperation> arrange,
+            org.openapitools.codegen.CodegenParameter param) {
+        param.vendorExtensions.put("decided", io.github.mridang.codegen.generators.operation.DecidedParameter
+                .of(param, "String", "Tag", false));
+        final org.openapitools.codegen.CodegenOperation op = new org.openapitools.codegen.CodegenOperation();
+        op.operationId = "find";
+        op.path = "/things";
+        arrange.accept(op);
+        BetterKotlinCodegen.spellRequest(op, "ThingApi");
+        return op;
+    }
+
+
+
+
+
+
+
+
+    @Test
+    void anOperationWithoutAnOptionsViewReadsItsCallOptionsSafely() {
+        final org.openapitools.codegen.CodegenParameter param = requestParameter(false);
+        assertEquals("?.", spelled(op -> { }, param).vendorExtensions.get("kotlinOptionsAccess"));
+    }
+
+    @Test
+    void theApiTemplatesGetTheViewOfTheCall() {
+        final org.openapitools.codegen.CodegenOperation op = new org.openapitools.codegen.CodegenOperation();
+        op.bodyParam = new org.openapitools.codegen.CodegenParameter();
+        op.bodyParam.paramName = "thing";
+        final org.openapitools.codegen.CodegenServer server = new org.openapitools.codegen.CodegenServer();
+        server.vendorExtensions = new java.util.HashMap<>();
+        op.servers.add(server);
+        op.vendorExtensions.put("op", Map.of("streamItem", "Thing"));
+        op.vendorExtensions.put(
+                "decidedCall", io.github.mridang.codegen.generators.operation.DecidedCall.of(op, Map.of()));
+        new BetterKotlinCodegen().viewCall(op);
+        assertEquals("thing", op.vendorExtensions.get("kotlinBodyArgument"));
+        assertEquals("invokeApiForJsonLines", op.vendorExtensions.get("kotlinStreamInvoker"));
+        assertEquals("Thing", op.vendorExtensions.get("kotlinStreamItem"));
+        org.junit.jupiter.api.Assertions.assertSame(op.vendorExtensions.get("kt"), server.vendorExtensions.get("kt"));
+    }
+
+    private static final class SyntaxProbe extends BetterKotlinCodegen {
+        Map<String, String> written(String kind, boolean optional, String type) {
+            final Map<String, Object> entry = new java.util.HashMap<>();
+            entry.put("paramName", "value");
+            entry.put("dataType", type);
+            entry.put("nullable", optional);
+            return new io.github.mridang.codegen.generators.operation.DecidedArgumentSlot(kind)
+                    .withSignatureType(entry, spelled -> spelled)
+                    .withSyntax(argumentSyntax())
+                    .slotText();
+        }
+    }
+
+    @Test
+    void theSignatureFormsAreDeclaredForEverySlot() {
+        final SyntaxProbe probe = new SyntaxProbe();
+        assertEquals("", probe.written("path", false, "Thing").get("nullMark"));
+        assertEquals("?", probe.written("body", true, "Thing").get("nullMark"));
+        assertEquals("? = null", probe.written("server", true, "Thing").get("nullDefault"));
+        assertEquals(
+                "        val pageOptions = value ?: ListOptions()\n",
+                probe.written("options", true, "ListOptions").get("pageOptions"));
+        assertEquals("", probe.written("path", false, "Thing").get("pageOptions"));
+        assertEquals("pageOptions.copy(", probe.written("options", false, "ListOptions").get("pageArgument"));
+        assertTrue(String.valueOf(probe.written("options", false, "ListOptions").get("optionsImport"))
+                .endsWith(".options.ListOptions\n"));
+    }
+
+
+
+
     private static final class DescriptorProbe extends BetterKotlinCodegen {
         @Override
         protected String enumRawType(final EnumValueKind kind, final boolean isLong) {
@@ -564,6 +669,7 @@ class BetterKotlinCodegenTest {
 
         String renderConstraintValidator() {
             additionalProperties().put("invokerPackage", "com.example.client");
+            additionalProperties().put("kotlinInfo", new KotlinInfo(additionalProperties(), text -> text));
             return renderOptionsTemplate("constraint_validator.mustache", new java.util.HashMap<>());
         }
     }
@@ -940,4 +1046,40 @@ class BetterKotlinCodegenTest {
       assertFalse(model.contains("_typeOf"), model);
     }
   }
+
+    @org.junit.jupiter.api.Test
+    void aValidationCheckIsSpelledForTheValidatorFile() {
+        {
+            final java.util.Map<String, Object> check = new java.util.HashMap<>(java.util.Map.of("limit", "2"));
+            check.put("keyword", "minItems");
+            new BetterKotlinCodegen().constraintSyntax().write(check);
+            org.junit.jupiter.api.Assertions.assertEquals("minSize", check.get("checkFunction"));
+        }
+        {
+            final java.util.Map<String, Object> check = new java.util.HashMap<>(java.util.Map.of("limit", "2", "limitDouble", "2.0"));
+            check.put("keyword", "minimum");
+            new BetterKotlinCodegen().constraintSyntax().write(check);
+            org.junit.jupiter.api.Assertions.assertEquals("2.0", check.get("checkArgument"));
+        }
+        {
+            final java.util.Map<String, Object> check = new java.util.HashMap<>(java.util.Map.of("pattern", "a$"));
+            check.put("keyword", "pattern");
+            new BetterKotlinCodegen().constraintSyntax().write(check);
+            org.junit.jupiter.api.Assertions.assertEquals("\"a\\$\"", check.get("checkArgument"));
+        }
+    }
+
+    @org.junit.jupiter.api.Test
+    void anOptionIsReadThroughTheNullabilityOfTheOptionsObject() {
+        for (final boolean required : new boolean[] {true, false}) {
+            final org.openapitools.codegen.CodegenOperation op = new org.openapitools.codegen.CodegenOperation();
+            final org.openapitools.codegen.CodegenParameter param = new org.openapitools.codegen.CodegenParameter();
+            param.paramName = "limit";
+            op.queryParams.add(param);
+            op.vendorExtensions.put("op", Map.of("optionsParamRequired", required));
+            BetterKotlinCodegen.spellOptionReads(op);
+            assertEquals(required ? "options.limit" : "options?.limit", param.vendorExtensions.get("optionProbe"));
+            assertEquals(required ? "options.limit" : "options!!.limit", param.vendorExtensions.get("optionRead"));
+        }
+    }
 }

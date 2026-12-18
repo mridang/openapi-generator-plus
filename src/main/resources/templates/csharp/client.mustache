@@ -32,18 +32,14 @@ public sealed class {{clientClassName}} : I{{clientClassName}}
 {
     private readonly DefaultApiClient _apiClient;
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#csApiGroups}}
     /// <summary>API operations for the {{classname}} group.</summary>
     public {{classname}} {{clientPropertyName}} { get; }
 
     /// <inheritdoc/>
     I{{classname}} I{{clientClassName}}.{{clientPropertyName}} => {{clientPropertyName}};
 
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/csApiGroups}}
     /// <summary>
     /// Creates a new client with the given authenticator and default transport settings.
     /// </summary>
@@ -72,25 +68,25 @@ public sealed class {{clientClassName}} : I{{clientClassName}}
     /// credential here is sent without one.
     /// </summary>
     /// <param name="host">API base URL.</param>
-{{#decided.clientClientSchemes}}
+{{#csClientSchemes}}
     /// <param name="{{argName}}">Credential for the <c>{{schemeName}}</c> security scheme, or null for none.</param>
-{{/decided.clientClientSchemes}}
+{{/csClientSchemes}}
     /// <param name="transportOptions">Optional HTTP transport configuration (proxy, TLS, timeouts, etc.).</param>
     /// <param name="callHook">The hook that runs around every operation call, or null for none.</param>
     public {{clientClassName}}(
         string host,
-{{#decided.clientClientSchemes}}
-        {{packageName}}.Auth{{#namespaceSuffix}}.{{namespaceSuffix}}{{/namespaceSuffix}}.{{className}}? {{argName}} = null,
-{{/decided.clientClientSchemes}}
+{{#csClientSchemes}}
+        {{packageName}}.{{authNamespace}}.{{className}}? {{argName}} = null,
+{{/csClientSchemes}}
         TransportOptions? transportOptions = null,
         ICallHook? callHook = null)
         : this(
             host,
             null,
             SchemeAuthenticatorMap(
-{{#decided.clientClientSchemes}}
-                ("{{schemeName}}", {{argName}}){{^-last}},{{/-last}}
-{{/decided.clientClientSchemes}}
+{{#csClientSchemes}}
+                ("{{schemeName}}", {{argName}}){{#separators}},{{/separators}}
+{{/csClientSchemes}}
             ),
             transportOptions,
             callHook) { }
@@ -124,13 +120,9 @@ public sealed class {{clientClassName}} : I{{clientClassName}}
             .BaseUrl(host)
             .CallHook(callHook)
             .Build();
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#csApiGroups}}
         {{clientPropertyName}} = new {{classname}}(_apiClient, config, authenticator, schemeAuthenticators);
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/csApiGroups}}
     }
 
     private static readonly IReadOnlyDictionary<string, IAuthenticator> NoSchemeAuthenticators =

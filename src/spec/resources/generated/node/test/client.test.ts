@@ -42,6 +42,10 @@ import {
   type DocumentsApiInterface,
 } from "../src/api/documents-api.js";
 import { HealthApi, type HealthApiInterface } from "../src/api/health-api.js";
+import {
+  NoticesApi,
+  type NoticesApiInterface,
+} from "../src/api/notices-api.js";
 import { PetApi, type PetApiInterface } from "../src/api/pet-api.js";
 import {
   ProblemsApi,
@@ -865,6 +869,7 @@ describe("Client", () => {
     expect(client.adoptions).toBeDefined();
     expect(client.documents).toBeDefined();
     expect(client.health).toBeDefined();
+    expect(client.notices).toBeDefined();
     expect(client.pet).toBeDefined();
     expect(client.problems).toBeDefined();
     expect(client.store).toBeDefined();
@@ -1445,6 +1450,8 @@ describe("mockable client", () => {
     const adoptionsListed = [
       "createAdoption",
       "createAdoptionWithHttpInfo",
+      "findPetsByStatus",
+      "findPetsByStatusWithHttpInfo",
       "getAdoption",
       "getAdoptionWithHttpInfo",
       "uploadAdoptionContract",
@@ -1472,6 +1479,18 @@ describe("mockable client", () => {
     for (const name of healthListed) {
       expect(
         typeof (healthGroup as unknown as Record<string, unknown>)[name],
+      ).toBe("function");
+    }
+    const noticesGroup: NoticesApiInterface = client.notices;
+    const noticesListed = [
+      "acknowledgeNotice",
+      "acknowledgeNoticeWithHttpInfo",
+      "attachNoticeImage",
+      "attachNoticeImageWithHttpInfo",
+    ];
+    for (const name of noticesListed) {
+      expect(
+        typeof (noticesGroup as unknown as Record<string, unknown>)[name],
       ).toBe("function");
     }
     const petGroup: PetApiInterface = client.pet;
@@ -1617,6 +1636,8 @@ describe("mockable client", () => {
     const storeListed = [
       "auditShelves",
       "auditShelvesWithHttpInfo",
+      "auditr153",
+      "auditr153WithHttpInfo",
       "countShelves",
       "countShelvesWithHttpInfo",
       "createAccount",
@@ -1684,6 +1705,8 @@ describe("mockable client", () => {
       "submitTicketWithHttpInfo",
       "submitTicket_0",
       "submitTicket_0WithHttpInfo",
+      "ticketsSettings",
+      "ticketsSettingsWithHttpInfo",
       "traceMemo",
       "traceMemoWithHttpInfo",
       "watchNoticesStream",
@@ -1713,6 +1736,8 @@ describe("mockable client", () => {
       [
         "createAdoption",
         "createAdoptionWithHttpInfo",
+        "findPetsByStatus",
+        "findPetsByStatusWithHttpInfo",
         "getAdoption",
         "getAdoptionWithHttpInfo",
         "uploadAdoptionContract",
@@ -1734,6 +1759,17 @@ describe("mockable client", () => {
         "pingHealthWithHttpInfo",
         "probeHealth",
         "probeHealthWithHttpInfo",
+      ].sort(),
+    );
+    const noticesClass = Object.getOwnPropertyNames(NoticesApi.prototype)
+      .filter((name) => name !== "constructor")
+      .sort();
+    expect(noticesClass).toEqual(
+      [
+        "acknowledgeNotice",
+        "acknowledgeNoticeWithHttpInfo",
+        "attachNoticeImage",
+        "attachNoticeImageWithHttpInfo",
       ].sort(),
     );
     const petClass = Object.getOwnPropertyNames(PetApi.prototype)
@@ -1882,6 +1918,8 @@ describe("mockable client", () => {
       [
         "auditShelves",
         "auditShelvesWithHttpInfo",
+        "auditr153",
+        "auditr153WithHttpInfo",
         "countShelves",
         "countShelvesWithHttpInfo",
         "createAccount",
@@ -1949,6 +1987,8 @@ describe("mockable client", () => {
         "submitTicketWithHttpInfo",
         "submitTicket_0",
         "submitTicket_0WithHttpInfo",
+        "ticketsSettings",
+        "ticketsSettingsWithHttpInfo",
         "traceMemo",
         "traceMemoWithHttpInfo",
         "watchNoticesStream",
@@ -1975,6 +2015,8 @@ describe("mockable client", () => {
     expect(documentsGroup).toBe(client.documents);
     const healthGroup: HealthApiInterface = viaInterface.health;
     expect(healthGroup).toBe(client.health);
+    const noticesGroup: NoticesApiInterface = viaInterface.notices;
+    expect(noticesGroup).toBe(client.notices);
     const petGroup: PetApiInterface = viaInterface.pet;
     expect(petGroup).toBe(client.pet);
     const problemsGroup: ProblemsApiInterface = viaInterface.problems;
@@ -2000,6 +2042,7 @@ describe("mockable client", () => {
       adoptions: {} as AdoptionsApiInterface,
       documents: {} as DocumentsApiInterface,
       health: {} as HealthApiInterface,
+      notices: {} as NoticesApiInterface,
       pet: {} as PetApiInterface,
       problems: {} as ProblemsApiInterface,
       store: {} as StoreApiInterface,

@@ -12,9 +12,9 @@ use {{invokerPackage}}\Servers;
 use {{invokerPackage}}\TransportOptions;
 use {{invokerPackage}}\Auth\Authenticator;
 use {{invokerPackage}}\Auth\BearerAuthenticator;
-{{#decided.clientHasDigestAuth}}
+{{#phpSupport.digests}}
 use {{invokerPackage}}\Auth\DigestAuthenticator;
-{{/decided.clientHasDigestAuth}}
+{{/phpSupport.digests}}
 use {{invokerPackage}}\Auth\ApiKeyAuthenticator;
 use {{invokerPackage}}\Auth\ApiKeyLocation;
 use {{invokerPackage}}\Errors\ApiException;
@@ -56,6 +56,7 @@ use {{apiPackage}}\Options\DeletePetOptions;
 use {{apiPackage}}\Options\GetPetTagOptions;
 use {{apiPackage}}\Options\SetPetPreferencesOptions;
 use {{invokerPackage}}\Models\Allowance;
+use {{invokerPackage}}\Models\AllowanceBadge;
 use {{invokerPackage}}\Models\AllowanceTier;
 use {{invokerPackage}}\Models\Category;
 use {{invokerPackage}}\Models\Pet;
@@ -1907,7 +1908,7 @@ test('a bearer authenticator never replays', function (): void {
     expect($requests)->toHaveCount(1);
 })->group('retries002');
 
-{{#decided.clientHasDigestAuth}}
+{{#phpSupport.digests}}
 /**
  * A digest authenticator for Mufasa whose client nonce is fixed to `c`.
  */
@@ -1970,7 +1971,7 @@ test('a later request answers the remembered challenge up front with the nonce c
     expect(sentHeader($client->requests[2]['headers'], 'Authorization'))->toMatch(digestAnswer('00000002'));
 })->group('authdigest703');
 
-{{/decided.clientHasDigestAuth}}
+{{/phpSupport.digests}}
 test('appends auth cookies to a Cookie header the operation already set', function (): void {
     $auth = new TestAuthenticator(cookies: ['session' => 'abc123']);
     $result = makeBaseApiTestableApi()->call(
@@ -3925,6 +3926,11 @@ test('a violation inside a list of models names the item index', function (): vo
 
     expect($error === null ? null : $error::class)->toBe(\InvalidArgumentException::class);
     expect($error?->getMessage())->toBe('Invalid request body: parts[1].level must be greater than or equal to 0');
+    expect($sends)->toBe(0);
+
+    [$error, $sends] = constraintRefusal(validAllowance()->withBadges(new \Ds\Set([new AllowanceBadge(code: 'bad')])));
+
+    expect($error?->getMessage())->toBe('Invalid request body: badges[0].code must match the pattern ^[A-Z]+$');
     expect($sends)->toBe(0);
 })->group('models708');
 

@@ -1,125 +1,117 @@
 {{#pathParams}}
-{{#required}}
-    if ({{paramName}} == null{{#vendorExtensions.guardsEmpty}} || {{paramName}} === ''{{/vendorExtensions.guardsEmpty}}) {
+{{#vendorExtensions.nodeView.guardBlocks}}
+    if ({{paramName}} == null{{#vendorExtensions.nodeView.emptyTextBlocks}} || {{paramName}} === ''{{/vendorExtensions.nodeView.emptyTextBlocks}}) {
       throw new TypeError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{nickname}}");
     }
-{{/required}}
+{{/vendorExtensions.nodeView.guardBlocks}}
 {{/pathParams}}
-{{#bodyParam}}
-{{#required}}
-    if ({{paramName}} == null) {
-      throw new TypeError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{nickname}}");
+{{#vendorExtensions.nodeView.bodyGuards}}
+    if ({{name}} == null) {
+      throw new TypeError("Missing the required parameter '{{name}}' when calling {{classname}}.{{nickname}}");
     }
-{{/required}}
-{{/bodyParam}}
+{{/vendorExtensions.nodeView.bodyGuards}}
 {{#queryParams}}
-{{#required}}
-{{#vendorExtensions.decided.queryRequiredNullable}}
-{{#vendorExtensions.guardsEmpty}}
+{{#vendorExtensions.nodeView.nullableGuardBlocks}}
     if (options?.{{paramName}} === '') {
       throw new TypeError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{nickname}}");
     }
-{{/vendorExtensions.guardsEmpty}}
-{{/vendorExtensions.decided.queryRequiredNullable}}
-{{^vendorExtensions.decided.queryRequiredNullable}}
-    if (options?.{{paramName}} == null{{#vendorExtensions.guardsEmpty}} || options.{{paramName}} === ''{{/vendorExtensions.guardsEmpty}}) {
+{{/vendorExtensions.nodeView.nullableGuardBlocks}}
+{{#vendorExtensions.nodeView.guardBlocks}}
+    if (options?.{{paramName}} == null{{#vendorExtensions.nodeView.emptyTextBlocks}} || options.{{paramName}} === ''{{/vendorExtensions.nodeView.emptyTextBlocks}}) {
       throw new TypeError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{nickname}}");
     }
-{{/vendorExtensions.decided.queryRequiredNullable}}
-{{/required}}
+{{/vendorExtensions.nodeView.guardBlocks}}
 {{/queryParams}}
 {{#headerParams}}
-{{#required}}
-    if (options?.{{paramName}} == null{{#vendorExtensions.guardsEmpty}} || options.{{paramName}} === ''{{/vendorExtensions.guardsEmpty}}) {
+{{#vendorExtensions.nodeView.guardBlocks}}
+    if (options?.{{paramName}} == null{{#vendorExtensions.nodeView.emptyTextBlocks}} || options.{{paramName}} === ''{{/vendorExtensions.nodeView.emptyTextBlocks}}) {
       throw new TypeError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{nickname}}");
     }
-{{/required}}
+{{/vendorExtensions.nodeView.guardBlocks}}
 {{/headerParams}}
 {{#formParams}}
-{{#required}}
-    if (options?.{{paramName}} == null{{#vendorExtensions.guardsEmpty}} || options.{{paramName}} === ''{{/vendorExtensions.guardsEmpty}}) {
+{{#vendorExtensions.nodeView.guardBlocks}}
+    if (options?.{{paramName}} == null{{#vendorExtensions.nodeView.emptyTextBlocks}} || options.{{paramName}} === ''{{/vendorExtensions.nodeView.emptyTextBlocks}}) {
       throw new TypeError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{nickname}}");
     }
-{{/required}}
+{{/vendorExtensions.nodeView.guardBlocks}}
 {{/formParams}}
 {{#cookieParams}}
-{{#required}}
-    if (options?.{{paramName}} == null{{#vendorExtensions.guardsEmpty}} || options.{{paramName}} === ''{{/vendorExtensions.guardsEmpty}}) {
+{{#vendorExtensions.nodeView.guardBlocks}}
+    if (options?.{{paramName}} == null{{#vendorExtensions.nodeView.emptyTextBlocks}} || options.{{paramName}} === ''{{/vendorExtensions.nodeView.emptyTextBlocks}}) {
       throw new TypeError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{nickname}}");
     }
-{{/required}}
+{{/vendorExtensions.nodeView.guardBlocks}}
 {{/cookieParams}}
-{{^pathParams}}
+{{#vendorExtensions.nodeView.fixedPathBlocks}}
     const path = `{{{path}}}`;
-{{/pathParams}}
-{{#pathParams}}
-{{#-first}}
+{{/vendorExtensions.nodeView.fixedPathBlocks}}
+{{#vendorExtensions.nodeView.replacedPathBlocks}}
     let path = `{{{path}}}`;
-{{/-first}}
+{{/vendorExtensions.nodeView.replacedPathBlocks}}
+{{#pathParams}}
     {{! path-double-encoding: serializeStyled already percent-encodes path
         segments via encodePathSegment internally; wrapping its result in a
         second encodePathSegment double-encodes (space -> %2520, a/b ->
         a%252Fb). Encode once, in the serializer. A format date value is cut
         to its date part first and then styled like any other value, so a
         matrix or label style still applies. }}
-    path = path.replace(`{${'{{{vendorExtensions.wireLiteral}}}'}}`, () => {{#vendorExtensions.decided.queryContent}}ValueSerializer.encodePathSegment(ObjectSerializer.serialize({{paramName}})){{/vendorExtensions.decided.queryContent}}{{^vendorExtensions.decided.queryContent}}{{#vendorExtensions.decided.pathAllowReserved}}ValueSerializer.allowReservedInPath({{/vendorExtensions.decided.pathAllowReserved}}ValueSerializer.serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#isDate}}ValueSerializer.stringifyDate({{paramName}}){{/isDate}}{{^isDate}}{{#items}}{{#isDate}}ValueSerializer.stringifyDates({{/isDate}}{{/items}}{{paramName}}{{#items}}{{#isDate}}){{/isDate}}{{/items}}{{/isDate}}, 'path', '{{{dataType}}}', null, '{{style}}', {{isExplode}}) as string{{#vendorExtensions.decided.pathAllowReserved}}){{/vendorExtensions.decided.pathAllowReserved}}{{/vendorExtensions.decided.queryContent}});
+    path = path.replace(`{${'{{{vendorExtensions.wireLiteral}}}'}}`, () => {{{vendorExtensions.nodeText.path}}});
 {{/pathParams}}
-{{#servers}}
-{{#-first}}
+{{#vendorExtensions.nodeView.serverBlocks}}
     const serverUrl = server ? server.getUrl() : null;
-{{/-first}}
-{{/servers}}
+{{/vendorExtensions.nodeView.serverBlocks}}
     const queryParams: Record<string, unknown> = {};
 {{#queryParams}}
-{{#vendorExtensions.decided.queryDeepObject}}
+{{#vendorExtensions.nodeView.deepObjectBlocks}}
     if (options?.{{paramName}} != null) {
       const deepObj = ValueSerializer.serializeDeepObject('{{{vendorExtensions.wireLiteral}}}', options.{{paramName}} as unknown as Record<string, unknown>);
       Object.assign(queryParams, deepObj);
     }
-{{/vendorExtensions.decided.queryDeepObject}}
-{{#vendorExtensions.decided.queryContent}}
+{{/vendorExtensions.nodeView.deepObjectBlocks}}
+{{#vendorExtensions.nodeView.contentBlocks}}
     if (options?.{{paramName}} != null) {
       queryParams['{{{vendorExtensions.wireLiteral}}}'] = ObjectSerializer.serialize(options.{{paramName}});
     }
-{{/vendorExtensions.decided.queryContent}}
-{{#vendorExtensions.decided.queryRequiredNullable}}
+{{/vendorExtensions.nodeView.contentBlocks}}
+{{#vendorExtensions.nodeView.requiredNullableBlocks}}
     if (options?.{{paramName}} == null) {
       queryParams['{{{vendorExtensions.wireLiteral}}}'] = '';
     } else {
-      queryParams['{{{vendorExtensions.wireLiteral}}}'] = ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#isDate}}ValueSerializer.stringifyDate(options.{{paramName}}){{/isDate}}{{^isDate}}{{#items}}{{#isDate}}ValueSerializer.stringifyDates({{/isDate}}{{/items}}options.{{paramName}}{{#items}}{{#isDate}}){{/isDate}}{{/items}}{{/isDate}}, 'query', '{{{dataType}}}', {{#collectionFormat}}'{{collectionFormat}}'{{/collectionFormat}}{{^collectionFormat}}null{{/collectionFormat}}, '{{style}}', {{isExplode}}), {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}});
+      queryParams['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.nodeText.query}}};
     }
-{{/vendorExtensions.decided.queryRequiredNullable}}
-{{#vendorExtensions.decided.queryStyledAllowEmpty}}
+{{/vendorExtensions.nodeView.requiredNullableBlocks}}
+{{#vendorExtensions.nodeView.styledAllowEmptyBlocks}}
     if (options?.{{paramName}} != null) {
-      queryParams['{{{vendorExtensions.wireLiteral}}}'] = ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#isDate}}ValueSerializer.stringifyDate(options.{{paramName}}){{/isDate}}{{^isDate}}{{#items}}{{#isDate}}ValueSerializer.stringifyDates({{/isDate}}{{/items}}options.{{paramName}}{{#items}}{{#isDate}}){{/isDate}}{{/items}}{{/isDate}}, 'query', '{{{dataType}}}', {{#collectionFormat}}'{{collectionFormat}}'{{/collectionFormat}}{{^collectionFormat}}null{{/collectionFormat}}, '{{style}}', {{isExplode}}), {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}});
+      queryParams['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.nodeText.query}}};
     }
-{{/vendorExtensions.decided.queryStyledAllowEmpty}}
-{{#vendorExtensions.decided.queryStyled}}
+{{/vendorExtensions.nodeView.styledAllowEmptyBlocks}}
+{{#vendorExtensions.nodeView.styledBlocks}}
     if (options?.{{paramName}} != null) {
-      queryParams['{{{vendorExtensions.wireLiteral}}}'] = ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#isDate}}ValueSerializer.stringifyDate(options.{{paramName}}){{/isDate}}{{^isDate}}{{#items}}{{#isDate}}ValueSerializer.stringifyDates({{/isDate}}{{/items}}options.{{paramName}}{{#items}}{{#isDate}}){{/isDate}}{{/items}}{{/isDate}}, 'query', '{{{dataType}}}', {{#collectionFormat}}'{{collectionFormat}}'{{/collectionFormat}}{{^collectionFormat}}null{{/collectionFormat}}, '{{style}}', {{isExplode}}), {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}});
+      queryParams['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.nodeText.query}}};
     }
-{{/vendorExtensions.decided.queryStyled}}
+{{/vendorExtensions.nodeView.styledBlocks}}
 {{/queryParams}}
     const headerParams: Record<string, string> = {};
 {{#headerParams}}
     if (options?.{{paramName}} != null) {
-      headerParams['{{{vendorExtensions.wireLiteral}}}'] = {{#vendorExtensions.decided.queryContent}}ObjectSerializer.serialize(options.{{paramName}}){{/vendorExtensions.decided.queryContent}}{{^vendorExtensions.decided.queryContent}}ValueSerializer.serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#isDate}}ValueSerializer.stringifyDate(options.{{paramName}}){{/isDate}}{{^isDate}}{{#items}}{{#isDate}}ValueSerializer.stringifyDates({{/isDate}}{{/items}}options.{{paramName}}{{#items}}{{#isDate}}){{/isDate}}{{/items}}{{/isDate}}, 'header', '{{{dataType}}}', null, '{{style}}', {{isExplode}}) as string{{/vendorExtensions.decided.queryContent}};
+      headerParams['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.nodeText.header}}};
     }
 {{/headerParams}}
-{{#hasCookieParams}}
+{{#vendorExtensions.nodeView.cookieBlocks}}
     const cookieParts: string[] = [];
 {{#cookieParams}}
-{{#vendorExtensions.decided.cookieStyle}}
+{{#vendorExtensions.nodeView.styledCookieBlocks}}
     if (options?.{{paramName}} != null) {
-      const {{paramName}}CookiePairs = ValueSerializer.cookiePairs('{{{vendorExtensions.wireLiteral}}}', {{#isDate}}ValueSerializer.stringifyDate(options.{{paramName}}){{/isDate}}{{^isDate}}{{#items}}{{#isDate}}ValueSerializer.stringifyDates({{/isDate}}{{/items}}options.{{paramName}}{{#items}}{{#isDate}}){{/isDate}}{{/items}}{{/isDate}}, {{isExplode}});
+      const {{paramName}}CookiePairs = ValueSerializer.cookiePairs('{{{vendorExtensions.wireLiteral}}}', {{{vendorExtensions.nodeText.cookiePairs}}}, {{isExplode}});
       if ({{paramName}}CookiePairs !== '') {
         cookieParts.push({{paramName}}CookiePairs);
       }
     }
-{{/vendorExtensions.decided.cookieStyle}}
-{{^vendorExtensions.decided.cookieStyle}}
+{{/vendorExtensions.nodeView.styledCookieBlocks}}
+{{#vendorExtensions.nodeView.plainCookieBlocks}}
     if (options?.{{paramName}} != null) {
-      const {{paramName}}CookieValue = {{#vendorExtensions.decided.queryContent}}ValueSerializer.encodeCookieComponent(ObjectSerializer.serialize(options.{{paramName}})){{/vendorExtensions.decided.queryContent}}{{^vendorExtensions.decided.queryContent}}`${ ValueSerializer.serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#isDate}}ValueSerializer.stringifyDate(options.{{paramName}}){{/isDate}}{{^isDate}}{{#items}}{{#isDate}}ValueSerializer.stringifyDates({{/isDate}}{{/items}}options.{{paramName}}{{#items}}{{#isDate}}){{/isDate}}{{/items}}{{/isDate}}, 'cookie', '{{{dataType}}}', null, '{{style}}', {{isExplode}}) }`{{/vendorExtensions.decided.queryContent}};
+      const {{paramName}}CookieValue = {{{vendorExtensions.nodeText.cookie}}};
       /* F840: a cookie value is sent exactly as given when every character is
        * an RFC 6265 cookie-octet (a value the caller percent-encoded stays as
        * written). Any other character, a space, comma, semicolon, quote,
@@ -133,25 +125,20 @@
       }
       cookieParts.push(`${'{{{vendorExtensions.wireLiteral}}}'}=${ {{paramName}}CookieValue }`);
     }
-{{/vendorExtensions.decided.cookieStyle}}
+{{/vendorExtensions.nodeView.plainCookieBlocks}}
 {{/cookieParams}}
     if (cookieParts.length > 0) {
       headerParams['Cookie'] = cookieParts.join('; ');
     }
-{{/hasCookieParams}}
-{{#hasFormParams}}
+{{/vendorExtensions.nodeView.cookieBlocks}}
+{{#vendorExtensions.nodeView.formBlocks}}
     const formBody: Record<string, unknown> = {};
 {{#formParams}}
     if (options?.{{paramName}} != null) {
-{{#vendorExtensions.param.formStyled}}
-      formBody['{{{vendorExtensions.wireLiteral}}}'] = ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#isDate}}ValueSerializer.stringifyDate(options.{{paramName}}){{/isDate}}{{^isDate}}{{#items}}{{#isDate}}ValueSerializer.stringifyDates({{/isDate}}{{/items}}options.{{paramName}}{{#items}}{{#isDate}}){{/isDate}}{{/items}}{{/isDate}}, 'query', '{{{dataType}}}', null, '{{style}}', {{isExplode}}), {{#vendorExtensions.param.formAllowReserved}}true{{/vendorExtensions.param.formAllowReserved}}{{^vendorExtensions.param.formAllowReserved}}false{{/vendorExtensions.param.formAllowReserved}});
-{{/vendorExtensions.param.formStyled}}
-{{^vendorExtensions.param.formStyled}}
-      formBody['{{{vendorExtensions.wireLiteral}}}'] = {{#vendorExtensions.param.partEncoded}}ValueSerializer.encodedPart({{/vendorExtensions.param.partEncoded}}{{#vendorExtensions.param.formAllowReserved}}ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{/vendorExtensions.param.formAllowReserved}}{{#isDate}}ValueSerializer.stringifyDate(options.{{paramName}}){{/isDate}}{{^isDate}}{{#items}}{{#isDate}}ValueSerializer.stringifyDates({{/isDate}}{{/items}}options.{{paramName}}{{#items}}{{#isDate}}){{/isDate}}{{/items}}{{/isDate}}{{#vendorExtensions.param.formAllowReserved}}, 'form', '{{{dataType}}}', null, 'form', true), true){{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.partEncoded}}, {{#vendorExtensions.param.partContentType}}'{{{vendorExtensions.param.partContentType}}}'{{/vendorExtensions.param.partContentType}}{{^vendorExtensions.param.partContentType}}null{{/vendorExtensions.param.partContentType}}, [{{#vendorExtensions.param.partHeaders}}['{{name}}', '{{{value}}}']{{^-last}}, {{/-last}}{{/vendorExtensions.param.partHeaders}}]){{/vendorExtensions.param.partEncoded}};
-{{/vendorExtensions.param.formStyled}}
+      formBody['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.nodeText.form}}};
     }
 {{/formParams}}
-{{#vendorExtensions.op.hasContentTypeSelector}}
+{{#vendorExtensions.nodeView.selectorBlocks}}
     /* This operation declares multiple request content types. The
      * multipart/form-data envelope (formBody, a Record assembled above) is
      * only correct when multipart/form-data is the selected Content-Type.
@@ -166,12 +153,12 @@
       (requestContentType ?? '{{vendorExtensions.op.effectiveConsumes}}') ===
       'multipart/form-data'
         ? formBody
-{{#formParams}}{{#isBinary}}        : (options?.{{paramName}} ?? null);
-{{/isBinary}}{{/formParams}}
-{{/vendorExtensions.op.hasContentTypeSelector}}
+{{#vendorExtensions.nodeView.binaryFormParams}}        : (options?.{{paramName}} ?? null);
+{{/vendorExtensions.nodeView.binaryFormParams}}
+{{/vendorExtensions.nodeView.selectorBlocks}}
 
-{{/hasFormParams}}
-{{#vendorExtensions.op.hasContentTypeSelector}}
+{{/vendorExtensions.nodeView.formBlocks}}
+{{#vendorExtensions.nodeView.selectorBlocks}}
     /* This operation declares more than one request content-type. The optional
      * requestContentType selector lets the caller pick among the declared types; when
      * omitted it defaults to the first declared type. The TypeScript signature
@@ -179,11 +166,11 @@
      * `as any` caller can bypass that compile-time check, so reject an
      * unrecognised selector at runtime too — a typo must never ride the wire as
      * an undeclared Content-Type (matching java/python and the other SDKs). */
-    const declaredContentTypes = [{{#vendorExtensions.op.contentTypeOptions}}'{{{mediaType}}}'{{^-last}}, {{/-last}}{{/vendorExtensions.op.contentTypeOptions}}];
-{{^vendorExtensions.op.hasMediaRangeConsumes}}
+    const declaredContentTypes = [{{#vendorExtensions.nodeView.contentTypeItems}}'{{{item}}}'{{separator}}{{/vendorExtensions.nodeView.contentTypeItems}}];
+{{#vendorExtensions.nodeView.exactTypeBlocks}}
     if (requestContentType != null && !declaredContentTypes.includes(requestContentType)) {
-{{/vendorExtensions.op.hasMediaRangeConsumes}}
-{{#vendorExtensions.op.hasMediaRangeConsumes}}
+{{/vendorExtensions.nodeView.exactTypeBlocks}}
+{{#vendorExtensions.nodeView.mediaRangeBlocks}}
     /* D216: a concrete type inside a declared media range is accepted; a range
      * itself is never sent as a Content-Type. */
     const chosen = (requestContentType ?? '').split(';')[0].trim().toLowerCase();
@@ -194,15 +181,15 @@
       !chosen.includes('*') &&
       !chosen.includes(' ');
     const inDeclaredRange =
-      chosenConcrete && [{{#vendorExtensions.op.mediaRangePrefixes}}'{{prefix}}'{{^-last}}, {{/-last}}{{/vendorExtensions.op.mediaRangePrefixes}}].some((prefix) => chosen.startsWith(prefix));
+      chosenConcrete && [{{#vendorExtensions.nodeView.mediaRangeItems}}'{{item}}'{{separator}}{{/vendorExtensions.nodeView.mediaRangeItems}}].some((prefix) => chosen.startsWith(prefix));
     if (
       requestContentType != null &&
       (requestContentType.includes('*') ||
         (!declaredContentTypes.includes(requestContentType) && !inDeclaredRange))
     ) {
-{{/vendorExtensions.op.hasMediaRangeConsumes}}
+{{/vendorExtensions.nodeView.mediaRangeBlocks}}
       throw new TypeError(
         `Unsupported request content-type '${requestContentType}' for {{nickname}}; declared types are [${declaredContentTypes.join(', ')}]`
       );
     }
-{{/vendorExtensions.op.hasContentTypeSelector}}
+{{/vendorExtensions.nodeView.selectorBlocks}}

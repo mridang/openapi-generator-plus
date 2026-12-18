@@ -903,6 +903,11 @@ class BetterJavaCodegenTest {
     assertTrue(rule.find(), suppressions);
     assertTrue(Pattern.compile(rule.group(1)).matcher("src/main/java/x/api/StoreApiInterface.java").find());
     assertTrue(Pattern.compile(rule.group(1)).matcher("src/main/java/x/api/StoreApi.java").find());
+    final java.util.regex.Matcher models = Pattern
+        .compile("<suppress checks=\"MethodName\\|ParameterName\" files=\"([^\"]*models[^\"]*)\"/>")
+        .matcher(suppressions);
+    assertTrue(models.find(), suppressions);
+    assertTrue(Pattern.compile(models.group(1)).matcher("src/main/java/x/models/Workspace.java").find());
   }
 
   /** The SKILLS.md model example names a type from the models package, so it must import that package. */
@@ -948,5 +953,96 @@ class BetterJavaCodegenTest {
                 () -> org.junit.jupiter.api.Assertions.assertEquals(
                         "{@code {\"accept\":\"text\"}}",
                         BetterJavaCodegen.javadocCode("{\"accept\":\"text\"}", docText)));
+    }
+
+    @org.junit.jupiter.api.Test
+    void signatureArgumentsAreWrittenPerSlot() {
+        BetterJavaCodegen codegen = new BetterJavaCodegen();
+        codegen.setApiPackage("com.acme.api");
+        java.util.function.BiFunction<String, Boolean, Map<String, String>> write = (kind, optional) ->
+                new io.github.mridang.codegen.generators.operation.DecidedArgumentSlot(kind)
+                        .withSyntax(codegen.argumentSyntax())
+                        .withSignatureType(Map.of("paramName", "arg", "dataType", "T", "nullable", optional),
+                                java.util.function.UnaryOperator.identity())
+                        .slotText();
+        String importLine = "import com.acme.api.options.T;\n";
+        assertEquals(
+                Map.of("nullableMark", "", "nullOptions", "arg", "pageOptions", "arg", "unlessOptions", "arg",
+                        "pageOptionsDeclaration", "", "optionsImport", ""),
+                write.apply("path", false));
+        assertEquals(
+                Map.of("nullableMark", "@Nullable ", "nullOptions", "arg", "pageOptions", "arg",
+                        "unlessOptions", "arg", "pageOptionsDeclaration", "", "optionsImport", ""),
+                write.apply("body", true));
+        assertEquals(
+                Map.of("nullableMark", "", "nullOptions", "null", "pageOptions", "pageOptions", "unlessOptions", "",
+                        "pageOptionsDeclaration", "        final T pageOptions = options.copy();",
+                        "optionsImport", importLine),
+                write.apply("options", false));
+        assertEquals(
+                Map.of("nullableMark", "@Nullable ", "nullOptions", "null", "pageOptions", "pageOptions",
+                        "unlessOptions", "",
+                        "pageOptionsDeclaration",
+                        "        final T pageOptions = options == null ? new T() : options.copy();",
+                        "optionsImport", importLine),
+                write.apply("options", true));
+    }
+
+    @org.junit.jupiter.api.Test
+    void proseOfTheDocumentIsUnescapedAndThenEscapedForJavadoc() {
+        BetterJavaCodegen codegen = new BetterJavaCodegen();
+        assertEquals("a \"b\" {@literal <}c{@literal >}", codegen.docProseText("a \\\"b\\\" <c>"));
+        assertEquals("a \"b\" {@literal <}c{@literal >}", codegen.docLineText("a \\\"b\\\" <c>"));
+    }
+
+    @org.junit.jupiter.api.Test
+    void aValueOfTheDocumentIsInlineCodeUnlessItEndsTheComment() {
+        BetterJavaCodegen codegen = new BetterJavaCodegen();
+        assertEquals("{@code text}", codegen.docBlockText("text"));
+        assertEquals("*{@literal /}*", codegen.docBlockText("*/*"));
+    }
+
+    @org.junit.jupiter.api.Test
+    void theViewOfAnOperationIsReachableFromItsServers() {
+        CodegenOperation op = new CodegenOperation();
+        op.servers = List.of(new org.openapitools.codegen.CodegenServer());
+        Object view = new Object();
+        op.vendorExtensions.put("decided", view);
+        BetterJavaCodegen.mirrorOperationView(op);
+        assertTrue(op.servers.get(0).vendorExtensions.get("decided") == view);
+    }
+
+    @org.junit.jupiter.api.Test
+    void propertiesAreWrittenPerPresence() {
+        io.github.mridang.codegen.generators.PresenceSyntax syntax = new BetterJavaCodegen().fieldSyntax();
+        java.util.function.BiFunction<Boolean, Boolean, Map<String, String>> write = (required, nullable) ->
+                syntax.write(required, nullable, false, key -> "name".equals(key) ? "tag" : null);
+        Map<String, String> optional = Map.of("markSetOnCopy", "", "markSetOnSet", "", "setFlag", "",
+                "requireSet", "", "superArgument", "builder.tag");
+        assertEquals(optional, write.apply(false, false));
+        assertEquals(optional, write.apply(false, true));
+        assertEquals(
+                Map.of("markSetOnCopy", "", "markSetOnSet", "", "setFlag", "", "requireSet", "",
+                        "superArgument", "java.util.Objects.requireNonNull(builder.tag, \"tag is required\")"),
+                write.apply(true, false));
+        assertEquals(
+                Map.of("markSetOnCopy", "\n    builder.tagIsSet = true;",
+                        "markSetOnSet", "\n      this.tagIsSet = true;",
+                        "setFlag", "\n    private boolean tagIsSet;",
+                        "requireSet", "      if (!tagIsSet) {\n"
+                                + "        throw new IllegalArgumentException(\"tag is required\");\n      }\n",
+                        "superArgument", "builder.tag"),
+                write.apply(true, true));
+    }
+
+    @org.junit.jupiter.api.Test
+    void theOptionsObjectIsGuardedWhenItMayBeLeftOut() {
+        io.github.mridang.codegen.generators.PresenceSyntax syntax = new BetterJavaCodegen().parameterSyntax();
+        assertEquals(
+                Map.of("optionsGuard", "options != null && ", "optionsNullCheck", ""),
+                syntax.write(false, false, true, key -> null));
+        assertEquals(
+                Map.of("optionsGuard", "", "optionsNullCheck", "java.util.Objects.isNull(options) || "),
+                syntax.write(false, false, false, key -> null));
     }
 }

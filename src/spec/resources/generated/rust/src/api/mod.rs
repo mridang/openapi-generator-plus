@@ -5,6 +5,8 @@ mod documents_api;
 pub use documents_api::*;
 mod health_api;
 pub use health_api::*;
+mod notices_api;
+pub use notices_api::*;
 mod pet_api;
 pub use pet_api::*;
 mod problems_api;

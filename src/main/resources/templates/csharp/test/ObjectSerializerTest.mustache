@@ -12,7 +12,7 @@ namespace Test;
 
 public static class ObjectSerializerTest
 {
-{{#tupleTypes}}
+{{#csTupleTypes}}
     public class {{typeName}}TupleTests
     {
         [Fact(DisplayName = "a {{typeName}} tuple round-trips through a JSON array of its elements in index order")]
@@ -20,7 +20,7 @@ public static class ObjectSerializerTest
         public void {{typeName}}TupleRoundTripsThroughAJsonArrayOfItsElementsInIndexOrder()
         {
             var serializer = new ObjectSerializer();
-            {{{typeText}}} original = {{#single}}{{#items}}new ValueTuple<{{{typeText}}}>({{{sample}}}){{/items}}{{/single}}{{^single}}({{#items}}{{{sample}}}{{^last}}, {{/last}}{{/items}}){{/single}};
+            {{{typeText}}} original = {{#singles}}new ValueTuple<{{{typeText}}}>({{{samples}}}){{/singles}}{{#multiples}}({{{samples}}}){{/multiples}};
 
             var decoded = serializer.Deserialize<{{{typeText}}}>(serializer.Serialize(original));
 
@@ -38,7 +38,7 @@ public static class ObjectSerializerTest
         }
     }
 
-{{/tupleTypes}}
+{{/csTupleTypes}}
     public class StringifyTests
     {
         [Fact(DisplayName = "models whose decimal fields are numerically equal compare equal whatever their trailing zeros")]

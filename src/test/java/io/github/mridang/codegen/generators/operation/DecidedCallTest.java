@@ -41,6 +41,15 @@ class DecidedCallTest {
   }
 
   @Test
+  void theContentTypeArgumentIsOneItemOnlyWhenTheCallerChoosesIt() {
+    assertEquals(0, call.callContentTypeArguments().size());
+    operation.vendorExtensions.put("hasMultipleConsumes", false);
+    assertEquals(0, call.callContentTypeArguments().size());
+    operation.vendorExtensions.put("hasMultipleConsumes", true);
+    assertEquals(1, call.callContentTypeArguments().size());
+  }
+
+  @Test
   void theSpecOperationIdFallsBackToTheGeneratedOne() {
     operation.operationId = "listItems";
     assertEquals("listItems", call.callSpecOperationId());
@@ -142,4 +151,5 @@ class DecidedCallTest {
             .execute(operation);
     assertEquals("id!, payload?", printed);
   }
+
 }

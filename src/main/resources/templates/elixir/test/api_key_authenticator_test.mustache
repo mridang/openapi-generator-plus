@@ -1,4 +1,4 @@
-{{#generateTests}}
+{{#elixirView.tests}}
 defmodule {{moduleName}}.Auth.ApiKeyAuthenticatorTest do
   use ExUnit.Case, async: true
 
@@ -472,4 +472,4 @@ defmodule {{moduleName}}.Auth.ApiKeyAuthenticatorTest do
     end
   end
 end
-{{/generateTests}}
+{{/elixirView.tests}}

@@ -545,7 +545,7 @@ impl {{packageName}}::auth::Authenticator for HeaderAuthenticator {
     }
 }
 
-{{#hasOAuth2AuthorizationCode}}
+{{#rustClient.authorizationCode}}
 #[tokio::test]
 /* bhv: errors037 */
 async fn throws_correct_exception() {
@@ -581,7 +581,7 @@ async fn throws_correct_exception() {
         "no request may be sent when the authenticator cannot produce credentials"
     );
 }
-{{/hasOAuth2AuthorizationCode}}
+{{/rustClient.authorizationCode}}
 
 #[tokio::test]
 /* bhv: auth021 */
@@ -2195,7 +2195,7 @@ async fn reports_a_second_401_as_unauthorized_after_exactly_one_replay() {
     assert_eq!(2, client.authorizations.lock().unwrap().len());
 }
 
-{{#hasDigestAuth}}
+{{#rustClient.digestAuth}}
 /* D192: a 401 with a Digest challenge is answered and the request replayed once. */
 
 /// The RFC 7616 example challenge.
@@ -2292,7 +2292,7 @@ async fn a_later_request_answers_the_remembered_challenge_up_front_with_the_nonc
     );
 }
 
-{{/hasDigestAuth}}
+{{/rustClient.digestAuth}}
 #[tokio::test]
 /* bhv: authintegration002 */
 async fn a_per_call_http_aware_authenticator_is_given_the_apis_client() {
@@ -5631,6 +5631,10 @@ async fn base_api_constraint_validation_names_the_path_of_a_held_model() {
         (
             Allowance::new().with_parts(vec![AllowanceTier::new().with_level(0), AllowanceTier::new().with_level(-1)]),
             "Invalid request body: parts[1].level must be greater than or equal to 0",
+        ),
+        (
+            Allowance::new().with_badges(HashSet::from([AllowanceBadge::new().with_code("bad".to_string())])),
+            "Invalid request body: badges[0].code must match the pattern ^[A-Z]+$",
         ),
     ];
     for (allowance, message) in rows {

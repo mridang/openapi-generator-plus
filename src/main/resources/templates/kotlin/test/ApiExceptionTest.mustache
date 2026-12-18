@@ -962,9 +962,7 @@ class ApiExceptionTest {
             ApiException.fromResponse(404, ResponseHeaders.of(emptyMap()), "{}", "GET", "/x", null)::class,
         )
     }
-{{#hasErrorSchemas}}
-{{#errorSchemas}}
-{{#-first}}
+{{#kotlinClient.firstErrorSchemas}}
 
     @Test
     @Tag("errors204")
@@ -977,9 +975,7 @@ class ApiExceptionTest {
         assertEquals({{sampleStatus}}, ex.statusCode)
         assertNotNull(ex.cause)
     }
-{{/-first}}
-{{/errorSchemas}}
-{{/hasErrorSchemas}}
+{{/kotlinClient.firstErrorSchemas}}
 
 
     @Test

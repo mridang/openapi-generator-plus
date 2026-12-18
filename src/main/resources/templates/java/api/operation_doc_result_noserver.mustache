@@ -1,22 +1,22 @@
     /**
-     * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
-{{#notes}}
-     * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
-{{/notes}}
-{{#vendorExtensions.op.responseSummaries}}
-     * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
-{{/vendorExtensions.op.responseSummaries}}
+     * {{{vendorExtensions.decided.opSummaryDoc}}}
+{{#vendorExtensions.javaOp.notes}}
+     * {{{.}}}
+{{/vendorExtensions.javaOp.notes}}
+{{#vendorExtensions.javaOp.responseSummaryDocs}}
+     * {{{.}}}
+{{/vendorExtensions.javaOp.responseSummaryDocs}}
 {{>api/operation_doc_examples}}
 {{>api/operation_doc_args}}
 {{>api/operation_doc_options}}
-     * @return the API result wrapping {{#returnType}}{@code {{{returnType}}}}{{/returnType}}{{^returnType}}no body{{/returnType}}
+     * @return the API result wrapping {{#vendorExtensions.javaOp.returning}}{@code {{{returnType}}}}{{/vendorExtensions.javaOp.returning}}{{#vendorExtensions.javaOp.returningNothing}}no body{{/vendorExtensions.javaOp.returningNothing}}
      * @throws ApiException if fails to make API call
 {{>api/operation_doc_throws}}
-{{#isDeprecated}}
+{{#vendorExtensions.javaOp.deprecated}}
      * @deprecated This operation is deprecated.
-{{/isDeprecated}}
-{{#externalDocs}}
-     * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
-     * @see <a href="{{{url}}}">{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}</a>
-{{/externalDocs}}
+{{/vendorExtensions.javaOp.deprecated}}
+{{#vendorExtensions.javaOp.externalDocumentation}}
+     * {{{commentText}}}
+     * @see <a href="{{{url}}}">{{{commentText}}}</a>
+{{/vendorExtensions.javaOp.externalDocumentation}}
      */

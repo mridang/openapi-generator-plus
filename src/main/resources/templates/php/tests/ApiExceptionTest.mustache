@@ -371,9 +371,7 @@ test('the error factory of an operation is chosen by exact status then range the
         ->toBe(\{{invokerPackage}}\Errors\NotFoundException::class);
 })->group('errors203');
 
-{{#hasErrorSchemas}}
-{{#errorSchemas}}
-{{#-first}}
+{{#phpSupport.firstErrorSchemas}}
 
 test('a body that does not match its declared error schema keeps the raw body and a cause', function (): void {
     $ex = \{{invokerPackage}}\Errors\{{{className}}}::fromErrorResponse({{sampleStatus}}, new ResponseHeaders([]), '[1, 2', 'GET', '/x');
@@ -383,9 +381,7 @@ test('a body that does not match its declared error schema keeps the raw body an
     expect($ex->getStatusCode())->toBe({{sampleStatus}});
     expect($ex->getPrevious())->toBeInstanceOf(SerializationException::class);
 })->group('errors204');
-{{/-first}}
-{{/errorSchemas}}
-{{/hasErrorSchemas}}
+{{/phpSupport.firstErrorSchemas}}
 
 test('from response records the request method and path without the query string', function (int $status, string $expected): void {
     $ex = ApiException::fromResponse($status, new ResponseHeaders([]), '{}', 'get', 'https://api.example.com/v2/items/7?token=secret#top');

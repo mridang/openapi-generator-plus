@@ -1,19 +1,17 @@
 let host = std::env::var("{{envBaseUrlVariable}}")?;
 let token = std::env::var("{{envTokenVariable}}")?;
 let client = {{clientClassName}}::with_token(Some(&host), Some(&token), None)?;
-{{#hasExampleOperation}}
-{{#exampleOperation}}
-let result = client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}.{{operationId}}({{#vendorExtensions.op.signatureArgs}}{{#isServer}}None, {{/isServer}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.signatureArgs}}{{#isOptions}}None{{/isOptions}}{{/vendorExtensions.op.signatureArgs}}).await;
+{{#rustClient.exampleOperations}}
+let result = client.{{#rustClient.exampleGroups}}{{clientPropertyName}}{{/rustClient.exampleGroups}}.{{operationId}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}).await;
 client.close();
-{{#returnType}}
+{{#vendorExtensions.rust.returnsValue}}
 let value = result?;
 println!("{value:?}");
-{{/returnType}}
-{{^returnType}}
+{{/vendorExtensions.rust.returnsValue}}
+{{#vendorExtensions.rust.returnsNothing}}
 result?;
-{{/returnType}}
-{{/exampleOperation}}
-{{/hasExampleOperation}}
-{{^hasExampleOperation}}
+{{/vendorExtensions.rust.returnsNothing}}
+{{/rustClient.exampleOperations}}
+{{#rustClient.noExampleOperation}}
 client.close();
-{{/hasExampleOperation}}
+{{/rustClient.noExampleOperation}}

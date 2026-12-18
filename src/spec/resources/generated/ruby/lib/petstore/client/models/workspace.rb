@@ -21,6 +21,30 @@ module Petstore::Client
   module Models
     # Model class for Workspace.
     class Workspace < Dry::Struct
+      # Allowed values of the outcome property.
+      class OutcomeEnum
+        RESERVED_NAME = 'reserved_name'
+        INVALID_PROFILE = 'invalid_profile'
+
+        # Frozen set of all allowed values, used for validation.
+        VALUES = [RESERVED_NAME, INVALID_PROFILE].freeze
+
+        def self.all_vars
+          VALUES
+        end
+
+        # Validate that +value+ is a recognized enum value.
+        #
+        # @param value [Object] the value to validate
+        # @return [Object] the value, if valid
+        # @raise [ArgumentError] if +value+ is not in {VALUES}
+        def self.validate!(value)
+          return value if value.nil? || VALUES.include?(value)
+
+          raise ArgumentError, "Unknown enum value for Workspace::OutcomeEnum: #{value.inspect} (allowed: #{VALUES.inspect})"
+        end
+      end
+
       # Attribute mapping from ruby-style variable name to JSON key.
       ATTRIBUTE_MAP = {
         accept: 'accept',
@@ -28,7 +52,11 @@ module Petstore::Client
         worker: 'worker',
         stage: 'stage',
         fallback: 'fallback',
-        channels: 'channels'
+        channels: 'channels',
+        engine: 'engine',
+        host: 'host',
+        ipam: 'IPAM',
+        outcome: 'outcome'
       }.freeze
 
       # Inverse mapping from JSON key to ruby attribute name.
@@ -43,7 +71,11 @@ module Petstore::Client
         worker: 'Thread',
         stage: 'Environment',
         fallback: 'Default',
-        channels: 'WorkspaceChannels'
+        channels: 'WorkspaceChannels',
+        engine: 'Runtime',
+        host: 'Platform',
+        ipam: 'IPAM',
+        outcome: 'Workspace::OutcomeEnum'
       }.freeze
 
       # Per-attribute OpenAPI `format` for properties whose wire form
@@ -121,6 +153,10 @@ module Petstore::Client
       attribute :stage, Types::Any.optional.meta(omittable: true)
       attribute :fallback, Types::Any.optional.meta(omittable: true)
       attribute :channels, Types::Any.optional.meta(omittable: true)
+      attribute :engine, Types::Any.optional.meta(omittable: true)
+      attribute :host, Types::Any.optional.meta(omittable: true)
+      attribute :ipam, Types::Any.optional.meta(omittable: true)
+      attribute :outcome, Types::Any.optional.meta(omittable: true)
     end
   end
 end

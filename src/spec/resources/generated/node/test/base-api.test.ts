@@ -6170,7 +6170,7 @@ describe("BaseApi constraint validation", () => {
 
     expect(transport.sends()).toBe(1);
     expect(transport.body()).toBe(
-      '{"label":"a","count":0,"ratio":0.5,"step":10,"codes":["a"],"limits":{"a":1},"tier":{"level":1,"name":"ab"},"parts":[{"level":1,"name":"ab"}]}',
+      '{"label":"a","count":0,"ratio":0.5,"step":10,"codes":["a"],"limits":{"a":1},"tier":{"level":1,"name":"ab"},"parts":[{"level":1,"name":"ab"}],"weight":1,"confirmed":true}',
     );
   });
 
@@ -6246,6 +6246,16 @@ describe("BaseApi constraint validation", () => {
       "Invalid request body: parts[1].level must be greater than or equal to 0",
     );
     expect(sends).toBe(0);
+
+    const inSet = await refusal({
+      ...valid,
+      badges: new Set([{ code: "bad" }]),
+    });
+
+    expect((inSet.error as Error).message).toBe(
+      "Invalid request body: badges[0].code must match the pattern ^[A-Z]+$",
+    );
+    expect(inSet.sends).toBe(0);
   });
 
   // bhv: models708

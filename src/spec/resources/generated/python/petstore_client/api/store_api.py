@@ -29,6 +29,7 @@ from petstore_client.models.reserve_stock_response import ReserveStockResponse
 from petstore_client.models.stock_item import StockItem
 from petstore_client.models.submit_ticket import SubmitTicket
 from petstore_client.models.swatch import Swatch
+from petstore_client.models.ticket_settings import TicketSettings
 from petstore_client.models.tree_node import TreeNode
 from petstore_client.models.workspace import Workspace
 from petstore_client._types import JsonNumber
@@ -46,6 +47,7 @@ from ..value_serializer import ValueSerializer
 from ..auth.authenticator import Authenticator
 from ..errors import ApiException
 from .options.audit_shelves_options import AuditShelvesOptions
+from .options.auditr153_options import Auditr153Options
 from .options.count_shelves_options import CountShelvesOptions
 from .options.create_account_options import CreateAccountOptions
 from .options.delete_order_options import DeleteOrderOptions
@@ -81,6 +83,7 @@ from .options.search_store_options import SearchStoreOptions
 from .options.submit_allowance_options import SubmitAllowanceOptions
 from .options.submit_ticket_options import SubmitTicketOptions
 from .options.submit_ticket0_options import SubmitTicket0Options
+from .options.tickets_settings_options import TicketsSettingsOptions
 from .options.trace_memo_options import TraceMemoOptions
 from .options.watch_notices_options import WatchNoticesOptions
 from .options.watch_order_envelopes_options import WatchOrderEnvelopesOptions
@@ -125,6 +128,20 @@ class StoreApiProtocol(Protocol):
         options: Optional[AuditShelvesOptions] = None,
     ) -> "ApiResult[AuditShelvesResponse]":
         """The ``audit_shelves`` operation with its status code, headers and body."""
+        ...
+
+    async def auditr153(
+        self,
+        options: Optional[Auditr153Options] = None,
+    ) -> None:
+        """The ``auditr153`` operation."""
+        ...
+
+    async def auditr153_with_http_info(
+        self,
+        options: Optional[Auditr153Options] = None,
+    ) -> "ApiResult[None]":
+        """The ``auditr153`` operation with its status code, headers and body."""
         ...
 
     async def count_shelves(
@@ -629,6 +646,22 @@ class StoreApiProtocol(Protocol):
         """The ``submit_ticket_0`` operation with its status code, headers and body."""
         ...
 
+    async def tickets_settings(
+        self,
+        ticket_code: StrictStr,
+        options: Optional[TicketsSettingsOptions] = None,
+    ) -> TicketSettings:
+        """The ``tickets_settings`` operation."""
+        ...
+
+    async def tickets_settings_with_http_info(
+        self,
+        ticket_code: StrictStr,
+        options: Optional[TicketsSettingsOptions] = None,
+    ) -> "ApiResult[TicketSettings]":
+        """The ``tickets_settings`` operation with its status code, headers and body."""
+        ...
+
     async def trace_memo(
         self,
         memo_id: StrictStr,
@@ -751,6 +784,49 @@ class StoreApi(BaseApi):
             url_template="/store/shelf-audit",
             request_options=options,
             decode_success=decode_success,
+        )
+
+    async def auditr153(
+        self,
+        options: Optional[Auditr153Options] = None,
+    ) -> None:
+        """Checks the ticket audit log
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :raises ApiException: if fails to make API call
+        """
+        result = await self.auditr153_with_http_info(
+            options=options,
+        )
+
+        return result.data
+
+    async def auditr153_with_http_info(
+        self,
+        options: Optional[Auditr153Options] = None,
+    ) -> "ApiResult[None]":
+        """Checks the ticket audit log (with HTTP info)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :return: ApiResult containing the response data, status code, raw body, and headers
+        :raises ApiException: if fails to make API call
+        """
+        path = "/store/tickets/audits"
+        query_params: Dict[str, Any] = {}
+        header_params: Dict[str, str] = {}
+        body = None
+        return await self._invoke_api_for_result(
+            "GET",
+            path,
+            query_params,
+            header_params,
+            body,
+            [],
+            "application/json",
+            None,
+            NO_AUTH,
+            operation_name="auditr153",
+            operation_id="AUDIT_r153",
+            url_template="/store/tickets/audits",
+            request_options=options,
         )
 
     async def count_shelves(
@@ -3134,6 +3210,85 @@ class StoreApi(BaseApi):
             operation_name="submit_ticket_0",
             operation_id="SubmitTicket",
             url_template="/store/tickets/resubmissions",
+            request_options=options,
+        )
+
+    async def tickets_settings(
+        self,
+        ticket_code: StrictStr,
+        options: Optional[TicketsSettingsOptions] = None,
+    ) -> TicketSettings:
+        """Reads the settings of a ticket
+        :param ticket_code:  (required)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :return: TicketSettings
+        :raises ApiException: if fails to make API call
+        """
+        result = await self.tickets_settings_with_http_info(
+            ticket_code,
+            options=options,
+        )
+
+        if result.data is None:
+            # This operation declares a non-void return type, so an empty /
+            # undecodable response body is a contract violation. Raise the
+            # SDK's typed ApiException (rather than an assert that vanishes
+            # under -O, or a silent None) so callers get one catchable error.
+            raise ApiException(
+                status_code=result.status_code,
+                message="Expected a response body for tickets_settings but received none",
+                response_body=result.raw_body,
+                response_headers=result.headers,
+            )
+        return result.data
+
+    async def tickets_settings_with_http_info(
+        self,
+        ticket_code: StrictStr,
+        options: Optional[TicketsSettingsOptions] = None,
+    ) -> "ApiResult[TicketSettings]":
+        """Reads the settings of a ticket (with HTTP info)
+        :param ticket_code:  (required)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :return: ApiResult containing the response data, status code, raw body, and headers
+        :raises ApiException: if fails to make API call
+        """
+        if ticket_code is None or ticket_code == "":
+            raise ValueError(
+                "Missing the required parameter 'ticket_code' when calling StoreApi.tickets_settings"
+            )
+
+        path = "/store/tickets/settings/{ticketCode}"
+        path = path.replace(
+            "{" + "ticketCode" + "}",
+            str(
+                ValueSerializer.serialize_styled(
+                    "ticketCode",
+                    ticket_code,
+                    "path",
+                    "StrictStr",
+                    None,
+                    "simple",
+                    False,
+                )
+            ),
+        )
+        query_params: Dict[str, Any] = {}
+        header_params: Dict[str, str] = {}
+        body = None
+        return await self._invoke_api_for_result(
+            "GET",
+            path,
+            query_params,
+            header_params,
+            body,
+            ["application/json"],
+            "application/json",
+            "TicketSettings",
+            NO_AUTH,
+            operation_name="tickets_settings",
+            operation_id="tickets/settings",
+            url_template="/store/tickets/settings/{ticketCode}",
             request_options=options,
         )
 

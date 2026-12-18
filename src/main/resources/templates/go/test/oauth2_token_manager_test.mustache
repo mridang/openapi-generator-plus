@@ -12,9 +12,9 @@ import (
 	"sync"
 	"sync/atomic"
 	"testing"
-{{#hasOAuth2DeviceAuthorization}}
+{{#goClient.deviceFlows}}
 	"testing/synctest"
-{{/hasOAuth2DeviceAuthorization}}
+{{/goClient.deviceFlows}}
 	"time"
 
 	"{{packageName}}/pkg"
@@ -2013,7 +2013,7 @@ func TestOAuth2TokenManager_StoppingATokenManagerTwiceIsANoOpAndALaterTokenReque
 		t.Error("a stopped manager must not send a token request")
 	}
 }
-{{#hasOAuth2DeviceAuthorization}}
+{{#goClient.deviceFlows}}
 
 // newDeviceAuthenticator builds a device authorization authenticator against
 // the scripted client.
@@ -2278,4 +2278,4 @@ func TestOAuth2TokenManager_TheGeneratedDeviceSchemeWrapperPassesTheSpecURLsAndS
 		}
 	})
 }
-{{/hasOAuth2DeviceAuthorization}}
+{{/goClient.deviceFlows}}

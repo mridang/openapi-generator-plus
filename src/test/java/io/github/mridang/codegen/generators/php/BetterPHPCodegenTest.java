@@ -58,6 +58,397 @@ class BetterPHPCodegenTest {
                 .contains("<exclude name=\"PSR1.Methods.CamelCapsMethodName\"/>"));
     }
 
+    private static Map<String, Object> printedArgument(Map<String, Object> entries) {
+        Map<String, Object> arg = new HashMap<>(entries);
+        BetterPHPCodegen.printSignatureArguments(Map.of("signatureArgs", List.of(arg)));
+        return arg;
+    }
+
+    @Test
+    void anOptionalBodyArgumentIsAUnionWithNull() {
+        Map<String, Object> arg = printedArgument(
+                Map.of("isBody", true, "nullable", true, "dataType", "Pet", "paramName", "pet"));
+        assertEquals("Pet|null $pet = null", arg.get("phpParameter"));
+        assertEquals("Pet|null $pet", arg.get("phpParameterNoDefault"));
+        assertEquals("", arg.get("phpPagedParameter"));
+    }
+
+    @Test
+    void anOptionalMixedBodyArgumentIsNoUnion() {
+        Map<String, Object> arg = printedArgument(Map.of("isBody", true, "nullable", true,
+                "untypedMixed", true, "dataType", "mixed", "paramName", "body"));
+        assertEquals("mixed $body = null", arg.get("phpParameter"));
+    }
+
+    @Test
+    void aPathArgumentIsTheSameInEveryDeclaration() {
+        Map<String, Object> arg = printedArgument(Map.of("isPath", true, "dataType", "int", "paramName", "id"));
+        assertEquals("int $id", arg.get("phpParameter"));
+        assertEquals("int $id", arg.get("phpParameterNoDefault"));
+        assertEquals("int $id", arg.get("phpPagedParameter"));
+        assertEquals("int $id", arg.get("phpPageParameter"));
+        assertEquals("$id", arg.get("phpForwardCursor"));
+        assertEquals("$id", arg.get("phpForwardUrl"));
+    }
+
+    @Test
+    void anOptionalOptionsArgumentIsNullableAndDefaultsToNewOptionsWhenPaging() {
+        Map<String, Object> arg = printedArgument(
+                Map.of("isOptions", true, "nullable", true, "dataType", "ListOptions", "paramName", "options"));
+        assertEquals("?ListOptions $options = null", arg.get("phpParameter"));
+        assertEquals("?ListOptions $options", arg.get("phpParameterNoDefault"));
+        assertEquals("?ListOptions $options = null", arg.get("phpPagedParameter"));
+        assertEquals("$pageOptions->withPageCursor($pageCursor)", arg.get("phpForwardCursor"));
+        assertEquals("$pageOptions->withPageCursor($pageOffset)", arg.get("phpForwardOffset"));
+        assertEquals("$pageOptions->withPageCursor($pageNumber)", arg.get("phpForwardNumber"));
+        assertEquals("$pageOptions", arg.get("phpForwardUrl"));
+    }
+
+    @Test
+    void aRequiredOptionsArgumentIsNullableOnlyInThePageMethod() {
+        Map<String, Object> arg = printedArgument(
+                Map.of("isOptions", true, "nullable", false, "dataType", "ListOptions", "paramName", "options"));
+        assertEquals("ListOptions $options", arg.get("phpParameter"));
+        assertEquals("?ListOptions $options", arg.get("phpPageParameter"));
+    }
+
+    @Test
+    void aServerArgumentIsDeclaredOnlyInTheFullSignature() {
+        Map<String, Object> arg = printedArgument(
+                Map.of("isServer", true, "nullable", true, "dataType", "PetServer", "paramName", "server"));
+        assertEquals("?PetServer $server = null", arg.get("phpParameter"));
+        assertEquals("", arg.get("phpParameterNoDefault"));
+    }
+
+    private static CodegenParameter printedParameter(CodegenParameter p, Map<String, Object> decorators) {
+        CodegenOperation op = new CodegenOperation();
+        op.vendorExtensions.put("op", decorators);
+        op.allParams.add(p);
+        BetterPHPCodegen.printParameterText(op, "Acme");
+        return p;
+    }
+
+    @Test
+    void aByteParameterIsBase64EncodedAsAValueAndAsItems() {
+        CodegenParameter p = new CodegenParameter();
+        p.paramName = "raw";
+        p.isByteArray = true;
+        assertEquals("\\Acme\\ObjectSerializer::encodeBase64Param($options->raw)",
+                printedParameter(p, Map.of()).vendorExtensions.get("phpStyledValue"));
+        CodegenParameter list = new CodegenParameter();
+        list.paramName = "raws";
+        list.isPathParam = true;
+        list.items = new CodegenProperty();
+        list.items.isByteArray = true;
+        assertEquals("\\Acme\\ObjectSerializer::encodeBase64Param($raws)",
+                printedParameter(list, Map.of()).vendorExtensions.get("phpStyledValue"));
+    }
+
+    @Test
+    void aDateParameterIsMarkedInItsTypeAndFormattedInAForm() {
+        CodegenParameter p = new CodegenParameter();
+        p.paramName = "day";
+        p.isDate = true;
+        printedParameter(p, Map.of());
+        assertEquals(" . '|date'", p.vendorExtensions.get("phpDateSuffix"));
+        assertEquals("ValueSerializer::formatDateOnly($options->day)", p.vendorExtensions.get("phpFormValue"));
+        assertEquals("$options->day", p.vendorExtensions.get("phpStyledValue"));
+    }
+
+    @Test
+    void theCollectionFormatIsQuotedOrNull() {
+        CodegenParameter p = new CodegenParameter();
+        p.collectionFormat = "csv";
+        assertEquals("'csv'", printedParameter(p, Map.of()).vendorExtensions.get("phpCollectionFormat"));
+        assertEquals("null",
+                printedParameter(new CodegenParameter(), Map.of()).vendorExtensions.get("phpCollectionFormat"));
+    }
+
+    @Test
+    void anOptionsGuardIsWrittenUnlessTheOptionsMustBePassed() {
+        assertEquals("$options !== null && ",
+                printedParameter(new CodegenParameter(), Map.of()).vendorExtensions.get("phpOptionsGuard"));
+        assertEquals("", printedParameter(new CodegenParameter(), Map.of("optionsParamRequired", true))
+                .vendorExtensions.get("phpOptionsGuard"));
+    }
+
+    @Test
+    void aFormFieldTakesItsGuardAndPartTypeFromItsDecorators() {
+        CodegenParameter p = new CodegenParameter();
+        p.vendorExtensions.put("param", Map.of("optionsNullable", true, "partContentType", "text/x'y"));
+        printedParameter(p, Map.of());
+        assertEquals("$options !== null && ", p.vendorExtensions.get("phpFormGuard"));
+        assertEquals("'text/x\\'y'", p.vendorExtensions.get("phpPartContentType"));
+        CodegenParameter plain = printedParameter(new CodegenParameter(), Map.of());
+        assertEquals("", plain.vendorExtensions.get("phpFormGuard"));
+        assertEquals("null", plain.vendorExtensions.get("phpPartContentType"));
+    }
+
+    @Test
+    void theDocumentationSuffixesFollowRequiredAndDeprecated() {
+        CodegenParameter p = new CodegenParameter();
+        p.required = true;
+        p.isDeprecated = true;
+        printedParameter(p, Map.of());
+        assertEquals("", p.vendorExtensions.get("phpDocNull"));
+        assertEquals(" (deprecated)", p.vendorExtensions.get("phpDeprecatedSuffix"));
+    }
+
+    private static final io.github.mridang.codegen.generators.model.DocText VARIANT_TEXT =
+            new io.github.mridang.codegen.generators.model.DocText(PhpModelDescriptor.DESCRIPTOR);
+
+    @Test
+    void aServerVariantReturnsAfterFillingItsLastVariable() {
+        Map<String, Object> view = BetterPHPCodegen.serverVariantView(Map.of("hasVariables", true,
+                "serverVariables", List.of(Map.of("name", "a"), Map.of("name", "b"))), VARIANT_TEXT);
+        Map<?, ?> templated = (Map<?, ?>) ((List<?>) java.util.Objects.requireNonNull(view.get("templated"))).get(0);
+        assertEquals(List.of(Map.of("name", "a")), templated.get("replaced"));
+        assertEquals(List.of(Map.of("name", "b")), templated.get("returned"));
+        assertEquals(List.of(), view.get("fixed"));
+    }
+
+    @Test
+    void aServerVariantWithoutVariablesReturnsItsUrl() {
+        Map<String, Object> view = BetterPHPCodegen.serverVariantView(Map.of(), VARIANT_TEXT);
+        assertEquals(List.of(), view.get("templated"));
+        assertEquals(List.of(true), view.get("fixed"));
+    }
+
+    @Test
+    void aServerVariantIsDocumentedOnlyWhenItIsDescribed() {
+        assertEquals(List.of("Prod."), BetterPHPCodegen.serverVariantView(
+                Map.of("hasDescription", true, "description", "Prod."), VARIANT_TEXT).get("docs"));
+        assertEquals(List.of(), BetterPHPCodegen.serverVariantView(Map.of(), VARIANT_TEXT).get("docs"));
+    }
+
+    @Test
+    void theStatusesOfASchemaErrorAreSeparatedByCommas() {
+        assertEquals(List.of(Map.of("status", "404", "separator", ", "), Map.of("status", "410", "separator", "")),
+                BetterPHPCodegen.schemaErrorView(Map.of("statuses", List.of("404", "410"))).get("statusRows"));
+    }
+
+    @Test
+    void aSchemaErrorUnderAFamilyTakesTheStatus() {
+        assertEquals(List.of(true),
+                BetterPHPCodegen.schemaErrorView(Map.of("parentIsFamily", true)).get("families"));
+        assertEquals(List.of(), BetterPHPCodegen.schemaErrorView(Map.of()).get("families"));
+    }
+
+    private static Map<String, Object> scheme(Object... entries) {
+        Map<String, Object> ctx = new HashMap<>();
+        for (int i = 0; i < entries.length; i += 2) {
+            ctx.put((String) entries[i], entries[i + 1]);
+        }
+        return BetterPHPCodegen.schemeAuthenticatorView(ctx);
+    }
+
+    @Test
+    void aPassThroughSchemeClassHasNoMembers() {
+        Map<String, Object> view = scheme();
+        assertEquals(List.of(List.of(), List.of(), List.of()),
+                List.of(view.get("metadata"), view.get("environments"), view.get("constructors")));
+    }
+
+    @Test
+    void theMetadataConstantIsFollowedByAnEmptyLineOnlyBeforeAnotherMember() {
+        assertEquals(List.of(Map.of("literal", "'u'", "gaps", List.of())),
+                scheme("hasOAuth2MetadataUrl", true, "oauth2MetadataUrlLiteral", "'u'").get("metadata"));
+        assertEquals(List.of(Map.of("literal", "'u'", "gaps", List.of(true))),
+                scheme("hasOAuth2MetadataUrl", true, "oauth2MetadataUrlLiteral", "'u'",
+                        "hasCredentialEnvVars", true, "credentialEnvVars", List.of()).get("metadata"));
+    }
+
+    @Test
+    void theEnvironmentTableIsFollowedByAnEmptyLineBeforeAConstructor() {
+        assertEquals(List.of(Map.of("variables", List.of(), "gaps", List.of(true))),
+                scheme("hasCredentialEnvVars", true, "credentialEnvVars", List.of(), "hasCustomConstructor", true,
+                        "constructorParams", List.of(), "superArgs", List.of()).get("environments"));
+    }
+
+    @Test
+    void aSchemeConstructorSeparatesItsParametersAndArguments() {
+        Map<String, Object> view = scheme("hasCustomConstructor", true,
+                "constructorParams", List.of(Map.of("name", "a", "type", "string"),
+                        Map.of("name", "b", "type", "?string", "sensitive", "true", "defaultNull", "true")),
+                "superArgs", List.of("$a", "$b"));
+        assertEquals(List.of(Map.of(
+                "params", List.of(
+                        Map.of("attributes", List.of(), "type", "string", "name", "a", "defaults", List.of(),
+                                "separator", ","),
+                        Map.of("attributes", List.of(true), "type", "?string", "name", "b", "defaults", List.of(true),
+                                "separator", "")),
+                "args", List.of(Map.of("value", "$a", "separator", ","), Map.of("value", "$b", "separator", "")))),
+                view.get("constructors"));
+    }
+
+    @Test
+    void aDeprecatedSchemeSaysSo() {
+        assertEquals(List.of(true), scheme("schemeDeprecated", true).get("deprecations"));
+    }
+
+    private static Map<String, Object> options(Map<String, Object> context, Map<String, Object> row) {
+        return BetterPHPCodegen.optionsView(context, List.of(row), VARIANT_TEXT);
+    }
+
+    private static Map<?, ?> only(Map<?, ?> view, String key) {
+        return (Map<?, ?>) ((List<?>) java.util.Objects.requireNonNull(view.get(key))).get(0);
+    }
+
+    @Test
+    void anOptionalOptionIsNullable() {
+        Map<String, Object> view = options(Map.of(), Map.of("paramName", "q", "phpType", "string"));
+        assertEquals("?", only(view, "optional").get("nullMark"));
+        assertEquals(List.of(), view.get("required"));
+    }
+
+    @Test
+    void anUntypedOptionTakesNoNullMark() {
+        assertEquals("", only(options(Map.of(), Map.of("untypedMixed", true)), "optional").get("nullMark"));
+    }
+
+    @Test
+    void aRequiredOptionIsNullableOnlyWhenItsSchemaIs() {
+        assertEquals("", only(options(Map.of(), Map.of("required", true)), "required").get("nullMark"));
+        assertEquals("?", only(options(Map.of(), Map.of("required", true, "requiredNullable", true)), "required")
+                .get("nullMark"));
+    }
+
+    @Test
+    void aDocumentedOptionStatesItsTypeNullAndExamples() {
+        Map<String, Object> view = options(Map.of(), Map.of("hasDocType", true, "phpDocType", "list<int>",
+                "paramName", "ids", "description", "The ids.", "exampleLines", List.of("1")));
+        Map<?, ?> doc = only(view, "docs");
+        assertEquals("|null", doc.get("nullSuffix"));
+        assertEquals(List.of("The ids."), doc.get("descriptions"));
+        assertEquals(List.of(VARIANT_TEXT.tagValue("1")), doc.get("examples"));
+    }
+
+    @Test
+    void anOptionWhoseDocTypeIsItsNativeTypeIsNotDocumented() {
+        assertEquals(List.of(), options(Map.of(), Map.of()).get("docs"));
+    }
+
+    @Test
+    void theCursorCopyReplacesOnlyTheCursor() {
+        Map<String, Object> view = BetterPHPCodegen.optionsView(Map.of("hasPageCursor", true),
+                List.of(Map.of("paramName", "after", "isPageCursor", true), Map.of("paramName", "limit")),
+                VARIANT_TEXT);
+        assertEquals(List.of(
+                Map.of("paramName", "after", "replaced", List.of(true), "kept", List.of()),
+                Map.of("paramName", "limit", "replaced", List.of(), "kept", List.of(true))),
+                only(view, "cursors").get("arguments"));
+    }
+
+    @Test
+    void anOptionsClassImportsItsModelsAndItsAuthType() {
+        Map<String, Object> view = options(Map.of("hasModelImports", true, "modelImports", List.of("Pet"),
+                "hasAuthField", true), Map.of());
+        assertEquals(List.of(Map.of("models", List.of("Pet"))), view.get("imports"));
+        assertEquals(List.of(true), view.get("auth"));
+    }
+
+    private static Map<String, Object> responseHeaders(String kind, boolean array) {
+        CodegenOperation op = new CodegenOperation();
+        org.openapitools.codegen.CodegenResponse response = new org.openapitools.codegen.CodegenResponse();
+        response.code = "200";
+        response.is2xx = true;
+        CodegenProperty item = new CodegenProperty();
+        item.isString = "string".equals(kind);
+        item.isInteger = "integer".equals(kind);
+        item.isNumber = "number".equals(kind);
+        item.isBoolean = "boolean".equals(kind);
+        item.isDateTime = "date-time".equals(kind);
+        item.dataType = kind;
+        CodegenProperty header = item;
+        if (array) {
+            header = new CodegenProperty();
+            header.isArray = true;
+            header.isContainer = true;
+            header.items = item;
+        }
+        header.baseName = "X-Value";
+        header.name = "xValue";
+        response.headers.add(header);
+        op.responses.add(response);
+        return BetterPHPCodegen.responseHeadersView(
+                io.github.mridang.codegen.generators.operation.DecidedResponseHeaders.of(op, "Probe",
+                        new BetterPHPCodegen().responseHeaderDialect()), VARIANT_TEXT);
+    }
+
+    @Test
+    void aTextHeaderIsReadAsItIs() {
+        Map<?, ?> row = only(responseHeaders("string", false), "headers");
+        assertEquals(List.of(true), row.get("texts"));
+        assertEquals(List.of(), row.get("scalars"));
+    }
+
+    @Test
+    void anIntegerHeaderIsParsedAndBringsItsParser() {
+        Map<String, Object> view = responseHeaders("integer", false);
+        assertEquals(List.of(true), only(only(view, "headers"), "scalars").get("integers"));
+        assertEquals(List.of(true), view.get("integers"));
+        assertEquals(List.of(true), view.get("parsing"));
+        assertEquals(List.of(), view.get("lists"));
+    }
+
+    @Test
+    void aListHeaderReadsItsItems() {
+        Map<String, Object> view = responseHeaders("boolean", true);
+        assertEquals(List.of(true), only(only(view, "headers"), "arrays").get("booleans"));
+        assertEquals(List.of(true), view.get("lists"));
+    }
+
+    @Test
+    void aConstrainedPropertyListsItsNullGuardNestedModelAndMessage() {
+        Map<String, Object> check = new HashMap<>(Map.of("keyword", "minLength", "limit", 2, "message", "it's short"));
+        Map<String, Object> property = new HashMap<>(Map.of("admitsNull", true, "hasNestedModel", true,
+                "nestedModel", "Tag", "checks", List.of(check)));
+        org.openapitools.codegen.CodegenModel model = new org.openapitools.codegen.CodegenModel();
+        model.vendorExtensions.put("constraintProps", List.of(property));
+        BetterPHPCodegen.printConstraintConditions(model);
+        assertEquals(List.of(true), property.get("phpNullables"));
+        assertEquals(List.of("Tag"), property.get("phpNestedModels"));
+        assertEquals(List.of(), property.get("phpNestedItems"));
+        assertEquals("it\\'s short", check.get("phpMessage"));
+    }
+
+    private static Map<String, Object> condition(boolean decimal, Map<String, Object> entries) {
+        Map<String, Object> check = new HashMap<>(entries);
+        org.openapitools.codegen.CodegenModel model = new org.openapitools.codegen.CodegenModel();
+        model.vendorExtensions.put("constraintProps",
+                List.of(new HashMap<>(Map.of("decimalNumber", decimal, "checks", List.of(check)))));
+        BetterPHPCodegen.printConstraintConditions(model);
+        Map<String, Object> chosen = new HashMap<>();
+        ((Map<?, ?>) java.util.Objects.requireNonNull(check.get("phpCondition"))).forEach((form, rows) -> {
+            if (!((List<?>) rows).isEmpty()) {
+                chosen.put(String.valueOf(form), ((List<?>) rows).get(0));
+            }
+        });
+        return chosen;
+    }
+
+    @Test
+    void eachConstraintKeywordHasItsCondition() {
+        for (String keyword : List.of("minLength", "maxLength", "minimum", "maximum", "exclusiveMinimum",
+                "exclusiveMaximum", "multipleOf")) {
+            assertEquals(Map.of(keyword, "2"), condition(false, Map.of("keyword", keyword, "limit", 2)));
+        }
+        assertEquals(Map.of("minCount", "2"), condition(false, Map.of("keyword", "minItems", "limit", 2)));
+        assertEquals(Map.of("maxCount", "2"), condition(false, Map.of("keyword", "maxItems", "limit", 2)));
+        assertEquals(Map.of("minCount", "2"), condition(false, Map.of("keyword", "minProperties", "limit", 2)));
+        assertEquals(Map.of("maxCount", "2"), condition(false, Map.of("keyword", "maxProperties", "limit", 2)));
+        assertEquals(Map.of("pattern", "/a\\'b/u"),
+                condition(false, Map.of("keyword", "pattern", "patternText", "/a'b/u")));
+    }
+
+    @Test
+    void theBoundsOfADecimalPropertyAreComparedAsDecimals() {
+        for (String keyword : List.of("minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum")) {
+            assertEquals(Map.of("decimal" + Character.toUpperCase(keyword.charAt(0)) + keyword.substring(1), "1.5"),
+                    condition(true, Map.of("keyword", keyword, "limit", "1.5")));
+        }
+    }
+
     @Test
     void quoteInNameIsEscaped() {
         assertEquals("'X-Api\\'Key'", BetterPHPCodegen.toPhpStringLiteral("X-Api'Key"));
@@ -495,6 +886,31 @@ class BetterPHPCodegenTest {
         assertTrue(parallel.find(), "the parallel job timeout is set in the rector config");
         assertTrue(Integer.parseInt(parallel.group(1)) > 120, "the timeout is longer than the 120 second default");
         assertTrue(Integer.parseInt(parallel.group(2)) < 48, "a chunk is smaller than the 48 file default");
+    }
+
+    /* One process per tool took longer than the whole benchmark limit on a large spec. */
+    @Test
+    void theFormattersRunInParallel() {
+        final String script = String.join("\n", new BetterPHPCodegen().getFormatterCommands());
+        assertThat(script)
+            .contains("opcache.jit=tracing", "export PHP_INI_SCAN_DIR=:/tmp/php-ini")
+            .contains("->setParallelConfig(new PhpCsFixer\\\\Runner\\\\Parallel\\\\ParallelConfig(")
+            .contains("php-cs-fixer fix --quiet --config=/tmp/php-cs-fixer.php")
+            .contains("xargs -0 -n1 -P \"$(nproc)\"", "vendor/bin/phpcbf \"$@\"");
+    }
+
+    /* A parallel worker returns its diffs in one message, which overflowed rector's buffer on a large spec. */
+    @Test
+    void rectorDoesNotReportDiffs() {
+        assertThat(new BetterPHPCodegen().getFormatterCommands())
+            .contains("vendor/bin/rector process --no-progress-bar --no-diffs");
+    }
+
+    /* Only phpcbf's success-with-fixes exit code is tolerated, in every shard. */
+    @Test
+    void aFailingPhpcbfShardFailsTheFormatter() {
+        assertThat(String.join("\n", new BetterPHPCodegen().getFormatterCommands()))
+            .contains("|| [ $? -eq 1 ] || { printf \"%s\\n\" \"$out\"; exit 1; }");
     }
 
     private static String generatedDefaultApi(String dir, String spec) throws IOException {

@@ -18,6 +18,7 @@ import com.example.petstore.JsonLinesStream
 import com.example.petstore.SseStream
 import com.example.petstore.StreamOptions
 import com.example.petstore.ValueSerializer
+import com.example.petstore.api.options.AUDITR153Options
 import com.example.petstore.api.options.AuditShelvesOptions
 import com.example.petstore.api.options.CountShelvesOptions
 import com.example.petstore.api.options.CreateAccountOptions
@@ -54,6 +55,7 @@ import com.example.petstore.api.options.SearchStoreOptions
 import com.example.petstore.api.options.SubmitAllowanceOptions
 import com.example.petstore.api.options.SubmitTicket0Options
 import com.example.petstore.api.options.SubmitTicketOptions
+import com.example.petstore.api.options.TicketsSettingsOptions
 import com.example.petstore.api.options.TraceMemoOptions
 import com.example.petstore.api.options.WatchNoticesOptions
 import com.example.petstore.api.options.WatchOrderEnvelopesOptions
@@ -81,6 +83,7 @@ import com.example.petstore.models.ShelfSlot
 import com.example.petstore.models.StockItem
 import com.example.petstore.models.SubmitTicket
 import com.example.petstore.models.Swatch
+import com.example.petstore.models.TicketSettings
 import com.example.petstore.models.TreeNode
 import com.example.petstore.models.Workspace
 import java.math.BigDecimal
@@ -175,6 +178,45 @@ class StoreApi :
                     else -> objectSerializer.deserialize<AuditShelvesResponse>(text)
                 }
             },
+        )
+    }
+
+    /**
+     * Checks the ticket audit log
+     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @throws ApiException if fails to make API call
+     */
+    override suspend fun auditr153(options: AUDITR153Options?) {
+        auditr153WithHttpInfo(
+            options,
+        )
+    }
+
+    /** Same as [auditr153] but returns the full [ApiResult] (status code, headers and body). */
+    override suspend fun auditr153WithHttpInfo(options: AUDITR153Options?): ApiResult<Unit> {
+        val callTimeout: Long? = options?.timeout
+        val callHeaders: Map<String, String>? = options?.headers
+        val callMaxRetries: Int? = options?.maxRetries
+        val callRawQuery: String? = options?.rawQuery
+        var path = "/store/tickets/audits"
+        val queryParams = mutableMapOf<String, Any?>()
+        val headerParams = mutableMapOf<String, String>()
+        return invokeApiForResult<Unit>(
+            "GET",
+            path,
+            queryParams,
+            headerParams,
+            null,
+            arrayOf(),
+            "application/json",
+            NoAuth,
+            "StoreApi.auditr153",
+            callTimeout = callTimeout,
+            callHeaders = callHeaders,
+            callMaxRetries = callMaxRetries,
+            callRawQuery = callRawQuery,
+            operationId = "AUDIT_r153",
+            urlTemplate = "/store/tickets/audits",
         )
     }
 
@@ -2121,6 +2163,73 @@ class StoreApi :
             callRawQuery = callRawQuery,
             operationId = "SubmitTicket",
             urlTemplate = "/store/tickets/resubmissions",
+        )
+    }
+
+    /**
+     * Reads the settings of a ticket
+     * @param ticketCode  (required)
+     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @return TicketSettings
+     * @throws ApiException if fails to make API call
+     */
+    override suspend fun ticketsSettings(
+        ticketCode: String,
+        options: TicketsSettingsOptions?,
+    ): TicketSettings =
+        ticketsSettingsWithHttpInfo(
+            ticketCode,
+            options,
+        ).let { result ->
+            result.data ?: throw ApiException(
+                result.statusCode,
+                "Expected a response body for ticketsSettings but received none",
+                result.headers,
+                result.rawBody,
+            )
+        }
+
+    /** Same as [ticketsSettings] but returns the full [ApiResult] (status code, headers and body). */
+    override suspend fun ticketsSettingsWithHttpInfo(
+        ticketCode: String,
+        options: TicketsSettingsOptions?,
+    ): ApiResult<TicketSettings> {
+        val callTimeout: Long? = options?.timeout
+        val callHeaders: Map<String, String>? = options?.headers
+        val callMaxRetries: Int? = options?.maxRetries
+        val callRawQuery: String? = options?.rawQuery
+        requireNotNull(ticketCode) {
+            "Missing the required parameter 'ticketCode' when calling StoreApi.ticketsSettings"
+        }
+        require(ticketCode.isNotEmpty()) {
+            "Missing the required parameter 'ticketCode' when calling StoreApi.ticketsSettings"
+        }
+        var path =
+            "/store/tickets/settings/{ticketCode}"
+                .replace(
+                    "{" + "ticketCode" + "}",
+                    ValueSerializer.serializeStyled("ticketCode", ticketCode, "path", "String", null, "simple", false) as String,
+                )
+        val queryParams = mutableMapOf<String, Any?>()
+        val headerParams = mutableMapOf<String, String>()
+        return invokeApiForResult<
+            TicketSettings,
+        >(
+            "GET",
+            path,
+            queryParams,
+            headerParams,
+            null,
+            arrayOf("application/json"),
+            "application/json",
+            NoAuth,
+            "StoreApi.ticketsSettings",
+            callTimeout = callTimeout,
+            callHeaders = callHeaders,
+            callMaxRetries = callMaxRetries,
+            callRawQuery = callRawQuery,
+            operationId = "tickets/settings",
+            urlTemplate = "/store/tickets/settings/{ticketCode}",
         )
     }
 

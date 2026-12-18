@@ -3,9 +3,9 @@
 namespace {{invokerPackage}}\Test;
 
 use {{invokerPackage}}\Auth\BearerAuthenticator;
-{{#bearerScheme}}
+{{#phpSupport.bearerSchemes}}
 use {{invokerPackage}}\Auth\{{className}};
-{{/bearerScheme}}
+{{/phpSupport.bearerSchemes}}
 
 test('raw token is prefixed with bearer', function (): void {
     $auth = new BearerAuthenticator('https://api.example.com', 'xyz');
@@ -150,7 +150,7 @@ test('generated scheme wrapper emits a bearer header and masks the token', funct
     expect($wrappers)->toBeGreaterThan(0);
 })->group('authbearer006');
 
-{{#bearerScheme}}
+{{#phpSupport.bearerSchemes}}
 /**
  * Runs $body with the token environment variable of {{className}} set to $value (null unsets it), then restores it.
  */
@@ -239,7 +239,7 @@ test('a passed token provider is used even when the environment holds a token', 
     });
 })->group('auth038');
 
-{{/bearerScheme}}
+{{/phpSupport.bearerSchemes}}
 test('token provider is called for every request', function (): void {
     $calls = 0;
     $auth = new BearerAuthenticator('https://api.example.com', null, function () use (&$calls): string {

@@ -1520,7 +1520,7 @@ class DefaultApiClient:
     # to avoid leaking bearer tokens / cookies / proxy credentials to an
     # attacker-controlled host. Names are compared case-insensitively.
     #
-    # The spec-declared API-key header names ({{#decided.clientHasApiKeyHeaderNames}}{{#decided.clientApiKeyHeaderNames}}{{{name}}}{{^-last}}, {{/-last}}{{/decided.clientApiKeyHeaderNames}}{{/decided.clientHasApiKeyHeaderNames}}{{^decided.clientHasApiKeyHeaderNames}}none declared in this spec{{/decided.clientHasApiKeyHeaderNames}})
+    # The spec-declared API-key header names ({{#pySdk.apiKeyHeaderNames}}{{{name}}}{{{separator}}}{{/pySdk.apiKeyHeaderNames}}{{#pySdk.noApiKeyHeaders}}none declared in this spec{{/pySdk.noApiKeyHeaders}})
     # are merged in at codegen time so an API key sent in a custom header
     # (e.g. ``X-API-Key``) is also treated as a credential and stripped on
     # a cross-origin hop, matching the canonical SDKs.
@@ -1528,11 +1528,9 @@ class DefaultApiClient:
         'authorization',
         'cookie',
         'proxy-authorization',
-        {{#decided.clientApiKeyHeaderNames}}
-        {{#nameLower}}
-        {{#lambda.quotedLiteral}}{{{nameLower}}}{{/lambda.quotedLiteral}},
-        {{/nameLower}}
-        {{/decided.clientApiKeyHeaderNames}}
+        {{#pySdk.apiKeyHeaderLiterals}}
+        {{{.}}},
+        {{/pySdk.apiKeyHeaderLiterals}}
     ])
 
     # Body-related headers that must be cleared when the follow-up has

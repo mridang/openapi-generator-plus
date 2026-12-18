@@ -12,36 +12,34 @@ import {{{.}}}
  * declared types. Build one from the headers of an `ApiResult` with [from].
  */
 class {{className}}(
-{{#decided.headers}}
-{{#hasExample}}
+{{#headerRows}}
+{{#exampleDocs}}
     /**
-{{#hasDescription}}
-     * {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
-{{/hasDescription}}
-{{^hasDescription}}
-     * The `{{{wireName}}}` response header; null when the response does not carry it.
-{{/hasDescription}}
-     * Example: `{{#lambda.kdoc}}{{{example}}}{{/lambda.kdoc}}`
+{{#exampleDescriptions}}
+     * {{{.}}}
+{{/exampleDescriptions}}
+{{#exampleFallbacks}}
+     * The `{{{header.wireName}}}` response header; null when the response does not carry it.
+{{/exampleFallbacks}}
+     * Example: `{{{header.headerExampleDoc}}}`
      */
-{{/hasExample}}
-{{^hasExample}}
-{{#hasDescription}}
-    /** {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}} */
-{{/hasDescription}}
-{{^hasDescription}}
-    /** The `{{{wireName}}}` response header; null when the response does not carry it. */
-{{/hasDescription}}
-{{/hasExample}}
-    val {{varName}}: {{{fieldType}}}? = null,
-{{/decided.headers}}
+{{/exampleDocs}}
+{{#plainDocs}}
+    /** {{{.}}} */
+{{/plainDocs}}
+{{#plainFallbacks}}
+    /** The `{{{header.wireName}}}` response header; null when the response does not carry it. */
+{{/plainFallbacks}}
+    val {{header.varName}}: {{{header.fieldType}}}? = null,
+{{/headerRows}}
 ) {
     companion object {
-{{#decided.usesIntegral}}
+{{#integralPatterns}}
         private val INTEGER = Regex("[+-]?[0-9]+")
-{{/decided.usesIntegral}}
-{{#decided.usesFractional}}
+{{/integralPatterns}}
+{{#fractionalPatterns}}
         private val DECIMAL = Regex("[+-]?([0-9]+(\\.[0-9]*)?|\\.[0-9]+)([eE][+-]?[0-9]+)?")
-{{/decided.usesFractional}}
+{{/fractionalPatterns}}
 
         /**
          * Reads the declared headers from the response headers of a call, matching each name in
@@ -54,72 +52,79 @@ class {{className}}(
          */
         fun from(headers: ResponseHeaders): {{className}} =
             {{className}}(
-{{#decided.headers}}
-{{#setCookie}}
-                {{varName}} = headers.getAll("{{{wireName}}}").takeIf { it.isNotEmpty() },
-{{/setCookie}}
-{{^setCookie}}
-{{#isArray}}
-                {{varName}} =
-                    headers.getAll("{{{wireName}}}").takeIf { it.isNotEmpty() }
+{{#headerRows}}
+{{#lineReads}}
+                {{header.varName}} = headers.getAll("{{{header.wireName}}}").takeIf { it.isNotEmpty() },
+{{/lineReads}}
+{{#textListReads}}
+                {{header.varName}} =
+                    headers.getAll("{{{header.wireName}}}").takeIf { it.isNotEmpty() }
                         ?.flatMap { it.split(',') }
-                        ?.map { {{#parser}}{{parser}}("{{{wireName}}}", it.trim()){{/parser}}{{^parser}}it.trim(){{/parser}} },
-{{/isArray}}
-{{^isArray}}
-                {{varName}} = header(headers, "{{{wireName}}}"){{#parser}}?.let { {{parser}}("{{{wireName}}}", it) }{{/parser}},
-{{/isArray}}
-{{/setCookie}}
-{{/decided.headers}}
+                        ?.map { it.trim() },
+{{/textListReads}}
+{{#parsedListReads}}
+                {{header.varName}} =
+                    headers.getAll("{{{header.wireName}}}").takeIf { it.isNotEmpty() }
+                        ?.flatMap { it.split(',') }
+                        ?.map { {{{.}}}("{{{header.wireName}}}", it.trim()) },
+{{/parsedListReads}}
+{{#textReads}}
+                {{header.varName}} = header(headers, "{{{header.wireName}}}"),
+{{/textReads}}
+{{#parsedReads}}
+                {{header.varName}} = header(headers, "{{{header.wireName}}}")?.let { {{{.}}}("{{{header.wireName}}}", it) },
+{{/parsedReads}}
+{{/headerRows}}
             )
 
         private fun header(
             headers: ResponseHeaders,
             name: String,
         ): String? = headers[name]
-{{#decided.usesParser}}
+{{#parserErrors}}
 
         private fun invalid(
             name: String,
             kind: String,
             value: String,
         ): SerializationException = SerializationException("Response header '$name' is not a valid $kind: '$value'")
-{{/decided.usesParser}}
-{{#decided.usesInteger}}
+{{/parserErrors}}
+{{#integerParsers}}
 
         private fun parseInteger(
             name: String,
             value: String,
         ): Int = value.takeIf { INTEGER.matches(it) }?.toIntOrNull() ?: throw invalid(name, "integer", value)
-{{/decided.usesInteger}}
-{{#decided.usesLong}}
+{{/integerParsers}}
+{{#longParsers}}
 
         private fun parseLong(
             name: String,
             value: String,
         ): Long = value.takeIf { INTEGER.matches(it) }?.toLongOrNull() ?: throw invalid(name, "long", value)
-{{/decided.usesLong}}
-{{#decided.usesDouble}}
+{{/longParsers}}
+{{#doubleParsers}}
 
         private fun parseDouble(
             name: String,
             value: String,
         ): Double = value.takeIf { DECIMAL.matches(it) }?.toDoubleOrNull() ?: throw invalid(name, "number", value)
-{{/decided.usesDouble}}
-{{#decided.usesFloat}}
+{{/doubleParsers}}
+{{#floatParsers}}
 
         private fun parseFloat(
             name: String,
             value: String,
         ): Float = value.takeIf { DECIMAL.matches(it) }?.toFloatOrNull() ?: throw invalid(name, "number", value)
-{{/decided.usesFloat}}
-{{#decided.usesDecimal}}
+{{/floatParsers}}
+{{#decimalParsers}}
 
         private fun parseDecimal(
             name: String,
             value: String,
         ): BigDecimal = value.takeIf { DECIMAL.matches(it) }?.toBigDecimalOrNull() ?: throw invalid(name, "number", value)
-{{/decided.usesDecimal}}
-{{#decided.usesDateTime}}
+{{/decimalParsers}}
+{{#dateTimeParsers}}
 
         private fun parseDateTime(
             name: String,
@@ -130,8 +135,8 @@ class {{className}}(
             } catch (e: DateTimeParseException) {
                 throw SerializationException("Response header '$name' is not a valid date-time: '$value'", e)
             }
-{{/decided.usesDateTime}}
-{{#decided.usesBoolean}}
+{{/dateTimeParsers}}
+{{#booleanParsers}}
 
         private fun parseBoolean(
             name: String,
@@ -142,6 +147,6 @@ class {{className}}(
                 "false" -> false
                 else -> throw invalid(name, "boolean", value)
             }
-{{/decided.usesBoolean}}
+{{/booleanParsers}}
     }
 }

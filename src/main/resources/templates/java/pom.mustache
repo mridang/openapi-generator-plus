@@ -5,12 +5,12 @@
     <artifactId>{{artifactId}}</artifactId>
     <packaging>jar</packaging>
     <name>{{artifactId}}</name>
-    <description>{{#appDescription}}<![CDATA[{{#lambda.unescapeDocComment}}{{{appDescription}}}{{/lambda.unescapeDocComment}}]]>{{/appDescription}}{{^appDescription}}{{artifactId}}{{/appDescription}}</description>
+    <description>{{#javaFiles.descriptions}}<![CDATA[{{{.}}}]]>{{/javaFiles.descriptions}}{{#javaFiles.undescribed}}{{artifactId}}{{/javaFiles.undescribed}}</description>
     <version>{{artifactVersion}}</version>
 
-{{#homepageUrl}}
-    <url>{{homepageUrl}}</url>
-{{/homepageUrl}}
+{{#javaFiles.homepages}}
+    <url>{{.}}</url>
+{{/javaFiles.homepages}}
 
     <licenses>
         <license>
@@ -18,39 +18,37 @@
             <url>{{licenseUrl}}</url>
         </license>
     </licenses>
-{{#infoContactName}}
+{{#javaFiles.organizations}}
 
     <organization>
-        <name>{{infoContactName}}</name>
-{{#infoContactUrl}}
-        <url>{{infoContactUrl}}</url>
-{{/infoContactUrl}}
+        <name>{{name}}</name>
+{{#urls}}
+        <url>{{.}}</url>
+{{/urls}}
     </organization>
-{{/infoContactName}}
-{{#authorList}}
-{{#-first}}
+{{/javaFiles.organizations}}
+{{#javaFiles.developerBlocks}}
 
     <developers>
-{{/-first}}
+{{#developers}}
         <developer>
             <name>{{name}}</name>
         </developer>
-{{#-last}}
+{{/developers}}
     </developers>
-{{/-last}}
-{{/authorList}}
-{{#repositoryUrl}}
+{{/javaFiles.developerBlocks}}
+{{#javaFiles.repositories}}
 
     <scm>
-        <url>{{repositoryUrl}}</url>
+        <url>{{.}}</url>
     </scm>
-{{/repositoryUrl}}
-{{#issueTrackerUrl}}
+{{/javaFiles.repositories}}
+{{#javaFiles.issueTrackers}}
 
     <issueManagement>
-        <url>{{issueTrackerUrl}}</url>
+        <url>{{.}}</url>
     </issueManagement>
-{{/issueTrackerUrl}}
+{{/javaFiles.issueTrackers}}
 
     <build>
         <plugins>
@@ -124,7 +122,10 @@
                              cannot be silenced without an inline
                              @SuppressWarnings (which the house rule forbids), so
                              it is disabled project-wide here. -->
-                        <arg>-Xplugin:ErrorProne -Xep:InlineMeSuggester:OFF -Xep:TypeParameterUnusedInFormals:OFF -Xep:NullAway:ERROR -XepOpt:NullAway:AnnotatedPackages={{invokerPackage}}</arg>
+                        <!-- VariableNameSameAsType fires on a property named exactly like
+                             its schema type (IPAM IPAM). Both names come from the OpenAPI
+                             document and are the same in every SDK. -->
+                        <arg>-Xplugin:ErrorProne -Xep:InlineMeSuggester:OFF -Xep:TypeParameterUnusedInFormals:OFF -Xep:VariableNameSameAsType:OFF -Xep:NullAway:ERROR -XepOpt:NullAway:AnnotatedPackages={{invokerPackage}}</arg>
                         <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED</arg>
                         <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED</arg>
                         <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.main=ALL-UNNAMED</arg>
@@ -199,7 +200,7 @@
                 <artifactId>build-helper-maven-plugin</artifactId>
                 <version>3.6.1</version>
                 <executions>
-{{#generateTests}}
+{{#javaFiles.tests}}
                     <execution>
                         <id>add-spec-sources</id>
                         <phase>generate-test-sources</phase>
@@ -212,8 +213,8 @@
                             </sources>
                         </configuration>
                     </execution>
-{{/generateTests}}
-{{#generateExamples}}
+{{/javaFiles.tests}}
+{{#javaFiles.examples}}
                     <execution>
                         <!-- The examples compile as test sources, so `mvn test-compile`
                              builds them with the same compiler checks and they never
@@ -229,10 +230,10 @@
                             </sources>
                         </configuration>
                     </execution>
-{{/generateExamples}}
+{{/javaFiles.examples}}
                 </executions>
             </plugin>
-{{#generateTests}}
+{{#javaFiles.tests}}
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-failsafe-plugin</artifactId>
@@ -255,7 +256,7 @@
                     <reuseForks>true</reuseForks>
                 </configuration>
             </plugin>
-{{/generateTests}}
+{{/javaFiles.tests}}
             <plugin>
                 <groupId>com.diffplug.spotless</groupId>
                 <artifactId>spotless-maven-plugin</artifactId>
@@ -264,12 +265,12 @@
                     <java>
                         <includes>
                             <include>src/main/java/**/*.java</include>
-{{#generateTests}}
+{{#javaFiles.tests}}
                             <include>src/test/java/**/*.java</include>
-{{/generateTests}}
-{{#generateExamples}}
+{{/javaFiles.tests}}
+{{#javaFiles.examples}}
                             <include>src/examples/java/**/*.java</include>
-{{/generateExamples}}
+{{/javaFiles.examples}}
                         </includes>
                         <googleJavaFormat>
                             <!-- Pin a google-java-format release that runs
@@ -377,7 +378,7 @@
                     <notimestamp>true</notimestamp>
                 </configuration>
             </plugin>
-{{#generateExamples}}
+{{#javaFiles.examples}}
             <plugin>
                 <!-- `make examples-run` runs the quickstart on the test class path,
                      where the examples are compiled. -->
@@ -389,7 +390,7 @@
                     <classpathScope>test</classpathScope>
                 </configuration>
             </plugin>
-{{/generateExamples}}
+{{/javaFiles.examples}}
         </plugins>
     </build>
 
@@ -473,7 +474,7 @@
             <version>3.27.7</version>
             <scope>test</scope>
         </dependency>
-{{#generateTests}}
+{{#javaFiles.tests}}
         <dependency>
             <groupId>net.datafaker</groupId>
             <artifactId>datafaker</artifactId>
@@ -492,7 +493,7 @@
             <version>1.21.4</version>
             <scope>test</scope>
         </dependency>
-{{/generateTests}}
+{{/javaFiles.tests}}
     </dependencies>
 
     <properties>

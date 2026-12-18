@@ -354,6 +354,85 @@ class BetterGoCodegenTest {
   }
 
   @Test
+  @DisplayName("an operation is stamped with its escaped path, its id and the name of its method")
+  void operationTextsSpellTheNames() {
+    final CodegenOperation op = new CodegenOperation();
+    op.operationId = "Watch";
+    op.path = "/a\"b";
+    Map<String, Object> texts = BetterGoCodegen.operationTexts(op, Map.of());
+    assertEquals("/a\\\"b", texts.get("goUrlTemplateLiteral"));
+    assertEquals("Watch", texts.get("goMethodName"));
+    assertEquals("WatchStream", BetterGoCodegen.operationTexts(op,
+        Map.of("streamOnly", true, "streamMethodName", "WatchStream")).get("goMethodName"));
+  }
+
+  private static CodegenParameter decidedParam(String name, boolean required) {
+    final CodegenParameter p = new CodegenParameter();
+    p.paramName = name.toLowerCase(java.util.Locale.ROOT);
+    p.baseName = p.paramName;
+    p.nameInPascalCase = name;
+    p.required = required;
+    p.vendorExtensions.put("decided",
+        io.github.mridang.codegen.generators.operation.DecidedParameter.of(p, "string", "getX", false));
+    return p;
+  }
+
+  @Test
+  @DisplayName("a plain form field does not keep its reserved characters")
+  void parameterTextsSpellThePlainValue() {
+    final CodegenParameter p = decidedParam("Name", false);
+    final Map<String, Object> texts = BetterGoCodegen.parameterTexts(p,
+        io.github.mridang.codegen.generators.operation.DecidedParameter.of(p, "string", "getX", false));
+    assertEquals("false", texts.get("goAllowReserved"));
+  }
+
+  @Test
+  @DisplayName("a model field is masked, replaced and preset by value only when it is required and not nullable")
+  void fieldSyntaxFollowsThePointer() {
+    final Map<String, Object> values = Map.of("name", "Token");
+    final Map<String, String> plain =
+        new BetterGoCodegen().fieldSyntax().write(true, false, false, values::get);
+    assertEquals("\tmasked.Token = \"***\"", plain.get("mask"));
+    assertEquals("\to.Token = value", plain.get("with"));
+    assertEquals("\t\tToken: defaultToken,", plain.get("preset"));
+    for (final Map<String, String> pointer : List.of(
+        new BetterGoCodegen().fieldSyntax().write(true, true, false, values::get),
+        new BetterGoCodegen().fieldSyntax().write(false, false, false, values::get),
+        new BetterGoCodegen().fieldSyntax().write(false, true, false, values::get))) {
+      assertEquals("\tif masked.Token != nil {\n\t\tmask := \"***\"\n\t\tmasked.Token = &mask\n\t}",
+          pointer.get("mask"));
+      assertEquals("\to.Token = &value", pointer.get("with"));
+      assertEquals("\t\tToken: &defaultToken,", pointer.get("preset"));
+    }
+  }
+
+  @Test
+  @DisplayName("a declared server is written with escaped literals and one row per variable")
+  void serverTextsSpellTheVariables() {
+    final Map<String, Object> texts = BetterGoCodegen.serverTexts(Map.of(
+        "serverUrl", "https://{region}.example.com", "serverDescription", "say \"hi\"",
+        "serverVariables", List.of(
+            Map.of("varName", "region", "varDefault", "eu", "varEnumValues", List.of("eu", "us")),
+            Map.of("varName", "port", "varDefault", "443", "varDescription", "the port"))));
+    assertEquals("", texts.get("goNameLiteral"));
+    assertEquals("say \\\"hi\\\"", texts.get("goDescriptionLiteral"));
+    assertEquals(List.of(Map.of("variables", List.of(
+        Map.of("nameLiteral", "region", "defaultLiteral", "eu", "descriptionLiteral", "",
+            "enums", List.of(Map.of("values", List.of(
+                Map.of("value", "eu", "separator", ", "), Map.of("value", "us", "separator", "")))),
+            "open", List.of()),
+        Map.of("nameLiteral", "port", "defaultLiteral", "443", "descriptionLiteral", "the port",
+            "enums", List.of(), "open", List.of(true))))), texts.get("goVariableBlocks"));
+  }
+
+  @Test
+  @DisplayName("a server without variables has no block of variables")
+  void serverTextsWithoutVariables() {
+    assertEquals(List.of(),
+        BetterGoCodegen.serverTexts(Map.of("serverUrl", "/")).get("goVariableBlocks"));
+  }
+
+  @Test
   void serverSelectorPlacement() {
     org.junit.jupiter.api.Assertions.assertEquals(ServerPlacement.MOVED_BEFORE_OPTIONS, new BetterGoCodegen().serverPlacement());
   }

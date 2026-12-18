@@ -22,6 +22,8 @@ import { DocumentsApi } from "./api/documents-api.js";
 import type { DocumentsApiInterface } from "./api/documents-api.js";
 import { HealthApi } from "./api/health-api.js";
 import type { HealthApiInterface } from "./api/health-api.js";
+import { NoticesApi } from "./api/notices-api.js";
+import type { NoticesApiInterface } from "./api/notices-api.js";
 import { PetApi } from "./api/pet-api.js";
 import type { PetApiInterface } from "./api/pet-api.js";
 import { ProblemsApi } from "./api/problems-api.js";
@@ -157,6 +159,8 @@ export interface ClientInterface {
   readonly documents: DocumentsApiInterface;
   /** API operations for the HealthApi group. */
   readonly health: HealthApiInterface;
+  /** API operations for the NoticesApi group. */
+  readonly notices: NoticesApiInterface;
   /** API operations for the PetApi group. */
   readonly pet: PetApiInterface;
   /** API operations for the ProblemsApi group. */
@@ -215,6 +219,8 @@ export class Client implements ClientInterface {
   public readonly documents: DocumentsApi;
   /** API operations for the HealthApi group. */
   public readonly health: HealthApi;
+  /** API operations for the NoticesApi group. */
+  public readonly notices: NoticesApi;
   /** API operations for the PetApi group. */
   public readonly pet: PetApi;
   /** API operations for the ProblemsApi group. */
@@ -359,6 +365,7 @@ export class Client implements ClientInterface {
       schemes,
     );
     this.health = new HealthApi(apiClient, config, authenticator, schemes);
+    this.notices = new NoticesApi(apiClient, config, authenticator, schemes);
     this.pet = new PetApi(apiClient, config, authenticator, schemes);
     this.problems = new ProblemsApi(apiClient, config, authenticator, schemes);
     this.store = new StoreApi(apiClient, config, authenticator, schemes);
