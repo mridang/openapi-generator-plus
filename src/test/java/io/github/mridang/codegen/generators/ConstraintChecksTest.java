@@ -8,9 +8,11 @@ import io.github.mridang.codegen.generators.model.SharedModelGenerator;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.media.ArraySchema;
+import io.swagger.v3.oas.models.media.ComposedSchema;
 import io.swagger.v3.oas.models.media.IntegerSchema;
 import io.swagger.v3.oas.models.media.NumberSchema;
 import io.swagger.v3.oas.models.media.ObjectSchema;
+import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.media.StringSchema;
 import java.math.BigDecimal;
 import java.util.List;
@@ -90,6 +92,49 @@ class ConstraintChecksTest {
     ConstraintChecks.mark(
         Map.of("LiveServerEvent", modelsMap),
         new OpenAPI().components(new Components().addSchemas("LiveServerEvent", base)));
+
+    assertEquals(null, model.vendorExtensions.get("constraintProps"));
+  }
+
+  @Test
+  @DisplayName("a schema that wraps one anyOf in an allOf is a union, so it gets no validator of its own")
+  void wrappedUnionIsNotAPlainStruct() {
+    final StringSchema code = new StringSchema();
+    code.setMaxLength(3);
+    final ObjectSchema member = new ObjectSchema();
+    member.addProperty("code", code);
+    final ComposedSchema either = new ComposedSchema();
+    either.addProperty("code", code);
+    either.addAnyOfItem(new Schema<>().$ref("#/components/schemas/Member"));
+    either.addAnyOfItem(new Schema<>().$ref("#/components/schemas/Other"));
+    final ComposedSchema wrapper = new ComposedSchema();
+    wrapper.addAllOfItem(new Schema<>().$ref("#/components/schemas/Either"));
+    final Map<String, Schema<?>> schemas =
+        Map.of("Member", member, "Other", new ObjectSchema(), "Either", either, "Wrapper", wrapper);
+    final CodegenProperty prop = new CodegenProperty();
+    prop.baseName = "code";
+    prop.isString = true;
+    prop.maxLength = 3;
+    final CodegenModel model = new CodegenModel();
+    model.classname = "Wrapper";
+    model.schemaName = "Wrapper";
+    model.allVars = List.of(prop);
+    model.vars = List.of(prop);
+    model.vendorExtensions.put(
+        "decided",
+        SharedModelGenerator.generate(schemas, DartModelDescriptor.DESCRIPTOR).models().entrySet().stream()
+            .filter(e -> e.getKey().toString().contains("Wrapper"))
+            .findFirst()
+            .orElseThrow()
+            .getValue());
+    final ModelMap modelMap = new ModelMap();
+    modelMap.setModel(model);
+    final ModelsMap modelsMap = new ModelsMap();
+    modelsMap.setModels(List.of(modelMap));
+
+    final Components components = new Components();
+    schemas.forEach(components::addSchemas);
+    ConstraintChecks.mark(Map.of("Wrapper", modelsMap), new OpenAPI().components(components));
 
     assertEquals(null, model.vendorExtensions.get("constraintProps"));
   }

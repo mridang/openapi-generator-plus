@@ -198,6 +198,12 @@ public final class ConstraintChecks {
      * too, even when its variants are not listed on it, so it is not a plain struct.
      */
     private static boolean isPlainObject(CodegenModel model) {
+        // A schema that wraps a single union in an allOf has no oneOf or anyOf of its own, but the decided
+        // model is a union all the same and the generated type has no properties to validate.
+        final Object decided = model.vendorExtensions.get("decided");
+        if (decided instanceof DecidedModel && ((DecidedModel) decided).kind() != DecidedModel.Kind.OBJECT) {
+            return false;
+        }
         return !model.isEnum
                 && model.discriminator == null
                 && (model.oneOf == null || model.oneOf.isEmpty())

@@ -4778,6 +4778,17 @@ components:
         initials:
           type: string
           maxLength: 10
+    # A schema that wraps a single anyOf in an allOf is the union: it has no properties of its own, so the
+    # request body validator must not read the members' properties from it.
+    DossierEnvelope:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/DossierEither'
+    DossierEither:
+      type: object
+      anyOf:
+        - $ref: '#/components/schemas/DossierLetter'
+        - $ref: '#/components/schemas/DossierParcel'
     # Issue #435: the enum of a property whose name starts with a symbol is named from its letters.
     DossierClassification:
       type: object
