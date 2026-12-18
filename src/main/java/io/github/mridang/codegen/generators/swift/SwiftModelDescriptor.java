@@ -33,7 +33,8 @@ public final class SwiftModelDescriptor {
             "String", "Int", "Bool", "Double", "Float", "Data", "Date", "URL", "UUID", "Decimal",
             "Array", "Dictionary", "Set", "Optional", "Any", "Void", "Never", "Codable", "Encodable",
             "Decodable", "Hashable", "Equatable", "Sendable", "Duration", "DateComponents",
-            "TimeInterval");
+            "TimeInterval", "Int8", "Int16", "Int32", "Int64", "UInt", "UInt8", "UInt16", "UInt32", "UInt64",
+            "Character", "Result", "Error");
 
     /** The Swift primitives and Foundation value types a type mapping can name. */
     private static final Set<String> PRIMITIVES = Set.of(
