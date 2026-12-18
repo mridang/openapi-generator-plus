@@ -230,14 +230,19 @@ class EventStreamTest {
     assertEquals(
         List.of("a", "b"),
         parts(
-            "preamble\r\n"
-                + "--XYZ\r\n"
-                + "Content-Type: application/json\r\n\r\n"
-                + "a\r\n"
-                + "--XYZ\r\n\r\n"
-                + "b\r\n"
-                + "--XYZ--\r\n"
-                + "epilogue\r\n",
+            String.join(
+                "\r\n",
+                "preamble",
+                "--XYZ",
+                "Content-Type: application/json",
+                "",
+                "a",
+                "--XYZ",
+                "",
+                "b",
+                "--XYZ--",
+                "epilogue",
+                ""),
             "multipart/mixed; boundary=XYZ"));
   }
 
