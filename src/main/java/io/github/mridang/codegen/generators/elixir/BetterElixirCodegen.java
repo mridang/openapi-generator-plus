@@ -765,6 +765,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             filePlan.add("api_stream_response.mustache", libDir, "api_stream_response.ex");
             filePlan.add("body_source.mustache", libDir, "body_source.ex");
             filePlan.add("byte_stream.mustache", libDir, "byte_stream.ex");
+            filePlan.add("secret_string.mustache", libDir, "secret_string.ex");
             filePlan.add("stream_body.mustache", libDir, "stream_body.ex");
             filePlan.add("event_stream.mustache", libDir, "event_stream.ex");
             filePlan.add("server_sent_event.mustache", libDir, "server_sent_event.ex");

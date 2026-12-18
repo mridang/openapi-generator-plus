@@ -543,6 +543,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 filePlan.add("paginator.mustache", "pkg", "paginator.go");
                 filePlan.add("link_header.mustache", "pkg", "link_header.go");
                 filePlan.add("byte_stream.mustache", "pkg", "byte_stream.go");
+                filePlan.add("secret_string.mustache", "pkg", "secret_string.go");
                 filePlan.add("event_stream.mustache", "pkg", "event_stream.go");
                 filePlan.add(
                         "server_sent_event.mustache", "pkg", "server_sent_event.go");

@@ -526,6 +526,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
             filePlan.add("link_header.mustache", srcDir, "LinkHeader.swift");
             filePlan.add("errors/pagination_error.mustache", errorsDir, "PaginationException.swift");
             filePlan.add("byte_stream.mustache", srcDir, "ByteStream.swift");
+            filePlan.add("secret_string.mustache", srcDir, "SecretString.swift");
             filePlan.add("stream_transfer.mustache", srcDir, "StreamTransfer.swift");
             filePlan.add("event_stream.mustache", srcDir, "EventStream.swift");
             filePlan.add("server_sent_event.mustache", srcDir, "ServerSentEvent.swift");

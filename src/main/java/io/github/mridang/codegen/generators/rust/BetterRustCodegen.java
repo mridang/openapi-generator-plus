@@ -477,6 +477,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                         "api_stream_response.mustache", "src", "api_stream_response.rs");
                 filePlan.add("body_source.mustache", "src", "body_source.rs");
                 filePlan.add("byte_stream.mustache", "src", "byte_stream.rs");
+                filePlan.add("secret_string.mustache", "src", "secret_string.rs");
                 filePlan.add("event_stream.mustache", "src", "event_stream.rs");
                 filePlan.add(
                         "server_sent_event.mustache", "src", "server_sent_event.rs");
