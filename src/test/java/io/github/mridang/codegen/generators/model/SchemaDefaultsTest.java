@@ -25,13 +25,19 @@ class SchemaDefaultsTest {
     private static final class PlainHost implements SchemaDefaults.Host {
         private final ModelDescriptor descriptor;
         private final OpenAPI openAPI = new OpenAPI();
+        private final String elementText;
 
         PlainHost() {
             this(JavaModelDescriptor.DESCRIPTOR);
         }
 
         PlainHost(ModelDescriptor descriptor) {
+            this(descriptor, descriptor.scalarText(TypeNode.ScalarKind.STRING));
+        }
+
+        PlainHost(ModelDescriptor descriptor, String elementText) {
             this.descriptor = descriptor;
+            this.elementText = elementText;
         }
 
         @Override
@@ -86,7 +92,7 @@ class SchemaDefaultsTest {
 
         @Override
         public String typeText(Schema<?> schema) {
-            return descriptor.scalarText(TypeNode.ScalarKind.STRING);
+            return elementText;
         }
 
         @Override
@@ -121,6 +127,16 @@ class SchemaDefaultsTest {
     void aNumberWithNoFormatIsAFloatLiteralWhereTheLanguageDeclaresItAsTheDoubleFloat() {
         SchemaDefaults go = new SchemaDefaults(new PlainHost(io.github.mridang.codegen.generators.go.GoModelDescriptor.DESCRIPTOR));
         assertEquals("125", go.of(new io.swagger.v3.oas.models.media.NumberSchema()._default(new java.math.BigDecimal("125"))));
+    }
+
+    @Test
+    void aFreeFormObjectInAListDefaultIsAMapOfTheAnyTypeWhereTheModelDeclaresIt() {
+        SchemaDefaults go = new SchemaDefaults(new PlainHost(
+                io.github.mridang.codegen.generators.go.GoModelDescriptor.DESCRIPTOR, "any"));
+        ArraySchema objects = new ArraySchema();
+        objects.setItems(new io.swagger.v3.oas.models.media.ObjectSchema());
+        objects.setDefault(List.of());
+        assertEquals("[]map[string]any{}", go.of(objects));
     }
 
     @Test
