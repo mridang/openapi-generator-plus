@@ -452,3 +452,6 @@ loop vendorExtensions.py.formReservedAllowed
 loop vendorExtensions.py.formReservedEncoded
 loop vendorExtensions.py.bodyNames
 loop vendorExtensions.py.noBody
+loop vendorExtensions.op.scopedCalls
+loop schemes
+loop scopes

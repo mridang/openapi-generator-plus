@@ -10,7 +10,7 @@
 from __future__ import annotations
 
 from datetime import date
-from typing import List, Optional
+from typing import Dict, List, Optional
 
 from pydantic import ConfigDict, Field, StrictBool, StrictInt, StrictStr
 
@@ -36,6 +36,8 @@ class SetPetPreferencesRequest(ApiModel):
     snooze: Optional[ProtobufDuration] = Field(default=None, alias="snooze")
     route: Optional[StrictStr] = Field(default=None, alias="route")
     aliases: Optional[List[StrictStr]] = Field(default=None, alias="aliases")
+    limits: Optional[Dict[str, StrictInt]] = Field(default=None, alias="limits")
+    labels: Optional[List[StrictStr]] = Field(default=None, alias="labels")
 
     # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs

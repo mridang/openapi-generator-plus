@@ -248,6 +248,8 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `exportOrderLines`       | `GET /store/orders/lines`                   | none                                     |
 | `exportOrders`           | `GET /store/orders/export`                  | none                                     |
 | `exportOrdersSequence`   | `GET /store/orders/sequence`                | none                                     |
+| `followOrders`           | `GET /store/orders/feed`                    | none                                     |
+| `followOrders`           | `GET /store/orders/feed`                    | none                                     |
 | `getAuditTrail`          | `GET /store/audit`                          | none                                     |
 | `getBySwatch`            | `GET /store/by-swatch/{pathSwatch}`         | none                                     |
 | `getDefaults`            | `GET /store/defaults`                       | none                                     |
@@ -466,9 +468,9 @@ import { Client } from "petstore-client";
 
 async function readEvents(
   client: Client,
-  ...args: Parameters<Client["store"]["watchNoticesStream"]>
+  ...args: Parameters<Client["store"]["followOrdersStream"]>
 ): Promise<void> {
-  const feed = await client.store.watchNoticesStream(...args);
+  const feed = await client.store.followOrdersStream(...args);
   try {
     for await (const event of feed) {
       console.log(event.data);

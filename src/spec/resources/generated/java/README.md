@@ -176,11 +176,12 @@ class JsonLinesFeed {
 ```java file
 import com.example.petstore.SseStream;
 import com.example.petstore.Client;
-import com.example.petstore.api.options.WatchNoticesOptions;
+import com.example.petstore.models.Order;
+import com.example.petstore.api.options.FollowOrdersOptions;
 
 class SseFeed {
-    static void read(Client client, WatchNoticesOptions options) {
-        try (SseStream<String> feed = client.store.watchNoticesStream(options)) {
+    static void read(Client client, FollowOrdersOptions options) {
+        try (SseStream<Order> feed = client.store.followOrdersStream(options)) {
             while (feed.hasNext()) {
                 System.out.println(feed.next().data());
             }
@@ -448,6 +449,8 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `exportOrderLines` | `GET /store/orders/lines` | none |
 | `exportOrders` | `GET /store/orders/export` | none |
 | `exportOrdersSequence` | `GET /store/orders/sequence` | none |
+| `followOrders` | `GET /store/orders/feed` | none |
+| `followOrders` | `GET /store/orders/feed` | none |
 | `getAuditTrail` | `GET /store/audit` | none |
 | `getBySwatch` | `GET /store/by-swatch/{pathSwatch}` | none |
 | `getDefaults` | `GET /store/defaults` | none |

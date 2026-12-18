@@ -187,6 +187,40 @@ class OAuth2ClientCredentialsAuthenticatorTest {
     }
 
     @Test
+    @Tag("authscopes001")
+    @DisplayName("one token is requested and cached per scope set")
+    fun oneTokenIsRequestedAndCachedPerScopeSet() {
+        // Three replies are enqueued: a fourth token request would poll an empty queue and throw.
+        val client = FakeApiClient()
+        listOf("read", "write-read", "base").forEach {
+            client.enqueue("""{"access_token":"$it","expires_in":3600}""")
+        }
+        val auth =
+            OAuth2ClientCredentialsAuthenticator(
+                "https://api.example.com",
+                "my-client",
+                "cs",
+                "https://auth.example.com/token",
+                listOf("base"),
+            )
+        auth.setApiClient(client)
+        val sets =
+            listOf(
+                listOf("read"),
+                listOf("write", "read"),
+                listOf("read"),
+                listOf("read", "write"),
+                listOf("base"),
+                emptyList(),
+            )
+        val tokens = sets.map { runBlocking { auth.withScopes(it).getAuthHeaders() }["Authorization"] }
+        assertEquals(
+            listOf("read", "write-read", "read", "write-read", "base", "base").map { "Bearer $it" },
+            tokens,
+        )
+    }
+
+    @Test
     @Tag("authoauthtwoclientcred003")
     @DisplayName("caches token across calls")
     fun cachesTokenAcrossCalls() {

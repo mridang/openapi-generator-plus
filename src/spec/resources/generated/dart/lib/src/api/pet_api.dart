@@ -1457,7 +1457,12 @@ class PetApi extends BaseApi implements PetApiInterface {
     Adoption adoption,
     CreateAdoptionOptions? options,
   ) async {
-    final Authenticator? auth = schemeAuthenticator(const ['adoptionAuth']);
+    final Authenticator? auth = schemeAuthenticator(
+      const ['adoptionAuth'],
+      scopes: const {
+        'adoptionAuth': ['adoptions:write'],
+      },
+    );
 
     var path = '/adoptions';
 
@@ -1507,10 +1512,12 @@ class PetApi extends BaseApi implements PetApiInterface {
     int petId,
     DeletePetOptions? options,
   ) async {
-    final Authenticator? auth = schemeAuthenticator(const [
-      'machineAuth',
-      'adminBasic',
-    ]);
+    final Authenticator? auth = schemeAuthenticator(
+      const ['machineAuth', 'adminBasic'],
+      scopes: const {
+        'machineAuth': ['pets:write'],
+      },
+    );
 
     var path = '/pet/{petId}';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
@@ -4415,7 +4422,12 @@ class PetApi extends BaseApi implements PetApiInterface {
     int petId,
     ReadPetAsMachineOptions? options,
   ) async {
-    final Authenticator? auth = schemeAuthenticator(const ['machineAuth']);
+    final Authenticator? auth = schemeAuthenticator(
+      const ['machineAuth'],
+      scopes: const {
+        'machineAuth': ['pets:read'],
+      },
+    );
 
     var path = '/pet/{petId}/machine-read';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
@@ -5370,6 +5382,16 @@ class PetApi extends BaseApi implements PetApiInterface {
           false,
         ),
         false,
+      );
+    }
+    if (options.limits != null) {
+      formBody['limits'] = options.limits;
+    }
+    if (options.labels != null) {
+      formBody['labels'] = encodedPart(
+        options.labels,
+        r'application/json',
+        const <String, String>{},
       );
     }
     final Object requestBody = formBody;

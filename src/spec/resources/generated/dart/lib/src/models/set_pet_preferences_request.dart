@@ -35,6 +35,10 @@ class SetPetPreferencesRequest {
 
   final List<String>? aliases;
 
+  final Map<String, int>? limits;
+
+  final List<String>? labels;
+
   const SetPetPreferencesRequest({
     required this.nickname,
     this.tags,
@@ -47,6 +51,8 @@ class SetPetPreferencesRequest {
     this.snooze,
     this.route,
     this.aliases,
+    this.limits,
+    this.labels,
   });
 
   /// Creates a [SetPetPreferencesRequest] from a JSON map.
@@ -84,6 +90,18 @@ class SetPetPreferencesRequest {
         aliases: json['aliases'] != null
             ? deserializeArray(
                 json['aliases'] as List,
+                (Object? e) => e as String,
+              )
+            : null,
+        limits: json['limits'] != null
+            ? deserializeMap(
+                json['limits'] as Map<String, dynamic>,
+                (Object? e) => readInt32(e),
+              )
+            : null,
+        labels: json['labels'] != null
+            ? deserializeArray(
+                json['labels'] as List,
                 (Object? e) => e as String,
               )
             : null,
@@ -130,6 +148,12 @@ class SetPetPreferencesRequest {
     if (aliases != null) {
       json['aliases'] = wireListOrNull(aliases, aliases);
     }
+    if (limits != null) {
+      json['limits'] = limits;
+    }
+    if (labels != null) {
+      json['labels'] = wireListOrNull(labels, labels);
+    }
     return json;
   }
 
@@ -150,6 +174,8 @@ class SetPetPreferencesRequest {
     Object? snooze = copyUnset,
     Object? route = copyUnset,
     Object? aliases = copyUnset,
+    Object? limits = copyUnset,
+    Object? labels = copyUnset,
   }) {
     return SetPetPreferencesRequest(
       nickname: nickname ?? this.nickname,
@@ -163,6 +189,8 @@ class SetPetPreferencesRequest {
       snooze: copyField<Duration>(snooze, this.snooze),
       route: copyField<String>(route, this.route),
       aliases: copyField<List<String>>(aliases, this.aliases),
+      limits: copyField<Map<String, int>>(limits, this.limits),
+      labels: copyField<List<String>>(labels, this.labels),
     );
   }
 
@@ -184,7 +212,9 @@ class SetPetPreferencesRequest {
         urgent == other.urgent &&
         snooze == other.snooze &&
         route == other.route &&
-        const DeepCollectionEquality().equals(aliases, other.aliases);
+        const DeepCollectionEquality().equals(aliases, other.aliases) &&
+        const DeepCollectionEquality().equals(limits, other.limits) &&
+        const DeepCollectionEquality().equals(labels, other.labels);
   }
 
   /// hashCode emits Object.hashAll which accepts an arbitrary-length
@@ -205,6 +235,8 @@ class SetPetPreferencesRequest {
     snooze,
     route,
     const DeepCollectionEquality().hash(aliases),
+    const DeepCollectionEquality().hash(limits),
+    const DeepCollectionEquality().hash(labels),
   ]);
 
   /// Dumps every field; lists, maps
@@ -213,5 +245,5 @@ class SetPetPreferencesRequest {
   /// unchanged.
   @override
   String toString() =>
-      'SetPetPreferencesRequest(nickname: $nickname, tags: $tags, note: $note, renewalDate: $renewalDate, reminder: $reminder, intervalDays: $intervalDays, ratio: $ratio, urgent: $urgent, snooze: $snooze, route: $route, aliases: $aliases)';
+      'SetPetPreferencesRequest(nickname: $nickname, tags: $tags, note: $note, renewalDate: $renewalDate, reminder: $reminder, intervalDays: $intervalDays, ratio: $ratio, urgent: $urgent, snooze: $snooze, route: $route, aliases: $aliases, limits: $limits, labels: $labels)';
 }

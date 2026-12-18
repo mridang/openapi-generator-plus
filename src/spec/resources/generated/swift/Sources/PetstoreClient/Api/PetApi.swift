@@ -664,7 +664,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       accepts: ["application/json"],
       contentType: "application/json",
       returnType: "Adoption",
-      auth: schemeAuthenticator(["adoptionAuth"]),
+      auth: schemeAuthenticator(["adoptionAuth"], scopes: ["adoptionAuth": ["adoptions:write"]]),
       operation: "PetApi.createAdoption",
       operationId: "createAdoption",
       urlTemplate: "/adoptions",
@@ -742,7 +742,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       accepts: [],
       contentType: "application/json",
       returnType: "",
-      auth: schemeAuthenticator(["adminBasic", "machineAuth"]),
+      auth: schemeAuthenticator(
+        ["adminBasic", "machineAuth"], scopes: ["machineAuth": ["pets:write"]]),
       operation: "PetApi.deletePet",
       operationId: "deletePet",
       urlTemplate: "/pet/{petId}",
@@ -2864,7 +2865,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       accepts: ["application/json"],
       contentType: "application/json",
       returnType: "Pet",
-      auth: schemeAuthenticator(["machineAuth"]),
+      auth: schemeAuthenticator(["machineAuth"], scopes: ["machineAuth": ["pets:read"]]),
       operation: "PetApi.readPetAsMachine",
       operationId: "readPetAsMachine",
       urlTemplate: "/pet/{petId}/machine-read",
@@ -3545,6 +3546,13 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       formBody["aliases"] = ValueSerializer.serializeStyled(
         "aliases", value: val, location: "query", schemaType: "[String]", collectionFormat: "",
         style: "pipeDelimited", explode: false)
+    }
+    if let val = options.limits {
+      formBody["limits"] = val
+    }
+    if let val = options.labels {
+      formBody["labels"] = ValueSerializer.encodedPart(
+        val, contentType: "application/json", headers: [])
     }
 
     let requestBody: Any? = formBody

@@ -39,6 +39,14 @@ pub struct SetPetPreferencesRequest {
     pub route: Option<String>,
     #[serde(rename = "aliases", skip_serializing_if = "Option::is_none")]
     pub aliases: Option<Vec<String>>,
+    #[serde(
+        rename = "limits",
+        skip_serializing_if = "Option::is_none",
+        serialize_with = "crate::object_serializer::sorted_map::option"
+    )]
+    pub limits: Option<std::collections::HashMap<String, i32>>,
+    #[serde(rename = "labels", skip_serializing_if = "Option::is_none")]
+    pub labels: Option<Vec<String>>,
 }
 
 impl SetPetPreferencesRequest {
@@ -56,6 +64,8 @@ impl SetPetPreferencesRequest {
             snooze: None,
             route: None,
             aliases: None,
+            limits: None,
+            labels: None,
         }
     }
 
@@ -144,6 +154,22 @@ impl SetPetPreferencesRequest {
     /// clone to keep the original.
     pub fn with_aliases(mut self, aliases: Vec<String>) -> Self {
         self.aliases = Some(aliases);
+        self
+    }
+
+    /// Returns this value with `limits` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_limits(mut self, limits: std::collections::HashMap<String, i32>) -> Self {
+        self.limits = Some(limits);
+        self
+    }
+
+    /// Returns this value with `labels` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_labels(mut self, labels: Vec<String>) -> Self {
+        self.labels = Some(labels);
         self
     }
 }

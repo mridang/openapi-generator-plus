@@ -237,8 +237,18 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         final List<String> alternatives = new ArrayList<>();
         for (final SecurityRequirement requirement : requirements) {
             final List<String> names = new ArrayList<>();
-            for (final String name : requirement.keySet()) {
-                names.add(toPhpStringLiteral(name));
+            for (final Map.Entry<String, List<String>> entry : requirement.entrySet()) {
+                final String name = entry.getKey();
+                final List<String> scopes = entry.getValue();
+                if (scopes == null || scopes.isEmpty()) {
+                    names.add(toPhpStringLiteral(name));
+                    continue;
+                }
+                final List<String> literals = new ArrayList<>();
+                for (final String scope : scopes) {
+                    literals.add(toPhpStringLiteral(scope));
+                }
+                names.add(toPhpStringLiteral(name) + " => [" + String.join(", ", literals) + "]");
             }
             if (!names.isEmpty()) {
                 alternatives.add("[" + String.join(", ", names) + "]");
@@ -2342,4 +2352,10 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         return Map.of("api/response_headers.mustache", path);
     }
 
+
+    /** A scope is written into a single-quoted PHP literal. */
+    @Override
+    protected String scopeStringLiteral(final String name) {
+        return name.replace("\\", "\\\\").replace("'", "\\'");
+    }
 }

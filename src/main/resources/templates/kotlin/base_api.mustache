@@ -142,14 +142,25 @@ abstract class BaseApi {
      * @param schemeIds the security schemes an operation accepts, in the spec's order
      * @return the credential to authenticate the call with, or `null`
      */
-    protected fun schemeAuthenticator(vararg schemeIds: String): Authenticator? {
+    protected fun schemeAuthenticator(
+        vararg schemeIds: String,
+        scopes: Map<String, List<String>> = emptyMap(),
+    ): Authenticator? {
         for (schemeId in schemeIds) {
             val found = schemeAuthenticators[schemeId]
             if (found != null) {
-                return found
+                return scopedAuthenticator(found, scopes[schemeId])
             }
         }
-        return null
+        return scopedFallback(scopes)
+    }
+
+    private fun scopedAuthenticator(found: Authenticator, scopes: List<String>?): Authenticator =
+        if (scopes != null && found is HttpAwareAuthenticator) found.withScopes(scopes) else found
+
+    private fun scopedFallback(scopes: Map<String, List<String>>): Authenticator? {
+        val only = scopes.values.singleOrNull() ?: return null
+        return authenticator?.let { scopedAuthenticator(it, only) }
     }
 
     /**
@@ -162,10 +173,15 @@ abstract class BaseApi {
      * @param groups the requirements, in the spec's order, each the scheme ids it needs together
      * @return the credential to authenticate the call with, or `null`
      */
-    protected fun requirementAuthenticator(vararg groups: Array<String>): Authenticator? {
+    protected fun requirementAuthenticator(
+        vararg groups: Array<String>,
+        scopes: Map<String, List<String>> = emptyMap(),
+    ): Authenticator? {
         var partial: List<Authenticator>? = null
         for (group in groups) {
-            val held = group.mapNotNull { schemeAuthenticators[it] }
+            val held = group.mapNotNull { id ->
+                schemeAuthenticators[id]?.let { scopedAuthenticator(it, scopes[id]) }
+            }
             if (held.isEmpty()) {
                 continue
             }
@@ -176,7 +192,7 @@ abstract class BaseApi {
                 partial = held
             }
         }
-        val rest = partial ?: return null
+        val rest = partial ?: return scopedFallback(scopes)
         return if (rest.size == 1) rest[0] else AllOfAuthenticator.of(rest)
     }
 
@@ -495,8 +511,13 @@ abstract class BaseApi {
                                     value = value.value
                                     allowReserved = true
                                 }
-                                // A multipart part encoding has no meaning in a form-urlencoded body.
+                                // Of a part encoding only a JSON contentType applies to a form field,
+                                // which is then one JSON text.
+                                val declared = (value as? ValueSerializer.EncodedPart)?.contentType
                                 value = ValueSerializer.unwrapFormValue(value)
+                                if (value != null && declared != null && declared.contains("json", ignoreCase = true)) {
+                                    value = objectSerializer.serialize(value)
+                                }
                                 // Optional/absent fields are passed as null and must be
                                 // OMITTED from the wire body (parity rule 2), not encoded
                                 // as the literal string "null".
@@ -507,12 +528,10 @@ abstract class BaseApi {
                                     // single bracket-mangled `tags=[a, b]` value.
                                     for (item in value) {
                                         if (item == null) continue
-                                        requireFormScalar(key, item)
-                                        parts.add("${encode(key)}=${encodeFormValue(objectSerializer.stringify(item), allowReserved)}")
+                                        parts.add("${encode(key)}=${encodeFormValue(formText(item), allowReserved)}")
                                     }
                                 } else {
-                                    requireFormScalar(key, value)
-                                    parts.add("${encode(key)}=${encodeFormValue(objectSerializer.stringify(value), allowReserved)}")
+                                    parts.add("${encode(key)}=${encodeFormValue(formText(value), allowReserved)}")
                                 }
                             }
                             parts.joinToString("&")
@@ -1257,24 +1276,17 @@ abstract class BaseApi {
         if (allowReserved) ValueSerializer.encodeQueryAllowingReserved(value) else encode(value)
 
     /**
-     * Rejects a form-urlencoded field value that has no defined encoding. Only
-     * scalars (and arrays of them) are encoded; a model or map would otherwise
-     * reach the wire as its toString() text.
+     * The text of one form-urlencoded field value: a scalar in its canonical
+     * form, and a model, map or nested array as compact JSON, the default
+     * contentType of the specification for such a value.
      */
-    private fun requireFormScalar(
-        key: String,
-        value: Any,
-    ) {
+    private fun formText(value: Any): String {
         val scalar =
             value is String || value is Number || value is Boolean || value is Char ||
                 value is Enum<*> || value is java.time.temporal.TemporalAccessor ||
                 value is java.time.Duration || value::class.qualifiedName == "kotlin.uuid.Uuid" ||
                 value is java.net.URI || value is ByteArray
-        if (!scalar) {
-            throw {{invokerPackage}}.errors.SerializationException(
-                "form-urlencoded field $key must be a scalar or array of scalars",
-            )
-        }
+        return if (scalar) objectSerializer.stringify(value) else objectSerializer.serialize(value)
     }
 
     /**

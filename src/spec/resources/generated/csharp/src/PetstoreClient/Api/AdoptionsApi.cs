@@ -122,7 +122,10 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
                 CreateAdoptionAccepts,
                 "application/json",
                 typeof(Adoption),
-                ResolveSchemeAuth("adoptionAuth"),
+                ResolveSchemeAuth(
+                    new Dictionary<string, string[]> { ["adoptionAuth"] = ["adoptions:write"] },
+                    "adoptionAuth"
+                ),
                 cancellationToken: cancellationToken,
                 operationName: "AdoptionsApi.CreateAdoption",
                 operationId: "createAdoption",
@@ -406,7 +409,13 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
                 GetAdoptionAccepts,
                 "application/json",
                 typeof(AdoptionResult),
-                ResolveSchemeAuth("adoptionClientAuth"),
+                ResolveSchemeAuth(
+                    new Dictionary<string, string[]>
+                    {
+                        ["adoptionClientAuth"] = ["adoptions:read"],
+                    },
+                    "adoptionClientAuth"
+                ),
                 cancellationToken: cancellationToken,
                 operationName: "AdoptionsApi.GetAdoption",
                 operationId: "getAdoption",

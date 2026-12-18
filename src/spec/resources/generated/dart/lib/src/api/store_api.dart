@@ -48,6 +48,7 @@ import 'options/delete_order_options.dart';
 import 'options/export_order_lines_options.dart';
 import 'options/export_orders_options.dart';
 import 'options/export_orders_sequence_options.dart';
+import 'options/follow_orders_options.dart';
 import 'options/get_audit_trail_options.dart';
 import 'options/get_by_swatch_options.dart';
 import 'options/get_defaults_options.dart';
@@ -141,6 +142,15 @@ abstract interface class StoreApiInterface {
   ]);
   Future<JsonLinesStream<Order>> exportOrdersSequenceStream(
     ExportOrdersSequenceOptions? options, [
+    StreamOptions? streamOptions,
+  ]);
+  Future<Order> followOrders(FollowOrdersOptions? options);
+
+  Future<ApiResult<Order>> followOrdersWithHttpInfo(
+    FollowOrdersOptions? options,
+  );
+  Future<SseStream<Order>> followOrdersStream(
+    FollowOrdersOptions? options, [
     StreamOptions? streamOptions,
   ]);
   Future<ApiResponse> getAuditTrail(GetAuditTrailOptions? options);
@@ -814,6 +824,101 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       accepts: ['application/json-seq'],
       contentType: 'application/json',
       recordSeparated: true,
+      auth: noAuth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      cancellationToken: options?.cancellationToken,
+      decoder: (data) => deserialize(data, Order.fromJson) as Order,
+      streamOptions: streamOptions,
+    );
+  }
+
+  /// Returns the latest order change, or streams the changes as server-sent events
+  /// `options` options carrying the per-call timeout, headers and retry budget
+  @override
+  Future<Order> followOrders(FollowOrdersOptions? options) async {
+    final result = await followOrdersWithHttpInfo(options);
+    final data = result.data;
+    if (data == null) {
+      /* Cross-cutting `convenience-empty-body-handling`: a body-returning
+       * operation received an empty/undecodable body. Surface the uniform
+       * typed ApiException (matching C#/Swift) instead of the Dart runtime
+       * TypeError that `null as Order` would otherwise throw, so
+       * callers can catch the empty-body condition the same way across SDKs. */
+      throw ApiException(
+        statusCode: result.statusCode,
+        message: 'Expected a response body for followOrders but received none',
+        responseBody: result.rawBody,
+        responseHeaders: result.headers,
+      );
+    }
+    return data;
+  }
+
+  /// Performs the followOrders operation and returns the full API result.
+  @override
+  Future<ApiResult<Order>> followOrdersWithHttpInfo(
+    FollowOrdersOptions? options,
+  ) async {
+    var path = '/store/orders/feed';
+
+    final queryParams = <String, Object?>{};
+
+    final headerParams = <String, String>{};
+
+    final Object? requestBody = null;
+
+    return invokeApiForResult<Order>(
+      method: 'GET',
+      operation: 'StoreApi.followOrders',
+      operationId: 'followOrders',
+      urlTemplate: '/store/orders/feed',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/json'],
+      contentType: 'application/json',
+      returnType: 'Order',
+      auth: noAuth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      cancellationToken: options?.cancellationToken,
+      deserialize: (body) => deserialize(body, Order.fromJson) as Order,
+    );
+  }
+
+  /// Returns the latest order change, or streams the changes as server-sent events
+  /// `options` options carrying the per-call timeout, headers and retry budget
+  /// `streamOptions` the stream settings, or null for the defaults
+  /// Returns the open stream once the response headers arrive; close it when you stop early.
+  @override
+  Future<SseStream<Order>> followOrdersStream(
+    FollowOrdersOptions? options, [
+    StreamOptions? streamOptions,
+  ]) async {
+    var path = '/store/orders/feed';
+
+    final queryParams = <String, Object?>{};
+
+    final headerParams = <String, String>{};
+
+    final Object? requestBody = null;
+    return invokeApiForSse<Order>(
+      method: 'GET',
+      operation: 'StoreApi.followOrders',
+      operationId: 'followOrders',
+      urlTemplate: '/store/orders/feed',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['text/event-stream'],
+      contentType: 'application/json',
       auth: noAuth,
       timeout: options?.timeout,
       callHeaders: options?.headers,

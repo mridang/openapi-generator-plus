@@ -1178,9 +1178,10 @@ impl PetApi {
          * whose schemes the client all holds (an alternative that names two
          * schemes sends both credentials); otherwise None, and the base client
          * falls back to its single authenticator. There is no per-call override. */
-        let credential = self
-            .base
-            .authenticator_for_alternatives(&[&["adoptionAuth"]]);
+        let credential = self.base.authenticator_for_scoped_alternatives(
+            &[&["adoptionAuth"]],
+            &[("adoptionAuth", &["adoptions:write"])],
+        );
         let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/adoptions".to_string();
@@ -1268,9 +1269,10 @@ impl PetApi {
          * whose schemes the client all holds (an alternative that names two
          * schemes sends both credentials); otherwise None, and the base client
          * falls back to its single authenticator. There is no per-call override. */
-        let credential = self
-            .base
-            .authenticator_for_alternatives(&[&["adminBasic"], &["machineAuth"]]);
+        let credential = self.base.authenticator_for_scoped_alternatives(
+            &[&["adminBasic"], &["machineAuth"]],
+            &[("machineAuth", &["pets:write"])],
+        );
         let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}".to_string();
@@ -5728,9 +5730,10 @@ impl PetApi {
          * whose schemes the client all holds (an alternative that names two
          * schemes sends both credentials); otherwise None, and the base client
          * falls back to its single authenticator. There is no per-call override. */
-        let credential = self
-            .base
-            .authenticator_for_alternatives(&[&["machineAuth"]]);
+        let credential = self.base.authenticator_for_scoped_alternatives(
+            &[&["machineAuth"]],
+            &[("machineAuth", &["pets:read"])],
+        );
         let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/machine-read".to_string();
@@ -7144,6 +7147,17 @@ impl PetApi {
                 )? {
                     form_pairs.push((k, serde_json::Value::String(v), false));
                 }
+            }
+            if let Some(ref val) = opts.limits {
+                form_pairs.push(("limits".to_string(), serde_json::to_value(val)?, false));
+            }
+            if let Some(ref val) = opts.labels {
+                /* One JSON text, see the required branch. */
+                form_pairs.push((
+                    "labels".to_string(),
+                    serde_json::Value::String(serde_json::to_string(val)?),
+                    false,
+                ));
             }
         }
         let request_body = Some(serde_json::to_vec(&form_pairs)?);

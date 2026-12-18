@@ -1282,7 +1282,7 @@ import Testing
     let api = hookedBase(hook, transport: transport)
     let params = BaseApi.InvokeAPIParams(
       method: "POST", path: "/items", queryParams: [:], headerParams: [:],
-      body: ["location": ["lat": 1.5]], accepts: ["application/json"],
+      body: ["location": ["lat": Double.nan]], accepts: ["application/json"],
       contentType: "application/x-www-form-urlencoded", returnType: "String",
       auth: BaseApi.noAuthSentinel, operationId: "createItem", urlTemplate: "/items")
 
@@ -1472,18 +1472,23 @@ import Testing
   }
 
   // bhv: serializationwire014
-  @Test("form urlencoded body rejects a nested object field")
-  func testFormUrlencodedBodyRejectsANestedObjectField() {
-    let params: [String: Any] = ["location": ["lat": 1.5]]
-    var message: String?
-    do {
-      _ = try BaseApi.serializeBody(params, contentType: "application/x-www-form-urlencoded")
-    } catch let error as SerializationException {
-      message = error.message
-    } catch {
-      message = nil
+  @Test("form urlencoded body writes a nested object field as JSON")
+  func testFormUrlencodedBodyWritesANestedObjectFieldAsJSON() throws {
+    let part = ValueSerializer.EncodedPart(
+      value: ["a", "b"], contentType: "application/json", headers: [])
+    let cases: [([String: Any], String)] = [
+      (["location": ["lat": 1.5]], "location=%7B%22lat%22%3A1.5%7D"),
+      (
+        ["location": [["lat": 1.5], ["lat": 2.5]]],
+        "location=%7B%22lat%22%3A1.5%7D&location=%7B%22lat%22%3A2.5%7D"
+      ),
+      (["labels": part], "labels=%5B%22a%22%2C%22b%22%5D"),
+    ]
+    for (params, expected) in cases {
+      let result = try BaseApi.serializeBody(
+        params, contentType: "application/x-www-form-urlencoded")
+      #expect(result.flatMap { String(data: $0, encoding: .utf8) } == expected)
     }
-    #expect(message == "form-urlencoded field location must be a scalar or array of scalars")
   }
 
   // bhv: serialization007

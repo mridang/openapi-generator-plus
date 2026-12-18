@@ -31,33 +31,39 @@ import (
 	pkgerrors "petstore/pkg/errors"
 )
 
-// A form-urlencoded body has no defined encoding for a nested object, so the
-// field is refused instead of being sent as a Go %v dump.
+// A nested object in a form-urlencoded body is written as compact JSON, and a
+// field with a declared JSON contentType as one JSON text.
 // bhv: serializationwire014
-func TestBaseApi_FormUrlencodedBodyRejectsANestedObjectField(t *testing.T) {
+func TestBaseApi_FormUrlencodedBodyWritesANestedObjectFieldAsJSON(t *testing.T) {
 	t.Parallel()
-	body := map[string]any{"filter": map[string]any{"colour": "red"}}
-
-	_, err := serializeBodyOrdered(body, "application/x-www-form-urlencoded", false, nil)
-
-	var serialization *pkgerrors.SerializationException
-	if !errors.As(err, &serialization) {
-		t.Fatalf("expected *SerializationException, got %T: %v", err, err)
+	cases := []struct {
+		body map[string]any
+		want string
+	}{
+		{map[string]any{"location": map[string]any{"lat": 1.5}}, "location=%7B%22lat%22%3A1.5%7D"},
+		{map[string]any{"location": []map[string]any{{"lat": 1.5}, {"lat": 2.5}}}, "location=%7B%22lat%22%3A1.5%7D&location=%7B%22lat%22%3A2.5%7D"},
+		{map[string]any{"labels": newEncodedPart([]string{"a", "b"}, "application/json")}, "labels=%5B%22a%22%2C%22b%22%5D"},
 	}
-	if !strings.Contains(err.Error(), "form-urlencoded field filter must be a scalar or array of scalars") {
-		t.Errorf("expected the message to name the field, got %q", err.Error())
+	for _, c := range cases {
+		got, err := serializeBodyOrdered(c.body, "application/x-www-form-urlencoded", false, nil)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if string(got) != c.want {
+			t.Errorf("got %q, want %q", got, c.want)
+		}
 	}
 }
 
 // bhv: serializationwire013
 func TestBaseApi_FormUrlencodedBodyKeepsAWellFormedSurrogatePair(t *testing.T) {
 	t.Parallel()
-	body := map[string]any{"rows": []map[string]any{{"a": "b"}}}
+	body := map[string]any{"emoji": "\U0001F600"}
 
-	_, err := serializeBodyOrdered(body, "application/x-www-form-urlencoded", false, nil)
+	got, err := serializeBodyOrdered(body, "application/x-www-form-urlencoded", false, nil)
 
-	if err == nil || !strings.Contains(err.Error(), "form-urlencoded field rows must be a scalar or array of scalars") {
-		t.Errorf("expected the array of objects to be refused, got %v", err)
+	if err != nil || string(got) != "emoji=%F0%9F%98%80" {
+		t.Errorf("expected the surrogate pair as one UTF-8 character, got %q, %v", got, err)
 	}
 }
 

@@ -203,6 +203,7 @@ type invokeApiParams struct {
 	auth         Authenticator     // noAuth for an operation declared with `security: []`, otherwise nil
 	schemes      []string          // ids of the security schemes the operation accepts, in spec order
 	schemeGroups [][]string        // the security alternatives in spec order; a group of several ids needs all of them at once
+	scopes       map[string][]string // the OAuth scopes the operation requires, by scheme id; nil when it names none
 	rawBody      bool              // body is a format:binary value sent verbatim under any contentType
 	ctx          context.Context   // per-call context; cancelling it aborts the request (nil means Background)
 	order        []string          // spec declaration order of the query and form parameter names
@@ -369,6 +370,11 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 	var effectiveAuth Authenticator
 	if params.auth != noAuth {
 		effectiveAuth = b.authenticator
+		if len(params.scopes) == 1 && effectiveAuth != nil {
+			for _, scopes := range params.scopes {
+				effectiveAuth = scopedAuthenticator(effectiveAuth, scopes)
+			}
+		}
 		/* An alternative that names several schemes is satisfied only when the
 		 * client holds a credential for each; the first satisfied alternative
 		 * with more than one scheme sends all of them. */
@@ -380,7 +386,7 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 			members := make([]Authenticator, 0, len(group))
 			for _, scheme := range group {
 				if credential := b.credentials[scheme]; credential != nil {
-					members = append(members, credential)
+					members = append(members, scopedAuthenticator(credential, params.scopes[scheme]))
 				}
 			}
 			if len(members) == len(group) {
@@ -394,7 +400,7 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 				break
 			}
 			if credential := b.credentials[scheme]; credential != nil {
-				effectiveAuth = credential
+				effectiveAuth = scopedAuthenticator(credential, params.scopes[scheme])
 				break
 			}
 		}
@@ -1126,13 +1132,29 @@ func serializeBodyOrdered(body any, contentType string, rawBody bool, order []st
 				 * keeps the RFC 3986 reserved characters literal, exactly as a
 				 * query parameter with allowReserved does. A multipart part
 				 * encoding has no effect on a form-urlencoded field. */
-				v, allowReserved, _ := unwrapFormValue(v)
+				v, allowReserved, part := unwrapFormValue(v)
 				if v == nil {
 					continue
 				}
+				/* A field whose Encoding Object declares a JSON contentType is one
+				 * JSON text, whatever its value. */
+				if part != nil && strings.Contains(strings.ToLower(part.contentType), "json") {
+					text, err := serialize(v)
+					if err != nil {
+						return nil, err
+					}
+					add(k, string(text), allowReserved)
+					continue
+				}
 				if isFormComposite(v) {
-					return nil, newSerializationException(
-						fmt.Sprintf("form-urlencoded field %s must be a scalar or array of scalars", k), nil)
+					texts, err := formCompositeTexts(v)
+					if err != nil {
+						return nil, err
+					}
+					for _, text := range texts {
+						add(k, text, allowReserved)
+					}
+					continue
 				}
 				if items, isArray := toStringSlice(v); isArray {
 					for _, item := range items {
@@ -1150,8 +1172,8 @@ func serializeBodyOrdered(body any, contentType string, rawBody bool, order []st
 }
 
 // isFormComposite reports whether a form-urlencoded field value is a model, a
-// map or an array holding one. Such values have no defined encoding without an
-// OAS encoding style, so they are rejected rather than sent as a Go %v dump.
+// map or an array holding one. Such values are written as compact JSON, the
+// default contentType of the specification for them.
 // Values with their own String form (time.Time, DateTime, time.Duration, UUIDs)
 // are scalars.
 func isFormComposite(value any) bool {
@@ -1178,6 +1200,40 @@ func isFormComposite(value any) bool {
 		}
 	}
 	return false
+}
+
+// formCompositeTexts returns the values of a form-urlencoded field that holds a
+// model, a map or an array of them: each item of an array, or the value itself,
+// as compact JSON when it is composite and as its canonical text otherwise.
+func formCompositeTexts(value any) ([]string, error) {
+	items := []any{value}
+	rv := reflect.ValueOf(value)
+	for rv.Kind() == reflect.Pointer || rv.Kind() == reflect.Interface {
+		rv = rv.Elem()
+	}
+	if rv.Kind() == reflect.Slice || rv.Kind() == reflect.Array {
+		items = make([]any, 0, rv.Len())
+		for i := range rv.Len() {
+			items = append(items, rv.Index(i).Interface())
+		}
+	}
+	texts := make([]string, 0, len(items))
+	for _, item := range items {
+		iv := reflect.ValueOf(item)
+		if !iv.IsValid() || ((iv.Kind() == reflect.Pointer || iv.Kind() == reflect.Map) && iv.IsNil()) {
+			continue
+		}
+		if !isFormComposite(item) {
+			texts = append(texts, stringify(item))
+			continue
+		}
+		text, err := serialize(item)
+		if err != nil {
+			return nil, err
+		}
+		texts = append(texts, string(text))
+	}
+	return texts, nil
 }
 
 // isFormScalarStruct reports whether a struct value stringifies as a scalar.
@@ -1708,4 +1764,19 @@ func isValidCookieValue(value string) bool {
 		}
 	}
 	return true
+}
+
+/* scopedAuthenticator is the authenticator asking for a token with the OAuth
+ * scopes of the operation, when its grant can request one. */
+func scopedAuthenticator(authenticator Authenticator, scopes []string) Authenticator {
+	scopable, ok := authenticator.(interface {
+		WithScopes(scopes []string) auth.HttpAwareAuthenticator
+	})
+	if !ok || len(scopes) == 0 {
+		return authenticator
+	}
+	if scoped, ok := scopable.WithScopes(scopes).(Authenticator); ok {
+		return scoped
+	}
+	return authenticator
 }

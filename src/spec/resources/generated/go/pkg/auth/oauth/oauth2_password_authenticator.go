@@ -93,6 +93,29 @@ func (a *OAuth2PasswordAuthenticator) SetApiClient(client auth.ApiClient) {
 	a.tokenManager.SetApiClient(client)
 }
 
+// WithScopes returns this authenticator asking for a token with the OAuth scopes
+// one operation requires. Each scope set has its own cached token; no scopes, or
+// the configured set, is this authenticator itself. The generated operations call it.
+func (a *OAuth2PasswordAuthenticator) WithScopes(scopes []string) auth.HttpAwareAuthenticator {
+	wanted := map[string]bool{}
+	for _, scope := range scopes {
+		wanted[scope] = true
+	}
+	configured := map[string]bool{}
+	same := true
+	for _, scope := range a.scopes {
+		configured[scope] = true
+		same = same && wanted[scope]
+	}
+	if len(scopes) == 0 || (same && len(wanted) == len(configured)) {
+		return a
+	}
+	scoped := *a
+	scoped.scopes = append([]string(nil), scopes...)
+	scoped.tokenManager = a.tokenManager.ForScopes(scopes)
+	return &scoped
+}
+
 // InvalidateAccessToken drops the cached access token and keeps the refresh
 // token, so the next request fetches a new token. The client calls it when an
 // API call is answered with 401, then replays the request once.

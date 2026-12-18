@@ -45,6 +45,8 @@ export class SetPetPreferencesRequest {
     "snooze",
     "route",
     "aliases",
+    "limits",
+    "labels",
   ]);
 
   /**
@@ -129,6 +131,10 @@ export class SetPetPreferencesRequest {
   readonly route?: string;
   @Expose({ name: "aliases" })
   readonly aliases?: Array<string>;
+  @Expose({ name: "limits" })
+  readonly limits?: { [key: string]: number };
+  @Expose({ name: "labels" })
+  readonly labels?: Array<string>;
 
   constructor(data?: Partial<SetPetPreferencesRequest>) {
     Object.assign(
@@ -142,6 +148,12 @@ export class SetPetPreferencesRequest {
     }
     if (Array.isArray(this.aliases)) {
       this.aliases = Object.freeze([...this.aliases]) as typeof this.aliases;
+    }
+    if (this.limits != null && typeof this.limits === "object") {
+      this.limits = Object.freeze({ ...this.limits }) as typeof this.limits;
+    }
+    if (Array.isArray(this.labels)) {
+      this.labels = Object.freeze([...this.labels]) as typeof this.labels;
     }
   }
 
@@ -242,6 +254,13 @@ export class SetPetPreferencesRequest {
         `aliases must be an array, got ${typeof this.aliases}`,
       );
     }
+    if (
+      this.labels != null &&
+      !Array.isArray(this.labels) &&
+      !((this.labels as unknown) instanceof Set)
+    ) {
+      throw new TypeError(`labels must be an array, got ${typeof this.labels}`);
+    }
     /* `format: date` is a plain YYYY-MM-DD string, kept exactly as it came: it
      * must be a real calendar day. A Date is accepted and read as its UTC date. */
     if (this.renewalDate != null) {
@@ -274,6 +293,15 @@ export class SetPetPreferencesRequest {
         if (__e != null && typeof __e !== "string") {
           throw new TypeError(
             `aliases elements must be strings, got ${typeof __e}`,
+          );
+        }
+      }
+    }
+    if (this.labels != null) {
+      for (const __e of this.labels as Iterable<unknown>) {
+        if (__e != null && typeof __e !== "string") {
+          throw new TypeError(
+            `labels elements must be strings, got ${typeof __e}`,
           );
         }
       }
@@ -393,6 +421,22 @@ export class SetPetPreferencesRequest {
       !SetPetPreferencesRequest.__deepEquals(
         this.aliases,
         (other as SetPetPreferencesRequest).aliases,
+      )
+    ) {
+      return false;
+    }
+    if (
+      !SetPetPreferencesRequest.__deepEquals(
+        this.limits,
+        (other as SetPetPreferencesRequest).limits,
+      )
+    ) {
+      return false;
+    }
+    if (
+      !SetPetPreferencesRequest.__deepEquals(
+        this.labels,
+        (other as SetPetPreferencesRequest).labels,
       )
     ) {
       return false;

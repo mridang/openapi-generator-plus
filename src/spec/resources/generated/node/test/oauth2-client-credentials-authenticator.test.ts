@@ -13,6 +13,9 @@ import { OAuth2ClientCredentialsAuthenticator } from "../src/auth/oauth/oauth2-c
 import { ClientAuthMethod } from "../src/auth/oauth/client-auth-method.js";
 import { OAuth2ServerException } from "../src/errors/oauth2-server-exception.js";
 import type { ApiClient } from "../src/api-client.js";
+import { BaseApi } from "../src/api/base-api.js";
+import type { Authenticator } from "../src/auth/authenticator.js";
+import type { Configuration } from "../src/configuration.js";
 import type { ApiHttpResponse } from "../src/api-http-response.js";
 
 class MockApiClient implements ApiClient {
@@ -40,6 +43,19 @@ class MockApiClient implements ApiClient {
       body: this.responseBody,
       headers: new ResponseHeaders({ "content-type": "application/json" }),
     };
+  }
+}
+
+class ScopedApi extends BaseApi {
+  constructor(auth: Authenticator) {
+    super({} as ApiClient, {} as Configuration, auth);
+  }
+
+  resolve(scopes: string[]): Authenticator | undefined {
+    return this.resolveSchemeAuth(
+      ["first"],
+      scopes.length > 0 ? { first: scopes } : {},
+    );
   }
 }
 
@@ -191,6 +207,44 @@ describe("OAuth2ClientCredentialsAuthenticator", () => {
     });
     expect(mockClient.requestCount).toBe(2);
   });
+  // bhv: authscopes001
+  test("one token is requested and cached per scope set", async () => {
+    mockClient.responseBody = JSON.stringify({
+      access_token: "scoped",
+      expires_in: 3600,
+    });
+    const configured = new OAuth2ClientCredentialsAuthenticator(
+      "https://api.example.com",
+      "my-client",
+      "cs",
+      "https://auth.example.com/token",
+      ["base"],
+    );
+    configured.setApiClient(mockClient);
+    const api = new ScopedApi(configured);
+    const sent: (string | null)[] = [];
+    const sets = [
+      ["read"],
+      ["write", "read"],
+      ["read"],
+      ["read", "write"],
+      [],
+      [],
+    ];
+    for (const scopes of sets) {
+      const before = mockClient.requestCount;
+      const found = (api.resolve(scopes) ??
+        configured) as OAuth2ClientCredentialsAuthenticator;
+      await found.getAuthHeadersAsync();
+      if (mockClient.requestCount > before) {
+        sent.push(
+          new URLSearchParams(String(mockClient.lastBody)).get("scope"),
+        );
+      }
+    }
+    expect(sent).toEqual(["read", "write read", "base"]);
+  });
+
   // bhv: authoauthtwoclientcred003
   test("caches token across calls", async () => {
     // The token manager caches the access token until expiry, so two

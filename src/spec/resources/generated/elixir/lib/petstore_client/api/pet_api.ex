@@ -2720,7 +2720,10 @@ defmodule PetstoreClient.Api.PetApi do
     # order that the client holds; nil when it holds none of them, which
     # leaves the call to the client-level authenticator. There is no per-call
     # credential.
-    auth = PetstoreClient.Api.BaseApi.scheme_auth(api, ["adoptionAuth"])
+    auth =
+      PetstoreClient.Api.BaseApi.scheme_auth(api, ["adoptionAuth"], %{
+        "adoptionAuth" => ["adoptions:write"]
+      })
 
     if is_nil(adoption) do
       raise ArgumentError,
@@ -2838,7 +2841,10 @@ defmodule PetstoreClient.Api.PetApi do
     # order that the client holds; nil when it holds none of them, which
     # leaves the call to the client-level authenticator. There is no per-call
     # credential.
-    auth = PetstoreClient.Api.BaseApi.scheme_auth(api, ["adminBasic", "machineAuth"])
+    auth =
+      PetstoreClient.Api.BaseApi.scheme_auth(api, ["adminBasic", "machineAuth"], %{
+        "machineAuth" => ["pets:write"]
+      })
 
     if is_nil(pet_id) do
       raise ArgumentError,
@@ -7912,7 +7918,10 @@ defmodule PetstoreClient.Api.PetApi do
     # order that the client holds; nil when it holds none of them, which
     # leaves the call to the client-level authenticator. There is no per-call
     # credential.
-    auth = PetstoreClient.Api.BaseApi.scheme_auth(api, ["machineAuth"])
+    auth =
+      PetstoreClient.Api.BaseApi.scheme_auth(api, ["machineAuth"], %{
+        "machineAuth" => ["pets:read"]
+      })
 
     if is_nil(pet_id) do
       raise ArgumentError,
@@ -9626,6 +9635,21 @@ defmodule PetstoreClient.Api.PetApi do
                  "pipeDelimited",
                  false
                )}
+            ],
+        else: request_body
+
+    request_body =
+      if not is_nil(options) and not is_nil(options.limits),
+        do: request_body ++ [{"limits", options.limits}],
+        else: request_body
+
+    request_body =
+      if not is_nil(options) and not is_nil(options.labels),
+        do:
+          request_body ++
+            [
+              {"labels",
+               PetstoreClient.ValueSerializer.encoded_part(options.labels, "application/json", [])}
             ],
         else: request_body
 

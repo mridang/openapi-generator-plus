@@ -535,3 +535,5 @@ loop vendorExtensions.go.reservedFields
 loop vendorExtensions.go.reservedPaths
 loop vendorExtensions.go.unsummarised
 loop vendorExtensions.go.valueReturns
+loop vendorExtensions.op.scopedCalls
+loop scopes

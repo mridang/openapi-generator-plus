@@ -70,6 +70,8 @@ public class OAuth2TokenManager {
   @Nullable private String refreshToken;
   private boolean exchanged;
   private boolean stopped;
+  /* One manager per scope set an operation asks for, sharing this one's client. */
+  private final java.util.Map<String, OAuth2TokenManager> scoped = new java.util.HashMap<>();
 
   /**
    * The id_token of the last token response: null when it carried none, an empty string when its
@@ -92,7 +94,7 @@ public class OAuth2TokenManager {
    *
    * @param apiClient the shared API client instance
    */
-  public void setApiClient(ApiClient apiClient) {
+  public synchronized void setApiClient(ApiClient apiClient) {
     this.apiClient = apiClient;
     this.clock = apiClient == null ? new SystemClock() : apiClient.clock();
   }
@@ -103,6 +105,29 @@ public class OAuth2TokenManager {
    */
   public synchronized void stop() {
     stopped = true;
+    scoped.values().forEach(OAuth2TokenManager::stop);
+  }
+
+  /**
+   * The manager that caches the token of one scope set. The order and repetition of the scopes do
+   * not matter: the same set always yields the same manager, so each set is fetched once and cached
+   * on its own.
+   *
+   * @param scopes the scopes of the set
+   * @return the manager of that set
+   */
+  public synchronized OAuth2TokenManager forScopes(java.util.Collection<String> scopes) {
+    OAuth2TokenManager manager =
+        scoped.computeIfAbsent(
+            String.join(" ", new java.util.TreeSet<>(scopes)), key -> new OAuth2TokenManager());
+    ApiClient client = apiClient;
+    if (client != null) {
+      manager.setApiClient(client);
+    }
+    if (stopped) {
+      manager.stop();
+    }
+    return manager;
   }
 
   private void requireRunning() {
@@ -281,6 +306,7 @@ public class OAuth2TokenManager {
    * Map)} fetches a fresh token from the token endpoint. Intended for tests and recovery flows.
    */
   public synchronized void invalidateAccessToken() {
+    scoped.values().forEach(OAuth2TokenManager::invalidateAccessToken);
     this.accessToken = null;
     this.tokenExpiry = null;
   }

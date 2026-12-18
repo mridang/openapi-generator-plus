@@ -104,6 +104,30 @@ export abstract class BaseApi {
   }
 
   /**
+   * The given authenticator asking for a token with the given scopes, when its
+   * grant can request one.
+   */
+  private scopedAuth(auth: Authenticator, scopes: readonly string[] | undefined): Authenticator {
+    const scopable = auth as Authenticator & { withScopes?: (scopes: readonly string[]) => Authenticator };
+    if (scopes === undefined || typeof scopable.withScopes !== 'function') {
+      return auth;
+    }
+    return scopable.withScopes(scopes);
+  }
+
+  /**
+   * The client-level authenticator for an operation that declares scopes, or
+   * `undefined` for one that declares none.
+   */
+  private scopedFallback(scopes: Readonly<Record<string, readonly string[]>>): Authenticator | undefined {
+    const [first, ...rest] = Object.values(scopes);
+    if (first === undefined || rest.length > 0 || this.authenticator === undefined || this.authenticator === null) {
+      return undefined;
+    }
+    return this.scopedAuth(this.authenticator, first);
+  }
+
+  /**
    * Returns the credential the client holds for the first of the given scheme
    * names that has one, or `undefined` when it holds none (the operation then
    * uses the client-level authenticator). An operation passes the schemes its
@@ -112,15 +136,20 @@ export abstract class BaseApi {
    * call.
    *
    * @param schemes the names of the security schemes the operation accepts
+   * @param scopes the OAuth scopes the operation requires of each scheme; a
+   *   credential that can request a token asks for one with those scopes
    * @returns the authenticator of the first scheme the client holds a credential for
    */
-  protected resolveSchemeAuth(schemes: readonly string[]): Authenticator | undefined {
+  protected resolveSchemeAuth(
+    schemes: readonly string[],
+    scopes: Readonly<Record<string, readonly string[]>> = {}
+  ): Authenticator | undefined {
     for (const scheme of schemes) {
       if (Object.prototype.hasOwnProperty.call(this.schemeAuthenticators, scheme)) {
-        return this.schemeAuthenticators[scheme];
+        return this.scopedAuth(this.schemeAuthenticators[scheme] as Authenticator, scopes[scheme]);
       }
     }
-    return undefined;
+    return this.scopedFallback(scopes);
   }
 
   /**
@@ -134,12 +163,15 @@ export abstract class BaseApi {
    * @param groups the requirements, in the spec's order, each the scheme names it needs together
    * @returns the authenticator to send, or `undefined`
    */
-  protected resolveRequirementAuth(groups: ReadonlyArray<readonly string[]>): Authenticator | undefined {
+  protected resolveRequirementAuth(
+    groups: ReadonlyArray<readonly string[]>,
+    scopes: Readonly<Record<string, readonly string[]>> = {}
+  ): Authenticator | undefined {
     let partial: Authenticator[] | undefined;
     for (const group of groups) {
       const held = group
         .filter((scheme) => Object.prototype.hasOwnProperty.call(this.schemeAuthenticators, scheme))
-        .map((scheme) => this.schemeAuthenticators[scheme] as Authenticator);
+        .map((scheme) => this.scopedAuth(this.schemeAuthenticators[scheme] as Authenticator, scopes[scheme]));
       if (held.length === 0) {
         continue;
       }
@@ -149,7 +181,7 @@ export abstract class BaseApi {
       partial ??= held;
     }
     if (partial === undefined) {
-      return undefined;
+      return this.scopedFallback(scopes);
     }
     return partial.length === 1 ? partial[0] : allOfAuthenticator(partial);
   }
@@ -1380,19 +1412,16 @@ export abstract class BaseApi {
         }
         return text;
       };
-      /* A model, map or array of objects has no defined form-urlencoded
-       * encoding (no OAS encoding style is emitted), so it is rejected
-       * instead of being sent as '[object Object]'. */
+      /* A model, map or nested array is written as compact JSON, the default
+       * contentType of the specification for such a value. */
       const isScalarObject = (value: object): boolean =>
         value instanceof Date || value instanceof Uint8Array || isTemporalValue(value);
-      const scalar = (key: string, value: unknown): string => {
-        if (typeof value === 'object' && value !== null && !isScalarObject(value)) {
-          throw new SerializationException(
-            `form-urlencoded field ${key} must be a scalar or array of scalars`
-          );
-        }
-        return wellFormed(ObjectSerializer.stringify(value));
-      };
+      const fieldText = (value: unknown): string =>
+        wellFormed(
+          typeof value === 'object' && value !== null && !isScalarObject(value)
+            ? ObjectSerializer.serialize(value)
+            : ObjectSerializer.stringify(value)
+        );
       /* The serialized text only contains a percent sign as an escape, so
        * %7E is always an encoded tilde and a bare asterisk is always literal. */
       const encodeComponent = (text: string): string =>
@@ -1409,6 +1438,15 @@ export abstract class BaseApi {
          * encoded like any other. A part encoding (D166) only shapes a
          * multipart body, so it is unwrapped and ignored here. */
         let value: unknown = EncodedPart.unwrap(rawValue);
+        /* A field whose Encoding Object declares a JSON contentType is one
+         * JSON text, whatever its value. */
+        if (
+          rawValue instanceof EncodedPart &&
+          value != null &&
+          /json/i.test(rawValue.contentType ?? '')
+        ) {
+          value = ObjectSerializer.serialize(value);
+        }
         let allowReserved = false;
         if (value instanceof AllowReservedValue) {
           value = value.value;
@@ -1419,7 +1457,7 @@ export abstract class BaseApi {
         }
         const encodedKey = encodeComponent(wellFormed(key));
         const encodeValue = (item: unknown): string => {
-          const text = scalar(key, item);
+          const text = fieldText(item);
           return allowReserved ? ValueSerializer.encodeQueryAllowingReserved(text) : encodeComponent(text);
         };
         if (value instanceof ExplodedObject) {

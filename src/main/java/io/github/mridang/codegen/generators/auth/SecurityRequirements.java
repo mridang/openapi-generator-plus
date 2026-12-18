@@ -11,6 +11,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.UnaryOperator;
 
 /**
  * Decides what the security of a document means to a client: which schemes it holds a credential for, and which of
@@ -112,6 +113,63 @@ public final class SecurityRequirements {
             }
         }
         return String.join("; ", parts);
+    }
+
+    /**
+     * What a generated operation passes on so that its token is requested with its own scopes
+     * (#271): no entry when no accepted scheme names a scope, otherwise one entry whose
+     * {@code schemes} list holds each scheme that does, once, with the scopes of the first
+     * alternative that names it, in declared order. Every name is escaped for a string literal
+     * of the language and every item carries the {@code separator} that follows it.
+     *
+     * @param alternatives the security alternatives of one operation
+     * @param literal escapes a name for the inside of a string literal of the language
+     * @return an empty list, or one entry with the {@code schemes}
+     */
+    public static List<Map<String, Object>> scopedCalls(
+            List<Map<String, Object>> alternatives, UnaryOperator<String> literal) {
+        final Map<String, Map<String, Object>> byScheme = new LinkedHashMap<>();
+        for (final Map<String, Object> alternative : alternatives) {
+            final Object named = alternative.get("schemes");
+            for (final Object item : named instanceof List ? (List<?>) named : List.of()) {
+                final Map<?, ?> scheme = (Map<?, ?>) item;
+                final String schemeId = (String) scheme.get("schemeId");
+                final Object value = scheme.get("scopes");
+                final List<?> declared = value instanceof List ? (List<?>) value : List.of();
+                if (declared.isEmpty() || byScheme.containsKey(schemeId)) {
+                    continue;
+                }
+                final List<Map<String, Object>> scopes = new ArrayList<>();
+                for (final Object scope : declared) {
+                    final Map<String, Object> entry = new LinkedHashMap<>();
+                    entry.put("literal", literal.apply((String) scope));
+                    entry.put("separator", scopes.size() + 1 < declared.size() ? ", " : "");
+                    scopes.add(entry);
+                }
+                final Map<String, Object> entry = new LinkedHashMap<>();
+                entry.put("schemeLiteral", literal.apply(schemeId));
+                entry.put("scopes", scopes);
+                entry.put("separator", ", ");
+                byScheme.put(schemeId, entry);
+            }
+        }
+        if (byScheme.isEmpty()) {
+            return List.of();
+        }
+        final List<Map<String, Object>> schemes = new ArrayList<>(byScheme.values());
+        schemes.get(schemes.size() - 1).put("separator", "");
+        return List.of(Map.of("schemes", schemes));
+    }
+
+    /**
+     * The counterpart of {@link #scopedCalls}: one empty entry when no accepted scheme names a
+     * scope, for a template whose plain call is a line of its own.
+     *
+     * @param alternatives the security alternatives of one operation
+     * @return one entry when no scheme names a scope, otherwise an empty list
+     */
+    public static List<Map<String, Object>> unscopedCalls(List<Map<String, Object>> alternatives) {
+        return scopedCalls(alternatives, name -> name).isEmpty() ? List.of(Map.of()) : List.of();
     }
 
     /**

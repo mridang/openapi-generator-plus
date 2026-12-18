@@ -84,4 +84,14 @@ data class SetPetPreferencesRequest(
      */
     @SerialName("aliases")
     val aliases: List<String>? = null,
+    /**
+     * The `limits` property.
+     */
+    @SerialName("limits")
+    val limits: Map<String, Int>? = null,
+    /**
+     * The `labels` property.
+     */
+    @SerialName("labels")
+    val labels: List<String>? = null,
 )

@@ -491,6 +491,43 @@ impl BaseApi {
             .find_map(|scheme| self.scheme_authenticators.get(*scheme).cloned())
     }
 
+    /// [`Self::authenticator_for_alternatives`] for an operation that requires
+    /// OAuth scopes: the chosen credential asks for a token with the scopes of
+    /// its scheme. With no scheme credential, the client's single authenticator
+    /// does so when exactly one scheme names scopes.
+    pub(crate) fn authenticator_for_scoped_alternatives(
+        &self,
+        alternatives: &[&[&str]],
+        scopes: &[(&str, &[&str])],
+    ) -> Option<Arc<dyn Authenticator>> {
+        let scoped = |found: Arc<dyn Authenticator>, wanted: &[&str]| {
+            found.with_scopes(wanted).unwrap_or(found)
+        };
+        for schemes in alternatives {
+            let held: Vec<Arc<dyn Authenticator>> = schemes
+                .iter()
+                .filter_map(|scheme| {
+                    let found = self.scheme_authenticators.get(*scheme).cloned()?;
+                    Some(match scopes.iter().find(|(id, _)| id == scheme) {
+                        Some((_, wanted)) => scoped(found, wanted),
+                        None => found,
+                    })
+                })
+                .collect();
+            if held.is_empty() || held.len() != schemes.len() {
+                continue;
+            }
+            if held.len() == 1 {
+                return held.into_iter().next();
+            }
+            return Some(Arc::new(CombinedAuthenticator { parts: held }));
+        }
+        match scopes {
+            [(_, wanted)] => self.authenticator.as_ref()?.with_scopes(wanted),
+            _ => None,
+        }
+    }
+
     /// The credential of the first alternative whose schemes the client all
     /// holds, or `None` when no alternative is fully held. An alternative that
     /// names several schemes needs all of them: their headers, query
@@ -1650,7 +1687,16 @@ pub(crate) fn serialize_body(
          * then encoded with the query allow-reserved encoder, which keeps
          * `: / ? @ ! $ & ' ( ) * + , ; =` literal and writes a space as `%20`.
          * The key is encoded as usual. */
-        let pairs: Vec<FormPair> = serde_json::from_slice(&body)?;
+        let serialization_error =
+            |e: serde_json::Error| -> Box<dyn std::error::Error + Send + Sync> {
+                Box::new(
+                    crate::errors::serialization_exception::SerializationException::new(
+                        e.to_string(),
+                        Some(Box::new(e)),
+                    ),
+                )
+            };
+        let pairs: Vec<FormPair> = serde_json::from_slice(&body).map_err(serialization_error)?;
         let mut encoded: Vec<String> = Vec::new();
         for pair in pairs {
             let (key, value, allow_reserved) = match pair {
@@ -1674,7 +1720,9 @@ pub(crate) fn serialize_body(
                         encoded.push(format!(
                             "{}={}",
                             form_url_encode(&key),
-                            encode_value(&form_scalar_to_string(&key, &item)?)
+                            encode_value(
+                                &form_value_to_string(&item).map_err(serialization_error)?
+                            )
                         ));
                     }
                 }
@@ -1682,7 +1730,7 @@ pub(crate) fn serialize_body(
                     encoded.push(format!(
                         "{}={}",
                         form_url_encode(&key),
-                        encode_value(&form_scalar_to_string(&key, &scalar)?)
+                        encode_value(&form_value_to_string(&scalar).map_err(serialization_error)?)
                     ));
                 }
             }
@@ -1704,30 +1752,18 @@ enum FormPair {
     Plain(String, serde_json::Value),
 }
 
-/// Renders a single JSON scalar as the string form used on the wire for a
-/// form-urlencoded value. Mirrors `object_serializer::stringify`: strings pass
-/// through unquoted, numbers/booleans use their natural rendering and null
-/// becomes empty. An object or nested array has no defined form encoding (the
-/// generator does not emit an OAS `encoding` style), so it is rejected with a
-/// `SerializationException` rather than guessed at.
-fn form_scalar_to_string(
-    key: &str,
-    value: &serde_json::Value,
-) -> Result<String, crate::errors::serialization_exception::SerializationException> {
+/// Renders a single form-urlencoded value as the text used on the wire. Mirrors
+/// `object_serializer::stringify`: strings pass through unquoted,
+/// numbers/booleans use their natural rendering and null becomes empty. An
+/// object or nested array is written as compact JSON, the default contentType
+/// of the specification for such a value.
+fn form_value_to_string(value: &serde_json::Value) -> Result<String, serde_json::Error> {
     match value {
         serde_json::Value::String(s) => Ok(s.clone()),
         serde_json::Value::Bool(b) => Ok(b.to_string()),
         serde_json::Value::Number(n) => Ok(n.to_string()),
         serde_json::Value::Null => Ok(String::new()),
-        _ => Err(
-            crate::errors::serialization_exception::SerializationException::new(
-                format!(
-                    "form-urlencoded field {} must be a scalar or array of scalars",
-                    key
-                ),
-                None,
-            ),
-        ),
+        composite => serde_json::to_string(composite),
     }
 }
 
@@ -3193,21 +3229,27 @@ mod tests {
         );
     }
 
-    /* A nested object has no defined form encoding: it is rejected with a
-     * SerializationException instead of being written as compact JSON text. */
+    /* A nested object, and each object of an array, is written as compact JSON. */
     #[test]
     /* bhv: serializationwire014 */
-    fn form_urlencoded_body_rejects_a_nested_object_field() {
-        let json_bytes = encode_form_pairs(&[("location", serde_json::json!({"lat": 1.5}))]);
-        let err = serialize_body(Some(json_bytes), "application/x-www-form-urlencoded")
-            .expect_err("a nested object must be rejected");
-        let ser = err
-            .downcast_ref::<crate::errors::serialization_exception::SerializationException>()
-            .expect("error must be a SerializationException");
-        assert_eq!(
-            ser.message(),
-            "form-urlencoded field location must be a scalar or array of scalars"
-        );
+    fn form_urlencoded_body_writes_a_nested_object_field_as_json() {
+        let cases = [
+            (
+                serde_json::json!({"lat": 1.5}),
+                "location=%7B%22lat%22%3A1.5%7D",
+            ),
+            (
+                serde_json::json!([{"lat": 1.5}, {"lat": 2.5}]),
+                "location=%7B%22lat%22%3A1.5%7D&location=%7B%22lat%22%3A2.5%7D",
+            ),
+        ];
+        for (value, expected) in cases {
+            let json_bytes = encode_form_pairs(&[("location", value)]);
+            let result = serialize_body(Some(json_bytes), "application/x-www-form-urlencoded")
+                .unwrap()
+                .unwrap();
+            assert_eq!(String::from_utf8(result).unwrap(), expected);
+        }
     }
 
     #[test]
@@ -3745,7 +3787,7 @@ mod tests {
         let api = hooked_api(client.clone(), "http://localhost", hook);
         let params = InvokeApiParams {
             method: "POST",
-            body: Some(br#"[["nested",{"a":1}]]"#.to_vec()),
+            body: Some(br#"[["nested",{"a":"#.to_vec()),
             content_type: "application/x-www-form-urlencoded",
             ..call_params(CallOptions::default())
         };
@@ -3753,7 +3795,7 @@ mod tests {
         let err = api
             .invoke_api(params)
             .await
-            .expect_err("a nested object cannot be form-encoded");
+            .expect_err("a body that is not a list of pairs cannot be form-encoded");
 
         let seen = seen.lock().unwrap();
         assert_eq!(0, client.calls());

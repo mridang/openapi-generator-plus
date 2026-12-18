@@ -45,6 +45,8 @@ pub struct OAuth2TokenManager {
     exchanged: AtomicBool,
     /* Set by `stop`; a token request after that fails with a typed error. */
     stopped: AtomicBool,
+    /* One manager per scope set an operation asks for, sharing this one's client. */
+    scoped: std::sync::Mutex<HashMap<String, Arc<OAuth2TokenManager>>>,
     /* PKCE code verifier of the last authorization URL, kept here with the
      * session so rebuilding the authenticator (OIDC rediscovery) keeps it. */
     pkce_verifier: std::sync::Mutex<Option<String>>,
@@ -87,6 +89,7 @@ impl OAuth2TokenManager {
             }),
             exchanged: AtomicBool::new(false),
             stopped: AtomicBool::new(false),
+            scoped: std::sync::Mutex::new(HashMap::new()),
             pkce_verifier: std::sync::Mutex::new(None),
         }
     }
@@ -123,6 +126,29 @@ impl OAuth2TokenManager {
         }
     }
 
+    /// The manager that caches the token of one scope set. The order and
+    /// repetition of the scopes do not matter: the same set always yields the
+    /// same manager, so each set is fetched once and cached on its own.
+    pub fn for_scopes(&self, scopes: &[String]) -> Arc<OAuth2TokenManager> {
+        let mut set = scopes.to_vec();
+        set.sort();
+        set.dedup();
+        let manager = self
+            .scoped
+            .lock()
+            .unwrap()
+            .entry(set.join(" "))
+            .or_insert_with(|| Arc::new(OAuth2TokenManager::new()))
+            .clone();
+        if let Some(client) = self.api_client.read().unwrap().clone() {
+            manager.set_api_client(client);
+        }
+        if self.stopped.load(Ordering::SeqCst) {
+            manager.stop();
+        }
+        manager
+    }
+
     /// Records that an authorization code has been exchanged for this session.
     pub(crate) fn mark_exchanged(&self) {
         self.exchanged.store(true, Ordering::SeqCst);
@@ -131,6 +157,9 @@ impl OAuth2TokenManager {
     /// Stops the manager. Stopping again is a no-op; any token request after
     /// this fails with an `OAuth2TokenException`.
     pub fn stop(&self) {
+        for manager in self.scoped.lock().unwrap().values() {
+            manager.stop();
+        }
         self.stopped.store(true, Ordering::SeqCst);
     }
 
@@ -556,6 +585,11 @@ impl OAuth2TokenManager {
     /// `get_access_token` fetches a fresh token from the token endpoint.
     /// Intended for tests and recovery flows.
     pub async fn invalidate_access_token(&self) {
+        let scoped: Vec<Arc<OAuth2TokenManager>> =
+            self.scoped.lock().unwrap().values().cloned().collect();
+        for manager in scoped {
+            Box::pin(manager.invalidate_access_token()).await;
+        }
         let mut inner = self.inner.lock().await;
         inner.access_token = String::new();
         inner.token_expiry = None;

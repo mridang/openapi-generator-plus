@@ -1151,7 +1151,10 @@ public class PetApi : BaseApi, IPetApi
                 CreateAdoptionAccepts,
                 "application/json",
                 typeof(Adoption),
-                ResolveSchemeAuth("adoptionAuth"),
+                ResolveSchemeAuth(
+                    new Dictionary<string, string[]> { ["adoptionAuth"] = ["adoptions:write"] },
+                    "adoptionAuth"
+                ),
                 cancellationToken: cancellationToken,
                 operationName: "PetApi.CreateAdoption",
                 operationId: "createAdoption",
@@ -1269,7 +1272,11 @@ public class PetApi : BaseApi, IPetApi
                 [],
                 "application/json",
                 null,
-                ResolveSchemeAuth("adminBasic", "machineAuth"),
+                ResolveSchemeAuth(
+                    new Dictionary<string, string[]> { ["machineAuth"] = ["pets:write"] },
+                    "adminBasic",
+                    "machineAuth"
+                ),
                 cancellationToken: cancellationToken,
                 operationName: "PetApi.DeletePet",
                 operationId: "deletePet",
@@ -4798,7 +4805,10 @@ public class PetApi : BaseApi, IPetApi
                 ReadPetAsMachineAccepts,
                 "application/json",
                 typeof(Pet),
-                ResolveSchemeAuth("machineAuth"),
+                ResolveSchemeAuth(
+                    new Dictionary<string, string[]> { ["machineAuth"] = ["pets:read"] },
+                    "machineAuth"
+                ),
                 cancellationToken: cancellationToken,
                 operationName: "PetApi.ReadPetAsMachine",
                 operationId: "readPetAsMachine",
@@ -5858,6 +5868,18 @@ public class PetApi : BaseApi, IPetApi
                 ),
                 false
             )!;
+        }
+        if (options.Limits is not null)
+        {
+            formBody["limits"] = options.Limits;
+        }
+        if (options.Labels is not null)
+        {
+            formBody["labels"] = new ValueSerializer.EncodedPart(
+                options.Labels,
+                "application/json",
+                []
+            );
         }
         return await InvokeApiForResultAsync<ApiResponse>(
                 "POST",

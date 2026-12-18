@@ -1445,7 +1445,9 @@ export class PetApi extends BaseApi implements PetApiInterface {
       ["application/json"],
       "application/json",
       (json: unknown) => ObjectSerializer.deserialize(json, Adoption)!,
-      this.resolveSchemeAuth(["adoptionAuth"]),
+      this.resolveSchemeAuth(["adoptionAuth"], {
+        adoptionAuth: ["adoptions:write"],
+      }),
       false,
       "model",
       "createAdoption",
@@ -1537,7 +1539,9 @@ export class PetApi extends BaseApi implements PetApiInterface {
       [],
       "application/json",
       null,
-      this.resolveSchemeAuth(["adminBasic", "machineAuth"]),
+      this.resolveSchemeAuth(["adminBasic", "machineAuth"], {
+        machineAuth: ["pets:write"],
+      }),
       false,
       undefined,
       "deletePet",
@@ -4481,7 +4485,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
       ["application/json"],
       "application/json",
       (json: unknown) => ObjectSerializer.deserialize(json, Pet)!,
-      this.resolveSchemeAuth(["machineAuth"]),
+      this.resolveSchemeAuth(["machineAuth"], { machineAuth: ["pets:read"] }),
       false,
       "model",
       "readPetAsMachine",
@@ -5293,6 +5297,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @param options.snooze  (optional)
    * @param options.route  (optional)
    * @param options.aliases  (optional)
+   * @param options.limits  (optional)
+   * @param options.labels  (optional)
    * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
    * @return ApiResponse
    * @throws {ApiException} if fails to make API call
@@ -5416,6 +5422,16 @@ export class PetApi extends BaseApi implements PetApiInterface {
           false,
         ),
         false,
+      );
+    }
+    if (options?.limits != null) {
+      formBody["limits"] = options.limits;
+    }
+    if (options?.labels != null) {
+      formBody["labels"] = ValueSerializer.encodedPart(
+        options.labels,
+        "application/json",
+        [],
       );
     }
 

@@ -69,10 +69,45 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2TokenManager do
   """
   @spec stop(pid()) :: :ok
   def stop(manager) do
-    if Process.alive?(manager), do: Agent.stop(manager)
+    if Process.alive?(manager) do
+      manager |> scoped_managers() |> Enum.each(&stop/1)
+      Agent.stop(manager)
+    else
+      :ok
+    end
     :ok
   catch
     :exit, _ -> :ok
+  end
+
+  @doc false
+  # The manager that caches the token of one scope set. The order and repetition
+  # of the scopes do not matter: the same set always yields the same manager, so
+  # each set is fetched once and cached on its own.
+  @spec for_scopes(pid(), [String.t()]) :: pid()
+  def for_scopes(manager, scopes) do
+    key = scopes |> Enum.uniq() |> Enum.sort() |> Enum.join(" ")
+
+    Agent.get_and_update(manager, fn state ->
+      scoped = Map.get(state, :scoped, %{})
+
+      child =
+        case Map.get(scoped, key) do
+          nil ->
+            {:ok, started} = start_link()
+            started
+
+          existing ->
+            existing
+        end
+
+      if state.api_client, do: set_api_client(child, state.api_client)
+      {child, Map.put(state, :scoped, Map.put(scoped, key, child))}
+    end)
+  end
+
+  defp scoped_managers(manager) do
+    Agent.get(manager, fn state -> state |> Map.get(:scoped, %{}) |> Map.values() end)
   end
 
   @doc """
@@ -304,6 +339,8 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2TokenManager do
   """
   @spec invalidate_access_token(pid()) :: :ok
   def invalidate_access_token(manager) do
+    manager |> scoped_managers() |> Enum.each(&invalidate_access_token/1)
+
     Agent.update(manager, fn state ->
       %{state | access_token: nil, token_expiry: nil}
     end)

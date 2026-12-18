@@ -28,7 +28,7 @@ public class OAuth2ClientCredentialsAuthenticator
     private readonly Uri _tokenUrl;
     private readonly string[] _scopes;
     private readonly ClientAuthMethod _clientAuthMethod;
-    private readonly OAuth2TokenManager _tokenManager = new();
+    private OAuth2TokenManager _tokenManager = new();
 
     /// <summary>
     /// Create a new client credentials authenticator.
@@ -54,6 +54,29 @@ public class OAuth2ClientCredentialsAuthenticator
         _tokenUrl = tokenUrl;
         _scopes = [.. scopes];
         _clientAuthMethod = clientAuthMethod;
+    }
+
+    /// <inheritdoc/>
+    public IHttpAwareAuthenticator WithScopes(IReadOnlyList<string> scopes)
+    {
+        if (
+            scopes.Count == 0
+            || new HashSet<string>(scopes, StringComparer.Ordinal).SetEquals(_scopes)
+        )
+        {
+            return this;
+        }
+        return new OAuth2ClientCredentialsAuthenticator(
+            _host,
+            _clientId,
+            _clientSecret,
+            _tokenUrl,
+            [.. scopes],
+            _clientAuthMethod
+        )
+        {
+            _tokenManager = _tokenManager.ForScopes(scopes),
+        };
     }
 
     /// <inheritdoc/>

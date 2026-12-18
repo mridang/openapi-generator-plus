@@ -68,6 +68,35 @@ export class OAuth2PasswordAuthenticator implements HttpAwareAuthenticator {
   }
 
   /**
+   * This authenticator asking for a token with the scopes one operation
+   * requires. Each scope set has its own cached token; no scopes, or the
+   * configured set, is this authenticator itself. The generated operations
+   * call it.
+   *
+   * @param scopes the scopes the operation requires
+   * @returns the authenticator to send the operation with
+   */
+  withScopes(scopes: readonly string[]): OAuth2PasswordAuthenticator {
+    const wanted = new Set(scopes);
+    const configured = new Set(this.scopes);
+    if (
+      wanted.size === 0 ||
+      (wanted.size === configured.size &&
+        scopes.every((s) => configured.has(s)))
+    ) {
+      return this;
+    }
+    return Object.assign(
+      Object.create(Object.getPrototypeOf(this)) as OAuth2PasswordAuthenticator,
+      this,
+      {
+        scopes: Object.freeze([...scopes]),
+        tokenManager: this.tokenManager.forScopes(scopes),
+      },
+    );
+  }
+
+  /**
    * Inject the shared API client for making token requests.
    *
    * @param apiClient the shared API client instance

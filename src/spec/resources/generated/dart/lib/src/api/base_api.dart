@@ -97,14 +97,35 @@ class BaseApi {
   /// The authenticator of the first of [names] the client has a credential for,
   /// or null when it has none of them, which leaves the call to the default
   /// authenticator (and sends no credential when there is none).
-  Authenticator? schemeAuthenticator(List<String> names) {
+  Authenticator? schemeAuthenticator(
+    List<String> names, {
+    Map<String, List<String>> scopes = const {},
+  }) {
     for (final name in names) {
       final found = _schemes[name];
       if (found != null) {
-        return found;
+        return _scopedAuthenticator(found, scopes[name]);
       }
     }
-    return null;
+    return _scopedFallback(scopes);
+  }
+
+  Authenticator _scopedAuthenticator(
+    Authenticator found,
+    List<String>? scopes,
+  ) {
+    if (scopes != null && found is ScopedTokenRequesting) {
+      return (found as ScopedTokenRequesting).withScopes(scopes);
+    }
+    return found;
+  }
+
+  Authenticator? _scopedFallback(Map<String, List<String>> scopes) {
+    final fallback = _authenticator;
+    if (scopes.length != 1 || fallback == null) {
+      return null;
+    }
+    return _scopedAuthenticator(fallback, scopes.values.single);
   }
 
   /// The authenticator for an operation whose security block lists [groups]:
@@ -112,12 +133,16 @@ class BaseApi {
   /// credentials of all of them and a request carries every one. The first
   /// group the client holds every credential of wins, else the first group it
   /// holds at least one credential of; null when it holds none.
-  Authenticator? requirementAuthenticator(List<List<String>> groups) {
+  Authenticator? requirementAuthenticator(
+    List<List<String>> groups, {
+    Map<String, List<String>> scopes = const {},
+  }) {
     List<Authenticator>? partial;
     for (final group in groups) {
       final held = <Authenticator>[
         for (final name in group)
-          if (_schemes[name] != null) _schemes[name]!,
+          if (_schemes[name] != null)
+            _scopedAuthenticator(_schemes[name]!, scopes[name]),
       ];
       if (held.isEmpty) {
         continue;
@@ -128,7 +153,7 @@ class BaseApi {
       partial ??= held;
     }
     if (partial == null) {
-      return null;
+      return _scopedFallback(scopes);
     }
     return partial.length == 1
         ? partial.first
@@ -1404,10 +1429,13 @@ class BaseApi {
           var value = entry.value;
           /* A null field is dropped entirely rather than emitted as `key=`. */
           if (value == null) continue;
-          /* A multipart part encoding has no effect on a form-urlencoded
-           * body: the field is sent as its plain value. */
+          /* Of a part encoding only a JSON contentType applies to a form
+           * field, which is then one JSON text. */
           if (value is EncodedPart) {
-            value = value.value;
+            final declared = value.contentType?.toLowerCase() ?? '';
+            value = declared.contains('json')
+                ? serialize(value.value)
+                : value.value;
           }
           /* OAS allowReserved on the field's Encoding Object: the value keeps
            * the query-legal reserved characters literal, exactly as a query
@@ -1434,12 +1462,10 @@ class BaseApi {
              * single `tags=[a, b]` from List.toString(). */
             for (final item in value) {
               if (item == null) continue;
-              _requireFormScalar(entry.key, item as Object);
-              parts.add('$encodedKey=${encode(stringify(item))}');
+              parts.add('$encodedKey=${encode(_formText(item as Object))}');
             }
           } else {
-            _requireFormScalar(entry.key, value);
-            parts.add('$encodedKey=${encode(stringify(value))}');
+            parts.add('$encodedKey=${encode(_formText(value))}');
           }
         }
         return Uint8List.fromList(utf8.encode(parts.join('&')));
@@ -1449,18 +1475,11 @@ class BaseApi {
     return Uint8List.fromList(utf8.encode(serialize(body)));
   }
 
-  /// Throws a [SerializationException] unless [value] is a scalar.
-  ///
-  /// The generator defines no encoding (OAS `style`/`explode`) for an object,
-  /// map or nested array inside an `application/x-www-form-urlencoded` body,
-  /// so such a value is rejected instead of sending its `toString()`.
-  void _requireFormScalar(String name, Object value) {
-    if (!_isScalar(value)) {
-      throw SerializationException(
-        'form-urlencoded field $name must be a scalar or array of scalars',
-      );
-    }
-  }
+  /// The text of one `application/x-www-form-urlencoded` field value: a scalar
+  /// in its canonical form, and a model, map or nested array as compact JSON,
+  /// the default contentType of the specification for such a value.
+  String _formText(Object value) =>
+      _isScalar(value) ? stringify(value) : serialize(value);
 
   /// Reports whether [value] is a primitive that [stringify] renders in its
   /// canonical text form (string, number, boolean, date-time, duration,

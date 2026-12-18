@@ -52,11 +52,30 @@ defmodule PetstoreClient.Api.BaseApi do
   # the order the spec lists them) that the client holds a credential for, or
   # nil when it holds none of them, which leaves the call to the client-level
   # authenticator (and sends no credential when there is none).
-  @spec scheme_auth(map(), [String.t()]) :: term() | nil
-  def scheme_auth(state, scheme_ids) do
+  @spec scheme_auth(map(), [String.t()], %{optional(String.t()) => [String.t()]}) :: term() | nil
+  def scheme_auth(state, scheme_ids, scopes \\ %{}) do
     held = Map.get(state, :scheme_authenticators) || %{}
-    Enum.find_value(scheme_ids, fn scheme_id -> Map.get(held, scheme_id) end)
+
+    Enum.find_value(scheme_ids, fn scheme_id ->
+      scoped_auth(Map.get(held, scheme_id), Map.get(scopes, scheme_id))
+    end) || scoped_fallback(state, Map.values(scopes))
   end
+
+  # The given authenticator asking for a token with the OAuth scopes of the
+  # operation, when its grant can request one.
+  defp scoped_auth(%{__struct__: mod} = authenticator, [_ | _] = scopes) do
+    if Code.ensure_loaded?(mod) and function_exported?(mod, :with_scopes, 2) do
+      mod.with_scopes(authenticator, scopes)
+    else
+      authenticator
+    end
+  end
+
+  defp scoped_auth(authenticator, _scopes), do: authenticator
+
+  # The client-level authenticator for an operation that names scopes of exactly one scheme.
+  defp scoped_fallback(state, [scopes]), do: scoped_auth(Map.get(state, :authenticator), scopes)
+  defp scoped_fallback(_state, _scopes), do: nil
 
   @doc false
   # The credential for an operation whose security block lists alternative
@@ -65,13 +84,17 @@ defmodule PetstoreClient.Api.BaseApi do
   # one. The first group the client holds every credential of wins, else the
   # first group it holds at least one credential of; nil when it holds none,
   # which leaves the call to the client-level authenticator.
-  @spec requirement_auth(map(), [[String.t()]]) :: term() | nil
-  def requirement_auth(state, groups) do
+  @spec requirement_auth(map(), [[String.t()]], %{optional(String.t()) => [String.t()]}) ::
+          term() | nil
+  def requirement_auth(state, groups, scopes \\ %{}) do
     held = Map.get(state, :scheme_authenticators) || %{}
 
     {complete, partial} =
       Enum.reduce_while(groups, {nil, nil}, fn group, {_complete, partial} ->
-        found = Enum.flat_map(group, fn scheme_id -> List.wrap(Map.get(held, scheme_id)) end)
+        found =
+          Enum.flat_map(group, fn scheme_id ->
+            List.wrap(scoped_auth(Map.get(held, scheme_id), Map.get(scopes, scheme_id)))
+          end)
 
         cond do
           found == [] -> {:cont, {nil, partial}}
@@ -81,7 +104,7 @@ defmodule PetstoreClient.Api.BaseApi do
       end)
 
     case complete || partial do
-      nil -> nil
+      nil -> scoped_fallback(state, Map.values(scopes))
       [one] -> one
       parts -> PetstoreClient.Auth.AllOfAuthenticator.of(parts)
     end
@@ -1721,13 +1744,18 @@ defmodule PetstoreClient.Api.BaseApi do
 
   defp strip_allow_reserved(value), do: elem(unwrap_allow_reserved(value), 1)
 
-  # A multipart part encoding (ValueSerializer.encoded_part/3) has no effect on
-  # a form-urlencoded body. A field whose Encoding Object sets allowReserved
+  # Of a part encoding (ValueSerializer.encoded_part/3) only a JSON contentType
+  # applies to a form-urlencoded field, which is then one JSON text. A field whose Encoding Object sets allowReserved
   # (tagged by ValueSerializer.maybe_allow_reserved/2) keeps the RFC 3986
   # reserved characters literal and writes a space as %20, like an
   # allowReserved query value; the key is encoded as usual.
-  defp encode_form_pair({key, {:encoded_part, value, _content_type, _headers}}),
-    do: encode_form_pair({key, value})
+  defp encode_form_pair({key, {:encoded_part, value, content_type, _headers}}) do
+    if String.contains?(String.downcase(content_type || ""), "json") do
+      encode_form_pair({key, PetstoreClient.ObjectSerializer.serialize(value)})
+    else
+      encode_form_pair({key, value})
+    end
+  end
 
   defp encode_form_pair({key, {:allow_reserved, value}}),
     do: form_pairs(key, value, &allow_reserved_form_value/1)
@@ -1740,10 +1768,7 @@ defmodule PetstoreClient.Api.BaseApi do
   defp form_pairs(_key, {:exploded_object, pairs}, encode) do
     pairs
     |> Enum.reject(fn {_name, val} -> is_nil(val) end)
-    |> Enum.map(fn {name, val} ->
-      ensure_form_scalar!(name, val)
-      "#{URI.encode_www_form(to_string(name))}=#{encode.(val)}"
-    end)
+    |> Enum.map(fn {name, val} -> "#{URI.encode_www_form(to_string(name))}=#{encode.(val)}" end)
   end
 
   defp form_pairs(key, values, encode) when is_list(values) do
@@ -1751,38 +1776,29 @@ defmodule PetstoreClient.Api.BaseApi do
 
     values
     |> Enum.reject(&is_nil/1)
-    |> Enum.map(fn val ->
-      ensure_form_scalar!(key, val)
-      "#{encoded_key}=#{encode.(val)}"
-    end)
+    |> Enum.map(fn val -> "#{encoded_key}=#{encode.(val)}" end)
   end
 
   defp form_pairs(key, value, encode) do
-    ensure_form_scalar!(key, value)
     ["#{URI.encode_www_form(to_string(key))}=#{encode.(value)}"]
   end
 
-  defp form_value(value),
-    do: URI.encode_www_form(PetstoreClient.ObjectSerializer.stringify(value))
+  defp form_value(value), do: URI.encode_www_form(form_text(value))
 
   defp allow_reserved_form_value(value) do
-    PetstoreClient.ValueSerializer.encode_query_allowing_reserved(
-      PetstoreClient.ObjectSerializer.stringify(value)
-    )
+    PetstoreClient.ValueSerializer.encode_query_allowing_reserved(form_text(value))
   end
 
-  # A model, map or array-of-objects whose Encoding Object declares no style
-  # has no defined form-urlencoded encoding, so it is rejected rather than
-  # sent as the language's string conversion.
-  defp ensure_form_scalar!(_key, %struct{})
-       when struct in [DateTime, NaiveDateTime, Date, Time, Duration], do: :ok
+  # A model, map or nested list is written as compact JSON, the default
+  # contentType of the specification for such a value.
+  defp form_text(%struct{} = value)
+       when struct in [DateTime, NaiveDateTime, Date, Time, Duration, Decimal],
+       do: PetstoreClient.ObjectSerializer.stringify(value)
 
-  defp ensure_form_scalar!(key, value) when is_map(value) or is_list(value) do
-    raise PetstoreClient.Errors.SerializationException,
-      message: "form-urlencoded field #{key} must be a scalar or array of scalars"
-  end
+  defp form_text(value) when is_map(value) or is_list(value),
+    do: PetstoreClient.ObjectSerializer.serialize(value)
 
-  defp ensure_form_scalar!(_key, _value), do: :ok
+  defp form_text(value), do: PetstoreClient.ObjectSerializer.stringify(value)
 end
 
 defmodule PetstoreClient.Auth.AllOfAuthenticator do

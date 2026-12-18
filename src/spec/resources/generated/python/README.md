@@ -88,7 +88,7 @@ async def read_feed(client: Client) -> None:
 from petstore_client.client import Client
 
 async def watch_feed(client: Client) -> None:
-    feed = await client.store.watch_notices_stream()
+    feed = await client.store.follow_orders_stream()
     async with feed:
         async for event in feed:
             print(event.data)
@@ -248,6 +248,8 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `export_order_lines` | `GET /store/orders/lines` | none |
 | `export_orders` | `GET /store/orders/export` | none |
 | `export_orders_sequence` | `GET /store/orders/sequence` | none |
+| `follow_orders` | `GET /store/orders/feed` | none |
+| `follow_orders` | `GET /store/orders/feed` | none |
 | `get_audit_trail` | `GET /store/audit` | none |
 | `get_by_swatch` | `GET /store/by-swatch/{pathSwatch}` | none |
 | `get_defaults` | `GET /store/defaults` | none |

@@ -176,7 +176,7 @@ import (
 )
 
 func readEvents(ctx context.Context, client *petstore.Client) error {
-	feed, err := client.Store.WatchNoticesStream(ctx)
+	feed, err := client.Store.FollowOrdersStream(ctx)
 	if err != nil {
 		return err
 	}
@@ -352,6 +352,8 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `ExportOrderLines` | `GET /store/orders/lines` | none |
 | `ExportOrders` | `GET /store/orders/export` | none |
 | `ExportOrdersSequence` | `GET /store/orders/sequence` | none |
+| `FollowOrders` | `GET /store/orders/feed` | none |
+| `FollowOrders` | `GET /store/orders/feed` | none |
 | `GetAuditTrail` | `GET /store/audit` | none |
 | `GetBySwatch` | `GET /store/by-swatch/{pathSwatch}` | none |
 | `GetDefaults` | `GET /store/defaults` | none |

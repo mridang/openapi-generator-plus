@@ -405,6 +405,50 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticatorTest do
       assert headers2["Authorization"] == "Bearer cached-cc-token"
     end
 
+    @tag bhv: "authscopes001"
+    test "one token is requested and cached per scope set" do
+      # Three responses are queued: a fourth token request would raise.
+      fake_client =
+        FakeApiClient.new(
+          for token <- ["read", "write-read", "base"] do
+            %PetstoreClient.ApiHttpResponse{
+              status_code: 200,
+              body: Jason.encode!(%{"access_token" => token, "expires_in" => 3600})
+            }
+          end
+        )
+
+      module = PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator
+
+      auth =
+        module.new(
+          "https://api.example.com",
+          "my-client",
+          "cs",
+          "https://auth.example.com/token",
+          ["base"]
+        )
+
+      auth = module.set_api_client(auth, fake_client)
+
+      tokens =
+        for scopes <- [["read"], ["write", "read"], ["read"], ["read", "write"], ["base"], []] do
+          auth
+          |> module.with_scopes(scopes)
+          |> module.auth_headers()
+          |> Map.fetch!("Authorization")
+        end
+
+      assert tokens == [
+               "Bearer read",
+               "Bearer write-read",
+               "Bearer read",
+               "Bearer write-read",
+               "Bearer base",
+               "Bearer base"
+             ]
+    end
+
     @tag bhv: "authoauthtwoclientcred002"
     test "basic auth url encodes client id and secret" do
       # Gap R: RFC 6749 §2.3.1 — when using client_secret_basic, both

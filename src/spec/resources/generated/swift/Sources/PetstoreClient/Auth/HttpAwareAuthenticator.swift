@@ -36,6 +36,14 @@ public protocol HttpAwareAuthenticator: Authenticator {
   func setApiClient(_ client: ApiClient)
 }
 
+/// An authenticator that can ask for a token with the OAuth scopes of one operation.
+public protocol ScopedTokenRequesting: Authenticator {
+  /// This authenticator asking for a token with the OAuth scopes one operation
+  /// requires. Each scope set has its own cached token; no scopes, or the
+  /// configured set, is this authenticator itself. The generated operations call it.
+  func withScopes(_ scopes: [String]) -> any Authenticator
+}
+
 /// An authenticator that caches an access token it fetched itself.
 ///
 /// The SDK calls ``invalidateAccessToken()`` when the API answers 401, then

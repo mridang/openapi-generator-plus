@@ -123,8 +123,8 @@ AdoptionsApi.protected readonly authenticator: Authenticator | null
 AdoptionsApi.protected readonly config: Configuration
 AdoptionsApi.protected readonly headerSelector: HeaderSelector
 AdoptionsApi.protected readonly schemeAuthenticators: Readonly<Record<string, Authenticator>>
-AdoptionsApi.protected resolveRequirementAuth(groups: ReadonlyArray<readonly string[]>): Authenticator | undefined
-AdoptionsApi.protected resolveSchemeAuth(schemes: readonly string[]): Authenticator | undefined
+AdoptionsApi.protected resolveRequirementAuth(groups: ReadonlyArray<readonly string[]>, scopes?: Readonly<Record<string, readonly string[]>>): Authenticator | undefined
+AdoptionsApi.protected resolveSchemeAuth(schemes: readonly string[], scopes?: Readonly<Record<string, readonly string[]>>): Authenticator | undefined
 AdoptionsApi.uploadAdoptionContract(adoptionId: UUID, body: BodySource, requestOptions?: RequestOptions): Promise<void>
 AdoptionsApi.uploadAdoptionContractWithHttpInfo(adoptionId: UUID, body: BodySource, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 AdoptionsApiInterface.createAdoption(adoption: DeepInput<Adoption>, requestOptions?: RequestOptions): Promise<Adoption>
@@ -740,8 +740,8 @@ DocumentsApi.protected readonly authenticator: Authenticator | null
 DocumentsApi.protected readonly config: Configuration
 DocumentsApi.protected readonly headerSelector: HeaderSelector
 DocumentsApi.protected readonly schemeAuthenticators: Readonly<Record<string, Authenticator>>
-DocumentsApi.protected resolveRequirementAuth(groups: ReadonlyArray<readonly string[]>): Authenticator | undefined
-DocumentsApi.protected resolveSchemeAuth(schemes: readonly string[]): Authenticator | undefined
+DocumentsApi.protected resolveRequirementAuth(groups: ReadonlyArray<readonly string[]>, scopes?: Readonly<Record<string, readonly string[]>>): Authenticator | undefined
+DocumentsApi.protected resolveSchemeAuth(schemes: readonly string[], scopes?: Readonly<Record<string, readonly string[]>>): Authenticator | undefined
 DocumentsApi.searchDocuments(options?: SearchDocumentsOptions, requestOptions?: RequestOptions): Promise<DocumentShapes>
 DocumentsApi.searchDocumentsWithHttpInfo(options?: SearchDocumentsOptions, requestOptions?: RequestOptions): Promise<ApiResult<DocumentShapes>>
 DocumentsApiInterface.searchDocuments(options?: SearchDocumentsOptions, requestOptions?: RequestOptions): Promise<DocumentShapes>
@@ -1131,8 +1131,8 @@ HealthApi.protected readonly authenticator: Authenticator | null
 HealthApi.protected readonly config: Configuration
 HealthApi.protected readonly headerSelector: HeaderSelector
 HealthApi.protected readonly schemeAuthenticators: Readonly<Record<string, Authenticator>>
-HealthApi.protected resolveRequirementAuth(groups: ReadonlyArray<readonly string[]>): Authenticator | undefined
-HealthApi.protected resolveSchemeAuth(schemes: readonly string[]): Authenticator | undefined
+HealthApi.protected resolveRequirementAuth(groups: ReadonlyArray<readonly string[]>, scopes?: Readonly<Record<string, readonly string[]>>): Authenticator | undefined
+HealthApi.protected resolveSchemeAuth(schemes: readonly string[], scopes?: Readonly<Record<string, readonly string[]>>): Authenticator | undefined
 HealthApiInterface.pingHealth(requestOptions?: RequestOptions): Promise<string>
 HealthApiInterface.pingHealthWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<string>>
 HealthApiInterface.probeHealth(probe: ProbeHealthProbeParameter, requestOptions?: RequestOptions): Promise<string>
@@ -1484,8 +1484,8 @@ NoticesApi.protected readonly authenticator: Authenticator | null
 NoticesApi.protected readonly config: Configuration
 NoticesApi.protected readonly headerSelector: HeaderSelector
 NoticesApi.protected readonly schemeAuthenticators: Readonly<Record<string, Authenticator>>
-NoticesApi.protected resolveRequirementAuth(groups: ReadonlyArray<readonly string[]>): Authenticator | undefined
-NoticesApi.protected resolveSchemeAuth(schemes: readonly string[]): Authenticator | undefined
+NoticesApi.protected resolveRequirementAuth(groups: ReadonlyArray<readonly string[]>, scopes?: Readonly<Record<string, readonly string[]>>): Authenticator | undefined
+NoticesApi.protected resolveSchemeAuth(schemes: readonly string[], scopes?: Readonly<Record<string, readonly string[]>>): Authenticator | undefined
 NoticesApiInterface.acknowledgeNotice(options?: AcknowledgeNoticeOptions, requestOptions?: RequestOptions): Promise<NoticeAcknowledgement>
 NoticesApiInterface.acknowledgeNoticeWithHttpInfo(options?: AcknowledgeNoticeOptions, requestOptions?: RequestOptions): Promise<ApiResult<NoticeAcknowledgement>>
 NoticesApiInterface.attachNoticeImage(body: BodySource, requestContentType?: string, requestOptions?: RequestOptions): Promise<void>
@@ -1546,6 +1546,7 @@ OAuth2ClientCredentialsAuthenticator.getQueryParams(): Record<string, string>
 OAuth2ClientCredentialsAuthenticator.invalidateAccessToken(): void
 OAuth2ClientCredentialsAuthenticator.setApiClient(apiClient: ApiClient): void
 OAuth2ClientCredentialsAuthenticator.toJSON(): Record<string, string>
+OAuth2ClientCredentialsAuthenticator.withScopes(scopes: readonly string[]): OAuth2ClientCredentialsAuthenticator
 OAuth2DeviceAuthorizationAuthenticator.constructor(host: string, clientId: string, deviceAuthorizationUrl: string, tokenUrl: string, scopes: string[], refreshUrl?: string | null)
 OAuth2DeviceAuthorizationAuthenticator.getAuthHeaders(): Record<string, string>
 OAuth2DeviceAuthorizationAuthenticator.getAuthHeadersAsync(): Promise<Record<string, string>>
@@ -1576,6 +1577,7 @@ OAuth2PasswordAuthenticator.getQueryParams(): Record<string, string>
 OAuth2PasswordAuthenticator.invalidateAccessToken(): void
 OAuth2PasswordAuthenticator.setApiClient(apiClient: ApiClient): void
 OAuth2PasswordAuthenticator.toJSON(): Record<string, string>
+OAuth2PasswordAuthenticator.withScopes(scopes: readonly string[]): OAuth2PasswordAuthenticator
 OAuth2ServerException.constructor(statusCode: number, code: string | null, description: string | null, uri: string | null, rawBody: string)
 OAuth2ServerException.readonly code: string | null
 OAuth2ServerException.readonly description: string | null
@@ -1790,8 +1792,8 @@ PetApi.protected readonly authenticator: Authenticator | null
 PetApi.protected readonly config: Configuration
 PetApi.protected readonly headerSelector: HeaderSelector
 PetApi.protected readonly schemeAuthenticators: Readonly<Record<string, Authenticator>>
-PetApi.protected resolveRequirementAuth(groups: ReadonlyArray<readonly string[]>): Authenticator | undefined
-PetApi.protected resolveSchemeAuth(schemes: readonly string[]): Authenticator | undefined
+PetApi.protected resolveRequirementAuth(groups: ReadonlyArray<readonly string[]>, scopes?: Readonly<Record<string, readonly string[]>>): Authenticator | undefined
+PetApi.protected resolveSchemeAuth(schemes: readonly string[], scopes?: Readonly<Record<string, readonly string[]>>): Authenticator | undefined
 PetApi.readPetAsMachine(petId: bigint, requestOptions?: RequestOptions): Promise<Pet>
 PetApi.readPetAsMachineWithHttpInfo(petId: bigint, requestOptions?: RequestOptions): Promise<ApiResult<Pet>>
 PetApi.recordPetCatalogEntry(petId: bigint, petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: DeepInput<PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>, requestOptions?: RequestOptions): Promise<void>
@@ -2271,8 +2273,8 @@ ProblemsApi.protected readonly authenticator: Authenticator | null
 ProblemsApi.protected readonly config: Configuration
 ProblemsApi.protected readonly headerSelector: HeaderSelector
 ProblemsApi.protected readonly schemeAuthenticators: Readonly<Record<string, Authenticator>>
-ProblemsApi.protected resolveRequirementAuth(groups: ReadonlyArray<readonly string[]>): Authenticator | undefined
-ProblemsApi.protected resolveSchemeAuth(schemes: readonly string[]): Authenticator | undefined
+ProblemsApi.protected resolveRequirementAuth(groups: ReadonlyArray<readonly string[]>, scopes?: Readonly<Record<string, readonly string[]>>): Authenticator | undefined
+ProblemsApi.protected resolveSchemeAuth(schemes: readonly string[], scopes?: Readonly<Record<string, readonly string[]>>): Authenticator | undefined
 ProblemsApi.takeLock(lockId: string, requestOptions?: RequestOptions): Promise<ModelResult>
 ProblemsApi.takeLockWithHttpInfo(lockId: string, requestOptions?: RequestOptions): Promise<ApiResult<ModelResult>>
 ProblemsApiInterface.getFallback(fallbackId: string, requestOptions?: RequestOptions): Promise<ModelResult>
@@ -2574,6 +2576,8 @@ SetPetAvatarRequest.static readonly __uuidFields: ReadonlySet<string>
 SetPetAvatarRequest.with(patch: Partial<SetPetAvatarRequest>): SetPetAvatarRequest
 SetPetPreferencesOptions.readonly aliases?: string[] | undefined
 SetPetPreferencesOptions.readonly intervalDays?: number | undefined
+SetPetPreferencesOptions.readonly labels?: string[] | undefined
+SetPetPreferencesOptions.readonly limits?: { [key: string]: number; } | undefined
 SetPetPreferencesOptions.readonly nickname: string
 SetPetPreferencesOptions.readonly note?: string | undefined
 SetPetPreferencesOptions.readonly ratio?: number | undefined
@@ -2589,6 +2593,8 @@ SetPetPreferencesRequest.equals(other: unknown): boolean
 SetPetPreferencesRequest.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
 SetPetPreferencesRequest.readonly aliases?: string[] | undefined
 SetPetPreferencesRequest.readonly intervalDays?: number | undefined
+SetPetPreferencesRequest.readonly labels?: string[] | undefined
+SetPetPreferencesRequest.readonly limits?: { [key: string]: number; } | undefined
 SetPetPreferencesRequest.readonly nickname: string
 SetPetPreferencesRequest.readonly note?: string | undefined
 SetPetPreferencesRequest.readonly ratio?: number | undefined
@@ -2795,6 +2801,9 @@ StoreApi.deleteOrderWithHttpInfo(orderId: bigint, requestOptions?: RequestOption
 StoreApi.exportOrderLinesStream(streamOptions?: StreamOptions): Promise<JsonLinesStream<Order>>
 StoreApi.exportOrdersSequenceStream(streamOptions?: StreamOptions): Promise<JsonLinesStream<Order>>
 StoreApi.exportOrdersStream(streamOptions?: StreamOptions): Promise<JsonLinesStream<Order>>
+StoreApi.followOrders(requestOptions?: RequestOptions): Promise<Order>
+StoreApi.followOrdersStream(streamOptions?: StreamOptions): Promise<SseStream<Order>>
+StoreApi.followOrdersWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<Order>>
 StoreApi.getAuditTrail(requestOptions?: RequestOptions): Promise<ApiResponse>
 StoreApi.getAuditTrailWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
 StoreApi.getBySwatch(pathSwatch: Swatch, options?: GetBySwatchOptions, requestOptions?: RequestOptions): Promise<Category>
@@ -2853,8 +2862,8 @@ StoreApi.protected readonly authenticator: Authenticator | null
 StoreApi.protected readonly config: Configuration
 StoreApi.protected readonly headerSelector: HeaderSelector
 StoreApi.protected readonly schemeAuthenticators: Readonly<Record<string, Authenticator>>
-StoreApi.protected resolveRequirementAuth(groups: ReadonlyArray<readonly string[]>): Authenticator | undefined
-StoreApi.protected resolveSchemeAuth(schemes: readonly string[]): Authenticator | undefined
+StoreApi.protected resolveRequirementAuth(groups: ReadonlyArray<readonly string[]>, scopes?: Readonly<Record<string, readonly string[]>>): Authenticator | undefined
+StoreApi.protected resolveSchemeAuth(schemes: readonly string[], scopes?: Readonly<Record<string, readonly string[]>>): Authenticator | undefined
 StoreApi.reserveStock(requestOptions?: RequestOptions): Promise<ReserveStockResponse>
 StoreApi.reserveStockWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<ReserveStockResponse>>
 StoreApi.searchStore(options?: SearchStoreOptions, requestOptions?: RequestOptions): Promise<Array<Order>>
@@ -2885,6 +2894,9 @@ StoreApiInterface.deleteOrderWithHttpInfo(orderId: bigint, requestOptions?: Requ
 StoreApiInterface.exportOrderLinesStream(streamOptions?: StreamOptions): Promise<JsonLinesStream<Order>>
 StoreApiInterface.exportOrdersSequenceStream(streamOptions?: StreamOptions): Promise<JsonLinesStream<Order>>
 StoreApiInterface.exportOrdersStream(streamOptions?: StreamOptions): Promise<JsonLinesStream<Order>>
+StoreApiInterface.followOrders(requestOptions?: RequestOptions): Promise<Order>
+StoreApiInterface.followOrdersStream(streamOptions?: StreamOptions): Promise<SseStream<Order>>
+StoreApiInterface.followOrdersWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<Order>>
 StoreApiInterface.getAuditTrail(requestOptions?: RequestOptions): Promise<ApiResponse>
 StoreApiInterface.getAuditTrailWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
 StoreApiInterface.getBySwatch(pathSwatch: Swatch, options?: GetBySwatchOptions, requestOptions?: RequestOptions): Promise<Category>
@@ -3068,8 +3080,8 @@ TasksApi.protected readonly authenticator: Authenticator | null
 TasksApi.protected readonly config: Configuration
 TasksApi.protected readonly headerSelector: HeaderSelector
 TasksApi.protected readonly schemeAuthenticators: Readonly<Record<string, Authenticator>>
-TasksApi.protected resolveRequirementAuth(groups: ReadonlyArray<readonly string[]>): Authenticator | undefined
-TasksApi.protected resolveSchemeAuth(schemes: readonly string[]): Authenticator | undefined
+TasksApi.protected resolveRequirementAuth(groups: ReadonlyArray<readonly string[]>, scopes?: Readonly<Record<string, readonly string[]>>): Authenticator | undefined
+TasksApi.protected resolveSchemeAuth(schemes: readonly string[], scopes?: Readonly<Record<string, readonly string[]>>): Authenticator | undefined
 TasksApiInterface.getCurrentTask(requestOptions?: RequestOptions): Promise<Task>
 TasksApiInterface.getCurrentTaskWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<Task>>
 TextChoice.__validate(): void

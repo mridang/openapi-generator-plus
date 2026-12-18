@@ -767,7 +767,7 @@ class PetApi :
             adoption,
             arrayOf("application/json"),
             "application/json",
-            schemeAuthenticator("adoptionAuth"),
+            schemeAuthenticator("adoptionAuth", scopes = mapOf("adoptionAuth" to listOf("adoptions:write"))),
             "PetApi.createAdoption",
             callTimeout = callTimeout,
             callHeaders = callHeaders,
@@ -844,7 +844,7 @@ class PetApi :
             null,
             arrayOf(),
             "application/json",
-            schemeAuthenticator("adminBasic", "machineAuth"),
+            schemeAuthenticator("adminBasic", "machineAuth", scopes = mapOf("machineAuth" to listOf("pets:write"))),
             "PetApi.deletePet",
             callTimeout = callTimeout,
             callHeaders = callHeaders,
@@ -2885,7 +2885,7 @@ class PetApi :
             null,
             arrayOf("application/json"),
             "application/json",
-            schemeAuthenticator("machineAuth"),
+            schemeAuthenticator("machineAuth", scopes = mapOf("machineAuth" to listOf("pets:read"))),
             "PetApi.readPetAsMachine",
             callTimeout = callTimeout,
             callHeaders = callHeaders,
@@ -3526,6 +3526,17 @@ class PetApi :
         }
         if (options.aliases != null) {
             ValueSerializer.putQuery(formBody, "aliases", ValueSerializer.serializeStyled("aliases", options.aliases, "query", "List<String>", null, "pipeDelimited", false), false)
+        }
+        if (options.limits != null) {
+            formBody["limits"] = options.limits
+        }
+        if (options.labels != null) {
+            formBody["labels"] =
+                ValueSerializer.encodedPart(
+                    options.labels,
+                    "application/json",
+                    linkedMapOf(),
+                )
         }
 
         return invokeApiForResult<

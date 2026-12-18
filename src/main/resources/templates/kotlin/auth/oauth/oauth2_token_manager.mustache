@@ -87,12 +87,32 @@ class OAuth2TokenManager {
     @Volatile
     private var stopped: Boolean = false
 
+    /* One manager per scope set an operation asks for, sharing this one's client. */
+    private val scoped = java.util.concurrent.ConcurrentHashMap<String, OAuth2TokenManager>()
+
+    /**
+     * The manager that caches the token of one scope set. The order and repetition of the
+     * scopes do not matter: the same set always yields the same manager, so each set is
+     * fetched once and cached on its own.
+     */
+    fun forScopes(scopes: Collection<String>): OAuth2TokenManager {
+        val manager = scoped.computeIfAbsent(
+            scopes.toSortedSet().joinToString(" "),
+        ) { OAuth2TokenManager() }
+        apiClient?.let { manager.apiClient = it }
+        if (stopped) {
+            manager.stop()
+        }
+        return manager
+    }
+
     /**
      * Stops the token manager. Any later token request fails with an
      * [OAuth2TokenException] saying the manager has been stopped; stopping
      * again does nothing.
      */
     fun stop() {
+        scoped.values.forEach { it.stop() }
         stopped = true
     }
 
@@ -237,6 +257,7 @@ class OAuth2TokenManager {
      * Intended for tests and recovery flows.
      */
     fun invalidateAccessToken() {
+        scoped.values.forEach { it.invalidateAccessToken() }
         this.accessToken = null
         this.tokenExpiryMs = null
     }

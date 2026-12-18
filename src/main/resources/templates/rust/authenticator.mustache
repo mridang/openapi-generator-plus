@@ -78,6 +78,14 @@ pub trait Authenticator: Send + Sync {
     /// `request_target` (the path and query of the URL), or `None` before any
     /// challenge was accepted. `BaseApi` asks it before every request; only the
     /// HTTP Digest authenticator answers. The default returns `None`.
+    /// This authenticator asking for a token with the OAuth scopes one
+    /// operation requires, or `None` when it sends the same credential whatever
+    /// the scopes. The generated operations call it.
+    #[doc(hidden)]
+    fn with_scopes(&self, _scopes: &[&str]) -> Option<Arc<dyn Authenticator>> {
+        None
+    }
+
     #[doc(hidden)]
     fn challenge_authorization(&self, _method: &str, _request_target: &str) -> Option<String> {
         None

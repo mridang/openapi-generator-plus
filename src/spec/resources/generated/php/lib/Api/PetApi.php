@@ -542,7 +542,7 @@ class PetApi extends BaseApi implements PetApiInterface
             headers: $options?->headers,
             maxRetries: $options?->maxRetries,
             rawQuery: $options?->rawQuery,
-            securityRequirements: [['petstore_auth']],
+            securityRequirements: [['petstore_auth' => ['write:pets']]],
             operationId: 'addPetTreatment',
             urlTemplate: '/pet/{petId}/treatment',
             cancellationToken: $options?->cancellationToken,
@@ -814,7 +814,7 @@ class PetApi extends BaseApi implements PetApiInterface
             headers: $options?->headers,
             maxRetries: $options?->maxRetries,
             rawQuery: $options?->rawQuery,
-            securityRequirements: [['adoptionAuth']],
+            securityRequirements: [['adoptionAuth' => ['adoptions:write']]],
             operationId: 'createAdoption',
             urlTemplate: '/adoptions',
             cancellationToken: $options?->cancellationToken,
@@ -917,7 +917,7 @@ class PetApi extends BaseApi implements PetApiInterface
             headers: $options?->headers,
             maxRetries: $options?->maxRetries,
             rawQuery: $options?->rawQuery,
-            securityRequirements: [['adminBasic'], ['machineAuth']],
+            securityRequirements: [['adminBasic'], ['machineAuth' => ['pets:write']]],
             operationId: 'deletePet',
             urlTemplate: '/pet/{petId}',
             cancellationToken: $options?->cancellationToken,
@@ -4187,7 +4187,7 @@ class PetApi extends BaseApi implements PetApiInterface
             headers: $options?->headers,
             maxRetries: $options?->maxRetries,
             rawQuery: $options?->rawQuery,
-            securityRequirements: [['machineAuth']],
+            securityRequirements: [['machineAuth' => ['pets:read']]],
             operationId: 'readPetAsMachine',
             urlTemplate: '/pet/{petId}/machine-read',
             cancellationToken: $options?->cancellationToken,
@@ -5124,6 +5124,16 @@ class PetApi extends BaseApi implements PetApiInterface
                 'pipeDelimited',
                 false,
             ));
+        }
+        if ($options->limits !== null) {
+            $requestBody['limits'] = $options->limits;
+        }
+        if ($options->labels !== null) {
+            $requestBody['labels'] = ValueSerializer::encodedPart(
+                $options->labels,
+                'application/json',
+                [],
+            );
         }
 
         /** @var ApiResult<\PetstoreClient\Models\ApiResponse> $result */

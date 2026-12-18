@@ -176,7 +176,7 @@ use petstore::Client;
 async fn read_events(
     client: &Client,
 ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-    let mut feed = client.store.watch_notices_stream(None, None).await?;
+    let mut feed = client.store.follow_orders_stream(None, None).await?;
     while let Some(item) = feed.next().await {
         println!("{:?}", item?.data);
     }
@@ -331,6 +331,8 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `export_order_lines` | `GET /store/orders/lines` | none |
 | `export_orders` | `GET /store/orders/export` | none |
 | `export_orders_sequence` | `GET /store/orders/sequence` | none |
+| `follow_orders` | `GET /store/orders/feed` | none |
+| `follow_orders` | `GET /store/orders/feed` | none |
 | `get_audit_trail` | `GET /store/audit` | none |
 | `get_by_swatch` | `GET /store/by-swatch/{pathSwatch}` | none |
 | `get_defaults` | `GET /store/defaults` | none |

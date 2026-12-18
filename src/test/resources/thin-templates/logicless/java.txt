@@ -539,3 +539,6 @@ loop unscoped
 loop nestedTypes
 loop plainTypes
 loop vendorExtensions.decidedCall.callSignatureNoServer
+loop vendorExtensions.op.scopedCalls
+loop schemes
+loop scopes

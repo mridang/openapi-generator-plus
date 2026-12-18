@@ -217,7 +217,8 @@ class GenerateElixirClientTest {
         Files.readString(OUTPUT_DIR.resolve("lib/petstore_client/api/pet_api.ex"));
     assertThat(petApi)
         .contains(
-            "PetstoreClient.Api.BaseApi.scheme_auth(api, [\"adminBasic\", \"machineAuth\"])")
+            "PetstoreClient.Api.BaseApi.scheme_auth(api, [\"adminBasic\", \"machineAuth\"], %{")
+        .contains("\"machineAuth\" => [\"pets:write\"]")
         .contains(
             "PetstoreClient.Api.BaseApi.scheme_auth(api, [\"apiKeyHeader\", \"petStoreBearer\"])");
     final String storeApi =

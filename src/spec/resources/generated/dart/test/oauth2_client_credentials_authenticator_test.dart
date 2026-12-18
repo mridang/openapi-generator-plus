@@ -260,6 +260,51 @@ void main() {
     );
 
     test(
+      'one token is requested and cached per scope set',
+      tags: ['authscopes001'],
+      () async {
+        /* Three replies are queued: a fourth token request would throw. */
+        final client = _FakeApiClient();
+        for (final token in ['read', 'write-read', 'base']) {
+          client.enqueue('{"access_token":"$token","expires_in":3600}');
+        }
+        final auth = OAuth2ClientCredentialsAuthenticator(
+          host: 'https://api.example.com',
+          clientId: 'my-client',
+          clientSecret: 'cs',
+          tokenUrl: 'https://auth.example.com/token',
+          scopes: ['base'],
+        );
+        auth.setApiClient(client);
+
+        final tokens = <String?>[];
+        for (final scopes in [
+          ['read'],
+          ['write', 'read'],
+          ['read'],
+          ['read', 'write'],
+          ['base'],
+          <String>[],
+        ]) {
+          final headers = await auth.withScopes(scopes).authHeadersAsync();
+          tokens.add(headers['Authorization']);
+        }
+
+        expect(
+          tokens,
+          equals([
+            'Bearer read',
+            'Bearer write-read',
+            'Bearer read',
+            'Bearer write-read',
+            'Bearer base',
+            'Bearer base',
+          ]),
+        );
+      },
+    );
+
+    test(
       'basic auth url encodes client id and secret',
       tags: ['authoauthtwoclientcred002'],
       () async {

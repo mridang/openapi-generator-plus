@@ -89,6 +89,34 @@ class FormFieldEncodingTest {
     }
 
     @Test
+    void aJsonContentTypeMakesAUrlencodedFieldOneJsonText() {
+        for (String contentType : List.of("application/json", "application/vnd.example+json")) {
+            CodegenParameter field = decided(FORM, new Encoding().contentType(contentType));
+            assertEquals(true, field.vendorExtensions.get("partEncoded"));
+            assertEquals(contentType, field.vendorExtensions.get("partContentType"));
+            assertEquals(List.of(), field.vendorExtensions.get("partHeaders"));
+        }
+    }
+
+    @Test
+    void anyOtherContentTypeLeavesAUrlencodedFieldAlone() {
+        for (String contentType : List.of("text/plain", "application/json, text/plain", "application/*", "  ")) {
+            assertNull(decided(FORM, new Encoding().contentType(contentType)).vendorExtensions.get("partEncoded"));
+        }
+    }
+
+    @Test
+    void aContentTypeHasNoEffectBesideStyleExplodeOrAllowReserved() {
+        for (Encoding encoding : List.of(
+                new Encoding().style(Encoding.StyleEnum.PIPE_DELIMITED),
+                new Encoding().explode(true),
+                new Encoding().allowReserved(true))) {
+            encoding.setContentType("application/json");
+            assertNull(decided(FORM, encoding).vendorExtensions.get("partEncoded"));
+        }
+    }
+
+    @Test
     void aPartTakesItsDeclaredContentType() {
         CodegenParameter part = decided(MULTIPART, new Encoding().contentType("image/png"));
         assertEquals(true, part.vendorExtensions.get("partEncoded"));

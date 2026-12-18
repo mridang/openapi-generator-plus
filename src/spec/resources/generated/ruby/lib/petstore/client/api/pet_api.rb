@@ -619,7 +619,7 @@ module Petstore::Client
           ['application/json'],
           'application/json',
           'Adoption',
-          scheme_authenticator('adoptionAuth'),
+          scheme_authenticator('adoptionAuth', scopes: { 'adoptionAuth' => ['adoptions:write'] }),
           operation_id: 'PetApi.create_adoption',
           spec_operation_id: 'createAdoption',
           url_template: '/adoptions',
@@ -672,7 +672,7 @@ module Petstore::Client
           [],
           'application/json',
           nil,
-          scheme_authenticator('adminBasic', 'machineAuth'),
+          scheme_authenticator('adminBasic', 'machineAuth', scopes: { 'machineAuth' => ['pets:write'] }),
           operation_id: 'PetApi.delete_pet',
           spec_operation_id: 'deletePet',
           url_template: '/pet/{petId}',
@@ -2580,7 +2580,7 @@ module Petstore::Client
           ['application/json'],
           'application/json',
           'Pet',
-          scheme_authenticator('machineAuth'),
+          scheme_authenticator('machineAuth', scopes: { 'machineAuth' => ['pets:read'] }),
           operation_id: 'PetApi.read_pet_as_machine',
           spec_operation_id: 'readPetAsMachine',
           url_template: '/pet/{petId}/machine-read',
@@ -3181,6 +3181,8 @@ module Petstore::Client
             )
           )
         end
+        request_body['limits'] = options.limits unless options.nil? || options.limits.nil?
+        request_body['labels'] = ::Petstore::Client::ValueSerializer.encoded_part(options.labels, 'application/json', []) unless options.nil? || options.labels.nil?
         invoke_api_for_result(
           :POST, path, query_params, header_params, request_body,
           ['application/json'],

@@ -33,7 +33,9 @@ module Petstore::Client
         urgent: 'urgent',
         snooze: 'snooze',
         route: 'route',
-        aliases: 'aliases'
+        aliases: 'aliases',
+        limits: 'limits',
+        labels: 'labels'
       }.freeze
 
       # Inverse mapping from JSON key to ruby attribute name.
@@ -53,7 +55,9 @@ module Petstore::Client
         urgent: 'Boolean',
         snooze: 'ISO8601::Duration',
         route: 'String',
-        aliases: 'Array<String>'
+        aliases: 'Array<String>',
+        limits: 'Hash<String, Integer>',
+        labels: 'Array<String>'
       }.freeze
 
       # Per-attribute OpenAPI `format` for properties whose wire form
@@ -138,6 +142,8 @@ module Petstore::Client
       attribute :snooze, Types::Any.optional.meta(omittable: true)
       attribute :route, Types::Any.optional.meta(omittable: true)
       attribute :aliases, Types::Any.optional.meta(omittable: true)
+      attribute :limits, Types::Any.optional.meta(omittable: true)
+      attribute :labels, Types::Any.optional.meta(omittable: true)
     end
   end
 end

@@ -1528,4 +1528,10 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     protected String serverEnumValueSuffix() {
         return ".value";
     }
+
+    /** A dollar interpolates in a Kotlin string literal. */
+    @Override
+    protected String scopeStringLiteral(final String name) {
+        return super.scopeStringLiteral(name).replace("$", "\\$");
+    }
 }

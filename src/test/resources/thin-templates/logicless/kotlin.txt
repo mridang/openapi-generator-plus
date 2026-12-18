@@ -493,3 +493,5 @@ loop vendorExtensions.ktRequest.paths
 loop vendorExtensions.ktRequest.queries
 loop vendorExtensions.ktRequest.templatedPaths
 loop vendorExtensions.op.successVariants
+loop vendorExtensions.op.scopedCalls
+loop scopes
