@@ -435,7 +435,7 @@ use petstore::Client;
 async fn read_events(
     client: &Client,
 ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-    let mut feed = client.store.watch_notices_stream(None, None).await?;
+    let mut feed = client.store.follow_orders_stream(None, None).await?;
     while let Some(item) = feed.next().await {
         println!("{:?}", item?.data);
     }

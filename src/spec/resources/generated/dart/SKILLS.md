@@ -461,8 +461,8 @@ Future<void> readJsonLinesFeed(Client client, ExportOrderLinesOptions? options) 
 ```dart file
 import 'package:petstore_client/petstore_client.dart';
 
-Future<void> readSseFeed(Client client, WatchNoticesOptions? options) async {
-  final feed = await client.store.watchNoticesStream(options);
+Future<void> readSseFeed(Client client, FollowOrdersOptions? options) async {
+  final feed = await client.store.followOrdersStream(options);
   try {
     await for (final event in feed) {
       print(event.data);

@@ -24,6 +24,10 @@ class SetPetPreferencesOptions {
 
   final List<String>? aliases;
 
+  final Map<String, int>? limits;
+
+  final List<String>? labels;
+
   /// End-to-end timeout in milliseconds for this call only. When non-null it
   /// replaces the transport's timeout; null keeps it. Must not be negative.
   final int? timeout;
@@ -61,6 +65,8 @@ class SetPetPreferencesOptions {
     this.snooze,
     this.route,
     this.aliases,
+    this.limits,
+    this.labels,
     this.timeout,
     this.headers,
     this.maxRetries,

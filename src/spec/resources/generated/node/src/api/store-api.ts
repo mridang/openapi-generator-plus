@@ -115,6 +115,11 @@ export interface StoreApiInterface {
   exportOrdersSequenceStream(
     streamOptions?: StreamOptions,
   ): Promise<JsonLinesStream<Order>>;
+  followOrders(requestOptions?: RequestOptions): Promise<Order>;
+  followOrdersWithHttpInfo(
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<Order>>;
+  followOrdersStream(streamOptions?: StreamOptions): Promise<SseStream<Order>>;
   getAuditTrail(requestOptions?: RequestOptions): Promise<ApiResponse>;
   getAuditTrailWithHttpInfo(
     requestOptions?: RequestOptions,
@@ -778,6 +783,93 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       "exportOrdersSequence",
       "exportOrdersSequence",
       "/store/orders/sequence",
+    );
+  }
+
+  /**
+   * Returns the latest order change, or streams the changes as server-sent events
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @return Order
+   * @throws {ApiException} if fails to make API call
+   */
+  async followOrders(requestOptions?: RequestOptions): Promise<Order> {
+    const followOrdersResult =
+      await this.followOrdersWithHttpInfo(requestOptions);
+    /* convenience-empty-body-handling: a body-returning operation that
+     * receives no decodable body (204 / empty / null) must surface a
+     * typed ApiException, never a silently-cast `undefined`. */
+    if (followOrdersResult.data == null) {
+      throw new ApiException(
+        followOrdersResult.statusCode,
+        "Expected a response body for followOrders but received none",
+        followOrdersResult.headers,
+        followOrdersResult.rawBody,
+        null,
+      );
+    }
+    return followOrdersResult.data as Order;
+  }
+
+  /**
+   * Returns the latest order change, or streams the changes as server-sent events (with HTTP info)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @throws {ApiException} if fails to make API call
+   */
+  async followOrdersWithHttpInfo(
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<Order>> {
+    const path = `/store/orders/feed`;
+    const queryParams: Record<string, unknown> = {};
+    const headerParams: Record<string, string> = {};
+    return await this.invokeApiForResult(
+      "GET",
+      path,
+      queryParams,
+      headerParams,
+      null,
+      ["application/json"],
+      "application/json",
+      (json: unknown) => ObjectSerializer.deserialize(json, Order)!,
+      NO_AUTH,
+      false,
+      "model",
+      "followOrders",
+      requestOptions,
+      undefined,
+      "followOrders",
+      "/store/orders/feed",
+    );
+  }
+
+  /**
+   * Returns the latest order change, or streams the changes as server-sent events
+   * @param streamOptions optional stream settings: the per-call `signal`, `timeout`, `maxRetries` and `headers`, and `idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`
+   * @return SseStream<Order> the open stream; close it when you stop early
+   * @throws {ApiException} if fails to make API call
+   */
+  async followOrdersStream(
+    streamOptions?: StreamOptions,
+  ): Promise<SseStream<Order>> {
+    const path = `/store/orders/feed`;
+    const queryParams: Record<string, unknown> = {};
+    const headerParams: Record<string, string> = {};
+    return await this.invokeApiForSse<Order>(
+      "GET",
+      path,
+      queryParams,
+      headerParams,
+      null,
+      ["text/event-stream"],
+      "application/json",
+      NO_AUTH,
+      false,
+      (json: unknown) => ObjectSerializer.deserialize(json, Order)!,
+      null,
+      streamOptions,
+      undefined,
+      "followOrders",
+      "followOrders",
+      "/store/orders/feed",
     );
   }
 

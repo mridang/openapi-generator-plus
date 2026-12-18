@@ -22,6 +22,7 @@ import com.example.petstore.api.options.DeleteOrderOptions;
 import com.example.petstore.api.options.ExportOrderLinesOptions;
 import com.example.petstore.api.options.ExportOrdersOptions;
 import com.example.petstore.api.options.ExportOrdersSequenceOptions;
+import com.example.petstore.api.options.FollowOrdersOptions;
 import com.example.petstore.api.options.GetAuditTrailOptions;
 import com.example.petstore.api.options.GetBySwatchOptions;
 import com.example.petstore.api.options.GetDefaultsOptions;
@@ -405,6 +406,76 @@ public interface StoreApiInterface {
   default JsonLinesStream<Order> exportOrdersSequenceStream(
       @Nullable ExportOrdersSequenceOptions options) {
     return exportOrdersSequenceStream(options, null);
+  }
+
+  /**
+   * Returns the latest order change, or streams the changes as server-sent events
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @return {@code Order}
+   * @throws ApiException if fails to make API call
+   */
+  default Order followOrders() {
+    return followOrders(null);
+  }
+
+  /**
+   * Returns the latest order change, or streams the changes as server-sent events
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @return the API result wrapping {@code Order}
+   * @throws ApiException if fails to make API call
+   */
+  default ApiResult<Order> followOrdersWithHttpInfo() {
+    return followOrdersWithHttpInfo(null);
+  }
+
+  /**
+   * Returns the latest order change, or streams the changes as server-sent events
+   *
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return {@code Order}
+   * @throws ApiException if fails to make API call
+   */
+  Order followOrders(@Nullable FollowOrdersOptions options);
+
+  /**
+   * Returns the latest order change, or streams the changes as server-sent events
+   *
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the API result wrapping {@code Order}
+   * @throws ApiException if fails to make API call
+   */
+  ApiResult<Order> followOrdersWithHttpInfo(@Nullable FollowOrdersOptions options);
+
+  /**
+   * Returns the latest order change, or streams the changes as server-sent events
+   *
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param streamOptions the stream settings, or {@code null} for the defaults
+   * @return the open stream; close it when you stop early
+   * @throws ApiException if fails to make API call
+   */
+  SseStream<Order> followOrdersStream(
+      @Nullable FollowOrdersOptions options, @Nullable StreamOptions streamOptions);
+
+  /**
+   * Returns the latest order change, or streams the changes as server-sent events
+   *
+   * <p>Convenience overload that keeps every stream setting at its default.
+   *
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the open stream; close it when you stop early
+   * @throws ApiException if fails to make API call
+   */
+  default SseStream<Order> followOrdersStream(@Nullable FollowOrdersOptions options) {
+    return followOrdersStream(options, null);
   }
 
   /**

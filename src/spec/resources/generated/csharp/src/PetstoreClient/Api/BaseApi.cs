@@ -956,9 +956,19 @@ public abstract class BaseApi
                         {
                             continue;
                         }
-                        object fieldValue = kv.Value is ValueSerializer.EncodedPart encodedField
-                            ? encodedField.Value
-                            : kv.Value;
+                        object fieldValue = kv.Value;
+                        if (kv.Value is ValueSerializer.EncodedPart encodedField)
+                        {
+                            /* Of a part encoding only a JSON contentType applies to a form
+                             * field, which is then one JSON text. */
+                            fieldValue =
+                                encodedField.ContentType?.Contains(
+                                    "json",
+                                    StringComparison.OrdinalIgnoreCase
+                                ) == true
+                                    ? Serializer.Serialize(encodedField.Value)
+                                    : encodedField.Value;
+                        }
                         bool allowReserved = false;
                         if (fieldValue is ValueSerializer.AllowReservedValue reservedField)
                         {
@@ -981,6 +991,7 @@ public abstract class BaseApi
                         }
                         else if (
                             fieldValue is System.Collections.IEnumerable enumerable
+                            && fieldValue is not System.Collections.IDictionary
                             && !ObjectSerializer.IsScalar(fieldValue)
                         )
                         {
@@ -990,33 +1001,19 @@ public abstract class BaseApi
                                 {
                                     continue;
                                 }
-                                if (!ObjectSerializer.IsScalar(element))
-                                {
-                                    throw NonScalarFormField(kv.Key);
-                                }
                                 parts.Add(
                                     key
                                         + "="
-                                        + FormValueEncode(
-                                            ObjectSerializer.Stringify(element),
-                                            allowReserved
-                                        )
+                                        + FormValueEncode(FormFieldText(element), allowReserved)
                                 );
                             }
-                        }
-                        else if (!ObjectSerializer.IsScalar(fieldValue))
-                        {
-                            throw NonScalarFormField(kv.Key);
                         }
                         else
                         {
                             parts.Add(
                                 key
                                     + "="
-                                    + FormValueEncode(
-                                        ObjectSerializer.Stringify(fieldValue),
-                                        allowReserved
-                                    )
+                                    + FormValueEncode(FormFieldText(fieldValue), allowReserved)
                             );
                         }
                     }
@@ -1686,16 +1683,15 @@ public abstract class BaseApi
     }
 
     /// <summary>
-    /// Builds the error raised when an <c>application/x-www-form-urlencoded</c>
-    /// field holds a model, map or array of objects: the generator emits no
-    /// OAS encoding style for such values, so no wire form is defined and the
-    /// SDK refuses rather than sending the value's ToString().
+    /// The text of one <c>application/x-www-form-urlencoded</c> field value: a
+    /// scalar in its canonical form, and a model, map or nested array as compact
+    /// JSON, the default contentType of the specification for such a value.
     /// </summary>
-    private static SerializationException NonScalarFormField(string name)
+    private string FormFieldText(object value)
     {
-        return new SerializationException(
-            "form-urlencoded field " + name + " must be a scalar or array of scalars"
-        );
+        return ObjectSerializer.IsScalar(value)
+            ? ObjectSerializer.Stringify(value)
+            : Serializer.Serialize(value);
     }
 
     /// <summary>

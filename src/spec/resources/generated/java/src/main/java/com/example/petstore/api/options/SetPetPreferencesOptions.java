@@ -20,6 +20,8 @@ public final class SetPetPreferencesOptions {
   @Nullable private Duration snooze;
   @Nullable private String route;
   @Nullable private List<String> aliases;
+  @Nullable private Map<String, Integer> limits;
+  @Nullable private List<String> labels;
   @Nullable private Integer timeout;
   @Nullable private Integer maxRetries;
   @Nullable private Map<String, String> headers;
@@ -251,6 +253,48 @@ public final class SetPetPreferencesOptions {
   @Nullable
   public List<String> aliases() {
     return aliases;
+  }
+
+  /**
+   * Sets the {@code limits} parameter.
+   *
+   * @param limits the {@code limits} parameter
+   * @return this options instance for chaining
+   */
+  public SetPetPreferencesOptions limits(Map<String, Integer> limits) {
+    this.limits = limits == null ? null : java.util.Map.copyOf(limits);
+    return this;
+  }
+
+  /**
+   * Returns the {@code limits} parameter.
+   *
+   * @return the {@code limits} parameter, or {@code null} if unset
+   */
+  @Nullable
+  public Map<String, Integer> limits() {
+    return limits;
+  }
+
+  /**
+   * Sets the {@code labels} parameter.
+   *
+   * @param labels the {@code labels} parameter
+   * @return this options instance for chaining
+   */
+  public SetPetPreferencesOptions labels(List<String> labels) {
+    this.labels = labels == null ? null : java.util.List.copyOf(labels);
+    return this;
+  }
+
+  /**
+   * Returns the {@code labels} parameter.
+   *
+   * @return the {@code labels} parameter, or {@code null} if unset
+   */
+  @Nullable
+  public List<String> labels() {
+    return labels;
   }
 
   /**

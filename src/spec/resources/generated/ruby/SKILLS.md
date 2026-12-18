@@ -354,7 +354,7 @@ end
 require 'petstore_client'
 
 def read_events(client, options)
-  events = client.store.watch_notices_stream(options)
+  events = client.store.follow_orders_stream(options)
   events.each { |event| puts event.data }
 ensure
   events&.close

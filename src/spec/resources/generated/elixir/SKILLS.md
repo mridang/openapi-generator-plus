@@ -385,7 +385,7 @@ end
 ```elixir file
 defmodule FollowEvents do
   def run(client, options) do
-    {:ok, stream} = PetstoreClient.Api.StoreApi.watch_notices_stream(client.store, options, max_reconnects: 3)
+    {:ok, stream} = PetstoreClient.Api.StoreApi.follow_orders_stream(client.store, options, max_reconnects: 3)
 
     try do
       Enum.each(stream, fn item -> IO.inspect(item) end)

@@ -810,7 +810,7 @@ serializationwire010 | FindPetsByStatus omitting status sends no status= in quer
 serializationwire011 | Form optional null field is omitted
 serializationwire012 | Form-urlencoded body encodes space as + not %20
 serializationwire013 | Form-urlencoded body keeps a well-formed surrogate pair
-serializationwire014 | Form-urlencoded body rejects a nested object field
+serializationwire014 | Form-urlencoded body writes a nested object field as JSON
 serializationwire015 | Handles empty query params
 serializationwire016 | Includes empty value param in query string when value is empty string
 serializationwire017 | Octet-stream binary response roundtrips exactly via base64 decode

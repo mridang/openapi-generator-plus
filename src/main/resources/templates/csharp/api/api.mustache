@@ -98,11 +98,11 @@ public sealed class {{serverTypeName}}{{variantName}} : {{serverTypeName}}
 public class {{classname}} : BaseApi, I{{classname}}
 {
 {{#operation}}{{#vendorExtensions.cs.acceptLists}}
-    private static readonly string[] {{operationId}}Accepts = [{{{.}}}];
+    private static readonly string[] {{vendorExtensions.op.helperName}}Accepts = [{{{.}}}];
 {{/vendorExtensions.cs.acceptLists}}{{/operation}}
 {{#operation}}
 {{#vendorExtensions.cs.mediaRangeLists}}
-    private static readonly string[] {{operationId}}MediaRangePrefixes = [{{{.}}}];
+    private static readonly string[] {{vendorExtensions.op.helperName}}MediaRangePrefixes = [{{{.}}}];
 {{/vendorExtensions.cs.mediaRangeLists}}
 {{/operation}}
     /// <summary>Initializes a new instance of <see cref="{{classname}}"/> with defaults.</summary>
@@ -612,7 +612,7 @@ public class {{classname}} : BaseApi, I{{classname}}
                 && chosenSlash < chosenEssence.Length - 1
                 && !chosenEssence.Contains('*', System.StringComparison.Ordinal) && !chosenEssence.Contains(' ', System.StringComparison.Ordinal);
             bool inDeclaredRange = chosenConcrete
-                && System.Array.Exists({{operationId}}MediaRangePrefixes, prefix => chosenEssence.StartsWith(prefix, System.StringComparison.OrdinalIgnoreCase));
+                && System.Array.Exists({{vendorExtensions.op.helperName}}MediaRangePrefixes, prefix => chosenEssence.StartsWith(prefix, System.StringComparison.OrdinalIgnoreCase));
             if (requestContentType.Contains('*', System.StringComparison.Ordinal)
                 || (System.Array.IndexOf(declaredContentTypes, requestContentType) < 0 && !inDeclaredRange))
 {{/vendorExtensions.cs.mediaRangeChecks}}
@@ -639,7 +639,7 @@ public class {{classname}} : BaseApi, I{{classname}}
                 queryParams,
                 headerParams,
                 {{#vendorExtensions.cs.formBlocks}}formBody{{/vendorExtensions.cs.formBlocks}}{{#vendorExtensions.cs.bodyNames}}{{{.}}}{{/vendorExtensions.cs.bodyNames}}{{#vendorExtensions.cs.noBodies}}null{{/vendorExtensions.cs.noBodies}},
-                {{#vendorExtensions.cs.acceptLists}}{{operationId}}Accepts{{/vendorExtensions.cs.acceptLists}}{{#vendorExtensions.cs.noAccepts}}[]{{/vendorExtensions.cs.noAccepts}},
+                {{#vendorExtensions.cs.acceptLists}}{{vendorExtensions.op.helperName}}Accepts{{/vendorExtensions.cs.acceptLists}}{{#vendorExtensions.cs.noAccepts}}[]{{/vendorExtensions.cs.noAccepts}},
                 {{#vendorExtensions.cs.contentSelectors}}effectiveRequestContentType{{/vendorExtensions.cs.contentSelectors}}{{#vendorExtensions.cs.fixedContentTypes}}"{{{.}}}"{{/vendorExtensions.cs.fixedContentTypes}},
 {{#vendorExtensions.cs.typedResults}}
                 typeof({{{returnType}}}),

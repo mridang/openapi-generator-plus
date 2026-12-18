@@ -1082,6 +1082,12 @@ FindPetsByStatusOptions::final String? status
 FindPetsByStatusOptions::final int? maxRetries
 FindPetsByStatusOptions::final int? n2ndPage
 FindPetsByStatusOptions::final int? timeout
+FollowOrdersOptions::FollowOrdersOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+FollowOrdersOptions::final CancellationToken? cancellationToken
+FollowOrdersOptions::final Map<String, String>? headers
+FollowOrdersOptions::final String? rawQuery
+FollowOrdersOptions::final int? maxRetries
+FollowOrdersOptions::final int? timeout
 ForbiddenException::ForbiddenException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
 FormatDefaults::FormatDefaults copyWith({Object? identifier = copyUnset, Object? homepage = copyUnset, Object? alarm = copyUnset, Object? interval = copyUnset, Object? token = copyUnset, Object? gateway = copyUnset, Object? relay = copyUnset, Object? fee = copyUnset, Object? total = copyUnset, Object? createdOn = copyUnset, Object? createdAt = copyUnset})
 FormatDefaults::FormatDefaults({UuidValue? identifier, String? homepage = 'https://example.com/start', String? alarm = '08:30:15', Duration? interval = const Duration(microseconds: 5400000000), Uint8List? token, String? gateway = '192.0.2.1', String? relay = '2001:db8::1', Decimal? fee, Decimal? total, DateTime? createdOn, DateTime? createdAt}) [uses decimal:Decimal]
@@ -3048,14 +3054,16 @@ SetPetAvatarThumbnailRequest::SetPetAvatarThumbnailRequest.fromJson(Object? json
 SetPetAvatarThumbnailRequest::String toString()
 SetPetAvatarThumbnailRequest::bool ==(Object other)
 SetPetAvatarThumbnailRequest::int get hashCode
-SetPetPreferencesOptions::SetPetPreferencesOptions({required String nickname, List<String>? tags, String? note, DateTime? renewalDate, DateTime? reminder, int? intervalDays, double? ratio, bool? urgent, Duration? snooze, String? route, List<String>? aliases, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+SetPetPreferencesOptions::SetPetPreferencesOptions({required String nickname, List<String>? tags, String? note, DateTime? renewalDate, DateTime? reminder, int? intervalDays, double? ratio, bool? urgent, Duration? snooze, String? route, List<String>? aliases, Map<String, int>? limits, List<String>? labels, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 SetPetPreferencesOptions::final CancellationToken? cancellationToken
 SetPetPreferencesOptions::final DateTime? reminder
 SetPetPreferencesOptions::final DateTime? renewalDate
 SetPetPreferencesOptions::final Duration? snooze
 SetPetPreferencesOptions::final List<String>? aliases
+SetPetPreferencesOptions::final List<String>? labels
 SetPetPreferencesOptions::final List<String>? tags
 SetPetPreferencesOptions::final Map<String, String>? headers
+SetPetPreferencesOptions::final Map<String, int>? limits
 SetPetPreferencesOptions::final String nickname
 SetPetPreferencesOptions::final String? note
 SetPetPreferencesOptions::final String? rawQuery
@@ -3066,8 +3074,8 @@ SetPetPreferencesOptions::final int? intervalDays
 SetPetPreferencesOptions::final int? maxRetries
 SetPetPreferencesOptions::final int? timeout
 SetPetPreferencesRequest::Map<String, dynamic> toJson()
-SetPetPreferencesRequest::SetPetPreferencesRequest copyWith({String? nickname, Object? tags = copyUnset, Object? note = copyUnset, Object? renewalDate = copyUnset, Object? reminder = copyUnset, Object? intervalDays = copyUnset, Object? ratio = copyUnset, Object? urgent = copyUnset, Object? snooze = copyUnset, Object? route = copyUnset, Object? aliases = copyUnset})
-SetPetPreferencesRequest::SetPetPreferencesRequest({required String nickname, List<String>? tags, String? note, DateTime? renewalDate, DateTime? reminder, int? intervalDays, double? ratio, bool? urgent, Duration? snooze, String? route, List<String>? aliases})
+SetPetPreferencesRequest::SetPetPreferencesRequest copyWith({String? nickname, Object? tags = copyUnset, Object? note = copyUnset, Object? renewalDate = copyUnset, Object? reminder = copyUnset, Object? intervalDays = copyUnset, Object? ratio = copyUnset, Object? urgent = copyUnset, Object? snooze = copyUnset, Object? route = copyUnset, Object? aliases = copyUnset, Object? limits = copyUnset, Object? labels = copyUnset})
+SetPetPreferencesRequest::SetPetPreferencesRequest({required String nickname, List<String>? tags, String? note, DateTime? renewalDate, DateTime? reminder, int? intervalDays, double? ratio, bool? urgent, Duration? snooze, String? route, List<String>? aliases, Map<String, int>? limits, List<String>? labels})
 SetPetPreferencesRequest::SetPetPreferencesRequest.fromJson(Map<String, dynamic> json)
 SetPetPreferencesRequest::String toString()
 SetPetPreferencesRequest::bool ==(Object other)
@@ -3075,7 +3083,9 @@ SetPetPreferencesRequest::final DateTime? reminder
 SetPetPreferencesRequest::final DateTime? renewalDate
 SetPetPreferencesRequest::final Duration? snooze
 SetPetPreferencesRequest::final List<String>? aliases
+SetPetPreferencesRequest::final List<String>? labels
 SetPetPreferencesRequest::final List<String>? tags
+SetPetPreferencesRequest::final Map<String, int>? limits
 SetPetPreferencesRequest::final String nickname
 SetPetPreferencesRequest::final String? note
 SetPetPreferencesRequest::final String? route
@@ -3262,6 +3272,7 @@ StoreApi::Future<ApiResult<Map<String, int>>> getInventoryWithHttpInfo(GetInvent
 StoreApi::Future<ApiResult<Memo>> getMemoWithHttpInfo(String memoId, GetMemoServer? server, GetMemoOptions? options)
 StoreApi::Future<ApiResult<Memo>> patchMemoWithHttpInfo(String memoId, Memo memo, PatchMemoOptions? options)
 StoreApi::Future<ApiResult<NativeValues>> getNativeValuesWithHttpInfo(GetNativeValuesOptions? options)
+StoreApi::Future<ApiResult<Order>> followOrdersWithHttpInfo(FollowOrdersOptions? options)
 StoreApi::Future<ApiResult<Order>> getOrderByIdWithHttpInfo(int orderId, GetOrderByIdOptions? options)
 StoreApi::Future<ApiResult<Order>> getOrderByTrackingIdWithHttpInfo(UuidValue trackingId, GetOrderByTrackingIdOptions options)
 StoreApi::Future<ApiResult<Order>> placeOrderWithHttpInfo(Order? order, PlaceOrderOptions? options)
@@ -3299,10 +3310,12 @@ StoreApi::Future<Map<String, int>> getInventory(GetInventoryOptions? options)
 StoreApi::Future<Memo> getMemo(String memoId, GetMemoServer? server, GetMemoOptions? options)
 StoreApi::Future<Memo> patchMemo(String memoId, Memo memo, PatchMemoOptions? options)
 StoreApi::Future<NativeValues> getNativeValues(GetNativeValuesOptions? options)
+StoreApi::Future<Order> followOrders(FollowOrdersOptions? options)
 StoreApi::Future<Order> getOrderById(int orderId, GetOrderByIdOptions? options)
 StoreApi::Future<Order> getOrderByTrackingId(UuidValue trackingId, GetOrderByTrackingIdOptions options)
 StoreApi::Future<Order> placeOrder(Order? order, PlaceOrderOptions? options)
 StoreApi::Future<ReserveStockResponse> reserveStock(ReserveStockOptions? options)
+StoreApi::Future<SseStream<Order>> followOrdersStream(FollowOrdersOptions? options, [StreamOptions? streamOptions])
 StoreApi::Future<SseStream<Order>> watchOrderEnvelopesStream(WatchOrderEnvelopesOptions? options, [StreamOptions? streamOptions])
 StoreApi::Future<SseStream<Order>> watchOrdersStream(WatchOrdersOptions? options, [StreamOptions? streamOptions])
 StoreApi::Future<SseStream<String>> watchNoticesStream(WatchNoticesOptions? options, [StreamOptions? streamOptions])
@@ -3341,6 +3354,7 @@ StoreApiInterface::Future<ApiResult<Map<String, int>>> getInventoryWithHttpInfo(
 StoreApiInterface::Future<ApiResult<Memo>> getMemoWithHttpInfo(String memoId, GetMemoServer? server, GetMemoOptions? options)
 StoreApiInterface::Future<ApiResult<Memo>> patchMemoWithHttpInfo(String memoId, Memo memo, PatchMemoOptions? options)
 StoreApiInterface::Future<ApiResult<NativeValues>> getNativeValuesWithHttpInfo(GetNativeValuesOptions? options)
+StoreApiInterface::Future<ApiResult<Order>> followOrdersWithHttpInfo(FollowOrdersOptions? options)
 StoreApiInterface::Future<ApiResult<Order>> getOrderByIdWithHttpInfo(int orderId, GetOrderByIdOptions? options)
 StoreApiInterface::Future<ApiResult<Order>> getOrderByTrackingIdWithHttpInfo(UuidValue trackingId, GetOrderByTrackingIdOptions options)
 StoreApiInterface::Future<ApiResult<Order>> placeOrderWithHttpInfo(Order? order, PlaceOrderOptions? options)
@@ -3378,10 +3392,12 @@ StoreApiInterface::Future<Map<String, int>> getInventory(GetInventoryOptions? op
 StoreApiInterface::Future<Memo> getMemo(String memoId, GetMemoServer? server, GetMemoOptions? options)
 StoreApiInterface::Future<Memo> patchMemo(String memoId, Memo memo, PatchMemoOptions? options)
 StoreApiInterface::Future<NativeValues> getNativeValues(GetNativeValuesOptions? options)
+StoreApiInterface::Future<Order> followOrders(FollowOrdersOptions? options)
 StoreApiInterface::Future<Order> getOrderById(int orderId, GetOrderByIdOptions? options)
 StoreApiInterface::Future<Order> getOrderByTrackingId(UuidValue trackingId, GetOrderByTrackingIdOptions options)
 StoreApiInterface::Future<Order> placeOrder(Order? order, PlaceOrderOptions? options)
 StoreApiInterface::Future<ReserveStockResponse> reserveStock(ReserveStockOptions? options)
+StoreApiInterface::Future<SseStream<Order>> followOrdersStream(FollowOrdersOptions? options, [StreamOptions? streamOptions])
 StoreApiInterface::Future<SseStream<Order>> watchOrderEnvelopesStream(WatchOrderEnvelopesOptions? options, [StreamOptions? streamOptions])
 StoreApiInterface::Future<SseStream<Order>> watchOrdersStream(WatchOrdersOptions? options, [StreamOptions? streamOptions])
 StoreApiInterface::Future<SseStream<String>> watchNoticesStream(WatchNoticesOptions? options, [StreamOptions? streamOptions])
@@ -4201,6 +4217,7 @@ class File
 class File2
 class FindPetsBornOnOptions
 class FindPetsByStatusOptions
+class FollowOrdersOptions
 class ForbiddenException extends ClientException
 class FormatDefaults
 class Freeform

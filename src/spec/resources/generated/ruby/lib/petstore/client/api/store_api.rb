@@ -329,6 +329,77 @@ module Petstore::Client
         )
       end
 
+      # Returns the latest order change, or streams the changes as server-sent events
+      # @param options [FollowOrdersOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [Order]
+      # @raise [ApiException] if fails to make API call
+      def follow_orders(options = nil)
+        result = follow_orders_with_http_info(options)
+        # This operation declares a non-void return type. When the server
+        # responds with an empty/undecodable body (204, empty 200), the
+        # unwrapped convenience method has no value to return. Surface this
+        # loudly as a typed ApiException instead of handing back a silent nil,
+        # so callers see the same catchable error across all SDKs.
+        if result.data.nil?
+          raise ::Petstore::Client::Errors::ApiException.new(
+            message: 'Expected a response body for follow_orders but received none',
+            status_code: result.status_code,
+            response_headers: result.headers,
+            response_body: result.raw_body
+          )
+        end
+        result.data
+      end
+
+      # @return [ApiResult]
+      # @raise [ApiException] if fails to make API call
+      def follow_orders_with_http_info(options = nil)
+        path = '/store/orders/feed'
+        # @type var query_params: Hash[String, untyped]
+        query_params = {}
+        # @type var header_params: Hash[String, String]
+        header_params = {}
+        request_body = nil
+        invoke_api_for_result(
+          :GET, path, query_params, header_params, request_body,
+          ['application/json'],
+          'application/json',
+          'Order',
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.follow_orders',
+          spec_operation_id: 'followOrders',
+          url_template: '/store/orders/feed',
+          request_options: options
+        )
+      end
+
+      # Returns the latest order change, or streams the changes as server-sent events
+      # @param options [FollowOrdersOptions] per-call options: the optional timeout, headers and max_retries
+      # @param stream_options [StreamOptions, nil] the stream settings (idle timeout, reconnects, event size), or nil for the defaults
+      # @return [SseStream] the open stream; close it when you stop early
+      # @raise [ApiException] if fails to make API call
+      def follow_orders_stream(options = nil, stream_options = nil)
+        path = '/store/orders/feed'
+        # @type var query_params: Hash[String, untyped]
+        query_params = {}
+        # @type var header_params: Hash[String, String]
+        header_params = {}
+        request_body = nil
+        invoke_api_for_sse(
+          :GET, path, query_params, header_params, request_body,
+          ['text/event-stream'],
+          'application/json',
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.follow_orders',
+          spec_operation_id: 'followOrders',
+          url_template: '/store/orders/feed',
+          request_options: options,
+          item_type: 'Order',
+          terminator: nil,
+          stream_options: stream_options
+        )
+      end
+
       # Read the audit trail, which needs a bearer token and an API key together
       # One security requirement that names two schemes, so a request carries both credentials.
       # @param options [GetAuditTrailOptions] per-call options: the optional timeout, headers and max_retries

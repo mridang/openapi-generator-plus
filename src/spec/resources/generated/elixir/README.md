@@ -128,7 +128,7 @@ end
 ```elixir file
 defmodule FollowEvents do
   def run(client, options) do
-    {:ok, stream} = PetstoreClient.Api.StoreApi.watch_notices_stream(client.store, options, max_reconnects: 3)
+    {:ok, stream} = PetstoreClient.Api.StoreApi.follow_orders_stream(client.store, options, max_reconnects: 3)
 
     try do
       Enum.each(stream, fn item -> IO.inspect(item) end)
@@ -306,6 +306,8 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `export_order_lines` | `GET /store/orders/lines` | none |
 | `export_orders` | `GET /store/orders/export` | none |
 | `export_orders_sequence` | `GET /store/orders/sequence` | none |
+| `follow_orders` | `GET /store/orders/feed` | none |
+| `follow_orders` | `GET /store/orders/feed` | none |
 | `get_audit_trail` | `GET /store/audit` | none |
 | `get_by_swatch` | `GET /store/by-swatch/{pathSwatch}` | none |
 | `get_defaults` | `GET /store/defaults` | none |

@@ -75,9 +75,19 @@ class SetPetPreferencesRequest implements \Ds\Hashable, \Stringable
     #[SerializedName('aliases')]
     public readonly ?\Ds\Vector $aliases;
 
+    /** @var \Ds\Map<string, int>|null */
+    #[SerializedName('limits')]
+    public readonly ?\Ds\Map $limits;
+
+    /** @var \Ds\Vector<string>|null */
+    #[SerializedName('labels')]
+    public readonly ?\Ds\Vector $labels;
+
     /**
      * @param \Ds\Vector<string>|null $tags
      * @param \Ds\Vector<string>|null $aliases
+     * @param \Ds\Map<string, int>|null $limits
+     * @param \Ds\Vector<string>|null $labels
      */
     public function __construct(
         string $nickname,
@@ -91,6 +101,8 @@ class SetPetPreferencesRequest implements \Ds\Hashable, \Stringable
         ?\DateInterval $snooze = null,
         ?string $route = null,
         ?\Ds\Vector $aliases = null,
+        ?\Ds\Map $limits = null,
+        ?\Ds\Vector $labels = null,
     ) {
         $this->nickname = $nickname;
         $this->tags = $tags;
@@ -103,6 +115,8 @@ class SetPetPreferencesRequest implements \Ds\Hashable, \Stringable
         $this->snooze = $snooze;
         $this->route = $route;
         $this->aliases = $aliases;
+        $this->limits = $limits;
+        $this->labels = $labels;
     }
 
     /**
@@ -122,6 +136,8 @@ class SetPetPreferencesRequest implements \Ds\Hashable, \Stringable
             snooze: $this->snooze,
             route: $this->route,
             aliases: $this->aliases,
+            limits: $this->limits,
+            labels: $this->labels,
         );
     }
 
@@ -144,6 +160,8 @@ class SetPetPreferencesRequest implements \Ds\Hashable, \Stringable
             snooze: $this->snooze,
             route: $this->route,
             aliases: $this->aliases,
+            limits: $this->limits,
+            labels: $this->labels,
         );
     }
 
@@ -164,6 +182,8 @@ class SetPetPreferencesRequest implements \Ds\Hashable, \Stringable
             snooze: $this->snooze,
             route: $this->route,
             aliases: $this->aliases,
+            limits: $this->limits,
+            labels: $this->labels,
         );
     }
 
@@ -184,6 +204,8 @@ class SetPetPreferencesRequest implements \Ds\Hashable, \Stringable
             snooze: $this->snooze,
             route: $this->route,
             aliases: $this->aliases,
+            limits: $this->limits,
+            labels: $this->labels,
         );
     }
 
@@ -204,6 +226,8 @@ class SetPetPreferencesRequest implements \Ds\Hashable, \Stringable
             snooze: $this->snooze,
             route: $this->route,
             aliases: $this->aliases,
+            limits: $this->limits,
+            labels: $this->labels,
         );
     }
 
@@ -224,6 +248,8 @@ class SetPetPreferencesRequest implements \Ds\Hashable, \Stringable
             snooze: $this->snooze,
             route: $this->route,
             aliases: $this->aliases,
+            limits: $this->limits,
+            labels: $this->labels,
         );
     }
 
@@ -244,6 +270,8 @@ class SetPetPreferencesRequest implements \Ds\Hashable, \Stringable
             snooze: $this->snooze,
             route: $this->route,
             aliases: $this->aliases,
+            limits: $this->limits,
+            labels: $this->labels,
         );
     }
 
@@ -264,6 +292,8 @@ class SetPetPreferencesRequest implements \Ds\Hashable, \Stringable
             snooze: $this->snooze,
             route: $this->route,
             aliases: $this->aliases,
+            limits: $this->limits,
+            labels: $this->labels,
         );
     }
 
@@ -284,6 +314,8 @@ class SetPetPreferencesRequest implements \Ds\Hashable, \Stringable
             snooze: $snooze,
             route: $this->route,
             aliases: $this->aliases,
+            limits: $this->limits,
+            labels: $this->labels,
         );
     }
 
@@ -304,6 +336,8 @@ class SetPetPreferencesRequest implements \Ds\Hashable, \Stringable
             snooze: $this->snooze,
             route: $route,
             aliases: $this->aliases,
+            limits: $this->limits,
+            labels: $this->labels,
         );
     }
 
@@ -326,6 +360,56 @@ class SetPetPreferencesRequest implements \Ds\Hashable, \Stringable
             snooze: $this->snooze,
             route: $this->route,
             aliases: $aliases,
+            limits: $this->limits,
+            labels: $this->labels,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with limits replaced. This model is not changed.
+     *
+     * @param \Ds\Map<string, int>|null $limits
+     */
+    public function withLimits(?\Ds\Map $limits): self
+    {
+        return new self(
+            nickname: $this->nickname,
+            tags: $this->tags,
+            note: $this->note,
+            renewalDate: $this->renewalDate,
+            reminder: $this->reminder,
+            intervalDays: $this->intervalDays,
+            ratio: $this->ratio,
+            urgent: $this->urgent,
+            snooze: $this->snooze,
+            route: $this->route,
+            aliases: $this->aliases,
+            limits: $limits,
+            labels: $this->labels,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with labels replaced. This model is not changed.
+     *
+     * @param \Ds\Vector<string>|null $labels
+     */
+    public function withLabels(?\Ds\Vector $labels): self
+    {
+        return new self(
+            nickname: $this->nickname,
+            tags: $this->tags,
+            note: $this->note,
+            renewalDate: $this->renewalDate,
+            reminder: $this->reminder,
+            intervalDays: $this->intervalDays,
+            ratio: $this->ratio,
+            urgent: $this->urgent,
+            snooze: $this->snooze,
+            route: $this->route,
+            aliases: $this->aliases,
+            limits: $this->limits,
+            labels: $labels,
         );
     }
 

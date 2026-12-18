@@ -76,6 +76,9 @@ type StoreApiInterface interface {
 	ExportOrderLinesStream(ctx context.Context, callOptions ...RequestOption) (*JsonLinesStream[Order], error)
 	ExportOrdersStream(ctx context.Context, callOptions ...RequestOption) (*JsonLinesStream[Order], error)
 	ExportOrdersSequenceStream(ctx context.Context, callOptions ...RequestOption) (*JsonLinesStream[Order], error)
+	FollowOrders(ctx context.Context, callOptions ...RequestOption) (*Order, error)
+	FollowOrdersWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (*ApiResult[Order], error)
+	FollowOrdersStream(ctx context.Context, callOptions ...RequestOption) (*SseStream[Order], error)
 	GetAuditTrail(ctx context.Context, options *opts.GetAuditTrailOptions, callOptions ...RequestOption) (*ApiResponse, error)
 	GetAuditTrailWithHTTPInfo(ctx context.Context, options *opts.GetAuditTrailOptions, callOptions ...RequestOption) (*ApiResult[ApiResponse], error)
 	GetBySwatch(ctx context.Context, pathSwatch Swatch, options *opts.GetBySwatchOptions, callOptions ...RequestOption) (*Category, error)
@@ -869,6 +872,183 @@ func (a *StoreApi) ExportOrdersSequenceStream(ctx context.Context, callOptions .
 		schemeGroups: [][]string{},
 	}
 	return invokeJsonLines(a.baseApi, params, decodeItem[Order], true)
+}
+
+// FollowOrders Returns the latest order change, or streams the changes as server-sent events
+//
+// param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
+// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries.
+//
+// GET /store/orders/feed
+func (a *StoreApi) FollowOrders(ctx context.Context, callOptions ...RequestOption) (*Order, error) {
+	result, err := a.FollowOrdersWithHTTPInfo(ctx, callOptions...)
+	if err != nil {
+		return nil, err
+	}
+	/* A body-returning operation that receives no decodable body must surface
+	 * a typed ApiException rather than hand back a silent nil / zero-value,
+	 * matching the throw-on-empty canonical of the other SDKs. */
+	if result.Data == nil {
+		return nil, newEmptyBodyError("FollowOrders", result.StatusCode, result.RawBody, result.Headers)
+	}
+	return result.Data, nil
+}
+
+// FollowOrdersWithHTTPInfo performs the FollowOrders operation and returns the full API result.
+func (a *StoreApi) FollowOrdersWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (_ *ApiResult[Order], callErr error) {
+	/* The call hook follows the call to its end, the decoding of the response
+	 * included: it is told how the call ended when this method returns. */
+	call := &callState{}
+	defer call.end(&callErr)
+	settings, err := newCallSettings(callOptions)
+	if err != nil {
+		return nil, err
+	}
+
+	path := "/store/orders/feed"
+
+	queryParams := make(map[string]any)
+
+	headerParams := make(map[string]string)
+
+	var requestBody any
+
+	response, err := a.invokeApi(invokeApiParams{
+		ctx:          ctx,
+		settings:     settings,
+		operationID:  "followOrders",
+		urlTemplate:  "/store/orders/feed",
+		call:         call,
+		order:        []string{},
+		method:       "GET",
+		path:         path,
+		queryParams:  queryParams,
+		headerParams: headerParams,
+		body:         requestBody,
+		accepts:      []string{"application/json"},
+		contentType:  "application/json",
+		returnType:   "Order",
+		auth:         noAuth,
+		schemes:      []string{},
+		schemeGroups: [][]string{},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	var data Order
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *Order
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			/* A bare JSON null is an absent body, not a value to decode: decoding
+			 * it would fabricate a default-valued model (or trip the model's
+			 * required-field check). Leave dataPtr nil so the convenience method
+			 * raises the empty-body ApiException like the other SDKs. */
+			if isJSONNull([]byte(response.Body)) {
+				return &ApiResult[Order]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			}
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "GET", path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.FollowOrders: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+		}
+		dataPtr = &data
+	}
+
+	return &ApiResult[Order]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
+}
+
+// FollowOrdersStream Returns the latest order change, or streams the changes as server-sent events
+//
+// param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
+// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries, WithIdleTimeout and WithMaxEventBytes, and for the reconnections WithMaxReconnects, WithReconnectDelay and WithLastEventID.
+//
+// The call returns once the response headers arrive: range over the stream's
+// All method to read it, and Close it when you stop early.
+//
+// GET /store/orders/feed
+func (a *StoreApi) FollowOrdersStream(ctx context.Context, callOptions ...RequestOption) (_ *SseStream[Order], callErr error) {
+	/* The call hook follows the call to its end, the decoding of the response
+	 * included: it is told how the call ended when this method returns. */
+	call := &callState{}
+	defer call.end(&callErr)
+	settings, err := newCallSettings(callOptions)
+	if err != nil {
+		return nil, err
+	}
+
+	path := "/store/orders/feed"
+
+	queryParams := make(map[string]any)
+
+	headerParams := make(map[string]string)
+
+	var requestBody any
+
+	params := invokeApiParams{
+		ctx:          ctx,
+		settings:     settings,
+		operationID:  "followOrders",
+		urlTemplate:  "/store/orders/feed",
+		call:         call,
+		order:        []string{},
+		method:       "GET",
+		path:         path,
+		queryParams:  queryParams,
+		headerParams: headerParams,
+		body:         requestBody,
+		accepts:      []string{"text/event-stream"},
+		contentType:  "application/json",
+		auth:         noAuth,
+		schemes:      []string{},
+		schemeGroups: [][]string{},
+	}
+	return invokeSse(a.baseApi, params, decodeItem[Order], nil)
 }
 
 // GetAuditTrail Read the audit trail, which needs a bearer token and an API key together

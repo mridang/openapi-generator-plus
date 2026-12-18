@@ -7145,6 +7145,17 @@ impl PetApi {
                     form_pairs.push((k, serde_json::Value::String(v), false));
                 }
             }
+            if let Some(ref val) = opts.limits {
+                form_pairs.push(("limits".to_string(), serde_json::to_value(val)?, false));
+            }
+            if let Some(ref val) = opts.labels {
+                /* One JSON text, see the required branch. */
+                form_pairs.push((
+                    "labels".to_string(),
+                    serde_json::Value::String(serde_json::to_string(val)?),
+                    false,
+                ));
+            }
         }
         let request_body = Some(serde_json::to_vec(&form_pairs)?);
         let multipart: Option<Vec<(String, MultipartValue)>> = None;

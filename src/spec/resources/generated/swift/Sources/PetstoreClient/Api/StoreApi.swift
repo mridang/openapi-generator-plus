@@ -486,6 +486,97 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       decode: { try BaseApi.decodeStreamItem($0, as: Order.self) })
   }
 
+  /// Returns the latest order change, or streams the changes as server-sent events
+  ///
+  /// - Parameters:
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  public func followOrders(options: FollowOrdersOptions? = nil) async throws -> Order {
+    let result = try await followOrdersWithHTTPInfo(options: options)
+    guard let data = result.data else {
+      throw ApiException(
+        statusCode: result.statusCode,
+        message: "Expected a response body for followOrders but received none",
+        responseBody: result.rawBody,
+        responseHeaders: result.headers
+      )
+    }
+    return data
+  }
+
+  /// Performs the followOrders operation and returns the full API result.
+  public func followOrdersWithHTTPInfo(options: FollowOrdersOptions? = nil) async throws
+    -> ApiResult<Order>
+  {
+
+    let path = "/store/orders/feed"
+
+    let queryParams: OrderedParams<Any?> = [:]
+
+    let headerParams: [String: String] = [:]
+
+    let requestBody: Any? = nil
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      returnType: "Order",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.followOrders",
+      operationId: "followOrders",
+      urlTemplate: "/store/orders/feed",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
+    )
+
+    return try await invokeAPIForResult(params, as: Order.self)
+  }
+
+  /// Returns the latest order change, or streams the changes as server-sent events
+  ///
+  /// - Parameters:
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`), or nil for the defaults.
+  public func followOrdersStream(
+    options: FollowOrdersOptions? = nil, streamOptions: StreamOptions? = nil
+  ) async throws -> SseStream<Order> {
+
+    let path = "/store/orders/feed"
+
+    let queryParams: OrderedParams<Any?> = [:]
+
+    let headerParams: [String: String] = [:]
+
+    let requestBody: Any? = nil
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["text/event-stream"],
+      contentType: "application/json",
+      returnType: "SseStream<Order>",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.followOrders",
+      operationId: "followOrders",
+      urlTemplate: "/store/orders/feed",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
+    )
+
+    return try await invokeAPIForSse(
+      params, streamOptions: streamOptions,
+      decode: { try BaseApi.decodeStreamItem($0, as: Order.self) })
+  }
+
   /// Read the audit trail, which needs a bearer token and an API key together
   /// One security requirement that names two schemes, so a request carries both credentials.
   ///

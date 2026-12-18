@@ -1223,7 +1223,7 @@ module {{moduleName}}
       when 'br'
         defined?(Brotli) ? Brotli.inflate(body) : raise('Received a br-encoded response but the br gem is unavailable')
       when 'zstd'
-        defined?(Zstd) ? Zstd.decompress(body) : raise('Received a zstd-encoded response but the zstd gem is unavailable')
+        defined?(Zstd) ? zstd_inflate(body) : raise('Received a zstd-encoded response but the zstd gem is unavailable')
       when nil, '', 'identity'
         body
       else
@@ -1233,6 +1233,19 @@ module {{moduleName}}
         # contract) rather than returning the body still encoded.
         raise "Unsupported Content-Encoding '#{encoding}'"
       end
+    end
+
+    # Decodes a whole zstd body through the streaming decoder. +Zstd.decompress+
+    # is not used: for a frame that does not declare its size (every frame a
+    # streaming encoder writes) zstd-ruby (1.5.x, 2.0.x) decodes into a Ruby
+    # string it no longer references while it has released the GVL, so a
+    # collection run by another thread frees the buffer under the decoder and
+    # the interpreter segfaults. The streaming decoder owns its buffer.
+    def zstd_inflate(body)
+      decoder = Zstd::StreamingDecompress.new
+      out = String.new(encoding: Encoding::BINARY)
+      each_input_slice(body) { |input| out << decoder.decompress(input) }
+      out
     end
 
     # Returns the cached Faraday connection, building it on first use.

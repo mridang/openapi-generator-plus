@@ -14,7 +14,7 @@ from datetime import date
 from petstore_client._duration import ProtobufDuration
 from petstore_client._types import LaxFloat
 from pydantic import AwareDatetime, StrictBool, StrictInt, StrictStr
-from typing import List, Mapping, Optional
+from typing import Dict, List, Mapping, Optional
 from petstore_client.transport_options import _validated_call_headers
 
 
@@ -46,6 +46,8 @@ class SetPetPreferencesOptions:
     snooze: Optional[ProtobufDuration] = None
     route: Optional[StrictStr] = None
     aliases: Optional[List[StrictStr]] = None
+    limits: Optional[Dict[str, StrictInt]] = None
+    labels: Optional[List[StrictStr]] = None
     timeout: Optional[int] = None
     headers: Optional[Mapping[str, str]] = None
     max_retries: Optional[int] = None

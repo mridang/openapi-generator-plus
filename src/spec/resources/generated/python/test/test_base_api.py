@@ -2847,27 +2847,38 @@ class TestBodySerialization:
         assert client.captured_headers["Content-Type"] == "application/vnd.api+json"
 
     @pytest.mark.bhv("serializationwire014")
-    async def test_form_urlencoded_body_rejects_a_nested_object_field(self) -> None:
-        from petstore_client.errors import SerializationException
+    async def test_form_urlencoded_body_writes_a_nested_object_field_as_json(
+        self,
+    ) -> None:
+        from petstore_client.value_serializer import EncodedPart
 
-        client = CapturingApiClient()
-        config = Configuration(base_url="http://localhost")
-        stub = StubApi(api_client=client, config=config)
-        with pytest.raises(
-            SerializationException,
-            match="form-urlencoded field location must be a scalar or array of scalars",
-        ):
+        cases = [
+            ({"location": {"lat": 1.5}}, "location=%7B%22lat%22%3A1.5%7D"),
+            (
+                {"location": [{"lat": 1.5}, {"lat": 2.5}]},
+                "location=%7B%22lat%22%3A1.5%7D&location=%7B%22lat%22%3A2.5%7D",
+            ),
+            (
+                {"labels": EncodedPart(["a", "b"], "application/json", {})},
+                "labels=%5B%22a%22%2C%22b%22%5D",
+            ),
+        ]
+        for body, expected in cases:
+            client = CapturingApiClient()
+            stub = StubApi(
+                api_client=client, config=Configuration(base_url="http://localhost")
+            )
             await stub.call(
                 "POST",
                 "/test/echo",
                 {},
                 {},
-                {"location": {"lat": 1.5}},
+                body,
                 ["application/json"],
                 "application/x-www-form-urlencoded",
                 None,
             )
-        assert client.captured_body is None
+            assert str(client.captured_body) == expected
 
     @pytest.mark.bhv("misc202")
     async def test_a_text_body_sent_with_no_declared_content_type_goes_out_as_json_with_no_parameters(
@@ -5518,6 +5529,8 @@ class TestCallHook:
     ) -> None:
         server = scripted(_OK)
         hook = _RecordingHook()
+        cyclic: dict[str, Any] = {}
+        cyclic["self"] = cyclic
 
         with pytest.raises(SerializationException) as exc_info:
             await _hook_api(server, hook).call_result(
@@ -5525,7 +5538,7 @@ class TestCallHook:
                 "/x",
                 {},
                 {},
-                {"a": {"b": 1}},
+                {"a": cyclic},
                 ["application/json"],
                 "application/x-www-form-urlencoded",
                 None,

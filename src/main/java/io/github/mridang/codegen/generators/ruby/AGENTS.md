@@ -121,6 +121,7 @@ Rule: small pure gems (`tod`, `iso8601`) are accepted; a gem needing a native bi
 Why: `brotli` and `zstd-ruby` are C extensions, so they sit in the `:optional` Gemfile group and are `require`d under `begin/rescue LoadError`; Accept-Encoding advertises `br`/`zstd` only when the constant is defined.
 Where: `gemfile.mustache`, `gemspec.mustache`, `default_api_client.mustache`.
 Test: `default_api_client_unit_test.mustache` (codec present and absent paths).
+Zstd decoding goes through `Zstd::StreamingDecompress` (`zstd_inflate`), never `Zstd.decompress`: for a frame that declares no size (what any streaming encoder writes) zstd-ruby 1.5.x decodes into a Ruby string it no longer references while the GVL is released, so another thread's GC frees it and the interpreter segfaults (CI run 50162244315, transport075). Test: `transport075` decodes such a frame on eight threads.
 
 ### Scope order, UUID case, blank keys, error cause (S14)
 Rule: OAuth scopes keep the spec's declared order (D04, `SchemeAuthSpec` stores a LinkedHashMap); uuid is validated and written lowercase (D67, `validate_uuid` plus `downcase` on encode and decode); an api key or bearer token is blank only for empty or ASCII whitespace (`/\A[ \t\n\v\f\r]*\z/`, not `strip`, which also strips NUL; D19) and a leading `Bearer ` is stripped once in `initialize`; every status-specific error accepts an optional cause through `Exception#cause`.

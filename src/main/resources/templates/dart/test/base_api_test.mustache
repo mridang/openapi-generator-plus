@@ -14,7 +14,7 @@ import 'package:{{packageName}}/src/api/base_api.dart';
 
 import 'fake_clock.dart';
 import 'package:{{packageName}}/src/object_serializer.dart' show deserialize;
-import 'package:{{packageName}}/src/value_serializer.dart' show AllowReservedValue, maybeAllowReserved;
+import 'package:{{packageName}}/src/value_serializer.dart' show AllowReservedValue, EncodedPart, maybeAllowReserved;
 
 import 'testcontainers_helper.dart';
 
@@ -2632,27 +2632,44 @@ void main() {
       expect(client.capturedBody, isNot(contains('%20')));
     });
 
-    test('form urlencoded body rejects a nested object field', tags: ['serializationwire014'], () async {
-      final api = BaseApi(
-        apiClient: _CapturingApiClient(),
-        config: ConfigurationBuilder().baseUrl('http://localhost').build(),
-      );
-
-      await expectLater(
-        api.invokeApi(
-          method: 'POST',
-          path: '/form',
-          body: <String, Object?>{
+    test('form urlencoded body writes a nested object field as JSON', tags: ['serializationwire014'], () async {
+      final cases = <(Map<String, Object?>, String)>[
+        (
+          {
             'location': {'lat': 1.5},
           },
-          contentType: 'application/x-www-form-urlencoded',
+          'location=%7B%22lat%22%3A1.5%7D',
         ),
-        throwsA(isA<SerializationException>().having(
-          (e) => e.message,
-          'message',
-          'form-urlencoded field location must be a scalar or array of scalars',
-        )),
-      );
+        (
+          {
+            'location': [
+              {'lat': 1.5},
+              {'lat': 2.5},
+            ],
+          },
+          'location=%7B%22lat%22%3A1.5%7D&location=%7B%22lat%22%3A2.5%7D',
+        ),
+        (
+          {
+            'labels': const EncodedPart(['a', 'b'], 'application/json', <String, String>{}),
+          },
+          'labels=%5B%22a%22%2C%22b%22%5D',
+        ),
+      ];
+      for (final (form, expected) in cases) {
+        final client = _CapturingApiClient();
+        final api = BaseApi(
+          apiClient: client,
+          config: ConfigurationBuilder().baseUrl('http://localhost').build(),
+        );
+        await api.invokeApi(
+          method: 'POST',
+          path: '/form',
+          body: form,
+          contentType: 'application/x-www-form-urlencoded',
+        );
+        expect(client.capturedBody, expected);
+      }
     });
 
     /* Query and form components keep exactly A-Za-z0-9-._~ literal; a space
@@ -7639,7 +7656,7 @@ void main() {
           path: '/x',
           contentType: 'application/x-www-form-urlencoded',
           body: <String, Object?>{
-            'a': <String, Object?>{'b': 1},
+            'a': <String, Object?>{'b': double.nan},
           },
         );
       } catch (e) {

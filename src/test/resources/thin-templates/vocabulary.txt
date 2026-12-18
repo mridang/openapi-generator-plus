@@ -2341,6 +2341,7 @@ collection vendorExtensions.rust.extensionBreaks
 collection vendorExtensions.rust.externalDocs
 collection vendorExtensions.rust.fileListPart
 collection vendorExtensions.rust.filePart
+collection vendorExtensions.rust.formJson
 collection vendorExtensions.rust.formPlain
 collection vendorExtensions.rust.formStyled
 collection vendorExtensions.rust.hasMore

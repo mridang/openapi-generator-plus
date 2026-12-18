@@ -79,6 +79,12 @@ public record SetPetPreferencesRequest : global::System.Text.Json.Serialization.
     [JsonPropertyName("aliases")]
     public List<string>? Aliases { get; init; }
 
+    [JsonPropertyName("limits")]
+    public Dictionary<string, int>? Limits { get; init; }
+
+    [JsonPropertyName("labels")]
+    public List<string>? Labels { get; init; }
+
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -126,6 +132,14 @@ public record SetPetPreferencesRequest : global::System.Text.Json.Serialization.
                         this.Aliases,
                         other.Aliases
                     )
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.Limits,
+                        other.Limits
+                    )
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.Labels,
+                        other.Labels
+                    )
             );
     }
 
@@ -143,6 +157,8 @@ public record SetPetPreferencesRequest : global::System.Text.Json.Serialization.
         hash.Add(this.Snooze);
         hash.Add(this.Route);
         hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Aliases));
+        hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Limits));
+        hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Labels));
         return hash.ToHashCode();
     }
 
@@ -169,6 +185,10 @@ public record SetPetPreferencesRequest : global::System.Text.Json.Serialization.
         sb.Append(", Route=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Route));
         sb.Append(", Aliases=")
             .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Aliases));
+        sb.Append(", Limits=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Limits));
+        sb.Append(", Labels=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Labels));
         sb.Append('}');
         return sb.ToString();
     }

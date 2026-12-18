@@ -24,6 +24,7 @@ import com.example.petstore.api.options.DeleteOrderOptions;
 import com.example.petstore.api.options.ExportOrderLinesOptions;
 import com.example.petstore.api.options.ExportOrdersOptions;
 import com.example.petstore.api.options.ExportOrdersSequenceOptions;
+import com.example.petstore.api.options.FollowOrdersOptions;
 import com.example.petstore.api.options.GetAuditTrailOptions;
 import com.example.petstore.api.options.GetBySwatchOptions;
 import com.example.petstore.api.options.GetDefaultsOptions;
@@ -109,6 +110,12 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
       new TypeReference<Order>() {}.getType();
 
   private static final java.lang.reflect.Type exportOrdersSequenceItemType =
+      new TypeReference<Order>() {}.getType();
+
+  private static final java.lang.reflect.Type followOrdersTypeRef =
+      new TypeReference<Order>() {}.getType();
+
+  private static final java.lang.reflect.Type followOrdersItemType =
       new TypeReference<Order>() {}.getType();
 
   private static final java.lang.reflect.Type getAuditTrailTypeRef =
@@ -849,6 +856,129 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         exportOrdersSequenceItemType,
         streamOptions,
         true);
+  }
+
+  /**
+   * Returns the latest order change, or streams the changes as server-sent events
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @return {@code Order}
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public Order followOrders() {
+    return followOrders(null);
+  }
+
+  /**
+   * Returns the latest order change, or streams the changes as server-sent events
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @return the API result wrapping {@code Order}
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public ApiResult<Order> followOrdersWithHttpInfo() {
+    return followOrdersWithHttpInfo(null);
+  }
+
+  /**
+   * Returns the latest order change, or streams the changes as server-sent events
+   *
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return {@code Order}
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public Order followOrders(@Nullable FollowOrdersOptions options) {
+    return requireBody(followOrdersWithHttpInfo(options), "followOrders");
+  }
+
+  /**
+   * Returns the latest order change, or streams the changes as server-sent events
+   *
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the API result wrapping {@code Order}
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public ApiResult<Order> followOrdersWithHttpInfo(@Nullable FollowOrdersOptions options) {
+    String path = "/store/orders/feed";
+    Map<String, Object> queryParams = new LinkedHashMap<>();
+    Map<String, String> headerParams = new HashMap<>();
+    Integer callTimeout = options != null ? options.timeout() : null;
+    Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
+    if (callHeaders != null) {
+      headerParams.putAll(callHeaders);
+    }
+    return invokeApiForResult(
+        "followOrders",
+        "GET",
+        path,
+        queryParams,
+        headerParams,
+        null,
+        new String[] {"application/json"},
+        "application/json",
+        followOrdersTypeRef,
+        NO_AUTH,
+        callTimeout,
+        callMaxRetries,
+        null,
+        null,
+        "followOrders",
+        "/store/orders/feed",
+        callRawQuery);
+  }
+
+  /**
+   * Returns the latest order change, or streams the changes as server-sent events
+   *
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param streamOptions the stream settings, or {@code null} for the defaults
+   * @return the open stream; close it when you stop early
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public SseStream<Order> followOrdersStream(
+      @Nullable FollowOrdersOptions options, @Nullable StreamOptions streamOptions) {
+    String path = "/store/orders/feed";
+    Map<String, Object> queryParams = new LinkedHashMap<>();
+    Map<String, String> headerParams = new HashMap<>();
+    Integer callTimeout = options != null ? options.timeout() : null;
+    Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
+    if (callHeaders != null) {
+      headerParams.putAll(callHeaders);
+    }
+    return invokeApiForSse(
+        "followOrders",
+        "GET",
+        path,
+        queryParams,
+        headerParams,
+        null,
+        new String[] {"text/event-stream"},
+        "application/json",
+        NO_AUTH,
+        callTimeout,
+        callMaxRetries,
+        null,
+        "followOrders",
+        "/store/orders/feed",
+        callRawQuery,
+        followOrdersItemType,
+        null,
+        streamOptions);
   }
 
   /**

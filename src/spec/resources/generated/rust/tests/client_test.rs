@@ -2869,6 +2869,42 @@ impl StoreApiTrait for FakeStoreApi {
         let failure = self.failure();
         async move { Err(failure) }
     }
+    fn follow_orders(
+        &self,
+        options: Option<&FollowOrdersOptions>,
+    ) -> impl Future<Output = Result<Order, petstore::Error>> {
+        self.calls
+            .lock()
+            .expect("calls lock")
+            .push(format!("follow_orders( options={})", options.is_some()));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn follow_orders_with_http_info(
+        &self,
+        options: Option<&FollowOrdersOptions>,
+    ) -> impl Future<Output = Result<ApiResult<Order>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "follow_orders_with_http_info( options={})",
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+    fn follow_orders_stream(
+        &self,
+        options: Option<&FollowOrdersOptions>,
+
+        stream_options: Option<&StreamOptions>,
+    ) -> impl Future<Output = Result<SseStream<Order>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "follow_orders_stream( options={})",
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
     fn get_audit_trail(
         &self,
         options: Option<&GetAuditTrailOptions>,
@@ -3957,6 +3993,9 @@ fn every_api_group_has_an_interface_listing_its_operations_and_the_with_http_inf
     assert!(store_listed.contains(&"export_order_lines_stream".to_string()));
     assert!(store_listed.contains(&"export_orders_stream".to_string()));
     assert!(store_listed.contains(&"export_orders_sequence_stream".to_string()));
+    assert!(store_listed.contains(&"follow_orders".to_string()));
+    assert!(store_listed.contains(&"follow_orders_with_http_info".to_string()));
+    assert!(store_listed.contains(&"follow_orders_stream".to_string()));
     assert!(store_listed.contains(&"get_audit_trail".to_string()));
     assert!(store_listed.contains(&"get_audit_trail_with_http_info".to_string()));
     assert!(store_listed.contains(&"get_by_swatch".to_string()));

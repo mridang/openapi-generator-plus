@@ -15,6 +15,7 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Map;
 import javax.annotation.Nullable;
 
 /** SetPetPreferencesRequest. */
@@ -76,6 +77,16 @@ public class SetPetPreferencesRequest {
   @Nullable
   public final List<String> aliases;
 
+  /** The {@code limits} property. */
+  @JsonProperty("limits")
+  @Nullable
+  public final Map<String, Integer> limits;
+
+  /** The {@code labels} property. */
+  @JsonProperty("labels")
+  @Nullable
+  public final List<String> labels;
+
   /**
    * Creates an instance with all required properties.
    *
@@ -107,6 +118,14 @@ public class SetPetPreferencesRequest {
         builder.aliases == null
             ? null
             : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(builder.aliases));
+    this.limits =
+        builder.limits == null
+            ? null
+            : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(builder.limits));
+    this.labels =
+        builder.labels == null
+            ? null
+            : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(builder.labels));
   }
 
   /**
@@ -137,6 +156,8 @@ public class SetPetPreferencesRequest {
     builder.snooze = this.snooze;
     builder.route = this.route;
     builder.aliases = this.aliases;
+    builder.limits = this.limits;
+    builder.labels = this.labels;
     return builder;
   }
 
@@ -160,6 +181,8 @@ public class SetPetPreferencesRequest {
     @Nullable private Duration snooze;
     @Nullable private String route;
     @Nullable private List<String> aliases;
+    @Nullable private Map<String, Integer> limits;
+    @Nullable private List<String> labels;
 
     private Builder() {}
 
@@ -301,6 +324,36 @@ public class SetPetPreferencesRequest {
       return this;
     }
 
+    /**
+     * Sets the "limits" property.
+     *
+     * @param limits the new value
+     * @return this builder
+     */
+    @JsonProperty("limits")
+    public Builder limits(@Nullable Map<String, Integer> limits) {
+      this.limits =
+          limits == null
+              ? null
+              : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(limits));
+      return this;
+    }
+
+    /**
+     * Sets the "labels" property.
+     *
+     * @param labels the new value
+     * @return this builder
+     */
+    @JsonProperty("labels")
+    public Builder labels(@Nullable List<String> labels) {
+      this.labels =
+          labels == null
+              ? null
+              : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(labels));
+      return this;
+    }
+
     /* A required nullable property accepts null but not silence, so it must have been set. */
     void requireNullableProperties() {}
 
@@ -339,7 +392,9 @@ public class SetPetPreferencesRequest {
         && java.util.Objects.equals(this.urgent, other.urgent)
         && java.util.Objects.equals(this.snooze, other.snooze)
         && java.util.Objects.equals(this.route, other.route)
-        && com.example.petstore.ObjectSerializer.structuralEquals(this.aliases, other.aliases);
+        && com.example.petstore.ObjectSerializer.structuralEquals(this.aliases, other.aliases)
+        && com.example.petstore.ObjectSerializer.structuralEquals(this.limits, other.limits)
+        && com.example.petstore.ObjectSerializer.structuralEquals(this.labels, other.labels);
   }
 
   @Override
@@ -355,7 +410,9 @@ public class SetPetPreferencesRequest {
         urgent,
         snooze,
         route,
-        com.example.petstore.ObjectSerializer.structuralHashCode(aliases));
+        com.example.petstore.ObjectSerializer.structuralHashCode(aliases),
+        com.example.petstore.ObjectSerializer.structuralHashCode(limits),
+        com.example.petstore.ObjectSerializer.structuralHashCode(labels));
   }
 
   @Override
@@ -374,6 +431,8 @@ public class SetPetPreferencesRequest {
     sb.append(", route=").append(route);
     sb.append(", aliases=")
         .append(com.example.petstore.ObjectSerializer.structuralToString(aliases));
+    sb.append(", limits=").append(com.example.petstore.ObjectSerializer.structuralToString(limits));
+    sb.append(", labels=").append(com.example.petstore.ObjectSerializer.structuralToString(labels));
     sb.append("}");
     return sb.toString();
   }

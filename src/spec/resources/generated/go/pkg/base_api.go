@@ -1136,13 +1136,29 @@ func serializeBodyOrdered(body any, contentType string, rawBody bool, order []st
 				 * keeps the RFC 3986 reserved characters literal, exactly as a
 				 * query parameter with allowReserved does. A multipart part
 				 * encoding has no effect on a form-urlencoded field. */
-				v, allowReserved, _ := unwrapFormValue(v)
+				v, allowReserved, part := unwrapFormValue(v)
 				if v == nil {
 					continue
 				}
+				/* A field whose Encoding Object declares a JSON contentType is one
+				 * JSON text, whatever its value. */
+				if part != nil && strings.Contains(strings.ToLower(part.contentType), "json") {
+					text, err := serialize(v)
+					if err != nil {
+						return nil, err
+					}
+					add(k, string(text), allowReserved)
+					continue
+				}
 				if isFormComposite(v) {
-					return nil, newSerializationException(
-						fmt.Sprintf("form-urlencoded field %s must be a scalar or array of scalars", k), nil)
+					texts, err := formCompositeTexts(v)
+					if err != nil {
+						return nil, err
+					}
+					for _, text := range texts {
+						add(k, text, allowReserved)
+					}
+					continue
 				}
 				if items, isArray := toStringSlice(v); isArray {
 					for _, item := range items {
@@ -1160,8 +1176,8 @@ func serializeBodyOrdered(body any, contentType string, rawBody bool, order []st
 }
 
 // isFormComposite reports whether a form-urlencoded field value is a model, a
-// map or an array holding one. Such values have no defined encoding without an
-// OAS encoding style, so they are rejected rather than sent as a Go %v dump.
+// map or an array holding one. Such values are written as compact JSON, the
+// default contentType of the specification for them.
 // Values with their own String form (time.Time, DateTime, time.Duration, UUIDs)
 // are scalars.
 func isFormComposite(value any) bool {
@@ -1188,6 +1204,40 @@ func isFormComposite(value any) bool {
 		}
 	}
 	return false
+}
+
+// formCompositeTexts returns the values of a form-urlencoded field that holds a
+// model, a map or an array of them: each item of an array, or the value itself,
+// as compact JSON when it is composite and as its canonical text otherwise.
+func formCompositeTexts(value any) ([]string, error) {
+	items := []any{value}
+	rv := reflect.ValueOf(value)
+	for rv.Kind() == reflect.Pointer || rv.Kind() == reflect.Interface {
+		rv = rv.Elem()
+	}
+	if rv.Kind() == reflect.Slice || rv.Kind() == reflect.Array {
+		items = make([]any, 0, rv.Len())
+		for i := range rv.Len() {
+			items = append(items, rv.Index(i).Interface())
+		}
+	}
+	texts := make([]string, 0, len(items))
+	for _, item := range items {
+		iv := reflect.ValueOf(item)
+		if !iv.IsValid() || ((iv.Kind() == reflect.Pointer || iv.Kind() == reflect.Map) && iv.IsNil()) {
+			continue
+		}
+		if !isFormComposite(item) {
+			texts = append(texts, stringify(item))
+			continue
+		}
+		text, err := serialize(item)
+		if err != nil {
+			return nil, err
+		}
+		texts = append(texts, string(text))
+	}
+	return texts, nil
 }
 
 // isFormScalarStruct reports whether a struct value stringifies as a scalar.
