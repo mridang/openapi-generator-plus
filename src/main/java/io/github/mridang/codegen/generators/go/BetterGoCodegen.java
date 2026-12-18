@@ -1825,7 +1825,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 .form("preset", "required", "\t\t%{name}: default%{name},")
                 .form("preset", "nullable", "\t\t%{name}: &default%{name},")
                 .form("preset", "optional", "\t\t%{name}: &default%{name},")
-                // An optional nullable field with a default is a Nullable[T] (D286): its unset state is the zero
+                // An optional nullable field with a default is a Nullable[T] (D289): its unset state is the zero
                 // value, so it is seeded when unset, and it holds null and a value apart.
                 .form("mask", PresenceSyntax.DEFAULTED_OPTIONAL_NULLABLE,
                         "\tif _, ok := masked.%{name}.Get(); ok {\n\t\tmasked.%{name} = NewNullable(\"***\")\n\t}")

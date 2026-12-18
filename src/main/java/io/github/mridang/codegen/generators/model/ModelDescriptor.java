@@ -1961,7 +1961,7 @@ public final class ModelDescriptor {
 
     /**
      * The cell of a field, given whether it has a schema default. An optional nullable field with a
-     * default takes the defaulted cell when the language declares one (D286), and every other field takes
+     * default takes the defaulted cell when the language declares one (D289), and every other field takes
      * the cell of its presence, so a language that declares no defaulted cell is unchanged.
      *
      * @param presence the presence of the field
@@ -3582,7 +3582,7 @@ public final class ModelDescriptor {
         }
 
         /**
-         * Declares the cell of a field of a presence that has a schema default (D286), such as Go's three-state
+         * Declares the cell of a field of a presence that has a schema default (D289), such as Go's three-state
          * {@code Nullable[T]} for an optional nullable field. Optional: a language that declares none prints the
          * presence cell for every field.
          */

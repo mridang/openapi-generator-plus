@@ -1596,7 +1596,7 @@ public final class ModelRenderer {
 
     /**
      * Whether a field declares a schema default that its type can hold, the same test {@link #field} makes
-     * when it prints the default, so the cell chosen for the field and its printed default always agree (D286).
+     * when it prints the default, so the cell chosen for the field and its printed default always agree (D289).
      */
     private boolean declaresDefault(Model.Field f) {
         final Literal declared = effectiveDefault(f);

@@ -268,7 +268,7 @@ public final class GoModelDescriptor {
                 .fieldCell(Presence.REQUIRED_NULLABLE, new FieldCell("*{0}", "", IfIndirect.SKIP))
                 .fieldCell(Presence.OPTIONAL, new FieldCell("*{0}", "", IfIndirect.SKIP))
                 .fieldCell(Presence.OPTIONAL_NULLABLE, new FieldCell("*{0}", "", IfIndirect.SKIP))
-                // An optional nullable field with a default holds unset, null and a value apart (D286). Its zero
+                // An optional nullable field with a default holds unset, null and a value apart (D289). Its zero
                 // value is unset, so a struct literal takes the default, and the value is held by pointer so a
                 // recursive model stays finite.
                 .defaultedFieldCell(Presence.OPTIONAL_NULLABLE, new FieldCell("Nullable[{0}]", "", IfIndirect.SKIP))

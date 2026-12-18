@@ -85,7 +85,7 @@ public final class PresenceSyntax {
      * Every declared form for one value, with a presence that may carry a default.
      *
      * <p>An optional nullable value with a default is looked up first under {@code optionalNullableDefaulted},
-     * so a language that holds it in a three-state type (D286) declares that form. A language that declares
+     * so a language that holds it in a three-state type (D289) declares that form. A language that declares
      * no such form gets the same text as before.
      *
      * @param required whether the value must be present

@@ -150,7 +150,7 @@ public final class GoClientView {
 
     /**
      * How a checked property's value is read from its model: a {@code Nullable[T]} holds the value behind
-     * {@code Ptr()}, so a check reads the value and never the null state (D286). Other fields read as they are.
+     * {@code Ptr()}, so a check reads the value and never the null state (D289). Other fields read as they are.
      */
     private static String access(@Nullable Object decided) {
         if (decided instanceof DecidedModel.Field) {
