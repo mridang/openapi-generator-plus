@@ -657,6 +657,9 @@ Petstore::Client::Api::Options::SubmitTicketOptions#raw_query()
 Petstore::Client::Api::Options::SubmitTicketOptions#timeout()
 Petstore::Client::Api::Options::SubmitTicketOptions#x_ticket_channel()
 Petstore::Client::Api::Options::SubmitTicketOptions.new(x_ticket_channel: ?, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: SubmitTicketOptions]
+Petstore::Client::Api::Options::SubmitTicketResponseHeaders#set_cookie() [doc return: String, nil]
+Petstore::Client::Api::Options::SubmitTicketResponseHeaders.from_headers(headers) [doc param headers: ResponseHeaders, Hash{String => String}; raise: Petstore::Client::Errors::SerializationException; return: SubmitTicketResponseHeaders]
+Petstore::Client::Api::Options::SubmitTicketResponseHeaders.new(set_cookie: ?) [doc return: SubmitTicketResponseHeaders]
 Petstore::Client::Api::Options::TakeLockOptions#headers()
 Petstore::Client::Api::Options::TakeLockOptions#max_retries()
 Petstore::Client::Api::Options::TakeLockOptions#raw_query()
@@ -921,10 +924,10 @@ Petstore::Client::Api::StoreApi#search_store(options = ?) [doc param options: Se
 Petstore::Client::Api::StoreApi#search_store_with_http_info(options = ?) [doc raise: ApiException; return: ApiResult]
 Petstore::Client::Api::StoreApi#submit_allowance(allowance, options = ?) [doc param allowance: Allowance; param options: SubmitAllowanceOptions; raise: ApiException; return: nil]
 Petstore::Client::Api::StoreApi#submit_allowance_with_http_info(allowance, options = ?) [doc raise: ApiException; return: ApiResult]
-Petstore::Client::Api::StoreApi#submit_ticket(submit_ticket, options = ?) [doc param submit_ticket: SubmitTicket; param options: SubmitTicketOptions; raise: ApiException; raise: ::Petstore::Client::Errors::AccessRefusalException; return: SubmitTicket]
+Petstore::Client::Api::StoreApi#submit_ticket(submit_ticket, options = ?) [doc param submit_ticket: SubmitTicket; param options: SubmitTicketOptions; raise: ApiException; raise: ::Petstore::Client::Errors::AccessRefusalException; raise: ::Petstore::Client::Errors::NotImplementedModelException; raise: ::Petstore::Client::Errors::ResponseTooLargeModelException; return: SubmitTicket]
 Petstore::Client::Api::StoreApi#submit_ticket_0(options = ?) [doc param options: SubmitTicket0Options; raise: ApiException; return: nil]
 Petstore::Client::Api::StoreApi#submit_ticket_0_with_http_info(options = ?) [doc raise: ApiException; return: ApiResult]
-Petstore::Client::Api::StoreApi#submit_ticket_with_http_info(submit_ticket, options = ?) [doc raise: ApiException; raise: ::Petstore::Client::Errors::AccessRefusalException; return: ApiResult]
+Petstore::Client::Api::StoreApi#submit_ticket_with_http_info(submit_ticket, options = ?) [doc raise: ApiException; raise: ::Petstore::Client::Errors::AccessRefusalException; raise: ::Petstore::Client::Errors::NotImplementedModelException; raise: ::Petstore::Client::Errors::ResponseTooLargeModelException; return: ApiResult]
 Petstore::Client::Api::StoreApi#tickets_settings(ticket_code, options = ?) [doc param ticket_code: String; param options: TicketsSettingsOptions; raise: ApiException; return: TicketSettings]
 Petstore::Client::Api::StoreApi#tickets_settings_with_http_info(ticket_code, options = ?) [doc raise: ApiException; return: ApiResult]
 Petstore::Client::Api::StoreApi#trace_memo(memo_id, options = ?) [doc param memo_id: String; param options: TraceMemoOptions; raise: ApiException; return: nil]
@@ -1180,6 +1183,7 @@ Petstore::Client::Errors::MethodNotAllowedException.new(message: ?, response_bod
 Petstore::Client::Errors::NetworkException.new(message: ?, request_method: ?, request_path: ?) [doc return: NetworkException]
 Petstore::Client::Errors::NotFoundException.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: NotFoundException]
 Petstore::Client::Errors::NotImplementedException.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: NotImplementedException]
+Petstore::Client::Errors::NotImplementedModelException.from_error_response(status_code, headers, body, request_method: ?, request_path: ?) [doc param status_code: Integer; param headers: ResponseHeaders, nil; param body: String, nil; param request_method: String, nil; param request_path: String, nil; return: ApiException]
 Petstore::Client::Errors::OAuth2ServerException#code()
 Petstore::Client::Errors::OAuth2ServerException#description()
 Petstore::Client::Errors::OAuth2ServerException#raw_body()
@@ -1196,6 +1200,7 @@ Petstore::Client::Errors::RequestTimeoutException.new(message: ?, response_body:
 Petstore::Client::Errors::ResponseTooLargeException#limit() [doc return: Integer]
 Petstore::Client::Errors::ResponseTooLargeException#retryable?() [doc return: Boolean]
 Petstore::Client::Errors::ResponseTooLargeException.new(limit:, status_code: ?, response_headers: ?, request_method: ?, request_path: ?) [doc param limit: Integer; param status_code: Integer; param response_headers: ResponseHeaders, Hash{String => String}, nil; param request_method: String, nil; param request_path: String, nil; return: ResponseTooLargeException]
+Petstore::Client::Errors::ResponseTooLargeModelException.from_error_response(status_code, headers, body, request_method: ?, request_path: ?) [doc param status_code: Integer; param headers: ResponseHeaders, nil; param body: String, nil; param request_method: String, nil; param request_path: String, nil; return: ApiException]
 Petstore::Client::Errors::SerializationException#cause()
 Petstore::Client::Errors::SerializationException#request_method()
 Petstore::Client::Errors::SerializationException#request_path()
@@ -2328,6 +2333,15 @@ Petstore::Client::Models::Network::JSON_KEY_MAP = Hash
 Petstore::Client::Models::Network::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::Network::OPENAPI_TYPES = Hash
 Petstore::Client::Models::Network::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::NotImplemented#attribute reason?: String
+Petstore::Client::Models::NotImplemented#inspect() [doc return: String]
+Petstore::Client::Models::NotImplemented#to_s()
+Petstore::Client::Models::NotImplemented#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: NotImplemented]
+Petstore::Client::Models::NotImplemented::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::NotImplemented::JSON_KEY_MAP = Hash
+Petstore::Client::Models::NotImplemented::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::NotImplemented::OPENAPI_TYPES = Hash
+Petstore::Client::Models::NotImplemented::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::Note#attribute text?: String
 Petstore::Client::Models::Note#inspect() [doc return: String]
 Petstore::Client::Models::Note#to_s()
@@ -2951,6 +2965,15 @@ Petstore::Client::Models::ReservedWordRequired::JSON_KEY_MAP = Hash
 Petstore::Client::Models::ReservedWordRequired::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::ReservedWordRequired::OPENAPI_TYPES = Hash
 Petstore::Client::Models::ReservedWordRequired::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::ResponseTooLarge#attribute reason?: String
+Petstore::Client::Models::ResponseTooLarge#inspect() [doc return: String]
+Petstore::Client::Models::ResponseTooLarge#to_s()
+Petstore::Client::Models::ResponseTooLarge#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: ResponseTooLarge]
+Petstore::Client::Models::ResponseTooLarge::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::ResponseTooLarge::JSON_KEY_MAP = Hash
+Petstore::Client::Models::ResponseTooLarge::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::ResponseTooLarge::OPENAPI_TYPES = Hash
+Petstore::Client::Models::ResponseTooLarge::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::Result#attribute ok?: Boolean
 Petstore::Client::Models::Result#inspect() [doc return: String]
 Petstore::Client::Models::Result#to_s()
@@ -3334,13 +3357,32 @@ Petstore::Client::Models::Thread::JSON_KEY_MAP = Hash
 Petstore::Client::Models::Thread::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::Thread::OPENAPI_TYPES = Hash
 Petstore::Client::Models::Thread::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::TicketKeyProof#attribute _method: String
+Petstore::Client::Models::TicketKeyProof#attribute signature: String
+Petstore::Client::Models::TicketKeyProof#inspect() [doc return: String]
+Petstore::Client::Models::TicketKeyProof#to_s()
+Petstore::Client::Models::TicketKeyProof#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: TicketKeyProof]
+Petstore::Client::Models::TicketKeyProof::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::TicketKeyProof::JSON_KEY_MAP = Hash
+Petstore::Client::Models::TicketKeyProof::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::TicketKeyProof::OPENAPI_TYPES = Hash
+Petstore::Client::Models::TicketKeyProof::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::TicketMood.all_vars()
 Petstore::Client::Models::TicketMood.validate!(value) [doc param value: Object; raise: ArgumentError; return: Object]
 Petstore::Client::Models::TicketMood::CALM = "calm"
 Petstore::Client::Models::TicketMood::URGENT = "urgent"
 Petstore::Client::Models::TicketMood::VALUES = ["calm", "urgent"]
+Petstore::Client::Models::TicketProof.as_ticket_key_proof(value) [doc param value: Object; return: TicketKeyProof, nil]
+Petstore::Client::Models::TicketProof.build(data) [doc param data: Object; return: Object]
+Petstore::Client::Models::TicketProof.from_ticket_key_proof(variant) [doc param variant: TicketKeyProof; raise: ArgumentError; return: TicketKeyProof]
+Petstore::Client::Models::TicketProof.openapi_discriminator_mapping()
+Petstore::Client::Models::TicketProof.openapi_discriminator_name()
+Petstore::Client::Models::TicketProof.openapi_one_of()
+Petstore::Client::Models::TicketProof.serialize_oneof(value)
+Petstore::Client::Models::TicketProof.ticket_key_proof_variant?(value) [doc param value: Object; return: Boolean]
 Petstore::Client::Models::TicketSettings#attribute options?: SubmitTicketOptionsModel
 Petstore::Client::Models::TicketSettings#attribute pace?: TicketSettingsPace
+Petstore::Client::Models::TicketSettings#attribute proof?: TicketProof
 Petstore::Client::Models::TicketSettings#attribute server?: GetStagingPetInfoServerModel
 Petstore::Client::Models::TicketSettings#inspect() [doc return: String]
 Petstore::Client::Models::TicketSettings#to_s()
@@ -3880,6 +3922,7 @@ class Petstore::Client::Api::Options::SetPetPreferencesOptions
 class Petstore::Client::Api::Options::SubmitAllowanceOptions
 class Petstore::Client::Api::Options::SubmitTicket0Options
 class Petstore::Client::Api::Options::SubmitTicketOptions
+class Petstore::Client::Api::Options::SubmitTicketResponseHeaders
 class Petstore::Client::Api::Options::TakeLockOptions
 class Petstore::Client::Api::Options::TicketsSettingsOptions
 class Petstore::Client::Api::Options::TraceMemoOptions
@@ -3942,6 +3985,7 @@ class Petstore::Client::Errors::NetworkException < Petstore::Client::Errors::Api
 class Petstore::Client::Errors::NetworkTimeoutException < Petstore::Client::Errors::NetworkException
 class Petstore::Client::Errors::NotFoundException < Petstore::Client::Errors::ClientException
 class Petstore::Client::Errors::NotImplementedException < Petstore::Client::Errors::ServerException
+class Petstore::Client::Errors::NotImplementedModelException < Petstore::Client::Errors::NotImplementedException
 class Petstore::Client::Errors::OAuth2ServerException < Petstore::Client::Errors::OpenAPIException
 class Petstore::Client::Errors::OAuth2TokenException < Petstore::Client::Errors::OpenAPIException
 class Petstore::Client::Errors::OpenAPIException < StandardError
@@ -3952,6 +3996,7 @@ class Petstore::Client::Errors::ProjectNotFoundException < Petstore::Client::Err
 class Petstore::Client::Errors::RejectedRequestException < Petstore::Client::Errors::ClientException
 class Petstore::Client::Errors::RequestTimeoutException < Petstore::Client::Errors::ClientException
 class Petstore::Client::Errors::ResponseTooLargeException < Petstore::Client::Errors::ApiException
+class Petstore::Client::Errors::ResponseTooLargeModelException < Petstore::Client::Errors::ServiceUnavailableException
 class Petstore::Client::Errors::SerializationException < Petstore::Client::Errors::OpenAPIException
 class Petstore::Client::Errors::ServerException < Petstore::Client::Errors::ApiException
 class Petstore::Client::Errors::ServiceUnavailableException < Petstore::Client::Errors::ServerException
@@ -4069,6 +4114,7 @@ class Petstore::Client::Models::Moments < Dry::Struct
 class Petstore::Client::Models::NativeValues < Dry::Struct
 class Petstore::Client::Models::NestedMapHolder < Dry::Struct
 class Petstore::Client::Models::Network < Dry::Struct
+class Petstore::Client::Models::NotImplemented < Dry::Struct
 class Petstore::Client::Models::Note < Dry::Struct
 class Petstore::Client::Models::NoticeAcknowledgement < Dry::Struct
 class Petstore::Client::Models::NullableBalance < Dry::Struct
@@ -4126,6 +4172,7 @@ class Petstore::Client::Models::Reservation < Dry::Struct
 class Petstore::Client::Models::ReservationReceipt < Dry::Struct
 class Petstore::Client::Models::ReservedWordFields < Dry::Struct
 class Petstore::Client::Models::ReservedWordRequired < Dry::Struct
+class Petstore::Client::Models::ResponseTooLarge < Dry::Struct
 class Petstore::Client::Models::Result < Dry::Struct
 class Petstore::Client::Models::Roster < Dry::Struct
 class Petstore::Client::Models::Runtime < Dry::Struct
@@ -4164,6 +4211,7 @@ class Petstore::Client::Models::TextChoice < Dry::Struct
 class Petstore::Client::Models::TextEntry < Dry::Struct
 class Petstore::Client::Models::TextEntry::TypeEnum
 class Petstore::Client::Models::Thread < Dry::Struct
+class Petstore::Client::Models::TicketKeyProof < Dry::Struct
 class Petstore::Client::Models::TicketMood
 class Petstore::Client::Models::TicketSettings < Dry::Struct
 class Petstore::Client::Models::TicketTempo
@@ -4250,6 +4298,7 @@ module Petstore::Client::Models::SetPetAvatarThumbnailRequest
 module Petstore::Client::Models::SlotChoice
 module Petstore::Client::Models::SlotChoice2
 module Petstore::Client::Models::Tally
+module Petstore::Client::Models::TicketProof
 module Petstore::Client::Models::TicketSettingsPace
 module Petstore::Client::Models::TitledDiscriminatedMembers
 module Petstore::Client::Models::TitledMembers
