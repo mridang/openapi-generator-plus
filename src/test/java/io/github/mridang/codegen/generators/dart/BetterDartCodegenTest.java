@@ -1107,6 +1107,20 @@ class BetterDartCodegenTest {
   }
 
   @Test
+  @DisplayName("prose in a doc comment escapes the brackets dartdoc reads as references, on every line")
+  void docProseEscapesBrackets() {
+    assertThat(BetterDartCodegen.toDartDocProse("the value of [id]\r\nor [name], see [docs](https://example.com)"))
+        .isEqualTo("the value of \\[id\\]\n/// or \\[name\\], see [docs](https://example.com)");
+    assertThat(BetterDartCodegen.toDartDocProse("ends [x]\n")).isEqualTo("ends \\[x\\]\n/// ");
+  }
+
+  @Test
+  @DisplayName("text of a code fence or a code span keeps its brackets")
+  void docLinesKeepBrackets() {
+    assertThat(BetterDartCodegen.toDartDocLines("[1,\n2]")).isEqualTo("[1,\n/// 2]");
+  }
+
+  @Test
   void serverSelectorPlacement() {
     org.junit.jupiter.api.Assertions.assertEquals(ServerPlacement.OPTIONS_MOVED_AFTER, new BetterDartCodegen().serverPlacement());
   }

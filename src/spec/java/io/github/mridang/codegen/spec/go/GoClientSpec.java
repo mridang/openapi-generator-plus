@@ -16,13 +16,15 @@ public class GoClientSpec extends AbstractClientSpec implements GoSpec {
     protected String[] getBuildCommands() {
         /* gotestsum runs `go test` unchanged and also writes a JUnit XML into
          * `.out/reports/`, so the per-test counts are reported like the other
-         * languages'. Its exit code is the `go test` exit code. */
+         * languages'. Its exit code is the `go test` exit code. The `standard-verbose`
+         * format prints every test with its result, so a failure in the log
+         * always names the test that failed, also when it panicked or hung. */
         return new String[] {
             /* The report printed after this run is read from the host's golden
              * directory; clear the previous run's there, so a run that fails
              * before writing one does not print stale results. */
             "find /app/.out/reports -mindepth 1 -delete 2>/dev/null; mkdir -p .out/reports",
-            "go run gotest.tools/gotestsum@v1.13.0 --format=standard-quiet"
+            "go run gotest.tools/gotestsum@v1.13.0 --format=standard-verbose"
                 + " --junitfile .out/reports/junit.xml -- -parallel=8 ./..."
         };
     }

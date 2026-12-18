@@ -9,11 +9,23 @@
 
 from __future__ import annotations
 
+from enum import Enum
 from typing import Optional
 
 from pydantic import ConfigDict, Field, StrictStr
 
 from petstore_client._types import ApiModel, hash_model
+
+
+class WorkspaceOutcomeEnum(str, Enum):
+    """Workspace - outcome"""
+
+    RESERVED_NAME = "reserved_name"
+    INVALID_PROFILE = "invalid_profile"
+
+    def __str__(self) -> str:
+        """The wire value, so interpolating a member gives the text the server sees."""
+        return str(self.value)
 
 
 class Workspace(ApiModel):
@@ -27,6 +39,10 @@ class Workspace(ApiModel):
     stage: Optional[Environment] = Field(default=None, alias="stage")
     fallback: Optional[Default] = Field(default=None, alias="fallback")
     channels: Optional[WorkspaceChannels] = Field(default=None, alias="channels")
+    engine: Optional[Runtime] = Field(default=None, alias="engine")
+    host: Optional[Platform] = Field(default=None, alias="host")
+    ipam: Optional[IPAM] = Field(default=None, alias="IPAM")
+    outcome: Optional[WorkspaceOutcomeEnum] = Field(default=None, alias="outcome")
 
     # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs
@@ -45,6 +61,9 @@ class Workspace(ApiModel):
 from petstore_client.models.default import Default
 from petstore_client.models.environment import Environment
 from petstore_client.models.file import File
+from petstore_client.models.ipam import IPAM
+from petstore_client.models.platform import Platform
+from petstore_client.models.runtime import Runtime
 from petstore_client.models.thread import Thread
 from petstore_client.models.workspace_channels import WorkspaceChannels
 

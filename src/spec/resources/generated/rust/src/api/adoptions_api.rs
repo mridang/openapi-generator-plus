@@ -174,6 +174,218 @@ impl AdoptionsApi {
         self.base.invoke_api_for_result::<Adoption>(params).await
     }
 
+    /// Finds Pets by status
+    #[deprecated]
+    /// See <https://example.com/docs/filtering> Find out more about filtering
+    /// * `status`: Status values that need to be considered for filter
+    /// * `filter`: Filter criteria as key-value pairs
+    /// * `born_after`: Only return pets born on or after this date
+    /// * `report_date`: Reference date for the report
+    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// # Errors
+    ///
+    /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
+    /// * HTTP 400: [`BadRequestException`](crate::errors::BadRequestException)
+    /// ### `status` — Available only
+    /// Show only pets currently in stock
+    /// ```json
+    /// available
+    /// ```
+    /// ### `status` — Sold pets
+    /// Show pets that have been sold
+    /// ```json
+    /// sold
+    /// ```
+    pub async fn find_pets_by_status(
+        &self,
+        options: Option<&FindPetsByStatusOptions>,
+    ) -> Result<Vec<Pet>, crate::Error> {
+        let result = self.find_pets_by_status_with_http_info(options).await?;
+        /* convenience-empty-body-handling: a body-returning operation that
+         * receives no decodable body must surface the SDK's typed ApiException
+         * (not a silent null / zero value), matching the other SDKs. */
+        let status_code = result.status_code();
+        let raw_body = result.raw_body().to_string();
+        let headers = result.headers().clone();
+        match result.into_data() {
+            Some(data) => Ok(data),
+            None => Err(crate::Error::from(ApiException::new(
+                status_code,
+                "Expected a response body for find_pets_by_status but received none".to_string(),
+                Some(headers),
+                Some(raw_body),
+            ))),
+        }
+    }
+
+    /// Performs the find_pets_by_status operation and returns the full API result.
+    #[deprecated]
+    pub async fn find_pets_by_status_with_http_info(
+        &self,
+        options: Option<&FindPetsByStatusOptions>,
+    ) -> Result<ApiResult<Vec<Pet>>, crate::Error> {
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
+         * application/json, is the default
+         * and this operation declares no alternative to select. */
+        self.find_pets_by_status_invoke(options, None)
+            .await
+            .map_err(crate::Error::from)
+    }
+
+    /// Shared implementation for the find_pets_by_status operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn find_pets_by_status_invoke(
+        &self,
+        options: Option<&FindPetsByStatusOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> Result<ApiResult<Vec<Pet>>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
+        let mut path = "/pet/findByStatus".to_string();
+
+        let mut query_params: Vec<(String, String, bool)> = Vec::new();
+        if let Some(opts) = options {
+            if let Some(ref val) = opts.status {
+                if let Some(serialized) = value_serializer::serialize_styled(
+                    "status",
+                    Some(&object_serializer::stringify_param(val, "form", true)?),
+                    None,
+                    "query",
+                    "String",
+                    "",
+                    "form",
+                    true,
+                ) {
+                    match serialized {
+                        SerializedValue::Single(v) => {
+                            query_params.push(("status".to_string(), v, false));
+                        }
+                        SerializedValue::Multi(values) => {
+                            for v in values {
+                                query_params.push(("status".to_string(), v, false));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if let Some(opts) = options {
+            if let Some(ref val) = opts.filter {
+                for (k, v) in object_serializer::deep_object_pairs("filter", val)? {
+                    query_params.push((k, v, false));
+                }
+            }
+        }
+        if let Some(opts) = options {
+            if let Some(ref val) = opts.born_after {
+                let object_pairs = object_serializer::object_query_pairs(val, "form", true)?;
+                if let Some(pairs) = object_pairs {
+                    for (k, v) in pairs {
+                        query_params.push((k, v, false));
+                    }
+                } else if let Some(serialized) = value_serializer::serialize_styled(
+                    "bornAfter",
+                    Some(&object_serializer::stringify_param(val, "form", true)?),
+                    None,
+                    "query",
+                    "chrono::NaiveDate",
+                    "",
+                    "form",
+                    true,
+                ) {
+                    match serialized {
+                        SerializedValue::Single(v) => {
+                            query_params.push(("bornAfter".to_string(), v, false));
+                        }
+                        SerializedValue::Multi(values) => {
+                            for v in values {
+                                query_params.push(("bornAfter".to_string(), v, false));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if let Some(opts) = options {
+            if let Some(ref val) = opts.n2nd_page {
+                let object_pairs = object_serializer::object_query_pairs(val, "form", true)?;
+                if let Some(pairs) = object_pairs {
+                    for (k, v) in pairs {
+                        query_params.push((k, v, false));
+                    }
+                } else if let Some(serialized) = value_serializer::serialize_styled(
+                    "2ndPage",
+                    Some(&object_serializer::stringify_param(val, "form", true)?),
+                    None,
+                    "query",
+                    "i32",
+                    "",
+                    "form",
+                    true,
+                ) {
+                    match serialized {
+                        SerializedValue::Single(v) => {
+                            query_params.push(("2ndPage".to_string(), v, false));
+                        }
+                        SerializedValue::Multi(values) => {
+                            for v in values {
+                                query_params.push(("2ndPage".to_string(), v, false));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        let mut header_params: HashMap<String, String> = HashMap::new();
+        if let Some(opts) = options {
+            if let Some(ref val) = opts.report_date {
+                if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
+                    "Report-Date",
+                    Some(&object_serializer::stringify_param(val, "simple", false)?),
+                    None,
+                    "header",
+                    "chrono::NaiveDate",
+                    "",
+                    "simple",
+                    false,
+                ) {
+                    header_params.insert("Report-Date".to_string(), v);
+                }
+            }
+        }
+
+        let request_body: Option<Vec<u8>> = None;
+        let multipart: Option<Vec<(String, MultipartValue)>> = None;
+
+        let params = InvokeApiParams {
+            operation: "AdoptionsApi.find_pets_by_status",
+            method: "GET",
+            path: &path,
+            operation_id: "findPetsByStatus",
+            url_template: "/pet/findByStatus",
+            query_params,
+            header_params,
+            body: request_body,
+            source: None,
+            multipart,
+            accepts: vec!["application/json"],
+            content_type: request_content_type,
+            return_type: "Vec<Pet>",
+            call: options.map(|o| o.call_options()).unwrap_or_default(),
+            error_schemas: &[],
+            /* This operation inherits the global security requirement; pass
+             * None so BaseApi falls back to the client-level authenticator. */
+            auth: None,
+        };
+
+        self.base.invoke_api_for_result::<Vec<Pet>>(params).await
+    }
+
     /// Fetch the decision on an adoption
     /// Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
     /// * `max_fee`: Highest fee in USD the caller will pay
@@ -485,6 +697,16 @@ pub trait AdoptionsApiTrait {
         adoption: Adoption,
         options: Option<&CreateAdoptionOptions>,
     ) -> impl Future<Output = Result<ApiResult<Adoption>, crate::Error>>;
+    #[deprecated]
+    fn find_pets_by_status(
+        &self,
+        options: Option<&FindPetsByStatusOptions>,
+    ) -> impl Future<Output = Result<Vec<Pet>, crate::Error>>;
+    #[deprecated]
+    fn find_pets_by_status_with_http_info(
+        &self,
+        options: Option<&FindPetsByStatusOptions>,
+    ) -> impl Future<Output = Result<ApiResult<Vec<Pet>>, crate::Error>>;
     fn get_adoption(
         &self,
         adoption_id: uuid::Uuid,
@@ -524,6 +746,21 @@ impl AdoptionsApiTrait for AdoptionsApi {
         options: Option<&CreateAdoptionOptions>,
     ) -> impl Future<Output = Result<ApiResult<Adoption>, crate::Error>> {
         AdoptionsApi::create_adoption_with_http_info(self, adoption, options)
+    }
+    #[allow(deprecated)]
+    fn find_pets_by_status(
+        &self,
+        options: Option<&FindPetsByStatusOptions>,
+    ) -> impl Future<Output = Result<Vec<Pet>, crate::Error>> {
+        AdoptionsApi::find_pets_by_status(self, options)
+    }
+
+    #[allow(deprecated)]
+    fn find_pets_by_status_with_http_info(
+        &self,
+        options: Option<&FindPetsByStatusOptions>,
+    ) -> impl Future<Output = Result<ApiResult<Vec<Pet>>, crate::Error>> {
+        AdoptionsApi::find_pets_by_status_with_http_info(self, options)
     }
     fn get_adoption(
         &self,

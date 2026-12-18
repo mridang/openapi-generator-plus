@@ -60,6 +60,21 @@ Account::final String username
 Account::final String? password
 Account::final int? id
 Account::int get hashCode
+AcknowledgeNoticeOptions::AcknowledgeNoticeOptions({String? reference, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+AcknowledgeNoticeOptions::final CancellationToken? cancellationToken
+AcknowledgeNoticeOptions::final Map<String, String>? headers
+AcknowledgeNoticeOptions::final String? rawQuery
+AcknowledgeNoticeOptions::final String? reference
+AcknowledgeNoticeOptions::final int? maxRetries
+AcknowledgeNoticeOptions::final int? timeout
+AcknowledgeNoticeRequest::AcknowledgeNoticeRequest copyWith({Object? reference = copyUnset})
+AcknowledgeNoticeRequest::AcknowledgeNoticeRequest({String? reference})
+AcknowledgeNoticeRequest::AcknowledgeNoticeRequest.fromJson(Map<String, dynamic> json)
+AcknowledgeNoticeRequest::Map<String, dynamic> toJson()
+AcknowledgeNoticeRequest::String toString()
+AcknowledgeNoticeRequest::bool ==(Object other)
+AcknowledgeNoticeRequest::final String? reference
+AcknowledgeNoticeRequest::int get hashCode
 AddPetLabelFormOptions::AddPetLabelFormOptions({required String label, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 AddPetLabelFormOptions::final CancellationToken? cancellationToken
 AddPetLabelFormOptions::final Map<String, String>? headers
@@ -168,14 +183,18 @@ AdoptionsApi::Future<Adoption> createAdoption(Adoption adoption, CreateAdoptionO
 AdoptionsApi::Future<AdoptionResult> getAdoption(UuidValue adoptionId, GetAdoptionOptions? options)
 AdoptionsApi::Future<ApiResult<Adoption>> createAdoptionWithHttpInfo(Adoption adoption, CreateAdoptionOptions? options)
 AdoptionsApi::Future<ApiResult<AdoptionResult>> getAdoptionWithHttpInfo(UuidValue adoptionId, GetAdoptionOptions? options)
+AdoptionsApi::Future<ApiResult<List<Pet>>> findPetsByStatusWithHttpInfo(FindPetsByStatusOptions? options)
 AdoptionsApi::Future<ApiResult<void>> uploadAdoptionContractWithHttpInfo(UuidValue adoptionId, BodySource body, UploadAdoptionContractOptions? options)
+AdoptionsApi::Future<List<Pet>> findPetsByStatus(FindPetsByStatusOptions? options)
 AdoptionsApi::Future<void> uploadAdoptionContract(UuidValue adoptionId, BodySource body, UploadAdoptionContractOptions? options)
 AdoptionsApiInterface::AdoptionsApiInterface()
 AdoptionsApiInterface::Future<Adoption> createAdoption(Adoption adoption, CreateAdoptionOptions? options)
 AdoptionsApiInterface::Future<AdoptionResult> getAdoption(UuidValue adoptionId, GetAdoptionOptions? options)
 AdoptionsApiInterface::Future<ApiResult<Adoption>> createAdoptionWithHttpInfo(Adoption adoption, CreateAdoptionOptions? options)
 AdoptionsApiInterface::Future<ApiResult<AdoptionResult>> getAdoptionWithHttpInfo(UuidValue adoptionId, GetAdoptionOptions? options)
+AdoptionsApiInterface::Future<ApiResult<List<Pet>>> findPetsByStatusWithHttpInfo(FindPetsByStatusOptions? options)
 AdoptionsApiInterface::Future<ApiResult<void>> uploadAdoptionContractWithHttpInfo(UuidValue adoptionId, BodySource body, UploadAdoptionContractOptions? options)
+AdoptionsApiInterface::Future<List<Pet>> findPetsByStatus(FindPetsByStatusOptions? options)
 AdoptionsApiInterface::Future<void> uploadAdoptionContract(UuidValue adoptionId, BodySource body, UploadAdoptionContractOptions? options)
 AliasContainers::AliasContainers copyWith({Object? ids = copyUnset, Object? uniqueIds = copyUnset, Object? idsByName = copyUnset, Object? sessions = copyUnset, Object? bags = copyUnset, Object? bagsByName = copyUnset, Object? describedBag = copyUnset, Object? describedBags = copyUnset, Object? wrappedNotes = copyUnset, Object? bagsOrNone = copyUnset})
 AliasContainers::AliasContainers({List<String>? ids, Set<String>? uniqueIds, Map<String, String>? idsByName, List<UuidValue>? sessions, List<Map<String, Object>>? bags, Map<String, Map<String, Object>>? bagsByName, Object? describedBag, List<Map<String, Object>>? describedBags, List<Note>? wrappedNotes, List<Map<String, Object>>? bagsOrNone = const <Map<String, Object>>[]})
@@ -369,6 +388,12 @@ ApprovedAdoption::final String outcome
 ApprovedAdoption::final UuidValue adoptionId
 ApprovedAdoption::int get hashCode
 ArchiveDigestAuthenticator::ArchiveDigestAuthenticator({required String host, String? username, String? password, Map<String, String>? environment})
+AttachNoticeImageOptions::AttachNoticeImageOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+AttachNoticeImageOptions::final CancellationToken? cancellationToken
+AttachNoticeImageOptions::final Map<String, String>? headers
+AttachNoticeImageOptions::final String? rawQuery
+AttachNoticeImageOptions::final int? maxRetries
+AttachNoticeImageOptions::final int? timeout
 AttachPetFilesOptions::AttachPetFilesOptions({required BodySource file, String? caption, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 AttachPetFilesOptions::final BodySource file
 AttachPetFilesOptions::final CancellationToken? cancellationToken
@@ -529,6 +554,27 @@ Car::String toString()
 Car::bool ==(Object other)
 Car::final int doorCount
 Car::int get hashCode
+CatalogEntry::CatalogEntry(Object? actualInstance)
+CatalogEntry::CatalogEntry.episodeEntry(EpisodeEntry value)
+CatalogEntry::CatalogEntry.fromJson(Object? json)
+CatalogEntry::CatalogEntry.trackEntry(TrackEntry value)
+CatalogEntry::EpisodeEntry? get asEpisodeEntry
+CatalogEntry::Object? get actualInstance
+CatalogEntry::Object? toJson()
+CatalogEntry::String toString()
+CatalogEntry::TrackEntry? get asTrackEntry
+CatalogEntry::bool ==(Object other)
+CatalogEntry::bool get isEpisodeEntry
+CatalogEntry::bool get isTrackEntry
+CatalogEntry::int get hashCode
+CatalogEntryBase::CatalogEntryBase copyWith({String? legacyCode})
+CatalogEntryBase::CatalogEntryBase({required String legacyCode})
+CatalogEntryBase::CatalogEntryBase.fromJson(Map<String, dynamic> json)
+CatalogEntryBase::Map<String, dynamic> toJson()
+CatalogEntryBase::String toString()
+CatalogEntryBase::bool ==(Object other)
+CatalogEntryBase::final String legacyCode
+CatalogEntryBase::int get hashCode
 Category::Category copyWith({Object? id = copyUnset, Object? name = copyUnset, Object? annotation = copyUnset, Object? type = copyUnset})
 Category::Category({int? id, String? name, Object? annotation, String? type = 'standard'})
 Category::Category.fromJson(Map<String, dynamic> json)
@@ -553,6 +599,7 @@ Client::Client.withToken({required String host, String? accessToken, FutureOr<St
 Client::final AdoptionsApi adoptions
 Client::final DocumentsApi documents
 Client::final HealthApi health
+Client::final NoticesApi notices
 Client::final PetApi pet
 Client::final ProblemsApi problems
 Client::final StoreApi store
@@ -575,6 +622,7 @@ ClientInterface::AdoptionsApiInterface get adoptions
 ClientInterface::ClientInterface()
 ClientInterface::DocumentsApiInterface get documents
 ClientInterface::HealthApiInterface get health
+ClientInterface::NoticesApiInterface get notices
 ClientInterface::PetApiInterface get pet
 ClientInterface::ProblemsApiInterface get problems
 ClientInterface::StoreApiInterface get store
@@ -968,6 +1016,21 @@ Environment::String toString()
 Environment::bool ==(Object other)
 Environment::final String? region
 Environment::int get hashCode
+EpisodeEntry::EpisodeEntry copyWith({String? legacyCode, EpisodeEntryTypeEnum? type})
+EpisodeEntry::EpisodeEntry({required String legacyCode, EpisodeEntryTypeEnum type = EpisodeEntryTypeEnum.episode})
+EpisodeEntry::EpisodeEntry.fromJson(Map<String, dynamic> json)
+EpisodeEntry::Map<String, dynamic> toJson()
+EpisodeEntry::String toString()
+EpisodeEntry::bool ==(Object other)
+EpisodeEntry::final EpisodeEntryTypeEnum type
+EpisodeEntry::final String legacyCode
+EpisodeEntry::int get hashCode
+EpisodeEntryTypeEnum::EpisodeEntryTypeEnum(String value)
+EpisodeEntryTypeEnum::String toJson()
+EpisodeEntryTypeEnum::String toString()
+EpisodeEntryTypeEnum::enum value episode
+EpisodeEntryTypeEnum::final String value
+EpisodeEntryTypeEnum::static EpisodeEntryTypeEnum fromJson(String value)
 ExportOrderLinesOptions::ExportOrderLinesOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 ExportOrderLinesOptions::final CancellationToken? cancellationToken
 ExportOrderLinesOptions::final Map<String, String>? headers
@@ -1402,6 +1465,14 @@ HealthApiInterface::Future<String> probeHealth(ProbeHealthProbeParameter probe, 
 HealthApiInterface::HealthApiInterface()
 HttpAwareAuthenticator::HttpAwareAuthenticator()
 HttpAwareAuthenticator::void setApiClient(ApiClient client)
+IPAM::IPAM copyWith({Object? driver = copyUnset})
+IPAM::IPAM({String? driver})
+IPAM::IPAM.fromJson(Map<String, dynamic> json)
+IPAM::Map<String, dynamic> toJson()
+IPAM::String toString()
+IPAM::bool ==(Object other)
+IPAM::final String? driver
+IPAM::int get hashCode
 IdOrCode::IdOrCode(Object? actualInstance)
 IdOrCode::IdOrCode.fromJson(Object? json)
 IdOrCode::IdOrCode.string(String value)
@@ -1763,6 +1834,25 @@ Note::String toString()
 Note::bool ==(Object other)
 Note::final String? text
 Note::int get hashCode
+NoticeAcknowledgement::Map<String, dynamic> toJson()
+NoticeAcknowledgement::NoticeAcknowledgement copyWith({bool? ok, Object? hosts = copyUnset})
+NoticeAcknowledgement::NoticeAcknowledgement({required bool ok, String? hosts})
+NoticeAcknowledgement::NoticeAcknowledgement.fromJson(Map<String, dynamic> json)
+NoticeAcknowledgement::String toString()
+NoticeAcknowledgement::bool ==(Object other)
+NoticeAcknowledgement::final String? hosts
+NoticeAcknowledgement::final bool ok
+NoticeAcknowledgement::int get hashCode
+NoticesApi::Future<ApiResult<NoticeAcknowledgement>> acknowledgeNoticeWithHttpInfo(AcknowledgeNoticeOptions? options)
+NoticesApi::Future<ApiResult<void>> attachNoticeImageWithHttpInfo(BodySource body, AttachNoticeImageOptions? options, [String? requestContentType])
+NoticesApi::Future<NoticeAcknowledgement> acknowledgeNotice(AcknowledgeNoticeOptions? options)
+NoticesApi::Future<void> attachNoticeImage(BodySource body, AttachNoticeImageOptions? options, [String? requestContentType])
+NoticesApi::NoticesApi({ApiClient? apiClient, Configuration? config, Authenticator? authenticator, Map<String, Authenticator>? schemeAuthenticators})
+NoticesApiInterface::Future<ApiResult<NoticeAcknowledgement>> acknowledgeNoticeWithHttpInfo(AcknowledgeNoticeOptions? options)
+NoticesApiInterface::Future<ApiResult<void>> attachNoticeImageWithHttpInfo(BodySource body, AttachNoticeImageOptions? options, [String? requestContentType])
+NoticesApiInterface::Future<NoticeAcknowledgement> acknowledgeNotice(AcknowledgeNoticeOptions? options)
+NoticesApiInterface::Future<void> attachNoticeImage(BodySource body, AttachNoticeImageOptions? options, [String? requestContentType])
+NoticesApiInterface::NoticesApiInterface()
 NullableBalance::Map<String, dynamic> toJson()
 NullableBalance::NullableBalance copyWith({Object? balance = copyUnset})
 NullableBalance::NullableBalance({required Decimal? balance}) [uses decimal:Decimal]
@@ -2478,6 +2568,14 @@ PlanShelvesRequest::String toString()
 PlanShelvesRequest::bool ==(Object other)
 PlanShelvesRequest::final Map<String, ShelfSlot> slots
 PlanShelvesRequest::int get hashCode
+Platform::Map<String, dynamic> toJson()
+Platform::Platform copyWith({Object? name = copyUnset})
+Platform::Platform({String? name})
+Platform::Platform.fromJson(Map<String, dynamic> json)
+Platform::String toString()
+Platform::bool ==(Object other)
+Platform::final String? name
+Platform::int get hashCode
 PortExposure::Map<String, dynamic> toJson()
 PortExposure::PortExposure copyWith({Object? exposedPorts = copyUnset, Object? marker = copyUnset})
 PortExposure::PortExposure({Map<String, Map<String, Object>>? exposedPorts, Object? marker})
@@ -2813,6 +2911,14 @@ Roster::String toString()
 Roster::bool ==(Object other)
 Roster::final String? label
 Roster::int get hashCode
+Runtime::Map<String, dynamic> toJson()
+Runtime::Runtime copyWith({Object? path = copyUnset})
+Runtime::Runtime({String? path})
+Runtime::Runtime.fromJson(Map<String, dynamic> json)
+Runtime::String toString()
+Runtime::bool ==(Object other)
+Runtime::final String? path
+Runtime::int get hashCode
 SchedulePetReminderOptions::SchedulePetReminderOptions({required String channel, int? snoozeMinutes, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 SchedulePetReminderOptions::final CancellationToken? cancellationToken
 SchedulePetReminderOptions::final Map<String, String>? headers
@@ -3630,6 +3736,28 @@ TracingConfiguration::bool ==(Object other)
 TracingConfiguration::bool get isString
 TracingConfiguration::bool get isTracingConfiguration2
 TracingConfiguration::int get hashCode
+TrackEntry::Map<String, dynamic> toJson()
+TrackEntry::String toString()
+TrackEntry::TrackEntry copyWith({String? legacyCode, TrackEntryTypeEnum? type, Object? medium = copyUnset})
+TrackEntry::TrackEntry({required String legacyCode, TrackEntryTypeEnum type = TrackEntryTypeEnum.track, TrackEntryMediumEnum? medium = TrackEntryMediumEnum.audio})
+TrackEntry::TrackEntry.fromJson(Map<String, dynamic> json)
+TrackEntry::bool ==(Object other)
+TrackEntry::final String legacyCode
+TrackEntry::final TrackEntryMediumEnum? medium
+TrackEntry::final TrackEntryTypeEnum type
+TrackEntry::int get hashCode
+TrackEntryMediumEnum::String toJson()
+TrackEntryMediumEnum::String toString()
+TrackEntryMediumEnum::TrackEntryMediumEnum(String value)
+TrackEntryMediumEnum::enum value audio
+TrackEntryMediumEnum::final String value
+TrackEntryMediumEnum::static TrackEntryMediumEnum fromJson(String value)
+TrackEntryTypeEnum::String toJson()
+TrackEntryTypeEnum::String toString()
+TrackEntryTypeEnum::TrackEntryTypeEnum(String value)
+TrackEntryTypeEnum::enum value track
+TrackEntryTypeEnum::final String value
+TrackEntryTypeEnum::static TrackEntryTypeEnum fromJson(String value)
 TransportOptions::Map<String, String> get defaultHeaders
 TransportOptions::String toString()
 TransportOptions::final CancellationToken? cancellationToken
@@ -3885,16 +4013,20 @@ WireNameShapes::final String? type
 WireNameShapes::int get hashCode
 Workspace::Map<String, dynamic> toJson()
 Workspace::String toString()
-Workspace::Workspace copyWith({Object? accept = copyUnset, Object? attachment = copyUnset, Object? worker = copyUnset, Object? stage = copyUnset, Object? fallback = copyUnset, Object? channels = copyUnset})
-Workspace::Workspace({String? accept, File? attachment, Thread? worker, Environment? stage, ModelDefault? fallback, WorkspaceChannels? channels})
+Workspace::Workspace copyWith({Object? accept = copyUnset, Object? attachment = copyUnset, Object? worker = copyUnset, Object? stage = copyUnset, Object? fallback = copyUnset, Object? channels = copyUnset, Object? engine = copyUnset, Object? host = copyUnset, Object? ipam = copyUnset, Object? outcome = copyUnset})
+Workspace::Workspace({String? accept, File? attachment, Thread? worker, Environment? stage, ModelDefault? fallback, WorkspaceChannels? channels, Runtime? engine, Platform? host, IPAM? ipam, WorkspaceOutcomeEnum? outcome})
 Workspace::Workspace.fromJson(Map<String, dynamic> json)
 Workspace::bool ==(Object other)
 Workspace::final Environment? stage
 Workspace::final File? attachment
+Workspace::final IPAM? ipam
 Workspace::final ModelDefault? fallback
+Workspace::final Platform? host
+Workspace::final Runtime? engine
 Workspace::final String? accept
 Workspace::final Thread? worker
 Workspace::final WorkspaceChannels? channels
+Workspace::final WorkspaceOutcomeEnum? outcome
 Workspace::int get hashCode
 WorkspaceChannels::Object? get actualInstance
 WorkspaceChannels::Object? toJson()
@@ -3906,6 +4038,13 @@ WorkspaceChannels::bool ==(Object other)
 WorkspaceChannels::bool get isBool
 WorkspaceChannels::bool? get asBool
 WorkspaceChannels::int get hashCode
+WorkspaceOutcomeEnum::String toJson()
+WorkspaceOutcomeEnum::String toString()
+WorkspaceOutcomeEnum::WorkspaceOutcomeEnum(String value)
+WorkspaceOutcomeEnum::enum value invalidProfile
+WorkspaceOutcomeEnum::enum value reservedName
+WorkspaceOutcomeEnum::final String value
+WorkspaceOutcomeEnum::static WorkspaceOutcomeEnum fromJson(String value)
 Wrapper::Map<String, dynamic> toJson()
 Wrapper::String toString()
 Wrapper::Wrapper copyWith({Object? inner = copyUnset})
@@ -3956,6 +4095,7 @@ abstract interface class ClientInterface
 abstract interface class ClockedApiClient
 abstract interface class DocumentsApiInterface
 abstract interface class HealthApiInterface
+abstract interface class NoticesApiInterface
 abstract interface class PetApiInterface
 abstract interface class ProblemsApiInterface
 abstract interface class StoreApiInterface
@@ -3965,6 +4105,8 @@ class AccessRefusal
 class AccessRefusalError
 class AccessRefusalException extends ForbiddenException
 class Account
+class AcknowledgeNoticeOptions
+class AcknowledgeNoticeRequest
 class AddPetLabelFormOptions
 class AddPetLabelOptions
 class AddPetOptions
@@ -3996,6 +4138,7 @@ class AppendPetNoteOptions
 class AppendPetNoteRequest
 class ApprovedAdoption
 class ArchiveDigestAuthenticator extends DigestAuthenticator
+class AttachNoticeImageOptions
 class AttachPetFilesOptions
 class AttachPetFilesRequest
 class Audit
@@ -4011,6 +4154,8 @@ class BrowserAuthImplicitAuthenticator extends OAuth2ImplicitAuthenticator
 class CallInfo
 class CallOutcome
 class Car extends Vehicle
+class CatalogEntry
+class CatalogEntryBase
 class Category
 class Circle extends Shape
 class Client implements ClientInterface
@@ -4048,6 +4193,7 @@ class EdgeCases
 class Employee
 class EnumFlags
 class Environment
+class EpisodeEntry
 class ExportOrderLinesOptions
 class ExportOrdersOptions
 class ExportOrdersSequenceOptions
@@ -4110,6 +4256,7 @@ class GoneException extends ClientException
 class HeadMemoOptions
 class HeadMemoResponseHeaders
 class HealthApi extends BaseApi implements HealthApiInterface
+class IPAM
 class IdOrCode
 class InternalApiKeyAuthenticator extends ApiKeyAuthenticator
 class InternalServerErrorException extends ServerException
@@ -4158,6 +4305,8 @@ class NotImplemented
 class NotImplementedException extends ServerException
 class NotImplementedModelException extends NotImplementedException
 class Note
+class NoticeAcknowledgement
+class NoticesApi extends BaseApi implements NoticesApiInterface
 class NullableBalance
 class NullableContainers
 class NumberChoice
@@ -4212,6 +4361,7 @@ class PkceAuthImplicitAuthenticator extends OAuth2ImplicitAuthenticator
 class PlaceOrderOptions
 class PlanShelvesOptions
 class PlanShelvesRequest
+class Platform
 class PortExposure
 class PostNoteOptions
 class PostNoteRequest
@@ -4248,6 +4398,7 @@ class ResponseTooLargeModelException extends ServiceUnavailableException
 class Result
 class RetentionLength
 class Roster
+class Runtime
 class SchedulePetReminderOptions
 class SearchDocumentsOptions
 class SearchPetsByOwnerOptions
@@ -4319,6 +4470,7 @@ class TraceContextUtil
 class TraceMemoOptions
 class TracingConfiguration
 class TracingConfiguration2
+class TrackEntry
 class TransportOptions
 class TransportOptionsBuilder
 class TreatmentChoice
@@ -4379,6 +4531,7 @@ enum DocumentShapesSignersEnum
 enum EdgeCasesPhaseEnum
 enum EnumFlagsFlagEnum
 enum EnumFlagsRatioEnum
+enum EpisodeEntryTypeEnum
 enum FulfilmentState
 enum GetMultiServerPetInfoServerChannel
 enum GetMultiServerPetInfoServerMirrorRegion
@@ -4404,7 +4557,10 @@ enum TextEntryTypeEnum
 enum TicketMood
 enum TicketTempo
 enum Tier
+enum TrackEntryMediumEnum
+enum TrackEntryTypeEnum
 enum UploadPetDocumentRequestDocumentTypeEnum
+enum WorkspaceOutcomeEnum
 enum WrapperInnerModesEnum
 export Decimal from package:decimal/decimal.dart
 final class BodySource

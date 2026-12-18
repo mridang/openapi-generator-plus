@@ -39,10 +39,9 @@ class NodeModelBlocksTest {
 
     @Test
     void externalDocumentationIsLinked() {
-        assertEquals(List.of(Map.of("descriptions", List.of("printed"), "gapBlocks", YES, "deprecatedBlocks", NO,
+        assertEquals(List.of(Map.of("descriptions", List.of("A thing."), "gapBlocks", YES, "deprecatedBlocks", NO,
                 "links", List.of(Map.of("url", "https://a", "descriptionLine", "More")))),
-                BLOCKS.schemaDoc("A thing.", Map.of("url", "https://a", "description", "More",
-                        "printed", "printed"), false));
+                BLOCKS.schemaDoc("A thing.", Map.of("url", "https://a", "description", "More"), false));
     }
 
     private static Map<String, Object> docs(CodegenProperty property, boolean deprecated, boolean readOnly) {

@@ -13,16 +13,81 @@ package models
 
 import (
 	"encoding/json"
+	"fmt"
 )
 
 // Workspace is a model class generated from the OpenAPI schema.
+// WorkspaceOutcomeEnum is the typed enum for Workspace.Outcome.
+type WorkspaceOutcomeEnum string
+
+const (
+	WorkspaceOutcomeEnumReservedName   WorkspaceOutcomeEnum = "reserved_name"
+	WorkspaceOutcomeEnumInvalidProfile WorkspaceOutcomeEnum = "invalid_profile"
+)
+
+// AllWorkspaceOutcomeEnumValues returns all allowed values.
+func AllWorkspaceOutcomeEnumValues() []WorkspaceOutcomeEnum {
+	return []WorkspaceOutcomeEnum{
+		WorkspaceOutcomeEnumReservedName,
+		WorkspaceOutcomeEnumInvalidProfile,
+	}
+}
+
+// IsValid reports whether the value is one of the allowed values.
+func (v WorkspaceOutcomeEnum) IsValid() bool {
+	for _, allowed := range AllWorkspaceOutcomeEnumValues() {
+		if allowed == v {
+			return true
+		}
+	}
+	return false
+}
+
+// String returns the declared wire value of the enum, so the shared stringify
+// helper renders the value rather than the fmt-default "%v" of a pointer.
+func (v WorkspaceOutcomeEnum) String() string {
+	return fmt.Sprintf("%v", string(v))
+}
+
+// UnmarshalJSON validates the value is one of the declared
+// enum members at deserialise time.
+func (v *WorkspaceOutcomeEnum) UnmarshalJSON(data []byte) error {
+	var raw string
+	if err := json.Unmarshal(data, &raw); err != nil {
+		return err
+	}
+	candidate := WorkspaceOutcomeEnum(raw)
+	for _, allowed := range AllWorkspaceOutcomeEnumValues() {
+		if allowed == candidate {
+			*v = candidate
+			return nil
+		}
+	}
+	return fmt.Errorf("unexpected value %v for enum WorkspaceOutcomeEnum", raw)
+}
+
+// MarshalJSON enforces the same membership on the way out, so a value outside
+// the declared members is rejected instead of being sent.
+func (v WorkspaceOutcomeEnum) MarshalJSON() ([]byte, error) {
+	for _, allowed := range AllWorkspaceOutcomeEnumValues() {
+		if allowed == v {
+			return marshalJSON(string(v))
+		}
+	}
+	return nil, fmt.Errorf("unexpected value %v for enum WorkspaceOutcomeEnum", string(v))
+}
+
 type Workspace struct {
-	Accept     *string            `json:"accept,omitempty"`
-	Attachment *File              `json:"attachment,omitempty"`
-	Worker     *Thread            `json:"worker,omitempty"`
-	Stage      *Environment       `json:"stage,omitempty"`
-	Fallback   *ModelDefault      `json:"fallback,omitempty"`
-	Channels   *WorkspaceChannels `json:"channels,omitempty"`
+	Accept     *string               `json:"accept,omitempty"`
+	Attachment *File                 `json:"attachment,omitempty"`
+	Worker     *Thread               `json:"worker,omitempty"`
+	Stage      *Environment          `json:"stage,omitempty"`
+	Fallback   *ModelDefault         `json:"fallback,omitempty"`
+	Channels   *WorkspaceChannels    `json:"channels,omitempty"`
+	Engine     *Runtime              `json:"engine,omitempty"`
+	Host       *Platform             `json:"host,omitempty"`
+	IPAM       *IPAM                 `json:"IPAM,omitempty"`
+	Outcome    *WorkspaceOutcomeEnum `json:"outcome,omitempty"`
 }
 
 // Equal reports whether this Workspace is value-equal to other.
@@ -125,6 +190,54 @@ func (o Workspace) WithoutChannels() Workspace {
 	return o
 }
 
+// WithEngine returns a copy of the model with Engine replaced; the receiver is unchanged.
+func (o Workspace) WithEngine(value Runtime) Workspace {
+	o.Engine = &value
+	return o
+}
+
+// WithoutEngine returns a copy of the model with Engine left unset; the receiver is unchanged.
+func (o Workspace) WithoutEngine() Workspace {
+	o.Engine = nil
+	return o
+}
+
+// WithHost returns a copy of the model with Host replaced; the receiver is unchanged.
+func (o Workspace) WithHost(value Platform) Workspace {
+	o.Host = &value
+	return o
+}
+
+// WithoutHost returns a copy of the model with Host left unset; the receiver is unchanged.
+func (o Workspace) WithoutHost() Workspace {
+	o.Host = nil
+	return o
+}
+
+// WithIPAM returns a copy of the model with IPAM replaced; the receiver is unchanged.
+func (o Workspace) WithIPAM(value IPAM) Workspace {
+	o.IPAM = &value
+	return o
+}
+
+// WithoutIPAM returns a copy of the model with IPAM left unset; the receiver is unchanged.
+func (o Workspace) WithoutIPAM() Workspace {
+	o.IPAM = nil
+	return o
+}
+
+// WithOutcome returns a copy of the model with Outcome replaced; the receiver is unchanged.
+func (o Workspace) WithOutcome(value WorkspaceOutcomeEnum) Workspace {
+	o.Outcome = &value
+	return o
+}
+
+// WithoutOutcome returns a copy of the model with Outcome left unset; the receiver is unchanged.
+func (o Workspace) WithoutOutcome() Workspace {
+	o.Outcome = nil
+	return o
+}
+
 // NewWorkspace creates a new Workspace instance.
 func NewWorkspace() *Workspace {
 	return &Workspace{}
@@ -176,6 +289,26 @@ func (o *Workspace) UnmarshalJSON(data []byte) error {
 	}
 	if value, ok := members["channels"]; ok {
 		if err := unmarshalValue(value, &out.Channels); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["engine"]; ok {
+		if err := unmarshalValue(value, &out.Engine); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["host"]; ok {
+		if err := unmarshalValue(value, &out.Host); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["IPAM"]; ok {
+		if err := unmarshalValue(value, &out.IPAM); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["outcome"]; ok {
+		if err := unmarshalValue(value, &out.Outcome); err != nil {
 			return err
 		}
 	}

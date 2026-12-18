@@ -714,6 +714,13 @@ class TestEveryOperationTakesOptions:
         (
             "petstore_client.api.adoptions_api",
             "AdoptionsApi",
+            "find_pets_by_status",
+            "FindPetsByStatusOptions",
+            False,
+        ),
+        (
+            "petstore_client.api.adoptions_api",
+            "AdoptionsApi",
             "get_adoption",
             "GetAdoptionOptions",
             False,
@@ -744,6 +751,20 @@ class TestEveryOperationTakesOptions:
             "HealthApi",
             "probe_health",
             "ProbeHealthOptions",
+            True,
+        ),
+        (
+            "petstore_client.api.notices_api",
+            "NoticesApi",
+            "acknowledge_notice",
+            "AcknowledgeNoticeOptions",
+            False,
+        ),
+        (
+            "petstore_client.api.notices_api",
+            "NoticesApi",
+            "attach_notice_image",
+            "AttachNoticeImageOptions",
             True,
         ),
         (

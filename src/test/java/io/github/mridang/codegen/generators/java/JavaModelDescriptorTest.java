@@ -77,6 +77,40 @@ class JavaModelDescriptorTest {
     }
 
     @Test
+    void aModelNamedRuntimeTakesTheModelPrefix() {
+        assertEquals("ModelRuntime", NamePipeline.apply("Runtime", CasingKind.TYPE, JAVA, "Runtime"));
+    }
+
+    /**
+     * The shadow list is java.lang as the generated pom compiles against it (--release 21), so a type
+     * of a later release keeps its name. Module is the one type JavaLangClash does not report.
+     */
+    @Test
+    void everyJavaLangTypeThatClashesIsShadowed() throws java.io.IOException {
+        com.sun.source.util.JavacTask task = (com.sun.source.util.JavacTask) javax.tools.ToolProvider
+                .getSystemJavaCompiler()
+                .getTask(null, null, null, java.util.List.of("--release", "21"), null,
+                        java.util.List.of(new javax.tools.SimpleJavaFileObject(
+                                java.net.URI.create("string:///Probe.java"),
+                                javax.tools.JavaFileObject.Kind.SOURCE) {
+                            @Override
+                            public CharSequence getCharContent(boolean ignoreEncodingErrors) {
+                                return "class Probe {}";
+                            }
+                        }));
+        task.analyze();
+        TreeSet<String> types = new TreeSet<>();
+        for (javax.lang.model.element.Element type
+                : task.getElements().getPackageElement("java.lang").getEnclosedElements()) {
+            if (type.getModifiers().contains(javax.lang.model.element.Modifier.PUBLIC)) {
+                types.add(type.getSimpleName().toString());
+            }
+        }
+        types.remove("Module");
+        assertEquals(types, new TreeSet<>(JavaModelDescriptor.JAVA_LANG_CLASHES));
+    }
+
+    @Test
     void aModelNamedLikeAnImportedTypeTakesTheModelPrefix() {
         assertEquals("ModelDuration", NamePipeline.apply("Duration", CasingKind.TYPE, JAVA, "Duration"));
     }

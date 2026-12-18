@@ -49,15 +49,15 @@ Then run `dart pub get`.
 ## Usage
 
 ```dart statements
-import 'dart:io';
+import 'dart:io' as io;
 
 import 'package:petstore_client/petstore_client.dart';
 
-final host = Platform.environment['SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL'];
+final host = io.Platform.environment['SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL'];
 if (host == null) {
   throw StateError('SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL is not set');
 }
-final token = Platform.environment['SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN'];
+final token = io.Platform.environment['SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN'];
 if (token == null) {
   throw StateError('SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN is not set');
 }
@@ -331,11 +331,14 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | Operation | Method and path | OAuth scopes |
 | --- | --- | --- |
 | `createAdoption` | `POST /adoptions` | `adoptions:write` of `adoptionAuth` |
+| `findPetsByStatus` | `GET /pet/findByStatus` | none |
 | `getAdoption` | `GET /adoptions/{adoptionId}` | `adoptions:read` of `adoptionClientAuth` |
 | `uploadAdoptionContract` | `PUT /adoptions/{adoptionId}/contract` | none |
 | `searchDocuments` | `GET /search/documents` | none |
 | `pingHealth` | `GET /health/ping` | none |
 | `probeHealth` | `GET /health/probe/{probe}` | none |
+| `acknowledgeNotice` | `POST /notices/acknowledgement` | none |
+| `attachNoticeImage` | `PUT /notices/attachment` | none |
 | `addPet` | `POST /pet` | none |
 | `addPetLabel` | `POST /pet/{petId}/label` | none |
 | `addPetLabelForm` | `POST /pet/{petId}/label` | none |
