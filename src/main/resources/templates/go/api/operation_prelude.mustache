@@ -372,6 +372,9 @@
 {{#vendorExtensions.go.argumentBodies}}
 	var requestBody any = {{{.}}}
 {{/vendorExtensions.go.argumentBodies}}
+{{#vendorExtensions.go.orderedTable}}
+	var requestBody any = pairOrderedParts({{argName}}, []partEncoding{{{#prefix}}{{lead}}{{{expr}}}{{/prefix}}}, {{#item}}&{{{expr}}}{{/item}}{{^item}}nil{{/item}})
+{{/vendorExtensions.go.orderedTable}}
 {{#vendorExtensions.go.contentTypeSelections}}
 	/* This operation declares more than one request Content-Type. The optional
 	 * WithRequestContentType call option lets the caller choose among the

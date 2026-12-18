@@ -626,6 +626,13 @@ public class BaseApi: @unchecked Sendable {
             /* A body source is sent as it is read, never serialized or buffered. */
             serializedBody = source
         } else if params.contentType.lowercased().hasPrefix("multipart/"),
+            let ordered = params.body as? ValueSerializer.OrderedParts
+        {
+            let boundary = UUID().uuidString
+            /* The declared subtype (form-data, related, mixed) is kept; only the boundary is added. */
+            headers["Content-Type"] = "\(Self.multipartMediaType(params.contentType)); boundary=\(boundary)"
+            serializedBody = try Self.buildOrderedMultipartSource(ordered, boundary: boundary)
+        } else if params.contentType.lowercased().hasPrefix("multipart/"),
             let formFields = Self.formFields(params.body)
         {
             let boundary = UUID().uuidString
@@ -1293,6 +1300,21 @@ public class BaseApi: @unchecked Sendable {
     /// spec's declaration order: the parts are written in that order. Each file
     /// part is a ``BodySource`` read as the body is sent, so a file is never
     /// copied into memory.
+    /// Build a multipart/form-data request body from an ordered body (OpenAPI 3.2, D287): each part
+    /// is unnamed and written in order, with the encoding of its position.
+    static func buildOrderedMultipartSource(_ ordered: ValueSerializer.OrderedParts, boundary: String) throws -> BodySource {
+        var pieces: [MultipartPiece] = []
+        var body = Data()
+        for part in ordered.parts {
+            let unwrapped = ValueSerializer.unwrapFormField(part)
+            try appendMultipartField(
+                &pieces, &body, boundary: boundary, name: nil, value: unwrapped.value, part: unwrapped.part)
+        }
+        body.append(Data("--\(boundary)--\r\n".utf8))
+        pieces.append(.bytes(body))
+        return BodySource.multipart(pieces)
+    }
+
     static func buildMultipartSource(ordered formFields: OrderedParams<Any>, boundary: String) throws -> BodySource {
         var pieces: [MultipartPiece] = []
         var body = Data()
@@ -1317,11 +1339,15 @@ public class BaseApi: @unchecked Sendable {
         return BodySource.multipart(pieces)
     }
 
+    /// Appends one part. A nil `name` is an unnamed part of an ordered body (D287): its Content-Disposition
+    /// carries no name, and a file part has no filename.
     private static func appendMultipartField(
-        _ pieces: inout [MultipartPiece], _ body: inout Data, boundary: String, name: String, value: Any,
+        _ pieces: inout [MultipartPiece], _ body: inout Data, boundary: String, name: String?, value: Any,
         part: ValueSerializer.EncodedPart? = nil
     ) throws {
-        let safeName = try sanitizeQuotedHeaderValue(name)
+        let safeName = try name.map { try sanitizeQuotedHeaderValue($0) } ?? ""
+        let dispositionName = name == nil ? "form-data" : "form-data; name=\"\(safeName)\""
+
         /* The part headers after Content-Disposition: a declared Content-Type
          * replaces the one chosen here (a part with none gets it), then each
          * declared header follows in declaration order. */
@@ -1341,16 +1367,18 @@ public class BaseApi: @unchecked Sendable {
         if let source = (value as? BodySource) ?? (value as? InputStream).map({ BodySource.once($0) }) {
             /* A file part: its head is written, then the file is read from its source
              * as the body is sent. The bytes never enter the body buffer. */
-            let mimeType = mimeTypeForFilename(name)
-            let disposition = try buildContentDisposition(name: safeName, filename: name)
+            let mimeType = name.map { mimeTypeForFilename($0) } ?? "application/octet-stream"
+            let disposition = try name.map { try buildContentDisposition(name: safeName, filename: $0) }
+                ?? "Content-Disposition: form-data"
             body.append(Data("--\(boundary)\r\n\(disposition)\(partHeaders(mimeType))\r\n\r\n".utf8))
             pieces.append(.bytes(body))
             body = Data()
             pieces.append(.source(source))
             body.append(Data("\r\n".utf8))
         } else if let data = value as? Data {
-            let mimeType = mimeTypeForFilename(name)
-            let disposition = try buildContentDisposition(name: safeName, filename: name)
+            let mimeType = name.map { mimeTypeForFilename($0) } ?? "application/octet-stream"
+            let disposition = try name.map { try buildContentDisposition(name: safeName, filename: $0) }
+                ?? "Content-Disposition: form-data"
             body.append(Data("--\(boundary)\r\n\(disposition)\(partHeaders(mimeType))\r\n\r\n".utf8))
             body.append(data)
             body.append(Data("\r\n".utf8))
@@ -1360,13 +1388,13 @@ public class BaseApi: @unchecked Sendable {
                Content-Type, its body the canonical stringify form; only models
                and maps become application/json parts. */
             let text = ObjectSerializer.stringify(value)
-            body.append(Data("--\(boundary)\r\nContent-Disposition: form-data; name=\"\(safeName)\"\(partHeaders(nil))\r\n\r\n\(text)\r\n".utf8))
+            body.append(Data("--\(boundary)\r\nContent-Disposition: \(dispositionName)\(partHeaders(nil))\r\n\r\n\(text)\r\n".utf8))
         } else {
             /* Model objects -- serialize to JSON */
             if let jsonString = try? ObjectSerializer.serialize(value) {
-                body.append(Data("--\(boundary)\r\nContent-Disposition: form-data; name=\"\(safeName)\"\(partHeaders("application/json"))\r\n\r\n\(jsonString)\r\n".utf8))
+                body.append(Data("--\(boundary)\r\nContent-Disposition: \(dispositionName)\(partHeaders("application/json"))\r\n\r\n\(jsonString)\r\n".utf8))
             } else {
-                body.append(Data("--\(boundary)\r\nContent-Disposition: form-data; name=\"\(safeName)\"\(partHeaders(nil))\r\n\r\n\(value)\r\n".utf8))
+                body.append(Data("--\(boundary)\r\nContent-Disposition: \(dispositionName)\(partHeaders(nil))\r\n\r\n\(value)\r\n".utf8))
             }
         }
     }

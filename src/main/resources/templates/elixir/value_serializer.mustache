@@ -243,6 +243,24 @@ defmodule {{moduleName}}.ValueSerializer do
   def encoded_part(value, content_type, headers), do: {:encoded_part, value, content_type, headers}
 
   @doc """
+  Pairs each item of an ordered multipart body (OpenAPI 3.2, D287) with the encoding of its position:
+  the leading positions take the `prefix` encodings in order and every later position takes `item`
+  (no encoding when it is `nil`). An encoding is `{content_type, headers}`.
+  """
+  def ordered_parts(items, prefix, item) do
+    parts =
+      items
+      |> Enum.with_index()
+      |> Enum.map(fn {value, index} -> wrap_ordered_part(value, Enum.at(prefix, index, item)) end)
+
+    {:ordered_parts, parts}
+  end
+
+  defp wrap_ordered_part(nil, _encoding), do: nil
+  defp wrap_ordered_part(value, nil), do: value
+  defp wrap_ordered_part(value, {content_type, headers}), do: encoded_part(value, content_type, headers)
+
+  @doc """
   Percent-encode a query value while leaving RFC 3986 reserved characters
   literal (OAS `allowReserved: true`).
 

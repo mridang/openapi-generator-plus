@@ -1,6 +1,7 @@
 package io.github.mridang.codegen.generators.rust;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.operation.DecidedArgumentSlot;
@@ -402,4 +403,23 @@ class RustOperationViewTest {
         assertEquals(YES, view.typedResult());
         assertEquals(NO, view.untypedResult());
     }
+
+    @Test
+    void anOrderedBodyBuildsItsRustPartsAndIsNotASingleBody() {
+        final CodegenParameter body = new CodegenParameter();
+        body.paramName = "parts";
+        body.vendorExtensions.put(io.github.mridang.codegen.generators.operation.PositionalParts.POSITIONAL, true);
+        body.vendorExtensions.put(io.github.mridang.codegen.generators.operation.PositionalParts.POSITIONAL_ITEM,
+                Map.of("contentType", "image/png", "headers", List.of()));
+        body.items = new org.openapitools.codegen.CodegenProperty();
+        body.items.isString = true;
+        op.bodyParam = body;
+
+        final RustOperationView v = new RustOperationView(op, new DocText(RustModelDescriptor.DESCRIPTOR));
+
+        assertEquals(1, v.orderedBody().size());
+        assertTrue(v.orderedBody().get(0).contains("MultipartValue::Text(item.to_string())"));
+        assertTrue(v.orderedBody().get(0).contains("Some(&PartEncoding { content_type: Some(\"image/png\"), headers: &[] })"));
+    }
 }
+

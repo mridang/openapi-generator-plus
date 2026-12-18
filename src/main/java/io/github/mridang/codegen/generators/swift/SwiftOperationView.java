@@ -13,6 +13,7 @@ import java.util.stream.Collectors;
 import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.operation.DecidedArgumentSlot;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
+import io.github.mridang.codegen.generators.operation.PositionalParts;
 import java.util.function.UnaryOperator;
 import org.openapitools.codegen.CodegenParameter;
 import javax.annotation.Nullable;
@@ -231,8 +232,44 @@ public final class SwiftOperationView {
 
     /** The name of the body argument, when the request has one and no form fields. */
     public List<String> bodyRequests() {
-        return OptionalBlock.of(
-                operation.getHasFormParams() || operation.bodyParam == null ? null : operation.bodyParam.paramName);
+        if (operation.getHasFormParams() || operation.bodyParam == null) {
+            return List.of();
+        }
+        if (PositionalParts.isOrdered(operation.bodyParam)) {
+            return List.of(orderedExpression(operation.bodyParam));
+        }
+        return List.of(operation.bodyParam.paramName);
+    }
+
+    /** The Swift expression of an ordered multipart body (D287): its items with the encoding of each position. */
+    private static String orderedExpression(CodegenParameter body) {
+        final List<String> prefix = new ArrayList<>();
+        for (Map<String, Object> described : PositionalParts.prefixOf(body)) {
+            prefix.add(partEncodingExpression(described));
+        }
+        final Map<String, Object> later = PositionalParts.itemOf(body);
+        return "ValueSerializer.orderedParts(" + body.paramName + ", prefix: [" + String.join(", ", prefix)
+                + "], item: " + (later == null ? "nil" : partEncodingExpression(later)) + ")";
+    }
+
+    /** The PartEncoding literal of one described part encoding, with its literals escaped. */
+    private static String partEncodingExpression(Map<String, Object> described) {
+        final Object contentType = described.get("contentType");
+        final String type = contentType == null ? "nil" : "\"" + escapeSwiftLiteral(contentType.toString()) + "\"";
+        final List<String> pairs = new ArrayList<>();
+        if (described.get("headers") instanceof List) {
+            for (Object row : (List<?>) described.get("headers")) {
+                final Map<?, ?> header = (Map<?, ?>) row;
+                pairs.add("(name: \"" + escapeSwiftLiteral(String.valueOf(header.get("name"))) + "\", value: \""
+                        + escapeSwiftLiteral(String.valueOf(header.get("value"))) + "\")");
+            }
+        }
+        return "ValueSerializer.PartEncoding(contentType: " + type + ", headers: [" + String.join(", ", pairs) + "])";
+    }
+
+    /** Escapes a value for a double-quoted Swift string literal. */
+    private static String escapeSwiftLiteral(String value) {
+        return value.replace("\\", "\\\\").replace("\"", "\\\"");
     }
 
     /** One item when the request body is always the form fields. */

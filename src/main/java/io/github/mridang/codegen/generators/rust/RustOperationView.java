@@ -4,12 +4,14 @@ import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.operation.DecidedArgumentSlot;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
+import io.github.mridang.codegen.generators.operation.PositionalParts;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
+import org.openapitools.codegen.CodegenProperty;
 
 /**
  * What the logicless API template loops over and prints for one operation, as {@code
@@ -294,6 +296,55 @@ public final class RustOperationView {
 
     public List<Boolean> multipartBody() {
         return when(form() && op.isMultipart);
+    }
+
+    /**
+     * The expression that builds the ordered multipart parts of an ordered body (D287): each item is converted by its
+     * schema type and wrapped in the encoding of its position. Empty when the body is not ordered.
+     */
+    public List<String> orderedBody() {
+        final CodegenParameter body = op.bodyParam;
+        if (!PositionalParts.isOrdered(body) || op.getHasFormParams() || body == null || body.items == null) {
+            return List.of();
+        }
+        final CodegenProperty items = body.items;
+        final String part;
+        if (items.isBinary) {
+            part = "MultipartValue::File(item.clone().into())";
+        } else if (items.isString || items.isNumber || items.isInteger || items.isBoolean) {
+            part = "MultipartValue::Text(item.to_string())";
+        } else {
+            part = "MultipartValue::Json(object_serializer::serialize(item)?)";
+        }
+        final List<String> prefix = new ArrayList<>();
+        for (Map<String, Object> described : PositionalParts.prefixOf(body)) {
+            prefix.add(partEncodingExpression(described));
+        }
+        final Map<String, Object> later = PositionalParts.itemOf(body);
+        return List.of(body.paramName + ".iter().enumerate().map(|(index, item)| -> Result<MultipartValue, "
+                + "ConfigurationException> { Ok(ordered_multipart_part(" + part + ", index, &["
+                + String.join(", ", prefix) + "], " + (later == null ? "None" : "Some(&"
+                + partEncodingExpression(later) + ")") + ")) }).collect::<Result<Vec<_>, _>>()?");
+    }
+
+    /** The PartEncoding literal of one described part encoding, with its literals escaped. */
+    private static String partEncodingExpression(Map<String, Object> described) {
+        final Object contentType = described.get("contentType");
+        final String type = contentType == null ? "None" : "Some(\"" + escapeRustLiteral(contentType.toString()) + "\")";
+        final List<String> pairs = new ArrayList<>();
+        if (described.get("headers") instanceof List) {
+            for (Object row : (List<?>) described.get("headers")) {
+                final Map<?, ?> header = (Map<?, ?>) row;
+                pairs.add("(\"" + escapeRustLiteral(String.valueOf(header.get("name"))) + "\", \""
+                        + escapeRustLiteral(String.valueOf(header.get("value"))) + "\")");
+            }
+        }
+        return "PartEncoding { content_type: " + type + ", headers: &[" + String.join(", ", pairs) + "] }";
+    }
+
+    /** Escapes a value for a double-quoted Rust string literal. */
+    private static String escapeRustLiteral(String value) {
+        return value.replace("\\", "\\\\").replace("\"", "\\\"");
     }
 
     public List<Boolean> urlencodedBody() {

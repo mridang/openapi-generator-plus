@@ -217,4 +217,19 @@ class SwiftOperationViewTest {
         decorators.put("successResponses", List.of(Map.of("statusCode", "200", "returnType", "P", "swiftTuple", true)));
         assertEquals(List.of(true), view.successResponses().get(0).get("tuples"));
     }
+
+    @Test
+    void anOrderedBodyIsPassedAsItsSwiftOrderedParts() {
+        final org.openapitools.codegen.CodegenParameter body = new org.openapitools.codegen.CodegenParameter();
+        body.paramName = "parts";
+        body.vendorExtensions.put(io.github.mridang.codegen.generators.operation.PositionalParts.POSITIONAL, true);
+        body.vendorExtensions.put(io.github.mridang.codegen.generators.operation.PositionalParts.POSITIONAL_ITEM,
+                Map.of("contentType", "image/png", "headers", List.of(Map.of("name", "X-A", "value", "b"))));
+        operation.bodyParam = body;
+
+        assertEquals(List.of("ValueSerializer.orderedParts(parts, prefix: [], item: "
+                + "ValueSerializer.PartEncoding(contentType: \"image/png\", headers: [(name: \"X-A\", value: \"b\")]))"),
+                view.bodyRequests());
+    }
 }
+

@@ -618,17 +618,20 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 				 * was selected, and is never serialized or buffered. */
 				bodySource = source
 			} else if mediaType, isMultipartBody := multipartMediaType(params.contentType); isMultipartBody && params.body != nil {
-				formFields, ok := params.body.(map[string]any)
-				if !ok {
-					return "", nil, fmt.Errorf("multipart body must be map[string]any")
-				}
 				boundary := uuid.New().String()
 				bodyContentType = mediaType + "; boundary=" + boundary
 				var merr error
 				/* The multipart body is a streamed BodySource: its file parts are
 				 * read as they are sent, and it is replayed exactly when every file
-				 * part is replayable. */
-				bodySource, merr = buildMultipartBodyOrdered(formFields, boundary, params.order)
+				 * part is replayable. An ordered body (D287) is a list of unnamed parts. */
+				switch fields := params.body.(type) {
+				case orderedParts:
+					bodySource, merr = buildOrderedMultipartBody(fields, boundary)
+				case map[string]any:
+					bodySource, merr = buildMultipartBodyOrdered(fields, boundary, params.order)
+				default:
+					return "", nil, fmt.Errorf("multipart body must be map[string]any")
+				}
 				if merr != nil {
 					return "", nil, fmt.Errorf("failed to build multipart body: %w", merr)
 				}
@@ -685,6 +688,9 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 		streamBody = true
 	}
 	if fields, isFields := params.body.(map[string]any); isFields && !multipartFieldsReplayable(fields) {
+		streamBody = true
+	}
+	if parts, isParts := params.body.(orderedParts); isParts && !orderedPartsReplayable(parts) {
 		streamBody = true
 	}
 	canReplay = canReplay && !streamBody
@@ -1243,6 +1249,103 @@ func isFormScalarStruct(rv reflect.Value) bool {
 	}
 	_, ok := rv.Interface().(fmt.Stringer)
 	return ok
+}
+
+// buildOrderedMultipartBody builds the multipart body of an ordered list of unnamed parts (OpenAPI
+// 3.2, D287): each part carries the encoding of its position and no name in Content-Disposition.
+func buildOrderedMultipartBody(parts orderedParts, boundary string) (*BodySource, error) {
+	sink := &multipartSink{}
+	writer := multipart.NewWriter(sink)
+	_ = writer.SetBoundary(boundary)
+	for _, part := range parts {
+		if err := writeUnnamedPart(writer, sink, part); err != nil {
+			return nil, err
+		}
+	}
+	if err := writer.Close(); err != nil {
+		return nil, err
+	}
+	sink.flush()
+	return composeMultipartBody(sink.pieces), nil
+}
+
+// writeUnnamedPart writes one unnamed part of an ordered multipart body. A string or a scalar is a
+// text part, a file is an octet-stream part read as it is sent, and an object is a JSON part.
+func writeUnnamedPart(writer *multipart.Writer, sink *multipartSink, part any) error {
+	value, _, encoding := unwrapFormValue(part)
+	if value == nil {
+		return nil
+	}
+	switch v := value.(type) {
+	case string:
+		w, err := unnamedPartWriter(writer, "", encoding)
+		if err != nil {
+			return err
+		}
+		_, err = io.WriteString(w, v)
+		return err
+	case *BodySource:
+		if v == nil {
+			return nil
+		}
+		if _, err := unnamedPartWriter(writer, "application/octet-stream", encoding); err != nil {
+			return err
+		}
+		sink.addFile(v)
+		return nil
+	case []byte:
+		w, err := unnamedPartWriter(writer, "application/octet-stream", encoding)
+		if err != nil {
+			return err
+		}
+		_, err = w.Write(v)
+		return err
+	default:
+		if _, isMap := v.(map[string]any); isMap || isJSONObjectValue(v) {
+			jsonBytes, err := serialize(v)
+			if err != nil {
+				return fmt.Errorf("failed to marshal multipart part as JSON: %w", err)
+			}
+			w, err := unnamedPartWriter(writer, "application/json", encoding)
+			if err != nil {
+				return err
+			}
+			_, err = w.Write(jsonBytes)
+			return err
+		}
+		w, err := unnamedPartWriter(writer, "", encoding)
+		if err != nil {
+			return err
+		}
+		_, err = io.WriteString(w, stringify(v))
+		return err
+	}
+}
+
+// unnamedPartWriter creates the header of an unnamed part: Content-Disposition is form-data with no
+// name, then the Content-Type (the declared one when the encoding has it) and the declared headers.
+func unnamedPartWriter(writer *multipart.Writer, contentType string, encoding *encodedPart) (io.Writer, error) {
+	if encoding != nil {
+		return createOrderedPart(writer, encodedPartFields("form-data", contentType, encoding))
+	}
+	header := make(textproto.MIMEHeader)
+	header.Set("Content-Disposition", "form-data")
+	if contentType != "" {
+		header.Set("Content-Type", contentType)
+	}
+	return writer.CreatePart(header)
+}
+
+// orderedPartsReplayable reports whether an ordered multipart body can be sent again: every file
+// part is replayable.
+func orderedPartsReplayable(parts orderedParts) bool {
+	for _, part := range parts {
+		value, _, _ := unwrapFormValue(part)
+		if source, ok := value.(*BodySource); ok && source != nil && !source.Replayable() {
+			return false
+		}
+	}
+	return true
 }
 
 // multipartFieldsReplayable reports whether a multipart form can be sent again:

@@ -1022,6 +1022,12 @@ impl {{classname}} {
             query_params.clear();
         }
 {{/vendorExtensions.rust.urlPaged}}
+{{#vendorExtensions.rust.orderedBody}}
+        let ordered_multipart = Some({{{.}}});
+{{/vendorExtensions.rust.orderedBody}}
+{{^vendorExtensions.rust.orderedBody}}
+        let ordered_multipart = None;
+{{/vendorExtensions.rust.orderedBody}}
         let {{#vendorExtensions.rust.urlPaged}}mut {{/vendorExtensions.rust.urlPaged}}params = InvokeApiParams {
             operation: "{{classname}}.{{operationId}}",
             method: "{{httpMethod}}",
@@ -1033,6 +1039,7 @@ impl {{classname}} {
             body: request_body,
             source: {{#vendorExtensions.rust.streamedSource}}request_source{{/vendorExtensions.rust.streamedSource}}{{#vendorExtensions.rust.noSource}}None{{/vendorExtensions.rust.noSource}},
             multipart,
+            ordered_multipart,
             accepts: vec![{{#vendorExtensions.rust.produces}}"{{{mediaType}}}"{{{separator}}}{{/vendorExtensions.rust.produces}}],
             content_type: request_content_type,
             return_type: "{{{vendorExtensions.rust.returnTypeName}}}",

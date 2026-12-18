@@ -5,6 +5,7 @@ import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.operation.DecidedArgumentSlot;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
+import io.github.mridang.codegen.generators.operation.PositionalParts;
 import io.swagger.v3.oas.models.ExternalDocumentation;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -610,10 +611,50 @@ public final class GoOperationView {
         return OptionalBlock.when(decided().opFormFields());
     }
 
-    /** The name of the argument that is the request body, when one is. */
+    /** The name of the argument that is the request body, when one is (an ordered body is not, D287). */
     public List<String> argumentBodies() {
         return OptionalBlock.of(!decided().opFormFields() && !op.getHasFormParams() && op.bodyParam != null
-                ? op.bodyParam.paramName : null);
+                && !PositionalParts.isOrdered(op.bodyParam) ? op.bodyParam.paramName : null);
+    }
+
+    /**
+     * The ordered multipart body (D287) for the prelude: its argument name, the Go expression of each leading
+     * position's encoding and of the later positions'. Empty when the body is not ordered.
+     */
+    public List<Map<String, Object>> orderedTable() {
+        if (!PositionalParts.isOrdered(op.bodyParam) || decided().opFormFields() || op.getHasFormParams()) {
+            return List.of();
+        }
+        final List<Map<String, Object>> prefix = new ArrayList<>();
+        for (Map<String, Object> described : PositionalParts.prefixOf(op.bodyParam)) {
+            prefix.add(Map.of("lead", prefix.isEmpty() ? "" : ", ", "expr", partEncodingExpression(described)));
+        }
+        final List<Map<String, Object>> item = new ArrayList<>();
+        final Map<String, Object> later = PositionalParts.itemOf(op.bodyParam);
+        if (later != null) {
+            item.add(Map.of("expr", partEncodingExpression(later)));
+        }
+        return List.of(Map.of("argName", op.bodyParam.paramName, "prefix", prefix, "item", item));
+    }
+
+    /** The partEncoding literal of one described part encoding, with its literals escaped. */
+    private static String partEncodingExpression(Map<String, Object> described) {
+        final Object contentType = described.get("contentType");
+        final String type = contentType == null ? "" : escapeGoLiteral(contentType.toString());
+        final List<String> pairs = new ArrayList<>();
+        if (described.get("headers") instanceof List) {
+            for (Object row : (List<?>) described.get("headers")) {
+                final Map<?, ?> header = (Map<?, ?>) row;
+                pairs.add("{\"" + escapeGoLiteral(String.valueOf(header.get("name"))) + "\", \""
+                        + escapeGoLiteral(String.valueOf(header.get("value"))) + "\"}");
+            }
+        }
+        return "partEncoding{contentType: \"" + type + "\", headers: [][2]string{" + String.join(", ", pairs) + "}}";
+    }
+
+    /** Escapes a value for a double-quoted Go string literal. */
+    private static String escapeGoLiteral(String value) {
+        return value.replace("\\", "\\\\").replace("\"", "\\\"");
     }
 
     /** One item when the operation sends no body. */

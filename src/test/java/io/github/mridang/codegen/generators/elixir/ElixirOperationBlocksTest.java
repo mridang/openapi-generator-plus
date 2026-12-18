@@ -282,4 +282,19 @@ class ElixirOperationBlocksTest {
         assertThat(blocks().terminators()).containsExactly("[DONE]");
         assertThat(blocks().noTerminator()).isEmpty();
     }
+
+    @Test
+    void anOrderedBodyIsItsOwnBlockAndNotAPlainBody() {
+        final CodegenParameter body = new CodegenParameter();
+        body.paramName = "parts";
+        body.vendorExtensions.put(io.github.mridang.codegen.generators.operation.PositionalParts.POSITIONAL, true);
+        body.vendorExtensions.put(io.github.mridang.codegen.generators.operation.PositionalParts.POSITIONAL_ITEM,
+                Map.of("contentType", "image/png", "headers", List.of(Map.of("name", "X-A", "value", "b"))));
+        op.bodyParam = body;
+
+        assertThat(blocks().plainBodies()).isEmpty();
+        assertThat(blocks().orderedBodies()).containsExactly(
+                "parts, [], {\"image/png\", [{\"X-A\", \"b\"}]}");
+    }
 }
+

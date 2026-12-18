@@ -1724,6 +1724,8 @@ defmodule {{moduleName}}.DefaultApiClient do
     {nil, Map.reject(headers, fn {k, _v} -> String.downcase(to_string(k)) == "content-type" end)}
   end
 
+  defp prepare_body({:ordered_parts, _items} = body, headers), do: multipart_body(body, headers)
+
   defp prepare_body(body, headers) when is_map(body) and not is_struct(body) do
     multipart_body(body, headers)
   end
@@ -1756,6 +1758,20 @@ defmodule {{moduleName}}.DefaultApiClient do
   # Public for testability: the multipart body as a `BodySource`, the exact
   # serializer `prepare_body/2` uses for multipart request bodies. Text parts are
   # held in memory; each file part is read from its source as the body is sent.
+  def build_multipart_source({:ordered_parts, items}, boundary) do
+    parts =
+      Enum.flat_map(items, fn
+        nil ->
+          []
+
+        item ->
+          {value, encoding} = part_encoding(item)
+          value |> unnamed_part() |> apply_part_encoding(encoding) |> render_part(boundary)
+      end)
+
+    {{moduleName}}.BodySource.multipart(parts ++ ["--#{boundary}--\r\n"])
+  end
+
   def build_multipart_source(form_parts, boundary) do
     parts =
       Enum.flat_map(form_parts, fn {name, value} ->
@@ -1811,6 +1827,22 @@ defmodule {{moduleName}}.DefaultApiClient do
 
     text
   end
+
+  # An unnamed part of an ordered body (D287) has no name in its Content-Disposition,
+  # and a file part has no filename. Its content type follows the value as for a named part.
+  defp unnamed_part(%{{moduleName}}.BodySource{} = source),
+    do: {"Content-Disposition: form-data", "application/octet-stream", source}
+
+  defp unnamed_part(value) when is_binary(value), do: {"Content-Disposition: form-data", nil, value}
+
+  defp unnamed_part(%struct{} = value) when struct in [DateTime, NaiveDateTime, Date, Time, Duration] do
+    {"Content-Disposition: form-data", nil, {{moduleName}}.ObjectSerializer.stringify(value)}
+  end
+
+  defp unnamed_part(value) when is_map(value),
+    do: {"Content-Disposition: form-data", "application/json", {{moduleName}}.ObjectSerializer.serialize(value)}
+
+  defp unnamed_part(value), do: {"Content-Disposition: form-data", nil, {{moduleName}}.ObjectSerializer.stringify(value)}
 
   # Each part is `{content_disposition, content_type_or_nil, content}`.
   defp multipart_part(name, {:file, filename, content}) do

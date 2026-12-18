@@ -276,6 +276,32 @@ internal enum ValueSerializer {
         let headers: [(name: String, value: String)]
     }
 
+    /// The parts of an ordered multipart body (OpenAPI 3.2, D287), sent in order
+    /// without field names. Each part is its plain value or an ``EncodedPart``.
+    struct OrderedParts {
+        let parts: [Any]
+    }
+
+    /// The encoding of one position of an ordered multipart body (D287).
+    struct PartEncoding {
+        let contentType: String?
+        let headers: [(name: String, value: String)]
+    }
+
+    /// Pairs each item with the encoding of its position: the leading positions take `prefix`
+    /// in order, and every later position takes `item` (no encoding when it is nil).
+    static func orderedParts<T>(_ items: [T], prefix: [PartEncoding], item: PartEncoding?) -> OrderedParts {
+        let parts: [Any] = items.indices.map { index -> Any in
+            let value: Any = items[index]
+            let encoding: PartEncoding? = index < prefix.count ? prefix[index] : item
+            guard let encoding = encoding else {
+                return value
+            }
+            return EncodedPart(value: value, contentType: encoding.contentType, headers: encoding.headers)
+        }
+        return OrderedParts(parts: parts)
+    }
+
     /// Wraps `value` in an ``EncodedPart``; a nil value stays nil.
     ///
     /// - Parameters:

@@ -451,4 +451,22 @@ class GoOperationViewTest {
     assertThat(chosen.fixedContentTypes()).isEmpty();
     assertThat(chosen.chosenContentTypes()).hasSize(1);
   }
+
+  @Test
+  void anOrderedBodyHasItsGoTableAndIsNotAPlainArgument() {
+    CodegenParameter body = param("parts", true);
+    body.vendorExtensions.put(io.github.mridang.codegen.generators.operation.PositionalParts.POSITIONAL, true);
+    body.vendorExtensions.put(io.github.mridang.codegen.generators.operation.PositionalParts.POSITIONAL_ITEM,
+        Map.of("contentType", "image/png", "headers", List.of(Map.of("name", "X-A", "value", "b"))));
+    op.bodyParam = body;
+
+    GoOperationView v = view();
+
+    assertThat(v.argumentBodies()).isEmpty();
+    assertThat(v.orderedTable()).hasSize(1);
+    assertThat(v.orderedTable().get(0).get("argName")).isEqualTo("parts");
+    assertThat(((List<?>) java.util.Objects.requireNonNull(v.orderedTable().get(0).get("item"))).get(0))
+        .isEqualTo(Map.of("expr", "partEncoding{contentType: \"image/png\", headers: [][2]string{{\"X-A\", \"b\"}}}"));
+  }
 }
+

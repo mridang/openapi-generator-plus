@@ -919,6 +919,7 @@ defmodule {{moduleName}}.Api.BaseApi do
   defp replayable?(body) when is_function(body), do: false
   defp replayable?(%_{}), do: false
   defp replayable?(parts) when is_list(parts), do: Enum.all?(parts, &part_replayable?/1)
+  defp replayable?({:ordered_parts, parts}), do: Enum.all?(parts, &part_replayable?/1)
   defp replayable?(_body), do: true
 
   # A multipart body is replayable when every file part in it is.
