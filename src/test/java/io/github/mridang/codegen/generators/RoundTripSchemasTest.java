@@ -76,6 +76,16 @@ class RoundTripSchemasTest {
             "          allOf:",
             "            - $ref: '#/components/schemas/Colour'",
             "            - {type: string, not: {enum: [red]}}",
+            "    Names:",
+            "      type: array",
+            "      items: {type: string}",
+            "    Restated:",
+            "      type: object",
+            "      properties:",
+            "        labels:",
+            "          allOf:",
+            "            - $ref: '#/components/schemas/Names'",
+            "            - {type: array, items: {type: string}}",
             "    Wrapped:",
             "      type: object",
             "      allOf:",
@@ -114,7 +124,7 @@ class RoundTripSchemasTest {
         either.oneOf = new java.util.TreeSet<>(Set.of("String", "ModelColour"));
         final List<ModelMap> models = new ArrayList<>();
         for (final CodegenModel each :
-                List.of(base, model("First", false), model("Colour", true), either, model("Wrapped", false), model("Narrowed", false),
+                List.of(base, model("First", false), model("Colour", true), either, model("Wrapped", false), model("Narrowed", false), model("Restated", false),
                 model("Upload", false),
                         model("Gallery", false))) {
             final ModelMap entry = new ModelMap();
@@ -214,7 +224,7 @@ class RoundTripSchemasTest {
                 () -> assertEquals("ModelColour",
                         document.get("ModelEither").get("variants").get(1).get("name").asText()),
                 () -> assertFalse(document.has("ModelUpload")),
-                () -> assertEquals(List.of("ModelBase", "ModelFirst", "ModelColour", "ModelEither", "ModelWrapped", "ModelNarrowed"), names));
+                () -> assertEquals(List.of("ModelBase", "ModelFirst", "ModelColour", "ModelEither", "ModelWrapped", "ModelNarrowed", "ModelRestated"), names));
     }
 
     @Test
@@ -255,5 +265,13 @@ class RoundTripSchemasTest {
 
         assertEquals("[\"red\"]", property(narrowed, "kept").get("schema").get("values").toString());
         assertEquals("[\"green\"]", property(narrowed, "dropped").get("schema").get("values").toString());
+    }
+
+    @Test
+    @DisplayName("an allOf that restates a referenced list is drawn as a list")
+    void anAllOfThatRestatesAListIsAList() throws Exception {
+        final JsonNode restated = document(describe()).get("ModelRestated");
+
+        assertEquals("array", property(restated, "labels").get("schema").get("t").asText());
     }
 }

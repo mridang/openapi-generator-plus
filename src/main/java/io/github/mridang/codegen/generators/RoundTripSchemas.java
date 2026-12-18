@@ -249,6 +249,31 @@ public final class RoundTripSchemas {
         return node;
     }
 
+    /**
+     * The referenced list of an allOf that restates it: one reference to a list beside members that are
+     * lists of their own. The property is the referenced list. Null for any other allOf.
+     */
+    @Nullable
+    @SuppressWarnings("rawtypes")
+    private Schema<?> restatedList(final Schema<?> schema) {
+        if (schema.getAllOf() == null || schema.getAllOf().size() < 2 || hasProperties(schema)) {
+            return null;
+        }
+        Schema<?> referenced = null;
+        for (final Schema member : schema.getAllOf()) {
+            if (member.get$ref() != null) {
+                final Schema<?> target = resolveRef(member);
+                if (referenced != null || target.getItems() == null) {
+                    return null;
+                }
+                referenced = target;
+            } else if (member.getItems() == null) {
+                return null;
+            }
+        }
+        return referenced;
+    }
+
     private static boolean hasStructure(final Schema<?> schema) {
         return hasProperties(schema) || schema.getItems() != null || schema.getAdditionalProperties() != null
                 || (schema.getOneOf() != null && !schema.getOneOf().isEmpty())
@@ -504,6 +529,7 @@ public final class RoundTripSchemas {
         final Schema<?> schema = raw;
         final Map<String, Object> node;
         final Map<String, Object> narrowed = narrowedEnum(schema);
+        final Schema<?> restated = restatedList(schema);
         final List<Schema> variants = schema.getOneOf() != null && !schema.getOneOf().isEmpty()
                 ? schema.getOneOf()
                 : schema.getAnyOf();
@@ -526,6 +552,8 @@ public final class RoundTripSchemas {
             node = union(described);
         } else if (narrowed != null) {
             node = narrowed;
+        } else if (restated != null) {
+            return describe(restated, depth + 1);
         } else if (schema.getAllOf() != null && schema.getAllOf().size() == 1
                 && !hasProperties(schema)) {
             return describe(schema.getAllOf().get(0), depth + 1);
