@@ -258,6 +258,7 @@ loop vendorExtensions.py.descriptions
 loop vendorExtensions.py.discriminatedBases
 loop vendorExtensions.py.discriminatorDefaults
 loop vendorExtensions.py.discriminatorMapping
+loop vendorExtensions.py.discriminatorValues
 loop vendorExtensions.py.enumFiles
 loop vendorExtensions.py.exampleComments
 loop vendorExtensions.py.exclusiveUnions

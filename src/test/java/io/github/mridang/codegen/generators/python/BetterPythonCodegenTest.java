@@ -437,6 +437,32 @@ class BetterPythonCodegenTest {
         assertFalse(doc.contains("Holds \"\"\" triple quotes"), doc);
     }
 
+    /** A discriminator value that maps to a variant with no properties still selects that variant. */
+    @Test
+    void aMappedValueOfAnEmptyVariantIsListedInTheClassMap(@TempDir Path tmp) throws IOException {
+        final String model = pythonModel(tmp, String.join("\n",
+                "    Seal:",
+                "      oneOf:",
+                "        - $ref: '#/components/schemas/Keyed'",
+                "        - $ref: '#/components/schemas/Bare'",
+                "      discriminator:",
+                "        propertyName: kind",
+                "        mapping:",
+                "          keyed: '#/components/schemas/Keyed'",
+                "          bare: '#/components/schemas/Bare'",
+                "    Keyed:",
+                "      type: object",
+                "      required: [kind]",
+                "      properties:",
+                "        kind: {type: string}",
+                "    Bare:",
+                "      type: object",
+                "      additionalProperties: false",
+                ""), "seal.py");
+        assertTrue(model.contains("'bare': 'object',"), model);
+        assertTrue(model.contains("'keyed': 'Keyed',"), model);
+    }
+
     private static String pythonModel(Path tmp, String schemas, String file) throws IOException {
         final Path spec = tmp.resolve("openapi.yaml");
         Files.writeString(

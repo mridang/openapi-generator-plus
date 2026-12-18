@@ -357,11 +357,11 @@ impl<'de> serde::Deserialize<'de> for {{classname}} {
         })?;
 {{/vendorExtensions.rust.noDefaultVariant}}
         match discriminator {
-{{#discriminatorMapping}}
+{{#allMapping}}
             "{{{value}}}" => crate::object_serializer::from_json_text::<{{{variantType}}}>(&text)
                 .map({{classname}}::{{variantName}})
                 .map_err(D::Error::custom),
-{{/discriminatorMapping}}
+{{/allMapping}}
 {{#vendorExtensions.rust.defaultVariants}}
             _ => crate::object_serializer::from_json_text::<{{.}}>(&text)
                 .map({{classname}}::{{.}})
@@ -508,11 +508,11 @@ impl<'de> serde::Deserialize<'de> for {{classname}} {
         })?;
 {{/vendorExtensions.rust.noDefaultVariant}}
         match discriminator {
-{{#discriminatorMapping}}
+{{#allMapping}}
             "{{{value}}}" => crate::object_serializer::from_json_text::<{{{variantType}}}>(&text)
                 .map({{classname}}::{{variantName}})
                 .map_err(D::Error::custom),
-{{/discriminatorMapping}}
+{{/allMapping}}
 {{#vendorExtensions.rust.defaultVariants}}
             _ => crate::object_serializer::from_json_text::<{{.}}>(&text)
                 .map({{classname}}::{{.}})

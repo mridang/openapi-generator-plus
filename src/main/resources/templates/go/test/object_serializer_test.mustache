@@ -922,6 +922,23 @@ func TestObjectSerializer_ADiscriminatedUnionDecodesAMissingOrUnmappedDiscrimina
 	}
 }
 
+// #456: a discriminator value mapped to a variant with no properties decodes as that plain object.
+// bhv: unions701
+func TestObjectSerializer_ADiscriminatedUnionDecodesAValueMappedToAVariantWithNoPropertiesAsThatPlainObject(t *testing.T) {
+	t.Parallel()
+	var bare models.ParcelSeal
+	if err := deserialize([]byte(`{"kind":"bare"}`), &bare); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if object, ok := bare.ActualInstance().(map[string]any); !ok || object["kind"] != "bare" {
+		t.Errorf("expected the plain object, got %#v", bare.ActualInstance())
+	}
+	var keyed models.ParcelSeal
+	if err := deserialize([]byte(`{"kind":"keyed","key":"k1"}`), &keyed); err != nil || !keyed.IsParcelSealKeyed() {
+		t.Errorf("expected a ParcelSealKeyed, got %#v (%v)", keyed.ActualInstance(), err)
+	}
+}
+
 // #86: the properties of then and else are optional properties of the model, and the
 // if condition is not enforced.
 // bhv: models705

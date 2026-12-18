@@ -473,6 +473,8 @@ field petstore/pkg/models.Memo.Text *string `json:"text,omitempty"`
 field petstore/pkg/models.Metadata.AdditionalProperties map[string]string `json:"-"`
 field petstore/pkg/models.Metadata.CreatedAt *petstore/pkg/models.DateTime `json:"createdAt,omitempty"`
 field petstore/pkg/models.ModelDefault.Kind *string `json:"kind,omitempty"`
+field petstore/pkg/models.ModelRange.Max *string `json:"max,omitempty"`
+field petstore/pkg/models.ModelRange.Min *string `json:"min,omitempty"`
 field petstore/pkg/models.Moments.AdditionalProperties map[string]petstore/pkg/models.DateTime `json:"-"`
 field petstore/pkg/models.Moments.Label *string `json:"label,omitempty"`
 field petstore/pkg/models.NativeValues.Address4 *net/netip.Addr `json:"address4,omitempty"`
@@ -487,6 +489,7 @@ field petstore/pkg/models.NativeValues.Ledger *github.com/shopspring/decimal.Dec
 field petstore/pkg/models.NativeValues.Since *cloud.google.com/go/civil.Date `json:"since,omitempty"`
 field petstore/pkg/models.NativeValues.Wait *time.Duration `json:"wait,omitempty"`
 field petstore/pkg/models.NestedMapHolder.Scopes *map[string]map[string]petstore/pkg/models.Tag `json:"scopes,omitempty"`
+field petstore/pkg/models.Network.Name *string `json:"name,omitempty"`
 field petstore/pkg/models.Note.Text *string `json:"text,omitempty"`
 field petstore/pkg/models.NoticeAcknowledgement.Hosts *string `json:"hosts,omitempty"`
 field petstore/pkg/models.NoticeAcknowledgement.Ok bool `json:"ok"`
@@ -505,6 +508,12 @@ field petstore/pkg/models.Order.Status *petstore/pkg/models.OrderStatusEnum `jso
 field petstore/pkg/models.Order.TrackingId *github.com/google/uuid.UUID `json:"trackingId,omitempty"`
 field petstore/pkg/models.Packet.Kind string `json:"kind"`
 field petstore/pkg/models.Packet.WeightKg *float64 `json:"weightKg,omitempty"`
+field petstore/pkg/models.ParcelList.PageSize *int64 `json:"page_size,omitempty"`
+field petstore/pkg/models.ParcelList.Parcels *[]petstore/pkg/models.ParcelListParcelsItem `json:"parcels,omitempty"`
+field petstore/pkg/models.ParcelListParcelsItem.Id *string `json:"id,omitempty"`
+field petstore/pkg/models.ParcelListParcelsItem.Weight *int64 `json:"weight,omitempty"`
+field petstore/pkg/models.ParcelSealKeyed.Key string `json:"key"`
+field petstore/pkg/models.ParcelSealKeyed.Kind string `json:"kind"`
 field petstore/pkg/models.Pet.Category *petstore/pkg/models.Category `json:"category,omitempty"`
 field petstore/pkg/models.Pet.HomepageUrl *string `json:"homepageUrl,omitempty"`
 field petstore/pkg/models.Pet.Id *int64 `json:"id,omitempty"`
@@ -709,6 +718,10 @@ field petstore/pkg/models.Workspace.Fallback *petstore/pkg/models.ModelDefault `
 field petstore/pkg/models.Workspace.Host *petstore/pkg/models.Platform `json:"host,omitempty"`
 field petstore/pkg/models.Workspace.IPAM *petstore/pkg/models.IPAM `json:"IPAM,omitempty"`
 field petstore/pkg/models.Workspace.Outcome *petstore/pkg/models.WorkspaceOutcomeEnum `json:"outcome,omitempty"`
+field petstore/pkg/models.Workspace.Parcels *petstore/pkg/models.ParcelList `json:"parcels,omitempty"`
+field petstore/pkg/models.Workspace.Route *petstore/pkg/models.Network `json:"route,omitempty"`
+field petstore/pkg/models.Workspace.Seal *petstore/pkg/models.ParcelSeal `json:"seal,omitempty"`
+field petstore/pkg/models.Workspace.Span *petstore/pkg/models.ModelRange `json:"span,omitempty"`
 field petstore/pkg/models.Workspace.Stage *petstore/pkg/models.Environment `json:"stage,omitempty"`
 field petstore/pkg/models.Workspace.Worker *petstore/pkg/models.Thread `json:"worker,omitempty"`
 field petstore/pkg/models.Wrapper.Inner *petstore/pkg/models.WrapperInner `json:"inner,omitempty"`
@@ -1096,9 +1109,11 @@ func petstore/pkg/models.NewModel2faSettingsValueValue(...any) petstore/pkg/mode
 func petstore/pkg/models.NewModel2faSettingsValueValueFromNote(petstore/pkg/models.Note) petstore/pkg/models.Model2faSettingsValueValue
 func petstore/pkg/models.NewModel2faSettingsValueValueFromTagged(petstore/pkg/models.Tagged) petstore/pkg/models.Model2faSettingsValueValue
 func petstore/pkg/models.NewModelDefault() *petstore/pkg/models.ModelDefault
+func petstore/pkg/models.NewModelRange() *petstore/pkg/models.ModelRange
 func petstore/pkg/models.NewMoments() *petstore/pkg/models.Moments
 func petstore/pkg/models.NewNativeValues() *petstore/pkg/models.NativeValues
 func petstore/pkg/models.NewNestedMapHolder() *petstore/pkg/models.NestedMapHolder
+func petstore/pkg/models.NewNetwork() *petstore/pkg/models.Network
 func petstore/pkg/models.NewNote() *petstore/pkg/models.Note
 func petstore/pkg/models.NewNoticeAcknowledgement(bool) *petstore/pkg/models.NoticeAcknowledgement
 func petstore/pkg/models.NewNullableBalance(*github.com/shopspring/decimal.Decimal) *petstore/pkg/models.NullableBalance
@@ -1109,6 +1124,12 @@ func petstore/pkg/models.NewPacket() *petstore/pkg/models.Packet
 func petstore/pkg/models.NewParcel(any) petstore/pkg/models.Parcel
 func petstore/pkg/models.NewParcelFromLetter(petstore/pkg/models.Letter) petstore/pkg/models.Parcel
 func petstore/pkg/models.NewParcelFromPacket(petstore/pkg/models.Packet) petstore/pkg/models.Parcel
+func petstore/pkg/models.NewParcelList() *petstore/pkg/models.ParcelList
+func petstore/pkg/models.NewParcelListParcelsItem() *petstore/pkg/models.ParcelListParcelsItem
+func petstore/pkg/models.NewParcelSeal(any) petstore/pkg/models.ParcelSeal
+func petstore/pkg/models.NewParcelSealFromAny(any) petstore/pkg/models.ParcelSeal
+func petstore/pkg/models.NewParcelSealFromParcelSealKeyed(petstore/pkg/models.ParcelSealKeyed) petstore/pkg/models.ParcelSeal
+func petstore/pkg/models.NewParcelSealKeyed(string) *petstore/pkg/models.ParcelSealKeyed
 func petstore/pkg/models.NewPet(string, petstore/pkg/models.Set[string]) *petstore/pkg/models.Pet
 func petstore/pkg/models.NewPetAfterPage() *petstore/pkg/models.PetAfterPage
 func petstore/pkg/models.NewPetArchivePage() *petstore/pkg/models.PetArchivePage
@@ -1885,12 +1906,16 @@ method (*petstore/pkg/models.Model2faSettingsValueValue).Equal(*petstore/pkg/mod
 method (*petstore/pkg/models.Model2faSettingsValueValue).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.ModelDefault).Equal(*petstore/pkg/models.ModelDefault) bool
 method (*petstore/pkg/models.ModelDefault).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.ModelRange).Equal(*petstore/pkg/models.ModelRange) bool
+method (*petstore/pkg/models.ModelRange).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Moments).Equal(*petstore/pkg/models.Moments) bool
 method (*petstore/pkg/models.Moments).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.NativeValues).Equal(*petstore/pkg/models.NativeValues) bool
 method (*petstore/pkg/models.NativeValues).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.NestedMapHolder).Equal(*petstore/pkg/models.NestedMapHolder) bool
 method (*petstore/pkg/models.NestedMapHolder).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.Network).Equal(*petstore/pkg/models.Network) bool
+method (*petstore/pkg/models.Network).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Note).Equal(*petstore/pkg/models.Note) bool
 method (*petstore/pkg/models.Note).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.NoticeAcknowledgement).Equal(*petstore/pkg/models.NoticeAcknowledgement) bool
@@ -1908,6 +1933,14 @@ method (*petstore/pkg/models.Packet).Equal(*petstore/pkg/models.Packet) bool
 method (*petstore/pkg/models.Packet).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Parcel).Equal(*petstore/pkg/models.Parcel) bool
 method (*petstore/pkg/models.Parcel).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.ParcelList).Equal(*petstore/pkg/models.ParcelList) bool
+method (*petstore/pkg/models.ParcelList).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.ParcelListParcelsItem).Equal(*petstore/pkg/models.ParcelListParcelsItem) bool
+method (*petstore/pkg/models.ParcelListParcelsItem).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.ParcelSeal).Equal(*petstore/pkg/models.ParcelSeal) bool
+method (*petstore/pkg/models.ParcelSeal).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.ParcelSealKeyed).Equal(*petstore/pkg/models.ParcelSealKeyed) bool
+method (*petstore/pkg/models.ParcelSealKeyed).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Pet).Equal(*petstore/pkg/models.Pet) bool
 method (*petstore/pkg/models.Pet).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.PetAfterPage).Equal(*petstore/pkg/models.PetAfterPage) bool
@@ -2847,6 +2880,12 @@ method (petstore/pkg/models.ModelDefault).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.ModelDefault).String() string
 method (petstore/pkg/models.ModelDefault).WithKind(string) petstore/pkg/models.ModelDefault
 method (petstore/pkg/models.ModelDefault).WithoutKind() petstore/pkg/models.ModelDefault
+method (petstore/pkg/models.ModelRange).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.ModelRange).String() string
+method (petstore/pkg/models.ModelRange).WithMax(string) petstore/pkg/models.ModelRange
+method (petstore/pkg/models.ModelRange).WithMin(string) petstore/pkg/models.ModelRange
+method (petstore/pkg/models.ModelRange).WithoutMax() petstore/pkg/models.ModelRange
+method (petstore/pkg/models.ModelRange).WithoutMin() petstore/pkg/models.ModelRange
 method (petstore/pkg/models.Moments).GetAdditionalProperties() map[string]petstore/pkg/models.DateTime
 method (petstore/pkg/models.Moments).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Moments).String() string
@@ -2881,6 +2920,10 @@ method (petstore/pkg/models.NestedMapHolder).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.NestedMapHolder).String() string
 method (petstore/pkg/models.NestedMapHolder).WithScopes(map[string]map[string]petstore/pkg/models.Tag) petstore/pkg/models.NestedMapHolder
 method (petstore/pkg/models.NestedMapHolder).WithoutScopes() petstore/pkg/models.NestedMapHolder
+method (petstore/pkg/models.Network).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.Network).String() string
+method (petstore/pkg/models.Network).WithName(string) petstore/pkg/models.Network
+method (petstore/pkg/models.Network).WithoutName() petstore/pkg/models.Network
 method (petstore/pkg/models.Note).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Note).String() string
 method (petstore/pkg/models.Note).WithText(string) petstore/pkg/models.Note
@@ -2937,6 +2980,28 @@ method (petstore/pkg/models.Parcel).AsPacket() (petstore/pkg/models.Packet, bool
 method (petstore/pkg/models.Parcel).IsLetter() bool
 method (petstore/pkg/models.Parcel).IsPacket() bool
 method (petstore/pkg/models.Parcel).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.ParcelList).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.ParcelList).String() string
+method (petstore/pkg/models.ParcelList).WithPageSize(int64) petstore/pkg/models.ParcelList
+method (petstore/pkg/models.ParcelList).WithParcels([]petstore/pkg/models.ParcelListParcelsItem) petstore/pkg/models.ParcelList
+method (petstore/pkg/models.ParcelList).WithoutPageSize() petstore/pkg/models.ParcelList
+method (petstore/pkg/models.ParcelList).WithoutParcels() petstore/pkg/models.ParcelList
+method (petstore/pkg/models.ParcelListParcelsItem).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.ParcelListParcelsItem).String() string
+method (petstore/pkg/models.ParcelListParcelsItem).WithId(string) petstore/pkg/models.ParcelListParcelsItem
+method (petstore/pkg/models.ParcelListParcelsItem).WithWeight(int64) petstore/pkg/models.ParcelListParcelsItem
+method (petstore/pkg/models.ParcelListParcelsItem).WithoutId() petstore/pkg/models.ParcelListParcelsItem
+method (petstore/pkg/models.ParcelListParcelsItem).WithoutWeight() petstore/pkg/models.ParcelListParcelsItem
+method (petstore/pkg/models.ParcelSeal).ActualInstance() any
+method (petstore/pkg/models.ParcelSeal).AsAny() (any, bool)
+method (petstore/pkg/models.ParcelSeal).AsParcelSealKeyed() (petstore/pkg/models.ParcelSealKeyed, bool)
+method (petstore/pkg/models.ParcelSeal).IsAny() bool
+method (petstore/pkg/models.ParcelSeal).IsParcelSealKeyed() bool
+method (petstore/pkg/models.ParcelSeal).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.ParcelSealKeyed).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.ParcelSealKeyed).String() string
+method (petstore/pkg/models.ParcelSealKeyed).WithKey(string) petstore/pkg/models.ParcelSealKeyed
+method (petstore/pkg/models.ParcelSealKeyed).WithKind(string) petstore/pkg/models.ParcelSealKeyed
 method (petstore/pkg/models.Pet).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Pet).String() string
 method (petstore/pkg/models.Pet).WithCategory(petstore/pkg/models.Category) petstore/pkg/models.Pet
@@ -3643,6 +3708,10 @@ method (petstore/pkg/models.Workspace).WithFallback(petstore/pkg/models.ModelDef
 method (petstore/pkg/models.Workspace).WithHost(petstore/pkg/models.Platform) petstore/pkg/models.Workspace
 method (petstore/pkg/models.Workspace).WithIPAM(petstore/pkg/models.IPAM) petstore/pkg/models.Workspace
 method (petstore/pkg/models.Workspace).WithOutcome(petstore/pkg/models.WorkspaceOutcomeEnum) petstore/pkg/models.Workspace
+method (petstore/pkg/models.Workspace).WithParcels(petstore/pkg/models.ParcelList) petstore/pkg/models.Workspace
+method (petstore/pkg/models.Workspace).WithRoute(petstore/pkg/models.Network) petstore/pkg/models.Workspace
+method (petstore/pkg/models.Workspace).WithSeal(petstore/pkg/models.ParcelSeal) petstore/pkg/models.Workspace
+method (petstore/pkg/models.Workspace).WithSpan(petstore/pkg/models.ModelRange) petstore/pkg/models.Workspace
 method (petstore/pkg/models.Workspace).WithStage(petstore/pkg/models.Environment) petstore/pkg/models.Workspace
 method (petstore/pkg/models.Workspace).WithWorker(petstore/pkg/models.Thread) petstore/pkg/models.Workspace
 method (petstore/pkg/models.Workspace).WithoutAccept() petstore/pkg/models.Workspace
@@ -3653,6 +3722,10 @@ method (petstore/pkg/models.Workspace).WithoutFallback() petstore/pkg/models.Wor
 method (petstore/pkg/models.Workspace).WithoutHost() petstore/pkg/models.Workspace
 method (petstore/pkg/models.Workspace).WithoutIPAM() petstore/pkg/models.Workspace
 method (petstore/pkg/models.Workspace).WithoutOutcome() petstore/pkg/models.Workspace
+method (petstore/pkg/models.Workspace).WithoutParcels() petstore/pkg/models.Workspace
+method (petstore/pkg/models.Workspace).WithoutRoute() petstore/pkg/models.Workspace
+method (petstore/pkg/models.Workspace).WithoutSeal() petstore/pkg/models.Workspace
+method (petstore/pkg/models.Workspace).WithoutSpan() petstore/pkg/models.Workspace
 method (petstore/pkg/models.Workspace).WithoutStage() petstore/pkg/models.Workspace
 method (petstore/pkg/models.Workspace).WithoutWorker() petstore/pkg/models.Workspace
 method (petstore/pkg/models.WorkspaceChannels).ActualInstance() any
@@ -4240,9 +4313,11 @@ type petstore/pkg/models.Memo struct
 type petstore/pkg/models.Metadata struct
 type petstore/pkg/models.Model2faSettingsValueValue struct
 type petstore/pkg/models.ModelDefault struct
+type petstore/pkg/models.ModelRange struct
 type petstore/pkg/models.Moments struct
 type petstore/pkg/models.NativeValues struct
 type petstore/pkg/models.NestedMapHolder struct
+type petstore/pkg/models.Network struct
 type petstore/pkg/models.Note struct
 type petstore/pkg/models.NoticeAcknowledgement struct
 type petstore/pkg/models.NullableBalance struct
@@ -4252,6 +4327,10 @@ type petstore/pkg/models.Order struct
 type petstore/pkg/models.OrderStatusEnum string
 type petstore/pkg/models.Packet struct
 type petstore/pkg/models.Parcel struct
+type petstore/pkg/models.ParcelList struct
+type petstore/pkg/models.ParcelListParcelsItem struct
+type petstore/pkg/models.ParcelSeal struct
+type petstore/pkg/models.ParcelSealKeyed struct
 type petstore/pkg/models.Pet struct
 type petstore/pkg/models.PetAfterPage struct
 type petstore/pkg/models.PetArchivePage struct

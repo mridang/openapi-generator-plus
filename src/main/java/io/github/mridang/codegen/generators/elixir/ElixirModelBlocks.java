@@ -209,21 +209,24 @@ public final class ElixirModelBlocks {
     }
 
     public List<Boolean> exMappingBlocks() {
-        return OptionalBlock.when(!view().discriminatorMapping().isEmpty());
+        return OptionalBlock.when(!view().allMapping().isEmpty());
     }
 
     public List<Boolean> exNoMappings() {
-        return OptionalBlock.when(view().discriminatorMapping().isEmpty());
+        return OptionalBlock.when(view().allMapping().isEmpty());
     }
 
     public List<Map<String, Object>> exMappings() {
         final List<Map<String, Object>> rows = new ArrayList<>();
-        final List<DecidedModel.Mapping> mappings = view().discriminatorMapping();
+        final List<DecidedModel.Mapping> mappings = view().allMapping();
         for (int i = 0; i < mappings.size(); i++) {
             final boolean last = i == mappings.size() - 1;
             final Map<String, Object> row = new HashMap<>();
             put(row, "value", mappings.get(i).value());
-            put(row, "typeName", mappings.get(i).typeName());
+            /* A variant that is no model is the atom of its type text, such as :"map()". */
+            put(row, "atom", mappings.get(i).plain()
+                    ? ":\"" + mappings.get(i).typeName() + "\""
+                    : ":" + mappings.get(i).typeName());
             row.put("pipe", last ? "" : " | ");
             row.put("comma", last ? "" : ",");
             rows.add(row);

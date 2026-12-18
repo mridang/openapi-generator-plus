@@ -20,7 +20,7 @@ class ConstUnion implements \Ds\Hashable
 {
     private const string DISCRIMINATOR_PROPERTY = 'object';
 
-    /** @var array<string, class-string> */
+    /** @var array<string, class-string|'object'> */
     private const array DISCRIMINATOR_MAPPING = [
         'other_item' => ConstChildB::class,
         'thread_item' => ConstChildA::class

@@ -23,7 +23,7 @@ class AdoptionResult implements \Ds\Hashable
 {
     private const string DISCRIMINATOR_PROPERTY = 'outcome';
 
-    /** @var array<string, class-string> */
+    /** @var array<string, class-string|'object'> */
     private const array DISCRIMINATOR_MAPPING = [
         'approved' => ApprovedAdoption::class,
         'rejected' => RejectedAdoption::class

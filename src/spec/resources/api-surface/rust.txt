@@ -278,6 +278,7 @@ enum petstore::models::LabelOrNote
 enum petstore::models::LinesEntryTypeEnum
 enum petstore::models::OrderStatusEnum
 enum petstore::models::Parcel
+enum petstore::models::ParcelSeal
 enum petstore::models::PetFood
 enum petstore::models::PetFoodType
 enum petstore::models::PetStatusEnum
@@ -1100,6 +1101,7 @@ field petstore::models::NativeValues::ledger: Option<rust_decimal::Decimal>
 field petstore::models::NativeValues::since: Option<chrono::NaiveDate>
 field petstore::models::NativeValues::wait: Option<chrono::TimeDelta>
 field petstore::models::NestedMapHolder::scopes: Option<HashMap<String, HashMap<String, petstore::models::Tag>>>
+field petstore::models::Network::name: Option<String>
 field petstore::models::Note::text: Option<String>
 field petstore::models::NoticeAcknowledgement::hosts: Option<String>
 field petstore::models::NoticeAcknowledgement::ok: bool
@@ -1118,6 +1120,12 @@ field petstore::models::Order::status: Option<petstore::models::OrderStatusEnum>
 field petstore::models::Order::tracking_id: Option<uuid::Uuid>
 field petstore::models::Packet::kind: String
 field petstore::models::Packet::weight_kg: Option<f64>
+field petstore::models::ParcelList::page_size: Option<i64>
+field petstore::models::ParcelList::parcels: Option<Vec<petstore::models::ParcelListParcelsItem>>
+field petstore::models::ParcelListParcelsItem::id: Option<String>
+field petstore::models::ParcelListParcelsItem::weight: Option<i64>
+field petstore::models::ParcelSealKeyed::key: String
+field petstore::models::ParcelSealKeyed::kind: String
 field petstore::models::Pet::category: Option<petstore::models::Category>
 field petstore::models::Pet::homepage_url: Option<String>
 field petstore::models::Pet::id: Option<i64>
@@ -1199,6 +1207,8 @@ field petstore::models::PostNoteRequest::text: String
 field petstore::models::PriceBounds::amount: rust_decimal::Decimal
 field petstore::models::ProjectNotFound::code: Option<i32>
 field petstore::models::ProjectNotFound::message: Option<String>
+field petstore::models::Range::max: Option<String>
+field petstore::models::Range::min: Option<String>
 field petstore::models::Reading::inline_level: Option<petstore::models::ReadingInlineLevel>
 field petstore::models::Reading::level: petstore::models::ReadingLevel
 field petstore::models::Reading::nothing: Option<petstore::JsonValue>
@@ -1333,6 +1343,10 @@ field petstore::models::Workspace::fallback: Option<petstore::models::Default>
 field petstore::models::Workspace::host: Option<petstore::models::Platform>
 field petstore::models::Workspace::ipam: Option<petstore::models::IPAM>
 field petstore::models::Workspace::outcome: Option<petstore::models::WorkspaceOutcomeEnum>
+field petstore::models::Workspace::parcels: Option<petstore::models::ParcelList>
+field petstore::models::Workspace::route: Option<petstore::models::Network>
+field petstore::models::Workspace::seal: Option<petstore::models::ParcelSeal>
+field petstore::models::Workspace::span: Option<petstore::models::Range>
 field petstore::models::Workspace::stage: Option<petstore::models::Environment>
 field petstore::models::Workspace::worker: Option<petstore::models::Thread>
 field petstore::models::WorkspaceChannels::bool: Option<bool>
@@ -2874,6 +2888,8 @@ fn petstore::models::NativeValues::with_since(self, chrono::NaiveDate) -> Self
 fn petstore::models::NativeValues::with_wait(self, chrono::TimeDelta) -> Self
 fn petstore::models::NestedMapHolder::new() -> Self
 fn petstore::models::NestedMapHolder::with_scopes(self, HashMap<String, HashMap<String, petstore::models::Tag>>) -> Self
+fn petstore::models::Network::new() -> Self
+fn petstore::models::Network::with_name(self, String) -> Self
 fn petstore::models::Note::new() -> Self
 fn petstore::models::Note::with_text(self, String) -> Self
 fn petstore::models::NoticeAcknowledgement::new(bool) -> Self
@@ -2898,6 +2914,14 @@ fn petstore::models::Order::with_status(self, petstore::models::OrderStatusEnum)
 fn petstore::models::Order::with_tracking_id(self, uuid::Uuid) -> Self
 fn petstore::models::Packet::new() -> Self
 fn petstore::models::Packet::with_weight_kg(self, f64) -> Self
+fn petstore::models::ParcelList::new() -> Self
+fn petstore::models::ParcelList::with_page_size(self, i64) -> Self
+fn petstore::models::ParcelList::with_parcels(self, Vec<petstore::models::ParcelListParcelsItem>) -> Self
+fn petstore::models::ParcelListParcelsItem::new() -> Self
+fn petstore::models::ParcelListParcelsItem::with_id(self, String) -> Self
+fn petstore::models::ParcelListParcelsItem::with_weight(self, i64) -> Self
+fn petstore::models::ParcelSealKeyed::new(String) -> Self
+fn petstore::models::ParcelSealKeyed::with_key(self, String) -> Self
 fn petstore::models::Pet::new(String, HashSet<String>) -> Self
 fn petstore::models::Pet::with_category(self, petstore::models::Category) -> Self
 fn petstore::models::Pet::with_homepage_url(self, String) -> Self
@@ -3007,6 +3031,9 @@ fn petstore::models::Priority::all_values() -> Vec<petstore::models::Priority>
 fn petstore::models::ProjectNotFound::new() -> Self
 fn petstore::models::ProjectNotFound::with_code(self, i32) -> Self
 fn petstore::models::ProjectNotFound::with_message(self, String) -> Self
+fn petstore::models::Range::new() -> Self
+fn petstore::models::Range::with_max(self, String) -> Self
+fn petstore::models::Range::with_min(self, String) -> Self
 fn petstore::models::Rank::all_values() -> Vec<petstore::models::Rank>
 fn petstore::models::Reading::new(petstore::models::ReadingLevel) -> Self
 fn petstore::models::Reading::with_inline_level(self, petstore::models::ReadingInlineLevel) -> Self
@@ -3189,6 +3216,10 @@ fn petstore::models::Workspace::with_fallback(self, petstore::models::Default) -
 fn petstore::models::Workspace::with_host(self, petstore::models::Platform) -> Self
 fn petstore::models::Workspace::with_ipam(self, petstore::models::IPAM) -> Self
 fn petstore::models::Workspace::with_outcome(self, petstore::models::WorkspaceOutcomeEnum) -> Self
+fn petstore::models::Workspace::with_parcels(self, petstore::models::ParcelList) -> Self
+fn petstore::models::Workspace::with_route(self, petstore::models::Network) -> Self
+fn petstore::models::Workspace::with_seal(self, petstore::models::ParcelSeal) -> Self
+fn petstore::models::Workspace::with_span(self, petstore::models::Range) -> Self
 fn petstore::models::Workspace::with_stage(self, petstore::models::Environment) -> Self
 fn petstore::models::Workspace::with_worker(self, petstore::models::Thread) -> Self
 fn petstore::models::WorkspaceChannels::matches_any(&self) -> bool
@@ -3517,6 +3548,7 @@ impl Clone for petstore::models::ModelResult
 impl Clone for petstore::models::Moments
 impl Clone for petstore::models::NativeValues
 impl Clone for petstore::models::NestedMapHolder
+impl Clone for petstore::models::Network
 impl Clone for petstore::models::Note
 impl Clone for petstore::models::NoticeAcknowledgement
 impl Clone for petstore::models::NullableBalance
@@ -3526,6 +3558,10 @@ impl Clone for petstore::models::Order
 impl Clone for petstore::models::OrderStatusEnum
 impl Clone for petstore::models::Packet
 impl Clone for petstore::models::Parcel
+impl Clone for petstore::models::ParcelList
+impl Clone for petstore::models::ParcelListParcelsItem
+impl Clone for petstore::models::ParcelSeal
+impl Clone for petstore::models::ParcelSealKeyed
 impl Clone for petstore::models::Pet
 impl Clone for petstore::models::PetAfterPage
 impl Clone for petstore::models::PetArchivePage
@@ -3560,6 +3596,7 @@ impl Clone for petstore::models::PriceBounds
 impl Clone for petstore::models::Priority
 impl Clone for petstore::models::ProbeHealthProbeParameter
 impl Clone for petstore::models::ProjectNotFound
+impl Clone for petstore::models::Range
 impl Clone for petstore::models::Rank
 impl Clone for petstore::models::Reading
 impl Clone for petstore::models::ReadingInlineLevel
@@ -3980,6 +4017,7 @@ impl Debug for petstore::models::ModelResult
 impl Debug for petstore::models::Moments
 impl Debug for petstore::models::NativeValues
 impl Debug for petstore::models::NestedMapHolder
+impl Debug for petstore::models::Network
 impl Debug for petstore::models::Note
 impl Debug for petstore::models::NoticeAcknowledgement
 impl Debug for petstore::models::NullableBalance
@@ -3989,6 +4027,10 @@ impl Debug for petstore::models::Order
 impl Debug for petstore::models::OrderStatusEnum
 impl Debug for petstore::models::Packet
 impl Debug for petstore::models::Parcel
+impl Debug for petstore::models::ParcelList
+impl Debug for petstore::models::ParcelListParcelsItem
+impl Debug for petstore::models::ParcelSeal
+impl Debug for petstore::models::ParcelSealKeyed
 impl Debug for petstore::models::Pet
 impl Debug for petstore::models::PetAfterPage
 impl Debug for petstore::models::PetArchivePage
@@ -4023,6 +4065,7 @@ impl Debug for petstore::models::PriceBounds
 impl Debug for petstore::models::Priority
 impl Debug for petstore::models::ProbeHealthProbeParameter
 impl Debug for petstore::models::ProjectNotFound
+impl Debug for petstore::models::Range
 impl Debug for petstore::models::Rank
 impl Debug for petstore::models::Reading
 impl Debug for petstore::models::ReadingInlineLevel
@@ -4322,6 +4365,7 @@ impl Default for petstore::models::ModelResult
 impl Default for petstore::models::Moments
 impl Default for petstore::models::NativeValues
 impl Default for petstore::models::NestedMapHolder
+impl Default for petstore::models::Network
 impl Default for petstore::models::Note
 impl Default for petstore::models::NoticeAcknowledgement
 impl Default for petstore::models::NullableBalance
@@ -4330,6 +4374,9 @@ impl Default for petstore::models::NumberChoice
 impl Default for petstore::models::Order
 impl Default for petstore::models::OrderStatusEnum
 impl Default for petstore::models::Packet
+impl Default for petstore::models::ParcelList
+impl Default for petstore::models::ParcelListParcelsItem
+impl Default for petstore::models::ParcelSealKeyed
 impl Default for petstore::models::Pet
 impl Default for petstore::models::PetAfterPage
 impl Default for petstore::models::PetArchivePage
@@ -4362,6 +4409,7 @@ impl Default for petstore::models::PostNoteRequest
 impl Default for petstore::models::PriceBounds
 impl Default for petstore::models::Priority
 impl Default for petstore::models::ProjectNotFound
+impl Default for petstore::models::Range
 impl Default for petstore::models::Rank
 impl Default for petstore::models::ReadingInlineLevel
 impl Default for petstore::models::ReadingLevel
@@ -4630,12 +4678,16 @@ impl Eq for petstore::models::Memo
 impl Eq for petstore::models::Model2faSettingsValueValue
 impl Eq for petstore::models::ModelResult
 impl Eq for petstore::models::NativeValues
+impl Eq for petstore::models::Network
 impl Eq for petstore::models::Note
 impl Eq for petstore::models::NoticeAcknowledgement
 impl Eq for petstore::models::NullableBalance
 impl Eq for petstore::models::NumberChoice
 impl Eq for petstore::models::Order
 impl Eq for petstore::models::OrderStatusEnum
+impl Eq for petstore::models::ParcelList
+impl Eq for petstore::models::ParcelListParcelsItem
+impl Eq for petstore::models::ParcelSealKeyed
 impl Eq for petstore::models::PetCriteria
 impl Eq for petstore::models::PetEventPage
 impl Eq for petstore::models::PetFoodType
@@ -4655,6 +4707,7 @@ impl Eq for petstore::models::PriceBounds
 impl Eq for petstore::models::Priority
 impl Eq for petstore::models::ProbeHealthProbeParameter
 impl Eq for petstore::models::ProjectNotFound
+impl Eq for petstore::models::Range
 impl Eq for petstore::models::Rank
 impl Eq for petstore::models::ReadingInlineLevel
 impl Eq for petstore::models::ReadingLevel
@@ -4723,7 +4776,6 @@ impl Eq for petstore::models::UpstreamFailure
 impl Eq for petstore::models::Vehicle
 impl Eq for petstore::models::WetFood
 impl Eq for petstore::models::WireNameShapes
-impl Eq for petstore::models::Workspace
 impl Eq for petstore::models::WorkspaceChannels
 impl Eq for petstore::models::WorkspaceOutcomeEnum
 impl Eq for petstore::models::Wrapper
@@ -4904,12 +4956,16 @@ impl Hash for petstore::models::Memo
 impl Hash for petstore::models::Model2faSettingsValueValue
 impl Hash for petstore::models::ModelResult
 impl Hash for petstore::models::NativeValues
+impl Hash for petstore::models::Network
 impl Hash for petstore::models::Note
 impl Hash for petstore::models::NoticeAcknowledgement
 impl Hash for petstore::models::NullableBalance
 impl Hash for petstore::models::NumberChoice
 impl Hash for petstore::models::Order
 impl Hash for petstore::models::OrderStatusEnum
+impl Hash for petstore::models::ParcelList
+impl Hash for petstore::models::ParcelListParcelsItem
+impl Hash for petstore::models::ParcelSealKeyed
 impl Hash for petstore::models::PetCriteria
 impl Hash for petstore::models::PetEventPage
 impl Hash for petstore::models::PetFoodType
@@ -4929,6 +4985,7 @@ impl Hash for petstore::models::PriceBounds
 impl Hash for petstore::models::Priority
 impl Hash for petstore::models::ProbeHealthProbeParameter
 impl Hash for petstore::models::ProjectNotFound
+impl Hash for petstore::models::Range
 impl Hash for petstore::models::Rank
 impl Hash for petstore::models::ReadingInlineLevel
 impl Hash for petstore::models::ReadingLevel
@@ -4997,7 +5054,6 @@ impl Hash for petstore::models::UpstreamFailure
 impl Hash for petstore::models::Vehicle
 impl Hash for petstore::models::WetFood
 impl Hash for petstore::models::WireNameShapes
-impl Hash for petstore::models::Workspace
 impl Hash for petstore::models::WorkspaceChannels
 impl Hash for petstore::models::WorkspaceOutcomeEnum
 impl Hash for petstore::models::Wrapper
@@ -5122,6 +5178,7 @@ impl PartialEq for petstore::models::ModelResult
 impl PartialEq for petstore::models::Moments
 impl PartialEq for petstore::models::NativeValues
 impl PartialEq for petstore::models::NestedMapHolder
+impl PartialEq for petstore::models::Network
 impl PartialEq for petstore::models::Note
 impl PartialEq for petstore::models::NoticeAcknowledgement
 impl PartialEq for petstore::models::NullableBalance
@@ -5131,6 +5188,10 @@ impl PartialEq for petstore::models::Order
 impl PartialEq for petstore::models::OrderStatusEnum
 impl PartialEq for petstore::models::Packet
 impl PartialEq for petstore::models::Parcel
+impl PartialEq for petstore::models::ParcelList
+impl PartialEq for petstore::models::ParcelListParcelsItem
+impl PartialEq for petstore::models::ParcelSeal
+impl PartialEq for petstore::models::ParcelSealKeyed
 impl PartialEq for petstore::models::Pet
 impl PartialEq for petstore::models::PetAfterPage
 impl PartialEq for petstore::models::PetArchivePage
@@ -5165,6 +5226,7 @@ impl PartialEq for petstore::models::PriceBounds
 impl PartialEq for petstore::models::Priority
 impl PartialEq for petstore::models::ProbeHealthProbeParameter
 impl PartialEq for petstore::models::ProjectNotFound
+impl PartialEq for petstore::models::Range
 impl PartialEq for petstore::models::Rank
 impl PartialEq for petstore::models::Reading
 impl PartialEq for petstore::models::ReadingInlineLevel
@@ -5372,6 +5434,7 @@ impl StructuralPartialEq for petstore::models::ModelResult
 impl StructuralPartialEq for petstore::models::Moments
 impl StructuralPartialEq for petstore::models::NativeValues
 impl StructuralPartialEq for petstore::models::NestedMapHolder
+impl StructuralPartialEq for petstore::models::Network
 impl StructuralPartialEq for petstore::models::Note
 impl StructuralPartialEq for petstore::models::NoticeAcknowledgement
 impl StructuralPartialEq for petstore::models::NullableBalance
@@ -5381,6 +5444,10 @@ impl StructuralPartialEq for petstore::models::Order
 impl StructuralPartialEq for petstore::models::OrderStatusEnum
 impl StructuralPartialEq for petstore::models::Packet
 impl StructuralPartialEq for petstore::models::Parcel
+impl StructuralPartialEq for petstore::models::ParcelList
+impl StructuralPartialEq for petstore::models::ParcelListParcelsItem
+impl StructuralPartialEq for petstore::models::ParcelSeal
+impl StructuralPartialEq for petstore::models::ParcelSealKeyed
 impl StructuralPartialEq for petstore::models::Pet
 impl StructuralPartialEq for petstore::models::PetAfterPage
 impl StructuralPartialEq for petstore::models::PetArchivePage
@@ -5415,6 +5482,7 @@ impl StructuralPartialEq for petstore::models::PriceBounds
 impl StructuralPartialEq for petstore::models::Priority
 impl StructuralPartialEq for petstore::models::ProbeHealthProbeParameter
 impl StructuralPartialEq for petstore::models::ProjectNotFound
+impl StructuralPartialEq for petstore::models::Range
 impl StructuralPartialEq for petstore::models::Rank
 impl StructuralPartialEq for petstore::models::Reading
 impl StructuralPartialEq for petstore::models::ReadingInlineLevel
@@ -5787,6 +5855,7 @@ impl serde::Serialize for petstore::models::ModelResult
 impl serde::Serialize for petstore::models::Moments
 impl serde::Serialize for petstore::models::NativeValues
 impl serde::Serialize for petstore::models::NestedMapHolder
+impl serde::Serialize for petstore::models::Network
 impl serde::Serialize for petstore::models::Note
 impl serde::Serialize for petstore::models::NoticeAcknowledgement
 impl serde::Serialize for petstore::models::NullableBalance
@@ -5796,6 +5865,10 @@ impl serde::Serialize for petstore::models::Order
 impl serde::Serialize for petstore::models::OrderStatusEnum
 impl serde::Serialize for petstore::models::Packet
 impl serde::Serialize for petstore::models::Parcel
+impl serde::Serialize for petstore::models::ParcelList
+impl serde::Serialize for petstore::models::ParcelListParcelsItem
+impl serde::Serialize for petstore::models::ParcelSeal
+impl serde::Serialize for petstore::models::ParcelSealKeyed
 impl serde::Serialize for petstore::models::Pet
 impl serde::Serialize for petstore::models::PetAfterPage
 impl serde::Serialize for petstore::models::PetArchivePage
@@ -5830,6 +5903,7 @@ impl serde::Serialize for petstore::models::PriceBounds
 impl serde::Serialize for petstore::models::Priority
 impl serde::Serialize for petstore::models::ProbeHealthProbeParameter
 impl serde::Serialize for petstore::models::ProjectNotFound
+impl serde::Serialize for petstore::models::Range
 impl serde::Serialize for petstore::models::Rank
 impl serde::Serialize for petstore::models::Reading
 impl serde::Serialize for petstore::models::ReadingInlineLevel
@@ -6024,6 +6098,7 @@ impl<'de> serde::Deserialize<'de> for petstore::models::ModelResult
 impl<'de> serde::Deserialize<'de> for petstore::models::Moments
 impl<'de> serde::Deserialize<'de> for petstore::models::NativeValues
 impl<'de> serde::Deserialize<'de> for petstore::models::NestedMapHolder
+impl<'de> serde::Deserialize<'de> for petstore::models::Network
 impl<'de> serde::Deserialize<'de> for petstore::models::Note
 impl<'de> serde::Deserialize<'de> for petstore::models::NoticeAcknowledgement
 impl<'de> serde::Deserialize<'de> for petstore::models::NullableBalance
@@ -6033,6 +6108,10 @@ impl<'de> serde::Deserialize<'de> for petstore::models::Order
 impl<'de> serde::Deserialize<'de> for petstore::models::OrderStatusEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::Packet
 impl<'de> serde::Deserialize<'de> for petstore::models::Parcel
+impl<'de> serde::Deserialize<'de> for petstore::models::ParcelList
+impl<'de> serde::Deserialize<'de> for petstore::models::ParcelListParcelsItem
+impl<'de> serde::Deserialize<'de> for petstore::models::ParcelSeal
+impl<'de> serde::Deserialize<'de> for petstore::models::ParcelSealKeyed
 impl<'de> serde::Deserialize<'de> for petstore::models::Pet
 impl<'de> serde::Deserialize<'de> for petstore::models::PetAfterPage
 impl<'de> serde::Deserialize<'de> for petstore::models::PetArchivePage
@@ -6067,6 +6146,7 @@ impl<'de> serde::Deserialize<'de> for petstore::models::PriceBounds
 impl<'de> serde::Deserialize<'de> for petstore::models::Priority
 impl<'de> serde::Deserialize<'de> for petstore::models::ProbeHealthProbeParameter
 impl<'de> serde::Deserialize<'de> for petstore::models::ProjectNotFound
+impl<'de> serde::Deserialize<'de> for petstore::models::Range
 impl<'de> serde::Deserialize<'de> for petstore::models::Rank
 impl<'de> serde::Deserialize<'de> for petstore::models::Reading
 impl<'de> serde::Deserialize<'de> for petstore::models::ReadingInlineLevel
@@ -6568,6 +6648,7 @@ struct petstore::models::ModelResult
 struct petstore::models::Moments
 struct petstore::models::NativeValues
 struct petstore::models::NestedMapHolder
+struct petstore::models::Network
 struct petstore::models::Note
 struct petstore::models::NoticeAcknowledgement
 struct petstore::models::NullableBalance
@@ -6575,6 +6656,9 @@ struct petstore::models::NullableContainers
 struct petstore::models::NumberChoice
 struct petstore::models::Order
 struct petstore::models::Packet
+struct petstore::models::ParcelList
+struct petstore::models::ParcelListParcelsItem
+struct petstore::models::ParcelSealKeyed
 struct petstore::models::Pet
 struct petstore::models::PetAfterPage
 struct petstore::models::PetArchivePage
@@ -6602,6 +6686,7 @@ struct petstore::models::PortExposure
 struct petstore::models::PostNoteRequest
 struct petstore::models::PriceBounds
 struct petstore::models::ProjectNotFound
+struct petstore::models::Range
 struct petstore::models::Reading
 struct petstore::models::ReadingInlineLevel
 struct petstore::models::ReadingLevel
@@ -6890,6 +6975,8 @@ variant petstore::models::OrderStatusEnum::Delivered
 variant petstore::models::OrderStatusEnum::Placed
 variant petstore::models::Parcel::Letter(petstore::models::Letter)
 variant petstore::models::Parcel::Packet(petstore::models::Packet)
+variant petstore::models::ParcelSeal::CrateJsonValueJsonValue(petstore::JsonValue)
+variant petstore::models::ParcelSeal::ParcelSealKeyed(petstore::models::ParcelSealKeyed)
 variant petstore::models::PetFood::DryFood(petstore::models::DryFood)
 variant petstore::models::PetFood::WetFood(petstore::models::WetFood)
 variant petstore::models::PetFoodType::Dry

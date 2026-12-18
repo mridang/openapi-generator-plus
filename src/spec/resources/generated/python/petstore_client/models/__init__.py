@@ -122,6 +122,7 @@ from petstore_client.models.model2fa_settings_value_value import (
 from petstore_client.models.moments import Moments as Moments
 from petstore_client.models.native_values import NativeValues as NativeValues
 from petstore_client.models.nested_map_holder import NestedMapHolder as NestedMapHolder
+from petstore_client.models.network import Network as Network
 from petstore_client.models.note import Note as Note
 from petstore_client.models.notice_acknowledgement import (
     NoticeAcknowledgement as NoticeAcknowledgement,
@@ -134,6 +135,12 @@ from petstore_client.models.number_choice import NumberChoice as NumberChoice
 from petstore_client.models.order import Order as Order
 from petstore_client.models.packet import Packet as Packet
 from petstore_client.models.parcel import Parcel as Parcel
+from petstore_client.models.parcel_list import ParcelList as ParcelList
+from petstore_client.models.parcel_list_parcels_item import (
+    ParcelListParcelsItem as ParcelListParcelsItem,
+)
+from petstore_client.models.parcel_seal import ParcelSeal as ParcelSeal
+from petstore_client.models.parcel_seal_keyed import ParcelSealKeyed as ParcelSealKeyed
 from petstore_client.models.pet import Pet as Pet
 from petstore_client.models.pet_after_page import PetAfterPage as PetAfterPage
 from petstore_client.models.pet_archive_page import PetArchivePage as PetArchivePage
@@ -178,6 +185,7 @@ from petstore_client.models.probe_health_probe_parameter import (
     ProbeHealthProbeParameter as ProbeHealthProbeParameter,
 )
 from petstore_client.models.project_not_found import ProjectNotFound as ProjectNotFound
+from petstore_client.models.range import Range as Range
 from petstore_client.models.rank import Rank as Rank
 from petstore_client.models.reading import Reading as Reading
 from petstore_client.models.reading_inline_level import (

@@ -998,6 +998,18 @@ Decision D251: the generated test suite that checks the generator against the pe
 
 **Consequences.** A child of an `allOf` base that keeps its discriminator may list an inherited optional property as required; the property stays optional in the child, because a subclass cannot narrow the type of an inherited member.
 
+## D283: Inline objects in a property of a nested allOf become components
+
+**Decision.** An inline object, or an array of inline objects, in a property of an `allOf` that sits inside another `allOf` is hoisted into a component before generation, for all twelve SDKs at once (`HoistNestedAllOfObjectsRule`). The component is named after the owning component and the property (`MeetingRegistrantListRegistrantsItem` for the items of `registrants`), numbered when the name is taken, and the property refers to it. The stock inliner leaves these objects inline, so the SDKs typed the property with a model that was never written (#460).
+
+**Consequences.** A property of a direct `allOf` member, or of the schema itself, is still named by the stock inliner, so no name that compiled before changes.
+
+## D284: A mapped discriminator value may select a variant that is no model
+
+**Decision.** A discriminator value that the document maps to a variant with no generated model (an empty closed object, typed as the free-form object) is kept in `DecidedModel.plainMapping()` and read, together with the models, through `allMapping()`, where `Mapping.plain()` marks it. The model list `discriminatorMapping()` is unchanged, because the imports and class lookups of the languages need a file (#456).
+
+**Consequences.** All twelve SDKs decode such a value as the free-form object of their language and keep the model variants as they were: the test `unions701` checks both in every language. The Node union tests the plain variant by its prototype, because `instanceof object` is not valid TypeScript, and documents it as code instead of a link. Kotlin reads and writes it through the contextual serializer of `Any` that the SDK registers.
+
 ## Under review
 
 Nothing below is decided. Each item is an open issue, and the list can change.

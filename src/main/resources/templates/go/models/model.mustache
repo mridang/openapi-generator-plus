@@ -541,7 +541,7 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	switch discriminator {
-{{#discriminatorMapping}}
+{{#allMapping}}
 	case "{{{value}}}":
 		var v {{{variantType}}}
 		if err := unmarshalValue(data, &v); err != nil {
@@ -549,7 +549,7 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 		}
 		o.value = v
 		return nil
-{{/discriminatorMapping}}
+{{/allMapping}}
 	}
 {{#vendorExtensions.go.defaultVariants}}
 	/* defaultMapping (D187): a missing or unlisted value is the default variant. */
@@ -675,7 +675,7 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	switch discriminator {
-{{#discriminatorMapping}}
+{{#allMapping}}
 	case "{{{value}}}":
 		var v {{{variantType}}}
 		if err := unmarshalValue(data, &v); err != nil {
@@ -683,7 +683,7 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 		}
 		o.value = v
 		return nil
-{{/discriminatorMapping}}
+{{/allMapping}}
 	}
 {{#vendorExtensions.go.defaultVariants}}
 	/* defaultMapping (D187): a missing or unlisted value is the default variant. */

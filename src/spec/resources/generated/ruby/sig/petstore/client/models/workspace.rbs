@@ -22,6 +22,10 @@ module Petstore::Client::Models
     attr_reader stage: Environment?
     attr_reader fallback: Default?
     attr_reader channels: WorkspaceChannels?
+    attr_reader span: Range?
+    attr_reader route: Network?
+    attr_reader parcels: ParcelList?
+    attr_reader seal: ParcelSeal?
     attr_reader engine: Runtime?
     attr_reader host: Platform?
     attr_reader ipam: IPAM?

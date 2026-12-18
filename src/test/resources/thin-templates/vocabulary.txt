@@ -1122,6 +1122,7 @@ collection textScalars
 collection wholeLines
 collection constructorFields
 collection discriminatorMapping
+collection allMapping
 collection distinctVariantTypes
 collection fields
 collection gaps
@@ -1803,6 +1804,9 @@ collection ktLinkedDocs
 collection ktLinks
 collection ktMappedUnions
 collection ktMappings
+collection ktUnionMappings
+collection ktModelMappings
+collection ktPlainMappings
 collection ktMemberDocs
 collection ktMembers
 collection ktNamedLinkDocs
@@ -2733,6 +2737,7 @@ collection vendorExtensions.py.descriptions
 collection vendorExtensions.py.discriminatedBases
 collection vendorExtensions.py.discriminatorDefaults
 collection vendorExtensions.py.discriminatorMapping
+collection vendorExtensions.py.discriminatorValues
 collection vendorExtensions.py.enumFiles
 collection vendorExtensions.py.exampleComments
 collection vendorExtensions.py.exclusiveUnions

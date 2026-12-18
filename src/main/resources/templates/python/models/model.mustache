@@ -133,9 +133,9 @@ class {{classname}}({{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.p
 {{#vendorExtensions.py.mappedUnions}}
 
     discriminator_value_class_map: ClassVar[Dict[str, str]] = {
-{{#vendorExtensions.py.discriminatorMapping}}
+{{#vendorExtensions.py.discriminatorValues}}
         '{{{value}}}': '{{{typeName}}}',
-{{/vendorExtensions.py.discriminatorMapping}}
+{{/vendorExtensions.py.discriminatorValues}}
     }
 
     _discriminator_property_name: ClassVar[str] = '{{vendorExtensions.py.discriminatorName}}'

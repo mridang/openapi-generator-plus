@@ -316,6 +316,9 @@ loop ktLinkedDocs
 loop ktLinks
 loop ktMappedUnions
 loop ktMappings
+loop ktUnionMappings
+loop ktModelMappings
+loop ktPlainMappings
 loop ktMemberDocs
 loop ktMembers
 loop ktMetadataUrls

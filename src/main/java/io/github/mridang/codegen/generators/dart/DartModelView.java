@@ -275,8 +275,19 @@ public final class DartModelView {
         out.put("requiredDiscriminators", OptionalBlock.when(!has(fallback)));
         out.put("fallbacks", has(fallback) ? List.of(text(fallback)) : List.of());
         out.put("composed", view.composed());
-        out.put("mappings", view.discriminatorMapping());
+        out.put("mappings", mappings(view));
         return out;
+    }
+
+    /** One row per mapped value; a variant that is no model holds the decoded JSON object as it is. */
+    private List<Map<String, Object>> mappings(DecidedModel view) {
+        final List<Map<String, Object>> rows = new ArrayList<>();
+        for (final DecidedModel.Mapping mapping : view.allMapping()) {
+            rows.add(Map.of(
+                    "value", text(mapping.value()),
+                    "decoded", mapping.plain() ? "json" : text(mapping.typeName()) + ".fromJson(json)"));
+        }
+        return rows;
     }
 
     private Map<String, Object> variant(DecidedModel.Variant variant) {

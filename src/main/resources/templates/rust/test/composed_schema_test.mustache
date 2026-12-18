@@ -1305,6 +1305,21 @@ fn a_discriminated_union_decodes_a_missing_or_unmapped_discriminator_as_the_defa
     assert!(matches!(boxed, Parcel::Packet(_)));
 }
 
+/* -- a discriminator value mapped to a variant with no properties decodes as that plain object (#456) -- */
+
+#[test]
+/* bhv: unions701 */
+fn a_discriminated_union_decodes_a_value_mapped_to_a_variant_with_no_properties_as_that_plain_object() {
+    let bare: ParcelSeal = serde_json::from_str(r#"{"kind":"bare"}"#).expect("failed to decode ParcelSeal");
+    assert!(matches!(bare, ParcelSeal::CrateJsonValueJsonValue(_)));
+    assert_eq!(
+        serde_json::json!({"kind": "bare"}),
+        serde_json::to_value(&bare).expect("failed to encode ParcelSeal")
+    );
+    let keyed: ParcelSeal = serde_json::from_str(r#"{"kind":"keyed","key":"k1"}"#).expect("failed to decode ParcelSeal");
+    assert!(matches!(keyed, ParcelSeal::ParcelSealKeyed(_)));
+}
+
 /* -- the then and else properties are optional properties (#86) -- */
 
 #[test]

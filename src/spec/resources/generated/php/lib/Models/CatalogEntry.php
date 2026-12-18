@@ -20,7 +20,7 @@ class CatalogEntry implements \Ds\Hashable
 {
     private const string DISCRIMINATOR_PROPERTY = 'type';
 
-    /** @var array<string, class-string> */
+    /** @var array<string, class-string|'object'> */
     private const array DISCRIMINATOR_MAPPING = [
         'episode' => EpisodeEntry::class,
         'track' => TrackEntry::class
