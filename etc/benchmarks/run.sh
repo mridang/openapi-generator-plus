@@ -306,7 +306,7 @@ profile() {
       ;;
     rust)
       IMAGE="rust:1.96-slim"
-      BUILD="CARGO_BUILD_JOBS=2 cargo build"
+      BUILD="CARGO_PROFILE_DEV_DEBUG=0 CARGO_BUILD_JOBS=2 cargo build"
       SMOKE_FILE="rust.rs"
       SMOKE_RUN="mkdir -p examples && cp /smoke/rust.rs examples/smoke.rs && cargo run --quiet --example smoke"
       ;;
