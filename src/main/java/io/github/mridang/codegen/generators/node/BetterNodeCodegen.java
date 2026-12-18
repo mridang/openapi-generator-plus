@@ -1255,7 +1255,41 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                         + escapeNodeLiteral(String.valueOf(header.get("value"))) + "']");
             }
         }
-        return "{ contentType: " + type + ", headers: [" + String.join(", ", pairs) + "] }";
+        final String nested = described.get(PositionalParts.NESTED) == null ? ""
+                : ", nested: " + nestedExpression(described.get(PositionalParts.NESTED));
+        return "{ contentType: " + type + ", headers: [" + String.join(", ", pairs) + "]" + nested + " }";
+    }
+
+    /**
+     * The TypeScript expression of a described nested encoding (OpenAPI 3.2, #69): its named properties, its leading
+     * and later positions.
+     *
+     * @param nested the described nested encoding
+     * @return the {@code ValueSerializer.nestedEncoding} call
+     */
+    public static String nestedExpression(final Object nested) {
+        final Map<?, ?> described = (Map<?, ?>) nested;
+        final List<String> named = new ArrayList<>();
+        if (described.get(PositionalParts.NESTED_NAMED) instanceof Map) {
+            for (Map.Entry<?, ?> entry : ((Map<?, ?>) described.get(PositionalParts.NESTED_NAMED)).entrySet()) {
+                named.add("'" + escapeNodeLiteral(String.valueOf(entry.getKey())) + "': "
+                        + partEncodingExpression(asStringMap(entry.getValue())));
+            }
+        }
+        final List<String> prefix = new ArrayList<>();
+        if (described.get(PositionalParts.NESTED_PREFIX) instanceof List) {
+            for (Object position : (List<?>) described.get(PositionalParts.NESTED_PREFIX)) {
+                prefix.add(partEncodingExpression(asStringMap(position)));
+            }
+        }
+        final Object item = described.get(PositionalParts.NESTED_ITEM);
+        return "ValueSerializer.nestedEncoding({ " + String.join(", ", named) + " }, [" + String.join(", ", prefix)
+                + "], " + (item == null ? "null" : partEncodingExpression(asStringMap(item))) + ")";
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> asStringMap(final Object value) {
+        return value instanceof Map ? (Map<String, Object>) value : Map.of();
     }
 
     /** Escapes a value for a single-quoted TypeScript string literal. */
@@ -1338,9 +1372,11 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             final Map<?, ?> entry = (Map<?, ?>) header;
             headers.add("['" + entry.get("name") + "', '" + entry.get("value") + "']");
         }
+        final Object nested = decided.valuePartNested();
+        final String nestedArg = nested == null ? "" : ", " + nestedExpression(nested);
         return "ValueSerializer.encodedPart(" + value + ", "
                 + (contentType == null || "".equals(contentType) ? "null" : "'" + contentType + "'")
-                + ", [" + String.join(", ", headers) + "])";
+                + ", [" + String.join(", ", headers) + "]" + nestedArg + ")";
     }
 
     private static String styledValue(CodegenParameter parameter, String value, String location, String joining) {

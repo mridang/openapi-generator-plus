@@ -519,7 +519,7 @@ export class ValueSerializer {
         const encoding = prefix[index] ?? item;
         return value == null || encoding == null
           ? value
-          : new EncodedPart(value, encoding.contentType, encoding.headers);
+          : new EncodedPart(value, encoding.contentType, encoding.headers, encoding.nested ?? null);
       })
     );
   }
@@ -539,9 +539,27 @@ export class ValueSerializer {
   static encodedPart(
     value: unknown,
     contentType: string | null,
-    headers: ReadonlyArray<readonly [string, string]>
+    headers: ReadonlyArray<readonly [string, string]>,
+    nested: NestedEncoding | null = null
   ): EncodedPart {
-    return new EncodedPart(value, contentType, headers);
+    return new EncodedPart(value, contentType, headers, nested);
+  }
+
+  /**
+   * The nested encoding of a multipart part (OpenAPI 3.2, one level, #69): by property name in `named`, or by position
+   * in `prefix` and `item` for a positional body.
+   *
+   * @param named the encodings of the named properties of the part's body
+   * @param prefix the encodings of the leading positions of the part's body
+   * @param item the encoding of the later positions, or null
+   * @returns the nested encoding
+   */
+  static nestedEncoding(
+    named: Readonly<Record<string, PartEncoding>>,
+    prefix: ReadonlyArray<PartEncoding>,
+    item: PartEncoding | null
+  ): NestedEncoding {
+    return { named, prefix, item };
   }
 
   /**
@@ -594,7 +612,8 @@ export class EncodedPart {
   constructor(
     readonly value: unknown,
     readonly contentType: string | null,
-    readonly headers: ReadonlyArray<readonly [string, string]>
+    readonly headers: ReadonlyArray<readonly [string, string]>,
+    readonly nested: NestedEncoding | null = null
   ) {}
 
   /**
@@ -616,6 +635,17 @@ export class EncodedPart {
 export interface PartEncoding {
   readonly contentType: string | null;
   readonly headers: ReadonlyArray<readonly [string, string]>;
+  readonly nested?: NestedEncoding | null;
+}
+
+/**
+ * The nested encoding of a multipart part (OpenAPI 3.2, one level, #69): the encodings of its own body's named
+ * properties, or of its leading positions and later positions for a positional body.
+ */
+export interface NestedEncoding {
+  readonly named: Readonly<Record<string, PartEncoding>>;
+  readonly prefix: ReadonlyArray<PartEncoding>;
+  readonly item: PartEncoding | null;
 }
 
 /**

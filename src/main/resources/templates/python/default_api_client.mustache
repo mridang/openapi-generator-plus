@@ -1916,6 +1916,8 @@ class DefaultApiClient:
         # Imported lazily for the same cycle as the model branch in _multipart_pieces.
         from {{packageName}}.value_serializer import EncodedPart
 
+        if isinstance(value, EncodedPart) and cls._is_nested(value):
+            return cls._nested_pieces(None, value.value, value, boundary)
         if isinstance(value, EncodedPart):
             inner = cls._unnamed_pieces(value.value, boundary)
             head = inner[0]
@@ -2000,6 +2002,66 @@ class DefaultApiClient:
             return [head, content, b'\r\n']
         return [head + content + b'\r\n']
 
+    @staticmethod
+    def _is_nested(encoding: Any) -> bool:
+        """Whether a part's declared Content-Type is multipart, the only type a nested encoding applies to (#69)."""
+        content_type = encoding.content_type
+        return encoding.nested is not None and content_type is not None \
+            and content_type.lower().startswith('multipart/')
+
+    @classmethod
+    def _nested_pieces(cls, name: Optional[str], value: Any, encoding: Any, boundary: str) -> List[Union[bytes, BodySource]]:
+        """The pieces of a part whose nested encoding applies (#69): its head with the nested body's own boundary,
+        the nested parts, and their closing delimiter. A positional body takes one unnamed part per item with its
+        position's encoding; a named body takes each property of its JSON form with the encoding declared for it.
+        A binary property is sent as its base64 text (a recorded limit, D286)."""
+        import json
+
+        from {{packageName}}.object_serializer import ObjectSerializer
+        from {{packageName}}.value_serializer import EncodedPart
+
+        inner_boundary = uuid.uuid4().hex
+        disposition = 'form-data' if name is None else cls._build_disposition(name, None)
+        head = (
+            f'--{boundary}\r\n'
+            f'Content-Disposition: {disposition}\r\n'
+            f'Content-Type: {encoding.content_type}; boundary={inner_boundary}\r\n\r\n'
+        ).encode('utf-8')
+        pieces: List[Union[bytes, BodySource]] = [cls._apply_part_encoding(head, None, encoding.headers)]
+        nested = encoding.nested
+        if nested.prefix or nested.item is not None:
+            if not isinstance(value, list):
+                raise ValueError('A nested positional encoding needs a list value')
+            for index, item in enumerate(value):
+                if item is None:
+                    continue
+                position = nested.prefix[index] if index < len(nested.prefix) else nested.item
+                pieces.extend(cls._unnamed_pieces(
+                    item if position is None
+                    else EncodedPart(item, position.content_type, position.headers, position.nested),
+                    inner_boundary,
+                ))
+        else:
+            properties = json.loads(ObjectSerializer().serialize(value))
+            for key, field in properties.items():
+                declared = nested.named.get(key)
+                for item in (field if isinstance(field, list) else [field]):
+                    if item is None:
+                        continue
+                    structured = isinstance(item, (dict, list))
+                    text = item if isinstance(item, str) else json.dumps(item)
+                    content_type = declared.content_type if declared is not None else None
+                    if structured and content_type is None:
+                        content_type = 'application/json'
+                    if content_type is None and declared is None:
+                        part: Any = text
+                    else:
+                        part = EncodedPart(text, content_type, declared.headers if declared is not None else {})
+                    pieces.extend(cls._multipart_pieces(key, part, inner_boundary))
+        pieces.append(f'--{inner_boundary}--\r\n'.encode('utf-8'))
+        pieces.append(b'\r\n')
+        return pieces
+
     @classmethod
     def _multipart_pieces(cls, name: str, value: Any, boundary: str) -> List[Union[bytes, BodySource]]:
         """Build the pieces of a single MIME part for multipart encoding.
@@ -2026,6 +2088,8 @@ class DefaultApiClient:
         # Imported lazily for the same cycle as the model branch below.
         from {{packageName}}.value_serializer import EncodedPart
 
+        if isinstance(value, EncodedPart) and cls._is_nested(value):
+            return cls._nested_pieces(name, value.value, value, boundary)
         if isinstance(value, EncodedPart):
             inner = cls._multipart_pieces(name, value.value, boundary)
             # The first piece of a part is always its header bytes.

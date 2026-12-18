@@ -132,11 +132,24 @@ module {{moduleName}}
     # the encoding to each item.
     # The encoding of one position of an ordered multipart body (OpenAPI 3.2, D287).
     class PartEncoding
-      attr_reader :content_type, :headers
+      attr_reader :content_type, :headers, :nested
 
-      def initialize(content_type, headers)
+      def initialize(content_type, headers, nested = nil)
         @content_type = content_type
         @headers = headers
+        @nested = nested
+      end
+    end
+
+    # The encoding of a nested multipart body (OpenAPI 3.2, one level, #69): by property name in
+    # +named+, or by position in +prefix+ and +item+ for a positional body.
+    class NestedEncoding
+      attr_reader :named, :prefix, :item
+
+      def initialize(named, prefix, item)
+        @named = named
+        @prefix = prefix
+        @item = item
       end
     end
 
@@ -156,23 +169,29 @@ module {{moduleName}}
     def self.ordered_parts(items, prefix, item)
       parts = items.each_with_index.map do |value, index|
         encoding = index < prefix.length ? prefix[index] : item
-        value.nil? || encoding.nil? ? value : EncodedPart.new(value, encoding.content_type, encoding.headers)
+        value.nil? || encoding.nil? ? value : EncodedPart.new(value, encoding.content_type, encoding.headers, encoding.nested)
       end
       OrderedParts.new(parts)
     end
 
     # The encoding of one ordered position; +headers+ are +[name, value]+ pairs.
-    def self.part_encoding(content_type, headers)
-      PartEncoding.new(content_type, headers.to_h)
+    def self.part_encoding(content_type, headers, nested = nil)
+      PartEncoding.new(content_type, headers.to_h, nested)
+    end
+
+    # The nested encoding of a multipart part (#69).
+    def self.nested_encoding(named, prefix, item)
+      NestedEncoding.new(named, prefix, item)
     end
 
     class EncodedPart
-      attr_reader :value, :content_type, :headers
+      attr_reader :value, :content_type, :headers, :nested
 
-      def initialize(value, content_type, headers)
+      def initialize(value, content_type, headers, nested = nil)
         @value = value
         @content_type = content_type
         @headers = headers
+        @nested = nested
       end
     end
 
@@ -180,10 +199,10 @@ module {{moduleName}}
     # Content-Type (or nil) and the ordered part headers, given as
     # +[name, value]+ pairs. A nil value is never wrapped so the body
     # builder still omits it.
-    def self.encoded_part(value, content_type, headers)
+    def self.encoded_part(value, content_type, headers, nested = nil)
       return value if value.nil?
 
-      EncodedPart.new(value, content_type, headers.to_h)
+      EncodedPart.new(value, content_type, headers.to_h, nested)
     end
 
     # Percent-encode a query value while leaving RFC 3986 reserved characters

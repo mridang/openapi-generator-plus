@@ -1685,5 +1685,13 @@ class BetterNodeCodegenTest {
 
         assertEquals("pet", BetterNodeCodegen.orderedBodyArgument(body));
     }
-}
 
+    @org.junit.jupiter.api.Test
+    @org.junit.jupiter.api.DisplayName("a nested encoding is built from its named properties (#69)")
+    void aNestedEncodingIsBuiltAsItsCall() {
+        java.util.Map<String, Object> named = java.util.Map.of("b",
+                java.util.Map.of("contentType", "text/plain", "headers", java.util.List.of()));
+        assertEquals("ValueSerializer.nestedEncoding({ 'b': { contentType: 'text/plain', headers: [] } }, [], null)",
+                BetterNodeCodegen.nestedExpression(java.util.Map.of("named", named)));
+    }
+}

@@ -461,6 +461,7 @@ public final class PhpOperationView {
                         "value", PhpModelDescriptor.DESCRIPTOR.escapeString(field(header, "value"))));
             }
             out.put("partHeaders", headers);
+            out.put("partNestedLiteral", nestedExpression(d.valuePartNested()));
             p.vendorExtensions.put(KEY, out);
         }
     }
@@ -489,6 +490,40 @@ public final class PhpOperationView {
         return List.of(Map.of("argName", body.paramName, "prefix", prefix, "item", item));
     }
 
+    /**
+     * The PHP expression of a described nested encoding (#69): its named parts, its leading and later positions.
+     *
+     * @param nested the described nested encoding, or null
+     * @return the nested encoding array, or {@code "null"}
+     */
+    public static String nestedExpression(@Nullable final Object nested) {
+        if (!(nested instanceof Map)) {
+            return "null";
+        }
+        final Map<?, ?> described = (Map<?, ?>) nested;
+        final List<String> named = new ArrayList<>();
+        if (described.get(PositionalParts.NESTED_NAMED) instanceof Map) {
+            for (Map.Entry<?, ?> entry : ((Map<?, ?>) described.get(PositionalParts.NESTED_NAMED)).entrySet()) {
+                named.add("'" + escapePhpLiteral(String.valueOf(entry.getKey())) + "' => "
+                        + partEncodingExpression(asStringMap(entry.getValue())));
+            }
+        }
+        final List<String> prefix = new ArrayList<>();
+        if (described.get(PositionalParts.NESTED_PREFIX) instanceof List) {
+            for (Object position : (List<?>) described.get(PositionalParts.NESTED_PREFIX)) {
+                prefix.add(partEncodingExpression(asStringMap(position)));
+            }
+        }
+        final Object item = described.get(PositionalParts.NESTED_ITEM);
+        return "['named' => [" + String.join(", ", named) + "], 'prefix' => [" + String.join(", ", prefix)
+                + "], 'item' => " + (item == null ? "null" : partEncodingExpression(asStringMap(item))) + "]";
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> asStringMap(@Nullable final Object value) {
+        return value instanceof Map ? (Map<String, Object>) value : Map.of();
+    }
+
     /** The PHP array of one described part encoding, with its literals escaped. */
     private static String partEncodingExpression(Map<String, Object> described) {
         final Object contentType = described.get("contentType");
@@ -501,7 +536,9 @@ public final class PhpOperationView {
                         + escapePhpLiteral(String.valueOf(header.get("value"))) + "'");
             }
         }
-        return "['contentType' => " + type + ", 'headers' => [" + String.join(", ", pairs) + "]]";
+        final String nested = described.get(PositionalParts.NESTED) == null ? ""
+                : ", 'nested' => " + nestedExpression(described.get(PositionalParts.NESTED));
+        return "['contentType' => " + type + ", 'headers' => [" + String.join(", ", pairs) + "]" + nested + "]";
     }
 
     /** Escapes a value for a single-quoted PHP string literal. */

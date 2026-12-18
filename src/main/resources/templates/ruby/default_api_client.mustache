@@ -1395,6 +1395,8 @@ module {{moduleName}}
     # The pieces of one unnamed part: its headers and bytes, and for a file part the
     # BodySource the file is streamed from.
     def ordered_part_pieces(value, boundary, encoding)
+      return nested_part_pieces(nil, value, encoding, boundary) if nested_encoding?(encoding)
+
       if value.is_a?(BodySource) || value.respond_to?(:read)
         raise ArgumentError, "ordered multipart part: a file part takes a BodySource; wrap the stream with BodySource.once(stream)" unless value.is_a?(BodySource)
 
@@ -1438,6 +1440,7 @@ module {{moduleName}}
     # The pieces of one part: its headers and bytes, and for a file part the
     # BodySource the file is streamed from.
     def multipart_pieces(name, value, boundary, encoding = nil)
+      return nested_part_pieces(name, value, encoding, boundary) if nested_encoding?(encoding)
       return [multipart_part(name, value, boundary, encoding)] unless value.is_a?(BodySource) || value.respond_to?(:read)
       raise ArgumentError, "multipart part #{name}: a file part takes a BodySource; wrap the stream with BodySource.once(stream)" unless value.is_a?(BodySource)
 
@@ -1474,6 +1477,51 @@ module {{moduleName}}
         "--#{boundary}\r\nContent-Disposition: form-data; name=\"#{safe_name}\"\r\n" \
           "#{type_line}#{extra}\r\n#{text}\r\n"
       end
+    end
+
+    # Whether a part's declared Content-Type is multipart, the only type a nested encoding applies to (#69).
+    def nested_encoding?(encoding)
+      return false if encoding.nil? || encoding.nested.nil?
+
+      encoding.content_type.to_s.downcase.start_with?('multipart/')
+    end
+
+    # The pieces of a part whose nested encoding applies (#69): its head with the nested body's own boundary, the
+    # nested parts, and their closing delimiter. A positional body takes one unnamed part per item with its
+    # position's encoding; a named body takes each property of its JSON form with the encoding declared for it.
+    # A binary property is sent as its base64 text (a recorded limit, D286).
+    def nested_part_pieces(name, value, encoding, boundary)
+      inner = SecureRandom.uuid
+      disposition = name.nil? ? 'form-data' : "form-data; name=\"#{sanitize_multipart_field_name(name)}\""
+      head = "--#{boundary}\r\nContent-Disposition: #{disposition}\r\n" \
+             "Content-Type: #{encoding.content_type}; boundary=#{inner}\r\n#{encoded_part_headers(encoding)}\r\n"
+      pieces = [head.b]
+      nested = encoding.nested
+      if !nested.prefix.empty? || !nested.item.nil?
+        raise ArgumentError, 'A nested positional encoding needs a list value' unless value.is_a?(Array)
+
+        value.each_with_index do |item, index|
+          next if item.nil?
+
+          position = index < nested.prefix.length ? nested.prefix[index] : nested.item
+          pieces.concat(ordered_part_pieces(item, inner, position))
+        end
+      else
+        JSON.parse(ObjectSerializer.serialize(value)).each do |key, field|
+          declared = nested.named[key]
+          (field.is_a?(Array) ? field : [field]).each do |item|
+            next if item.nil?
+
+            structured = item.is_a?(Hash) || item.is_a?(Array)
+            text = item.is_a?(String) ? item : JSON.generate(item)
+            content_type = declared&.content_type || (structured ? 'application/json' : nil)
+            headers = declared ? declared.headers : {}
+            pieces.concat(multipart_pieces(key, text, inner,
+                                           ValueSerializer::PartEncoding.new(content_type, headers)))
+          end
+        end
+      end
+      pieces.push("--#{inner}--\r\n".b, "\r\n".b)
     end
 
     # The part header lines an Encoding Object declares, as +Name: value+ in

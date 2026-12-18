@@ -2,6 +2,7 @@ package io.github.mridang.codegen.generators.python;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
+import io.github.mridang.codegen.generators.operation.PositionalParts;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -203,6 +204,41 @@ public final class PythonOperationView {
         return List.of(Map.of("argName", operation.bodyParam.paramName, "prefix", prefix, "item", item));
     }
 
+    /**
+     * The Python expression of a described nested encoding (#69): its named parts, its leading and later positions.
+     *
+     * @param nested the described nested encoding, or null
+     * @return the {@code ValueSerializer.nested_encoding} call, or {@code "None"}
+     */
+    public static String nestedExpression(@Nullable final Object nested) {
+        if (!(nested instanceof Map)) {
+            return "None";
+        }
+        final Map<?, ?> described = (Map<?, ?>) nested;
+        final List<String> named = new ArrayList<>();
+        if (described.get(PositionalParts.NESTED_NAMED) instanceof Map) {
+            for (Map.Entry<?, ?> entry : ((Map<?, ?>) described.get(PositionalParts.NESTED_NAMED)).entrySet()) {
+                named.add("'" + escapePythonLiteral(String.valueOf(entry.getKey())) + "': "
+                        + partEncodingExpression(asStringMap(entry.getValue())));
+            }
+        }
+        final List<String> prefix = new ArrayList<>();
+        if (described.get(PositionalParts.NESTED_PREFIX) instanceof List) {
+            for (Object position : (List<?>) described.get(PositionalParts.NESTED_PREFIX)) {
+                prefix.add(partEncodingExpression(asStringMap(position)));
+            }
+        }
+        final Object item = described.get(PositionalParts.NESTED_ITEM);
+        return "ValueSerializer.nested_encoding({" + String.join(", ", named) + "}, ["
+                + String.join(", ", prefix) + "], " + (item == null ? "None" : partEncodingExpression(asStringMap(item)))
+                + ")";
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> asStringMap(@Nullable final Object value) {
+        return value instanceof Map ? (Map<String, Object>) value : Map.of();
+    }
+
     /** The ValueSerializer.part_encoding call of one described part encoding, with its literals escaped. */
     private static String partEncodingExpression(Map<String, Object> described) {
         final Object contentType = described.get("contentType");
@@ -215,7 +251,9 @@ public final class PythonOperationView {
                         + escapePythonLiteral(String.valueOf(header.get("value"))) + "')");
             }
         }
-        return "ValueSerializer.part_encoding(" + type + ", [" + String.join(", ", pairs) + "])";
+        final String nested = described.get(PositionalParts.NESTED) == null ? ""
+                : ", " + nestedExpression(described.get(PositionalParts.NESTED));
+        return "ValueSerializer.part_encoding(" + type + ", [" + String.join(", ", pairs) + "]" + nested + ")";
     }
 
     /** Escapes a value for a single-quoted Python string literal. */

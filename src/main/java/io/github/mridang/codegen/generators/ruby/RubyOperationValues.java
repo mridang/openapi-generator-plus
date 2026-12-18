@@ -256,7 +256,44 @@ final class RubyOperationValues {
                         + escapeRubyLiteral(String.valueOf(header.get("value"))) + "']");
             }
         }
-        return "ValueSerializer.part_encoding(" + type + ", [" + String.join(", ", pairs) + "])";
+        final String nested = described.get(PositionalParts.NESTED) == null ? ""
+                : ", " + nestedExpression(described.get(PositionalParts.NESTED));
+        return "ValueSerializer.part_encoding(" + type + ", [" + String.join(", ", pairs) + "]" + nested + ")";
+    }
+
+    /**
+     * The Ruby expression of a described nested encoding (#69): its named parts, its leading and later positions.
+     *
+     * @param nested the described nested encoding, or null
+     * @return the {@code ValueSerializer.nested_encoding} call, or {@code "nil"}
+     */
+    public static String nestedExpression(@Nullable final Object nested) {
+        if (!(nested instanceof Map)) {
+            return "nil";
+        }
+        final Map<?, ?> described = (Map<?, ?>) nested;
+        final List<String> named = new ArrayList<>();
+        if (described.get(PositionalParts.NESTED_NAMED) instanceof Map) {
+            for (Map.Entry<?, ?> entry : ((Map<?, ?>) described.get(PositionalParts.NESTED_NAMED)).entrySet()) {
+                named.add("'" + escapeRubyLiteral(String.valueOf(entry.getKey())) + "' => "
+                        + partEncodingExpression(asStringMap(entry.getValue())));
+            }
+        }
+        final List<String> prefix = new ArrayList<>();
+        if (described.get(PositionalParts.NESTED_PREFIX) instanceof List) {
+            for (Object position : (List<?>) described.get(PositionalParts.NESTED_PREFIX)) {
+                prefix.add(partEncodingExpression(asStringMap(position)));
+            }
+        }
+        final Object item = described.get(PositionalParts.NESTED_ITEM);
+        return "ValueSerializer.nested_encoding({" + String.join(", ", named) + "}, ["
+                + String.join(", ", prefix) + "], " + (item == null ? "nil" : partEncodingExpression(asStringMap(item)))
+                + ")";
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> asStringMap(@Nullable final Object value) {
+        return value instanceof Map ? (Map<String, Object>) value : Map.of();
     }
 
     /** Escapes a value for a single-quoted Ruby string literal. */
@@ -532,7 +569,8 @@ final class RubyOperationValues {
             parts = List.of(Map.of(
                     "contentTypes", OptionalBlock.of(truthy(type) ? type : null),
                     "noContentTypes", when(!truthy(type)),
-                    "headers", headers));
+                    "headers", headers,
+                    "nestedLiteral", nestedExpression(decided.valuePartNested())));
         }
         view.put("parts", parts);
         return view;

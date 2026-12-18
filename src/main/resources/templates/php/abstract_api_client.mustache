@@ -1903,6 +1903,23 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                     $encoding = $v;
                     $v = $v->value;
                 }
+                /* A part whose nested encoding applies (#69) is a multipart body of its own: its head carries the
+                 * body's boundary, then the body, which is built by this same function. */
+                if ($encoding !== null && self::isNestedMultipart($encoding)) {
+                    $nestedDisposition = $name === null ? 'form-data' : 'form-data; name="' . $quotedName . '"';
+                    [$innerBoundary, $innerSource] = $this->multipartSource(self::nestedBody($v, $encoding->nested));
+                    $text .= '--' . $boundary . $crlf;
+                    $text .= 'Content-Disposition: ' . $nestedDisposition . $crlf;
+                    $text .= 'Content-Type: ' . $encoding->contentType . '; boundary=' . $innerBoundary . $crlf;
+                    foreach ($encoding->headers as $headerName => $headerValue) {
+                        $text .= $headerName . ': ' . $headerValue . $crlf;
+                    }
+                    $text .= $crlf;
+                    $pieces[] = $text;
+                    $pieces[] = $innerSource;
+                    $text = $crlf;
+                    continue;
+                }
                 $disposition = $name === null ? 'form-data' : 'form-data; name="' . $quotedName . '"';
                 $partType = null;
                 $file = null;
@@ -1987,6 +2004,60 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         $pieces[] = $text;
 
         return [$boundary, BodySource::composed($pieces)];
+    }
+
+    /** Whether a part's declared Content-Type is multipart, the only type a nested encoding applies to (#69). */
+    private static function isNestedMultipart(EncodedPart $encoding): bool
+    {
+        return $encoding->nested !== null && $encoding->contentType !== null
+            && str_starts_with(strtolower($encoding->contentType), 'multipart/');
+    }
+
+    /**
+     * The body a nested encoding sends (#69): a positional body is an ordered list, one part per item with its
+     * position's encoding; a named body is the JSON form of the value, each property with the encoding declared
+     * for it. A structured property is sent as JSON text and a binary one as its base64 text (a recorded limit, D286).
+     *
+     * @param mixed $value the value of the part
+     * @param array{named: array<string, array>, prefix: list<array>, item: ?array} $nested the nested encoding
+     * @return array<int|string, mixed>|OrderedParts the body
+     */
+    private static function nestedBody(mixed $value, array $nested): array|OrderedParts
+    {
+        if ($nested['prefix'] !== [] || $nested['item'] !== null) {
+            if (!is_array($value) || !array_is_list($value)) {
+                throw new \InvalidArgumentException('A nested positional encoding needs a list value');
+            }
+            $parts = [];
+            foreach ($value as $index => $item) {
+                if ($item === null) {
+                    continue;
+                }
+                $position = $nested['prefix'][$index] ?? $nested['item'];
+                $parts[] = $position === null
+                    ? $item
+                    : new EncodedPart($item, $position['contentType'], $position['headers']);
+            }
+
+            return new OrderedParts($parts);
+        }
+        $fields = [];
+        foreach (json_decode(ObjectSerializer::serialize($value), true) as $key => $field) {
+            $declared = $nested['named'][$key] ?? null;
+            foreach (is_array($field) && array_is_list($field) ? $field : [$field] as $item) {
+                if ($item === null) {
+                    continue;
+                }
+                $structured = is_array($item);
+                $text = $structured ? json_encode($item) : (is_bool($item) ? ($item ? 'true' : 'false') : (string) $item);
+                $type = $declared['contentType'] ?? ($structured ? 'application/json' : null);
+                $fields[$key][] = $declared === null && !$structured
+                    ? $text
+                    : new EncodedPart($text, $type, $declared['headers'] ?? []);
+            }
+        }
+
+        return $fields;
     }
 
     /**

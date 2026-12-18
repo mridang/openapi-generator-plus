@@ -133,7 +133,7 @@ final class ValueSerializer
             $encoding = $prefix[$index] ?? $item;
             $parts[] = $value === null || $encoding === null
                 ? $value
-                : new EncodedPart($value, $encoding['contentType'], $encoding['headers']);
+                : new EncodedPart($value, $encoding['contentType'], $encoding['headers'], $encoding['nested'] ?? null);
         }
 
         return new OrderedParts($parts);
@@ -149,19 +149,19 @@ final class ValueSerializer
      * @param array<string, string> $headers     the declared part headers, in declaration order
      * @return mixed the wrapped value, a list of wrapped items, or null
      */
-    public static function encodedPart(mixed $value, ?string $contentType, array $headers): mixed
+    public static function encodedPart(mixed $value, ?string $contentType, array $headers, ?array $nested = null): mixed
     {
         if ($value === null) {
             return null;
         }
         if (is_array($value)) {
             return array_map(
-                static fn (mixed $item): EncodedPart => new EncodedPart($item, $contentType, $headers),
+                static fn (mixed $item): EncodedPart => new EncodedPart($item, $contentType, $headers, $nested),
                 $value
             );
         }
 
-        return new EncodedPart($value, $contentType, $headers);
+        return new EncodedPart($value, $contentType, $headers, $nested);
     }
 
     /**
