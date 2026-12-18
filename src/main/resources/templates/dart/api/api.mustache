@@ -173,12 +173,12 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
       queryParams: queryParams,
       headerParams: headerParams,
       body: requestBody,
-      accepts: [{{#vendorExtensions.dartOp.acceptedTypes}}'{{mediaType}}'{{separator}}{{/vendorExtensions.dartOp.acceptedTypes}}],
+      accepts: [{{#vendorExtensions.dartOp.acceptedTypes}}'{{{mediaType}}}'{{separator}}{{/vendorExtensions.dartOp.acceptedTypes}}],
 {{#vendorExtensions.dartOp.multipleConsumes}}
-      contentType: requestContentType ?? '{{vendorExtensions.op.effectiveConsumes}}',
+      contentType: requestContentType ?? '{{{vendorExtensions.op.effectiveConsumes}}}',
 {{/vendorExtensions.dartOp.multipleConsumes}}
 {{#vendorExtensions.dartOp.singleConsumes}}
-      contentType: '{{vendorExtensions.op.effectiveConsumes}}',
+      contentType: '{{{vendorExtensions.op.effectiveConsumes}}}',
 {{/vendorExtensions.dartOp.singleConsumes}}
 {{#vendorExtensions.dartOp.rawBody}}
       rawBody: true,
@@ -316,7 +316,7 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
       queryParams: queryParams,
       headerParams: headerParams,
       body: requestBody,
-      accepts: [{{#vendorExtensions.dartOp.acceptedTypes}}'{{mediaType}}'{{separator}}{{/vendorExtensions.dartOp.acceptedTypes}}],
+      accepts: [{{#vendorExtensions.dartOp.acceptedTypes}}'{{{mediaType}}}'{{separator}}{{/vendorExtensions.dartOp.acceptedTypes}}],
 {{! Optional request-content-type selector (decision H3). For an operation }}
 {{! that declares more than one request Content-Type, the caller may pass an }}
 {{! optional `requestContentType` to choose among the DECLARED types; when }}
@@ -324,10 +324,10 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{! existing call sites keep sending the first type unchanged. Single-consume }}
 {{! operations keep the plain literal. }}
 {{#vendorExtensions.dartOp.multipleConsumes}}
-      contentType: requestContentType ?? '{{vendorExtensions.op.effectiveConsumes}}',
+      contentType: requestContentType ?? '{{{vendorExtensions.op.effectiveConsumes}}}',
 {{/vendorExtensions.dartOp.multipleConsumes}}
 {{#vendorExtensions.dartOp.singleConsumes}}
-      contentType: '{{vendorExtensions.op.effectiveConsumes}}',
+      contentType: '{{{vendorExtensions.op.effectiveConsumes}}}',
 {{/vendorExtensions.dartOp.singleConsumes}}
 {{#vendorExtensions.dartOp.buffered}}
       returnType: '{{{vendorExtensions.dartOp.returnTypeName}}}',

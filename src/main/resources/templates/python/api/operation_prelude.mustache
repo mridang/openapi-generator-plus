@@ -161,7 +161,7 @@
         _declared_consumes = [{{#vendorExtensions.py.consumes}}'{{{mediaType}}}'{{{separator}}}{{/vendorExtensions.py.consumes}}]
 {{#vendorExtensions.py.exactMediaTypes}}
         if request_content_type is None:
-            content_type = '{{vendorExtensions.op.effectiveConsumes}}'
+            content_type = '{{{vendorExtensions.op.effectiveConsumes}}}'
         elif request_content_type in _declared_consumes:
             content_type = request_content_type
         else:
@@ -172,7 +172,7 @@
 {{/vendorExtensions.py.exactMediaTypes}}
 {{#vendorExtensions.py.mediaRanges}}
         if request_content_type is None:
-            content_type = '{{vendorExtensions.op.effectiveConsumes}}'
+            content_type = '{{{vendorExtensions.op.effectiveConsumes}}}'
         else:
             # D216: a concrete type inside a declared media range is accepted;
             # a range itself is never sent as a Content-Type.

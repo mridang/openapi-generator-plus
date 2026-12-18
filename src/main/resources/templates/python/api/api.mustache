@@ -187,7 +187,7 @@ class {{classname}}(BaseApi):
             header_params,
             body,
             [{{#vendorExtensions.py.produces}}'{{{mediaType}}}'{{{separator}}}{{/vendorExtensions.py.produces}}],
-            {{#vendorExtensions.py.contentTypeChoice}}content_type{{/vendorExtensions.py.contentTypeChoice}}{{#vendorExtensions.py.fixedContentType}}'{{vendorExtensions.op.effectiveConsumes}}'{{/vendorExtensions.py.fixedContentType}},
+            {{#vendorExtensions.py.contentTypeChoice}}content_type{{/vendorExtensions.py.contentTypeChoice}}{{#vendorExtensions.py.fixedContentType}}'{{{vendorExtensions.op.effectiveConsumes}}}'{{/vendorExtensions.py.fixedContentType}},
             {{#vendorExtensions.py.anonymous}}NO_AUTH{{/vendorExtensions.py.anonymous}}{{#vendorExtensions.py.combinedSchemes}}self._requirement_authenticator({{#vendorExtensions.py.securityAlternatives}}({{#schemeIds}}"{{{schemeLiteral}}}",{{{separator}}}{{/schemeIds}}){{{separator}}}{{/vendorExtensions.py.securityAlternatives}}{{#vendorExtensions.op.scopedCalls}}, scopes={ {{#schemes}}"{{{schemeLiteral}}}": ({{#scopes}}"{{{literal}}}",{{/scopes}}), {{/schemes}} }{{/vendorExtensions.op.scopedCalls}}){{/vendorExtensions.py.combinedSchemes}}{{#vendorExtensions.py.singleSchemes}}self._scheme_authenticator({{#vendorExtensions.py.schemeOrder}}"{{{schemeLiteral}}}"{{{separator}}}{{/vendorExtensions.py.schemeOrder}}{{#vendorExtensions.op.scopedCalls}}, scopes={ {{#schemes}}"{{{schemeLiteral}}}": ({{#scopes}}"{{{literal}}}",{{/scopes}}), {{/schemes}} }{{/vendorExtensions.op.scopedCalls}}){{/vendorExtensions.py.singleSchemes}}{{#vendorExtensions.py.unnamedSchemes}}None{{/vendorExtensions.py.unnamedSchemes}},
 {{#vendorExtensions.py.rawBodies}}
             raw_body=True,
@@ -381,7 +381,7 @@ class {{classname}}(BaseApi):
             header_params,
             body,
             [{{#vendorExtensions.py.produces}}'{{{mediaType}}}'{{{separator}}}{{/vendorExtensions.py.produces}}],
-            {{#vendorExtensions.py.contentTypeChoice}}content_type{{/vendorExtensions.py.contentTypeChoice}}{{#vendorExtensions.py.fixedContentType}}'{{vendorExtensions.op.effectiveConsumes}}'{{/vendorExtensions.py.fixedContentType}},
+            {{#vendorExtensions.py.contentTypeChoice}}content_type{{/vendorExtensions.py.contentTypeChoice}}{{#vendorExtensions.py.fixedContentType}}'{{{vendorExtensions.op.effectiveConsumes}}}'{{/vendorExtensions.py.fixedContentType}},
 {{#vendorExtensions.py.decoded}}
             {{#vendorExtensions.py.returning}}'{{{returnType}}}'{{/vendorExtensions.py.returning}}{{#vendorExtensions.py.returningNothing}}None{{/vendorExtensions.py.returningNothing}},
 {{/vendorExtensions.py.decoded}}

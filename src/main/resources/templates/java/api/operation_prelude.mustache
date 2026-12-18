@@ -271,7 +271,7 @@
          * declared type, preserving the historical single-type behaviour. An
          * unrecognised selector is rejected client-side so a typo never rides
          * the wire as an undeclared Content-Type. */
-        String effectiveRequestContentType = "{{vendorExtensions.op.effectiveConsumes}}";
+        String effectiveRequestContentType = "{{{vendorExtensions.op.effectiveConsumes}}}";
         if (requestContentType != null) {
             java.util.List<String> declaredContentTypes =
                     java.util.List.of({{#vendorExtensions.javaOp.requestTypes}}{{lead}}"{{{mediaType}}}"{{/vendorExtensions.javaOp.requestTypes}});

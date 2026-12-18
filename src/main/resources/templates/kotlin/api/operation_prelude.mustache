@@ -64,7 +64,7 @@
         // the other SDKs); null defaults to the first declared type.
         val declaredConsumes = listOf({{#vendorExtensions.kt.consumes}}{{separator}}"{{{mediaType}}}"{{/vendorExtensions.kt.consumes}})
         val effectiveRequestContentType = when {
-            requestContentType == null -> "{{vendorExtensions.op.effectiveConsumes}}"
+            requestContentType == null -> "{{{vendorExtensions.op.effectiveConsumes}}}"
 {{#vendorExtensions.kt.noMediaRanges}}
             requestContentType in declaredConsumes -> requestContentType
 {{/vendorExtensions.kt.noMediaRanges}}

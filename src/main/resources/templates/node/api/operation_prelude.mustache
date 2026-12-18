@@ -150,7 +150,7 @@
      * type (a plain object becomes multipart; a Uint8Array is sent verbatim), so
      * we hand it the Uint8Array directly when the caller did not pick multipart. */
     const requestBody: Record<string, unknown> | Uint8Array | Blob | BodySource | null =
-      (requestContentType ?? '{{vendorExtensions.op.effectiveConsumes}}') ===
+      (requestContentType ?? '{{{vendorExtensions.op.effectiveConsumes}}}') ===
       'multipart/form-data'
         ? formBody
 {{#vendorExtensions.nodeView.binaryFormParams}}        : (options?.{{paramName}} ?? null);
