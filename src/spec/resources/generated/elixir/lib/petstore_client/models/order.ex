@@ -32,7 +32,7 @@ defmodule PetstoreClient.Models.Order do
     @doc "All allowed values as atoms."
     @spec all_values() :: [t(), ...]
     def all_values do
-      [placed(), approved(), delivered()]
+      [__MODULE__.placed(), __MODULE__.approved(), __MODULE__.delivered()]
     end
 
     @doc "Map an atom to its wire value."

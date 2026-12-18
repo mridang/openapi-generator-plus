@@ -32,12 +32,12 @@ public record Order
     private sealed class StatusEnumConverter : JsonConverter<StatusEnum>
     {
         public override StatusEnum Read(
-            ref System.Text.Json.Utf8JsonReader reader,
+            ref global::System.Text.Json.Utf8JsonReader reader,
             Type typeToConvert,
-            System.Text.Json.JsonSerializerOptions options
+            global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            string? value = System.Text.Json.JsonSerializer.Deserialize<string>(
+            string? value = global::System.Text.Json.JsonSerializer.Deserialize<string>(
                 ref reader,
                 options
             );
@@ -46,26 +46,26 @@ public record Order
                 "placed" => StatusEnum.Placed,
                 "approved" => StatusEnum.Approved,
                 "delivered" => StatusEnum.Delivered,
-                _ => throw new System.Text.Json.JsonException(
+                _ => throw new global::System.Text.Json.JsonException(
                     $"Unknown value '{value}' for enum StatusEnum."
                 ),
             };
         }
 
         public override void Write(
-            System.Text.Json.Utf8JsonWriter writer,
+            global::System.Text.Json.Utf8JsonWriter writer,
             StatusEnum value,
-            System.Text.Json.JsonSerializerOptions options
+            global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            System.Text.Json.JsonSerializer.Serialize(
+            global::System.Text.Json.JsonSerializer.Serialize(
                 writer,
                 value switch
                 {
                     StatusEnum.Placed => "placed",
                     StatusEnum.Approved => "approved",
                     StatusEnum.Delivered => "delivered",
-                    _ => throw new System.Text.Json.JsonException(
+                    _ => throw new global::System.Text.Json.JsonException(
                         $"Unknown value '{value}' for enum StatusEnum."
                     ),
                 },

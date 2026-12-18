@@ -27,7 +27,7 @@ defmodule PetstoreClient.Models.PetFoodType do
   @doc "All allowed values as atoms."
   @spec all_values() :: [t(), ...]
   def all_values do
-    [dry(), wet()]
+    [__MODULE__.dry(), __MODULE__.wet()]
   end
 
   @doc "Map an atom to its wire string value."

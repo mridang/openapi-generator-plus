@@ -23,7 +23,7 @@ public record NullableBalance
     /// <c>PublishTrimmed</c>/Blazor WASM, unlike a parameterized
     /// <c>[JsonConstructor]</c>.
     /// </summary>
-    [System.Text.Json.Serialization.JsonConstructor]
+    [global::System.Text.Json.Serialization.JsonConstructor]
     public NullableBalance() { }
 
     /// <summary>
@@ -33,7 +33,7 @@ public record NullableBalance
     /// sites keep compiling. Its parameter names are never read by the
     /// serializer, so they are safe to trim.
     /// </summary>
-    [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
+    [global::System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
     public NullableBalance(decimal? balance)
     {
         this.Balance = balance;

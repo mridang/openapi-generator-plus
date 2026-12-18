@@ -200,6 +200,7 @@ class petstore_client.models.alias_containers.AliasContainers(petstore_client._t
 class petstore_client.models.alias_of_union.AliasOfUnion(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.allowance.Allowance(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.allowance_badge.AllowanceBadge(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.allowance_roles_value.AllowanceRolesValue(str, enum.Enum)
 class petstore_client.models.allowance_tier.AllowanceTier(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.api_response.ApiResponse(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.append_pet_note_request.AppendPetNoteRequest(petstore_client._types.ApiModel(pydantic.main.BaseModel))
@@ -288,6 +289,7 @@ class petstore_client.models.nullable_balance.NullableBalance(petstore_client._t
 class petstore_client.models.nullable_containers.NullableContainers(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.number_choice.NumberChoice(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.order.Order(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.package_roots.PackageRoots(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.packet.Packet(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.parcel.Parcel(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.parcel_list.ParcelList(petstore_client._types.ApiModel(pydantic.main.BaseModel))
@@ -434,6 +436,7 @@ export petstore_client.AliasContainers = petstore_client.models.alias_containers
 export petstore_client.AliasOfUnion = petstore_client.models.alias_of_union.AliasOfUnion
 export petstore_client.Allowance = petstore_client.models.allowance.Allowance
 export petstore_client.AllowanceBadge = petstore_client.models.allowance_badge.AllowanceBadge
+export petstore_client.AllowanceRolesValue = petstore_client.models.allowance_roles_value.AllowanceRolesValue
 export petstore_client.AllowanceTier = petstore_client.models.allowance_tier.AllowanceTier
 export petstore_client.ApiClient = petstore_client.api_client.ApiClient
 export petstore_client.ApiException = petstore_client.errors.ApiException
@@ -560,6 +563,7 @@ export petstore_client.OAuth2ServerException = petstore_client.errors.oauth2_ser
 export petstore_client.OAuth2TokenException = petstore_client.errors.oauth2_token_exception.OAuth2TokenException
 export petstore_client.OpenAPIException = petstore_client.errors.OpenAPIException
 export petstore_client.Order = petstore_client.models.order.Order
+export petstore_client.PackageRoots = petstore_client.models.package_roots.PackageRoots
 export petstore_client.Packet = petstore_client.models.packet.Packet
 export petstore_client.Page = petstore_client.page.Page
 export petstore_client.PaginationException = petstore_client.errors.pagination_exception.PaginationException
@@ -905,6 +909,7 @@ export petstore_client.models.AliasContainers = petstore_client.models.alias_con
 export petstore_client.models.AliasOfUnion = petstore_client.models.alias_of_union.AliasOfUnion
 export petstore_client.models.Allowance = petstore_client.models.allowance.Allowance
 export petstore_client.models.AllowanceBadge = petstore_client.models.allowance_badge.AllowanceBadge
+export petstore_client.models.AllowanceRolesValue = petstore_client.models.allowance_roles_value.AllowanceRolesValue
 export petstore_client.models.AllowanceTier = petstore_client.models.allowance_tier.AllowanceTier
 export petstore_client.models.ApiResponse = petstore_client.models.api_response.ApiResponse
 export petstore_client.models.AppendPetNoteRequest = petstore_client.models.append_pet_note_request.AppendPetNoteRequest
@@ -993,6 +998,7 @@ export petstore_client.models.NullableBalance = petstore_client.models.nullable_
 export petstore_client.models.NullableContainers = petstore_client.models.nullable_containers.NullableContainers
 export petstore_client.models.NumberChoice = petstore_client.models.number_choice.NumberChoice
 export petstore_client.models.Order = petstore_client.models.order.Order
+export petstore_client.models.PackageRoots = petstore_client.models.package_roots.PackageRoots
 export petstore_client.models.Packet = petstore_client.models.packet.Packet
 export petstore_client.models.Parcel = petstore_client.models.parcel.Parcel
 export petstore_client.models.ParcelList = petstore_client.models.parcel_list.ParcelList
@@ -3210,14 +3216,17 @@ petstore_client.models.allowance.Allowance.confirmed: petstore_client.models.all
 petstore_client.models.allowance.Allowance.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.allowance.Allowance.count: int | None
 petstore_client.models.allowance.Allowance.grade: petstore_client.models.allowance.AllowanceGradeEnum | None
+petstore_client.models.allowance.Allowance.history: list[petstore_client.models.allowance.Allowance] | None
 petstore_client.models.allowance.Allowance.label: str | None
 petstore_client.models.allowance.Allowance.limits: dict[str, int] | None
 petstore_client.models.allowance.Allowance.model_config: dict
 petstore_client.models.allowance.Allowance.offset: petstore_client.models.allowance.AllowanceOffsetEnum | None
 petstore_client.models.allowance.Allowance.parts: list[petstore_client.models.allowance_tier.AllowanceTier] | None
+petstore_client.models.allowance.Allowance.rate: decimal.Decimal | None
 petstore_client.models.allowance.Allowance.ratio: float | None
 petstore_client.models.allowance.Allowance.reference: petstore_client.models.reference.Reference | None
 petstore_client.models.allowance.Allowance.references_by_name: dict[str, petstore_client.models.reference.Reference] | None (alias 'referencesByName')
+petstore_client.models.allowance.Allowance.roles: dict[str, petstore_client.models.allowance_roles_value.AllowanceRolesValue] | None
 petstore_client.models.allowance.Allowance.rows: list[list[petstore_client.models.allowance_tier.AllowanceTier]] | None
 petstore_client.models.allowance.Allowance.step: int | None
 petstore_client.models.allowance.Allowance.tier: petstore_client.models.allowance_tier.AllowanceTier | None
@@ -3226,6 +3235,12 @@ petstore_client.models.allowance_badge.AllowanceBadge.__init__(self, /, **data: 
 petstore_client.models.allowance_badge.AllowanceBadge.code: str | None
 petstore_client.models.allowance_badge.AllowanceBadge.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.allowance_badge.AllowanceBadge.model_config: dict
+petstore_client.models.allowance_roles_value.AllowanceRolesValue.ADMIN = 'admin'
+petstore_client.models.allowance_roles_value.AllowanceRolesValue.GUEST = 'guest'
+petstore_client.models.allowance_roles_value.AllowanceRolesValue.__format__(self, format_spec)
+petstore_client.models.allowance_roles_value.AllowanceRolesValue.__new__(cls, value)
+petstore_client.models.allowance_roles_value.AllowanceRolesValue.__repr__(self)
+petstore_client.models.allowance_roles_value.AllowanceRolesValue.__str__(self) -> str
 petstore_client.models.allowance_tier.AllowanceTier.__init__(self, /, **data: Any) -> None
 petstore_client.models.allowance_tier.AllowanceTier.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.allowance_tier.AllowanceTier.extras: dict[str, str] | None
@@ -3700,6 +3715,7 @@ petstore_client.models.memo.Memo.__init__(self, /, **data: Any) -> None
 petstore_client.models.memo.Memo.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.memo.Memo.memo_id: str (alias 'memoId')
 petstore_client.models.memo.Memo.model_config: dict
+petstore_client.models.memo.Memo.roots: petstore_client.models.package_roots.PackageRoots | None
 petstore_client.models.memo.Memo.text: str | None
 petstore_client.models.metadata.Metadata.__init__(self, /, **data: Any) -> None
 petstore_client.models.metadata.Metadata.additional_properties: dict[str, str]
@@ -3781,6 +3797,13 @@ petstore_client.models.order.Order.quantity: int | None
 petstore_client.models.order.Order.ship_date: pydantic.types.AwareDatetime | None (alias 'shipDate')
 petstore_client.models.order.Order.status: petstore_client.models.order.OrderStatusEnum | None
 petstore_client.models.order.Order.tracking_id: uuid.UUID | None (alias 'trackingId')
+petstore_client.models.package_roots.PackageRoots.__init__(self, /, **data: Any) -> None
+petstore_client.models.package_roots.PackageRoots.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.package_roots.PackageRoots.java: str
+petstore_client.models.package_roots.PackageRoots.kind: petstore_client.models.package_roots.PackageRootsKindEnum | None
+petstore_client.models.package_roots.PackageRoots.model_config: dict
+petstore_client.models.package_roots.PackageRoots.system: str
+petstore_client.models.package_roots.PackageRoots.ui_control: petstore_client.models.package_roots.PackageRootsUiControlEnum | None (alias 'ui:control')
 petstore_client.models.packet.Packet.__init__(self, /, **data: Any) -> None
 petstore_client.models.packet.Packet.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.packet.Packet.kind: str

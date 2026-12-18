@@ -308,23 +308,26 @@ PetstoreClient.Allowance: conforms to Swift.Equatable
 PetstoreClient.Allowance: conforms to Swift.Hashable
 PetstoreClient.Allowance: conforms to Swift.Sendable
 PetstoreClient.Allowance: conforms to Swift.SendableMetatype
-PetstoreClient.Allowance: func copy(label: String?? = .none, count: Int?? = .none, ratio: Double?? = .none, grade: AllowanceGradeEnum?? = .none, offset: AllowanceOffsetEnum?? = .none, weight: AllowanceWeightEnum?? = .none, confirmed: AllowanceConfirmedEnum?? = .none, step: Int?? = .none, codes: [String]?? = .none, limits: [String: Int]?? = .none, tier: AllowanceTier?? = .none, parts: [AllowanceTier]?? = .none, rows: [[AllowanceTier]]?? = .none, byGroup: [String: [AllowanceTier]]?? = .none, reference: Reference?? = .none, referencesByName: [String: Reference]?? = .none, badges: Set<AllowanceBadge>?? = .none) -> Allowance
+PetstoreClient.Allowance: func copy(label: String?? = .none, count: Int?? = .none, ratio: Double?? = .none, grade: AllowanceGradeEnum?? = .none, offset: AllowanceOffsetEnum?? = .none, weight: AllowanceWeightEnum?? = .none, confirmed: AllowanceConfirmedEnum?? = .none, step: Int?? = .none, rate: Double?? = .none, codes: [String]?? = .none, limits: [String: Int]?? = .none, history: [Allowance]?? = .none, roles: [String: AllowanceRolesValue]?? = .none, tier: AllowanceTier?? = .none, parts: [AllowanceTier]?? = .none, rows: [[AllowanceTier]]?? = .none, byGroup: [String: [AllowanceTier]]?? = .none, reference: Reference?? = .none, referencesByName: [String: Reference]?? = .none, badges: Set<AllowanceBadge>?? = .none) -> Allowance
 PetstoreClient.Allowance: func encode(to: any Encoder) throws
 PetstoreClient.Allowance: init(from: any Decoder) throws
-PetstoreClient.Allowance: init(label: String? = nil, count: Int? = nil, ratio: Double? = nil, grade: AllowanceGradeEnum? = nil, offset: AllowanceOffsetEnum? = nil, weight: AllowanceWeightEnum? = AllowanceWeightEnum.number1Dot0, confirmed: AllowanceConfirmedEnum? = AllowanceConfirmedEnum._true, step: Int? = nil, codes: [String]? = nil, limits: [String: Int]? = nil, tier: AllowanceTier? = nil, parts: [AllowanceTier]? = nil, rows: [[AllowanceTier]]? = nil, byGroup: [String: [AllowanceTier]]? = nil, reference: Reference? = nil, referencesByName: [String: Reference]? = nil, badges: Set<AllowanceBadge>? = nil)
+PetstoreClient.Allowance: init(label: String? = nil, count: Int? = nil, ratio: Double? = nil, grade: AllowanceGradeEnum? = nil, offset: AllowanceOffsetEnum? = nil, weight: AllowanceWeightEnum? = AllowanceWeightEnum.number1Dot0, confirmed: AllowanceConfirmedEnum? = AllowanceConfirmedEnum._true, step: Int? = nil, rate: Double? = nil, codes: [String]? = nil, limits: [String: Int]? = nil, history: [Allowance]? = [], roles: [String: AllowanceRolesValue]? = nil, tier: AllowanceTier? = nil, parts: [AllowanceTier]? = nil, rows: [[AllowanceTier]]? = nil, byGroup: [String: [AllowanceTier]]? = nil, reference: Reference? = nil, referencesByName: [String: Reference]? = nil, badges: Set<AllowanceBadge>? = nil)
 PetstoreClient.Allowance: let badges: Set<AllowanceBadge>?
 PetstoreClient.Allowance: let byGroup: [String: [AllowanceTier]]?
 PetstoreClient.Allowance: let codes: [String]?
 PetstoreClient.Allowance: let confirmed: AllowanceConfirmedEnum?
 PetstoreClient.Allowance: let count: Int?
 PetstoreClient.Allowance: let grade: AllowanceGradeEnum?
+PetstoreClient.Allowance: let history: [Allowance]?
 PetstoreClient.Allowance: let label: String?
 PetstoreClient.Allowance: let limits: [String: Int]?
 PetstoreClient.Allowance: let offset: AllowanceOffsetEnum?
 PetstoreClient.Allowance: let parts: [AllowanceTier]?
+PetstoreClient.Allowance: let rate: Double?
 PetstoreClient.Allowance: let ratio: Double?
 PetstoreClient.Allowance: let reference: Reference?
 PetstoreClient.Allowance: let referencesByName: [String: Reference]?
+PetstoreClient.Allowance: let roles: [String: AllowanceRolesValue]?
 PetstoreClient.Allowance: let rows: [[AllowanceTier]]?
 PetstoreClient.Allowance: let step: Int?
 PetstoreClient.Allowance: let tier: AllowanceTier?
@@ -381,6 +384,19 @@ PetstoreClient.AllowanceOffsetEnum: conforms to Swift.Sendable
 PetstoreClient.AllowanceOffsetEnum: conforms to Swift.SendableMetatype
 PetstoreClient.AllowanceOffsetEnum: init?(rawValue: Int)
 PetstoreClient.AllowanceOffsetEnum: var description: String { get }
+PetstoreClient.AllowanceRolesValue: case admin
+PetstoreClient.AllowanceRolesValue: case guest
+PetstoreClient.AllowanceRolesValue: conforms to Swift.CaseIterable
+PetstoreClient.AllowanceRolesValue: conforms to Swift.CustomStringConvertible
+PetstoreClient.AllowanceRolesValue: conforms to Swift.Decodable
+PetstoreClient.AllowanceRolesValue: conforms to Swift.Encodable
+PetstoreClient.AllowanceRolesValue: conforms to Swift.Equatable
+PetstoreClient.AllowanceRolesValue: conforms to Swift.Hashable
+PetstoreClient.AllowanceRolesValue: conforms to Swift.RawRepresentable
+PetstoreClient.AllowanceRolesValue: conforms to Swift.Sendable
+PetstoreClient.AllowanceRolesValue: conforms to Swift.SendableMetatype
+PetstoreClient.AllowanceRolesValue: init?(rawValue: String)
+PetstoreClient.AllowanceRolesValue: var description: String { get }
 PetstoreClient.AllowanceTier: conforms to Swift.Decodable
 PetstoreClient.AllowanceTier: conforms to Swift.Encodable
 PetstoreClient.AllowanceTier: conforms to Swift.Equatable
@@ -2750,11 +2766,12 @@ PetstoreClient.Memo: conforms to Swift.Equatable
 PetstoreClient.Memo: conforms to Swift.Hashable
 PetstoreClient.Memo: conforms to Swift.Sendable
 PetstoreClient.Memo: conforms to Swift.SendableMetatype
-PetstoreClient.Memo: func copy(memoId: String? = nil, text: String?? = .none) -> Memo
+PetstoreClient.Memo: func copy(memoId: String? = nil, text: String?? = .none, roots: PackageRoots?? = .none) -> Memo
 PetstoreClient.Memo: func encode(to: any Encoder) throws
 PetstoreClient.Memo: init(from: any Decoder) throws
-PetstoreClient.Memo: init(memoId: String, text: String? = nil)
+PetstoreClient.Memo: init(memoId: String, text: String? = nil, roots: PackageRoots? = nil)
 PetstoreClient.Memo: let memoId: String
+PetstoreClient.Memo: let roots: PackageRoots?
 PetstoreClient.Memo: let text: String?
 PetstoreClient.Metadata: conforms to Swift.Decodable
 PetstoreClient.Metadata: conforms to Swift.Encodable
@@ -3214,6 +3231,46 @@ PetstoreClient.OrderStatusEnum: conforms to Swift.Sendable
 PetstoreClient.OrderStatusEnum: conforms to Swift.SendableMetatype
 PetstoreClient.OrderStatusEnum: init?(rawValue: String)
 PetstoreClient.OrderStatusEnum: var description: String { get }
+PetstoreClient.PackageRoots: conforms to Swift.Decodable
+PetstoreClient.PackageRoots: conforms to Swift.Encodable
+PetstoreClient.PackageRoots: conforms to Swift.Equatable
+PetstoreClient.PackageRoots: conforms to Swift.Hashable
+PetstoreClient.PackageRoots: conforms to Swift.Sendable
+PetstoreClient.PackageRoots: conforms to Swift.SendableMetatype
+PetstoreClient.PackageRoots: func copy(java: String? = nil, system: String? = nil, kind: PackageRootsKindEnum?? = .none, uiControl: PackageRootsUiControlEnum?? = .none) -> PackageRoots
+PetstoreClient.PackageRoots: func encode(to: any Encoder) throws
+PetstoreClient.PackageRoots: init(from: any Decoder) throws
+PetstoreClient.PackageRoots: init(java: String, system: String, kind: PackageRootsKindEnum? = nil, uiControl: PackageRootsUiControlEnum? = PackageRootsUiControlEnum.input)
+PetstoreClient.PackageRoots: let java: String
+PetstoreClient.PackageRoots: let kind: PackageRootsKindEnum?
+PetstoreClient.PackageRoots: let system: String
+PetstoreClient.PackageRoots: let uiControl: PackageRootsUiControlEnum?
+PetstoreClient.PackageRootsKindEnum: case alpha
+PetstoreClient.PackageRootsKindEnum: case beta
+PetstoreClient.PackageRootsKindEnum: case node
+PetstoreClient.PackageRootsKindEnum: conforms to Swift.CaseIterable
+PetstoreClient.PackageRootsKindEnum: conforms to Swift.CustomStringConvertible
+PetstoreClient.PackageRootsKindEnum: conforms to Swift.Decodable
+PetstoreClient.PackageRootsKindEnum: conforms to Swift.Encodable
+PetstoreClient.PackageRootsKindEnum: conforms to Swift.Equatable
+PetstoreClient.PackageRootsKindEnum: conforms to Swift.Hashable
+PetstoreClient.PackageRootsKindEnum: conforms to Swift.RawRepresentable
+PetstoreClient.PackageRootsKindEnum: conforms to Swift.Sendable
+PetstoreClient.PackageRootsKindEnum: conforms to Swift.SendableMetatype
+PetstoreClient.PackageRootsKindEnum: init?(rawValue: String)
+PetstoreClient.PackageRootsKindEnum: var description: String { get }
+PetstoreClient.PackageRootsUiControlEnum: case input
+PetstoreClient.PackageRootsUiControlEnum: conforms to Swift.CaseIterable
+PetstoreClient.PackageRootsUiControlEnum: conforms to Swift.CustomStringConvertible
+PetstoreClient.PackageRootsUiControlEnum: conforms to Swift.Decodable
+PetstoreClient.PackageRootsUiControlEnum: conforms to Swift.Encodable
+PetstoreClient.PackageRootsUiControlEnum: conforms to Swift.Equatable
+PetstoreClient.PackageRootsUiControlEnum: conforms to Swift.Hashable
+PetstoreClient.PackageRootsUiControlEnum: conforms to Swift.RawRepresentable
+PetstoreClient.PackageRootsUiControlEnum: conforms to Swift.Sendable
+PetstoreClient.PackageRootsUiControlEnum: conforms to Swift.SendableMetatype
+PetstoreClient.PackageRootsUiControlEnum: init?(rawValue: String)
+PetstoreClient.PackageRootsUiControlEnum: var description: String { get }
 PetstoreClient.Packet: conforms to Swift.Decodable
 PetstoreClient.Packet: conforms to Swift.Encodable
 PetstoreClient.Packet: conforms to Swift.Equatable
@@ -6496,6 +6553,7 @@ PetstoreClient: enum AdoptionStatusEnum
 PetstoreClient: enum AllowanceConfirmedEnum
 PetstoreClient: enum AllowanceGradeEnum
 PetstoreClient: enum AllowanceOffsetEnum
+PetstoreClient: enum AllowanceRolesValue
 PetstoreClient: enum AllowanceWeightEnum
 PetstoreClient: enum ApiKeyLocation
 PetstoreClient: enum Availability
@@ -6529,6 +6587,8 @@ PetstoreClient: enum LinesEntryTypeEnum
 PetstoreClient: enum OAuth2AuthorizationCodeException
 PetstoreClient: enum OAuth2TokenException
 PetstoreClient: enum OrderStatusEnum
+PetstoreClient: enum PackageRootsKindEnum
+PetstoreClient: enum PackageRootsUiControlEnum
 PetstoreClient: enum PetFoodType
 PetstoreClient: enum PetStatusEnum
 PetstoreClient: enum PetWithOwnerStatusEnum
@@ -6808,6 +6868,7 @@ PetstoreClient: struct OAuth2ServerException
 PetstoreClient: struct OptionsMemoOptions
 PetstoreClient: struct OptionsMemoResponseHeaders
 PetstoreClient: struct Order
+PetstoreClient: struct PackageRoots
 PetstoreClient: struct Packet
 PetstoreClient: struct Page<T, C> where T: Sendable, C: Sendable
 PetstoreClient: struct PaginationException

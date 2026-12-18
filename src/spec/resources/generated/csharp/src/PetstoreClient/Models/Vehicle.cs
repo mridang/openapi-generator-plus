@@ -18,56 +18,66 @@ public abstract record Vehicle : global::System.Text.Json.Serialization.IJsonOnD
     /// <summary>
     /// Reads this base type by its discriminator and decodes the subtype that
     /// the value names (classic allOf inheritance). A missing or unknown value
-    /// fails with a <see cref="System.Text.Json.JsonException"/> that names it.
+    /// fails with a <see cref="global::System.Text.Json.JsonException"/> that names it.
     /// </summary>
     private sealed class VehicleConverter : JsonConverter<Vehicle>
     {
         public override Vehicle? Read(
-            ref System.Text.Json.Utf8JsonReader reader,
+            ref global::System.Text.Json.Utf8JsonReader reader,
             Type typeToConvert,
-            System.Text.Json.JsonSerializerOptions options
+            global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            using System.Text.Json.JsonDocument doc = System.Text.Json.JsonDocument.ParseValue(
-                ref reader
-            );
+            using global::System.Text.Json.JsonDocument doc =
+                global::System.Text.Json.JsonDocument.ParseValue(ref reader);
             string raw = doc.RootElement.GetRawText();
             if (
-                doc.RootElement.TryGetProperty("vehicleType", out System.Text.Json.JsonElement disc)
-                && disc.ValueKind != System.Text.Json.JsonValueKind.Null
+                doc.RootElement.TryGetProperty(
+                    "vehicleType",
+                    out global::System.Text.Json.JsonElement disc
+                )
+                && disc.ValueKind != global::System.Text.Json.JsonValueKind.Null
             )
             {
                 if (
-                    disc.ValueKind != System.Text.Json.JsonValueKind.String
-                    && disc.ValueKind != System.Text.Json.JsonValueKind.Null
+                    disc.ValueKind != global::System.Text.Json.JsonValueKind.String
+                    && disc.ValueKind != global::System.Text.Json.JsonValueKind.Null
                 )
                 {
-                    throw new System.Text.Json.JsonException(
+                    throw new global::System.Text.Json.JsonException(
                         $"Discriminator property 'vehicleType' of Vehicle must be a string, got {disc.ValueKind}"
                     );
                 }
                 string? discValue = disc.GetString();
                 return discValue switch
                 {
-                    "car" => System.Text.Json.JsonSerializer.Deserialize<Car>(raw, options),
-                    "truck" => System.Text.Json.JsonSerializer.Deserialize<Truck>(raw, options),
-                    _ => throw new System.Text.Json.JsonException(
+                    "car" => global::System.Text.Json.JsonSerializer.Deserialize<Car>(raw, options),
+                    "truck" => global::System.Text.Json.JsonSerializer.Deserialize<Truck>(
+                        raw,
+                        options
+                    ),
+                    _ => throw new global::System.Text.Json.JsonException(
                         $"Unknown discriminator value for Vehicle: '{discValue}'"
                     ),
                 };
             }
-            throw new System.Text.Json.JsonException(
+            throw new global::System.Text.Json.JsonException(
                 "Missing discriminator property 'vehicleType'"
             );
         }
 
         public override void Write(
-            System.Text.Json.Utf8JsonWriter writer,
+            global::System.Text.Json.Utf8JsonWriter writer,
             Vehicle value,
-            System.Text.Json.JsonSerializerOptions options
+            global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            System.Text.Json.JsonSerializer.Serialize(writer, value, value.GetType(), options);
+            global::System.Text.Json.JsonSerializer.Serialize(
+                writer,
+                value,
+                value.GetType(),
+                options
+            );
         }
     }
 
@@ -80,7 +90,7 @@ public abstract record Vehicle : global::System.Text.Json.Serialization.IJsonOnD
     /// <c>PublishTrimmed</c>/Blazor WASM, unlike a parameterized
     /// <c>[JsonConstructor]</c>.
     /// </summary>
-    [System.Text.Json.Serialization.JsonConstructor]
+    [global::System.Text.Json.Serialization.JsonConstructor]
     protected Vehicle() { }
 
     /// <summary>
@@ -90,7 +100,7 @@ public abstract record Vehicle : global::System.Text.Json.Serialization.IJsonOnD
     /// sites keep compiling. Its parameter names are never read by the
     /// serializer, so they are safe to trim.
     /// </summary>
-    [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
+    [global::System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
     protected Vehicle(string vehicleType, string plate)
     {
         this.VehicleType = vehicleType;
@@ -120,7 +130,7 @@ public abstract record Vehicle : global::System.Text.Json.Serialization.IJsonOnD
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
-    /// <see cref="System.Text.Json.JsonException"/>. Nothing is checked when a
+    /// <see cref="global::System.Text.Json.JsonException"/>. Nothing is checked when a
     /// model is constructed in code: the check belongs to decoding only.
     /// </summary>
     public virtual void OnDeserialized()

@@ -202,6 +202,12 @@ void _checkAllowance(Allowance value, String prefix) {
       _fail(path, 'must be a multiple of 5');
     }
   }
+  if (value.rate case final field?) {
+    final path = _at(prefix, 'rate');
+    if (!_multipleOf(field, 0.01)) {
+      _fail(path, 'must be a multiple of 0.01');
+    }
+  }
   if (value.codes case final field?) {
     final path = _at(prefix, 'codes');
     if (_shorter(field.length, 1)) {
@@ -218,6 +224,12 @@ void _checkAllowance(Allowance value, String prefix) {
     }
     if (_longer(field.length, 2)) {
       _fail(path, 'must have at most 2 properties');
+    }
+  }
+  if (value.history case final field?) {
+    final path = _at(prefix, 'history');
+    for (final (i, item) in field.indexed) {
+      _validateValue(item, '$path[$i].');
     }
   }
   if (value.tier case final field?) {

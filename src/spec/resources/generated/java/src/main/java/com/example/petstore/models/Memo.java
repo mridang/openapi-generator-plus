@@ -26,6 +26,11 @@ public class Memo {
   @Nullable
   public final String text;
 
+  /** The {@code roots} property. */
+  @JsonProperty("roots")
+  @Nullable
+  public final PackageRoots roots;
+
   /**
    * Creates an instance with all required properties.
    *
@@ -42,6 +47,7 @@ public class Memo {
     builder.requireNullableProperties();
     this.memoId = java.util.Objects.requireNonNull(builder.memoId, "memoId is required");
     this.text = builder.text;
+    this.roots = builder.roots;
   }
 
   /**
@@ -63,6 +69,7 @@ public class Memo {
     Builder builder = new Builder();
     builder.memoId = this.memoId;
     builder.text = this.text;
+    builder.roots = this.roots;
     return builder;
   }
 
@@ -77,6 +84,7 @@ public class Memo {
   public static final class Builder {
     @Nullable private String memoId;
     @Nullable private String text;
+    @Nullable private PackageRoots roots;
 
     private Builder() {}
 
@@ -101,6 +109,18 @@ public class Memo {
     @JsonProperty("text")
     public Builder text(@Nullable String text) {
       this.text = text;
+      return this;
+    }
+
+    /**
+     * Sets the "roots" property.
+     *
+     * @param roots the new value
+     * @return this builder
+     */
+    @JsonProperty("roots")
+    public Builder roots(@Nullable PackageRoots roots) {
+      this.roots = roots;
       return this;
     }
 
@@ -133,12 +153,13 @@ public class Memo {
       return false;
     }
     return java.util.Objects.equals(this.memoId, other.memoId)
-        && java.util.Objects.equals(this.text, other.text);
+        && java.util.Objects.equals(this.text, other.text)
+        && java.util.Objects.equals(this.roots, other.roots);
   }
 
   @Override
   public int hashCode() {
-    return java.util.Objects.hash(memoId, text);
+    return java.util.Objects.hash(memoId, text, roots);
   }
 
   @Override
@@ -147,6 +168,7 @@ public class Memo {
     sb.append(getClass().getSimpleName()).append("{");
     sb.append("memoId=").append(memoId);
     sb.append(", text=").append(text);
+    sb.append(", roots=").append(roots);
     sb.append("}");
     return sb.toString();
   }

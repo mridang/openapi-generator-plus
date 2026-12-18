@@ -1360,13 +1360,16 @@ Petstore::Client::Models::Allowance#attribute codes?: Array<String>
 Petstore::Client::Models::Allowance#attribute confirmed?: Allowance::ConfirmedEnum
 Petstore::Client::Models::Allowance#attribute count?: Integer
 Petstore::Client::Models::Allowance#attribute grade?: Allowance::GradeEnum
+Petstore::Client::Models::Allowance#attribute history?: Array<Allowance>
 Petstore::Client::Models::Allowance#attribute label?: String
 Petstore::Client::Models::Allowance#attribute limits?: Hash<String, Integer>
 Petstore::Client::Models::Allowance#attribute offset?: Allowance::OffsetEnum
 Petstore::Client::Models::Allowance#attribute parts?: Array<AllowanceTier>
+Petstore::Client::Models::Allowance#attribute rate?: BigDecimal
 Petstore::Client::Models::Allowance#attribute ratio?: Float
 Petstore::Client::Models::Allowance#attribute reference?: Reference
 Petstore::Client::Models::Allowance#attribute references_by_name?: Hash<String, Reference>
+Petstore::Client::Models::Allowance#attribute roles?: Hash<String, AllowanceRolesValue>
 Petstore::Client::Models::Allowance#attribute rows?: Array<Array<AllowanceTier>>
 Petstore::Client::Models::Allowance#attribute step?: Integer
 Petstore::Client::Models::Allowance#attribute tier?: AllowanceTier
@@ -1410,6 +1413,11 @@ Petstore::Client::Models::AllowanceBadge::JSON_KEY_MAP = Hash
 Petstore::Client::Models::AllowanceBadge::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::AllowanceBadge::OPENAPI_TYPES = Hash
 Petstore::Client::Models::AllowanceBadge::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::AllowanceRolesValue.all_vars()
+Petstore::Client::Models::AllowanceRolesValue.validate!(value) [doc param value: Object; raise: ArgumentError; return: Object]
+Petstore::Client::Models::AllowanceRolesValue::ADMIN = "admin"
+Petstore::Client::Models::AllowanceRolesValue::GUEST = "guest"
+Petstore::Client::Models::AllowanceRolesValue::VALUES = ["admin", "guest"]
 Petstore::Client::Models::AllowanceTier#attribute extras?: Hash<String, String>
 Petstore::Client::Models::AllowanceTier#attribute level?: Integer
 Petstore::Client::Models::AllowanceTier#attribute meta?: Object
@@ -2255,6 +2263,7 @@ Petstore::Client::Models::MemberNotFound::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::MemberNotFound::OPENAPI_TYPES = Hash
 Petstore::Client::Models::MemberNotFound::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::Memo#attribute memo_id: String
+Petstore::Client::Models::Memo#attribute roots?: PackageRoots
 Petstore::Client::Models::Memo#attribute text?: String
 Petstore::Client::Models::Memo#inspect() [doc return: String]
 Petstore::Client::Models::Memo#to_s()
@@ -2420,6 +2429,28 @@ Petstore::Client::Models::Order::StatusEnum::APPROVED = "approved"
 Petstore::Client::Models::Order::StatusEnum::DELIVERED = "delivered"
 Petstore::Client::Models::Order::StatusEnum::PLACED = "placed"
 Petstore::Client::Models::Order::StatusEnum::VALUES = ["placed", "approved", "delivered"]
+Petstore::Client::Models::PackageRoots#attribute java: String
+Petstore::Client::Models::PackageRoots#attribute kind?: PackageRoots::KindEnum
+Petstore::Client::Models::PackageRoots#attribute system: String
+Petstore::Client::Models::PackageRoots#attribute ui_control?: PackageRoots::UiControlEnum
+Petstore::Client::Models::PackageRoots#inspect() [doc return: String]
+Petstore::Client::Models::PackageRoots#to_s()
+Petstore::Client::Models::PackageRoots#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: PackageRoots]
+Petstore::Client::Models::PackageRoots::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::PackageRoots::JSON_KEY_MAP = Hash
+Petstore::Client::Models::PackageRoots::KindEnum.all_vars()
+Petstore::Client::Models::PackageRoots::KindEnum.validate!(value) [doc param value: Object; raise: ArgumentError; return: Object]
+Petstore::Client::Models::PackageRoots::KindEnum::ALPHA = "alpha"
+Petstore::Client::Models::PackageRoots::KindEnum::BETA = "beta"
+Petstore::Client::Models::PackageRoots::KindEnum::NODE = "node"
+Petstore::Client::Models::PackageRoots::KindEnum::VALUES = ["alpha", "beta", "node"]
+Petstore::Client::Models::PackageRoots::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::PackageRoots::OPENAPI_TYPES = Hash
+Petstore::Client::Models::PackageRoots::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::PackageRoots::UiControlEnum.all_vars()
+Petstore::Client::Models::PackageRoots::UiControlEnum.validate!(value) [doc param value: Object; raise: ArgumentError; return: Object]
+Petstore::Client::Models::PackageRoots::UiControlEnum::INPUT = "input"
+Petstore::Client::Models::PackageRoots::UiControlEnum::VALUES = ["input"]
 Petstore::Client::Models::Packet#attribute kind: String
 Petstore::Client::Models::Packet#attribute weight_kg?: Float
 Petstore::Client::Models::Packet#inspect() [doc return: String]
@@ -4034,6 +4065,7 @@ class Petstore::Client::Models::Allowance::GradeEnum
 class Petstore::Client::Models::Allowance::OffsetEnum
 class Petstore::Client::Models::Allowance::WeightEnum
 class Petstore::Client::Models::AllowanceBadge < Dry::Struct
+class Petstore::Client::Models::AllowanceRolesValue
 class Petstore::Client::Models::AllowanceTier < Dry::Struct
 class Petstore::Client::Models::ApiResponse < Dry::Struct
 class Petstore::Client::Models::AppendPetNoteRequest < Dry::Struct
@@ -4131,6 +4163,9 @@ class Petstore::Client::Models::NullableContainers < Dry::Struct
 class Petstore::Client::Models::NumberChoice < Dry::Struct
 class Petstore::Client::Models::Order < Dry::Struct
 class Petstore::Client::Models::Order::StatusEnum
+class Petstore::Client::Models::PackageRoots < Dry::Struct
+class Petstore::Client::Models::PackageRoots::KindEnum
+class Petstore::Client::Models::PackageRoots::UiControlEnum
 class Petstore::Client::Models::Packet < Dry::Struct
 class Petstore::Client::Models::ParcelList < Dry::Struct
 class Petstore::Client::Models::ParcelListParcelsItem < Dry::Struct

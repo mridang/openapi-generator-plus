@@ -33,7 +33,7 @@ defmodule PetstoreClient.Models.Separator do
   @doc "All allowed values as atoms."
   @spec all_values() :: [t(), ...]
   def all_values do
-    [space_1(), value_0040_0040(), a_b(), a_b_2()]
+    [__MODULE__.space_1(), __MODULE__.value_0040_0040(), __MODULE__.a_b(), __MODULE__.a_b_2()]
   end
 
   @doc "Map an atom to its wire string value."

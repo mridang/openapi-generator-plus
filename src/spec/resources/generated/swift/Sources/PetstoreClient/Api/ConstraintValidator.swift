@@ -285,6 +285,15 @@ extension Allowance: ConstraintValidated {
       ]
     ),
     (
+      "rate",
+      [
+        ConstraintCheck(
+          .multipleOf,
+          limit: 0.01,
+          rule: "must be a multiple of 0.01")
+      ]
+    ),
+    (
       "codes",
       [
         ConstraintCheck(
@@ -326,11 +335,15 @@ extension Allowance: ConstraintValidated {
       self.step, path: ConstraintValidator.join(path, "step"),
       checks: Self.constraintChecks.first { $0.name == "step" }?.checks ?? [])
     try ConstraintValidator.check(
+      self.rate, path: ConstraintValidator.join(path, "rate"),
+      checks: Self.constraintChecks.first { $0.name == "rate" }?.checks ?? [])
+    try ConstraintValidator.check(
       self.codes, path: ConstraintValidator.join(path, "codes"),
       checks: Self.constraintChecks.first { $0.name == "codes" }?.checks ?? [])
     try ConstraintValidator.check(
       self.limits, path: ConstraintValidator.join(path, "limits"),
       checks: Self.constraintChecks.first { $0.name == "limits" }?.checks ?? [])
+    try self.history.validateConstraints(path: ConstraintValidator.join(path, "history"))
     try self.tier.validateConstraints(path: ConstraintValidator.join(path, "tier"))
     try self.parts.validateConstraints(path: ConstraintValidator.join(path, "parts"))
     try self.badges.validateConstraints(path: ConstraintValidator.join(path, "badges"))

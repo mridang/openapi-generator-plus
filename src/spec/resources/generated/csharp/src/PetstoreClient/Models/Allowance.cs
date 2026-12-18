@@ -154,12 +154,12 @@ public record Allowance
     private sealed class WeightEnumConverter : JsonConverter<WeightEnum>
     {
         public override WeightEnum Read(
-            ref System.Text.Json.Utf8JsonReader reader,
+            ref global::System.Text.Json.Utf8JsonReader reader,
             Type typeToConvert,
-            System.Text.Json.JsonSerializerOptions options
+            global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            double? value = System.Text.Json.JsonSerializer.Deserialize<double>(
+            double? value = global::System.Text.Json.JsonSerializer.Deserialize<double>(
                 ref reader,
                 options
             );
@@ -168,26 +168,26 @@ public record Allowance
                 0.5 => WeightEnum.Number0Dot5,
                 1.0 => WeightEnum.Number1Dot0,
                 2.5 => WeightEnum.Number2Dot5,
-                _ => throw new System.Text.Json.JsonException(
+                _ => throw new global::System.Text.Json.JsonException(
                     $"Unknown value '{value}' for enum WeightEnum."
                 ),
             };
         }
 
         public override void Write(
-            System.Text.Json.Utf8JsonWriter writer,
+            global::System.Text.Json.Utf8JsonWriter writer,
             WeightEnum value,
-            System.Text.Json.JsonSerializerOptions options
+            global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            System.Text.Json.JsonSerializer.Serialize(
+            global::System.Text.Json.JsonSerializer.Serialize(
                 writer,
                 value switch
                 {
                     WeightEnum.Number0Dot5 => 0.5,
                     WeightEnum.Number1Dot0 => 1.0,
                     WeightEnum.Number2Dot5 => 2.5,
-                    _ => throw new System.Text.Json.JsonException(
+                    _ => throw new global::System.Text.Json.JsonException(
                         $"Unknown value '{value}' for enum WeightEnum."
                     ),
                 },
@@ -210,33 +210,36 @@ public record Allowance
     private sealed class ConfirmedEnumConverter : JsonConverter<ConfirmedEnum>
     {
         public override ConfirmedEnum Read(
-            ref System.Text.Json.Utf8JsonReader reader,
+            ref global::System.Text.Json.Utf8JsonReader reader,
             Type typeToConvert,
-            System.Text.Json.JsonSerializerOptions options
+            global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            bool? value = System.Text.Json.JsonSerializer.Deserialize<bool>(ref reader, options);
+            bool? value = global::System.Text.Json.JsonSerializer.Deserialize<bool>(
+                ref reader,
+                options
+            );
             return value switch
             {
                 true => ConfirmedEnum.True,
-                _ => throw new System.Text.Json.JsonException(
+                _ => throw new global::System.Text.Json.JsonException(
                     $"Unknown value '{value}' for enum ConfirmedEnum."
                 ),
             };
         }
 
         public override void Write(
-            System.Text.Json.Utf8JsonWriter writer,
+            global::System.Text.Json.Utf8JsonWriter writer,
             ConfirmedEnum value,
-            System.Text.Json.JsonSerializerOptions options
+            global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            System.Text.Json.JsonSerializer.Serialize(
+            global::System.Text.Json.JsonSerializer.Serialize(
                 writer,
                 value switch
                 {
                     ConfirmedEnum.True => true,
-                    _ => throw new System.Text.Json.JsonException(
+                    _ => throw new global::System.Text.Json.JsonException(
                         $"Unknown value '{value}' for enum ConfirmedEnum."
                     ),
                 },
@@ -269,11 +272,20 @@ public record Allowance
     [JsonPropertyName("step")]
     public int? Step { get; init; }
 
+    [JsonPropertyName("rate")]
+    public decimal? Rate { get; init; }
+
     [JsonPropertyName("codes")]
     public List<string>? Codes { get; init; }
 
     [JsonPropertyName("limits")]
     public Dictionary<string, int>? Limits { get; init; }
+
+    [JsonPropertyName("history")]
+    public List<Allowance>? History { get; init; } = [];
+
+    [JsonPropertyName("roles")]
+    public Dictionary<string, AllowanceRolesValue>? Roles { get; init; }
 
     [JsonPropertyName("tier")]
     public AllowanceTier? Tier { get; init; }
@@ -313,6 +325,7 @@ public record Allowance
                         other.Confirmed
                     )
                     && EqualityComparer<int?>.Default.Equals(this.Step, other.Step)
+                    && EqualityComparer<decimal?>.Default.Equals(this.Rate, other.Rate)
                     && global::PetstoreClient.ObjectSerializer.StructuralEquals(
                         this.Codes,
                         other.Codes
@@ -320,6 +333,14 @@ public record Allowance
                     && global::PetstoreClient.ObjectSerializer.StructuralEquals(
                         this.Limits,
                         other.Limits
+                    )
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.History,
+                        other.History
+                    )
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.Roles,
+                        other.Roles
                     )
                     && EqualityComparer<AllowanceTier?>.Default.Equals(this.Tier, other.Tier)
                     && global::PetstoreClient.ObjectSerializer.StructuralEquals(
@@ -357,8 +378,11 @@ public record Allowance
         hash.Add(this.Weight);
         hash.Add(this.Confirmed);
         hash.Add(this.Step);
+        hash.Add(this.Rate);
         hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Codes));
         hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Limits));
+        hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.History));
+        hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Roles));
         hash.Add(this.Tier);
         hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Parts));
         hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Rows));
@@ -385,9 +409,13 @@ public record Allowance
         sb.Append(", Confirmed=")
             .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Confirmed));
         sb.Append(", Step=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Step));
+        sb.Append(", Rate=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Rate));
         sb.Append(", Codes=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Codes));
         sb.Append(", Limits=")
             .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Limits));
+        sb.Append(", History=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.History));
+        sb.Append(", Roles=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Roles));
         sb.Append(", Tier=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Tier));
         sb.Append(", Parts=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Parts));
         sb.Append(", Rows=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Rows));

@@ -32,7 +32,7 @@ defmodule PetstoreClient.Models.Defaults do
     @doc "All allowed values as atoms."
     @spec all_values() :: [t(), ...]
     def all_values do
-      [low(), medium(), high()]
+      [__MODULE__.low(), __MODULE__.medium(), __MODULE__.high()]
     end
 
     @doc "Map an atom to its wire value."

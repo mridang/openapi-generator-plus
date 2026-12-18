@@ -252,6 +252,7 @@ enum petstore::models::AliasOfUnion
 enum petstore::models::AllowanceConfirmedEnum
 enum petstore::models::AllowanceGradeEnum
 enum petstore::models::AllowanceOffsetEnum
+enum petstore::models::AllowanceRolesValue
 enum petstore::models::AllowanceWeightEnum
 enum petstore::models::AuditShelvesResponse
 enum petstore::models::Availability
@@ -282,6 +283,8 @@ enum petstore::models::LabelFilter
 enum petstore::models::LabelOrNote
 enum petstore::models::LinesEntryTypeEnum
 enum petstore::models::OrderStatusEnum
+enum petstore::models::PackageRootsKindEnum
+enum petstore::models::PackageRootsUiControlEnum
 enum petstore::models::Parcel
 enum petstore::models::ParcelSeal
 enum petstore::models::PetFood
@@ -931,13 +934,16 @@ field petstore::models::Allowance::codes: Option<Vec<String>>
 field petstore::models::Allowance::confirmed: Option<petstore::models::AllowanceConfirmedEnum>
 field petstore::models::Allowance::count: Option<i32>
 field petstore::models::Allowance::grade: Option<petstore::models::AllowanceGradeEnum>
+field petstore::models::Allowance::history: Option<Vec<petstore::models::Allowance>>
 field petstore::models::Allowance::label: Option<String>
 field petstore::models::Allowance::limits: Option<HashMap<String, i32>>
 field petstore::models::Allowance::offset: Option<petstore::models::AllowanceOffsetEnum>
 field petstore::models::Allowance::parts: Option<Vec<petstore::models::AllowanceTier>>
+field petstore::models::Allowance::rate: Option<f64>
 field petstore::models::Allowance::ratio: Option<f64>
 field petstore::models::Allowance::reference: Option<petstore::models::Reference>
 field petstore::models::Allowance::references_by_name: Option<HashMap<String, petstore::models::Reference>>
+field petstore::models::Allowance::roles: Option<HashMap<String, petstore::models::AllowanceRolesValue>>
 field petstore::models::Allowance::rows: Option<Vec<Vec<petstore::models::AllowanceTier>>>
 field petstore::models::Allowance::step: Option<i32>
 field petstore::models::Allowance::tier: Option<petstore::models::AllowanceTier>
@@ -1109,6 +1115,7 @@ field petstore::models::Medication::notes: Option<String>
 field petstore::models::MemberNotFound::code: Option<i32>
 field petstore::models::MemberNotFound::detail: Option<String>
 field petstore::models::Memo::memo_id: String
+field petstore::models::Memo::roots: Option<petstore::models::PackageRoots>
 field petstore::models::Memo::text: Option<String>
 field petstore::models::Metadata::additional_properties: HashMap<String, String>
 field petstore::models::Metadata::created_at: Option<petstore::date_time::DateTime>
@@ -1147,6 +1154,10 @@ field petstore::models::Order::quantity: Option<i32>
 field petstore::models::Order::ship_date: Option<petstore::date_time::DateTime>
 field petstore::models::Order::status: Option<petstore::models::OrderStatusEnum>
 field petstore::models::Order::tracking_id: Option<uuid::Uuid>
+field petstore::models::PackageRoots::java: String
+field petstore::models::PackageRoots::kind: Option<petstore::models::PackageRootsKindEnum>
+field petstore::models::PackageRoots::system: String
+field petstore::models::PackageRoots::ui_control: Option<petstore::models::PackageRootsUiControlEnum>
 field petstore::models::Packet::kind: String
 field petstore::models::Packet::weight_kg: Option<f64>
 field petstore::models::ParcelList::page_size: Option<i64>
@@ -2700,13 +2711,16 @@ fn petstore::models::Allowance::with_codes(self, Vec<String>) -> Self
 fn petstore::models::Allowance::with_confirmed(self, petstore::models::AllowanceConfirmedEnum) -> Self
 fn petstore::models::Allowance::with_count(self, i32) -> Self
 fn petstore::models::Allowance::with_grade(self, petstore::models::AllowanceGradeEnum) -> Self
+fn petstore::models::Allowance::with_history(self, Vec<petstore::models::Allowance>) -> Self
 fn petstore::models::Allowance::with_label(self, String) -> Self
 fn petstore::models::Allowance::with_limits(self, HashMap<String, i32>) -> Self
 fn petstore::models::Allowance::with_offset(self, petstore::models::AllowanceOffsetEnum) -> Self
 fn petstore::models::Allowance::with_parts(self, Vec<petstore::models::AllowanceTier>) -> Self
+fn petstore::models::Allowance::with_rate(self, f64) -> Self
 fn petstore::models::Allowance::with_ratio(self, f64) -> Self
 fn petstore::models::Allowance::with_reference(self, petstore::models::Reference) -> Self
 fn petstore::models::Allowance::with_references_by_name(self, HashMap<String, petstore::models::Reference>) -> Self
+fn petstore::models::Allowance::with_roles(self, HashMap<String, petstore::models::AllowanceRolesValue>) -> Self
 fn petstore::models::Allowance::with_rows(self, Vec<Vec<petstore::models::AllowanceTier>>) -> Self
 fn petstore::models::Allowance::with_step(self, i32) -> Self
 fn petstore::models::Allowance::with_tier(self, petstore::models::AllowanceTier) -> Self
@@ -2716,6 +2730,7 @@ fn petstore::models::AllowanceBadge::with_code(self, String) -> Self
 fn petstore::models::AllowanceConfirmedEnum::all_values() -> Vec<petstore::models::AllowanceConfirmedEnum>
 fn petstore::models::AllowanceGradeEnum::all_values() -> Vec<petstore::models::AllowanceGradeEnum>
 fn petstore::models::AllowanceOffsetEnum::all_values() -> Vec<petstore::models::AllowanceOffsetEnum>
+fn petstore::models::AllowanceRolesValue::all_values() -> Vec<petstore::models::AllowanceRolesValue>
 fn petstore::models::AllowanceTier::new() -> Self
 fn petstore::models::AllowanceTier::with_extras(self, HashMap<String, String>) -> Self
 fn petstore::models::AllowanceTier::with_level(self, i32) -> Self
@@ -2940,6 +2955,7 @@ fn petstore::models::MemberNotFound::with_code(self, i32) -> Self
 fn petstore::models::MemberNotFound::with_detail(self, String) -> Self
 fn petstore::models::Memo::new(String) -> Self
 fn petstore::models::Memo::with_memo_id(self, String) -> Self
+fn petstore::models::Memo::with_roots(self, petstore::models::PackageRoots) -> Self
 fn petstore::models::Memo::with_text(self, String) -> Self
 fn petstore::models::Metadata::new() -> Self
 fn petstore::models::Metadata::with_additional_properties(self, HashMap<String, String>) -> Self
@@ -2990,6 +3006,11 @@ fn petstore::models::Order::with_quantity(self, i32) -> Self
 fn petstore::models::Order::with_ship_date(self, petstore::date_time::DateTime) -> Self
 fn petstore::models::Order::with_status(self, petstore::models::OrderStatusEnum) -> Self
 fn petstore::models::Order::with_tracking_id(self, uuid::Uuid) -> Self
+fn petstore::models::PackageRoots::new(String, String) -> Self
+fn petstore::models::PackageRoots::with_java(self, String) -> Self
+fn petstore::models::PackageRoots::with_kind(self, petstore::models::PackageRootsKindEnum) -> Self
+fn petstore::models::PackageRoots::with_system(self, String) -> Self
+fn petstore::models::PackageRoots::with_ui_control(self, petstore::models::PackageRootsUiControlEnum) -> Self
 fn petstore::models::Packet::new() -> Self
 fn petstore::models::Packet::with_weight_kg(self, f64) -> Self
 fn petstore::models::ParcelList::new() -> Self
@@ -3553,6 +3574,7 @@ impl Clone for petstore::models::AllowanceBadge
 impl Clone for petstore::models::AllowanceConfirmedEnum
 impl Clone for petstore::models::AllowanceGradeEnum
 impl Clone for petstore::models::AllowanceOffsetEnum
+impl Clone for petstore::models::AllowanceRolesValue
 impl Clone for petstore::models::AllowanceTier
 impl Clone for petstore::models::AllowanceWeightEnum
 impl Clone for petstore::models::ApiResponse
@@ -3658,6 +3680,9 @@ impl Clone for petstore::models::NullableContainers
 impl Clone for petstore::models::NumberChoice
 impl Clone for petstore::models::Order
 impl Clone for petstore::models::OrderStatusEnum
+impl Clone for petstore::models::PackageRoots
+impl Clone for petstore::models::PackageRootsKindEnum
+impl Clone for petstore::models::PackageRootsUiControlEnum
 impl Clone for petstore::models::Packet
 impl Clone for petstore::models::Parcel
 impl Clone for petstore::models::ParcelList
@@ -4044,6 +4069,7 @@ impl Debug for petstore::models::AllowanceBadge
 impl Debug for petstore::models::AllowanceConfirmedEnum
 impl Debug for petstore::models::AllowanceGradeEnum
 impl Debug for petstore::models::AllowanceOffsetEnum
+impl Debug for petstore::models::AllowanceRolesValue
 impl Debug for petstore::models::AllowanceTier
 impl Debug for petstore::models::AllowanceWeightEnum
 impl Debug for petstore::models::ApiResponse
@@ -4149,6 +4175,9 @@ impl Debug for petstore::models::NullableContainers
 impl Debug for petstore::models::NumberChoice
 impl Debug for petstore::models::Order
 impl Debug for petstore::models::OrderStatusEnum
+impl Debug for petstore::models::PackageRoots
+impl Debug for petstore::models::PackageRootsKindEnum
+impl Debug for petstore::models::PackageRootsUiControlEnum
 impl Debug for petstore::models::Packet
 impl Debug for petstore::models::Parcel
 impl Debug for petstore::models::ParcelList
@@ -4420,6 +4449,7 @@ impl Default for petstore::models::AllowanceBadge
 impl Default for petstore::models::AllowanceConfirmedEnum
 impl Default for petstore::models::AllowanceGradeEnum
 impl Default for petstore::models::AllowanceOffsetEnum
+impl Default for petstore::models::AllowanceRolesValue
 impl Default for petstore::models::AllowanceTier
 impl Default for petstore::models::AllowanceWeightEnum
 impl Default for petstore::models::ApiResponse
@@ -4516,6 +4546,9 @@ impl Default for petstore::models::NullableContainers
 impl Default for petstore::models::NumberChoice
 impl Default for petstore::models::Order
 impl Default for petstore::models::OrderStatusEnum
+impl Default for petstore::models::PackageRoots
+impl Default for petstore::models::PackageRootsKindEnum
+impl Default for petstore::models::PackageRootsUiControlEnum
 impl Default for petstore::models::Packet
 impl Default for petstore::models::ParcelList
 impl Default for petstore::models::ParcelListParcelsItem
@@ -4701,6 +4734,7 @@ impl Display for petstore::errors::UnsupportedMediaTypeException
 impl Display for petstore::errors::UpstreamFailureException
 impl Display for petstore::models::AdoptionClassEnum
 impl Display for petstore::models::AdoptionStatusEnum
+impl Display for petstore::models::AllowanceRolesValue
 impl Display for petstore::models::Availability
 impl Display for petstore::models::Color
 impl Display for petstore::models::ConstChildAObjectEnum
@@ -4719,6 +4753,8 @@ impl Display for petstore::models::EpisodeEntryTypeEnum
 impl Display for petstore::models::FulfilmentState
 impl Display for petstore::models::LinesEntryTypeEnum
 impl Display for petstore::models::OrderStatusEnum
+impl Display for petstore::models::PackageRootsKindEnum
+impl Display for petstore::models::PackageRootsUiControlEnum
 impl Display for petstore::models::PetFoodType
 impl Display for petstore::models::PetStatusEnum
 impl Display for petstore::models::PetWithOwnerStatusEnum
@@ -4764,6 +4800,7 @@ impl Eq for petstore::models::AllowanceBadge
 impl Eq for petstore::models::AllowanceConfirmedEnum
 impl Eq for petstore::models::AllowanceGradeEnum
 impl Eq for petstore::models::AllowanceOffsetEnum
+impl Eq for petstore::models::AllowanceRolesValue
 impl Eq for petstore::models::AllowanceWeightEnum
 impl Eq for petstore::models::ApiResponse
 impl Eq for petstore::models::AppendPetNoteRequest
@@ -4849,6 +4886,9 @@ impl Eq for petstore::models::NullableBalance
 impl Eq for petstore::models::NumberChoice
 impl Eq for petstore::models::Order
 impl Eq for petstore::models::OrderStatusEnum
+impl Eq for petstore::models::PackageRoots
+impl Eq for petstore::models::PackageRootsKindEnum
+impl Eq for petstore::models::PackageRootsUiControlEnum
 impl Eq for petstore::models::ParcelList
 impl Eq for petstore::models::ParcelListParcelsItem
 impl Eq for petstore::models::ParcelSealKeyed
@@ -5061,6 +5101,7 @@ impl Hash for petstore::models::AllowanceBadge
 impl Hash for petstore::models::AllowanceConfirmedEnum
 impl Hash for petstore::models::AllowanceGradeEnum
 impl Hash for petstore::models::AllowanceOffsetEnum
+impl Hash for petstore::models::AllowanceRolesValue
 impl Hash for petstore::models::AllowanceWeightEnum
 impl Hash for petstore::models::ApiResponse
 impl Hash for petstore::models::AppendPetNoteRequest
@@ -5146,6 +5187,9 @@ impl Hash for petstore::models::NullableBalance
 impl Hash for petstore::models::NumberChoice
 impl Hash for petstore::models::Order
 impl Hash for petstore::models::OrderStatusEnum
+impl Hash for petstore::models::PackageRoots
+impl Hash for petstore::models::PackageRootsKindEnum
+impl Hash for petstore::models::PackageRootsUiControlEnum
 impl Hash for petstore::models::ParcelList
 impl Hash for petstore::models::ParcelListParcelsItem
 impl Hash for petstore::models::ParcelSealKeyed
@@ -5281,6 +5325,7 @@ impl PartialEq for petstore::models::AllowanceBadge
 impl PartialEq for petstore::models::AllowanceConfirmedEnum
 impl PartialEq for petstore::models::AllowanceGradeEnum
 impl PartialEq for petstore::models::AllowanceOffsetEnum
+impl PartialEq for petstore::models::AllowanceRolesValue
 impl PartialEq for petstore::models::AllowanceTier
 impl PartialEq for petstore::models::AllowanceWeightEnum
 impl PartialEq for petstore::models::ApiResponse
@@ -5386,6 +5431,9 @@ impl PartialEq for petstore::models::NullableContainers
 impl PartialEq for petstore::models::NumberChoice
 impl PartialEq for petstore::models::Order
 impl PartialEq for petstore::models::OrderStatusEnum
+impl PartialEq for petstore::models::PackageRoots
+impl PartialEq for petstore::models::PackageRootsKindEnum
+impl PartialEq for petstore::models::PackageRootsUiControlEnum
 impl PartialEq for petstore::models::Packet
 impl PartialEq for petstore::models::Parcel
 impl PartialEq for petstore::models::ParcelList
@@ -5556,6 +5604,7 @@ impl StructuralPartialEq for petstore::models::AllowanceBadge
 impl StructuralPartialEq for petstore::models::AllowanceConfirmedEnum
 impl StructuralPartialEq for petstore::models::AllowanceGradeEnum
 impl StructuralPartialEq for petstore::models::AllowanceOffsetEnum
+impl StructuralPartialEq for petstore::models::AllowanceRolesValue
 impl StructuralPartialEq for petstore::models::AllowanceTier
 impl StructuralPartialEq for petstore::models::AllowanceWeightEnum
 impl StructuralPartialEq for petstore::models::ApiResponse
@@ -5661,6 +5710,9 @@ impl StructuralPartialEq for petstore::models::NullableContainers
 impl StructuralPartialEq for petstore::models::NumberChoice
 impl StructuralPartialEq for petstore::models::Order
 impl StructuralPartialEq for petstore::models::OrderStatusEnum
+impl StructuralPartialEq for petstore::models::PackageRoots
+impl StructuralPartialEq for petstore::models::PackageRootsKindEnum
+impl StructuralPartialEq for petstore::models::PackageRootsUiControlEnum
 impl StructuralPartialEq for petstore::models::Packet
 impl StructuralPartialEq for petstore::models::Parcel
 impl StructuralPartialEq for petstore::models::ParcelList
@@ -6002,6 +6054,7 @@ impl serde::Serialize for petstore::models::AllowanceBadge
 impl serde::Serialize for petstore::models::AllowanceConfirmedEnum
 impl serde::Serialize for petstore::models::AllowanceGradeEnum
 impl serde::Serialize for petstore::models::AllowanceOffsetEnum
+impl serde::Serialize for petstore::models::AllowanceRolesValue
 impl serde::Serialize for petstore::models::AllowanceTier
 impl serde::Serialize for petstore::models::AllowanceWeightEnum
 impl serde::Serialize for petstore::models::ApiResponse
@@ -6107,6 +6160,9 @@ impl serde::Serialize for petstore::models::NullableContainers
 impl serde::Serialize for petstore::models::NumberChoice
 impl serde::Serialize for petstore::models::Order
 impl serde::Serialize for petstore::models::OrderStatusEnum
+impl serde::Serialize for petstore::models::PackageRoots
+impl serde::Serialize for petstore::models::PackageRootsKindEnum
+impl serde::Serialize for petstore::models::PackageRootsUiControlEnum
 impl serde::Serialize for petstore::models::Packet
 impl serde::Serialize for petstore::models::Parcel
 impl serde::Serialize for petstore::models::ParcelList
@@ -6263,6 +6319,7 @@ impl<'de> serde::Deserialize<'de> for petstore::models::AllowanceBadge
 impl<'de> serde::Deserialize<'de> for petstore::models::AllowanceConfirmedEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::AllowanceGradeEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::AllowanceOffsetEnum
+impl<'de> serde::Deserialize<'de> for petstore::models::AllowanceRolesValue
 impl<'de> serde::Deserialize<'de> for petstore::models::AllowanceTier
 impl<'de> serde::Deserialize<'de> for petstore::models::AllowanceWeightEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::ApiResponse
@@ -6368,6 +6425,9 @@ impl<'de> serde::Deserialize<'de> for petstore::models::NullableContainers
 impl<'de> serde::Deserialize<'de> for petstore::models::NumberChoice
 impl<'de> serde::Deserialize<'de> for petstore::models::Order
 impl<'de> serde::Deserialize<'de> for petstore::models::OrderStatusEnum
+impl<'de> serde::Deserialize<'de> for petstore::models::PackageRoots
+impl<'de> serde::Deserialize<'de> for petstore::models::PackageRootsKindEnum
+impl<'de> serde::Deserialize<'de> for petstore::models::PackageRootsUiControlEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::Packet
 impl<'de> serde::Deserialize<'de> for petstore::models::Parcel
 impl<'de> serde::Deserialize<'de> for petstore::models::ParcelList
@@ -6937,6 +6997,7 @@ struct petstore::models::NullableBalance
 struct petstore::models::NullableContainers
 struct petstore::models::NumberChoice
 struct petstore::models::Order
+struct petstore::models::PackageRoots
 struct petstore::models::Packet
 struct petstore::models::ParcelList
 struct petstore::models::ParcelListParcelsItem
@@ -7194,6 +7255,8 @@ variant petstore::models::AllowanceGradeEnum::Number3 = 3
 variant petstore::models::AllowanceOffsetEnum::Number0 = 0
 variant petstore::models::AllowanceOffsetEnum::Number1 = 1
 variant petstore::models::AllowanceOffsetEnum::NumberMinus1 = -1
+variant petstore::models::AllowanceRolesValue::Admin
+variant petstore::models::AllowanceRolesValue::Guest
 variant petstore::models::AllowanceWeightEnum::Number0Dot5
 variant petstore::models::AllowanceWeightEnum::Number1Dot0
 variant petstore::models::AllowanceWeightEnum::Number2Dot5
@@ -7268,6 +7331,10 @@ variant petstore::models::LinesEntryTypeEnum::Entry
 variant petstore::models::OrderStatusEnum::Approved
 variant petstore::models::OrderStatusEnum::Delivered
 variant petstore::models::OrderStatusEnum::Placed
+variant petstore::models::PackageRootsKindEnum::Alpha
+variant petstore::models::PackageRootsKindEnum::Beta
+variant petstore::models::PackageRootsKindEnum::Node
+variant petstore::models::PackageRootsUiControlEnum::Input
 variant petstore::models::Parcel::Letter(petstore::models::Letter)
 variant petstore::models::Parcel::Packet(petstore::models::Packet)
 variant petstore::models::ParcelSeal::CrateJsonValueJsonValue(petstore::JsonValue)

@@ -319,6 +319,15 @@ impl Validated for crate::models::Allowance {
             check(&self.step, &join(path, "step"), CHECKS)?;
         }
         {
+            const CHECKS: &[Check] = &[Check {
+                kind: Kind::MultipleOf,
+                limit: 0.01,
+                pattern: "",
+                rule: "must be a multiple of 0.01",
+            }];
+            check(&self.rate, &join(path, "rate"), CHECKS)?;
+        }
+        {
             const CHECKS: &[Check] = &[
                 Check {
                     kind: Kind::MinItems,
@@ -352,6 +361,7 @@ impl Validated for crate::models::Allowance {
             ];
             check(&self.limits, &join(path, "limits"), CHECKS)?;
         }
+        self.history.validate(&join(path, "history"))?;
         self.tier.validate(&join(path, "tier"))?;
         self.parts.validate(&join(path, "parts"))?;
         self.badges.validate(&join(path, "badges"))?;

@@ -29,4 +29,9 @@ data class Memo(
      */
     @SerialName("text")
     val text: String? = null,
+    /**
+     * The `roots` property.
+     */
+    @SerialName("roots")
+    val roots: PackageRoots? = null,
 )

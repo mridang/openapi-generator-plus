@@ -39,7 +39,14 @@ defmodule PetstoreClient.Models.Bucket do
   @doc "All allowed values as atoms."
   @spec all_values() :: [t(), ...]
   def all_values do
-    [number_0(), number_1(), number_2(), number_4(), number_8(), number_12()]
+    [
+      __MODULE__.number_0(),
+      __MODULE__.number_1(),
+      __MODULE__.number_2(),
+      __MODULE__.number_4(),
+      __MODULE__.number_8(),
+      __MODULE__.number_12()
+    ]
   end
 
   @doc "Map an atom to its wire string value."

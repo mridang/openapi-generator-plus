@@ -33,7 +33,7 @@ defmodule PetstoreClient.Models.Coverage do
   @doc "All allowed values as atoms."
   @spec all_values() :: [t(), ...]
   def all_values do
-    [basic(), _try(), class(), gold()]
+    [__MODULE__.basic(), __MODULE__._try(), __MODULE__.class(), __MODULE__.gold()]
   end
 
   @doc "Map an atom to its wire string value."

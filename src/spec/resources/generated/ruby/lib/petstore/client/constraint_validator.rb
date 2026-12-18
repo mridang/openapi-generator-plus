@@ -109,6 +109,11 @@ module Petstore::Client
         path = "#{prefix}step"
         fail_at(path, 'must be a multiple of 5') unless multiple_of?(field, 5.0)
       end
+      field = value.rate
+      unless field.nil?
+        path = "#{prefix}rate"
+        fail_at(path, 'must be a multiple of 0.01') unless multiple_of?(field, 0.01)
+      end
       field = value.codes
       unless field.nil?
         path = "#{prefix}codes"
@@ -120,6 +125,11 @@ module Petstore::Client
         path = "#{prefix}limits"
         fail_at(path, 'must have at least 1 properties') if below?(field.size, 1)
         fail_at(path, 'must have at most 2 properties') if above?(field.size, 2)
+      end
+      field = value.history
+      unless field.nil?
+        path = "#{prefix}history"
+        field.each_with_index { |item, index| validate_value(item, "#{path}[#{index}].") }
       end
       field = value.tier
       unless field.nil?

@@ -26,6 +26,9 @@ from petstore_client.models.alias_containers import AliasContainers as AliasCont
 from petstore_client.models.alias_of_union import AliasOfUnion as AliasOfUnion
 from petstore_client.models.allowance import Allowance as Allowance
 from petstore_client.models.allowance_badge import AllowanceBadge as AllowanceBadge
+from petstore_client.models.allowance_roles_value import (
+    AllowanceRolesValue as AllowanceRolesValue,
+)
 from petstore_client.models.allowance_tier import AllowanceTier as AllowanceTier
 from petstore_client.models.api_response import ApiResponse as ApiResponse
 from petstore_client.models.append_pet_note_request import (
@@ -154,6 +157,7 @@ from petstore_client.models.nullable_containers import (
 )
 from petstore_client.models.number_choice import NumberChoice as NumberChoice
 from petstore_client.models.order import Order as Order
+from petstore_client.models.package_roots import PackageRoots as PackageRoots
 from petstore_client.models.packet import Packet as Packet
 from petstore_client.models.parcel import Parcel as Parcel
 from petstore_client.models.parcel_list import ParcelList as ParcelList

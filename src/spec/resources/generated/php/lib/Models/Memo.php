@@ -26,14 +26,19 @@ class Memo implements \Ds\Hashable, \Stringable
     #[SerializedName('text')]
     public readonly ?string $text;
 
+    #[SerializedName('roots')]
+    public readonly ?\PetstoreClient\Models\PackageRoots $roots;
+
     /**
      */
     public function __construct(
         string $memoId,
         ?string $text = null,
+        ?\PetstoreClient\Models\PackageRoots $roots = null,
     ) {
         $this->memoId = $memoId;
         $this->text = $text;
+        $this->roots = $roots;
     }
 
     /**
@@ -44,6 +49,7 @@ class Memo implements \Ds\Hashable, \Stringable
         return new self(
             memoId: $memoId,
             text: $this->text,
+            roots: $this->roots,
         );
     }
 
@@ -55,6 +61,19 @@ class Memo implements \Ds\Hashable, \Stringable
         return new self(
             memoId: $this->memoId,
             text: $text,
+            roots: $this->roots,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with roots replaced. This model is not changed.
+     */
+    public function withRoots(?\PetstoreClient\Models\PackageRoots $roots): self
+    {
+        return new self(
+            memoId: $this->memoId,
+            text: $this->text,
+            roots: $roots,
         );
     }
 

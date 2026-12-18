@@ -141,6 +141,11 @@ defmodule PetstoreClient.ConstraintValidator do
       :ok
     end)
 
+    check_field(value.rate, prefix <> "rate", fn field, path ->
+      if not multiple_of?(field, 0.01), do: fail(path, "must be a multiple of 0.01")
+      :ok
+    end)
+
     check_field(value.codes, prefix <> "codes", fn field, path ->
       if shorter?(length(field), 1), do: fail(path, "must have at least 1 items")
       if longer?(length(field), 3), do: fail(path, "must have at most 3 items")
@@ -167,6 +172,14 @@ defmodule PetstoreClient.ConstraintValidator do
     end)
 
     check_field(value.badges, prefix <> "badges", fn field, path ->
+      field
+      |> Enum.with_index()
+      |> Enum.each(fn {item, index} -> validate_value(item, "#{path}[#{index}].") end)
+
+      :ok
+    end)
+
+    check_field(value.history, prefix <> "history", fn field, path ->
       field
       |> Enum.with_index()
       |> Enum.each(fn {item, index} -> validate_value(item, "#{path}[#{index}].") end)

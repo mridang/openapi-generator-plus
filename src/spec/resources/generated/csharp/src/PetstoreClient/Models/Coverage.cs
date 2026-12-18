@@ -43,7 +43,10 @@ internal sealed class CoverageConverter : JsonConverter<Coverage>
         JsonSerializerOptions options
     )
     {
-        string? value = System.Text.Json.JsonSerializer.Deserialize<string>(ref reader, options);
+        string? value = global::System.Text.Json.JsonSerializer.Deserialize<string>(
+            ref reader,
+            options
+        );
         return value switch
         {
             "basic" => Coverage.Basic,
@@ -56,7 +59,7 @@ internal sealed class CoverageConverter : JsonConverter<Coverage>
 
     public override void Write(Utf8JsonWriter writer, Coverage value, JsonSerializerOptions options)
     {
-        System.Text.Json.JsonSerializer.Serialize(
+        global::System.Text.Json.JsonSerializer.Serialize(
             writer,
             value switch
             {

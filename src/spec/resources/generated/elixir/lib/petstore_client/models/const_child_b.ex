@@ -26,7 +26,7 @@ defmodule PetstoreClient.Models.ConstChildB do
     @doc "All allowed values as atoms."
     @spec all_values() :: [t(), ...]
     def all_values do
-      [other_item()]
+      [__MODULE__.other_item()]
     end
 
     @doc "Map an atom to its wire value."

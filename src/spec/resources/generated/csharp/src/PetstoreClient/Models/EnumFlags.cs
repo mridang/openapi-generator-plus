@@ -23,7 +23,7 @@ public record EnumFlags
     /// <c>PublishTrimmed</c>/Blazor WASM, unlike a parameterized
     /// <c>[JsonConstructor]</c>.
     /// </summary>
-    [System.Text.Json.Serialization.JsonConstructor]
+    [global::System.Text.Json.Serialization.JsonConstructor]
     public EnumFlags() { }
 
     /// <summary>
@@ -33,7 +33,7 @@ public record EnumFlags
     /// sites keep compiling. Its parameter names are never read by the
     /// serializer, so they are safe to trim.
     /// </summary>
-    [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
+    [global::System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
     public EnumFlags(FlagEnum flag)
     {
         this.Flag = flag;
@@ -53,33 +53,36 @@ public record EnumFlags
     private sealed class FlagEnumConverter : JsonConverter<FlagEnum>
     {
         public override FlagEnum Read(
-            ref System.Text.Json.Utf8JsonReader reader,
+            ref global::System.Text.Json.Utf8JsonReader reader,
             Type typeToConvert,
-            System.Text.Json.JsonSerializerOptions options
+            global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            bool? value = System.Text.Json.JsonSerializer.Deserialize<bool>(ref reader, options);
+            bool? value = global::System.Text.Json.JsonSerializer.Deserialize<bool>(
+                ref reader,
+                options
+            );
             return value switch
             {
                 true => FlagEnum.True,
-                _ => throw new System.Text.Json.JsonException(
+                _ => throw new global::System.Text.Json.JsonException(
                     $"Unknown value '{value}' for enum FlagEnum."
                 ),
             };
         }
 
         public override void Write(
-            System.Text.Json.Utf8JsonWriter writer,
+            global::System.Text.Json.Utf8JsonWriter writer,
             FlagEnum value,
-            System.Text.Json.JsonSerializerOptions options
+            global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            System.Text.Json.JsonSerializer.Serialize(
+            global::System.Text.Json.JsonSerializer.Serialize(
                 writer,
                 value switch
                 {
                     FlagEnum.True => true,
-                    _ => throw new System.Text.Json.JsonException(
+                    _ => throw new global::System.Text.Json.JsonException(
                         $"Unknown value '{value}' for enum FlagEnum."
                     ),
                 },
@@ -104,12 +107,12 @@ public record EnumFlags
     private sealed class RatioEnumConverter : JsonConverter<RatioEnum>
     {
         public override RatioEnum Read(
-            ref System.Text.Json.Utf8JsonReader reader,
+            ref global::System.Text.Json.Utf8JsonReader reader,
             Type typeToConvert,
-            System.Text.Json.JsonSerializerOptions options
+            global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            double? value = System.Text.Json.JsonSerializer.Deserialize<double>(
+            double? value = global::System.Text.Json.JsonSerializer.Deserialize<double>(
                 ref reader,
                 options
             );
@@ -117,25 +120,25 @@ public record EnumFlags
             {
                 1.5 => RatioEnum.Number1Dot5,
                 2.5 => RatioEnum.Number2Dot5,
-                _ => throw new System.Text.Json.JsonException(
+                _ => throw new global::System.Text.Json.JsonException(
                     $"Unknown value '{value}' for enum RatioEnum."
                 ),
             };
         }
 
         public override void Write(
-            System.Text.Json.Utf8JsonWriter writer,
+            global::System.Text.Json.Utf8JsonWriter writer,
             RatioEnum value,
-            System.Text.Json.JsonSerializerOptions options
+            global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            System.Text.Json.JsonSerializer.Serialize(
+            global::System.Text.Json.JsonSerializer.Serialize(
                 writer,
                 value switch
                 {
                     RatioEnum.Number1Dot5 => 1.5,
                     RatioEnum.Number2Dot5 => 2.5,
-                    _ => throw new System.Text.Json.JsonException(
+                    _ => throw new global::System.Text.Json.JsonException(
                         $"Unknown value '{value}' for enum RatioEnum."
                     ),
                 },

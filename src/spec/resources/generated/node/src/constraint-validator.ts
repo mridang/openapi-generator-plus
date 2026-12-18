@@ -200,6 +200,15 @@ function checkAllowance(value: Record<string, unknown>, prefix: string): void {
     }
   }
   {
+    const property = value["rate"];
+    if (property != null) {
+      const path = ConstraintValidator.join(prefix, "rate");
+      if (!ConstraintValidator.isMultipleOf(property, 0.01)) {
+        ConstraintValidator.refuse(path, "must be a multiple of 0.01");
+      }
+    }
+  }
+  {
     const property = value["codes"];
     if (property != null) {
       const path = ConstraintValidator.join(prefix, "codes");
@@ -221,6 +230,22 @@ function checkAllowance(value: Record<string, unknown>, prefix: string): void {
       if (ConstraintValidator.sizeOf(property) > 2) {
         ConstraintValidator.refuse(path, "must have at most 2 properties");
       }
+    }
+  }
+  {
+    const property = value["history"];
+    if (property != null) {
+      const path = ConstraintValidator.join(prefix, "history");
+      ConstraintValidator.itemsOf(property).forEach(
+        (item: unknown, index: number) => {
+          if (item !== null && typeof item === "object") {
+            checkAllowance(
+              item as Record<string, unknown>,
+              `${path}[${index}]`,
+            );
+          }
+        },
+      );
     }
   }
   {

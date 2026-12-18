@@ -249,6 +249,13 @@ final class ConstraintValidator
                 self::refuse($path, 'must be a multiple of 5');
             }
         }
+        $property = $value->rate;
+        if ($property !== null) {
+            $path = self::join($prefix, 'rate');
+            if (!self::isMultipleOf($property, 0.01)) {
+                self::refuse($path, 'must be a multiple of 0.01');
+            }
+        }
         $property = $value->codes;
         if ($property instanceof \Ds\Vector) {
             $path = self::join($prefix, 'codes');
@@ -268,6 +275,13 @@ final class ConstraintValidator
             if (count($property) > 2) {
                 self::refuse($path, 'must have at most 2 properties');
             }
+        }
+        $property = $value->history;
+        $path = self::join($prefix, 'history');
+        $index = 0;
+        foreach ($property as $item) {
+            self::checkModel($item, $path . '[' . $index . ']');
+            ++$index;
         }
         $property = $value->tier;
         if ($property instanceof \PetstoreClient\Models\AllowanceTier) {

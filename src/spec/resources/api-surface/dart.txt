@@ -226,8 +226,8 @@ AliasOfUnion::bool ==(Object other)
 AliasOfUnion::bool get isNote
 AliasOfUnion::bool get isString
 AliasOfUnion::int get hashCode
-Allowance::Allowance copyWith({Object? label = copyUnset, Object? count = copyUnset, Object? ratio = copyUnset, Object? grade = copyUnset, Object? offset = copyUnset, Object? weight = copyUnset, Object? confirmed = copyUnset, Object? step = copyUnset, Object? codes = copyUnset, Object? limits = copyUnset, Object? tier = copyUnset, Object? parts = copyUnset, Object? rows = copyUnset, Object? byGroup = copyUnset, Object? reference = copyUnset, Object? referencesByName = copyUnset, Object? badges = copyUnset})
-Allowance::Allowance({String? label, int? count, double? ratio, AllowanceGradeEnum? grade, AllowanceOffsetEnum? offset, AllowanceWeightEnum? weight = AllowanceWeightEnum.number1_dot_0, AllowanceConfirmedEnum? confirmed = AllowanceConfirmedEnum.true_, int? step, List<String>? codes, Map<String, int>? limits, AllowanceTier? tier, List<AllowanceTier>? parts, List<List<AllowanceTier>>? rows, Map<String, List<AllowanceTier>>? byGroup, Reference? reference, Map<String, Reference>? referencesByName, Set<AllowanceBadge>? badges})
+Allowance::Allowance copyWith({Object? label = copyUnset, Object? count = copyUnset, Object? ratio = copyUnset, Object? grade = copyUnset, Object? offset = copyUnset, Object? weight = copyUnset, Object? confirmed = copyUnset, Object? step = copyUnset, Object? rate = copyUnset, Object? codes = copyUnset, Object? limits = copyUnset, Object? history = copyUnset, Object? roles = copyUnset, Object? tier = copyUnset, Object? parts = copyUnset, Object? rows = copyUnset, Object? byGroup = copyUnset, Object? reference = copyUnset, Object? referencesByName = copyUnset, Object? badges = copyUnset})
+Allowance::Allowance({String? label, int? count, double? ratio, AllowanceGradeEnum? grade, AllowanceOffsetEnum? offset, AllowanceWeightEnum? weight = AllowanceWeightEnum.number1_dot_0, AllowanceConfirmedEnum? confirmed = AllowanceConfirmedEnum.true_, int? step, double? rate, List<String>? codes, Map<String, int>? limits, List<Allowance>? history = const <Allowance>[], Map<String, AllowanceRolesValue>? roles, AllowanceTier? tier, List<AllowanceTier>? parts, List<List<AllowanceTier>>? rows, Map<String, List<AllowanceTier>>? byGroup, Reference? reference, Map<String, Reference>? referencesByName, Set<AllowanceBadge>? badges})
 Allowance::Allowance.fromJson(Map<String, dynamic> json)
 Allowance::Map<String, dynamic> toJson()
 Allowance::String toString()
@@ -237,15 +237,18 @@ Allowance::final AllowanceGradeEnum? grade
 Allowance::final AllowanceOffsetEnum? offset
 Allowance::final AllowanceTier? tier
 Allowance::final AllowanceWeightEnum? weight
+Allowance::final List<Allowance>? history
 Allowance::final List<AllowanceTier>? parts
 Allowance::final List<List<AllowanceTier>>? rows
 Allowance::final List<String>? codes
+Allowance::final Map<String, AllowanceRolesValue>? roles
 Allowance::final Map<String, List<AllowanceTier>>? byGroup
 Allowance::final Map<String, Reference>? referencesByName
 Allowance::final Map<String, int>? limits
 Allowance::final Reference? reference
 Allowance::final Set<AllowanceBadge>? badges
 Allowance::final String? label
+Allowance::final double? rate
 Allowance::final double? ratio
 Allowance::final int? count
 Allowance::final int? step
@@ -280,6 +283,13 @@ AllowanceOffsetEnum::enum value numberminus_1
 AllowanceOffsetEnum::final int value
 AllowanceOffsetEnum::int toJson()
 AllowanceOffsetEnum::static AllowanceOffsetEnum fromJson(int value)
+AllowanceRolesValue::AllowanceRolesValue(String value)
+AllowanceRolesValue::String toJson()
+AllowanceRolesValue::String toString()
+AllowanceRolesValue::enum value admin
+AllowanceRolesValue::enum value guest
+AllowanceRolesValue::final String value
+AllowanceRolesValue::static AllowanceRolesValue fromJson(String value)
 AllowanceTier::AllowanceTier copyWith({Object? level = copyUnset, Object? name = copyUnset, Object? meta = copyUnset, Object? serial = copyUnset, Object? note = copyUnset, Object? tags = copyUnset, Object? extras = copyUnset})
 AllowanceTier::AllowanceTier({int? level, String? name, Object? meta, int? serial, String? note, List<String>? tags, Map<String, String>? extras})
 AllowanceTier::AllowanceTier.fromJson(Map<String, dynamic> json)
@@ -1861,11 +1871,12 @@ MemberNotFoundException::MemberNotFound? get errorBody
 MemberNotFoundException::MemberNotFoundException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, MemberNotFound? errorBody, Object? cause, String? requestMethod, String? requestPath})
 MemberNotFoundException::static ApiException fromErrorResponse({required int statusCode, ResponseHeaders? responseHeaders, String? responseBody, String? requestMethod, String? requestPath})
 Memo::Map<String, dynamic> toJson()
-Memo::Memo copyWith({String? memoId, Object? text = copyUnset})
-Memo::Memo({required String memoId, String? text})
+Memo::Memo copyWith({String? memoId, Object? text = copyUnset, Object? roots = copyUnset})
+Memo::Memo({required String memoId, String? text, PackageRoots? roots})
 Memo::Memo.fromJson(Map<String, dynamic> json)
 Memo::String toString()
 Memo::bool ==(Object other)
+Memo::final PackageRoots? roots
 Memo::final String memoId
 Memo::final String? text
 Memo::int get hashCode
@@ -2136,6 +2147,31 @@ OrderStatusEnum::enum value delivered
 OrderStatusEnum::enum value placed
 OrderStatusEnum::final String value
 OrderStatusEnum::static OrderStatusEnum fromJson(String value)
+PackageRoots::Map<String, dynamic> toJson()
+PackageRoots::PackageRoots copyWith({String? java, String? system, Object? kind = copyUnset, Object? uiControl = copyUnset})
+PackageRoots::PackageRoots({required String java, required String system, PackageRootsKindEnum? kind, PackageRootsUiControlEnum? uiControl = PackageRootsUiControlEnum.input})
+PackageRoots::PackageRoots.fromJson(Map<String, dynamic> json)
+PackageRoots::String toString()
+PackageRoots::bool ==(Object other)
+PackageRoots::final PackageRootsKindEnum? kind
+PackageRoots::final PackageRootsUiControlEnum? uiControl
+PackageRoots::final String java
+PackageRoots::final String system
+PackageRoots::int get hashCode
+PackageRootsKindEnum::PackageRootsKindEnum(String value)
+PackageRootsKindEnum::String toJson()
+PackageRootsKindEnum::String toString()
+PackageRootsKindEnum::enum value alpha
+PackageRootsKindEnum::enum value beta
+PackageRootsKindEnum::enum value node
+PackageRootsKindEnum::final String value
+PackageRootsKindEnum::static PackageRootsKindEnum fromJson(String value)
+PackageRootsUiControlEnum::PackageRootsUiControlEnum(String value)
+PackageRootsUiControlEnum::String toJson()
+PackageRootsUiControlEnum::String toString()
+PackageRootsUiControlEnum::enum value input
+PackageRootsUiControlEnum::final String value
+PackageRootsUiControlEnum::static PackageRootsUiControlEnum fromJson(String value)
 Packet::Map<String, dynamic> toJson()
 Packet::Packet copyWith({String? kind, Object? weightKg = copyUnset})
 Packet::Packet({String kind = 'packet', double? weightKg})
@@ -4550,6 +4586,7 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator implements HttpAwareA
 class OptionsMemoOptions
 class OptionsMemoResponseHeaders
 class Order
+class PackageRoots
 class Packet
 class PaginationException extends OpenAPIException
 class Parcel
@@ -4747,6 +4784,7 @@ enum AdoptionStatusEnum
 enum AllowanceConfirmedEnum
 enum AllowanceGradeEnum
 enum AllowanceOffsetEnum
+enum AllowanceRolesValue
 enum AllowanceWeightEnum
 enum ApiKeyLocation
 enum Availability
@@ -4776,6 +4814,8 @@ enum GetStagingPetInfoServerEnvironment
 enum GetStagingPetInfoServerVersion
 enum LinesEntryTypeEnum
 enum OrderStatusEnum
+enum PackageRootsKindEnum
+enum PackageRootsUiControlEnum
 enum PetFoodType
 enum PetStatusEnum
 enum PetWithOwnerStatusEnum

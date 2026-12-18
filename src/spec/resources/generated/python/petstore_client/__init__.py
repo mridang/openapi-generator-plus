@@ -91,6 +91,7 @@ __all__ = [
     "AliasOfUnion",
     "Allowance",
     "AllowanceBadge",
+    "AllowanceRolesValue",
     "AllowanceTier",
     "ApiResponse",
     "AppendPetNoteRequest",
@@ -181,6 +182,7 @@ __all__ = [
     "NullableContainers",
     "NumberChoice",
     "Order",
+    "PackageRoots",
     "Packet",
     "Parcel",
     "ParcelList",
@@ -432,6 +434,9 @@ from petstore_client.models.allowance import (
 )
 from petstore_client.models.allowance_badge import (
     AllowanceBadge as AllowanceBadge,
+)
+from petstore_client.models.allowance_roles_value import (
+    AllowanceRolesValue as AllowanceRolesValue,
 )
 from petstore_client.models.allowance_tier import (
     AllowanceTier as AllowanceTier,
@@ -702,6 +707,9 @@ from petstore_client.models.number_choice import (
 )
 from petstore_client.models.order import (
     Order as Order,
+)
+from petstore_client.models.package_roots import (
+    PackageRoots as PackageRoots,
 )
 from petstore_client.models.packet import (
     Packet as Packet,

@@ -129,8 +129,11 @@ module Petstore::Client
         weight: 'weight',
         confirmed: 'confirmed',
         step: 'step',
+        rate: 'rate',
         codes: 'codes',
         limits: 'limits',
+        history: 'history',
+        roles: 'roles',
         tier: 'tier',
         parts: 'parts',
         rows: 'rows',
@@ -155,8 +158,11 @@ module Petstore::Client
         weight: 'Allowance::WeightEnum',
         confirmed: 'Allowance::ConfirmedEnum',
         step: 'Integer',
+        rate: 'BigDecimal',
         codes: 'Array<String>',
         limits: 'Hash<String, Integer>',
+        history: 'Array<Allowance>',
+        roles: 'Hash<String, AllowanceRolesValue>',
         tier: 'AllowanceTier',
         parts: 'Array<AllowanceTier>',
         rows: 'Array<Array<AllowanceTier>>',
@@ -246,8 +252,12 @@ module Petstore::Client
       attribute :weight, Types::Any.optional.meta(omittable: true).default(WeightEnum::NUMBER_1_DOT_0)
       attribute :confirmed, Types::Any.optional.meta(omittable: true).default(ConfirmedEnum::TRUE_)
       attribute :step, Types::Any.optional.meta(omittable: true)
+      attribute :rate, Types::Any.optional.meta(omittable: true)
       attribute :codes, Types::Any.optional.meta(omittable: true)
       attribute :limits, Types::Any.optional.meta(omittable: true)
+      history_default = [] # : Array[Allowance]
+      attribute :history, Types::Any.optional.meta(omittable: true).default(history_default.freeze)
+      attribute :roles, Types::Any.optional.meta(omittable: true)
       attribute :tier, Types::Any.optional.meta(omittable: true)
       attribute :parts, Types::Any.optional.meta(omittable: true)
       attribute :rows, Types::Any.optional.meta(omittable: true)

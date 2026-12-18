@@ -13,10 +13,12 @@
 package com.example.petstore.models
 
 import com.example.petstore.Base64ByteArraySerializer
+import kotlinx.serialization.Contextual
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
 import kotlinx.serialization.serializer
+import java.math.BigDecimal
 
 @Serializable
 data class Allowance(
@@ -64,6 +66,12 @@ data class Allowance(
     @Serializable(with = com.example.petstore.StrictIntSerializer::class)
     val step: Int? = null,
     /**
+     * The `rate` property.
+     */
+    @SerialName("rate")
+    @Contextual
+    val rate: BigDecimal? = null,
+    /**
      * The `codes` property.
      */
     @SerialName("codes")
@@ -73,6 +81,16 @@ data class Allowance(
      */
     @SerialName("limits")
     val limits: Map<String, Int>? = null,
+    /**
+     * The `history` property.
+     */
+    @SerialName("history")
+    val history: List<Allowance>? = listOf(),
+    /**
+     * The `roles` property.
+     */
+    @SerialName("roles")
+    val roles: Map<String, AllowanceRolesValue>? = null,
     /**
      * The `tier` property.
      */
@@ -238,4 +256,107 @@ data class Allowance(
             override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): ConfirmedEnum = fromValue(decoder.decodeSerializableValue(wire))
         }
     }
+
+  /* Kotlin's synthesized data-class equals/hashCode compare Array and
+   * ByteArray by reference identity (and List<ByteArray> bottoms out in
+   * reference-equal elements), so two instances decoded from identical JSON
+   * would not be equal and would hash differently. The overrides below route
+   * those fields through contentEquals/contentHashCode (element-wise for
+   * List<ByteArray>) and compare BigDecimal fields by numeric value (the data
+   * class would treat 1.5 and 1.50 as different) while every other field keeps
+   * ordinary == semantics. */
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other == null || this::class != other::class) return false
+        other as Allowance
+        if (label != other.label) return false
+        if (count != other.count) return false
+        if (ratio != other.ratio) return false
+        if (grade != other.grade) return false
+        if (offset != other.offset) return false
+        if (weight != other.weight) return false
+        if (confirmed != other.confirmed) return false
+        if (step != other.step) return false
+        if (rate != null) {
+            if (other.rate == null) return false
+            if (rate.compareTo(other.rate) != 0) return false
+        } else if (other.rate != null) {
+            return false
+        }
+        if (codes != other.codes) return false
+        if (limits != other.limits) return false
+        if (history != other.history) return false
+        if (roles != other.roles) return false
+        if (tier != other.tier) return false
+        if (parts != other.parts) return false
+        if (rows != other.rows) return false
+        if (byGroup != other.byGroup) return false
+        if (reference != other.reference) return false
+        if (referencesByName != other.referencesByName) return false
+        if (badges != other.badges) return false
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = 0
+        result = 31 * result + (label?.hashCode() ?: 0)
+        result = 31 * result + (count?.hashCode() ?: 0)
+        result = 31 * result + (ratio?.hashCode() ?: 0)
+        result = 31 * result + (grade?.hashCode() ?: 0)
+        result = 31 * result + (offset?.hashCode() ?: 0)
+        result = 31 * result + (weight?.hashCode() ?: 0)
+        result = 31 * result + (confirmed?.hashCode() ?: 0)
+        result = 31 * result + (step?.hashCode() ?: 0)
+        result = 31 * result + (rate?.stripTrailingZeros()?.hashCode() ?: 0)
+        result = 31 * result + (codes?.hashCode() ?: 0)
+        result = 31 * result + (limits?.hashCode() ?: 0)
+        result = 31 * result + (history?.hashCode() ?: 0)
+        result = 31 * result + (roles?.hashCode() ?: 0)
+        result = 31 * result + (tier?.hashCode() ?: 0)
+        result = 31 * result + (parts?.hashCode() ?: 0)
+        result = 31 * result + (rows?.hashCode() ?: 0)
+        result = 31 * result + (byGroup?.hashCode() ?: 0)
+        result = 31 * result + (reference?.hashCode() ?: 0)
+        result = 31 * result + (referencesByName?.hashCode() ?: 0)
+        result = 31 * result + (badges?.hashCode() ?: 0)
+        return result
+    }
+
+  /* The synthesized data-class toString prints ByteArray fields as an
+   * identity hash (`[B@1b6d3586`), omits the @Transient additionalProperties
+   * bucket and does not look inside containers. This override keeps the
+   * data-class shape but renders byte data by content, containers
+   * element-wise and appends additionalProperties. A `format: password`
+   * property prints as `***`. */
+    override fun toString(): String =
+        listOf(
+            "label=" + renderForToString(label),
+            "count=" + renderForToString(count),
+            "ratio=" + renderForToString(ratio),
+            "grade=" + renderForToString(grade),
+            "offset=" + renderForToString(offset),
+            "weight=" + renderForToString(weight),
+            "confirmed=" + renderForToString(confirmed),
+            "step=" + renderForToString(step),
+            "rate=" + renderForToString(rate),
+            "codes=" + renderForToString(codes),
+            "limits=" + renderForToString(limits),
+            "history=" + renderForToString(history),
+            "roles=" + renderForToString(roles),
+            "tier=" + renderForToString(tier),
+            "parts=" + renderForToString(parts),
+            "rows=" + renderForToString(rows),
+            "byGroup=" + renderForToString(byGroup),
+            "reference=" + renderForToString(reference),
+            "referencesByName=" + renderForToString(referencesByName),
+            "badges=" + renderForToString(badges),
+        ).joinToString(", ", "Allowance(", ")")
+
+    private fun renderForToString(value: Any?): String =
+        when (value) {
+            is ByteArray -> value.contentToString()
+            is Map<*, *> -> value.entries.joinToString(", ", "{", "}") { "${it.key}=${renderForToString(it.value)}" }
+            is Iterable<*> -> value.joinToString(", ", "[", "]") { renderForToString(it) }
+            else -> value.toString()
+        }
 }

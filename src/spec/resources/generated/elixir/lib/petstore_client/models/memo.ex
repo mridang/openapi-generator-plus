@@ -16,7 +16,8 @@ defmodule PetstoreClient.Models.Memo do
 
   @type t :: %__MODULE__{
           memo_id: String.t(),
-          text: String.t() | nil
+          text: String.t() | nil,
+          roots: PetstoreClient.Models.PackageRoots.t() | nil
         }
 
   @enforce_keys [
@@ -24,7 +25,8 @@ defmodule PetstoreClient.Models.Memo do
   ]
   defstruct [
     :memo_id,
-    :text
+    :text,
+    :roots
   ]
 
   @doc "Attribute mapping from Elixir field name to JSON key."
@@ -32,7 +34,8 @@ defmodule PetstoreClient.Models.Memo do
   def attribute_map do
     %{
       memo_id: "memoId",
-      text: "text"
+      text: "text",
+      roots: "roots"
     }
   end
 
@@ -47,7 +50,8 @@ defmodule PetstoreClient.Models.Memo do
   def json_key_order do
     [
       "memoId",
-      "text"
+      "text",
+      "roots"
     ]
   end
 
@@ -98,7 +102,8 @@ defmodule PetstoreClient.Models.Memo do
   def openapi_types do
     %{
       memo_id: "String.t()",
-      text: "String.t()"
+      text: "String.t()",
+      roots: "PackageRoots"
     }
   end
 end

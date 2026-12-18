@@ -34,7 +34,7 @@ defmodule PetstoreClient.Models.Stage do
   @doc "All allowed values as atoms."
   @spec all_values() :: [t(), ...]
   def all_values do
-    [on_hold(), active(), active2()]
+    [__MODULE__.on_hold(), __MODULE__.active(), __MODULE__.active2()]
   end
 
   @doc "Map an atom to its wire string value."

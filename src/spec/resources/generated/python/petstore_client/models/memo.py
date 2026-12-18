@@ -23,6 +23,7 @@ class Memo(ApiModel):
 
     memo_id: StrictStr = Field(alias="memoId")
     text: Optional[StrictStr] = Field(default=None, alias="text")
+    roots: Optional[PackageRoots] = Field(default=None, alias="roots")
 
     # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs
@@ -37,5 +38,7 @@ class Memo(ApiModel):
     def __hash__(self) -> int:
         return hash_model(self)
 
+
+from petstore_client.models.package_roots import PackageRoots
 
 Memo.model_rebuild(raise_errors=False)

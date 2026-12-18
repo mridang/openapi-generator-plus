@@ -38,7 +38,10 @@ internal sealed class DossierFormTypeConverter : JsonConverter<DossierFormType>
         JsonSerializerOptions options
     )
     {
-        string? value = System.Text.Json.JsonSerializer.Deserialize<string>(ref reader, options);
+        string? value = global::System.Text.Json.JsonSerializer.Deserialize<string>(
+            ref reader,
+            options
+        );
         return value switch
         {
             "DOSSIER_FORM_TYPE_UNKNOWN" => DossierFormType.DOSSIERFORMTYPEUNKNOWN,
@@ -54,7 +57,7 @@ internal sealed class DossierFormTypeConverter : JsonConverter<DossierFormType>
         JsonSerializerOptions options
     )
     {
-        System.Text.Json.JsonSerializer.Serialize(
+        global::System.Text.Json.JsonSerializer.Serialize(
             writer,
             value switch
             {

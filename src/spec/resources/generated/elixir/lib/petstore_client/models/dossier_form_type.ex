@@ -30,7 +30,11 @@ defmodule PetstoreClient.Models.DossierFormType do
   @doc "All allowed values as atoms."
   @spec all_values() :: [t(), ...]
   def all_values do
-    [dossier_form_type_unknown(), dossier_form_type_short(), dossier_form_type_long()]
+    [
+      __MODULE__.dossier_form_type_unknown(),
+      __MODULE__.dossier_form_type_short(),
+      __MODULE__.dossier_form_type_long()
+    ]
   end
 
   @doc "Map an atom to its wire string value."

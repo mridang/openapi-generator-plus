@@ -141,6 +141,11 @@ def _check_allowance(value: Any, prefix: str) -> None:
         path = _join(prefix, "step")
         if _is_number(field_value) and not _is_multiple_of(field_value, 5):
             _refuse(path, "must be a multiple of 5")
+    field_value = getattr(value, "rate", None)
+    if field_value is not None:
+        path = _join(prefix, "rate")
+        if _is_number(field_value) and not _is_multiple_of(field_value, 0.01):
+            _refuse(path, "must be a multiple of 0.01")
     field_value = getattr(value, "codes", None)
     if field_value is not None:
         path = _join(prefix, "codes")
@@ -155,6 +160,12 @@ def _check_allowance(value: Any, prefix: str) -> None:
             _refuse(path, "must have at least 1 properties")
         if _size(field_value) > 2:
             _refuse(path, "must have at most 2 properties")
+    field_value = getattr(value, "history", None)
+    if field_value is not None:
+        path = _join(prefix, "history")
+        if isinstance(field_value, (list, tuple, set, frozenset)):
+            for index, item in enumerate(field_value):
+                _check_model(item, f"{path}[{index}]")
     field_value = getattr(value, "tier", None)
     if field_value is not None:
         path = _join(prefix, "tier")

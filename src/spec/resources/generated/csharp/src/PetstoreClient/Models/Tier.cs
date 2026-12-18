@@ -47,7 +47,10 @@ internal sealed class TierConverter : JsonConverter<Tier>
         JsonSerializerOptions options
     )
     {
-        string? value = System.Text.Json.JsonSerializer.Deserialize<string>(ref reader, options);
+        string? value = global::System.Text.Json.JsonSerializer.Deserialize<string>(
+            ref reader,
+            options
+        );
         return value switch
         {
             "s" => Tier.Small,
@@ -59,7 +62,7 @@ internal sealed class TierConverter : JsonConverter<Tier>
 
     public override void Write(Utf8JsonWriter writer, Tier value, JsonSerializerOptions options)
     {
-        System.Text.Json.JsonSerializer.Serialize(
+        global::System.Text.Json.JsonSerializer.Serialize(
             writer,
             value switch
             {

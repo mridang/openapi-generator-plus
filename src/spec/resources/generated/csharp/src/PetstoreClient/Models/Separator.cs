@@ -43,7 +43,10 @@ internal sealed class SeparatorConverter : JsonConverter<Separator>
         JsonSerializerOptions options
     )
     {
-        string? value = System.Text.Json.JsonSerializer.Deserialize<string>(ref reader, options);
+        string? value = global::System.Text.Json.JsonSerializer.Deserialize<string>(
+            ref reader,
+            options
+        );
         return value switch
         {
             " " => Separator.SPACE1,
@@ -60,7 +63,7 @@ internal sealed class SeparatorConverter : JsonConverter<Separator>
         JsonSerializerOptions options
     )
     {
-        System.Text.Json.JsonSerializer.Serialize(
+        global::System.Text.Json.JsonSerializer.Serialize(
             writer,
             value switch
             {

@@ -27,7 +27,7 @@ defmodule PetstoreClient.Models.FulfilmentState do
   @doc "All allowed values as atoms."
   @spec all_values() :: [t(), ...]
   def all_values do
-    [pending(), shipped()]
+    [__MODULE__.pending(), __MODULE__.shipped()]
   end
 
   @doc "Map an atom to its wire string value."

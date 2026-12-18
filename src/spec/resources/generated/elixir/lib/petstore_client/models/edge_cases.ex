@@ -32,7 +32,7 @@ defmodule PetstoreClient.Models.EdgeCases do
     @doc "All allowed values as atoms."
     @spec all_values() :: [t(), ...]
     def all_values do
-      [in_stock(), on_hold(), out_of_stock()]
+      [__MODULE__.in_stock(), __MODULE__.on_hold(), __MODULE__.out_of_stock()]
     end
 
     @doc "Map an atom to its wire value."

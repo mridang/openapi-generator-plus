@@ -29,7 +29,7 @@ defmodule PetstoreClient.Models.DossierClassification do
     @doc "All allowed values as atoms."
     @spec all_values() :: [t(), ...]
     def all_values do
-      [confidential(), open()]
+      [__MODULE__.confidential(), __MODULE__.open()]
     end
 
     @doc "Map an atom to its wire value."

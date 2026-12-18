@@ -24,6 +24,7 @@
         <type fullname="PetstoreClient.Models.AliasOfUnion" preserve="all" />
         <type fullname="PetstoreClient.Models.Allowance" preserve="all" />
         <type fullname="PetstoreClient.Models.AllowanceBadge" preserve="all" />
+        <type fullname="PetstoreClient.Models.AllowanceRolesValue" preserve="all" />
         <type fullname="PetstoreClient.Models.AllowanceTier" preserve="all" />
         <type fullname="PetstoreClient.Models.ApiResponse" preserve="all" />
         <type fullname="PetstoreClient.Models.AppendPetNoteRequest" preserve="all" />
@@ -112,6 +113,7 @@
         <type fullname="PetstoreClient.Models.NullableContainers" preserve="all" />
         <type fullname="PetstoreClient.Models.NumberChoice" preserve="all" />
         <type fullname="PetstoreClient.Models.Order" preserve="all" />
+        <type fullname="PetstoreClient.Models.PackageRoots" preserve="all" />
         <type fullname="PetstoreClient.Models.Packet" preserve="all" />
         <type fullname="PetstoreClient.Models.Parcel" preserve="all" />
         <type fullname="PetstoreClient.Models.ParcelList" preserve="all" />

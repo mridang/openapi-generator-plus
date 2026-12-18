@@ -165,13 +165,16 @@ Allowance.readonly codes?: string[] | undefined
 Allowance.readonly confirmed?: true | undefined
 Allowance.readonly count?: number | undefined
 Allowance.readonly grade?: AllowanceGradeEnum | undefined
+Allowance.readonly history?: Allowance[] | undefined
 Allowance.readonly label?: string | undefined
 Allowance.readonly limits?: { [key: string]: number; } | undefined
 Allowance.readonly offset?: AllowanceOffsetEnum | undefined
 Allowance.readonly parts?: AllowanceTier[] | undefined
+Allowance.readonly rate?: Decimal | undefined [uses decimal.js:Decimal]
 Allowance.readonly ratio?: number | undefined
 Allowance.readonly reference?: Reference | undefined
 Allowance.readonly referencesByName?: { [key: string]: Reference; } | undefined
+Allowance.readonly roles?: { [key: string]: AllowanceRolesValue; } | undefined
 Allowance.readonly rows?: AllowanceTier[][] | undefined
 Allowance.readonly step?: number | undefined
 Allowance.readonly tier?: AllowanceTier | undefined
@@ -1323,6 +1326,7 @@ Memo.constructor(data?: Partial<Memo>)
 Memo.equals(other: unknown): boolean
 Memo.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
 Memo.readonly memoId: string
+Memo.readonly roots?: PackageRoots | undefined
 Memo.readonly text?: string | undefined
 Memo.static readonly __decimalFields: ReadonlySet<string>
 Memo.static readonly __propertyNames: ReadonlySet<string>
@@ -1644,6 +1648,21 @@ Order.static readonly __requiredNullableFields: ReadonlySet<string>
 Order.static readonly __stringDecimalFields: ReadonlySet<string>
 Order.static readonly __uuidFields: ReadonlySet<string>
 Order.with(patch: Partial<Order>): Order
+PackageRoots.__validate(): void
+PackageRoots.constructor(data?: Partial<PackageRoots>)
+PackageRoots.equals(other: unknown): boolean
+PackageRoots.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+PackageRoots.readonly java: string
+PackageRoots.readonly kind?: PackageRootsKindEnum | undefined
+PackageRoots.readonly system: string
+PackageRoots.readonly ui_control?: "input" | undefined
+PackageRoots.static readonly __decimalFields: ReadonlySet<string>
+PackageRoots.static readonly __propertyNames: ReadonlySet<string>
+PackageRoots.static readonly __requiredNullableFields: ReadonlySet<string>
+PackageRoots.static readonly __stringDecimalFields: ReadonlySet<string>
+PackageRoots.static readonly __uuidFields: ReadonlySet<string>
+PackageRoots.static readonly __wireNames: Readonly<Record<string, string>>
+PackageRoots.with(patch: Partial<PackageRoots>): PackageRoots
 Packet.__validate(): void
 Packet.constructor(data?: Partial<Packet>)
 Packet.equals(other: unknown): boolean
@@ -3740,6 +3759,7 @@ class OpenAPIException extends Error
 class OpenIdConnectAuthenticator implements HttpAwareAuthenticator
 class OptionsMemoResponseHeaders
 class Order
+class PackageRoots
 class Packet
 class PaginationException extends OpenAPIException
 class Paginator<T, C = never> implements AsyncIterable<T>
@@ -3892,6 +3912,7 @@ const AliasOfUnionVariants: readonly string[]
 const AllowanceConfirmedEnum: { readonly True: true; }
 const AllowanceGradeEnum: { readonly Number1: 1; readonly Number2: 2; readonly Number3: 3; }
 const AllowanceOffsetEnum: { readonly NumberMinus1: -1; readonly Number0: 0; readonly Number1: 1; }
+const AllowanceRolesValue: { readonly Admin: "admin"; readonly Guest: "guest"; }
 const AllowanceWeightEnum: { readonly Number0Dot5: 0.5; readonly Number1Dot0: 1; readonly Number2Dot5: 2.5; }
 const AuditShelvesResponse: new () => AuditShelvesResponse
 const AuditShelvesResponseVariants: readonly string[]
@@ -3930,6 +3951,8 @@ const LabelOrNoteVariants: readonly string[]
 const LetterRoute: new () => LetterRoute
 const LinesEntryTypeEnum: { readonly Entry: "entry"; }
 const OrderStatusEnum: { readonly Placed: "placed"; readonly Approved: "approved"; readonly Delivered: "delivered"; }
+const PackageRootsKindEnum: { readonly Alpha: "alpha"; readonly Beta: "beta"; readonly Node: "node"; }
+const PackageRootsUiControlEnum: { readonly Input: "input"; }
 const PetFoodType: { readonly Dry: "dry"; readonly Wet: "wet"; }
 const PetStatusEnum: { readonly Available: "available"; readonly Pending: "pending"; readonly Sold: "sold"; }
 const PetWithOwnerStatusEnum: { readonly Available: "available"; readonly Pending: "pending"; readonly Sold: "sold"; }
@@ -4056,6 +4079,7 @@ type AliasOfUnion = string | Note
 type AllowanceConfirmedEnum = (typeof AllowanceConfirmedEnum)[keyof typeof AllowanceConfirmedEnum]
 type AllowanceGradeEnum = (typeof AllowanceGradeEnum)[keyof typeof AllowanceGradeEnum]
 type AllowanceOffsetEnum = (typeof AllowanceOffsetEnum)[keyof typeof AllowanceOffsetEnum]
+type AllowanceRolesValue = (typeof AllowanceRolesValue)[keyof typeof AllowanceRolesValue]
 type AllowanceWeightEnum = (typeof AllowanceWeightEnum)[keyof typeof AllowanceWeightEnum]
 type AuditShelvesResponse = Array<ShelfSlot> | { [key: string]: unknown }
 type Availability = (typeof Availability)[keyof typeof Availability]
@@ -4104,6 +4128,8 @@ type LetterRoute = [string, number]
 type LinesEntryTypeEnum = (typeof LinesEntryTypeEnum)[keyof typeof LinesEntryTypeEnum]
 type Model2faSettingsValueValueType = Note | Tagged
 type OrderStatusEnum = (typeof OrderStatusEnum)[keyof typeof OrderStatusEnum]
+type PackageRootsKindEnum = (typeof PackageRootsKindEnum)[keyof typeof PackageRootsKindEnum]
+type PackageRootsUiControlEnum = (typeof PackageRootsUiControlEnum)[keyof typeof PackageRootsUiControlEnum]
 type ParcelSealType = ParcelSealKeyed | object
 type ParcelType = Letter | Packet
 type PetFoodType = (typeof PetFoodType)[keyof typeof PetFoodType]

@@ -33,7 +33,7 @@ defmodule PetstoreClient.Models.Subscription do
     @doc "All allowed values as atoms."
     @spec all_values() :: [t(), ...]
     def all_values do
-      [monthly(), yearly()]
+      [__MODULE__.monthly(), __MODULE__.yearly()]
     end
 
     @doc "Map an atom to its wire value."

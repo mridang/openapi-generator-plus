@@ -36,7 +36,10 @@ internal sealed class Phase2Converter : JsonConverter<Phase2>
         JsonSerializerOptions options
     )
     {
-        string? value = System.Text.Json.JsonSerializer.Deserialize<string>(ref reader, options);
+        string? value = global::System.Text.Json.JsonSerializer.Deserialize<string>(
+            ref reader,
+            options
+        );
         return value switch
         {
             "warmup" => Phase2.Warmup,
@@ -47,7 +50,7 @@ internal sealed class Phase2Converter : JsonConverter<Phase2>
 
     public override void Write(Utf8JsonWriter writer, Phase2 value, JsonSerializerOptions options)
     {
-        System.Text.Json.JsonSerializer.Serialize(
+        global::System.Text.Json.JsonSerializer.Serialize(
             writer,
             value switch
             {
