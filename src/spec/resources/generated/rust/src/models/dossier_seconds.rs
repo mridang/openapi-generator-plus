@@ -16,10 +16,10 @@ pub struct DossierSeconds {
     /// satisfied that member schema. Its fields are merged into the composite
     /// object on serialize.
     pub rust_decimal_decimal: Option<f64>,
-    /// The `f64` view of this anyOf, present when the payload
+    /// The `String` view of this anyOf, present when the payload
     /// satisfied that member schema. Its fields are merged into the composite
     /// object on serialize.
-    pub rust_decimal_decimal2: Option<f64>,
+    pub string: Option<String>,
 }
 
 impl serde::Serialize for DossierSeconds {
@@ -35,7 +35,7 @@ impl serde::Serialize for DossierSeconds {
                 other => return other.serialize(serializer),
             }
         }
-        if let Some(ref variant) = self.rust_decimal_decimal2 {
+        if let Some(ref variant) = self.string {
             match serde_json::to_value(variant).map_err(S::Error::custom)? {
                 serde_json::Value::Object(map) => merged.extend(map),
                 other => return other.serialize(serializer),
@@ -52,7 +52,7 @@ impl DossierSeconds {
         if self.rust_decimal_decimal.is_some() {
             return true;
         }
-        if self.rust_decimal_decimal2.is_some() {
+        if self.string.is_some() {
             return true;
         }
         false
@@ -72,8 +72,8 @@ impl<'de> serde::Deserialize<'de> for DossierSeconds {
         if let Ok(variant) = crate::object_serializer::from_json_text::<f64>(&text) {
             composite.rust_decimal_decimal = Some(variant);
         }
-        if let Ok(variant) = crate::object_serializer::from_json_text::<f64>(&text) {
-            composite.rust_decimal_decimal2 = Some(variant);
+        if let Ok(variant) = crate::object_serializer::from_json_text::<String>(&text) {
+            composite.string = Some(variant);
         }
         if !composite.matches_any() {
             return Err(D::Error::custom(

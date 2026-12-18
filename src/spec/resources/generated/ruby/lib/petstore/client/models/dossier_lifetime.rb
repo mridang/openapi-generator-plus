@@ -132,7 +132,7 @@ module Petstore::Client
         JSON_KEY_MAP[key.to_s] || key.to_sym
       end
 
-      attribute :seconds, Types::Any.optional.meta(omittable: true)
+      attribute :seconds, Types::Any.optional.meta(omittable: true).default(1)
       attribute :channels, Types::Any.optional.meta(omittable: true).default([DossierLifetime::ChannelsEnum::PORTAL, DossierLifetime::ChannelsEnum::EVENT, DossierLifetime::ChannelsEnum::COURIER].freeze)
     end
   end

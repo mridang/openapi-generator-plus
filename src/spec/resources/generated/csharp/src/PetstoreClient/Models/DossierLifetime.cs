@@ -75,7 +75,7 @@ public record DossierLifetime
     }
 
     [JsonPropertyName("seconds")]
-    public DossierSeconds? Seconds { get; init; }
+    public DossierSeconds? Seconds { get; init; } = new DossierSeconds((object)1m);
 
     [JsonPropertyName("channels")]
     public List<ChannelsEnum>? Channels { get; init; } =

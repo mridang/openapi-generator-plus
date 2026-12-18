@@ -91,7 +91,7 @@ module Petstore::Client
         def openapi_any_of
           %i[
             BigDecimal
-            BigDecimal
+            String
           ].uniq
         end
 

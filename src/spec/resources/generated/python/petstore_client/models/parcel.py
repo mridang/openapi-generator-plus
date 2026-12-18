@@ -114,6 +114,13 @@ class Parcel(ApiModel):
         `isinstance(..., DryFood)`-checked. The other 10 SDKs throw —
         Python now matches.
         """
+        default_value = obj.get(cls._discriminator_property_name)
+        if (
+            not isinstance(default_value, str)
+            or default_value not in cls.discriminator_value_class_map
+        ):
+            # defaultMapping (D187): a missing or unlisted value is the default variant.
+            return "Letter"
         if cls._discriminator_property_name not in obj:
             raise ValueError(
                 f"Missing discriminator field '{cls._discriminator_property_name}' "

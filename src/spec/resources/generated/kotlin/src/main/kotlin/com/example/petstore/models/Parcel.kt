@@ -148,9 +148,7 @@ class Parcel(
                     obj["kind"]
                         as? kotlinx.serialization.json.JsonPrimitive
                 )?.content
-                    ?: throw kotlinx.serialization.SerializationException(
-                        "Parcel is missing the 'kind' discriminator property",
-                    )
+                    ?: ""
             // Resolve the variant from the discriminator value, then decode the
             // matching concrete type. An unknown value fails loud rather than
             // silently yielding an empty wrapper.
@@ -160,9 +158,8 @@ class Parcel(
                         jsonDecoder.json.decodeFromJsonElement(Letter.serializer(), obj)
                     "packet" ->
                         jsonDecoder.json.decodeFromJsonElement(Packet.serializer(), obj)
-                    else -> throw kotlinx.serialization.SerializationException(
-                        "Unknown Parcel discriminator value: '$discriminator'",
-                    )
+                    // defaultMapping (D187): a missing or unlisted value is the default variant.
+                    else -> jsonDecoder.json.decodeFromJsonElement(Letter.serializer(), obj)
                 }
             return Parcel(instance)
         }

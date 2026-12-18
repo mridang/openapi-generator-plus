@@ -95,16 +95,13 @@ defmodule PetstoreClient.Models.Parcel do
 
   def build(data) do
     discriminator_value = data[to_string(openapi_discriminator_name())]
-    # Raise on missing/unknown discriminator instead of silently
-    # returning nil. Aligns with Python, Swift, Dart, Go, Rust
-    # which throw on union no-match (5 of 12 SDKs already strict;
-    # we promote Elixir to the same behaviour here).
-    if is_nil(discriminator_value) do
-      raise PetstoreClient.Errors.SerializationException,
-        message: "Missing discriminator '#{openapi_discriminator_name()}' for Parcel"
+    # defaultMapping (D187): a missing or unlisted value is the default variant.
+    if is_nil(discriminator_value) or
+         not Map.has_key?(openapi_discriminator_mapping(), to_string(discriminator_value)) do
+      PetstoreClient.ObjectSerializer.convert_to_type(data, "Letter")
+    else
+      do_build_discriminated(data, discriminator_value)
     end
-
-    do_build_discriminated(data, discriminator_value)
   end
 
   defp do_build_discriminated(data, discriminator_value) do

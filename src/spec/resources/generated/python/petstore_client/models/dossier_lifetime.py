@@ -9,6 +9,7 @@
 
 from __future__ import annotations
 
+from decimal import Decimal
 from enum import Enum
 from typing import List, Optional
 
@@ -34,7 +35,9 @@ class DossierLifetime(ApiModel):
     DossierLifetime
     """
 
-    seconds: Optional[DossierSeconds] = Field(default=None, alias="seconds")
+    seconds: Optional[DossierSeconds] = Field(
+        default_factory=lambda: DossierSeconds(Decimal("1")), alias="seconds"
+    )
     channels: Optional[List[DossierLifetimeChannelsEnum]] = Field(
         default_factory=lambda: [
             DossierLifetimeChannelsEnum.PORTAL,

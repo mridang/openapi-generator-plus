@@ -75,24 +75,14 @@ class Parcel {
       );
     }
     final disc = json['kind'];
-    if (disc == null) {
-      throw SerializationException(
-        "Missing discriminator property 'kind' in payload for Parcel",
-      );
-    }
     switch (disc) {
       case 'letter':
         return Parcel(Letter.fromJson(json));
       case 'packet':
         return Parcel(Packet.fromJson(json));
       default:
-        /* 4.7 — discriminator value not in the listed mappings.
-           Throw a SerializationException instead of falling through, so
-           callers can distinguish wire-shape failures from generic
-           argument errors. */
-        throw SerializationException(
-          'Unknown discriminator value for Parcel: $disc',
-        );
+        /* defaultMapping (D187): a missing or unlisted value is the default variant. */
+        return Parcel(Letter.fromJson(json));
     }
   }
 

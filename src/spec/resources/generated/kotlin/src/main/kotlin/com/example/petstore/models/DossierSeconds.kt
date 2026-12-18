@@ -86,19 +86,19 @@ class DossierSeconds(
     /** The first retained [BigDecimal], or null when this union retained none. */
     fun asBigDecimal(): BigDecimal? = matchedInstances.firstOrNull { it is BigDecimal } as? BigDecimal
 
-    /** Tells whether this union retained a [BigDecimal]. */
-    val isBigDecimal2: Boolean
-        get() = matchedInstances.any { it is BigDecimal }
+    /** Tells whether this union retained a [String]. */
+    val isString: Boolean
+        get() = matchedInstances.any { it is String }
 
-    /** The first retained [BigDecimal], or null when this union retained none. */
-    fun asBigDecimal2(): BigDecimal? = matchedInstances.firstOrNull { it is BigDecimal } as? BigDecimal
+    /** The first retained [String], or null when this union retained none. */
+    fun asString(): String? = matchedInstances.firstOrNull { it is String } as? String
 
     companion object {
         /** Wraps a [BigDecimal] as this union. */
         fun fromBigDecimal(value: BigDecimal): DossierSeconds = DossierSeconds(value)
 
-        /** Wraps a [BigDecimal] as this union. */
-        fun fromBigDecimal2(value: BigDecimal): DossierSeconds = DossierSeconds(value)
+        /** Wraps a [String] as this union. */
+        fun fromString(value: String): DossierSeconds = DossierSeconds(value)
     }
 
     internal object Serializer : kotlinx.serialization.KSerializer<DossierSeconds> {
@@ -185,8 +185,8 @@ class DossierSeconds(
                         element =
                             com.example.petstore.ObjectSerializer.encodeVariant(
                                 typedJson,
-                                kotlinx.serialization.serializer<BigDecimal>(),
-                                instance as BigDecimal,
+                                kotlinx.serialization.serializer<String>(),
+                                instance as String,
                             )
                     } catch (_: Exception) {
                         // wrapped value is not this variant; try the next
@@ -249,7 +249,7 @@ class DossierSeconds(
             try {
                 retained.add(
                     lenientJson.decodeFromJsonElement(
-                        kotlinx.serialization.serializer<BigDecimal>(),
+                        kotlinx.serialization.serializer<String>(),
                         element,
                     ),
                 )

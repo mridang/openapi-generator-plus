@@ -19,7 +19,7 @@ defmodule PetstoreClient.Models.DossierSeconds do
   def openapi_any_of do
     [
       "float()",
-      "float()"
+      "String.t()"
     ]
   end
 

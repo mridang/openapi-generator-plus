@@ -96,30 +96,10 @@ class Parcel implements \Ds\Hashable
 
     public static function build(mixed $data): self
     {
-        /* Gap AU: throw on missing / unknown / non-string discriminator
-         * value. Previously this fell through to `return new self($data)`
-         * which wrapped the raw array in a oneOf container — the result
-         * couldn't be `instanceof DryFood`-checked. The other 10 SDKs
-         * throw — PHP now matches. */
-        if (!is_array($data) || !isset($data[self::DISCRIMINATOR_PROPERTY])) {
-            throw new \InvalidArgumentException(
-                "Missing discriminator field '" . self::DISCRIMINATOR_PROPERTY
-                . "' in " . self::class . " payload"
-            );
-        }
-        if (!is_string($data[self::DISCRIMINATOR_PROPERTY])) {
-            throw new \InvalidArgumentException(
-                "Discriminator field '" . self::DISCRIMINATOR_PROPERTY
-                . "' for " . self::class . " must be a string"
-            );
-        }
-        $discValue = $data[self::DISCRIMINATOR_PROPERTY];
-        $class = self::DISCRIMINATOR_MAPPING[$discValue] ?? null;
-        if ($class === null) {
-            throw new \InvalidArgumentException(
-                "Unknown discriminator value '$discValue' for " . self::class
-            );
-        }
+        /* defaultMapping (D187): a missing or unlisted value is the default variant. */
+        $discValue = is_array($data) ? ($data[self::DISCRIMINATOR_PROPERTY] ?? null) : null;
+        $class = (is_string($discValue) ? (self::DISCRIMINATOR_MAPPING[$discValue] ?? null) : null)
+            ?? \PetstoreClient\Models\Letter::class;
         return new self(\PetstoreClient\ObjectSerializer::deserialize($data, $class));
     }
 

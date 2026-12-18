@@ -138,14 +138,21 @@ func (o DossierLifetime) WithoutChannels() DossierLifetime {
 
 // NewDossierLifetime creates a new DossierLifetime instance.
 func NewDossierLifetime() *DossierLifetime {
+	var defaultSeconds DossierSeconds = NewDossierSecondsFromFloat64(1)
 	var defaultChannels []DossierLifetimeChannelsEnum = []DossierLifetimeChannelsEnum{DossierLifetimeChannelsEnumPortal, DossierLifetimeChannelsEnumEvent, DossierLifetimeChannelsEnumCourier}
 	return &DossierLifetime{
+		Seconds:  &defaultSeconds,
 		Channels: &defaultChannels,
 	}
 }
 
 // MarshalJSON implements the json.Marshaler interface.
 func (o DossierLifetime) MarshalJSON() ([]byte, error) {
+	/* A struct literal does not go through NewDossierLifetime, so an unset field takes its schema default here (D225). */
+	if o.Seconds == nil {
+		var defaultSeconds DossierSeconds = NewDossierSecondsFromFloat64(1)
+		o.Seconds = &defaultSeconds
+	}
 	/* A struct literal does not go through NewDossierLifetime, so an unset field takes its schema default here (D225). */
 	if o.Channels == nil {
 		var defaultChannels []DossierLifetimeChannelsEnum = []DossierLifetimeChannelsEnum{DossierLifetimeChannelsEnumPortal, DossierLifetimeChannelsEnumEvent, DossierLifetimeChannelsEnumCourier}
@@ -182,6 +189,10 @@ func (o *DossierLifetime) UnmarshalJSON(data []byte) error {
 	 * before decoding, the decode checks which keys it read and gives each
 	 * absent one its default here; a key that is present, null included,
 	 * keeps what it decoded to, matching the other SDKs. */
+	if _, ok := members["seconds"]; !ok {
+		var defaultSeconds DossierSeconds = NewDossierSecondsFromFloat64(1)
+		out.Seconds = &defaultSeconds
+	}
 	if _, ok := members["channels"]; !ok {
 		var defaultChannels []DossierLifetimeChannelsEnum = []DossierLifetimeChannelsEnum{DossierLifetimeChannelsEnumPortal, DossierLifetimeChannelsEnumEvent, DossierLifetimeChannelsEnumCourier}
 		out.Channels = &defaultChannels

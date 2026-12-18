@@ -53,6 +53,18 @@ impl<'de> serde::Deserialize<'de> for DossierLifetimeChannelsEnum {
     }
 }
 
+/// Serde default for the optional `seconds` field: when the property is
+/// ABSENT from the wire payload the schema's `default` applies, so an
+/// omitted `seconds` deserializes to `Some(DossierSeconds { f64: Some(1), ..Default::default() })`,
+/// the schema default. An explicit `null` still maps to `None`, and a present
+/// value is taken as-is.
+fn default_seconds() -> Option<DossierSeconds> {
+    Some(DossierSeconds {
+        f64: Some(1),
+        ..Default::default()
+    })
+}
+
 /// Serde default for the optional `channels` field: when the property is
 /// ABSENT from the wire payload the schema's `default` applies, so an
 /// omitted `channels` deserializes to `Some(vec![DossierLifetimeChannelsEnum::Portal, DossierLifetimeChannelsEnum::Event, DossierLifetimeChannelsEnum::Courier])`,
@@ -69,7 +81,11 @@ fn default_channels() -> Option<Vec<DossierLifetimeChannelsEnum>> {
 /// DossierLifetime is a model class generated from the OpenAPI schema.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct DossierLifetime {
-    #[serde(rename = "seconds", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "seconds",
+        default = "default_seconds",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub seconds: Option<DossierSeconds>,
     #[serde(
         rename = "channels",
@@ -83,7 +99,10 @@ impl DossierLifetime {
     /// Creates a new DossierLifetime instance with required parameters.
     pub fn new() -> Self {
         Self {
-            seconds: None,
+            seconds: Some(DossierSeconds {
+                f64: Some(1),
+                ..Default::default()
+            }),
             channels: Some(vec![
                 DossierLifetimeChannelsEnum::Portal,
                 DossierLifetimeChannelsEnum::Event,
@@ -119,7 +138,13 @@ impl DossierLifetime {
 impl std::default::Default for DossierLifetime {
     fn default() -> Self {
         Self {
-            seconds: None,
+            /* Optional field with a schema default: seed the declared default
+             * so `default()` matches `new()` (and the wire output of the other
+             * SDKs) rather than emitting `None`. */
+            seconds: Some(DossierSeconds {
+                f64: Some(1),
+                ..Default::default()
+            }),
             /* Optional field with a schema default: seed the declared default
              * so `default()` matches `new()` (and the wire output of the other
              * SDKs) rather than emitting `None`. */
