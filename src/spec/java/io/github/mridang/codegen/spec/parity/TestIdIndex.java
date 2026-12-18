@@ -56,7 +56,14 @@ public final class TestIdIndex {
   private static final Pattern PLACEHOLDER =
       Pattern.compile("%[sdifjopc#]|\\$\\{[^}]*\\}|\\$\\w+|#\\{[^}]*\\}");
 
-  private static final Pattern LITERAL = Pattern.compile("([\"'`])((?:\\\\.|(?!\\1).)*)\\1");
+  /**
+   * The body of a quoted literal, up to the closing quote captured by group 1. A backslash can only
+   * start an escape pair and every other character is a single plain one, so each position has
+   * exactly one way to match and the match runs in linear time.
+   */
+  private static final String QUOTED_BODY = "((?:\\\\.|(?!\\1)[^\\\\\\n\\r])*)";
+
+  private static final Pattern LITERAL = Pattern.compile("([\"'`])" + QUOTED_BODY + "\\1");
 
   private static final Set<String> SKIPPED_DIRECTORIES =
       Set.of(
@@ -221,7 +228,7 @@ public final class TestIdIndex {
   private static final Pattern JVM_SCOPE = Pattern.compile("\\b(?:class|object|struct)\\s+(\\w+)");
 
   private static final Pattern JVM_PACKAGE =
-      Pattern.compile("^\\s*package\\s+([\\w.]+)", Pattern.MULTILINE);
+      Pattern.compile("^[ \\t]*package\\s+([\\w.]+)", Pattern.MULTILINE);
 
   /** The type declarations and the braces and semicolons that open and close their bodies. */
   private static final Pattern JVM_TYPE_OR_BRACE =
@@ -291,7 +298,7 @@ public final class TestIdIndex {
                   false,
                   Pattern.compile("\\bdef\\s+(\\w+)\\s*\\("),
                   List.of(),
-                  Pattern.compile("^\\s*class\\s+(\\w+)", Pattern.MULTILINE))),
+                  Pattern.compile("^[ \\t]*class\\s+(\\w+)", Pattern.MULTILINE))),
           Map.entry(
               "elixir",
               new Style(
@@ -308,7 +315,7 @@ public final class TestIdIndex {
                   Pattern.compile("# bhv: " + ID + "\\b"),
                   false,
                   Pattern.compile(
-                      "\\b(?:(?:it|test)\\s*\\(?\\s*(?:'((?:[^'\\\\]|\\\\.)*)'|" + STRING
+                      "\\b(?:(?:it|test)\\s*(?:\\(\\s*)?(?:'((?:[^'\\\\]|\\\\.)*)'|" + STRING
                           + ")|def\\s+(\\w+))"),
                   List.of(),
                   Pattern.compile("\\b(?:describe\\s+['\"]?([\\w:' ]+)|class\\s+(\\w+))"))),
@@ -319,9 +326,9 @@ public final class TestIdIndex {
                   Pattern.compile("// bhv: " + ID + "\\b"),
                   false,
                   Pattern.compile(
-                      "(?:\\b(?:test|it)(?:\\.\\w+)*|\\))\\(\\s*([\"'`])((?:\\\\.|(?!\\1).)*)\\1"),
+                      "(?:\\b(?:test|it)(?:\\.\\w+)*|\\))\\(\\s*([\"'`])" + QUOTED_BODY + "\\1"),
                   List.of(),
-                  Pattern.compile("\\bdescribe(?:\\.\\w+)*\\(\\s*([\"'`])((?:\\\\.|(?!\\1).)*)\\1"))),
+                  Pattern.compile("\\bdescribe(?:\\.\\w+)*\\(\\s*([\"'`])" + QUOTED_BODY + "\\1"))),
           Map.entry(
               "php",
               new Style(
@@ -355,7 +362,7 @@ public final class TestIdIndex {
 
   private static Pattern displayName() {
     return Pattern.compile(
-        "@DisplayName\\(\\s*((?:\"(?:[^\"\\\\]|\\\\.)*\"\\s*\\+?\\s*)+),?\\s*\\)");
+        "@DisplayName\\(\\s*((?:\"(?:[^\"\\\\]|\\\\.)*\"\\s*(?:\\+\\s*)?)+)(?:,\\s*)?\\)");
   }
 
   /** The number of tests that carry an id. */
