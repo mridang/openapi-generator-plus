@@ -314,3 +314,6 @@ kotlin | models717 | A Kotlin property that is absent from the input takes its c
 csharp | models710 | A C# property holds its value or null, and a missing key takes the schema default, so the property has no unset state of its own to observe; the absent key decodes to the default, which serializationobject050 pins
 csharp | models713 | C# has no pointer-typed property and a string is immutable, so a copy of a nullable property cannot be changed in place to show that the field keeps its value
 csharp | models717 | A C# property that is absent from the input takes the schema default, so it has no unset state of its own to stay in; the absent key decodes to the default, which serializationobject050 pins
+dart | models710 | A Dart field holds its value or null, and a missing key takes the schema default, so the field has no unset state of its own to observe; the absent key decodes to the default, which serializationobject050 pins
+dart | models713 | Dart has no pointer type and its fields are final, so a copy of a nullable field cannot be changed in place to show that the field keeps its value
+dart | models717 | A Dart field that is absent from the input takes the schema default, so it has no unset state of its own to stay in; the absent key decodes to the default, which serializationobject050 pins
