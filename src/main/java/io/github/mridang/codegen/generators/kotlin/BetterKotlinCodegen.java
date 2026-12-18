@@ -1370,6 +1370,41 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         return List.of(Map.of("argName", op.bodyParam.paramName, "prefix", prefix, "item", item));
     }
 
+    /**
+     * The Kotlin expression of a described nested encoding (#69), or {@code null} when the part declares none.
+     *
+     * @param nested the described nested encoding, or null
+     * @return the {@code ValueSerializer.nestedEncoding} call, or {@code "null"}
+     */
+    public static String nestedExpression(@Nullable Object nested) {
+        if (!(nested instanceof Map)) {
+            return "null";
+        }
+        final Map<?, ?> described = (Map<?, ?>) nested;
+        final List<String> named = new java.util.ArrayList<>();
+        if (described.get(PositionalParts.NESTED_NAMED) instanceof Map) {
+            for (Map.Entry<?, ?> entry : ((Map<?, ?>) described.get(PositionalParts.NESTED_NAMED)).entrySet()) {
+                named.add("\"" + escapeKotlinString(String.valueOf(entry.getKey())) + "\" to "
+                        + partEncodingExpression(asStringMap(entry.getValue())));
+            }
+        }
+        final List<String> prefix = new java.util.ArrayList<>();
+        if (described.get(PositionalParts.NESTED_PREFIX) instanceof List) {
+            for (Object position : (List<?>) described.get(PositionalParts.NESTED_PREFIX)) {
+                prefix.add(partEncodingExpression(asStringMap(position)));
+            }
+        }
+        final Object item = described.get(PositionalParts.NESTED_ITEM);
+        return "ValueSerializer.nestedEncoding(mapOf(" + String.join(", ", named) + "), listOf("
+                + String.join(", ", prefix) + "), " + (item == null ? "null" : partEncodingExpression(asStringMap(item)))
+                + ")";
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> asStringMap(@Nullable Object value) {
+        return value instanceof Map ? (Map<String, Object>) value : Map.of();
+    }
+
     /** The {@code ValueSerializer.partEncoding} call of one described part encoding, with its literals escaped. */
     private static String partEncodingExpression(Map<String, Object> described) {
         final Object contentType = described.get("contentType");
@@ -1382,7 +1417,9 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                         + escapeKotlinString(String.valueOf(header.get("value"))) + "\"");
             }
         }
-        return "ValueSerializer.partEncoding(" + type + ", listOf(" + String.join(", ", pairs) + "))";
+        final String nested = described.get(PositionalParts.NESTED) == null ? ""
+                : ", " + nestedExpression(described.get(PositionalParts.NESTED));
+        return "ValueSerializer.partEncoding(" + type + ", listOf(" + String.join(", ", pairs) + ")" + nested + ")";
     }
 
     private static boolean truthy(@Nullable Object value) {

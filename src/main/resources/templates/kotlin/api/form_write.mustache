@@ -10,6 +10,7 @@
 {{indent}}        {{{value}}},
 {{indent}}        {{#contentTypes}}"{{{.}}}"{{/contentTypes}}{{#untyped}}null{{/untyped}},
 {{indent}}        linkedMapOf({{#headers}}{{separator}}"{{{name}}}" to "{{{value}}}"{{/headers}}),
+{{indent}}        {{{nestedLiteral}}},
 {{indent}}    )
 {{/encoded}}
 {{#plain}}

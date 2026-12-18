@@ -433,5 +433,14 @@ class DartOperationViewTest {
     assertThat(((List<?>) view.orderedTable().get(0).get("item")).get(0))
         .isEqualTo(Map.of("expr", "PartEncoding('image/png', <String, String>{})"));
   }
-}
 
+    @org.junit.jupiter.api.Test
+    @org.junit.jupiter.api.DisplayName("a nested encoding is built from its named properties (#69)")
+    void aNestedEncodingIsBuiltAsItsCall() {
+        java.util.Map<String, Object> named = java.util.Map.of("b",
+                java.util.Map.of("contentType", "text/plain", "headers", java.util.List.of()));
+        String expression = DartOperationView.nestedExpression(java.util.Map.of("named", named));
+        org.junit.jupiter.api.Assertions.assertTrue(expression.contains("NestedEncoding(<String, PartEncoding>{'b': "), expression);
+        org.junit.jupiter.api.Assertions.assertEquals("null", DartOperationView.nestedExpression(null));
+    }
+}

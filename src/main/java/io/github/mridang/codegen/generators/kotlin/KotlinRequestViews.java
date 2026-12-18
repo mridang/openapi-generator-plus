@@ -196,6 +196,7 @@ final class KotlinRequestViews {
                 ? List.of(BetterKotlinCodegen.escapeKotlinString(String.valueOf(contentType))) : List.of());
         row.put("untyped", OptionalBlock.when(!truthy(contentType)));
         row.put("headers", partHeaders(decided.valuePartHeaders()));
+        row.put("nestedLiteral", BetterKotlinCodegen.nestedExpression(decided.valuePartNested()));
         return row;
     }
 

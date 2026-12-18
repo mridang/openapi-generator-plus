@@ -1688,7 +1688,46 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                             + escapeStringLiteralBody(String.valueOf(header.get("value"))) + "\")");
                 }
             }
-            return "ValueSerializer.PartEncodingOf(" + type + ", [" + String.join(", ", pairs) + "])";
+            final String nested = described.get(PositionalParts.NESTED) == null ? ""
+                    : ", " + nestedExpression(described.get(PositionalParts.NESTED));
+            return "ValueSerializer.PartEncodingOf(" + type + ", [" + String.join(", ", pairs) + "]" + nested + ")";
+        }
+
+        /**
+         * The C# expression of a described nested encoding (#69): its named parts, its leading and later positions.
+         *
+         * @param nested the described nested encoding, or null
+         * @return the {@code ValueSerializer.NestedEncodingOf} call, or {@code "null"}
+         */
+        public static String nestedExpression(@Nullable final Object nested) {
+            if (!(nested instanceof Map)) {
+                return "null";
+            }
+            final Map<?, ?> described = (Map<?, ?>) nested;
+            final List<String> named = new ArrayList<>();
+            if (described.get(PositionalParts.NESTED_NAMED) instanceof Map) {
+                for (Map.Entry<?, ?> entry : ((Map<?, ?>) described.get(PositionalParts.NESTED_NAMED)).entrySet()) {
+                    named.add("[\"" + escapeStringLiteralBody(String.valueOf(entry.getKey())) + "\"] = "
+                            + partEncodingExpression(asStringMap(entry.getValue())));
+                }
+            }
+            final List<String> prefix = new ArrayList<>();
+            if (described.get(PositionalParts.NESTED_PREFIX) instanceof List) {
+                for (Object position : (List<?>) described.get(PositionalParts.NESTED_PREFIX)) {
+                    prefix.add(partEncodingExpression(asStringMap(position)));
+                }
+            }
+            final Object item = described.get(PositionalParts.NESTED_ITEM);
+            final String dictionary = named.isEmpty()
+                    ? "new Dictionary<string, ValueSerializer.PartEncoding>()"
+                    : "new Dictionary<string, ValueSerializer.PartEncoding> { " + String.join(", ", named) + " }";
+            return "ValueSerializer.NestedEncodingOf(" + dictionary + ", [" + String.join(", ", prefix) + "], "
+                    + (item == null ? "null" : partEncodingExpression(asStringMap(item))) + ")";
+        }
+
+        @SuppressWarnings("unchecked")
+        private static Map<String, Object> asStringMap(@Nullable final Object value) {
+            return value instanceof Map ? (Map<String, Object>) value : Map.of();
         }
 
         /** The body argument of an operation that sends nothing. */
@@ -2290,7 +2329,8 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return List.of(Map.of(
                     "contentType", truthy(contentType)
                             ? "\"" + escapeStringLiteralBody(String.valueOf(contentType)) + "\"" : "null",
-                    "headers", headers));
+                    "headers", headers,
+                    "nestedLiteral", OperationText.nestedExpression(decided().valuePartNested())));
         }
     }
 

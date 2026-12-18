@@ -680,7 +680,8 @@ class BetterCSharpCodegenTest {
     assertEquals(List.of(true), text.encodedParts());
     assertEquals(
         List.of(Map.of("contentType", "\"text/csv\"",
-            "headers", List.of(Map.of("separator", "", "name", "X-Part", "value", "a\\\"b")))),
+            "headers", List.of(Map.of("separator", "", "name", "X-Part", "value", "a\\\"b")),
+            "nestedLiteral", "null")),
         text.partTails());
   }
 
@@ -1223,5 +1224,14 @@ class BetterCSharpCodegenTest {
                         ((Map<?, ?>) ((List<?>) java.util.Objects.requireNonNull(
                                 view.orderedTable().get(0).get("prefix"))).get(0)).get("expr")));
     }
-}
 
+    @org.junit.jupiter.api.Test
+    @org.junit.jupiter.api.DisplayName("a nested encoding is built from its named properties (#69)")
+    void aNestedEncodingIsBuiltAsItsCall() {
+        java.util.Map<String, Object> named = java.util.Map.of("b",
+                java.util.Map.of("contentType", "text/plain", "headers", java.util.List.of()));
+        String expression = BetterCSharpCodegen.OperationText.nestedExpression(java.util.Map.of("named", named));
+        org.junit.jupiter.api.Assertions.assertTrue(expression.contains("ValueSerializer.NestedEncodingOf(new Dictionary<string, ValueSerializer.PartEncoding>"), expression);
+        org.junit.jupiter.api.Assertions.assertEquals("null", BetterCSharpCodegen.OperationText.nestedExpression(null));
+    }
+}

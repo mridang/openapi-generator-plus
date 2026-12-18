@@ -1120,4 +1120,14 @@ class BetterKotlinCodegenTest {
 
         assertTrue(BetterKotlinCodegen.orderedTable(op).isEmpty());
     }
+
+    @org.junit.jupiter.api.Test
+    @org.junit.jupiter.api.DisplayName("a nested encoding is built from its named properties (#69)")
+    void aNestedEncodingIsBuiltAsItsCall() {
+        java.util.Map<String, Object> named = java.util.Map.of("b",
+                java.util.Map.of("contentType", "text/plain", "headers", java.util.List.of()));
+        String expression = BetterKotlinCodegen.nestedExpression(java.util.Map.of("named", named));
+        org.junit.jupiter.api.Assertions.assertTrue(expression.contains("ValueSerializer.nestedEncoding(mapOf(\"b\" to "), expression);
+        org.junit.jupiter.api.Assertions.assertEquals("null", BetterKotlinCodegen.nestedExpression(null));
+    }
 }
