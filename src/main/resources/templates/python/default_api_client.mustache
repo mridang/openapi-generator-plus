@@ -1911,7 +1911,28 @@ class DefaultApiClient:
 
     @classmethod
     def _unnamed_pieces(cls, value: Any, boundary: str) -> List[Union[bytes, BodySource]]:
-        """The pieces of one unnamed part: its named pieces with the empty name parameter removed."""
+        """The pieces of one unnamed part: no name and no filename, so a file part is application/octet-stream
+        unless its encoding declares a Content-Type (D287)."""
+        # Imported lazily for the same cycle as the model branch in _multipart_pieces.
+        from {{packageName}}.value_serializer import EncodedPart
+
+        if isinstance(value, EncodedPart):
+            inner = cls._unnamed_pieces(value.value, boundary)
+            head = inner[0]
+            if isinstance(head, bytes):
+                inner[0] = cls._apply_part_encoding(head, value.content_type, value.headers)
+            return inner
+        if isinstance(value, tuple) and len(value) == 2:
+            value = value[1]
+        if isinstance(value, (BodySource, bytes)):
+            head = (
+                f'--{boundary}\r\n'
+                f'Content-Disposition: form-data\r\n'
+                f'Content-Type: application/octet-stream\r\n\r\n'
+            ).encode('utf-8')
+            if isinstance(value, BodySource):
+                return [head, value, b'\r\n']
+            return [head + value + b'\r\n']
         pieces = cls._multipart_pieces('', value, boundary)
         head = pieces[0]
         if isinstance(head, bytes):

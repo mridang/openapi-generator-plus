@@ -1917,31 +1917,41 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                      * the Content-Type is guessed from its extension. */
                     $file = $v;
                     $filename = (string) $name;
-                    self::validateMultipartFilename($filename);
-                    $partType = $this->guessMimeType(null, $filename);
+                    if ($name !== null) {
+                        self::validateMultipartFilename($filename);
+                    }
+                    $partType = $name === null ? 'application/octet-stream' : $this->guessMimeType(null, $filename);
                     if ($name !== null) {
                         $disposition .= '; ' . self::buildFilenameDirective($filename);
                     }
                 } elseif ($v instanceof \SplFileObject) {
                     $path = $v->getRealPath();
                     $filename = $v->getFilename();
-                    self::validateMultipartFilename($filename);
+                    if ($name !== null) {
+                        self::validateMultipartFilename($filename);
+                    }
                     $source = $path !== false ? $path : $v->getPathname();
                     if (!is_file($source) || !is_readable($source)) {
                         throw new \InvalidArgumentException(
                             sprintf('Failed to read multipart file "%s"', $source)
                         );
                     }
-                    $partType = $this->guessMimeType($path !== false ? $path : null, $filename);
+                    $partType = $name === null
+                        ? 'application/octet-stream'
+                        : $this->guessMimeType($path !== false ? $path : null, $filename);
                     $file = BodySource::ofFile($source);
-                    $disposition .= '; ' . self::buildFilenameDirective($filename);
+                    if ($name !== null) {
+                        $disposition .= '; ' . self::buildFilenameDirective($filename);
+                    }
                 } elseif (is_resource($v) || $v instanceof \Psr\Http\Message\StreamInterface) {
                     /* The caller owns the stream: it is read once as it is sent and never closed.
                      * The field name is the filename, as for a body source. */
                     $file = BodySource::once($v);
                     $filename = (string) $name;
-                    self::validateMultipartFilename($filename);
-                    $partType = $this->guessMimeType(null, $filename);
+                    if ($name !== null) {
+                        self::validateMultipartFilename($filename);
+                    }
+                    $partType = $name === null ? 'application/octet-stream' : $this->guessMimeType(null, $filename);
                     if ($name !== null) {
                         $disposition .= '; ' . self::buildFilenameDirective($filename);
                     }

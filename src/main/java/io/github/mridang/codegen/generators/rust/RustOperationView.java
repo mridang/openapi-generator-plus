@@ -311,8 +311,8 @@ public final class RustOperationView {
         final String part;
         if (items.isBinary) {
             part = "MultipartValue::File(item.clone().into())";
-        } else if (items.isString || items.isNumber || items.isInteger || items.isBoolean) {
-            part = "MultipartValue::Text(item.to_string())";
+        } else if (!items.isModel && !items.isMap && !items.isArray && !items.isFreeFormObject) {
+            part = "MultipartValue::Text(object_serializer::stringify(item))";
         } else {
             part = "MultipartValue::Json(object_serializer::serialize(item)?)";
         }

@@ -418,7 +418,7 @@ class RustOperationViewTest {
         final RustOperationView v = new RustOperationView(op, new DocText(RustModelDescriptor.DESCRIPTOR));
 
         assertEquals(1, v.orderedBody().size());
-        assertTrue(v.orderedBody().get(0).contains("MultipartValue::Text(item.to_string())"));
+        assertTrue(v.orderedBody().get(0).contains("MultipartValue::Text(object_serializer::stringify(item))"));
         assertTrue(v.orderedBody().get(0).contains("Some(&PartEncoding { content_type: Some(\"image/png\"), headers: &[] })"));
     }
 }
