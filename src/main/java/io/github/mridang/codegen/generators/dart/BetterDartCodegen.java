@@ -439,6 +439,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                             "test/default_api_client_test.mustache",
                             "test",
                             "default_api_client_test.dart");
+            filePlan.add("test/secret_string_test.mustache", "test", "secret_string_test.dart");
             filePlan.add(
                             "test/object_serializer_test.mustache",
                             "test",
