@@ -305,3 +305,6 @@ swift | operations071 | One method per request media type replaces the content-t
 swift | operations072 | The avatar has no application/json method after one method per request media type, so no call sends the bytes under a json selector; the byte body is covered by operations070
 swift | operations076 | One method per request media type replaces the content-type selector, so an unrecognised selector cannot be sent; the passport decode is operations151
 swift | operations093 | One method per request media type replaces the content-type selector, so an undeclared selector cannot be sent and there is nothing to reject
+java | models710 | A Java model field holds either its value or null, and a field that is absent from the input fills the schema default, so a field cannot be observed in a state of its own that is unset; the absent-key case is the default (serializationobject050)
+java | models713 | Java has no accessor that returns a copy of a nullable field, and a String value is immutable, so a copy that changes the field cannot be observed; the field is read through its getter only
+java | models717 | A Java field that is absent from the input is filled with its schema default, so it has no unset state of its own to stay in; the absent key decodes to the default, which serializationobject050 pins
