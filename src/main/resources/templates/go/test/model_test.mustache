@@ -832,3 +832,109 @@ func TestModel_AModelDecodedThroughJSONV2MatchesKeysExactlySoAMisCasedKeyIsNotFi
 		t.Errorf("expected the mis-cased key to leave name unset, got %q", *category.Name)
 	}
 }
+
+// The zero value of a Nullable is unset and holds no value (D286).
+func TestNullable_ZeroValueIsUnsetAndHoldsNothing(t *testing.T) {
+	t.Parallel()
+	var field models.Nullable[string]
+	if !field.IsUnset() || field.IsNull() {
+		t.Errorf("expected the zero value to be unset, got unset=%v null=%v", field.IsUnset(), field.IsNull())
+	}
+	if _, ok := field.Get(); ok || field.Ptr() != nil {
+		t.Errorf("expected an unset value to hold no value")
+	}
+}
+
+// NewNull holds null, which is not the unset state.
+func TestNullable_NewNullHoldsNullNotUnset(t *testing.T) {
+	t.Parallel()
+	field := models.NewNull[string]()
+	if field.IsUnset() || !field.IsNull() {
+		t.Errorf("expected null, got unset=%v null=%v", field.IsUnset(), field.IsNull())
+	}
+	if _, ok := field.Get(); ok {
+		t.Errorf("expected null to hold no value")
+	}
+}
+
+// NewNullable holds the value it is given.
+func TestNullable_NewNullableHoldsTheValue(t *testing.T) {
+	t.Parallel()
+	field := models.NewNullable("x")
+	got, ok := field.Get()
+	if !ok || got != "x" || field.IsNull() || field.IsUnset() {
+		t.Errorf("expected the value x, got %q ok=%v", got, ok)
+	}
+}
+
+// Ptr returns a copy, so changing it leaves the field as it was.
+func TestNullable_PtrReturnsACopyOfTheValue(t *testing.T) {
+	t.Parallel()
+	field := models.NewNullable("x")
+	*field.Ptr() = "y"
+	if got, _ := field.Get(); got != "x" {
+		t.Errorf("expected the field to keep x, got %q", got)
+	}
+}
+
+// Null is written as null, and a value as its JSON.
+func TestNullable_MarshalsNullAsNull(t *testing.T) {
+	t.Parallel()
+	data, err := json.Marshal(models.NewNull[int]())
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if string(data) != "null" {
+		t.Errorf("expected null, got %s", data)
+	}
+}
+
+// A value is written as its JSON.
+func TestNullable_MarshalsAValueAsItsJSON(t *testing.T) {
+	t.Parallel()
+	data, err := json.Marshal(models.NewNullable(5))
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if string(data) != "5" {
+		t.Errorf("expected 5, got %s", data)
+	}
+}
+
+// A JSON null is read as null, not as unset.
+func TestNullable_UnmarshalsNullAsNull(t *testing.T) {
+	t.Parallel()
+	var field models.Nullable[int]
+	if err := json.Unmarshal([]byte("null"), &field); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if !field.IsNull() {
+		t.Errorf("expected null, got unset=%v", field.IsUnset())
+	}
+}
+
+// A key that is not in the JSON leaves the field unset, so the default applies.
+func TestNullable_AnAbsentKeyStaysUnset(t *testing.T) {
+	t.Parallel()
+	var holder struct {
+		Field models.Nullable[int] `json:"field"`
+	}
+	if err := json.Unmarshal([]byte(`{}`), &holder); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if !holder.Field.IsUnset() {
+		t.Errorf("expected the absent key to leave the field unset")
+	}
+}
+
+// A JSON value is read as the value of the field.
+func TestNullable_UnmarshalsAValueAsTheValue(t *testing.T) {
+	t.Parallel()
+	var field models.Nullable[string]
+	if err := json.Unmarshal([]byte(`"x"`), &field); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if got, ok := field.Get(); !ok || got != "x" {
+		t.Errorf("expected the value x, got %q ok=%v", got, ok)
+	}
+}
