@@ -7705,6 +7705,32 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * Gives each server and parameter of an operation an extension map of its own. The base class hands
+     * the map of the document's server or parameter to every operation that inherits it from its path, so
+     * the decided call that is put on one operation's server would otherwise be put on its siblings'.
+     */
+    static void giveServersAndParametersTheirOwnExtensions(final CodegenOperation op) {
+        if (op.servers != null) {
+            for (final CodegenServer server : op.servers) {
+                if (server != null && server.vendorExtensions != null) {
+                    server.vendorExtensions = new HashMap<>(server.vendorExtensions);
+                }
+            }
+        }
+        for (final List<CodegenParameter> params : Arrays.asList(
+                op.allParams, op.pathParams, op.queryParams, op.headerParams, op.cookieParams, op.formParams)) {
+            if (params == null) {
+                continue;
+            }
+            for (final CodegenParameter param : params) {
+                if (param != null && param.vendorExtensions != null) {
+                    param.vendorExtensions = new HashMap<>(param.vendorExtensions);
+                }
+            }
+        }
+    }
+
+    /**
      * Gives the operations of tags that name one API class the first of those tags. A document that has
      * both brand_protection and Brand Protection would otherwise get two groups of the one class
      * BrandProtectionApi, which is two accessors of one name on the client.
@@ -9124,6 +9150,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final String resourcePath = Objects.requireNonNull(http.path());
         final String method = Objects.requireNonNull(http.method());
         final CodegenOperation op = super.fromOperation(resourcePath, method, operation, servers);
+        giveServersAndParametersTheirOwnExtensions(op);
         if (http.declared()) {
             op.httpMethod = method;
             declaredMethodOperations.add(op);

@@ -2448,6 +2448,26 @@ class AbstractBetterCodegenTest {
     }
 
     @Test
+    @DisplayName("two operations of a path that declares servers do not share the extensions of a server")
+    void operationsOfOnePathDoNotShareTheExtensionsOfItsServers() {
+        final AbstractBetterCodegen codegen = codegen("java");
+        codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI());
+        final io.swagger.v3.oas.models.servers.Server server =
+                new io.swagger.v3.oas.models.servers.Server().url("https://stream.example.com");
+        server.addExtension("x-server-name", "stream");
+        final List<io.swagger.v3.oas.models.servers.Server> servers = List.of(server);
+        final List<org.openapitools.codegen.CodegenOperation> ops = new ArrayList<>();
+        for (final String id : List.of("deleteThing", "getThing")) {
+            final io.swagger.v3.oas.models.Operation operation = new io.swagger.v3.oas.models.Operation();
+            operation.setOperationId(id);
+            operation.setResponses(new io.swagger.v3.oas.models.responses.ApiResponses());
+            ops.add(codegen.fromOperation("/things", id.startsWith("get") ? "get" : "delete", operation, servers));
+        }
+
+        assertFalse(ops.get(0).servers.get(0).vendorExtensions == ops.get(1).servers.get(0).vendorExtensions);
+    }
+
+    @Test
     @DisplayName("tags that name one API class share the first of them")
     void tagsThatNameOneApiClassShareTheFirstOfThem() {
         final io.swagger.v3.oas.models.Operation first = new io.swagger.v3.oas.models.Operation()
