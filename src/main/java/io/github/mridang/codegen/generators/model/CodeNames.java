@@ -476,8 +476,12 @@ public final class CodeNames {
             return descriptor.casing(ModelDescriptor.CasingKind.TYPE).apply(stem) + "Enum";
         }
         if (stem.indexOf('_') > 0) {
-            // A snake-case field (action_type) names its enum as the declaration does, ActionTypeEnum.
-            return pascalName + "Enum";
+            // A snake-case field (action_type) names its enum as the declaration does, ActionTypeEnum. The
+            // framework's Pascal form keeps the underscore of a name it made from punctuation (ui:control
+            // gives Ui_control), so the type casing is applied to the field instead.
+            return pascalName.indexOf('_') >= 0
+                    ? descriptor.casing(ModelDescriptor.CasingKind.TYPE).apply(stem) + "Enum"
+                    : pascalName + "Enum";
         }
         return Character.toUpperCase(stem.charAt(0)) + stem.substring(1) + "Enum";
     }

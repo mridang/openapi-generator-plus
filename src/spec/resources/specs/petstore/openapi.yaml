@@ -5986,6 +5986,10 @@ components:
         kind:
           type: string
           enum: [alpha, beta, node]
+        # A name made of punctuation: its inline enum is named in the type casing of its field.
+        'ui:control':
+          type: string
+          enum: [input]
 
     # Every JSON Schema validation keyword on one model and on a model it holds
     # (D189, #83). Only a client with constraint validation turned on enforces
