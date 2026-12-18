@@ -2,6 +2,7 @@ package io.github.mridang.codegen;
 
 import io.github.mridang.codegen.rules.DropEmptyPropertyNamesRule;
 import io.github.mridang.codegen.rules.HoistDefsRule;
+import io.github.mridang.codegen.rules.HoistNestedAllOfObjectsRule;
 import io.github.mridang.codegen.rules.InlineDeepReferencesRule;
 import io.github.mridang.codegen.rules.MergeConditionalPropertiesRule;
 import io.github.mridang.codegen.rules.NormalizeDiscriminatedBasesRule;
@@ -35,6 +36,7 @@ public final class SpecPreChecks {
         new HoistDefsRule().apply(openAPI, Collections.emptyMap(), logger);
         new InlineDeepReferencesRule().apply(openAPI, Collections.emptyMap(), logger);
         new DropEmptyPropertyNamesRule().apply(openAPI, Collections.emptyMap(), logger);
+        new HoistNestedAllOfObjectsRule().apply(openAPI, Collections.emptyMap(), logger);
         new MergeConditionalPropertiesRule().apply(openAPI, Collections.emptyMap(), logger);
         new NormalizeDiscriminatedBasesRule().apply(openAPI, Collections.emptyMap(), logger);
         StreamedMediaTypeRule.check(openAPI, logger);

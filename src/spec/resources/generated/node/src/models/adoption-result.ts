@@ -41,7 +41,7 @@ export class AdoptionResult {
     return this.actualInstance instanceof ApprovedAdoption;
   }
 
-  /** This union as a {@link ApprovedAdoption}, or null when it holds another variant. */
+  /** The held {@link ApprovedAdoption}, or null when this union holds another variant. */
   asApprovedAdoption(): ApprovedAdoption | null {
     return this.actualInstance instanceof ApprovedAdoption
       ? this.actualInstance
@@ -53,7 +53,7 @@ export class AdoptionResult {
     return this.actualInstance instanceof RejectedAdoption;
   }
 
-  /** This union as a {@link RejectedAdoption}, or null when it holds another variant. */
+  /** The held {@link RejectedAdoption}, or null when this union holds another variant. */
   asRejectedAdoption(): RejectedAdoption | null {
     return this.actualInstance instanceof RejectedAdoption
       ? this.actualInstance

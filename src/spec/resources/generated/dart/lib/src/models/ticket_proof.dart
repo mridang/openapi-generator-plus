@@ -77,6 +77,8 @@ class TicketProof {
     switch (disc) {
       case 'key':
         return TicketProof(TicketKeyProof.fromJson(json));
+      case 'none':
+        return TicketProof(json);
       default:
         /* 4.7 — discriminator value not in the listed mappings.
            Throw a SerializationException instead of falling through, so

@@ -13,7 +13,11 @@ import 'environment.dart';
 import 'file.dart';
 import 'ipam.dart';
 import 'model_default.dart';
+import 'network.dart';
+import 'parcel_list.dart';
+import 'parcel_seal.dart';
 import 'platform.dart';
+import 'range.dart';
 import 'runtime.dart';
 import 'thread.dart';
 import 'workspace_channels.dart';
@@ -58,6 +62,14 @@ class Workspace {
 
   final WorkspaceChannels? channels;
 
+  final Range? span;
+
+  final Network? route;
+
+  final ParcelList? parcels;
+
+  final ParcelSeal? seal;
+
   final Runtime? engine;
 
   final Platform? host;
@@ -73,6 +85,10 @@ class Workspace {
     this.stage,
     this.fallback,
     this.channels,
+    this.span,
+    this.route,
+    this.parcels,
+    this.seal,
     this.engine,
     this.host,
     this.ipam,
@@ -99,6 +115,16 @@ class Workspace {
         channels: json['channels'] != null
             ? WorkspaceChannels.fromJson(json['channels'])
             : null,
+        span: json['span'] != null
+            ? Range.fromJson(json['span'] as Map<String, dynamic>)
+            : null,
+        route: json['route'] != null
+            ? Network.fromJson(json['route'] as Map<String, dynamic>)
+            : null,
+        parcels: json['parcels'] != null
+            ? ParcelList.fromJson(json['parcels'] as Map<String, dynamic>)
+            : null,
+        seal: json['seal'] != null ? ParcelSeal.fromJson(json['seal']) : null,
         engine: json['engine'] != null
             ? Runtime.fromJson(json['engine'] as Map<String, dynamic>)
             : null,
@@ -138,6 +164,18 @@ class Workspace {
     if (channels != null) {
       json['channels'] = channels!.toJson();
     }
+    if (span != null) {
+      json['span'] = span!.toJson();
+    }
+    if (route != null) {
+      json['route'] = route!.toJson();
+    }
+    if (parcels != null) {
+      json['parcels'] = parcels!.toJson();
+    }
+    if (seal != null) {
+      json['seal'] = seal!.toJson();
+    }
     if (engine != null) {
       json['engine'] = engine!.toJson();
     }
@@ -165,6 +203,10 @@ class Workspace {
     Object? stage = copyUnset,
     Object? fallback = copyUnset,
     Object? channels = copyUnset,
+    Object? span = copyUnset,
+    Object? route = copyUnset,
+    Object? parcels = copyUnset,
+    Object? seal = copyUnset,
     Object? engine = copyUnset,
     Object? host = copyUnset,
     Object? ipam = copyUnset,
@@ -177,6 +219,10 @@ class Workspace {
       stage: copyField<Environment>(stage, this.stage),
       fallback: copyField<ModelDefault>(fallback, this.fallback),
       channels: copyField<WorkspaceChannels>(channels, this.channels),
+      span: copyField<Range>(span, this.span),
+      route: copyField<Network>(route, this.route),
+      parcels: copyField<ParcelList>(parcels, this.parcels),
+      seal: copyField<ParcelSeal>(seal, this.seal),
       engine: copyField<Runtime>(engine, this.engine),
       host: copyField<Platform>(host, this.host),
       ipam: copyField<IPAM>(ipam, this.ipam),
@@ -198,6 +244,10 @@ class Workspace {
         stage == other.stage &&
         fallback == other.fallback &&
         channels == other.channels &&
+        span == other.span &&
+        route == other.route &&
+        parcels == other.parcels &&
+        seal == other.seal &&
         engine == other.engine &&
         host == other.host &&
         ipam == other.ipam &&
@@ -217,6 +267,10 @@ class Workspace {
     stage,
     fallback,
     channels,
+    span,
+    route,
+    parcels,
+    seal,
     engine,
     host,
     ipam,
@@ -229,5 +283,5 @@ class Workspace {
   /// unchanged.
   @override
   String toString() =>
-      'Workspace(accept: $accept, attachment: $attachment, worker: $worker, stage: $stage, fallback: $fallback, channels: $channels, engine: $engine, host: $host, ipam: $ipam, outcome: $outcome)';
+      'Workspace(accept: $accept, attachment: $attachment, worker: $worker, stage: $stage, fallback: $fallback, channels: $channels, span: $span, route: $route, parcels: $parcels, seal: $seal, engine: $engine, host: $host, ipam: $ipam, outcome: $outcome)';
 }

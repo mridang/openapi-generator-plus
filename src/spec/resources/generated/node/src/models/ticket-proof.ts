@@ -16,6 +16,7 @@ export class TicketProof {
   static readonly DISCRIMINATOR_PROPERTY = "method";
   static readonly DISCRIMINATOR_MAPPING: Record<string, string> = {
     key: "TicketKeyProof",
+    none: "object",
   };
 
   private actualInstance: TicketProofType;
@@ -28,18 +29,22 @@ export class TicketProof {
     return this.actualInstance;
   }
 
-  /** Whether this union holds an `object`. */
+  /** Whether this union holds a `object`. */
   isTicketNoProof(): boolean {
     return (
-      Object.prototype.toString.call(this.actualInstance) ===
-        "[object Object]" &&
+      typeof this.actualInstance === "object" &&
+      this.actualInstance !== null &&
       Object.getPrototypeOf(this.actualInstance) === Object.prototype
     );
   }
 
-  /** This union as an `object`, or null when it holds another variant. */
+  /** The held `object`, or null when this union holds another variant. */
   asTicketNoProof(): object | null {
-    return this.isTicketNoProof() ? (this.actualInstance as object) : null;
+    return typeof this.actualInstance === "object" &&
+      this.actualInstance !== null &&
+      Object.getPrototypeOf(this.actualInstance) === Object.prototype
+      ? this.actualInstance
+      : null;
   }
 
   /** Whether this union holds a {@link TicketKeyProof}. */
@@ -47,7 +52,7 @@ export class TicketProof {
     return this.actualInstance instanceof TicketKeyProof;
   }
 
-  /** This union as a {@link TicketKeyProof}, or null when it holds another variant. */
+  /** The held {@link TicketKeyProof}, or null when this union holds another variant. */
   asTicketKeyProof(): TicketKeyProof | null {
     return this.actualInstance instanceof TicketKeyProof
       ? this.actualInstance

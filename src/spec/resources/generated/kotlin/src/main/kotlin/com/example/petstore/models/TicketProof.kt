@@ -113,6 +113,10 @@ class TicketProof(
                         com.example.petstore.ObjectSerializer
                             .encodeVariant(jsonEncoder.json, TicketKeyProof.serializer(), instance),
                     )
+                is Map<*, *> ->
+                    jsonEncoder.encodeJsonElement(
+                        jsonEncoder.json.encodeToJsonElement(jsonEncoder.json.serializersModule.getContextual(Any::class)!!, instance),
+                    )
                 else -> throw kotlinx.serialization.SerializationException(
                     "Unsupported TicketProof variant: ${instance::class.simpleName}",
                 )
@@ -146,6 +150,8 @@ class TicketProof(
                 when (discriminator) {
                     "key" ->
                         jsonDecoder.json.decodeFromJsonElement(TicketKeyProof.serializer(), obj)
+                    "none" ->
+                        jsonDecoder.json.decodeFromJsonElement(jsonDecoder.json.serializersModule.getContextual(Any::class)!!, obj)
                     else -> throw kotlinx.serialization.SerializationException(
                         "Unknown TicketProof discriminator value: '$discriminator'",
                     )

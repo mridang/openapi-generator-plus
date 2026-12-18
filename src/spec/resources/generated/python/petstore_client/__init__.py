@@ -161,6 +161,7 @@ __all__ = [
     "Moments",
     "NativeValues",
     "NestedMapHolder",
+    "Network",
     "NotImplemented",
     "Note",
     "NoticeAcknowledgement",
@@ -170,6 +171,10 @@ __all__ = [
     "Order",
     "Packet",
     "Parcel",
+    "ParcelList",
+    "ParcelListParcelsItem",
+    "ParcelSeal",
+    "ParcelSealKeyed",
     "Pet",
     "PetAfterPage",
     "PetArchivePage",
@@ -202,6 +207,7 @@ __all__ = [
     "Priority",
     "ProbeHealthProbeParameter",
     "ProjectNotFound",
+    "Range",
     "Rank",
     "Reading",
     "ReadingInlineLevel",
@@ -625,6 +631,9 @@ from petstore_client.models.native_values import (
 from petstore_client.models.nested_map_holder import (
     NestedMapHolder as NestedMapHolder,
 )
+from petstore_client.models.network import (
+    Network as Network,
+)
 from petstore_client.models.not_implemented import (
     NotImplemented as NotImplemented,
 )
@@ -651,6 +660,18 @@ from petstore_client.models.packet import (
 )
 from petstore_client.models.parcel import (
     Parcel as Parcel,
+)
+from petstore_client.models.parcel_list import (
+    ParcelList as ParcelList,
+)
+from petstore_client.models.parcel_list_parcels_item import (
+    ParcelListParcelsItem as ParcelListParcelsItem,
+)
+from petstore_client.models.parcel_seal import (
+    ParcelSeal as ParcelSeal,
+)
+from petstore_client.models.parcel_seal_keyed import (
+    ParcelSealKeyed as ParcelSealKeyed,
 )
 from petstore_client.models.pet import (
     Pet as Pet,
@@ -747,6 +768,9 @@ from petstore_client.models.probe_health_probe_parameter import (
 )
 from petstore_client.models.project_not_found import (
     ProjectNotFound as ProjectNotFound,
+)
+from petstore_client.models.range import (
+    Range as Range,
 )
 from petstore_client.models.rank import (
     Rank as Rank,

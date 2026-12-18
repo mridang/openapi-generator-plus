@@ -1817,6 +1817,14 @@ NestedMapHolder::String toString()
 NestedMapHolder::bool ==(Object other)
 NestedMapHolder::final Map<String, Map<String, Tag>>? scopes
 NestedMapHolder::int get hashCode
+Network::Map<String, dynamic> toJson()
+Network::Network copyWith({Object? name = copyUnset})
+Network::Network({String? name})
+Network::Network.fromJson(Map<String, dynamic> json)
+Network::String toString()
+Network::bool ==(Object other)
+Network::final String? name
+Network::int get hashCode
 NetworkException::NetworkException({required String message, Object? cause, String? requestMethod, String? requestPath})
 NetworkTimeoutException::NetworkTimeoutException({required String message, Object? cause, String? requestMethod, String? requestPath})
 NotFoundException::NotFoundException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
@@ -2037,6 +2045,46 @@ Parcel::bool ==(Object other)
 Parcel::bool get isLetter
 Parcel::bool get isPacket
 Parcel::int get hashCode
+ParcelList::Map<String, dynamic> toJson()
+ParcelList::ParcelList copyWith({Object? pageSize = copyUnset, Object? parcels = copyUnset})
+ParcelList::ParcelList({int? pageSize, List<ParcelListParcelsItem>? parcels})
+ParcelList::ParcelList.fromJson(Map<String, dynamic> json)
+ParcelList::String toString()
+ParcelList::bool ==(Object other)
+ParcelList::final List<ParcelListParcelsItem>? parcels
+ParcelList::final int? pageSize
+ParcelList::int get hashCode
+ParcelListParcelsItem::Map<String, dynamic> toJson()
+ParcelListParcelsItem::ParcelListParcelsItem copyWith({Object? id = copyUnset, Object? weight = copyUnset})
+ParcelListParcelsItem::ParcelListParcelsItem({String? id, int? weight})
+ParcelListParcelsItem::ParcelListParcelsItem.fromJson(Map<String, dynamic> json)
+ParcelListParcelsItem::String toString()
+ParcelListParcelsItem::bool ==(Object other)
+ParcelListParcelsItem::final String? id
+ParcelListParcelsItem::final int? weight
+ParcelListParcelsItem::int get hashCode
+ParcelSeal::Object? get actualInstance
+ParcelSeal::Object? get asObject
+ParcelSeal::Object? toJson()
+ParcelSeal::ParcelSeal(Object? actualInstance)
+ParcelSeal::ParcelSeal.fromJson(Object? json)
+ParcelSeal::ParcelSeal.object(Object value)
+ParcelSeal::ParcelSeal.parcelSealKeyed(ParcelSealKeyed value)
+ParcelSeal::ParcelSealKeyed? get asParcelSealKeyed
+ParcelSeal::String toString()
+ParcelSeal::bool ==(Object other)
+ParcelSeal::bool get isObject
+ParcelSeal::bool get isParcelSealKeyed
+ParcelSeal::int get hashCode
+ParcelSealKeyed::Map<String, dynamic> toJson()
+ParcelSealKeyed::ParcelSealKeyed copyWith({String? kind, String? key})
+ParcelSealKeyed::ParcelSealKeyed({String kind = 'keyed', required String key})
+ParcelSealKeyed::ParcelSealKeyed.fromJson(Map<String, dynamic> json)
+ParcelSealKeyed::String toString()
+ParcelSealKeyed::bool ==(Object other)
+ParcelSealKeyed::final String key
+ParcelSealKeyed::final String kind
+ParcelSealKeyed::int get hashCode
 PartnerAuthClientCredentialsAuthenticator::PartnerAuthClientCredentialsAuthenticator({required String host, String? clientId, String? clientSecret, Map<String, String>? environment})
 PatchMemoOptions::PatchMemoOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 PatchMemoOptions::final CancellationToken? cancellationToken
@@ -2687,6 +2735,15 @@ ProjectNotFound::int get hashCode
 ProjectNotFoundException::ProjectNotFound? get errorBody
 ProjectNotFoundException::ProjectNotFoundException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, ProjectNotFound? errorBody, Object? cause, String? requestMethod, String? requestPath})
 ProjectNotFoundException::static ApiException fromErrorResponse({required int statusCode, ResponseHeaders? responseHeaders, String? responseBody, String? requestMethod, String? requestPath})
+Range::Map<String, dynamic> toJson()
+Range::Range copyWith({Object? min = copyUnset, Object? max = copyUnset})
+Range::Range({String? min, String? max})
+Range::Range.fromJson(Map<String, dynamic> json)
+Range::String toString()
+Range::bool ==(Object other)
+Range::final String? max
+Range::final String? min
+Range::int get hashCode
 Rank::Rank(int value)
 Rank::String toString()
 Rank::enum value high
@@ -4034,15 +4091,19 @@ WireNameShapes::final String? type
 WireNameShapes::int get hashCode
 Workspace::Map<String, dynamic> toJson()
 Workspace::String toString()
-Workspace::Workspace copyWith({Object? accept = copyUnset, Object? attachment = copyUnset, Object? worker = copyUnset, Object? stage = copyUnset, Object? fallback = copyUnset, Object? channels = copyUnset, Object? engine = copyUnset, Object? host = copyUnset, Object? ipam = copyUnset, Object? outcome = copyUnset})
-Workspace::Workspace({String? accept, File? attachment, Thread? worker, Environment? stage, ModelDefault? fallback, WorkspaceChannels? channels, Runtime? engine, Platform? host, IPAM? ipam, WorkspaceOutcomeEnum? outcome})
+Workspace::Workspace copyWith({Object? accept = copyUnset, Object? attachment = copyUnset, Object? worker = copyUnset, Object? stage = copyUnset, Object? fallback = copyUnset, Object? channels = copyUnset, Object? span = copyUnset, Object? route = copyUnset, Object? parcels = copyUnset, Object? seal = copyUnset, Object? engine = copyUnset, Object? host = copyUnset, Object? ipam = copyUnset, Object? outcome = copyUnset})
+Workspace::Workspace({String? accept, File? attachment, Thread? worker, Environment? stage, ModelDefault? fallback, WorkspaceChannels? channels, Range? span, Network? route, ParcelList? parcels, ParcelSeal? seal, Runtime? engine, Platform? host, IPAM? ipam, WorkspaceOutcomeEnum? outcome})
 Workspace::Workspace.fromJson(Map<String, dynamic> json)
 Workspace::bool ==(Object other)
 Workspace::final Environment? stage
 Workspace::final File? attachment
 Workspace::final IPAM? ipam
 Workspace::final ModelDefault? fallback
+Workspace::final Network? route
+Workspace::final ParcelList? parcels
+Workspace::final ParcelSeal? seal
 Workspace::final Platform? host
+Workspace::final Range? span
 Workspace::final Runtime? engine
 Workspace::final String? accept
 Workspace::final Thread? worker
@@ -4321,6 +4382,7 @@ class ModelError
 class Moments
 class NativeValues
 class NestedMapHolder
+class Network
 class NetworkException extends ApiException
 class NetworkTimeoutException extends NetworkException
 class NotFoundException extends ClientException
@@ -4348,6 +4410,10 @@ class Order
 class Packet
 class PaginationException extends OpenAPIException
 class Parcel
+class ParcelList
+class ParcelListParcelsItem
+class ParcelSeal
+class ParcelSealKeyed
 class PartnerAuthClientCredentialsAuthenticator extends OAuth2ClientCredentialsAuthenticator
 class PatchMemoOptions
 class PatchMemoResponseHeaders
@@ -4395,6 +4461,7 @@ class ProbeHealthProbeParameter
 class ProblemsApi extends BaseApi implements ProblemsApiInterface
 class ProjectNotFound
 class ProjectNotFoundException extends NotFoundException
+class Range
 class ReadPetAsMachineOptions
 class Reading
 class ReadingInlineLevel

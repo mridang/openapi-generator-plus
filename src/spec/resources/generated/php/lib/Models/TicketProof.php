@@ -20,9 +20,10 @@ class TicketProof implements \Ds\Hashable
 {
     private const string DISCRIMINATOR_PROPERTY = 'method';
 
-    /** @var array<string, class-string> */
+    /** @var array<string, class-string|'object'> */
     private const array DISCRIMINATOR_MAPPING = [
-        'key' => TicketKeyProof::class
+        'key' => TicketKeyProof::class,
+        'none' => 'object'
     ];
 
     private mixed $actualInstance;

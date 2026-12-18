@@ -99,6 +99,13 @@ func (o *TicketProof) UnmarshalJSON(data []byte) error {
 		}
 		o.value = v
 		return nil
+	case "none":
+		var v any
+		if err := unmarshalValue(data, &v); err != nil {
+			return err
+		}
+		o.value = v
+		return nil
 	}
 	if discriminator == "" {
 		return fmt.Errorf("missing discriminator property %q for TicketProof", "method")

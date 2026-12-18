@@ -177,6 +177,23 @@ final class NodeModelBlocks {
         return List.of(comment);
     }
 
+    /**
+     * The condition that is true when the wrapper holds this variant: a model is told by its class,
+     * a free-form object by being a plain object (a model instance has another prototype), and a
+     * primitive by its type name.
+     */
+    private static String variantTest(final DecidedModel.Variant variant) {
+        final String type = text(variant.typeText());
+        if (variant.hasClass()) {
+            return "this.actualInstance instanceof " + type;
+        }
+        if ("object".equals(type)) {
+            return "typeof this.actualInstance === 'object' && this.actualInstance !== null"
+                    + " && Object.getPrototypeOf(this.actualInstance) === Object.prototype";
+        }
+        return "typeof this.actualInstance === '" + type + "'";
+    }
+
     private void union(CodegenModel model, DecidedModel decided, Map<String, Object> view) {
         view.put("aliasTypeItems", NodeOperationBlocks.separated(decided.aliasTypes(), " | "));
         view.put("aliasNameItems", NodeOperationBlocks.separated(decided.aliasTypes(), ", "));
@@ -187,7 +204,11 @@ final class NodeModelBlocks {
         for (final DecidedModel.Variant variant : decided.variants()) {
             types.add(variant.typeText());
             schemas.add(variant.schemaText());
-            final Map<String, Object> row = variantRow(text(variant.name()), text(variant.typeText()));
+            final Map<String, Object> row = Map.of("name", text(variant.name()), "typeText", text(variant.typeText()),
+                    "docType", variant.hasClass()
+                            ? "{@link " + doc.comment(text(variant.typeText())) + "}"
+                            : "`" + doc.comment(text(variant.typeText())) + "`",
+                    "test", variantTest(variant));
             variants.add(row);
             if (variant.hasClass()) {
                 classVariants.add(row);
@@ -202,29 +223,13 @@ final class NodeModelBlocks {
         final Object fallback = model.vendorExtensions.get("discriminatorDefault");
         discriminator.put("defaults", set(fallback) ? List.of(text(fallback)) : List.of());
         final List<Map<String, Object>> mapping = new ArrayList<>();
-        for (final DecidedModel.Mapping entry : decided.discriminatorMapping()) {
+        for (final DecidedModel.Mapping entry : decided.allMapping()) {
             mapping.add(Map.of("value", text(entry.value()), "typeName", text(entry.typeName()),
                     "separator", entry.last() ? "" : ","));
         }
         discriminator.put("mapping", mapping);
         view.put("wrapperDiscriminators", set(decided.discriminator()) ? List.of(discriminator) : List.of());
         view.put("baseDiscriminators", decided.discriminatedBase() ? List.of(discriminator) : List.of());
-    }
-
-    /**
-     * The row of one union variant. A free-form object variant is typed {@code object}, which is no
-     * value to test with {@code instanceof}, so its accessors test for a plain object.
-     *
-     * @param name the variant's name
-     * @param typeText the variant's type
-     * @return the row the wrapper and composite templates read
-     */
-    Map<String, Object> variantRow(String name, String typeText) {
-        final boolean plainObject = "object".equals(typeText);
-        return Map.of("name", name, "typeText", typeText, "docType", doc.comment(typeText),
-                "docRef", plainObject ? "an `object`" : "a {@link " + doc.comment(typeText) + "}",
-                "instanceTests", OptionalBlock.of(plainObject ? null : typeText),
-                "plainObjectTests", when(plainObject));
     }
 
     private static void structure(CodegenModel model, DecidedModel decided, Map<String, Object> view) {

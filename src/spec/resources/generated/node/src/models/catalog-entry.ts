@@ -35,7 +35,7 @@ export class CatalogEntry {
     return this.actualInstance instanceof TrackEntry;
   }
 
-  /** This union as a {@link TrackEntry}, or null when it holds another variant. */
+  /** The held {@link TrackEntry}, or null when this union holds another variant. */
   asTrackEntry(): TrackEntry | null {
     return this.actualInstance instanceof TrackEntry
       ? this.actualInstance
@@ -47,7 +47,7 @@ export class CatalogEntry {
     return this.actualInstance instanceof EpisodeEntry;
   }
 
-  /** This union as a {@link EpisodeEntry}, or null when it holds another variant. */
+  /** The held {@link EpisodeEntry}, or null when this union holds another variant. */
   asEpisodeEntry(): EpisodeEntry | null {
     return this.actualInstance instanceof EpisodeEntry
       ? this.actualInstance

@@ -447,11 +447,18 @@ class {{classname}}(
       // encodeSerializableValue is an Encoder member, so no extra import is
       // needed and the variant's own (possibly contextual) serializer is used.
       when (instance) {
-        {{#ktMappings}}
-        is {{mapping.typeName}} ->
+        {{#ktUnionMappings}}
+        {{#ktModelMappings}}
+        is {{typeName}} ->
           jsonEncoder.encodeJsonElement(
-            {{invokerPackage}}.ObjectSerializer.encodeVariant(jsonEncoder.json, {{mapping.typeName}}.serializer(), instance))
-        {{/ktMappings}}
+            {{invokerPackage}}.ObjectSerializer.encodeVariant(jsonEncoder.json, {{typeName}}.serializer(), instance))
+        {{/ktModelMappings}}
+        {{#ktPlainMappings}}
+        is Map<*, *> ->
+          jsonEncoder.encodeJsonElement(
+            jsonEncoder.json.encodeToJsonElement(jsonEncoder.json.serializersModule.getContextual(Any::class)!!, instance))
+        {{/ktPlainMappings}}
+        {{/ktUnionMappings}}
         else -> throw kotlinx.serialization.SerializationException(
           "Unsupported {{classname}} variant: ${instance::class.simpleName}")
       }
@@ -479,10 +486,16 @@ class {{classname}}(
       // matching concrete type. An unknown value fails loud rather than
       // silently yielding an empty wrapper.
       val instance: Any = when (discriminator) {
-        {{#ktMappings}}
-        "{{mapping.value}}" ->
-          jsonDecoder.json.decodeFromJsonElement({{mapping.typeName}}.serializer(), obj)
-        {{/ktMappings}}
+        {{#ktUnionMappings}}
+        {{#ktModelMappings}}
+        "{{value}}" ->
+          jsonDecoder.json.decodeFromJsonElement({{typeName}}.serializer(), obj)
+        {{/ktModelMappings}}
+        {{#ktPlainMappings}}
+        "{{value}}" ->
+          jsonDecoder.json.decodeFromJsonElement(jsonDecoder.json.serializersModule.getContextual(Any::class)!!, obj)
+        {{/ktPlainMappings}}
+        {{/ktUnionMappings}}
 {{#ktDefaultVariants}}
         // defaultMapping (D187): a missing or unlisted value is the default variant.
         else -> jsonDecoder.json.decodeFromJsonElement({{{.}}}.serializer(), obj)
@@ -848,10 +861,16 @@ sealed interface {{classname}} {
             "{{classname}} is missing the '{{{vendorExtensions.decided.discriminator}}}' discriminator property")
 {{/ktNoDefaultVariant}}
       return when (discriminator) {
-        {{#ktMappings}}
-        "{{mapping.value}}" ->
-          jsonDecoder.json.decodeFromJsonElement({{mapping.typeName}}.serializer(), obj)
-        {{/ktMappings}}
+        {{#ktUnionMappings}}
+        {{#ktModelMappings}}
+        "{{value}}" ->
+          jsonDecoder.json.decodeFromJsonElement({{typeName}}.serializer(), obj)
+        {{/ktModelMappings}}
+        {{#ktPlainMappings}}
+        "{{value}}" ->
+          jsonDecoder.json.decodeFromJsonElement(jsonDecoder.json.serializersModule.getContextual(Any::class)!!, obj)
+        {{/ktPlainMappings}}
+        {{/ktUnionMappings}}
 {{#ktDefaultVariants}}
         // defaultMapping (D187): a missing or unlisted value is the default variant.
         else -> jsonDecoder.json.decodeFromJsonElement({{{.}}}.serializer(), obj)

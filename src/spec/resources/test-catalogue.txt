@@ -1937,6 +1937,7 @@ unions047 | A discriminator value that is not one of the listed mapping names, i
 unions048 | A union whose discriminator has no mapping matches its variants by shape when the value names none of them
 unions049 | An empty object sent to a union decodes as the variant that can be built from it
 unions700 | A discriminated union with a defaultMapping decodes a payload whose discriminator is missing or not in the mapping as the default variant, and a listed value still picks its own variant
+unions701 | A discriminator value that the document maps to a variant with no properties decodes as that plain object, and a value mapped to a model variant still decodes as the model
 langswift001 | An API error conforms to the platform error protocol and reports a non-empty description
 langswift002 | An OAuth2 token error's localized description is exactly its message
 langswift003 | A refused loopback connection with no response raises a network error with status zero that keeps the transport error

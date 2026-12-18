@@ -30,7 +30,7 @@ export class SlotChoice {
     return this.actualInstance instanceof TextChoice;
   }
 
-  /** This union as a {@link TextChoice}, or null when it holds another variant. */
+  /** The held {@link TextChoice}, or null when this union holds another variant. */
   asTextChoice(): TextChoice | null {
     return this.actualInstance instanceof TextChoice
       ? this.actualInstance
@@ -42,7 +42,7 @@ export class SlotChoice {
     return this.actualInstance instanceof NumberChoice;
   }
 
-  /** This union as a {@link NumberChoice}, or null when it holds another variant. */
+  /** The held {@link NumberChoice}, or null when this union holds another variant. */
   asNumberChoice(): NumberChoice | null {
     return this.actualInstance instanceof NumberChoice
       ? this.actualInstance

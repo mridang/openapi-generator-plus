@@ -98,6 +98,7 @@ class TicketProof(ApiModel):
 
     discriminator_value_class_map: ClassVar[Dict[str, str]] = {
         "key": "TicketKeyProof",
+        "none": "object",
     }
 
     _discriminator_property_name: ClassVar[str] = "method"

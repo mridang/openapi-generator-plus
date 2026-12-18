@@ -2380,8 +2380,6 @@ com.example.petstore.api.options.SubmitTicketOptions: public java.lang.Integer t
 com.example.petstore.api.options.SubmitTicketOptions: public java.lang.String rawQuery()
 com.example.petstore.api.options.SubmitTicketOptions: public java.lang.String xTicketChannel()
 com.example.petstore.api.options.SubmitTicketOptions: public java.util.Map<java.lang.String, java.lang.String> headers()
-com.example.petstore.api.options.SubmitTicketResponseHeaders: public java.util.List<java.lang.String> setCookie()
-com.example.petstore.api.options.SubmitTicketResponseHeaders: public static com.example.petstore.api.options.SubmitTicketResponseHeaders from(com.example.petstore.ApiHttpResponse$ResponseHeaders)
 com.example.petstore.api.options.TakeLockOptions: public com.example.petstore.api.options.TakeLockOptions headers(java.util.Map<java.lang.String, java.lang.String>)
 com.example.petstore.api.options.TakeLockOptions: public com.example.petstore.api.options.TakeLockOptions maxRetries(java.lang.Integer)
 com.example.petstore.api.options.TakeLockOptions: public com.example.petstore.api.options.TakeLockOptions rawQuery(java.lang.String)
@@ -2811,10 +2809,6 @@ com.example.petstore.errors.NotImplementedException: public com.example.petstore
 com.example.petstore.errors.NotImplementedException: public com.example.petstore.errors.NotImplementedException(java.lang.String, com.example.petstore.ApiHttpResponse$ResponseHeaders, java.lang.String, java.lang.Object)
 com.example.petstore.errors.NotImplementedException: public com.example.petstore.errors.NotImplementedException(java.lang.String, com.example.petstore.ApiHttpResponse$ResponseHeaders, java.lang.String, java.lang.Object, java.lang.Throwable)
 com.example.petstore.errors.NotImplementedException: public com.example.petstore.errors.NotImplementedException(java.lang.String, com.example.petstore.ApiHttpResponse$ResponseHeaders, java.lang.String, java.lang.Object, java.lang.Throwable, java.lang.String, java.lang.String)
-com.example.petstore.errors.NotImplementedModelException: public com.example.petstore.errors.NotImplementedModelException(java.lang.String, com.example.petstore.ApiHttpResponse$ResponseHeaders, java.lang.String, com.example.petstore.models.NotImplemented, java.lang.Throwable, java.lang.String, java.lang.String)
-com.example.petstore.errors.NotImplementedModelException: public com.example.petstore.models.NotImplemented getErrorBody()
-com.example.petstore.errors.NotImplementedModelException: public java.lang.Object getErrorBody()
-com.example.petstore.errors.NotImplementedModelException: public static com.example.petstore.errors.ApiException fromErrorResponse(java.lang.String, java.lang.String, int, com.example.petstore.ApiHttpResponse$ResponseHeaders, java.lang.String)
 com.example.petstore.errors.OAuth2ServerException: public com.example.petstore.errors.OAuth2ServerException(int, java.lang.String, java.lang.String, java.lang.String, java.lang.String)
 com.example.petstore.errors.OAuth2ServerException: public int getStatusCode()
 com.example.petstore.errors.OAuth2ServerException: public java.lang.String getCode()
@@ -2854,10 +2848,6 @@ com.example.petstore.errors.ResponseTooLargeException: public boolean isRetryabl
 com.example.petstore.errors.ResponseTooLargeException: public com.example.petstore.errors.ResponseTooLargeException(int, com.example.petstore.ApiHttpResponse$ResponseHeaders, long)
 com.example.petstore.errors.ResponseTooLargeException: public com.example.petstore.errors.ResponseTooLargeException(int, com.example.petstore.ApiHttpResponse$ResponseHeaders, long, java.lang.String, java.lang.String)
 com.example.petstore.errors.ResponseTooLargeException: public long getLimit()
-com.example.petstore.errors.ResponseTooLargeModelException: public com.example.petstore.errors.ResponseTooLargeModelException(java.lang.String, com.example.petstore.ApiHttpResponse$ResponseHeaders, java.lang.String, com.example.petstore.models.ResponseTooLarge, java.lang.Throwable, java.lang.String, java.lang.String)
-com.example.petstore.errors.ResponseTooLargeModelException: public com.example.petstore.models.ResponseTooLarge getErrorBody()
-com.example.petstore.errors.ResponseTooLargeModelException: public java.lang.Object getErrorBody()
-com.example.petstore.errors.ResponseTooLargeModelException: public static com.example.petstore.errors.ApiException fromErrorResponse(java.lang.String, java.lang.String, int, com.example.petstore.ApiHttpResponse$ResponseHeaders, java.lang.String)
 com.example.petstore.errors.SerializationException: public com.example.petstore.ApiHttpResponse$ResponseHeaders getResponseHeaders()
 com.example.petstore.errors.SerializationException: public com.example.petstore.errors.SerializationException(java.lang.String)
 com.example.petstore.errors.SerializationException: public com.example.petstore.errors.SerializationException(java.lang.String, java.lang.Throwable)
@@ -4089,15 +4079,15 @@ com.example.petstore.models.NestedMapHolder: public final java.util.Map<java.lan
 com.example.petstore.models.NestedMapHolder: public int hashCode()
 com.example.petstore.models.NestedMapHolder: public java.lang.String toString()
 com.example.petstore.models.NestedMapHolder: public static com.example.petstore.models.NestedMapHolder$Builder builder()
-com.example.petstore.models.NotImplemented$Builder: public com.example.petstore.models.NotImplemented build()
-com.example.petstore.models.NotImplemented$Builder: public com.example.petstore.models.NotImplemented$Builder reason(java.lang.String)
-com.example.petstore.models.NotImplemented: public boolean equals(java.lang.Object)
-com.example.petstore.models.NotImplemented: public com.example.petstore.models.NotImplemented$Builder toBuilder()
-com.example.petstore.models.NotImplemented: public com.example.petstore.models.NotImplemented()
-com.example.petstore.models.NotImplemented: public final java.lang.String reason
-com.example.petstore.models.NotImplemented: public int hashCode()
-com.example.petstore.models.NotImplemented: public java.lang.String toString()
-com.example.petstore.models.NotImplemented: public static com.example.petstore.models.NotImplemented$Builder builder()
+com.example.petstore.models.Network$Builder: public com.example.petstore.models.Network build()
+com.example.petstore.models.Network$Builder: public com.example.petstore.models.Network$Builder name(java.lang.String)
+com.example.petstore.models.Network: public boolean equals(java.lang.Object)
+com.example.petstore.models.Network: public com.example.petstore.models.Network$Builder toBuilder()
+com.example.petstore.models.Network: public com.example.petstore.models.Network()
+com.example.petstore.models.Network: public final java.lang.String name
+com.example.petstore.models.Network: public int hashCode()
+com.example.petstore.models.Network: public java.lang.String toString()
+com.example.petstore.models.Network: public static com.example.petstore.models.Network$Builder builder()
 com.example.petstore.models.Note$Builder: public com.example.petstore.models.Note build()
 com.example.petstore.models.Note$Builder: public com.example.petstore.models.Note$Builder text(java.lang.String)
 com.example.petstore.models.Note: public boolean equals(java.lang.Object)
@@ -4192,6 +4182,47 @@ com.example.petstore.models.Packet: public int hashCode()
 com.example.petstore.models.Packet: public java.lang.String toString()
 com.example.petstore.models.Packet: public static com.example.petstore.models.Packet$Builder builder()
 com.example.petstore.models.Parcel: protected com.example.petstore.models.Parcel()
+com.example.petstore.models.ParcelList$Builder: public com.example.petstore.models.ParcelList build()
+com.example.petstore.models.ParcelList$Builder: public com.example.petstore.models.ParcelList$Builder pageSize(java.lang.Long)
+com.example.petstore.models.ParcelList$Builder: public com.example.petstore.models.ParcelList$Builder parcels(java.util.List<com.example.petstore.models.ParcelListParcelsItem>)
+com.example.petstore.models.ParcelList: public boolean equals(java.lang.Object)
+com.example.petstore.models.ParcelList: public com.example.petstore.models.ParcelList$Builder toBuilder()
+com.example.petstore.models.ParcelList: public com.example.petstore.models.ParcelList()
+com.example.petstore.models.ParcelList: public final java.lang.Long pageSize
+com.example.petstore.models.ParcelList: public final java.util.List<com.example.petstore.models.ParcelListParcelsItem> parcels
+com.example.petstore.models.ParcelList: public int hashCode()
+com.example.petstore.models.ParcelList: public java.lang.String toString()
+com.example.petstore.models.ParcelList: public static com.example.petstore.models.ParcelList$Builder builder()
+com.example.petstore.models.ParcelListParcelsItem$Builder: public com.example.petstore.models.ParcelListParcelsItem build()
+com.example.petstore.models.ParcelListParcelsItem$Builder: public com.example.petstore.models.ParcelListParcelsItem$Builder id(java.lang.String)
+com.example.petstore.models.ParcelListParcelsItem$Builder: public com.example.petstore.models.ParcelListParcelsItem$Builder weight(java.lang.Long)
+com.example.petstore.models.ParcelListParcelsItem: public boolean equals(java.lang.Object)
+com.example.petstore.models.ParcelListParcelsItem: public com.example.petstore.models.ParcelListParcelsItem$Builder toBuilder()
+com.example.petstore.models.ParcelListParcelsItem: public com.example.petstore.models.ParcelListParcelsItem()
+com.example.petstore.models.ParcelListParcelsItem: public final java.lang.Long weight
+com.example.petstore.models.ParcelListParcelsItem: public final java.lang.String id
+com.example.petstore.models.ParcelListParcelsItem: public int hashCode()
+com.example.petstore.models.ParcelListParcelsItem: public java.lang.String toString()
+com.example.petstore.models.ParcelListParcelsItem: public static com.example.petstore.models.ParcelListParcelsItem$Builder builder()
+com.example.petstore.models.ParcelSeal: public boolean equals(java.lang.Object)
+com.example.petstore.models.ParcelSeal: public boolean isParcelSealKeyed()
+com.example.petstore.models.ParcelSeal: public com.example.petstore.models.ParcelSeal(java.lang.Object)
+com.example.petstore.models.ParcelSeal: public int hashCode()
+com.example.petstore.models.ParcelSeal: public java.lang.Object getActualInstance()
+com.example.petstore.models.ParcelSeal: public java.util.Optional<com.example.petstore.models.ParcelSealKeyed> asParcelSealKeyed()
+com.example.petstore.models.ParcelSeal: public static com.example.petstore.models.ParcelSeal ofMapOfStringObject(java.util.Map<java.lang.String, java.lang.Object>)
+com.example.petstore.models.ParcelSeal: public static com.example.petstore.models.ParcelSeal ofParcelSealKeyed(com.example.petstore.models.ParcelSealKeyed)
+com.example.petstore.models.ParcelSealKeyed$Builder: public com.example.petstore.models.ParcelSealKeyed build()
+com.example.petstore.models.ParcelSealKeyed$Builder: public com.example.petstore.models.ParcelSealKeyed$Builder key(java.lang.String)
+com.example.petstore.models.ParcelSealKeyed$Builder: public com.example.petstore.models.ParcelSealKeyed$Builder kind(java.lang.String)
+com.example.petstore.models.ParcelSealKeyed: public boolean equals(java.lang.Object)
+com.example.petstore.models.ParcelSealKeyed: public com.example.petstore.models.ParcelSealKeyed$Builder toBuilder()
+com.example.petstore.models.ParcelSealKeyed: public com.example.petstore.models.ParcelSealKeyed(java.lang.String)
+com.example.petstore.models.ParcelSealKeyed: public final java.lang.String key
+com.example.petstore.models.ParcelSealKeyed: public final java.lang.String kind
+com.example.petstore.models.ParcelSealKeyed: public int hashCode()
+com.example.petstore.models.ParcelSealKeyed: public java.lang.String toString()
+com.example.petstore.models.ParcelSealKeyed: public static com.example.petstore.models.ParcelSealKeyed$Builder builder()
 com.example.petstore.models.Pet$Builder: public com.example.petstore.models.Pet build()
 com.example.petstore.models.Pet$Builder: public com.example.petstore.models.Pet$Builder category(com.example.petstore.models.Category)
 com.example.petstore.models.Pet$Builder: public com.example.petstore.models.Pet$Builder homepageUrl(java.net.URI)
@@ -4593,6 +4624,17 @@ com.example.petstore.models.ProjectNotFound: public final java.lang.String messa
 com.example.petstore.models.ProjectNotFound: public int hashCode()
 com.example.petstore.models.ProjectNotFound: public java.lang.String toString()
 com.example.petstore.models.ProjectNotFound: public static com.example.petstore.models.ProjectNotFound$Builder builder()
+com.example.petstore.models.Range$Builder: public com.example.petstore.models.Range build()
+com.example.petstore.models.Range$Builder: public com.example.petstore.models.Range$Builder max(java.lang.String)
+com.example.petstore.models.Range$Builder: public com.example.petstore.models.Range$Builder min(java.lang.String)
+com.example.petstore.models.Range: public boolean equals(java.lang.Object)
+com.example.petstore.models.Range: public com.example.petstore.models.Range$Builder toBuilder()
+com.example.petstore.models.Range: public com.example.petstore.models.Range()
+com.example.petstore.models.Range: public final java.lang.String max
+com.example.petstore.models.Range: public final java.lang.String min
+com.example.petstore.models.Range: public int hashCode()
+com.example.petstore.models.Range: public java.lang.String toString()
+com.example.petstore.models.Range: public static com.example.petstore.models.Range$Builder builder()
 com.example.petstore.models.Rank: public int getValue()
 com.example.petstore.models.Rank: public java.lang.String toString()
 com.example.petstore.models.Rank: public static com.example.petstore.models.Rank fromValue(int)
@@ -4754,15 +4796,6 @@ com.example.petstore.models.ReservedWordRequired: public final java.lang.String 
 com.example.petstore.models.ReservedWordRequired: public int hashCode()
 com.example.petstore.models.ReservedWordRequired: public java.lang.String toString()
 com.example.petstore.models.ReservedWordRequired: public static com.example.petstore.models.ReservedWordRequired$Builder builder()
-com.example.petstore.models.ResponseTooLarge$Builder: public com.example.petstore.models.ResponseTooLarge build()
-com.example.petstore.models.ResponseTooLarge$Builder: public com.example.petstore.models.ResponseTooLarge$Builder reason(java.lang.String)
-com.example.petstore.models.ResponseTooLarge: public boolean equals(java.lang.Object)
-com.example.petstore.models.ResponseTooLarge: public com.example.petstore.models.ResponseTooLarge$Builder toBuilder()
-com.example.petstore.models.ResponseTooLarge: public com.example.petstore.models.ResponseTooLarge()
-com.example.petstore.models.ResponseTooLarge: public final java.lang.String reason
-com.example.petstore.models.ResponseTooLarge: public int hashCode()
-com.example.petstore.models.ResponseTooLarge: public java.lang.String toString()
-com.example.petstore.models.ResponseTooLarge: public static com.example.petstore.models.ResponseTooLarge$Builder builder()
 com.example.petstore.models.Result$Builder: public com.example.petstore.models.Result build()
 com.example.petstore.models.Result$Builder: public com.example.petstore.models.Result$Builder ok(java.lang.Boolean)
 com.example.petstore.models.Result: public boolean equals(java.lang.Object)
@@ -5181,17 +5214,6 @@ com.example.petstore.models.TextEntry: public final java.lang.String text
 com.example.petstore.models.TextEntry: public int hashCode()
 com.example.petstore.models.TextEntry: public java.lang.String toString()
 com.example.petstore.models.TextEntry: public static com.example.petstore.models.TextEntry$Builder builder()
-com.example.petstore.models.TicketKeyProof$Builder: public com.example.petstore.models.TicketKeyProof build()
-com.example.petstore.models.TicketKeyProof$Builder: public com.example.petstore.models.TicketKeyProof$Builder method(java.lang.String)
-com.example.petstore.models.TicketKeyProof$Builder: public com.example.petstore.models.TicketKeyProof$Builder signature(java.lang.String)
-com.example.petstore.models.TicketKeyProof: public boolean equals(java.lang.Object)
-com.example.petstore.models.TicketKeyProof: public com.example.petstore.models.TicketKeyProof$Builder toBuilder()
-com.example.petstore.models.TicketKeyProof: public com.example.petstore.models.TicketKeyProof(java.lang.String)
-com.example.petstore.models.TicketKeyProof: public final java.lang.String method
-com.example.petstore.models.TicketKeyProof: public final java.lang.String signature
-com.example.petstore.models.TicketKeyProof: public int hashCode()
-com.example.petstore.models.TicketKeyProof: public java.lang.String toString()
-com.example.petstore.models.TicketKeyProof: public static com.example.petstore.models.TicketKeyProof$Builder builder()
 com.example.petstore.models.TicketMood: public java.lang.String getValue()
 com.example.petstore.models.TicketMood: public java.lang.String toString()
 com.example.petstore.models.TicketMood: public static com.example.petstore.models.TicketMood fromValue(java.lang.String)
@@ -5199,25 +5221,15 @@ com.example.petstore.models.TicketMood: public static com.example.petstore.model
 com.example.petstore.models.TicketMood: public static com.example.petstore.models.TicketMood[] values()
 com.example.petstore.models.TicketMood: public static final com.example.petstore.models.TicketMood CALM
 com.example.petstore.models.TicketMood: public static final com.example.petstore.models.TicketMood URGENT
-com.example.petstore.models.TicketProof: public boolean equals(java.lang.Object)
-com.example.petstore.models.TicketProof: public boolean isTicketKeyProof()
-com.example.petstore.models.TicketProof: public com.example.petstore.models.TicketProof(java.lang.Object)
-com.example.petstore.models.TicketProof: public int hashCode()
-com.example.petstore.models.TicketProof: public java.lang.Object getActualInstance()
-com.example.petstore.models.TicketProof: public java.util.Optional<com.example.petstore.models.TicketKeyProof> asTicketKeyProof()
-com.example.petstore.models.TicketProof: public static com.example.petstore.models.TicketProof ofMapOfStringObject(java.util.Map<java.lang.String, java.lang.Object>)
-com.example.petstore.models.TicketProof: public static com.example.petstore.models.TicketProof ofTicketKeyProof(com.example.petstore.models.TicketKeyProof)
 com.example.petstore.models.TicketSettings$Builder: public com.example.petstore.models.TicketSettings build()
 com.example.petstore.models.TicketSettings$Builder: public com.example.petstore.models.TicketSettings$Builder options(com.example.petstore.models.SubmitTicketOptionsModel)
 com.example.petstore.models.TicketSettings$Builder: public com.example.petstore.models.TicketSettings$Builder pace(com.example.petstore.models.TicketSettingsPace)
-com.example.petstore.models.TicketSettings$Builder: public com.example.petstore.models.TicketSettings$Builder proof(com.example.petstore.models.TicketProof)
 com.example.petstore.models.TicketSettings$Builder: public com.example.petstore.models.TicketSettings$Builder server(com.example.petstore.models.GetStagingPetInfoServerModel)
 com.example.petstore.models.TicketSettings: public boolean equals(java.lang.Object)
 com.example.petstore.models.TicketSettings: public com.example.petstore.models.TicketSettings$Builder toBuilder()
 com.example.petstore.models.TicketSettings: public com.example.petstore.models.TicketSettings()
 com.example.petstore.models.TicketSettings: public final com.example.petstore.models.GetStagingPetInfoServerModel server
 com.example.petstore.models.TicketSettings: public final com.example.petstore.models.SubmitTicketOptionsModel options
-com.example.petstore.models.TicketSettings: public final com.example.petstore.models.TicketProof proof
 com.example.petstore.models.TicketSettings: public final com.example.petstore.models.TicketSettingsPace pace
 com.example.petstore.models.TicketSettings: public int hashCode()
 com.example.petstore.models.TicketSettings: public java.lang.String toString()
@@ -5491,6 +5503,10 @@ com.example.petstore.models.Workspace$Builder: public com.example.petstore.model
 com.example.petstore.models.Workspace$Builder: public com.example.petstore.models.Workspace$Builder fallback(com.example.petstore.models.ModelDefault)
 com.example.petstore.models.Workspace$Builder: public com.example.petstore.models.Workspace$Builder host(com.example.petstore.models.Platform)
 com.example.petstore.models.Workspace$Builder: public com.example.petstore.models.Workspace$Builder outcome(com.example.petstore.models.Workspace$OutcomeEnum)
+com.example.petstore.models.Workspace$Builder: public com.example.petstore.models.Workspace$Builder parcels(com.example.petstore.models.ParcelList)
+com.example.petstore.models.Workspace$Builder: public com.example.petstore.models.Workspace$Builder route(com.example.petstore.models.Network)
+com.example.petstore.models.Workspace$Builder: public com.example.petstore.models.Workspace$Builder seal(com.example.petstore.models.ParcelSeal)
+com.example.petstore.models.Workspace$Builder: public com.example.petstore.models.Workspace$Builder span(com.example.petstore.models.Range)
 com.example.petstore.models.Workspace$Builder: public com.example.petstore.models.Workspace$Builder stage(com.example.petstore.models.Environment)
 com.example.petstore.models.Workspace$Builder: public com.example.petstore.models.Workspace$Builder worker(com.example.petstore.models.ModelThread)
 com.example.petstore.models.Workspace$OutcomeEnum: public java.lang.String getValue()
@@ -5509,7 +5525,11 @@ com.example.petstore.models.Workspace: public final com.example.petstore.models.
 com.example.petstore.models.Workspace: public final com.example.petstore.models.ModelDefault fallback
 com.example.petstore.models.Workspace: public final com.example.petstore.models.ModelRuntime engine
 com.example.petstore.models.Workspace: public final com.example.petstore.models.ModelThread worker
+com.example.petstore.models.Workspace: public final com.example.petstore.models.Network route
+com.example.petstore.models.Workspace: public final com.example.petstore.models.ParcelList parcels
+com.example.petstore.models.Workspace: public final com.example.petstore.models.ParcelSeal seal
 com.example.petstore.models.Workspace: public final com.example.petstore.models.Platform host
+com.example.petstore.models.Workspace: public final com.example.petstore.models.Range span
 com.example.petstore.models.Workspace: public final com.example.petstore.models.Workspace$OutcomeEnum outcome
 com.example.petstore.models.Workspace: public final com.example.petstore.models.WorkspaceChannels channels
 com.example.petstore.models.Workspace: public final java.lang.String accept
@@ -5594,7 +5614,6 @@ public class com.example.petstore.errors.NetworkException extends com.example.pe
 public class com.example.petstore.errors.NetworkTimeoutException extends com.example.petstore.errors.NetworkException
 public class com.example.petstore.errors.NotFoundException extends com.example.petstore.errors.ClientException
 public class com.example.petstore.errors.NotImplementedException extends com.example.petstore.errors.ServerException
-public class com.example.petstore.errors.NotImplementedModelException extends com.example.petstore.errors.NotImplementedException
 public class com.example.petstore.errors.OAuth2ServerException extends com.example.petstore.errors.OpenAPIException
 public class com.example.petstore.errors.OAuth2TokenException extends com.example.petstore.errors.OpenAPIException
 public class com.example.petstore.errors.OpenAPIException extends java.lang.RuntimeException
@@ -5605,7 +5624,6 @@ public class com.example.petstore.errors.ProjectNotFoundException extends com.ex
 public class com.example.petstore.errors.RejectedRequestException extends com.example.petstore.errors.ClientException
 public class com.example.petstore.errors.RequestTimeoutException extends com.example.petstore.errors.ClientException
 public class com.example.petstore.errors.ResponseTooLargeException extends com.example.petstore.errors.ApiException
-public class com.example.petstore.errors.ResponseTooLargeModelException extends com.example.petstore.errors.ServiceUnavailableException
 public class com.example.petstore.errors.SerializationException extends com.example.petstore.errors.OpenAPIException
 public class com.example.petstore.errors.ServerException extends com.example.petstore.errors.ApiException
 public class com.example.petstore.errors.ServiceUnavailableException extends com.example.petstore.errors.ServerException
@@ -5691,7 +5709,7 @@ public class com.example.petstore.models.ModelThread
 public class com.example.petstore.models.Moments
 public class com.example.petstore.models.NativeValues
 public class com.example.petstore.models.NestedMapHolder
-public class com.example.petstore.models.NotImplemented
+public class com.example.petstore.models.Network
 public class com.example.petstore.models.Note
 public class com.example.petstore.models.NoticeAcknowledgement
 public class com.example.petstore.models.NullableBalance
@@ -5699,6 +5717,10 @@ public class com.example.petstore.models.NullableContainers
 public class com.example.petstore.models.NumberChoice
 public class com.example.petstore.models.Order
 public class com.example.petstore.models.Packet extends com.example.petstore.models.Parcel
+public class com.example.petstore.models.ParcelList
+public class com.example.petstore.models.ParcelListParcelsItem
+public class com.example.petstore.models.ParcelSeal
+public class com.example.petstore.models.ParcelSealKeyed
 public class com.example.petstore.models.Pet
 public class com.example.petstore.models.PetAfterPage
 public class com.example.petstore.models.PetArchivePage
@@ -5727,6 +5749,7 @@ public class com.example.petstore.models.PostNoteRequest
 public class com.example.petstore.models.PriceBounds
 public class com.example.petstore.models.ProbeHealthProbeParameter
 public class com.example.petstore.models.ProjectNotFound
+public class com.example.petstore.models.Range
 public class com.example.petstore.models.Reading
 public class com.example.petstore.models.ReadingInlineLevel
 public class com.example.petstore.models.ReadingLevel
@@ -5741,7 +5764,6 @@ public class com.example.petstore.models.ReservationReceipt
 public class com.example.petstore.models.ReserveStockResponse
 public class com.example.petstore.models.ReservedWordFields
 public class com.example.petstore.models.ReservedWordRequired
-public class com.example.petstore.models.ResponseTooLarge
 public class com.example.petstore.models.Result
 public class com.example.petstore.models.RetentionLength
 public class com.example.petstore.models.Roster
@@ -5773,8 +5795,6 @@ public class com.example.petstore.models.Tally
 public class com.example.petstore.models.Task
 public class com.example.petstore.models.TextChoice
 public class com.example.petstore.models.TextEntry
-public class com.example.petstore.models.TicketKeyProof
-public class com.example.petstore.models.TicketProof
 public class com.example.petstore.models.TicketSettings
 public class com.example.petstore.models.TicketSettingsPace
 public class com.example.petstore.models.TitledDiscriminatedMembers
@@ -5946,7 +5966,6 @@ public final class com.example.petstore.api.options.SetPetPreferencesOptions
 public final class com.example.petstore.api.options.SubmitAllowanceOptions
 public final class com.example.petstore.api.options.SubmitTicket0Options
 public final class com.example.petstore.api.options.SubmitTicketOptions
-public final class com.example.petstore.api.options.SubmitTicketResponseHeaders
 public final class com.example.petstore.api.options.TakeLockOptions
 public final class com.example.petstore.api.options.TicketsSettingsOptions
 public final class com.example.petstore.api.options.TraceMemoOptions
@@ -6079,7 +6098,7 @@ public final class com.example.petstore.models.ModelThread$Builder
 public final class com.example.petstore.models.Moments$Builder
 public final class com.example.petstore.models.NativeValues$Builder
 public final class com.example.petstore.models.NestedMapHolder$Builder
-public final class com.example.petstore.models.NotImplemented$Builder
+public final class com.example.petstore.models.Network$Builder
 public final class com.example.petstore.models.Note$Builder
 public final class com.example.petstore.models.NoticeAcknowledgement$Builder
 public final class com.example.petstore.models.NullableBalance$Builder
@@ -6088,6 +6107,9 @@ public final class com.example.petstore.models.NumberChoice$Builder
 public final class com.example.petstore.models.Order$Builder
 public final class com.example.petstore.models.Order$StatusEnum extends java.lang.Enum<com.example.petstore.models.Order$StatusEnum>
 public final class com.example.petstore.models.Packet$Builder
+public final class com.example.petstore.models.ParcelList$Builder
+public final class com.example.petstore.models.ParcelListParcelsItem$Builder
+public final class com.example.petstore.models.ParcelSealKeyed$Builder
 public final class com.example.petstore.models.Pet$Builder
 public final class com.example.petstore.models.Pet$StatusEnum extends java.lang.Enum<com.example.petstore.models.Pet$StatusEnum>
 public final class com.example.petstore.models.PetAfterPage$Builder
@@ -6119,6 +6141,7 @@ public final class com.example.petstore.models.PostNoteRequest$Builder
 public final class com.example.petstore.models.PriceBounds$Builder
 public final class com.example.petstore.models.Priority extends java.lang.Enum<com.example.petstore.models.Priority>
 public final class com.example.petstore.models.ProjectNotFound$Builder
+public final class com.example.petstore.models.Range$Builder
 public final class com.example.petstore.models.Rank extends java.lang.Enum<com.example.petstore.models.Rank>
 public final class com.example.petstore.models.Reading$Builder
 public final class com.example.petstore.models.RegisterPetWebhookRequest$Builder
@@ -6129,7 +6152,6 @@ public final class com.example.petstore.models.Reservation$Builder
 public final class com.example.petstore.models.ReservationReceipt$Builder
 public final class com.example.petstore.models.ReservedWordFields$Builder
 public final class com.example.petstore.models.ReservedWordRequired$Builder
-public final class com.example.petstore.models.ResponseTooLarge$Builder
 public final class com.example.petstore.models.Result$Builder
 public final class com.example.petstore.models.Roster$Builder
 public final class com.example.petstore.models.Sensors$Builder
@@ -6164,7 +6186,6 @@ public final class com.example.petstore.models.Task$Builder
 public final class com.example.petstore.models.TextChoice$Builder
 public final class com.example.petstore.models.TextEntry$Builder
 public final class com.example.petstore.models.TextEntry$TypeEnum extends java.lang.Enum<com.example.petstore.models.TextEntry$TypeEnum>
-public final class com.example.petstore.models.TicketKeyProof$Builder
 public final class com.example.petstore.models.TicketMood extends java.lang.Enum<com.example.petstore.models.TicketMood>
 public final class com.example.petstore.models.TicketSettings$Builder
 public final class com.example.petstore.models.TicketTempo extends java.lang.Enum<com.example.petstore.models.TicketTempo>

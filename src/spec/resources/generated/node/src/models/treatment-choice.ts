@@ -33,7 +33,7 @@ export class TreatmentChoice {
     return this.actualInstance instanceof Medication;
   }
 
-  /** This union as a {@link Medication}, or null when it holds another variant. */
+  /** The held {@link Medication}, or null when this union holds another variant. */
   asMedication(): Medication | null {
     return this.actualInstance instanceof Medication
       ? this.actualInstance
@@ -45,7 +45,7 @@ export class TreatmentChoice {
     return this.actualInstance instanceof Surgery;
   }
 
-  /** This union as a {@link Surgery}, or null when it holds another variant. */
+  /** The held {@link Surgery}, or null when this union holds another variant. */
   asSurgery(): Surgery | null {
     return this.actualInstance instanceof Surgery ? this.actualInstance : null;
   }

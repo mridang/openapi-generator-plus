@@ -30,7 +30,7 @@ nonisolated(unsafe) var caCertPath: String = ""
 
 nonisolated(unsafe) private var squidContainer: DockerContainer?
 nonisolated(unsafe) private var chasmContainer: DockerContainer?
-nonisolated(unsafe) private var sharedNetwork: Network?
+nonisolated(unsafe) private var sharedNetwork: TestcontainersCore.Network?
 
 /// Serialization guard so multiple parallel @Suite inits race-free.
 /// First caller runs `_setUpContainers()`; later callers wait, then see globals already set.
@@ -105,7 +105,7 @@ private func _setUpContainers() async throws {
         return
     }
 
-    let network = Network()
+    let network = TestcontainersCore.Network()
     try await network.create()
     sharedNetwork = network
 

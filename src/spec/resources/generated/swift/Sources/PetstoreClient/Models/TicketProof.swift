@@ -71,6 +71,10 @@ public struct TicketProof: Codable, @unchecked Sendable {
       let v = try ObjectSerializer.decodeFromData(rawData, as: TicketKeyProof.self)
       self._value = v
       return
+    case "none":
+      let v = try ObjectSerializer.decodeFromData(rawData, as: AnyCodable.self)
+      self._value = v
+      return
     default:
       throw DecodingError.dataCorrupted(
         DecodingError.Context(

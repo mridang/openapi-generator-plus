@@ -29,7 +29,8 @@ defmodule PetstoreClient.Models.TicketProof do
   @doc "Discriminator mapping."
   def openapi_discriminator_mapping do
     %{
-      "key" => :TicketKeyProof
+      "key" => :TicketKeyProof,
+      "none" => :"map()"
     }
   end
 

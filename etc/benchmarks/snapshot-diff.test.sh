@@ -42,7 +42,7 @@ expect_status() {
 
 expect_text() {
   local want="$1" name="$2"
-  if ! printf '%s\n' "$output" | grep -qF -- "$want"; then
+  if ! grep -qF -- "$want" <<< "$output"; then
     echo "FAIL $name: output lacks '$want'"
     printf '%s\n' "$output" | sed 's/^/    /'
     failures=$((failures + 1))

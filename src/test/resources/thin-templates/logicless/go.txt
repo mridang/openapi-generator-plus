@@ -308,7 +308,7 @@ loop textItems
 loop textScalars
 loop wholeLines
 loop constructorFields
-loop discriminatorMapping
+loop allMapping
 loop distinctVariantTypes
 loop docs
 loop fields

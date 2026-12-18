@@ -50,6 +50,11 @@ impl<'de> serde::Deserialize<'de> for TicketProof {
             "key" => crate::object_serializer::from_json_text::<TicketKeyProof>(&text)
                 .map(TicketProof::TicketKeyProof)
                 .map_err(D::Error::custom),
+            "none" => {
+                crate::object_serializer::from_json_text::<crate::json_value::JsonValue>(&text)
+                    .map(TicketProof::CrateJsonValueJsonValue)
+                    .map_err(D::Error::custom)
+            }
             other => Err(D::Error::custom(format!(
                 "unknown discriminator value `{}` for TicketProof",
                 other

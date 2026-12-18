@@ -29,6 +29,10 @@ public struct Workspace: Codable, Sendable, Equatable, Hashable {
   public let stage: Environment?
   public let fallback: ModelDefault?
   public let channels: WorkspaceChannels?
+  public let span: Range?
+  public let route: Network?
+  public let parcels: ParcelList?
+  public let seal: ParcelSeal?
   public let engine: Runtime?
   public let host: Platform?
   public let ipam: IPAM?
@@ -41,6 +45,10 @@ public struct Workspace: Codable, Sendable, Equatable, Hashable {
     case stage = "stage"
     case fallback = "fallback"
     case channels = "channels"
+    case span = "span"
+    case route = "route"
+    case parcels = "parcels"
+    case seal = "seal"
     case engine = "engine"
     case host = "host"
     case ipam = "IPAM"
@@ -51,6 +59,7 @@ public struct Workspace: Codable, Sendable, Equatable, Hashable {
   public init(
     accept: String? = nil, attachment: File? = nil, worker: Thread? = nil,
     stage: Environment? = nil, fallback: ModelDefault? = nil, channels: WorkspaceChannels? = nil,
+    span: Range? = nil, route: Network? = nil, parcels: ParcelList? = nil, seal: ParcelSeal? = nil,
     engine: Runtime? = nil, host: Platform? = nil, ipam: IPAM? = nil,
     outcome: WorkspaceOutcomeEnum? = nil
   ) {
@@ -60,6 +69,10 @@ public struct Workspace: Codable, Sendable, Equatable, Hashable {
     self.stage = stage
     self.fallback = fallback
     self.channels = channels
+    self.span = span
+    self.route = route
+    self.parcels = parcels
+    self.seal = seal
     self.engine = engine
     self.host = host
     self.ipam = ipam
@@ -72,15 +85,17 @@ public struct Workspace: Codable, Sendable, Equatable, Hashable {
   public func copy(
     accept: String?? = .none, attachment: File?? = .none, worker: Thread?? = .none,
     stage: Environment?? = .none, fallback: ModelDefault?? = .none,
-    channels: WorkspaceChannels?? = .none, engine: Runtime?? = .none, host: Platform?? = .none,
-    ipam: IPAM?? = .none, outcome: WorkspaceOutcomeEnum?? = .none
+    channels: WorkspaceChannels?? = .none, span: Range?? = .none, route: Network?? = .none,
+    parcels: ParcelList?? = .none, seal: ParcelSeal?? = .none, engine: Runtime?? = .none,
+    host: Platform?? = .none, ipam: IPAM?? = .none, outcome: WorkspaceOutcomeEnum?? = .none
   ) -> Workspace {
     return Workspace(
       accept: accept ?? self.accept, attachment: attachment ?? self.attachment,
       worker: worker ?? self.worker, stage: stage ?? self.stage,
       fallback: fallback ?? self.fallback, channels: channels ?? self.channels,
-      engine: engine ?? self.engine, host: host ?? self.host, ipam: ipam ?? self.ipam,
-      outcome: outcome ?? self.outcome)
+      span: span ?? self.span, route: route ?? self.route, parcels: parcels ?? self.parcels,
+      seal: seal ?? self.seal, engine: engine ?? self.engine, host: host ?? self.host,
+      ipam: ipam ?? self.ipam, outcome: outcome ?? self.outcome)
   }
 
   /// Decodes this instance from the given decoder.
@@ -101,6 +116,10 @@ public struct Workspace: Codable, Sendable, Equatable, Hashable {
     self.stage = try container.decodeIfPresent(Environment.self, forKey: .stage)
     self.fallback = try container.decodeIfPresent(ModelDefault.self, forKey: .fallback)
     self.channels = try container.decodeIfPresent(WorkspaceChannels.self, forKey: .channels)
+    self.span = try container.decodeIfPresent(Range.self, forKey: .span)
+    self.route = try container.decodeIfPresent(Network.self, forKey: .route)
+    self.parcels = try container.decodeIfPresent(ParcelList.self, forKey: .parcels)
+    self.seal = try container.decodeIfPresent(ParcelSeal.self, forKey: .seal)
     self.engine = try container.decodeIfPresent(Runtime.self, forKey: .engine)
     self.host = try container.decodeIfPresent(Platform.self, forKey: .host)
     self.ipam = try container.decodeIfPresent(IPAM.self, forKey: .ipam)
@@ -121,6 +140,10 @@ public struct Workspace: Codable, Sendable, Equatable, Hashable {
     try container.encodeIfPresent(ObjectSerializer.ordered(self.stage), forKey: .stage)
     try container.encodeIfPresent(ObjectSerializer.ordered(self.fallback), forKey: .fallback)
     try container.encodeIfPresent(ObjectSerializer.ordered(self.channels), forKey: .channels)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.span), forKey: .span)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.route), forKey: .route)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.parcels), forKey: .parcels)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.seal), forKey: .seal)
     try container.encodeIfPresent(ObjectSerializer.ordered(self.engine), forKey: .engine)
     try container.encodeIfPresent(ObjectSerializer.ordered(self.host), forKey: .host)
     try container.encodeIfPresent(ObjectSerializer.ordered(self.ipam), forKey: .ipam)

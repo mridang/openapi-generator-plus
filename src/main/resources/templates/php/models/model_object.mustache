@@ -12,7 +12,7 @@ class {{classname}}{{#parents}} extends {{{.}}}{{/parents}} implements \Ds\Hasha
     /** @var array<string, class-string> */
     private const array DISCRIMINATOR_MAPPING = [
 {{#mappings}}
-        '{{{value}}}' => {{{typeName}}}::class{{separator}}
+        '{{{value}}}' => {{{reference}}}{{separator}}
 {{/mappings}}
     ];
 
