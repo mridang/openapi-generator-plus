@@ -371,5 +371,24 @@ class JavaOperationViewTest {
                 () -> assertEquals(List.of(), view.positionalPrefix()),
                 () -> assertEquals(List.of(), view.positionalItem()));
     }
-}
 
+    @Test
+    @DisplayName("a nested encoding is built from its named properties and its positions (#69)")
+    void aNestedEncodingIsBuiltAsItsValueSerializerCall() {
+        Map<String, Object> named = Map.of("b", Map.of("contentType", "text/plain", "headers", List.of()));
+        Map<String, Object> nested = Map.of(PositionalParts.NESTED_NAMED, named);
+
+        String expression = JavaOperationView.nestedExpression(nested);
+
+        assertAll(
+                () -> assertEquals(true, expression.startsWith("ValueSerializer.nestedEncoding(")),
+                () -> assertEquals(true, expression.contains("java.util.Map.entry(\"b\", ")),
+                () -> assertEquals(true, expression.contains("ValueSerializer.partEncoding(\"text/plain\", ")));
+    }
+
+    @Test
+    @DisplayName("a part without nested encoding passes null, not a nested call")
+    void aPartWithoutNestedEncodingPassesNull() {
+        assertEquals("null", JavaOperationView.nestedExpression(null));
+    }
+}

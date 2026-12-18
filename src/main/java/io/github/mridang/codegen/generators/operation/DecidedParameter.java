@@ -379,6 +379,12 @@ public final class DecidedParameter {
         return decorator("partHeaders");
     }
 
+    /** The described nested encoding of a multipart part, or null when the part declares none (#69). */
+    @Nullable
+    public Object valuePartNested() {
+        return decorator("partNested");
+    }
+
     /** Whether the field of the options object for this parameter may be left out. */
     @Nullable
     public Object valueOptionsNullable() {

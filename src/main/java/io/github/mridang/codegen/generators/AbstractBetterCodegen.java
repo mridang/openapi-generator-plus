@@ -2,6 +2,7 @@ package io.github.mridang.codegen.generators;
 
 import io.github.mridang.codegen.generators.model.DecidedProperty;
 import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
+import io.github.mridang.codegen.generators.operation.PositionalParts;
 import io.github.mridang.codegen.generators.auth.SecurityRequirements;
 import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.auth.SecuritySchemeSpecs;
@@ -7129,6 +7130,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         d.put("partHeaders", partEncoded
                 ? param.vendorExtensions.get("partHeaders")
                 : Collections.emptyList());
+        d.put("partNested", partEncoded ? param.vendorExtensions.get(PositionalParts.NESTED) : null);
 
     }
 

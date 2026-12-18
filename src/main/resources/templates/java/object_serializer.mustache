@@ -463,10 +463,34 @@ public final class ObjectSerializer {
      * @param contentType the declared part Content-Type, or {@code null} to keep the default
      * @param headers     the declared part headers, in declaration order
      */
-    public record EncodedPart(Object value, @Nullable String contentType, Map<String, String> headers) {
+    public record EncodedPart(Object value, @Nullable String contentType, Map<String, String> headers,
+            @Nullable NestedEncoding nested) {
         /** Keeps an unmodifiable copy of the headers, in declaration order. */
         public EncodedPart {
             headers = Collections.unmodifiableMap(new LinkedHashMap<>(headers));
+        }
+
+        /** A part with no nested encoding. */
+        public EncodedPart(Object value, @Nullable String contentType, Map<String, String> headers) {
+            this(value, contentType, headers, null);
+        }
+    }
+
+    /**
+     * The encoding of the parts of a nested multipart body (OpenAPI 3.2 encoding inside a multipart part, one level).
+     * A named body takes {@code named} by property name; a positional body takes {@code prefix} for its leading
+     * positions and {@code item} for the later ones.
+     *
+     * @param named the encodings of the named properties, by property name
+     * @param prefix the encodings of the leading positions
+     * @param item the encoding of the later positions, or null
+     */
+    public record NestedEncoding(Map<String, PartEncoding> named, List<PartEncoding> prefix,
+            @Nullable PartEncoding item) {
+        /** Keeps unmodifiable copies of the encodings. */
+        public NestedEncoding {
+            named = Collections.unmodifiableMap(new LinkedHashMap<>(named));
+            prefix = Collections.unmodifiableList(new ArrayList<>(prefix));
         }
     }
 
@@ -477,10 +501,16 @@ public final class ObjectSerializer {
      * @param contentType the declared part Content-Type, or {@code null}
      * @param headers the declared part headers as name and value pairs
      */
-    public record PartEncoding(@Nullable String contentType, Map<String, String> headers) {
+    public record PartEncoding(@Nullable String contentType, Map<String, String> headers,
+            @Nullable NestedEncoding nested) {
         /** Keeps an unmodifiable copy of the headers, in declaration order. */
         public PartEncoding {
             headers = Collections.unmodifiableMap(new LinkedHashMap<>(headers));
+        }
+
+        /** A part with no nested encoding. */
+        public PartEncoding(@Nullable String contentType, Map<String, String> headers) {
+            this(contentType, headers, null);
         }
     }
 

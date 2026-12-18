@@ -396,6 +396,37 @@ public final class JavaOperationView {
                 && Boolean.TRUE.equals(operation.bodyParam.vendorExtensions.get(PositionalParts.POSITIONAL));
     }
 
+    /**
+     * The Java expression of a described nested encoding (#69): its named parts, its leading and later positions.
+     *
+     * @param nested the described nested encoding, or null
+     * @return the {@code ValueSerializer.nestedEncoding} call, or {@code null} when the part declares none
+     */
+    public static String nestedExpression(@Nullable final Object nested) {
+        if (!(nested instanceof Map)) {
+            return "null";
+        }
+        final Map<?, ?> described = (Map<?, ?>) nested;
+        final List<String> named = new ArrayList<>();
+        if (described.get(PositionalParts.NESTED_NAMED) instanceof Map) {
+            for (final Map.Entry<?, ?> entry : ((Map<?, ?>) described.get(PositionalParts.NESTED_NAMED)).entrySet()) {
+                named.add("java.util.Map.entry(\""
+                        + BetterJavaCodegen.escapeForJavaString(String.valueOf(entry.getKey())) + "\", "
+                        + partEncodingExpression(entry.getValue()) + ")");
+            }
+        }
+        final List<String> prefix = new ArrayList<>();
+        if (described.get(PositionalParts.NESTED_PREFIX) instanceof List) {
+            for (final Object position : (List<?>) described.get(PositionalParts.NESTED_PREFIX)) {
+                prefix.add(partEncodingExpression(position));
+            }
+        }
+        final Object item = described.get(PositionalParts.NESTED_ITEM);
+        return "ValueSerializer.nestedEncoding(java.util.Map.ofEntries(" + String.join(", ", named) + "), "
+                + "java.util.List.of(" + String.join(", ", prefix) + "), "
+                + (item == null ? "null" : partEncodingExpression(item)) + ")";
+    }
+
     /** The {@code ValueSerializer.partEncoding} call of one described part encoding, with its literals escaped. */
     private static String partEncodingExpression(@Nullable final Object described) {
         final Map<?, ?> part = described instanceof Map ? (Map<?, ?>) described : Map.of();
@@ -413,7 +444,10 @@ public final class JavaOperationView {
                         + "\")");
             }
         }
-        return "ValueSerializer.partEncoding(" + type + ", java.util.List.of(" + String.join(", ", entries) + "))";
+        final String nested = part.get(PositionalParts.NESTED) == null ? ""
+                : ", " + nestedExpression(part.get(PositionalParts.NESTED));
+        return "ValueSerializer.partEncoding(" + type + ", java.util.List.of(" + String.join(", ", entries) + ")"
+                + nested + ")";
     }
 
     /** One item when the operation sends no body. */
