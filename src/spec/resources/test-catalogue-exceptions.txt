@@ -311,3 +311,6 @@ java | models717 | A Java field that is absent from the input is filled with its
 kotlin | models710 | A Kotlin model property is a nullable value that a missing key fills with its constructor default, so the property has no unset state of its own to observe; the absent key decodes to the default, which serializationobject050 pins
 kotlin | models713 | Kotlin model properties are read-only vals with no pointer accessor, so a copy of a nullable property cannot be changed in place to show that the field keeps its value
 kotlin | models717 | A Kotlin property that is absent from the input takes its constructor default, so it has no unset state of its own to stay in; the absent key decodes to the default, which serializationobject050 pins
+csharp | models710 | A C# property holds its value or null, and a missing key takes the schema default, so the property has no unset state of its own to observe; the absent key decodes to the default, which serializationobject050 pins
+csharp | models713 | C# has no pointer-typed property and a string is immutable, so a copy of a nullable property cannot be changed in place to show that the field keeps its value
+csharp | models717 | A C# property that is absent from the input takes the schema default, so it has no unset state of its own to stay in; the absent key decodes to the default, which serializationobject050 pins
