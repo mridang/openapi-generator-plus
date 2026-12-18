@@ -5969,6 +5969,22 @@ components:
           type: string
         text:
           type: string
+        roots:
+          $ref: '#/components/schemas/PackageRoots'
+
+    # Properties named like the root of a package the generated code writes in full (java.util,
+    # System.Text), next to an inline enum, so a field cannot hide the package it sits beside.
+    PackageRoots:
+      type: object
+      required: [java, system]
+      properties:
+        java:
+          type: string
+        system:
+          type: string
+        kind:
+          type: string
+          enum: [alpha, beta]
 
     # Every JSON Schema validation keyword on one model and on a model it holds
     # (D189, #83). Only a client with constraint validation turned on enforces
