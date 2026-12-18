@@ -205,7 +205,9 @@ final class NodeModelBlocks {
             types.add(variant.typeText());
             schemas.add(variant.schemaText());
             final Map<String, Object> row = Map.of("name", text(variant.name()), "typeText", text(variant.typeText()),
-                    "docType", doc.comment(text(variant.typeText())),
+                    "docType", variant.hasClass()
+                            ? "{@link " + doc.comment(text(variant.typeText())) + "}"
+                            : "`" + doc.comment(text(variant.typeText())) + "`",
                     "test", variantTest(variant));
             variants.add(row);
             if (variant.hasClass()) {

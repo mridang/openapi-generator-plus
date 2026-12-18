@@ -41,7 +41,7 @@ export class ParcelSeal {
       : null;
   }
 
-  /** Whether this union holds a {@link object}. */
+  /** Whether this union holds a `object`. */
   isParcelSealBare(): boolean {
     return (
       typeof this.actualInstance === "object" &&
@@ -50,7 +50,7 @@ export class ParcelSeal {
     );
   }
 
-  /** The held {@link object}, or null when this union holds another variant. */
+  /** The held `object`, or null when this union holds another variant. */
   asParcelSealBare(): object | null {
     return typeof this.actualInstance === "object" &&
       this.actualInstance !== null &&
