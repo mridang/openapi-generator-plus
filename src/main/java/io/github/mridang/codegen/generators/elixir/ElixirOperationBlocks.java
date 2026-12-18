@@ -134,10 +134,10 @@ public final class ElixirOperationBlocks {
         final List<Map<String, String>> declared = new ArrayList<>();
         final List<Map<String, String>> media = op.consumes == null ? List.of() : op.consumes;
         for (int i = 0; i < media.size(); i++) {
-            declared.add(Map.of("mediaType", escaped(media.get(i).get("mediaType")),
+            declared.add(Map.of("mediaType", text(media.get(i).get("mediaType")),
                     "raw", text(media.get(i).get("mediaType")), "sep", i + 1 < media.size() ? ", " : ""));
         }
-        return List.of(Map.of("exDeclared", declared, "defaultType", escaped(consumes())));
+        return List.of(Map.of("exDeclared", declared, "defaultType", consumes()));
     }
 
     private String consumes() {
@@ -149,7 +149,7 @@ public final class ElixirOperationBlocks {
     }
 
     public List<String> fixedContentTypes() {
-        return OptionalBlock.of(isSet(view.opHasMultipleConsumes()) ? null : escaped(consumes()));
+        return OptionalBlock.of(isSet(view.opHasMultipleConsumes()) ? null : consumes());
     }
 
     public List<Boolean> operationExampleGaps() {

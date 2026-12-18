@@ -377,7 +377,7 @@
 	 * WithRequestContentType call option lets the caller choose among the
 	 * declared types; when omitted it defaults to the first declared type,
 	 * preserving the historical behaviour of always sending
-	 * "{{vendorExtensions.op.effectiveConsumes}}". An unrecognised selector is
+	 * "{{{vendorExtensions.op.effectiveConsumes}}}". An unrecognised selector is
 	 * rejected client-side so a typo never rides the wire as an undeclared
 	 * Content-Type (matching java/elixir and the other SDKs), rather than being
 	 * silently dropped in favour of the first type.
@@ -403,7 +403,7 @@
 		}
 {{/vendorExtensions.go.exactSelections}}
 {{#vendorExtensions.go.mediaRangeSelections}}
-	requestContentTypeValue := "{{vendorExtensions.op.effectiveConsumes}}"
+	requestContentTypeValue := "{{{vendorExtensions.op.effectiveConsumes}}}"
 	if settings.contentType != nil {
 		/* D216: a concrete type inside a declared media range is accepted; a
 		 * range itself is never sent as a Content-Type. */

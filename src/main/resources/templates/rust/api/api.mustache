@@ -428,7 +428,7 @@ impl {{classname}} {
         }
         }
 {{/vendorExtensions.rust.multipleConsumes}}
-        let request_content_type = request_content_type.unwrap_or("{{vendorExtensions.op.effectiveConsumes}}");
+        let request_content_type = request_content_type.unwrap_or("{{{vendorExtensions.op.effectiveConsumes}}}");
 {{#vendorExtensions.rust.authenticated}}
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -1033,7 +1033,7 @@ impl {{classname}} {
             body: request_body,
             source: {{#vendorExtensions.rust.streamedSource}}request_source{{/vendorExtensions.rust.streamedSource}}{{#vendorExtensions.rust.noSource}}None{{/vendorExtensions.rust.noSource}},
             multipart,
-            accepts: vec![{{#vendorExtensions.rust.produces}}"{{mediaType}}"{{{separator}}}{{/vendorExtensions.rust.produces}}],
+            accepts: vec![{{#vendorExtensions.rust.produces}}"{{{mediaType}}}"{{{separator}}}{{/vendorExtensions.rust.produces}}],
             content_type: request_content_type,
             return_type: "{{{vendorExtensions.rust.returnTypeName}}}",
             call: options.map(|o| o.call_options()).unwrap_or_default(),

@@ -57,8 +57,8 @@
             $queryParams,
             $headerParams,
             $requestBody,
-            [{{#vendorExtensions.phpView.produces}}{{{separator}}}'{{mediaType}}'{{/vendorExtensions.phpView.produces}}],
-            {{>api/content_type_fallback}}'{{vendorExtensions.op.effectiveConsumes}}',
+            [{{#vendorExtensions.phpView.produces}}{{{separator}}}'{{{mediaType}}}'{{/vendorExtensions.phpView.produces}}],
+            {{>api/content_type_fallback}}'{{{vendorExtensions.op.effectiveConsumes}}}',
 {{#vendorExtensions.phpView.returnTypes}}
             {{{.}}},
 {{/vendorExtensions.phpView.returnTypes}}

@@ -20,8 +20,8 @@
             $queryParams,
             $headerParams,
             $requestBody,
-            [{{#vendorExtensions.phpView.produces}}{{{separator}}}'{{mediaType}}'{{/vendorExtensions.phpView.produces}}],
-            {{>api/content_type_fallback}}'{{vendorExtensions.op.effectiveConsumes}}',
+            [{{#vendorExtensions.phpView.produces}}{{{separator}}}'{{{mediaType}}}'{{/vendorExtensions.phpView.produces}}],
+            {{>api/content_type_fallback}}'{{{vendorExtensions.op.effectiveConsumes}}}',
             null,
 {{>api/operation_auth_argument}}
             $allowReservedKeys{{#vendorExtensions.phpView.rawBodies}},

@@ -1,6 +1,7 @@
 package io.github.mridang.codegen.spec.parity;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -8,6 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.time.Duration;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -249,6 +251,34 @@ class TestIdIndexTest {
 
     assertThat(index.size()).isEqualTo(1);
     assertThat(index.lookup("retry", "retries on 503").id()).contains("transport014");
+  }
+
+  @Test
+  void shouldReadSourcesWithLongUnterminatedLiteralsAndRunsOfSpacesInLinearTime() {
+    String escapes = "\\a".repeat(200_000);
+    String spaces = " ".repeat(200_000);
+    String[][] hostile = {
+      {"node", "it(\"" + escapes + "\n"},
+      {"node", "describe(`" + escapes + "\n"},
+      {"node", "test" + spaces + "\n"},
+      {"java", "@DisplayName(\"a\"" + spaces + "\n"},
+      {"java", "@DisplayName(\"a\" + " + spaces + "\n"},
+      {"ruby", "it" + spaces + "\n"},
+      {"ruby", "\n".repeat(100_000) + "x\n"},
+    };
+    for (String[] source : hostile) {
+      assertTimeoutPreemptively(
+          Duration.ofSeconds(5), () -> TestIdIndex.read(source[0], "hostile", source[1]));
+    }
+  }
+
+  @Test
+  void shouldReadAnEscapedQuoteInsideAStringLiteral() {
+    TestIdIndex index =
+        new TestIdIndex(
+            TestIdIndex.read(
+                "node", "retry.test.ts", "// bhv: transport014\nit('it\\'s fine', () => {});\n"));
+    assertThat(index.size()).isEqualTo(1);
   }
 
   private void write(String path, String text) throws IOException {
