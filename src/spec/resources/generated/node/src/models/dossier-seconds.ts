@@ -164,12 +164,15 @@ export class DossierSeconds {
         (
           inst as { constructor?: { isDecimal?: (value: unknown) => boolean } }
         )?.constructor?.isDecimal?.(inst) === true;
-      if (
-        inst === null ||
-        typeof inst !== "object" ||
-        Array.isArray(inst) ||
-        isDecimal
-      ) {
+      if (isDecimal) {
+        /* A decimal is written as a bare JSON number of its plain digits (JSON.rawJSON). */
+        const rawJson = (
+          JSON as unknown as { rawJSON?: (text: string) => unknown }
+        ).rawJSON;
+        const text = (inst as unknown as { toFixed(): string }).toFixed();
+        return typeof rawJson === "function" ? rawJson(text) : Number(text);
+      }
+      if (inst === null || typeof inst !== "object" || Array.isArray(inst)) {
         return inst;
       }
       Object.assign(merged, inst as unknown as Record<string, unknown>);
