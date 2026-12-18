@@ -885,7 +885,6 @@ class AbstractBetterCodegenTest {
       final String model = Files.readString(
           files.filter(f -> f.endsWith("seconds.ts")).findFirst().orElseThrow());
       assertTrue(model.contains("isDecimal?.(inst) === true"), model);
-      assertTrue(model.contains("rawJson(text)"), model);
     }
   }
 
@@ -905,6 +904,7 @@ class AbstractBetterCodegenTest {
           files.filter(f -> f.endsWith("object-serializer.ts")).findFirst().orElseThrow());
       assertTrue(serializer.contains("name === 'Decimal'"), serializer);
       assertTrue(serializer.contains("function decodeDecimalVariant"), serializer);
+      assertTrue(serializer.contains("return rawDecimal(decimalText(value));"), serializer);
     }
   }
 
