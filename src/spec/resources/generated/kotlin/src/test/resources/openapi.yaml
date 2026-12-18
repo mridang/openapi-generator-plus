@@ -3134,6 +3134,21 @@ paths:
               x-oai-itemSchema:
                 $ref: '#/components/schemas/Order'
 
+  /store/orders/parts:
+    get:
+      tags:
+        - store
+      summary: Exports every order as a multipart/mixed body, one order per part
+      operationId: exportOrderParts
+      security: []
+      responses:
+        '200':
+          description: One order per part, typed by x-oai-itemSchema
+          content:
+            multipart/mixed:
+              x-oai-itemSchema:
+                $ref: '#/components/schemas/Order'
+
   /store/orders/envelopes:
     get:
       tags:

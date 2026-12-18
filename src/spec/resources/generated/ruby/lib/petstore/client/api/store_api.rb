@@ -276,6 +276,32 @@ module Petstore::Client
         )
       end
 
+      # Exports every order as a multipart/mixed body, one order per part
+      # @param options [ExportOrderPartsOptions] per-call options: the optional timeout, headers and max_retries
+      # @param stream_options [StreamOptions, nil] the stream settings (idle timeout, reconnects, event size), or nil for the defaults
+      # @return [JsonLinesStream] the open stream; close it when you stop early
+      # @raise [ApiException] if fails to make API call
+      def export_order_parts_stream(options = nil, stream_options = nil)
+        path = '/store/orders/parts'
+        # @type var query_params: Hash[String, untyped]
+        query_params = {}
+        # @type var header_params: Hash[String, String]
+        header_params = {}
+        request_body = nil
+        invoke_api_for_json_lines(
+          :GET, path, query_params, header_params, request_body,
+          ['multipart/mixed'],
+          'application/json',
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.export_order_parts',
+          spec_operation_id: 'exportOrderParts',
+          url_template: '/store/orders/parts',
+          request_options: options,
+          item_type: 'Order',
+          stream_options: stream_options
+        )
+      end
+
       # Exports every order as JSON Lines
       # @param options [ExportOrdersOptions] per-call options: the optional timeout, headers and max_retries
       # @param stream_options [StreamOptions, nil] the stream settings (idle timeout, reconnects, event size), or nil for the defaults

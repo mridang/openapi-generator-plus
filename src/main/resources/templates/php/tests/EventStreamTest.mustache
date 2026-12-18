@@ -14,20 +14,26 @@ use {{invokerPackage}}\ServerSentEvent;
 use {{invokerPackage}}\SseStream;
 use {{invokerPackage}}\StreamOptions;
 
-/** A stream over canned bytes, delivered one chunk per string given. */
-function eventBytes(string ...$chunks): ByteStream
+/** A stream over canned bytes with the given Content-Type, delivered one chunk per string given. */
+function eventBytesOf(string $contentType, string ...$chunks): ByteStream
 {
     $pending = array_values($chunks);
 
     return new ByteStream(
         200,
-        new ResponseHeaders(['content-type' => 'text/event-stream']),
+        new ResponseHeaders(['content-type' => $contentType]),
         static function () use (&$pending): ?string {
             return array_shift($pending);
         },
         static function (): void {
         }
     );
+}
+
+/** A stream over canned bytes, delivered one chunk per string given. */
+function eventBytes(string ...$chunks): ByteStream
+{
+    return eventBytesOf('text/event-stream', ...$chunks);
 }
 
 /**
@@ -64,6 +70,16 @@ function lineItems(string ...$chunks): array
 function recordItems(string ...$chunks): array
 {
     return iterator_to_array(EventStream::jsonLines(eventBytes(...$chunks), null, 1024, 'GET', '/items', true), false);
+}
+
+/**
+ * The parts of a multipart body with the given Content-Type, decoded as the JSON Lines reader decodes its lines.
+ *
+ * @return list<mixed>
+ */
+function partItems(string $text, string $contentType = 'multipart/mixed; boundary=XYZ'): array
+{
+    return iterator_to_array(EventStream::jsonLines(eventBytesOf($contentType, $text), null, 1024, 'GET', '/items'), false);
 }
 
 /**
@@ -214,6 +230,54 @@ test('a JSON sequence body with no record separator is a serialization error nam
         expect($failure->getMessage())->toContain('Record 1');
     }
 })->group('streaming038');
+
+test('a multipart/mixed stream yields one decoded item per part and ignores the preamble and the epilogue', function (): void {
+    expect(partItems("preamble\r\n--XYZ\r\nContent-Type: application/json\r\n\r\na\r\n--XYZ\r\n\r\nb\r\n--XYZ--\r\nepilogue\r\n"))->toBe(['a', 'b']);
+})->group('streaming039');
+
+test('a multipart part may span several lines', function (): void {
+    expect(partItems("--XYZ\n\n{\"a\":\n1}\n--XYZ--\n"))->toBe(["{\"a\":\n1}"]);
+})->group('streaming040');
+
+test('an empty multipart part is skipped', function (): void {
+    expect(partItems("--XYZ\n\n\n--XYZ\n\na\n--XYZ\n\n  \n--XYZ--\n"))->toBe(['a']);
+})->group('streaming041');
+
+test('a multipart part that does not decode names its part number and ends the stream', function (): void {
+    $stream = EventStream::jsonLines(
+        eventBytesOf('multipart/mixed; boundary="XYZ"', "--XYZ\n\n1\n--XYZ\n\n2\n--XYZ\n\nnope\n--XYZ\n\n4\n--XYZ--\n"),
+        numberDecoder(),
+        1024,
+        'GET',
+        '/items'
+    );
+    $seen = [];
+
+    try {
+        foreach ($stream as $item) {
+            $seen[] = $item;
+        }
+        test()->fail('Expected the bad part to raise');
+    } catch (SerializationException $failure) {
+        expect($failure->getMessage())->toContain('Part 3');
+    }
+
+    expect($seen)->toBe([1, 2]);
+    expect($stream->valid())->toBeFalse();
+})->group('streaming042');
+
+test('a multipart body whose last part has no closing delimiter is still decoded', function (): void {
+    expect(partItems("--XYZ\n\na\n--XYZ\n\nb"))->toBe(['a', 'b']);
+})->group('streaming043');
+
+test('a multipart/mixed response with no boundary is a serialization error', function (): void {
+    try {
+        partItems("--XYZ\n\na\n", 'multipart/mixed');
+        test()->fail('Expected a multipart response without a boundary to raise');
+    } catch (SerializationException $failure) {
+        expect($failure->getMessage())->toContain('no boundary');
+    }
+})->group('streaming044');
 
 test('a line or event longer than the limit raises a serialization error and ends the stream', function (): void {
     $lines = EventStream::jsonLines(eventBytes("ok\n" . str_repeat('x', 50) . "\nlater\n"), null, 10, 'GET', '/items');

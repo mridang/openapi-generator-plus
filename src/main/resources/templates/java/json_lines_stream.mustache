@@ -6,6 +6,7 @@ import {{invokerPackage}}.ApiHttpResponse;
 import {{invokerPackage}}.errors.SerializationException;
 import java.io.IOException;
 import java.util.Iterator;
+import java.util.Locale;
 import java.util.NoSuchElementException;
 import java.util.function.Function;
 import java.util.stream.Stream;
@@ -24,6 +25,14 @@ import javax.annotation.Nullable;
  * that does not decode names its 1-based record number and ends the stream, a final record without
  * a trailing newline is accepted, and a body with no RS byte at all is a serialization error that
  * names record 1.
+ *
+ * <p>Without {@code recordSeparated}, a response whose {@code Content-Type} is
+ * {@code multipart/mixed} (a sequential media type, one item per part) is read part by part: the
+ * body is split on the delimiter lines of its {@code boundary} (RFC 2046), the preamble and the
+ * epilogue are ignored, the part headers are skipped and each part body, its lines joined with a
+ * newline, is decoded like a line. A part with a blank body is skipped, a part that does not decode
+ * names its 1-based part number and ends the stream, a last part without the closing delimiter is
+ * still decoded, and a {@code multipart/mixed} response with no boundary is a serialization error.
  *
  * <p>It is an {@link Iterator} and {@link AutoCloseable}; {@link #close()} is idempotent and aborts
  * the connection instead of draining it, so close it (try-with-resources) when you stop early.
@@ -46,6 +55,9 @@ public final class JsonLinesStream<T> implements Iterator<T>, AutoCloseable {
     private final String method;
     private final String path;
     private final boolean recordSeparated;
+    private final int maxLineBytes;
+    private final boolean multipart;
+    @Nullable private final String boundary;
     private long lineNumber;
     private boolean ready;
     @Nullable private T item;
@@ -54,6 +66,11 @@ public final class JsonLinesStream<T> implements Iterator<T>, AutoCloseable {
     @Nullable private StringBuilder record;
     private long recordNumber;
     private boolean sawRecordSeparator;
+    /** The part being read in multipart mode, or {@code null} before the first delimiter. */
+    @Nullable private StringBuilder part;
+    private long partNumber;
+    private boolean inPartHeaders;
+    private boolean partHasLine;
 
     /**
      * Wraps an open response body.
@@ -97,6 +114,23 @@ public final class JsonLinesStream<T> implements Iterator<T>, AutoCloseable {
         this.method = method;
         this.path = path;
         this.recordSeparated = recordSeparated;
+        this.maxLineBytes = maxLineBytes;
+        String contentType = source.getHeaders().firstValue("content-type").orElse("");
+        String[] parameters = contentType.split(";", -1);
+        this.multipart = !recordSeparated
+                && parameters[0].trim().toLowerCase(Locale.ROOT).equals("multipart/mixed");
+        String found = "";
+        for (int index = 1; index < parameters.length; index++) {
+            String parameter = parameters[index].trim();
+            int equals = parameter.indexOf('=');
+            if (equals > 0 && parameter.substring(0, equals).trim().equalsIgnoreCase("boundary")) {
+                found = parameter.substring(equals + 1).trim();
+                if (found.length() >= 2 && found.startsWith("\"") && found.endsWith("\"")) {
+                    found = found.substring(1, found.length() - 1);
+                }
+            }
+        }
+        this.boundary = found.isEmpty() ? null : found;
     }
 
     /**
@@ -126,13 +160,21 @@ public final class JsonLinesStream<T> implements Iterator<T>, AutoCloseable {
             return false;
         }
         try {
-            return recordSeparated ? nextRecord() : nextLine();
+            if (recordSeparated) {
+                return nextRecord();
+            }
+            return multipart ? nextPart() : nextLine();
         } catch (EventStream.TooLongException tooLong) {
             finish();
-            String unit = recordSeparated ? "Record " + (recordNumber + 1) : "Line " + (lineNumber + 1);
+            String unit;
+            if (multipart) {
+                unit = "Part " + (part == null ? partNumber + 1 : partNumber);
+            } else {
+                unit = recordSeparated ? "Record " + (recordNumber + 1) : "Line " + (lineNumber + 1);
+            }
+            String kind = multipart ? "multipart" : recordSeparated ? "JSON sequence" : "JSON Lines";
             throw new SerializationException(
-                    unit + " of the " + (recordSeparated ? "JSON sequence" : "JSON Lines")
-                            + " response is too long: " + tooLong.getMessage(),
+                    unit + " of the " + kind + " response is too long: " + tooLong.getMessage(),
                     tooLong, source.getStatusCode(), source.getHeaders(), null, method, path);
         } catch (IOException closed) {
             finish();
@@ -200,6 +242,99 @@ public final class JsonLinesStream<T> implements Iterator<T>, AutoCloseable {
             }
             record.append('\n').append(line);
         }
+    }
+
+    /**
+     * Reads the parts of a multipart body. A line equal to the delimiter opens a part and ends the
+     * one before it, which is decoded (a part with a blank body is skipped); the closing delimiter
+     * ends the body. The lines before the first delimiter and the part headers are ignored, and the
+     * lines of a part body are joined with a newline.
+     */
+    private boolean nextPart() throws IOException {
+        if (boundary == null) {
+            throw missingBoundary();
+        }
+        String delimiter = "--" + boundary;
+        String closing = delimiter + "--";
+        while (true) {
+            String line = lines.readLine();
+            if (line == null) {
+                StringBuilder last = part;
+                part = null;
+                if (last != null && decodePart(last, partNumber)) {
+                    finish();
+                    return true;
+                }
+                finish();
+                return false;
+            }
+            String trimmed = line.stripTrailing();
+            boolean opens = trimmed.equals(delimiter);
+            if (opens || trimmed.equals(closing)) {
+                StringBuilder previous = part;
+                long previousNumber = partNumber;
+                if (opens) {
+                    part = new StringBuilder();
+                    partNumber++;
+                    inPartHeaders = true;
+                    partHasLine = false;
+                } else {
+                    part = null;
+                }
+                boolean decoded = previous != null && decodePart(previous, previousNumber);
+                if (!opens) {
+                    finish();
+                    return decoded;
+                }
+                if (decoded) {
+                    return true;
+                }
+                continue;
+            }
+            if (part == null) {
+                continue;
+            }
+            if (inPartHeaders) {
+                if (line.isBlank()) {
+                    inPartHeaders = false;
+                }
+                continue;
+            }
+            if (part.length() + line.length() + 1 > maxLineBytes) {
+                throw new EventStream.TooLongException("A part is longer than " + maxLineBytes + " bytes");
+            }
+            if (partHasLine) {
+                part.append('\n');
+            }
+            part.append(line);
+            partHasLine = true;
+        }
+    }
+
+    /** Decodes a finished part into {@link #item}; returns false for a part with a blank body. */
+    private boolean decodePart(StringBuilder text, long number) {
+        String value = text.toString();
+        if (value.isBlank()) {
+            return false;
+        }
+        try {
+            item = decoder.apply(value);
+        } catch (SerializationException failure) {
+            finish();
+            throw new SerializationException(
+                    "Part " + number + " of the multipart response does not decode: "
+                            + failure.getMessage(),
+                    failure, source.getStatusCode(), source.getHeaders(), null, method, path);
+        }
+        ready = true;
+        return true;
+    }
+
+    private SerializationException missingBoundary() {
+        finish();
+        return new SerializationException(
+                "The multipart response has no boundary in its Content-Type",
+                null, source.getStatusCode(), source.getHeaders(), null, method, path);
     }
 
     /** Decodes a finished record into {@link #item}; returns false for a record with no content. */
@@ -281,6 +416,6 @@ public final class JsonLinesStream<T> implements Iterator<T>, AutoCloseable {
     @Override
     public String toString() {
         return "JsonLinesStream{statusCode=" + source.getStatusCode() + ", linesRead="
-                + (recordSeparated ? recordNumber : lineNumber) + "}";
+                + (multipart ? partNumber : recordSeparated ? recordNumber : lineNumber) + "}";
     }
 }

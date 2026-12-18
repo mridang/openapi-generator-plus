@@ -146,6 +146,7 @@ async fn petstore::api::StoreApi::create_account_with_http_info(&self, petstore:
 async fn petstore::api::StoreApi::delete_order(&self, i64, Option<&petstore::api::options::DeleteOrderOptions>) -> Result<(), petstore::errors::Error>
 async fn petstore::api::StoreApi::delete_order_with_http_info(&self, i64, Option<&petstore::api::options::DeleteOrderOptions>) -> Result<petstore::ApiResult<()>, petstore::errors::Error>
 async fn petstore::api::StoreApi::export_order_lines_stream(&self, Option<&petstore::api::options::ExportOrderLinesOptions>, Option<&petstore::StreamOptions>) -> Result<petstore::JsonLinesStream<petstore::models::Order>, petstore::errors::Error>
+async fn petstore::api::StoreApi::export_order_parts_stream(&self, Option<&petstore::api::options::ExportOrderPartsOptions>, Option<&petstore::StreamOptions>) -> Result<petstore::JsonLinesStream<petstore::models::Order>, petstore::errors::Error>
 async fn petstore::api::StoreApi::export_orders_sequence_stream(&self, Option<&petstore::api::options::ExportOrdersSequenceOptions>, Option<&petstore::StreamOptions>) -> Result<petstore::JsonLinesStream<petstore::models::Order>, petstore::errors::Error>
 async fn petstore::api::StoreApi::export_orders_stream(&self, Option<&petstore::api::options::ExportOrdersOptions>, Option<&petstore::StreamOptions>) -> Result<petstore::JsonLinesStream<petstore::models::Order>, petstore::errors::Error>
 async fn petstore::api::StoreApi::follow_orders(&self, Option<&petstore::api::options::FollowOrdersOptions>) -> Result<petstore::models::Order, petstore::errors::Error>
@@ -430,6 +431,10 @@ field petstore::api::options::ExportOrderLinesOptions::headers: HashMap<String, 
 field petstore::api::options::ExportOrderLinesOptions::max_retries: Option<u32>
 field petstore::api::options::ExportOrderLinesOptions::raw_query: Option<String>
 field petstore::api::options::ExportOrderLinesOptions::timeout: Option<Duration>
+field petstore::api::options::ExportOrderPartsOptions::headers: HashMap<String, String>
+field petstore::api::options::ExportOrderPartsOptions::max_retries: Option<u32>
+field petstore::api::options::ExportOrderPartsOptions::raw_query: Option<String>
+field petstore::api::options::ExportOrderPartsOptions::timeout: Option<Duration>
 field petstore::api::options::ExportOrdersOptions::headers: HashMap<String, String>
 field petstore::api::options::ExportOrdersOptions::max_retries: Option<u32>
 field petstore::api::options::ExportOrdersOptions::raw_query: Option<String>
@@ -1764,6 +1769,7 @@ fn petstore::api::StoreApiTrait::create_account_with_http_info(&self, petstore::
 fn petstore::api::StoreApiTrait::delete_order(&self, i64, Option<&petstore::api::options::DeleteOrderOptions>) -> impl Future<Output = Result<(), petstore::errors::Error>>
 fn petstore::api::StoreApiTrait::delete_order_with_http_info(&self, i64, Option<&petstore::api::options::DeleteOrderOptions>) -> impl Future<Output = Result<petstore::ApiResult<()>, petstore::errors::Error>>
 fn petstore::api::StoreApiTrait::export_order_lines_stream(&self, Option<&petstore::api::options::ExportOrderLinesOptions>, Option<&petstore::StreamOptions>) -> impl Future<Output = Result<petstore::JsonLinesStream<petstore::models::Order>, petstore::errors::Error>>
+fn petstore::api::StoreApiTrait::export_order_parts_stream(&self, Option<&petstore::api::options::ExportOrderPartsOptions>, Option<&petstore::StreamOptions>) -> impl Future<Output = Result<petstore::JsonLinesStream<petstore::models::Order>, petstore::errors::Error>>
 fn petstore::api::StoreApiTrait::export_orders_sequence_stream(&self, Option<&petstore::api::options::ExportOrdersSequenceOptions>, Option<&petstore::StreamOptions>) -> impl Future<Output = Result<petstore::JsonLinesStream<petstore::models::Order>, petstore::errors::Error>>
 fn petstore::api::StoreApiTrait::export_orders_stream(&self, Option<&petstore::api::options::ExportOrdersOptions>, Option<&petstore::StreamOptions>) -> impl Future<Output = Result<petstore::JsonLinesStream<petstore::models::Order>, petstore::errors::Error>>
 fn petstore::api::StoreApiTrait::follow_orders(&self, Option<&petstore::api::options::FollowOrdersOptions>) -> impl Future<Output = Result<petstore::models::Order, petstore::errors::Error>>
@@ -1932,6 +1938,11 @@ fn petstore::api::options::ExportOrderLinesOptions::max_retries(self, u32) -> Se
 fn petstore::api::options::ExportOrderLinesOptions::new() -> Self
 fn petstore::api::options::ExportOrderLinesOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::ExportOrderLinesOptions::timeout(self, Duration) -> Self
+fn petstore::api::options::ExportOrderPartsOptions::header(self, &str, &str) -> Self
+fn petstore::api::options::ExportOrderPartsOptions::max_retries(self, u32) -> Self
+fn petstore::api::options::ExportOrderPartsOptions::new() -> Self
+fn petstore::api::options::ExportOrderPartsOptions::raw_query(self, &str) -> Self
+fn petstore::api::options::ExportOrderPartsOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::ExportOrdersOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::ExportOrdersOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::ExportOrdersOptions::new() -> Self
@@ -3381,6 +3392,7 @@ impl Clone for petstore::api::options::DeleteOrderOptions
 impl Clone for petstore::api::options::DeletePetOptions
 impl Clone for petstore::api::options::DownloadPetDocumentOptions
 impl Clone for petstore::api::options::ExportOrderLinesOptions
+impl Clone for petstore::api::options::ExportOrderPartsOptions
 impl Clone for petstore::api::options::ExportOrdersOptions
 impl Clone for petstore::api::options::ExportOrdersSequenceOptions
 impl Clone for petstore::api::options::FindPetsBornOnOptions
@@ -3835,6 +3847,7 @@ impl Debug for petstore::api::options::DeleteOrderOptions
 impl Debug for petstore::api::options::DeletePetOptions
 impl Debug for petstore::api::options::DownloadPetDocumentOptions
 impl Debug for petstore::api::options::ExportOrderLinesOptions
+impl Debug for petstore::api::options::ExportOrderPartsOptions
 impl Debug for petstore::api::options::ExportOrdersOptions
 impl Debug for petstore::api::options::ExportOrdersSequenceOptions
 impl Debug for petstore::api::options::FindPetsBornOnOptions
@@ -4303,6 +4316,7 @@ impl Default for petstore::api::options::DeleteOrderOptions
 impl Default for petstore::api::options::DeletePetOptions
 impl Default for petstore::api::options::DownloadPetDocumentOptions
 impl Default for petstore::api::options::ExportOrderLinesOptions
+impl Default for petstore::api::options::ExportOrderPartsOptions
 impl Default for petstore::api::options::ExportOrdersOptions
 impl Default for petstore::api::options::ExportOrdersSequenceOptions
 impl Default for petstore::api::options::FindPetsBornOnOptions
@@ -6665,6 +6679,7 @@ struct petstore::api::options::DeleteOrderOptions
 struct petstore::api::options::DeletePetOptions
 struct petstore::api::options::DownloadPetDocumentOptions
 struct petstore::api::options::ExportOrderLinesOptions
+struct petstore::api::options::ExportOrderPartsOptions
 struct petstore::api::options::ExportOrdersOptions
 struct petstore::api::options::ExportOrdersSequenceOptions
 struct petstore::api::options::FindPetsBornOnOptions

@@ -20,6 +20,14 @@ import java.util.concurrent.atomic.AtomicBoolean
  * and ends the stream, a final record without a trailing newline is accepted, and a body with no RS
  * byte at all is a serialization error that names record 1.
  *
+ * Without [recordSeparated], a response whose `Content-Type` is `multipart/mixed` (a sequential
+ * media type, one item per part) is read part by part: the body is split on the delimiter lines of
+ * its `boundary` (RFC 2046), the preamble and the epilogue are ignored, the part headers are skipped
+ * and each part body, its lines joined with a newline, is decoded like a line. A part with a blank
+ * body is skipped, a part that does not decode names its 1-based part number and ends the stream, a
+ * last part without the closing delimiter is still decoded, and a `multipart/mixed` response with no
+ * boundary is a serialization error.
+ *
  * Collect [items], which reads the body once and closes the stream when the collection ends, or
  * take the items one by one with [next]. [close] is idempotent and aborts the connection instead
  * of draining it, so close the stream (`use { }`) when you stop early. Closing the client cancels
@@ -37,7 +45,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 class JsonLinesStream<T>(
     private val source: ByteStream,
     private val decoder: (String) -> T?,
-    maxLineBytes: Int,
+    private val maxLineBytes: Int,
     private val method: String,
     private val path: String,
     private val recordSeparated: Boolean = false,
@@ -51,6 +59,24 @@ class JsonLinesStream<T>(
     private var record: StringBuilder? = null
     private var recordNumber = 0L
     private var sawRecordSeparator = false
+
+    private val contentType = source.headers["content-type"].orEmpty().split(';')
+    private val multipart = !recordSeparated && contentType[0].trim().lowercase() == "multipart/mixed"
+    private val boundary: String? =
+        contentType
+            .drop(1)
+            .map { it.trim() }
+            .lastOrNull { it.substringBefore('=').trim().equals("boundary", ignoreCase = true) && it.contains('=') }
+            ?.substringAfter('=')
+            ?.trim()
+            ?.removeSurrounding("\"")
+            ?.takeIf { it.isNotEmpty() }
+
+    /** The part being read in multipart mode, or null before the first delimiter. */
+    private var part: StringBuilder? = null
+    private var partNumber = 0L
+    private var inPartHeaders = false
+    private var partHasLine = false
 
     @Volatile private var done = false
 
@@ -91,11 +117,23 @@ class JsonLinesStream<T>(
             return null
         }
         try {
-            return if (recordSeparated) readRecord() else readItem()
+            return if (recordSeparated) {
+                readRecord()
+            } else if (multipart) {
+                readPart()
+            } else {
+                readItem()
+            }
         } catch (tooLong: TooLongException) {
             finish()
             val unit =
-                if (recordSeparated) "Record ${recordNumber + 1} of the JSON sequence" else "Line ${lineNumber + 1} of the JSON Lines"
+                if (multipart) {
+                    "Part ${if (part == null) partNumber + 1 else partNumber} of the multipart"
+                } else if (recordSeparated) {
+                    "Record ${recordNumber + 1} of the JSON sequence"
+                } else {
+                    "Line ${lineNumber + 1} of the JSON Lines"
+                }
             throw failure("$unit response is too long: ${tooLong.message}", tooLong)
         } catch (cancelled: CancellationException) {
             finish()
@@ -167,6 +205,86 @@ class JsonLinesStream<T>(
         open.append('\n').append(line)
     }
 
+    /**
+     * Reads the parts of a multipart body. A line equal to the delimiter opens a part and ends the
+     * one before it, which is decoded (a part with a blank body is skipped); the closing delimiter
+     * ends the body. The lines before the first delimiter and the part headers are ignored, and the
+     * lines of a part body are joined with a newline.
+     */
+    private suspend fun readPart(): T? {
+        val delimiter = boundary?.let { "--$it" } ?: throw missingBoundary()
+        val closing = "$delimiter--"
+        while (true) {
+            val line = lines.readLine()
+            if (line == null) {
+                val last = part
+                part = null
+                finish()
+                return last?.let { decodePart(it, partNumber) }
+            }
+            val trimmed = line.trimEnd()
+            val opens = trimmed == delimiter
+            if (opens || trimmed == closing) {
+                val previous = part
+                val previousNumber = partNumber
+                if (opens) {
+                    part = StringBuilder()
+                    partNumber++
+                    inPartHeaders = true
+                    partHasLine = false
+                } else {
+                    part = null
+                }
+                val item = previous?.let { decodePart(it, previousNumber) }
+                if (!opens) {
+                    finish()
+                    return item
+                }
+                if (item != null) {
+                    return item
+                }
+            } else {
+                appendPartLine(line)
+            }
+        }
+    }
+
+    private fun appendPartLine(line: String) {
+        val open = part ?: return
+        if (inPartHeaders) {
+            if (line.isBlank()) {
+                inPartHeaders = false
+            }
+            return
+        }
+        if (open.length + line.length + 1 > maxLineBytes) {
+            throw TooLongException("A part is longer than $maxLineBytes bytes")
+        }
+        if (partHasLine) {
+            open.append('\n')
+        }
+        open.append(line)
+        partHasLine = true
+    }
+
+    /** Decodes a finished part; null for a part with a blank body. */
+    private fun decodePart(text: StringBuilder, number: Long): T? {
+        val value = text.toString()
+        if (value.isBlank()) {
+            return null
+        }
+        val decoded =
+            try {
+                decoder(value)
+            } catch (error: SerializationException) {
+                throw failure("Part $number of the multipart response does not decode: ${error.message}", error)
+            }
+        return decoded ?: throw failure("Part $number of the multipart response decodes to nothing", null)
+    }
+
+    private fun missingBoundary(): SerializationException =
+        failure("The multipart response has no boundary in its Content-Type", null)
+
     /** Decodes a finished record; null for a record with no content. */
     private fun decodeRecord(text: StringBuilder, number: Long): T? {
         val value = text.toString()
@@ -219,7 +337,7 @@ class JsonLinesStream<T>(
     }
 
     override fun toString(): String =
-        "JsonLinesStream(statusCode=${source.statusCode}, linesRead=${if (recordSeparated) recordNumber else lineNumber})"
+        "JsonLinesStream(statusCode=${source.statusCode}, linesRead=${if (multipart) partNumber else if (recordSeparated) recordNumber else lineNumber})"
 
     private companion object {
         /** The record separator of RFC 7464. */

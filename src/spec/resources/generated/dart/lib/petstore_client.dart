@@ -420,6 +420,7 @@ export 'src/api/options/count_shelves_options.dart';
 export 'src/api/options/create_account_options.dart';
 export 'src/api/options/delete_order_options.dart';
 export 'src/api/options/export_order_lines_options.dart';
+export 'src/api/options/export_order_parts_options.dart';
 export 'src/api/options/export_orders_options.dart';
 export 'src/api/options/export_orders_sequence_options.dart';
 export 'src/api/options/follow_orders_options.dart';

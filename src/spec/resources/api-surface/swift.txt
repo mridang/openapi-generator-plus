@@ -1784,6 +1784,13 @@ PetstoreClient.ExportOrderLinesOptions: let headers: [String: String]?
 PetstoreClient.ExportOrderLinesOptions: let maxRetries: Int?
 PetstoreClient.ExportOrderLinesOptions: let rawQuery: String?
 PetstoreClient.ExportOrderLinesOptions: let timeout: Int?
+PetstoreClient.ExportOrderPartsOptions: conforms to Swift.Sendable
+PetstoreClient.ExportOrderPartsOptions: conforms to Swift.SendableMetatype
+PetstoreClient.ExportOrderPartsOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
+PetstoreClient.ExportOrderPartsOptions: let headers: [String: String]?
+PetstoreClient.ExportOrderPartsOptions: let maxRetries: Int?
+PetstoreClient.ExportOrderPartsOptions: let rawQuery: String?
+PetstoreClient.ExportOrderPartsOptions: let timeout: Int?
 PetstoreClient.ExportOrdersOptions: conforms to Swift.Sendable
 PetstoreClient.ExportOrdersOptions: conforms to Swift.SendableMetatype
 PetstoreClient.ExportOrdersOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
@@ -5197,6 +5204,7 @@ PetstoreClient.StoreApi: func createAccountWithHTTPInfo(account: Account, option
 PetstoreClient.StoreApi: func deleteOrder(orderId: Int64, options: DeleteOrderOptions? = nil) async throws
 PetstoreClient.StoreApi: func deleteOrderWithHTTPInfo(orderId: Int64, options: DeleteOrderOptions? = nil) async throws -> ApiResult<Void>
 PetstoreClient.StoreApi: func exportOrderLinesStream(options: ExportOrderLinesOptions? = nil, streamOptions: StreamOptions? = nil) async throws -> JsonLinesStream<Order>
+PetstoreClient.StoreApi: func exportOrderPartsStream(options: ExportOrderPartsOptions? = nil, streamOptions: StreamOptions? = nil) async throws -> JsonLinesStream<Order>
 PetstoreClient.StoreApi: func exportOrdersSequenceStream(options: ExportOrdersSequenceOptions? = nil, streamOptions: StreamOptions? = nil) async throws -> JsonLinesStream<Order>
 PetstoreClient.StoreApi: func exportOrdersStream(options: ExportOrdersOptions? = nil, streamOptions: StreamOptions? = nil) async throws -> JsonLinesStream<Order>
 PetstoreClient.StoreApi: func followOrders(options: FollowOrdersOptions? = nil) async throws -> Order
@@ -5293,6 +5301,8 @@ PetstoreClient.StoreApiProtocol: func deleteOrderWithHTTPInfo(orderId: Int64) as
 PetstoreClient.StoreApiProtocol: func deleteOrderWithHTTPInfo(orderId: Int64, options: DeleteOrderOptions?) async throws -> ApiResult<Void>
 PetstoreClient.StoreApiProtocol: func exportOrderLinesStream() async throws -> JsonLinesStream<Order>
 PetstoreClient.StoreApiProtocol: func exportOrderLinesStream(options: ExportOrderLinesOptions?, streamOptions: StreamOptions?) async throws -> JsonLinesStream<Order>
+PetstoreClient.StoreApiProtocol: func exportOrderPartsStream() async throws -> JsonLinesStream<Order>
+PetstoreClient.StoreApiProtocol: func exportOrderPartsStream(options: ExportOrderPartsOptions?, streamOptions: StreamOptions?) async throws -> JsonLinesStream<Order>
 PetstoreClient.StoreApiProtocol: func exportOrdersSequenceStream() async throws -> JsonLinesStream<Order>
 PetstoreClient.StoreApiProtocol: func exportOrdersSequenceStream(options: ExportOrdersSequenceOptions?, streamOptions: StreamOptions?) async throws -> JsonLinesStream<Order>
 PetstoreClient.StoreApiProtocol: func exportOrdersStream() async throws -> JsonLinesStream<Order>
@@ -6692,6 +6702,7 @@ PetstoreClient: struct Environment
 PetstoreClient: struct EpisodeEntry
 PetstoreClient: struct ExactDecimal
 PetstoreClient: struct ExportOrderLinesOptions
+PetstoreClient: struct ExportOrderPartsOptions
 PetstoreClient: struct ExportOrdersOptions
 PetstoreClient: struct ExportOrdersSequenceOptions
 PetstoreClient: struct File

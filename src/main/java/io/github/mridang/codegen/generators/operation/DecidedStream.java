@@ -1,6 +1,7 @@
 package io.github.mridang.codegen.generators.operation;
 
 import io.github.mridang.codegen.generators.model.CodeNames;
+import io.github.mridang.codegen.rules.StreamedMediaTypeRule;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -65,7 +66,7 @@ public final class DecidedStream {
     }
 
     /**
-     * Decides whether and how an operation streams. A JSON Lines or event stream response that is declared beside
+     * Decides whether and how an operation streams. A JSON Lines, JSON text sequence, sequential multipart or event stream response that is declared beside
      * a JSON or binary one gets no stream method.
      *
      * @param op the operation
@@ -92,7 +93,8 @@ public final class DecidedStream {
                             kind = Kind.SSE;
                             itemSchema = schema;
                         }
-                    } else if (JSON_LINES_MEDIA_TYPES.contains(mt) || isJsonSeqMediaType(mt)) {
+                    } else if (JSON_LINES_MEDIA_TYPES.contains(mt) || isJsonSeqMediaType(mt)
+                            || isSequentialMultipart(mt, e.getValue())) {
                         if (open) {
                             kind = Kind.JSON_LINES;
                             recordSeparated = isJsonSeqMediaType(mt);
@@ -143,6 +145,7 @@ public final class DecidedStream {
                 for (String key : r.getContent().keySet()) {
                     String mt = baseMediaType(key);
                     if (SSE_MEDIA_TYPES.contains(mt) || JSON_LINES_MEDIA_TYPES.contains(mt)
+                            || isSequentialMultipart(mt, r.getContent().get(key))
                             || mt.equals("application/octet-stream")) {
                         return true;
                     }
@@ -170,6 +173,16 @@ public final class DecidedStream {
     /** A JSON text sequence (RFC 7464) streams like JSON Lines, with records instead of lines. */
     private static boolean isJsonSeqMediaType(String mt) {
         return "application/json-seq".equals(mt) || mt.endsWith("+json-seq");
+    }
+
+    /**
+     * A {@code multipart/mixed} media type that declares an item schema (OpenAPI 3.2 sequential media types): each
+     * part is one item. The loader and {@code StreamedMediaTypeRule} mark it, because once the item schema has moved
+     * onto {@code schema} a sequential body cannot otherwise be told from an ordinary multipart object.
+     */
+    private static boolean isSequentialMultipart(String mt, @Nullable CodegenMediaType media) {
+        return "multipart/mixed".equals(mt) && media != null && media.vendorExtensions != null
+                && Boolean.TRUE.equals(media.vendorExtensions.get(StreamedMediaTypeRule.SEQUENTIAL_EXTENSION));
     }
 
     /** What the success response streams. */

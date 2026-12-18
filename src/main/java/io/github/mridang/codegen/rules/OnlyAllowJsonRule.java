@@ -33,6 +33,7 @@ public class OnlyAllowJsonRule implements CustomNormalizationRule {
         "text/plain",
         "application/x-www-form-urlencoded",
         "multipart/form-data",
+        "multipart/mixed",
         "application/octet-stream",
         "text/event-stream",
         "application/x-ndjson",

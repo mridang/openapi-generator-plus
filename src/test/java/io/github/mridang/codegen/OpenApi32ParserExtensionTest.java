@@ -78,7 +78,7 @@ class OpenApi32ParserExtensionTest {
         assertAll(
                 () -> assertEquals("3.2.0", api.getOpenapi()),
                 () -> assertEquals("Ledger Fixture", api.getInfo().getTitle()),
-                () -> assertEquals(6, api.getPaths().keySet().stream()
+                () -> assertEquals(7, api.getPaths().keySet().stream()
                         .map(OpenApi32ParserExtension::resourcePath).distinct().count()));
     }
 
@@ -176,6 +176,14 @@ class OpenApi32ParserExtensionTest {
     }
 
     @Test
+    @DisplayName("a multipart/mixed itemSchema in the fixture is the item schema and is marked sequential")
+    void fixtureMultipartItemSchemaIsMarked() throws URISyntaxException {
+        final MediaType parts = mediaType(parse(fixturePath()), "/ledgers/parts", "200", "multipart/mixed");
+        assertNotNull(parts.getSchema(), "the item schema was not read");
+        assertEquals(true, nn(parts.getExtensions()).get("x-oas32-sequential"));
+    }
+
+    @Test
     @DisplayName("a streamed media type with both schema and itemSchema keeps the item and warns")
     void itemSchemaWinsOverSchemaOnAStream() throws IOException {
         final ObjectNode root = (ObjectNode) Json.mapper().readTree(
@@ -189,6 +197,21 @@ class OpenApi32ParserExtensionTest {
         assertEquals("integer", media.get("schema").get("type").asText());
         assertFalse(media.has("itemSchema"));
         assertEquals(1, root.get(OpenApi32ParserExtension.LOADER_WARNINGS).size());
+    }
+
+    @Test
+    @DisplayName("a multipart/mixed itemSchema becomes the schema and marks the media type sequential")
+    void multipartMixedItemSchemaIsMarkedSequential() throws IOException {
+        final ObjectNode root = (ObjectNode) Json.mapper().readTree(
+                "{\"openapi\":\"3.2.0\",\"paths\":{\"/x\":{\"get\":{\"responses\":{\"200\":"
+                        + "{\"description\":\"ok\",\"content\":{\"multipart/mixed\":"
+                        + "{\"itemSchema\":{\"type\":\"integer\"}}}}}}}}}");
+
+        OpenApi32ParserExtension.toParsable(root, null);
+
+        final JsonNode media = root.at("/paths/~1x/get/responses/200/content/multipart~1mixed");
+        assertEquals("integer", media.get("schema").get("type").asText());
+        assertTrue(media.get("x-oas32-sequential").asBoolean());
     }
 
     @Test

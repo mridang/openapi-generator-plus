@@ -109,6 +109,9 @@ export interface StoreApiInterface {
   exportOrderLinesStream(
     streamOptions?: StreamOptions,
   ): Promise<JsonLinesStream<Order>>;
+  exportOrderPartsStream(
+    streamOptions?: StreamOptions,
+  ): Promise<JsonLinesStream<Order>>;
   exportOrdersStream(
     streamOptions?: StreamOptions,
   ): Promise<JsonLinesStream<Order>>;
@@ -719,6 +722,38 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       "exportOrderLines",
       "exportOrderLines",
       "/store/orders/lines",
+    );
+  }
+
+  /**
+   * Exports every order as a multipart/mixed body, one order per part
+   * @param streamOptions optional stream settings: the per-call `signal`, `timeout`, `maxRetries` and `headers`, and `idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`
+   * @return JsonLinesStream<Order> the open stream; close it when you stop early
+   * @throws {ApiException} if fails to make API call
+   */
+  async exportOrderPartsStream(
+    streamOptions?: StreamOptions,
+  ): Promise<JsonLinesStream<Order>> {
+    const path = `/store/orders/parts`;
+    const queryParams: Record<string, unknown> = {};
+    const headerParams: Record<string, string> = {};
+    return await this.invokeApiForJsonLines<Order>(
+      "GET",
+      path,
+      queryParams,
+      headerParams,
+      null,
+      ["multipart/mixed"],
+      "application/json",
+      NO_AUTH,
+      false,
+      (json: unknown) => ObjectSerializer.deserialize(json, Order)!,
+      false,
+      streamOptions,
+      undefined,
+      "exportOrderParts",
+      "exportOrderParts",
+      "/store/orders/parts",
     );
   }
 

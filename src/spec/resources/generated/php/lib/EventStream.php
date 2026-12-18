@@ -69,7 +69,9 @@ final class EventStream
      * The items of a JSON Lines body: blank lines are skipped, a line that does not decode raises a
      * SerializationException naming its 1-based number and ends the generator, and so does a line
      * longer than the limit. Leaving the generator closes the source. With $recordSeparated the body
-     * is a JSON text sequence (RFC 7464) and the same generator reads its records instead.
+     * is a JSON text sequence (RFC 7464) and the same generator reads its records instead. Otherwise,
+     * when the response Content-Type is multipart/mixed (a sequential multipart body, one item per
+     * part), the same generator reads its parts instead.
      *
      * @param \Closure(string): mixed|null $decoder decodes one line, or null to hand it over as it is
      *
@@ -80,6 +82,16 @@ final class EventStream
     {
         if ($recordSeparated) {
             yield from self::records($source, $decoder, $maxLineBytes, $method, $path);
+
+            return;
+        }
+        $contentType = $source->headers->getFirstHeader('content-type');
+        if ($contentType !== null && preg_match('~^\s*multipart/mixed\s*(?:;|$)~i', $contentType) === 1) {
+            $boundary = '';
+            if (preg_match('~;\s*boundary\s*=\s*(?:"([^"]*)"|([^;\s]*))~i', $contentType, $found) === 1) {
+                $boundary = $found[1] !== '' ? $found[1] : ($found[2] ?? '');
+            }
+            yield from self::parts($source, $decoder, $maxLineBytes, $method, $path, $boundary);
 
             return;
         }
@@ -170,14 +182,95 @@ final class EventStream
         }
     }
 
+    /**
+     * The parts of a sequential multipart/mixed body (RFC 2046): a line equal to the delimiter opens a
+     * part and ends the one before it, the delimiter followed by two hyphens closes the body and
+     * anything after it is ignored, and lines before the first delimiter are ignored. The part headers,
+     * up to the first blank line, are not interpreted; the rest of the part, joined with a line feed,
+     * is decoded like a JSON Lines line. A part with a blank body is skipped, a part that does not
+     * decode names its 1-based number and ends the generator, a last part without the closing
+     * delimiter is still decoded, and a Content-Type with no boundary is an error.
+     *
+     * @return \Generator<int, mixed> the items, in order
+     */
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
-    private static function decodeRecord(string $text, int $number, ?\Closure $decoder, ByteStream $source, string $method, string $path): mixed
+    private static function parts(ByteStream $source, ?\Closure $decoder, int $maxLineBytes, string $method, string $path, string $boundary): \Generator
+    {
+        $lines = new self($source, $maxLineBytes);
+        $delimiter = '--' . $boundary;
+        $part = null;
+        $number = 0;
+        $size = 0;
+        $inHeaders = false;
+        try {
+            if ($boundary === '') {
+                throw (new SerializationException(
+                    'The multipart response has no boundary in its Content-Type'
+                ))->withResponse($source->statusCode, $source->headers, '', $method, $path);
+            }
+            while (($line = $lines->readLine()) !== null) {
+                $marker = rtrim($line, " \t");
+                if ($marker === $delimiter || $marker === $delimiter . '--') {
+                    $previous = $part;
+                    $previousNumber = $number;
+                    $closing = $marker !== $delimiter;
+                    if ($closing) {
+                        $part = null;
+                    } else {
+                        $part = [];
+                        $number++;
+                        $size = 0;
+                        $inHeaders = true;
+                    }
+                    if ($previous !== null && trim(implode("\n", $previous)) !== '') {
+                        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+                        yield self::decodeRecord(implode("\n", $previous), $previousNumber, $decoder, $source, $method, $path, 'Part ' . $previousNumber . ' of the multipart');
+                    }
+                    if ($closing) {
+                        return;
+                    }
+                    continue;
+                }
+                if ($part === null) {
+                    continue;
+                }
+                if ($inHeaders) {
+                    $inHeaders = trim($line) !== '';
+                    continue;
+                }
+                $size += strlen($line) + 1;
+                if ($size > $maxLineBytes) {
+                    throw new \LengthException('A part is longer than ' . $maxLineBytes . ' bytes');
+                }
+                $part[] = $line;
+            }
+            if ($part !== null && trim(implode("\n", $part)) !== '') {
+                /* phpcs:ignore Generic.Files.LineLength.TooLong */
+                yield self::decodeRecord(implode("\n", $part), $number, $decoder, $source, $method, $path, 'Part ' . $number . ' of the multipart');
+            }
+        } catch (\LengthException $tooLong) {
+            throw (new SerializationException(
+                /* phpcs:ignore Generic.Files.LineLength.TooLong */
+                'Part ' . ($part !== null ? $number : $number + 1) . ' of the multipart response is too long: ' . $tooLong->getMessage(),
+                0,
+                $tooLong
+            ))->withResponse($source->statusCode, $source->headers, '', $method, $path);
+        } catch (\RuntimeException) {
+            /* the stream was closed by the caller */
+        } finally {
+            $source->close();
+        }
+    }
+
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    private static function decodeRecord(string $text, int $number, ?\Closure $decoder, ByteStream $source, string $method, string $path, ?string $unit = null): mixed
     {
         try {
             return $decoder instanceof \Closure ? $decoder($text) : $text;
         } catch (SerializationException $failure) {
             throw (new SerializationException(
-                'Record ' . $number . ' of the JSON sequence response does not decode: ' . $failure->getMessage(),
+                /* phpcs:ignore Generic.Files.LineLength.TooLong */
+                ($unit ?? 'Record ' . $number . ' of the JSON sequence') . ' response does not decode: ' . $failure->getMessage(),
                 0,
                 $failure
             ))->withResponse($source->statusCode, $source->headers, '', $method, $path);

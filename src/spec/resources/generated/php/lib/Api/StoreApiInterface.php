@@ -25,6 +25,7 @@ use PetstoreClient\Api\Options\CountShelvesOptions;
 use PetstoreClient\Api\Options\CreateAccountOptions;
 use PetstoreClient\Api\Options\DeleteOrderOptions;
 use PetstoreClient\Api\Options\ExportOrderLinesOptions;
+use PetstoreClient\Api\Options\ExportOrderPartsOptions;
 use PetstoreClient\Api\Options\ExportOrdersOptions;
 use PetstoreClient\Api\Options\ExportOrdersSequenceOptions;
 use PetstoreClient\Api\Options\FollowOrdersOptions;
@@ -170,6 +171,18 @@ interface StoreApiInterface
      */
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function exportOrderLinesStream(?ExportOrderLinesOptions $options = null, ?StreamOptions $streamOptions = null): \Generator;
+
+    /**
+     * Exports every order as a multipart/mixed body, one order per part
+     * @param ExportOrderPartsOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param StreamOptions|null $streamOptions The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults
+     * @return \Generator<int, \PetstoreClient\Models\Order>
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    public function exportOrderPartsStream(?ExportOrderPartsOptions $options = null, ?StreamOptions $streamOptions = null): \Generator;
 
     /**
      * Exports every order as JSON Lines

@@ -2894,6 +2894,7 @@ StoreApi.createAccountWithHttpInfo(account: DeepInput<Account>, requestOptions?:
 StoreApi.deleteOrder(orderId: bigint, requestOptions?: RequestOptions): Promise<void>
 StoreApi.deleteOrderWithHttpInfo(orderId: bigint, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 StoreApi.exportOrderLinesStream(streamOptions?: StreamOptions): Promise<JsonLinesStream<Order>>
+StoreApi.exportOrderPartsStream(streamOptions?: StreamOptions): Promise<JsonLinesStream<Order>>
 StoreApi.exportOrdersSequenceStream(streamOptions?: StreamOptions): Promise<JsonLinesStream<Order>>
 StoreApi.exportOrdersStream(streamOptions?: StreamOptions): Promise<JsonLinesStream<Order>>
 StoreApi.followOrders(requestOptions?: RequestOptions): Promise<Order>
@@ -2987,6 +2988,7 @@ StoreApiInterface.createAccountWithHttpInfo(account: DeepInput<Account>, request
 StoreApiInterface.deleteOrder(orderId: bigint, requestOptions?: RequestOptions): Promise<void>
 StoreApiInterface.deleteOrderWithHttpInfo(orderId: bigint, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 StoreApiInterface.exportOrderLinesStream(streamOptions?: StreamOptions): Promise<JsonLinesStream<Order>>
+StoreApiInterface.exportOrderPartsStream(streamOptions?: StreamOptions): Promise<JsonLinesStream<Order>>
 StoreApiInterface.exportOrdersSequenceStream(streamOptions?: StreamOptions): Promise<JsonLinesStream<Order>>
 StoreApiInterface.exportOrdersStream(streamOptions?: StreamOptions): Promise<JsonLinesStream<Order>>
 StoreApiInterface.followOrders(requestOptions?: RequestOptions): Promise<Order>

@@ -36,10 +36,13 @@ import org.junit.jupiter.api.Test;
 class EventStreamTest {
 
   private static ByteStream bytes(String text) {
+    return bytes(text, "text/event-stream");
+  }
+
+  private static ByteStream bytes(String text, String contentType) {
     return new ByteStream(
         200,
-        ApiHttpResponse.ResponseHeaders.of(
-            Map.of("content-type", java.util.List.of("text/event-stream"))),
+        ApiHttpResponse.ResponseHeaders.of(Map.of("content-type", java.util.List.of(contentType))),
         new ByteArrayInputStream(text.getBytes(StandardCharsets.UTF_8)));
   }
 
@@ -57,6 +60,15 @@ class EventStreamTest {
   private static List<String> records(String text) {
     try (JsonLinesStream<String> stream =
         new JsonLinesStream<>(bytes(text), record -> record, 1024, "GET", "/items", true)) {
+      List<String> items = new ArrayList<>();
+      stream.forEachRemaining(items::add);
+      return items;
+    }
+  }
+
+  private static List<String> parts(String text, String contentType) {
+    try (JsonLinesStream<String> stream =
+        new JsonLinesStream<>(bytes(text, contentType), part -> part, 1024, "GET", "/items")) {
       List<String> items = new ArrayList<>();
       stream.forEachRemaining(items::add);
       return items;
@@ -207,6 +219,92 @@ class EventStreamTest {
     SerializationException failure =
         assertThrows(SerializationException.class, () -> records("{\"a\":1}\n"));
     assertTrue(failure.getMessage().contains("Record 1"), failure.getMessage());
+  }
+
+  @Test
+  @Tag("streaming039")
+  @DisplayName(
+      "a multipart/mixed stream yields one decoded item per part and ignores the preamble and the"
+          + " epilogue")
+  void amultipartStreamYieldsOneDecodedItemPerPartAndIgnoresThePreambleAndTheEpilogue() {
+    assertEquals(
+        List.of("a", "b"),
+        parts(
+            String.join(
+                "\r\n",
+                "preamble",
+                "--XYZ",
+                "Content-Type: application/json",
+                "",
+                "a",
+                "--XYZ",
+                "",
+                "b",
+                "--XYZ--",
+                "epilogue",
+                ""),
+            "multipart/mixed; boundary=XYZ"));
+  }
+
+  @Test
+  @Tag("streaming040")
+  @DisplayName("a multipart part may span several lines")
+  void amultipartStreamPartMaySpanSeveralLines() {
+    assertEquals(
+        List.of("{\"a\":\n1}"),
+        parts("--XYZ\n\n{\"a\":\n1}\n--XYZ--\n", "multipart/mixed; boundary=\"XYZ\""));
+  }
+
+  @Test
+  @Tag("streaming041")
+  @DisplayName("an empty multipart part is skipped")
+  void amultipartStreamEmptyPartIsSkipped() {
+    assertEquals(
+        List.of("a"), parts("--XYZ\n\n\n--XYZ\n\na\n--XYZ--\n", "multipart/mixed; boundary=XYZ"));
+  }
+
+  @Test
+  @Tag("streaming042")
+  @DisplayName("a multipart part that does not decode names its part number and ends the stream")
+  void amultipartStreamPartThatDoesNotDecodeNamesItsPartNumberAndEndsTheStream() {
+    JsonLinesStream<Integer> stream =
+        new JsonLinesStream<>(
+            bytes(
+                "--XYZ\n\n1\n--XYZ\n\n2\n--XYZ\n\nnope\n--XYZ\n\n4\n--XYZ--\n",
+                "multipart/mixed; boundary=XYZ"),
+            part -> {
+              try {
+                return Integer.parseInt(part);
+              } catch (NumberFormatException failure) {
+                throw new SerializationException("not a number", failure);
+              }
+            },
+            1024,
+            "GET",
+            "/items");
+    assertEquals(1, stream.next());
+    assertEquals(2, stream.next());
+    SerializationException failure = assertThrows(SerializationException.class, stream::next);
+    assertTrue(failure.getMessage().contains("Part 3"), failure.getMessage());
+    assertFalse(stream.hasNext(), "the stream ended at the bad part");
+  }
+
+  @Test
+  @Tag("streaming043")
+  @DisplayName("a multipart body whose last part has no closing delimiter is still decoded")
+  void amultipartStreamLastPartWithoutClosingDelimiterIsStillDecoded() {
+    assertEquals(
+        List.of("a", "b"), parts("--XYZ\n\na\n--XYZ\n\nb", "multipart/mixed; boundary=XYZ"));
+  }
+
+  @Test
+  @Tag("streaming044")
+  @DisplayName("a multipart/mixed response with no boundary is a serialization error")
+  void amultipartStreamResponseWithNoBoundaryIsASerializationError() {
+    SerializationException failure =
+        assertThrows(
+            SerializationException.class, () -> parts("--XYZ\n\na\n--XYZ--\n", "multipart/mixed"));
+    assertTrue(failure.getMessage().contains("no boundary"), failure.getMessage());
   }
 
   @Test

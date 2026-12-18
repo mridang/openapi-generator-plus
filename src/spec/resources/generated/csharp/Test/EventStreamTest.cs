@@ -21,13 +21,11 @@ namespace Test;
 /// <summary>The line splitter, the server-sent events parser and the two stream types over canned bytes.</summary>
 public class EventStreamTest
 {
-    private static ByteStream Bytes(string text)
+    private static ByteStream Bytes(string text, string contentType = "text/event-stream")
     {
         return new ByteStream(
             200,
-            ResponseHeaders.From(
-                new Dictionary<string, string> { ["content-type"] = "text/event-stream" }
-            ),
+            ResponseHeaders.From(new Dictionary<string, string> { ["content-type"] = contentType }),
             new MemoryStream(Encoding.UTF8.GetBytes(text))
         );
     }
@@ -84,6 +82,26 @@ public class EventStreamTest
             "GET",
             "/items",
             true
+        );
+        List<string> items = [];
+        await foreach (string item in stream)
+        {
+            items.Add(item);
+        }
+        return items;
+    }
+
+    private static async global::System.Threading.Tasks.Task<List<string>> PartsAsync(
+        string text,
+        string contentType
+    )
+    {
+        using JsonLinesStream<string> stream = new(
+            Bytes(text, contentType),
+            part => part,
+            1024,
+            "GET",
+            "/items"
         );
         List<string> items = [];
         await foreach (string item in stream)
@@ -282,6 +300,102 @@ public class EventStreamTest
             RecordsAsync("{\"a\":1}\n")
         );
         Assert.Contains("Record 1", failure.Message, StringComparison.Ordinal);
+    }
+
+    [Fact(
+        DisplayName = "a multipart/mixed stream yields one decoded item per part and ignores the preamble and the epilogue"
+    )]
+    [Trait("bhv", "streaming039")]
+    public async global::System.Threading.Tasks.Task AMultipartStreamYieldsOneDecodedItemPerPartAndIgnoresThePreambleAndTheEpilogue()
+    {
+        Assert.Equal(
+            ["a", "b"],
+            await PartsAsync(
+                "preamble\r\n--XYZ\r\nContent-Type: application/json\r\n\r\na\r\n--XYZ\r\n\r\nb\r\n--XYZ--\r\nepilogue\r\n",
+                "multipart/mixed; boundary=XYZ"
+            )
+        );
+    }
+
+    [Fact(DisplayName = "a multipart part may span several lines")]
+    [Trait("bhv", "streaming040")]
+    public async global::System.Threading.Tasks.Task AMultipartPartMaySpanSeveralLines()
+    {
+        Assert.Equal(
+            ["{\"a\":\n1}"],
+            await PartsAsync("--XYZ\n\n{\"a\":\n1}\n--XYZ--\n", "multipart/mixed; boundary=\"XYZ\"")
+        );
+    }
+
+    [Fact(DisplayName = "an empty multipart part is skipped")]
+    [Trait("bhv", "streaming041")]
+    public async global::System.Threading.Tasks.Task AnEmptyMultipartPartIsSkipped()
+    {
+        Assert.Equal(
+            ["a"],
+            await PartsAsync("--XYZ\n\n\n--XYZ\n\na\n--XYZ--\n", "multipart/mixed; boundary=XYZ")
+        );
+    }
+
+    [Fact(
+        DisplayName = "a multipart part that does not decode names its part number and ends the stream"
+    )]
+    [Trait("bhv", "streaming042")]
+    public async global::System.Threading.Tasks.Task AMultipartPartThatDoesNotDecodeNamesItsPartNumberAndEndsTheStream()
+    {
+        using JsonLinesStream<int> stream = new(
+            Bytes(
+                "--XYZ\n\n1\n--XYZ\n\n2\n--XYZ\n\nnope\n--XYZ\n\n4\n--XYZ--\n",
+                "multipart/mixed; boundary=XYZ"
+            ),
+            value =>
+                int.TryParse(
+                    value,
+                    System.Globalization.CultureInfo.InvariantCulture,
+                    out int number
+                )
+                    ? number
+                    : throw new SerializationException("not a number"),
+            1024,
+            "GET",
+            "/items"
+        );
+        Assert.True(await stream.MoveNextAsync(default));
+        Assert.Equal(1, stream.Current);
+        Assert.True(await stream.MoveNextAsync(default));
+        Assert.Equal(2, stream.Current);
+
+        SerializationException failure = await Assert.ThrowsAsync<SerializationException>(
+            async () =>
+            {
+                _ = await stream.MoveNextAsync(default);
+            }
+        );
+
+        Assert.Contains("Part 3", failure.Message, StringComparison.Ordinal);
+        Assert.False(await stream.MoveNextAsync(default), "the stream ended at the bad part");
+    }
+
+    [Fact(
+        DisplayName = "a multipart body whose last part has no closing delimiter is still decoded"
+    )]
+    [Trait("bhv", "streaming043")]
+    public async global::System.Threading.Tasks.Task AMultipartBodyWhoseLastPartHasNoClosingDelimiterIsStillDecoded()
+    {
+        Assert.Equal(
+            ["a", "b"],
+            await PartsAsync("--XYZ\n\na\n--XYZ\n\nb", "multipart/mixed; boundary=XYZ")
+        );
+    }
+
+    [Fact(DisplayName = "a multipart/mixed response with no boundary is a serialization error")]
+    [Trait("bhv", "streaming044")]
+    public async global::System.Threading.Tasks.Task AMultipartMixedResponseWithNoBoundaryIsASerializationError()
+    {
+        SerializationException failure = await Assert.ThrowsAsync<SerializationException>(() =>
+            PartsAsync("--XYZ\n\na\n--XYZ--\n", "multipart/mixed")
+        );
+        Assert.Contains("no boundary", failure.Message, StringComparison.Ordinal);
     }
 
     [Fact(

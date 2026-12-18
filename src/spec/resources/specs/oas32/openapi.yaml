@@ -110,6 +110,18 @@ paths:
             application/jsonl:
               itemSchema:
                 $ref: 'common.yaml#/components/schemas/Ledger'
+  /ledgers/parts:
+    get:
+      tags:
+        - accounts
+      operationId: streamLedgerParts
+      responses:
+        '200':
+          description: Every ledger book, one per part
+          content:
+            multipart/mixed:
+              itemSchema:
+                $ref: 'common.yaml#/components/schemas/Ledger'
   /ledgers/search:
     summary: Ledger search
     query:

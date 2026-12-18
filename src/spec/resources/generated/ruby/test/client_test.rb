@@ -806,6 +806,8 @@ describe 'Client' do
     _(group).must_respond_to :delete_order_with_http_info
     _(listed).must_include 'export_order_lines_stream'
     _(group).must_respond_to :export_order_lines_stream
+    _(listed).must_include 'export_order_parts_stream'
+    _(group).must_respond_to :export_order_parts_stream
     _(listed).must_include 'export_orders_stream'
     _(group).must_respond_to :export_orders_stream
     _(listed).must_include 'export_orders_sequence_stream'

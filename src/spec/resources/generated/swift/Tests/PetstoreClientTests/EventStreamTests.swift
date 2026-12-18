@@ -26,6 +26,12 @@ import Testing
         status: 200, headers: ["content-type": "text/event-stream"], body: Data(text.utf8)))
   }
 
+  private func multipartBytes(_ contentType: String, _ text: String) -> ByteStream {
+    return ByteStream(
+      response: stubStreamResponse(
+        status: 200, headers: ["content-type": contentType], body: Data(text.utf8)))
+  }
+
   private func noContent() -> ByteStream {
     return ByteStream(response: stubStreamResponse(status: 204, headers: [:], body: Data()))
   }
@@ -213,6 +219,86 @@ import Testing
       _ = try await records("{\"a\":1}\n")
     }
     #expect(failure?.message.contains("Record 1") == true)
+  }
+
+  private func parts(_ text: String) async throws -> [String] {
+    let stream = JsonLinesStream<String>(
+      source: multipartBytes("multipart/mixed; boundary=XYZ", text),
+      decode: { (line: String) -> String in line }, maxLineBytes: 1024, method: "GET",
+      path: "/items")
+    var items: [String] = []
+    for try await item in stream {
+      items.append(item)
+    }
+    return items
+  }
+
+  /* A multipart/mixed stream yields one decoded item per part and ignores the preamble and the epilogue. */
+  // bhv: streaming039
+  @Test(
+    "a multipart/mixed stream yields one decoded item per part and ignores the preamble and the epilogue"
+  )
+  func testAMultipartMixedStreamYieldsOneDecodedItemPerPartAndIgnoresThePreambleAndTheEpilogue()
+    async throws
+  {
+    #expect(
+      try await parts(
+        "preamble\r\n--XYZ\r\nContent-Type: application/json\r\n\r\na\r\n--XYZ\r\n\r\nb\r\n--XYZ--\r\nepilogue\r\n"
+      )
+        == ["a", "b"])
+  }
+
+  /* A multipart part may span several lines. */
+  // bhv: streaming040
+  @Test("a multipart part may span several lines")
+  func testAMultipartPartMaySpanSeveralLines() async throws {
+    #expect(try await parts("--XYZ\n\n{\"a\":\n1}\n--XYZ--\n") == ["{\"a\":\n1}"])
+  }
+
+  /* An empty multipart part is skipped. */
+  // bhv: streaming041
+  @Test("an empty multipart part is skipped")
+  func testAnEmptyMultipartPartIsSkipped() async throws {
+    #expect(try await parts("--XYZ\n\n\n--XYZ\n\na\n--XYZ--\n") == ["a"])
+  }
+
+  /* A multipart part that does not decode names its part number and ends the stream. */
+  // bhv: streaming042
+  @Test("a multipart part that does not decode names its part number and ends the stream")
+  func testAMultipartPartThatDoesNotDecodeNamesItsPartNumberAndEndsTheStream() async throws {
+    let stream = JsonLinesStream<Int>(
+      source: multipartBytes(
+        "multipart/mixed; boundary=XYZ",
+        "--XYZ\n\n1\n--XYZ\n\n2\n--XYZ\n\nnope\n--XYZ\n\n4\n--XYZ--\n"),
+      decode: { [self] in try number($0) }, maxLineBytes: 1024, method: "GET", path: "/items")
+    #expect(try await nextElement(of: stream) == 1)
+    #expect(try await nextElement(of: stream) == 2)
+    let failure = await #expect(throws: SerializationException.self) {
+      _ = try await nextElement(of: stream)
+    }
+    #expect(failure?.message.contains("Part 3") == true)
+    #expect(try await nextElement(of: stream) == nil, "the stream ended at the bad part")
+  }
+
+  /* A multipart body whose last part has no closing delimiter is still decoded. */
+  // bhv: streaming043
+  @Test("a multipart body whose last part has no closing delimiter is still decoded")
+  func testAMultipartBodyWhoseLastPartHasNoClosingDelimiterIsStillDecoded() async throws {
+    #expect(try await parts("--XYZ\n\na\n--XYZ\n\nb") == ["a", "b"])
+  }
+
+  /* A multipart/mixed response with no boundary is a serialization error. */
+  // bhv: streaming044
+  @Test("a multipart/mixed response with no boundary is a serialization error")
+  func testAMultipartMixedResponseWithNoBoundaryIsASerializationError() async throws {
+    let stream = JsonLinesStream<String>(
+      source: multipartBytes("multipart/mixed", "--XYZ\n\na\n--XYZ--\n"),
+      decode: { (line: String) -> String in line }, maxLineBytes: 1024, method: "GET",
+      path: "/items")
+    let failure = await #expect(throws: SerializationException.self) {
+      _ = try await nextElement(of: stream)
+    }
+    #expect(failure?.message.contains("no boundary") == true)
   }
 
   /* A line or event longer than the limit raises a serialization error and ends the stream. */

@@ -45,6 +45,8 @@ public class StoreApi : BaseApi, IStoreApi
 
     private static readonly string[] ExportOrderLinesAccepts = ["application/x-ndjson"];
 
+    private static readonly string[] ExportOrderPartsAccepts = ["multipart/mixed"];
+
     private static readonly string[] ExportOrdersAccepts = ["application/x-ndjson"];
 
     private static readonly string[] ExportOrdersSequenceAccepts = ["application/json-seq"];
@@ -607,6 +609,48 @@ public class StoreApi : BaseApi, IStoreApi
                 operationName: "StoreApi.ExportOrderLines",
                 operationId: "exportOrderLines",
                 urlTemplate: "/store/orders/lines",
+                streamOptions: streamOptions,
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
+            )
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Exports every order as a multipart/mixed body, one order per part
+    /// </summary>
+    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="streamOptions">The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<
+        JsonLinesStream<Order>
+    > ExportOrderPartsStreamAsync(
+        ExportOrderPartsOptions? options = null,
+        StreamOptions? streamOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        string path = "/store/orders/parts";
+
+        Dictionary<string, object?> queryParams = [];
+        Dictionary<string, string> headerParams = [];
+        return await InvokeApiForJsonLinesAsync<Order>(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
+                null,
+                ExportOrderPartsAccepts,
+                "application/json",
+                NoAuth.Instance,
+                cancellationToken: cancellationToken,
+                operationName: "StoreApi.ExportOrderParts",
+                operationId: "exportOrderParts",
+                urlTemplate: "/store/orders/parts",
                 streamOptions: streamOptions,
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,

@@ -53,6 +53,11 @@ describe '{{moduleName}}::EventStream' do
                                          path: '/items', record_separated: true).to_a
   end
 
+  def parts(text, content_type: 'multipart/mixed; boundary=XYZ')
+    {{moduleName}}::JsonLinesStream.new(source: bytes(text, headers: { 'content-type' => content_type }), decoder: nil,
+                                         max_line_bytes: 1024, method: 'GET', path: '/items').to_a
+  end
+
   def lines(text)
     {{moduleName}}::JsonLinesStream.new(source: bytes(text), decoder: nil, max_line_bytes: 1024, method: 'GET',
                                          path: '/items').to_a
@@ -135,6 +140,49 @@ describe '{{moduleName}}::EventStream' do
   it 'a JSON sequence body with no record separator is a serialization error naming record 1' do
     failure = assert_raises({{moduleName}}::Errors::SerializationException) { records("{\"a\":1}\n") }
     _(failure.message).must_include 'Record 1'
+  end
+
+  # bhv: streaming039
+  it 'a multipart/mixed stream yields one decoded item per part and ignores the preamble and the epilogue' do
+    body = "preamble\r\n--XYZ\r\nContent-Type: application/json\r\n\r\na\r\n--XYZ\r\n\r\nb\r\n--XYZ--\r\nepilogue\r\n"
+    _(parts(body)).must_equal %w[a b]
+  end
+
+  # bhv: streaming040
+  it 'a multipart part may span several lines' do
+    _(parts("--XYZ\n\n{\"a\":\n1}\n--XYZ--\n")).must_equal ["{\"a\":\n1}"]
+  end
+
+  # bhv: streaming041
+  it 'an empty multipart part is skipped' do
+    _(parts("--XYZ\n\n\n--XYZ\n\na\n--XYZ\n\n  \n--XYZ--\n")).must_equal %w[a]
+  end
+
+  # bhv: streaming042
+  it 'a multipart part that does not decode names its part number and ends the stream' do
+    body = "--XYZ\n\n1\n--XYZ\n\n2\n--XYZ\n\nnope\n--XYZ\n\n4\n--XYZ--\n"
+    stream = {{moduleName}}::JsonLinesStream.new(
+      source: bytes(body, headers: { 'content-type' => 'multipart/mixed; boundary="XYZ"' }), decoder: number,
+      max_line_bytes: 1024, method: 'GET', path: '/items'
+    )
+    items = []
+    failure = assert_raises({{moduleName}}::Errors::SerializationException) { stream.each { |item| items << item } }
+    _(items).must_equal [1, 2]
+    _(failure.message).must_include 'Part 3'
+    _(stream.to_a).must_equal []
+  end
+
+  # bhv: streaming043
+  it 'a multipart body whose last part has no closing delimiter is still decoded' do
+    _(parts("--XYZ\n\na\n--XYZ\n\nb")).must_equal %w[a b]
+  end
+
+  # bhv: streaming044
+  it 'a multipart/mixed response with no boundary is a serialization error' do
+    failure = assert_raises({{moduleName}}::Errors::SerializationException) do
+      parts("--XYZ\n\na\n", content_type: 'multipart/mixed')
+    end
+    _(failure.message).must_include 'no boundary'
   end
 
   # bhv: streaming005

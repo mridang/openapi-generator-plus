@@ -138,6 +138,8 @@ mod delete_order_options;
 pub use delete_order_options::*;
 mod export_order_lines_options;
 pub use export_order_lines_options::*;
+mod export_order_parts_options;
+pub use export_order_parts_options::*;
 mod export_orders_options;
 pub use export_orders_options::*;
 mod export_orders_sequence_options;

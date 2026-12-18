@@ -4,6 +4,7 @@ import type { ResponseHeaders } from './response-headers{{importFileExtension}}'
 import type { ByteStream } from './byte-stream{{importFileExtension}}';
 import { LineReader, TooLongError } from './event-stream{{importFileExtension}}';
 import { SerializationException } from './errors/serialization-exception{{importFileExtension}}';
+import { utf8ByteLength } from './bytes{{importFileExtension}}';
 
 /** What ends the iteration, distinct from any item a line can decode to. */
 const END = Symbol('end');
@@ -29,6 +30,17 @@ const RECORD_SEPARATOR = '\u001e';
  * does not decode names its 1-based record number and ends the stream, a final
  * record without a newline is decoded, and a body with no RS byte at all is a
  * serialization error that names record 1.
+ *
+ * Otherwise, when the response `Content-Type` is `multipart/mixed`, the class reads
+ * a sequential multipart body (RFC 2046) with one item per part: a line equal to
+ * the delimiter `--boundary` opens a part and ends the one before it, the closing
+ * delimiter `--boundary--` ends the body, and the lines before the first delimiter
+ * and after the closing one are ignored. The part headers up to the first blank
+ * line are ignored, the rest of the part is decoded like a JSON Lines line, a part
+ * with no content is skipped, and a final part without the closing delimiter is
+ * still decoded. A part that does not decode names its 1-based part number and
+ * ends the stream, as does a part over `maxEventBytes`, and a `multipart/mixed`
+ * response with no boundary is a serialization error.
  */
 export class JsonLinesStream<T> implements AsyncIterableIterator<T>, AsyncDisposable {
   private readonly lines: LineReader;
@@ -38,6 +50,14 @@ export class JsonLinesStream<T> implements AsyncIterableIterator<T>, AsyncDispos
   private record: string | null = null;
   private recordNumber = 0;
   private sawRecordSeparator = false;
+  /** The boundary of a `multipart/mixed` response, or null for the other modes; empty when it has none. */
+  private readonly boundary: string | null;
+  /** The lines of the open part, or null while no part is open (before the first delimiter). */
+  private part: string[] | null = null;
+  private partBytes = 0;
+  private partNumber = 0;
+  private inPartHeaders = false;
+  private closedMultipart = false;
 
   /**
    * Wraps an open response body.
@@ -52,12 +72,32 @@ export class JsonLinesStream<T> implements AsyncIterableIterator<T>, AsyncDispos
   constructor(
     private readonly source: ByteStream,
     private readonly decoder: (line: string) => T,
-    maxLineBytes: number,
+    private readonly maxLineBytes: number,
     private readonly method: string,
     private readonly path: string,
     private readonly recordSeparated = false
   ) {
     this.lines = new LineReader(source.getReader(), maxLineBytes);
+    this.boundary = recordSeparated ? null : JsonLinesStream.multipartBoundary(source.headers.get('content-type'));
+  }
+
+  /** The boundary of a `multipart/mixed` content type (empty when it has none), or null for any other type. */
+  private static multipartBoundary(contentType: string | undefined): string | null {
+    if (contentType === undefined) {
+      return null;
+    }
+    const [type = '', ...parameters] = contentType.split(';');
+    if (type.trim().toLowerCase() !== 'multipart/mixed') {
+      return null;
+    }
+    for (const parameter of parameters) {
+      const at = parameter.indexOf('=');
+      if (at >= 0 && parameter.slice(0, at).trim().toLowerCase() === 'boundary') {
+        const value = parameter.slice(at + 1).trim();
+        return value.length >= 2 && value.startsWith('"') && value.endsWith('"') ? value.slice(1, -1) : value;
+      }
+    }
+    return '';
   }
 
   /** The HTTP status code of the response. */
@@ -103,7 +143,10 @@ export class JsonLinesStream<T> implements AsyncIterableIterator<T>, AsyncDispos
   }
 
   private async advance(): Promise<T | typeof END> {
-    return this.recordSeparated ? this.advanceRecord() : this.advanceLine();
+    if (this.recordSeparated) {
+      return this.advanceRecord();
+    }
+    return this.boundary === null ? this.advanceLine() : this.advancePart(this.boundary);
   }
 
   private async readRawLine(): Promise<string | null> {
@@ -111,13 +154,20 @@ export class JsonLinesStream<T> implements AsyncIterableIterator<T>, AsyncDispos
       return await this.lines.readLine();
     } catch (error) {
       if (error instanceof TooLongError) {
-        const unit = this.recordSeparated
-          ? `Record ${this.recordNumber + 1} of the JSON sequence`
-          : `Line ${this.lineNumber + 1} of the JSON Lines`;
-        throw new SerializationException(`${unit} response is too long: ${error.message}`, error, this.response());
+        throw new SerializationException(`${this.unitName()} response is too long: ${error.message}`, error, this.response());
       }
       throw error;
     }
+  }
+
+  private unitName(): string {
+    if (this.recordSeparated) {
+      return `Record ${this.recordNumber + 1} of the JSON sequence`;
+    }
+    if (this.boundary !== null) {
+      return `Part ${Math.max(this.partNumber, 1)} of the multipart`;
+    }
+    return `Line ${this.lineNumber + 1} of the JSON Lines`;
   }
 
   /**
@@ -184,6 +234,73 @@ export class JsonLinesStream<T> implements AsyncIterableIterator<T>, AsyncDispos
     );
   }
 
+  /**
+   * Reads the parts of a multipart body. A delimiter line opens a part and ends
+   * the one before it, which is decoded (a part with no content is skipped); the
+   * closing delimiter ends the body, and the lines around the parts are ignored.
+   */
+  private async advancePart(boundary: string): Promise<T | typeof END> {
+    if (boundary === '') {
+      this.closedMultipart = true;
+      throw new SerializationException('The multipart response has no boundary in its Content-Type', undefined, this.response());
+    }
+    for (;;) {
+      if (this.closedMultipart) {
+        return END;
+      }
+      const line = await this.readRawLine();
+      const trimmed = line === null ? null : line.replace(/[ \t]+$/, '');
+      if (line === null || trimmed === `--${boundary}` || trimmed === `--${boundary}--`) {
+        const previous = this.part;
+        const previousNumber = this.partNumber;
+        this.part = null;
+        this.closedMultipart = line === null || trimmed === `--${boundary}--`;
+        if (!this.closedMultipart) {
+          this.part = [];
+          this.partBytes = 0;
+          this.partNumber++;
+          this.inPartHeaders = true;
+        }
+        const item = previous === null ? END : this.decodePart(previous.join('\n'), previousNumber);
+        if (item !== END) {
+          return item;
+        }
+        continue;
+      }
+      if (this.part === null) {
+        continue;
+      }
+      if (this.inPartHeaders) {
+        this.inPartHeaders = line.trim() !== '';
+        continue;
+      }
+      this.partBytes += utf8ByteLength(line) + 1;
+      if (this.partBytes > this.maxLineBytes) {
+        this.closedMultipart = true;
+        const message = `A part is longer than ${this.maxLineBytes} bytes`;
+        throw new SerializationException(`${this.unitName()} response is too long: ${message}`, new Error(message), this.response());
+      }
+      this.part.push(line);
+    }
+  }
+
+  /** Decodes one finished part; END (skipped) for a part with no content. */
+  private decodePart(text: string, number: number): T | typeof END {
+    if (text.trim() === '') {
+      return END;
+    }
+    try {
+      return this.decoder(text);
+    } catch (error) {
+      const cause = error instanceof Error ? error : new Error(String(error));
+      throw new SerializationException(
+        `Part ${number} of the multipart response does not decode: ${cause.message}`,
+        cause,
+        this.response()
+      );
+    }
+  }
+
   private async advanceLine(): Promise<T | typeof END> {
     for (;;) {
       const line = await this.readRawLine();
@@ -229,7 +346,7 @@ export class JsonLinesStream<T> implements AsyncIterableIterator<T>, AsyncDispos
 
   /** Describes the stream by its status code and the lines read, never the content. */
   toString(): string {
-    const read = this.recordSeparated ? this.recordNumber : this.lineNumber;
+    const read = this.recordSeparated ? this.recordNumber : this.boundary === null ? this.lineNumber : this.partNumber;
     return `JsonLinesStream{statusCode=${this.source.statusCode}, linesRead=${read}}`;
   }
 

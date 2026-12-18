@@ -793,7 +793,7 @@ The clock is read for the OAuth2 token expiry and refresh, the OpenID Connect di
 
 **Decision.** Option 2. `application/json-seq` and every `+json-seq` type stream exactly as JSON Lines does, in all twelve SDKs: `<op>Stream` returns the same stream type (`JsonLinesStream` or its per-language equivalent) and there is no buffered method. A record starts with the RS byte and runs to the next record, may span several lines and is decoded as JSON. A record with no content is skipped. A record that does not decode, or a body cut off inside a record, ends the stream with a serialization error that names its 1-based record number; a final record without a trailing LF is accepted. A body with no RS byte at all is a serialization error that names record 1.
 
-**Consequences.** The petstore fixture has one JSON text sequence operation, `exportOrdersSequence`, which mirrors the JSON Lines export. `OnlyAllowJsonRule` keeps the json-seq types, and the shared generator marks a record-separated stream so each template reads records. The behaviour is tested by `streaming034` to `streaming038` in all twelve languages. `multipart/mixed` sequential bodies are not streamed; see the deferred list below.
+**Consequences.** The petstore fixture has one JSON text sequence operation, `exportOrdersSequence`, which mirrors the JSON Lines export. `OnlyAllowJsonRule` keeps the json-seq types, and the shared generator marks a record-separated stream so each template reads records. The behaviour is tested by `streaming034` to `streaming038` in all twelve languages. `multipart/mixed` sequential responses are streamed too (D285).
 
 ## D237: The Ruby SDK's minimum is Ruby 4.0
 
@@ -911,7 +911,7 @@ Each item below was weighed and left out on purpose, or deferred to an open issu
 
 ### Deferred to an issue
 
-* **`multipart/mixed` sequential bodies (#69).** A `multipart/mixed` body of repeated items stays in the backlog with #69 and is not streamed in any SDK.
+* **Sequential request bodies (#71).** A request body that is a stream of JSON Lines items or multipart parts is not generated; request bodies stream only as bytes (O5). A caller serialises the items and passes the bytes.
 * **Positional multipart parts (#69, D172) and typed tuples (#85, D188).** Each changes generated output in all twelve languages and is waiting for its own change.
 * **Minimum-runtime test runs for java, php, ruby, dart, go and swift (#111) and the Dart browser client (#115).** The README and SKILLS fences are compiled already; these runs extend the test setup and do not change the SDKs.
 
@@ -1035,3 +1035,13 @@ Nothing below is decided. Each item is an open issue, and the list can change.
 * [#121](https://github.com/mridang/openapi-generator-plus/issues/121): harmonise the generated test suites of the twelve languages.
 * [#131](https://github.com/mridang/openapi-generator-plus/issues/131), [#134](https://github.com/mridang/openapi-generator-plus/issues/134) and [#153](https://github.com/mridang/openapi-generator-plus/issues/153): the comparisons with ogen, progenitor and swift-openapi-generator.
 * [#189](https://github.com/mridang/openapi-generator-plus/issues/189): keep every SDK portable to alternative targets (wasm, GraalVM, AOT, browser).
+
+## D285: A multipart/mixed response with an item schema streams like JSON Lines
+
+**Context.** OpenAPI 3.2 sequential media types include `multipart/mixed`, where `itemSchema` types each part ([#71](https://github.com/mridang/openapi-generator-plus/issues/71)). An ordinary `multipart/mixed` object body (a request with named parts) must not change.
+
+**Options.** (1) A new stream type. (2) A third reading mode of the existing JSON Lines stream. (3) Leave it buffered.
+
+**Decision.** Option 2. A 2xx `multipart/mixed` media type that declares an item schema (`itemSchema` in 3.2, `x-oai-itemSchema` in 3.0 and 3.1) is a JSON Lines operation: `<op>Stream` returns the same stream type, typed by the item schema, with no buffered method. The loader and `StreamedMediaTypeRule` mark such a media type with the generator-owned `x-oas32-sequential` extension, because once `itemSchema` has become `schema` a sequential body cannot otherwise be told from a multipart object; only `DecidedStream` reads the mark. The stream class picks its framing from the response: record mode when built for a JSON text sequence, parts mode when the response `Content-Type` is `multipart/mixed`, lines otherwise. Parts follow RFC 2046: the `boundary` parameter names the delimiter, the preamble and epilogue are ignored, part headers are skipped and each part body is decoded as JSON. A blank part is skipped, parts are numbered from 1, a part that does not decode raises a serialization error naming its number and ends the stream, a last part with no closing delimiter is decoded, and a response with no boundary is a serialization error. The tests are `streaming039` to `streaming044` in all twelve languages.
+
+**Consequences.** The petstore fixture gains `exportOrderParts` and the 3.2 fixture `streamLedgerParts`. `OnlyAllowJsonRule` now keeps `multipart/mixed`. Request bodies of sequential types stay deferred.

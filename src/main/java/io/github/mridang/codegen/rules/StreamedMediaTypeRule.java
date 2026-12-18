@@ -24,7 +24,7 @@ import org.slf4j.Logger;
  * Reads the schema of a streamed response (D120, streaming.md section 4.1.1) and makes the
  * schema of a server-sent events response the schema of its {@code data} payload.
  *
- * <p>A streamed media type is JSON Lines, JSON text sequences or {@code text/event-stream}. Its
+ * <p>A streamed media type is JSON Lines, JSON text sequences, {@code multipart/mixed} (one item per part, marked with {@link #SEQUENTIAL_EXTENSION} when it declares an item schema) or {@code text/event-stream}. Its
  * item schema is {@code itemSchema} in OpenAPI 3.2, which the 3.2 loader already moves onto
  * {@code schema}; in 3.0 and 3.1 documents the same schema is carried as the
  * {@code x-oai-itemSchema} extension. Where a streamed media type declares both, the item schema
@@ -42,10 +42,18 @@ public final class StreamedMediaTypeRule implements CustomNormalizationRule {
     /** The extension that carries {@code itemSchema} in a 3.0 or 3.1 document (the x- name). */
     public static final String ITEM_SCHEMA_EXTENSION = "x-oai-itemSchema";
 
+    /**
+     * The generator-owned marker on a media type whose item schema was declared: it tells a sequential
+     * {@code multipart/mixed} body from an ordinary multipart object once the item schema is the schema.
+     */
+    public static final String SEQUENTIAL_EXTENSION = "x-oas32-sequential";
+
     private static final Set<String> JSON_LINES =
             Set.of("application/x-ndjson", "application/jsonl", "application/jsonlines");
 
     private static final String SSE = "text/event-stream";
+
+    private static final String MULTIPART_MIXED = "multipart/mixed";
 
     private static final TypeReference<Schema<?>> SCHEMA_TYPE = new TypeReference<Schema<?>>() { };
 
@@ -122,7 +130,8 @@ public final class StreamedMediaTypeRule implements CustomNormalizationRule {
     private void rewriteMediaType(OpenAPI openAPI, String mediaType, MediaType media, Logger logger) {
         final String base = baseType(mediaType);
         final boolean sse = SSE.equals(base);
-        if (!sse && !JSON_LINES.contains(base) && !isJsonSeq(base)) {
+        final boolean parts = MULTIPART_MIXED.equals(base);
+        if (!sse && !parts && !JSON_LINES.contains(base) && !isJsonSeq(base)) {
             return;
         }
         final Object raw = media.getExtensions() == null
@@ -135,6 +144,9 @@ public final class StreamedMediaTypeRule implements CustomNormalizationRule {
                         + " ignored for streaming and the itemSchema is used.", mediaType);
             }
             media.setSchema(item);
+            if (parts) {
+                media.addExtension(SEQUENTIAL_EXTENSION, true);
+            }
         }
         if (sse && media.getSchema() != null) {
             final Schema<?> payload = eventDataSchema(openAPI, media.getSchema());

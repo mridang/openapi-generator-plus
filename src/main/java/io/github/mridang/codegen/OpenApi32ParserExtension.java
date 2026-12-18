@@ -838,6 +838,7 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
             final ArrayNode warnings) {
         if (object.has("itemSchema")) {
             final JsonNode itemSchema = object.remove("itemSchema");
+            object.put("x-oas32-sequential", true);
             if (!object.has("schema")) {
                 object.set("schema", itemSchema);
             } else if (isStreamed(mediaType)) {
@@ -856,7 +857,8 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
         final String base = mediaType.toLowerCase(Locale.ROOT).split(";", 2)[0].trim();
         return base.equals("text/event-stream") || base.equals("application/x-ndjson")
                 || base.equals("application/jsonl") || base.equals("application/jsonlines")
-                || base.equals("application/json-seq") || base.endsWith("+json-seq");
+                || base.equals("application/json-seq") || base.endsWith("+json-seq")
+                || base.equals("multipart/mixed");
     }
 
     private static boolean isJson(final String mediaType) {

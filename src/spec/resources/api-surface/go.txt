@@ -1545,6 +1545,7 @@ method (*petstore/pkg.StoreApi).CreateAccountWithHTTPInfo(context.Context, petst
 method (*petstore/pkg.StoreApi).DeleteOrder(context.Context, int64, ...petstore/pkg.RequestOption) error
 method (*petstore/pkg.StoreApi).DeleteOrderWithHTTPInfo(context.Context, int64, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
 method (*petstore/pkg.StoreApi).ExportOrderLinesStream(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.JsonLinesStream[petstore/pkg/models.Order], error)
+method (*petstore/pkg.StoreApi).ExportOrderPartsStream(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.JsonLinesStream[petstore/pkg/models.Order], error)
 method (*petstore/pkg.StoreApi).ExportOrdersSequenceStream(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.JsonLinesStream[petstore/pkg/models.Order], error)
 method (*petstore/pkg.StoreApi).ExportOrdersStream(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.JsonLinesStream[petstore/pkg/models.Order], error)
 method (*petstore/pkg.StoreApi).FollowOrders(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg/models.Order, error)
@@ -4119,6 +4120,7 @@ method petstore/pkg.StoreApiInterface.CreateAccountWithHTTPInfo(context.Context,
 method petstore/pkg.StoreApiInterface.DeleteOrder(context.Context, int64, ...petstore/pkg.RequestOption) error
 method petstore/pkg.StoreApiInterface.DeleteOrderWithHTTPInfo(context.Context, int64, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
 method petstore/pkg.StoreApiInterface.ExportOrderLinesStream(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.JsonLinesStream[petstore/pkg/models.Order], error)
+method petstore/pkg.StoreApiInterface.ExportOrderPartsStream(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.JsonLinesStream[petstore/pkg/models.Order], error)
 method petstore/pkg.StoreApiInterface.ExportOrdersSequenceStream(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.JsonLinesStream[petstore/pkg/models.Order], error)
 method petstore/pkg.StoreApiInterface.ExportOrdersStream(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.JsonLinesStream[petstore/pkg/models.Order], error)
 method petstore/pkg.StoreApiInterface.FollowOrders(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg/models.Order, error)

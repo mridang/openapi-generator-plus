@@ -112,6 +112,9 @@ from .delete_order_options import DeleteOrderOptions as DeleteOrderOptions
 from .export_order_lines_options import (
     ExportOrderLinesOptions as ExportOrderLinesOptions,
 )
+from .export_order_parts_options import (
+    ExportOrderPartsOptions as ExportOrderPartsOptions,
+)
 from .export_orders_options import ExportOrdersOptions as ExportOrdersOptions
 from .export_orders_sequence_options import (
     ExportOrdersSequenceOptions as ExportOrdersSequenceOptions,

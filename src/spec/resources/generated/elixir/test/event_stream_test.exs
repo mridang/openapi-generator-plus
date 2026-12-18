@@ -29,6 +29,10 @@ defmodule PetstoreClient.EventStreamTest do
     text |> bytes() |> JsonLinesStream.from_source(& &1, 1024, true) |> Enum.to_list()
   end
 
+  defp parts(text, type \\ "multipart/mixed; boundary=XYZ") do
+    text |> bytes(type) |> JsonLinesStream.from_source(& &1, 1024) |> Enum.to_list()
+  end
+
   # An opener whose n-th connection (from 1) is the n-th entry of the script: a text, a
   # `ByteStream`, or an exception that the request fails with. It records the last event id of
   # each request in `ids/1`.
@@ -144,6 +148,66 @@ defmodule PetstoreClient.EventStreamTest do
   test "a JSON sequence body with no record separator is a serialization error naming record 1" do
     error = assert_raise SerializationException, fn -> records(~s({"a":1}\n)) end
     assert error.message =~ "Record 1"
+  end
+
+  @tag bhv: "streaming039"
+  test "a multipart/mixed stream yields one decoded item per part and ignores the preamble and the epilogue" do
+    body =
+      "preamble\r\n--XYZ\r\nContent-Type: application/json\r\n\r\na\r\n--XYZ\r\n\r\nb\r\n--XYZ--\r\nepilogue\r\n"
+
+    assert parts(body) == ["a", "b"]
+  end
+
+  @tag bhv: "streaming040"
+  test "a multipart part may span several lines" do
+    assert parts(~s(--XYZ\n\n{"a":\n1}\n--XYZ--\n)) == [~s({"a":\n1})]
+  end
+
+  @tag bhv: "streaming041"
+  test "an empty multipart part is skipped" do
+    assert parts("--XYZ\n\n\n--XYZ\n\na\n--XYZ\n\n  \n--XYZ--\n") == ["a"]
+  end
+
+  @tag bhv: "streaming042"
+  test "a multipart part that does not decode names its part number and ends the stream" do
+    decoder = fn part ->
+      case Integer.parse(part) do
+        {number, ""} -> number
+        _ -> raise SerializationException, message: "not a number"
+      end
+    end
+
+    body = "--XYZ\n\n1\n--XYZ\n\n2\n--XYZ\n\nnope\n--XYZ\n\n4\n--XYZ--\n"
+
+    stream =
+      body |> bytes("multipart/mixed; boundary=XYZ") |> JsonLinesStream.from_source(decoder, 1024)
+
+    parent = self()
+
+    error =
+      assert_raise SerializationException, fn ->
+        Enum.each(stream, fn item -> send(parent, {:item, item}) end)
+      end
+
+    assert error.message =~ "Part 3"
+    assert_received {:item, 1}
+    assert_received {:item, 2}
+    refute_received {:item, 4}
+  end
+
+  @tag bhv: "streaming043"
+  test "a multipart body whose last part has no closing delimiter is still decoded" do
+    assert parts("--XYZ\n\na\n--XYZ\n\nb\n") == ["a", "b"]
+  end
+
+  @tag bhv: "streaming044"
+  test "a multipart/mixed response with no boundary is a serialization error" do
+    error =
+      assert_raise SerializationException, fn ->
+        parts("--XYZ\n\na\n--XYZ--\n", "multipart/mixed")
+      end
+
+    assert error.message =~ "no boundary"
   end
 
   @tag bhv: "streaming005"

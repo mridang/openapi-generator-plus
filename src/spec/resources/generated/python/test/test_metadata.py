@@ -1211,6 +1211,13 @@ class TestEveryOperationTakesOptions:
         (
             "petstore_client.api.store_api",
             "StoreApi",
+            "export_order_parts_stream",
+            "ExportOrderPartsOptions",
+            True,
+        ),
+        (
+            "petstore_client.api.store_api",
+            "StoreApi",
             "export_orders_stream",
             "ExportOrdersOptions",
             True,

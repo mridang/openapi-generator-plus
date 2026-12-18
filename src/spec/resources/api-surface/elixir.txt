@@ -227,6 +227,8 @@
 @callback PetstoreClient.Api.StoreApiBehaviour.delete_order_with_http_info(PetstoreClient.Api.StoreApi.t(), integer(), PetstoreClient.Api.Options.DeleteOrderOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
 @callback PetstoreClient.Api.StoreApiBehaviour.export_order_lines_stream!(PetstoreClient.Api.StoreApi.t(), PetstoreClient.Api.Options.ExportOrderLinesOptions.t() | nil, keyword()) :: PetstoreClient.JsonLinesStream.t()
 @callback PetstoreClient.Api.StoreApiBehaviour.export_order_lines_stream(PetstoreClient.Api.StoreApi.t(), PetstoreClient.Api.Options.ExportOrderLinesOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.JsonLinesStream.t()} | {:error, Exception.t()}
+@callback PetstoreClient.Api.StoreApiBehaviour.export_order_parts_stream!(PetstoreClient.Api.StoreApi.t(), PetstoreClient.Api.Options.ExportOrderPartsOptions.t() | nil, keyword()) :: PetstoreClient.JsonLinesStream.t()
+@callback PetstoreClient.Api.StoreApiBehaviour.export_order_parts_stream(PetstoreClient.Api.StoreApi.t(), PetstoreClient.Api.Options.ExportOrderPartsOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.JsonLinesStream.t()} | {:error, Exception.t()}
 @callback PetstoreClient.Api.StoreApiBehaviour.export_orders_sequence_stream!(PetstoreClient.Api.StoreApi.t(), PetstoreClient.Api.Options.ExportOrdersSequenceOptions.t() | nil, keyword()) :: PetstoreClient.JsonLinesStream.t()
 @callback PetstoreClient.Api.StoreApiBehaviour.export_orders_sequence_stream(PetstoreClient.Api.StoreApi.t(), PetstoreClient.Api.Options.ExportOrdersSequenceOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.JsonLinesStream.t()} | {:error, Exception.t()}
 @callback PetstoreClient.Api.StoreApiBehaviour.export_orders_stream!(PetstoreClient.Api.StoreApi.t(), PetstoreClient.Api.Options.ExportOrdersOptions.t() | nil, keyword()) :: PetstoreClient.JsonLinesStream.t()
@@ -393,6 +395,7 @@
 @type PetstoreClient.Api.Options.DeletePetOptions.t() :: %PetstoreClient.Api.Options.DeletePetOptions{api_key: String.t() | nil, headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, raw_query: String.t() | nil, timeout: pos_integer() | nil}
 @type PetstoreClient.Api.Options.DownloadPetDocumentOptions.t() :: %PetstoreClient.Api.Options.DownloadPetDocumentOptions{headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, raw_query: String.t() | nil, timeout: pos_integer() | nil}
 @type PetstoreClient.Api.Options.ExportOrderLinesOptions.t() :: %PetstoreClient.Api.Options.ExportOrderLinesOptions{headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, raw_query: String.t() | nil, timeout: pos_integer() | nil}
+@type PetstoreClient.Api.Options.ExportOrderPartsOptions.t() :: %PetstoreClient.Api.Options.ExportOrderPartsOptions{headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, raw_query: String.t() | nil, timeout: pos_integer() | nil}
 @type PetstoreClient.Api.Options.ExportOrdersOptions.t() :: %PetstoreClient.Api.Options.ExportOrdersOptions{headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, raw_query: String.t() | nil, timeout: pos_integer() | nil}
 @type PetstoreClient.Api.Options.ExportOrdersSequenceOptions.t() :: %PetstoreClient.Api.Options.ExportOrdersSequenceOptions{headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, raw_query: String.t() | nil, timeout: pos_integer() | nil}
 @type PetstoreClient.Api.Options.FindPetsBornOnOptions.t() :: %PetstoreClient.Api.Options.FindPetsBornOnOptions{headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, raw_query: String.t() | nil, timeout: pos_integer() | nil}
@@ -1079,6 +1082,8 @@ def PetstoreClient.Api.StoreApi.delete_order/4 (t(), integer(), PetstoreClient.A
 def PetstoreClient.Api.StoreApi.delete_order_with_http_info/4 (t(), integer(), PetstoreClient.Api.Options.DeleteOrderOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
 def PetstoreClient.Api.StoreApi.export_order_lines_stream!/3 (t(), PetstoreClient.Api.Options.ExportOrderLinesOptions.t() | nil, keyword()) :: PetstoreClient.JsonLinesStream.t()
 def PetstoreClient.Api.StoreApi.export_order_lines_stream/3 (t(), PetstoreClient.Api.Options.ExportOrderLinesOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.JsonLinesStream.t()} | {:error, Exception.t()}
+def PetstoreClient.Api.StoreApi.export_order_parts_stream!/3 (t(), PetstoreClient.Api.Options.ExportOrderPartsOptions.t() | nil, keyword()) :: PetstoreClient.JsonLinesStream.t()
+def PetstoreClient.Api.StoreApi.export_order_parts_stream/3 (t(), PetstoreClient.Api.Options.ExportOrderPartsOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.JsonLinesStream.t()} | {:error, Exception.t()}
 def PetstoreClient.Api.StoreApi.export_orders_sequence_stream!/3 (t(), PetstoreClient.Api.Options.ExportOrdersSequenceOptions.t() | nil, keyword()) :: PetstoreClient.JsonLinesStream.t()
 def PetstoreClient.Api.StoreApi.export_orders_sequence_stream/3 (t(), PetstoreClient.Api.Options.ExportOrdersSequenceOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.JsonLinesStream.t()} | {:error, Exception.t()}
 def PetstoreClient.Api.StoreApi.export_orders_stream!/3 (t(), PetstoreClient.Api.Options.ExportOrdersOptions.t() | nil, keyword()) :: PetstoreClient.JsonLinesStream.t()
@@ -2986,6 +2991,7 @@ defmodule PetstoreClient.Api.Options.DeleteOrderOptions
 defmodule PetstoreClient.Api.Options.DeletePetOptions
 defmodule PetstoreClient.Api.Options.DownloadPetDocumentOptions
 defmodule PetstoreClient.Api.Options.ExportOrderLinesOptions
+defmodule PetstoreClient.Api.Options.ExportOrderPartsOptions
 defmodule PetstoreClient.Api.Options.ExportOrdersOptions
 defmodule PetstoreClient.Api.Options.ExportOrdersSequenceOptions
 defmodule PetstoreClient.Api.Options.FindPetsBornOnOptions

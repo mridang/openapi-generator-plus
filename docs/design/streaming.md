@@ -120,7 +120,7 @@ Decisions of the first proposal kept: additive second method (`<operation>Stream
 | 2xx response media type | `application/octet-stream`, a schema `type: string, format: binary`, or any other binary media type | the operation itself returns `ByteStream` (0.2); no buffered method and no `Stream` twin |
 | request body | a raw binary body (`requestBodyKind == "binary"`) | the operation itself takes the body as a `BodySource` (0.4 item 6), sent without buffering |
 
-An operation with a binary request body takes a `BodySource` whatever its response kind; the response kind alone decides whether the operation is `<op>Stream` (JSON Lines, SSE), returns `ByteStream` (binary) or stays buffered. Not selected: `multipart/mixed` (backlog with #69), WebSocket; multipart bodies stay buffered (decision O5). The `data` of an SSE event is decoded as the schema section 4.1.1 names when one is declared and the type is not a plain string; otherwise it is the raw string. An operation that declares both a streaming and a JSON 2xx media type is handled as section 5 says.
+An operation with a binary request body takes a `BodySource` whatever its response kind; the response kind alone decides whether the operation is `<op>Stream` (JSON Lines, SSE), returns `ByteStream` (binary) or stays buffered. `multipart/mixed` responses that declare an item schema stream as JSON Lines in a parts mode (D285). Not selected: WebSocket; multipart bodies stay buffered (decision O5). The `data` of an SSE event is decoded as the schema section 4.1.1 names when one is declared and the type is not a plain string; otherwise it is the raw string. An operation that declares both a streaming and a JSON 2xx media type is handled as section 5 says.
 
 ### 4.1.1 Reading `schema` and `itemSchema` (the rule, per OpenAPI version)
 
@@ -177,6 +177,12 @@ streaming035 | A JSON sequence record may span several lines
 streaming036 | An empty JSON sequence record is skipped
 streaming037 | A JSON sequence record that does not decode names its 1-based record number and ends the stream
 streaming038 | A JSON sequence body with no record separator is a serialization error naming record 1
+streaming039 | A multipart/mixed stream yields one decoded item per part and ignores the preamble and the epilogue
+streaming040 | A multipart part may span several lines
+streaming041 | An empty multipart part is skipped
+streaming042 | A multipart part that does not decode names its 1-based part number and ends the stream
+streaming043 | A multipart body whose last part has no closing delimiter is still decoded
+streaming044 | A multipart/mixed response with no boundary is a serialization error
 sse001 | An SSE stream yields the id, event, data and retry fields of each event, with message as the default event
 sse002 | An SSE stream joins consecutive data lines with a newline and skips comment lines
 sse003 | An SSE stream drops a leading byte order mark, accepts CR, LF and CRLF line ends (one table row each) and removes one space after the colon

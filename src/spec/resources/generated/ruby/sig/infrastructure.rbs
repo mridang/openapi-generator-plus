@@ -360,6 +360,8 @@ module Petstore::Client
   class JsonLinesStream
     include Enumerable[untyped]
     RECORD_SEPARATOR: String
+    MULTIPART_MIXED: Regexp
+    BOUNDARY_PARAMETER: Regexp
     def initialize: (source: ByteStream, decoder: (^(String) -> untyped)?, max_line_bytes: Integer, method: String, path: String, ?record_separated: bool) -> void
     def status_code: () -> Integer
     def headers: () -> ResponseHeaders
@@ -371,7 +373,8 @@ module Petstore::Client
     private
     def read_item: () -> Array[untyped]?
     def read_record: () -> Array[untyped]?
-    def decode_record: (String, Integer) -> Array[untyped]?
+    def read_part: () -> Array[untyped]?
+    def decode_record: (String, Integer, ?String?) -> Array[untyped]?
     def missing_separator: () -> Errors::SerializationException
     def decode: (String) -> untyped
     def failure: (String, Exception?) -> Errors::SerializationException

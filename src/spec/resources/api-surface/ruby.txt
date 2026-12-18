@@ -155,6 +155,11 @@ Petstore::Client::Api::Options::ExportOrderLinesOptions#max_retries()
 Petstore::Client::Api::Options::ExportOrderLinesOptions#raw_query()
 Petstore::Client::Api::Options::ExportOrderLinesOptions#timeout()
 Petstore::Client::Api::Options::ExportOrderLinesOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: ExportOrderLinesOptions]
+Petstore::Client::Api::Options::ExportOrderPartsOptions#headers()
+Petstore::Client::Api::Options::ExportOrderPartsOptions#max_retries()
+Petstore::Client::Api::Options::ExportOrderPartsOptions#raw_query()
+Petstore::Client::Api::Options::ExportOrderPartsOptions#timeout()
+Petstore::Client::Api::Options::ExportOrderPartsOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: ExportOrderPartsOptions]
 Petstore::Client::Api::Options::ExportOrdersOptions#headers()
 Petstore::Client::Api::Options::ExportOrdersOptions#max_retries()
 Petstore::Client::Api::Options::ExportOrdersOptions#raw_query()
@@ -865,6 +870,7 @@ Petstore::Client::Api::StoreApi#create_account_with_http_info(account, options =
 Petstore::Client::Api::StoreApi#delete_order(order_id, options = ?) [doc param order_id: Integer; param options: DeleteOrderOptions; raise: ApiException; raise: ::Petstore::Client::Errors::BadRequestException; raise: ::Petstore::Client::Errors::NotFoundException; return: nil]
 Petstore::Client::Api::StoreApi#delete_order_with_http_info(order_id, options = ?) [doc raise: ApiException; raise: ::Petstore::Client::Errors::BadRequestException; raise: ::Petstore::Client::Errors::NotFoundException; return: ApiResult]
 Petstore::Client::Api::StoreApi#export_order_lines_stream(options = ?, stream_options = ?) [doc param options: ExportOrderLinesOptions; param stream_options: StreamOptions, nil; raise: ApiException; return: JsonLinesStream]
+Petstore::Client::Api::StoreApi#export_order_parts_stream(options = ?, stream_options = ?) [doc param options: ExportOrderPartsOptions; param stream_options: StreamOptions, nil; raise: ApiException; return: JsonLinesStream]
 Petstore::Client::Api::StoreApi#export_orders_sequence_stream(options = ?, stream_options = ?) [doc param options: ExportOrdersSequenceOptions; param stream_options: StreamOptions, nil; raise: ApiException; return: JsonLinesStream]
 Petstore::Client::Api::StoreApi#export_orders_stream(options = ?, stream_options = ?) [doc param options: ExportOrdersOptions; param stream_options: StreamOptions, nil; raise: ApiException; return: JsonLinesStream]
 Petstore::Client::Api::StoreApi#follow_orders(options = ?) [doc param options: FollowOrdersOptions; raise: ApiException; return: Order]
@@ -1224,6 +1230,8 @@ Petstore::Client::JsonLinesStream#inspect() [doc return: String]
 Petstore::Client::JsonLinesStream#status_code() [doc return: Integer]
 Petstore::Client::JsonLinesStream#to_s() [doc return: String]
 Petstore::Client::JsonLinesStream.new(source:, decoder:, max_line_bytes:, method:, path:, record_separated: ?) [doc param source: ByteStream; param decoder: #call, nil; param max_line_bytes: Integer; param method: String; param path: String; param record_separated: Boolean; return: JsonLinesStream]
+Petstore::Client::JsonLinesStream::BOUNDARY_PARAMETER = Regexp
+Petstore::Client::JsonLinesStream::MULTIPART_MIXED = Regexp
 Petstore::Client::JsonLinesStream::RECORD_SEPARATOR = "\u001E"
 Petstore::Client::Models::AccessRefusal#attribute error: AccessRefusalError
 Petstore::Client::Models::AccessRefusal#inspect() [doc return: String]
@@ -3839,6 +3847,7 @@ class Petstore::Client::Api::Options::DeleteOrderOptions
 class Petstore::Client::Api::Options::DeletePetOptions
 class Petstore::Client::Api::Options::DownloadPetDocumentOptions
 class Petstore::Client::Api::Options::ExportOrderLinesOptions
+class Petstore::Client::Api::Options::ExportOrderPartsOptions
 class Petstore::Client::Api::Options::ExportOrdersOptions
 class Petstore::Client::Api::Options::ExportOrdersSequenceOptions
 class Petstore::Client::Api::Options::FindPetsBornOnOptions
