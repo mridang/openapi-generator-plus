@@ -103,6 +103,9 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
 
     private static final String ITEM_ENCODING = "itemEncoding";
 
+    /** Carries an Encoding Object's nested {@code encoding}, the encodings of a part's own multipart body (#69). */
+    public static final String NESTED_ENCODING_CARRIER = "x-oas32-encoding";
+
     /**
      * Separates the path from the method in the key of a path item that holds one operation the
      * 3.1 model cannot place. A space is never part of a path template (D159), so the key never
@@ -858,6 +861,7 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
             }
         }
         rewritePositionalEncoding(mediaType, object, pointer, warnings);
+        rewriteNestedEncoding(mediaType, object, pointer, warnings);
         final JsonNode examples = object.get("examples");
         if (examples instanceof ObjectNode) {
             rewriteExamples((ObjectNode) examples, isJson(mediaType));
@@ -886,6 +890,46 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
         } else {
             warn(warnings, pointer, "positional multipart parts (prefixEncoding, itemEncoding) are not"
                     + " generated yet; the body is sent with its named parts only (#69)");
+        }
+    }
+
+    /**
+     * Carries the encodings a part declares for its own nested multipart body ({@code encoding},
+     * {@code prefixEncoding}, {@code itemEncoding} of an Encoding Object, one level, #69) and reports them. Nothing
+     * generates a nested body yet, so the part is sent as it was before.
+     */
+    private static void rewriteNestedEncoding(final String mediaType, final ObjectNode object,
+            final String pointer, final ArrayNode warnings) {
+        if (!isMultipart(mediaType)) {
+            return;
+        }
+        boolean nested = false;
+        final List<JsonNode> parts = new java.util.ArrayList<>();
+        final JsonNode encoding = object.get("encoding");
+        if (encoding instanceof ObjectNode) {
+            encoding.elements().forEachRemaining(parts::add);
+        }
+        final JsonNode prefix = object.get(PREFIX_ENCODING_CARRIER);
+        if (prefix instanceof ArrayNode) {
+            prefix.elements().forEachRemaining(parts::add);
+        }
+        final JsonNode item = object.get(ITEM_ENCODING_CARRIER);
+        if (item != null) {
+            parts.add(item);
+        }
+        for (final JsonNode part : parts) {
+            if (part instanceof ObjectNode && (part.has("encoding") || part.has(PREFIX_ENCODING)
+                    || part.has(ITEM_ENCODING))) {
+                final ObjectNode nestedPart = (ObjectNode) part;
+                carry(nestedPart, "encoding", NESTED_ENCODING_CARRIER);
+                carry(nestedPart, PREFIX_ENCODING, PREFIX_ENCODING_CARRIER);
+                carry(nestedPart, ITEM_ENCODING, ITEM_ENCODING_CARRIER);
+                nested = true;
+            }
+        }
+        if (nested) {
+            warn(warnings, pointer, "nested encoding in a multipart part is not generated yet;"
+                    + " the part is sent as declared (#69)");
         }
     }
 

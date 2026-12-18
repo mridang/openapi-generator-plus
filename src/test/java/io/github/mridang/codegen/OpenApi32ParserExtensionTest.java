@@ -372,6 +372,29 @@ class OpenApi32ParserExtensionTest {
         assertEquals(List.of(), loaderMessages(root));
     }
 
+    @Test
+    @DisplayName("a nested encoding of a multipart part is carried and reported as not generated")
+    void nestedEncodingIsCarriedAndReported() throws IOException {
+        final ObjectNode root = (ObjectNode) Json.mapper().readTree(
+                "{\"openapi\":\"3.2.0\",\"paths\":{\"/x\":{\"post\":{\"requestBody\":{\"content\":"
+                        + "{\"multipart/form-data\":{\"schema\":{\"type\":\"array\",\"items\":{}},"
+                        + "\"itemEncoding\":{\"contentType\":\"multipart/mixed\","
+                        + "\"prefixEncoding\":[{\"contentType\":\"text/plain\"}]}}}}}}}}}");
+
+        OpenApi32ParserExtension.toParsable(root, null);
+
+        final JsonNode item = root.at("/paths/~1x/post/requestBody/content/multipart~1form-data"
+                + "/x-oas32-itemEncoding");
+        assertAll(
+                () -> assertEquals("text/plain", item.get(OpenApi32ParserExtension.PREFIX_ENCODING_CARRIER)
+                        .get(0).get("contentType").asText()),
+                () -> assertFalse(item.has("prefixEncoding")),
+                () -> assertEquals(List.of("positional multipart parts (prefixEncoding, itemEncoding) are not"
+                                + " generated yet; the body is sent with its named parts only (#69)",
+                        "nested encoding in a multipart part is not generated yet; the part is sent as"
+                                + " declared (#69)"), loaderMessages(root)));
+    }
+
     private static List<String> loaderMessages(final ObjectNode root) {
         final JsonNode warnings = root.get(OpenApi32ParserExtension.LOADER_WARNINGS);
         final List<String> messages = new java.util.ArrayList<>();
