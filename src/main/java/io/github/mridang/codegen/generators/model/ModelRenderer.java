@@ -387,6 +387,7 @@ public final class ModelRenderer {
         }
         boolean backed = rawType == null || descriptor.backedEnumType(rawType);
         DecidedModel done = view.codec(mapping, additionalShape, alias, aliasTypes)
+                .plainMapping(plainMapping(m, variants))
                 .aliasedAs(decisions.aliasSuffix(id))
                 .referencing(modelFiles(id, m))
                 .printing(types)
@@ -1338,6 +1339,29 @@ public final class ModelRenderer {
                     selected == null ? e.getValue() : selected.name(),
                     selected == null ? e.getValue() : selected.typeText(),
                     files.getOrDefault(e.getValue(), "")));
+        }
+        return out;
+    }
+
+    /**
+     * The mapped values of a discriminated union whose target is no generated model: a component that
+     * is a free-form or empty closed object is a plain variant, so {@link #mapping} leaves it out.
+     */
+    private List<DecidedModel.Mapping> plainMapping(Model m, List<DecidedModel.Variant> variants) {
+        List<DecidedModel.Mapping> out = new ArrayList<>();
+        if (!(m instanceof UnionModel) || ((UnionModel) m).discriminator() == null) {
+            return out;
+        }
+        for (Map.Entry<String, ModelId> e : ((UnionModel) m).discriminatorMapping().entrySet()) {
+            if (graph.models().containsKey(e.getValue())) {
+                continue;
+            }
+            for (DecidedModel.Variant v : variants) {
+                if (!v.reference() && e.getValue().key().equals(v.wireName())) {
+                    out.add(new DecidedModel.Mapping(e.getKey(), v.typeText(), false, v.name(), v.typeText(), "", true));
+                    break;
+                }
+            }
         }
         return out;
     }

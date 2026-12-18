@@ -11,7 +11,11 @@ import { Environment } from "./environment.js";
 import { File } from "./file.js";
 import { IPAM } from "./ipam.js";
 import { ModelDefault } from "./model-default.js";
+import { Network } from "./network.js";
+import { ParcelList } from "./parcel-list.js";
+import { ParcelSeal } from "./parcel-seal.js";
 import { Platform } from "./platform.js";
+import { Range } from "./range.js";
 import { Runtime } from "./runtime.js";
 import { Thread } from "./thread.js";
 import { WorkspaceChannels } from "./workspace-channels.js";
@@ -45,6 +49,10 @@ export class Workspace {
     "stage",
     "fallback",
     "channels",
+    "span",
+    "route",
+    "parcels",
+    "seal",
     "engine",
     "host",
     "IPAM",
@@ -138,6 +146,58 @@ export class Workspace {
     { toClassOnly: true },
   )
   readonly channels?: WorkspaceChannels;
+  @Expose({ name: "span" })
+  @Type(() => Range)
+  /* A nested model that declares additionalProperties keeps its free-form
+   * wire keys: class-transformer drops every key without an @Expose. */
+  @Transform(
+    ({ value, obj }) =>
+      reattachAdditionalProperties(
+        value,
+        (obj as Record<string, unknown>)["span"],
+      ),
+    { toClassOnly: true },
+  )
+  readonly span?: Range;
+  @Expose({ name: "route" })
+  @Type(() => Network)
+  /* A nested model that declares additionalProperties keeps its free-form
+   * wire keys: class-transformer drops every key without an @Expose. */
+  @Transform(
+    ({ value, obj }) =>
+      reattachAdditionalProperties(
+        value,
+        (obj as Record<string, unknown>)["route"],
+      ),
+    { toClassOnly: true },
+  )
+  readonly route?: Network;
+  @Expose({ name: "parcels" })
+  @Type(() => ParcelList)
+  /* A nested model that declares additionalProperties keeps its free-form
+   * wire keys: class-transformer drops every key without an @Expose. */
+  @Transform(
+    ({ value, obj }) =>
+      reattachAdditionalProperties(
+        value,
+        (obj as Record<string, unknown>)["parcels"],
+      ),
+    { toClassOnly: true },
+  )
+  readonly parcels?: ParcelList;
+  @Expose({ name: "seal" })
+  /* A oneOf or anyOf value may be a scalar or an array, so it is decoded through
+   * the union rules of the serializer rather than as a nested object. */
+  @Transform(
+    ({ obj }) => {
+      const wire = (obj as Record<string, unknown>)["seal"];
+      return wire === undefined || wire === null
+        ? wire
+        : ObjectSerializer.deserialize(wire, ParcelSeal);
+    },
+    { toClassOnly: true },
+  )
+  readonly seal?: ParcelSeal;
   @Expose({ name: "engine" })
   @Type(() => Runtime)
   /* A nested model that declares additionalProperties keeps its free-form
@@ -238,6 +298,30 @@ export class Workspace {
       );
     }
     if (
+      this.span != null &&
+      (typeof this.span !== "object" || Array.isArray(this.span))
+    ) {
+      throw new TypeError(
+        `span must be an object, got ${Array.isArray(this.span) ? "array" : typeof this.span}`,
+      );
+    }
+    if (
+      this.route != null &&
+      (typeof this.route !== "object" || Array.isArray(this.route))
+    ) {
+      throw new TypeError(
+        `route must be an object, got ${Array.isArray(this.route) ? "array" : typeof this.route}`,
+      );
+    }
+    if (
+      this.parcels != null &&
+      (typeof this.parcels !== "object" || Array.isArray(this.parcels))
+    ) {
+      throw new TypeError(
+        `parcels must be an object, got ${Array.isArray(this.parcels) ? "array" : typeof this.parcels}`,
+      );
+    }
+    if (
       this.engine != null &&
       (typeof this.engine !== "object" || Array.isArray(this.engine))
     ) {
@@ -319,6 +403,18 @@ export class Workspace {
       return false;
     }
     if (!Workspace.__deepEquals(this.channels, (other as Workspace).channels)) {
+      return false;
+    }
+    if (!Workspace.__deepEquals(this.span, (other as Workspace).span)) {
+      return false;
+    }
+    if (!Workspace.__deepEquals(this.route, (other as Workspace).route)) {
+      return false;
+    }
+    if (!Workspace.__deepEquals(this.parcels, (other as Workspace).parcels)) {
+      return false;
+    }
+    if (!Workspace.__deepEquals(this.seal, (other as Workspace).seal)) {
       return false;
     }
     if (!Workspace.__deepEquals(this.engine, (other as Workspace).engine)) {

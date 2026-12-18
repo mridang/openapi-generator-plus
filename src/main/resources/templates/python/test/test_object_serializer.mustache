@@ -1475,6 +1475,15 @@ class TestFixtureModelsOnTheWire:
         box = ObjectSerializer().deserialize('{"kind":"packet","weightKg":1.5}', 'Parcel')
         assert isinstance(box.actual_instance, Packet)
 
+    @pytest.mark.bhv("unions701")
+    def test_a_discriminated_union_decodes_a_value_mapped_to_a_variant_with_no_properties_as_that_plain_object(self) -> None:
+        from {{packageName}}.models.parcel_seal_keyed import ParcelSealKeyed
+
+        bare = ObjectSerializer().deserialize('{"kind":"bare"}', 'ParcelSeal')
+        assert bare.actual_instance == {'kind': 'bare'}
+        keyed = ObjectSerializer().deserialize('{"kind":"keyed","key":"k1"}', 'ParcelSeal')
+        assert isinstance(keyed.actual_instance, ParcelSealKeyed)
+
     @pytest.mark.bhv("models705")
     def test_the_then_and_else_properties_are_optional_and_write_back_and_the_if_condition_is_not_enforced(self) -> None:
         import json

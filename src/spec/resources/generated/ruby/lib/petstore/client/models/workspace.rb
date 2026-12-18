@@ -53,6 +53,10 @@ module Petstore::Client
         stage: 'stage',
         fallback: 'fallback',
         channels: 'channels',
+        span: 'span',
+        route: 'route',
+        parcels: 'parcels',
+        seal: 'seal',
         engine: 'engine',
         host: 'host',
         ipam: 'IPAM',
@@ -72,6 +76,10 @@ module Petstore::Client
         stage: 'Environment',
         fallback: 'Default',
         channels: 'WorkspaceChannels',
+        span: 'Range',
+        route: 'Network',
+        parcels: 'ParcelList',
+        seal: 'ParcelSeal',
         engine: 'Runtime',
         host: 'Platform',
         ipam: 'IPAM',
@@ -153,6 +161,10 @@ module Petstore::Client
       attribute :stage, Types::Any.optional.meta(omittable: true)
       attribute :fallback, Types::Any.optional.meta(omittable: true)
       attribute :channels, Types::Any.optional.meta(omittable: true)
+      attribute :span, Types::Any.optional.meta(omittable: true)
+      attribute :route, Types::Any.optional.meta(omittable: true)
+      attribute :parcels, Types::Any.optional.meta(omittable: true)
+      attribute :seal, Types::Any.optional.meta(omittable: true)
       attribute :engine, Types::Any.optional.meta(omittable: true)
       attribute :host, Types::Any.optional.meta(omittable: true)
       attribute :ipam, Types::Any.optional.meta(omittable: true)

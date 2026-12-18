@@ -165,10 +165,14 @@ final class PhpModelView {
 
     private List<Map<String, Object>> mappings() {
         final List<Map<String, Object>> out = new ArrayList<>();
-        for (final DecidedModel.Mapping mapping : view.discriminatorMapping()) {
+        for (final DecidedModel.Mapping mapping : view.allMapping()) {
+            /* A variant that is no model is decoded by the serializer as a plain object. */
+            final String reference = mapping.plain()
+                    ? "'object'"
+                    : Objects.toString(mapping.typeName(), "") + "::class";
             out.add(Map.of(
                     "value", Objects.toString(mapping.value(), ""),
-                    "typeName", Objects.toString(mapping.typeName(), ""),
+                    "reference", reference,
                     "separator", mapping.last() ? "" : ","));
         }
         return out;

@@ -90,6 +90,8 @@ public final class SwiftModelDescriptor {
                 // Task (issue #300).
                 .qualifiedBuiltin("Task", "_Concurrency.Task")
                 .qualifiedBuiltin("Thread", "Foundation.Thread")
+                // The runtime files use the standard library Range, which a model named Range shadows.
+                .qualifiedBuiltin("Range", "Swift.Range")
                 // A reference to the type inside its own body resolves to a property of the same
                 // name (issue #308), so such a property takes the Value suffix.
                 .forbidsMemberNamedLikeType()

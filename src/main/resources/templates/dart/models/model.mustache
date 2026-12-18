@@ -475,7 +475,7 @@ class {{classname}} {
     switch (disc) {
 {{#mappings}}
       case '{{{value}}}':
-        return {{classname}}({{{typeName}}}.fromJson(json));
+        return {{classname}}({{{decoded}}});
 {{/mappings}}
 {{#fallbacks}}
       default:

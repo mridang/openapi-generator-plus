@@ -423,7 +423,7 @@ public class OpenIdConnectAuthenticator: BaseAuthenticator, HttpAwareAuthenticat
       let range = NSRange(value.startIndex..., in: value)
       guard let match = regex.firstMatch(in: value, options: [], range: range),
         match.numberOfRanges >= 2,
-        let group = Range(match.range(at: 1), in: value)
+        let group = Swift.Range(match.range(at: 1), in: value)
       else {
         return defaultMaxAge
       }

@@ -112,6 +112,11 @@ class SwiftModelDescriptorTest {
     }
 
     @Test
+    void theBuiltinRangeIsQualifiedByItsModule() {
+        assertEquals("Swift.Range", SWIFT.qualifiedBuiltins().get("Range"));
+    }
+
+    @Test
     void theBuiltinTaskIsQualifiedByItsModule() {
         assertEquals("_Concurrency.Task", SWIFT.qualifiedBuiltins().get("Task"));
         assertTrue(SWIFT.suffixedTypeNames().contains("Duration"));

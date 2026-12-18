@@ -15,7 +15,7 @@ import {
   reattachAdditionalProperties,
 } from '../src/object-serializer{{importFileExtension}}';
 import { {{errorPrefix}}Exception, SerializationException } from '../src/errors/index{{importFileExtension}}';
-import { NativeValues, Account, BinaryVault, Category, Department, Employee, EdgeCases, ModelError, ModelResult, Separator, DryFood, WetFood, PetFood, PetPassport, Pet, PetStatusEnum, Order, OrderStatusEnum, TreeNode, Defaults, DefaultsModeEnum, FormatDefaults, StockItem, Priority, Availability, PhotoMetadata, PhotoMetadataLocation, Metadata, PetWithOwner, StrictTag, Ledger, Roster, Tag, RequiredNullable, Tier, Rank, Stage, Subscription, SubscriptionIntervalEnum, Swatch, Reading, Audit, Shipment, Parcel, Letter, Packet, EnumFlags } from '../src/models/index{{importFileExtension}}';
+import { NativeValues, Account, BinaryVault, Category, Department, Employee, EdgeCases, ModelError, ModelResult, Separator, DryFood, WetFood, PetFood, PetPassport, Pet, PetStatusEnum, Order, OrderStatusEnum, TreeNode, Defaults, DefaultsModeEnum, FormatDefaults, StockItem, Priority, Availability, PhotoMetadata, PhotoMetadataLocation, Metadata, PetWithOwner, StrictTag, Ledger, Roster, Tag, RequiredNullable, Tier, Rank, Stage, Subscription, SubscriptionIntervalEnum, Swatch, Reading, Audit, Shipment, Parcel, ParcelSeal, ParcelSealKeyed, Letter, Packet, EnumFlags } from '../src/models/index{{importFileExtension}}';
 // SetPetAvatarThumbnailRequest is a non-discriminated oneOf rendered as a
 // bare type alias (Array<Buffer> | Buffer), so it is a type-only import.
 import type { SetPetAvatarThumbnailRequest } from '../src/models/index{{importFileExtension}}';
@@ -3520,6 +3520,12 @@ describe('toBinary', () => {
       expect((unlisted as Letter).pages).toBe(2);
       expect(ObjectSerializer.deserialize({ pages: 3 }, Parcel)!.getActualInstance()).toBeInstanceOf(Letter);
       expect(ObjectSerializer.deserialize({ kind: 'packet', weightKg: 1.5 }, Parcel)!.getActualInstance()).toBeInstanceOf(Packet);
+    });
+
+    // bhv: unions701
+    test('a discriminated union decodes a value mapped to a variant with no properties as that plain object', () => {
+      expect(ObjectSerializer.deserialize({ kind: 'bare' }, ParcelSeal)!.getActualInstance()).toEqual({ kind: 'bare' });
+      expect(ObjectSerializer.deserialize({ kind: 'keyed', key: 'k1' }, ParcelSeal)!.getActualInstance()).toBeInstanceOf(ParcelSealKeyed);
     });
 
     // bhv: models705

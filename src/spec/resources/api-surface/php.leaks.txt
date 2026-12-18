@@ -561,3 +561,12 @@ class PetstoreClient\Models\DossierStepGate implements Ds\Hashable, Stringable |
 class PetstoreClient\Models\TrackEntry implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\EpisodeEntry implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\CatalogEntryBase implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+PetstoreClient\Models\ParcelList::public function __construct(?int $pageSize = NULL, ?Ds\Vector $parcels = NULL) [doc $parcels: Ds\Vector<PetstoreClient\Models\ParcelListParcelsItem>|null] | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
+PetstoreClient\Models\ParcelList::public function withParcels(?Ds\Vector $parcels): PetstoreClient\Models\ParcelList [doc $parcels: Ds\Vector<PetstoreClient\Models\ParcelListParcelsItem>|null] | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
+PetstoreClient\Models\ParcelList::public readonly ?Ds\Vector $parcels [doc Ds\Vector<PetstoreClient\Models\ParcelListParcelsItem>|null] | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
+class PetstoreClient\Models\Network implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+class PetstoreClient\Models\ParcelList implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+class PetstoreClient\Models\ParcelListParcelsItem implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+class PetstoreClient\Models\ParcelSeal implements Ds\Hashable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+class PetstoreClient\Models\ParcelSealKeyed implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+class PetstoreClient\Models\Range implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections

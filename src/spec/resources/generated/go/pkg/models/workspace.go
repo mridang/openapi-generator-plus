@@ -84,6 +84,10 @@ type Workspace struct {
 	Stage      *Environment          `json:"stage,omitempty"`
 	Fallback   *ModelDefault         `json:"fallback,omitempty"`
 	Channels   *WorkspaceChannels    `json:"channels,omitempty"`
+	Span       *ModelRange           `json:"span,omitempty"`
+	Route      *Network              `json:"route,omitempty"`
+	Parcels    *ParcelList           `json:"parcels,omitempty"`
+	Seal       *ParcelSeal           `json:"seal,omitempty"`
 	Engine     *Runtime              `json:"engine,omitempty"`
 	Host       *Platform             `json:"host,omitempty"`
 	IPAM       *IPAM                 `json:"IPAM,omitempty"`
@@ -190,6 +194,54 @@ func (o Workspace) WithoutChannels() Workspace {
 	return o
 }
 
+// WithSpan returns a copy of the model with Span replaced; the receiver is unchanged.
+func (o Workspace) WithSpan(value ModelRange) Workspace {
+	o.Span = &value
+	return o
+}
+
+// WithoutSpan returns a copy of the model with Span left unset; the receiver is unchanged.
+func (o Workspace) WithoutSpan() Workspace {
+	o.Span = nil
+	return o
+}
+
+// WithRoute returns a copy of the model with Route replaced; the receiver is unchanged.
+func (o Workspace) WithRoute(value Network) Workspace {
+	o.Route = &value
+	return o
+}
+
+// WithoutRoute returns a copy of the model with Route left unset; the receiver is unchanged.
+func (o Workspace) WithoutRoute() Workspace {
+	o.Route = nil
+	return o
+}
+
+// WithParcels returns a copy of the model with Parcels replaced; the receiver is unchanged.
+func (o Workspace) WithParcels(value ParcelList) Workspace {
+	o.Parcels = &value
+	return o
+}
+
+// WithoutParcels returns a copy of the model with Parcels left unset; the receiver is unchanged.
+func (o Workspace) WithoutParcels() Workspace {
+	o.Parcels = nil
+	return o
+}
+
+// WithSeal returns a copy of the model with Seal replaced; the receiver is unchanged.
+func (o Workspace) WithSeal(value ParcelSeal) Workspace {
+	o.Seal = &value
+	return o
+}
+
+// WithoutSeal returns a copy of the model with Seal left unset; the receiver is unchanged.
+func (o Workspace) WithoutSeal() Workspace {
+	o.Seal = nil
+	return o
+}
+
 // WithEngine returns a copy of the model with Engine replaced; the receiver is unchanged.
 func (o Workspace) WithEngine(value Runtime) Workspace {
 	o.Engine = &value
@@ -289,6 +341,26 @@ func (o *Workspace) UnmarshalJSON(data []byte) error {
 	}
 	if value, ok := members["channels"]; ok {
 		if err := unmarshalValue(value, &out.Channels); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["span"]; ok {
+		if err := unmarshalValue(value, &out.Span); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["route"]; ok {
+		if err := unmarshalValue(value, &out.Route); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["parcels"]; ok {
+		if err := unmarshalValue(value, &out.Parcels); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["seal"]; ok {
+		if err := unmarshalValue(value, &out.Seal); err != nil {
 			return err
 		}
 	}

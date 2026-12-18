@@ -516,8 +516,8 @@ internal enum ObjectSerializer {
   /// The shape of a JSON document as byte ranges of its original text, so
   /// a rewrite re-emits every string and number exactly as received.
   private enum JsonShape: Sendable {
-    case scalar(Range<Int>)
-    case number(Range<Int>, integral: Bool)
+    case scalar(Swift.Range<Int>)
+    case number(Swift.Range<Int>, integral: Bool)
     case array([JsonShape])
     case object([JsonMember])
   }
@@ -526,7 +526,7 @@ internal enum ObjectSerializer {
   /// the value.
   private struct JsonMember: Sendable {
     let key: String
-    let raw: Range<Int>
+    let raw: Swift.Range<Int>
     let value: JsonShape
   }
 
@@ -576,7 +576,7 @@ internal enum ObjectSerializer {
       }
     }
 
-    private mutating func parseString() -> Range<Int>? {
+    private mutating func parseString() -> Swift.Range<Int>? {
       let start = index
       index += 1
       while index < bytes.count {
@@ -691,7 +691,7 @@ internal enum ObjectSerializer {
     }
 
     /// Decodes a quoted key so `"a"` and `"a"` count as the same key.
-    private func decodeKey(_ raw: Range<Int>) -> String {
+    private func decodeKey(_ raw: Swift.Range<Int>) -> String {
       let text = bytes[raw]
       if !text.contains(0x5C) {
         return String(decoding: text.dropFirst().dropLast(), as: UTF8.self)
