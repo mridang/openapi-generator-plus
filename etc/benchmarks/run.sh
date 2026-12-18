@@ -243,7 +243,7 @@ profile() {
       ;;
     kotlin)
       IMAGE="gradle:9-jdk21@sha256:4a011ed0edfe2feb7dace27d1fedf22caf217918b59932a95605cb7beec142c4"
-      BUILD="gradle assemble compileTestKotlinJvm --console=plain"
+      BUILD="export GRADLE_OPTS=\"-Dorg.gradle.jvmargs=-Xmx6g -Dkotlin.daemon.jvmargs=-Xmx6g\"; gradle assemble compileTestKotlinJvm --console=plain"
       SMOKE_FILE="kotlin.kt"
       # The examples source set is compiled with the tests; the smoke program takes the place of the
       # quickstart there, so runQuickstart runs it with the SDK's own test runtime class path.
