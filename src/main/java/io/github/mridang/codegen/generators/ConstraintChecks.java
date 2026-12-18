@@ -220,6 +220,15 @@ public final class ConstraintChecks {
 
     @Nullable
     private static String nestedItemsModel(CodegenProperty prop) {
+        // A child that restates the array its parent declares as a union holds the parent's type, which is
+        // no list: only the decided type says what the generated property is.
+        final Object decided = prop.vendorExtensions.get("decided");
+        if (decided instanceof DecidedModel.Field) {
+            final Shape shape = ((DecidedModel.Field) decided).shape();
+            if (shape != null && !shape.list()) {
+                return null;
+            }
+        }
         return prop.isArray && prop.items != null && prop.items.isModel ? prop.items.complexType : null;
     }
 

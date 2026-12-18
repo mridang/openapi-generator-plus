@@ -2164,6 +2164,37 @@ paths:
         '400':
           description: Invalid Order
 
+  /store/ledgers/{accountId}/{path}:
+    get:
+      tags:
+        - store
+      summary: Read a ledger entry, whose path parameter is named like a local of the generated method
+      description: The query parameter has the wire name of a path parameter, and the path parameter is named path.
+      operationId: getLedgerEntry
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: path
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: accountId
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
   /store/allowance:
     post:
       tags:
