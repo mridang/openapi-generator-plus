@@ -437,7 +437,7 @@ Java is decided separately. A schema named `File` is a model and is referenced a
 
 **Decision.** The 3.2 `prefixEncoding` and `itemEncoding` describe the parts of a multipart body whose schema is an array: unnamed parts in order, each with its own encoding. The SDKs build multipart bodies only from an object schema (one named part per property), so supporting them needs a new request body kind (an ordered list of unnamed parts, with per-position encoding) in all twelve transports, a new public argument shape, and a fixture that only a 3.2 document can hold, while the petstore must stay 3.1 for the mock server. The per-part machinery it would use (a part's Content-Type and headers) exists since D166. The work is left open in #69 rather than built half-way (#69).
 
-**Consequences.** A 3.2 document that declares them still loads; the keywords are reported by the 3.1 reader and ignored, and such a body is generated as it was before.
+**Consequences.** A 3.2 document that declares them still loads; the keywords are carried and reported by the 3.2 loader (D286), and such a body is generated as it was before.
 
 ## D180: The public API guard is built from each documentation tool's own output
 
@@ -1028,7 +1028,7 @@ Decision D251: the generated test suite that checks the generator against the pe
 
 Nothing below is decided. Each item is an open issue, and the list can change.
 
-* [#69](https://github.com/mridang/openapi-generator-plus/issues/69): positional multipart parts with `prefixEncoding` and `itemEncoding` (deferred by D172).
+* [#69](https://github.com/mridang/openapi-generator-plus/issues/69): positional multipart parts with `prefixEncoding` and `itemEncoding` (deferred by D172; the loader reports them, D286).
 * [#85](https://github.com/mridang/openapi-generator-plus/issues/85): typed tuples for `prefixItems` (deferred by D188).
 * [#111](https://github.com/mridang/openapi-generator-plus/issues/111): test the minimum supported runtimes (the code fences are compiled already).
 * [#115](https://github.com/mridang/openapi-generator-plus/issues/115): cover the Dart browser client and derive the keyword lists from the toolchains.
@@ -1045,3 +1045,13 @@ Nothing below is decided. Each item is an open issue, and the list can change.
 **Decision.** Option 2. A 2xx `multipart/mixed` media type that declares an item schema (`itemSchema` in 3.2, `x-oai-itemSchema` in 3.0 and 3.1) is a JSON Lines operation: `<op>Stream` returns the same stream type, typed by the item schema, with no buffered method. The loader and `StreamedMediaTypeRule` mark such a media type with the generator-owned `x-oas32-sequential` extension, because once `itemSchema` has become `schema` a sequential body cannot otherwise be told from a multipart object; only `DecidedStream` reads the mark. The stream class picks its framing from the response: record mode when built for a JSON text sequence, parts mode when the response `Content-Type` is `multipart/mixed`, lines otherwise. Parts follow RFC 2046: the `boundary` parameter names the delimiter, the preamble and epilogue are ignored, part headers are skipped and each part body is decoded as JSON. A blank part is skipped, parts are numbered from 1, a part that does not decode raises a serialization error naming its number and ends the stream, a last part with no closing delimiter is decoded, and a response with no boundary is a serialization error. The tests are `streaming039` to `streaming044` in all twelve languages.
 
 **Consequences.** The petstore fixture gains `exportOrderParts` and the 3.2 fixture `streamLedgerParts`. `OnlyAllowJsonRule` now keeps `multipart/mixed`. Request bodies of sequential types stay deferred.
+
+## D286: Positional multipart encodings are reported, not dropped
+
+**Context.** OpenAPI 3.2 adds `prefixEncoding` and `itemEncoding` to a multipart Media Type Object, for unnamed, ordered parts ([#69](https://github.com/mridang/openapi-generator-plus/issues/69)). D172 deferred them because an ordered list of unnamed parts needs a new request body kind and a new public argument in all twelve transports. Until then the stock reader dropped both keywords with no message, so a document that relied on them was generated as if they were absent.
+
+**Options.** (1) Generate the ordered parts now in all twelve SDKs. (2) Keep the keywords out of the loader as before. (3) Carry them to carriers and report them as not generated, as the other 3.2 gaps are.
+
+**Decision.** Option 3. The 3.2 loader moves `prefixEncoding` and `itemEncoding` to the carriers `x-oas32-prefixEncoding` and `x-oas32-itemEncoding` and warns once per media type: that the parts are not generated yet and the body is sent with its named parts only. A positional encoding on a media type that is not multipart is reported as ignored, and one beside `encoding` as exclusive, as the specification requires. Under `strictSpec` each warning fails the run, as any other loader warning does. The generated output is unchanged. Option 1 waits for the public argument shape of an ordered body, which is an owner decision (the design in [docs/design/openapi-31-32.md](design/openapi-31-32.md), R9), and nested `encoding` inside a part is still not read.
+
+**Consequences.** #69 stays open. The generated SDKs of a document that declares the positional keywords do not contain the unnamed parts, but the user now sees the warning instead of silence. Test: `OpenApi32ParserExtensionTest`, the four `positional` and `multipart` cases.
