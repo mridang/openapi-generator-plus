@@ -3193,6 +3193,12 @@ streaming035 | A JSON sequence record may span several lines
 streaming036 | An empty JSON sequence record is skipped
 streaming037 | A JSON sequence record that does not decode names its 1-based record number and ends the stream
 streaming038 | A JSON sequence body with no record separator is a serialization error naming record 1
+streaming039 | A multipart/mixed stream yields one decoded item per part and ignores the preamble and the epilogue
+streaming040 | A multipart part may span several lines
+streaming041 | An empty multipart part is skipped
+streaming042 | A multipart part that does not decode names its 1-based part number and ends the stream
+streaming043 | A multipart body whose last part has no closing delimiter is still decoded
+streaming044 | A multipart/mixed response with no boundary is a serialization error
 streaming002 | A JSON Lines stream yields one decoded item per line and skips blank lines
 streaming003 | A JSON Lines stream accepts CRLF line ends and a last line without a newline
 streaming004 | A JSON Lines line that does not decode raises a serialization error naming the 1-based line and ends the stream after the items before it

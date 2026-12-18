@@ -73,7 +73,7 @@ final class EventStream
         if ($contentType !== null && preg_match('~^\s*multipart/mixed\s*(?:;|$)~i', $contentType) === 1) {
             $boundary = '';
             if (preg_match('~;\s*boundary\s*=\s*(?:"([^"]*)"|([^;\s]*))~i', $contentType, $found) === 1) {
-                $boundary = ($found[1] ?? '') !== '' ? $found[1] : ($found[2] ?? '');
+                $boundary = $found[1] !== '' ? $found[1] : ($found[2] ?? '');
             }
             yield from self::parts($source, $decoder, $maxLineBytes, $method, $path, $boundary);
 
