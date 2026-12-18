@@ -2654,18 +2654,24 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (generated == null || ownerWire == null) {
             return null;
         }
-        for (final DecidedModel model : generated.models().values()) {
-            if (model.id().key().indexOf('#') < 0 && model.typeName().equals(currentModelClassname())) {
-                for (final DecidedModel.Field field : model.fields()) {
-                    if (ownerWire.equals(field.wireName()) && field.inlineEnum() != null) {
-                        for (final DecidedModel.Member member : field.inlineEnum().members()) {
-                            if (wire.equals(member.wire())) {
-                                return member.name();
-                            }
-                        }
-                    }
+        for (final DecidedModel enumeration : generated.models().values()) {
+            final String key = enumeration.id().key();
+            final int hash = key.indexOf('#');
+            if (hash < 0) {
+                continue;
+            }
+            String location = key.substring(hash + 1);
+            while (location.length() > 4 && location.endsWith("Item") && !ownerWire.endsWith("Item")) {
+                location = location.substring(0, location.length() - 4);
+            }
+            final DecidedModel owner = generated.models().get(ModelId.of(key.substring(0, hash)));
+            if (owner == null || !owner.typeName().equals(currentModelClassname()) || !ownerWire.equals(location)) {
+                continue;
+            }
+            for (final DecidedModel.Member member : enumeration.members()) {
+                if (wire.equals(member.wire())) {
+                    return member.name();
                 }
-                return null;
             }
         }
         return null;
