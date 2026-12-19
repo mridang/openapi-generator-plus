@@ -250,15 +250,15 @@ internal static class ValueSerializer
         {
             return null;
         }
-        string bare = chosen.Split(';')[0].Trim().ToLowerInvariant();
+        string bare = chosen.Split(';')[0].Trim();
         foreach (string entry in allowed)
         {
             if (
-                entry == bare
+                string.Equals(entry, bare, StringComparison.OrdinalIgnoreCase)
                 || entry == "*/*"
                 || (
                     entry.EndsWith("/*", StringComparison.Ordinal)
-                    && bare.StartsWith(entry[..^1], StringComparison.Ordinal)
+                    && bare.StartsWith(entry[..^1], StringComparison.OrdinalIgnoreCase)
                 )
             )
             {
