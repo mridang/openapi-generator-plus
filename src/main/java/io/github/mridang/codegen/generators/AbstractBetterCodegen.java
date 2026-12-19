@@ -9990,8 +9990,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * rewritten; a file that is rewritten differs only by the marks.
      */
     void enforceMaxLineLength() {
-        LineLengthGuard.enforce(Path.of(getOutputDir()), maxLineLength(), this::markLongLine,
-                GenerationThreads.resolve(additionalProperties.get(GenerationThreads.OPTION)));
+        final int threads = GenerationThreads.resolve(additionalProperties.get(GenerationThreads.OPTION));
+        final long start = System.nanoTime();
+        LineLengthGuard.enforce(Path.of(getOutputDir()), maxLineLength(), this::markLongLine, threads);
+        LOGGER.info("Line length guard: {} ms on {} thread(s)", (System.nanoTime() - start) / 1_000_000, threads);
     }
 
     /**

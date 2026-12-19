@@ -601,10 +601,39 @@ public final class RawSpecReader {
             return null;
         }
         try {
-            return Yaml.mapper().readTree(new File(location));
+            final File file = new File(location);
+            final String key = file.getAbsolutePath() + '|' + file.lastModified() + '|' + file.length();
+            final Cached cached = lastRead.get();
+            if (cached != null && cached.key.equals(key)) {
+                final JsonNode kept = cached.tree.get();
+                if (kept != null) {
+                    return kept;
+                }
+            }
+            final JsonNode tree = Yaml.mapper().readTree(file);
+            lastRead.set(new Cached(key, new java.lang.ref.SoftReference<>(tree)));
+            return tree;
         } catch (IOException e) {
             LOGGER.debug("Cannot read {} as the raw specification: {}", location, e.getMessage());
             return null;
+        }
+    }
+
+    /**
+     * The tree of the document read last. A generation asks for the raw document about ten times, and parsing a large
+     * specification each time costs as much as the other readers together; every reader only reads the tree (a change
+     * is made on a copy). The key holds the file's path, change time and size, so an edited file is read again.
+     */
+    private static final java.util.concurrent.atomic.AtomicReference<Cached> lastRead =
+            new java.util.concurrent.atomic.AtomicReference<>();
+
+    private static final class Cached {
+        private final String key;
+        private final java.lang.ref.SoftReference<JsonNode> tree;
+
+        Cached(final String key, final java.lang.ref.SoftReference<JsonNode> tree) {
+            this.key = key;
+            this.tree = tree;
         }
     }
 
