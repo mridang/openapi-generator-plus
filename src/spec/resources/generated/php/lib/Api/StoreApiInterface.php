@@ -50,6 +50,7 @@ use PetstoreClient\Api\Options\GetTreeOptions;
 use PetstoreClient\Api\Options\GetWorkspaceOptions;
 use PetstoreClient\Api\Options\HeadMemoOptions;
 use PetstoreClient\Api\Options\ListNativeAmountsOptions;
+use PetstoreClient\Api\Options\LookupAccountOptions;
 use PetstoreClient\Api\Options\OptionsMemoOptions;
 use PetstoreClient\Api\Options\PatchMemoOptions;
 use PetstoreClient\Api\Options\PlaceOrderOptions;
@@ -385,6 +386,8 @@ interface StoreApiInterface
      * @param GetMemoOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
+     * @throws \PetstoreClient\Errors\ServerException on HTTP 5XX
      */
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getMemo(string $memoId, ?GetMemoServer $server = null, ?GetMemoOptions $options = null): \PetstoreClient\Models\Memo;
@@ -395,6 +398,8 @@ interface StoreApiInterface
      * @return ApiResult<\PetstoreClient\Models\Memo>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
+     * @throws \PetstoreClient\Errors\ServerException on HTTP 5XX
      */
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getMemoWithHttpInfo(string $memoId, ?GetMemoServer $server = null, ?GetMemoOptions $options = null): ApiResult;
@@ -608,6 +613,22 @@ interface StoreApiInterface
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function listNativeAmountsWithHttpInfo(?ListNativeAmountsOptions $options = null): ApiResult;
+
+    /**
+     * Looks an account up by a password-formatted query and header value
+     * @param LookupAccountOptions $options Options for query, header, form, and cookie parameters
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function lookupAccount(LookupAccountOptions $options): \PetstoreClient\Models\Account;
+
+    /**
+     * @param LookupAccountOptions $options Options for query, header, form, and cookie parameters
+     * @return ApiResult<\PetstoreClient\Models\Account>
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function lookupAccountWithHttpInfo(LookupAccountOptions $options): ApiResult;
 
     /**
      * Lists the methods a memo accepts with an OPTIONS request

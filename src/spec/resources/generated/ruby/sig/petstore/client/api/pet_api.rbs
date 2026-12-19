@@ -111,6 +111,10 @@ module Petstore::Client
       def get_pet_passport_with_http_info: (Integer pet_id, ?Options::GetPetPassportOptions? options) -> ::Petstore::Client::ApiResult[Models::PetPassport]
       def get_pet_photo: (Integer pet_id, Integer photo_id, ?Options::GetPetPhotoOptions? options) -> ::Petstore::Client::ByteStream
       def get_pet_photo_with_http_info: (Integer pet_id, Integer photo_id, ?Options::GetPetPhotoOptions? options) -> ::Petstore::Client::ApiResult[::Petstore::Client::ByteStream]
+      def get_pet_photo_jpeg: (Integer pet_id, Integer photo_id, ?Options::GetPetPhotoJpegOptions? options) -> ::Petstore::Client::ByteStream
+      def get_pet_photo_jpeg_with_http_info: (Integer pet_id, Integer photo_id, ?Options::GetPetPhotoJpegOptions? options) -> ::Petstore::Client::ApiResult[::Petstore::Client::ByteStream]
+      def get_pet_photo_png: (Integer pet_id, Integer photo_id, ?Options::GetPetPhotoPngOptions? options) -> ::Petstore::Client::ByteStream
+      def get_pet_photo_png_with_http_info: (Integer pet_id, Integer photo_id, ?Options::GetPetPhotoPngOptions? options) -> ::Petstore::Client::ApiResult[::Petstore::Client::ByteStream]
       def get_pet_summary: (Integer pet_id, Date as_of, Options::GetPetSummaryOptions options) -> String
       def get_pet_summary_with_http_info: (Integer pet_id, Date as_of, Options::GetPetSummaryOptions options) -> ::Petstore::Client::ApiResult[String]
       def get_pet_tag: (Integer pet_id, String tag_name, ?Options::GetPetTagOptions? options) -> Models::Pet
@@ -225,6 +229,10 @@ module Petstore::Client
       def get_pet_passport_with_http_info: (Integer pet_id, ?Options::GetPetPassportOptions? options) -> ::Petstore::Client::ApiResult[Models::PetPassport]
       def get_pet_photo: (Integer pet_id, Integer photo_id, ?Options::GetPetPhotoOptions? options) -> ::Petstore::Client::ByteStream
       def get_pet_photo_with_http_info: (Integer pet_id, Integer photo_id, ?Options::GetPetPhotoOptions? options) -> ::Petstore::Client::ApiResult[::Petstore::Client::ByteStream]
+      def get_pet_photo_jpeg: (Integer pet_id, Integer photo_id, ?Options::GetPetPhotoJpegOptions? options) -> ::Petstore::Client::ByteStream
+      def get_pet_photo_jpeg_with_http_info: (Integer pet_id, Integer photo_id, ?Options::GetPetPhotoJpegOptions? options) -> ::Petstore::Client::ApiResult[::Petstore::Client::ByteStream]
+      def get_pet_photo_png: (Integer pet_id, Integer photo_id, ?Options::GetPetPhotoPngOptions? options) -> ::Petstore::Client::ByteStream
+      def get_pet_photo_png_with_http_info: (Integer pet_id, Integer photo_id, ?Options::GetPetPhotoPngOptions? options) -> ::Petstore::Client::ApiResult[::Petstore::Client::ByteStream]
       def get_pet_summary: (Integer pet_id, Date as_of, Options::GetPetSummaryOptions options) -> String
       def get_pet_summary_with_http_info: (Integer pet_id, Date as_of, Options::GetPetSummaryOptions options) -> ::Petstore::Client::ApiResult[String]
       def get_pet_tag: (Integer pet_id, String tag_name, ?Options::GetPetTagOptions? options) -> Models::Pet

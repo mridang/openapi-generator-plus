@@ -1562,6 +1562,68 @@ impl PetApiTrait for FakePetApi {
         let failure = self.failure();
         async move { Err(failure) }
     }
+    fn get_pet_photo_jpeg(
+        &self,
+        pet_id: i64,
+        photo_id: i64,
+        options: Option<&GetPetPhotoJpegOptions>,
+    ) -> impl Future<Output = Result<ByteStream, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "get_pet_photo_jpeg({:?},{:?}, options={})",
+            pet_id,
+            photo_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn get_pet_photo_jpeg_with_http_info(
+        &self,
+        pet_id: i64,
+        photo_id: i64,
+        options: Option<&GetPetPhotoJpegOptions>,
+    ) -> impl Future<Output = Result<ApiResult<ByteStream>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "get_pet_photo_jpeg_with_http_info({:?},{:?}, options={})",
+            pet_id,
+            photo_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+    fn get_pet_photo_png(
+        &self,
+        pet_id: i64,
+        photo_id: i64,
+        options: Option<&GetPetPhotoPngOptions>,
+    ) -> impl Future<Output = Result<ByteStream, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "get_pet_photo_png({:?},{:?}, options={})",
+            pet_id,
+            photo_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn get_pet_photo_png_with_http_info(
+        &self,
+        pet_id: i64,
+        photo_id: i64,
+        options: Option<&GetPetPhotoPngOptions>,
+    ) -> impl Future<Output = Result<ApiResult<ByteStream>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "get_pet_photo_png_with_http_info({:?},{:?}, options={})",
+            pet_id,
+            photo_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
     fn get_pet_summary(
         &self,
         pet_id: i64,
@@ -3455,6 +3517,29 @@ impl StoreApiTrait for FakeStoreApi {
         let failure = self.failure();
         async move { Err(failure) }
     }
+    fn lookup_account(
+        &self,
+        options: Option<&LookupAccountOptions>,
+    ) -> impl Future<Output = Result<Account, petstore::Error>> {
+        self.calls
+            .lock()
+            .expect("calls lock")
+            .push(format!("lookup_account( options={})", options.is_some()));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn lookup_account_with_http_info(
+        &self,
+        options: Option<&LookupAccountOptions>,
+    ) -> impl Future<Output = Result<ApiResult<Account>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "lookup_account_with_http_info( options={})",
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
     fn options_memo(
         &self,
         memo_id: String,
@@ -3946,6 +4031,10 @@ fn every_api_group_has_an_interface_listing_its_operations_and_the_with_http_inf
     assert!(pet_listed.contains(&"get_pet_passport_with_http_info".to_string()));
     assert!(pet_listed.contains(&"get_pet_photo".to_string()));
     assert!(pet_listed.contains(&"get_pet_photo_with_http_info".to_string()));
+    assert!(pet_listed.contains(&"get_pet_photo_jpeg".to_string()));
+    assert!(pet_listed.contains(&"get_pet_photo_jpeg_with_http_info".to_string()));
+    assert!(pet_listed.contains(&"get_pet_photo_png".to_string()));
+    assert!(pet_listed.contains(&"get_pet_photo_png_with_http_info".to_string()));
     assert!(pet_listed.contains(&"get_pet_summary".to_string()));
     assert!(pet_listed.contains(&"get_pet_summary_with_http_info".to_string()));
     assert!(pet_listed.contains(&"get_pet_tag".to_string()));
@@ -4083,6 +4172,8 @@ fn every_api_group_has_an_interface_listing_its_operations_and_the_with_http_inf
     assert!(store_listed.contains(&"head_memo_with_http_info".to_string()));
     assert!(store_listed.contains(&"list_native_amounts".to_string()));
     assert!(store_listed.contains(&"list_native_amounts_with_http_info".to_string()));
+    assert!(store_listed.contains(&"lookup_account".to_string()));
+    assert!(store_listed.contains(&"lookup_account_with_http_info".to_string()));
     assert!(store_listed.contains(&"options_memo".to_string()));
     assert!(store_listed.contains(&"options_memo_with_http_info".to_string()));
     assert!(store_listed.contains(&"patch_memo".to_string()));

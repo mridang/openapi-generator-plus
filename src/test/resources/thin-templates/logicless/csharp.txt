@@ -484,5 +484,9 @@ loop nullables
 loop nullDefaults
 loop vendorExtensions.op.scopedCalls
 loop schemes
+loop sensitiveHeaderNames
+loop sensitiveHeaderWords
+template csharp/secret_string.mustache
+template csharp/test/SecretStringTest.mustache
 loop vendorExtensions.cs.orderedTable
 loop vendorExtensions.cs.orderedNames

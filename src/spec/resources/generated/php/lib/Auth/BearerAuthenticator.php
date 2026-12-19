@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace PetstoreClient\Auth;
 
 use PetstoreClient\CancellationToken;
+use PetstoreClient\SecretString;
 
 /**
  * Authenticator for HTTP Bearer token authentication.
@@ -24,7 +25,7 @@ use PetstoreClient\CancellationToken;
 class BearerAuthenticator extends BaseAuthenticator
 {
     private readonly string $host;
-    private readonly ?string $token;
+    private readonly ?SecretString $token;
 
     /** @var (\Closure(): string)|null */
     private readonly ?\Closure $tokenProvider;
@@ -39,9 +40,12 @@ class BearerAuthenticator extends BaseAuthenticator
      */
     public function __construct(
         string $host,
-        #[\SensitiveParameter] ?string $token = null,
+        #[\SensitiveParameter] string|SecretString|null $token = null,
         ?\Closure $tokenProvider = null
     ) {
+        if ($token instanceof SecretString) {
+            $token = $token->expose();
+        }
         if ($token !== null && $tokenProvider instanceof \Closure) {
             throw new \InvalidArgumentException('Pass either a bearer token or a token provider, not both');
         }
@@ -60,7 +64,7 @@ class BearerAuthenticator extends BaseAuthenticator
             $this->assertValidToken($token);
         }
         $this->host = $host;
-        $this->token = $token;
+        $this->token = $token === null ? null : new SecretString($token);
         $this->tokenProvider = $tokenProvider;
     }
 
@@ -100,7 +104,7 @@ class BearerAuthenticator extends BaseAuthenticator
         /* Dedupe "Bearer " prefix (case-insensitive ASCII): tokens read
          * from env files are commonly stored already-prefixed; emitting
          * "Bearer Bearer xyz" would otherwise silently break auth. */
-        $value = $this->token;
+        $value = $this->token?->expose();
         if ($value === null) {
             $provider = $this->tokenProvider;
             assert($provider instanceof \Closure);

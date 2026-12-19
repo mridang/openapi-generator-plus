@@ -1,9 +1,10 @@
 {{>api_info}}
 
+import { {{secretTypeName}} } from '../../src/secret-string{{importFileExtension}}';
 import { ResponseHeaders } from '../../src/response-headers{{importFileExtension}}';
 import * as http from 'node:http';
 import { GetMemoServerMemos, StoreApi } from '../../src/api/store-api{{importFileExtension}}';
-import { GetMemoResponseHeaders } from '../../src/api/options/index{{importFileExtension}}';
+import { GetMemo404ResponseHeaders, GetMemoResponseHeaders, GetMemoServerResponseHeaders } from '../../src/api/options/index{{importFileExtension}}';
 import { Configuration } from '../../src/configuration{{importFileExtension}}';
 import { DefaultApiClient } from '../../src/default-api-client{{importFileExtension}}';
 import { TransportOptions } from '../../src/transport-options{{importFileExtension}}';
@@ -72,6 +73,22 @@ describe('StoreApi', () => {
 
     expect(failure).toBeInstanceOf(SerializationException);
     expect((failure as SerializationException).message).toBe("Response header 'X-Expires-At' is not a valid date-time: 'soon'");
+  });
+
+  // bhv: headers802
+  test('a 404 response header is read into its own typed headers type leaving absent ones empty', () => {
+    const headers = GetMemo404ResponseHeaders.from(new ResponseHeaders({ 'x-request-id': 'r1', 'RETRY-AFTER': '7' }));
+    const absent = GetMemo404ResponseHeaders.from(new ResponseHeaders());
+
+    expect([headers.xRequestId, headers.retryAfter, absent.xRequestId, absent.retryAfter]).toEqual(['r1', 7, undefined, undefined]);
+  });
+
+  // bhv: headers803
+  test('a 5XX response header is read into its own typed headers type leaving absent ones empty', () => {
+    const headers = GetMemoServerResponseHeaders.from(new ResponseHeaders({ 'x-trace-id': 't1' }));
+    const absent = GetMemoServerResponseHeaders.from(new ResponseHeaders());
+
+    expect([headers.xTraceId, absent.xTraceId]).toEqual(['t1', undefined]);
   });
 
   // bhv: operations102
@@ -489,12 +506,12 @@ describe('StoreApi response shapes', () => {
         Configuration.builder().baseUrl(`http://127.0.0.1:${addr.port}`).build(),
       );
 
-      const result = await accountApi.createAccount(new Account({ username: 'u', password: 'p' }));
+      const result = await accountApi.createAccount(new Account({ username: 'u', password: new {{secretTypeName}}('p') }));
 
       expect(JSON.parse(sentBody)).toEqual({ username: 'u', password: 'p' });
       expect(result).toBeInstanceOf(Account);
       expect(result.id).toBe(7n);
-      expect(result.password).toBe('p');
+      expect(result.password?.{{secretAccessor}}()).toBe('p');
     } finally {
       server.close();
     }

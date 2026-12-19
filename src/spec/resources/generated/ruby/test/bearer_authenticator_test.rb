@@ -390,4 +390,11 @@ describe 'BearerAuthenticator', 'token refusal at construction' do
 
     _(error.message).must_equal 'Bearer token must not be empty'
   end
+
+  # bhv: authsecret001
+  it 'a secret token is accepted like the plain token and sent as its value' do
+    auth = Petstore::Client::Auth::BearerAuthenticator.new('https://api.example.com', Petstore::Client::SecretString.new('opaque-value'))
+    _(auth.auth_headers).must_equal({ 'Authorization' => 'Bearer opaque-value' })
+    _(auth.inspect).wont_include 'opaque-value'
+  end
 end

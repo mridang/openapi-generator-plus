@@ -15,6 +15,7 @@ import 'package:decimal/decimal.dart';
 
 import 'errors/serialization_exception.dart';
 import 'iso8601_duration.dart';
+import 'secret_string.dart';
 /* SerializationException is declared in the errors directory with every other
  * SDK error; re-exported here so the models that raise it keep importing one
  * file. */
@@ -935,6 +936,7 @@ bool _isIpv6Address(String text) {
 String stringify(Object? value) {
   if (value == null) return '';
 
+  if (value is SecretString) return value.expose();
   if (value is Uint8List) return base64Encode(value);
   if (value is bool) return value ? 'true' : 'false';
   if (value is DateTime) return formatDateTimeOffset(value);

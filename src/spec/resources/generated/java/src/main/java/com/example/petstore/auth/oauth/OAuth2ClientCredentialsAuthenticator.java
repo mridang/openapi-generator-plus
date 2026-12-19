@@ -11,6 +11,7 @@
 package com.example.petstore.auth.oauth;
 
 import com.example.petstore.ApiClient;
+import com.example.petstore.SecretString;
 import com.example.petstore.auth.HttpAwareAuthenticator;
 import java.util.Base64;
 import java.util.Collections;
@@ -30,7 +31,7 @@ public class OAuth2ClientCredentialsAuthenticator implements HttpAwareAuthentica
 
   private final String host;
   private final String clientId;
-  private final String clientSecret;
+  private final SecretString clientSecret;
   private final String tokenUrl;
   private final List<String> scopes;
   private final ClientAuthMethod clientAuthMethod;
@@ -52,6 +53,25 @@ public class OAuth2ClientCredentialsAuthenticator implements HttpAwareAuthentica
   }
 
   /**
+   * Create a new client credentials authenticator from a client secret held as a {@link
+   * SecretString}.
+   *
+   * @param host API base URL
+   * @param clientId OAuth2 client ID
+   * @param clientSecret OAuth2 client secret
+   * @param tokenUrl token endpoint URL
+   * @param scopes requested scopes
+   */
+  public OAuth2ClientCredentialsAuthenticator(
+      String host,
+      String clientId,
+      SecretString clientSecret,
+      String tokenUrl,
+      List<String> scopes) {
+    this(host, clientId, clientSecret.expose(), tokenUrl, scopes);
+  }
+
+  /**
    * Create a new client credentials authenticator.
    *
    * @param host API base URL
@@ -70,7 +90,7 @@ public class OAuth2ClientCredentialsAuthenticator implements HttpAwareAuthentica
       ClientAuthMethod clientAuthMethod) {
     this.host = host;
     this.clientId = clientId;
-    this.clientSecret = clientSecret;
+    this.clientSecret = new SecretString(clientSecret);
     this.tokenUrl = tokenUrl;
     this.scopes = List.copyOf(scopes);
     this.clientAuthMethod = clientAuthMethod;
@@ -136,7 +156,7 @@ public class OAuth2ClientCredentialsAuthenticator implements HttpAwareAuthentica
               .replace("*", "%2A")
               .replace("%7E", "~");
       String encodedSecret =
-          java.net.URLEncoder.encode(clientSecret, java.nio.charset.StandardCharsets.UTF_8)
+          java.net.URLEncoder.encode(clientSecret.expose(), java.nio.charset.StandardCharsets.UTF_8)
               .replace("*", "%2A")
               .replace("%7E", "~");
       String credentials =
@@ -147,7 +167,7 @@ public class OAuth2ClientCredentialsAuthenticator implements HttpAwareAuthentica
       extraHeaders.put("Authorization", "Basic " + credentials);
     } else {
       params.put("client_id", clientId);
-      params.put("client_secret", clientSecret);
+      params.put("client_secret", clientSecret.expose());
     }
     if (!scopes.isEmpty()) {
       params.put("scope", String.join(" ", scopes));

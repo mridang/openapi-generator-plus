@@ -294,6 +294,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             filePlan.add("api_stream_response.mustache", invokerFolder, "ApiStreamResponse.cs");
             filePlan.add("body_source.mustache", invokerFolder, "BodySource.cs");
             filePlan.add("byte_stream.mustache", invokerFolder, "ByteStream.cs");
+            filePlan.add("secret_string.mustache", invokerFolder, "SecretString.cs");
             filePlan.add("event_stream.mustache", invokerFolder, "EventStream.cs");
             filePlan.add("server_sent_event.mustache", invokerFolder, "ServerSentEvent.cs");
             filePlan.add("stream_options.mustache", invokerFolder, "StreamOptions.cs");
@@ -543,6 +544,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
     @Override
     protected void planOAuthTestFiles() {
         filePlan.when(FileCondition.TESTS, () -> {
+            filePlan.add("test/SecretStringTest.mustache", "Test", "SecretStringTest.cs");
             filePlan.add(FileCondition.BASIC, "test/BasicAuthenticatorTest.mustache", "Test", "BasicAuthenticatorTest.cs");
             filePlan.add(FileCondition.ANY_OAUTH_OR_OPENID, "test/OAuth2TokenManagerTest.mustache", "Test", "OAuth2TokenManagerTest.cs");
             filePlan.add(FileCondition.AUTHORIZATION_CODE, "test/OAuth2AuthCodeAuthenticatorTest.mustache", "Test", "OAuth2AuthorizationCodeAuthenticatorTest.cs");

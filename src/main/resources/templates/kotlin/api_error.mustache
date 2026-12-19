@@ -337,12 +337,9 @@ private const val MAX_RENDERED_BODY_BYTES = 1024
 /** Response headers whose value is a credential or a cookie, whatever else their name says. */
 private val CREDENTIAL_HEADER_NAMES: Set<String> =
     setOf(
-        "authorization",
-        "proxy-authorization",
-        "cookie",
-        "set-cookie",
-        "www-authenticate",
-        "proxy-authenticate",
+{{#sensitiveHeaderNames}}
+        "{{name}}",
+{{/sensitiveHeaderNames}}
     )
 
 /**

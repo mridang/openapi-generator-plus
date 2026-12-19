@@ -475,6 +475,8 @@ func stringify(value any) string {
 	}
 
 	switch v := value.(type) {
+	case SecretString:
+		return v.Expose()
 	case bool:
 		if v {
 			return "true"

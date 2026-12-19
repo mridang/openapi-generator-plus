@@ -11,6 +11,7 @@
 package com.example.petstore.auth.oauth;
 
 import com.example.petstore.ApiClient;
+import com.example.petstore.SecretString;
 import com.example.petstore.auth.HttpAwareAuthenticator;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -47,7 +48,7 @@ public class OAuth2AuthorizationCodeAuthenticator implements HttpAwareAuthentica
 
   private final String host;
   private final String clientId;
-  private final String clientSecret;
+  private final SecretString clientSecret;
   private final String authorizationUrl;
   private final String tokenUrl;
   private final String refreshUrl;
@@ -88,6 +89,29 @@ public class OAuth2AuthorizationCodeAuthenticator implements HttpAwareAuthentica
         redirectUri,
         scopes,
         (String) null);
+  }
+
+  /**
+   * Create a new authorization code authenticator from a client secret held as a {@link
+   * SecretString}.
+   *
+   * @param host API base URL
+   * @param clientId OAuth2 client ID
+   * @param clientSecret OAuth2 client secret
+   * @param authorizationUrl authorization endpoint URL
+   * @param tokenUrl token endpoint URL
+   * @param redirectUri redirect URI registered with the OAuth2 provider
+   * @param scopes requested scopes
+   */
+  public OAuth2AuthorizationCodeAuthenticator(
+      String host,
+      String clientId,
+      SecretString clientSecret,
+      String authorizationUrl,
+      String tokenUrl,
+      String redirectUri,
+      List<String> scopes) {
+    this(host, clientId, clientSecret.expose(), authorizationUrl, tokenUrl, redirectUri, scopes);
   }
 
   /**
@@ -170,7 +194,7 @@ public class OAuth2AuthorizationCodeAuthenticator implements HttpAwareAuthentica
       OAuth2TokenManager tokenManager) {
     this.host = host;
     this.clientId = clientId;
-    this.clientSecret = clientSecret;
+    this.clientSecret = new SecretString(clientSecret);
     this.authorizationUrl = authorizationUrl;
     this.tokenUrl = tokenUrl;
     this.refreshUrl = refreshUrl != null ? refreshUrl : tokenUrl;
@@ -263,7 +287,7 @@ public class OAuth2AuthorizationCodeAuthenticator implements HttpAwareAuthentica
     params.put("grant_type", "authorization_code");
     params.put("code", code);
     params.put("client_id", clientId);
-    params.put("client_secret", clientSecret);
+    params.put("client_secret", clientSecret.expose());
     params.put("redirect_uri", redirectUri);
     /* RFC 7636 section 4.5: prove the challenge sent with the authorization
      * request. The verifier is single use. */
@@ -305,7 +329,7 @@ public class OAuth2AuthorizationCodeAuthenticator implements HttpAwareAuthentica
     String refreshToken = tokenManager.getRefreshToken();
     params.put("refresh_token", refreshToken != null ? refreshToken : "");
     params.put("client_id", clientId);
-    params.put("client_secret", clientSecret);
+    params.put("client_secret", clientSecret.expose());
     String token = tokenManager.getAccessToken(refreshUrl, params);
     return Collections.singletonMap("Authorization", "Bearer " + token);
   }

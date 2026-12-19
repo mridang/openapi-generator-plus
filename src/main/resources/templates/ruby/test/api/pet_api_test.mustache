@@ -922,6 +922,34 @@ describe {{moduleName}}::Api::PetApi do
         thread.join(2)
       end
     end
+
+    # bhv: operations502
+    it 'a per type photo method sends only its own media type as Accept' do
+      api, server, thread, captured = capture_wire_request('{}')
+      begin
+        api.get_pet_photo_jpeg(1, 1).close
+        request = captured.pop
+
+        _(request[:headers]['accept']).must_equal 'image/jpeg'
+      ensure
+        server.close
+        thread.join(2)
+      end
+    end
+
+    # bhv: operations503
+    it 'a photo call without a per call Accept sends the declared media types in order' do
+      api, server, thread, captured = capture_wire_request('{}')
+      begin
+        api.get_pet_photo(1, 1).close
+        request = captured.pop
+
+        _(request[:headers]['accept']).must_equal 'image/jpeg, image/png, application/json'
+      ensure
+        server.close
+        thread.join(2)
+      end
+    end
   end
 
   describe '#get_pet_passport' do

@@ -3,6 +3,7 @@
 package {{invokerPackage}}.api;
 
 import {{invokerPackage}}.ObjectSerializer;
+import {{invokerPackage}}.{{secretTypeName}};
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
@@ -68,6 +69,10 @@ final class ValueSerializer {
                 return null;
             }
             return "";
+        }
+
+        if (value instanceof {{secretTypeName}} secret) {
+            return serialize(secret.{{secretAccessor}}(), location, schemaType, collectionFormat);
         }
 
         LocalDate calendarDate = "date".equals(schemaType) ? calendarDateOf(value) : null;

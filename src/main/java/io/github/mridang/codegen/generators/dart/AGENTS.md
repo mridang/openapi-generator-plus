@@ -567,6 +567,8 @@ Recorded, not implemented here:
 
 - D167: an operation sends every declared response media type in `Accept`, and a per-call `Accept` in the Options `headers` replaces it whatever its case (`BaseApi._mergeHeaders`), so the wire carries exactly the one the caller names. Test: `pet_api_test` (bhv operations 501).
 - D168: an operation whose 2xx responses declare headers gets `<OperationId>ResponseHeaders` in `lib/src/api/options/` (template `api/response_headers.mustache`, written by `AbstractBetterCodegen.writeResponseHeadersFiles` and exported from the barrel), with a nullable `final` field per header typed by its kind (`String`, `int`, `double`, `bool` or a `List` of one) and `factory .from(Map<String, String> headers)` that reads each header case-insensitively and raises `SerializationException` on a value that does not parse. Test: `store_api_test` (bhv headers 501, 502).
+- D294: an operation whose success response declares several media types with different schemas gets one extra method per non-primary type, named by the suffix table (`getPetPhotoJpeg` and `getPetPhotoPng` beside `getPetPhoto`), each sending only its own type in `Accept`. Test: `pet_api_test` (bhv operations 502, 503).
+- D295: a 4xx, 5xx or default response that declares headers gets its own `<Operation><Status>ResponseHeaders` type (`GetMemo404ResponseHeaders`, `GetMemoServerResponseHeaders`), read the same way as the 2xx type from the error's response headers. Test: `store_api_test` (bhv headers 802, 803).
 
 ## Gate lessons (what broke the gate and how to avoid it)
 

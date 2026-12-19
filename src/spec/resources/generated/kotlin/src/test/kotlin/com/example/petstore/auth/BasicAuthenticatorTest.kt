@@ -9,6 +9,7 @@
 
 package com.example.petstore.auth
 
+import com.example.petstore.SecretString
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.DisplayName
@@ -449,4 +450,14 @@ class BasicAuthenticatorTest {
             DigestAuthenticator("https://api.example.com", "alice", secret).toString(),
         )
     }
+
+    @Test
+    @Tag("authsecret001")
+    @DisplayName("a password given as a secret is sent as the same bytes and never printed")
+    fun aSecretPasswordIsSentAsTheSameBytes() =
+        runBlocking {
+            val auth = BasicAuthenticator("https://api.example.com", "alice", SecretString("s3cret"))
+            assertEquals("Basic YWxpY2U6czNjcmV0", auth.getAuthHeaders()["Authorization"])
+            assertFalse(auth.toString().contains("s3cret"))
+        }
 }

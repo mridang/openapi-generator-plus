@@ -131,6 +131,17 @@ public static class ObjectSerializerTest
             Assert.Equal("on-hold", ObjectSerializer.Stringify(Availability.OnHold));
         }
 
+        [Trait("bhv", "secretparam001")]
+        [Fact(
+            DisplayName = "a password parameter is sent as its plain value and shows the placeholder in its text"
+        )]
+        public void APasswordParameterIsSentAsItsPlainValueAndShowsThePlaceholderInItsText()
+        {
+            var secret = new SecretString("hunter2");
+            Assert.Equal("hunter2", ObjectSerializer.Stringify(secret));
+            Assert.Equal("***", secret.ToString());
+        }
+
         [Fact(DisplayName = "null returns empty string when stringified")]
         [Trait("bhv", "serializationobject110")]
         public void NullReturnsEmptyStringWhenStringified()
@@ -3977,6 +3988,12 @@ public static class ObjectSerializerTest
 
             Assert.DoesNotContain("hunter2", text, StringComparison.Ordinal);
             Assert.Contains("Password=***", text, StringComparison.Ordinal);
+            Assert.Equal("***", new Account("u") { Password = "hunter2" }.Password!.ToString());
+            Assert.Contains(
+                "\"password\":\"hunter2\"",
+                _serializer.Serialize(new Account("u") { Password = "hunter2" }),
+                StringComparison.Ordinal
+            );
         }
 
         [Fact(DisplayName = "a uuid property is written lowercase and decoded from uppercase")]
@@ -4325,7 +4342,7 @@ public static class ObjectSerializerTest
                 "{\"id\":7,\"username\":\"u\",\"password\":\"p\"}"
             );
             Assert.Equal(7L, decoded!.Id);
-            Assert.Equal("p", decoded.Password);
+            Assert.Equal("p", decoded.Password!.Expose());
         }
 
         [Fact(DisplayName = "a read only property is decoded")]

@@ -18,6 +18,10 @@ defmodule {{moduleName}}.Api.Options.{{className}} do
 {{/params}}
   """
 
+{{#secretImports}}
+  alias {{moduleName}}.{{secretTypeName}}
+
+{{/secretImports}}
   @type t :: %__MODULE__{
 {{#params}}
 {{#exDeprecations}}

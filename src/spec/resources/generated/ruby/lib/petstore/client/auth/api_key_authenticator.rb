@@ -25,6 +25,7 @@ module Petstore::Client
       # @param api_key_env [String] the name of the environment variable of the key
       def initialize(host, key_param_name, api_key, location, env: ENV, api_key_env: "#{ENV_PREFIX}_API_KEY")
         super()
+        api_key = api_key.expose if api_key.is_a?(SecretString)
         api_key = credential_from(api_key, api_key_env, env)
         if api_key.nil?
           raise ArgumentError,
@@ -33,7 +34,7 @@ module Petstore::Client
         validate_api_key!(key_param_name, api_key, location)
         @host = host
         @key_param_name = key_param_name
-        @api_key = api_key.to_s
+        @api_key = SecretString.new(api_key.to_s)
         @location = location
       end
 
@@ -48,21 +49,21 @@ module Petstore::Client
       # @return [Hash{String => String}]
       def auth_headers
         result = {} # : Hash[String, String]
-        result[@key_param_name] = @api_key if @location == ApiKeyLocation::HEADER
+        result[@key_param_name] = @api_key.expose if @location == ApiKeyLocation::HEADER
         result
       end
 
       # @return [Hash{String => String}]
       def query_params
         result = {} # : Hash[String, String]
-        result[@key_param_name] = @api_key if @location == ApiKeyLocation::QUERY
+        result[@key_param_name] = @api_key.expose if @location == ApiKeyLocation::QUERY
         result
       end
 
       # @return [Hash{String => String}]
       def cookie_params
         result = {} # : Hash[String, String]
-        result[@key_param_name] = @api_key if @location == ApiKeyLocation::COOKIE
+        result[@key_param_name] = @api_key.expose if @location == ApiKeyLocation::COOKIE
         result
       end
 

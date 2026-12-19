@@ -679,7 +679,7 @@ describe Petstore::Client::Api::StoreApi do
     it 'create Account sends the write Only password and decodes the read Only id' do
       api, server, thread, captured = capture_wire_request('{"id":9,"username":"ann"}')
       begin
-        account = Petstore::Client::Models::Account.new(username: 'ann', password: 'hunter2')
+        account = Petstore::Client::Models::Account.new(username: 'ann', password: Petstore::Client::SecretString.new('hunter2'))
         result = api.create_account(account)
         request = captured.pop
 
@@ -981,6 +981,28 @@ describe Petstore::Client::Api::StoreApi do
             .must_raise(Petstore::Client::Errors::SerializationException)
 
       _(err.message).must_equal "Response header 'X-Expires-At' is not a valid date-time: 'soon'"
+    end
+
+    # bhv: headers802
+    it 'a 404 response header reads each declared header in its type leaving absent ones empty' do
+      headers = Petstore::Client::Api::Options::GetMemo404ResponseHeaders.from_headers(
+        { 'x-request-id' => 'r1', 'RETRY-AFTER' => '7' }
+      )
+      absent = Petstore::Client::Api::Options::GetMemo404ResponseHeaders.from_headers({})
+
+      _(headers.x_request_id).must_equal 'r1'
+      _(headers.retry_after).must_equal 7
+      _(absent.x_request_id).must_be_nil
+      _(absent.retry_after).must_be_nil
+    end
+
+    # bhv: headers803
+    it 'a 5XX response header reads its declared header in its type leaving an absent one empty' do
+      headers = Petstore::Client::Api::Options::GetMemoServerResponseHeaders.from_headers({ 'x-trace-id' => 't1' })
+      absent = Petstore::Client::Api::Options::GetMemoServerResponseHeaders.from_headers({})
+
+      _(headers.x_trace_id).must_equal 't1'
+      _(absent.x_trace_id).must_be_nil
     end
   end
 

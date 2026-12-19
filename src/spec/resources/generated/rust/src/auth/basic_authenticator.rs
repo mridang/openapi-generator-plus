@@ -18,12 +18,13 @@ use base64::Engine;
 
 use super::Authenticator;
 use crate::errors::configuration_exception::ConfigurationException;
+use crate::secret_string::SecretString;
 
 /// Authenticator for HTTP Basic authentication.
 pub struct BasicAuthenticator {
     host: String,
     username: String,
-    password: String,
+    password: SecretString,
 }
 
 impl BasicAuthenticator {
@@ -41,14 +42,19 @@ impl BasicAuthenticator {
     /// eagerly at construction, so a malformed credential is reported where it
     /// is supplied rather than lazily at first use, as
     /// [`ConfigurationException::InvalidArgument`].
-    pub fn new(host: &str, username: &str, password: &str) -> Result<Self, ConfigurationException> {
-        if let Some(problem) = credential_problem(username, password) {
+    pub fn new(
+        host: &str,
+        username: &str,
+        password: impl Into<SecretString>,
+    ) -> Result<Self, ConfigurationException> {
+        let password: SecretString = password.into();
+        if let Some(problem) = credential_problem(username, password.expose()) {
             return Err(ConfigurationException::InvalidArgument(problem.to_string()));
         }
         Ok(Self {
             host: host.to_string(),
             username: username.to_string(),
-            password: password.to_string(),
+            password,
         })
     }
 }
@@ -97,7 +103,7 @@ impl Authenticator for BasicAuthenticator {
         &'a self,
     ) -> Pin<Box<dyn Future<Output = HashMap<String, String>> + Send + 'a>> {
         Box::pin(async move {
-            let encoded = STANDARD.encode(format!("{}:{}", self.username, self.password));
+            let encoded = STANDARD.encode(format!("{}:{}", self.username, self.password.expose()));
             let mut headers = HashMap::new();
             headers.insert("Authorization".to_string(), format!("Basic {}", encoded));
             headers

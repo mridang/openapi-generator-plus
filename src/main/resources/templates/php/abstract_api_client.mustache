@@ -44,9 +44,9 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
      * @var list<string>
      */
     protected const array SENSITIVE_HEADER_NAMES = [
-        'authorization',
-        'cookie',
-        'proxy-authorization',
+{{#sensitiveHeaderNames}}
+        '{{name}}',
+{{/sensitiveHeaderNames}}
 {{#decided.clientApiKeyHeaderNames}}
         '{{nameLower}}',
 {{/decided.clientApiKeyHeaderNames}}

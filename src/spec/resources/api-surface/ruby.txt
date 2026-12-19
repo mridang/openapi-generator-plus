@@ -260,6 +260,10 @@ Petstore::Client::Api::Options::GetMemberOptions#max_retries()
 Petstore::Client::Api::Options::GetMemberOptions#raw_query()
 Petstore::Client::Api::Options::GetMemberOptions#timeout()
 Petstore::Client::Api::Options::GetMemberOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: GetMemberOptions]
+Petstore::Client::Api::Options::GetMemo404ResponseHeaders#retry_after() [doc return: Integer, nil]
+Petstore::Client::Api::Options::GetMemo404ResponseHeaders#x_request_id() [doc return: String, nil]
+Petstore::Client::Api::Options::GetMemo404ResponseHeaders.from_headers(headers) [doc param headers: ResponseHeaders, Hash{String => String}; raise: Petstore::Client::Errors::SerializationException; return: GetMemo404ResponseHeaders]
+Petstore::Client::Api::Options::GetMemo404ResponseHeaders.new(x_request_id: ?, retry_after: ?) [doc return: GetMemo404ResponseHeaders]
 Petstore::Client::Api::Options::GetMemoOptions#headers()
 Petstore::Client::Api::Options::GetMemoOptions#max_retries()
 Petstore::Client::Api::Options::GetMemoOptions#raw_query()
@@ -271,6 +275,9 @@ Petstore::Client::Api::Options::GetMemoResponseHeaders#x_labels() [doc return: A
 Petstore::Client::Api::Options::GetMemoResponseHeaders#x_revision() [doc return: Integer, nil]
 Petstore::Client::Api::Options::GetMemoResponseHeaders.from_headers(headers) [doc param headers: ResponseHeaders, Hash{String => String}; raise: Petstore::Client::Errors::SerializationException; return: GetMemoResponseHeaders]
 Petstore::Client::Api::Options::GetMemoResponseHeaders.new(x_revision: ?, x_labels: ?, x_archived: ?, x_expires_at: ?) [doc return: GetMemoResponseHeaders]
+Petstore::Client::Api::Options::GetMemoServerResponseHeaders#x_trace_id() [doc return: String, nil]
+Petstore::Client::Api::Options::GetMemoServerResponseHeaders.from_headers(headers) [doc param headers: ResponseHeaders, Hash{String => String}; raise: Petstore::Client::Errors::SerializationException; return: GetMemoServerResponseHeaders]
+Petstore::Client::Api::Options::GetMemoServerResponseHeaders.new(x_trace_id: ?) [doc return: GetMemoServerResponseHeaders]
 Petstore::Client::Api::Options::GetMultiServerPetInfoOptions#headers()
 Petstore::Client::Api::Options::GetMultiServerPetInfoOptions#max_retries()
 Petstore::Client::Api::Options::GetMultiServerPetInfoOptions#raw_query()
@@ -338,11 +345,21 @@ Petstore::Client::Api::Options::GetPetPassportOptions#max_retries()
 Petstore::Client::Api::Options::GetPetPassportOptions#raw_query()
 Petstore::Client::Api::Options::GetPetPassportOptions#timeout()
 Petstore::Client::Api::Options::GetPetPassportOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: GetPetPassportOptions]
+Petstore::Client::Api::Options::GetPetPhotoJpegOptions#headers()
+Petstore::Client::Api::Options::GetPetPhotoJpegOptions#max_retries()
+Petstore::Client::Api::Options::GetPetPhotoJpegOptions#raw_query()
+Petstore::Client::Api::Options::GetPetPhotoJpegOptions#timeout()
+Petstore::Client::Api::Options::GetPetPhotoJpegOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: GetPetPhotoJpegOptions]
 Petstore::Client::Api::Options::GetPetPhotoOptions#headers()
 Petstore::Client::Api::Options::GetPetPhotoOptions#max_retries()
 Petstore::Client::Api::Options::GetPetPhotoOptions#raw_query()
 Petstore::Client::Api::Options::GetPetPhotoOptions#timeout()
 Petstore::Client::Api::Options::GetPetPhotoOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: GetPetPhotoOptions]
+Petstore::Client::Api::Options::GetPetPhotoPngOptions#headers()
+Petstore::Client::Api::Options::GetPetPhotoPngOptions#max_retries()
+Petstore::Client::Api::Options::GetPetPhotoPngOptions#raw_query()
+Petstore::Client::Api::Options::GetPetPhotoPngOptions#timeout()
+Petstore::Client::Api::Options::GetPetPhotoPngOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: GetPetPhotoPngOptions]
 Petstore::Client::Api::Options::GetPetSummaryOptions#days()
 Petstore::Client::Api::Options::GetPetSummaryOptions#headers()
 Petstore::Client::Api::Options::GetPetSummaryOptions#max_retries()
@@ -507,6 +524,13 @@ Petstore::Client::Api::Options::ListPetsAfterOptions#raw_query()
 Petstore::Client::Api::Options::ListPetsAfterOptions#starting_after()
 Petstore::Client::Api::Options::ListPetsAfterOptions#timeout()
 Petstore::Client::Api::Options::ListPetsAfterOptions.new(starting_after: ?, limit: ?, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: ListPetsAfterOptions]
+Petstore::Client::Api::Options::LookupAccountOptions#headers()
+Petstore::Client::Api::Options::LookupAccountOptions#max_retries()
+Petstore::Client::Api::Options::LookupAccountOptions#passphrase()
+Petstore::Client::Api::Options::LookupAccountOptions#raw_query()
+Petstore::Client::Api::Options::LookupAccountOptions#timeout()
+Petstore::Client::Api::Options::LookupAccountOptions#x_account_pin()
+Petstore::Client::Api::Options::LookupAccountOptions.new(passphrase:, x_account_pin: ?, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: LookupAccountOptions]
 Petstore::Client::Api::Options::OptionsMemoOptions#headers()
 Petstore::Client::Api::Options::OptionsMemoOptions#max_retries()
 Petstore::Client::Api::Options::OptionsMemoOptions#raw_query()
@@ -781,6 +805,10 @@ Petstore::Client::Api::PetApi#get_pet_by_note_with_http_info(options) [doc raise
 Petstore::Client::Api::PetApi#get_pet_passport(pet_id, options = ?) [doc param pet_id: Integer; param options: GetPetPassportOptions; raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: PetPassport]
 Petstore::Client::Api::PetApi#get_pet_passport_with_http_info(pet_id, options = ?) [doc raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: ApiResult]
 Petstore::Client::Api::PetApi#get_pet_photo(pet_id, photo_id, options = ?) [doc param pet_id: Integer; param photo_id: Integer; param options: GetPetPhotoOptions; raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: ByteStream]
+Petstore::Client::Api::PetApi#get_pet_photo_jpeg(pet_id, photo_id, options = ?) [doc param pet_id: Integer; param photo_id: Integer; param options: GetPetPhotoJpegOptions; raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: ByteStream]
+Petstore::Client::Api::PetApi#get_pet_photo_jpeg_with_http_info(pet_id, photo_id, options = ?) [doc raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: ApiResult]
+Petstore::Client::Api::PetApi#get_pet_photo_png(pet_id, photo_id, options = ?) [doc param pet_id: Integer; param photo_id: Integer; param options: GetPetPhotoPngOptions; raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: ByteStream]
+Petstore::Client::Api::PetApi#get_pet_photo_png_with_http_info(pet_id, photo_id, options = ?) [doc raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: ApiResult]
 Petstore::Client::Api::PetApi#get_pet_photo_with_http_info(pet_id, photo_id, options = ?) [doc raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: ApiResult]
 Petstore::Client::Api::PetApi#get_pet_summary(pet_id, as_of, options) [doc param pet_id: Integer; param as_of: Date; param options: GetPetSummaryOptions; raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: String]
 Petstore::Client::Api::PetApi#get_pet_summary_with_http_info(pet_id, as_of, options) [doc raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: ApiResult]
@@ -898,8 +926,8 @@ Petstore::Client::Api::StoreApi#get_ledger_entry(account_id, path_param, options
 Petstore::Client::Api::StoreApi#get_ledger_entry_with_http_info(account_id, path_param, options = ?) [doc raise: ApiException; return: ApiResult]
 Petstore::Client::Api::StoreApi#get_matrix(options = ?) [doc param options: GetMatrixOptions; raise: ApiException; return: Array<Array<Integer>>]
 Petstore::Client::Api::StoreApi#get_matrix_with_http_info(options = ?) [doc raise: ApiException; return: ApiResult]
-Petstore::Client::Api::StoreApi#get_memo(memo_id, options = ?, server: ?) [doc param memo_id: String; param options: GetMemoOptions; raise: ApiException; return: Memo]
-Petstore::Client::Api::StoreApi#get_memo_with_http_info(memo_id, options = ?, server: ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::StoreApi#get_memo(memo_id, options = ?, server: ?) [doc param memo_id: String; param options: GetMemoOptions; raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; raise: ::Petstore::Client::Errors::ServerException; return: Memo]
+Petstore::Client::Api::StoreApi#get_memo_with_http_info(memo_id, options = ?, server: ?) [doc raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; raise: ::Petstore::Client::Errors::ServerException; return: ApiResult]
 Petstore::Client::Api::StoreApi#get_native_amount(options = ?) [doc param options: GetNativeAmountOptions; raise: ApiException; return: BigDecimal]
 Petstore::Client::Api::StoreApi#get_native_amount_with_http_info(options = ?) [doc raise: ApiException; return: ApiResult]
 Petstore::Client::Api::StoreApi#get_native_values(options = ?) [doc param options: GetNativeValuesOptions; raise: ApiException; return: NativeValues]
@@ -924,6 +952,8 @@ Petstore::Client::Api::StoreApi#head_memo(memo_id, options = ?) [doc param memo_
 Petstore::Client::Api::StoreApi#head_memo_with_http_info(memo_id, options = ?) [doc raise: ApiException; return: ApiResult]
 Petstore::Client::Api::StoreApi#list_native_amounts(options = ?) [doc param options: ListNativeAmountsOptions; raise: ApiException; return: Array<BigDecimal>]
 Petstore::Client::Api::StoreApi#list_native_amounts_with_http_info(options = ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::StoreApi#lookup_account(options) [doc param options: LookupAccountOptions; raise: ApiException; return: Account]
+Petstore::Client::Api::StoreApi#lookup_account_with_http_info(options) [doc raise: ApiException; return: ApiResult]
 Petstore::Client::Api::StoreApi#options_memo(memo_id, options = ?) [doc param memo_id: String; param options: OptionsMemoOptions; raise: ApiException; return: nil]
 Petstore::Client::Api::StoreApi#options_memo_with_http_info(memo_id, options = ?) [doc raise: ApiException; return: ApiResult]
 Petstore::Client::Api::StoreApi#patch_memo(memo_id, memo, options = ?) [doc param memo_id: String; param memo: Memo; param options: PatchMemoOptions; raise: ApiException; return: Memo]
@@ -1004,12 +1034,12 @@ Petstore::Client::Auth::BasicAuthenticator#auth_headers() [doc return: Hash{Stri
 Petstore::Client::Auth::BasicAuthenticator#host()
 Petstore::Client::Auth::BasicAuthenticator#inspect()
 Petstore::Client::Auth::BasicAuthenticator#to_s()
-Petstore::Client::Auth::BasicAuthenticator.new(host, username = ?, password = ?, env: ?, username_env: ?, password_env: ?) [doc param host: String; param username: String, nil; param password: String, nil; param env: #[]; param username_env: String; param password_env: String; raise: ArgumentError; return: BasicAuthenticator]
+Petstore::Client::Auth::BasicAuthenticator.new(host, username = ?, password = ?, env: ?, username_env: ?, password_env: ?) [doc param host: String; param username: String, nil; param password: String, SecretString, nil; param env: #[]; param username_env: String; param password_env: String; raise: ArgumentError; return: BasicAuthenticator]
 Petstore::Client::Auth::BearerAuthenticator#auth_headers() [doc return: Hash{String => String}]
 Petstore::Client::Auth::BearerAuthenticator#host()
 Petstore::Client::Auth::BearerAuthenticator#inspect()
 Petstore::Client::Auth::BearerAuthenticator#to_s()
-Petstore::Client::Auth::BearerAuthenticator.new(host, token = ?, token_provider: ?, env: ?, token_env: ?) [doc param host: String; param token: String, nil; param token_provider: #call, nil; param env: #[]; param token_env: String; raise: ArgumentError; return: BearerAuthenticator]
+Petstore::Client::Auth::BearerAuthenticator.new(host, token = ?, token_provider: ?, env: ?, token_env: ?) [doc param host: String; param token: String, SecretString, nil; param token_provider: #call, nil; param env: #[]; param token_env: String; raise: ArgumentError; return: BearerAuthenticator]
 Petstore::Client::Auth::DigestAuthenticator#accept_challenge(www_authenticate) [doc param www_authenticate: String, Array<String>; return: Boolean]
 Petstore::Client::Auth::DigestAuthenticator#auth_headers() [doc return: Hash{String => String}]
 Petstore::Client::Auth::DigestAuthenticator#authorization(method, request_target) [doc param method: String; param request_target: String; return: String, nil]
@@ -1260,7 +1290,7 @@ Petstore::Client::Models::AccessRefusalError::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::AccessRefusalError::OPENAPI_TYPES = Hash
 Petstore::Client::Models::AccessRefusalError::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::Account#attribute id?: Integer
-Petstore::Client::Models::Account#attribute password?: String
+Petstore::Client::Models::Account#attribute password?: SecretString
 Petstore::Client::Models::Account#attribute username: String
 Petstore::Client::Models::Account#inspect() [doc return: String]
 Petstore::Client::Models::Account#to_s()
@@ -3896,6 +3926,15 @@ Petstore::Client::ResponseHeaders#to_h() [doc return: Hash{String => Array<Strin
 Petstore::Client::ResponseHeaders#without(*names) [doc param names: Array<String>; return: ResponseHeaders]
 Petstore::Client::ResponseHeaders.new(headers = ?) [doc param headers: Hash{String => String, Array<String>}, nil; return: ResponseHeaders]
 Petstore::Client::ResponseHeaders.wrap(headers) [doc param headers: ResponseHeaders, Hash, nil; return: ResponseHeaders, nil]
+Petstore::Client::SecretString#==(other)
+Petstore::Client::SecretString#eql?(other)
+Petstore::Client::SecretString#expose() [doc return: String]
+Petstore::Client::SecretString#hash() [doc return: Integer]
+Petstore::Client::SecretString#inspect()
+Petstore::Client::SecretString#pretty_print(pp)
+Petstore::Client::SecretString#to_json(*_args)
+Petstore::Client::SecretString#to_s()
+Petstore::Client::SecretString.new(value) [doc param value: String; raise: TypeError; return: SecretString]
 Petstore::Client::ServerConfiguration#description() [doc return: String, nil]
 Petstore::Client::ServerConfiguration#name() [doc return: String, nil]
 Petstore::Client::ServerConfiguration#url(overrides = ?) [doc param overrides: Hash{String => String}; raise: ArgumentError; return: String]
@@ -4043,8 +4082,10 @@ class Petstore::Client::Api::Options::GetInventoryOptions
 class Petstore::Client::Api::Options::GetLedgerEntryOptions
 class Petstore::Client::Api::Options::GetMatrixOptions
 class Petstore::Client::Api::Options::GetMemberOptions
+class Petstore::Client::Api::Options::GetMemo404ResponseHeaders
 class Petstore::Client::Api::Options::GetMemoOptions
 class Petstore::Client::Api::Options::GetMemoResponseHeaders
+class Petstore::Client::Api::Options::GetMemoServerResponseHeaders
 class Petstore::Client::Api::Options::GetMultiServerPetInfoOptions
 class Petstore::Client::Api::Options::GetNativeAmountOptions
 class Petstore::Client::Api::Options::GetNativeValuesOptions
@@ -4056,7 +4097,9 @@ class Petstore::Client::Api::Options::GetPetByIdOptions
 class Petstore::Client::Api::Options::GetPetByNameOptions
 class Petstore::Client::Api::Options::GetPetByNoteOptions
 class Petstore::Client::Api::Options::GetPetPassportOptions
+class Petstore::Client::Api::Options::GetPetPhotoJpegOptions
 class Petstore::Client::Api::Options::GetPetPhotoOptions
+class Petstore::Client::Api::Options::GetPetPhotoPngOptions
 class Petstore::Client::Api::Options::GetPetSummaryOptions
 class Petstore::Client::Api::Options::GetPetTagOptions
 class Petstore::Client::Api::Options::GetProjectOptions
@@ -4083,6 +4126,7 @@ class Petstore::Client::Api::Options::ListPetNotesOptions
 class Petstore::Client::Api::Options::ListPetOffsetsOptions
 class Petstore::Client::Api::Options::ListPetPageNumbersOptions
 class Petstore::Client::Api::Options::ListPetsAfterOptions
+class Petstore::Client::Api::Options::LookupAccountOptions
 class Petstore::Client::Api::Options::OptionsMemoOptions
 class Petstore::Client::Api::Options::OptionsMemoResponseHeaders
 class Petstore::Client::Api::Options::PatchMemoOptions
@@ -4449,6 +4493,7 @@ class Petstore::Client::Page
 class Petstore::Client::Paginator include Enumerable
 class Petstore::Client::Petstore
 class Petstore::Client::ResponseHeaders
+class Petstore::Client::SecretString
 class Petstore::Client::ServerConfiguration
 class Petstore::Client::ServerSentEvent < Data
 class Petstore::Client::ServerVariable

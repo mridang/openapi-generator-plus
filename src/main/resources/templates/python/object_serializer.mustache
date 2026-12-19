@@ -11,12 +11,13 @@ from enum import Enum
 from typing import Any, ClassVar, Optional, Type, TypeVar, Union, cast, get_args, get_origin, overload
 
 from dateutil.parser import isoparse, parse
-from pydantic import BaseModel, SecretStr, StrictBool, StrictInt, StrictStr, TypeAdapter, ValidationError
+from pydantic import BaseModel, StrictBool, StrictInt, StrictStr, TypeAdapter, ValidationError
 
 # The protobuf-JSON duration helpers live in a tiny dependency-free module so
 # both this serializer and the generated pydantic models (via the
 # ProtobufDuration annotated type) can import them without a circular import
 # back through {{packageName}}.models.
+from {{packageName}}.secret_string import {{secretTypeName}}
 from {{packageName}}._duration import (
     _format_timedelta_protobuf,
     _parse_timedelta_protobuf,
@@ -397,8 +398,8 @@ class ObjectSerializer:
             return json.loads(cls()._serialize_marked(obj))
         elif isinstance(obj, Enum):
             return obj.value
-        elif isinstance(obj, SecretStr):
-            return obj.get_secret_value()
+        elif isinstance(obj, {{secretTypeName}}):
+            return obj.{{secretAccessor}}()
         elif isinstance(obj, bytes):
             return base64.b64encode(obj).decode('ascii')
         elif isinstance(obj, cls._PRIMITIVE_TYPES):
@@ -728,6 +729,8 @@ class ObjectSerializer:
         """
         if value is None:
             return ''
+        if isinstance(value, {{secretTypeName}}):
+            return value.{{secretAccessor}}()
         if isinstance(value, bool):
             return 'true' if value else 'false'
         if isinstance(value, Enum):

@@ -305,4 +305,10 @@ class KotlinModelDescriptorTest {
         }
         assertEquals("ModelDuration", NamePipeline.apply("Duration", CasingKind.TYPE, KOTLIN, "Duration"));
     }
+
+    @Test
+    void aPasswordIsTheSecretTypeOfTheSdkAndItsKeyIsInTheTypeTable() {
+        org.junit.jupiter.api.Assertions.assertEquals("SecretString",
+                KOTLIN.scalarText(io.github.mridang.codegen.generators.model.TypeNode.ScalarKind.PASSWORD));
+    }
 }

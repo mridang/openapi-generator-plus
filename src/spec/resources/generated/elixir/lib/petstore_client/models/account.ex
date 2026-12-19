@@ -19,10 +19,12 @@ defmodule PetstoreClient.Models.Account do
   See [Account <docs> & "notes" it's here](https://example.com/docs/account)
   """
 
+  alias PetstoreClient.SecretString
+
   @type t :: %__MODULE__{
           id: integer() | nil,
           username: String.t(),
-          password: String.t() | nil
+          password: SecretString.t() | nil
         }
 
   @enforce_keys [
@@ -111,7 +113,7 @@ defmodule PetstoreClient.Models.Account do
     %{
       id: "integer()",
       username: "String.t()",
-      password: "String.t()"
+      password: "SecretString"
     }
   end
 end

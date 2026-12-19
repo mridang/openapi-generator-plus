@@ -634,6 +634,14 @@ describe 'Client' do
     _(listed).must_include 'get_pet_photo_with_http_info'
     _(group).must_respond_to :get_pet_photo
     _(group).must_respond_to :get_pet_photo_with_http_info
+    _(listed).must_include 'get_pet_photo_jpeg'
+    _(listed).must_include 'get_pet_photo_jpeg_with_http_info'
+    _(group).must_respond_to :get_pet_photo_jpeg
+    _(group).must_respond_to :get_pet_photo_jpeg_with_http_info
+    _(listed).must_include 'get_pet_photo_png'
+    _(listed).must_include 'get_pet_photo_png_with_http_info'
+    _(group).must_respond_to :get_pet_photo_png
+    _(group).must_respond_to :get_pet_photo_png_with_http_info
     _(listed).must_include 'get_pet_summary'
     _(listed).must_include 'get_pet_summary_with_http_info'
     _(group).must_respond_to :get_pet_summary
@@ -902,6 +910,10 @@ describe 'Client' do
     _(listed).must_include 'list_native_amounts_with_http_info'
     _(group).must_respond_to :list_native_amounts
     _(group).must_respond_to :list_native_amounts_with_http_info
+    _(listed).must_include 'lookup_account'
+    _(listed).must_include 'lookup_account_with_http_info'
+    _(group).must_respond_to :lookup_account
+    _(group).must_respond_to :lookup_account_with_http_info
     _(listed).must_include 'options_memo'
     _(listed).must_include 'options_memo_with_http_info'
     _(group).must_respond_to :options_memo

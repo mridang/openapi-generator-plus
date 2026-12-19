@@ -24,7 +24,7 @@ pub struct Account {
     /// Write-only: the server does not return it. It is still sent and
     /// received like any other field.
     #[serde(rename = "password", skip_serializing_if = "Option::is_none")]
-    pub password: Option<String>,
+    pub password: Option<crate::secret_string::SecretString>,
 }
 
 /* A `format: password` property never reaches a log: `{:?}` shows it as
@@ -68,7 +68,7 @@ impl Account {
     /// Returns this value with `password` replaced, every other field kept.
     /// A model is not changed in place: bind the result, or call it on a
     /// clone to keep the original.
-    pub fn with_password(mut self, password: String) -> Self {
+    pub fn with_password(mut self, password: crate::secret_string::SecretString) -> Self {
         self.password = Some(password);
         self
     }

@@ -42,6 +42,9 @@ defmodule {{moduleName}}.Auth.BaseAuthenticator do
     end
   end
 
+  def credential(%{__struct__: {{moduleName}}.SecretString} = secret, _field, _env_name),
+    do: {{moduleName}}.SecretString.expose(secret)
+
   def credential(value, _field, _env_name), do: value
 
   @doc false

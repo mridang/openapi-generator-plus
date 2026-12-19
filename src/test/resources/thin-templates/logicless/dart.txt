@@ -157,6 +157,7 @@ template dart/union_variant.mustache
 template dart/union_variant_values.mustache
 template dart/usage_statements.mustache
 template dart/value_serializer.mustache
+loop secretImports
 loop abstractions
 loop accessors
 loop arguments
@@ -495,4 +496,8 @@ loop vendorExtensions.dartUnguarded
 loop vendorExtensions.decided.opErrorSchemaResponses
 loop writeOnlyNotes
 loop vendorExtensions.op.scopedCalls
+loop sensitiveHeaderNames
+loop sensitiveHeaderWords
+template dart/secret_string.mustache
+template dart/test/secret_string_test.mustache
 loop vendorExtensions.dartOp.orderedTable

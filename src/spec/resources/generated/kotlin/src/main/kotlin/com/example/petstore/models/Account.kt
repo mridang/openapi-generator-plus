@@ -13,6 +13,8 @@
 package com.example.petstore.models
 
 import com.example.petstore.Base64ByteArraySerializer
+import com.example.petstore.SecretString
+import kotlinx.serialization.Contextual
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
@@ -43,7 +45,8 @@ data class Account(
      * This property is write-only.
      */
     @SerialName("password")
-    val password: String? = null,
+    @Contextual
+    val password: SecretString? = null,
 ) {
     /* Kotlin's synthesized data-class equals/hashCode compare Array and
      * ByteArray by reference identity (and List<ByteArray> bottoms out in

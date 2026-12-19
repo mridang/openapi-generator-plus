@@ -617,6 +617,26 @@ class TestPetApi:
 
         assert [value for name, value in captured['header_lines'] if name.lower() == 'accept'] == ['image/png']
 
+    @pytest.mark.bhv("operations502")
+    async def test_a_media_type_specific_method_sends_only_its_own_media_type_in_accept(self) -> None:
+        async def call(api: PetApi) -> None:
+            stream = await api.get_pet_photo_jpeg(1, 1)
+            stream.close()
+
+        captured = await _capture_get(call, content_type='image/jpeg', reply=b'jpg')
+
+        assert [value for name, value in captured['header_lines'] if name.lower() == 'accept'] == ['image/jpeg']
+
+    @pytest.mark.bhv("operations503")
+    async def test_the_primary_photo_method_advertises_every_declared_media_type_in_accept_in_order(self) -> None:
+        async def call(api: PetApi) -> None:
+            stream = await api.get_pet_photo(1, 1)
+            stream.close()
+
+        captured = await _capture_get(call, content_type='image/jpeg', reply=b'jpg')
+
+        assert [value for name, value in captured['header_lines'] if name.lower() == 'accept'] == ['image/jpeg, image/png, application/json']
+
     @pytest.mark.bhv("operations053")
     async def test_getting_a_pet_passport_returns_the_passport_with_its_fields(self) -> None:
         result = await self.api.get_pet_passport(1)

@@ -10,6 +10,7 @@
 
 package com.example.petstore.auth;
 
+import com.example.petstore.SecretString;
 import java.util.Collections;
 import java.util.Map;
 import java.util.function.Supplier;
@@ -24,7 +25,7 @@ import javax.annotation.Nullable;
 public final class BearerAuthenticator extends BaseAuthenticator {
 
   private final String host;
-  @Nullable private final String token;
+  @Nullable private final SecretString token;
   @Nullable private final Supplier<String> tokenProvider;
 
   /**
@@ -37,6 +38,18 @@ public final class BearerAuthenticator extends BaseAuthenticator {
    */
   public BearerAuthenticator(String host, String token) {
     this(host, token, null);
+  }
+
+  /**
+   * Creates an HTTP Bearer token authenticator from a secret.
+   *
+   * @param host the base URL of the API
+   * @param token the bearer token
+   * @throws IllegalArgumentException if the token is empty or holds a character that is not
+   *     printable ASCII
+   */
+  public BearerAuthenticator(String host, SecretString token) {
+    this(host, token == null ? null : token.expose(), null);
   }
 
   /**
@@ -60,19 +73,20 @@ public final class BearerAuthenticator extends BaseAuthenticator {
    * the request is made.
    *
    * @param host the base URL of the API
-   * @param token the bearer token, or {@code null} when {@code tokenProvider} is given
-   * @param tokenProvider returns the current bearer token, or {@code null} when {@code token} is
-   *     given
+   * @param plainToken the bearer token, or {@code null} when {@code tokenProvider} is given
+   * @param tokenProvider returns the current bearer token, or {@code null} when {@code plainToken}
+   *     is given
    * @throws IllegalArgumentException if both or neither is given, or if the fixed token is empty or
    *     holds a character that is not printable ASCII
    */
   public BearerAuthenticator(
-      String host, @Nullable String token, @Nullable Supplier<String> tokenProvider) {
+      String host, @Nullable String plainToken, @Nullable Supplier<String> tokenProvider) {
+    final SecretString token = plainToken == null ? null : new SecretString(plainToken);
     if (token != null && tokenProvider != null) {
       throw new IllegalArgumentException("Pass either token or tokenProvider, not both");
     }
     if (tokenProvider == null) {
-      validate(token);
+      validate(token == null ? null : token.expose());
     }
     this.host = host;
     this.token = token;
@@ -110,7 +124,7 @@ public final class BearerAuthenticator extends BaseAuthenticator {
 
   @Override
   public Map<String, String> getAuthHeaders() {
-    String current = token;
+    String current = token == null ? null : token.expose();
     if (tokenProvider != null) {
       current = tokenProvider.get();
       validate(current);

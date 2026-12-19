@@ -204,6 +204,8 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `get_pet_by_note` | `GET /pet/byNote` | none |
 | `get_pet_passport` | `GET /pet/{petId}/passport` | none |
 | `get_pet_photo` | `GET /pet/{petId}/photos/{photoId}` | none |
+| `get_pet_photo_jpeg` | `GET /pet/{petId}/photos/{photoId}` | none |
+| `get_pet_photo_png` | `GET /pet/{petId}/photos/{photoId}` | none |
 | `get_pet_summary` | `GET /pet/{petId}/summary/{asOf}` | none |
 | `get_pet_tag` | `GET /pet/{petId}/tag/{tagName}` | none |
 | `get_staging_pet_info` | `GET /pet/{petId}/staging` | none |
@@ -272,6 +274,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `get_workspace` | `GET /store/workspaces/{quote}` | none |
 | `head_memo` | `HEAD /store/memos/{memoId}/revisions` | none |
 | `list_native_amounts` | `GET /store/native-values/amounts` | none |
+| `lookup_account` | `GET /store/account/lookup` | none |
 | `options_memo` | `OPTIONS /store/memos/{memoId}/revisions` | none |
 | `patch_memo` | `PATCH /store/memos/{memoId}/revisions` | none |
 | `place_order` | `POST /store/order` | none |
@@ -313,7 +316,7 @@ To decode an encoding the SDK has no codec for, register a decoder on the transp
 ### Raw responses
 
 Every operation has a `<operation>_with_http_info` variant returning an `ApiResult` with `status_code`, `headers` (a read-only copy), `raw_body` and the typed `data`.
-An operation whose success response declares headers also has a `<Operation>ResponseHeaders` type; `<Operation>ResponseHeaders.from_headers(result.headers)` reads them in their declared types.
+An operation whose success response declares headers also has a `<Operation>ResponseHeaders` type; `<Operation>ResponseHeaders.from_headers(result.headers)` reads them in their declared types. A 4xx, 5xx or default response that declares headers has its own `<Operation><Status>ResponseHeaders` type, where the status is the code (404), Client for 4XX, Server for 5XX or Default, read the same way from the error's response headers.
 
 ### Cancellation
 
@@ -508,7 +511,7 @@ This SDK leans on pydantic 2's native typed surfaces:
 | `string`, `format: uri`            | URL-validated `str` (round-trips verbatim) |
 | `string`, `format: uri-reference`  | `pydantic.StrictStr` (may be relative) |
 | `string`, `format: uri-template`   | `pydantic.StrictStr` (RFC 6570)   |
-| `string`, `format: password`       | `pydantic.SecretStr`              |
+| `string`, `format: password`       | `SecretString`                    |
 | `string`, `format: date-time`      | `pydantic.AwareDatetime` (tz-aware) |
 | `string`, `format: date`           | `datetime.date`                   |
 | `string`, `format: time`           | `datetime.time` (written `HH:MM:SS`, plus `.SSS` only when the millisecond part is non-zero) |

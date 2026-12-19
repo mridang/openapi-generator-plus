@@ -73,6 +73,8 @@ from .options.get_pet_by_name_options import GetPetByNameOptions
 from .options.get_pet_by_note_options import GetPetByNoteOptions
 from .options.get_pet_passport_options import GetPetPassportOptions
 from .options.get_pet_photo_options import GetPetPhotoOptions
+from .options.get_pet_photo_jpeg_options import GetPetPhotoJpegOptions
+from .options.get_pet_photo_png_options import GetPetPhotoPngOptions
 from .options.get_pet_summary_options import GetPetSummaryOptions
 from .options.get_pet_tag_options import GetPetTagOptions
 from .options.get_staging_pet_info_options import GetStagingPetInfoOptions
@@ -596,6 +598,42 @@ class PetApiProtocol(Protocol):
         options: Optional[GetPetPhotoOptions] = None,
     ) -> "ApiResult[ByteStream]":
         """The ``get_pet_photo`` operation with its status code, headers and body."""
+        ...
+
+    async def get_pet_photo_jpeg(
+        self,
+        pet_id: StrictInt,
+        photo_id: StrictInt,
+        options: Optional[GetPetPhotoJpegOptions] = None,
+    ) -> ByteStream:
+        """The ``get_pet_photo_jpeg`` operation."""
+        ...
+
+    async def get_pet_photo_jpeg_with_http_info(
+        self,
+        pet_id: StrictInt,
+        photo_id: StrictInt,
+        options: Optional[GetPetPhotoJpegOptions] = None,
+    ) -> "ApiResult[ByteStream]":
+        """The ``get_pet_photo_jpeg`` operation with its status code, headers and body."""
+        ...
+
+    async def get_pet_photo_png(
+        self,
+        pet_id: StrictInt,
+        photo_id: StrictInt,
+        options: Optional[GetPetPhotoPngOptions] = None,
+    ) -> ByteStream:
+        """The ``get_pet_photo_png`` operation."""
+        ...
+
+    async def get_pet_photo_png_with_http_info(
+        self,
+        pet_id: StrictInt,
+        photo_id: StrictInt,
+        options: Optional[GetPetPhotoPngOptions] = None,
+    ) -> "ApiResult[ByteStream]":
+        """The ``get_pet_photo_png`` operation with its status code, headers and body."""
         ...
 
     async def get_pet_summary(
@@ -2986,6 +3024,194 @@ class PetApi(BaseApi):
             self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="get_pet_photo",
             operation_id="getPetPhoto",
+            url_template="/pet/{petId}/photos/{photoId}",
+            request_options=options,
+        )
+
+    async def get_pet_photo_jpeg(
+        self,
+        pet_id: StrictInt,
+        photo_id: StrictInt,
+        options: Optional[GetPetPhotoJpegOptions] = None,
+    ) -> ByteStream:
+        """Get a photo or its metadata
+        Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
+        :param pet_id:  (required)
+        :param photo_id:  (required)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :return: ByteStream
+        :raises ApiException: if fails to make API call
+        :raises NotFoundException: on HTTP 404
+        """
+        result = await self.get_pet_photo_jpeg_with_http_info(
+            pet_id,
+            photo_id,
+            options=options,
+        )
+
+        if result.data is None:
+            # This operation declares a non-void return type, so an empty /
+            # undecodable response body is a contract violation. Raise the
+            # SDK's typed ApiException (rather than an assert that vanishes
+            # under -O, or a silent None) so callers get one catchable error.
+            raise ApiException(
+                status_code=result.status_code,
+                message="Expected a response body for get_pet_photo_jpeg but received none",
+                response_body=result.raw_body,
+                response_headers=result.headers,
+            )
+        return result.data
+
+    async def get_pet_photo_jpeg_with_http_info(
+        self,
+        pet_id: StrictInt,
+        photo_id: StrictInt,
+        options: Optional[GetPetPhotoJpegOptions] = None,
+    ) -> "ApiResult[ByteStream]":
+        """Get a photo or its metadata (with HTTP info)
+        Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
+        :param pet_id:  (required)
+        :param photo_id:  (required)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :return: ApiResult containing the response data, status code, raw body, and headers
+        :raises ApiException: if fails to make API call
+        :raises NotFoundException: on HTTP 404
+        """
+        if pet_id is None:
+            raise ValueError(
+                "Missing the required parameter 'pet_id' when calling PetApi.get_pet_photo_jpeg"
+            )
+
+        if photo_id is None:
+            raise ValueError(
+                "Missing the required parameter 'photo_id' when calling PetApi.get_pet_photo_jpeg"
+            )
+
+        path = "/pet/{petId}/photos/{photoId}"
+        path = path.replace(
+            "{" + "petId" + "}",
+            str(
+                ValueSerializer.serialize_styled(
+                    "petId", pet_id, "path", "StrictInt", None, "simple", False
+                )
+            ),
+        )
+        path = path.replace(
+            "{" + "photoId" + "}",
+            str(
+                ValueSerializer.serialize_styled(
+                    "photoId", photo_id, "path", "StrictInt", None, "simple", False
+                )
+            ),
+        )
+        query_params: Dict[str, Any] = {}
+        header_params: Dict[str, str] = {}
+        body = None
+        return await self._invoke_api_for_stream(
+            "GET",
+            path,
+            query_params,
+            header_params,
+            body,
+            ["image/jpeg"],
+            "application/json",
+            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            operation_name="get_pet_photo_jpeg",
+            operation_id="getPetPhoto_jpeg",
+            url_template="/pet/{petId}/photos/{photoId}",
+            request_options=options,
+        )
+
+    async def get_pet_photo_png(
+        self,
+        pet_id: StrictInt,
+        photo_id: StrictInt,
+        options: Optional[GetPetPhotoPngOptions] = None,
+    ) -> ByteStream:
+        """Get a photo or its metadata
+        Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
+        :param pet_id:  (required)
+        :param photo_id:  (required)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :return: ByteStream
+        :raises ApiException: if fails to make API call
+        :raises NotFoundException: on HTTP 404
+        """
+        result = await self.get_pet_photo_png_with_http_info(
+            pet_id,
+            photo_id,
+            options=options,
+        )
+
+        if result.data is None:
+            # This operation declares a non-void return type, so an empty /
+            # undecodable response body is a contract violation. Raise the
+            # SDK's typed ApiException (rather than an assert that vanishes
+            # under -O, or a silent None) so callers get one catchable error.
+            raise ApiException(
+                status_code=result.status_code,
+                message="Expected a response body for get_pet_photo_png but received none",
+                response_body=result.raw_body,
+                response_headers=result.headers,
+            )
+        return result.data
+
+    async def get_pet_photo_png_with_http_info(
+        self,
+        pet_id: StrictInt,
+        photo_id: StrictInt,
+        options: Optional[GetPetPhotoPngOptions] = None,
+    ) -> "ApiResult[ByteStream]":
+        """Get a photo or its metadata (with HTTP info)
+        Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
+        :param pet_id:  (required)
+        :param photo_id:  (required)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :return: ApiResult containing the response data, status code, raw body, and headers
+        :raises ApiException: if fails to make API call
+        :raises NotFoundException: on HTTP 404
+        """
+        if pet_id is None:
+            raise ValueError(
+                "Missing the required parameter 'pet_id' when calling PetApi.get_pet_photo_png"
+            )
+
+        if photo_id is None:
+            raise ValueError(
+                "Missing the required parameter 'photo_id' when calling PetApi.get_pet_photo_png"
+            )
+
+        path = "/pet/{petId}/photos/{photoId}"
+        path = path.replace(
+            "{" + "petId" + "}",
+            str(
+                ValueSerializer.serialize_styled(
+                    "petId", pet_id, "path", "StrictInt", None, "simple", False
+                )
+            ),
+        )
+        path = path.replace(
+            "{" + "photoId" + "}",
+            str(
+                ValueSerializer.serialize_styled(
+                    "photoId", photo_id, "path", "StrictInt", None, "simple", False
+                )
+            ),
+        )
+        query_params: Dict[str, Any] = {}
+        header_params: Dict[str, str] = {}
+        body = None
+        return await self._invoke_api_for_stream(
+            "GET",
+            path,
+            query_params,
+            header_params,
+            body,
+            ["image/png"],
+            "application/json",
+            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            operation_name="get_pet_photo_png",
+            operation_id="getPetPhoto_png",
             url_template="/pet/{petId}/photos/{photoId}",
             request_options=options,
         )

@@ -139,6 +139,7 @@ import io.github.mridang.codegen.generators.operation.OperationExamples;
 import io.github.mridang.codegen.generators.operation.ServerPlacement;
 import io.github.mridang.codegen.generators.operation.SuccessResponses;
 import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
+import io.github.mridang.codegen.generators.operation.ResponseMediaVariants;
 import io.github.mridang.codegen.generators.operation.MixedStreamResponses;
 import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.operation.SharedOperationGenerator;
@@ -866,6 +867,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Override
     public void processOpts() {
         sdkOwnNameCache = null;
+        additionalProperties.put("secretTypeName", SensitiveValues.TYPE_NAME);
+        additionalProperties.put("secretAccessor", SensitiveValues.accessorFor(modelDescriptor().language()));
+        additionalProperties.put("secretPlaceholder", SensitiveValues.PLACEHOLDER);
+        additionalProperties.put("sensitiveHeaderNames", SensitiveValues.headerNameRows());
+        additionalProperties.put("sensitiveHeaderWords", SensitiveValues.headerWordRows());
         baseModelNames.clear();
         operationTypeNames = Set.of();
         // A schema used only by a multipart or form request body is a model the shared graph declares and
@@ -5822,7 +5828,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     private DecidedErrors decidedErrors;
 
     /** The response headers of each operation, decided once (D168). */
-    private final IdentityHashMap<CodegenOperation, DecidedResponseHeaders> decidedResponseHeaders = new IdentityHashMap<>();
+    private final IdentityHashMap<CodegenOperation, List<DecidedResponseHeaders>> decidedResponseHeaders =
+            new IdentityHashMap<>();
 
     /**
      * How the language writes the {@code <Operation>ResponseHeaders} type (D168).
@@ -5838,26 +5845,35 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final DecidedResponseHeaders headers =
                 DecidedResponseHeaders.of(additionalProperties, op, typeStem, responseHeaderDialect())
                         .withDocBlock(this::docBlockText);
-        decidedResponseHeaders.put(op, headers);
+        final List<DecidedResponseHeaders> all = new ArrayList<>();
+        all.add(headers);
+        all.addAll(DecidedResponseHeaders.ofErrors(additionalProperties, op, typeStem, responseHeaderDialect()).stream()
+                .map(error -> error.withDocBlock(this::docBlockText))
+                .collect(Collectors.toList()));
+        decidedResponseHeaders.put(op, all);
         d.put("hasResponseHeaders", headers.present());
         d.put("responseHeadersClassName", headers.className());
     }
 
+    /** The response headers types written so far, so the methods of one operation that share a type write it once. */
+    private final Set<String> writtenResponseHeaders = new HashSet<>();
+
     private void writeResponseHeadersFiles(List<CodegenOperation> ops) {
         for (final CodegenOperation op : ops) {
-            final DecidedResponseHeaders headers = decidedResponseHeaders.get(op);
-            if (headers == null || !headers.present()) {
-                continue;
+            for (final DecidedResponseHeaders headers : decidedResponseHeaders.getOrDefault(op, List.of())) {
+                if (!headers.present() || !writtenResponseHeaders.add(headers.className())) {
+                    continue;
+                }
+                final Map<String, Object> context = new HashMap<>();
+                context.put("decided", headers);
+                context.put("className", headers.className());
+                context.put("operationId", op.operationId);
+                responseHeadersFiles(op, headers, context).forEach((template, path) -> {
+                    writeFile(path, renderOptionsTemplate(template, context));
+                    postProcessFile(Path.of(path).toFile(), "source");
+                });
+                responseHeadersWritten(headers.className());
             }
-            final Map<String, Object> context = new HashMap<>();
-            context.put("decided", headers);
-            context.put("className", headers.className());
-            context.put("operationId", op.operationId);
-            responseHeadersFiles(op, headers, context).forEach((template, path) -> {
-                writeFile(path, renderOptionsTemplate(template, context));
-                postProcessFile(Path.of(path).toFile(), "source");
-            });
-            responseHeadersWritten(headers.className());
         }
     }
 
@@ -8475,7 +8491,16 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (types.size() <= 1) {
             final MixedStreamResponses mixed = MixedStreamResponses.of(openAPI, operation);
             if (mixed == null) {
-                return fromSingleOperation(path, httpMethod, operation, servers);
+                final CodegenOperation single = fromSingleOperation(path, httpMethod, operation, servers);
+                final List<MediaVariant> responseVariants = new ArrayList<>();
+                for (final ResponseMediaVariants.Variant variant : ResponseMediaVariants.of(openAPI, operation)) {
+                    responseVariants.add(new MediaVariant(variant.operation(),
+                            this.fromOperation(path, httpMethod, variant.operation(), servers), false));
+                }
+                if (!responseVariants.isEmpty()) {
+                    pendingMediaVariants.put(single, responseVariants);
+                }
+                return single;
             }
             final CodegenOperation buffered =
                     fromSingleOperation(path, httpMethod, mixed.buffered(), servers);
@@ -9050,7 +9075,26 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             return null;
         }
         options.context().put("decided", DecidedClient.of(options.context(), additionalProperties));
+        options.context().put("secretImports", OptionalBlock.when(holdsSecretParameter(optionsParams)));
         return renderOptionsTemplate("api/options.mustache", options.context());
+    }
+
+    /**
+     * Whether any parameter of an Options class is a {@code format: password} value, which the
+     * language holds as its secret type and so must import.
+     *
+     * @param params the parameters of the class
+     * @return {@code true} when one of them, or the items of one, is a secret
+     */
+    static boolean holdsSecretParameter(final List<CodegenParameter> params) {
+        for (final CodegenParameter p : params) {
+            if (p.isPassword
+                    || SensitiveValues.isSecretFormat(p.dataFormat)
+                    || (p.items != null && (p.items.isPassword || SensitiveValues.isSecretFormat(p.items.dataFormat)))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -10352,6 +10396,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 }
             }
         }
+        // A mapping entry that names a schema outside its union cannot decode into the union (#499).
+        DiscriminatorWiring.dropMappingsOutsideUnion(result);
         // Gap 20: Wire discriminator-based parent links. Unions claim their
         // variants in the order the spec declares them, so a variant reused by
         // a later union keeps the first union's supertype (F802).

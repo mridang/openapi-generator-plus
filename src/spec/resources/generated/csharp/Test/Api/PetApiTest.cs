@@ -759,6 +759,42 @@ public class PetApiTest
         Assert.Equal("image/png", accept.Value);
     }
 
+    [Fact(
+        DisplayName = "a jpeg variant of a photo operation sends only image jpeg as its accept header"
+    )]
+    [Trait("bhv", "operations502")]
+    public async global::System.Threading.Tasks.Task AJpegVariantOfAPhotoOperationSendsOnlyImageJpegAsItsAcceptHeader()
+    {
+        var client = new StreamHeaderCapturingApiClient();
+        var api = new PetApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
+
+        await using ByteStream photo = await api.GetPetPhotoJpegAsync(1L, 1L);
+
+        var accept = Assert.Single(
+            client.CapturedHeaders,
+            header => string.Equals(header.Key, "Accept", StringComparison.OrdinalIgnoreCase)
+        );
+        Assert.Equal("image/jpeg", accept.Value);
+    }
+
+    [Fact(
+        DisplayName = "a photo operation without a per call accept header sends every declared media type in order"
+    )]
+    [Trait("bhv", "operations503")]
+    public async global::System.Threading.Tasks.Task APhotoOperationWithoutAPerCallAcceptHeaderSendsEveryDeclaredMediaTypeInOrder()
+    {
+        var client = new StreamHeaderCapturingApiClient();
+        var api = new PetApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
+
+        await using ByteStream photo = await api.GetPetPhotoAsync(1L, 1L);
+
+        var accept = Assert.Single(
+            client.CapturedHeaders,
+            header => string.Equals(header.Key, "Accept", StringComparison.OrdinalIgnoreCase)
+        );
+        Assert.Equal("image/jpeg, image/png, application/json", accept.Value);
+    }
+
     private sealed class StreamHeaderCapturingApiClient : IApiClient
     {
         public Dictionary<string, string> CapturedHeaders { get; private set; } = new();

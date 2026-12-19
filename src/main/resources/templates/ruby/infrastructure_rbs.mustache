@@ -19,6 +19,18 @@
     def self.Instance: (untyped) -> untyped
   end
 
+  class {{secretTypeName}}
+    def initialize: (String) -> void
+    def {{secretAccessor}}: () -> String
+    def ==: (untyped) -> bool
+    def eql?: (untyped) -> bool
+    def hash: () -> Integer
+    def to_s: () -> String
+    def inspect: () -> String
+    def to_json: (*untyped) -> String
+    def pretty_print: (untyped) -> void
+  end
+
   interface _CallObserver
     def finish: (CallOutcome) -> untyped
   end
@@ -1006,7 +1018,7 @@
 {{#rubyBasicBlocks}}
 
     class BasicAuthenticator < BaseAuthenticator
-      def initialize: (String, ?String?, ?String?, ?env: untyped, ?username_env: String, ?password_env: String) -> void
+      def initialize: (String, ?String?, ?(String | {{secretTypeName}})?, ?env: untyped, ?username_env: String, ?password_env: String) -> void
       def inspect: () -> String
       def to_s: () -> String
     end
@@ -1040,7 +1052,7 @@
 {{/rubyDigestBlocks}}
 
     class BearerAuthenticator < BaseAuthenticator
-      def initialize: (String, ?String?, ?token_provider: (^() -> String)?, ?env: untyped, ?token_env: String) -> void
+      def initialize: (String, ?(String | {{secretTypeName}})?, ?token_provider: (^() -> String)?, ?env: untyped, ?token_env: String) -> void
       def inspect: () -> String
       def to_s: () -> String
       def auth_headers: () -> Hash[String, String]
@@ -1053,7 +1065,7 @@
 {{#rubyApiKeyBlocks}}
 
     class ApiKeyAuthenticator < BaseAuthenticator
-      def initialize: (String, String, String?, Symbol, ?env: untyped, ?api_key_env: String) -> void
+      def initialize: (String, String, (String | {{secretTypeName}})?, Symbol, ?env: untyped, ?api_key_env: String) -> void
       def inspect: () -> String
       def to_s: () -> String
       private

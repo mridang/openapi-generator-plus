@@ -157,6 +157,15 @@ func TestComposedSchema_AnEmptyObjectSentToAUnionDecodesAsTheVariantBuiltFromIt(
 	}
 }
 
+// bhv: unions702
+func TestComposedSchema_AMappingEntryOutsideTheUnionIsIgnored(t *testing.T) {
+	t.Parallel()
+	var food models.PetFood
+	if err := json.Unmarshal([]byte(`{"foodType":"medication","drugName":"Amoxicillin"}`), &food); err == nil {
+		t.Error("expected an error for a mapping entry that names a schema outside the union")
+	}
+}
+
 // bhv: unions035
 func TestComposedSchema_ADiscriminatorValueNotListedInTheMappingFailsToDeserialize(t *testing.T) {
 	t.Parallel()

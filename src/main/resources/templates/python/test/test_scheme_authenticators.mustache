@@ -336,7 +336,7 @@ class TestBasicSchemeAuthenticator:
         authenticator = _scheme_class(module, name)(HOST, 'explicit-user', 'explicit-pass')
 
         assert authenticator.username == 'explicit-user'
-        assert authenticator.password == 'explicit-pass'
+        assert authenticator.password.{{secretAccessor}}() == 'explicit-pass'
 
     @pytest.mark.bhv("langpython192")
     def test_the_environment_supplies_the_username_and_password(
@@ -347,7 +347,7 @@ class TestBasicSchemeAuthenticator:
         authenticator = _scheme_class(module, name)(HOST)
 
         assert authenticator.username == 'value-' + variables[0][1]
-        assert authenticator.password == 'value-' + variables[1][1]
+        assert authenticator.password.{{secretAccessor}}() == 'value-' + variables[1][1]
 
 
     @pytest.mark.bhv("authbasic019")
@@ -386,7 +386,7 @@ class TestApiKeySchemeAuthenticator:
 
         authenticator = _scheme_class(module, name)(HOST, 'explicit')
 
-        assert authenticator.api_key == 'explicit'
+        assert authenticator.api_key.{{secretAccessor}}() == 'explicit'
 
     @pytest.mark.bhv("langpython193")
     def test_the_environment_supplies_the_key(
@@ -396,7 +396,7 @@ class TestApiKeySchemeAuthenticator:
 
         authenticator = _scheme_class(module, name)(HOST)
 
-        assert authenticator.api_key == 'from-environment'
+        assert authenticator.api_key.{{secretAccessor}}() == 'from-environment'
 
 
     @pytest.mark.bhv("authapikey021")
@@ -406,8 +406,8 @@ class TestApiKeySchemeAuthenticator:
     ) -> None:
         environment.set(variables[0][1], 'from-environment')
 
-        assert _scheme_class(module, name)(HOST).api_key == 'from-environment'
-        assert _scheme_class(module, name)(HOST, 'explicit').api_key == 'explicit'
+        assert _scheme_class(module, name)(HOST).api_key.{{secretAccessor}}() == 'from-environment'
+        assert _scheme_class(module, name)(HOST, 'explicit').api_key.{{secretAccessor}}() == 'explicit'
 
     @pytest.mark.bhv("authscheme012")
     def test_an_empty_api_key_scheme_environment_variable_counts_as_unset_and_fails_naming_it(

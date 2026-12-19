@@ -60,7 +60,7 @@ Close the client to release its connections: requests already in flight finish, 
 
 ### Raw responses
 
-Every operation has a `...WithHTTPInfo` variant returning an `*ApiResult[T]` with `StatusCode`, `Data`, `RawBody` and `Headers`. It is the way to read a response header: `Headers.Get(name)` returns one value (for `Set-Cookie`, the first line) and `Headers.Values(name)` returns every line of a repeated header. An operation whose success response declares headers also has an `options.<Operation>ResponseHeaders` type; `options.New<Operation>ResponseHeadersFrom(result.Headers)` reads them in their declared types.
+Every operation has a `...WithHTTPInfo` variant returning an `*ApiResult[T]` with `StatusCode`, `Data`, `RawBody` and `Headers`. It is the way to read a response header: `Headers.Get(name)` returns one value (for `Set-Cookie`, the first line) and `Headers.Values(name)` returns every line of a repeated header. An operation whose success response declares headers also has an `options.<Operation>ResponseHeaders` type; `options.New<Operation>ResponseHeadersFrom(result.Headers)` reads them in their declared types. A 4xx, 5xx or default response that declares headers has its own `options.<Operation><Status>ResponseHeaders` type, where the status is the code (404), Client for 4XX, Server for 5XX or Default, read the same way from the error's response headers.
 
 ### Timeouts
 
@@ -308,6 +308,8 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `GetPetByNote` | `GET /pet/byNote` | none |
 | `GetPetPassport` | `GET /pet/{petId}/passport` | none |
 | `GetPetPhoto` | `GET /pet/{petId}/photos/{photoId}` | none |
+| `GetPetPhotoJpeg` | `GET /pet/{petId}/photos/{photoId}` | none |
+| `GetPetPhotoPng` | `GET /pet/{petId}/photos/{photoId}` | none |
 | `GetPetSummary` | `GET /pet/{petId}/summary/{asOf}` | none |
 | `GetPetTag` | `GET /pet/{petId}/tag/{tagName}` | none |
 | `GetStagingPetInfo` | `GET /pet/{petId}/staging` | none |
@@ -376,6 +378,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `GetWorkspace` | `GET /store/workspaces/{quote}` | none |
 | `HeadMemo` | `HEAD /store/memos/{memoId}/revisions` | none |
 | `ListNativeAmounts` | `GET /store/native-values/amounts` | none |
+| `LookupAccount` | `GET /store/account/lookup` | none |
 | `OptionsMemo` | `OPTIONS /store/memos/{memoId}/revisions` | none |
 | `PatchMemo` | `PATCH /store/memos/{memoId}/revisions` | none |
 | `PlaceOrder` | `POST /store/order` | none |

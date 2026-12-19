@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import {{invokerPackage}}.SecretString;
 import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -231,4 +232,14 @@ class BasicAuthenticatorTest {
                 new DigestAuthenticator("https://api.example.com", "alice", secret).toString());
     }
 {{/javaFiles.digest}}
+
+    @Test
+    @Tag("authsecret001")
+    @DisplayName("a password given as a secret is sent as the same bytes and never printed")
+    void secretPasswordIsSentAsTheSameBytes() {
+        BasicAuthenticator auth = new BasicAuthenticator(
+                "https://api.example.com", "alice", new {{secretTypeName}}("s3cret"));
+        assertEquals("Basic YWxpY2U6czNjcmV0", auth.getAuthHeaders().get("Authorization"));
+        assertFalse(auth.toString().contains("s3cret"));
+    }
 }

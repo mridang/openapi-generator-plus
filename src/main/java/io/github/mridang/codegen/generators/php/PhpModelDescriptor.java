@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.php;
 
+import io.github.mridang.codegen.generators.SensitiveValues;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.Literal;
@@ -74,6 +75,7 @@ public final class PhpModelDescriptor {
                 .forbiddenTypeNames(Set.of("int", "float", "bool", "string", "true", "false", "null", "void",
                         "iterable", "object", "mixed", "never", "self", "parent"), "Model")
                 .scalar(ScalarKind.STRING, "string")
+                .scalar(ScalarKind.PASSWORD, SensitiveValues.TYPE_NAME)
                 .scalar(ScalarKind.BOOL, "bool")
                 .scalar(ScalarKind.INT32, "int")
                 .scalar(ScalarKind.INT64, "int")
@@ -198,7 +200,7 @@ public final class PhpModelDescriptor {
                 .literal(Literal.Kind.INT64, "{0}")
                 .literal(Literal.Kind.FLOAT64, "{0}")
                 .literal(Literal.Kind.DECIMAL, "{0}")
-                .builtinTypes(java.util.List.of("string", "bool", "int", "float", "mixed", "null"))
+                .builtinTypes(java.util.List.of("string", "bool", "int", "float", "mixed", "null", SensitiveValues.TYPE_NAME))
                 .layout("lib/Models", "{Name}.php")
                 .folderLayout("lib/{modelSubPath}")
                 .apiLayout("lib/{apiSubPath}")

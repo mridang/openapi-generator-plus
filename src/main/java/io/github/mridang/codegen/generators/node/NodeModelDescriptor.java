@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.node;
 
+import io.github.mridang.codegen.generators.SensitiveValues;
 import io.github.mridang.codegen.generators.model.ShapeCodec;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.NamingConvention;
@@ -84,6 +85,9 @@ public final class NodeModelDescriptor {
         }
         if (s.bytes()) {
             uses.add("Transform decodeBase64 encodeBase64");
+        }
+        if (s.secret()) {
+            uses.add("Transform");
         }
         if (s.dateTime()) {
             uses.add("Type Transform");
@@ -223,6 +227,7 @@ public final class NodeModelDescriptor {
             .shadowedBuiltin("Set", MODEL_PREFIX + "Set")
             .shadowedBuiltin("Uint8Array", MODEL_PREFIX + "Uint8Array")
             .scalar(ScalarKind.STRING, "string")
+            .scalar(ScalarKind.PASSWORD, SensitiveValues.TYPE_NAME)
             .scalar(ScalarKind.BOOL, "boolean")
             .scalar(ScalarKind.INT32, "number")
             // `format: int64` is a bigint (#270): a JavaScript number cannot hold every int64.
@@ -335,6 +340,7 @@ public final class NodeModelDescriptor {
             .emptyEnumMember("Empty")
             .importLine("{0}")
             // A name is imported as module#name; the model file groups the names of one module in one statement.
+            .importFor(SensitiveValues.TYPE_NAME, "../secret-string.js#" + SensitiveValues.TYPE_NAME)
             .importFor("Expose", "class-transformer#Expose")
             .importFor("Type", "class-transformer#Type")
             .importFor("Transform", "class-transformer#Transform")
@@ -375,6 +381,7 @@ public final class NodeModelDescriptor {
         final String leaf = "(x: unknown) => ObjectSerializer.deserializeLeaf<";
         final String orNull = "%{nullable?, true})";
         return ShapeCodec.declare()
+                .rule("decode", "secret", "(x: unknown) => ObjectSerializer.deserializeSecret(x%{nullable?, true})")
                 .rule("decode", "list", "(x: unknown) => ObjectSerializer.deserializeArray(x, %{item:decode})")
                 .rule("decode", "map", "(x: unknown) => ObjectSerializer.deserializeMap(x, %{item:decode})")
                 .rule("decode", "decimal", "(x: unknown) => ObjectSerializer.deserializeDecimal(x, %{decimalString?true}%{!decimalString?false}" + orNull)

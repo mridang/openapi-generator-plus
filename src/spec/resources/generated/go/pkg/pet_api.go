@@ -250,6 +250,10 @@ type PetApiInterface interface {
 	GetPetPassportWithHTTPInfo(ctx context.Context, petId int64, callOptions ...RequestOption) (*ApiResult[PetPassport], error)
 	GetPetPhoto(ctx context.Context, petId int64, photoId int64, callOptions ...RequestOption) (*ByteStream, error)
 	GetPetPhotoWithHTTPInfo(ctx context.Context, petId int64, photoId int64, callOptions ...RequestOption) (*ApiResult[ByteStream], error)
+	GetPetPhotoJpeg(ctx context.Context, petId int64, photoId int64, callOptions ...RequestOption) (*ByteStream, error)
+	GetPetPhotoJpegWithHTTPInfo(ctx context.Context, petId int64, photoId int64, callOptions ...RequestOption) (*ApiResult[ByteStream], error)
+	GetPetPhotoPng(ctx context.Context, petId int64, photoId int64, callOptions ...RequestOption) (*ByteStream, error)
+	GetPetPhotoPngWithHTTPInfo(ctx context.Context, petId int64, photoId int64, callOptions ...RequestOption) (*ApiResult[ByteStream], error)
 	GetPetSummary(ctx context.Context, petId int64, asOf civil.Date, options *opts.GetPetSummaryOptions, callOptions ...RequestOption) (string, error)
 	GetPetSummaryWithHTTPInfo(ctx context.Context, petId int64, asOf civil.Date, options *opts.GetPetSummaryOptions, callOptions ...RequestOption) (*ApiResult[string], error)
 	GetPetTag(ctx context.Context, petId int64, tagName string, options *opts.GetPetTagOptions, callOptions ...RequestOption) (*Pet, error)
@@ -3135,6 +3139,222 @@ func (a *PetApi) GetPetPhotoWithHTTPInfo(ctx context.Context, petId int64, photo
 		headerParams: headerParams,
 		body:         requestBody,
 		accepts:      []string{"image/jpeg", "image/png", "application/json"},
+		contentType:  "application/json",
+		returnType:   "ByteStream",
+		auth:         nil,
+		schemes:      []string{},
+		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	/* The success response is binary: the body is handed over unread, as a
+	 * ByteStream the caller reads and closes, never buffered here. */
+	data := NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body)
+	return &ApiResult[ByteStream]{
+		StatusCode: streamed.StatusCode,
+		Data:       data,
+		RawBody:    "",
+		Headers:    data.Headers(),
+	}, nil
+}
+
+// GetPetPhotoJpeg Get a photo or its metadata
+// Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
+//
+// param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
+// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries.
+//
+// Declared errors:
+//   - HTTP 404: *NotFoundException
+//
+// The response body is returned unread as a *ByteStream: read it, then Close it
+// (Close aborts the connection, so close it when you stop early too).
+//
+// GET /pet/{petId}/photos/{photoId}
+func (a *PetApi) GetPetPhotoJpeg(ctx context.Context, petId int64, photoId int64, callOptions ...RequestOption) (*ByteStream, error) {
+	result, err := a.GetPetPhotoJpegWithHTTPInfo(ctx, petId, photoId, callOptions...)
+	if err != nil {
+		return nil, err
+	}
+	/* A body-returning operation that receives no decodable body must surface
+	 * a typed ApiException rather than hand back a silent nil / zero-value,
+	 * matching the throw-on-empty canonical of the other SDKs. */
+	if result.Data == nil {
+		return nil, newEmptyBodyError("GetPetPhotoJpeg", result.StatusCode, result.RawBody, result.Headers)
+	}
+	return result.Data, nil
+}
+
+// GetPetPhotoJpegWithHTTPInfo performs the GetPetPhotoJpeg operation and returns the full API result.
+func (a *PetApi) GetPetPhotoJpegWithHTTPInfo(ctx context.Context, petId int64, photoId int64, callOptions ...RequestOption) (_ *ApiResult[ByteStream], callErr error) {
+	/* The call hook follows the call to its end, the decoding of the response
+	 * included: it is told how the call ended when this method returns. */
+	call := &callState{}
+	defer call.end(&callErr)
+	settings, err := newCallSettings(callOptions)
+	if err != nil {
+		return nil, err
+	}
+	if err := requirePathParam("petId", petId); err != nil {
+		return nil, fmt.Errorf("%w when calling PetApi.GetPetPhotoJpeg", err)
+	}
+	if err := requirePathParam("photoId", photoId); err != nil {
+		return nil, fmt.Errorf("%w when calling PetApi.GetPetPhotoJpeg", err)
+	}
+
+	path := "/pet/{petId}/photos/{photoId}"
+	/* Path params route through serializeStyled so OAS path styles
+	 * (simple/matrix/label) and arrays are applied, and each value is
+	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
+	 * preserves the OAS sub-delimiters). */
+	{
+		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "int64", "", "simple", false)
+		if styledErr != nil {
+			return nil, styledErr
+		}
+		path = replacePathParam(path, "petId", fmt.Sprintf("%v", styledValue))
+	}
+	/* Path params route through serializeStyled so OAS path styles
+	 * (simple/matrix/label) and arrays are applied, and each value is
+	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
+	 * preserves the OAS sub-delimiters). */
+	{
+		styledValue, styledErr := serializeStyledChecked("photoId", photoId, "path", "int64", "", "simple", false)
+		if styledErr != nil {
+			return nil, styledErr
+		}
+		path = replacePathParam(path, "photoId", fmt.Sprintf("%v", styledValue))
+	}
+
+	queryParams := make(map[string]any)
+
+	headerParams := make(map[string]string)
+
+	var requestBody any
+
+	streamed, err := a.invokeApiForStream(invokeApiParams{
+		ctx:          ctx,
+		settings:     settings,
+		operationID:  "getPetPhoto_jpeg",
+		urlTemplate:  "/pet/{petId}/photos/{photoId}",
+		call:         call,
+		order:        []string{},
+		method:       "GET",
+		path:         path,
+		queryParams:  queryParams,
+		headerParams: headerParams,
+		body:         requestBody,
+		accepts:      []string{"image/jpeg"},
+		contentType:  "application/json",
+		returnType:   "ByteStream",
+		auth:         nil,
+		schemes:      []string{},
+		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	/* The success response is binary: the body is handed over unread, as a
+	 * ByteStream the caller reads and closes, never buffered here. */
+	data := NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body)
+	return &ApiResult[ByteStream]{
+		StatusCode: streamed.StatusCode,
+		Data:       data,
+		RawBody:    "",
+		Headers:    data.Headers(),
+	}, nil
+}
+
+// GetPetPhotoPng Get a photo or its metadata
+// Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
+//
+// param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
+// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries.
+//
+// Declared errors:
+//   - HTTP 404: *NotFoundException
+//
+// The response body is returned unread as a *ByteStream: read it, then Close it
+// (Close aborts the connection, so close it when you stop early too).
+//
+// GET /pet/{petId}/photos/{photoId}
+func (a *PetApi) GetPetPhotoPng(ctx context.Context, petId int64, photoId int64, callOptions ...RequestOption) (*ByteStream, error) {
+	result, err := a.GetPetPhotoPngWithHTTPInfo(ctx, petId, photoId, callOptions...)
+	if err != nil {
+		return nil, err
+	}
+	/* A body-returning operation that receives no decodable body must surface
+	 * a typed ApiException rather than hand back a silent nil / zero-value,
+	 * matching the throw-on-empty canonical of the other SDKs. */
+	if result.Data == nil {
+		return nil, newEmptyBodyError("GetPetPhotoPng", result.StatusCode, result.RawBody, result.Headers)
+	}
+	return result.Data, nil
+}
+
+// GetPetPhotoPngWithHTTPInfo performs the GetPetPhotoPng operation and returns the full API result.
+func (a *PetApi) GetPetPhotoPngWithHTTPInfo(ctx context.Context, petId int64, photoId int64, callOptions ...RequestOption) (_ *ApiResult[ByteStream], callErr error) {
+	/* The call hook follows the call to its end, the decoding of the response
+	 * included: it is told how the call ended when this method returns. */
+	call := &callState{}
+	defer call.end(&callErr)
+	settings, err := newCallSettings(callOptions)
+	if err != nil {
+		return nil, err
+	}
+	if err := requirePathParam("petId", petId); err != nil {
+		return nil, fmt.Errorf("%w when calling PetApi.GetPetPhotoPng", err)
+	}
+	if err := requirePathParam("photoId", photoId); err != nil {
+		return nil, fmt.Errorf("%w when calling PetApi.GetPetPhotoPng", err)
+	}
+
+	path := "/pet/{petId}/photos/{photoId}"
+	/* Path params route through serializeStyled so OAS path styles
+	 * (simple/matrix/label) and arrays are applied, and each value is
+	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
+	 * preserves the OAS sub-delimiters). */
+	{
+		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "int64", "", "simple", false)
+		if styledErr != nil {
+			return nil, styledErr
+		}
+		path = replacePathParam(path, "petId", fmt.Sprintf("%v", styledValue))
+	}
+	/* Path params route through serializeStyled so OAS path styles
+	 * (simple/matrix/label) and arrays are applied, and each value is
+	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
+	 * preserves the OAS sub-delimiters). */
+	{
+		styledValue, styledErr := serializeStyledChecked("photoId", photoId, "path", "int64", "", "simple", false)
+		if styledErr != nil {
+			return nil, styledErr
+		}
+		path = replacePathParam(path, "photoId", fmt.Sprintf("%v", styledValue))
+	}
+
+	queryParams := make(map[string]any)
+
+	headerParams := make(map[string]string)
+
+	var requestBody any
+
+	streamed, err := a.invokeApiForStream(invokeApiParams{
+		ctx:          ctx,
+		settings:     settings,
+		operationID:  "getPetPhoto_png",
+		urlTemplate:  "/pet/{petId}/photos/{photoId}",
+		call:         call,
+		order:        []string{},
+		method:       "GET",
+		path:         path,
+		queryParams:  queryParams,
+		headerParams: headerParams,
+		body:         requestBody,
+		accepts:      []string{"image/png"},
 		contentType:  "application/json",
 		returnType:   "ByteStream",
 		auth:         nil,

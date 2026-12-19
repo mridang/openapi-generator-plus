@@ -22,6 +22,18 @@ module Petstore::Client
     def self.Instance: (untyped) -> untyped
   end
 
+  class SecretString
+    def initialize: (String) -> void
+    def expose: () -> String
+    def ==: (untyped) -> bool
+    def eql?: (untyped) -> bool
+    def hash: () -> Integer
+    def to_s: () -> String
+    def inspect: () -> String
+    def to_json: (*untyped) -> String
+    def pretty_print: (untyped) -> void
+  end
+
   interface _CallObserver
     def finish: (CallOutcome) -> untyped
   end
@@ -1060,7 +1072,7 @@ module Petstore::Client
     end
 
     class BasicAuthenticator < BaseAuthenticator
-      def initialize: (String, ?String?, ?String?, ?env: untyped, ?username_env: String, ?password_env: String) -> void
+      def initialize: (String, ?String?, ?(String | SecretString)?, ?env: untyped, ?username_env: String, ?password_env: String) -> void
       def inspect: () -> String
       def to_s: () -> String
     end
@@ -1091,7 +1103,7 @@ module Petstore::Client
     end
 
     class BearerAuthenticator < BaseAuthenticator
-      def initialize: (String, ?String?, ?token_provider: (^() -> String)?, ?env: untyped, ?token_env: String) -> void
+      def initialize: (String, ?(String | SecretString)?, ?token_provider: (^() -> String)?, ?env: untyped, ?token_env: String) -> void
       def inspect: () -> String
       def to_s: () -> String
       def auth_headers: () -> Hash[String, String]
@@ -1103,7 +1115,7 @@ module Petstore::Client
     end
 
     class ApiKeyAuthenticator < BaseAuthenticator
-      def initialize: (String, String, String?, Symbol, ?env: untyped, ?api_key_env: String) -> void
+      def initialize: (String, String, (String | SecretString)?, Symbol, ?env: untyped, ?api_key_env: String) -> void
       def inspect: () -> String
       def to_s: () -> String
       private

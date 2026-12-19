@@ -46,6 +46,7 @@ import com.example.petstore.api.options.GetTreeOptions
 import com.example.petstore.api.options.GetWorkspaceOptions
 import com.example.petstore.api.options.HeadMemoOptions
 import com.example.petstore.api.options.ListNativeAmountsOptions
+import com.example.petstore.api.options.LookupAccountOptions
 import com.example.petstore.api.options.OptionsMemoOptions
 import com.example.petstore.api.options.PatchMemoOptions
 import com.example.petstore.api.options.PlaceOrderOptions
@@ -353,6 +354,12 @@ interface StoreApiInterface {
 
     /** The `listNativeAmounts` operation with its status code, headers and body. */
     suspend fun listNativeAmountsWithHttpInfo(options: ListNativeAmountsOptions? = null): ApiResult<List<BigDecimal>>
+
+    /** The `lookupAccount` operation. */
+    suspend fun lookupAccount(options: LookupAccountOptions): Account
+
+    /** The `lookupAccount` operation with its status code, headers and body. */
+    suspend fun lookupAccountWithHttpInfo(options: LookupAccountOptions): ApiResult<Account>
 
     /** The `optionsMemo` operation. */
     suspend fun optionsMemo(

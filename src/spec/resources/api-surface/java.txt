@@ -263,6 +263,11 @@ com.example.petstore.Paginator: public static <T, B> com.example.petstore.Pagina
 com.example.petstore.Paginator: public static <T, B> com.example.petstore.Paginator<T, java.lang.Void> ofNextUrl(java.lang.String, java.util.function.Function<java.lang.String, com.example.petstore.ApiResult<B>>, java.util.function.Function<B, java.util.List<T>>, java.util.function.Function<B, java.lang.String>, java.lang.String)
 com.example.petstore.Paginator: public static <T, C, B> com.example.petstore.Paginator<T, C> ofCursor(C, java.util.function.Function<C, com.example.petstore.ApiResult<B>>, java.util.function.Function<B, java.util.List<T>>, java.util.function.Function<B, C>, java.lang.String)
 com.example.petstore.Paginator: public static <T, C, B> com.example.petstore.Paginator<T, C> ofCursor(C, java.util.function.Function<C, com.example.petstore.ApiResult<B>>, java.util.function.Function<B, java.util.List<T>>, java.util.function.Function<B, C>, java.util.function.Function<B, java.lang.Boolean>, java.lang.String)
+com.example.petstore.SecretString: public boolean equals(java.lang.Object)
+com.example.petstore.SecretString: public com.example.petstore.SecretString(java.lang.String)
+com.example.petstore.SecretString: public int hashCode()
+com.example.petstore.SecretString: public java.lang.String expose()
+com.example.petstore.SecretString: public java.lang.String toString()
 com.example.petstore.ServerConfiguration: public com.example.petstore.ServerConfiguration(java.lang.String)
 com.example.petstore.ServerConfiguration: public com.example.petstore.ServerConfiguration(java.lang.String, java.lang.String)
 com.example.petstore.ServerConfiguration: public com.example.petstore.ServerConfiguration(java.lang.String, java.lang.String, java.util.Map<java.lang.String, com.example.petstore.ServerVariable>)
@@ -552,6 +557,10 @@ com.example.petstore.api.PetApi: public com.example.petstore.ApiResult<com.examp
 com.example.petstore.api.PetApi: public com.example.petstore.ApiResult<com.example.petstore.ByteStream> downloadPetDocumentWithHttpInfo(java.lang.Long, java.lang.Long, com.example.petstore.api.options.DownloadPetDocumentOptions)
 com.example.petstore.api.PetApi: public com.example.petstore.ApiResult<com.example.petstore.ByteStream> getPetAvatarWithHttpInfo(java.lang.Long)
 com.example.petstore.api.PetApi: public com.example.petstore.ApiResult<com.example.petstore.ByteStream> getPetAvatarWithHttpInfo(java.lang.Long, com.example.petstore.api.options.GetPetAvatarOptions)
+com.example.petstore.api.PetApi: public com.example.petstore.ApiResult<com.example.petstore.ByteStream> getPetPhotoJpegWithHttpInfo(java.lang.Long, java.lang.Long)
+com.example.petstore.api.PetApi: public com.example.petstore.ApiResult<com.example.petstore.ByteStream> getPetPhotoJpegWithHttpInfo(java.lang.Long, java.lang.Long, com.example.petstore.api.options.GetPetPhotoJpegOptions)
+com.example.petstore.api.PetApi: public com.example.petstore.ApiResult<com.example.petstore.ByteStream> getPetPhotoPngWithHttpInfo(java.lang.Long, java.lang.Long)
+com.example.petstore.api.PetApi: public com.example.petstore.ApiResult<com.example.petstore.ByteStream> getPetPhotoPngWithHttpInfo(java.lang.Long, java.lang.Long, com.example.petstore.api.options.GetPetPhotoPngOptions)
 com.example.petstore.api.PetApi: public com.example.petstore.ApiResult<com.example.petstore.ByteStream> getPetPhotoWithHttpInfo(java.lang.Long, java.lang.Long)
 com.example.petstore.api.PetApi: public com.example.petstore.ApiResult<com.example.petstore.ByteStream> getPetPhotoWithHttpInfo(java.lang.Long, java.lang.Long, com.example.petstore.api.options.GetPetPhotoOptions)
 com.example.petstore.api.PetApi: public com.example.petstore.ApiResult<com.example.petstore.ByteStream> uploadPetScanWithHttpInfo(java.lang.Long, com.example.petstore.BodySource)
@@ -647,6 +656,10 @@ com.example.petstore.api.PetApi: public com.example.petstore.ByteStream getPetAv
 com.example.petstore.api.PetApi: public com.example.petstore.ByteStream getPetAvatar(java.lang.Long, com.example.petstore.api.options.GetPetAvatarOptions)
 com.example.petstore.api.PetApi: public com.example.petstore.ByteStream getPetPhoto(java.lang.Long, java.lang.Long)
 com.example.petstore.api.PetApi: public com.example.petstore.ByteStream getPetPhoto(java.lang.Long, java.lang.Long, com.example.petstore.api.options.GetPetPhotoOptions)
+com.example.petstore.api.PetApi: public com.example.petstore.ByteStream getPetPhotoJpeg(java.lang.Long, java.lang.Long)
+com.example.petstore.api.PetApi: public com.example.petstore.ByteStream getPetPhotoJpeg(java.lang.Long, java.lang.Long, com.example.petstore.api.options.GetPetPhotoJpegOptions)
+com.example.petstore.api.PetApi: public com.example.petstore.ByteStream getPetPhotoPng(java.lang.Long, java.lang.Long)
+com.example.petstore.api.PetApi: public com.example.petstore.ByteStream getPetPhotoPng(java.lang.Long, java.lang.Long, com.example.petstore.api.options.GetPetPhotoPngOptions)
 com.example.petstore.api.PetApi: public com.example.petstore.ByteStream uploadPetScan(java.lang.Long, com.example.petstore.BodySource)
 com.example.petstore.api.PetApi: public com.example.petstore.ByteStream uploadPetScan(java.lang.Long, com.example.petstore.BodySource, com.example.petstore.api.options.UploadPetScanOptions)
 com.example.petstore.api.PetApi: public com.example.petstore.ByteStream uploadPetScan(java.lang.Long, com.example.petstore.BodySource, com.example.petstore.api.options.UploadPetScanOptions, java.lang.String)
@@ -759,6 +772,8 @@ com.example.petstore.api.PetApiInterface: public abstract byte[] getPetAvatarThu
 com.example.petstore.api.PetApiInterface: public abstract com.example.petstore.ApiResult<byte[]> getPetAvatarThumbnailWithHttpInfo(java.lang.Long, com.example.petstore.api.options.GetPetAvatarThumbnailOptions)
 com.example.petstore.api.PetApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.ByteStream> downloadPetDocumentWithHttpInfo(java.lang.Long, java.lang.Long, com.example.petstore.api.options.DownloadPetDocumentOptions)
 com.example.petstore.api.PetApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.ByteStream> getPetAvatarWithHttpInfo(java.lang.Long, com.example.petstore.api.options.GetPetAvatarOptions)
+com.example.petstore.api.PetApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.ByteStream> getPetPhotoJpegWithHttpInfo(java.lang.Long, java.lang.Long, com.example.petstore.api.options.GetPetPhotoJpegOptions)
+com.example.petstore.api.PetApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.ByteStream> getPetPhotoPngWithHttpInfo(java.lang.Long, java.lang.Long, com.example.petstore.api.options.GetPetPhotoPngOptions)
 com.example.petstore.api.PetApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.ByteStream> getPetPhotoWithHttpInfo(java.lang.Long, java.lang.Long, com.example.petstore.api.options.GetPetPhotoOptions)
 com.example.petstore.api.PetApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.ByteStream> uploadPetScanWithHttpInfo(java.lang.Long, com.example.petstore.BodySource, com.example.petstore.api.options.UploadPetScanOptions)
 com.example.petstore.api.PetApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.ByteStream> uploadPetScanWithHttpInfo(java.lang.Long, com.example.petstore.BodySource, com.example.petstore.api.options.UploadPetScanOptions, java.lang.String)
@@ -811,6 +826,8 @@ com.example.petstore.api.PetApiInterface: public abstract com.example.petstore.A
 com.example.petstore.api.PetApiInterface: public abstract com.example.petstore.ByteStream downloadPetDocument(java.lang.Long, java.lang.Long, com.example.petstore.api.options.DownloadPetDocumentOptions)
 com.example.petstore.api.PetApiInterface: public abstract com.example.petstore.ByteStream getPetAvatar(java.lang.Long, com.example.petstore.api.options.GetPetAvatarOptions)
 com.example.petstore.api.PetApiInterface: public abstract com.example.petstore.ByteStream getPetPhoto(java.lang.Long, java.lang.Long, com.example.petstore.api.options.GetPetPhotoOptions)
+com.example.petstore.api.PetApiInterface: public abstract com.example.petstore.ByteStream getPetPhotoJpeg(java.lang.Long, java.lang.Long, com.example.petstore.api.options.GetPetPhotoJpegOptions)
+com.example.petstore.api.PetApiInterface: public abstract com.example.petstore.ByteStream getPetPhotoPng(java.lang.Long, java.lang.Long, com.example.petstore.api.options.GetPetPhotoPngOptions)
 com.example.petstore.api.PetApiInterface: public abstract com.example.petstore.ByteStream uploadPetScan(java.lang.Long, com.example.petstore.BodySource, com.example.petstore.api.options.UploadPetScanOptions)
 com.example.petstore.api.PetApiInterface: public abstract com.example.petstore.ByteStream uploadPetScan(java.lang.Long, com.example.petstore.BodySource, com.example.petstore.api.options.UploadPetScanOptions, java.lang.String)
 com.example.petstore.api.PetApiInterface: public abstract com.example.petstore.Paginator<com.example.petstore.models.Pet, java.lang.Integer> listPetOffsetsPages(com.example.petstore.api.options.ListPetOffsetsOptions)
@@ -872,6 +889,8 @@ com.example.petstore.api.PetApiInterface: public default byte[] getPetAvatarThum
 com.example.petstore.api.PetApiInterface: public default com.example.petstore.ApiResult<byte[]> getPetAvatarThumbnailWithHttpInfo(java.lang.Long)
 com.example.petstore.api.PetApiInterface: public default com.example.petstore.ApiResult<com.example.petstore.ByteStream> downloadPetDocumentWithHttpInfo(java.lang.Long, java.lang.Long)
 com.example.petstore.api.PetApiInterface: public default com.example.petstore.ApiResult<com.example.petstore.ByteStream> getPetAvatarWithHttpInfo(java.lang.Long)
+com.example.petstore.api.PetApiInterface: public default com.example.petstore.ApiResult<com.example.petstore.ByteStream> getPetPhotoJpegWithHttpInfo(java.lang.Long, java.lang.Long)
+com.example.petstore.api.PetApiInterface: public default com.example.petstore.ApiResult<com.example.petstore.ByteStream> getPetPhotoPngWithHttpInfo(java.lang.Long, java.lang.Long)
 com.example.petstore.api.PetApiInterface: public default com.example.petstore.ApiResult<com.example.petstore.ByteStream> getPetPhotoWithHttpInfo(java.lang.Long, java.lang.Long)
 com.example.petstore.api.PetApiInterface: public default com.example.petstore.ApiResult<com.example.petstore.ByteStream> uploadPetScanWithHttpInfo(java.lang.Long, com.example.petstore.BodySource)
 com.example.petstore.api.PetApiInterface: public default com.example.petstore.ApiResult<com.example.petstore.models.Adoption> createAdoptionWithHttpInfo(com.example.petstore.models.Adoption)
@@ -915,6 +934,8 @@ com.example.petstore.api.PetApiInterface: public default com.example.petstore.Ap
 com.example.petstore.api.PetApiInterface: public default com.example.petstore.ByteStream downloadPetDocument(java.lang.Long, java.lang.Long)
 com.example.petstore.api.PetApiInterface: public default com.example.petstore.ByteStream getPetAvatar(java.lang.Long)
 com.example.petstore.api.PetApiInterface: public default com.example.petstore.ByteStream getPetPhoto(java.lang.Long, java.lang.Long)
+com.example.petstore.api.PetApiInterface: public default com.example.petstore.ByteStream getPetPhotoJpeg(java.lang.Long, java.lang.Long)
+com.example.petstore.api.PetApiInterface: public default com.example.petstore.ByteStream getPetPhotoPng(java.lang.Long, java.lang.Long)
 com.example.petstore.api.PetApiInterface: public default com.example.petstore.ByteStream uploadPetScan(java.lang.Long, com.example.petstore.BodySource)
 com.example.petstore.api.PetApiInterface: public default com.example.petstore.Paginator<com.example.petstore.models.Pet, java.lang.Integer> listPetOffsetsPages()
 com.example.petstore.api.PetApiInterface: public default com.example.petstore.Paginator<com.example.petstore.models.Pet, java.lang.Integer> listPetPageNumbersPages()
@@ -1022,6 +1043,7 @@ com.example.petstore.api.StoreApi$GetMemoServer$Memos: public java.lang.String g
 com.example.petstore.api.StoreApi$GetMemoServer: public abstract java.lang.String getUrl()
 com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<com.example.petstore.models.Account> createAccountWithHttpInfo(com.example.petstore.models.Account)
 com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<com.example.petstore.models.Account> createAccountWithHttpInfo(com.example.petstore.models.Account, com.example.petstore.api.options.CreateAccountOptions)
+com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<com.example.petstore.models.Account> lookupAccountWithHttpInfo(com.example.petstore.api.options.LookupAccountOptions)
 com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<com.example.petstore.models.ApiResponse> getAuditTrailWithHttpInfo()
 com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<com.example.petstore.models.ApiResponse> getAuditTrailWithHttpInfo(com.example.petstore.api.options.GetAuditTrailOptions)
 com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<com.example.petstore.models.ApiResponse> getLedgerEntryWithHttpInfo(java.lang.String, java.lang.String)
@@ -1109,6 +1131,7 @@ com.example.petstore.api.StoreApi: public com.example.petstore.api.StoreApi(com.
 com.example.petstore.api.StoreApi: public com.example.petstore.api.StoreApi(com.example.petstore.ApiClient, com.example.petstore.Configuration, com.example.petstore.auth.Authenticator, java.util.Map<java.lang.String, com.example.petstore.auth.Authenticator>)
 com.example.petstore.api.StoreApi: public com.example.petstore.models.Account createAccount(com.example.petstore.models.Account)
 com.example.petstore.api.StoreApi: public com.example.petstore.models.Account createAccount(com.example.petstore.models.Account, com.example.petstore.api.options.CreateAccountOptions)
+com.example.petstore.api.StoreApi: public com.example.petstore.models.Account lookupAccount(com.example.petstore.api.options.LookupAccountOptions)
 com.example.petstore.api.StoreApi: public com.example.petstore.models.ApiResponse getAuditTrail()
 com.example.petstore.api.StoreApi: public com.example.petstore.models.ApiResponse getAuditTrail(com.example.petstore.api.options.GetAuditTrailOptions)
 com.example.petstore.api.StoreApi: public com.example.petstore.models.ApiResponse getLedgerEntry(java.lang.String, java.lang.String)
@@ -1183,6 +1206,7 @@ com.example.petstore.api.StoreApi: public void submitTicket_0(com.example.petsto
 com.example.petstore.api.StoreApi: public void traceMemo(java.lang.String)
 com.example.petstore.api.StoreApi: public void traceMemo(java.lang.String, com.example.petstore.api.options.TraceMemoOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.models.Account> createAccountWithHttpInfo(com.example.petstore.models.Account, com.example.petstore.api.options.CreateAccountOptions)
+com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.models.Account> lookupAccountWithHttpInfo(com.example.petstore.api.options.LookupAccountOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.models.ApiResponse> getAuditTrailWithHttpInfo(com.example.petstore.api.options.GetAuditTrailOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.models.ApiResponse> getLedgerEntryWithHttpInfo(java.lang.String, java.lang.String, com.example.petstore.api.options.GetLedgerEntryOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.models.AuditShelvesResponse> auditShelvesWithHttpInfo(com.example.petstore.api.options.AuditShelvesOptions)
@@ -1229,6 +1253,7 @@ com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.SseStream<com.example.petstore.models.Order> watchOrdersStream(com.example.petstore.api.options.WatchOrdersOptions, com.example.petstore.StreamOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.SseStream<java.lang.String> watchNoticesStream(com.example.petstore.api.options.WatchNoticesOptions, com.example.petstore.StreamOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.models.Account createAccount(com.example.petstore.models.Account, com.example.petstore.api.options.CreateAccountOptions)
+com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.models.Account lookupAccount(com.example.petstore.api.options.LookupAccountOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.models.ApiResponse getAuditTrail(com.example.petstore.api.options.GetAuditTrailOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.models.ApiResponse getLedgerEntry(java.lang.String, java.lang.String, com.example.petstore.api.options.GetLedgerEntryOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.models.AuditShelvesResponse auditShelves(com.example.petstore.api.options.AuditShelvesOptions)
@@ -1727,6 +1752,9 @@ com.example.petstore.api.options.GetMemberOptions: public java.lang.Integer maxR
 com.example.petstore.api.options.GetMemberOptions: public java.lang.Integer timeout()
 com.example.petstore.api.options.GetMemberOptions: public java.lang.String rawQuery()
 com.example.petstore.api.options.GetMemberOptions: public java.util.Map<java.lang.String, java.lang.String> headers()
+com.example.petstore.api.options.GetMemo404ResponseHeaders: public java.lang.Long retryAfter()
+com.example.petstore.api.options.GetMemo404ResponseHeaders: public java.lang.String xRequestId()
+com.example.petstore.api.options.GetMemo404ResponseHeaders: public static com.example.petstore.api.options.GetMemo404ResponseHeaders from(com.example.petstore.ApiHttpResponse$ResponseHeaders)
 com.example.petstore.api.options.GetMemoOptions: public com.example.petstore.api.options.GetMemoOptions headers(java.util.Map<java.lang.String, java.lang.String>)
 com.example.petstore.api.options.GetMemoOptions: public com.example.petstore.api.options.GetMemoOptions maxRetries(java.lang.Integer)
 com.example.petstore.api.options.GetMemoOptions: public com.example.petstore.api.options.GetMemoOptions rawQuery(java.lang.String)
@@ -1741,6 +1769,8 @@ com.example.petstore.api.options.GetMemoResponseHeaders: public java.lang.Intege
 com.example.petstore.api.options.GetMemoResponseHeaders: public java.time.OffsetDateTime xExpiresAt()
 com.example.petstore.api.options.GetMemoResponseHeaders: public java.util.List<java.lang.String> xLabels()
 com.example.petstore.api.options.GetMemoResponseHeaders: public static com.example.petstore.api.options.GetMemoResponseHeaders from(com.example.petstore.ApiHttpResponse$ResponseHeaders)
+com.example.petstore.api.options.GetMemoServerResponseHeaders: public java.lang.String xTraceId()
+com.example.petstore.api.options.GetMemoServerResponseHeaders: public static com.example.petstore.api.options.GetMemoServerResponseHeaders from(com.example.petstore.ApiHttpResponse$ResponseHeaders)
 com.example.petstore.api.options.GetMultiServerPetInfoOptions: public com.example.petstore.api.options.GetMultiServerPetInfoOptions headers(java.util.Map<java.lang.String, java.lang.String>)
 com.example.petstore.api.options.GetMultiServerPetInfoOptions: public com.example.petstore.api.options.GetMultiServerPetInfoOptions maxRetries(java.lang.Integer)
 com.example.petstore.api.options.GetMultiServerPetInfoOptions: public com.example.petstore.api.options.GetMultiServerPetInfoOptions rawQuery(java.lang.String)
@@ -1858,6 +1888,15 @@ com.example.petstore.api.options.GetPetPassportOptions: public java.lang.Integer
 com.example.petstore.api.options.GetPetPassportOptions: public java.lang.Integer timeout()
 com.example.petstore.api.options.GetPetPassportOptions: public java.lang.String rawQuery()
 com.example.petstore.api.options.GetPetPassportOptions: public java.util.Map<java.lang.String, java.lang.String> headers()
+com.example.petstore.api.options.GetPetPhotoJpegOptions: public com.example.petstore.api.options.GetPetPhotoJpegOptions headers(java.util.Map<java.lang.String, java.lang.String>)
+com.example.petstore.api.options.GetPetPhotoJpegOptions: public com.example.petstore.api.options.GetPetPhotoJpegOptions maxRetries(java.lang.Integer)
+com.example.petstore.api.options.GetPetPhotoJpegOptions: public com.example.petstore.api.options.GetPetPhotoJpegOptions rawQuery(java.lang.String)
+com.example.petstore.api.options.GetPetPhotoJpegOptions: public com.example.petstore.api.options.GetPetPhotoJpegOptions timeout(java.lang.Integer)
+com.example.petstore.api.options.GetPetPhotoJpegOptions: public com.example.petstore.api.options.GetPetPhotoJpegOptions()
+com.example.petstore.api.options.GetPetPhotoJpegOptions: public java.lang.Integer maxRetries()
+com.example.petstore.api.options.GetPetPhotoJpegOptions: public java.lang.Integer timeout()
+com.example.petstore.api.options.GetPetPhotoJpegOptions: public java.lang.String rawQuery()
+com.example.petstore.api.options.GetPetPhotoJpegOptions: public java.util.Map<java.lang.String, java.lang.String> headers()
 com.example.petstore.api.options.GetPetPhotoOptions: public com.example.petstore.api.options.GetPetPhotoOptions headers(java.util.Map<java.lang.String, java.lang.String>)
 com.example.petstore.api.options.GetPetPhotoOptions: public com.example.petstore.api.options.GetPetPhotoOptions maxRetries(java.lang.Integer)
 com.example.petstore.api.options.GetPetPhotoOptions: public com.example.petstore.api.options.GetPetPhotoOptions rawQuery(java.lang.String)
@@ -1867,6 +1906,15 @@ com.example.petstore.api.options.GetPetPhotoOptions: public java.lang.Integer ma
 com.example.petstore.api.options.GetPetPhotoOptions: public java.lang.Integer timeout()
 com.example.petstore.api.options.GetPetPhotoOptions: public java.lang.String rawQuery()
 com.example.petstore.api.options.GetPetPhotoOptions: public java.util.Map<java.lang.String, java.lang.String> headers()
+com.example.petstore.api.options.GetPetPhotoPngOptions: public com.example.petstore.api.options.GetPetPhotoPngOptions headers(java.util.Map<java.lang.String, java.lang.String>)
+com.example.petstore.api.options.GetPetPhotoPngOptions: public com.example.petstore.api.options.GetPetPhotoPngOptions maxRetries(java.lang.Integer)
+com.example.petstore.api.options.GetPetPhotoPngOptions: public com.example.petstore.api.options.GetPetPhotoPngOptions rawQuery(java.lang.String)
+com.example.petstore.api.options.GetPetPhotoPngOptions: public com.example.petstore.api.options.GetPetPhotoPngOptions timeout(java.lang.Integer)
+com.example.petstore.api.options.GetPetPhotoPngOptions: public com.example.petstore.api.options.GetPetPhotoPngOptions()
+com.example.petstore.api.options.GetPetPhotoPngOptions: public java.lang.Integer maxRetries()
+com.example.petstore.api.options.GetPetPhotoPngOptions: public java.lang.Integer timeout()
+com.example.petstore.api.options.GetPetPhotoPngOptions: public java.lang.String rawQuery()
+com.example.petstore.api.options.GetPetPhotoPngOptions: public java.util.Map<java.lang.String, java.lang.String> headers()
 com.example.petstore.api.options.GetPetSummaryOptions: public com.example.petstore.api.options.GetPetSummaryOptions days(java.util.List<java.time.LocalDate>)
 com.example.petstore.api.options.GetPetSummaryOptions: public com.example.petstore.api.options.GetPetSummaryOptions headers(java.util.Map<java.lang.String, java.lang.String>)
 com.example.petstore.api.options.GetPetSummaryOptions: public com.example.petstore.api.options.GetPetSummaryOptions maxRetries(java.lang.Integer)
@@ -2153,6 +2201,18 @@ com.example.petstore.api.options.ListPetsAfterOptions: public java.lang.Integer 
 com.example.petstore.api.options.ListPetsAfterOptions: public java.lang.String rawQuery()
 com.example.petstore.api.options.ListPetsAfterOptions: public java.lang.String startingAfter()
 com.example.petstore.api.options.ListPetsAfterOptions: public java.util.Map<java.lang.String, java.lang.String> headers()
+com.example.petstore.api.options.LookupAccountOptions: public com.example.petstore.SecretString passphrase()
+com.example.petstore.api.options.LookupAccountOptions: public com.example.petstore.SecretString xAccountPin()
+com.example.petstore.api.options.LookupAccountOptions: public com.example.petstore.api.options.LookupAccountOptions headers(java.util.Map<java.lang.String, java.lang.String>)
+com.example.petstore.api.options.LookupAccountOptions: public com.example.petstore.api.options.LookupAccountOptions maxRetries(java.lang.Integer)
+com.example.petstore.api.options.LookupAccountOptions: public com.example.petstore.api.options.LookupAccountOptions rawQuery(java.lang.String)
+com.example.petstore.api.options.LookupAccountOptions: public com.example.petstore.api.options.LookupAccountOptions timeout(java.lang.Integer)
+com.example.petstore.api.options.LookupAccountOptions: public com.example.petstore.api.options.LookupAccountOptions xAccountPin(com.example.petstore.SecretString)
+com.example.petstore.api.options.LookupAccountOptions: public com.example.petstore.api.options.LookupAccountOptions(com.example.petstore.SecretString)
+com.example.petstore.api.options.LookupAccountOptions: public java.lang.Integer maxRetries()
+com.example.petstore.api.options.LookupAccountOptions: public java.lang.Integer timeout()
+com.example.petstore.api.options.LookupAccountOptions: public java.lang.String rawQuery()
+com.example.petstore.api.options.LookupAccountOptions: public java.util.Map<java.lang.String, java.lang.String> headers()
 com.example.petstore.api.options.OptionsMemoOptions: public com.example.petstore.api.options.OptionsMemoOptions headers(java.util.Map<java.lang.String, java.lang.String>)
 com.example.petstore.api.options.OptionsMemoOptions: public com.example.petstore.api.options.OptionsMemoOptions maxRetries(java.lang.Integer)
 com.example.petstore.api.options.OptionsMemoOptions: public com.example.petstore.api.options.OptionsMemoOptions rawQuery(java.lang.String)
@@ -2566,6 +2626,7 @@ com.example.petstore.auth.AdminBasicAuthenticator: public java.lang.String toStr
 com.example.petstore.auth.AdminBasicAuthenticator: public java.util.Map<java.lang.String, java.lang.String> getAuthHeaders()
 com.example.petstore.auth.AdminBasicAuthenticator: public java.util.Map<java.lang.String, java.lang.String> getCookieParams()
 com.example.petstore.auth.AdminBasicAuthenticator: public java.util.Map<java.lang.String, java.lang.String> getQueryParams()
+com.example.petstore.auth.ApiKeyAuthenticator: public com.example.petstore.auth.ApiKeyAuthenticator(java.lang.String, java.lang.String, com.example.petstore.SecretString, com.example.petstore.auth.ApiKeyLocation)
 com.example.petstore.auth.ApiKeyAuthenticator: public com.example.petstore.auth.ApiKeyAuthenticator(java.lang.String, java.lang.String, java.lang.String, com.example.petstore.auth.ApiKeyLocation)
 com.example.petstore.auth.ApiKeyAuthenticator: public java.lang.String getHost()
 com.example.petstore.auth.ApiKeyAuthenticator: public java.lang.String toString()
@@ -2614,10 +2675,12 @@ com.example.petstore.auth.Authenticator: public default java.util.Map<java.lang.
 com.example.petstore.auth.BaseAuthenticator: protected com.example.petstore.auth.BaseAuthenticator()
 com.example.petstore.auth.BaseAuthenticator: public abstract java.lang.String getHost()
 com.example.petstore.auth.BaseAuthenticator: public abstract java.util.Map<java.lang.String, java.lang.String> getAuthHeaders()
+com.example.petstore.auth.BasicAuthenticator: public com.example.petstore.auth.BasicAuthenticator(java.lang.String, java.lang.String, com.example.petstore.SecretString)
 com.example.petstore.auth.BasicAuthenticator: public com.example.petstore.auth.BasicAuthenticator(java.lang.String, java.lang.String, java.lang.String)
 com.example.petstore.auth.BasicAuthenticator: public java.lang.String getHost()
 com.example.petstore.auth.BasicAuthenticator: public java.lang.String toString()
 com.example.petstore.auth.BasicAuthenticator: public java.util.Map<java.lang.String, java.lang.String> getAuthHeaders()
+com.example.petstore.auth.BearerAuthenticator: public com.example.petstore.auth.BearerAuthenticator(java.lang.String, com.example.petstore.SecretString)
 com.example.petstore.auth.BearerAuthenticator: public com.example.petstore.auth.BearerAuthenticator(java.lang.String, java.lang.String)
 com.example.petstore.auth.BearerAuthenticator: public com.example.petstore.auth.BearerAuthenticator(java.lang.String, java.lang.String, java.util.function.Supplier<java.lang.String>)
 com.example.petstore.auth.BearerAuthenticator: public com.example.petstore.auth.BearerAuthenticator(java.lang.String, java.util.function.Supplier<java.lang.String>)
@@ -2689,6 +2752,7 @@ com.example.petstore.auth.oauth.LegacyAuthPasswordAuthenticator: public com.exam
 com.example.petstore.auth.oauth.MachineAuthClientCredentialsAuthenticator: public com.example.petstore.auth.oauth.MachineAuthClientCredentialsAuthenticator(java.lang.String)
 com.example.petstore.auth.oauth.MachineAuthClientCredentialsAuthenticator: public com.example.petstore.auth.oauth.MachineAuthClientCredentialsAuthenticator(java.lang.String, java.lang.String, java.lang.String)
 com.example.petstore.auth.oauth.MachineAuthClientCredentialsAuthenticator: public static final java.lang.String METADATA_URL
+com.example.petstore.auth.oauth.OAuth2AuthorizationCodeAuthenticator: public com.example.petstore.auth.oauth.OAuth2AuthorizationCodeAuthenticator(java.lang.String, java.lang.String, com.example.petstore.SecretString, java.lang.String, java.lang.String, java.lang.String, java.util.List<java.lang.String>)
 com.example.petstore.auth.oauth.OAuth2AuthorizationCodeAuthenticator: public com.example.petstore.auth.oauth.OAuth2AuthorizationCodeAuthenticator(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.util.List<java.lang.String>)
 com.example.petstore.auth.oauth.OAuth2AuthorizationCodeAuthenticator: public com.example.petstore.auth.oauth.OAuth2AuthorizationCodeAuthenticator(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.util.List<java.lang.String>, java.lang.String)
 com.example.petstore.auth.oauth.OAuth2AuthorizationCodeAuthenticator: public java.lang.String buildAuthorizationUrl(java.lang.String)
@@ -2699,6 +2763,7 @@ com.example.petstore.auth.oauth.OAuth2AuthorizationCodeAuthenticator: public voi
 com.example.petstore.auth.oauth.OAuth2AuthorizationCodeAuthenticator: public void invalidateAccessToken()
 com.example.petstore.auth.oauth.OAuth2AuthorizationCodeAuthenticator: public void setApiClient(com.example.petstore.ApiClient)
 com.example.petstore.auth.oauth.OAuth2ClientCredentialsAuthenticator: public com.example.petstore.auth.HttpAwareAuthenticator withScopes(java.util.List<java.lang.String>)
+com.example.petstore.auth.oauth.OAuth2ClientCredentialsAuthenticator: public com.example.petstore.auth.oauth.OAuth2ClientCredentialsAuthenticator(java.lang.String, java.lang.String, com.example.petstore.SecretString, java.lang.String, java.util.List<java.lang.String>)
 com.example.petstore.auth.oauth.OAuth2ClientCredentialsAuthenticator: public com.example.petstore.auth.oauth.OAuth2ClientCredentialsAuthenticator(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.util.List<java.lang.String>)
 com.example.petstore.auth.oauth.OAuth2ClientCredentialsAuthenticator: public com.example.petstore.auth.oauth.OAuth2ClientCredentialsAuthenticator(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.util.List<java.lang.String>, com.example.petstore.auth.oauth.ClientAuthMethod)
 com.example.petstore.auth.oauth.OAuth2ClientCredentialsAuthenticator: public java.lang.String getHost()
@@ -2730,9 +2795,11 @@ com.example.petstore.auth.oauth.OAuth2ImplicitAuthenticator: public java.lang.St
 com.example.petstore.auth.oauth.OAuth2ImplicitAuthenticator: public java.lang.String getHost()
 com.example.petstore.auth.oauth.OAuth2ImplicitAuthenticator: public java.lang.String toString()
 com.example.petstore.auth.oauth.OAuth2ImplicitAuthenticator: public java.util.Map<java.lang.String, java.lang.String> getAuthHeaders()
+com.example.petstore.auth.oauth.OAuth2ImplicitAuthenticator: public void setAccessToken(com.example.petstore.SecretString)
 com.example.petstore.auth.oauth.OAuth2ImplicitAuthenticator: public void setAccessToken(java.lang.String)
 com.example.petstore.auth.oauth.OAuth2ImplicitAuthenticator: public void setApiClient(com.example.petstore.ApiClient)
 com.example.petstore.auth.oauth.OAuth2PasswordAuthenticator: public com.example.petstore.auth.HttpAwareAuthenticator withScopes(java.util.List<java.lang.String>)
+com.example.petstore.auth.oauth.OAuth2PasswordAuthenticator: public com.example.petstore.auth.oauth.OAuth2PasswordAuthenticator(java.lang.String, java.lang.String, com.example.petstore.SecretString, java.lang.String, java.lang.String, com.example.petstore.SecretString, java.util.List<java.lang.String>)
 com.example.petstore.auth.oauth.OAuth2PasswordAuthenticator: public com.example.petstore.auth.oauth.OAuth2PasswordAuthenticator(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.util.List<java.lang.String>)
 com.example.petstore.auth.oauth.OAuth2PasswordAuthenticator: public com.example.petstore.auth.oauth.OAuth2PasswordAuthenticator(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.util.List<java.lang.String>, java.lang.String)
 com.example.petstore.auth.oauth.OAuth2PasswordAuthenticator: public com.example.petstore.auth.oauth.OAuth2PasswordAuthenticator(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.util.List<java.lang.String>, java.lang.String, com.example.petstore.auth.oauth.ClientAuthMethod)
@@ -2754,6 +2821,7 @@ com.example.petstore.auth.oauth.OAuth2TokenManager: public synchronized void inv
 com.example.petstore.auth.oauth.OAuth2TokenManager: public synchronized void setAccessToken(java.lang.String)
 com.example.petstore.auth.oauth.OAuth2TokenManager: public synchronized void setApiClient(com.example.petstore.ApiClient)
 com.example.petstore.auth.oauth.OAuth2TokenManager: public synchronized void stop()
+com.example.petstore.auth.oauth.OpenIdConnectAuthenticator: public com.example.petstore.auth.oauth.OpenIdConnectAuthenticator(java.lang.String, java.lang.String, java.lang.String, com.example.petstore.SecretString, java.lang.String, java.util.List<java.lang.String>)
 com.example.petstore.auth.oauth.OpenIdConnectAuthenticator: public com.example.petstore.auth.oauth.OpenIdConnectAuthenticator(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.util.List<java.lang.String>)
 com.example.petstore.auth.oauth.OpenIdConnectAuthenticator: public java.lang.String buildAuthorizationUrl(java.lang.String)
 com.example.petstore.auth.oauth.OpenIdConnectAuthenticator: public java.lang.String getHost()
@@ -2982,13 +3050,14 @@ com.example.petstore.models.AccessRefusalError: public java.lang.String toString
 com.example.petstore.models.AccessRefusalError: public static com.example.petstore.models.AccessRefusalError$Builder builder()
 com.example.petstore.models.Account$Builder: public com.example.petstore.models.Account build()
 com.example.petstore.models.Account$Builder: public com.example.petstore.models.Account$Builder id(java.lang.Long)
+com.example.petstore.models.Account$Builder: public com.example.petstore.models.Account$Builder password(com.example.petstore.SecretString)
 com.example.petstore.models.Account$Builder: public com.example.petstore.models.Account$Builder password(java.lang.String)
 com.example.petstore.models.Account$Builder: public com.example.petstore.models.Account$Builder username(java.lang.String)
 com.example.petstore.models.Account: public boolean equals(java.lang.Object)
 com.example.petstore.models.Account: public com.example.petstore.models.Account$Builder toBuilder()
 com.example.petstore.models.Account: public com.example.petstore.models.Account(java.lang.String)
+com.example.petstore.models.Account: public final com.example.petstore.SecretString password
 com.example.petstore.models.Account: public final java.lang.Long id
-com.example.petstore.models.Account: public final java.lang.String password
 com.example.petstore.models.Account: public final java.lang.String username
 com.example.petstore.models.Account: public int hashCode()
 com.example.petstore.models.Account: public java.lang.String toString()
@@ -6315,6 +6384,7 @@ public final class com.example.petstore.ObjectSerializer$StringDecimalSerializer
 public final class com.example.petstore.OpenTelemetryCallHook implements com.example.petstore.CallHook
 public final class com.example.petstore.Page<T, C> extends java.lang.Record
 public final class com.example.petstore.Paginator<T, C> implements java.lang.Iterable<T>
+public final class com.example.petstore.SecretString
 public final class com.example.petstore.ServerConfiguration
 public final class com.example.petstore.ServerSentEvent<T> extends java.lang.Record
 public final class com.example.petstore.ServerVariable
@@ -6374,8 +6444,10 @@ public final class com.example.petstore.api.options.GetInventoryOptions
 public final class com.example.petstore.api.options.GetLedgerEntryOptions
 public final class com.example.petstore.api.options.GetMatrixOptions
 public final class com.example.petstore.api.options.GetMemberOptions
+public final class com.example.petstore.api.options.GetMemo404ResponseHeaders
 public final class com.example.petstore.api.options.GetMemoOptions
 public final class com.example.petstore.api.options.GetMemoResponseHeaders
+public final class com.example.petstore.api.options.GetMemoServerResponseHeaders
 public final class com.example.petstore.api.options.GetMultiServerPetInfoOptions
 public final class com.example.petstore.api.options.GetNativeAmountOptions
 public final class com.example.petstore.api.options.GetNativeValuesOptions
@@ -6387,7 +6459,9 @@ public final class com.example.petstore.api.options.GetPetByIdOptions
 public final class com.example.petstore.api.options.GetPetByNameOptions
 public final class com.example.petstore.api.options.GetPetByNoteOptions
 public final class com.example.petstore.api.options.GetPetPassportOptions
+public final class com.example.petstore.api.options.GetPetPhotoJpegOptions
 public final class com.example.petstore.api.options.GetPetPhotoOptions
+public final class com.example.petstore.api.options.GetPetPhotoPngOptions
 public final class com.example.petstore.api.options.GetPetSummaryOptions
 public final class com.example.petstore.api.options.GetPetTagOptions
 public final class com.example.petstore.api.options.GetProjectOptions
@@ -6414,6 +6488,7 @@ public final class com.example.petstore.api.options.ListPetNotesOptions
 public final class com.example.petstore.api.options.ListPetOffsetsOptions
 public final class com.example.petstore.api.options.ListPetPageNumbersOptions
 public final class com.example.petstore.api.options.ListPetsAfterOptions
+public final class com.example.petstore.api.options.LookupAccountOptions
 public final class com.example.petstore.api.options.OptionsMemoOptions
 public final class com.example.petstore.api.options.OptionsMemoResponseHeaders
 public final class com.example.petstore.api.options.PatchMemoOptions

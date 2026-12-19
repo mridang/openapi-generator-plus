@@ -45,6 +45,7 @@ import com.example.petstore.api.options.GetTreeOptions;
 import com.example.petstore.api.options.GetWorkspaceOptions;
 import com.example.petstore.api.options.HeadMemoOptions;
 import com.example.petstore.api.options.ListNativeAmountsOptions;
+import com.example.petstore.api.options.LookupAccountOptions;
 import com.example.petstore.api.options.OptionsMemoOptions;
 import com.example.petstore.api.options.PatchMemoOptions;
 import com.example.petstore.api.options.PlaceOrderOptions;
@@ -903,6 +904,8 @@ public interface StoreApiInterface {
    * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return {@code Memo}
    * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   * @throws com.example.petstore.errors.ServerException on HTTP 5XX
    */
   default Memo getMemo(String memoId, @Nullable GetMemoOptions options) {
     return getMemo(memoId, null, options);
@@ -919,6 +922,8 @@ public interface StoreApiInterface {
    * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return the API result wrapping {@code Memo}
    * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   * @throws com.example.petstore.errors.ServerException on HTTP 5XX
    */
   default ApiResult<Memo> getMemoWithHttpInfo(String memoId, @Nullable GetMemoOptions options) {
     return getMemoWithHttpInfo(memoId, null, options);
@@ -934,6 +939,8 @@ public interface StoreApiInterface {
    * @param memoId The memo to address (required) Example — Example: {@code m1}
    * @return {@code Memo}
    * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   * @throws com.example.petstore.errors.ServerException on HTTP 5XX
    */
   default Memo getMemo(String memoId) {
     return getMemo(memoId, null);
@@ -949,6 +956,8 @@ public interface StoreApiInterface {
    * @param memoId The memo to address (required) Example — Example: {@code m1}
    * @return the API result wrapping {@code Memo}
    * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   * @throws com.example.petstore.errors.ServerException on HTTP 5XX
    */
   default ApiResult<Memo> getMemoWithHttpInfo(String memoId) {
     return getMemoWithHttpInfo(memoId, null);
@@ -966,6 +975,8 @@ public interface StoreApiInterface {
    * @param server the server to send the request to, or {@code null} for the default
    * @return {@code Memo}
    * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   * @throws com.example.petstore.errors.ServerException on HTTP 5XX
    */
   Memo getMemo(
       String memoId, @Nullable StoreApi.GetMemoServer server, @Nullable GetMemoOptions options);
@@ -982,6 +993,8 @@ public interface StoreApiInterface {
    * @param server the server to send the request to, or {@code null} for the default
    * @return the API result wrapping {@code Memo}
    * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   * @throws com.example.petstore.errors.ServerException on HTTP 5XX
    */
   ApiResult<Memo> getMemoWithHttpInfo(
       String memoId, @Nullable StoreApi.GetMemoServer server, @Nullable GetMemoOptions options);
@@ -1513,6 +1526,24 @@ public interface StoreApiInterface {
    */
   ApiResult<List<BigDecimal>> listNativeAmountsWithHttpInfo(
       @Nullable ListNativeAmountsOptions options);
+
+  /**
+   * Looks an account up by a password-formatted query and header value
+   *
+   * @param options options for query, header, form, and cookie parameters
+   * @return {@code Account}
+   * @throws ApiException if fails to make API call
+   */
+  Account lookupAccount(LookupAccountOptions options);
+
+  /**
+   * Looks an account up by a password-formatted query and header value
+   *
+   * @param options options for query, header, form, and cookie parameters
+   * @return the API result wrapping {@code Account}
+   * @throws ApiException if fails to make API call
+   */
+  ApiResult<Account> lookupAccountWithHttpInfo(LookupAccountOptions options);
 
   /**
    * Lists the methods a memo accepts with an OPTIONS request

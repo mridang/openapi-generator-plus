@@ -2,6 +2,7 @@
 import 'dart:convert';
 
 import '../environment.dart';
+import '../secret_string.dart';
 import 'base_authenticator.dart';
 
 /* The user name and password a credentials callback returns. */
@@ -25,7 +26,7 @@ class BasicAuthenticator extends BaseAuthenticator {
 
   final String _host;
   final String? _username;
-  final String? _password;
+  final {{secretTypeName}}? _password;
   final _Credentials Function()? _credentialsProvider;
 
   /// Creates a new Basic authenticator.
@@ -41,6 +42,7 @@ class BasicAuthenticator extends BaseAuthenticator {
     required String host,
     String? username,
     String? password,
+    {{secretTypeName}}? passwordSecret,
     (String username, String password) Function()? credentialsProvider,
     String? usernameVariable,
     String? passwordVariable,
@@ -49,7 +51,7 @@ class BasicAuthenticator extends BaseAuthenticator {
           host,
           _resolve(
             username,
-            password,
+            password ?? passwordSecret?.{{secretAccessor}}(),
             credentialsProvider,
             usernameVariable ?? defaultUsernameVariable,
             passwordVariable ?? defaultPasswordVariable,
@@ -63,9 +65,9 @@ class BasicAuthenticator extends BaseAuthenticator {
     (String?, String?) fixed,
     this._credentialsProvider,
   )   : _username = fixed.$1,
-        _password = fixed.$2 {
+        _password = fixed.$2 == null ? null : {{secretTypeName}}(fixed.$2!) {
     final user = _username;
-    final pass = _password;
+    final pass = _password?.{{secretAccessor}}();
     if (user != null && pass != null) {
       _validate(user, pass);
     }
@@ -142,7 +144,7 @@ class BasicAuthenticator extends BaseAuthenticator {
   @override
   Map<String, String> authHeaders() {
     var user = _username;
-    var pass = _password;
+    var pass = _password?.{{secretAccessor}}();
     final provider = _credentialsProvider;
     if (provider != null) {
       final provided = provider();

@@ -399,7 +399,7 @@ import Testing
     @Test("a password format property is masked in to string and kept on the wire")
     func testAPasswordFormatPropertyIsMaskedInToStringAndKeptOnTheWire() throws {
         let secret = ["hunter", "-", "two"].joined()
-        let account = Account(username: "u", password: secret)
+        let account = Account(username: "u", password: {{secretTypeName}}(secret))
         var dumped = ""
         dump(account, to: &dumped)
         #expect(dumped.contains("***"))
@@ -823,6 +823,14 @@ import Testing
     @Test("converts integer to string for a cookie value")
     func testConvertsIntegerToStringForACookieValue() {
         #expect(ObjectSerializer.toCookieValue(42) == "42")
+    }
+
+    // bhv: secretparam001
+    @Test("a password parameter is sent as its plain value and shows the placeholder in its text")
+    func testAPasswordParameterIsSentAsItsPlainValueAndShowsThePlaceholderInItsText() {
+        let password = {{secretTypeName}}("hunter2")
+        #expect(ObjectSerializer.stringify(password) == "hunter2")
+        #expect("\(password)" == "{{secretPlaceholder}}")
     }
 
     // bhv: serializationobject159

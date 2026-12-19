@@ -218,6 +218,30 @@ public final class DiscriminatorWiring {
     }
 
     /**
+     * Drops the mapping entries of a oneOf or anyOf union that name a schema which is not one of its
+     * variants. Such an entry cannot decode into the union, and a template that names the mapped
+     * class (an import, a case of the dispatcher, a parent) would name a type the union file does not
+     * import. Every language then reads the same mapping: the variants of the union and nothing else.
+     * A classic base (a discriminated object with no oneOf or anyOf) keeps its mapping.
+     *
+     * @param allModels the models of the generation
+     */
+    public static void dropMappingsOutsideUnion(Map<String, ModelsMap> allModels) {
+        for (ModelsMap modelsMap : allModels.values()) {
+            for (ModelMap modelMap : modelsMap.getModels()) {
+                CodegenModel model = modelMap.getModel();
+                if (model.discriminator == null || model.discriminator.getMappedModels() == null
+                        || (model.oneOf.isEmpty() && model.anyOf.isEmpty())) {
+                    continue;
+                }
+                model.discriminator.getMappedModels().removeIf(mapped ->
+                        !model.oneOf.contains(mapped.getModelName())
+                                && !model.anyOf.contains(mapped.getModelName()));
+            }
+        }
+    }
+
+    /**
      * Makes {@code parentName} the parent of the named child, unless the child already has one.
      *
      * @param allModels the models of the generation

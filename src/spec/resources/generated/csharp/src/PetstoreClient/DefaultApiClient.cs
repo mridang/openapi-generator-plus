@@ -55,9 +55,12 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
         StringComparer.OrdinalIgnoreCase
     )
     {
-        "Authorization",
-        "Cookie",
-        "Proxy-Authorization",
+        "authorization",
+        "cookie",
+        "proxy-authenticate",
+        "proxy-authorization",
+        "set-cookie",
+        "www-authenticate",
         "X-API-Key",
         "X-Internal-Key",
         "X-Legacy-Key",
@@ -71,8 +74,8 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
     {
         return SensitiveHeaderNames.Contains(name)
             || name.Contains("key", StringComparison.OrdinalIgnoreCase)
-            || name.Contains("token", StringComparison.OrdinalIgnoreCase)
-            || name.Contains("secret", StringComparison.OrdinalIgnoreCase);
+            || name.Contains("secret", StringComparison.OrdinalIgnoreCase)
+            || name.Contains("token", StringComparison.OrdinalIgnoreCase);
     }
 
     private readonly HttpClient _httpClient;

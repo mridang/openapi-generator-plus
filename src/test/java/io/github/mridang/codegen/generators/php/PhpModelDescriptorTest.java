@@ -155,7 +155,7 @@ class PhpModelDescriptorTest {
     void thePrimitivesAreThePhpBuiltInTypes() {
         assertEquals(java.util.Set.of("int", "integer", "float", "string", "bool", "boolean", "object", "array",
                 "mixed", "void", "null", "byte", "number", "\\DateTime", "\\DateTimeImmutable", "\\DateInterval",
-                "\\Brick\\Math\\BigDecimal", "\\SplFileObject", "\\Symfony\\Component\\Uid\\Uuid",
+                "SecretString", "\\Brick\\Math\\BigDecimal", "\\SplFileObject", "\\Symfony\\Component\\Uid\\Uuid",
                 "\\Ds\\Vector", "\\Ds\\Set", "\\Ds\\Map"),
                 io.github.mridang.codegen.generators.DescriptorTypes.primitives(PHP));
     }

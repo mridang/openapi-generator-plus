@@ -179,6 +179,16 @@ defmodule PetstoreClient.SchemeAuthenticatorTest do
     end
   end
 
+  defp field_text(auth, name) do
+    case Map.fetch!(auth, String.to_atom(name)) do
+      %{__struct__: PetstoreClient.SecretString} = secret ->
+        PetstoreClient.SecretString.expose(secret)
+
+      value ->
+        value
+    end
+  end
+
   # Runs the body once per scheme with a clean environment; the scheme is named in any failure.
   defp each_scheme(fun) do
     for {module, vars} <- @schemes do
@@ -203,7 +213,7 @@ defmodule PetstoreClient.SchemeAuthenticatorTest do
       auth = build(module, [@host])
 
       for {arg, _env} <- vars do
-        assert Map.fetch!(auth, String.to_atom(arg)) == "from-env-" <> arg
+        assert field_text(auth, arg) == "from-env-" <> arg
       end
     end)
   end
@@ -216,10 +226,10 @@ defmodule PetstoreClient.SchemeAuthenticatorTest do
 
       auth = build(module, [@host, "explicit-" <> first | Enum.map(rest, fn _ -> nil end)])
 
-      assert Map.fetch!(auth, String.to_atom(first)) == "explicit-" <> first
+      assert field_text(auth, first) == "explicit-" <> first
 
       for {arg, _env} <- rest do
-        assert Map.fetch!(auth, String.to_atom(arg)) == "from-env-" <> arg
+        assert field_text(auth, arg) == "from-env-" <> arg
       end
     end)
   end
@@ -244,7 +254,7 @@ defmodule PetstoreClient.SchemeAuthenticatorTest do
       auth = build(module, [@host | args])
 
       for {arg, _env} <- vars do
-        assert Map.fetch!(auth, String.to_atom(arg)) == "explicit-" <> arg
+        assert field_text(auth, arg) == "explicit-" <> arg
       end
     end)
   end
@@ -258,7 +268,7 @@ defmodule PetstoreClient.SchemeAuthenticatorTest do
       Enum.each(vars, fn {arg, env} -> System.put_env(env, "second-" <> arg) end)
 
       for {arg, _env} <- vars do
-        assert Map.fetch!(auth, String.to_atom(arg)) == "first-" <> arg
+        assert field_text(auth, arg) == "first-" <> arg
       end
     end)
   end

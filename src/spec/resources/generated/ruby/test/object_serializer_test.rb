@@ -133,6 +133,15 @@ end
 describe Petstore::Client::ObjectSerializer do
   parallelize_me!
 
+  describe 'PasswordParameter' do
+    # bhv: secretparam001
+    it 'a password parameter is sent as its plain value and shows the placeholder in its text' do
+      secret = Petstore::Client::SecretString.new('hunter2')
+      _(Petstore::Client::ObjectSerializer.stringify(secret)).must_equal('hunter2')
+      _(secret.to_s).must_equal('***')
+    end
+  end
+
   describe 'DateTimeOffsetPreservation' do
     # bhv: serializationobject174
     it 'UTC datetime serializes containing date time and offset' do
@@ -1179,7 +1188,7 @@ describe Petstore::Client::ObjectSerializer do
 
     # bhv: serializationobject018
     it 'a write Only property is serialized' do
-      account = Petstore::Client::Models::Account.new(username: 'ann', password: 'hunter2')
+      account = Petstore::Client::Models::Account.new(username: 'ann', password: Petstore::Client::SecretString.new('hunter2'))
       _(JSON.parse(Petstore::Client::ObjectSerializer.serialize(account))).must_equal(
         'username' => 'ann', 'password' => 'hunter2'
       )
@@ -1208,29 +1217,29 @@ describe Petstore::Client::ObjectSerializer do
 
     # bhv: misc242
     it 'a read Only or write Only property has no wire effect and is read and written like others' do
-      account = Petstore::Client::Models::Account.new(id: 7, username: 'ann', password: 'hunter2')
+      account = Petstore::Client::Models::Account.new(id: 7, username: 'ann', password: Petstore::Client::SecretString.new('hunter2'))
       _(JSON.parse(Petstore::Client::ObjectSerializer.serialize(account))).must_equal(
         'id' => 7, 'username' => 'ann', 'password' => 'hunter2'
       )
       decoded = Petstore::Client::ObjectSerializer.deserialize('{"id":7,"username":"ann","password":"x"}', 'Account')
-      _([decoded.id, decoded.password]).must_equal([7, 'x'])
+      _([decoded.id, decoded.password.expose]).must_equal([7, 'x'])
     end
 
     # bhv: serializationobject017
     it 'a write Only property is decoded' do
       account = Petstore::Client::ObjectSerializer.deserialize('{"username":"ann","password":"hunter2"}', 'Account')
-      _(account.password).must_equal('hunter2')
+      _(account.password.expose).must_equal('hunter2')
     end
 
-    # format: password stays a plain String but never prints in a model's
+    # format: password is a SecretString and never prints in a model's
     # string form.
     # bhv: serializationobject007
     it 'a password format property is masked in to String and kept on the wire' do
-      account = Petstore::Client::Models::Account.new(username: 'ann', password: 'hunter2')
+      account = Petstore::Client::Models::Account.new(username: 'ann', password: Petstore::Client::SecretString.new('hunter2'))
       _(account.inspect).must_include('password=***')
       _(account.inspect).must_include('username="ann"')
       _(account.inspect).wont_include('hunter2')
-      _(account.password).must_equal('hunter2')
+      _(account.password.expose).must_equal('hunter2')
     end
 
     # Self-referential model (TreeNode has a `child` of its own type). A
@@ -3241,7 +3250,7 @@ describe Petstore::Client::ObjectSerializer, 'wire contract for scalars, contain
 
   # bhv: serialization112
   it 'a password property is masked in the string and debug forms of a model' do
-    account = Petstore::Client::Models::Account.new(username: 'ann', password: 'p-secret-value')
+    account = Petstore::Client::Models::Account.new(username: 'ann', password: Petstore::Client::SecretString.new('p-secret-value'))
 
     _(account.inspect).wont_include 'p-secret-value'
     _(JSON.parse(Petstore::Client::ObjectSerializer.serialize(account))['password']).must_equal 'p-secret-value'

@@ -163,6 +163,17 @@ class ComposedSchemaTest {
         }
 
         @Test
+        @Tag("unions702")
+        @DisplayName("a discriminator mapping entry that names a schema outside the union is ignored")
+        fun testMappingEntryOutsideTheUnionIsIgnored() {
+            val jsonString = """{"foodType":"medication","drugName":"Amoxicillin"}"""
+
+            assertThrowsExactly(kotlinx.serialization.SerializationException::class.java) {
+                json.decodeFromString<PetFood>(jsonString)
+            }
+        }
+
+        @Test
         @Tag("unions035")
         @DisplayName("a discriminator value not listed in the mapping fails to deserialize")
         fun testUnlistedDiscriminatorFailsToDeserialize() {

@@ -255,6 +255,18 @@ fn an_empty_object_sent_to_a_union_decodes_as_the_variant_built_from_it() {
 }
 
 #[test]
+/* bhv: unions702 */
+fn a_discriminator_mapping_entry_that_names_a_schema_outside_the_union_is_ignored() {
+    let json_data = r#"{"foodType":"medication","drugName":"Amoxicillin"}"#;
+
+    let result = serde_json::from_str::<PetFood>(json_data);
+    assert!(
+        result.is_err(),
+        "expected error for a mapping entry outside the union"
+    );
+}
+
+#[test]
 /* bhv: unions035 */
 fn a_discriminator_value_not_listed_in_the_mapping_fails_to_deserialize() {
     let json_data = r#"{"foodType":"raw","calories":300}"#;

@@ -27,7 +27,7 @@ Account.constructor(data?: Partial<Account>)
 Account.equals(other: unknown): boolean
 Account.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
 Account.readonly id?: bigint | undefined
-Account.readonly password?: string | undefined
+Account.readonly password?: SecretString | undefined
 Account.readonly username: string
 Account.static readonly __decimalFields: ReadonlySet<string>
 Account.static readonly __propertyNames: ReadonlySet<string>
@@ -62,7 +62,7 @@ AddPetPhotosRequest.static readonly __requiredNullableFields: ReadonlySet<string
 AddPetPhotosRequest.static readonly __stringDecimalFields: ReadonlySet<string>
 AddPetPhotosRequest.static readonly __uuidFields: ReadonlySet<string>
 AddPetPhotosRequest.with(patch: Partial<AddPetPhotosRequest>): AddPetPhotosRequest
-AdminBasicAuthenticator.constructor(host: string, username?: string, password?: string)
+AdminBasicAuthenticator.constructor(host: string, username?: string, password?: string | SecretString)
 Adoption.__validate(): void
 Adoption.constructor(data?: Partial<Adoption>)
 Adoption.equals(other: unknown): boolean
@@ -229,19 +229,19 @@ ApiException.readonly responseHeaders: ResponseHeaders | null
 ApiException.readonly statusCode: number
 ApiException.static fromResponse(statusCode: number, responseHeaders: ResponseHeaders | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; readonly clock?: Clock; }, errorSchemas?: ErrorSchemas): ApiException
 ApiException.toString(): string
-ApiKeyAuthenticator.constructor(host: string, keyParamName: string, apiKey: string | undefined, location: ApiKeyLocation)
+ApiKeyAuthenticator.constructor(host: string, keyParamName: string, apiKey: string | SecretString | undefined, location: ApiKeyLocation)
 ApiKeyAuthenticator.getAuthHeaders(): Record<string, string>
 ApiKeyAuthenticator.getAuthHeadersAsync(): Promise<Record<string, string>>
 ApiKeyAuthenticator.getCookieParams(): Record<string, string>
 ApiKeyAuthenticator.getHost(): string
 ApiKeyAuthenticator.getQueryParams(): Record<string, string>
 ApiKeyAuthenticator.toJSON(): Record<string, string>
-ApiKeyHeaderAuthenticator.constructor(host: string, apiKey?: string)
+ApiKeyHeaderAuthenticator.constructor(host: string, apiKey?: string | SecretString)
 ApiKeyLocation.COOKIE = "cookie"
 ApiKeyLocation.HEADER = "header"
 ApiKeyLocation.QUERY = "query"
-ApiKeyQueryAuthenticator.constructor(host: string, apiKey?: string)
-ApiKeySchemeAuthenticator.constructor(host: string, apiKey?: string)
+ApiKeyQueryAuthenticator.constructor(host: string, apiKey?: string | SecretString)
+ApiKeySchemeAuthenticator.constructor(host: string, apiKey?: string | SecretString)
 ApiResponse.__validate(): void
 ApiResponse.constructor(data?: Partial<ApiResponse>)
 ApiResponse.equals(other: unknown): boolean
@@ -329,14 +329,14 @@ Authenticator.getHost(): string
 Authenticator.getQueryParams(): Record<string, string>
 BadGatewayException.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
 BadRequestException.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
-BasicAuthenticator.constructor(host: string, username: string | undefined, password: string | undefined)
+BasicAuthenticator.constructor(host: string, username: string | undefined, password: string | SecretString | undefined)
 BasicAuthenticator.getAuthHeaders(): Record<string, string>
 BasicAuthenticator.getAuthHeadersAsync(): Promise<Record<string, string>>
 BasicAuthenticator.getCookieParams(): Record<string, string>
 BasicAuthenticator.getHost(): string
 BasicAuthenticator.getQueryParams(): Record<string, string>
 BasicAuthenticator.toJSON(): Record<string, string>
-BearerAuthenticator.constructor(host: string, token?: string | CredentialProvider)
+BearerAuthenticator.constructor(host: string, token?: string | SecretString | CredentialProvider)
 BearerAuthenticator.getAuthHeaders(): Record<string, string>
 BearerAuthenticator.getAuthHeadersAsync(): Promise<Record<string, string>>
 BearerAuthenticator.getCookieParams(): Record<string, string>
@@ -1121,6 +1121,9 @@ GetExternalPetInfoServer.abstract getUrl(): string
 GetExternalPetInfoServerServer0.constructor()
 GetExternalPetInfoServerServer0.getUrl(): string
 GetLedgerEntryOptions.readonly accountId2?: string | undefined
+GetMemo404ResponseHeaders.readonly retryAfter: number | undefined
+GetMemo404ResponseHeaders.readonly xRequestId: string | undefined
+GetMemo404ResponseHeaders.static from(headers: ResponseHeaders): GetMemo404ResponseHeaders
 GetMemoResponseHeaders.readonly xArchived: boolean | undefined
 GetMemoResponseHeaders.readonly xExpiresAt: Date | undefined
 GetMemoResponseHeaders.readonly xLabels: string[] | undefined
@@ -1129,6 +1132,8 @@ GetMemoResponseHeaders.static from(headers: ResponseHeaders): GetMemoResponseHea
 GetMemoServer.abstract getUrl(): string
 GetMemoServerMemos.constructor()
 GetMemoServerMemos.getUrl(): string
+GetMemoServerResponseHeaders.readonly xTraceId: string | undefined
+GetMemoServerResponseHeaders.static from(headers: ResponseHeaders): GetMemoServerResponseHeaders
 GetMultiServerPetInfoServer.abstract getUrl(): string
 GetMultiServerPetInfoServerMirror.constructor(region: GetMultiServerPetInfoServerMirrorRegion, channel: GetMultiServerPetInfoServerChannel)
 GetMultiServerPetInfoServerMirror.getUrl(): string
@@ -1232,7 +1237,7 @@ IPAM.static readonly __requiredNullableFields: ReadonlySet<string>
 IPAM.static readonly __stringDecimalFields: ReadonlySet<string>
 IPAM.static readonly __uuidFields: ReadonlySet<string>
 IPAM.with(patch: Partial<IPAM>): IPAM
-InternalApiKeyAuthenticator.constructor(host: string, apiKey?: string)
+InternalApiKeyAuthenticator.constructor(host: string, apiKey?: string | SecretString)
 InternalServerErrorException.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
 JournalEntry.asLinesEntry(): LinesEntry | null
 JournalEntry.asTextEntry(): TextEntry | null
@@ -1350,6 +1355,8 @@ ListPetPageNumbersOptions.readonly perPage?: number | undefined
 ListPetsAfterOptions.readonly limit?: number | undefined
 ListPetsAfterOptions.readonly startingAfter?: string | undefined
 LockedException.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
+LookupAccountOptions.readonly passphrase: SecretString
+LookupAccountOptions.readonly xAccountPin?: SecretString | undefined
 LooseListing.__validate(): void
 LooseListing.constructor(data?: Partial<LooseListing>)
 LooseListing.equals(other: unknown): boolean
@@ -1913,6 +1920,10 @@ PetApi.getPetByNoteWithHttpInfo(options: GetPetByNoteOptions, requestOptions?: R
 PetApi.getPetPassport(petId: bigint, requestOptions?: RequestOptions): Promise<PetPassport>
 PetApi.getPetPassportWithHttpInfo(petId: bigint, requestOptions?: RequestOptions): Promise<ApiResult<PetPassport>>
 PetApi.getPetPhoto(petId: bigint, photoId: bigint, requestOptions?: RequestOptions): Promise<ByteStream>
+PetApi.getPetPhotoJpeg(petId: bigint, photoId: bigint, requestOptions?: RequestOptions): Promise<ByteStream>
+PetApi.getPetPhotoJpegWithHttpInfo(petId: bigint, photoId: bigint, requestOptions?: RequestOptions): Promise<ApiResult<ByteStream>>
+PetApi.getPetPhotoPng(petId: bigint, photoId: bigint, requestOptions?: RequestOptions): Promise<ByteStream>
+PetApi.getPetPhotoPngWithHttpInfo(petId: bigint, photoId: bigint, requestOptions?: RequestOptions): Promise<ApiResult<ByteStream>>
 PetApi.getPetPhotoWithHttpInfo(petId: bigint, photoId: bigint, requestOptions?: RequestOptions): Promise<ApiResult<ByteStream>>
 PetApi.getPetSummary(petId: bigint, asOf: string | Date, options: GetPetSummaryOptions, requestOptions?: RequestOptions): Promise<string>
 PetApi.getPetSummaryWithHttpInfo(petId: bigint, asOf: string | Date, options: GetPetSummaryOptions, requestOptions?: RequestOptions): Promise<ApiResult<string>>
@@ -2036,6 +2047,10 @@ PetApiInterface.getPetByNoteWithHttpInfo(options: GetPetByNoteOptions, requestOp
 PetApiInterface.getPetPassport(petId: bigint, requestOptions?: RequestOptions): Promise<PetPassport>
 PetApiInterface.getPetPassportWithHttpInfo(petId: bigint, requestOptions?: RequestOptions): Promise<ApiResult<PetPassport>>
 PetApiInterface.getPetPhoto(petId: bigint, photoId: bigint, requestOptions?: RequestOptions): Promise<ByteStream>
+PetApiInterface.getPetPhotoJpeg(petId: bigint, photoId: bigint, requestOptions?: RequestOptions): Promise<ByteStream>
+PetApiInterface.getPetPhotoJpegWithHttpInfo(petId: bigint, photoId: bigint, requestOptions?: RequestOptions): Promise<ApiResult<ByteStream>>
+PetApiInterface.getPetPhotoPng(petId: bigint, photoId: bigint, requestOptions?: RequestOptions): Promise<ByteStream>
+PetApiInterface.getPetPhotoPngWithHttpInfo(petId: bigint, photoId: bigint, requestOptions?: RequestOptions): Promise<ApiResult<ByteStream>>
 PetApiInterface.getPetPhotoWithHttpInfo(petId: bigint, photoId: bigint, requestOptions?: RequestOptions): Promise<ApiResult<ByteStream>>
 PetApiInterface.getPetSummary(petId: bigint, asOf: string | Date, options: GetPetSummaryOptions, requestOptions?: RequestOptions): Promise<string>
 PetApiInterface.getPetSummaryWithHttpInfo(petId: bigint, asOf: string | Date, options: GetPetSummaryOptions, requestOptions?: RequestOptions): Promise<ApiResult<string>>
@@ -2251,8 +2266,8 @@ PetPassport.static readonly __requiredNullableFields: ReadonlySet<string>
 PetPassport.static readonly __stringDecimalFields: ReadonlySet<string>
 PetPassport.static readonly __uuidFields: ReadonlySet<string>
 PetPassport.with(patch: Partial<PetPassport>): PetPassport
-PetStoreBasicAuthenticator.constructor(host: string, username?: string, password?: string)
-PetStoreBearerAuthenticator.constructor(host: string, token?: string | CredentialProvider)
+PetStoreBasicAuthenticator.constructor(host: string, username?: string, password?: string | SecretString)
+PetStoreBearerAuthenticator.constructor(host: string, token?: string | SecretString | CredentialProvider)
 PetStoreCatalogEntryBatchOfRevisionHistoryEntries.__validate(): void
 PetStoreCatalogEntryBatchOfRevisionHistoryEntries.constructor(data?: Partial<PetStoreCatalogEntryBatchOfRevisionHistoryEntries>)
 PetStoreCatalogEntryBatchOfRevisionHistoryEntries.equals(other: unknown): boolean
@@ -2708,6 +2723,10 @@ SearchStoreOptions.readonly at?: Temporal.PlainTime | undefined [uses temporal-s
 SearchStoreOptions.readonly labels?: Set<string> | undefined
 SearchStoreOptions.readonly q?: PhotoMetadata | undefined
 SearchStoreOptions.readonly xFilter?: { [key: string]: string; } | undefined
+SecretString.constructor(value: string)
+SecretString.expose(): string
+SecretString.toJSON(): string
+SecretString.toString(): string
 SendRequestOptions.readonly credentialHeaderNames?: readonly string[] | undefined
 SendRequestOptions.readonly maxRetries?: number | undefined
 SendRequestOptions.readonly noDefaultHeaders?: boolean | undefined
@@ -2767,9 +2786,9 @@ Servers.static readonly ALL: readonly ServerConfiguration[]
 Servers.static readonly SERVER_0: ServerConfiguration
 Servers.static readonly SERVER_1: ServerConfiguration
 Servers.static readonly SERVER_2: ServerConfiguration
-ServiceTokenAuthenticator.constructor(host: string, token?: string | CredentialProvider)
+ServiceTokenAuthenticator.constructor(host: string, token?: string | SecretString | CredentialProvider)
 ServiceUnavailableException.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
-SessionCookieAuthenticator.constructor(host: string, apiKey?: string)
+SessionCookieAuthenticator.constructor(host: string, apiKey?: string | SecretString)
 SetPetAvatarRequest.__validate(): void
 SetPetAvatarRequest.constructor(data?: Partial<SetPetAvatarRequest>)
 SetPetAvatarRequest.equals(other: unknown): boolean
@@ -3055,6 +3074,8 @@ StoreApi.headMemo(memoId: string, requestOptions?: RequestOptions): Promise<void
 StoreApi.headMemoWithHttpInfo(memoId: string, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 StoreApi.listNativeAmounts(requestOptions?: RequestOptions): Promise<Array<Decimal>> [uses decimal.js:Decimal]
 StoreApi.listNativeAmountsWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<Array<Decimal>>> [uses decimal.js:Decimal]
+StoreApi.lookupAccount(options: LookupAccountOptions, requestOptions?: RequestOptions): Promise<Account>
+StoreApi.lookupAccountWithHttpInfo(options: LookupAccountOptions, requestOptions?: RequestOptions): Promise<ApiResult<Account>>
 StoreApi.optionsMemo(memoId: string, requestOptions?: RequestOptions): Promise<void>
 StoreApi.optionsMemoWithHttpInfo(memoId: string, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 StoreApi.patchMemo(memoId: string, memo: DeepInput<Memo>, requestOptions?: RequestOptions): Promise<Memo>
@@ -3151,6 +3172,8 @@ StoreApiInterface.headMemo(memoId: string, requestOptions?: RequestOptions): Pro
 StoreApiInterface.headMemoWithHttpInfo(memoId: string, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 StoreApiInterface.listNativeAmounts(requestOptions?: RequestOptions): Promise<Array<Decimal>> [uses decimal.js:Decimal]
 StoreApiInterface.listNativeAmountsWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<Array<Decimal>>> [uses decimal.js:Decimal]
+StoreApiInterface.lookupAccount(options: LookupAccountOptions, requestOptions?: RequestOptions): Promise<Account>
+StoreApiInterface.lookupAccountWithHttpInfo(options: LookupAccountOptions, requestOptions?: RequestOptions): Promise<ApiResult<Account>>
 StoreApiInterface.optionsMemo(memoId: string, requestOptions?: RequestOptions): Promise<void>
 StoreApiInterface.optionsMemoWithHttpInfo(memoId: string, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 StoreApiInterface.patchMemo(memoId: string, memo: DeepInput<Memo>, requestOptions?: RequestOptions): Promise<Memo>
@@ -3819,8 +3842,10 @@ class FormatDefaults
 class Freeform
 class GatewayTimeoutException<T = unknown> extends ServerException<T>
 class GetExternalPetInfoServerServer0 extends GetExternalPetInfoServer
+class GetMemo404ResponseHeaders
 class GetMemoResponseHeaders
 class GetMemoServerMemos extends GetMemoServer
+class GetMemoServerResponseHeaders
 class GetMultiServerPetInfoServerMirror extends GetMultiServerPetInfoServer
 class GetMultiServerPetInfoServerPrimary extends GetMultiServerPetInfoServer
 class GetMultiServerPetInfoServerRegional extends GetMultiServerPetInfoServer
@@ -3956,6 +3981,7 @@ class ResponseTooLargeException extends ApiException
 class ResponseTooLargeModelException extends ServiceUnavailableException<ResponseTooLarge>
 class Roster
 class Runtime
+class SecretString
 class Sensors
 class SerializationException extends OpenAPIException
 class ServerConfiguration
@@ -4181,6 +4207,7 @@ interface ListPetNotesOptions
 interface ListPetOffsetsOptions
 interface ListPetPageNumbersOptions
 interface ListPetsAfterOptions
+interface LookupAccountOptions
 interface NoticesApiInterface
 interface OpenedBody
 interface Page<T, C>

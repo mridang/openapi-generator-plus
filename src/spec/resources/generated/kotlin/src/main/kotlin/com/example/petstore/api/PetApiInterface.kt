@@ -35,7 +35,9 @@ import com.example.petstore.api.options.GetPetByIdOptions
 import com.example.petstore.api.options.GetPetByNameOptions
 import com.example.petstore.api.options.GetPetByNoteOptions
 import com.example.petstore.api.options.GetPetPassportOptions
+import com.example.petstore.api.options.GetPetPhotoJpegOptions
 import com.example.petstore.api.options.GetPetPhotoOptions
+import com.example.petstore.api.options.GetPetPhotoPngOptions
 import com.example.petstore.api.options.GetPetSummaryOptions
 import com.example.petstore.api.options.GetPetTagOptions
 import com.example.petstore.api.options.GetStagingPetInfoOptions
@@ -390,6 +392,34 @@ interface PetApiInterface {
         petId: Long,
         photoId: Long,
         options: GetPetPhotoOptions? = null,
+    ): ApiResult<ByteStream>
+
+    /** The `getPetPhotoJpeg` operation. */
+    suspend fun getPetPhotoJpeg(
+        petId: Long,
+        photoId: Long,
+        options: GetPetPhotoJpegOptions? = null,
+    ): ByteStream
+
+    /** The `getPetPhotoJpeg` operation with its status code, headers and body. */
+    suspend fun getPetPhotoJpegWithHttpInfo(
+        petId: Long,
+        photoId: Long,
+        options: GetPetPhotoJpegOptions? = null,
+    ): ApiResult<ByteStream>
+
+    /** The `getPetPhotoPng` operation. */
+    suspend fun getPetPhotoPng(
+        petId: Long,
+        photoId: Long,
+        options: GetPetPhotoPngOptions? = null,
+    ): ByteStream
+
+    /** The `getPetPhotoPng` operation with its status code, headers and body. */
+    suspend fun getPetPhotoPngWithHttpInfo(
+        petId: Long,
+        photoId: Long,
+        options: GetPetPhotoPngOptions? = null,
     ): ApiResult<ByteStream>
 
     /** The `getPetSummary` operation. */

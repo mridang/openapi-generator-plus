@@ -174,15 +174,15 @@ public class ApiException: OpenAPIException, LocalizedError, @unchecked Sendable
   /// `key`, `token` or `secret`.
   static func maskingSecrets(_ headers: ResponseHeaders) -> [String: Any] {
     let secretNames: Set<String> = [
-      "authorization", "proxy-authorization", "cookie", "set-cookie",
-      "www-authenticate", "proxy-authenticate",
+      "authorization", "cookie", "proxy-authenticate", "proxy-authorization", "set-cookie",
+      "www-authenticate",
     ]
     var shown: [String: Any] = [:]
     for name in headers.names {
       let lower = name.lowercased()
       let secret =
-        secretNames.contains(lower) || lower.contains("key") || lower.contains("token")
-        || lower.contains("secret")
+        secretNames.contains(lower) || lower.contains("key") || lower.contains("secret")
+        || lower.contains("token")
       /* A header sent once is a string; a repeated header is an array of every value. */
       let lines = headers.values(forName: name).map { secret ? "***" : $0 }
       shown[name] = lines.count == 1 ? lines[0] : lines

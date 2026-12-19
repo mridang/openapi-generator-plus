@@ -23,13 +23,14 @@ module Petstore::Client
       #
       # @param host [String] API base URL
       # @param username [String, nil]
-      # @param password [String, nil]
+      # @param password [String, SecretString, nil]
       # @param env [#[]] where the variables are read from
       # @param username_env [String] the name of the environment variable of the username
       # @param password_env [String] the name of the environment variable of the password
       def initialize(host, username = nil, password = nil, env: ENV,
                      username_env: "#{ENV_PREFIX}_USERNAME", password_env: "#{ENV_PREFIX}_PASSWORD")
         super()
+        password = password.expose if password.is_a?(SecretString)
         username = credential_from(username, username_env, env)
         password = credential_from(password, password_env, env)
         raise ArgumentError, "Missing Basic auth username: pass it or set the environment variable #{username_env}" if username.nil?
@@ -55,7 +56,7 @@ module Petstore::Client
         end
         @host = host
         @username = username
-        @password = password
+        @password = SecretString.new(password)
       end
 
       # Redact the password from the default object representation so logging
@@ -70,7 +71,7 @@ module Petstore::Client
         # RFC 7617 §2.1: the credentials are sent as UTF-8. A Ruby string
         # carries its own encoding, so a Latin-1 one is transcoded rather than
         # sent as Latin-1 bytes, and mixing encodings does not raise.
-        credentials = [@username, @password].map do |part|
+        credentials = [@username, @password.expose].map do |part|
           part.encoding == Encoding::BINARY ? part : part.encode(Encoding::UTF_8)
         end
         { 'Authorization' => "Basic #{Base64.strict_encode64(credentials.join(':'))}" }

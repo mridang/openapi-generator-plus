@@ -313,13 +313,8 @@ export class ApiException<T = unknown> extends {{errorPrefix}}Exception {
     const sensitive = (name: string): boolean => {
       const lower = name.toLowerCase();
       return (
-        lower === 'authorization' ||
-        lower === 'proxy-authorization' ||
-        lower === 'cookie' ||
-        lower === 'set-cookie' ||
-        lower === 'www-authenticate' ||
-        lower === 'proxy-authenticate' ||
-        /key|token|secret/.test(lower)
+        {{#sensitiveHeaderNames}}lower === '{{name}}' ||
+        {{/sensitiveHeaderNames}}/{{#sensitiveHeaderWords}}{{word}}{{pipe}}{{/sensitiveHeaderWords}}/.test(lower)
       );
     };
     const shown = Object.fromEntries(

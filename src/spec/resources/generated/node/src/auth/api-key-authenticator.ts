@@ -9,6 +9,7 @@
 
 import { BaseAuthenticator } from "./base-authenticator.js";
 import { ApiKeyLocation } from "./api-key-location.js";
+import { SecretString } from "../secret-string.js";
 import { resolveCredential } from "./credentials.js";
 
 /** The environment variable read when no key is passed. */
@@ -25,7 +26,7 @@ const API_KEY_VARIABLE = "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY";
 export class ApiKeyAuthenticator extends BaseAuthenticator {
   private readonly host: string;
   private readonly keyParamName: string;
-  private readonly apiKey: string;
+  private readonly apiKey: SecretString;
   private readonly location: ApiKeyLocation;
 
   /**
@@ -38,12 +39,12 @@ export class ApiKeyAuthenticator extends BaseAuthenticator {
   constructor(
     host: string,
     keyParamName: string,
-    apiKey: string | undefined,
+    apiKey: string | SecretString | undefined,
     location: ApiKeyLocation,
   ) {
     super();
     const resolvedKey = resolveCredential(
-      apiKey,
+      apiKey instanceof SecretString ? apiKey.expose() : apiKey,
       API_KEY_VARIABLE,
       `API key for '${keyParamName}'`,
     );
@@ -78,7 +79,7 @@ export class ApiKeyAuthenticator extends BaseAuthenticator {
     }
     this.host = host;
     this.keyParamName = keyParamName;
-    this.apiKey = resolvedKey;
+    this.apiKey = new SecretString(resolvedKey);
     this.location = location;
   }
 
@@ -88,7 +89,7 @@ export class ApiKeyAuthenticator extends BaseAuthenticator {
 
   getAuthHeaders(): Record<string, string> {
     if (this.location === ApiKeyLocation.HEADER) {
-      return { [this.keyParamName]: this.apiKey };
+      return { [this.keyParamName]: this.apiKey.expose() };
     }
     return {};
   }
@@ -99,14 +100,14 @@ export class ApiKeyAuthenticator extends BaseAuthenticator {
 
   override getQueryParams(): Record<string, string> {
     if (this.location === ApiKeyLocation.QUERY) {
-      return { [this.keyParamName]: this.apiKey };
+      return { [this.keyParamName]: this.apiKey.expose() };
     }
     return {};
   }
 
   override getCookieParams(): Record<string, string> {
     if (this.location === ApiKeyLocation.COOKIE) {
-      return { [this.keyParamName]: this.apiKey };
+      return { [this.keyParamName]: this.apiKey.expose() };
     }
     return {};
   }

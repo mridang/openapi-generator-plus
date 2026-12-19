@@ -34,7 +34,9 @@ import com.example.petstore.api.options.GetPetByIdOptions;
 import com.example.petstore.api.options.GetPetByNameOptions;
 import com.example.petstore.api.options.GetPetByNoteOptions;
 import com.example.petstore.api.options.GetPetPassportOptions;
+import com.example.petstore.api.options.GetPetPhotoJpegOptions;
 import com.example.petstore.api.options.GetPetPhotoOptions;
+import com.example.petstore.api.options.GetPetPhotoPngOptions;
 import com.example.petstore.api.options.GetPetSummaryOptions;
 import com.example.petstore.api.options.GetPetTagOptions;
 import com.example.petstore.api.options.GetStagingPetInfoOptions;
@@ -1205,6 +1207,128 @@ public interface PetApiInterface {
    */
   ApiResult<ByteStream> getPetPhotoWithHttpInfo(
       Long petId, Long photoId, @Nullable GetPetPhotoOptions options);
+
+  /**
+   * Get a photo or its metadata
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param petId (required)
+   * @param photoId (required)
+   * @return {@code ByteStream}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  default ByteStream getPetPhotoJpeg(Long petId, Long photoId) {
+    return getPetPhotoJpeg(petId, photoId, null);
+  }
+
+  /**
+   * Get a photo or its metadata
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param petId (required)
+   * @param photoId (required)
+   * @return the API result wrapping {@code ByteStream}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  default ApiResult<ByteStream> getPetPhotoJpegWithHttpInfo(Long petId, Long photoId) {
+    return getPetPhotoJpegWithHttpInfo(petId, photoId, null);
+  }
+
+  /**
+   * Get a photo or its metadata Returns the raw image bytes or JSON metadata depending on the
+   * Accept header sent by the client.
+   *
+   * @param petId (required)
+   * @param photoId (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return {@code ByteStream}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  ByteStream getPetPhotoJpeg(Long petId, Long photoId, @Nullable GetPetPhotoJpegOptions options);
+
+  /**
+   * Get a photo or its metadata Returns the raw image bytes or JSON metadata depending on the
+   * Accept header sent by the client.
+   *
+   * @param petId (required)
+   * @param photoId (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the API result wrapping {@code ByteStream}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  ApiResult<ByteStream> getPetPhotoJpegWithHttpInfo(
+      Long petId, Long photoId, @Nullable GetPetPhotoJpegOptions options);
+
+  /**
+   * Get a photo or its metadata
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param petId (required)
+   * @param photoId (required)
+   * @return {@code ByteStream}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  default ByteStream getPetPhotoPng(Long petId, Long photoId) {
+    return getPetPhotoPng(petId, photoId, null);
+  }
+
+  /**
+   * Get a photo or its metadata
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param petId (required)
+   * @param photoId (required)
+   * @return the API result wrapping {@code ByteStream}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  default ApiResult<ByteStream> getPetPhotoPngWithHttpInfo(Long petId, Long photoId) {
+    return getPetPhotoPngWithHttpInfo(petId, photoId, null);
+  }
+
+  /**
+   * Get a photo or its metadata Returns the raw image bytes or JSON metadata depending on the
+   * Accept header sent by the client.
+   *
+   * @param petId (required)
+   * @param photoId (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return {@code ByteStream}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  ByteStream getPetPhotoPng(Long petId, Long photoId, @Nullable GetPetPhotoPngOptions options);
+
+  /**
+   * Get a photo or its metadata Returns the raw image bytes or JSON metadata depending on the
+   * Accept header sent by the client.
+   *
+   * @param petId (required)
+   * @param photoId (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the API result wrapping {@code ByteStream}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  ApiResult<ByteStream> getPetPhotoPngWithHttpInfo(
+      Long petId, Long photoId, @Nullable GetPetPhotoPngOptions options);
 
   /**
    * Get a {@literal <}plain{@literal >} "text" summary {@literal &} it's short Returns '''plain'''

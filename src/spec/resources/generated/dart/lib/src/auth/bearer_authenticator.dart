@@ -11,6 +11,7 @@ import 'dart:async';
 
 import '../cancellation_token.dart';
 import '../environment.dart';
+import '../secret_string.dart';
 import 'base_authenticator.dart';
 
 /* True when [value] is empty or holds only ASCII whitespace (space, tab, LF,
@@ -31,7 +32,7 @@ class BearerAuthenticator extends BaseAuthenticator {
       'SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN';
 
   final String _host;
-  final String? _token;
+  final SecretString? _token;
   final FutureOr<String> Function()? _tokenProvider;
 
   /// Creates an HTTP Bearer token authenticator.
@@ -46,22 +47,28 @@ class BearerAuthenticator extends BaseAuthenticator {
   BearerAuthenticator({
     required String host,
     String? token,
+    SecretString? tokenSecret,
     FutureOr<String> Function()? tokenProvider,
     String? environmentVariable,
     Map<String, String>? environment,
   }) : _host = host,
        _tokenProvider = tokenProvider,
-       _token = _resolve(
-         token,
-         tokenProvider,
-         environmentVariable ?? defaultEnvironmentVariable,
-         environment,
+       _token = _hold(
+         _resolve(
+           token ?? tokenSecret?.expose(),
+           tokenProvider,
+           environmentVariable ?? defaultEnvironmentVariable,
+           environment,
+         ),
        ) {
-    final fixed = _token;
+    final fixed = _token?.expose();
     if (fixed != null) {
       _validate(fixed);
     }
   }
+
+  static SecretString? _hold(String? value) =>
+      value == null ? null : SecretString(value);
 
   static String? _resolve(
     String? token,
@@ -125,7 +132,7 @@ class BearerAuthenticator extends BaseAuthenticator {
 
   @override
   Map<String, String> authHeaders() {
-    final fixed = _token;
+    final fixed = _token?.expose();
     if (fixed != null) {
       return _header(fixed);
     }
@@ -144,7 +151,7 @@ class BearerAuthenticator extends BaseAuthenticator {
   Future<Map<String, String>> authHeadersAsync({
     CancellationToken? cancellationToken,
   }) async {
-    final fixed = _token;
+    final fixed = _token?.expose();
     if (fixed != null) {
       return _header(fixed);
     }

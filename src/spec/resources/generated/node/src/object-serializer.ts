@@ -18,6 +18,7 @@ import {
   decimalText,
   isDecimal,
 } from "./brand.js";
+import { SecretString } from "./secret-string.js";
 import {
   base64Decode,
   base64Encode,
@@ -1766,6 +1767,9 @@ export class ObjectSerializer {
         }
         if (this[_key] instanceof Date)
           return ObjectSerializer.formatDateTimeOffset(this[_key]);
+        /* A secret is written as the value it holds; its toJSON prints the placeholder, so the original is read before JSON.stringify calls it. */
+        if (this[_key] instanceof SecretString)
+          return (this[_key] as SecretString).expose();
         /**
          * 2.1 — `format: byte` is base64 on the wire. The model holds a
          * Uint8Array; encode it here so callers never see the encoding step.
@@ -2580,6 +2584,31 @@ export class ObjectSerializer {
    * @param kind the expected leaf type
    * @returns the value, typed as the expected leaf
    */
+  /**
+   * Reads a JSON string into a SecretString, for a `format: password` property.
+   *
+   * @param value the decoded JSON value
+   * @param nullable whether null is a legal value
+   * @returns the secret, or null for a null the schema allows
+   */
+  static deserializeSecret(
+    value: unknown,
+    nullable = false,
+  ): SecretString | null {
+    if (value === null || value === undefined) {
+      if (!nullable) {
+        throw new SerializationException("Expected string but received: null");
+      }
+      return null;
+    }
+    if (typeof value !== "string") {
+      throw new SerializationException(
+        `Expected string but received: ${typeof value}`,
+      );
+    }
+    return new SecretString(value);
+  }
+
   static deserializeLeaf<T>(
     value: unknown,
     kind:
@@ -2697,6 +2726,9 @@ export class ObjectSerializer {
     }
     if (value instanceof Date) {
       return ObjectSerializer.formatDateTimeOffset(value);
+    }
+    if (value instanceof SecretString) {
+      return value.expose();
     }
     /**
      * `format: byte` parameters are standard-alphabet RFC 4648 base64 with

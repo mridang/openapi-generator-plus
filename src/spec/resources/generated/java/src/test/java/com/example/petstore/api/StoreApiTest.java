@@ -21,7 +21,9 @@ import com.example.petstore.ChasmContainer;
 import com.example.petstore.Configuration;
 import com.example.petstore.DefaultApiClient;
 import com.example.petstore.api.options.GetBySwatchOptions;
+import com.example.petstore.api.options.GetMemo404ResponseHeaders;
 import com.example.petstore.api.options.GetMemoResponseHeaders;
+import com.example.petstore.api.options.GetMemoServerResponseHeaders;
 import com.example.petstore.api.options.GetOrderByTrackingIdOptions;
 import com.example.petstore.models.Availability;
 import com.example.petstore.models.Category;
@@ -300,7 +302,7 @@ class StoreApiTest {
     assertThat(String.valueOf(capturedBody[0])).contains("\"password\":\"p\"");
     assertNotNull(result);
     assertThat(result.id).isEqualTo(7L);
-    assertThat(result.password).isEqualTo("p");
+    assertThat(result.password.expose()).isEqualTo("p");
   }
 
   @Test
@@ -1028,5 +1030,43 @@ class StoreApiTest {
                         Map.of("x-expires-at", "soon"))))
         .isExactlyInstanceOf(com.example.petstore.errors.SerializationException.class)
         .hasMessage("Response header 'X-Expires-At' is not a valid date-time: 'soon'");
+  }
+
+  @Test
+  @Tag("headers802")
+  @DisplayName(
+      "a header declared on a 404 response is read in its declared type whatever the case of its"
+          + " name, and an absent one stays empty")
+  void headerDeclaredOnA404ResponseIsReadInItsDeclaredTypeWhateverTheCaseOfItsName() {
+    GetMemo404ResponseHeaders headers =
+        GetMemo404ResponseHeaders.from(
+            com.example.petstore.ApiHttpResponse.ResponseHeaders.ofSingle(
+                Map.of("x-request-id", "r1", "RETRY-AFTER", "7")));
+    GetMemo404ResponseHeaders absent =
+        GetMemo404ResponseHeaders.from(
+            com.example.petstore.ApiHttpResponse.ResponseHeaders.ofSingle(Map.of()));
+
+    assertThat(headers.xRequestId()).isEqualTo("r1");
+    assertThat(headers.retryAfter()).isEqualTo(7L);
+    assertThat(absent.xRequestId()).isNull();
+    assertThat(absent.retryAfter()).isNull();
+  }
+
+  @Test
+  @Tag("headers803")
+  @DisplayName(
+      "a header declared on a 5XX response is read in its declared type, and an absent one stays"
+          + " empty")
+  void headerDeclaredOnA5xxResponseIsReadInItsDeclaredTypeAndAnAbsentOneStaysEmpty() {
+    GetMemoServerResponseHeaders headers =
+        GetMemoServerResponseHeaders.from(
+            com.example.petstore.ApiHttpResponse.ResponseHeaders.ofSingle(
+                Map.of("x-trace-id", "t1")));
+    GetMemoServerResponseHeaders absent =
+        GetMemoServerResponseHeaders.from(
+            com.example.petstore.ApiHttpResponse.ResponseHeaders.ofSingle(Map.of()));
+
+    assertThat(headers.xTraceId()).isEqualTo("t1");
+    assertThat(absent.xTraceId()).isNull();
   }
 }

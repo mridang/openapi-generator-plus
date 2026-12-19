@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.model;
 
+import io.github.mridang.codegen.generators.SensitiveValues;
 import io.github.mridang.codegen.rules.NormalizeIntegerWidthRule;
 import io.github.mridang.codegen.rules.NormalizePrefixItemsRule;
 import io.swagger.v3.oas.models.media.Discriminator;
@@ -436,6 +437,31 @@ public final class ModelResolver {
         return merged;
     }
 
+    /**
+     * The discriminator mapping of a union, kept to the entries that name one of its variants. An
+     * entry for a schema outside the union cannot decode into it, and a template that names the
+     * mapped class would name a type the union never imports (#499).
+     */
+    private Map<String, ModelId> variantMapping(Schema<?> s) {
+        Set<ModelId> held = new HashSet<>();
+        List<Schema> members = new ArrayList<>();
+        if (nonEmpty(s.getOneOf())) {
+            members.addAll(s.getOneOf());
+        }
+        if (nonEmpty(s.getAnyOf())) {
+            members.addAll(s.getAnyOf());
+        }
+        for (Schema member : members) {
+            String name = refName(member.get$ref());
+            if (name != null) {
+                held.add(ModelId.of(name));
+            }
+        }
+        Map<String, ModelId> mapping = discriminatorMapping(s);
+        mapping.values().removeIf(target -> !held.contains(target));
+        return mapping;
+    }
+
     /** The explicit discriminator mapping of a schema: wire value to the component it names. */
     private Map<String, ModelId> discriminatorMapping(Schema<?> s) {
         Map<String, ModelId> mapping = new LinkedHashMap<>();
@@ -658,7 +684,7 @@ public final class ModelResolver {
             variants.add(new Model.Variant(wire, value, type));
         }
         UnionModel union = new UnionModel(id, s.getDescription(), variants, discriminator, !nonEmpty(s.getOneOf()),
-                discriminator == null ? new LinkedHashMap<>() : discriminatorMapping(s));
+                discriminator == null ? new LinkedHashMap<>() : variantMapping(s));
         return nullableSchema(s) ? union.asNullable() : union;
     }
 
@@ -753,7 +779,7 @@ public final class ModelResolver {
         Literal def = defaultOf(owner, name, ps);
         Model.Field field = new Model.Field(name, type, Presence.of(required, nullable), def,
                 Boolean.TRUE.equals(ps.getReadOnly()), Boolean.TRUE.equals(ps.getWriteOnly()),
-                fieldDeprecated(ps), ps.getDescription(), "password".equals(ps.getFormat()));
+                fieldDeprecated(ps), ps.getDescription(), SensitiveValues.isSecretFormat(ps.getFormat()));
         return def != null && ps.getDefault() == null ? field.asConstant() : field;
     }
 
@@ -963,6 +989,12 @@ public final class ModelResolver {
         TypeNode.Scalar base = plainScalarOf(s, descriptor);
         String type = typeOf(s);
         TypeNode.ScalarKind declared = descriptor == null ? null : descriptor.modelFormatScalar(type, s.getFormat());
+        if (declared == null && descriptor != null && "string".equals(type)
+                && SensitiveValues.isSecretFormat(s.getFormat())
+                && descriptor.declaresScalar(TypeNode.ScalarKind.PASSWORD)) {
+            // A language that declares a text for a password holds every such value as a secret (D288).
+            declared = TypeNode.ScalarKind.PASSWORD;
+        }
         if (declared == null && descriptor != null && type != null) {
             declared = descriptor.formatScalar(type, s.getFormat());
         }
