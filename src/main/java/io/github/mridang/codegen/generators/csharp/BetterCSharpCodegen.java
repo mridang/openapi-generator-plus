@@ -1663,16 +1663,8 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             if (!PositionalParts.isOrdered(op.bodyParam)) {
                 return List.of();
             }
-            final List<Map<String, Object>> prefix = new ArrayList<>();
-            for (Map<String, Object> described : PositionalParts.prefixOf(op.bodyParam)) {
-                prefix.add(Map.of("lead", prefix.isEmpty() ? "" : ", ", "expr", partEncodingExpression(described)));
-            }
-            final List<Map<String, Object>> item = new ArrayList<>();
-            final Map<String, Object> later = PositionalParts.itemOf(op.bodyParam);
-            if (later != null) {
-                item.add(Map.of("expr", partEncodingExpression(later)));
-            }
-            return List.of(Map.of("argName", op.bodyParam.paramName, "prefix", prefix, "item", item));
+            return List.of(io.github.mridang.codegen.generators.operation.PositionalParts.orderedRow(op.bodyParam,
+                    described -> partEncodingExpression(described), "", "null"));
         }
 
         /** The ValueSerializer.PartEncodingOf call of one described part encoding, with its literals escaped. */

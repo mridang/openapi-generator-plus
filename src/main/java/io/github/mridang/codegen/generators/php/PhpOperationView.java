@@ -478,16 +478,8 @@ public final class PhpOperationView {
         if (body == null) {
             return List.of();
         }
-        final List<Map<String, Object>> prefix = new ArrayList<>();
-        for (Map<String, Object> described : PositionalParts.prefixOf(body)) {
-            prefix.add(Map.of("lead", prefix.isEmpty() ? "" : ", ", "expr", partEncodingExpression(described)));
-        }
-        final List<Map<String, Object>> item = new ArrayList<>();
-        final Map<String, Object> later = PositionalParts.itemOf(body);
-        if (later != null) {
-            item.add(Map.of("expr", partEncodingExpression(later)));
-        }
-        return List.of(Map.of("argName", body.paramName, "prefix", prefix, "item", item));
+        return List.of(io.github.mridang.codegen.generators.operation.PositionalParts.orderedRow(body,
+                described -> partEncodingExpression(described), "", "null"));
     }
 
     /**

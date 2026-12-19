@@ -353,42 +353,16 @@ public final class JavaOperationView {
     }
 
     /**
-     * The ordered multipart body, when the operation sends one (D287): its argument name, the encodings of the
-     * leading positions ({@code prefix}) and the encoding of the later ones ({@code item}, empty when none).
+     * The ordered multipart body, when the operation sends one (D287): its argument name, the Java expressions of
+     * the leading positions' encodings joined with commas ({@code prefixText}) and of the later positions'
+     * encoding ({@code itemText}, {@code null} when none).
      */
     public List<Map<String, Object>> positionalBody() {
         if (!isOrdered()) {
             return List.of();
         }
-        return List.of(Map.of("argName", operation.bodyParam.paramName, "prefix", positionalPrefix(),
-                "item", positionalItem()));
-    }
-
-    /** The encodings of the leading positions, each as a Java expression with the separator before it. */
-    public List<Map<String, Object>> positionalPrefix() {
-        final List<Map<String, Object>> out = new ArrayList<>();
-        final Object prefix = operation.bodyParam == null || operation.bodyParam.vendorExtensions == null
-                ? null : operation.bodyParam.vendorExtensions.get(PositionalParts.POSITIONAL_PREFIX);
-        if (prefix instanceof List) {
-            for (final Object entry : (List<?>) prefix) {
-                final Map<String, Object> item = new HashMap<>();
-                item.put("lead", out.isEmpty() ? "" : ", ");
-                item.put("expr", partEncodingExpression(entry));
-                out.add(item);
-            }
-        }
-        return out;
-    }
-
-    /** One item holding the Java expression of the later positions' encoding, when the document declares one. */
-    public List<Map<String, Object>> positionalItem() {
-        final List<Map<String, Object>> out = new ArrayList<>();
-        final Object item = operation.bodyParam == null || operation.bodyParam.vendorExtensions == null
-                ? null : operation.bodyParam.vendorExtensions.get(PositionalParts.POSITIONAL_ITEM);
-        if (item != null) {
-            out.add(Map.of("expr", partEncodingExpression(item)));
-        }
-        return out;
+        return List.of(PositionalParts.orderedRow(operation.bodyParam,
+                described -> partEncodingExpression(described), "", "null"));
     }
 
     private boolean isOrdered() {

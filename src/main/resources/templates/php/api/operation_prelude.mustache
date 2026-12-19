@@ -292,7 +292,7 @@
         $requestBody = ${{{.}}};
 {{/vendorExtensions.phpView.bodies}}
 {{#vendorExtensions.phpView.orderedTable}}
-        $requestBody = ValueSerializer::orderedParts(${{{argName}}}, [{{#prefix}}{{lead}}{{{expr}}}{{/prefix}}], {{#item}}{{{expr}}}{{/item}}{{^item}}null{{/item}});
+        $requestBody = ValueSerializer::orderedParts(${{{argName}}}, [{{{prefixText}}}], {{{itemText}}});
 {{/vendorExtensions.phpView.orderedTable}}
 {{#vendorExtensions.phpView.bodiless}}
         $requestBody = null;

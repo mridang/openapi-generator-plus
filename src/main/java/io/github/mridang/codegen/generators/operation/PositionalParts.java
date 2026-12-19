@@ -102,6 +102,31 @@ public final class PositionalParts {
                 && Boolean.TRUE.equals(body.vendorExtensions.get(POSITIONAL));
     }
 
+    /**
+     * The one row of an ordered multipart body that a prelude prints: the argument name, the text of the leading
+     * positions' encodings joined with commas, and the text of the later positions' encoding.
+     *
+     * @param body the ordered body parameter
+     * @param expression writes one described part encoding in the target language
+     * @param itemPrefix the text before the later positions' expression (such as {@code &} in Go)
+     * @param none the text when no later positions' encoding is declared
+     * @return the row with {@code argName}, {@code prefixText} and {@code itemText}
+     */
+    public static Map<String, Object> orderedRow(final CodegenParameter body,
+            final java.util.function.Function<Map<String, Object>, String> expression, final String itemPrefix,
+            final String none) {
+        final List<String> leading = new ArrayList<>();
+        for (Map<String, Object> described : prefixOf(body)) {
+            leading.add(expression.apply(described));
+        }
+        final Map<String, Object> later = itemOf(body);
+        final Map<String, Object> row = new LinkedHashMap<>();
+        row.put("argName", body.paramName);
+        row.put("prefixText", String.join(", ", leading));
+        row.put("itemText", later == null ? none : itemPrefix + expression.apply(later));
+        return row;
+    }
+
     /** The described encodings of the leading positions of an ordered body, in order (empty when none). */
     public static List<Map<String, Object>> prefixOf(final CodegenParameter body) {
         final Object prefix = body.vendorExtensions == null ? null : body.vendorExtensions.get(POSITIONAL_PREFIX);

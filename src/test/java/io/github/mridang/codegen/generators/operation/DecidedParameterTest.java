@@ -112,6 +112,20 @@ class DecidedParameterTest {
     }
 
     @Test
+    void aPartHasANestedEncodingOnlyWhenItIsEncodedAndDeclaresOne() {
+        CodegenParameter param = query();
+        param.isFormParam = true;
+        param.vendorExtensions.put(PositionalParts.NESTED, Map.of("named", Map.of()));
+        assertNull(decide(param).partNested());
+
+        param.vendorExtensions.put("partEncoded", true);
+        assertEquals(Map.of("named", Map.of()), decide(param).partNested());
+
+        param.vendorExtensions.remove(PositionalParts.NESTED);
+        assertNull(decide(param).partNested());
+    }
+
+    @Test
     void readsTheEncodingOfAFormField() {
         CodegenParameter param = new CodegenParameter();
         param.vendorExtensions.put("allowReserved", true);

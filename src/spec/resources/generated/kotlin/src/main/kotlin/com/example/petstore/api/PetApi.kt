@@ -482,7 +482,6 @@ class PetApi :
                 options.metadata,
                 "application/json",
                 linkedMapOf(),
-                null,
             )
 
         return invokeApiForResult<
@@ -695,7 +694,6 @@ class PetApi :
                     options.caption,
                     "text/markdown",
                     linkedMapOf("X-Caption-Format" to "commonmark"),
-                    null,
                 )
         }
 
@@ -3538,7 +3536,6 @@ class PetApi :
                     options.labels,
                     "application/json",
                     linkedMapOf(),
-                    null,
                 )
         }
 

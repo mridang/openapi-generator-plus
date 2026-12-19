@@ -266,7 +266,8 @@ class RubyOperationValuesTest {
         final List<?> table = (List<?>) Objects.requireNonNull(view.get("orderedTable"));
         final Map<?, ?> row = (Map<?, ?>) table.get(0);
         assertEquals("parts", row.get("argName"));
-        assertEquals(List.of(Map.of("expr", "ValueSerializer.part_encoding('image/png', [])")), row.get("item"));
+        assertEquals("", row.get("prefixText"));
+        assertEquals("ValueSerializer.part_encoding('image/png', [])", row.get("itemText"));
     }
 
     @org.junit.jupiter.api.Test

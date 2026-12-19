@@ -430,8 +430,9 @@ class DartOperationViewTest {
 
     assertThat(view.bodyNames()).isEmpty();
     assertThat(view.orderedTable().get(0).get("argName")).isEqualTo("parts");
-    assertThat(((List<?>) view.orderedTable().get(0).get("item")).get(0))
-        .isEqualTo(Map.of("expr", "PartEncoding('image/png', <String, String>{})"));
+    assertThat(view.orderedTable().get(0).get("prefixText")).isEqualTo("");
+    assertThat(view.orderedTable().get(0).get("itemText"))
+        .isEqualTo("PartEncoding('image/png', <String, String>{})");
   }
 
     @org.junit.jupiter.api.Test

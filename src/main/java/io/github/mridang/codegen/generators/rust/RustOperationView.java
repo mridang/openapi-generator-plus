@@ -300,10 +300,19 @@ public final class RustOperationView {
     }
 
     /**
+     * The value of the ordered multipart argument of the call (D287): {@code Some(...)} of the expression that builds
+     * the parts of an ordered body, or {@code None} when the body is not ordered.
+     */
+    public String orderedMultipart() {
+        final List<String> built = orderedBody();
+        return built.isEmpty() ? "None" : "Some(" + built.get(0) + ")";
+    }
+
+    /**
      * The expression that builds the ordered multipart parts of an ordered body (D287): each item is converted by its
      * schema type and wrapped in the encoding of its position. Empty when the body is not ordered.
      */
-    public List<String> orderedBody() {
+    List<String> orderedBody() {
         final CodegenParameter body = op.bodyParam;
         if (!PositionalParts.isOrdered(body) || op.getHasFormParams() || body == null || body.items == null) {
             return List.of();

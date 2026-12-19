@@ -3803,3 +3803,17 @@ collection decided.clientConstraintModels
 collection javaFiles.constrainedParts
 collection kotlinInfo.constraintParts
 collection partModels
+collection vendorExtensions.cs.orderedTable
+collection vendorExtensions.cs.orderedNames
+collection vendorExtensions.dartOp.orderedTable
+collection vendorExtensions.ex.orderedBodies
+collection vendorExtensions.go.orderedTable
+collection vendorExtensions.javaOp.positionalBody
+collection vendorExtensions.kotlinOrdered
+collection vendorExtensions.phpView.orderedTable
+collection vendorExtensions.py.orderedTable
+collection vendorExtensions.rubyOp.orderedTable
+collection vendorExtensions.rust.nestedNamedList
+collection vendorExtensions.rust.nestedNamedPart
+collection vendorExtensions.rust.nestedPositional
+collection nestedArguments

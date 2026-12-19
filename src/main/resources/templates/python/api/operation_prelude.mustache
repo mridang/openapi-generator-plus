@@ -152,7 +152,7 @@
         body = {{#vendorExtensions.py.bodyNames}}{{.}}{{/vendorExtensions.py.bodyNames}}{{#vendorExtensions.py.noBody}}None{{/vendorExtensions.py.noBody}}
 {{/vendorExtensions.py.plainBody}}
 {{#vendorExtensions.py.orderedTable}}
-        {{argName}}_ordered = ValueSerializer.ordered_parts({{argName}}, [{{#prefix}}{{lead}}{{{expr}}}{{/prefix}}], {{#item}}{{{expr}}}{{/item}}{{^item}}None{{/item}})
+        {{argName}}_ordered = ValueSerializer.ordered_parts({{argName}}, [{{{prefixText}}}], {{{itemText}}})
         body = {{argName}}_ordered
 {{/vendorExtensions.py.orderedTable}}
 {{#vendorExtensions.py.contentTypeChoice}}

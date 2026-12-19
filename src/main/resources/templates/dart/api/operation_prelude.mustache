@@ -213,7 +213,7 @@
     final Object? requestBody = {{.}};
 {{/vendorExtensions.dartOp.bodyNames}}
 {{#vendorExtensions.dartOp.orderedTable}}
-    final {{argName}}Ordered = orderedParts({{argName}}, <PartEncoding>[{{#prefix}}{{lead}}{{{expr}}}{{/prefix}}], {{#item}}{{{expr}}}{{/item}}{{^item}}null{{/item}});
+    final {{argName}}Ordered = orderedParts({{argName}}, <PartEncoding>[{{{prefixText}}}], {{{itemText}}});
     final Object? requestBody = {{argName}}Ordered;
 {{/vendorExtensions.dartOp.orderedTable}}
 {{#vendorExtensions.dartOp.noBody}}

@@ -248,9 +248,8 @@ class PythonOperationViewTest {
         final Map<String, Object> row = view().orderedTable().get(0);
 
         assertEquals("parts", row.get("argName"));
-        final List<?> prefix = (List<?>) java.util.Objects.requireNonNull(row.get("prefix"));
-        assertEquals("ValueSerializer.part_encoding('text/plain', [('X-A', 'b')])",
-                ((Map<?, ?>) prefix.get(0)).get("expr"));
+        assertEquals("ValueSerializer.part_encoding('text/plain', [('X-A', 'b')])", row.get("prefixText"));
+        assertEquals("None", row.get("itemText"));
     }
 
     @org.junit.jupiter.api.Test

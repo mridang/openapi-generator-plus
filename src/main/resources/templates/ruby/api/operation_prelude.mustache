@@ -203,7 +203,7 @@
 {{/formParams}}
 {{/vendorExtensions.rubyOp.formBlocks}}
 {{#vendorExtensions.rubyOp.orderedTable}}
-        request_body = ::{{moduleName}}::ValueSerializer.ordered_parts({{argName}}, [{{#prefix}}{{lead}}{{{expr}}}{{/prefix}}], {{#item}}{{{expr}}}{{/item}}{{^item}}nil{{/item}})
+        request_body = ::{{moduleName}}::ValueSerializer.ordered_parts({{argName}}, [{{{prefixText}}}], {{{itemText}}})
 {{/vendorExtensions.rubyOp.orderedTable}}
 {{#vendorExtensions.rubyOp.unionBodies}}
         # A oneOf union body resolves to a bare Ruby value (e.g. a

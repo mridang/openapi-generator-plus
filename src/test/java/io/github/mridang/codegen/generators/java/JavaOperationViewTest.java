@@ -355,10 +355,9 @@ class JavaOperationViewTest {
                 () -> assertEquals("body", view.positionalBody().get(0).get("argName")),
                 () -> assertEquals(List.of(), view.directBody()),
                 () -> assertEquals("ValueSerializer.partEncoding(\"text/plain\", java.util.List.of())",
-                        view.positionalPrefix().get(0).get("expr")),
-                () -> assertEquals("", view.positionalPrefix().get(0).get("lead")),
+                        view.positionalBody().get(0).get("prefixText")),
                 () -> assertEquals("ValueSerializer.partEncoding(null, java.util.List.of("
-                        + "java.util.Map.entry(\"X-A\", \"b\")))", view.positionalItem().get(0).get("expr")));
+                        + "java.util.Map.entry(\"X-A\", \"b\")))", view.positionalBody().get(0).get("itemText")));
     }
 
     @Test
@@ -367,9 +366,7 @@ class JavaOperationViewTest {
         operation.bodyParam = new CodegenParameter();
 
         assertAll(
-                () -> assertEquals(List.of(), view.positionalBody()),
-                () -> assertEquals(List.of(), view.positionalPrefix()),
-                () -> assertEquals(List.of(), view.positionalItem()));
+                () -> assertEquals(List.of(), view.positionalBody()));
     }
 
     @Test

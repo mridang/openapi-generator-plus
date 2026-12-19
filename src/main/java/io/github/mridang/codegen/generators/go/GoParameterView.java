@@ -182,8 +182,8 @@ public final class GoParameterView {
         return List.of(Map.of(
                 "contentType", Objects.toString(decided().partContentType(), ""),
                 "headers", headers instanceof List ? headers : List.of(),
-                "nestedOpen", OptionalBlock.when(nested != null),
-                "nestedLiteral", GoOperationView.nestedExpression(nested)));
+                "nestedPrefix", nested == null ? "" : "withNestedEncoding(",
+                "nestedSuffix", nested == null ? "" : ", " + GoOperationView.nestedExpression(nested) + ")"));
     }
 
     /** One item when the parameter is a file. */

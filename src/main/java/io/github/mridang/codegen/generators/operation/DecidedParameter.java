@@ -199,6 +199,12 @@ public final class DecidedParameter {
         return partEncoded() ? parameter.vendorExtensions.get("partHeaders") : null;
     }
 
+    /** The described nested encoding of the part (OpenAPI 3.2, #69), or null when the part declares none. */
+    @Nullable
+    public Object partNested() {
+        return partEncoded() ? parameter.vendorExtensions.get(PositionalParts.NESTED) : null;
+    }
+
     /** The named examples of the parameter, or null when it has none. */
     @Nullable
     public Object namedExamples() {

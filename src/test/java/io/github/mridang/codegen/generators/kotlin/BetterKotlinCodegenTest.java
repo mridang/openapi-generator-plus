@@ -1100,12 +1100,10 @@ class BetterKotlinCodegenTest {
         final List<Map<String, Object>> table = BetterKotlinCodegen.orderedTable(op);
 
         final Map<?, ?> row = nn(table.get(0));
-        final Map<?, ?> prefix = (Map<?, ?>) nn(((List<?>) nn(row.get("prefix"))).get(0));
-        final Map<?, ?> item = (Map<?, ?>) nn(((List<?>) nn(row.get("item"))).get(0));
         assertAll(
                 () -> assertEquals("body", row.get("argName")),
-                () -> assertEquals("ValueSerializer.partEncoding(\"text/plain\", listOf())", prefix.get("expr")),
-                () -> assertEquals("ValueSerializer.partEncoding(null, listOf(\"X-A\" to \"b\"))", item.get("expr")));
+                () -> assertEquals("ValueSerializer.partEncoding(\"text/plain\", listOf())", row.get("prefixText")),
+                () -> assertEquals("ValueSerializer.partEncoding(null, listOf(\"X-A\" to \"b\"))", row.get("itemText")));
     }
 
     private static <T> T nn(@javax.annotation.Nullable final T value) {

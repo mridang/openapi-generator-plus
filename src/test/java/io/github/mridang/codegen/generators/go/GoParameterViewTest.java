@@ -120,8 +120,8 @@ class GoParameterViewTest {
     p.vendorExtensions.put("partContentType", "image/png");
     p.vendorExtensions.put("partHeaders", List.of(java.util.Map.of("name", "X-A", "value", "1")));
     assertEquals(List.of(java.util.Map.of("contentType", "image/png",
-        "headers", List.of(java.util.Map.of("name", "X-A", "value", "1")), "nestedOpen", OFF,
-        "nestedLiteral", "nil")), view().encodedParts());
+        "headers", List.of(java.util.Map.of("name", "X-A", "value", "1")), "nestedPrefix", "",
+        "nestedSuffix", "")), view().encodedParts());
     p.vendorExtensions.put("allowReserved", true);
     assertEquals(ON, view().reservedFields());
   }

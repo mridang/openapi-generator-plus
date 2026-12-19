@@ -581,7 +581,7 @@ public class {{classname}} : BaseApi, I{{classname}}
         }
 {{/vendorExtensions.cs.cookieBlocks}}
 {{#vendorExtensions.cs.orderedTable}}
-        object {{argName}}Ordered = ValueSerializer.OrderedPartsOf({{argName}}, [{{#prefix}}{{lead}}{{{expr}}}{{/prefix}}], {{#item}}{{{expr}}}{{/item}}{{^item}}null{{/item}});
+        object {{argName}}Ordered = ValueSerializer.OrderedPartsOf({{argName}}, [{{{prefixText}}}], {{{itemText}}});
 {{/vendorExtensions.cs.orderedTable}}
 {{#vendorExtensions.cs.formBlocks}}
         Dictionary<string, object> formBody = [];

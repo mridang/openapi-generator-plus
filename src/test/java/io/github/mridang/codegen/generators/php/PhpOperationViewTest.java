@@ -548,8 +548,8 @@ class PhpOperationViewTest {
         final List<?> table = (List<?>) Objects.requireNonNull(v.get("orderedTable"));
         final Map<?, ?> row = (Map<?, ?>) table.get(0);
         assertEquals("parts", row.get("argName"));
-        assertEquals(List.of(Map.of("lead", "", "expr",
-                "['contentType' => 'text/plain', 'headers' => ['X-A' => 'b']]")), row.get("prefix"));
+        assertEquals("['contentType' => 'text/plain', 'headers' => ['X-A' => 'b']]", row.get("prefixText"));
+        assertEquals("null", row.get("itemText"));
     }
 
     @org.junit.jupiter.api.Test

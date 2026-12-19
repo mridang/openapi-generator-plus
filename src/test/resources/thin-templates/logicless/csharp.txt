@@ -484,3 +484,5 @@ loop nullables
 loop nullDefaults
 loop vendorExtensions.op.scopedCalls
 loop schemes
+loop vendorExtensions.cs.orderedTable
+loop vendorExtensions.cs.orderedNames

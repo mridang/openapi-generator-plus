@@ -1221,8 +1221,8 @@ class BetterCSharpCodegenTest {
                 () -> assertEquals(List.of("partsOrdered"), view.orderedNames()),
                 () -> assertEquals(List.of(), view.bodyNames()),
                 () -> assertEquals("ValueSerializer.PartEncodingOf(\"text/plain\", [])",
-                        ((Map<?, ?>) ((List<?>) java.util.Objects.requireNonNull(
-                                view.orderedTable().get(0).get("prefix"))).get(0)).get("expr")));
+                        view.orderedTable().get(0).get("prefixText")),
+                () -> assertEquals("null", view.orderedTable().get(0).get("itemText")));
     }
 
     @org.junit.jupiter.api.Test

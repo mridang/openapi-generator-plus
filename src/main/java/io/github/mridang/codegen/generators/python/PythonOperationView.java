@@ -190,18 +190,8 @@ public final class PythonOperationView {
         if (!io.github.mridang.codegen.generators.operation.PositionalParts.isOrdered(operation.bodyParam)) {
             return List.of();
         }
-        final List<Map<String, Object>> prefix = new ArrayList<>();
-        for (Map<String, Object> described : io.github.mridang.codegen.generators.operation.PositionalParts
-                .prefixOf(operation.bodyParam)) {
-            prefix.add(Map.of("lead", prefix.isEmpty() ? "" : ", ", "expr", partEncodingExpression(described)));
-        }
-        final List<Map<String, Object>> item = new ArrayList<>();
-        final Map<String, Object> later = io.github.mridang.codegen.generators.operation.PositionalParts
-                .itemOf(operation.bodyParam);
-        if (later != null) {
-            item.add(Map.of("expr", partEncodingExpression(later)));
-        }
-        return List.of(Map.of("argName", operation.bodyParam.paramName, "prefix", prefix, "item", item));
+        return List.of(io.github.mridang.codegen.generators.operation.PositionalParts.orderedRow(operation.bodyParam,
+                described -> partEncodingExpression(described), "", "None"));
     }
 
     /**

@@ -149,6 +149,7 @@ internal static class ValueSerializer
     /// <param name="Value">The field value (possibly an <see cref="AllowReservedValue"/>).</param>
     /// <param name="ContentType">The declared part Content-Type, or null to keep the SDK's choice.</param>
     /// <param name="Headers">The declared part headers, in declaration order.</param>
+    /// <param name="Nested">The encoding of a nested multipart body inside the part, or null.</param>
     public sealed record EncodedPart(
         object Value,
         string? ContentType,

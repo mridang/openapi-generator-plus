@@ -465,8 +465,9 @@ class GoOperationViewTest {
     assertThat(v.argumentBodies()).isEmpty();
     assertThat(v.orderedTable()).hasSize(1);
     assertThat(v.orderedTable().get(0).get("argName")).isEqualTo("parts");
-    assertThat(((List<?>) java.util.Objects.requireNonNull(v.orderedTable().get(0).get("item"))).get(0))
-        .isEqualTo(Map.of("expr", "partEncoding{contentType: \"image/png\", headers: [][2]string{{\"X-A\", \"b\"}}}"));
+    assertThat(v.orderedTable().get(0).get("prefixText")).isEqualTo("");
+    assertThat(v.orderedTable().get(0).get("itemText"))
+        .isEqualTo("&partEncoding{contentType: \"image/png\", headers: [][2]string{{\"X-A\", \"b\"}}}");
   }
 
     @org.junit.jupiter.api.Test

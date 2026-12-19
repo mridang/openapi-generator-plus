@@ -219,7 +219,7 @@
         }
 {{/vendorExtensions.javaRequest.cookies}}
 {{#vendorExtensions.javaOp.positionalBody}}
-        ObjectSerializer.OrderedParts {{argName}}Ordered = ValueSerializer.orderedParts({{argName}}, java.util.List.of({{#prefix}}{{lead}}{{{expr}}}{{/prefix}}), {{#item}}{{{expr}}}{{/item}}{{^item}}null{{/item}});
+        ObjectSerializer.OrderedParts {{argName}}Ordered = ValueSerializer.orderedParts({{argName}}, java.util.List.of({{{prefixText}}}), {{{itemText}}});
 {{/vendorExtensions.javaOp.positionalBody}}
 {{#vendorExtensions.javaRequest.form}}
         Map<String, Object> formBody = new LinkedHashMap<>();

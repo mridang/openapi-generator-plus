@@ -1901,7 +1901,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
     {
         ValueSerializer.NestedEncoding nested = encoding.Nested!;
         string contentType = encoding.ContentType!;
-        string subtype = contentType[(contentType.IndexOf('/') + 1)..].Split(';')[0].Trim();
+        string subtype = contentType[(contentType.IndexOf('/', StringComparison.Ordinal) + 1)..].Split(';')[0].Trim();
         MultipartContent inner = new(subtype);
         if (nested.Prefix.Count > 0 || nested.Item is not null)
         {
@@ -1926,23 +1926,23 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
             }
             return inner;
         }
-        using JsonDocument document = JsonDocument.Parse(serializer.Serialize(value));
-        foreach (JsonProperty property in document.RootElement.EnumerateObject())
+        using System.Text.Json.JsonDocument document = System.Text.Json.JsonDocument.Parse(serializer.Serialize(value));
+        foreach (System.Text.Json.JsonProperty property in document.RootElement.EnumerateObject())
         {
             _ = nested.Named.TryGetValue(property.Name, out ValueSerializer.PartEncoding? declared);
-            IEnumerable<JsonElement> items = property.Value.ValueKind == JsonValueKind.Array
+            IEnumerable<System.Text.Json.JsonElement> items = property.Value.ValueKind == System.Text.Json.JsonValueKind.Array
                 ? property.Value.EnumerateArray().ToList()
-                : new List<JsonElement> { property.Value };
-            foreach (JsonElement item in items)
+                : new List<System.Text.Json.JsonElement> { property.Value };
+            foreach (System.Text.Json.JsonElement item in items)
             {
-                if (item.ValueKind == JsonValueKind.Null)
+                if (item.ValueKind == System.Text.Json.JsonValueKind.Null)
                 {
                     continue;
                 }
                 HttpContent content = item.ValueKind switch
                 {
-                    JsonValueKind.String => BuildTextPart(item.GetString() ?? string.Empty),
-                    JsonValueKind.Object or JsonValueKind.Array => CreateStringContent(item.GetRawText(), "application/json"),
+                    System.Text.Json.JsonValueKind.String => BuildTextPart(item.GetString() ?? string.Empty),
+                    System.Text.Json.JsonValueKind.Object or System.Text.Json.JsonValueKind.Array => CreateStringContent(item.GetRawText(), "application/json"),
                     _ => BuildTextPart(item.GetRawText()),
                 };
                 SetPartDisposition(content, "form-data; name=\"" + EscapeQuotedString(property.Name) + "\"");
