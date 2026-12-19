@@ -8,6 +8,7 @@ from {{packageName}}.models.pet_food import PetFood
 from {{packageName}}.models.wet_food import WetFood
 from {{packageName}}.models.vehicle import Vehicle
 from {{packageName}}.models.car import Car
+from {{packageName}}.models.boat import Boat
 from {{packageName}}.models.truck import Truck
 from {{packageName}}.models.shape import Shape
 from {{packageName}}.models.circle import Circle
@@ -227,6 +228,11 @@ class TestAllOfVehicle:
     def test_an_all_of_subtype_writes_its_discriminator_value_when_serialized(self) -> None:
         car = Car(plate='AB-12', doorCount=4)
         assert '"vehicleType":"car"' in ObjectSerializer().serialize(car).replace(' ', '')
+
+    @pytest.mark.bhv("serializationobject302")
+    def test_an_all_of_subtype_of_a_base_with_an_optional_discriminator_writes_its_mapping_value(self) -> None:
+        boat = Boat(registration='R-1')
+        assert '"vesselType":"boat"' in ObjectSerializer().serialize(boat).replace(' ', '')
 
 
 class TestAnyOfPetTreatment:

@@ -713,6 +713,7 @@ serializationobject179 | Whole-second datetime serializes with a fixed three-dig
 serializationobject180 | Wrong primitive type throws SerializationException
 serializationobject181 | Zero Duration stringifies as 0s
 serializationobject301 | An allOf subtype writes its discriminator value when serialized
+serializationobject302 | An allOf subtype of a base with an optional discriminator writes its mapping value
 serializationparam001 | A null array element keeps its empty slot
 serializationparam002 | Allow reserved leaves reserved chars literal but still encodes others
 serializationparam003 | Allow reserved still percent encodes non ascii

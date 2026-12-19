@@ -281,6 +281,16 @@ class ComposedSchemaTest {
 
       assertThat(serializer.serialize(car)).contains("\"vehicleType\":\"car\"");
     }
+
+    @Test
+    @Tag("serializationobject302")
+    @DisplayName(
+        "an all Of subtype of a base with an optional discriminator writes its mapping value")
+    void anAllOfSubtypeOfABaseWithAnOptionalDiscriminatorWritesItsMappingValue() {
+      Boat boat = new Boat("R-1");
+
+      assertThat(serializer.serialize(boat)).contains("\"vesselType\":\"boat\"");
+    }
   }
 
   @Nested

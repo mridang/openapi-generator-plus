@@ -318,6 +318,13 @@ import Testing
         #expect(json.contains("\"vehicleType\":\"car\""))
     }
 
+    // bhv: serializationobject302
+    @Test("an all of subtype of a base with an optional discriminator writes its mapping value")
+    func testAnAllOfSubtypeOfABaseWithAnOptionalDiscriminatorWritesItsMappingValue() throws {
+        let json = try ObjectSerializer.serialize(Boat(registration: "R-1"))
+        #expect(json.contains("\"vesselType\":\"boat\""))
+    }
+
     // MARK: - anyOf without discriminator: PetTreatment
 
     // bhv: unions014

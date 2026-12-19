@@ -614,6 +614,14 @@ class ObjectSerializerTest {
         }
 
         @Test
+        @Tag("serializationobject302")
+        @DisplayName("an all Of subtype of a base with an optional discriminator writes its mapping value")
+        fun boatSubtypeWritesItsDiscriminator() {
+            val json = serializer.serialize({{modelPackage}}.Boat(registration = "R-1"))
+            assertTrue(json.contains("\"vesselType\":\"boat\""), "discriminator must be written, got: $json")
+        }
+
+        @Test
         @Tag("serializationobject072")
         @DisplayName("dry subtype serialize auto emits discriminator")
         fun dryFoodSubtypeWritesItsDiscriminator() {

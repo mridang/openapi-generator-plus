@@ -629,7 +629,7 @@ import Testing
       "AddPetPhotosRequest", "Adoption", "AdoptionOutcome", "AdoptionResult", "AliasContainers",
       "AliasOfUnion", "Allowance", "AllowanceBadge", "AllowanceTier", "ApiResponse",
       "AppendPetNoteRequest", "ApprovedAdoption", "AttachPetFilesRequest", "Audit",
-      "AuditShelvesResponse", "Availability", "BinaryVault", "Blobs", "Bucket", "Car",
+      "AuditShelvesResponse", "Availability", "BinaryVault", "Blobs", "Boat", "Bucket", "Car",
       "CatalogEntry", "CatalogEntryBase", "Category", "Circle", "ClientErrorModel", "Color",
       "ConflictErrorModel", "ConstChildA", "ConstChildB", "ConstUnion", "CountShelvesResponse",
       "Counters", "Coverage", "CrewRoster", "DayRestriction", "DecimalContainers",
@@ -661,7 +661,7 @@ import Testing
       "ReserveStockResponse", "ReservedWordFields", "ReservedWordRequired", "ResponseTooLarge",
       "RetentionLength", "Roster", "Runtime", "Sensors", "Separator", "SetPetAvatarRequest",
       "SetPetAvatarThumbnailRequest", "SetPetPreferencesRequest", "Shape", "ShelfCounts",
-      "ShelfLabel", "ShelfSlot", "Shipment", "Slot", "SlotChoice", "SlotChoice2", "Sparse",
+      "ShelfLabel", "ShelfSlot", "Ship", "Shipment", "Slot", "SlotChoice", "SlotChoice2", "Sparse",
       "Square", "Stage", "StampBase", "StampedRecord", "StateConflict", "StockItem", "StrictTag",
       "SubmitTicket", "SubmitTicketOptionsModel", "Subscription", "Surgery", "Swatch", "Tag",
       "Tagged", "Tally", "Task", "TextChoice", "TextEntry", "Thread", "TicketKeyProof",
@@ -669,8 +669,8 @@ import Testing
       "TitledDiscriminatedMembers", "TitledMembers", "Token", "TracingConfiguration",
       "TracingConfiguration2", "TrackEntry", "TreatmentChoice", "TreatmentRecord", "TreeNode",
       "Truck", "UnexpectedFailure", "UniqueRanking", "UniqueRosters", "UploadPetCertificateRequest",
-      "UploadPetDocumentRequest", "UpstreamFailure", "Vehicle", "WeeklyRestriction", "WetFood",
-      "WireNameShapes", "Workspace", "WorkspaceChannels", "Wrapper", "WrapperInner",
+      "UploadPetDocumentRequest", "UpstreamFailure", "Vehicle", "Vessel", "WeeklyRestriction",
+      "WetFood", "WireNameShapes", "Workspace", "WorkspaceChannels", "Wrapper", "WrapperInner",
     ]
     for name in ["README.md", "SKILLS.md"] {
       for fence in swiftFences(try rootFile(name)) {
