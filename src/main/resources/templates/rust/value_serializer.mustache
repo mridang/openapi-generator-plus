@@ -544,6 +544,62 @@ pub fn serialize_query_content<T: serde::Serialize>(
     crate::object_serializer::serialize(value)
 }
 
+/// Checks the content type a caller chose for a multipart part against the
+/// types its Encoding Object lists (D296). A listed entry may be a media range
+/// such as `image/*`; the comparison ignores case and parameters.
+///
+/// Returns the chosen type, or `None` when the caller chose none. A type that is
+/// not listed is a `SerializationException` naming the part.
+pub fn part_content_type(
+    field: &str,
+    chosen: Option<&str>,
+    allowed: &[&str],
+) -> Result<Option<String>, crate::errors::serialization_exception::SerializationException> {
+    let chosen = match chosen {
+        Some(text) if !text.is_empty() => text,
+        _ => return Ok(None),
+    };
+    let bare = chosen.split(';').next().unwrap_or("").trim().to_ascii_lowercase();
+    let listed = allowed.iter().any(|entry| {
+        let entry = entry.to_ascii_lowercase();
+        entry == bare || entry == "*/*" || (entry.ends_with("/*") && bare.starts_with(&entry[..entry.len() - 1]))
+    });
+    if listed {
+        return Ok(Some(chosen.to_string()));
+    }
+    Err(crate::errors::serialization_exception::SerializationException::new(
+        format!("Part '{}' content type '{}' is not one of: {}", field, chosen, allowed.join(", ")),
+        None,
+    ))
+}
+
+/// Builds the headers of a multipart part (D297): the fixed ones first, then the
+/// ones the caller supplied, in declaration order. A supplied header that is
+/// `None` is left out. A supplied value holding a control character (below 0x20
+/// except tab, or 0x7f) is a `SerializationException` naming the header and part.
+pub fn part_headers(
+    field: &str,
+    fixed: &[(&str, &str)],
+    supplied: &[(&str, Option<&str>)],
+) -> Result<Vec<(String, String)>, crate::errors::serialization_exception::SerializationException> {
+    let mut all: Vec<(String, String)> =
+        fixed.iter().map(|(name, value)| (name.to_string(), value.to_string())).collect();
+    for (name, value) in supplied {
+        let value = match value {
+            Some(text) => *text,
+            None => continue,
+        };
+        if value.chars().any(|c| (c < '\u{20}' && c != '\t') || c == '\u{7f}') {
+            return Err(crate::errors::serialization_exception::SerializationException::new(
+                format!("Part header '{}' of part '{}' contains a line break or control character", name, field),
+                None,
+            ));
+        }
+        all.push((name.to_string(), value.to_string()));
+    }
+    Ok(all)
+}
+
 fn serialize_nil(location: &str) -> Option<String> {
     if location == "query" {
         None
