@@ -631,6 +631,10 @@ class ClientTest {
     assertTrue(petListed.contains("getPetPassportWithHttpInfo"));
     assertTrue(petListed.contains("getPetPhoto"));
     assertTrue(petListed.contains("getPetPhotoWithHttpInfo"));
+    assertTrue(petListed.contains("getPetPhotoJpeg"));
+    assertTrue(petListed.contains("getPetPhotoJpegWithHttpInfo"));
+    assertTrue(petListed.contains("getPetPhotoPng"));
+    assertTrue(petListed.contains("getPetPhotoPngWithHttpInfo"));
     assertTrue(petListed.contains("getPetSummary"));
     assertTrue(petListed.contains("getPetSummaryWithHttpInfo"));
     assertTrue(petListed.contains("getPetTag"));

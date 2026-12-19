@@ -385,6 +385,8 @@ interface StoreApiInterface
      * @param GetMemoOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
+     * @throws \PetstoreClient\Errors\ServerException on HTTP 5XX
      */
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getMemo(string $memoId, ?GetMemoServer $server = null, ?GetMemoOptions $options = null): \PetstoreClient\Models\Memo;
@@ -395,6 +397,8 @@ interface StoreApiInterface
      * @return ApiResult<\PetstoreClient\Models\Memo>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
+     * @throws \PetstoreClient\Errors\ServerException on HTTP 5XX
      */
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getMemoWithHttpInfo(string $memoId, ?GetMemoServer $server = null, ?GetMemoOptions $options = null): ApiResult;

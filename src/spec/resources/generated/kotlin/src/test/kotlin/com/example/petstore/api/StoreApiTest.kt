@@ -15,7 +15,9 @@ import com.example.petstore.*
 import com.example.petstore.FakeEngine
 import com.example.petstore.api.options.GetBySwatchOptions
 import com.example.petstore.api.options.GetInventoryOptions
+import com.example.petstore.api.options.GetMemo404ResponseHeaders
 import com.example.petstore.api.options.GetMemoResponseHeaders
+import com.example.petstore.api.options.GetMemoServerResponseHeaders
 import com.example.petstore.api.options.GetOrderByTrackingIdOptions
 import com.example.petstore.api.options.SearchStoreOptions
 import com.example.petstore.errors.ApiException
@@ -979,6 +981,46 @@ class StoreApiTest {
                 }
 
             assertEquals("Response header 'X-Expires-At' is not a valid date-time: 'soon'", error.message)
+        }
+
+        @Test
+        @Tag("headers802")
+        @DisplayName("a 4xx response's typed headers read each declared header in its type leaving absent ones empty")
+        fun aClientErrorResponsesTypedHeadersReadEachDeclaredHeaderInItsTypeLeavingAbsentOnesEmpty() {
+            val headers =
+                GetMemo404ResponseHeaders.from(
+                    com.example.petstore.ResponseHeaders
+                        .of(mapOf("x-request-id" to listOf("r1"), "RETRY-AFTER" to listOf("7"))),
+                )
+            val absent =
+                GetMemo404ResponseHeaders.from(
+                    com.example.petstore.ResponseHeaders
+                        .of(emptyMap()),
+                )
+
+            assertEquals("r1", headers.xRequestId)
+            assertEquals(7, headers.retryAfter)
+            assertNull(absent.xRequestId)
+            assertNull(absent.retryAfter)
+        }
+
+        @Test
+        @Tag("headers803")
+        @DisplayName("a 5xx response's typed headers read each declared header in its type leaving absent ones empty")
+        fun aServerErrorResponsesTypedHeadersReadEachDeclaredHeaderInItsTypeLeavingAbsentOnesEmpty() {
+            val headers =
+                GetMemoServerResponseHeaders.from(
+                    com.example.petstore.ResponseHeaders
+                        .of(mapOf("x-trace-id" to listOf("t1"))),
+                )
+            val absent =
+                GetMemoServerResponseHeaders.from(
+                    com.example.petstore.ResponseHeaders
+                        .of(emptyMap()),
+                )
+
+            assertEquals("t1", headers.xTraceId)
+            assertNull(absent.xTraceId)
         }
     }
 }

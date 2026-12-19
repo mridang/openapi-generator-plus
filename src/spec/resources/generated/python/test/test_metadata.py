@@ -917,6 +917,20 @@ class TestEveryOperationTakesOptions:
         (
             "petstore_client.api.pet_api",
             "PetApi",
+            "get_pet_photo_jpeg",
+            "GetPetPhotoJpegOptions",
+            True,
+        ),
+        (
+            "petstore_client.api.pet_api",
+            "PetApi",
+            "get_pet_photo_png",
+            "GetPetPhotoPngOptions",
+            True,
+        ),
+        (
+            "petstore_client.api.pet_api",
+            "PetApi",
             "get_pet_summary",
             "GetPetSummaryOptions",
             False,

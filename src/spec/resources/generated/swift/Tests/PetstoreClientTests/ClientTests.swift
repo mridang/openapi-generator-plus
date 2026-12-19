@@ -2532,6 +2532,58 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func getPetPhotoJpeg(petId: Int64, photoId: Int64, options: GetPetPhotoJpegOptions?)
+    async throws -> ByteStream
+  {
+    let parts: [String] = [
+      String(describing: petId),
+      String(describing: photoId),
+    ]
+    var call = "getPetPhotoJpeg(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getPetPhotoJpegWithHTTPInfo(
+    petId: Int64, photoId: Int64, options: GetPetPhotoJpegOptions?
+  ) async throws -> ApiResult<ByteStream> {
+    let parts: [String] = [
+      String(describing: petId),
+      String(describing: photoId),
+    ]
+    var call = "getPetPhotoJpegWithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getPetPhotoPng(petId: Int64, photoId: Int64, options: GetPetPhotoPngOptions?)
+    async throws -> ByteStream
+  {
+    let parts: [String] = [
+      String(describing: petId),
+      String(describing: photoId),
+    ]
+    var call = "getPetPhotoPng(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getPetPhotoPngWithHTTPInfo(
+    petId: Int64, photoId: Int64, options: GetPetPhotoPngOptions?
+  ) async throws -> ApiResult<ByteStream> {
+    let parts: [String] = [
+      String(describing: petId),
+      String(describing: photoId),
+    ]
+    var call = "getPetPhotoPngWithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundException(message: "missing")
+  }
+
   public func getPetSummary(petId: Int64, asOf: DateComponents, options: GetPetSummaryOptions)
     async throws -> String
   {
@@ -4480,6 +4532,10 @@ private func environmentClient(
     #expect(petListed.contains("getPetPassportWithHTTPInfo"))
     #expect(petListed.contains("getPetPhoto"))
     #expect(petListed.contains("getPetPhotoWithHTTPInfo"))
+    #expect(petListed.contains("getPetPhotoJpeg"))
+    #expect(petListed.contains("getPetPhotoJpegWithHTTPInfo"))
+    #expect(petListed.contains("getPetPhotoPng"))
+    #expect(petListed.contains("getPetPhotoPngWithHTTPInfo"))
     #expect(petListed.contains("getPetSummary"))
     #expect(petListed.contains("getPetSummaryWithHTTPInfo"))
     #expect(petListed.contains("getPetTag"))

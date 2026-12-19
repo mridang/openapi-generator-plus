@@ -1425,6 +1425,126 @@ module Petstore::Client
         )
       end
 
+      # Get a photo or its metadata
+      # Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
+      # @param pet_id [Integer]
+      # @param photo_id [Integer]
+      # @param options [GetPetPhotoJpegOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [ByteStream]
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
+      def get_pet_photo_jpeg(pet_id, photo_id, options = nil)
+        result = get_pet_photo_jpeg_with_http_info(pet_id, photo_id, options)
+        # This operation declares a non-void return type. When the server
+        # responds with an empty/undecodable body (204, empty 200), the
+        # unwrapped convenience method has no value to return. Surface this
+        # loudly as a typed ApiException instead of handing back a silent nil,
+        # so callers see the same catchable error across all SDKs.
+        if result.data.nil?
+          raise ::Petstore::Client::Errors::ApiException.new(
+            message: 'Expected a response body for get_pet_photo_jpeg but received none',
+            status_code: result.status_code,
+            response_headers: result.headers,
+            response_body: result.raw_body
+          )
+        end
+        result.data
+      end
+
+      # @return [ApiResult]
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
+      def get_pet_photo_jpeg_with_http_info(pet_id, photo_id, options = nil)
+        if pet_id.nil?
+          raise ArgumentError,
+                "Missing the required parameter 'pet_id' when calling PetApi.get_pet_photo_jpeg"
+        end
+
+        if photo_id.nil?
+          raise ArgumentError,
+                "Missing the required parameter 'photo_id' when calling PetApi.get_pet_photo_jpeg"
+        end
+
+        path = '/pet/{petId}/photos/{photoId}'
+        path = path.gsub('{petId}', ::Petstore::Client::ValueSerializer.serialize_styled('petId', pet_id, :path, 'Integer', nil, 'simple', false).to_s)
+        path = path.gsub('{photoId}', ::Petstore::Client::ValueSerializer.serialize_styled('photoId', photo_id, :path, 'Integer', nil, 'simple', false).to_s)
+        # @type var query_params: Hash[String, untyped]
+        query_params = {}
+        # @type var header_params: Hash[String, String]
+        header_params = {}
+        request_body = nil
+        invoke_api_for_stream(
+          :GET, path, query_params, header_params, request_body,
+          ['image/jpeg'],
+          'application/json',
+          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+          operation_id: 'PetApi.get_pet_photo_jpeg',
+          spec_operation_id: 'getPetPhoto_jpeg',
+          url_template: '/pet/{petId}/photos/{photoId}',
+          request_options: options
+        )
+      end
+
+      # Get a photo or its metadata
+      # Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
+      # @param pet_id [Integer]
+      # @param photo_id [Integer]
+      # @param options [GetPetPhotoPngOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [ByteStream]
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
+      def get_pet_photo_png(pet_id, photo_id, options = nil)
+        result = get_pet_photo_png_with_http_info(pet_id, photo_id, options)
+        # This operation declares a non-void return type. When the server
+        # responds with an empty/undecodable body (204, empty 200), the
+        # unwrapped convenience method has no value to return. Surface this
+        # loudly as a typed ApiException instead of handing back a silent nil,
+        # so callers see the same catchable error across all SDKs.
+        if result.data.nil?
+          raise ::Petstore::Client::Errors::ApiException.new(
+            message: 'Expected a response body for get_pet_photo_png but received none',
+            status_code: result.status_code,
+            response_headers: result.headers,
+            response_body: result.raw_body
+          )
+        end
+        result.data
+      end
+
+      # @return [ApiResult]
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
+      def get_pet_photo_png_with_http_info(pet_id, photo_id, options = nil)
+        if pet_id.nil?
+          raise ArgumentError,
+                "Missing the required parameter 'pet_id' when calling PetApi.get_pet_photo_png"
+        end
+
+        if photo_id.nil?
+          raise ArgumentError,
+                "Missing the required parameter 'photo_id' when calling PetApi.get_pet_photo_png"
+        end
+
+        path = '/pet/{petId}/photos/{photoId}'
+        path = path.gsub('{petId}', ::Petstore::Client::ValueSerializer.serialize_styled('petId', pet_id, :path, 'Integer', nil, 'simple', false).to_s)
+        path = path.gsub('{photoId}', ::Petstore::Client::ValueSerializer.serialize_styled('photoId', photo_id, :path, 'Integer', nil, 'simple', false).to_s)
+        # @type var query_params: Hash[String, untyped]
+        query_params = {}
+        # @type var header_params: Hash[String, String]
+        header_params = {}
+        request_body = nil
+        invoke_api_for_stream(
+          :GET, path, query_params, header_params, request_body,
+          ['image/png'],
+          'application/json',
+          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+          operation_id: 'PetApi.get_pet_photo_png',
+          spec_operation_id: 'getPetPhoto_png',
+          url_template: '/pet/{petId}/photos/{photoId}',
+          request_options: options
+        )
+      end
+
       # Get a <plain> "text" summary & it's short
       # Returns '''plain''' text for <tt>/pets/#{id}</tt> and <b> & "c" it's done
       # @param pet_id [Integer]

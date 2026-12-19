@@ -710,6 +710,43 @@ void main() {
     );
 
     test(
+      'a 404 response header is read into its own typed headers type',
+      tags: ['headers802'],
+      () {
+        final headers = GetMemo404ResponseHeaders.from(
+          ResponseHeaders.fromMap({'x-request-id': 'r1', 'RETRY-AFTER': '7'}),
+        );
+
+        expect(headers.xRequestId, equals('r1'));
+        expect(headers.retryAfter, equals(7));
+        expect(
+          GetMemo404ResponseHeaders.from(
+            ResponseHeaders.fromMap({}),
+          ).xRequestId,
+          isNull,
+        );
+      },
+    );
+
+    test(
+      'a 5XX response header is read into its own typed headers type',
+      tags: ['headers803'],
+      () {
+        final headers = GetMemoServerResponseHeaders.from(
+          ResponseHeaders.fromMap({'x-trace-id': 't1'}),
+        );
+
+        expect(headers.xTraceId, equals('t1'));
+        expect(
+          GetMemoServerResponseHeaders.from(
+            ResponseHeaders.fromMap({}),
+          ).xTraceId,
+          isNull,
+        );
+      },
+    );
+
+    test(
       'getting the inventory returns the counts by status',
       tags: ['operations102'],
       () async {

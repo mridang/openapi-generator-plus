@@ -1918,6 +1918,11 @@ impl StoreApi {
     /// Reads a memo from the server its path declares
     /// * `memo_id`: The memo to address
     /// * `options`: Options for query, header, form, and cookie parameters.
+    /// # Errors
+    ///
+    /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
+    /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
+    /// * HTTP 5XX: [`ServerException`](crate::errors::ServerException)
     /// ### `memo_id` — Example
     ///
     /// ```json

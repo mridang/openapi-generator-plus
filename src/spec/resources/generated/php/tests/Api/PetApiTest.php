@@ -389,6 +389,40 @@ test('a per call Accept header replaces the declared response media types on the
     expect($accepts)->toBe(['image/png']);
 })->group('operations501');
 
+test('the typed photo method for one declared media type sends only that type in Accept', function (): void {
+    $client = new \PetstoreClient\Test\ScriptedApiClient([
+        new \PetstoreClient\ApiHttpResponse(200, 'jpg', new ResponseHeaders(['Content-Type' => 'image/jpeg'])),
+    ]);
+    $config = Configuration::builder()->baseUrl('http://localhost:9999')->build();
+    $api = new PetApi(apiClient: $client, config: $config);
+
+    $api->getPetPhotoJpeg(1, 1)->close();
+
+    $accepts = array_values(array_filter(
+        $client->requests[0]['headers'],
+        static fn (string $name): bool => strcasecmp($name, 'Accept') === 0,
+        ARRAY_FILTER_USE_KEY
+    ));
+    expect($accepts)->toBe(['image/jpeg']);
+})->group('operations502');
+
+test('a call without a per call Accept header sends every declared response media type in order', function (): void {
+    $client = new \PetstoreClient\Test\ScriptedApiClient([
+        new \PetstoreClient\ApiHttpResponse(200, 'jpg', new ResponseHeaders(['Content-Type' => 'image/jpeg'])),
+    ]);
+    $config = Configuration::builder()->baseUrl('http://localhost:9999')->build();
+    $api = new PetApi(apiClient: $client, config: $config);
+
+    $api->getPetPhoto(1, 1)->close();
+
+    $accepts = array_values(array_filter(
+        $client->requests[0]['headers'],
+        static fn (string $name): bool => strcasecmp($name, 'Accept') === 0,
+        ARRAY_FILTER_USE_KEY
+    ));
+    expect($accepts)->toBe(['image/jpeg, image/png, application/json']);
+})->group('operations503');
+
 test('get External Pet Info uses the per operation server', function (): void {
     // The operation declares its own server. The client below sends every
     // request for that server to the mock server instead, and records the URL

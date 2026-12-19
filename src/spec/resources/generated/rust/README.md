@@ -68,6 +68,10 @@ An operation whose success response declares headers also has a
 `<Operation>ResponseHeaders` type;
 `<Operation>ResponseHeaders::from_headers(result.headers())` reads them in their
 declared types.
+A 4xx, 5xx or default response that declares headers has its own
+`<Operation><Status>ResponseHeaders` type, where the status is the code (404),
+Client for 4XX, Server for 5XX or Default, read the same way from the error's
+response headers.
 
 ### Timeouts
 
@@ -287,6 +291,8 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `get_pet_by_note` | `GET /pet/byNote` | none |
 | `get_pet_passport` | `GET /pet/{petId}/passport` | none |
 | `get_pet_photo` | `GET /pet/{petId}/photos/{photoId}` | none |
+| `get_pet_photo_jpeg` | `GET /pet/{petId}/photos/{photoId}` | none |
+| `get_pet_photo_png` | `GET /pet/{petId}/photos/{photoId}` | none |
 | `get_pet_summary` | `GET /pet/{petId}/summary/{asOf}` | none |
 | `get_pet_tag` | `GET /pet/{petId}/tag/{tagName}` | none |
 | `get_staging_pet_info` | `GET /pet/{petId}/staging` | none |

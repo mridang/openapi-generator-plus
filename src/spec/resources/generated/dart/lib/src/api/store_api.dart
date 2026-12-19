@@ -1609,6 +1609,8 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// ```
   ///
   /// Extension x-audience: internal-tools
+  /// Throws `NotFoundException` on HTTP 404.
+  /// Throws `ServerException` on HTTP 5XX.
   @override
   Future<Memo> getMemo(
     String memoId,
@@ -1634,6 +1636,8 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /// Performs the getMemo operation and returns the full API result.
+  /// Throws `NotFoundException` on HTTP 404.
+  /// Throws `ServerException` on HTTP 5XX.
   @override
   Future<ApiResult<Memo>> getMemoWithHttpInfo(
     String memoId,

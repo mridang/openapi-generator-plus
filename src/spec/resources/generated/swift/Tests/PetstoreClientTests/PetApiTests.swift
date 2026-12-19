@@ -634,6 +634,46 @@ final class PetApiTests {
     #expect(accept.first?.value == "image/png")
   }
 
+  /* A per-type method sends only its own media type in Accept. */
+  // bhv: operations502
+  @Test("a per type pet photo method sends only its media type in the accept header")
+  func testAPerTypePetPhotoMethodSendsOnlyItsMediaTypeInTheAcceptHeader() async throws {
+    let mockClient = MockApiClient()
+    mockClient.responseStatusCode = 200
+    mockClient.responseBody = "jpeg"
+    mockClient.responseHeaders = ["Content-Type": "image/jpeg"]
+    let config = ConfigurationBuilder().baseURL("https://example.com").build()
+    let api = PetApi(apiClient: mockClient, config: config)
+
+    _ = try await api.getPetPhotoJpeg(petId: 1, photoId: 1).readAll()
+
+    let accept = mockClient.lastHeaders.filter {
+      $0.key.caseInsensitiveCompare("Accept") == .orderedSame
+    }
+    #expect(accept.count == 1)
+    #expect(accept.first?.value == "image/jpeg")
+  }
+
+  /* A plain call to an operation with several success media types offers them all in declared order. */
+  // bhv: operations503
+  @Test("a pet photo call without an accept header offers every declared media type in order")
+  func testAPetPhotoCallWithoutAnAcceptHeaderOffersEveryDeclaredMediaTypeInOrder() async throws {
+    let mockClient = MockApiClient()
+    mockClient.responseStatusCode = 200
+    mockClient.responseBody = "jpeg"
+    mockClient.responseHeaders = ["Content-Type": "image/jpeg"]
+    let config = ConfigurationBuilder().baseURL("https://example.com").build()
+    let api = PetApi(apiClient: mockClient, config: config)
+
+    _ = try await api.getPetPhoto(petId: 1, photoId: 1).readAll()
+
+    let accept = mockClient.lastHeaders.filter {
+      $0.key.caseInsensitiveCompare("Accept") == .orderedSame
+    }
+    #expect(accept.count == 1)
+    #expect(accept.first?.value == "image/jpeg, image/png, application/json")
+  }
+
   // bhv: operations058
   @Test("getting a pet tag returns the tag")
   func testGettingAPetTagReturnsTheTag() async throws {
@@ -3284,6 +3324,58 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
       String(describing: photoId),
     ]
     var call = "getPetPhotoWithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getPetPhotoJpeg(petId: Int64, photoId: Int64, options: GetPetPhotoJpegOptions?)
+    async throws -> ByteStream
+  {
+    let parts: [String] = [
+      String(describing: petId),
+      String(describing: photoId),
+    ]
+    var call = "getPetPhotoJpeg(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getPetPhotoJpegWithHTTPInfo(
+    petId: Int64, photoId: Int64, options: GetPetPhotoJpegOptions?
+  ) async throws -> ApiResult<ByteStream> {
+    let parts: [String] = [
+      String(describing: petId),
+      String(describing: photoId),
+    ]
+    var call = "getPetPhotoJpegWithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getPetPhotoPng(petId: Int64, photoId: Int64, options: GetPetPhotoPngOptions?)
+    async throws -> ByteStream
+  {
+    let parts: [String] = [
+      String(describing: petId),
+      String(describing: photoId),
+    ]
+    var call = "getPetPhotoPng(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getPetPhotoPngWithHTTPInfo(
+    petId: Int64, photoId: Int64, options: GetPetPhotoPngOptions?
+  ) async throws -> ApiResult<ByteStream> {
+    let parts: [String] = [
+      String(describing: petId),
+      String(describing: photoId),
+    ]
+    var call = "getPetPhotoPngWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
     throw NotFoundException(message: "missing")

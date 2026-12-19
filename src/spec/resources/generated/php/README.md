@@ -70,7 +70,7 @@ Closing the client is graceful: a request already sent finishes, every later req
 
 ### Raw responses
 
-Every operation has a `...WithHttpInfo` variant returning an `ApiResult` with the public properties `statusCode`, `data`, `rawBody` and `headers`, a `ResponseHeaders` whose names are lower-cased. It is the way to read a response header: `$result->headers->get('x-revision')` returns the lines of the header joined with `, `, or `null` when it is absent, and `$result->headers->getAll('set-cookie')` returns every `Set-Cookie` line in order. An operation whose success response declares headers also has a `<Operation>ResponseHeaders` class in `Api\Options`; `<Operation>ResponseHeaders::from($result->headers)` reads them in their declared types.
+Every operation has a `...WithHttpInfo` variant returning an `ApiResult` with the public properties `statusCode`, `data`, `rawBody` and `headers`, a `ResponseHeaders` whose names are lower-cased. It is the way to read a response header: `$result->headers->get('x-revision')` returns the lines of the header joined with `, `, or `null` when it is absent, and `$result->headers->getAll('set-cookie')` returns every `Set-Cookie` line in order. An operation whose success response declares headers also has a `<Operation>ResponseHeaders` class in `Api\Options`; `<Operation>ResponseHeaders::from($result->headers)` reads them in their declared types. A 4xx, 5xx or default response that declares headers has its own `<Operation><Status>ResponseHeaders` type, where the status is the code (404), `Client` for 4XX, `Server` for 5XX or `Default`, read the same way from the error's response headers.
 
 ### Timeouts
 
@@ -148,6 +148,8 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `getPetByNote` | `GET /pet/byNote` | none |
 | `getPetPassport` | `GET /pet/{petId}/passport` | none |
 | `getPetPhoto` | `GET /pet/{petId}/photos/{photoId}` | none |
+| `getPetPhotoJpeg` | `GET /pet/{petId}/photos/{photoId}` | none |
+| `getPetPhotoPng` | `GET /pet/{petId}/photos/{photoId}` | none |
 | `getPetSummary` | `GET /pet/{petId}/summary/{asOf}` | none |
 | `getPetTag` | `GET /pet/{petId}/tag/{tagName}` | none |
 | `getStagingPetInfo` | `GET /pet/{petId}/staging` | none |
