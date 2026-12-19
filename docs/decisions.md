@@ -1150,5 +1150,4 @@ Item 1 is in the generated code of the languages listed above; item 2 (a passwor
 
 ## Decision numbers in use
 
-D293 and D297 onward are free on this branch. D288 and a second D285 (the text that is D291 here) are in #487, and D289 to D292 are in the base. Shapes proposed for #268 and not built (D296 to D297 are reserved for them): `<field>ContentType` on the Options type of an operation for a multipart part whose encoding lists several types, checked against the list, and one optional `<field><Header>` field per part header with no fixed value.
-||||||| 6c33dcef75
+D293 and D298 onward are free on this branch. D288 and a second D285 (the text that is D291 here) are in #487, and D289 to D292 are in the base. Shapes proposed for #268 and not built (D297 to D298 are reserved for them): `<field>ContentType` on the Options type of an operation for a multipart part whose encoding lists several types, checked against the list, and one optional `<field><Header>` field per part header with no fixed value.
