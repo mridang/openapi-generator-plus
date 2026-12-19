@@ -24,7 +24,7 @@ Sources: `OpenAPITools/openapi-generator` tag v7.14.0 (`DefaultCodegen.java` 261
 1. **The three tools whose naming was read from source and that name a component by its key (OpenAPI Generator, oapi-codegen, openapi-python-client) turn every dotted, hyphenated or underscored word of the key into one PascalCase name and keep all of it.** The Twilio name `ApiV2010AccountIncomingPhoneNumber...Extension` (107 characters) is what they give. Fern, Speakeasy and Stainless document nothing for component keys. This project already did the same, so no rule for dotted names changes.
 2. **Only Kiota takes the last dotted segment, and it does so by making the earlier segments a namespace.** That is a convention of C# and Java namespaces; twelve languages cannot all express it, and the last segment alone is not stable: a spec that adds `b.Item` beside `a.Item` would rename the existing `Item`. The alternative from the issue, "last segment when unique, else the full path", has that same instability, so it is declined.
 3. **No tool shortens a long name.** The issue's proposal of dropping repeated words (`IncomingPhoneNumberIncomingPhoneNumber...`) is not done by any of them and is declined.
-4. **Collisions** are handled worst by the stock generator (silent loss), by an error in oapi-codegen and openapi-python-client, and by numbering in Speakeasy. This project numbers in document order (`Status`, `Status2`), as Speakeasy does.
+4. **Collisions** are handled worst by the stock generator (silent loss), by an error in oapi-codegen and openapi-python-client, and by numbering in Speakeasy. This project numbers in the order of the keys, not of the document (`Model` keeps its name and `model` becomes `Model2`), so a reordered spec keeps its names; Speakeasy numbers too.
 5. **Renaming by extension.** Only `x-go-name` (oapi-codegen) and the `models` config (Stainless) rename a component; the others rename inline schemas only. This project reads no such extension, and the issue's `x-codegen-name` and `title` ideas are not taken (see the faq).
 
 ## Where this project was worse, and the fix
@@ -36,7 +36,7 @@ Probed with every key a spec can hold, in all twelve generators (the shared nami
 * PHP alone treated `! " # $ % & ' ) * + , ; < = > ? @ ^ ` { } ~` between letters as a word break (`a$b` was `AB`, `foo$bar` was `FooBar`); the other eleven drop them (`Ab`, `Foobar`). PHP now matches.
 * A name over 128 characters stayed as long as the key, which is a file name past the 255-byte limit of the common file systems. It is now cut to 128 characters ending in `_` and a hash of the whole name; the class and its file are cut the same way.
 
-Not changed, and why: the 107-character Twilio names stay as they are, because every tool that names them keeps them; numbering collisions in document order stays (it is settled behaviour; see the faq for the open question).
+Not changed, and why: the 107-character Twilio names stay as they are, because every tool that names them keeps them; the numbering of colliding keys stays, but it now follows key order (D296).
 
 ## Per language
 

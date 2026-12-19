@@ -4125,7 +4125,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             }
         }
         final List<String> names =
-                NamePipeline.uniqueTypes(keys.stream().map(this::baseModelName).collect(Collectors.toList()));
+                NamePipeline.uniqueTypes(keys.stream().map(this::baseModelName).collect(Collectors.toList()), keys);
         final Map<String, String> assigned = new HashMap<>();
         for (int i = 0; i < keys.size(); i++) {
             assigned.put(keys.get(i), names.get(i));

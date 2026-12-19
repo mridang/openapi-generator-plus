@@ -165,6 +165,14 @@ class NamePipelineTest {
     }
 
     @Test
+    void clashingTypeNamesAreNumberedInKeyOrderWhateverTheDocumentOrder() {
+        assertEquals(List.of("Model", "Model2"),
+                NamePipeline.uniqueTypes(List.of("Model", "Model"), List.of("Model", "model")));
+        assertEquals(List.of("Model2", "Model"),
+                NamePipeline.uniqueTypes(List.of("Model", "Model"), List.of("model", "Model")));
+    }
+
+    @Test
     void sameKeyGivesSameNameOnEveryRun() {
         String raw = new String(new char[300]).replace('\0', 'b');
         assertEquals(NamePipeline.apply(raw, NamingConvention.PASCAL_CASE, JAVA, "K"),

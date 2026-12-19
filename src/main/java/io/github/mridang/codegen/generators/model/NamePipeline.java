@@ -409,17 +409,46 @@ public final class NamePipeline {
      * @return the final names, in the same order
      */
     public static List<String> uniqueTypes(List<String> bases) {
+        return claimTypes(bases, indexOrder(bases.size()));
+    }
+
+    /**
+     * Settles clashes between type names in the order of the keys they came from ({@code String.compareTo}),
+     * not in the order the document wrote them, so a spec whose schemas are reordered keeps its names: of
+     * {@code Model} and {@code model} the first key in that order keeps {@code Model} and the other is
+     * {@code Model2}.
+     *
+     * @param bases the base name of each type
+     * @param keys the key each base name came from, parallel to {@code bases}
+     * @return the final names, in the order of {@code bases}
+     */
+    public static List<String> uniqueTypes(List<String> bases, List<String> keys) {
+        List<Integer> order = indexOrder(bases.size());
+        order.sort((x, y) -> keys.get(x).compareTo(keys.get(y)));
+        return claimTypes(bases, order);
+    }
+
+    private static List<Integer> indexOrder(int size) {
+        List<Integer> order = new ArrayList<>(size);
+        for (int i = 0; i < size; i++) {
+            order.add(i);
+        }
+        return order;
+    }
+
+    private static List<String> claimTypes(List<String> bases, List<Integer> order) {
         Set<String> taken = new HashSet<>();
-        List<String> out = new ArrayList<>(bases.size());
-        for (String base : bases) {
+        String[] out = new String[bases.size()];
+        for (int index : order) {
+            String base = bases.get(index);
             String unique = base;
             for (int n = 2; taken.contains(unique.toLowerCase(Locale.ROOT)); n++) {
                 unique = base + n;
             }
             taken.add(unique.toLowerCase(Locale.ROOT));
-            out.add(unique);
+            out[index] = unique;
         }
-        return Collections.unmodifiableList(out);
+        return Collections.unmodifiableList(java.util.Arrays.asList(out));
     }
 
     /**

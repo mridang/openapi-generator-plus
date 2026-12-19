@@ -841,6 +841,23 @@ class AbstractBetterCodegenTest {
   }
 
   @Test
+  @DisplayName("two keys with one model name are numbered in key order, whatever the order of the document")
+  void collidingKeysAreNumberedInKeyOrderInEveryLanguage() {
+    for (final String language : CODEGENS.keySet()) {
+      final AbstractBetterCodegen forward = codegen(language);
+      forward.assignUniqueModelNames(List.of("Model", "model", "foo_bar", "FooBar"));
+      final AbstractBetterCodegen reversed = codegen(language);
+      reversed.assignUniqueModelNames(List.of("FooBar", "foo_bar", "model", "Model"));
+      for (final AbstractBetterCodegen codegen : List.of(forward, reversed)) {
+        assertEquals("Model", codegen.toModelName("Model"), language);
+        assertEquals("Model2", codegen.toModelName("model"), language);
+        assertEquals("FooBar", codegen.toModelName("FooBar"), language);
+        assertEquals("FooBar2", codegen.toModelName("foo_bar"), language);
+      }
+    }
+  }
+
+  @Test
   @DisplayName("a key written in another script is named from the escape word and a hash of the key in every language")
   void aKeyInAnotherScriptIsNamedFromAHashInEveryLanguage() {
     String first = null;
@@ -4133,7 +4150,9 @@ class AbstractBetterCodegenTest {
             3,
             classes.stream().map(c -> c.toLowerCase(Locale.ROOT)).distinct().count(),
             classes.toString());
-        assertEquals("Status", classes.get(0));
+        assertEquals("Status2", classes.get(0));
+        assertEquals("Status3", classes.get(1));
+        assertEquals("STATUS", classes.get(2));
     }
 
     @Test
@@ -4144,10 +4163,10 @@ class AbstractBetterCodegenTest {
         final String template = "models/model.mustache";
         final String suffix = java.modelTemplateFiles().get(template);
         assertTrue(
-            java.modelFilename(template, "status", "out").endsWith(File.separator + "Status2" + suffix),
+            java.modelFilename(template, "status", "out").endsWith(File.separator + "Status3" + suffix),
             java.modelFilename(template, "status", "out"));
         assertTrue(
-            java.modelFilename(template, "STATUS", "out").endsWith(File.separator + "STATUS3" + suffix),
+            java.modelFilename(template, "STATUS", "out").endsWith(File.separator + "STATUS" + suffix),
             java.modelFilename(template, "STATUS", "out"));
     }
 

@@ -76,7 +76,7 @@ Yes, when its media type declares an item schema (`itemSchema` in OpenAPI 3.2, `
 
 ## What is a model called when its schema key has dots, hyphens, accents or is very long?
 
-The whole key, in PascalCase, in every language: `Foo.Bar.Baz` is `FooBarBaz` and Twilio's `api.v2010.account.address` is `ApiV2010AccountAddress`. This is what OpenAPI Generator, oapi-codegen and openapi-python-client do ([the comparison](comparisons/model-names.md), D296). Only Kiota shortens, by making the dotted prefix a namespace. A letter with a mark loses the mark (`Café` is `Cafe`), a key with no Latin letter or digit becomes `Model` and a hash, and a name over 128 characters is cut with a hash. Two keys that give one name are numbered in document order (`Status`, `Status2`).
+The whole key, in PascalCase, in every language: `Foo.Bar.Baz` is `FooBarBaz` and Twilio's `api.v2010.account.address` is `ApiV2010AccountAddress`. This is what OpenAPI Generator, oapi-codegen and openapi-python-client do ([the comparison](comparisons/model-names.md), D296). Only Kiota shortens, by making the dotted prefix a namespace. A letter with a mark loses the mark (`Café` is `Cafe`), a key with no Latin letter or digit becomes `Model` and a hash, and a name over 128 characters is cut with a hash. Two keys that give one name are numbered in key order (`String.compareTo`, so `Model` keeps its name and `model` becomes `Model2`), whatever order the document writes them in. Taking only the last dotted segment, dropping repeated words and honouring a name extension are declined: see the verdicts in [the comparison](comparisons/model-names.md).
 
 ## Under review
 
@@ -87,4 +87,3 @@ These questions are open. Each one links to its issue, and none is decided.
 * [The swift-openapi-generator comparison (#153)](https://github.com/mridang/openapi-generator-plus/issues/153).
 
 Typed response headers (D168), the Go date type (D130), OpenTelemetry spans and metrics (D141) and streaming responses and uploads (D118 to D127) were on this list and are now built.
-* Should two schema keys that give one model name be numbered in key order instead of document order, so a reordered spec keeps its names? Open: it would rename types in specs that have such a pair (the OpenAI spec has `Model` and `model`).

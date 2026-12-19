@@ -60,13 +60,13 @@ class ModelDecisionsTest {
     }
 
     @Test
-    void collidingTypeNamesGetTheNextNumberInDeclaredOrder() {
+    void collidingTypeNamesGetTheNextNumberInKeyOrder() {
         Map<String, Schema<?>> c = new LinkedHashMap<>();
         c.put("pet_store", object(props("id", string(null))));
         c.put("PetStore", object(props("id", string(null))));
         ModelDecisions d = ModelDecisions.decide(ModelResolver.resolve(c), java());
-        assertEquals("PetStore", d.typeName(ModelId.of("pet_store")));
-        assertEquals("PetStore2", d.typeName(ModelId.of("PetStore")));
+        assertEquals("PetStore2", d.typeName(ModelId.of("pet_store")));
+        assertEquals("PetStore", d.typeName(ModelId.of("PetStore")));
     }
 
     @Test
@@ -76,9 +76,9 @@ class ModelDecisionsTest {
         c.put("STATUS", object(props("id", string(null))));
         c.put("Status", object(props("id", string(null))));
         ModelDecisions d = ModelDecisions.decide(ModelResolver.resolve(c), java());
-        assertEquals("Status", d.typeName(ModelId.of("status")));
-        assertEquals("STATUS2", d.typeName(ModelId.of("STATUS")));
-        assertEquals("Status3", d.typeName(ModelId.of("Status")));
+        assertEquals("Status3", d.typeName(ModelId.of("status")));
+        assertEquals("STATUS", d.typeName(ModelId.of("STATUS")));
+        assertEquals("Status2", d.typeName(ModelId.of("Status")));
     }
 
     @Test
