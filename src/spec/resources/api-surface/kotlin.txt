@@ -2448,6 +2448,19 @@ com/example/petstore/models/Blobs: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/Blobs: public fun hashCode ()I
 com/example/petstore/models/Blobs: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/Blobs: public static final field Companion Lcom/example/petstore/models/Blobs$Companion;
+com/example/petstore/models/Boat$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/Boat: public final fun component1 ()Ljava/lang/String;
+com/example/petstore/models/Boat: public final fun component2 ()Ljava/lang/String;
+com/example/petstore/models/Boat: public final fun component3 ()Ljava/lang/Integer;
+com/example/petstore/models/Boat: public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;)Lcom/example/petstore/models/Boat;
+com/example/petstore/models/Boat: public final fun getOarCount ()Ljava/lang/Integer;
+com/example/petstore/models/Boat: public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;)V
+com/example/petstore/models/Boat: public fun equals (Ljava/lang/Object;)Z
+com/example/petstore/models/Boat: public fun getRegistration ()Ljava/lang/String;
+com/example/petstore/models/Boat: public fun getVesselType ()Ljava/lang/String;
+com/example/petstore/models/Boat: public fun hashCode ()I
+com/example/petstore/models/Boat: public fun toString ()Ljava/lang/String;
+com/example/petstore/models/Boat: public static final field Companion Lcom/example/petstore/models/Boat$Companion;
 com/example/petstore/models/Bucket$Companion: public final fun fromValue (I)Lcom/example/petstore/models/Bucket;
 com/example/petstore/models/Bucket$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/Bucket: public final fun getValue ()I
@@ -4749,6 +4762,19 @@ com/example/petstore/models/ShelfSlot: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/ShelfSlot: public fun hashCode ()I
 com/example/petstore/models/ShelfSlot: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/ShelfSlot: public static final field Companion Lcom/example/petstore/models/ShelfSlot$Companion;
+com/example/petstore/models/Ship$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/Ship: public final fun component1 ()Ljava/lang/String;
+com/example/petstore/models/Ship: public final fun component2 ()Ljava/lang/String;
+com/example/petstore/models/Ship: public final fun component3 ()I
+com/example/petstore/models/Ship: public final fun copy (Ljava/lang/String;Ljava/lang/String;I)Lcom/example/petstore/models/Ship;
+com/example/petstore/models/Ship: public final fun getTonnage ()I
+com/example/petstore/models/Ship: public fun <init> (Ljava/lang/String;Ljava/lang/String;I)V
+com/example/petstore/models/Ship: public fun equals (Ljava/lang/Object;)Z
+com/example/petstore/models/Ship: public fun getRegistration ()Ljava/lang/String;
+com/example/petstore/models/Ship: public fun getVesselType ()Ljava/lang/String;
+com/example/petstore/models/Ship: public fun hashCode ()I
+com/example/petstore/models/Ship: public fun toString ()Ljava/lang/String;
+com/example/petstore/models/Ship: public static final field Companion Lcom/example/petstore/models/Ship$Companion;
 com/example/petstore/models/Shipment$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/Shipment: public final fun component1 ()Ljava/lang/String;
 com/example/petstore/models/Shipment: public final fun component2 ()Ljava/lang/String;
@@ -5399,6 +5425,14 @@ com/example/petstore/models/Vehicle$Serializer: public static final field INSTAN
 com/example/petstore/models/Vehicle: public abstract fun getPlate ()Ljava/lang/String;
 com/example/petstore/models/Vehicle: public abstract fun getVehicleType ()Ljava/lang/String;
 com/example/petstore/models/Vehicle: public static final field Companion Lcom/example/petstore/models/Vehicle$Companion;
+com/example/petstore/models/Vessel$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/Vessel$Serializer: public fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/example/petstore/models/Vessel;
+com/example/petstore/models/Vessel$Serializer: public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+com/example/petstore/models/Vessel$Serializer: public fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/example/petstore/models/Vessel;)V
+com/example/petstore/models/Vessel$Serializer: public static final field INSTANCE Lcom/example/petstore/models/Vessel$Serializer;
+com/example/petstore/models/Vessel: public abstract fun getRegistration ()Ljava/lang/String;
+com/example/petstore/models/Vessel: public abstract fun getVesselType ()Ljava/lang/String;
+com/example/petstore/models/Vessel: public static final field Companion Lcom/example/petstore/models/Vessel$Companion;
 com/example/petstore/models/WeeklyRestriction$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/WeeklyRestriction: public final fun component1 ()Ljava/lang/Long;
 com/example/petstore/models/WeeklyRestriction: public final fun copy (Ljava/lang/Long;)Lcom/example/petstore/models/WeeklyRestriction;
@@ -5553,6 +5587,7 @@ public abstract interface class com/example/petstore/auth/HttpAwareAuthenticator
 public abstract interface class com/example/petstore/errors/ErrorFactory
 public abstract interface class com/example/petstore/models/Shape
 public abstract interface class com/example/petstore/models/Vehicle
+public abstract interface class com/example/petstore/models/Vessel
 public class com/example/petstore/auth/ApiKeyAuthenticator : com/example/petstore/auth/BaseAuthenticator
 public class com/example/petstore/auth/BasicAuthenticator : com/example/petstore/auth/BaseAuthenticator
 public class com/example/petstore/auth/BearerAuthenticator : com/example/petstore/auth/BaseAuthenticator
@@ -5895,6 +5930,8 @@ public final class com/example/petstore/models/BinaryVault
 public final class com/example/petstore/models/BinaryVault$Companion
 public final class com/example/petstore/models/Blobs
 public final class com/example/petstore/models/Blobs$Companion
+public final class com/example/petstore/models/Boat : com/example/petstore/models/Vessel
+public final class com/example/petstore/models/Boat$Companion
 public final class com/example/petstore/models/Bucket : java/lang/Enum
 public final class com/example/petstore/models/Bucket$Companion
 public final class com/example/petstore/models/Car : com/example/petstore/models/Vehicle
@@ -6259,6 +6296,8 @@ public final class com/example/petstore/models/ShelfLabel
 public final class com/example/petstore/models/ShelfLabel$Companion
 public final class com/example/petstore/models/ShelfSlot
 public final class com/example/petstore/models/ShelfSlot$Companion
+public final class com/example/petstore/models/Ship : com/example/petstore/models/Vessel
+public final class com/example/petstore/models/Ship$Companion
 public final class com/example/petstore/models/Shipment
 public final class com/example/petstore/models/Shipment$Companion
 public final class com/example/petstore/models/Slot
@@ -6371,6 +6410,8 @@ public final class com/example/petstore/models/UpstreamFailure
 public final class com/example/petstore/models/UpstreamFailure$Companion
 public final class com/example/petstore/models/Vehicle$Companion
 public final class com/example/petstore/models/Vehicle$Serializer : kotlinx/serialization/KSerializer
+public final class com/example/petstore/models/Vessel$Companion
+public final class com/example/petstore/models/Vessel$Serializer : kotlinx/serialization/KSerializer
 public final class com/example/petstore/models/WeeklyRestriction
 public final class com/example/petstore/models/WeeklyRestriction$Companion
 public final class com/example/petstore/models/WetFood

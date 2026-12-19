@@ -107,3 +107,4 @@ com/example/petstore/models/Vehicle$Serializer: public fun serialize (Lkotlinx/s
 com/example/petstore/models/WetFood$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer; | the serialization plugin's companion serializer() of a @Serializable class
 public final class com/example/petstore/models/Shape$Serializer : kotlinx/serialization/KSerializer | the union's custom KSerializer is public so @Serializable(with=) can name it; it could be internal
 public final class com/example/petstore/models/Vehicle$Serializer : kotlinx/serialization/KSerializer | the union's custom KSerializer is public so @Serializable(with=) can name it; it could be internal
+public final class com/example/petstore/models/Vessel$Serializer : kotlinx/serialization/KSerializer | the union's custom KSerializer is public so @Serializable(with=) can name it; it could be internal

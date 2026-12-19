@@ -2053,6 +2053,19 @@ PetstoreClient.Models.Blobs: public static bool op_Equality(PetstoreClient.Model
 PetstoreClient.Models.Blobs: public static bool op_Inequality(PetstoreClient.Models.Blobs? left, PetstoreClient.Models.Blobs? right)
 PetstoreClient.Models.Blobs: public string? Label { get; init; }
 PetstoreClient.Models.Blobs: public virtual bool Equals(PetstoreClient.Models.Blobs? other)
+PetstoreClient.Models.Boat: protected .ctor(PetstoreClient.Models.Boat original)
+PetstoreClient.Models.Boat: protected override System.Type EqualityContract { get; }
+PetstoreClient.Models.Boat: protected override bool PrintMembers(System.Text.StringBuilder builder)
+PetstoreClient.Models.Boat: public .ctor()
+PetstoreClient.Models.Boat: public .ctor(string registration)
+PetstoreClient.Models.Boat: public int? OarCount { get; init; }
+PetstoreClient.Models.Boat: public override bool Equals(object? obj)
+PetstoreClient.Models.Boat: public override int GetHashCode()
+PetstoreClient.Models.Boat: public override string ToString()
+PetstoreClient.Models.Boat: public sealed override bool Equals(PetstoreClient.Models.Vessel? other)
+PetstoreClient.Models.Boat: public static bool op_Equality(PetstoreClient.Models.Boat? left, PetstoreClient.Models.Boat? right)
+PetstoreClient.Models.Boat: public static bool op_Inequality(PetstoreClient.Models.Boat? left, PetstoreClient.Models.Boat? right)
+PetstoreClient.Models.Boat: public virtual bool Equals(PetstoreClient.Models.Boat? other)
 PetstoreClient.Models.Bucket: Number0 = 0
 PetstoreClient.Models.Bucket: Number1 = 1
 PetstoreClient.Models.Bucket: Number12 = 12
@@ -4061,6 +4074,19 @@ PetstoreClient.Models.ShelfSlot: public static bool op_Equality(PetstoreClient.M
 PetstoreClient.Models.ShelfSlot: public static bool op_Inequality(PetstoreClient.Models.ShelfSlot? left, PetstoreClient.Models.ShelfSlot? right)
 PetstoreClient.Models.ShelfSlot: public string? Aisle { get; init; }
 PetstoreClient.Models.ShelfSlot: public virtual bool Equals(PetstoreClient.Models.ShelfSlot? other)
+PetstoreClient.Models.Ship: protected .ctor(PetstoreClient.Models.Ship original)
+PetstoreClient.Models.Ship: protected override System.Type EqualityContract { get; }
+PetstoreClient.Models.Ship: protected override bool PrintMembers(System.Text.StringBuilder builder)
+PetstoreClient.Models.Ship: public .ctor()
+PetstoreClient.Models.Ship: public .ctor(string registration, int tonnage)
+PetstoreClient.Models.Ship: public override bool Equals(object? obj)
+PetstoreClient.Models.Ship: public override int GetHashCode()
+PetstoreClient.Models.Ship: public override string ToString()
+PetstoreClient.Models.Ship: public required int Tonnage { get; init; }
+PetstoreClient.Models.Ship: public sealed override bool Equals(PetstoreClient.Models.Vessel? other)
+PetstoreClient.Models.Ship: public static bool op_Equality(PetstoreClient.Models.Ship? left, PetstoreClient.Models.Ship? right)
+PetstoreClient.Models.Ship: public static bool op_Inequality(PetstoreClient.Models.Ship? left, PetstoreClient.Models.Ship? right)
+PetstoreClient.Models.Ship: public virtual bool Equals(PetstoreClient.Models.Ship? other)
 PetstoreClient.Models.Shipment: protected .ctor(PetstoreClient.Models.Shipment original)
 PetstoreClient.Models.Shipment: protected virtual System.Type EqualityContract { get; }
 PetstoreClient.Models.Shipment: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
@@ -4627,6 +4653,20 @@ PetstoreClient.Models.Vehicle: public static bool op_Equality(PetstoreClient.Mod
 PetstoreClient.Models.Vehicle: public static bool op_Inequality(PetstoreClient.Models.Vehicle? left, PetstoreClient.Models.Vehicle? right)
 PetstoreClient.Models.Vehicle: public virtual bool Equals(PetstoreClient.Models.Vehicle? other)
 PetstoreClient.Models.Vehicle: public virtual void OnDeserialized()
+PetstoreClient.Models.Vessel: protected .ctor()
+PetstoreClient.Models.Vessel: protected .ctor(PetstoreClient.Models.Vessel original)
+PetstoreClient.Models.Vessel: protected .ctor(string registration)
+PetstoreClient.Models.Vessel: protected virtual System.Type EqualityContract { get; }
+PetstoreClient.Models.Vessel: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
+PetstoreClient.Models.Vessel: public override bool Equals(object? obj)
+PetstoreClient.Models.Vessel: public override int GetHashCode()
+PetstoreClient.Models.Vessel: public override string ToString()
+PetstoreClient.Models.Vessel: public required string Registration { get; init; }
+PetstoreClient.Models.Vessel: public static bool op_Equality(PetstoreClient.Models.Vessel? left, PetstoreClient.Models.Vessel? right)
+PetstoreClient.Models.Vessel: public static bool op_Inequality(PetstoreClient.Models.Vessel? left, PetstoreClient.Models.Vessel? right)
+PetstoreClient.Models.Vessel: public string? VesselType { get; init; }
+PetstoreClient.Models.Vessel: public virtual bool Equals(PetstoreClient.Models.Vessel? other)
+PetstoreClient.Models.Vessel: public virtual void OnDeserialized()
 PetstoreClient.Models.WeeklyRestriction: protected .ctor(PetstoreClient.Models.WeeklyRestriction original)
 PetstoreClient.Models.WeeklyRestriction: protected virtual System.Type EqualityContract { get; }
 PetstoreClient.Models.WeeklyRestriction: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
@@ -4866,6 +4906,7 @@ public abstract record PetstoreClient.Models.Parcel : System.IEquatable<Petstore
 public abstract record PetstoreClient.Models.PetFood : System.IEquatable<PetstoreClient.Models.PetFood>
 public abstract record PetstoreClient.Models.Shape : System.IEquatable<PetstoreClient.Models.Shape>, System.Text.Json.Serialization.IJsonOnDeserialized
 public abstract record PetstoreClient.Models.Vehicle : System.IEquatable<PetstoreClient.Models.Vehicle>, System.Text.Json.Serialization.IJsonOnDeserialized
+public abstract record PetstoreClient.Models.Vessel : System.IEquatable<PetstoreClient.Models.Vessel>, System.Text.Json.Serialization.IJsonOnDeserialized
 public class PetstoreClient.Api.AdoptionsApi : PetstoreClient.Api.BaseApi, PetstoreClient.Api.IAdoptionsApi
 public class PetstoreClient.Api.DocumentsApi : PetstoreClient.Api.BaseApi, PetstoreClient.Api.IDocumentsApi
 public class PetstoreClient.Api.HealthApi : PetstoreClient.Api.BaseApi, PetstoreClient.Api.IHealthApi
@@ -5039,6 +5080,7 @@ public record PetstoreClient.Models.AttachPetFilesRequest : System.IEquatable<Pe
 public record PetstoreClient.Models.Audit : System.IEquatable<PetstoreClient.Models.Audit>
 public record PetstoreClient.Models.BinaryVault : System.IEquatable<PetstoreClient.Models.BinaryVault>
 public record PetstoreClient.Models.Blobs : System.IEquatable<PetstoreClient.Models.Blobs>
+public record PetstoreClient.Models.Boat : PetstoreClient.Models.Vessel, System.IEquatable<PetstoreClient.Models.Boat>
 public record PetstoreClient.Models.Car : PetstoreClient.Models.Vehicle, System.IEquatable<PetstoreClient.Models.Car>
 public record PetstoreClient.Models.CatalogEntryBase : System.IEquatable<PetstoreClient.Models.CatalogEntryBase>, System.Text.Json.Serialization.IJsonOnDeserialized
 public record PetstoreClient.Models.Category : System.IEquatable<PetstoreClient.Models.Category>
@@ -5168,6 +5210,7 @@ public record PetstoreClient.Models.SetPetPreferencesRequest : System.IEquatable
 public record PetstoreClient.Models.ShelfCounts : System.IEquatable<PetstoreClient.Models.ShelfCounts>
 public record PetstoreClient.Models.ShelfLabel : System.IEquatable<PetstoreClient.Models.ShelfLabel>
 public record PetstoreClient.Models.ShelfSlot : System.IEquatable<PetstoreClient.Models.ShelfSlot>
+public record PetstoreClient.Models.Ship : PetstoreClient.Models.Vessel, System.IEquatable<PetstoreClient.Models.Ship>
 public record PetstoreClient.Models.Shipment : System.IEquatable<PetstoreClient.Models.Shipment>, System.Text.Json.Serialization.IJsonOnDeserialized
 public record PetstoreClient.Models.Slot : System.IEquatable<PetstoreClient.Models.Slot>
 public record PetstoreClient.Models.SlotChoice2 : System.IEquatable<PetstoreClient.Models.SlotChoice2>
