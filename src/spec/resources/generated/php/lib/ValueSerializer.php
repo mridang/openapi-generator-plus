@@ -132,14 +132,15 @@ final class ValueSerializer
      * leading positions take $prefix in order and every later position takes $item (none when it is null).
      *
      * @param list<mixed>                                                     $items
-     * @param list<array{contentType: ?string, headers: array<string, string>}> $prefix
-     * @param array{contentType: ?string, headers: array<string, string>}|null $item
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param list<array{contentType: ?string, headers: array<string, string>, nested?: array<string, mixed>|null}> $prefix
+     * @param array{contentType: ?string, headers: array<string, string>, nested?: array<string, mixed>|null}|null $item
      * @return OrderedParts the ordered parts
      */
     public static function orderedParts(array $items, array $prefix, ?array $item): OrderedParts
     {
         $parts = [];
-        foreach (array_values($items) as $index => $value) {
+        foreach ($items as $index => $value) {
             $encoding = $prefix[$index] ?? $item;
             $parts[] = $value === null || $encoding === null
                 ? $value
@@ -157,6 +158,7 @@ final class ValueSerializer
      * @param mixed                 $value       the field value
      * @param string|null           $contentType the declared part Content-Type, or null
      * @param array<string, string> $headers     the declared part headers, in declaration order
+     * @param array<string, mixed>|null $nested  the nested encoding of the part's own body (#69), or null
      * @return mixed the wrapped value, a list of wrapped items, or null
      */
     public static function encodedPart(mixed $value, ?string $contentType, array $headers, ?array $nested = null): mixed

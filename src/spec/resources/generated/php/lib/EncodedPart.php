@@ -36,8 +36,7 @@ final readonly class EncodedPart
      * @param mixed                 $value       the part value as the operation would send it
      * @param string|null           $contentType the declared part Content-Type, or null to keep the chosen one
      * @param array<string, string> $headers     the declared part headers, in declaration order
-     * @param array{named: array<string, array>, prefix: list<array>, item: ?array}|null $nested the nested
-     *                                              encoding of the part's own multipart body (#69), or null
+     * @param array<string, mixed>|null $nested the nested encoding of the part's own multipart body (#69), or null
      */
     public function __construct(
         public mixed $value,

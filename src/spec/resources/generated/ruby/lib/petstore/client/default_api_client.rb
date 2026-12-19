@@ -1480,6 +1480,7 @@ module Petstore::Client
       disposition = name.nil? ? 'form-data' : "form-data; name=\"#{sanitize_multipart_field_name(name)}\""
       head = "--#{boundary}\r\nContent-Disposition: #{disposition}\r\n" \
              "Content-Type: #{encoding.content_type}; boundary=#{inner}\r\n#{encoded_part_headers(encoding)}\r\n"
+      # @type var pieces: Array[String | BodySource]
       pieces = [head.b]
       nested = encoding.nested
       if !nested.prefix.empty? || !nested.item.nil?
@@ -1489,7 +1490,8 @@ module Petstore::Client
           next if item.nil?
 
           position = index < nested.prefix.length ? nested.prefix[index] : nested.item
-          pieces.concat(ordered_part_pieces(item, inner, position))
+          encoded = position && ValueSerializer::EncodedPart.new(item, position.content_type, position.headers, position.nested)
+          pieces.concat(ordered_part_pieces(item, inner, encoded))
         end
       else
         JSON.parse(ObjectSerializer.serialize(value)).each do |key, field|
@@ -1500,9 +1502,10 @@ module Petstore::Client
             structured = item.is_a?(Hash) || item.is_a?(Array)
             text = item.is_a?(String) ? item : JSON.generate(item)
             content_type = declared&.content_type || (structured ? 'application/json' : nil)
+            # @type var headers: Hash[String, String]
             headers = declared ? declared.headers : {}
             pieces.concat(multipart_pieces(key, text, inner,
-                                           ValueSerializer::PartEncoding.new(content_type, headers)))
+                                           ValueSerializer::EncodedPart.new(text, content_type, headers)))
           end
         end
       end

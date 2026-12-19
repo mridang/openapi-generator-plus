@@ -18,7 +18,6 @@ use crate::api::base_api::InvokeApiParams;
 use crate::api::options::*;
 use crate::api_client::ApiClient;
 use crate::api_client::MultipartValue;
-use crate::api_client::NestedBody;
 use crate::api_result::ApiResult;
 use crate::auth::Authenticator;
 use crate::configuration::Configuration;

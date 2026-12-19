@@ -2252,7 +2252,7 @@ export abstract class AbstractApiClient implements ApiClient {
         utf8Bytes(
           `--${boundary}\r\nContent-Disposition: form-data\r\n${AbstractApiClient.partHeaders("application/octet-stream", encoding)}\r\n`,
         ),
-        BodySource.fromFactory(() => bytes.stream(), bytes.size),
+        BodySource.of(bytes),
         utf8Bytes("\r\n"),
       ];
     }

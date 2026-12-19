@@ -1681,7 +1681,7 @@ class BaseApi {
         throw ArgumentError('A nested positional encoding needs a list value');
       }
       for (var index = 0; index < value.length; index++) {
-        final item = value[index];
+        final Object? item = value[index];
         if (item == null) continue;
         final position = index < nested.prefix.length
             ? nested.prefix[index]

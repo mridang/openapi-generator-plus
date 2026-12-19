@@ -1921,7 +1921,8 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                  * body's boundary, then the body, which is built by this same function. */
                 if ($encoding instanceof \PetstoreClient\EncodedPart && $this->isNestedMultipart($encoding)) {
                     $nestedDisposition = $name === null ? 'form-data' : 'form-data; name="' . $quotedName . '"';
-                    [$innerBoundary, $innerSource] = $this->multipartSource($this->nestedBody($v, $encoding->nested));
+                    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+                    [$innerBoundary, $innerSource] = $this->multipartSource($this->nestedBody($v, $encoding->nested ?? []));
                     $text .= '--' . $boundary . $crlf;
                     $text .= 'Content-Disposition: ' . $nestedDisposition . $crlf;
                     $text .= 'Content-Type: ' . $encoding->contentType . '; boundary=' . $innerBoundary . $crlf;
@@ -2033,12 +2034,18 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
      * for it. A structured property is sent as JSON text and a binary one as its base64 text (a recorded limit, D287).
      *
      * @param mixed $value the value of the part
-     * @param array{named: array<string, array>, prefix: list<array>, item: ?array} $nested the nested encoding
+     * @param array<string, mixed> $nested the nested encoding
      * @return array<int|string, mixed>|OrderedParts the body
      */
     private function nestedBody(mixed $value, array $nested): array|OrderedParts
     {
-        if ($nested['prefix'] !== [] || $nested['item'] !== null) {
+        /** @var array<string, array{contentType: ?string, headers: array<string, string>}> $named */
+        $named = $nested['named'];
+        /** @var list<array{contentType: ?string, headers: array<string, string>}> $prefix */
+        $prefix = $nested['prefix'];
+        /** @var array{contentType: ?string, headers: array<string, string>}|null $itemEncoding */
+        $itemEncoding = $nested['item'];
+        if ($prefix !== [] || $itemEncoding !== null) {
             if (!is_array($value) || !array_is_list($value)) {
                 throw new \InvalidArgumentException('A nested positional encoding needs a list value');
             }
@@ -2047,7 +2054,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                 if ($item === null) {
                     continue;
                 }
-                $position = $nested['prefix'][$index] ?? $nested['item'];
+                $position = $prefix[$index] ?? $itemEncoding;
                 $parts[] = $position === null
                     ? $item
                     : new EncodedPart($item, $position['contentType'], $position['headers']);
@@ -2056,8 +2063,10 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
             return new OrderedParts($parts);
         }
         $fields = [];
-        foreach (json_decode(ObjectSerializer::serialize($value), true) as $key => $field) {
-            $declared = $nested['named'][$key] ?? null;
+        /** @var array<string, mixed> $decoded */
+        $decoded = json_decode(ObjectSerializer::serialize($value), true);
+        foreach ($decoded as $key => $field) {
+            $declared = $named[$key] ?? null;
             foreach (is_array($field) && array_is_list($field) ? $field : [$field] as $item) {
                 if ($item === null) {
                     continue;

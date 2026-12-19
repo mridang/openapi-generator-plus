@@ -338,7 +338,7 @@ public final class RustOperationView {
             selected = arms.toString();
         }
         return List.of(body.paramName + ".iter().enumerate().map(|(index, item)| -> Result<MultipartValue, "
-                + "crate::errors::configuration_exception::ConfigurationException> { Ok(ordered_multipart_part("
+                + "crate::errors::configuration_exception::ConfigurationException> { Ok(crate::api_client::ordered_multipart_part("
                 + selected + ", index, &[" + String.join(", ", prefix) + "], " + (later == null ? "None" : "Some(&"
                 + partEncodingExpression(later) + ")") + ")) }).collect::<Result<Vec<_>, _>>()?");
     }
@@ -379,12 +379,12 @@ public final class RustOperationView {
         final Map<?, ?> described = (Map<?, ?>) nested;
         if (nestedPositional(described)) {
             final String element = elements == null ? "element" : itemPart(elements, "element");
-            return "MultipartValue::Nested { body: NestedBody::Ordered { items: " + source + ".iter().map(|element| "
+            return "MultipartValue::Nested { body: crate::api_client::NestedBody::Ordered { items: " + source + ".iter().map(|element| "
                     + "-> Result<MultipartValue, crate::errors::configuration_exception::ConfigurationException> { Ok("
                     + element + ") }).collect::<Result<Vec<_>, _>>()?, prefix: &["
                     + String.join(", ", nestedPrefixes(described)) + "], item: " + nestedItem(described) + " } }";
         }
-        return "MultipartValue::Nested { body: NestedBody::Named { json: object_serializer::serialize(" + source
+        return "MultipartValue::Nested { body: crate::api_client::NestedBody::Named { json: object_serializer::serialize(" + source
                 + ")?, named: &[" + String.join(", ", nestedNamedEntries(described)) + "] } }";
     }
 
@@ -439,7 +439,7 @@ public final class RustOperationView {
                         + escapeRustLiteral(String.valueOf(header.get("value"))) + "\")");
             }
         }
-        return "PartEncoding { content_type: " + type + ", headers: &[" + String.join(", ", pairs) + "] }";
+        return "crate::api_client::PartEncoding { content_type: " + type + ", headers: &[" + String.join(", ", pairs) + "] }";
     }
 
     /** Escapes a value for a double-quoted Rust string literal. */

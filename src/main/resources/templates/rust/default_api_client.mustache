@@ -14,8 +14,8 @@ use uuid::Uuid;
 
 use crate::clock::{Clock, SystemClock};
 use crate::api_client::{
-    insert_header, ordered_multipart_part, remove_header, ApiClient, MultipartValue, NestedBody, RequestBody,
-    RequestOptions,
+    insert_header, ordered_multipart_part, remove_header, ApiClient, MultipartValue, NestedBody, PartEncoding,
+    RequestBody, RequestOptions,
 };
 use crate::errors::api_exception::{ApiException, TransportFailure};
 use crate::errors::configuration_exception::ConfigurationException;

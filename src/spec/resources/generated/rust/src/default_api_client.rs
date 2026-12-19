@@ -23,7 +23,7 @@ use uuid::Uuid;
 
 use crate::api_client::{
     insert_header, ordered_multipart_part, remove_header, ApiClient, MultipartValue, NestedBody,
-    RequestBody, RequestOptions,
+    PartEncoding, RequestBody, RequestOptions,
 };
 use crate::api_http_response::{ApiHttpResponse, ResponseHeaders};
 use crate::api_stream_response::{ApiStreamResponse, BodyStream};

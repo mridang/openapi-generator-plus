@@ -38,6 +38,7 @@ use PetstoreClient\EventStream;
 use PetstoreClient\HeaderSelector;
 use PetstoreClient\ClientLifecycle;
 use PetstoreClient\ObjectSerializer;
+use PetstoreClient\OrderedParts;
 use PetstoreClient\PreciseDuration;
 use PetstoreClient\SseStream;
 use PetstoreClient\StreamingApiClient;

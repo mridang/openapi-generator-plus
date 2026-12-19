@@ -422,7 +422,7 @@ class RustOperationViewTest {
                 new DocText(RustModelDescriptor.DESCRIPTOR)).orderedMultipart());
         assertEquals(1, v.orderedBody().size());
         assertTrue(v.orderedBody().get(0).contains("MultipartValue::Text(object_serializer::stringify(item))"));
-        assertTrue(v.orderedBody().get(0).contains("Some(&PartEncoding { content_type: Some(\"image/png\"), headers: &[] })"));
+        assertTrue(v.orderedBody().get(0).contains("Some(&crate::api_client::PartEncoding { content_type: Some(\"image/png\"), headers: &[] })"));
     }
 
     @org.junit.jupiter.api.Test
@@ -431,8 +431,8 @@ class RustOperationViewTest {
         java.util.Map<String, Object> named = java.util.Map.of("b",
                 java.util.Map.of("contentType", "text/plain", "headers", java.util.List.of()));
         org.junit.jupiter.api.Assertions.assertEquals(
-                "MultipartValue::Nested { body: NestedBody::Named { json: object_serializer::serialize(item)?, "
-                        + "named: &[(\"b\", PartEncoding { content_type: Some(\"text/plain\"), headers: &[] })] } }",
+                "MultipartValue::Nested { body: crate::api_client::NestedBody::Named { json: object_serializer::serialize(item)?, "
+                        + "named: &[(\"b\", crate::api_client::PartEncoding { content_type: Some(\"text/plain\"), headers: &[] })] } }",
                 RustOperationView.nestedPartExpression(java.util.Map.of("named", named), "item", null));
     }
 }
