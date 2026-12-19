@@ -66,6 +66,7 @@ class DartModelDescriptorTest {
         assertEquals("ModelError", DART.shadowedBuiltins().get("Error"));
         assertEquals("2", DART.enumMemberClashSuffix());
         assertTrue(DART.enumMemberClashes().contains("index"));
+        assertTrue(DART.enumMemberClashes().contains("override"));
         assertEquals(Set.of("value"), DART.reservedEnumMembers());
         assertEquals("number", DART.numericMemberPrefix());
     }
@@ -76,6 +77,8 @@ class DartModelDescriptorTest {
         // the model naming pass reads taken(), so it must hold the inherited members too.
         assertTrue(DART.taken(ModelDescriptor.CasingKind.ENUM_MEMBER).contains("index"));
         assertTrue(DART.taken(ModelDescriptor.CasingKind.ENUM_MEMBER).contains("value"));
+        // A constant named override hides the @override annotation inside the enum body.
+        assertTrue(DART.taken(ModelDescriptor.CasingKind.ENUM_MEMBER).contains("override"));
     }
 
     @Test
