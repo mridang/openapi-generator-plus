@@ -2297,7 +2297,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                         .append(escapeStringLiteralBody(type)).append('"');
             }
             return "ValueSerializer.PartContentType(\"" + escapeStringLiteralBody(p.baseName) + "\", options."
-                    + NamingConvention.PASCAL_CASE.apply(decided().partTypeOption().getterName())
+                    + NamingConvention.PASCAL_CASE.apply(java.util.Objects.requireNonNull(decided().partTypeOption()).getterName())
                     + ", [" + allowed + "])";
         }
 

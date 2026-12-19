@@ -21,6 +21,7 @@ import com.example.petstore.api.options.AddPetPhotosOptions;
 import com.example.petstore.api.options.AddPetTreatmentOptions;
 import com.example.petstore.api.options.AppendPetNoteOptions;
 import com.example.petstore.api.options.AttachPetFilesOptions;
+import com.example.petstore.api.options.AttachPetImageOptions;
 import com.example.petstore.api.options.CreateAdoptionOptions;
 import com.example.petstore.api.options.DeletePetOptions;
 import com.example.petstore.api.options.DownloadPetDocumentOptions;
@@ -386,6 +387,30 @@ public interface PetApiInterface {
    * @throws ApiException if fails to make API call
    */
   ApiResult<ApiResponse> attachPetFilesWithHttpInfo(Long petId, AttachPetFilesOptions options);
+
+  /**
+   * Upload an image whose content type the caller chooses The image part lists two content types,
+   * so the caller picks one (D296). The note part has a header with no fixed value, which the
+   * caller supplies (D297), and one header whose value the document fixes.
+   *
+   * @param petId (required)
+   * @param options options for query, header, form, and cookie parameters
+   * @return {@code ApiResponse}
+   * @throws ApiException if fails to make API call
+   */
+  ApiResponse attachPetImage(Long petId, AttachPetImageOptions options);
+
+  /**
+   * Upload an image whose content type the caller chooses The image part lists two content types,
+   * so the caller picks one (D296). The note part has a header with no fixed value, which the
+   * caller supplies (D297), and one header whose value the document fixes.
+   *
+   * @param petId (required)
+   * @param options options for query, header, form, and cookie parameters
+   * @return the API result wrapping {@code ApiResponse}
+   * @throws ApiException if fails to make API call
+   */
+  ApiResult<ApiResponse> attachPetImageWithHttpInfo(Long petId, AttachPetImageOptions options);
 
   /**
    * Create an adoption request

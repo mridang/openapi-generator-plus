@@ -503,7 +503,7 @@ public final class PhpOperationView {
         final Object rows = part.vendorExtensions.get("partHeaderOptions");
         for (final Object row : rows instanceof List ? (List<?>) rows : List.of()) {
             final Map<?, ?> entry = (Map<?, ?>) row;
-            final CodegenParameter option = (CodegenParameter) entry.get("param");
+            final CodegenParameter option = java.util.Objects.requireNonNull((CodegenParameter) entry.get("param"));
             supplied.add("'" + PhpModelDescriptor.DESCRIPTOR.escapeString(String.valueOf(entry.get("name")))
                     + "' => $options->" + option.paramName);
         }

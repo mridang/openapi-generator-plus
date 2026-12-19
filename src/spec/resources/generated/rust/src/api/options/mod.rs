@@ -30,6 +30,8 @@ mod append_pet_note_options;
 pub use append_pet_note_options::*;
 mod attach_pet_files_options;
 pub use attach_pet_files_options::*;
+mod attach_pet_image_options;
+pub use attach_pet_image_options::*;
 mod delete_pet_options;
 pub use delete_pet_options::*;
 mod download_pet_document_options;

@@ -204,14 +204,15 @@ public final class PythonParameterView {
         }
         final String fixedLiteral = "{" + String.join(", ", fixed) + "}";
         final Object supplied = parameter.vendorExtensions.get("partHeaderOptions");
-        if (!present(supplied)) {
+        if (!(supplied instanceof List) || ((List<?>) supplied).isEmpty()) {
             return fixedLiteral;
         }
         final List<String> pairs = new ArrayList<>();
         for (final Object row : (List<?>) supplied) {
             final Map<?, ?> entry = (Map<?, ?>) row;
             pairs.add("('" + PythonOperationView.escapePythonLiteral(String.valueOf(entry.get("name")))
-                    + "', options." + ((CodegenParameter) entry.get("param")).paramName + ")");
+                    + "', options."
+                    + java.util.Objects.requireNonNull((CodegenParameter) entry.get("param")).paramName + ")");
         }
         return "ValueSerializer.part_headers('" + PythonOperationView.escapePythonLiteral(parameter.baseName) + "', "
                 + fixedLiteral + ", [" + String.join(", ", pairs) + "])";
@@ -228,6 +229,7 @@ public final class PythonParameterView {
         return out;
     }
 
+    @javax.annotation.Nullable
     private DecidedParameter decidedView() {
         final Object view = parameter.vendorExtensions.get("decided");
         return view instanceof DecidedParameter ? (DecidedParameter) view : null;

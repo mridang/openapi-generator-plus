@@ -1133,6 +1133,169 @@ impl PetApi {
         self.base.invoke_api_for_result::<ApiResponse>(params).await
     }
 
+    /// Upload an image whose content type the caller chooses
+    /// The image part lists two content types, so the caller picks one (D296). The note part has a header with no fixed value, which the caller supplies (D297), and one header whose value the document fixes.
+    /// * `options`: Options for query, header, form, and cookie parameters.
+    pub async fn attach_pet_image(
+        &self,
+        pet_id: i64,
+        options: Option<&AttachPetImageOptions>,
+    ) -> Result<ApiResponse, crate::Error> {
+        let result = self
+            .attach_pet_image_with_http_info(pet_id, options)
+            .await?;
+        /* convenience-empty-body-handling: a body-returning operation that
+         * receives no decodable body must surface the SDK's typed ApiException
+         * (not a silent null / zero value), matching the other SDKs. */
+        let status_code = result.status_code();
+        let raw_body = result.raw_body().to_string();
+        let headers = result.headers().clone();
+        match result.into_data() {
+            Some(data) => Ok(data),
+            None => Err(crate::Error::from(ApiException::new(
+                status_code,
+                "Expected a response body for attach_pet_image but received none".to_string(),
+                Some(headers),
+                Some(raw_body),
+            ))),
+        }
+    }
+
+    /// Performs the attach_pet_image operation and returns the full API result.
+    pub async fn attach_pet_image_with_http_info(
+        &self,
+        pet_id: i64,
+        options: Option<&AttachPetImageOptions>,
+    ) -> Result<ApiResult<ApiResponse>, crate::Error> {
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
+         * multipart/form-data, is the default
+         * and this operation declares no alternative to select. */
+        self.attach_pet_image_invoke(pet_id, options, None)
+            .await
+            .map_err(crate::Error::from)
+    }
+
+    /// Shared implementation for the attach_pet_image operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn attach_pet_image_invoke(
+        &self,
+        pet_id: i64,
+        options: Option<&AttachPetImageOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> Result<ApiResult<ApiResponse>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("multipart/form-data");
+
+        let mut path = "/pet/{petId}/images".to_string();
+        if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
+            "petId",
+            Some(&object_serializer::stringify_param(
+                &pet_id, "simple", false,
+            )?),
+            None,
+            "path",
+            "i64",
+            "",
+            "simple",
+            false,
+        ) {
+            /* `serialize_styled` already percent-encodes path segments (preserving
+             * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
+             * serializer output directly — re-encoding here would double-encode
+             * (a space would become %2520, a slash %252F). */
+            path = path.replace("{petId}", &v);
+        }
+
+        let mut query_params: Vec<(String, String, bool)> = Vec::new();
+
+        let mut header_params: HashMap<String, String> = HashMap::new();
+
+        /* multipart/form-data. Each form param is mapped to a MultipartValue so
+         * the API client's serialize_multipart_body owns the wire format:
+         *   - file params (Vec<u8>)      -> Bytes (one file part; its part
+         *     Content-Type is derived from the field-name extension, falling
+         *     back to application/octet-stream);
+         *   - arrays of files           -> List(Bytes ...) (repeated parts);
+         *   - text arrays               -> List(Text ...) (repeated parts);
+         *   - objects / scalars         -> Text;
+         *   - absent optional fields    -> omitted entirely.
+         * A field whose Encoding Object declares a part Content-Type or part
+         * headers is wrapped in MultipartValue::Encoded, which the client writes
+         * in place of the Content-Type it would choose (D166).
+         * Field names are emitted as UTF-8 by the client (non-ASCII preserved). */
+        let mut multipart: Vec<(String, MultipartValue)> = Vec::new();
+        /* Required multipart request body: the parts come from the Options
+         * struct, so a missing Options would emit a body-less request. Reject it
+         * up front (matching the required path/query/header param validation)
+         * instead of silently sending an empty body. */
+        let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
+            Box::new(
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
+                    format!(
+                        "Missing the required parameter '{}' when calling PetApi.attach_pet_image",
+                        "image"
+                    ),
+                ),
+            )
+        })?;
+        multipart.push((
+            "image".to_string(),
+            MultipartValue::encoded_chosen(
+                MultipartValue::File(opts.image.clone()),
+                value_serializer::part_content_type(
+                    "image",
+                    opts.image_content_type.as_deref(),
+                    &["image/png", "image/jpeg"],
+                )?,
+                value_serializer::part_headers("image", &[], &[])?,
+            ),
+        ));
+        if let Some(ref val) = opts.note {
+            multipart.push((
+                "note".to_string(),
+                MultipartValue::encoded_chosen(
+                    MultipartValue::Text(object_serializer::stringify(val)),
+                    Some("text/plain".to_string()),
+                    value_serializer::part_headers(
+                        "note",
+                        &[("X-Note-Format", "plain")],
+                        &[("X-Note-Id", opts.note_x_note_id.as_deref())],
+                    )?,
+                ),
+            ));
+        }
+        let request_body: Option<Vec<u8>> = None;
+        let multipart = Some(multipart);
+
+        let ordered_multipart = None;
+        let params = InvokeApiParams {
+            operation: "PetApi.attach_pet_image",
+            method: "POST",
+            path: &path,
+            operation_id: "attachPetImage",
+            url_template: "/pet/{petId}/images",
+            query_params,
+            header_params,
+            body: request_body,
+            source: None,
+            multipart,
+            ordered_multipart,
+            accepts: vec!["application/json"],
+            content_type: request_content_type,
+            return_type: "ApiResponse",
+            call: options.map(|o| o.call_options()).unwrap_or_default(),
+            error_schemas: &[],
+            /* This operation inherits the global security requirement; pass
+             * None so BaseApi falls back to the client-level authenticator. */
+            auth: None,
+        };
+
+        self.base.invoke_api_for_result::<ApiResponse>(params).await
+    }
+
     /// Create an adoption request
     /// Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
     /// * `options`: Options for query, header, form, and cookie parameters.
@@ -8346,6 +8509,16 @@ pub trait PetApiTrait {
         pet_id: i64,
         options: Option<&AttachPetFilesOptions>,
     ) -> impl Future<Output = Result<ApiResult<ApiResponse>, crate::Error>>;
+    fn attach_pet_image(
+        &self,
+        pet_id: i64,
+        options: Option<&AttachPetImageOptions>,
+    ) -> impl Future<Output = Result<ApiResponse, crate::Error>>;
+    fn attach_pet_image_with_http_info(
+        &self,
+        pet_id: i64,
+        options: Option<&AttachPetImageOptions>,
+    ) -> impl Future<Output = Result<ApiResult<ApiResponse>, crate::Error>>;
     fn create_adoption(
         &self,
         adoption: Adoption,
@@ -8973,6 +9146,21 @@ impl PetApiTrait for PetApi {
         options: Option<&AttachPetFilesOptions>,
     ) -> impl Future<Output = Result<ApiResult<ApiResponse>, crate::Error>> {
         PetApi::attach_pet_files_with_http_info(self, pet_id, options)
+    }
+    fn attach_pet_image(
+        &self,
+        pet_id: i64,
+        options: Option<&AttachPetImageOptions>,
+    ) -> impl Future<Output = Result<ApiResponse, crate::Error>> {
+        PetApi::attach_pet_image(self, pet_id, options)
+    }
+
+    fn attach_pet_image_with_http_info(
+        &self,
+        pet_id: i64,
+        options: Option<&AttachPetImageOptions>,
+    ) -> impl Future<Output = Result<ApiResult<ApiResponse>, crate::Error>> {
+        PetApi::attach_pet_image_with_http_info(self, pet_id, options)
     }
     fn create_adoption(
         &self,

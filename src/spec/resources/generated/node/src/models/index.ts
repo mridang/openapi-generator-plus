@@ -24,6 +24,7 @@ export * from "./api-response.js";
 export * from "./append-pet-note-request.js";
 export * from "./approved-adoption.js";
 export * from "./attach-pet-files-request.js";
+export * from "./attach-pet-image-request.js";
 export * from "./audit.js";
 export * from "./audit-shelves-response.js";
 export * from "./availability.js";

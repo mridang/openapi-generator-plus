@@ -570,6 +570,66 @@ module Petstore::Client
         )
       end
 
+      # Upload an image whose content type the caller chooses
+      # The image part lists two content types, so the caller picks one (D296). The note part has a header with no fixed value, which the caller supplies (D297), and one header whose value the document fixes.
+      # @param pet_id [Integer]
+      # @param options [AttachPetImageOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [ApiResponse]
+      # @raise [ApiException] if fails to make API call
+      def attach_pet_image(pet_id, options)
+        result = attach_pet_image_with_http_info(pet_id, options)
+        # This operation declares a non-void return type. When the server
+        # responds with an empty/undecodable body (204, empty 200), the
+        # unwrapped convenience method has no value to return. Surface this
+        # loudly as a typed ApiException instead of handing back a silent nil,
+        # so callers see the same catchable error across all SDKs.
+        if result.data.nil?
+          raise ::Petstore::Client::Errors::ApiException.new(
+            message: 'Expected a response body for attach_pet_image but received none',
+            status_code: result.status_code,
+            response_headers: result.headers,
+            response_body: result.raw_body
+          )
+        end
+        result.data
+      end
+
+      # @return [ApiResult]
+      # @raise [ApiException] if fails to make API call
+      def attach_pet_image_with_http_info(pet_id, options)
+        if pet_id.nil?
+          raise ArgumentError,
+                "Missing the required parameter 'pet_id' when calling PetApi.attach_pet_image"
+        end
+
+        if options.nil? || options.image.nil?
+          raise ArgumentError,
+                "Missing the required parameter 'image' when calling PetApi.attach_pet_image"
+        end
+
+        path = '/pet/{petId}/images'
+        path = path.gsub('{petId}', ::Petstore::Client::ValueSerializer.serialize_styled('petId', pet_id, :path, 'Integer', nil, 'simple', false).to_s)
+        # @type var query_params: Hash[String, untyped]
+        query_params = {}
+        # @type var header_params: Hash[String, String]
+        header_params = {}
+        # @type var request_body: Hash[String, untyped]
+        request_body = {}
+        request_body['image'] = ::Petstore::Client::ValueSerializer.encoded_part(options&.image, ::Petstore::Client::ValueSerializer.part_content_type('image', options&.image_content_type, ['image/png', 'image/jpeg']), [], nil)
+        request_body['note'] = ::Petstore::Client::ValueSerializer.encoded_part(options.note, 'text/plain', ::Petstore::Client::ValueSerializer.part_headers('note', [['X-Note-Format', 'plain']], ['X-Note-Id', options&.note_x_note_id]), nil) unless options.nil? || options.note.nil?
+        invoke_api_for_result(
+          :POST, path, query_params, header_params, request_body,
+          ['application/json'],
+          'multipart/form-data',
+          'ApiResponse',
+          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+          operation_id: 'PetApi.attach_pet_image',
+          spec_operation_id: 'attachPetImage',
+          url_template: '/pet/{petId}/images',
+          request_options: options
+        )
+      end
+
       # Create an adoption request
       # Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
       # @param adoption [Adoption]

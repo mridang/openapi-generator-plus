@@ -259,6 +259,8 @@ public class PetApi : BaseApi, IPetApi
 
     private static readonly string[] AttachPetFilesAccepts = ["application/json"];
 
+    private static readonly string[] AttachPetImageAccepts = ["application/json"];
+
     private static readonly string[] CreateAdoptionAccepts = ["application/json"];
 
     private static readonly string[] DownloadPetDocumentAccepts = ["application/octet-stream"];
@@ -1077,6 +1079,145 @@ public class PetApi : BaseApi, IPetApi
                 operationName: "PetApi.AttachPetFiles",
                 operationId: "attachPetFiles",
                 urlTemplate: "/pet/{petId}/attachments",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
+            )
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Upload an image whose content type the caller chooses
+    /// </summary>
+    /// <remarks>The image part lists two content types, so the caller picks one (D296). The note part has a header with no fixed value, which the caller supplies (D297), and one header whose value the document fixes.</remarks>
+    /// <param name="petId"></param>
+    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns><![CDATA[ApiResponse]]></returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<ApiResponse> AttachPetImageAsync(
+        long petId,
+        AttachPetImageOptions options,
+        CancellationToken cancellationToken = default
+    )
+    {
+        global::System.Threading.Tasks.Task<ApiResult<ApiResponse>> task =
+            AttachPetImageWithHttpInfoAsync(petId, options, cancellationToken);
+        ApiResult<ApiResponse> result = await task.ConfigureAwait(false);
+        /* convenience-empty-body-handling: a body-returning operation that
+         * receives no decodable body surfaces the same typed, catchable
+         * ApiException as any other API failure (carrying the status code,
+         * headers and raw body) — never a silent null or a non-SDK
+         * exception type. Matches the harmonised cross-SDK canonical. The
+         * presence of a body is gated on the raw payload rather than on
+         * `Data`: for a value-type return (e.g. a bare enum), `default(T)`
+         * is the zero member — never null — so a `Data`-based null check
+         * would silently return the zero value for a 204/empty body. A bare
+         * JSON null payload is an absent body too: its raw text is non-empty
+         * but it decodes to a null reference, so reference-type returns also
+         * check the decoded value (boxed, so a value-type return compiles). */
+        if (string.IsNullOrEmpty(result.RawBody) || (object?)result.Data is null)
+        {
+            throw new ApiException(
+                result.StatusCode,
+                "Expected a response body for AttachPetImage but received none",
+                result.Headers,
+                result.RawBody
+            );
+        }
+        return result.Data!;
+    }
+
+    /// <summary>
+    /// Upload an image whose content type the caller chooses (with HTTP info)
+    /// </summary>
+    /// <remarks>The image part lists two content types, so the caller picks one (D296). The note part has a header with no fixed value, which the caller supplies (D297), and one header whose value the document fixes.</remarks>
+    /// <param name="petId"></param>
+    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<ApiResponse>
+    > AttachPetImageWithHttpInfoAsync(
+        long petId,
+        AttachPetImageOptions options,
+        CancellationToken cancellationToken = default
+    )
+    {
+        if (options is null)
+        {
+            /* A null Options object reads as its first missing required
+             * field: the first call below throws with the canonical message. */
+            RequireOption(
+                null,
+                nameof(options) + ".Image",
+                "Missing the required parameter 'image' when calling PetApi.AttachPetImage"
+            );
+        }
+        ArgumentNullException.ThrowIfNull(options);
+        RequireOption(
+            options.Image,
+            nameof(options) + "." + nameof(options.Image),
+            "Missing the required parameter 'image' when calling PetApi.AttachPetImage"
+        );
+        string path = "/pet/{petId}/images";
+        path = path.Replace(
+            "{" + nameof(petId) + "}",
+            (string)
+                ValueSerializer.SerializeStyled(
+                    nameof(petId),
+                    petId,
+                    "path",
+                    "long",
+                    null,
+                    "simple",
+                    false
+                )!,
+            StringComparison.Ordinal
+        );
+
+        Dictionary<string, object?> queryParams = [];
+        Dictionary<string, string> headerParams = [];
+        Dictionary<string, object> formBody = [];
+        formBody["image"] = new ValueSerializer.EncodedPart(
+            options.Image,
+            ValueSerializer.PartContentType(
+                "image",
+                options.ImageContentType,
+                ["image/png", "image/jpeg"]
+            ),
+            [],
+            null
+        );
+        if (options.Note is not null)
+        {
+            formBody["note"] = new ValueSerializer.EncodedPart(
+                options.Note,
+                "text/plain",
+                ValueSerializer.PartHeaders(
+                    "note",
+                    [new("X-Note-Format", "plain")],
+                    ValueSerializer.PartHeader("X-Note-Id", options.NoteXNoteId)
+                ),
+                null
+            );
+        }
+        return await InvokeApiForResultAsync<ApiResponse>(
+                "POST",
+                path,
+                queryParams,
+                headerParams,
+                formBody,
+                AttachPetImageAccepts,
+                "multipart/form-data",
+                typeof(ApiResponse),
+                null,
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.AttachPetImage",
+                operationId: "attachPetImage",
+                urlTemplate: "/pet/{petId}/images",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,

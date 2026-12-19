@@ -578,6 +578,10 @@ describe 'Client' do
     _(listed).must_include 'attach_pet_files_with_http_info'
     _(group).must_respond_to :attach_pet_files
     _(group).must_respond_to :attach_pet_files_with_http_info
+    _(listed).must_include 'attach_pet_image'
+    _(listed).must_include 'attach_pet_image_with_http_info'
+    _(group).must_respond_to :attach_pet_image
+    _(group).must_respond_to :attach_pet_image_with_http_info
     _(listed).must_include 'create_adoption'
     _(listed).must_include 'create_adoption_with_http_info'
     _(group).must_respond_to :create_adoption

@@ -601,6 +601,72 @@ export class ValueSerializer {
   }
 
   /**
+   * Checks the content type a caller chose for a multipart part against the types its Encoding Object lists (D296).
+   * A listed entry may be a media range (`image/*`); the comparison ignores case and parameters.
+   *
+   * @param field the name of the part, for the message
+   * @param chosen the type the caller chose, or null or undefined for the SDK's default
+   * @param allowed the listed types, lower case
+   * @returns the chosen type, or null when none was chosen
+   * @throws SerializationException when the chosen type is not listed
+   */
+  static partContentType(
+    field: string,
+    chosen: string | null | undefined,
+    allowed: ReadonlyArray<string>,
+  ): string | null {
+    if (chosen == null || chosen === "") {
+      return null;
+    }
+    const bare = chosen.split(";", 1)[0].trim().toLowerCase();
+    for (const entry of allowed) {
+      if (
+        entry === bare ||
+        entry === "*/*" ||
+        (entry.endsWith("/*") && bare.startsWith(entry.slice(0, -1)))
+      ) {
+        return chosen;
+      }
+    }
+    throw new SerializationException(
+      `Part '${field}' content type '${chosen}' is not one of: ${allowed.join(", ")}`,
+    );
+  }
+
+  /**
+   * Adds the caller-supplied part headers after the fixed ones, in declaration order, and leaves out those the
+   * caller did not supply (D297).
+   *
+   * @param field the name of the part, for the message
+   * @param fixed the headers the document fixes
+   * @param supplied each header the caller may supply with its value, or null or undefined to leave it out
+   * @returns the headers to send
+   * @throws SerializationException when a supplied value holds a line break or another control character
+   */
+  static partHeaders(
+    field: string,
+    fixed: ReadonlyArray<readonly [string, string]>,
+    ...supplied: ReadonlyArray<readonly [string, string | null | undefined]>
+  ): Array<readonly [string, string]> {
+    const all: Array<readonly [string, string]> = [...fixed];
+    for (const [name, value] of supplied) {
+      if (value == null) {
+        continue;
+      }
+      for (let i = 0; i < value.length; i++) {
+        const code = value.charCodeAt(i);
+        if ((code < 0x20 && code !== 0x09) || code === 0x7f) {
+          throw new SerializationException(
+            `Part header '${name}' of part '${field}' contains a line break or control character`,
+          );
+        }
+      }
+      all.push([name, value]);
+    }
+    return all;
+  }
+
+  /**
    * The nested encoding of a multipart part (OpenAPI 3.2, one level, #69): by property name in `named`, or by position
    * in `prefix` and `item` for a positional body.
    *

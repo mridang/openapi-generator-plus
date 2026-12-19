@@ -32,6 +32,7 @@ use PetstoreClient\Api\Options\AddPetPhotosOptions;
 use PetstoreClient\Api\Options\AddPetTreatmentOptions;
 use PetstoreClient\Api\Options\AppendPetNoteOptions;
 use PetstoreClient\Api\Options\AttachPetFilesOptions;
+use PetstoreClient\Api\Options\AttachPetImageOptions;
 use PetstoreClient\Api\Options\CreateAdoptionOptions;
 use PetstoreClient\Api\Options\DeletePetOptions;
 use PetstoreClient\Api\Options\DownloadPetDocumentOptions;
@@ -739,6 +740,118 @@ class PetApi extends BaseApi implements PetApiInterface
             securityRequirements: [['petStoreBasic'], ['petStoreBearer']],
             operationId: 'attachPetFiles',
             urlTemplate: '/pet/{petId}/attachments',
+            cancellationToken: $options->cancellationToken,
+        );
+        return $result;
+    }
+
+    /**
+     * Upload an image whose content type the caller chooses
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * The image part lists two content types, so the caller picks one (D296). The note part has a header with no fixed value, which the caller supplies (D297), and one header whose value the document fixes.
+     * @param AttachPetImageOptions $options Options for query, header, form, and cookie parameters
+     * @throws \PetstoreClient\Errors\ApiException
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function attachPetImage(int $petId, AttachPetImageOptions $options): \PetstoreClient\Models\ApiResponse
+    {
+        $apiResult = $this->attachPetImageWithHttpInfo($petId, $options);
+        if ($apiResult->data === null) {
+            /* This operation declares a non-void return type, so an empty /
+             * undecodable response body is a contract violation. Surface it
+             * as the SDK's typed ApiException (with the status, body and
+             * headers) instead of returning a silent null, matching the
+             * throwing SDKs. */
+            throw new \PetstoreClient\Errors\ApiException(
+                $apiResult->statusCode,
+                'Expected a response body for attachPetImage but received none',
+                $apiResult->headers,
+                $apiResult->rawBody
+            );
+        }
+        /** @var \PetstoreClient\Models\ApiResponse $result */
+        $result = $apiResult->data;
+        return $result;
+    }
+
+    /**
+     * @param AttachPetImageOptions $options Options for query, header, form, and cookie parameters
+     * @return ApiResult<\PetstoreClient\Models\ApiResponse>
+     * @throws \PetstoreClient\Errors\ApiException
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function attachPetImageWithHttpInfo(int $petId, AttachPetImageOptions $options): ApiResult
+    {
+
+        $path = '/pet/{petId}/images';
+        /** @var string $pathValue */
+        $pathValue = ValueSerializer::serializeStyled(
+            'petId',
+            $petId,
+            'path',
+            'int',
+            null,
+            'simple',
+            false,
+        );
+        /* URL-encode the styled value for use as a URL path segment, preserving
+         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
+        $pathValue = strtr(rawurlencode($pathValue), [
+            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
+            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
+            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
+            '%2B' => '+',
+        ]);
+        $path = str_replace('{' . 'petId' . '}', $pathValue, $path);
+        $queryParams = [];
+        /* OAS allowReserved: query parameters declared `allowReserved: true`
+         * keep RFC 3986 reserved characters literal on the wire. Their names
+         * are collected here and threaded to the query-string builder, which
+         * swaps in the reserved-preserving encoder for exactly those values.
+         * The set is empty for every other operation, so encoding is
+         * unchanged. */
+        $allowReservedKeys = [];
+        $headerParams = [];
+        $requestBody = [];
+        $requestBody['image'] = ValueSerializer::encodedPart(
+            $options->image,
+            ValueSerializer::partContentType('image', $options->imageContentType, ['image/png', 'image/jpeg']),
+            [],
+        );
+        if ($options->note !== null) {
+            $requestBody['note'] = ValueSerializer::encodedPart(
+                $options->note,
+                'text/plain',
+                /* phpcs:ignore Generic.Files.LineLength.TooLong */
+                ValueSerializer::partHeaders('note', ['X-Note-Format' => 'plain'], ['X-Note-Id' => $options->noteXNoteId]),
+            );
+        }
+
+        /** @var ApiResult<\PetstoreClient\Models\ApiResponse> $result */
+        $result = $this->invokeApiForResult(
+            'POST',
+            $path,
+            $queryParams,
+            $headerParams,
+            $requestBody,
+            ['application/json'],
+            'multipart/form-data',
+            \PetstoreClient\Models\ApiResponse::class,
+            /* The security requirement is passed below as scheme ids; null lets
+             * BaseApi pick the credential of the scheme the operation requires. */
+            null,
+            $allowReservedKeys,
+            timeout: $options->timeout,
+            headers: $options->headers,
+            maxRetries: $options->maxRetries,
+            rawQuery: $options->rawQuery,
+            securityRequirements: [['petStoreBasic'], ['petStoreBearer']],
+            operationId: 'attachPetImage',
+            urlTemplate: '/pet/{petId}/images',
             cancellationToken: $options->cancellationToken,
         );
         return $result;

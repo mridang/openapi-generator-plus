@@ -819,6 +819,13 @@ class TestEveryOperationTakesOptions:
         (
             "petstore_client.api.pet_api",
             "PetApi",
+            "attach_pet_image",
+            "AttachPetImageOptions",
+            False,
+        ),
+        (
+            "petstore_client.api.pet_api",
+            "PetApi",
             "create_adoption",
             "CreateAdoptionOptions",
             False,

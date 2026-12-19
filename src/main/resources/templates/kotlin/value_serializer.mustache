@@ -194,7 +194,7 @@ internal object ValueSerializer {
 
     /**
      * Checks the content type a caller chose for a multipart part against the types its Encoding Object lists
-     * (D296). A listed entry may be a media range (`image/*`); the comparison ignores case and parameters.
+     * (D296). A listed entry may be a media range such as image with a star subtype; the comparison ignores case and parameters.
      *
      * @param field the name of the part, for the message
      * @param chosen the type the caller chose, or null for the SDK's default

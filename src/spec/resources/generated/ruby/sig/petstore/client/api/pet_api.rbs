@@ -83,6 +83,8 @@ module Petstore::Client
       def append_pet_note_with_http_info: (Integer pet_id, ?Options::AppendPetNoteOptions? options) -> ::Petstore::Client::ApiResult[nil]
       def attach_pet_files: (Integer pet_id, Options::AttachPetFilesOptions options) -> Models::ApiResponse
       def attach_pet_files_with_http_info: (Integer pet_id, Options::AttachPetFilesOptions options) -> ::Petstore::Client::ApiResult[Models::ApiResponse]
+      def attach_pet_image: (Integer pet_id, Options::AttachPetImageOptions options) -> Models::ApiResponse
+      def attach_pet_image_with_http_info: (Integer pet_id, Options::AttachPetImageOptions options) -> ::Petstore::Client::ApiResult[Models::ApiResponse]
       def create_adoption: (Models::Adoption adoption, ?Options::CreateAdoptionOptions? options) -> Models::Adoption
       def create_adoption_with_http_info: (Models::Adoption adoption, ?Options::CreateAdoptionOptions? options) -> ::Petstore::Client::ApiResult[Models::Adoption]
       def delete_pet: (Integer pet_id, ?Options::DeletePetOptions? options) -> void
@@ -201,6 +203,8 @@ module Petstore::Client
       def append_pet_note_with_http_info: (Integer pet_id, ?Options::AppendPetNoteOptions? options) -> ::Petstore::Client::ApiResult[nil]
       def attach_pet_files: (Integer pet_id, Options::AttachPetFilesOptions options) -> Models::ApiResponse
       def attach_pet_files_with_http_info: (Integer pet_id, Options::AttachPetFilesOptions options) -> ::Petstore::Client::ApiResult[Models::ApiResponse]
+      def attach_pet_image: (Integer pet_id, Options::AttachPetImageOptions options) -> Models::ApiResponse
+      def attach_pet_image_with_http_info: (Integer pet_id, Options::AttachPetImageOptions options) -> ::Petstore::Client::ApiResult[Models::ApiResponse]
       def create_adoption: (Models::Adoption adoption, ?Options::CreateAdoptionOptions? options) -> Models::Adoption
       def create_adoption_with_http_info: (Models::Adoption adoption, ?Options::CreateAdoptionOptions? options) -> ::Petstore::Client::ApiResult[Models::Adoption]
       def delete_pet: (Integer pet_id, ?Options::DeletePetOptions? options) -> void

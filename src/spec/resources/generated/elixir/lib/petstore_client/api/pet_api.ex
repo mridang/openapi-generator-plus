@@ -410,6 +410,30 @@ defmodule PetstoreClient.Api.PetApiBehaviour do
             ) ::
               {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
 
+  @callback attach_pet_image(
+              PetstoreClient.Api.PetApi.t(),
+              integer(),
+              PetstoreClient.Api.Options.AttachPetImageOptions.t(),
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.Models.ApiResponse.t()} | {:error, Exception.t()}
+
+  @callback attach_pet_image!(
+              PetstoreClient.Api.PetApi.t(),
+              integer(),
+              PetstoreClient.Api.Options.AttachPetImageOptions.t(),
+              keyword()
+            ) ::
+              PetstoreClient.Models.ApiResponse.t()
+
+  @callback attach_pet_image_with_http_info(
+              PetstoreClient.Api.PetApi.t(),
+              integer(),
+              PetstoreClient.Api.Options.AttachPetImageOptions.t(),
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+
   @callback create_adoption(
               PetstoreClient.Api.PetApi.t(),
               PetstoreClient.Models.Adoption.t(),
@@ -2673,6 +2697,186 @@ defmodule PetstoreClient.Api.PetApi do
       "ApiResponse",
       auth,
       Keyword.put(call, :operation, {"attachPetFiles", "/pet/{petId}/attachments"}),
+      %{}
+    )
+  end
+
+  @doc """
+  Upload an image whose content type the caller chooses
+
+  The image part lists two content types, so the caller picks one (D296). The note part has a header with no fixed value, which the caller supplies (D297), and one header whose value the document fixes.
+
+  ## Parameters
+    * `pet_id` - integer()
+
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`), the optional parameters (query, header, form, cookie).
+
+    * `opts` - Keyword list.
+
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
+
+  ## Returns
+
+    * `{:ok, ApiResponse}` on success.
+    * `{:error, exception}` on failure.
+
+  """
+  @spec attach_pet_image(
+          t(),
+          integer(),
+          PetstoreClient.Api.Options.AttachPetImageOptions.t(),
+          keyword()
+        ) ::
+          {:ok, PetstoreClient.Models.ApiResponse.t()} | {:error, Exception.t()}
+  @impl true
+  def attach_pet_image(%__MODULE__{} = api, pet_id, options, opts \\ []) do
+    case attach_pet_image_with_http_info(api, pet_id, options, opts) do
+      # convenience-empty-body-handling: a body-returning operation that
+      # comes back with no decodable body surfaces a typed ApiException rather
+      # than silently handing back nil, so callers never get a silent
+      # null for a declared-non-null return.
+      {:ok, %{data: nil} = result} ->
+        {:error,
+         PetstoreClient.Errors.ApiException.exception(
+           message: "Expected a response body for attach_pet_image but received none",
+           status_code: result.status_code,
+           response_body: result.raw_body,
+           response_headers: result.headers
+         )}
+
+      {:ok, result} ->
+        {:ok, result.data}
+
+      {:error, _} = error ->
+        error
+    end
+  end
+
+  @doc """
+  Bang version of `attach_pet_image`. Raises on error.
+  """
+  @spec attach_pet_image!(
+          t(),
+          integer(),
+          PetstoreClient.Api.Options.AttachPetImageOptions.t(),
+          keyword()
+        ) ::
+          PetstoreClient.Models.ApiResponse.t()
+  @impl true
+  def attach_pet_image!(%__MODULE__{} = api, pet_id, options, opts \\ []) do
+    case attach_pet_image(api, pet_id, options, opts) do
+      {:ok, data} -> data
+      {:error, error} -> raise error
+    end
+  end
+
+  @doc """
+  Same as `attach_pet_image` but returns the full `ApiResult`.
+  """
+  @spec attach_pet_image_with_http_info(
+          t(),
+          integer(),
+          PetstoreClient.Api.Options.AttachPetImageOptions.t(),
+          keyword()
+        ) ::
+          {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+  @impl true
+  def attach_pet_image_with_http_info(%__MODULE__{} = api, pet_id, options, opts \\ []) do
+    # `opts` carries only the keys this operation reads: the per-call settings
+    # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:cancellation_token`, `:server` when it declares
+    # operation-level servers and `:content_type` when it declares more than
+    # one request content-type. Any other key (a misspelling, or a key the
+    # operation does not support) is rejected rather than silently ignored.
+    _ =
+      Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token])
+
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
+    call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
+
+    # The credential of the first scheme in this operation's own security
+    # order that the client holds; nil when it holds none of them, which
+    # leaves the call to the client-level authenticator. There is no per-call
+    # credential.
+    auth = PetstoreClient.Api.BaseApi.scheme_auth(api, ["petStoreBasic", "petStoreBearer"])
+
+    if is_nil(pet_id) do
+      raise ArgumentError,
+            "Missing the required parameter 'pet_id' when calling PetApi.attach_pet_image"
+    end
+
+    if is_nil(options) or is_nil(options.image) or options.image == "" do
+      raise ArgumentError,
+            "Missing the required parameter 'image' when calling PetApi.attach_pet_image"
+    end
+
+    path = "/pet/{petId}/images"
+
+    path =
+      String.replace(
+        path,
+        "{petId}",
+        PetstoreClient.ValueSerializer.serialize_styled(
+          "petId",
+          pet_id,
+          :path,
+          "integer()",
+          nil,
+          "simple",
+          false
+        )
+        |> to_string()
+      )
+
+    query_params = []
+    header_params = %{}
+    request_body = []
+
+    request_body =
+      request_body ++
+        [
+          {"image",
+           PetstoreClient.ValueSerializer.encoded_part(
+             {:raw, options.image},
+             PetstoreClient.ValueSerializer.part_content_type(
+               "image",
+               options.image_content_type,
+               ["image/png", "image/jpeg"]
+             ),
+             []
+           )}
+        ]
+
+    request_body =
+      if not is_nil(options) and not is_nil(options.note),
+        do:
+          request_body ++
+            [
+              {"note",
+               PetstoreClient.ValueSerializer.encoded_part(
+                 options.note,
+                 "text/plain",
+                 PetstoreClient.ValueSerializer.part_headers(
+                   "note",
+                   [{"X-Note-Format", "plain"}],
+                   [{"X-Note-Id", options.note_x_note_id}]
+                 )
+               )}
+            ],
+        else: request_body
+
+    PetstoreClient.Api.BaseApi.invoke_api_for_result(
+      api,
+      :POST,
+      path,
+      query_params,
+      header_params,
+      request_body,
+      ["application/json"],
+      "multipart/form-data",
+      "ApiResponse",
+      auth,
+      Keyword.put(call, :operation, {"attachPetImage", "/pet/{petId}/images"}),
       %{}
     )
   end

@@ -46,6 +46,7 @@ import type { AddPetLabelFormOptions } from "./options/add-pet-label-form-option
 import type { AddPetPhotosOptions } from "./options/add-pet-photos-options.js";
 import type { AppendPetNoteOptions } from "./options/append-pet-note-options.js";
 import type { AttachPetFilesOptions } from "./options/attach-pet-files-options.js";
+import type { AttachPetImageOptions } from "./options/attach-pet-image-options.js";
 import type { DeletePetOptions } from "./options/delete-pet-options.js";
 import type { FindPetsByStatusOptions } from "./options/find-pets-by-status-options.js";
 import type { GetPetByNameOptions } from "./options/get-pet-by-name-options.js";
@@ -320,6 +321,16 @@ export interface PetApiInterface {
   attachPetFilesWithHttpInfo(
     petId: bigint,
     options: AttachPetFilesOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<ApiResponse>>;
+  attachPetImage(
+    petId: bigint,
+    options: AttachPetImageOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResponse>;
+  attachPetImageWithHttpInfo(
+    petId: bigint,
+    options: AttachPetImageOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ApiResponse>>;
   createAdoption(
@@ -1405,6 +1416,121 @@ export class PetApi extends BaseApi implements PetApiInterface {
       undefined,
       "attachPetFiles",
       "/pet/{petId}/attachments",
+    );
+  }
+
+  /**
+   * Upload an image whose content type the caller chooses
+   * The image part lists two content types, so the caller picks one (D296). The note part has a header with no fixed value, which the caller supplies (D297), and one header whose value the document fixes.
+   * @param petId  (required)
+   * @param options options for query, header, form, and cookie parameters
+   * @param options.image  (required)
+   * @param options.note  (optional)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @return ApiResponse
+   * @throws {ApiException} if fails to make API call
+   */
+  async attachPetImage(
+    petId: bigint,
+    options: AttachPetImageOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResponse> {
+    const attachPetImageResult = await this.attachPetImageWithHttpInfo(
+      petId,
+      options,
+      requestOptions,
+    );
+    /* convenience-empty-body-handling: a body-returning operation that
+     * receives no decodable body (204 / empty / null) must surface a
+     * typed ApiException, never a silently-cast `undefined`. */
+    if (attachPetImageResult.data == null) {
+      throw new ApiException(
+        attachPetImageResult.statusCode,
+        "Expected a response body for attachPetImage but received none",
+        attachPetImageResult.headers,
+        attachPetImageResult.rawBody,
+        null,
+      );
+    }
+    return attachPetImageResult.data as ApiResponse;
+  }
+
+  /**
+   * Upload an image whose content type the caller chooses (with HTTP info)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @throws {ApiException} if fails to make API call
+   */
+  async attachPetImageWithHttpInfo(
+    petId: bigint,
+    options: AttachPetImageOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<ApiResponse>> {
+    if (petId == null) {
+      throw new TypeError(
+        "Missing the required parameter 'petId' when calling PetApi.attachPetImage",
+      );
+    }
+    if (options?.image == null) {
+      throw new TypeError(
+        "Missing the required parameter 'image' when calling PetApi.attachPetImage",
+      );
+    }
+    let path = `/pet/{petId}/images`;
+    path = path.replace(
+      `{${"petId"}}`,
+      () =>
+        ValueSerializer.serializeStyled(
+          "petId",
+          petId,
+          "path",
+          "bigint",
+          null,
+          "simple",
+          false,
+        ) as string,
+    );
+    const queryParams: Record<string, unknown> = {};
+    const headerParams: Record<string, string> = {};
+    const formBody: Record<string, unknown> = {};
+    if (options?.image != null) {
+      formBody["image"] = ValueSerializer.encodedPart(
+        options.image,
+        ValueSerializer.partContentType("image", options.imageContentType, [
+          "image/png",
+          "image/jpeg",
+        ]),
+        [],
+      );
+    }
+    if (options?.note != null) {
+      formBody["note"] = ValueSerializer.encodedPart(
+        options.note,
+        "text/plain",
+        ValueSerializer.partHeaders(
+          "note",
+          [["X-Note-Format", "plain"]],
+          ["X-Note-Id", options.noteXNoteId],
+        ),
+      );
+    }
+
+    return await this.invokeApiForResult(
+      "POST",
+      path,
+      queryParams,
+      headerParams,
+      formBody,
+      ["application/json"],
+      "multipart/form-data",
+      (json: unknown) => ObjectSerializer.deserialize(json, ApiResponse)!,
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      false,
+      "model",
+      "attachPetImage",
+      requestOptions,
+      undefined,
+      "attachPetImage",
+      "/pet/{petId}/images",
     );
   }
 

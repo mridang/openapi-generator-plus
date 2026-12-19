@@ -22,6 +22,7 @@ from .add_pet_photos_options import AddPetPhotosOptions as AddPetPhotosOptions
 from .add_pet_treatment_options import AddPetTreatmentOptions as AddPetTreatmentOptions
 from .append_pet_note_options import AppendPetNoteOptions as AppendPetNoteOptions
 from .attach_pet_files_options import AttachPetFilesOptions as AttachPetFilesOptions
+from .attach_pet_image_options import AttachPetImageOptions as AttachPetImageOptions
 from .delete_pet_options import DeletePetOptions as DeletePetOptions
 from .download_pet_document_options import (
     DownloadPetDocumentOptions as DownloadPetDocumentOptions,
