@@ -165,8 +165,7 @@ function isSecretHeader(name: string): boolean {
   const lower = name.toLowerCase();
   return (
     {{#sensitiveHeaderNames}}lower === '{{name}}' ||
-    {{/sensitiveHeaderNames}}{{#sensitiveHeaderWords}}lower.includes('{{word}}'){{^last}} ||
-    {{/last}}{{/sensitiveHeaderWords}}
+    {{/sensitiveHeaderNames}}{{#sensitiveHeaderWords}}lower.includes('{{word}}'){{or}}{{/sensitiveHeaderWords}}
   );
 }
 

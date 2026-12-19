@@ -701,8 +701,7 @@ public class ApiException extends {{errorPrefix}}Exception {
     private static boolean isSensitiveHeader(String name) {
         String lower = name.toLowerCase(java.util.Locale.ROOT);
         return {{#sensitiveHeaderNames}}lower.equals("{{name}}")
-                || {{/sensitiveHeaderNames}}{{#sensitiveHeaderWords}}lower.contains("{{word}}"){{^last}}
-                || {{/last}}{{/sensitiveHeaderWords}};
+                || {{/sensitiveHeaderNames}}{{#sensitiveHeaderWords}}lower.contains("{{word}}"){{or}}{{/sensitiveHeaderWords}};
     }
 
     /**

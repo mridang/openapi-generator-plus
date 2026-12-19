@@ -309,10 +309,10 @@ func renderedBody(body string) string {
 // headers and any name containing key, token or secret.
 func isSecretResponseHeader(name string) bool {
 	switch lower := strings.ToLower(name); lower {
-	case {{#sensitiveHeaderNames}}"{{name}}"{{^last}}, {{/last}}{{/sensitiveHeaderNames}}:
+	case {{#sensitiveHeaderNames}}"{{name}}"{{comma}}{{/sensitiveHeaderNames}}:
 		return true
 	default:
-		return {{#sensitiveHeaderWords}}strings.Contains(lower, "{{word}}"){{^last}} || {{/last}}{{/sensitiveHeaderWords}}
+		return {{#sensitiveHeaderWords}}strings.Contains(lower, "{{word}}"){{or}}{{/sensitiveHeaderWords}}
 	}
 }
 

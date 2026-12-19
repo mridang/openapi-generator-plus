@@ -195,8 +195,8 @@ def _validated_call_headers(
 
 
 _REDACTED = '***'
-_SENSITIVE_HEADER_NAMES = ({{#sensitiveHeaderNames}}'{{name}}'{{^last}}, {{/last}}{{/sensitiveHeaderNames}})
-_SENSITIVE_HEADER_FRAGMENTS = ({{#sensitiveHeaderWords}}'{{word}}'{{^last}}, {{/last}}{{/sensitiveHeaderWords}})
+_SENSITIVE_HEADER_NAMES = ({{#sensitiveHeaderNames}}'{{name}}'{{comma}}{{/sensitiveHeaderNames}})
+_SENSITIVE_HEADER_FRAGMENTS = ({{#sensitiveHeaderWords}}'{{word}}'{{comma}}{{/sensitiveHeaderWords}})
 
 
 def _is_sensitive_header(name: str) -> bool:

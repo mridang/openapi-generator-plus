@@ -1002,6 +1002,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Override
     public void processOpts() {
         sdkOwnNameCache = null;
+        additionalProperties.put("secretTypeName", SensitiveValues.TYPE_NAME);
+        additionalProperties.put("secretAccessor", SensitiveValues.accessorFor(modelDescriptor().language()));
+        additionalProperties.put("secretPlaceholder", SensitiveValues.PLACEHOLDER);
+        additionalProperties.put("sensitiveHeaderNames", SensitiveValues.headerNameRows());
+        additionalProperties.put("sensitiveHeaderWords", SensitiveValues.headerWordRows());
         baseModelNames.clear();
         operationTypeNames = Set.of();
         // A schema used only by a multipart or form request body is a model the shared graph declares and
@@ -1424,11 +1429,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         additionalProperties.put("hasBearerAuth", hasBearerAuth);
         additionalProperties.put("hasDigestAuth", hasDigestAuth);
         additionalProperties.put("hasApiKeyAuth", hasApiKeyAuth);
-        additionalProperties.put("secretTypeName", SensitiveValues.TYPE_NAME);
-        additionalProperties.put("secretAccessor", SensitiveValues.accessorFor(modelDescriptor().language()));
-        additionalProperties.put("secretPlaceholder", SensitiveValues.PLACEHOLDER);
-        additionalProperties.put("sensitiveHeaderNames", SensitiveValues.headerNameRows());
-        additionalProperties.put("sensitiveHeaderWords", SensitiveValues.headerWordRows());
         final List<Map<String, Object>> apiKeyHeaderNamesList = new ArrayList<>();
         for (final String name : apiKeyHeaderNames) {
             final Map<String, Object> entry = new HashMap<>();

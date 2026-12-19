@@ -524,3 +524,7 @@ loop vendorExtensions.rubyOp.fileReturns
 loop vendorExtensions.rubyOp.typeReturns
 loop vendorExtensions.rubyOp.noReturns
 loop vendorExtensions.op.scopedCalls
+loop sensitiveHeaderNames
+loop sensitiveHeaderWords
+template ruby/secret_string.mustache
+template ruby/test/secret_string_test.mustache

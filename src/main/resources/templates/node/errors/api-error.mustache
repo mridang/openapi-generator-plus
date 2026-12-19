@@ -314,7 +314,7 @@ export class ApiException<T = unknown> extends {{errorPrefix}}Exception {
       const lower = name.toLowerCase();
       return (
         {{#sensitiveHeaderNames}}lower === '{{name}}' ||
-        {{/sensitiveHeaderNames}}/{{#sensitiveHeaderWords}}{{word}}{{^last}}|{{/last}}{{/sensitiveHeaderWords}}/.test(lower)
+        {{/sensitiveHeaderNames}}/{{#sensitiveHeaderWords}}{{word}}{{pipe}}{{/sensitiveHeaderWords}}/.test(lower)
       );
     };
     const shown = Object.fromEntries(

@@ -281,8 +281,7 @@ public sealed class TransportOptions
     private static bool IsSensitiveHeader(string name)
     {
         return {{#sensitiveHeaderNames}}name.Equals("{{name}}", StringComparison.OrdinalIgnoreCase)
-            || {{/sensitiveHeaderNames}}{{#sensitiveHeaderWords}}name.Contains("{{word}}", StringComparison.OrdinalIgnoreCase){{^last}}
-            || {{/last}}{{/sensitiveHeaderWords}};
+            || {{/sensitiveHeaderNames}}{{#sensitiveHeaderWords}}name.Contains("{{word}}", StringComparison.OrdinalIgnoreCase){{or}}{{/sensitiveHeaderWords}};
     }
 }
 

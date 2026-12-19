@@ -3803,3 +3803,13 @@ collection decided.clientConstraintModels
 collection javaFiles.constrainedParts
 collection kotlinInfo.constraintParts
 collection partModels
+
+# Secret values (D288) and the one shared header rule: lists Java prepares.
+collection sensitiveHeaderNames
+collection sensitiveHeaderWords
+collection secretOverloads
+collection secretBlocks
+collection vendorExtensions.go.secrets
+collection vendorExtensions.go.secretFields
+collection vendorExtensions.javaModel.plainSecretConstructor
+collection vendorExtensions.nodeView.secretBlocks

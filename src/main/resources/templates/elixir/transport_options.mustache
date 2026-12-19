@@ -201,8 +201,8 @@ defmodule {{moduleName}}.TransportOptions do
   defp sensitive_header?(name) do
     lowered = name |> to_string() |> String.downcase()
 
-    lowered in [{{#sensitiveHeaderNames}}"{{name}}"{{^last}}, {{/last}}{{/sensitiveHeaderNames}}] or
-      String.contains?(lowered, [{{#sensitiveHeaderWords}}"{{word}}"{{^last}}, {{/last}}{{/sensitiveHeaderWords}}])
+    lowered in [{{#sensitiveHeaderNames}}"{{name}}"{{comma}}{{/sensitiveHeaderNames}}] or
+      String.contains?(lowered, [{{#sensitiveHeaderWords}}"{{word}}"{{comma}}{{/sensitiveHeaderWords}}])
   end
 
   @doc """

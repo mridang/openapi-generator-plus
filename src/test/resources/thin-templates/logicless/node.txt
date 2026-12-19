@@ -544,3 +544,9 @@ loop vendorExtensions.nodeView.wrapperDiscriminators
 loop vendorExtensions.nodeView.writesNullNames
 loop gapBlocks
 loop links
+loop secretBlocks
+loop sensitiveHeaderNames
+loop sensitiveHeaderWords
+loop vendorExtensions.nodeView.secretBlocks
+template node/secret_string.mustache
+template node/test/secret-string.test.mustache

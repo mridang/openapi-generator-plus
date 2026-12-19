@@ -206,7 +206,7 @@ public final class RubyModelDescriptor {
                 .nestingSeparator("::")
                 .defaultRules(true, true)
                 .importLine("require '{0}'")
-                .builtinTypes(java.util.List.of("String", "Boolean", "Integer", "Float", "Date", "Time", "Object", "NilClass", "File", "Array", "Hash", "Set", "Tod", "ISO8601"))
+                .builtinTypes(java.util.List.of("String", "Boolean", "Integer", "Float", "Date", "Time", "Object", "NilClass", "File", "Array", "Hash", "Set", "Tod", "ISO8601", "SecretString"))
                 .layout("lib/{modulePath}/models", "{Name}.rb")
                 .apiLayout("lib/{modulePath}/api")
                 .importFor("BigDecimal", "bigdecimal")

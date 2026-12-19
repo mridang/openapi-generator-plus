@@ -550,8 +550,7 @@ class ApiException extends {{errorPrefix}}Exception {
   static bool _isSecretHeader(String name) {
     final lower = name.toLowerCase();
     return _secretHeaderNames.contains(lower) ||
-        {{#sensitiveHeaderWords}}lower.contains('{{word}}'){{^last}} ||
-        {{/last}}{{/sensitiveHeaderWords}};
+        {{#sensitiveHeaderWords}}lower.contains('{{word}}'){{or}}{{/sensitiveHeaderWords}};
   }
 
   /// The body as shown by [toString]: at most [_maxRenderedBodyBytes] bytes

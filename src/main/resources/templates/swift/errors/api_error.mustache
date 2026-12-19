@@ -164,13 +164,13 @@ public class ApiException: {{errorPrefix}}Exception, LocalizedError, @unchecked 
     /// `key`, `token` or `secret`.
     static func maskingSecrets(_ headers: ResponseHeaders) -> [String: Any] {
         let secretNames: Set<String> = [
-            {{#sensitiveHeaderNames}}"{{name}}"{{^last}}, {{/last}}{{/sensitiveHeaderNames}},
+            {{#sensitiveHeaderNames}}"{{name}}"{{comma}}{{/sensitiveHeaderNames}},
         ]
         var shown: [String: Any] = [:]
         for name in headers.names {
             let lower = name.lowercased()
             let secret =
-                secretNames.contains(lower) || {{#sensitiveHeaderWords}}lower.contains("{{word}}"){{^last}} || {{/last}}{{/sensitiveHeaderWords}}
+                secretNames.contains(lower) || {{#sensitiveHeaderWords}}lower.contains("{{word}}"){{or}}{{/sensitiveHeaderWords}}
             /* A header sent once is a string; a repeated header is an array of every value. */
             let lines = headers.values(forName: name).map { secret ? "***" : $0 }
             shown[name] = lines.count == 1 ? lines[0] : lines

@@ -2455,7 +2455,7 @@ extension DefaultApiClient {
         if sensitiveRedirectHeaders.contains(where: { $0.lowercased() == lower }) {
             return true
         }
-        return {{#sensitiveHeaderWords}}lower.contains("{{word}}"){{^last}} || {{/last}}{{/sensitiveHeaderWords}}
+        return {{#sensitiveHeaderWords}}lower.contains("{{word}}"){{or}}{{/sensitiveHeaderWords}}
     }
 
     /// The message for a redirect chain longer than the hop cap.

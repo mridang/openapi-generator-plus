@@ -427,3 +427,7 @@ loop vendorExtensions.ex.urlPaged
 loop vendorExtensions.op.scopedCalls
 loop schemes
 loop scopes
+loop sensitiveHeaderNames
+loop sensitiveHeaderWords
+template elixir/secret_string.mustache
+template elixir/test/secret_string_test.mustache

@@ -537,3 +537,10 @@ loop vendorExtensions.go.unsummarised
 loop vendorExtensions.go.valueReturns
 loop vendorExtensions.op.scopedCalls
 loop scopes
+loop sensitiveHeaderNames
+loop sensitiveHeaderWords
+loop vendorExtensions.go.secretFields
+loop vendorExtensions.go.secrets
+template go/secret/secret_string.mustache
+template go/secret_string.mustache
+template go/test/secret_string_test.mustache

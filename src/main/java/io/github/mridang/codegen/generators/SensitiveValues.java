@@ -59,7 +59,7 @@ public final class SensitiveValues {
     /**
      * The always-sensitive header names, sorted, as template rows.
      *
-     * @return rows with {@code name}, and {@code last} true on the final row so a template can place a separator
+     * @return rows with {@code name} and the separators {@code comma}, {@code pipe}, {@code space} and {@code or}, each empty on the final row
      */
     public static java.util.List<java.util.Map<String, Object>> headerNameRows() {
         return rows(ALWAYS_SENSITIVE_HEADERS, "name");
@@ -68,7 +68,7 @@ public final class SensitiveValues {
     /**
      * The words that make a header name sensitive, sorted, as template rows.
      *
-     * @return rows with {@code word}, and {@code last} true on the final row
+     * @return rows with {@code word} and the same separators
      */
     public static java.util.List<java.util.Map<String, Object>> headerWordRows() {
         return rows(SENSITIVE_HEADER_WORDS, "word");
@@ -81,7 +81,11 @@ public final class SensitiveValues {
         for (int i = 0; i < sorted.size(); i++) {
             final java.util.Map<String, Object> row = new java.util.HashMap<>();
             row.put(key, sorted.get(i));
-            row.put("last", i == sorted.size() - 1);
+            final boolean last = i == sorted.size() - 1;
+            row.put("comma", last ? "" : ", ");
+            row.put("pipe", last ? "" : "|");
+            row.put("space", last ? "" : " ");
+            row.put("or", last ? "" : " || ");
             rows.add(row);
         }
         return rows;

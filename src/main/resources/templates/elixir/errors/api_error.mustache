@@ -190,8 +190,8 @@ defmodule {{moduleName}}.Errors.ApiException do
   defp response_secret_header?(name) do
     lowered = String.downcase(to_string(name))
 
-    lowered in [{{#sensitiveHeaderNames}}"{{name}}"{{^last}}, {{/last}}{{/sensitiveHeaderNames}}] or
-      String.contains?(lowered, [{{#sensitiveHeaderWords}}"{{word}}"{{^last}}, {{/last}}{{/sensitiveHeaderWords}}])
+    lowered in [{{#sensitiveHeaderNames}}"{{name}}"{{comma}}{{/sensitiveHeaderNames}}] or
+      String.contains?(lowered, [{{#sensitiveHeaderWords}}"{{word}}"{{comma}}{{/sensitiveHeaderWords}}])
   end
 
   @doc """

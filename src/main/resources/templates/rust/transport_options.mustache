@@ -149,8 +149,7 @@ pub struct TransportOptions {
 pub(crate) fn is_sensitive_header(name: &str) -> bool {
     let lower = name.to_ascii_lowercase();
     {{#sensitiveHeaderNames}}lower == "{{name}}"
-        || {{/sensitiveHeaderNames}}{{#sensitiveHeaderWords}}lower.contains("{{word}}"){{^last}}
-        || {{/last}}{{/sensitiveHeaderWords}}
+        || {{/sensitiveHeaderNames}}{{#sensitiveHeaderWords}}lower.contains("{{word}}"){{or}}{{/sensitiveHeaderWords}}
 }
 
 /// Copies a header map for printing with every credential value masked as `***`.

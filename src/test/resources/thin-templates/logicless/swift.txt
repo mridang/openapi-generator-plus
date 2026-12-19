@@ -499,3 +499,7 @@ loop emptyVariableTests
 loop swiftClient.groups
 loop vendorExtensions.op.scopedCalls
 loop schemes
+loop sensitiveHeaderNames
+loop sensitiveHeaderWords
+template swift/secret_string.mustache
+template swift/test/SecretStringTests.mustache

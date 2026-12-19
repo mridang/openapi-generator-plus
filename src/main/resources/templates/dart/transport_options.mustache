@@ -207,8 +207,7 @@ class TransportOptions {
   static bool _isSecretHeader(String name) {
     final lower = name.toLowerCase();
     return {{#sensitiveHeaderNames}}lower == '{{name}}' ||
-        {{/sensitiveHeaderNames}}{{#sensitiveHeaderWords}}lower.contains('{{word}}'){{^last}} ||
-        {{/last}}{{/sensitiveHeaderWords}};
+        {{/sensitiveHeaderNames}}{{#sensitiveHeaderWords}}lower.contains('{{word}}'){{or}}{{/sensitiveHeaderWords}};
   }
 
   /// Create a new builder for constructing [TransportOptions] instances.

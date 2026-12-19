@@ -495,3 +495,7 @@ loop vendorExtensions.dartUnguarded
 loop vendorExtensions.decided.opErrorSchemaResponses
 loop writeOnlyNotes
 loop vendorExtensions.op.scopedCalls
+loop sensitiveHeaderNames
+loop sensitiveHeaderWords
+template dart/secret_string.mustache
+template dart/test/secret_string_test.mustache

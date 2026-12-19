@@ -103,7 +103,11 @@ class SensitiveValuesTest {
     assertEquals(
         java.util.List.of("key", "secret", "token"),
         SensitiveValues.headerWordRows().stream().map(r -> (String) r.get("word")).collect(java.util.stream.Collectors.toList()));
-    assertEquals(true, SensitiveValues.headerWordRows().get(2).get("last"));
-    assertEquals(false, SensitiveValues.headerWordRows().get(0).get("last"));
+    assertEquals(", ", SensitiveValues.headerWordRows().get(0).get("comma"));
+    assertEquals("|", SensitiveValues.headerWordRows().get(1).get("pipe"));
+    assertEquals(" ", SensitiveValues.headerNameRows().get(0).get("space"));
+    assertEquals(" || ", SensitiveValues.headerWordRows().get(0).get("or"));
+    assertEquals("", SensitiveValues.headerWordRows().get(2).get("comma"));
+    assertEquals("", SensitiveValues.headerWordRows().get(2).get("or"));
   }
 }
