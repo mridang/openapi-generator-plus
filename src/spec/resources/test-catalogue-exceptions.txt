@@ -338,5 +338,4 @@ swift | models717 | A Swift property that is absent from the input takes the sch
 elixir | models710 | An Elixir struct field holds its value or nil, and a missing key takes the schema default, so the field has no unset state of its own to observe; the absent key decodes to the default, which serializationobject050 pins
 elixir | models713 | Elixir values are immutable and the SDK returns no copy of a nullable field, so there is no copy the SDK could change to show that the field keeps its value
 elixir | models717 | An Elixir struct field that is absent from the input takes the schema default, so it has no unset state of its own to stay in; the absent key decodes to the default, which serializationobject050 pins
-go | *unnumbered | the generated Go suite has a TestMain that starts the shared Chasm and Squid containers and checks the dev dependencies, which is the harness of the package and not a behaviour test
 swift | *unnumbered | the proxy and CA refusal messages are Swift-only wording that the other SDKs do not have, so the test that pins their text has no counterpart in the other languages
