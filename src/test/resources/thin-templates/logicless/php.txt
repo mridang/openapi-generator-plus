@@ -576,7 +576,6 @@ loop voids
 loop wires
 loop writeOnlys
 loop writtenNullTables
-loop valuesBlock
-||||||| 6c33dcef75
 template php/ordered_parts.mustache
 loop vendorExtensions.phpView.orderedTable
+loop valuesBlock

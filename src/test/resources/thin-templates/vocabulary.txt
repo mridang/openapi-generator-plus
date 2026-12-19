@@ -3804,10 +3804,6 @@ collection decided.clientConstraintModels
 collection javaFiles.constrainedParts
 collection kotlinInfo.constraintParts
 collection partModels
-collection valuesBlock
-collection rustClient.constraintTables
-collection checkTables
-||||||| 6c33dcef75
 collection vendorExtensions.cs.orderedTable
 collection vendorExtensions.cs.orderedNames
 collection vendorExtensions.dartOp.orderedTable
@@ -3822,3 +3818,6 @@ collection vendorExtensions.rust.nestedNamedList
 collection vendorExtensions.rust.nestedNamedPart
 collection vendorExtensions.rust.nestedPositional
 collection nestedArguments
+collection valuesBlock
+collection rustClient.constraintTables
+collection checkTables
