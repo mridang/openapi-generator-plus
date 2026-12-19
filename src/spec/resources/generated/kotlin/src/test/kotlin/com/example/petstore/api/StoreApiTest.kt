@@ -332,7 +332,7 @@ class StoreApiTest {
 
             assertTrue(sent.contains("\"password\":\"p\""), sent)
             assertEquals(7L, created.id)
-            assertEquals("p", created.password)
+            assertEquals("p", created.password?.expose())
         }
 
         @Test
