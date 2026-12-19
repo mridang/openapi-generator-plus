@@ -33,6 +33,13 @@ pub enum Bucket {
     Number12 = 12,
 }
 
+impl std::fmt::Display for Bucket {
+    /// Writes the wire number, not the variant name.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}", *self as i64)
+    }
+}
+
 impl<'de> serde::Deserialize<'de> for Bucket {
     /// Reads a declared number; any other value fails the decode with an
     /// error that names the enum and the value.
