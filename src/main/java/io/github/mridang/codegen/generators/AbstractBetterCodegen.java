@@ -32,6 +32,7 @@ import io.github.mridang.codegen.generators.operation.ErrorResponses;
 import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.files.LineLengthDirectives;
 import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
+import io.github.mridang.codegen.generators.files.GenerationThreads;
 import io.github.mridang.codegen.generators.files.LineLengthGuard;
 import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.files.ProjectMetadata;
@@ -4296,12 +4297,19 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     "A model name was asked for a schema that has no name; a union member that is not"
                             + " a plain reference to a component is the usual cause.");
         }
-        final String unique = uniqueModelNames.get(name);
-        final String modelName = unique != null ? unique : baseModelName(name);
-        final ModelDescriptor descriptor = modelDescriptor();
-        return NamePipeline.freeForbiddenTypeName(
-                descriptor.shadowedBuiltins().getOrDefault(modelName, modelName), descriptor);
+        // Upstream asks for the class name of every component once per enum property, so the answer is
+        // kept; it only changes when uniqueModelNames is assigned, which clears it.
+        return modelNameMemo.computeIfAbsent(name, key -> {
+            final String unique = uniqueModelNames.get(key);
+            final String modelName = unique != null ? unique : baseModelName(key);
+            final ModelDescriptor descriptor = modelDescriptor();
+            return NamePipeline.freeForbiddenTypeName(
+                    descriptor.shadowedBuiltins().getOrDefault(modelName, modelName), descriptor);
+        });
     }
+
+    /** The class name of each schema name as {@link #toModelName} answers it; cleared when the numbering is reassigned. */
+    private final Map<String, String> modelNameMemo = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
      * The class name of each schema key of the document, made unique without regard to case. Two
@@ -4404,6 +4412,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             assigned.put(keys.get(i), names.get(i));
         }
         uniqueModelNames = Map.copyOf(assigned);
+        modelNameMemo.clear();
         final Map<String, String> files = new HashMap<>();
         for (final String key : schemaKeys) {
             files.put(toModelName(key), toModelFilename(key));
@@ -4421,7 +4430,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /** The class name of each schema name before numbering, kept because the name is asked for per model. */
-    private final Map<String, String> baseModelNames = new HashMap<>();
+    private final Map<String, String> baseModelNames = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
      * Converts a property name to a language-appropriate
@@ -9754,11 +9763,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 Objects.requireNonNull(sharedModels(), "shared models").models();
         final ModelDescriptor descriptor = modelDescriptor();
         final List<TypeRef> refs = new ArrayList<>(view.typeRefs());
-        final Set<String> names = new HashSet<>(generatedModelNames());
-        decided.values().forEach(model -> names.add(model.typeName()));
+        final ModelImportContext context = modelImportContext(decided);
+        final Set<String> names = context.names();
         // What the template writes by the shape of the model, which no printed type names.
-        final Map<String, ModelId> idsByName = new HashMap<>();
-        decided.values().forEach(model -> idsByName.put(model.typeName(), model.id()));
+        final Map<String, ModelId> idsByName = context.idsByName();
         for (final String use : templateUses(view, decided)) {
             refs.add(TypeRef.ofText(use, namedModels(use, view, idsByName), names));
         }
@@ -9766,7 +9774,49 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         for (final String use : defaultUses(view)) {
             refs.add(TypeRef.ofModels(use, namedModels(use, view, idsByName)));
         }
-        return new ImportPlanner(descriptor, runtimePackage(), targets(decided)).plan(refs);
+        return new ImportPlanner(descriptor, runtimePackage(), context.targets()).plan(refs);
+    }
+
+    /** What every model's import plan reads from the decided models, built once for a set of decided models. */
+    private static final class ModelImportContext {
+        private final Map<ModelId, DecidedModel> decided;
+        private final int generatedCount;
+        private final Set<String> names;
+        private final Map<String, ModelId> idsByName;
+        private final ImportPlanner.Targets targets;
+
+        ModelImportContext(final Map<ModelId, DecidedModel> decided, final int generatedCount,
+                final Set<String> names, final Map<String, ModelId> idsByName,
+                final ImportPlanner.Targets targets) {
+            this.decided = decided;
+            this.generatedCount = generatedCount;
+            this.names = names;
+            this.idsByName = idsByName;
+            this.targets = targets;
+        }
+
+        Map<ModelId, DecidedModel> decided() { return decided; }
+        int generatedCount() { return generatedCount; }
+        Set<String> names() { return names; }
+        Map<String, ModelId> idsByName() { return idsByName; }
+        ImportPlanner.Targets targets() { return targets; }
+    }
+
+    @Nullable private volatile ModelImportContext modelImportContext;
+
+    private ModelImportContext modelImportContext(final Map<ModelId, DecidedModel> decided) {
+        final ModelImportContext known = modelImportContext;
+        if (known != null && known.decided() == decided && known.generatedCount() == generatedModelNames.size()) {
+            return known;
+        }
+        final Set<String> names = new HashSet<>(generatedModelNames());
+        decided.values().forEach(model -> names.add(model.typeName()));
+        final Map<String, ModelId> idsByName = new HashMap<>();
+        decided.values().forEach(model -> idsByName.put(model.typeName(), model.id()));
+        final ModelImportContext built = new ModelImportContext(
+                decided, generatedModelNames.size(), Collections.unmodifiableSet(names), idsByName, targets(decided));
+        modelImportContext = built;
+        return built;
     }
 
     /**
@@ -9940,7 +9990,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * rewritten; a file that is rewritten differs only by the marks.
      */
     void enforceMaxLineLength() {
-        LineLengthGuard.enforce(Path.of(getOutputDir()), maxLineLength(), this::markLongLine);
+        LineLengthGuard.enforce(Path.of(getOutputDir()), maxLineLength(), this::markLongLine,
+                GenerationThreads.resolve(additionalProperties.get(GenerationThreads.OPTION)));
     }
 
     /**
@@ -10445,8 +10496,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (schemas.size() != sharedComponents.size()) {
             return false;
         }
+        // Both maps keep the document's order, so the entries are compared pairwise with no hashing; a
+        // changed order is a change, and the result is rebuilt.
+        final java.util.Iterator<Map.Entry<String, Schema<?>>> built = sharedComponents.entrySet().iterator();
         for (final Map.Entry<String, Schema> e : schemas.entrySet()) {
-            if (!sharedComponents.containsKey(e.getKey()) || sharedComponents.get(e.getKey()) != e.getValue()) {
+            final Map.Entry<String, Schema<?>> was = built.next();
+            if (!was.getKey().equals(e.getKey()) || was.getValue() != e.getValue()) {
                 return false;
             }
         }

@@ -80,4 +80,59 @@ class LineLengthGuardTest {
         LineLengthGuard.enforce(dir, 1, (path, lines, index) -> markAbove(lines, index));
         assertArrayEquals(binary, Files.readAllBytes(dir.resolve("Blob.kt")));
     }
+
+    private static void fill(Path dir) throws IOException {
+        for (int i = 0; i < 120; i++) {
+            Files.createDirectories(dir.resolve("d" + i % 7));
+            Files.writeString(dir.resolve("d" + i % 7).resolve("f" + i + ".txt"),
+                    "ok\nthis line is too long " + i + "\nok\nanother long line " + i, StandardCharsets.UTF_8);
+        }
+    }
+
+    private static List<String> snapshot(Path dir) throws IOException {
+        List<String> out = new ArrayList<>();
+        try (java.util.stream.Stream<Path> walk = Files.walk(dir)) {
+            for (Path file : walk.filter(Files::isRegularFile).sorted().collect(java.util.stream.Collectors.toList())) {
+                out.add(dir.relativize(file) + "=" + Files.readString(file, StandardCharsets.UTF_8));
+            }
+        }
+        return out;
+    }
+
+    @Test
+    void theOutputDoesNotDependOnTheNumberOfThreads(@TempDir Path one, @TempDir Path eight) throws IOException {
+        fill(one);
+        fill(eight);
+        LineLengthGuard.enforce(one, 5, (path, lines, index) -> markAbove(lines, index), 1);
+        LineLengthGuard.enforce(eight, 5, (path, lines, index) -> markAbove(lines, index), 8);
+        assertEquals(snapshot(one), snapshot(eight));
+        assertEquals(240, snapshot(eight).stream().mapToInt(f -> f.split("// MARK", -1).length - 1).sum());
+    }
+
+    @Test
+    void moreThanOneThreadMarksTheFiles(@TempDir Path dir) throws IOException {
+        fill(dir);
+        java.util.Set<String> threads = java.util.concurrent.ConcurrentHashMap.newKeySet();
+        LineLengthGuard.enforce(dir, 5, (path, lines, index) -> {
+            threads.add(Thread.currentThread().getName());
+            try {
+                Thread.sleep(2);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            return markAbove(lines, index);
+        }, 4);
+        org.junit.jupiter.api.Assertions.assertTrue(threads.size() > 1, "marked on " + threads);
+        org.junit.jupiter.api.Assertions.assertFalse(threads.contains(Thread.currentThread().getName()));
+    }
+
+    @Test
+    void aFailureOnAThreadIsThrownToTheCaller(@TempDir Path dir) throws IOException {
+        fill(dir);
+        IllegalStateException thrown = org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class,
+                () -> LineLengthGuard.enforce(dir, 5, (path, lines, index) -> {
+                    throw new IllegalStateException("boom " + path);
+                }, 4));
+        assertEquals("boom d0/f0.txt", thrown.getMessage());
+    }
 }
