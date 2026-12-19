@@ -323,7 +323,7 @@ module {{moduleName}}
     # Header names whose values never appear in a string representation:
     # Authorization, Proxy-Authorization, Cookie, and any name containing
     # key, token or secret (case-insensitive).
-    SENSITIVE_HEADER_NAME = /\A(?:authorization|proxy-authorization|cookie)\z|key|token|secret/i
+    SENSITIVE_HEADER_NAME = /\A(?:{{#sensitiveHeaderNames}}{{name}}{{^last}}|{{/last}}{{/sensitiveHeaderNames}})\z|{{#sensitiveHeaderWords}}{{word}}{{^last}}|{{/last}}{{/sensitiveHeaderWords}}/i
     private_constant :SENSITIVE_HEADER_NAME
 
     # Whether a header name is one whose value is a credential: the redaction

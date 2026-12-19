@@ -164,12 +164,9 @@ function assertValidMaxRedirects(maxRedirects: number): void {
 function isSecretHeader(name: string): boolean {
   const lower = name.toLowerCase();
   return (
-    lower === 'authorization' ||
-    lower === 'proxy-authorization' ||
-    lower === 'cookie' ||
-    lower.includes('key') ||
-    lower.includes('token') ||
-    lower.includes('secret')
+    {{#sensitiveHeaderNames}}lower === '{{name}}' ||
+    {{/sensitiveHeaderNames}}{{#sensitiveHeaderWords}}lower.includes('{{word}}'){{^last}} ||
+    {{/last}}{{/sensitiveHeaderWords}}
   );
 }
 
