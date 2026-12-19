@@ -2198,6 +2198,11 @@ PetstoreClient.GetMemberOptions: let headers: [String: String]?
 PetstoreClient.GetMemberOptions: let maxRetries: Int?
 PetstoreClient.GetMemberOptions: let rawQuery: String?
 PetstoreClient.GetMemberOptions: let timeout: Int?
+PetstoreClient.GetMemo404ResponseHeaders: conforms to Swift.Sendable
+PetstoreClient.GetMemo404ResponseHeaders: conforms to Swift.SendableMetatype
+PetstoreClient.GetMemo404ResponseHeaders: let retryAfter: Int?
+PetstoreClient.GetMemo404ResponseHeaders: let xRequestId: String?
+PetstoreClient.GetMemo404ResponseHeaders: static func from(_: ResponseHeaders) throws -> GetMemo404ResponseHeaders
 PetstoreClient.GetMemoOptions: conforms to Swift.Sendable
 PetstoreClient.GetMemoOptions: conforms to Swift.SendableMetatype
 PetstoreClient.GetMemoOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
@@ -2216,6 +2221,10 @@ PetstoreClient.GetMemoServer: func getUrl() -> String
 PetstoreClient.GetMemoServerMemos: conforms to PetstoreClient.GetMemoServer
 PetstoreClient.GetMemoServerMemos: func getUrl() -> String
 PetstoreClient.GetMemoServerMemos: init()
+PetstoreClient.GetMemoServerResponseHeaders: conforms to Swift.Sendable
+PetstoreClient.GetMemoServerResponseHeaders: conforms to Swift.SendableMetatype
+PetstoreClient.GetMemoServerResponseHeaders: let xTraceId: String?
+PetstoreClient.GetMemoServerResponseHeaders: static func from(_: ResponseHeaders) throws -> GetMemoServerResponseHeaders
 PetstoreClient.GetMultiServerPetInfoOptions: conforms to Swift.Sendable
 PetstoreClient.GetMultiServerPetInfoOptions: conforms to Swift.SendableMetatype
 PetstoreClient.GetMultiServerPetInfoOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
@@ -2341,6 +2350,13 @@ PetstoreClient.GetPetPassportOptions: let headers: [String: String]?
 PetstoreClient.GetPetPassportOptions: let maxRetries: Int?
 PetstoreClient.GetPetPassportOptions: let rawQuery: String?
 PetstoreClient.GetPetPassportOptions: let timeout: Int?
+PetstoreClient.GetPetPhotoJpegOptions: conforms to Swift.Sendable
+PetstoreClient.GetPetPhotoJpegOptions: conforms to Swift.SendableMetatype
+PetstoreClient.GetPetPhotoJpegOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
+PetstoreClient.GetPetPhotoJpegOptions: let headers: [String: String]?
+PetstoreClient.GetPetPhotoJpegOptions: let maxRetries: Int?
+PetstoreClient.GetPetPhotoJpegOptions: let rawQuery: String?
+PetstoreClient.GetPetPhotoJpegOptions: let timeout: Int?
 PetstoreClient.GetPetPhotoOptions: conforms to Swift.Sendable
 PetstoreClient.GetPetPhotoOptions: conforms to Swift.SendableMetatype
 PetstoreClient.GetPetPhotoOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
@@ -2348,6 +2364,13 @@ PetstoreClient.GetPetPhotoOptions: let headers: [String: String]?
 PetstoreClient.GetPetPhotoOptions: let maxRetries: Int?
 PetstoreClient.GetPetPhotoOptions: let rawQuery: String?
 PetstoreClient.GetPetPhotoOptions: let timeout: Int?
+PetstoreClient.GetPetPhotoPngOptions: conforms to Swift.Sendable
+PetstoreClient.GetPetPhotoPngOptions: conforms to Swift.SendableMetatype
+PetstoreClient.GetPetPhotoPngOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
+PetstoreClient.GetPetPhotoPngOptions: let headers: [String: String]?
+PetstoreClient.GetPetPhotoPngOptions: let maxRetries: Int?
+PetstoreClient.GetPetPhotoPngOptions: let rawQuery: String?
+PetstoreClient.GetPetPhotoPngOptions: let timeout: Int?
 PetstoreClient.GetPetSummaryOptions: conforms to Swift.Sendable
 PetstoreClient.GetPetSummaryOptions: conforms to Swift.SendableMetatype
 PetstoreClient.GetPetSummaryOptions: init(session: String, days: [DateComponents]? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
@@ -3706,6 +3729,10 @@ PetstoreClient.PetApi: func getPetByNoteWithHTTPInfo(options: GetPetByNoteOption
 PetstoreClient.PetApi: func getPetPassport(petId: Int64, options: GetPetPassportOptions? = nil) async throws -> PetPassport
 PetstoreClient.PetApi: func getPetPassportWithHTTPInfo(petId: Int64, options: GetPetPassportOptions? = nil) async throws -> ApiResult<PetPassport>
 PetstoreClient.PetApi: func getPetPhoto(petId: Int64, photoId: Int64, options: GetPetPhotoOptions? = nil) async throws -> ByteStream
+PetstoreClient.PetApi: func getPetPhotoJpeg(petId: Int64, photoId: Int64, options: GetPetPhotoJpegOptions? = nil) async throws -> ByteStream
+PetstoreClient.PetApi: func getPetPhotoJpegWithHTTPInfo(petId: Int64, photoId: Int64, options: GetPetPhotoJpegOptions? = nil) async throws -> ApiResult<ByteStream>
+PetstoreClient.PetApi: func getPetPhotoPng(petId: Int64, photoId: Int64, options: GetPetPhotoPngOptions? = nil) async throws -> ByteStream
+PetstoreClient.PetApi: func getPetPhotoPngWithHTTPInfo(petId: Int64, photoId: Int64, options: GetPetPhotoPngOptions? = nil) async throws -> ApiResult<ByteStream>
 PetstoreClient.PetApi: func getPetPhotoWithHTTPInfo(petId: Int64, photoId: Int64, options: GetPetPhotoOptions? = nil) async throws -> ApiResult<ByteStream>
 PetstoreClient.PetApi: func getPetSummary(petId: Int64, asOf: DateComponents, options: GetPetSummaryOptions) async throws -> String
 PetstoreClient.PetApi: func getPetSummaryWithHTTPInfo(petId: Int64, asOf: DateComponents, options: GetPetSummaryOptions) async throws -> ApiResult<String>
@@ -3852,6 +3879,14 @@ PetstoreClient.PetApiProtocol: func getPetPassportWithHTTPInfo(petId: Int64) asy
 PetstoreClient.PetApiProtocol: func getPetPassportWithHTTPInfo(petId: Int64, options: GetPetPassportOptions?) async throws -> ApiResult<PetPassport>
 PetstoreClient.PetApiProtocol: func getPetPhoto(petId: Int64, photoId: Int64) async throws -> ByteStream
 PetstoreClient.PetApiProtocol: func getPetPhoto(petId: Int64, photoId: Int64, options: GetPetPhotoOptions?) async throws -> ByteStream
+PetstoreClient.PetApiProtocol: func getPetPhotoJpeg(petId: Int64, photoId: Int64) async throws -> ByteStream
+PetstoreClient.PetApiProtocol: func getPetPhotoJpeg(petId: Int64, photoId: Int64, options: GetPetPhotoJpegOptions?) async throws -> ByteStream
+PetstoreClient.PetApiProtocol: func getPetPhotoJpegWithHTTPInfo(petId: Int64, photoId: Int64) async throws -> ApiResult<ByteStream>
+PetstoreClient.PetApiProtocol: func getPetPhotoJpegWithHTTPInfo(petId: Int64, photoId: Int64, options: GetPetPhotoJpegOptions?) async throws -> ApiResult<ByteStream>
+PetstoreClient.PetApiProtocol: func getPetPhotoPng(petId: Int64, photoId: Int64) async throws -> ByteStream
+PetstoreClient.PetApiProtocol: func getPetPhotoPng(petId: Int64, photoId: Int64, options: GetPetPhotoPngOptions?) async throws -> ByteStream
+PetstoreClient.PetApiProtocol: func getPetPhotoPngWithHTTPInfo(petId: Int64, photoId: Int64) async throws -> ApiResult<ByteStream>
+PetstoreClient.PetApiProtocol: func getPetPhotoPngWithHTTPInfo(petId: Int64, photoId: Int64, options: GetPetPhotoPngOptions?) async throws -> ApiResult<ByteStream>
 PetstoreClient.PetApiProtocol: func getPetPhotoWithHTTPInfo(petId: Int64, photoId: Int64) async throws -> ApiResult<ByteStream>
 PetstoreClient.PetApiProtocol: func getPetPhotoWithHTTPInfo(petId: Int64, photoId: Int64, options: GetPetPhotoOptions?) async throws -> ApiResult<ByteStream>
 PetstoreClient.PetApiProtocol: func getPetSummary(petId: Int64, asOf: DateComponents, options: GetPetSummaryOptions) async throws -> String
@@ -7019,9 +7054,11 @@ PetstoreClient: struct GetInventoryOptions
 PetstoreClient: struct GetLedgerEntryOptions
 PetstoreClient: struct GetMatrixOptions
 PetstoreClient: struct GetMemberOptions
+PetstoreClient: struct GetMemo404ResponseHeaders
 PetstoreClient: struct GetMemoOptions
 PetstoreClient: struct GetMemoResponseHeaders
 PetstoreClient: struct GetMemoServerMemos
+PetstoreClient: struct GetMemoServerResponseHeaders
 PetstoreClient: struct GetMultiServerPetInfoOptions
 PetstoreClient: struct GetMultiServerPetInfoServerMirror
 PetstoreClient: struct GetMultiServerPetInfoServerPrimary
@@ -7037,7 +7074,9 @@ PetstoreClient: struct GetPetByIdServerCDNBackedReadEndpointForPetDetails
 PetstoreClient: struct GetPetByNameOptions
 PetstoreClient: struct GetPetByNoteOptions
 PetstoreClient: struct GetPetPassportOptions
+PetstoreClient: struct GetPetPhotoJpegOptions
 PetstoreClient: struct GetPetPhotoOptions
+PetstoreClient: struct GetPetPhotoPngOptions
 PetstoreClient: struct GetPetSummaryOptions
 PetstoreClient: struct GetPetTagOptions
 PetstoreClient: struct GetProjectOptions
