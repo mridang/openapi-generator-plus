@@ -390,6 +390,8 @@ public final class ShapeMatrixGenerator {
     anchors(em);
     fixedBlock(em);
     gapShapes(em);
+    nestedShapes(em);
+    realSpecShapes(em);
     nameCoincidences(em);
     if (document32) {
       referencedComponents(em);
@@ -1218,6 +1220,149 @@ public final class ShapeMatrixGenerator {
                     "Shared Inline Title",
                     "properties",
                     obj("y", obj("type", "string"))))));
+  }
+
+  /**
+   * The nesting dimension: every allowed chain of allOf, oneOf, anyOf, discriminated oneOf with and
+   * without a mapping, nullable, array and map to depth three, inline and referenced (see {@link
+   * ShapeMatrixNesting}), written as components under the Nest prefix.
+   */
+  private static void nestedShapes(Emitter em) {
+    for (Map.Entry<String, Object> entry : ShapeMatrixNesting.schemas().entrySet()) {
+      component(em, entry.getKey(), entry.getValue());
+    }
+  }
+
+  /** The names and enum values the real-spec anchor RealSymbolEnum writes. */
+  static final List<String> SYMBOL_ENUM_VALUES =
+      List.of("+1", "-1", "a-b", "a b", "&", "<", "", "1st", "$ref", "C++", "a/b", "@mention");
+
+  /**
+   * One component per shape the real specs failed on (PagerDuty, Box, Plaid, Zoom and Zitadel): a
+   * union inside an allOf, an inline object and an inline array item inside an allOf, a
+   * discriminator on a child of a union, an allOf child that makes an inherited optional property
+   * required, a oneOf member with an empty body, a string with properties, enums named with
+   * symbols, an anyOf inside a oneOf, and a nullable union inside a map and an array. Each is
+   * written once in both documents, under the Real prefix.
+   */
+  private static void realSpecShapes(Emitter em) {
+    Map<String, Object> inlineObject =
+        obj("type", "object", "properties", obj("inlineValue", obj("type", "string")));
+    component(
+        em,
+        "RealUnionInAllOf",
+        obj(
+            "allOf",
+            list(
+                obj("oneOf", list(ref("AnchorCatA"), ref("AnchorCatB"))),
+                obj("type", "object", "properties", obj("shared", obj("type", "string"))))));
+    component(
+        em,
+        "RealInlineObjectInAllOf",
+        obj("allOf", list(ref("AnchorModel"), inlineObject)));
+    component(
+        em,
+        "RealInlineArrayItemInAllOf",
+        obj(
+            "allOf",
+            list(
+                ref("AnchorModel"),
+                obj(
+                    "type",
+                    "object",
+                    "properties",
+                    obj("entries", obj("type", "array", "items", inlineObject))))));
+    component(
+        em,
+        "RealArrayInAllOf",
+        obj("allOf", list(obj("type", "array", "items", inlineObject))));
+    component(
+        em,
+        "RealDiscriminatedChild",
+        obj(
+            "oneOf",
+            list(ref("AnchorCatA"), ref("AnchorCatB")),
+            "discriminator",
+            obj("propertyName", "kind")));
+    component(
+        em,
+        "RealUnionOfDiscriminatedChild",
+        obj("oneOf", list(ref("RealDiscriminatedChild"), ref("AnchorModel"))));
+    component(
+        em,
+        "RealOptionalBase",
+        obj(
+            "type",
+            "object",
+            "properties",
+            obj("first", obj("type", "string"), "second", obj("type", "integer"))));
+    component(
+        em,
+        "RealRequiredInChild",
+        obj(
+            "allOf",
+            list(ref("RealOptionalBase"), obj("required", list("first")))));
+    component(
+        em,
+        "RealEmptyBodyUnion",
+        obj("oneOf", list(obj(), ref("AnchorModel"))));
+    component(em, "RealEmptyBody", obj());
+    component(
+        em,
+        "RealEmptyBodyReferencedUnion",
+        obj("oneOf", list(ref("RealEmptyBody"), ref("AnchorModel"))));
+    component(
+        em,
+        "RealStringWithProperties",
+        obj("type", "string", "properties", obj("unit", obj("type", "string"))));
+    component(
+        em,
+        "RealStringWithPropertiesHolder",
+        obj(
+            "type",
+            "object",
+            "properties",
+            obj(
+                "inline",
+                obj("type", "string", "properties", obj("unit", obj("type", "string"))),
+                "referenced",
+                ref("RealStringWithProperties"))));
+    component(
+        em,
+        "RealSymbolEnum",
+        obj("type", "string", "enum", new ArrayList<Object>(SYMBOL_ENUM_VALUES)));
+    component(
+        em,
+        "RealSymbolEnumHolder",
+        obj(
+            "type",
+            "object",
+            "properties",
+            obj(
+                "inline",
+                obj("type", "string", "enum", new ArrayList<Object>(SYMBOL_ENUM_VALUES)),
+                "referenced",
+                ref("RealSymbolEnum"))));
+    component(
+        em,
+        "RealAnyOfInOneOf",
+        obj(
+            "oneOf",
+            list(obj("anyOf", list(ref("AnchorModel"), ref("AnchorModel-2"))), obj("type", "string"))));
+    Map<String, Object> nullableUnion =
+        obj("oneOf", list(ref("AnchorModel"), ref("AnchorModel-2"), obj("type", "null")));
+    component(
+        em,
+        "RealNullableUnionHolder",
+        obj(
+            "type",
+            "object",
+            "properties",
+            obj(
+                "array",
+                obj("type", "array", "items", nullableUnion),
+                "map",
+                obj("type", "object", "additionalProperties", nullableUnion))));
   }
 
   /**

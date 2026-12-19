@@ -447,6 +447,89 @@ class ShapeMatrixGeneratorTest {
   }
 
   @Test
+  void theNestingDimensionIsWrittenInBothDocumentsAndLeavesTheRowsAlone() {
+    for (Version version : Version.values()) {
+      JsonNode written = fixture(version).written();
+      for (Map.Entry<String, Object> entry : ShapeMatrixNesting.schemas().entrySet()) {
+        assertTrue(
+            written.at("/components/schemas/" + entry.getKey()).isObject(),
+            version + " " + entry.getKey());
+      }
+      assertEquals(
+          "#/components/schemas/NestRefOneOfArray",
+          written.at("/components/schemas/NestRefAllOfOneOfArray/allOf/0/$ref").asText(),
+          version + " NestRefAllOfOneOfArray");
+      assertEquals(
+          "array",
+          written.at("/components/schemas/NestInlineAllOfOneOfArray/allOf/0/oneOf/0/type").asText(),
+          version + " NestInlineAllOfOneOfArray");
+    }
+    assertEquals(1875, fixture(Version.V31).built().rows().size());
+  }
+
+  @Test
+  void theRealSpecShapesAreWrittenInBothDocuments() {
+    for (Version version : Version.values()) {
+      JsonNode written = fixture(version).written();
+      JsonNode union = written.at("/components/schemas/RealUnionInAllOf/allOf/0/oneOf");
+      assertEquals(2, union.size(), version + " union in allOf");
+      assertEquals(
+          "object",
+          written.at("/components/schemas/RealInlineObjectInAllOf/allOf/1/type").asText(),
+          version + " inline object in allOf");
+      assertEquals(
+          "object",
+          written
+              .at("/components/schemas/RealInlineArrayItemInAllOf/allOf/1/properties/entries/items/type")
+              .asText(),
+          version + " inline array item in allOf");
+      assertEquals(
+          "array",
+          written.at("/components/schemas/RealArrayInAllOf/allOf/0/type").asText(),
+          version + " array in allOf");
+      assertEquals(
+          "kind",
+          written.at("/components/schemas/RealDiscriminatedChild/discriminator/propertyName")
+              .asText(),
+          version + " discriminator on a child of a union");
+      assertEquals(
+          "#/components/schemas/RealDiscriminatedChild",
+          written.at("/components/schemas/RealUnionOfDiscriminatedChild/oneOf/0/$ref").asText(),
+          version + " union of a discriminated child");
+      assertEquals(
+          "first",
+          written.at("/components/schemas/RealRequiredInChild/allOf/1/required/0").asText(),
+          version + " required in the child of allOf");
+      assertEquals(
+          0,
+          written.at("/components/schemas/RealEmptyBodyUnion/oneOf/0").size(),
+          version + " empty member");
+      assertEquals(
+          "string",
+          written.at("/components/schemas/RealStringWithProperties/type").asText(),
+          version + " string with properties");
+      assertTrue(
+          written.at("/components/schemas/RealStringWithProperties/properties/unit").isObject(),
+          version + " string with properties");
+      JsonNode symbols = written.at("/components/schemas/RealSymbolEnum/enum");
+      assertEquals(ShapeMatrixGenerator.SYMBOL_ENUM_VALUES.size(), symbols.size(), version + " symbols");
+      for (int i = 0; i < symbols.size(); i++) {
+        assertEquals(
+            ShapeMatrixGenerator.SYMBOL_ENUM_VALUES.get(i), symbols.get(i).asText(), version + " " + i);
+      }
+      assertEquals(
+          "anyOf",
+          written.at("/components/schemas/RealAnyOfInOneOf/oneOf/0").fieldNames().next(),
+          version + " anyOf in oneOf");
+      for (String slot : List.of("array/items", "map/additionalProperties")) {
+        JsonNode members =
+            written.at("/components/schemas/RealNullableUnionHolder/properties/" + slot + "/oneOf");
+        assertEquals("null", members.get(2).get("type").asText(), version + " nullable union " + slot);
+      }
+    }
+  }
+
+  @Test
   void theTwoDiscriminatorVariantsHaveDifferentEnumValuesInBothDocuments() {
     for (Version version : Version.values()) {
       Fixture fixture = fixture(version);
