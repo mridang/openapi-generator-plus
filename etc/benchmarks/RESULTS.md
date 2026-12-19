@@ -13,5 +13,6 @@ Measured on 2026-12-15 at e9c35ee1ea, except where noted.
 | stripe | 612 | 1538 | no result |
 | matrix | 653 | 1446 | no result |
 | github | 1301 | 1023 | no result |
+| pagerduty | 475 | 303 | passes in all 12, with no spec patch (6c33dcef75) |
 | cloudflare | 4021 | 7314 | no result |
 | lob | | | cannot generate, the spec is invalid |

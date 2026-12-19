@@ -186,6 +186,8 @@ com.example.petstore.JsonLinesStream: public java.lang.String toString()
 com.example.petstore.JsonLinesStream: public java.util.stream.Stream<T> stream()
 com.example.petstore.JsonLinesStream: public void close()
 com.example.petstore.ObjectSerializer$EncodedPart: public com.example.petstore.ObjectSerializer$EncodedPart(java.lang.Object, java.lang.String, java.util.Map<java.lang.String, java.lang.String>)
+com.example.petstore.ObjectSerializer$EncodedPart: public com.example.petstore.ObjectSerializer$EncodedPart(java.lang.Object, java.lang.String, java.util.Map<java.lang.String, java.lang.String>, com.example.petstore.ObjectSerializer$NestedEncoding)
+com.example.petstore.ObjectSerializer$EncodedPart: public com.example.petstore.ObjectSerializer$NestedEncoding nested()
 com.example.petstore.ObjectSerializer$EncodedPart: public final boolean equals(java.lang.Object)
 com.example.petstore.ObjectSerializer$EncodedPart: public final int hashCode()
 com.example.petstore.ObjectSerializer$EncodedPart: public final java.lang.String toString()
@@ -198,6 +200,26 @@ com.example.petstore.ObjectSerializer$Ipv4StringDeserializer: public java.lang.S
 com.example.petstore.ObjectSerializer$Ipv6StringDeserializer: public com.example.petstore.ObjectSerializer$Ipv6StringDeserializer()
 com.example.petstore.ObjectSerializer$Ipv6StringDeserializer: public java.lang.Object deserialize(com.fasterxml.jackson.core.JsonParser, com.fasterxml.jackson.databind.DeserializationContext) throws java.io.IOException, com.fasterxml.jackson.core.JacksonException
 com.example.petstore.ObjectSerializer$Ipv6StringDeserializer: public java.lang.String deserialize(com.fasterxml.jackson.core.JsonParser, com.fasterxml.jackson.databind.DeserializationContext) throws java.io.IOException
+com.example.petstore.ObjectSerializer$NestedEncoding: public com.example.petstore.ObjectSerializer$NestedEncoding(java.util.Map<java.lang.String, com.example.petstore.ObjectSerializer$PartEncoding>, java.util.List<com.example.petstore.ObjectSerializer$PartEncoding>, com.example.petstore.ObjectSerializer$PartEncoding)
+com.example.petstore.ObjectSerializer$NestedEncoding: public com.example.petstore.ObjectSerializer$PartEncoding item()
+com.example.petstore.ObjectSerializer$NestedEncoding: public final boolean equals(java.lang.Object)
+com.example.petstore.ObjectSerializer$NestedEncoding: public final int hashCode()
+com.example.petstore.ObjectSerializer$NestedEncoding: public final java.lang.String toString()
+com.example.petstore.ObjectSerializer$NestedEncoding: public java.util.List<com.example.petstore.ObjectSerializer$PartEncoding> prefix()
+com.example.petstore.ObjectSerializer$NestedEncoding: public java.util.Map<java.lang.String, com.example.petstore.ObjectSerializer$PartEncoding> named()
+com.example.petstore.ObjectSerializer$OrderedParts: public com.example.petstore.ObjectSerializer$OrderedParts(java.util.List<java.lang.Object>)
+com.example.petstore.ObjectSerializer$OrderedParts: public final boolean equals(java.lang.Object)
+com.example.petstore.ObjectSerializer$OrderedParts: public final int hashCode()
+com.example.petstore.ObjectSerializer$OrderedParts: public final java.lang.String toString()
+com.example.petstore.ObjectSerializer$OrderedParts: public java.util.List<java.lang.Object> parts()
+com.example.petstore.ObjectSerializer$PartEncoding: public com.example.petstore.ObjectSerializer$NestedEncoding nested()
+com.example.petstore.ObjectSerializer$PartEncoding: public com.example.petstore.ObjectSerializer$PartEncoding(java.lang.String, java.util.Map<java.lang.String, java.lang.String>)
+com.example.petstore.ObjectSerializer$PartEncoding: public com.example.petstore.ObjectSerializer$PartEncoding(java.lang.String, java.util.Map<java.lang.String, java.lang.String>, com.example.petstore.ObjectSerializer$NestedEncoding)
+com.example.petstore.ObjectSerializer$PartEncoding: public final boolean equals(java.lang.Object)
+com.example.petstore.ObjectSerializer$PartEncoding: public final int hashCode()
+com.example.petstore.ObjectSerializer$PartEncoding: public final java.lang.String toString()
+com.example.petstore.ObjectSerializer$PartEncoding: public java.lang.String contentType()
+com.example.petstore.ObjectSerializer$PartEncoding: public java.util.Map<java.lang.String, java.lang.String> headers()
 com.example.petstore.ObjectSerializer$StringDecimalDeserializer: public com.example.petstore.ObjectSerializer$StringDecimalDeserializer()
 com.example.petstore.ObjectSerializer$StringDecimalDeserializer: public java.lang.Object deserialize(com.fasterxml.jackson.core.JsonParser, com.fasterxml.jackson.databind.DeserializationContext) throws java.io.IOException, com.fasterxml.jackson.core.JacksonException
 com.example.petstore.ObjectSerializer$StringDecimalDeserializer: public java.math.BigDecimal deserialize(com.fasterxml.jackson.core.JsonParser, com.fasterxml.jackson.databind.DeserializationContext) throws java.io.IOException
@@ -6285,6 +6307,9 @@ public final class com.example.petstore.ObjectSerializer
 public final class com.example.petstore.ObjectSerializer$EncodedPart extends java.lang.Record
 public final class com.example.petstore.ObjectSerializer$Ipv4StringDeserializer extends com.fasterxml.jackson.databind.JsonDeserializer<java.lang.String>
 public final class com.example.petstore.ObjectSerializer$Ipv6StringDeserializer extends com.fasterxml.jackson.databind.JsonDeserializer<java.lang.String>
+public final class com.example.petstore.ObjectSerializer$NestedEncoding extends java.lang.Record
+public final class com.example.petstore.ObjectSerializer$OrderedParts extends java.lang.Record
+public final class com.example.petstore.ObjectSerializer$PartEncoding extends java.lang.Record
 public final class com.example.petstore.ObjectSerializer$StringDecimalDeserializer extends com.fasterxml.jackson.databind.JsonDeserializer<java.math.BigDecimal>
 public final class com.example.petstore.ObjectSerializer$StringDecimalSerializer extends com.fasterxml.jackson.databind.JsonSerializer<java.math.BigDecimal>
 public final class com.example.petstore.OpenTelemetryCallHook implements com.example.petstore.CallHook

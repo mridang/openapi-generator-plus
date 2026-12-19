@@ -576,3 +576,5 @@ loop voids
 loop wires
 loop writeOnlys
 loop writtenNullTables
+template php/ordered_parts.mustache
+loop vendorExtensions.phpView.orderedTable

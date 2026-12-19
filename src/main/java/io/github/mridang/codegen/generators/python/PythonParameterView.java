@@ -179,6 +179,13 @@ public final class PythonParameterView {
         return when(!decided(d -> present(d.valuePartContentType())));
     }
 
+    /** The Python expression of the nested encoding of a multipart part, or {@code None} when it declares none (#69). */
+    public String partNestedLiteral() {
+        final Object view = parameter.vendorExtensions.get("decided");
+        return PythonOperationView.nestedExpression(
+                view instanceof DecidedParameter ? ((DecidedParameter) view).valuePartNested() : null);
+    }
+
     /** The fixed headers of a multipart part, each with the separator that follows it. */
     public List<Map<String, Object>> partHeaders() {
         final Object view = parameter.vendorExtensions.get("decided");

@@ -15,7 +15,7 @@ PetstoreClient\AbstractApiClient::protected function isTextContentType(string $c
 PetstoreClient\AbstractApiClient::protected function jitter(): float
 PetstoreClient\AbstractApiClient::protected function maxResponseBytes(): ?int
 PetstoreClient\AbstractApiClient::protected function monotonic(): float
-PetstoreClient\AbstractApiClient::protected function multipartSource(array $body): array [doc $body: array<string|int,mixed>; return array{0: string, 1: PetstoreClient\BodySource}; throws InvalidArgumentException]
+PetstoreClient\AbstractApiClient::protected function multipartSource(PetstoreClient\OrderedParts|array $body): array [doc $body: array<string|int,mixed>; return array{0: string, 1: PetstoreClient\BodySource}; throws InvalidArgumentException]
 PetstoreClient\AbstractApiClient::protected function pause(float $seconds): void [doc $seconds: float; throws PetstoreClient\CancelledException]
 PetstoreClient\AbstractApiClient::protected function remainingTimeout(): ?float
 PetstoreClient\AbstractApiClient::protected readonly PetstoreClient\Sleeper $sleeper [doc PetstoreClient\Sleeper]

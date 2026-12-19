@@ -9,6 +9,7 @@ import static io.github.mridang.codegen.generators.helpers.ModelFixtures.object;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.nullable;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.enumOf;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.allOf;
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.github.mridang.codegen.generators.model.EnumValueKind;
@@ -679,7 +680,8 @@ class BetterCSharpCodegenTest {
     assertEquals(List.of(true), text.encodedParts());
     assertEquals(
         List.of(Map.of("contentType", "\"text/csv\"",
-            "headers", List.of(Map.of("separator", "", "name", "X-Part", "value", "a\\\"b")))),
+            "headers", List.of(Map.of("separator", "", "name", "X-Part", "value", "a\\\"b")),
+            "nestedLiteral", "null")),
         text.partTails());
   }
 
@@ -1202,4 +1204,34 @@ class BetterCSharpCodegenTest {
       assertEquals(yes, new BetterCSharpCodegen.PropertyText(model, last, "Probe").leadingSeparators());
     }
   }
+
+    @Test
+    @DisplayName("an ordered multipart body has a C# table and an Ordered argument name")
+    void anOrderedBodyHasItsCSharpTable() {
+        final org.openapitools.codegen.CodegenParameter body = new org.openapitools.codegen.CodegenParameter();
+        body.paramName = "parts";
+        body.vendorExtensions.put(io.github.mridang.codegen.generators.operation.PositionalParts.POSITIONAL, true);
+        body.vendorExtensions.put(io.github.mridang.codegen.generators.operation.PositionalParts.POSITIONAL_PREFIX,
+                List.of(Map.of("contentType", "text/plain", "headers", List.of())));
+        final org.openapitools.codegen.CodegenOperation op = new org.openapitools.codegen.CodegenOperation();
+        op.bodyParam = body;
+        final BetterCSharpCodegen.OperationText view = new BetterCSharpCodegen.OperationText(op);
+
+        assertAll(
+                () -> assertEquals(List.of("partsOrdered"), view.orderedNames()),
+                () -> assertEquals(List.of(), view.bodyNames()),
+                () -> assertEquals("ValueSerializer.PartEncodingOf(\"text/plain\", [])",
+                        view.orderedTable().get(0).get("prefixText")),
+                () -> assertEquals("null", view.orderedTable().get(0).get("itemText")));
+    }
+
+    @org.junit.jupiter.api.Test
+    @org.junit.jupiter.api.DisplayName("a nested encoding is built from its named properties (#69)")
+    void aNestedEncodingIsBuiltAsItsCall() {
+        java.util.Map<String, Object> named = java.util.Map.of("b",
+                java.util.Map.of("contentType", "text/plain", "headers", java.util.List.of()));
+        String expression = BetterCSharpCodegen.OperationText.nestedExpression(java.util.Map.of("named", named));
+        org.junit.jupiter.api.Assertions.assertTrue(expression.contains("ValueSerializer.NestedEncodingOf(new Dictionary<string, ValueSerializer.PartEncoding>"), expression);
+        org.junit.jupiter.api.Assertions.assertEquals("null", BetterCSharpCodegen.OperationText.nestedExpression(null));
+    }
 }

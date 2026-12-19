@@ -4,12 +4,15 @@ import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.operation.DecidedArgumentSlot;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
+import io.github.mridang.codegen.generators.operation.PositionalParts;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
+import org.openapitools.codegen.CodegenProperty;
 
 /**
  * What the logicless API template loops over and prints for one operation, as {@code
@@ -294,6 +297,154 @@ public final class RustOperationView {
 
     public List<Boolean> multipartBody() {
         return when(form() && op.isMultipart);
+    }
+
+    /**
+     * The value of the ordered multipart argument of the call (D287): {@code Some(...)} of the expression that builds
+     * the parts of an ordered body, or {@code None} when the body is not ordered.
+     */
+    public String orderedMultipart() {
+        final List<String> built = orderedBody();
+        return built.isEmpty() ? "None" : "Some(" + built.get(0) + ")";
+    }
+
+    /**
+     * The expression that builds the ordered multipart parts of an ordered body (D287): each item is converted by its
+     * schema type and wrapped in the encoding of its position. Empty when the body is not ordered.
+     */
+    List<String> orderedBody() {
+        final CodegenParameter body = op.bodyParam;
+        if (!PositionalParts.isOrdered(body) || op.getHasFormParams() || body == null || body.items == null) {
+            return List.of();
+        }
+        final CodegenProperty items = body.items;
+        final String part = itemPart(items, "item");
+        final List<Map<String, Object>> described = PositionalParts.prefixOf(body);
+        final List<String> prefix = new ArrayList<>();
+        for (Map<String, Object> entry : described) {
+            prefix.add(partEncodingExpression(entry));
+        }
+        final Map<String, Object> later = PositionalParts.itemOf(body);
+        final boolean nested = (later != null && later.get(PositionalParts.NESTED) != null)
+                || described.stream().anyMatch(entry -> entry.get(PositionalParts.NESTED) != null);
+        String selected = part;
+        if (nested) {
+            /* A position with a nested encoding builds its own body, so the item is chosen by its position. */
+            final StringBuilder arms = new StringBuilder("match index { ");
+            for (int i = 0; i < described.size(); i++) {
+                arms.append(i).append(" => ").append(orderedPart(described.get(i), part, items)).append(", ");
+            }
+            arms.append("_ => ").append(later == null ? part : orderedPart(later, part, items)).append(" }");
+            selected = arms.toString();
+        }
+        return List.of(body.paramName + ".iter().enumerate().map(|(index, item)| -> Result<MultipartValue, "
+                + "crate::errors::configuration_exception::ConfigurationException> { Ok(crate::api_client::ordered_multipart_part("
+                + selected + ", index, &[" + String.join(", ", prefix) + "], " + (later == null ? "None" : "Some(&"
+                + partEncodingExpression(later) + ")") + ")) }).collect::<Result<Vec<_>, _>>()?");
+    }
+
+    /** The part expression of one ordered position: its nested body when the encoding has one, else the plain part. */
+    private static String orderedPart(Map<String, Object> described, String part, CodegenProperty items) {
+        final Object nested = described.get(PositionalParts.NESTED);
+        return nested == null ? part : nestedPartExpression(nested, "item", items == null ? null : items.items);
+    }
+
+    /**
+     * The part expression of one value of a given type, which the variable {@code var} names (OpenAPI 3.2, D287).
+     *
+     * @param type the type of the value
+     * @param var the variable that holds the value
+     * @return the MultipartValue expression
+     */
+    static String itemPart(CodegenProperty type, String var) {
+        if (type.isBinary) {
+            return "MultipartValue::File(" + var + ".clone().into())";
+        }
+        if (!type.isModel && !type.isMap && !type.isArray && !type.isFreeFormObject) {
+            return "MultipartValue::Text(object_serializer::stringify(" + var + "))";
+        }
+        return "MultipartValue::Json(object_serializer::serialize(" + var + ")?)";
+    }
+
+    /**
+     * The MultipartValue expression of a nested part (OpenAPI 3.2, one level, #69): a named body is the JSON form of
+     * the value, and a positional body is each element of the value list with the encoding of its position.
+     *
+     * @param nested the described nested encoding
+     * @param source the variable that holds the part value
+     * @param elements the type of the elements of a positional body, or null
+     * @return the MultipartValue expression
+     */
+    static String nestedPartExpression(Object nested, String source, @Nullable final CodegenProperty elements) {
+        final Map<?, ?> described = (Map<?, ?>) nested;
+        if (nestedPositional(described)) {
+            final String element = elements == null ? "element" : itemPart(elements, "element");
+            return "MultipartValue::Nested { body: crate::api_client::NestedBody::Ordered { items: " + source + ".iter().map(|element| "
+                    + "-> Result<MultipartValue, crate::errors::configuration_exception::ConfigurationException> { Ok("
+                    + element + ") }).collect::<Result<Vec<_>, _>>()?, prefix: &["
+                    + String.join(", ", nestedPrefixes(described)) + "], item: " + nestedItem(described) + " } }";
+        }
+        return "MultipartValue::Nested { body: crate::api_client::NestedBody::Named { json: object_serializer::serialize(" + source
+                + ")?, named: &[" + String.join(", ", nestedNamedEntries(described)) + "] } }";
+    }
+
+    /** Whether a described nested encoding lays out its body by position rather than by name. */
+    static boolean nestedPositional(Map<?, ?> described) {
+        return !nestedPrefixes(described).isEmpty() || described.get(PositionalParts.NESTED_ITEM) != null;
+    }
+
+    /** The PartEncoding literals of the leading positions of a described nested encoding. */
+    static List<String> nestedPrefixes(Map<?, ?> described) {
+        final List<String> prefix = new ArrayList<>();
+        if (described.get(PositionalParts.NESTED_PREFIX) instanceof List) {
+            for (Object position : (List<?>) described.get(PositionalParts.NESTED_PREFIX)) {
+                prefix.add(partEncodingExpression(asStringMap(position)));
+            }
+        }
+        return prefix;
+    }
+
+    /** The literal of the later positions of a described nested encoding, or {@code None}. */
+    static String nestedItem(Map<?, ?> described) {
+        final Object item = described.get(PositionalParts.NESTED_ITEM);
+        return item == null ? "None" : "Some(&" + partEncodingExpression(asStringMap(item)) + ")";
+    }
+
+    /** The (name, PartEncoding) literals of the named properties of a described nested encoding. */
+    static List<String> nestedNamedEntries(Map<?, ?> described) {
+        final List<String> named = new ArrayList<>();
+        if (described.get(PositionalParts.NESTED_NAMED) instanceof Map) {
+            for (Map.Entry<?, ?> entry : ((Map<?, ?>) described.get(PositionalParts.NESTED_NAMED)).entrySet()) {
+                named.add("(\"" + escapeRustLiteral(String.valueOf(entry.getKey())) + "\", "
+                        + partEncodingExpression(asStringMap(entry.getValue())) + ")");
+            }
+        }
+        return named;
+    }
+
+    @SuppressWarnings("unchecked")
+    static Map<String, Object> asStringMap(final Object value) {
+        return value instanceof Map ? (Map<String, Object>) value : Map.of();
+    }
+
+    /** The PartEncoding literal of one described part encoding, with its literals escaped. */
+    static String partEncodingExpression(Map<String, Object> described) {
+        final Object contentType = described.get("contentType");
+        final String type = contentType == null ? "None" : "Some(\"" + escapeRustLiteral(contentType.toString()) + "\")";
+        final List<String> pairs = new ArrayList<>();
+        if (described.get("headers") instanceof List) {
+            for (Object row : (List<?>) described.get("headers")) {
+                final Map<?, ?> header = (Map<?, ?>) row;
+                pairs.add("(\"" + escapeRustLiteral(String.valueOf(header.get("name"))) + "\", \""
+                        + escapeRustLiteral(String.valueOf(header.get("value"))) + "\")");
+            }
+        }
+        return "crate::api_client::PartEncoding { content_type: " + type + ", headers: &[" + String.join(", ", pairs) + "] }";
+    }
+
+    /** Escapes a value for a double-quoted Rust string literal. */
+    private static String escapeRustLiteral(String value) {
+        return value.replace("\\", "\\\\").replace("\"", "\\\"");
     }
 
     public List<Boolean> urlencodedBody() {

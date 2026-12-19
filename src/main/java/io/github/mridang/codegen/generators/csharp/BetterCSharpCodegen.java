@@ -14,6 +14,7 @@ import io.github.mridang.codegen.generators.operation.DecidedOptions;
 import io.github.mridang.codegen.generators.operation.DecidedCall;
 import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
 import io.github.mridang.codegen.generators.OptionalBlock;
+import io.github.mridang.codegen.generators.operation.PositionalParts;
 import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
@@ -26,7 +27,6 @@ import io.swagger.v3.oas.models.media.Schema;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -47,9 +47,6 @@ import org.openapitools.codegen.model.ModelsMap;
 import org.openapitools.codegen.GeneratorLanguage;
 import org.openapitools.codegen.model.ModelMap;
 import org.openapitools.codegen.model.OperationsMap;
-import org.openapitools.codegen.SupportingFile;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * Generates a C# API client that uses HttpClient for transport
@@ -60,8 +57,6 @@ import org.slf4j.LoggerFactory;
  */
 @SuppressWarnings("unused")
 public class BetterCSharpCodegen extends AbstractBetterCodegen {
-
-    private static final Logger LOGGER = LoggerFactory.getLogger(BetterCSharpCodegen.class);
 
     /** The C# models are decided by the shared model generator from this data. */
     @Override
@@ -120,44 +115,37 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                 "Issue tracker URL, linked from the README."));
     }
 
-    /** Returns the generator name used to select this codegen via the {@code -g} flag. */
     @Override
     public String getName() {
         return "csharp-plus";
     }
 
-    /** Returns a short description shown in the help output. */
     @Override
     public String getHelp() {
         return "Generates a minimal C# client with System.Text.Json.";
     }
 
-    /** {@inheritDoc} */
     @Override
     public GeneratorLanguage generatorLanguage() {
         return GeneratorLanguage.C_SHARP;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getTestFixturesDir() {
         return "Test/Resources";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getSpecDir() {
         return "Spec";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getFormatterDockerImage() {
         // .NET 10 SDK has the matching dotnet-format tooling for net10.0 targets.
         return "mcr.microsoft.com/dotnet/sdk:10.0@sha256:c0790639332692a0d56cdd81ed581cfd24d040d9839764c138994866df89a3b6";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String[] getFormatterCommands() {
         // csharpier is the deterministic C# formatter (and the only one the
@@ -215,9 +203,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                         "escapeXml",
                         (fragment, writer) ->
                                 writer.write(continueDocCommentLines(io.github.mridang.codegen.generators.model.DocText.Escape.XML.apply(fragment.execute()))))
-                .put(
-                        "escapeXmlText",
-                        (fragment, writer) -> writer.write(io.github.mridang.codegen.generators.model.DocText.Escape.XML.apply(fragment.execute())))
                 .put(
                         "stringLiteral",
                         (fragment, writer) -> writer.write(escapeStringLiteralBody(fragment.execute())));
@@ -519,13 +504,11 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         });
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getSourceFolder() {
         return sourceFolder;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String httpAwareAuthenticatorStem() {
         return "i_http_aware_authenticator";
@@ -542,26 +525,21 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         return "IAuthenticator";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getAuthDir() {
         return Path.of(sourceFolder, packageName.replace(".", "/"), "Auth").toString();
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getOAuthDir() {
         return Path.of(getAuthDir(), "OAuth").toString();
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String toAuthFilename(String stem) {
         return pascalAuthFilename(stem, ".cs");
     }
 
-    /* {@inheritDoc} */
-    /** {@inheritDoc} */
     @Override
     protected void planOAuthTestFiles() {
         filePlan.when(FileCondition.TESTS, () -> {
@@ -748,7 +726,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         return tuple == null ? super.toModelName(name) : tuple.typeText();
     }
 
-    /** {@inheritDoc} */
     @Override
     protected boolean mintsOptionsForEveryOperation() {
         return true;
@@ -765,7 +742,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         return Set.of("ToString", "Equals", "GetHashCode", "GetType", "MemberwiseClone", "Finalize");
     }
 
-    /** {@inheritDoc} */
     @Override
     protected boolean completeOptions(DecidedOptions options) {
         final List<CodegenParameter> optionsParams = options.parameters();
@@ -809,20 +785,17 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                 ? "cursor" : "this." + param.get("pascalParamName"));
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String errorSchemaTemplate() {
         return "errors/SchemaException.mustache";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String errorSchemaFilePath(String className) {
         return Path.of(outputFolder, sourceFolder, packageName.replace(".", "/"), "Errors", className + ".cs")
                 .toString();
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getOptionsFilePath(String operationId, String optionsClassName) {
         return Path.of(
@@ -871,9 +844,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             ops.get(i).vendorExtensions.put("csFollowed", OptionalBlock.when(i < ops.size() - 1));
         }
         for (final CodegenOperation op : ops) {
-            if (op.vendorExtensions == null) {
-                op.vendorExtensions = new HashMap<>();
-            }
             final Object existing = op.vendorExtensions.get("op");
             final Map<String, Object> deco =
                     existing instanceof Map ? (Map<String, Object>) existing : new HashMap<>();
@@ -1644,7 +1614,81 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         /** The name of the body argument of an operation that sends a body as it is. */
         public List<String> bodyNames() {
-            return OptionalBlock.of(!op.getHasFormParams() && op.bodyParam != null ? op.bodyParam.paramName : null);
+            return OptionalBlock.of(!op.getHasFormParams() && op.bodyParam != null
+                    && !PositionalParts.isOrdered(op.bodyParam) ? op.bodyParam.paramName : null);
+        }
+
+        /** The argument of an ordered multipart body (D287): its name with the Ordered suffix. */
+        public List<String> orderedNames() {
+            return PositionalParts.isOrdered(op.bodyParam)
+                    ? List.of(op.bodyParam.paramName + "Ordered") : List.of();
+        }
+
+        /**
+         * The ordered multipart body for the prelude (D287): its argument name, the C# expression of each leading
+         * position's encoding (with the separator before it) and of the later positions'. Empty when none.
+         */
+        public List<Map<String, Object>> orderedTable() {
+            if (!PositionalParts.isOrdered(op.bodyParam)) {
+                return List.of();
+            }
+            return List.of(io.github.mridang.codegen.generators.operation.PositionalParts.orderedRow(op.bodyParam,
+                    described -> partEncodingExpression(described), "", "null"));
+        }
+
+        /** The ValueSerializer.PartEncodingOf call of one described part encoding, with its literals escaped. */
+        private static String partEncodingExpression(Map<String, Object> described) {
+            final Object contentType = described.get("contentType");
+            final String type = contentType == null ? "null"
+                    : "\"" + escapeStringLiteralBody(contentType.toString()) + "\"";
+            final List<String> pairs = new ArrayList<>();
+            if (described.get("headers") instanceof List) {
+                for (Object row : (List<?>) described.get("headers")) {
+                    final Map<?, ?> header = (Map<?, ?>) row;
+                    pairs.add("(\"" + escapeStringLiteralBody(String.valueOf(header.get("name"))) + "\", \""
+                            + escapeStringLiteralBody(String.valueOf(header.get("value"))) + "\")");
+                }
+            }
+            final String nested = described.get(PositionalParts.NESTED) == null ? ""
+                    : ", " + nestedExpression(described.get(PositionalParts.NESTED));
+            return "ValueSerializer.PartEncodingOf(" + type + ", [" + String.join(", ", pairs) + "]" + nested + ")";
+        }
+
+        /**
+         * The C# expression of a described nested encoding (#69): its named parts, its leading and later positions.
+         *
+         * @param nested the described nested encoding, or null
+         * @return the {@code ValueSerializer.NestedEncodingOf} call, or {@code "null"}
+         */
+        public static String nestedExpression(@Nullable final Object nested) {
+            if (!(nested instanceof Map)) {
+                return "null";
+            }
+            final Map<?, ?> described = (Map<?, ?>) nested;
+            final List<String> named = new ArrayList<>();
+            if (described.get(PositionalParts.NESTED_NAMED) instanceof Map) {
+                for (Map.Entry<?, ?> entry : ((Map<?, ?>) described.get(PositionalParts.NESTED_NAMED)).entrySet()) {
+                    named.add("[\"" + escapeStringLiteralBody(String.valueOf(entry.getKey())) + "\"] = "
+                            + partEncodingExpression(asStringMap(entry.getValue())));
+                }
+            }
+            final List<String> prefix = new ArrayList<>();
+            if (described.get(PositionalParts.NESTED_PREFIX) instanceof List) {
+                for (Object position : (List<?>) described.get(PositionalParts.NESTED_PREFIX)) {
+                    prefix.add(partEncodingExpression(asStringMap(position)));
+                }
+            }
+            final Object item = described.get(PositionalParts.NESTED_ITEM);
+            final String dictionary = named.isEmpty()
+                    ? "new Dictionary<string, ValueSerializer.PartEncoding>()"
+                    : "new Dictionary<string, ValueSerializer.PartEncoding> { " + String.join(", ", named) + " }";
+            return "ValueSerializer.NestedEncodingOf(" + dictionary + ", [" + String.join(", ", prefix) + "], "
+                    + (item == null ? "null" : partEncodingExpression(asStringMap(item))) + ")";
+        }
+
+        @SuppressWarnings("unchecked")
+        private static Map<String, Object> asStringMap(@Nullable final Object value) {
+            return value instanceof Map ? (Map<String, Object>) value : Map.of();
         }
 
         /** The body argument of an operation that sends nothing. */
@@ -2246,7 +2290,8 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return List.of(Map.of(
                     "contentType", truthy(contentType)
                             ? "\"" + escapeStringLiteralBody(String.valueOf(contentType)) + "\"" : "null",
-                    "headers", headers));
+                    "headers", headers,
+                    "nestedLiteral", OperationText.nestedExpression(decided().valuePartNested())));
         }
     }
 
@@ -2404,7 +2449,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
     }
 
 
-    /** {@inheritDoc} */
     @Override
     protected ResponseHeaderDialect responseHeaderDialect() {
         /* A header read as a string is typed string, so a format the parser does not read never gives a
@@ -2425,7 +2469,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
     }
 
 
-    /** How the constraint validator of the language is written. */
     @Override
     protected io.github.mridang.codegen.generators.ConstraintSyntax constraintSyntax() {
         return io.github.mridang.codegen.generators.ConstraintSyntax.declare()

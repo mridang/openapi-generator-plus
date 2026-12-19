@@ -492,6 +492,7 @@ abstract class BaseApi {
                             body is BodySource ||
                             contentType.startsWith("image/") ||
                             "application/octet-stream" == contentType -> body
+                        contentType.startsWith("multipart/") && body is ValueSerializer.OrderedParts -> body
                         contentType.startsWith("multipart/") && body is Map<*, *> ->
                             /* allowReserved has no effect on a multipart part: send the value unchanged.
                              * A declared part encoding stays wrapped for the multipart writer. */

@@ -5,6 +5,7 @@ import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.operation.DecidedArgumentSlot;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
+import io.github.mridang.codegen.generators.operation.PositionalParts;
 import io.swagger.v3.oas.models.ExternalDocumentation;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -610,10 +611,81 @@ public final class GoOperationView {
         return OptionalBlock.when(decided().opFormFields());
     }
 
-    /** The name of the argument that is the request body, when one is. */
+    /** The name of the argument that is the request body, when one is (an ordered body is not, D287). */
     public List<String> argumentBodies() {
         return OptionalBlock.of(!decided().opFormFields() && !op.getHasFormParams() && op.bodyParam != null
-                ? op.bodyParam.paramName : null);
+                && !PositionalParts.isOrdered(op.bodyParam) ? op.bodyParam.paramName : null);
+    }
+
+    /**
+     * The ordered multipart body (D287) for the prelude: its argument name, the Go expression of each leading
+     * position's encoding and of the later positions'. Empty when the body is not ordered.
+     */
+    public List<Map<String, Object>> orderedTable() {
+        if (!PositionalParts.isOrdered(op.bodyParam) || decided().opFormFields() || op.getHasFormParams()) {
+            return List.of();
+        }
+        return List.of(io.github.mridang.codegen.generators.operation.PositionalParts.orderedRow(op.bodyParam,
+                described -> partEncodingExpression(described), "&", "nil"));
+    }
+
+    /** The partEncoding literal of one described part encoding, with its literals escaped. */
+    private static String partEncodingExpression(Map<String, Object> described) {
+        final Object contentType = described.get("contentType");
+        final String type = contentType == null ? "" : escapeGoLiteral(contentType.toString());
+        final List<String> pairs = new ArrayList<>();
+        if (described.get("headers") instanceof List) {
+            for (Object row : (List<?>) described.get("headers")) {
+                final Map<?, ?> header = (Map<?, ?>) row;
+                pairs.add("{\"" + escapeGoLiteral(String.valueOf(header.get("name"))) + "\", \""
+                        + escapeGoLiteral(String.valueOf(header.get("value"))) + "\"}");
+            }
+        }
+        final String nested = described.get(PositionalParts.NESTED) == null ? ""
+                : ", nested: " + nestedExpression(described.get(PositionalParts.NESTED));
+        return "partEncoding{contentType: \"" + type + "\", headers: [][2]string{" + String.join(", ", pairs) + "}"
+                + nested + "}";
+    }
+
+    /**
+     * The Go expression of a described nested encoding (OpenAPI 3.2, #69): its named properties, its leading and
+     * later positions.
+     *
+     * @param nested the described nested encoding, or null
+     * @return the nestedEncoding literal, or {@code "nil"}
+     */
+    public static String nestedExpression(@Nullable final Object nested) {
+        if (!(nested instanceof Map)) {
+            return "nil";
+        }
+        final Map<?, ?> described = (Map<?, ?>) nested;
+        final List<String> named = new ArrayList<>();
+        if (described.get(PositionalParts.NESTED_NAMED) instanceof Map) {
+            for (Map.Entry<?, ?> entry : ((Map<?, ?>) described.get(PositionalParts.NESTED_NAMED)).entrySet()) {
+                named.add("\"" + escapeGoLiteral(String.valueOf(entry.getKey())) + "\": "
+                        + partEncodingExpression(asStringMap(entry.getValue())));
+            }
+        }
+        final List<String> prefix = new ArrayList<>();
+        if (described.get(PositionalParts.NESTED_PREFIX) instanceof List) {
+            for (Object position : (List<?>) described.get(PositionalParts.NESTED_PREFIX)) {
+                prefix.add(partEncodingExpression(asStringMap(position)));
+            }
+        }
+        final Object item = described.get(PositionalParts.NESTED_ITEM);
+        return "&nestedEncoding{named: map[string]partEncoding{" + String.join(", ", named) + "}, prefix: []partEncoding{"
+                + String.join(", ", prefix) + "}, item: " + (item == null ? "nil" : "&" + partEncodingExpression(asStringMap(item)))
+                + "}";
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> asStringMap(@Nullable final Object value) {
+        return value instanceof Map ? (Map<String, Object>) value : Map.of();
+    }
+
+    /** Escapes a value for a double-quoted Go string literal. */
+    private static String escapeGoLiteral(String value) {
+        return value.replace("\\", "\\\\").replace("\"", "\\\"");
     }
 
     /** One item when the operation sends no body. */

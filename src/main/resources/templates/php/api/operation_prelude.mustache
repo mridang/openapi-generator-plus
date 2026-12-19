@@ -254,7 +254,7 @@
         $requestBody['{{{vendorExtensions.wireLiteral}}}'] = ValueSerializer::encodedPart(
             {{{vendorExtensions.phpFormValue}}},
             {{{vendorExtensions.phpPartContentType}}},
-            [{{#vendorExtensions.phpView.partHeaders}}{{{separator}}}'{{{name}}}' => '{{{value}}}'{{/vendorExtensions.phpView.partHeaders}}],
+            [{{#vendorExtensions.phpView.partHeaders}}{{{separator}}}'{{{name}}}' => '{{{value}}}'{{/vendorExtensions.phpView.partHeaders}}], {{{vendorExtensions.phpView.partNestedLiteral}}},
         );
 {{/vendorExtensions.phpView.requiredPart}}
 {{#vendorExtensions.phpView.requiredPlain}}
@@ -278,7 +278,7 @@
             $requestBody['{{{vendorExtensions.wireLiteral}}}'] = ValueSerializer::encodedPart(
                 {{{vendorExtensions.phpFormValue}}},
                 {{{vendorExtensions.phpPartContentType}}},
-                [{{#vendorExtensions.phpView.partHeaders}}{{{separator}}}'{{{name}}}' => '{{{value}}}'{{/vendorExtensions.phpView.partHeaders}}],
+                [{{#vendorExtensions.phpView.partHeaders}}{{{separator}}}'{{{name}}}' => '{{{value}}}'{{/vendorExtensions.phpView.partHeaders}}], {{{vendorExtensions.phpView.partNestedLiteral}}},
             );
 {{/vendorExtensions.phpView.optionalPart}}
 {{#vendorExtensions.phpView.optionalPlain}}
@@ -291,6 +291,9 @@
 {{#vendorExtensions.phpView.bodies}}
         $requestBody = ${{{.}}};
 {{/vendorExtensions.phpView.bodies}}
+{{#vendorExtensions.phpView.orderedTable}}
+        $requestBody = ValueSerializer::orderedParts(${{{argName}}}, [{{{prefixText}}}], {{{itemText}}});
+{{/vendorExtensions.phpView.orderedTable}}
 {{#vendorExtensions.phpView.bodiless}}
         $requestBody = null;
 {{/vendorExtensions.phpView.bodiless}}

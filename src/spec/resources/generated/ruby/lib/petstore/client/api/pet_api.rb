@@ -393,7 +393,7 @@ module Petstore::Client
         # @type var request_body: Hash[String, untyped]
         request_body = {}
         request_body['files'] = options&.files
-        request_body['metadata'] = ::Petstore::Client::ValueSerializer.encoded_part(options&.metadata, 'application/json', [])
+        request_body['metadata'] = ::Petstore::Client::ValueSerializer.encoded_part(options&.metadata, 'application/json', [], nil)
         invoke_api_for_result(
           :POST, path, query_params, header_params, request_body,
           ['application/json'],
@@ -556,7 +556,7 @@ module Petstore::Client
         # @type var request_body: Hash[String, untyped]
         request_body = {}
         request_body['file'] = options&.file
-        request_body['caption'] = ::Petstore::Client::ValueSerializer.encoded_part(options.caption, 'text/markdown', [['X-Caption-Format', 'commonmark']]) unless options.nil? || options.caption.nil?
+        request_body['caption'] = ::Petstore::Client::ValueSerializer.encoded_part(options.caption, 'text/markdown', [['X-Caption-Format', 'commonmark']], nil) unless options.nil? || options.caption.nil?
         invoke_api_for_result(
           :POST, path, query_params, header_params, request_body,
           ['application/json'],
@@ -3182,7 +3182,7 @@ module Petstore::Client
           )
         end
         request_body['limits'] = options.limits unless options.nil? || options.limits.nil?
-        request_body['labels'] = ::Petstore::Client::ValueSerializer.encoded_part(options.labels, 'application/json', []) unless options.nil? || options.labels.nil?
+        request_body['labels'] = ::Petstore::Client::ValueSerializer.encoded_part(options.labels, 'application/json', [], nil) unless options.nil? || options.labels.nil?
         invoke_api_for_result(
           :POST, path, query_params, header_params, request_body,
           ['application/json'],

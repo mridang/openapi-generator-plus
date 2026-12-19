@@ -174,6 +174,14 @@ internal object ValueSerializer {
         val value: Any,
         val contentType: String?,
         val headers: Map<String, String>,
+        val nested: NestedEncoding? = null,
+    )
+
+    /** The encoding of a nested multipart body (OpenAPI 3.2, one level, #69): by property name or by position. */
+    data class NestedEncoding(
+        val named: Map<String, PartEncoding>,
+        val prefix: List<PartEncoding>,
+        val item: PartEncoding?,
     )
 
     /**
@@ -189,7 +197,47 @@ internal object ValueSerializer {
         value: Any?,
         contentType: String?,
         headers: Map<String, String>,
-    ): Any? = if (value == null) null else EncodedPart(value, contentType, headers)
+        nested: NestedEncoding? = null,
+    ): Any? = if (value == null) null else EncodedPart(value, contentType, headers, nested)
+
+    /** The nested encoding of a multipart part (#69). */
+    fun nestedEncoding(
+        named: Map<String, PartEncoding>,
+        prefix: List<PartEncoding>,
+        item: PartEncoding?,
+    ): NestedEncoding = NestedEncoding(named, prefix, item)
+
+    /** The encoding of one position of an ordered multipart body (OpenAPI 3.2, D287). */
+    data class PartEncoding(
+        val contentType: String?,
+        val headers: Map<String, String>,
+        val nested: NestedEncoding? = null,
+    )
+
+    /** The parts of an ordered multipart body, in order; each is its plain value or an [EncodedPart]. */
+    data class OrderedParts(
+        val parts: List<Any?>,
+    )
+
+    /** The encoding of one position from its Content-Type and its headers, in declaration order. */
+    fun partEncoding(
+        contentType: String?,
+        headers: List<Pair<String, String>>,
+        nested: NestedEncoding? = null,
+    ): PartEncoding = PartEncoding(contentType, headers.toMap(), nested)
+
+    /** Pairs each item with the encoding of its position: the leading positions take [prefix], the rest [item]. */
+    fun orderedParts(
+        items: List<Any?>,
+        prefix: List<PartEncoding>,
+        item: PartEncoding?,
+    ): OrderedParts =
+        OrderedParts(
+            items.mapIndexed { index, value ->
+                val encoding = if (index < prefix.size) prefix[index] else item
+                if (value == null || encoding == null) value else EncodedPart(value, encoding.contentType, encoding.headers, encoding.nested)
+            },
+        )
 
     /**
      * Returns the value inside an [AllowReservedValue] or [EncodedPart]
