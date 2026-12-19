@@ -1964,7 +1964,7 @@ public abstract class AbstractBetterCodegen extends SlimCodegenBase {
      * hard-coding them in Java.
      *
      * <p>Entries are lowercased (and thereby deduped) because
-     * {@link DefaultCodegen#isReservedWord} looks up the candidate name with
+     * {@link SlimCodegenBase#isReservedWord} looks up the candidate name with
      * {@code reservedWords.contains(name.toLowerCase(Locale.ROOT))}. A
      * verbatim uppercase-only entry (e.g. Ruby {@code __FILE__}, Swift
      * {@code didSet}/{@code willSet}/{@code Type}, Dart {@code Function}) could
@@ -7445,7 +7445,7 @@ public abstract class AbstractBetterCodegen extends SlimCodegenBase {
     }
 
     /**
-     * Overrides {@link DefaultCodegen#fromProperty} so that named plural
+     * Overrides {@link SlimCodegenBase#fromProperty} so that named plural
      * examples declared on a schema (OAS 3.1 {@code examples} list or the
      * {@code x-examples} extension on OAS 3.0 schemas) are carried through
      * into a Mustache-iterable list stored at
@@ -7629,7 +7629,7 @@ public abstract class AbstractBetterCodegen extends SlimCodegenBase {
 
     /**
      * Translates OpenAPI 3.1 {@code const} schemas into the existing
-     * single-value enum codepath. Upstream {@link DefaultCodegen}
+     * single-value enum codepath. Upstream {@link SlimCodegenBase}
      * acknowledges {@code const} is unsupported (see its own warning:
      * "Maybe it's a const (not yet supported) in openapi v3.1 spec.");
      * this hook fills the gap by treating a property with a non-null

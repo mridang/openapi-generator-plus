@@ -91,7 +91,9 @@ import static org.openapitools.codegen.utils.CamelizeOption.LOWERCASE_FIRST_LETT
 import static org.openapitools.codegen.utils.OnceLogger.once;
 import static org.openapitools.codegen.utils.StringUtils.*;
 
-@SuppressWarnings({"all", "rawtypes", "unchecked", "deprecation", "removal"})
+// Code copied from upstream DefaultCodegen 7.14.0 and kept close to it: the listed lint and Error Prone
+// checks name the idioms it uses (raw Schema types, == false, split), not defects in this repository.
+@SuppressWarnings({"rawtypes", "unchecked", "deprecation", "removal", "BooleanLiteral", "UnnecessaryParentheses", "EmptyBlockTag", "ReferenceEquality", "UnusedVariable", "StringSplitter", "OperatorPrecedence", "ObjectEqualsForPrimitives", "MixedMutabilityReturnType", "JdkObsolete", "EqualsGetClass", "ReturnAtTheEndOfVoidFunction", "RedundantControlFlow", "ModifyCollectionInEnhancedForLoop", "EmptyCatch"})
 public abstract class SlimCodegenBase implements CodegenConfig {
     private final Logger LOGGER = LoggerFactory.getLogger(SlimCodegenBase.class);
     public static FeatureSet DefaultFeatureSet;
@@ -241,8 +243,6 @@ public abstract class SlimCodegenBase implements CodegenConfig {
     protected boolean enumUnknownDefaultCase = false;
     // make openapi available to all methods
     protected OpenAPI openAPI;
-    // A cache to efficiently lookup schema `toModelName()` based on the schema Key
-    private final Map<String, String> schemaKeyToModelNameCache = new HashMap<>();
     protected boolean loadDeepObjectIntoItems = true;
     // if true then baseTypes will be imported
     protected boolean importBaseType = true;
@@ -627,13 +627,7 @@ public abstract class SlimCodegenBase implements CodegenConfig {
      * @param datatype data type
      * @return the sanitized value for enum
      */
-    public String toEnumValue(String value, String datatype) {
-        if ("number".equalsIgnoreCase(datatype) || "boolean".equalsIgnoreCase(datatype)) {
-            return value;
-        } else {
-            return "\"" + escapeText(value) + "\"";
-        }
-    }
+    public abstract String toEnumValue(String value, String datatype);
 
     /**
      * Return the sanitized variable name for enum
@@ -642,19 +636,7 @@ public abstract class SlimCodegenBase implements CodegenConfig {
      * @param datatype data type
      * @return the sanitized variable name for enum
      */
-    public String toEnumVarName(String value, String datatype) {
-        if (value.length() == 0) {
-            return "EMPTY";
-        }
-        String var = value.replaceAll("\\W+", "_").toUpperCase(Locale.ROOT);
-        if (var.matches("\\d.*")) {
-            var = "_" + var;
-        }
-        if (reservedWords.contains(var)) {
-            return escapeReservedWord(var);
-        }
-        return var;
-    }
+    public abstract String toEnumVarName(String value, String datatype);
 
     public boolean specVersionGreaterThanOrEqualTo310(OpenAPI openAPI) {
         String originalSpecVersion;
@@ -684,17 +666,6 @@ public abstract class SlimCodegenBase implements CodegenConfig {
         ModelUtils.setDisallowAdditionalPropertiesIfNotPresent(true);
         // Multiple operations rely on proper type aliases, so we should always update them
         typeAliases = getAllAliases(ModelUtils.getSchemas(openAPI));
-    }
-
-    // override with any message to be shown right before the process finishes
-    @Override
-    @SuppressWarnings("static-method")
-    public void postProcess() {
-        System.out.println("############################################################################################");
-        System.out.println("# Thanks for using OpenAPI Generator.                                                      #");
-        System.out.println("# We appreciate your support! Please consider donation to help us maintain this project.   #");
-        System.out.println("# https://opencollective.com/openapi_generator/donate                                      #");
-        System.out.println("############################################################################################");
     }
 
     // override with any special post-processing
@@ -801,35 +772,6 @@ public abstract class SlimCodegenBase implements CodegenConfig {
     @SuppressWarnings("static-method")
     public String encodePath(String input) {
         return escapeText(input);
-    }
-
-    /**
-     * override with any special text escaping logic to handle unsafe
-     * characters so as to avoid code injection
-     *
-     * @param input String to be cleaned up
-     * @return string with unsafe characters removed or escaped
-     */
-    @Override
-    public String escapeUnsafeCharacters(String input) {
-        LOGGER.warn("escapeUnsafeCharacters should be overridden in the code generator with proper logic to escape " + "unsafe characters");
-        // doing nothing by default and code generator should implement
-        // the logic to prevent code injection
-        // later we'll make this method abstract to make sure
-        // code generator implements this method
-        return input;
-    }
-
-    /**
-     * Escape single and/or double quote to avoid code injection
-     *
-     * @param input String to be cleaned up
-     * @return string with quotation mark removed or escaped
-     */
-    @Override
-    public String escapeQuotationMark(String input) {
-        LOGGER.warn("escapeQuotationMark should be overridden in the code generator with proper logic to escape " + "single/double quote");
-        return input.replace("\"", "\\\"");
     }
 
     @Override
@@ -982,16 +924,6 @@ public abstract class SlimCodegenBase implements CodegenConfig {
     }
 
     @Override
-    public String apiFileFolder() {
-        return outputFolder + File.separator + apiPackage().replace('.', File.separatorChar);
-    }
-
-    @Override
-    public String modelFileFolder() {
-        return outputFolder + File.separator + modelPackage().replace('.', File.separatorChar);
-    }
-
-    @Override
     public String apiTestFileFolder() {
         return outputFolder + File.separator + testPackage().replace('.', File.separatorChar);
     }
@@ -1082,17 +1014,6 @@ public abstract class SlimCodegenBase implements CodegenConfig {
     }
 
     /**
-     * Return the file name of the Api
-     *
-     * @param name the file name of the Api
-     * @return the file name of the Api
-     */
-    @Override
-    public String toApiFilename(String name) {
-        return toApiName(name);
-    }
-
-    /**
      * Return the file name of the Api Documentation
      *
      * @param name the file name of the Api
@@ -1123,17 +1044,6 @@ public abstract class SlimCodegenBase implements CodegenConfig {
     @Override
     public String toApiVarName(String name) {
         return lowerCamelCase(name);
-    }
-
-    /**
-     * Return the capitalized file name of the model
-     *
-     * @param name the model name
-     * @return the file name of the model
-     */
-    @Override
-    public String toModelFilename(String name) {
-        return camelize(name);
     }
 
     /**
@@ -1175,13 +1085,7 @@ public abstract class SlimCodegenBase implements CodegenConfig {
      * @return the sanitized method name
      */
     @SuppressWarnings("static-method")
-    public String toOperationId(String operationId) {
-        // throw exception if method name is empty
-        if (StringUtils.isEmpty(operationId)) {
-            throw new RuntimeException("Empty method name (operationId) not allowed");
-        }
-        return operationId;
-    }
+    public abstract String toOperationId(String operationId);
 
     /**
      * Return the variable name by removing invalid characters and proper escaping if
@@ -1190,40 +1094,7 @@ public abstract class SlimCodegenBase implements CodegenConfig {
      * @param name the variable name
      * @return the sanitized variable name
      */
-    public String toVarName(final String name) {
-        // obtain the name from nameMapping directly if provided
-        if (nameMapping.containsKey(name)) {
-            return nameMapping.get(name);
-        }
-        if (reservedWords.contains(name)) {
-            return escapeReservedWord(name);
-        } else if (name.chars().anyMatch(character -> specialCharReplacements.containsKey(String.valueOf((char) character)))) {
-            return escape(name, specialCharReplacements, null, null);
-        }
-        return name;
-    }
-
-    /**
-     * Return the parameter name by removing invalid characters and proper escaping if
-     * it's a reserved word.
-     *
-     * @param name Codegen property object
-     * @return the sanitized parameter name
-     */
-    @Override
-    public String toParamName(String name) {
-        // obtain the name from parameterNameMapping directly if provided
-        if (parameterNameMapping.containsKey(name)) {
-            return parameterNameMapping.get(name);
-        }
-        name = removeNonNameElementToCamelCase(name); // FIXME: a parameter should not be assigned. Also declare the methods parameters as 'final'.
-        if (reservedWords.contains(name)) {
-            return escapeReservedWord(name);
-        } else if (name.chars().anyMatch(character -> specialCharReplacements.containsKey(String.valueOf((char) character)))) {
-            return escape(name, specialCharReplacements, null, null);
-        }
-        return name;
-    }
+    public abstract String toVarName(final String name);
 
     /**
      * Return the parameter name of array of model
@@ -1242,23 +1113,7 @@ public abstract class SlimCodegenBase implements CodegenConfig {
      * @return the Enum name
      */
     @SuppressWarnings("static-method")
-    public String toEnumName(CodegenProperty property) {
-        return StringUtils.capitalize(property.name) + "Enum";
-    }
-
-    /**
-     * Return the escaped name of the reserved word
-     *
-     * @param name the name to be escaped
-     * @return the escaped reserved word
-     * <p>
-     * throws Runtime exception as reserved word is not allowed (default behavior)
-     */
-    @Override
-    @SuppressWarnings("static-method")
-    public String escapeReservedWord(String name) {
-        throw new RuntimeException("reserved word " + name + " not allowed");
-    }
+    public abstract String toEnumName(CodegenProperty property);
 
     /**
      * Return the fully-qualified "Model" name for import
@@ -1615,12 +1470,7 @@ public abstract class SlimCodegenBase implements CodegenConfig {
      * @return string presentation of the default value of the property
      */
     @SuppressWarnings("static-method")
-    public @Nullable String toDefaultValue(Schema schema) {
-        if (schema.getDefault() != null) {
-            return schema.getDefault().toString();
-        }
-        return "null";
-    }
+    public abstract @Nullable String toDefaultValue(Schema schema);
 
     /**
      * Return the default value of the parameter
@@ -2005,43 +1855,6 @@ public abstract class SlimCodegenBase implements CodegenConfig {
     @Override
     public String toSetter(String name) {
         return "set" + getterAndSetterCapitalize(name);
-    }
-
-    /**
-     * Output the API (class) name (capitalized) ending with the specified or default suffix
-     * Return DefaultApi if name is empty
-     *
-     * @param name the name of the Api
-     * @return capitalized Api name
-     */
-    @Override
-    public String toApiName(String name) {
-        if (name.length() == 0) {
-            return "DefaultApi";
-        }
-        return camelize("_" + name + "_");
-    }
-
-    /**
-     * Converts the OpenAPI schema name to a model name suitable for the current code generator.
-     * May be overridden for each programming language.
-     * In case the name belongs to the TypeSystem it won't be renamed.
-     *
-     * @param name the name of the model
-     * @return capitalized model name
-     */
-    @Override
-    public String toModelName(final String name) {
-        // obtain the name from modelNameMapping directly if provided
-        if (modelNameMapping.containsKey(name)) {
-            return modelNameMapping.get(name);
-        }
-        if (schemaKeyToModelNameCache.containsKey(name)) {
-            return schemaKeyToModelNameCache.get(name);
-        }
-        String camelizedName = camelize("_" + name + "_");
-        schemaKeyToModelNameCache.put(name, camelizedName);
-        return camelizedName;
     }
 
 
@@ -5070,22 +4883,6 @@ public abstract class SlimCodegenBase implements CodegenConfig {
         return outputDir + File.separator + toApiFilename(uniqueTag) + suffix;
     }
 
-    private final Map<String, String> seenModelFilenames = new HashMap<String, String>();
-
-    @Override
-    public String modelFilename(String templateName, String modelName) {
-        String uniqueModelName = uniqueCaseInsensitiveString(modelName, seenModelFilenames);
-        String suffix = modelTemplateFiles().get(templateName);
-        return modelFileFolder() + File.separator + toModelFilename(uniqueModelName) + suffix;
-    }
-
-    @Override
-    public String modelFilename(String templateName, String modelName, String outputDir) {
-        String uniqueModelName = uniqueCaseInsensitiveString(modelName, seenModelFilenames);
-        String suffix = modelTemplateFiles().get(templateName);
-        return outputDir + File.separator + toModelFilename(uniqueModelName) + suffix;
-    }
-
     private final Map<String, String> seenApiDocFilenames = new HashMap<String, String>();
 
     /**
@@ -5548,22 +5345,7 @@ public abstract class SlimCodegenBase implements CodegenConfig {
         return count > 1 ? getUniqueEnumName(name + count, enumVars) : name;
     }
 
-    protected void updateEnumVarsWithExtensions(List<Map<String, Object>> enumVars, Map<String, Object> vendorExtensions, String dataType) {
-        if (vendorExtensions != null) {
-            updateEnumVarsWithExtensions(enumVars, vendorExtensions, "x-enum-varnames", "name");
-            updateEnumVarsWithExtensions(enumVars, vendorExtensions, "x-enum-descriptions", "enumDescription");
-        }
-    }
-
-    private void updateEnumVarsWithExtensions(List<Map<String, Object>> enumVars, Map<String, Object> vendorExtensions, String extensionKey, String key) {
-        if (vendorExtensions.containsKey(extensionKey)) {
-            List<String> values = (List<String>) vendorExtensions.get(extensionKey);
-            int size = Math.min(enumVars.size(), values.size());
-            for (int i = 0; i < size; i++) {
-                enumVars.get(i).put(key, values.get(i));
-            }
-        }
-    }
+    protected abstract void updateEnumVarsWithExtensions(List<Map<String, Object>> enumVars, Map<String, Object> vendorExtensions, String dataType);
 
     /**
      * If the pattern misses the delimiter, add "/" to the beginning and end
@@ -5795,11 +5577,6 @@ public abstract class SlimCodegenBase implements CodegenConfig {
         } else {
             return null;
         }
-    }
-
-    @Override
-    public CodegenType getTag() {
-        return null;
     }
 
     @Override
