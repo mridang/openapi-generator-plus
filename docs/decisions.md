@@ -1117,3 +1117,4 @@ Nothing below is decided. Each item is an open issue, and the list can change.
 ## Decision numbers in use
 
 D293 and D296 onward are free on this branch. D288 and a second D285 (the text that is D291 here) are in #487, and D289 to D292 are in the base. Shapes proposed for #268 and not built (D296 to D297 are reserved for them): `<field>ContentType` on the Options type of an operation for a multipart part whose encoding lists several types, checked against the list, and one optional `<field><Header>` field per part header with no fixed value.
+||||||| 6c33dcef75
