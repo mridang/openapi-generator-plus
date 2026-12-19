@@ -425,11 +425,6 @@ public final class DecidedModel {
             return "list".equals(bytesKind());
         }
 
-        /** True when the field holds a map of raw bytes. */
-        public boolean bytesMap() {
-            return "map".equals(bytesKind());
-        }
-
         /** True for a scalar 32-bit integer that is neither a container nor an enum. */
         public boolean int32Scalar() {
             Shape shape = marks.shape;
@@ -694,14 +689,6 @@ public final class DecidedModel {
         /** True when the value may be an explicit null. */
         public boolean nullable() {
             return nullable;
-        }
-
-        /**
-         * True when the decoder accepts the field missing: it is optional, or it has a default that
-         * fills it in.
-         */
-        public boolean absentable() {
-            return absentable;
         }
 
         /**
@@ -1712,11 +1699,6 @@ public final class DecidedModel {
         return fields.stream().anyMatch(Field::writesNullTyped);
     }
 
-    /** True when a variant holds raw bytes, or a list of them. */
-    public boolean hasByteVariants() {
-        return variants.stream().anyMatch(v -> v.bytesKind() != null);
-    }
-
     /**
      * Takes the fields of the models this one merges (an allOf that wraps a union declares none of its
      * own): each is copied so the model it came from keeps its own copy arguments.
@@ -2127,10 +2109,6 @@ public final class DecidedModel {
     @Nullable
     public String defaultText() {
         return defaultText;
-    }
-
-    public boolean equatable() {
-        return equatable;
     }
 
     public boolean hashable() {
