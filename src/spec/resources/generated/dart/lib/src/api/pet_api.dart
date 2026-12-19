@@ -1108,6 +1108,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       options.metadata,
       r'application/json',
       const <String, String>{},
+      null,
     );
     final Object requestBody = formBody;
 
@@ -1397,6 +1398,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         options.caption,
         r'text/markdown',
         const <String, String>{r'X-Caption-Format': r'commonmark'},
+        null,
       );
     }
     final Object requestBody = formBody;
@@ -5392,6 +5394,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         options.labels,
         r'application/json',
         const <String, String>{},
+        null,
       );
     }
     final Object requestBody = formBody;

@@ -27,7 +27,12 @@ import type { OpenedBody } from "./body-source.js";
 import { ObjectSerializer, isTemporalValue } from "./object-serializer.js";
 import { TransportOptions, type ContentDecoder } from "./transport-options.js";
 import { systemClock, type Clock } from "./clock.js";
-import { AllowReservedValue, EncodedPart } from "./value-serializer.js";
+import {
+  AllowReservedValue,
+  EncodedPart,
+  OrderedParts,
+  PartEncoding,
+} from "./value-serializer.js";
 import { base64Encode, concatBytes, utf8Bytes, utf8Text } from "./bytes.js";
 
 /**
@@ -1447,7 +1452,10 @@ export abstract class AbstractApiClient implements ApiClient {
       /* The multipart body is a BodySource: its parts are streamed in order, so
        * a file part is read as it is sent, and it is replayed (a retry, a 307 or
        * 308 redirect) exactly when every file part is replayable. */
-      body = this.buildMultipartBody(body as Record<string, unknown>, boundary);
+      body =
+        body instanceof OrderedParts
+          ? this.buildOrderedMultipartBody(body.parts, boundary)
+          : this.buildMultipartBody(body as Record<string, unknown>, boundary);
       wireBody = await openSource(body, mergedHeaders);
     } else if (body instanceof BodySource) {
       wireBody = await openSource(body, mergedHeaders);
@@ -2081,6 +2089,12 @@ export abstract class AbstractApiClient implements ApiClient {
        * unwrapped and sent unchanged. */
       const value: unknown =
         rawValue instanceof AllowReservedValue ? rawValue.value : rawValue;
+      if (AbstractApiClient.isNestedMultipart(encoding)) {
+        for (const item of Array.isArray(value) ? value : [value]) {
+          parts.push(...this.nestedPart(name, item, boundary, encoding));
+        }
+        continue;
+      }
       if (Array.isArray(value)) {
         for (const item of value) {
           parts.push(...this.multipartPart(name, item, boundary, encoding));
@@ -2091,6 +2105,171 @@ export abstract class AbstractApiClient implements ApiClient {
     }
     parts.push(utf8Bytes(`--${boundary}--\r\n`));
     return BodySource.composed(parts);
+  }
+
+  /**
+   * Build a multipart body from an ordered list of unnamed parts (OpenAPI 3.2, D287): each part is sent with the
+   * encoding of its position and carries no name in its Content-Disposition.
+   *
+   * @param parts the parts, in order
+   * @param boundary the multipart boundary string
+   * @returns the multipart body, a {@link BodySource}
+   */
+  private buildOrderedMultipartBody(
+    parts: ReadonlyArray<unknown>,
+    boundary: string,
+  ): BodySource {
+    const pieces: Array<Uint8Array | BodySource> = [];
+    for (const part of parts) {
+      if (part == null) continue;
+      const encoding = part instanceof EncodedPart ? part : null;
+      const raw: unknown = EncodedPart.unwrap(part);
+      const value: unknown =
+        raw instanceof AllowReservedValue ? raw.value : raw;
+      if (AbstractApiClient.isNestedMultipart(encoding)) {
+        pieces.push(...this.nestedPart(null, value, boundary, encoding));
+        continue;
+      }
+      pieces.push(...this.unnamedPart(value, boundary, encoding));
+    }
+    pieces.push(utf8Bytes(`--${boundary}--\r\n`));
+    return BodySource.composed(pieces);
+  }
+
+  /**
+   * Whether a part's declared Content-Type is multipart, the only type a nested encoding applies to (OpenAPI 3.2, #69).
+   *
+   * @param encoding the part encoding, or null
+   * @returns true when the part carries a nested encoding and a multipart Content-Type
+   */
+  private static isNestedMultipart(
+    encoding: EncodedPart | null,
+  ): encoding is EncodedPart {
+    return (
+      encoding?.nested != null &&
+      encoding.contentType != null &&
+      encoding.contentType.toLowerCase().startsWith("multipart/")
+    );
+  }
+
+  /**
+   * The pieces of a part whose nested encoding applies (OpenAPI 3.2, #69): its head with the body's own boundary, the
+   * body's parts, and their closing delimiter. A positional body takes one unnamed part per item with its position's
+   * encoding; a named body takes each property of its JSON form with the encoding declared for it. A binary property
+   * is sent as its base64 text (a recorded limit, D287).
+   *
+   * @param name the field name, or null for an unnamed part
+   * @param value the value of the part
+   * @param boundary the boundary of the enclosing body
+   * @param encoding the part encoding, carrying the nested encoding
+   * @returns the pieces of the part, in wire order
+   */
+  private nestedPart(
+    name: string | null,
+    value: unknown,
+    boundary: string,
+    encoding: EncodedPart,
+  ): Array<Uint8Array | BodySource> {
+    const nested = encoding.nested;
+    if (nested === null) {
+      throw new TypeError("nested multipart part without a nested encoding");
+    }
+    const inner = globalThis.crypto.randomUUID();
+    const disposition =
+      name === null
+        ? "form-data"
+        : `form-data; name="${name.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
+    const head =
+      `--${boundary}\r\nContent-Disposition: ${disposition}\r\nContent-Type: ${encoding.contentType}; boundary=${inner}\r\n` +
+      `${AbstractApiClient.partHeaders(null, new EncodedPart(null, null, encoding.headers))}\r\n`;
+    const pieces: Array<Uint8Array | BodySource> = [utf8Bytes(head)];
+    if (nested.prefix.length > 0 || nested.item !== null) {
+      if (!Array.isArray(value)) {
+        throw new TypeError("A nested positional encoding needs a list value");
+      }
+      const parts = value.map((item: unknown, index: number): unknown => {
+        const position: PartEncoding | null | undefined =
+          nested.prefix[index] ?? nested.item;
+        return item == null || position == null
+          ? item
+          : new EncodedPart(item, position.contentType, position.headers);
+      });
+      pieces.push(this.buildOrderedMultipartBody(parts, inner));
+    } else {
+      const fields = JSON.parse(ObjectSerializer.serialize(value)) as Record<
+        string,
+        unknown
+      >;
+      for (const [key, field] of Object.entries(fields)) {
+        const declared: PartEncoding | undefined = nested.named[key];
+        for (const item of Array.isArray(field) ? field : [field]) {
+          if (item == null) continue;
+          const structured = typeof item === "object";
+          const text =
+            typeof item === "string"
+              ? item
+              : structured
+                ? JSON.stringify(item)
+                : String(item);
+          const partEncoding =
+            declared !== undefined || structured
+              ? new EncodedPart(
+                  text,
+                  declared?.contentType ??
+                    (structured ? "application/json" : null),
+                  declared?.headers ?? [],
+                )
+              : null;
+          pieces.push(...this.multipartPart(key, text, inner, partEncoding));
+        }
+      }
+      pieces.push(utf8Bytes(`--${inner}--\r\n`));
+    }
+    pieces.push(utf8Bytes("\r\n"));
+    return pieces;
+  }
+
+  /**
+   * The pieces of one unnamed part: its framing bytes, and for a file part the body source it is read from.
+   */
+  private unnamedPart(
+    value: unknown,
+    boundary: string,
+    encoding: EncodedPart | null,
+  ): Array<Uint8Array | BodySource> {
+    if (value instanceof BodySource) {
+      return [
+        utf8Bytes(
+          `--${boundary}\r\nContent-Disposition: form-data\r\n${AbstractApiClient.partHeaders("application/octet-stream", encoding)}\r\n`,
+        ),
+        value,
+        utf8Bytes("\r\n"),
+      ];
+    }
+    if (value instanceof Uint8Array) {
+      const bytes: Uint8Array = value;
+      return [
+        utf8Bytes(
+          `--${boundary}\r\nContent-Disposition: form-data\r\n${AbstractApiClient.partHeaders("application/octet-stream", encoding)}\r\n`,
+        ),
+        BodySource.fromFactory(() => bytes.stream(), bytes.size),
+        utf8Bytes("\r\n"),
+      ];
+    }
+    const isScalarObject = value instanceof Date || isTemporalValue(value);
+    if (typeof value === "object" && value !== null && !isScalarObject) {
+      const json = ObjectSerializer.serialize(value);
+      return [
+        utf8Bytes(
+          `--${boundary}\r\nContent-Disposition: form-data\r\n${AbstractApiClient.partHeaders("application/json", encoding)}\r\n${json}\r\n`,
+        ),
+      ];
+    }
+    return [
+      utf8Bytes(
+        `--${boundary}\r\nContent-Disposition: form-data\r\n${AbstractApiClient.partHeaders(null, encoding)}\r\n${ObjectSerializer.stringify(value)}\r\n`,
+      ),
+    ];
   }
 
   /**
@@ -2105,6 +2284,13 @@ export abstract class AbstractApiClient implements ApiClient {
     if (body instanceof BodySource) {
       return body.replayable;
     }
+    if (body instanceof OrderedParts) {
+      return body.parts.every((part) => {
+        const raw: unknown = EncodedPart.unwrap(part);
+        const value = raw instanceof AllowReservedValue ? raw.value : raw;
+        return !(value instanceof BodySource) || value.replayable;
+      });
+    }
     if (
       body == null ||
       typeof body !== "object" ||
@@ -2117,11 +2303,22 @@ export abstract class AbstractApiClient implements ApiClient {
     return Object.values(body).every((field) => {
       const value: unknown = EncodedPart.unwrap(field);
       const items: unknown[] = Array.isArray(value) ? value : [value];
-      return items.every((item) => {
-        const unwrapped =
-          item instanceof AllowReservedValue ? item.value : item;
-        return !(unwrapped instanceof BodySource) || unwrapped.replayable;
-      });
+      const nestedParts: unknown[] =
+        field instanceof EncodedPart && field.nested !== null
+          ? items.flatMap((item) => (Array.isArray(item) ? item : []))
+          : [];
+      return (
+        items.every((item) => {
+          const unwrapped =
+            item instanceof AllowReservedValue ? item.value : item;
+          return !(unwrapped instanceof BodySource) || unwrapped.replayable;
+        }) &&
+        nestedParts.every((part) => {
+          const raw: unknown = EncodedPart.unwrap(part);
+          const unwrapped = raw instanceof AllowReservedValue ? raw.value : raw;
+          return !(unwrapped instanceof BodySource) || unwrapped.replayable;
+        })
+      );
     });
   }
 

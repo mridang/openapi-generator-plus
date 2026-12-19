@@ -18,6 +18,7 @@ use crate::api::base_api::InvokeApiParams;
 use crate::api::options::*;
 use crate::api_client::ApiClient;
 use crate::api_client::MultipartValue;
+use crate::api_client::NestedBody;
 use crate::api_result::ApiResult;
 use crate::auth::Authenticator;
 use crate::configuration::Configuration;
@@ -163,6 +164,7 @@ impl DocumentsApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "DocumentsApi.search_documents",
             method: "GET",
@@ -174,6 +176,7 @@ impl DocumentsApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "DocumentShapes",

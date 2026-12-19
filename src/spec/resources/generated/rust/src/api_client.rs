@@ -35,6 +35,9 @@ pub enum RequestBody {
     /// declaration order. A file value is a [`BodySource`] streamed as it is
     /// read; strings and JSON-serializable objects are written in memory.
     Multipart(Vec<(String, MultipartValue)>),
+    /// Ordered multipart form data (OpenAPI 3.2, D287): one unnamed part per
+    /// item, in order. Each part carries the encoding of its position.
+    OrderedMultipart(Vec<MultipartValue>),
 }
 
 /// A single value in a multipart form data body.
@@ -67,6 +70,67 @@ pub enum MultipartValue {
         /// The declared part headers as `(name, value)`, in declaration order.
         headers: Vec<(String, String)>,
     },
+    /// A part whose nested encoding applies (OpenAPI 3.2, one level, #69): its body is a multipart body of its own,
+    /// written under the multipart Content-Type its enclosing `Encoded` wrapper declares.
+    Nested {
+        /// The body of the nested multipart part.
+        body: NestedBody,
+    },
+}
+
+/// The body of a nested multipart part (OpenAPI 3.2, one level, #69).
+#[derive(Debug, Clone)]
+pub enum NestedBody {
+    /// The parts of a positional body, in order. Each item gets the encoding of its position: `prefix` for the
+    /// leading positions and `item` for the later ones.
+    Ordered {
+        /// The items, in order, not yet wrapped in the encoding of their positions.
+        items: Vec<MultipartValue>,
+        /// The encodings of the leading positions.
+        prefix: &'static [PartEncoding],
+        /// The encoding of the later positions, or `None`.
+        item: Option<&'static PartEncoding>,
+    },
+    /// The JSON form of a named body. Each property is written with the encoding declared for it.
+    Named {
+        /// The JSON object text of the body.
+        json: String,
+        /// The encodings of the named properties, by name.
+        named: &'static [(&'static str, PartEncoding)],
+    },
+}
+
+/// The encoding of one position of an ordered multipart body (D287): the
+/// declared part Content-Type (`None` when there is none) and the fixed part
+/// headers in declaration order.
+#[derive(Debug, Clone, Copy)]
+pub struct PartEncoding {
+    /// The declared part `Content-Type`, or `None`.
+    pub content_type: Option<&'static str>,
+    /// The declared part headers as `(name, value)`, in declaration order.
+    pub headers: &'static [(&'static str, &'static str)],
+}
+
+/// Wraps one part of an ordered multipart body in the encoding of its position:
+/// `prefix[index]` for a leading position, else `item` (no encoding when both are absent).
+pub fn ordered_multipart_part(
+    part: MultipartValue,
+    index: usize,
+    prefix: &[PartEncoding],
+    item: Option<&PartEncoding>,
+) -> MultipartValue {
+    match prefix.get(index).or(item) {
+        None => part,
+        Some(encoding) => MultipartValue::Encoded {
+            value: Box::new(part),
+            content_type: encoding.content_type.map(str::to_string),
+            headers: encoding
+                .headers
+                .iter()
+                .map(|(name, value)| (name.to_string(), value.to_string()))
+                .collect(),
+        },
+    }
 }
 
 impl MultipartValue {
@@ -77,6 +141,12 @@ impl MultipartValue {
             MultipartValue::File(source) => source.is_replayable(),
             MultipartValue::List(items) => items.iter().all(MultipartValue::is_replayable),
             MultipartValue::Encoded { value, .. } => value.is_replayable(),
+            MultipartValue::Nested {
+                body: NestedBody::Ordered { items, .. },
+            } => items.iter().all(MultipartValue::is_replayable),
+            MultipartValue::Nested {
+                body: NestedBody::Named { .. },
+            } => true,
             MultipartValue::Text(_) | MultipartValue::Json(_) => true,
         }
     }

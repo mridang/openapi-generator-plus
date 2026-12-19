@@ -18,6 +18,7 @@ use crate::api::base_api::InvokeApiParams;
 use crate::api::options::*;
 use crate::api_client::ApiClient;
 use crate::api_client::MultipartValue;
+use crate::api_client::NestedBody;
 use crate::api_result::ApiResult;
 use crate::auth::Authenticator;
 use crate::configuration::Configuration;
@@ -138,6 +139,7 @@ impl HealthApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "HealthApi.ping_health",
             method: "GET",
@@ -149,6 +151,7 @@ impl HealthApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["text/plain"],
             content_type: request_content_type,
             return_type: "String",
@@ -250,6 +253,7 @@ impl HealthApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "HealthApi.probe_health",
             method: "GET",
@@ -261,6 +265,7 @@ impl HealthApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["text/plain"],
             content_type: request_content_type,
             return_type: "String",

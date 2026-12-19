@@ -513,6 +513,9 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
             null or string or byte[] => true,
             BodySource source => source.IsReplayable,
             Dictionary<string, object> parts => parts.Values.All(IsReplayablePart),
+            ValueSerializer.OrderedParts ordered => ordered.Parts.All(part =>
+                part is null || IsReplayablePart(part)
+            ),
             _ => false,
         };
     }
@@ -520,6 +523,14 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
     /// <summary>Whether a multipart part, or each item of a list part, can be sent again.</summary>
     private static bool IsReplayablePart(object part)
     {
+        /* A nested positional body is replayable when every item of it is (#69). */
+        if (part is ValueSerializer.EncodedPart { Nested: not null } nestedPart)
+        {
+            return nestedPart.Value is not System.Collections.IList nestedItems
+                || nestedItems
+                    .Cast<object?>()
+                    .All(item => item is not BodySource source || source.IsReplayable);
+        }
         object value = ValueSerializer.UnwrapFormValue(part) ?? part;
         return value switch
         {
@@ -963,6 +974,11 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
                     _serializer,
                     null
                 ),
+                ValueSerializer.OrderedParts ordered => BuildOrderedContent(
+                    ordered.Parts,
+                    _serializer,
+                    null
+                ),
                 string text => CreateStringContent(text, contentType ?? "application/json"),
                 _ => CreateStringContent(body.ToString() ?? "", contentType ?? "application/json"),
             };
@@ -1035,7 +1051,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
                 /* A multipart body rebuilt for a redirect hop keeps the boundary of the first send,
                    so every hop carries the same Content-Type and the same bytes. */
                 string? multipartBoundary =
-                    body is Dictionary<string, object>
+                    body is Dictionary<string, object> || body is ValueSerializer.OrderedParts
                         ? request
                             .Content?.Headers.ContentType?.Parameters.FirstOrDefault(parameter =>
                                 string.Equals(
@@ -1226,15 +1242,20 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
                                 : System.Net.Http.Headers.MediaTypeHeaderValue.Parse(contentType)
                         );
                     }
-                    else if (nextBody is Dictionary<string, object> formParts)
+                    else if (
+                        nextBody is Dictionary<string, object>
+                        || nextBody is ValueSerializer.OrderedParts
+                    )
                     {
                         /* A multipart body is built again for every hop from its parts, so each
                            file part reopens its source and every hop carries the same bytes. */
-                        next.Content = BuildMultipartContent(
-                            formParts,
-                            _serializer,
-                            multipartBoundary
-                        );
+                        next.Content = nextBody is ValueSerializer.OrderedParts ordered
+                            ? BuildOrderedContent(ordered.Parts, _serializer, multipartBoundary)
+                            : BuildMultipartContent(
+                                (Dictionary<string, object>)nextBody,
+                                _serializer,
+                                multipartBoundary
+                            );
                         if (
                             contentType != null
                             && next.Content.Headers.ContentType != null
@@ -2011,6 +2032,184 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
         return multipart;
     }
 
+    /// <summary>
+    /// Builds a multipart body from an ordered list of unnamed parts (OpenAPI 3.2, D287). Each part is sent with the
+    /// encoding of its position and has no name in its Content-Disposition.
+    /// </summary>
+    private static MultipartFormDataContent BuildOrderedContent(
+        IReadOnlyList<object?> parts,
+        ObjectSerializer serializer,
+        string? boundary
+    )
+    {
+        MultipartFormDataContent multipart = boundary is null ? new() : new(boundary);
+        foreach (object? wrapped in parts)
+        {
+            if (wrapped is null)
+            {
+                continue;
+            }
+            ValueSerializer.EncodedPart? encoding = wrapped as ValueSerializer.EncodedPart;
+            object partValue = ValueSerializer.UnwrapFormValue(wrapped) ?? wrapped;
+            if (encoding is not null && IsNestedMultipart(encoding))
+            {
+                MultipartContent nestedContent = NestedPartContent(partValue, encoding, serializer);
+                SetPartDisposition(nestedContent, "form-data");
+                ApplyNestedHeaders(nestedContent, encoding);
+                multipart.Add(nestedContent);
+                continue;
+            }
+            HttpContent content = UnnamedPartContent(partValue, serializer);
+            SetPartDisposition(content, "form-data");
+            multipart.Add(ApplyPartEncoding(content, encoding));
+        }
+        return multipart;
+    }
+
+    /// <summary>The content of one unnamed part: a byte or file part, a text part for a scalar, or JSON for an object.</summary>
+    private static HttpContent UnnamedPartContent(object partValue, ObjectSerializer serializer)
+    {
+        HttpContent content;
+        switch (partValue)
+        {
+            case byte[] bytes:
+                content = new ByteArrayContent(bytes);
+                content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(
+                    "application/octet-stream"
+                );
+                break;
+            case BodySource source:
+                content = ContentOf(source);
+                content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(
+                    "application/octet-stream"
+                );
+                break;
+            case string text:
+                content = BuildTextPart(text);
+                break;
+            default:
+                content = ObjectSerializer.IsScalar(partValue)
+                    ? BuildTextPart(ObjectSerializer.Stringify(partValue))
+                    : CreateStringContent(serializer.Serialize(partValue), "application/json");
+                break;
+        }
+        return content;
+    }
+
+    /// <summary>Whether a part's declared Content-Type is multipart, the only type a nested encoding applies to (#69).</summary>
+    private static bool IsNestedMultipart(ValueSerializer.EncodedPart? encoding)
+    {
+        return encoding?.Nested is not null
+            && encoding.ContentType is not null
+            && encoding.ContentType.StartsWith("multipart/", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// Builds the body of a part whose nested encoding applies (#69). A positional nested body takes one unnamed
+    /// part per item with its position's encoding; a named one takes each property of its JSON form with the
+    /// encoding declared for it. A binary property is sent as its base64 text (a recorded limit, D287).
+    /// </summary>
+    private static MultipartContent NestedPartContent(
+        object value,
+        ValueSerializer.EncodedPart encoding,
+        ObjectSerializer serializer
+    )
+    {
+        ValueSerializer.NestedEncoding nested = encoding.Nested!;
+        string contentType = encoding.ContentType!;
+        string subtype = contentType[(contentType.IndexOf('/') + 1)..].Split(';')[0].Trim();
+        MultipartContent inner = new(subtype);
+        if (nested.Prefix.Count > 0 || nested.Item is not null)
+        {
+            if (value is not System.Collections.IList items)
+            {
+                throw new SerializationException("A nested positional encoding needs a list value");
+            }
+            int index = 0;
+            foreach (object? item in items)
+            {
+                ValueSerializer.PartEncoding? position =
+                    index < nested.Prefix.Count ? nested.Prefix[index] : nested.Item;
+                index++;
+                if (item is null)
+                {
+                    continue;
+                }
+                HttpContent content = UnnamedPartContent(item, serializer);
+                SetPartDisposition(content, "form-data");
+                inner.Add(
+                    ApplyPartEncoding(
+                        content,
+                        position is null
+                            ? null
+                            : new ValueSerializer.EncodedPart(
+                                item,
+                                position.ContentType,
+                                position.Headers,
+                                position.Nested
+                            )
+                    )
+                );
+            }
+            return inner;
+        }
+        using JsonDocument document = JsonDocument.Parse(serializer.Serialize(value));
+        foreach (JsonProperty property in document.RootElement.EnumerateObject())
+        {
+            _ = nested.Named.TryGetValue(property.Name, out ValueSerializer.PartEncoding? declared);
+            IEnumerable<JsonElement> items =
+                property.Value.ValueKind == JsonValueKind.Array
+                    ? property.Value.EnumerateArray().ToList()
+                    : new List<JsonElement> { property.Value };
+            foreach (JsonElement item in items)
+            {
+                if (item.ValueKind == JsonValueKind.Null)
+                {
+                    continue;
+                }
+                HttpContent content = item.ValueKind switch
+                {
+                    JsonValueKind.String => BuildTextPart(item.GetString() ?? string.Empty),
+                    JsonValueKind.Object or JsonValueKind.Array => CreateStringContent(
+                        item.GetRawText(),
+                        "application/json"
+                    ),
+                    _ => BuildTextPart(item.GetRawText()),
+                };
+                SetPartDisposition(
+                    content,
+                    "form-data; name=\"" + EscapeQuotedString(property.Name) + "\""
+                );
+                inner.Add(
+                    ApplyPartEncoding(
+                        content,
+                        declared is null
+                            ? null
+                            : new ValueSerializer.EncodedPart(
+                                property.Name,
+                                declared.ContentType,
+                                declared.Headers
+                            )
+                    )
+                );
+            }
+        }
+        return inner;
+    }
+
+    /// <summary>Writes the declared part headers of a nested part, which keeps its own multipart Content-Type.</summary>
+    private static void ApplyNestedHeaders(HttpContent part, ValueSerializer.EncodedPart encoding)
+    {
+        foreach (KeyValuePair<string, string> header in encoding.Headers)
+        {
+            _ = part.Headers.Remove(header.Key);
+            _ = part.Headers.TryAddWithoutValidation(
+                header.Key,
+                EncodeHeaderValueUtf8(header.Value)
+            );
+        }
+    }
+
     private static void AddMultipartField(
         MultipartFormDataContent multipart,
         string name,
@@ -2019,6 +2218,17 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
         ValueSerializer.EncodedPart? encoding
     )
     {
+        if (encoding is not null && IsNestedMultipart(encoding))
+        {
+            MultipartContent nestedContent = NestedPartContent(value, encoding, serializer);
+            SetPartDisposition(
+                nestedContent,
+                "form-data; name=\"" + EscapeQuotedString(name) + "\""
+            );
+            ApplyNestedHeaders(nestedContent, encoding);
+            multipart.Add(nestedContent);
+            return;
+        }
         switch (value)
         {
             case byte[] bytes:

@@ -128,6 +128,28 @@ final class ValueSerializer
     }
 
     /**
+     * Pairs each item of an ordered multipart body with the encoding of its position (OpenAPI 3.2, D287): the
+     * leading positions take $prefix in order and every later position takes $item (none when it is null).
+     *
+     * @param list<mixed>                                                     $items
+     * @param list<array{contentType: ?string, headers: array<string, string>}> $prefix
+     * @param array{contentType: ?string, headers: array<string, string>}|null $item
+     * @return OrderedParts the ordered parts
+     */
+    public static function orderedParts(array $items, array $prefix, ?array $item): OrderedParts
+    {
+        $parts = [];
+        foreach (array_values($items) as $index => $value) {
+            $encoding = $prefix[$index] ?? $item;
+            $parts[] = $value === null || $encoding === null
+                ? $value
+                : new EncodedPart($value, $encoding['contentType'], $encoding['headers'], $encoding['nested'] ?? null);
+        }
+
+        return new OrderedParts($parts);
+    }
+
+    /**
      * Wraps a multipart field value in the Content-Type and part headers its
      * OAS Encoding Object declares. A list is wrapped item by item, so every
      * part of a repeated field carries the encoding; null stays null.
@@ -137,19 +159,19 @@ final class ValueSerializer
      * @param array<string, string> $headers     the declared part headers, in declaration order
      * @return mixed the wrapped value, a list of wrapped items, or null
      */
-    public static function encodedPart(mixed $value, ?string $contentType, array $headers): mixed
+    public static function encodedPart(mixed $value, ?string $contentType, array $headers, ?array $nested = null): mixed
     {
         if ($value === null) {
             return null;
         }
         if (is_array($value)) {
             return array_map(
-                static fn (mixed $item): EncodedPart => new EncodedPart($item, $contentType, $headers),
+                static fn (mixed $item): EncodedPart => new EncodedPart($item, $contentType, $headers, $nested),
                 $value
             );
         }
 
-        return new EncodedPart($value, $contentType, $headers);
+        return new EncodedPart($value, $contentType, $headers, $nested);
     }
 
     /**

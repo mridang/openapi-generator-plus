@@ -18,6 +18,7 @@ use crate::api::base_api::InvokeApiParams;
 use crate::api::options::*;
 use crate::api_client::ApiClient;
 use crate::api_client::MultipartValue;
+use crate::api_client::NestedBody;
 use crate::api_result::ApiResult;
 use crate::auth::Authenticator;
 use crate::body_source::BodySource;
@@ -148,6 +149,7 @@ impl NoticesApi {
         let request_body = Some(serde_json::to_vec(&form_pairs)?);
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "NoticesApi.acknowledge_notice",
             method: "POST",
@@ -159,6 +161,7 @@ impl NoticesApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "NoticeAcknowledgement",
@@ -276,6 +279,7 @@ impl NoticesApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "NoticesApi.attach_notice_image",
             method: "PUT",
@@ -287,6 +291,7 @@ impl NoticesApi {
             body: request_body,
             source: request_source,
             multipart,
+            ordered_multipart,
             accepts: vec![],
             content_type: request_content_type,
             return_type: "",

@@ -541,7 +541,7 @@ module Petstore::Client
       merged['User-Agent'] = user_agent if user_agent && !header?(merged, 'User-Agent')
       merged['X-Request-ID'] = SecureRandom.uuid if @transport_options.inject_request_id && !header?(merged, 'X-Request-ID')
 
-      if body.is_a?(Hash)
+      if body.is_a?(Hash) || body.is_a?(ValueSerializer::OrderedParts)
         boundary = SecureRandom.uuid
         # A multipart type the caller declared (multipart/related, say) keeps its subtype.
         declared = (merged.find { |name, _value| name.to_s.casecmp?('Content-Type') } || [nil, ''])[1].to_s
@@ -549,7 +549,7 @@ module Petstore::Client
         subtype = 'multipart/form-data' unless subtype.match?(%r{\Amultipart/[#A-Za-z0-9!$&^_.+-]+\z})
         merged.delete_if { |name, _value| name.to_s.casecmp?('Content-Type') }
         merged['Content-Type'] = "#{subtype}; boundary=#{boundary}"
-        serialized_body = build_multipart_body(body, boundary)
+        serialized_body = body.is_a?(ValueSerializer::OrderedParts) ? build_ordered_multipart_body(body.parts, boundary) : build_multipart_body(body, boundary)
       elsif body.nil?
         merged.delete_if { |name, _value| name.to_s.casecmp?('Content-Type') }
         serialized_body = nil
@@ -1359,6 +1359,47 @@ module Petstore::Client
       uri_a.scheme.to_s.downcase == 'https' && uri_b.scheme.to_s.downcase == 'http'
     end
 
+    # The body of an ordered multipart form (OpenAPI 3.2, D287): one unnamed part per
+    # item, each with the encoding of its position and no name in Content-Disposition.
+    def build_ordered_multipart_body(parts, boundary)
+      # @type var pieces: Array[String | BodySource]
+      pieces = []
+      parts.each do |part|
+        next if part.nil?
+
+        encoding = part.is_a?(ValueSerializer::EncodedPart) ? part : nil
+        value = encoding ? encoding.value : part
+        pieces.concat(ordered_part_pieces(value, boundary, encoding))
+      end
+      pieces.push("--#{boundary}--\r\n".b)
+      return BodySource.composed(pieces) if pieces.any?(BodySource)
+
+      pieces.map { |piece| piece.to_s.b }.join
+    end
+
+    # The pieces of one unnamed part: its headers and bytes, and for a file part the
+    # BodySource the file is streamed from.
+    def ordered_part_pieces(value, boundary, encoding)
+      return nested_part_pieces(nil, value, encoding, boundary) if nested_encoding?(encoding)
+
+      if value.is_a?(BodySource) || value.respond_to?(:read)
+        raise ArgumentError, 'ordered multipart part: a file part takes a BodySource; wrap the stream with BodySource.once(stream)' unless value.is_a?(BodySource)
+
+        part_mime = encoding&.content_type || 'application/octet-stream'
+        header = "--#{boundary}\r\nContent-Disposition: form-data\r\n" \
+                 "Content-Type: #{part_mime}\r\n#{encoded_part_headers(encoding)}\r\n"
+        return [header.b, value, "\r\n".b]
+      end
+      if value.respond_to?(:to_hash)
+        json_str = ObjectSerializer.serialize(value)
+        return ["--#{boundary}\r\nContent-Disposition: form-data\r\n" \
+                "Content-Type: #{encoding&.content_type || 'application/json'}\r\n#{encoded_part_headers(encoding)}\r\n#{json_str}\r\n"]
+      end
+      text = ObjectSerializer.stringify(value)
+      type_line = encoding&.content_type ? "Content-Type: #{encoding.content_type}\r\n" : ''
+      ["--#{boundary}\r\nContent-Disposition: form-data\r\n#{type_line}#{encoded_part_headers(encoding)}\r\n#{text}\r\n"]
+    end
+
     # The body of a multipart form: a String when every part is in memory, or a
     # BodySource that streams the file parts as the body is sent.
     def build_multipart_body(form_parts, boundary)
@@ -1384,6 +1425,7 @@ module Petstore::Client
     # The pieces of one part: its headers and bytes, and for a file part the
     # BodySource the file is streamed from.
     def multipart_pieces(name, value, boundary, encoding = nil)
+      return nested_part_pieces(name, value, encoding, boundary) if nested_encoding?(encoding)
       return [multipart_part(name, value, boundary, encoding)] unless value.is_a?(BodySource) || value.respond_to?(:read)
       raise ArgumentError, "multipart part #{name}: a file part takes a BodySource; wrap the stream with BodySource.once(stream)" unless value.is_a?(BodySource)
 
@@ -1420,6 +1462,51 @@ module Petstore::Client
         "--#{boundary}\r\nContent-Disposition: form-data; name=\"#{safe_name}\"\r\n" \
           "#{type_line}#{extra}\r\n#{text}\r\n"
       end
+    end
+
+    # Whether a part's declared Content-Type is multipart, the only type a nested encoding applies to (#69).
+    def nested_encoding?(encoding)
+      return false if encoding.nil? || encoding.nested.nil?
+
+      encoding.content_type.to_s.downcase.start_with?('multipart/')
+    end
+
+    # The pieces of a part whose nested encoding applies (#69): its head with the nested body's own boundary, the
+    # nested parts, and their closing delimiter. A positional body takes one unnamed part per item with its
+    # position's encoding; a named body takes each property of its JSON form with the encoding declared for it.
+    # A binary property is sent as its base64 text (a recorded limit, D287).
+    def nested_part_pieces(name, value, encoding, boundary)
+      inner = SecureRandom.uuid
+      disposition = name.nil? ? 'form-data' : "form-data; name=\"#{sanitize_multipart_field_name(name)}\""
+      head = "--#{boundary}\r\nContent-Disposition: #{disposition}\r\n" \
+             "Content-Type: #{encoding.content_type}; boundary=#{inner}\r\n#{encoded_part_headers(encoding)}\r\n"
+      pieces = [head.b]
+      nested = encoding.nested
+      if !nested.prefix.empty? || !nested.item.nil?
+        raise ArgumentError, 'A nested positional encoding needs a list value' unless value.is_a?(Array)
+
+        value.each_with_index do |item, index|
+          next if item.nil?
+
+          position = index < nested.prefix.length ? nested.prefix[index] : nested.item
+          pieces.concat(ordered_part_pieces(item, inner, position))
+        end
+      else
+        JSON.parse(ObjectSerializer.serialize(value)).each do |key, field|
+          declared = nested.named[key]
+          (field.is_a?(Array) ? field : [field]).each do |item|
+            next if item.nil?
+
+            structured = item.is_a?(Hash) || item.is_a?(Array)
+            text = item.is_a?(String) ? item : JSON.generate(item)
+            content_type = declared&.content_type || (structured ? 'application/json' : nil)
+            headers = declared ? declared.headers : {}
+            pieces.concat(multipart_pieces(key, text, inner,
+                                           ValueSerializer::PartEncoding.new(content_type, headers)))
+          end
+        end
+      end
+      pieces.push("--#{inner}--\r\n".b, "\r\n".b)
     end
 
     # The part header lines an Encoding Object declares, as +Name: value+ in

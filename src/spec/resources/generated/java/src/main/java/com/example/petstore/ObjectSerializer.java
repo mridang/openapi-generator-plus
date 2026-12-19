@@ -51,6 +51,7 @@ import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.TemporalAccessor;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
 import java.util.LinkedHashMap;
@@ -467,10 +468,70 @@ public final class ObjectSerializer {
    * @param headers the declared part headers, in declaration order
    */
   public record EncodedPart(
-      Object value, @Nullable String contentType, Map<String, String> headers) {
+      Object value,
+      @Nullable String contentType,
+      Map<String, String> headers,
+      @Nullable NestedEncoding nested) {
     /** Keeps an unmodifiable copy of the headers, in declaration order. */
     public EncodedPart {
       headers = Collections.unmodifiableMap(new LinkedHashMap<>(headers));
+    }
+
+    /** A part with no nested encoding. */
+    public EncodedPart(Object value, @Nullable String contentType, Map<String, String> headers) {
+      this(value, contentType, headers, null);
+    }
+  }
+
+  /**
+   * The encoding of the parts of a nested multipart body (OpenAPI 3.2 encoding inside a multipart
+   * part, one level). A named body takes {@code named} by property name; a positional body takes
+   * {@code prefix} for its leading positions and {@code item} for the later ones.
+   *
+   * @param named the encodings of the named properties, by property name
+   * @param prefix the encodings of the leading positions
+   * @param item the encoding of the later positions, or null
+   */
+  public record NestedEncoding(
+      Map<String, PartEncoding> named, List<PartEncoding> prefix, @Nullable PartEncoding item) {
+    /** Keeps unmodifiable copies of the encodings. */
+    public NestedEncoding {
+      named = Collections.unmodifiableMap(new LinkedHashMap<>(named));
+      prefix = Collections.unmodifiableList(new ArrayList<>(prefix));
+    }
+  }
+
+  /**
+   * The encoding of one position of an ordered multipart body (OpenAPI 3.2 prefixEncoding and
+   * itemEncoding): the part's Content-Type when it declares one, and its fixed headers in
+   * declaration order.
+   *
+   * @param contentType the declared part Content-Type, or {@code null}
+   * @param headers the declared part headers as name and value pairs
+   */
+  public record PartEncoding(
+      @Nullable String contentType, Map<String, String> headers, @Nullable NestedEncoding nested) {
+    /** Keeps an unmodifiable copy of the headers, in declaration order. */
+    public PartEncoding {
+      headers = Collections.unmodifiableMap(new LinkedHashMap<>(headers));
+    }
+
+    /** A part with no nested encoding. */
+    public PartEncoding(@Nullable String contentType, Map<String, String> headers) {
+      this(contentType, headers, null);
+    }
+  }
+
+  /**
+   * The parts of an ordered multipart body, sent in order. Each part is either its plain value or
+   * an {@link EncodedPart} carrying the encoding of its position.
+   *
+   * @param parts the parts in order
+   */
+  public record OrderedParts(List<Object> parts) {
+    /** Keeps an unmodifiable copy of the parts, in order. */
+    public OrderedParts {
+      parts = Collections.unmodifiableList(new ArrayList<>(parts));
     }
   }
 

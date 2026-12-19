@@ -372,7 +372,9 @@ class BaseApi {
       }
       requestUrl = _appendRawQuery(requestUrl, rawQuery);
 
-      final isMultipart = multipartType != null && body is Map<String, Object?>;
+      final isMultipart =
+          multipartType != null &&
+          (body is Map<String, Object?> || body is OrderedParts);
       final headers = _headerSelector.selectHeaders(
         accepts,
         contentType,
@@ -458,6 +460,10 @@ class BaseApi {
         final boundary = _generateUuid();
         headers['Content-Type'] = '$multipartType; boundary=$boundary';
         serializedBody = _buildMultipartBody(body, boundary);
+      } else if (multipartType != null && body is OrderedParts) {
+        final boundary = _generateUuid();
+        headers['Content-Type'] = '$multipartType; boundary=$boundary';
+        serializedBody = _buildOrderedMultipartBody(body, boundary);
       } else {
         serializedBody = _serializeBody(body, contentType, rawBody: rawBody);
       }
@@ -1407,7 +1413,7 @@ class BaseApi {
 
     if (contentType == 'multipart/form-data' ||
         (_multipartTypeOf(contentType) != null &&
-            body is Map<String, Object?>)) {
+            (body is Map<String, Object?> || body is OrderedParts))) {
       return null;
     }
 
@@ -1512,9 +1518,11 @@ class BaseApi {
        * headers; a list applies them to each item. */
       String? contentType;
       var partHeaders = const <String, String>{};
+      NestedEncoding? nested;
       if (value is EncodedPart) {
         contentType = value.contentType;
         partHeaders = value.headers;
+        nested = value.nested;
         value = value.value;
       }
       /* allowReserved has no effect on a multipart body: the value is sent
@@ -1531,6 +1539,7 @@ class BaseApi {
             item,
             contentType: contentType,
             headers: partHeaders,
+            nested: nested,
           );
         }
       } else {
@@ -1541,6 +1550,7 @@ class BaseApi {
           value,
           contentType: contentType,
           headers: partHeaders,
+          nested: nested,
         );
       }
     }
@@ -1556,6 +1566,9 @@ class BaseApi {
     if (body is Map<String, Object?>) {
       return body.values.every(_fieldIsReplayable);
     }
+    if (body is OrderedParts) {
+      return body.parts.every(_fieldIsReplayable);
+    }
     return true;
   }
 
@@ -1567,6 +1580,150 @@ class BaseApi {
       return value.every(_fieldIsReplayable);
     }
     return value is! BodySource || value.isReplayable;
+  }
+
+  /// Build a multipart body from an ordered list of unnamed parts (OpenAPI 3.2, D287). Each part
+  /// is sent with the encoding of its position and carries no field name.
+  BodySource _buildOrderedMultipartBody(OrderedParts ordered, String boundary) {
+    final parts = <Object>[];
+    for (final part in ordered.parts) {
+      _appendUnnamedPart(parts, boundary, part);
+    }
+    parts.add(utf8.encode('--$boundary--\r\n'));
+    return BodySource.multipart(parts);
+  }
+
+  /// Appends one unnamed part of an ordered multipart body to [parts], with the encoding of its position.
+  void _appendUnnamedPart(List<Object> parts, String boundary, Object? part) {
+    var value = part;
+    String? contentType;
+    var partHeaders = const <String, String>{};
+    NestedEncoding? nested;
+    if (value is EncodedPart) {
+      contentType = value.contentType;
+      partHeaders = value.headers;
+      nested = value.nested;
+      value = value.value;
+    }
+    if (value is AllowReservedValue) {
+      value = value.value;
+    }
+    if (value != null && nested != null && _isMultipartType(contentType)) {
+      _appendNestedPart(
+        parts,
+        boundary,
+        'form-data',
+        value,
+        contentType!,
+        partHeaders,
+        nested,
+      );
+      return;
+    }
+    final extraHeaders = partHeaders.entries
+        .map((h) => '${h.key}: ${h.value}\r\n')
+        .join();
+    if (value is BodySource || value is List<int>) {
+      parts.add(
+        utf8.encode(
+          '--$boundary\r\nContent-Disposition: form-data\r\nContent-Type: ${contentType ?? 'application/octet-stream'}\r\n$extraHeaders\r\n',
+        ),
+      );
+      parts.add(value!);
+      parts.add(utf8.encode('\r\n'));
+    } else if (value != null && _isScalar(value)) {
+      final typeHeader = contentType == null
+          ? ''
+          : 'Content-Type: $contentType\r\n';
+      parts.add(
+        utf8.encode(
+          '--$boundary\r\nContent-Disposition: form-data\r\n$typeHeader$extraHeaders\r\n${stringify(value)}\r\n',
+        ),
+      );
+    } else if (value != null) {
+      final serialized = serialize(value);
+      parts.add(
+        utf8.encode(
+          '--$boundary\r\nContent-Disposition: form-data\r\nContent-Type: ${contentType ?? 'application/json'}\r\n$extraHeaders\r\n$serialized\r\n',
+        ),
+      );
+    }
+  }
+
+  /// Whether a declared Content-Type is multipart, the only type a nested encoding applies to (#69).
+  bool _isMultipartType(String? contentType) =>
+      contentType != null && contentType.toLowerCase().startsWith('multipart/');
+
+  /// Appends a part whose nested encoding applies (#69): its head with the nested body's own boundary, then the
+  /// nested parts, then their closing delimiter. A positional body takes one unnamed part per item with its
+  /// position's encoding; a named body takes each property of its JSON form with the encoding declared for it.
+  /// A binary property is sent as its base64 text (a recorded limit, D287).
+  void _appendNestedPart(
+    List<Object> parts,
+    String boundary,
+    String disposition,
+    Object value,
+    String contentType,
+    Map<String, String> headers,
+    NestedEncoding nested,
+  ) {
+    final inner = _generateUuid();
+    final extraHeaders = headers.entries
+        .map((h) => '${h.key}: ${h.value}\r\n')
+        .join();
+    parts.add(
+      utf8.encode(
+        '--$boundary\r\nContent-Disposition: $disposition\r\nContent-Type: $contentType; boundary=$inner\r\n$extraHeaders\r\n',
+      ),
+    );
+    if (nested.prefix.isNotEmpty || nested.item != null) {
+      if (value is! List) {
+        throw ArgumentError('A nested positional encoding needs a list value');
+      }
+      for (var index = 0; index < value.length; index++) {
+        final item = value[index];
+        if (item == null) continue;
+        final position = index < nested.prefix.length
+            ? nested.prefix[index]
+            : nested.item;
+        _appendUnnamedPart(
+          parts,
+          inner,
+          position == null
+              ? item
+              : EncodedPart(
+                  item,
+                  position.contentType,
+                  position.headers,
+                  position.nested,
+                ),
+        );
+      }
+    } else {
+      final json = jsonDecode(serialize(value)) as Map<String, Object?>;
+      for (final entry in json.entries) {
+        final declared = nested.named[entry.key];
+        final items = entry.value is List
+            ? entry.value! as List<Object?>
+            : <Object?>[entry.value];
+        for (final item in items) {
+          if (item == null) continue;
+          final structured = item is Map || item is List;
+          _appendMultipartField(
+            parts,
+            inner,
+            entry.key,
+            structured ? jsonEncode(item) : stringify(item),
+            contentType:
+                declared?.contentType ??
+                (structured ? 'application/json' : null),
+            headers: declared?.headers ?? const {},
+          );
+        }
+      }
+    }
+    parts.add(utf8.encode('--$inner--\r\n'));
+    parts.add(utf8.encode('\r\n'));
   }
 
   /// Appends one multipart field named [name] with [value] to [parts].
@@ -1582,6 +1739,7 @@ class BaseApi {
     Object? value, {
     String? contentType,
     Map<String, String> headers = const {},
+    NestedEncoding? nested,
   }) {
     /* Validate the field name on every branch (string, number, boolean,
      * JSON, binary) before it lands in Content-Disposition. The name is
@@ -1591,6 +1749,18 @@ class BaseApi {
      * the `name="..."` parameter. */
     validateMultipartFieldName(name);
     final safeName = escapeMultipartFieldName(name);
+    if (value != null && nested != null && _isMultipartType(contentType)) {
+      _appendNestedPart(
+        parts,
+        boundary,
+        'form-data; name="$safeName"',
+        value,
+        contentType!,
+        headers,
+        nested,
+      );
+      return;
+    }
     final extraHeaders = headers.entries
         .map((h) => '${h.key}: ${h.value}\r\n')
         .join();

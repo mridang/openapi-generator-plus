@@ -287,6 +287,97 @@ internal enum ValueSerializer {
     let value: Any
     let contentType: String?
     let headers: [(name: String, value: String)]
+    /// The nested encoding of the part's own multipart body (OpenAPI 3.2, one level, #69), or nil.
+    var nested: NestedEncoding? = nil
+  }
+
+  /// The nested encoding of a multipart part (OpenAPI 3.2, one level, #69): by property name in `named`, or by
+  /// position in `prefix` and `item` for a positional body. A class, so that it can refer to a ``PartEncoding``.
+  final class NestedEncoding {
+    let named: [String: PartEncoding]
+    let prefix: [PartEncoding]
+    let item: PartEncoding?
+
+    init(named: [String: PartEncoding], prefix: [PartEncoding], item: PartEncoding?) {
+      self.named = named
+      self.prefix = prefix
+      self.item = item
+    }
+  }
+
+  /// One value of the JSON form of a nested named body, kept by JSON type so that a property keeps its text form.
+  enum NestedJSONValue: Codable {
+    case null
+    case bool(Bool)
+    case int(Int)
+    case double(Double)
+    case string(String)
+    case array([NestedJSONValue])
+    case object([String: NestedJSONValue])
+
+    init(from decoder: Decoder) throws {
+      let container = try decoder.singleValueContainer()
+      if container.decodeNil() {
+        self = .null
+      } else if let value = try? container.decode(Bool.self) {
+        self = .bool(value)
+      } else if let value = try? container.decode(Int.self) {
+        self = .int(value)
+      } else if let value = try? container.decode(Double.self) {
+        self = .double(value)
+      } else if let value = try? container.decode(String.self) {
+        self = .string(value)
+      } else if let value = try? container.decode([NestedJSONValue].self) {
+        self = .array(value)
+      } else {
+        self = .object(try container.decode([String: NestedJSONValue].self))
+      }
+    }
+
+    func encode(to encoder: Encoder) throws {
+      var container = encoder.singleValueContainer()
+      switch self {
+      case .null: try container.encodeNil()
+      case .bool(let value): try container.encode(value)
+      case .int(let value): try container.encode(value)
+      case .double(let value): try container.encode(value)
+      case .string(let value): try container.encode(value)
+      case .array(let value): try container.encode(value)
+      case .object(let value): try container.encode(value)
+      }
+    }
+  }
+
+  /// The parts of an ordered multipart body (OpenAPI 3.2, D287), sent in order
+  /// without field names. Each part is its plain value or an ``EncodedPart``.
+  struct OrderedParts {
+    let parts: [Any]
+  }
+
+  /// The encoding of one position of an ordered multipart body (D287).
+  struct PartEncoding {
+    let contentType: String?
+    let headers: [(name: String, value: String)]
+    /// The nested encoding of the position's multipart body (OpenAPI 3.2, #69), or nil.
+    var nested: NestedEncoding? = nil
+  }
+
+  /// Pairs each item with the encoding of its position: the leading positions take `prefix`
+  /// in order, and every later position takes `item` (no encoding when it is nil).
+  static func orderedParts<T>(_ items: [T], prefix: [PartEncoding], item: PartEncoding?)
+    -> OrderedParts
+  {
+    let parts: [Any] = items.indices.map { index -> Any in
+      let value: Any = items[index]
+      let encoding: PartEncoding? = index < prefix.count ? prefix[index] : item
+      guard let encoding = encoding else {
+        return value
+      }
+      return EncodedPart(
+        value: value, contentType: encoding.contentType, headers: encoding.headers,
+        nested: encoding.nested)
+    }
+    return OrderedParts(parts: parts)
   }
 
   /// Wraps `value` in an ``EncodedPart``; a nil value stays nil.
@@ -298,12 +389,13 @@ internal enum ValueSerializer {
   ///   - headers: The declared part headers, in declaration order.
   /// - Returns: The value wrapped for the multipart encoder, or nil.
   static func encodedPart(
-    _ value: Any?, contentType: String?, headers: [(name: String, value: String)]
+    _ value: Any?, contentType: String?, headers: [(name: String, value: String)],
+    nested: NestedEncoding? = nil
   ) -> Any? {
     guard let value = value else {
       return nil
     }
-    return EncodedPart(value: value, contentType: contentType, headers: headers)
+    return EncodedPart(value: value, contentType: contentType, headers: headers, nested: nested)
   }
 
   /// Returns the value inside the ``EncodedPart`` and ``AllowReservedValue``
