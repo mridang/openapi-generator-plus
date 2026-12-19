@@ -421,6 +421,56 @@ class AbstractBetterCodegenTest {
     }
 
     @Test
+    void aClassNameIsAskedAgainAfterTheNumberingChanges() {
+        final AbstractBetterCodegen codegen = codegen("java");
+        codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI().components(
+                new io.swagger.v3.oas.models.Components()
+                        .addSchemas("Tag", withText())
+                        .addSchemas("tag", withText())));
+        codegen.assignUniqueModelNames(List.of("Tag", "tag"));
+        assertEquals("Tag2", codegen.toModelName("tag"));
+        assertEquals("Tag2", codegen.toModelName("tag"));
+
+        codegen.assignUniqueModelNames(List.of("tag"));
+
+        assertEquals("Tag", codegen.toModelName("tag"));
+    }
+
+    @Test
+    void generatingTwiceOnOneThreadAndOnEightGivesTheSameFiles(@org.junit.jupiter.api.io.TempDir java.nio.file.Path root)
+            throws java.io.IOException {
+        final java.util.List<String> languages = java.util.List.of("java", "php");
+        for (final String language : languages) {
+            final java.util.List<java.nio.file.Path> runs = new java.util.ArrayList<>();
+            for (final String threads : new String[] {"1", "8", "8"}) {
+                final java.nio.file.Path out = root.resolve(language + "-" + runs.size());
+                ClientGenerator.generateClient(language + "-plus",
+                        java.util.Map.of("skipFormatter", "true", "generationThreads", threads), out);
+                runs.add(out);
+            }
+            assertEquals(tree(runs.get(0)), tree(runs.get(1)), language);
+            assertEquals(tree(runs.get(1)), tree(runs.get(2)), language);
+        }
+    }
+
+    private static java.util.Map<String, String> tree(java.nio.file.Path dir) throws java.io.IOException {
+        final java.util.Map<String, String> files = new java.util.TreeMap<>();
+        try (java.util.stream.Stream<java.nio.file.Path> walk = java.nio.file.Files.walk(dir)) {
+            for (final java.nio.file.Path file : walk.filter(java.nio.file.Files::isRegularFile)
+                    .collect(java.util.stream.Collectors.toList())) {
+                files.put(dir.relativize(file).toString(), java.nio.file.Files.readString(file));
+            }
+        }
+        return files;
+    }
+
+    private static io.swagger.v3.oas.models.media.ObjectSchema withText() {
+        final io.swagger.v3.oas.models.media.ObjectSchema model = new io.swagger.v3.oas.models.media.ObjectSchema();
+        model.addProperty("text", new io.swagger.v3.oas.models.media.StringSchema());
+        return model;
+    }
+
+    @Test
     @DisplayName("a string schema declares no class, so a model named like it keeps the plain class name")
     void aSchemaThatDeclaresNoModelDoesNotNumberAModelNamedLikeIt() {
         final io.swagger.v3.oas.models.media.ObjectSchema model =
