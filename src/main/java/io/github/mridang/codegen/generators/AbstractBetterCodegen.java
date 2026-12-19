@@ -6606,6 +6606,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         option.isFormParam = false;
         option.vendorExtensions = new HashMap<>();
         option.vendorExtensions.put("partOption", true);
+        computeDocType(option, true);
         final String base = option.paramName;
         int number = 1;
         while (!taken.add(option.paramName)) {

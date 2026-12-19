@@ -309,6 +309,22 @@ AttachPetFilesRequest.static readonly __requiredNullableFields: ReadonlySet<stri
 AttachPetFilesRequest.static readonly __stringDecimalFields: ReadonlySet<string>
 AttachPetFilesRequest.static readonly __uuidFields: ReadonlySet<string>
 AttachPetFilesRequest.with(patch: Partial<AttachPetFilesRequest>): AttachPetFilesRequest
+AttachPetImageOptions.readonly image: BodySource
+AttachPetImageOptions.readonly imageContentType?: string | undefined
+AttachPetImageOptions.readonly note?: string | undefined
+AttachPetImageOptions.readonly noteXNoteId?: string | undefined
+AttachPetImageRequest.__validate(): void
+AttachPetImageRequest.constructor(data?: Partial<AttachPetImageRequest>)
+AttachPetImageRequest.equals(other: unknown): boolean
+AttachPetImageRequest.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+AttachPetImageRequest.readonly image: Uint8Array<ArrayBufferLike>
+AttachPetImageRequest.readonly note?: string | undefined
+AttachPetImageRequest.static readonly __decimalFields: ReadonlySet<string>
+AttachPetImageRequest.static readonly __propertyNames: ReadonlySet<string>
+AttachPetImageRequest.static readonly __requiredNullableFields: ReadonlySet<string>
+AttachPetImageRequest.static readonly __stringDecimalFields: ReadonlySet<string>
+AttachPetImageRequest.static readonly __uuidFields: ReadonlySet<string>
+AttachPetImageRequest.with(patch: Partial<AttachPetImageRequest>): AttachPetImageRequest
 Audit.__validate(): void
 Audit.constructor(data?: Partial<Audit>)
 Audit.equals(other: unknown): boolean
@@ -1892,6 +1908,8 @@ PetApi.appendPetNote(petId: bigint, options?: AppendPetNoteOptions, requestOptio
 PetApi.appendPetNoteWithHttpInfo(petId: bigint, options?: AppendPetNoteOptions, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApi.attachPetFiles(petId: bigint, options: AttachPetFilesOptions, requestOptions?: RequestOptions): Promise<ApiResponse>
 PetApi.attachPetFilesWithHttpInfo(petId: bigint, options: AttachPetFilesOptions, requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
+PetApi.attachPetImage(petId: bigint, options: AttachPetImageOptions, requestOptions?: RequestOptions): Promise<ApiResponse>
+PetApi.attachPetImageWithHttpInfo(petId: bigint, options: AttachPetImageOptions, requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
 PetApi.constructor(apiClient?: ApiClient, config?: Configuration, authenticator?: Authenticator | null, schemeAuthenticators?: Readonly<Record<string, Authenticator>> | null)
 PetApi.createAdoption(adoption: DeepInput<Adoption>, requestOptions?: RequestOptions): Promise<Adoption>
 PetApi.createAdoptionWithHttpInfo(adoption: DeepInput<Adoption>, requestOptions?: RequestOptions): Promise<ApiResult<Adoption>>
@@ -2020,6 +2038,8 @@ PetApiInterface.appendPetNote(petId: bigint, options?: AppendPetNoteOptions, req
 PetApiInterface.appendPetNoteWithHttpInfo(petId: bigint, options?: AppendPetNoteOptions, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApiInterface.attachPetFiles(petId: bigint, options: AttachPetFilesOptions, requestOptions?: RequestOptions): Promise<ApiResponse>
 PetApiInterface.attachPetFilesWithHttpInfo(petId: bigint, options: AttachPetFilesOptions, requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
+PetApiInterface.attachPetImage(petId: bigint, options: AttachPetImageOptions, requestOptions?: RequestOptions): Promise<ApiResponse>
+PetApiInterface.attachPetImageWithHttpInfo(petId: bigint, options: AttachPetImageOptions, requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
 PetApiInterface.createAdoption(adoption: DeepInput<Adoption>, requestOptions?: RequestOptions): Promise<Adoption>
 PetApiInterface.createAdoptionWithHttpInfo(adoption: DeepInput<Adoption>, requestOptions?: RequestOptions): Promise<ApiResult<Adoption>>
 PetApiInterface.deletePet(petId: bigint, options?: DeletePetOptions, requestOptions?: RequestOptions): Promise<void>
@@ -3763,6 +3783,7 @@ class AppendPetNoteRequest
 class ApprovedAdoption
 class ArchiveDigestAuthenticator extends DigestAuthenticator
 class AttachPetFilesRequest
+class AttachPetImageRequest
 class Audit
 class BadGatewayException<T = unknown> extends ServerException<T>
 class BadRequestException<T = unknown> extends ClientException<T>
@@ -4159,6 +4180,7 @@ interface ApiErrorOptions
 interface ApiResult<T>
 interface AppendPetNoteOptions
 interface AttachPetFilesOptions
+interface AttachPetImageOptions
 interface Authenticator
 interface CallHook
 interface CallInfo

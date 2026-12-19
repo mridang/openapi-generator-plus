@@ -412,6 +412,25 @@ AttachPetFilesRequest::bool ==(Object other)
 AttachPetFilesRequest::final String? caption
 AttachPetFilesRequest::final Uint8List file
 AttachPetFilesRequest::int get hashCode
+AttachPetImageOptions::AttachPetImageOptions({required BodySource image, String? note, String? imageContentType, String? noteXNoteId, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+AttachPetImageOptions::final BodySource image
+AttachPetImageOptions::final CancellationToken? cancellationToken
+AttachPetImageOptions::final Map<String, String>? headers
+AttachPetImageOptions::final String? imageContentType
+AttachPetImageOptions::final String? note
+AttachPetImageOptions::final String? noteXNoteId
+AttachPetImageOptions::final String? rawQuery
+AttachPetImageOptions::final int? maxRetries
+AttachPetImageOptions::final int? timeout
+AttachPetImageRequest::AttachPetImageRequest copyWith({Uint8List? image, Object? note = copyUnset})
+AttachPetImageRequest::AttachPetImageRequest({required Uint8List image, String? note})
+AttachPetImageRequest::AttachPetImageRequest.fromJson(Map<String, dynamic> json)
+AttachPetImageRequest::Map<String, dynamic> toJson()
+AttachPetImageRequest::String toString()
+AttachPetImageRequest::bool ==(Object other)
+AttachPetImageRequest::final String? note
+AttachPetImageRequest::final Uint8List image
+AttachPetImageRequest::int get hashCode
 Audit::Audit copyWith({Object? tags = copyUnset, Object? score = copyUnset, Object? payload = copyUnset})
 Audit::Audit({List<String>? tags, int? score, String? payload})
 Audit::Audit.fromJson(Map<String, dynamic> json)
@@ -2449,12 +2468,14 @@ PetAfterPage::final bool? hasMore
 PetAfterPage::int get hashCode
 PetApi::Future<Adoption> createAdoption(Adoption adoption, CreateAdoptionOptions? options)
 PetApi::Future<ApiResponse> attachPetFiles(int petId, AttachPetFilesOptions options)
+PetApi::Future<ApiResponse> attachPetImage(int petId, AttachPetImageOptions options)
 PetApi::Future<ApiResponse> setPetPreferences(int petId, SetPetPreferencesOptions options)
 PetApi::Future<ApiResponse> uploadPetCertificate(int petId, UploadPetCertificateOptions options)
 PetApi::Future<ApiResponse> uploadPetDocument(int petId, UploadPetDocumentOptions options)
 PetApi::Future<ApiResponse> uploadPetDocumentOctet(int petId, BodySource body, UploadPetDocumentOctetOptions? options)
 PetApi::Future<ApiResult<Adoption>> createAdoptionWithHttpInfo(Adoption adoption, CreateAdoptionOptions? options)
 PetApi::Future<ApiResult<ApiResponse>> attachPetFilesWithHttpInfo(int petId, AttachPetFilesOptions options)
+PetApi::Future<ApiResult<ApiResponse>> attachPetImageWithHttpInfo(int petId, AttachPetImageOptions options)
 PetApi::Future<ApiResult<ApiResponse>> setPetPreferencesWithHttpInfo(int petId, SetPetPreferencesOptions options)
 PetApi::Future<ApiResult<ApiResponse>> uploadPetCertificateWithHttpInfo(int petId, UploadPetCertificateOptions options)
 PetApi::Future<ApiResult<ApiResponse>> uploadPetDocumentOctetWithHttpInfo(int petId, BodySource body, UploadPetDocumentOctetOptions? options)
@@ -2565,12 +2586,14 @@ PetApi::Paginator<String, String> searchPetsByOwnerPages(SearchPetsByOwnerOption
 PetApi::PetApi({ApiClient? apiClient, Configuration? config, Authenticator? authenticator, Map<String, Authenticator>? schemeAuthenticators})
 PetApiInterface::Future<Adoption> createAdoption(Adoption adoption, CreateAdoptionOptions? options)
 PetApiInterface::Future<ApiResponse> attachPetFiles(int petId, AttachPetFilesOptions options)
+PetApiInterface::Future<ApiResponse> attachPetImage(int petId, AttachPetImageOptions options)
 PetApiInterface::Future<ApiResponse> setPetPreferences(int petId, SetPetPreferencesOptions options)
 PetApiInterface::Future<ApiResponse> uploadPetCertificate(int petId, UploadPetCertificateOptions options)
 PetApiInterface::Future<ApiResponse> uploadPetDocument(int petId, UploadPetDocumentOptions options)
 PetApiInterface::Future<ApiResponse> uploadPetDocumentOctet(int petId, BodySource body, UploadPetDocumentOctetOptions? options)
 PetApiInterface::Future<ApiResult<Adoption>> createAdoptionWithHttpInfo(Adoption adoption, CreateAdoptionOptions? options)
 PetApiInterface::Future<ApiResult<ApiResponse>> attachPetFilesWithHttpInfo(int petId, AttachPetFilesOptions options)
+PetApiInterface::Future<ApiResult<ApiResponse>> attachPetImageWithHttpInfo(int petId, AttachPetImageOptions options)
 PetApiInterface::Future<ApiResult<ApiResponse>> setPetPreferencesWithHttpInfo(int petId, SetPetPreferencesOptions options)
 PetApiInterface::Future<ApiResult<ApiResponse>> uploadPetCertificateWithHttpInfo(int petId, UploadPetCertificateOptions options)
 PetApiInterface::Future<ApiResult<ApiResponse>> uploadPetDocumentOctetWithHttpInfo(int petId, BodySource body, UploadPetDocumentOctetOptions? options)
@@ -4589,6 +4612,8 @@ class ArchiveDigestAuthenticator extends DigestAuthenticator
 class AttachNoticeImageOptions
 class AttachPetFilesOptions
 class AttachPetFilesRequest
+class AttachPetImageOptions
+class AttachPetImageRequest
 class Audit
 class AuditShelvesOptions
 class AuditShelvesResponse

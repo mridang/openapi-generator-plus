@@ -109,6 +109,15 @@ Petstore::Client::Api::Options::AttachPetFilesOptions#max_retries()
 Petstore::Client::Api::Options::AttachPetFilesOptions#raw_query()
 Petstore::Client::Api::Options::AttachPetFilesOptions#timeout()
 Petstore::Client::Api::Options::AttachPetFilesOptions.new(file:, caption: ?, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: AttachPetFilesOptions]
+Petstore::Client::Api::Options::AttachPetImageOptions#headers()
+Petstore::Client::Api::Options::AttachPetImageOptions#image()
+Petstore::Client::Api::Options::AttachPetImageOptions#image_content_type()
+Petstore::Client::Api::Options::AttachPetImageOptions#max_retries()
+Petstore::Client::Api::Options::AttachPetImageOptions#note()
+Petstore::Client::Api::Options::AttachPetImageOptions#note_x_note_id()
+Petstore::Client::Api::Options::AttachPetImageOptions#raw_query()
+Petstore::Client::Api::Options::AttachPetImageOptions#timeout()
+Petstore::Client::Api::Options::AttachPetImageOptions.new(image:, note: ?, image_content_type: ?, note_x_note_id: ?, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: AttachPetImageOptions]
 Petstore::Client::Api::Options::AuditShelvesOptions#headers()
 Petstore::Client::Api::Options::AuditShelvesOptions#max_retries()
 Petstore::Client::Api::Options::AuditShelvesOptions#raw_query()
@@ -778,6 +787,8 @@ Petstore::Client::Api::PetApi#append_pet_note(pet_id, options = ?) [doc param pe
 Petstore::Client::Api::PetApi#append_pet_note_with_http_info(pet_id, options = ?) [doc raise: ApiException; return: ApiResult]
 Petstore::Client::Api::PetApi#attach_pet_files(pet_id, options) [doc param pet_id: Integer; param options: AttachPetFilesOptions; raise: ApiException; return: ApiResponse]
 Petstore::Client::Api::PetApi#attach_pet_files_with_http_info(pet_id, options) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::PetApi#attach_pet_image(pet_id, options) [doc param pet_id: Integer; param options: AttachPetImageOptions; raise: ApiException; return: ApiResponse]
+Petstore::Client::Api::PetApi#attach_pet_image_with_http_info(pet_id, options) [doc raise: ApiException; return: ApiResult]
 Petstore::Client::Api::PetApi#create_adoption(adoption, options = ?) [doc param adoption: Adoption; param options: CreateAdoptionOptions; raise: ApiException; return: Adoption]
 Petstore::Client::Api::PetApi#create_adoption_with_http_info(adoption, options = ?) [doc raise: ApiException; return: ApiResult]
 Petstore::Client::Api::PetApi#delete_pet(pet_id, options = ?) [doc param pet_id: Integer; param options: DeletePetOptions; raise: ApiException; raise: ::Petstore::Client::Errors::BadRequestException; return: nil]
@@ -1506,6 +1517,16 @@ Petstore::Client::Models::AttachPetFilesRequest::JSON_KEY_MAP = Hash
 Petstore::Client::Models::AttachPetFilesRequest::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::AttachPetFilesRequest::OPENAPI_TYPES = Hash
 Petstore::Client::Models::AttachPetFilesRequest::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::AttachPetImageRequest#attribute image: File
+Petstore::Client::Models::AttachPetImageRequest#attribute note?: String
+Petstore::Client::Models::AttachPetImageRequest#inspect() [doc return: String]
+Petstore::Client::Models::AttachPetImageRequest#to_s()
+Petstore::Client::Models::AttachPetImageRequest#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: AttachPetImageRequest]
+Petstore::Client::Models::AttachPetImageRequest::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::AttachPetImageRequest::JSON_KEY_MAP = Hash
+Petstore::Client::Models::AttachPetImageRequest::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::AttachPetImageRequest::OPENAPI_TYPES = Hash
+Petstore::Client::Models::AttachPetImageRequest::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::Audit#attribute payload?: String
 Petstore::Client::Models::Audit#attribute score?: Integer
 Petstore::Client::Models::Audit#attribute tags?: Array<String>
@@ -4045,6 +4066,7 @@ class Petstore::Client::Api::Options::AddPetTreatmentOptions
 class Petstore::Client::Api::Options::AppendPetNoteOptions
 class Petstore::Client::Api::Options::AttachNoticeImageOptions
 class Petstore::Client::Api::Options::AttachPetFilesOptions
+class Petstore::Client::Api::Options::AttachPetImageOptions
 class Petstore::Client::Api::Options::AuditShelvesOptions
 class Petstore::Client::Api::Options::Auditr153Options
 class Petstore::Client::Api::Options::CountShelvesOptions
@@ -4252,6 +4274,7 @@ class Petstore::Client::Models::ApiResponse < Dry::Struct
 class Petstore::Client::Models::AppendPetNoteRequest < Dry::Struct
 class Petstore::Client::Models::ApprovedAdoption < Dry::Struct
 class Petstore::Client::Models::AttachPetFilesRequest < Dry::Struct
+class Petstore::Client::Models::AttachPetImageRequest < Dry::Struct
 class Petstore::Client::Models::Audit < Dry::Struct
 class Petstore::Client::Models::Availability
 class Petstore::Client::Models::BinaryVault < Dry::Struct
