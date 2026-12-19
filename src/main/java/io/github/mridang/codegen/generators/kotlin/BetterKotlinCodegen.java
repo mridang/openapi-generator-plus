@@ -1,12 +1,7 @@
 package io.github.mridang.codegen.generators.kotlin;
 
-import org.openapitools.codegen.CodegenServer;
 import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
-import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import io.github.mridang.codegen.generators.operation.DecidedCall;
-import org.openapitools.codegen.CodegenProperty;
-import org.openapitools.codegen.CodegenModel;
-import io.github.mridang.codegen.generators.PresenceSyntax;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.operation.MultipartFileParts;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
@@ -32,7 +27,6 @@ import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -45,7 +39,6 @@ import io.github.mridang.codegen.generators.operation.DecidedStream;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
 import org.openapitools.codegen.GeneratorLanguage;
-import org.openapitools.codegen.SupportingFile;
 import org.openapitools.codegen.model.ModelMap;
 import org.openapitools.codegen.model.ModelsMap;
 import org.openapitools.codegen.model.OperationsMap;
