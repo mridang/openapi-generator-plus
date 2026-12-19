@@ -237,6 +237,7 @@ PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task SubmitAllowance
 PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task SubmitTicket_0Async(PetstoreClient.Api.Options.SubmitTicket0Options? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task TraceMemoAsync(string memoId, PetstoreClient.Api.Options.TraceMemoOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.ApiResult<PetstoreClient.Models.Account>> CreateAccountWithHttpInfoAsync(PetstoreClient.Models.Account account, PetstoreClient.Api.Options.CreateAccountOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
+PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.ApiResult<PetstoreClient.Models.Account>> LookupAccountWithHttpInfoAsync(PetstoreClient.Api.Options.LookupAccountOptions options, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.ApiResult<PetstoreClient.Models.ApiResponse>> GetAuditTrailWithHttpInfoAsync(PetstoreClient.Api.Options.GetAuditTrailOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.ApiResult<PetstoreClient.Models.ApiResponse>> GetLedgerEntryWithHttpInfoAsync(string accountId, string pathParam, PetstoreClient.Api.Options.GetLedgerEntryOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.ApiResult<PetstoreClient.Models.AuditShelvesResponse>> AuditShelvesWithHttpInfoAsync(PetstoreClient.Api.Options.AuditShelvesOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
@@ -279,6 +280,7 @@ PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.
 PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.JsonLinesStream<PetstoreClient.Models.Order>> ExportOrdersSequenceStreamAsync(PetstoreClient.Api.Options.ExportOrdersSequenceOptions? options = null, PetstoreClient.StreamOptions? streamOptions = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.JsonLinesStream<PetstoreClient.Models.Order>> ExportOrdersStreamAsync(PetstoreClient.Api.Options.ExportOrdersOptions? options = null, PetstoreClient.StreamOptions? streamOptions = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.Models.Account> CreateAccountAsync(PetstoreClient.Models.Account account, PetstoreClient.Api.Options.CreateAccountOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
+PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.Models.Account> LookupAccountAsync(PetstoreClient.Api.Options.LookupAccountOptions options, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.Models.ApiResponse> GetAuditTrailAsync(PetstoreClient.Api.Options.GetAuditTrailOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.Models.ApiResponse> GetLedgerEntryAsync(string accountId, string pathParam, PetstoreClient.Api.Options.GetLedgerEntryOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.Models.AuditShelvesResponse> AuditShelvesAsync(PetstoreClient.Api.Options.AuditShelvesOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
@@ -762,6 +764,13 @@ PetstoreClient.Api.Options.ListPetsAfterOptions: public int? MaxRetries { get; i
 PetstoreClient.Api.Options.ListPetsAfterOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.ListPetsAfterOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.ListPetsAfterOptions: public string? StartingAfter { get; init; }
+PetstoreClient.Api.Options.LookupAccountOptions: public .ctor()
+PetstoreClient.Api.Options.LookupAccountOptions: public PetstoreClient.SecretString? XAccountPin { get; init; }
+PetstoreClient.Api.Options.LookupAccountOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.LookupAccountOptions: public int? MaxRetries { get; init; }
+PetstoreClient.Api.Options.LookupAccountOptions: public int? Timeout { get; init; }
+PetstoreClient.Api.Options.LookupAccountOptions: public required PetstoreClient.SecretString Passphrase { get; init; }
+PetstoreClient.Api.Options.LookupAccountOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.OptionsMemoOptions: public .ctor()
 PetstoreClient.Api.Options.OptionsMemoOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.OptionsMemoOptions: public int? MaxRetries { get; init; }
@@ -1131,6 +1140,7 @@ PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task SubmitAllowanceA
 PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task SubmitTicket_0Async(PetstoreClient.Api.Options.SubmitTicket0Options? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task TraceMemoAsync(string memoId, PetstoreClient.Api.Options.TraceMemoOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.ApiResult<PetstoreClient.Models.Account>> CreateAccountWithHttpInfoAsync(PetstoreClient.Models.Account account, PetstoreClient.Api.Options.CreateAccountOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
+PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.ApiResult<PetstoreClient.Models.Account>> LookupAccountWithHttpInfoAsync(PetstoreClient.Api.Options.LookupAccountOptions options, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.ApiResult<PetstoreClient.Models.ApiResponse>> GetAuditTrailWithHttpInfoAsync(PetstoreClient.Api.Options.GetAuditTrailOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.ApiResult<PetstoreClient.Models.ApiResponse>> GetLedgerEntryWithHttpInfoAsync(string accountId, string pathParam, PetstoreClient.Api.Options.GetLedgerEntryOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.ApiResult<PetstoreClient.Models.AuditShelvesResponse>> AuditShelvesWithHttpInfoAsync(PetstoreClient.Api.Options.AuditShelvesOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
@@ -1173,6 +1183,7 @@ PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.J
 PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.JsonLinesStream<PetstoreClient.Models.Order>> ExportOrdersSequenceStreamAsync(PetstoreClient.Api.Options.ExportOrdersSequenceOptions? options = null, PetstoreClient.StreamOptions? streamOptions = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.JsonLinesStream<PetstoreClient.Models.Order>> ExportOrdersStreamAsync(PetstoreClient.Api.Options.ExportOrdersOptions? options = null, PetstoreClient.StreamOptions? streamOptions = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.Models.Account> CreateAccountAsync(PetstoreClient.Models.Account account, PetstoreClient.Api.Options.CreateAccountOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
+PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.Models.Account> LookupAccountAsync(PetstoreClient.Api.Options.LookupAccountOptions options, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.Models.ApiResponse> GetAuditTrailAsync(PetstoreClient.Api.Options.GetAuditTrailOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.Models.ApiResponse> GetLedgerEntryAsync(string accountId, string pathParam, PetstoreClient.Api.Options.GetLedgerEntryOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.Models.AuditShelvesResponse> AuditShelvesAsync(PetstoreClient.Api.Options.AuditShelvesOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
@@ -1230,6 +1241,7 @@ PetstoreClient.ApiStreamResponse: public int StatusCode { get; }
 PetstoreClient.ApiStreamResponse: public override string ToString()
 PetstoreClient.ApiStreamResponse: public void Dispose()
 PetstoreClient.Auth.AdminBasicAuthenticator: public .ctor(string host, string? username = null, string? password = null)
+PetstoreClient.Auth.ApiKeyAuthenticator: public .ctor(string host, string keyParamName, PetstoreClient.SecretString apiKey, PetstoreClient.Auth.ApiKeyLocation location)
 PetstoreClient.Auth.ApiKeyAuthenticator: public .ctor(string host, string keyParamName, string apiKey, PetstoreClient.Auth.ApiKeyLocation location)
 PetstoreClient.Auth.ApiKeyAuthenticator: public override System.Collections.Generic.Dictionary<string, string> GetAuthHeaders()
 PetstoreClient.Auth.ApiKeyAuthenticator: public override System.Collections.Generic.Dictionary<string, string> GetCookieParams()
@@ -1252,10 +1264,12 @@ PetstoreClient.Auth.BaseAuthenticator: public virtual System.Collections.Generic
 PetstoreClient.Auth.BaseAuthenticator: public virtual System.Collections.Generic.Dictionary<string, string> GetQueryParams()
 PetstoreClient.Auth.BaseAuthenticator: public virtual System.Threading.Tasks.Task<System.Collections.Generic.Dictionary<string, string>> GetAuthHeadersAsync()
 PetstoreClient.Auth.BaseAuthenticator: public virtual System.Threading.Tasks.Task<System.Collections.Generic.Dictionary<string, string>> GetAuthHeadersAsync(System.Threading.CancellationToken cancellationToken)
+PetstoreClient.Auth.BasicAuthenticator: public .ctor(string host, string username, PetstoreClient.SecretString password)
 PetstoreClient.Auth.BasicAuthenticator: public .ctor(string host, string username, string password)
 PetstoreClient.Auth.BasicAuthenticator: public override System.Collections.Generic.Dictionary<string, string> GetAuthHeaders()
 PetstoreClient.Auth.BasicAuthenticator: public override string GetHost()
 PetstoreClient.Auth.BasicAuthenticator: public override string ToString()
+PetstoreClient.Auth.BearerAuthenticator: public .ctor(string host, PetstoreClient.SecretString token)
 PetstoreClient.Auth.BearerAuthenticator: public .ctor(string host, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<string>> tokenProvider)
 PetstoreClient.Auth.BearerAuthenticator: public .ctor(string host, string token)
 PetstoreClient.Auth.BearerAuthenticator: public override System.Collections.Generic.Dictionary<string, string> GetAuthHeaders()
@@ -1299,7 +1313,7 @@ PetstoreClient.Auth.OAuth.DeviceAuthorization: public void Deconstruct(out strin
 PetstoreClient.Auth.OAuth.LegacyAuthPasswordAuthenticator: public .ctor(string host, string? clientId = null, string? clientSecret = null, string? username = null, string? password = null)
 PetstoreClient.Auth.OAuth.MachineAuthClientCredentialsAuthenticator: public .ctor(string host, string? clientId = null, string? clientSecret = null)
 PetstoreClient.Auth.OAuth.MachineAuthClientCredentialsAuthenticator: public const string MetadataUrl = "https://auth.example.com/.well-known/oauth-authorization-server"
-PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator: public .ctor(string host, string clientId, string clientSecret, System.Uri authorizationUrl, System.Uri tokenUrl, System.Uri redirectUri, string[] scopes, System.Uri? refreshUrl = null)
+PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator: public .ctor(string host, string clientId, PetstoreClient.SecretString clientSecret, System.Uri authorizationUrl, System.Uri tokenUrl, System.Uri redirectUri, string[] scopes, System.Uri? refreshUrl = null)
 PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator: public System.Threading.Tasks.Task ExchangeCodeAsync(string code)
 PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator: public System.Uri BuildAuthorizationUrl(string? state = null)
 PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator: public override System.Collections.Generic.Dictionary<string, string> GetAuthHeaders()
@@ -1308,7 +1322,7 @@ PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator: public override 
 PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator: public override string ToString()
 PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator: public void InvalidateAccessToken()
 PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator: public void SetApiClient(PetstoreClient.IApiClient apiClient)
-PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator: public .ctor(string host, string clientId, string clientSecret, System.Uri tokenUrl, string[] scopes, PetstoreClient.Auth.OAuth.ClientAuthMethod clientAuthMethod = 0)
+PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator: public .ctor(string host, string clientId, PetstoreClient.SecretString clientSecret, System.Uri tokenUrl, string[] scopes, PetstoreClient.Auth.OAuth.ClientAuthMethod clientAuthMethod = 0)
 PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator: public PetstoreClient.Auth.IHttpAwareAuthenticator WithScopes(System.Collections.Generic.IReadOnlyList<string> scopes)
 PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator: public override System.Collections.Generic.Dictionary<string, string> GetAuthHeaders()
 PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator: public override System.Threading.Tasks.Task<System.Collections.Generic.Dictionary<string, string>> GetAuthHeadersAsync(System.Threading.CancellationToken cancellationToken)
@@ -1332,7 +1346,7 @@ PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticator: public override string Ge
 PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticator: public override string ToString()
 PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticator: public void SetAccessToken(string token)
 PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticator: public void SetApiClient(PetstoreClient.IApiClient apiClient)
-PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticator: public .ctor(string host, string clientId, string clientSecret, System.Uri tokenUrl, string username, string password, string[] scopes, System.Uri? refreshUrl = null, PetstoreClient.Auth.OAuth.ClientAuthMethod clientAuthMethod = 0)
+PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticator: public .ctor(string host, string clientId, PetstoreClient.SecretString clientSecret, System.Uri tokenUrl, string username, PetstoreClient.SecretString password, string[] scopes, System.Uri? refreshUrl = null, PetstoreClient.Auth.OAuth.ClientAuthMethod clientAuthMethod = 0)
 PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticator: public PetstoreClient.Auth.IHttpAwareAuthenticator WithScopes(System.Collections.Generic.IReadOnlyList<string> scopes)
 PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticator: public override System.Collections.Generic.Dictionary<string, string> GetAuthHeaders()
 PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticator: public override System.Threading.Tasks.Task<System.Collections.Generic.Dictionary<string, string>> GetAuthHeadersAsync(System.Threading.CancellationToken cancellationToken)
@@ -1349,7 +1363,7 @@ PetstoreClient.Auth.OAuth.OAuth2TokenManager: public void InvalidateAccessToken(
 PetstoreClient.Auth.OAuth.OAuth2TokenManager: public void SetAccessToken(string token)
 PetstoreClient.Auth.OAuth.OAuth2TokenManager: public void SetApiClient(PetstoreClient.IApiClient apiClient)
 PetstoreClient.Auth.OAuth.OAuth2TokenManager: public void Stop()
-PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator: public .ctor(string host, System.Uri openIdConnectUrl, string clientId, string clientSecret, System.Uri redirectUri, string[] scopes)
+PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator: public .ctor(string host, System.Uri openIdConnectUrl, string clientId, PetstoreClient.SecretString clientSecret, System.Uri redirectUri, string[] scopes)
 PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator: public System.Threading.Tasks.Task ExchangeCodeAsync(string code)
 PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator: public System.Threading.Tasks.Task<System.Uri> BuildAuthorizationUrlAsync(string? state = null)
 PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator: public override System.Collections.Generic.Dictionary<string, string> GetAuthHeaders()
@@ -1727,6 +1741,7 @@ PetstoreClient.Models.Account: protected virtual System.Type EqualityContract { 
 PetstoreClient.Models.Account: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
 PetstoreClient.Models.Account: public .ctor()
 PetstoreClient.Models.Account: public .ctor(string username)
+PetstoreClient.Models.Account: public PetstoreClient.SecretString? Password { get; init; }
 PetstoreClient.Models.Account: public long? Id { get; init; }
 PetstoreClient.Models.Account: public override bool Equals(object? obj)
 PetstoreClient.Models.Account: public override int GetHashCode()
@@ -1734,7 +1749,6 @@ PetstoreClient.Models.Account: public override string ToString()
 PetstoreClient.Models.Account: public required string Username { get; init; }
 PetstoreClient.Models.Account: public static bool op_Equality(PetstoreClient.Models.Account? left, PetstoreClient.Models.Account? right)
 PetstoreClient.Models.Account: public static bool op_Inequality(PetstoreClient.Models.Account? left, PetstoreClient.Models.Account? right)
-PetstoreClient.Models.Account: public string? Password { get; init; }
 PetstoreClient.Models.Account: public virtual bool Equals(PetstoreClient.Models.Account? other)
 PetstoreClient.Models.AcknowledgeNoticeRequest: protected .ctor(PetstoreClient.Models.AcknowledgeNoticeRequest original)
 PetstoreClient.Models.AcknowledgeNoticeRequest: protected virtual System.Type EqualityContract { get; }
@@ -4693,6 +4707,13 @@ PetstoreClient.ResponseHeaders: public bool TryGetValues(string name, out System
 PetstoreClient.ResponseHeaders: public static PetstoreClient.ResponseHeaders Empty { get; }
 PetstoreClient.ResponseHeaders: public static PetstoreClient.ResponseHeaders From(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string, System.Collections.Generic.IEnumerable<string>>> headers)
 PetstoreClient.ResponseHeaders: public static PetstoreClient.ResponseHeaders From(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string, string>> headers)
+PetstoreClient.SecretString: public .ctor(string value)
+PetstoreClient.SecretString: public override bool Equals(object? obj)
+PetstoreClient.SecretString: public override int GetHashCode()
+PetstoreClient.SecretString: public override string ToString()
+PetstoreClient.SecretString: public static PetstoreClient.SecretString FromString(string value)
+PetstoreClient.SecretString: public static PetstoreClient.SecretString op_Implicit(string value)
+PetstoreClient.SecretString: public string Expose()
 PetstoreClient.ServerConfiguration: public .ctor(string urlTemplate, string? description = null, System.Collections.Generic.Dictionary<string, PetstoreClient.ServerVariable>? variables = null, string? name = null)
 PetstoreClient.ServerConfiguration: public System.Collections.Generic.IReadOnlyDictionary<string, PetstoreClient.ServerVariable> Variables { get; }
 PetstoreClient.ServerConfiguration: public string GetUrl()
@@ -5230,6 +5251,7 @@ public sealed class PetstoreClient.Api.Options.ListPetNotesOptions
 public sealed class PetstoreClient.Api.Options.ListPetOffsetsOptions
 public sealed class PetstoreClient.Api.Options.ListPetPageNumbersOptions
 public sealed class PetstoreClient.Api.Options.ListPetsAfterOptions
+public sealed class PetstoreClient.Api.Options.LookupAccountOptions
 public sealed class PetstoreClient.Api.Options.OptionsMemoOptions
 public sealed class PetstoreClient.Api.Options.OptionsMemoResponseHeaders
 public sealed class PetstoreClient.Api.Options.PatchMemoOptions
@@ -5305,6 +5327,7 @@ public sealed class PetstoreClient.OpenTelemetryCallHook : PetstoreClient.ICallH
 public sealed class PetstoreClient.Page<T, TCursor>
 public sealed class PetstoreClient.Paginator<T, TCursor> : System.Collections.Generic.IAsyncEnumerable<T>
 public sealed class PetstoreClient.ResponseHeaders
+public sealed class PetstoreClient.SecretString
 public sealed class PetstoreClient.ServerConfiguration
 public sealed class PetstoreClient.SseStream<T> : System.Collections.Generic.IAsyncEnumerable<PetstoreClient.ServerSentEvent<T>>, System.IAsyncDisposable, System.IDisposable
 public sealed class PetstoreClient.StreamOptions
