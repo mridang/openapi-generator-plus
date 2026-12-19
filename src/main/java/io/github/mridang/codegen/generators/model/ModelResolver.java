@@ -441,11 +441,19 @@ public final class ModelResolver {
      * entry for a schema outside the union cannot decode into it, and a template that names the
      * mapped class would name a type the union never imports (#499).
      */
-    private Map<String, ModelId> variantMapping(Schema<?> s, List<Model.Variant> variants) {
+    private Map<String, ModelId> variantMapping(Schema<?> s) {
         Set<ModelId> held = new HashSet<>();
-        for (Model.Variant variant : variants) {
-            if (variant.type() instanceof TypeNode.Ref) {
-                held.add(((TypeNode.Ref) variant.type()).target());
+        List<Schema> members = new ArrayList<>();
+        if (nonEmpty(s.getOneOf())) {
+            members.addAll(s.getOneOf());
+        }
+        if (nonEmpty(s.getAnyOf())) {
+            members.addAll(s.getAnyOf());
+        }
+        for (Schema member : members) {
+            String name = refName(member.get$ref());
+            if (name != null) {
+                held.add(ModelId.of(name));
             }
         }
         Map<String, ModelId> mapping = discriminatorMapping(s);
@@ -675,7 +683,7 @@ public final class ModelResolver {
             variants.add(new Model.Variant(wire, value, type));
         }
         UnionModel union = new UnionModel(id, s.getDescription(), variants, discriminator, !nonEmpty(s.getOneOf()),
-                discriminator == null ? new LinkedHashMap<>() : variantMapping(s, variants));
+                discriminator == null ? new LinkedHashMap<>() : variantMapping(s));
         return nullableSchema(s) ? union.asNullable() : union;
     }
 

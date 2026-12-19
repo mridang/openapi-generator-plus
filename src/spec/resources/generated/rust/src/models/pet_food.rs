@@ -51,9 +51,6 @@ impl<'de> serde::Deserialize<'de> for PetFood {
             "dry" => crate::object_serializer::from_json_text::<DryFood>(&text)
                 .map(PetFood::DryFood)
                 .map_err(D::Error::custom),
-            "medication" => crate::object_serializer::from_json_text::<Medication>(&text)
-                .map(PetFood::Medication)
-                .map_err(D::Error::custom),
             "wet" => crate::object_serializer::from_json_text::<WetFood>(&text)
                 .map(PetFood::WetFood)
                 .map_err(D::Error::custom),

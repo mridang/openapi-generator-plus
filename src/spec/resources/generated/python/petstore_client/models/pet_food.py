@@ -98,7 +98,6 @@ class PetFood(ApiModel):
 
     discriminator_value_class_map: ClassVar[Dict[str, str]] = {
         "dry": "DryFood",
-        "medication": "Medication",
         "wet": "WetFood",
     }
 

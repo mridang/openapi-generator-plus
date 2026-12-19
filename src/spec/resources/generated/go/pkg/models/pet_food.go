@@ -99,13 +99,6 @@ func (o *PetFood) UnmarshalJSON(data []byte) error {
 		}
 		o.value = v
 		return nil
-	case "medication":
-		var v Medication
-		if err := unmarshalValue(data, &v); err != nil {
-			return err
-		}
-		o.value = v
-		return nil
 	case "wet":
 		var v WetFood
 		if err := unmarshalValue(data, &v); err != nil {

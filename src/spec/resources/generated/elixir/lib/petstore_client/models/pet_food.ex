@@ -30,7 +30,6 @@ defmodule PetstoreClient.Models.PetFood do
   def openapi_discriminator_mapping do
     %{
       "dry" => :DryFood,
-      "medication" => :Medication,
       "wet" => :WetFood
     }
   end

@@ -83,8 +83,6 @@ class PetFood {
     switch (disc) {
       case 'dry':
         return PetFood(DryFood.fromJson(json));
-      case 'medication':
-        return PetFood(Medication.fromJson(json));
       case 'wet':
         return PetFood(WetFood.fromJson(json));
       default:
