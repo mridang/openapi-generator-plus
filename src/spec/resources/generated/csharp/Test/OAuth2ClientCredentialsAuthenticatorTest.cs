@@ -474,6 +474,7 @@ public class OAuth2ClientCredentialsAuthenticatorTest
         );
     }
 
+    [Trait("bhv", "authsecret001")]
     [Fact]
     public async Task ASecretClientSecretIsSentAsItsValueAndNeverPrinted()
     {

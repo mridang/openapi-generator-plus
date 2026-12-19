@@ -13,6 +13,8 @@ defmodule PetstoreClient.Api.Options.LookupAccountOptions do
   Options for the `lookup_account` operation.
   """
 
+  alias PetstoreClient.SecretString
+
   @type t :: %__MODULE__{
           passphrase: SecretString.t(),
           x_account_pin: SecretString.t() | nil,

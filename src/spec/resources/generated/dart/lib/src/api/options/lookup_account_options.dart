@@ -1,7 +1,5 @@
-import 'dart:typed_data';
-
 import '../../cancellation_token.dart';
-import '../../object_serializer.dart';
+import '../../secret_string.dart';
 
 /// Options for the lookupAccount operation.
 class LookupAccountOptions {

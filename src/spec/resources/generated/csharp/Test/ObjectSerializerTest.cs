@@ -131,6 +131,7 @@ public static class ObjectSerializerTest
             Assert.Equal("on-hold", ObjectSerializer.Stringify(Availability.OnHold));
         }
 
+        [Trait("bhv", "secretparam001")]
         [Fact(
             DisplayName = "a password parameter is sent as its plain value and shows the placeholder in its text"
         )]

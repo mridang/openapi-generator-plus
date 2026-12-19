@@ -398,6 +398,7 @@ fn digest_credentials_are_checked_at_construction_and_the_password_is_masked() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+/* bhv: authsecret001 */
 async fn a_secret_password_is_sent_as_its_value_and_never_printed() {
     use petstore::SecretString;
 

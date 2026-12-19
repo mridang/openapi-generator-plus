@@ -576,6 +576,7 @@ describe("BearerAuthenticator misc behaviours", () => {
     expect((error as Error).message).not.toContain("abc");
   });
 
+  // bhv: authsecret001
   it("a secret credential is accepted like the plain one and sent as its value", () => {
     const auth = new BearerAuthenticator(
       "https://api.example.com",

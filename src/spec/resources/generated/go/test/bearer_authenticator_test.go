@@ -397,6 +397,7 @@ func TestBearerAuthenticator_AHeaderValueRefusedForALineBreakOrNULByteIsNotRepea
 	}
 }
 
+// bhv: authsecret001
 func TestBearerAuthenticator_ASecretTokenIsSentAsItsValueAndNeverPrinted(t *testing.T) {
 	t.Parallel()
 	a, err := auth.NewBearerAuthenticatorFromSecret("https://api.example.com", secret.NewSecretString("opaque-value"))

@@ -368,6 +368,7 @@ describe("DigestAuthenticator", () => {
     expect(JSON.stringify(auth)).not.toContain(secret);
   });
 
+  // bhv: authsecret001
   it("a secret credential is accepted like the plain one and sent as its value", () => {
     const auth = new BasicAuthenticator(
       "https://api.example.com",

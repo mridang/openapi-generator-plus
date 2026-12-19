@@ -14,6 +14,7 @@ import Testing
 
 @Suite final class SecretStringTests {
 
+  // bhv: secretstring001
   @Test("every print form shows the placeholder")
   func testEveryPrintFormShowsThePlaceholder() {
     let value = SecretString("hunter2")
@@ -24,11 +25,13 @@ import Testing
     #expect(!dumped.contains("hunter2"))
   }
 
+  // bhv: secretstring002
   @Test("only the accessor reveals the value")
   func testOnlyTheAccessorRevealsTheValue() {
     #expect(SecretString("hunter2").expose() == "hunter2")
   }
 
+  // bhv: secretstring003
   @Test("codable reads and writes the plain string")
   func testCodableReadsAndWritesThePlainString() throws {
     let decoded = try JSONDecoder().decode([SecretString].self, from: Data("[\"abc\"]".utf8))

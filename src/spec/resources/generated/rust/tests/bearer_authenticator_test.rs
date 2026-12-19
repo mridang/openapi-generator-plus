@@ -420,7 +420,7 @@ async fn a_token_or_credentials_provider_is_asked_again_for_each_request() {
 /* bhv: misc017 */
 fn a_construction_error_for_rejected_credentials_never_includes_the_rejected_value() {
     let secret = "bad-token-value-42";
-    match BearerAuthenticator::new("https://api.example.com", &format!("bad\n{}", secret)) {
+    match BearerAuthenticator::new("https://api.example.com", format!("bad\n{}", secret)) {
         Err(err) => assert!(
             !err.to_string().contains(secret),
             "the value must not be echoed: {}",
@@ -554,6 +554,7 @@ fn a_scheme_wrapper_with_no_token_from_its_argument_or_environment_fails_with_an
 }
 
 #[tokio::test(flavor = "multi_thread")]
+/* bhv: authsecret001 */
 async fn a_secret_token_is_sent_as_its_value_and_never_printed() {
     use petstore::SecretString;
 

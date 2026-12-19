@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from typing import Dict, Union
 
 from .base_authenticator import BaseAuthenticator
-from ..secret_string import SecretString
+from ..secret_string import SecretString, plain
 
 
 @dataclass(frozen=True, eq=False)
@@ -26,11 +26,7 @@ class BasicAuthenticator(BaseAuthenticator):
     password: Union[str, SecretString] = field(repr=False)
 
     def __post_init__(self) -> None:
-        raw = (
-            self.password.expose()
-            if isinstance(self.password, SecretString)
-            else self.password
-        )
+        raw = plain(self.password)
         # Validate eagerly at construction so a malformed credential surfaces
         # where it is supplied rather than lazily at first request.
         # RFC 7617 §2 — user-id MUST NOT contain ':' (it is the field
@@ -54,7 +50,7 @@ class BasicAuthenticator(BaseAuthenticator):
 
     def get_auth_headers(self) -> Dict[str, str]:
         credentials = base64.b64encode(
-            f"{self.username}:{self.password.expose()}".encode("utf-8")
+            f"{self.username}:{plain(self.password)}".encode("utf-8")
         ).decode("utf-8")
         return {"Authorization": f"Basic {credentials}"}
 

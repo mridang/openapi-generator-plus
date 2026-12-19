@@ -14,6 +14,7 @@ void main() {
   group('SecretString', () {
     test(
       'every default text form prints the placeholder and never the value',
+      tags: ['secretstring001'],
       () {
         const secret = SecretString('hunter2');
         expect(secret.toString(), equals('***'));
@@ -22,11 +23,11 @@ void main() {
       },
     );
 
-    test('only the accessor reveals the value', () {
+    test('only the accessor reveals the value', tags: ['secretstring002'], () {
       expect(const SecretString('hunter2').expose(), equals('hunter2'));
     });
 
-    test('equality compares the values', () {
+    test('equality compares the values', tags: ['secretstring003'], () {
       expect(const SecretString('a'), equals(const SecretString('a')));
       expect(
         const SecretString('a').hashCode,

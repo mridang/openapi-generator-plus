@@ -2833,7 +2833,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
         $queryParams = ValueSerializer::putQueryParam($queryParams, 'passphrase', ValueSerializer::serializeStyled('passphrase', $options->passphrase, 'query', 'SecretString', null, 'form', true));
         $headerParams = [];
-        if ($options->xAccountPin instanceof \PetstoreClient\Api\Options\SecretString) {
+        if ($options->xAccountPin instanceof \PetstoreClient\SecretString) {
             /** @var string $headerValue */
             $headerValue = ValueSerializer::serializeStyled(
                 'X-Account-Pin',

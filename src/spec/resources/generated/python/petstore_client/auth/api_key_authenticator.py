@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 from typing import Dict, Union
 
 from .base_authenticator import BaseAuthenticator
-from ..secret_string import SecretString
+from ..secret_string import SecretString, plain
 from .api_key_location import ApiKeyLocation
 
 # Only ASCII whitespace counts as blank; a Unicode space is a valid key.
@@ -30,11 +30,7 @@ class ApiKeyAuthenticator(BaseAuthenticator):
     location: ApiKeyLocation
 
     def __post_init__(self) -> None:
-        raw = (
-            self.api_key.expose()
-            if isinstance(self.api_key, SecretString)
-            else self.api_key
-        )
+        raw = plain(self.api_key)
         # Validation applies to ALL locations: empty/whitespace API keys
         # and CR/LF/NUL are always programmer errors. RFC 7230 §3.2.6
         # printable-ASCII rule still applies to HEADER values.
@@ -61,17 +57,17 @@ class ApiKeyAuthenticator(BaseAuthenticator):
 
     def get_auth_headers(self) -> Dict[str, str]:
         if self.location == ApiKeyLocation.HEADER:
-            return {self.key_param_name: self.api_key.expose()}
+            return {self.key_param_name: plain(self.api_key)}
         return {}
 
     def get_query_params(self) -> Dict[str, str]:
         if self.location == ApiKeyLocation.QUERY:
-            return {self.key_param_name: self.api_key.expose()}
+            return {self.key_param_name: plain(self.api_key)}
         return {}
 
     def get_cookie_params(self) -> Dict[str, str]:
         if self.location == ApiKeyLocation.COOKIE:
-            return {self.key_param_name: self.api_key.expose()}
+            return {self.key_param_name: plain(self.api_key)}
         return {}
 
     def __repr__(self) -> str:

@@ -582,4 +582,4 @@ test('a secret key is accepted like the plain key and sent as its value', functi
     $auth = new ApiKeyAuthenticator('https://api.example.com', 'api_key', new \{{invokerPackage}}\{{secretTypeName}}('abc123'), ApiKeyLocation::QUERY);
     expect($auth->getQueryParams())->toBe(['api_key' => 'abc123']);
     expect(print_r($auth, true))->not->toContain('abc123');
-});
+})->group('authsecret001');

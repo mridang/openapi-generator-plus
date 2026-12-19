@@ -16,11 +16,13 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 class SecretStringTest {
 
   @Test
+  @Tag("secretstring001")
   @DisplayName("the text, debug and collection forms print the placeholder and never the value")
   void everyDefaultFormPrintsThePlaceholder() {
     SecretString secret = new SecretString("hunter2");
@@ -31,12 +33,14 @@ class SecretStringTest {
   }
 
   @Test
+  @Tag("secretstring002")
   @DisplayName("only the accessor reveals the value")
   void onlyTheAccessorRevealsTheValue() {
     assertEquals("hunter2", new SecretString("hunter2").expose());
   }
 
   @Test
+  @Tag("secretstring003")
   @DisplayName("equality compares the values")
   void equalityComparesTheValues() {
     assertEquals(new SecretString("a"), new SecretString("a"));

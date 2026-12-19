@@ -25,13 +25,13 @@ test('every default text form prints the placeholder and never the value', funct
     expect("{$secret}")->toBe('***');
     expect(json_encode($secret))->toBe('"***"');
     expect(print_r($secret, true))->not->toContain('hunter2');
-});
+})->group('secretstring001');
 
 test('only the accessor reveals the value', function (): void {
     expect((new SecretString('hunter2'))->expose())->toBe('hunter2');
-});
+})->group('secretstring002');
 
 test('equality compares the values', function (): void {
     expect((new SecretString('a'))->equals(new SecretString('a')))->toBeTrue();
     expect((new SecretString('a'))->equals(new SecretString('b')))->toBeFalse();
-});
+})->group('secretstring003');

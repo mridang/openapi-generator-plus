@@ -640,6 +640,7 @@ describe("API key authenticator misc behaviours", () => {
     expect(util.inspect(auth)).not.toContain("abc123");
   });
 
+  // bhv: authsecret001
   it("a secret credential is accepted like the plain one and sent as its value", () => {
     const auth = new ApiKeyAuthenticator(
       "https://api.example.com",

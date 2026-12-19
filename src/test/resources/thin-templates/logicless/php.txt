@@ -220,6 +220,7 @@ template php/transport_options_builder.mustache
 template php/usage_statements.mustache
 template php/value_serializer.mustache
 template php/wire_format.mustache
+loop secretImports
 loop accessors
 loop additionalTypes
 loop apiInfo

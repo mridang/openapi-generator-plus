@@ -6,6 +6,7 @@ require 'petstore/client/secret_string'
 describe Petstore::Client::SecretString do
   parallelize_me!
 
+  # bhv: secretstring001
   it 'prints the placeholder in every default text form' do
     secret = Petstore::Client::SecretString.new('hunter2')
     _(secret.to_s).must_equal '***'
@@ -15,10 +16,12 @@ describe Petstore::Client::SecretString do
     _(secret.to_json).must_equal '"***"'
   end
 
+  # bhv: secretstring002
   it 'reveals the value only through the accessor' do
     _(Petstore::Client::SecretString.new('hunter2').expose).must_equal 'hunter2'
   end
 
+  # bhv: secretstring003
   it 'compares the values' do
     secret = Petstore::Client::SecretString
     _(secret.new('a')).must_equal secret.new('a')
@@ -26,6 +29,7 @@ describe Petstore::Client::SecretString do
     _(secret.new('a')).wont_equal secret.new('b')
   end
 
+  # bhv: secretstring003
   it 'refuses a value that is not a string' do
     _ { Petstore::Client::SecretString.public_send(:new, nil) }.must_raise TypeError
   end

@@ -19,6 +19,7 @@ import (
 	"petstore/pkg/secret"
 )
 
+// bhv: secretstring001
 func TestSecretString_EveryPrintFormShowsThePlaceholder(t *testing.T) {
 	t.Parallel()
 	value := secret.NewSecretString("hunter2")
@@ -48,6 +49,7 @@ func containsValue(text string) bool {
 	return false
 }
 
+// bhv: secretstring002
 func TestSecretString_OnlyTheAccessorRevealsTheValue(t *testing.T) {
 	t.Parallel()
 	if got := secret.NewSecretString("hunter2").Expose(); got != "hunter2" {
@@ -55,6 +57,7 @@ func TestSecretString_OnlyTheAccessorRevealsTheValue(t *testing.T) {
 	}
 }
 
+// bhv: secretstring003
 func TestSecretString_ReadsAJSONStringAndEqualsByValue(t *testing.T) {
 	t.Parallel()
 	var value secret.SecretString

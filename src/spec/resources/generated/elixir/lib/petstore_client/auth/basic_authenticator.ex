@@ -18,7 +18,7 @@ defmodule PetstoreClient.Auth.BasicAuthenticator do
   @type t :: %__MODULE__{
           host: String.t(),
           username: String.t(),
-          password: String.t()
+          password: PetstoreClient.SecretString.t()
         }
 
   # Credential fields are masked as `***` in the Inspect representation (they stay

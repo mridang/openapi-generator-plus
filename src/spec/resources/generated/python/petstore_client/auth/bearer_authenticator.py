@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 from typing import Callable, Dict, Optional, Union
 
 from .base_authenticator import BaseAuthenticator
-from ..secret_string import SecretString
+from ..secret_string import SecretString, plain
 
 # Only ASCII whitespace counts as blank; a Unicode space is not stripped.
 _ASCII_WHITESPACE = " \t\n\r\f\v"
@@ -51,9 +51,7 @@ class BearerAuthenticator(BaseAuthenticator):
     token_provider: Optional[Callable[[], str]] = field(default=None, repr=False)
 
     def __post_init__(self) -> None:
-        raw = (
-            self.token.expose() if isinstance(self.token, SecretString) else self.token
-        )
+        raw = plain(self.token)
         if self.token_provider is not None:
             if raw:
                 raise ValueError("Give a bearer token or a token provider, not both")
@@ -71,7 +69,7 @@ class BearerAuthenticator(BaseAuthenticator):
         value = (
             self.token_provider()
             if self.token_provider is not None
-            else self.token.expose()
+            else plain(self.token)
         )
         if self.token_provider is not None:
             _check_token(value)

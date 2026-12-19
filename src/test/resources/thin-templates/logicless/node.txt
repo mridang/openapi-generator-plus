@@ -153,6 +153,7 @@ template node/typedoc.mustache
 template node/usage_statements.mustache
 template node/value_serializer.mustache
 template node/web_api_client.mustache
+loop secretImports
 loop headerAppNames
 loop headerDescriptions
 loop headerVersions

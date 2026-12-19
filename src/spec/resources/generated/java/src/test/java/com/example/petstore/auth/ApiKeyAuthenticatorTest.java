@@ -418,8 +418,9 @@ class ApiKeyAuthenticatorTest {
   }
 
   @Test
+  @Tag("authsecret001")
   @DisplayName("a key given as a secret is sent as the same value and never printed")
-  void aSecretKeyIsSentAsTheSameValue() {
+  void secretKeyIsSentAsTheSameValue() {
     ApiKeyAuthenticator auth =
         new ApiKeyAuthenticator(
             "https://api.example.com",

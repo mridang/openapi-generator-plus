@@ -4,6 +4,7 @@ defmodule PetstoreClient.Auth.ApiKeyAuthenticatorTest do
   alias PetstoreClient.Auth.ApiKeyAuthenticator
 
   describe "ApiKeyAuthenticator" do
+    @tag bhv: "authsecret001"
     test "a secret key is sent as its value and never printed" do
       auth =
         ApiKeyAuthenticator.new(

@@ -1441,6 +1441,7 @@ mod tests {
     };
 
     #[test]
+    /* bhv: secretparam001 */
     fn a_password_parameter_is_sent_as_its_plain_value_and_shows_the_placeholder_in_its_text() {
         let password = crate::secret_string::SecretString::from("hunter2");
         assert_eq!(super::stringify(&password), "hunter2");

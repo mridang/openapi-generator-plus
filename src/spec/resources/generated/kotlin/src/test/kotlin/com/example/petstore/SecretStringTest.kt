@@ -11,10 +11,12 @@ package com.example.petstore
 
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.DisplayName
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 
 class SecretStringTest {
     @Test
+    @Tag("secretstring001")
     @DisplayName("every default text form prints the placeholder and never the value")
     fun everyDefaultFormPrintsThePlaceholder() {
         val secret = SecretString("hunter2")
@@ -24,12 +26,14 @@ class SecretStringTest {
     }
 
     @Test
+    @Tag("secretstring002")
     @DisplayName("only the accessor reveals the value")
     fun onlyTheAccessorRevealsTheValue() {
         assertEquals("hunter2", SecretString("hunter2").expose())
     }
 
     @Test
+    @Tag("secretstring003")
     @DisplayName("equality compares the values")
     fun equalityComparesTheValues() {
         assertEquals(SecretString("a"), SecretString("a"))

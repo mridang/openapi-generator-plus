@@ -134,6 +134,7 @@ describe Petstore::Client::ObjectSerializer do
   parallelize_me!
 
   describe 'PasswordParameter' do
+    # bhv: secretparam001
     it 'a password parameter is sent as its plain value and shows the placeholder in its text' do
       secret = Petstore::Client::SecretString.new('hunter2')
       _(Petstore::Client::ObjectSerializer.stringify(secret)).must_equal('hunter2')

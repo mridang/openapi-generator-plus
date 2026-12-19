@@ -50,13 +50,14 @@ describe('ObjectSerializer', () => {
       expect(JSON.parse(ObjectSerializer.serialize({ at: when })).at).toBe('2024-01-02T03:04:05.000+00:00');
     });
 
-    // bhv: serializationobject174
+    // bhv: secretparam001
     test('a password parameter is sent as its plain value and shows the placeholder in its text', () => {
       const secret = new {{secretTypeName}}('hunter2');
       expect(ObjectSerializer.stringify(secret)).toBe('hunter2');
       expect(String(secret)).toBe('{{secretPlaceholder}}');
     });
 
+    // bhv: serializationobject174
     test('UTC datetime serializes containing date time and offset', () => {
       // A JS Date is an absolute instant; serialization pins UTC so the
       // wire bytes are host-timezone-independent (deterministic across

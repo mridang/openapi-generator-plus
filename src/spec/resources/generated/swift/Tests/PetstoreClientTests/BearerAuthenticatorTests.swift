@@ -533,6 +533,7 @@ import Testing
     }
   }
 
+  // bhv: authsecret001
   @Test("a secret token is sent as its value and never printed")
   func testASecretTokenIsSentAsItsValueAndNeverPrinted() async throws {
     let auth = try BearerAuthenticator(

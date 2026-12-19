@@ -1120,6 +1120,7 @@ class TestStringify:
             == data
         )
 
+    @pytest.mark.bhv("secretparam001")
     def test_a_password_parameter_is_sent_as_its_plain_value_and_shows_the_placeholder_in_its_text(
         self,
     ) -> None:

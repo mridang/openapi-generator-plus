@@ -411,8 +411,9 @@ class BearerAuthenticatorTest {
   }
 
   @Test
+  @Tag("authsecret001")
   @DisplayName("a token given as a secret is sent as the same header and never printed")
-  void aSecretTokenIsSentAsTheSameHeader() {
+  void secretTokenIsSentAsTheSameHeader() {
     BearerAuthenticator auth = new BearerAuthenticator(HOST, new SecretString("tok-1"));
     assertEquals("Bearer tok-1", auth.getAuthHeaders().get("Authorization"));
     assertFalse(auth.toString().contains("tok-1"));

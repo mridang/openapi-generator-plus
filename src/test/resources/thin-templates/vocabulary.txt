@@ -3807,6 +3807,7 @@ collection partModels
 # Secret values (D288) and the one shared header rule: lists Java prepares.
 collection sensitiveHeaderNames
 collection sensitiveHeaderWords
+collection secretImports
 collection secretOverloads
 collection secretBlocks
 collection vendorExtensions.go.secrets

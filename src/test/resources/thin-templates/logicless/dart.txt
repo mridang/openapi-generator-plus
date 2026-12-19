@@ -157,6 +157,7 @@ template dart/union_variant.mustache
 template dart/union_variant_values.mustache
 template dart/usage_statements.mustache
 template dart/value_serializer.mustache
+loop secretImports
 loop abstractions
 loop accessors
 loop arguments

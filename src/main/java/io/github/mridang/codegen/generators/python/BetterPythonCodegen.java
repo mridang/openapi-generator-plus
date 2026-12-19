@@ -1310,13 +1310,18 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         final List<Map<String, Object>> envVars =
                 (List<Map<String, Object>>) schemeContext.getOrDefault("envVars", List.of());
         final List<Map<String, Object>> params = new ArrayList<>();
+        /* Only the basic, bearer and API key authenticators hold their credential as a secret. */
+        final boolean holdsSecret = spec.kind() == SchemeKind.BASIC
+                || spec.kind() == SchemeKind.BEARER
+                || spec.kind() == SchemeKind.API_KEY;
         for (final String name : spec.paramNames()) {
             final Map<String, Object> param = new HashMap<>();
             final String snake = NamingConvention.SNAKE_CASE.apply(name);
             param.put("name", snake);
             // A credential is given as the plain string or as the secret type (D288).
-            param.put("type", "password".equals(snake) || "token".equals(snake) || "api_key".equals(snake)
-                    ? "Union[str, " + SensitiveValues.TYPE_NAME + "]" : "str");
+            final boolean secret = holdsSecret
+                    && ("password".equals(snake) || "token".equals(snake) || "api_key".equals(snake));
+            param.put("type", secret ? "Union[str, " + SensitiveValues.TYPE_NAME + "]" : "str");
             param.put("hasEnv", false);
             for (final Map<String, Object> envVar : envVars) {
                 if (name.equals(envVar.get("field"))) {

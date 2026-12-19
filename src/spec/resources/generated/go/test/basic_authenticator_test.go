@@ -353,6 +353,7 @@ func TestBasicAuthenticator_DigestCredentialsAreCheckedAtConstructionAndThePassw
 	}
 }
 
+// bhv: authsecret001
 func TestBasicAuthenticator_ASecretPasswordIsSentAsItsValueAndNeverPrinted(t *testing.T) {
 	t.Parallel()
 	a, err := auth.NewBasicAuthenticatorFromSecret("https://api.example.com", "alice", secret.NewSecretString("s3cret"))

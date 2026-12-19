@@ -9,6 +9,7 @@
 
 package com.example.petstore.auth
 
+import com.example.petstore.SecretString
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.DisplayName
@@ -709,6 +710,7 @@ class ApiKeyAuthenticatorTest {
     }
 
     @Test
+    @Tag("authsecret001")
     @DisplayName("a key given as a secret is sent as the same value and never printed")
     fun aSecretKeyIsSentAsTheSameValue() =
         runBlocking {

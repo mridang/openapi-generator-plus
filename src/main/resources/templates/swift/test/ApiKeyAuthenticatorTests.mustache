@@ -459,6 +459,7 @@ import Testing
         #expect(headers["Authorization"] == nil)
     }
 
+    // bhv: authsecret001
     @Test("a secret key is sent as its value and never printed")
     func testASecretKeyIsSentAsItsValueAndNeverPrinted() async throws {
         let auth = try ApiKeyAuthenticator(

@@ -554,6 +554,7 @@ func TestApiKeyAuthenticator_AKeyFromAProviderFunctionIsObtainedAgainForEachRequ
 	}
 }
 
+// bhv: authsecret001
 func TestApiKeyAuthenticator_ASecretKeyIsSentAsItsValueAndNeverPrinted(t *testing.T) {
 	t.Parallel()
 	a, err := auth.NewApiKeyAuthenticatorFromSecret("https://api.example.com", "api_key", secret.NewSecretString("abc123"), auth.ApiKeyLocationQuery)

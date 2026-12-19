@@ -15,6 +15,7 @@ namespace Test;
 
 public class SecretStringTest
 {
+    [Trait("bhv", "secretstring001")]
     [Fact(DisplayName = "every default text form prints the placeholder and never the value")]
     public void EveryDefaultTextFormPrintsThePlaceholder()
     {
@@ -24,12 +25,14 @@ public class SecretStringTest
         Assert.DoesNotContain("hunter2", new[] { secret }.ToString(), StringComparison.Ordinal);
     }
 
+    [Trait("bhv", "secretstring002")]
     [Fact(DisplayName = "only the accessor reveals the value")]
     public void OnlyTheAccessorRevealsTheValue()
     {
         Assert.Equal("hunter2", new SecretString("hunter2").Expose());
     }
 
+    [Trait("bhv", "secretstring003")]
     [Fact(DisplayName = "a plain string converts to a secret and equality compares the values")]
     public void APlainStringConvertsAndEqualityComparesTheValues()
     {
@@ -39,6 +42,7 @@ public class SecretStringTest
         Assert.NotEqual(new SecretString("a"), new SecretString("b"));
     }
 
+    [Trait("bhv", "secretstring003")]
     [Fact(DisplayName = "a null value is refused")]
     public void ANullValueIsRefused()
     {

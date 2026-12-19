@@ -1374,6 +1374,7 @@ func TestObjectSerializer_ConvertsFalseToTheTextFalseForAFormValue(t *testing.T)
 	}
 }
 
+// bhv: secretparam001
 func TestObjectSerializer_APasswordParameterIsSentAsItsPlainValueAndShowsThePlaceholderInItsText(t *testing.T) {
 	t.Parallel()
 	password := secret.NewSecretString("hunter2")

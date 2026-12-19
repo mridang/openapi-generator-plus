@@ -11,6 +11,7 @@ import * as util from "node:util";
 import { SecretString } from "../src/secret-string.js";
 
 describe("SecretString", () => {
+  // bhv: secretstring001
   it("every default text form prints the placeholder and never the value", () => {
     const secret = new SecretString("hunter2");
     expect(String(secret)).toBe("***");
@@ -19,7 +20,15 @@ describe("SecretString", () => {
     expect(util.inspect(secret)).not.toContain("hunter2");
   });
 
+  // bhv: secretstring002
   it("only the accessor reveals the value", () => {
     expect(new SecretString("hunter2").expose()).toBe("hunter2");
+  });
+
+  // bhv: secretstring003
+  it("a secret is built from a plain string and read back as that string", () => {
+    const secret = new SecretString("abc");
+    expect(secret.expose()).toBe("abc");
+    expect(new SecretString(secret.expose()).expose()).toBe("abc");
   });
 });

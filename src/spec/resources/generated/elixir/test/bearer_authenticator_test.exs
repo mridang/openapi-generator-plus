@@ -4,6 +4,7 @@ defmodule PetstoreClient.Auth.BearerAuthenticatorTest do
   alias PetstoreClient.Auth.BearerAuthenticator
 
   describe "BearerAuthenticator" do
+    @tag bhv: "authsecret001"
     test "a secret token is sent as its value and never printed" do
       auth =
         BearerAuthenticator.new(

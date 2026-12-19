@@ -513,6 +513,7 @@ fn a_header_value_refused_for_a_line_break_or_nul_byte_is_not_repeated_in_the_er
 }
 
 #[tokio::test(flavor = "multi_thread")]
+/* bhv: authsecret001 */
 async fn a_secret_key_is_sent_as_its_value_and_never_printed() {
     use petstore::SecretString;
 

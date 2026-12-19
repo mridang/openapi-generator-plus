@@ -330,7 +330,7 @@ test('a password parameter is sent as its plain value and shows the placeholder 
     $secret = new \PetstoreClient\SecretString('hunter2');
     expect(ObjectSerializer::stringify($secret))->toBe('hunter2');
     expect((string) $secret)->toBe('***');
-});
+})->group('secretparam001');
 
 test('null returns empty string', function (): void {
     expect(ObjectSerializer::stringify(null))->toBe('');

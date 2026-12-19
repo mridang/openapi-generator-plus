@@ -3,6 +3,7 @@ defmodule PetstoreClient.SecretStringTest do
 
   alias PetstoreClient.SecretString
 
+  @tag bhv: "secretstring001"
   test "every print form shows the placeholder" do
     value = SecretString.new("hunter2")
 
@@ -11,15 +12,18 @@ defmodule PetstoreClient.SecretStringTest do
     refute "#{value}" =~ "hunter2"
   end
 
+  @tag bhv: "secretstring002"
   test "only the accessor reveals the value" do
     assert SecretString.expose(SecretString.new("hunter2")) == "hunter2"
   end
 
+  @tag bhv: "secretstring003"
   test "equality compares the values" do
     assert SecretString.equal?(SecretString.new("abc"), SecretString.new("abc"))
     refute SecretString.equal?(SecretString.new("abc"), SecretString.new("abd"))
   end
 
+  @tag bhv: "secretstring003"
   test "the serializer writes the plain string and reads it back as a secret" do
     assert PetstoreClient.ObjectSerializer.sanitize_for_serialization(SecretString.new("abc")) ==
              "abc"

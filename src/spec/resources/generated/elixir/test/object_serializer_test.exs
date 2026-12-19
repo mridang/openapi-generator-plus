@@ -118,6 +118,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
   end
 
   describe "PasswordParameter" do
+    @tag bhv: "secretparam001"
     test "a password parameter is sent as its plain value and shows the placeholder in its text" do
       password = PetstoreClient.SecretString.new("hunter2")
       assert PetstoreClient.ObjectSerializer.stringify(password) == "hunter2"

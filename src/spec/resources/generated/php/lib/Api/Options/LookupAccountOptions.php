@@ -16,6 +16,8 @@ declare(strict_types=1);
 
 namespace PetstoreClient\Api\Options;
 
+use PetstoreClient\SecretString;
+
 /**
  * Options for the lookupAccount operation.
  */

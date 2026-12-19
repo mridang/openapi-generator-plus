@@ -587,6 +587,7 @@ import Testing
     #expect(String(reflecting: auth) == String(describing: auth))
   }
 
+  // bhv: authsecret001
   @Test("a secret password is sent as its value and never printed")
   func testASecretPasswordIsSentAsItsValueAndNeverPrinted() async throws {
     let auth = try BasicAuthenticator(

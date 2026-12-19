@@ -512,7 +512,7 @@ void main() {
           final api = StoreApi(apiClient: DefaultApiClient(), config: config);
 
           final created = await api.createAccount(
-            const Account(username: 'u', password: 'p'),
+            const Account(username: 'u', password: SecretString('p')),
             null,
           );
 

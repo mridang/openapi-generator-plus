@@ -138,6 +138,7 @@ template elixir/trace_context_util.mustache
 template elixir/transport_options.mustache
 template elixir/usage_statements.mustache
 template elixir/value_serializer.mustache
+loop secretImports
 loop checks
 loop constructorParams
 loop cookieParams

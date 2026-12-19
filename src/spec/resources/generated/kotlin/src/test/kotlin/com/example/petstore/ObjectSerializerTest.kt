@@ -3725,6 +3725,7 @@ class ObjectSerializerTest {
         }
 
         @Test
+        @Tag("secretparam001")
         @DisplayName("a password parameter is sent as its plain value and shows the placeholder in its text")
         fun aPasswordParameterIsSentAsItsPlainValueAndShowsThePlaceholderInItsText() {
             val secret = SecretString("hunter2")

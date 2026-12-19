@@ -9,6 +9,7 @@
 
 package com.example.petstore.auth
 
+import com.example.petstore.SecretString
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.DisplayName
@@ -596,6 +597,7 @@ class BearerAuthenticatorTest {
         }
 
     @Test
+    @Tag("authsecret001")
     @DisplayName("a token given as a secret is sent as the same header and never printed")
     fun aSecretTokenIsSentAsTheSameHeader() =
         runBlocking {

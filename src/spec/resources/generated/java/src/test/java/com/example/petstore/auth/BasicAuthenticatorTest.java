@@ -300,8 +300,9 @@ class BasicAuthenticatorTest {
   }
 
   @Test
+  @Tag("authsecret001")
   @DisplayName("a password given as a secret is sent as the same bytes and never printed")
-  void aSecretPasswordIsSentAsTheSameBytes() {
+  void secretPasswordIsSentAsTheSameBytes() {
     BasicAuthenticator auth =
         new BasicAuthenticator("https://api.example.com", "alice", new SecretString("s3cret"));
     assertEquals("Basic YWxpY2U6czNjcmV0", auth.getAuthHeaders().get("Authorization"));

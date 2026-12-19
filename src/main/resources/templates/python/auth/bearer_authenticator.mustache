@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 from typing import Callable, Dict, Optional, Union
 
 from .base_authenticator import BaseAuthenticator
-from ..secret_string import {{secretTypeName}}
+from ..secret_string import {{secretTypeName}}, plain
 
 # Only ASCII whitespace counts as blank; a Unicode space is not stripped.
 _ASCII_WHITESPACE = " \t\n\r\f\v"
@@ -44,7 +44,7 @@ class BearerAuthenticator(BaseAuthenticator):
     token_provider: Optional[Callable[[], str]] = field(default=None, repr=False)
 
     def __post_init__(self) -> None:
-        raw = self.token.{{secretAccessor}}() if isinstance(self.token, {{secretTypeName}}) else self.token
+        raw = plain(self.token)
         if self.token_provider is not None:
             if raw:
                 raise ValueError('Give a bearer token or a token provider, not both')
@@ -59,7 +59,7 @@ class BearerAuthenticator(BaseAuthenticator):
         # Dedupe "Bearer " prefix (case-insensitive ASCII): tokens read
         # from env files are commonly stored already-prefixed; emitting
         # "Bearer Bearer xyz" would otherwise silently break auth.
-        value = self.token_provider() if self.token_provider is not None else self.token.{{secretAccessor}}()
+        value = self.token_provider() if self.token_provider is not None else plain(self.token)
         if self.token_provider is not None:
             _check_token(value)
         if len(value) >= 7 and value[:7].lower() == 'bearer ':

@@ -12,6 +12,7 @@
 use petstore::SecretString;
 
 #[test]
+/* bhv: secretstring001 */
 fn every_print_form_shows_the_placeholder() {
     let value = SecretString::new("hunter2");
     assert_eq!(format!("{}", value), "***");
@@ -20,11 +21,13 @@ fn every_print_form_shows_the_placeholder() {
 }
 
 #[test]
+/* bhv: secretstring002 */
 fn only_the_accessor_reveals_the_value() {
     assert_eq!(SecretString::new("hunter2").expose(), "hunter2");
 }
 
 #[test]
+/* bhv: secretstring003 */
 fn serde_reads_and_writes_the_plain_string() {
     let value: SecretString = serde_json::from_str(r#""abc""#).unwrap();
     assert_eq!(value, SecretString::from("abc"));
