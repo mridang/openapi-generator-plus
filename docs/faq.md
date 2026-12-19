@@ -72,7 +72,7 @@ Use the call hook to add headers and observe each call's status and error, and p
 
 ### Does a multipart/mixed response stream?
 
-Yes, when its media type declares an item schema (`itemSchema` in OpenAPI 3.2, `x-oai-itemSchema` in 3.0 and 3.1). The operation gets `<op>Stream`, the same stream as for JSON Lines, with one decoded item per part (D285). A `multipart/mixed` response with no item schema, and a sequential request body, are not streamed.
+Yes, when its media type declares an item schema (`itemSchema` in OpenAPI 3.2, `x-oai-itemSchema` in 3.0 and 3.1). The operation gets `<op>Stream`, the same stream as for JSON Lines, with one decoded item per part (D291). A `multipart/mixed` response with no item schema, and a sequential request body, are not streamed.
 
 ## Under review
 
