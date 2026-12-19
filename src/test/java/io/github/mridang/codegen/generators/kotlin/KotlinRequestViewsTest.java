@@ -62,7 +62,7 @@ class KotlinRequestViewsTest {
         for (final String block : List.of(
                 "guards", "deepObject", "content", "emptyForNull", "styledAllowEmpty", "styled", "joined",
                 "unjoined", "always", "pairs", "validated", "encoded", "plain", "contentTypes", "untyped", "headers",
-                "reservedValue", "rawValue")) {
+                "reservedValue", "rawValue", "nestedArguments")) {
             context.put(block, List.of());
         }
         context.put("name", "tag");
@@ -183,5 +183,23 @@ class KotlinRequestViewsTest {
                         "contentTypes", List.of("text/csv"),
                         "headers", KotlinRequestViews.partHeaders(List.of(
                                 Map.of("name", "X-A", "value", "a"), Map.of("name", "X-B", "value", "b"))))));
+    }
+
+    @Test
+    void anEncodedPartWithANestedEncodingPassesItAfterTheHeaders() throws IOException {
+        assertEquals(
+                String.join("\n",
+                        "        formBody[\"tag\"] =",
+                        "            ValueSerializer.encodedPart(",
+                        "                options.tag,",
+                        "                null,",
+                        "                linkedMapOf(),",
+                        "                ValueSerializer.nestedEncoding(mapOf(), listOf(), null),",
+                        "            )",
+                        ""),
+                render("form_write", Map.of(
+                        "encoded", List.of(true),
+                        "untyped", List.of(true),
+                        "nestedArguments", List.of("ValueSerializer.nestedEncoding(mapOf(), listOf(), null)"))));
     }
 }

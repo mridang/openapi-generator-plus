@@ -93,6 +93,19 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
      */
     public static final String LOADER_WARNINGS = "x-oas32-warnings";
 
+    /** Carries a Media Type Object's {@code prefixEncoding}, the encodings of the leading ordered parts (#69). */
+    public static final String PREFIX_ENCODING_CARRIER = "x-oas32-prefixEncoding";
+
+    /** Carries a Media Type Object's {@code itemEncoding}, the encoding of each remaining part (#69). */
+    public static final String ITEM_ENCODING_CARRIER = "x-oas32-itemEncoding";
+
+    private static final String PREFIX_ENCODING = "prefixEncoding";
+
+    private static final String ITEM_ENCODING = "itemEncoding";
+
+    /** Carries an Encoding Object's nested {@code encoding}, the encodings of a part's own multipart body (#69). */
+    public static final String NESTED_ENCODING_CARRIER = "x-oas32-encoding";
+
     /**
      * Separates the path from the method in the key of a path item that holds one operation the
      * 3.1 model cannot place. A space is never part of a path template (D159), so the key never
@@ -847,10 +860,115 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
                         + " the schema of each item");
             }
         }
+        rewritePositionalEncoding(mediaType, object, pointer, warnings);
+        rewriteNestedEncoding(mediaType, object, pointer, warnings);
         final JsonNode examples = object.get("examples");
         if (examples instanceof ObjectNode) {
             rewriteExamples((ObjectNode) examples, isJson(mediaType));
         }
+    }
+
+    /**
+     * Carries {@code prefixEncoding} and {@code itemEncoding} (D172, #69) to their carriers and reports them. They
+     * describe the unnamed, ordered parts of a multipart body, which no SDK generates yet, so the body is sent with
+     * the parts it declares as before. A use on a media type that is not multipart, or beside {@code encoding}
+     * (the specification makes them exclusive), is reported as such.
+     */
+    private static void rewritePositionalEncoding(final String mediaType, final ObjectNode object,
+            final String pointer, final ArrayNode warnings) {
+        if (!object.has(PREFIX_ENCODING) && !object.has(ITEM_ENCODING)) {
+            return;
+        }
+        carry(object, PREFIX_ENCODING, PREFIX_ENCODING_CARRIER);
+        carry(object, ITEM_ENCODING, ITEM_ENCODING_CARRIER);
+        if (!isMultipart(mediaType)) {
+            warn(warnings, pointer, "prefixEncoding and itemEncoding apply only to multipart media types;"
+                    + " the media type's positional encoding is ignored");
+        } else if (object.has("encoding")) {
+            warn(warnings, pointer, "encoding is exclusive with prefixEncoding and itemEncoding;"
+                    + " the positional encoding is ignored");
+        }
+    }
+
+    /**
+     * Carries the encodings a part declares for its own nested multipart body ({@code encoding},
+     * {@code prefixEncoding}, {@code itemEncoding} of an Encoding Object, one level, #69). The model carries a valid
+     * nested encoding and reports that no SDK sends it yet. A part whose nested keywords the spec does not allow, or
+     * that nests deeper than one level, keeps them out of the model and is reported.
+     */
+    private static void rewriteNestedEncoding(final String mediaType, final ObjectNode object,
+            final String pointer, final ArrayNode warnings) {
+        if (!isMultipart(mediaType)) {
+            return;
+        }
+        final List<JsonNode> parts = new java.util.ArrayList<>();
+        final JsonNode encoding = object.get("encoding");
+        if (encoding instanceof ObjectNode) {
+            encoding.elements().forEachRemaining(parts::add);
+        }
+        final JsonNode prefix = object.get(PREFIX_ENCODING_CARRIER);
+        if (prefix instanceof ArrayNode) {
+            prefix.elements().forEachRemaining(parts::add);
+        }
+        final JsonNode item = object.get(ITEM_ENCODING_CARRIER);
+        if (item != null) {
+            parts.add(item);
+        }
+        for (final JsonNode part : parts) {
+            if (part instanceof ObjectNode && hasNestedKeywords((ObjectNode) part)) {
+                rewriteOnePart((ObjectNode) part, pointer, warnings);
+            }
+        }
+    }
+
+    /** Carries the nested keywords of one part, or reports why the part keeps them out of the model. */
+    private static void rewriteOnePart(final ObjectNode part, final String pointer, final ArrayNode warnings) {
+        final JsonNode contentType = part.get("contentType");
+        if (contentType == null || !contentType.isTextual() || !isMultipart(contentType.asText())) {
+            warn(warnings, pointer, "nested encoding needs a multipart contentType on its part;"
+                    + " the nested encoding is not generated (#69)");
+            return;
+        }
+        final boolean named = part.has("encoding");
+        if (named && (part.has(PREFIX_ENCODING) || part.has(ITEM_ENCODING))) {
+            warn(warnings, pointer, "a nested encoding is exclusive with the nested prefixEncoding and itemEncoding;"
+                    + " the nested encoding is not generated (#69)");
+            return;
+        }
+        if (deeperNesting(part)) {
+            warn(warnings, pointer, "nested encoding is one level deep; deeper encoding is not generated (#69)");
+            return;
+        }
+        carry(part, "encoding", NESTED_ENCODING_CARRIER);
+        carry(part, PREFIX_ENCODING, PREFIX_ENCODING_CARRIER);
+        carry(part, ITEM_ENCODING, ITEM_ENCODING_CARRIER);
+        /* The part keeps its nested encoding, which every SDK sends as a multipart body of its own (D287). */
+    }
+
+    private static boolean hasNestedKeywords(final ObjectNode part) {
+        return part.has("encoding") || part.has(PREFIX_ENCODING) || part.has(ITEM_ENCODING);
+    }
+
+    /** Whether any Encoding Object nested in the part declares its own nested keywords. */
+    private static boolean deeperNesting(final ObjectNode part) {
+        final List<JsonNode> inner = new java.util.ArrayList<>();
+        final JsonNode named = part.get("encoding");
+        if (named instanceof ObjectNode) {
+            named.elements().forEachRemaining(inner::add);
+        }
+        final JsonNode prefix = part.get(PREFIX_ENCODING);
+        if (prefix instanceof ArrayNode) {
+            prefix.elements().forEachRemaining(inner::add);
+        }
+        final JsonNode item = part.get(ITEM_ENCODING);
+        if (item != null) {
+            inner.add(item);
+        }
+        return inner.stream().anyMatch(child -> child instanceof ObjectNode && hasNestedKeywords((ObjectNode) child));
+    }
+
+    private static boolean isMultipart(final String mediaType) {
+        return mediaType.toLowerCase(Locale.ROOT).split(";", 2)[0].trim().startsWith("multipart/");
     }
 
     private static boolean isStreamed(final String mediaType) {

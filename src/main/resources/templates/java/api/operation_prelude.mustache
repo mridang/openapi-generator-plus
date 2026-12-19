@@ -218,6 +218,9 @@
             headerParams.put("Cookie", cookieJoiner.toString());
         }
 {{/vendorExtensions.javaRequest.cookies}}
+{{#vendorExtensions.javaOp.positionalBody}}
+        ObjectSerializer.OrderedParts {{argName}}Ordered = ValueSerializer.orderedParts({{argName}}, java.util.List.of({{{prefixText}}}), {{{itemText}}});
+{{/vendorExtensions.javaOp.positionalBody}}
 {{#vendorExtensions.javaRequest.form}}
         Map<String, Object> formBody = new LinkedHashMap<>();
 {{#vendorExtensions.javaRequest.formValues}}
@@ -225,10 +228,10 @@
         ValueSerializer.putQuery(formBody, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}(), "query", "{{{dataType}}}", null, "{{style}}", {{isExplode}}), {{vendorExtensions.decided.valueFormAllowReserved}});
 {{/requiredStyledField}}
 {{#requiredTypedPart}}
-        formBody.put("{{{vendorExtensions.wireLiteral}}}", ValueSerializer.encodedPart(options.{{vendorExtensions.decided.getterName}}(), "{{{partContentTypeLiteral}}}", java.util.List.of({{#partHeaderLiterals}}{{lead}}java.util.Map.entry("{{{name}}}", "{{{value}}}"){{/partHeaderLiterals}})));
+        formBody.put("{{{vendorExtensions.wireLiteral}}}", ValueSerializer.encodedPart(options.{{vendorExtensions.decided.getterName}}(), "{{{partContentTypeLiteral}}}", java.util.List.of({{#partHeaderLiterals}}{{lead}}java.util.Map.entry("{{{name}}}", "{{{value}}}"){{/partHeaderLiterals}}), {{{partNestedLiteral}}}));
 {{/requiredTypedPart}}
 {{#requiredUntypedPart}}
-        formBody.put("{{{vendorExtensions.wireLiteral}}}", ValueSerializer.encodedPart(options.{{vendorExtensions.decided.getterName}}(), null, java.util.List.of({{#partHeaderLiterals}}{{lead}}java.util.Map.entry("{{{name}}}", "{{{value}}}"){{/partHeaderLiterals}})));
+        formBody.put("{{{vendorExtensions.wireLiteral}}}", ValueSerializer.encodedPart(options.{{vendorExtensions.decided.getterName}}(), null, java.util.List.of({{#partHeaderLiterals}}{{lead}}java.util.Map.entry("{{{name}}}", "{{{value}}}"){{/partHeaderLiterals}}), {{{partNestedLiteral}}}));
 {{/requiredUntypedPart}}
 {{#requiredReservedField}}
         formBody.put("{{{vendorExtensions.wireLiteral}}}", ValueSerializer.maybeAllowReserved(options.{{vendorExtensions.decided.getterName}}(), true));
@@ -243,12 +246,12 @@
 {{/optionalStyledField}}
 {{#optionalTypedPart}}
         if ({{{vendorExtensions.decided.paramText.optionsGuard}}}options.{{vendorExtensions.decided.getterName}}() != null) {
-            formBody.put("{{{vendorExtensions.wireLiteral}}}", ValueSerializer.encodedPart(options.{{vendorExtensions.decided.getterName}}(), "{{{partContentTypeLiteral}}}", java.util.List.of({{#partHeaderLiterals}}{{lead}}java.util.Map.entry("{{{name}}}", "{{{value}}}"){{/partHeaderLiterals}})));
+            formBody.put("{{{vendorExtensions.wireLiteral}}}", ValueSerializer.encodedPart(options.{{vendorExtensions.decided.getterName}}(), "{{{partContentTypeLiteral}}}", java.util.List.of({{#partHeaderLiterals}}{{lead}}java.util.Map.entry("{{{name}}}", "{{{value}}}"){{/partHeaderLiterals}}), {{{partNestedLiteral}}}));
         }
 {{/optionalTypedPart}}
 {{#optionalUntypedPart}}
         if ({{{vendorExtensions.decided.paramText.optionsGuard}}}options.{{vendorExtensions.decided.getterName}}() != null) {
-            formBody.put("{{{vendorExtensions.wireLiteral}}}", ValueSerializer.encodedPart(options.{{vendorExtensions.decided.getterName}}(), null, java.util.List.of({{#partHeaderLiterals}}{{lead}}java.util.Map.entry("{{{name}}}", "{{{value}}}"){{/partHeaderLiterals}})));
+            formBody.put("{{{vendorExtensions.wireLiteral}}}", ValueSerializer.encodedPart(options.{{vendorExtensions.decided.getterName}}(), null, java.util.List.of({{#partHeaderLiterals}}{{lead}}java.util.Map.entry("{{{name}}}", "{{{value}}}"){{/partHeaderLiterals}}), {{{partNestedLiteral}}}));
         }
 {{/optionalUntypedPart}}
 {{#optionalReservedField}}

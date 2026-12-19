@@ -1665,4 +1665,33 @@ class BetterNodeCodegenTest {
         org.junit.jupiter.api.Assertions.assertTrue(text.contains("SubmitTicketReplyChannelsEnum.Audio"), text);
         org.junit.jupiter.api.Assertions.assertFalse(text.contains("Reply_channelsEnum"), text);
     }
+
+    @Test
+    void anOrderedBodyIsBuiltFromItsPositionalTable() {
+        final CodegenParameter body = new CodegenParameter();
+        body.paramName = "parts";
+        body.vendorExtensions.put(io.github.mridang.codegen.generators.operation.PositionalParts.POSITIONAL, true);
+        body.vendorExtensions.put(io.github.mridang.codegen.generators.operation.PositionalParts.POSITIONAL_ITEM,
+                Map.of("contentType", "image/png", "headers", List.of(Map.of("name", "X-A", "value", "b"))));
+
+        assertEquals("ValueSerializer.orderedParts(parts, [], { contentType: 'image/png', headers: [['X-A', 'b']] })",
+                BetterNodeCodegen.orderedBodyArgument(body));
+    }
+
+    @Test
+    void aPlainBodyIsPassedByItsName() {
+        final CodegenParameter body = new CodegenParameter();
+        body.paramName = "pet";
+
+        assertEquals("pet", BetterNodeCodegen.orderedBodyArgument(body));
+    }
+
+    @org.junit.jupiter.api.Test
+    @org.junit.jupiter.api.DisplayName("a nested encoding is built from its named properties (#69)")
+    void aNestedEncodingIsBuiltAsItsCall() {
+        java.util.Map<String, Object> named = java.util.Map.of("b",
+                java.util.Map.of("contentType", "text/plain", "headers", java.util.List.of()));
+        assertEquals("ValueSerializer.nestedEncoding({ 'b': { contentType: 'text/plain', headers: [] } }, [], null)",
+                BetterNodeCodegen.nestedExpression(java.util.Map.of("named", named)));
+    }
 }

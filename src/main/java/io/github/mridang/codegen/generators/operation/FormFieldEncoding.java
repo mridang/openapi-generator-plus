@@ -159,7 +159,15 @@ public final class FormFieldEncoding {
                     headers.add(header);
                 }
             }
-            if (contentType == null && headers.isEmpty()) {
+            final Map<String, Object> carried = new HashMap<>();
+            if (encoding.getExtensions() != null) {
+                carried.putAll(encoding.getExtensions());
+            }
+            if (contentType != null) {
+                carried.put("contentType", contentType);
+            }
+            final Map<String, Object> nested = PositionalParts.nestedOf(carried);
+            if (contentType == null && headers.isEmpty() && nested == null) {
                 continue;
             }
             if (part.vendorExtensions == null) {
@@ -170,6 +178,9 @@ public final class FormFieldEncoding {
                 part.vendorExtensions.put("partContentType", contentType);
             }
             part.vendorExtensions.put("partHeaders", headers);
+            if (nested != null) {
+                part.vendorExtensions.put(PositionalParts.NESTED, nested);
+            }
         }
     }
 

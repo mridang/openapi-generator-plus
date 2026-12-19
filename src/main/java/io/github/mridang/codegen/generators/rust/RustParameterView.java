@@ -5,6 +5,7 @@ import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenParameter;
 
 /**
@@ -143,24 +144,73 @@ public final class RustParameterView {
         return parameter.items != null && parameter.items.isFile;
     }
 
+    /** Whether the part carries a nested encoding (OpenAPI 3.2, #69), which replaces the part's other forms. */
+    private boolean nested() {
+        return decided().valuePartNested() != null;
+    }
+
+    /** Whether the nested encoding of the part lays out its body by position. */
+    private boolean nestedByPosition() {
+        return nested() && RustOperationView.nestedPositional(asMap(decided().valuePartNested()));
+    }
+
+    private static java.util.Map<?, ?> asMap(@Nullable final Object value) {
+        return value instanceof java.util.Map ? (java.util.Map<?, ?>) value : java.util.Map.of();
+    }
+
     public List<Boolean> fileListPart() {
-        return when(parameter.isArray && fileItems());
+        return when(parameter.isArray && fileItems() && !nested());
     }
 
     public List<Boolean> textListPart() {
-        return when(parameter.isArray && !fileItems());
+        return when(parameter.isArray && !fileItems() && !nested());
     }
 
     public List<Boolean> filePart() {
-        return when(!parameter.isArray && file());
+        return when(!parameter.isArray && file() && !nested());
     }
 
     public List<Boolean> textPart() {
-        return when(!parameter.isArray && !file() && textValue());
+        return when(!parameter.isArray && !file() && textValue() && !nested());
+    }
+
+    /** One item when a single named body is nested (OpenAPI 3.2, #69). */
+    public List<Boolean> nestedNamedPart() {
+        return when(!parameter.isArray && nested() && !nestedByPosition());
+    }
+
+    /** One item when a list of named bodies is nested, one body per element. */
+    public List<Boolean> nestedNamedList() {
+        return when(parameter.isArray && nested() && !nestedByPosition());
+    }
+
+    /** One item when a positional body is nested, its value being the list of its items. */
+    public List<Boolean> nestedPositional() {
+        return when(nestedByPosition());
+    }
+
+    /** The (name, PartEncoding) literals of the named properties of the nested body. */
+    public String nestedNamed() {
+        return String.join(", ", RustOperationView.nestedNamedEntries(asMap(decided().valuePartNested())));
+    }
+
+    /** The PartEncoding literals of the leading positions of the nested body. */
+    public String nestedPrefix() {
+        return String.join(", ", RustOperationView.nestedPrefixes(asMap(decided().valuePartNested())));
+    }
+
+    /** The later-position literal of the nested body, or None. */
+    public String nestedItem() {
+        return RustOperationView.nestedItem(asMap(decided().valuePartNested()));
+    }
+
+    /** The part expression of one element of a positional nested body. */
+    public String nestedElementPart() {
+        return parameter.items == null ? "" : RustOperationView.itemPart(parameter.items, "element");
     }
 
     public List<Boolean> jsonPart() {
-        return when(!parameter.isArray && !file() && !textValue());
+        return when(!parameter.isArray && !file() && !textValue() && !nested());
     }
 
     public List<Boolean> encoded() {

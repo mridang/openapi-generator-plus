@@ -544,3 +544,4 @@ loop schemes
 loop scopes
 loop javaFiles.constrainedParts
 loop partModels
+loop vendorExtensions.javaOp.positionalBody

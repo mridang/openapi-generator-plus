@@ -3059,8 +3059,11 @@ def PetstoreClient.ValueSerializer.cookie_pairs/4 (String.t(), term(), boolean()
 def PetstoreClient.ValueSerializer.encode_content_cookie/1 (String.t()) :: String.t()
 def PetstoreClient.ValueSerializer.encode_path_segment/1 (String.t()) :: String.t()
 def PetstoreClient.ValueSerializer.encode_query_allowing_reserved/1 (String.t()) :: String.t()
-def PetstoreClient.ValueSerializer.encoded_part/3 (term(), String.t() | nil, [{String.t(), String.t()}]) :: {:encoded_part, term(), String.t() | nil, [{String.t(), String.t()}]} | nil
+def PetstoreClient.ValueSerializer.encoded_part/3 (term(), String.t() | nil, [{String.t(), String.t()}]) :: {:encoded_part, term(), String.t() | nil, [{String.t(), String.t()}], map() | nil} | nil
+def PetstoreClient.ValueSerializer.encoded_part/4
 def PetstoreClient.ValueSerializer.maybe_allow_reserved/2 (term(), boolean()) :: term()
+def PetstoreClient.ValueSerializer.nested_encoding/3
+def PetstoreClient.ValueSerializer.ordered_parts/3
 def PetstoreClient.ValueSerializer.serialize/4 (term(), atom(), String.t(), keyword()) :: String.t() | [String.t()] | nil
 def PetstoreClient.ValueSerializer.serialize_deep_object/2 (String.t(), map() | list() | nil) :: %{optional(String.t()) => String.t()}
 def PetstoreClient.ValueSerializer.serialize_styled/7 (String.t(), term(), atom(), String.t(), atom() | nil, String.t() | nil, boolean()) :: String.t() | [String.t()] | {:exploded_object, [{String.t(), String.t()}]} | nil

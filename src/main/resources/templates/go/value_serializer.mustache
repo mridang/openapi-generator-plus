@@ -160,6 +160,24 @@ type encodedPart struct {
 	value       any
 	contentType string
 	headers     [][2]string
+	nested      *nestedEncoding
+}
+
+// nestedEncoding is the nested encoding of a multipart part (OpenAPI 3.2, one level, #69): the
+// encodings of its own body's named properties, or of its leading and later positions.
+type nestedEncoding struct {
+	named  map[string]partEncoding
+	prefix []partEncoding
+	item   *partEncoding
+}
+
+// withNestedEncoding attaches a nested encoding to a wrapped part. A part that is nil stays nil.
+func withNestedEncoding(part any, nested *nestedEncoding) any {
+	if wrapped, ok := part.(encodedPart); ok {
+		wrapped.nested = nested
+		return wrapped
+	}
+	return part
 }
 
 // newEncodedPart wraps value in an encodedPart. A nil value is never wrapped,
@@ -169,6 +187,36 @@ func newEncodedPart(value any, contentType string, headers ...[2]string) any {
 		return nil
 	}
 	return encodedPart{value: value, contentType: contentType, headers: headers}
+}
+
+// orderedParts is the body of an ordered multipart request (OpenAPI 3.2, D287): one unnamed
+// part per item, each with the encoding of its position.
+type orderedParts []any
+
+// partEncoding is the encoding of one position of an ordered multipart body: the declared part
+// Content-Type (empty when none) and the fixed part headers in declaration order.
+type partEncoding struct {
+	contentType string
+	headers     [][2]string
+	nested      *nestedEncoding
+}
+
+// pairOrderedParts pairs each item with the encoding of its position: the leading positions take
+// prefix in order and every later position takes item (no encoding when it is nil).
+func pairOrderedParts[T any](items []T, prefix []partEncoding, item *partEncoding) orderedParts {
+	out := make(orderedParts, len(items))
+	for i, v := range items {
+		enc := item
+		if i < len(prefix) {
+			enc = &prefix[i]
+		}
+		if enc == nil {
+			out[i] = v
+			continue
+		}
+		out[i] = withNestedEncoding(newEncodedPart(v, enc.contentType, enc.headers...), enc.nested)
+	}
+	return out
 }
 
 // unwrapFormValue returns the value of a form field with its allowReserved and

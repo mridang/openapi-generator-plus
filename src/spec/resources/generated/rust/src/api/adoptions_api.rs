@@ -150,6 +150,7 @@ impl AdoptionsApi {
         let request_body = Some(object_serializer::serialize(&adoption)?.into_bytes());
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "AdoptionsApi.create_adoption",
             method: "POST",
@@ -161,6 +162,7 @@ impl AdoptionsApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "Adoption",
@@ -363,6 +365,7 @@ impl AdoptionsApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "AdoptionsApi.find_pets_by_status",
             method: "GET",
@@ -374,6 +377,7 @@ impl AdoptionsApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "Vec<Pet>",
@@ -546,6 +550,7 @@ impl AdoptionsApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "AdoptionsApi.get_adoption",
             method: "GET",
@@ -557,6 +562,7 @@ impl AdoptionsApi {
             body: request_body,
             source: None,
             multipart,
+            ordered_multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "AdoptionResult",
@@ -659,6 +665,7 @@ impl AdoptionsApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
+        let ordered_multipart = None;
         let params = InvokeApiParams {
             operation: "AdoptionsApi.upload_adoption_contract",
             method: "PUT",
@@ -670,6 +677,7 @@ impl AdoptionsApi {
             body: request_body,
             source: request_source,
             multipart,
+            ordered_multipart,
             accepts: vec![],
             content_type: request_content_type,
             return_type: "",

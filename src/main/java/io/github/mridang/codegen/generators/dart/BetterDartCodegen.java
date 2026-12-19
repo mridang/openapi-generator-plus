@@ -1319,7 +1319,9 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                 headers.add("r'" + entry.get("name") + "': r'" + entry.get("value") + "'");
             }
         }
-        return "encodedPart(" + written + ", " + contentType + ", const <String, String>{ " + headers + " })";
+        final Object nested = decided.partNested();
+        return "encodedPart(" + written + ", " + contentType + ", const <String, String>{ " + headers + " }"
+                + (nested == null ? "" : ", " + DartOperationView.nestedExpression(nested)) + ")";
     }
 
     @Override

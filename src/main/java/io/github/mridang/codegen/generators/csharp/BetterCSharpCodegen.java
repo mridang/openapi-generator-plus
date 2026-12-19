@@ -14,6 +14,7 @@ import io.github.mridang.codegen.generators.operation.DecidedOptions;
 import io.github.mridang.codegen.generators.operation.DecidedCall;
 import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
 import io.github.mridang.codegen.generators.OptionalBlock;
+import io.github.mridang.codegen.generators.operation.PositionalParts;
 import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
@@ -1613,7 +1614,81 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         /** The name of the body argument of an operation that sends a body as it is. */
         public List<String> bodyNames() {
-            return OptionalBlock.of(!op.getHasFormParams() && op.bodyParam != null ? op.bodyParam.paramName : null);
+            return OptionalBlock.of(!op.getHasFormParams() && op.bodyParam != null
+                    && !PositionalParts.isOrdered(op.bodyParam) ? op.bodyParam.paramName : null);
+        }
+
+        /** The argument of an ordered multipart body (D287): its name with the Ordered suffix. */
+        public List<String> orderedNames() {
+            return PositionalParts.isOrdered(op.bodyParam)
+                    ? List.of(op.bodyParam.paramName + "Ordered") : List.of();
+        }
+
+        /**
+         * The ordered multipart body for the prelude (D287): its argument name, the C# expression of each leading
+         * position's encoding (with the separator before it) and of the later positions'. Empty when none.
+         */
+        public List<Map<String, Object>> orderedTable() {
+            if (!PositionalParts.isOrdered(op.bodyParam)) {
+                return List.of();
+            }
+            return List.of(io.github.mridang.codegen.generators.operation.PositionalParts.orderedRow(op.bodyParam,
+                    described -> partEncodingExpression(described), "", "null"));
+        }
+
+        /** The ValueSerializer.PartEncodingOf call of one described part encoding, with its literals escaped. */
+        private static String partEncodingExpression(Map<String, Object> described) {
+            final Object contentType = described.get("contentType");
+            final String type = contentType == null ? "null"
+                    : "\"" + escapeStringLiteralBody(contentType.toString()) + "\"";
+            final List<String> pairs = new ArrayList<>();
+            if (described.get("headers") instanceof List) {
+                for (Object row : (List<?>) described.get("headers")) {
+                    final Map<?, ?> header = (Map<?, ?>) row;
+                    pairs.add("(\"" + escapeStringLiteralBody(String.valueOf(header.get("name"))) + "\", \""
+                            + escapeStringLiteralBody(String.valueOf(header.get("value"))) + "\")");
+                }
+            }
+            final String nested = described.get(PositionalParts.NESTED) == null ? ""
+                    : ", " + nestedExpression(described.get(PositionalParts.NESTED));
+            return "ValueSerializer.PartEncodingOf(" + type + ", [" + String.join(", ", pairs) + "]" + nested + ")";
+        }
+
+        /**
+         * The C# expression of a described nested encoding (#69): its named parts, its leading and later positions.
+         *
+         * @param nested the described nested encoding, or null
+         * @return the {@code ValueSerializer.NestedEncodingOf} call, or {@code "null"}
+         */
+        public static String nestedExpression(@Nullable final Object nested) {
+            if (!(nested instanceof Map)) {
+                return "null";
+            }
+            final Map<?, ?> described = (Map<?, ?>) nested;
+            final List<String> named = new ArrayList<>();
+            if (described.get(PositionalParts.NESTED_NAMED) instanceof Map) {
+                for (Map.Entry<?, ?> entry : ((Map<?, ?>) described.get(PositionalParts.NESTED_NAMED)).entrySet()) {
+                    named.add("[\"" + escapeStringLiteralBody(String.valueOf(entry.getKey())) + "\"] = "
+                            + partEncodingExpression(asStringMap(entry.getValue())));
+                }
+            }
+            final List<String> prefix = new ArrayList<>();
+            if (described.get(PositionalParts.NESTED_PREFIX) instanceof List) {
+                for (Object position : (List<?>) described.get(PositionalParts.NESTED_PREFIX)) {
+                    prefix.add(partEncodingExpression(asStringMap(position)));
+                }
+            }
+            final Object item = described.get(PositionalParts.NESTED_ITEM);
+            final String dictionary = named.isEmpty()
+                    ? "new Dictionary<string, ValueSerializer.PartEncoding>()"
+                    : "new Dictionary<string, ValueSerializer.PartEncoding> { " + String.join(", ", named) + " }";
+            return "ValueSerializer.NestedEncodingOf(" + dictionary + ", [" + String.join(", ", prefix) + "], "
+                    + (item == null ? "null" : partEncodingExpression(asStringMap(item))) + ")";
+        }
+
+        @SuppressWarnings("unchecked")
+        private static Map<String, Object> asStringMap(@Nullable final Object value) {
+            return value instanceof Map ? (Map<String, Object>) value : Map.of();
         }
 
         /** The body argument of an operation that sends nothing. */
@@ -2215,7 +2290,8 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return List.of(Map.of(
                     "contentType", truthy(contentType)
                             ? "\"" + escapeStringLiteralBody(String.valueOf(contentType)) + "\"" : "null",
-                    "headers", headers));
+                    "headers", headers,
+                    "nestedLiteral", OperationText.nestedExpression(decided().valuePartNested())));
         }
     }
 

@@ -436,6 +436,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             filePlan.add("raw_stream_response.mustache", invokerFolder, "RawStreamResponse.php");
             filePlan.add("body_source.mustache", invokerFolder, "BodySource.php");
             filePlan.add("encoded_part.mustache", invokerFolder, "EncodedPart.php");
+            filePlan.add("ordered_parts.mustache", invokerFolder, "OrderedParts.php");
             filePlan.add("paginator.mustache", invokerFolder, "Paginator.php");
             filePlan.add("page.mustache", invokerFolder, "Page.php");
             filePlan.add("link_header.mustache", invokerFolder, "LinkHeader.php");

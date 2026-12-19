@@ -241,6 +241,7 @@ enum petstore::api::GetMultiServerPetInfoServerRegionalRegion
 enum petstore::api::GetStagingPetInfoServerEnvironment
 enum petstore::api::GetStagingPetInfoServerVersion
 enum petstore::api_client::MultipartValue
+enum petstore::api_client::NestedBody
 enum petstore::api_client::RequestBody
 enum petstore::auth::ApiKeyLocation
 enum petstore::auth::oauth::ClientAuthMethod
@@ -901,6 +902,8 @@ field petstore::api::options::WatchOrdersOptions::max_retries: Option<u32>
 field petstore::api::options::WatchOrdersOptions::raw_query: Option<String>
 field petstore::api::options::WatchOrdersOptions::status: Option<String>
 field petstore::api::options::WatchOrdersOptions::timeout: Option<Duration>
+field petstore::api_client::PartEncoding::content_type: Option<&'static str>
+field petstore::api_client::PartEncoding::headers: &'static [(&'static str, &'static str)]
 field petstore::api_client::RequestOptions::cancellation_token: Option<tokio_util::CancellationToken>
 field petstore::api_client::RequestOptions::deadline: Option<Instant>
 field petstore::api_client::RequestOptions::idle_timeout: Option<Duration>
@@ -2544,6 +2547,7 @@ fn petstore::api_client::RequestOptions::deadline(self, Option<Instant>) -> Self
 fn petstore::api_client::RequestOptions::idle_timeout(self, Option<Duration>) -> Self
 fn petstore::api_client::RequestOptions::new() -> Self
 fn petstore::api_client::RequestOptions::no_redirect(self, bool) -> Self
+fn petstore::api_client::ordered_multipart_part(petstore::api_client::MultipartValue, usize, &[petstore::api_client::PartEncoding], Option<&petstore::api_client::PartEncoding>) -> petstore::api_client::MultipartValue
 fn petstore::auth::AdminBasicAuthenticator::new(&str, Option<&str>, Option<&str>) -> Result<Self, petstore::errors::ConfigurationException>
 fn petstore::auth::ApiKeyAuthenticator::new(&str, &str, &str, petstore::auth::ApiKeyLocation) -> Result<Self, petstore::errors::ConfigurationException>
 fn petstore::auth::ApiKeyHeaderAuthenticator::new(&str, Option<&str>) -> Result<Self, petstore::errors::ConfigurationException>
@@ -3579,6 +3583,8 @@ impl Clone for petstore::api::options::WatchNoticesOptions
 impl Clone for petstore::api::options::WatchOrderEnvelopesOptions
 impl Clone for petstore::api::options::WatchOrdersOptions
 impl Clone for petstore::api_client::MultipartValue
+impl Clone for petstore::api_client::NestedBody
+impl Clone for petstore::api_client::PartEncoding
 impl Clone for petstore::api_client::RequestBody
 impl Clone for petstore::api_client::RequestOptions
 impl Clone for petstore::auth::ApiKeyLocation
@@ -3900,6 +3906,7 @@ impl Clone for petstore::models::WrapperInner
 impl Clone for petstore::models::WrapperInnerModesEnum
 impl Copy for petstore::CallCancelled
 impl Copy for petstore::SystemClock
+impl Copy for petstore::api_client::PartEncoding
 impl Copy for petstore::auth::ApiKeyLocation
 impl Copy for petstore::auth::oauth::ClientAuthMethod
 impl Copy for petstore::date_time::DateTime
@@ -4053,6 +4060,8 @@ impl Debug for petstore::api::options::WatchNoticesOptions
 impl Debug for petstore::api::options::WatchOrderEnvelopesOptions
 impl Debug for petstore::api::options::WatchOrdersOptions
 impl Debug for petstore::api_client::MultipartValue
+impl Debug for petstore::api_client::NestedBody
+impl Debug for petstore::api_client::PartEncoding
 impl Debug for petstore::api_client::RequestBody
 impl Debug for petstore::api_client::RequestOptions
 impl Debug for petstore::auth::AdminBasicAuthenticator
@@ -6011,6 +6020,7 @@ impl StructuralPartialEq for petstore::models::WrapperInner
 impl StructuralPartialEq for petstore::models::WrapperInnerModesEnum
 impl TrivialClone for petstore::CallCancelled
 impl TrivialClone for petstore::SystemClock
+impl TrivialClone for petstore::api_client::PartEncoding
 impl TrivialClone for petstore::auth::ApiKeyLocation
 impl TrivialClone for petstore::auth::oauth::ClientAuthMethod
 impl TrivialClone for petstore::date_time::DateTime
@@ -7032,6 +7042,7 @@ struct petstore::api::options::UploadPetScanOptions
 struct petstore::api::options::WatchNoticesOptions
 struct petstore::api::options::WatchOrderEnvelopesOptions
 struct petstore::api::options::WatchOrdersOptions
+struct petstore::api_client::PartEncoding
 struct petstore::api_client::RequestOptions
 struct petstore::auth::AdminBasicAuthenticator(_)
 struct petstore::auth::ApiKeyAuthenticator
@@ -7355,9 +7366,13 @@ variant petstore::api_client::MultipartValue::Encoded { value: Box<petstore::api
 variant petstore::api_client::MultipartValue::File(petstore::BodySource)
 variant petstore::api_client::MultipartValue::Json(String)
 variant petstore::api_client::MultipartValue::List(Vec<petstore::api_client::MultipartValue>)
+variant petstore::api_client::MultipartValue::Nested { body: petstore::api_client::NestedBody }
 variant petstore::api_client::MultipartValue::Text(String)
+variant petstore::api_client::NestedBody::Named { json: String, named: &'static [(&'static str, petstore::api_client::PartEncoding)] }
+variant petstore::api_client::NestedBody::Ordered { items: Vec<petstore::api_client::MultipartValue>, prefix: &'static [petstore::api_client::PartEncoding], item: Option<&'static petstore::api_client::PartEncoding> }
 variant petstore::api_client::RequestBody::Bytes(Vec<u8>)
 variant petstore::api_client::RequestBody::Multipart(Vec<(String, petstore::api_client::MultipartValue)>)
+variant petstore::api_client::RequestBody::OrderedMultipart(Vec<petstore::api_client::MultipartValue>)
 variant petstore::api_client::RequestBody::Source(petstore::BodySource)
 variant petstore::auth::ApiKeyLocation::Cookie
 variant petstore::auth::ApiKeyLocation::Header

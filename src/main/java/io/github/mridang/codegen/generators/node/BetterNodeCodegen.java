@@ -2,6 +2,7 @@ package io.github.mridang.codegen.generators.node;
 
 import io.github.mridang.codegen.generators.model.SharedModelGenerator;
 import io.github.mridang.codegen.generators.model.TypeNode;
+import io.github.mridang.codegen.generators.operation.PositionalParts;
 import io.github.mridang.codegen.generators.operation.SuccessResponses;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
@@ -1191,13 +1192,85 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         final String first = "'" + (consumes == null ? "" : consumes.toString()) + "'";
         text.put("contentType", selector ? "requestContentType ?? " + first : first);
         final CodegenParameter body = form ? null : op.bodyParam;
-        text.put("bodyArgument", form ? (selector ? "requestBody" : "formBody") : body == null ? "null" : body.paramName);
+        text.put("bodyArgument", form ? (selector ? "requestBody" : "formBody")
+                : body == null ? "null" : orderedBodyArgument(body));
         final Object members = nodeOpFlag(op, "successResponses");
         for (final Object entry : members instanceof List ? (List<?>) members : List.of()) {
             @SuppressWarnings("unchecked")
             final Map<String, Object> member = (Map<String, Object>) entry;
             writeMemberText(member);
         }
+    }
+
+    /**
+     * The body argument of the request call: the ordered multipart parts (D287) built from the body's positional table,
+     * or the body parameter itself.
+     */
+    static String orderedBodyArgument(CodegenParameter body) {
+        if (!PositionalParts.isOrdered(body)) {
+            return body.paramName;
+        }
+        final List<String> prefix = new ArrayList<>();
+        for (Map<String, Object> described : PositionalParts.prefixOf(body)) {
+            prefix.add(partEncodingExpression(described));
+        }
+        final Map<String, Object> later = PositionalParts.itemOf(body);
+        return "ValueSerializer.orderedParts(" + body.paramName + ", [" + String.join(", ", prefix) + "], "
+                + (later == null ? "null" : partEncodingExpression(later)) + ")";
+    }
+
+    /** The object literal of one described part encoding, with its literals escaped. */
+    private static String partEncodingExpression(Map<String, Object> described) {
+        final Object contentType = described.get("contentType");
+        final String type = contentType == null ? "null" : "'" + escapeNodeLiteral(contentType.toString()) + "'";
+        final List<String> pairs = new ArrayList<>();
+        if (described.get("headers") instanceof List) {
+            for (Object row : (List<?>) described.get("headers")) {
+                final Map<?, ?> header = (Map<?, ?>) row;
+                pairs.add("['" + escapeNodeLiteral(String.valueOf(header.get("name"))) + "', '"
+                        + escapeNodeLiteral(String.valueOf(header.get("value"))) + "']");
+            }
+        }
+        final String nested = described.get(PositionalParts.NESTED) == null ? ""
+                : ", nested: " + nestedExpression(described.get(PositionalParts.NESTED));
+        return "{ contentType: " + type + ", headers: [" + String.join(", ", pairs) + "]" + nested + " }";
+    }
+
+    /**
+     * The TypeScript expression of a described nested encoding (OpenAPI 3.2, #69): its named properties, its leading
+     * and later positions.
+     *
+     * @param nested the described nested encoding
+     * @return the {@code ValueSerializer.nestedEncoding} call
+     */
+    public static String nestedExpression(final Object nested) {
+        final Map<?, ?> described = (Map<?, ?>) nested;
+        final List<String> named = new ArrayList<>();
+        if (described.get(PositionalParts.NESTED_NAMED) instanceof Map) {
+            for (Map.Entry<?, ?> entry : ((Map<?, ?>) described.get(PositionalParts.NESTED_NAMED)).entrySet()) {
+                named.add("'" + escapeNodeLiteral(String.valueOf(entry.getKey())) + "': "
+                        + partEncodingExpression(asStringMap(entry.getValue())));
+            }
+        }
+        final List<String> prefix = new ArrayList<>();
+        if (described.get(PositionalParts.NESTED_PREFIX) instanceof List) {
+            for (Object position : (List<?>) described.get(PositionalParts.NESTED_PREFIX)) {
+                prefix.add(partEncodingExpression(asStringMap(position)));
+            }
+        }
+        final Object item = described.get(PositionalParts.NESTED_ITEM);
+        return "ValueSerializer.nestedEncoding({ " + String.join(", ", named) + " }, [" + String.join(", ", prefix)
+                + "], " + (item == null ? "null" : partEncodingExpression(asStringMap(item))) + ")";
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> asStringMap(final Object value) {
+        return value instanceof Map ? (Map<String, Object>) value : Map.of();
+    }
+
+    /** Escapes a value for a single-quoted TypeScript string literal. */
+    private static String escapeNodeLiteral(String value) {
+        return value.replace("\\", "\\\\").replace("'", "\\'");
     }
 
     /** The condition and the two decoding expressions of one of several success responses. */
@@ -1275,9 +1348,11 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             final Map<?, ?> entry = (Map<?, ?>) header;
             headers.add("['" + entry.get("name") + "', '" + entry.get("value") + "']");
         }
+        final Object nested = decided.valuePartNested();
+        final String nestedArg = nested == null ? "" : ", " + nestedExpression(nested);
         return "ValueSerializer.encodedPart(" + value + ", "
                 + (contentType == null || "".equals(contentType) ? "null" : "'" + contentType + "'")
-                + ", [" + String.join(", ", headers) + "])";
+                + ", [" + String.join(", ", headers) + "]" + nestedArg + ")";
     }
 
     private static String styledValue(CodegenParameter parameter, String value, String location, String joining) {

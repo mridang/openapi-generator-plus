@@ -746,7 +746,8 @@ public class PetApi : BaseApi, IPetApi
         formBody["metadata"] = new ValueSerializer.EncodedPart(
             options.Metadata,
             "application/json",
-            []
+            [],
+            null
         );
         return await InvokeApiForResultAsync<List<Photo>>(
                 "POST",
@@ -1054,7 +1055,8 @@ public class PetApi : BaseApi, IPetApi
             formBody["caption"] = new ValueSerializer.EncodedPart(
                 options.Caption,
                 "text/markdown",
-                [new("X-Caption-Format", "commonmark")]
+                [new("X-Caption-Format", "commonmark")],
+                null
             );
         }
         return await InvokeApiForResultAsync<ApiResponse>(
@@ -5878,7 +5880,8 @@ public class PetApi : BaseApi, IPetApi
             formBody["labels"] = new ValueSerializer.EncodedPart(
                 options.Labels,
                 "application/json",
-                []
+                [],
+                null
             );
         }
         return await InvokeApiForResultAsync<ApiResponse>(
