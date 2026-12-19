@@ -2113,6 +2113,7 @@ class TestDeserialize:
         from petstore_client.models.defaults import Defaults
 
         decoded = ObjectSerializer().deserialize('{"label":null}', Defaults)
+        assert decoded is not None
         assert decoded.label is None
 
     @pytest.mark.bhv("models712")
@@ -2120,6 +2121,7 @@ class TestDeserialize:
         from petstore_client.models.defaults import Defaults
 
         decoded = ObjectSerializer().deserialize('{"label":"kept"}', Defaults)
+        assert decoded is not None
         assert decoded.label == "kept"
 
     @pytest.mark.bhv("models714")
@@ -2127,6 +2129,7 @@ class TestDeserialize:
         from petstore_client.models.defaults import Defaults
 
         decoded = ObjectSerializer().deserialize('{"label":null}', Defaults)
+        assert decoded is not None
         wire = json.loads(ObjectSerializer().serialize(decoded))
         assert "label" in wire and wire["label"] is None
 
@@ -2137,6 +2140,7 @@ class TestDeserialize:
         from petstore_client.models.defaults import Defaults
 
         decoded = ObjectSerializer().deserialize('{"label":"kept"}', Defaults)
+        assert decoded is not None
         assert json.loads(ObjectSerializer().serialize(decoded))["label"] == "kept"
 
     @pytest.mark.bhv("models716")
@@ -2146,9 +2150,11 @@ class TestDeserialize:
         from petstore_client.models.defaults import Defaults
 
         once = ObjectSerializer().deserialize('{"label":null}', Defaults)
+        assert once is not None
         again = ObjectSerializer().deserialize(
             ObjectSerializer().serialize(once), Defaults
         )
+        assert again is not None
         assert again.label is None
 
     @pytest.mark.bhv("models718")
@@ -2158,6 +2164,7 @@ class TestDeserialize:
         from petstore_client.models.defaults import Defaults
 
         decoded = ObjectSerializer().deserialize('{"label":"kept"}', Defaults)
+        assert decoded is not None
         assert decoded.label == "kept"
         assert json.loads(ObjectSerializer().serialize(decoded))["label"] == "kept"
 

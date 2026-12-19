@@ -4560,7 +4560,7 @@ public static class ObjectSerializerTest
         public void ANullablePropertyThatHoldsAValueIsWrittenAsTheJsonOfThatValue()
         {
             var valued = _serializer.Deserialize<Defaults>("{\"label\":\"kept\"}");
-            Assert.Contains("\"label\":\"kept\"", _serializer.Serialize(valued));
+            Assert.Contains("\"label\":\"kept\"", _serializer.Serialize(valued), StringComparison.Ordinal);
         }
 
         [Fact(DisplayName = "a JSON null read and written again stays null and does not become the default")]
@@ -4578,7 +4578,7 @@ public static class ObjectSerializerTest
         {
             var decoded = _serializer.Deserialize<Defaults>("{\"label\":\"kept\"}");
             Assert.Equal("kept", decoded!.Label);
-            Assert.Contains("\"label\":\"kept\"", _serializer.Serialize(decoded));
+            Assert.Contains("\"label\":\"kept\"", _serializer.Serialize(decoded), StringComparison.Ordinal);
         }
 
         [Fact(DisplayName = "an enum field with a schema default is written with that default when serialized")]

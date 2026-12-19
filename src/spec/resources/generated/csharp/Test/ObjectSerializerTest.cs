@@ -5550,7 +5550,11 @@ public static class ObjectSerializerTest
         public void ANullablePropertyThatHoldsAValueIsWrittenAsTheJsonOfThatValue()
         {
             var valued = _serializer.Deserialize<Defaults>("{\"label\":\"kept\"}");
-            Assert.Contains("\"label\":\"kept\"", _serializer.Serialize(valued));
+            Assert.Contains(
+                "\"label\":\"kept\"",
+                _serializer.Serialize(valued),
+                StringComparison.Ordinal
+            );
         }
 
         [Fact(
@@ -5572,7 +5576,11 @@ public static class ObjectSerializerTest
         {
             var decoded = _serializer.Deserialize<Defaults>("{\"label\":\"kept\"}");
             Assert.Equal("kept", decoded!.Label);
-            Assert.Contains("\"label\":\"kept\"", _serializer.Serialize(decoded));
+            Assert.Contains(
+                "\"label\":\"kept\"",
+                _serializer.Serialize(decoded),
+                StringComparison.Ordinal
+            );
         }
 
         [Fact(
