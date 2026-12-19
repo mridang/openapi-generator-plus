@@ -83,15 +83,7 @@ class Order implements \Ds\Hashable, \Stringable
      */
     public function withId(?int $id): self
     {
-        return new self(
-            id: $id,
-            petId: $this->petId,
-            quantity: $this->quantity,
-            trackingId: $this->trackingId,
-            shipDate: $this->shipDate,
-            status: $this->status,
-            complete: $this->complete,
-        );
+        return new self(...[...$this->values(), 'id' => $id]);
     }
 
     /**
@@ -99,15 +91,7 @@ class Order implements \Ds\Hashable, \Stringable
      */
     public function withPetId(?int $petId): self
     {
-        return new self(
-            id: $this->id,
-            petId: $petId,
-            quantity: $this->quantity,
-            trackingId: $this->trackingId,
-            shipDate: $this->shipDate,
-            status: $this->status,
-            complete: $this->complete,
-        );
+        return new self(...[...$this->values(), 'petId' => $petId]);
     }
 
     /**
@@ -115,15 +99,7 @@ class Order implements \Ds\Hashable, \Stringable
      */
     public function withQuantity(?int $quantity): self
     {
-        return new self(
-            id: $this->id,
-            petId: $this->petId,
-            quantity: $quantity,
-            trackingId: $this->trackingId,
-            shipDate: $this->shipDate,
-            status: $this->status,
-            complete: $this->complete,
-        );
+        return new self(...[...$this->values(), 'quantity' => $quantity]);
     }
 
     /**
@@ -131,15 +107,7 @@ class Order implements \Ds\Hashable, \Stringable
      */
     public function withTrackingId(?\Symfony\Component\Uid\Uuid $trackingId): self
     {
-        return new self(
-            id: $this->id,
-            petId: $this->petId,
-            quantity: $this->quantity,
-            trackingId: $trackingId,
-            shipDate: $this->shipDate,
-            status: $this->status,
-            complete: $this->complete,
-        );
+        return new self(...[...$this->values(), 'trackingId' => $trackingId]);
     }
 
     /**
@@ -147,15 +115,7 @@ class Order implements \Ds\Hashable, \Stringable
      */
     public function withShipDate(?\DateTime $shipDate): self
     {
-        return new self(
-            id: $this->id,
-            petId: $this->petId,
-            quantity: $this->quantity,
-            trackingId: $this->trackingId,
-            shipDate: $shipDate,
-            status: $this->status,
-            complete: $this->complete,
-        );
+        return new self(...[...$this->values(), 'shipDate' => $shipDate]);
     }
 
     /**
@@ -163,15 +123,7 @@ class Order implements \Ds\Hashable, \Stringable
      */
     public function withStatus(OrderStatusEnum $status): self
     {
-        return new self(
-            id: $this->id,
-            petId: $this->petId,
-            quantity: $this->quantity,
-            trackingId: $this->trackingId,
-            shipDate: $this->shipDate,
-            status: $status,
-            complete: $this->complete,
-        );
+        return new self(...[...$this->values(), 'status' => $status]);
     }
 
     /**
@@ -179,15 +131,33 @@ class Order implements \Ds\Hashable, \Stringable
      */
     public function withComplete(?bool $complete): self
     {
-        return new self(
-            id: $this->id,
-            petId: $this->petId,
-            quantity: $this->quantity,
-            trackingId: $this->trackingId,
-            shipDate: $this->shipDate,
-            status: $this->status,
-            complete: $complete,
-        );
+        return new self(...[...$this->values(), 'complete' => $complete]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     id: ?int,
+     *     petId: ?int,
+     *     quantity: ?int,
+     *     trackingId: ?\Symfony\Component\Uid\Uuid,
+     *     shipDate: ?\DateTime,
+     *     status: OrderStatusEnum,
+     *     complete: ?bool,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'id' => $this->id,
+            'petId' => $this->petId,
+            'quantity' => $this->quantity,
+            'trackingId' => $this->trackingId,
+            'shipDate' => $this->shipDate,
+            'status' => $this->status,
+            'complete' => $this->complete,
+        ];
     }
 
     /**

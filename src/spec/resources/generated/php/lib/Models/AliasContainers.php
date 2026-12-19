@@ -116,18 +116,7 @@ class AliasContainers implements \Ds\Hashable, \Stringable
      */
     public function withIds(?\Ds\Vector $ids): self
     {
-        return new self(
-            bagsOrNone: $this->bagsOrNone,
-            ids: $ids,
-            uniqueIds: $this->uniqueIds,
-            idsByName: $this->idsByName,
-            sessions: $this->sessions,
-            bags: $this->bags,
-            bagsByName: $this->bagsByName,
-            describedBag: $this->describedBag,
-            describedBags: $this->describedBags,
-            wrappedNotes: $this->wrappedNotes,
-        );
+        return new self(...[...$this->values(), 'ids' => $ids]);
     }
 
     /**
@@ -137,18 +126,7 @@ class AliasContainers implements \Ds\Hashable, \Stringable
      */
     public function withUniqueIds(?\Ds\Set $uniqueIds): self
     {
-        return new self(
-            bagsOrNone: $this->bagsOrNone,
-            ids: $this->ids,
-            uniqueIds: $uniqueIds,
-            idsByName: $this->idsByName,
-            sessions: $this->sessions,
-            bags: $this->bags,
-            bagsByName: $this->bagsByName,
-            describedBag: $this->describedBag,
-            describedBags: $this->describedBags,
-            wrappedNotes: $this->wrappedNotes,
-        );
+        return new self(...[...$this->values(), 'uniqueIds' => $uniqueIds]);
     }
 
     /**
@@ -158,18 +136,7 @@ class AliasContainers implements \Ds\Hashable, \Stringable
      */
     public function withIdsByName(?\Ds\Map $idsByName): self
     {
-        return new self(
-            bagsOrNone: $this->bagsOrNone,
-            ids: $this->ids,
-            uniqueIds: $this->uniqueIds,
-            idsByName: $idsByName,
-            sessions: $this->sessions,
-            bags: $this->bags,
-            bagsByName: $this->bagsByName,
-            describedBag: $this->describedBag,
-            describedBags: $this->describedBags,
-            wrappedNotes: $this->wrappedNotes,
-        );
+        return new self(...[...$this->values(), 'idsByName' => $idsByName]);
     }
 
     /**
@@ -179,18 +146,7 @@ class AliasContainers implements \Ds\Hashable, \Stringable
      */
     public function withSessions(?\Ds\Vector $sessions): self
     {
-        return new self(
-            bagsOrNone: $this->bagsOrNone,
-            ids: $this->ids,
-            uniqueIds: $this->uniqueIds,
-            idsByName: $this->idsByName,
-            sessions: $sessions,
-            bags: $this->bags,
-            bagsByName: $this->bagsByName,
-            describedBag: $this->describedBag,
-            describedBags: $this->describedBags,
-            wrappedNotes: $this->wrappedNotes,
-        );
+        return new self(...[...$this->values(), 'sessions' => $sessions]);
     }
 
     /**
@@ -200,18 +156,7 @@ class AliasContainers implements \Ds\Hashable, \Stringable
      */
     public function withBags(?\Ds\Vector $bags): self
     {
-        return new self(
-            bagsOrNone: $this->bagsOrNone,
-            ids: $this->ids,
-            uniqueIds: $this->uniqueIds,
-            idsByName: $this->idsByName,
-            sessions: $this->sessions,
-            bags: $bags,
-            bagsByName: $this->bagsByName,
-            describedBag: $this->describedBag,
-            describedBags: $this->describedBags,
-            wrappedNotes: $this->wrappedNotes,
-        );
+        return new self(...[...$this->values(), 'bags' => $bags]);
     }
 
     /**
@@ -221,18 +166,7 @@ class AliasContainers implements \Ds\Hashable, \Stringable
      */
     public function withBagsByName(?\Ds\Map $bagsByName): self
     {
-        return new self(
-            bagsOrNone: $this->bagsOrNone,
-            ids: $this->ids,
-            uniqueIds: $this->uniqueIds,
-            idsByName: $this->idsByName,
-            sessions: $this->sessions,
-            bags: $this->bags,
-            bagsByName: $bagsByName,
-            describedBag: $this->describedBag,
-            describedBags: $this->describedBags,
-            wrappedNotes: $this->wrappedNotes,
-        );
+        return new self(...[...$this->values(), 'bagsByName' => $bagsByName]);
     }
 
     /**
@@ -240,18 +174,7 @@ class AliasContainers implements \Ds\Hashable, \Stringable
      */
     public function withDescribedBag(?object $describedBag): self
     {
-        return new self(
-            bagsOrNone: $this->bagsOrNone,
-            ids: $this->ids,
-            uniqueIds: $this->uniqueIds,
-            idsByName: $this->idsByName,
-            sessions: $this->sessions,
-            bags: $this->bags,
-            bagsByName: $this->bagsByName,
-            describedBag: $describedBag,
-            describedBags: $this->describedBags,
-            wrappedNotes: $this->wrappedNotes,
-        );
+        return new self(...[...$this->values(), 'describedBag' => $describedBag]);
     }
 
     /**
@@ -261,18 +184,7 @@ class AliasContainers implements \Ds\Hashable, \Stringable
      */
     public function withDescribedBags(?\Ds\Vector $describedBags): self
     {
-        return new self(
-            bagsOrNone: $this->bagsOrNone,
-            ids: $this->ids,
-            uniqueIds: $this->uniqueIds,
-            idsByName: $this->idsByName,
-            sessions: $this->sessions,
-            bags: $this->bags,
-            bagsByName: $this->bagsByName,
-            describedBag: $this->describedBag,
-            describedBags: $describedBags,
-            wrappedNotes: $this->wrappedNotes,
-        );
+        return new self(...[...$this->values(), 'describedBags' => $describedBags]);
     }
 
     /**
@@ -282,18 +194,7 @@ class AliasContainers implements \Ds\Hashable, \Stringable
      */
     public function withWrappedNotes(?\Ds\Vector $wrappedNotes): self
     {
-        return new self(
-            bagsOrNone: $this->bagsOrNone,
-            ids: $this->ids,
-            uniqueIds: $this->uniqueIds,
-            idsByName: $this->idsByName,
-            sessions: $this->sessions,
-            bags: $this->bags,
-            bagsByName: $this->bagsByName,
-            describedBag: $this->describedBag,
-            describedBags: $this->describedBags,
-            wrappedNotes: $wrappedNotes,
-        );
+        return new self(...[...$this->values(), 'wrappedNotes' => $wrappedNotes]);
     }
 
     /**
@@ -303,18 +204,39 @@ class AliasContainers implements \Ds\Hashable, \Stringable
      */
     public function withBagsOrNone(?\Ds\Vector $bagsOrNone): self
     {
-        return new self(
-            bagsOrNone: $bagsOrNone,
-            ids: $this->ids,
-            uniqueIds: $this->uniqueIds,
-            idsByName: $this->idsByName,
-            sessions: $this->sessions,
-            bags: $this->bags,
-            bagsByName: $this->bagsByName,
-            describedBag: $this->describedBag,
-            describedBags: $this->describedBags,
-            wrappedNotes: $this->wrappedNotes,
-        );
+        return new self(...[...$this->values(), 'bagsOrNone' => $bagsOrNone]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     ids: \Ds\Vector<string>|null,
+     *     uniqueIds: \Ds\Set<string>|null,
+     *     idsByName: \Ds\Map<string, string>|null,
+     *     sessions: \Ds\Vector<\Symfony\Component\Uid\Uuid>|null,
+     *     bags: \Ds\Vector<object>|null,
+     *     bagsByName: \Ds\Map<string, object>|null,
+     *     describedBag: ?object,
+     *     describedBags: \Ds\Vector<object>|null,
+     *     wrappedNotes: \Ds\Vector<\PetstoreClient\Models\Note>|null,
+     *     bagsOrNone: \Ds\Vector<object>|null,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'ids' => $this->ids,
+            'uniqueIds' => $this->uniqueIds,
+            'idsByName' => $this->idsByName,
+            'sessions' => $this->sessions,
+            'bags' => $this->bags,
+            'bagsByName' => $this->bagsByName,
+            'describedBag' => $this->describedBag,
+            'describedBags' => $this->describedBags,
+            'wrappedNotes' => $this->wrappedNotes,
+            'bagsOrNone' => $this->bagsOrNone,
+        ];
     }
 
     /**

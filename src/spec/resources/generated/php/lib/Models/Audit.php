@@ -63,11 +63,7 @@ class Audit implements \Ds\Hashable, \Stringable
      */
     public function withTags(?\Ds\Vector $tags): self
     {
-        return new self(
-            tags: $tags,
-            score: $this->score,
-            payload: $this->payload,
-        );
+        return new self(...[...$this->values(), 'tags' => $tags]);
     }
 
     /**
@@ -75,11 +71,7 @@ class Audit implements \Ds\Hashable, \Stringable
      */
     public function withScore(?int $score): self
     {
-        return new self(
-            tags: $this->tags,
-            score: $score,
-            payload: $this->payload,
-        );
+        return new self(...[...$this->values(), 'score' => $score]);
     }
 
     /**
@@ -87,11 +79,25 @@ class Audit implements \Ds\Hashable, \Stringable
      */
     public function withPayload(?string $payload): self
     {
-        return new self(
-            tags: $this->tags,
-            score: $this->score,
-            payload: $payload,
-        );
+        return new self(...[...$this->values(), 'payload' => $payload]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     tags: \Ds\Vector<string>|null,
+     *     score: ?int,
+     *     payload: ?string,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'tags' => $this->tags,
+            'score' => $this->score,
+            'payload' => $this->payload,
+        ];
     }
 
     /**

@@ -116,19 +116,7 @@ class FormatDefaults implements \Ds\Hashable, \Stringable
      */
     public function withIdentifier(\Symfony\Component\Uid\Uuid $identifier): self
     {
-        return new self(
-            identifier: $identifier,
-            homepage: $this->homepage,
-            alarm: $this->alarm,
-            interval: $this->interval,
-            token: $this->token,
-            gateway: $this->gateway,
-            relay: $this->relay,
-            fee: $this->fee,
-            total: $this->total,
-            createdOn: $this->createdOn,
-            createdAt: $this->createdAt,
-        );
+        return new self(...[...$this->values(), 'identifier' => $identifier]);
     }
 
     /**
@@ -136,19 +124,7 @@ class FormatDefaults implements \Ds\Hashable, \Stringable
      */
     public function withHomepage(string $homepage): self
     {
-        return new self(
-            identifier: $this->identifier,
-            homepage: $homepage,
-            alarm: $this->alarm,
-            interval: $this->interval,
-            token: $this->token,
-            gateway: $this->gateway,
-            relay: $this->relay,
-            fee: $this->fee,
-            total: $this->total,
-            createdOn: $this->createdOn,
-            createdAt: $this->createdAt,
-        );
+        return new self(...[...$this->values(), 'homepage' => $homepage]);
     }
 
     /**
@@ -156,19 +132,7 @@ class FormatDefaults implements \Ds\Hashable, \Stringable
      */
     public function withAlarm(\DateTimeImmutable $alarm): self
     {
-        return new self(
-            identifier: $this->identifier,
-            homepage: $this->homepage,
-            alarm: $alarm,
-            interval: $this->interval,
-            token: $this->token,
-            gateway: $this->gateway,
-            relay: $this->relay,
-            fee: $this->fee,
-            total: $this->total,
-            createdOn: $this->createdOn,
-            createdAt: $this->createdAt,
-        );
+        return new self(...[...$this->values(), 'alarm' => $alarm]);
     }
 
     /**
@@ -176,19 +140,7 @@ class FormatDefaults implements \Ds\Hashable, \Stringable
      */
     public function withInterval(\DateInterval $interval): self
     {
-        return new self(
-            identifier: $this->identifier,
-            homepage: $this->homepage,
-            alarm: $this->alarm,
-            interval: $interval,
-            token: $this->token,
-            gateway: $this->gateway,
-            relay: $this->relay,
-            fee: $this->fee,
-            total: $this->total,
-            createdOn: $this->createdOn,
-            createdAt: $this->createdAt,
-        );
+        return new self(...[...$this->values(), 'interval' => $interval]);
     }
 
     /**
@@ -196,19 +148,7 @@ class FormatDefaults implements \Ds\Hashable, \Stringable
      */
     public function withToken(string $token): self
     {
-        return new self(
-            identifier: $this->identifier,
-            homepage: $this->homepage,
-            alarm: $this->alarm,
-            interval: $this->interval,
-            token: $token,
-            gateway: $this->gateway,
-            relay: $this->relay,
-            fee: $this->fee,
-            total: $this->total,
-            createdOn: $this->createdOn,
-            createdAt: $this->createdAt,
-        );
+        return new self(...[...$this->values(), 'token' => $token]);
     }
 
     /**
@@ -216,19 +156,7 @@ class FormatDefaults implements \Ds\Hashable, \Stringable
      */
     public function withGateway(string $gateway): self
     {
-        return new self(
-            identifier: $this->identifier,
-            homepage: $this->homepage,
-            alarm: $this->alarm,
-            interval: $this->interval,
-            token: $this->token,
-            gateway: $gateway,
-            relay: $this->relay,
-            fee: $this->fee,
-            total: $this->total,
-            createdOn: $this->createdOn,
-            createdAt: $this->createdAt,
-        );
+        return new self(...[...$this->values(), 'gateway' => $gateway]);
     }
 
     /**
@@ -236,19 +164,7 @@ class FormatDefaults implements \Ds\Hashable, \Stringable
      */
     public function withRelay(string $relay): self
     {
-        return new self(
-            identifier: $this->identifier,
-            homepage: $this->homepage,
-            alarm: $this->alarm,
-            interval: $this->interval,
-            token: $this->token,
-            gateway: $this->gateway,
-            relay: $relay,
-            fee: $this->fee,
-            total: $this->total,
-            createdOn: $this->createdOn,
-            createdAt: $this->createdAt,
-        );
+        return new self(...[...$this->values(), 'relay' => $relay]);
     }
 
     /**
@@ -256,19 +172,7 @@ class FormatDefaults implements \Ds\Hashable, \Stringable
      */
     public function withFee(\Brick\Math\BigDecimal $fee): self
     {
-        return new self(
-            identifier: $this->identifier,
-            homepage: $this->homepage,
-            alarm: $this->alarm,
-            interval: $this->interval,
-            token: $this->token,
-            gateway: $this->gateway,
-            relay: $this->relay,
-            fee: $fee,
-            total: $this->total,
-            createdOn: $this->createdOn,
-            createdAt: $this->createdAt,
-        );
+        return new self(...[...$this->values(), 'fee' => $fee]);
     }
 
     /**
@@ -276,19 +180,7 @@ class FormatDefaults implements \Ds\Hashable, \Stringable
      */
     public function withTotal(\Brick\Math\BigDecimal $total): self
     {
-        return new self(
-            identifier: $this->identifier,
-            homepage: $this->homepage,
-            alarm: $this->alarm,
-            interval: $this->interval,
-            token: $this->token,
-            gateway: $this->gateway,
-            relay: $this->relay,
-            fee: $this->fee,
-            total: $total,
-            createdOn: $this->createdOn,
-            createdAt: $this->createdAt,
-        );
+        return new self(...[...$this->values(), 'total' => $total]);
     }
 
     /**
@@ -296,19 +188,7 @@ class FormatDefaults implements \Ds\Hashable, \Stringable
      */
     public function withCreatedOn(\DateTime $createdOn): self
     {
-        return new self(
-            identifier: $this->identifier,
-            homepage: $this->homepage,
-            alarm: $this->alarm,
-            interval: $this->interval,
-            token: $this->token,
-            gateway: $this->gateway,
-            relay: $this->relay,
-            fee: $this->fee,
-            total: $this->total,
-            createdOn: $createdOn,
-            createdAt: $this->createdAt,
-        );
+        return new self(...[...$this->values(), 'createdOn' => $createdOn]);
     }
 
     /**
@@ -316,19 +196,41 @@ class FormatDefaults implements \Ds\Hashable, \Stringable
      */
     public function withCreatedAt(\DateTime $createdAt): self
     {
-        return new self(
-            identifier: $this->identifier,
-            homepage: $this->homepage,
-            alarm: $this->alarm,
-            interval: $this->interval,
-            token: $this->token,
-            gateway: $this->gateway,
-            relay: $this->relay,
-            fee: $this->fee,
-            total: $this->total,
-            createdOn: $this->createdOn,
-            createdAt: $createdAt,
-        );
+        return new self(...[...$this->values(), 'createdAt' => $createdAt]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     identifier: ?\Symfony\Component\Uid\Uuid,
+     *     homepage: string,
+     *     alarm: \DateTimeImmutable,
+     *     interval: \DateInterval,
+     *     token: string,
+     *     gateway: string,
+     *     relay: string,
+     *     fee: ?\Brick\Math\BigDecimal,
+     *     total: ?\Brick\Math\BigDecimal,
+     *     createdOn: \DateTime,
+     *     createdAt: \DateTime,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'identifier' => $this->identifier,
+            'homepage' => $this->homepage,
+            'alarm' => $this->alarm,
+            'interval' => $this->interval,
+            'token' => $this->token,
+            'gateway' => $this->gateway,
+            'relay' => $this->relay,
+            'fee' => $this->fee,
+            'total' => $this->total,
+            'createdOn' => $this->createdOn,
+            'createdAt' => $this->createdAt,
+        ];
     }
 
     /**

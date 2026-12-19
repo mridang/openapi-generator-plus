@@ -42,10 +42,7 @@ class PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorW
      */
     public function withLabel(?string $label): self
     {
-        return new self(
-            label: $label,
-            note: $this->note,
-        );
+        return new self(...[...$this->values(), 'label' => $label]);
     }
 
     /**
@@ -53,10 +50,23 @@ class PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorW
      */
     public function withNote(?string $note): self
     {
-        return new self(
-            label: $this->label,
-            note: $note,
-        );
+        return new self(...[...$this->values(), 'note' => $note]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     label: ?string,
+     *     note: ?string,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'label' => $this->label,
+            'note' => $this->note,
+        ];
     }
 
     /**

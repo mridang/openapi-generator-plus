@@ -36,9 +36,21 @@ class File2 implements \Ds\Hashable, \Stringable
      */
     public function withChecksum(?string $checksum): self
     {
-        return new self(
-            checksum: $checksum,
-        );
+        return new self(...[...$this->values(), 'checksum' => $checksum]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     checksum: ?string,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'checksum' => $this->checksum,
+        ];
     }
 
     /**

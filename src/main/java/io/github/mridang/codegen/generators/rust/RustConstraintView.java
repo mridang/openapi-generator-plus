@@ -11,9 +11,11 @@ import org.openapitools.codegen.CodegenModel;
 public final class RustConstraintView {
 
     private final CodegenModel model;
+    private final Map<String, Map<String, Object>> tables;
 
-    RustConstraintView(CodegenModel model) {
+    RustConstraintView(CodegenModel model, Map<String, Map<String, Object>> tables) {
         this.model = model;
+        this.tables = tables;
     }
 
     public String constraintModel() {
@@ -48,6 +50,21 @@ public final class RustConstraintView {
                 checks.add(decided);
             }
             row.put("checks", checks);
+            if (!checks.isEmpty()) {
+                final StringBuilder signature = new StringBuilder();
+                for (final Map<String, Object> check : checks) {
+                    signature.append(check.get("checkKind")).append('\u0001').append(check.get("checkLimit"))
+                            .append('\u0001').append(check.get("patternInString")).append('\u0001')
+                            .append(check.get("ruleInString")).append('\u0002');
+                }
+                final Map<String, Object> table = tables.computeIfAbsent(signature.toString(), key -> {
+                    final Map<String, Object> created = new HashMap<>();
+                    created.put("tableId", tables.size());
+                    created.put("checks", checks);
+                    return created;
+                });
+                row.put("tableId", table.get("tableId"));
+            }
             rows.add(row);
         }
         return rows;

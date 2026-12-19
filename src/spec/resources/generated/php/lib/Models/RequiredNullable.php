@@ -46,9 +46,21 @@ class RequiredNullable implements \Ds\Hashable, \Stringable
      */
     public function withNote(?string $note): self
     {
-        return new self(
-            note: $note,
-        );
+        return new self(...[...$this->values(), 'note' => $note]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     note: ?string,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'note' => $this->note,
+        ];
     }
 
     /**

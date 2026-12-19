@@ -36,9 +36,21 @@ class NumberChoice implements \Ds\Hashable, \Stringable
      */
     public function withNumber(?int $number): self
     {
-        return new self(
-            number: $number,
-        );
+        return new self(...[...$this->values(), 'number' => $number]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     number: ?int,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'number' => $this->number,
+        ];
     }
 
     /**

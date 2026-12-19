@@ -46,11 +46,7 @@ class Circle extends Shape implements \Ds\Hashable
      */
     public function withShapeType(string $shapeType): self
     {
-        return new self(
-            radius: $this->radius,
-            shapeType: $shapeType,
-            label: $this->label,
-        );
+        return new self(...[...$this->values(), 'shapeType' => $shapeType]);
     }
 
     /**
@@ -58,11 +54,7 @@ class Circle extends Shape implements \Ds\Hashable
      */
     public function withLabel(?string $label): self
     {
-        return new self(
-            radius: $this->radius,
-            shapeType: $this->shapeType,
-            label: $label,
-        );
+        return new self(...[...$this->values(), 'label' => $label]);
     }
 
     /**
@@ -70,11 +62,25 @@ class Circle extends Shape implements \Ds\Hashable
      */
     public function withRadius(float $radius): self
     {
-        return new self(
-            radius: $radius,
-            shapeType: $this->shapeType,
-            label: $this->label,
-        );
+        return new self(...[...$this->values(), 'radius' => $radius]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     shapeType: string,
+     *     label: ?string,
+     *     radius: float,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'shapeType' => $this->shapeType,
+            'label' => $this->label,
+            'radius' => $this->radius,
+        ];
     }
 
     /**

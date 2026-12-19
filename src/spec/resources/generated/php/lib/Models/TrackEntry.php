@@ -47,11 +47,7 @@ class TrackEntry implements \Ds\Hashable, \Stringable
      */
     public function withLegacyCode(string $legacyCode): self
     {
-        return new self(
-            legacyCode: $legacyCode,
-            type: $this->type,
-            medium: $this->medium,
-        );
+        return new self(...[...$this->values(), 'legacyCode' => $legacyCode]);
     }
 
     /**
@@ -59,11 +55,7 @@ class TrackEntry implements \Ds\Hashable, \Stringable
      */
     public function withType(TrackEntryTypeEnum $type): self
     {
-        return new self(
-            legacyCode: $this->legacyCode,
-            type: $type,
-            medium: $this->medium,
-        );
+        return new self(...[...$this->values(), 'type' => $type]);
     }
 
     /**
@@ -71,11 +63,25 @@ class TrackEntry implements \Ds\Hashable, \Stringable
      */
     public function withMedium(TrackEntryMediumEnum $medium): self
     {
-        return new self(
-            legacyCode: $this->legacyCode,
-            type: $this->type,
-            medium: $medium,
-        );
+        return new self(...[...$this->values(), 'medium' => $medium]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     legacyCode: string,
+     *     type: TrackEntryTypeEnum,
+     *     medium: TrackEntryMediumEnum,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'legacyCode' => $this->legacyCode,
+            'type' => $this->type,
+            'medium' => $this->medium,
+        ];
     }
 
     /**

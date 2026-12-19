@@ -361,6 +361,52 @@ pub fn serialize_deep_object(
         .collect()
 }
 
+/// Appends the pairs of one serialized query parameter: one pair for a single
+/// value, one per element for a multi value.
+pub fn push_serialized_query(
+    query_params: &mut Vec<(String, String, bool)>,
+    name: &str,
+    serialized: SerializedValue,
+    allow_reserved: bool,
+) {
+    match serialized {
+        SerializedValue::Single(v) => {
+            query_params.push((name.to_string(), v, allow_reserved));
+        }
+        SerializedValue::Multi(values) => {
+            for v in values {
+                query_params.push((name.to_string(), v, allow_reserved));
+            }
+        }
+    }
+}
+
+/// Serializes one query parameter by its style and explode rules and appends
+/// its pairs; a value that serializes to nothing adds none.
+pub fn push_styled_query(
+    query_params: &mut Vec<(String, String, bool)>,
+    name: &str,
+    value: Option<&str>,
+    items: Option<&[String]>,
+    collection_format: &str,
+    style: &str,
+    explode: bool,
+    allow_reserved: bool,
+) {
+    if let Some(serialized) = serialize_styled(
+        name,
+        value,
+        items,
+        "query",
+        "",
+        collection_format,
+        style,
+        explode,
+    ) {
+        push_serialized_query(query_params, name, serialized, allow_reserved);
+    }
+}
+
 /// Serializes a parameter value according to OAS 3.0 style and explode rules.
 ///
 /// # Arguments

@@ -44,10 +44,7 @@ class NoticeAcknowledgement implements \Ds\Hashable, \Stringable
      */
     public function withOk(bool $ok): self
     {
-        return new self(
-            ok: $ok,
-            hosts: $this->hosts,
-        );
+        return new self(...[...$this->values(), 'ok' => $ok]);
     }
 
     /**
@@ -55,10 +52,23 @@ class NoticeAcknowledgement implements \Ds\Hashable, \Stringable
      */
     public function withHosts(?string $hosts): self
     {
-        return new self(
-            ok: $this->ok,
-            hosts: $hosts,
-        );
+        return new self(...[...$this->values(), 'hosts' => $hosts]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     ok: bool,
+     *     hosts: ?string,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'ok' => $this->ok,
+            'hosts' => $this->hosts,
+        ];
     }
 
     /**

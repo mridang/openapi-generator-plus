@@ -51,10 +51,7 @@ class Sensors implements \Ds\Hashable, \Stringable
      */
     public function withSite(?string $site): self
     {
-        return new self(
-            site: $site,
-            additionalProperties: $this->additionalProperties,
-        );
+        return new self(...[...$this->values(), 'site' => $site]);
     }
 
     /**
@@ -64,10 +61,23 @@ class Sensors implements \Ds\Hashable, \Stringable
      */
     public function withAdditionalProperties(\Ds\Map $additionalProperties): self
     {
-        return new self(
-            site: $this->site,
-            additionalProperties: $additionalProperties,
-        );
+        return new self(...[...$this->values(), 'additionalProperties' => $additionalProperties]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     site: ?string,
+     *     additionalProperties: \Ds\Map<string, int>,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'site' => $this->site,
+            'additionalProperties' => $this->additionalProperties,
+        ];
     }
 
     /**

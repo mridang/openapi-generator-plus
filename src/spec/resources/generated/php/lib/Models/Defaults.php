@@ -213,29 +213,7 @@ class Defaults implements \Ds\Hashable, \Stringable
      */
     public function withRetries(int $retries): self
     {
-        return new self(
-            retries: $retries,
-            mode: $this->mode,
-            label: $this->label,
-            greeting: $this->greeting,
-            swatch: $this->swatch,
-            ratio: $this->ratio,
-            scale: $this->scale,
-            weight: $this->weight,
-            ceiling: $this->ceiling,
-            enabled: $this->enabled,
-            tags: $this->tags,
-            limits: $this->limits,
-            since: $this->since,
-            swatches: $this->swatches,
-            dates: $this->dates,
-            stamps: $this->stamps,
-            categories: $this->categories,
-            modes: $this->modes,
-            amounts: $this->amounts,
-            measure: $this->measure,
-            readings: $this->readings,
-        );
+        return new self(...[...$this->values(), 'retries' => $retries]);
     }
 
     /**
@@ -243,29 +221,7 @@ class Defaults implements \Ds\Hashable, \Stringable
      */
     public function withMode(DefaultsModeEnum $mode): self
     {
-        return new self(
-            retries: $this->retries,
-            mode: $mode,
-            label: $this->label,
-            greeting: $this->greeting,
-            swatch: $this->swatch,
-            ratio: $this->ratio,
-            scale: $this->scale,
-            weight: $this->weight,
-            ceiling: $this->ceiling,
-            enabled: $this->enabled,
-            tags: $this->tags,
-            limits: $this->limits,
-            since: $this->since,
-            swatches: $this->swatches,
-            dates: $this->dates,
-            stamps: $this->stamps,
-            categories: $this->categories,
-            modes: $this->modes,
-            amounts: $this->amounts,
-            measure: $this->measure,
-            readings: $this->readings,
-        );
+        return new self(...[...$this->values(), 'mode' => $mode]);
     }
 
     /**
@@ -273,29 +229,7 @@ class Defaults implements \Ds\Hashable, \Stringable
      */
     public function withLabel(?string $label): self
     {
-        return new self(
-            retries: $this->retries,
-            mode: $this->mode,
-            label: $label,
-            greeting: $this->greeting,
-            swatch: $this->swatch,
-            ratio: $this->ratio,
-            scale: $this->scale,
-            weight: $this->weight,
-            ceiling: $this->ceiling,
-            enabled: $this->enabled,
-            tags: $this->tags,
-            limits: $this->limits,
-            since: $this->since,
-            swatches: $this->swatches,
-            dates: $this->dates,
-            stamps: $this->stamps,
-            categories: $this->categories,
-            modes: $this->modes,
-            amounts: $this->amounts,
-            measure: $this->measure,
-            readings: $this->readings,
-        );
+        return new self(...[...$this->values(), 'label' => $label]);
     }
 
     /**
@@ -303,29 +237,7 @@ class Defaults implements \Ds\Hashable, \Stringable
      */
     public function withGreeting(string $greeting): self
     {
-        return new self(
-            retries: $this->retries,
-            mode: $this->mode,
-            label: $this->label,
-            greeting: $greeting,
-            swatch: $this->swatch,
-            ratio: $this->ratio,
-            scale: $this->scale,
-            weight: $this->weight,
-            ceiling: $this->ceiling,
-            enabled: $this->enabled,
-            tags: $this->tags,
-            limits: $this->limits,
-            since: $this->since,
-            swatches: $this->swatches,
-            dates: $this->dates,
-            stamps: $this->stamps,
-            categories: $this->categories,
-            modes: $this->modes,
-            amounts: $this->amounts,
-            measure: $this->measure,
-            readings: $this->readings,
-        );
+        return new self(...[...$this->values(), 'greeting' => $greeting]);
     }
 
     /**
@@ -333,29 +245,7 @@ class Defaults implements \Ds\Hashable, \Stringable
      */
     public function withSwatch(?\PetstoreClient\Models\Swatch $swatch): self
     {
-        return new self(
-            retries: $this->retries,
-            mode: $this->mode,
-            label: $this->label,
-            greeting: $this->greeting,
-            swatch: $swatch,
-            ratio: $this->ratio,
-            scale: $this->scale,
-            weight: $this->weight,
-            ceiling: $this->ceiling,
-            enabled: $this->enabled,
-            tags: $this->tags,
-            limits: $this->limits,
-            since: $this->since,
-            swatches: $this->swatches,
-            dates: $this->dates,
-            stamps: $this->stamps,
-            categories: $this->categories,
-            modes: $this->modes,
-            amounts: $this->amounts,
-            measure: $this->measure,
-            readings: $this->readings,
-        );
+        return new self(...[...$this->values(), 'swatch' => $swatch]);
     }
 
     /**
@@ -363,29 +253,7 @@ class Defaults implements \Ds\Hashable, \Stringable
      */
     public function withRatio(float $ratio): self
     {
-        return new self(
-            retries: $this->retries,
-            mode: $this->mode,
-            label: $this->label,
-            greeting: $this->greeting,
-            swatch: $this->swatch,
-            ratio: $ratio,
-            scale: $this->scale,
-            weight: $this->weight,
-            ceiling: $this->ceiling,
-            enabled: $this->enabled,
-            tags: $this->tags,
-            limits: $this->limits,
-            since: $this->since,
-            swatches: $this->swatches,
-            dates: $this->dates,
-            stamps: $this->stamps,
-            categories: $this->categories,
-            modes: $this->modes,
-            amounts: $this->amounts,
-            measure: $this->measure,
-            readings: $this->readings,
-        );
+        return new self(...[...$this->values(), 'ratio' => $ratio]);
     }
 
     /**
@@ -393,29 +261,7 @@ class Defaults implements \Ds\Hashable, \Stringable
      */
     public function withScale(float $scale): self
     {
-        return new self(
-            retries: $this->retries,
-            mode: $this->mode,
-            label: $this->label,
-            greeting: $this->greeting,
-            swatch: $this->swatch,
-            ratio: $this->ratio,
-            scale: $scale,
-            weight: $this->weight,
-            ceiling: $this->ceiling,
-            enabled: $this->enabled,
-            tags: $this->tags,
-            limits: $this->limits,
-            since: $this->since,
-            swatches: $this->swatches,
-            dates: $this->dates,
-            stamps: $this->stamps,
-            categories: $this->categories,
-            modes: $this->modes,
-            amounts: $this->amounts,
-            measure: $this->measure,
-            readings: $this->readings,
-        );
+        return new self(...[...$this->values(), 'scale' => $scale]);
     }
 
     /**
@@ -423,29 +269,7 @@ class Defaults implements \Ds\Hashable, \Stringable
      */
     public function withWeight(float $weight): self
     {
-        return new self(
-            retries: $this->retries,
-            mode: $this->mode,
-            label: $this->label,
-            greeting: $this->greeting,
-            swatch: $this->swatch,
-            ratio: $this->ratio,
-            scale: $this->scale,
-            weight: $weight,
-            ceiling: $this->ceiling,
-            enabled: $this->enabled,
-            tags: $this->tags,
-            limits: $this->limits,
-            since: $this->since,
-            swatches: $this->swatches,
-            dates: $this->dates,
-            stamps: $this->stamps,
-            categories: $this->categories,
-            modes: $this->modes,
-            amounts: $this->amounts,
-            measure: $this->measure,
-            readings: $this->readings,
-        );
+        return new self(...[...$this->values(), 'weight' => $weight]);
     }
 
     /**
@@ -453,29 +277,7 @@ class Defaults implements \Ds\Hashable, \Stringable
      */
     public function withCeiling(int $ceiling): self
     {
-        return new self(
-            retries: $this->retries,
-            mode: $this->mode,
-            label: $this->label,
-            greeting: $this->greeting,
-            swatch: $this->swatch,
-            ratio: $this->ratio,
-            scale: $this->scale,
-            weight: $this->weight,
-            ceiling: $ceiling,
-            enabled: $this->enabled,
-            tags: $this->tags,
-            limits: $this->limits,
-            since: $this->since,
-            swatches: $this->swatches,
-            dates: $this->dates,
-            stamps: $this->stamps,
-            categories: $this->categories,
-            modes: $this->modes,
-            amounts: $this->amounts,
-            measure: $this->measure,
-            readings: $this->readings,
-        );
+        return new self(...[...$this->values(), 'ceiling' => $ceiling]);
     }
 
     /**
@@ -483,29 +285,7 @@ class Defaults implements \Ds\Hashable, \Stringable
      */
     public function withEnabled(bool $enabled): self
     {
-        return new self(
-            retries: $this->retries,
-            mode: $this->mode,
-            label: $this->label,
-            greeting: $this->greeting,
-            swatch: $this->swatch,
-            ratio: $this->ratio,
-            scale: $this->scale,
-            weight: $this->weight,
-            ceiling: $this->ceiling,
-            enabled: $enabled,
-            tags: $this->tags,
-            limits: $this->limits,
-            since: $this->since,
-            swatches: $this->swatches,
-            dates: $this->dates,
-            stamps: $this->stamps,
-            categories: $this->categories,
-            modes: $this->modes,
-            amounts: $this->amounts,
-            measure: $this->measure,
-            readings: $this->readings,
-        );
+        return new self(...[...$this->values(), 'enabled' => $enabled]);
     }
 
     /**
@@ -515,29 +295,7 @@ class Defaults implements \Ds\Hashable, \Stringable
      */
     public function withTags(\Ds\Vector $tags): self
     {
-        return new self(
-            retries: $this->retries,
-            mode: $this->mode,
-            label: $this->label,
-            greeting: $this->greeting,
-            swatch: $this->swatch,
-            ratio: $this->ratio,
-            scale: $this->scale,
-            weight: $this->weight,
-            ceiling: $this->ceiling,
-            enabled: $this->enabled,
-            tags: $tags,
-            limits: $this->limits,
-            since: $this->since,
-            swatches: $this->swatches,
-            dates: $this->dates,
-            stamps: $this->stamps,
-            categories: $this->categories,
-            modes: $this->modes,
-            amounts: $this->amounts,
-            measure: $this->measure,
-            readings: $this->readings,
-        );
+        return new self(...[...$this->values(), 'tags' => $tags]);
     }
 
     /**
@@ -547,29 +305,7 @@ class Defaults implements \Ds\Hashable, \Stringable
      */
     public function withLimits(\Ds\Map $limits): self
     {
-        return new self(
-            retries: $this->retries,
-            mode: $this->mode,
-            label: $this->label,
-            greeting: $this->greeting,
-            swatch: $this->swatch,
-            ratio: $this->ratio,
-            scale: $this->scale,
-            weight: $this->weight,
-            ceiling: $this->ceiling,
-            enabled: $this->enabled,
-            tags: $this->tags,
-            limits: $limits,
-            since: $this->since,
-            swatches: $this->swatches,
-            dates: $this->dates,
-            stamps: $this->stamps,
-            categories: $this->categories,
-            modes: $this->modes,
-            amounts: $this->amounts,
-            measure: $this->measure,
-            readings: $this->readings,
-        );
+        return new self(...[...$this->values(), 'limits' => $limits]);
     }
 
     /**
@@ -577,29 +313,7 @@ class Defaults implements \Ds\Hashable, \Stringable
      */
     public function withSince(\DateTime $since): self
     {
-        return new self(
-            retries: $this->retries,
-            mode: $this->mode,
-            label: $this->label,
-            greeting: $this->greeting,
-            swatch: $this->swatch,
-            ratio: $this->ratio,
-            scale: $this->scale,
-            weight: $this->weight,
-            ceiling: $this->ceiling,
-            enabled: $this->enabled,
-            tags: $this->tags,
-            limits: $this->limits,
-            since: $since,
-            swatches: $this->swatches,
-            dates: $this->dates,
-            stamps: $this->stamps,
-            categories: $this->categories,
-            modes: $this->modes,
-            amounts: $this->amounts,
-            measure: $this->measure,
-            readings: $this->readings,
-        );
+        return new self(...[...$this->values(), 'since' => $since]);
     }
 
     /**
@@ -609,29 +323,7 @@ class Defaults implements \Ds\Hashable, \Stringable
      */
     public function withSwatches(\Ds\Vector $swatches): self
     {
-        return new self(
-            retries: $this->retries,
-            mode: $this->mode,
-            label: $this->label,
-            greeting: $this->greeting,
-            swatch: $this->swatch,
-            ratio: $this->ratio,
-            scale: $this->scale,
-            weight: $this->weight,
-            ceiling: $this->ceiling,
-            enabled: $this->enabled,
-            tags: $this->tags,
-            limits: $this->limits,
-            since: $this->since,
-            swatches: $swatches,
-            dates: $this->dates,
-            stamps: $this->stamps,
-            categories: $this->categories,
-            modes: $this->modes,
-            amounts: $this->amounts,
-            measure: $this->measure,
-            readings: $this->readings,
-        );
+        return new self(...[...$this->values(), 'swatches' => $swatches]);
     }
 
     /**
@@ -641,29 +333,7 @@ class Defaults implements \Ds\Hashable, \Stringable
      */
     public function withDates(\Ds\Vector $dates): self
     {
-        return new self(
-            retries: $this->retries,
-            mode: $this->mode,
-            label: $this->label,
-            greeting: $this->greeting,
-            swatch: $this->swatch,
-            ratio: $this->ratio,
-            scale: $this->scale,
-            weight: $this->weight,
-            ceiling: $this->ceiling,
-            enabled: $this->enabled,
-            tags: $this->tags,
-            limits: $this->limits,
-            since: $this->since,
-            swatches: $this->swatches,
-            dates: $dates,
-            stamps: $this->stamps,
-            categories: $this->categories,
-            modes: $this->modes,
-            amounts: $this->amounts,
-            measure: $this->measure,
-            readings: $this->readings,
-        );
+        return new self(...[...$this->values(), 'dates' => $dates]);
     }
 
     /**
@@ -673,29 +343,7 @@ class Defaults implements \Ds\Hashable, \Stringable
      */
     public function withStamps(\Ds\Vector $stamps): self
     {
-        return new self(
-            retries: $this->retries,
-            mode: $this->mode,
-            label: $this->label,
-            greeting: $this->greeting,
-            swatch: $this->swatch,
-            ratio: $this->ratio,
-            scale: $this->scale,
-            weight: $this->weight,
-            ceiling: $this->ceiling,
-            enabled: $this->enabled,
-            tags: $this->tags,
-            limits: $this->limits,
-            since: $this->since,
-            swatches: $this->swatches,
-            dates: $this->dates,
-            stamps: $stamps,
-            categories: $this->categories,
-            modes: $this->modes,
-            amounts: $this->amounts,
-            measure: $this->measure,
-            readings: $this->readings,
-        );
+        return new self(...[...$this->values(), 'stamps' => $stamps]);
     }
 
     /**
@@ -705,29 +353,7 @@ class Defaults implements \Ds\Hashable, \Stringable
      */
     public function withCategories(\Ds\Vector $categories): self
     {
-        return new self(
-            retries: $this->retries,
-            mode: $this->mode,
-            label: $this->label,
-            greeting: $this->greeting,
-            swatch: $this->swatch,
-            ratio: $this->ratio,
-            scale: $this->scale,
-            weight: $this->weight,
-            ceiling: $this->ceiling,
-            enabled: $this->enabled,
-            tags: $this->tags,
-            limits: $this->limits,
-            since: $this->since,
-            swatches: $this->swatches,
-            dates: $this->dates,
-            stamps: $this->stamps,
-            categories: $categories,
-            modes: $this->modes,
-            amounts: $this->amounts,
-            measure: $this->measure,
-            readings: $this->readings,
-        );
+        return new self(...[...$this->values(), 'categories' => $categories]);
     }
 
     /**
@@ -737,29 +363,7 @@ class Defaults implements \Ds\Hashable, \Stringable
      */
     public function withModes(\Ds\Vector $modes): self
     {
-        return new self(
-            retries: $this->retries,
-            mode: $this->mode,
-            label: $this->label,
-            greeting: $this->greeting,
-            swatch: $this->swatch,
-            ratio: $this->ratio,
-            scale: $this->scale,
-            weight: $this->weight,
-            ceiling: $this->ceiling,
-            enabled: $this->enabled,
-            tags: $this->tags,
-            limits: $this->limits,
-            since: $this->since,
-            swatches: $this->swatches,
-            dates: $this->dates,
-            stamps: $this->stamps,
-            categories: $this->categories,
-            modes: $modes,
-            amounts: $this->amounts,
-            measure: $this->measure,
-            readings: $this->readings,
-        );
+        return new self(...[...$this->values(), 'modes' => $modes]);
     }
 
     /**
@@ -769,29 +373,7 @@ class Defaults implements \Ds\Hashable, \Stringable
      */
     public function withAmounts(?\Ds\Vector $amounts): self
     {
-        return new self(
-            retries: $this->retries,
-            mode: $this->mode,
-            label: $this->label,
-            greeting: $this->greeting,
-            swatch: $this->swatch,
-            ratio: $this->ratio,
-            scale: $this->scale,
-            weight: $this->weight,
-            ceiling: $this->ceiling,
-            enabled: $this->enabled,
-            tags: $this->tags,
-            limits: $this->limits,
-            since: $this->since,
-            swatches: $this->swatches,
-            dates: $this->dates,
-            stamps: $this->stamps,
-            categories: $this->categories,
-            modes: $this->modes,
-            amounts: $amounts,
-            measure: $this->measure,
-            readings: $this->readings,
-        );
+        return new self(...[...$this->values(), 'amounts' => $amounts]);
     }
 
     /**
@@ -799,29 +381,7 @@ class Defaults implements \Ds\Hashable, \Stringable
      */
     public function withMeasure(?\PetstoreClient\Models\DefaultsMeasure $measure): self
     {
-        return new self(
-            retries: $this->retries,
-            mode: $this->mode,
-            label: $this->label,
-            greeting: $this->greeting,
-            swatch: $this->swatch,
-            ratio: $this->ratio,
-            scale: $this->scale,
-            weight: $this->weight,
-            ceiling: $this->ceiling,
-            enabled: $this->enabled,
-            tags: $this->tags,
-            limits: $this->limits,
-            since: $this->since,
-            swatches: $this->swatches,
-            dates: $this->dates,
-            stamps: $this->stamps,
-            categories: $this->categories,
-            modes: $this->modes,
-            amounts: $this->amounts,
-            measure: $measure,
-            readings: $this->readings,
-        );
+        return new self(...[...$this->values(), 'measure' => $measure]);
     }
 
     /**
@@ -831,29 +391,61 @@ class Defaults implements \Ds\Hashable, \Stringable
      */
     public function withReadings(\Ds\Vector $readings): self
     {
-        return new self(
-            retries: $this->retries,
-            mode: $this->mode,
-            label: $this->label,
-            greeting: $this->greeting,
-            swatch: $this->swatch,
-            ratio: $this->ratio,
-            scale: $this->scale,
-            weight: $this->weight,
-            ceiling: $this->ceiling,
-            enabled: $this->enabled,
-            tags: $this->tags,
-            limits: $this->limits,
-            since: $this->since,
-            swatches: $this->swatches,
-            dates: $this->dates,
-            stamps: $this->stamps,
-            categories: $this->categories,
-            modes: $this->modes,
-            amounts: $this->amounts,
-            measure: $this->measure,
-            readings: $readings,
-        );
+        return new self(...[...$this->values(), 'readings' => $readings]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     retries: int,
+     *     mode: DefaultsModeEnum,
+     *     label: ?string,
+     *     greeting: string,
+     *     swatch: ?\PetstoreClient\Models\Swatch,
+     *     ratio: float,
+     *     scale: float,
+     *     weight: float,
+     *     ceiling: int,
+     *     enabled: bool,
+     *     tags: \Ds\Vector<string>|null,
+     *     limits: \Ds\Map<string, int>|null,
+     *     since: \DateTime,
+     *     swatches: \Ds\Vector<\PetstoreClient\Models\Swatch>|null,
+     *     dates: \Ds\Vector<\DateTime>|null,
+     *     stamps: \Ds\Vector<\DateTime>|null,
+     *     categories: \Ds\Vector<\PetstoreClient\Models\Category>|null,
+     *     modes: \Ds\Vector<\PetstoreClient\Models\DefaultsModesEnum>|null,
+     *     amounts: \Ds\Vector<\Brick\Math\BigDecimal>|null,
+     *     measure: ?\PetstoreClient\Models\DefaultsMeasure,
+     *     readings: \Ds\Vector<\PetstoreClient\Models\ReadingLevel>|null,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'retries' => $this->retries,
+            'mode' => $this->mode,
+            'label' => $this->label,
+            'greeting' => $this->greeting,
+            'swatch' => $this->swatch,
+            'ratio' => $this->ratio,
+            'scale' => $this->scale,
+            'weight' => $this->weight,
+            'ceiling' => $this->ceiling,
+            'enabled' => $this->enabled,
+            'tags' => $this->tags,
+            'limits' => $this->limits,
+            'since' => $this->since,
+            'swatches' => $this->swatches,
+            'dates' => $this->dates,
+            'stamps' => $this->stamps,
+            'categories' => $this->categories,
+            'modes' => $this->modes,
+            'amounts' => $this->amounts,
+            'measure' => $this->measure,
+            'readings' => $this->readings,
+        ];
     }
 
     /**

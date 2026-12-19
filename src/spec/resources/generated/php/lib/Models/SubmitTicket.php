@@ -46,10 +46,7 @@ class SubmitTicket implements \Ds\Hashable, \Stringable
      */
     public function withSubject(string $subject): self
     {
-        return new self(
-            subject: $subject,
-            replyChannels: $this->replyChannels,
-        );
+        return new self(...[...$this->values(), 'subject' => $subject]);
     }
 
     /**
@@ -59,10 +56,23 @@ class SubmitTicket implements \Ds\Hashable, \Stringable
      */
     public function withReplyChannels(\Ds\Vector $replyChannels): self
     {
-        return new self(
-            subject: $this->subject,
-            replyChannels: $replyChannels,
-        );
+        return new self(...[...$this->values(), 'replyChannels' => $replyChannels]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     subject: string,
+     *     replyChannels: \Ds\Vector<\PetstoreClient\Models\SubmitTicketReplyChannelsEnum>|null,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'subject' => $this->subject,
+            'replyChannels' => $this->replyChannels,
+        ];
     }
 
     /**

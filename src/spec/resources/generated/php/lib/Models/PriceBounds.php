@@ -36,9 +36,21 @@ class PriceBounds implements \Ds\Hashable, \Stringable
      */
     public function withAmount(\Brick\Math\BigDecimal $amount): self
     {
-        return new self(
-            amount: $amount,
-        );
+        return new self(...[...$this->values(), 'amount' => $amount]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     amount: \Brick\Math\BigDecimal,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'amount' => $this->amount,
+        ];
     }
 
     /**

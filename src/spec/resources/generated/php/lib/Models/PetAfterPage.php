@@ -56,11 +56,7 @@ class PetAfterPage implements \Ds\Hashable, \Stringable
      */
     public function withData(?\Ds\Vector $data): self
     {
-        return new self(
-            data: $data,
-            hasMore: $this->hasMore,
-            lastId: $this->lastId,
-        );
+        return new self(...[...$this->values(), 'data' => $data]);
     }
 
     /**
@@ -68,11 +64,7 @@ class PetAfterPage implements \Ds\Hashable, \Stringable
      */
     public function withHasMore(?bool $hasMore): self
     {
-        return new self(
-            data: $this->data,
-            hasMore: $hasMore,
-            lastId: $this->lastId,
-        );
+        return new self(...[...$this->values(), 'hasMore' => $hasMore]);
     }
 
     /**
@@ -80,11 +72,25 @@ class PetAfterPage implements \Ds\Hashable, \Stringable
      */
     public function withLastId(?string $lastId): self
     {
-        return new self(
-            data: $this->data,
-            hasMore: $this->hasMore,
-            lastId: $lastId,
-        );
+        return new self(...[...$this->values(), 'lastId' => $lastId]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     data: \Ds\Vector<\PetstoreClient\Models\Pet>|null,
+     *     hasMore: ?bool,
+     *     lastId: ?string,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'data' => $this->data,
+            'hasMore' => $this->hasMore,
+            'lastId' => $this->lastId,
+        ];
     }
 
     /**

@@ -49,10 +49,7 @@ class PetNextUrlPage implements \Ds\Hashable, \Stringable
      */
     public function withItems(?\Ds\Vector $items): self
     {
-        return new self(
-            items: $items,
-            nextUrl: $this->nextUrl,
-        );
+        return new self(...[...$this->values(), 'items' => $items]);
     }
 
     /**
@@ -60,10 +57,23 @@ class PetNextUrlPage implements \Ds\Hashable, \Stringable
      */
     public function withNextUrl(?string $nextUrl): self
     {
-        return new self(
-            items: $this->items,
-            nextUrl: $nextUrl,
-        );
+        return new self(...[...$this->values(), 'nextUrl' => $nextUrl]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     items: \Ds\Vector<\PetstoreClient\Models\Pet>|null,
+     *     nextUrl: ?string,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'items' => $this->items,
+            'nextUrl' => $this->nextUrl,
+        ];
     }
 
     /**

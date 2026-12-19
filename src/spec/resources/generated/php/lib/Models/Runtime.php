@@ -36,9 +36,21 @@ class Runtime implements \Ds\Hashable, \Stringable
      */
     public function withPath(?string $path): self
     {
-        return new self(
-            path: $path,
-        );
+        return new self(...[...$this->values(), 'path' => $path]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     path: ?string,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'path' => $this->path,
+        ];
     }
 
     /**

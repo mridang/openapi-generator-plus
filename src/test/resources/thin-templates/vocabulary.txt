@@ -3804,3 +3804,6 @@ collection decided.clientConstraintModels
 collection javaFiles.constrainedParts
 collection kotlinInfo.constraintParts
 collection partModels
+collection valuesBlock
+collection rustClient.constraintTables
+collection checkTables

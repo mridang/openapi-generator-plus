@@ -124,21 +124,7 @@ class SetPetPreferencesRequest implements \Ds\Hashable, \Stringable
      */
     public function withNickname(string $nickname): self
     {
-        return new self(
-            nickname: $nickname,
-            tags: $this->tags,
-            note: $this->note,
-            renewalDate: $this->renewalDate,
-            reminder: $this->reminder,
-            intervalDays: $this->intervalDays,
-            ratio: $this->ratio,
-            urgent: $this->urgent,
-            snooze: $this->snooze,
-            route: $this->route,
-            aliases: $this->aliases,
-            limits: $this->limits,
-            labels: $this->labels,
-        );
+        return new self(...[...$this->values(), 'nickname' => $nickname]);
     }
 
     /**
@@ -148,21 +134,7 @@ class SetPetPreferencesRequest implements \Ds\Hashable, \Stringable
      */
     public function withTags(?\Ds\Vector $tags): self
     {
-        return new self(
-            nickname: $this->nickname,
-            tags: $tags,
-            note: $this->note,
-            renewalDate: $this->renewalDate,
-            reminder: $this->reminder,
-            intervalDays: $this->intervalDays,
-            ratio: $this->ratio,
-            urgent: $this->urgent,
-            snooze: $this->snooze,
-            route: $this->route,
-            aliases: $this->aliases,
-            limits: $this->limits,
-            labels: $this->labels,
-        );
+        return new self(...[...$this->values(), 'tags' => $tags]);
     }
 
     /**
@@ -170,21 +142,7 @@ class SetPetPreferencesRequest implements \Ds\Hashable, \Stringable
      */
     public function withNote(?string $note): self
     {
-        return new self(
-            nickname: $this->nickname,
-            tags: $this->tags,
-            note: $note,
-            renewalDate: $this->renewalDate,
-            reminder: $this->reminder,
-            intervalDays: $this->intervalDays,
-            ratio: $this->ratio,
-            urgent: $this->urgent,
-            snooze: $this->snooze,
-            route: $this->route,
-            aliases: $this->aliases,
-            limits: $this->limits,
-            labels: $this->labels,
-        );
+        return new self(...[...$this->values(), 'note' => $note]);
     }
 
     /**
@@ -192,21 +150,7 @@ class SetPetPreferencesRequest implements \Ds\Hashable, \Stringable
      */
     public function withRenewalDate(?\DateTime $renewalDate): self
     {
-        return new self(
-            nickname: $this->nickname,
-            tags: $this->tags,
-            note: $this->note,
-            renewalDate: $renewalDate,
-            reminder: $this->reminder,
-            intervalDays: $this->intervalDays,
-            ratio: $this->ratio,
-            urgent: $this->urgent,
-            snooze: $this->snooze,
-            route: $this->route,
-            aliases: $this->aliases,
-            limits: $this->limits,
-            labels: $this->labels,
-        );
+        return new self(...[...$this->values(), 'renewalDate' => $renewalDate]);
     }
 
     /**
@@ -214,21 +158,7 @@ class SetPetPreferencesRequest implements \Ds\Hashable, \Stringable
      */
     public function withReminder(?\DateTime $reminder): self
     {
-        return new self(
-            nickname: $this->nickname,
-            tags: $this->tags,
-            note: $this->note,
-            renewalDate: $this->renewalDate,
-            reminder: $reminder,
-            intervalDays: $this->intervalDays,
-            ratio: $this->ratio,
-            urgent: $this->urgent,
-            snooze: $this->snooze,
-            route: $this->route,
-            aliases: $this->aliases,
-            limits: $this->limits,
-            labels: $this->labels,
-        );
+        return new self(...[...$this->values(), 'reminder' => $reminder]);
     }
 
     /**
@@ -236,21 +166,7 @@ class SetPetPreferencesRequest implements \Ds\Hashable, \Stringable
      */
     public function withIntervalDays(?int $intervalDays): self
     {
-        return new self(
-            nickname: $this->nickname,
-            tags: $this->tags,
-            note: $this->note,
-            renewalDate: $this->renewalDate,
-            reminder: $this->reminder,
-            intervalDays: $intervalDays,
-            ratio: $this->ratio,
-            urgent: $this->urgent,
-            snooze: $this->snooze,
-            route: $this->route,
-            aliases: $this->aliases,
-            limits: $this->limits,
-            labels: $this->labels,
-        );
+        return new self(...[...$this->values(), 'intervalDays' => $intervalDays]);
     }
 
     /**
@@ -258,21 +174,7 @@ class SetPetPreferencesRequest implements \Ds\Hashable, \Stringable
      */
     public function withRatio(?float $ratio): self
     {
-        return new self(
-            nickname: $this->nickname,
-            tags: $this->tags,
-            note: $this->note,
-            renewalDate: $this->renewalDate,
-            reminder: $this->reminder,
-            intervalDays: $this->intervalDays,
-            ratio: $ratio,
-            urgent: $this->urgent,
-            snooze: $this->snooze,
-            route: $this->route,
-            aliases: $this->aliases,
-            limits: $this->limits,
-            labels: $this->labels,
-        );
+        return new self(...[...$this->values(), 'ratio' => $ratio]);
     }
 
     /**
@@ -280,21 +182,7 @@ class SetPetPreferencesRequest implements \Ds\Hashable, \Stringable
      */
     public function withUrgent(?bool $urgent): self
     {
-        return new self(
-            nickname: $this->nickname,
-            tags: $this->tags,
-            note: $this->note,
-            renewalDate: $this->renewalDate,
-            reminder: $this->reminder,
-            intervalDays: $this->intervalDays,
-            ratio: $this->ratio,
-            urgent: $urgent,
-            snooze: $this->snooze,
-            route: $this->route,
-            aliases: $this->aliases,
-            limits: $this->limits,
-            labels: $this->labels,
-        );
+        return new self(...[...$this->values(), 'urgent' => $urgent]);
     }
 
     /**
@@ -302,21 +190,7 @@ class SetPetPreferencesRequest implements \Ds\Hashable, \Stringable
      */
     public function withSnooze(?\DateInterval $snooze): self
     {
-        return new self(
-            nickname: $this->nickname,
-            tags: $this->tags,
-            note: $this->note,
-            renewalDate: $this->renewalDate,
-            reminder: $this->reminder,
-            intervalDays: $this->intervalDays,
-            ratio: $this->ratio,
-            urgent: $this->urgent,
-            snooze: $snooze,
-            route: $this->route,
-            aliases: $this->aliases,
-            limits: $this->limits,
-            labels: $this->labels,
-        );
+        return new self(...[...$this->values(), 'snooze' => $snooze]);
     }
 
     /**
@@ -324,21 +198,7 @@ class SetPetPreferencesRequest implements \Ds\Hashable, \Stringable
      */
     public function withRoute(?string $route): self
     {
-        return new self(
-            nickname: $this->nickname,
-            tags: $this->tags,
-            note: $this->note,
-            renewalDate: $this->renewalDate,
-            reminder: $this->reminder,
-            intervalDays: $this->intervalDays,
-            ratio: $this->ratio,
-            urgent: $this->urgent,
-            snooze: $this->snooze,
-            route: $route,
-            aliases: $this->aliases,
-            limits: $this->limits,
-            labels: $this->labels,
-        );
+        return new self(...[...$this->values(), 'route' => $route]);
     }
 
     /**
@@ -348,21 +208,7 @@ class SetPetPreferencesRequest implements \Ds\Hashable, \Stringable
      */
     public function withAliases(?\Ds\Vector $aliases): self
     {
-        return new self(
-            nickname: $this->nickname,
-            tags: $this->tags,
-            note: $this->note,
-            renewalDate: $this->renewalDate,
-            reminder: $this->reminder,
-            intervalDays: $this->intervalDays,
-            ratio: $this->ratio,
-            urgent: $this->urgent,
-            snooze: $this->snooze,
-            route: $this->route,
-            aliases: $aliases,
-            limits: $this->limits,
-            labels: $this->labels,
-        );
+        return new self(...[...$this->values(), 'aliases' => $aliases]);
     }
 
     /**
@@ -372,21 +218,7 @@ class SetPetPreferencesRequest implements \Ds\Hashable, \Stringable
      */
     public function withLimits(?\Ds\Map $limits): self
     {
-        return new self(
-            nickname: $this->nickname,
-            tags: $this->tags,
-            note: $this->note,
-            renewalDate: $this->renewalDate,
-            reminder: $this->reminder,
-            intervalDays: $this->intervalDays,
-            ratio: $this->ratio,
-            urgent: $this->urgent,
-            snooze: $this->snooze,
-            route: $this->route,
-            aliases: $this->aliases,
-            limits: $limits,
-            labels: $this->labels,
-        );
+        return new self(...[...$this->values(), 'limits' => $limits]);
     }
 
     /**
@@ -396,21 +228,45 @@ class SetPetPreferencesRequest implements \Ds\Hashable, \Stringable
      */
     public function withLabels(?\Ds\Vector $labels): self
     {
-        return new self(
-            nickname: $this->nickname,
-            tags: $this->tags,
-            note: $this->note,
-            renewalDate: $this->renewalDate,
-            reminder: $this->reminder,
-            intervalDays: $this->intervalDays,
-            ratio: $this->ratio,
-            urgent: $this->urgent,
-            snooze: $this->snooze,
-            route: $this->route,
-            aliases: $this->aliases,
-            limits: $this->limits,
-            labels: $labels,
-        );
+        return new self(...[...$this->values(), 'labels' => $labels]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     nickname: string,
+     *     tags: \Ds\Vector<string>|null,
+     *     note: ?string,
+     *     renewalDate: ?\DateTime,
+     *     reminder: ?\DateTime,
+     *     intervalDays: ?int,
+     *     ratio: ?float,
+     *     urgent: ?bool,
+     *     snooze: ?\DateInterval,
+     *     route: ?string,
+     *     aliases: \Ds\Vector<string>|null,
+     *     limits: \Ds\Map<string, int>|null,
+     *     labels: \Ds\Vector<string>|null,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'nickname' => $this->nickname,
+            'tags' => $this->tags,
+            'note' => $this->note,
+            'renewalDate' => $this->renewalDate,
+            'reminder' => $this->reminder,
+            'intervalDays' => $this->intervalDays,
+            'ratio' => $this->ratio,
+            'urgent' => $this->urgent,
+            'snooze' => $this->snooze,
+            'route' => $this->route,
+            'aliases' => $this->aliases,
+            'limits' => $this->limits,
+            'labels' => $this->labels,
+        ];
     }
 
     /**

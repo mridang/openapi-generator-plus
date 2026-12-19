@@ -47,10 +47,7 @@ class ShelfCounts implements \Ds\Hashable, \Stringable
      */
     public function withCounts(?\Ds\Vector $counts): self
     {
-        return new self(
-            counts: $counts,
-            byBin: $this->byBin,
-        );
+        return new self(...[...$this->values(), 'counts' => $counts]);
     }
 
     /**
@@ -60,10 +57,23 @@ class ShelfCounts implements \Ds\Hashable, \Stringable
      */
     public function withByBin(?\Ds\Map $byBin): self
     {
-        return new self(
-            counts: $this->counts,
-            byBin: $byBin,
-        );
+        return new self(...[...$this->values(), 'byBin' => $byBin]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     counts: \Ds\Vector<int>|null,
+     *     byBin: \Ds\Map<string, int>|null,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'counts' => $this->counts,
+            'byBin' => $this->byBin,
+        ];
     }
 
     /**

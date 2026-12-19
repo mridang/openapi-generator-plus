@@ -36,9 +36,21 @@ class Result implements \Ds\Hashable, \Stringable
      */
     public function withOk(?bool $ok): self
     {
-        return new self(
-            ok: $ok,
-        );
+        return new self(...[...$this->values(), 'ok' => $ok]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     ok: ?bool,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'ok' => $this->ok,
+        ];
     }
 
     /**

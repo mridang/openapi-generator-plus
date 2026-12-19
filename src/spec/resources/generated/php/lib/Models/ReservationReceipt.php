@@ -48,11 +48,7 @@ class ReservationReceipt implements \Ds\Hashable, \Stringable
      */
     public function withReceiptCode(string $receiptCode): self
     {
-        return new self(
-            receiptCode: $receiptCode,
-            expiresAt: $this->expiresAt,
-            treatment: $this->treatment,
-        );
+        return new self(...[...$this->values(), 'receiptCode' => $receiptCode]);
     }
 
     /**
@@ -60,11 +56,7 @@ class ReservationReceipt implements \Ds\Hashable, \Stringable
      */
     public function withExpiresAt(\DateTime $expiresAt): self
     {
-        return new self(
-            receiptCode: $this->receiptCode,
-            expiresAt: $expiresAt,
-            treatment: $this->treatment,
-        );
+        return new self(...[...$this->values(), 'expiresAt' => $expiresAt]);
     }
 
     /**
@@ -72,11 +64,25 @@ class ReservationReceipt implements \Ds\Hashable, \Stringable
      */
     public function withTreatment(?\PetstoreClient\Models\TreatmentChoice $treatment): self
     {
-        return new self(
-            receiptCode: $this->receiptCode,
-            expiresAt: $this->expiresAt,
-            treatment: $treatment,
-        );
+        return new self(...[...$this->values(), 'treatment' => $treatment]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     receiptCode: string,
+     *     expiresAt: \DateTime,
+     *     treatment: ?\PetstoreClient\Models\TreatmentChoice,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'receiptCode' => $this->receiptCode,
+            'expiresAt' => $this->expiresAt,
+            'treatment' => $this->treatment,
+        ];
     }
 
     /**

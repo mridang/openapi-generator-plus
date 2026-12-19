@@ -36,9 +36,21 @@ class UploadPetCertificateRequest implements \Ds\Hashable, \Stringable
      */
     public function withFile(\SplFileObject $file): self
     {
-        return new self(
-            file: $file,
-        );
+        return new self(...[...$this->values(), 'file' => $file]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     file: \SplFileObject,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'file' => $this->file,
+        ];
     }
 
     /**

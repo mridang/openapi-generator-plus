@@ -500,3 +500,4 @@ loop emptyVariableTests
 loop swiftClient.groups
 loop vendorExtensions.op.scopedCalls
 loop schemes
+loop checkTables

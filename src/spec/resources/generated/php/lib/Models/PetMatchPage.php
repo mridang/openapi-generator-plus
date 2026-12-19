@@ -52,11 +52,7 @@ class PetMatchPage implements \Ds\Hashable, \Stringable
      */
     public function withPets(?\Ds\Vector $pets): self
     {
-        return new self(
-            pets: $pets,
-            owners: $this->owners,
-            nextCursor: $this->nextCursor,
-        );
+        return new self(...[...$this->values(), 'pets' => $pets]);
     }
 
     /**
@@ -66,11 +62,7 @@ class PetMatchPage implements \Ds\Hashable, \Stringable
      */
     public function withOwners(?\Ds\Vector $owners): self
     {
-        return new self(
-            pets: $this->pets,
-            owners: $owners,
-            nextCursor: $this->nextCursor,
-        );
+        return new self(...[...$this->values(), 'owners' => $owners]);
     }
 
     /**
@@ -78,11 +70,25 @@ class PetMatchPage implements \Ds\Hashable, \Stringable
      */
     public function withNextCursor(?string $nextCursor): self
     {
-        return new self(
-            pets: $this->pets,
-            owners: $this->owners,
-            nextCursor: $nextCursor,
-        );
+        return new self(...[...$this->values(), 'nextCursor' => $nextCursor]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     pets: \Ds\Vector<\PetstoreClient\Models\Pet>|null,
+     *     owners: \Ds\Vector<string>|null,
+     *     nextCursor: ?string,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'pets' => $this->pets,
+            'owners' => $this->owners,
+            'nextCursor' => $this->nextCursor,
+        ];
     }
 
     /**

@@ -36,9 +36,21 @@ class DossierClassification implements \Ds\Hashable, \Stringable
      */
     public function withTemplate(?DossierClassificationTemplateEnum $template): self
     {
-        return new self(
-            template: $template,
-        );
+        return new self(...[...$this->values(), 'template' => $template]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     template: ?DossierClassificationTemplateEnum,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'template' => $this->template,
+        ];
     }
 
     /**

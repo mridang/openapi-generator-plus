@@ -37,9 +37,21 @@ class CatalogEntryBase implements \Ds\Hashable, \Stringable
      */
     public function withLegacyCode(string $legacyCode): self
     {
-        return new self(
-            legacyCode: $legacyCode,
-        );
+        return new self(...[...$this->values(), 'legacyCode' => $legacyCode]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     legacyCode: string,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'legacyCode' => $this->legacyCode,
+        ];
     }
 
     /**

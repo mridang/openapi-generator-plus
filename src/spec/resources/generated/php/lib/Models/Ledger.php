@@ -43,10 +43,7 @@ class Ledger implements \Ds\Hashable, \Stringable
      */
     public function withEntryId(int $entryId): self
     {
-        return new self(
-            entryId: $entryId,
-            entryIds: $this->entryIds,
-        );
+        return new self(...[...$this->values(), 'entryId' => $entryId]);
     }
 
     /**
@@ -56,10 +53,23 @@ class Ledger implements \Ds\Hashable, \Stringable
      */
     public function withEntryIds(?\Ds\Vector $entryIds): self
     {
-        return new self(
-            entryId: $this->entryId,
-            entryIds: $entryIds,
-        );
+        return new self(...[...$this->values(), 'entryIds' => $entryIds]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     entryId: int,
+     *     entryIds: \Ds\Vector<int>|null,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'entryId' => $this->entryId,
+            'entryIds' => $this->entryIds,
+        ];
     }
 
     /**

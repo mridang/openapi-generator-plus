@@ -40,9 +40,21 @@ class PlanShelvesRequest implements \Ds\Hashable, \Stringable
      */
     public function withSlots(\Ds\Map $slots): self
     {
-        return new self(
-            slots: $slots,
-        );
+        return new self(...[...$this->values(), 'slots' => $slots]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     slots: \Ds\Map<string, \PetstoreClient\Models\ShelfSlot>,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'slots' => $this->slots,
+        ];
     }
 
     /**

@@ -36,9 +36,21 @@ class DefaultedUnionHolder implements \Ds\Hashable, \Stringable
      */
     public function withMode(?\PetstoreClient\Models\IdOrCode $mode): self
     {
-        return new self(
-            mode: $mode,
-        );
+        return new self(...[...$this->values(), 'mode' => $mode]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     mode: ?\PetstoreClient\Models\IdOrCode,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'mode' => $this->mode,
+        ];
     }
 
     /**

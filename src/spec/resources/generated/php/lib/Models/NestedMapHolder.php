@@ -40,9 +40,21 @@ class NestedMapHolder implements \Ds\Hashable, \Stringable
      */
     public function withScopes(?\Ds\Map $scopes): self
     {
-        return new self(
-            scopes: $scopes,
-        );
+        return new self(...[...$this->values(), 'scopes' => $scopes]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     scopes: \Ds\Map<string, \Ds\Map<string, \PetstoreClient\Models\Tag>>|null,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'scopes' => $this->scopes,
+        ];
     }
 
     /**

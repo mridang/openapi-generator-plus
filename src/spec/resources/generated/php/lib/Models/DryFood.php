@@ -46,11 +46,7 @@ class DryFood implements \Ds\Hashable, \Stringable
      */
     public function withFoodType(string $foodType): self
     {
-        return new self(
-            weightKg: $this->weightKg,
-            foodType: $foodType,
-            pricePerKg: $this->pricePerKg,
-        );
+        return new self(...[...$this->values(), 'foodType' => $foodType]);
     }
 
     /**
@@ -58,11 +54,7 @@ class DryFood implements \Ds\Hashable, \Stringable
      */
     public function withWeightKg(float $weightKg): self
     {
-        return new self(
-            weightKg: $weightKg,
-            foodType: $this->foodType,
-            pricePerKg: $this->pricePerKg,
-        );
+        return new self(...[...$this->values(), 'weightKg' => $weightKg]);
     }
 
     /**
@@ -70,11 +62,25 @@ class DryFood implements \Ds\Hashable, \Stringable
      */
     public function withPricePerKg(?\Brick\Math\BigDecimal $pricePerKg): self
     {
-        return new self(
-            weightKg: $this->weightKg,
-            foodType: $this->foodType,
-            pricePerKg: $pricePerKg,
-        );
+        return new self(...[...$this->values(), 'pricePerKg' => $pricePerKg]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     foodType: string,
+     *     weightKg: float,
+     *     pricePerKg: ?\Brick\Math\BigDecimal,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'foodType' => $this->foodType,
+            'weightKg' => $this->weightKg,
+            'pricePerKg' => $this->pricePerKg,
+        ];
     }
 
     /**

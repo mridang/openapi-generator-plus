@@ -576,3 +576,4 @@ loop voids
 loop wires
 loop writeOnlys
 loop writtenNullTables
+loop valuesBlock

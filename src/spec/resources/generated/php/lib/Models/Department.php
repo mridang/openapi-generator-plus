@@ -41,10 +41,7 @@ class Department implements \Ds\Hashable, \Stringable
      */
     public function withName(string $name): self
     {
-        return new self(
-            name: $name,
-            lead: $this->lead,
-        );
+        return new self(...[...$this->values(), 'name' => $name]);
     }
 
     /**
@@ -52,10 +49,23 @@ class Department implements \Ds\Hashable, \Stringable
      */
     public function withLead(?\PetstoreClient\Models\Employee $lead): self
     {
-        return new self(
-            name: $this->name,
-            lead: $lead,
-        );
+        return new self(...[...$this->values(), 'lead' => $lead]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     name: string,
+     *     lead: ?\PetstoreClient\Models\Employee,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'name' => $this->name,
+            'lead' => $this->lead,
+        ];
     }
 
     /**

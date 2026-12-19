@@ -66,15 +66,7 @@ class UploadPetDocumentRequest implements \Ds\Hashable, \Stringable
      */
     public function withFile(\SplFileObject $file): self
     {
-        return new self(
-            file: $file,
-            documentType: $this->documentType,
-            notes: $this->notes,
-            isPrimary: $this->isPrimary,
-            pageCount: $this->pageCount,
-            takenAt: $this->takenAt,
-            swatch: $this->swatch,
-        );
+        return new self(...[...$this->values(), 'file' => $file]);
     }
 
     /**
@@ -82,15 +74,7 @@ class UploadPetDocumentRequest implements \Ds\Hashable, \Stringable
      */
     public function withDocumentType(?UploadPetDocumentRequestDocumentTypeEnum $documentType): self
     {
-        return new self(
-            file: $this->file,
-            documentType: $documentType,
-            notes: $this->notes,
-            isPrimary: $this->isPrimary,
-            pageCount: $this->pageCount,
-            takenAt: $this->takenAt,
-            swatch: $this->swatch,
-        );
+        return new self(...[...$this->values(), 'documentType' => $documentType]);
     }
 
     /**
@@ -98,15 +82,7 @@ class UploadPetDocumentRequest implements \Ds\Hashable, \Stringable
      */
     public function withNotes(?string $notes): self
     {
-        return new self(
-            file: $this->file,
-            documentType: $this->documentType,
-            notes: $notes,
-            isPrimary: $this->isPrimary,
-            pageCount: $this->pageCount,
-            takenAt: $this->takenAt,
-            swatch: $this->swatch,
-        );
+        return new self(...[...$this->values(), 'notes' => $notes]);
     }
 
     /**
@@ -114,15 +90,7 @@ class UploadPetDocumentRequest implements \Ds\Hashable, \Stringable
      */
     public function withIsPrimary(?bool $isPrimary): self
     {
-        return new self(
-            file: $this->file,
-            documentType: $this->documentType,
-            notes: $this->notes,
-            isPrimary: $isPrimary,
-            pageCount: $this->pageCount,
-            takenAt: $this->takenAt,
-            swatch: $this->swatch,
-        );
+        return new self(...[...$this->values(), 'isPrimary' => $isPrimary]);
     }
 
     /**
@@ -130,15 +98,7 @@ class UploadPetDocumentRequest implements \Ds\Hashable, \Stringable
      */
     public function withPageCount(?int $pageCount): self
     {
-        return new self(
-            file: $this->file,
-            documentType: $this->documentType,
-            notes: $this->notes,
-            isPrimary: $this->isPrimary,
-            pageCount: $pageCount,
-            takenAt: $this->takenAt,
-            swatch: $this->swatch,
-        );
+        return new self(...[...$this->values(), 'pageCount' => $pageCount]);
     }
 
     /**
@@ -146,15 +106,7 @@ class UploadPetDocumentRequest implements \Ds\Hashable, \Stringable
      */
     public function withTakenAt(?\DateTime $takenAt): self
     {
-        return new self(
-            file: $this->file,
-            documentType: $this->documentType,
-            notes: $this->notes,
-            isPrimary: $this->isPrimary,
-            pageCount: $this->pageCount,
-            takenAt: $takenAt,
-            swatch: $this->swatch,
-        );
+        return new self(...[...$this->values(), 'takenAt' => $takenAt]);
     }
 
     /**
@@ -162,15 +114,33 @@ class UploadPetDocumentRequest implements \Ds\Hashable, \Stringable
      */
     public function withSwatch(?\PetstoreClient\Models\Swatch $swatch): self
     {
-        return new self(
-            file: $this->file,
-            documentType: $this->documentType,
-            notes: $this->notes,
-            isPrimary: $this->isPrimary,
-            pageCount: $this->pageCount,
-            takenAt: $this->takenAt,
-            swatch: $swatch,
-        );
+        return new self(...[...$this->values(), 'swatch' => $swatch]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     file: \SplFileObject,
+     *     documentType: ?UploadPetDocumentRequestDocumentTypeEnum,
+     *     notes: ?string,
+     *     isPrimary: ?bool,
+     *     pageCount: ?int,
+     *     takenAt: ?\DateTime,
+     *     swatch: ?\PetstoreClient\Models\Swatch,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'file' => $this->file,
+            'documentType' => $this->documentType,
+            'notes' => $this->notes,
+            'isPrimary' => $this->isPrimary,
+            'pageCount' => $this->pageCount,
+            'takenAt' => $this->takenAt,
+            'swatch' => $this->swatch,
+        ];
     }
 
     /**

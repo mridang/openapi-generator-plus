@@ -36,9 +36,21 @@ class LabelNot implements \Ds\Hashable, \Stringable
      */
     public function withNot(\PetstoreClient\Models\LabelFilter $not): self
     {
-        return new self(
-            not: $not,
-        );
+        return new self(...[...$this->values(), 'not' => $not]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     not: \PetstoreClient\Models\LabelFilter,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'not' => $this->not,
+        ];
     }
 
     /**

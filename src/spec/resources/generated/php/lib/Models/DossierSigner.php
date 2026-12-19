@@ -36,9 +36,21 @@ class DossierSigner implements \Ds\Hashable, \Stringable
      */
     public function withInitials(?string $initials): self
     {
-        return new self(
-            initials: $initials,
-        );
+        return new self(...[...$this->values(), 'initials' => $initials]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     initials: ?string,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'initials' => $this->initials,
+        ];
     }
 
     /**

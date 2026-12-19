@@ -84,10 +84,7 @@ class Shape implements \Ds\Hashable, \Stringable
      */
     public function withShapeType(string $shapeType): self
     {
-        return new self(
-            shapeType: $shapeType,
-            label: $this->label,
-        );
+        return new self(...[...$this->values(), 'shapeType' => $shapeType]);
     }
 
     /**
@@ -95,10 +92,23 @@ class Shape implements \Ds\Hashable, \Stringable
      */
     public function withLabel(?string $label): self
     {
-        return new self(
-            shapeType: $this->shapeType,
-            label: $label,
-        );
+        return new self(...[...$this->values(), 'label' => $label]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     shapeType: string,
+     *     label: ?string,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'shapeType' => $this->shapeType,
+            'label' => $this->label,
+        ];
     }
 
     /**

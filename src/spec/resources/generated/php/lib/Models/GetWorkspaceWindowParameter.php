@@ -36,9 +36,21 @@ class GetWorkspaceWindowParameter implements \Ds\Hashable, \Stringable
      */
     public function withFrom(string $from): self
     {
-        return new self(
-            from: $from,
-        );
+        return new self(...[...$this->values(), 'from' => $from]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     from: string,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'from' => $this->from,
+        ];
     }
 
     /**

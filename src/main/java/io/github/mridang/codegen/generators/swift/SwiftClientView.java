@@ -160,7 +160,8 @@ public final class SwiftClientView {
                     "nested", OptionalBlock.when(SwiftOperationView.truthy(property.apply("hasNestedModel"))),
                     "nestedItems", OptionalBlock.when(SwiftOperationView.truthy(property.apply("hasNestedItemsModel")))));
         }
-        return Map.of("classname", model.classname, "checkedProperties", checked, "validations", validations);
+        return Map.of("classname", model.classname, "checkedProperties", checked,
+                "checkTables", OptionalBlock.when(!checked.isEmpty()), "validations", validations);
     }
 
     private static Function<String, Object> reader(Object row) {

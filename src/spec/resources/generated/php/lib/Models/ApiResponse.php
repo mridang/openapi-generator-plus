@@ -56,11 +56,7 @@ class ApiResponse implements \Ds\Hashable, \Stringable
      */
     public function withCode(?int $code): self
     {
-        return new self(
-            code: $code,
-            type: $this->type,
-            message: $this->message,
-        );
+        return new self(...[...$this->values(), 'code' => $code]);
     }
 
     /**
@@ -68,11 +64,7 @@ class ApiResponse implements \Ds\Hashable, \Stringable
      */
     public function withType(?string $type): self
     {
-        return new self(
-            code: $this->code,
-            type: $type,
-            message: $this->message,
-        );
+        return new self(...[...$this->values(), 'type' => $type]);
     }
 
     /**
@@ -80,11 +72,25 @@ class ApiResponse implements \Ds\Hashable, \Stringable
      */
     public function withMessage(?string $message): self
     {
-        return new self(
-            code: $this->code,
-            type: $this->type,
-            message: $message,
-        );
+        return new self(...[...$this->values(), 'message' => $message]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     code: ?int,
+     *     type: ?string,
+     *     message: ?string,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'code' => $this->code,
+            'type' => $this->type,
+            'message' => $this->message,
+        ];
     }
 
     /**

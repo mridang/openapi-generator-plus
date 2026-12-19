@@ -36,9 +36,21 @@ class ModelDefault implements \Ds\Hashable, \Stringable
      */
     public function withKind(?string $kind): self
     {
-        return new self(
-            kind: $kind,
-        );
+        return new self(...[...$this->values(), 'kind' => $kind]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     kind: ?string,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'kind' => $this->kind,
+        ];
     }
 
     /**

@@ -260,6 +260,15 @@ public final class ConstraintChecks {
 
     @Nullable
     private static String nestedModel(CodegenProperty prop) {
+        // The decided type says what the generated property is: a property that holds a union or any value
+        // names a model in the raw schema, but the generated type has no validator to call.
+        final Object decided = prop.vendorExtensions.get("decided");
+        if (decided instanceof DecidedModel.Field) {
+            final Shape shape = ((DecidedModel.Field) decided).shape();
+            if (shape != null && !shape.object()) {
+                return null;
+            }
+        }
         return prop.isModel && !prop.isContainer ? prop.complexType : null;
     }
 
@@ -270,7 +279,7 @@ public final class ConstraintChecks {
         final Object decided = prop.vendorExtensions.get("decided");
         if (decided instanceof DecidedModel.Field) {
             final Shape shape = ((DecidedModel.Field) decided).shape();
-            if (shape != null && !shape.list()) {
+            if (shape != null && (!shape.list() || shape.item() == null || !shape.item().object())) {
                 return null;
             }
         }

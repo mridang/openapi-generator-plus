@@ -45,10 +45,7 @@ class PetEventPage implements \Ds\Hashable, \Stringable
      */
     public function withEvents(?\Ds\Vector $events): self
     {
-        return new self(
-            events: $events,
-            upto: $this->upto,
-        );
+        return new self(...[...$this->values(), 'events' => $events]);
     }
 
     /**
@@ -56,10 +53,23 @@ class PetEventPage implements \Ds\Hashable, \Stringable
      */
     public function withUpto(?string $upto): self
     {
-        return new self(
-            events: $this->events,
-            upto: $upto,
-        );
+        return new self(...[...$this->values(), 'upto' => $upto]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     events: \Ds\Vector<string>|null,
+     *     upto: ?string,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'events' => $this->events,
+            'upto' => $this->upto,
+        ];
     }
 
     /**

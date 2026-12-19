@@ -58,12 +58,7 @@ class Category implements \Ds\Hashable, \Stringable
      */
     public function withId(?int $id): self
     {
-        return new self(
-            id: $id,
-            name: $this->name,
-            annotation: $this->annotation,
-            type: $this->type,
-        );
+        return new self(...[...$this->values(), 'id' => $id]);
     }
 
     /**
@@ -71,12 +66,7 @@ class Category implements \Ds\Hashable, \Stringable
      */
     public function withName(?string $name): self
     {
-        return new self(
-            id: $this->id,
-            name: $name,
-            annotation: $this->annotation,
-            type: $this->type,
-        );
+        return new self(...[...$this->values(), 'name' => $name]);
     }
 
     /**
@@ -84,12 +74,7 @@ class Category implements \Ds\Hashable, \Stringable
      */
     public function withAnnotation(mixed $annotation): self
     {
-        return new self(
-            id: $this->id,
-            name: $this->name,
-            annotation: $annotation,
-            type: $this->type,
-        );
+        return new self(...[...$this->values(), 'annotation' => $annotation]);
     }
 
     /**
@@ -97,12 +82,27 @@ class Category implements \Ds\Hashable, \Stringable
      */
     public function withType(string $type): self
     {
-        return new self(
-            id: $this->id,
-            name: $this->name,
-            annotation: $this->annotation,
-            type: $type,
-        );
+        return new self(...[...$this->values(), 'type' => $type]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     id: ?int,
+     *     name: ?string,
+     *     annotation: mixed,
+     *     type: string,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'id' => $this->id,
+            'name' => $this->name,
+            'annotation' => $this->annotation,
+            'type' => $this->type,
+        ];
     }
 
     /**

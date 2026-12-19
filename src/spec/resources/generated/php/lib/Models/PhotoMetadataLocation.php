@@ -41,10 +41,7 @@ class PhotoMetadataLocation implements \Ds\Hashable, \Stringable
      */
     public function withLat(?float $lat): self
     {
-        return new self(
-            lat: $lat,
-            lng: $this->lng,
-        );
+        return new self(...[...$this->values(), 'lat' => $lat]);
     }
 
     /**
@@ -52,10 +49,23 @@ class PhotoMetadataLocation implements \Ds\Hashable, \Stringable
      */
     public function withLng(?float $lng): self
     {
-        return new self(
-            lat: $this->lat,
-            lng: $lng,
-        );
+        return new self(...[...$this->values(), 'lng' => $lng]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     lat: ?float,
+     *     lng: ?float,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'lat' => $this->lat,
+            'lng' => $this->lng,
+        ];
     }
 
     /**

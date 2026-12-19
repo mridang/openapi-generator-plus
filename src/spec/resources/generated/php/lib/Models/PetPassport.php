@@ -79,13 +79,7 @@ class PetPassport implements \Ds\Hashable, \Stringable
      */
     public function withPet(?\PetstoreClient\Models\Pet $pet): self
     {
-        return new self(
-            pet: $pet,
-            thumbnail: $this->thumbnail,
-            scans: $this->scans,
-            issuedAt: $this->issuedAt,
-            biometricChip: $this->biometricChip,
-        );
+        return new self(...[...$this->values(), 'pet' => $pet]);
     }
 
     /**
@@ -93,13 +87,7 @@ class PetPassport implements \Ds\Hashable, \Stringable
      */
     public function withThumbnail(?string $thumbnail): self
     {
-        return new self(
-            pet: $this->pet,
-            thumbnail: $thumbnail,
-            scans: $this->scans,
-            issuedAt: $this->issuedAt,
-            biometricChip: $this->biometricChip,
-        );
+        return new self(...[...$this->values(), 'thumbnail' => $thumbnail]);
     }
 
     /**
@@ -109,13 +97,7 @@ class PetPassport implements \Ds\Hashable, \Stringable
      */
     public function withScans(?\Ds\Vector $scans): self
     {
-        return new self(
-            pet: $this->pet,
-            thumbnail: $this->thumbnail,
-            scans: $scans,
-            issuedAt: $this->issuedAt,
-            biometricChip: $this->biometricChip,
-        );
+        return new self(...[...$this->values(), 'scans' => $scans]);
     }
 
     /**
@@ -123,13 +105,7 @@ class PetPassport implements \Ds\Hashable, \Stringable
      */
     public function withIssuedAt(?\DateTime $issuedAt): self
     {
-        return new self(
-            pet: $this->pet,
-            thumbnail: $this->thumbnail,
-            scans: $this->scans,
-            issuedAt: $issuedAt,
-            biometricChip: $this->biometricChip,
-        );
+        return new self(...[...$this->values(), 'issuedAt' => $issuedAt]);
     }
 
     /**
@@ -137,13 +113,29 @@ class PetPassport implements \Ds\Hashable, \Stringable
      */
     public function withBiometricChip(?string $biometricChip): self
     {
-        return new self(
-            pet: $this->pet,
-            thumbnail: $this->thumbnail,
-            scans: $this->scans,
-            issuedAt: $this->issuedAt,
-            biometricChip: $biometricChip,
-        );
+        return new self(...[...$this->values(), 'biometricChip' => $biometricChip]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     pet: ?\PetstoreClient\Models\Pet,
+     *     thumbnail: ?string,
+     *     scans: \Ds\Vector<string>|null,
+     *     issuedAt: ?\DateTime,
+     *     biometricChip: ?string,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'pet' => $this->pet,
+            'thumbnail' => $this->thumbnail,
+            'scans' => $this->scans,
+            'issuedAt' => $this->issuedAt,
+            'biometricChip' => $this->biometricChip,
+        ];
     }
 
     /**

@@ -36,9 +36,21 @@ class AcknowledgeNoticeRequest implements \Ds\Hashable, \Stringable
      */
     public function withReference(?string $reference): self
     {
-        return new self(
-            reference: $reference,
-        );
+        return new self(...[...$this->values(), 'reference' => $reference]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     reference: ?string,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'reference' => $this->reference,
+        ];
     }
 
     /**

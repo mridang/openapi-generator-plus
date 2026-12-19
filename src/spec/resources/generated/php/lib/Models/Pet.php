@@ -147,22 +147,7 @@ class Pet implements \Ds\Hashable, \Stringable
      */
     public function withId(?int $id): self
     {
-        return new self(
-            name: $this->name,
-            photoUrls: $this->photoUrls,
-            id: $id,
-            microchipId: $this->microchipId,
-            category: $this->category,
-            tags: $this->tags,
-            status: $this->status,
-            location: $this->location,
-            homepageUrl: $this->homepageUrl,
-            thumbnailRef: $this->thumbnailRef,
-            linkTemplate: $this->linkTemplate,
-            ownerEmail: $this->ownerEmail,
-            weightKg: $this->weightKg,
-            nickname: $this->nickname,
-        );
+        return new self(...[...$this->values(), 'id' => $id]);
     }
 
     /**
@@ -170,22 +155,7 @@ class Pet implements \Ds\Hashable, \Stringable
      */
     public function withMicrochipId(?int $microchipId): self
     {
-        return new self(
-            name: $this->name,
-            photoUrls: $this->photoUrls,
-            id: $this->id,
-            microchipId: $microchipId,
-            category: $this->category,
-            tags: $this->tags,
-            status: $this->status,
-            location: $this->location,
-            homepageUrl: $this->homepageUrl,
-            thumbnailRef: $this->thumbnailRef,
-            linkTemplate: $this->linkTemplate,
-            ownerEmail: $this->ownerEmail,
-            weightKg: $this->weightKg,
-            nickname: $this->nickname,
-        );
+        return new self(...[...$this->values(), 'microchipId' => $microchipId]);
     }
 
     /**
@@ -193,22 +163,7 @@ class Pet implements \Ds\Hashable, \Stringable
      */
     public function withName(string $name): self
     {
-        return new self(
-            name: $name,
-            photoUrls: $this->photoUrls,
-            id: $this->id,
-            microchipId: $this->microchipId,
-            category: $this->category,
-            tags: $this->tags,
-            status: $this->status,
-            location: $this->location,
-            homepageUrl: $this->homepageUrl,
-            thumbnailRef: $this->thumbnailRef,
-            linkTemplate: $this->linkTemplate,
-            ownerEmail: $this->ownerEmail,
-            weightKg: $this->weightKg,
-            nickname: $this->nickname,
-        );
+        return new self(...[...$this->values(), 'name' => $name]);
     }
 
     /**
@@ -216,22 +171,7 @@ class Pet implements \Ds\Hashable, \Stringable
      */
     public function withCategory(?\PetstoreClient\Models\Category $category): self
     {
-        return new self(
-            name: $this->name,
-            photoUrls: $this->photoUrls,
-            id: $this->id,
-            microchipId: $this->microchipId,
-            category: $category,
-            tags: $this->tags,
-            status: $this->status,
-            location: $this->location,
-            homepageUrl: $this->homepageUrl,
-            thumbnailRef: $this->thumbnailRef,
-            linkTemplate: $this->linkTemplate,
-            ownerEmail: $this->ownerEmail,
-            weightKg: $this->weightKg,
-            nickname: $this->nickname,
-        );
+        return new self(...[...$this->values(), 'category' => $category]);
     }
 
     /**
@@ -241,22 +181,7 @@ class Pet implements \Ds\Hashable, \Stringable
      */
     public function withPhotoUrls(\Ds\Set $photoUrls): self
     {
-        return new self(
-            name: $this->name,
-            photoUrls: $photoUrls,
-            id: $this->id,
-            microchipId: $this->microchipId,
-            category: $this->category,
-            tags: $this->tags,
-            status: $this->status,
-            location: $this->location,
-            homepageUrl: $this->homepageUrl,
-            thumbnailRef: $this->thumbnailRef,
-            linkTemplate: $this->linkTemplate,
-            ownerEmail: $this->ownerEmail,
-            weightKg: $this->weightKg,
-            nickname: $this->nickname,
-        );
+        return new self(...[...$this->values(), 'photoUrls' => $photoUrls]);
     }
 
     /**
@@ -266,22 +191,7 @@ class Pet implements \Ds\Hashable, \Stringable
      */
     public function withTags(?\Ds\Vector $tags): self
     {
-        return new self(
-            name: $this->name,
-            photoUrls: $this->photoUrls,
-            id: $this->id,
-            microchipId: $this->microchipId,
-            category: $this->category,
-            tags: $tags,
-            status: $this->status,
-            location: $this->location,
-            homepageUrl: $this->homepageUrl,
-            thumbnailRef: $this->thumbnailRef,
-            linkTemplate: $this->linkTemplate,
-            ownerEmail: $this->ownerEmail,
-            weightKg: $this->weightKg,
-            nickname: $this->nickname,
-        );
+        return new self(...[...$this->values(), 'tags' => $tags]);
     }
 
     /**
@@ -289,22 +199,7 @@ class Pet implements \Ds\Hashable, \Stringable
      */
     public function withStatus(?PetStatusEnum $status): self
     {
-        return new self(
-            name: $this->name,
-            photoUrls: $this->photoUrls,
-            id: $this->id,
-            microchipId: $this->microchipId,
-            category: $this->category,
-            tags: $this->tags,
-            status: $status,
-            location: $this->location,
-            homepageUrl: $this->homepageUrl,
-            thumbnailRef: $this->thumbnailRef,
-            linkTemplate: $this->linkTemplate,
-            ownerEmail: $this->ownerEmail,
-            weightKg: $this->weightKg,
-            nickname: $this->nickname,
-        );
+        return new self(...[...$this->values(), 'status' => $status]);
     }
 
     /**
@@ -312,22 +207,7 @@ class Pet implements \Ds\Hashable, \Stringable
      */
     public function withLocation(?\PetstoreClient\Models\GeoPoint $location): self
     {
-        return new self(
-            name: $this->name,
-            photoUrls: $this->photoUrls,
-            id: $this->id,
-            microchipId: $this->microchipId,
-            category: $this->category,
-            tags: $this->tags,
-            status: $this->status,
-            location: $location,
-            homepageUrl: $this->homepageUrl,
-            thumbnailRef: $this->thumbnailRef,
-            linkTemplate: $this->linkTemplate,
-            ownerEmail: $this->ownerEmail,
-            weightKg: $this->weightKg,
-            nickname: $this->nickname,
-        );
+        return new self(...[...$this->values(), 'location' => $location]);
     }
 
     /**
@@ -335,22 +215,7 @@ class Pet implements \Ds\Hashable, \Stringable
      */
     public function withHomepageUrl(?string $homepageUrl): self
     {
-        return new self(
-            name: $this->name,
-            photoUrls: $this->photoUrls,
-            id: $this->id,
-            microchipId: $this->microchipId,
-            category: $this->category,
-            tags: $this->tags,
-            status: $this->status,
-            location: $this->location,
-            homepageUrl: $homepageUrl,
-            thumbnailRef: $this->thumbnailRef,
-            linkTemplate: $this->linkTemplate,
-            ownerEmail: $this->ownerEmail,
-            weightKg: $this->weightKg,
-            nickname: $this->nickname,
-        );
+        return new self(...[...$this->values(), 'homepageUrl' => $homepageUrl]);
     }
 
     /**
@@ -358,22 +223,7 @@ class Pet implements \Ds\Hashable, \Stringable
      */
     public function withThumbnailRef(?string $thumbnailRef): self
     {
-        return new self(
-            name: $this->name,
-            photoUrls: $this->photoUrls,
-            id: $this->id,
-            microchipId: $this->microchipId,
-            category: $this->category,
-            tags: $this->tags,
-            status: $this->status,
-            location: $this->location,
-            homepageUrl: $this->homepageUrl,
-            thumbnailRef: $thumbnailRef,
-            linkTemplate: $this->linkTemplate,
-            ownerEmail: $this->ownerEmail,
-            weightKg: $this->weightKg,
-            nickname: $this->nickname,
-        );
+        return new self(...[...$this->values(), 'thumbnailRef' => $thumbnailRef]);
     }
 
     /**
@@ -381,22 +231,7 @@ class Pet implements \Ds\Hashable, \Stringable
      */
     public function withLinkTemplate(?string $linkTemplate): self
     {
-        return new self(
-            name: $this->name,
-            photoUrls: $this->photoUrls,
-            id: $this->id,
-            microchipId: $this->microchipId,
-            category: $this->category,
-            tags: $this->tags,
-            status: $this->status,
-            location: $this->location,
-            homepageUrl: $this->homepageUrl,
-            thumbnailRef: $this->thumbnailRef,
-            linkTemplate: $linkTemplate,
-            ownerEmail: $this->ownerEmail,
-            weightKg: $this->weightKg,
-            nickname: $this->nickname,
-        );
+        return new self(...[...$this->values(), 'linkTemplate' => $linkTemplate]);
     }
 
     /**
@@ -404,22 +239,7 @@ class Pet implements \Ds\Hashable, \Stringable
      */
     public function withOwnerEmail(?string $ownerEmail): self
     {
-        return new self(
-            name: $this->name,
-            photoUrls: $this->photoUrls,
-            id: $this->id,
-            microchipId: $this->microchipId,
-            category: $this->category,
-            tags: $this->tags,
-            status: $this->status,
-            location: $this->location,
-            homepageUrl: $this->homepageUrl,
-            thumbnailRef: $this->thumbnailRef,
-            linkTemplate: $this->linkTemplate,
-            ownerEmail: $ownerEmail,
-            weightKg: $this->weightKg,
-            nickname: $this->nickname,
-        );
+        return new self(...[...$this->values(), 'ownerEmail' => $ownerEmail]);
     }
 
     /**
@@ -427,22 +247,7 @@ class Pet implements \Ds\Hashable, \Stringable
      */
     public function withWeightKg(?float $weightKg): self
     {
-        return new self(
-            name: $this->name,
-            photoUrls: $this->photoUrls,
-            id: $this->id,
-            microchipId: $this->microchipId,
-            category: $this->category,
-            tags: $this->tags,
-            status: $this->status,
-            location: $this->location,
-            homepageUrl: $this->homepageUrl,
-            thumbnailRef: $this->thumbnailRef,
-            linkTemplate: $this->linkTemplate,
-            ownerEmail: $this->ownerEmail,
-            weightKg: $weightKg,
-            nickname: $this->nickname,
-        );
+        return new self(...[...$this->values(), 'weightKg' => $weightKg]);
     }
 
     /**
@@ -450,22 +255,47 @@ class Pet implements \Ds\Hashable, \Stringable
      */
     public function withNickname(?string $nickname): self
     {
-        return new self(
-            name: $this->name,
-            photoUrls: $this->photoUrls,
-            id: $this->id,
-            microchipId: $this->microchipId,
-            category: $this->category,
-            tags: $this->tags,
-            status: $this->status,
-            location: $this->location,
-            homepageUrl: $this->homepageUrl,
-            thumbnailRef: $this->thumbnailRef,
-            linkTemplate: $this->linkTemplate,
-            ownerEmail: $this->ownerEmail,
-            weightKg: $this->weightKg,
-            nickname: $nickname,
-        );
+        return new self(...[...$this->values(), 'nickname' => $nickname]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     id: ?int,
+     *     microchipId: ?int,
+     *     name: string,
+     *     category: ?\PetstoreClient\Models\Category,
+     *     photoUrls: \Ds\Set<string>,
+     *     tags: \Ds\Vector<\PetstoreClient\Models\Tag>|null,
+     *     status: ?PetStatusEnum,
+     *     location: ?\PetstoreClient\Models\GeoPoint,
+     *     homepageUrl: ?string,
+     *     thumbnailRef: ?string,
+     *     linkTemplate: ?string,
+     *     ownerEmail: ?string,
+     *     weightKg: ?float,
+     *     nickname: ?string,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'id' => $this->id,
+            'microchipId' => $this->microchipId,
+            'name' => $this->name,
+            'category' => $this->category,
+            'photoUrls' => $this->photoUrls,
+            'tags' => $this->tags,
+            'status' => $this->status,
+            'location' => $this->location,
+            'homepageUrl' => $this->homepageUrl,
+            'thumbnailRef' => $this->thumbnailRef,
+            'linkTemplate' => $this->linkTemplate,
+            'ownerEmail' => $this->ownerEmail,
+            'weightKg' => $this->weightKg,
+            'nickname' => $this->nickname,
+        ];
     }
 
     /**

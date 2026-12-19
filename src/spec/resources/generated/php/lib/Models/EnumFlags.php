@@ -46,11 +46,7 @@ class EnumFlags implements \Ds\Hashable, \Stringable
      */
     public function withFlag(EnumFlagsFlagEnum $flag): self
     {
-        return new self(
-            flag: $flag,
-            ratio: $this->ratio,
-            name: $this->name,
-        );
+        return new self(...[...$this->values(), 'flag' => $flag]);
     }
 
     /**
@@ -58,11 +54,7 @@ class EnumFlags implements \Ds\Hashable, \Stringable
      */
     public function withRatio(?EnumFlagsRatioEnum $ratio): self
     {
-        return new self(
-            flag: $this->flag,
-            ratio: $ratio,
-            name: $this->name,
-        );
+        return new self(...[...$this->values(), 'ratio' => $ratio]);
     }
 
     /**
@@ -70,11 +62,25 @@ class EnumFlags implements \Ds\Hashable, \Stringable
      */
     public function withName(?string $name): self
     {
-        return new self(
-            flag: $this->flag,
-            ratio: $this->ratio,
-            name: $name,
-        );
+        return new self(...[...$this->values(), 'name' => $name]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     flag: EnumFlagsFlagEnum,
+     *     ratio: ?EnumFlagsRatioEnum,
+     *     name: ?string,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'flag' => $this->flag,
+            'ratio' => $this->ratio,
+            'name' => $this->name,
+        ];
     }
 
     /**

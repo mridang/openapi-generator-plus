@@ -51,12 +51,7 @@ class Memo implements \Ds\Hashable, \Stringable
      */
     public function withMemoId(string $memoId): self
     {
-        return new self(
-            memoId: $memoId,
-            text: $this->text,
-            roots: $this->roots,
-            quota: $this->quota,
-        );
+        return new self(...[...$this->values(), 'memoId' => $memoId]);
     }
 
     /**
@@ -64,12 +59,7 @@ class Memo implements \Ds\Hashable, \Stringable
      */
     public function withText(?string $text): self
     {
-        return new self(
-            memoId: $this->memoId,
-            text: $text,
-            roots: $this->roots,
-            quota: $this->quota,
-        );
+        return new self(...[...$this->values(), 'text' => $text]);
     }
 
     /**
@@ -77,12 +67,7 @@ class Memo implements \Ds\Hashable, \Stringable
      */
     public function withRoots(?\PetstoreClient\Models\PackageRoots $roots): self
     {
-        return new self(
-            memoId: $this->memoId,
-            text: $this->text,
-            roots: $roots,
-            quota: $this->quota,
-        );
+        return new self(...[...$this->values(), 'roots' => $roots]);
     }
 
     /**
@@ -90,12 +75,27 @@ class Memo implements \Ds\Hashable, \Stringable
      */
     public function withQuota(?\PetstoreClient\Models\Quota $quota): self
     {
-        return new self(
-            memoId: $this->memoId,
-            text: $this->text,
-            roots: $this->roots,
-            quota: $quota,
-        );
+        return new self(...[...$this->values(), 'quota' => $quota]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     memoId: string,
+     *     text: ?string,
+     *     roots: ?\PetstoreClient\Models\PackageRoots,
+     *     quota: ?\PetstoreClient\Models\Quota,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'memoId' => $this->memoId,
+            'text' => $this->text,
+            'roots' => $this->roots,
+            'quota' => $this->quota,
+        ];
     }
 
     /**

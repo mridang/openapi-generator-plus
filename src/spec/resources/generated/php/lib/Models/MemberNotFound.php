@@ -51,10 +51,7 @@ class MemberNotFound implements \Ds\Hashable, \Stringable
      */
     public function withCode(?int $code): self
     {
-        return new self(
-            code: $code,
-            detail: $this->detail,
-        );
+        return new self(...[...$this->values(), 'code' => $code]);
     }
 
     /**
@@ -62,10 +59,23 @@ class MemberNotFound implements \Ds\Hashable, \Stringable
      */
     public function withDetail(?string $detail): self
     {
-        return new self(
-            code: $this->code,
-            detail: $detail,
-        );
+        return new self(...[...$this->values(), 'detail' => $detail]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     code: ?int,
+     *     detail: ?string,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'code' => $this->code,
+            'detail' => $this->detail,
+        ];
     }
 
     /**

@@ -36,9 +36,21 @@ class Thread implements \Ds\Hashable, \Stringable
      */
     public function withTopic(?string $topic): self
     {
-        return new self(
-            topic: $topic,
-        );
+        return new self(...[...$this->values(), 'topic' => $topic]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     topic: ?string,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'topic' => $this->topic,
+        ];
     }
 
     /**

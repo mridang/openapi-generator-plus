@@ -46,11 +46,7 @@ class Shipment implements \Ds\Hashable, \Stringable
      */
     public function withKind(string $kind): self
     {
-        return new self(
-            kind: $kind,
-            customsCode: $this->customsCode,
-            postcode: $this->postcode,
-        );
+        return new self(...[...$this->values(), 'kind' => $kind]);
     }
 
     /**
@@ -58,11 +54,7 @@ class Shipment implements \Ds\Hashable, \Stringable
      */
     public function withCustomsCode(?string $customsCode): self
     {
-        return new self(
-            kind: $this->kind,
-            customsCode: $customsCode,
-            postcode: $this->postcode,
-        );
+        return new self(...[...$this->values(), 'customsCode' => $customsCode]);
     }
 
     /**
@@ -70,11 +62,25 @@ class Shipment implements \Ds\Hashable, \Stringable
      */
     public function withPostcode(?string $postcode): self
     {
-        return new self(
-            kind: $this->kind,
-            customsCode: $this->customsCode,
-            postcode: $postcode,
-        );
+        return new self(...[...$this->values(), 'postcode' => $postcode]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     kind: string,
+     *     customsCode: ?string,
+     *     postcode: ?string,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'kind' => $this->kind,
+            'customsCode' => $this->customsCode,
+            'postcode' => $this->postcode,
+        ];
     }
 
     /**

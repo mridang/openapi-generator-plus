@@ -268,6 +268,8 @@ final class PhpModelView {
         out.put("parameters", parameters);
         out.put("assignments", assignments());
         out.put("copies", copies());
+        out.put("values", values());
+        out.put("valuesBlock", OptionalBlock.when(!view.fields().isEmpty() || view.openProperties()));
         out.put("storedFields", view.fields());
         final List<String> secrets = new ArrayList<>();
         for (final DecidedModel.Field field : view.fields()) {
@@ -470,9 +472,23 @@ final class PhpModelView {
                     "pascalName", Objects.toString(field.pascalName(), ""),
                     "propertyType", Objects.toString(field.propertyType(), ""),
                     "argName", field.argName(),
-                    "varDocs", OptionalBlock.of(field.collection() ? field.varDoc() : null),
-                    "copyArguments", field.copyArguments(),
-                    "open", OptionalBlock.when(view.openProperties())));
+                    "varDocs", OptionalBlock.of(field.collection() ? field.varDoc() : null)));
+        }
+        return out;
+    }
+
+    /**
+     * The constructor arguments of a model by name, which the copies of it share: a copy names the one
+     * argument it replaces and spreads the rest from here, so the size of the copies grows with the
+     * number of properties and not with their square.
+     */
+    private List<Map<String, Object>> values() {
+        final List<Map<String, Object>> out = new ArrayList<>();
+        for (final DecidedModel.Field field : view.fields()) {
+            out.add(Map.of(
+                    "name", field.name(),
+                    "argName", field.argName(),
+                    "shapeType", Objects.toString(field.collection() ? field.paramDoc() : field.parameterType(), "")));
         }
         return out;
     }

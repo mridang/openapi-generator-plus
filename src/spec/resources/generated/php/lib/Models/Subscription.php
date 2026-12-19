@@ -56,13 +56,7 @@ class Subscription implements \Ds\Hashable, \Stringable
      */
     public function withTier(?\PetstoreClient\Models\Tier $tier): self
     {
-        return new self(
-            rank: $this->rank,
-            tier: $tier,
-            stage: $this->stage,
-            bucket: $this->bucket,
-            interval: $this->interval,
-        );
+        return new self(...[...$this->values(), 'tier' => $tier]);
     }
 
     /**
@@ -70,13 +64,7 @@ class Subscription implements \Ds\Hashable, \Stringable
      */
     public function withRank(\PetstoreClient\Models\Rank $rank): self
     {
-        return new self(
-            rank: $rank,
-            tier: $this->tier,
-            stage: $this->stage,
-            bucket: $this->bucket,
-            interval: $this->interval,
-        );
+        return new self(...[...$this->values(), 'rank' => $rank]);
     }
 
     /**
@@ -84,13 +72,7 @@ class Subscription implements \Ds\Hashable, \Stringable
      */
     public function withStage(?\PetstoreClient\Models\Stage $stage): self
     {
-        return new self(
-            rank: $this->rank,
-            tier: $this->tier,
-            stage: $stage,
-            bucket: $this->bucket,
-            interval: $this->interval,
-        );
+        return new self(...[...$this->values(), 'stage' => $stage]);
     }
 
     /**
@@ -98,13 +80,7 @@ class Subscription implements \Ds\Hashable, \Stringable
      */
     public function withBucket(?\PetstoreClient\Models\Bucket $bucket): self
     {
-        return new self(
-            rank: $this->rank,
-            tier: $this->tier,
-            stage: $this->stage,
-            bucket: $bucket,
-            interval: $this->interval,
-        );
+        return new self(...[...$this->values(), 'bucket' => $bucket]);
     }
 
     /**
@@ -112,13 +88,29 @@ class Subscription implements \Ds\Hashable, \Stringable
      */
     public function withInterval(?SubscriptionIntervalEnum $interval): self
     {
-        return new self(
-            rank: $this->rank,
-            tier: $this->tier,
-            stage: $this->stage,
-            bucket: $this->bucket,
-            interval: $interval,
-        );
+        return new self(...[...$this->values(), 'interval' => $interval]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     tier: ?\PetstoreClient\Models\Tier,
+     *     rank: \PetstoreClient\Models\Rank,
+     *     stage: ?\PetstoreClient\Models\Stage,
+     *     bucket: ?\PetstoreClient\Models\Bucket,
+     *     interval: ?SubscriptionIntervalEnum,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'tier' => $this->tier,
+            'rank' => $this->rank,
+            'stage' => $this->stage,
+            'bucket' => $this->bucket,
+            'interval' => $this->interval,
+        ];
     }
 
     /**

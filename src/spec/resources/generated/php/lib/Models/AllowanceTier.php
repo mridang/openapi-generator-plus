@@ -80,15 +80,7 @@ class AllowanceTier implements \Ds\Hashable, \Stringable
      */
     public function withLevel(?int $level): self
     {
-        return new self(
-            level: $level,
-            name: $this->name,
-            meta: $this->meta,
-            serial: $this->serial,
-            note: $this->note,
-            tags: $this->tags,
-            extras: $this->extras,
-        );
+        return new self(...[...$this->values(), 'level' => $level]);
     }
 
     /**
@@ -96,15 +88,7 @@ class AllowanceTier implements \Ds\Hashable, \Stringable
      */
     public function withName(?string $name): self
     {
-        return new self(
-            level: $this->level,
-            name: $name,
-            meta: $this->meta,
-            serial: $this->serial,
-            note: $this->note,
-            tags: $this->tags,
-            extras: $this->extras,
-        );
+        return new self(...[...$this->values(), 'name' => $name]);
     }
 
     /**
@@ -112,15 +96,7 @@ class AllowanceTier implements \Ds\Hashable, \Stringable
      */
     public function withMeta(?object $meta): self
     {
-        return new self(
-            level: $this->level,
-            name: $this->name,
-            meta: $meta,
-            serial: $this->serial,
-            note: $this->note,
-            tags: $this->tags,
-            extras: $this->extras,
-        );
+        return new self(...[...$this->values(), 'meta' => $meta]);
     }
 
     /**
@@ -128,15 +104,7 @@ class AllowanceTier implements \Ds\Hashable, \Stringable
      */
     public function withSerial(?int $serial): self
     {
-        return new self(
-            level: $this->level,
-            name: $this->name,
-            meta: $this->meta,
-            serial: $serial,
-            note: $this->note,
-            tags: $this->tags,
-            extras: $this->extras,
-        );
+        return new self(...[...$this->values(), 'serial' => $serial]);
     }
 
     /**
@@ -144,15 +112,7 @@ class AllowanceTier implements \Ds\Hashable, \Stringable
      */
     public function withNote(?string $note): self
     {
-        return new self(
-            level: $this->level,
-            name: $this->name,
-            meta: $this->meta,
-            serial: $this->serial,
-            note: $note,
-            tags: $this->tags,
-            extras: $this->extras,
-        );
+        return new self(...[...$this->values(), 'note' => $note]);
     }
 
     /**
@@ -162,15 +122,7 @@ class AllowanceTier implements \Ds\Hashable, \Stringable
      */
     public function withTags(?\Ds\Vector $tags): self
     {
-        return new self(
-            level: $this->level,
-            name: $this->name,
-            meta: $this->meta,
-            serial: $this->serial,
-            note: $this->note,
-            tags: $tags,
-            extras: $this->extras,
-        );
+        return new self(...[...$this->values(), 'tags' => $tags]);
     }
 
     /**
@@ -180,15 +132,33 @@ class AllowanceTier implements \Ds\Hashable, \Stringable
      */
     public function withExtras(?\Ds\Map $extras): self
     {
-        return new self(
-            level: $this->level,
-            name: $this->name,
-            meta: $this->meta,
-            serial: $this->serial,
-            note: $this->note,
-            tags: $this->tags,
-            extras: $extras,
-        );
+        return new self(...[...$this->values(), 'extras' => $extras]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     level: ?int,
+     *     name: ?string,
+     *     meta: ?object,
+     *     serial: ?int,
+     *     note: ?string,
+     *     tags: \Ds\Vector<string>|null,
+     *     extras: \Ds\Map<string, string>|null,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'level' => $this->level,
+            'name' => $this->name,
+            'meta' => $this->meta,
+            'serial' => $this->serial,
+            'note' => $this->note,
+            'tags' => $this->tags,
+            'extras' => $this->extras,
+        ];
     }
 
     /**

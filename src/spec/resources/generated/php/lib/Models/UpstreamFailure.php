@@ -51,10 +51,7 @@ class UpstreamFailure implements \Ds\Hashable, \Stringable
      */
     public function withCode(?int $code): self
     {
-        return new self(
-            code: $code,
-            message: $this->message,
-        );
+        return new self(...[...$this->values(), 'code' => $code]);
     }
 
     /**
@@ -62,10 +59,23 @@ class UpstreamFailure implements \Ds\Hashable, \Stringable
      */
     public function withMessage(?string $message): self
     {
-        return new self(
-            code: $this->code,
-            message: $message,
-        );
+        return new self(...[...$this->values(), 'message' => $message]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     code: ?int,
+     *     message: ?string,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'code' => $this->code,
+            'message' => $this->message,
+        ];
     }
 
     /**

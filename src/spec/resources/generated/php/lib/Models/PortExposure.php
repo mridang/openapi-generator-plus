@@ -45,10 +45,7 @@ class PortExposure implements \Ds\Hashable, \Stringable
      */
     public function withExposedPorts(?\Ds\Map $exposedPorts): self
     {
-        return new self(
-            exposedPorts: $exposedPorts,
-            marker: $this->marker,
-        );
+        return new self(...[...$this->values(), 'exposedPorts' => $exposedPorts]);
     }
 
     /**
@@ -56,10 +53,23 @@ class PortExposure implements \Ds\Hashable, \Stringable
      */
     public function withMarker(?object $marker): self
     {
-        return new self(
-            exposedPorts: $this->exposedPorts,
-            marker: $marker,
-        );
+        return new self(...[...$this->values(), 'marker' => $marker]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     exposedPorts: \Ds\Map<string, object>|null,
+     *     marker: ?object,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'exposedPorts' => $this->exposedPorts,
+            'marker' => $this->marker,
+        ];
     }
 
     /**

@@ -36,9 +36,21 @@ class Network implements \Ds\Hashable, \Stringable
      */
     public function withName(?string $name): self
     {
-        return new self(
-            name: $name,
-        );
+        return new self(...[...$this->values(), 'name' => $name]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     name: ?string,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'name' => $this->name,
+        ];
     }
 
     /**

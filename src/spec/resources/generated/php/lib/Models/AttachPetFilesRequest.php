@@ -41,10 +41,7 @@ class AttachPetFilesRequest implements \Ds\Hashable, \Stringable
      */
     public function withFile(\SplFileObject $file): self
     {
-        return new self(
-            file: $file,
-            caption: $this->caption,
-        );
+        return new self(...[...$this->values(), 'file' => $file]);
     }
 
     /**
@@ -52,10 +49,23 @@ class AttachPetFilesRequest implements \Ds\Hashable, \Stringable
      */
     public function withCaption(?string $caption): self
     {
-        return new self(
-            file: $this->file,
-            caption: $caption,
-        );
+        return new self(...[...$this->values(), 'caption' => $caption]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     file: \SplFileObject,
+     *     caption: ?string,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'file' => $this->file,
+            'caption' => $this->caption,
+        ];
     }
 
     /**

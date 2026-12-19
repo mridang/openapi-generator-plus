@@ -53,10 +53,7 @@ class Reservation implements \Ds\Hashable, \Stringable
      */
     public function withReservationId(int $reservationId): self
     {
-        return new self(
-            reservationId: $reservationId,
-            quantity: $this->quantity,
-        );
+        return new self(...[...$this->values(), 'reservationId' => $reservationId]);
     }
 
     /**
@@ -64,10 +61,23 @@ class Reservation implements \Ds\Hashable, \Stringable
      */
     public function withQuantity(int $quantity): self
     {
-        return new self(
-            reservationId: $this->reservationId,
-            quantity: $quantity,
-        );
+        return new self(...[...$this->values(), 'quantity' => $quantity]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     reservationId: int,
+     *     quantity: int,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'reservationId' => $this->reservationId,
+            'quantity' => $this->quantity,
+        ];
     }
 
     /**

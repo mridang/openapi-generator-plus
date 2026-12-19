@@ -46,11 +46,7 @@ class ApprovedAdoption implements \Ds\Hashable, \Stringable
      */
     public function withOutcome(string $outcome): self
     {
-        return new self(
-            adoptionId: $this->adoptionId,
-            approvedAt: $this->approvedAt,
-            outcome: $outcome,
-        );
+        return new self(...[...$this->values(), 'outcome' => $outcome]);
     }
 
     /**
@@ -58,11 +54,7 @@ class ApprovedAdoption implements \Ds\Hashable, \Stringable
      */
     public function withAdoptionId(\Symfony\Component\Uid\Uuid $adoptionId): self
     {
-        return new self(
-            adoptionId: $adoptionId,
-            approvedAt: $this->approvedAt,
-            outcome: $this->outcome,
-        );
+        return new self(...[...$this->values(), 'adoptionId' => $adoptionId]);
     }
 
     /**
@@ -70,11 +62,25 @@ class ApprovedAdoption implements \Ds\Hashable, \Stringable
      */
     public function withApprovedAt(\DateTime $approvedAt): self
     {
-        return new self(
-            adoptionId: $this->adoptionId,
-            approvedAt: $approvedAt,
-            outcome: $this->outcome,
-        );
+        return new self(...[...$this->values(), 'approvedAt' => $approvedAt]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     outcome: string,
+     *     adoptionId: \Symfony\Component\Uid\Uuid,
+     *     approvedAt: \DateTime,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'outcome' => $this->outcome,
+            'adoptionId' => $this->adoptionId,
+            'approvedAt' => $this->approvedAt,
+        ];
     }
 
     /**

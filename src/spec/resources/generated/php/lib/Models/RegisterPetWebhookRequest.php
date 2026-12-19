@@ -37,9 +37,21 @@ class RegisterPetWebhookRequest implements \Ds\Hashable, \Stringable
      */
     public function withUrl(string $url): self
     {
-        return new self(
-            url: $url,
-        );
+        return new self(...[...$this->values(), 'url' => $url]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     url: string,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'url' => $this->url,
+        ];
     }
 
     /**

@@ -445,18 +445,12 @@ extension DayRestriction: ConstraintValidated {
 }
 
 extension DossierLetter: ConstraintValidated {
-  /// The checks of each property with a keyword, by wire name, compiled once.
-  private static let constraintChecks: [(name: String, checks: [ConstraintCheck])] = []
-
   func validateConstraints(path: String) throws {
     try self.signer.validateConstraints(path: ConstraintValidator.join(path, "signer"))
   }
 }
 
 extension DossierParcel: ConstraintValidated {
-  /// The checks of each property with a keyword, by wire name, compiled once.
-  private static let constraintChecks: [(name: String, checks: [ConstraintCheck])] = []
-
   func validateConstraints(path: String) throws {
     try self.signer.validateConstraints(path: ConstraintValidator.join(path, "signer"))
   }
@@ -505,9 +499,6 @@ extension EdgeCases: ConstraintValidated {
 }
 
 extension Memo: ConstraintValidated {
-  /// The checks of each property with a keyword, by wire name, compiled once.
-  private static let constraintChecks: [(name: String, checks: [ConstraintCheck])] = []
-
   func validateConstraints(path: String) throws {
     try self.quota.validateConstraints(path: ConstraintValidator.join(path, "quota"))
   }
@@ -568,81 +559,54 @@ extension Pet: ConstraintValidated {
 }
 
 extension PetAfterPage: ConstraintValidated {
-  /// The checks of each property with a keyword, by wire name, compiled once.
-  private static let constraintChecks: [(name: String, checks: [ConstraintCheck])] = []
-
   func validateConstraints(path: String) throws {
     try self.data.validateConstraints(path: ConstraintValidator.join(path, "data"))
   }
 }
 
 extension PetArchivePage: ConstraintValidated {
-  /// The checks of each property with a keyword, by wire name, compiled once.
-  private static let constraintChecks: [(name: String, checks: [ConstraintCheck])] = []
-
   func validateConstraints(path: String) throws {
     try self.items.validateConstraints(path: ConstraintValidator.join(path, "items"))
   }
 }
 
 extension PetCatalogPage: ConstraintValidated {
-  /// The checks of each property with a keyword, by wire name, compiled once.
-  private static let constraintChecks: [(name: String, checks: [ConstraintCheck])] = []
-
   func validateConstraints(path: String) throws {
     try self.items.validateConstraints(path: ConstraintValidator.join(path, "items"))
   }
 }
 
 extension PetMatchPage: ConstraintValidated {
-  /// The checks of each property with a keyword, by wire name, compiled once.
-  private static let constraintChecks: [(name: String, checks: [ConstraintCheck])] = []
-
   func validateConstraints(path: String) throws {
     try self.pets.validateConstraints(path: ConstraintValidator.join(path, "pets"))
   }
 }
 
 extension PetNextUrlPage: ConstraintValidated {
-  /// The checks of each property with a keyword, by wire name, compiled once.
-  private static let constraintChecks: [(name: String, checks: [ConstraintCheck])] = []
-
   func validateConstraints(path: String) throws {
     try self.items.validateConstraints(path: ConstraintValidator.join(path, "items"))
   }
 }
 
 extension PetOffsetPage: ConstraintValidated {
-  /// The checks of each property with a keyword, by wire name, compiled once.
-  private static let constraintChecks: [(name: String, checks: [ConstraintCheck])] = []
-
   func validateConstraints(path: String) throws {
     try self.items.validateConstraints(path: ConstraintValidator.join(path, "items"))
   }
 }
 
 extension PetPageNumberPage: ConstraintValidated {
-  /// The checks of each property with a keyword, by wire name, compiled once.
-  private static let constraintChecks: [(name: String, checks: [ConstraintCheck])] = []
-
   func validateConstraints(path: String) throws {
     try self.items.validateConstraints(path: ConstraintValidator.join(path, "items"))
   }
 }
 
 extension PetPassport: ConstraintValidated {
-  /// The checks of each property with a keyword, by wire name, compiled once.
-  private static let constraintChecks: [(name: String, checks: [ConstraintCheck])] = []
-
   func validateConstraints(path: String) throws {
     try self.pet.validateConstraints(path: ConstraintValidator.join(path, "pet"))
   }
 }
 
 extension PetStoreCatalogEntryBatchOfRevisionHistoryEntries: ConstraintValidated {
-  /// The checks of each property with a keyword, by wire name, compiled once.
-  private static let constraintChecks: [(name: String, checks: [ConstraintCheck])] = []
-
   func validateConstraints(path: String) throws {
     try self.entries.validateConstraints(path: ConstraintValidator.join(path, "entries"))
   }

@@ -56,11 +56,7 @@ class Car extends Vehicle implements \Ds\Hashable
      */
     public function withVehicleType(string $vehicleType): self
     {
-        return new self(
-            plate: $this->plate,
-            doorCount: $this->doorCount,
-            vehicleType: $vehicleType,
-        );
+        return new self(...[...$this->values(), 'vehicleType' => $vehicleType]);
     }
 
     /**
@@ -68,11 +64,7 @@ class Car extends Vehicle implements \Ds\Hashable
      */
     public function withPlate(string $plate): self
     {
-        return new self(
-            plate: $plate,
-            doorCount: $this->doorCount,
-            vehicleType: $this->vehicleType,
-        );
+        return new self(...[...$this->values(), 'plate' => $plate]);
     }
 
     /**
@@ -80,11 +72,25 @@ class Car extends Vehicle implements \Ds\Hashable
      */
     public function withDoorCount(int $doorCount): self
     {
-        return new self(
-            plate: $this->plate,
-            doorCount: $doorCount,
-            vehicleType: $this->vehicleType,
-        );
+        return new self(...[...$this->values(), 'doorCount' => $doorCount]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     vehicleType: string,
+     *     plate: string,
+     *     doorCount: int,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'vehicleType' => $this->vehicleType,
+            'plate' => $this->plate,
+            'doorCount' => $this->doorCount,
+        ];
     }
 
     /**

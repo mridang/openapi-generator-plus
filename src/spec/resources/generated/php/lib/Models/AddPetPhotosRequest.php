@@ -45,10 +45,7 @@ class AddPetPhotosRequest implements \Ds\Hashable, \Stringable
      */
     public function withFiles(\Ds\Vector $files): self
     {
-        return new self(
-            files: $files,
-            metadata: $this->metadata,
-        );
+        return new self(...[...$this->values(), 'files' => $files]);
     }
 
     /**
@@ -56,10 +53,23 @@ class AddPetPhotosRequest implements \Ds\Hashable, \Stringable
      */
     public function withMetadata(\PetstoreClient\Models\PhotoMetadata $metadata): self
     {
-        return new self(
-            files: $this->files,
-            metadata: $metadata,
-        );
+        return new self(...[...$this->values(), 'metadata' => $metadata]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     files: \Ds\Vector<\SplFileObject>,
+     *     metadata: \PetstoreClient\Models\PhotoMetadata,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'files' => $this->files,
+            'metadata' => $this->metadata,
+        ];
     }
 
     /**

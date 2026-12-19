@@ -45,10 +45,7 @@ class PetNotePage implements \Ds\Hashable, \Stringable
      */
     public function withRows(?\Ds\Vector $rows): self
     {
-        return new self(
-            rows: $rows,
-            following: $this->following,
-        );
+        return new self(...[...$this->values(), 'rows' => $rows]);
     }
 
     /**
@@ -56,10 +53,23 @@ class PetNotePage implements \Ds\Hashable, \Stringable
      */
     public function withFollowing(?string $following): self
     {
-        return new self(
-            rows: $this->rows,
-            following: $following,
-        );
+        return new self(...[...$this->values(), 'following' => $following]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     rows: \Ds\Vector<string>|null,
+     *     following: ?string,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'rows' => $this->rows,
+            'following' => $this->following,
+        ];
     }
 
     /**

@@ -48,10 +48,7 @@ class Metadata implements \Ds\Hashable, \Stringable
      */
     public function withCreatedAt(?\DateTime $createdAt): self
     {
-        return new self(
-            createdAt: $createdAt,
-            additionalProperties: $this->additionalProperties,
-        );
+        return new self(...[...$this->values(), 'createdAt' => $createdAt]);
     }
 
     /**
@@ -61,10 +58,23 @@ class Metadata implements \Ds\Hashable, \Stringable
      */
     public function withAdditionalProperties(\Ds\Map $additionalProperties): self
     {
-        return new self(
-            createdAt: $this->createdAt,
-            additionalProperties: $additionalProperties,
-        );
+        return new self(...[...$this->values(), 'additionalProperties' => $additionalProperties]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     createdAt: ?\DateTime,
+     *     additionalProperties: \Ds\Map<string, string>,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'createdAt' => $this->createdAt,
+            'additionalProperties' => $this->additionalProperties,
+        ];
     }
 
     /**

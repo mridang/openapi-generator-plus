@@ -44,10 +44,7 @@ class ReservedWordRequired implements \Ds\Hashable, \Stringable
      */
     public function withType(string $type): self
     {
-        return new self(
-            type: $type,
-            event: $this->event,
-        );
+        return new self(...[...$this->values(), 'type' => $type]);
     }
 
     /**
@@ -55,10 +52,23 @@ class ReservedWordRequired implements \Ds\Hashable, \Stringable
      */
     public function withEvent(string $event): self
     {
-        return new self(
-            type: $this->type,
-            event: $event,
-        );
+        return new self(...[...$this->values(), 'event' => $event]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     type: string,
+     *     event: string,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'type' => $this->type,
+            'event' => $this->event,
+        ];
     }
 
     /**

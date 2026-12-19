@@ -39,9 +39,21 @@ class DossierStepGate implements \Ds\Hashable, \Stringable
      */
     public function withCondition(?string $condition): self
     {
-        return new self(
-            condition: $condition,
-        );
+        return new self(...[...$this->values(), 'condition' => $condition]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     condition: ?string,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'condition' => $this->condition,
+        ];
     }
 
     /**

@@ -36,9 +36,21 @@ class DossierStanding implements \Ds\Hashable, \Stringable
      */
     public function withCredit(string $credit): self
     {
-        return new self(
-            credit: $credit,
-        );
+        return new self(...[...$this->values(), 'credit' => $credit]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     credit: string,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'credit' => $this->credit,
+        ];
     }
 
     /**

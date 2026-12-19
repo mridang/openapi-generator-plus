@@ -45,10 +45,7 @@ class PetArchivePage implements \Ds\Hashable, \Stringable
      */
     public function withItems(?\Ds\Vector $items): self
     {
-        return new self(
-            items: $items,
-            nextCursor: $this->nextCursor,
-        );
+        return new self(...[...$this->values(), 'items' => $items]);
     }
 
     /**
@@ -56,10 +53,23 @@ class PetArchivePage implements \Ds\Hashable, \Stringable
      */
     public function withNextCursor(?string $nextCursor): self
     {
-        return new self(
-            items: $this->items,
-            nextCursor: $nextCursor,
-        );
+        return new self(...[...$this->values(), 'nextCursor' => $nextCursor]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     items: \Ds\Vector<\PetstoreClient\Models\Pet>|null,
+     *     nextCursor: ?string,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'items' => $this->items,
+            'nextCursor' => $this->nextCursor,
+        ];
     }
 
     /**

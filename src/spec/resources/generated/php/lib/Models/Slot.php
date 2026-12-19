@@ -36,9 +36,21 @@ class Slot implements \Ds\Hashable, \Stringable
      */
     public function withChoice(?\PetstoreClient\Models\SlotChoice2 $choice): self
     {
-        return new self(
-            choice: $choice,
-        );
+        return new self(...[...$this->values(), 'choice' => $choice]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     choice: ?\PetstoreClient\Models\SlotChoice2,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'choice' => $this->choice,
+        ];
     }
 
     /**

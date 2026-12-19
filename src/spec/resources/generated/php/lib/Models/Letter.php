@@ -56,11 +56,7 @@ class Letter implements \Ds\Hashable, \Stringable
      */
     public function withKind(string $kind): self
     {
-        return new self(
-            kind: $kind,
-            pages: $this->pages,
-            route: $this->route,
-        );
+        return new self(...[...$this->values(), 'kind' => $kind]);
     }
 
     /**
@@ -68,11 +64,7 @@ class Letter implements \Ds\Hashable, \Stringable
      */
     public function withPages(?int $pages): self
     {
-        return new self(
-            kind: $this->kind,
-            pages: $pages,
-            route: $this->route,
-        );
+        return new self(...[...$this->values(), 'pages' => $pages]);
     }
 
     /**
@@ -80,11 +72,25 @@ class Letter implements \Ds\Hashable, \Stringable
      */
     public function withRoute(?\PetstoreClient\Models\LetterRoute $route): self
     {
-        return new self(
-            kind: $this->kind,
-            pages: $this->pages,
-            route: $route,
-        );
+        return new self(...[...$this->values(), 'route' => $route]);
+    }
+
+    /**
+     * The constructor arguments of this model by name, which every copy spreads.
+     *
+     * @return array{
+     *     kind: string,
+     *     pages: ?int,
+     *     route: ?\PetstoreClient\Models\LetterRoute,
+     * }
+     */
+    private function values(): array
+    {
+        return [
+            'kind' => $this->kind,
+            'pages' => $this->pages,
+            'route' => $this->route,
+        ];
     }
 
     /**
