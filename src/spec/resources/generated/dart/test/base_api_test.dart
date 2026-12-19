@@ -3111,6 +3111,22 @@ void main() {
               .baseUrl('http://localhost:${server.port}')
               .build();
           final api = PetApi(apiClient: DefaultApiClient(), config: config);
+
+          await api.attachPetImage(
+            1,
+            AttachPetImageOptions(
+              image: BodySource.of([97, 98, 99]),
+              imageContentType: 'image/jpeg',
+            ),
+          );
+
+          expect(
+            receivedBody,
+            contains(
+              'Content-Disposition: form-data; name="image"; filename="image"\r\n'
+              'Content-Type: image/jpeg\r\n\r\nabc',
+            ),
+          );
         } finally {
           await server.close();
         }
@@ -3139,6 +3155,19 @@ void main() {
               .baseUrl('http://localhost:${server.port}')
               .build();
           final api = PetApi(apiClient: DefaultApiClient(), config: config);
+
+          await api.attachPetImage(
+            1,
+            AttachPetImageOptions(image: BodySource.of([97, 98, 99])),
+          );
+
+          expect(
+            receivedBody,
+            contains(
+              'Content-Disposition: form-data; name="image"; filename="image"\r\n'
+              'Content-Type: application/octet-stream\r\n\r\nabc',
+            ),
+          );
         } finally {
           await server.close();
         }
@@ -3167,6 +3196,26 @@ void main() {
               .baseUrl('http://localhost:${server.port}')
               .build();
           final api = PetApi(apiClient: DefaultApiClient(), config: config);
+
+          await expectLater(
+            api.attachPetImage(
+              1,
+              AttachPetImageOptions(
+                image: BodySource.of([97, 98, 99]),
+                imageContentType: 'text/html',
+              ),
+            ),
+            throwsA(
+              isA<SerializationException>().having(
+                (e) => e.toString(),
+                'message',
+                contains(
+                  "Part 'image' content type 'text/html' is not one of: image/png, image/jpeg",
+                ),
+              ),
+            ),
+          );
+          expect(requests, 0);
         } finally {
           await server.close();
         }
@@ -3195,6 +3244,25 @@ void main() {
               .baseUrl('http://localhost:${server.port}')
               .build();
           final api = PetApi(apiClient: DefaultApiClient(), config: config);
+
+          await api.attachPetImage(
+            1,
+            AttachPetImageOptions(
+              image: BodySource.of([97, 98, 99]),
+              note: 'hi',
+              noteXNoteId: 'n-42',
+            ),
+          );
+
+          expect(
+            receivedBody,
+            contains(
+              'Content-Disposition: form-data; name="note"\r\n'
+              'Content-Type: text/plain\r\n'
+              'X-Note-Format: plain\r\n'
+              'X-Note-Id: n-42\r\n\r\nhi',
+            ),
+          );
         } finally {
           await server.close();
         }
@@ -3223,6 +3291,27 @@ void main() {
               .baseUrl('http://localhost:${server.port}')
               .build();
           final api = PetApi(apiClient: DefaultApiClient(), config: config);
+
+          await expectLater(
+            api.attachPetImage(
+              1,
+              AttachPetImageOptions(
+                image: BodySource.of([97, 98, 99]),
+                note: 'hi',
+                noteXNoteId: 'n-42\r\nX-Injected: yes',
+              ),
+            ),
+            throwsA(
+              isA<SerializationException>().having(
+                (e) => e.toString(),
+                'message',
+                contains(
+                  "Part header 'X-Note-Id' of part 'note' contains a line break or control character",
+                ),
+              ),
+            ),
+          );
+          expect(requests, 0);
         } finally {
           await server.close();
         }
@@ -3251,6 +3340,24 @@ void main() {
               .baseUrl('http://localhost:${server.port}')
               .build();
           final api = PetApi(apiClient: DefaultApiClient(), config: config);
+
+          await api.attachPetImage(
+            1,
+            AttachPetImageOptions(
+              image: BodySource.of([97, 98, 99]),
+              note: 'hi',
+            ),
+          );
+
+          expect(
+            receivedBody,
+            contains(
+              'Content-Disposition: form-data; name="note"\r\n'
+              'Content-Type: text/plain\r\n'
+              'X-Note-Format: plain\r\n\r\nhi',
+            ),
+          );
+          expect(receivedBody, isNot(contains('X-Note-Id')));
         } finally {
           await server.close();
         }

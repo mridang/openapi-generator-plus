@@ -22,8 +22,6 @@ namespace PetstoreClient\Api\Options;
 class AttachPetImageOptions
 {
     /**
-     * @param null|null $imageContentType The content type of the image part, one of those its encoding declares.
-     * @param null|null $noteXNoteId The value of the X-Note-Id header of the note part.
      * @param int|null $timeout Request timeout in milliseconds for this call; replaces the transport timeout
      * @param array<string, string>|null $headers Request headers for this call; they win over a header of the same name
      * @param int|null $maxRetries Retries after a transient failure for this call; replaces the transport retry count

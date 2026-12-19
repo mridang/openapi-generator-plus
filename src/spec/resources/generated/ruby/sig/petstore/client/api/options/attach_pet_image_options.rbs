@@ -8,13 +8,13 @@ module Petstore::Client
       class AttachPetImageOptions
         attr_reader image: ::Petstore::Client::BodySource
         attr_reader note: String?
-        attr_reader image_content_type: null?
-        attr_reader note_x_note_id: null?
+        attr_reader image_content_type: String?
+        attr_reader note_x_note_id: String?
         attr_reader timeout: Numeric?
         attr_reader headers: Hash[String, String]?
         attr_reader max_retries: Integer?
         attr_reader raw_query: String?
-        def initialize: (image: ::Petstore::Client::BodySource, ?note: String?, ?image_content_type: null?, ?note_x_note_id: null?, ?timeout: Numeric?, ?headers: Hash[String, String]?, ?max_retries: Integer?, ?raw_query: String?) -> void
+        def initialize: (image: ::Petstore::Client::BodySource, ?note: String?, ?image_content_type: String?, ?note_x_note_id: String?, ?timeout: Numeric?, ?headers: Hash[String, String]?, ?max_retries: Integer?, ?raw_query: String?) -> void
       end
     end
   end
