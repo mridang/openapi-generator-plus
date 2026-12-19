@@ -191,7 +191,6 @@ public abstract class SlimCodegenBase implements CodegenConfig {
     protected boolean skipSortingOperations = false;
     protected static final Pattern XML_MIME_PATTERN = Pattern.compile("(?i)application\\/(.*)[+]?xml(;.*)?");
     protected static final Pattern JSON_MIME_PATTERN = Pattern.compile("(?i)application\\/json(;.*)?");
-    protected static final Pattern JSON_VENDOR_MIME_PATTERN = Pattern.compile("(?i)application\\/vnd.(.*)+json(;.*)?");
     private static final Pattern COMMON_PREFIX_ENUM_NAME = Pattern.compile("[a-zA-Z0-9]+\\z");
     /**
      * True if the code generator supports multiple class inheritance.
@@ -262,8 +261,6 @@ public abstract class SlimCodegenBase implements CodegenConfig {
     protected String enumUnknownDefaultCaseName = "unknown_default_open_api";
     // make openapi available to all methods
     protected OpenAPI openAPI;
-    // A cache to efficiently lookup a Schema instance based on the return value of `toModelName()`.
-    private Map<String, Schema> modelNameToSchemaCache;
     // A cache to efficiently lookup schema `toModelName()` based on the schema Key
     private final Map<String, String> schemaKeyToModelNameCache = new HashMap<>();
     protected boolean loadDeepObjectIntoItems = true;
@@ -294,18 +291,6 @@ public abstract class SlimCodegenBase implements CodegenConfig {
     @Override
     public List<CliOption> cliOptions() {
         return cliOptions;
-    }
-
-    /**
-     * add this instance to additionalProperties.
-     * This instance is used as parent context in Mustache.
-     * It means that Mustache uses the values found in this order:
-     * first from additionalProperties
-     * then from the getter in this instance
-     * then from the fields in this instance
-     */
-    protected void useCodegenAsMustacheParentContext() {
-        additionalProperties.put(CodegenConstants.MUSTACHE_PARENT_CONTEXT, this);
     }
 
     @Override
@@ -483,21 +468,6 @@ public abstract class SlimCodegenBase implements CodegenConfig {
     }
 
     /**
-     * Return a map from model name to Schema for efficient lookup.
-     *
-     * @return map from model name to Schema.
-     */
-    protected Map<String, Schema> getModelNameToSchemaCache() {
-        if (modelNameToSchemaCache == null) {
-            // Create a cache to efficiently lookup schema based on model name.
-            Map<String, Schema> m = new HashMap<>();
-            ModelUtils.getSchemas(openAPI).forEach((key, schema) -> m.put(toModelName(key), schema));
-            modelNameToSchemaCache = Collections.unmodifiableMap(m);
-        }
-        return modelNameToSchemaCache;
-    }
-
-    /**
      * Index all CodegenModels by model name.
      *
      * @param objs Map of models
@@ -586,23 +556,6 @@ public abstract class SlimCodegenBase implements CodegenConfig {
         }
         setCircularReferences(allModels);
         return objs;
-    }
-
-    /**
-     * Removes importToRemove from the imports of objs, if present.
-     * This is useful to remove imports that are already present in operations-related template files, to avoid importing the same thing twice.
-     *
-     * @param objs           imports will be removed from this objs' imports collection
-     * @param importToRemove the import statement to be removed
-     */
-    protected void removeImport(OperationsMap objs, String importToRemove) {
-        List<Map<String, String>> imports = objs.getImports();
-        for (Iterator<Map<String, String>> itr = imports.iterator(); itr.hasNext(); ) {
-            String itrImport = itr.next().get("import");
-            if (itrImport.equals(importToRemove)) {
-                itr.remove();
-            }
-        }
     }
 
     /**
@@ -1000,19 +953,6 @@ public abstract class SlimCodegenBase implements CodegenConfig {
     }
 
     /**
-     * This method escapes text to be used in a single quoted string
-     *
-     * @param input the input string
-     * @return the escaped string
-     */
-    public String escapeTextInSingleQuotes(String input) {
-        if (input == null) {
-            return null;
-        }
-        return escapeText(input).replace("\'", "\\\'");
-    }
-
-    /**
      * Escape characters while allowing new lines
      *
      * @param input String to be escaped
@@ -1312,18 +1252,6 @@ public abstract class SlimCodegenBase implements CodegenConfig {
 
     public Boolean getDisallowAdditionalPropertiesIfNotPresent() {
         return disallowAdditionalPropertiesIfNotPresent;
-    }
-
-    public Boolean getEnumUnknownDefaultCase() {
-        return enumUnknownDefaultCase;
-    }
-
-    public Boolean getUseOneOfInterfaces() {
-        return useOneOfInterfaces;
-    }
-
-    public void setUseOneOfInterfaces(Boolean useOneOfInterfaces) {
-        this.useOneOfInterfaces = useOneOfInterfaces;
     }
 
     /**
@@ -1676,16 +1604,6 @@ public abstract class SlimCodegenBase implements CodegenConfig {
     }
 
     /**
-     * Return the symbol name of a symbol
-     *
-     * @param input Symbol (e.g. $)
-     * @return Symbol name (e.g. Dollar)
-     */
-    protected String getSymbolName(String input) {
-        return specialCharReplacements.get(input);
-    }
-
-    /**
      * Return the example path
      *
      * @param path      the path of the operation
@@ -1695,54 +1613,7 @@ public abstract class SlimCodegenBase implements CodegenConfig {
     @Override
     @SuppressWarnings("static-method")
     public String generateExamplePath(String path, Operation operation) {
-        StringBuilder sb = new StringBuilder();
-        sb.append(path);
-        if (operation.getParameters() != null) {
-            int count = 0;
-            for (Parameter param : operation.getParameters()) {
-                if (param instanceof QueryParameter) {
-                    StringBuilder paramPart = new StringBuilder();
-                    QueryParameter qp = (QueryParameter) param;
-                    if (count == 0) {
-                        paramPart.append("?");
-                    } else {
-                        paramPart.append(",");
-                    }
-                    count += 1;
-                    if (!param.getRequired()) {
-                        paramPart.append("[");
-                    }
-                    paramPart.append(param.getName()).append("=");
-                    paramPart.append("{");
-                    // TODO support for multi, tsv?
-                    if (qp.getStyle() != null) {
-                        paramPart.append(param.getName()).append("1");
-                        if (Parameter.StyleEnum.FORM.equals(qp.getStyle())) {
-                            if (qp.getExplode() != null && qp.getExplode()) {
-                                paramPart.append(",");
-                            } else {
-                                paramPart.append("&").append(param.getName()).append("=");
-                                paramPart.append(param.getName()).append("2");
-                            }
-                        } else if (Parameter.StyleEnum.PIPEDELIMITED.equals(qp.getStyle())) {
-                            paramPart.append("|");
-                        } else if (Parameter.StyleEnum.SPACEDELIMITED.equals(qp.getStyle())) {
-                            paramPart.append("%20");
-                        } else {
-                            LOGGER.warn("query parameter \'{}\' style not support: {}", param.getName(), qp.getStyle());
-                        }
-                    } else {
-                        paramPart.append(param.getName());
-                    }
-                    paramPart.append("}");
-                    if (!param.getRequired()) {
-                        paramPart.append("]");
-                    }
-                    sb.append(paramPart);
-                }
-            }
-        }
-        return sb.toString();
+        throw new UnsupportedOperationException("not used by the generation pipeline");
     }
 
     /**
@@ -2050,16 +1921,6 @@ public abstract class SlimCodegenBase implements CodegenConfig {
             }
         }
         return getSingleSchemaType(schema);
-    }
-
-    protected Schema<?> getSchemaAdditionalProperties(Schema schema) {
-        Schema<?> inner = ModelUtils.getAdditionalProperties(schema);
-        if (inner == null) {
-            LOGGER.error("`{}` (map property) does not have a proper inner type defined. Default to type:string", schema.getName());
-            inner = new StringSchema().description("TODO default missing map inner type to string");
-            schema.setAdditionalProperties(inner);
-        }
-        return inner;
     }
 
     /**
@@ -2897,59 +2758,6 @@ public abstract class SlimCodegenBase implements CodegenConfig {
         return m;
     }
 
-    /**
-     * Sets the default value for an enum discriminator property in the provided {@link CodegenModel}.
-     * <p>
-     * If the model's discriminator is defined, this method identifies the discriminator properties among the model's
-     * variables and assigns the default value to reflect the corresponding enum value for the model type.
-     * </p>
-     * <p>
-     * Example: If the discriminator is for type `Animal`, and the model is `Cat`, the default value
-     * will be set to `Animal.Cat` for the properties that have the same name as the discriminator.
-     * </p>
-     *
-     * @param model the {@link CodegenModel} whose discriminator property default value is to be set
-     */
-    protected static void setEnumDiscriminatorDefaultValue(CodegenModel model) {
-        if (model.discriminator == null) {
-            return;
-        }
-        String discPropName = model.discriminator.getPropertyBaseName();
-        Stream.of(model.requiredVars, model.vars, model.allVars, model.readWriteVars).flatMap(List::stream).filter(v -> discPropName.equals(v.baseName)).forEach(v -> v.defaultValue = getEnumValueForProperty(model.schemaName, model.discriminator, v));
-    }
-
-    /**
-     * Retrieves the appropriate default value for an enum discriminator property based on the model name.
-     * <p>
-     * If the discriminator has a mapping defined, it attempts to find a mapping for the model name.
-     * Otherwise, it defaults to one of the allowable enum value associated with the property.
-     * If no suitable value is found, the original default value of the property is returned.
-     * </p>
-     *
-     * @param modelName     the name of the model to determine the default value for
-     * @param discriminator the {@link CodegenDiscriminator} containing the mapping and enum details
-     * @param var           the {@link CodegenProperty} representing the discriminator property
-     * @return the default value for the enum discriminator property, or its original default value if none is found
-     */
-    protected static String getEnumValueForProperty(String modelName, CodegenDiscriminator discriminator, CodegenProperty var) {
-        if (!discriminator.getIsEnum() && !var.isEnum) {
-            return var.defaultValue;
-        }
-        Map<String, String> mapping = Optional.ofNullable(discriminator.getMapping()).orElseGet(Collections::emptyMap);
-        for (Map.Entry<String, String> e : mapping.entrySet()) {
-            String schemaName = e.getValue().indexOf('/') < 0 ? e.getValue() : ModelUtils.getSimpleRef(e.getValue());
-            if (modelName.equals(schemaName)) {
-                return e.getKey();
-            }
-        }
-        Object values = var.allowableValues.get("values");
-        if (!(values instanceof List<?>)) {
-            return var.defaultValue;
-        }
-        List<?> valueList = (List<?>) values;
-        return valueList.stream().filter(o -> o.equals(modelName)).map(o -> (String) o).findAny().orElse(var.defaultValue);
-    }
-
     protected void SortModelPropertiesByRequiredFlag(CodegenModel model) {
         Comparator<CodegenProperty> comparator = Comparator.comparing(prop -> !prop.required);
         Collections.sort(model.vars, comparator);
@@ -3595,19 +3403,6 @@ public abstract class SlimCodegenBase implements CodegenConfig {
     }
 
     /**
-     * TODO remove this in 7.0.0 as a breaking change
-     * This method was kept when required was added to the fromProperty signature
-     * to ensure that the change was non-breaking
-     *
-     * @param name name of the property
-     * @param p    OAS property schema
-     * @return Codegen Property object
-     */
-    public CodegenProperty fromProperty(String name, Schema p) {
-        return fromProperty(name, p, false, false);
-    }
-
-    /**
      * Convert OAS Property object to Codegen Property object.
      * <p>
      * The return value is cached. An internal cache is looked up to determine
@@ -4182,18 +3977,6 @@ public abstract class SlimCodegenBase implements CodegenConfig {
             return null;
         }
         return ModelUtils.getReferencedApiResponse(openAPI, responses.get(code));
-    }
-
-    /**
-     * Set op's returnBaseType, returnType, examples etc.
-     *
-     * @param operation      endpoint Operation
-     * @param schemas        a map of the schemas in the openapi spec
-     * @param op             endpoint CodegenOperation
-     * @param methodResponse the default ApiResponse for the endpoint
-     */
-    protected void handleMethodResponse(Operation operation, Map<String, Schema> schemas, CodegenOperation op, ApiResponse methodResponse) {
-        handleMethodResponse(operation, schemas, op, methodResponse, Collections.emptyMap());
     }
 
     /**
@@ -5124,24 +4907,6 @@ public abstract class SlimCodegenBase implements CodegenConfig {
         return null;
     }
 
-    // TODO revise below as it should be replaced by ModelUtils.isByteArraySchema(parameterSchema)
-    public boolean isDataTypeBinary(String dataType) {
-        if (dataType != null) {
-            return dataType.toLowerCase(Locale.ROOT).startsWith("byte");
-        } else {
-            return false;
-        }
-    }
-
-    // TODO revise below as it should be replaced by ModelUtils.isFileSchema(parameterSchema)
-    public boolean isDataTypeFile(String dataType) {
-        if (dataType != null) {
-            return dataType.toLowerCase(Locale.ROOT).equals("file");
-        } else {
-            return false;
-        }
-    }
-
     /**
      * Convert map of OAS SecurityScheme objects to a list of Codegen Security objects
      *
@@ -5266,13 +5031,6 @@ public abstract class SlimCodegenBase implements CodegenConfig {
         return cs;
     }
 
-    protected void setReservedWordsLowerCase(List<String> words) {
-        reservedWords = new HashSet<>();
-        for (String word : words) {
-            reservedWords.add(word.toLowerCase(Locale.ROOT));
-        }
-    }
-
     protected boolean isReservedWord(String word) {
         return word != null && reservedWords.contains(word.toLowerCase(Locale.ROOT));
     }
@@ -5336,21 +5094,6 @@ public abstract class SlimCodegenBase implements CodegenConfig {
      */
     protected boolean needToImport(String type) {
         return StringUtils.isNotBlank(type) && !defaultIncludes.contains(type) && !languageSpecificPrimitives.contains(type);
-    }
-
-    @SuppressWarnings("static-method")
-    protected List<Map<String, Object>> toExamples(Map<String, Object> examples) {
-        if (examples == null) {
-            return null;
-        }
-        final List<Map<String, Object>> output = new ArrayList<>(examples.size());
-        for (Map.Entry<String, Object> entry : examples.entrySet()) {
-            final Map<String, Object> kv = new HashMap<>();
-            kv.put("contentType", entry.getKey());
-            kv.put("example", entry.getValue());
-            output.add(kv);
-        }
-        return output;
     }
 
     /**
@@ -5943,16 +5686,6 @@ public abstract class SlimCodegenBase implements CodegenConfig {
     }
 
     /**
-     * check if current active library equals to passed
-     *
-     * @param library - library to be compared with
-     * @return {@code true} if passed library is active, {@code false} otherwise
-     */
-    public final boolean isLibrary(String library) {
-        return library.equals(this.library);
-    }
-
-    /**
      * Set Git host.
      *
      * @param gitHost Git host
@@ -6072,15 +5805,6 @@ public abstract class SlimCodegenBase implements CodegenConfig {
         return httpUserAgent;
     }
 
-    @SuppressWarnings("static-method")
-    protected CliOption buildLibraryCliOption(Map<String, String> supportedLibraries) {
-        StringBuilder sb = new StringBuilder("library template (sub-template) to use:");
-        for (String lib : supportedLibraries.keySet()) {
-            sb.append("\n").append(lib).append(" - ").append(supportedLibraries.get(lib));
-        }
-        return new CliOption(CodegenConstants.LIBRARY, sb.toString());
-    }
-
     /**
      * Sanitize name (parameter, property, method, etc)
      *
@@ -6196,86 +5920,6 @@ public abstract class SlimCodegenBase implements CodegenConfig {
             tag = "Class" + tag;
         }
         return tag;
-    }
-
-    /**
-     * Set CodegenParameter boolean flag using CodegenProperty.
-     * NOTE: This is deprecated and can be removed in 6.0.0
-     * This logic has been folded into the original call sites and long term will be moved into
-     * IJsonSchemaValidationProperties.setTypeProperties and overrides like updateModelForObject
-     *
-     * @param parameter Codegen Parameter
-     * @param property  Codegen property
-     */
-    public void setParameterBooleanFlagWithCodegenProperty(CodegenParameter parameter, CodegenProperty property) {
-        if (parameter == null) {
-            LOGGER.error("Codegen Parameter cannot be null.");
-            return;
-        }
-        if (property == null) {
-            LOGGER.error("Codegen Property cannot be null.");
-            return;
-        }
-        if (Boolean.TRUE.equals(property.isEmail) && Boolean.TRUE.equals(property.isString)) {
-            parameter.isEmail = true;
-        } else if (Boolean.TRUE.equals(property.isPassword) && Boolean.TRUE.equals(property.isString)) {
-            parameter.isPassword = true;
-        } else if (Boolean.TRUE.equals(property.isUuid) && Boolean.TRUE.equals(property.isString)) {
-            parameter.isUuid = true;
-        } else if (Boolean.TRUE.equals(property.isByteArray)) {
-            parameter.isByteArray = true;
-            parameter.isPrimitiveType = true;
-        } else if (Boolean.TRUE.equals(property.isBinary)) {
-            parameter.isBinary = true;
-            parameter.isPrimitiveType = true;
-        } else if (Boolean.TRUE.equals(property.isString)) {
-            parameter.isString = true;
-            parameter.isPrimitiveType = true;
-        } else if (Boolean.TRUE.equals(property.isBoolean)) {
-            parameter.isBoolean = true;
-            parameter.isPrimitiveType = true;
-        } else if (Boolean.TRUE.equals(property.isLong)) {
-            parameter.isLong = true;
-            parameter.isPrimitiveType = true;
-        } else if (Boolean.TRUE.equals(property.isInteger)) {
-            parameter.isInteger = true;
-            parameter.isPrimitiveType = true;
-            if (Boolean.TRUE.equals(property.isShort)) {
-                parameter.isShort = true;
-            } else if (Boolean.TRUE.equals(property.isUnboundedInteger)) {
-                parameter.isUnboundedInteger = true;
-            }
-        } else if (Boolean.TRUE.equals(property.isDouble)) {
-            parameter.isDouble = true;
-            parameter.isPrimitiveType = true;
-        } else if (Boolean.TRUE.equals(property.isFloat)) {
-            parameter.isFloat = true;
-            parameter.isPrimitiveType = true;
-        } else if (Boolean.TRUE.equals(property.isDecimal)) {
-            parameter.isDecimal = true;
-            parameter.isPrimitiveType = true;
-        } else if (Boolean.TRUE.equals(property.isNumber)) {
-            parameter.isNumber = true;
-            parameter.isPrimitiveType = true;
-        } else if (Boolean.TRUE.equals(property.isDate)) {
-            parameter.isDate = true;
-            parameter.isPrimitiveType = true;
-        } else if (Boolean.TRUE.equals(property.isDateTime)) {
-            parameter.isDateTime = true;
-            parameter.isPrimitiveType = true;
-        } else if (Boolean.TRUE.equals(property.isFreeFormObject)) {
-            parameter.isFreeFormObject = true;
-        } else if (Boolean.TRUE.equals(property.isAnyType)) {
-            parameter.isAnyType = true;
-        } else {
-            LOGGER.debug("Property type is not primitive: {}", property.dataType);
-        }
-        if (Boolean.TRUE.equals(property.isFile)) {
-            parameter.isFile = true;
-        }
-        if (Boolean.TRUE.equals(property.isModel)) {
-            parameter.isModel = true;
-        }
     }
 
     /**
@@ -6427,20 +6071,6 @@ public abstract class SlimCodegenBase implements CodegenConfig {
             return "/" + pattern.replaceAll("/", "\\\\/") + "/";
         }
         return pattern;
-    }
-
-    /**
-     * reads propertyKey from additionalProperties, converts it to a boolean and
-     * writes it back to additionalProperties to be usable as a boolean in
-     * mustache files.
-     *
-     * @param propertyKey property key
-     * @return property value as boolean
-     */
-    public boolean convertPropertyToBooleanAndWriteBack(String propertyKey) {
-        boolean result = convertPropertyToBoolean(propertyKey);
-        writePropertyBack(propertyKey, result);
-        return result;
     }
 
     /**
@@ -6607,28 +6237,6 @@ public abstract class SlimCodegenBase implements CodegenConfig {
         return requestBody.getContent().keySet();
     }
 
-    public boolean hasFormParameter(Operation operation) {
-        Set<String> consumesInfo = getConsumesInfo(openAPI, operation);
-        if (consumesInfo == null || consumesInfo.isEmpty()) {
-            return false;
-        }
-        for (String consume : consumesInfo) {
-            if (consume != null && (consume.toLowerCase(Locale.ROOT).startsWith("application/x-www-form-urlencoded") || consume.toLowerCase(Locale.ROOT).startsWith("multipart"))) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    public boolean hasBodyParameter(Operation operation) {
-        RequestBody requestBody = ModelUtils.getReferencedRequestBody(openAPI, operation.getRequestBody());
-        if (requestBody == null) {
-            return false;
-        }
-        Schema schema = ModelUtils.getSchemaFromRequestBody(requestBody);
-        return ModelUtils.getReferencedSchema(openAPI, schema) != null;
-    }
-
     private void addProducesInfo(ApiResponse inputResponse, CodegenOperation codegenOperation) {
         ApiResponse response = ModelUtils.getReferencedApiResponse(this.openAPI, inputResponse);
         if (response == null || response.getContent() == null || response.getContent().isEmpty()) {
@@ -6658,27 +6266,6 @@ public abstract class SlimCodegenBase implements CodegenConfig {
                 codegenOperation.hasProduces = Boolean.TRUE;
             }
         }
-    }
-
-    /**
-     * returns the list of MIME types the APIs can produce
-     *
-     * @param openAPI   current specification instance
-     * @param operation Operation
-     * @return a set of MIME types
-     */
-    public static Set<String> getProducesInfo(final OpenAPI openAPI, final Operation operation) {
-        if (operation.getResponses() == null || operation.getResponses().isEmpty()) {
-            return null;
-        }
-        Set<String> produces = new ConcurrentSkipListSet<>();
-        for (ApiResponse r : operation.getResponses().values()) {
-            ApiResponse response = ModelUtils.getReferencedApiResponse(openAPI, r);
-            if (response.getContent() != null) {
-                produces.addAll(response.getContent().keySet());
-            }
-        }
-        return produces;
     }
 
     protected String getCollectionFormat(Parameter parameter) {
@@ -7536,66 +7123,6 @@ public abstract class SlimCodegenBase implements CodegenConfig {
         if (codegenParameter.jsonSchema == null) codegenParameter.jsonSchema = Json.pretty(body);
     }
 
-    protected void addOption(String key, String description, String defaultValue) {
-        addOption(key, description, defaultValue, null);
-    }
-
-    protected void addOption(String key, String description, String defaultValue, Map<String, String> enumValues) {
-        CliOption option = new CliOption(key, description);
-        if (defaultValue != null) option.defaultValue(defaultValue);
-        if (enumValues != null) option.setEnum(enumValues);
-        cliOptions.add(option);
-    }
-
-    protected void updateOption(String key, String defaultValue) {
-        for (CliOption cliOption : cliOptions) {
-            if (cliOption.getOpt().equals(key)) {
-                cliOption.setDefault(defaultValue);
-                break;
-            }
-        }
-    }
-
-    protected void removeOption(String key) {
-        for (int i = 0; i < cliOptions.size(); i++) {
-            if (key.equals(cliOptions.get(i).getOpt())) {
-                cliOptions.remove(i);
-                break;
-            }
-        }
-    }
-
-    protected void addSwitch(String key, String description, Boolean defaultValue) {
-        CliOption option = CliOption.newBoolean(key, description);
-        if (defaultValue != null) option.defaultValue(defaultValue.toString());
-        cliOptions.add(option);
-    }
-
-    /**
-     * generates OpenAPI specification file in JSON format
-     *
-     * @param objs map of object
-     */
-    protected void generateJSONSpecFile(Map<String, Object> objs) {
-        OpenAPI openAPI = (OpenAPI) objs.get("openAPI");
-        if (openAPI != null) {
-            objs.put("openapi-json", SerializerUtils.toJsonString(openAPI));
-        }
-    }
-
-    /**
-     * generates OpenAPI specification file in YAML format
-     *
-     * @param objs map of object
-     */
-    public void generateYAMLSpecFile(Map<String, Object> objs) {
-        OpenAPI openAPI = (OpenAPI) objs.get("openAPI");
-        String yaml = SerializerUtils.toYamlString(openAPI);
-        if (yaml != null) {
-            objs.put("openapi-yaml", yaml);
-        }
-    }
-
     /**
      * checks if the data should be classified as "string" in enum
      * e.g. double in C# needs to be double-quoted (e.g. "2.8") by treating it as a string
@@ -7685,44 +7212,6 @@ public abstract class SlimCodegenBase implements CodegenConfig {
     @Override
     public void postProcessFile(File file, String fileType) {
         LOGGER.debug("Post processing file {} ({})", file, fileType);
-    }
-
-    /**
-     * Executes an external command for file post processing.
-     *
-     * @param commandArr an array of commands and arguments. They will be concatenated with space and tokenized again.
-     * @return Whether the execution passed (true) or failed (false)
-     */
-    protected boolean executePostProcessor(String[] commandArr) {
-        final String command = String.join(" ", commandArr);
-        try {
-            // we don't use the array variant here, because the command passed in by the user is often not only a single binary
-            // but a combination of binary + parameters, e.g. `/etc/bin prettier -w`, which would then not be found, as the
-            // first array item would be expected to be the binary only. The exec method is tokenizing the command for us.
-            Process p = Runtime.getRuntime().exec(command);
-            p.waitFor();
-            int exitValue = p.exitValue();
-            if (exitValue != 0) {
-                try (
-                    InputStreamReader inputStreamReader = new InputStreamReader(p.getErrorStream(), StandardCharsets.UTF_8);
-                    BufferedReader br = new BufferedReader(inputStreamReader)) {
-                    StringBuilder sb = new StringBuilder();
-                    String line;
-                    while ((line = br.readLine()) != null) {
-                        sb.append(line);
-                    }
-                    LOGGER.error("Error running the command ({}). Exit value: {}, Error output: {}", command, exitValue, sb);
-                }
-            } else {
-                LOGGER.info("Successfully executed: {}", command);
-                return true;
-            }
-        } catch (InterruptedException | IOException e) {
-            LOGGER.error("Error running the command ({}). Exception: {}", command, e.getMessage());
-            // Restore interrupted state
-            Thread.currentThread().interrupt();
-        }
-        return false;
     }
 
     /**
@@ -7932,19 +7421,6 @@ public abstract class SlimCodegenBase implements CodegenConfig {
     }
 
     /**
-     * Check if the given MIME is a JSON Vendor MIME.
-     * JSON MIME examples:
-     * application/vnd.mycompany+json
-     * application/vnd.mycompany.resourceA.version1+json
-     *
-     * @param mime MIME string
-     * @return true if the input matches the JSON vendor MIME
-     */
-    protected static boolean isJsonVendorMimeType(String mime) {
-        return mime != null && JSON_VENDOR_MIME_PATTERN.matcher(mime).matches();
-    }
-
-    /**
      * Builds OAPI 2.0 collectionFormat value based on style and explode values
      * for the {@link CodegenParameter}.
      *
@@ -8074,71 +7550,6 @@ public abstract class SlimCodegenBase implements CodegenConfig {
         return name;
     }
 
-    /**
-     * Used to ensure that null or Schema is returned given an input Boolean/Schema/null
-     * This will be used in openapi 3.1.0 spec processing to ensure that Booleans become Schemas
-     * Because our generators only understand Schemas
-     * Note: use getIsBooleanSchemaTrue or getIsBooleanSchemaFalse on the IJsonSchemaValidationProperties
-     * if you need to be able to detect if the original schema's value was true or false
-     *
-     * @param schema the input Boolean or Schema data to convert to a Schema
-     * @return Schema the input data converted to a Schema if possible
-     */
-    protected Schema getSchemaFromBooleanOrSchema(Object schema) {
-        if (schema == null) {
-            return null;
-        } else if (schema instanceof Boolean) {
-            if (Boolean.TRUE.equals(schema)) {
-                return trueSchema;
-            } else if (Boolean.FALSE.equals(schema)) {
-                return falseSchema;
-            }
-            // null case
-            return null;
-        } else if (schema instanceof Schema) {
-            return (Schema) schema;
-        } else {
-            throw new IllegalArgumentException("Invalid schema type; type must be Boolean or Schema");
-        }
-    }
-
-    /**
-     * This method removes all constant Query, Header and Cookie Params from allParams and sets them as constantParams in the CodegenOperation.
-     * The definition of constant is single valued required enum params.
-     * The constantParams in the generated code should be hardcoded to the constantValue if autosetConstants feature is enabled.
-     *
-     * @param operation - operation to be processed
-     */
-    protected void handleConstantParams(CodegenOperation operation) {
-        if (!autosetConstants || operation.allParams.isEmpty()) {
-            return;
-        }
-        final ArrayList<CodegenParameter> copy = new ArrayList<>(operation.allParams);
-        // Remove all params from Params, Non constant params will be added back later.
-        operation.allParams.clear();
-        // Finds all constant params, removes them from allParams and adds them to constant params.
-        // Also, adds back non constant params to allParams.
-        for (CodegenParameter p : copy) {
-            if (p.isEnum && p.required && p._enum != null && p._enum.size() == 1) {
-                // Add to constantParams for use in the code generation templates.
-                operation.constantParams.add(p);
-                if (p.isQueryParam) {
-                    operation.queryParams.removeIf(param -> param.baseName.equals(p.baseName));
-                }
-                if (p.isHeaderParam) {
-                    operation.headerParams.removeIf(param -> param.baseName.equals(p.baseName));
-                }
-                if (p.isCookieParam) {
-                    operation.cookieParams.removeIf(param -> param.baseName.equals(p.baseName));
-                }
-                LOGGER.info("Update operation [{}]. Remove parameter [{}] because it can only have a fixed value of [{}]", operation.operationId, p.baseName, p._enum.get(0));
-            } else {
-                // Add back to allParams as the param is not a constant.
-                operation.allParams.add(p);
-            }
-        }
-    }
-
     @java.lang.SuppressWarnings("all")
     @lombok.Generated
     public void setModelPackage(final String modelPackage) {
@@ -8149,18 +7560,6 @@ public abstract class SlimCodegenBase implements CodegenConfig {
     @lombok.Generated
     public void setApiPackage(final String apiPackage) {
         this.apiPackage = apiPackage;
-    }
-
-    @java.lang.SuppressWarnings("all")
-    @lombok.Generated
-    public String getModelNamePrefix() {
-        return this.modelNamePrefix;
-    }
-
-    @java.lang.SuppressWarnings("all")
-    @lombok.Generated
-    public String getModelNameSuffix() {
-        return this.modelNameSuffix;
     }
 
     @java.lang.SuppressWarnings("all")
@@ -8177,18 +7576,6 @@ public abstract class SlimCodegenBase implements CodegenConfig {
 
     @java.lang.SuppressWarnings("all")
     @lombok.Generated
-    public String getApiNamePrefix() {
-        return this.apiNamePrefix;
-    }
-
-    @java.lang.SuppressWarnings("all")
-    @lombok.Generated
-    public String getApiNameSuffix() {
-        return this.apiNameSuffix;
-    }
-
-    @java.lang.SuppressWarnings("all")
-    @lombok.Generated
     public void setApiNamePrefix(final String apiNamePrefix) {
         this.apiNamePrefix = apiNamePrefix;
     }
@@ -8201,26 +7588,8 @@ public abstract class SlimCodegenBase implements CodegenConfig {
 
     @java.lang.SuppressWarnings("all")
     @lombok.Generated
-    public void setFilesMetadataFilename(final String filesMetadataFilename) {
-        this.filesMetadataFilename = filesMetadataFilename;
-    }
-
-    @java.lang.SuppressWarnings("all")
-    @lombok.Generated
-    public void setVersionMetadataFilename(final String versionMetadataFilename) {
-        this.versionMetadataFilename = versionMetadataFilename;
-    }
-
-    @java.lang.SuppressWarnings("all")
-    @lombok.Generated
     public void setTemplateDir(final String templateDir) {
         this.templateDir = templateDir;
-    }
-
-    @java.lang.SuppressWarnings("all")
-    @lombok.Generated
-    public String getRemoveOperationIdPrefixDelimiter() {
-        return this.removeOperationIdPrefixDelimiter;
     }
 
     @java.lang.SuppressWarnings("all")
@@ -8231,20 +7600,8 @@ public abstract class SlimCodegenBase implements CodegenConfig {
 
     @java.lang.SuppressWarnings("all")
     @lombok.Generated
-    public int getRemoveOperationIdPrefixCount() {
-        return this.removeOperationIdPrefixCount;
-    }
-
-    @java.lang.SuppressWarnings("all")
-    @lombok.Generated
     public void setRemoveOperationIdPrefixCount(final int removeOperationIdPrefixCount) {
         this.removeOperationIdPrefixCount = removeOperationIdPrefixCount;
-    }
-
-    @java.lang.SuppressWarnings("all")
-    @lombok.Generated
-    public Boolean getSortParamsByRequiredFlag() {
-        return this.sortParamsByRequiredFlag;
     }
 
     @java.lang.SuppressWarnings("all")
@@ -8255,20 +7612,8 @@ public abstract class SlimCodegenBase implements CodegenConfig {
 
     @java.lang.SuppressWarnings("all")
     @lombok.Generated
-    public Boolean getSortModelPropertiesByRequiredFlag() {
-        return this.sortModelPropertiesByRequiredFlag;
-    }
-
-    @java.lang.SuppressWarnings("all")
-    @lombok.Generated
     public void setSortModelPropertiesByRequiredFlag(final Boolean sortModelPropertiesByRequiredFlag) {
         this.sortModelPropertiesByRequiredFlag = sortModelPropertiesByRequiredFlag;
-    }
-
-    @java.lang.SuppressWarnings("all")
-    @lombok.Generated
-    public Boolean getEnsureUniqueParams() {
-        return this.ensureUniqueParams;
     }
 
     @java.lang.SuppressWarnings("all")
@@ -8279,20 +7624,8 @@ public abstract class SlimCodegenBase implements CodegenConfig {
 
     @java.lang.SuppressWarnings("all")
     @lombok.Generated
-    public Boolean getAllowUnicodeIdentifiers() {
-        return this.allowUnicodeIdentifiers;
-    }
-
-    @java.lang.SuppressWarnings("all")
-    @lombok.Generated
     public void setAllowUnicodeIdentifiers(final Boolean allowUnicodeIdentifiers) {
         this.allowUnicodeIdentifiers = allowUnicodeIdentifiers;
-    }
-
-    @java.lang.SuppressWarnings("all")
-    @lombok.Generated
-    public Boolean getPrependFormOrBodyParameters() {
-        return this.prependFormOrBodyParameters;
     }
 
     @java.lang.SuppressWarnings("all")
@@ -8325,111 +7658,4 @@ public abstract class SlimCodegenBase implements CodegenConfig {
         this.autosetConstants = autosetConstants;
     }
 
-    @java.lang.SuppressWarnings("all")
-    @lombok.Generated
-    public void setArrayDefaultToEmpty(final boolean arrayDefaultToEmpty) {
-        this.arrayDefaultToEmpty = arrayDefaultToEmpty;
-    }
-
-    @java.lang.SuppressWarnings("all")
-    @lombok.Generated
-    public void setArrayNullableDefaultToEmpty(final boolean arrayNullableDefaultToEmpty) {
-        this.arrayNullableDefaultToEmpty = arrayNullableDefaultToEmpty;
-    }
-
-    @java.lang.SuppressWarnings("all")
-    @lombok.Generated
-    public void setArrayOptionalNullableDefaultToEmpty(final boolean arrayOptionalNullableDefaultToEmpty) {
-        this.arrayOptionalNullableDefaultToEmpty = arrayOptionalNullableDefaultToEmpty;
-    }
-
-    @java.lang.SuppressWarnings("all")
-    @lombok.Generated
-    public void setArrayOptionalDefaultToEmpty(final boolean arrayOptionalDefaultToEmpty) {
-        this.arrayOptionalDefaultToEmpty = arrayOptionalDefaultToEmpty;
-    }
-
-    @java.lang.SuppressWarnings("all")
-    @lombok.Generated
-    public boolean isArrayDefaultToEmpty() {
-        return this.arrayDefaultToEmpty;
-    }
-
-    @java.lang.SuppressWarnings("all")
-    @lombok.Generated
-    public boolean isArrayNullableDefaultToEmpty() {
-        return this.arrayNullableDefaultToEmpty;
-    }
-
-    @java.lang.SuppressWarnings("all")
-    @lombok.Generated
-    public boolean isArrayOptionalNullableDefaultToEmpty() {
-        return this.arrayOptionalNullableDefaultToEmpty;
-    }
-
-    @java.lang.SuppressWarnings("all")
-    @lombok.Generated
-    public boolean isArrayOptionalDefaultToEmpty() {
-        return this.arrayOptionalDefaultToEmpty;
-    }
-
-    @java.lang.SuppressWarnings("all")
-    @lombok.Generated
-    public void setMapDefaultToEmpty(final boolean mapDefaultToEmpty) {
-        this.mapDefaultToEmpty = mapDefaultToEmpty;
-    }
-
-    @java.lang.SuppressWarnings("all")
-    @lombok.Generated
-    public void setMapNullableDefaultToEmpty(final boolean mapNullableDefaultToEmpty) {
-        this.mapNullableDefaultToEmpty = mapNullableDefaultToEmpty;
-    }
-
-    @java.lang.SuppressWarnings("all")
-    @lombok.Generated
-    public void setMapOptionalNullableDefaultToEmpty(final boolean mapOptionalNullableDefaultToEmpty) {
-        this.mapOptionalNullableDefaultToEmpty = mapOptionalNullableDefaultToEmpty;
-    }
-
-    @java.lang.SuppressWarnings("all")
-    @lombok.Generated
-    public void setMapOptionalDefaultToEmpty(final boolean mapOptionalDefaultToEmpty) {
-        this.mapOptionalDefaultToEmpty = mapOptionalDefaultToEmpty;
-    }
-
-    @java.lang.SuppressWarnings("all")
-    @lombok.Generated
-    public boolean isMapDefaultToEmpty() {
-        return this.mapDefaultToEmpty;
-    }
-
-    @java.lang.SuppressWarnings("all")
-    @lombok.Generated
-    public boolean isMapNullableDefaultToEmpty() {
-        return this.mapNullableDefaultToEmpty;
-    }
-
-    @java.lang.SuppressWarnings("all")
-    @lombok.Generated
-    public boolean isMapOptionalNullableDefaultToEmpty() {
-        return this.mapOptionalNullableDefaultToEmpty;
-    }
-
-    @java.lang.SuppressWarnings("all")
-    @lombok.Generated
-    public boolean isMapOptionalDefaultToEmpty() {
-        return this.mapOptionalDefaultToEmpty;
-    }
-
-    @java.lang.SuppressWarnings("all")
-    @lombok.Generated
-    public void setDefaultToEmptyContainer(final boolean defaultToEmptyContainer) {
-        this.defaultToEmptyContainer = defaultToEmptyContainer;
-    }
-
-    @java.lang.SuppressWarnings("all")
-    @lombok.Generated
-    public boolean isDefaultToEmptyContainer() {
-        return this.defaultToEmptyContainer;
-    }
 }

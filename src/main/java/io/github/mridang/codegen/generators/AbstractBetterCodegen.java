@@ -4559,7 +4559,7 @@ public abstract class AbstractBetterCodegen extends SlimCodegenBase {
      * constant name using the descriptor's enum member casing. Returns
      * the descriptor's empty member for blank values, prefixes
      * numeric values with "NUMBER_", checks
-     * {@link #getSymbolName} for symbol-to-word mappings (e.g.
+     * the symbol-to-word mappings (e.g.
      * {@code "+"} → {@code "PLUS"}), and applies reserved-word
      * escaping after casing. Subclasses that need further
      * customization (e.g. Node's {@code enumNameMapping}) should
