@@ -1233,21 +1233,23 @@ public final class ShapeMatrixGenerator {
     }
   }
 
-  /** The names and enum values the real-spec anchor RealSymbolEnum writes. */
+  /** The enum values of RealSymbolEnum and of the enum on a property whose name starts with $. */
   static final List<String> SYMBOL_ENUM_VALUES =
       List.of("+1", "-1", "a-b", "a b", "&", "<", "", "1st", "$ref", "C++", "a/b", "@mention");
 
   /**
-   * One component per shape the real specs failed on (PagerDuty, Box, Plaid, Zoom and Zitadel): a
-   * union inside an allOf, an inline object and an inline array item inside an allOf, a
-   * discriminator on a child of a union, an allOf child that makes an inherited optional property
-   * required, a oneOf member with an empty body, a string with properties, enums named with
-   * symbols, an anyOf inside a oneOf, and a nullable union inside a map and an array. Each is
-   * written once in both documents, under the Real prefix.
+   * One component per shape the real specs failed on (PagerDuty, Box, Plaid, Zoom and Zitadel),
+   * written as the reduced documents of issues #429 to #460 write them: a union inside an allOf, an
+   * inline object and an inline array item inside an allOf, a discriminator on a child of a union,
+   * an allOf child that makes an inherited optional property required, a oneOf member with an empty
+   * body, a string with properties, enums named with symbols, an anyOf inside a oneOf, and a
+   * nullable union inside a map and an array. Each is written once in both documents, under the
+   * Real prefix.
    */
   private static void realSpecShapes(Emitter em) {
     Map<String, Object> inlineObject =
         obj("type", "object", "properties", obj("inlineValue", obj("type", "string")));
+    // A union inside an allOf, as a member and as a property wrapped with a description (#437).
     component(
         em,
         "RealUnionInAllOf",
@@ -1258,11 +1260,45 @@ public final class ShapeMatrixGenerator {
                 obj("type", "object", "properties", obj("shared", obj("type", "string"))))));
     component(
         em,
+        "RealConstrainedUser",
+        obj(
+            "type",
+            "object",
+            "properties",
+            obj("name", obj("type", "string", "maxLength", 10))));
+    component(
+        em,
+        "RealConstrainedFile",
+        obj("type", "object", "properties", obj("createdBy", ref("RealConstrainedUser"))));
+    component(
+        em,
+        "RealConstrainedFolder",
+        obj("type", "object", "properties", obj("createdBy", ref("RealConstrainedUser"))));
+    component(
+        em,
+        "RealUnionPropertyInAllOf",
+        obj(
+            "type",
+            "object",
+            "properties",
+            obj(
+                "item",
+                obj(
+                    "allOf",
+                    list(
+                        obj(
+                            "oneOf",
+                            list(ref("RealConstrainedFile"), ref("RealConstrainedFolder"))),
+                        obj("description", "The item that was recently accessed."))))));
+    // An inline object, and an inline map, array and enum wrapped with a description, inside an
+    // allOf (#436, #458).
+    component(
+        em,
         "RealInlineObjectInAllOf",
         obj("allOf", list(ref("AnchorModel"), inlineObject)));
     component(
         em,
-        "RealInlineArrayItemInAllOf",
+        "RealInlineWrappedProperties",
         obj(
             "allOf",
             list(
@@ -1271,11 +1307,126 @@ public final class ShapeMatrixGenerator {
                     "type",
                     "object",
                     "properties",
-                    obj("entries", obj("type", "array", "items", inlineObject))))));
+                    obj(
+                        "metadata",
+                            obj(
+                                "allOf",
+                                list(
+                                    obj(
+                                        "type",
+                                        "object",
+                                        "additionalProperties",
+                                        obj("type", "string")),
+                                    obj("description", "Item metadata"))),
+                        "tags",
+                            obj(
+                                "allOf",
+                                list(
+                                    obj("type", "array", "items", obj("type", "string")),
+                                    obj("description", "Item tags"))),
+                        "details",
+                            obj("allOf", list(inlineObject, obj("description", "Item details"))),
+                        "state",
+                            obj(
+                                "allOf",
+                                list(
+                                    obj("type", "string", "enum", list("on", "off")),
+                                    obj("description", "Item state"))))))));
+    // An inline array item inside an allOf, as an object and as an allOf of objects (#460).
     component(
         em,
-        "RealArrayInAllOf",
-        obj("allOf", list(obj("type", "array", "items", inlineObject))));
+        "RealInlineArrayItemInAllOf",
+        obj(
+            "allOf",
+            list(
+                obj("type", "object", "properties", obj("pageSize", obj("type", "integer"))),
+                obj(
+                    "type",
+                    "object",
+                    "properties",
+                    obj(
+                        "registrants",
+                            obj(
+                                "type",
+                                "array",
+                                "items",
+                                obj(
+                                    "allOf",
+                                    list(
+                                        obj(
+                                            "type",
+                                            "object",
+                                            "properties",
+                                            obj("id", obj("type", "string"))),
+                                        obj(
+                                            "type",
+                                            "object",
+                                            "properties",
+                                            obj("email", obj("type", "string")))))),
+                        "entries",
+                            obj("type", "array", "items", inlineObject))))));
+    component(
+        em, "RealArrayInAllOf", obj("allOf", list(obj("type", "array", "items", inlineObject))));
+    // A discriminator on a child of a union (#429), with and without a mapping, and the child of an
+    // inherited discriminator enum (#431).
+    component(
+        em,
+        "RealRestriction",
+        obj(
+            "type",
+            "object",
+            "required",
+            list("type"),
+            "properties",
+            obj(
+                "type",
+                obj("type", "string", "enum", list("daily_restriction", "weekly_restriction"))),
+            "discriminator",
+            obj("propertyName", "type")));
+    component(
+        em,
+        "RealWeeklyRestriction",
+        obj(
+            "allOf",
+            list(
+                ref("RealRestriction"),
+                obj(
+                    "type",
+                    "object",
+                    "properties",
+                    obj("startDayOfWeek", obj("type", "integer"))))));
+    component(
+        em,
+        "RealAbstractAction",
+        obj(
+            "type",
+            "object",
+            "properties",
+            obj("actionType", obj("type", "string", "enum", list("script", "process_automation")))));
+    component(
+        em,
+        "RealScriptAction",
+        obj("allOf", list(ref("RealAbstractAction"), obj("type", "object"))));
+    component(
+        em,
+        "RealJobAction",
+        obj("allOf", list(ref("RealAbstractAction"), obj("type", "object"))));
+    component(
+        em,
+        "RealAnyAction",
+        obj(
+            "oneOf",
+            list(ref("RealScriptAction"), ref("RealJobAction")),
+            "discriminator",
+            obj(
+                "propertyName",
+                "actionType",
+                "mapping",
+                obj(
+                    "script",
+                    SCHEMA_REF + "RealScriptAction",
+                    "process_automation",
+                    SCHEMA_REF + "RealJobAction"))));
     component(
         em,
         "RealDiscriminatedChild",
@@ -1288,6 +1439,8 @@ public final class ShapeMatrixGenerator {
         em,
         "RealUnionOfDiscriminatedChild",
         obj("oneOf", list(ref("RealDiscriminatedChild"), ref("AnchorModel"))));
+    // An allOf child that makes an inherited optional property required, with and without a
+    // redeclared property (#430).
     component(
         em,
         "RealOptionalBase",
@@ -1295,38 +1448,97 @@ public final class ShapeMatrixGenerator {
             "type",
             "object",
             "properties",
-            obj("first", obj("type", "string"), "second", obj("type", "integer"))));
+            obj(
+                "first",
+                obj("type", "integer", "minimum", 1, "maximum", 7),
+                "second",
+                obj("type", "string"))));
     component(
         em,
         "RealRequiredInChild",
-        obj(
-            "allOf",
-            list(ref("RealOptionalBase"), obj("required", list("first")))));
+        obj("allOf", list(ref("RealOptionalBase"), obj("required", list("first")))));
     component(
         em,
-        "RealEmptyBodyUnion",
-        obj("oneOf", list(obj(), ref("AnchorModel"))));
+        "RealRequiredRedeclaredInChild",
+        obj(
+            "allOf",
+            list(
+                ref("RealOptionalBase"),
+                obj(
+                    "type",
+                    "object",
+                    "required",
+                    list("first"),
+                    "properties",
+                    obj("first", obj("type", "integer"))))));
+    // A oneOf member with an empty body: a literal {}, an object that allows nothing (#447), and a
+    // discriminator mapping entry that names it (#456).
     component(em, "RealEmptyBody", obj());
+    component(em, "RealEmptyObject", obj("type", "object", "additionalProperties", false));
+    component(
+        em,
+        "RealPasskey",
+        obj(
+            "type",
+            "object",
+            "required",
+            list("publicKey"),
+            "properties",
+            obj("publicKey", obj("type", "string"))));
+    component(
+        em, "RealEmptyBodyUnion", obj("oneOf", list(obj(), ref("AnchorModel"))));
     component(
         em,
         "RealEmptyBodyReferencedUnion",
         obj("oneOf", list(ref("RealEmptyBody"), ref("AnchorModel"))));
     component(
         em,
+        "RealEmptyObjectUnion",
+        obj(
+            "oneOf",
+            list(ref("RealEmptyObject"), ref("RealPasskey")),
+            "discriminator",
+            obj("propertyName", "method")));
+    component(
+        em,
+        "RealEmptyObjectMappedUnion",
+        obj(
+            "oneOf",
+            list(ref("RealEmptyObject"), ref("RealPasskey")),
+            "discriminator",
+            obj(
+                "propertyName",
+                "method",
+                "mapping",
+                obj("empty", SCHEMA_REF + "RealEmptyObject", "passkey", SCHEMA_REF + "RealPasskey"))));
+    // A string with properties, directly and as the type of a property (#439).
+    component(
+        em,
         "RealStringWithProperties",
-        obj("type", "string", "properties", obj("unit", obj("type", "string"))));
+        obj(
+            "type",
+            "string",
+            "required",
+            list("paypal"),
+            "properties",
+            obj("paypal", obj("type", "string"))));
     component(
         em,
         "RealStringWithPropertiesHolder",
         obj(
             "type",
             "object",
+            "additionalProperties",
+            true,
+            "required",
+            list("credit"),
             "properties",
             obj(
+                "credit",
+                ref("RealStringWithProperties"),
                 "inline",
-                obj("type", "string", "properties", obj("unit", obj("type", "string"))),
-                "referenced",
-                ref("RealStringWithProperties"))));
+                obj("type", "string", "properties", obj("unit", obj("type", "string"))))));
+    // Enums named with symbols: the values, and an enum on a property named with a leading $ (#435).
     component(
         em,
         "RealSymbolEnum",
@@ -1339,16 +1551,22 @@ public final class ShapeMatrixGenerator {
             "object",
             "properties",
             obj(
+                "$template",
+                obj("type", "string", "enum", list("securityClassification-6VMVochwUWo")),
                 "inline",
                 obj("type", "string", "enum", new ArrayList<Object>(SYMBOL_ENUM_VALUES)),
                 "referenced",
                 ref("RealSymbolEnum"))));
+    // An anyOf inside a oneOf.
     component(
         em,
         "RealAnyOfInOneOf",
         obj(
             "oneOf",
-            list(obj("anyOf", list(ref("AnchorModel"), ref("AnchorModel-2"))), obj("type", "string"))));
+            list(
+                obj("anyOf", list(ref("AnchorModel"), ref("AnchorModel-2"))),
+                obj("type", "string"))));
+    // A nullable union inside a map and inside an array.
     Map<String, Object> nullableUnion =
         obj("oneOf", list(ref("AnchorModel"), ref("AnchorModel-2"), obj("type", "null")));
     component(
@@ -1363,6 +1581,27 @@ public final class ShapeMatrixGenerator {
                 obj("type", "array", "items", nullableUnion),
                 "map",
                 obj("type", "object", "additionalProperties", nullableUnion))));
+    // A $ref that points inside another component (#428).
+    component(
+        em,
+        "RealRefInsideComponent",
+        obj(
+            "type",
+            "object",
+            "properties",
+            obj(
+                "type",
+                obj("$ref", SCHEMA_REF + "RealRestriction/properties/type"),
+                "first",
+                obj("$ref", SCHEMA_REF + "RealOptionalBase/properties/first"))));
+    component(
+        em,
+        "RealRefInsideAllOf",
+        obj(
+            "allOf",
+            list(
+                obj("$ref", SCHEMA_REF + "RealUnionInAllOf/allOf/1"),
+                obj("type", "object", "required", list("shared")))));
   }
 
   /**

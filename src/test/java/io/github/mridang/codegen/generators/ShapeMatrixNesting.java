@@ -180,8 +180,33 @@ final class ShapeMatrixNesting {
 
   /** The chain from an index on, with every member written inside it. */
   private static Map<String, Object> inline(List<Kind> chain, int index) {
-    Map<String, Object> inner = index + 1 < chain.size() ? inline(chain, index + 1) : leafSchema();
-    return wrap(chain.get(index), level(chain, index), inner, null, siblingCopy(chain, index));
+    String tag = name(Form.INLINE, chain);
+    Map<String, Object> inner =
+        index + 1 < chain.size() ? inline(chain, index + 1) : tagged(leafSchema(), tag);
+    return wrap(
+        chain.get(index),
+        level(chain, index),
+        inner,
+        null,
+        tagged(siblingCopy(chain, index), tag));
+  }
+
+  /**
+   * The object with one more property, named after the chain, so that two chains never write the
+   * same inline object and a generator that names an inline object by its content cannot fold the
+   * chains onto one model. A reference is left as it is.
+   */
+  @SuppressWarnings("unchecked")
+  private static Map<String, Object> tagged(Map<String, Object> schema, String tag) {
+    Object properties = schema.get("properties");
+    if (properties instanceof Map) {
+      Map<String, Object> copy = new LinkedHashMap<>((Map<String, Object>) properties);
+      copy.put("from" + tag, obj("type", "string"));
+      Map<String, Object> out = new LinkedHashMap<>(schema);
+      out.put("properties", copy);
+      return out;
+    }
+    return schema;
   }
 
   /** The chain from an index on, with each wrapper a component that references the next. */

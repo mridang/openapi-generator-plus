@@ -470,62 +470,104 @@ class ShapeMatrixGeneratorTest {
   @Test
   void theRealSpecShapesAreWrittenInBothDocuments() {
     for (Version version : Version.values()) {
-      JsonNode written = fixture(version).written();
-      JsonNode union = written.at("/components/schemas/RealUnionInAllOf/allOf/0/oneOf");
-      assertEquals(2, union.size(), version + " union in allOf");
+      JsonNode schemas = fixture(version).written().at("/components/schemas");
+      assertEquals(
+          2,
+          schemas.at("/RealUnionInAllOf/allOf/0/oneOf").size(),
+          version + " union inside an allOf");
+      assertEquals(
+          2,
+          schemas.at("/RealUnionPropertyInAllOf/properties/item/allOf/0/oneOf").size(),
+          version + " union property wrapped in allOf");
       assertEquals(
           "object",
-          written.at("/components/schemas/RealInlineObjectInAllOf/allOf/1/type").asText(),
+          schemas.at("/RealInlineObjectInAllOf/allOf/1/type").asText(),
           version + " inline object in allOf");
+      for (String property : List.of("metadata", "tags", "details", "state")) {
+        assertTrue(
+            schemas
+                .at("/RealInlineWrappedProperties/allOf/1/properties/" + property + "/allOf/1")
+                .has("description"),
+            version + " wrapped " + property);
+      }
       assertEquals(
           "object",
-          written
-              .at("/components/schemas/RealInlineArrayItemInAllOf/allOf/1/properties/entries/items/type")
+          schemas
+              .at(
+                  "/RealInlineArrayItemInAllOf/allOf/1/properties/registrants/items/allOf/0/type")
               .asText(),
           version + " inline array item in allOf");
       assertEquals(
-          "array",
-          written.at("/components/schemas/RealArrayInAllOf/allOf/0/type").asText(),
-          version + " array in allOf");
+          "object",
+          schemas.at("/RealInlineArrayItemInAllOf/allOf/1/properties/entries/items/type").asText(),
+          version + " inline array item object in allOf");
+      assertEquals(
+          "array", schemas.at("/RealArrayInAllOf/allOf/0/type").asText(), version + " array");
+      assertEquals(
+          "type",
+          schemas.at("/RealRestriction/discriminator/propertyName").asText(),
+          version + " discriminator without a mapping on a parent");
+      assertEquals(
+          "#/components/schemas/RealRestriction",
+          schemas.at("/RealWeeklyRestriction/allOf/0/$ref").asText(),
+          version + " child of a discriminated parent");
+      assertEquals(
+          "#/components/schemas/RealJobAction",
+          schemas.at("/RealAnyAction/discriminator/mapping/process_automation").asText(),
+          version + " mapping to an allOf child");
       assertEquals(
           "kind",
-          written.at("/components/schemas/RealDiscriminatedChild/discriminator/propertyName")
-              .asText(),
+          schemas.at("/RealDiscriminatedChild/discriminator/propertyName").asText(),
           version + " discriminator on a child of a union");
       assertEquals(
           "#/components/schemas/RealDiscriminatedChild",
-          written.at("/components/schemas/RealUnionOfDiscriminatedChild/oneOf/0/$ref").asText(),
+          schemas.at("/RealUnionOfDiscriminatedChild/oneOf/0/$ref").asText(),
           version + " union of a discriminated child");
       assertEquals(
           "first",
-          written.at("/components/schemas/RealRequiredInChild/allOf/1/required/0").asText(),
+          schemas.at("/RealRequiredInChild/allOf/1/required/0").asText(),
           version + " required in the child of allOf");
       assertEquals(
-          0,
-          written.at("/components/schemas/RealEmptyBodyUnion/oneOf/0").size(),
-          version + " empty member");
+          "integer",
+          schemas.at("/RealRequiredRedeclaredInChild/allOf/1/properties/first/type").asText(),
+          version + " redeclared and required in the child of allOf");
       assertEquals(
-          "string",
-          written.at("/components/schemas/RealStringWithProperties/type").asText(),
-          version + " string with properties");
+          0, schemas.at("/RealEmptyBodyUnion/oneOf/0").size(), version + " empty member");
+      assertEquals(
+          "#/components/schemas/RealEmptyObject",
+          schemas.at("/RealEmptyObjectMappedUnion/discriminator/mapping/empty").asText(),
+          version + " mapping to an empty variant");
+      assertEquals(
+          "string", schemas.at("/RealStringWithProperties/type").asText(), version + " string");
       assertTrue(
-          written.at("/components/schemas/RealStringWithProperties/properties/unit").isObject(),
+          schemas.at("/RealStringWithProperties/properties/paypal").isObject(),
           version + " string with properties");
-      JsonNode symbols = written.at("/components/schemas/RealSymbolEnum/enum");
-      assertEquals(ShapeMatrixGenerator.SYMBOL_ENUM_VALUES.size(), symbols.size(), version + " symbols");
+      JsonNode symbols = schemas.at("/RealSymbolEnum/enum");
+      assertEquals(
+          ShapeMatrixGenerator.SYMBOL_ENUM_VALUES.size(), symbols.size(), version + " symbols");
       for (int i = 0; i < symbols.size(); i++) {
         assertEquals(
-            ShapeMatrixGenerator.SYMBOL_ENUM_VALUES.get(i), symbols.get(i).asText(), version + " " + i);
+            ShapeMatrixGenerator.SYMBOL_ENUM_VALUES.get(i),
+            symbols.get(i).asText(),
+            version + " " + i);
       }
+      assertTrue(
+          schemas.at("/RealSymbolEnumHolder/properties").has("$template"),
+          version + " property named with a leading $");
       assertEquals(
           "anyOf",
-          written.at("/components/schemas/RealAnyOfInOneOf/oneOf/0").fieldNames().next(),
+          schemas.at("/RealAnyOfInOneOf/oneOf/0").fieldNames().next(),
           version + " anyOf in oneOf");
       for (String slot : List.of("array/items", "map/additionalProperties")) {
         JsonNode members =
-            written.at("/components/schemas/RealNullableUnionHolder/properties/" + slot + "/oneOf");
-        assertEquals("null", members.get(2).get("type").asText(), version + " nullable union " + slot);
+            schemas.at("/RealNullableUnionHolder/properties/" + slot + "/oneOf");
+        assertEquals(
+            "null", members.get(2).get("type").asText(), version + " nullable union " + slot);
       }
+      assertEquals(
+          "#/components/schemas/RealRestriction/properties/type",
+          schemas.at("/RealRefInsideComponent/properties/type/$ref").asText(),
+          version + " reference inside a component");
     }
   }
 

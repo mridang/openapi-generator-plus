@@ -96,6 +96,21 @@ class ShapeMatrixNestingTest {
     assertEquals("#/components/schemas/NestSibling1", sibling.get("$ref"));
   }
 
+  @Test
+  void noTwoInlineChainsWriteTheSameLeaf() {
+    Map<String, Object> schemas = ShapeMatrixNesting.schemas();
+    Map<String, Object> array =
+        child(
+            child(schemas, ShapeMatrixNesting.name(Form.INLINE, List.of(Kind.ARRAY))), "items");
+    Map<String, Object> map =
+        child(
+            child(schemas, ShapeMatrixNesting.name(Form.INLINE, List.of(Kind.MAP))),
+            "additionalProperties");
+    assertTrue(child(array, "properties").containsKey("fromNestInlineArray"));
+    assertTrue(child(map, "properties").containsKey("fromNestInlineMap"));
+    assertFalse(array.equals(map));
+  }
+
   @SuppressWarnings("unchecked")
   private static Map<String, Object> child(Map<String, Object> parent, String key) {
     Object value = parent.get(key);
