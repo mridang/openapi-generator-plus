@@ -780,6 +780,13 @@ class BetterDartCodegenTest {
     assertEquals("create", codegen.toEnumVarName("create", "string"));
   }
 
+  @Test
+  @DisplayName("an enum constant named override takes a suffix so it does not hide the annotation")
+  void anEnumConstantNamedOverrideGetsASuffix() {
+    final BetterDartCodegen codegen = new BetterDartCodegen();
+    assertEquals("override2", codegen.toEnumVarName("override", "string"));
+  }
+
 
   @Test
   @DisplayName("the value a parameter hands to the serializer is spelled by its date shape")
