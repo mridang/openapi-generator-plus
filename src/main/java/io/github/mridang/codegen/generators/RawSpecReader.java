@@ -596,7 +596,7 @@ public final class RawSpecReader {
     @SuppressFBWarnings(
             value = "PATH_TRAVERSAL_IN",
             justification = "The location is the input specification the generator was asked to read")
-    @Nullable private static JsonNode read(@Nullable final String location) {
+    @Nullable static JsonNode read(@Nullable final String location) {
         if (location == null) {
             return null;
         }
