@@ -590,6 +590,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                             "test/TransportOptionsTests.mustache",
                             testDir,
                             "TransportOptionsTests.swift");
+            filePlan.add("test/SecretStringTests.mustache", testDir, "SecretStringTests.swift");
             filePlan.add(
                             "test/HeaderSelectorTests.mustache",
                             testDir,
