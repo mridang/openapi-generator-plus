@@ -1,3 +1,5 @@
+use Petstore::Client::SecretString
+
 module Petstore::Client::Models
   module DossierSeconds
     class Composite

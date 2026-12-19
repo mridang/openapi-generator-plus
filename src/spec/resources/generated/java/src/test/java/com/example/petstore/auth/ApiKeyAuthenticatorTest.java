@@ -16,6 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.example.petstore.SecretString;
 import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -414,5 +415,18 @@ class ApiKeyAuthenticatorTest {
     ApiKeyAuthenticator auth =
         new ApiKeyAuthenticator("http://localhost", "session", value, ApiKeyLocation.COOKIE);
     assertEquals(value, auth.getCookieParams().get("session"));
+  }
+
+  @Test
+  @DisplayName("a key given as a secret is sent as the same value and never printed")
+  void aSecretKeyIsSentAsTheSameValue() {
+    ApiKeyAuthenticator auth =
+        new ApiKeyAuthenticator(
+            "https://api.example.com",
+            "X-API-Key",
+            new SecretString("abc123"),
+            ApiKeyLocation.HEADER);
+    assertEquals("abc123", auth.getAuthHeaders().get("X-API-Key"));
+    assertFalse(auth.toString().contains("abc123"));
   }
 }

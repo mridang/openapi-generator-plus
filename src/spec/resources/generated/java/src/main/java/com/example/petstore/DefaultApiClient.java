@@ -395,7 +395,10 @@ public final class DefaultApiClient implements ApiClient {
     java.util.HashSet<String> s = new java.util.HashSet<>();
     s.add("authorization");
     s.add("cookie");
+    s.add("proxy-authenticate");
     s.add("proxy-authorization");
+    s.add("set-cookie");
+    s.add("www-authenticate");
     s.add("x-api-key");
     s.add("x-internal-key");
     s.add("x-legacy-key");
@@ -2121,8 +2124,8 @@ public final class DefaultApiClient implements ApiClient {
      * contains key, token or secret is a credential whatever put it there. */
     return sensitiveHeaders.contains(lower)
         || lower.contains("key")
-        || lower.contains("token")
-        || lower.contains("secret");
+        || lower.contains("secret")
+        || lower.contains("token");
   }
 
   /**

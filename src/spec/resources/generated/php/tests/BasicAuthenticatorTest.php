@@ -485,3 +485,9 @@ test('a malformed credential fails at construction and the string form masks the
     expect($printed)->toContain('***');
     expect($printed)->toContain('Mufasa');
 })->group('authdigest706');
+
+test('a secret password is accepted like the plain password and sent as its value', function (): void {
+    $auth = new BasicAuthenticator('https://api.example.com', 'alice', new \PetstoreClient\SecretString('s3cret'));
+    expect($auth->getAuthHeaders()['Authorization'])->toBe('Basic YWxpY2U6czNjcmV0');
+    expect(print_r($auth, true))->not->toContain('s3cret');
+});

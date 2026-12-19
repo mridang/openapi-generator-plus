@@ -2508,9 +2508,13 @@ extension DefaultApiClient {
   /// handler routes through `URLRequest.setValue(nil, forHTTPHeaderField:)`
   /// which is itself case-insensitive on header names.
   static let sensitiveRedirectHeaders: [String] = [
-    "Authorization",
-    "Cookie",
-    "Proxy-Authorization",
+    "authorization",
+    "cookie",
+    "proxy-authenticate",
+    "proxy-authorization",
+    "set-cookie",
+    "www-authenticate",
+
     "X-API-Key",
     "X-Internal-Key",
     "X-Legacy-Key",
@@ -2526,7 +2530,7 @@ extension DefaultApiClient {
     if sensitiveRedirectHeaders.contains(where: { $0.lowercased() == lower }) {
       return true
     }
-    return lower.contains("key") || lower.contains("token") || lower.contains("secret")
+    return lower.contains("key") || lower.contains("secret") || lower.contains("token")
   }
 
   /// The message for a redirect chain longer than the hop cap.

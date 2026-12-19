@@ -294,11 +294,15 @@ public sealed class TransportOptions
 
     private static bool IsSensitiveHeader(string name)
     {
-        string upper = name.ToUpperInvariant();
-        return upper is "AUTHORIZATION" or "PROXY-AUTHORIZATION" or "COOKIE"
-            || upper.Contains("KEY", StringComparison.Ordinal)
-            || upper.Contains("TOKEN", StringComparison.Ordinal)
-            || upper.Contains("SECRET", StringComparison.Ordinal);
+        return name.Equals("authorization", StringComparison.OrdinalIgnoreCase)
+            || name.Equals("cookie", StringComparison.OrdinalIgnoreCase)
+            || name.Equals("proxy-authenticate", StringComparison.OrdinalIgnoreCase)
+            || name.Equals("proxy-authorization", StringComparison.OrdinalIgnoreCase)
+            || name.Equals("set-cookie", StringComparison.OrdinalIgnoreCase)
+            || name.Equals("www-authenticate", StringComparison.OrdinalIgnoreCase)
+            || name.Contains("key", StringComparison.OrdinalIgnoreCase)
+            || name.Contains("secret", StringComparison.OrdinalIgnoreCase)
+            || name.Contains("token", StringComparison.OrdinalIgnoreCase);
     }
 }
 

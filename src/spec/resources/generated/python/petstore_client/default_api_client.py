@@ -1591,7 +1591,10 @@ class DefaultApiClient:
         [
             "authorization",
             "cookie",
+            "proxy-authenticate",
             "proxy-authorization",
+            "set-cookie",
+            "www-authenticate",
             "x-api-key",
             "x-internal-key",
             "x-legacy-key",

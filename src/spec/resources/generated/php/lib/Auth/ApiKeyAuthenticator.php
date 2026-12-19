@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace PetstoreClient\Auth;
 
 use PetstoreClient\CancellationToken;
+use PetstoreClient\SecretString;
 
 /**
  * Authenticator for API key authentication. Supports sending the key
@@ -26,7 +27,7 @@ class ApiKeyAuthenticator extends BaseAuthenticator
 {
     private readonly string $host;
     private readonly string $keyParamName;
-    private readonly ?string $apiKey;
+    private readonly ?SecretString $apiKey;
     private readonly ApiKeyLocation $location;
 
     /** @var (\Closure(): string)|null */
@@ -45,10 +46,13 @@ class ApiKeyAuthenticator extends BaseAuthenticator
     public function __construct(
         string $host,
         string $keyParamName,
-        #[\SensitiveParameter] ?string $apiKey,
+        #[\SensitiveParameter] string|SecretString|null $apiKey,
         ApiKeyLocation $location,
         ?\Closure $apiKeyProvider = null
     ) {
+        if ($apiKey instanceof SecretString) {
+            $apiKey = $apiKey->expose();
+        }
         if ($apiKey !== null && $apiKeyProvider instanceof \Closure) {
             throw new \InvalidArgumentException('Pass either an API key or an API key provider, not both');
         }
@@ -68,7 +72,7 @@ class ApiKeyAuthenticator extends BaseAuthenticator
         }
         $this->host = $host;
         $this->keyParamName = $keyParamName;
-        $this->apiKey = $apiKey;
+        $this->apiKey = $apiKey === null ? null : new SecretString($apiKey);
         $this->location = $location;
         $this->apiKeyProvider = $apiKeyProvider;
     }
@@ -108,8 +112,8 @@ class ApiKeyAuthenticator extends BaseAuthenticator
     /** The key to send: the one passed or read from the environment, or the provider's current one. */
     private function currentKey(): string
     {
-        if ($this->apiKey !== null) {
-            return $this->apiKey;
+        if ($this->apiKey instanceof \PetstoreClient\SecretString) {
+            return $this->apiKey->expose();
         }
         $provider = $this->apiKeyProvider;
         assert($provider instanceof \Closure);

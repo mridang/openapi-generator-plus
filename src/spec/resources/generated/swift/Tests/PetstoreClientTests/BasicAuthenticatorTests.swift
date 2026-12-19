@@ -586,4 +586,13 @@ import Testing
         == "DigestAuthenticator(host: https://api.example.com, username: alice, password: ***)")
     #expect(String(reflecting: auth) == String(describing: auth))
   }
+
+  @Test("a secret password is sent as its value and never printed")
+  func testASecretPasswordIsSentAsItsValueAndNeverPrinted() async throws {
+    let auth = try BasicAuthenticator(
+      host: "https://api.example.com", username: "alice", password: SecretString("s3cret"))
+    let headers = await auth.authHeaders()
+    #expect(headers["Authorization"] == "Basic YWxpY2U6czNjcmV0")
+    #expect(!String(describing: auth).contains("s3cret"))
+  }
 }

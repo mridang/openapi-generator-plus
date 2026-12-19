@@ -45,7 +45,10 @@ import { base64Encode, concatBytes, utf8Bytes, utf8Text } from "./bytes.js";
 export const SENSITIVE_HEADER_NAMES: ReadonlySet<string> = new Set<string>([
   "authorization",
   "cookie",
+  "proxy-authenticate",
   "proxy-authorization",
+  "set-cookie",
+  "www-authenticate",
   "x-api-key",
   "x-internal-key",
   "x-legacy-key",

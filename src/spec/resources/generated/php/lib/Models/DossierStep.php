@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 namespace PetstoreClient\Models;
 
+use PetstoreClient\SecretString;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 
 class DossierStep implements \Ds\Hashable, \Stringable

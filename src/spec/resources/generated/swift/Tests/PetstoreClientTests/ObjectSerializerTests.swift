@@ -419,7 +419,7 @@ import Testing
   @Test("a password format property is masked in to string and kept on the wire")
   func testAPasswordFormatPropertyIsMaskedInToStringAndKeptOnTheWire() throws {
     let secret = ["hunter", "-", "two"].joined()
-    let account = Account(username: "u", password: secret)
+    let account = Account(username: "u", password: SecretString(secret))
     var dumped = ""
     dump(account, to: &dumped)
     #expect(dumped.contains("***"))

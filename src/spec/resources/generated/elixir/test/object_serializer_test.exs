@@ -249,7 +249,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
       json =
         PetstoreClient.ObjectSerializer.serialize(%PetstoreClient.Models.Account{
           username: "u",
-          password: "p"
+          password: PetstoreClient.SecretString.new("p")
         })
 
       assert Jason.decode!(json)["password"] == "p"
@@ -263,12 +263,15 @@ defmodule PetstoreClient.ObjectSerializerTest do
           "Account"
         )
 
-      assert decoded.password == "p"
+      assert PetstoreClient.SecretString.expose(decoded.password) == "p"
     end
 
     @tag bhv: "langelixir058"
     test "a model without its own serialisation function is passed through unchanged as a body" do
-      account = %PetstoreClient.Models.Account{username: "u", password: "p"}
+      account = %PetstoreClient.Models.Account{
+        username: "u",
+        password: PetstoreClient.SecretString.new("p")
+      }
 
       assert PetstoreClient.ObjectSerializer.prepare_body(account, PetstoreClient.Models.Account) ==
                account
@@ -276,9 +279,16 @@ defmodule PetstoreClient.ObjectSerializerTest do
 
     @tag bhv: "serializationobject007"
     test "a password format property is masked in to String and kept on the wire" do
-      account = %PetstoreClient.Models.Account{username: "u", password: "hunter2"}
+      account = %PetstoreClient.Models.Account{
+        username: "u",
+        password: PetstoreClient.SecretString.new("hunter2")
+      }
 
       refute inspect(account) =~ "hunter2"
+
+      assert Jason.decode!(PetstoreClient.ObjectSerializer.serialize(account))["password"] ==
+               "hunter2"
+
       assert inspect(account) =~ "username"
     end
 
@@ -1727,7 +1737,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
 
       round = PetstoreClient.ObjectSerializer.deserialize(json, "Account")
       assert round.id == 7
-      assert round.password == "p"
+      assert PetstoreClient.SecretString.expose(round.password) == "p"
     end
 
     @tag bhv: "serializationobject219"

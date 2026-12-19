@@ -1258,9 +1258,12 @@ func newPolicyClient(opts *TransportOptions, transport http.RoundTripper) *http.
 // `apiKey, in: header` so cross-origin redirects also strip caller-provided
 // API-key headers even when the key is not literally named "Authorization".
 var sensitiveHeaderAllowlist = []string{
-	"Authorization",
-	"Cookie",
-	"Proxy-Authorization",
+	"authorization",
+	"cookie",
+	"proxy-authenticate",
+	"proxy-authorization",
+	"set-cookie",
+	"www-authenticate",
 	"X-API-Key",
 	"X-Internal-Key",
 	"X-Legacy-Key",

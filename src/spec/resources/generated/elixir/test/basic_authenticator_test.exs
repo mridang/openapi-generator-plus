@@ -6,6 +6,18 @@ defmodule PetstoreClient.Auth.BasicAuthenticatorTest do
   alias PetstoreClient.Auth.BearerAuthenticator
 
   describe "BasicAuthenticator" do
+    test "a secret password is sent as its value and never printed" do
+      auth =
+        BasicAuthenticator.new(
+          "https://api.example.com",
+          "alice",
+          PetstoreClient.SecretString.new("s3cret")
+        )
+
+      assert BasicAuthenticator.auth_headers(auth)["Authorization"] == "Basic YWxpY2U6czNjcmV0"
+      refute inspect(auth) =~ "s3cret"
+    end
+
     @tag bhv: "auth036"
     test "a Basic authenticator rejects a username containing a colon with an error" do
       assert_raise ArgumentError, ~r/must not contain ':'/, fn ->

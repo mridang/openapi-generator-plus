@@ -9,12 +9,17 @@
 
 import { BasicAuthenticator } from "./basic-authenticator.js";
 import { resolveCredential } from "./credentials.js";
+import type { SecretString } from "../secret-string.js";
 
 /**
  * Scheme-specific authenticator for the petStoreBasic security scheme.
  */
 export class PetStoreBasicAuthenticator extends BasicAuthenticator {
-  constructor(host: string, username?: string, password?: string) {
+  constructor(
+    host: string,
+    username?: string,
+    password?: string | SecretString,
+  ) {
     super(
       host,
       resolveCredential(

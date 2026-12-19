@@ -656,4 +656,31 @@ class OAuth2ClientCredentialsAuthenticatorTest {
             com.example.petstore.errors.NetworkException.class, auth::getAuthHeaders);
     assertTrue(thrown == failure, "the same exception instance must reach the caller");
   }
+
+  @Test
+  @DisplayName("a client secret held as a SecretString is sent as its value and never printed")
+  void aSecretClientSecretIsSentAsItsValueAndNeverPrinted() {
+    AtomicReference<String> capturedBody = new AtomicReference<>();
+    ApiClient client =
+        (method, url, headers, body) -> {
+          capturedBody.set(body != null ? body.toString() : "");
+          return new ApiHttpResponse(
+              200,
+              "{\"access_token\":\"at\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
+        };
+    OAuth2ClientCredentialsAuthenticator auth =
+        new OAuth2ClientCredentialsAuthenticator(
+            "https://api.example.com",
+            "my-client-id",
+            new com.example.petstore.SecretString("my-secret-value"),
+            "https://auth.example.com/token",
+            List.of("read"));
+    auth.setApiClient(client);
+
+    auth.getAuthHeaders();
+
+    assertTrue(capturedBody.get().contains("client_secret=my-secret-value"));
+    assertTrue(!auth.toString().contains("my-secret-value"));
+  }
 }

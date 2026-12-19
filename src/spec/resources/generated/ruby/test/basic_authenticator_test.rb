@@ -15,6 +15,12 @@ require 'petstore_client'
 describe Petstore::Client::Auth::BasicAuthenticator do
   parallelize_me!
 
+  it 'a secret password is accepted like the plain password and sent as its value' do
+    auth = Petstore::Client::Auth::BasicAuthenticator.new('https://api.example.com', 'alice', Petstore::Client::SecretString.new('s3cret'))
+    _(auth.auth_headers['Authorization']).must_equal 'Basic YWxpY2U6czNjcmV0'
+    _(auth.inspect).wont_include 's3cret'
+  end
+
   # bhv: authbasic013
   it 'explicit credentials win over the environment' do
     prefix = Petstore::Client::Auth::BaseAuthenticator::ENV_PREFIX

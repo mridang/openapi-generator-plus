@@ -10,12 +10,13 @@
 import { ApiKeyAuthenticator } from "./api-key-authenticator.js";
 import { ApiKeyLocation } from "./api-key-location.js";
 import { resolveCredential } from "./credentials.js";
+import type { SecretString } from "../secret-string.js";
 
 /**
  * Scheme-specific authenticator for the apiKeyHeader security scheme.
  */
 export class ApiKeyHeaderAuthenticator extends ApiKeyAuthenticator {
-  constructor(host: string, apiKey?: string) {
+  constructor(host: string, apiKey?: string | SecretString) {
     super(
       host,
       "X-API-Key",

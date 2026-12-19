@@ -19,6 +19,7 @@ import (
 	"testing"
 
 	"petstore/pkg/auth"
+	"petstore/pkg/secret"
 )
 
 // mustBearer builds a BearerAuthenticator from a token the test knows is
@@ -393,5 +394,19 @@ func TestBearerAuthenticator_AHeaderValueRefusedForALineBreakOrNULByteIsNotRepea
 	}
 	if strings.Contains(err.Error(), "Injected") {
 		t.Errorf("expected the refused token kept out of the error, got %q", err.Error())
+	}
+}
+
+func TestBearerAuthenticator_ASecretTokenIsSentAsItsValueAndNeverPrinted(t *testing.T) {
+	t.Parallel()
+	a, err := auth.NewBearerAuthenticatorFromSecret("https://api.example.com", secret.NewSecretString("opaque-value"))
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if got := a.AuthHeaders()["Authorization"]; got != "Bearer opaque-value" {
+		t.Errorf("unexpected header %q", got)
+	}
+	if strings.Contains(fmt.Sprintf("%v %+v %#v", a, a, a), "opaque-value") {
+		t.Errorf("the authenticator printed the token")
 	}
 }

@@ -10,8 +10,10 @@
 
 package com.example.petstore.auth;
 
+import com.example.petstore.SecretString;
 import java.util.Collections;
 import java.util.Map;
+import javax.annotation.Nullable;
 
 /**
  * Authenticator for API key authentication. Supports sending the key as a header, query parameter,
@@ -21,7 +23,7 @@ public final class ApiKeyAuthenticator extends BaseAuthenticator {
 
   private final String host;
   private final String keyParamName;
-  private final String apiKey;
+  @Nullable private final SecretString apiKeySecret;
   private final ApiKeyLocation location;
 
   /**
@@ -34,9 +36,22 @@ public final class ApiKeyAuthenticator extends BaseAuthenticator {
    */
   public ApiKeyAuthenticator(
       String host, String keyParamName, String apiKey, ApiKeyLocation location) {
+    this(host, keyParamName, apiKey == null ? null : new SecretString(apiKey), location);
+  }
+
+  /**
+   * Creates an API key authenticator from a secret.
+   *
+   * @param host the base URL of the API
+   * @param keyParamName the name of the header, query parameter, or cookie carrying the key
+   * @param apiKey the API key value
+   * @param location where the API key is sent on each request
+   */
+  public ApiKeyAuthenticator(
+      String host, String keyParamName, @Nullable SecretString apiKey, ApiKeyLocation location) {
     this.host = host;
     this.keyParamName = keyParamName;
-    this.apiKey = apiKey;
+    this.apiKeySecret = apiKey;
     this.location = location;
     validateApiKey();
   }
@@ -47,6 +62,7 @@ public final class ApiKeyAuthenticator extends BaseAuthenticator {
   }
 
   private void validateApiKey() {
+    final String apiKey = apiKeySecret == null ? null : apiKeySecret.expose();
     /* Validation applies to ALL locations: empty/whitespace API keys
      * are always a programmer error; CR/LF/NUL would either inject
      * HTTP headers (HEADER location) or break URL/cookie construction
@@ -101,7 +117,8 @@ public final class ApiKeyAuthenticator extends BaseAuthenticator {
     if (location != ApiKeyLocation.HEADER) {
       return Collections.emptyMap();
     }
-    return Collections.singletonMap(keyParamName, apiKey);
+    return Collections.singletonMap(
+        keyParamName, java.util.Objects.requireNonNull(apiKeySecret).expose());
   }
 
   @Override
@@ -109,7 +126,8 @@ public final class ApiKeyAuthenticator extends BaseAuthenticator {
     if (location != ApiKeyLocation.QUERY) {
       return Collections.emptyMap();
     }
-    return Collections.singletonMap(keyParamName, apiKey);
+    return Collections.singletonMap(
+        keyParamName, java.util.Objects.requireNonNull(apiKeySecret).expose());
   }
 
   @Override
@@ -117,7 +135,8 @@ public final class ApiKeyAuthenticator extends BaseAuthenticator {
     if (location != ApiKeyLocation.COOKIE) {
       return Collections.emptyMap();
     }
-    return Collections.singletonMap(keyParamName, apiKey);
+    return Collections.singletonMap(
+        keyParamName, java.util.Objects.requireNonNull(apiKeySecret).expose());
   }
 
   /**

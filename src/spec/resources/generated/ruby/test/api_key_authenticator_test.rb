@@ -341,4 +341,12 @@ describe Petstore::Client::Auth::ApiKeyAuthenticator do
     )
     _(auth.query_params).must_equal({ 'api_key' => 'abc123' })
   end
+
+  it 'a secret key is accepted like the plain key and sent as its value' do
+    auth = Petstore::Client::Auth::ApiKeyAuthenticator.new(
+      'https://api.example.com', 'api_key', Petstore::Client::SecretString.new('abc123'), Petstore::Client::Auth::ApiKeyLocation::QUERY
+    )
+    _(auth.query_params).must_equal({ 'api_key' => 'abc123' })
+    _(auth.inspect).wont_include 'abc123'
+  end
 end

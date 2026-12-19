@@ -511,3 +511,19 @@ fn a_header_value_refused_for_a_line_break_or_nul_byte_is_not_repeated_in_the_er
         Ok(_) => panic!("a key with a line break must be refused"),
     }
 }
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_secret_key_is_sent_as_its_value_and_never_printed() {
+    use petstore::SecretString;
+
+    let auth = ApiKeyAuthenticator::new(
+        "https://api.example.com",
+        "X-Api-Key",
+        SecretString::new("abc123"),
+        ApiKeyLocation::Header,
+    )
+    .unwrap();
+    let headers = auth.auth_headers().await;
+    assert_eq!(headers.get("X-Api-Key").map(|s| s.as_str()), Some("abc123"));
+    assert!(!format!("{:?}", auth).contains("abc123"));
+}

@@ -221,8 +221,15 @@ def _validated_call_headers(
 
 
 _REDACTED = "***"
-_SENSITIVE_HEADER_NAMES = ("authorization", "proxy-authorization", "cookie")
-_SENSITIVE_HEADER_FRAGMENTS = ("key", "token", "secret")
+_SENSITIVE_HEADER_NAMES = (
+    "authorization",
+    "cookie",
+    "proxy-authenticate",
+    "proxy-authorization",
+    "set-cookie",
+    "www-authenticate",
+)
+_SENSITIVE_HEADER_FRAGMENTS = ("key", "secret", "token")
 
 
 def _is_sensitive_header(name: str) -> bool:

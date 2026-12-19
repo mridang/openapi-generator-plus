@@ -9,6 +9,8 @@
 
 package com.example.petstore.auth
 
+import com.example.petstore.SecretString
+
 /**
  * Authenticator for API key authentication. Supports sending the key
  * as a header, query parameter, or cookie.
@@ -52,18 +54,32 @@ open class ApiKeyAuthenticator internal constructor(
         apiKeyProvider: (suspend () -> String)? = null,
     ) : this(host, keyParamName, apiKey, location, apiKeyProvider, "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY")
 
-    private val apiKey: String? =
-        if (apiKeyProvider != null) {
-            require(apiKey == null) { "Pass either apiKey or apiKeyProvider, not both" }
-            null
-        } else {
-            apiKey ?: CredentialEnvironment.read(environmentVariable) ?: throw IllegalArgumentException(
-                "An API key for '$keyParamName' is required: pass one, pass an apiKeyProvider or set $environmentVariable",
-            )
-        }
+    private val apiKeySecret: SecretString? =
+        (
+            if (apiKeyProvider != null) {
+                require(apiKey == null) { "Pass either apiKey or apiKeyProvider, not both" }
+                null
+            } else {
+                apiKey ?: CredentialEnvironment.read(environmentVariable) ?: throw IllegalArgumentException(
+                    "An API key for '$keyParamName' is required: pass one, pass an apiKeyProvider or set $environmentVariable",
+                )
+            }
+        )?.let { SecretString(it) }
+
+    /**
+     * Creates an authenticator whose key is a secret.
+     *
+     * @param host the base URL of the API
+     * @param keyParamName the name of the header, query parameter, or cookie carrying the key
+     * @param apiKey the API key value
+     * @param location where the API key is sent on each request
+     * @throws IllegalArgumentException if the key is not a valid value for its location
+     */
+    constructor(host: String, keyParamName: String, apiKey: SecretString, location: ApiKeyLocation) :
+        this(host, keyParamName, apiKey.expose(), location, null)
 
     init {
-        this.apiKey?.let { validateKey(it) }
+        this.apiKeySecret?.let { validateKey(it.expose()) }
     }
 
     private fun validateKey(apiKey: String) {
@@ -98,11 +114,11 @@ open class ApiKeyAuthenticator internal constructor(
      * query and cookie accessors are not suspending, so a provider's value is fetched by
      * getAuthHeaders (which runs first on every request) and kept for them. */
     @Volatile
-    private var current: String? = this.apiKey
+    private var current: String? = this.apiKeySecret?.expose()
 
     private suspend fun currentKey(): String {
         val provider = apiKeyProvider
-        if (this.apiKey == null && provider != null) {
+        if (this.apiKeySecret == null && provider != null) {
             val fresh = provider.invoke()
             validateKey(fresh)
             current = fresh

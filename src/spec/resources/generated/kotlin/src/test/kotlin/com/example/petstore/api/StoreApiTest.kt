@@ -328,7 +328,7 @@ class StoreApiTest {
             val api =
                 capturingStoreApi("""{"id":7,"username":"u","password":"p"}""", capture = { _, text -> sent = text })
 
-            val created = runBlocking { api.createAccount(Account(username = "u", password = "p")) }
+            val created = runBlocking { api.createAccount(Account(username = "u", password = SecretString("p"))) }
 
             assertTrue(sent.contains("\"password\":\"p\""), sent)
             assertEquals(7L, created.id)

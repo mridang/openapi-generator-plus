@@ -15,6 +15,8 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
+
+	"petstore/pkg/secret"
 )
 
 // ErrBasicAuthUsernameControlChar is returned by NewBasicAuthenticator when the
@@ -34,7 +36,7 @@ type BasicAuthenticator struct {
 	BaseAuthenticator
 	host     string
 	username string
-	password string
+	password secret.SecretString
 }
 
 // NewBasicAuthenticator creates an HTTP Basic authenticator.
@@ -66,8 +68,14 @@ func NewBasicAuthenticator(host, username, password string) (*BasicAuthenticator
 	return &BasicAuthenticator{
 		host:     host,
 		username: username,
-		password: password,
+		password: secret.NewSecretString(password),
 	}, nil
+}
+
+// NewBasicAuthenticatorFromSecret creates an HTTP Basic authenticator from a password held as a
+// SecretString. It validates the credential like NewBasicAuthenticator.
+func NewBasicAuthenticatorFromSecret(host, username string, password secret.SecretString) (*BasicAuthenticator, error) {
+	return NewBasicAuthenticator(host, username, password.Expose())
 }
 
 // Host returns the API base URL.
@@ -90,7 +98,7 @@ func (a BasicAuthenticator) GoString() string {
 
 // AuthHeaders returns the Basic authentication header.
 func (a *BasicAuthenticator) AuthHeaders() map[string]string {
-	encoded := base64.StdEncoding.EncodeToString([]byte(a.username + ":" + a.password))
+	encoded := base64.StdEncoding.EncodeToString([]byte(a.username + ":" + a.password.Expose()))
 	return map[string]string{
 		"Authorization": "Basic " + encoded,
 	}

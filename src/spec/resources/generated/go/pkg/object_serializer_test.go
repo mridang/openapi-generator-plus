@@ -32,6 +32,7 @@ import (
 	"fmt"
 	apierrors "petstore/pkg/errors"
 	"petstore/pkg/models"
+	"petstore/pkg/secret"
 )
 
 // Compile-time proof that the *SerializationException re-exported by this (main)
@@ -471,10 +472,10 @@ func TestObjectSerializer_AWriteOnlyPropertyIsDecoded(t *testing.T) {
 	if decoded.Id == nil || *decoded.Id != 7 {
 		t.Errorf("expected the read-only id 7 to be decoded, got %v", decoded.Id)
 	}
-	if decoded.Password == nil || *decoded.Password != "p" {
+	if decoded.Password == nil || decoded.Password.Expose() != "p" {
 		t.Errorf("expected the write-only password to be decoded, got %v", decoded.Password)
 	}
-	password := "p"
+	password := secret.NewSecretString("p")
 	data, err := json.Marshal(models.Account{Username: "u", Password: &password})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -3799,7 +3800,7 @@ func TestObjectSerializer_AReadOnlyPropertyIsDecoded(t *testing.T) {
 // bhv: serializationobject018
 func TestObjectSerializer_AWriteOnlyPropertyIsSerialized(t *testing.T) {
 	t.Parallel()
-	password := "p"
+	password := secret.NewSecretString("p")
 	data, err := serialize(models.Account{Username: "u", Password: &password})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -5042,9 +5043,9 @@ func TestObjectSerializer_ADateTimeKeepsANonUTCOffsetOnTheWireAndAZTimestampDeco
 // bhv: serialization112
 func TestObjectSerializer_APasswordPropertyIsMaskedInTheStringAndDebugFormsOfAModel(t *testing.T) {
 	t.Parallel()
-	password := "p@ss-word-value"
+	password := secret.NewSecretString("p@ss-word-value")
 	account := models.Account{Username: "user", Password: &password}
-	if rendered := fmt.Sprintf("%v %+v %#v", account, account, account); strings.Contains(rendered, password) {
+	if rendered := fmt.Sprintf("%v %+v %#v", account, account, account); strings.Contains(rendered, password.Expose()) {
 		t.Errorf("expected the password masked in printed forms, got %s", rendered)
 	}
 	data, err := serialize(account)
@@ -5941,11 +5942,11 @@ func TestObjectSerializer_AReadOnlyOrWriteOnlyPropertyHasNoWireEffectAndIsReadAn
 	if err := json.Unmarshal([]byte(`{"id":7,"username":"u","password":"p"}`), &decoded); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if decoded.Id == nil || *decoded.Id != 7 || decoded.Password == nil || *decoded.Password != "p" {
+	if decoded.Id == nil || *decoded.Id != 7 || decoded.Password == nil || decoded.Password.Expose() != "p" {
 		t.Errorf("expected the readOnly id and the writeOnly password to be decoded, got %+v", decoded)
 	}
 	id := int64(7)
-	password := "p"
+	password := secret.NewSecretString("p")
 	data, err := json.Marshal(models.Account{Id: &id, Username: "u", Password: &password})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)

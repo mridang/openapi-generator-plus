@@ -45,7 +45,8 @@ defmodule PetstoreClient.Auth.BasicAuthenticator do
       `SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD`.
 
   """
-  @spec new(String.t(), String.t() | nil, String.t() | nil) :: t()
+  @spec new(String.t(), String.t() | nil, String.t() | PetstoreClient.SecretString.t() | nil) ::
+          t()
   def new(host, username, password) do
     # An empty string counts as not passed, so each value is read from its environment variable.
     username =
@@ -78,7 +79,7 @@ defmodule PetstoreClient.Auth.BasicAuthenticator do
     %__MODULE__{
       host: host,
       username: username,
-      password: password
+      password: PetstoreClient.SecretString.new(password)
     }
   end
 
@@ -87,7 +88,8 @@ defmodule PetstoreClient.Auth.BasicAuthenticator do
 
   @impl true
   def auth_headers(%__MODULE__{} = self) do
-    encoded = Base.encode64("#{self.username}:#{self.password}")
+    password = PetstoreClient.SecretString.expose(self.password)
+    encoded = Base.encode64("#{self.username}:#{password}")
     %{"Authorization" => "Basic #{encoded}"}
   end
 

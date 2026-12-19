@@ -534,10 +534,7 @@ const MAX_RENDERED_BODY_BYTES: usize = 1024;
 /// two authentication challenges.
 fn is_secret_response_header(name: &str) -> bool {
     let lower = name.to_ascii_lowercase();
-    matches!(
-        lower.as_str(),
-        "set-cookie" | "www-authenticate" | "proxy-authenticate"
-    ) || crate::transport_options::is_sensitive_header(&lower)
+    crate::transport_options::is_sensitive_header(&lower)
 }
 
 /// Renders a response body for an error text: at most

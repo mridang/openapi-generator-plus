@@ -67,7 +67,10 @@ class DefaultApiClient internal constructor(
             setOf(
                 "authorization",
                 "cookie",
+                "proxy-authenticate",
                 "proxy-authorization",
+                "set-cookie",
+                "www-authenticate",
                 "x-api-key",
                 "x-internal-key",
                 "x-legacy-key",
@@ -83,8 +86,8 @@ class DefaultApiClient internal constructor(
             val lower = name.lowercase()
             return lower in SENSITIVE_HEADER_NAMES ||
                 lower.contains("key") ||
-                lower.contains("token") ||
-                lower.contains("secret")
+                lower.contains("secret") ||
+                lower.contains("token")
         }
     }
 

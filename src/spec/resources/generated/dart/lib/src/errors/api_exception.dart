@@ -545,11 +545,11 @@ class ApiException extends OpenAPIException {
   /// Header names whose value is a credential, shown as `***` by [toString].
   static const Set<String> _secretHeaderNames = {
     'authorization',
-    'proxy-authorization',
     'cookie',
+    'proxy-authenticate',
+    'proxy-authorization',
     'set-cookie',
     'www-authenticate',
-    'proxy-authenticate',
   };
 
   /// The rendered value of the header [name]: every value masked when it is a
@@ -567,8 +567,8 @@ class ApiException extends OpenAPIException {
     final lower = name.toLowerCase();
     return _secretHeaderNames.contains(lower) ||
         lower.contains('key') ||
-        lower.contains('token') ||
-        lower.contains('secret');
+        lower.contains('secret') ||
+        lower.contains('token');
   }
 
   /// The body as shown by [toString]: at most [_maxRenderedBodyBytes] bytes

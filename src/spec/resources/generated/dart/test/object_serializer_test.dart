@@ -1252,7 +1252,7 @@ void main() {
       tags: ['misc242'],
       () {
         final encoded = serialize(
-          const Account(id: 7, username: 'u', password: 'p'),
+          const Account(id: 7, username: 'u', password: SecretString('p')),
         );
         expect(
           jsonDecode(encoded),
@@ -1265,7 +1265,9 @@ void main() {
       'a write Only property is serialized',
       tags: ['serializationobject018'],
       () {
-        final encoded = serialize(const Account(username: 'u', password: 'p'));
+        final encoded = serialize(
+          const Account(username: 'u', password: SecretString('p')),
+        );
         expect(jsonDecode(encoded), equals({'username': 'u', 'password': 'p'}));
       },
     );
@@ -1279,7 +1281,8 @@ void main() {
           'username': 'u',
           'password': 'p',
         });
-        expect(decoded.password, equals('p'));
+        expect(decoded.password!.expose(), equals('p'));
+        expect(decoded.password.toString(), equals('***'));
       },
     );
 
@@ -1288,11 +1291,11 @@ void main() {
       tags: ['serializationobject007'],
       () {
         final secret = ['s', 'e', 'c', 'r', 'e', 't'].join();
-        final account = Account(username: 'u', password: secret);
+        final account = Account(username: 'u', password: SecretString(secret));
         expect(account.toString(), isNot(contains(secret)));
         expect(account.toString(), contains('password: ***'));
         expect(account.toString(), contains('username: u'));
-        expect(account.password, equals(secret));
+        expect(account.password!.expose(), equals(secret));
         expect(
           jsonDecode(serialize(account)),
           equals({'username': 'u', 'password': secret}),
@@ -5490,7 +5493,10 @@ void main() {
       'a password property is masked in the string and debug forms of a model',
       tags: ['serialization112'],
       () {
-        const account = Account(username: 'u', password: 'p-secret-value');
+        const account = Account(
+          username: 'u',
+          password: SecretString('p-secret-value'),
+        );
         expect(account.toString(), isNot(contains('p-secret-value')));
         expect(serialize(account), contains('"password":"p-secret-value"'));
       },

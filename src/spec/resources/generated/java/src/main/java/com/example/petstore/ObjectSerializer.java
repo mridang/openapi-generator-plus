@@ -180,6 +180,10 @@ public final class ObjectSerializer {
     if (value == null) {
       return "";
     }
+    if (value instanceof SecretString secret) {
+      /* A password parameter goes on the wire as the value it holds (D288). */
+      return secret.expose();
+    }
     if (value instanceof byte[] bytes) {
       /* OAS format: byte is RFC 4648 standard-alphabet base64 with
       padding, the same form model bodies already use. */
@@ -574,6 +578,7 @@ public final class ObjectSerializer {
         field) requires google.protobuf.Duration's decimal-seconds string
         form ("3600s"), not JavaTimeModule's numeric/ISO-8601 form. */
         .addModule(durationModule())
+        .addModule(secretModule())
         /* A set of unique strings or numbers has no iteration order, so it is
         written sorted: code point order for strings, numeric order for numbers. */
         .addModule(uniqueItemsModule())
@@ -1038,6 +1043,38 @@ public final class ObjectSerializer {
                       + parser.currentToken());
             }
             return parseDuration(text);
+          }
+        });
+    return module;
+  }
+
+  /**
+   * Build a Jackson module that writes a {@link SecretString} as the JSON string it holds and reads
+   * a JSON string back into one, so the wire bytes are the same as for a plain string (D288).
+   *
+   * @return the secret module
+   */
+  private static SimpleModule secretModule() {
+    SimpleModule module = new SimpleModule();
+    module.addSerializer(
+        SecretString.class,
+        new JsonSerializer<SecretString>() {
+          @Override
+          public void serialize(SecretString value, JsonGenerator gen, SerializerProvider provider)
+              throws IOException {
+            gen.writeString(value.expose());
+          }
+        });
+    module.addDeserializer(
+        SecretString.class,
+        new JsonDeserializer<SecretString>() {
+          @Override
+          public SecretString deserialize(JsonParser parser, DeserializationContext context)
+              throws IOException {
+            if (!parser.hasToken(JsonToken.VALUE_STRING)) {
+              return (SecretString) context.handleUnexpectedToken(SecretString.class, parser);
+            }
+            return new SecretString(parser.getText());
           }
         });
     return module;

@@ -707,4 +707,19 @@ class ApiKeyAuthenticatorTest {
         val auth = ApiKeyAuthenticator("https://api.example.com", "api_key", "key-value", ApiKeyLocation.QUERY)
         assertEquals("key-value", auth.getQueryParams()["api_key"])
     }
+
+    @Test
+    @DisplayName("a key given as a secret is sent as the same value and never printed")
+    fun aSecretKeyIsSentAsTheSameValue() =
+        runBlocking {
+            val auth =
+                ApiKeyAuthenticator(
+                    "https://api.example.com",
+                    "X-API-Key",
+                    SecretString("abc123"),
+                    ApiKeyLocation.HEADER,
+                )
+            assertEquals("abc123", auth.getAuthHeaders()["X-API-Key"])
+            assertFalse(auth.toString().contains("abc123"))
+        }
 }

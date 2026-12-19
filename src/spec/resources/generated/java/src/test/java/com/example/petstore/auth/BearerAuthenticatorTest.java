@@ -16,6 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.example.petstore.SecretString;
 import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -407,5 +408,13 @@ class BearerAuthenticatorTest {
   void printedOutputOfTheAuthenticatorHidesTheSecret() {
     String text = new BearerAuthenticator("http://localhost", "super-secret-token").toString();
     assertFalse(text.contains("super-secret-token"), text);
+  }
+
+  @Test
+  @DisplayName("a token given as a secret is sent as the same header and never printed")
+  void aSecretTokenIsSentAsTheSameHeader() {
+    BearerAuthenticator auth = new BearerAuthenticator(HOST, new SecretString("tok-1"));
+    assertEquals("Bearer tok-1", auth.getAuthHeaders().get("Authorization"));
+    assertFalse(auth.toString().contains("tok-1"));
   }
 }

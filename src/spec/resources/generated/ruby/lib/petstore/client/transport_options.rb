@@ -318,7 +318,7 @@ module Petstore::Client
     # Header names whose values never appear in a string representation:
     # Authorization, Proxy-Authorization, Cookie, and any name containing
     # key, token or secret (case-insensitive).
-    SENSITIVE_HEADER_NAME = /\A(?:authorization|proxy-authorization|cookie)\z|key|token|secret/i
+    SENSITIVE_HEADER_NAME = /\A(?:authorization|cookie|proxy-authenticate|proxy-authorization|set-cookie|www-authenticate)\z|key|secret|token/i
     private_constant :SENSITIVE_HEADER_NAME
 
     # Whether a header name is one whose value is a credential: the redaction

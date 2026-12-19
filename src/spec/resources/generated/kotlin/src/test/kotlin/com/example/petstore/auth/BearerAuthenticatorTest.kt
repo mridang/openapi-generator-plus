@@ -594,4 +594,13 @@ class BearerAuthenticatorTest {
                 BearerAuthenticator("https://api.example.com", "tok\r\nInjected: yes")
             }
         }
+
+    @Test
+    @DisplayName("a token given as a secret is sent as the same header and never printed")
+    fun aSecretTokenIsSentAsTheSameHeader() =
+        runBlocking {
+            val auth = BearerAuthenticator("https://api.example.com", SecretString("tok-1"))
+            assertEquals("Bearer tok-1", auth.getAuthHeaders()["Authorization"])
+            assertFalse(auth.toString().contains("tok-1"))
+        }
 }

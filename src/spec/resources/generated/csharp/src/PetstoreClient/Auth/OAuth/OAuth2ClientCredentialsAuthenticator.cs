@@ -24,7 +24,7 @@ public class OAuth2ClientCredentialsAuthenticator
 {
     private readonly string _host;
     private readonly string _clientId;
-    private readonly string _clientSecret;
+    private readonly SecretString _clientSecret;
     private readonly Uri _tokenUrl;
     private readonly string[] _scopes;
     private readonly ClientAuthMethod _clientAuthMethod;
@@ -42,7 +42,7 @@ public class OAuth2ClientCredentialsAuthenticator
     public OAuth2ClientCredentialsAuthenticator(
         string host,
         string clientId,
-        string clientSecret,
+        SecretString clientSecret,
         Uri tokenUrl,
         string[] scopes,
         ClientAuthMethod clientAuthMethod = ClientAuthMethod.Body
@@ -130,7 +130,7 @@ public class OAuth2ClientCredentialsAuthenticator
              * separately before joining with ':' and base64-encoding. */
             string encodedId = Uri.EscapeDataString(_clientId)
                 .Replace("%20", "+", StringComparison.Ordinal);
-            string encodedSecret = Uri.EscapeDataString(_clientSecret)
+            string encodedSecret = Uri.EscapeDataString(_clientSecret.Expose())
                 .Replace("%20", "+", StringComparison.Ordinal);
             string credentials = Convert.ToBase64String(
                 System.Text.Encoding.UTF8.GetBytes(encodedId + ":" + encodedSecret)
@@ -140,7 +140,7 @@ public class OAuth2ClientCredentialsAuthenticator
         else
         {
             parameters["client_id"] = _clientId;
-            parameters["client_secret"] = _clientSecret;
+            parameters["client_secret"] = _clientSecret.Expose();
         }
         if (_scopes.Length > 0)
         {

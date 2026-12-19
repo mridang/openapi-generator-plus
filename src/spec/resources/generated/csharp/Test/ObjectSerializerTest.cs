@@ -3977,6 +3977,12 @@ public static class ObjectSerializerTest
 
             Assert.DoesNotContain("hunter2", text, StringComparison.Ordinal);
             Assert.Contains("Password=***", text, StringComparison.Ordinal);
+            Assert.Equal("***", new Account("u") { Password = "hunter2" }.Password!.ToString());
+            Assert.Contains(
+                "\"password\":\"hunter2\"",
+                _serializer.Serialize(new Account("u") { Password = "hunter2" }),
+                StringComparison.Ordinal
+            );
         }
 
         [Fact(DisplayName = "a uuid property is written lowercase and decoded from uppercase")]
@@ -4325,7 +4331,7 @@ public static class ObjectSerializerTest
                 "{\"id\":7,\"username\":\"u\",\"password\":\"p\"}"
             );
             Assert.Equal(7L, decoded!.Id);
-            Assert.Equal("p", decoded.Password);
+            Assert.Equal("p", decoded.Password!.Expose());
         }
 
         [Fact(DisplayName = "a read only property is decoded")]

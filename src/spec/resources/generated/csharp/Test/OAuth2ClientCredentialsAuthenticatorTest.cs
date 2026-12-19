@@ -473,4 +473,24 @@ public class OAuth2ClientCredentialsAuthenticatorTest
             client.LastBody
         );
     }
+
+    [Fact]
+    public async Task ASecretClientSecretIsSentAsItsValueAndNeverPrinted()
+    {
+        var client = new FakeApiClient();
+        client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");
+        var auth = new OAuth2ClientCredentialsAuthenticator(
+            "https://api.example.com",
+            "my-client-id",
+            SecretString.FromString("my-secret-value"),
+            new Uri("https://auth.example.com/token"),
+            ["read"]
+        );
+        auth.SetApiClient(client);
+
+        await auth.GetAuthHeadersAsync(TestContext.Current.CancellationToken);
+
+        Assert.Contains("client_secret=my-secret-value", client.LastBody, StringComparison.Ordinal);
+        Assert.DoesNotContain("my-secret-value", auth.ToString(), StringComparison.Ordinal);
+    }
 }

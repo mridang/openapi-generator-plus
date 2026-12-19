@@ -18,8 +18,28 @@ public class ApiKeyAuthenticator : BaseAuthenticator
 {
     private readonly string _host;
     private readonly string _keyParamName;
-    private readonly string _apiKey;
+    private readonly SecretString _apiKey;
     private readonly ApiKeyLocation _location;
+
+    /// <summary>
+    /// Create an API key authenticator whose key is a secret. It is checked like a plain one.
+    /// </summary>
+    /// <param name="host">API base URL.</param>
+    /// <param name="keyParamName">The header/query/cookie name carrying the key.</param>
+    /// <param name="apiKey">The API key value.</param>
+    /// <param name="location">Where the key is sent (header, query, or cookie).</param>
+    public ApiKeyAuthenticator(
+        string host,
+        string keyParamName,
+        SecretString apiKey,
+        ApiKeyLocation location
+    )
+        : this(
+            host,
+            keyParamName,
+            (apiKey ?? throw new ArgumentNullException(nameof(apiKey))).Expose(),
+            location
+        ) { }
 
     /// <summary>
     /// Create an API-key authenticator. The key is validated eagerly at
@@ -67,7 +87,7 @@ public class ApiKeyAuthenticator : BaseAuthenticator
         }
         _host = host;
         _keyParamName = keyParamName;
-        _apiKey = apiKey;
+        _apiKey = new SecretString(apiKey);
         _location = location;
     }
 
@@ -84,7 +104,7 @@ public class ApiKeyAuthenticator : BaseAuthenticator
         {
             return [];
         }
-        return new() { [_keyParamName] = _apiKey };
+        return new() { [_keyParamName] = _apiKey.Expose() };
     }
 
     /// <inheritdoc/>
@@ -94,7 +114,7 @@ public class ApiKeyAuthenticator : BaseAuthenticator
         {
             return [];
         }
-        return new() { [_keyParamName] = _apiKey };
+        return new() { [_keyParamName] = _apiKey.Expose() };
     }
 
     /// <inheritdoc/>
@@ -104,7 +124,7 @@ public class ApiKeyAuthenticator : BaseAuthenticator
         {
             return [];
         }
-        return new() { [_keyParamName] = _apiKey };
+        return new() { [_keyParamName] = _apiKey.Expose() };
     }
 
     /// <summary>

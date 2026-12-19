@@ -184,7 +184,6 @@ defmodule PetstoreClient.Errors.ApiException do
   defp headers_json(headers) do
     headers
     |> PetstoreClient.ResponseHeaders.to_map()
-    |> PetstoreClient.TransportOptions.redact_headers()
     |> Enum.map(fn {name, value} ->
       if response_secret_header?(name), do: {name, mask(value)}, else: {name, value}
     end)
@@ -196,9 +195,19 @@ defmodule PetstoreClient.Errors.ApiException do
   defp mask(lines) when is_list(lines), do: Enum.map(lines, fn _line -> "***" end)
   defp mask(_value), do: "***"
 
-  defp response_secret_header?(name),
-    do:
-      String.downcase(to_string(name)) in ["set-cookie", "www-authenticate", "proxy-authenticate"]
+  defp response_secret_header?(name) do
+    lowered = String.downcase(to_string(name))
+
+    lowered in [
+      "authorization",
+      "cookie",
+      "proxy-authenticate",
+      "proxy-authorization",
+      "set-cookie",
+      "www-authenticate"
+    ] or
+      String.contains?(lowered, ["key", "secret", "token"])
+  end
 
   @doc """
   Map an HTTP response that was not a success to the error for its status.

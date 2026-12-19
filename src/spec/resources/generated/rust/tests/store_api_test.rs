@@ -704,7 +704,7 @@ async fn create_account_sends_the_write_only_password_and_decodes_the_read_only_
         .build();
     let api = StoreApi::new(client.clone(), config, None);
     let mut account = Account::new("u".to_string());
-    account.password = Some("p".to_string());
+    account.password = Some("p".into());
 
     /* The stub answers `{}`, which lacks the required username, so the decode
      * fails after the request was dispatched; only the request is asserted. */

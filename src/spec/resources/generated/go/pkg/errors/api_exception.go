@@ -319,12 +319,10 @@ func renderedBody(body string) string {
 // headers and any name containing key, token or secret.
 func isSecretResponseHeader(name string) bool {
 	switch lower := strings.ToLower(name); lower {
-	case "authorization", "proxy-authorization", "cookie", "set-cookie",
-		"www-authenticate", "proxy-authenticate":
+	case "authorization", "cookie", "proxy-authenticate", "proxy-authorization", "set-cookie", "www-authenticate":
 		return true
 	default:
-		return strings.Contains(lower, "key") || strings.Contains(lower, "token") ||
-			strings.Contains(lower, "secret")
+		return strings.Contains(lower, "key") || strings.Contains(lower, "secret") || strings.Contains(lower, "token")
 	}
 }
 

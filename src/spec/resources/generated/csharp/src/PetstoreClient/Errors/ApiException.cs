@@ -467,14 +467,14 @@ public class ApiException : OpenAPIException
     private static bool IsSensitiveHeader(string name)
     {
         return name.Equals("authorization", StringComparison.OrdinalIgnoreCase)
-            || name.Equals("proxy-authorization", StringComparison.OrdinalIgnoreCase)
-            || name.Equals("www-authenticate", StringComparison.OrdinalIgnoreCase)
-            || name.Equals("proxy-authenticate", StringComparison.OrdinalIgnoreCase)
             || name.Equals("cookie", StringComparison.OrdinalIgnoreCase)
+            || name.Equals("proxy-authenticate", StringComparison.OrdinalIgnoreCase)
+            || name.Equals("proxy-authorization", StringComparison.OrdinalIgnoreCase)
             || name.Equals("set-cookie", StringComparison.OrdinalIgnoreCase)
+            || name.Equals("www-authenticate", StringComparison.OrdinalIgnoreCase)
             || name.Contains("key", StringComparison.OrdinalIgnoreCase)
-            || name.Contains("token", StringComparison.OrdinalIgnoreCase)
-            || name.Contains("secret", StringComparison.OrdinalIgnoreCase);
+            || name.Contains("secret", StringComparison.OrdinalIgnoreCase)
+            || name.Contains("token", StringComparison.OrdinalIgnoreCase);
     }
 
     /* A body is capped and its control characters are escaped, so a gateway

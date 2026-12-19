@@ -32,7 +32,14 @@ _MAX_RENDERED_BODY_BYTES = 1024
 _CONTROL_CHARACTERS = re.compile(r"[\x00-\x1f\x7f]")
 _NAMED_ESCAPES = {"\n": "\\n", "\r": "\\r", "\t": "\\t"}
 _MASKED_RESPONSE_HEADERS = frozenset(
-    ("set-cookie", "www-authenticate", "proxy-authenticate")
+    (
+        "authorization",
+        "cookie",
+        "proxy-authenticate",
+        "proxy-authorization",
+        "set-cookie",
+        "www-authenticate",
+    )
 )
 
 

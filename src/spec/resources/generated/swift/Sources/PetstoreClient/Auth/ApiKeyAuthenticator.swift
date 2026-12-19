@@ -14,7 +14,7 @@ import Foundation
 public class ApiKeyAuthenticator: BaseAuthenticator, @unchecked Sendable {
   private let _host: String
   private let keyParamName: String
-  private let apiKey: String?
+  private let apiKey: SecretString?
   private let apiKeyProvider: (@Sendable () -> String)?
   private let location: ApiKeyLocation
 
@@ -57,10 +57,20 @@ public class ApiKeyAuthenticator: BaseAuthenticator, @unchecked Sendable {
     }
     self._host = host
     self.keyParamName = keyParamName
-    self.apiKey = apiKey
+    self.apiKey = SecretString(apiKey)
     self.apiKeyProvider = nil
     self.location = location
     super.init()
+  }
+
+  /// Creates an API key authenticator from a key held as a ``SecretString``.
+  ///
+  /// - Throws: ``ConfigurationException/invalidArgument(_:)`` like ``init(host:keyParamName:apiKey:location:)``.
+  public convenience init(
+    host: String, keyParamName: String, apiKey: SecretString, location: ApiKeyLocation
+  ) throws {
+    try self.init(
+      host: host, keyParamName: keyParamName, apiKey: apiKey.expose(), location: location)
   }
 
   /// Creates an API key authenticator whose key is asked of `apiKeyProvider`
@@ -84,7 +94,7 @@ public class ApiKeyAuthenticator: BaseAuthenticator, @unchecked Sendable {
   }
 
   private func currentKey() -> String {
-    return apiKeyProvider?() ?? apiKey ?? ""
+    return apiKeyProvider?() ?? apiKey?.expose() ?? ""
   }
 
   /// Returns the base URL of the API.

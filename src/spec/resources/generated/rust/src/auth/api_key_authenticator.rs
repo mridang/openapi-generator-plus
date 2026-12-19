@@ -16,13 +16,14 @@ use std::pin::Pin;
 use super::Authenticator;
 use crate::auth::api_key_location::ApiKeyLocation;
 use crate::errors::configuration_exception::ConfigurationException;
+use crate::secret_string::SecretString;
 
 /// Authenticator for API key authentication. Supports sending the key as a
 /// header, query parameter, or cookie.
 pub struct ApiKeyAuthenticator {
     host: String,
     key_param_name: String,
-    api_key: String,
+    api_key: SecretString,
     location: ApiKeyLocation,
 }
 
@@ -43,16 +44,18 @@ impl ApiKeyAuthenticator {
     pub fn new(
         host: &str,
         key_param_name: &str,
-        api_key: &str,
+        api_key: impl Into<SecretString>,
         location: ApiKeyLocation,
     ) -> Result<Self, ConfigurationException> {
+        let api_key: SecretString = api_key.into();
+        let raw = api_key.expose();
         /* Validation applies to ALL locations: empty/ASCII-whitespace API keys
          * (space, tab, CR, LF, VT, FF; Unicode spaces are valid) are always a caller mistake; CR/LF/NUL would either inject HTTP
          * headers (header location) or break URL/cookie construction
          * (query/cookie), so trapping them at construction surfaces the bug
          * clearly. The RFC 7230 §3.2.6 printable-ASCII rule still applies to
          * header values. */
-        if api_key
+        if raw
             .chars()
             .all(|c| matches!(c, ' ' | '\t' | '\n' | '\r' | '\x0b' | '\x0c'))
         {
@@ -61,14 +64,14 @@ impl ApiKeyAuthenticator {
                 key_param_name
             )));
         }
-        if api_key.chars().any(|c| c == '\r' || c == '\n' || c == '\0') {
+        if raw.chars().any(|c| c == '\r' || c == '\n' || c == '\0') {
             return Err(ConfigurationException::InvalidArgument(format!(
                 "API key value for '{}' contains forbidden control characters (CR/LF/NUL)",
                 key_param_name
             )));
         }
         if location == ApiKeyLocation::Header
-            && api_key
+            && raw
                 .chars()
                 .any(|c| c != '\t' && ((c as u32) < 0x20 || (c as u32) >= 0x7F))
         {
@@ -80,7 +83,7 @@ impl ApiKeyAuthenticator {
         Ok(Self {
             host: host.to_string(),
             key_param_name: key_param_name.to_string(),
-            api_key: api_key.to_string(),
+            api_key,
             location,
         })
     }
@@ -111,7 +114,10 @@ impl Authenticator for ApiKeyAuthenticator {
         Box::pin(async move {
             let mut result = HashMap::new();
             if self.location == ApiKeyLocation::Header {
-                result.insert(self.key_param_name.clone(), self.api_key.clone());
+                result.insert(
+                    self.key_param_name.clone(),
+                    self.api_key.expose().to_string(),
+                );
             }
             result
         })
@@ -120,7 +126,10 @@ impl Authenticator for ApiKeyAuthenticator {
     fn query_params(&self) -> HashMap<String, String> {
         let mut result = HashMap::new();
         if self.location == ApiKeyLocation::Query {
-            result.insert(self.key_param_name.clone(), self.api_key.clone());
+            result.insert(
+                self.key_param_name.clone(),
+                self.api_key.expose().to_string(),
+            );
         }
         result
     }
@@ -128,7 +137,10 @@ impl Authenticator for ApiKeyAuthenticator {
     fn cookie_params(&self) -> HashMap<String, String> {
         let mut result = HashMap::new();
         if self.location == ApiKeyLocation::Cookie {
-            result.insert(self.key_param_name.clone(), self.api_key.clone());
+            result.insert(
+                self.key_param_name.clone(),
+                self.api_key.expose().to_string(),
+            );
         }
         result
     }

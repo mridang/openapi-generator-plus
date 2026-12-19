@@ -16,6 +16,7 @@ use std::sync::Arc;
 
 use super::Authenticator;
 use crate::errors::configuration_exception::ConfigurationException;
+use crate::secret_string::SecretString;
 
 /// A callback that returns the current bearer token. It is called for every
 /// request, so a token that is renewed elsewhere is picked up without
@@ -28,7 +29,7 @@ pub type TokenProvider =
 #[derive(Clone)]
 enum TokenSource {
     /// A fixed token, validated when the authenticator is built.
-    Fixed(String),
+    Fixed(SecretString),
     /// A callback, validated each time it is called.
     Provider(TokenProvider),
 }
@@ -94,11 +95,12 @@ impl BearerAuthenticator {
     /// language. An empty or whitespace-only token is rejected too: it would
     /// otherwise emit the literal `Authorization: Bearer ` header, sending the
     /// request effectively unauthenticated.
-    pub fn new(host: &str, token: &str) -> Result<Self, ConfigurationException> {
-        validate_token(token)?;
+    pub fn new(host: &str, token: impl Into<SecretString>) -> Result<Self, ConfigurationException> {
+        let token: SecretString = token.into();
+        validate_token(token.expose())?;
         Ok(Self {
             host: host.to_string(),
-            source: TokenSource::Fixed(token.to_string()),
+            source: TokenSource::Fixed(token),
         })
     }
 
@@ -138,7 +140,7 @@ impl Authenticator for BearerAuthenticator {
         Box::pin(async move {
             let mut headers = HashMap::new();
             let token = match &self.source {
-                TokenSource::Fixed(token) => token.clone(),
+                TokenSource::Fixed(token) => token.expose().to_string(),
                 TokenSource::Provider(provider) => match provider() {
                     Ok(token) => token,
                     Err(_) => return headers,
@@ -169,7 +171,7 @@ impl Authenticator for BearerAuthenticator {
     > {
         Box::pin(async move {
             let token = match &self.source {
-                TokenSource::Fixed(token) => token.clone(),
+                TokenSource::Fixed(token) => token.expose().to_string(),
                 TokenSource::Provider(provider) => provider()?,
             };
             validate_token(&token)?;

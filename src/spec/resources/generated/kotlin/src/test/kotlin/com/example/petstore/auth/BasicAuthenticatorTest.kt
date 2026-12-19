@@ -449,4 +449,13 @@ class BasicAuthenticatorTest {
             DigestAuthenticator("https://api.example.com", "alice", secret).toString(),
         )
     }
+
+    @Test
+    @DisplayName("a password given as a secret is sent as the same bytes and never printed")
+    fun aSecretPasswordIsSentAsTheSameBytes() =
+        runBlocking {
+            val auth = BasicAuthenticator("https://api.example.com", "alice", SecretString("s3cret"))
+            assertEquals("Basic YWxpY2U6czNjcmV0", auth.getAuthHeaders()["Authorization"])
+            assertFalse(auth.toString().contains("s3cret"))
+        }
 }

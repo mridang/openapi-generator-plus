@@ -80,6 +80,7 @@ import {
 // bare type alias (Array<Buffer> | Buffer), so it is a type-only import.
 import type { SetPetAvatarThumbnailRequest } from "../src/models/index.js";
 import { uuid, isUuid, Decimal } from "../src/brand.js";
+import { SecretString } from "../src/secret-string.js";
 import { StoreApi } from "../src/api/store-api.js";
 import { Configuration } from "../src/configuration.js";
 import type { ApiClient } from "../src/api-client.js";
@@ -4279,11 +4280,11 @@ describe("toBinary", () => {
         Account,
       )!;
 
-      expect(decoded.password).toBe("p");
+      expect(decoded.password?.expose()).toBe("p");
       expect(
         JSON.parse(
           ObjectSerializer.serialize(
-            new Account({ username: "u", password: "p" }),
+            new Account({ username: "u", password: new SecretString("p") }),
           ),
         ),
       ).toEqual({
@@ -4294,7 +4295,11 @@ describe("toBinary", () => {
 
     // bhv: misc242
     test("a read Only or write Only property has no wire effect and is read and written like others", () => {
-      const account = new Account({ id: 7n, username: "u", password: "p" });
+      const account = new Account({
+        id: 7n,
+        username: "u",
+        password: new SecretString("p"),
+      });
 
       expect(JSON.parse(ObjectSerializer.serialize(account))).toEqual({
         id: 7,
@@ -4306,17 +4311,20 @@ describe("toBinary", () => {
         Account,
       )!;
       expect(decoded.id).toBe(7n);
-      expect(decoded.password).toBe("p");
+      expect(decoded.password?.expose()).toBe("p");
     });
 
     // bhv: serializationobject007
     test("a password format property is masked in to String and kept on the wire", () => {
-      const account = new Account({ username: "u", password: "hunter2" });
+      const account = new Account({
+        username: "u",
+        password: new SecretString("hunter2"),
+      });
 
       expect(util.inspect(account)).not.toContain("hunter2");
       expect(util.inspect(account)).toContain("password: '***'");
       expect(util.inspect(account)).toContain("Account");
-      expect(account.password).toBe("hunter2");
+      expect(account.password?.expose()).toBe("hunter2");
       expect(JSON.parse(ObjectSerializer.serialize(account))).toMatchObject({
         password: "hunter2",
       });

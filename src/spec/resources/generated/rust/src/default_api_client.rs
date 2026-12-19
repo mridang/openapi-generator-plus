@@ -47,7 +47,10 @@ use bytes::Bytes;
 pub const SENSITIVE_HEADER_NAMES: &[&str] = &[
     "authorization",
     "cookie",
+    "proxy-authenticate",
     "proxy-authorization",
+    "set-cookie",
+    "www-authenticate",
     "x-api-key",
     "x-internal-key",
     "x-legacy-key",

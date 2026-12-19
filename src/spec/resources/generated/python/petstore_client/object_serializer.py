@@ -31,7 +31,6 @@ from typing import (
 from dateutil.parser import isoparse, parse
 from pydantic import (
     BaseModel,
-    SecretStr,
     StrictBool,
     StrictInt,
     StrictStr,
@@ -43,6 +42,7 @@ from pydantic import (
 # both this serializer and the generated pydantic models (via the
 # ProtobufDuration annotated type) can import them without a circular import
 # back through petstore_client.models.
+from petstore_client.secret_string import SecretString
 from petstore_client._duration import (
     _format_timedelta_protobuf,
     _parse_timedelta_protobuf,
@@ -444,8 +444,8 @@ class ObjectSerializer:
             return json.loads(cls()._serialize_marked(obj))
         elif isinstance(obj, Enum):
             return obj.value
-        elif isinstance(obj, SecretStr):
-            return obj.get_secret_value()
+        elif isinstance(obj, SecretString):
+            return obj.expose()
         elif isinstance(obj, bytes):
             return base64.b64encode(obj).decode("ascii")
         elif isinstance(obj, cls._PRIMITIVE_TYPES):

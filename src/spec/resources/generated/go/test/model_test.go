@@ -17,6 +17,7 @@ import (
 	"go/parser"
 	"go/token"
 	"petstore/pkg/models"
+	"petstore/pkg/secret"
 	"reflect"
 	"strings"
 	"testing"
@@ -338,7 +339,7 @@ func TestModel_QueryParametersAndModelKeysAreWrittenInTheOrderGivenByTheCallerOr
 // bhv: serializationobject007
 func TestModel_APasswordFormatPropertyIsMaskedInToStringAndKeptOnTheWire(t *testing.T) {
 	t.Parallel()
-	password := "hunter2"
+	password := secret.NewSecretString("hunter2")
 	account := models.Account{Username: "u", Password: &password}
 	if strings.Contains(account.String(), "hunter2") {
 		t.Errorf("expected the password masked in the string form, got %s", account.String())
@@ -353,8 +354,8 @@ func TestModel_APasswordFormatPropertyIsMaskedInToStringAndKeptOnTheWire(t *test
 	if !strings.Contains(string(data), `"password":"hunter2"`) {
 		t.Errorf("expected the real password on the wire, got %s", data)
 	}
-	if *account.Password != "hunter2" {
-		t.Errorf("expected the receiver to keep the real password, got %q", *account.Password)
+	if account.Password.Expose() != "hunter2" {
+		t.Errorf("expected the receiver to keep the real password, got %q", account.Password.Expose())
 	}
 }
 

@@ -4,6 +4,19 @@ defmodule PetstoreClient.Auth.ApiKeyAuthenticatorTest do
   alias PetstoreClient.Auth.ApiKeyAuthenticator
 
   describe "ApiKeyAuthenticator" do
+    test "a secret key is sent as its value and never printed" do
+      auth =
+        ApiKeyAuthenticator.new(
+          "https://api.example.com",
+          "X-Api-Key",
+          PetstoreClient.SecretString.new("abc123"),
+          :header
+        )
+
+      assert ApiKeyAuthenticator.auth_headers(auth)["X-Api-Key"] == "abc123"
+      refute inspect(auth) =~ "abc123"
+    end
+
     @tag bhv: "authapikey014"
     test "valid header key passes" do
       auth = ApiKeyAuthenticator.new("https://api.example.com", "X-Api-Key", "abc123", :header)

@@ -10,6 +10,7 @@
 
 package com.example.petstore.models;
 
+import com.example.petstore.SecretString;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import javax.annotation.Nullable;
 
@@ -44,7 +45,7 @@ public class Account {
    */
   @JsonProperty("password")
   @Nullable
-  public final String password;
+  public final SecretString password;
 
   /**
    * Creates an instance with all required properties.
@@ -99,7 +100,7 @@ public class Account {
   public static final class Builder {
     @Nullable private Long id;
     @Nullable private String username;
-    @Nullable private String password;
+    @Nullable private SecretString password;
 
     private Builder() {}
 
@@ -134,9 +135,19 @@ public class Account {
      * @return this builder
      */
     @JsonProperty("password")
-    public Builder password(@Nullable String password) {
+    public Builder password(@Nullable SecretString password) {
       this.password = password;
       return this;
+    }
+
+    /**
+     * Sets the "password" property from its plain text, which is held as a secret.
+     *
+     * @param password the new value
+     * @return this builder
+     */
+    public Builder password(@Nullable String password) {
+      return password(password == null ? null : new SecretString(password));
     }
 
     /* A required nullable property accepts null but not silence, so it must have been set. */
