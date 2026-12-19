@@ -490,6 +490,14 @@ Blobs::String toString()
 Blobs::bool ==(Object other)
 Blobs::final String? label
 Blobs::int get hashCode
+Boat::Boat copyWith({Object? vesselType = copyUnset, String? registration, Object? oarCount = copyUnset})
+Boat::Boat({String? vesselType = 'boat', required String registration, int? oarCount})
+Boat::Boat.fromJson(Map<String, dynamic> json)
+Boat::Map<String, dynamic> toJson()
+Boat::String toString()
+Boat::bool ==(Object other)
+Boat::final int? oarCount
+Boat::int get hashCode
 BodySource::BodySource.fromFactory(Stream<List<int>> Function() factory, {int? length})
 BodySource::BodySource.multipart(List<Object> parts)
 BodySource::BodySource.of(List<int> bytes)
@@ -3535,6 +3543,14 @@ ShelfSlot::String toString()
 ShelfSlot::bool ==(Object other)
 ShelfSlot::final String? aisle
 ShelfSlot::int get hashCode
+Ship::Map<String, dynamic> toJson()
+Ship::Ship copyWith({Object? vesselType = copyUnset, String? registration, int? tonnage})
+Ship::Ship({String? vesselType = 'ship', required String registration, required int tonnage})
+Ship::Ship.fromJson(Map<String, dynamic> json)
+Ship::String toString()
+Ship::bool ==(Object other)
+Ship::final int tonnage
+Ship::int get hashCode
 Shipment::Map<String, dynamic> toJson()
 Shipment::Shipment copyWith({String? kind, Object? customsCode = copyUnset, Object? postcode = copyUnset})
 Shipment::Shipment({required String kind, String? customsCode, String? postcode})
@@ -4407,6 +4423,14 @@ Vehicle::bool ==(Object other)
 Vehicle::final String plate
 Vehicle::final String vehicleType
 Vehicle::int get hashCode
+Vessel::Map<String, dynamic> toJson()
+Vessel::String toString()
+Vessel::Vessel({String? vesselType, required String registration})
+Vessel::Vessel.fromJson(Map<String, dynamic> json)
+Vessel::bool ==(Object other)
+Vessel::final String registration
+Vessel::final String? vesselType
+Vessel::int get hashCode
 WatchNoticesOptions::WatchNoticesOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 WatchNoticesOptions::final CancellationToken? cancellationToken
 WatchNoticesOptions::final Map<String, String>? headers
@@ -4536,6 +4560,7 @@ abstract class ScopedTokenRequesting
 abstract class Shape
 abstract class StreamingApiClient implements ApiClient
 abstract class Vehicle
+abstract class Vessel
 abstract interface class AdoptionsApiInterface
 abstract interface class CallHook
 abstract interface class CallObserver
@@ -4598,6 +4623,7 @@ class BasicAuthenticator extends BaseAuthenticator
 class BearerAuthenticator extends BaseAuthenticator
 class BinaryVault
 class Blobs
+class Boat extends Vessel
 class BrowserAuthImplicitAuthenticator extends OAuth2ImplicitAuthenticator
 class CallInfo
 class CallOutcome
@@ -4906,6 +4932,7 @@ class SetPetPreferencesRequest
 class ShelfCounts
 class ShelfLabel
 class ShelfSlot
+class Ship extends Vessel
 class Shipment
 class Slot
 class SlotChoice
