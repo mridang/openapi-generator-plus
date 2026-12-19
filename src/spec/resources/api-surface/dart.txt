@@ -764,6 +764,14 @@ CrewRoster::String toString()
 CrewRoster::bool ==(Object other)
 CrewRoster::final List<String> names
 CrewRoster::int get hashCode
+DayRestriction::DayRestriction copyWith({Object? startDayOfWeek = copyUnset})
+DayRestriction::DayRestriction({int? startDayOfWeek})
+DayRestriction::DayRestriction.fromJson(Map<String, dynamic> json)
+DayRestriction::Map<String, dynamic> toJson()
+DayRestriction::String toString()
+DayRestriction::bool ==(Object other)
+DayRestriction::final int? startDayOfWeek
+DayRestriction::int get hashCode
 DecimalContainers::DecimalContainers copyWith({Object? amounts = copyUnset, Object? uniqueAmounts = copyUnset, Object? amountsByName = copyUnset})
 DecimalContainers::DecimalContainers({List<Decimal>? amounts, Set<Decimal>? uniqueAmounts, Map<String, Decimal>? amountsByName}) [uses decimal:Decimal]
 DecimalContainers::DecimalContainers.fromJson(Map<String, dynamic> json)
@@ -4373,6 +4381,14 @@ WatchOrdersOptions::final String? rawQuery
 WatchOrdersOptions::final String? status
 WatchOrdersOptions::final int? maxRetries
 WatchOrdersOptions::final int? timeout
+WeeklyRestriction::Map<String, dynamic> toJson()
+WeeklyRestriction::String toString()
+WeeklyRestriction::WeeklyRestriction copyWith({Object? startDayOfWeek = copyUnset})
+WeeklyRestriction::WeeklyRestriction({int? startDayOfWeek})
+WeeklyRestriction::WeeklyRestriction.fromJson(Map<String, dynamic> json)
+WeeklyRestriction::bool ==(Object other)
+WeeklyRestriction::final int? startDayOfWeek
+WeeklyRestriction::int get hashCode
 WetFood::Map<String, dynamic> toJson()
 WetFood::String toString()
 WetFood::WetFood copyWith({String? foodType, int? volumeMl})
@@ -4561,6 +4577,7 @@ class Counters
 class CreateAccountOptions
 class CreateAdoptionOptions
 class CrewRoster
+class DayRestriction
 class DecimalContainers
 class DefaultApiClient extends AbstractApiClient
 class DefaultedUnionHolder
@@ -4915,6 +4932,7 @@ class UuidValue
 class WatchNoticesOptions
 class WatchOrderEnvelopesOptions
 class WatchOrdersOptions
+class WeeklyRestriction
 class WetFood
 class WireNameShapes
 class Workspace

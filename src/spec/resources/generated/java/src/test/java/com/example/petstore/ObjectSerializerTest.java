@@ -4753,7 +4753,7 @@ class ObjectSerializerTest {
   @Tag("models711")
   @DisplayName(
       "a nullable property that is explicitly null holds null and is not replaced by its default")
-  void aNullablePropertyThatIsExplicitlyNullHoldsNullAndIsNotReplacedByItsDefault()
+  void nullablePropertyThatIsExplicitlyNullHoldsNullAndIsNotReplacedByItsDefault()
       throws Exception {
     com.example.petstore.models.Defaults explicitNull =
         serializer.deserialize("{\"label\":null}", com.example.petstore.models.Defaults.class);
@@ -4763,7 +4763,7 @@ class ObjectSerializerTest {
   @Test
   @Tag("models712")
   @DisplayName("a nullable property decoded with a value holds that value")
-  void aNullablePropertyDecodedWithAValueHoldsThatValue() throws Exception {
+  void nullablePropertyDecodedWithAValueHoldsThatValue() throws Exception {
     com.example.petstore.models.Defaults valued =
         serializer.deserialize("{\"label\":\"kept\"}", com.example.petstore.models.Defaults.class);
     assertEquals("kept", valued.label);
@@ -4772,7 +4772,7 @@ class ObjectSerializerTest {
   @Test
   @Tag("models714")
   @DisplayName("a nullable property that holds null is written as null")
-  void aNullablePropertyThatHoldsNullIsWrittenAsNull() throws Exception {
+  void nullablePropertyThatHoldsNullIsWrittenAsNull() throws Exception {
     com.example.petstore.models.Defaults holdsNull =
         serializer.deserialize("{\"label\":null}", com.example.petstore.models.Defaults.class);
     com.fasterxml.jackson.databind.JsonNode wire =
@@ -4783,7 +4783,7 @@ class ObjectSerializerTest {
   @Test
   @Tag("models715")
   @DisplayName("a nullable property that holds a value is written as the JSON of that value")
-  void aNullablePropertyThatHoldsAValueIsWrittenAsTheJsonOfThatValue() throws Exception {
+  void nullablePropertyThatHoldsAValueIsWrittenAsTheJsonOfThatValue() throws Exception {
     com.example.petstore.models.Defaults valued =
         serializer.deserialize("{\"label\":\"kept\"}", com.example.petstore.models.Defaults.class);
     assertTrue(serializer.serialize(valued).contains("\"label\":\"kept\""));
@@ -4792,7 +4792,7 @@ class ObjectSerializerTest {
   @Test
   @Tag("models716")
   @DisplayName("a JSON null read and written again stays null and does not become the default")
-  void aJsonNullReadAndWrittenAgainStaysNullAndDoesNotBecomeTheDefault() throws Exception {
+  void jsonNullReadAndWrittenAgainStaysNullAndDoesNotBecomeTheDefault() throws Exception {
     com.example.petstore.models.Defaults once =
         serializer.deserialize("{\"label\":null}", com.example.petstore.models.Defaults.class);
     com.example.petstore.models.Defaults again =
@@ -4806,7 +4806,7 @@ class ObjectSerializerTest {
   @DisplayName(
       "a JSON value decodes to a nullable property that holds that value and encodes back"
           + " unchanged")
-  void aJsonValueDecodesToANullablePropertyThatHoldsThatValueAndEncodesBackUnchanged()
+  void jsonValueDecodesToANullablePropertyThatHoldsThatValueAndEncodesBackUnchanged()
       throws Exception {
     com.example.petstore.models.Defaults decoded =
         serializer.deserialize("{\"label\":\"kept\"}", com.example.petstore.models.Defaults.class);

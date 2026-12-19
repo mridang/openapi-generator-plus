@@ -1682,6 +1682,15 @@ Petstore::Client::Models::CrewRoster::JSON_KEY_MAP = Hash
 Petstore::Client::Models::CrewRoster::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::CrewRoster::OPENAPI_TYPES = Hash
 Petstore::Client::Models::CrewRoster::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::DayRestriction#attribute start_day_of_week?: Integer
+Petstore::Client::Models::DayRestriction#inspect() [doc return: String]
+Petstore::Client::Models::DayRestriction#to_s()
+Petstore::Client::Models::DayRestriction#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: DayRestriction]
+Petstore::Client::Models::DayRestriction::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::DayRestriction::JSON_KEY_MAP = Hash
+Petstore::Client::Models::DayRestriction::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::DayRestriction::OPENAPI_TYPES = Hash
+Petstore::Client::Models::DayRestriction::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::DecimalContainers#attribute amounts?: Array<BigDecimal>
 Petstore::Client::Models::DecimalContainers#attribute amounts_by_name?: Hash<String, BigDecimal>
 Petstore::Client::Models::DecimalContainers#attribute unique_amounts?: Set<BigDecimal>
@@ -3755,6 +3764,15 @@ Petstore::Client::Models::Vehicle::OPENAPI_DISCRIMINATOR_NAME = "vehicleType"
 Petstore::Client::Models::Vehicle::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::Vehicle::OPENAPI_TYPES = Hash
 Petstore::Client::Models::Vehicle::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::WeeklyRestriction#attribute start_day_of_week?: Integer
+Petstore::Client::Models::WeeklyRestriction#inspect() [doc return: String]
+Petstore::Client::Models::WeeklyRestriction#to_s()
+Petstore::Client::Models::WeeklyRestriction#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: WeeklyRestriction]
+Petstore::Client::Models::WeeklyRestriction::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::WeeklyRestriction::JSON_KEY_MAP = Hash
+Petstore::Client::Models::WeeklyRestriction::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::WeeklyRestriction::OPENAPI_TYPES = Hash
+Petstore::Client::Models::WeeklyRestriction::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::WetFood#attribute food_type: String
 Petstore::Client::Models::WetFood#attribute volume_ml: Integer
 Petstore::Client::Models::WetFood#inspect() [doc return: String]
@@ -4209,6 +4227,7 @@ class Petstore::Client::Models::ConstChildB::ObjectEnum
 class Petstore::Client::Models::Counters < Dry::Struct
 class Petstore::Client::Models::Coverage
 class Petstore::Client::Models::CrewRoster < Dry::Struct
+class Petstore::Client::Models::DayRestriction < Dry::Struct
 class Petstore::Client::Models::DecimalContainers < Dry::Struct
 class Petstore::Client::Models::Default < Dry::Struct
 class Petstore::Client::Models::DefaultedUnionHolder < Dry::Struct
@@ -4407,6 +4426,7 @@ class Petstore::Client::Models::UploadPetDocumentRequest < Dry::Struct
 class Petstore::Client::Models::UploadPetDocumentRequest::DocumentTypeEnum
 class Petstore::Client::Models::UpstreamFailure < Dry::Struct
 class Petstore::Client::Models::Vehicle < Dry::Struct
+class Petstore::Client::Models::WeeklyRestriction < Dry::Struct
 class Petstore::Client::Models::WetFood < Dry::Struct
 class Petstore::Client::Models::WireNameShapes < Dry::Struct
 class Petstore::Client::Models::Workspace < Dry::Struct

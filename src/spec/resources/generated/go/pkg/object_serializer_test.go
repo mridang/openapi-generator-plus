@@ -333,14 +333,14 @@ func TestObjectSerializer_ANullIsKeptOnlyWhereAPropertyIsDeclaredNullableAndAVal
 	if err := deserialize([]byte(`{"label":null}`), &nulled); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if nulled.Label != nil {
-		t.Errorf("expected the nullable label kept as null, got %q", *nulled.Label)
+	if !nulled.Label.IsNull() {
+		t.Errorf("expected the nullable label kept as null, got %v", nulled.Label)
 	}
 	var given models.Defaults
 	if err := deserialize([]byte(`{"label":"shown"}`), &given); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if given.Label == nil || *given.Label != "shown" {
+	if v, ok := given.Label.Get(); !ok || v != "shown" {
 		t.Errorf("expected the present label decoded as given, got %v", given.Label)
 	}
 	var pet models.Pet
@@ -590,7 +590,7 @@ func TestObjectSerializer_AppliesDefaultsOnlyForAbsentFieldsPreservingExplicitNu
 	if fromEmpty.Mode == nil || *fromEmpty.Mode != models.DefaultsModeEnumMedium {
 		t.Errorf("expected mode default medium, got %v", fromEmpty.Mode)
 	}
-	if fromEmpty.Label == nil || *fromEmpty.Label != "untitled" {
+	if v, ok := fromEmpty.Label.Get(); !ok || v != "untitled" {
 		t.Errorf("expected label default 'untitled', got %v", fromEmpty.Label)
 	}
 	if fromEmpty.Greeting == nil || *fromEmpty.Greeting != "it's \"quoted\" \\ back\tslash\nnext $USD #{x} a*/b" {
@@ -601,8 +601,8 @@ func TestObjectSerializer_AppliesDefaultsOnlyForAbsentFieldsPreservingExplicitNu
 	if err := deserialize([]byte(`{"label":null,"retries":7}`), &fromNull); err != nil {
 		t.Fatalf("unexpected error deserializing explicit null: %v", err)
 	}
-	if fromNull.Label != nil {
-		t.Errorf("expected explicit null label to be preserved as nil, got %v", *fromNull.Label)
+	if !fromNull.Label.IsNull() {
+		t.Errorf("expected explicit null label to be preserved as nil, got %v", fromNull.Label)
 	}
 	if fromNull.Retries == nil || *fromNull.Retries != 7 {
 		t.Errorf("expected retries 7, got %v", fromNull.Retries)
