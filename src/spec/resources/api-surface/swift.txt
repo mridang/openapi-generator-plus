@@ -6569,6 +6569,17 @@ PetstoreClient.Vehicle: var asCar: Car? { get }
 PetstoreClient.Vehicle: var asTruck: Truck? { get }
 PetstoreClient.Vehicle: var isCar: Bool { get }
 PetstoreClient.Vehicle: var isTruck: Bool { get }
+PetstoreClient.WarehouseStockEntryCafe: conforms to Swift.Decodable
+PetstoreClient.WarehouseStockEntryCafe: conforms to Swift.Encodable
+PetstoreClient.WarehouseStockEntryCafe: conforms to Swift.Equatable
+PetstoreClient.WarehouseStockEntryCafe: conforms to Swift.Hashable
+PetstoreClient.WarehouseStockEntryCafe: conforms to Swift.Sendable
+PetstoreClient.WarehouseStockEntryCafe: conforms to Swift.SendableMetatype
+PetstoreClient.WarehouseStockEntryCafe: func copy(label: String?? = .none) -> WarehouseStockEntryCafe
+PetstoreClient.WarehouseStockEntryCafe: func encode(to: any Encoder) throws
+PetstoreClient.WarehouseStockEntryCafe: init(from: any Decoder) throws
+PetstoreClient.WarehouseStockEntryCafe: init(label: String? = nil)
+PetstoreClient.WarehouseStockEntryCafe: let label: String?
 PetstoreClient.WatchNoticesOptions: conforms to Swift.Sendable
 PetstoreClient.WatchNoticesOptions: conforms to Swift.SendableMetatype
 PetstoreClient.WatchNoticesOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
@@ -7253,6 +7264,7 @@ PetstoreClient: struct UploadPetDocumentRequest
 PetstoreClient: struct UploadPetScanOptions
 PetstoreClient: struct UpstreamFailure
 PetstoreClient: struct Vehicle
+PetstoreClient: struct WarehouseStockEntryCafe
 PetstoreClient: struct WatchNoticesOptions
 PetstoreClient: struct WatchOrderEnvelopesOptions
 PetstoreClient: struct WatchOrdersOptions

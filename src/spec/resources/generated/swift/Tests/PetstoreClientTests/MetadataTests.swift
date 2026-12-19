@@ -76,7 +76,7 @@ import Testing
     let jsonData = Data("{\"label\":\"x\"}".utf8)
 
     let model = try ObjectSerializer.deserialize(jsonData, as: WarehouseStockEntryCafe.self)
-    #expect(model.label == "x")
+    #expect(model?.label == "x")
   }
 
   // bhv: models004
