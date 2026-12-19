@@ -1063,6 +1063,10 @@ void main() {
         expect(petInterface, contains(' getPetPassportWithHttpInfo('));
         expect(petInterface, contains(' getPetPhoto('));
         expect(petInterface, contains(' getPetPhotoWithHttpInfo('));
+        expect(petInterface, contains(' getPetPhotoJpeg('));
+        expect(petInterface, contains(' getPetPhotoJpegWithHttpInfo('));
+        expect(petInterface, contains(' getPetPhotoPng('));
+        expect(petInterface, contains(' getPetPhotoPngWithHttpInfo('));
         expect(petInterface, contains(' getPetSummary('));
         expect(petInterface, contains(' getPetSummaryWithHttpInfo('));
         expect(petInterface, contains(' getPetTag('));

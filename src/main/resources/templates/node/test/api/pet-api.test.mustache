@@ -247,6 +247,56 @@ describe('PetApi', () => {
     expect(accepts).toEqual([['Accept', 'image/png']]);
   });
 
+  // bhv: operations502
+  test('a media type method sends only its own media type in Accept', async () => {
+    const sent: Record<string, string>[] = [];
+    const capturingClient: ApiClient = {
+      async sendRequest(): Promise<ApiHttpResponse> {
+        return { statusCode: 200, body: '', headers: new ResponseHeaders() };
+      },
+      async sendStreaming(_method: string, _url: string, headers: Record<string, string>): Promise<ApiStreamResponse> {
+        sent.push({ ...headers });
+        return new ApiStreamResponse(200, new ResponseHeaders({ 'content-type': 'image/jpeg' }), new ReadableStream<Uint8Array>({
+          start(controller) {
+            controller.close();
+          },
+        }));
+      },
+    };
+    const capturingApi = new PetApi(capturingClient, Configuration.builder().baseUrl('https://client-base.example.com').build());
+
+    const result = await capturingApi.getPetPhotoJpeg(1n, 100n);
+    await result.close();
+
+    const accepts = Object.entries(sent[0]!).filter(([name]) => name.toLowerCase() === 'accept');
+    expect(accepts).toEqual([['Accept', 'image/jpeg']]);
+  });
+
+  // bhv: operations503
+  test('the plain photo method sends every declared media type in Accept in declaration order', async () => {
+    const sent: Record<string, string>[] = [];
+    const capturingClient: ApiClient = {
+      async sendRequest(): Promise<ApiHttpResponse> {
+        return { statusCode: 200, body: '', headers: new ResponseHeaders() };
+      },
+      async sendStreaming(_method: string, _url: string, headers: Record<string, string>): Promise<ApiStreamResponse> {
+        sent.push({ ...headers });
+        return new ApiStreamResponse(200, new ResponseHeaders({ 'content-type': 'image/jpeg' }), new ReadableStream<Uint8Array>({
+          start(controller) {
+            controller.close();
+          },
+        }));
+      },
+    };
+    const capturingApi = new PetApi(capturingClient, Configuration.builder().baseUrl('https://client-base.example.com').build());
+
+    const result = await capturingApi.getPetPhoto(1n, 100n);
+    await result.close();
+
+    const accepts = Object.entries(sent[0]!).filter(([name]) => name.toLowerCase() === 'accept');
+    expect(accepts).toEqual([['Accept', 'image/jpeg, image/png, application/json']]);
+  });
+
   // bhv: operations073
   test('set pet avatar streams raw bytes with declared content type', async () => {
     let capturedBody: unknown = null;

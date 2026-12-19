@@ -42,8 +42,10 @@ class petstore_client.api.options.get_inventory_options.GetInventoryOptions
 class petstore_client.api.options.get_ledger_entry_options.GetLedgerEntryOptions
 class petstore_client.api.options.get_matrix_options.GetMatrixOptions
 class petstore_client.api.options.get_member_options.GetMemberOptions
+class petstore_client.api.options.get_memo404_response_headers.GetMemo404ResponseHeaders
 class petstore_client.api.options.get_memo_options.GetMemoOptions
 class petstore_client.api.options.get_memo_response_headers.GetMemoResponseHeaders
+class petstore_client.api.options.get_memo_server_response_headers.GetMemoServerResponseHeaders
 class petstore_client.api.options.get_multi_server_pet_info_options.GetMultiServerPetInfoOptions
 class petstore_client.api.options.get_native_amount_options.GetNativeAmountOptions
 class petstore_client.api.options.get_native_values_options.GetNativeValuesOptions
@@ -55,7 +57,9 @@ class petstore_client.api.options.get_pet_by_id_options.GetPetByIdOptions
 class petstore_client.api.options.get_pet_by_name_options.GetPetByNameOptions
 class petstore_client.api.options.get_pet_by_note_options.GetPetByNoteOptions
 class petstore_client.api.options.get_pet_passport_options.GetPetPassportOptions
+class petstore_client.api.options.get_pet_photo_jpeg_options.GetPetPhotoJpegOptions
 class petstore_client.api.options.get_pet_photo_options.GetPetPhotoOptions
+class petstore_client.api.options.get_pet_photo_png_options.GetPetPhotoPngOptions
 class petstore_client.api.options.get_pet_summary_options.GetPetSummaryOptions
 class petstore_client.api.options.get_pet_tag_options.GetPetTagOptions
 class petstore_client.api.options.get_project_options.GetProjectOptions
@@ -785,8 +789,10 @@ export petstore_client.api.options.GetInventoryOptions = petstore_client.api.opt
 export petstore_client.api.options.GetLedgerEntryOptions = petstore_client.api.options.get_ledger_entry_options.GetLedgerEntryOptions
 export petstore_client.api.options.GetMatrixOptions = petstore_client.api.options.get_matrix_options.GetMatrixOptions
 export petstore_client.api.options.GetMemberOptions = petstore_client.api.options.get_member_options.GetMemberOptions
+export petstore_client.api.options.GetMemo404ResponseHeaders = petstore_client.api.options.get_memo404_response_headers.GetMemo404ResponseHeaders
 export petstore_client.api.options.GetMemoOptions = petstore_client.api.options.get_memo_options.GetMemoOptions
 export petstore_client.api.options.GetMemoResponseHeaders = petstore_client.api.options.get_memo_response_headers.GetMemoResponseHeaders
+export petstore_client.api.options.GetMemoServerResponseHeaders = petstore_client.api.options.get_memo_server_response_headers.GetMemoServerResponseHeaders
 export petstore_client.api.options.GetMultiServerPetInfoOptions = petstore_client.api.options.get_multi_server_pet_info_options.GetMultiServerPetInfoOptions
 export petstore_client.api.options.GetNativeAmountOptions = petstore_client.api.options.get_native_amount_options.GetNativeAmountOptions
 export petstore_client.api.options.GetNativeValuesOptions = petstore_client.api.options.get_native_values_options.GetNativeValuesOptions
@@ -798,7 +804,9 @@ export petstore_client.api.options.GetPetByIdOptions = petstore_client.api.optio
 export petstore_client.api.options.GetPetByNameOptions = petstore_client.api.options.get_pet_by_name_options.GetPetByNameOptions
 export petstore_client.api.options.GetPetByNoteOptions = petstore_client.api.options.get_pet_by_note_options.GetPetByNoteOptions
 export petstore_client.api.options.GetPetPassportOptions = petstore_client.api.options.get_pet_passport_options.GetPetPassportOptions
+export petstore_client.api.options.GetPetPhotoJpegOptions = petstore_client.api.options.get_pet_photo_jpeg_options.GetPetPhotoJpegOptions
 export petstore_client.api.options.GetPetPhotoOptions = petstore_client.api.options.get_pet_photo_options.GetPetPhotoOptions
+export petstore_client.api.options.GetPetPhotoPngOptions = petstore_client.api.options.get_pet_photo_png_options.GetPetPhotoPngOptions
 export petstore_client.api.options.GetPetSummaryOptions = petstore_client.api.options.get_pet_summary_options.GetPetSummaryOptions
 export petstore_client.api.options.GetPetTagOptions = petstore_client.api.options.get_pet_tag_options.GetPetTagOptions
 export petstore_client.api.options.GetProjectOptions = petstore_client.api.options.get_project_options.GetProjectOptions
@@ -1593,6 +1601,14 @@ petstore_client.api.options.get_member_options.GetMemberOptions.headers: collect
 petstore_client.api.options.get_member_options.GetMemberOptions.max_retries: int | None
 petstore_client.api.options.get_member_options.GetMemberOptions.raw_query: str | None
 petstore_client.api.options.get_member_options.GetMemberOptions.timeout: int | None
+petstore_client.api.options.get_memo404_response_headers.GetMemo404ResponseHeaders.__delattr__(self, name)
+petstore_client.api.options.get_memo404_response_headers.GetMemo404ResponseHeaders.__eq__(self, other)
+petstore_client.api.options.get_memo404_response_headers.GetMemo404ResponseHeaders.__init__(self, x_request_id: str | None = None, retry_after: int | None = None) -> None
+petstore_client.api.options.get_memo404_response_headers.GetMemo404ResponseHeaders.__repr__(self)
+petstore_client.api.options.get_memo404_response_headers.GetMemo404ResponseHeaders.__setattr__(self, name, value)
+petstore_client.api.options.get_memo404_response_headers.GetMemo404ResponseHeaders.classmethod from_headers(cls, headers: petstore_client.api_http_response.ResponseHeaders) -> petstore_client.api.options.get_memo404_response_headers.GetMemo404ResponseHeaders
+petstore_client.api.options.get_memo404_response_headers.GetMemo404ResponseHeaders.retry_after: int | None
+petstore_client.api.options.get_memo404_response_headers.GetMemo404ResponseHeaders.x_request_id: str | None
 petstore_client.api.options.get_memo_options.GetMemoOptions.__delattr__(self, name)
 petstore_client.api.options.get_memo_options.GetMemoOptions.__eq__(self, other)
 petstore_client.api.options.get_memo_options.GetMemoOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
@@ -1613,6 +1629,13 @@ petstore_client.api.options.get_memo_response_headers.GetMemoResponseHeaders.x_a
 petstore_client.api.options.get_memo_response_headers.GetMemoResponseHeaders.x_expires_at: datetime.datetime | None
 petstore_client.api.options.get_memo_response_headers.GetMemoResponseHeaders.x_labels: list[str] | None
 petstore_client.api.options.get_memo_response_headers.GetMemoResponseHeaders.x_revision: int | None
+petstore_client.api.options.get_memo_server_response_headers.GetMemoServerResponseHeaders.__delattr__(self, name)
+petstore_client.api.options.get_memo_server_response_headers.GetMemoServerResponseHeaders.__eq__(self, other)
+petstore_client.api.options.get_memo_server_response_headers.GetMemoServerResponseHeaders.__init__(self, x_trace_id: str | None = None) -> None
+petstore_client.api.options.get_memo_server_response_headers.GetMemoServerResponseHeaders.__repr__(self)
+petstore_client.api.options.get_memo_server_response_headers.GetMemoServerResponseHeaders.__setattr__(self, name, value)
+petstore_client.api.options.get_memo_server_response_headers.GetMemoServerResponseHeaders.classmethod from_headers(cls, headers: petstore_client.api_http_response.ResponseHeaders) -> petstore_client.api.options.get_memo_server_response_headers.GetMemoServerResponseHeaders
+petstore_client.api.options.get_memo_server_response_headers.GetMemoServerResponseHeaders.x_trace_id: str | None
 petstore_client.api.options.get_multi_server_pet_info_options.GetMultiServerPetInfoOptions.__delattr__(self, name)
 petstore_client.api.options.get_multi_server_pet_info_options.GetMultiServerPetInfoOptions.__eq__(self, other)
 petstore_client.api.options.get_multi_server_pet_info_options.GetMultiServerPetInfoOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
@@ -1735,6 +1758,16 @@ petstore_client.api.options.get_pet_passport_options.GetPetPassportOptions.heade
 petstore_client.api.options.get_pet_passport_options.GetPetPassportOptions.max_retries: int | None
 petstore_client.api.options.get_pet_passport_options.GetPetPassportOptions.raw_query: str | None
 petstore_client.api.options.get_pet_passport_options.GetPetPassportOptions.timeout: int | None
+petstore_client.api.options.get_pet_photo_jpeg_options.GetPetPhotoJpegOptions.__delattr__(self, name)
+petstore_client.api.options.get_pet_photo_jpeg_options.GetPetPhotoJpegOptions.__eq__(self, other)
+petstore_client.api.options.get_pet_photo_jpeg_options.GetPetPhotoJpegOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
+petstore_client.api.options.get_pet_photo_jpeg_options.GetPetPhotoJpegOptions.__post_init__(self) -> None
+petstore_client.api.options.get_pet_photo_jpeg_options.GetPetPhotoJpegOptions.__repr__(self)
+petstore_client.api.options.get_pet_photo_jpeg_options.GetPetPhotoJpegOptions.__setattr__(self, name, value)
+petstore_client.api.options.get_pet_photo_jpeg_options.GetPetPhotoJpegOptions.headers: collections.abc.Mapping[str, str] | None
+petstore_client.api.options.get_pet_photo_jpeg_options.GetPetPhotoJpegOptions.max_retries: int | None
+petstore_client.api.options.get_pet_photo_jpeg_options.GetPetPhotoJpegOptions.raw_query: str | None
+petstore_client.api.options.get_pet_photo_jpeg_options.GetPetPhotoJpegOptions.timeout: int | None
 petstore_client.api.options.get_pet_photo_options.GetPetPhotoOptions.__delattr__(self, name)
 petstore_client.api.options.get_pet_photo_options.GetPetPhotoOptions.__eq__(self, other)
 petstore_client.api.options.get_pet_photo_options.GetPetPhotoOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
@@ -1745,6 +1778,16 @@ petstore_client.api.options.get_pet_photo_options.GetPetPhotoOptions.headers: co
 petstore_client.api.options.get_pet_photo_options.GetPetPhotoOptions.max_retries: int | None
 petstore_client.api.options.get_pet_photo_options.GetPetPhotoOptions.raw_query: str | None
 petstore_client.api.options.get_pet_photo_options.GetPetPhotoOptions.timeout: int | None
+petstore_client.api.options.get_pet_photo_png_options.GetPetPhotoPngOptions.__delattr__(self, name)
+petstore_client.api.options.get_pet_photo_png_options.GetPetPhotoPngOptions.__eq__(self, other)
+petstore_client.api.options.get_pet_photo_png_options.GetPetPhotoPngOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
+petstore_client.api.options.get_pet_photo_png_options.GetPetPhotoPngOptions.__post_init__(self) -> None
+petstore_client.api.options.get_pet_photo_png_options.GetPetPhotoPngOptions.__repr__(self)
+petstore_client.api.options.get_pet_photo_png_options.GetPetPhotoPngOptions.__setattr__(self, name, value)
+petstore_client.api.options.get_pet_photo_png_options.GetPetPhotoPngOptions.headers: collections.abc.Mapping[str, str] | None
+petstore_client.api.options.get_pet_photo_png_options.GetPetPhotoPngOptions.max_retries: int | None
+petstore_client.api.options.get_pet_photo_png_options.GetPetPhotoPngOptions.raw_query: str | None
+petstore_client.api.options.get_pet_photo_png_options.GetPetPhotoPngOptions.timeout: int | None
 petstore_client.api.options.get_pet_summary_options.GetPetSummaryOptions.__delattr__(self, name)
 petstore_client.api.options.get_pet_summary_options.GetPetSummaryOptions.__eq__(self, other)
 petstore_client.api.options.get_pet_summary_options.GetPetSummaryOptions.__init__(self, session: str, days: list[datetime.date] | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
@@ -2495,6 +2538,10 @@ petstore_client.api.pet_api.PetApi.get_pet_by_note_with_http_info(self, options:
 petstore_client.api.pet_api.PetApi.get_pet_passport(self, pet_id: int, options: petstore_client.api.options.get_pet_passport_options.GetPetPassportOptions | None = None) -> petstore_client.models.pet_passport.PetPassport
 petstore_client.api.pet_api.PetApi.get_pet_passport_with_http_info(self, pet_id: int, options: petstore_client.api.options.get_pet_passport_options.GetPetPassportOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.pet_passport.PetPassport]
 petstore_client.api.pet_api.PetApi.get_pet_photo(self, pet_id: int, photo_id: int, options: petstore_client.api.options.get_pet_photo_options.GetPetPhotoOptions | None = None) -> petstore_client.byte_stream.ByteStream
+petstore_client.api.pet_api.PetApi.get_pet_photo_jpeg(self, pet_id: int, photo_id: int, options: petstore_client.api.options.get_pet_photo_jpeg_options.GetPetPhotoJpegOptions | None = None) -> petstore_client.byte_stream.ByteStream
+petstore_client.api.pet_api.PetApi.get_pet_photo_jpeg_with_http_info(self, pet_id: int, photo_id: int, options: petstore_client.api.options.get_pet_photo_jpeg_options.GetPetPhotoJpegOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.byte_stream.ByteStream]
+petstore_client.api.pet_api.PetApi.get_pet_photo_png(self, pet_id: int, photo_id: int, options: petstore_client.api.options.get_pet_photo_png_options.GetPetPhotoPngOptions | None = None) -> petstore_client.byte_stream.ByteStream
+petstore_client.api.pet_api.PetApi.get_pet_photo_png_with_http_info(self, pet_id: int, photo_id: int, options: petstore_client.api.options.get_pet_photo_png_options.GetPetPhotoPngOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.byte_stream.ByteStream]
 petstore_client.api.pet_api.PetApi.get_pet_photo_with_http_info(self, pet_id: int, photo_id: int, options: petstore_client.api.options.get_pet_photo_options.GetPetPhotoOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.byte_stream.ByteStream]
 petstore_client.api.pet_api.PetApi.get_pet_summary(self, pet_id: int, as_of: datetime.date, options: petstore_client.api.options.get_pet_summary_options.GetPetSummaryOptions) -> str
 petstore_client.api.pet_api.PetApi.get_pet_summary_with_http_info(self, pet_id: int, as_of: datetime.date, options: petstore_client.api.options.get_pet_summary_options.GetPetSummaryOptions) -> petstore_client.api_result.ApiResult[str]
@@ -2607,6 +2654,10 @@ petstore_client.api.pet_api.PetApiProtocol.get_pet_by_note_with_http_info(self, 
 petstore_client.api.pet_api.PetApiProtocol.get_pet_passport(self, pet_id: int, options: petstore_client.api.options.get_pet_passport_options.GetPetPassportOptions | None = None) -> petstore_client.models.pet_passport.PetPassport
 petstore_client.api.pet_api.PetApiProtocol.get_pet_passport_with_http_info(self, pet_id: int, options: petstore_client.api.options.get_pet_passport_options.GetPetPassportOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.pet_passport.PetPassport]
 petstore_client.api.pet_api.PetApiProtocol.get_pet_photo(self, pet_id: int, photo_id: int, options: petstore_client.api.options.get_pet_photo_options.GetPetPhotoOptions | None = None) -> petstore_client.byte_stream.ByteStream
+petstore_client.api.pet_api.PetApiProtocol.get_pet_photo_jpeg(self, pet_id: int, photo_id: int, options: petstore_client.api.options.get_pet_photo_jpeg_options.GetPetPhotoJpegOptions | None = None) -> petstore_client.byte_stream.ByteStream
+petstore_client.api.pet_api.PetApiProtocol.get_pet_photo_jpeg_with_http_info(self, pet_id: int, photo_id: int, options: petstore_client.api.options.get_pet_photo_jpeg_options.GetPetPhotoJpegOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.byte_stream.ByteStream]
+petstore_client.api.pet_api.PetApiProtocol.get_pet_photo_png(self, pet_id: int, photo_id: int, options: petstore_client.api.options.get_pet_photo_png_options.GetPetPhotoPngOptions | None = None) -> petstore_client.byte_stream.ByteStream
+petstore_client.api.pet_api.PetApiProtocol.get_pet_photo_png_with_http_info(self, pet_id: int, photo_id: int, options: petstore_client.api.options.get_pet_photo_png_options.GetPetPhotoPngOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.byte_stream.ByteStream]
 petstore_client.api.pet_api.PetApiProtocol.get_pet_photo_with_http_info(self, pet_id: int, photo_id: int, options: petstore_client.api.options.get_pet_photo_options.GetPetPhotoOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.byte_stream.ByteStream]
 petstore_client.api.pet_api.PetApiProtocol.get_pet_summary(self, pet_id: int, as_of: datetime.date, options: petstore_client.api.options.get_pet_summary_options.GetPetSummaryOptions) -> str
 petstore_client.api.pet_api.PetApiProtocol.get_pet_summary_with_http_info(self, pet_id: int, as_of: datetime.date, options: petstore_client.api.options.get_pet_summary_options.GetPetSummaryOptions) -> petstore_client.api_result.ApiResult[str]

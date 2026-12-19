@@ -1121,6 +1121,9 @@ GetExternalPetInfoServer.abstract getUrl(): string
 GetExternalPetInfoServerServer0.constructor()
 GetExternalPetInfoServerServer0.getUrl(): string
 GetLedgerEntryOptions.readonly accountId2?: string | undefined
+GetMemo404ResponseHeaders.readonly retryAfter: number | undefined
+GetMemo404ResponseHeaders.readonly xRequestId: string | undefined
+GetMemo404ResponseHeaders.static from(headers: ResponseHeaders): GetMemo404ResponseHeaders
 GetMemoResponseHeaders.readonly xArchived: boolean | undefined
 GetMemoResponseHeaders.readonly xExpiresAt: Date | undefined
 GetMemoResponseHeaders.readonly xLabels: string[] | undefined
@@ -1129,6 +1132,8 @@ GetMemoResponseHeaders.static from(headers: ResponseHeaders): GetMemoResponseHea
 GetMemoServer.abstract getUrl(): string
 GetMemoServerMemos.constructor()
 GetMemoServerMemos.getUrl(): string
+GetMemoServerResponseHeaders.readonly xTraceId: string | undefined
+GetMemoServerResponseHeaders.static from(headers: ResponseHeaders): GetMemoServerResponseHeaders
 GetMultiServerPetInfoServer.abstract getUrl(): string
 GetMultiServerPetInfoServerMirror.constructor(region: GetMultiServerPetInfoServerMirrorRegion, channel: GetMultiServerPetInfoServerChannel)
 GetMultiServerPetInfoServerMirror.getUrl(): string
@@ -1913,6 +1918,10 @@ PetApi.getPetByNoteWithHttpInfo(options: GetPetByNoteOptions, requestOptions?: R
 PetApi.getPetPassport(petId: bigint, requestOptions?: RequestOptions): Promise<PetPassport>
 PetApi.getPetPassportWithHttpInfo(petId: bigint, requestOptions?: RequestOptions): Promise<ApiResult<PetPassport>>
 PetApi.getPetPhoto(petId: bigint, photoId: bigint, requestOptions?: RequestOptions): Promise<ByteStream>
+PetApi.getPetPhotoJpeg(petId: bigint, photoId: bigint, requestOptions?: RequestOptions): Promise<ByteStream>
+PetApi.getPetPhotoJpegWithHttpInfo(petId: bigint, photoId: bigint, requestOptions?: RequestOptions): Promise<ApiResult<ByteStream>>
+PetApi.getPetPhotoPng(petId: bigint, photoId: bigint, requestOptions?: RequestOptions): Promise<ByteStream>
+PetApi.getPetPhotoPngWithHttpInfo(petId: bigint, photoId: bigint, requestOptions?: RequestOptions): Promise<ApiResult<ByteStream>>
 PetApi.getPetPhotoWithHttpInfo(petId: bigint, photoId: bigint, requestOptions?: RequestOptions): Promise<ApiResult<ByteStream>>
 PetApi.getPetSummary(petId: bigint, asOf: string | Date, options: GetPetSummaryOptions, requestOptions?: RequestOptions): Promise<string>
 PetApi.getPetSummaryWithHttpInfo(petId: bigint, asOf: string | Date, options: GetPetSummaryOptions, requestOptions?: RequestOptions): Promise<ApiResult<string>>
@@ -2036,6 +2045,10 @@ PetApiInterface.getPetByNoteWithHttpInfo(options: GetPetByNoteOptions, requestOp
 PetApiInterface.getPetPassport(petId: bigint, requestOptions?: RequestOptions): Promise<PetPassport>
 PetApiInterface.getPetPassportWithHttpInfo(petId: bigint, requestOptions?: RequestOptions): Promise<ApiResult<PetPassport>>
 PetApiInterface.getPetPhoto(petId: bigint, photoId: bigint, requestOptions?: RequestOptions): Promise<ByteStream>
+PetApiInterface.getPetPhotoJpeg(petId: bigint, photoId: bigint, requestOptions?: RequestOptions): Promise<ByteStream>
+PetApiInterface.getPetPhotoJpegWithHttpInfo(petId: bigint, photoId: bigint, requestOptions?: RequestOptions): Promise<ApiResult<ByteStream>>
+PetApiInterface.getPetPhotoPng(petId: bigint, photoId: bigint, requestOptions?: RequestOptions): Promise<ByteStream>
+PetApiInterface.getPetPhotoPngWithHttpInfo(petId: bigint, photoId: bigint, requestOptions?: RequestOptions): Promise<ApiResult<ByteStream>>
 PetApiInterface.getPetPhotoWithHttpInfo(petId: bigint, photoId: bigint, requestOptions?: RequestOptions): Promise<ApiResult<ByteStream>>
 PetApiInterface.getPetSummary(petId: bigint, asOf: string | Date, options: GetPetSummaryOptions, requestOptions?: RequestOptions): Promise<string>
 PetApiInterface.getPetSummaryWithHttpInfo(petId: bigint, asOf: string | Date, options: GetPetSummaryOptions, requestOptions?: RequestOptions): Promise<ApiResult<string>>
@@ -3808,8 +3821,10 @@ class FormatDefaults
 class Freeform
 class GatewayTimeoutException<T = unknown> extends ServerException<T>
 class GetExternalPetInfoServerServer0 extends GetExternalPetInfoServer
+class GetMemo404ResponseHeaders
 class GetMemoResponseHeaders
 class GetMemoServerMemos extends GetMemoServer
+class GetMemoServerResponseHeaders
 class GetMultiServerPetInfoServerMirror extends GetMultiServerPetInfoServer
 class GetMultiServerPetInfoServerPrimary extends GetMultiServerPetInfoServer
 class GetMultiServerPetInfoServerRegional extends GetMultiServerPetInfoServer

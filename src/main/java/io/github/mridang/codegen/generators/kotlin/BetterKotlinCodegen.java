@@ -1077,7 +1077,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                                     declared, ResponseHeaderDialect.Parser.INTEGER, "parseInteger");
                         case LONG:
                             return ResponseHeaderDialect.Value.of(
-                                    declared, ResponseHeaderDialect.Parser.LONG, "parseLong");
+                                    "Long", ResponseHeaderDialect.Parser.LONG, "parseLong");
                         case BOOLEAN:
                             return ResponseHeaderDialect.Value.of(
                                     declared, ResponseHeaderDialect.Parser.BOOLEAN, "parseBoolean");

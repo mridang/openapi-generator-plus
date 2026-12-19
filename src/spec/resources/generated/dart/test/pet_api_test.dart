@@ -1184,6 +1184,68 @@ void main() {
     );
 
     test(
+      'a typed media type operation sends only its own media type in Accept',
+      tags: ['operations502'],
+      () async {
+        List<String>? accept;
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        server.listen((request) {
+          accept = request.headers[HttpHeaders.acceptHeader];
+          request.response
+            ..statusCode = 200
+            ..headers.contentType = ContentType('image', 'jpeg')
+            ..add([1, 2, 3])
+            ..close();
+        });
+
+        try {
+          final config = ConfigurationBuilder()
+              .baseUrl('http://localhost:${server.port}')
+              .build();
+          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+
+          final result = await api.getPetPhotoJpeg(1, 1, null);
+          await result.close();
+
+          expect(accept, equals(['image/jpeg']));
+        } finally {
+          await server.close();
+        }
+      },
+    );
+
+    test(
+      'a call without a per call Accept sends every declared media type in order',
+      tags: ['operations503'],
+      () async {
+        List<String>? accept;
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        server.listen((request) {
+          accept = request.headers[HttpHeaders.acceptHeader];
+          request.response
+            ..statusCode = 200
+            ..headers.contentType = ContentType('image', 'jpeg')
+            ..add([1, 2, 3])
+            ..close();
+        });
+
+        try {
+          final config = ConfigurationBuilder()
+              .baseUrl('http://localhost:${server.port}')
+              .build();
+          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+
+          final result = await api.getPetPhoto(1, 1, null);
+          await result.close();
+
+          expect(accept, equals(['image/jpeg, image/png, application/json']));
+        } finally {
+          await server.close();
+        }
+      },
+    );
+
+    test(
       'getting a pet tag returns the tag',
       tags: ['operations058'],
       () async {

@@ -3391,6 +3391,68 @@ impl PetApiTrait for FakePetApi {
         let failure = self.failure();
         async move { Err(failure) }
     }
+    fn get_pet_photo_jpeg(
+        &self,
+        pet_id: i64,
+        photo_id: i64,
+        options: Option<&GetPetPhotoJpegOptions>,
+    ) -> impl Future<Output = Result<ByteStream, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "get_pet_photo_jpeg({:?},{:?}, options={})",
+            pet_id,
+            photo_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn get_pet_photo_jpeg_with_http_info(
+        &self,
+        pet_id: i64,
+        photo_id: i64,
+        options: Option<&GetPetPhotoJpegOptions>,
+    ) -> impl Future<Output = Result<ApiResult<ByteStream>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "get_pet_photo_jpeg_with_http_info({:?},{:?}, options={})",
+            pet_id,
+            photo_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+    fn get_pet_photo_png(
+        &self,
+        pet_id: i64,
+        photo_id: i64,
+        options: Option<&GetPetPhotoPngOptions>,
+    ) -> impl Future<Output = Result<ByteStream, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "get_pet_photo_png({:?},{:?}, options={})",
+            pet_id,
+            photo_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn get_pet_photo_png_with_http_info(
+        &self,
+        pet_id: i64,
+        photo_id: i64,
+        options: Option<&GetPetPhotoPngOptions>,
+    ) -> impl Future<Output = Result<ApiResult<ByteStream>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "get_pet_photo_png_with_http_info({:?},{:?}, options={})",
+            pet_id,
+            photo_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
     fn get_pet_summary(
         &self,
         pet_id: i64,

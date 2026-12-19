@@ -257,6 +257,10 @@ response declares headers also has a `<Operation>ResponseHeaders` type;
 `<Operation>ResponseHeaders.from(result.headers)` reads them in their declared
 types, and a declared `Set-Cookie` field is the list of every line the response
 carried.
+A 4xx, 5xx or default response that declares headers has its own
+<Operation><Status>ResponseHeaders type, where the status is the code (404),
+Client for 4XX, Server for 5XX or Default, read the same way from the error's
+response headers.
 
 `TransportOptionsBuilder.timeout(_:)` is in milliseconds (default 60000) and is
 one end-to-end budget for the whole call: connection, every redirect hop and
@@ -330,6 +334,8 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `getPetByNote` | `GET /pet/byNote` | none |
 | `getPetPassport` | `GET /pet/{petId}/passport` | none |
 | `getPetPhoto` | `GET /pet/{petId}/photos/{photoId}` | none |
+| `getPetPhotoJpeg` | `GET /pet/{petId}/photos/{photoId}` | none |
+| `getPetPhotoPng` | `GET /pet/{petId}/photos/{photoId}` | none |
 | `getPetSummary` | `GET /pet/{petId}/summary/{asOf}` | none |
 | `getPetTag` | `GET /pet/{petId}/tag/{tagName}` | none |
 | `getStagingPetInfo` | `GET /pet/{petId}/staging` | none |

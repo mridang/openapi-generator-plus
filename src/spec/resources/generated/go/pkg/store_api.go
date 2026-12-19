@@ -2223,6 +2223,10 @@ func (a *StoreApi) GetMatrixWithHTTPInfo(ctx context.Context, callOptions ...Req
 //
 // Extension x-audience: internal-tools
 //
+// Declared errors:
+//   - HTTP 404: *NotFoundException
+//   - HTTP 5XX: *ServerException
+//
 // GET /store/memos/{memoId}
 func (a *StoreApi) GetMemo(ctx context.Context, memoId string, server GetMemoServer, callOptions ...RequestOption) (*Memo, error) {
 	result, err := a.GetMemoWithHTTPInfo(ctx, memoId, server, callOptions...)

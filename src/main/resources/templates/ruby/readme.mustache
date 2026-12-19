@@ -254,7 +254,7 @@ An operation that declares an error response with a schema raises a class of its
 
 ### Raw responses
 
-Every operation has a `<operation>_with_http_info` variant returning an `ApiResult` with `status_code`, `headers` (a frozen `ResponseHeaders` whose names are lower-cased) and `data`. It is the way to read a response header: `result.headers.get('x-revision')` returns the first value of the header, or `nil` when it is absent, and `result.headers.get_fields('set-cookie')` returns every `Set-Cookie` value in order. An operation whose success response declares headers also has a `<Operation>ResponseHeaders` type; `<Operation>ResponseHeaders.from_headers(result.headers)` reads them in their declared types.
+Every operation has a `<operation>_with_http_info` variant returning an `ApiResult` with `status_code`, `headers` (a frozen `ResponseHeaders` whose names are lower-cased) and `data`. It is the way to read a response header: `result.headers.get('x-revision')` returns the first value of the header, or `nil` when it is absent, and `result.headers.get_fields('set-cookie')` returns every `Set-Cookie` value in order. An operation whose success response declares headers also has a `<Operation>ResponseHeaders` type; `<Operation>ResponseHeaders.from_headers(result.headers)` reads them in their declared types. A 4xx, 5xx or default response that declares headers has its own `<Operation><Status>ResponseHeaders` type, where the status is the code (404), Client for 4XX, Server for 5XX or Default, read the same way from the error's response headers.
 
 ### Cancellation
 

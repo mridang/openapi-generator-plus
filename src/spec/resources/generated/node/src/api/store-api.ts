@@ -1515,6 +1515,8 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
    * @return Memo
    * @throws {ApiException} if fails to make API call
+   * @throws NotFoundException on HTTP 404
+   * @throws ServerException on HTTP 5XX
    */
   async getMemo(
     memoId: string,
@@ -1545,6 +1547,8 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Reads a memo from the server its path declares (with HTTP info)
    * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
    * @throws {ApiException} if fails to make API call
+   * @throws NotFoundException on HTTP 404
+   * @throws ServerException on HTTP 5XX
    */
   async getMemoWithHttpInfo(
     memoId: string,

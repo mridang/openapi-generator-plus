@@ -38,7 +38,9 @@ import com.example.petstore.api.options.GetPetByIdOptions
 import com.example.petstore.api.options.GetPetByNameOptions
 import com.example.petstore.api.options.GetPetByNoteOptions
 import com.example.petstore.api.options.GetPetPassportOptions
+import com.example.petstore.api.options.GetPetPhotoJpegOptions
 import com.example.petstore.api.options.GetPetPhotoOptions
+import com.example.petstore.api.options.GetPetPhotoPngOptions
 import com.example.petstore.api.options.GetPetSummaryOptions
 import com.example.petstore.api.options.GetPetTagOptions
 import com.example.petstore.api.options.GetStagingPetInfoOptions
@@ -1700,6 +1702,152 @@ class PetApi :
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
             operationId = "getPetPhoto",
+            urlTemplate = "/pet/{petId}/photos/{photoId}",
+        )
+    }
+
+    /**
+     * Get a photo or its metadata
+     * Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
+     * @param petId  (required)
+     * @param photoId  (required)
+     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @return ByteStream
+     * @throws ApiException if fails to make API call
+     * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+     */
+    override suspend fun getPetPhotoJpeg(
+        petId: Long,
+        photoId: Long,
+        options: GetPetPhotoJpegOptions?,
+    ): ByteStream =
+        getPetPhotoJpegWithHttpInfo(
+            petId,
+            photoId,
+            options,
+        ).let { result ->
+            result.data ?: throw ApiException(
+                result.statusCode,
+                "Expected a response body for getPetPhotoJpeg but received none",
+                result.headers,
+                result.rawBody,
+            )
+        }
+
+    /** Same as [getPetPhotoJpeg] but returns the full [ApiResult] (status code, headers and body). */
+    override suspend fun getPetPhotoJpegWithHttpInfo(
+        petId: Long,
+        photoId: Long,
+        options: GetPetPhotoJpegOptions?,
+    ): ApiResult<ByteStream> {
+        val callTimeout: Long? = options?.timeout
+        val callHeaders: Map<String, String>? = options?.headers
+        val callMaxRetries: Int? = options?.maxRetries
+        val callRawQuery: String? = options?.rawQuery
+        requireNotNull(petId) {
+            "Missing the required parameter 'petId' when calling PetApi.getPetPhotoJpeg"
+        }
+        requireNotNull(photoId) {
+            "Missing the required parameter 'photoId' when calling PetApi.getPetPhotoJpeg"
+        }
+        var path =
+            "/pet/{petId}/photos/{photoId}"
+                .replace(
+                    "{" + "petId" + "}",
+                    ValueSerializer.serializeStyled("petId", petId, "path", "Long", null, "simple", false) as String,
+                ).replace(
+                    "{" + "photoId" + "}",
+                    ValueSerializer.serializeStyled("photoId", photoId, "path", "Long", null, "simple", false) as String,
+                )
+        val queryParams = mutableMapOf<String, Any?>()
+        val headerParams = mutableMapOf<String, String>()
+        return invokeApiForStream(
+            "GET",
+            path,
+            queryParams,
+            headerParams,
+            null,
+            arrayOf("image/jpeg"),
+            "application/json",
+            schemeAuthenticator("petStoreBasic", "petStoreBearer"),
+            callTimeout = callTimeout,
+            callHeaders = callHeaders,
+            callMaxRetries = callMaxRetries,
+            callRawQuery = callRawQuery,
+            operationId = "getPetPhoto_jpeg",
+            urlTemplate = "/pet/{petId}/photos/{photoId}",
+        )
+    }
+
+    /**
+     * Get a photo or its metadata
+     * Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
+     * @param petId  (required)
+     * @param photoId  (required)
+     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @return ByteStream
+     * @throws ApiException if fails to make API call
+     * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+     */
+    override suspend fun getPetPhotoPng(
+        petId: Long,
+        photoId: Long,
+        options: GetPetPhotoPngOptions?,
+    ): ByteStream =
+        getPetPhotoPngWithHttpInfo(
+            petId,
+            photoId,
+            options,
+        ).let { result ->
+            result.data ?: throw ApiException(
+                result.statusCode,
+                "Expected a response body for getPetPhotoPng but received none",
+                result.headers,
+                result.rawBody,
+            )
+        }
+
+    /** Same as [getPetPhotoPng] but returns the full [ApiResult] (status code, headers and body). */
+    override suspend fun getPetPhotoPngWithHttpInfo(
+        petId: Long,
+        photoId: Long,
+        options: GetPetPhotoPngOptions?,
+    ): ApiResult<ByteStream> {
+        val callTimeout: Long? = options?.timeout
+        val callHeaders: Map<String, String>? = options?.headers
+        val callMaxRetries: Int? = options?.maxRetries
+        val callRawQuery: String? = options?.rawQuery
+        requireNotNull(petId) {
+            "Missing the required parameter 'petId' when calling PetApi.getPetPhotoPng"
+        }
+        requireNotNull(photoId) {
+            "Missing the required parameter 'photoId' when calling PetApi.getPetPhotoPng"
+        }
+        var path =
+            "/pet/{petId}/photos/{photoId}"
+                .replace(
+                    "{" + "petId" + "}",
+                    ValueSerializer.serializeStyled("petId", petId, "path", "Long", null, "simple", false) as String,
+                ).replace(
+                    "{" + "photoId" + "}",
+                    ValueSerializer.serializeStyled("photoId", photoId, "path", "Long", null, "simple", false) as String,
+                )
+        val queryParams = mutableMapOf<String, Any?>()
+        val headerParams = mutableMapOf<String, String>()
+        return invokeApiForStream(
+            "GET",
+            path,
+            queryParams,
+            headerParams,
+            null,
+            arrayOf("image/png"),
+            "application/json",
+            schemeAuthenticator("petStoreBasic", "petStoreBearer"),
+            callTimeout = callTimeout,
+            callHeaders = callHeaders,
+            callMaxRetries = callMaxRetries,
+            callRawQuery = callRawQuery,
+            operationId = "getPetPhoto_png",
             urlTemplate = "/pet/{petId}/photos/{photoId}",
         )
     }

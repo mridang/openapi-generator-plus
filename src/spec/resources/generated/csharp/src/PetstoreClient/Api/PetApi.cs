@@ -294,6 +294,10 @@ public class PetApi : BaseApi, IPetApi
         "application/json",
     ];
 
+    private static readonly string[] GetPetPhotoJpegAccepts = ["image/jpeg"];
+
+    private static readonly string[] GetPetPhotoPngAccepts = ["image/png"];
+
     private static readonly string[] GetPetSummaryAccepts = ["text/plain"];
 
     private static readonly string[] GetPetTagAccepts = ["application/json"];
@@ -2704,6 +2708,224 @@ public class PetApi : BaseApi, IPetApi
                 cancellationToken: cancellationToken,
                 operationName: "PetApi.GetPetPhoto",
                 operationId: "getPetPhoto",
+                urlTemplate: "/pet/{petId}/photos/{photoId}",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
+            )
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Get a photo or its metadata
+    /// </summary>
+    /// <remarks>Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.</remarks>
+    /// <param name="petId"></param>
+    /// <param name="photoId"></param>
+    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns><![CDATA[ByteStream]]></returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    public async global::System.Threading.Tasks.Task<ByteStream> GetPetPhotoJpegAsync(
+        long petId,
+        long photoId,
+        GetPetPhotoJpegOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        global::System.Threading.Tasks.Task<ApiResult<ByteStream>> task =
+            GetPetPhotoJpegWithHttpInfoAsync(petId, photoId, options, cancellationToken);
+        ApiResult<ByteStream> result = await task.ConfigureAwait(false);
+        /* convenience-empty-body-handling: a body-returning operation that
+         * receives no decodable body surfaces the same typed, catchable
+         * ApiException as any other API failure (carrying the status code,
+         * headers and raw body) — never a silent null or a non-SDK
+         * exception type. Matches the harmonised cross-SDK canonical. The
+         * presence of a body is gated on the raw payload rather than on
+         * `Data`: for a value-type return (e.g. a bare enum), `default(T)`
+         * is the zero member — never null — so a `Data`-based null check
+         * would silently return the zero value for a 204/empty body. A bare
+         * JSON null payload is an absent body too: its raw text is non-empty
+         * but it decodes to a null reference, so reference-type returns also
+         * check the decoded value (boxed, so a value-type return compiles). */
+        return result.Data!;
+    }
+
+    /// <summary>
+    /// Get a photo or its metadata (with HTTP info)
+    /// </summary>
+    /// <remarks>Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.</remarks>
+    /// <param name="petId"></param>
+    /// <param name="photoId"></param>
+    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<ByteStream>
+    > GetPetPhotoJpegWithHttpInfoAsync(
+        long petId,
+        long photoId,
+        GetPetPhotoJpegOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        string path = "/pet/{petId}/photos/{photoId}";
+        path = path.Replace(
+            "{" + nameof(petId) + "}",
+            (string)
+                ValueSerializer.SerializeStyled(
+                    nameof(petId),
+                    petId,
+                    "path",
+                    "long",
+                    null,
+                    "simple",
+                    false
+                )!,
+            StringComparison.Ordinal
+        );
+        path = path.Replace(
+            "{" + nameof(photoId) + "}",
+            (string)
+                ValueSerializer.SerializeStyled(
+                    nameof(photoId),
+                    photoId,
+                    "path",
+                    "long",
+                    null,
+                    "simple",
+                    false
+                )!,
+            StringComparison.Ordinal
+        );
+
+        Dictionary<string, object?> queryParams = [];
+        Dictionary<string, string> headerParams = [];
+        return await InvokeApiForStreamAsync(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
+                null,
+                GetPetPhotoJpegAccepts,
+                "application/json",
+                null,
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.GetPetPhotoJpeg",
+                operationId: "getPetPhoto_jpeg",
+                urlTemplate: "/pet/{petId}/photos/{photoId}",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
+            )
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Get a photo or its metadata
+    /// </summary>
+    /// <remarks>Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.</remarks>
+    /// <param name="petId"></param>
+    /// <param name="photoId"></param>
+    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns><![CDATA[ByteStream]]></returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    public async global::System.Threading.Tasks.Task<ByteStream> GetPetPhotoPngAsync(
+        long petId,
+        long photoId,
+        GetPetPhotoPngOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        global::System.Threading.Tasks.Task<ApiResult<ByteStream>> task =
+            GetPetPhotoPngWithHttpInfoAsync(petId, photoId, options, cancellationToken);
+        ApiResult<ByteStream> result = await task.ConfigureAwait(false);
+        /* convenience-empty-body-handling: a body-returning operation that
+         * receives no decodable body surfaces the same typed, catchable
+         * ApiException as any other API failure (carrying the status code,
+         * headers and raw body) — never a silent null or a non-SDK
+         * exception type. Matches the harmonised cross-SDK canonical. The
+         * presence of a body is gated on the raw payload rather than on
+         * `Data`: for a value-type return (e.g. a bare enum), `default(T)`
+         * is the zero member — never null — so a `Data`-based null check
+         * would silently return the zero value for a 204/empty body. A bare
+         * JSON null payload is an absent body too: its raw text is non-empty
+         * but it decodes to a null reference, so reference-type returns also
+         * check the decoded value (boxed, so a value-type return compiles). */
+        return result.Data!;
+    }
+
+    /// <summary>
+    /// Get a photo or its metadata (with HTTP info)
+    /// </summary>
+    /// <remarks>Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.</remarks>
+    /// <param name="petId"></param>
+    /// <param name="photoId"></param>
+    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<ByteStream>
+    > GetPetPhotoPngWithHttpInfoAsync(
+        long petId,
+        long photoId,
+        GetPetPhotoPngOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        string path = "/pet/{petId}/photos/{photoId}";
+        path = path.Replace(
+            "{" + nameof(petId) + "}",
+            (string)
+                ValueSerializer.SerializeStyled(
+                    nameof(petId),
+                    petId,
+                    "path",
+                    "long",
+                    null,
+                    "simple",
+                    false
+                )!,
+            StringComparison.Ordinal
+        );
+        path = path.Replace(
+            "{" + nameof(photoId) + "}",
+            (string)
+                ValueSerializer.SerializeStyled(
+                    nameof(photoId),
+                    photoId,
+                    "path",
+                    "long",
+                    null,
+                    "simple",
+                    false
+                )!,
+            StringComparison.Ordinal
+        );
+
+        Dictionary<string, object?> queryParams = [];
+        Dictionary<string, string> headerParams = [];
+        return await InvokeApiForStreamAsync(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
+                null,
+                GetPetPhotoPngAccepts,
+                "application/json",
+                null,
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.GetPetPhotoPng",
+                operationId: "getPetPhoto_png",
                 urlTemplate: "/pet/{petId}/photos/{photoId}",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,

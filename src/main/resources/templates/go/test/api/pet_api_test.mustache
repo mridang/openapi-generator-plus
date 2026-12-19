@@ -1098,6 +1098,54 @@ func TestPetApi_APerCallAcceptHeaderReplacesTheDeclaredResponseMediaTypesOnTheWi
 	}
 }
 
+// A call to the operation for image/jpeg sends only that media type as its Accept header.
+// bhv: operations502
+func TestPetApi_GetPetPhotoJpegSendsOnlyImageJpegAsTheAcceptHeader(t *testing.T) {
+	t.Parallel()
+	var accepts []string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		accepts = r.Header.Values("Accept")
+		w.Header().Set("Content-Type", "image/jpeg")
+		w.WriteHeader(200)
+		_, _ = w.Write([]byte{0xFF, 0xD8})
+	}))
+	defer server.Close()
+	api := newPetApiForMock(t, server)
+
+	stream, err := api.GetPetPhotoJpeg(context.Background(), int64(1), int64(1))
+	if err != nil {
+		t.Fatalf("GetPetPhotoJpeg failed: %v", err)
+	}
+	_ = stream.Close()
+	if len(accepts) != 1 || accepts[0] != "image/jpeg" {
+		t.Errorf("expected exactly one Accept header image/jpeg, got %q", accepts)
+	}
+}
+
+// A call without a per-call Accept sends the operation's declared media types in declaration order.
+// bhv: operations503
+func TestPetApi_GetPetPhotoWithoutAPerCallAcceptSendsTheDeclaredMediaTypesInOrder(t *testing.T) {
+	t.Parallel()
+	var accepts []string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		accepts = r.Header.Values("Accept")
+		w.Header().Set("Content-Type", "image/jpeg")
+		w.WriteHeader(200)
+		_, _ = w.Write([]byte{0xFF, 0xD8})
+	}))
+	defer server.Close()
+	api := newPetApiForMock(t, server)
+
+	stream, err := api.GetPetPhoto(context.Background(), int64(1), int64(1))
+	if err != nil {
+		t.Fatalf("GetPetPhoto failed: %v", err)
+	}
+	_ = stream.Close()
+	if len(accepts) != 1 || accepts[0] != "image/jpeg, image/png, application/json" {
+		t.Errorf("expected one Accept header image/jpeg, image/png, application/json, got %q", accepts)
+	}
+}
+
 // A format:byte query and header parameter is base64 (standard alphabet, with
 // padding) before the normal query and header encoding.
 // bhv: operations059

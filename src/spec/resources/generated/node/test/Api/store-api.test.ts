@@ -10,7 +10,11 @@
 import { ResponseHeaders } from "../../src/response-headers.js";
 import * as http from "node:http";
 import { GetMemoServerMemos, StoreApi } from "../../src/api/store-api.js";
-import { GetMemoResponseHeaders } from "../../src/api/options/index.js";
+import {
+  GetMemo404ResponseHeaders,
+  GetMemoResponseHeaders,
+  GetMemoServerResponseHeaders,
+} from "../../src/api/options/index.js";
 import { Configuration } from "../../src/configuration.js";
 import { DefaultApiClient } from "../../src/default-api-client.js";
 import { TransportOptions } from "../../src/transport-options.js";
@@ -121,6 +125,31 @@ describe("StoreApi", () => {
     expect((failure as SerializationException).message).toBe(
       "Response header 'X-Expires-At' is not a valid date-time: 'soon'",
     );
+  });
+
+  // bhv: headers802
+  test("a 404 response header is read into its own typed headers type leaving absent ones empty", () => {
+    const headers = GetMemo404ResponseHeaders.from(
+      new ResponseHeaders({ "x-request-id": "r1", "RETRY-AFTER": "7" }),
+    );
+    const absent = GetMemo404ResponseHeaders.from(new ResponseHeaders());
+
+    expect([
+      headers.xRequestId,
+      headers.retryAfter,
+      absent.xRequestId,
+      absent.retryAfter,
+    ]).toEqual(["r1", 7, undefined, undefined]);
+  });
+
+  // bhv: headers803
+  test("a 5XX response header is read into its own typed headers type leaving absent ones empty", () => {
+    const headers = GetMemoServerResponseHeaders.from(
+      new ResponseHeaders({ "x-trace-id": "t1" }),
+    );
+    const absent = GetMemoServerResponseHeaders.from(new ResponseHeaders());
+
+    expect([headers.xTraceId, absent.xTraceId]).toEqual(["t1", undefined]);
   });
 
   // bhv: operations102

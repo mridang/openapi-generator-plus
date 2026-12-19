@@ -1636,6 +1636,152 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return try await invokeAPIForStream(params)
   }
 
+  /// Get a photo or its metadata
+  /// Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
+  ///
+  /// - Parameters:
+  ///   - petId: The petId path parameter.
+  ///   - photoId: The photoId path parameter.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
+  public func getPetPhotoJpeg(petId: Int64, photoId: Int64, options: GetPetPhotoJpegOptions? = nil)
+    async throws -> ByteStream
+  {
+    let result = try await getPetPhotoJpegWithHTTPInfo(
+      petId: petId, photoId: photoId, options: options)
+    guard let data = result.data else {
+      throw ApiException(
+        statusCode: result.statusCode,
+        message: "Expected a response body for getPetPhotoJpeg but received none",
+        responseBody: result.rawBody,
+        responseHeaders: result.headers
+      )
+    }
+    return data
+  }
+
+  /// Performs the getPetPhotoJpeg operation and returns the full API result.
+  ///
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
+  public func getPetPhotoJpegWithHTTPInfo(
+    petId: Int64, photoId: Int64, options: GetPetPhotoJpegOptions? = nil
+  ) async throws -> ApiResult<ByteStream> {
+
+    var path = "/pet/{petId}/photos/{photoId}"
+    path = path.replacingOccurrences(
+      of: "{" + "petId" + "}",
+      with:
+        "\(ValueSerializer.serializeStyled("petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
+    )
+    path = path.replacingOccurrences(
+      of: "{" + "photoId" + "}",
+      with:
+        "\(ValueSerializer.serializeStyled("photoId", value: photoId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
+    )
+
+    let queryParams: OrderedParams<Any?> = [:]
+
+    let headerParams: [String: String] = [:]
+
+    let requestBody: Any? = nil
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["image/jpeg"],
+      contentType: "application/json",
+      returnType: "ByteStream",
+      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+      operation: "PetApi.getPetPhotoJpeg",
+      operationId: "getPetPhoto_jpeg",
+      urlTemplate: "/pet/{petId}/photos/{photoId}",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
+    )
+
+    return try await invokeAPIForStream(params)
+  }
+
+  /// Get a photo or its metadata
+  /// Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
+  ///
+  /// - Parameters:
+  ///   - petId: The petId path parameter.
+  ///   - photoId: The photoId path parameter.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
+  public func getPetPhotoPng(petId: Int64, photoId: Int64, options: GetPetPhotoPngOptions? = nil)
+    async throws -> ByteStream
+  {
+    let result = try await getPetPhotoPngWithHTTPInfo(
+      petId: petId, photoId: photoId, options: options)
+    guard let data = result.data else {
+      throw ApiException(
+        statusCode: result.statusCode,
+        message: "Expected a response body for getPetPhotoPng but received none",
+        responseBody: result.rawBody,
+        responseHeaders: result.headers
+      )
+    }
+    return data
+  }
+
+  /// Performs the getPetPhotoPng operation and returns the full API result.
+  ///
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
+  public func getPetPhotoPngWithHTTPInfo(
+    petId: Int64, photoId: Int64, options: GetPetPhotoPngOptions? = nil
+  ) async throws -> ApiResult<ByteStream> {
+
+    var path = "/pet/{petId}/photos/{photoId}"
+    path = path.replacingOccurrences(
+      of: "{" + "petId" + "}",
+      with:
+        "\(ValueSerializer.serializeStyled("petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
+    )
+    path = path.replacingOccurrences(
+      of: "{" + "photoId" + "}",
+      with:
+        "\(ValueSerializer.serializeStyled("photoId", value: photoId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
+    )
+
+    let queryParams: OrderedParams<Any?> = [:]
+
+    let headerParams: [String: String] = [:]
+
+    let requestBody: Any? = nil
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["image/png"],
+      contentType: "application/json",
+      returnType: "ByteStream",
+      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+      operation: "PetApi.getPetPhotoPng",
+      operationId: "getPetPhoto_png",
+      urlTemplate: "/pet/{petId}/photos/{photoId}",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
+    )
+
+    return try await invokeAPIForStream(params)
+  }
+
   /// Get a <plain> \"text\" summary & it's short
   /// Returns '''plain''' text for /pets/#{id} and <b> & \"c\" it's done
   ///

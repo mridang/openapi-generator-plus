@@ -659,6 +659,40 @@ class PetApiTest {
         }
 
         @Test
+        @Tag("operations502")
+        @DisplayName("the Jpeg variant of a multi media type operation sends only image/jpeg in Accept")
+        fun theJpegVariantOfAMultiMediaTypeOperationSendsOnlyImageJpegInAccept() {
+            var accepts: List<String>? = null
+            val api =
+                capturingPetApi("jpeg", "image/jpeg") { request, _ ->
+                    accepts = request.headers.getAll("Accept")
+                }
+
+            runBlocking {
+                api.getPetPhotoJpeg(1L, 1L).use { it.readAll() }
+            }
+
+            assertEquals(listOf("image/jpeg"), accepts)
+        }
+
+        @Test
+        @Tag("operations503")
+        @DisplayName("getting a pet photo without a per call Accept sends every declared response media type in order")
+        fun gettingAPetPhotoWithoutAPerCallAcceptSendsEveryDeclaredResponseMediaTypeInOrder() {
+            var accept: String? = null
+            val api =
+                capturingPetApi("png", "image/png") { request, _ ->
+                    accept = request.headers["Accept"]
+                }
+
+            runBlocking {
+                api.getPetPhoto(1L, 1L).use { it.readAll() }
+            }
+
+            assertEquals("image/jpeg, image/png, application/json", accept)
+        }
+
+        @Test
         @Tag("operations058")
         @DisplayName("getting a pet tag returns the tag")
         fun testGetPetTag() {

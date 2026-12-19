@@ -1092,6 +1092,8 @@ class StoreApi :
      * @param server the server to send the request to; when null the default server is used
      * @return Memo
      * @throws ApiException if fails to make API call
+     * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+     * @throws com.example.petstore.errors.ServerException on HTTP 5XX
      */
     override suspend fun getMemo(
         memoId: String,

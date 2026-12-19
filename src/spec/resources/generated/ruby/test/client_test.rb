@@ -634,6 +634,14 @@ describe 'Client' do
     _(listed).must_include 'get_pet_photo_with_http_info'
     _(group).must_respond_to :get_pet_photo
     _(group).must_respond_to :get_pet_photo_with_http_info
+    _(listed).must_include 'get_pet_photo_jpeg'
+    _(listed).must_include 'get_pet_photo_jpeg_with_http_info'
+    _(group).must_respond_to :get_pet_photo_jpeg
+    _(group).must_respond_to :get_pet_photo_jpeg_with_http_info
+    _(listed).must_include 'get_pet_photo_png'
+    _(listed).must_include 'get_pet_photo_png_with_http_info'
+    _(group).must_respond_to :get_pet_photo_png
+    _(group).must_respond_to :get_pet_photo_png_with_http_info
     _(listed).must_include 'get_pet_summary'
     _(listed).must_include 'get_pet_summary_with_http_info'
     _(group).must_respond_to :get_pet_summary
