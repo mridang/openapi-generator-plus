@@ -464,6 +464,8 @@ func stringify(value any) string {
 	}
 
 	switch v := value.(type) {
+	case {{secretTypeName}}:
+		return v.{{secretAccessor}}()
 	case bool:
 		if v {
 			return "true"

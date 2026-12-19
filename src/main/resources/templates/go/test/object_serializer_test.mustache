@@ -1365,6 +1365,17 @@ func TestObjectSerializer_ConvertsFalseToTheTextFalseForAFormValue(t *testing.T)
 	}
 }
 
+func TestObjectSerializer_APasswordParameterIsSentAsItsPlainValueAndShowsThePlaceholderInItsText(t *testing.T) {
+	t.Parallel()
+	password := secret.New{{secretTypeName}}("hunter2")
+	if got := stringify(password); got != "hunter2" {
+		t.Errorf("expected the plain value, got %q", got)
+	}
+	if got := password.String(); got != "{{secretPlaceholder}}" {
+		t.Errorf("expected the placeholder, got %q", got)
+	}
+}
+
 // bhv: serializationobject159
 func TestObjectSerializer_StringifyString(t *testing.T) {
 	t.Parallel()
