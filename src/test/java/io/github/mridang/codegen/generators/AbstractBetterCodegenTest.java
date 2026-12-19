@@ -421,6 +421,28 @@ class AbstractBetterCodegenTest {
     }
 
     @Test
+    void aClassNameIsAskedAgainAfterTheNumberingChanges() {
+        final AbstractBetterCodegen codegen = codegen("java");
+        codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI().components(
+                new io.swagger.v3.oas.models.Components()
+                        .addSchemas("Tag", withText())
+                        .addSchemas("tag", withText())));
+        codegen.assignUniqueModelNames(List.of("Tag", "tag"));
+        assertEquals("Tag2", codegen.toModelName("tag"));
+        assertEquals("Tag2", codegen.toModelName("tag"));
+
+        codegen.assignUniqueModelNames(List.of("tag"));
+
+        assertEquals("Tag", codegen.toModelName("tag"));
+    }
+
+    private static io.swagger.v3.oas.models.media.ObjectSchema withText() {
+        final io.swagger.v3.oas.models.media.ObjectSchema model = new io.swagger.v3.oas.models.media.ObjectSchema();
+        model.addProperty("text", new io.swagger.v3.oas.models.media.StringSchema());
+        return model;
+    }
+
+    @Test
     @DisplayName("a string schema declares no class, so a model named like it keeps the plain class name")
     void aSchemaThatDeclaresNoModelDoesNotNumberAModelNamedLikeIt() {
         final io.swagger.v3.oas.models.media.ObjectSchema model =

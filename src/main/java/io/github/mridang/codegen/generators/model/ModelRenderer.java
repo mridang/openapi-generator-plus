@@ -462,15 +462,28 @@ public final class ModelRenderer {
 
     /** The mappings of a base that select a model composing it, so decoding one yields a subtype. */
     private List<DecidedModel.Mapping> composed(ModelId base, List<DecidedModel.Mapping> mapping) {
-        Set<String> children = new java.util.HashSet<>();
-        for (Model m : graph.models().values()) {
-            ModelId parent = m instanceof ObjectModel ? ((ObjectModel) m).parent() : null;
-            if (parent != null && base.equals(parent)) {
-                children.add(decisions.typeName(m.id()));
-            }
-        }
+        Set<String> children = childrenByParent().getOrDefault(base, java.util.Collections.emptySet());
         return mapping.stream().filter(e -> children.contains(e.typeName())).collect(Collectors.toList());
     }
+
+    /** The type names of the models that compose each model, read once from the graph instead of once per base. */
+    private Map<ModelId, Set<String>> childrenByParent() {
+        Map<ModelId, Set<String>> known = childrenByParent;
+        if (known == null) {
+            known = new java.util.HashMap<>();
+            for (Model m : graph.models().values()) {
+                ModelId parent = m instanceof ObjectModel ? ((ObjectModel) m).parent() : null;
+                if (parent != null) {
+                    known.computeIfAbsent(parent, k -> new java.util.HashSet<>()).add(decisions.typeName(m.id()));
+                }
+            }
+            childrenByParent = known;
+        }
+        return known;
+    }
+
+    @Nullable
+    private Map<ModelId, Set<String>> childrenByParent;
 
     /** The files of the other declared models that a model names, sorted by the name of the model. */
     private List<String> modelFiles(ModelId id, Model m) {

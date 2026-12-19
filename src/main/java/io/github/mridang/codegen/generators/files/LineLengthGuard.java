@@ -8,6 +8,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -83,6 +87,21 @@ public final class LineLengthGuard {
      * @param marker how a long line is marked
      */
     public static void enforce(Path root, int limit, Marker marker) {
+        enforce(root, limit, marker, 1);
+    }
+
+    /**
+     * Marks the long lines of every file under a directory on {@code threads} threads. Each file is read, marked and
+     * written on its own and the marker is a pure function of that file, so the result does not depend on the thread
+     * count; the files are handed out in sorted order and a failure is reported for the first failing file in that
+     * order.
+     *
+     * @param root the output directory
+     * @param limit the longest line the linter accepts; nothing is done when it is zero or less
+     * @param marker how a long line is marked; it must not change state shared between files
+     * @param threads the number of threads; 1 marks the files one after another on the calling thread
+     */
+    public static void enforce(Path root, int limit, Marker marker, int threads) {
         if (limit <= 0) {
             return;
         }
@@ -92,8 +111,38 @@ public final class LineLengthGuard {
         } catch (IOException e) {
             throw new UncheckedIOException("Cannot list the generated files in " + root, e);
         }
-        for (Path file : files) {
-            markLongLinesOf(root.relativize(file).toString().replace('\\', '/'), file, limit, marker);
+        if (threads <= 1 || files.size() < 2) {
+            for (Path file : files) {
+                markLongLinesOf(root.relativize(file).toString().replace('\\', '/'), file, limit, marker);
+            }
+            return;
+        }
+        final ExecutorService pool = Executors.newFixedThreadPool(Math.min(threads, files.size()));
+        try {
+            final List<Future<?>> pending = new ArrayList<>(files.size());
+            for (Path file : files) {
+                pending.add(pool.submit(
+                        () -> markLongLinesOf(root.relativize(file).toString().replace('\\', '/'), file, limit, marker)));
+            }
+            for (Future<?> done : pending) {
+                try {
+                    done.get();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    throw new IllegalStateException("Interrupted while marking long lines in " + root, e);
+                } catch (ExecutionException e) {
+                    final Throwable cause = e.getCause();
+                    if (cause instanceof IllegalStateException) {
+                        throw (IllegalStateException) cause;
+                    }
+                    if (cause instanceof UncheckedIOException) {
+                        throw (UncheckedIOException) cause;
+                    }
+                    throw new IllegalStateException("Cannot mark long lines in " + root, cause);
+                }
+            }
+        } finally {
+            pool.shutdownNow();
         }
     }
 
