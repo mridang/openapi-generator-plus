@@ -93,7 +93,7 @@ import static org.openapitools.codegen.utils.StringUtils.*;
 
 // Code copied from upstream DefaultCodegen 7.14.0 and kept close to it: the listed lint and Error Prone
 // checks name the idioms it uses (raw Schema types, == false, split), not defects in this repository.
-@SuppressWarnings({"rawtypes", "unchecked", "deprecation", "removal", "BooleanLiteral", "UnnecessaryParentheses", "EmptyBlockTag", "ReferenceEquality", "UnusedVariable", "StringSplitter", "OperatorPrecedence", "ObjectEqualsForPrimitives", "MixedMutabilityReturnType", "JdkObsolete", "EqualsGetClass", "ReturnAtTheEndOfVoidFunction", "RedundantControlFlow", "ModifyCollectionInEnhancedForLoop", "EmptyCatch"})
+@SuppressWarnings({"rawtypes", "unchecked", "deprecation", "removal", "NonApiType", "NullAway", "BooleanLiteral", "UnnecessaryParentheses", "EmptyBlockTag", "ReferenceEquality", "UnusedVariable", "StringSplitter", "OperatorPrecedence", "ObjectEqualsForPrimitives", "MixedMutabilityReturnType", "JdkObsolete", "EqualsGetClass", "ReturnAtTheEndOfVoidFunction", "RedundantControlFlow", "ModifyCollectionInEnhancedForLoop", "EmptyCatch"})
 public abstract class SlimCodegenBase implements CodegenConfig {
     private final Logger LOGGER = LoggerFactory.getLogger(SlimCodegenBase.class);
     public static FeatureSet DefaultFeatureSet;
