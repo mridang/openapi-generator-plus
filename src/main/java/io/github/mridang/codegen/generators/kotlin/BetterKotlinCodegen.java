@@ -1,14 +1,10 @@
 package io.github.mridang.codegen.generators.kotlin;
 
-import org.openapitools.codegen.CodegenServer;
 import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
-import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import io.github.mridang.codegen.generators.operation.DecidedCall;
-import org.openapitools.codegen.CodegenProperty;
-import org.openapitools.codegen.CodegenModel;
-import io.github.mridang.codegen.generators.PresenceSyntax;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.operation.MultipartFileParts;
+import io.github.mridang.codegen.generators.operation.PositionalParts;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
 import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.auth.SchemeKind;
@@ -32,7 +28,6 @@ import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -45,12 +40,9 @@ import io.github.mridang.codegen.generators.operation.DecidedStream;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
 import org.openapitools.codegen.GeneratorLanguage;
-import org.openapitools.codegen.SupportingFile;
 import org.openapitools.codegen.model.ModelMap;
 import org.openapitools.codegen.model.ModelsMap;
 import org.openapitools.codegen.model.OperationsMap;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * Generates a Kotlin API client that uses OkHttp for transport
@@ -61,8 +53,6 @@ import org.slf4j.LoggerFactory;
  */
 @SuppressWarnings("unused")
 public class BetterKotlinCodegen extends AbstractBetterCodegen {
-
-    private static final Logger LOGGER = LoggerFactory.getLogger(BetterKotlinCodegen.class);
 
     protected String sourceFolder = Path.of("src", "main", "kotlin").toString();
     protected String invokerPackage = "org.openapitools";
@@ -133,37 +123,31 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         additionalProperties.put("hasAuthors", !authorList.isEmpty());
     }
 
-    /** Returns the generator name used to select this codegen via the {@code -g} flag. */
     @Override
     public String getName() {
         return "kotlin-plus";
     }
 
-    /** Returns a short description shown in the help output. */
     @Override
     public String getHelp() {
         return "Generates a minimal Kotlin client with OkHttp and kotlinx.serialization.";
     }
 
-    /** {@inheritDoc} */
     @Override
     public GeneratorLanguage generatorLanguage() {
         return GeneratorLanguage.KOTLIN;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getTestFixturesDir() {
         return "src/test/resources";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getSpecDir() {
         return "src/spec/kotlin";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected ModelDescriptor modelDescriptor() {
         return KotlinModelDescriptor.DESCRIPTOR;
@@ -239,13 +223,11 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         return count % 2 != 0;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String urlTemplateText(String path) {
         return chunkKotlinString(escapeKotlinString(path));
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String manifestDescriptionText(String description, String appName) {
         return chunkKotlinString(description.isEmpty()
@@ -253,7 +235,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                 : description.replace("$", "\\$"));
     }
 
-    /** How the constraint validator of the language is written. */
     @Override
     protected io.github.mridang.codegen.generators.ConstraintSyntax constraintSyntax() {
         return io.github.mridang.codegen.generators.ConstraintSyntax.declare()
@@ -268,7 +249,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                 .literal(pattern -> "\"" + escapeKotlinString(pattern) + "\"");
     }
 
-    /** {@inheritDoc} */
     @Override
     protected ArgumentSyntax argumentSyntax() {
         return new ArgumentSyntax()
@@ -285,19 +265,16 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                 .form("optionsImport", "options", "import " + apiPackage() + ".options.%{type}\n");
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String docProseText(String text) {
         return docText().comment(text);
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String docBlockText(String text) {
         return docText().comment(text);
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String docLineText(String text) {
         return docText().comment(docText().singleLine(io.github.mridang.codegen.generators.model.DocText.Unescape.DOUBLE_QUOTED.apply(text)));
@@ -320,13 +297,11 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                                 writer.write(escapeKotlinString(fragment.execute())));
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getFormatterDockerImage() {
         return "eclipse-temurin:21-jdk@sha256:b9142586f9712700c6c9e07adcedfb18608b1a3a056e4001423a3354adfa9d80";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String[] getFormatterCommands() {
         return new String[] {
@@ -554,7 +529,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         return n;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getSourceFolder() {
         return "src/main/kotlin";
@@ -880,13 +854,11 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         });
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getAuthDir() {
         return Path.of(sourceFolder, invokerPackage.replace(".", "/"), "auth").toString();
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String toAuthFilename(String stem) {
         return pascalAuthFilename(stem, ".kt");
@@ -956,7 +928,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         return data;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String renderSchemeAuthenticator(SchemeAuthSpec spec) {
         final Map<String, Object> ctx = baseSchemeContext(spec);
@@ -1053,7 +1024,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     }
 
 
-    /** {@inheritDoc} */
     @Override
     protected boolean completeOptions(DecidedOptions options) {
         final List<CodegenParameter> optionsParams = options.parameters();
@@ -1093,13 +1063,11 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         context.put("modelImports", new ArrayList<>(modelTypes));
         context.put("hasModelImports", !modelTypes.isEmpty());
         context.put("extraImports", new ArrayList<>(extraImports));
-        context.put("hasExtraImports", !extraImports.isEmpty());
         context.put("usesUuid", usesUuid);
         KotlinOptionsViews.options(context, docText()::comment);
         return true;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected ResponseHeaderDialect responseHeaderDialect() {
         /* A header read as a string is typed String whatever its format (a uuid, a date), so the value is
@@ -1208,7 +1176,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         return false;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String errorSchemaTemplate() {
         return "errors/SchemaException.mustache";
@@ -1227,14 +1194,12 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         return super.renderOptionsTemplate(templateName, context);
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String errorSchemaFilePath(String className) {
         return Path.of(outputFolder, sourceFolder, invokerPackage.replace('.', '/'), "errors", className + ".kt")
                 .toString();
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getOptionsFilePath(String operationId, String optionsClassName) {
         return Path.of(
@@ -1329,6 +1294,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         final Object decorators = op.vendorExtensions.get("op");
         final Map<?, ?> view = decorators instanceof Map ? (Map<?, ?>) decorators : Map.of();
         op.vendorExtensions.put("kotlinBodyArgument", bodyArgument(op));
+        op.vendorExtensions.put("kotlinOrdered", orderedTable(op));
         op.vendorExtensions.put("kotlinStreamInvoker", call.callStreamsSse() ? "invokeApiForSse" : "invokeApiForJsonLines");
         op.vendorExtensions.put("kotlinStreamItem", view.get("streamItem"));
         KotlinApiViews.share(op, apiViews().operation(op, call,
@@ -1343,7 +1309,75 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         if (op.getHasFormParams()) {
             return "formBody";
         }
+        if (PositionalParts.isOrdered(op.bodyParam)) {
+            return op.bodyParam.paramName + "Ordered";
+        }
         return op.bodyParam == null ? "null" : op.bodyParam.paramName;
+    }
+
+    /**
+     * The ordered multipart body of an operation (D287), as one map for the prelude: its argument name, the Kotlin
+     * expression of each leading position's encoding (with the separator before it) and of the later positions'
+     * encoding. Empty when the operation sends no ordered body.
+     */
+    static List<Map<String, Object>> orderedTable(CodegenOperation op) {
+        if (!PositionalParts.isOrdered(op.bodyParam)) {
+            return List.of();
+        }
+        return List.of(io.github.mridang.codegen.generators.operation.PositionalParts.orderedRow(op.bodyParam,
+                described -> partEncodingExpression(described), "", "null"));
+    }
+
+    /**
+     * The Kotlin expression of a described nested encoding (#69), or {@code null} when the part declares none.
+     *
+     * @param nested the described nested encoding, or null
+     * @return the {@code ValueSerializer.nestedEncoding} call, or {@code "null"}
+     */
+    public static String nestedExpression(@Nullable Object nested) {
+        if (!(nested instanceof Map)) {
+            return "null";
+        }
+        final Map<?, ?> described = (Map<?, ?>) nested;
+        final List<String> named = new java.util.ArrayList<>();
+        if (described.get(PositionalParts.NESTED_NAMED) instanceof Map) {
+            for (Map.Entry<?, ?> entry : ((Map<?, ?>) described.get(PositionalParts.NESTED_NAMED)).entrySet()) {
+                named.add("\"" + escapeKotlinString(String.valueOf(entry.getKey())) + "\" to "
+                        + partEncodingExpression(asStringMap(entry.getValue())));
+            }
+        }
+        final List<String> prefix = new java.util.ArrayList<>();
+        if (described.get(PositionalParts.NESTED_PREFIX) instanceof List) {
+            for (Object position : (List<?>) described.get(PositionalParts.NESTED_PREFIX)) {
+                prefix.add(partEncodingExpression(asStringMap(position)));
+            }
+        }
+        final Object item = described.get(PositionalParts.NESTED_ITEM);
+        return "ValueSerializer.nestedEncoding(mapOf(" + String.join(", ", named) + "), listOf("
+                + String.join(", ", prefix) + "), " + (item == null ? "null" : partEncodingExpression(asStringMap(item)))
+                + ")";
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> asStringMap(@Nullable Object value) {
+        return value instanceof Map ? (Map<String, Object>) value : Map.of();
+    }
+
+    /** The {@code ValueSerializer.partEncoding} call of one described part encoding, with its literals escaped. */
+    private static String partEncodingExpression(Map<String, Object> described) {
+        final Object contentType = described.get("contentType");
+        final String type = contentType == null ? "null" : "\"" + escapeKotlinString(contentType.toString()) + "\"";
+        final List<String> pairs = new java.util.ArrayList<>();
+        if (described.get("headers") instanceof List) {
+            for (Object row : (List<?>) described.get("headers")) {
+                final Map<?, ?> header = (Map<?, ?>) row;
+                pairs.add("\"" + escapeKotlinString(String.valueOf(header.get("name"))) + "\" to \""
+                        + escapeKotlinString(String.valueOf(header.get("value"))) + "\"");
+            }
+        }
+        final String nested = described.get(PositionalParts.NESTED) == null ? ""
+                : ", " + nestedExpression(described.get(PositionalParts.NESTED));
+        return "ValueSerializer.partEncoding(" + type + ", listOf(" + String.join(", ", pairs) + ")" + nested + ")";
     }
 
     private static boolean truthy(@Nullable Object value) {
@@ -1379,9 +1413,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         boolean anyJsonLinesStream = false;
         if (result.getOperations() != null) {
             for (final CodegenOperation op : result.getOperations().getOperation()) {
-                if (op.vendorExtensions == null) {
-                    continue;
-                }
                 printStreamReturn(op, decidedOperation(op).stream());
                 spellOptionReads(op);
                 spellRequest(op, result.getOperations().getClassname());
@@ -1499,7 +1530,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         return name.endsWith(".kt") && name.indexOf('/') < 0;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected void completeSuccessResponses(final Map<String, Object> decorators) {
         final Object variants = decorators.get("successVariants");

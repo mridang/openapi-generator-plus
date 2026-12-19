@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators.php;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
+import io.github.mridang.codegen.generators.operation.PositionalParts;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -318,7 +319,9 @@ public final class PhpOperationView {
         out.put("cookies", OptionalBlock.when(op.getHasCookieParams()));
         final boolean form = op.getHasFormParams();
         out.put("forms", OptionalBlock.when(form));
-        out.put("bodies", OptionalBlock.of(!form && op.bodyParam != null ? op.bodyParam.paramName : null));
+        final boolean ordered = !form && PositionalParts.isOrdered(op.bodyParam);
+        out.put("bodies", OptionalBlock.of(!form && op.bodyParam != null && !ordered ? op.bodyParam.paramName : null));
+        out.put("orderedTable", orderedTable(ordered ? op.bodyParam : null));
         out.put("bodiless", OptionalBlock.when(!form && op.bodyParam == null));
 
         final boolean selects = flag("hasMultipleConsumes");
@@ -458,11 +461,80 @@ public final class PhpOperationView {
                         "value", PhpModelDescriptor.DESCRIPTOR.escapeString(field(header, "value"))));
             }
             out.put("partHeaders", headers);
+            out.put("partNestedLiteral", nestedExpression(d.valuePartNested()));
             p.vendorExtensions.put(KEY, out);
         }
     }
 
     private static DecidedParameter decided(CodegenParameter p) {
         return Objects.requireNonNull((DecidedParameter) p.vendorExtensions.get("decided"));
+    }
+
+    /**
+     * The ordered multipart body (D287) for the prelude: its argument name, the PHP expression of each leading
+     * position's encoding (with the separator before it) and of the later positions'. Empty when none.
+     */
+    private static List<Map<String, Object>> orderedTable(@Nullable final CodegenParameter body) {
+        if (body == null) {
+            return List.of();
+        }
+        return List.of(io.github.mridang.codegen.generators.operation.PositionalParts.orderedRow(body,
+                described -> partEncodingExpression(described), "", "null"));
+    }
+
+    /**
+     * The PHP expression of a described nested encoding (#69): its named parts, its leading and later positions.
+     *
+     * @param nested the described nested encoding, or null
+     * @return the nested encoding array, or {@code "null"}
+     */
+    public static String nestedExpression(@Nullable final Object nested) {
+        if (!(nested instanceof Map)) {
+            return "null";
+        }
+        final Map<?, ?> described = (Map<?, ?>) nested;
+        final List<String> named = new ArrayList<>();
+        if (described.get(PositionalParts.NESTED_NAMED) instanceof Map) {
+            for (Map.Entry<?, ?> entry : ((Map<?, ?>) described.get(PositionalParts.NESTED_NAMED)).entrySet()) {
+                named.add("'" + escapePhpLiteral(String.valueOf(entry.getKey())) + "' => "
+                        + partEncodingExpression(asStringMap(entry.getValue())));
+            }
+        }
+        final List<String> prefix = new ArrayList<>();
+        if (described.get(PositionalParts.NESTED_PREFIX) instanceof List) {
+            for (Object position : (List<?>) described.get(PositionalParts.NESTED_PREFIX)) {
+                prefix.add(partEncodingExpression(asStringMap(position)));
+            }
+        }
+        final Object item = described.get(PositionalParts.NESTED_ITEM);
+        return "['named' => [" + String.join(", ", named) + "], 'prefix' => [" + String.join(", ", prefix)
+                + "], 'item' => " + (item == null ? "null" : partEncodingExpression(asStringMap(item))) + "]";
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> asStringMap(@Nullable final Object value) {
+        return value instanceof Map ? (Map<String, Object>) value : Map.of();
+    }
+
+    /** The PHP array of one described part encoding, with its literals escaped. */
+    private static String partEncodingExpression(Map<String, Object> described) {
+        final Object contentType = described.get("contentType");
+        final String type = contentType == null ? "null" : "'" + escapePhpLiteral(contentType.toString()) + "'";
+        final List<String> pairs = new ArrayList<>();
+        if (described.get("headers") instanceof List) {
+            for (Object row : (List<?>) described.get("headers")) {
+                final Map<?, ?> header = (Map<?, ?>) row;
+                pairs.add("'" + escapePhpLiteral(String.valueOf(header.get("name"))) + "' => '"
+                        + escapePhpLiteral(String.valueOf(header.get("value"))) + "'");
+            }
+        }
+        final String nested = described.get(PositionalParts.NESTED) == null ? ""
+                : ", 'nested' => " + nestedExpression(described.get(PositionalParts.NESTED));
+        return "['contentType' => " + type + ", 'headers' => [" + String.join(", ", pairs) + "]" + nested + "]";
+    }
+
+    /** Escapes a value for a single-quoted PHP string literal. */
+    private static String escapePhpLiteral(String value) {
+        return value.replace("\\", "\\\\").replace("'", "\\'");
     }
 }

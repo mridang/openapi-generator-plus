@@ -22,7 +22,8 @@ use reqwest::{Client, ClientBuilder};
 use uuid::Uuid;
 
 use crate::api_client::{
-    insert_header, remove_header, ApiClient, MultipartValue, RequestBody, RequestOptions,
+    insert_header, ordered_multipart_part, remove_header, ApiClient, MultipartValue, NestedBody,
+    PartEncoding, RequestBody, RequestOptions,
 };
 use crate::api_http_response::{ApiHttpResponse, ResponseHeaders};
 use crate::api_stream_response::{ApiStreamResponse, BodyStream};
@@ -243,6 +244,37 @@ impl DefaultApiClient {
             /* A body source is not read here: it is opened for every send, so it
              * is sent as it is read and never buffered. */
             Some(RequestBody::Source(source)) => Some(Payload::Source(source.clone())),
+            Some(RequestBody::OrderedMultipart(parts)) => {
+                let boundary = format!("----RustFormBoundary{}", Uuid::new_v4().simple());
+                let source = ordered_multipart_source(parts, &boundary)
+                    .map_err(|e| Box::new(e) as Box<dyn std::error::Error + Send + Sync>)?;
+                let subtype = merged
+                    .iter()
+                    .find(|(k, _)| k.eq_ignore_ascii_case("Content-Type"))
+                    .map(|(_, v)| {
+                        v.split(';')
+                            .next()
+                            .unwrap_or("")
+                            .trim()
+                            .to_ascii_lowercase()
+                    })
+                    .filter(|t| {
+                        t.strip_prefix("multipart/").is_some_and(|sub| {
+                            !sub.is_empty()
+                                && sub
+                                    .chars()
+                                    .all(|c| c.is_ascii_alphanumeric() || "!#$&^_.+-".contains(c))
+                        })
+                    })
+                    .unwrap_or_else(|| "multipart/form-data".to_string());
+                remove_header(&mut merged, "Content-Type");
+                insert_header(
+                    &mut merged,
+                    "Content-Type".to_string(),
+                    format!("{}; boundary={}", subtype, boundary),
+                );
+                Some(Payload::Source(source))
+            }
             Some(RequestBody::Multipart(fields)) => {
                 let boundary = format!("----RustFormBoundary{}", Uuid::new_v4().simple());
                 /* The file parts are streamed from their sources as the request
@@ -1624,6 +1656,24 @@ pub fn multipart_source(
     Ok(BodySource::multipart(multipart_pieces(fields, boundary)?))
 }
 
+/// The body of an ordered multipart request (D287): each part is unnamed and
+/// written in order, and each file part is streamed from its source as it is sent.
+pub fn ordered_multipart_source(
+    parts: &[MultipartValue],
+    boundary: &str,
+) -> Result<BodySource, ConfigurationException> {
+    let mut pieces: Vec<MultipartPiece> = Vec::new();
+    let mut out: Vec<u8> = Vec::new();
+    for part in parts {
+        append_multipart_part(&mut pieces, &mut out, boundary, None, part, None, &[])?;
+    }
+    out.extend_from_slice(b"--");
+    out.extend_from_slice(boundary.as_bytes());
+    out.extend_from_slice(b"--\r\n");
+    pieces.push(MultipartPiece::Bytes(Bytes::from(out)));
+    Ok(BodySource::multipart(pieces))
+}
+
 /// The pieces of a multipart body in wire order: the text of every part is
 /// written in memory, and each file part is a piece of its own that is read
 /// from its source as the request is sent.
@@ -1676,18 +1726,19 @@ fn append_multipart_field(
     name: &str,
     value: &MultipartValue,
 ) -> Result<(), ConfigurationException> {
-    append_multipart_part(pieces, out, boundary, name, value, None, &[])
+    append_multipart_part(pieces, out, boundary, Some(name), value, None, &[])
 }
 
-/// Writes one part. `content_type` and `headers` come from an
-/// `MultipartValue::Encoded` wrapper (D166): the declared Content-Type
-/// replaces the one the part would get (a text part that had none gets it),
-/// and each header follows it as `Name: value`, in order.
+/// Writes one part. `name` is the field name, or `None` for an unnamed part of
+/// an ordered body (D287), which has no name in its Content-Disposition.
+/// `content_type` and `headers` come from an `MultipartValue::Encoded` wrapper
+/// (D166): the declared Content-Type replaces the one the part would get (a text
+/// part that had none gets it), and each header follows it as `Name: value`, in order.
 fn append_multipart_part(
     pieces: &mut Vec<MultipartPiece>,
     out: &mut Vec<u8>,
     boundary: &str,
-    name: &str,
+    name: Option<&str>,
     value: &MultipartValue,
     content_type: Option<&str>,
     headers: &[(String, String)],
@@ -1698,21 +1749,32 @@ fn append_multipart_part(
      * CR/LF/NUL must be rejected even when the value is text, and
      * quote/backslash must be escaped so a malicious name cannot break out
      * of the `name="..."` parameter. */
-    validate_multipart_field_name(name)?;
-    let safe_name = escape_multipart_field_name(name);
+    let disposition = match name {
+        Some(name) => {
+            validate_multipart_field_name(name)?;
+            format!("form-data; name=\"{}\"", escape_multipart_field_name(name))
+        }
+        None => "form-data".to_string(),
+    };
     match value {
         MultipartValue::File(source) => {
-            validate_multipart_filename(name)?;
-            let mime = mime_for_filename(name);
-            let filename_directive = build_filename_directive(name);
+            let mime = match name {
+                Some(name) => {
+                    validate_multipart_filename(name)?;
+                    mime_for_filename(name)
+                }
+                None => "application/octet-stream",
+            };
+            /* An unnamed file part has no filename: it has no name to derive one from. */
+            let filename_directive = name
+                .map(|name| format!("; {}", build_filename_directive(name)))
+                .unwrap_or_default();
             out.extend_from_slice(b"--");
             out.extend_from_slice(boundary.as_bytes());
             out.extend_from_slice(b"\r\n");
-            out.extend_from_slice(b"Content-Disposition: form-data; name=\"");
-            out.extend_from_slice(safe_name.as_bytes());
-            out.extend_from_slice(b"\"; ");
-            out.extend_from_slice(filename_directive.as_bytes());
-            out.extend_from_slice(b"\r\n");
+            out.extend_from_slice(
+                format!("Content-Disposition: {disposition}{filename_directive}\r\n").as_bytes(),
+            );
             write_part_headers(out, Some(content_type.unwrap_or(mime)), headers);
             /* The head is flushed ahead of the file, which is then streamed from its
              * source; its bytes never enter the buffer. */
@@ -1724,9 +1786,7 @@ fn append_multipart_part(
             out.extend_from_slice(b"--");
             out.extend_from_slice(boundary.as_bytes());
             out.extend_from_slice(b"\r\n");
-            out.extend_from_slice(b"Content-Disposition: form-data; name=\"");
-            out.extend_from_slice(safe_name.as_bytes());
-            out.extend_from_slice(b"\"\r\n");
+            out.extend_from_slice(format!("Content-Disposition: {disposition}\r\n").as_bytes());
             write_part_headers(out, content_type, headers);
             out.extend_from_slice(text.as_bytes());
             out.extend_from_slice(b"\r\n");
@@ -1739,9 +1799,7 @@ fn append_multipart_part(
             out.extend_from_slice(b"--");
             out.extend_from_slice(boundary.as_bytes());
             out.extend_from_slice(b"\r\n");
-            out.extend_from_slice(b"Content-Disposition: form-data; name=\"");
-            out.extend_from_slice(safe_name.as_bytes());
-            out.extend_from_slice(b"\"\r\n");
+            out.extend_from_slice(format!("Content-Disposition: {disposition}\r\n").as_bytes());
             write_part_headers(
                 out,
                 Some(content_type.unwrap_or("application/json")),
@@ -1754,6 +1812,86 @@ fn append_multipart_part(
             for item in items {
                 append_multipart_part(pieces, out, boundary, name, item, content_type, headers)?;
             }
+        }
+        MultipartValue::Nested { body } => {
+            /* A nested encoding applies to a multipart Content-Type only (#69). Its body is written under a boundary of
+             * its own, its parts follow, and the closing delimiter ends the part. */
+            let declared = content_type
+                .filter(|t| t.trim().to_ascii_lowercase().starts_with("multipart/"))
+                .ok_or_else(|| {
+                    ConfigurationException::InvalidArgument(
+                        "a nested encoding needs a multipart Content-Type on its part".to_string(),
+                    )
+                })?;
+            let inner = format!("----RustFormBoundary{}", Uuid::new_v4().simple());
+            let nested_type = format!("{declared}; boundary={inner}");
+            out.extend_from_slice(b"--");
+            out.extend_from_slice(boundary.as_bytes());
+            out.extend_from_slice(b"\r\n");
+            out.extend_from_slice(format!("Content-Disposition: {disposition}\r\n").as_bytes());
+            write_part_headers(out, Some(nested_type.as_str()), headers);
+            match body {
+                NestedBody::Ordered {
+                    items,
+                    prefix,
+                    item: later,
+                } => {
+                    for (index, item) in items.iter().enumerate() {
+                        let wrapped = ordered_multipart_part(item.clone(), index, prefix, *later);
+                        append_multipart_part(pieces, out, &inner, None, &wrapped, None, &[])?;
+                    }
+                }
+                NestedBody::Named { json, named } => {
+                    let fields: serde_json::Map<String, serde_json::Value> =
+                        serde_json::from_str(json).map_err(|e| {
+                            ConfigurationException::InvalidArgument(format!(
+                                "nested multipart body is not a JSON object: {e}"
+                            ))
+                        })?;
+                    for (key, field) in &fields {
+                        let declared_part: Option<PartEncoding> = named
+                            .iter()
+                            .find(|(name, _)| *name == key.as_str())
+                            .map(|(_, encoding)| *encoding);
+                        let part_type = declared_part.and_then(|encoding| encoding.content_type);
+                        let part_headers: Vec<(String, String)> = declared_part
+                            .map(|encoding| {
+                                encoding
+                                    .headers
+                                    .iter()
+                                    .map(|(name, text)| ((*name).to_string(), (*text).to_string()))
+                                    .collect()
+                            })
+                            .unwrap_or_default();
+                        let elements: Vec<&serde_json::Value> = match field {
+                            serde_json::Value::Array(list) => list.iter().collect(),
+                            other => vec![other],
+                        };
+                        for element in elements {
+                            let part = match element {
+                                serde_json::Value::Null => continue,
+                                serde_json::Value::String(text) => {
+                                    MultipartValue::Text(text.clone())
+                                }
+                                serde_json::Value::Object(_) | serde_json::Value::Array(_) => {
+                                    MultipartValue::Json(element.to_string())
+                                }
+                                other => MultipartValue::Text(other.to_string()),
+                            };
+                            append_multipart_part(
+                                pieces,
+                                out,
+                                &inner,
+                                Some(key.as_str()),
+                                &part,
+                                part_type,
+                                &part_headers,
+                            )?;
+                        }
+                    }
+                }
+            }
+            out.extend_from_slice(format!("--{inner}--\r\n").as_bytes());
         }
         MultipartValue::Encoded {
             value,

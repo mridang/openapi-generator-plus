@@ -501,6 +501,30 @@ export class ValueSerializer {
   }
 
   /**
+   * Pairs each item of an ordered multipart body with the encoding of its position (D287): the leading positions
+   * take `prefix` in order and every later position takes `item` (no encoding when it is null).
+   *
+   * @param items the items, in order
+   * @param prefix the encodings of the leading positions
+   * @param item the encoding of the later positions, or null
+   * @returns the ordered parts
+   */
+  static orderedParts(
+    items: ReadonlyArray<unknown>,
+    prefix: ReadonlyArray<PartEncoding>,
+    item: PartEncoding | null
+  ): OrderedParts {
+    return new OrderedParts(
+      items.map((value, index) => {
+        const encoding = prefix[index] ?? item;
+        return value == null || encoding == null
+          ? value
+          : new EncodedPart(value, encoding.contentType, encoding.headers, encoding.nested ?? null);
+      })
+    );
+  }
+
+  /**
    * Wraps a multipart field value in an {@link EncodedPart} carrying the
    * part Content-Type and part headers its Encoding Object declares
    * (OpenAPI `encoding.contentType` and `encoding.headers`). The multipart
@@ -515,9 +539,27 @@ export class ValueSerializer {
   static encodedPart(
     value: unknown,
     contentType: string | null,
-    headers: ReadonlyArray<readonly [string, string]>
+    headers: ReadonlyArray<readonly [string, string]>,
+    nested: NestedEncoding | null = null
   ): EncodedPart {
-    return new EncodedPart(value, contentType, headers);
+    return new EncodedPart(value, contentType, headers, nested);
+  }
+
+  /**
+   * The nested encoding of a multipart part (OpenAPI 3.2, one level, #69): by property name in `named`, or by position
+   * in `prefix` and `item` for a positional body.
+   *
+   * @param named the encodings of the named properties of the part's body
+   * @param prefix the encodings of the leading positions of the part's body
+   * @param item the encoding of the later positions, or null
+   * @returns the nested encoding
+   */
+  static nestedEncoding(
+    named: Readonly<Record<string, PartEncoding>>,
+    prefix: ReadonlyArray<PartEncoding>,
+    item: PartEncoding | null
+  ): NestedEncoding {
+    return { named, prefix, item };
   }
 
   /**
@@ -570,7 +612,8 @@ export class EncodedPart {
   constructor(
     readonly value: unknown,
     readonly contentType: string | null,
-    readonly headers: ReadonlyArray<readonly [string, string]>
+    readonly headers: ReadonlyArray<readonly [string, string]>,
+    readonly nested: NestedEncoding | null = null
   ) {}
 
   /**
@@ -583,6 +626,34 @@ export class EncodedPart {
   static unwrap(value: unknown): unknown {
     return value instanceof EncodedPart ? value.value : value;
   }
+}
+
+/**
+ * The encoding of one position of an ordered multipart body (OpenAPI 3.2, D287): the declared part Content-Type
+ * (null when none) and the fixed part headers in declaration order.
+ */
+export interface PartEncoding {
+  readonly contentType: string | null;
+  readonly headers: ReadonlyArray<readonly [string, string]>;
+  readonly nested?: NestedEncoding | null;
+}
+
+/**
+ * The nested encoding of a multipart part (OpenAPI 3.2, one level, #69): the encodings of its own body's named
+ * properties, or of its leading positions and later positions for a positional body.
+ */
+export interface NestedEncoding {
+  readonly named: Readonly<Record<string, PartEncoding>>;
+  readonly prefix: ReadonlyArray<PartEncoding>;
+  readonly item: PartEncoding | null;
+}
+
+/**
+ * The parts of an ordered multipart body, sent in order and without field names. Each part is its plain value or
+ * an {@link EncodedPart} carrying the encoding of its position. Produced by {@link ValueSerializer.orderedParts}.
+ */
+export class OrderedParts {
+  constructor(readonly parts: ReadonlyArray<unknown>) {}
 }
 
 /**

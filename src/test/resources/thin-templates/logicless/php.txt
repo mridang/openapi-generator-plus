@@ -582,3 +582,5 @@ loop sensitiveHeaderWords
 template php/secret_string.mustache
 template php/serializer/secret_string_normalizer.mustache
 template php/tests/SecretStringTest.mustache
+template php/ordered_parts.mustache
+loop vendorExtensions.phpView.orderedTable

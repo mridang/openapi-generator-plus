@@ -451,4 +451,34 @@ class GoOperationViewTest {
     assertThat(chosen.fixedContentTypes()).isEmpty();
     assertThat(chosen.chosenContentTypes()).hasSize(1);
   }
+
+  @Test
+  void anOrderedBodyHasItsGoTableAndIsNotAPlainArgument() {
+    CodegenParameter body = param("parts", true);
+    body.vendorExtensions.put(io.github.mridang.codegen.generators.operation.PositionalParts.POSITIONAL, true);
+    body.vendorExtensions.put(io.github.mridang.codegen.generators.operation.PositionalParts.POSITIONAL_ITEM,
+        Map.of("contentType", "image/png", "headers", List.of(Map.of("name", "X-A", "value", "b"))));
+    op.bodyParam = body;
+
+    GoOperationView v = view();
+
+    assertThat(v.argumentBodies()).isEmpty();
+    assertThat(v.orderedTable()).hasSize(1);
+    assertThat(v.orderedTable().get(0).get("argName")).isEqualTo("parts");
+    assertThat(v.orderedTable().get(0).get("prefixText")).isEqualTo("");
+    assertThat(v.orderedTable().get(0).get("itemText"))
+        .isEqualTo("&partEncoding{contentType: \"image/png\", headers: [][2]string{{\"X-A\", \"b\"}}}");
+  }
+
+    @org.junit.jupiter.api.Test
+    @org.junit.jupiter.api.DisplayName("a nested encoding is built from its named properties (#69)")
+    void aNestedEncodingIsBuiltAsItsLiteral() {
+        java.util.Map<String, Object> named = java.util.Map.of("b",
+                java.util.Map.of("contentType", "text/plain", "headers", java.util.List.of()));
+        org.junit.jupiter.api.Assertions.assertEquals(
+                "&nestedEncoding{named: map[string]partEncoding{\"b\": partEncoding{contentType: \"text/plain\", "
+                        + "headers: [][2]string{}}}, prefix: []partEncoding{}, item: nil}",
+                GoOperationView.nestedExpression(java.util.Map.of("named", named)));
+        org.junit.jupiter.api.Assertions.assertEquals("nil", GoOperationView.nestedExpression(null));
+    }
 }

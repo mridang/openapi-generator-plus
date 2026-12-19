@@ -8,19 +8,14 @@ import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.auth.SchemeKind;
 import io.github.mridang.codegen.generators.files.FileCondition;
 
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.generators.operation.DecidedOptions;
 import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.OptionalBlock;
-import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.SharedModelGenerator;
 import io.swagger.v3.oas.models.OpenAPI;
-import io.swagger.v3.oas.models.Operation;
-import io.swagger.v3.oas.models.security.SecurityRequirement;
-import io.swagger.v3.oas.models.servers.Server;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -32,7 +27,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.UnaryOperator;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CliOption;
@@ -40,16 +34,12 @@ import org.openapitools.codegen.CodegenConstants;
 import io.github.mridang.codegen.generators.operation.DecidedPagination;
 import io.github.mridang.codegen.generators.operation.DecidedStream;
 import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
-import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
 import org.openapitools.codegen.GeneratorLanguage;
-import org.openapitools.codegen.SupportingFile;
 import org.openapitools.codegen.model.ModelMap;
 import org.openapitools.codegen.model.ModelsMap;
 import org.openapitools.codegen.model.OperationsMap;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * Generates a Swift API client that uses URLSession for transport
@@ -66,12 +56,6 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     protected ModelDescriptor modelDescriptor() {
         return SwiftModelDescriptor.DESCRIPTOR;
     }
-
-    private static final Logger LOGGER = LoggerFactory.getLogger(BetterSwiftCodegen.class);
-
-    /** An import line: {@code import Module} or {@code import Module.Sub}, nothing else on the line. */
-    private static final Pattern IMPORT_LINE =
-            Pattern.compile("import\\s+([A-Za-z_][A-Za-z0-9_.]*)\\s*");
 
     protected String packageName = "OpenApiClient";
     protected String packageVersion = "1.0.0";
@@ -150,58 +134,6 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         return true;
     }
 
-    /**
-     * Records the security requirement alternatives of the operation as
-     * {@code vendorExtensions.swiftSecurity} (F857): one entry per alternative, each a list of
-     * the scheme names that must all be configured together. An operation without its own
-     * {@code security} inherits the document's.
-     */
-    @Override
-    public CodegenOperation fromOperation(
-            String path, String httpMethod, Operation operation, List<Server> servers) {
-        final CodegenOperation op = super.fromOperation(path, httpMethod, operation, servers);
-        if (op.vendorExtensions == null) {
-            op.vendorExtensions = new HashMap<>();
-        }
-        final List<SecurityRequirement> requirements =
-                operation.getSecurity() != null
-                        ? operation.getSecurity()
-                        : openAPI == null ? null : openAPI.getSecurity();
-        op.vendorExtensions.put("swiftSecurity", securityAlternatives(requirements));
-        return op;
-    }
-
-    /**
-     * Turns security requirements into the template's alternatives: a requirement that names
-     * no scheme (anonymous access) is dropped, the others keep their order.
-     *
-     * @param requirements the requirements in effect for an operation; may be null
-     * @return one map per alternative holding its scheme names as Swift string literals
-     */
-    static List<Map<String, Object>> securityAlternatives(
-            @Nullable List<SecurityRequirement> requirements) {
-        final List<Map<String, Object>> alternatives = new ArrayList<>();
-        if (requirements == null) {
-            return alternatives;
-        }
-        for (final SecurityRequirement requirement : requirements) {
-            if (requirement.isEmpty()) {
-                continue;
-            }
-            final List<Map<String, Object>> schemes = new ArrayList<>();
-            for (final String name : requirement.keySet()) {
-                final Map<String, Object> scheme = new HashMap<>();
-                scheme.put("literal", "\"" + escapeSwiftString(name) + "\"");
-                schemes.add(scheme);
-            }
-            final Map<String, Object> alternative = new HashMap<>();
-            alternative.put("schemes", schemes);
-            alternatives.add(alternative);
-        }
-        return alternatives;
-    }
-
-    /** Returns the generator name used to select this codegen via the {@code -g} flag. */
     @Override
     public String getName() {
         return "swift-plus";
@@ -294,13 +226,12 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     @SuppressWarnings("unchecked")
     protected void populateOperationDecorators(CodegenOperation op) {
         super.populateOperationDecorators(op);
-        if (op == null || op.vendorExtensions == null) {
+        if (op == null) {
             return;
         }
         markContentParameters(op.pathParams);
         markContentParameters(op.headerParams);
         markContentParameters(op.cookieParams);
-        markRawCookieParameters(op.cookieParams);
         final Object decorator = op.vendorExtensions.get("op");
         if (!(decorator instanceof Map)) {
             return;
@@ -405,60 +336,32 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         }
     }
 
-    /**
-     * Flags every cookie parameter declared with {@code style: cookie} as
-     * {@code vendorExtensions.swiftCookieRaw} (F840): its value is sent as it is when every
-     * character is a legal RFC 6265 cookie-octet and refused otherwise, because the caller
-     * pre-encodes it. A cookie of the default {@code style: form} is percent-encoded.
-     *
-     * @param params the cookie parameters; may be null
-     */
-    private static void markRawCookieParameters(@Nullable List<CodegenParameter> params) {
-        if (params == null) {
-            return;
-        }
-        for (final CodegenParameter p : params) {
-            if ("cookie".equals(p.style)) {
-                p.vendorExtensions.put("swiftCookieRaw", true);
-            }
-        }
-    }
-
-
     /** Arguments are labelled, so the server selector leads a required Options object too. */
     @Override
     protected ServerPlacement serverPlacement() {
         return ServerPlacement.MOVED_BEFORE_OPTIONS;
     }
 
-    /** Returns a short description shown in the help output. */
     @Override
     public String getHelp() {
         return "Generates a minimal Swift client with URLSession and Codable.";
     }
 
-    /**
-     * Declares Swift as the target language so that the framework
-     * can apply language-specific post-processing steps.
-     */
     @Override
     public GeneratorLanguage generatorLanguage() {
         return GeneratorLanguage.SWIFT;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getTestFixturesDir() {
         return "Tests/Fixtures";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getSpecDir() {
         return "Tests/Spec";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getFormatterDockerImage() {
         // swift:6.2 (matches the build/lint specs). 6.0's swift-format cannot
@@ -693,25 +596,21 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         });
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getSourceFolder() {
         return "Sources";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getAuthDir() {
         return Path.of("Sources", packageName, "Auth").toString();
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getOAuthDir() {
         return Path.of(getAuthDir(), "OAuth").toString();
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String toAuthFilename(String stem) {
         return pascalAuthFilename(stem, ".swift");
@@ -797,7 +696,6 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                             "UserAuthAuthorizationCodeAuthenticator", "authscheme015"),
                     java.util.Map.entry("BrowserAuthImplicitAuthenticator", "authscheme016"));
 
-    /** {@inheritDoc} */
     @Override
     protected String renderSchemeAuthenticator(SchemeAuthSpec spec) {
         final Map<String, Object> ctx = baseSchemeContext(spec);
@@ -844,7 +742,6 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         entry.put("envVars", ctx.get("envVars"));
         perSchemeAuthEntries.add(entry);
         additionalProperties.put("perSchemeAuthEntries", perSchemeAuthEntries);
-        additionalProperties.put("hasPerSchemeAuthEntries", true);
     }
 
     static String formatSwiftScopes(@Nullable Map<String, String> scopes) {
@@ -852,7 +749,6 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                 SwiftModelDescriptor.DESCRIPTOR::stringLiteral);
     }
 
-    /** How the constraint validator of the language is written. */
     @Override
     protected io.github.mridang.codegen.generators.ConstraintSyntax constraintSyntax() {
         return io.github.mridang.codegen.generators.ConstraintSyntax.declare()
@@ -909,7 +805,6 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     }
 
 
-    /** {@inheritDoc} */
     @Override
     protected boolean completeOptions(DecidedOptions options) {
         final Map<String, Object> context = options.context();
@@ -939,13 +834,11 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         }
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String errorSchemaTemplate() {
         return "errors/schema_error.mustache";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected void decorateErrorSchemaContext(Map<String, Object> context) {
         final boolean family = Boolean.TRUE.equals(context.get("parentIsFamily"));
@@ -953,14 +846,12 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         context.put("fixedParents", OptionalBlock.when(!family));
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String errorSchemaFilePath(String className) {
         return Path.of(getOutputDir(), "Sources", packageName, "Errors", className + ".swift")
                 .toString();
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getOptionsFilePath(String operationId, String optionsClassName) {
         return Path.of(
@@ -974,7 +865,6 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     }
 
 
-    /** {@inheritDoc} */
     @Override
     protected ResponseHeaderDialect responseHeaderDialect() {
         /* A header read as a string is a String whatever its format (a uuid, a date), so the value is
@@ -1005,7 +895,6 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         return ".rawValue";
     }
 
-    /** How this language writes the arguments of an operation's signature. */
     @Override
     protected io.github.mridang.codegen.generators.operation.ArgumentSyntax argumentSyntax() {
         return new io.github.mridang.codegen.generators.operation.ArgumentSyntax()

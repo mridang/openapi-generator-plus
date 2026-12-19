@@ -96,6 +96,8 @@ Pass options with `--additional-properties` or a config file. Options that apply
 
 A prefixItems tuple (OpenAPI 3.1) is a `Data` value (`Data.define`, so the Ruby 3.2 floor applies), named after its schema, with one reader per element: the element's title when it is a plain identifier unique in the tuple, otherwise `item0`, `item1` and so on. Each reader is typed by that element's normal mapping. A tuple is immutable and is built positionally or by name. On the wire it is a JSON array of exactly as many elements as the tuple declares: encoding writes them in index order, and decoding a shorter or longer array raises `Errors::SerializationException`, the error every malformed body raises.
 
+Ordered multipart bodies (OpenAPI 3.2, D287). A multipart request body whose schema is an array, or that declares `itemSchema`, takes one ordered `Array` argument typed by the item schema, with no wrapper type. Part `i` is sent with the Content-Type and headers of `prefixEncoding[i]`, and every later part with `itemEncoding`. A part has no `name` in its Content-Disposition. An encoding one level inside a part is supported: the part is sent as a multipart body of its own, a named body as its JSON form with each property under its declared encoding and a positional body as an ordered list, and a binary property of a named nested body is sent as base64 text in that JSON form.
+
 ## Recipes
 
 These are answers to questions that come up often, each built from what the generated SDK already has. None of them adds API.

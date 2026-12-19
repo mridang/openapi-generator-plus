@@ -1411,7 +1411,8 @@ public final class DefaultApiClient implements ApiClient {
     final boolean replayable = isReplayableBody(body);
     final boolean singleUseBody =
         (body instanceof BodySource source && !source.isReplayable())
-            || (body instanceof Map<?, ?> && !replayable);
+            || (body instanceof Map<?, ?> && !replayable)
+            || (body instanceof ObjectSerializer.OrderedParts && !replayable);
     final List<InputStream> openedBody = new java.util.ArrayList<>();
 
     HttpRequest.BodyPublisher bodyPublisher;
@@ -1435,6 +1436,12 @@ public final class DefaultApiClient implements ApiClient {
       mergedHeaders.keySet().removeIf(name -> name.equalsIgnoreCase("Content-Type"));
       mergedHeaders.put("Content-Type", "multipart/" + subtype + "; boundary=" + boundary);
       bodyPublisher = buildMultipartBody(formMap, boundary, openedBody);
+    } else if (body instanceof ObjectSerializer.OrderedParts ordered) {
+      String boundary = UUID.randomUUID().toString();
+      String subtype = multipartSubtype(mergedHeaders);
+      mergedHeaders.keySet().removeIf(name -> name.equalsIgnoreCase("Content-Type"));
+      mergedHeaders.put("Content-Type", "multipart/" + subtype + "; boundary=" + boundary);
+      bodyPublisher = buildOrderedMultipartBody(ordered.parts(), boundary, openedBody);
     } else if (body instanceof byte[] bytes) {
       bodyPublisher = HttpRequest.BodyPublishers.ofByteArray(bytes);
     } else if (body instanceof InputStream stream) {
@@ -1939,6 +1946,15 @@ public final class DefaultApiClient implements ApiClient {
     }
     if (body instanceof InputStream) {
       return false;
+    }
+    if (body instanceof ObjectSerializer.OrderedParts ordered) {
+      for (Object part : ordered.parts()) {
+        if (ObjectSerializer.withoutPartEncoding(part) instanceof BodySource source
+            && !source.isReplayable()) {
+          return false;
+        }
+      }
+      return true;
     }
     if (body instanceof Map<?, ?> parts) {
       for (Object field : parts.values()) {
@@ -2477,12 +2493,22 @@ public final class DefaultApiClient implements ApiClient {
               segments,
               boundary,
               fieldName,
-              new ObjectSerializer.EncodedPart(item, encoded.contentType(), encoded.headers()));
+              new ObjectSerializer.EncodedPart(
+                  item, encoded.contentType(), encoded.headers(), encoded.nested()));
         }
       } else {
         addMultipartField(segments, boundary, fieldName, value);
       }
     }
+    return finishMultipart(segments, boundary, opened);
+  }
+
+  /**
+   * Closes a multipart body and publishes it: streamed when a part holds a source, else whole in
+   * memory.
+   */
+  private HttpRequest.BodyPublisher finishMultipart(
+      List<Object> segments, String boundary, List<InputStream> opened) {
     segments.add(("--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8));
 
     if (segments.stream().anyMatch(BodySource.class::isInstance)) {
@@ -2606,6 +2632,184 @@ public final class DefaultApiClient implements ApiClient {
   }
 
   /**
+   * Build a multipart/form-data body from an ordered list of unnamed parts (OpenAPI 3.2
+   * prefixEncoding and itemEncoding, D287). Each part is sent with the encoding of its position and
+   * carries no field name.
+   *
+   * @param parts the parts in order, each possibly an {@link ObjectSerializer.EncodedPart}
+   * @param boundary the multipart boundary string
+   * @param opened the streams opened for the body's sources, closed when the call ends
+   * @return a body publisher for the multipart content
+   */
+  private HttpRequest.BodyPublisher buildOrderedMultipartBody(
+      List<?> parts, String boundary, List<InputStream> opened) {
+    var segments = new java.util.ArrayList<Object>();
+    for (Object part : parts) {
+      addUnnamedPart(segments, boundary, part);
+    }
+    return finishMultipart(segments, boundary, opened);
+  }
+
+  /**
+   * Writes one unnamed part: its Content-Disposition carries no name, its Content-Type comes from
+   * its position's encoding when declared, and its fixed headers follow in declaration order.
+   */
+  private void addUnnamedPart(List<Object> segments, String boundary, Object part) {
+    if (part instanceof ObjectSerializer.EncodedPart nestedPart && isNestedMultipart(nestedPart)) {
+      addNestedPart(segments, boundary, "form-data", nestedPart);
+      return;
+    }
+    Object value = part;
+    @Nullable String partContentType = null;
+    Map<String, String> partHeaders = Map.of();
+    if (part instanceof ObjectSerializer.EncodedPart encoded) {
+      value = encoded.value();
+      partContentType = encoded.contentType();
+      partHeaders = encoded.headers();
+    }
+    @Nullable String contentType;
+    byte[] content = null;
+    BodySource source = null;
+    if (value instanceof java.io.File file) {
+      if (!Files.isReadable(file.toPath())) {
+        throw new IllegalArgumentException("Failed to read file: " + file);
+      }
+      source = BodySource.ofFile(file.toPath());
+      contentType = "application/octet-stream";
+    } else if (value instanceof byte[] bytes) {
+      content = bytes;
+      contentType = "application/octet-stream";
+    } else if (value instanceof BodySource file) {
+      source = file;
+      contentType = "application/octet-stream";
+    } else if (value instanceof CharSequence
+        || value instanceof Number
+        || value instanceof Boolean
+        || value instanceof Character
+        || value instanceof Enum<?>
+        || value instanceof java.time.temporal.TemporalAccessor
+        || value instanceof java.time.Duration
+        || value instanceof java.util.Date
+        || value instanceof UUID
+        || value instanceof java.net.URI) {
+      content = ObjectSerializer.toFormValue(value).getBytes(StandardCharsets.UTF_8);
+      contentType = null;
+    } else {
+      try {
+        content = MULTIPART_MAPPER.writeValueAsString(value).getBytes(StandardCharsets.UTF_8);
+      } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+        throw new SerializationException(
+            "Failed to serialize an ordered multipart part as JSON", e);
+      }
+      contentType = "application/json";
+    }
+    if (partContentType != null) {
+      contentType = partContentType;
+    }
+    segments.add(
+        ("--" + boundary + "\r\nContent-Disposition: form-data\r\n")
+            .getBytes(StandardCharsets.UTF_8));
+    StringBuilder head = new StringBuilder();
+    if (contentType != null) {
+      head.append("Content-Type: ").append(contentType).append("\r\n");
+    }
+    for (Map.Entry<String, String> header : partHeaders.entrySet()) {
+      head.append(header.getKey()).append(": ").append(header.getValue()).append("\r\n");
+    }
+    head.append("\r\n");
+    segments.add(head.toString().getBytes(StandardCharsets.UTF_8));
+    segments.add(source != null ? source : content);
+    segments.add("\r\n".getBytes(StandardCharsets.UTF_8));
+  }
+
+  /**
+   * Writes a part whose declared Content-Type is multipart and whose nested encoding applies (#69):
+   * the part's head with its own boundary, then the nested body, then its closing delimiter. A
+   * positional nested body writes one unnamed part per item with its position's encoding; a named
+   * one writes each property with its encoding, by the property's name in the JSON form of the
+   * value.
+   */
+  private void addNestedPart(
+      List<Object> segments,
+      String boundary,
+      String disposition,
+      ObjectSerializer.EncodedPart encoded) {
+    String innerBoundary = UUID.randomUUID().toString();
+    ObjectSerializer.NestedEncoding nested = java.util.Objects.requireNonNull(encoded.nested());
+    StringBuilder head =
+        new StringBuilder("--" + boundary + "\r\nContent-Disposition: " + disposition + "\r\n");
+    head.append("Content-Type: ")
+        .append(encoded.contentType())
+        .append("; boundary=")
+        .append(innerBoundary)
+        .append("\r\n");
+    for (Map.Entry<String, String> header : encoded.headers().entrySet()) {
+      head.append(header.getKey()).append(": ").append(header.getValue()).append("\r\n");
+    }
+    head.append("\r\n");
+    segments.add(head.toString().getBytes(StandardCharsets.UTF_8));
+    Object value = encoded.value();
+    if (!nested.prefix().isEmpty() || nested.item() != null) {
+      if (!(value instanceof List<?> items)) {
+        throw new SerializationException("A nested positional encoding needs a list value");
+      }
+      for (int i = 0; i < items.size(); i++) {
+        ObjectSerializer.PartEncoding position =
+            i < nested.prefix().size() ? nested.prefix().get(i) : nested.item();
+        Object item = items.get(i);
+        addUnnamedPart(
+            segments,
+            innerBoundary,
+            position == null
+                ? item
+                : new ObjectSerializer.EncodedPart(
+                    item, position.contentType(), position.headers()));
+      }
+    } else {
+      Map<String, Object> properties =
+          MULTIPART_MAPPER.convertValue(
+              value, new com.fasterxml.jackson.core.type.TypeReference<Map<String, Object>>() {});
+      for (Map.Entry<String, Object> property : properties.entrySet()) {
+        ObjectSerializer.PartEncoding declared = nested.named().get(property.getKey());
+        Object propertyValue = property.getValue();
+        if (propertyValue instanceof List<?> items) {
+          for (Object item : items) {
+            addMultipartField(
+                segments,
+                innerBoundary,
+                property.getKey(),
+                declared == null
+                    ? item
+                    : new ObjectSerializer.EncodedPart(
+                        item, declared.contentType(), declared.headers()));
+          }
+        } else if (propertyValue != null) {
+          addMultipartField(
+              segments,
+              innerBoundary,
+              property.getKey(),
+              declared == null
+                  ? propertyValue
+                  : new ObjectSerializer.EncodedPart(
+                      propertyValue, declared.contentType(), declared.headers()));
+        }
+      }
+    }
+    segments.add(("--" + innerBoundary + "--\r\n").getBytes(StandardCharsets.UTF_8));
+    segments.add("\r\n".getBytes(StandardCharsets.UTF_8));
+  }
+
+  /**
+   * Whether a part's declared Content-Type is multipart, the only type a nested encoding applies
+   * to.
+   */
+  private static boolean isNestedMultipart(ObjectSerializer.EncodedPart encoded) {
+    return encoded.nested() != null
+        && encoded.contentType() != null
+        && encoded.contentType().toLowerCase(java.util.Locale.ROOT).startsWith("multipart/");
+  }
+
+  /**
    * Append one part: its Content-Disposition, its Content-Type (the one an {@link
    * ObjectSerializer.EncodedPart} declares, otherwise the type the SDK chooses; a text part has
    * none by default), each declared part header in order, then the content. A {@link BodySource}
@@ -2613,6 +2817,15 @@ public final class DefaultApiClient implements ApiClient {
    */
   private void addMultipartField(
       List<Object> segments, String boundary, String fieldName, Object part) {
+    if (part instanceof ObjectSerializer.EncodedPart nestedPart && isNestedMultipart(nestedPart)) {
+      validateMultipartFieldName(fieldName);
+      addNestedPart(
+          segments,
+          boundary,
+          "form-data; name=\"" + escapeMultipartFieldName(fieldName) + "\"",
+          nestedPart);
+      return;
+    }
     Object value = part;
     String partContentType = null;
     Map<String, String> partHeaders = Map.of();

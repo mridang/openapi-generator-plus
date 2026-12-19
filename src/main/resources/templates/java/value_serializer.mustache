@@ -373,6 +373,24 @@ final class ValueSerializer {
             @Nullable Object value,
             @Nullable String contentType,
             List<Map.Entry<String, String>> headers) {
+        return encodedPart(value, contentType, headers, null);
+    }
+
+    /**
+     * Wraps a multipart part value with its declared Content-Type, part headers and nested encoding (#69).
+     *
+     * @param value       the part value
+     * @param contentType the declared part Content-Type, or {@code null}
+     * @param headers     the declared part headers as name and value pairs, in order
+     * @param nested      the encoding of the part's own multipart body, or {@code null}
+     * @return the wrapped value, or {@code null} when {@code value} is null
+     */
+    @Nullable
+    public static Object encodedPart(
+            @Nullable Object value,
+            @Nullable String contentType,
+            List<Map.Entry<String, String>> headers,
+            @Nullable ObjectSerializer.NestedEncoding nested) {
         if (value == null) {
             return null;
         }
@@ -380,7 +398,80 @@ final class ValueSerializer {
         for (Map.Entry<String, String> header : headers) {
             ordered.put(header.getKey(), header.getValue());
         }
-        return new ObjectSerializer.EncodedPart(value, contentType, java.util.Collections.unmodifiableMap(ordered));
+        return new ObjectSerializer.EncodedPart(value, contentType,
+                java.util.Collections.unmodifiableMap(ordered), nested);
+    }
+
+    /**
+     * The encoding of the parts of a nested multipart body (#69).
+     *
+     * @param named the encodings of the named properties, by property name
+     * @param prefix the encodings of the leading positions
+     * @param item the encoding of the later positions, or null
+     * @return the nested encoding
+     */
+    public static ObjectSerializer.NestedEncoding nestedEncoding(
+            Map<String, ObjectSerializer.PartEncoding> named,
+            List<ObjectSerializer.PartEncoding> prefix,
+            @Nullable ObjectSerializer.PartEncoding item) {
+        return new ObjectSerializer.NestedEncoding(named, prefix, item);
+    }
+
+    /**
+     * The encoding of one position of an ordered multipart body.
+     *
+     * @param contentType the declared part Content-Type, or {@code null}
+     * @param headers the declared part headers as name and value pairs, in order
+     * @return the position's encoding
+     */
+    public static ObjectSerializer.PartEncoding partEncoding(
+            @Nullable String contentType,
+            List<Map.Entry<String, String>> headers) {
+        return partEncoding(contentType, headers, null);
+    }
+
+    /**
+     * The encoding of one position of an ordered multipart body, with the nested encoding of its own body (#69).
+     *
+     * @param contentType the declared part Content-Type, or {@code null}
+     * @param headers the declared part headers as name and value pairs, in order
+     * @param nested the nested encoding, or {@code null}
+     * @return the position's encoding
+     */
+    public static ObjectSerializer.PartEncoding partEncoding(
+            @Nullable String contentType,
+            List<Map.Entry<String, String>> headers,
+            @Nullable ObjectSerializer.NestedEncoding nested) {
+        Map<String, String> ordered = new LinkedHashMap<>();
+        for (Map.Entry<String, String> header : headers) {
+            ordered.put(header.getKey(), header.getValue());
+        }
+        return new ObjectSerializer.PartEncoding(contentType, ordered, nested);
+    }
+
+    /**
+     * Pairs each item of an ordered multipart body with the encoding of its position: the leading positions take
+     * {@code prefix} in order, and every later position takes {@code item} (no encoding when it is null).
+     *
+     * @param items the items, in order
+     * @param prefix the encodings of the leading positions
+     * @param item the encoding of the later positions, or null
+     * @return the ordered parts
+     */
+    public static ObjectSerializer.OrderedParts orderedParts(
+            List<?> items,
+            List<ObjectSerializer.PartEncoding> prefix,
+            @Nullable ObjectSerializer.PartEncoding item) {
+        List<Object> parts = new ArrayList<>();
+        for (int i = 0; i < items.size(); i++) {
+            Object value = items.get(i);
+            ObjectSerializer.PartEncoding encoding = i < prefix.size() ? prefix.get(i) : item;
+            parts.add(encoding == null
+                    ? value
+                    : new ObjectSerializer.EncodedPart(value, encoding.contentType(), encoding.headers(),
+                            encoding.nested()));
+        }
+        return new ObjectSerializer.OrderedParts(parts);
     }
 
     /**

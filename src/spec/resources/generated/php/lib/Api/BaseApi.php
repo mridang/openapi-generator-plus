@@ -38,6 +38,7 @@ use PetstoreClient\EventStream;
 use PetstoreClient\HeaderSelector;
 use PetstoreClient\ClientLifecycle;
 use PetstoreClient\ObjectSerializer;
+use PetstoreClient\OrderedParts;
 use PetstoreClient\PreciseDuration;
 use PetstoreClient\SseStream;
 use PetstoreClient\StreamingApiClient;
@@ -1800,6 +1801,11 @@ class BaseApi
             return $body;
         }
 
+        /* An ordered multipart body (OpenAPI 3.2, D287) is a part list that the transport encodes. */
+        if ($body instanceof OrderedParts) {
+            return $body;
+        }
+
         /* A multipart body of any subtype (form-data, mixed, related) is a part map that the
          * transport encodes, keeping the declared subtype. */
         if ($isMultipart || (is_array($body) && str_starts_with(strtolower($contentType ?? ''), 'multipart/'))) {
@@ -1922,6 +1928,9 @@ class BaseApi
      */
     private function isReplayableBody(mixed $body): bool
     {
+        if ($body instanceof OrderedParts) {
+            $body = $body->parts;
+        }
         if (is_array($body)) {
             foreach ($body as $value) {
                 foreach (is_array($value) ? $value : [$value] as $part) {

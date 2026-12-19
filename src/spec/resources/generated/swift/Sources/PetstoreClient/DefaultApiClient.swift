@@ -1220,7 +1220,17 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
     /* A multipart body and a raw body are both sent from one source, read as it is sent. */
     var uploaded: BodySource?
 
-    if let formParts = BaseApi.formFields(body) {
+    if let ordered = body as? ValueSerializer.OrderedParts {
+      let boundary = UUID().uuidString
+      let declared =
+        merged.first { $0.key.caseInsensitiveCompare("Content-Type") == .orderedSame }?.value ?? ""
+      merged = BaseApi.mergeHeaders(
+        merged,
+        overriding: [
+          "Content-Type": "\(BaseApi.multipartMediaType(declared)); boundary=\(boundary)"
+        ])
+      uploaded = try BaseApi.buildOrderedMultipartSource(ordered, boundary: boundary)
+    } else if let formParts = BaseApi.formFields(body) {
       let boundary = UUID().uuidString
       /* A multipart type the caller declared keeps its subtype; anything else is form-data. */
       let declared =

@@ -812,6 +812,13 @@ class DefaultApiClient internal constructor(
             body == null && method in listOf("POST", "PUT", "PATCH") ->
                 builder.setBody(ByteArray(0))
             body == null -> {}
+            body is ValueSerializer.OrderedParts -> {
+                val parts = MultipartWriter()
+                for (wrapped in body.parts) {
+                    appendUnnamedPart(parts, ValueSerializer.unwrapFormValue(wrapped), wrapped as? ValueSerializer.EncodedPart)
+                }
+                builder.setBody(parts.build(declaredMultipartType(mergedHeaders["Content-Type"])))
+            }
             body is Map<*, *> -> {
                 val formFields = body as Map<String, Any?>
                 val parts = MultipartWriter()
@@ -872,12 +879,109 @@ class DefaultApiClient internal constructor(
             else -> false
         }
 
+    /** Appends one unnamed part of an ordered multipart body, with the encoding of its position (D287). */
+    private fun appendUnnamedPart(
+        parts: MultipartWriter,
+        value: Any?,
+        encoding: ValueSerializer.EncodedPart?,
+    ) {
+        if (encoding != null && isNestedMultipart(encoding)) {
+            appendNestedPart(parts, null, value, encoding)
+            return
+        }
+        val declaredType = encoding?.contentType
+        val partHeaders = encoding?.headers.orEmpty()
+        when (value) {
+            null -> {}
+            is BodySource -> parts.filePart(null, null, declaredType ?: "application/octet-stream", value, partHeaders)
+            is ByteArray -> parts.part(null, null, declaredType ?: "application/octet-stream", value, partHeaders)
+            is String, is Number, is Boolean, is Enum<*>, is java.time.temporal.TemporalAccessor,
+            is java.time.Duration, is java.net.URI,
+            -> parts.part(null, null, declaredType, objectSerializer.stringify(value).toByteArray(Charsets.UTF_8), partHeaders)
+            else -> parts.part(
+                null,
+                null,
+                declaredType ?: ContentType.Application.Json.toString(),
+                objectSerializer.serialize(value).toByteArray(Charsets.UTF_8),
+                partHeaders,
+            )
+        }
+    }
+
+    /** Whether a part's declared Content-Type is multipart, the only type a nested encoding applies to (#69). */
+    private fun isNestedMultipart(encoding: ValueSerializer.EncodedPart): Boolean =
+        encoding.nested != null && encoding.contentType?.lowercase()?.startsWith("multipart/") == true
+
+    /**
+     * Appends a part whose nested encoding applies (#69). A positional nested body writes one unnamed part per item
+     * with its position's encoding. A named nested body writes each property of its JSON form with the encoding
+     * declared for it; a binary property is sent as its base64 text (a recorded limit, D287).
+     */
+    private fun appendNestedPart(
+        parts: MultipartWriter,
+        name: String?,
+        value: Any?,
+        encoding: ValueSerializer.EncodedPart,
+    ) {
+        val nested = encoding.nested ?: return
+        val contentType = encoding.contentType ?: return
+        parts.nested(name, contentType, encoding.headers) { inner ->
+            if (nested.prefix.isNotEmpty() || nested.item != null) {
+                val items = value as? List<*>
+                    ?: throw IllegalArgumentException("A nested positional encoding needs a list value")
+                items.forEachIndexed { index, item ->
+                    if (item == null) return@forEachIndexed
+                    val position = if (index < nested.prefix.size) nested.prefix[index] else nested.item
+                    appendUnnamedPart(
+                        inner,
+                        item,
+                        position?.let { ValueSerializer.EncodedPart(item, it.contentType, it.headers, it.nested) },
+                    )
+                }
+            } else {
+                val json = objectSerializer.parseToJsonElement(objectSerializer.serialize(value)) as? kotlinx.serialization.json.JsonObject
+                    ?: throw IllegalArgumentException("A nested named encoding needs an object value")
+                for ((key, element) in json) {
+                    val declared = nested.named[key]
+                    val items = if (element is kotlinx.serialization.json.JsonArray) element.toList() else listOf(element)
+                    for (item in items) {
+                        if (item is kotlinx.serialization.json.JsonNull) continue
+                        val text: String
+                        val type: String?
+                        if (item is kotlinx.serialization.json.JsonPrimitive) {
+                            text = item.content
+                            type = null
+                        } else {
+                            text = item.toString()
+                            type = "application/json"
+                        }
+                        appendFormField(
+                            inner,
+                            key,
+                            text,
+                            ValueSerializer.EncodedPart(
+                                text,
+                                declared?.contentType ?: type,
+                                declared?.headers ?: emptyMap(),
+                            ),
+                        )
+                    }
+                }
+            }
+        }
+    }
+
     private fun appendFormField(
         parts: MultipartWriter,
         fieldName: String,
         value: Any?,
         encoding: ValueSerializer.EncodedPart? = null,
     ) {
+        if (encoding != null && isNestedMultipart(encoding)) {
+            validateMultipartFieldName(fieldName)
+            appendNestedPart(parts, fieldName, value, encoding)
+            return
+        }
         /* The declared part Content-Type replaces the one chosen below (a text part that had
          * none gets it); the declared part headers follow it in declaration order. */
         val declaredType = encoding?.contentType
@@ -1619,7 +1723,7 @@ internal class MultipartWriter {
      * [headers] (a part header the operation's Encoding Object declares) follows the Content-Type.
      */
     fun part(
-        name: String,
+        name: String?,
         filenameDirective: String?,
         contentType: String?,
         content: ByteArray,
@@ -1635,7 +1739,7 @@ internal class MultipartWriter {
      * are those of [part].
      */
     fun filePart(
-        name: String,
+        name: String?,
         filenameDirective: String?,
         contentType: String?,
         source: BodySource,
@@ -1647,15 +1751,16 @@ internal class MultipartWriter {
     }
 
     private fun writeHead(
-        name: String,
+        name: String?,
         filenameDirective: String?,
         contentType: String?,
         headers: Map<String, String>,
     ) {
-        val escapedName = name.replace("\\", "\\\\").replace("\"", "\\\"")
+        val escapedName = name?.replace("\\", "\\\\")?.replace("\"", "\\\"")
         val head = StringBuilder()
         head.append("--").append(boundary).append("\r\n")
-        head.append("Content-Disposition: form-data; name=\"").append(escapedName).append('"')
+        head.append("Content-Disposition: form-data")
+        if (escapedName != null) head.append("; name=\"").append(escapedName).append('"')
         if (filenameDirective != null) head.append("; ").append(filenameDirective)
         head.append("\r\n")
         if (contentType != null) head.append("Content-Type: ").append(contentType).append("\r\n")
@@ -1667,6 +1772,24 @@ internal class MultipartWriter {
         }
         head.append("\r\n")
         segments.add(head.toString().toByteArray(Charsets.UTF_8))
+    }
+
+    /**
+     * Appends one nested multipart part (#69): its head carries [contentType] with the nested body's own boundary,
+     * then the parts [fill] writes into the nested body, then its closing delimiter.
+     */
+    fun nested(
+        name: String?,
+        contentType: String,
+        headers: Map<String, String>,
+        fill: (MultipartWriter) -> Unit,
+    ) {
+        val inner = MultipartWriter()
+        fill(inner)
+        writeHead(name, null, "$contentType; boundary=${inner.boundary}", headers)
+        inner.segments.add("--${inner.boundary}--\r\n".toByteArray(Charsets.UTF_8))
+        segments.addAll(inner.segments)
+        segments.add("\r\n".toByteArray(Charsets.UTF_8))
     }
 
     /** Closes the body and returns it as request content with the given multipart type. */
@@ -1730,6 +1853,7 @@ internal fun isReplayableRequestBody(body: Any?): Boolean =
     when (body) {
         is BodySource -> body.isReplayable
         is Map<*, *> -> body.values.all { isReplayableFormValue(ValueSerializer.unwrapFormValue(it)) }
+        is ValueSerializer.OrderedParts -> body.parts.all { isReplayableFormValue(ValueSerializer.unwrapFormValue(it)) }
         else -> true
     }
 

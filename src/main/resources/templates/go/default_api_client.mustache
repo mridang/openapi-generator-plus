@@ -324,6 +324,13 @@ func (c *DefaultApiClient) prepareRequest(method string, headers map[string]stri
 			removeHeader(merged, "Content-Type")
 		}
 		bodyReader = bytes.NewReader(b)
+	case orderedParts:
+		built, contentType, err := buildTransportOrderedBody(b)
+		if err != nil {
+			return nil, nil, nil, fmt.Errorf("failed to build multipart body: %w", err)
+		}
+		source = built
+		mergeHeaders(merged, map[string]string{"Content-Type": contentType})
 	case map[string]any:
 		built, contentType, err := buildTransportMultipartBody(b)
 		if err != nil {
@@ -1509,6 +1516,17 @@ func isTextContentType(contentType string) bool {
 		mediaType == "application/javascript" ||
 		strings.HasSuffix(mediaType, "+json") ||
 		strings.HasSuffix(mediaType, "+xml")
+}
+
+// buildTransportOrderedBody builds the multipart/form-data body of an ordered list of unnamed parts
+// for a direct transport call, the same streamed body as an ordered operation.
+func buildTransportOrderedBody(parts orderedParts) (*BodySource, string, error) {
+	boundary := uuid.New().String()
+	source, err := buildOrderedMultipartBody(parts, boundary)
+	if err != nil {
+		return nil, "", err
+	}
+	return source, "multipart/form-data; boundary=" + boundary, nil
 }
 
 // buildTransportMultipartBody builds the multipart/form-data body of a map of

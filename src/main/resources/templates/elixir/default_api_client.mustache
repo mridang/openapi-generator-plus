@@ -1725,6 +1725,8 @@ defmodule {{moduleName}}.DefaultApiClient do
     {nil, Map.reject(headers, fn {k, _v} -> String.downcase(to_string(k)) == "content-type" end)}
   end
 
+  defp prepare_body({:ordered_parts, _items} = body, headers), do: multipart_body(body, headers)
+
   defp prepare_body(body, headers) when is_map(body) and not is_struct(body) do
     multipart_body(body, headers)
   end
@@ -1757,15 +1759,27 @@ defmodule {{moduleName}}.DefaultApiClient do
   # Public for testability: the multipart body as a `BodySource`, the exact
   # serializer `prepare_body/2` uses for multipart request bodies. Text parts are
   # held in memory; each file part is read from its source as the body is sent.
+  def build_multipart_source({:ordered_parts, items}, boundary) do
+    parts =
+      Enum.flat_map(items, fn
+        nil ->
+          []
+
+        item ->
+          {value, encoding} = part_encoding(item)
+          render_entry(nil, value, encoding, boundary)
+      end)
+
+    {{moduleName}}.BodySource.multipart(parts ++ ["--#{boundary}--\r\n"])
+  end
+
   def build_multipart_source(form_parts, boundary) do
     parts =
       Enum.flat_map(form_parts, fn {name, value} ->
         {value, encoding} = part_encoding(value)
         items = if is_list(value), do: value, else: [value]
 
-        Enum.flat_map(items, fn item ->
-          name |> multipart_part(item) |> apply_part_encoding(encoding) |> render_part(boundary)
-        end)
+        Enum.flat_map(items, fn item -> render_entry(name, item, encoding, boundary) end)
       end)
 
     {{moduleName}}.BodySource.multipart(parts ++ ["--#{boundary}--\r\n"])
@@ -1780,14 +1794,82 @@ defmodule {{moduleName}}.DefaultApiClient do
 
   # A value wrapped by ValueSerializer.encoded_part/3 carries the part
   # Content-Type and part headers its Encoding Object declares.
-  defp part_encoding({:encoded_part, value, content_type, headers}), do: {value, {content_type, headers}}
-  defp part_encoding(value), do: {value, {nil, []}}
+  defp part_encoding({:encoded_part, value, content_type, headers, nested}),
+    do: {value, {content_type, headers, nested}}
+
+  defp part_encoding(value), do: {value, {nil, [], nil}}
 
   # The declared Content-Type replaces the one the part would get (a text part
   # that had none gains it); the declared headers follow it in order.
-  defp apply_part_encoding({disposition, content_type, content}, {declared, headers}) do
+  defp apply_part_encoding({disposition, content_type, content}, {declared, headers, _nested}) do
     {disposition, declared || content_type, headers, content}
   end
+
+  # One part of a body. A part whose nested encoding applies (OpenAPI 3.2, one level, #69) is a multipart body of its
+  # own; any other part is its head and its content, with the declared Content-Type and headers.
+  defp render_entry(name, value, encoding, boundary) do
+    if nested_part?(encoding) do
+      render_nested_part(name, value, encoding, boundary)
+    else
+      part = if name, do: multipart_part(name, value), else: unnamed_part(value)
+      part |> apply_part_encoding(encoding) |> render_part(boundary)
+    end
+  end
+
+  # Whether a part's declared Content-Type is multipart, the only type a nested encoding applies to (#69).
+  defp nested_part?({content_type, _headers, nested}) when is_map(nested) and is_binary(content_type),
+    do: String.starts_with?(String.downcase(content_type), "multipart/")
+
+  defp nested_part?(_encoding), do: false
+
+  # A nested body: its head carries the body's own boundary, then its parts, then its closing delimiter.
+  defp render_nested_part(name, value, {content_type, headers, nested}, boundary) do
+    inner = generate_uuid()
+    {disposition, _type, _content} = if name, do: multipart_part(name, ""), else: unnamed_part("")
+    header_lines = Enum.map_join(headers, fn {header, text} -> "#{part_header_text(header)}: #{part_header_text(text)}\r\n" end)
+    head = "--#{boundary}\r\n#{disposition}\r\nContent-Type: #{part_header_text("#{content_type}; boundary=#{inner}")}\r\n#{header_lines}\r\n"
+    [head | nested_body_parts(value, nested, inner)] ++ ["--#{inner}--\r\n"]
+  end
+
+  # The parts of a nested body: a positional body takes one unnamed part per item with the encoding of its position,
+  # and a named body takes each property of its JSON form with the encoding declared for it. A binary property is sent
+  # as its base64 text (a recorded limit, D287).
+  defp nested_body_parts(value, %{prefix: prefix, item: item}, inner) when prefix != [] or item != nil do
+    value
+    |> Enum.with_index()
+    |> Enum.flat_map(fn
+      {nil, _index} -> []
+      {entry, index} -> render_entry(nil, entry, encoding_of(Enum.at(prefix, index, item)), inner)
+    end)
+  end
+
+  defp nested_body_parts(value, %{named: named}, inner) do
+    {:ok, fields} = {{moduleName}}.ObjectSerializer.parse_json({{moduleName}}.ObjectSerializer.serialize(value))
+
+    Enum.flat_map(fields, fn {key, field} ->
+      declared = Map.get(named, key)
+      items = if is_list(field), do: field, else: [field]
+
+      Enum.flat_map(items, fn
+        nil ->
+          []
+
+        item ->
+          {text, default_type} = nested_text(item)
+          content_type = if declared, do: elem(declared, 0) || default_type, else: default_type
+          headers = if declared, do: elem(declared, 1), else: []
+          render_entry(key, text, {content_type, headers, nil}, inner)
+      end)
+    end)
+  end
+
+  defp encoding_of(nil), do: {nil, [], nil}
+  defp encoding_of({content_type, headers}), do: {content_type, headers, nil}
+
+  # The text of a nested property: a structured value is JSON, anything else its plain text.
+  defp nested_text(item) when is_binary(item), do: {item, nil}
+  defp nested_text(item) when is_map(item) or is_list(item), do: { {{moduleName}}.ObjectSerializer.serialize(item), "application/json" }
+  defp nested_text(item), do: {to_string(item), nil}
 
   # A part is its head and its content and the line break that ends it. A file
   # part given as a `BodySource` stays a piece of its own, so it is read as the
@@ -1812,6 +1894,22 @@ defmodule {{moduleName}}.DefaultApiClient do
 
     text
   end
+
+  # An unnamed part of an ordered body (D287) has no name in its Content-Disposition,
+  # and a file part has no filename. Its content type follows the value as for a named part.
+  defp unnamed_part(%{{moduleName}}.BodySource{} = source),
+    do: {"Content-Disposition: form-data", "application/octet-stream", source}
+
+  defp unnamed_part(value) when is_binary(value), do: {"Content-Disposition: form-data", nil, value}
+
+  defp unnamed_part(%struct{} = value) when struct in [DateTime, NaiveDateTime, Date, Time, Duration] do
+    {"Content-Disposition: form-data", nil, {{moduleName}}.ObjectSerializer.stringify(value)}
+  end
+
+  defp unnamed_part(value) when is_map(value),
+    do: {"Content-Disposition: form-data", "application/json", {{moduleName}}.ObjectSerializer.serialize(value)}
+
+  defp unnamed_part(value), do: {"Content-Disposition: form-data", nil, {{moduleName}}.ObjectSerializer.stringify(value)}
 
   # Each part is `{content_disposition, content_type_or_nil, content}`.
   defp multipart_part(name, {:file, filename, content}) do

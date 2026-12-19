@@ -499,6 +499,10 @@ def _is_replayable_body(body: Any) -> bool:
 
     if isinstance(body, EncodedPart):
         return _is_replayable_body(body.value)
+    from petstore_client.value_serializer import OrderedParts
+
+    if isinstance(body, OrderedParts):
+        return all(_is_replayable_body(part) for part in body.parts)
     return True
 
 
@@ -1263,7 +1267,10 @@ class DefaultApiClient:
             )
 
         encoded_body: Any
-        if isinstance(body, dict):
+        # Imported lazily: value_serializer imports the models, which import this module's package.
+        from petstore_client.value_serializer import OrderedParts
+
+        if isinstance(body, (dict, OrderedParts)):
             boundary = str(uuid.uuid4())
             multipart_type = "multipart/form-data"
             for header_name, header_value in merged_headers.items():
@@ -1273,7 +1280,11 @@ class DefaultApiClient:
                         multipart_type = declared
             _remove_header(merged_headers, "Content-Type")
             merged_headers["Content-Type"] = f"{multipart_type}; boundary={boundary}"
-            encoded_body = self._build_multipart_body(body, boundary)
+            encoded_body = (
+                self._build_ordered_multipart_body(body.parts, boundary)
+                if isinstance(body, OrderedParts)
+                else self._build_multipart_body(body, boundary)
+            )
         elif isinstance(body, (bytes, bytearray, memoryview)):
             # Every byte-like binary body goes out verbatim; anything else
             # would fall through to the empty-body branch and upload nothing.
@@ -1949,6 +1960,67 @@ class DefaultApiClient:
             return BodySource._composed(pieces)
         return b"".join(piece for piece in pieces if isinstance(piece, bytes))
 
+    def _build_ordered_multipart_body(
+        self, parts: List[Any], boundary: str
+    ) -> Union[bytes, BodySource]:
+        """Build a multipart/form-data body from an ordered list of unnamed parts (OpenAPI 3.2, D287).
+
+        Each part is sent with the encoding of its position and carries no name in its
+        Content-Disposition. A file part streamed from a source keeps the body a :class:`BodySource`.
+
+        Args:
+            parts: The parts, in order.
+            boundary: The multipart boundary string.
+
+        Returns:
+            Encoded multipart body as bytes, or a body source that reads it as it is sent.
+        """
+        pieces: List[Union[bytes, BodySource]] = []
+        for part in parts:
+            if part is None:
+                continue
+            pieces.extend(self._unnamed_pieces(part, boundary))
+        pieces.append(f"--{boundary}--\r\n".encode("utf-8"))
+        if any(isinstance(piece, BodySource) for piece in pieces):
+            return BodySource._composed(pieces)
+        return b"".join(piece for piece in pieces if isinstance(piece, bytes))
+
+    @classmethod
+    def _unnamed_pieces(
+        cls, value: Any, boundary: str
+    ) -> List[Union[bytes, BodySource]]:
+        """The pieces of one unnamed part: no name and no filename, so a file part is application/octet-stream
+        unless its encoding declares a Content-Type (D287)."""
+        # Imported lazily for the same cycle as the model branch in _multipart_pieces.
+        from petstore_client.value_serializer import EncodedPart
+
+        if isinstance(value, EncodedPart) and cls._is_nested(value):
+            return cls._nested_pieces(None, value.value, value, boundary)
+        if isinstance(value, EncodedPart):
+            inner = cls._unnamed_pieces(value.value, boundary)
+            head = inner[0]
+            if isinstance(head, bytes):
+                inner[0] = cls._apply_part_encoding(
+                    head, value.content_type, value.headers
+                )
+            return inner
+        if isinstance(value, tuple) and len(value) == 2:
+            value = value[1]
+        if isinstance(value, (BodySource, bytes)):
+            head = (
+                f"--{boundary}\r\n"
+                f"Content-Disposition: form-data\r\n"
+                f"Content-Type: application/octet-stream\r\n\r\n"
+            ).encode("utf-8")
+            if isinstance(value, BodySource):
+                return [head, value, b"\r\n"]
+            return [head + value + b"\r\n"]
+        pieces = cls._multipart_pieces("", value, boundary)
+        head = pieces[0]
+        if isinstance(head, bytes):
+            pieces[0] = head.replace(b'; name=""', b"", 1)
+        return pieces
+
     @staticmethod
     def _build_disposition(name: str, filename: Optional[str]) -> str:
         """Build a sanitized Content-Disposition header value for a multipart part."""
@@ -2019,6 +2091,91 @@ class DefaultApiClient:
             return [head, content, b"\r\n"]
         return [head + content + b"\r\n"]
 
+    @staticmethod
+    def _is_nested(encoding: Any) -> bool:
+        """Whether a part's declared Content-Type is multipart, the only type a nested encoding applies to (#69)."""
+        content_type = encoding.content_type
+        return (
+            encoding.nested is not None
+            and content_type is not None
+            and content_type.lower().startswith("multipart/")
+        )
+
+    @classmethod
+    def _nested_pieces(
+        cls, name: Optional[str], value: Any, encoding: Any, boundary: str
+    ) -> List[Union[bytes, BodySource]]:
+        """The pieces of a part whose nested encoding applies (#69): its head with the nested body's own boundary,
+        the nested parts, and their closing delimiter. A positional body takes one unnamed part per item with its
+        position's encoding; a named body takes each property of its JSON form with the encoding declared for it.
+        A binary property is sent as its base64 text (a recorded limit, D287)."""
+        import json
+
+        from petstore_client.object_serializer import ObjectSerializer
+        from petstore_client.value_serializer import EncodedPart
+
+        inner_boundary = uuid.uuid4().hex
+        disposition = (
+            "form-data" if name is None else cls._build_disposition(name, None)
+        )
+        head = (
+            f"--{boundary}\r\n"
+            f"Content-Disposition: {disposition}\r\n"
+            f"Content-Type: {encoding.content_type}; boundary={inner_boundary}\r\n\r\n"
+        ).encode("utf-8")
+        pieces: List[Union[bytes, BodySource]] = [
+            cls._apply_part_encoding(head, None, encoding.headers)
+        ]
+        nested = encoding.nested
+        if nested.prefix or nested.item is not None:
+            if not isinstance(value, list):
+                raise ValueError("A nested positional encoding needs a list value")
+            for index, item in enumerate(value):
+                if item is None:
+                    continue
+                position = (
+                    nested.prefix[index] if index < len(nested.prefix) else nested.item
+                )
+                pieces.extend(
+                    cls._unnamed_pieces(
+                        item
+                        if position is None
+                        else EncodedPart(
+                            item,
+                            position.content_type,
+                            position.headers,
+                            position.nested,
+                        ),
+                        inner_boundary,
+                    )
+                )
+        else:
+            properties = json.loads(ObjectSerializer().serialize(value))
+            for key, field in properties.items():
+                declared = nested.named.get(key)
+                for item in field if isinstance(field, list) else [field]:
+                    if item is None:
+                        continue
+                    structured = isinstance(item, (dict, list))
+                    text = item if isinstance(item, str) else json.dumps(item)
+                    content_type = (
+                        declared.content_type if declared is not None else None
+                    )
+                    if structured and content_type is None:
+                        content_type = "application/json"
+                    if content_type is None and declared is None:
+                        part: Any = text
+                    else:
+                        part = EncodedPart(
+                            text,
+                            content_type,
+                            declared.headers if declared is not None else {},
+                        )
+                    pieces.extend(cls._multipart_pieces(key, part, inner_boundary))
+        pieces.append(f"--{inner_boundary}--\r\n".encode("utf-8"))
+        pieces.append(b"\r\n")
+        return pieces
+
     @classmethod
     def _multipart_pieces(
         cls, name: str, value: Any, boundary: str
@@ -2047,6 +2204,8 @@ class DefaultApiClient:
         # Imported lazily for the same cycle as the model branch below.
         from petstore_client.value_serializer import EncodedPart
 
+        if isinstance(value, EncodedPart) and cls._is_nested(value):
+            return cls._nested_pieces(name, value.value, value, boundary)
         if isinstance(value, EncodedPart):
             inner = cls._multipart_pieces(name, value.value, boundary)
             # The first piece of a part is always its header bytes.

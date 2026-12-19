@@ -500,3 +500,4 @@ loop sensitiveHeaderNames
 loop sensitiveHeaderWords
 template dart/secret_string.mustache
 template dart/test/secret_string_test.mustache
+loop vendorExtensions.dartOp.orderedTable

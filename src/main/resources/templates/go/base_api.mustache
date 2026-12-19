@@ -7,6 +7,7 @@ import (
 	"crypto/tls"
 	"crypto/x509"
 	"encoding/base64"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -618,17 +619,20 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 				 * was selected, and is never serialized or buffered. */
 				bodySource = source
 			} else if mediaType, isMultipartBody := multipartMediaType(params.contentType); isMultipartBody && params.body != nil {
-				formFields, ok := params.body.(map[string]any)
-				if !ok {
-					return "", nil, fmt.Errorf("multipart body must be map[string]any")
-				}
 				boundary := uuid.New().String()
 				bodyContentType = mediaType + "; boundary=" + boundary
 				var merr error
 				/* The multipart body is a streamed BodySource: its file parts are
 				 * read as they are sent, and it is replayed exactly when every file
-				 * part is replayable. */
-				bodySource, merr = buildMultipartBodyOrdered(formFields, boundary, params.order)
+				 * part is replayable. An ordered body (D287) is a list of unnamed parts. */
+				switch fields := params.body.(type) {
+				case orderedParts:
+					bodySource, merr = buildOrderedMultipartBody(fields, boundary)
+				case map[string]any:
+					bodySource, merr = buildMultipartBodyOrdered(fields, boundary, params.order)
+				default:
+					return "", nil, fmt.Errorf("multipart body must be map[string]any")
+				}
 				if merr != nil {
 					return "", nil, fmt.Errorf("failed to build multipart body: %w", merr)
 				}
@@ -685,6 +689,9 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 		streamBody = true
 	}
 	if fields, isFields := params.body.(map[string]any); isFields && !multipartFieldsReplayable(fields) {
+		streamBody = true
+	}
+	if parts, isParts := params.body.(orderedParts); isParts && !orderedPartsReplayable(parts) {
 		streamBody = true
 	}
 	canReplay = canReplay && !streamBody
@@ -1245,11 +1252,227 @@ func isFormScalarStruct(rv reflect.Value) bool {
 	return ok
 }
 
+// buildOrderedMultipartBody builds the multipart body of an ordered list of unnamed parts (OpenAPI
+// 3.2, D287): each part carries the encoding of its position and no name in Content-Disposition.
+func buildOrderedMultipartBody(parts orderedParts, boundary string) (*BodySource, error) {
+	sink := &multipartSink{}
+	writer := multipart.NewWriter(sink)
+	_ = writer.SetBoundary(boundary)
+	for _, part := range parts {
+		if err := writeUnnamedPart(writer, sink, part); err != nil {
+			return nil, err
+		}
+	}
+	if err := writer.Close(); err != nil {
+		return nil, err
+	}
+	sink.flush()
+	return composeMultipartBody(sink.pieces), nil
+}
+
+// writeUnnamedPart writes one unnamed part of an ordered multipart body. A string or a scalar is a
+// text part, a file is an octet-stream part read as it is sent, and an object is a JSON part.
+func writeUnnamedPart(writer *multipart.Writer, sink *multipartSink, part any) error {
+	value, _, encoding := unwrapFormValue(part)
+	if value == nil {
+		return nil
+	}
+	if isNestedMultipart(encoding) {
+		return writeNestedPart(writer, sink, "form-data", value, encoding)
+	}
+	switch v := value.(type) {
+	case string:
+		w, err := unnamedPartWriter(writer, "", encoding)
+		if err != nil {
+			return err
+		}
+		_, err = io.WriteString(w, v)
+		return err
+	case *BodySource:
+		if v == nil {
+			return nil
+		}
+		if _, err := unnamedPartWriter(writer, "application/octet-stream", encoding); err != nil {
+			return err
+		}
+		sink.addFile(v)
+		return nil
+	case []byte:
+		w, err := unnamedPartWriter(writer, "application/octet-stream", encoding)
+		if err != nil {
+			return err
+		}
+		_, err = w.Write(v)
+		return err
+	default:
+		if _, isMap := v.(map[string]any); isMap || isJSONObjectValue(v) {
+			jsonBytes, err := serialize(v)
+			if err != nil {
+				return fmt.Errorf("failed to marshal multipart part as JSON: %w", err)
+			}
+			w, err := unnamedPartWriter(writer, "application/json", encoding)
+			if err != nil {
+				return err
+			}
+			_, err = w.Write(jsonBytes)
+			return err
+		}
+		w, err := unnamedPartWriter(writer, "", encoding)
+		if err != nil {
+			return err
+		}
+		_, err = io.WriteString(w, stringify(v))
+		return err
+	}
+}
+
+// unnamedPartWriter creates the header of an unnamed part: Content-Disposition is form-data with no
+// name, then the Content-Type (the declared one when the encoding has it) and the declared headers.
+func unnamedPartWriter(writer *multipart.Writer, contentType string, encoding *encodedPart) (io.Writer, error) {
+	if encoding != nil {
+		return createOrderedPart(writer, encodedPartFields("form-data", contentType, encoding))
+	}
+	header := make(textproto.MIMEHeader)
+	header.Set("Content-Disposition", "form-data")
+	if contentType != "" {
+		header.Set("Content-Type", contentType)
+	}
+	return writer.CreatePart(header)
+}
+
+// isNestedMultipart reports whether a part carries a nested encoding and a multipart Content-Type, the only
+// type a nested encoding applies to (OpenAPI 3.2, #69).
+func isNestedMultipart(encoding *encodedPart) bool {
+	return encoding != nil && encoding.nested != nil && strings.HasPrefix(strings.ToLower(encoding.contentType), "multipart/")
+}
+
+// sliceItems returns the items of a list value, one per element.
+func sliceItems(value any) ([]any, error) {
+	rv := reflect.ValueOf(value)
+	if rv.Kind() != reflect.Slice && rv.Kind() != reflect.Array {
+		return nil, fmt.Errorf("a nested positional encoding needs a list value")
+	}
+	items := make([]any, rv.Len())
+	for i := range items {
+		items[i] = rv.Index(i).Interface()
+	}
+	return items, nil
+}
+
+// writeNestedPart writes a part whose nested encoding applies (#69): its header with the body's own boundary,
+// then the body's parts, written through a multipart writer on the same sink so that file parts stay streamed.
+func writeNestedPart(writer *multipart.Writer, sink *multipartSink, disposition string, value any, encoding *encodedPart) error {
+	inner := uuid.New().String()
+	header := *encoding
+	header.contentType = encoding.contentType + "; boundary=" + inner
+	part, err := createOrderedPart(writer, encodedPartFields(disposition, "", &header))
+	if err != nil {
+		return fmt.Errorf("failed to create nested multipart part: %w", err)
+	}
+	body := multipart.NewWriter(part)
+	if err := body.SetBoundary(inner); err != nil {
+		return err
+	}
+	if err := writeNestedBody(body, sink, value, encoding.nested); err != nil {
+		return err
+	}
+	return body.Close()
+}
+
+// writeNestedBody writes the parts of a nested body: one unnamed part per item with the encoding of its
+// position for a positional body, or each property of the JSON form with the encoding declared for it.
+// A binary property is sent as its base64 text (a recorded limit, D287).
+func writeNestedBody(body *multipart.Writer, sink *multipartSink, value any, nested *nestedEncoding) error {
+	if len(nested.prefix) > 0 || nested.item != nil {
+		items, err := sliceItems(value)
+		if err != nil {
+			return err
+		}
+		for _, part := range pairOrderedParts(items, nested.prefix, nested.item) {
+			if err := writeUnnamedPart(body, sink, part); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+	raw, err := serialize(value)
+	if err != nil {
+		return fmt.Errorf("failed to marshal nested multipart body as JSON: %w", err)
+	}
+	decoder := json.NewDecoder(bytes.NewReader(raw))
+	decoder.UseNumber()
+	var fields map[string]any
+	if err := decoder.Decode(&fields); err != nil {
+		return fmt.Errorf("failed to read nested multipart body: %w", err)
+	}
+	keys := make([]string, 0, len(fields))
+	for key := range fields {
+		keys = append(keys, key)
+	}
+	sort.Strings(keys)
+	for _, key := range keys {
+		var declared *encodedPart
+		if enc, ok := nested.named[key]; ok {
+			declared = &encodedPart{contentType: enc.contentType, headers: enc.headers}
+		}
+		items, isList := fields[key].([]any)
+		if !isList {
+			items = []any{fields[key]}
+		}
+		for _, item := range items {
+			if err := writeMultipartField(body, sink, key, item, declared); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// nestedValueReplayable reports whether the parts of a nested body can be sent again: every file part of a
+// positional body is replayable. A named body is JSON and carries no file part.
+func nestedValueReplayable(value any, encoding *encodedPart) bool {
+	if encoding == nil || encoding.nested == nil || len(encoding.nested.prefix) == 0 && encoding.nested.item == nil {
+		return true
+	}
+	items, err := sliceItems(value)
+	if err != nil {
+		return true
+	}
+	return orderedPartsReplayable(pairOrderedParts(items, encoding.nested.prefix, encoding.nested.item))
+}
+
+// orderedPartsReplayable reports whether an ordered multipart body can be sent again: every file
+// part is replayable.
+func orderedPartsReplayable(parts orderedParts) bool {
+	for _, part := range parts {
+		value, _, encoding := unwrapFormValue(part)
+		if !nestedValueReplayable(value, encoding) {
+			return false
+		}
+		if source, ok := value.(*BodySource); ok && source != nil && !source.Replayable() {
+			return false
+		}
+	}
+	return true
+}
+
 // multipartFieldsReplayable reports whether a multipart form can be sent again:
 // every file part (a *BodySource, or a slice of them) is replayable.
 func multipartFieldsReplayable(fields map[string]any) bool {
 	for _, field := range fields {
-		value, _, _ := unwrapFormValue(field)
+		value, _, encoding := unwrapFormValue(field)
+		if encoding != nil && encoding.nested != nil {
+			elements := []any{value}
+			if reflect.ValueOf(value).Kind() == reflect.Slice {
+				elements, _ = sliceItems(value)
+			}
+			for _, element := range elements {
+				if !nestedValueReplayable(element, encoding) {
+					return false
+				}
+			}
+			continue
+		}
 		if source, ok := value.(*BodySource); ok && source != nil && !source.Replayable() {
 			return false
 		}
@@ -1373,6 +1596,12 @@ func buildMultipartBodyOrdered(formFields map[string]any, boundary string, order
 func writeMultipartField(writer *multipart.Writer, sink *multipartSink, name string, value any, encoding *encodedPart) error {
 	if value == nil {
 		return nil
+	}
+	if isNestedMultipart(encoding) {
+		if err := validateMultipartFieldName(name); err != nil {
+			return err
+		}
+		return writeNestedPart(writer, sink, fmt.Sprintf(`form-data; name="%s"`, escapeQuotes(name)), value, encoding)
 	}
 	switch v := value.(type) {
 	case string:

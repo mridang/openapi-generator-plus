@@ -119,11 +119,6 @@ public final class DecidedCall {
     return flag("hasOptionsParam");
   }
 
-  /** Whether an options object is emitted only to carry the per-call settings. */
-  public boolean callOptionsMinted() {
-    return flag("optionsMinted");
-  }
-
   /** Whether the caller chooses the request content type. */
   public boolean callSelectsContentType() {
     return flag("hasMultipleConsumes");

@@ -199,6 +199,12 @@ public final class DecidedParameter {
         return partEncoded() ? parameter.vendorExtensions.get("partHeaders") : null;
     }
 
+    /** The described nested encoding of the part (OpenAPI 3.2, #69), or null when the part declares none. */
+    @Nullable
+    public Object partNested() {
+        return partEncoded() ? parameter.vendorExtensions.get(PositionalParts.NESTED) : null;
+    }
+
     /** The named examples of the parameter, or null when it has none. */
     @Nullable
     public Object namedExamples() {
@@ -377,6 +383,12 @@ public final class DecidedParameter {
     @Nullable
     public Object valuePartHeaders() {
         return decorator("partHeaders");
+    }
+
+    /** The described nested encoding of a multipart part, or null when the part declares none (#69). */
+    @Nullable
+    public Object valuePartNested() {
+        return decorator("partNested");
     }
 
     /** Whether the field of the options object for this parameter may be left out. */

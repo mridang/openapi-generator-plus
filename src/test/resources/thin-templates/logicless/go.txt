@@ -545,3 +545,4 @@ loop vendorExtensions.go.secrets
 template go/secret/secret_string.mustache
 template go/secret_string.mustache
 template go/test/secret_string_test.mustache
+loop vendorExtensions.go.orderedTable

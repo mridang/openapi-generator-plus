@@ -121,6 +121,8 @@ The generated project also configures ktlint, detekt, Kover and Dokka, and tests
 - `OAuth2TokenManager.stop()` ends the manager: a later token request throws `OAuth2TokenException` with the message "The token manager has been stopped." and sends nothing. Stopping twice does nothing.
 - **Operations named after a keyword.** An operation whose method name would be a Kotlin keyword takes the suffix `Value` (`for` becomes `forValue`), because ktlint refuses a function name that starts with an underscore. Only the method is renamed; its classes keep the operation's name (`ForOptions`), as in every SDK.
 
+Ordered multipart bodies (OpenAPI 3.2, D287). A multipart request body whose schema is an array, or that declares `itemSchema`, takes one ordered `List` argument typed by the item schema, with no wrapper type. Part `i` is sent with the Content-Type and headers of `prefixEncoding[i]`, and every later part with `itemEncoding`. A part has no `name` in its Content-Disposition. An encoding one level inside a part is supported: the part is sent as a multipart body of its own, a named body as its JSON form with each property under its declared encoding and a positional body as an ordered list, and a binary property of a named nested body is sent as base64 text in that JSON form.
+
 ## Recipes
 
 These are answers to questions that come up often, each built from what the generated SDK already has. None of them adds API.

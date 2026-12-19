@@ -346,12 +346,6 @@ public class DecidedClient {
     return data.get("perSchemeAuthEntries");
   }
 
-  /** The decided value of {@code schemeAuthTests}. */
-  @Nullable
-  public Object clientSchemeAuthTests() {
-    return data.get("schemeAuthTests");
-  }
-
   /** The decided value of {@code hasOpenIdConnect}. */
   @Nullable
   public Object clientHasOpenIdConnect() {

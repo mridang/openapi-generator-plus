@@ -130,6 +130,7 @@ class SwiftRequestParameterTest {
         assertEquals(1, row(p).encodedParts().size());
         assertEquals(List.of("text/csv"), row(p).partContentTypes());
         assertEquals("X-A", row(p).partHeaders().get(0).get("name"));
+        assertEquals("", row(p).nestedArgument());
     }
 
     @Test

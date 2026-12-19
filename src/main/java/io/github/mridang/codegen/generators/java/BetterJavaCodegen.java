@@ -17,7 +17,6 @@ import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.PresenceSyntax;
 import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
-import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.security.SecurityScheme;
@@ -28,7 +27,6 @@ import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -42,14 +40,10 @@ import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
 import org.openapitools.codegen.GeneratorLanguage;
 import org.openapitools.codegen.CodegenProperty;
-import org.openapitools.codegen.SupportingFile;
 import org.openapitools.codegen.model.ModelMap;
 import org.openapitools.codegen.model.ModelsMap;
 import org.openapitools.codegen.model.OperationsMap;
-import org.openapitools.codegen.utils.ModelUtils;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * Generates a Java API client that uses Apache HttpClient 5 for
@@ -60,8 +54,6 @@ import org.slf4j.LoggerFactory;
  */
 @SuppressWarnings("unused")
 public class BetterJavaCodegen extends AbstractBetterCodegen {
-
-    private static final Logger LOGGER = LoggerFactory.getLogger(BetterJavaCodegen.class);
 
     protected String sourceFolder = Path.of("src", "main", "java").toString();
     protected String invokerPackage = "org.openapitools";
@@ -125,7 +117,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         }
     }
 
-    /** Returns the generator name used to select this codegen via the {@code -g} flag. */
     @Override
     public String getName() {
         return "java-plus";
@@ -138,19 +129,16 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         return ServerPlacement.MOVED_BEFORE_OPTIONS;
     }
 
-    /** Returns a short description shown in the help output. */
     @Override
     public String getHelp() {
         return "Generates a minimal Java client with Jackson and Apache HttpClient.";
     }
 
-    /** {@inheritDoc} */
     @Override
     public GeneratorLanguage generatorLanguage() {
         return GeneratorLanguage.JAVA;
     }
 
-    /** {@inheritDoc} */
     @Override
     public Map<String, ModelsMap> postProcessAllModels(Map<String, ModelsMap> objs) {
         final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
@@ -228,9 +216,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                     (List<CodegenOperation>) operations.get("operation");
             if (ops != null) {
                 for (final CodegenOperation op : ops) {
-                    if (op.vendorExtensions == null) {
-                        op.vendorExtensions = new HashMap<>();
-                    }
                     ensureSummary(op);
                     final boolean hasMultipleConsumes = offersRequestContentTypeSelector(op);
                     op.vendorExtensions.put("hasMultipleConsumes", hasMultipleConsumes);
@@ -351,7 +336,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     @SuppressWarnings("unchecked")
     protected void populateOperationDecorators(CodegenOperation op) {
         super.populateOperationDecorators(op);
-        if (op == null || op.vendorExtensions == null) {
+        if (op == null) {
             return;
         }
         final Object decorators = op.vendorExtensions.get("op");
@@ -396,13 +381,11 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         return true;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getTestFixturesDir() {
         return "src/test/resources";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getSpecDir() {
         return "src/spec/java";
@@ -418,13 +401,11 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                     + " --add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED"
                     + " -jar /tmp/gjf.jar --replace";
 
-    /** {@inheritDoc} */
     @Override
     protected String getFormatterDockerImage() {
         return "eclipse-temurin:21-jdk@sha256:b9142586f9712700c6c9e07adcedfb18608b1a3a056e4001423a3354adfa9d80";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String[] getFormatterCommands() {
         return new String[] {
@@ -978,7 +959,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         });
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getSourceFolder() {
         return sourceFolder;
@@ -1069,13 +1049,11 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         });
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getAuthDir() {
         return Path.of(sourceFolder, invokerPackage.replace(".", "/"), "auth").toString();
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String toAuthFilename(String stem) {
         return pascalAuthFilename(stem, ".java");
@@ -1196,7 +1174,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     }
 
 
-    /** {@inheritDoc} */
     @Override
     protected boolean completeOptions(DecidedOptions options) {
         final List<CodegenParameter> optionsParams = options.parameters();
@@ -1232,7 +1209,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         context.put("modelImports", new ArrayList<>(modelTypes));
         context.put("hasModelImports", !modelTypes.isEmpty());
         context.put("extraImports", new ArrayList<>(extraImports));
-        context.put("hasExtraImports", !extraImports.isEmpty());
         JavaOptionsView.attach(context, options.rows(), docText());
         return true;
     }
@@ -1277,7 +1253,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         return result;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String errorSchemaTemplate() {
         return "errors/SchemaException.mustache";
@@ -1300,13 +1275,11 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                 .toString();
     }
 
-    /** The imports of every model file come from the shared generator's plan. */
     @Override
     protected boolean plansModelImports() {
         return true;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected List<String> templateUses(
             final DecidedModel view, final Map<ModelId, DecidedModel> all) {
@@ -1322,7 +1295,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         return Set.of("Builder");
     }
 
-    /** {@inheritDoc} */
     @Override
     protected ResponseHeaderDialect responseHeaderDialect() {
         return ResponseHeaderDialect.of(ResponseHeaderDialect.SetCookie.LINES_OF_STRINGS, (kind, declared) -> {
@@ -1364,7 +1336,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
 
 
 
-    /** {@inheritDoc} */
     @Override
     protected void completeSuccessResponses(final Map<String, Object> decorators) {
         final Object rows = decorators.get("successResponses");
@@ -1380,7 +1351,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         }
     }
 
-    /** How the constraint validator of the language is written. */
     @Override
     protected io.github.mridang.codegen.generators.ConstraintSyntax constraintSyntax() {
         return io.github.mridang.codegen.generators.ConstraintSyntax.declare()

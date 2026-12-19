@@ -116,6 +116,8 @@ HTTP Digest (D192): a `type: http, scheme: digest` scheme gets a `DigestAuthenti
 - With `generateExamples` on, the package ships `examples/quickstart.py`, a script that builds a client from `{PREFIX}_BASE_URL` and `{PREFIX}_TOKEN`, calls the example operation inside `with ... as client:` and runs through `asyncio.run(main())`; `make examples` type-checks everything under `examples/` with mypy and byte-compiles it, and `make examples-run` runs the quickstart. `pyproject.toml` packages only the SDK package, so `examples/` never ships in the wheel.
 - `OAuth2TokenManager.stop()` ends the manager: a later token request raises `OAuth2TokenException` with the message "The token manager has been stopped." and sends nothing. Stopping twice does nothing.
 
+Ordered multipart bodies (OpenAPI 3.2, D287). A multipart request body whose schema is an array, or that declares `itemSchema`, takes one ordered `list` argument typed by the item schema, with no wrapper type. Part `i` is sent with the Content-Type and headers of `prefixEncoding[i]`, and every later part with `itemEncoding`. A part has no `name` in its Content-Disposition. An encoding one level inside a part is supported: the part is sent as a multipart body of its own, a named body as its JSON form with each property under its declared encoding and a positional body as an ordered list, and a binary property of a named nested body is sent as base64 text in that JSON form.
+
 ## Recipes
 
 These are answers to questions that come up often, each built from what the generated SDK already has. None of them adds API.
