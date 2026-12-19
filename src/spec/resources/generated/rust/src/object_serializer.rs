@@ -1440,6 +1440,13 @@ mod tests {
         serialize, to_header_value, to_query_value, QueryValue, SerializationException,
     };
 
+    #[test]
+    fn a_password_parameter_is_sent_as_its_plain_value_and_shows_the_placeholder_in_its_text() {
+        let password = crate::secret_string::SecretString::from("hunter2");
+        assert_eq!(super::stringify(&password), "hunter2");
+        assert_eq!(password.to_string(), "***");
+    }
+
     fn sample_object() -> std::collections::HashMap<String, serde_json::Value> {
         let mut map: std::collections::HashMap<String, serde_json::Value> =
             std::collections::HashMap::new();

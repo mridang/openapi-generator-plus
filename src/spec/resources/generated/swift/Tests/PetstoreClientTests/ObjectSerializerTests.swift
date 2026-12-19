@@ -824,6 +824,13 @@ import Testing
     #expect(ObjectSerializer.toCookieValue(42) == "42")
   }
 
+  @Test("a password parameter is sent as its plain value and shows the placeholder in its text")
+  func testAPasswordParameterIsSentAsItsPlainValueAndShowsThePlaceholderInItsText() {
+    let password = SecretString("hunter2")
+    #expect(ObjectSerializer.stringify(password) == "hunter2")
+    #expect("\(password)" == "***")
+  }
+
   // bhv: serializationobject159
   @Test("stringify string")
   func testStringifyString() {

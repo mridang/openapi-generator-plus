@@ -4025,6 +4025,24 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func lookupAccount(options: LookupAccountOptions) async throws -> Account {
+    let parts: [String] = []
+    var call = "lookupAccount(" + parts.joined(separator: ",") + ")"
+    call += " options=set"
+    record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func lookupAccountWithHTTPInfo(options: LookupAccountOptions) async throws -> ApiResult<
+    Account
+  > {
+    let parts: [String] = []
+    var call = "lookupAccountWithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += " options=set"
+    record(call)
+    throw NotFoundException(message: "missing")
+  }
+
   public func optionsMemo(memoId: String, options: OptionsMemoOptions?) async throws {
     let parts: [String] = [
       String(describing: memoId)
@@ -4630,6 +4648,8 @@ private func environmentClient(
     #expect(storeListed.contains("headMemoWithHTTPInfo"))
     #expect(storeListed.contains("listNativeAmounts"))
     #expect(storeListed.contains("listNativeAmountsWithHTTPInfo"))
+    #expect(storeListed.contains("lookupAccount"))
+    #expect(storeListed.contains("lookupAccountWithHTTPInfo"))
     #expect(storeListed.contains("optionsMemo"))
     #expect(storeListed.contains("optionsMemoWithHTTPInfo"))
     #expect(storeListed.contains("patchMemo"))

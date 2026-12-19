@@ -49,6 +49,15 @@ class ObjectSerializerTest {
   class StringifyTests {
 
     @Test
+    @DisplayName(
+        "a password parameter is sent as its plain value and shows the placeholder in its text")
+    void aPasswordParameterIsSentAsItsPlainValueAndShowsThePlaceholderInItsText() {
+      final SecretString secret = new SecretString("hunter2");
+      assertEquals("hunter2", ObjectSerializer.stringify(secret));
+      assertEquals("***", secret.toString());
+    }
+
+    @Test
     @Tag("serializationobject110")
     @DisplayName("null returns empty string when stringified")
     void nullReturnsEmptyStringWhenStringified() {

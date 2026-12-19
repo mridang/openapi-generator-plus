@@ -798,6 +798,8 @@ class ObjectSerializer:
         """
         if value is None:
             return ""
+        if isinstance(value, SecretString):
+            return value.expose()
         if isinstance(value, bool):
             return "true" if value else "false"
         if isinstance(value, Enum):

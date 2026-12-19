@@ -117,6 +117,14 @@ defmodule PetstoreClient.ObjectSerializerTest do
     end
   end
 
+  describe "PasswordParameter" do
+    test "a password parameter is sent as its plain value and shows the placeholder in its text" do
+      password = PetstoreClient.SecretString.new("hunter2")
+      assert PetstoreClient.ObjectSerializer.stringify(password) == "hunter2"
+      assert to_string(password) == "***"
+    end
+  end
+
   describe "DateTimeOffsetPreservation" do
     @tag bhv: "serializationobject174"
     test "UTC datetime serializes containing date time and offset" do

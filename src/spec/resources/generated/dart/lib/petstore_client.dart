@@ -458,6 +458,7 @@ export 'src/api/options/get_tree_options.dart';
 export 'src/api/options/get_workspace_options.dart';
 export 'src/api/options/head_memo_options.dart';
 export 'src/api/options/list_native_amounts_options.dart';
+export 'src/api/options/lookup_account_options.dart';
 export 'src/api/options/options_memo_options.dart';
 export 'src/api/options/patch_memo_options.dart';
 export 'src/api/options/place_order_options.dart';

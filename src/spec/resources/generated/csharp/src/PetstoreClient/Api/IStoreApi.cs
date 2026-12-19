@@ -419,6 +419,18 @@ public interface IStoreApi
         CancellationToken cancellationToken = default
     );
 
+    /// <summary>The <c>LookupAccount</c> operation.</summary>
+    global::System.Threading.Tasks.Task<Account> LookupAccountAsync(
+        LookupAccountOptions options,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>LookupAccount</c> operation with its status code, headers and body.</summary>
+    global::System.Threading.Tasks.Task<ApiResult<Account>> LookupAccountWithHttpInfoAsync(
+        LookupAccountOptions options,
+        CancellationToken cancellationToken = default
+    );
+
     /// <summary>The <c>OptionsMemo</c> operation.</summary>
     global::System.Threading.Tasks.Task OptionsMemoAsync(
         string memoId,

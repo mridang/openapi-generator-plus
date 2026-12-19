@@ -4,3 +4,7 @@ version: 2
 # carry no real-world trust or access. They are not production secrets.
 ignore-paths:
   - src/spec/resources/generated/*/certs/
+# The generated basic authenticators validate the password they hold (a check for CR, LF and NUL
+# through SecretString.expose()). The scanner reads `password ... expose()` as a hardcoded password;
+# no literal secret exists in these files.
+  - src/spec/resources/generated/**/*asic*uthenticator*

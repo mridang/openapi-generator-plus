@@ -133,6 +133,14 @@ end
 describe Petstore::Client::ObjectSerializer do
   parallelize_me!
 
+  describe 'PasswordParameter' do
+    it 'a password parameter is sent as its plain value and shows the placeholder in its text' do
+      secret = Petstore::Client::SecretString.new('hunter2')
+      _(Petstore::Client::ObjectSerializer.stringify(secret)).must_equal('hunter2')
+      _(secret.to_s).must_equal('***')
+    end
+  end
+
   describe 'DateTimeOffsetPreservation' do
     # bhv: serializationobject174
     it 'UTC datetime serializes containing date time and offset' do

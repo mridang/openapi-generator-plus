@@ -271,6 +271,7 @@ internal partial class ObjectSerializer
         return value switch
         {
             null => "",
+            SecretString secret => secret.Expose(),
             bool b => b ? "true" : "false",
             byte[] bytes => Convert.ToBase64String(bytes),
             DateOnly d => d.ToString(

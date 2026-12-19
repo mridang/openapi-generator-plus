@@ -1120,6 +1120,13 @@ class TestStringify:
             == data
         )
 
+    def test_a_password_parameter_is_sent_as_its_plain_value_and_shows_the_placeholder_in_its_text(
+        self,
+    ) -> None:
+        secret = SecretString("hunter2")
+        assert ObjectSerializer.stringify(secret) == "hunter2"
+        assert str(secret) == "***"
+
     @pytest.mark.bhv("serializationobject110")
     def test_null_returns_empty_string_when_stringified(self) -> None:
         assert ObjectSerializer.stringify(None) == ""

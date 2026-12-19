@@ -1201,6 +1201,27 @@ void main() {
       },
     );
 
+    test(
+      'a password parameter is sent as its plain value and shows the placeholder in its text',
+      () {
+        const secret = SecretString('hunter2');
+        expect(stringify(secret), equals('hunter2'));
+        expect(
+          serializeStyled(
+            'p',
+            secret,
+            'query',
+            'SecretString',
+            '',
+            'form',
+            true,
+          ),
+          equals('hunter2'),
+        );
+        expect(secret.toString(), equals('***'));
+      },
+    );
+
     test('stringify string', tags: ['serializationobject159'], () {
       expect(stringify('hello'), equals('hello'));
     });

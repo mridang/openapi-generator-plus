@@ -3725,6 +3725,14 @@ class ObjectSerializerTest {
         }
 
         @Test
+        @DisplayName("a password parameter is sent as its plain value and shows the placeholder in its text")
+        fun aPasswordParameterIsSentAsItsPlainValueAndShowsThePlaceholderInItsText() {
+            val secret = SecretString("hunter2")
+            assertEquals("hunter2", serializer.stringify(secret))
+            assertEquals("***", secret.toString())
+        }
+
+        @Test
         @Tag("serializationobject076")
         @DisplayName("every Availability member hostile ones included round trips its wire value")
         fun enumStringFormIsTheWireValue() {

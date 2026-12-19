@@ -113,6 +113,8 @@ public protocol StoreApiProtocol: Sendable {
   func listNativeAmountsWithHTTPInfo(options: ListNativeAmountsOptions?) async throws -> ApiResult<
     [ExactDecimal]
   >
+  func lookupAccount(options: LookupAccountOptions) async throws -> Account
+  func lookupAccountWithHTTPInfo(options: LookupAccountOptions) async throws -> ApiResult<Account>
   func optionsMemo(memoId: String, options: OptionsMemoOptions?) async throws
   func optionsMemoWithHTTPInfo(memoId: String, options: OptionsMemoOptions?) async throws
     -> ApiResult<Void>
@@ -460,6 +462,18 @@ extension StoreApiProtocol {
   /// The `listNativeAmountsWithHTTPInfo` operation with every optional parameter left out.
   public func listNativeAmountsWithHTTPInfo() async throws -> ApiResult<[ExactDecimal]> {
     try await self.listNativeAmountsWithHTTPInfo(options: nil)
+  }
+
+  /// The `lookupAccount` operation with every optional parameter left out.
+  public func lookupAccount(options: LookupAccountOptions) async throws -> Account {
+    try await self.lookupAccount(options: options)
+  }
+
+  /// The `lookupAccountWithHTTPInfo` operation with every optional parameter left out.
+  public func lookupAccountWithHTTPInfo(options: LookupAccountOptions) async throws -> ApiResult<
+    Account
+  > {
+    try await self.lookupAccountWithHTTPInfo(options: options)
   }
 
   /// The `optionsMemo` operation with every optional parameter left out.

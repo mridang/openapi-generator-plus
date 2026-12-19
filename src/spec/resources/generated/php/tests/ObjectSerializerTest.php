@@ -326,6 +326,12 @@ test('converts integer to string for a cookie value', function (): void {
 
 // -- stringify --
 
+test('a password parameter is sent as its plain value and shows the placeholder in its text', function (): void {
+    $secret = new \PetstoreClient\SecretString('hunter2');
+    expect(ObjectSerializer::stringify($secret))->toBe('hunter2');
+    expect((string) $secret)->toBe('***');
+});
+
 test('null returns empty string', function (): void {
     expect(ObjectSerializer::stringify(null))->toBe('');
 })->group('serializationobject110');
