@@ -1061,6 +1061,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
      * quote differently.
      */
     @Nullable
+    @SuppressWarnings("NullAway")
     @Override
     public String escapeText(@Nullable String input) {
         if (input == null) {

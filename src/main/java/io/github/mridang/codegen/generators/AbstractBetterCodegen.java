@@ -99,7 +99,6 @@ import org.openapitools.codegen.CodegenSecurity;
 import org.openapitools.codegen.CodegenServer;
 import org.openapitools.codegen.CodegenServerVariable;
 import org.openapitools.codegen.CodegenType;
-import org.openapitools.codegen.DefaultCodegen;
 import org.openapitools.codegen.model.ModelMap;
 import org.openapitools.codegen.model.ModelsMap;
 import org.openapitools.codegen.model.OperationsMap;
@@ -181,7 +180,7 @@ import org.slf4j.LoggerFactory;
  * {@link #getMapKeyType}, {@link #getMapDefaultValueType},
  * and {@link #isNumericEnumDatatype}.
  */
-public abstract class AbstractBetterCodegen extends DefaultCodegen {
+public abstract class AbstractBetterCodegen extends SlimCodegenBase {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(AbstractBetterCodegen.class);
 
@@ -4181,13 +4180,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * fresh each time.
      */
     private void forgetCachedProperties() {
-        try {
-            final java.lang.reflect.Field cache = DefaultCodegen.class.getDeclaredField("schemaCodegenPropertyCache");
-            cache.setAccessible(true);
-            ((Map<?, ?>) cache.get(this)).clear();
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            // A parent class without the cache needs no clearing.
-        }
+        schemaCodegenPropertyCache.clear();
     }
 
     /** The variable name of {@code name} before any collision within its model is resolved. */
