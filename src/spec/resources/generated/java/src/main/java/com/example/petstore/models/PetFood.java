@@ -21,6 +21,7 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
     visible = true)
 @JsonSubTypes({
   @JsonSubTypes.Type(value = DryFood.class, name = "dry"),
+  @JsonSubTypes.Type(value = Medication.class, name = "medication"),
   @JsonSubTypes.Type(value = WetFood.class, name = "wet")
 })
 public abstract class PetFood {

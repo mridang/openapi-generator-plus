@@ -20,6 +20,7 @@ export class PetFood {
   static readonly DISCRIMINATOR_PROPERTY = "foodType";
   static readonly DISCRIMINATOR_MAPPING: Record<string, string> = {
     dry: "DryFood",
+    medication: "Medication",
     wet: "WetFood",
   };
 

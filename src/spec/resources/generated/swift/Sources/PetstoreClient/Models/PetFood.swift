@@ -71,6 +71,10 @@ public struct PetFood: Codable, @unchecked Sendable {
       let v = try ObjectSerializer.decodeFromData(rawData, as: DryFood.self)
       self._value = v
       return
+    case "medication":
+      let v = try ObjectSerializer.decodeFromData(rawData, as: Medication.self)
+      self._value = v
+      return
     case "wet":
       let v = try ObjectSerializer.decodeFromData(rawData, as: WetFood.self)
       self._value = v

@@ -436,6 +436,23 @@ public final class ModelResolver {
         return merged;
     }
 
+    /**
+     * The discriminator mapping of a union, kept to the entries that name one of its variants. An
+     * entry for a schema outside the union cannot decode into it, and a template that names the
+     * mapped class would name a type the union never imports (#499).
+     */
+    private Map<String, ModelId> variantMapping(Schema<?> s, List<Model.Variant> variants) {
+        Set<ModelId> held = new HashSet<>();
+        for (Model.Variant variant : variants) {
+            if (variant.type() instanceof TypeNode.Ref) {
+                held.add(((TypeNode.Ref) variant.type()).target());
+            }
+        }
+        Map<String, ModelId> mapping = discriminatorMapping(s);
+        mapping.values().removeIf(target -> !held.contains(target));
+        return mapping;
+    }
+
     /** The explicit discriminator mapping of a schema: wire value to the component it names. */
     private Map<String, ModelId> discriminatorMapping(Schema<?> s) {
         Map<String, ModelId> mapping = new LinkedHashMap<>();
@@ -658,7 +675,7 @@ public final class ModelResolver {
             variants.add(new Model.Variant(wire, value, type));
         }
         UnionModel union = new UnionModel(id, s.getDescription(), variants, discriminator, !nonEmpty(s.getOneOf()),
-                discriminator == null ? new LinkedHashMap<>() : discriminatorMapping(s));
+                discriminator == null ? new LinkedHashMap<>() : variantMapping(s, variants));
         return nullableSchema(s) ? union.asNullable() : union;
     }
 

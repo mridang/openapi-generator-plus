@@ -71,6 +71,7 @@ module Petstore::Client
         def openapi_discriminator_mapping
           {
             'dry' => :DryFood,
+            'medication' => :Medication,
             'wet' => :WetFood
           }
         end

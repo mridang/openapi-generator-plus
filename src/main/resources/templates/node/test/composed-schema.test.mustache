@@ -169,6 +169,12 @@ describe('Composed Schema', () => {
     expect(tracing).toBeInstanceOf(TracingConfiguration2);
   });
 
+  // bhv: unions702
+  test('a discriminator mapping entry that names a schema outside the union is ignored', () => {
+    const data = { foodType: 'medication', drugName: 'Amoxicillin' };
+    expect(() => ObjectSerializer.deserialize(data, PetFood)).toThrow(SerializationException);
+  });
+
   // bhv: unions035
   test('a discriminator value not listed in the mapping fails to deserialize', () => {
     const data = { foodType: 'DRY', weightKg: 2.5 };

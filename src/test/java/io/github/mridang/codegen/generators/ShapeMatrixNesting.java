@@ -239,15 +239,12 @@ final class ShapeMatrixNesting {
   }
 
   /**
-   * The sibling written inside the chain: a copy of the shared component. A mapped discriminator
-   * names its sibling in the mapping, so the sibling is a reference there, because a mapping value
-   * is a component and the schema it names must be one of the union's variants.
+   * The sibling written inside the chain: a copy of the shared component. A mapped discriminator in
+   * the inline form still names the shared sibling in its mapping, although the union holds an
+   * inline copy, so the mapping names a schema outside the union (#499).
    */
   private static Map<String, Object> siblingCopy(List<Kind> chain, int index) {
     int level = level(chain, index);
-    if (chain.get(index) == Kind.DISCRIMINATED_MAPPED) {
-      return ref(sibling(level));
-    }
     return chain.get(index) == Kind.ALL_OF ? extraSchema(level) : siblingSchema(level);
   }
 

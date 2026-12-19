@@ -21,7 +21,7 @@ import kotlinx.serialization.serializer
 /*
  * Discriminated oneOf wrapper. The previous shape was an empty
  * `abstract class PetFood` annotated with @JsonClassDiscriminator, but the
- * variant schemas (DryFood, WetFood) are emitted as
+ * variant schemas (DryFood, Medication, WetFood) are emitted as
  * independent data classes that neither extend this type nor register a
  * @SerialName subtype. kotlinx-serialization would build a PolymorphicSerializer
  * with ZERO registered subclasses, so every encode/decode of PetFood threw
@@ -121,6 +121,11 @@ class PetFood(
                         com.example.petstore.ObjectSerializer
                             .encodeVariant(jsonEncoder.json, DryFood.serializer(), instance),
                     )
+                is Medication ->
+                    jsonEncoder.encodeJsonElement(
+                        com.example.petstore.ObjectSerializer
+                            .encodeVariant(jsonEncoder.json, Medication.serializer(), instance),
+                    )
                 is WetFood ->
                     jsonEncoder.encodeJsonElement(
                         com.example.petstore.ObjectSerializer
@@ -159,6 +164,8 @@ class PetFood(
                 when (discriminator) {
                     "dry" ->
                         jsonDecoder.json.decodeFromJsonElement(DryFood.serializer(), obj)
+                    "medication" ->
+                        jsonDecoder.json.decodeFromJsonElement(Medication.serializer(), obj)
                     "wet" ->
                         jsonDecoder.json.decodeFromJsonElement(WetFood.serializer(), obj)
                     else -> throw kotlinx.serialization.SerializationException(
