@@ -120,15 +120,8 @@ class UploadPetDocumentRequest implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     file: \SplFileObject,
-     *     documentType: ?UploadPetDocumentRequestDocumentTypeEnum,
-     *     notes: ?string,
-     *     isPrimary: ?bool,
-     *     pageCount: ?int,
-     *     takenAt: ?\DateTime,
-     *     swatch: ?\PetstoreClient\Models\Swatch,
-     * }
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @return array{file: \SplFileObject, documentType: ?UploadPetDocumentRequestDocumentTypeEnum, notes: ?string, isPrimary: ?bool, pageCount: ?int, takenAt: ?\DateTime, swatch: ?\PetstoreClient\Models\Swatch}
      */
     private function values(): array
     {

@@ -95,12 +95,8 @@ class DossierRecord implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     value: ?float,
-     *     window: float,
-     *     annotations: \Ds\Map<string, string>|null,
-     *     steps: \Ds\Vector<\PetstoreClient\Models\DossierStep>|null,
-     * }
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @return array{value: ?float, window: float, annotations: \Ds\Map<string, string>|null, steps: \Ds\Vector<\PetstoreClient\Models\DossierStep>|null}
      */
     private function values(): array
     {

@@ -202,19 +202,8 @@ class FormatDefaults implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     identifier: ?\Symfony\Component\Uid\Uuid,
-     *     homepage: string,
-     *     alarm: \DateTimeImmutable,
-     *     interval: \DateInterval,
-     *     token: string,
-     *     gateway: string,
-     *     relay: string,
-     *     fee: ?\Brick\Math\BigDecimal,
-     *     total: ?\Brick\Math\BigDecimal,
-     *     createdOn: \DateTime,
-     *     createdAt: \DateTime,
-     * }
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @return array{identifier: ?\Symfony\Component\Uid\Uuid, homepage: string, alarm: \DateTimeImmutable, interval: \DateInterval, token: string, gateway: string, relay: string, fee: ?\Brick\Math\BigDecimal, total: ?\Brick\Math\BigDecimal, createdOn: \DateTime, createdAt: \DateTime}
      */
     private function values(): array
     {

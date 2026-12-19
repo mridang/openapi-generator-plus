@@ -42,9 +42,7 @@ class AdoptionOutcome implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     result: \PetstoreClient\Models\AdoptionResult,
-     * }
+     * @return array{result: \PetstoreClient\Models\AdoptionResult}
      */
     private function values(): array
     {

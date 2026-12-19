@@ -67,10 +67,7 @@ class Counters implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     label: ?string,
-     *     additionalProperties: \Ds\Map<string, int>,
-     * }
+     * @return array{label: ?string, additionalProperties: \Ds\Map<string, int>}
      */
     private function values(): array
     {

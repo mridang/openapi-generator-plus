@@ -58,10 +58,7 @@ class Freeform implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     label: ?string,
-     *     additionalProperties: \Ds\Map<string, mixed>,
-     * }
+     * @return array{label: ?string, additionalProperties: \Ds\Map<string, mixed>}
      */
     private function values(): array
     {

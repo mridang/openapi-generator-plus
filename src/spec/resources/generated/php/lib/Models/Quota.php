@@ -78,11 +78,8 @@ class Quota implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     rate: ?float,
-     *     history: \Ds\Vector<\PetstoreClient\Models\Quota>|null,
-     *     roles: \Ds\Map<string, \PetstoreClient\Models\QuotaRolesValue>|null,
-     * }
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @return array{rate: ?float, history: \Ds\Vector<\PetstoreClient\Models\Quota>|null, roles: \Ds\Map<string, \PetstoreClient\Models\QuotaRolesValue>|null}
      */
     private function values(): array
     {

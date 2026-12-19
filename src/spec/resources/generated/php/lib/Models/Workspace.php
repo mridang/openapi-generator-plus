@@ -211,22 +211,8 @@ class Workspace implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     accept: ?string,
-     *     attachment: ?\PetstoreClient\Models\File,
-     *     worker: ?\PetstoreClient\Models\Thread,
-     *     stage: ?\PetstoreClient\Models\Environment,
-     *     fallback: ?\PetstoreClient\Models\ModelDefault,
-     *     channels: ?\PetstoreClient\Models\WorkspaceChannels,
-     *     span: ?\PetstoreClient\Models\Range,
-     *     route: ?\PetstoreClient\Models\Network,
-     *     parcels: ?\PetstoreClient\Models\ParcelList,
-     *     seal: ?\PetstoreClient\Models\ParcelSeal,
-     *     engine: ?\PetstoreClient\Models\Runtime,
-     *     host: ?\PetstoreClient\Models\Platform,
-     *     ipam: ?\PetstoreClient\Models\IPAM,
-     *     outcome: ?WorkspaceOutcomeEnum,
-     * }
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @return array{accept: ?string, attachment: ?\PetstoreClient\Models\File, worker: ?\PetstoreClient\Models\Thread, stage: ?\PetstoreClient\Models\Environment, fallback: ?\PetstoreClient\Models\ModelDefault, channels: ?\PetstoreClient\Models\WorkspaceChannels, span: ?\PetstoreClient\Models\Range, route: ?\PetstoreClient\Models\Network, parcels: ?\PetstoreClient\Models\ParcelList, seal: ?\PetstoreClient\Models\ParcelSeal, engine: ?\PetstoreClient\Models\Runtime, host: ?\PetstoreClient\Models\Platform, ipam: ?\PetstoreClient\Models\IPAM, outcome: ?WorkspaceOutcomeEnum}
      */
     private function values(): array
     {

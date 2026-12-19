@@ -42,9 +42,7 @@ class UploadPetCertificateRequest implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     file: \SplFileObject,
-     * }
+     * @return array{file: \SplFileObject}
      */
     private function values(): array
     {

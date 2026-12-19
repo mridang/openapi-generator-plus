@@ -162,18 +162,8 @@ class Adoption implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     id: \Symfony\Component\Uid\Uuid,
-     *     petId: int,
-     *     adoptedAt: \DateTime,
-     *     homeVisit: bool,
-     *     status: AdoptionStatusEnum,
-     *     feeUsd: float,
-     *     coverage: ?\PetstoreClient\Models\Coverage,
-     *     object: ?string,
-     *     type: ?string,
-     *     class: ?AdoptionClassEnum,
-     * }
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @return array{id: \Symfony\Component\Uid\Uuid, petId: int, adoptedAt: \DateTime, homeVisit: bool, status: AdoptionStatusEnum, feeUsd: float, coverage: ?\PetstoreClient\Models\Coverage, object: ?string, type: ?string, class: ?AdoptionClassEnum}
      */
     private function values(): array
     {

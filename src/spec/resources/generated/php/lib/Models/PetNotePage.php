@@ -59,10 +59,7 @@ class PetNotePage implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     rows: \Ds\Vector<string>|null,
-     *     following: ?string,
-     * }
+     * @return array{rows: \Ds\Vector<string>|null, following: ?string}
      */
     private function values(): array
     {

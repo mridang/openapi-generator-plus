@@ -55,10 +55,7 @@ class PhotoMetadataLocation implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     lat: ?float,
-     *     lng: ?float,
-     * }
+     * @return array{lat: ?float, lng: ?float}
      */
     private function values(): array
     {

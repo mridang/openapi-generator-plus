@@ -42,9 +42,7 @@ class DayRestriction implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     startDayOfWeek: ?int,
-     * }
+     * @return array{startDayOfWeek: ?int}
      */
     private function values(): array
     {

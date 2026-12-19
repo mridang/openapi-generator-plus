@@ -42,9 +42,7 @@ class ConstChildA implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     object: ConstChildAObjectEnum,
-     * }
+     * @return array{object: ConstChildAObjectEnum}
      */
     private function values(): array
     {

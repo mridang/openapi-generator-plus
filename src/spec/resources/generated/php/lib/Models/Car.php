@@ -78,11 +78,7 @@ class Car extends Vehicle implements \Ds\Hashable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     vehicleType: string,
-     *     plate: string,
-     *     doorCount: int,
-     * }
+     * @return array{vehicleType: string, plate: string, doorCount: int}
      */
     private function values(): array
     {

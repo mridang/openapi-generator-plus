@@ -42,9 +42,7 @@ class DefaultedUnionHolder implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     mode: ?\PetstoreClient\Models\IdOrCode,
-     * }
+     * @return array{mode: ?\PetstoreClient\Models\IdOrCode}
      */
     private function values(): array
     {

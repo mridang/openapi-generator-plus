@@ -59,10 +59,7 @@ class PetArchivePage implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     items: \Ds\Vector<\PetstoreClient\Models\Pet>|null,
-     *     nextCursor: ?string,
-     * }
+     * @return array{items: \Ds\Vector<\PetstoreClient\Models\Pet>|null, nextCursor: ?string}
      */
     private function values(): array
     {

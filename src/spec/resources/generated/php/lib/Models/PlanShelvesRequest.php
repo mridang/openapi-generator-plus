@@ -46,9 +46,7 @@ class PlanShelvesRequest implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     slots: \Ds\Map<string, \PetstoreClient\Models\ShelfSlot>,
-     * }
+     * @return array{slots: \Ds\Map<string, \PetstoreClient\Models\ShelfSlot>}
      */
     private function values(): array
     {

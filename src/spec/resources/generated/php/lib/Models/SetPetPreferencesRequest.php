@@ -234,21 +234,8 @@ class SetPetPreferencesRequest implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     nickname: string,
-     *     tags: \Ds\Vector<string>|null,
-     *     note: ?string,
-     *     renewalDate: ?\DateTime,
-     *     reminder: ?\DateTime,
-     *     intervalDays: ?int,
-     *     ratio: ?float,
-     *     urgent: ?bool,
-     *     snooze: ?\DateInterval,
-     *     route: ?string,
-     *     aliases: \Ds\Vector<string>|null,
-     *     limits: \Ds\Map<string, int>|null,
-     *     labels: \Ds\Vector<string>|null,
-     * }
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @return array{nickname: string, tags: \Ds\Vector<string>|null, note: ?string, renewalDate: ?\DateTime, reminder: ?\DateTime, intervalDays: ?int, ratio: ?float, urgent: ?bool, snooze: ?\DateInterval, route: ?string, aliases: \Ds\Vector<string>|null, limits: \Ds\Map<string, int>|null, labels: \Ds\Vector<string>|null}
      */
     private function values(): array
     {

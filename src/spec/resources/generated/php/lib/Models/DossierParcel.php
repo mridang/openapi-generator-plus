@@ -55,10 +55,7 @@ class DossierParcel implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     grams: int,
-     *     signer: ?\PetstoreClient\Models\DossierSigner,
-     * }
+     * @return array{grams: int, signer: ?\PetstoreClient\Models\DossierSigner}
      */
     private function values(): array
     {

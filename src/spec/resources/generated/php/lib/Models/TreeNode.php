@@ -55,10 +55,7 @@ class TreeNode implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     value: string,
-     *     child: ?\PetstoreClient\Models\TreeNode,
-     * }
+     * @return array{value: string, child: ?\PetstoreClient\Models\TreeNode}
      */
     private function values(): array
     {

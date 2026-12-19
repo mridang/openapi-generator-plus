@@ -68,11 +68,7 @@ class Shipment implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     kind: string,
-     *     customsCode: ?string,
-     *     postcode: ?string,
-     * }
+     * @return array{kind: string, customsCode: ?string, postcode: ?string}
      */
     private function values(): array
     {

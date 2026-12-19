@@ -46,9 +46,7 @@ class Tagged implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     modes: \Ds\Vector<\PetstoreClient\Models\TaggedModesEnum>|null,
-     * }
+     * @return array{modes: \Ds\Vector<\PetstoreClient\Models\TaggedModesEnum>|null}
      */
     private function values(): array
     {

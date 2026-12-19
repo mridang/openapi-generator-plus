@@ -42,9 +42,7 @@ class GetStagingPetInfoServerModel implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     region: ?string,
-     * }
+     * @return array{region: ?string}
      */
     private function values(): array
     {

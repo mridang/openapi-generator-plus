@@ -68,11 +68,7 @@ class Medication implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     drugName: string,
-     *     dosage: ?string,
-     *     notes: ?string,
-     * }
+     * @return array{drugName: string, dosage: ?string, notes: ?string}
      */
     private function values(): array
     {

@@ -42,9 +42,7 @@ class Task implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     title: ?string,
-     * }
+     * @return array{title: ?string}
      */
     private function values(): array
     {

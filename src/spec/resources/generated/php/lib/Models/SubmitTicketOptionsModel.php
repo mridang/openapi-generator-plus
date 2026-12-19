@@ -42,9 +42,7 @@ class SubmitTicketOptionsModel implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     urgent: ?bool,
-     * }
+     * @return array{urgent: ?bool}
      */
     private function values(): array
     {

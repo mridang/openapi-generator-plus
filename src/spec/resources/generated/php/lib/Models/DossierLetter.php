@@ -55,10 +55,7 @@ class DossierLetter implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     sheets: int,
-     *     signer: ?\PetstoreClient\Models\DossierSigner,
-     * }
+     * @return array{sheets: int, signer: ?\PetstoreClient\Models\DossierSigner}
      */
     private function values(): array
     {

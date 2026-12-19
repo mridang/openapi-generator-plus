@@ -58,10 +58,7 @@ class ReservedWordRequired implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     type: string,
-     *     event: string,
-     * }
+     * @return array{type: string, event: string}
      */
     private function values(): array
     {

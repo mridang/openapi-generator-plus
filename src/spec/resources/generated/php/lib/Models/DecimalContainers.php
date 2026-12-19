@@ -80,11 +80,8 @@ class DecimalContainers implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     amounts: \Ds\Vector<\Brick\Math\BigDecimal>|null,
-     *     uniqueAmounts: \Ds\Set<\Brick\Math\BigDecimal>|null,
-     *     amountsByName: \Ds\Map<string, \Brick\Math\BigDecimal>|null,
-     * }
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @return array{amounts: \Ds\Vector<\Brick\Math\BigDecimal>|null, uniqueAmounts: \Ds\Set<\Brick\Math\BigDecimal>|null, amountsByName: \Ds\Map<string, \Brick\Math\BigDecimal>|null}
      */
     private function values(): array
     {

@@ -62,10 +62,8 @@ class DossierLifetime implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     seconds: ?\PetstoreClient\Models\DossierSeconds,
-     *     channels: \Ds\Vector<\PetstoreClient\Models\DossierLifetimeChannelsEnum>|null,
-     * }
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @return array{seconds: ?\PetstoreClient\Models\DossierSeconds, channels: \Ds\Vector<\PetstoreClient\Models\DossierLifetimeChannelsEnum>|null}
      */
     private function values(): array
     {

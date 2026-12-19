@@ -64,10 +64,7 @@ class Roster implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     label: ?string,
-     *     additionalProperties: \Ds\Map<string, \PetstoreClient\Models\Category>,
-     * }
+     * @return array{label: ?string, additionalProperties: \Ds\Map<string, \PetstoreClient\Models\Category>}
      */
     private function values(): array
     {

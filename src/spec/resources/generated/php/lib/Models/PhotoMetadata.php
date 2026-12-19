@@ -81,12 +81,8 @@ class PhotoMetadata implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     caption: ?string,
-     *     isPrimary: ?bool,
-     *     takenAt: ?\DateTime,
-     *     location: ?\PetstoreClient\Models\PhotoMetadataLocation,
-     * }
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @return array{caption: ?string, isPrimary: ?bool, takenAt: ?\DateTime, location: ?\PetstoreClient\Models\PhotoMetadataLocation}
      */
     private function values(): array
     {

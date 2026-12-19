@@ -85,11 +85,7 @@ class Audit implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     tags: \Ds\Vector<string>|null,
-     *     score: ?int,
-     *     payload: ?string,
-     * }
+     * @return array{tags: \Ds\Vector<string>|null, score: ?int, payload: ?string}
      */
     private function values(): array
     {

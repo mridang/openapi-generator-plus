@@ -42,9 +42,7 @@ class Measurement implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     value: ?float,
-     * }
+     * @return array{value: ?float}
      */
     private function values(): array
     {

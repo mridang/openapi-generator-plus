@@ -137,15 +137,8 @@ class Order implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     id: ?int,
-     *     petId: ?int,
-     *     quantity: ?int,
-     *     trackingId: ?\Symfony\Component\Uid\Uuid,
-     *     shipDate: ?\DateTime,
-     *     status: OrderStatusEnum,
-     *     complete: ?bool,
-     * }
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @return array{id: ?int, petId: ?int, quantity: ?int, trackingId: ?\Symfony\Component\Uid\Uuid, shipDate: ?\DateTime, status: OrderStatusEnum, complete: ?bool}
      */
     private function values(): array
     {

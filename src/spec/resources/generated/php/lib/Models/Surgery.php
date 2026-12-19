@@ -78,11 +78,7 @@ class Surgery implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     procedureName: string,
-     *     durationMinutes: ?int,
-     *     notes: ?string,
-     * }
+     * @return array{procedureName: string, durationMinutes: ?int, notes: ?string}
      */
     private function values(): array
     {

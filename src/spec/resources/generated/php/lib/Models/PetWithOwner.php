@@ -267,23 +267,8 @@ class PetWithOwner implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     id: ?int,
-     *     microchipId: ?int,
-     *     name: string,
-     *     category: ?\PetstoreClient\Models\Category,
-     *     photoUrls: \Ds\Set<string>,
-     *     tags: \Ds\Vector<\PetstoreClient\Models\Tag>|null,
-     *     status: ?PetWithOwnerStatusEnum,
-     *     location: ?\PetstoreClient\Models\GeoPoint,
-     *     homepageUrl: ?string,
-     *     thumbnailRef: ?string,
-     *     linkTemplate: ?string,
-     *     ownerEmail: ?string,
-     *     weightKg: ?float,
-     *     nickname: ?string,
-     *     ownerName: string,
-     * }
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @return array{id: ?int, microchipId: ?int, name: string, category: ?\PetstoreClient\Models\Category, photoUrls: \Ds\Set<string>, tags: \Ds\Vector<\PetstoreClient\Models\Tag>|null, status: ?PetWithOwnerStatusEnum, location: ?\PetstoreClient\Models\GeoPoint, homepageUrl: ?string, thumbnailRef: ?string, linkTemplate: ?string, ownerEmail: ?string, weightKg: ?float, nickname: ?string, ownerName: string}
      */
     private function values(): array
     {

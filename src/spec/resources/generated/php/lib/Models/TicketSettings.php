@@ -81,12 +81,8 @@ class TicketSettings implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     options: ?\PetstoreClient\Models\SubmitTicketOptionsModel,
-     *     server: ?\PetstoreClient\Models\GetStagingPetInfoServerModel,
-     *     pace: ?\PetstoreClient\Models\TicketSettingsPace,
-     *     proof: ?\PetstoreClient\Models\TicketProof,
-     * }
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @return array{options: ?\PetstoreClient\Models\SubmitTicketOptionsModel, server: ?\PetstoreClient\Models\GetStagingPetInfoServerModel, pace: ?\PetstoreClient\Models\TicketSettingsPace, proof: ?\PetstoreClient\Models\TicketProof}
      */
     private function values(): array
     {

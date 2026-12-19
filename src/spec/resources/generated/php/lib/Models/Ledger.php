@@ -59,10 +59,7 @@ class Ledger implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     entryId: int,
-     *     entryIds: \Ds\Vector<int>|null,
-     * }
+     * @return array{entryId: int, entryIds: \Ds\Vector<int>|null}
      */
     private function values(): array
     {

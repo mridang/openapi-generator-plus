@@ -98,12 +98,7 @@ class WireNameShapes implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     parent: ?string,
-     *     type: ?string,
-     *     ab: ?string,
-     *     code: ?string,
-     * }
+     * @return array{parent: ?string, type: ?string, ab: ?string, code: ?string}
      */
     private function values(): array
     {

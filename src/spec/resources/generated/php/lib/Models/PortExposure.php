@@ -59,10 +59,7 @@ class PortExposure implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     exposedPorts: \Ds\Map<string, object>|null,
-     *     marker: ?object,
-     * }
+     * @return array{exposedPorts: \Ds\Map<string, object>|null, marker: ?object}
      */
     private function values(): array
     {

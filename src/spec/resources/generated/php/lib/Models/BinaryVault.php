@@ -97,11 +97,7 @@ class BinaryVault implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     seal: ?string,
-     *     shards: \Ds\Vector<string>|null,
-     *     labels: \Ds\Map<string, string>|null,
-     * }
+     * @return array{seal: ?string, shards: \Ds\Vector<string>|null, labels: \Ds\Map<string, string>|null}
      */
     private function values(): array
     {

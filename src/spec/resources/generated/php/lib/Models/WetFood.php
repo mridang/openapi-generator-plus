@@ -65,10 +65,7 @@ class WetFood implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     foodType: string,
-     *     volumeMl: int,
-     * }
+     * @return array{foodType: string, volumeMl: int}
      */
     private function values(): array
     {

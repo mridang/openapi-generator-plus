@@ -55,10 +55,7 @@ class Packet implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     kind: string,
-     *     weightKg: ?float,
-     * }
+     * @return array{kind: string, weightKg: ?float}
      */
     private function values(): array
     {

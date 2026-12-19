@@ -55,10 +55,7 @@ class TracingConfiguration2 implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     workflowName: ?string,
-     *     teamKey: ?string,
-     * }
+     * @return array{workflowName: ?string, teamKey: ?string}
      */
     private function values(): array
     {

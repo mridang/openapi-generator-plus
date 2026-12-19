@@ -55,10 +55,7 @@ class ParcelSealKeyed implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     kind: string,
-     *     key: string,
-     * }
+     * @return array{kind: string, key: string}
      */
     private function values(): array
     {

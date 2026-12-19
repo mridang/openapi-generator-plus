@@ -46,9 +46,7 @@ class UniqueRosters implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     rosters: \Ds\Set<\PetstoreClient\Models\CrewRoster>|null,
-     * }
+     * @return array{rosters: \Ds\Set<\PetstoreClient\Models\CrewRoster>|null}
      */
     private function values(): array
     {

@@ -55,10 +55,7 @@ class ParcelListParcelsItem implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     id: ?string,
-     *     weight: ?int,
-     * }
+     * @return array{id: ?string, weight: ?int}
      */
     private function values(): array
     {

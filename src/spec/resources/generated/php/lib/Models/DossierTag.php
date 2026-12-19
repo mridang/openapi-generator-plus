@@ -45,9 +45,7 @@ class DossierTag implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     text: ?string,
-     * }
+     * @return array{text: ?string}
      */
     private function values(): array
     {

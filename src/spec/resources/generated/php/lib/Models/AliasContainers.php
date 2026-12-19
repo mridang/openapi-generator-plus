@@ -210,18 +210,8 @@ class AliasContainers implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     ids: \Ds\Vector<string>|null,
-     *     uniqueIds: \Ds\Set<string>|null,
-     *     idsByName: \Ds\Map<string, string>|null,
-     *     sessions: \Ds\Vector<\Symfony\Component\Uid\Uuid>|null,
-     *     bags: \Ds\Vector<object>|null,
-     *     bagsByName: \Ds\Map<string, object>|null,
-     *     describedBag: ?object,
-     *     describedBags: \Ds\Vector<object>|null,
-     *     wrappedNotes: \Ds\Vector<\PetstoreClient\Models\Note>|null,
-     *     bagsOrNone: \Ds\Vector<object>|null,
-     * }
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @return array{ids: \Ds\Vector<string>|null, uniqueIds: \Ds\Set<string>|null, idsByName: \Ds\Map<string, string>|null, sessions: \Ds\Vector<\Symfony\Component\Uid\Uuid>|null, bags: \Ds\Vector<object>|null, bagsByName: \Ds\Map<string, object>|null, describedBag: ?object, describedBags: \Ds\Vector<object>|null, wrappedNotes: \Ds\Vector<\PetstoreClient\Models\Note>|null, bagsOrNone: \Ds\Vector<object>|null}
      */
     private function values(): array
     {

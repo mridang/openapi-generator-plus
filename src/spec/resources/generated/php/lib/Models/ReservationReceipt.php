@@ -70,11 +70,7 @@ class ReservationReceipt implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     receiptCode: string,
-     *     expiresAt: \DateTime,
-     *     treatment: ?\PetstoreClient\Models\TreatmentChoice,
-     * }
+     * @return array{receiptCode: string, expiresAt: \DateTime, treatment: ?\PetstoreClient\Models\TreatmentChoice}
      */
     private function values(): array
     {

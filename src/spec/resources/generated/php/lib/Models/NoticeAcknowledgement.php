@@ -58,10 +58,7 @@ class NoticeAcknowledgement implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     ok: bool,
-     *     hosts: ?string,
-     * }
+     * @return array{ok: bool, hosts: ?string}
      */
     private function values(): array
     {

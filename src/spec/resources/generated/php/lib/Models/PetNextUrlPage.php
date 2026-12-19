@@ -63,10 +63,7 @@ class PetNextUrlPage implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     items: \Ds\Vector<\PetstoreClient\Models\Pet>|null,
-     *     nextUrl: ?string,
-     * }
+     * @return array{items: \Ds\Vector<\PetstoreClient\Models\Pet>|null, nextUrl: ?string}
      */
     private function values(): array
     {

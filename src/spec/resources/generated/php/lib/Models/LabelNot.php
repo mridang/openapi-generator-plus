@@ -42,9 +42,7 @@ class LabelNot implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     not: \PetstoreClient\Models\LabelFilter,
-     * }
+     * @return array{not: \PetstoreClient\Models\LabelFilter}
      */
     private function values(): array
     {

@@ -42,9 +42,7 @@ class ReservedWordFields implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     default: string,
-     * }
+     * @return array{default: string}
      */
     private function values(): array
     {

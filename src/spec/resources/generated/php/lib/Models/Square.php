@@ -68,11 +68,7 @@ class Square extends Shape implements \Ds\Hashable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     shapeType: string,
-     *     label: ?string,
-     *     side: float,
-     * }
+     * @return array{shapeType: string, label: ?string, side: float}
      */
     private function values(): array
     {

@@ -42,9 +42,7 @@ class DossierClassification implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     template: ?DossierClassificationTemplateEnum,
-     * }
+     * @return array{template: ?DossierClassificationTemplateEnum}
      */
     private function values(): array
     {

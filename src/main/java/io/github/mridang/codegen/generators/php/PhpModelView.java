@@ -270,6 +270,7 @@ final class PhpModelView {
         out.put("copies", copies());
         out.put("values", values());
         out.put("valuesBlock", OptionalBlock.when(!view.fields().isEmpty() || view.openProperties()));
+        out.put("valuesShape", valuesShape());
         out.put("storedFields", view.fields());
         final List<String> secrets = new ArrayList<>();
         for (final DecidedModel.Field field : view.fields()) {
@@ -491,5 +492,21 @@ final class PhpModelView {
                     "shapeType", Objects.toString(field.collection() ? field.paramDoc() : field.parameterType(), "")));
         }
         return out;
+    }
+
+    /**
+     * The shape of {@link #values()} on one line: a tag that spans lines is cut by the formatter where it
+     * inserts the line-length marker, and the cut tag no longer parses.
+     */
+    private String valuesShape() {
+        final List<String> entries = new ArrayList<>();
+        for (final DecidedModel.Field field : view.fields()) {
+            entries.add(field.argName() + ": "
+                    + Objects.toString(field.collection() ? field.paramDoc() : field.parameterType(), ""));
+        }
+        if (view.openProperties()) {
+            entries.add("additionalProperties: " + Objects.toString(view.additionalPropertiesMapType(), ""));
+        }
+        return "array{" + String.join(", ", entries) + "}";
     }
 }

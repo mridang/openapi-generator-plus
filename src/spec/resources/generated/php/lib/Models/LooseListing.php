@@ -46,9 +46,7 @@ class LooseListing implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     members: \Ds\Vector<mixed>|null,
-     * }
+     * @return array{members: \Ds\Vector<mixed>|null}
      */
     private function values(): array
     {

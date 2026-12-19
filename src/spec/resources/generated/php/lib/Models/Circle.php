@@ -68,11 +68,7 @@ class Circle extends Shape implements \Ds\Hashable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     shapeType: string,
-     *     label: ?string,
-     *     radius: float,
-     * }
+     * @return array{shapeType: string, label: ?string, radius: float}
      */
     private function values(): array
     {

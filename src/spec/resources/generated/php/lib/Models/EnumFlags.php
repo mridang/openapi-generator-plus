@@ -68,11 +68,7 @@ class EnumFlags implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     flag: EnumFlagsFlagEnum,
-     *     ratio: ?EnumFlagsRatioEnum,
-     *     name: ?string,
-     * }
+     * @return array{flag: EnumFlagsFlagEnum, ratio: ?EnumFlagsRatioEnum, name: ?string}
      */
     private function values(): array
     {

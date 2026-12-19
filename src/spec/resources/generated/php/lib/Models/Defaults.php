@@ -397,29 +397,8 @@ class Defaults implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     retries: int,
-     *     mode: DefaultsModeEnum,
-     *     label: ?string,
-     *     greeting: string,
-     *     swatch: ?\PetstoreClient\Models\Swatch,
-     *     ratio: float,
-     *     scale: float,
-     *     weight: float,
-     *     ceiling: int,
-     *     enabled: bool,
-     *     tags: \Ds\Vector<string>|null,
-     *     limits: \Ds\Map<string, int>|null,
-     *     since: \DateTime,
-     *     swatches: \Ds\Vector<\PetstoreClient\Models\Swatch>|null,
-     *     dates: \Ds\Vector<\DateTime>|null,
-     *     stamps: \Ds\Vector<\DateTime>|null,
-     *     categories: \Ds\Vector<\PetstoreClient\Models\Category>|null,
-     *     modes: \Ds\Vector<\PetstoreClient\Models\DefaultsModesEnum>|null,
-     *     amounts: \Ds\Vector<\Brick\Math\BigDecimal>|null,
-     *     measure: ?\PetstoreClient\Models\DefaultsMeasure,
-     *     readings: \Ds\Vector<\PetstoreClient\Models\ReadingLevel>|null,
-     * }
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @return array{retries: int, mode: DefaultsModeEnum, label: ?string, greeting: string, swatch: ?\PetstoreClient\Models\Swatch, ratio: float, scale: float, weight: float, ceiling: int, enabled: bool, tags: \Ds\Vector<string>|null, limits: \Ds\Map<string, int>|null, since: \DateTime, swatches: \Ds\Vector<\PetstoreClient\Models\Swatch>|null, dates: \Ds\Vector<\DateTime>|null, stamps: \Ds\Vector<\DateTime>|null, categories: \Ds\Vector<\PetstoreClient\Models\Category>|null, modes: \Ds\Vector<\PetstoreClient\Models\DefaultsModesEnum>|null, amounts: \Ds\Vector<\Brick\Math\BigDecimal>|null, measure: ?\PetstoreClient\Models\DefaultsMeasure, readings: \Ds\Vector<\PetstoreClient\Models\ReadingLevel>|null}
      */
     private function values(): array
     {

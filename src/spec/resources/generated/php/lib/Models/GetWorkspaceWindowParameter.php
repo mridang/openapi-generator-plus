@@ -42,9 +42,7 @@ class GetWorkspaceWindowParameter implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     from: string,
-     * }
+     * @return array{from: string}
      */
     private function values(): array
     {

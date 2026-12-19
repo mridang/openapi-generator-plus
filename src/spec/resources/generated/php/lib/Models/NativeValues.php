@@ -203,19 +203,8 @@ class NativeValues implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     address4: ?string,
-     *     address6: ?string,
-     *     addresses: \Ds\Vector<string>|null,
-     *     homepage: ?string,
-     *     amount: ?\Brick\Math\BigDecimal,
-     *     amounts: \Ds\Vector<\Brick\Math\BigDecimal>|null,
-     *     ledger: ?\Brick\Math\BigDecimal,
-     *     wait: ?\DateInterval,
-     *     since: ?\DateTime,
-     *     host: ?string,
-     *     contact: ?string,
-     * }
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @return array{address4: ?string, address6: ?string, addresses: \Ds\Vector<string>|null, homepage: ?string, amount: ?\Brick\Math\BigDecimal, amounts: \Ds\Vector<\Brick\Math\BigDecimal>|null, ledger: ?\Brick\Math\BigDecimal, wait: ?\DateInterval, since: ?\DateTime, host: ?string, contact: ?string}
      */
     private function values(): array
     {

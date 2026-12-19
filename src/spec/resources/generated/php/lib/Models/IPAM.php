@@ -42,9 +42,7 @@ class IPAM implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     driver: ?string,
-     * }
+     * @return array{driver: ?string}
      */
     private function values(): array
     {

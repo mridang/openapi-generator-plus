@@ -42,9 +42,7 @@ class PhaseHolder implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     phase: ?\PetstoreClient\Models\Phase2,
-     * }
+     * @return array{phase: ?\PetstoreClient\Models\Phase2}
      */
     private function values(): array
     {

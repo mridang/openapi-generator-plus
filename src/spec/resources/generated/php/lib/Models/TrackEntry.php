@@ -69,11 +69,7 @@ class TrackEntry implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     legacyCode: string,
-     *     type: TrackEntryTypeEnum,
-     *     medium: TrackEntryMediumEnum,
-     * }
+     * @return array{legacyCode: string, type: TrackEntryTypeEnum, medium: TrackEntryMediumEnum}
      */
     private function values(): array
     {

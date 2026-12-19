@@ -56,10 +56,7 @@ class PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorW
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     label: ?string,
-     *     note: ?string,
-     * }
+     * @return array{label: ?string, note: ?string}
      */
     private function values(): array
     {

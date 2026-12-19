@@ -84,12 +84,7 @@ class PackageRoots implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     java: string,
-     *     system: string,
-     *     kind: ?PackageRootsKindEnum,
-     *     uiControl: PackageRootsUiControlEnum,
-     * }
+     * @return array{java: string, system: string, kind: ?PackageRootsKindEnum, uiControl: PackageRootsUiControlEnum}
      */
     private function values(): array
     {

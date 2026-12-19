@@ -68,11 +68,7 @@ class DryFood implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     foodType: string,
-     *     weightKg: float,
-     *     pricePerKg: ?\Brick\Math\BigDecimal,
-     * }
+     * @return array{foodType: string, weightKg: float, pricePerKg: ?\Brick\Math\BigDecimal}
      */
     private function values(): array
     {

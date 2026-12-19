@@ -68,11 +68,7 @@ class RejectedAdoption implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     outcome: string,
-     *     adoptionId: \Symfony\Component\Uid\Uuid,
-     *     reason: string,
-     * }
+     * @return array{outcome: string, adoptionId: \Symfony\Component\Uid\Uuid, reason: string}
      */
     private function values(): array
     {

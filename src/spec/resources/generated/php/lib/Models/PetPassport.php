@@ -119,13 +119,8 @@ class PetPassport implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     pet: ?\PetstoreClient\Models\Pet,
-     *     thumbnail: ?string,
-     *     scans: \Ds\Vector<string>|null,
-     *     issuedAt: ?\DateTime,
-     *     biometricChip: ?string,
-     * }
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @return array{pet: ?\PetstoreClient\Models\Pet, thumbnail: ?string, scans: \Ds\Vector<string>|null, issuedAt: ?\DateTime, biometricChip: ?string}
      */
     private function values(): array
     {

@@ -68,11 +68,7 @@ class ApprovedAdoption implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     outcome: string,
-     *     adoptionId: \Symfony\Component\Uid\Uuid,
-     *     approvedAt: \DateTime,
-     * }
+     * @return array{outcome: string, adoptionId: \Symfony\Component\Uid\Uuid, approvedAt: \DateTime}
      */
     private function values(): array
     {

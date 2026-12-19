@@ -81,12 +81,8 @@ class Reading implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     level: \PetstoreClient\Models\ReadingLevel,
-     *     shape: ?\PetstoreClient\Models\ReadingShape,
-     *     inlineLevel: ?\PetstoreClient\Models\ReadingInlineLevel,
-     *     nothing: mixed,
-     * }
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @return array{level: \PetstoreClient\Models\ReadingLevel, shape: ?\PetstoreClient\Models\ReadingShape, inlineLevel: ?\PetstoreClient\Models\ReadingInlineLevel, nothing: mixed}
      */
     private function values(): array
     {

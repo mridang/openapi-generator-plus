@@ -65,10 +65,7 @@ class PetCriteria implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     breed: ?string,
-     *     minAge: ?int,
-     * }
+     * @return array{breed: ?string, minAge: ?int}
      */
     private function values(): array
     {

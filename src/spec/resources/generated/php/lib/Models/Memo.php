@@ -81,12 +81,8 @@ class Memo implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     memoId: string,
-     *     text: ?string,
-     *     roots: ?\PetstoreClient\Models\PackageRoots,
-     *     quota: ?\PetstoreClient\Models\Quota,
-     * }
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @return array{memoId: string, text: ?string, roots: ?\PetstoreClient\Models\PackageRoots, quota: ?\PetstoreClient\Models\Quota}
      */
     private function values(): array
     {

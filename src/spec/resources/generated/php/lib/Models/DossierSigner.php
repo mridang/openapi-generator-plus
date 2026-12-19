@@ -42,9 +42,7 @@ class DossierSigner implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     initials: ?string,
-     * }
+     * @return array{initials: ?string}
      */
     private function values(): array
     {

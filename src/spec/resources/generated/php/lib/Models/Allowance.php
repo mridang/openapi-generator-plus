@@ -302,26 +302,8 @@ class Allowance implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     label: ?string,
-     *     count: ?int,
-     *     ratio: ?float,
-     *     grade: ?AllowanceGradeEnum,
-     *     offset: ?AllowanceOffsetEnum,
-     *     weight: AllowanceWeightEnum,
-     *     confirmed: AllowanceConfirmedEnum,
-     *     step: ?int,
-     *     fee: ?float,
-     *     codes: \Ds\Vector<string>|null,
-     *     limits: \Ds\Map<string, int>|null,
-     *     tier: ?\PetstoreClient\Models\AllowanceTier,
-     *     parts: \Ds\Vector<\PetstoreClient\Models\AllowanceTier>|null,
-     *     rows: \Ds\Vector<\Ds\Vector<\PetstoreClient\Models\AllowanceTier>>|null,
-     *     byGroup: \Ds\Map<string, \Ds\Vector<\PetstoreClient\Models\AllowanceTier>>|null,
-     *     reference: ?\PetstoreClient\Models\Reference,
-     *     referencesByName: \Ds\Map<string, \PetstoreClient\Models\Reference>|null,
-     *     badges: \Ds\Set<\PetstoreClient\Models\AllowanceBadge>|null,
-     * }
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @return array{label: ?string, count: ?int, ratio: ?float, grade: ?AllowanceGradeEnum, offset: ?AllowanceOffsetEnum, weight: AllowanceWeightEnum, confirmed: AllowanceConfirmedEnum, step: ?int, fee: ?float, codes: \Ds\Vector<string>|null, limits: \Ds\Map<string, int>|null, tier: ?\PetstoreClient\Models\AllowanceTier, parts: \Ds\Vector<\PetstoreClient\Models\AllowanceTier>|null, rows: \Ds\Vector<\Ds\Vector<\PetstoreClient\Models\AllowanceTier>>|null, byGroup: \Ds\Map<string, \Ds\Vector<\PetstoreClient\Models\AllowanceTier>>|null, reference: ?\PetstoreClient\Models\Reference, referencesByName: \Ds\Map<string, \PetstoreClient\Models\Reference>|null, badges: \Ds\Set<\PetstoreClient\Models\AllowanceBadge>|null}
      */
     private function values(): array
     {

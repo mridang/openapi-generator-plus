@@ -46,9 +46,7 @@ class NestedMapHolder implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     scopes: \Ds\Map<string, \Ds\Map<string, \PetstoreClient\Models\Tag>>|null,
-     * }
+     * @return array{scopes: \Ds\Map<string, \Ds\Map<string, \PetstoreClient\Models\Tag>>|null}
      */
     private function values(): array
     {

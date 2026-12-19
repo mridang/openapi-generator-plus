@@ -78,11 +78,7 @@ class Letter implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     kind: string,
-     *     pages: ?int,
-     *     route: ?\PetstoreClient\Models\LetterRoute,
-     * }
+     * @return array{kind: string, pages: ?int, route: ?\PetstoreClient\Models\LetterRoute}
      */
     private function values(): array
     {

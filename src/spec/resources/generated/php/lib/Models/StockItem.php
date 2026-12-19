@@ -75,11 +75,8 @@ class StockItem implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     priority: \PetstoreClient\Models\Priority,
-     *     availability: ?\PetstoreClient\Models\Availability,
-     *     matrix: \Ds\Vector<\Ds\Vector<int>>|null,
-     * }
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @return array{priority: \PetstoreClient\Models\Priority, availability: ?\PetstoreClient\Models\Availability, matrix: \Ds\Vector<\Ds\Vector<int>>|null}
      */
     private function values(): array
     {

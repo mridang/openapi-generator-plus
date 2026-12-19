@@ -59,10 +59,7 @@ class ParcelList implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     pageSize: ?int,
-     *     parcels: \Ds\Vector<\PetstoreClient\Models\ParcelListParcelsItem>|null,
-     * }
+     * @return array{pageSize: ?int, parcels: \Ds\Vector<\PetstoreClient\Models\ParcelListParcelsItem>|null}
      */
     private function values(): array
     {

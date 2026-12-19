@@ -138,15 +138,8 @@ class AllowanceTier implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     level: ?int,
-     *     name: ?string,
-     *     meta: ?object,
-     *     serial: ?int,
-     *     note: ?string,
-     *     tags: \Ds\Vector<string>|null,
-     *     extras: \Ds\Map<string, string>|null,
-     * }
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @return array{level: ?int, name: ?string, meta: ?object, serial: ?int, note: ?string, tags: \Ds\Vector<string>|null, extras: \Ds\Map<string, string>|null}
      */
     private function values(): array
     {

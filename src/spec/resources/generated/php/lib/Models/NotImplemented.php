@@ -42,9 +42,7 @@ class NotImplemented implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     reason: ?string,
-     * }
+     * @return array{reason: ?string}
      */
     private function values(): array
     {

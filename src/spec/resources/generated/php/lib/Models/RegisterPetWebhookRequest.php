@@ -43,9 +43,7 @@ class RegisterPetWebhookRequest implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     url: string,
-     * }
+     * @return array{url: string}
      */
     private function values(): array
     {

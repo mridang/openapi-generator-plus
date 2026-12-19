@@ -56,10 +56,7 @@ class TextEntry implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     type: TextEntryTypeEnum,
-     *     text: string,
-     * }
+     * @return array{type: TextEntryTypeEnum, text: string}
      */
     private function values(): array
     {

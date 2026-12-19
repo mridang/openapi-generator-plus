@@ -63,10 +63,7 @@ class ShelfCounts implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     counts: \Ds\Vector<int>|null,
-     *     byBin: \Ds\Map<string, int>|null,
-     * }
+     * @return array{counts: \Ds\Vector<int>|null, byBin: \Ds\Map<string, int>|null}
      */
     private function values(): array
     {

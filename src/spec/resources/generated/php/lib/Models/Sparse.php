@@ -67,10 +67,7 @@ class Sparse implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     label: ?string,
-     *     additionalProperties: \Ds\Map<string, string|null>,
-     * }
+     * @return array{label: ?string, additionalProperties: \Ds\Map<string, string|null>}
      */
     private function values(): array
     {

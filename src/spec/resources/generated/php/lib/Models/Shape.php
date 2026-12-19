@@ -98,10 +98,7 @@ class Shape implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     shapeType: string,
-     *     label: ?string,
-     * }
+     * @return array{shapeType: string, label: ?string}
      */
     private function values(): array
     {

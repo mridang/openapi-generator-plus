@@ -42,9 +42,7 @@ class NumberChoice implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     number: ?int,
-     * }
+     * @return array{number: ?int}
      */
     private function values(): array
     {

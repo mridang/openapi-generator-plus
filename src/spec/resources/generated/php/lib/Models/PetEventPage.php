@@ -59,10 +59,7 @@ class PetEventPage implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     events: \Ds\Vector<string>|null,
-     *     upto: ?string,
-     * }
+     * @return array{events: \Ds\Vector<string>|null, upto: ?string}
      */
     private function values(): array
     {

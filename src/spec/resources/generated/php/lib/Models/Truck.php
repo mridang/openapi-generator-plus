@@ -78,11 +78,7 @@ class Truck extends Vehicle implements \Ds\Hashable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     vehicleType: string,
-     *     plate: string,
-     *     payloadKg: ?int,
-     * }
+     * @return array{vehicleType: string, plate: string, payloadKg: ?int}
      */
     private function values(): array
     {

@@ -160,17 +160,8 @@ class DossierStep implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     outputs: \Ds\Vector<string>|null,
-     *     gate: ?\PetstoreClient\Models\DossierStepGate,
-     *     effect: ?DossierStepEffectEnum,
-     *     kind: ?\PetstoreClient\Models\DossierStepKind,
-     *     verdict: ?\PetstoreClient\Models\DossierVerdict,
-     *     phase: ?\PetstoreClient\Models\DossierStepKind,
-     *     labels: \Ds\Vector<string>|null,
-     *     mode: ?\PetstoreClient\Models\DossierMode,
-     *     tag: ?\PetstoreClient\Models\DossierTag,
-     * }
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @return array{outputs: \Ds\Vector<string>|null, gate: ?\PetstoreClient\Models\DossierStepGate, effect: ?DossierStepEffectEnum, kind: ?\PetstoreClient\Models\DossierStepKind, verdict: ?\PetstoreClient\Models\DossierVerdict, phase: ?\PetstoreClient\Models\DossierStepKind, labels: \Ds\Vector<string>|null, mode: ?\PetstoreClient\Models\DossierMode, tag: ?\PetstoreClient\Models\DossierTag}
      */
     private function values(): array
     {

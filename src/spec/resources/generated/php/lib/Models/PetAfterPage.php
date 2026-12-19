@@ -78,11 +78,7 @@ class PetAfterPage implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     data: \Ds\Vector<\PetstoreClient\Models\Pet>|null,
-     *     hasMore: ?bool,
-     *     lastId: ?string,
-     * }
+     * @return array{data: \Ds\Vector<\PetstoreClient\Models\Pet>|null, hasMore: ?bool, lastId: ?string}
      */
     private function values(): array
     {

@@ -42,9 +42,7 @@ class AcknowledgeNoticeRequest implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     reference: ?string,
-     * }
+     * @return array{reference: ?string}
      */
     private function values(): array
     {

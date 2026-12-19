@@ -42,9 +42,7 @@ class File implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     size: ?int,
-     * }
+     * @return array{size: ?int}
      */
     private function values(): array
     {

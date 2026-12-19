@@ -65,10 +65,7 @@ class MemberNotFound implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     code: ?int,
-     *     detail: ?string,
-     * }
+     * @return array{code: ?int, detail: ?string}
      */
     private function values(): array
     {

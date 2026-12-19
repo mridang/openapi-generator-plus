@@ -55,10 +55,7 @@ class Department implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     name: string,
-     *     lead: ?\PetstoreClient\Models\Employee,
-     * }
+     * @return array{name: string, lead: ?\PetstoreClient\Models\Employee}
      */
     private function values(): array
     {

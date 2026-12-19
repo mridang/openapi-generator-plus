@@ -56,10 +56,7 @@ class EpisodeEntry implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     legacyCode: string,
-     *     type: EpisodeEntryTypeEnum,
-     * }
+     * @return array{legacyCode: string, type: EpisodeEntryTypeEnum}
      */
     private function values(): array
     {

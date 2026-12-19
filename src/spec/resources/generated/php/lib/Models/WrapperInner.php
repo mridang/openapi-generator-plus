@@ -59,10 +59,7 @@ class WrapperInner implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     modes: \Ds\Vector<\PetstoreClient\Models\WrapperInnerModesEnum>|null,
-     *     extra: ?string,
-     * }
+     * @return array{modes: \Ds\Vector<\PetstoreClient\Models\WrapperInnerModesEnum>|null, extra: ?string}
      */
     private function values(): array
     {

@@ -98,10 +98,7 @@ class Vehicle implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     vehicleType: string,
-     *     plate: string,
-     * }
+     * @return array{vehicleType: string, plate: string}
      */
     private function values(): array
     {

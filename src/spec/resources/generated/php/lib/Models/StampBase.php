@@ -43,9 +43,7 @@ class StampBase implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     id: ?string,
-     * }
+     * @return array{id: ?string}
      */
     private function values(): array
     {

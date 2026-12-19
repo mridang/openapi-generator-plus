@@ -59,10 +59,7 @@ class AddPetPhotosRequest implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     files: \Ds\Vector<\SplFileObject>,
-     *     metadata: \PetstoreClient\Models\PhotoMetadata,
-     * }
+     * @return array{files: \Ds\Vector<\SplFileObject>, metadata: \PetstoreClient\Models\PhotoMetadata}
      */
     private function values(): array
     {

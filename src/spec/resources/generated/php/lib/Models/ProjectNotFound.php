@@ -65,10 +65,7 @@ class ProjectNotFound implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     code: ?int,
-     *     message: ?string,
-     * }
+     * @return array{code: ?int, message: ?string}
      */
     private function values(): array
     {

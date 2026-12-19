@@ -43,9 +43,7 @@ class CatalogEntryBase implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     legacyCode: string,
-     * }
+     * @return array{legacyCode: string}
      */
     private function values(): array
     {

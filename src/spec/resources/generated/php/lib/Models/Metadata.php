@@ -64,10 +64,7 @@ class Metadata implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     createdAt: ?\DateTime,
-     *     additionalProperties: \Ds\Map<string, string>,
-     * }
+     * @return array{createdAt: ?\DateTime, additionalProperties: \Ds\Map<string, string>}
      */
     private function values(): array
     {

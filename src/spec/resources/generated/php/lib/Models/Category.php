@@ -88,12 +88,7 @@ class Category implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     id: ?int,
-     *     name: ?string,
-     *     annotation: mixed,
-     *     type: string,
-     * }
+     * @return array{id: ?int, name: ?string, annotation: mixed, type: string}
      */
     private function values(): array
     {

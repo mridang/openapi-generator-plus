@@ -67,10 +67,7 @@ class Sensors implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     site: ?string,
-     *     additionalProperties: \Ds\Map<string, int>,
-     * }
+     * @return array{site: ?string, additionalProperties: \Ds\Map<string, int>}
      */
     private function values(): array
     {

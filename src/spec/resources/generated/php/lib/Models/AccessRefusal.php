@@ -42,9 +42,7 @@ class AccessRefusal implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     error: \PetstoreClient\Models\AccessRefusalError,
-     * }
+     * @return array{error: \PetstoreClient\Models\AccessRefusalError}
      */
     private function values(): array
     {

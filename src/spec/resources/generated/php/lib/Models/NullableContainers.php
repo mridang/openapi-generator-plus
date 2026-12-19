@@ -109,12 +109,8 @@ class NullableContainers implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     labels: \Ds\Map<string, string>|null,
-     *     tags: \Ds\Vector<string>|null,
-     *     aliases: \Ds\Map<string, string>|null,
-     *     counters: \Ds\Map<string, int>|null,
-     * }
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @return array{labels: \Ds\Map<string, string>|null, tags: \Ds\Vector<string>|null, aliases: \Ds\Map<string, string>|null, counters: \Ds\Map<string, int>|null}
      */
     private function values(): array
     {

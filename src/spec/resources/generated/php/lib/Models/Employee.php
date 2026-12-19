@@ -55,10 +55,7 @@ class Employee implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     name: string,
-     *     department: ?\PetstoreClient\Models\Department,
-     * }
+     * @return array{name: string, department: ?\PetstoreClient\Models\Department}
      */
     private function values(): array
     {

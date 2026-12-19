@@ -94,13 +94,8 @@ class Subscription implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     tier: ?\PetstoreClient\Models\Tier,
-     *     rank: \PetstoreClient\Models\Rank,
-     *     stage: ?\PetstoreClient\Models\Stage,
-     *     bucket: ?\PetstoreClient\Models\Bucket,
-     *     interval: ?SubscriptionIntervalEnum,
-     * }
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @return array{tier: ?\PetstoreClient\Models\Tier, rank: \PetstoreClient\Models\Rank, stage: ?\PetstoreClient\Models\Stage, bucket: ?\PetstoreClient\Models\Bucket, interval: ?SubscriptionIntervalEnum}
      */
     private function values(): array
     {

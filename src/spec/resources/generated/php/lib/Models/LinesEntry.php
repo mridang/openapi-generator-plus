@@ -59,10 +59,7 @@ class LinesEntry implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     type: LinesEntryTypeEnum,
-     *     lines: \Ds\Vector<string>,
-     * }
+     * @return array{type: LinesEntryTypeEnum, lines: \Ds\Vector<string>}
      */
     private function values(): array
     {

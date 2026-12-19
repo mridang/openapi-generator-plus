@@ -42,9 +42,7 @@ class LabelMatch implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     label: string,
-     * }
+     * @return array{label: string}
      */
     private function values(): array
     {

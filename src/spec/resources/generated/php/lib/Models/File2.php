@@ -42,9 +42,7 @@ class File2 implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     checksum: ?string,
-     * }
+     * @return array{checksum: ?string}
      */
     private function values(): array
     {

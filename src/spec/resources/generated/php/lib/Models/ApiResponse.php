@@ -78,11 +78,7 @@ class ApiResponse implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     code: ?int,
-     *     type: ?string,
-     *     message: ?string,
-     * }
+     * @return array{code: ?int, type: ?string, message: ?string}
      */
     private function values(): array
     {

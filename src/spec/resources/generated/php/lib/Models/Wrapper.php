@@ -42,9 +42,7 @@ class Wrapper implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     inner: ?\PetstoreClient\Models\WrapperInner,
-     * }
+     * @return array{inner: ?\PetstoreClient\Models\WrapperInner}
      */
     private function values(): array
     {

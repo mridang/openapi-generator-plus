@@ -62,10 +62,8 @@ class SubmitTicket implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     subject: string,
-     *     replyChannels: \Ds\Vector<\PetstoreClient\Models\SubmitTicketReplyChannelsEnum>|null,
-     * }
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @return array{subject: string, replyChannels: \Ds\Vector<\PetstoreClient\Models\SubmitTicketReplyChannelsEnum>|null}
      */
     private function values(): array
     {

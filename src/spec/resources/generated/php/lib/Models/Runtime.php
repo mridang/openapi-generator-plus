@@ -42,9 +42,7 @@ class Runtime implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     path: ?string,
-     * }
+     * @return array{path: ?string}
      */
     private function values(): array
     {

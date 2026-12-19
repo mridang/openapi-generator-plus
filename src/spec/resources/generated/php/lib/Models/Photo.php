@@ -81,12 +81,7 @@ class Photo implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     id: ?int,
-     *     caption: ?string,
-     *     isPrimary: ?bool,
-     *     url: ?string,
-     * }
+     * @return array{id: ?int, caption: ?string, isPrimary: ?bool, url: ?string}
      */
     private function values(): array
     {

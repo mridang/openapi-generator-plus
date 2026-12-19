@@ -96,12 +96,8 @@ class DocumentShapes implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     signers: \Ds\Vector<\Ds\Vector<\PetstoreClient\Models\DocumentShapesSignersEnum>>|null,
-     *     mode: ?DocumentShapesModeEnum,
-     *     validation: ?string,
-     *     direction: ?DocumentShapesDirectionEnum,
-     * }
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @return array{signers: \Ds\Vector<\Ds\Vector<\PetstoreClient\Models\DocumentShapesSignersEnum>>|null, mode: ?DocumentShapesModeEnum, validation: ?string, direction: ?DocumentShapesDirectionEnum}
      */
     private function values(): array
     {

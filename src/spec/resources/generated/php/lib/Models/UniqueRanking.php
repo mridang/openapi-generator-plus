@@ -63,10 +63,8 @@ class UniqueRanking implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     measurements: \Ds\Set<\PetstoreClient\Models\Measurement>|null,
-     *     labels: \Ds\Set<\PetstoreClient\Models\Label>|null,
-     * }
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @return array{measurements: \Ds\Set<\PetstoreClient\Models\Measurement>|null, labels: \Ds\Set<\PetstoreClient\Models\Label>|null}
      */
     private function values(): array
     {

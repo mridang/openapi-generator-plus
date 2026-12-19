@@ -25,7 +25,6 @@ use crate::errors::api_exception::ApiException;
 use crate::models::*;
 use crate::object_serializer;
 use crate::value_serializer;
-use crate::value_serializer::SerializedValue;
 
 /// DocumentsApi provides methods for the Documents API group.
 #[derive(Clone)]

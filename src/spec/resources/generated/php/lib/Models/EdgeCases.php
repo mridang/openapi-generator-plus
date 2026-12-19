@@ -301,28 +301,8 @@ class EdgeCases implements \Ds\Hashable, \Stringable
     /**
      * The constructor arguments of this model by name, which every copy spreads.
      *
-     * @return array{
-     *     freeFormAny: mixed,
-     *     favoriteColor: ?\PetstoreClient\Models\Color,
-     *     permissionsNote: ?string,
-     *     and: ?bool,
-     *     or: ?bool,
-     *     not: ?bool,
-     *     class: ?string,
-     *     return: ?string,
-     *     retryAfter: ?\DateInterval,
-     *     expiresAt: ?\DateTime,
-     *     n2fa: ?bool,
-     *     separator: ?\PetstoreClient\Models\Separator,
-     *     null: ?string,
-     *     true: ?bool,
-     *     false: ?bool,
-     *     lastError: ?\PetstoreClient\Models\Error,
-     *     outcome: ?\PetstoreClient\Models\Result,
-     *     cutoff: ?\DateTimeImmutable,
-     *     phase: ?EdgeCasesPhaseEnum,
-     *     slug: ?string,
-     * }
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @return array{freeFormAny: mixed, favoriteColor: ?\PetstoreClient\Models\Color, permissionsNote: ?string, and: ?bool, or: ?bool, not: ?bool, class: ?string, return: ?string, retryAfter: ?\DateInterval, expiresAt: ?\DateTime, n2fa: ?bool, separator: ?\PetstoreClient\Models\Separator, null: ?string, true: ?bool, false: ?bool, lastError: ?\PetstoreClient\Models\Error, outcome: ?\PetstoreClient\Models\Result, cutoff: ?\DateTimeImmutable, phase: ?EdgeCasesPhaseEnum, slug: ?string}
      */
     private function values(): array
     {
