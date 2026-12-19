@@ -303,6 +303,7 @@ const NESTED_MODELS: Readonly<
   UploadPetDocumentRequest: [],
   UpstreamFailure: [],
   Vehicle: [],
+  WarehouseStockEntryCafe: [],
   WeeklyRestriction: [],
   WetFood: [],
   WireNameShapes: [],

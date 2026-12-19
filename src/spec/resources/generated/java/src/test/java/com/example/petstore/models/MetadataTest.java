@@ -59,6 +59,20 @@ class MetadataTest {
   }
 
   @Test
+  @Tag("models025")
+  @DisplayName("a schema named with dots, a hyphen and an accent is one model with a plain name")
+  void aSchemaNamedWithDotsAHyphenAndAnAccentIsOneModel() {
+    String json = "{\"label\":\"x\"}";
+
+    WarehouseStockEntryCafe model =
+        Objects.requireNonNull(
+            serializer.deserialize(
+                json, new TypeReference<WarehouseStockEntryCafe>() {}.getType()));
+
+    assertThat(model.label).isEqualTo("x");
+  }
+
+  @Test
   @Tag("models004")
   @DisplayName("deserializes additional string properties")
   void deserializesAdditionalStringProperties() {

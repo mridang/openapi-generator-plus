@@ -177,6 +177,19 @@ func TestMetadata_DeserializeEmptyObject(t *testing.T) {
 	}
 }
 
+// bhv: models025
+func TestMetadata_ASchemaNamedWithDotsAHyphenAndAnAccentIsOneModel(t *testing.T) {
+	t.Parallel()
+
+	var model models.WarehouseStockEntryCafe
+	if err := json.Unmarshal([]byte(`{"label":"x"}`), &model); err != nil {
+		t.Fatalf("failed to deserialize WarehouseStockEntryCafe: %v", err)
+	}
+	if model.Label == nil || *model.Label != "x" {
+		t.Fatalf("label = %v, want x", model.Label)
+	}
+}
+
 // bhv: models004
 func TestMetadata_DeserializesAdditionalStringProperties(t *testing.T) {
 	t.Parallel()

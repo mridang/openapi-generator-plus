@@ -70,6 +70,15 @@ import Testing
     #expect(metadata != nil)
   }
 
+  // bhv: models025
+  @Test("a schema named with dots, a hyphen and an accent is one model with a plain name")
+  func testASchemaNamedWithDotsAHyphenAndAnAccentIsOneModel() throws {
+    let jsonData = Data("{\"label\":\"x\"}".utf8)
+
+    let model = try ObjectSerializer.deserialize(jsonData, as: WarehouseStockEntryCafe.self)
+    #expect(model.label == "x")
+  }
+
   // bhv: models004
   @Test("deserializes additional string properties")
   func testDeserializesAdditionalStringProperties() throws {
@@ -669,8 +678,9 @@ import Testing
       "TitledDiscriminatedMembers", "TitledMembers", "Token", "TracingConfiguration",
       "TracingConfiguration2", "TrackEntry", "TreatmentChoice", "TreatmentRecord", "TreeNode",
       "Truck", "UnexpectedFailure", "UniqueRanking", "UniqueRosters", "UploadPetCertificateRequest",
-      "UploadPetDocumentRequest", "UpstreamFailure", "Vehicle", "WeeklyRestriction", "WetFood",
-      "WireNameShapes", "Workspace", "WorkspaceChannels", "Wrapper", "WrapperInner",
+      "UploadPetDocumentRequest", "UpstreamFailure", "Vehicle", "WarehouseStockEntryCafe",
+      "WeeklyRestriction", "WetFood", "WireNameShapes", "Workspace", "WorkspaceChannels", "Wrapper",
+      "WrapperInner",
     ]
     for name in ["README.md", "SKILLS.md"] {
       for fence in swiftFences(try rootFile(name)) {

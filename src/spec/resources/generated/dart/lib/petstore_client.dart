@@ -348,6 +348,7 @@ export 'src/models/upload_pet_certificate_request.dart';
 export 'src/models/upload_pet_document_request.dart';
 export 'src/models/upstream_failure.dart';
 export 'src/models/vehicle.dart';
+export 'src/models/warehouse_stock_entry_cafe.dart';
 export 'src/models/weekly_restriction.dart';
 export 'src/models/wet_food.dart';
 export 'src/models/wire_name_shapes.dart';

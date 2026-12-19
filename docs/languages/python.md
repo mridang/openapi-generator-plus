@@ -195,6 +195,7 @@ The generated test suite round-trips every model in the specification (D220). Ea
 
 ## Known limits
 
+- Model names: a schema key is named by the shared rule in all twelve SDKs: the whole key in PascalCase, accents removed, `Model` and a hash when no letter or digit is left, and at most 128 characters (D294, [comparison](../comparisons/model-names.md)).
 - The OpenTelemetry hook takes no clock argument: it records the outcome's `duration`, which follows the clock passed to the client.
 - `typeMappings` and `importMappings` are not supported (D221): a type you put in place of a schema cannot be tested by the generated suite or kept the same in all twelve SDKs. The generator logs one warning when either option is set, and the generated SDK may not build or round-trip with it.
 - The transport is urllib3, not httpx. A session decision named httpx, but the generated code, its dependencies and its tests use urllib3. The generated `Client` does not yet forward a transport; only `DefaultApiClient` accepts one.

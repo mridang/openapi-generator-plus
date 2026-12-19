@@ -74,6 +74,10 @@ Use the call hook to add headers and observe each call's status and error, and p
 
 Yes, when its media type declares an item schema (`itemSchema` in OpenAPI 3.2, `x-oai-itemSchema` in 3.0 and 3.1). The operation gets `<op>Stream`, the same stream as for JSON Lines, with one decoded item per part (D285). A `multipart/mixed` response with no item schema, and a sequential request body, are not streamed.
 
+## What is a model called when its schema key has dots, hyphens, accents or is very long?
+
+The whole key, in PascalCase, in every language: `Foo.Bar.Baz` is `FooBarBaz` and Twilio's `api.v2010.account.address` is `ApiV2010AccountAddress`. This is what OpenAPI Generator, oapi-codegen and openapi-python-client do ([the comparison](comparisons/model-names.md), D294). Only Kiota shortens, by making the dotted prefix a namespace. A letter with a mark loses the mark (`Café` is `Cafe`), a key with no Latin letter or digit becomes `Model` and a hash, and a name over 128 characters is cut with a hash. Two keys that give one name are numbered in document order (`Status`, `Status2`).
+
 ## Under review
 
 These questions are open. Each one links to its issue, and none is decided.
@@ -83,3 +87,4 @@ These questions are open. Each one links to its issue, and none is decided.
 * [The swift-openapi-generator comparison (#153)](https://github.com/mridang/openapi-generator-plus/issues/153).
 
 Typed response headers (D168), the Go date type (D130), OpenTelemetry spans and metrics (D141) and streaming responses and uploads (D118 to D127) were on this list and are now built.
+* Should two schema keys that give one model name be numbered in key order instead of document order, so a reordered spec keeps its names? Open: it would rename types in specs that have such a pair (the OpenAI spec has `Model` and `model`).

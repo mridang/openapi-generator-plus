@@ -760,6 +760,73 @@ class AbstractBetterCodegenTest {
     }
   }
 
+  /**
+   * A schema key with dots, hyphens, symbols or accents is one name in every language, the one the stock
+   * generator, oapi-codegen and openapi-python-client give it, so the same schema is the same type in all twelve
+   * SDKs (D294).
+   */
+  @Test
+  @DisplayName("a dotted, hyphenated, symbolled or accented schema key is the same model name in every language")
+  void modelNamesOfExoticKeysAreTheSameInEveryLanguage() {
+    final Map<String, String> expected = new java.util.LinkedHashMap<>();
+    expected.put("Foo.Bar.Baz", "FooBarBaz");
+    expected.put("foo_bar-baz", "FooBarBaz");
+    expected.put("Links-Self", "LinksSelf");
+    expected.put("MessagePhase-2", "MessagePhase2");
+    expected.put("a$b", "Ab");
+    expected.put("a+b", "Ab");
+    expected.put("a%b", "Ab");
+    expected.put("a?b", "Ab");
+    expected.put("a:b", "AB");
+    expected.put("Caf\u00e9.Order", "CafeOrder");
+    expected.put("\u00dcn\u00ef.c\u00f6d\u00e9", "UniCode");
+    expected.put("Foo[]", "Foo");
+    expected.put("Foo<Bar>", "FooBar");
+    for (final String language : CODEGENS.keySet()) {
+      final AbstractBetterCodegen codegen = codegen(language);
+      for (final Map.Entry<String, String> row : expected.entrySet()) {
+        assertEquals(row.getValue(), codegen.toModelName(row.getKey()), language + " " + row.getKey());
+      }
+    }
+  }
+
+  @Test
+  @DisplayName("a key written in another script is named from the escape word and a hash of the key in every language")
+  void aKeyInAnotherScriptIsNamedFromAHashInEveryLanguage() {
+    String first = null;
+    for (final String language : CODEGENS.keySet()) {
+      final AbstractBetterCodegen codegen = codegen(language);
+      final String name = codegen.toModelName("\u7528\u6237");
+      assertTrue(name.matches("Model[0-9a-f]{8}"), language + " " + name);
+      assertEquals(name, codegen.toModelName("\u7528\u6237"), language);
+      assertNotEquals(name, codegen.toModelName("\u4e2d\u6587"), language);
+      assertTrue(!codegen.toModelFilename("\u7528\u6237").isEmpty(), language);
+      first = first == null ? name : first;
+      assertEquals(first, name, language);
+    }
+  }
+
+  @Test
+  @DisplayName("a model name longer than 128 characters is cut with a hash, the same way in every language")
+  void aVeryLongModelNameIsCutTheSameWayInEveryLanguage() {
+    final String key = "api.v2010." + "incoming_phone_number_assigned_add_on.".repeat(8) + "extension";
+    final String twilio =
+        "api.v2010.account.incoming_phone_number.incoming_phone_number_assigned_add_on"
+            + ".incoming_phone_number_assigned_add_on_extension";
+    String first = null;
+    for (final String language : CODEGENS.keySet()) {
+      final AbstractBetterCodegen codegen = codegen(language);
+      final String name = codegen.toModelName(key);
+      assertEquals(128, name.length(), language);
+      assertTrue(name.matches("[A-Za-z0-9]+_[0-9a-f]{8}"), language + " " + name);
+      first = first == null ? name : first;
+      assertEquals(first, name, language);
+      assertEquals(107, codegen.toModelName(twilio).length(), language);
+    }
+    final AbstractBetterCodegen java = codegen("java");
+    assertEquals(java.toModelName(key), java.toModelFilename(key));
+  }
+
   @Test
   @DisplayName("every status class name the SDK generates takes the Model suffix when a model has it")
   void everyStatusClassNameGetsTheSuffixInEveryLanguage() {

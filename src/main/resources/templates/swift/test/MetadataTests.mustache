@@ -59,6 +59,15 @@ import Testing
         #expect(metadata != nil)
     }
 
+    // bhv: models025
+    @Test("a schema named with dots, a hyphen and an accent is one model with a plain name")
+    func testASchemaNamedWithDotsAHyphenAndAnAccentIsOneModel() throws {
+        let jsonData = Data("{\"label\":\"x\"}".utf8)
+
+        let model = try ObjectSerializer.deserialize(jsonData, as: WarehouseStockEntryCafe.self)
+        #expect(model.label == "x")
+    }
+
     // bhv: models004
     @Test("deserializes additional string properties")
     func testDeserializesAdditionalStringProperties() throws {

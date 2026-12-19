@@ -116,6 +116,55 @@ class NamePipelineTest {
     }
 
     @Test
+    void aTypeNameKeepsEveryWordOfADottedAndHyphenatedKey() {
+        PipelineInput separators =
+                new PipelineInput(s -> s.replaceAll("[.\\-]", "_").replaceAll("\\W", ""), Map.of(), java.util.Set.of());
+        assertEquals("FooBarBaz", NamePipeline.typeName("Foo.Bar.Baz", JAVA, separators));
+        assertEquals("LinksSelf", NamePipeline.typeName("Links-Self", JAVA, separators));
+        String twilio = "api.v2010.account.incoming_phone_number.incoming_phone_number_assigned_add_on"
+                + ".incoming_phone_number_assigned_add_on_extension";
+        assertEquals("ApiV2010AccountIncomingPhoneNumberIncomingPhoneNumberAssignedAddOn"
+                + "IncomingPhoneNumberAssignedAddOnExtension", NamePipeline.typeName(twilio, JAVA, separators));
+    }
+
+    @Test
+    void accentedLatinLettersLoseTheirMarksAndNoLetterIsDropped() {
+        assertEquals("Cafe", NamePipeline.latinised("Caf\u00e9"));
+        assertEquals("AO", NamePipeline.latinised("\u00c4\u00d6"));
+        assertEquals("Strasse", NamePipeline.latinised("Stra\u00dfe"));
+        assertEquals("Orsted", NamePipeline.latinised("\u00d8rsted"));
+        assertEquals("plain", NamePipeline.latinised("plain"));
+        assertEquals("Cafe", NamePipeline.typeName("Caf\u00e9", JAVA, INPUT));
+        assertEquals("Cafe", NamePipeline.sanitizeTypeName("Caf\u00e9", JAVA));
+    }
+
+    @Test
+    void aKeyWithNothingToNameATypeFromGetsTheEscapeWordAndAHashOfTheKey() {
+        String chinese = NamePipeline.typeName("\u7528\u6237", JAVA, INPUT);
+        assertTrue(chinese.matches("Model[0-9a-f]{8}"), chinese);
+        assertEquals(chinese, NamePipeline.typeName("\u7528\u6237", JAVA, INPUT));
+        assertTrue(!chinese.equals(NamePipeline.typeName("\u4e2d\u6587", JAVA, INPUT)));
+        assertEquals(chinese, NamePipeline.apply("\u7528\u6237", ModelDescriptor.CasingKind.TYPE, JAVA, "k"));
+    }
+
+    @Test
+    void aTypeNameLongerThanTheLimitKeepsItsStartAndAHashOfTheWholeName() {
+        String raw = "Abcd".repeat(40);
+        String name = NamePipeline.typeName(raw, JAVA, INPUT);
+        assertEquals(NamePipeline.MAX_TYPE_NAME_LENGTH, name.length());
+        assertTrue(name.startsWith("AbcdAbcd"), name);
+        assertTrue(name.matches("[A-Za-z]+_[0-9a-f]{8}"), name);
+        assertEquals(name, NamePipeline.apply(raw, ModelDescriptor.CasingKind.TYPE, JAVA, "another.key"));
+        assertEquals(name, NamePipeline.apply(raw, ModelDescriptor.CasingKind.FILE, JAVA, "another.key"));
+    }
+
+    @Test
+    void aTypeNameAtTheLimitIsKept() {
+        String raw = "A".repeat(NamePipeline.MAX_TYPE_NAME_LENGTH);
+        assertEquals(raw, NamePipeline.typeName(raw, JAVA, INPUT));
+    }
+
+    @Test
     void sameKeyGivesSameNameOnEveryRun() {
         String raw = new String(new char[300]).replace('\0', 'b');
         assertEquals(NamePipeline.apply(raw, NamingConvention.PASCAL_CASE, JAVA, "K"),

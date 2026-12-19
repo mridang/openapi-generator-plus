@@ -1,6 +1,6 @@
 {{>api_info}}
 
-use {{packageName}}::models::{Blobs, Counters, Freeform, Metadata, Moments, Pet, Roster, Sparse};
+use {{packageName}}::models::{Blobs, Counters, Freeform, Metadata, Moments, Pet, Roster, Sparse, WarehouseStockEntryCafe};
 
 #[test]
 /* bhv: models008 */
@@ -33,6 +33,14 @@ fn deserialize_empty_object() {
     let metadata: Metadata =
         serde_json::from_str(json_data).expect("failed to deserialize empty Metadata");
     let _ = metadata;
+}
+
+#[test]
+/* bhv: models025 */
+fn a_schema_named_with_dots_a_hyphen_and_an_accent_is_one_model_with_a_plain_name() {
+    let model: WarehouseStockEntryCafe =
+        serde_json::from_str(r#"{"label":"x"}"#).expect("failed to deserialize the model");
+    assert_eq!(model.label.as_deref(), Some("x"));
 }
 
 #[test]

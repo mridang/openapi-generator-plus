@@ -33,6 +33,13 @@ describe 'Metadata' do
     _(metadata).wont_be_nil
   end
 
+  # bhv: models025
+  it 'a schema named with dots, a hyphen and an accent is one model with a plain name' do
+    model = Petstore::Client::ObjectSerializer.deserialize('{"label":"x"}', 'WarehouseStockEntryCafe')
+
+    _(model.label).must_equal 'x'
+  end
+
   # bhv: models004
   it 'deserializes additional string properties' do
     json = '{"createdAt":"2024-01-01T00:00:00+00:00","customField":"hello"}'
