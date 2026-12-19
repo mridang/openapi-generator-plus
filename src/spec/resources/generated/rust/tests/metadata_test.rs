@@ -46,7 +46,7 @@ fn deserialize_empty_object() {
 }
 
 #[test]
-/* bhv: models025 */
+/* bhv: models030 */
 fn a_schema_named_with_dots_a_hyphen_and_an_accent_is_one_model_with_a_plain_name() {
     let model: WarehouseStockEntryCafe =
         serde_json::from_str(r#"{"label":"x"}"#).expect("failed to deserialize the model");

@@ -399,7 +399,7 @@ void main() {
 
     test(
       'a schema named with dots, a hyphen and an accent is one model with a plain name',
-      tags: ['models025'],
+      tags: ['models030'],
       () {
         final model = WarehouseStockEntryCafe.fromJson(
           jsonDecode('{"label":"x"}') as Map<String, dynamic>,

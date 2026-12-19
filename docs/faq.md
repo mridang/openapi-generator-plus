@@ -76,7 +76,7 @@ Yes, when its media type declares an item schema (`itemSchema` in OpenAPI 3.2, `
 
 ## What is a model called when its schema key has dots, hyphens, accents or is very long?
 
-The whole key, in PascalCase, in every language: `Foo.Bar.Baz` is `FooBarBaz` and Twilio's `api.v2010.account.address` is `ApiV2010AccountAddress`. This is what OpenAPI Generator, oapi-codegen and openapi-python-client do ([the comparison](comparisons/model-names.md), D294). Only Kiota shortens, by making the dotted prefix a namespace. A letter with a mark loses the mark (`Café` is `Cafe`), a key with no Latin letter or digit becomes `Model` and a hash, and a name over 128 characters is cut with a hash. Two keys that give one name are numbered in document order (`Status`, `Status2`).
+The whole key, in PascalCase, in every language: `Foo.Bar.Baz` is `FooBarBaz` and Twilio's `api.v2010.account.address` is `ApiV2010AccountAddress`. This is what OpenAPI Generator, oapi-codegen and openapi-python-client do ([the comparison](comparisons/model-names.md), D296). Only Kiota shortens, by making the dotted prefix a namespace. A letter with a mark loses the mark (`Café` is `Cafe`), a key with no Latin letter or digit becomes `Model` and a hash, and a name over 128 characters is cut with a hash. Two keys that give one name are numbered in document order (`Status`, `Status2`).
 
 ## Under review
 

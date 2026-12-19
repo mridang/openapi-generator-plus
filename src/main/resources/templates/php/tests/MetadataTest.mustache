@@ -65,7 +65,7 @@ test('a schema named with dots, a hyphen and an accent is one model with a plain
     /** @var WarehouseStockEntryCafe $model */
     $model = ObjectSerializer::deserialize('{"label":"x"}', WarehouseStockEntryCafe::class);
     expect($model->label)->toBe('x');
-})->group('models025');
+})->group('models030');
 
 test('deserializes additional string properties', function (): void {
     $json = '{"createdAt":"2024-01-01T00:00:00+00:00","customField":"hello"}';

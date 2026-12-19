@@ -1105,7 +1105,7 @@ Item 1 is in the generated code of the languages listed above; item 2 (a passwor
 
 **Consequences.** No public name or type changes. A generated test helper aliases every model named `Category`, `Protocol`, `Method`, `Selector` or `Ivar` to the SDK's own type, which fixes the macOS test build. The generated tests need Docker and the macOS-only testcontainers-swift, so they build on macOS and Linux only. CI cannot build for Apple platforms: the owner adds a macOS job that runs `swift build` and `xcodebuild build` for the iOS, tvOS and watchOS simulators against the generated Swift SDK (the edit is in the pull request).
 
-## D294: A schema key becomes one model name by the same rule in every SDK, and a name is never empty, accented or longer than 128 characters
+## D296: A schema key becomes one model name by the same rule in every SDK, and a name is never empty, accented or longer than 128 characters
 
 **Context.** [#282](https://github.com/mridang/openapi-generator-plus/issues/282) asked what the established generators call models with dotted, long and symbol-laden keys, before any rule is chosen. The comparison is in [model-names.md](comparisons/model-names.md).
 
@@ -1150,5 +1150,5 @@ Item 1 is in the generated code of the languages listed above; item 2 (a passwor
 
 ## Decision numbers in use
 
-D293 and D296 onward are free on this branch. D288 and a second D285 (the text that is D291 here) are in #487, and D289 to D292 are in the base. Shapes proposed for #268 and not built (D296 to D297 are reserved for them): `<field>ContentType` on the Options type of an operation for a multipart part whose encoding lists several types, checked against the list, and one optional `<field><Header>` field per part header with no fixed value.
+D293 and D297 onward are free on this branch. D288 and a second D285 (the text that is D291 here) are in #487, and D289 to D292 are in the base. Shapes proposed for #268 and not built (D296 to D297 are reserved for them): `<field>ContentType` on the Options type of an operation for a multipart part whose encoding lists several types, checked against the list, and one optional `<field><Header>` field per part header with no fixed value.
 ||||||| 6c33dcef75

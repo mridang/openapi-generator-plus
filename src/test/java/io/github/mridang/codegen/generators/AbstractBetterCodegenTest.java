@@ -813,7 +813,7 @@ class AbstractBetterCodegenTest {
   /**
    * A schema key with dots, hyphens, symbols or accents is one name in every language, the one the stock
    * generator, oapi-codegen and openapi-python-client give it, so the same schema is the same type in all twelve
-   * SDKs (D294).
+   * SDKs (D296).
    */
   @Test
   @DisplayName("a dotted, hyphenated, symbolled or accented schema key is the same model name in every language")

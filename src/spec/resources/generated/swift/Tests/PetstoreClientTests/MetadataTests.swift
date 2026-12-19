@@ -70,7 +70,7 @@ import Testing
     #expect(metadata != nil)
   }
 
-  // bhv: models025
+  // bhv: models030
   @Test("a schema named with dots, a hyphen and an accent is one model with a plain name")
   func testASchemaNamedWithDotsAHyphenAndAnAccentIsOneModel() throws {
     let jsonData = Data("{\"label\":\"x\"}".utf8)

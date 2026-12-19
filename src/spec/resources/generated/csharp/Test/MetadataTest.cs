@@ -45,7 +45,7 @@ public class MetadataTest
     [Fact(
         DisplayName = "a schema named with dots, a hyphen and an accent is one model with a plain name"
     )]
-    [Trait("bhv", "models025")]
+    [Trait("bhv", "models030")]
     public void ASchemaNamedWithDotsAHyphenAndAnAccentIsOneModel()
     {
         var model = _serializer.Deserialize<WarehouseStockEntryCafe>("{\"label\":\"x\"}");

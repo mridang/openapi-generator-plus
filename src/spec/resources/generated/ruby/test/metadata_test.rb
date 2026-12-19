@@ -33,7 +33,7 @@ describe 'Metadata' do
     _(metadata).wont_be_nil
   end
 
-  # bhv: models025
+  # bhv: models030
   it 'a schema named with dots, a hyphen and an accent is one model with a plain name' do
     model = Petstore::Client::ObjectSerializer.deserialize('{"label":"x"}', 'WarehouseStockEntryCafe')
 

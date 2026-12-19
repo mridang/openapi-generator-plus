@@ -1,6 +1,6 @@
 # Model names for dotted, long and symbol-laden schema keys
 
-Issue [#282](https://github.com/mridang/openapi-generator-plus/issues/282). The question: what do the established generators call a model whose schema key has dots (`Foo.Bar.Baz`, Twilio's `api.v2010.account.address`), hyphens, underscores, `$`, accents or a hundred characters, so that the rule this project follows is a convention users already know. The decision is [D294](../decisions.md).
+Issue [#282](https://github.com/mridang/openapi-generator-plus/issues/282). The question: what do the established generators call a model whose schema key has dots (`Foo.Bar.Baz`, Twilio's `api.v2010.account.address`), hyphens, underscores, `$`, accents or a hundred characters, so that the rule this project follows is a convention users already know. The decision is [D296](../decisions.md).
 
 ## What each tool does
 
@@ -52,9 +52,9 @@ The rule is the shared layer's, so the class name is the same in all twelve; onl
 
 | Feature | This project | Other tools | Verdict |
 |---|---|---|---|
-| Model names for dotted, long and symbol keys | Full key, PascalCase, one name in twelve languages (D294) | Same in the three tools read from source; Kiota uses a namespace | already-covered |
+| Model names for dotted, long and symbol keys | Full key, PascalCase, one name in twelve languages (D296) | Same in the three tools read from source; Kiota uses a namespace | already-covered |
 | Last dotted segment as the name | Not taken (unstable when a sibling is added) | Kiota only | decline |
 | Dropping repeated words of a long name | Not taken | none | decline |
-| Cut at 128 characters with a hash | Taken (D294) | none | adopt |
-| Latin letters with marks | Marks removed (D294) | oapi-codegen and openapi-python-client keep the letter | adopt-in-subset |
+| Cut at 128 characters with a hash | Taken (D296) | none | adopt |
+| Latin letters with marks | Marks removed (D296) | oapi-codegen and openapi-python-client keep the letter | adopt-in-subset |
 | Name override by extension | Not taken | `x-go-name`, Stainless models | decline |

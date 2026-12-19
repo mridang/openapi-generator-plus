@@ -26,7 +26,7 @@ public final class NamePipeline {
     private static final int HASH_HEX_DIGITS = 8;
     private static final String HASH_PREFIX = "_";
     /**
-     * The longest a type name or a file name may be, whatever the language allows (D294). A file name is limited to
+     * The longest a type name or a file name may be, whatever the language allows (D296). A file name is limited to
      * 255 bytes by the common file systems, and a class file adds its extension, a snake-cased name adds one
      * underscore per word and a test file adds a suffix; 128 leaves room for all of them. No schema name of the
      * benchmark specs reaches it (the longest, Twilio's, is 107 characters), so it only ever acts on a name nobody

@@ -33,7 +33,7 @@ class TestMetadataTypedAdditionalProperties:
         metadata = ObjectSerializer().deserialize("{}", "Metadata")
         assert metadata is not None
 
-    @pytest.mark.bhv("models025")
+    @pytest.mark.bhv("models030")
     def test_a_schema_named_with_dots_a_hyphen_and_an_accent_is_one_model(self) -> None:
         model = ObjectSerializer().deserialize(
             '{"label":"x"}', "WarehouseStockEntryCafe"

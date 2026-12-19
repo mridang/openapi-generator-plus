@@ -17,7 +17,7 @@ defmodule PetstoreClient.Models.MetadataTest do
       assert metadata != nil
     end
 
-    @tag bhv: "models025"
+    @tag bhv: "models030"
     test "a schema named with dots, a hyphen and an accent is one model with a plain name" do
       model =
         PetstoreClient.ObjectSerializer.deserialize(~s({"label":"x"}), "WarehouseStockEntryCafe")
