@@ -46,9 +46,9 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
     public static readonly IReadOnlySet<string> SensitiveHeaderNames =
         new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
-            "Authorization",
-            "Cookie",
-            "Proxy-Authorization",
+            {{#sensitiveHeaderNames}}
+            "{{name}}",
+            {{/sensitiveHeaderNames}}
             {{#decided.clientApiKeyHeaderNames}}
             "{{name}}",
             {{/decided.clientApiKeyHeaderNames}}
@@ -61,9 +61,8 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
     private static bool IsCredentialHeader(string name)
     {
         return SensitiveHeaderNames.Contains(name)
-            || name.Contains("key", StringComparison.OrdinalIgnoreCase)
-            || name.Contains("token", StringComparison.OrdinalIgnoreCase)
-            || name.Contains("secret", StringComparison.OrdinalIgnoreCase);
+            {{#sensitiveHeaderWords}}|| name.Contains("{{word}}", StringComparison.OrdinalIgnoreCase)
+            {{/sensitiveHeaderWords}};
     }
 
     private readonly HttpClient _httpClient;

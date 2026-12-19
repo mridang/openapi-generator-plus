@@ -92,4 +92,18 @@ class SensitiveValuesTest {
     assertEquals("expose", SensitiveValues.accessorFor("java"));
     assertEquals("expose", SensitiveValues.accessorFor("elixir"));
   }
+
+  @Test
+  void theTemplateRowsListEveryAlwaysSensitiveNameAndWord() {
+    assertEquals(
+        java.util.List.of(
+            "authorization", "cookie", "proxy-authenticate", "proxy-authorization", "set-cookie",
+            "www-authenticate"),
+        SensitiveValues.headerNameRows().stream().map(r -> (String) r.get("name")).collect(java.util.stream.Collectors.toList()));
+    assertEquals(
+        java.util.List.of("key", "secret", "token"),
+        SensitiveValues.headerWordRows().stream().map(r -> (String) r.get("word")).collect(java.util.stream.Collectors.toList()));
+    assertEquals(true, SensitiveValues.headerWordRows().get(2).get("last"));
+    assertEquals(false, SensitiveValues.headerWordRows().get(0).get("last"));
+  }
 }

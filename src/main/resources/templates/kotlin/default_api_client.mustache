@@ -58,9 +58,9 @@ class DefaultApiClient internal constructor(
          * lowercased here).
          */
         internal val SENSITIVE_HEADER_NAMES: Set<String> = setOf(
-            "authorization",
-            "cookie",
-            "proxy-authorization",{{#kotlinClient.apiKeyHeaders}}
+{{#sensitiveHeaderNames}}
+            "{{name}}",
+{{/sensitiveHeaderNames}}{{#kotlinClient.apiKeyHeaders}}
             "{{{literal}}}",{{/kotlinClient.apiKeyHeaders}}
         )
 
@@ -73,9 +73,8 @@ class DefaultApiClient internal constructor(
         internal fun isSensitiveHeader(name: String): Boolean {
             val lower = name.lowercase()
             return lower in SENSITIVE_HEADER_NAMES ||
-                lower.contains("key") ||
-                lower.contains("token") ||
-                lower.contains("secret")
+                {{#sensitiveHeaderWords}}lower.contains("{{word}}"){{^last}} ||
+                {{/last}}{{/sensitiveHeaderWords}}
         }
     }
 

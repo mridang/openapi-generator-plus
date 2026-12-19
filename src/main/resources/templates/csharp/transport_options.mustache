@@ -280,11 +280,9 @@ public sealed class TransportOptions
 
     private static bool IsSensitiveHeader(string name)
     {
-        string upper = name.ToUpperInvariant();
-        return upper is "AUTHORIZATION" or "PROXY-AUTHORIZATION" or "COOKIE"
-            || upper.Contains("KEY", StringComparison.Ordinal)
-            || upper.Contains("TOKEN", StringComparison.Ordinal)
-            || upper.Contains("SECRET", StringComparison.Ordinal);
+        return {{#sensitiveHeaderNames}}name.Equals("{{name}}", StringComparison.OrdinalIgnoreCase)
+            || {{/sensitiveHeaderNames}}{{#sensitiveHeaderWords}}name.Contains("{{word}}", StringComparison.OrdinalIgnoreCase){{^last}}
+            || {{/last}}{{/sensitiveHeaderWords}};
     }
 }
 

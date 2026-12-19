@@ -56,6 +56,37 @@ public final class SensitiveValues {
     private SensitiveValues() {}
 
     /**
+     * The always-sensitive header names, sorted, as template rows.
+     *
+     * @return rows with {@code name}, and {@code last} true on the final row so a template can place a separator
+     */
+    public static java.util.List<java.util.Map<String, Object>> headerNameRows() {
+        return rows(ALWAYS_SENSITIVE_HEADERS, "name");
+    }
+
+    /**
+     * The words that make a header name sensitive, sorted, as template rows.
+     *
+     * @return rows with {@code word}, and {@code last} true on the final row
+     */
+    public static java.util.List<java.util.Map<String, Object>> headerWordRows() {
+        return rows(SENSITIVE_HEADER_WORDS, "word");
+    }
+
+    private static java.util.List<java.util.Map<String, Object>> rows(final Set<String> values, final String key) {
+        final java.util.List<String> sorted = new java.util.ArrayList<>(values);
+        java.util.Collections.sort(sorted);
+        final java.util.List<java.util.Map<String, Object>> rows = new java.util.ArrayList<>();
+        for (int i = 0; i < sorted.size(); i++) {
+            final java.util.Map<String, Object> row = new java.util.HashMap<>();
+            row.put(key, sorted.get(i));
+            row.put("last", i == sorted.size() - 1);
+            rows.add(row);
+        }
+        return rows;
+    }
+
+    /**
      * Whether a header is sensitive under the one rule.
      *
      * @param name the header name, in any letter case; {@code null} is not sensitive

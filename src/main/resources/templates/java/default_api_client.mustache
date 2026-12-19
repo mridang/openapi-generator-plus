@@ -398,9 +398,9 @@ public final class DefaultApiClient implements ApiClient {
     static final Set<String> SENSITIVE_HEADER_NAMES;
     static {
         java.util.HashSet<String> s = new java.util.HashSet<>();
-        s.add("authorization");
-        s.add("cookie");
-        s.add("proxy-authorization");
+        {{#sensitiveHeaderNames}}
+        s.add("{{name}}");
+        {{/sensitiveHeaderNames}}
         {{#javaFiles.apiKeyHeaders}}
         s.add("{{{lowerName}}}");
         {{/javaFiles.apiKeyHeaders}}
@@ -2098,9 +2098,8 @@ public final class DefaultApiClient implements ApiClient {
         /* The static list, plus the S15 name heuristic: a header whose name
          * contains key, token or secret is a credential whatever put it there. */
         return sensitiveHeaders.contains(lower)
-                || lower.contains("key")
-                || lower.contains("token")
-                || lower.contains("secret");
+                {{#sensitiveHeaderWords}}|| lower.contains("{{word}}")
+                {{/sensitiveHeaderWords}};
     }
 
     /**

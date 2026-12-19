@@ -1427,6 +1427,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         additionalProperties.put("secretTypeName", SensitiveValues.TYPE_NAME);
         additionalProperties.put("secretAccessor", SensitiveValues.accessorFor(modelDescriptor().language()));
         additionalProperties.put("secretPlaceholder", SensitiveValues.PLACEHOLDER);
+        additionalProperties.put("sensitiveHeaderNames", SensitiveValues.headerNameRows());
+        additionalProperties.put("sensitiveHeaderWords", SensitiveValues.headerWordRows());
         final List<Map<String, Object>> apiKeyHeaderNamesList = new ArrayList<>();
         for (final String name : apiKeyHeaderNames) {
             final Map<String, Object> entry = new HashMap<>();

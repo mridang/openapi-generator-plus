@@ -533,12 +533,9 @@ class ApiException extends {{errorPrefix}}Exception {
 
   /// Header names whose value is a credential, shown as `***` by [toString].
   static const Set<String> _secretHeaderNames = {
-    'authorization',
-    'proxy-authorization',
-    'cookie',
-    'set-cookie',
-    'www-authenticate',
-    'proxy-authenticate',
+{{#sensitiveHeaderNames}}
+    '{{name}}',
+{{/sensitiveHeaderNames}}
   };
 
   /// The rendered value of the header [name]: every value masked when it is a
@@ -553,9 +550,8 @@ class ApiException extends {{errorPrefix}}Exception {
   static bool _isSecretHeader(String name) {
     final lower = name.toLowerCase();
     return _secretHeaderNames.contains(lower) ||
-        lower.contains('key') ||
-        lower.contains('token') ||
-        lower.contains('secret');
+        {{#sensitiveHeaderWords}}lower.contains('{{word}}'){{^last}} ||
+        {{/last}}{{/sensitiveHeaderWords}};
   }
 
   /// The body as shown by [toString]: at most [_maxRenderedBodyBytes] bytes
