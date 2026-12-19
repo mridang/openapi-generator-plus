@@ -319,6 +319,15 @@ models706 | Constraint validation is off by default: a request body that breaks 
 models707 | With constraint validation on, a request body that breaks one validation keyword (minLength, maxLength, pattern, minimum, maximum, exclusiveMinimum, exclusiveMaximum, multipleOf, minItems, maxItems, minProperties, maxProperties) is refused before it is sent with the argument error and the message Invalid request body: <path> <rule>, one row per keyword | multi
 models708 | With constraint validation on, a violation inside a held model or a list of models names its path (tier.level, parts[0].level) | multi
 models709 | With constraint validation on, a request body within every constraint is sent and a null or absent value is not checked | multi
+models710 | A three-state Nullable field with no value is unset: it holds neither a value nor null
+models711 | A Nullable field made as null holds null, and is not unset
+models712 | A Nullable field made with a value holds that value
+models713 | Ptr on a Nullable field returns a copy of the value, so changing the copy leaves the field unchanged
+models714 | A Nullable field that holds null is marshalled as null
+models715 | A Nullable field that holds a value is marshalled as the JSON of that value
+models716 | A JSON null decodes to a Nullable field that holds null, not one that is unset
+models717 | A Nullable field whose key is absent from the JSON stays unset
+models718 | A JSON value decodes to a Nullable field that holds that value
 operations001 | A per-call header replaces a default header of the same name
 operations002 | All headers from selector flow through
 operations003 | AllowEmptyValue param included when value is empty string

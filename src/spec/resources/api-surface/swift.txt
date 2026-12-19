@@ -1189,6 +1189,17 @@ PetstoreClient.CrewRoster: func encode(to: any Encoder) throws
 PetstoreClient.CrewRoster: init(from: any Decoder) throws
 PetstoreClient.CrewRoster: init(names: [String])
 PetstoreClient.CrewRoster: let names: [String]
+PetstoreClient.DayRestriction: conforms to Swift.Decodable
+PetstoreClient.DayRestriction: conforms to Swift.Encodable
+PetstoreClient.DayRestriction: conforms to Swift.Equatable
+PetstoreClient.DayRestriction: conforms to Swift.Hashable
+PetstoreClient.DayRestriction: conforms to Swift.Sendable
+PetstoreClient.DayRestriction: conforms to Swift.SendableMetatype
+PetstoreClient.DayRestriction: func copy(startDayOfWeek: Int64?? = .none) -> DayRestriction
+PetstoreClient.DayRestriction: func encode(to: any Encoder) throws
+PetstoreClient.DayRestriction: init(from: any Decoder) throws
+PetstoreClient.DayRestriction: init(startDayOfWeek: Int64? = nil)
+PetstoreClient.DayRestriction: let startDayOfWeek: Int64?
 PetstoreClient.DecimalContainers: conforms to Swift.Decodable
 PetstoreClient.DecimalContainers: conforms to Swift.Encodable
 PetstoreClient.DecimalContainers: conforms to Swift.Equatable
@@ -6580,6 +6591,17 @@ PetstoreClient.WatchOrdersOptions: let maxRetries: Int?
 PetstoreClient.WatchOrdersOptions: let rawQuery: String?
 PetstoreClient.WatchOrdersOptions: let status: String?
 PetstoreClient.WatchOrdersOptions: let timeout: Int?
+PetstoreClient.WeeklyRestriction: conforms to Swift.Decodable
+PetstoreClient.WeeklyRestriction: conforms to Swift.Encodable
+PetstoreClient.WeeklyRestriction: conforms to Swift.Equatable
+PetstoreClient.WeeklyRestriction: conforms to Swift.Hashable
+PetstoreClient.WeeklyRestriction: conforms to Swift.Sendable
+PetstoreClient.WeeklyRestriction: conforms to Swift.SendableMetatype
+PetstoreClient.WeeklyRestriction: func copy(startDayOfWeek: Int64?? = .none) -> WeeklyRestriction
+PetstoreClient.WeeklyRestriction: func encode(to: any Encoder) throws
+PetstoreClient.WeeklyRestriction: init(from: any Decoder) throws
+PetstoreClient.WeeklyRestriction: init(startDayOfWeek: Int64? = nil)
+PetstoreClient.WeeklyRestriction: let startDayOfWeek: Int64?
 PetstoreClient.WetFood: conforms to Swift.Decodable
 PetstoreClient.WetFood: conforms to Swift.Encodable
 PetstoreClient.WetFood: conforms to Swift.Equatable
@@ -6936,6 +6958,7 @@ PetstoreClient: struct Counters
 PetstoreClient: struct CreateAccountOptions
 PetstoreClient: struct CreateAdoptionOptions
 PetstoreClient: struct CrewRoster
+PetstoreClient: struct DayRestriction
 PetstoreClient: struct DecimalContainers
 PetstoreClient: struct DefaultedUnionHolder
 PetstoreClient: struct Defaults
@@ -7233,6 +7256,7 @@ PetstoreClient: struct Vehicle
 PetstoreClient: struct WatchNoticesOptions
 PetstoreClient: struct WatchOrderEnvelopesOptions
 PetstoreClient: struct WatchOrdersOptions
+PetstoreClient: struct WeeklyRestriction
 PetstoreClient: struct WetFood
 PetstoreClient: struct WireNameShapes
 PetstoreClient: struct Workspace

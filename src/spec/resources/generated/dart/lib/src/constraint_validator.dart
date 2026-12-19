@@ -11,6 +11,7 @@ import 'package:decimal/decimal.dart';
 import 'models/allowance.dart';
 import 'models/allowance_badge.dart';
 import 'models/allowance_tier.dart';
+import 'models/day_restriction.dart';
 import 'models/dossier_letter.dart';
 import 'models/dossier_parcel.dart';
 import 'models/dossier_signer.dart';
@@ -31,6 +32,7 @@ import 'models/pet_store_catalog_entry_revision_history_snapshot_audit_trail_rec
 import 'models/pet_with_owner.dart';
 import 'models/price_bounds.dart';
 import 'models/quota.dart';
+import 'models/weekly_restriction.dart';
 import 'models/wire_name_shapes.dart';
 
 /// Checks a request body against the validation keywords of its schema
@@ -66,6 +68,10 @@ void _validateValue(Object? value, String prefix) {
   }
   if (value.runtimeType == AllowanceTier) {
     _checkAllowanceTier(value as AllowanceTier, prefix);
+    return;
+  }
+  if (value.runtimeType == DayRestriction) {
+    _checkDayRestriction(value as DayRestriction, prefix);
     return;
   }
   if (value.runtimeType == DossierLetter) {
@@ -154,6 +160,10 @@ void _validateValue(Object? value, String prefix) {
   }
   if (value.runtimeType == Quota) {
     _checkQuota(value as Quota, prefix);
+    return;
+  }
+  if (value.runtimeType == WeeklyRestriction) {
+    _checkWeeklyRestriction(value as WeeklyRestriction, prefix);
     return;
   }
   if (value.runtimeType == WireNameShapes) {
@@ -285,6 +295,19 @@ void _checkAllowanceTier(AllowanceTier value, String prefix) {
     final path = _at(prefix, 'serial');
     if (field > 1.8014398509481984E16) {
       _fail(path, 'must be less than or equal to 18014398509481983');
+    }
+  }
+}
+
+/// Checks the properties of a [DayRestriction] in declaration order.
+void _checkDayRestriction(DayRestriction value, String prefix) {
+  if (value.startDayOfWeek case final field?) {
+    final path = _at(prefix, 'start_day_of_week');
+    if (field < 1) {
+      _fail(path, 'must be greater than or equal to 1');
+    }
+    if (field > 7) {
+      _fail(path, 'must be less than or equal to 7');
     }
   }
 }
@@ -513,6 +536,19 @@ void _checkQuota(Quota value, String prefix) {
     final path = _at(prefix, 'history');
     for (final (i, item) in field.indexed) {
       _validateValue(item, '$path[$i].');
+    }
+  }
+}
+
+/// Checks the properties of a [WeeklyRestriction] in declaration order.
+void _checkWeeklyRestriction(WeeklyRestriction value, String prefix) {
+  if (value.startDayOfWeek case final field?) {
+    final path = _at(prefix, 'start_day_of_week');
+    if (field < 1) {
+      _fail(path, 'must be greater than or equal to 1');
+    }
+    if (field > 7) {
+      _fail(path, 'must be less than or equal to 7');
     }
   }
 }

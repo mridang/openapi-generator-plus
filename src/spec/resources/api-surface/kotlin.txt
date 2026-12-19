@@ -2602,6 +2602,16 @@ com/example/petstore/models/CrewRoster: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/CrewRoster: public fun hashCode ()I
 com/example/petstore/models/CrewRoster: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/CrewRoster: public static final field Companion Lcom/example/petstore/models/CrewRoster$Companion;
+com/example/petstore/models/DayRestriction$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/DayRestriction: public final fun component1 ()Ljava/lang/Long;
+com/example/petstore/models/DayRestriction: public final fun copy (Ljava/lang/Long;)Lcom/example/petstore/models/DayRestriction;
+com/example/petstore/models/DayRestriction: public final fun getStartDayOfWeek ()Ljava/lang/Long;
+com/example/petstore/models/DayRestriction: public fun <init> ()V
+com/example/petstore/models/DayRestriction: public fun <init> (Ljava/lang/Long;)V
+com/example/petstore/models/DayRestriction: public fun equals (Ljava/lang/Object;)Z
+com/example/petstore/models/DayRestriction: public fun hashCode ()I
+com/example/petstore/models/DayRestriction: public fun toString ()Ljava/lang/String;
+com/example/petstore/models/DayRestriction: public static final field Companion Lcom/example/petstore/models/DayRestriction$Companion;
 com/example/petstore/models/DecimalContainers$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/DecimalContainers: public final fun component1 ()Ljava/util/List;
 com/example/petstore/models/DecimalContainers: public final fun component2 ()Ljava/util/Set;
@@ -5339,6 +5349,16 @@ com/example/petstore/models/Vehicle$Serializer: public static final field INSTAN
 com/example/petstore/models/Vehicle: public abstract fun getPlate ()Ljava/lang/String;
 com/example/petstore/models/Vehicle: public abstract fun getVehicleType ()Ljava/lang/String;
 com/example/petstore/models/Vehicle: public static final field Companion Lcom/example/petstore/models/Vehicle$Companion;
+com/example/petstore/models/WeeklyRestriction$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/WeeklyRestriction: public final fun component1 ()Ljava/lang/Long;
+com/example/petstore/models/WeeklyRestriction: public final fun copy (Ljava/lang/Long;)Lcom/example/petstore/models/WeeklyRestriction;
+com/example/petstore/models/WeeklyRestriction: public final fun getStartDayOfWeek ()Ljava/lang/Long;
+com/example/petstore/models/WeeklyRestriction: public fun <init> ()V
+com/example/petstore/models/WeeklyRestriction: public fun <init> (Ljava/lang/Long;)V
+com/example/petstore/models/WeeklyRestriction: public fun equals (Ljava/lang/Object;)Z
+com/example/petstore/models/WeeklyRestriction: public fun hashCode ()I
+com/example/petstore/models/WeeklyRestriction: public fun toString ()Ljava/lang/String;
+com/example/petstore/models/WeeklyRestriction: public static final field Companion Lcom/example/petstore/models/WeeklyRestriction$Companion;
 com/example/petstore/models/WetFood$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/WetFood: public final fun component1 ()Ljava/lang/String;
 com/example/petstore/models/WetFood: public final fun component2 ()I
@@ -5853,6 +5873,8 @@ public final class com/example/petstore/models/Coverage : java/lang/Enum
 public final class com/example/petstore/models/Coverage$Companion
 public final class com/example/petstore/models/CrewRoster
 public final class com/example/petstore/models/CrewRoster$Companion
+public final class com/example/petstore/models/DayRestriction
+public final class com/example/petstore/models/DayRestriction$Companion
 public final class com/example/petstore/models/DecimalContainers
 public final class com/example/petstore/models/DecimalContainers$Companion
 public final class com/example/petstore/models/Default
@@ -6291,6 +6313,8 @@ public final class com/example/petstore/models/UpstreamFailure
 public final class com/example/petstore/models/UpstreamFailure$Companion
 public final class com/example/petstore/models/Vehicle$Companion
 public final class com/example/petstore/models/Vehicle$Serializer : kotlinx/serialization/KSerializer
+public final class com/example/petstore/models/WeeklyRestriction
+public final class com/example/petstore/models/WeeklyRestriction$Companion
 public final class com/example/petstore/models/WetFood
 public final class com/example/petstore/models/WetFood$Companion
 public final class com/example/petstore/models/WireNameShapes

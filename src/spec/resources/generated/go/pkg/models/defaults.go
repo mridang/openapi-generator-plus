@@ -151,7 +151,7 @@ func (v DefaultsModesEnum) MarshalJSON() ([]byte, error) {
 type Defaults struct {
 	Retries    *int32               `json:"retries,omitempty"`
 	Mode       *DefaultsModeEnum    `json:"mode,omitempty"`
-	Label      *string              `json:"label"`
+	Label      Nullable[string]     `json:"label"`
 	Greeting   *string              `json:"greeting,omitempty"`
 	Swatch     *Swatch              `json:"swatch,omitempty"`
 	Ratio      *float64             `json:"ratio,omitempty"`
@@ -226,13 +226,13 @@ func (o Defaults) WithoutMode() Defaults {
 
 // WithLabel returns a copy of the model with Label replaced; the receiver is unchanged.
 func (o Defaults) WithLabel(value string) Defaults {
-	o.Label = &value
+	o.Label = NewNullable(value)
 	return o
 }
 
 // WithoutLabel returns a copy of the model with Label left unset; the receiver is unchanged.
 func (o Defaults) WithoutLabel() Defaults {
-	o.Label = nil
+	o.Label = Nullable[string]{}
 	return o
 }
 
@@ -478,7 +478,7 @@ func NewDefaults() *Defaults {
 	return &Defaults{
 		Retries:    &defaultRetries,
 		Mode:       &defaultMode,
-		Label:      &defaultLabel,
+		Label:      NewNullable(defaultLabel),
 		Greeting:   &defaultGreeting,
 		Swatch:     &defaultSwatch,
 		Ratio:      &defaultRatio,
@@ -511,6 +511,11 @@ func (o Defaults) MarshalJSON() ([]byte, error) {
 	if o.Mode == nil {
 		var defaultMode DefaultsModeEnum = DefaultsModeEnumMedium
 		o.Mode = &defaultMode
+	}
+	/* A struct literal does not go through NewDefaults, so an unset field takes its schema default here (D225). */
+	if o.Label.IsUnset() {
+		var defaultLabel string = "untitled"
+		o.Label = NewNullable(defaultLabel)
 	}
 	/* A struct literal does not go through NewDefaults, so an unset field takes its schema default here (D225). */
 	if o.Greeting == nil {
@@ -746,7 +751,7 @@ func (o *Defaults) UnmarshalJSON(data []byte) error {
 	}
 	if _, ok := members["label"]; !ok {
 		var defaultLabel string = "untitled"
-		out.Label = &defaultLabel
+		out.Label = NewNullable(defaultLabel)
 	}
 	if _, ok := members["greeting"]; !ok {
 		var defaultGreeting string = "it's \"quoted\" \\ back\tslash\nnext $USD #{x} a*/b"

@@ -4493,6 +4493,57 @@ class ObjectSerializerTest {
     }
 
     @Test
+    @Tag("models711")
+    @DisplayName("a nullable property that is explicitly null holds null and is not replaced by its default")
+    fun aNullablePropertyThatIsExplicitlyNullHoldsNullAndIsNotReplacedByItsDefault() {
+        val explicitNull = serializer.deserialize<{{modelPackage}}.Defaults>("{\"label\":null}")!!
+        assertNull(explicitNull.label)
+    }
+
+    @Test
+    @Tag("models712")
+    @DisplayName("a nullable property decoded with a value holds that value")
+    fun aNullablePropertyDecodedWithAValueHoldsThatValue() {
+        val valued = serializer.deserialize<{{modelPackage}}.Defaults>("{\"label\":\"kept\"}")!!
+        assertEquals("kept", valued.label)
+    }
+
+    @Test
+    @Tag("models714")
+    @DisplayName("a nullable property that holds null is written as null")
+    fun aNullablePropertyThatHoldsNullIsWrittenAsNull() {
+        val holdsNull = serializer.deserialize<{{modelPackage}}.Defaults>("{\"label\":null}")!!
+        val wire = kotlinx.serialization.json.Json.parseToJsonElement(serializer.serialize(holdsNull)).jsonObject
+        assertTrue(wire["label"] is kotlinx.serialization.json.JsonNull)
+    }
+
+    @Test
+    @Tag("models715")
+    @DisplayName("a nullable property that holds a value is written as the JSON of that value")
+    fun aNullablePropertyThatHoldsAValueIsWrittenAsTheJsonOfThatValue() {
+        val valued = serializer.deserialize<{{modelPackage}}.Defaults>("{\"label\":\"kept\"}")!!
+        assertTrue(serializer.serialize(valued).contains("\"label\":\"kept\""))
+    }
+
+    @Test
+    @Tag("models716")
+    @DisplayName("a JSON null read and written again stays null and does not become the default")
+    fun aJsonNullReadAndWrittenAgainStaysNullAndDoesNotBecomeTheDefault() {
+        val once = serializer.deserialize<{{modelPackage}}.Defaults>("{\"label\":null}")!!
+        val again = serializer.deserialize<{{modelPackage}}.Defaults>(serializer.serialize(once))!!
+        assertNull(again.label)
+    }
+
+    @Test
+    @Tag("models718")
+    @DisplayName("a JSON value decodes to a nullable property that holds that value and encodes back unchanged")
+    fun aJsonValueDecodesToANullablePropertyThatHoldsThatValueAndEncodesBackUnchanged() {
+        val decoded = serializer.deserialize<{{modelPackage}}.Defaults>("{\"label\":\"kept\"}")!!
+        assertEquals("kept", decoded.label)
+        assertTrue(serializer.serialize(decoded).contains("\"label\":\"kept\""))
+    }
+
+    @Test
     @Tag("serialization097")
     @DisplayName("an enum field with a schema default is written with that default when serialized")
     fun anEnumFieldWithASchemaDefaultIsWrittenWithThatDefaultWhenSerialized() = runBlocking<Unit> {

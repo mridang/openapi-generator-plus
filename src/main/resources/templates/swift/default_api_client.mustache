@@ -129,12 +129,18 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
     }
 
     /// The message for a proxy on a platform whose URLSession cannot use one.
-    static let proxyUnsupportedMessage = "Proxy configuration is not supported on this platform"
+    static let proxyUnsupportedMessage =
+        "Proxy configuration is not supported on this platform: URLSession on Linux has no proxy "
+        + "support. Set the https_proxy and http_proxy environment variables, which libcurl reads, "
+        + "or pass an ApiClient built on a transport that supports proxies, such as AsyncHTTPClient"
 
     /// The message for disabling TLS verification or pinning a CA certificate
     /// on a platform whose URLSession cannot apply either.
     static let tlsOptionsUnsupportedMessage =
-        "Disabling TLS verification or pinning a CA certificate is not supported on this platform"
+        "Disabling TLS verification or pinning a CA certificate is not supported on this platform: "
+        + "URLSession on Linux has no trust override. Set the URLSessionCertificateAuthorityInfoFile "
+        + "environment variable to a CA bundle for the whole process, or pass an ApiClient built on "
+        + "a transport that supports it, such as AsyncHTTPClient"
 
     /// Validates that a user-supplied CA certificate path can be read and
     /// parsed as a DER/PEM certificate, throwing

@@ -618,6 +618,7 @@
 @type PetstoreClient.Models.Counters.t() :: %PetstoreClient.Models.Counters{additional_properties: %{required(String.t()) => integer()}, label: String.t() | nil}
 @type PetstoreClient.Models.Coverage.t() :: :basic | :_try | :class | :gold
 @type PetstoreClient.Models.CrewRoster.t() :: %PetstoreClient.Models.CrewRoster{names: [String.t()]}
+@type PetstoreClient.Models.DayRestriction.t() :: %PetstoreClient.Models.DayRestriction{start_day_of_week: integer() | nil}
 @type PetstoreClient.Models.DecimalContainers.t() :: %PetstoreClient.Models.DecimalContainers{amounts: [Decimal.t()] | nil, amounts_by_name: %{required(String.t()) => Decimal.t()} | nil, unique_amounts: MapSet.t(Decimal.t()) | nil}
 @type PetstoreClient.Models.Default.t() :: %PetstoreClient.Models.Default{kind: String.t() | nil}
 @type PetstoreClient.Models.DefaultedUnionHolder.t() :: %PetstoreClient.Models.DefaultedUnionHolder{mode: PetstoreClient.Models.IdOrCode.t() | nil}
@@ -832,6 +833,7 @@
 @type PetstoreClient.Models.UploadPetDocumentRequest.t() :: %PetstoreClient.Models.UploadPetDocumentRequest{document_type: PetstoreClient.Models.UploadPetDocumentRequest.DocumentTypeEnum.t() | nil, file: binary(), is_primary: boolean() | nil, notes: String.t() | nil, page_count: integer() | nil, swatch: PetstoreClient.Models.Swatch.t() | nil, taken_at: DateTime.t() | nil}
 @type PetstoreClient.Models.UpstreamFailure.t() :: %PetstoreClient.Models.UpstreamFailure{code: integer() | nil, message: String.t() | nil}
 @type PetstoreClient.Models.Vehicle.t() :: %PetstoreClient.Models.Vehicle{plate: String.t(), vehicle_type: String.t()}
+@type PetstoreClient.Models.WeeklyRestriction.t() :: %PetstoreClient.Models.WeeklyRestriction{start_day_of_week: integer() | nil}
 @type PetstoreClient.Models.WetFood.t() :: %PetstoreClient.Models.WetFood{food_type: String.t(), volume_ml: integer()}
 @type PetstoreClient.Models.WireNameShapes.t() :: %PetstoreClient.Models.WireNameShapes{a_b: String.t() | nil, code: String.t() | nil, parent: String.t() | nil, type: String.t() | nil}
 @type PetstoreClient.Models.Workspace.OutcomeEnum.t() :: :reserved_name | :invalid_profile
@@ -1685,6 +1687,12 @@ def PetstoreClient.Models.CrewRoster.json_key_order/0 () :: [String.t()]
 def PetstoreClient.Models.CrewRoster.openapi_types/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.CrewRoster.required_fields/0 () :: [String.t()]
 def PetstoreClient.Models.CrewRoster.required_nullable_fields/0 () :: [String.t()]
+def PetstoreClient.Models.DayRestriction.attribute_map/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.DayRestriction.json_key_map/0 () :: %{required(String.t()) => atom()}
+def PetstoreClient.Models.DayRestriction.json_key_order/0 () :: [String.t()]
+def PetstoreClient.Models.DayRestriction.openapi_types/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.DayRestriction.required_fields/0 () :: [String.t()]
+def PetstoreClient.Models.DayRestriction.required_nullable_fields/0 () :: [String.t()]
 def PetstoreClient.Models.DecimalContainers.attribute_map/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.DecimalContainers.json_key_map/0 () :: %{required(String.t()) => atom()}
 def PetstoreClient.Models.DecimalContainers.json_key_order/0 () :: [String.t()]
@@ -2962,6 +2970,12 @@ def PetstoreClient.Models.Vehicle.openapi_discriminator_name/0 () :: :vehicleTyp
 def PetstoreClient.Models.Vehicle.openapi_types/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.Vehicle.required_fields/0 () :: [String.t()]
 def PetstoreClient.Models.Vehicle.required_nullable_fields/0 () :: [String.t()]
+def PetstoreClient.Models.WeeklyRestriction.attribute_map/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.WeeklyRestriction.json_key_map/0 () :: %{required(String.t()) => atom()}
+def PetstoreClient.Models.WeeklyRestriction.json_key_order/0 () :: [String.t()]
+def PetstoreClient.Models.WeeklyRestriction.openapi_types/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.WeeklyRestriction.required_fields/0 () :: [String.t()]
+def PetstoreClient.Models.WeeklyRestriction.required_nullable_fields/0 () :: [String.t()]
 def PetstoreClient.Models.WetFood.attribute_map/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.WetFood.json_key_map/0 () :: %{required(String.t()) => atom()}
 def PetstoreClient.Models.WetFood.json_key_order/0 () :: [String.t()]
@@ -3351,6 +3365,7 @@ defmodule PetstoreClient.Models.CountShelvesResponse
 defmodule PetstoreClient.Models.Counters
 defmodule PetstoreClient.Models.Coverage
 defmodule PetstoreClient.Models.CrewRoster
+defmodule PetstoreClient.Models.DayRestriction
 defmodule PetstoreClient.Models.DecimalContainers
 defmodule PetstoreClient.Models.Default
 defmodule PetstoreClient.Models.DefaultedUnionHolder
@@ -3565,6 +3580,7 @@ defmodule PetstoreClient.Models.UploadPetDocumentRequest
 defmodule PetstoreClient.Models.UploadPetDocumentRequest.DocumentTypeEnum
 defmodule PetstoreClient.Models.UpstreamFailure
 defmodule PetstoreClient.Models.Vehicle
+defmodule PetstoreClient.Models.WeeklyRestriction
 defmodule PetstoreClient.Models.WetFood
 defmodule PetstoreClient.Models.WireNameShapes
 defmodule PetstoreClient.Models.Workspace
@@ -3680,6 +3696,7 @@ defstruct PetstoreClient.Models.Allowance [:badges, :by_group, :codes, :confirme
 defstruct PetstoreClient.Models.AllowanceBadge [:code]
 defstruct PetstoreClient.Models.AllowanceTier [:extras, :level, :meta, :name, :note, :serial, :tags]
 defstruct PetstoreClient.Models.Category [:annotation, :id, :name, :type]
+defstruct PetstoreClient.Models.DayRestriction [:start_day_of_week]
 defstruct PetstoreClient.Models.DossierLetter [:sheets, :signer]
 defstruct PetstoreClient.Models.DossierParcel [:grams, :signer]
 defstruct PetstoreClient.Models.DossierSigner [:initials]
@@ -3700,6 +3717,7 @@ defstruct PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAudit
 defstruct PetstoreClient.Models.PetWithOwner [:category, :homepage_url, :id, :link_template, :location, :microchip_id, :name, :nickname, :owner_email, :owner_name, :photo_urls, :status, :tags, :thumbnail_ref, :weight_kg]
 defstruct PetstoreClient.Models.PriceBounds [:amount]
 defstruct PetstoreClient.Models.Quota [:history, :rate, :roles]
+defstruct PetstoreClient.Models.WeeklyRestriction [:start_day_of_week]
 defstruct PetstoreClient.Models.WireNameShapes [:a_b, :code, :parent, :type]
 defstruct PetstoreClient.Page [:items, :next_cursor, :result]
 defstruct PetstoreClient.Paginator [:base_url, :fetch, :has_more, :items, :kind, :next, :path, :start]

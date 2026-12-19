@@ -82,6 +82,14 @@ internal static class ConstraintValidator
             return;
         }
         if (
+            value is global::PetstoreClient.Models.DayRestriction dayRestrictionModel
+            && value.GetType() == typeof(global::PetstoreClient.Models.DayRestriction)
+        )
+        {
+            ValidateDayRestriction(dayRestrictionModel, prefix);
+            return;
+        }
+        if (
             value is global::PetstoreClient.Models.DossierLetter dossierLetterModel
             && value.GetType() == typeof(global::PetstoreClient.Models.DossierLetter)
         )
@@ -252,6 +260,14 @@ internal static class ConstraintValidator
             return;
         }
         if (
+            value is global::PetstoreClient.Models.WeeklyRestriction weeklyRestrictionModel
+            && value.GetType() == typeof(global::PetstoreClient.Models.WeeklyRestriction)
+        )
+        {
+            ValidateWeeklyRestriction(weeklyRestrictionModel, prefix);
+            return;
+        }
+        if (
             value is global::PetstoreClient.Models.WireNameShapes wireNameShapesModel
             && value.GetType() == typeof(global::PetstoreClient.Models.WireNameShapes)
         )
@@ -323,6 +339,27 @@ internal static class ConstraintValidator
             prefix,
             "serial",
             "must be less than or equal to 18014398509481983"
+        );
+    }
+
+    private static void ValidateDayRestriction(
+        global::PetstoreClient.Models.DayRestriction model,
+        string prefix
+    )
+    {
+        Minimum(
+            (double?)model.StartDayOfWeek,
+            1.0,
+            prefix,
+            "start_day_of_week",
+            "must be greater than or equal to 1"
+        );
+        Maximum(
+            (double?)model.StartDayOfWeek,
+            7.0,
+            prefix,
+            "start_day_of_week",
+            "must be less than or equal to 7"
         );
     }
 
@@ -509,6 +546,27 @@ internal static class ConstraintValidator
     {
         MultipleOf((double?)model.Rate, 0.01, prefix, "rate", "must be a multiple of 0.01");
         ValidateItems(model.History, prefix, "history");
+    }
+
+    private static void ValidateWeeklyRestriction(
+        global::PetstoreClient.Models.WeeklyRestriction model,
+        string prefix
+    )
+    {
+        Minimum(
+            (double?)model.StartDayOfWeek,
+            1.0,
+            prefix,
+            "start_day_of_week",
+            "must be greater than or equal to 1"
+        );
+        Maximum(
+            (double?)model.StartDayOfWeek,
+            7.0,
+            prefix,
+            "start_day_of_week",
+            "must be less than or equal to 7"
+        );
     }
 
     private static void ValidateWireNameShapes(

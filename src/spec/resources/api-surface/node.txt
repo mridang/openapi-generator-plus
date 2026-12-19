@@ -596,6 +596,17 @@ CrewRoster.static readonly __requiredNullableFields: ReadonlySet<string>
 CrewRoster.static readonly __stringDecimalFields: ReadonlySet<string>
 CrewRoster.static readonly __uuidFields: ReadonlySet<string>
 CrewRoster.with(patch: Partial<CrewRoster>): CrewRoster
+DayRestriction.__validate(): void
+DayRestriction.constructor(data?: Partial<DayRestriction>)
+DayRestriction.equals(other: unknown): boolean
+DayRestriction.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+DayRestriction.readonly start_day_of_week?: number | undefined
+DayRestriction.static readonly __decimalFields: ReadonlySet<string>
+DayRestriction.static readonly __propertyNames: ReadonlySet<string>
+DayRestriction.static readonly __requiredNullableFields: ReadonlySet<string>
+DayRestriction.static readonly __stringDecimalFields: ReadonlySet<string>
+DayRestriction.static readonly __uuidFields: ReadonlySet<string>
+DayRestriction.with(patch: Partial<DayRestriction>): DayRestriction
 DecimalContainers.__validate(): void
 DecimalContainers.constructor(data?: Partial<DecimalContainers>)
 DecimalContainers.equals(other: unknown): boolean
@@ -3604,6 +3615,17 @@ Vehicle.static readonly __stringDecimalFields: ReadonlySet<string>
 Vehicle.static readonly __uuidFields: ReadonlySet<string>
 Vehicle.with(patch: Partial<Vehicle>): Vehicle
 WatchOrdersOptions.readonly status?: string | undefined
+WeeklyRestriction.__validate(): void
+WeeklyRestriction.constructor(data?: Partial<WeeklyRestriction>)
+WeeklyRestriction.equals(other: unknown): boolean
+WeeklyRestriction.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+WeeklyRestriction.readonly start_day_of_week?: number | undefined
+WeeklyRestriction.static readonly __decimalFields: ReadonlySet<string>
+WeeklyRestriction.static readonly __propertyNames: ReadonlySet<string>
+WeeklyRestriction.static readonly __requiredNullableFields: ReadonlySet<string>
+WeeklyRestriction.static readonly __stringDecimalFields: ReadonlySet<string>
+WeeklyRestriction.static readonly __uuidFields: ReadonlySet<string>
+WeeklyRestriction.with(patch: Partial<WeeklyRestriction>): WeeklyRestriction
 WetFood.__validate(): void
 WetFood.constructor(data?: Partial<WetFood>)
 WetFood.equals(other: unknown): boolean
@@ -3745,6 +3767,7 @@ class ConstChildB
 class ConstUnion
 class Counters
 class CrewRoster
+class DayRestriction
 class DecimalContainers
 class DefaultApiClient extends AbstractApiClient
 class DefaultedUnionHolder
@@ -3993,6 +4016,7 @@ class UpstreamFailure
 class UpstreamFailureException extends ServerException<UpstreamFailure>
 class UserAuthAuthorizationCodeAuthenticator extends OAuth2AuthorizationCodeAuthenticator
 class Vehicle
+class WeeklyRestriction
 class WetFood
 class WireNameShapes
 class Workspace

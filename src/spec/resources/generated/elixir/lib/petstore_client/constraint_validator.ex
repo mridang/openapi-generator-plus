@@ -40,6 +40,9 @@ defmodule PetstoreClient.ConstraintValidator do
   defp validate_value(%PetstoreClient.Models.AllowanceTier{} = value, prefix),
     do: check_allowance_tier(value, prefix)
 
+  defp validate_value(%PetstoreClient.Models.DayRestriction{} = value, prefix),
+    do: check_day_restriction(value, prefix)
+
   defp validate_value(%PetstoreClient.Models.DossierLetter{} = value, prefix),
     do: check_dossier_letter(value, prefix)
 
@@ -111,6 +114,9 @@ defmodule PetstoreClient.ConstraintValidator do
 
   defp validate_value(%PetstoreClient.Models.Quota{} = value, prefix),
     do: check_quota(value, prefix)
+
+  defp validate_value(%PetstoreClient.Models.WeeklyRestriction{} = value, prefix),
+    do: check_weekly_restriction(value, prefix)
 
   defp validate_value(%PetstoreClient.Models.WireNameShapes{} = value, prefix),
     do: check_wire_name_shapes(value, prefix)
@@ -217,6 +223,17 @@ defmodule PetstoreClient.ConstraintValidator do
       if field > 18_014_398_509_481_983,
         do: fail(path, "must be less than or equal to 18014398509481983")
 
+      :ok
+    end)
+
+    :ok
+  end
+
+  # Checks the properties of the model in declaration order.
+  defp check_day_restriction(value, prefix) do
+    check_field(value.start_day_of_week, prefix <> "start_day_of_week", fn field, path ->
+      if field < 1, do: fail(path, "must be greater than or equal to 1")
+      if field > 7, do: fail(path, "must be less than or equal to 7")
       :ok
     end)
 
@@ -481,6 +498,17 @@ defmodule PetstoreClient.ConstraintValidator do
       |> Enum.with_index()
       |> Enum.each(fn {item, index} -> validate_value(item, "#{path}[#{index}].") end)
 
+      :ok
+    end)
+
+    :ok
+  end
+
+  # Checks the properties of the model in declaration order.
+  defp check_weekly_restriction(value, prefix) do
+    check_field(value.start_day_of_week, prefix <> "start_day_of_week", fn field, path ->
+      if field < 1, do: fail(path, "must be greater than or equal to 1")
+      if field > 7, do: fail(path, "must be less than or equal to 7")
       :ok
     end)
 

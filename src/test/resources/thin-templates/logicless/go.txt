@@ -91,6 +91,7 @@ template go/makefile.mustache
 template go/models/date_time.mustache
 template go/models/json_marshal.mustache
 template go/models/model.mustache
+template go/models/nullable.mustache
 template go/models/set.mustache
 template go/models/unmarshal_json.mustache
 template go/object_serializer.mustache

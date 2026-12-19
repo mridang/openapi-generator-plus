@@ -28,6 +28,11 @@ import TestcontainersCore
   import Darwin
 #endif
 
+/* A model named like a type of the Objective-C runtime (Category, Protocol, Method, Selector, Ivar)
+ * is ambiguous in a file that imports Foundation on the Apple platforms. The alias, declared in
+ * this module, wins over both imports and names the SDK's own type. */
+typealias Category = PetstoreClient.Category
+
 nonisolated(unsafe) var proxyUrl: String = ""
 nonisolated(unsafe) var proxyAuthHostPort: String = ""
 nonisolated(unsafe) var chasmUrl: String = ""

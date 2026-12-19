@@ -407,6 +407,43 @@ class BetterGoCodegenTest {
   }
 
   @Test
+  @DisplayName("an optional nullable field with a default is a Nullable: unset takes the default, null is kept")
+  void fieldSyntaxFollowsTheNullableWithADefault() {
+    final Map<String, Object> values =
+        Map.of("name", "Label", "value", "string", "default", "\"untitled\"");
+    final Map<String, String> defaulted =
+        new BetterGoCodegen().fieldSyntax().write(false, true, true, false, values::get);
+    assertEquals("\to.Label = NewNullable(value)", defaulted.get("with"));
+    assertEquals("\t\tLabel: NewNullable(defaultLabel),", defaulted.get("preset"));
+    assertEquals("\tif o.Label.IsUnset() {\n\t\tvar defaultLabel string = \"untitled\"\n"
+            + "\t\to.Label = NewNullable(defaultLabel)\n\t}", defaulted.get("seed"));
+    assertEquals("NewNullable(defaultLabel)", defaulted.get("holds"));
+    assertEquals(".Ptr()", defaulted.get("access"));
+    assertEquals("\to.Label = Nullable[string]{}", defaulted.get("without"));
+    assertEquals("\tif _, ok := masked.Label.Get(); ok {\n\t\tmasked.Label = NewNullable(\"***\")\n\t}",
+        defaulted.get("mask"));
+  }
+
+  @Test
+  @DisplayName("an optional field with a default and a field with no default keep their pointer forms")
+  void fieldSyntaxKeepsThePointerForNonNullableAndUndefaultedFields() {
+    final Map<String, Object> values =
+        Map.of("name", "Label", "value", "string", "default", "\"untitled\"");
+    final Map<String, String> optionalDefault =
+        new BetterGoCodegen().fieldSyntax().write(false, false, true, false, values::get);
+    assertEquals("\tif o.Label == nil {\n\t\tvar defaultLabel string = \"untitled\"\n"
+            + "\t\to.Label = &defaultLabel\n\t}", optionalDefault.get("seed"));
+    assertEquals("&defaultLabel", optionalDefault.get("holds"));
+    assertEquals("", optionalDefault.get("access"));
+    assertEquals("\to.Label = nil", optionalDefault.get("without"));
+    final Map<String, String> undefaulted =
+        new BetterGoCodegen().fieldSyntax().write(false, true, false, false, Map.of("name", "Label")::get);
+    assertEquals("", undefaulted.get("seed"));
+    assertEquals("", undefaulted.get("access"));
+    assertEquals("\to.Label = nil", undefaulted.get("without"));
+  }
+
+  @Test
   @DisplayName("a declared server is written with escaped literals and one row per variable")
   void serverTextsSpellTheVariables() {
     final Map<String, Object> texts = BetterGoCodegen.serverTexts(Map.of(

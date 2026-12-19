@@ -2185,6 +2185,17 @@ PetstoreClient.Models.CrewRoster: public required System.Collections.Generic.Lis
 PetstoreClient.Models.CrewRoster: public static bool op_Equality(PetstoreClient.Models.CrewRoster? left, PetstoreClient.Models.CrewRoster? right)
 PetstoreClient.Models.CrewRoster: public static bool op_Inequality(PetstoreClient.Models.CrewRoster? left, PetstoreClient.Models.CrewRoster? right)
 PetstoreClient.Models.CrewRoster: public virtual bool Equals(PetstoreClient.Models.CrewRoster? other)
+PetstoreClient.Models.DayRestriction: protected .ctor(PetstoreClient.Models.DayRestriction original)
+PetstoreClient.Models.DayRestriction: protected virtual System.Type EqualityContract { get; }
+PetstoreClient.Models.DayRestriction: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
+PetstoreClient.Models.DayRestriction: public .ctor()
+PetstoreClient.Models.DayRestriction: public long? StartDayOfWeek { get; init; }
+PetstoreClient.Models.DayRestriction: public override bool Equals(object? obj)
+PetstoreClient.Models.DayRestriction: public override int GetHashCode()
+PetstoreClient.Models.DayRestriction: public override string ToString()
+PetstoreClient.Models.DayRestriction: public static bool op_Equality(PetstoreClient.Models.DayRestriction? left, PetstoreClient.Models.DayRestriction? right)
+PetstoreClient.Models.DayRestriction: public static bool op_Inequality(PetstoreClient.Models.DayRestriction? left, PetstoreClient.Models.DayRestriction? right)
+PetstoreClient.Models.DayRestriction: public virtual bool Equals(PetstoreClient.Models.DayRestriction? other)
 PetstoreClient.Models.DecimalContainers: protected .ctor(PetstoreClient.Models.DecimalContainers original)
 PetstoreClient.Models.DecimalContainers: protected virtual System.Type EqualityContract { get; }
 PetstoreClient.Models.DecimalContainers: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
@@ -4579,6 +4590,17 @@ PetstoreClient.Models.Vehicle: public static bool op_Equality(PetstoreClient.Mod
 PetstoreClient.Models.Vehicle: public static bool op_Inequality(PetstoreClient.Models.Vehicle? left, PetstoreClient.Models.Vehicle? right)
 PetstoreClient.Models.Vehicle: public virtual bool Equals(PetstoreClient.Models.Vehicle? other)
 PetstoreClient.Models.Vehicle: public virtual void OnDeserialized()
+PetstoreClient.Models.WeeklyRestriction: protected .ctor(PetstoreClient.Models.WeeklyRestriction original)
+PetstoreClient.Models.WeeklyRestriction: protected virtual System.Type EqualityContract { get; }
+PetstoreClient.Models.WeeklyRestriction: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
+PetstoreClient.Models.WeeklyRestriction: public .ctor()
+PetstoreClient.Models.WeeklyRestriction: public long? StartDayOfWeek { get; init; }
+PetstoreClient.Models.WeeklyRestriction: public override bool Equals(object? obj)
+PetstoreClient.Models.WeeklyRestriction: public override int GetHashCode()
+PetstoreClient.Models.WeeklyRestriction: public override string ToString()
+PetstoreClient.Models.WeeklyRestriction: public static bool op_Equality(PetstoreClient.Models.WeeklyRestriction? left, PetstoreClient.Models.WeeklyRestriction? right)
+PetstoreClient.Models.WeeklyRestriction: public static bool op_Inequality(PetstoreClient.Models.WeeklyRestriction? left, PetstoreClient.Models.WeeklyRestriction? right)
+PetstoreClient.Models.WeeklyRestriction: public virtual bool Equals(PetstoreClient.Models.WeeklyRestriction? other)
 PetstoreClient.Models.WetFood: protected .ctor(PetstoreClient.Models.WetFood original)
 PetstoreClient.Models.WetFood: protected override System.Type EqualityContract { get; }
 PetstoreClient.Models.WetFood: protected override bool PrintMembers(System.Text.StringBuilder builder)
@@ -4983,6 +5005,7 @@ public record PetstoreClient.Models.ConstChildA : PetstoreClient.Models.ConstUni
 public record PetstoreClient.Models.ConstChildB : PetstoreClient.Models.ConstUnion, System.IEquatable<PetstoreClient.Models.ConstChildB>
 public record PetstoreClient.Models.Counters : System.IEquatable<PetstoreClient.Models.Counters>
 public record PetstoreClient.Models.CrewRoster : System.IEquatable<PetstoreClient.Models.CrewRoster>, System.Text.Json.Serialization.IJsonOnDeserialized
+public record PetstoreClient.Models.DayRestriction : System.IEquatable<PetstoreClient.Models.DayRestriction>
 public record PetstoreClient.Models.DecimalContainers : System.IEquatable<PetstoreClient.Models.DecimalContainers>
 public record PetstoreClient.Models.DefaultedUnionHolder : System.IEquatable<PetstoreClient.Models.DefaultedUnionHolder>
 public record PetstoreClient.Models.Defaults : System.IEquatable<PetstoreClient.Models.Defaults>
@@ -5135,6 +5158,7 @@ public record PetstoreClient.Models.UniqueRosters : System.IEquatable<PetstoreCl
 public record PetstoreClient.Models.UploadPetCertificateRequest : System.IEquatable<PetstoreClient.Models.UploadPetCertificateRequest>, System.Text.Json.Serialization.IJsonOnDeserialized
 public record PetstoreClient.Models.UploadPetDocumentRequest : System.IEquatable<PetstoreClient.Models.UploadPetDocumentRequest>, System.Text.Json.Serialization.IJsonOnDeserialized
 public record PetstoreClient.Models.UpstreamFailure : System.IEquatable<PetstoreClient.Models.UpstreamFailure>
+public record PetstoreClient.Models.WeeklyRestriction : System.IEquatable<PetstoreClient.Models.WeeklyRestriction>
 public record PetstoreClient.Models.WetFood : PetstoreClient.Models.PetFood, System.IEquatable<PetstoreClient.Models.WetFood>
 public record PetstoreClient.Models.WireNameShapes : System.IEquatable<PetstoreClient.Models.WireNameShapes>
 public record PetstoreClient.Models.Workspace : System.IEquatable<PetstoreClient.Models.Workspace>

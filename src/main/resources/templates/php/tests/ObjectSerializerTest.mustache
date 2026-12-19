@@ -3538,6 +3538,58 @@ test('an absent field decodes to its declared schema default', function (): void
     expect($decoded->retries)->toBe(3);
 })->group('serialization096');
 
+test('a nullable property that is explicitly null holds null and is not replaced by its default', function (): void {
+    /** @var Defaults $decoded */
+    $decoded = ObjectSerializer::deserialize('{"label":null}', Defaults::class);
+    \assert($decoded instanceof Defaults);
+    expect($decoded->label)->toBeNull();
+})->group('models711');
+
+test('a nullable property decoded with a value holds that value', function (): void {
+    /** @var Defaults $decoded */
+    $decoded = ObjectSerializer::deserialize('{"label":"kept"}', Defaults::class);
+    \assert($decoded instanceof Defaults);
+    expect($decoded->label)->toBe('kept');
+})->group('models712');
+
+test('a nullable property that holds null is written as null', function (): void {
+    /** @var Defaults $decoded */
+    $decoded = ObjectSerializer::deserialize('{"label":null}', Defaults::class);
+    \assert($decoded instanceof Defaults);
+    /** @var array<string, mixed> $wire */
+    $wire = json_decode(ObjectSerializer::serialize($decoded), true);
+    expect(array_key_exists('label', $wire))->toBeTrue();
+    expect($wire['label'])->toBeNull();
+})->group('models714');
+
+test('a nullable property that holds a value is written as the JSON of that value', function (): void {
+    /** @var Defaults $decoded */
+    $decoded = ObjectSerializer::deserialize('{"label":"kept"}', Defaults::class);
+    \assert($decoded instanceof Defaults);
+    /** @var array<string, mixed> $wire */
+    $wire = json_decode(ObjectSerializer::serialize($decoded), true);
+    expect($wire['label'])->toBe('kept');
+})->group('models715');
+
+test('a JSON null read and written again stays null and does not become the default', function (): void {
+    /** @var Defaults $once */
+    $once = ObjectSerializer::deserialize('{"label":null}', Defaults::class);
+    /** @var Defaults $again */
+    $again = ObjectSerializer::deserialize(ObjectSerializer::serialize($once), Defaults::class);
+    \assert($again instanceof Defaults);
+    expect($again->label)->toBeNull();
+})->group('models716');
+
+test('a JSON value decodes to a nullable property that holds that value and encodes back unchanged', function (): void {
+    /** @var Defaults $decoded */
+    $decoded = ObjectSerializer::deserialize('{"label":"kept"}', Defaults::class);
+    \assert($decoded instanceof Defaults);
+    expect($decoded->label)->toBe('kept');
+    /** @var array<string, mixed> $wire */
+    $wire = json_decode(ObjectSerializer::serialize($decoded), true);
+    expect($wire['label'])->toBe('kept');
+})->group('models718');
+
 test('an enum field with a schema default is written with that default when serialized', function (): void {
     /** @var Order $order */
     $order = ObjectSerializer::deserialize('{"id":10,"petId":198772}', Order::class);

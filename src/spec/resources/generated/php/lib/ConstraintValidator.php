@@ -70,6 +70,10 @@ final class ConstraintValidator
             self::checkAllowanceTier($value, $prefix);
             return;
         }
+        if ($value instanceof \PetstoreClient\Models\DayRestriction) {
+            self::checkDayRestriction($value, $prefix);
+            return;
+        }
         if ($value instanceof \PetstoreClient\Models\DossierLetter) {
             self::checkDossierLetter($value, $prefix);
             return;
@@ -150,6 +154,10 @@ final class ConstraintValidator
         }
         if ($value instanceof \PetstoreClient\Models\Quota) {
             self::checkQuota($value, $prefix);
+            return;
+        }
+        if ($value instanceof \PetstoreClient\Models\WeeklyRestriction) {
+            self::checkWeeklyRestriction($value, $prefix);
             return;
         }
         if ($value instanceof \PetstoreClient\Models\WireNameShapes) {
@@ -358,6 +366,27 @@ final class ConstraintValidator
             $path = self::join($prefix, 'serial');
             if ($property > 18014398509481983) {
                 self::refuse($path, 'must be less than or equal to 18014398509481983');
+            }
+        }
+    }
+
+    /**
+     * Check a value of the DayRestriction model.
+     *
+     * @param \PetstoreClient\Models\DayRestriction $value  the value
+     * @param string $prefix the path of the value in the body, empty at the root
+     * @throws \InvalidArgumentException naming the path and the rule of the first violation
+     */
+    private static function checkDayRestriction(\PetstoreClient\Models\DayRestriction $value, string $prefix): void
+    {
+        $property = $value->startDayOfWeek;
+        if ($property !== null) {
+            $path = self::join($prefix, 'start_day_of_week');
+            if ($property < 1) {
+                self::refuse($path, 'must be greater than or equal to 1');
+            }
+            if ($property > 7) {
+                self::refuse($path, 'must be less than or equal to 7');
             }
         }
     }
@@ -759,6 +788,28 @@ final class ConstraintValidator
         foreach ($property as $item) {
             self::checkModel($item, $path . '[' . $index . ']');
             ++$index;
+        }
+    }
+
+    /**
+     * Check a value of the WeeklyRestriction model.
+     *
+     * @param \PetstoreClient\Models\WeeklyRestriction $value  the value
+     * @param string $prefix the path of the value in the body, empty at the root
+     * @throws \InvalidArgumentException naming the path and the rule of the first violation
+     */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    private static function checkWeeklyRestriction(\PetstoreClient\Models\WeeklyRestriction $value, string $prefix): void
+    {
+        $property = $value->startDayOfWeek;
+        if ($property !== null) {
+            $path = self::join($prefix, 'start_day_of_week');
+            if ($property < 1) {
+                self::refuse($path, 'must be greater than or equal to 1');
+            }
+            if ($property > 7) {
+                self::refuse($path, 'must be less than or equal to 7');
+            }
         }
     }
 

@@ -428,4 +428,18 @@ class BetterSwiftCodegenTest {
         assertEquals(List.of("<d>"), cursor.get("swiftDocs"));
         assertEquals(List.of(true), cursor.get("swiftDeprecations"));
     }
+
+    @Test
+    @DisplayName("a model named like an Objective-C runtime type is listed once, in name order")
+    void appleRuntimeAliases() {
+        assertEquals(
+                List.of(Map.of("name", "Category"), Map.of("name", "Protocol")),
+                BetterSwiftCodegen.appleRuntimeAliases(List.of("Pet", "Protocol", "Category", "Category")));
+    }
+
+    @Test
+    @DisplayName("a model with no Objective-C runtime name needs no alias")
+    void noAppleRuntimeAliases() {
+        assertEquals(List.of(), BetterSwiftCodegen.appleRuntimeAliases(List.of("Pet", "Tag", "Task")));
+    }
 }

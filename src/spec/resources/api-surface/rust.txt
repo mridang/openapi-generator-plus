@@ -1002,6 +1002,7 @@ field petstore::models::ConstChildB::object: String
 field petstore::models::Counters::additional_properties: HashMap<String, i32>
 field petstore::models::Counters::label: Option<String>
 field petstore::models::CrewRoster::names: Vec<String>
+field petstore::models::DayRestriction::start_day_of_week: Option<i64>
 field petstore::models::DecimalContainers::amounts: Option<Vec<rust_decimal::Decimal>>
 field petstore::models::DecimalContainers::amounts_by_name: Option<HashMap<String, rust_decimal::Decimal>>
 field petstore::models::DecimalContainers::unique_amounts: Option<HashSet<rust_decimal::Decimal>>
@@ -1404,6 +1405,7 @@ field petstore::models::UploadPetDocumentRequest::swatch: Option<petstore::model
 field petstore::models::UploadPetDocumentRequest::taken_at: Option<petstore::date_time::DateTime>
 field petstore::models::UpstreamFailure::code: Option<i32>
 field petstore::models::UpstreamFailure::message: Option<String>
+field petstore::models::WeeklyRestriction::start_day_of_week: Option<i64>
 field petstore::models::WetFood::food_type: String
 field petstore::models::WetFood::volume_ml: i32
 field petstore::models::WireNameShapes::a_b: Option<String>
@@ -2828,6 +2830,8 @@ fn petstore::models::Counters::with_label(self, String) -> Self
 fn petstore::models::Coverage::all_values() -> Vec<petstore::models::Coverage>
 fn petstore::models::CrewRoster::new(Vec<String>) -> Self
 fn petstore::models::CrewRoster::with_names(self, Vec<String>) -> Self
+fn petstore::models::DayRestriction::new() -> Self
+fn petstore::models::DayRestriction::with_start_day_of_week(self, i64) -> Self
 fn petstore::models::DecimalContainers::new() -> Self
 fn petstore::models::DecimalContainers::with_amounts(self, Vec<rust_decimal::Decimal>) -> Self
 fn petstore::models::DecimalContainers::with_amounts_by_name(self, HashMap<String, rust_decimal::Decimal>) -> Self
@@ -3365,6 +3369,8 @@ fn petstore::models::UploadPetDocumentRequest::with_taken_at(self, petstore::dat
 fn petstore::models::UpstreamFailure::new() -> Self
 fn petstore::models::UpstreamFailure::with_code(self, i32) -> Self
 fn petstore::models::UpstreamFailure::with_message(self, String) -> Self
+fn petstore::models::WeeklyRestriction::new() -> Self
+fn petstore::models::WeeklyRestriction::with_start_day_of_week(self, i64) -> Self
 fn petstore::models::WetFood::new(i32) -> Self
 fn petstore::models::WetFood::with_volume_ml(self, i32) -> Self
 fn petstore::models::WireNameShapes::new() -> Self
@@ -3665,6 +3671,7 @@ impl Clone for petstore::models::CountShelvesResponse
 impl Clone for petstore::models::Counters
 impl Clone for petstore::models::Coverage
 impl Clone for petstore::models::CrewRoster
+impl Clone for petstore::models::DayRestriction
 impl Clone for petstore::models::DecimalContainers
 impl Clone for petstore::models::Default
 impl Clone for petstore::models::DefaultedUnionHolder
@@ -3882,6 +3889,7 @@ impl Clone for petstore::models::UploadPetDocumentRequest
 impl Clone for petstore::models::UploadPetDocumentRequestDocumentTypeEnum
 impl Clone for petstore::models::UpstreamFailure
 impl Clone for petstore::models::Vehicle
+impl Clone for petstore::models::WeeklyRestriction
 impl Clone for petstore::models::WetFood
 impl Clone for petstore::models::WireNameShapes
 impl Clone for petstore::models::Workspace
@@ -4173,6 +4181,7 @@ impl Debug for petstore::models::CountShelvesResponse
 impl Debug for petstore::models::Counters
 impl Debug for petstore::models::Coverage
 impl Debug for petstore::models::CrewRoster
+impl Debug for petstore::models::DayRestriction
 impl Debug for petstore::models::DecimalContainers
 impl Debug for petstore::models::Default
 impl Debug for petstore::models::DefaultedUnionHolder
@@ -4390,6 +4399,7 @@ impl Debug for petstore::models::UploadPetDocumentRequest
 impl Debug for petstore::models::UploadPetDocumentRequestDocumentTypeEnum
 impl Debug for petstore::models::UpstreamFailure
 impl Debug for petstore::models::Vehicle
+impl Debug for petstore::models::WeeklyRestriction
 impl Debug for petstore::models::WetFood
 impl Debug for petstore::models::WireNameShapes
 impl Debug for petstore::models::Workspace
@@ -4562,6 +4572,7 @@ impl Default for petstore::models::ConstChildBObjectEnum
 impl Default for petstore::models::Counters
 impl Default for petstore::models::Coverage
 impl Default for petstore::models::CrewRoster
+impl Default for petstore::models::DayRestriction
 impl Default for petstore::models::DecimalContainers
 impl Default for petstore::models::Default
 impl Default for petstore::models::DefaultedUnionHolder
@@ -4754,6 +4765,7 @@ impl Default for petstore::models::UploadPetCertificateRequest
 impl Default for petstore::models::UploadPetDocumentRequest
 impl Default for petstore::models::UploadPetDocumentRequestDocumentTypeEnum
 impl Default for petstore::models::UpstreamFailure
+impl Default for petstore::models::WeeklyRestriction
 impl Default for petstore::models::WetFood
 impl Default for petstore::models::WireNameShapes
 impl Default for petstore::models::Workspace
@@ -4924,6 +4936,7 @@ impl Eq for petstore::models::ConstChildBObjectEnum
 impl Eq for petstore::models::ConstUnion
 impl Eq for petstore::models::Coverage
 impl Eq for petstore::models::CrewRoster
+impl Eq for petstore::models::DayRestriction
 impl Eq for petstore::models::Default
 impl Eq for petstore::models::DefaultedUnionHolder
 impl Eq for petstore::models::DefaultsMeasure
@@ -5090,6 +5103,7 @@ impl Eq for petstore::models::UploadPetDocumentRequest
 impl Eq for petstore::models::UploadPetDocumentRequestDocumentTypeEnum
 impl Eq for petstore::models::UpstreamFailure
 impl Eq for petstore::models::Vehicle
+impl Eq for petstore::models::WeeklyRestriction
 impl Eq for petstore::models::WetFood
 impl Eq for petstore::models::WireNameShapes
 impl Eq for petstore::models::WorkspaceChannels
@@ -5233,6 +5247,7 @@ impl Hash for petstore::models::ConstChildBObjectEnum
 impl Hash for petstore::models::ConstUnion
 impl Hash for petstore::models::Coverage
 impl Hash for petstore::models::CrewRoster
+impl Hash for petstore::models::DayRestriction
 impl Hash for petstore::models::Default
 impl Hash for petstore::models::DefaultedUnionHolder
 impl Hash for petstore::models::DefaultsMeasure
@@ -5399,6 +5414,7 @@ impl Hash for petstore::models::UploadPetDocumentRequest
 impl Hash for petstore::models::UploadPetDocumentRequestDocumentTypeEnum
 impl Hash for petstore::models::UpstreamFailure
 impl Hash for petstore::models::Vehicle
+impl Hash for petstore::models::WeeklyRestriction
 impl Hash for petstore::models::WetFood
 impl Hash for petstore::models::WireNameShapes
 impl Hash for petstore::models::WorkspaceChannels
@@ -5473,6 +5489,7 @@ impl PartialEq for petstore::models::CountShelvesResponse
 impl PartialEq for petstore::models::Counters
 impl PartialEq for petstore::models::Coverage
 impl PartialEq for petstore::models::CrewRoster
+impl PartialEq for petstore::models::DayRestriction
 impl PartialEq for petstore::models::DecimalContainers
 impl PartialEq for petstore::models::Default
 impl PartialEq for petstore::models::DefaultedUnionHolder
@@ -5690,6 +5707,7 @@ impl PartialEq for petstore::models::UploadPetDocumentRequest
 impl PartialEq for petstore::models::UploadPetDocumentRequestDocumentTypeEnum
 impl PartialEq for petstore::models::UpstreamFailure
 impl PartialEq for petstore::models::Vehicle
+impl PartialEq for petstore::models::WeeklyRestriction
 impl PartialEq for petstore::models::WetFood
 impl PartialEq for petstore::models::WireNameShapes
 impl PartialEq for petstore::models::Workspace
@@ -5764,6 +5782,7 @@ impl StructuralPartialEq for petstore::models::CountShelvesResponse
 impl StructuralPartialEq for petstore::models::Counters
 impl StructuralPartialEq for petstore::models::Coverage
 impl StructuralPartialEq for petstore::models::CrewRoster
+impl StructuralPartialEq for petstore::models::DayRestriction
 impl StructuralPartialEq for petstore::models::DecimalContainers
 impl StructuralPartialEq for petstore::models::Default
 impl StructuralPartialEq for petstore::models::DefaultedUnionHolder
@@ -5981,6 +6000,7 @@ impl StructuralPartialEq for petstore::models::UploadPetDocumentRequest
 impl StructuralPartialEq for petstore::models::UploadPetDocumentRequestDocumentTypeEnum
 impl StructuralPartialEq for petstore::models::UpstreamFailure
 impl StructuralPartialEq for petstore::models::Vehicle
+impl StructuralPartialEq for petstore::models::WeeklyRestriction
 impl StructuralPartialEq for petstore::models::WetFood
 impl StructuralPartialEq for petstore::models::WireNameShapes
 impl StructuralPartialEq for petstore::models::Workspace
@@ -6083,6 +6103,7 @@ impl petstore::auth::HttpAwareAuthenticator for petstore::auth::oauth::OpenIdCon
 impl petstore::constraint_validator::Validated(private) for petstore::models::Allowance
 impl petstore::constraint_validator::Validated(private) for petstore::models::AllowanceBadge
 impl petstore::constraint_validator::Validated(private) for petstore::models::AllowanceTier
+impl petstore::constraint_validator::Validated(private) for petstore::models::DayRestriction
 impl petstore::constraint_validator::Validated(private) for petstore::models::DossierLetter
 impl petstore::constraint_validator::Validated(private) for petstore::models::DossierParcel
 impl petstore::constraint_validator::Validated(private) for petstore::models::DossierSigner
@@ -6103,6 +6124,7 @@ impl petstore::constraint_validator::Validated(private) for petstore::models::Pe
 impl petstore::constraint_validator::Validated(private) for petstore::models::PetWithOwner
 impl petstore::constraint_validator::Validated(private) for petstore::models::PriceBounds
 impl petstore::constraint_validator::Validated(private) for petstore::models::Quota
+impl petstore::constraint_validator::Validated(private) for petstore::models::WeeklyRestriction
 impl petstore::constraint_validator::Validated(private) for petstore::models::WireNameShapes
 impl petstore::errors::ApiErrorInfo for petstore::errors::AccessRefusalException
 impl petstore::errors::ApiErrorInfo for petstore::errors::ApiException
@@ -6228,6 +6250,7 @@ impl serde::Serialize for petstore::models::CountShelvesResponse
 impl serde::Serialize for petstore::models::Counters
 impl serde::Serialize for petstore::models::Coverage
 impl serde::Serialize for petstore::models::CrewRoster
+impl serde::Serialize for petstore::models::DayRestriction
 impl serde::Serialize for petstore::models::DecimalContainers
 impl serde::Serialize for petstore::models::Default
 impl serde::Serialize for petstore::models::DefaultedUnionHolder
@@ -6445,6 +6468,7 @@ impl serde::Serialize for petstore::models::UploadPetDocumentRequest
 impl serde::Serialize for petstore::models::UploadPetDocumentRequestDocumentTypeEnum
 impl serde::Serialize for petstore::models::UpstreamFailure
 impl serde::Serialize for petstore::models::Vehicle
+impl serde::Serialize for petstore::models::WeeklyRestriction
 impl serde::Serialize for petstore::models::WetFood
 impl serde::Serialize for petstore::models::WireNameShapes
 impl serde::Serialize for petstore::models::Workspace
@@ -6505,6 +6529,7 @@ impl<'de> serde::Deserialize<'de> for petstore::models::CountShelvesResponse
 impl<'de> serde::Deserialize<'de> for petstore::models::Counters
 impl<'de> serde::Deserialize<'de> for petstore::models::Coverage
 impl<'de> serde::Deserialize<'de> for petstore::models::CrewRoster
+impl<'de> serde::Deserialize<'de> for petstore::models::DayRestriction
 impl<'de> serde::Deserialize<'de> for petstore::models::DecimalContainers
 impl<'de> serde::Deserialize<'de> for petstore::models::Default
 impl<'de> serde::Deserialize<'de> for petstore::models::DefaultedUnionHolder
@@ -6722,6 +6747,7 @@ impl<'de> serde::Deserialize<'de> for petstore::models::UploadPetDocumentRequest
 impl<'de> serde::Deserialize<'de> for petstore::models::UploadPetDocumentRequestDocumentTypeEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::UpstreamFailure
 impl<'de> serde::Deserialize<'de> for petstore::models::Vehicle
+impl<'de> serde::Deserialize<'de> for petstore::models::WeeklyRestriction
 impl<'de> serde::Deserialize<'de> for petstore::models::WetFood
 impl<'de> serde::Deserialize<'de> for petstore::models::WireNameShapes
 impl<'de> serde::Deserialize<'de> for petstore::models::Workspace
@@ -7110,6 +7136,7 @@ struct petstore::models::ConstChildA
 struct petstore::models::ConstChildB
 struct petstore::models::Counters
 struct petstore::models::CrewRoster
+struct petstore::models::DayRestriction
 struct petstore::models::DecimalContainers
 struct petstore::models::Default
 struct petstore::models::DefaultedUnionHolder
@@ -7262,6 +7289,7 @@ struct petstore::models::UniqueRosters
 struct petstore::models::UploadPetCertificateRequest
 struct petstore::models::UploadPetDocumentRequest
 struct petstore::models::UpstreamFailure
+struct petstore::models::WeeklyRestriction
 struct petstore::models::WetFood
 struct petstore::models::WireNameShapes
 struct petstore::models::Workspace
