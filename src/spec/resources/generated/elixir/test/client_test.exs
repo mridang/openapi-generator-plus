@@ -1269,6 +1269,9 @@ defmodule PetstoreClient.ClientTest do
     assert :list_native_amounts in store_listed
     assert :list_native_amounts! in store_listed
     assert :list_native_amounts_with_http_info in store_listed
+    assert :lookup_account in store_listed
+    assert :lookup_account! in store_listed
+    assert :lookup_account_with_http_info in store_listed
     assert :options_memo in store_listed
     assert :options_memo! in store_listed
     assert :options_memo_with_http_info in store_listed

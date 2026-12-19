@@ -3567,6 +3567,155 @@ impl StoreApi {
             .await
     }
 
+    /// Looks an account up by a password-formatted query and header value
+    /// * `options`: Options for query, header, form, and cookie parameters.
+    pub async fn lookup_account(
+        &self,
+        options: Option<&LookupAccountOptions>,
+    ) -> Result<Account, crate::Error> {
+        let result = self.lookup_account_with_http_info(options).await?;
+        /* convenience-empty-body-handling: a body-returning operation that
+         * receives no decodable body must surface the SDK's typed ApiException
+         * (not a silent null / zero value), matching the other SDKs. */
+        let status_code = result.status_code();
+        let raw_body = result.raw_body().to_string();
+        let headers = result.headers().clone();
+        match result.into_data() {
+            Some(data) => Ok(data),
+            None => Err(crate::Error::from(ApiException::new(
+                status_code,
+                "Expected a response body for lookup_account but received none".to_string(),
+                Some(headers),
+                Some(raw_body),
+            ))),
+        }
+    }
+
+    /// Performs the lookup_account operation and returns the full API result.
+    pub async fn lookup_account_with_http_info(
+        &self,
+        options: Option<&LookupAccountOptions>,
+    ) -> Result<ApiResult<Account>, crate::Error> {
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
+         * application/json, is the default
+         * and this operation declares no alternative to select. */
+        self.lookup_account_invoke(options, None)
+            .await
+            .map_err(crate::Error::from)
+    }
+
+    /// Shared implementation for the lookup_account operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn lookup_account_invoke(
+        &self,
+        options: Option<&LookupAccountOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> Result<ApiResult<Account>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
+        let mut path = "/store/account/lookup".to_string();
+
+        let mut query_params: Vec<(String, String, bool)> = Vec::new();
+        /* Required query parameter: the caller must supply it via Options. A
+         * missing Options is a programming error and is rejected up front,
+         * matching the required-param validation the other SDKs perform. */
+        let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
+            Box::new(
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
+                    format!(
+                        "Missing the required parameter '{}' when calling StoreApi.lookup_account",
+                        "passphrase"
+                    ),
+                ),
+            )
+        })?;
+        /* An object-valued parameter in form style with explode=true becomes one
+         * `name=value` pair per property, in declaration order (D47). */
+        let object_pairs = object_serializer::object_query_pairs(&opts.passphrase, "form", true)?;
+        if let Some(pairs) = object_pairs {
+            for (k, v) in pairs {
+                query_params.push((k, v, false));
+            }
+        } else if let Some(serialized) = value_serializer::serialize_styled(
+            "passphrase",
+            Some(&object_serializer::stringify_param(
+                &opts.passphrase,
+                "form",
+                true,
+            )?),
+            None,
+            "query",
+            "crate::secret_string::SecretString",
+            "",
+            "form",
+            true,
+        ) {
+            match serialized {
+                SerializedValue::Single(v) => {
+                    query_params.push(("passphrase".to_string(), v, false));
+                }
+                SerializedValue::Multi(values) => {
+                    for v in values {
+                        query_params.push(("passphrase".to_string(), v, false));
+                    }
+                }
+            }
+        }
+
+        let mut header_params: HashMap<String, String> = HashMap::new();
+        if let Some(opts) = options {
+            if let Some(ref val) = opts.x_account_pin {
+                if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
+                    "X-Account-Pin",
+                    Some(&object_serializer::stringify_param(val, "simple", false)?),
+                    None,
+                    "header",
+                    "crate::secret_string::SecretString",
+                    "",
+                    "simple",
+                    false,
+                ) {
+                    header_params.insert("X-Account-Pin".to_string(), v);
+                }
+            }
+        }
+
+        let request_body: Option<Vec<u8>> = None;
+        let multipart: Option<Vec<(String, MultipartValue)>> = None;
+
+        let ordered_multipart = None;
+        let params = InvokeApiParams {
+            operation: "StoreApi.lookup_account",
+            method: "GET",
+            path: &path,
+            operation_id: "lookupAccount",
+            url_template: "/store/account/lookup",
+            query_params,
+            header_params,
+            body: request_body,
+            source: None,
+            multipart,
+            ordered_multipart,
+            accepts: vec!["application/json"],
+            content_type: request_content_type,
+            return_type: "Account",
+            call: options.map(|o| o.call_options()).unwrap_or_default(),
+            error_schemas: &[],
+            /* security-none suppression: this operation is declared
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
+
+        self.base.invoke_api_for_result::<Account>(params).await
+    }
+
     /// Lists the methods a memo accepts with an OPTIONS request
     /// Revisions of one memo, read and changed with the less common HTTP methods.
     /// * `memo_id`: The memo whose revisions are read or changed
@@ -5412,6 +5561,14 @@ pub trait StoreApiTrait {
         &self,
         options: Option<&ListNativeAmountsOptions>,
     ) -> impl Future<Output = Result<ApiResult<Vec<rust_decimal::Decimal>>, crate::Error>>;
+    fn lookup_account(
+        &self,
+        options: Option<&LookupAccountOptions>,
+    ) -> impl Future<Output = Result<Account, crate::Error>>;
+    fn lookup_account_with_http_info(
+        &self,
+        options: Option<&LookupAccountOptions>,
+    ) -> impl Future<Output = Result<ApiResult<Account>, crate::Error>>;
     fn options_memo(
         &self,
         memo_id: String,
@@ -5966,6 +6123,19 @@ impl StoreApiTrait for StoreApi {
         options: Option<&ListNativeAmountsOptions>,
     ) -> impl Future<Output = Result<ApiResult<Vec<rust_decimal::Decimal>>, crate::Error>> {
         StoreApi::list_native_amounts_with_http_info(self, options)
+    }
+    fn lookup_account(
+        &self,
+        options: Option<&LookupAccountOptions>,
+    ) -> impl Future<Output = Result<Account, crate::Error>> {
+        StoreApi::lookup_account(self, options)
+    }
+
+    fn lookup_account_with_http_info(
+        &self,
+        options: Option<&LookupAccountOptions>,
+    ) -> impl Future<Output = Result<ApiResult<Account>, crate::Error>> {
+        StoreApi::lookup_account_with_http_info(self, options)
     }
     fn options_memo(
         &self,

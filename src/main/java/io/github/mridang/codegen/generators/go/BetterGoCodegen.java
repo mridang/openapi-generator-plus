@@ -482,6 +482,8 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 filePlan.add("paginator.mustache", "pkg", "paginator.go");
                 filePlan.add("link_header.mustache", "pkg", "link_header.go");
                 filePlan.add("byte_stream.mustache", "pkg", "byte_stream.go");
+                filePlan.add("secret_string.mustache", "pkg", "secret_string.go");
+                filePlan.add("secret/secret_string.mustache", "pkg/secret", "secret_string.go");
                 filePlan.add("event_stream.mustache", "pkg", "event_stream.go");
                 filePlan.add(
                         "server_sent_event.mustache", "pkg", "server_sent_event.go");
@@ -793,6 +795,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         });
         filePlan.when(FileCondition.TESTS, () -> {
         filePlan.when(FileCondition.BASIC, () -> {
+            filePlan.add("test/secret_string_test.mustache", "test", "secret_string_test.go");
             filePlan.add(
                             "test/basic_authenticator_test.mustache",
                             "test",
@@ -1737,10 +1740,10 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     /** How a model writes the fields it masks, replaces and presets, by whether the field is a pointer. */
     @Override
     protected PresenceSyntax fieldSyntax() {
-        final String maskPointer = "\tif masked.%{name} != nil {\n\t\tmask := \"***\"\n"
+        final String maskPointer = "\tif masked.%{name} != nil {\n\t\tmask := secret.NewSecretString(\"***\")\n"
                 + "\t\tmasked.%{name} = &mask\n\t}";
         return new PresenceSyntax()
-                .form("mask", "required", "\tmasked.%{name} = \"***\"")
+                .form("mask", "required", "\tmasked.%{name} = secret.NewSecretString(\"***\")")
                 .form("mask", "nullable", maskPointer)
                 .form("mask", "optional", maskPointer)
                 .form("with", "required", "\to.%{name} = value")

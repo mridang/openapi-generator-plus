@@ -612,7 +612,7 @@ class TestBasicSchemeAuthenticator:
         )
 
         assert authenticator.username == "explicit-user"
-        assert authenticator.password == "explicit-pass"
+        assert authenticator.password.expose() == "explicit-pass"
 
     @pytest.mark.bhv("langpython192")
     def test_the_environment_supplies_the_username_and_password(
@@ -623,7 +623,7 @@ class TestBasicSchemeAuthenticator:
         authenticator = _scheme_class(module, name)(HOST)
 
         assert authenticator.username == "value-" + variables[0][1]
-        assert authenticator.password == "value-" + variables[1][1]
+        assert authenticator.password.expose() == "value-" + variables[1][1]
 
     @pytest.mark.bhv("authbasic019")
     def test_generated_basic_scheme_wrappers_emit_the_same_basic_header_as_the_base_authenticator(
@@ -660,7 +660,7 @@ class TestApiKeySchemeAuthenticator:
 
         authenticator = _scheme_class(module, name)(HOST, "explicit")
 
-        assert authenticator.api_key == "explicit"
+        assert authenticator.api_key.expose() == "explicit"
 
     @pytest.mark.bhv("langpython193")
     def test_the_environment_supplies_the_key(
@@ -670,7 +670,7 @@ class TestApiKeySchemeAuthenticator:
 
         authenticator = _scheme_class(module, name)(HOST)
 
-        assert authenticator.api_key == "from-environment"
+        assert authenticator.api_key.expose() == "from-environment"
 
     @pytest.mark.bhv("authapikey021")
     def test_an_api_key_is_read_from_the_environment_when_none_is_passed_and_a_passed_key_wins(
@@ -682,8 +682,10 @@ class TestApiKeySchemeAuthenticator:
     ) -> None:
         environment.set(variables[0][1], "from-environment")
 
-        assert _scheme_class(module, name)(HOST).api_key == "from-environment"
-        assert _scheme_class(module, name)(HOST, "explicit").api_key == "explicit"
+        assert _scheme_class(module, name)(HOST).api_key.expose() == "from-environment"
+        assert (
+            _scheme_class(module, name)(HOST, "explicit").api_key.expose() == "explicit"
+        )
 
     @pytest.mark.bhv("authscheme012")
     def test_an_empty_api_key_scheme_environment_variable_counts_as_unset_and_fails_naming_it(

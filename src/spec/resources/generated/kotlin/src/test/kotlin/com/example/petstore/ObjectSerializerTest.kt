@@ -3635,12 +3635,12 @@ class ObjectSerializerTest {
             val json =
                 serializer.serialize(
                     com.example.petstore.models
-                        .Account(username = "u", password = "p"),
+                        .Account(username = "u", password = SecretString("p")),
                 )
             assertTrue(json.contains("\"password\":\"p\""), json)
             val withPassword =
                 serializer.deserialize<com.example.petstore.models.Account>("{\"id\":7,\"username\":\"u\",\"password\":\"p\"}")
-            assertEquals("p", withPassword!!.password)
+            assertEquals("p", withPassword!!.password!!.expose())
         }
 
         @Test
@@ -3669,13 +3669,13 @@ class ObjectSerializerTest {
             val json =
                 serializer.serialize(
                     com.example.petstore.models
-                        .Account(id = 7, username = "u", password = "p"),
+                        .Account(id = 7, username = "u", password = SecretString("p")),
                 )
             assertTrue(json.contains("\"id\":7"), json)
             assertTrue(json.contains("\"password\":\"p\""), json)
             val back = serializer.deserialize<com.example.petstore.models.Account>(json)
             assertEquals(7L, back!!.id)
-            assertEquals("p", back.password)
+            assertEquals("p", back.password!!.expose())
         }
 
         @Test
@@ -3693,7 +3693,7 @@ class ObjectSerializerTest {
             val json =
                 serializer.serialize(
                     com.example.petstore.models
-                        .Account(username = "u", password = "p"),
+                        .Account(username = "u", password = SecretString("p")),
                 )
             assertTrue(json.contains("\"password\":\"p\""), json)
         }
@@ -3720,10 +3720,19 @@ class ObjectSerializerTest {
         fun passwordIsRedactedInToString() {
             val account =
                 com.example.petstore.models
-                    .Account(username = "u", password = "hunter2")
+                    .Account(username = "u", password = SecretString("hunter2"))
             assertFalse(account.toString().contains("hunter2"), account.toString())
             assertTrue(account.toString().contains("password=***"), account.toString())
             assertTrue(serializer.serialize(account).contains("\"password\":\"hunter2\""))
+        }
+
+        @Test
+        @Tag("secretparam001")
+        @DisplayName("a password parameter is sent as its plain value and shows the placeholder in its text")
+        fun aPasswordParameterIsSentAsItsPlainValueAndShowsThePlaceholderInItsText() {
+            val secret = SecretString("hunter2")
+            assertEquals("hunter2", serializer.stringify(secret))
+            assertEquals("***", secret.toString())
         }
 
         @Test
@@ -5177,7 +5186,7 @@ class ObjectSerializerTest {
         runBlocking<Unit> {
             val user =
                 com.example.petstore.models
-                    .Account(username = "u", password = "hunter2")
+                    .Account(username = "u", password = SecretString("hunter2"))
             assertFalse(user.toString().contains("hunter2"), user.toString())
             assertTrue(serializer.serialize(user).contains("hunter2"))
         }

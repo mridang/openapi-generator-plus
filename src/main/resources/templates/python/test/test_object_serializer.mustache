@@ -7,7 +7,8 @@ from typing import Any, cast
 from decimal import Decimal
 import pytest
 from faker import Faker
-from pydantic import SecretStr, ValidationError
+from pydantic import ValidationError
+from {{packageName}}.secret_string import SecretString
 from {{packageName}}.errors import {{errorPrefix}}Exception
 from {{packageName}}.errors import SerializationException
 from {{packageName}}.object_serializer import ObjectSerializer
@@ -894,6 +895,12 @@ class TestStringify:
         data = b'\xff\x80\x00'
         assert ObjectSerializer()._deserialize(ObjectSerializer.stringify(data), 'bytes') == data
 
+    @pytest.mark.bhv("secretparam001")
+    def test_a_password_parameter_is_sent_as_its_plain_value_and_shows_the_placeholder_in_its_text(self) -> None:
+        secret = SecretString('hunter2')
+        assert ObjectSerializer.stringify(secret) == 'hunter2'
+        assert str(secret) == '{{secretPlaceholder}}'
+
     @pytest.mark.bhv("serializationobject110")
     def test_null_returns_empty_string_when_stringified(self) -> None:
         assert ObjectSerializer.stringify(None) == ''
@@ -1118,7 +1125,7 @@ class TestSerialize:
     def test_a_password_property_is_masked_in_the_string_and_debug_forms_of_a_model(self) -> None:
         from {{packageName}}.models.account import Account
 
-        account = Account(username='u', password=SecretStr('p-secret-value'))
+        account = Account(username='u', password=SecretString('p-secret-value'))
         assert 'p-secret-value' not in repr(account)
         assert 'p-secret-value' not in str(account)
         assert '"password":"p-secret-value"' in ObjectSerializer().serialize(account)
@@ -3433,7 +3440,7 @@ class TestPasswordFormatSendsTheRealValue:
     def test_a_password_format_property_is_masked_in_to_string_and_kept_on_the_wire(self) -> None:
         from {{packageName}}.models.account import Account
 
-        out = ObjectSerializer().serialize(Account(username="u", password=SecretStr("p")))
+        out = ObjectSerializer().serialize(Account(username="u", password=SecretString("p")))
 
         assert out == '{"username":"u","password":"p"}'
 
@@ -3441,7 +3448,7 @@ class TestPasswordFormatSendsTheRealValue:
     def test_a_write_only_property_is_serialized(self) -> None:
         from {{packageName}}.models.account import Account
 
-        out = ObjectSerializer().serialize(Account(username="u", password=SecretStr("p")))
+        out = ObjectSerializer().serialize(Account(username="u", password=SecretString("p")))
 
         assert '"password":"p"' in out
 
@@ -3449,7 +3456,7 @@ class TestPasswordFormatSendsTheRealValue:
     def test_a_read_only_or_write_only_property_has_no_wire_effect_and_is_read_and_written_like_others(self) -> None:
         from {{packageName}}.models.account import Account
 
-        written = ObjectSerializer().serialize(Account(id=7, username="u", password=SecretStr("p")))
+        written = ObjectSerializer().serialize(Account(id=7, username="u", password=SecretString("p")))
         assert '"id":7' in written
         assert '"password":"p"' in written
 
@@ -3462,7 +3469,7 @@ class TestPasswordFormatSendsTheRealValue:
     def test_repr_still_masks_the_password(self) -> None:
         from {{packageName}}.models.account import Account
 
-        assert "'p'" not in repr(Account(username="u", password=SecretStr("p")))
+        assert "'p'" not in repr(Account(username="u", password=SecretString("p")))
 
     @pytest.mark.bhv("serializationobject017")
     def test_a_write_only_property_is_decoded(self) -> None:
@@ -3474,7 +3481,7 @@ class TestPasswordFormatSendsTheRealValue:
 
         assert account is not None
         assert account.password is not None
-        assert account.password.get_secret_value() == "p"
+        assert account.password.{{secretAccessor}}() == "p"
 
 
 class TestPatternIsTheSpecRegex:

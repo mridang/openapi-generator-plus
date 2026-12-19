@@ -492,6 +492,11 @@ export class {{classname}}{{#vendorExtensions.nodeView.parentNames}} extends {{{
   @Transform(({ value }) => (typeof value === 'string' ? decodeBase64(value) : value), { toClassOnly: true })
   @Transform(({ value }) => (value instanceof Uint8Array ? encodeBase64(value) : value), { toPlainOnly: true })
 {{/bytesBlocks}}
+{{#secretBlocks}}
+  /** D288 — `format: password` round-trips {{secretTypeName}} <-> string at the serde boundary. */
+  @Transform(({ value }) => (typeof value === 'string' ? new {{secretTypeName}}(value) : value), { toClassOnly: true })
+  @Transform(({ value }) => (value instanceof {{secretTypeName}} ? value.{{secretAccessor}}() : value), { toPlainOnly: true })
+{{/secretBlocks}}
 {{#dateTimeBlocks}}
   @Type(() => Date)
   /* A JSON number or boolean is not a date-time: @Type(() => Date) would turn it
@@ -893,6 +898,13 @@ export class {{classname}}{{#vendorExtensions.nodeView.parentNames}} extends {{{
       throw new TypeError(`{{name}} must be a Decimal, got ${typeof this.{{name}}}`);
     }
 {{/vendorExtensions.nodeView.decimalStringBlocks}}
+{{#vendorExtensions.nodeView.secretBlocks}}
+    if (this.{{name}} != null && typeof this.{{name}} === 'string') {
+      Object.assign(this, { {{name}}: new {{secretTypeName}}(this.{{name}} as unknown as string) });
+    } else if (this.{{name}} != null && !(this.{{name}} instanceof {{secretTypeName}})) {
+      throw new TypeError(`{{name}} must be a string, got ${typeof this.{{name}}}`);
+    }
+{{/vendorExtensions.nodeView.secretBlocks}}
 {{#vendorExtensions.nodeView.bytesBlocks}}
     /**
      * 2.1 — format: byte. The wire form is base64; the model field is a

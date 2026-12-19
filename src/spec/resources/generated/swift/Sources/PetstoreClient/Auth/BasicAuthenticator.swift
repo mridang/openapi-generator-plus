@@ -13,7 +13,7 @@ import Foundation
 public class BasicAuthenticator: BaseAuthenticator, @unchecked Sendable {
   private let _host: String
   private let username: String
-  private let password: String
+  private let password: SecretString
 
   /// Creates an HTTP Basic authenticator.
   ///
@@ -55,8 +55,15 @@ public class BasicAuthenticator: BaseAuthenticator, @unchecked Sendable {
     }
     self._host = host
     self.username = username
-    self.password = password
+    self.password = SecretString(password)
     super.init()
+  }
+
+  /// Creates an HTTP Basic authenticator from a password held as a ``SecretString``.
+  ///
+  /// - Throws: ``ConfigurationException/invalidArgument(_:)`` like ``init(host:username:password:)``.
+  public convenience init(host: String, username: String, password: SecretString) throws {
+    try self.init(host: host, username: username, password: password.expose())
   }
 
   /// Returns the base URL of the API.
@@ -66,7 +73,7 @@ public class BasicAuthenticator: BaseAuthenticator, @unchecked Sendable {
 
   /// Returns the authentication headers to include in every request.
   override public func authHeaders() async -> [String: String] {
-    let credentials = "\(username):\(password)"
+    let credentials = "\(username):\(password.expose())"
     let encoded = Data(credentials.utf8).base64EncodedString()
     return ["Authorization": "Basic \(encoded)"]
   }

@@ -1,6 +1,7 @@
 {{>api_info}}
 
 import { BaseAuthenticator } from './base-authenticator{{importFileExtension}}';
+import { {{secretTypeName}} } from '../secret-string{{importFileExtension}}';
 import { resolveCredential } from './credentials{{importFileExtension}}';
 import type { CredentialProvider } from './credentials{{importFileExtension}}';
 
@@ -17,7 +18,7 @@ const TOKEN_VARIABLE = '{{envTokenVariable}}';
  */
 export class BearerAuthenticator extends BaseAuthenticator {
   private readonly host: string;
-  private readonly token: string | null;
+  private readonly token: {{secretTypeName}} | null;
   private readonly provider: CredentialProvider | null;
 
   /**
@@ -26,7 +27,7 @@ export class BearerAuthenticator extends BaseAuthenticator {
    *   read it from the environment
    * @throws TypeError if no token is supplied or the token is malformed
    */
-  constructor(host: string, token?: string | CredentialProvider) {
+  constructor(host: string, token?: string | {{secretTypeName}} | CredentialProvider) {
     super();
     this.host = host;
     if (typeof token === 'function') {
@@ -35,7 +36,8 @@ export class BearerAuthenticator extends BaseAuthenticator {
       return;
     }
     this.provider = null;
-    this.token = BearerAuthenticator.validated(resolveCredential(token, TOKEN_VARIABLE, 'Bearer token'));
+    const given = token instanceof {{secretTypeName}} ? token.{{secretAccessor}}() : token;
+    this.token = new {{secretTypeName}}(BearerAuthenticator.validated(resolveCredential(given, TOKEN_VARIABLE, 'Bearer token')));
   }
 
   /**
@@ -77,7 +79,7 @@ export class BearerAuthenticator extends BaseAuthenticator {
       }
       return BearerAuthenticator.header(supplied);
     }
-    return BearerAuthenticator.header(this.token!);
+    return BearerAuthenticator.header(this.token!.{{secretAccessor}}());
   }
 
   async getAuthHeadersAsync(): Promise<Record<string, string>> {

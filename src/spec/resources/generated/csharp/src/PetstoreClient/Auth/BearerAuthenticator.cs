@@ -16,7 +16,7 @@ namespace PetstoreClient.Auth;
 public class BearerAuthenticator : BaseAuthenticator
 {
     private readonly string _host;
-    private readonly string _token;
+    private readonly SecretString _token;
     private readonly Func<
         CancellationToken,
         global::System.Threading.Tasks.Task<string>
@@ -34,8 +34,16 @@ public class BearerAuthenticator : BaseAuthenticator
     {
         ValidateToken(token, nameof(token));
         _host = host;
-        _token = token;
+        _token = new SecretString(token);
     }
+
+    /// <summary>
+    /// Create a Bearer authenticator whose token is a secret. It is checked like a plain one.
+    /// </summary>
+    /// <param name="host">API base URL.</param>
+    /// <param name="token">The bearer token.</param>
+    public BearerAuthenticator(string host, SecretString token)
+        : this(host, (token ?? throw new ArgumentNullException(nameof(token))).Expose()) { }
 
     /// <summary>
     /// Create a Bearer authenticator whose token comes from a callback. The
@@ -51,7 +59,7 @@ public class BearerAuthenticator : BaseAuthenticator
     {
         ArgumentNullException.ThrowIfNull(tokenProvider);
         _host = host;
-        _token = "";
+        _token = new SecretString("");
         _tokenProvider = tokenProvider;
     }
 
@@ -96,7 +104,7 @@ public class BearerAuthenticator : BaseAuthenticator
                 .GetAwaiter()
                 .GetResult();
         }
-        return HeadersFor(_token);
+        return HeadersFor(_token.Expose());
     }
 
     /// <inheritdoc/>
@@ -106,7 +114,7 @@ public class BearerAuthenticator : BaseAuthenticator
     {
         if (_tokenProvider is null)
         {
-            return HeadersFor(_token);
+            return HeadersFor(_token.Expose());
         }
         string token = await _tokenProvider(cancellationToken).ConfigureAwait(false);
         ValidateToken(token, nameof(token));

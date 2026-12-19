@@ -149,6 +149,18 @@ class GeneratedFileLayoutTest {
             + " declared in pkg/internal/bodysource and pkg/body_source.go re-exports it as an alias"
             + " (D234)");
 
+    allow(
+        ALLOWED_DUPLICATE,
+        "go",
+        "secretstring",
+        "the options package cannot import the root package (an import cycle), so SecretString is"
+            + " declared in pkg/secret and pkg/secret_string.go re-exports it as an alias (D288)");
+    allow(
+        ALLOWED_EXTRA,
+        "php",
+        "secretstringnormalizer",
+        "the Symfony serializer normalizer that wraps a password string in SecretString on decode and"
+            + " writes its plain value on encode (D288)");
     allow(ALLOWED_EXTRA, "elixir", "streambody", "the process that owns an open response body, because Req can be read only by the process that sent the request");
     allow(ALLOWED_EXTRA, "ruby", "streambody", "the open response body fed by the producer thread that runs the Faraday request");
     allow(

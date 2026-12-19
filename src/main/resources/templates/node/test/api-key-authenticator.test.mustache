@@ -1,5 +1,6 @@
 {{>api_info}}
 
+import { {{secretTypeName}} } from '../src/secret-string{{importFileExtension}}';
 import * as util from 'node:util';
 import { ApiKeyAuthenticator } from '../src/auth/api-key-authenticator{{importFileExtension}}';
 import { ApiKeyLocation } from '../src/auth/api-key-location{{importFileExtension}}';
@@ -337,5 +338,12 @@ describe('API key authenticator misc behaviours', () => {
   it('printed output of the authenticator hides the secret', () => {
     const auth = new ApiKeyAuthenticator('https://api.example.com', 'X-API-Key', 'abc123', ApiKeyLocation.HEADER);
     expect(util.inspect(auth)).not.toContain('abc123');
+  });
+
+  // bhv: authsecret001
+  it('a secret credential is accepted like the plain one and sent as its value', () => {
+    const auth = new ApiKeyAuthenticator('https://api.example.com', 'api_key', new {{secretTypeName}}('abc123'), ApiKeyLocation.QUERY);
+    expect(auth.getQueryParams()).toEqual({ api_key: 'abc123' });
+    expect(util.inspect(auth)).not.toMatch(/s3cret|opaque-value|abc123/);
   });
 });

@@ -231,3 +231,5 @@ The SDK already depends on `temporal-polyfill` and uses it for `format: time` an
 
 
 Trace context: a request carries the span active in the context of the call, never one the SDK builds itself. `injectTraceContext` reads `context.active()`; async context follows `await` when the application registers an async-local-storage context manager (`context.with(ctx, fn)`).
+
+- **Secrets (D288).** A `format: password` property is a `SecretString` (`toString()` and `toJSON` are `***`, `expose()` returns the value). The model's `@Transform` decorators wrap on decode and expose on encode, and `ObjectSerializer` unwraps, so the wire bytes do not change. `ApiKeyAuthenticator`, `BasicAuthenticator` and `BearerAuthenticator` accept a string or a `SecretString` and hold a `SecretString`.

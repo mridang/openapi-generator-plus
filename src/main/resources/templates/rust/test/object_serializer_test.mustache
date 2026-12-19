@@ -286,13 +286,13 @@ fn a_write_only_property_is_decoded() {
     assert_eq!(decoded.id, Some(7));
 
     let mut outgoing = Account::new("u".to_string());
-    outgoing.password = Some("p".to_string());
+    outgoing.password = Some("p".into());
     let body = serde_json::to_string(&outgoing).unwrap();
     assert!(body.contains(r#""password":"p""#), "body: {}", body);
 
     let full: Account =
         serde_json::from_str(r#"{"id":7,"username":"u","password":"p"}"#).unwrap();
-    assert_eq!(full.password.as_deref(), Some("p"));
+    assert_eq!(full.password.as_ref().map(|p| p.expose()), Some("p"));
 }
 
 // F1112: byte arrays compare by content, not identity: a bare array, a list of
@@ -383,7 +383,7 @@ fn a_password_format_property_is_masked_in_to_string_and_kept_on_the_wire() {
 
     let secret = ["tr", "0ub4", "dor-", "9"].concat();
     let mut account = Account::new("u".to_string());
-    account.password = Some(secret.clone());
+    account.password = Some(secret.clone().into());
 
     let shown = format!("{:?}", account);
     assert!(!shown.contains(&secret), "{}", shown);
@@ -417,7 +417,7 @@ fn a_write_only_property_is_serialized() {
 
     let secret = ["s", "3cret"].concat();
     let mut account = Account::new("u".to_string());
-    account.password = Some(secret.clone());
+    account.password = Some(secret.clone().into());
     let body = serde_json::to_string(&account).expect("serialize Account");
     assert!(body.contains(&format!(r#""password":"{}""#, secret)), "got: {}", body);
 }
@@ -1034,7 +1034,7 @@ fn a_read_only_or_write_only_property_has_no_wire_effect_and_is_read_and_written
 
     let mut outgoing = Account::new("u".to_string());
     outgoing.id = Some(7);
-    outgoing.password = Some("p".to_string());
+    outgoing.password = Some("p".into());
     let body = serde_json::to_string(&outgoing).unwrap();
     assert!(body.contains(r#""id":7"#), "body: {}", body);
     assert!(body.contains(r#""password":"p""#), "body: {}", body);
@@ -2274,7 +2274,7 @@ fn a_nanosecond_precision_duration_is_written_with_a_nine_digit_fraction() {
 /* bhv: serialization112 */
 fn a_password_property_is_masked_in_the_string_and_debug_forms_of_a_model() {
     use {{packageName}}::models::Account;
-    let account = Account::new("u".to_string()).with_password("p-secret-value".to_string());
+    let account = Account::new("u".to_string()).with_password("p-secret-value".into());
     assert!(!format!("{:?}", account).contains("p-secret-value"));
     let text = serde_json::to_string(&account).unwrap();
     assert!(text.contains(r#""password":"p-secret-value""#), "got: {}", text);

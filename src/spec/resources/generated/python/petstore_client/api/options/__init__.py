@@ -149,6 +149,7 @@ from .head_memo_options import HeadMemoOptions as HeadMemoOptions
 from .list_native_amounts_options import (
     ListNativeAmountsOptions as ListNativeAmountsOptions,
 )
+from .lookup_account_options import LookupAccountOptions as LookupAccountOptions
 from .options_memo_options import OptionsMemoOptions as OptionsMemoOptions
 from .patch_memo_options import PatchMemoOptions as PatchMemoOptions
 from .place_order_options import PlaceOrderOptions as PlaceOrderOptions

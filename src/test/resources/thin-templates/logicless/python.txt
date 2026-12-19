@@ -456,4 +456,8 @@ loop vendorExtensions.py.noBody
 loop vendorExtensions.op.scopedCalls
 loop schemes
 loop scopes
+loop sensitiveHeaderNames
+loop sensitiveHeaderWords
+template python/secret_string.mustache
+template python/test/test_secret_string.mustache
 loop vendorExtensions.py.orderedTable

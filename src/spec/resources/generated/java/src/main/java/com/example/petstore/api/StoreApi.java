@@ -47,6 +47,7 @@ import com.example.petstore.api.options.GetTreeOptions;
 import com.example.petstore.api.options.GetWorkspaceOptions;
 import com.example.petstore.api.options.HeadMemoOptions;
 import com.example.petstore.api.options.ListNativeAmountsOptions;
+import com.example.petstore.api.options.LookupAccountOptions;
 import com.example.petstore.api.options.OptionsMemoOptions;
 import com.example.petstore.api.options.PatchMemoOptions;
 import com.example.petstore.api.options.PlaceOrderOptions;
@@ -182,6 +183,9 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
 
   private static final java.lang.reflect.Type listNativeAmountsTypeRef =
       new TypeReference<List<BigDecimal>>() {}.getType();
+
+  private static final java.lang.reflect.Type lookupAccountTypeRef =
+      new TypeReference<Account>() {}.getType();
 
   private static final java.lang.reflect.Type patchMemoTypeRef =
       new TypeReference<Memo>() {}.getType();
@@ -2981,6 +2985,82 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         null,
         "listNativeAmounts",
         "/store/native-values/amounts",
+        callRawQuery);
+  }
+
+  /**
+   * Looks an account up by a password-formatted query and header value
+   *
+   * @param options options for query, header, form, and cookie parameters
+   * @return {@code Account}
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public Account lookupAccount(LookupAccountOptions options) {
+    return requireBody(lookupAccountWithHttpInfo(options), "lookupAccount");
+  }
+
+  /**
+   * Looks an account up by a password-formatted query and header value
+   *
+   * @param options options for query, header, form, and cookie parameters
+   * @return the API result wrapping {@code Account}
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public ApiResult<Account> lookupAccountWithHttpInfo(LookupAccountOptions options) {
+    if (java.util.Objects.isNull(options) || options.passphrase() == null) {
+      throw new IllegalArgumentException(
+          "Missing the required parameter 'passphrase' when calling StoreApi.lookupAccount");
+    }
+    String path = "/store/account/lookup";
+    Map<String, Object> queryParams = new LinkedHashMap<>();
+    if (options.passphrase() != null) {
+      ValueSerializer.putQuery(
+          queryParams,
+          "passphrase",
+          ValueSerializer.serializeStyled(
+              "passphrase", options.passphrase(), "query", "SecretString", null, "form", true),
+          false);
+    }
+    Map<String, String> headerParams = new HashMap<>();
+    if (options.xAccountPin() != null) {
+      headerParams.put(
+          "X-Account-Pin",
+          (String)
+              ValueSerializer.serializeStyled(
+                  "X-Account-Pin",
+                  options.xAccountPin(),
+                  "header",
+                  "SecretString",
+                  null,
+                  "simple",
+                  false));
+    }
+    Integer callTimeout = options.timeout();
+    Integer callMaxRetries = options.maxRetries();
+    Map<String, String> callHeaders = options.headers();
+    String callRawQuery = options.rawQuery();
+    if (callHeaders != null) {
+      headerParams.putAll(callHeaders);
+    }
+    return invokeApiForResult(
+        "lookupAccount",
+        "GET",
+        path,
+        queryParams,
+        headerParams,
+        null,
+        new String[] {"application/json"},
+        "application/json",
+        lookupAccountTypeRef,
+        NO_AUTH,
+        callTimeout,
+        callMaxRetries,
+        null,
+        null,
+        "lookupAccount",
+        "/store/account/lookup",
         callRawQuery);
   }
 

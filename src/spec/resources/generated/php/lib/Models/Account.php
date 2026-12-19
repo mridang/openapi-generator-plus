@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 namespace PetstoreClient\Models;
 
+use PetstoreClient\SecretString;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 
 /**
@@ -32,14 +33,14 @@ class Account implements \Ds\Hashable, \Stringable
 
     /** @writeOnly */
     #[SerializedName('password')]
-    public readonly ?string $password;
+    public readonly ?SecretString $password;
 
     /**
      */
     public function __construct(
         string $username,
         ?int $id = null,
-        ?string $password = null,
+        ?SecretString $password = null,
     ) {
         $this->id = $id;
         $this->username = $username;
@@ -73,7 +74,7 @@ class Account implements \Ds\Hashable, \Stringable
     /**
      * Returns a copy of this model with password replaced. This model is not changed.
      */
-    public function withPassword(?string $password): self
+    public function withPassword(?SecretString $password): self
     {
         return new self(
             username: $this->username,

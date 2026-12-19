@@ -9,6 +9,7 @@
 
 import { Expose, Transform } from "class-transformer";
 import { decodeInt64Field } from "../object-serializer.js";
+import { SecretString } from "../secret-string.js";
 
 /**
  * @see {@link https://example.com/docs/account} Account <docs> & "notes" it's here
@@ -65,7 +66,17 @@ export class Account {
   readonly username!: string;
   /** @writeOnly */
   @Expose({ name: "password" })
-  readonly password?: string;
+  /** D288 — `format: password` round-trips SecretString <-> string at the serde boundary. */
+  @Transform(
+    ({ value }) =>
+      typeof value === "string" ? new SecretString(value) : value,
+    { toClassOnly: true },
+  )
+  @Transform(
+    ({ value }) => (value instanceof SecretString ? value.expose() : value),
+    { toPlainOnly: true },
+  )
+  readonly password?: SecretString;
 
   constructor(data?: Partial<Account>) {
     Object.assign(
@@ -115,7 +126,14 @@ export class Account {
         `username must be a string, got ${typeof this.username}`,
       );
     }
-    if (this.password != null && typeof this.password !== "string") {
+    if (this.password != null && typeof this.password === "string") {
+      Object.assign(this, {
+        password: new SecretString(this.password as unknown as string),
+      });
+    } else if (
+      this.password != null &&
+      !(this.password instanceof SecretString)
+    ) {
       throw new TypeError(
         `password must be a string, got ${typeof this.password}`,
       );

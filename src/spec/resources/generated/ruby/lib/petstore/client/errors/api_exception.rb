@@ -208,7 +208,7 @@ module Petstore::Client
       MAX_RENDERED_BODY_BYTES = 1024
       # Response headers that carry credentials or challenges, masked by name in
       # the rendered message besides the names the S15 pattern catches.
-      CREDENTIAL_RESPONSE_HEADERS = %w[set-cookie www-authenticate proxy-authenticate].freeze
+      CREDENTIAL_RESPONSE_HEADERS = %w[authorization cookie proxy-authenticate proxy-authorization set-cookie www-authenticate].freeze
       private_constant :MAX_RENDERED_BODY_BYTES, :CREDENTIAL_RESPONSE_HEADERS
 
       # Build a human-readable error message from the stored attributes. The

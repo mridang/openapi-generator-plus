@@ -249,3 +249,5 @@ Trace context: a request carries the span active in the context of the call, nev
 - `OAuth2TokenManager::stop()` drops the held tokens; a later token request throws `OAuth2TokenException` with a fixed message, and stopping again does nothing.
 - Every model has `equals(mixed $other): bool`, a structural comparison of every property, nested models, `\Ds\Vector`, `\Ds\Set`, `\Ds\Map` and date-times included (D144); `null` or a value of another class is never equal and never throws. Use it instead of `==`, which compares loosely.
 - Every model implements `\Ds\Hashable`, so a `\Ds\Set` or `\Ds\Map` stores equal models once.
+
+- **Secrets (D288).** A `format: password` property is a `SecretString` (`__toString()` is `***`, `expose()` returns the value; `var_export` cannot be masked). `SecretStringNormalizer` reads and writes the plain JSON string, so the wire bytes do not change. `ApiKeyAuthenticator`, `BasicAuthenticator` and `BearerAuthenticator` accept `string|SecretString` and hold a `SecretString`.

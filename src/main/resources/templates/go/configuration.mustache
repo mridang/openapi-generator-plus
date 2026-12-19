@@ -158,10 +158,10 @@ func (b *ConfigurationBuilder) Build() *Configuration {
 func isSecretHeaderName(name string) bool {
 	lower := strings.ToLower(name)
 	switch lower {
-	case "authorization", "proxy-authorization", "cookie":
+	case {{#sensitiveHeaderNames}}"{{name}}"{{comma}}{{/sensitiveHeaderNames}}:
 		return true
 	}
-	return strings.Contains(lower, "key") || strings.Contains(lower, "token") || strings.Contains(lower, "secret")
+	return {{#sensitiveHeaderWords}}strings.Contains(lower, "{{word}}"){{or}}{{/sensitiveHeaderWords}}
 }
 
 // redactedHeaders renders default headers in sorted name order with every

@@ -1536,9 +1536,9 @@ class DefaultApiClient:
     # (e.g. ``X-API-Key``) is also treated as a credential and stripped on
     # a cross-origin hop, matching the canonical SDKs.
     _SENSITIVE_HEADERS: FrozenSet[str] = frozenset([
-        'authorization',
-        'cookie',
-        'proxy-authorization',
+        {{#sensitiveHeaderNames}}
+        '{{name}}',
+        {{/sensitiveHeaderNames}}
         {{#pySdk.apiKeyHeaderLiterals}}
         {{{.}}},
         {{/pySdk.apiKeyHeaderLiterals}}

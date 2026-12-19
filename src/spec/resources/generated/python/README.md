@@ -272,6 +272,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `get_workspace` | `GET /store/workspaces/{quote}` | none |
 | `head_memo` | `HEAD /store/memos/{memoId}/revisions` | none |
 | `list_native_amounts` | `GET /store/native-values/amounts` | none |
+| `lookup_account` | `GET /store/account/lookup` | none |
 | `options_memo` | `OPTIONS /store/memos/{memoId}/revisions` | none |
 | `patch_memo` | `PATCH /store/memos/{memoId}/revisions` | none |
 | `place_order` | `POST /store/order` | none |
@@ -508,7 +509,7 @@ This SDK leans on pydantic 2's native typed surfaces:
 | `string`, `format: uri`            | URL-validated `str` (round-trips verbatim) |
 | `string`, `format: uri-reference`  | `pydantic.StrictStr` (may be relative) |
 | `string`, `format: uri-template`   | `pydantic.StrictStr` (RFC 6570)   |
-| `string`, `format: password`       | `pydantic.SecretStr`              |
+| `string`, `format: password`       | `SecretString`                    |
 | `string`, `format: date-time`      | `pydantic.AwareDatetime` (tz-aware) |
 | `string`, `format: date`           | `datetime.date`                   |
 | `string`, `format: time`           | `datetime.time` (written `HH:MM:SS`, plus `.SSS` only when the millisecond part is non-zero) |

@@ -11,6 +11,7 @@
 package com.example.petstore.auth.oauth;
 
 import com.example.petstore.ApiClient;
+import com.example.petstore.SecretString;
 import com.example.petstore.auth.HttpAwareAuthenticator;
 import java.util.Base64;
 import java.util.Collections;
@@ -31,11 +32,11 @@ public class OAuth2PasswordAuthenticator implements HttpAwareAuthenticator {
 
   private final String host;
   private final String clientId;
-  private final String clientSecret;
+  private final SecretString clientSecret;
   private final String tokenUrl;
   private final String refreshUrl;
   private final String username;
-  private final String password;
+  private final SecretString password;
   private final List<String> scopes;
   private final ClientAuthMethod clientAuthMethod;
   private final OAuth2TokenManager tokenManager;
@@ -69,6 +70,29 @@ public class OAuth2PasswordAuthenticator implements HttpAwareAuthenticator {
         scopes,
         null,
         ClientAuthMethod.BODY);
+  }
+
+  /**
+   * Create a new password authenticator from a client secret and a password held as {@link
+   * SecretString}.
+   *
+   * @param host API base URL
+   * @param clientId OAuth2 client ID
+   * @param clientSecret OAuth2 client secret
+   * @param tokenUrl token endpoint URL
+   * @param username resource owner username
+   * @param password resource owner password
+   * @param scopes requested scopes
+   */
+  public OAuth2PasswordAuthenticator(
+      String host,
+      String clientId,
+      SecretString clientSecret,
+      String tokenUrl,
+      String username,
+      SecretString password,
+      List<String> scopes) {
+    this(host, clientId, clientSecret.expose(), tokenUrl, username, password.expose(), scopes);
   }
 
   /**
@@ -130,11 +154,11 @@ public class OAuth2PasswordAuthenticator implements HttpAwareAuthenticator {
       ClientAuthMethod clientAuthMethod) {
     this.host = host;
     this.clientId = clientId;
-    this.clientSecret = clientSecret;
+    this.clientSecret = new SecretString(clientSecret);
     this.tokenUrl = tokenUrl;
     this.refreshUrl = refreshUrl != null ? refreshUrl : tokenUrl;
     this.username = username;
-    this.password = password;
+    this.password = new SecretString(password);
     this.scopes = List.copyOf(scopes);
     this.clientAuthMethod = clientAuthMethod;
     this.tokenManager = new OAuth2TokenManager();
@@ -194,10 +218,10 @@ public class OAuth2PasswordAuthenticator implements HttpAwareAuthenticator {
     Map<String, String> params = new LinkedHashMap<>();
     params.put("grant_type", "password");
     params.put("username", username);
-    params.put("password", password);
+    params.put("password", password.expose());
     if (clientAuthMethod != ClientAuthMethod.BASIC) {
       params.put("client_id", clientId);
-      params.put("client_secret", clientSecret);
+      params.put("client_secret", clientSecret.expose());
     }
     if (!scopes.isEmpty()) {
       params.put("scope", String.join(" ", scopes));
@@ -216,7 +240,7 @@ public class OAuth2PasswordAuthenticator implements HttpAwareAuthenticator {
               .replace("*", "%2A")
               .replace("%7E", "~");
       String encodedSecret =
-          java.net.URLEncoder.encode(clientSecret, java.nio.charset.StandardCharsets.UTF_8)
+          java.net.URLEncoder.encode(clientSecret.expose(), java.nio.charset.StandardCharsets.UTF_8)
               .replace("*", "%2A")
               .replace("%7E", "~");
       String credentials =

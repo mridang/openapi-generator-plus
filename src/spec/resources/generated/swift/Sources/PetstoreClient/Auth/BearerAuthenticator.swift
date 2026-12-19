@@ -12,7 +12,7 @@ import Foundation
 /// Authenticator for HTTP Bearer token authentication.
 public class BearerAuthenticator: BaseAuthenticator, @unchecked Sendable {
   private let _host: String
-  private let token: String
+  private let token: SecretString
   private let tokenProvider: (@Sendable () async throws -> String)?
 
   /// Creates an HTTP Bearer token authenticator.
@@ -25,9 +25,16 @@ public class BearerAuthenticator: BaseAuthenticator, @unchecked Sendable {
   public init(host: String, token: String) throws {
     try BearerAuthenticator.validate(token)
     self._host = host
-    self.token = token
+    self.token = SecretString(token)
     self.tokenProvider = nil
     super.init()
+  }
+
+  /// Creates an HTTP Bearer token authenticator from a token held as a ``SecretString``.
+  ///
+  /// - Throws: ``ConfigurationException/invalidArgument(_:)`` like ``init(host:token:)``.
+  public convenience init(host: String, token: SecretString) throws {
+    try self.init(host: host, token: token.expose())
   }
 
   /// Creates an HTTP Bearer authenticator whose token comes from a callback.
@@ -41,7 +48,7 @@ public class BearerAuthenticator: BaseAuthenticator, @unchecked Sendable {
   ///   - tokenProvider: Returns the current bearer token.
   public init(host: String, tokenProvider: @escaping @Sendable () async throws -> String) {
     self._host = host
-    self.token = ""
+    self.token = SecretString("")
     self.tokenProvider = tokenProvider
     super.init()
   }
@@ -84,7 +91,7 @@ public class BearerAuthenticator: BaseAuthenticator, @unchecked Sendable {
     /* Dedupe "Bearer " prefix (case-insensitive ASCII): tokens read
        from env files are commonly stored already-prefixed; emitting
        "Bearer Bearer xyz" would otherwise silently break auth. */
-    var value = token
+    var value = token.expose()
     if let provider = tokenProvider {
       value = try await provider()
       try BearerAuthenticator.validate(value)

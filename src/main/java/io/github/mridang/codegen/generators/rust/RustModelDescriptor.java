@@ -115,6 +115,7 @@ public final class RustModelDescriptor {
                 // An integer member takes the casing of every other variant: Number1, NumberMinus1.
                 .casesNumericMembers(true)
                 .scalar(ScalarKind.STRING, "String")
+                .scalar(ScalarKind.PASSWORD, "crate::secret_string::" + io.github.mridang.codegen.generators.SensitiveValues.TYPE_NAME)
                 .scalar(ScalarKind.BOOL, "bool")
                 .scalar(ScalarKind.INT16, "i16")
                 .scalar(ScalarKind.INT32, "i32")

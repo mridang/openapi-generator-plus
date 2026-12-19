@@ -73,6 +73,7 @@ import 'options/get_tree_options.dart';
 import 'options/get_workspace_options.dart';
 import 'options/head_memo_options.dart';
 import 'options/list_native_amounts_options.dart';
+import 'options/lookup_account_options.dart';
 import 'options/options_memo_options.dart';
 import 'options/patch_memo_options.dart';
 import 'options/place_order_options.dart';
@@ -286,6 +287,11 @@ abstract interface class StoreApiInterface {
 
   Future<ApiResult<List<Decimal>>> listNativeAmountsWithHttpInfo(
     ListNativeAmountsOptions? options,
+  );
+  Future<Account> lookupAccount(LookupAccountOptions options);
+
+  Future<ApiResult<Account>> lookupAccountWithHttpInfo(
+    LookupAccountOptions options,
   );
   Future<void> optionsMemo(String memoId, OptionsMemoOptions? options);
 
@@ -2661,6 +2667,82 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       deserialize: (body) =>
           deserializeArrayFromJson(body, (Object? e) => readDecimalValue(e))
               as List<Decimal>,
+    );
+  }
+
+  /// Looks an account up by a password-formatted query and header value
+  /// `options` options for query, header, form, and cookie parameters
+  @override
+  Future<Account> lookupAccount(LookupAccountOptions options) async {
+    final result = await lookupAccountWithHttpInfo(options);
+    final data = result.data;
+    if (data == null) {
+      /* Cross-cutting `convenience-empty-body-handling`: a body-returning
+       * operation received an empty/undecodable body. Surface the uniform
+       * typed ApiException (matching C#/Swift) instead of the Dart runtime
+       * TypeError that `null as Account` would otherwise throw, so
+       * callers can catch the empty-body condition the same way across SDKs. */
+      throw ApiException(
+        statusCode: result.statusCode,
+        message: 'Expected a response body for lookupAccount but received none',
+        responseBody: result.rawBody,
+        responseHeaders: result.headers,
+      );
+    }
+    return data;
+  }
+
+  /// Performs the lookupAccount operation and returns the full API result.
+  @override
+  Future<ApiResult<Account>> lookupAccountWithHttpInfo(
+    LookupAccountOptions options,
+  ) async {
+    ArgumentError.checkNotNull(options.passphrase, 'passphrase');
+
+    var path = '/store/account/lookup';
+
+    final queryParams = <String, Object?>{};
+
+    queryParams['passphrase'] = maybeAllowReserved(
+      serializeStyled(
+        'passphrase',
+        options.passphrase,
+        'query',
+        'SecretString',
+        '',
+        'form',
+        true,
+      ),
+      false,
+    );
+
+    final headerParams = <String, String>{};
+    if (options.xAccountPin != null) {
+      headerParams['X-Account-Pin'] =
+          '${serializeStyled('X-Account-Pin', options.xAccountPin, 'header', 'SecretString', '', 'simple', false)}';
+    }
+
+    final Object? requestBody = null;
+
+    return invokeApiForResult<Account>(
+      method: 'GET',
+      operation: 'StoreApi.lookupAccount',
+      operationId: 'lookupAccount',
+      urlTemplate: '/store/account/lookup',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/json'],
+      contentType: 'application/json',
+      returnType: 'Account',
+      auth: noAuth,
+      timeout: options.timeout,
+      callHeaders: options.headers,
+      maxRetries: options.maxRetries,
+      rawQuery: options.rawQuery,
+      cancellationToken: options.cancellationToken,
+      deserialize: (body) => deserialize(body, Account.fromJson) as Account,
     );
   }
 

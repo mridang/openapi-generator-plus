@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.csharp;
 
+import io.github.mridang.codegen.generators.SensitiveValues;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.Literal;
@@ -83,6 +84,8 @@ public final class CSharpModelDescriptor {
             // A string literal is not a value of these types, so a default of one is left out.
             .scalar(ScalarKind.UUID, "Guid")
             .scalar(ScalarKind.URI, "Uri")
+            // A password is held as the SDK's secret type, which prints a placeholder (D288).
+            .scalar(ScalarKind.PASSWORD, SensitiveValues.TYPE_NAME)
             .scalar(ScalarKind.BYTES, "byte[]")
             .scalar(ScalarKind.ANY, "object")
             .scalar(ScalarKind.NULL, "object")
@@ -222,7 +225,7 @@ public final class CSharpModelDescriptor {
             .followsReferencedDefaults(true)
             .parentForm(ParentForm.EXTENDS)
             .packageDefault("OpenApi")
-            .builtinTypes(java.util.List.of("string", "bool", "int", "long", "float", "double", "decimal", "object", "byte", "DateOnly", "DateTimeOffset", "Guid", "Uri", "TimeOnly", "TimeSpan", "List", "HashSet", "Dictionary", "System"))
+            .builtinTypes(java.util.List.of("string", "bool", "int", "long", "float", "double", "decimal", "object", "byte", "DateOnly", "DateTimeOffset", "Guid", "Uri", "TimeOnly", "TimeSpan", SensitiveValues.TYPE_NAME, "List", "HashSet", "Dictionary", "System"))
             .layout("{sourceFolder}/{packagePath}/{modelPackage}", "{Name}.cs")
             .apiLayout("{sourceFolder}/{packagePath}/{apiPackage}")
             .capabilities(Equality.EQUALS_METHOD, Hashing.HASH_METHOD)

@@ -7,7 +7,8 @@ from typing import Any, cast
 from decimal import Decimal
 import pytest
 from faker import Faker
-from pydantic import SecretStr, ValidationError
+from pydantic import ValidationError
+from petstore_client.secret_string import SecretString
 from petstore_client.errors import OpenAPIException
 from petstore_client.errors import SerializationException
 from petstore_client.object_serializer import ObjectSerializer
@@ -1119,6 +1120,14 @@ class TestStringify:
             == data
         )
 
+    @pytest.mark.bhv("secretparam001")
+    def test_a_password_parameter_is_sent_as_its_plain_value_and_shows_the_placeholder_in_its_text(
+        self,
+    ) -> None:
+        secret = SecretString("hunter2")
+        assert ObjectSerializer.stringify(secret) == "hunter2"
+        assert str(secret) == "***"
+
     @pytest.mark.bhv("serializationobject110")
     def test_null_returns_empty_string_when_stringified(self) -> None:
         assert ObjectSerializer.stringify(None) == ""
@@ -1359,7 +1368,7 @@ class TestSerialize:
     ) -> None:
         from petstore_client.models.account import Account
 
-        account = Account(username="u", password=SecretStr("p-secret-value"))
+        account = Account(username="u", password=SecretString("p-secret-value"))
         assert "p-secret-value" not in repr(account)
         assert "p-secret-value" not in str(account)
         assert '"password":"p-secret-value"' in ObjectSerializer().serialize(account)
@@ -4210,7 +4219,7 @@ class TestPasswordFormatSendsTheRealValue:
         from petstore_client.models.account import Account
 
         out = ObjectSerializer().serialize(
-            Account(username="u", password=SecretStr("p"))
+            Account(username="u", password=SecretString("p"))
         )
 
         assert out == '{"username":"u","password":"p"}'
@@ -4220,7 +4229,7 @@ class TestPasswordFormatSendsTheRealValue:
         from petstore_client.models.account import Account
 
         out = ObjectSerializer().serialize(
-            Account(username="u", password=SecretStr("p"))
+            Account(username="u", password=SecretString("p"))
         )
 
         assert '"password":"p"' in out
@@ -4232,7 +4241,7 @@ class TestPasswordFormatSendsTheRealValue:
         from petstore_client.models.account import Account
 
         written = ObjectSerializer().serialize(
-            Account(id=7, username="u", password=SecretStr("p"))
+            Account(id=7, username="u", password=SecretString("p"))
         )
         assert '"id":7' in written
         assert '"password":"p"' in written
@@ -4248,7 +4257,7 @@ class TestPasswordFormatSendsTheRealValue:
     def test_repr_still_masks_the_password(self) -> None:
         from petstore_client.models.account import Account
 
-        assert "'p'" not in repr(Account(username="u", password=SecretStr("p")))
+        assert "'p'" not in repr(Account(username="u", password=SecretString("p")))
 
     @pytest.mark.bhv("serializationobject017")
     def test_a_write_only_property_is_decoded(self) -> None:
@@ -4260,7 +4269,7 @@ class TestPasswordFormatSendsTheRealValue:
 
         assert account is not None
         assert account.password is not None
-        assert account.password.get_secret_value() == "p"
+        assert account.password.expose() == "p"
 
 
 class TestPatternIsTheSpecRegex:

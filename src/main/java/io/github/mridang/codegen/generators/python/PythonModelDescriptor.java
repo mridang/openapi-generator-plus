@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.python;
 
+import io.github.mridang.codegen.generators.SensitiveValues;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.Literal;
@@ -111,7 +112,7 @@ public final class PythonModelDescriptor {
                     "date", "datetime", "datetime.time", "datetime.timedelta",
                     "ProtobufDuration", "LaxFloat", "UrlStr", "JsonNumber",
                     "Ipv4Address", "Ipv6Address", "DecimalStr", "OffsetDateTime", "TimeOfDay",
-                    "PasswordStr", "uuid.UUID", "List", "Dict", "Set", "Tuple", "Optional",
+                    "SecretString", "uuid.UUID", "List", "Dict", "Set", "Tuple", "Optional",
                     "HttpUrl", "SecretStr", "AwareDatetime", "Base64Bytes",
                     "StrictInt", "StrictStr", "StrictBool", "StrictFloat", "Decimal"))
             .numericTypes(Set.of("int", "float", "StrictInt", "StrictFloat", "LaxFloat", "Decimal", "JsonNumber"))
@@ -136,7 +137,7 @@ public final class PythonModelDescriptor {
             .scalar(ScalarKind.BINARY, "bytes")
             .scalar(ScalarKind.IPV4, "Ipv4Address")
             .scalar(ScalarKind.IPV6, "Ipv6Address")
-            .scalar(ScalarKind.PASSWORD, "PasswordStr")
+            .scalar(ScalarKind.PASSWORD, SensitiveValues.TYPE_NAME)
             .scalar(ScalarKind.ANY, "object")
             .scalar(ScalarKind.NULL, "None")
             // A model field of these formats is a kind of its own, so its type is the model-only
@@ -232,13 +233,13 @@ public final class PythonModelDescriptor {
             // would keep the base64 text. A date-time field is the OffsetDateTime alias, which pins
             // the .SSS+00:00 wire form the other SDKs write (AwareDatetime writes Z and a variable
             // fraction). A time field is TimeOfDay, an RFC 3339 partial-time. A password is the
-            // PasswordStr alias, a SecretStr that writes the real value on the wire. Operations
+            // SecretString, which writes the real value on the wire. Operations
             // keep the type key's text.
             .modelFormat("decimal", ModelFormatRule.WHOLE_TYPE, "Decimal", "DecimalStr")
             .modelFormat("byte", ModelFormatRule.TOKEN, "bytes", "Base64Bytes")
             .modelFormat("date-time", ModelFormatRule.TOKEN, "AwareDatetime", "OffsetDateTime")
             .modelFormat("time", ModelFormatRule.TOKEN, "datetime.time", "TimeOfDay")
-            .modelFormat("password", ModelFormatRule.FORMAT, "StrictStr", "PasswordStr")
+            .modelFormat("password", ModelFormatRule.FORMAT, "StrictStr", SensitiveValues.TYPE_NAME)
             .packageDefault("openapi_client")
             .importLine("{0}")
             .builtinTypes(java.util.List.of("object", "None", "str", "bytes", "int", "float", "bool", "tuple"))
@@ -288,7 +289,7 @@ public final class PythonModelDescriptor {
             // pydantic's own rejects raw bytes on construction.
             .importFor("Base64Bytes", TYPES_MODULE + "Base64Bytes")
             .importFor("TimeOfDay", TYPES_MODULE + "TimeOfDay")
-            .importFor("PasswordStr", TYPES_MODULE + "PasswordStr")
+            .importFor(SensitiveValues.TYPE_NAME, "from {base}.secret_string import " + SensitiveValues.TYPE_NAME)
             .capabilities(Equality.DERIVE, Hashing.HASH_METHOD)
             .forms(ModelDescriptor.ObjectForm.CLASS, ModelDescriptor.EnumForm.NATIVE_ENUM,
                     ModelDescriptor.UnionForm.UNION_TYPE)

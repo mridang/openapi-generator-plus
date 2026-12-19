@@ -544,4 +544,10 @@ loop schemes
 loop scopes
 loop javaFiles.constrainedParts
 loop partModels
+loop secretOverloads
+loop sensitiveHeaderNames
+loop sensitiveHeaderWords
+loop vendorExtensions.javaModel.plainSecretConstructor
+template java/secret_string.mustache
+template java/test/SecretStringTest.mustache
 loop vendorExtensions.javaOp.positionalBody

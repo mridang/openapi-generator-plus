@@ -805,6 +805,8 @@ internal enum ObjectSerializer {
     guard let value = value else { return "" }
 
     switch value {
+    case let secret as SecretString:
+      return secret.expose()
     case let boolVal as Bool:
       return boolVal ? "true" : "false"
     case let date as Date:

@@ -778,6 +778,8 @@ class ClientTest {
     assertTrue(storeListed.contains("headMemoWithHttpInfo"));
     assertTrue(storeListed.contains("listNativeAmounts"));
     assertTrue(storeListed.contains("listNativeAmountsWithHttpInfo"));
+    assertTrue(storeListed.contains("lookupAccount"));
+    assertTrue(storeListed.contains("lookupAccountWithHttpInfo"));
     assertTrue(storeListed.contains("optionsMemo"));
     assertTrue(storeListed.contains("optionsMemoWithHttpInfo"));
     assertTrue(storeListed.contains("patchMemo"));

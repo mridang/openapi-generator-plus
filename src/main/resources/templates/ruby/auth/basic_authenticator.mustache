@@ -16,13 +16,14 @@ module {{moduleName}}
       #
       # @param host [String] API base URL
       # @param username [String, nil]
-      # @param password [String, nil]
+      # @param password [String, {{secretTypeName}}, nil]
       # @param env [#[]] where the variables are read from
       # @param username_env [String] the name of the environment variable of the username
       # @param password_env [String] the name of the environment variable of the password
       def initialize(host, username = nil, password = nil, env: ENV,
                      username_env: "#{ENV_PREFIX}_USERNAME", password_env: "#{ENV_PREFIX}_PASSWORD")
         super()
+        password = password.{{secretAccessor}} if password.is_a?({{secretTypeName}})
         username = credential_from(username, username_env, env)
         password = credential_from(password, password_env, env)
         if username.nil?
@@ -52,7 +53,7 @@ module {{moduleName}}
         end
         @host = host
         @username = username
-        @password = password
+        @password = {{secretTypeName}}.new(password)
       end
 
       # Redact the password from the default object representation so logging
@@ -67,7 +68,7 @@ module {{moduleName}}
         # RFC 7617 §2.1: the credentials are sent as UTF-8. A Ruby string
         # carries its own encoding, so a Latin-1 one is transcoded rather than
         # sent as Latin-1 bytes, and mixing encodings does not raise.
-        credentials = [@username, @password].map do |part|
+        credentials = [@username, @password.{{secretAccessor}}].map do |part|
           part.encoding == Encoding::BINARY ? part : part.encode(Encoding::UTF_8)
         end
         { 'Authorization' => "Basic #{Base64.strict_encode64(credentials.join(':'))}" }

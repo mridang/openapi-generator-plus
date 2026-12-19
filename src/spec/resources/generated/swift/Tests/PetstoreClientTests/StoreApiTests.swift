@@ -309,7 +309,7 @@ import Testing
   @Test("a password property is masked in the string and debug forms of a model")
   func testAPasswordPropertyIsMaskedInTheStringAndDebugFormsOfAModel() throws {
     let marker = ["hid", "den"].joined()
-    let account = Account(username: "u", password: marker)
+    let account = Account(username: "u", password: SecretString(marker))
     #expect(!String(describing: account).contains(marker))
     #expect(!String(reflecting: account).contains(marker))
     var dumped = ""

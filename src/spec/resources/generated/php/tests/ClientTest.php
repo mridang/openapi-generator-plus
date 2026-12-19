@@ -711,6 +711,7 @@ test('every API group has an interface listing its operations and the with http 
     expect($storeListed)->toContain('getWorkspace')->toContain('getWorkspaceWithHttpInfo');
     expect($storeListed)->toContain('headMemo')->toContain('headMemoWithHttpInfo');
     expect($storeListed)->toContain('listNativeAmounts')->toContain('listNativeAmountsWithHttpInfo');
+    expect($storeListed)->toContain('lookupAccount')->toContain('lookupAccountWithHttpInfo');
     expect($storeListed)->toContain('optionsMemo')->toContain('optionsMemoWithHttpInfo');
     expect($storeListed)->toContain('patchMemo')->toContain('patchMemoWithHttpInfo');
     expect($storeListed)->toContain('placeOrder')->toContain('placeOrderWithHttpInfo');

@@ -16,6 +16,8 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+
+	"petstore/pkg/secret"
 )
 
 // ApiKeyAuthenticator is the authenticator for API key authentication.
@@ -26,7 +28,7 @@ type ApiKeyAuthenticator struct {
 	BaseAuthenticator
 	host         string
 	keyParamName string
-	apiKey       string
+	apiKey       secret.SecretString
 	provider     KeyProvider
 	location     ApiKeyLocation
 }
@@ -68,9 +70,15 @@ func NewApiKeyAuthenticator(host, keyParamName, apiKey string, location ApiKeyLo
 	return &ApiKeyAuthenticator{
 		host:         host,
 		keyParamName: keyParamName,
-		apiKey:       apiKey,
+		apiKey:       secret.NewSecretString(apiKey),
 		location:     location,
 	}, nil
+}
+
+// NewApiKeyAuthenticatorFromSecret creates an API key authenticator from a key held as a
+// SecretString. It validates the key like NewApiKeyAuthenticator.
+func NewApiKeyAuthenticatorFromSecret(host, keyParamName string, apiKey secret.SecretString, location ApiKeyLocation) (*ApiKeyAuthenticator, error) {
+	return NewApiKeyAuthenticator(host, keyParamName, apiKey.Expose(), location)
 }
 
 // NewApiKeyAuthenticatorWithProvider creates an API key authenticator whose
@@ -120,7 +128,7 @@ func validateApiKey(keyParamName, apiKey string, location ApiKeyLocation) error 
 // returns for ctx after the same checks. A provider error is wrapped and returned.
 func (a *ApiKeyAuthenticator) resolveKey(ctx context.Context) (string, error) {
 	if a.provider == nil {
-		return a.apiKey, nil
+		return a.apiKey.Expose(), nil
 	}
 	key, err := a.provider(ctx)
 	if err != nil {

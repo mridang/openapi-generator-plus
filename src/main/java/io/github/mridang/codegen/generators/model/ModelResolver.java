@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.model;
 
+import io.github.mridang.codegen.generators.SensitiveValues;
 import io.github.mridang.codegen.rules.NormalizeIntegerWidthRule;
 import io.github.mridang.codegen.rules.NormalizePrefixItemsRule;
 import io.swagger.v3.oas.models.media.Discriminator;
@@ -753,7 +754,7 @@ public final class ModelResolver {
         Literal def = defaultOf(owner, name, ps);
         Model.Field field = new Model.Field(name, type, Presence.of(required, nullable), def,
                 Boolean.TRUE.equals(ps.getReadOnly()), Boolean.TRUE.equals(ps.getWriteOnly()),
-                fieldDeprecated(ps), ps.getDescription(), "password".equals(ps.getFormat()));
+                fieldDeprecated(ps), ps.getDescription(), SensitiveValues.isSecretFormat(ps.getFormat()));
         return def != null && ps.getDefault() == null ? field.asConstant() : field;
     }
 
@@ -963,6 +964,12 @@ public final class ModelResolver {
         TypeNode.Scalar base = plainScalarOf(s, descriptor);
         String type = typeOf(s);
         TypeNode.ScalarKind declared = descriptor == null ? null : descriptor.modelFormatScalar(type, s.getFormat());
+        if (declared == null && descriptor != null && "string".equals(type)
+                && SensitiveValues.isSecretFormat(s.getFormat())
+                && descriptor.declaresScalar(TypeNode.ScalarKind.PASSWORD)) {
+            // A language that declares a text for a password holds every such value as a secret (D288).
+            declared = TypeNode.ScalarKind.PASSWORD;
+        }
         if (declared == null && descriptor != null && type != null) {
             declared = descriptor.formatScalar(type, s.getFormat());
         }

@@ -862,4 +862,19 @@ class ModelResolverTest {
         assertEquals(true, assertInstanceOf(UnionModel.class, g.models().get(ModelId.of("Pet"))).nullable());
         assertEquals(false, assertInstanceOf(UnionModel.class, g.models().get(ModelId.of("Other"))).nullable());
     }
+
+    @Test
+    void aPasswordFormatIsAPasswordKindOnlyWhereTheLanguageDeclaresATextForIt() {
+        Schema<?> password = string("password");
+        Map<String, Schema<?>> c = components();
+        c.put("Account", object(props("secret", password), "secret"));
+
+        Model.Field plain = field(objectAt(ModelResolver.resolve(c), "Account"), "secret");
+        Model.Field held = field(objectAt(ModelResolver.resolve(c,
+                io.github.mridang.codegen.generators.java.JavaModelDescriptor.DESCRIPTOR), "Account"), "secret");
+
+        assertEquals(TypeNode.ScalarKind.STRING, ((TypeNode.Scalar) plain.type()).kind());
+        assertEquals(TypeNode.ScalarKind.PASSWORD, ((TypeNode.Scalar) held.type()).kind());
+        assertTrue(held.secret());
+    }
 }

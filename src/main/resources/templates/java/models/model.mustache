@@ -697,6 +697,19 @@ public class {{classname}}{{#vendorExtensions.javaModel.parents}} extends {{{.}}
   public {{classname}}({{#vendorExtensions.javaModel.constructorArguments}}{{lead}}{{#nullables}}{{{.}}} {{/nullables}}{{{bareType}}} {{name}}{{/vendorExtensions.javaModel.constructorArguments}}) {
     this(new Builder(){{#vendorExtensions.javaModel.constructorArguments}}.{{name}}({{name}}){{/vendorExtensions.javaModel.constructorArguments}});
   }
+{{#vendorExtensions.javaModel.plainSecretConstructor}}
+
+  /**
+   * Creates an instance with all required properties, taking each secret property as its plain text.
+   *
+{{#vendorExtensions.javaModel.constructorArguments}}
+   * @param {{name}} the {@code {{name}}} property
+{{/vendorExtensions.javaModel.constructorArguments}}
+   */
+  public {{classname}}({{#vendorExtensions.javaModel.constructorArguments}}{{lead}}{{#nullables}}{{{.}}} {{/nullables}}{{{plainType}}} {{name}}{{/vendorExtensions.javaModel.constructorArguments}}) {
+    this(new Builder(){{#vendorExtensions.javaModel.constructorArguments}}.{{name}}({{name}}){{/vendorExtensions.javaModel.constructorArguments}});
+  }
+{{/vendorExtensions.javaModel.plainSecretConstructor}}
 {{/vendorExtensions.javaModel.requiredConstructor}}
 {{#vendorExtensions.javaModel.emptyConstructor}}
 
@@ -799,6 +812,23 @@ public class {{classname}}{{#vendorExtensions.javaModel.parents}} extends {{{.}}
       this.{{name}} = {{{coded.copySetterArgument}}};{{{fieldText.markSetOnSet}}}
       return this;
     }
+{{#secretOverloads}}
+
+    /**
+     * Sets the "{{{wireLiteral}}}" property from its plain text, which is held as a secret.
+     *
+     * @param {{name}} the new value
+     * @return this builder
+     */
+    public Builder {{name}}({{#nullables}}{{{.}}} {{/nullables}}String {{name}}) {
+{{#requiredValues}}
+      return {{name}}(new {{secretTypeName}}({{name}}));
+{{/requiredValues}}
+{{#nullableValues}}
+      return {{name}}({{name}} == null ? null : new {{secretTypeName}}({{name}}));
+{{/nullableValues}}
+    }
+{{/secretOverloads}}
 {{/vendorExtensions.javaModel.properties}}
 {{#vendorExtensions.javaModel.extras}}
 

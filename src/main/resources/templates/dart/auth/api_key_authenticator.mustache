@@ -1,5 +1,6 @@
 {{>api_info}}
 import '../environment.dart';
+import '../secret_string.dart';
 import 'api_key_location.dart';
 import 'base_authenticator.dart';
 
@@ -23,7 +24,7 @@ class ApiKeyAuthenticator extends BaseAuthenticator {
 
   final String _host;
   final String _keyParamName;
-  final String? _apiKey;
+  final {{secretTypeName}}? _apiKey;
   final String Function()? _apiKeyProvider;
   final ApiKeyLocation _location;
 
@@ -46,6 +47,7 @@ class ApiKeyAuthenticator extends BaseAuthenticator {
     required String host,
     required String keyParamName,
     String? apiKey,
+    {{secretTypeName}}? apiKeySecret,
     String Function()? apiKeyProvider,
     required ApiKeyLocation location,
     String? environmentVariable,
@@ -53,19 +55,21 @@ class ApiKeyAuthenticator extends BaseAuthenticator {
   })  : _host = host,
         _keyParamName = keyParamName,
         _apiKeyProvider = apiKeyProvider,
-        _apiKey = _resolve(
-          apiKey,
+        _apiKey = _hold(_resolve(
+          apiKey ?? apiKeySecret?.{{secretAccessor}}(),
           apiKeyProvider,
           keyParamName,
           environmentVariable ?? defaultEnvironmentVariable,
           environment,
-        ),
+        )),
         _location = location {
-    final fixed = _apiKey;
+    final fixed = _apiKey?.{{secretAccessor}}();
     if (fixed != null) {
       _validate(fixed, keyParamName, location);
     }
   }
+
+  static {{secretTypeName}}? _hold(String? value) => value == null ? null : {{secretTypeName}}(value);
 
   static String? _resolve(
     String? apiKey,
@@ -118,7 +122,7 @@ class ApiKeyAuthenticator extends BaseAuthenticator {
   /// The key for this request: the fixed one, or what the provider returns
   /// now, validated like a fixed key.
   String _currentKey() {
-    final fixed = _apiKey;
+    final fixed = _apiKey?.{{secretAccessor}}();
     if (fixed != null) {
       return fixed;
     }

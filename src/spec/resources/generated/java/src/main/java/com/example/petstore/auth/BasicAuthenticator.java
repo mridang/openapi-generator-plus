@@ -10,16 +10,18 @@
 
 package com.example.petstore.auth;
 
+import com.example.petstore.SecretString;
 import java.util.Base64;
 import java.util.Collections;
 import java.util.Map;
+import javax.annotation.Nullable;
 
 /** Authenticator for HTTP Basic authentication. */
 public final class BasicAuthenticator extends BaseAuthenticator {
 
   private final String host;
   private final String username;
-  private final String password;
+  @Nullable private final SecretString passwordSecret;
 
   /**
    * Creates an HTTP Basic authenticator.
@@ -29,6 +31,18 @@ public final class BasicAuthenticator extends BaseAuthenticator {
    * @param password the Basic auth password
    */
   public BasicAuthenticator(String host, String username, String password) {
+    this(host, username, password == null ? null : new SecretString(password));
+  }
+
+  /**
+   * Creates an HTTP Basic authenticator whose password is a secret.
+   *
+   * @param host the base URL of the API
+   * @param username the Basic auth user-id
+   * @param passwordSecret the Basic auth password
+   */
+  public BasicAuthenticator(String host, String username, @Nullable SecretString passwordSecret) {
+    final String password = passwordSecret == null ? null : passwordSecret.expose();
     if (username != null) {
       for (int i = 0; i < username.length(); i++) {
         char c = username.charAt(i);
@@ -53,7 +67,7 @@ public final class BasicAuthenticator extends BaseAuthenticator {
     }
     this.host = host;
     this.username = username;
-    this.password = password;
+    this.passwordSecret = passwordSecret;
   }
 
   @Override
@@ -64,7 +78,9 @@ public final class BasicAuthenticator extends BaseAuthenticator {
   @Override
   public Map<String, String> getAuthHeaders() {
     String credentials =
-        (username == null ? "" : username) + ":" + (password == null ? "" : password);
+        (username == null ? "" : username)
+            + ":"
+            + (passwordSecret == null ? "" : passwordSecret.expose());
     String authHeader =
         "Basic "
             + Base64.getEncoder()

@@ -57,6 +57,7 @@ import type { GetNativeValuesOptions } from "./options/get-native-values-options
 import type { GetOrderByTrackingIdOptions } from "./options/get-order-by-tracking-id-options.js";
 import type { GetStockItemOptions } from "./options/get-stock-item-options.js";
 import type { GetWorkspaceOptions } from "./options/get-workspace-options.js";
+import type { LookupAccountOptions } from "./options/lookup-account-options.js";
 import type { PlanShelvesOptions } from "./options/plan-shelves-options.js";
 import type { SearchStoreOptions } from "./options/search-store-options.js";
 import type { SubmitTicketOptions } from "./options/submit-ticket-options.js";
@@ -261,6 +262,14 @@ export interface StoreApiInterface {
   listNativeAmountsWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<Decimal>>>;
+  lookupAccount(
+    options: LookupAccountOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<Account>;
+  lookupAccountWithHttpInfo(
+    options: LookupAccountOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<Account>>;
   optionsMemo(memoId: string, requestOptions?: RequestOptions): Promise<void>;
   optionsMemoWithHttpInfo(
     memoId: string,
@@ -2555,6 +2564,100 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       undefined,
       "listNativeAmounts",
       "/store/native-values/amounts",
+    );
+  }
+
+  /**
+   * Looks an account up by a password-formatted query and header value
+   * @param options options for query, header, form, and cookie parameters
+   * @param options.passphrase  (required)
+   * @param options.xAccountPin  (optional)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @return Account
+   * @throws {ApiException} if fails to make API call
+   */
+  async lookupAccount(
+    options: LookupAccountOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<Account> {
+    const lookupAccountResult = await this.lookupAccountWithHttpInfo(
+      options,
+      requestOptions,
+    );
+    /* convenience-empty-body-handling: a body-returning operation that
+     * receives no decodable body (204 / empty / null) must surface a
+     * typed ApiException, never a silently-cast `undefined`. */
+    if (lookupAccountResult.data == null) {
+      throw new ApiException(
+        lookupAccountResult.statusCode,
+        "Expected a response body for lookupAccount but received none",
+        lookupAccountResult.headers,
+        lookupAccountResult.rawBody,
+        null,
+      );
+    }
+    return lookupAccountResult.data as Account;
+  }
+
+  /**
+   * Looks an account up by a password-formatted query and header value (with HTTP info)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @throws {ApiException} if fails to make API call
+   */
+  async lookupAccountWithHttpInfo(
+    options: LookupAccountOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<Account>> {
+    if (options?.passphrase == null) {
+      throw new TypeError(
+        "Missing the required parameter 'passphrase' when calling StoreApi.lookupAccount",
+      );
+    }
+    const path = `/store/account/lookup`;
+    const queryParams: Record<string, unknown> = {};
+    if (options?.passphrase != null) {
+      queryParams["passphrase"] = ValueSerializer.maybeAllowReserved(
+        ValueSerializer.serializeStyled(
+          "passphrase",
+          options.passphrase,
+          "query",
+          "SecretString",
+          null,
+          "form",
+          true,
+        ),
+        false,
+      );
+    }
+    const headerParams: Record<string, string> = {};
+    if (options?.xAccountPin != null) {
+      headerParams["X-Account-Pin"] = ValueSerializer.serializeStyled(
+        "X-Account-Pin",
+        options.xAccountPin,
+        "header",
+        "SecretString",
+        null,
+        "simple",
+        false,
+      ) as string;
+    }
+    return await this.invokeApiForResult(
+      "GET",
+      path,
+      queryParams,
+      headerParams,
+      null,
+      ["application/json"],
+      "application/json",
+      (json: unknown) => ObjectSerializer.deserialize(json, Account)!,
+      NO_AUTH,
+      false,
+      "model",
+      "lookupAccount",
+      requestOptions,
+      undefined,
+      "lookupAccount",
+      "/store/account/lookup",
     );
   }
 

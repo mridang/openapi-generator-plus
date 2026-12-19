@@ -393,7 +393,7 @@ void main() {
         final api = StoreApi(apiClient: DefaultApiClient(), config: config);
 
         final created =
-            await api.createAccount(const Account(username: 'u', password: 'p'), null);
+            await api.createAccount(const Account(username: 'u', password: {{secretTypeName}}('p')), null);
 
         expect(requestBody, contains('"password":"p"'));
         expect(created.id, equals(7));

@@ -89,7 +89,8 @@ final class Configuration
     {
         $headers = [];
         foreach ($this->defaultHeaders as $name => $value) {
-            $sensitive = preg_match('/^(proxy-)?authorization$|^cookie$|key|token|secret/i', $name) === 1;
+            /* phpcs:ignore Generic.Files.LineLength.TooLong */
+            $sensitive = preg_match('/^(authorization|cookie|proxy-authenticate|proxy-authorization|set-cookie|www-authenticate)$|key|secret|token/i', $name) === 1;
             $headers[$name] = $sensitive ? '***' : $value;
         }
         return [

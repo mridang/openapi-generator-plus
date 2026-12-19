@@ -33,7 +33,7 @@ public partial class OpenIdConnectAuthenticator
     private readonly string _host;
     private readonly {{builtin.Uri}} _openIdConnectUrl;
     private readonly string _clientId;
-    private readonly string _clientSecret;
+    private readonly {{secretTypeName}} _clientSecret;
     private readonly {{builtin.Uri}} _redirectUri;
     private readonly string[] _scopes;
     private IApiClient? _apiClient;
@@ -77,7 +77,7 @@ public partial class OpenIdConnectAuthenticator
         string host,
         {{builtin.Uri}} openIdConnectUrl,
         string clientId,
-        string clientSecret,
+        {{secretTypeName}} clientSecret,
         {{builtin.Uri}} redirectUri,
         string[] scopes
     )

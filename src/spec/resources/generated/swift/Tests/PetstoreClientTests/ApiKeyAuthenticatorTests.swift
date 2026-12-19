@@ -576,4 +576,15 @@ import Testing
     #expect(headers["X-API-Key"] == "key-1")
     #expect(headers["Authorization"] == nil)
   }
+
+  // bhv: authsecret001
+  @Test("a secret key is sent as its value and never printed")
+  func testASecretKeyIsSentAsItsValueAndNeverPrinted() async throws {
+    let auth = try ApiKeyAuthenticator(
+      host: "https://api.example.com", keyParamName: "X-API-Key", apiKey: SecretString("abc123"),
+      location: .header)
+    let headers = await auth.authHeaders()
+    #expect(headers["X-API-Key"] == "abc123")
+    #expect(!String(describing: auth).contains("abc123"))
+  }
 }

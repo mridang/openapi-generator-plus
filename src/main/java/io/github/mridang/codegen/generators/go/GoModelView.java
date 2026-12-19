@@ -284,6 +284,22 @@ public final class GoModelView {
         return fields;
     }
 
+    /** One item when some field holds a secret that is written as its value. */
+    public List<Boolean> secrets() {
+        return OptionalBlock.when(decided.hasSecretFields());
+    }
+
+    /** The fields that hold a secret. */
+    public List<Field> secretFields() {
+        final List<Field> fields = new ArrayList<>();
+        for (final DecidedModel.Field field : decided.fields()) {
+            if (field.holdsSecret()) {
+                fields.add(new Field(field, false, false));
+            }
+        }
+        return fields;
+    }
+
     /** One item when the JSON of the struct is rewritten after it is encoded. */
     public List<Boolean> rewritten() {
         return OptionalBlock.when(decided.rewritesFields());

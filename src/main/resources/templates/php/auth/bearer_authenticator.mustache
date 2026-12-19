@@ -2,6 +2,7 @@
 namespace {{invokerPackage}}\Auth;
 
 use {{invokerPackage}}\CancellationToken;
+use {{invokerPackage}}\{{secretTypeName}};
 
 /**
  * Authenticator for HTTP Bearer token authentication.
@@ -9,7 +10,7 @@ use {{invokerPackage}}\CancellationToken;
 class BearerAuthenticator extends BaseAuthenticator
 {
     private readonly string $host;
-    private readonly ?string $token;
+    private readonly ?{{secretTypeName}} $token;
 
     /** @var (\Closure(): string)|null */
     private readonly ?\Closure $tokenProvider;
@@ -24,9 +25,12 @@ class BearerAuthenticator extends BaseAuthenticator
      */
     public function __construct(
         string $host,
-        #[\SensitiveParameter] ?string $token = null,
+        #[\SensitiveParameter] string|{{secretTypeName}}|null $token = null,
         ?\Closure $tokenProvider = null
     ) {
+        if ($token instanceof {{secretTypeName}}) {
+            $token = $token->{{secretAccessor}}();
+        }
         if ($token !== null && $tokenProvider !== null) {
             throw new \InvalidArgumentException('Pass either a bearer token or a token provider, not both');
         }
@@ -45,7 +49,7 @@ class BearerAuthenticator extends BaseAuthenticator
             self::assertValidToken($token);
         }
         $this->host = $host;
-        $this->token = $token;
+        $this->token = $token === null ? null : new {{secretTypeName}}($token);
         $this->tokenProvider = $tokenProvider;
     }
 
@@ -85,7 +89,7 @@ class BearerAuthenticator extends BaseAuthenticator
         /* Dedupe "Bearer " prefix (case-insensitive ASCII): tokens read
          * from env files are commonly stored already-prefixed; emitting
          * "Bearer Bearer xyz" would otherwise silently break auth. */
-        $value = $this->token;
+        $value = $this->token?->{{secretAccessor}}();
         if ($value === null) {
             $provider = $this->tokenProvider;
             assert($provider !== null);

@@ -56,6 +56,7 @@ use PetstoreClient\Api\Options\GetTreeOptions;
 use PetstoreClient\Api\Options\GetWorkspaceOptions;
 use PetstoreClient\Api\Options\HeadMemoOptions;
 use PetstoreClient\Api\Options\ListNativeAmountsOptions;
+use PetstoreClient\Api\Options\LookupAccountOptions;
 use PetstoreClient\Api\Options\OptionsMemoOptions;
 use PetstoreClient\Api\Options\PatchMemoOptions;
 use PetstoreClient\Api\Options\PlaceOrderOptions;
@@ -2773,6 +2774,103 @@ class StoreApi extends BaseApi implements StoreApiInterface
             operationId: 'listNativeAmounts',
             urlTemplate: '/store/native-values/amounts',
             cancellationToken: $options?->cancellationToken,
+        );
+        return $result;
+    }
+
+    /**
+     * Looks an account up by a password-formatted query and header value
+     * @param LookupAccountOptions $options Options for query, header, form, and cookie parameters
+     * @throws \PetstoreClient\Errors\ApiException
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function lookupAccount(LookupAccountOptions $options): \PetstoreClient\Models\Account
+    {
+        $apiResult = $this->lookupAccountWithHttpInfo($options);
+        if ($apiResult->data === null) {
+            /* This operation declares a non-void return type, so an empty /
+             * undecodable response body is a contract violation. Surface it
+             * as the SDK's typed ApiException (with the status, body and
+             * headers) instead of returning a silent null, matching the
+             * throwing SDKs. */
+            throw new \PetstoreClient\Errors\ApiException(
+                $apiResult->statusCode,
+                'Expected a response body for lookupAccount but received none',
+                $apiResult->headers,
+                $apiResult->rawBody
+            );
+        }
+        /** @var \PetstoreClient\Models\Account $result */
+        $result = $apiResult->data;
+        return $result;
+    }
+
+    /**
+     * @param LookupAccountOptions $options Options for query, header, form, and cookie parameters
+     * @return ApiResult<\PetstoreClient\Models\Account>
+     * @throws \PetstoreClient\Errors\ApiException
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function lookupAccountWithHttpInfo(LookupAccountOptions $options): ApiResult
+    {
+
+        $path = '/store/account/lookup';
+        $queryParams = [];
+        /* OAS allowReserved: query parameters declared `allowReserved: true`
+         * keep RFC 3986 reserved characters literal on the wire. Their names
+         * are collected here and threaded to the query-string builder, which
+         * swaps in the reserved-preserving encoder for exactly those values.
+         * The set is empty for every other operation, so encoding is
+         * unchanged. */
+        $allowReservedKeys = [];
+        /* Required query param: always present (non-nullable on the Options
+         * object), so it is emitted unconditionally. An empty string is a
+         * legitimate value and is sent as-is. */
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        $queryParams = ValueSerializer::putQueryParam($queryParams, 'passphrase', ValueSerializer::serializeStyled('passphrase', $options->passphrase, 'query', 'SecretString', null, 'form', true));
+        $headerParams = [];
+        if ($options->xAccountPin instanceof \PetstoreClient\SecretString) {
+            /** @var string $headerValue */
+            $headerValue = ValueSerializer::serializeStyled(
+                'X-Account-Pin',
+                $options->xAccountPin,
+                'header',
+                'SecretString',
+                null,
+                'simple',
+                false,
+            );
+            $headerParams['X-Account-Pin'] = $headerValue;
+        }
+        $requestBody = null;
+
+        /** @var ApiResult<\PetstoreClient\Models\Account> $result */
+        $result = $this->invokeApiForResult(
+            'GET',
+            $path,
+            $queryParams,
+            $headerParams,
+            $requestBody,
+            ['application/json'],
+            'application/json',
+            \PetstoreClient\Models\Account::class,
+            /* security:[] — explicitly unauthenticated; pass the NoAuth
+             * sentinel so BaseApi suppresses the client credential instead
+             * of falling back to it. */
+            NoAuth::instance(),
+            $allowReservedKeys,
+            timeout: $options->timeout,
+            headers: $options->headers,
+            maxRetries: $options->maxRetries,
+            rawQuery: $options->rawQuery,
+            securityRequirements: [],
+            operationId: 'lookupAccount',
+            urlTemplate: '/store/account/lookup',
+            cancellationToken: $options->cancellationToken,
         );
         return $result;
     }

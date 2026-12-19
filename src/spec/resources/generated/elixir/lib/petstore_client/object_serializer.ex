@@ -371,6 +371,10 @@ defmodule PetstoreClient.ObjectSerializer do
   # A decimal is written in plain notation with every digit it holds.
   def stringify(%Decimal{} = d), do: format_decimal(d)
 
+  # A secret is written as the value it holds (D288).
+  def stringify(%{__struct__: PetstoreClient.SecretString} = secret),
+    do: PetstoreClient.SecretString.expose(secret)
+
   # An IP address is an `:inet` tuple; it is written in its canonical text.
   def stringify(ip) when is_tuple(ip) and tuple_size(ip) in [4, 8], do: format_ip(ip)
 
@@ -600,6 +604,10 @@ defmodule PetstoreClient.ObjectSerializer do
   # Jason would write a `Decimal` as a quoted string, so the text goes out as a
   # fragment. A `type: string` decimal field is quoted by `sanitize_field_value/2`.
   def sanitize_for_serialization(%Decimal{} = d), do: Jason.Fragment.new(format_decimal(d))
+
+  # A secret goes out as the plain string it holds, so the wire bytes are unchanged (D288).
+  def sanitize_for_serialization(%{__struct__: PetstoreClient.SecretString} = secret),
+    do: PetstoreClient.SecretString.expose(secret)
 
   # An IP address (`:inet.ip4_address()` or `:inet.ip6_address()`) goes out as its canonical text.
   def sanitize_for_serialization(ip) when is_tuple(ip) and tuple_size(ip) in [4, 8],
@@ -905,6 +913,18 @@ defmodule PetstoreClient.ObjectSerializer do
     do:
       raise(PetstoreClient.Errors.SerializationException,
         message: "Expected a JSON number for a decimal, got #{shown(data)}"
+      )
+
+  # format: password - the JSON string is held as a secret (D288).
+  def convert_to_type(data, "SecretString") when is_binary(data),
+    do: PetstoreClient.SecretString.new(data)
+
+  def convert_to_type(%{__struct__: PetstoreClient.SecretString} = data, "SecretString"), do: data
+
+  def convert_to_type(data, "SecretString"),
+    do:
+      raise(PetstoreClient.Errors.SerializationException,
+        message: "Expected a JSON string for a password, got #{shown(data)}"
       )
 
   # format: decimal on a `type: string` - the same `Decimal`, read only from a
