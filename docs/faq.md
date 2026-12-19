@@ -74,6 +74,10 @@ Use the call hook to add headers and observe each call's status and error, and p
 
 Yes, when its media type declares an item schema (`itemSchema` in OpenAPI 3.2, `x-oai-itemSchema` in 3.0 and 3.1). The operation gets `<op>Stream`, the same stream as for JSON Lines, with one decoded item per part (D291). A `multipart/mixed` response with no item schema, and a sequential request body, are not streamed.
 
+### Can I choose the content type of a multipart part, or send a part header?
+
+Yes, when the document allows it (D296, D297). A part whose Encoding Object lists several content types or a range takes an optional `<part>ContentType` on the operation's Options, checked against the list. A part header with no fixed value takes an optional `<part><Header>` on the Options.
+
 ## Under review
 
 These questions are open. Each one links to its issue, and none is decided.
