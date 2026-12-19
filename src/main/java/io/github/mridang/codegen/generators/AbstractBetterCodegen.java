@@ -952,11 +952,6 @@ public abstract class AbstractBetterCodegen extends SlimCodegenBase {
      */
     protected final FilePlan filePlan = new FilePlan();
 
-    /** The supporting files declared so far, for tests of a language's layout. */
-    public List<FilePlan.PlannedFile> plannedFiles(Set<FileCondition> facts) {
-        return filePlan.files(facts);
-    }
-
     /**
      * Declares the files every client of this language gets. Called at the end of the base
      * {@code processOpts()}, so a row can only use what is resolved by then; a file that depends
@@ -2014,18 +2009,6 @@ public abstract class AbstractBetterCodegen extends SlimCodegenBase {
     }
 
     /**
-     * Names a constructor parameter after its property, escaping it when the property name is a
-     * reserved word: a required {@code type} or {@code event} property is a parameter the Go and
-     * C# constructors cannot declare under its own name.
-     *
-     * @param name the property's camel-case name
-     * @return the parameter name, escaped when it is reserved
-     */
-    public String constructorParameterName(String name) {
-        return codeNames().constructorParameterName(name);
-    }
-
-    /**
      * Names an inline enum after its property, without the escape that {@link #escapeReservedWord}
      * puts on a reserved-word property: the {@code _} prefix (the {@code object} property becomes
      * {@code _object}, and its enum is {@code ObjectEnum}, not {@code _objectEnum}), the {@code r#}
@@ -2312,11 +2295,6 @@ public abstract class AbstractBetterCodegen extends SlimCodegenBase {
     private String defaultForm(final ModelDescriptor.DefaultForm form, final String... values) {
         final String pattern = modelDescriptor().defaultForm(form);
         return pattern == null ? null : ModelDescriptor.fill(expandModelLayout(pattern), values);
-    }
-
-    /** How this generator writes a declared default. */
-    protected final SchemaDefaults schemaDefaults() {
-        return schemaDefaults;
     }
 
     /**
@@ -3626,11 +3604,6 @@ public abstract class AbstractBetterCodegen extends SlimCodegenBase {
             return schemaDefaults.formatEnumDefault(enumType, member);
         }
     });
-
-    /** How this generator writes the default of an enum property. */
-    protected final EnumPropertyDefaults enumDefaults() {
-        return enumDefaults;
-    }
 
     /**
      * Types an array of an inline enum as a list of the enum its model exports (D273), in the
