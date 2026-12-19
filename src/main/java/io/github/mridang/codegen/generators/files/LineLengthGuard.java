@@ -132,8 +132,11 @@ public final class LineLengthGuard {
                     throw new IllegalStateException("Interrupted while marking long lines in " + root, e);
                 } catch (ExecutionException e) {
                     final Throwable cause = e.getCause();
-                    if (cause instanceof RuntimeException) {
-                        throw (RuntimeException) cause;
+                    if (cause instanceof IllegalStateException) {
+                        throw (IllegalStateException) cause;
+                    }
+                    if (cause instanceof UncheckedIOException) {
+                        throw (UncheckedIOException) cause;
                     }
                     throw new IllegalStateException("Cannot mark long lines in " + root, cause);
                 }

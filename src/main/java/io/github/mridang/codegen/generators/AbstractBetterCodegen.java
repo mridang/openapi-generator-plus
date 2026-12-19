@@ -4299,17 +4299,21 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         // Upstream asks for the class name of every component once per enum property, so the answer is
         // kept; it only changes when uniqueModelNames is assigned, which clears it.
-        return modelNameMemo.computeIfAbsent(name, key -> {
-            final String unique = uniqueModelNames.get(key);
-            final String modelName = unique != null ? unique : baseModelName(key);
-            final ModelDescriptor descriptor = modelDescriptor();
-            return NamePipeline.freeForbiddenTypeName(
-                    descriptor.shadowedBuiltins().getOrDefault(modelName, modelName), descriptor);
-        });
+        final String known = modelNameMemo.get(name);
+        if (known != null) {
+            return known;
+        }
+        final String unique = uniqueModelNames.get(name);
+        final String modelName = unique != null ? unique : baseModelName(name);
+        final ModelDescriptor descriptor = modelDescriptor();
+        final String answer = NamePipeline.freeForbiddenTypeName(
+                descriptor.shadowedBuiltins().getOrDefault(modelName, modelName), descriptor);
+        modelNameMemo.put(name, answer);
+        return answer;
     }
 
     /** The class name of each schema name as {@link #toModelName} answers it; cleared when the numbering is reassigned. */
-    private final Map<String, String> modelNameMemo = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<String, String> modelNameMemo = new HashMap<>();
 
     /**
      * The class name of each schema key of the document, made unique without regard to case. Two
@@ -4430,7 +4434,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /** The class name of each schema name before numbering, kept because the name is asked for per model. */
-    private final Map<String, String> baseModelNames = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<String, String> baseModelNames = new HashMap<>();
 
     /**
      * Converts a property name to a language-appropriate
@@ -9802,7 +9806,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         ImportPlanner.Targets targets() { return targets; }
     }
 
-    @Nullable private volatile ModelImportContext modelImportContext;
+    @Nullable private ModelImportContext modelImportContext;
 
     private ModelImportContext modelImportContext(final Map<ModelId, DecidedModel> decided) {
         final ModelImportContext known = modelImportContext;
