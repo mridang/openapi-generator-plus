@@ -75,7 +75,8 @@ defmodule {{moduleName}}.Auth.BasicAuthenticator do
 
   @impl true
   def auth_headers(%__MODULE__{} = self) do
-    encoded = Base.encode64("#{self.username}:#{{{moduleName}}.SecretString.expose(self.password)}")
+    password = {{moduleName}}.SecretString.expose(self.password)
+    encoded = Base.encode64("#{self.username}:#{password}")
     %{"Authorization" => "Basic #{encoded}"}
   end
 

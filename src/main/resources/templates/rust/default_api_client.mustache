@@ -33,9 +33,9 @@ use bytes::Bytes;
 /// to an attacker-controlled redirect target. Names are compared
 /// case-insensitively; entries here are already lowercased.
 pub const SENSITIVE_HEADER_NAMES: &[&str] = &[
-    "authorization",
-    "cookie",
-    "proxy-authorization",{{#decided.clientApiKeyHeaderNames}}
+{{#sensitiveHeaderNames}}
+    "{{name}}",
+{{/sensitiveHeaderNames}}{{#decided.clientApiKeyHeaderNames}}
     "{{nameLower}}",{{/decided.clientApiKeyHeaderNames}}
 ];
 
