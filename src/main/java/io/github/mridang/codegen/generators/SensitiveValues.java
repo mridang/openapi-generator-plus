@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.util.Collection;
 import java.util.Locale;
 import java.util.Set;
@@ -93,6 +94,7 @@ public final class SensitiveValues {
      * @param extraNames names the spec or the caller adds, compared case-insensitively; may be empty
      * @return {@code true} when the header must never be printed, logged or sent across origins
      */
+    @SuppressFBWarnings(value = "IMPROPER_UNICODE", justification = "HTTP header names are ASCII")
     public static boolean isSensitiveHeader(@Nullable final String name, @Nullable final Collection<String> extraNames) {
         if (name == null) {
             return false;
