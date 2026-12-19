@@ -246,7 +246,7 @@ final class FileRoleNormaliser {
       List<String> suffixes = MediaTypeVariants.suffixes(types);
       for (int i = 0; i < types.size(); i++) {
         String type = types.get(i);
-        JsonNode schema = declared.get(type);
+        JsonNode schema = java.util.Objects.requireNonNull(declared.get(type));
         boolean readable = MediaTypeVariants.isJson(type)
             || (!type.equals("text/event-stream") && !type.startsWith("multipart/")
                 && !type.endsWith("xml") && !type.endsWith("x-www-form-urlencoded")
