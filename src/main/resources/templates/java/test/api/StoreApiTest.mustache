@@ -18,7 +18,9 @@ import {{modelPackage}}.StockItem;
 import {{modelPackage}}.TreeNode;
 import {{modelPackage}}.Swatch;
 import {{apiPackage}}.options.GetBySwatchOptions;
+import {{apiPackage}}.options.GetMemo404ResponseHeaders;
 import {{apiPackage}}.options.GetMemoResponseHeaders;
+import {{apiPackage}}.options.GetMemoServerResponseHeaders;
 import {{apiPackage}}.options.GetOrderByTrackingIdOptions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -843,5 +845,33 @@ class StoreApiTest {
         assertThatThrownBy(() -> GetMemoResponseHeaders.from({{invokerPackage}}.ApiHttpResponse.ResponseHeaders.ofSingle(Map.of("x-expires-at", "soon"))))
                 .isExactlyInstanceOf({{invokerPackage}}.errors.SerializationException.class)
                 .hasMessage("Response header 'X-Expires-At' is not a valid date-time: 'soon'");
+    }
+
+    @Test
+    @Tag("headers802")
+    @DisplayName("a header declared on a 404 response is read in its declared type whatever the case of its name, and an absent one stays empty")
+    void headerDeclaredOnA404ResponseIsReadInItsDeclaredTypeWhateverTheCaseOfItsName() {
+        GetMemo404ResponseHeaders headers =
+                GetMemo404ResponseHeaders.from({{invokerPackage}}.ApiHttpResponse.ResponseHeaders.ofSingle(Map.of("x-request-id", "r1", "RETRY-AFTER", "7")));
+        GetMemo404ResponseHeaders absent =
+                GetMemo404ResponseHeaders.from({{invokerPackage}}.ApiHttpResponse.ResponseHeaders.ofSingle(Map.of()));
+
+        assertThat(headers.xRequestId()).isEqualTo("r1");
+        assertThat(headers.retryAfter()).isEqualTo(7L);
+        assertThat(absent.xRequestId()).isNull();
+        assertThat(absent.retryAfter()).isNull();
+    }
+
+    @Test
+    @Tag("headers803")
+    @DisplayName("a header declared on a 5XX response is read in its declared type, and an absent one stays empty")
+    void headerDeclaredOnA5xxResponseIsReadInItsDeclaredTypeAndAnAbsentOneStaysEmpty() {
+        GetMemoServerResponseHeaders headers =
+                GetMemoServerResponseHeaders.from({{invokerPackage}}.ApiHttpResponse.ResponseHeaders.ofSingle(Map.of("x-trace-id", "t1")));
+        GetMemoServerResponseHeaders absent =
+                GetMemoServerResponseHeaders.from({{invokerPackage}}.ApiHttpResponse.ResponseHeaders.ofSingle(Map.of()));
+
+        assertThat(headers.xTraceId()).isEqualTo("t1");
+        assertThat(absent.xTraceId()).isNull();
     }
 }

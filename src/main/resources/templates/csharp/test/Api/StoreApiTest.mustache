@@ -892,6 +892,34 @@ public class StoreApiTest
         Assert.Equal("Response header 'X-Expires-At' is not a valid date-time: 'soon'", error.Message);
     }
 
+    [Fact(DisplayName = "a 404 error response header is read into its declared types leaving absent ones empty")]
+    [Trait("bhv", "headers802")]
+    public void A404ErrorResponseHeaderIsReadIntoItsDeclaredTypesLeavingAbsentOnesEmpty()
+    {
+        var headers = GetMemo404ResponseHeaders.From(ResponseHeaders.From(new Dictionary<string, string>
+        {
+            ["x-request-id"] = "r1",
+            ["RETRY-AFTER"] = "7",
+        }));
+        var absent = GetMemo404ResponseHeaders.From(ResponseHeaders.From(new Dictionary<string, string>()));
+
+        Assert.Equal("r1", headers.XRequestId);
+        Assert.Equal(7, headers.RetryAfter);
+        Assert.Null(absent.XRequestId);
+        Assert.Null(absent.RetryAfter);
+    }
+
+    [Fact(DisplayName = "a 5XX error response header is read into its declared type leaving an absent one empty")]
+    [Trait("bhv", "headers803")]
+    public void A5XXErrorResponseHeaderIsReadIntoItsDeclaredTypeLeavingAnAbsentOneEmpty()
+    {
+        var headers = GetMemoServerResponseHeaders.From(ResponseHeaders.From(new Dictionary<string, string> { ["x-trace-id"] = "t1" }));
+        var absent = GetMemoServerResponseHeaders.From(ResponseHeaders.From(new Dictionary<string, string>()));
+
+        Assert.Equal("t1", headers.XTraceId);
+        Assert.Null(absent.XTraceId);
+    }
+
     [Fact(DisplayName = "an operation with no parameters or security leaves transport settings unchanged")]
     [Trait("bhv", "langcsharp045")]
     public async {{builtin.Task}} AnOperationWithNoParametersOrSecurityLeavesTransportSettingsUnchanged()

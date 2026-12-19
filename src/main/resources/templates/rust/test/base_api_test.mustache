@@ -502,6 +502,58 @@ async fn a_per_call_accept_header_replaces_the_declared_response_media_types_on_
     assert_eq!(vec!["image/png"], accepts);
 }
 
+/* the named variant for image/jpeg sends only that media type in Accept. */
+#[tokio::test]
+/* bhv: operations502 */
+async fn a_named_media_type_method_sends_only_its_own_type_in_accept() {
+    let server = RawServer::serve(|conn| {
+        let _ = conn.head(200, &["Content-Type: image/jpeg", "Content-Length: 3"]);
+        let _ = conn.write(b"jpg");
+    });
+
+    let mut photo = raw_server_api(&server, 0)
+        .get_pet_photo_jpeg(1, 2, None)
+        .await
+        .expect("the photo call");
+    photo.close();
+
+    let heads = server.heads();
+    let accepts: Vec<&str> = heads[0]
+        .split("\r\n")
+        .skip(1)
+        .filter_map(|line| line.split_once(':'))
+        .filter(|(name, _)| name.trim().eq_ignore_ascii_case("accept"))
+        .map(|(_, value)| value.trim())
+        .collect();
+    assert_eq!(vec!["image/jpeg"], accepts);
+}
+
+/* without a per-call Accept, every declared media type is sent in declaration order, joined by a comma. */
+#[tokio::test]
+/* bhv: operations503 */
+async fn without_a_per_call_accept_the_declared_media_types_are_sent_in_declaration_order() {
+    let server = RawServer::serve(|conn| {
+        let _ = conn.head(200, &["Content-Type: image/jpeg", "Content-Length: 3"]);
+        let _ = conn.write(b"jpg");
+    });
+
+    let mut photo = raw_server_api(&server, 0)
+        .get_pet_photo(1, 2, None)
+        .await
+        .expect("the photo call");
+    photo.close();
+
+    let heads = server.heads();
+    let accepts: Vec<&str> = heads[0]
+        .split("\r\n")
+        .skip(1)
+        .filter_map(|line| line.split_once(':'))
+        .filter(|(name, _)| name.trim().eq_ignore_ascii_case("accept"))
+        .map(|(_, value)| value.trim())
+        .collect();
+    assert_eq!(vec!["image/jpeg, image/png, application/json"], accepts);
+}
+
 // -- Auth Option<>: falling back to the client-level authenticator --
 
 #[tokio::test]

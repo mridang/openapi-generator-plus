@@ -1383,6 +1383,42 @@ public class BaseApiTest {
         }
 
         @Test
+        @Tag("operations502")
+        @DisplayName("a method named for a non primary media type sends only that type in Accept")
+        void aMethodNamedForANonPrimaryMediaTypeSendsOnlyThatTypeInAccept() {
+            var client = new CapturingApiClient();
+            try (var photo = apiOver(client).getPetPhotoJpeg(1L, 1L)) {
+                assertNotNull(photo);
+            } catch (Exception ignored) {
+                // The empty stream may fail to close; we only care about the captured headers
+            }
+            assertEquals(
+                    List.of("image/jpeg"),
+                    client.capturedHeaders.entrySet().stream()
+                            .filter(header -> header.getKey().equalsIgnoreCase("Accept"))
+                            .map(Map.Entry::getValue)
+                            .toList());
+        }
+
+        @Test
+        @Tag("operations503")
+        @DisplayName("the plain method sends every declared success media type in Accept in declaration order")
+        void thePlainMethodSendsEveryDeclaredSuccessMediaTypeInAcceptInDeclarationOrder() {
+            var client = new CapturingApiClient();
+            try (var photo = apiOver(client).getPetPhoto(1L, 1L)) {
+                assertNotNull(photo);
+            } catch (Exception ignored) {
+                // The empty stream may fail to close; we only care about the captured headers
+            }
+            assertEquals(
+                    List.of("image/jpeg, image/png, application/json"),
+                    client.capturedHeaders.entrySet().stream()
+                            .filter(header -> header.getKey().equalsIgnoreCase("Accept"))
+                            .map(Map.Entry::getValue)
+                            .toList());
+        }
+
+        @Test
         @Tag("operations096")
         @DisplayName("an operation without parameters or security takes per call headers")
         void anOperationWithoutParametersOrSecurityTakesPerCallHeaders() {

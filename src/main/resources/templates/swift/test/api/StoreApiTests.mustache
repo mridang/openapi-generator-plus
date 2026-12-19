@@ -423,6 +423,33 @@ import Testing
         }
     }
 
+    /* A 404 response that declares headers reads each one into its own typed headers type, leaving an absent one nil. */
+    // bhv: headers802
+    @Test("a 404 response header is read into the 404 headers type leaving absent ones empty")
+    func testA404ResponseHeaderIsReadIntoThe404HeadersTypeLeavingAbsentOnesEmpty() throws {
+        let headers = try GetMemo404ResponseHeaders.from(["x-request-id": "r1", "RETRY-AFTER": "7"])
+
+        #expect(headers.xRequestId == "r1")
+        #expect(headers.retryAfter == 7)
+
+        let absent = try GetMemo404ResponseHeaders.from(["x-request-id": "r1"])
+
+        #expect(absent.retryAfter == nil)
+    }
+
+    /* A 5XX response that declares headers reads each one into its own typed headers type, leaving an absent one nil. */
+    // bhv: headers803
+    @Test("a 5XX response header is read into the server headers type leaving absent ones empty")
+    func testA5XXResponseHeaderIsReadIntoTheServerHeadersTypeLeavingAbsentOnesEmpty() throws {
+        let headers = try GetMemoServerResponseHeaders.from(["x-trace-id": "t1"])
+
+        #expect(headers.xTraceId == "t1")
+
+        let absent = try GetMemoServerResponseHeaders.from([:])
+
+        #expect(absent.xTraceId == nil)
+    }
+
     /* A PATCH, HEAD, OPTIONS or TRACE operation is sent with its own HTTP method. */
     // bhv: operations166
     @Test("APATCHHEADOPTIONS or TRACE operation is sent with its own HTTP method")

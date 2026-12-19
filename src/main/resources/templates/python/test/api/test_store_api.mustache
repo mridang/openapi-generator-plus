@@ -12,6 +12,8 @@ from pydantic import SecretStr
 from {{packageName}}.api.options.get_by_swatch_options import GetBySwatchOptions
 from {{packageName}}.api.options.get_order_by_tracking_id_options import GetOrderByTrackingIdOptions
 from {{packageName}}.api.options.get_memo_response_headers import GetMemoResponseHeaders
+from {{packageName}}.api.options.get_memo404_response_headers import GetMemo404ResponseHeaders
+from {{packageName}}.api.options.get_memo_server_response_headers import GetMemoServerResponseHeaders
 from {{packageName}}.api.options.search_store_options import SearchStoreOptions
 from {{packageName}}.api.store_api import StoreApi
 from {{packageName}}.configuration import Configuration
@@ -724,3 +726,25 @@ class TestGetMemoResponseHeaders:
             GetMemoResponseHeaders.from_headers(ResponseHeaders({'x-expires-at': 'soon'}))
 
         assert excinfo.value.message == "Response header 'X-Expires-At' is not a valid date-time: 'soon'"
+
+    @pytest.mark.bhv("headers802")
+    def test_a_404_response_header_is_read_into_its_declared_type_leaving_absent_ones_empty(self) -> None:
+        headers = GetMemo404ResponseHeaders.from_headers(ResponseHeaders({'x-request-id': 'r1', 'RETRY-AFTER': '7'}))
+
+        assert headers.x_request_id == 'r1'
+        assert headers.retry_after == 7
+
+        absent = GetMemo404ResponseHeaders.from_headers(ResponseHeaders({}))
+
+        assert absent.x_request_id is None
+        assert absent.retry_after is None
+
+    @pytest.mark.bhv("headers803")
+    def test_a_5xx_response_header_is_read_into_its_declared_type_leaving_absent_ones_empty(self) -> None:
+        headers = GetMemoServerResponseHeaders.from_headers(ResponseHeaders({'x-trace-id': 't1'}))
+
+        assert headers.x_trace_id == 't1'
+
+        absent = GetMemoServerResponseHeaders.from_headers(ResponseHeaders({}))
+
+        assert absent.x_trace_id is None

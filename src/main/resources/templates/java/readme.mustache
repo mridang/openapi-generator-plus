@@ -82,7 +82,7 @@ header: `headers().firstValue(name)` returns the first value as an `Optional<Str
 `headers().allValues(name)` returns every value of a repeated header, each kept as its own value. Nothing
 is joined, so a `Set-Cookie` whose `Expires` contains a comma comes back intact; names match without case.
 An operation whose success response declares headers also has a `<Operation>ResponseHeaders` type;
-`<Operation>ResponseHeaders.from(result.headers())` reads them in their declared types.
+`<Operation>ResponseHeaders.from(result.headers())` reads them in their declared types. A 4xx, 5xx or default response that declares headers has its own `<Operation><Status>ResponseHeaders` type, where the status is the code (404), Client for 4XX, Server for 5XX or Default, read the same way from the error's response headers.
 
 ### Timeouts
 
