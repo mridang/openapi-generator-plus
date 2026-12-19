@@ -45,4 +45,11 @@
     </Or>
     <Bug pattern="IMPROPER_UNICODE"/>
   </Match>
+  <!-- NamePipeline.latinised normalises a schema key to NFD on purpose, to remove the marks of accented Latin
+       letters before the key is named; the result is checked by NamePipelineTest. -->
+  <Match>
+    <Class name="io.github.mridang.codegen.generators.model.NamePipeline"/>
+    <Method name="latinised"/>
+    <Bug pattern="IMPROPER_UNICODE"/>
+  </Match>
 </FindBugsFilter>

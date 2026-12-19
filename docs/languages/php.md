@@ -213,6 +213,7 @@ The generated test suite round-trips every model in the specification (D220). Ea
 
 ## Known limits
 
+- Model names: a schema key is named by the shared rule in all twelve SDKs: the whole key in PascalCase, accents removed, `Model` and a hash when no letter or digit is left, and at most 128 characters (D294, [comparison](../comparisons/model-names.md)).
 - `CancellationScope::cancelAfter()` measures its delay on the clock passed as its last argument, which defaults to the system clock, so pass the client's clock explicitly to follow it. A call's `CallOutcome::$duration`, which the OpenTelemetry hook records, is measured on the client's clock, and on the system clock when the client has none.
 - `typeMappings` and `importMappings` are not supported (D221): a type you put in place of a schema cannot be tested by the generated suite or kept the same in all twelve SDKs. The generator logs one warning when either option is set, and the generated SDK may not build or round-trip with it.
 - The generated README states that the Symfony serializer takes `int64` values through `float`, so values above 2^53 may lose precision on 64-bit PHP. See Under review.

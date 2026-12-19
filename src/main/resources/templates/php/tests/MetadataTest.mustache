@@ -6,6 +6,7 @@ use {{invokerPackage}}\ObjectSerializer;
 use {{modelPackage}}\Category;
 use {{modelPackage}}\DryFood;
 use {{modelPackage}}\Metadata;
+use {{modelPackage}}\WarehouseStockEntryCafe;
 use {{modelPackage}}\Priority;
 use {{modelPackage}}\Account;
 use {{modelPackage}}\Defaults;
@@ -59,6 +60,12 @@ test('deserialize empty object', function (): void {
 
     expect($metadata)->toBeInstanceOf(Metadata::class);
 })->group('models003');
+
+test('a schema named with dots, a hyphen and an accent is one model with a plain name', function (): void {
+    /** @var WarehouseStockEntryCafe $model */
+    $model = ObjectSerializer::deserialize('{"label":"x"}', WarehouseStockEntryCafe::class);
+    expect($model->label)->toBe('x');
+})->group('models025');
 
 test('deserializes additional string properties', function (): void {
     $json = '{"createdAt":"2024-01-01T00:00:00+00:00","customField":"hello"}';

@@ -73,11 +73,6 @@ public final class PhpModelDescriptor {
                  * legal in the models namespace and keep their name. */
                 .forbiddenTypeNames(Set.of("int", "float", "bool", "string", "true", "false", "null", "void",
                         "iterable", "object", "mixed", "never", "self", "parent"), "Model")
-                /* A ] and a $ are dropped and any other run of characters that is neither a word
-                 * character nor a namespace separator becomes an underscore. */
-                .typeNameSanitizer("\\]", "")
-                .typeNameSanitizer("[^\\w\\\\]+", "_")
-                .typeNameSanitizer("\\$", "")
                 .scalar(ScalarKind.STRING, "string")
                 .scalar(ScalarKind.BOOL, "bool")
                 .scalar(ScalarKind.INT32, "int")

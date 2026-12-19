@@ -4207,6 +4207,12 @@ PetstoreClient\Models\Vehicle::public function withVehicleType(string $vehicleTy
 PetstoreClient\Models\Vehicle::public readonly string $plate
 PetstoreClient\Models\Vehicle::public readonly string $vehicleType
 PetstoreClient\Models\Vehicle::public static function subtypeClass(array $payload): string [doc $payload: array; return class-string; throws InvalidArgumentException]
+PetstoreClient\Models\WarehouseStockEntryCafe::public function __construct(?string $label = NULL)
+PetstoreClient\Models\WarehouseStockEntryCafe::public function __toString(): string
+PetstoreClient\Models\WarehouseStockEntryCafe::public function equals(mixed $other): bool
+PetstoreClient\Models\WarehouseStockEntryCafe::public function hash(): mixed
+PetstoreClient\Models\WarehouseStockEntryCafe::public function withLabel(?string $label): PetstoreClient\Models\WarehouseStockEntryCafe
+PetstoreClient\Models\WarehouseStockEntryCafe::public readonly ?string $label
 PetstoreClient\Models\WeeklyRestriction::public function __construct(?int $startDayOfWeek = NULL)
 PetstoreClient\Models\WeeklyRestriction::public function __toString(): string
 PetstoreClient\Models\WeeklyRestriction::public function equals(mixed $other): bool
@@ -4795,6 +4801,7 @@ class PetstoreClient\Models\UploadPetCertificateRequest implements Ds\Hashable, 
 class PetstoreClient\Models\UploadPetDocumentRequest implements Ds\Hashable, Stringable
 class PetstoreClient\Models\UpstreamFailure implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Vehicle implements Ds\Hashable, Stringable
+class PetstoreClient\Models\WarehouseStockEntryCafe implements Ds\Hashable, Stringable
 class PetstoreClient\Models\WeeklyRestriction implements Ds\Hashable, Stringable
 class PetstoreClient\Models\WetFood implements Ds\Hashable, Stringable
 class PetstoreClient\Models\WireNameShapes implements Ds\Hashable, Stringable

@@ -5,7 +5,7 @@ import * as util from 'node:util';
 import * as path from 'node:path';
 import { ObjectSerializer, reattachAdditionalProperties } from '../src/object-serializer{{importFileExtension}}';
 import { SerializationException } from '../src/errors/index{{importFileExtension}}';
-import { Blobs, Category, Counters, Freeform, Metadata, Moments, Pet, Roster, Sensors, Sparse } from '../src/models/index{{importFileExtension}}';
+import { Blobs, Category, Counters, Freeform, Metadata, Moments, Pet, Roster, Sensors, Sparse, WarehouseStockEntryCafe } from '../src/models/index{{importFileExtension}}';
 
 describe('Metadata', () => {
   describe('package.json manifest', () => {
@@ -137,6 +137,12 @@ describe('Metadata', () => {
     test('deserialize empty object', () => {
       const metadata = ObjectSerializer.deserialize({}, Metadata);
       expect(metadata).toBeDefined();
+    });
+
+    // bhv: models025
+    test('a schema named with dots, a hyphen and an accent is one model with a plain name', () => {
+      const model = ObjectSerializer.deserialize({ label: 'x' }, WarehouseStockEntryCafe);
+      expect(model.label).toBe('x');
     });
 
     // bhv: models012

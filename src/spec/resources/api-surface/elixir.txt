@@ -833,6 +833,7 @@
 @type PetstoreClient.Models.UploadPetDocumentRequest.t() :: %PetstoreClient.Models.UploadPetDocumentRequest{document_type: PetstoreClient.Models.UploadPetDocumentRequest.DocumentTypeEnum.t() | nil, file: binary(), is_primary: boolean() | nil, notes: String.t() | nil, page_count: integer() | nil, swatch: PetstoreClient.Models.Swatch.t() | nil, taken_at: DateTime.t() | nil}
 @type PetstoreClient.Models.UpstreamFailure.t() :: %PetstoreClient.Models.UpstreamFailure{code: integer() | nil, message: String.t() | nil}
 @type PetstoreClient.Models.Vehicle.t() :: %PetstoreClient.Models.Vehicle{plate: String.t(), vehicle_type: String.t()}
+@type PetstoreClient.Models.WarehouseStockEntryCafe.t() :: %PetstoreClient.Models.WarehouseStockEntryCafe{label: String.t() | nil}
 @type PetstoreClient.Models.WeeklyRestriction.t() :: %PetstoreClient.Models.WeeklyRestriction{start_day_of_week: integer() | nil}
 @type PetstoreClient.Models.WetFood.t() :: %PetstoreClient.Models.WetFood{food_type: String.t(), volume_ml: integer()}
 @type PetstoreClient.Models.WireNameShapes.t() :: %PetstoreClient.Models.WireNameShapes{a_b: String.t() | nil, code: String.t() | nil, parent: String.t() | nil, type: String.t() | nil}
@@ -2970,6 +2971,12 @@ def PetstoreClient.Models.Vehicle.openapi_discriminator_name/0 () :: :vehicleTyp
 def PetstoreClient.Models.Vehicle.openapi_types/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.Vehicle.required_fields/0 () :: [String.t()]
 def PetstoreClient.Models.Vehicle.required_nullable_fields/0 () :: [String.t()]
+def PetstoreClient.Models.WarehouseStockEntryCafe.attribute_map/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.WarehouseStockEntryCafe.json_key_map/0 () :: %{required(String.t()) => atom()}
+def PetstoreClient.Models.WarehouseStockEntryCafe.json_key_order/0 () :: [String.t()]
+def PetstoreClient.Models.WarehouseStockEntryCafe.openapi_types/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.WarehouseStockEntryCafe.required_fields/0 () :: [String.t()]
+def PetstoreClient.Models.WarehouseStockEntryCafe.required_nullable_fields/0 () :: [String.t()]
 def PetstoreClient.Models.WeeklyRestriction.attribute_map/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.WeeklyRestriction.json_key_map/0 () :: %{required(String.t()) => atom()}
 def PetstoreClient.Models.WeeklyRestriction.json_key_order/0 () :: [String.t()]
@@ -3583,6 +3590,7 @@ defmodule PetstoreClient.Models.UploadPetDocumentRequest
 defmodule PetstoreClient.Models.UploadPetDocumentRequest.DocumentTypeEnum
 defmodule PetstoreClient.Models.UpstreamFailure
 defmodule PetstoreClient.Models.Vehicle
+defmodule PetstoreClient.Models.WarehouseStockEntryCafe
 defmodule PetstoreClient.Models.WeeklyRestriction
 defmodule PetstoreClient.Models.WetFood
 defmodule PetstoreClient.Models.WireNameShapes

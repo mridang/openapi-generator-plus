@@ -418,6 +418,7 @@ class petstore_client.models.upload_pet_certificate_request.UploadPetCertificate
 class petstore_client.models.upload_pet_document_request.UploadPetDocumentRequest(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.upstream_failure.UpstreamFailure(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.vehicle.Vehicle(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.warehouse_stock_entry_cafe.WarehouseStockEntryCafe(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.weekly_restriction.WeeklyRestriction(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.wet_food.WetFood(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.wire_name_shapes.WireNameShapes(petstore_client._types.ApiModel(pydantic.main.BaseModel))
@@ -733,6 +734,7 @@ export petstore_client.UploadPetCertificateRequest = petstore_client.models.uplo
 export petstore_client.UploadPetDocumentRequest = petstore_client.models.upload_pet_document_request.UploadPetDocumentRequest
 export petstore_client.UpstreamFailure = petstore_client.models.upstream_failure.UpstreamFailure
 export petstore_client.Vehicle = petstore_client.models.vehicle.Vehicle
+export petstore_client.WarehouseStockEntryCafe = petstore_client.models.warehouse_stock_entry_cafe.WarehouseStockEntryCafe
 export petstore_client.WeeklyRestriction = petstore_client.models.weekly_restriction.WeeklyRestriction
 export petstore_client.WetFood = petstore_client.models.wet_food.WetFood
 export petstore_client.WireNameShapes = petstore_client.models.wire_name_shapes.WireNameShapes
@@ -1152,6 +1154,7 @@ export petstore_client.models.UploadPetCertificateRequest = petstore_client.mode
 export petstore_client.models.UploadPetDocumentRequest = petstore_client.models.upload_pet_document_request.UploadPetDocumentRequest
 export petstore_client.models.UpstreamFailure = petstore_client.models.upstream_failure.UpstreamFailure
 export petstore_client.models.Vehicle = petstore_client.models.vehicle.Vehicle
+export petstore_client.models.WarehouseStockEntryCafe = petstore_client.models.warehouse_stock_entry_cafe.WarehouseStockEntryCafe
 export petstore_client.models.WeeklyRestriction = petstore_client.models.weekly_restriction.WeeklyRestriction
 export petstore_client.models.WetFood = petstore_client.models.wet_food.WetFood
 export petstore_client.models.WireNameShapes = petstore_client.models.wire_name_shapes.WireNameShapes
@@ -4657,6 +4660,10 @@ petstore_client.models.vehicle.Vehicle.copy_with(self: ~_ModelT, /, **changes: A
 petstore_client.models.vehicle.Vehicle.model_config: dict
 petstore_client.models.vehicle.Vehicle.plate: str
 petstore_client.models.vehicle.Vehicle.vehicle_type: str (alias 'vehicleType')
+petstore_client.models.warehouse_stock_entry_cafe.WarehouseStockEntryCafe.__init__(self, /, **data: Any) -> None
+petstore_client.models.warehouse_stock_entry_cafe.WarehouseStockEntryCafe.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.warehouse_stock_entry_cafe.WarehouseStockEntryCafe.label: str | None
+petstore_client.models.warehouse_stock_entry_cafe.WarehouseStockEntryCafe.model_config: dict
 petstore_client.models.weekly_restriction.WeeklyRestriction.__init__(self, /, **data: Any) -> None
 petstore_client.models.weekly_restriction.WeeklyRestriction.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.weekly_restriction.WeeklyRestriction.model_config: dict

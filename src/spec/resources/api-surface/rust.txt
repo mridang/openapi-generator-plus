@@ -1408,6 +1408,7 @@ field petstore::models::UploadPetDocumentRequest::swatch: Option<petstore::model
 field petstore::models::UploadPetDocumentRequest::taken_at: Option<petstore::date_time::DateTime>
 field petstore::models::UpstreamFailure::code: Option<i32>
 field petstore::models::UpstreamFailure::message: Option<String>
+field petstore::models::WarehouseStockEntryCafe::label: Option<String>
 field petstore::models::WeeklyRestriction::start_day_of_week: Option<i64>
 field petstore::models::WetFood::food_type: String
 field petstore::models::WetFood::volume_ml: i32
@@ -3373,6 +3374,8 @@ fn petstore::models::UploadPetDocumentRequest::with_taken_at(self, petstore::dat
 fn petstore::models::UpstreamFailure::new() -> Self
 fn petstore::models::UpstreamFailure::with_code(self, i32) -> Self
 fn petstore::models::UpstreamFailure::with_message(self, String) -> Self
+fn petstore::models::WarehouseStockEntryCafe::new() -> Self
+fn petstore::models::WarehouseStockEntryCafe::with_label(self, String) -> Self
 fn petstore::models::WeeklyRestriction::new() -> Self
 fn petstore::models::WeeklyRestriction::with_start_day_of_week(self, i64) -> Self
 fn petstore::models::WetFood::new(i32) -> Self
@@ -3895,6 +3898,7 @@ impl Clone for petstore::models::UploadPetDocumentRequest
 impl Clone for petstore::models::UploadPetDocumentRequestDocumentTypeEnum
 impl Clone for petstore::models::UpstreamFailure
 impl Clone for petstore::models::Vehicle
+impl Clone for petstore::models::WarehouseStockEntryCafe
 impl Clone for petstore::models::WeeklyRestriction
 impl Clone for petstore::models::WetFood
 impl Clone for petstore::models::WireNameShapes
@@ -4408,6 +4412,7 @@ impl Debug for petstore::models::UploadPetDocumentRequest
 impl Debug for petstore::models::UploadPetDocumentRequestDocumentTypeEnum
 impl Debug for petstore::models::UpstreamFailure
 impl Debug for petstore::models::Vehicle
+impl Debug for petstore::models::WarehouseStockEntryCafe
 impl Debug for petstore::models::WeeklyRestriction
 impl Debug for petstore::models::WetFood
 impl Debug for petstore::models::WireNameShapes
@@ -4774,6 +4779,7 @@ impl Default for petstore::models::UploadPetCertificateRequest
 impl Default for petstore::models::UploadPetDocumentRequest
 impl Default for petstore::models::UploadPetDocumentRequestDocumentTypeEnum
 impl Default for petstore::models::UpstreamFailure
+impl Default for petstore::models::WarehouseStockEntryCafe
 impl Default for petstore::models::WeeklyRestriction
 impl Default for petstore::models::WetFood
 impl Default for petstore::models::WireNameShapes
@@ -5112,6 +5118,7 @@ impl Eq for petstore::models::UploadPetDocumentRequest
 impl Eq for petstore::models::UploadPetDocumentRequestDocumentTypeEnum
 impl Eq for petstore::models::UpstreamFailure
 impl Eq for petstore::models::Vehicle
+impl Eq for petstore::models::WarehouseStockEntryCafe
 impl Eq for petstore::models::WeeklyRestriction
 impl Eq for petstore::models::WetFood
 impl Eq for petstore::models::WireNameShapes
@@ -5423,6 +5430,7 @@ impl Hash for petstore::models::UploadPetDocumentRequest
 impl Hash for petstore::models::UploadPetDocumentRequestDocumentTypeEnum
 impl Hash for petstore::models::UpstreamFailure
 impl Hash for petstore::models::Vehicle
+impl Hash for petstore::models::WarehouseStockEntryCafe
 impl Hash for petstore::models::WeeklyRestriction
 impl Hash for petstore::models::WetFood
 impl Hash for petstore::models::WireNameShapes
@@ -5716,6 +5724,7 @@ impl PartialEq for petstore::models::UploadPetDocumentRequest
 impl PartialEq for petstore::models::UploadPetDocumentRequestDocumentTypeEnum
 impl PartialEq for petstore::models::UpstreamFailure
 impl PartialEq for petstore::models::Vehicle
+impl PartialEq for petstore::models::WarehouseStockEntryCafe
 impl PartialEq for petstore::models::WeeklyRestriction
 impl PartialEq for petstore::models::WetFood
 impl PartialEq for petstore::models::WireNameShapes
@@ -6009,6 +6018,7 @@ impl StructuralPartialEq for petstore::models::UploadPetDocumentRequest
 impl StructuralPartialEq for petstore::models::UploadPetDocumentRequestDocumentTypeEnum
 impl StructuralPartialEq for petstore::models::UpstreamFailure
 impl StructuralPartialEq for petstore::models::Vehicle
+impl StructuralPartialEq for petstore::models::WarehouseStockEntryCafe
 impl StructuralPartialEq for petstore::models::WeeklyRestriction
 impl StructuralPartialEq for petstore::models::WetFood
 impl StructuralPartialEq for petstore::models::WireNameShapes
@@ -6478,6 +6488,7 @@ impl serde::Serialize for petstore::models::UploadPetDocumentRequest
 impl serde::Serialize for petstore::models::UploadPetDocumentRequestDocumentTypeEnum
 impl serde::Serialize for petstore::models::UpstreamFailure
 impl serde::Serialize for petstore::models::Vehicle
+impl serde::Serialize for petstore::models::WarehouseStockEntryCafe
 impl serde::Serialize for petstore::models::WeeklyRestriction
 impl serde::Serialize for petstore::models::WetFood
 impl serde::Serialize for petstore::models::WireNameShapes
@@ -6757,6 +6768,7 @@ impl<'de> serde::Deserialize<'de> for petstore::models::UploadPetDocumentRequest
 impl<'de> serde::Deserialize<'de> for petstore::models::UploadPetDocumentRequestDocumentTypeEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::UpstreamFailure
 impl<'de> serde::Deserialize<'de> for petstore::models::Vehicle
+impl<'de> serde::Deserialize<'de> for petstore::models::WarehouseStockEntryCafe
 impl<'de> serde::Deserialize<'de> for petstore::models::WeeklyRestriction
 impl<'de> serde::Deserialize<'de> for petstore::models::WetFood
 impl<'de> serde::Deserialize<'de> for petstore::models::WireNameShapes
@@ -7300,6 +7312,7 @@ struct petstore::models::UniqueRosters
 struct petstore::models::UploadPetCertificateRequest
 struct petstore::models::UploadPetDocumentRequest
 struct petstore::models::UpstreamFailure
+struct petstore::models::WarehouseStockEntryCafe
 struct petstore::models::WeeklyRestriction
 struct petstore::models::WetFood
 struct petstore::models::WireNameShapes

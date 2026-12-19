@@ -773,6 +773,7 @@ field petstore/pkg/models.UploadPetDocumentRequest.Swatch *petstore/pkg/models.S
 field petstore/pkg/models.UploadPetDocumentRequest.TakenAt *petstore/pkg/models.DateTime `json:"takenAt,omitempty"`
 field petstore/pkg/models.UpstreamFailure.Code *int32 `json:"code,omitempty"`
 field petstore/pkg/models.UpstreamFailure.Message *string `json:"message,omitempty"`
+field petstore/pkg/models.WarehouseStockEntryCafe.Label *string `json:"label,omitempty"`
 field petstore/pkg/models.WeeklyRestriction.StartDayOfWeek *int64 `json:"start_day_of_week,omitempty"`
 field petstore/pkg/models.WetFood.FoodType string `json:"foodType"`
 field petstore/pkg/models.WetFood.VolumeMl int32 `json:"volumeMl"`
@@ -1390,6 +1391,7 @@ func petstore/pkg/models.NewUpstreamFailure() *petstore/pkg/models.UpstreamFailu
 func petstore/pkg/models.NewVehicle(any) petstore/pkg/models.Vehicle
 func petstore/pkg/models.NewVehicleFromCar(petstore/pkg/models.Car) petstore/pkg/models.Vehicle
 func petstore/pkg/models.NewVehicleFromTruck(petstore/pkg/models.Truck) petstore/pkg/models.Vehicle
+func petstore/pkg/models.NewWarehouseStockEntryCafe() *petstore/pkg/models.WarehouseStockEntryCafe
 func petstore/pkg/models.NewWeeklyRestriction() *petstore/pkg/models.WeeklyRestriction
 func petstore/pkg/models.NewWetFood(int32) *petstore/pkg/models.WetFood
 func petstore/pkg/models.NewWireNameShapes() *petstore/pkg/models.WireNameShapes
@@ -2346,6 +2348,8 @@ method (*petstore/pkg/models.UpstreamFailure).Equal(*petstore/pkg/models.Upstrea
 method (*petstore/pkg/models.UpstreamFailure).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Vehicle).Equal(*petstore/pkg/models.Vehicle) bool
 method (*petstore/pkg/models.Vehicle).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.WarehouseStockEntryCafe).Equal(*petstore/pkg/models.WarehouseStockEntryCafe) bool
+method (*petstore/pkg/models.WarehouseStockEntryCafe).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.WeeklyRestriction).Equal(*petstore/pkg/models.WeeklyRestriction) bool
 method (*petstore/pkg/models.WeeklyRestriction).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.WetFood).Equal(*petstore/pkg/models.WetFood) bool
@@ -4072,6 +4076,10 @@ method (petstore/pkg/models.Vehicle).AsTruck() (petstore/pkg/models.Truck, bool)
 method (petstore/pkg/models.Vehicle).IsCar() bool
 method (petstore/pkg/models.Vehicle).IsTruck() bool
 method (petstore/pkg/models.Vehicle).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.WarehouseStockEntryCafe).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.WarehouseStockEntryCafe).String() string
+method (petstore/pkg/models.WarehouseStockEntryCafe).WithLabel(string) petstore/pkg/models.WarehouseStockEntryCafe
+method (petstore/pkg/models.WarehouseStockEntryCafe).WithoutLabel() petstore/pkg/models.WarehouseStockEntryCafe
 method (petstore/pkg/models.WeeklyRestriction).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.WeeklyRestriction).String() string
 method (petstore/pkg/models.WeeklyRestriction).WithStartDayOfWeek(int64) petstore/pkg/models.WeeklyRestriction
@@ -4883,6 +4891,7 @@ type petstore/pkg/models.UploadPetDocumentRequest struct
 type petstore/pkg/models.UploadPetDocumentRequestDocumentTypeEnum string
 type petstore/pkg/models.UpstreamFailure struct
 type petstore/pkg/models.Vehicle struct
+type petstore/pkg/models.WarehouseStockEntryCafe struct
 type petstore/pkg/models.WeeklyRestriction struct
 type petstore/pkg/models.WetFood struct
 type petstore/pkg/models.WireNameShapes struct

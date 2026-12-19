@@ -247,6 +247,7 @@
         <type fullname="PetstoreClient.Models.UploadPetDocumentRequest" preserve="all" />
         <type fullname="PetstoreClient.Models.UpstreamFailure" preserve="all" />
         <type fullname="PetstoreClient.Models.Vehicle" preserve="all" />
+        <type fullname="PetstoreClient.Models.WarehouseStockEntryCafe" preserve="all" />
         <type fullname="PetstoreClient.Models.WeeklyRestriction" preserve="all" />
         <type fullname="PetstoreClient.Models.WetFood" preserve="all" />
         <type fullname="PetstoreClient.Models.WireNameShapes" preserve="all" />

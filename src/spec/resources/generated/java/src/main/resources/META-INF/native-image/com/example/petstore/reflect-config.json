@@ -2366,6 +2366,15 @@
     "allPublicMethods": true
   },
   {
+    "name": "com.example.petstore.models.WarehouseStockEntryCafe",
+    "allDeclaredConstructors": true,
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
+    "allPublicConstructors": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
     "name": "com.example.petstore.models.WeeklyRestriction",
     "allDeclaredConstructors": true,
     "allDeclaredFields": true,
