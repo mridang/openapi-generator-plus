@@ -133,6 +133,14 @@ end
 describe {{moduleName}}::ObjectSerializer do
   parallelize_me!
 
+  describe 'PasswordParameter' do
+    it 'a password parameter is sent as its plain value and shows the placeholder in its text' do
+      secret = {{moduleName}}::{{secretTypeName}}.new('hunter2')
+      _({{moduleName}}::ObjectSerializer.stringify(secret)).must_equal('hunter2')
+      _(secret.to_s).must_equal('{{secretPlaceholder}}')
+    end
+  end
+
   describe 'DateTimeOffsetPreservation' do
     # bhv: serializationobject174
     it 'UTC datetime serializes containing date time and offset' do

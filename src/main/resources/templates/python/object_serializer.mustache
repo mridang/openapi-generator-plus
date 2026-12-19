@@ -729,6 +729,8 @@ class ObjectSerializer:
         """
         if value is None:
             return ''
+        if isinstance(value, {{secretTypeName}}):
+            return value.{{secretAccessor}}()
         if isinstance(value, bool):
             return 'true' if value else 'false'
         if isinstance(value, Enum):
