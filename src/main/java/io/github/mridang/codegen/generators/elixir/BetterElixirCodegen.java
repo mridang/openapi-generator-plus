@@ -1126,6 +1126,9 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                             "test",
                             "scheme_authenticator_test.exs");
         });});
+        filePlan.when(FileCondition.TESTS, () -> {
+            filePlan.add("test/secret_string_test.mustache", "test", "secret_string_test.exs");
+        });
         filePlan.when(FileCondition.TESTS, () -> {filePlan.when(FileCondition.BASIC, () -> {
             filePlan.add(
                             "test/basic_authenticator_test.mustache",

@@ -72,6 +72,7 @@ public final class ElixirModelDescriptor {
                 .runtimeScalar(ScalarKind.UUID, "UUID")
                 .runtimeScalar(ScalarKind.URI, "URI")
                 .runtimeScalar(ScalarKind.DECIMAL, "DecimalString")
+                .runtimeScalar(ScalarKind.PASSWORD, io.github.mridang.codegen.generators.SensitiveValues.TYPE_NAME)
                 // A password field is held back from inspect/1.
                 .redactsSecrets(true)
                 // A union variant is named from its type, so a renamed class keeps its own accessors.
@@ -85,6 +86,7 @@ public final class ElixirModelDescriptor {
                 .enumDefaultIsMember(true)
                 .refSiblingEnumDefaultIsMember(true)
                 .scalar(ScalarKind.STRING, "String.t()")
+                .scalar(ScalarKind.PASSWORD, io.github.mridang.codegen.generators.SensitiveValues.TYPE_NAME + ".t()")
                 .scalar(ScalarKind.BOOL, "boolean()")
                 .scalar(ScalarKind.INT16, "integer()")
                 .scalar(ScalarKind.INT32, "integer()")

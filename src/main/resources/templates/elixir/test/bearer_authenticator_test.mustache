@@ -5,6 +5,12 @@ defmodule {{moduleName}}.Auth.BearerAuthenticatorTest do
   alias {{moduleName}}.Auth.BearerAuthenticator
 
   describe "BearerAuthenticator" do
+    test "a secret token is sent as its value and never printed" do
+      auth = BearerAuthenticator.new("https://api.example.com", {{moduleName}}.SecretString.new("opaque-value"))
+      assert BearerAuthenticator.auth_headers(auth)["Authorization"] == "Bearer opaque-value"
+      refute inspect(auth) =~ "opaque-value"
+    end
+
     @tag bhv: "misc194"
     test "a token from a token provider is sent under the same Bearer prefix rule as a static token" do
       for {provider, expected} <- [{fn -> "xyz" end, "Bearer xyz"}, {fn -> "Bearer xyz" end, "Bearer xyz"}] do
