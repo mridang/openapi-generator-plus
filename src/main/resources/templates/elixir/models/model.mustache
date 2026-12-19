@@ -506,6 +506,10 @@ defmodule {{moduleName}}.Models.{{classname}} do
   """
   {{/exUndescribed}}
 
+  {{#exSecretBlocks}}
+  alias {{moduleName}}.SecretString
+
+  {{/exSecretBlocks}}
 {{#exInlineEnums}}
   defmodule {{typeName}} do
     @moduledoc "Allowed values of {{classname}}.{{{wireLiteral}}}"

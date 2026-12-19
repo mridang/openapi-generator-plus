@@ -220,6 +220,7 @@ template php/transport_options_builder.mustache
 template php/usage_statements.mustache
 template php/value_serializer.mustache
 template php/wire_format.mustache
+loop secretImports
 loop accessors
 loop additionalTypes
 loop apiInfo
@@ -576,6 +577,11 @@ loop voids
 loop wires
 loop writeOnlys
 loop writtenNullTables
+loop sensitiveHeaderNames
+loop sensitiveHeaderWords
+template php/secret_string.mustache
+template php/serializer/secret_string_normalizer.mustache
+template php/tests/SecretStringTest.mustache
 template php/ordered_parts.mustache
 loop vendorExtensions.phpView.orderedTable
 loop valuesBlock

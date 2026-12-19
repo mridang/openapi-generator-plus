@@ -95,6 +95,14 @@ public protocol PetApiProtocol: Sendable {
     -> ByteStream
   func getPetPhotoWithHTTPInfo(petId: Int64, photoId: Int64, options: GetPetPhotoOptions?)
     async throws -> ApiResult<ByteStream>
+  func getPetPhotoJpeg(petId: Int64, photoId: Int64, options: GetPetPhotoJpegOptions?) async throws
+    -> ByteStream
+  func getPetPhotoJpegWithHTTPInfo(petId: Int64, photoId: Int64, options: GetPetPhotoJpegOptions?)
+    async throws -> ApiResult<ByteStream>
+  func getPetPhotoPng(petId: Int64, photoId: Int64, options: GetPetPhotoPngOptions?) async throws
+    -> ByteStream
+  func getPetPhotoPngWithHTTPInfo(petId: Int64, photoId: Int64, options: GetPetPhotoPngOptions?)
+    async throws -> ApiResult<ByteStream>
   func getPetSummary(petId: Int64, asOf: DateComponents, options: GetPetSummaryOptions) async throws
     -> String
   func getPetSummaryWithHTTPInfo(petId: Int64, asOf: DateComponents, options: GetPetSummaryOptions)
@@ -473,6 +481,30 @@ extension PetApiProtocol {
     ByteStream
   > {
     try await self.getPetPhotoWithHTTPInfo(petId: petId, photoId: photoId, options: nil)
+  }
+
+  /// The `getPetPhotoJpeg` operation with every optional parameter left out.
+  public func getPetPhotoJpeg(petId: Int64, photoId: Int64) async throws -> ByteStream {
+    try await self.getPetPhotoJpeg(petId: petId, photoId: photoId, options: nil)
+  }
+
+  /// The `getPetPhotoJpegWithHTTPInfo` operation with every optional parameter left out.
+  public func getPetPhotoJpegWithHTTPInfo(petId: Int64, photoId: Int64) async throws -> ApiResult<
+    ByteStream
+  > {
+    try await self.getPetPhotoJpegWithHTTPInfo(petId: petId, photoId: photoId, options: nil)
+  }
+
+  /// The `getPetPhotoPng` operation with every optional parameter left out.
+  public func getPetPhotoPng(petId: Int64, photoId: Int64) async throws -> ByteStream {
+    try await self.getPetPhotoPng(petId: petId, photoId: photoId, options: nil)
+  }
+
+  /// The `getPetPhotoPngWithHTTPInfo` operation with every optional parameter left out.
+  public func getPetPhotoPngWithHTTPInfo(petId: Int64, photoId: Int64) async throws -> ApiResult<
+    ByteStream
+  > {
+    try await self.getPetPhotoPngWithHTTPInfo(petId: petId, photoId: photoId, options: nil)
   }
 
   /// The `getPetSummary` operation with every optional parameter left out.

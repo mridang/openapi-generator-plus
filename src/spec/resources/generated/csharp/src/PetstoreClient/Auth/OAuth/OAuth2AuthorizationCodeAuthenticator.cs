@@ -35,7 +35,7 @@ public class OAuth2AuthorizationCodeAuthenticator
 {
     private readonly string _host;
     private readonly string _clientId;
-    private readonly string _clientSecret;
+    private readonly SecretString _clientSecret;
     private readonly Uri _authorizationUrl;
     private readonly Uri _tokenUrl;
     private readonly Uri _refreshUrl;
@@ -65,7 +65,7 @@ public class OAuth2AuthorizationCodeAuthenticator
     public OAuth2AuthorizationCodeAuthenticator(
         string host,
         string clientId,
-        string clientSecret,
+        SecretString clientSecret,
         Uri authorizationUrl,
         Uri tokenUrl,
         Uri redirectUri,
@@ -93,7 +93,7 @@ public class OAuth2AuthorizationCodeAuthenticator
     internal OAuth2AuthorizationCodeAuthenticator(
         string host,
         string clientId,
-        string clientSecret,
+        SecretString clientSecret,
         Uri authorizationUrl,
         Uri tokenUrl,
         Uri redirectUri,
@@ -228,7 +228,7 @@ public class OAuth2AuthorizationCodeAuthenticator
             ["grant_type"] = "authorization_code",
             ["code"] = code,
             ["client_id"] = _clientId,
-            ["client_secret"] = _clientSecret,
+            ["client_secret"] = _clientSecret.Expose(),
             ["redirect_uri"] = _redirectUri.OriginalString,
         };
         string? verifier = _pkceVerifier;
@@ -295,7 +295,7 @@ public class OAuth2AuthorizationCodeAuthenticator
             ["grant_type"] = "refresh_token",
             ["refresh_token"] = _tokenManager.RefreshToken ?? "",
             ["client_id"] = _clientId,
-            ["client_secret"] = _clientSecret,
+            ["client_secret"] = _clientSecret.Expose(),
         };
         string token = await _tokenManager
             .GetAccessTokenAsync(_refreshUrl, parameters, null, null, cancellationToken)

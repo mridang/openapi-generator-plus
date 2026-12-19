@@ -95,6 +95,15 @@ defmodule {{moduleName}}.ObjectSerializerTest do
     end
   end
 
+  describe "PasswordParameter" do
+    @tag bhv: "secretparam001"
+    test "a password parameter is sent as its plain value and shows the placeholder in its text" do
+      password = {{moduleName}}.SecretString.new("hunter2")
+      assert {{moduleName}}.ObjectSerializer.stringify(password) == "hunter2"
+      assert to_string(password) == "{{secretPlaceholder}}"
+    end
+  end
+
   describe "DateTimeOffsetPreservation" do
     @tag bhv: "serializationobject174"
     test "UTC datetime serializes containing date time and offset" do
@@ -202,7 +211,7 @@ defmodule {{moduleName}}.ObjectSerializerTest do
 
     @tag bhv: "serializationobject018"
     test "a write Only property is serialized" do
-      json = {{moduleName}}.ObjectSerializer.serialize(%{{moduleName}}.Models.Account{username: "u", password: "p"})
+      json = {{moduleName}}.ObjectSerializer.serialize(%{{moduleName}}.Models.Account{username: "u", password: {{moduleName}}.SecretString.new("p")})
 
       assert Jason.decode!(json)["password"] == "p"
     end
@@ -211,21 +220,22 @@ defmodule {{moduleName}}.ObjectSerializerTest do
     test "a write Only property is decoded" do
       decoded = {{moduleName}}.ObjectSerializer.deserialize(~s({"id":7,"username":"u","password":"p"}), "Account")
 
-      assert decoded.password == "p"
+      assert {{moduleName}}.SecretString.expose(decoded.password) == "p"
     end
 
     @tag bhv: "langelixir058"
     test "a model without its own serialisation function is passed through unchanged as a body" do
-      account = %{{moduleName}}.Models.Account{username: "u", password: "p"}
+      account = %{{moduleName}}.Models.Account{username: "u", password: {{moduleName}}.SecretString.new("p")}
 
       assert {{moduleName}}.ObjectSerializer.prepare_body(account, {{moduleName}}.Models.Account) == account
     end
 
     @tag bhv: "serializationobject007"
     test "a password format property is masked in to String and kept on the wire" do
-      account = %{{moduleName}}.Models.Account{username: "u", password: "hunter2"}
+      account = %{{moduleName}}.Models.Account{username: "u", password: {{moduleName}}.SecretString.new("hunter2")}
 
       refute inspect(account) =~ "hunter2"
+      assert Jason.decode!({{moduleName}}.ObjectSerializer.serialize(account))["password"] == "hunter2"
       assert inspect(account) =~ "username"
     end
 
@@ -1594,7 +1604,7 @@ defmodule {{moduleName}}.ObjectSerializerTest do
 
       round = {{moduleName}}.ObjectSerializer.deserialize(json, "Account")
       assert round.id == 7
-      assert round.password == "p"
+      assert {{moduleName}}.SecretString.expose(round.password) == "p"
     end
 
     @tag bhv: "serializationobject219"

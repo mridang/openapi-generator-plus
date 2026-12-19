@@ -36,7 +36,9 @@ import com.example.petstore.api.options.GetPetByIdOptions;
 import com.example.petstore.api.options.GetPetByNameOptions;
 import com.example.petstore.api.options.GetPetByNoteOptions;
 import com.example.petstore.api.options.GetPetPassportOptions;
+import com.example.petstore.api.options.GetPetPhotoJpegOptions;
 import com.example.petstore.api.options.GetPetPhotoOptions;
+import com.example.petstore.api.options.GetPetPhotoPngOptions;
 import com.example.petstore.api.options.GetPetSummaryOptions;
 import com.example.petstore.api.options.GetPetTagOptions;
 import com.example.petstore.api.options.GetStagingPetInfoOptions;
@@ -2726,6 +2728,234 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callMaxRetries,
         null,
         "getPetPhoto",
+        "/pet/{petId}/photos/{photoId}",
+        callRawQuery);
+  }
+
+  /**
+   * Get a photo or its metadata
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param petId (required)
+   * @param photoId (required)
+   * @return {@code ByteStream}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  @Override
+  public ByteStream getPetPhotoJpeg(Long petId, Long photoId) {
+    return getPetPhotoJpeg(petId, photoId, null);
+  }
+
+  /**
+   * Get a photo or its metadata
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param petId (required)
+   * @param photoId (required)
+   * @return the API result wrapping {@code ByteStream}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  @Override
+  public ApiResult<ByteStream> getPetPhotoJpegWithHttpInfo(Long petId, Long photoId) {
+    return getPetPhotoJpegWithHttpInfo(petId, photoId, null);
+  }
+
+  /**
+   * Get a photo or its metadata Returns the raw image bytes or JSON metadata depending on the
+   * Accept header sent by the client.
+   *
+   * @param petId (required)
+   * @param photoId (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return {@code ByteStream}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  @Override
+  public ByteStream getPetPhotoJpeg(
+      Long petId, Long photoId, @Nullable GetPetPhotoJpegOptions options) {
+    return requireBody(getPetPhotoJpegWithHttpInfo(petId, photoId, options), "getPetPhotoJpeg");
+  }
+
+  /**
+   * Get a photo or its metadata Returns the raw image bytes or JSON metadata depending on the
+   * Accept header sent by the client.
+   *
+   * @param petId (required)
+   * @param photoId (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the API result wrapping {@code ByteStream}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  @Override
+  public ApiResult<ByteStream> getPetPhotoJpegWithHttpInfo(
+      Long petId, Long photoId, @Nullable GetPetPhotoJpegOptions options) {
+    if (petId == null) {
+      throw new IllegalArgumentException(
+          "Missing the required parameter 'petId' when calling PetApi.getPetPhotoJpeg");
+    }
+    if (photoId == null) {
+      throw new IllegalArgumentException(
+          "Missing the required parameter 'photoId' when calling PetApi.getPetPhotoJpeg");
+    }
+    String path =
+        "/pet/{petId}/photos/{photoId}"
+            .replace(
+                "{" + "petId" + "}",
+                (String)
+                    ValueSerializer.serializeStyled(
+                        "petId", petId, "path", "Long", null, "simple", false))
+            .replace(
+                "{" + "photoId" + "}",
+                (String)
+                    ValueSerializer.serializeStyled(
+                        "photoId", photoId, "path", "Long", null, "simple", false));
+    Map<String, Object> queryParams = new LinkedHashMap<>();
+    Map<String, String> headerParams = new HashMap<>();
+    Integer callTimeout = options != null ? options.timeout() : null;
+    Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
+    if (callHeaders != null) {
+      headerParams.putAll(callHeaders);
+    }
+    return invokeApiForStream(
+        "getPetPhotoJpeg",
+        "GET",
+        path,
+        queryParams,
+        headerParams,
+        null,
+        new String[] {"image/jpeg"},
+        "application/json",
+        resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+        callTimeout,
+        callMaxRetries,
+        null,
+        "getPetPhoto_jpeg",
+        "/pet/{petId}/photos/{photoId}",
+        callRawQuery);
+  }
+
+  /**
+   * Get a photo or its metadata
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param petId (required)
+   * @param photoId (required)
+   * @return {@code ByteStream}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  @Override
+  public ByteStream getPetPhotoPng(Long petId, Long photoId) {
+    return getPetPhotoPng(petId, photoId, null);
+  }
+
+  /**
+   * Get a photo or its metadata
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param petId (required)
+   * @param photoId (required)
+   * @return the API result wrapping {@code ByteStream}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  @Override
+  public ApiResult<ByteStream> getPetPhotoPngWithHttpInfo(Long petId, Long photoId) {
+    return getPetPhotoPngWithHttpInfo(petId, photoId, null);
+  }
+
+  /**
+   * Get a photo or its metadata Returns the raw image bytes or JSON metadata depending on the
+   * Accept header sent by the client.
+   *
+   * @param petId (required)
+   * @param photoId (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return {@code ByteStream}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  @Override
+  public ByteStream getPetPhotoPng(
+      Long petId, Long photoId, @Nullable GetPetPhotoPngOptions options) {
+    return requireBody(getPetPhotoPngWithHttpInfo(petId, photoId, options), "getPetPhotoPng");
+  }
+
+  /**
+   * Get a photo or its metadata Returns the raw image bytes or JSON metadata depending on the
+   * Accept header sent by the client.
+   *
+   * @param petId (required)
+   * @param photoId (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the API result wrapping {@code ByteStream}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  @Override
+  public ApiResult<ByteStream> getPetPhotoPngWithHttpInfo(
+      Long petId, Long photoId, @Nullable GetPetPhotoPngOptions options) {
+    if (petId == null) {
+      throw new IllegalArgumentException(
+          "Missing the required parameter 'petId' when calling PetApi.getPetPhotoPng");
+    }
+    if (photoId == null) {
+      throw new IllegalArgumentException(
+          "Missing the required parameter 'photoId' when calling PetApi.getPetPhotoPng");
+    }
+    String path =
+        "/pet/{petId}/photos/{photoId}"
+            .replace(
+                "{" + "petId" + "}",
+                (String)
+                    ValueSerializer.serializeStyled(
+                        "petId", petId, "path", "Long", null, "simple", false))
+            .replace(
+                "{" + "photoId" + "}",
+                (String)
+                    ValueSerializer.serializeStyled(
+                        "photoId", photoId, "path", "Long", null, "simple", false));
+    Map<String, Object> queryParams = new LinkedHashMap<>();
+    Map<String, String> headerParams = new HashMap<>();
+    Integer callTimeout = options != null ? options.timeout() : null;
+    Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
+    if (callHeaders != null) {
+      headerParams.putAll(callHeaders);
+    }
+    return invokeApiForStream(
+        "getPetPhotoPng",
+        "GET",
+        path,
+        queryParams,
+        headerParams,
+        null,
+        new String[] {"image/png"},
+        "application/json",
+        resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+        callTimeout,
+        callMaxRetries,
+        null,
+        "getPetPhoto_png",
         "/pet/{petId}/photos/{photoId}",
         callRawQuery);
   }

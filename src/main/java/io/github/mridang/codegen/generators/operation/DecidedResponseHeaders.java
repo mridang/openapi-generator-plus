@@ -22,7 +22,9 @@ import org.openapitools.codegen.CodegenResponse;
 /**
  * The headers the success responses of one operation declare (D168), as the {@code <Operation>ResponseHeaders}
  * type of every SDK reads them. The headers of the 2xx responses are merged in status order: the first
- * declaration of a name wins, names are compared without case and Content-Type is left out.
+ * declaration of a name wins, names are compared without case and Content-Type is left out. A response
+ * that is not a success and declares headers has a type of its own, {@code <Operation><Status>ResponseHeaders}
+ * (D295).
  */
 public final class DecidedResponseHeaders extends DecidedClient {
 
@@ -67,9 +69,67 @@ public final class DecidedResponseHeaders extends DecidedClient {
      * @param dialect how the language writes a header
      * @return the headers, which may be none
      */
-    @SuppressFBWarnings(value = "IMPROPER_UNICODE", justification = "HTTP header and identifier names are ASCII")
     public static DecidedResponseHeaders of(
             Map<String, Object> root, CodegenOperation op, String typeStem, ResponseHeaderDialect dialect) {
+        return decide(root, op, typeStem + "ResponseHeaders", dialect, response -> response.is2xx);
+    }
+
+    /**
+     * Decides the response headers types of the responses that are not a success, one for each response that
+     * declares headers (D295). The type is named {@code <Operation><Status>ResponseHeaders}, where the status is the
+     * code ({@code 404}), the class of a range ({@code Client} for {@code 4XX}) or {@code Default}.
+     *
+     * @param root the template data of the client, which the views answer for as well
+     * @param op the operation, with the header types as the language prints them
+     * @param typeStem the stem of the operation's type names
+     * @param dialect how the language writes a header
+     * @return the types in response order, none when no such response declares a header
+     */
+    public static List<DecidedResponseHeaders> ofErrors(
+            Map<String, Object> root, CodegenOperation op, String typeStem, ResponseHeaderDialect dialect) {
+        List<DecidedResponseHeaders> types = new ArrayList<>();
+        if (op.responses == null) {
+            return types;
+        }
+        for (CodegenResponse response : op.responses) {
+            if (response == null || response.is2xx || response.headers == null || response.headers.isEmpty()) {
+                continue;
+            }
+            DecidedResponseHeaders decided = decide(root, op,
+                    typeStem + statusToken(response) + "ResponseHeaders", dialect, candidate -> candidate.equals(response));
+            if (decided.present()) {
+                types.add(decided);
+            }
+        }
+        return types;
+    }
+
+    /** The part of a type name that stands for the status of a response. */
+    static String statusToken(CodegenResponse response) {
+        if (response.isDefault) {
+            return "Default";
+        }
+        String code = response.code == null ? "" : response.code.toUpperCase(Locale.ROOT);
+        if (code.length() == 3 && code.endsWith("XX") && Character.isDigit(code.charAt(0))) {
+            switch (code.charAt(0)) {
+                case '1':
+                    return "Informational";
+                case '3':
+                    return "Redirection";
+                case '4':
+                    return "Client";
+                case '5':
+                    return "Server";
+                default:
+                    return "Range" + code.charAt(0);
+            }
+        }
+        return code.replaceAll("[^0-9A-Z]", "");
+    }
+
+    @SuppressFBWarnings(value = "IMPROPER_UNICODE", justification = "HTTP header and identifier names are ASCII")
+    private static DecidedResponseHeaders decide(Map<String, Object> root, CodegenOperation op, String className,
+            ResponseHeaderDialect dialect, Predicate<CodegenResponse> selected) {
         List<Header> headers = new ArrayList<>();
         Set<String> seen = new HashSet<>();
         @SuppressWarnings("unchecked")
@@ -79,7 +139,7 @@ public final class DecidedResponseHeaders extends DecidedClient {
                 : Collections.emptyMap();
         if (op.responses != null) {
             for (CodegenResponse response : op.responses) {
-                if (response == null || !response.is2xx || response.headers == null) {
+                if (response == null || !selected.test(response) || response.headers == null) {
                     continue;
                 }
                 for (CodegenProperty header : response.headers) {
@@ -100,7 +160,7 @@ public final class DecidedResponseHeaders extends DecidedClient {
                 }
             }
         }
-        return new DecidedResponseHeaders(root, typeStem + "ResponseHeaders", headers);
+        return new DecidedResponseHeaders(root, className, headers);
     }
 
     static Kind kindOf(CodegenProperty value) {

@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"{{packageName}}/pkg/internal/exactdecimal"
+	"{{packageName}}/pkg/secret"
 	"{{packageName}}/pkg/internal/protoduration"
 )
 
@@ -31,6 +32,101 @@ func marshalJSON(value any) ([]byte, error) {
 		return nil, err
 	}
 	return bytes.TrimRight(buf.Bytes(), "\n"), nil
+}
+
+// secretField names a top-level key of a JSON object that holds a secret, alone or in a list or map.
+type secretField struct {
+	Key   string
+	Value any
+}
+
+// exposeSecrets turns every secret inside value into the string it holds.
+func exposeSecrets(value reflect.Value) any {
+	if !value.IsValid() {
+		return nil
+	}
+	if secretValue, ok := value.Interface().(secret.SecretString); ok {
+		return secretValue.Expose()
+	}
+	switch value.Kind() {
+	case reflect.Pointer, reflect.Interface:
+		if value.IsNil() {
+			return nil
+		}
+		return exposeSecrets(value.Elem())
+	case reflect.Slice:
+		if value.IsNil() {
+			return nil
+		}
+		fallthrough
+	case reflect.Array:
+		items := make([]any, value.Len())
+		for i := range items {
+			items[i] = exposeSecrets(value.Index(i))
+		}
+		return items
+	case reflect.Map:
+		if value.IsNil() {
+			return nil
+		}
+		members := make(map[string]any, value.Len())
+		for _, key := range value.MapKeys() {
+			members[key.String()] = exposeSecrets(value.MapIndex(key))
+		}
+		return members
+	default:
+		return value.Interface()
+	}
+}
+
+// encodeSecretFields replaces the value of each field's key in a JSON object with the
+// value its secrets hold, keeping every key in place and in order. A key that is
+// absent stays absent.
+func encodeSecretFields(data []byte, fields ...secretField) ([]byte, error) {
+	byKey := make(map[string]secretField, len(fields))
+	for _, field := range fields {
+		byKey[field.Key] = field
+	}
+	dec := json.NewDecoder(bytes.NewReader(data))
+	start, err := dec.Token()
+	if err != nil {
+		return data, nil
+	}
+	if delim, ok := start.(json.Delim); !ok || delim != '{' {
+		return data, nil
+	}
+	var out bytes.Buffer
+	out.WriteByte('{')
+	for first := true; dec.More(); first = false {
+		token, err := dec.Token()
+		if err != nil {
+			return nil, err
+		}
+		key, _ := token.(string)
+		var value json.RawMessage
+		if err := dec.Decode(&value); err != nil {
+			return nil, err
+		}
+		if field, ok := byKey[key]; ok && !isJSONNull(value) {
+			written, err := marshalJSON(exposeSecrets(reflect.ValueOf(field.Value)))
+			if err != nil {
+				return nil, err
+			}
+			value = written
+		}
+		if !first {
+			out.WriteByte(',')
+		}
+		name, err := marshalJSON(key)
+		if err != nil {
+			return nil, err
+		}
+		out.Write(name)
+		out.WriteByte(':')
+		out.Write(value)
+	}
+	out.WriteByte('}')
+	return out.Bytes(), nil
 }
 
 // withoutDeclaredKeys returns extras without the entries whose key equals a

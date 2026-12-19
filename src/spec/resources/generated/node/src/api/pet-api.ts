@@ -452,6 +452,26 @@ export interface PetApiInterface {
     photoId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ByteStream>>;
+  getPetPhotoJpeg(
+    petId: bigint,
+    photoId: bigint,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream>;
+  getPetPhotoJpegWithHttpInfo(
+    petId: bigint,
+    photoId: bigint,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<ByteStream>>;
+  getPetPhotoPng(
+    petId: bigint,
+    photoId: bigint,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream>;
+  getPetPhotoPngWithHttpInfo(
+    petId: bigint,
+    photoId: bigint,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<ByteStream>>;
   getPetSummary(
     petId: bigint,
     asOf: string | Date,
@@ -2707,6 +2727,212 @@ export class PetApi extends BaseApi implements PetApiInterface {
       requestOptions,
       undefined,
       "getPetPhoto",
+      "/pet/{petId}/photos/{photoId}",
+    );
+  }
+
+  /**
+   * Get a photo or its metadata
+   * Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
+   * @param petId  (required)
+   * @param photoId  (required)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @return ByteStream
+   * @throws {ApiException} if fails to make API call
+   * @throws NotFoundException on HTTP 404
+   */
+  async getPetPhotoJpeg(
+    petId: bigint,
+    photoId: bigint,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream> {
+    const getPetPhotoJpegResult = await this.getPetPhotoJpegWithHttpInfo(
+      petId,
+      photoId,
+      requestOptions,
+    );
+    /* convenience-empty-body-handling: a body-returning operation that
+     * receives no decodable body (204 / empty / null) must surface a
+     * typed ApiException, never a silently-cast `undefined`. */
+    if (getPetPhotoJpegResult.data == null) {
+      throw new ApiException(
+        getPetPhotoJpegResult.statusCode,
+        "Expected a response body for getPetPhotoJpeg but received none",
+        getPetPhotoJpegResult.headers,
+        getPetPhotoJpegResult.rawBody,
+        null,
+      );
+    }
+    return getPetPhotoJpegResult.data as ByteStream;
+  }
+
+  /**
+   * Get a photo or its metadata (with HTTP info)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @throws {ApiException} if fails to make API call
+   * @throws NotFoundException on HTTP 404
+   */
+  async getPetPhotoJpegWithHttpInfo(
+    petId: bigint,
+    photoId: bigint,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<ByteStream>> {
+    if (petId == null) {
+      throw new TypeError(
+        "Missing the required parameter 'petId' when calling PetApi.getPetPhotoJpeg",
+      );
+    }
+    if (photoId == null) {
+      throw new TypeError(
+        "Missing the required parameter 'photoId' when calling PetApi.getPetPhotoJpeg",
+      );
+    }
+    let path = `/pet/{petId}/photos/{photoId}`;
+    path = path.replace(
+      `{${"petId"}}`,
+      () =>
+        ValueSerializer.serializeStyled(
+          "petId",
+          petId,
+          "path",
+          "bigint",
+          null,
+          "simple",
+          false,
+        ) as string,
+    );
+    path = path.replace(
+      `{${"photoId"}}`,
+      () =>
+        ValueSerializer.serializeStyled(
+          "photoId",
+          photoId,
+          "path",
+          "bigint",
+          null,
+          "simple",
+          false,
+        ) as string,
+    );
+    const queryParams: Record<string, unknown> = {};
+    const headerParams: Record<string, string> = {};
+    return await this.invokeApiForStream(
+      "GET",
+      path,
+      queryParams,
+      headerParams,
+      null,
+      ["image/jpeg"],
+      "application/json",
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      false,
+      "getPetPhotoJpeg",
+      requestOptions,
+      undefined,
+      "getPetPhoto_jpeg",
+      "/pet/{petId}/photos/{photoId}",
+    );
+  }
+
+  /**
+   * Get a photo or its metadata
+   * Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
+   * @param petId  (required)
+   * @param photoId  (required)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @return ByteStream
+   * @throws {ApiException} if fails to make API call
+   * @throws NotFoundException on HTTP 404
+   */
+  async getPetPhotoPng(
+    petId: bigint,
+    photoId: bigint,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream> {
+    const getPetPhotoPngResult = await this.getPetPhotoPngWithHttpInfo(
+      petId,
+      photoId,
+      requestOptions,
+    );
+    /* convenience-empty-body-handling: a body-returning operation that
+     * receives no decodable body (204 / empty / null) must surface a
+     * typed ApiException, never a silently-cast `undefined`. */
+    if (getPetPhotoPngResult.data == null) {
+      throw new ApiException(
+        getPetPhotoPngResult.statusCode,
+        "Expected a response body for getPetPhotoPng but received none",
+        getPetPhotoPngResult.headers,
+        getPetPhotoPngResult.rawBody,
+        null,
+      );
+    }
+    return getPetPhotoPngResult.data as ByteStream;
+  }
+
+  /**
+   * Get a photo or its metadata (with HTTP info)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @throws {ApiException} if fails to make API call
+   * @throws NotFoundException on HTTP 404
+   */
+  async getPetPhotoPngWithHttpInfo(
+    petId: bigint,
+    photoId: bigint,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<ByteStream>> {
+    if (petId == null) {
+      throw new TypeError(
+        "Missing the required parameter 'petId' when calling PetApi.getPetPhotoPng",
+      );
+    }
+    if (photoId == null) {
+      throw new TypeError(
+        "Missing the required parameter 'photoId' when calling PetApi.getPetPhotoPng",
+      );
+    }
+    let path = `/pet/{petId}/photos/{photoId}`;
+    path = path.replace(
+      `{${"petId"}}`,
+      () =>
+        ValueSerializer.serializeStyled(
+          "petId",
+          petId,
+          "path",
+          "bigint",
+          null,
+          "simple",
+          false,
+        ) as string,
+    );
+    path = path.replace(
+      `{${"photoId"}}`,
+      () =>
+        ValueSerializer.serializeStyled(
+          "photoId",
+          photoId,
+          "path",
+          "bigint",
+          null,
+          "simple",
+          false,
+        ) as string,
+    );
+    const queryParams: Record<string, unknown> = {};
+    const headerParams: Record<string, string> = {};
+    return await this.invokeApiForStream(
+      "GET",
+      path,
+      queryParams,
+      headerParams,
+      null,
+      ["image/png"],
+      "application/json",
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      false,
+      "getPetPhotoPng",
+      requestOptions,
+      undefined,
+      "getPetPhoto_png",
       "/pet/{petId}/photos/{photoId}",
     );
   }

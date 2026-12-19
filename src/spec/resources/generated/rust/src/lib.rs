@@ -16,6 +16,8 @@ pub mod client;
 pub mod body_source;
 /* The carrier of a binary response, read as it arrives. */
 pub mod byte_stream;
+/* A sensitive string (password, API key, token), printed as a placeholder. */
+pub mod secret_string;
 /* The line splitter and the server-sent events parser behind the JSON Lines and
  * event streams. Crate-private: the carriers below are the public surface. */
 pub(crate) mod event_stream;
@@ -92,6 +94,7 @@ pub use credentials::Credentials;
 pub use default_api_client::DefaultApiClient;
 pub use json_lines_stream::JsonLinesStream;
 pub use paginator::{Page, Paginator};
+pub use secret_string::SecretString;
 pub use server_sent_event::ServerSentEvent;
 pub use sse_stream::SseStream;
 pub use stream_options::StreamOptions;

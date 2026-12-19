@@ -246,7 +246,7 @@ A new operation in the API adds a method to the interface, so a fake that implem
 
 Every operation has a `*WithHttpInfo` variant that returns an `ApiResult`
 holding the status code, the response headers (lower-cased names) and the
-decoded body; use it when you need to read a header. An operation whose success response declares headers also has a `<Operation>ResponseHeaders` type; `<Operation>ResponseHeaders.from(result.headers)` reads them in their declared types. A declared `Set-Cookie` header is a list of every cookie line.
+decoded body; use it when you need to read a header. An operation whose success response declares headers also has a `<Operation>ResponseHeaders` type; `<Operation>ResponseHeaders.from(result.headers)` reads them in their declared types. A 4xx, 5xx or default response that declares headers has its own `<Operation><Status>ResponseHeaders` type, where the status is the code (404), Client for 4XX, Server for 5XX or Default, read the same way from the error's response headers. A declared `Set-Cookie` header is a list of every cookie line.
 
 `TransportOptions.timeout` is in milliseconds (default 60000) and is one
 end-to-end budget for the whole call: connection, every redirect hop and the
@@ -315,6 +315,8 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `getPetByNote` | `GET /pet/byNote` | none |
 | `getPetPassport` | `GET /pet/{petId}/passport` | none |
 | `getPetPhoto` | `GET /pet/{petId}/photos/{photoId}` | none |
+| `getPetPhotoJpeg` | `GET /pet/{petId}/photos/{photoId}` | none |
+| `getPetPhotoPng` | `GET /pet/{petId}/photos/{photoId}` | none |
 | `getPetSummary` | `GET /pet/{petId}/summary/{asOf}` | none |
 | `getPetTag` | `GET /pet/{petId}/tag/{tagName}` | none |
 | `getStagingPetInfo` | `GET /pet/{petId}/staging` | none |
@@ -383,6 +385,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `getWorkspace` | `GET /store/workspaces/{quote}` | none |
 | `headMemo` | `HEAD /store/memos/{memoId}/revisions` | none |
 | `listNativeAmounts` | `GET /store/native-values/amounts` | none |
+| `lookupAccount` | `GET /store/account/lookup` | none |
 | `optionsMemo` | `OPTIONS /store/memos/{memoId}/revisions` | none |
 | `patchMemo` | `PATCH /store/memos/{memoId}/revisions` | none |
 | `placeOrder` | `POST /store/order` | none |

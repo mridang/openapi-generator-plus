@@ -2,6 +2,9 @@ import 'dart:typed_data';
 
 import '../../cancellation_token.dart';
 import '../../object_serializer.dart';
+{{#secretImports}}
+import '../../secret_string.dart';
+{{/secretImports}}
 {{#dartBodySourceImports}}
 import '../../body_source.dart';
 {{/dartBodySourceImports}}

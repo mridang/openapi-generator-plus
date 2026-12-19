@@ -17,7 +17,7 @@ public class BasicAuthenticator : BaseAuthenticator
 {
     private readonly string _host;
     private readonly string _username;
-    private readonly string _password;
+    private readonly SecretString _password;
 
     /// <summary>
     /// Create a Basic authenticator. The credentials are validated eagerly at
@@ -73,8 +73,21 @@ public class BasicAuthenticator : BaseAuthenticator
         }
         _host = host;
         _username = username;
-        _password = password;
+        _password = new SecretString(password);
     }
+
+    /// <summary>
+    /// Create a Basic authenticator whose password is a secret. It is checked like a plain one.
+    /// </summary>
+    /// <param name="host">API base URL.</param>
+    /// <param name="username">The user-id.</param>
+    /// <param name="password">The password.</param>
+    public BasicAuthenticator(string host, string username, SecretString password)
+        : this(
+            host,
+            username,
+            (password ?? throw new ArgumentNullException(nameof(password))).Expose()
+        ) { }
 
     /// <inheritdoc/>
     public override string GetHost()
@@ -85,7 +98,7 @@ public class BasicAuthenticator : BaseAuthenticator
     /// <inheritdoc/>
     public override Dictionary<string, string> GetAuthHeaders()
     {
-        string credentials = _username + ":" + _password;
+        string credentials = _username + ":" + _password.Expose();
         string authHeader =
             "Basic " + Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(credentials));
         return new() { ["Authorization"] = authHeader };

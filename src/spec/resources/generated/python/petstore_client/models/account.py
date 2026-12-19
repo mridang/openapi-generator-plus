@@ -13,7 +13,8 @@ from typing import Optional
 
 from pydantic import ConfigDict, Field, StrictInt, StrictStr
 
-from petstore_client._types import ApiModel, PasswordStr, hash_model
+from petstore_client._types import ApiModel, hash_model
+from petstore_client.secret_string import SecretString
 
 
 class Account(ApiModel):
@@ -28,7 +29,7 @@ class Account(ApiModel):
         default=None, alias="id", json_schema_extra={"readOnly": True}
     )
     username: StrictStr = Field(alias="username")
-    password: Optional[PasswordStr] = Field(
+    password: Optional[SecretString] = Field(
         default=None, alias="password", json_schema_extra={"writeOnly": True}
     )
 

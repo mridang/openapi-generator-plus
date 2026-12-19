@@ -158,11 +158,14 @@ pub struct TransportOptions {
 pub(crate) fn is_sensitive_header(name: &str) -> bool {
     let lower = name.to_ascii_lowercase();
     lower == "authorization"
-        || lower == "proxy-authorization"
         || lower == "cookie"
+        || lower == "proxy-authenticate"
+        || lower == "proxy-authorization"
+        || lower == "set-cookie"
+        || lower == "www-authenticate"
         || lower.contains("key")
-        || lower.contains("token")
         || lower.contains("secret")
+        || lower.contains("token")
 }
 
 /// Copies a header map for printing with every credential value masked as `***`.

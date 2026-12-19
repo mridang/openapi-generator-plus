@@ -588,3 +588,10 @@ test('the API key query wrapper sends its key as the api key query parameter on 
     $auth = new ApiKeyAuthenticator('https://api.example.com', 'api_key', 'abc123', ApiKeyLocation::QUERY);
     expect($auth->getQueryParams())->toBe(['api_key' => 'abc123']);
 })->group('misc189');
+
+test('a secret key is accepted like the plain key and sent as its value', function (): void {
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    $auth = new ApiKeyAuthenticator('https://api.example.com', 'api_key', new \PetstoreClient\SecretString('abc123'), ApiKeyLocation::QUERY);
+    expect($auth->getQueryParams())->toBe(['api_key' => 'abc123']);
+    expect(print_r($auth, true))->not->toContain('abc123');
+})->group('authsecret001');

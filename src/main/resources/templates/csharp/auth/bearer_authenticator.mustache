@@ -8,7 +8,7 @@ namespace {{packageName}}.Auth;
 public class BearerAuthenticator : BaseAuthenticator
 {
     private readonly string _host;
-    private readonly string _token;
+    private readonly {{secretTypeName}} _token;
     private readonly Func<CancellationToken, {{builtin.Task}}<string>>? _tokenProvider;
 
     /// <summary>
@@ -23,7 +23,17 @@ public class BearerAuthenticator : BaseAuthenticator
     {
         ValidateToken(token, nameof(token));
         _host = host;
-        _token = token;
+        _token = new {{secretTypeName}}(token);
+    }
+
+    /// <summary>
+    /// Create a Bearer authenticator whose token is a secret. It is checked like a plain one.
+    /// </summary>
+    /// <param name="host">API base URL.</param>
+    /// <param name="token">The bearer token.</param>
+    public BearerAuthenticator(string host, {{secretTypeName}} token)
+        : this(host, (token ?? throw new ArgumentNullException(nameof(token))).{{secretAccessor}}())
+    {
     }
 
     /// <summary>
@@ -37,7 +47,7 @@ public class BearerAuthenticator : BaseAuthenticator
     {
         ArgumentNullException.ThrowIfNull(tokenProvider);
         _host = host;
-        _token = "";
+        _token = new {{secretTypeName}}("");
         _tokenProvider = tokenProvider;
     }
 
@@ -80,7 +90,7 @@ public class BearerAuthenticator : BaseAuthenticator
              * synchronization context so waiting for it cannot deadlock. */
             return {{builtin.Task}}.Run(() => GetAuthHeadersAsync(CancellationToken.None)).GetAwaiter().GetResult();
         }
-        return HeadersFor(_token);
+        return HeadersFor(_token.{{secretAccessor}}());
     }
 
     /// <inheritdoc/>
@@ -88,7 +98,7 @@ public class BearerAuthenticator : BaseAuthenticator
     {
         if (_tokenProvider is null)
         {
-            return HeadersFor(_token);
+            return HeadersFor(_token.{{secretAccessor}}());
         }
         string token = await _tokenProvider(cancellationToken).ConfigureAwait(false);
         ValidateToken(token, nameof(token));

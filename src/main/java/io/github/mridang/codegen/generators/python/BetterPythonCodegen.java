@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.python;
 
+import io.github.mridang.codegen.generators.SensitiveValues;
 import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
@@ -638,6 +639,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             filePlan.add("page.mustache", packagePath, "page.py");
             filePlan.add("link_header.mustache", packagePath, "link_header.py");
             filePlan.add("byte_stream.mustache", packagePath, "byte_stream.py");
+            filePlan.add("secret_string.mustache", packagePath, "secret_string.py");
             filePlan.add("event_stream.mustache", packagePath, "event_stream.py");
             filePlan.add("server_sent_event.mustache", packagePath, "server_sent_event.py");
             filePlan.add("stream_options.mustache", packagePath, "stream_options.py");
@@ -836,6 +838,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                             "test/api/test_store_api.mustache",
                             testApiPath,
                             "test_store_api.py");
+            filePlan.add("test/test_secret_string.mustache", "test", "test_secret_string.py");
             filePlan.add(
                             "test/test_object_serializer.mustache",
                             "test",
@@ -1238,11 +1241,18 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         final List<Map<String, Object>> envVars =
                 (List<Map<String, Object>>) schemeContext.getOrDefault("envVars", List.of());
         final List<Map<String, Object>> params = new ArrayList<>();
+        /* Only the basic, bearer and API key authenticators hold their credential as a secret. */
+        final boolean holdsSecret = spec.kind() == SchemeKind.BASIC
+                || spec.kind() == SchemeKind.BEARER
+                || spec.kind() == SchemeKind.API_KEY;
         for (final String name : spec.paramNames()) {
             final Map<String, Object> param = new HashMap<>();
             final String snake = NamingConvention.SNAKE_CASE.apply(name);
             param.put("name", snake);
-            param.put("type", "str");
+            // A credential is given as the plain string or as the secret type (D288).
+            final boolean secret = holdsSecret
+                    && ("password".equals(snake) || "token".equals(snake) || "api_key".equals(snake));
+            param.put("type", secret ? "Union[str, " + SensitiveValues.TYPE_NAME + "]" : "str");
             param.put("hasEnv", false);
             for (final Map<String, Object> envVar : envVars) {
                 if (name.equals(envVar.get("field"))) {

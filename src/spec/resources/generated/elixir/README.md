@@ -262,6 +262,8 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `get_pet_by_note` | `GET /pet/byNote` | none |
 | `get_pet_passport` | `GET /pet/{petId}/passport` | none |
 | `get_pet_photo` | `GET /pet/{petId}/photos/{photoId}` | none |
+| `get_pet_photo_jpeg` | `GET /pet/{petId}/photos/{photoId}` | none |
+| `get_pet_photo_png` | `GET /pet/{petId}/photos/{photoId}` | none |
 | `get_pet_summary` | `GET /pet/{petId}/summary/{asOf}` | none |
 | `get_pet_tag` | `GET /pet/{petId}/tag/{tagName}` | none |
 | `get_staging_pet_info` | `GET /pet/{petId}/staging` | none |
@@ -330,6 +332,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `get_workspace` | `GET /store/workspaces/{quote}` | none |
 | `head_memo` | `HEAD /store/memos/{memoId}/revisions` | none |
 | `list_native_amounts` | `GET /store/native-values/amounts` | none |
+| `lookup_account` | `GET /store/account/lookup` | none |
 | `options_memo` | `OPTIONS /store/memos/{memoId}/revisions` | none |
 | `patch_memo` | `PATCH /store/memos/{memoId}/revisions` | none |
 | `place_order` | `POST /store/order` | none |
@@ -436,7 +439,7 @@ A cookie parameter goes into the `Cookie` header exactly as given when every cha
 
 ### Raw responses, request id and logging
 
-Every operation has a `_with_http_info` variant that returns the status, headers and body as an `ApiResult`. An operation whose success response declares headers also has a `<Operation>ResponseHeaders` struct in `Api.ResponseHeaders`; `<Operation>ResponseHeaders.from_headers(result.headers)` reads them in their declared types. With `inject_request_id: true` on `TransportOptions`, the SDK sends an `X-Request-ID` it generates, unless the caller already set one. It does not log: wrap a call, or give `TransportOptions` a Req `:adapter` or step through `req_options`, to log requests.
+Every operation has a `_with_http_info` variant that returns the status, headers and body as an `ApiResult`. An operation whose success response declares headers also has a `<Operation>ResponseHeaders` struct in `Api.ResponseHeaders`; `<Operation>ResponseHeaders.from_headers(result.headers)` reads them in their declared types. A 4xx, 5xx or default response that declares headers has its own `<Operation><Status>ResponseHeaders` type, where the status is the code (404), `Client` for 4XX, `Server` for 5XX or `Default`, read the same way from the error's response headers. With `inject_request_id: true` on `TransportOptions`, the SDK sends an `X-Request-ID` it generates, unless the caller already set one. It does not log: wrap a call, or give `TransportOptions` a Req `:adapter` or step through `req_options`, to log requests.
 
 An error carries the request it answers: `request_method` and `request_path` (the path without the query string), and its message has a `Request: GET /path` line after the status line.
 

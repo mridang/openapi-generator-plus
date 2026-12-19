@@ -219,6 +219,15 @@ defmodule PetstoreClient.ComposedSchemaTest do
       assert result.food_type == "wet"
     end
 
+    @tag bhv: "unions702"
+    test "a discriminator mapping entry that names a schema outside the union is ignored" do
+      json = ~s({"foodType":"medication","drugName":"Amoxicillin"})
+
+      assert_raise PetstoreClient.Errors.SerializationException, fn ->
+        PetstoreClient.ObjectSerializer.deserialize(json, "PetFood")
+      end
+    end
+
     @tag bhv: "unions035"
     test "a discriminator value not listed in the mapping fails to deserialize" do
       # Mapping keys are matched exactly, so a case-different value is unlisted.

@@ -329,3 +329,17 @@ fn digest_credentials_are_checked_at_construction_and_the_password_is_masked() {
     );
 }
 {{/rustClient.digestAuth}}
+
+#[tokio::test(flavor = "multi_thread")]
+/* bhv: authsecret001 */
+async fn a_secret_password_is_sent_as_its_value_and_never_printed() {
+    use {{packageName}}::SecretString;
+
+    let auth = BasicAuthenticator::new("https://api.example.com", "alice", SecretString::new("s3cret")).unwrap();
+    let headers = auth.auth_headers().await;
+    assert_eq!(
+        headers.get("Authorization").map(|s| s.as_str()),
+        Some("Basic YWxpY2U6czNjcmV0")
+    );
+    assert!(!format!("{:?}", auth).contains("s3cret"));
+}

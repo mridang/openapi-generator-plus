@@ -8,12 +8,18 @@ from urllib.parse import parse_qs, urlsplit
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from typing import Any, Dict
 from petstore_client.api_http_response import ApiHttpResponse, ResponseHeaders
-from pydantic import SecretStr
+from petstore_client.secret_string import SecretString
 from petstore_client.api.options.get_by_swatch_options import GetBySwatchOptions
 from petstore_client.api.options.get_order_by_tracking_id_options import (
     GetOrderByTrackingIdOptions,
 )
 from petstore_client.api.options.get_memo_response_headers import GetMemoResponseHeaders
+from petstore_client.api.options.get_memo404_response_headers import (
+    GetMemo404ResponseHeaders,
+)
+from petstore_client.api.options.get_memo_server_response_headers import (
+    GetMemoServerResponseHeaders,
+)
 from petstore_client.api.options.search_store_options import SearchStoreOptions
 from petstore_client.api.store_api import StoreApi
 from petstore_client.configuration import Configuration
@@ -440,7 +446,7 @@ class TestStoreApiFixtureOperations:
         api, seen = _recording_server('{"id":7,"username":"u"}')
 
         account = await api.create_account(
-            Account(username="u", password=SecretStr("p"))
+            Account(username="u", password=SecretString("p"))
         )
 
         assert seen["method"] == "POST"
@@ -883,3 +889,33 @@ class TestGetMemoResponseHeaders:
             excinfo.value.message
             == "Response header 'X-Expires-At' is not a valid date-time: 'soon'"
         )
+
+    @pytest.mark.bhv("headers802")
+    def test_a_404_response_header_is_read_into_its_declared_type_leaving_absent_ones_empty(
+        self,
+    ) -> None:
+        headers = GetMemo404ResponseHeaders.from_headers(
+            ResponseHeaders({"x-request-id": "r1", "RETRY-AFTER": "7"})
+        )
+
+        assert headers.x_request_id == "r1"
+        assert headers.retry_after == 7
+
+        absent = GetMemo404ResponseHeaders.from_headers(ResponseHeaders({}))
+
+        assert absent.x_request_id is None
+        assert absent.retry_after is None
+
+    @pytest.mark.bhv("headers803")
+    def test_a_5xx_response_header_is_read_into_its_declared_type_leaving_absent_ones_empty(
+        self,
+    ) -> None:
+        headers = GetMemoServerResponseHeaders.from_headers(
+            ResponseHeaders({"x-trace-id": "t1"})
+        )
+
+        assert headers.x_trace_id == "t1"
+
+        absent = GetMemoServerResponseHeaders.from_headers(ResponseHeaders({}))
+
+        assert absent.x_trace_id is None

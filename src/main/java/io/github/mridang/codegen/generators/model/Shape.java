@@ -33,6 +33,7 @@ public final class Shape {
     private final boolean freeForm;
     private final boolean classBacked;
     private boolean uniqueAsList;
+    private boolean secret;
     @Nullable
     private String rawText;
     private final java.util.List<String> variantTypes;
@@ -131,16 +132,30 @@ public final class Shape {
         return rawText;
     }
 
+    /**
+     * Marks a password scalar the language holds as its secret type (D288), so a codec wraps it when it
+     * reads and unwraps it when it writes, instead of casting it or writing it as it is.
+     */
+    Shape asSecret() {
+        this.secret = kind == Kind.SCALAR && is(TypeNode.ScalarKind.PASSWORD);
+        return this;
+    }
+
+    /** True for a scalar held as the secret type: its JSON value is a string the codec wraps and unwraps. */
+    public boolean secret() {
+        return secret;
+    }
+
     /** True for a scalar a decoder takes over by a cast: its JSON value already is the value. */
     public boolean castable() {
-        return kind == Kind.SCALAR && (bool() || any() || time()
+        return kind == Kind.SCALAR && !secret && (bool() || any() || time()
                 || is(TypeNode.ScalarKind.STRING, TypeNode.ScalarKind.URI, TypeNode.ScalarKind.PASSWORD,
                         TypeNode.ScalarKind.NULL, TypeNode.ScalarKind.BINARY));
     }
 
     /** True for a scalar an encoder writes unchanged: the JSON encoder takes the value itself. */
     public boolean writtenAsIs() {
-        return kind == Kind.SCALAR && !date() && !dateTime() && !uuid() && !duration() && !bytes()
+        return kind == Kind.SCALAR && !secret && !date() && !dateTime() && !uuid() && !duration() && !bytes()
                 && !decimalString();
     }
 

@@ -1063,6 +1063,10 @@ void main() {
         expect(petInterface, contains(' getPetPassportWithHttpInfo('));
         expect(petInterface, contains(' getPetPhoto('));
         expect(petInterface, contains(' getPetPhotoWithHttpInfo('));
+        expect(petInterface, contains(' getPetPhotoJpeg('));
+        expect(petInterface, contains(' getPetPhotoJpegWithHttpInfo('));
+        expect(petInterface, contains(' getPetPhotoPng('));
+        expect(petInterface, contains(' getPetPhotoPngWithHttpInfo('));
         expect(petInterface, contains(' getPetSummary('));
         expect(petInterface, contains(' getPetSummaryWithHttpInfo('));
         expect(petInterface, contains(' getPetTag('));
@@ -1214,6 +1218,8 @@ void main() {
         expect(storeInterface, contains(' headMemoWithHttpInfo('));
         expect(storeInterface, contains(' listNativeAmounts('));
         expect(storeInterface, contains(' listNativeAmountsWithHttpInfo('));
+        expect(storeInterface, contains(' lookupAccount('));
+        expect(storeInterface, contains(' lookupAccountWithHttpInfo('));
         expect(storeInterface, contains(' optionsMemo('));
         expect(storeInterface, contains(' optionsMemoWithHttpInfo('));
         expect(storeInterface, contains(' patchMemo('));

@@ -3050,6 +3050,278 @@ impl PetApi {
         self.base.invoke_api_for_stream(params).await
     }
 
+    /// Get a photo or its metadata
+    /// Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
+    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// # Errors
+    ///
+    /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
+    /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
+    pub async fn get_pet_photo_jpeg(
+        &self,
+        pet_id: i64,
+        photo_id: i64,
+        options: Option<&GetPetPhotoJpegOptions>,
+    ) -> Result<ByteStream, crate::Error> {
+        let result = self
+            .get_pet_photo_jpeg_with_http_info(pet_id, photo_id, options)
+            .await?;
+        /* convenience-empty-body-handling: a body-returning operation that
+         * receives no decodable body must surface the SDK's typed ApiException
+         * (not a silent null / zero value), matching the other SDKs. */
+        let status_code = result.status_code();
+        let raw_body = result.raw_body().to_string();
+        let headers = result.headers().clone();
+        match result.into_data() {
+            Some(data) => Ok(data),
+            None => Err(crate::Error::from(ApiException::new(
+                status_code,
+                "Expected a response body for get_pet_photo_jpeg but received none".to_string(),
+                Some(headers),
+                Some(raw_body),
+            ))),
+        }
+    }
+
+    /// Performs the get_pet_photo_jpeg operation and returns the full API result.
+    pub async fn get_pet_photo_jpeg_with_http_info(
+        &self,
+        pet_id: i64,
+        photo_id: i64,
+        options: Option<&GetPetPhotoJpegOptions>,
+    ) -> Result<ApiResult<ByteStream>, crate::Error> {
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
+         * application/json, is the default
+         * and this operation declares no alternative to select. */
+        self.get_pet_photo_jpeg_invoke(pet_id, photo_id, options, None)
+            .await
+            .map_err(crate::Error::from)
+    }
+
+    /// Shared implementation for the get_pet_photo_jpeg operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn get_pet_photo_jpeg_invoke(
+        &self,
+        pet_id: i64,
+        photo_id: i64,
+        options: Option<&GetPetPhotoJpegOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> Result<ApiResult<ByteStream>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
+        let mut path = "/pet/{petId}/photos/{photoId}".to_string();
+        if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
+            "petId",
+            Some(&object_serializer::stringify_param(
+                &pet_id, "simple", false,
+            )?),
+            None,
+            "path",
+            "i64",
+            "",
+            "simple",
+            false,
+        ) {
+            /* `serialize_styled` already percent-encodes path segments (preserving
+             * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
+             * serializer output directly — re-encoding here would double-encode
+             * (a space would become %2520, a slash %252F). */
+            path = path.replace("{petId}", &v);
+        }
+        if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
+            "photoId",
+            Some(&object_serializer::stringify_param(
+                &photo_id, "simple", false,
+            )?),
+            None,
+            "path",
+            "i64",
+            "",
+            "simple",
+            false,
+        ) {
+            /* `serialize_styled` already percent-encodes path segments (preserving
+             * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
+             * serializer output directly — re-encoding here would double-encode
+             * (a space would become %2520, a slash %252F). */
+            path = path.replace("{photoId}", &v);
+        }
+
+        let mut query_params: Vec<(String, String, bool)> = Vec::new();
+
+        let mut header_params: HashMap<String, String> = HashMap::new();
+
+        let request_body: Option<Vec<u8>> = None;
+        let multipart: Option<Vec<(String, MultipartValue)>> = None;
+
+        let ordered_multipart = None;
+        let params = InvokeApiParams {
+            operation: "PetApi.get_pet_photo_jpeg",
+            method: "GET",
+            path: &path,
+            operation_id: "getPetPhoto_jpeg",
+            url_template: "/pet/{petId}/photos/{photoId}",
+            query_params,
+            header_params,
+            body: request_body,
+            source: None,
+            multipart,
+            ordered_multipart,
+            accepts: vec!["image/jpeg"],
+            content_type: request_content_type,
+            return_type: "ByteStream",
+            call: options.map(|o| o.call_options()).unwrap_or_default(),
+            error_schemas: &[],
+            /* This operation inherits the global security requirement; pass
+             * None so BaseApi falls back to the client-level authenticator. */
+            auth: None,
+        };
+
+        /* A binary response is returned as a stream, not read yet; the call
+         * returns once the response headers have arrived. */
+        self.base.invoke_api_for_stream(params).await
+    }
+
+    /// Get a photo or its metadata
+    /// Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
+    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// # Errors
+    ///
+    /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
+    /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
+    pub async fn get_pet_photo_png(
+        &self,
+        pet_id: i64,
+        photo_id: i64,
+        options: Option<&GetPetPhotoPngOptions>,
+    ) -> Result<ByteStream, crate::Error> {
+        let result = self
+            .get_pet_photo_png_with_http_info(pet_id, photo_id, options)
+            .await?;
+        /* convenience-empty-body-handling: a body-returning operation that
+         * receives no decodable body must surface the SDK's typed ApiException
+         * (not a silent null / zero value), matching the other SDKs. */
+        let status_code = result.status_code();
+        let raw_body = result.raw_body().to_string();
+        let headers = result.headers().clone();
+        match result.into_data() {
+            Some(data) => Ok(data),
+            None => Err(crate::Error::from(ApiException::new(
+                status_code,
+                "Expected a response body for get_pet_photo_png but received none".to_string(),
+                Some(headers),
+                Some(raw_body),
+            ))),
+        }
+    }
+
+    /// Performs the get_pet_photo_png operation and returns the full API result.
+    pub async fn get_pet_photo_png_with_http_info(
+        &self,
+        pet_id: i64,
+        photo_id: i64,
+        options: Option<&GetPetPhotoPngOptions>,
+    ) -> Result<ApiResult<ByteStream>, crate::Error> {
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
+         * application/json, is the default
+         * and this operation declares no alternative to select. */
+        self.get_pet_photo_png_invoke(pet_id, photo_id, options, None)
+            .await
+            .map_err(crate::Error::from)
+    }
+
+    /// Shared implementation for the get_pet_photo_png operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn get_pet_photo_png_invoke(
+        &self,
+        pet_id: i64,
+        photo_id: i64,
+        options: Option<&GetPetPhotoPngOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> Result<ApiResult<ByteStream>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
+        let mut path = "/pet/{petId}/photos/{photoId}".to_string();
+        if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
+            "petId",
+            Some(&object_serializer::stringify_param(
+                &pet_id, "simple", false,
+            )?),
+            None,
+            "path",
+            "i64",
+            "",
+            "simple",
+            false,
+        ) {
+            /* `serialize_styled` already percent-encodes path segments (preserving
+             * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
+             * serializer output directly — re-encoding here would double-encode
+             * (a space would become %2520, a slash %252F). */
+            path = path.replace("{petId}", &v);
+        }
+        if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
+            "photoId",
+            Some(&object_serializer::stringify_param(
+                &photo_id, "simple", false,
+            )?),
+            None,
+            "path",
+            "i64",
+            "",
+            "simple",
+            false,
+        ) {
+            /* `serialize_styled` already percent-encodes path segments (preserving
+             * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
+             * serializer output directly — re-encoding here would double-encode
+             * (a space would become %2520, a slash %252F). */
+            path = path.replace("{photoId}", &v);
+        }
+
+        let mut query_params: Vec<(String, String, bool)> = Vec::new();
+
+        let mut header_params: HashMap<String, String> = HashMap::new();
+
+        let request_body: Option<Vec<u8>> = None;
+        let multipart: Option<Vec<(String, MultipartValue)>> = None;
+
+        let ordered_multipart = None;
+        let params = InvokeApiParams {
+            operation: "PetApi.get_pet_photo_png",
+            method: "GET",
+            path: &path,
+            operation_id: "getPetPhoto_png",
+            url_template: "/pet/{petId}/photos/{photoId}",
+            query_params,
+            header_params,
+            body: request_body,
+            source: None,
+            multipart,
+            ordered_multipart,
+            accepts: vec!["image/png"],
+            content_type: request_content_type,
+            return_type: "ByteStream",
+            call: options.map(|o| o.call_options()).unwrap_or_default(),
+            error_schemas: &[],
+            /* This operation inherits the global security requirement; pass
+             * None so BaseApi falls back to the client-level authenticator. */
+            auth: None,
+        };
+
+        /* A binary response is returned as a stream, not read yet; the call
+         * returns once the response headers have arrived. */
+        self.base.invoke_api_for_stream(params).await
+    }
+
     /// Get a \<plain\> "text" summary & it's short
     /// Returns '''plain''' text for /pets/#{id} and \<b\> & "c" it's done
     /// * `as_of`: Summary date, sent as a matrix-style path segment
@@ -7860,6 +8132,30 @@ pub trait PetApiTrait {
         photo_id: i64,
         options: Option<&GetPetPhotoOptions>,
     ) -> impl Future<Output = Result<ApiResult<ByteStream>, crate::Error>>;
+    fn get_pet_photo_jpeg(
+        &self,
+        pet_id: i64,
+        photo_id: i64,
+        options: Option<&GetPetPhotoJpegOptions>,
+    ) -> impl Future<Output = Result<ByteStream, crate::Error>>;
+    fn get_pet_photo_jpeg_with_http_info(
+        &self,
+        pet_id: i64,
+        photo_id: i64,
+        options: Option<&GetPetPhotoJpegOptions>,
+    ) -> impl Future<Output = Result<ApiResult<ByteStream>, crate::Error>>;
+    fn get_pet_photo_png(
+        &self,
+        pet_id: i64,
+        photo_id: i64,
+        options: Option<&GetPetPhotoPngOptions>,
+    ) -> impl Future<Output = Result<ByteStream, crate::Error>>;
+    fn get_pet_photo_png_with_http_info(
+        &self,
+        pet_id: i64,
+        photo_id: i64,
+        options: Option<&GetPetPhotoPngOptions>,
+    ) -> impl Future<Output = Result<ApiResult<ByteStream>, crate::Error>>;
     fn get_pet_summary(
         &self,
         pet_id: i64,
@@ -8533,6 +8829,40 @@ impl PetApiTrait for PetApi {
         options: Option<&GetPetPhotoOptions>,
     ) -> impl Future<Output = Result<ApiResult<ByteStream>, crate::Error>> {
         PetApi::get_pet_photo_with_http_info(self, pet_id, photo_id, options)
+    }
+    fn get_pet_photo_jpeg(
+        &self,
+        pet_id: i64,
+        photo_id: i64,
+        options: Option<&GetPetPhotoJpegOptions>,
+    ) -> impl Future<Output = Result<ByteStream, crate::Error>> {
+        PetApi::get_pet_photo_jpeg(self, pet_id, photo_id, options)
+    }
+
+    fn get_pet_photo_jpeg_with_http_info(
+        &self,
+        pet_id: i64,
+        photo_id: i64,
+        options: Option<&GetPetPhotoJpegOptions>,
+    ) -> impl Future<Output = Result<ApiResult<ByteStream>, crate::Error>> {
+        PetApi::get_pet_photo_jpeg_with_http_info(self, pet_id, photo_id, options)
+    }
+    fn get_pet_photo_png(
+        &self,
+        pet_id: i64,
+        photo_id: i64,
+        options: Option<&GetPetPhotoPngOptions>,
+    ) -> impl Future<Output = Result<ByteStream, crate::Error>> {
+        PetApi::get_pet_photo_png(self, pet_id, photo_id, options)
+    }
+
+    fn get_pet_photo_png_with_http_info(
+        &self,
+        pet_id: i64,
+        photo_id: i64,
+        options: Option<&GetPetPhotoPngOptions>,
+    ) -> impl Future<Output = Result<ApiResult<ByteStream>, crate::Error>> {
+        PetApi::get_pet_photo_png_with_http_info(self, pet_id, photo_id, options)
     }
     fn get_pet_summary(
         &self,

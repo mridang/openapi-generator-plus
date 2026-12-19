@@ -447,6 +447,15 @@ class ComposedSchemaTest {
     }
 
     @Test
+    @Tag("unions702")
+    @DisplayName("a discriminator mapping entry that names a schema outside the union is ignored")
+    void mappingEntryOutsideTheUnionIsIgnored() {
+      String json = "{\"foodType\":\"medication\",\"drugName\":\"Amoxicillin\"}";
+      assertThatThrownBy(() -> serializer.deserialize(json, PET_FOOD_TYPE))
+          .isExactlyInstanceOf(SerializationException.class);
+    }
+
+    @Test
     @Tag("unions035")
     @DisplayName("a discriminator value not listed in the mapping fails to deserialize")
     void discriminatorValueNotListedInTheMappingFailsToDeserialize() {

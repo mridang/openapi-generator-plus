@@ -77,6 +77,10 @@ An operation whose success response declares headers also has a
 `<Operation>ResponseHeaders` type;
 `<Operation>ResponseHeaders::from_headers(result.headers())` reads them in their
 declared types.
+A 4xx, 5xx or default response that declares headers has its own
+`<Operation><Status>ResponseHeaders` type, where the status is the code (404),
+Client for 4XX, Server for 5XX or Default, read the same way from the error's
+response headers.
 
 ### Timeouts
 

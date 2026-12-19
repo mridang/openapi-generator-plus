@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.kotlin;
 
+import io.github.mridang.codegen.generators.SensitiveValues;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.Literal;
@@ -44,7 +45,7 @@ public final class KotlinModelDescriptor {
      */
     private static final List<String> IMPORTED_TYPES = List.of(
             "HashMap", "ArrayList", "LinkedHashSet", "LocalDate", "OffsetDateTime", "LocalTime", "Duration",
-            "BigDecimal", "Uuid", "URI", "BodySource");
+            "BigDecimal", "Uuid", "URI", "BodySource", SensitiveValues.TYPE_NAME);
 
     /**
      * The Kotlin primitives. A schema named after one takes the {@code Model} prefix, but a
@@ -98,6 +99,8 @@ public final class KotlinModelDescriptor {
                 .scalar(ScalarKind.INT16, "Short")
                 // A number with no format is exact, like the decimal format.
                 .scalar(ScalarKind.NUMBER, "BigDecimal")
+                // A password is held as the SDK's secret type, which prints a placeholder (D288).
+                .scalar(ScalarKind.PASSWORD, SensitiveValues.TYPE_NAME)
                 .list("List<{0}>")
                 .map("Map<String, {0}>")
                 .set("Set<{0}>")
@@ -172,6 +175,7 @@ public final class KotlinModelDescriptor {
                         "ByteStream", "JsonLinesStream", "Paginator", "SseStream"))
                 .layout("src/main/kotlin/{package}", "{Name}.kt")
                 .importFor("BodySource", "{base}.BodySource")
+                .importFor(SensitiveValues.TYPE_NAME, "{base}." + SensitiveValues.TYPE_NAME)
                 .importFor("List", "kotlin.collections.List")
                 .importFor("Set", "kotlin.collections.Set")
                 .importFor("Map", "kotlin.collections.Map")
@@ -193,6 +197,7 @@ public final class KotlinModelDescriptor {
                 .fieldAnnotation(ScalarKind.DATE_TIME, Wire.JSON_STRING, "@Contextual")
                 .fieldAnnotation(ScalarKind.UUID, Wire.JSON_STRING, "@Contextual")
                 .fieldAnnotation(ScalarKind.URI, Wire.JSON_STRING, "@Contextual")
+                .fieldAnnotation(ScalarKind.PASSWORD, Wire.JSON_STRING, "@Contextual")
                 .fieldAnnotation(ScalarKind.TIME, Wire.JSON_STRING, "@Contextual")
                 .fieldAnnotation(ScalarKind.DURATION, Wire.JSON_STRING, "@Contextual")
                 .fieldAnnotation(ScalarKind.DECIMAL, Wire.JSON_NUMBER, "@Contextual")
@@ -203,6 +208,7 @@ public final class KotlinModelDescriptor {
                 .elementAnnotation(ScalarKind.DATE_TIME, "@Contextual")
                 .elementAnnotation(ScalarKind.UUID, "@Contextual")
                 .elementAnnotation(ScalarKind.URI, "@Contextual")
+                .elementAnnotation(ScalarKind.PASSWORD, "@Contextual")
                 .elementAnnotation(ScalarKind.TIME, "@Contextual")
                 .elementAnnotation(ScalarKind.DURATION, "@Contextual")
                 .elementAnnotation(ScalarKind.DECIMAL, "@Contextual")

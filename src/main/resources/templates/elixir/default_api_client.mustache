@@ -1240,9 +1240,10 @@ defmodule {{moduleName}}.DefaultApiClient do
   # at an attacker host. Names are compared case-insensitively (lower-cased here
   # to match `String.downcase/1` of the request header key at the call site).
   @sensitive_redirect_headers [
-    "authorization",
-    "cookie",
-    "proxy-authorization"{{#ex.apiKeyHeaders}},{{/ex.apiKeyHeaders}}{{#ex.apiKeyHeaderNames}}
+{{#sensitiveHeaderNames}}
+    "{{name}}",
+{{/sensitiveHeaderNames}}
+{{#ex.apiKeyHeaderNames}}
     "{{nameLower}}"{{comma}}{{/ex.apiKeyHeaderNames}}
   ]
 

@@ -345,6 +345,7 @@ public final class JavaModelView {
         final boolean bytes = field.equality().content();
         row.put("arrayText", when(bytes));
         row.put("structuralText", when(!bytes && field.container()));
+        row.put("secretOverloads", when(field.shape() != null && field.shape().secret()));
         row.put("redactedText", when(!bytes && !field.container() && field.redacted()));
         row.put("directText", when(!bytes && !field.container() && !field.redacted()));
         row.put("textLead", first ? "" : ", ");
@@ -384,9 +385,21 @@ public final class JavaModelView {
             row.put("bareType", field.bareType());
             row.put("lead", out.isEmpty() ? "" : ", ");
             row.put("nullables", text(field.annotations().get("nullable")));
+            final boolean secret = field.shape() != null && field.shape().secret();
+            row.put("plainType", secret ? "String" : field.bareType());
             out.add(row);
         }
         return out;
+    }
+
+    /** One item when a required property holds a secret, so the constructor also takes its plain text. */
+    public List<Boolean> plainSecretConstructor() {
+        for (final DecidedModel.Field field : decided().notedRequired()) {
+            if (field.shape() != null && field.shape().secret()) {
+                return when(true);
+            }
+        }
+        return when(false);
     }
 
     /** What the class passes to the constructor of its base. */

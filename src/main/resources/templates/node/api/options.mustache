@@ -7,6 +7,9 @@ import type { Temporal } from 'temporal-polyfill';
 {{#brandBlocks}}
 import type { {{brandImports}} } from '../../brand.js';
 {{/brandBlocks}}
+{{#secretImports}}
+import type { {{secretTypeName}} } from '../../secret-string{{importFileExtension}}';
+{{/secretImports}}
 {{#bodySourceBlocks}}
 import type { BodySource } from '../../body-source.js';
 {{/bodySourceBlocks}}

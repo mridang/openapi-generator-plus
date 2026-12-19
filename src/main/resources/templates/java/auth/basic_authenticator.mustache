@@ -2,9 +2,11 @@
 
 package {{invokerPackage}}.auth;
 
+import {{invokerPackage}}.SecretString;
 import java.util.Base64;
 import java.util.Collections;
 import java.util.Map;
+import javax.annotation.Nullable;
 
 /**
  * Authenticator for HTTP Basic authentication.
@@ -13,7 +15,7 @@ public final class BasicAuthenticator extends BaseAuthenticator {
 
     private final String host;
     private final String username;
-    private final String password;
+    @Nullable private final {{secretTypeName}} passwordSecret;
 
     /**
      * Creates an HTTP Basic authenticator.
@@ -23,6 +25,18 @@ public final class BasicAuthenticator extends BaseAuthenticator {
      * @param password the Basic auth password
      */
     public BasicAuthenticator(String host, String username, String password) {
+        this(host, username, password == null ? null : new {{secretTypeName}}(password));
+    }
+
+    /**
+     * Creates an HTTP Basic authenticator whose password is a secret.
+     *
+     * @param host the base URL of the API
+     * @param username the Basic auth user-id
+     * @param passwordSecret the Basic auth password
+     */
+    public BasicAuthenticator(String host, String username, @Nullable {{secretTypeName}} passwordSecret) {
+        final String password = passwordSecret == null ? null : passwordSecret.{{secretAccessor}}();
         {{! RFC 7617 §2 — user-id MUST NOT contain ':' (it is the field }}
         {{! separator) and neither user-id nor password may carry CR/LF/NUL }}
         {{! (header-injection / smuggling vectors common when credentials }}
@@ -53,7 +67,7 @@ public final class BasicAuthenticator extends BaseAuthenticator {
         }
         this.host = host;
         this.username = username;
-        this.password = password;
+        this.passwordSecret = passwordSecret;
     }
 
     @Override
@@ -64,7 +78,7 @@ public final class BasicAuthenticator extends BaseAuthenticator {
     @Override
     public Map<String, String> getAuthHeaders() {
         String credentials = (username == null ? "" : username)
-                + ":" + (password == null ? "" : password);
+                + ":" + (passwordSecret == null ? "" : passwordSecret.{{secretAccessor}}());
         String authHeader = "Basic " + Base64.getEncoder().encodeToString(
                 credentials.getBytes(java.nio.charset.StandardCharsets.UTF_8));
         return Collections.singletonMap("Authorization", authHeader);

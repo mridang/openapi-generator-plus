@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 namespace PetstoreClient\Models;
 
+use PetstoreClient\SecretString;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 
 class AllowanceBadge implements \Ds\Hashable, \Stringable

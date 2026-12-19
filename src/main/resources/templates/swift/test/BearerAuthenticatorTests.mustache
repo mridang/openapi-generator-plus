@@ -463,4 +463,12 @@ import Testing
         }
     }
 
+    // bhv: authsecret001
+    @Test("a secret token is sent as its value and never printed")
+    func testASecretTokenIsSentAsItsValueAndNeverPrinted() async throws {
+        let auth = try BearerAuthenticator(host: "https://api.example.com", token: {{secretTypeName}}("opaque-value"))
+        let headers = try await auth.authHeaders()
+        #expect(headers["Authorization"] == "Bearer opaque-value")
+        #expect(!String(describing: auth).contains("opaque-value"))
+    }
 }

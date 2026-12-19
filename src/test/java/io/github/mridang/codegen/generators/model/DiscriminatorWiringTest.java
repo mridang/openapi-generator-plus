@@ -200,6 +200,22 @@ class DiscriminatorWiringTest {
     }
 
     @Test
+    void aMappingEntryOutsideTheUnionIsDropped() {
+        CodegenModel union = union("Call", "Dog");
+        union.discriminator.getMappedModels().add(new CodegenDiscriminator.MappedModel("cat", "Cat"));
+        DiscriminatorWiring.dropMappingsOutsideUnion(models);
+        assertEquals(1, union.discriminator.getMappedModels().size());
+        assertEquals("Dog", union.discriminator.getMappedModels().iterator().next().getModelName());
+    }
+
+    @Test
+    void aClassicBaseKeepsItsMapping() {
+        CodegenModel base = base("Pet", "Dog");
+        DiscriminatorWiring.dropMappingsOutsideUnion(models);
+        assertEquals(1, base.discriminator.getMappedModels().size());
+    }
+
+    @Test
     void aChildThatHasAParentIsNotClaimed() {
         model("Dog").parent = "Animal";
         assertFalse(DiscriminatorWiring.setParent(models, "Dog", "Pet"));

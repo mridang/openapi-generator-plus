@@ -679,6 +679,12 @@ void main() {
       expect(toCookieValue(42), equals('42'));
     });
 
+    test('a password parameter is sent as its plain value and shows the placeholder in its text', tags: ['secretparam001'], () {
+      const secret = {{secretTypeName}}('hunter2');
+      expect(stringify(secret), equals('hunter2'));
+      expect(secret.toString(), equals('{{secretPlaceholder}}'));
+    });
+
     test('stringify string', tags: ['serializationobject159'], () {
       expect(stringify('hello'), equals('hello'));
     });
@@ -706,28 +712,29 @@ void main() {
     });
 
     test('a read Only or write Only property has no wire effect and is read and written like others', tags: ['misc242'], () {
-      final encoded = serialize(const Account(id: 7, username: 'u', password: 'p'));
+      final encoded = serialize(const Account(id: 7, username: 'u', password: {{secretTypeName}}('p')));
       expect(jsonDecode(encoded), equals({'id': 7, 'username': 'u', 'password': 'p'}));
     });
 
     test('a write Only property is serialized', tags: ['serializationobject018'], () {
-      final encoded = serialize(const Account(username: 'u', password: 'p'));
+      final encoded = serialize(const Account(username: 'u', password: {{secretTypeName}}('p')));
       expect(jsonDecode(encoded), equals({'username': 'u', 'password': 'p'}));
     });
 
     test('a write Only property is decoded', tags: ['serializationobject017'], () {
       final decoded =
           Account.fromJson({'id': 7, 'username': 'u', 'password': 'p'});
-      expect(decoded.password, equals('p'));
+      expect(decoded.password!.{{secretAccessor}}(), equals('p'));
+      expect(decoded.password.toString(), equals('***'));
     });
 
     test('a password format property is masked in to String and kept on the wire', tags: ['serializationobject007'], () {
       final secret = ['s', 'e', 'c', 'r', 'e', 't'].join();
-      final account = Account(username: 'u', password: secret);
+      final account = Account(username: 'u', password: {{secretTypeName}}(secret));
       expect(account.toString(), isNot(contains(secret)));
       expect(account.toString(), contains('password: ***'));
       expect(account.toString(), contains('username: u'));
-      expect(account.password, equals(secret));
+      expect(account.password!.{{secretAccessor}}(), equals(secret));
       expect(jsonDecode(serialize(account)),
           equals({'username': 'u', 'password': secret}));
     });
@@ -3115,7 +3122,7 @@ void main() {
     });
 
     test('a password property is masked in the string and debug forms of a model', tags: ['serialization112'], () {
-      const account = Account(username: 'u', password: 'p-secret-value');
+      const account = Account(username: 'u', password: {{secretTypeName}}('p-secret-value'));
       expect(account.toString(), isNot(contains('p-secret-value')));
       expect(serialize(account), contains('"password":"p-secret-value"'));
     });

@@ -3,6 +3,7 @@
 package {{invokerPackage}}.auth.oauth;
 
 import {{invokerPackage}}.ApiClient;
+import {{invokerPackage}}.SecretString;
 import {{invokerPackage}}.errors.ApiException;
 import {{invokerPackage}}.errors.OAuth2TokenException;
 import {{invokerPackage}}.ApiHttpResponse;
@@ -57,7 +58,7 @@ public class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
     private final String       host;
     private final String       openIdConnectUrl;
     private final String       clientId;
-    private final String       clientSecret;
+    private final {{secretTypeName}}       clientSecret;
     private final String       redirectUri;
     private final List<String> scopes;
     @Nullable private ApiClient apiClient;
@@ -70,6 +71,21 @@ public class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
     @Nullable private String discoveredIssuer;
     /** The nonce of the last authorization URL built, until the code exchange uses it. */
     private final AtomicReference<String> pendingNonce = new AtomicReference<>();
+
+    /**
+     * Create a new OpenID Connect authenticator from a client secret held as a {@link {{secretTypeName}}}.
+     *
+     * @param host             API base URL
+     * @param openIdConnectUrl OIDC discovery document URL
+     * @param clientId         OAuth2 client ID
+     * @param clientSecret     OAuth2 client secret
+     * @param redirectUri      redirect URI registered with the provider
+     * @param scopes           requested scopes
+     */
+    public OpenIdConnectAuthenticator(String host, String openIdConnectUrl,
+            String clientId, {{secretTypeName}} clientSecret, String redirectUri, List<String> scopes) {
+        this(host, openIdConnectUrl, clientId, clientSecret.expose(), redirectUri, scopes);
+    }
 
     /**
      * Create a new OpenID Connect authenticator.
@@ -86,7 +102,7 @@ public class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
         this.host             = host;
         this.openIdConnectUrl = openIdConnectUrl;
         this.clientId         = clientId;
-        this.clientSecret     = clientSecret;
+        this.clientSecret     = new {{secretTypeName}}(clientSecret);
         this.redirectUri      = redirectUri;
         /* OpenID Connect Core 3.1.2.1: the scope parameter must contain "openid". */
         this.scopes           = java.util.stream.Stream.concat(
@@ -153,12 +169,12 @@ public class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
         OAuth2AuthorizationCodeAuthenticator current = delegate;
         if (current == null) {
             current = new OAuth2AuthorizationCodeAuthenticator(
-                    host, clientId, clientSecret, authorizationEndpoint,
+                    host, clientId, clientSecret.expose(), authorizationEndpoint,
                     tokenEndpoint, redirectUri, scopes);
         } else if (!endpoints.equals(discoveredEndpoints)) {
             OAuth2AuthorizationCodeAuthenticator previous = current;
             current = new OAuth2AuthorizationCodeAuthenticator(
-                    host, clientId, clientSecret, authorizationEndpoint,
+                    host, clientId, clientSecret.expose(), authorizationEndpoint,
                     tokenEndpoint, redirectUri, scopes, previous.tokenManager());
             /* A PKCE verifier issued with an authorization URL must still be
              * there when the code comes back after a rediscovery. */

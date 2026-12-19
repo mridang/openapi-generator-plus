@@ -49,6 +49,16 @@ class ObjectSerializerTest {
   class StringifyTests {
 
     @Test
+    @Tag("secretparam001")
+    @DisplayName(
+        "a password parameter is sent as its plain value and shows the placeholder in its text")
+    void passwordParameterIsSentAsItsPlainValueAndShowsThePlaceholderInItsText() {
+      final SecretString secret = new SecretString("hunter2");
+      assertEquals("hunter2", ObjectSerializer.stringify(secret));
+      assertEquals("***", secret.toString());
+    }
+
+    @Test
     @Tag("serializationobject110")
     @DisplayName("null returns empty string when stringified")
     void nullReturnsEmptyStringWhenStringified() {
@@ -986,7 +996,9 @@ class ObjectSerializerTest {
               .toBuilder().password("hunter2").build();
       assertFalse(account.toString().contains("hunter2"), account.toString());
       assertTrue(account.toString().contains("password=***"), account.toString());
-      assertTrue(serializer.serialize(account).contains("hunter2"));
+      assertTrue(serializer.serialize(account).contains("\"password\":\"hunter2\""));
+      assertEquals("***", String.valueOf(account.password));
+      assertEquals("hunter2", account.password.expose());
     }
 
     @Test
@@ -1245,7 +1257,9 @@ class ObjectSerializerTest {
               "{\"id\":7,\"username\":\"u\",\"password\":\"p\"}",
               com.example.petstore.models.Account.class);
       assertNotNull(decoded);
-      assertEquals("p", decoded.password);
+      assertEquals("p", decoded.password.expose());
+      assertEquals("***", decoded.password.toString());
+      assertEquals(account.password, decoded.password);
     }
 
     @Test
@@ -3415,7 +3429,7 @@ class ObjectSerializerTest {
               serializer.deserialize(
                   "{\"id\":7,\"username\":\"u\",\"password\":\"p\"}",
                   com.example.petstore.models.Account.class));
-      assertEquals("p", decoded.password);
+      assertEquals("p", decoded.password.expose());
     }
 
     @Test

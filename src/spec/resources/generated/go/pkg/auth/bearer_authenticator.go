@@ -16,13 +16,15 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+
+	"petstore/pkg/secret"
 )
 
 // BearerAuthenticator is the authenticator for HTTP Bearer token authentication.
 type BearerAuthenticator struct {
 	BaseAuthenticator
 	host     string
-	token    string
+	token    secret.SecretString
 	provider TokenProvider
 }
 
@@ -62,8 +64,14 @@ func NewBearerAuthenticator(host, token string) (*BearerAuthenticator, error) {
 	}
 	return &BearerAuthenticator{
 		host:  host,
-		token: token,
+		token: secret.NewSecretString(token),
 	}, nil
+}
+
+// NewBearerAuthenticatorFromSecret creates an HTTP Bearer authenticator from a token held as a
+// SecretString. It validates the token like NewBearerAuthenticator.
+func NewBearerAuthenticatorFromSecret(host string, token secret.SecretString) (*BearerAuthenticator, error) {
+	return NewBearerAuthenticator(host, token.Expose())
 }
 
 // NewBearerAuthenticatorWithProvider creates an HTTP Bearer authenticator whose
@@ -129,7 +137,7 @@ func (a BearerAuthenticator) GoString() string {
 // provider error, or a token the provider returns that is not valid, is
 // returned and no request is sent.
 func (a *BearerAuthenticator) AuthHeadersOrErrorContext(ctx context.Context) (map[string]string, error) {
-	token := a.token
+	token := a.token.Expose()
 	if a.provider != nil {
 		provided, err := a.provider(ctx)
 		if err != nil {

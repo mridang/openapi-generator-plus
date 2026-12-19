@@ -1,6 +1,6 @@
 PetstoreClient\AbstractApiClient::abstract protected function execute(string $method, string $url, array $headers, mixed $body): PetstoreClient\RawHttpResponse [doc $method: string; $url: string; $headers: array<string,string>; $body: mixed; return PetstoreClient\RawHttpResponse; throws PetstoreClient\Errors\ApiException]
 PetstoreClient\AbstractApiClient::protected bool $closed
-PetstoreClient\AbstractApiClient::protected const SENSITIVE_HEADER_NAMES = [ 0 => 'authorization', 1 => 'cookie', 2 => 'proxy-authorization', 3 => 'x-api-key', 4 => 'x-internal-key', 5 => 'x-legacy-key']
+PetstoreClient\AbstractApiClient::protected const SENSITIVE_HEADER_NAMES = [ 0 => 'authorization', 1 => 'cookie', 2 => 'proxy-authenticate', 3 => 'proxy-authorization', 4 => 'set-cookie', 5 => 'www-authenticate', 6 => 'x-api-key', 7 => 'x-internal-key', 8 => 'x-legacy-key']
 PetstoreClient\AbstractApiClient::protected function cancelOpenStreams(): void
 PetstoreClient\AbstractApiClient::protected function contentDecoders(): array [doc return array<string,callable>]
 PetstoreClient\AbstractApiClient::protected function decodeTextBody(string $body, string $contentType): string [doc $body: string; $contentType: string; return string]
@@ -391,6 +391,10 @@ PetstoreClient\Api\Options\GetMemberOptions::public readonly ?array $headers
 PetstoreClient\Api\Options\GetMemberOptions::public readonly ?int $maxRetries
 PetstoreClient\Api\Options\GetMemberOptions::public readonly ?int $timeout
 PetstoreClient\Api\Options\GetMemberOptions::public readonly ?string $rawQuery
+PetstoreClient\Api\Options\GetMemo404ResponseHeaders::public function __construct(promoted ?string $xRequestId = NULL, promoted ?int $retryAfter = NULL) [doc $xRequestId: string|null; $retryAfter: int|null]
+PetstoreClient\Api\Options\GetMemo404ResponseHeaders::public readonly ?int $retryAfter
+PetstoreClient\Api\Options\GetMemo404ResponseHeaders::public readonly ?string $xRequestId
+PetstoreClient\Api\Options\GetMemo404ResponseHeaders::public static function from(PetstoreClient\ResponseHeaders $headers): PetstoreClient\Api\Options\GetMemo404ResponseHeaders [doc $headers: PetstoreClient\ResponseHeaders; throws PetstoreClient\Errors\SerializationException]
 PetstoreClient\Api\Options\GetMemoOptions::public function __construct(promoted ?int $timeout = NULL, promoted ?array $headers = NULL, promoted ?int $maxRetries = NULL, promoted ?string $rawQuery = NULL, promoted ?PetstoreClient\CancellationToken $cancellationToken = NULL) [doc $timeout: int|null; $headers: array<string,string>|null; $maxRetries: int|null; $rawQuery: string|null; $cancellationToken: PetstoreClient\CancellationToken|null]
 PetstoreClient\Api\Options\GetMemoOptions::public readonly ?PetstoreClient\CancellationToken $cancellationToken
 PetstoreClient\Api\Options\GetMemoOptions::public readonly ?array $headers
@@ -403,6 +407,9 @@ PetstoreClient\Api\Options\GetMemoResponseHeaders::public readonly ?array $xLabe
 PetstoreClient\Api\Options\GetMemoResponseHeaders::public readonly ?bool $xArchived
 PetstoreClient\Api\Options\GetMemoResponseHeaders::public readonly ?int $xRevision
 PetstoreClient\Api\Options\GetMemoResponseHeaders::public static function from(PetstoreClient\ResponseHeaders $headers): PetstoreClient\Api\Options\GetMemoResponseHeaders [doc $headers: PetstoreClient\ResponseHeaders; throws PetstoreClient\Errors\SerializationException]
+PetstoreClient\Api\Options\GetMemoServerResponseHeaders::public function __construct(promoted ?string $xTraceId = NULL) [doc $xTraceId: string|null]
+PetstoreClient\Api\Options\GetMemoServerResponseHeaders::public readonly ?string $xTraceId
+PetstoreClient\Api\Options\GetMemoServerResponseHeaders::public static function from(PetstoreClient\ResponseHeaders $headers): PetstoreClient\Api\Options\GetMemoServerResponseHeaders [doc $headers: PetstoreClient\ResponseHeaders]
 PetstoreClient\Api\Options\GetMultiServerPetInfoOptions::public function __construct(promoted ?int $timeout = NULL, promoted ?array $headers = NULL, promoted ?int $maxRetries = NULL, promoted ?string $rawQuery = NULL, promoted ?PetstoreClient\CancellationToken $cancellationToken = NULL) [doc $timeout: int|null; $headers: array<string,string>|null; $maxRetries: int|null; $rawQuery: string|null; $cancellationToken: PetstoreClient\CancellationToken|null]
 PetstoreClient\Api\Options\GetMultiServerPetInfoOptions::public readonly ?PetstoreClient\CancellationToken $cancellationToken
 PetstoreClient\Api\Options\GetMultiServerPetInfoOptions::public readonly ?array $headers
@@ -481,12 +488,24 @@ PetstoreClient\Api\Options\GetPetPassportOptions::public readonly ?array $header
 PetstoreClient\Api\Options\GetPetPassportOptions::public readonly ?int $maxRetries
 PetstoreClient\Api\Options\GetPetPassportOptions::public readonly ?int $timeout
 PetstoreClient\Api\Options\GetPetPassportOptions::public readonly ?string $rawQuery
+PetstoreClient\Api\Options\GetPetPhotoJpegOptions::public function __construct(promoted ?int $timeout = NULL, promoted ?array $headers = NULL, promoted ?int $maxRetries = NULL, promoted ?string $rawQuery = NULL, promoted ?PetstoreClient\CancellationToken $cancellationToken = NULL) [doc $timeout: int|null; $headers: array<string,string>|null; $maxRetries: int|null; $rawQuery: string|null; $cancellationToken: PetstoreClient\CancellationToken|null]
+PetstoreClient\Api\Options\GetPetPhotoJpegOptions::public readonly ?PetstoreClient\CancellationToken $cancellationToken
+PetstoreClient\Api\Options\GetPetPhotoJpegOptions::public readonly ?array $headers
+PetstoreClient\Api\Options\GetPetPhotoJpegOptions::public readonly ?int $maxRetries
+PetstoreClient\Api\Options\GetPetPhotoJpegOptions::public readonly ?int $timeout
+PetstoreClient\Api\Options\GetPetPhotoJpegOptions::public readonly ?string $rawQuery
 PetstoreClient\Api\Options\GetPetPhotoOptions::public function __construct(promoted ?int $timeout = NULL, promoted ?array $headers = NULL, promoted ?int $maxRetries = NULL, promoted ?string $rawQuery = NULL, promoted ?PetstoreClient\CancellationToken $cancellationToken = NULL) [doc $timeout: int|null; $headers: array<string,string>|null; $maxRetries: int|null; $rawQuery: string|null; $cancellationToken: PetstoreClient\CancellationToken|null]
 PetstoreClient\Api\Options\GetPetPhotoOptions::public readonly ?PetstoreClient\CancellationToken $cancellationToken
 PetstoreClient\Api\Options\GetPetPhotoOptions::public readonly ?array $headers
 PetstoreClient\Api\Options\GetPetPhotoOptions::public readonly ?int $maxRetries
 PetstoreClient\Api\Options\GetPetPhotoOptions::public readonly ?int $timeout
 PetstoreClient\Api\Options\GetPetPhotoOptions::public readonly ?string $rawQuery
+PetstoreClient\Api\Options\GetPetPhotoPngOptions::public function __construct(promoted ?int $timeout = NULL, promoted ?array $headers = NULL, promoted ?int $maxRetries = NULL, promoted ?string $rawQuery = NULL, promoted ?PetstoreClient\CancellationToken $cancellationToken = NULL) [doc $timeout: int|null; $headers: array<string,string>|null; $maxRetries: int|null; $rawQuery: string|null; $cancellationToken: PetstoreClient\CancellationToken|null]
+PetstoreClient\Api\Options\GetPetPhotoPngOptions::public readonly ?PetstoreClient\CancellationToken $cancellationToken
+PetstoreClient\Api\Options\GetPetPhotoPngOptions::public readonly ?array $headers
+PetstoreClient\Api\Options\GetPetPhotoPngOptions::public readonly ?int $maxRetries
+PetstoreClient\Api\Options\GetPetPhotoPngOptions::public readonly ?int $timeout
+PetstoreClient\Api\Options\GetPetPhotoPngOptions::public readonly ?string $rawQuery
 PetstoreClient\Api\Options\GetPetSummaryOptions::public function __construct(promoted string $session, promoted ?array $days = NULL, promoted ?int $timeout = NULL, promoted ?array $headers = NULL, promoted ?int $maxRetries = NULL, promoted ?string $rawQuery = NULL, promoted ?PetstoreClient\CancellationToken $cancellationToken = NULL) [doc $days: list<DateTime>|null; $timeout: int|null; $headers: array<string,string>|null; $maxRetries: int|null; $rawQuery: string|null; $cancellationToken: PetstoreClient\CancellationToken|null]
 PetstoreClient\Api\Options\GetPetSummaryOptions::public readonly ?PetstoreClient\CancellationToken $cancellationToken
 PetstoreClient\Api\Options\GetPetSummaryOptions::public readonly ?array $days
@@ -673,6 +692,14 @@ PetstoreClient\Api\Options\ListPetsAfterOptions::public readonly ?int $maxRetrie
 PetstoreClient\Api\Options\ListPetsAfterOptions::public readonly ?int $timeout
 PetstoreClient\Api\Options\ListPetsAfterOptions::public readonly ?string $rawQuery
 PetstoreClient\Api\Options\ListPetsAfterOptions::public readonly ?string $startingAfter
+PetstoreClient\Api\Options\LookupAccountOptions::public function __construct(promoted PetstoreClient\SecretString $passphrase, promoted ?PetstoreClient\SecretString $xAccountPin = NULL, promoted ?int $timeout = NULL, promoted ?array $headers = NULL, promoted ?int $maxRetries = NULL, promoted ?string $rawQuery = NULL, promoted ?PetstoreClient\CancellationToken $cancellationToken = NULL) [doc $timeout: int|null; $headers: array<string,string>|null; $maxRetries: int|null; $rawQuery: string|null; $cancellationToken: PetstoreClient\CancellationToken|null]
+PetstoreClient\Api\Options\LookupAccountOptions::public readonly ?PetstoreClient\CancellationToken $cancellationToken
+PetstoreClient\Api\Options\LookupAccountOptions::public readonly ?PetstoreClient\SecretString $xAccountPin
+PetstoreClient\Api\Options\LookupAccountOptions::public readonly ?array $headers
+PetstoreClient\Api\Options\LookupAccountOptions::public readonly ?int $maxRetries
+PetstoreClient\Api\Options\LookupAccountOptions::public readonly ?int $timeout
+PetstoreClient\Api\Options\LookupAccountOptions::public readonly ?string $rawQuery
+PetstoreClient\Api\Options\LookupAccountOptions::public readonly PetstoreClient\SecretString $passphrase
 PetstoreClient\Api\Options\OptionsMemoOptions::public function __construct(promoted ?int $timeout = NULL, promoted ?array $headers = NULL, promoted ?int $maxRetries = NULL, promoted ?string $rawQuery = NULL, promoted ?PetstoreClient\CancellationToken $cancellationToken = NULL) [doc $timeout: int|null; $headers: array<string,string>|null; $maxRetries: int|null; $rawQuery: string|null; $cancellationToken: PetstoreClient\CancellationToken|null]
 PetstoreClient\Api\Options\OptionsMemoOptions::public readonly ?PetstoreClient\CancellationToken $cancellationToken
 PetstoreClient\Api\Options\OptionsMemoOptions::public readonly ?array $headers
@@ -983,6 +1010,10 @@ PetstoreClient\Api\PetApi::public function getPetByNoteWithHttpInfo(PetstoreClie
 PetstoreClient\Api\PetApi::public function getPetPassport(int $petId, ?PetstoreClient\Api\Options\GetPetPassportOptions $options = NULL): PetstoreClient\Models\PetPassport [doc $options: PetstoreClient\Api\Options\GetPetPassportOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException; throws PetstoreClient\Errors\NotFoundException]
 PetstoreClient\Api\PetApi::public function getPetPassportWithHttpInfo(int $petId, ?PetstoreClient\Api\Options\GetPetPassportOptions $options = NULL): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\GetPetPassportOptions|null; return PetstoreClient\ApiResult<PetstoreClient\Models\PetPassport>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException; throws PetstoreClient\Errors\NotFoundException]
 PetstoreClient\Api\PetApi::public function getPetPhoto(int $petId, int $photoId, ?PetstoreClient\Api\Options\GetPetPhotoOptions $options = NULL): PetstoreClient\ByteStream [doc $options: PetstoreClient\Api\Options\GetPetPhotoOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException; throws PetstoreClient\Errors\NotFoundException]
+PetstoreClient\Api\PetApi::public function getPetPhotoJpeg(int $petId, int $photoId, ?PetstoreClient\Api\Options\GetPetPhotoJpegOptions $options = NULL): PetstoreClient\ByteStream [doc $options: PetstoreClient\Api\Options\GetPetPhotoJpegOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException; throws PetstoreClient\Errors\NotFoundException]
+PetstoreClient\Api\PetApi::public function getPetPhotoJpegWithHttpInfo(int $petId, int $photoId, ?PetstoreClient\Api\Options\GetPetPhotoJpegOptions $options = NULL): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\GetPetPhotoJpegOptions|null; return PetstoreClient\ApiResult<PetstoreClient\ByteStream>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException; throws PetstoreClient\Errors\NotFoundException]
+PetstoreClient\Api\PetApi::public function getPetPhotoPng(int $petId, int $photoId, ?PetstoreClient\Api\Options\GetPetPhotoPngOptions $options = NULL): PetstoreClient\ByteStream [doc $options: PetstoreClient\Api\Options\GetPetPhotoPngOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException; throws PetstoreClient\Errors\NotFoundException]
+PetstoreClient\Api\PetApi::public function getPetPhotoPngWithHttpInfo(int $petId, int $photoId, ?PetstoreClient\Api\Options\GetPetPhotoPngOptions $options = NULL): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\GetPetPhotoPngOptions|null; return PetstoreClient\ApiResult<PetstoreClient\ByteStream>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException; throws PetstoreClient\Errors\NotFoundException]
 PetstoreClient\Api\PetApi::public function getPetPhotoWithHttpInfo(int $petId, int $photoId, ?PetstoreClient\Api\Options\GetPetPhotoOptions $options = NULL): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\GetPetPhotoOptions|null; return PetstoreClient\ApiResult<PetstoreClient\ByteStream>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException; throws PetstoreClient\Errors\NotFoundException]
 PetstoreClient\Api\PetApi::public function getPetSummary(int $petId, DateTime $asOf, PetstoreClient\Api\Options\GetPetSummaryOptions $options): string [doc $asOf: DateTime; $options: PetstoreClient\Api\Options\GetPetSummaryOptions; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException; throws PetstoreClient\Errors\NotFoundException]
 PetstoreClient\Api\PetApi::public function getPetSummaryWithHttpInfo(int $petId, DateTime $asOf, PetstoreClient\Api\Options\GetPetSummaryOptions $options): PetstoreClient\ApiResult [doc $asOf: DateTime; $options: PetstoreClient\Api\Options\GetPetSummaryOptions; return PetstoreClient\ApiResult<string>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException; throws PetstoreClient\Errors\NotFoundException]
@@ -1094,6 +1125,10 @@ PetstoreClient\Api\PetApiInterface::abstract public function getPetByNoteWithHtt
 PetstoreClient\Api\PetApiInterface::abstract public function getPetPassport(int $petId, ?PetstoreClient\Api\Options\GetPetPassportOptions $options = NULL): PetstoreClient\Models\PetPassport [doc $options: PetstoreClient\Api\Options\GetPetPassportOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException; throws PetstoreClient\Errors\NotFoundException]
 PetstoreClient\Api\PetApiInterface::abstract public function getPetPassportWithHttpInfo(int $petId, ?PetstoreClient\Api\Options\GetPetPassportOptions $options = NULL): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\GetPetPassportOptions|null; return PetstoreClient\ApiResult<PetstoreClient\Models\PetPassport>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException; throws PetstoreClient\Errors\NotFoundException]
 PetstoreClient\Api\PetApiInterface::abstract public function getPetPhoto(int $petId, int $photoId, ?PetstoreClient\Api\Options\GetPetPhotoOptions $options = NULL): PetstoreClient\ByteStream [doc $options: PetstoreClient\Api\Options\GetPetPhotoOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException; throws PetstoreClient\Errors\NotFoundException]
+PetstoreClient\Api\PetApiInterface::abstract public function getPetPhotoJpeg(int $petId, int $photoId, ?PetstoreClient\Api\Options\GetPetPhotoJpegOptions $options = NULL): PetstoreClient\ByteStream [doc $options: PetstoreClient\Api\Options\GetPetPhotoJpegOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException; throws PetstoreClient\Errors\NotFoundException]
+PetstoreClient\Api\PetApiInterface::abstract public function getPetPhotoJpegWithHttpInfo(int $petId, int $photoId, ?PetstoreClient\Api\Options\GetPetPhotoJpegOptions $options = NULL): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\GetPetPhotoJpegOptions|null; return PetstoreClient\ApiResult<PetstoreClient\ByteStream>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException; throws PetstoreClient\Errors\NotFoundException]
+PetstoreClient\Api\PetApiInterface::abstract public function getPetPhotoPng(int $petId, int $photoId, ?PetstoreClient\Api\Options\GetPetPhotoPngOptions $options = NULL): PetstoreClient\ByteStream [doc $options: PetstoreClient\Api\Options\GetPetPhotoPngOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException; throws PetstoreClient\Errors\NotFoundException]
+PetstoreClient\Api\PetApiInterface::abstract public function getPetPhotoPngWithHttpInfo(int $petId, int $photoId, ?PetstoreClient\Api\Options\GetPetPhotoPngOptions $options = NULL): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\GetPetPhotoPngOptions|null; return PetstoreClient\ApiResult<PetstoreClient\ByteStream>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException; throws PetstoreClient\Errors\NotFoundException]
 PetstoreClient\Api\PetApiInterface::abstract public function getPetPhotoWithHttpInfo(int $petId, int $photoId, ?PetstoreClient\Api\Options\GetPetPhotoOptions $options = NULL): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\GetPetPhotoOptions|null; return PetstoreClient\ApiResult<PetstoreClient\ByteStream>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException; throws PetstoreClient\Errors\NotFoundException]
 PetstoreClient\Api\PetApiInterface::abstract public function getPetSummary(int $petId, DateTime $asOf, PetstoreClient\Api\Options\GetPetSummaryOptions $options): string [doc $asOf: DateTime; $options: PetstoreClient\Api\Options\GetPetSummaryOptions; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException; throws PetstoreClient\Errors\NotFoundException]
 PetstoreClient\Api\PetApiInterface::abstract public function getPetSummaryWithHttpInfo(int $petId, DateTime $asOf, PetstoreClient\Api\Options\GetPetSummaryOptions $options): PetstoreClient\ApiResult [doc $asOf: DateTime; $options: PetstoreClient\Api\Options\GetPetSummaryOptions; return PetstoreClient\ApiResult<string>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException; throws PetstoreClient\Errors\NotFoundException]
@@ -1221,8 +1256,8 @@ PetstoreClient\Api\StoreApi::public function getLedgerEntry(string $accountId, s
 PetstoreClient\Api\StoreApi::public function getLedgerEntryWithHttpInfo(string $accountId, string $path, ?PetstoreClient\Api\Options\GetLedgerEntryOptions $options = NULL): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\GetLedgerEntryOptions|null; return PetstoreClient\ApiResult<PetstoreClient\Models\ApiResponse>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\StoreApi::public function getMatrix(?PetstoreClient\Api\Options\GetMatrixOptions $options = NULL): Ds\Vector [doc $options: PetstoreClient\Api\Options\GetMatrixOptions|null; return Ds\Vector<Ds\Vector<int>>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\StoreApi::public function getMatrixWithHttpInfo(?PetstoreClient\Api\Options\GetMatrixOptions $options = NULL): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\GetMatrixOptions|null; return PetstoreClient\ApiResult<Ds\Vector<Ds\Vector<int>>>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
-PetstoreClient\Api\StoreApi::public function getMemo(string $memoId, ?PetstoreClient\Api\GetMemoServer $server = NULL, ?PetstoreClient\Api\Options\GetMemoOptions $options = NULL): PetstoreClient\Models\Memo [doc $memoId: string; $options: PetstoreClient\Api\Options\GetMemoOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
-PetstoreClient\Api\StoreApi::public function getMemoWithHttpInfo(string $memoId, ?PetstoreClient\Api\GetMemoServer $server = NULL, ?PetstoreClient\Api\Options\GetMemoOptions $options = NULL): PetstoreClient\ApiResult [doc $memoId: string; $options: PetstoreClient\Api\Options\GetMemoOptions|null; return PetstoreClient\ApiResult<PetstoreClient\Models\Memo>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
+PetstoreClient\Api\StoreApi::public function getMemo(string $memoId, ?PetstoreClient\Api\GetMemoServer $server = NULL, ?PetstoreClient\Api\Options\GetMemoOptions $options = NULL): PetstoreClient\Models\Memo [doc $memoId: string; $options: PetstoreClient\Api\Options\GetMemoOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException; throws PetstoreClient\Errors\NotFoundException; throws PetstoreClient\Errors\ServerException]
+PetstoreClient\Api\StoreApi::public function getMemoWithHttpInfo(string $memoId, ?PetstoreClient\Api\GetMemoServer $server = NULL, ?PetstoreClient\Api\Options\GetMemoOptions $options = NULL): PetstoreClient\ApiResult [doc $memoId: string; $options: PetstoreClient\Api\Options\GetMemoOptions|null; return PetstoreClient\ApiResult<PetstoreClient\Models\Memo>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException; throws PetstoreClient\Errors\NotFoundException; throws PetstoreClient\Errors\ServerException]
 PetstoreClient\Api\StoreApi::public function getNativeAmount(?PetstoreClient\Api\Options\GetNativeAmountOptions $options = NULL): Brick\Math\BigDecimal [doc $options: PetstoreClient\Api\Options\GetNativeAmountOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\StoreApi::public function getNativeAmountWithHttpInfo(?PetstoreClient\Api\Options\GetNativeAmountOptions $options = NULL): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\GetNativeAmountOptions|null; return PetstoreClient\ApiResult<Brick\Math\BigDecimal>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\StoreApi::public function getNativeValues(?PetstoreClient\Api\Options\GetNativeValuesOptions $options = NULL): PetstoreClient\Models\NativeValues [doc $options: PetstoreClient\Api\Options\GetNativeValuesOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
@@ -1247,6 +1282,8 @@ PetstoreClient\Api\StoreApi::public function headMemo(string $memoId, ?PetstoreC
 PetstoreClient\Api\StoreApi::public function headMemoWithHttpInfo(string $memoId, ?PetstoreClient\Api\Options\HeadMemoOptions $options = NULL): PetstoreClient\ApiResult [doc $memoId: string; $options: PetstoreClient\Api\Options\HeadMemoOptions|null; return PetstoreClient\ApiResult<null>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\StoreApi::public function listNativeAmounts(?PetstoreClient\Api\Options\ListNativeAmountsOptions $options = NULL): Ds\Vector [doc $options: PetstoreClient\Api\Options\ListNativeAmountsOptions|null; return Ds\Vector<Brick\Math\BigDecimal>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\StoreApi::public function listNativeAmountsWithHttpInfo(?PetstoreClient\Api\Options\ListNativeAmountsOptions $options = NULL): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\ListNativeAmountsOptions|null; return PetstoreClient\ApiResult<Ds\Vector<Brick\Math\BigDecimal>>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
+PetstoreClient\Api\StoreApi::public function lookupAccount(PetstoreClient\Api\Options\LookupAccountOptions $options): PetstoreClient\Models\Account [doc $options: PetstoreClient\Api\Options\LookupAccountOptions; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
+PetstoreClient\Api\StoreApi::public function lookupAccountWithHttpInfo(PetstoreClient\Api\Options\LookupAccountOptions $options): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\LookupAccountOptions; return PetstoreClient\ApiResult<PetstoreClient\Models\Account>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\StoreApi::public function optionsMemo(string $memoId, ?PetstoreClient\Api\Options\OptionsMemoOptions $options = NULL): void [doc $memoId: string; $options: PetstoreClient\Api\Options\OptionsMemoOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\StoreApi::public function optionsMemoWithHttpInfo(string $memoId, ?PetstoreClient\Api\Options\OptionsMemoOptions $options = NULL): PetstoreClient\ApiResult [doc $memoId: string; $options: PetstoreClient\Api\Options\OptionsMemoOptions|null; return PetstoreClient\ApiResult<null>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\StoreApi::public function patchMemo(string $memoId, PetstoreClient\Models\Memo $memo, ?PetstoreClient\Api\Options\PatchMemoOptions $options = NULL): PetstoreClient\Models\Memo [doc $memoId: string; $memo: PetstoreClient\Models\Memo; $options: PetstoreClient\Api\Options\PatchMemoOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
@@ -1305,8 +1342,8 @@ PetstoreClient\Api\StoreApiInterface::abstract public function getLedgerEntry(st
 PetstoreClient\Api\StoreApiInterface::abstract public function getLedgerEntryWithHttpInfo(string $accountId, string $path, ?PetstoreClient\Api\Options\GetLedgerEntryOptions $options = NULL): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\GetLedgerEntryOptions|null; return PetstoreClient\ApiResult<PetstoreClient\Models\ApiResponse>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\StoreApiInterface::abstract public function getMatrix(?PetstoreClient\Api\Options\GetMatrixOptions $options = NULL): Ds\Vector [doc $options: PetstoreClient\Api\Options\GetMatrixOptions|null; return Ds\Vector<Ds\Vector<int>>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\StoreApiInterface::abstract public function getMatrixWithHttpInfo(?PetstoreClient\Api\Options\GetMatrixOptions $options = NULL): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\GetMatrixOptions|null; return PetstoreClient\ApiResult<Ds\Vector<Ds\Vector<int>>>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
-PetstoreClient\Api\StoreApiInterface::abstract public function getMemo(string $memoId, ?PetstoreClient\Api\GetMemoServer $server = NULL, ?PetstoreClient\Api\Options\GetMemoOptions $options = NULL): PetstoreClient\Models\Memo [doc $memoId: string; $options: PetstoreClient\Api\Options\GetMemoOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
-PetstoreClient\Api\StoreApiInterface::abstract public function getMemoWithHttpInfo(string $memoId, ?PetstoreClient\Api\GetMemoServer $server = NULL, ?PetstoreClient\Api\Options\GetMemoOptions $options = NULL): PetstoreClient\ApiResult [doc $memoId: string; $options: PetstoreClient\Api\Options\GetMemoOptions|null; return PetstoreClient\ApiResult<PetstoreClient\Models\Memo>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
+PetstoreClient\Api\StoreApiInterface::abstract public function getMemo(string $memoId, ?PetstoreClient\Api\GetMemoServer $server = NULL, ?PetstoreClient\Api\Options\GetMemoOptions $options = NULL): PetstoreClient\Models\Memo [doc $memoId: string; $options: PetstoreClient\Api\Options\GetMemoOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException; throws PetstoreClient\Errors\NotFoundException; throws PetstoreClient\Errors\ServerException]
+PetstoreClient\Api\StoreApiInterface::abstract public function getMemoWithHttpInfo(string $memoId, ?PetstoreClient\Api\GetMemoServer $server = NULL, ?PetstoreClient\Api\Options\GetMemoOptions $options = NULL): PetstoreClient\ApiResult [doc $memoId: string; $options: PetstoreClient\Api\Options\GetMemoOptions|null; return PetstoreClient\ApiResult<PetstoreClient\Models\Memo>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException; throws PetstoreClient\Errors\NotFoundException; throws PetstoreClient\Errors\ServerException]
 PetstoreClient\Api\StoreApiInterface::abstract public function getNativeAmount(?PetstoreClient\Api\Options\GetNativeAmountOptions $options = NULL): Brick\Math\BigDecimal [doc $options: PetstoreClient\Api\Options\GetNativeAmountOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\StoreApiInterface::abstract public function getNativeAmountWithHttpInfo(?PetstoreClient\Api\Options\GetNativeAmountOptions $options = NULL): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\GetNativeAmountOptions|null; return PetstoreClient\ApiResult<Brick\Math\BigDecimal>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\StoreApiInterface::abstract public function getNativeValues(?PetstoreClient\Api\Options\GetNativeValuesOptions $options = NULL): PetstoreClient\Models\NativeValues [doc $options: PetstoreClient\Api\Options\GetNativeValuesOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
@@ -1331,6 +1368,8 @@ PetstoreClient\Api\StoreApiInterface::abstract public function headMemo(string $
 PetstoreClient\Api\StoreApiInterface::abstract public function headMemoWithHttpInfo(string $memoId, ?PetstoreClient\Api\Options\HeadMemoOptions $options = NULL): PetstoreClient\ApiResult [doc $memoId: string; $options: PetstoreClient\Api\Options\HeadMemoOptions|null; return PetstoreClient\ApiResult<null>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\StoreApiInterface::abstract public function listNativeAmounts(?PetstoreClient\Api\Options\ListNativeAmountsOptions $options = NULL): Ds\Vector [doc $options: PetstoreClient\Api\Options\ListNativeAmountsOptions|null; return Ds\Vector<Brick\Math\BigDecimal>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\StoreApiInterface::abstract public function listNativeAmountsWithHttpInfo(?PetstoreClient\Api\Options\ListNativeAmountsOptions $options = NULL): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\ListNativeAmountsOptions|null; return PetstoreClient\ApiResult<Ds\Vector<Brick\Math\BigDecimal>>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
+PetstoreClient\Api\StoreApiInterface::abstract public function lookupAccount(PetstoreClient\Api\Options\LookupAccountOptions $options): PetstoreClient\Models\Account [doc $options: PetstoreClient\Api\Options\LookupAccountOptions; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
+PetstoreClient\Api\StoreApiInterface::abstract public function lookupAccountWithHttpInfo(PetstoreClient\Api\Options\LookupAccountOptions $options): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\LookupAccountOptions; return PetstoreClient\ApiResult<PetstoreClient\Models\Account>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\StoreApiInterface::abstract public function optionsMemo(string $memoId, ?PetstoreClient\Api\Options\OptionsMemoOptions $options = NULL): void [doc $memoId: string; $options: PetstoreClient\Api\Options\OptionsMemoOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\StoreApiInterface::abstract public function optionsMemoWithHttpInfo(string $memoId, ?PetstoreClient\Api\Options\OptionsMemoOptions $options = NULL): PetstoreClient\ApiResult [doc $memoId: string; $options: PetstoreClient\Api\Options\OptionsMemoOptions|null; return PetstoreClient\ApiResult<null>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\StoreApiInterface::abstract public function patchMemo(string $memoId, PetstoreClient\Models\Memo $memo, ?PetstoreClient\Api\Options\PatchMemoOptions $options = NULL): PetstoreClient\Models\Memo [doc $memoId: string; $memo: PetstoreClient\Models\Memo; $options: PetstoreClient\Api\Options\PatchMemoOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
@@ -1361,14 +1400,14 @@ PetstoreClient\Api\TasksApi::public function getCurrentTaskWithHttpInfo(?Petstor
 PetstoreClient\Api\TasksApiInterface::abstract public function getCurrentTask(?PetstoreClient\Api\Options\GetCurrentTaskOptions $options = NULL): PetstoreClient\Models\Task [doc $options: PetstoreClient\Api\Options\GetCurrentTaskOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\TasksApiInterface::abstract public function getCurrentTaskWithHttpInfo(?PetstoreClient\Api\Options\GetCurrentTaskOptions $options = NULL): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\GetCurrentTaskOptions|null; return PetstoreClient\ApiResult<PetstoreClient\Models\Task>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
 PetstoreClient\Auth\AdminBasicAuthenticator::protected const ENV_VARS = [ 'username' => 'SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME', 'password' => 'SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_PASSWORD']
-PetstoreClient\Auth\ApiKeyAuthenticator::public function __construct(string $host, string $keyParamName, ?string $apiKey, PetstoreClient\Auth\ApiKeyLocation $location, ?Closure $apiKeyProvider = NULL) [doc $host: string; $keyParamName: string; $apiKey: string|null; $location: PetstoreClient\Auth\ApiKeyLocation; $apiKeyProvider: Closure|null; throws InvalidArgumentException]
+PetstoreClient\Auth\ApiKeyAuthenticator::public function __construct(string $host, string $keyParamName, PetstoreClient\SecretString|string|null $apiKey, PetstoreClient\Auth\ApiKeyLocation $location, ?Closure $apiKeyProvider = NULL) [doc $host: string; $keyParamName: string; $apiKey: string|null; $location: PetstoreClient\Auth\ApiKeyLocation; $apiKeyProvider: Closure|null; throws InvalidArgumentException]
 PetstoreClient\Auth\ApiKeyAuthenticator::public function __debugInfo(): array [doc return array<string,string>]
 PetstoreClient\Auth\ApiKeyAuthenticator::public function getAuthHeaders(?PetstoreClient\CancellationToken $cancellationToken = NULL): array [doc return array<string,string>]
 PetstoreClient\Auth\ApiKeyAuthenticator::public function getCookieParams(): array [doc return array<string,string>]
 PetstoreClient\Auth\ApiKeyAuthenticator::public function getHost(): string
 PetstoreClient\Auth\ApiKeyAuthenticator::public function getQueryParams(): array [doc return array<string,string>]
 PetstoreClient\Auth\ApiKeyHeaderAuthenticator::protected const ENV_VARS = [ 'apiKey' => 'SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY']
-PetstoreClient\Auth\ApiKeyHeaderAuthenticator::public function __construct(string $host, ?string $apiKey = NULL)
+PetstoreClient\Auth\ApiKeyHeaderAuthenticator::public function __construct(string $host, PetstoreClient\SecretString|string|null $apiKey = NULL)
 PetstoreClient\Auth\ApiKeyLocation::case COOKIE = 'cookie'
 PetstoreClient\Auth\ApiKeyLocation::case HEADER = 'header'
 PetstoreClient\Auth\ApiKeyLocation::case QUERY = 'query'
@@ -1378,9 +1417,9 @@ PetstoreClient\Auth\ApiKeyLocation::public static function cases(): array
 PetstoreClient\Auth\ApiKeyLocation::public static function from(string|int $value): static
 PetstoreClient\Auth\ApiKeyLocation::public static function tryFrom(string|int $value): ?static
 PetstoreClient\Auth\ApiKeyQueryAuthenticator::protected const ENV_VARS = [ 'apiKey' => 'SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_QUERY_API_KEY']
-PetstoreClient\Auth\ApiKeyQueryAuthenticator::public function __construct(string $host, ?string $apiKey = NULL)
+PetstoreClient\Auth\ApiKeyQueryAuthenticator::public function __construct(string $host, PetstoreClient\SecretString|string|null $apiKey = NULL)
 PetstoreClient\Auth\ApiKeySchemeAuthenticator::protected const ENV_VARS = [ 'apiKey' => 'SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY']
-PetstoreClient\Auth\ApiKeySchemeAuthenticator::public function __construct(string $host, ?string $apiKey = NULL)
+PetstoreClient\Auth\ApiKeySchemeAuthenticator::public function __construct(string $host, PetstoreClient\SecretString|string|null $apiKey = NULL)
 PetstoreClient\Auth\ArchiveDigestAuthenticator::protected const ENV_VARS = [ 'username' => 'SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_USERNAME', 'password' => 'SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_PASSWORD']
 PetstoreClient\Auth\Authenticator::abstract public function getAuthHeaders(?PetstoreClient\CancellationToken $cancellationToken = NULL): array [doc $cancellationToken: PetstoreClient\CancellationToken|null; return array<string,string>]
 PetstoreClient\Auth\Authenticator::abstract public function getCookieParams(): array [doc return array<string,string>]
@@ -1394,11 +1433,11 @@ PetstoreClient\Auth\BaseAuthenticator::protected static function environmentCred
 PetstoreClient\Auth\BaseAuthenticator::protected static function environmentHint(string ...$fields): string
 PetstoreClient\Auth\BaseAuthenticator::public function getCookieParams(): array [doc return array<string,string>]
 PetstoreClient\Auth\BaseAuthenticator::public function getQueryParams(): array [doc return array<string,string>]
-PetstoreClient\Auth\BasicAuthenticator::public function __construct(string $host, ?string $username = NULL, ?string $password = NULL) [doc $host: string; $username: string|null; $password: string|null; throws InvalidArgumentException]
+PetstoreClient\Auth\BasicAuthenticator::public function __construct(string $host, ?string $username = NULL, PetstoreClient\SecretString|string|null $password = NULL) [doc $host: string; $username: string|null; $password: string|PetstoreClient\SecretString|null; throws InvalidArgumentException]
 PetstoreClient\Auth\BasicAuthenticator::public function __debugInfo(): array [doc return array<string,string>]
 PetstoreClient\Auth\BasicAuthenticator::public function getAuthHeaders(?PetstoreClient\CancellationToken $cancellationToken = NULL): array [doc return array<string,string>]
 PetstoreClient\Auth\BasicAuthenticator::public function getHost(): string
-PetstoreClient\Auth\BearerAuthenticator::public function __construct(string $host, ?string $token = NULL, ?Closure $tokenProvider = NULL) [doc $host: string; $token: string|null; $tokenProvider: Closure|null; throws InvalidArgumentException]
+PetstoreClient\Auth\BearerAuthenticator::public function __construct(string $host, PetstoreClient\SecretString|string|null $token = NULL, ?Closure $tokenProvider = NULL) [doc $host: string; $token: string|null; $tokenProvider: Closure|null; throws InvalidArgumentException]
 PetstoreClient\Auth\BearerAuthenticator::public function __debugInfo(): array [doc return array<string,string>]
 PetstoreClient\Auth\BearerAuthenticator::public function getAuthHeaders(?PetstoreClient\CancellationToken $cancellationToken = NULL): array [doc return array<string,string>]
 PetstoreClient\Auth\BearerAuthenticator::public function getHost(): string
@@ -1415,7 +1454,7 @@ PetstoreClient\Auth\DigestAuthenticator::public function getAuthHeaders(?Petstor
 PetstoreClient\Auth\DigestAuthenticator::public function getHost(): string
 PetstoreClient\Auth\HttpAwareAuthenticator::abstract public function setApiClient(PetstoreClient\ApiClient $apiClient): void [doc $apiClient: PetstoreClient\ApiClient]
 PetstoreClient\Auth\InternalApiKeyAuthenticator::protected const ENV_VARS = [ 'apiKey' => 'SWAGGER_PETSTORE_OPEN_API_3_0_INTERNAL_API_KEY_API_KEY']
-PetstoreClient\Auth\InternalApiKeyAuthenticator::public function __construct(string $host, ?string $apiKey = NULL)
+PetstoreClient\Auth\InternalApiKeyAuthenticator::public function __construct(string $host, PetstoreClient\SecretString|string|null $apiKey = NULL)
 PetstoreClient\Auth\NoAuth::public function getAuthHeaders(?PetstoreClient\CancellationToken $cancellationToken = NULL): array [doc return array<string,string>]
 PetstoreClient\Auth\NoAuth::public function getCookieParams(): array [doc return array<string,string>]
 PetstoreClient\Auth\NoAuth::public function getHost(): string
@@ -1517,7 +1556,7 @@ PetstoreClient\Auth\PetStoreBasicAuthenticator::protected const ENV_VARS = [ 'us
 PetstoreClient\Auth\PetStoreBearerAuthenticator::protected const ENV_VARS = [ 'token' => 'SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN']
 PetstoreClient\Auth\ServiceTokenAuthenticator::protected const ENV_VARS = [ 'token' => 'SWAGGER_PETSTORE_OPEN_API_3_0_SERVICE_TOKEN_TOKEN']
 PetstoreClient\Auth\SessionCookieAuthenticator::protected const ENV_VARS = [ 'apiKey' => 'SWAGGER_PETSTORE_OPEN_API_3_0_SESSION_COOKIE_API_KEY']
-PetstoreClient\Auth\SessionCookieAuthenticator::public function __construct(string $host, ?string $apiKey = NULL)
+PetstoreClient\Auth\SessionCookieAuthenticator::public function __construct(string $host, PetstoreClient\SecretString|string|null $apiKey = NULL)
 PetstoreClient\BodySource::public function __toString(): string
 PetstoreClient\BodySource::public function chunks(int $size = 65536): Generator [doc $size: int; return Generator<int,string>; throws LogicException; throws InvalidArgumentException]
 PetstoreClient\BodySource::public function isReplayable(): bool [doc return bool]
@@ -1720,16 +1759,16 @@ PetstoreClient\Models\AccessRefusalError::public function equals(mixed $other): 
 PetstoreClient\Models\AccessRefusalError::public function hash(): mixed
 PetstoreClient\Models\AccessRefusalError::public function withCode(?string $code): PetstoreClient\Models\AccessRefusalError
 PetstoreClient\Models\AccessRefusalError::public readonly ?string $code
-PetstoreClient\Models\Account::public function __construct(string $username, ?int $id = NULL, ?string $password = NULL)
+PetstoreClient\Models\Account::public function __construct(string $username, ?int $id = NULL, ?PetstoreClient\SecretString $password = NULL)
 PetstoreClient\Models\Account::public function __debugInfo(): array [doc return array<string,mixed>]
 PetstoreClient\Models\Account::public function __toString(): string
 PetstoreClient\Models\Account::public function equals(mixed $other): bool
 PetstoreClient\Models\Account::public function hash(): mixed
 PetstoreClient\Models\Account::public function withId(?int $id): PetstoreClient\Models\Account
-PetstoreClient\Models\Account::public function withPassword(?string $password): PetstoreClient\Models\Account
+PetstoreClient\Models\Account::public function withPassword(?PetstoreClient\SecretString $password): PetstoreClient\Models\Account
 PetstoreClient\Models\Account::public function withUsername(string $username): PetstoreClient\Models\Account
+PetstoreClient\Models\Account::public readonly ?PetstoreClient\SecretString $password
 PetstoreClient\Models\Account::public readonly ?int $id
-PetstoreClient\Models\Account::public readonly ?string $password
 PetstoreClient\Models\Account::public readonly string $username
 PetstoreClient\Models\AcknowledgeNoticeRequest::public function __construct(?string $reference = NULL)
 PetstoreClient\Models\AcknowledgeNoticeRequest::public function __toString(): string
@@ -4326,6 +4365,12 @@ PetstoreClient\ResponseHeaders::public function getFirstHeader(string $name): ?s
 PetstoreClient\ResponseHeaders::public function getHeader(string $name): array [doc return list<string>]
 PetstoreClient\ResponseHeaders::public function lines(): array [doc return array<string,list<string>>]
 PetstoreClient\ResponseHeaders::public function without(string ...$names): PetstoreClient\ResponseHeaders
+PetstoreClient\SecretString::public function __construct(string $value)
+PetstoreClient\SecretString::public function __debugInfo(): array [doc return array<string,string>]
+PetstoreClient\SecretString::public function __toString(): string
+PetstoreClient\SecretString::public function equals(PetstoreClient\SecretString $other): bool
+PetstoreClient\SecretString::public function expose(): string
+PetstoreClient\SecretString::public function jsonSerialize(): string
 PetstoreClient\ServerConfiguration::public function __construct(promoted string $urlTemplate, promoted ?string $description = NULL, promoted array $variables = [), promoted ?string $name = NULL) [doc $urlTemplate: string; $description: string|null; $variables: array<string,PetstoreClient\ServerVariable>; $name: string|null]
 PetstoreClient\ServerConfiguration::public function getUrl(array $overrides = [)): string [doc $overrides: array<string,string>; return string; throws InvalidArgumentException]
 PetstoreClient\ServerConfiguration::public readonly ?string $description
@@ -4469,7 +4514,9 @@ class PetstoreClient\Api\Options\GetPetByIdOptions
 class PetstoreClient\Api\Options\GetPetByNameOptions
 class PetstoreClient\Api\Options\GetPetByNoteOptions
 class PetstoreClient\Api\Options\GetPetPassportOptions
+class PetstoreClient\Api\Options\GetPetPhotoJpegOptions
 class PetstoreClient\Api\Options\GetPetPhotoOptions
+class PetstoreClient\Api\Options\GetPetPhotoPngOptions
 class PetstoreClient\Api\Options\GetPetSummaryOptions
 class PetstoreClient\Api\Options\GetPetTagOptions
 class PetstoreClient\Api\Options\GetProjectOptions
@@ -4494,6 +4541,7 @@ class PetstoreClient\Api\Options\ListPetNotesOptions
 class PetstoreClient\Api\Options\ListPetOffsetsOptions
 class PetstoreClient\Api\Options\ListPetPageNumbersOptions
 class PetstoreClient\Api\Options\ListPetsAfterOptions
+class PetstoreClient\Api\Options\LookupAccountOptions
 class PetstoreClient\Api\Options\OptionsMemoOptions
 class PetstoreClient\Api\Options\PatchMemoOptions
 class PetstoreClient\Api\Options\PingHealthOptions
@@ -4873,7 +4921,9 @@ final class PetstoreClient\Api\GetMultiServerPetInfoServerPrimary extends Petsto
 final class PetstoreClient\Api\GetMultiServerPetInfoServerRegional extends PetstoreClient\Api\GetMultiServerPetInfoServer
 final class PetstoreClient\Api\GetPetByIdServerCDNBackedReadEndpointForPetDetails extends PetstoreClient\Api\GetPetByIdServer
 final class PetstoreClient\Api\GetStagingPetInfoServerStagingServer extends PetstoreClient\Api\GetStagingPetInfoServer
+final class PetstoreClient\Api\Options\GetMemo404ResponseHeaders
 final class PetstoreClient\Api\Options\GetMemoResponseHeaders
+final class PetstoreClient\Api\Options\GetMemoServerResponseHeaders
 final class PetstoreClient\Api\Options\HeadMemoResponseHeaders
 final class PetstoreClient\Api\Options\ListPetFeedResponseHeaders
 final class PetstoreClient\Api\Options\OptionsMemoResponseHeaders
@@ -4915,6 +4965,7 @@ final class PetstoreClient\Errors\SerializationException extends PetstoreClient\
 final class PetstoreClient\OpenTelemetryCallHook implements PetstoreClient\CallHook
 final class PetstoreClient\Page
 final class PetstoreClient\Paginator implements IteratorAggregate, Traversable
+final class PetstoreClient\SecretString implements JsonSerializable, Stringable
 final class PetstoreClient\ServerConfiguration
 final class PetstoreClient\ServerSentEvent implements Stringable
 final class PetstoreClient\ServerVariable

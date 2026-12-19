@@ -62,6 +62,10 @@ async fn petstore::api::PetApi::get_pet_by_note_with_http_info(&self, Option<&pe
 async fn petstore::api::PetApi::get_pet_passport(&self, i64, Option<&petstore::api::options::GetPetPassportOptions>) -> Result<petstore::models::PetPassport, petstore::errors::Error>
 async fn petstore::api::PetApi::get_pet_passport_with_http_info(&self, i64, Option<&petstore::api::options::GetPetPassportOptions>) -> Result<petstore::ApiResult<petstore::models::PetPassport>, petstore::errors::Error>
 async fn petstore::api::PetApi::get_pet_photo(&self, i64, i64, Option<&petstore::api::options::GetPetPhotoOptions>) -> Result<petstore::ByteStream, petstore::errors::Error>
+async fn petstore::api::PetApi::get_pet_photo_jpeg(&self, i64, i64, Option<&petstore::api::options::GetPetPhotoJpegOptions>) -> Result<petstore::ByteStream, petstore::errors::Error>
+async fn petstore::api::PetApi::get_pet_photo_jpeg_with_http_info(&self, i64, i64, Option<&petstore::api::options::GetPetPhotoJpegOptions>) -> Result<petstore::ApiResult<petstore::ByteStream>, petstore::errors::Error>
+async fn petstore::api::PetApi::get_pet_photo_png(&self, i64, i64, Option<&petstore::api::options::GetPetPhotoPngOptions>) -> Result<petstore::ByteStream, petstore::errors::Error>
+async fn petstore::api::PetApi::get_pet_photo_png_with_http_info(&self, i64, i64, Option<&petstore::api::options::GetPetPhotoPngOptions>) -> Result<petstore::ApiResult<petstore::ByteStream>, petstore::errors::Error>
 async fn petstore::api::PetApi::get_pet_photo_with_http_info(&self, i64, i64, Option<&petstore::api::options::GetPetPhotoOptions>) -> Result<petstore::ApiResult<petstore::ByteStream>, petstore::errors::Error>
 async fn petstore::api::PetApi::get_pet_summary(&self, i64, chrono::NaiveDate, Option<&petstore::api::options::GetPetSummaryOptions>) -> Result<String, petstore::errors::Error>
 async fn petstore::api::PetApi::get_pet_summary_with_http_info(&self, i64, chrono::NaiveDate, Option<&petstore::api::options::GetPetSummaryOptions>) -> Result<petstore::ApiResult<String>, petstore::errors::Error>
@@ -194,6 +198,8 @@ async fn petstore::api::StoreApi::head_memo(&self, String, Option<&petstore::api
 async fn petstore::api::StoreApi::head_memo_with_http_info(&self, String, Option<&petstore::api::options::HeadMemoOptions>) -> Result<petstore::ApiResult<()>, petstore::errors::Error>
 async fn petstore::api::StoreApi::list_native_amounts(&self, Option<&petstore::api::options::ListNativeAmountsOptions>) -> Result<Vec<rust_decimal::Decimal>, petstore::errors::Error>
 async fn petstore::api::StoreApi::list_native_amounts_with_http_info(&self, Option<&petstore::api::options::ListNativeAmountsOptions>) -> Result<petstore::ApiResult<Vec<rust_decimal::Decimal>>, petstore::errors::Error>
+async fn petstore::api::StoreApi::lookup_account(&self, Option<&petstore::api::options::LookupAccountOptions>) -> Result<petstore::models::Account, petstore::errors::Error>
+async fn petstore::api::StoreApi::lookup_account_with_http_info(&self, Option<&petstore::api::options::LookupAccountOptions>) -> Result<petstore::ApiResult<petstore::models::Account>, petstore::errors::Error>
 async fn petstore::api::StoreApi::options_memo(&self, String, Option<&petstore::api::options::OptionsMemoOptions>) -> Result<(), petstore::errors::Error>
 async fn petstore::api::StoreApi::options_memo_with_http_info(&self, String, Option<&petstore::api::options::OptionsMemoOptions>) -> Result<petstore::ApiResult<()>, petstore::errors::Error>
 async fn petstore::api::StoreApi::patch_memo(&self, String, petstore::models::Memo, Option<&petstore::api::options::PatchMemoOptions>) -> Result<petstore::models::Memo, petstore::errors::Error>
@@ -588,10 +594,18 @@ field petstore::api::options::GetPetPassportOptions::headers: HashMap<String, St
 field petstore::api::options::GetPetPassportOptions::max_retries: Option<u32>
 field petstore::api::options::GetPetPassportOptions::raw_query: Option<String>
 field petstore::api::options::GetPetPassportOptions::timeout: Option<Duration>
+field petstore::api::options::GetPetPhotoJpegOptions::headers: HashMap<String, String>
+field petstore::api::options::GetPetPhotoJpegOptions::max_retries: Option<u32>
+field petstore::api::options::GetPetPhotoJpegOptions::raw_query: Option<String>
+field petstore::api::options::GetPetPhotoJpegOptions::timeout: Option<Duration>
 field petstore::api::options::GetPetPhotoOptions::headers: HashMap<String, String>
 field petstore::api::options::GetPetPhotoOptions::max_retries: Option<u32>
 field petstore::api::options::GetPetPhotoOptions::raw_query: Option<String>
 field petstore::api::options::GetPetPhotoOptions::timeout: Option<Duration>
+field petstore::api::options::GetPetPhotoPngOptions::headers: HashMap<String, String>
+field petstore::api::options::GetPetPhotoPngOptions::max_retries: Option<u32>
+field petstore::api::options::GetPetPhotoPngOptions::raw_query: Option<String>
+field petstore::api::options::GetPetPhotoPngOptions::timeout: Option<Duration>
 field petstore::api::options::GetPetSummaryOptions::days: Option<Vec<chrono::NaiveDate>>
 field petstore::api::options::GetPetSummaryOptions::headers: HashMap<String, String>
 field petstore::api::options::GetPetSummaryOptions::max_retries: Option<u32>
@@ -718,6 +732,12 @@ field petstore::api::options::ListPetsAfterOptions::max_retries: Option<u32>
 field petstore::api::options::ListPetsAfterOptions::raw_query: Option<String>
 field petstore::api::options::ListPetsAfterOptions::starting_after: Option<String>
 field petstore::api::options::ListPetsAfterOptions::timeout: Option<Duration>
+field petstore::api::options::LookupAccountOptions::headers: HashMap<String, String>
+field petstore::api::options::LookupAccountOptions::max_retries: Option<u32>
+field petstore::api::options::LookupAccountOptions::passphrase: petstore::SecretString
+field petstore::api::options::LookupAccountOptions::raw_query: Option<String>
+field petstore::api::options::LookupAccountOptions::timeout: Option<Duration>
+field petstore::api::options::LookupAccountOptions::x_account_pin: Option<petstore::SecretString>
 field petstore::api::options::OptionsMemoOptions::headers: HashMap<String, String>
 field petstore::api::options::OptionsMemoOptions::max_retries: Option<u32>
 field petstore::api::options::OptionsMemoOptions::raw_query: Option<String>
@@ -917,7 +937,7 @@ field petstore::auth::oauth::DeviceAuthorization::verification_uri_complete: Opt
 field petstore::models::AccessRefusal::error: petstore::models::AccessRefusalError
 field petstore::models::AccessRefusalError::code: Option<String>
 field petstore::models::Account::id: Option<i64>
-field petstore::models::Account::password: Option<String>
+field petstore::models::Account::password: Option<petstore::SecretString>
 field petstore::models::Account::username: String
 field petstore::models::AcknowledgeNoticeRequest::reference: Option<String>
 field petstore::models::AddPetPhotosRequest::files: Vec<Vec<u8>>
@@ -1574,6 +1594,8 @@ fn petstore::ResponseHeaders::get(&self, &str) -> Option<String>
 fn petstore::ResponseHeaders::get_all(&self, &str) -> Vec<String>
 fn petstore::ResponseHeaders::is_empty(&self) -> bool
 fn petstore::ResponseHeaders::iter(&self) -> impl Iterator<Item = (&str, &[String])>
+fn petstore::SecretString::expose(&self) -> &str
+fn petstore::SecretString::new(impl Into<String>) -> Self
 fn petstore::ServerConfiguration::description(&self) -> &str
 fn petstore::ServerConfiguration::name(&self) -> &str
 fn petstore::ServerConfiguration::new(String, String, HashMap<String, petstore::ServerVariable>) -> Self
@@ -1721,6 +1743,10 @@ fn petstore::api::PetApiTrait::get_pet_by_note_with_http_info(&self, Option<&pet
 fn petstore::api::PetApiTrait::get_pet_passport(&self, i64, Option<&petstore::api::options::GetPetPassportOptions>) -> impl Future<Output = Result<petstore::models::PetPassport, petstore::errors::Error>>
 fn petstore::api::PetApiTrait::get_pet_passport_with_http_info(&self, i64, Option<&petstore::api::options::GetPetPassportOptions>) -> impl Future<Output = Result<petstore::ApiResult<petstore::models::PetPassport>, petstore::errors::Error>>
 fn petstore::api::PetApiTrait::get_pet_photo(&self, i64, i64, Option<&petstore::api::options::GetPetPhotoOptions>) -> impl Future<Output = Result<petstore::ByteStream, petstore::errors::Error>>
+fn petstore::api::PetApiTrait::get_pet_photo_jpeg(&self, i64, i64, Option<&petstore::api::options::GetPetPhotoJpegOptions>) -> impl Future<Output = Result<petstore::ByteStream, petstore::errors::Error>>
+fn petstore::api::PetApiTrait::get_pet_photo_jpeg_with_http_info(&self, i64, i64, Option<&petstore::api::options::GetPetPhotoJpegOptions>) -> impl Future<Output = Result<petstore::ApiResult<petstore::ByteStream>, petstore::errors::Error>>
+fn petstore::api::PetApiTrait::get_pet_photo_png(&self, i64, i64, Option<&petstore::api::options::GetPetPhotoPngOptions>) -> impl Future<Output = Result<petstore::ByteStream, petstore::errors::Error>>
+fn petstore::api::PetApiTrait::get_pet_photo_png_with_http_info(&self, i64, i64, Option<&petstore::api::options::GetPetPhotoPngOptions>) -> impl Future<Output = Result<petstore::ApiResult<petstore::ByteStream>, petstore::errors::Error>>
 fn petstore::api::PetApiTrait::get_pet_photo_with_http_info(&self, i64, i64, Option<&petstore::api::options::GetPetPhotoOptions>) -> impl Future<Output = Result<petstore::ApiResult<petstore::ByteStream>, petstore::errors::Error>>
 fn petstore::api::PetApiTrait::get_pet_summary(&self, i64, chrono::NaiveDate, Option<&petstore::api::options::GetPetSummaryOptions>) -> impl Future<Output = Result<String, petstore::errors::Error>>
 fn petstore::api::PetApiTrait::get_pet_summary_with_http_info(&self, i64, chrono::NaiveDate, Option<&petstore::api::options::GetPetSummaryOptions>) -> impl Future<Output = Result<petstore::ApiResult<String>, petstore::errors::Error>>
@@ -1864,6 +1890,8 @@ fn petstore::api::StoreApiTrait::head_memo(&self, String, Option<&petstore::api:
 fn petstore::api::StoreApiTrait::head_memo_with_http_info(&self, String, Option<&petstore::api::options::HeadMemoOptions>) -> impl Future<Output = Result<petstore::ApiResult<()>, petstore::errors::Error>>
 fn petstore::api::StoreApiTrait::list_native_amounts(&self, Option<&petstore::api::options::ListNativeAmountsOptions>) -> impl Future<Output = Result<Vec<rust_decimal::Decimal>, petstore::errors::Error>>
 fn petstore::api::StoreApiTrait::list_native_amounts_with_http_info(&self, Option<&petstore::api::options::ListNativeAmountsOptions>) -> impl Future<Output = Result<petstore::ApiResult<Vec<rust_decimal::Decimal>>, petstore::errors::Error>>
+fn petstore::api::StoreApiTrait::lookup_account(&self, Option<&petstore::api::options::LookupAccountOptions>) -> impl Future<Output = Result<petstore::models::Account, petstore::errors::Error>>
+fn petstore::api::StoreApiTrait::lookup_account_with_http_info(&self, Option<&petstore::api::options::LookupAccountOptions>) -> impl Future<Output = Result<petstore::ApiResult<petstore::models::Account>, petstore::errors::Error>>
 fn petstore::api::StoreApiTrait::options_memo(&self, String, Option<&petstore::api::options::OptionsMemoOptions>) -> impl Future<Output = Result<(), petstore::errors::Error>>
 fn petstore::api::StoreApiTrait::options_memo_with_http_info(&self, String, Option<&petstore::api::options::OptionsMemoOptions>) -> impl Future<Output = Result<petstore::ApiResult<()>, petstore::errors::Error>>
 fn petstore::api::StoreApiTrait::patch_memo(&self, String, petstore::models::Memo, Option<&petstore::api::options::PatchMemoOptions>) -> impl Future<Output = Result<petstore::models::Memo, petstore::errors::Error>>
@@ -2092,6 +2120,9 @@ fn petstore::api::options::GetMemberOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::GetMemberOptions::new() -> Self
 fn petstore::api::options::GetMemberOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::GetMemberOptions::timeout(self, Duration) -> Self
+fn petstore::api::options::GetMemo404ResponseHeaders::from_headers(&petstore::ResponseHeaders) -> Result<Self, petstore::errors::SerializationException>
+fn petstore::api::options::GetMemo404ResponseHeaders::retry_after(&self) -> Option<i32>
+fn petstore::api::options::GetMemo404ResponseHeaders::x_request_id(&self) -> Option<&str>
 fn petstore::api::options::GetMemoOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::GetMemoOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::GetMemoOptions::new() -> Self
@@ -2102,6 +2133,8 @@ fn petstore::api::options::GetMemoResponseHeaders::x_archived(&self) -> Option<b
 fn petstore::api::options::GetMemoResponseHeaders::x_expires_at(&self) -> Option<petstore::date_time::DateTime>
 fn petstore::api::options::GetMemoResponseHeaders::x_labels(&self) -> Option<&[String]>
 fn petstore::api::options::GetMemoResponseHeaders::x_revision(&self) -> Option<i32>
+fn petstore::api::options::GetMemoServerResponseHeaders::from_headers(&petstore::ResponseHeaders) -> Result<Self, petstore::errors::SerializationException>
+fn petstore::api::options::GetMemoServerResponseHeaders::x_trace_id(&self) -> Option<&str>
 fn petstore::api::options::GetMultiServerPetInfoOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::GetMultiServerPetInfoOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::GetMultiServerPetInfoOptions::new() -> Self
@@ -2163,11 +2196,21 @@ fn petstore::api::options::GetPetPassportOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::GetPetPassportOptions::new() -> Self
 fn petstore::api::options::GetPetPassportOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::GetPetPassportOptions::timeout(self, Duration) -> Self
+fn petstore::api::options::GetPetPhotoJpegOptions::header(self, &str, &str) -> Self
+fn petstore::api::options::GetPetPhotoJpegOptions::max_retries(self, u32) -> Self
+fn petstore::api::options::GetPetPhotoJpegOptions::new() -> Self
+fn petstore::api::options::GetPetPhotoJpegOptions::raw_query(self, &str) -> Self
+fn petstore::api::options::GetPetPhotoJpegOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::GetPetPhotoOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::GetPetPhotoOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::GetPetPhotoOptions::new() -> Self
 fn petstore::api::options::GetPetPhotoOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::GetPetPhotoOptions::timeout(self, Duration) -> Self
+fn petstore::api::options::GetPetPhotoPngOptions::header(self, &str, &str) -> Self
+fn petstore::api::options::GetPetPhotoPngOptions::max_retries(self, u32) -> Self
+fn petstore::api::options::GetPetPhotoPngOptions::new() -> Self
+fn petstore::api::options::GetPetPhotoPngOptions::raw_query(self, &str) -> Self
+fn petstore::api::options::GetPetPhotoPngOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::GetPetSummaryOptions::days(self, Vec<chrono::NaiveDate>) -> Self
 fn petstore::api::options::GetPetSummaryOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::GetPetSummaryOptions::max_retries(self, u32) -> Self
@@ -2320,6 +2363,12 @@ fn petstore::api::options::ListPetsAfterOptions::new() -> Self
 fn petstore::api::options::ListPetsAfterOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::ListPetsAfterOptions::starting_after(self, String) -> Self
 fn petstore::api::options::ListPetsAfterOptions::timeout(self, Duration) -> Self
+fn petstore::api::options::LookupAccountOptions::header(self, &str, &str) -> Self
+fn petstore::api::options::LookupAccountOptions::max_retries(self, u32) -> Self
+fn petstore::api::options::LookupAccountOptions::new(petstore::SecretString) -> Self
+fn petstore::api::options::LookupAccountOptions::raw_query(self, &str) -> Self
+fn petstore::api::options::LookupAccountOptions::timeout(self, Duration) -> Self
+fn petstore::api::options::LookupAccountOptions::x_account_pin(self, petstore::SecretString) -> Self
 fn petstore::api::options::OptionsMemoOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::OptionsMemoOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::OptionsMemoOptions::new() -> Self
@@ -2549,13 +2598,13 @@ fn petstore::api_client::RequestOptions::new() -> Self
 fn petstore::api_client::RequestOptions::no_redirect(self, bool) -> Self
 fn petstore::api_client::ordered_multipart_part(petstore::api_client::MultipartValue, usize, &[petstore::api_client::PartEncoding], Option<&petstore::api_client::PartEncoding>) -> petstore::api_client::MultipartValue
 fn petstore::auth::AdminBasicAuthenticator::new(&str, Option<&str>, Option<&str>) -> Result<Self, petstore::errors::ConfigurationException>
-fn petstore::auth::ApiKeyAuthenticator::new(&str, &str, &str, petstore::auth::ApiKeyLocation) -> Result<Self, petstore::errors::ConfigurationException>
+fn petstore::auth::ApiKeyAuthenticator::new(&str, &str, impl Into<petstore::SecretString>, petstore::auth::ApiKeyLocation) -> Result<Self, petstore::errors::ConfigurationException>
 fn petstore::auth::ApiKeyHeaderAuthenticator::new(&str, Option<&str>) -> Result<Self, petstore::errors::ConfigurationException>
 fn petstore::auth::ApiKeyQueryAuthenticator::new(&str, Option<&str>) -> Result<Self, petstore::errors::ConfigurationException>
 fn petstore::auth::ApiKeySchemeAuthenticator::new(&str, Option<&str>) -> Result<Self, petstore::errors::ConfigurationException>
 fn petstore::auth::ArchiveDigestAuthenticator::new(&str, Option<&str>, Option<&str>) -> Result<Self, petstore::errors::ConfigurationException>
-fn petstore::auth::BasicAuthenticator::new(&str, &str, &str) -> Result<Self, petstore::errors::ConfigurationException>
-fn petstore::auth::BearerAuthenticator::new(&str, &str) -> Result<Self, petstore::errors::ConfigurationException>
+fn petstore::auth::BasicAuthenticator::new(&str, &str, impl Into<petstore::SecretString>) -> Result<Self, petstore::errors::ConfigurationException>
+fn petstore::auth::BearerAuthenticator::new(&str, impl Into<petstore::SecretString>) -> Result<Self, petstore::errors::ConfigurationException>
 fn petstore::auth::BearerAuthenticator::with_token_provider(&str, petstore::auth::TokenProvider) -> Self
 fn petstore::auth::DigestAuthenticator::new(&str, &str, &str) -> Result<Self, petstore::errors::ConfigurationException>
 fn petstore::auth::DigestAuthenticator::with_cnonce(self, &str) -> Self
@@ -2718,7 +2767,7 @@ fn petstore::models::AccessRefusalError::new() -> Self
 fn petstore::models::AccessRefusalError::with_code(self, String) -> Self
 fn petstore::models::Account::new(String) -> Self
 fn petstore::models::Account::with_id(self, i64) -> Self
-fn petstore::models::Account::with_password(self, String) -> Self
+fn petstore::models::Account::with_password(self, petstore::SecretString) -> Self
 fn petstore::models::Account::with_username(self, String) -> Self
 fn petstore::models::AcknowledgeNoticeRequest::new() -> Self
 fn petstore::models::AcknowledgeNoticeRequest::with_reference(self, String) -> Self
@@ -3441,6 +3490,7 @@ impl Clone for petstore::Configuration
 impl Clone for petstore::Credentials
 impl Clone for petstore::JsonValue
 impl Clone for petstore::ResponseHeaders
+impl Clone for petstore::SecretString
 impl Clone for petstore::ServerConfiguration
 impl Clone for petstore::ServerVariable
 impl Clone for petstore::StreamOptions
@@ -3503,8 +3553,10 @@ impl Clone for petstore::api::options::GetInventoryOptions
 impl Clone for petstore::api::options::GetLedgerEntryOptions
 impl Clone for petstore::api::options::GetMatrixOptions
 impl Clone for petstore::api::options::GetMemberOptions
+impl Clone for petstore::api::options::GetMemo404ResponseHeaders
 impl Clone for petstore::api::options::GetMemoOptions
 impl Clone for petstore::api::options::GetMemoResponseHeaders
+impl Clone for petstore::api::options::GetMemoServerResponseHeaders
 impl Clone for petstore::api::options::GetMultiServerPetInfoOptions
 impl Clone for petstore::api::options::GetNativeAmountOptions
 impl Clone for petstore::api::options::GetNativeValuesOptions
@@ -3516,7 +3568,9 @@ impl Clone for petstore::api::options::GetPetByIdOptions
 impl Clone for petstore::api::options::GetPetByNameOptions
 impl Clone for petstore::api::options::GetPetByNoteOptions
 impl Clone for petstore::api::options::GetPetPassportOptions
+impl Clone for petstore::api::options::GetPetPhotoJpegOptions
 impl Clone for petstore::api::options::GetPetPhotoOptions
+impl Clone for petstore::api::options::GetPetPhotoPngOptions
 impl Clone for petstore::api::options::GetPetSummaryOptions
 impl Clone for petstore::api::options::GetPetTagOptions
 impl Clone for petstore::api::options::GetProjectOptions
@@ -3543,6 +3597,7 @@ impl Clone for petstore::api::options::ListPetNotesOptions
 impl Clone for petstore::api::options::ListPetOffsetsOptions
 impl Clone for petstore::api::options::ListPetPageNumbersOptions
 impl Clone for petstore::api::options::ListPetsAfterOptions
+impl Clone for petstore::api::options::LookupAccountOptions
 impl Clone for petstore::api::options::OptionsMemoOptions
 impl Clone for petstore::api::options::OptionsMemoResponseHeaders
 impl Clone for petstore::api::options::PatchMemoOptions
@@ -3926,6 +3981,7 @@ impl Debug for petstore::CallInfo
 impl Debug for petstore::Configuration
 impl Debug for petstore::JsonValue
 impl Debug for petstore::ResponseHeaders
+impl Debug for petstore::SecretString
 impl Debug for petstore::ServerConfiguration
 impl Debug for petstore::ServerVariable
 impl Debug for petstore::StreamOptions
@@ -3980,8 +4036,10 @@ impl Debug for petstore::api::options::GetInventoryOptions
 impl Debug for petstore::api::options::GetLedgerEntryOptions
 impl Debug for petstore::api::options::GetMatrixOptions
 impl Debug for petstore::api::options::GetMemberOptions
+impl Debug for petstore::api::options::GetMemo404ResponseHeaders
 impl Debug for petstore::api::options::GetMemoOptions
 impl Debug for petstore::api::options::GetMemoResponseHeaders
+impl Debug for petstore::api::options::GetMemoServerResponseHeaders
 impl Debug for petstore::api::options::GetMultiServerPetInfoOptions
 impl Debug for petstore::api::options::GetNativeAmountOptions
 impl Debug for petstore::api::options::GetNativeValuesOptions
@@ -3993,7 +4051,9 @@ impl Debug for petstore::api::options::GetPetByIdOptions
 impl Debug for petstore::api::options::GetPetByNameOptions
 impl Debug for petstore::api::options::GetPetByNoteOptions
 impl Debug for petstore::api::options::GetPetPassportOptions
+impl Debug for petstore::api::options::GetPetPhotoJpegOptions
 impl Debug for petstore::api::options::GetPetPhotoOptions
+impl Debug for petstore::api::options::GetPetPhotoPngOptions
 impl Debug for petstore::api::options::GetPetSummaryOptions
 impl Debug for petstore::api::options::GetPetTagOptions
 impl Debug for petstore::api::options::GetProjectOptions
@@ -4020,6 +4080,7 @@ impl Debug for petstore::api::options::ListPetNotesOptions
 impl Debug for petstore::api::options::ListPetOffsetsOptions
 impl Debug for petstore::api::options::ListPetPageNumbersOptions
 impl Debug for petstore::api::options::ListPetsAfterOptions
+impl Debug for petstore::api::options::LookupAccountOptions
 impl Debug for petstore::api::options::OptionsMemoOptions
 impl Debug for petstore::api::options::OptionsMemoResponseHeaders
 impl Debug for petstore::api::options::PatchMemoOptions
@@ -4470,8 +4531,10 @@ impl Default for petstore::api::options::GetInventoryOptions
 impl Default for petstore::api::options::GetLedgerEntryOptions
 impl Default for petstore::api::options::GetMatrixOptions
 impl Default for petstore::api::options::GetMemberOptions
+impl Default for petstore::api::options::GetMemo404ResponseHeaders
 impl Default for petstore::api::options::GetMemoOptions
 impl Default for petstore::api::options::GetMemoResponseHeaders
+impl Default for petstore::api::options::GetMemoServerResponseHeaders
 impl Default for petstore::api::options::GetMultiServerPetInfoOptions
 impl Default for petstore::api::options::GetNativeAmountOptions
 impl Default for petstore::api::options::GetNativeValuesOptions
@@ -4480,7 +4543,9 @@ impl Default for petstore::api::options::GetPetAvatarOptions
 impl Default for petstore::api::options::GetPetAvatarThumbnailOptions
 impl Default for petstore::api::options::GetPetByIdOptions
 impl Default for petstore::api::options::GetPetPassportOptions
+impl Default for petstore::api::options::GetPetPhotoJpegOptions
 impl Default for petstore::api::options::GetPetPhotoOptions
+impl Default for petstore::api::options::GetPetPhotoPngOptions
 impl Default for petstore::api::options::GetPetTagOptions
 impl Default for petstore::api::options::GetProjectOptions
 impl Default for petstore::api::options::GetRangeOptions
@@ -4807,6 +4872,7 @@ impl Deref for petstore::auth::oauth::UserAuthAuthorizationCodeAuthenticator
 impl Deref for petstore::date_time::DateTime
 impl Display for petstore::ByteStream
 impl Display for petstore::CallCancelled
+impl Display for petstore::SecretString
 impl Display for petstore::date_time::DateTime
 impl Display for petstore::errors::AccessRefusalException
 impl Display for petstore::errors::ApiErrorKind
@@ -4902,6 +4968,7 @@ impl Drop for petstore::DefaultApiClient
 impl Eq for petstore::CallCancelled
 impl Eq for petstore::CallInfo
 impl Eq for petstore::ResponseHeaders
+impl Eq for petstore::SecretString
 impl Eq for petstore::StreamOptions
 impl Eq for petstore::auth::ApiKeyLocation
 impl Eq for petstore::auth::oauth::ClientAuthMethod
@@ -5165,8 +5232,11 @@ impl Error for petstore::errors::UnexpectedFailureException
 impl Error for petstore::errors::UnprocessableEntityException
 impl Error for petstore::errors::UnsupportedMediaTypeException
 impl Error for petstore::errors::UpstreamFailureException
+impl From<&String> for petstore::SecretString
+impl From<&str> for petstore::SecretString
 impl From<Box<dyn Error + Sync + Send>> for petstore::errors::Error
 impl From<HashMap<String, String>> for petstore::ResponseHeaders
+impl From<String> for petstore::SecretString
 impl From<Vec<u8>> for petstore::BodySource
 impl From<bytes::Bytes> for petstore::BodySource
 impl From<chrono::DateTime<chrono::FixedOffset>> for petstore::date_time::DateTime
@@ -5221,6 +5291,7 @@ impl From<petstore::errors::UnsupportedMediaTypeException> for petstore::errors:
 impl From<petstore::errors::UpstreamFailureException> for petstore::errors::Error
 impl From<serde_json::Value> for petstore::JsonValue
 impl FromStr for petstore::date_time::DateTime
+impl Hash for petstore::SecretString
 impl Hash for petstore::date_time::DateTime
 impl Hash for petstore::models::AccessRefusal
 impl Hash for petstore::models::AccessRefusalError
@@ -5436,9 +5507,12 @@ impl PartialEq for petstore::CallCancelled
 impl PartialEq for petstore::CallInfo
 impl PartialEq for petstore::JsonValue
 impl PartialEq for petstore::ResponseHeaders
+impl PartialEq for petstore::SecretString
 impl PartialEq for petstore::ServerVariable
 impl PartialEq for petstore::StreamOptions
+impl PartialEq for petstore::api::options::GetMemo404ResponseHeaders
 impl PartialEq for petstore::api::options::GetMemoResponseHeaders
+impl PartialEq for petstore::api::options::GetMemoServerResponseHeaders
 impl PartialEq for petstore::api::options::HeadMemoResponseHeaders
 impl PartialEq for petstore::api::options::ListPetFeedResponseHeaders
 impl PartialEq for petstore::api::options::OptionsMemoResponseHeaders
@@ -5731,7 +5805,9 @@ impl StructuralPartialEq for petstore::JsonValue
 impl StructuralPartialEq for petstore::ResponseHeaders
 impl StructuralPartialEq for petstore::ServerVariable
 impl StructuralPartialEq for petstore::StreamOptions
+impl StructuralPartialEq for petstore::api::options::GetMemo404ResponseHeaders
 impl StructuralPartialEq for petstore::api::options::GetMemoResponseHeaders
+impl StructuralPartialEq for petstore::api::options::GetMemoServerResponseHeaders
 impl StructuralPartialEq for petstore::api::options::HeadMemoResponseHeaders
 impl StructuralPartialEq for petstore::api::options::ListPetFeedResponseHeaders
 impl StructuralPartialEq for petstore::api::options::OptionsMemoResponseHeaders
@@ -6213,6 +6289,7 @@ impl petstore::errors::OpenAPIException for petstore::errors::UnprocessableEntit
 impl petstore::errors::OpenAPIException for petstore::errors::UnsupportedMediaTypeException
 impl petstore::errors::OpenAPIException for petstore::errors::UpstreamFailureException
 impl serde::Serialize for petstore::JsonValue
+impl serde::Serialize for petstore::SecretString
 impl serde::Serialize for petstore::date_time::DateTime
 impl serde::Serialize for petstore::models::AccessRefusal
 impl serde::Serialize for petstore::models::AccessRefusalError
@@ -6492,6 +6569,7 @@ impl<'a> Copy for petstore::CallOutcome<'a>
 impl<'a> Debug for petstore::CallOutcome<'a>
 impl<'a> TrivialClone for petstore::CallOutcome<'a>
 impl<'de> serde::Deserialize<'de> for petstore::JsonValue
+impl<'de> serde::Deserialize<'de> for petstore::SecretString
 impl<'de> serde::Deserialize<'de> for petstore::date_time::DateTime
 impl<'de> serde::Deserialize<'de> for petstore::models::AccessRefusal
 impl<'de> serde::Deserialize<'de> for petstore::models::AccessRefusalError
@@ -6867,6 +6945,7 @@ mod petstore::rejected_request_exception
 mod petstore::request_timeout_exception
 mod petstore::response_too_large_exception
 mod petstore::response_too_large_model_exception
+mod petstore::secret_string
 mod petstore::serialization_exception
 mod petstore::server_configuration
 mod petstore::server_exception
@@ -6903,6 +6982,7 @@ struct petstore::OpenTelemetryCallHook
 struct petstore::Page<T, C, B>
 struct petstore::Paginator<T, C, B>
 struct petstore::ResponseHeaders
+struct petstore::SecretString
 struct petstore::ServerConfiguration
 struct petstore::ServerSentEvent<T>
 struct petstore::ServerVariable
@@ -6963,8 +7043,10 @@ struct petstore::api::options::GetInventoryOptions
 struct petstore::api::options::GetLedgerEntryOptions
 struct petstore::api::options::GetMatrixOptions
 struct petstore::api::options::GetMemberOptions
+struct petstore::api::options::GetMemo404ResponseHeaders
 struct petstore::api::options::GetMemoOptions
 struct petstore::api::options::GetMemoResponseHeaders
+struct petstore::api::options::GetMemoServerResponseHeaders
 struct petstore::api::options::GetMultiServerPetInfoOptions
 struct petstore::api::options::GetNativeAmountOptions
 struct petstore::api::options::GetNativeValuesOptions
@@ -6976,7 +7058,9 @@ struct petstore::api::options::GetPetByIdOptions
 struct petstore::api::options::GetPetByNameOptions
 struct petstore::api::options::GetPetByNoteOptions
 struct petstore::api::options::GetPetPassportOptions
+struct petstore::api::options::GetPetPhotoJpegOptions
 struct petstore::api::options::GetPetPhotoOptions
+struct petstore::api::options::GetPetPhotoPngOptions
 struct petstore::api::options::GetPetSummaryOptions
 struct petstore::api::options::GetPetTagOptions
 struct petstore::api::options::GetProjectOptions
@@ -7003,6 +7087,7 @@ struct petstore::api::options::ListPetNotesOptions
 struct petstore::api::options::ListPetOffsetsOptions
 struct petstore::api::options::ListPetPageNumbersOptions
 struct petstore::api::options::ListPetsAfterOptions
+struct petstore::api::options::LookupAccountOptions
 struct petstore::api::options::OptionsMemoOptions
 struct petstore::api::options::OptionsMemoResponseHeaders
 struct petstore::api::options::PatchMemoOptions

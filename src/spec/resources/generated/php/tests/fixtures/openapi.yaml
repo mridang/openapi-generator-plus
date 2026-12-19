@@ -2446,6 +2446,35 @@ paths:
               schema:
                 $ref: '#/components/schemas/Account'
 
+  # format: password parameters: a SecretString in the call, the plain value on the wire.
+  /store/account/lookup:
+    get:
+      tags:
+        - store
+      summary: Looks an account up by a password-formatted query and header value
+      operationId: lookupAccount
+      security: []
+      parameters:
+        - name: passphrase
+          in: query
+          required: true
+          schema:
+            type: string
+            format: password
+        - name: X-Account-Pin
+          in: header
+          required: false
+          schema:
+            type: string
+            format: password
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+
   # Content-encoded (content: instead of schema:) query and header parameters,
   # a uniqueItems (Set) array parameter and a format: time parameter.
   /store/search:
@@ -2600,6 +2629,25 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/MemoFound'
+        # D295: the headers of an error response are read through a type of their own.
+        '404':
+          description: The memo does not exist
+          headers:
+            X-Request-Id:
+              description: The id of the failed request
+              schema:
+                type: string
+            Retry-After:
+              description: The seconds after which the memo may exist
+              schema:
+                type: integer
+        '5XX':
+          description: The server failed
+          headers:
+            X-Trace-Id:
+              description: The trace of the failed request
+              schema:
+                type: string
 
   # The path item is a $ref to components.pathItems (#56) and carries the
   # PATCH, HEAD, OPTIONS and TRACE operations (#59).
@@ -4202,6 +4250,9 @@ components:
         mapping:
           dry: '#/components/schemas/DryFood'
           wet: '#/components/schemas/WetFood'
+          # A mapping entry that names a schema outside the oneOf (#499): it cannot decode into
+          # PetFood, so no language may name it in the union.
+          medication: '#/components/schemas/Medication'
 
     Medication:
       type: object

@@ -350,11 +350,11 @@ private const val MAX_RENDERED_BODY_BYTES = 1024
 private val CREDENTIAL_HEADER_NAMES: Set<String> =
     setOf(
         "authorization",
-        "proxy-authorization",
         "cookie",
+        "proxy-authenticate",
+        "proxy-authorization",
         "set-cookie",
         "www-authenticate",
-        "proxy-authenticate",
     )
 
 /**

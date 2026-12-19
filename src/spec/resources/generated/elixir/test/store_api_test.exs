@@ -888,7 +888,12 @@ defmodule PetstoreClient.Api.StoreApiTest do
     config = PetstoreClient.Configuration.new(base_url: "http://localhost")
     api = PetstoreClient.Api.StoreApi.new(StubApiClient, config)
 
-    assert {:ok, %PetstoreClient.Models.Account{id: 7, username: "u", password: "p"}} =
+    assert {:ok,
+            %PetstoreClient.Models.Account{
+              id: 7,
+              username: "u",
+              password: %PetstoreClient.SecretString{value: "p"}
+            }} =
              PetstoreClient.Api.StoreApi.create_account(api, %PetstoreClient.Models.Account{
                username: "u",
                password: "p"
@@ -1188,5 +1193,37 @@ defmodule PetstoreClient.Api.StoreApiTest do
       end
 
     assert error.message == "Response header 'X-Expires-At' is not a valid date-time: 'soon'"
+  end
+
+  @tag bhv: "headers802"
+  test "a 404 response header is read into its own headers type leaving absent ones empty" do
+    headers =
+      PetstoreClient.Api.ResponseHeaders.GetMemo404ResponseHeaders.from_headers(%{
+        "x-request-id" => "r1",
+        "RETRY-AFTER" => "7"
+      })
+
+    assert headers.x_request_id == "r1"
+    assert headers.retry_after == 7
+
+    absent =
+      PetstoreClient.Api.ResponseHeaders.GetMemo404ResponseHeaders.from_headers(%{
+        "x-request-id" => "r1"
+      })
+
+    assert absent.retry_after == nil
+  end
+
+  @tag bhv: "headers803"
+  test "a 5XX response header is read into its own headers type leaving absent ones empty" do
+    headers =
+      PetstoreClient.Api.ResponseHeaders.GetMemoServerResponseHeaders.from_headers(%{
+        "x-trace-id" => "t1"
+      })
+
+    assert headers.x_trace_id == "t1"
+
+    absent = PetstoreClient.Api.ResponseHeaders.GetMemoServerResponseHeaders.from_headers(%{})
+    assert absent.x_trace_id == nil
   end
 end

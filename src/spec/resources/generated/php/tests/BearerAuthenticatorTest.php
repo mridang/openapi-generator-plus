@@ -510,3 +510,9 @@ test('a whitespace only token from a token provider is rejected when the request
     expect(fn () => $auth->getAuthHeaders())
         ->toThrow(\InvalidArgumentException::class, 'must not be empty');
 })->group('misc195');
+
+test('a secret token is accepted like the plain token and sent as its value', function (): void {
+    $auth = new BearerAuthenticator('https://api.example.com', new \PetstoreClient\SecretString('opaque-value'));
+    expect($auth->getAuthHeaders())->toBe(['Authorization' => 'Bearer opaque-value']);
+    expect(print_r($auth, true))->not->toContain('opaque-value');
+})->group('authsecret001');

@@ -24,11 +24,11 @@ public class OAuth2PasswordAuthenticator
 {
     private readonly string _host;
     private readonly string _clientId;
-    private readonly string _clientSecret;
+    private readonly SecretString _clientSecret;
     private readonly Uri _tokenUrl;
     private readonly Uri _refreshUrl;
     private readonly string _username;
-    private readonly string _password;
+    private readonly SecretString _password;
     private readonly string[] _scopes;
     private readonly ClientAuthMethod _clientAuthMethod;
     private OAuth2TokenManager _tokenManager = new();
@@ -48,10 +48,10 @@ public class OAuth2PasswordAuthenticator
     public OAuth2PasswordAuthenticator(
         string host,
         string clientId,
-        string clientSecret,
+        SecretString clientSecret,
         Uri tokenUrl,
         string username,
-        string password,
+        SecretString password,
         string[] scopes,
         Uri? refreshUrl = null,
         ClientAuthMethod clientAuthMethod = ClientAuthMethod.Body
@@ -147,12 +147,12 @@ public class OAuth2PasswordAuthenticator
         {
             ["grant_type"] = "password",
             ["username"] = _username,
-            ["password"] = _password,
+            ["password"] = _password.Expose(),
         };
         if (_clientAuthMethod != ClientAuthMethod.Basic)
         {
             parameters["client_id"] = _clientId;
-            parameters["client_secret"] = _clientSecret;
+            parameters["client_secret"] = _clientSecret.Expose();
         }
         if (_scopes.Length > 0)
         {
@@ -165,7 +165,7 @@ public class OAuth2PasswordAuthenticator
              * separately before joining with ':' and base64-encoding. */
             string encodedId = Uri.EscapeDataString(_clientId)
                 .Replace("%20", "+", StringComparison.Ordinal);
-            string encodedSecret = Uri.EscapeDataString(_clientSecret)
+            string encodedSecret = Uri.EscapeDataString(_clientSecret.Expose())
                 .Replace("%20", "+", StringComparison.Ordinal);
             string credentials = Convert.ToBase64String(
                 System.Text.Encoding.UTF8.GetBytes(encodedId + ":" + encodedSecret)

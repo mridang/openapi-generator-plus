@@ -19,6 +19,7 @@ A cell with a name in backticks is the type as it appears in the generated code.
 | `string` `binary`, request body and file upload (a response is a `ByteStream`, see below) | `InputStream` | `ByteArray` | `System.IO.Stream` | `string` for bodies, `\SplFileObject` for files | `bytes` | `String`, or `File` and `StringIO` for files | `Uint8Array` (a body also accepts `Blob`) | `Uint8List` | `io.Reader` | `Vec<u8>` | `Data` | `binary()` |
 | `string` `uri` | `java.net.URI` | `java.net.URI` | `System.Uri` | `string` | `UrlStr` (a `str` checked as an absolute URI) | `String` (checked) | `URI` (branded string) | `String` (checked on decode) | `string` | `String` | `String` | `String.t()` |
 | `string` `email`, `hostname` | `String` | `String` | `string` | `string` | `StrictStr` | `String` | `string` (`Email` is a branded string) | `String` | `string` | `String` | `String` | `String.t()` |
+| `string` `password` | `SecretString` (SDK type) | `SecretString` (SDK type) | `SecretString` (SDK type) | `string` | `PasswordStr` | `String` | `string` | `String` | `string` | `String` | `String` | `String.t()` |
 | `string` `ipv4` | `String` (checked) | `String` (checked) | `System.Net.IPAddress` | `string` (checked) | `Ipv4Address` (an `ipaddress.IPv4Address`) | `IPAddr` | `string` (checked) | `String` (checked) | `netip.Addr` | `std::net::Ipv4Addr` | `String` (checked) | `:inet.ip4_address()` |
 | `string` `ipv6` | `String` (checked) | `String` (checked) | `System.Net.IPAddress` | `string` (checked) | `Ipv6Address` (an `ipaddress.IPv6Address`) | `IPAddr` | `string` (checked) | `String` (checked) | `netip.Addr` | `std::net::Ipv6Addr` | `String` (checked) | `:inet.ip6_address()` |
 | `integer` `int32` | `Integer` | `Int` | `int` | `int` | `StrictInt` | `Integer` | `number` | `int` | `int32` | `i32` | `Int` | `integer()` |
@@ -48,6 +49,8 @@ These rules are the same in all twelve SDKs whatever type a language uses. They 
 Integers are strict. A response or request value for an `integer` property is rejected, not rounded or truncated, when it is fractional, quoted, a boolean or outside the range of the declared size. This holds for fields, for elements of arrays and maps, and for a top-level value.
 
 Dates and times are exact on the wire. A `date-time` is written as `YYYY-MM-DDTHH:MM:SS.SSS+00:00`: three fractional digits, a numeric offset, never `Z`. It is read only as an RFC 3339 value with an offset, and the host clock and time zone are never consulted.
+
+A `password` is held as the SDK's `SecretString` in Java, Kotlin and C# (D288): the model's field, builder and constructor take it, the plain string stays accepted where the language allows an overload or a conversion (Java builder, C# implicit conversion), every text, debug or collection form prints `***`, and the JSON written and read is the plain string, so the wire is unchanged. The other nine languages still hold a plain string; the row shows their current type.
 
 A `uuid` is written in lower case with hyphens and validated in both directions. A `byte` string is decoded with the strict RFC 4648 standard alphabet, padded and without whitespace. A `binary` body is never re-encoded: it goes out as the bytes the caller gave, under the content type the caller chose.
 

@@ -306,7 +306,7 @@ field petstore/pkg/errors.UpstreamFailureException.ServerException petstore/pkg/
 field petstore/pkg/models.AccessRefusal.Error petstore/pkg/models.AccessRefusalError `json:"error"`
 field petstore/pkg/models.AccessRefusalError.Code *string `json:"code,omitempty"`
 field petstore/pkg/models.Account.Id *int64 `json:"id,omitempty"`
-field petstore/pkg/models.Account.Password *string `json:"password,omitempty"`
+field petstore/pkg/models.Account.Password *petstore/pkg/secret.SecretString `json:"password,omitempty"`
 field petstore/pkg/models.Account.Username string `json:"username"`
 field petstore/pkg/models.AcknowledgeNoticeRequest.Reference *string `json:"reference,omitempty"`
 field petstore/pkg/models.AddPetPhotosRequest.Files []io.Reader `json:"files"`
@@ -858,6 +858,8 @@ field petstore/pkg/options.ListPetPageNumbersOptions.Page *int32
 field petstore/pkg/options.ListPetPageNumbersOptions.PerPage *int32
 field petstore/pkg/options.ListPetsAfterOptions.Limit *int32
 field petstore/pkg/options.ListPetsAfterOptions.StartingAfter *string
+field petstore/pkg/options.LookupAccountOptions.Passphrase petstore/pkg/secret.SecretString
+field petstore/pkg/options.LookupAccountOptions.XAccountPin *petstore/pkg/secret.SecretString
 field petstore/pkg/options.PlanShelvesOptions.Labels *map[string][]petstore/pkg/models.ShelfLabel
 field petstore/pkg/options.PlanShelvesOptions.Slots map[string]petstore/pkg/models.ShelfSlot
 field petstore/pkg/options.RegisterPetWebhookOptions.CallbackUri string
@@ -960,6 +962,7 @@ func petstore/pkg.NewNamedServerConfiguration(string, string, string, map[string
 func petstore/pkg.NewNoticesApi(petstore/pkg.ApiClient, *petstore/pkg.Configuration, petstore/pkg.Authenticator, petstore/pkg.Credentials) *petstore/pkg.NoticesApi
 func petstore/pkg.NewPetApi(petstore/pkg.ApiClient, *petstore/pkg.Configuration, petstore/pkg.Authenticator, petstore/pkg.Credentials) *petstore/pkg.PetApi
 func petstore/pkg.NewProblemsApi(petstore/pkg.ApiClient, *petstore/pkg.Configuration, petstore/pkg.Authenticator, petstore/pkg.Credentials) *petstore/pkg.ProblemsApi
+func petstore/pkg.NewSecretString(string) petstore/pkg.SecretString
 func petstore/pkg.NewServerConfiguration(string, string, map[string]petstore/pkg.ServerVariable) *petstore/pkg.ServerConfiguration
 func petstore/pkg.NewServerVariable(string, string, []string) petstore/pkg.ServerVariable
 func petstore/pkg.NewStoreApi(petstore/pkg.ApiClient, *petstore/pkg.Configuration, petstore/pkg.Authenticator, petstore/pkg.Credentials) *petstore/pkg.StoreApi
@@ -983,13 +986,16 @@ func petstore/pkg.WithRequestContentType(string) petstore/pkg.RequestOption
 func petstore/pkg.WithTimeout(time.Duration) petstore/pkg.RequestOption
 func petstore/pkg/auth.NewAdminBasicAuthenticator(string, string, string) (*petstore/pkg/auth.AdminBasicAuthenticator, error)
 func petstore/pkg/auth.NewApiKeyAuthenticator(string, string, string, petstore/pkg/auth.ApiKeyLocation) (*petstore/pkg/auth.ApiKeyAuthenticator, error)
+func petstore/pkg/auth.NewApiKeyAuthenticatorFromSecret(string, string, petstore/pkg/secret.SecretString, petstore/pkg/auth.ApiKeyLocation) (*petstore/pkg/auth.ApiKeyAuthenticator, error)
 func petstore/pkg/auth.NewApiKeyAuthenticatorWithProvider(string, string, petstore/pkg/auth.KeyProvider, petstore/pkg/auth.ApiKeyLocation) (*petstore/pkg/auth.ApiKeyAuthenticator, error)
 func petstore/pkg/auth.NewApiKeyHeaderAuthenticator(string, string) (*petstore/pkg/auth.ApiKeyHeaderAuthenticator, error)
 func petstore/pkg/auth.NewApiKeyQueryAuthenticator(string, string) (*petstore/pkg/auth.ApiKeyQueryAuthenticator, error)
 func petstore/pkg/auth.NewApiKeySchemeAuthenticator(string, string) (*petstore/pkg/auth.ApiKeySchemeAuthenticator, error)
 func petstore/pkg/auth.NewArchiveDigestAuthenticator(string, string, string) (*petstore/pkg/auth.ArchiveDigestAuthenticator, error)
 func petstore/pkg/auth.NewBasicAuthenticator(string, string, string) (*petstore/pkg/auth.BasicAuthenticator, error)
+func petstore/pkg/auth.NewBasicAuthenticatorFromSecret(string, string, petstore/pkg/secret.SecretString) (*petstore/pkg/auth.BasicAuthenticator, error)
 func petstore/pkg/auth.NewBearerAuthenticator(string, string) (*petstore/pkg/auth.BearerAuthenticator, error)
+func petstore/pkg/auth.NewBearerAuthenticatorFromSecret(string, petstore/pkg/secret.SecretString) (*petstore/pkg/auth.BearerAuthenticator, error)
 func petstore/pkg/auth.NewBearerAuthenticatorWithProvider(string, petstore/pkg/auth.TokenProvider) (*petstore/pkg/auth.BearerAuthenticator, error)
 func petstore/pkg/auth.NewDigestAuthenticator(string, string, string) (*petstore/pkg/auth.DigestAuthenticator, error)
 func petstore/pkg/auth.NewInternalApiKeyAuthenticator(string, string) (*petstore/pkg/auth.InternalApiKeyAuthenticator, error)
@@ -1399,7 +1405,9 @@ func petstore/pkg/models.NewWorkspaceChannelsFromBool(bool) petstore/pkg/models.
 func petstore/pkg/models.NewWorkspaceChannelsFromStringSlice([]string) petstore/pkg/models.WorkspaceChannels
 func petstore/pkg/models.NewWrapper() *petstore/pkg/models.Wrapper
 func petstore/pkg/models.NewWrapperInner() *petstore/pkg/models.WrapperInner
+func petstore/pkg/options.NewGetMemo404ResponseHeadersFrom(petstore/pkg/errors.ResponseHeaders) (*petstore/pkg/options.GetMemo404ResponseHeaders, error)
 func petstore/pkg/options.NewGetMemoResponseHeadersFrom(petstore/pkg/errors.ResponseHeaders) (*petstore/pkg/options.GetMemoResponseHeaders, error)
+func petstore/pkg/options.NewGetMemoServerResponseHeadersFrom(petstore/pkg/errors.ResponseHeaders) (*petstore/pkg/options.GetMemoServerResponseHeaders, error)
 func petstore/pkg/options.NewHeadMemoResponseHeadersFrom(petstore/pkg/errors.ResponseHeaders) (*petstore/pkg/options.HeadMemoResponseHeaders, error)
 func petstore/pkg/options.NewListPetFeedResponseHeadersFrom(petstore/pkg/errors.ResponseHeaders) (*petstore/pkg/options.ListPetFeedResponseHeaders, error)
 func petstore/pkg/options.NewOptionsMemoResponseHeadersFrom(petstore/pkg/errors.ResponseHeaders) (*petstore/pkg/options.OptionsMemoResponseHeaders, error)
@@ -1409,6 +1417,7 @@ func petstore/pkg/otelhook.New(...petstore/pkg/otelhook.Option) *petstore/pkg/ot
 func petstore/pkg/otelhook.WithMeterProvider(go.opentelemetry.io/otel/metric.MeterProvider) petstore/pkg/otelhook.Option
 func petstore/pkg/otelhook.WithPropagator(go.opentelemetry.io/otel/propagation.TextMapPropagator) petstore/pkg/otelhook.Option
 func petstore/pkg/otelhook.WithTracerProvider(go.opentelemetry.io/otel/trace.TracerProvider) petstore/pkg/otelhook.Option
+func petstore/pkg/secret.NewSecretString(string) petstore/pkg/secret.SecretString
 method (*petstore/pkg.AdoptionsApi).CreateAdoption(context.Context, petstore/pkg/models.Adoption, *petstore/pkg/options.CreateAdoptionOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.Adoption, error)
 method (*petstore/pkg.AdoptionsApi).CreateAdoptionWithHTTPInfo(context.Context, petstore/pkg/models.Adoption, *petstore/pkg/options.CreateAdoptionOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.Adoption], error)
 method (*petstore/pkg.AdoptionsApi).FindPetsByStatus(context.Context, *petstore/pkg/options.FindPetsByStatusOptions, ...petstore/pkg.RequestOption) ([]petstore/pkg/models.Pet, error)
@@ -1508,6 +1517,10 @@ method (*petstore/pkg.PetApi).GetPetByNoteWithHTTPInfo(context.Context, *petstor
 method (*petstore/pkg.PetApi).GetPetPassport(context.Context, int64, ...petstore/pkg.RequestOption) (*petstore/pkg/models.PetPassport, error)
 method (*petstore/pkg.PetApi).GetPetPassportWithHTTPInfo(context.Context, int64, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.PetPassport], error)
 method (*petstore/pkg.PetApi).GetPetPhoto(context.Context, int64, int64, ...petstore/pkg.RequestOption) (*petstore/pkg.ByteStream, error)
+method (*petstore/pkg.PetApi).GetPetPhotoJpeg(context.Context, int64, int64, ...petstore/pkg.RequestOption) (*petstore/pkg.ByteStream, error)
+method (*petstore/pkg.PetApi).GetPetPhotoJpegWithHTTPInfo(context.Context, int64, int64, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg.ByteStream], error)
+method (*petstore/pkg.PetApi).GetPetPhotoPng(context.Context, int64, int64, ...petstore/pkg.RequestOption) (*petstore/pkg.ByteStream, error)
+method (*petstore/pkg.PetApi).GetPetPhotoPngWithHTTPInfo(context.Context, int64, int64, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg.ByteStream], error)
 method (*petstore/pkg.PetApi).GetPetPhotoWithHTTPInfo(context.Context, int64, int64, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg.ByteStream], error)
 method (*petstore/pkg.PetApi).GetPetSummary(context.Context, int64, cloud.google.com/go/civil.Date, *petstore/pkg/options.GetPetSummaryOptions, ...petstore/pkg.RequestOption) (string, error)
 method (*petstore/pkg.PetApi).GetPetSummaryWithHTTPInfo(context.Context, int64, cloud.google.com/go/civil.Date, *petstore/pkg/options.GetPetSummaryOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[string], error)
@@ -1660,6 +1673,8 @@ method (*petstore/pkg.StoreApi).HeadMemo(context.Context, string, ...petstore/pk
 method (*petstore/pkg.StoreApi).HeadMemoWithHTTPInfo(context.Context, string, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
 method (*petstore/pkg.StoreApi).ListNativeAmounts(context.Context, ...petstore/pkg.RequestOption) ([]github.com/shopspring/decimal.Decimal, error)
 method (*petstore/pkg.StoreApi).ListNativeAmountsWithHTTPInfo(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[[]github.com/shopspring/decimal.Decimal], error)
+method (*petstore/pkg.StoreApi).LookupAccount(context.Context, *petstore/pkg/options.LookupAccountOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.Account, error)
+method (*petstore/pkg.StoreApi).LookupAccountWithHTTPInfo(context.Context, *petstore/pkg/options.LookupAccountOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.Account], error)
 method (*petstore/pkg.StoreApi).OptionsMemo(context.Context, string, ...petstore/pkg.RequestOption) error
 method (*petstore/pkg.StoreApi).OptionsMemoWithHTTPInfo(context.Context, string, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
 method (*petstore/pkg.StoreApi).PatchMemo(context.Context, string, petstore/pkg/models.Memo, ...petstore/pkg.RequestOption) (*petstore/pkg/models.Memo, error)
@@ -2362,10 +2377,13 @@ method (*petstore/pkg/models.Wrapper).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.WrapperInner).Equal(*petstore/pkg/models.WrapperInner) bool
 method (*petstore/pkg/models.WrapperInner).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.WrapperInnerModesEnum).UnmarshalJSON([]byte) error
+method (*petstore/pkg/options.GetMemo404ResponseHeaders).RetryAfter() *int64
+method (*petstore/pkg/options.GetMemo404ResponseHeaders).XRequestId() *string
 method (*petstore/pkg/options.GetMemoResponseHeaders).XArchived() *bool
 method (*petstore/pkg/options.GetMemoResponseHeaders).XExpiresAt() *petstore/pkg/models.DateTime
 method (*petstore/pkg/options.GetMemoResponseHeaders).XLabels() []string
 method (*petstore/pkg/options.GetMemoResponseHeaders).XRevision() *int32
+method (*petstore/pkg/options.GetMemoServerResponseHeaders).XTraceId() *string
 method (*petstore/pkg/options.HeadMemoResponseHeaders).XRevision() *int32
 method (*petstore/pkg/options.ListPetFeedResponseHeaders).Link() *string
 method (*petstore/pkg/options.OptionsMemoResponseHeaders).Allow() *string
@@ -2375,6 +2393,7 @@ method (*petstore/pkg/options.PatchMemoResponseHeaders).XLabels() []string
 method (*petstore/pkg/options.PatchMemoResponseHeaders).XRevision() *int32
 method (*petstore/pkg/options.SubmitTicketResponseHeaders).SetCookie() *string
 method (*petstore/pkg/otelhook.Hook).Start(context.Context, petstore/pkg.CallInfo, map[string]string) (petstore/pkg.CallObserver, error)
+method (*petstore/pkg/secret.SecretString).UnmarshalJSON([]byte) error
 method (*petstore/pkg/tuple.Tuple2).UnmarshalJSON([]byte) error
 method (*petstore/pkg/tuple.Tuple3).UnmarshalJSON([]byte) error
 method (*petstore/pkg/tuple.Tuple4).UnmarshalJSON([]byte) error
@@ -2468,7 +2487,7 @@ method (petstore/pkg/models.AccessRefusalError).WithoutCode() petstore/pkg/model
 method (petstore/pkg/models.Account).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Account).String() string
 method (petstore/pkg/models.Account).WithId(int64) petstore/pkg/models.Account
-method (petstore/pkg/models.Account).WithPassword(string) petstore/pkg/models.Account
+method (petstore/pkg/models.Account).WithPassword(petstore/pkg/secret.SecretString) petstore/pkg/models.Account
 method (petstore/pkg/models.Account).WithUsername(string) petstore/pkg/models.Account
 method (petstore/pkg/models.Account).WithoutId() petstore/pkg/models.Account
 method (petstore/pkg/models.Account).WithoutPassword() petstore/pkg/models.Account
@@ -4145,6 +4164,13 @@ method (petstore/pkg/models.WrapperInnerModesEnum).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.WrapperInnerModesEnum).String() string
 method (petstore/pkg/options.FindPetsByStatusStatus).String() string
 method (petstore/pkg/options.UploadPetDocumentDocumentType).String() string
+method (petstore/pkg/secret.SecretString).Equal(petstore/pkg/secret.SecretString) bool
+method (petstore/pkg/secret.SecretString).Expose() string
+method (petstore/pkg/secret.SecretString).Format(fmt.State, rune)
+method (petstore/pkg/secret.SecretString).GoString() string
+method (petstore/pkg/secret.SecretString).LogValue() log/slog.Value
+method (petstore/pkg/secret.SecretString).MarshalJSON() ([]byte, error)
+method (petstore/pkg/secret.SecretString).String() string
 method (petstore/pkg/tuple.Tuple2).MarshalJSON() ([]byte, error)
 method (petstore/pkg/tuple.Tuple3).MarshalJSON() ([]byte, error)
 method (petstore/pkg/tuple.Tuple4).MarshalJSON() ([]byte, error)
@@ -4235,6 +4261,10 @@ method petstore/pkg.PetApiInterface.GetPetByNoteWithHTTPInfo(context.Context, *p
 method petstore/pkg.PetApiInterface.GetPetPassport(context.Context, int64, ...petstore/pkg.RequestOption) (*petstore/pkg/models.PetPassport, error)
 method petstore/pkg.PetApiInterface.GetPetPassportWithHTTPInfo(context.Context, int64, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.PetPassport], error)
 method petstore/pkg.PetApiInterface.GetPetPhoto(context.Context, int64, int64, ...petstore/pkg.RequestOption) (*petstore/pkg.ByteStream, error)
+method petstore/pkg.PetApiInterface.GetPetPhotoJpeg(context.Context, int64, int64, ...petstore/pkg.RequestOption) (*petstore/pkg.ByteStream, error)
+method petstore/pkg.PetApiInterface.GetPetPhotoJpegWithHTTPInfo(context.Context, int64, int64, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg.ByteStream], error)
+method petstore/pkg.PetApiInterface.GetPetPhotoPng(context.Context, int64, int64, ...petstore/pkg.RequestOption) (*petstore/pkg.ByteStream, error)
+method petstore/pkg.PetApiInterface.GetPetPhotoPngWithHTTPInfo(context.Context, int64, int64, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg.ByteStream], error)
 method petstore/pkg.PetApiInterface.GetPetPhotoWithHTTPInfo(context.Context, int64, int64, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg.ByteStream], error)
 method petstore/pkg.PetApiInterface.GetPetSummary(context.Context, int64, cloud.google.com/go/civil.Date, *petstore/pkg/options.GetPetSummaryOptions, ...petstore/pkg.RequestOption) (string, error)
 method petstore/pkg.PetApiInterface.GetPetSummaryWithHTTPInfo(context.Context, int64, cloud.google.com/go/civil.Date, *petstore/pkg/options.GetPetSummaryOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[string], error)
@@ -4376,6 +4406,8 @@ method petstore/pkg.StoreApiInterface.HeadMemo(context.Context, string, ...petst
 method petstore/pkg.StoreApiInterface.HeadMemoWithHTTPInfo(context.Context, string, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
 method petstore/pkg.StoreApiInterface.ListNativeAmounts(context.Context, ...petstore/pkg.RequestOption) ([]github.com/shopspring/decimal.Decimal, error)
 method petstore/pkg.StoreApiInterface.ListNativeAmountsWithHTTPInfo(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[[]github.com/shopspring/decimal.Decimal], error)
+method petstore/pkg.StoreApiInterface.LookupAccount(context.Context, *petstore/pkg/options.LookupAccountOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.Account, error)
+method petstore/pkg.StoreApiInterface.LookupAccountWithHTTPInfo(context.Context, *petstore/pkg/options.LookupAccountOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.Account], error)
 method petstore/pkg.StoreApiInterface.OptionsMemo(context.Context, string, ...petstore/pkg.RequestOption) error
 method petstore/pkg.StoreApiInterface.OptionsMemoWithHTTPInfo(context.Context, string, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
 method petstore/pkg.StoreApiInterface.PatchMemo(context.Context, string, petstore/pkg/models.Memo, ...petstore/pkg.RequestOption) (*petstore/pkg/models.Memo, error)
@@ -4503,6 +4535,7 @@ type petstore/pkg.RequestTimeoutException = petstore/pkg/errors.RequestTimeoutEx
 type petstore/pkg.ResponseHeaders = petstore/pkg/errors.ResponseHeaders
 type petstore/pkg.ResponseTooLargeException = petstore/pkg/errors.ResponseTooLargeException
 type petstore/pkg.ResponseTooLargeModelException = petstore/pkg/errors.ResponseTooLargeModelException
+type petstore/pkg.SecretString = petstore/pkg/secret.SecretString
 type petstore/pkg.SerializationException = petstore/pkg/errors.SerializationException
 type petstore/pkg.ServerConfiguration struct
 type petstore/pkg.ServerException = petstore/pkg/errors.ServerException
@@ -4907,7 +4940,9 @@ type petstore/pkg/options.GetAdoptionOptions struct
 type petstore/pkg/options.GetAuditTrailOptions struct
 type petstore/pkg/options.GetBySwatchOptions struct
 type petstore/pkg/options.GetLedgerEntryOptions struct
+type petstore/pkg/options.GetMemo404ResponseHeaders struct
 type petstore/pkg/options.GetMemoResponseHeaders struct
+type petstore/pkg/options.GetMemoServerResponseHeaders struct
 type petstore/pkg/options.GetNativeValuesOptions struct
 type petstore/pkg/options.GetOrderByTrackingIdOptions struct
 type petstore/pkg/options.GetPetByNameOptions struct
@@ -4928,6 +4963,7 @@ type petstore/pkg/options.ListPetNotesOptions struct
 type petstore/pkg/options.ListPetOffsetsOptions struct
 type petstore/pkg/options.ListPetPageNumbersOptions struct
 type petstore/pkg/options.ListPetsAfterOptions struct
+type petstore/pkg/options.LookupAccountOptions struct
 type petstore/pkg/options.OptionsMemoResponseHeaders struct
 type petstore/pkg/options.PatchMemoResponseHeaders struct
 type petstore/pkg/options.PlanShelvesOptions struct
@@ -4946,6 +4982,7 @@ type petstore/pkg/options.UploadPetDocumentOptions struct
 type petstore/pkg/options.WatchOrdersOptions struct
 type petstore/pkg/otelhook.Hook struct
 type petstore/pkg/otelhook.Option func(*petstore/pkg/otelhook.settings)
+type petstore/pkg/secret.SecretString struct
 type petstore/pkg/tuple.Tuple2[A any, B any] struct
 type petstore/pkg/tuple.Tuple3[A any, B any, C any] struct
 type petstore/pkg/tuple.Tuple4[A any, B any, C any, D any] struct

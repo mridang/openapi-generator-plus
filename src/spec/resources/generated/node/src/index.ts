@@ -85,6 +85,7 @@ export { Servers } from "./servers.js";
 
 /* Branded scalar types and their constructors. */
 export { isUuid, uuid, URI, Email, Decimal } from "./brand.js";
+export { SecretString } from "./secret-string.js";
 export type { UUID } from "./brand.js";
 
 /* Error hierarchy: every error the SDK throws. */

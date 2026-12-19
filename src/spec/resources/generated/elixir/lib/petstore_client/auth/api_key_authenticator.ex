@@ -19,7 +19,7 @@ defmodule PetstoreClient.Auth.ApiKeyAuthenticator do
   @type t :: %__MODULE__{
           host: String.t(),
           key_param_name: String.t(),
-          api_key: String.t() | (-> String.t()),
+          api_key: PetstoreClient.SecretString.t() | (-> String.t()),
           location: atom()
         }
 
@@ -47,14 +47,19 @@ defmodule PetstoreClient.Auth.ApiKeyAuthenticator do
     * `location` - Where the API key is sent on each request: `:header`, `:query`, or `:cookie`.
 
   """
-  @spec new(String.t(), String.t(), String.t() | nil | (-> String.t()), atom()) :: t()
+  @spec new(
+          String.t(),
+          String.t(),
+          String.t() | PetstoreClient.SecretString.t() | nil | (-> String.t()),
+          atom()
+        ) :: t()
   def new(host, key_param_name, api_key, location) do
     api_key = PetstoreClient.Auth.BaseAuthenticator.credential(api_key, "API_KEY")
 
     api_key =
       if is_function(api_key, 0),
         do: api_key,
-        else: validate_key!(api_key, key_param_name, location)
+        else: PetstoreClient.SecretString.new(validate_key!(api_key, key_param_name, location))
 
     %__MODULE__{
       host: host,
@@ -91,6 +96,9 @@ defmodule PetstoreClient.Auth.ApiKeyAuthenticator do
 
   defp current_key(%__MODULE__{api_key: provider} = self) when is_function(provider, 0),
     do: validate_key!(provider.(), self.key_param_name, self.location)
+
+  defp current_key(%__MODULE__{api_key: %{__struct__: PetstoreClient.SecretString} = api_key}),
+    do: PetstoreClient.SecretString.expose(api_key)
 
   defp current_key(%__MODULE__{api_key: api_key}), do: api_key
 

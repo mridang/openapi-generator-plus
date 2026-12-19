@@ -32,9 +32,9 @@ import { base64Encode, concatBytes, utf8Bytes, utf8Text } from './bytes{{importF
  * Match is case-insensitive; entries here MUST be lowercase.
  */
 export const SENSITIVE_HEADER_NAMES: ReadonlySet<string> = new Set<string>([
-  'authorization',
-  'cookie',
-  'proxy-authorization',
+{{#sensitiveHeaderNames}}
+  '{{name}}',
+{{/sensitiveHeaderNames}}
 {{#decided.clientApiKeyHeaderNames}}
   '{{nameLower}}',
 {{/decided.clientApiKeyHeaderNames}}

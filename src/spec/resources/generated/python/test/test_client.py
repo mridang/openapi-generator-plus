@@ -984,6 +984,10 @@ class TestMocking:
         assert "get_pet_passport_with_http_info" in pet_listed
         assert "get_pet_photo" in pet_listed
         assert "get_pet_photo_with_http_info" in pet_listed
+        assert "get_pet_photo_jpeg" in pet_listed
+        assert "get_pet_photo_jpeg_with_http_info" in pet_listed
+        assert "get_pet_photo_png" in pet_listed
+        assert "get_pet_photo_png_with_http_info" in pet_listed
         assert "get_pet_summary" in pet_listed
         assert "get_pet_summary_with_http_info" in pet_listed
         assert "get_pet_tag" in pet_listed
@@ -1121,6 +1125,8 @@ class TestMocking:
         assert "head_memo_with_http_info" in store_listed
         assert "list_native_amounts" in store_listed
         assert "list_native_amounts_with_http_info" in store_listed
+        assert "lookup_account" in store_listed
+        assert "lookup_account_with_http_info" in store_listed
         assert "options_memo" in store_listed
         assert "options_memo_with_http_info" in store_listed
         assert "patch_memo" in store_listed

@@ -746,6 +746,60 @@ defmodule PetstoreClient.Api.PetApiBehaviour do
             ) ::
               {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
 
+  @callback get_pet_photo_jpeg(
+              PetstoreClient.Api.PetApi.t(),
+              integer(),
+              integer(),
+              PetstoreClient.Api.Options.GetPetPhotoJpegOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.ByteStream.t()} | {:error, Exception.t()}
+
+  @callback get_pet_photo_jpeg!(
+              PetstoreClient.Api.PetApi.t(),
+              integer(),
+              integer(),
+              PetstoreClient.Api.Options.GetPetPhotoJpegOptions.t() | nil,
+              keyword()
+            ) ::
+              PetstoreClient.ByteStream.t()
+
+  @callback get_pet_photo_jpeg_with_http_info(
+              PetstoreClient.Api.PetApi.t(),
+              integer(),
+              integer(),
+              PetstoreClient.Api.Options.GetPetPhotoJpegOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+
+  @callback get_pet_photo_png(
+              PetstoreClient.Api.PetApi.t(),
+              integer(),
+              integer(),
+              PetstoreClient.Api.Options.GetPetPhotoPngOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.ByteStream.t()} | {:error, Exception.t()}
+
+  @callback get_pet_photo_png!(
+              PetstoreClient.Api.PetApi.t(),
+              integer(),
+              integer(),
+              PetstoreClient.Api.Options.GetPetPhotoPngOptions.t() | nil,
+              keyword()
+            ) ::
+              PetstoreClient.ByteStream.t()
+
+  @callback get_pet_photo_png_with_http_info(
+              PetstoreClient.Api.PetApi.t(),
+              integer(),
+              integer(),
+              PetstoreClient.Api.Options.GetPetPhotoPngOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+
   @callback get_pet_summary(
               PetstoreClient.Api.PetApi.t(),
               integer(),
@@ -5050,6 +5104,388 @@ defmodule PetstoreClient.Api.PetApi do
       nil,
       auth,
       Keyword.put(call, :operation, {"getPetPhoto", "/pet/{petId}/photos/{photoId}"}),
+      %{}
+    )
+  end
+
+  @doc """
+  Get a photo or its metadata
+
+  Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
+
+  ## Parameters
+    * `pet_id` - integer()
+    * `photo_id` - integer()
+
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).
+
+    * `opts` - Keyword list.
+
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
+
+  ## Returns
+
+    * `{:ok, PetstoreClient.ByteStream.t()}` on success.
+    * `{:error, exception}` on failure.
+
+  ## Errors
+
+  The failure is one of these errors, by the status of the response. A status that is not listed
+  gives the error of its status class, such as `PetstoreClient.Errors.ClientException`.
+
+    * HTTP 404: `PetstoreClient.Errors.NotFoundException`
+
+  """
+  @spec get_pet_photo_jpeg(
+          t(),
+          integer(),
+          integer(),
+          PetstoreClient.Api.Options.GetPetPhotoJpegOptions.t() | nil,
+          keyword()
+        ) ::
+          {:ok, PetstoreClient.ByteStream.t()} | {:error, Exception.t()}
+  @impl true
+  def get_pet_photo_jpeg(%__MODULE__{} = api, pet_id, photo_id, options \\ nil, opts \\ []) do
+    case get_pet_photo_jpeg_with_http_info(api, pet_id, photo_id, options, opts) do
+      # convenience-empty-body-handling: a body-returning operation that
+      # comes back with no decodable body surfaces a typed ApiException rather
+      # than silently handing back nil, so callers never get a silent
+      # null for a declared-non-null return.
+      {:ok, %{data: nil} = result} ->
+        {:error,
+         PetstoreClient.Errors.ApiException.exception(
+           message: "Expected a response body for get_pet_photo_jpeg but received none",
+           status_code: result.status_code,
+           response_body: result.raw_body,
+           response_headers: result.headers
+         )}
+
+      {:ok, result} ->
+        {:ok, result.data}
+
+      {:error, _} = error ->
+        error
+    end
+  end
+
+  @doc """
+  Bang version of `get_pet_photo_jpeg`. Raises on error.
+  """
+  @spec get_pet_photo_jpeg!(
+          t(),
+          integer(),
+          integer(),
+          PetstoreClient.Api.Options.GetPetPhotoJpegOptions.t() | nil,
+          keyword()
+        ) ::
+          PetstoreClient.ByteStream.t()
+  @impl true
+  def get_pet_photo_jpeg!(%__MODULE__{} = api, pet_id, photo_id, options \\ nil, opts \\ []) do
+    case get_pet_photo_jpeg(api, pet_id, photo_id, options, opts) do
+      {:ok, data} -> data
+      {:error, error} -> raise error
+    end
+  end
+
+  @doc """
+  Same as `get_pet_photo_jpeg` but returns the full `ApiResult`.
+  """
+  @spec get_pet_photo_jpeg_with_http_info(
+          t(),
+          integer(),
+          integer(),
+          PetstoreClient.Api.Options.GetPetPhotoJpegOptions.t() | nil,
+          keyword()
+        ) ::
+          {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+  @impl true
+  def get_pet_photo_jpeg_with_http_info(
+        %__MODULE__{} = api,
+        pet_id,
+        photo_id,
+        options \\ nil,
+        opts \\ []
+      ) do
+    # `opts` carries only the keys this operation reads: the per-call settings
+    # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:cancellation_token`, `:server` when it declares
+    # operation-level servers and `:content_type` when it declares more than
+    # one request content-type. Any other key (a misspelling, or a key the
+    # operation does not support) is rejected rather than silently ignored.
+    _ =
+      Keyword.validate!(opts, [
+        :timeout,
+        :headers,
+        :max_retries,
+        :raw_query,
+        :cancellation_token,
+        :idle_timeout
+      ])
+
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
+    call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
+
+    # A binary response is returned as a `ByteStream`, read as it arrives: the
+    # call is made as a stream.
+    call = Keyword.put(call, :stream, true)
+
+    # The credential of the first scheme in this operation's own security
+    # order that the client holds; nil when it holds none of them, which
+    # leaves the call to the client-level authenticator. There is no per-call
+    # credential.
+    auth = PetstoreClient.Api.BaseApi.scheme_auth(api, ["petStoreBasic", "petStoreBearer"])
+
+    if is_nil(pet_id) do
+      raise ArgumentError,
+            "Missing the required parameter 'pet_id' when calling PetApi.get_pet_photo_jpeg"
+    end
+
+    if is_nil(photo_id) do
+      raise ArgumentError,
+            "Missing the required parameter 'photo_id' when calling PetApi.get_pet_photo_jpeg"
+    end
+
+    path = "/pet/{petId}/photos/{photoId}"
+
+    path =
+      String.replace(
+        path,
+        "{petId}",
+        PetstoreClient.ValueSerializer.serialize_styled(
+          "petId",
+          pet_id,
+          :path,
+          "integer()",
+          nil,
+          "simple",
+          false
+        )
+        |> to_string()
+      )
+
+    path =
+      String.replace(
+        path,
+        "{photoId}",
+        PetstoreClient.ValueSerializer.serialize_styled(
+          "photoId",
+          photo_id,
+          :path,
+          "integer()",
+          nil,
+          "simple",
+          false
+        )
+        |> to_string()
+      )
+
+    query_params = []
+    header_params = %{}
+    request_body = nil
+
+    PetstoreClient.Api.BaseApi.invoke_api_for_result(
+      api,
+      :GET,
+      path,
+      query_params,
+      header_params,
+      request_body,
+      ["image/jpeg"],
+      "application/json",
+      nil,
+      auth,
+      Keyword.put(call, :operation, {"getPetPhoto_jpeg", "/pet/{petId}/photos/{photoId}"}),
+      %{}
+    )
+  end
+
+  @doc """
+  Get a photo or its metadata
+
+  Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
+
+  ## Parameters
+    * `pet_id` - integer()
+    * `photo_id` - integer()
+
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).
+
+    * `opts` - Keyword list.
+
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
+
+  ## Returns
+
+    * `{:ok, PetstoreClient.ByteStream.t()}` on success.
+    * `{:error, exception}` on failure.
+
+  ## Errors
+
+  The failure is one of these errors, by the status of the response. A status that is not listed
+  gives the error of its status class, such as `PetstoreClient.Errors.ClientException`.
+
+    * HTTP 404: `PetstoreClient.Errors.NotFoundException`
+
+  """
+  @spec get_pet_photo_png(
+          t(),
+          integer(),
+          integer(),
+          PetstoreClient.Api.Options.GetPetPhotoPngOptions.t() | nil,
+          keyword()
+        ) ::
+          {:ok, PetstoreClient.ByteStream.t()} | {:error, Exception.t()}
+  @impl true
+  def get_pet_photo_png(%__MODULE__{} = api, pet_id, photo_id, options \\ nil, opts \\ []) do
+    case get_pet_photo_png_with_http_info(api, pet_id, photo_id, options, opts) do
+      # convenience-empty-body-handling: a body-returning operation that
+      # comes back with no decodable body surfaces a typed ApiException rather
+      # than silently handing back nil, so callers never get a silent
+      # null for a declared-non-null return.
+      {:ok, %{data: nil} = result} ->
+        {:error,
+         PetstoreClient.Errors.ApiException.exception(
+           message: "Expected a response body for get_pet_photo_png but received none",
+           status_code: result.status_code,
+           response_body: result.raw_body,
+           response_headers: result.headers
+         )}
+
+      {:ok, result} ->
+        {:ok, result.data}
+
+      {:error, _} = error ->
+        error
+    end
+  end
+
+  @doc """
+  Bang version of `get_pet_photo_png`. Raises on error.
+  """
+  @spec get_pet_photo_png!(
+          t(),
+          integer(),
+          integer(),
+          PetstoreClient.Api.Options.GetPetPhotoPngOptions.t() | nil,
+          keyword()
+        ) ::
+          PetstoreClient.ByteStream.t()
+  @impl true
+  def get_pet_photo_png!(%__MODULE__{} = api, pet_id, photo_id, options \\ nil, opts \\ []) do
+    case get_pet_photo_png(api, pet_id, photo_id, options, opts) do
+      {:ok, data} -> data
+      {:error, error} -> raise error
+    end
+  end
+
+  @doc """
+  Same as `get_pet_photo_png` but returns the full `ApiResult`.
+  """
+  @spec get_pet_photo_png_with_http_info(
+          t(),
+          integer(),
+          integer(),
+          PetstoreClient.Api.Options.GetPetPhotoPngOptions.t() | nil,
+          keyword()
+        ) ::
+          {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+  @impl true
+  def get_pet_photo_png_with_http_info(
+        %__MODULE__{} = api,
+        pet_id,
+        photo_id,
+        options \\ nil,
+        opts \\ []
+      ) do
+    # `opts` carries only the keys this operation reads: the per-call settings
+    # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:cancellation_token`, `:server` when it declares
+    # operation-level servers and `:content_type` when it declares more than
+    # one request content-type. Any other key (a misspelling, or a key the
+    # operation does not support) is rejected rather than silently ignored.
+    _ =
+      Keyword.validate!(opts, [
+        :timeout,
+        :headers,
+        :max_retries,
+        :raw_query,
+        :cancellation_token,
+        :idle_timeout
+      ])
+
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
+    call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
+
+    # A binary response is returned as a `ByteStream`, read as it arrives: the
+    # call is made as a stream.
+    call = Keyword.put(call, :stream, true)
+
+    # The credential of the first scheme in this operation's own security
+    # order that the client holds; nil when it holds none of them, which
+    # leaves the call to the client-level authenticator. There is no per-call
+    # credential.
+    auth = PetstoreClient.Api.BaseApi.scheme_auth(api, ["petStoreBasic", "petStoreBearer"])
+
+    if is_nil(pet_id) do
+      raise ArgumentError,
+            "Missing the required parameter 'pet_id' when calling PetApi.get_pet_photo_png"
+    end
+
+    if is_nil(photo_id) do
+      raise ArgumentError,
+            "Missing the required parameter 'photo_id' when calling PetApi.get_pet_photo_png"
+    end
+
+    path = "/pet/{petId}/photos/{photoId}"
+
+    path =
+      String.replace(
+        path,
+        "{petId}",
+        PetstoreClient.ValueSerializer.serialize_styled(
+          "petId",
+          pet_id,
+          :path,
+          "integer()",
+          nil,
+          "simple",
+          false
+        )
+        |> to_string()
+      )
+
+    path =
+      String.replace(
+        path,
+        "{photoId}",
+        PetstoreClient.ValueSerializer.serialize_styled(
+          "photoId",
+          photo_id,
+          :path,
+          "integer()",
+          nil,
+          "simple",
+          false
+        )
+        |> to_string()
+      )
+
+    query_params = []
+    header_params = %{}
+    request_body = nil
+
+    PetstoreClient.Api.BaseApi.invoke_api_for_result(
+      api,
+      :GET,
+      path,
+      query_params,
+      header_params,
+      request_body,
+      ["image/png"],
+      "application/json",
+      nil,
+      auth,
+      Keyword.put(call, :operation, {"getPetPhoto_png", "/pet/{petId}/photos/{photoId}"}),
       %{}
     )
   end

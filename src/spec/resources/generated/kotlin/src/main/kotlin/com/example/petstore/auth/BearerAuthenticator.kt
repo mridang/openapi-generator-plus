@@ -9,6 +9,8 @@
 
 package com.example.petstore.auth
 
+import com.example.petstore.SecretString
+
 /**
  * Authenticator for HTTP Bearer token authentication.
  *
@@ -45,18 +47,29 @@ open class BearerAuthenticator internal constructor(
     // An explicitly passed token is kept as given, so an empty one is refused by validateToken
     // below rather than replaced by the environment. Scheme wrappers pass an empty argument as
     // null (not passed), which is what reads the environment.
-    private val token: String? =
-        if (tokenProvider != null) {
-            token
-        } else {
-            token ?: CredentialEnvironment.read(environmentVariable) ?: throw IllegalArgumentException(
-                "A bearer token is required: pass one, pass a tokenProvider or set $environmentVariable",
-            )
-        }
+    private val tokenSecret: SecretString? =
+        (
+            if (tokenProvider != null) {
+                token
+            } else {
+                token ?: CredentialEnvironment.read(environmentVariable) ?: throw IllegalArgumentException(
+                    "A bearer token is required: pass one, pass a tokenProvider or set $environmentVariable",
+                )
+            }
+        )?.let { SecretString(it) }
+
+    /**
+     * Creates an authenticator whose token is a secret.
+     *
+     * @param host the base URL of the API
+     * @param token the bearer token
+     * @throws IllegalArgumentException if the token is not a valid header value
+     */
+    constructor(host: String, token: SecretString) : this(host, token.expose(), null)
 
     init {
         require(token == null || tokenProvider == null) { "Pass either token or tokenProvider, not both" }
-        this.token?.let { validateToken(it) }
+        this.tokenSecret?.let { validateToken(it.expose()) }
     }
 
     private fun validateToken(token: String) {
@@ -83,7 +96,7 @@ open class BearerAuthenticator internal constructor(
 
     override suspend fun getAuthHeaders(): Map<String, String> {
         val token: String =
-            this.token ?: requireNotNull(tokenProvider).invoke().also { validateToken(it) }
+            this.tokenSecret?.expose() ?: requireNotNull(tokenProvider).invoke().also { validateToken(it) }
         // Dedupe "Bearer " prefix (case-insensitive ASCII): tokens read
         // from env files are commonly stored already-prefixed; emitting
         // "Bearer Bearer xyz" would otherwise silently break auth.

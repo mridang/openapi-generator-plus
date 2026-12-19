@@ -525,9 +525,9 @@ class ApiException extends OpenAPIException
                 $secret = in_array(
                     $name,
                     /* phpcs:ignore Generic.Files.LineLength.TooLong */
-                    ['authorization', 'proxy-authorization', 'cookie', 'set-cookie', 'www-authenticate', 'proxy-authenticate'],
+                    ['authorization', 'cookie', 'proxy-authenticate', 'proxy-authorization', 'set-cookie', 'www-authenticate'],
                     true
-                ) || preg_match('/key|token|secret/', $name) === 1;
+                ) || preg_match('/key|secret|token/', $name) === 1;
                 /* Every line of a secret header is masked, Set-Cookie lines included. A header sent
                    once is a string; a repeated header is a list of every value, so none is joined. */
                 $values = array_map(static fn (string $line): string => $secret ? '***' : $line, $lines);

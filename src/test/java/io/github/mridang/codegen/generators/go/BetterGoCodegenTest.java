@@ -392,14 +392,14 @@ class BetterGoCodegenTest {
     final Map<String, Object> values = Map.of("name", "Token");
     final Map<String, String> plain =
         new BetterGoCodegen().fieldSyntax().write(true, false, false, values::get);
-    assertEquals("\tmasked.Token = \"***\"", plain.get("mask"));
+    assertEquals("\tmasked.Token = secret.NewSecretString(\"***\")", plain.get("mask"));
     assertEquals("\to.Token = value", plain.get("with"));
     assertEquals("\t\tToken: defaultToken,", plain.get("preset"));
     for (final Map<String, String> pointer : List.of(
         new BetterGoCodegen().fieldSyntax().write(true, true, false, values::get),
         new BetterGoCodegen().fieldSyntax().write(false, false, false, values::get),
         new BetterGoCodegen().fieldSyntax().write(false, true, false, values::get))) {
-      assertEquals("\tif masked.Token != nil {\n\t\tmask := \"***\"\n\t\tmasked.Token = &mask\n\t}",
+      assertEquals("\tif masked.Token != nil {\n\t\tmask := secret.NewSecretString(\"***\")\n\t\tmasked.Token = &mask\n\t}",
           pointer.get("mask"));
       assertEquals("\to.Token = &value", pointer.get("with"));
       assertEquals("\t\tToken: &defaultToken,", pointer.get("preset"));

@@ -12,6 +12,8 @@ use PetstoreClient\ResponseHeaders;
 use PetstoreClient\Api\Options\GetInventoryOptions;
 use PetstoreClient\Api\Options\GetOrderByTrackingIdOptions;
 use PetstoreClient\Api\Options\GetMemoResponseHeaders;
+use PetstoreClient\Api\Options\GetMemo404ResponseHeaders;
+use PetstoreClient\Api\Options\GetMemoServerResponseHeaders;
 use PetstoreClient\Api\StoreApi;
 use PetstoreClient\ApiResult;
 use PetstoreClient\Configuration;
@@ -541,7 +543,8 @@ test('create Account sends the write Only password and decodes the read Only id'
     [$api, $captured] = newCapturingStoreApi();
 
     try {
-        $api->createAccount(new \PetstoreClient\Models\Account('ada', null, 'hunter2'));
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        $api->createAccount(new \PetstoreClient\Models\Account('ada', null, new \PetstoreClient\SecretString('hunter2')));
     } catch (\Throwable) {
         // The canned reply has no username, so decoding it may fail; only the request matters.
     }
@@ -833,6 +836,22 @@ test('a date-time response header that is not rfc3339 raises a serialization err
     expect(fn (): GetMemoResponseHeaders => GetMemoResponseHeaders::from(new ResponseHeaders(['x-expires-at' => 'soon'])))
         ->toThrow(SerializationException::class, "Response header 'X-Expires-At' is not a valid date-time: 'soon'");
 })->group('headers801');
+
+test('a 404 response header is read into its declared types leaving absent ones empty', function (): void {
+    $headers = GetMemo404ResponseHeaders::from(new ResponseHeaders(['x-request-id' => 'r1', 'RETRY-AFTER' => '7']));
+
+    expect($headers->xRequestId)->toBe('r1');
+    expect($headers->retryAfter)->toBe(7);
+    expect(GetMemo404ResponseHeaders::from(new ResponseHeaders([]))->xRequestId)->toBeNull();
+    expect(GetMemo404ResponseHeaders::from(new ResponseHeaders([]))->retryAfter)->toBeNull();
+})->group('headers802');
+
+test('a 5XX response header is read into its declared type leaving an absent one empty', function (): void {
+    $headers = GetMemoServerResponseHeaders::from(new ResponseHeaders(['x-trace-id' => 't1']));
+
+    expect($headers->xTraceId)->toBe('t1');
+    expect(GetMemoServerResponseHeaders::from(new ResponseHeaders([]))->xTraceId)->toBeNull();
+})->group('headers803');
 
 test('a PATCH HEAD OPTIONS or TRACE operation is sent with its own HTTP method', function (): void {
     [$api, $recorded] = newMethodRecordingStoreApi();

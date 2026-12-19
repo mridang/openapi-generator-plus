@@ -94,6 +94,14 @@ public class ComposedSchemaTest
         Assert.True(tracing!.IsTracingConfiguration2());
     }
 
+    [Fact(DisplayName = "a discriminator mapping entry that names a schema outside the union is ignored")]
+    [Trait("bhv", "unions702")]
+    public void AMappingEntryOutsideTheUnionIsIgnored()
+    {
+        var json = "{\"foodType\":\"medication\",\"drugName\":\"Amoxicillin\"}";
+        _ = Assert.Throws<SerializationException>(() => _serializer.Deserialize<PetFood>(json));
+    }
+
     [Fact(DisplayName = "a discriminator value not listed in the mapping fails to deserialize")]
     [Trait("bhv", "unions035")]
     public void ADiscriminatorValueNotListedInTheMappingFailsToDeserialize()

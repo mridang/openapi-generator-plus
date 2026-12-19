@@ -1128,6 +1128,8 @@ internal class ObjectSerializer(
     fun stringify(value: Any?): String {
         if (value == null) return ""
         return when (value) {
+            // A password parameter goes on the wire as the value it holds (D288).
+            is SecretString -> value.expose()
             is Boolean -> if (value) "true" else "false"
             is ByteArray -> Base64.getEncoder().encodeToString(value)
             is LocalDate -> DateTimeFormatter.ISO_LOCAL_DATE.format(value)
@@ -1668,6 +1670,19 @@ internal class ObjectSerializer(
             return Duration.ofSeconds(sign * secs, sign * nanos)
         }
 
+        /* A secret is written as the JSON string it holds and read back from a JSON string,
+         * so the wire bytes are those of a plain string (D288). */
+        private object SecretStringSerializer : KSerializer<SecretString> {
+            override val descriptor = PrimitiveSerialDescriptor("SecretString", PrimitiveKind.STRING)
+
+            override fun serialize(
+                encoder: Encoder,
+                value: SecretString,
+            ) = encoder.encodeString(value.expose())
+
+            override fun deserialize(decoder: Decoder): SecretString = SecretString(decoder.decodeString())
+        }
+
         /* Contextual serializer for raw `Any` so properties
          * generated from OAS 3.1 prefixItems (downgraded to
          * `items: {}` by NormalizePrefixItemsRule) compile and
@@ -1767,6 +1782,7 @@ internal class ObjectSerializer(
                 contextual(BigDecimalSerializer)
                 contextual(UuidSerializer)
                 contextual(UriSerializer)
+                contextual(SecretStringSerializer)
                 contextual(DurationSerializer)
                 contextual(Any::class, AnySerializer)
             }

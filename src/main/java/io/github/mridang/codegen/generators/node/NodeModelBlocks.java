@@ -342,7 +342,8 @@ final class NodeModelBlocks {
         view.put("floatingBlocks", when(shape != null && shape.floating()));
         view.put("decimalNumberBlocks", when(shape != null && shape.decimalNumber()));
         view.put("boolBlocks", when(shape != null && shape.bool()));
-        view.put("textBlocks", when(shape != null && shape.text()));
+        view.put("textBlocks", when(shape != null && shape.text() && !shape.secret()));
+        view.put("secretBlocks", when(shape != null && shape.secret()));
         view.put("uriBlocks", when(shape != null && shape.text() && shape.uri()));
         view.put("ipv4Blocks", when(shape != null && shape.text() && shape.ipv4()));
         view.put("ipv6Blocks", when(shape != null && shape.text() && shape.ipv6()));
@@ -411,6 +412,7 @@ final class NodeModelBlocks {
         row.put("timeBlocks", when(shape != null && shape.time()));
         row.put("durationBlocks", when(shape != null && shape.duration()));
         row.put("bytesBlocks", when(shape != null && shape.bytes()));
+        row.put("secretBlocks", when(shape != null && shape.secret()));
         row.put("dateTimeBlocks", when(shape != null && shape.dateTime()));
         row.put("unions", shape != null && shape.union() ? List.of(unionField(shape)) : List.of());
         row.put("objectRefs", OptionalBlock.of(shape != null && shape.object() ? text(shape.refName()) : null));

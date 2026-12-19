@@ -1,3 +1,5 @@
+use Petstore::Client::SecretString
+
 module Petstore::Client::Models
   module CatalogEntry
     def self.openapi_one_of: () -> Array[Symbol]

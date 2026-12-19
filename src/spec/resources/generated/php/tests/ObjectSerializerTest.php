@@ -326,6 +326,12 @@ test('converts integer to string for a cookie value', function (): void {
 
 // -- stringify --
 
+test('a password parameter is sent as its plain value and shows the placeholder in its text', function (): void {
+    $secret = new \PetstoreClient\SecretString('hunter2');
+    expect(ObjectSerializer::stringify($secret))->toBe('hunter2');
+    expect((string) $secret)->toBe('***');
+})->group('secretparam001');
+
 test('null returns empty string', function (): void {
     expect(ObjectSerializer::stringify(null))->toBe('');
 })->group('serializationobject110');
@@ -1950,7 +1956,7 @@ test('a models string form shows the contents of its list map and byte fields', 
     expect($text)->toContain("shards=['de', 'f']");
     expect($text)->toContain("labels={'first': 'gh'}");
 
-    $text = (string) new Account(username: 'ada', password: 'hunter2');
+    $text = (string) new Account(username: 'ada', password: new \PetstoreClient\SecretString('hunter2'));
 
     expect($text)->toContain('password=***');
     expect($text)->not->toContain('hunter2');
@@ -2451,6 +2457,12 @@ test('a discriminator value not listed in the mapping fails to deserialize', fun
     'non string value' => ['{"foodType":42,"weightKg":1.0}'],
 ]);
 
+test('a discriminator mapping entry that names a schema outside the union is ignored', function (): void {
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    expect(fn (): mixed => ObjectSerializer::deserialize('{"foodType":"medication","drugName":"Amoxicillin"}', \PetstoreClient\Models\PetFood::class))
+        ->toThrow(\PetstoreClient\Errors\SerializationException::class);
+})->group('unions702');
+
 /* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('an unknown missing or empty discriminator fails with the SDKs serialization error', function (string $json): void {
     expect(fn (): mixed => ObjectSerializer::deserialize($json, \PetstoreClient\Models\PetFood::class))
@@ -2520,29 +2532,29 @@ test('a time value survives a stringify and parse round trip', function (): void
 })->group('serializationobject230');
 
 test('a read Only or write Only property has no wire effect and is read and written like others', function (): void {
-    $json = ObjectSerializer::serialize(new Account('ada', 7, 'hunter2'));
+    $json = ObjectSerializer::serialize(new Account('ada', 7, new \PetstoreClient\SecretString('hunter2')));
     expect($json)->toContain('"id":7');
     expect($json)->toContain('"password":"hunter2"');
 
     $account = ObjectSerializer::deserialize($json, Account::class);
     \assert($account instanceof Account);
     expect($account->id)->toBe(7);
-    expect($account->password)->toBe('hunter2');
+    expect($account->password?->expose())->toBe('hunter2');
 })->group('misc242');
 
 test('a write Only property is serialized', function (): void {
-    $json = ObjectSerializer::serialize(new Account('ada', null, 'hunter2'));
+    $json = ObjectSerializer::serialize(new Account('ada', null, new \PetstoreClient\SecretString('hunter2')));
 
     expect($json)->toContain('"password":"hunter2"');
 })->group('serializationobject018');
 
 test('a password format property is masked in to String and kept on the wire', function (): void {
-    $account = new Account('ada', 7, 'hunter2');
+    $account = new Account('ada', 7, new \PetstoreClient\SecretString('hunter2'));
 
     expect(print_r($account, true))->not->toContain('hunter2');
     expect(print_r($account, true))->toContain('***');
     expect(print_r($account, true))->toContain('ada');
-    expect($account->password)->toBe('hunter2');
+    expect($account->password?->expose())->toBe('hunter2');
 })->group('serializationobject007');
 
 test('a write Only property is decoded', function (): void {
@@ -2550,7 +2562,7 @@ test('a write Only property is decoded', function (): void {
     \assert($account instanceof Account);
 
     expect($account)->toBeInstanceOf(Account::class);
-    expect($account->password)->toBe('hunter2');
+    expect($account->password?->expose())->toBe('hunter2');
 })->group('serializationobject017');
 
 /* phpcs:ignore Generic.Files.LineLength.TooLong */

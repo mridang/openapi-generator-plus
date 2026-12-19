@@ -606,7 +606,7 @@ async fn create_account_sends_the_write_only_password_and_decodes_the_read_only_
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = StoreApi::new(client.clone(), config, None);
     let mut account = Account::new("u".to_string());
-    account.password = Some("p".to_string());
+    account.password = Some("p".into());
 
     /* The stub answers `{}`, which lacks the required username, so the decode
      * fails after the request was dispatched; only the request is asserted. */
@@ -980,6 +980,37 @@ fn a_date_time_response_header_that_is_not_rfc3339_raises_a_serialization_error(
     let err = GetMemoResponseHeaders::from_headers(&raw).expect_err("soon is not a date-time");
 
     assert_eq!("Response header 'X-Expires-At' is not a valid date-time: 'soon'", err.message());
+}
+
+/* a 404 response header declared on get_memo is read by name, without case, in its
+ * declared types, and an absent one is left empty. */
+#[test]
+/* bhv: headers802 */
+fn a_client_error_response_header_is_read_into_its_declared_types_leaving_absent_ones_empty() {
+    let raw = {{packageName}}::ResponseHeaders::from(HashMap::from([
+        ("x-request-id".to_string(), "r1".to_string()),
+        ("RETRY-AFTER".to_string(), "7".to_string()),
+    ]));
+    let headers = GetMemo404ResponseHeaders::from_headers(&raw).expect("the headers parse");
+    let absent = GetMemo404ResponseHeaders::from_headers(&{{packageName}}::ResponseHeaders::default())
+        .expect("the headers parse");
+
+    assert_eq!(
+        (Some("r1"), Some(7), None, None),
+        (headers.x_request_id(), headers.retry_after(), absent.x_request_id(), absent.retry_after())
+    );
+}
+
+/* a 5XX response header declared on get_memo is read by name, without case, and an absent one is left empty. */
+#[test]
+/* bhv: headers803 */
+fn a_server_error_response_header_is_read_into_its_declared_type_leaving_an_absent_one_empty() {
+    let raw = {{packageName}}::ResponseHeaders::from(HashMap::from([("X-TRACE-ID".to_string(), "t1".to_string())]));
+    let headers = GetMemoServerResponseHeaders::from_headers(&raw).expect("the headers parse");
+    let absent = GetMemoServerResponseHeaders::from_headers(&{{packageName}}::ResponseHeaders::default())
+        .expect("the headers parse");
+
+    assert_eq!((Some("t1"), None), (headers.x_trace_id(), absent.x_trace_id()));
 }
 
 /* a call that is dropped before it runs sends no request. */

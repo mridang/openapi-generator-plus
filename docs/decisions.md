@@ -1044,6 +1044,29 @@ Nothing below is decided. Each item is an open issue, and the list can change.
 
 **Consequences.** The petstore fixture gains `exportOrderParts` and the 3.2 fixture `streamLedgerParts`. `OnlyAllowJsonRule` now keeps `multipart/mixed`. Request bodies of sequential types stay deferred.
 
+## D288: A sensitive value is a SecretString in every SDK, and one predicate decides what is sensitive
+
+**Context.** Issue #253 found that a secret reached the SDKs as a plain string: a `format: password` field, an API key in a header, query string or cookie, and a bearer, basic or OAuth token held by an authenticator. Name lists stopped printers from showing a header value but could not protect a body field or a token. Before fixing the shape, the reference SDKs were checked. OpenAI and Anthropic (Stainless) keep `api_key` as a plain `str`. Stripe's Python SDK keeps `api_key` as a plain `Optional[str]`. Azure's `AccessTokenInfo.__repr__` writes the token in clear text. AWS's Go v2 SDK keeps credentials as plain strings. None of them ships a secret type. The idioms that do exist are per language: pydantic `SecretStr`, the Rust `secrecy` crate, Go's `slog.LogValuer` and `fmt.Formatter`, and PHP's `#[\SensitiveParameter]`.
+
+**Decision.** Every SDK has one public `SecretString` type, with the same shape and the same name in all twelve languages (idiom only changes the casing of the accessor). It holds a sensitive string. The raw value is reachable only through `expose()` (`Expose()` in C# and Go, `expose/1` in Elixir). Every default text, structure or JSON form prints the placeholder `***`, the same literal the Configuration and TransportOptions string forms already use (S15, D237), so one placeholder runs through the SDK instead of two. The placeholder in the issue's example, `[REDACTED]`, is replaced by `***`. Equality compares the values and the hash does not expose the value. The generator marks as secret every schema property or parameter with `format: password` in requests and responses (responses too, as the issue asks), and every credential of a security scheme held by a configuration or an authenticator (apiKey in a header, query or cookie; http basic and bearer; oauth2 and openIdConnect tokens and client secrets). Setters and builders still accept a plain string and wrap it at once. `writeOnly` alone does not mark a value as secret.
+
+**The header rule.** A single predicate, defined once in shared Java, decides which header names are sensitive: the always-sensitive names (authorization, proxy-authorization, cookie, set-cookie, www-authenticate, proxy-authenticate), any name containing key, token or secret, and the apiKey-in-header names of the spec. Every header printer, error renderer and redirect stripper uses that predicate and nothing else. The per-language lists and PHP's extra regex words are removed. A caller's own default headers are stripped on a cross-origin redirect only when the predicate matches their name, in all twelve, so no SDK keeps a separate rule for the caller's headers.
+
+**Consequences.** Adding a sensitive name is a change to the one shared predicate, not to twelve templates. A caller can add names through `sensitiveHeaders` on the transport options. The shape of `SecretString` is part of the public API surface and is checked by the ApiSurface specs when the goldens are next regenerated.
+
+**How each language realises it.** Java, Kotlin, C#, Dart, Python, Ruby, PHP, Node, Go, Rust, Swift and Elixir each generate a `SecretString` file from one template with the shared name, accessor and placeholder. Equality compares the raw bytes in constant time in every language (`MessageDigest.isEqual`, `hmac.compare_digest`, `hash_equals`, `CryptographicOperations.FixedTimeEquals`, `subtle.ConstantTimeCompare`, a fold over the bytes elsewhere). Rust does not zero the buffer on drop, because that needs `unsafe`; the issue's zeroing promise is therefore not kept in Rust and this is a known gap. Go answers `%v`, `%+v`, `%#v` and `%q` through `Format` and writes a placeholder to `slog`. Elixir prints the placeholder through `Inspect` and `String.Chars`.
+
+**What has landed.** The shared decision is in: `format: password` resolves to the `PASSWORD` scalar kind in every language whose descriptor declares a text for it (`SecretString`), `Shape.secret()` stops a codec from casting or writing the value as it is. All 12 SDKs now hold a `format: password` model property as a `SecretString` whose codec reads and writes the plain string (the wire bytes do not change), and their `ApiKeyAuthenticator`, `BasicAuthenticator` and `BearerAuthenticator` hold the credential as a `SecretString` and take the plain string too. The OAuth 2 and OpenID Connect authenticators of Java and C# do the same. Every `ObjectSerializer.stringify` unwraps a `SecretString`, so a `format: password` parameter (query, header, path or cookie) is a `SecretString` in all 12 SDKs and goes on the wire as its plain value. The header printers of all 12 print one header name list that Java decides (`SensitiveValues`). One documented limit: the Rust scheme authenticators (`{Scheme}Authenticator::new`, which resolve a credential from the environment) take `Option<&str>`, because a generic `Option<impl Into<SecretString>>` argument breaks inference of a bare `None`; the credential is held as a `SecretString` as soon as it is read.
+
+**Public type changes (owner reads this list).** Decided by the owner for issue #253: every change below is made in all twelve SDKs, language idiom aside.
+
+1. A schema property, request or response, with `format: password` is a `SecretString` field, where it was a string. Each model's read accessor returns `SecretString`, and the constructor and setters accept a `SecretString` or a plain string. Serialization writes the raw value on the wire and reads a string back as a `SecretString`.
+2. A parameter with `format: password` (path, query, header or cookie) is taken as a `SecretString` in the options of the call, and goes on the wire as its plain value. The plain string is accepted where the language converts it on its own (C# implicit conversion, Rust `From<&str>`, Swift string literal, dynamic languages through the serializer).
+3. The credential getters of `Configuration` and of every authenticator return `SecretString` (the API key, the bearer token, the basic password, the OAuth access and refresh tokens, and the client secret), and the setters accept either a `SecretString` or a plain string.
+4. A new public type `SecretString` exists in every SDK, with `expose()` (`Expose()` in C# and Go, `expose/1` in Elixir).
+
+Item 1 is in the generated code of the languages listed above; item 2 (a password parameter) is in all twelve; item 3 is in all twelve, with the Rust scheme wrapper limit named above; item 4 is in all twelve.
+
 ## D286: Positional multipart encodings are reported, not dropped
 
 **Context.** OpenAPI 3.2 adds `prefixEncoding` and `itemEncoding` to a multipart Media Type Object, for unnamed, ordered parts ([#69](https://github.com/mridang/openapi-generator-plus/issues/69)). D172 deferred them because an ordered list of unnamed parts needs a new request body kind and a new public argument in all twelve transports. Until then the stock reader dropped both keywords with no message, so a document that relied on them was generated as if they were absent.
@@ -1093,3 +1116,28 @@ Nothing below is decided. Each item is an open issue, and the list can change.
 
 **Consequences.** `generationThreads` and `codegen.threads` are new, with no effect on any generated byte. `LineLengthGuardTest` generates with 1 and with 8 threads and compares the trees.
 
+
+## D294: A success media type with its own schema gets a method of its own
+
+**Context.** D261 typed the plain method from the primary success media type and left every other type to the raw-response call with an explicit `Accept`, so a caller who wanted the `image/jpeg` body of an operation whose primary type is JSON got no typed method ([#270](https://github.com/mridang/openapi-generator-plus/issues/270), point 2).
+
+**Options.** (1) Suffixed methods that keep the plain method as it is. (2) Suffixed methods that also change the plain method's return type. (3) One method returning a union decoded by the response `Content-Type`.
+
+**Decision.** Option 1, in all twelve SDKs through the shared generator alone (`ResponseMediaVariants`; no template changed). An operation with at most one request media type whose success responses declare several media types gets one extra method for each type, other than the primary one, whose schema differs from the primary type's schema and that an SDK can read: a JSON type, or a body that is a string or binary. The method is named like the request variants (`MediaTypeVariants` suffixes: `getPetPhotoJpeg`, `getPetPhotoPng`), is typed from its own schema, and sends only its type in `Accept`. The plain method keeps its name, return type and declared `Accept`. Types that share the primary schema (`getPetPassport`), XML and multipart types and streaming types get no method; an operation that also has several request types, or that mixes a stream (D120), keeps its current methods.
+
+**Consequences.** Additive: `getPetPhotoJpeg` and `getPetPhotoPng` (and their Options and `WithHttpInfo` forms) in every SDK. Tests: `operations502` and `operations503` in all twelve; unit test `ResponseMediaVariantsTest`.
+
+## D295: Headers of an error response are read through a type named for the status
+
+**Context.** D168 typed only the headers of 2xx responses; the headers declared on a 404, a `5XX` or a `default` response were reachable only raw from the error ([#269](https://github.com/mridang/openapi-generator-plus/issues/269), point 4). Error classes are shared per status across operations, so one operation's headers cannot become fields of the class.
+
+**Options.** (a) A type per operation and status, read from the caught error's response headers. (b) Per-operation error subclasses. (c) Error classes parameterised by a headers type.
+
+**Decision.** Option (a), in all twelve SDKs. Every non-2xx response that declares headers gets `<Operation><Status>ResponseHeaders`, built and read exactly like the 2xx type of D168 (`from`, `from_headers` or the language's spelling, taking the error's response headers). The status is the code (`404`), `Client`, `Server`, `Informational` or `Redirection` for a `4XX`, `5XX`, `1XX` or `3XX` range, and `Default`. Each response has its own type, so a header name may repeat across statuses. A type shared by the methods of one operation is written once.
+
+**Consequences.** Additive. The petstore `getMemo` declares headers on its 404 and `5XX`; tests `headers802` and `headers803` in all twelve; unit tests in `DecidedResponseHeadersTest`.
+
+## Decision numbers in use
+
+D293 and D296 onward are free on this branch. D288 and a second D285 (the text that is D291 here) are in #487, and D289 to D292 are in the base. Shapes proposed for #268 and not built (D296 to D297 are reserved for them): `<field>ContentType` on the Options type of an operation for a multipart part whose encoding lists several types, checked against the list, and one optional `<field><Header>` field per part header with no fixed value.
+||||||| 6c33dcef75

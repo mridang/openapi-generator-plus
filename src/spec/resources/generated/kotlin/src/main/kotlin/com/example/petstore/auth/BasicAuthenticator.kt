@@ -9,6 +9,7 @@
 
 package com.example.petstore.auth
 
+import com.example.petstore.SecretString
 import java.util.Base64
 
 /**
@@ -48,8 +49,18 @@ open class BasicAuthenticator internal constructor(
     private val username: String =
         CredentialEnvironment.require(username, usernameVariable, "the Basic auth username")
 
-    private val password: String =
-        CredentialEnvironment.require(password, passwordVariable, "the Basic auth password")
+    private val passwordSecret: SecretString =
+        SecretString(CredentialEnvironment.require(password, passwordVariable, "the Basic auth password"))
+
+    /**
+     * Creates an authenticator whose password is a secret.
+     *
+     * @param host the base URL of the API
+     * @param username the Basic auth user-id
+     * @param password the Basic auth password
+     * @throws IllegalArgumentException if a credential is malformed
+     */
+    constructor(host: String, username: String?, password: SecretString) : this(host, username, password.expose())
 
     init {
         // Validate eagerly at construction so a malformed credential surfaces
@@ -68,7 +79,7 @@ open class BasicAuthenticator internal constructor(
                 "Basic auth username must not contain ':' (RFC 7617 §2)",
             )
         }
-        if (this.password.any { c -> c == '\r' || c == '\n' || c == '\u0000' }) {
+        if (this.passwordSecret.expose().any { c -> c == '\r' || c == '\n' || c == '\u0000' }) {
             throw IllegalArgumentException(
                 "Basic auth password must not contain CR, LF, or NUL characters",
             )
@@ -78,7 +89,7 @@ open class BasicAuthenticator internal constructor(
     override fun getHost(): String = host
 
     override suspend fun getAuthHeaders(): Map<String, String> {
-        val credentials = Base64.getEncoder().encodeToString("$username:$password".toByteArray())
+        val credentials = Base64.getEncoder().encodeToString("$username:${passwordSecret.expose()}".toByteArray())
         return mapOf("Authorization" to "Basic $credentials")
     }
 

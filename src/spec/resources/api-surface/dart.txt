@@ -51,13 +51,13 @@ AccessRefusalException::static ApiException fromErrorResponse({required int stat
 AccessTokenInvalidating::AccessTokenInvalidating()
 AccessTokenInvalidating::void invalidateAccessToken()
 Account::Account copyWith({Object? id = copyUnset, String? username, Object? password = copyUnset})
-Account::Account({int? id, required String username, String? password})
+Account::Account({int? id, required String username, SecretString? password})
 Account::Account.fromJson(Map<String, dynamic> json)
 Account::Map<String, dynamic> toJson()
 Account::String toString()
 Account::bool ==(Object other)
+Account::final SecretString? password
 Account::final String username
-Account::final String? password
 Account::final int? id
 Account::int get hashCode
 AcknowledgeNoticeOptions::AcknowledgeNoticeOptions({String? reference, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
@@ -325,7 +325,7 @@ ApiHttpResponse::ApiHttpResponse({required int statusCode, required String body,
 ApiHttpResponse::final ResponseHeaders headers
 ApiHttpResponse::final String body
 ApiHttpResponse::final int statusCode
-ApiKeyAuthenticator::ApiKeyAuthenticator({required String host, required String keyParamName, String? apiKey, String Function()? apiKeyProvider, required ApiKeyLocation location, String? environmentVariable, Map<String, String>? environment})
+ApiKeyAuthenticator::ApiKeyAuthenticator({required String host, required String keyParamName, String? apiKey, SecretString? apiKeySecret, String Function()? apiKeyProvider, required ApiKeyLocation location, String? environmentVariable, Map<String, String>? environment})
 ApiKeyAuthenticator::Map<String, String> authHeaders()
 ApiKeyAuthenticator::Map<String, String> cookieParams()
 ApiKeyAuthenticator::Map<String, String> queryParams()
@@ -459,13 +459,13 @@ BaseAuthenticator::BaseAuthenticator()
 BaseAuthenticator::Future<Map<String, String>> authHeadersAsync({CancellationToken? cancellationToken})
 BaseAuthenticator::Map<String, String> cookieParams()
 BaseAuthenticator::Map<String, String> queryParams()
-BasicAuthenticator::BasicAuthenticator({required String host, String? username, String? password, (String, String) Function()? credentialsProvider, String? usernameVariable, String? passwordVariable, Map<String, String>? environment})
+BasicAuthenticator::BasicAuthenticator({required String host, String? username, String? password, SecretString? passwordSecret, (String, String) Function()? credentialsProvider, String? usernameVariable, String? passwordVariable, Map<String, String>? environment})
 BasicAuthenticator::Map<String, String> authHeaders()
 BasicAuthenticator::String host()
 BasicAuthenticator::String toString()
 BasicAuthenticator::static const String defaultPasswordVariable
 BasicAuthenticator::static const String defaultUsernameVariable
-BearerAuthenticator::BearerAuthenticator({required String host, String? token, FutureOr<String> Function()? tokenProvider, String? environmentVariable, Map<String, String>? environment})
+BearerAuthenticator::BearerAuthenticator({required String host, String? token, SecretString? tokenSecret, FutureOr<String> Function()? tokenProvider, String? environmentVariable, Map<String, String>? environment})
 BearerAuthenticator::Future<Map<String, String>> authHeadersAsync({CancellationToken? cancellationToken})
 BearerAuthenticator::Map<String, String> authHeaders()
 BearerAuthenticator::String host()
@@ -1466,6 +1466,10 @@ GetMemberOptions::final Map<String, String>? headers
 GetMemberOptions::final String? rawQuery
 GetMemberOptions::final int? maxRetries
 GetMemberOptions::final int? timeout
+GetMemo404ResponseHeaders::GetMemo404ResponseHeaders({String? xRequestId, int? retryAfter})
+GetMemo404ResponseHeaders::GetMemo404ResponseHeaders.from(ResponseHeaders headers)
+GetMemo404ResponseHeaders::final String? xRequestId
+GetMemo404ResponseHeaders::final int? retryAfter
 GetMemoOptions::GetMemoOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 GetMemoOptions::final CancellationToken? cancellationToken
 GetMemoOptions::final Map<String, String>? headers
@@ -1482,6 +1486,9 @@ GetMemoServer::GetMemoServer()
 GetMemoServer::String getUrl()
 GetMemoServerMemos::GetMemoServerMemos()
 GetMemoServerMemos::String getUrl()
+GetMemoServerResponseHeaders::GetMemoServerResponseHeaders({String? xTraceId})
+GetMemoServerResponseHeaders::GetMemoServerResponseHeaders.from(ResponseHeaders headers)
+GetMemoServerResponseHeaders::final String? xTraceId
 GetMultiServerPetInfoOptions::GetMultiServerPetInfoOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 GetMultiServerPetInfoOptions::final CancellationToken? cancellationToken
 GetMultiServerPetInfoOptions::final Map<String, String>? headers
@@ -1588,12 +1595,24 @@ GetPetPassportOptions::final Map<String, String>? headers
 GetPetPassportOptions::final String? rawQuery
 GetPetPassportOptions::final int? maxRetries
 GetPetPassportOptions::final int? timeout
+GetPetPhotoJpegOptions::GetPetPhotoJpegOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+GetPetPhotoJpegOptions::final CancellationToken? cancellationToken
+GetPetPhotoJpegOptions::final Map<String, String>? headers
+GetPetPhotoJpegOptions::final String? rawQuery
+GetPetPhotoJpegOptions::final int? maxRetries
+GetPetPhotoJpegOptions::final int? timeout
 GetPetPhotoOptions::GetPetPhotoOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 GetPetPhotoOptions::final CancellationToken? cancellationToken
 GetPetPhotoOptions::final Map<String, String>? headers
 GetPetPhotoOptions::final String? rawQuery
 GetPetPhotoOptions::final int? maxRetries
 GetPetPhotoOptions::final int? timeout
+GetPetPhotoPngOptions::GetPetPhotoPngOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+GetPetPhotoPngOptions::final CancellationToken? cancellationToken
+GetPetPhotoPngOptions::final Map<String, String>? headers
+GetPetPhotoPngOptions::final String? rawQuery
+GetPetPhotoPngOptions::final int? maxRetries
+GetPetPhotoPngOptions::final int? timeout
 GetPetSummaryOptions::GetPetSummaryOptions({required String session, List<DateTime>? days, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 GetPetSummaryOptions::final CancellationToken? cancellationToken
 GetPetSummaryOptions::final List<DateTime>? days
@@ -1953,6 +1972,14 @@ ListPetsAfterOptions::final int? limit
 ListPetsAfterOptions::final int? maxRetries
 ListPetsAfterOptions::final int? timeout
 LockedException::LockedException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
+LookupAccountOptions::LookupAccountOptions({required SecretString passphrase, SecretString? xAccountPin, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+LookupAccountOptions::final CancellationToken? cancellationToken
+LookupAccountOptions::final Map<String, String>? headers
+LookupAccountOptions::final SecretString passphrase
+LookupAccountOptions::final SecretString? xAccountPin
+LookupAccountOptions::final String? rawQuery
+LookupAccountOptions::final int? maxRetries
+LookupAccountOptions::final int? timeout
 LooseListing::LooseListing copyWith({Object? members = copyUnset})
 LooseListing::LooseListing({List<Object>? members})
 LooseListing::LooseListing.fromJson(Map<String, dynamic> json)
@@ -2434,6 +2461,8 @@ PetApi::Future<ApiResult<ApiResponse>> uploadPetDocumentOctetWithHttpInfo(int pe
 PetApi::Future<ApiResult<ApiResponse>> uploadPetDocumentWithHttpInfo(int petId, UploadPetDocumentOptions options)
 PetApi::Future<ApiResult<ByteStream>> downloadPetDocumentWithHttpInfo(int petId, int documentId, DownloadPetDocumentOptions? options)
 PetApi::Future<ApiResult<ByteStream>> getPetAvatarWithHttpInfo(int petId, GetPetAvatarOptions? options)
+PetApi::Future<ApiResult<ByteStream>> getPetPhotoJpegWithHttpInfo(int petId, int photoId, GetPetPhotoJpegOptions? options)
+PetApi::Future<ApiResult<ByteStream>> getPetPhotoPngWithHttpInfo(int petId, int photoId, GetPetPhotoPngOptions? options)
 PetApi::Future<ApiResult<ByteStream>> getPetPhotoWithHttpInfo(int petId, int photoId, GetPetPhotoOptions? options)
 PetApi::Future<ApiResult<ByteStream>> uploadPetScanWithHttpInfo(int petId, BodySource body, UploadPetScanOptions? options, [String? requestContentType])
 PetApi::Future<ApiResult<List<Pet>>> findPetsBornOnWithHttpInfo(DateTime bornOn, FindPetsBornOnOptions? options)
@@ -2480,6 +2509,8 @@ PetApi::Future<ApiResult<void>> setPetAvatarWithHttpInfo(int petId, SetPetAvatar
 PetApi::Future<ByteStream> downloadPetDocument(int petId, int documentId, DownloadPetDocumentOptions? options)
 PetApi::Future<ByteStream> getPetAvatar(int petId, GetPetAvatarOptions? options)
 PetApi::Future<ByteStream> getPetPhoto(int petId, int photoId, GetPetPhotoOptions? options)
+PetApi::Future<ByteStream> getPetPhotoJpeg(int petId, int photoId, GetPetPhotoJpegOptions? options)
+PetApi::Future<ByteStream> getPetPhotoPng(int petId, int photoId, GetPetPhotoPngOptions? options)
 PetApi::Future<ByteStream> uploadPetScan(int petId, BodySource body, UploadPetScanOptions? options, [String? requestContentType])
 PetApi::Future<List<Pet>> findPetsBornOn(DateTime bornOn, FindPetsBornOnOptions? options)
 PetApi::Future<List<Pet>> findPetsByStatus(FindPetsByStatusOptions? options)
@@ -2546,6 +2577,8 @@ PetApiInterface::Future<ApiResult<ApiResponse>> uploadPetDocumentOctetWithHttpIn
 PetApiInterface::Future<ApiResult<ApiResponse>> uploadPetDocumentWithHttpInfo(int petId, UploadPetDocumentOptions options)
 PetApiInterface::Future<ApiResult<ByteStream>> downloadPetDocumentWithHttpInfo(int petId, int documentId, DownloadPetDocumentOptions? options)
 PetApiInterface::Future<ApiResult<ByteStream>> getPetAvatarWithHttpInfo(int petId, GetPetAvatarOptions? options)
+PetApiInterface::Future<ApiResult<ByteStream>> getPetPhotoJpegWithHttpInfo(int petId, int photoId, GetPetPhotoJpegOptions? options)
+PetApiInterface::Future<ApiResult<ByteStream>> getPetPhotoPngWithHttpInfo(int petId, int photoId, GetPetPhotoPngOptions? options)
 PetApiInterface::Future<ApiResult<ByteStream>> getPetPhotoWithHttpInfo(int petId, int photoId, GetPetPhotoOptions? options)
 PetApiInterface::Future<ApiResult<ByteStream>> uploadPetScanWithHttpInfo(int petId, BodySource body, UploadPetScanOptions? options, [String? requestContentType])
 PetApiInterface::Future<ApiResult<List<Pet>>> findPetsBornOnWithHttpInfo(DateTime bornOn, FindPetsBornOnOptions? options)
@@ -2592,6 +2625,8 @@ PetApiInterface::Future<ApiResult<void>> setPetAvatarWithHttpInfo(int petId, Set
 PetApiInterface::Future<ByteStream> downloadPetDocument(int petId, int documentId, DownloadPetDocumentOptions? options)
 PetApiInterface::Future<ByteStream> getPetAvatar(int petId, GetPetAvatarOptions? options)
 PetApiInterface::Future<ByteStream> getPetPhoto(int petId, int photoId, GetPetPhotoOptions? options)
+PetApiInterface::Future<ByteStream> getPetPhotoJpeg(int petId, int photoId, GetPetPhotoJpegOptions? options)
+PetApiInterface::Future<ByteStream> getPetPhotoPng(int petId, int photoId, GetPetPhotoPngOptions? options)
 PetApiInterface::Future<ByteStream> uploadPetScan(int petId, BodySource body, UploadPetScanOptions? options, [String? requestContentType])
 PetApiInterface::Future<List<Pet>> findPetsBornOn(DateTime bornOn, FindPetsBornOnOptions? options)
 PetApiInterface::Future<List<Pet>> findPetsByStatus(FindPetsByStatusOptions? options)
@@ -3330,6 +3365,12 @@ SearchStoreOptions::final String? at
 SearchStoreOptions::final String? rawQuery
 SearchStoreOptions::final int? maxRetries
 SearchStoreOptions::final int? timeout
+SecretString::SecretString(String _value)
+SecretString::String expose()
+SecretString::String toJson()
+SecretString::String toString()
+SecretString::bool ==(Object other)
+SecretString::int get hashCode
 Sensors::Map<String, dynamic> toJson()
 Sensors::Map<String, int> get additionalProperties
 Sensors::Sensors copyWith({Object? site = copyUnset, Map<String, int>? additionalProperties})
@@ -3620,9 +3661,11 @@ StockItem::final List<List<int>>? matrix
 StockItem::final Priority priority
 StockItem::int get hashCode
 StoreApi::Future<Account> createAccount(Account account, CreateAccountOptions? options)
+StoreApi::Future<Account> lookupAccount(LookupAccountOptions options)
 StoreApi::Future<ApiResponse> getAuditTrail(GetAuditTrailOptions? options)
 StoreApi::Future<ApiResponse> getLedgerEntry(String accountId, String pathParam, GetLedgerEntryOptions? options)
 StoreApi::Future<ApiResult<Account>> createAccountWithHttpInfo(Account account, CreateAccountOptions? options)
+StoreApi::Future<ApiResult<Account>> lookupAccountWithHttpInfo(LookupAccountOptions options)
 StoreApi::Future<ApiResult<ApiResponse>> getAuditTrailWithHttpInfo(GetAuditTrailOptions? options)
 StoreApi::Future<ApiResult<ApiResponse>> getLedgerEntryWithHttpInfo(String accountId, String pathParam, GetLedgerEntryOptions? options)
 StoreApi::Future<ApiResult<AuditShelvesResponse>> auditShelvesWithHttpInfo(AuditShelvesOptions? options)
@@ -3705,9 +3748,11 @@ StoreApi::Future<void> submitTicket_0(SubmitTicket0Options? options)
 StoreApi::Future<void> traceMemo(String memoId, TraceMemoOptions? options)
 StoreApi::StoreApi({ApiClient? apiClient, Configuration? config, Authenticator? authenticator, Map<String, Authenticator>? schemeAuthenticators})
 StoreApiInterface::Future<Account> createAccount(Account account, CreateAccountOptions? options)
+StoreApiInterface::Future<Account> lookupAccount(LookupAccountOptions options)
 StoreApiInterface::Future<ApiResponse> getAuditTrail(GetAuditTrailOptions? options)
 StoreApiInterface::Future<ApiResponse> getLedgerEntry(String accountId, String pathParam, GetLedgerEntryOptions? options)
 StoreApiInterface::Future<ApiResult<Account>> createAccountWithHttpInfo(Account account, CreateAccountOptions? options)
+StoreApiInterface::Future<ApiResult<Account>> lookupAccountWithHttpInfo(LookupAccountOptions options)
 StoreApiInterface::Future<ApiResult<ApiResponse>> getAuditTrailWithHttpInfo(GetAuditTrailOptions? options)
 StoreApiInterface::Future<ApiResult<ApiResponse>> getLedgerEntryWithHttpInfo(String accountId, String pathParam, GetLedgerEntryOptions? options)
 StoreApiInterface::Future<ApiResult<AuditShelvesResponse>> auditShelvesWithHttpInfo(AuditShelvesOptions? options)
@@ -4643,9 +4688,11 @@ class GetInventoryOptions
 class GetLedgerEntryOptions
 class GetMatrixOptions
 class GetMemberOptions
+class GetMemo404ResponseHeaders
 class GetMemoOptions
 class GetMemoResponseHeaders
 class GetMemoServerMemos extends GetMemoServer
+class GetMemoServerResponseHeaders
 class GetMultiServerPetInfoOptions
 class GetMultiServerPetInfoServerMirror extends GetMultiServerPetInfoServer
 class GetMultiServerPetInfoServerPrimary extends GetMultiServerPetInfoServer
@@ -4661,7 +4708,9 @@ class GetPetByIdServerCDNBackedReadEndpointForPetDetails extends GetPetByIdServe
 class GetPetByNameOptions
 class GetPetByNoteOptions
 class GetPetPassportOptions
+class GetPetPhotoJpegOptions
 class GetPetPhotoOptions
+class GetPetPhotoPngOptions
 class GetPetSummaryOptions
 class GetPetTagOptions
 class GetProjectOptions
@@ -4708,6 +4757,7 @@ class ListPetOffsetsOptions
 class ListPetPageNumbersOptions
 class ListPetsAfterOptions
 class LockedException extends ClientException
+class LookupAccountOptions
 class LooseListing
 class MachineAuthClientCredentialsAuthenticator extends OAuth2ClientCredentialsAuthenticator
 class Measurement
@@ -5015,6 +5065,7 @@ final class JsonLinesStream<T> extends Stream<T>
 final class Page<T, C>
 final class Paginator<T, C>
 final class ResponseHeaders
+final class SecretString
 final class SseStream<T> extends Stream<ServerSentEvent<T>>
 typedef ContentDecoder = List<int> Function(List<int>)
 typedef ErrorFactory = ApiException Function({String? requestMethod, String? requestPath, String? responseBody, ResponseHeaders? responseHeaders, required int statusCode})

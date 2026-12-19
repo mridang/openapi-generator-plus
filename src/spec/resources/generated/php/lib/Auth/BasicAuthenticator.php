@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace PetstoreClient\Auth;
 
 use PetstoreClient\CancellationToken;
+use PetstoreClient\SecretString;
 
 /**
  * Authenticator for HTTP Basic authentication.
@@ -25,22 +26,25 @@ class BasicAuthenticator extends BaseAuthenticator
 {
     private readonly string $host;
     private readonly string $username;
-    private readonly string $password;
+    private readonly SecretString $password;
 
     /**
      * @param string      $host     the API base URL
      * @param string|null $username the user name; when null, the environment variable of the generated
      *                              authenticator is used (an empty value counts as unset)
-     * @param string|null $password the password; when null, the environment variable of the generated
+     * @param string|SecretString|null $password the password; when null, the environment variable of the generated
      *                              authenticator is used (an empty value counts as unset)
      * @throws \InvalidArgumentException when a credential is neither passed nor in the environment
      */
     public function __construct(
         string $host,
         ?string $username = null,
-        #[\SensitiveParameter] ?string $password = null
+        #[\SensitiveParameter] string|SecretString|null $password = null
     ) {
         $username ??= static::environmentCredential('username');
+        if ($password instanceof SecretString) {
+            $password = $password->expose();
+        }
         $password ??= static::environmentCredential('password');
         if ($username === null || $password === null) {
             throw new \InvalidArgumentException(
@@ -71,7 +75,7 @@ class BasicAuthenticator extends BaseAuthenticator
         }
         $this->host = $host;
         $this->username = $username;
-        $this->password = $password;
+        $this->password = new SecretString($password);
     }
 
     public function getHost(): string
@@ -82,7 +86,7 @@ class BasicAuthenticator extends BaseAuthenticator
     /** @return array<string, string> */
     public function getAuthHeaders(?CancellationToken $cancellationToken = null): array
     {
-        $authHeader = 'Basic ' . base64_encode($this->username . ':' . $this->password);
+        $authHeader = 'Basic ' . base64_encode($this->username . ':' . $this->password->expose());
         return ['Authorization' => $authHeader];
     }
 

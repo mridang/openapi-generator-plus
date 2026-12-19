@@ -10,12 +10,16 @@
 import { BearerAuthenticator } from "./bearer-authenticator.js";
 import { resolveCredential } from "./credentials.js";
 import type { CredentialProvider } from "./credentials.js";
+import type { SecretString } from "../secret-string.js";
 
 /**
  * Scheme-specific authenticator for the petStoreBearer security scheme.
  */
 export class PetStoreBearerAuthenticator extends BearerAuthenticator {
-  constructor(host: string, token?: string | CredentialProvider) {
+  constructor(
+    host: string,
+    token?: string | SecretString | CredentialProvider,
+  ) {
     super(
       host,
       typeof token === "function"

@@ -25,6 +25,7 @@ use PetstoreClient\Serializer\DsSetNormalizer;
 use PetstoreClient\Serializer\DsAwareObjectNormalizer;
 use PetstoreClient\Serializer\DsVectorNormalizer;
 use PetstoreClient\Serializer\DecimalNormalizer;
+use PetstoreClient\Serializer\SecretStringNormalizer;
 use PetstoreClient\Serializer\DurationNormalizer;
 use Symfony\Component\PropertyInfo\Extractor\PhpDocExtractor;
 use Symfony\Component\PropertyInfo\Extractor\ReflectionExtractor;
@@ -185,6 +186,8 @@ class ObjectSerializer
                 /* A `format: decimal` value is a Brick\Math\BigDecimal. The
                  * object normalizer would otherwise walk its internals. */
                 new DecimalNormalizer(),
+                /* A `format: password` value is a SecretString, written as its plain string. */
+                new SecretStringNormalizer(),
                 /* A `format: date-time` model field (\DateTime) decodes only
                  * from RFC 3339 text, through the same gate as a top-level
                  * value. Registered before DateTimeNormalizer, whose decode
@@ -430,6 +433,10 @@ class ObjectSerializer
 
         if ($data instanceof \Symfony\Component\Uid\Uuid) {
             return $data->toRfc4122();
+        }
+
+        if ($data instanceof SecretString) {
+            return $data->expose();
         }
 
         if ($data instanceof BigNumber) {
@@ -895,6 +902,10 @@ class ObjectSerializer
 
         if ($value instanceof \Symfony\Component\Uid\Uuid) {
             return $value->toRfc4122();
+        }
+
+        if ($value instanceof SecretString) {
+            return $value->expose();
         }
 
         if ($value instanceof BigNumber) {
@@ -2612,6 +2623,9 @@ class ObjectSerializer
              * by the wire value they encode to, as in the other SDKs. */
             return $right instanceof \DateInterval
                 && self::formatProtobufDuration($left) === self::formatProtobufDuration($right);
+        }
+        if ($left instanceof SecretString) {
+            return $right instanceof SecretString && $left->equals($right);
         }
         if ($left instanceof BigNumber) {
             /* Decimals compare by value, so 1.5 equals 1.50, as in the other SDKs. */

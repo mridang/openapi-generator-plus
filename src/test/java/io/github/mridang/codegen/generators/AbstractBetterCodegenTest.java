@@ -4746,7 +4746,7 @@ class AbstractBetterCodegenTest {
     @Test
     @DisplayName("a whole-type model format replaces only a field whose type is exactly its text")
     void aWholeTypeModelFormatReplacesOnlyAnExactType() {
-        assertEquals(List.of("PasswordStr", "DecimalStr", "List[Decimal]"), List.of(
+        assertEquals(List.of("SecretString", "DecimalStr", "List[Decimal]"), List.of(
             pythonModelProperty(new StringSchema().format("password")).dataType,
             pythonModelProperty(new StringSchema().format("decimal")).dataType,
             pythonModelProperty(new ArraySchema().items(new StringSchema().format("decimal"))).dataType));

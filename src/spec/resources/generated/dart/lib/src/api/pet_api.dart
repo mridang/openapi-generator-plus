@@ -59,6 +59,8 @@ import 'options/get_pet_by_name_options.dart';
 import 'options/get_pet_by_note_options.dart';
 import 'options/get_pet_passport_options.dart';
 import 'options/get_pet_photo_options.dart';
+import 'options/get_pet_photo_jpeg_options.dart';
+import 'options/get_pet_photo_png_options.dart';
 import 'options/get_pet_summary_options.dart';
 import 'options/get_pet_tag_options.dart';
 import 'options/get_staging_pet_info_options.dart';
@@ -443,6 +445,28 @@ abstract interface class PetApiInterface {
     int petId,
     int photoId,
     GetPetPhotoOptions? options,
+  );
+  Future<ByteStream> getPetPhotoJpeg(
+    int petId,
+    int photoId,
+    GetPetPhotoJpegOptions? options,
+  );
+
+  Future<ApiResult<ByteStream>> getPetPhotoJpegWithHttpInfo(
+    int petId,
+    int photoId,
+    GetPetPhotoJpegOptions? options,
+  );
+  Future<ByteStream> getPetPhotoPng(
+    int petId,
+    int photoId,
+    GetPetPhotoPngOptions? options,
+  );
+
+  Future<ApiResult<ByteStream>> getPetPhotoPngWithHttpInfo(
+    int petId,
+    int photoId,
+    GetPetPhotoPngOptions? options,
   );
   Future<String> getPetSummary(
     int petId,
@@ -2778,6 +2802,228 @@ class PetApi extends BaseApi implements PetApiInterface {
       headerParams: headerParams,
       body: requestBody,
       accepts: ['image/jpeg', 'image/png', 'application/json'],
+      contentType: 'application/json',
+      auth: null,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      cancellationToken: options?.cancellationToken,
+    );
+  }
+
+  /// Get a photo or its metadata
+  /// Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
+  /// `options` options carrying the per-call timeout, headers and retry budget
+  /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
+  /// consumed, so close it when you stop early.
+  /// Throws `NotFoundException` on HTTP 404.
+  @override
+  Future<ByteStream> getPetPhotoJpeg(
+    int petId,
+    int photoId,
+    GetPetPhotoJpegOptions? options,
+  ) async {
+    final result = await getPetPhotoJpegWithHttpInfo(petId, photoId, options);
+    final data = result.data;
+    if (data == null) {
+      /* Cross-cutting `convenience-empty-body-handling`: a body-returning
+       * operation received an empty/undecodable body. Surface the uniform
+       * typed ApiException (matching C#/Swift) instead of the Dart runtime
+       * TypeError that `null as ByteStream` would otherwise throw, so
+       * callers can catch the empty-body condition the same way across SDKs. */
+      throw ApiException(
+        statusCode: result.statusCode,
+        message:
+            'Expected a response body for getPetPhotoJpeg but received none',
+        responseBody: result.rawBody,
+        responseHeaders: result.headers,
+      );
+    }
+    return data;
+  }
+
+  /// Performs the getPetPhotoJpeg operation and returns the full API result.
+  /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
+  /// consumed, so close it when you stop early.
+  /// Throws `NotFoundException` on HTTP 404.
+  @override
+  Future<ApiResult<ByteStream>> getPetPhotoJpegWithHttpInfo(
+    int petId,
+    int photoId,
+    GetPetPhotoJpegOptions? options,
+  ) async {
+    var path = '/pet/{petId}/photos/{photoId}';
+    /* Cross-cutting `path-double-encoding`: serializeStyled already
+     * percent-encodes each path segment via encodePathSegment, so wrapping
+     * the result in a second encoder would encode it twice (a space would
+     * become %2520, `a/b` would become a%252Fb). Substitute the styled
+     * value directly — it is encoded exactly once. A `format: date`
+     * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
+     * before it flows through serializeStyled. */
+    path = path.replaceAll(
+      '{'
+      'petId'
+      '}',
+      serializeStyled(
+        'petId',
+        petId,
+        'path',
+        'int',
+        '',
+        'simple',
+        false,
+      ).toString(),
+    );
+    /* Cross-cutting `path-double-encoding`: serializeStyled already
+     * percent-encodes each path segment via encodePathSegment, so wrapping
+     * the result in a second encoder would encode it twice (a space would
+     * become %2520, `a/b` would become a%252Fb). Substitute the styled
+     * value directly — it is encoded exactly once. A `format: date`
+     * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
+     * before it flows through serializeStyled. */
+    path = path.replaceAll(
+      '{'
+      'photoId'
+      '}',
+      serializeStyled(
+        'photoId',
+        photoId,
+        'path',
+        'int',
+        '',
+        'simple',
+        false,
+      ).toString(),
+    );
+
+    final queryParams = <String, Object?>{};
+
+    final headerParams = <String, String>{};
+
+    final Object? requestBody = null;
+
+    return invokeApiForStream(
+      method: 'GET',
+      operation: 'PetApi.getPetPhotoJpeg',
+      operationId: 'getPetPhoto_jpeg',
+      urlTemplate: '/pet/{petId}/photos/{photoId}',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['image/jpeg'],
+      contentType: 'application/json',
+      auth: null,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      cancellationToken: options?.cancellationToken,
+    );
+  }
+
+  /// Get a photo or its metadata
+  /// Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
+  /// `options` options carrying the per-call timeout, headers and retry budget
+  /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
+  /// consumed, so close it when you stop early.
+  /// Throws `NotFoundException` on HTTP 404.
+  @override
+  Future<ByteStream> getPetPhotoPng(
+    int petId,
+    int photoId,
+    GetPetPhotoPngOptions? options,
+  ) async {
+    final result = await getPetPhotoPngWithHttpInfo(petId, photoId, options);
+    final data = result.data;
+    if (data == null) {
+      /* Cross-cutting `convenience-empty-body-handling`: a body-returning
+       * operation received an empty/undecodable body. Surface the uniform
+       * typed ApiException (matching C#/Swift) instead of the Dart runtime
+       * TypeError that `null as ByteStream` would otherwise throw, so
+       * callers can catch the empty-body condition the same way across SDKs. */
+      throw ApiException(
+        statusCode: result.statusCode,
+        message:
+            'Expected a response body for getPetPhotoPng but received none',
+        responseBody: result.rawBody,
+        responseHeaders: result.headers,
+      );
+    }
+    return data;
+  }
+
+  /// Performs the getPetPhotoPng operation and returns the full API result.
+  /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
+  /// consumed, so close it when you stop early.
+  /// Throws `NotFoundException` on HTTP 404.
+  @override
+  Future<ApiResult<ByteStream>> getPetPhotoPngWithHttpInfo(
+    int petId,
+    int photoId,
+    GetPetPhotoPngOptions? options,
+  ) async {
+    var path = '/pet/{petId}/photos/{photoId}';
+    /* Cross-cutting `path-double-encoding`: serializeStyled already
+     * percent-encodes each path segment via encodePathSegment, so wrapping
+     * the result in a second encoder would encode it twice (a space would
+     * become %2520, `a/b` would become a%252Fb). Substitute the styled
+     * value directly — it is encoded exactly once. A `format: date`
+     * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
+     * before it flows through serializeStyled. */
+    path = path.replaceAll(
+      '{'
+      'petId'
+      '}',
+      serializeStyled(
+        'petId',
+        petId,
+        'path',
+        'int',
+        '',
+        'simple',
+        false,
+      ).toString(),
+    );
+    /* Cross-cutting `path-double-encoding`: serializeStyled already
+     * percent-encodes each path segment via encodePathSegment, so wrapping
+     * the result in a second encoder would encode it twice (a space would
+     * become %2520, `a/b` would become a%252Fb). Substitute the styled
+     * value directly — it is encoded exactly once. A `format: date`
+     * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
+     * before it flows through serializeStyled. */
+    path = path.replaceAll(
+      '{'
+      'photoId'
+      '}',
+      serializeStyled(
+        'photoId',
+        photoId,
+        'path',
+        'int',
+        '',
+        'simple',
+        false,
+      ).toString(),
+    );
+
+    final queryParams = <String, Object?>{};
+
+    final headerParams = <String, String>{};
+
+    final Object? requestBody = null;
+
+    return invokeApiForStream(
+      method: 'GET',
+      operation: 'PetApi.getPetPhotoPng',
+      operationId: 'getPetPhoto_png',
+      urlTemplate: '/pet/{petId}/photos/{photoId}',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['image/png'],
       contentType: 'application/json',
       auth: null,
       timeout: options?.timeout,

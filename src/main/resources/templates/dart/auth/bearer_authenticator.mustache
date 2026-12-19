@@ -3,6 +3,7 @@ import 'dart:async';
 
 import '../cancellation_token.dart';
 import '../environment.dart';
+import '../secret_string.dart';
 import 'base_authenticator.dart';
 
 /* True when [value] is empty or holds only ASCII whitespace (space, tab, LF,
@@ -22,7 +23,7 @@ class BearerAuthenticator extends BaseAuthenticator {
   static const String defaultEnvironmentVariable = '{{envTokenVariable}}';
 
   final String _host;
-  final String? _token;
+  final {{secretTypeName}}? _token;
   final FutureOr<String> Function()? _tokenProvider;
 
   /// Creates an HTTP Bearer token authenticator.
@@ -37,22 +38,25 @@ class BearerAuthenticator extends BaseAuthenticator {
   BearerAuthenticator({
     required String host,
     String? token,
+    {{secretTypeName}}? tokenSecret,
     FutureOr<String> Function()? tokenProvider,
     String? environmentVariable,
     Map<String, String>? environment,
   })  : _host = host,
         _tokenProvider = tokenProvider,
-        _token = _resolve(
-          token,
+        _token = _hold(_resolve(
+          token ?? tokenSecret?.{{secretAccessor}}(),
           tokenProvider,
           environmentVariable ?? defaultEnvironmentVariable,
           environment,
-        ) {
-    final fixed = _token;
+        )) {
+    final fixed = _token?.{{secretAccessor}}();
     if (fixed != null) {
       _validate(fixed);
     }
   }
+
+  static {{secretTypeName}}? _hold(String? value) => value == null ? null : {{secretTypeName}}(value);
 
   static String? _resolve(
     String? token,
@@ -113,7 +117,7 @@ class BearerAuthenticator extends BaseAuthenticator {
 
   @override
   Map<String, String> authHeaders() {
-    final fixed = _token;
+    final fixed = _token?.{{secretAccessor}}();
     if (fixed != null) {
       return _header(fixed);
     }
@@ -130,7 +134,7 @@ class BearerAuthenticator extends BaseAuthenticator {
   @override
   Future<Map<String, String>> authHeadersAsync(
       {CancellationToken? cancellationToken}) async {
-    final fixed = _token;
+    final fixed = _token?.{{secretAccessor}}();
     if (fixed != null) {
       return _header(fixed);
     }

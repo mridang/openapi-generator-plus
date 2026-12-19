@@ -2,6 +2,7 @@
 namespace {{invokerPackage}}\Auth;
 
 use {{invokerPackage}}\CancellationToken;
+use {{invokerPackage}}\{{secretTypeName}};
 
 /**
  * Authenticator for API key authentication. Supports sending the key
@@ -11,7 +12,7 @@ class ApiKeyAuthenticator extends BaseAuthenticator
 {
     private readonly string $host;
     private readonly string $keyParamName;
-    private readonly ?string $apiKey;
+    private readonly ?{{secretTypeName}} $apiKey;
     private readonly ApiKeyLocation $location;
 
     /** @var (\Closure(): string)|null */
@@ -30,10 +31,13 @@ class ApiKeyAuthenticator extends BaseAuthenticator
     public function __construct(
         string $host,
         string $keyParamName,
-        #[\SensitiveParameter] ?string $apiKey,
+        #[\SensitiveParameter] string|{{secretTypeName}}|null $apiKey,
         ApiKeyLocation $location,
         ?\Closure $apiKeyProvider = null
     ) {
+        if ($apiKey instanceof {{secretTypeName}}) {
+            $apiKey = $apiKey->{{secretAccessor}}();
+        }
         if ($apiKey !== null && $apiKeyProvider !== null) {
             throw new \InvalidArgumentException('Pass either an API key or an API key provider, not both');
         }
@@ -53,7 +57,7 @@ class ApiKeyAuthenticator extends BaseAuthenticator
         }
         $this->host = $host;
         $this->keyParamName = $keyParamName;
-        $this->apiKey = $apiKey;
+        $this->apiKey = $apiKey === null ? null : new {{secretTypeName}}($apiKey);
         $this->location = $location;
         $this->apiKeyProvider = $apiKeyProvider;
     }
@@ -94,7 +98,7 @@ class ApiKeyAuthenticator extends BaseAuthenticator
     private function currentKey(): string
     {
         if ($this->apiKey !== null) {
-            return $this->apiKey;
+            return $this->apiKey->{{secretAccessor}}();
         }
         $provider = $this->apiKeyProvider;
         assert($provider !== null);

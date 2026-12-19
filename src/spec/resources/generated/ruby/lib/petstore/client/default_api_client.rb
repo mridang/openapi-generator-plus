@@ -672,7 +672,7 @@ module Petstore::Client
               default_names = @transport_options.default_headers.keys.map { |n| n.to_s.downcase }
               redirect_headers.delete_if do |k, _v|
                 lower = k.to_s.downcase
-                %w[authorization cookie proxy-authorization].include?(lower) ||
+                %w[authorization cookie proxy-authenticate proxy-authorization set-cookie www-authenticate].include?(lower) ||
                   EXTRA_SENSITIVE_HEADER_NAMES.include?(lower) ||
                   default_names.include?(lower) ||
                   lower.include?('auth') ||

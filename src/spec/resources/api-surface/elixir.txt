@@ -92,6 +92,12 @@
 @callback PetstoreClient.Api.PetApiBehaviour.get_pet_passport_with_http_info(PetstoreClient.Api.PetApi.t(), integer(), PetstoreClient.Api.Options.GetPetPassportOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
 @callback PetstoreClient.Api.PetApiBehaviour.get_pet_photo!(PetstoreClient.Api.PetApi.t(), integer(), integer(), PetstoreClient.Api.Options.GetPetPhotoOptions.t() | nil, keyword()) :: PetstoreClient.ByteStream.t()
 @callback PetstoreClient.Api.PetApiBehaviour.get_pet_photo(PetstoreClient.Api.PetApi.t(), integer(), integer(), PetstoreClient.Api.Options.GetPetPhotoOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.ByteStream.t()} | {:error, Exception.t()}
+@callback PetstoreClient.Api.PetApiBehaviour.get_pet_photo_jpeg!(PetstoreClient.Api.PetApi.t(), integer(), integer(), PetstoreClient.Api.Options.GetPetPhotoJpegOptions.t() | nil, keyword()) :: PetstoreClient.ByteStream.t()
+@callback PetstoreClient.Api.PetApiBehaviour.get_pet_photo_jpeg(PetstoreClient.Api.PetApi.t(), integer(), integer(), PetstoreClient.Api.Options.GetPetPhotoJpegOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.ByteStream.t()} | {:error, Exception.t()}
+@callback PetstoreClient.Api.PetApiBehaviour.get_pet_photo_jpeg_with_http_info(PetstoreClient.Api.PetApi.t(), integer(), integer(), PetstoreClient.Api.Options.GetPetPhotoJpegOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+@callback PetstoreClient.Api.PetApiBehaviour.get_pet_photo_png!(PetstoreClient.Api.PetApi.t(), integer(), integer(), PetstoreClient.Api.Options.GetPetPhotoPngOptions.t() | nil, keyword()) :: PetstoreClient.ByteStream.t()
+@callback PetstoreClient.Api.PetApiBehaviour.get_pet_photo_png(PetstoreClient.Api.PetApi.t(), integer(), integer(), PetstoreClient.Api.Options.GetPetPhotoPngOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.ByteStream.t()} | {:error, Exception.t()}
+@callback PetstoreClient.Api.PetApiBehaviour.get_pet_photo_png_with_http_info(PetstoreClient.Api.PetApi.t(), integer(), integer(), PetstoreClient.Api.Options.GetPetPhotoPngOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
 @callback PetstoreClient.Api.PetApiBehaviour.get_pet_photo_with_http_info(PetstoreClient.Api.PetApi.t(), integer(), integer(), PetstoreClient.Api.Options.GetPetPhotoOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
 @callback PetstoreClient.Api.PetApiBehaviour.get_pet_summary!(PetstoreClient.Api.PetApi.t(), integer(), Date.t(), PetstoreClient.Api.Options.GetPetSummaryOptions.t(), keyword()) :: String.t()
 @callback PetstoreClient.Api.PetApiBehaviour.get_pet_summary(PetstoreClient.Api.PetApi.t(), integer(), Date.t(), PetstoreClient.Api.Options.GetPetSummaryOptions.t(), keyword()) :: {:ok, String.t()} | {:error, Exception.t()}
@@ -301,6 +307,9 @@
 @callback PetstoreClient.Api.StoreApiBehaviour.list_native_amounts!(PetstoreClient.Api.StoreApi.t(), PetstoreClient.Api.Options.ListNativeAmountsOptions.t() | nil, keyword()) :: [Decimal.t()]
 @callback PetstoreClient.Api.StoreApiBehaviour.list_native_amounts(PetstoreClient.Api.StoreApi.t(), PetstoreClient.Api.Options.ListNativeAmountsOptions.t() | nil, keyword()) :: {:ok, [Decimal.t()]} | {:error, Exception.t()}
 @callback PetstoreClient.Api.StoreApiBehaviour.list_native_amounts_with_http_info(PetstoreClient.Api.StoreApi.t(), PetstoreClient.Api.Options.ListNativeAmountsOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+@callback PetstoreClient.Api.StoreApiBehaviour.lookup_account!(PetstoreClient.Api.StoreApi.t(), PetstoreClient.Api.Options.LookupAccountOptions.t(), keyword()) :: PetstoreClient.Models.Account.t()
+@callback PetstoreClient.Api.StoreApiBehaviour.lookup_account(PetstoreClient.Api.StoreApi.t(), PetstoreClient.Api.Options.LookupAccountOptions.t(), keyword()) :: {:ok, PetstoreClient.Models.Account.t()} | {:error, Exception.t()}
+@callback PetstoreClient.Api.StoreApiBehaviour.lookup_account_with_http_info(PetstoreClient.Api.StoreApi.t(), PetstoreClient.Api.Options.LookupAccountOptions.t(), keyword()) :: {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
 @callback PetstoreClient.Api.StoreApiBehaviour.options_memo!(PetstoreClient.Api.StoreApi.t(), String.t(), PetstoreClient.Api.Options.OptionsMemoOptions.t() | nil, keyword()) :: nil
 @callback PetstoreClient.Api.StoreApiBehaviour.options_memo(PetstoreClient.Api.StoreApi.t(), String.t(), PetstoreClient.Api.Options.OptionsMemoOptions.t() | nil, keyword()) :: {:ok, nil} | {:error, Exception.t()}
 @callback PetstoreClient.Api.StoreApiBehaviour.options_memo_with_http_info(PetstoreClient.Api.StoreApi.t(), String.t(), PetstoreClient.Api.Options.OptionsMemoOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
@@ -429,7 +438,9 @@
 @type PetstoreClient.Api.Options.GetPetByNameOptions.t() :: %PetstoreClient.Api.Options.GetPetByNameOptions{category: String.t(), headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, raw_query: String.t() | nil, timeout: pos_integer() | nil, x_correlation_id: String.t()}
 @type PetstoreClient.Api.Options.GetPetByNoteOptions.t() :: %PetstoreClient.Api.Options.GetPetByNoteOptions{headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, note: String.t() | nil, rank: integer() | nil, raw_query: String.t() | nil, timeout: pos_integer() | nil}
 @type PetstoreClient.Api.Options.GetPetPassportOptions.t() :: %PetstoreClient.Api.Options.GetPetPassportOptions{headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, raw_query: String.t() | nil, timeout: pos_integer() | nil}
+@type PetstoreClient.Api.Options.GetPetPhotoJpegOptions.t() :: %PetstoreClient.Api.Options.GetPetPhotoJpegOptions{headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, raw_query: String.t() | nil, timeout: pos_integer() | nil}
 @type PetstoreClient.Api.Options.GetPetPhotoOptions.t() :: %PetstoreClient.Api.Options.GetPetPhotoOptions{headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, raw_query: String.t() | nil, timeout: pos_integer() | nil}
+@type PetstoreClient.Api.Options.GetPetPhotoPngOptions.t() :: %PetstoreClient.Api.Options.GetPetPhotoPngOptions{headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, raw_query: String.t() | nil, timeout: pos_integer() | nil}
 @type PetstoreClient.Api.Options.GetPetSummaryOptions.t() :: %PetstoreClient.Api.Options.GetPetSummaryOptions{days: [Date.t()] | nil, headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, raw_query: String.t() | nil, session: String.t(), timeout: pos_integer() | nil}
 @type PetstoreClient.Api.Options.GetPetTagOptions.t() :: %PetstoreClient.Api.Options.GetPetTagOptions{colors: [String.t()] | nil, criteria: PetstoreClient.Models.PetCriteria.t() | nil, criteria_csv: PetstoreClient.Models.PetCriteria.t() | nil, criteria_deep: PetstoreClient.Models.PetCriteria.t() | nil, filter: String.t() | nil, fingerprint: binary() | nil, headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, raw_query: String.t() | nil, revision: String.t() | nil, sizes: [String.t()] | nil, timeout: pos_integer() | nil, x_criteria: PetstoreClient.Models.PetCriteria.t() | nil, x_fingerprint: binary() | nil}
 @type PetstoreClient.Api.Options.GetProjectOptions.t() :: %PetstoreClient.Api.Options.GetProjectOptions{headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, raw_query: String.t() | nil, timeout: pos_integer() | nil}
@@ -454,6 +465,7 @@
 @type PetstoreClient.Api.Options.ListPetOffsetsOptions.t() :: %PetstoreClient.Api.Options.ListPetOffsetsOptions{headers: %{optional(String.t()) => String.t()} | nil, limit: integer() | nil, max_retries: non_neg_integer() | nil, offset: integer() | nil, raw_query: String.t() | nil, timeout: pos_integer() | nil}
 @type PetstoreClient.Api.Options.ListPetPageNumbersOptions.t() :: %PetstoreClient.Api.Options.ListPetPageNumbersOptions{headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, page: integer() | nil, per_page: integer() | nil, raw_query: String.t() | nil, timeout: pos_integer() | nil}
 @type PetstoreClient.Api.Options.ListPetsAfterOptions.t() :: %PetstoreClient.Api.Options.ListPetsAfterOptions{headers: %{optional(String.t()) => String.t()} | nil, limit: integer() | nil, max_retries: non_neg_integer() | nil, raw_query: String.t() | nil, starting_after: String.t() | nil, timeout: pos_integer() | nil}
+@type PetstoreClient.Api.Options.LookupAccountOptions.t() :: %PetstoreClient.Api.Options.LookupAccountOptions{headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, passphrase: PetstoreClient.SecretString.t(), raw_query: String.t() | nil, timeout: pos_integer() | nil, x_account_pin: PetstoreClient.SecretString.t() | nil}
 @type PetstoreClient.Api.Options.OptionsMemoOptions.t() :: %PetstoreClient.Api.Options.OptionsMemoOptions{headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, raw_query: String.t() | nil, timeout: pos_integer() | nil}
 @type PetstoreClient.Api.Options.PatchMemoOptions.t() :: %PetstoreClient.Api.Options.PatchMemoOptions{headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, raw_query: String.t() | nil, timeout: pos_integer() | nil}
 @type PetstoreClient.Api.Options.PingHealthOptions.t() :: %PetstoreClient.Api.Options.PingHealthOptions{headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, raw_query: String.t() | nil, timeout: pos_integer() | nil}
@@ -492,7 +504,9 @@
 @type PetstoreClient.Api.Options.WatchOrdersOptions.t() :: %PetstoreClient.Api.Options.WatchOrdersOptions{headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, raw_query: String.t() | nil, status: String.t() | nil, timeout: pos_integer() | nil}
 @type PetstoreClient.Api.PetApi.t() :: %PetstoreClient.Api.PetApi{api_client: term(), authenticator: term(), config: PetstoreClient.Configuration.t(), scheme_authenticators: %{optional(String.t()) => term()}}
 @type PetstoreClient.Api.ProblemsApi.t() :: %PetstoreClient.Api.ProblemsApi{api_client: term(), authenticator: term(), config: PetstoreClient.Configuration.t(), scheme_authenticators: %{optional(String.t()) => term()}}
+@type PetstoreClient.Api.ResponseHeaders.GetMemo404ResponseHeaders.t() :: %PetstoreClient.Api.ResponseHeaders.GetMemo404ResponseHeaders{retry_after: integer() | nil, x_request_id: String.t() | nil}
 @type PetstoreClient.Api.ResponseHeaders.GetMemoResponseHeaders.t() :: %PetstoreClient.Api.ResponseHeaders.GetMemoResponseHeaders{x_archived: boolean() | nil, x_expires_at: DateTime.t() | nil, x_labels: [String.t()] | nil, x_revision: integer() | nil}
+@type PetstoreClient.Api.ResponseHeaders.GetMemoServerResponseHeaders.t() :: %PetstoreClient.Api.ResponseHeaders.GetMemoServerResponseHeaders{x_trace_id: String.t() | nil}
 @type PetstoreClient.Api.ResponseHeaders.HeadMemoResponseHeaders.t() :: %PetstoreClient.Api.ResponseHeaders.HeadMemoResponseHeaders{x_revision: integer() | nil}
 @type PetstoreClient.Api.ResponseHeaders.ListPetFeedResponseHeaders.t() :: %PetstoreClient.Api.ResponseHeaders.ListPetFeedResponseHeaders{link: String.t() | nil}
 @type PetstoreClient.Api.ResponseHeaders.OptionsMemoResponseHeaders.t() :: %PetstoreClient.Api.ResponseHeaders.OptionsMemoResponseHeaders{allow: String.t() | nil}
@@ -504,9 +518,9 @@
 @type PetstoreClient.ApiResult.t() :: %PetstoreClient.ApiResult{data: term() | nil, headers: PetstoreClient.ResponseHeaders.t(), raw_body: String.t(), status_code: integer()}
 @type PetstoreClient.ApiStreamResponse.t() :: %PetstoreClient.ApiStreamResponse{body: Enumerable.t(), close: (-> :ok), headers: PetstoreClient.ResponseHeaders.t(), status_code: integer()}
 @type PetstoreClient.Auth.AllOfAuthenticator.t() :: %PetstoreClient.Auth.AllOfAuthenticator{parts: [term()]}
-@type PetstoreClient.Auth.ApiKeyAuthenticator.t() :: %PetstoreClient.Auth.ApiKeyAuthenticator{api_key: String.t() | (-> String.t()), host: String.t(), key_param_name: String.t(), location: atom()}
-@type PetstoreClient.Auth.BasicAuthenticator.t() :: %PetstoreClient.Auth.BasicAuthenticator{host: String.t(), password: String.t(), username: String.t()}
-@type PetstoreClient.Auth.BearerAuthenticator.t() :: %PetstoreClient.Auth.BearerAuthenticator{host: String.t(), token: String.t() | (-> String.t())}
+@type PetstoreClient.Auth.ApiKeyAuthenticator.t() :: %PetstoreClient.Auth.ApiKeyAuthenticator{api_key: PetstoreClient.SecretString.t() | (-> String.t()), host: String.t(), key_param_name: String.t(), location: atom()}
+@type PetstoreClient.Auth.BasicAuthenticator.t() :: %PetstoreClient.Auth.BasicAuthenticator{host: String.t(), password: PetstoreClient.SecretString.t(), username: String.t()}
+@type PetstoreClient.Auth.BearerAuthenticator.t() :: %PetstoreClient.Auth.BearerAuthenticator{host: String.t(), token: PetstoreClient.SecretString.t() | (-> String.t())}
 @type PetstoreClient.Auth.DigestAuthenticator.t() :: %PetstoreClient.Auth.DigestAuthenticator{cnonce_source: (-> String.t()), host: String.t(), password: String.t(), state: pid(), username: String.t()}
 @type PetstoreClient.Auth.OAuth.ClientAuthMethod.t() :: :body | :basic
 @type PetstoreClient.Auth.OAuth.DeviceAuthorization.t() :: %PetstoreClient.Auth.OAuth.DeviceAuthorization{device_code: String.t(), expires_in: non_neg_integer(), interval: non_neg_integer(), user_code: String.t(), verification_uri: String.t(), verification_uri_complete: String.t() | nil}
@@ -574,7 +588,7 @@
 @type PetstoreClient.JsonLinesStream.t() :: %PetstoreClient.JsonLinesStream{counters: :atomics.atomics_ref(), decoder: (String.t() -> term()) | nil, headers: PetstoreClient.ResponseHeaders.t(), max_bytes: pos_integer(), record_separated: boolean(), source: PetstoreClient.ByteStream.t(), status_code: integer()}
 @type PetstoreClient.Models.AccessRefusal.t() :: %PetstoreClient.Models.AccessRefusal{error: PetstoreClient.Models.AccessRefusalError.t()}
 @type PetstoreClient.Models.AccessRefusalError.t() :: %PetstoreClient.Models.AccessRefusalError{code: String.t() | nil}
-@type PetstoreClient.Models.Account.t() :: %PetstoreClient.Models.Account{id: integer() | nil, password: String.t() | nil, username: String.t()}
+@type PetstoreClient.Models.Account.t() :: %PetstoreClient.Models.Account{id: integer() | nil, password: PetstoreClient.SecretString.t() | nil, username: String.t()}
 @type PetstoreClient.Models.AcknowledgeNoticeRequest.t() :: %PetstoreClient.Models.AcknowledgeNoticeRequest{reference: String.t() | nil}
 @type PetstoreClient.Models.AddPetPhotosRequest.t() :: %PetstoreClient.Models.AddPetPhotosRequest{files: [binary()], metadata: PetstoreClient.Models.PhotoMetadata.t()}
 @type PetstoreClient.Models.Adoption.ClassEnum.t() :: :economy | :business
@@ -844,6 +858,7 @@
 @type PetstoreClient.Page.t() :: %PetstoreClient.Page{items: [term()], next_cursor: String.t() | integer() | nil, result: PetstoreClient.ApiResult.t()}
 @type PetstoreClient.Paginator.t() :: %PetstoreClient.Paginator{base_url: String.t() | nil, fetch: (term() -> {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}), has_more: (term() -> boolean() | nil) | nil, items: (term() -> [term()] | nil), kind: :cursor | :offset | :page | :link, next: (term() -> String.t() | integer() | nil) | nil, path: String.t(), start: String.t() | integer() | nil}
 @type PetstoreClient.ResponseHeaders.t() :: %PetstoreClient.ResponseHeaders{lines: %{optional(String.t()) => [String.t()]}}
+@type PetstoreClient.SecretString.t() :: %PetstoreClient.SecretString{value: binary()}
 @type PetstoreClient.ServerConfiguration.t() :: %PetstoreClient.ServerConfiguration{description: String.t() | nil, name: String.t() | nil, url_template: String.t(), variables: %{optional(String.t()) => PetstoreClient.ServerVariable.t()}}
 @type PetstoreClient.ServerSentEvent.t() :: %PetstoreClient.ServerSentEvent{data: term(), event: String.t(), id: String.t() | nil, raw: String.t(), retry: non_neg_integer() | nil}
 @type PetstoreClient.ServerVariable.t() :: %PetstoreClient.ServerVariable{default_value: String.t(), description: String.t() | nil, enum_values: [String.t()]}
@@ -960,6 +975,12 @@ def PetstoreClient.Api.PetApi.get_pet_passport/4 (t(), integer(), PetstoreClient
 def PetstoreClient.Api.PetApi.get_pet_passport_with_http_info/4 (t(), integer(), PetstoreClient.Api.Options.GetPetPassportOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
 def PetstoreClient.Api.PetApi.get_pet_photo!/5 (t(), integer(), integer(), PetstoreClient.Api.Options.GetPetPhotoOptions.t() | nil, keyword()) :: PetstoreClient.ByteStream.t()
 def PetstoreClient.Api.PetApi.get_pet_photo/5 (t(), integer(), integer(), PetstoreClient.Api.Options.GetPetPhotoOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.ByteStream.t()} | {:error, Exception.t()}
+def PetstoreClient.Api.PetApi.get_pet_photo_jpeg!/5 (t(), integer(), integer(), PetstoreClient.Api.Options.GetPetPhotoJpegOptions.t() | nil, keyword()) :: PetstoreClient.ByteStream.t()
+def PetstoreClient.Api.PetApi.get_pet_photo_jpeg/5 (t(), integer(), integer(), PetstoreClient.Api.Options.GetPetPhotoJpegOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.ByteStream.t()} | {:error, Exception.t()}
+def PetstoreClient.Api.PetApi.get_pet_photo_jpeg_with_http_info/5 (t(), integer(), integer(), PetstoreClient.Api.Options.GetPetPhotoJpegOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+def PetstoreClient.Api.PetApi.get_pet_photo_png!/5 (t(), integer(), integer(), PetstoreClient.Api.Options.GetPetPhotoPngOptions.t() | nil, keyword()) :: PetstoreClient.ByteStream.t()
+def PetstoreClient.Api.PetApi.get_pet_photo_png/5 (t(), integer(), integer(), PetstoreClient.Api.Options.GetPetPhotoPngOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.ByteStream.t()} | {:error, Exception.t()}
+def PetstoreClient.Api.PetApi.get_pet_photo_png_with_http_info/5 (t(), integer(), integer(), PetstoreClient.Api.Options.GetPetPhotoPngOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
 def PetstoreClient.Api.PetApi.get_pet_photo_with_http_info/5 (t(), integer(), integer(), PetstoreClient.Api.Options.GetPetPhotoOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
 def PetstoreClient.Api.PetApi.get_pet_summary!/5 (t(), integer(), Date.t(), PetstoreClient.Api.Options.GetPetSummaryOptions.t(), keyword()) :: String.t()
 def PetstoreClient.Api.PetApi.get_pet_summary/5 (t(), integer(), Date.t(), PetstoreClient.Api.Options.GetPetSummaryOptions.t(), keyword()) :: {:ok, String.t()} | {:error, Exception.t()}
@@ -1080,7 +1101,9 @@ def PetstoreClient.Api.ProblemsApi.new/4 (term(), PetstoreClient.Configuration.t
 def PetstoreClient.Api.ProblemsApi.take_lock!/4 (t(), String.t(), PetstoreClient.Api.Options.TakeLockOptions.t() | nil, keyword()) :: PetstoreClient.Models.Result.t()
 def PetstoreClient.Api.ProblemsApi.take_lock/4 (t(), String.t(), PetstoreClient.Api.Options.TakeLockOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.Models.Result.t()} | {:error, Exception.t()}
 def PetstoreClient.Api.ProblemsApi.take_lock_with_http_info/4 (t(), String.t(), PetstoreClient.Api.Options.TakeLockOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+def PetstoreClient.Api.ResponseHeaders.GetMemo404ResponseHeaders.from_headers/1 (PetstoreClient.ResponseHeaders.t() | nil) :: t()
 def PetstoreClient.Api.ResponseHeaders.GetMemoResponseHeaders.from_headers/1 (PetstoreClient.ResponseHeaders.t() | nil) :: t()
+def PetstoreClient.Api.ResponseHeaders.GetMemoServerResponseHeaders.from_headers/1 (PetstoreClient.ResponseHeaders.t() | nil) :: t()
 def PetstoreClient.Api.ResponseHeaders.HeadMemoResponseHeaders.from_headers/1 (PetstoreClient.ResponseHeaders.t() | nil) :: t()
 def PetstoreClient.Api.ResponseHeaders.ListPetFeedResponseHeaders.from_headers/1 (PetstoreClient.ResponseHeaders.t() | nil) :: t()
 def PetstoreClient.Api.ResponseHeaders.OptionsMemoResponseHeaders.from_headers/1 (PetstoreClient.ResponseHeaders.t() | nil) :: t()
@@ -1177,6 +1200,9 @@ def PetstoreClient.Api.StoreApi.head_memo_with_http_info/4 (t(), String.t(), Pet
 def PetstoreClient.Api.StoreApi.list_native_amounts!/3 (t(), PetstoreClient.Api.Options.ListNativeAmountsOptions.t() | nil, keyword()) :: [Decimal.t()]
 def PetstoreClient.Api.StoreApi.list_native_amounts/3 (t(), PetstoreClient.Api.Options.ListNativeAmountsOptions.t() | nil, keyword()) :: {:ok, [Decimal.t()]} | {:error, Exception.t()}
 def PetstoreClient.Api.StoreApi.list_native_amounts_with_http_info/3 (t(), PetstoreClient.Api.Options.ListNativeAmountsOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+def PetstoreClient.Api.StoreApi.lookup_account!/3 (t(), PetstoreClient.Api.Options.LookupAccountOptions.t(), keyword()) :: PetstoreClient.Models.Account.t()
+def PetstoreClient.Api.StoreApi.lookup_account/3 (t(), PetstoreClient.Api.Options.LookupAccountOptions.t(), keyword()) :: {:ok, PetstoreClient.Models.Account.t()} | {:error, Exception.t()}
+def PetstoreClient.Api.StoreApi.lookup_account_with_http_info/3 (t(), PetstoreClient.Api.Options.LookupAccountOptions.t(), keyword()) :: {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
 def PetstoreClient.Api.StoreApi.new/4 (term(), PetstoreClient.Configuration.t(), term(), %{optional(String.t()) => term()}) :: t()
 def PetstoreClient.Api.StoreApi.options_memo!/4 (t(), String.t(), PetstoreClient.Api.Options.OptionsMemoOptions.t() | nil, keyword()) :: nil
 def PetstoreClient.Api.StoreApi.options_memo/4 (t(), String.t(), PetstoreClient.Api.Options.OptionsMemoOptions.t() | nil, keyword()) :: {:ok, nil} | {:error, Exception.t()}
@@ -1225,7 +1251,7 @@ def PetstoreClient.ApiStreamResponse.close/1 (t()) :: :ok
 def PetstoreClient.ApiStreamResponse.read_bounded/2 (t(), non_neg_integer()) :: PetstoreClient.ApiHttpResponse.t()
 def PetstoreClient.Auth.AdminBasicAuthenticator.new/3
 def PetstoreClient.Auth.AllOfAuthenticator.of/1 ([term()]) :: term()
-def PetstoreClient.Auth.ApiKeyAuthenticator.new/4 (String.t(), String.t(), String.t() | nil | (-> String.t()), atom()) :: t()
+def PetstoreClient.Auth.ApiKeyAuthenticator.new/4 (String.t(), String.t(), String.t() | PetstoreClient.SecretString.t() | nil | (-> String.t()), atom()) :: t()
 def PetstoreClient.Auth.ApiKeyHeaderAuthenticator.new/2
 def PetstoreClient.Auth.ApiKeyLocation.cookie/0
 def PetstoreClient.Auth.ApiKeyLocation.header/0
@@ -1233,8 +1259,8 @@ def PetstoreClient.Auth.ApiKeyLocation.query/0
 def PetstoreClient.Auth.ApiKeyQueryAuthenticator.new/2
 def PetstoreClient.Auth.ApiKeySchemeAuthenticator.new/2
 def PetstoreClient.Auth.ArchiveDigestAuthenticator.new/3
-def PetstoreClient.Auth.BasicAuthenticator.new/3 (String.t(), String.t() | nil, String.t() | nil) :: t()
-def PetstoreClient.Auth.BearerAuthenticator.new/2 (String.t(), String.t() | nil | (-> String.t())) :: t()
+def PetstoreClient.Auth.BasicAuthenticator.new/3 (String.t(), String.t() | nil, String.t() | PetstoreClient.SecretString.t() | nil) :: t()
+def PetstoreClient.Auth.BearerAuthenticator.new/2 (String.t(), String.t() | PetstoreClient.SecretString.t() | nil | (-> String.t())) :: t()
 def PetstoreClient.Auth.DigestAuthenticator.accept_challenge/2 (t(), String.t() | [String.t()]) :: boolean()
 def PetstoreClient.Auth.DigestAuthenticator.auth_headers/1
 def PetstoreClient.Auth.DigestAuthenticator.authorization/3 (t(), String.t(), String.t()) :: String.t() | nil
@@ -3040,6 +3066,9 @@ def PetstoreClient.ResponseHeaders.empty?/1 (t() | map() | nil) :: boolean()
 def PetstoreClient.ResponseHeaders.get/2 (t() | map() | nil, String.t()) :: String.t() | nil
 def PetstoreClient.ResponseHeaders.get_all/2 (t() | map() | nil, String.t()) :: [String.t()]
 def PetstoreClient.ResponseHeaders.new/1 (t() | map() | nil) :: t()
+def PetstoreClient.SecretString.equal?/2 (t(), t()) :: boolean()
+def PetstoreClient.SecretString.expose/1 (t()) :: binary()
+def PetstoreClient.SecretString.new/1 (binary()) :: t()
 def PetstoreClient.ServerConfiguration.url/2 (t(), %{optional(String.t()) => String.t()}) :: String.t()
 def PetstoreClient.Servers.all/0 () :: [PetstoreClient.ServerConfiguration.t()]
 def PetstoreClient.Servers.by_name/1 (String.t()) :: PetstoreClient.ServerConfiguration.t()
@@ -3147,7 +3176,9 @@ defmodule PetstoreClient.Api.Options.GetPetByIdOptions
 defmodule PetstoreClient.Api.Options.GetPetByNameOptions
 defmodule PetstoreClient.Api.Options.GetPetByNoteOptions
 defmodule PetstoreClient.Api.Options.GetPetPassportOptions
+defmodule PetstoreClient.Api.Options.GetPetPhotoJpegOptions
 defmodule PetstoreClient.Api.Options.GetPetPhotoOptions
+defmodule PetstoreClient.Api.Options.GetPetPhotoPngOptions
 defmodule PetstoreClient.Api.Options.GetPetSummaryOptions
 defmodule PetstoreClient.Api.Options.GetPetTagOptions
 defmodule PetstoreClient.Api.Options.GetProjectOptions
@@ -3172,6 +3203,7 @@ defmodule PetstoreClient.Api.Options.ListPetNotesOptions
 defmodule PetstoreClient.Api.Options.ListPetOffsetsOptions
 defmodule PetstoreClient.Api.Options.ListPetPageNumbersOptions
 defmodule PetstoreClient.Api.Options.ListPetsAfterOptions
+defmodule PetstoreClient.Api.Options.LookupAccountOptions
 defmodule PetstoreClient.Api.Options.OptionsMemoOptions
 defmodule PetstoreClient.Api.Options.PatchMemoOptions
 defmodule PetstoreClient.Api.Options.PingHealthOptions
@@ -3212,7 +3244,9 @@ defmodule PetstoreClient.Api.PetApi
 defmodule PetstoreClient.Api.PetApiBehaviour
 defmodule PetstoreClient.Api.ProblemsApi
 defmodule PetstoreClient.Api.ProblemsApiBehaviour
+defmodule PetstoreClient.Api.ResponseHeaders.GetMemo404ResponseHeaders
 defmodule PetstoreClient.Api.ResponseHeaders.GetMemoResponseHeaders
+defmodule PetstoreClient.Api.ResponseHeaders.GetMemoServerResponseHeaders
 defmodule PetstoreClient.Api.ResponseHeaders.HeadMemoResponseHeaders
 defmodule PetstoreClient.Api.ResponseHeaders.ListPetFeedResponseHeaders
 defmodule PetstoreClient.Api.ResponseHeaders.OptionsMemoResponseHeaders
@@ -3595,6 +3629,7 @@ defmodule PetstoreClient.ObjectSerializer
 defmodule PetstoreClient.Page
 defmodule PetstoreClient.Paginator
 defmodule PetstoreClient.ResponseHeaders
+defmodule PetstoreClient.SecretString
 defmodule PetstoreClient.ServerConfiguration
 defmodule PetstoreClient.ServerSentEvent
 defmodule PetstoreClient.ServerVariable
@@ -3622,7 +3657,9 @@ defstruct PetstoreClient.Api.Options.ListPetPageNumbersOptions [:headers, :max_r
 defstruct PetstoreClient.Api.Options.ListPetsAfterOptions [:headers, :limit, :max_retries, :raw_query, :starting_after, :timeout]
 defstruct PetstoreClient.Api.PetApi [:api_client, :authenticator, :config, :scheme_authenticators]
 defstruct PetstoreClient.Api.ProblemsApi [:api_client, :authenticator, :config, :scheme_authenticators]
+defstruct PetstoreClient.Api.ResponseHeaders.GetMemo404ResponseHeaders [:retry_after, :x_request_id]
 defstruct PetstoreClient.Api.ResponseHeaders.GetMemoResponseHeaders [:x_archived, :x_expires_at, :x_labels, :x_revision]
+defstruct PetstoreClient.Api.ResponseHeaders.GetMemoServerResponseHeaders [:x_trace_id]
 defstruct PetstoreClient.Api.ResponseHeaders.HeadMemoResponseHeaders [:x_revision]
 defstruct PetstoreClient.Api.ResponseHeaders.ListPetFeedResponseHeaders [:link]
 defstruct PetstoreClient.Api.ResponseHeaders.OptionsMemoResponseHeaders [:allow]
@@ -3725,6 +3762,7 @@ defstruct PetstoreClient.Models.WireNameShapes [:a_b, :code, :parent, :type]
 defstruct PetstoreClient.Page [:items, :next_cursor, :result]
 defstruct PetstoreClient.Paginator [:base_url, :fetch, :has_more, :items, :kind, :next, :path, :start]
 defstruct PetstoreClient.ResponseHeaders [:lines]
+defstruct PetstoreClient.SecretString [:value]
 defstruct PetstoreClient.ServerConfiguration [:description, :name, :url_template, :variables]
 defstruct PetstoreClient.ServerSentEvent [:data, :event, :id, :raw, :retry]
 defstruct PetstoreClient.ServerVariable [:default_value, :description, :enum_values]

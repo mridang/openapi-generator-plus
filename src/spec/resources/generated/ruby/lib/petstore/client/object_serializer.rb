@@ -362,6 +362,8 @@ module Petstore::Client
       when Tod::TimeOfDay
         # 4.8: format: time → HH:MM:SS, plus .SSS when the milliseconds are not zero.
         format_time_of_day(value)
+      when SecretString
+        value.expose
       when BigDecimal
         decimal_to_plain(value)
       when IPAddr
@@ -458,6 +460,8 @@ module Petstore::Client
         nil
       when String, Integer, Float, TrueClass, FalseClass
         object
+      when SecretString
+        object.expose
       when Time, DateTime
         # Before the Date arm: DateTime is a Date subclass and would otherwise
         # be sent as Date#to_s without the canonical fractional seconds.
@@ -645,6 +649,10 @@ module Petstore::Client
       # silently). Aligns Ruby with Java/Kotlin/C#/Go/Swift/Rust which
       # throw on type mismatch — surfaces server-side bugs loudly.
       case return_type
+      when 'SecretString'
+        raise ArgumentError, "Expected String, got #{shown.class}: #{shown.inspect}" unless data.is_a?(String)
+
+        SecretString.new(data)
       when 'String'
         raise ArgumentError, "Expected String, got #{shown.class}: #{shown.inspect}" unless data.is_a?(String)
 

@@ -56,7 +56,7 @@ public record Account : global::System.Text.Json.Serialization.IJsonOnDeserializ
 
     /// <remarks>This property is write-only.</remarks>
     [JsonPropertyName("password")]
-    public string? Password { get; init; }
+    public SecretString? Password { get; init; }
 
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
@@ -84,7 +84,7 @@ public record Account : global::System.Text.Json.Serialization.IJsonOnDeserializ
                 ReferenceEquals(this, other)
                 || EqualityComparer<long?>.Default.Equals(this.Id, other.Id)
                     && EqualityComparer<string>.Default.Equals(this.Username, other.Username)
-                    && EqualityComparer<string?>.Default.Equals(this.Password, other.Password)
+                    && EqualityComparer<SecretString?>.Default.Equals(this.Password, other.Password)
             );
     }
 

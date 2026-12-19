@@ -1,3 +1,5 @@
+use Petstore::Client::SecretString
+
 module Petstore::Client::Models
   class Account < Dry::Struct
     ATTRIBUTE_MAP: Hash[Symbol, String]
@@ -11,6 +13,6 @@ module Petstore::Client::Models
     def with: (**untyped) -> Account
     attr_reader id: Integer?
     attr_reader username: String
-    attr_reader password: String?
+    attr_reader password: SecretString?
   end
 end
