@@ -76,6 +76,14 @@ public static class ObjectSerializerTest
             Assert.Equal("on-hold", ObjectSerializer.Stringify(Availability.OnHold));
         }
 
+        [Fact(DisplayName = "a password parameter is sent as its plain value and shows the placeholder in its text")]
+        public void APasswordParameterIsSentAsItsPlainValueAndShowsThePlaceholderInItsText()
+        {
+            var secret = new {{secretTypeName}}("hunter2");
+            Assert.Equal("hunter2", ObjectSerializer.Stringify(secret));
+            Assert.Equal("{{secretPlaceholder}}", secret.ToString());
+        }
+
         [Fact(DisplayName = "null returns empty string when stringified")]
         [Trait("bhv", "serializationobject110")]
         public void NullReturnsEmptyStringWhenStringified()

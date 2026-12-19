@@ -1002,6 +1002,8 @@ internal class ObjectSerializer(
     fun stringify(value: Any?): String {
         if (value == null) return ""
         return when (value) {
+            // A password parameter goes on the wire as the value it holds (D288).
+            is {{secretTypeName}} -> value.{{secretAccessor}}()
             is Boolean -> if (value) "true" else "false"
             is ByteArray -> Base64.getEncoder().encodeToString(value)
             is LocalDate -> DateTimeFormatter.ISO_LOCAL_DATE.format(value)
