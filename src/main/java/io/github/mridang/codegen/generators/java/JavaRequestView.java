@@ -181,6 +181,7 @@ public final class JavaRequestView {
                 item.put("partContentTypeLiteral", BetterJavaCodegen.escapeForJavaString(
                         param instanceof Map ? Objects.toString(((Map<?, ?>) param).get("partContentType"), "") : ""));
                 item.put("partHeaderLiterals", headerLiterals(d.valuePartHeaders()));
+                item.put("partNestedLiteral", JavaOperationView.nestedExpression(d.valuePartNested()));
             } else {
                 kind = truthy(d.valueFormAllowReserved()) ? "ReservedField" : "PlainField";
             }

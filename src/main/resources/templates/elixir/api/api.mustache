@@ -513,6 +513,11 @@ defmodule {{moduleName}}.Api.{{classname}} do
 {{#vendorExtensions.ex.modelBodies}}
     request_body = {{moduleName}}.ObjectSerializer.prepare_body({{{paramName}}}, {{moduleName}}.Models.{{dataType}})
 {{/vendorExtensions.ex.modelBodies}}
+{{#vendorExtensions.ex.orderedBodies}}
+    # An ordered multipart body (OpenAPI 3.2, D287): one unnamed part per item, each with the
+    # encoding of its position.
+    request_body = {:ordered_parts, {{moduleName}}.ValueSerializer.ordered_parts({{{.}}})}
+{{/vendorExtensions.ex.orderedBodies}}
 {{#vendorExtensions.ex.plainBodies}}
     request_body = {{{paramName}}}
 {{/vendorExtensions.ex.plainBodies}}

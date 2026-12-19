@@ -816,7 +816,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
     formBody.put("files", options.files());
     formBody.put(
         "metadata",
-        ValueSerializer.encodedPart(options.metadata(), "application/json", java.util.List.of()));
+        ValueSerializer.encodedPart(
+            options.metadata(), "application/json", java.util.List.of(), null));
 
     Integer callTimeout = options.timeout();
     Integer callMaxRetries = options.maxRetries();
@@ -1105,7 +1106,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
           ValueSerializer.encodedPart(
               options.caption(),
               "text/markdown",
-              java.util.List.of(java.util.Map.entry("X-Caption-Format", "commonmark"))));
+              java.util.List.of(java.util.Map.entry("X-Caption-Format", "commonmark")),
+              null));
     }
 
     Integer callTimeout = options.timeout();
@@ -5707,7 +5709,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
     if (options.labels() != null) {
       formBody.put(
           "labels",
-          ValueSerializer.encodedPart(options.labels(), "application/json", java.util.List.of()));
+          ValueSerializer.encodedPart(
+              options.labels(), "application/json", java.util.List.of(), null));
     }
 
     Integer callTimeout = options.timeout();

@@ -2,6 +2,7 @@ package io.github.mridang.codegen.generators.java;
 
 import com.samskivert.mustache.Mustache;
 import io.github.mridang.codegen.generators.OptionalBlock;
+import io.github.mridang.codegen.generators.operation.PositionalParts;
 import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.operation.DecidedCall;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
@@ -348,7 +349,79 @@ public final class JavaOperationView {
 
     /** The request body parameter, when the operation sends it as it is. */
     public List<CodegenParameter> directBody() {
-        return operation.getHasFormParams() ? List.of() : OptionalBlock.of(operation.bodyParam);
+        return operation.getHasFormParams() || isOrdered() ? List.of() : OptionalBlock.of(operation.bodyParam);
+    }
+
+    /**
+     * The ordered multipart body, when the operation sends one (D287): its argument name, the Java expressions of
+     * the leading positions' encodings joined with commas ({@code prefixText}) and of the later positions'
+     * encoding ({@code itemText}, {@code null} when none).
+     */
+    public List<Map<String, Object>> positionalBody() {
+        if (!isOrdered()) {
+            return List.of();
+        }
+        return List.of(PositionalParts.orderedRow(operation.bodyParam,
+                described -> partEncodingExpression(described), "", "null"));
+    }
+
+    private boolean isOrdered() {
+        return operation.bodyParam != null && operation.bodyParam.vendorExtensions != null
+                && Boolean.TRUE.equals(operation.bodyParam.vendorExtensions.get(PositionalParts.POSITIONAL));
+    }
+
+    /**
+     * The Java expression of a described nested encoding (#69): its named parts, its leading and later positions.
+     *
+     * @param nested the described nested encoding, or null
+     * @return the {@code ValueSerializer.nestedEncoding} call, or {@code null} when the part declares none
+     */
+    public static String nestedExpression(@Nullable final Object nested) {
+        if (!(nested instanceof Map)) {
+            return "null";
+        }
+        final Map<?, ?> described = (Map<?, ?>) nested;
+        final List<String> named = new ArrayList<>();
+        if (described.get(PositionalParts.NESTED_NAMED) instanceof Map) {
+            for (final Map.Entry<?, ?> entry : ((Map<?, ?>) described.get(PositionalParts.NESTED_NAMED)).entrySet()) {
+                named.add("java.util.Map.entry(\""
+                        + BetterJavaCodegen.escapeForJavaString(String.valueOf(entry.getKey())) + "\", "
+                        + partEncodingExpression(entry.getValue()) + ")");
+            }
+        }
+        final List<String> prefix = new ArrayList<>();
+        if (described.get(PositionalParts.NESTED_PREFIX) instanceof List) {
+            for (final Object position : (List<?>) described.get(PositionalParts.NESTED_PREFIX)) {
+                prefix.add(partEncodingExpression(position));
+            }
+        }
+        final Object item = described.get(PositionalParts.NESTED_ITEM);
+        return "ValueSerializer.nestedEncoding(java.util.Map.ofEntries(" + String.join(", ", named) + "), "
+                + "java.util.List.of(" + String.join(", ", prefix) + "), "
+                + (item == null ? "null" : partEncodingExpression(item)) + ")";
+    }
+
+    /** The {@code ValueSerializer.partEncoding} call of one described part encoding, with its literals escaped. */
+    private static String partEncodingExpression(@Nullable final Object described) {
+        final Map<?, ?> part = described instanceof Map ? (Map<?, ?>) described : Map.of();
+        final Object contentType = part.get("contentType");
+        final String type = contentType == null ? "null"
+                : "\"" + BetterJavaCodegen.escapeForJavaString(Objects.toString(contentType, "")) + "\"";
+        final List<String> entries = new ArrayList<>();
+        if (part.get("headers") instanceof List) {
+            for (final Object row : (List<?>) part.get("headers")) {
+                final Map<?, ?> header = (Map<?, ?>) row;
+                entries.add("java.util.Map.entry(\""
+                        + BetterJavaCodegen.escapeForJavaString(Objects.toString(header.get("name"), ""))
+                        + "\", \""
+                        + BetterJavaCodegen.escapeForJavaString(Objects.toString(header.get("value"), ""))
+                        + "\")");
+            }
+        }
+        final String nested = part.get(PositionalParts.NESTED) == null ? ""
+                : ", " + nestedExpression(part.get(PositionalParts.NESTED));
+        return "ValueSerializer.partEncoding(" + type + ", java.util.List.of(" + String.join(", ", entries) + ")"
+                + nested + ")";
     }
 
     /** One item when the operation sends no body. */

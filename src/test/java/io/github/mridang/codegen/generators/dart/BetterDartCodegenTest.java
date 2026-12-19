@@ -860,6 +860,16 @@ class BetterDartCodegenTest {
           p.vendorExtensions.put("partHeaders", List.of(Map.of("name", "X-A", "value", "1")));
         }))
         .containsEntry("formAssignment", "encodedPart(options.day, null, const <String, String>{ r'X-A': r'1' })");
+    final Map<String, Object> nested = Map.of("named",
+        Map.of("b", Map.of("contentType", "text/plain", "headers", List.of())));
+    assertThat(parameterForms(p -> {
+          p.isFormParam = true;
+          p.vendorExtensions.put("partEncoded", true);
+          p.vendorExtensions.put("partHeaders", List.of());
+          p.vendorExtensions.put("nested", nested);
+        }))
+        .containsEntry("formAssignment", "encodedPart(options.day, null, const <String, String>{  }, "
+            + DartOperationView.nestedExpression(nested) + ")");
   }
 
   @Test

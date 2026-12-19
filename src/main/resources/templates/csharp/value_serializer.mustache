@@ -135,10 +135,70 @@ internal static class ValueSerializer
     /// <param name="Value">The field value (possibly an <see cref="AllowReservedValue"/>).</param>
     /// <param name="ContentType">The declared part Content-Type, or null to keep the SDK's choice.</param>
     /// <param name="Headers">The declared part headers, in declaration order.</param>
+    /// <param name="Nested">The encoding of a nested multipart body inside the part, or null.</param>
     public sealed record EncodedPart(
         object Value,
         string? ContentType,
-        IReadOnlyList<KeyValuePair<string, string>> Headers);
+        IReadOnlyList<KeyValuePair<string, string>> Headers,
+        NestedEncoding? Nested = null);
+
+    /// <summary>The encoding of a nested multipart body (OpenAPI 3.2, one level, #69): by property name or position.</summary>
+    public sealed record NestedEncoding(
+        IReadOnlyDictionary<string, PartEncoding> Named,
+        IReadOnlyList<PartEncoding> Prefix,
+        PartEncoding? Item);
+
+    /// <summary>The encoding of one position of an ordered multipart body (OpenAPI 3.2, D287).</summary>
+    public sealed record PartEncoding(
+        string? ContentType,
+        IReadOnlyList<KeyValuePair<string, string>> Headers,
+        NestedEncoding? Nested = null);
+
+    /// <summary>Builds the nested encoding of a multipart part (#69).</summary>
+    public static NestedEncoding NestedEncodingOf(
+        IReadOnlyDictionary<string, PartEncoding> named,
+        IReadOnlyList<PartEncoding> prefix,
+        PartEncoding? item)
+    {
+        return new NestedEncoding(named, prefix, item);
+    }
+
+    /// <summary>The parts of an ordered multipart body, in order; each is its plain value or an EncodedPart.</summary>
+    public sealed record OrderedParts(IReadOnlyList<object?> Parts);
+
+    /// <summary>Builds the encoding of one position from its Content-Type and its headers, in declaration order.</summary>
+    public static PartEncoding PartEncodingOf(
+        string? contentType,
+        IEnumerable<(string Name, string Value)> headers,
+        NestedEncoding? nested = null)
+    {
+        return new PartEncoding(
+            contentType,
+            headers.Select(header => new KeyValuePair<string, string>(header.Name, header.Value)).ToList(),
+            nested);
+    }
+
+    /// <summary>
+    /// Pairs each item with the encoding of its position: the leading positions take <paramref name="prefix"/> in
+    /// order, and every later position takes <paramref name="item"/> (none when it is null).
+    /// </summary>
+    public static OrderedParts OrderedPartsOf<T>(
+        IEnumerable<T> items,
+        IReadOnlyList<PartEncoding> prefix,
+        PartEncoding? item)
+    {
+        List<object?> parts = [];
+        int index = 0;
+        foreach (T value in items)
+        {
+            PartEncoding? encoding = index < prefix.Count ? prefix[index] : item;
+            index++;
+            parts.Add(value is null || encoding is null
+                ? (object?)value
+                : new EncodedPart(value, encoding.ContentType, encoding.Headers, encoding.Nested));
+        }
+        return new OrderedParts(parts);
+    }
 
     /// <summary>
     /// Removes the <see cref="EncodedPart"/> and <see cref="AllowReservedValue"/>

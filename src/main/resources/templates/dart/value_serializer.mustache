@@ -128,11 +128,62 @@ Object? maybeAllowReserved(Object? value, bool allowReserved) {
 /// the multipart body builder, which writes [contentType] in place of the
 /// Content-Type it would choose and then each of [headers] in order; every
 /// other consumer of the form map uses [value] unchanged.
+/// The encoding of one position of an ordered multipart body (OpenAPI 3.2, D287): its
+/// Content-Type (null when none is declared) and its fixed part headers in order.
+class PartEncoding {
+  const PartEncoding(this.contentType, this.headers, [this.nested]);
+
+  final String? contentType;
+  final Map<String, String> headers;
+
+  /// The encoding of this part's own nested multipart body (OpenAPI 3.2, one level, #69), or null.
+  final NestedEncoding? nested;
+}
+
+/// The encoding of a nested multipart body (OpenAPI 3.2, one level, #69): by property name in [named],
+/// or by position in [prefix] and [item] for a positional body.
+class NestedEncoding {
+  const NestedEncoding(this.named, this.prefix, this.item);
+
+  final Map<String, PartEncoding> named;
+  final List<PartEncoding> prefix;
+  final PartEncoding? item;
+}
+
+/// The parts of an ordered multipart body, in order; each part is its plain value or an
+/// [EncodedPart] carrying the encoding of its position.
+class OrderedParts {
+  const OrderedParts(this.parts);
+
+  final List<Object?> parts;
+}
+
+/// Pairs each item with the encoding of its position: the leading positions take [prefix] in
+/// order, and every later position takes [item] (no encoding when it is null).
+OrderedParts orderedParts(
+  List<Object?> items,
+  List<PartEncoding> prefix,
+  PartEncoding? item,
+) {
+  final parts = <Object?>[];
+  for (var index = 0; index < items.length; index++) {
+    final value = items[index];
+    final encoding = index < prefix.length ? prefix[index] : item;
+    parts.add(value == null || encoding == null
+        ? value
+        : EncodedPart(value, encoding.contentType, encoding.headers, encoding.nested));
+  }
+  return OrderedParts(parts);
+}
+
 class EncodedPart {
   /// Creates the wrapper for the field [value] (a list applies the encoding
   /// to each item), its declared [contentType] (null keeps the chosen one)
   /// and its part [headers] in declaration order.
-  const EncodedPart(this.value, this.contentType, this.headers);
+  const EncodedPart(this.value, this.contentType, this.headers, [this.nested]);
+
+  /// The nested multipart encoding of the part, or null when it declares none (#69).
+  final NestedEncoding? nested;
 
   /// The field value the part carries.
   final Object value;
@@ -150,11 +201,12 @@ class EncodedPart {
 /// Returns null for a null value (the field is omitted), the wrapper
 /// otherwise.
 Object? encodedPart(
-    Object? value, String? contentType, Map<String, String> headers) {
+    Object? value, String? contentType, Map<String, String> headers,
+    [NestedEncoding? nested]) {
   if (value == null) {
     return null;
   }
-  return EncodedPart(value, contentType, headers);
+  return EncodedPart(value, contentType, headers, nested);
 }
 
 /// The RFC 6265 cookie-octet set, the same grammar the operation cookie block

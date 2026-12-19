@@ -239,6 +239,9 @@ pub(crate) struct InvokeApiParams<'a> {
     /// extension, RFC 5987 filename handling, non-ASCII field-name UTF-8
     /// preservation) is performed by the API client's `serialize_multipart_body`.
     pub multipart: Option<Vec<(String, MultipartValue)>>,
+    /// Ordered multipart/form-data parts (OpenAPI 3.2, D287): one unnamed part per
+    /// item, each with the encoding of its position. When set, `body` is ignored.
+    pub ordered_multipart: Option<Vec<MultipartValue>>,
     pub accepts: Vec<&'a str>,
     pub content_type: &'a str,
     pub return_type: &'a str,
@@ -275,6 +278,7 @@ struct StreamCall {
     body: Option<Vec<u8>>,
     source: Option<BodySource>,
     multipart: Option<Vec<(String, MultipartValue)>>,
+    ordered_multipart: Option<Vec<MultipartValue>>,
     accepts: Vec<String>,
     content_type: String,
     return_type: String,
@@ -302,6 +306,7 @@ impl StreamCall {
             body: params.body,
             source: params.source,
             multipart: params.multipart,
+            ordered_multipart: params.ordered_multipart,
             accepts: params.accepts.iter().map(|a| a.to_string()).collect(),
             content_type: params.content_type.to_string(),
             return_type: params.return_type.to_string(),
@@ -329,6 +334,7 @@ impl StreamCall {
             body: self.body.clone(),
             source: self.source.clone(),
             multipart: self.multipart.clone(),
+            ordered_multipart: self.ordered_multipart.clone(),
             accepts: self.accepts.iter().map(String::as_str).collect(),
             content_type: &self.content_type,
             return_type: &self.return_type,
@@ -807,6 +813,22 @@ impl BaseApi {
             } else {
                 Some(RequestBody::Multipart(fields))
             }
+        } else if let Some(parts) = params.ordered_multipart {
+            remove_header(&mut headers, "Content-Type");
+            if params.content_type != "multipart/form-data"
+                && params.content_type.starts_with("multipart/")
+            {
+                insert_header(
+                    &mut headers,
+                    "Content-Type".to_string(),
+                    params.content_type.to_string(),
+                );
+            }
+            if parts.is_empty() {
+                None
+            } else {
+                Some(RequestBody::OrderedMultipart(parts))
+            }
         } else if let Some(source) = params.source {
             /* A raw binary body is sent unchanged as it is read; nothing is serialized. */
             Some(RequestBody::Source(source))
@@ -831,6 +853,9 @@ impl BaseApi {
         let replayable = match &serialized_body {
             Some(RequestBody::Multipart(fields)) => {
                 fields.iter().all(|(_, value)| value.is_replayable())
+            }
+            Some(RequestBody::OrderedMultipart(parts)) => {
+                parts.iter().all(|value| value.is_replayable())
             }
             Some(RequestBody::Source(source)) => source.is_replayable(),
             _ => true,
@@ -2100,6 +2125,7 @@ mod tests {
             header_params,
             body: None,
             multipart: None,
+            ordered_multipart: None,
             source: None,
             accepts: vec!["application/json"],
             content_type: "application/json",
@@ -2194,6 +2220,7 @@ mod tests {
             header_params: HashMap::new(),
             body: None,
             multipart: None,
+            ordered_multipart: None,
             source: None,
             accepts: vec!["application/json"],
             content_type: "application/json",
@@ -2286,6 +2313,7 @@ mod tests {
             header_params: HashMap::new(),
             body: None,
             multipart: None,
+            ordered_multipart: None,
             source: None,
             accepts: vec!["application/json"],
             content_type: "application/json",
@@ -2346,6 +2374,7 @@ mod tests {
             header_params: HashMap::new(),
             body: None,
             multipart: None,
+            ordered_multipart: None,
             source: None,
             accepts: vec!["application/json"],
             content_type: "application/json",
@@ -2484,6 +2513,7 @@ mod tests {
             header_params,
             body: None,
             multipart: None,
+            ordered_multipart: None,
             source: None,
             accepts: vec!["application/json"],
             content_type: "application/json",
@@ -3077,6 +3107,7 @@ mod tests {
             header_params: HashMap::new(),
             body: None,
             multipart: None,
+            ordered_multipart: None,
             source: None,
             accepts: vec!["text/plain"],
             content_type: "application/json",

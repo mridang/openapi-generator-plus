@@ -412,6 +412,7 @@ mod tests {
 
     fn params() -> InvokeApiParams<'static> {
         InvokeApiParams {
+            ordered_multipart: None,
             operation: "TestApi.test",
             method: "GET",
             path: "/items/7",

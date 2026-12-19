@@ -5,6 +5,7 @@ import static io.github.mridang.codegen.generators.elixir.ElixirTemplateView.isS
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
+import io.github.mridang.codegen.generators.operation.PositionalParts;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -328,7 +329,83 @@ public final class ElixirOperationBlocks {
 
     public List<CodegenParameter> plainBodies() {
         final CodegenParameter body = bodyParameter();
-        return OptionalBlock.of(!formBody() && body != null && !body.isBinary && !body.isModel ? body : null);
+        return OptionalBlock.of(!formBody() && body != null && !body.isBinary && !body.isModel
+                && !PositionalParts.isOrdered(body) ? body : null);
+    }
+
+    /**
+     * The arguments of the ordered multipart body (D287): the items, the encoding of each leading position and of the
+     * later positions. Empty when the body is not ordered.
+     */
+    public List<String> orderedBodies() {
+        final CodegenParameter body = bodyParameter();
+        if (formBody() || body == null || !PositionalParts.isOrdered(body)) {
+            return List.of();
+        }
+        final List<String> prefix = new ArrayList<>();
+        for (Map<String, Object> described : PositionalParts.prefixOf(body)) {
+            prefix.add(encodingExpression(described));
+        }
+        final Map<String, Object> later = PositionalParts.itemOf(body);
+        return List.of(body.paramName + ", [" + String.join(", ", prefix) + "], "
+                + (later == null ? "nil" : encodingExpression(later)));
+    }
+
+    /** The {content_type, headers} tuple of one described part encoding, with its literals escaped. */
+    private static String encodingExpression(Map<String, Object> described) {
+        final Object contentType = described.get("contentType");
+        final String type = contentType == null ? "nil" : "\"" + escapeElixirLiteral(contentType.toString()) + "\"";
+        final List<String> pairs = new ArrayList<>();
+        if (described.get("headers") instanceof List) {
+            for (Object row : (List<?>) described.get("headers")) {
+                final Map<?, ?> header = (Map<?, ?>) row;
+                pairs.add("{\"" + escapeElixirLiteral(String.valueOf(header.get("name"))) + "\", \""
+                        + escapeElixirLiteral(String.valueOf(header.get("value"))) + "\"}");
+            }
+        }
+        final Object nested = described.get(PositionalParts.NESTED);
+        return "{" + type + ", [" + String.join(", ", pairs) + "]" + (nested == null ? "" : ", " + nestedExpression(nested))
+                + "}";
+    }
+
+    /**
+     * The Elixir map of a described nested encoding (OpenAPI 3.2, #69): its named properties, its leading and later
+     * positions.
+     *
+     * @param nested the described nested encoding, or null
+     * @return the map literal, or {@code "nil"}
+     */
+    public static String nestedExpression(@Nullable final Object nested) {
+        if (!(nested instanceof Map)) {
+            return "nil";
+        }
+        final Map<?, ?> described = (Map<?, ?>) nested;
+        final List<String> named = new ArrayList<>();
+        if (described.get(PositionalParts.NESTED_NAMED) instanceof Map) {
+            for (Map.Entry<?, ?> entry : ((Map<?, ?>) described.get(PositionalParts.NESTED_NAMED)).entrySet()) {
+                named.add("\"" + escapeElixirLiteral(String.valueOf(entry.getKey())) + "\" => "
+                        + encodingExpression(asStringMap(entry.getValue())));
+            }
+        }
+        final List<String> prefix = new ArrayList<>();
+        if (described.get(PositionalParts.NESTED_PREFIX) instanceof List) {
+            for (Object position : (List<?>) described.get(PositionalParts.NESTED_PREFIX)) {
+                prefix.add(encodingExpression(asStringMap(position)));
+            }
+        }
+        final Object item = described.get(PositionalParts.NESTED_ITEM);
+        return "%{named: %{" + String.join(", ", named) + "}, prefix: [" + String.join(", ", prefix) + "], item: "
+                + (item == null ? "nil" : encodingExpression(asStringMap(item))) + "}";
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> asStringMap(@Nullable final Object value) {
+        return value instanceof Map ? (Map<String, Object>) value : Map.of();
+    }
+
+    /** Escapes a value for a double-quoted Elixir string literal. */
+    private static String escapeElixirLiteral(String value) {
+        return value.replace("\\", "\\\\").replace("\"", "\\\"").replace("#{", "\\#{");
     }
 
     public List<Boolean> contentTypeSelections() {

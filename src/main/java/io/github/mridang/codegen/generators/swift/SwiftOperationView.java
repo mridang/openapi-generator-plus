@@ -13,6 +13,7 @@ import java.util.stream.Collectors;
 import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.operation.DecidedArgumentSlot;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
+import io.github.mridang.codegen.generators.operation.PositionalParts;
 import java.util.function.UnaryOperator;
 import org.openapitools.codegen.CodegenParameter;
 import javax.annotation.Nullable;
@@ -231,8 +232,83 @@ public final class SwiftOperationView {
 
     /** The name of the body argument, when the request has one and no form fields. */
     public List<String> bodyRequests() {
-        return OptionalBlock.of(
-                operation.getHasFormParams() || operation.bodyParam == null ? null : operation.bodyParam.paramName);
+        if (operation.getHasFormParams() || operation.bodyParam == null) {
+            return List.of();
+        }
+        if (PositionalParts.isOrdered(operation.bodyParam)) {
+            return List.of(orderedExpression(operation.bodyParam));
+        }
+        return List.of(operation.bodyParam.paramName);
+    }
+
+    /** The Swift expression of an ordered multipart body (D287): its items with the encoding of each position. */
+    private static String orderedExpression(CodegenParameter body) {
+        final List<String> prefix = new ArrayList<>();
+        for (Map<String, Object> described : PositionalParts.prefixOf(body)) {
+            prefix.add(partEncodingExpression(described));
+        }
+        final Map<String, Object> later = PositionalParts.itemOf(body);
+        return "ValueSerializer.orderedParts(" + body.paramName + ", prefix: [" + String.join(", ", prefix)
+                + "], item: " + (later == null ? "nil" : partEncodingExpression(later)) + ")";
+    }
+
+    /** The PartEncoding literal of one described part encoding, with its literals escaped. */
+    private static String partEncodingExpression(Map<String, Object> described) {
+        final Object contentType = described.get("contentType");
+        final String type = contentType == null ? "nil" : "\"" + escapeSwiftLiteral(contentType.toString()) + "\"";
+        final List<String> pairs = new ArrayList<>();
+        if (described.get("headers") instanceof List) {
+            for (Object row : (List<?>) described.get("headers")) {
+                final Map<?, ?> header = (Map<?, ?>) row;
+                pairs.add("(name: \"" + escapeSwiftLiteral(String.valueOf(header.get("name"))) + "\", value: \""
+                        + escapeSwiftLiteral(String.valueOf(header.get("value"))) + "\")");
+            }
+        }
+        final String nested = described.get(PositionalParts.NESTED) == null ? ""
+                : ", nested: " + nestedExpression(described.get(PositionalParts.NESTED));
+        return "ValueSerializer.PartEncoding(contentType: " + type + ", headers: [" + String.join(", ", pairs) + "]"
+                + nested + ")";
+    }
+
+    /**
+     * The Swift expression of a described nested encoding (OpenAPI 3.2, #69): its named properties, its leading and
+     * later positions.
+     *
+     * @param nested the described nested encoding, or null
+     * @return the ValueSerializer.NestedEncoding initializer, or {@code "nil"}
+     */
+    public static String nestedExpression(@Nullable final Object nested) {
+        if (!(nested instanceof Map)) {
+            return "nil";
+        }
+        final Map<?, ?> described = (Map<?, ?>) nested;
+        final List<String> named = new ArrayList<>();
+        if (described.get(PositionalParts.NESTED_NAMED) instanceof Map) {
+            for (Map.Entry<?, ?> entry : ((Map<?, ?>) described.get(PositionalParts.NESTED_NAMED)).entrySet()) {
+                named.add("\"" + escapeSwiftLiteral(String.valueOf(entry.getKey())) + "\": "
+                        + partEncodingExpression(asStringMap(entry.getValue())));
+            }
+        }
+        final List<String> prefix = new ArrayList<>();
+        if (described.get(PositionalParts.NESTED_PREFIX) instanceof List) {
+            for (Object position : (List<?>) described.get(PositionalParts.NESTED_PREFIX)) {
+                prefix.add(partEncodingExpression(asStringMap(position)));
+            }
+        }
+        final Object item = described.get(PositionalParts.NESTED_ITEM);
+        return "ValueSerializer.NestedEncoding(named: [" + (named.isEmpty() ? ":" : String.join(", ", named))
+                + "], prefix: [" + String.join(", ", prefix) + "], item: "
+                + (item == null ? "nil" : partEncodingExpression(asStringMap(item))) + ")";
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> asStringMap(@Nullable final Object value) {
+        return value instanceof Map ? (Map<String, Object>) value : Map.of();
+    }
+
+    /** Escapes a value for a double-quoted Swift string literal. */
+    private static String escapeSwiftLiteral(String value) {
+        return value.replace("\\", "\\\\").replace("\"", "\\\"");
     }
 
     /** One item when the request body is always the form fields. */

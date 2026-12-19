@@ -2,6 +2,7 @@ package io.github.mridang.codegen.generators.node;
 
 import io.github.mridang.codegen.generators.model.SharedModelGenerator;
 import io.github.mridang.codegen.generators.model.TypeNode;
+import io.github.mridang.codegen.generators.operation.PositionalParts;
 import io.github.mridang.codegen.generators.operation.SuccessResponses;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
@@ -23,10 +24,7 @@ import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import java.nio.file.Path;
 import com.samskivert.mustache.Escapers;
-import io.github.mridang.codegen.generators.model.DocText;
-import io.swagger.v3.oas.models.ExternalDocumentation;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -36,11 +34,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import java.util.SortedSet;
-import java.util.TreeMap;
-import java.util.TreeSet;
 import java.util.stream.Collectors;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
@@ -51,14 +45,11 @@ import io.github.mridang.codegen.generators.operation.DecidedPagination;
 import io.github.mridang.codegen.generators.operation.DecidedStream;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
-import org.openapitools.codegen.SupportingFile;
 import org.openapitools.codegen.CodegenModel;
 import org.openapitools.codegen.CodegenProperty;
 import org.openapitools.codegen.model.ModelMap;
 import org.openapitools.codegen.model.ModelsMap;
 import org.openapitools.codegen.model.OperationsMap;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * Generates a TypeScript API client that uses the Fetch API for
@@ -71,15 +62,11 @@ import org.slf4j.LoggerFactory;
 @SuppressWarnings("unused")
 public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFileEmitter {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(BetterNodeCodegen.class);
-
-    /** {@inheritDoc} */
     @Override
     protected String errorSchemaTemplate() {
         return "errors/schema-error.mustache";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String errorSchemaFilePath(String className) {
         return Path.of(outputFolder, "src", "errors", NamingConvention.KEBAB_CASE.apply(className) + ".ts")
@@ -126,43 +113,36 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         return NodeModelDescriptor.DESCRIPTOR;
     }
 
-    /** Returns the generator name used to select this codegen via the {@code -g} flag. */
     @Override
     public String getName() {
         return "node-plus";
     }
 
-    /** Returns a short description shown in the help output. */
     @Override
     public String getHelp() {
         return "Generates a minimal TypeScript client using the Fetch API.";
     }
 
-    /** {@inheritDoc} */
     @Override
     public GeneratorLanguage generatorLanguage() {
         return GeneratorLanguage.TYPESCRIPT;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getTestFixturesDir() {
         return "test/fixtures";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getSpecDir() {
         return "spec";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getFormatterDockerImage() {
         return "node:24-slim@sha256:242549cd46785b480c832479a730f4f2a20865d61ea2e404fdb2a5c3d3b73ecf";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String[] getFormatterCommands() {
         return new String[] {
@@ -177,7 +157,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         };
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getSourceFolder() {
         return "src";
@@ -646,13 +625,11 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                 .put("tsString", (fragment, writer) -> writer.write(toStringLiteral(fragment.execute())));
     }
 
-    /** {@inheritDoc} */
     @Override
     protected boolean hasOpenTelemetryAdapter() {
         return true;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected boolean filtersOptionsOnlyModelImports() {
         return true;
@@ -811,7 +788,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         if (stream == null) {
             return false;
         }
-        final Object decorators = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
+        final Object decorators = op.vendorExtensions.get("op");
         if (!(decorators instanceof Map)) {
             return false;
         }
@@ -1037,7 +1014,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             present.add(imp.get("className"));
         }
         for (final CodegenOperation op : ops) {
-            final Object deco = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
+            final Object deco = op.vendorExtensions.get("op");
             if (!(deco instanceof Map)) {
                 continue;
             }
@@ -1087,7 +1064,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             if (op.returnType != null) {
                 types.add(op.returnType);
             }
-            final Object deco = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
+            final Object deco = op.vendorExtensions.get("op");
             if (deco instanceof Map) {
                 final Object fields = ((Map<String, Object>) deco).get("requestWrapperFields");
                 if (fields instanceof List) {
@@ -1215,13 +1192,85 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         final String first = "'" + (consumes == null ? "" : consumes.toString()) + "'";
         text.put("contentType", selector ? "requestContentType ?? " + first : first);
         final CodegenParameter body = form ? null : op.bodyParam;
-        text.put("bodyArgument", form ? (selector ? "requestBody" : "formBody") : body == null ? "null" : body.paramName);
+        text.put("bodyArgument", form ? (selector ? "requestBody" : "formBody")
+                : body == null ? "null" : orderedBodyArgument(body));
         final Object members = nodeOpFlag(op, "successResponses");
         for (final Object entry : members instanceof List ? (List<?>) members : List.of()) {
             @SuppressWarnings("unchecked")
             final Map<String, Object> member = (Map<String, Object>) entry;
             writeMemberText(member);
         }
+    }
+
+    /**
+     * The body argument of the request call: the ordered multipart parts (D287) built from the body's positional table,
+     * or the body parameter itself.
+     */
+    static String orderedBodyArgument(CodegenParameter body) {
+        if (!PositionalParts.isOrdered(body)) {
+            return body.paramName;
+        }
+        final List<String> prefix = new ArrayList<>();
+        for (Map<String, Object> described : PositionalParts.prefixOf(body)) {
+            prefix.add(partEncodingExpression(described));
+        }
+        final Map<String, Object> later = PositionalParts.itemOf(body);
+        return "ValueSerializer.orderedParts(" + body.paramName + ", [" + String.join(", ", prefix) + "], "
+                + (later == null ? "null" : partEncodingExpression(later)) + ")";
+    }
+
+    /** The object literal of one described part encoding, with its literals escaped. */
+    private static String partEncodingExpression(Map<String, Object> described) {
+        final Object contentType = described.get("contentType");
+        final String type = contentType == null ? "null" : "'" + escapeNodeLiteral(contentType.toString()) + "'";
+        final List<String> pairs = new ArrayList<>();
+        if (described.get("headers") instanceof List) {
+            for (Object row : (List<?>) described.get("headers")) {
+                final Map<?, ?> header = (Map<?, ?>) row;
+                pairs.add("['" + escapeNodeLiteral(String.valueOf(header.get("name"))) + "', '"
+                        + escapeNodeLiteral(String.valueOf(header.get("value"))) + "']");
+            }
+        }
+        final String nested = described.get(PositionalParts.NESTED) == null ? ""
+                : ", nested: " + nestedExpression(described.get(PositionalParts.NESTED));
+        return "{ contentType: " + type + ", headers: [" + String.join(", ", pairs) + "]" + nested + " }";
+    }
+
+    /**
+     * The TypeScript expression of a described nested encoding (OpenAPI 3.2, #69): its named properties, its leading
+     * and later positions.
+     *
+     * @param nested the described nested encoding
+     * @return the {@code ValueSerializer.nestedEncoding} call
+     */
+    public static String nestedExpression(final Object nested) {
+        final Map<?, ?> described = (Map<?, ?>) nested;
+        final List<String> named = new ArrayList<>();
+        if (described.get(PositionalParts.NESTED_NAMED) instanceof Map) {
+            for (Map.Entry<?, ?> entry : ((Map<?, ?>) described.get(PositionalParts.NESTED_NAMED)).entrySet()) {
+                named.add("'" + escapeNodeLiteral(String.valueOf(entry.getKey())) + "': "
+                        + partEncodingExpression(asStringMap(entry.getValue())));
+            }
+        }
+        final List<String> prefix = new ArrayList<>();
+        if (described.get(PositionalParts.NESTED_PREFIX) instanceof List) {
+            for (Object position : (List<?>) described.get(PositionalParts.NESTED_PREFIX)) {
+                prefix.add(partEncodingExpression(asStringMap(position)));
+            }
+        }
+        final Object item = described.get(PositionalParts.NESTED_ITEM);
+        return "ValueSerializer.nestedEncoding({ " + String.join(", ", named) + " }, [" + String.join(", ", prefix)
+                + "], " + (item == null ? "null" : partEncodingExpression(asStringMap(item))) + ")";
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> asStringMap(final Object value) {
+        return value instanceof Map ? (Map<String, Object>) value : Map.of();
+    }
+
+    /** Escapes a value for a single-quoted TypeScript string literal. */
+    private static String escapeNodeLiteral(String value) {
+        return value.replace("\\", "\\\\").replace("'", "\\'");
     }
 
     /** The condition and the two decoding expressions of one of several success responses. */
@@ -1299,9 +1348,11 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             final Map<?, ?> entry = (Map<?, ?>) header;
             headers.add("['" + entry.get("name") + "', '" + entry.get("value") + "']");
         }
+        final Object nested = decided.valuePartNested();
+        final String nestedArg = nested == null ? "" : ", " + nestedExpression(nested);
         return "ValueSerializer.encodedPart(" + value + ", "
                 + (contentType == null || "".equals(contentType) ? "null" : "'" + contentType + "'")
-                + ", [" + String.join(", ", headers) + "])";
+                + ", [" + String.join(", ", headers) + "]" + nestedArg + ")";
     }
 
     private static String styledValue(CodegenParameter parameter, String value, String location, String joining) {
@@ -1574,9 +1625,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         if (op == null) {
             return;
         }
-        if (op.vendorExtensions == null) {
-            op.vendorExtensions = new HashMap<>();
-        }
         final Object opDecoObj = op.vendorExtensions.get("op");
         if (!(opDecoObj instanceof Map)) {
             return;
@@ -1805,7 +1853,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         });});
     }
 
-    /** {@inheritDoc} */
     @Override
     protected void planOAuthTestFiles() {
         filePlan.when(FileCondition.TESTS, () -> {
@@ -1826,19 +1873,16 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         return importMap;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getAuthDir() {
         return "src/auth";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getOAuthDir() {
         return "src/auth/oauth";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String toAuthFilename(String stem) {
         return stem.replace('_', '-') + ".ts";
@@ -2151,7 +2195,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         context.put("hasAuthField", false);
     }
 
-    /** {@inheritDoc} */
     @Override
     protected boolean completeOptions(DecidedOptions options) {
         final CodegenOperation op = options.operation();
@@ -2206,14 +2249,12 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         return true;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getOptionsFilePath(String operationId, String optionsClassName) {
         final String fileName = NamingConvention.KEBAB_CASE.apply(optionsClassName);
         return Path.of(outputFolder, "src", "api", "options", fileName + ".ts").toString();
     }
 
-    /** {@inheritDoc} */
     @Override
     public void postProcess() {
         /* The shared pass writes the barrel only when an Options file exists; the
@@ -2224,7 +2265,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         super.postProcess();
     }
 
-    /** {@inheritDoc} */
     @Override
     public void emitBarrelFiles(List<Map<String, String>> optionsFiles) {
         final List<String> classNames = new ArrayList<>();
@@ -2264,9 +2304,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             if (property.defaultValue != null && property.defaultValue.matches("-?\\d+")) {
                 property.defaultValue = property.defaultValue + "n";
             }
-        }
-        if (property.dataType != null && property.dataType.contains("bigint")) {
-            property.vendorExtensions.put("hasBigint", true);
         }
         markBigint(property.items);
     }
@@ -2321,9 +2358,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                 declaredInlineEnums.putIfAbsent(name, values);
             }
         }
-        if (op.vendorExtensions == null) {
-            op.vendorExtensions = new HashMap<>();
-        }
         final Object existing = op.vendorExtensions.get("op");
         @SuppressWarnings("unchecked")
         final Map<String, Object> deco =
@@ -2369,13 +2403,11 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         }
     }
 
-    /** The imports of every model file come from the shared generator's plan. */
     @Override
     protected boolean plansModelImports() {
         return true;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected List<String> templateUses(
             final DecidedModel view, final Map<ModelId, DecidedModel> all) {
@@ -2446,7 +2478,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         return result;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected ResponseHeaderDialect responseHeaderDialect() {
         /* A header is text on the wire, so a format the kind does not parse (a date, a uuid) stays a

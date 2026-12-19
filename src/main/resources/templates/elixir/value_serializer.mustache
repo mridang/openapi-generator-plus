@@ -238,9 +238,40 @@ defmodule {{moduleName}}.ValueSerializer do
     The value, wrapped unless it is `nil`.
   """
   @spec encoded_part(term(), String.t() | nil, [{String.t(), String.t()}]) ::
-          {:encoded_part, term(), String.t() | nil, [{String.t(), String.t()}]} | nil
-  def encoded_part(nil, _content_type, _headers), do: nil
-  def encoded_part(value, content_type, headers), do: {:encoded_part, value, content_type, headers}
+          {:encoded_part, term(), String.t() | nil, [{String.t(), String.t()}], map() | nil} | nil
+  def encoded_part(value, content_type, headers), do: encoded_part(value, content_type, headers, nil)
+
+  @doc """
+  Wraps a multipart field value like `encoded_part/3`, and attaches the nested encoding (OpenAPI 3.2, one level,
+  #69) of the part's own multipart body, or `nil` when the part has none.
+  """
+  def encoded_part(nil, _content_type, _headers, _nested), do: nil
+  def encoded_part(value, content_type, headers, nested), do: {:encoded_part, value, content_type, headers, nested}
+
+  @doc """
+  The nested encoding of a multipart part (OpenAPI 3.2, one level, #69): the encodings of its named properties, or of
+  its leading and later positions for a positional body. An encoding is `{content_type, headers}`.
+  """
+  def nested_encoding(named, prefix, item), do: %{named: named, prefix: prefix, item: item}
+
+  @doc """
+  Pairs each item of an ordered multipart body (OpenAPI 3.2, D287) with the encoding of its position:
+  the leading positions take the `prefix` encodings in order and every later position takes `item`
+  (no encoding when it is `nil`). An encoding is `{content_type, headers}`.
+  """
+  def ordered_parts(items, prefix, item) do
+    parts =
+      items
+      |> Enum.with_index()
+      |> Enum.map(fn {value, index} -> wrap_ordered_part(value, Enum.at(prefix, index, item)) end)
+
+    {:ordered_parts, parts}
+  end
+
+  defp wrap_ordered_part(nil, _encoding), do: nil
+  defp wrap_ordered_part(value, nil), do: value
+  defp wrap_ordered_part(value, {content_type, headers}), do: encoded_part(value, content_type, headers)
+  defp wrap_ordered_part(value, {content_type, headers, nested}), do: encoded_part(value, content_type, headers, nested)
 
   @doc """
   Percent-encode a query value while leaving RFC 3986 reserved characters

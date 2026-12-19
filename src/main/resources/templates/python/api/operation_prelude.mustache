@@ -144,13 +144,17 @@
 {{/vendorExtensions.py.formStyled}}
 {{#vendorExtensions.py.formField}}
         {{{vendorExtensions.decided.paramText.formGuard}}}
-            body['{{{vendorExtensions.wireLiteral}}}'] = {{#vendorExtensions.py.partEncoded}}ValueSerializer.encoded_part({{/vendorExtensions.py.partEncoded}}{{#vendorExtensions.py.formReservedValue}}ValueSerializer.maybe_allow_reserved(options.{{paramName}}, True){{/vendorExtensions.py.formReservedValue}}{{#vendorExtensions.py.formPlainValue}}options.{{paramName}}{{/vendorExtensions.py.formPlainValue}}{{#vendorExtensions.py.partEncoded}}, {{#vendorExtensions.py.partTyped}}'{{{vendorExtensions.param.partContentType}}}'{{/vendorExtensions.py.partTyped}}{{#vendorExtensions.py.partUntyped}}None{{/vendorExtensions.py.partUntyped}}, { {{#vendorExtensions.py.partHeaders}}'{{name}}': '{{{value}}}'{{{separator}}}{{/vendorExtensions.py.partHeaders}} }){{/vendorExtensions.py.partEncoded}}
+            body['{{{vendorExtensions.wireLiteral}}}'] = {{#vendorExtensions.py.partEncoded}}ValueSerializer.encoded_part({{/vendorExtensions.py.partEncoded}}{{#vendorExtensions.py.formReservedValue}}ValueSerializer.maybe_allow_reserved(options.{{paramName}}, True){{/vendorExtensions.py.formReservedValue}}{{#vendorExtensions.py.formPlainValue}}options.{{paramName}}{{/vendorExtensions.py.formPlainValue}}{{#vendorExtensions.py.partEncoded}}, {{#vendorExtensions.py.partTyped}}'{{{vendorExtensions.param.partContentType}}}'{{/vendorExtensions.py.partTyped}}{{#vendorExtensions.py.partUntyped}}None{{/vendorExtensions.py.partUntyped}}, { {{#vendorExtensions.py.partHeaders}}'{{name}}': '{{{value}}}'{{{separator}}}{{/vendorExtensions.py.partHeaders}} }, {{{vendorExtensions.py.partNestedLiteral}}}){{/vendorExtensions.py.partEncoded}}
 {{/vendorExtensions.py.formField}}
 {{/formParams}}
 {{/vendorExtensions.py.formBody}}
 {{#vendorExtensions.py.plainBody}}
         body = {{#vendorExtensions.py.bodyNames}}{{.}}{{/vendorExtensions.py.bodyNames}}{{#vendorExtensions.py.noBody}}None{{/vendorExtensions.py.noBody}}
 {{/vendorExtensions.py.plainBody}}
+{{#vendorExtensions.py.orderedTable}}
+        {{argName}}_ordered = ValueSerializer.ordered_parts({{argName}}, [{{{prefixText}}}], {{{itemText}}})
+        body = {{argName}}_ordered
+{{/vendorExtensions.py.orderedTable}}
 {{#vendorExtensions.py.contentTypeChoice}}
         # This operation declares more than one request content type. The
         # optional request_content_type selector overrides the Content-Type

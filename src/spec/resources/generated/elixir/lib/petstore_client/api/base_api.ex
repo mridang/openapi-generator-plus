@@ -1203,6 +1203,7 @@ defmodule PetstoreClient.Api.BaseApi do
   defp replayable?(body) when is_function(body), do: false
   defp replayable?(%_{}), do: false
   defp replayable?(parts) when is_list(parts), do: Enum.all?(parts, &part_replayable?/1)
+  defp replayable?({:ordered_parts, parts}), do: Enum.all?(parts, &part_replayable?/1)
   defp replayable?(_body), do: true
 
   # A multipart body is replayable when every file part in it is.
@@ -1210,7 +1211,7 @@ defmodule PetstoreClient.Api.BaseApi do
   defp part_replayable?({:file, _filename, value}), do: part_replayable?(value)
   defp part_replayable?({:file, _filename, value, _content_type}), do: part_replayable?(value)
 
-  defp part_replayable?({:encoded_part, value, _content_type, _headers}),
+  defp part_replayable?({:encoded_part, value, _content_type, _headers, _nested}),
     do: part_replayable?(value)
 
   defp part_replayable?({name, value}) when is_binary(name), do: part_replayable?(value)
@@ -1739,8 +1740,8 @@ defmodule PetstoreClient.Api.BaseApi do
 
   defp serialize_body(body, _content_type), do: PetstoreClient.ObjectSerializer.serialize(body)
 
-  defp strip_allow_reserved({:encoded_part, value, content_type, headers}),
-    do: {:encoded_part, strip_allow_reserved(value), content_type, headers}
+  defp strip_allow_reserved({:encoded_part, value, content_type, headers, nested}),
+    do: {:encoded_part, strip_allow_reserved(value), content_type, headers, nested}
 
   defp strip_allow_reserved(value), do: elem(unwrap_allow_reserved(value), 1)
 
@@ -1749,7 +1750,7 @@ defmodule PetstoreClient.Api.BaseApi do
   # (tagged by ValueSerializer.maybe_allow_reserved/2) keeps the RFC 3986
   # reserved characters literal and writes a space as %20, like an
   # allowReserved query value; the key is encoded as usual.
-  defp encode_form_pair({key, {:encoded_part, value, content_type, _headers}}) do
+  defp encode_form_pair({key, {:encoded_part, value, content_type, _headers, _nested}}) do
     if String.contains?(String.downcase(content_type || ""), "json") do
       encode_form_pair({key, PetstoreClient.ObjectSerializer.serialize(value)})
     else

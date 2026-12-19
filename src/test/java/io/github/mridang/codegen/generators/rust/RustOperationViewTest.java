@@ -1,6 +1,7 @@
 package io.github.mridang.codegen.generators.rust;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.operation.DecidedArgumentSlot;
@@ -401,5 +402,37 @@ class RustOperationViewTest {
         op.returnType = "Pet";
         assertEquals(YES, view.typedResult());
         assertEquals(NO, view.untypedResult());
+    }
+
+    @Test
+    void anOrderedBodyBuildsItsRustPartsAndIsNotASingleBody() {
+        final CodegenParameter body = new CodegenParameter();
+        body.paramName = "parts";
+        body.vendorExtensions.put(io.github.mridang.codegen.generators.operation.PositionalParts.POSITIONAL, true);
+        body.vendorExtensions.put(io.github.mridang.codegen.generators.operation.PositionalParts.POSITIONAL_ITEM,
+                Map.of("contentType", "image/png", "headers", List.of()));
+        body.items = new org.openapitools.codegen.CodegenProperty();
+        body.items.isString = true;
+        op.bodyParam = body;
+
+        final RustOperationView v = new RustOperationView(op, new DocText(RustModelDescriptor.DESCRIPTOR));
+
+        assertTrue(v.orderedMultipart().startsWith("Some(parts.iter().enumerate()"));
+        assertEquals("None", new RustOperationView(new org.openapitools.codegen.CodegenOperation(),
+                new DocText(RustModelDescriptor.DESCRIPTOR)).orderedMultipart());
+        assertEquals(1, v.orderedBody().size());
+        assertTrue(v.orderedBody().get(0).contains("MultipartValue::Text(object_serializer::stringify(item))"));
+        assertTrue(v.orderedBody().get(0).contains("Some(&crate::api_client::PartEncoding { content_type: Some(\"image/png\"), headers: &[] })"));
+    }
+
+    @org.junit.jupiter.api.Test
+    @org.junit.jupiter.api.DisplayName("a nested named body is built from its JSON form and its named encodings (#69)")
+    void aNestedNamedBodyIsBuiltAsItsVariant() {
+        java.util.Map<String, Object> named = java.util.Map.of("b",
+                java.util.Map.of("contentType", "text/plain", "headers", java.util.List.of()));
+        org.junit.jupiter.api.Assertions.assertEquals(
+                "MultipartValue::Nested { body: crate::api_client::NestedBody::Named { json: object_serializer::serialize(item)?, "
+                        + "named: &[(\"b\", crate::api_client::PartEncoding { content_type: Some(\"text/plain\"), headers: &[] })] } }",
+                RustOperationView.nestedPartExpression(java.util.Map.of("named", named), "item", null));
     }
 }

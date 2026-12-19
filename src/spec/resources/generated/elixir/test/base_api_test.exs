@@ -4220,7 +4220,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
       {%{"location" => %{"lat" => 1.5}}, "location=%7B%22lat%22%3A1.5%7D"},
       {%{"location" => [%{"lat" => 1.5}, %{"lat" => 2.5}]},
        "location=%7B%22lat%22%3A1.5%7D&location=%7B%22lat%22%3A2.5%7D"},
-      {%{"labels" => {:encoded_part, ["a", "b"], "application/json", []}},
+      {%{"labels" => {:encoded_part, ["a", "b"], "application/json", [], nil}},
        "labels=%5B%22a%22%2C%22b%22%5D"}
     ]
 

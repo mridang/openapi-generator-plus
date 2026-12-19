@@ -385,7 +385,7 @@ Where: `default_api_client.mustache`, `transport_options.mustache`. Test: `Defau
 
 ### Typed tuples (D188, #85)
 Rule: a `prefixItems` tuple is a Java `record` named after the schema (`GeoPoint`), with one component per item in prefix order, named by the item title or `item0`, `item1`, and typed by the normal mapping of each item. It is the public type; the record's nested `Serializer` writes a JSON array of exactly its arity and its nested `Deserializer` reads one, rejecting any other length or a non-array with `MismatchedInputException`, which the object mapper surfaces as `SerializationException`. Items after the prefix are not modelled. The record is chosen over a `Tuple` class or a builder because Java has no native tuple type that carries names and an array codec, and a record gives value equality, `toString` and immutability for free. Consequence: a tuple has no `Builder`, so a model default for a tuple (`formatModelDefault`) that emits `.builder()` does not apply to it.
-Where: `models/model.mustache` (the `vendorExtensions.isTuple` branch, reading `tupleArity` and `tupleIndex`).
+Where: `models/model.mustache` (the `vendorExtensions.javaModel.tuple` branch, reading `javaModel.arity`).
 Test: `ObjectSerializerTest` (`aTupleModelEncodesAsAJsonArrayInIndexOrderAndDecodesBackEqual`, `aTupleModelRejectsAJsonArrayShorterOrLongerThanItsArity`).
 
 ### Error and serializer messages (D15, D17)
