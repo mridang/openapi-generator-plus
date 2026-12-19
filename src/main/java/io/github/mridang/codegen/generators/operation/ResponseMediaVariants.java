@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.operation;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.generators.MediaTypeVariants;
 import io.swagger.v3.core.util.Json;
 import io.swagger.v3.oas.models.OpenAPI;
@@ -39,6 +40,7 @@ public final class ResponseMediaVariants {
         }
 
         /** The copy of the operation that declares only the media type. */
+        @SuppressFBWarnings(value = "EI_EXPOSE_REP", justification = "a fresh copy made by this class, handed to the one caller")
         public Operation operation() {
             return operation;
         }

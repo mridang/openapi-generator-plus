@@ -1582,7 +1582,7 @@ public class BaseApiTest {
     @Test
     @Tag("operations502")
     @DisplayName("a method named for a non primary media type sends only that type in Accept")
-    void aMethodNamedForANonPrimaryMediaTypeSendsOnlyThatTypeInAccept() {
+    void methodNamedForANonPrimaryMediaTypeSendsOnlyThatTypeInAccept() {
       var client = new CapturingApiClient();
       try (var photo = apiOver(client).getPetPhotoJpeg(1L, 1L)) {
         assertNotNull(photo);

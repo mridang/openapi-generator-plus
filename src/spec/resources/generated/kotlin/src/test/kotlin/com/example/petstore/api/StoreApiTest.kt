@@ -999,7 +999,7 @@ class StoreApiTest {
                 )
 
             assertEquals("r1", headers.xRequestId)
-            assertEquals(7, headers.retryAfter)
+            assertEquals(7L, headers.retryAfter)
             assertNull(absent.xRequestId)
             assertNull(absent.retryAfter)
         }

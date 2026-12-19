@@ -191,6 +191,9 @@ final class FileRoleNormaliser {
             for (String variant : mediaTypeVariantOperationIds(root, operation)) {
               names.operations.add(roleName(variant));
             }
+            for (String variant : responseVariantOperationIds(root, operation)) {
+              names.operations.add(roleName(variant));
+            }
           }
           // an operation tag the document does not declare still gets its own API group, unless
           // the operation is internal and generates no API
@@ -203,6 +206,56 @@ final class FileRoleNormaliser {
         }
       }
       return names;
+    }
+
+    /**
+     * The raw operation identifiers of the response variants of one operation (D294): each success
+     * media type but the primary one whose schema differs from the primary one and that an SDK reads
+     * (JSON, or a string or binary body), for an operation with at most one request media type.
+     */
+    private static List<String> responseVariantOperationIds(JsonNode root, JsonNode operation) {
+      List<String> variants = new ArrayList<>();
+      JsonNode body = operation.path("requestBody");
+      String bodyRef = body.path("$ref").asText("");
+      if (bodyRef.startsWith("#/components/requestBodies/")) {
+        body = root.path("components").path("requestBodies")
+            .path(bodyRef.substring("#/components/requestBodies/".length()));
+      }
+      if (body.path("content").size() > 1) {
+        return variants;
+      }
+      java.util.Map<String, JsonNode> declared = new java.util.LinkedHashMap<>();
+      operation.path("responses").properties().forEach(entry -> {
+        if (!entry.getKey().startsWith("2")) {
+          return;
+        }
+        JsonNode response = entry.getValue();
+        String ref = response.path("$ref").asText("");
+        if (ref.startsWith("#/components/responses/")) {
+          response = root.path("components").path("responses")
+              .path(ref.substring("#/components/responses/".length()));
+        }
+        response.path("content").properties().forEach(media -> declared.putIfAbsent(
+            MediaTypeVariants.bareType(media.getKey()), media.getValue().path("schema")));
+      });
+      if (declared.size() < 2) {
+        return variants;
+      }
+      List<String> types = new ArrayList<>(declared.keySet());
+      int primary = MediaTypeVariants.primaryIndex(types);
+      List<String> suffixes = MediaTypeVariants.suffixes(types);
+      for (int i = 0; i < types.size(); i++) {
+        String type = types.get(i);
+        JsonNode schema = declared.get(type);
+        boolean readable = MediaTypeVariants.isJson(type)
+            || (!type.equals("text/event-stream") && !type.startsWith("multipart/")
+                && !type.endsWith("xml") && !type.endsWith("x-www-form-urlencoded")
+                && (schema.isMissingNode() || "string".equals(schema.path("type").asText(""))));
+        if (i != primary && readable && !schema.equals(declared.get(types.get(primary)))) {
+          variants.add(operation.get("operationId").asText() + MediaTypeVariants.rawSuffix(suffixes.get(i)));
+        }
+      }
+      return variants;
     }
 
     /**

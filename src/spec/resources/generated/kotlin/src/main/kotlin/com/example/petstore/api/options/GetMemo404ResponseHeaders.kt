@@ -12,7 +12,7 @@ class GetMemo404ResponseHeaders(
     /** The id of the failed request */
     val xRequestId: String? = null,
     /** The seconds after which the memo may exist */
-    val retryAfter: Int? = null,
+    val retryAfter: Long? = null,
 ) {
     companion object {
         private val INTEGER = Regex("[+-]?[0-9]+")
