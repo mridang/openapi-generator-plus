@@ -310,6 +310,7 @@ __all__ = [
     "UploadPetDocumentRequest",
     "UpstreamFailure",
     "Vehicle",
+    "WarehouseStockEntryCafe",
     "WeeklyRestriction",
     "WetFood",
     "WireNameShapes",
@@ -1103,6 +1104,9 @@ from petstore_client.models.upstream_failure import (
 )
 from petstore_client.models.vehicle import (
     Vehicle as Vehicle,
+)
+from petstore_client.models.warehouse_stock_entry_cafe import (
+    WarehouseStockEntryCafe as WarehouseStockEntryCafe,
 )
 from petstore_client.models.weekly_restriction import (
     WeeklyRestriction as WeeklyRestriction,

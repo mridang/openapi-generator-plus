@@ -5959,6 +5959,15 @@ com.example.petstore.models.UpstreamFailure: public static com.example.petstore.
 com.example.petstore.models.Vehicle: protected com.example.petstore.models.Vehicle(java.lang.String, java.lang.String)
 com.example.petstore.models.Vehicle: public final java.lang.String plate
 com.example.petstore.models.Vehicle: public final java.lang.String vehicleType
+com.example.petstore.models.WarehouseStockEntryCafe$Builder: public com.example.petstore.models.WarehouseStockEntryCafe build()
+com.example.petstore.models.WarehouseStockEntryCafe$Builder: public com.example.petstore.models.WarehouseStockEntryCafe$Builder label(java.lang.String)
+com.example.petstore.models.WarehouseStockEntryCafe: public boolean equals(java.lang.Object)
+com.example.petstore.models.WarehouseStockEntryCafe: public com.example.petstore.models.WarehouseStockEntryCafe$Builder toBuilder()
+com.example.petstore.models.WarehouseStockEntryCafe: public com.example.petstore.models.WarehouseStockEntryCafe()
+com.example.petstore.models.WarehouseStockEntryCafe: public final java.lang.String label
+com.example.petstore.models.WarehouseStockEntryCafe: public int hashCode()
+com.example.petstore.models.WarehouseStockEntryCafe: public java.lang.String toString()
+com.example.petstore.models.WarehouseStockEntryCafe: public static com.example.petstore.models.WarehouseStockEntryCafe$Builder builder()
 com.example.petstore.models.WeeklyRestriction$Builder: public com.example.petstore.models.WeeklyRestriction build()
 com.example.petstore.models.WeeklyRestriction$Builder: public com.example.petstore.models.WeeklyRestriction$Builder startDayOfWeek(java.lang.Long)
 com.example.petstore.models.WeeklyRestriction: public boolean equals(java.lang.Object)
@@ -6340,6 +6349,7 @@ public class com.example.petstore.models.UniqueRosters
 public class com.example.petstore.models.UploadPetCertificateRequest
 public class com.example.petstore.models.UploadPetDocumentRequest
 public class com.example.petstore.models.UpstreamFailure
+public class com.example.petstore.models.WarehouseStockEntryCafe
 public class com.example.petstore.models.WeeklyRestriction
 public class com.example.petstore.models.WetFood extends com.example.petstore.models.PetFood
 public class com.example.petstore.models.WireNameShapes
@@ -6774,6 +6784,7 @@ public final class com.example.petstore.models.UploadPetCertificateRequest$Build
 public final class com.example.petstore.models.UploadPetDocumentRequest$Builder
 public final class com.example.petstore.models.UploadPetDocumentRequest$DocumentTypeEnum extends java.lang.Enum<com.example.petstore.models.UploadPetDocumentRequest$DocumentTypeEnum>
 public final class com.example.petstore.models.UpstreamFailure$Builder
+public final class com.example.petstore.models.WarehouseStockEntryCafe$Builder
 public final class com.example.petstore.models.WeeklyRestriction$Builder
 public final class com.example.petstore.models.WetFood$Builder
 public final class com.example.petstore.models.WireNameShapes$Builder

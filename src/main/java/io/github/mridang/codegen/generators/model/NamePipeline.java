@@ -5,6 +5,7 @@ import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -24,6 +25,14 @@ public final class NamePipeline {
 
     private static final int HASH_HEX_DIGITS = 8;
     private static final String HASH_PREFIX = "_";
+    /**
+     * The longest a type name or a file name may be, whatever the language allows (D296). A file name is limited to
+     * 255 bytes by the common file systems, and a class file adds its extension, a snake-cased name adds one
+     * underscore per word and a test file adds a suffix; 128 leaves room for all of them. No schema name of the
+     * benchmark specs reaches it (the longest, Twilio's, is 107 characters), so it only ever acts on a name nobody
+     * could type or read.
+     */
+    static final int MAX_TYPE_NAME_LENGTH = 128;
     private static final String INVALID = "[^A-Za-z0-9_]";
     /** Kebab case separates words with a hyphen, so a name in that casing keeps its hyphens. */
     private static final String INVALID_KEBAB = "[^A-Za-z0-9_-]";
@@ -55,6 +64,10 @@ public final class NamePipeline {
         boolean typeLike = kind == CasingKind.TYPE || kind == CasingKind.FILE;
         String cleaned = typeLike ? sanitizeTypeName(raw, descriptor)
                 : kind == CasingKind.FIELD ? sanitizeFieldName(raw, descriptor) : raw;
+        if (typeLike && !hasWordCharacter(cleaned)) {
+            // The same name typeName gives a key with nothing to name a type from, so a type and its file agree.
+            cleaned = descriptor.typeEscapeWord() + hashOf(raw.replaceFirst("^_+", ""));
+        }
         String cased = kind == CasingKind.FIELD ? caseField(cleaned, descriptor)
                 : descriptor.casing(kind).apply(cleaned);
         String name = finish(cased, descriptor, canonicalKey, descriptor.reserved(kind), descriptor.escapes(kind),
@@ -76,7 +89,7 @@ public final class NamePipeline {
 
     /** Applies the descriptor's type-name clean-up rules, in order, to a raw type name. */
     public static String sanitizeTypeName(String raw, ModelDescriptor descriptor) {
-        String name = raw;
+        String name = latinised(raw);
         for (Map.Entry<String, String> rule : descriptor.typeNameSanitizers().entrySet()) {
             name = name.replaceAll(rule.getKey(), rule.getValue());
         }
@@ -146,8 +159,11 @@ public final class NamePipeline {
                 name = kind == null ? escapeReserved(name, descriptor) : escapeReserved(name, kind, descriptor);
             }
         }
-        // Step 6: a name longer than maxLength keeps a prefix and a stable hash of its key.
-        if (name.length() > descriptor.maxLength()) {
+        // Step 6: a name longer than maxLength keeps a prefix and a stable hash of its key. A type or
+        // file name is held to the shorter limit of limitTypeName, so a class and its file agree.
+        if (typeLike) {
+            name = limitTypeName(name, descriptor);
+        } else if (name.length() > descriptor.maxLength()) {
             name = name.substring(0, descriptor.maxLength() - HASH_PREFIX.length() - HASH_HEX_DIGITS)
                     + HASH_PREFIX + hashOf(canonicalKey);
         }
@@ -282,7 +298,18 @@ public final class NamePipeline {
      * declares in this run takes the runtime clash suffix.
      */
     public static String typeName(String raw, ModelDescriptor descriptor, PipelineInput input) {
-        String name = input.sanitize(raw);
+        String name = input.sanitize(latinised(raw));
+        if (!hasWordCharacter(name)) {
+            // Nothing of the key survives (a key in another script, or only punctuation): the name is the
+            // escape word and a stable hash of the key, so it is legal, unique to the key and the same
+            // in every language.
+            name = descriptor.typeEscapeWord() + hashOf(raw.replaceFirst("^_+", ""));
+        }
+        return limitTypeName(uncappedTypeName(name, descriptor, input), descriptor);
+    }
+
+    private static String uncappedTypeName(String sanitised, ModelDescriptor descriptor, PipelineInput input) {
+        String name = sanitised;
         if (descriptor.reserved(ModelDescriptor.CasingKind.TYPE).contains(name.toLowerCase(Locale.ROOT))) {
             name = descriptor.typeEscapeWord() + name;
         }
@@ -309,6 +336,70 @@ public final class NamePipeline {
         return cased;
     }
 
+    /** Whether a sanitised key still has a letter or a digit to name a type from. */
+    private static boolean hasWordCharacter(String name) {
+        for (int i = 0; i < name.length(); i++) {
+            char c = name.charAt(i);
+            if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Keeps a type or file name within {@link #MAX_TYPE_NAME_LENGTH} (or the descriptor's own limit, when that is
+     * shorter): a longer name keeps its first characters and ends with an underscore and a stable hash of the
+     * whole name. The hash is of the name, not of its key, so a class and the file that holds it, which are
+     * decided on two paths, are cut at the same place and agree.
+     */
+    static String limitTypeName(String name, ModelDescriptor descriptor) {
+        int limit = Math.min(descriptor.maxLength(), MAX_TYPE_NAME_LENGTH);
+        if (name.length() <= limit) {
+            return name;
+        }
+        return name.substring(0, limit - HASH_PREFIX.length() - HASH_HEX_DIGITS) + HASH_PREFIX + hashOf(name);
+    }
+
+    /**
+     * A key spelled with accented Latin letters, written the way those letters are spelled without the marks
+     * ({@code Café} is {@code Cafe}), so that nothing of the word is lost and no language is handed a character
+     * it cannot put in a name. A letter the key has in another script is left for the generator's sanitiser,
+     * which drops it.
+     */
+    public static String latinised(String raw) {
+        boolean ascii = true;
+        for (int i = 0; i < raw.length() && ascii; i++) {
+            ascii = raw.charAt(i) < 128;
+        }
+        if (ascii) {
+            return raw;
+        }
+        String decomposed = Normalizer.normalize(raw, Normalizer.Form.NFD).replaceAll("\\p{M}+", "");
+        StringBuilder out = new StringBuilder(decomposed.length());
+        for (int i = 0; i < decomposed.length(); i++) {
+            char c = decomposed.charAt(i);
+            switch (c) {
+                case '\u00df': out.append("ss"); break;
+                case '\u00e6': out.append("ae"); break;
+                case '\u00c6': out.append("AE"); break;
+                case '\u0153': out.append("oe"); break;
+                case '\u0152': out.append("OE"); break;
+                case '\u00f8': out.append('o'); break;
+                case '\u00d8': out.append('O'); break;
+                case '\u00f0': case '\u0111': out.append('d'); break;
+                case '\u00d0': case '\u0110': out.append('D'); break;
+                case '\u00fe': out.append("th"); break;
+                case '\u00de': out.append("TH"); break;
+                case '\u0142': out.append('l'); break;
+                case '\u0141': out.append('L'); break;
+                case '\u0131': out.append('i'); break;
+                default: out.append(c);
+            }
+        }
+        return out.toString();
+    }
+
     /**
      * Settles clashes between type names in declared order, without regard to case: the first
      * keeps its name, and a later one gets the smallest number from {@code 2} up that no earlier
@@ -318,17 +409,46 @@ public final class NamePipeline {
      * @return the final names, in the same order
      */
     public static List<String> uniqueTypes(List<String> bases) {
+        return claimTypes(bases, indexOrder(bases.size()));
+    }
+
+    /**
+     * Settles clashes between type names in the order of the keys they came from ({@code String.compareTo}),
+     * not in the order the document wrote them, so a spec whose schemas are reordered keeps its names: of
+     * {@code Model} and {@code model} the first key in that order keeps {@code Model} and the other is
+     * {@code Model2}.
+     *
+     * @param bases the base name of each type
+     * @param keys the key each base name came from, parallel to {@code bases}
+     * @return the final names, in the order of {@code bases}
+     */
+    public static List<String> uniqueTypes(List<String> bases, List<String> keys) {
+        List<Integer> order = indexOrder(bases.size());
+        order.sort((x, y) -> keys.get(x).compareTo(keys.get(y)));
+        return claimTypes(bases, order);
+    }
+
+    private static List<Integer> indexOrder(int size) {
+        List<Integer> order = new ArrayList<>(size);
+        for (int i = 0; i < size; i++) {
+            order.add(i);
+        }
+        return order;
+    }
+
+    private static List<String> claimTypes(List<String> bases, List<Integer> order) {
         Set<String> taken = new HashSet<>();
-        List<String> out = new ArrayList<>(bases.size());
-        for (String base : bases) {
+        String[] out = new String[bases.size()];
+        for (int index : order) {
+            String base = bases.get(index);
             String unique = base;
             for (int n = 2; taken.contains(unique.toLowerCase(Locale.ROOT)); n++) {
                 unique = base + n;
             }
             taken.add(unique.toLowerCase(Locale.ROOT));
-            out.add(unique);
+            out[index] = unique;
         }
-        return Collections.unmodifiableList(out);
+        return Collections.unmodifiableList(java.util.Arrays.asList(out));
     }
 
     /**

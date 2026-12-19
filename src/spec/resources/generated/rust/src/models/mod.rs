@@ -462,6 +462,8 @@ mod upstream_failure;
 pub use upstream_failure::*;
 mod vehicle;
 pub use vehicle::*;
+mod warehouse_stock_entry_cafe;
+pub use warehouse_stock_entry_cafe::*;
 mod weekly_restriction;
 pub use weekly_restriction::*;
 mod wet_food;

@@ -43,6 +43,15 @@ class MetadataTest {
     }
 
     @Test
+    @Tag("models030")
+    @DisplayName("a schema named with dots, a hyphen and an accent is one model with a plain name")
+    fun testASchemaNamedWithDotsAHyphenAndAnAccentIsOneModel() {
+        val model = json.decodeFromString<WarehouseStockEntryCafe>("{\"label\":\"x\"}")
+
+        assertEquals("x", model.label)
+    }
+
+    @Test
     @Tag("langkotlin029")
     @DisplayName("a model additional properties are read and written through its own accessor")
     fun aModelAdditionalPropertiesAreReadAndWrittenThroughItsOwnAccessor() {

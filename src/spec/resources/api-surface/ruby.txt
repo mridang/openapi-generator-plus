@@ -3794,6 +3794,15 @@ Petstore::Client::Models::Vehicle::OPENAPI_DISCRIMINATOR_NAME = "vehicleType"
 Petstore::Client::Models::Vehicle::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::Vehicle::OPENAPI_TYPES = Hash
 Petstore::Client::Models::Vehicle::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::WarehouseStockEntryCafe#attribute label?: String
+Petstore::Client::Models::WarehouseStockEntryCafe#inspect() [doc return: String]
+Petstore::Client::Models::WarehouseStockEntryCafe#to_s()
+Petstore::Client::Models::WarehouseStockEntryCafe#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: WarehouseStockEntryCafe]
+Petstore::Client::Models::WarehouseStockEntryCafe::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::WarehouseStockEntryCafe::JSON_KEY_MAP = Hash
+Petstore::Client::Models::WarehouseStockEntryCafe::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::WarehouseStockEntryCafe::OPENAPI_TYPES = Hash
+Petstore::Client::Models::WarehouseStockEntryCafe::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::WeeklyRestriction#attribute start_day_of_week?: Integer
 Petstore::Client::Models::WeeklyRestriction#inspect() [doc return: String]
 Petstore::Client::Models::WeeklyRestriction#to_s()
@@ -4470,6 +4479,7 @@ class Petstore::Client::Models::UploadPetDocumentRequest < Dry::Struct
 class Petstore::Client::Models::UploadPetDocumentRequest::DocumentTypeEnum
 class Petstore::Client::Models::UpstreamFailure < Dry::Struct
 class Petstore::Client::Models::Vehicle < Dry::Struct
+class Petstore::Client::Models::WarehouseStockEntryCafe < Dry::Struct
 class Petstore::Client::Models::WeeklyRestriction < Dry::Struct
 class Petstore::Client::Models::WetFood < Dry::Struct
 class Petstore::Client::Models::WireNameShapes < Dry::Struct

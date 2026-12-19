@@ -26,6 +26,7 @@ import {
   Roster,
   Sensors,
   Sparse,
+  WarehouseStockEntryCafe,
 } from "../src/models/index.js";
 
 describe("Metadata", () => {
@@ -184,6 +185,15 @@ describe("Metadata", () => {
     test("deserialize empty object", () => {
       const metadata = ObjectSerializer.deserialize({}, Metadata);
       expect(metadata).toBeDefined();
+    });
+
+    // bhv: models030
+    test("a schema named with dots, a hyphen and an accent is one model with a plain name", () => {
+      const model = ObjectSerializer.deserialize(
+        { label: "x" },
+        WarehouseStockEntryCafe,
+      );
+      expect(model?.label).toBe("x");
     });
 
     // bhv: models012

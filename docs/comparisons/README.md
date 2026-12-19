@@ -9,6 +9,7 @@ These pages compare this project with other generators for the same language, so
 | [orval.md](orval.md) | Orval | Node (TypeScript) |
 | [progenitor.md](progenitor.md) | [progenitor](https://github.com/oxidecomputer/progenitor) | Rust |
 | [progenitor-source-review.md](progenitor-source-review.md) | progenitor, at source level | Rust |
+| [model-names.md](model-names.md) | OpenAPI Generator, Kiota, oapi-codegen, openapi-typescript, Fern, Speakeasy, Stainless, openapi-python-client, for model names | All twelve |
 | [swift-openapi-generator.md](swift-openapi-generator.md) | [swift-openapi-generator](https://github.com/apple/swift-openapi-generator) | Swift |
 
 Each comparison ends in a verdict per feature. The Orval comparison uses these words:

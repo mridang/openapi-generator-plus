@@ -3637,6 +3637,17 @@ Vehicle.static readonly __requiredNullableFields: ReadonlySet<string>
 Vehicle.static readonly __stringDecimalFields: ReadonlySet<string>
 Vehicle.static readonly __uuidFields: ReadonlySet<string>
 Vehicle.with(patch: Partial<Vehicle>): Vehicle
+WarehouseStockEntryCafe.__validate(): void
+WarehouseStockEntryCafe.constructor(data?: Partial<WarehouseStockEntryCafe>)
+WarehouseStockEntryCafe.equals(other: unknown): boolean
+WarehouseStockEntryCafe.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+WarehouseStockEntryCafe.readonly label?: string | undefined
+WarehouseStockEntryCafe.static readonly __decimalFields: ReadonlySet<string>
+WarehouseStockEntryCafe.static readonly __propertyNames: ReadonlySet<string>
+WarehouseStockEntryCafe.static readonly __requiredNullableFields: ReadonlySet<string>
+WarehouseStockEntryCafe.static readonly __stringDecimalFields: ReadonlySet<string>
+WarehouseStockEntryCafe.static readonly __uuidFields: ReadonlySet<string>
+WarehouseStockEntryCafe.with(patch: Partial<WarehouseStockEntryCafe>): WarehouseStockEntryCafe
 WatchOrdersOptions.readonly status?: string | undefined
 WeeklyRestriction.__validate(): void
 WeeklyRestriction.constructor(data?: Partial<WeeklyRestriction>)
@@ -4042,6 +4053,7 @@ class UpstreamFailure
 class UpstreamFailureException extends ServerException<UpstreamFailure>
 class UserAuthAuthorizationCodeAuthenticator extends OAuth2AuthorizationCodeAuthenticator
 class Vehicle
+class WarehouseStockEntryCafe
 class WeeklyRestriction
 class WetFood
 class WireNameShapes

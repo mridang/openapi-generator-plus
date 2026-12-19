@@ -74,6 +74,10 @@ Use the call hook to add headers and observe each call's status and error, and p
 
 Yes, when its media type declares an item schema (`itemSchema` in OpenAPI 3.2, `x-oai-itemSchema` in 3.0 and 3.1). The operation gets `<op>Stream`, the same stream as for JSON Lines, with one decoded item per part (D291). A `multipart/mixed` response with no item schema, and a sequential request body, are not streamed.
 
+## What is a model called when its schema key has dots, hyphens, accents or is very long?
+
+The whole key, in PascalCase, in every language: `Foo.Bar.Baz` is `FooBarBaz` and Twilio's `api.v2010.account.address` is `ApiV2010AccountAddress`. This is what OpenAPI Generator, oapi-codegen and openapi-python-client do ([the comparison](comparisons/model-names.md), D296). Only Kiota shortens, by making the dotted prefix a namespace. A letter with a mark loses the mark (`Café` is `Cafe`), a key with no Latin letter or digit becomes `Model` and a hash, and a name over 128 characters is cut with a hash. Two keys that give one name are numbered in key order (`String.compareTo`, so `Model` keeps its name and `model` becomes `Model2`), whatever order the document writes them in. Taking only the last dotted segment, dropping repeated words and honouring a name extension are declined: see the verdicts in [the comparison](comparisons/model-names.md).
+
 ## Under review
 
 These questions are open. Each one links to its issue, and none is decided.
