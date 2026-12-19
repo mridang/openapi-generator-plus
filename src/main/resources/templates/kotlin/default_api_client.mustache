@@ -917,7 +917,7 @@ class DefaultApiClient internal constructor(
     /**
      * Appends a part whose nested encoding applies (#69). A positional nested body writes one unnamed part per item
      * with its position's encoding. A named nested body writes each property of its JSON form with the encoding
-     * declared for it; a binary property is sent as its base64 text (a recorded limit, D286).
+     * declared for it; a binary property is sent as its base64 text (a recorded limit, D287).
      */
     private fun appendNestedPart(
         parts: MultipartWriter,

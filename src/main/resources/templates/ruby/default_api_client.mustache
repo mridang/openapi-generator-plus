@@ -1489,7 +1489,7 @@ module {{moduleName}}
     # The pieces of a part whose nested encoding applies (#69): its head with the nested body's own boundary, the
     # nested parts, and their closing delimiter. A positional body takes one unnamed part per item with its
     # position's encoding; a named body takes each property of its JSON form with the encoding declared for it.
-    # A binary property is sent as its base64 text (a recorded limit, D286).
+    # A binary property is sent as its base64 text (a recorded limit, D287).
     def nested_part_pieces(name, value, encoding, boundary)
       inner = SecureRandom.uuid
       disposition = name.nil? ? 'form-data' : "form-data; name=\"#{sanitize_multipart_field_name(name)}\""

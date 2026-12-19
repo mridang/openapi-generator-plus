@@ -1381,7 +1381,7 @@ func writeNestedPart(writer *multipart.Writer, sink *multipartSink, disposition 
 
 // writeNestedBody writes the parts of a nested body: one unnamed part per item with the encoding of its
 // position for a positional body, or each property of the JSON form with the encoding declared for it.
-// A binary property is sent as its base64 text (a recorded limit, D286).
+// A binary property is sent as its base64 text (a recorded limit, D287).
 func writeNestedBody(body *multipart.Writer, sink *multipartSink, value any, nested *nestedEncoding) error {
 	if len(nested.prefix) > 0 || nested.item != nil {
 		items, err := sliceItems(value)

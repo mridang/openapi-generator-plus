@@ -1891,7 +1891,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
     /// <summary>
     /// Builds the body of a part whose nested encoding applies (#69). A positional nested body takes one unnamed
     /// part per item with its position's encoding; a named one takes each property of its JSON form with the
-    /// encoding declared for it. A binary property is sent as its base64 text (a recorded limit, D286).
+    /// encoding declared for it. A binary property is sent as its base64 text (a recorded limit, D287).
     /// </summary>
     private static MultipartContent NestedPartContent(
         object value,

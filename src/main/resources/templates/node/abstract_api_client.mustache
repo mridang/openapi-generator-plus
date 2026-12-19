@@ -1857,7 +1857,7 @@ export abstract class AbstractApiClient implements ApiClient {
    * The pieces of a part whose nested encoding applies (OpenAPI 3.2, #69): its head with the body's own boundary, the
    * body's parts, and their closing delimiter. A positional body takes one unnamed part per item with its position's
    * encoding; a named body takes each property of its JSON form with the encoding declared for it. A binary property
-   * is sent as its base64 text (a recorded limit, D286).
+   * is sent as its base64 text (a recorded limit, D287).
    *
    * @param name the field name, or null for an unnamed part
    * @param value the value of the part

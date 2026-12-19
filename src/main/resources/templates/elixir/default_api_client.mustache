@@ -1832,7 +1832,7 @@ defmodule {{moduleName}}.DefaultApiClient do
 
   # The parts of a nested body: a positional body takes one unnamed part per item with the encoding of its position,
   # and a named body takes each property of its JSON form with the encoding declared for it. A binary property is sent
-  # as its base64 text (a recorded limit, D286).
+  # as its base64 text (a recorded limit, D287).
   defp nested_body_parts(value, %{prefix: prefix, item: item}, inner) when prefix != [] or item != nil do
     value
     |> Enum.with_index()

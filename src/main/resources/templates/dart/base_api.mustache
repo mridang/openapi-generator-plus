@@ -1521,7 +1521,7 @@ class BaseApi {
   /// Appends a part whose nested encoding applies (#69): its head with the nested body's own boundary, then the
   /// nested parts, then their closing delimiter. A positional body takes one unnamed part per item with its
   /// position's encoding; a named body takes each property of its JSON form with the encoding declared for it.
-  /// A binary property is sent as its base64 text (a recorded limit, D286).
+  /// A binary property is sent as its base64 text (a recorded limit, D287).
   void _appendNestedPart(
     List<Object> parts,
     String boundary,

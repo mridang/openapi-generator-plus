@@ -2016,7 +2016,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
     /**
      * The body a nested encoding sends (#69): a positional body is an ordered list, one part per item with its
      * position's encoding; a named body is the JSON form of the value, each property with the encoding declared
-     * for it. A structured property is sent as JSON text and a binary one as its base64 text (a recorded limit, D286).
+     * for it. A structured property is sent as JSON text and a binary one as its base64 text (a recorded limit, D287).
      *
      * @param mixed $value the value of the part
      * @param array{named: array<string, array>, prefix: list<array>, item: ?array} $nested the nested encoding
