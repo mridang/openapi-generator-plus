@@ -2480,6 +2480,11 @@ test('a discriminator value not listed in the mapping fails to deserialize', fun
     'non string value' => ['{"foodType":42,"weightKg":1.0}'],
 ]);
 
+test('a discriminator mapping entry that names a schema outside the union is ignored', function (): void {
+    expect(fn (): mixed => ObjectSerializer::deserialize('{"foodType":"medication","drugName":"Amoxicillin"}', \{{invokerPackage}}\Models\PetFood::class))
+        ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
+})->group('unions702');
+
 test('an unknown missing or empty discriminator fails with the SDKs serialization error', function (string $json): void {
     expect(fn (): mixed => ObjectSerializer::deserialize($json, \{{invokerPackage}}\Models\PetFood::class))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);

@@ -2451,6 +2451,12 @@ test('a discriminator value not listed in the mapping fails to deserialize', fun
     'non string value' => ['{"foodType":42,"weightKg":1.0}'],
 ]);
 
+test('a discriminator mapping entry that names a schema outside the union is ignored', function (): void {
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    expect(fn (): mixed => ObjectSerializer::deserialize('{"foodType":"medication","drugName":"Amoxicillin"}', \PetstoreClient\Models\PetFood::class))
+        ->toThrow(\PetstoreClient\Errors\SerializationException::class);
+})->group('unions702');
+
 /* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('an unknown missing or empty discriminator fails with the SDKs serialization error', function (string $json): void {
     expect(fn (): mixed => ObjectSerializer::deserialize($json, \PetstoreClient\Models\PetFood::class))

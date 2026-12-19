@@ -4202,6 +4202,9 @@ components:
         mapping:
           dry: '#/components/schemas/DryFood'
           wet: '#/components/schemas/WetFood'
+          # A mapping entry that names a schema outside the oneOf (#499): it cannot decode into
+          # PetFood, so no language may name it in the union.
+          medication: '#/components/schemas/Medication'
 
     Medication:
       type: object

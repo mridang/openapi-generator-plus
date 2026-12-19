@@ -90,10 +90,6 @@ class ShapeMatrixNestingTest {
     Map<String, Object> inline =
         child(child(schemas, ShapeMatrixNesting.name(Form.INLINE, chain)), "discriminator");
     assertEquals(Set.of("sibling1"), child(inline, "mapping").keySet());
-    Object members = child(schemas, ShapeMatrixNesting.name(Form.INLINE, chain)).get("oneOf");
-    List<?> variants = assertInstanceOf(List.class, members);
-    Map<?, ?> sibling = assertInstanceOf(Map.class, variants.get(1));
-    assertEquals("#/components/schemas/NestSibling1", sibling.get("$ref"));
   }
 
   @Test

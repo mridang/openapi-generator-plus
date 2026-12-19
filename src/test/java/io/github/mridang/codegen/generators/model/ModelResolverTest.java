@@ -717,6 +717,28 @@ class ModelResolverTest {
         assertEquals(expected, union.discriminatorMapping());
     }
 
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    @Test
+    void aDiscriminatorMappingEntryOutsideTheUnionIsDropped() {
+        Map<String, Schema<?>> c = components();
+        c.put("Dog", object(props("kind", string(null))));
+        c.put("Cat", object(props("kind", string(null))));
+        c.put("Fish", object(props("kind", string(null))));
+        Discriminator kind = new Discriminator().propertyName("kind");
+        kind.mapping("hound", "#/components/schemas/Dog");
+        kind.mapping("gill", "#/components/schemas/Fish");
+        Schema pet = oneOf("kind", ref("Dog"), ref("Cat"));
+        pet.setDiscriminator(kind);
+        c.put("Pet", pet);
+
+        UnionModel union = assertInstanceOf(UnionModel.class,
+                ModelResolver.resolve(c).models().get(ModelId.of("Pet")));
+
+        Map<String, ModelId> expected = new LinkedHashMap<>();
+        expected.put("hound", ModelId.of("Dog"));
+        assertEquals(expected, union.discriminatorMapping());
+    }
+
     @Test
     void anObjectThatForbidsUnevaluatedPropertiesIsClosed() {
         Map<String, Schema<?>> c = components();

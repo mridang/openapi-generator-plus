@@ -54,6 +54,14 @@ import Testing
     #expect(tracing.isTracingConfiguration2)
   }
 
+  // bhv: unions702
+  @Test("a discriminator mapping entry that names a schema outside the union is ignored")
+  func testAMappingEntryOutsideTheUnionIsIgnored() throws {
+    let jsonData = Data("{\"foodType\":\"medication\",\"drugName\":\"Amoxicillin\"}".utf8)
+
+    #expect(throws: (any Error).self) { try JSONDecoder().decode(PetFood.self, from: jsonData) }
+  }
+
   // bhv: unions035
   @Test("a discriminator value not listed in the mapping fails to deserialize")
   func testADiscriminatorValueNotListedInTheMappingFailsToDeserialize() throws {
