@@ -120,7 +120,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                 "Authors, written to the README (a pubspec has no authors field)."));
     }
 
-    /** Returns the generator name used to select this codegen via the {@code -g} flag. */
     @Override
     public String getName() {
         return "dart-plus";
@@ -167,40 +166,31 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         return ServerPlacement.OPTIONS_MOVED_AFTER;
     }
 
-    /** Returns a short description shown in the help output. */
     @Override
     public String getHelp() {
         return "Generates a minimal Dart client with http and dart:convert.";
     }
 
-    /**
-     * Declares Dart as the target language so that the framework
-     * can apply language-specific post-processing steps.
-     */
     @Override
     public GeneratorLanguage generatorLanguage() {
         return GeneratorLanguage.DART;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getTestFixturesDir() {
         return "test/fixtures";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getSpecDir() {
         return "test/spec";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getFormatterDockerImage() {
         return "dart:stable@sha256:6440c7d5fd8713b0706d0b6190eb2be7ad896101e225fc9d7657034b23ab0592";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String[] getFormatterCommands() {
         // No generated file carries an '// ignore_for_file:' directive, so the
@@ -229,13 +219,11 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         };
     }
 
-    /** {@inheritDoc} */
     @Override
     protected boolean shouldEscapeQuotationMark() {
         return false;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getSourceFolder() {
         return "lib";
@@ -579,7 +567,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             generated.models().values().forEach(model -> models.put(model.typeName(), model));
         }
         final String returnDecode = responseDecoder(models, op.returnType, "body");
-        opDeco.put("returnDecode", returnDecode);
         final String deserialize = returnDeserializer(op, returnDecode);
         opDeco.put("returnDeserialize",
                 deserialize == null ? "" : containerSpacing(op, "      deserialize: (body) => " + deserialize + ","));
@@ -1049,7 +1036,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                 || ("bearer".equals(kind) && "token".equals(field));
     }
 
-    /** {@inheritDoc} */
     @Override
     protected boolean filtersOperationImports() {
         return true;
@@ -1101,9 +1087,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             if (ops != null) {
                 final Map<String, Map<String, String>> errorImports = new java.util.LinkedHashMap<>();
                 for (final CodegenOperation op : ops) {
-                    if (op.vendorExtensions == null) {
-                        op.vendorExtensions = new HashMap<>();
-                    }
                     // The `op` decorator map (populated by the shared
                     // populateOperationDecorators) already holds
                     // effectiveConsumes; extend it in place so the api template
@@ -1260,7 +1243,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         out.put("dartGuardedStyledQuery", guardedStyled);
         out.put("dartPlainQueryValue", decided.queryContent() ? content : plainStyled);
         out.put("dartGuardedQueryValue", decided.queryContent() ? content : guardedStyled);
-        out.put("dartQueryLead", decided.queryContent() ? "" : "\n");
         final boolean unguarded = Boolean.TRUE.equals(decided.paramOptionsRequired()) && p.required;
         final boolean optionsAbsent = !Boolean.TRUE.equals(decided.paramOptionsRequired());
         out.put("dartUnguarded", OptionalBlock.when(unguarded));
@@ -1399,7 +1381,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         return data;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String renderOptionsTemplate(String templateName, Map<String, Object> context) {
         context.putIfAbsent("dartHeader", new DartHeaderView(additionalProperties, docText()));
@@ -1427,7 +1408,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             known.add(imp.get("filename"));
         }
         for (final CodegenOperation op : ops) {
-            final Object deco = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
+            final Object deco = op.vendorExtensions.get("op");
             if (!(deco instanceof Map)) {
                 continue;
             }
@@ -1469,19 +1450,16 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         }
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getAuthDir() {
         return Path.of("lib", "src", "auth").toString();
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String toAuthFilename(String stem) {
         return stem + ".dart";
     }
 
-    /** {@inheritDoc} */
     @Override
     @SuppressWarnings("StringConcatenationMissingWhitespace")
     protected String renderSchemeAuthenticator(SchemeAuthSpec spec) {
@@ -1590,7 +1568,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                 DartModelDescriptor.DESCRIPTOR::stringLiteral);
     }
 
-    /** {@inheritDoc} */
     @Override
     protected boolean completeOptions(DecidedOptions options) {
         final CodegenOperation op = options.operation();
@@ -1630,7 +1607,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         return true;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected Map<String, String> responseHeadersFiles(
             CodegenOperation op,
@@ -1640,20 +1616,17 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         return super.responseHeadersFiles(op, headers, context);
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String errorSchemaTemplate() {
         return "errors/schema_exception.mustache";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String errorSchemaFilePath(String className) {
         return Path.of(getOutputDir(), "lib", "src", "errors", NamingConvention.SNAKE_CASE.apply(className) + ".dart")
                 .toString();
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getOptionsFilePath(String operationId, String optionsClassName) {
         final String fileName = NamingConvention.SNAKE_CASE.apply(optionsClassName);
@@ -1676,7 +1649,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         return exports;
     }
 
-    /** {@inheritDoc} */
     @Override
     public void emitBarrelFiles(List<Map<String, String>> optionsFiles) {
         if (optionsFiles.isEmpty()) {
@@ -1722,13 +1694,11 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                         (fragment, writer) -> writer.write(toDartDocLines(fragment.execute())));
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String serverEnumValueSuffix() {
         return ".value";
     }
 
-    /** How the constraint validator of the language is written. */
     @Override
     protected io.github.mridang.codegen.generators.ConstraintSyntax constraintSyntax() {
         return io.github.mridang.codegen.generators.ConstraintSyntax.declare()
@@ -1784,13 +1754,11 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         return sb.toString();
     }
 
-    /** The imports of every model file come from the shared generator's plan. */
     @Override
     protected boolean plansModelImports() {
         return true;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected List<String> templateUses(
             final DecidedModel view, final Map<ModelId, DecidedModel> all) {
@@ -1866,7 +1834,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                 .execute(Map.of("transform", Objects.requireNonNull(lambdas.get(name)), "text", text));
     }
 
-    /** {@inheritDoc} */
     @Override
     protected ResponseHeaderDialect responseHeaderDialect() {
         return ResponseHeaderDialect.of(ResponseHeaderDialect.SetCookie.LINES_OF_STRINGS, (kind, declared) -> {
@@ -1897,7 +1864,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
 
-    /** How this language writes the arguments of an operation's signature. */
     @Override
     protected io.github.mridang.codegen.generators.operation.ArgumentSyntax argumentSyntax() {
         return new io.github.mridang.codegen.generators.operation.ArgumentSyntax()

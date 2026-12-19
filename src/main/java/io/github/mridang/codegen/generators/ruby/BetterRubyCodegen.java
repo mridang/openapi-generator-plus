@@ -47,8 +47,6 @@ import org.openapitools.codegen.CodegenProperty;
 import org.openapitools.codegen.model.ModelMap;
 import org.openapitools.codegen.model.ModelsMap;
 import org.openapitools.codegen.model.OperationsMap;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * Generates a Ruby API client that uses Net::HTTP for transport
@@ -62,8 +60,6 @@ import org.slf4j.LoggerFactory;
  */
 @SuppressWarnings("unused")
 public class BetterRubyCodegen extends AbstractBetterCodegen implements WithTypeSignatureSupport {
-
-    private static final Logger LOGGER = LoggerFactory.getLogger(BetterRubyCodegen.class);
 
     private static final String DEFAULT_GEM_VERSION = "1.0.0";
     private static final String DEFAULT_API_ERROR_PARENT = "StandardError";
@@ -121,52 +117,41 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                 .defaultValue(DEFAULT_API_ERROR_PARENT));
     }
 
-    /** Returns the generator name used to select this codegen via the {@code -g} flag. */
     @Override
     public String getName() {
         return "ruby-plus";
     }
 
-    /** Returns a short description shown in the help output. */
     @Override
     public String getHelp() {
         return "Generates a minimal Ruby client with Faraday.";
     }
 
-    /**
-     * Declares Ruby as the target language so that the framework
-     * can apply language-specific post-processing steps.
-     */
     @Override
     public GeneratorLanguage generatorLanguage() {
         return GeneratorLanguage.RUBY;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getTestFixturesDir() {
         return "test/fixtures";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getSpecDir() {
         return "spec";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected ModelDescriptor modelDescriptor() {
         return RubyModelDescriptor.DESCRIPTOR;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getFormatterDockerImage() {
         return "ruby:4.0@sha256:34cb94836236c710488cf96895df06baedd934d4b313a164d26854794d5912d9";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String[] getFormatterCommands() {
         return new String[] {
@@ -406,7 +391,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         }
     }
 
-    /** {@inheritDoc} */
     @Override
     public Map<String, Object> postProcessSupportingFileData(Map<String, Object> objs) {
         final Map<String, Object> data = super.postProcessSupportingFileData(objs);
@@ -785,9 +769,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                     && "byte".equals(op.returnProperty.dataFormat)
                     && !op.returnProperty.isArray
                     && !op.returnProperty.isMap) {
-                if (op.vendorExtensions == null) {
-                    op.vendorExtensions = new HashMap<>();
-                }
                 op.vendorExtensions.put("deserializeReturnType", BYTE_RETURN_TYPE);
             }
 
@@ -801,9 +782,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             // count list elements, so the "two-or-more" decision is computed here
             // in the language-scoped codegen rather than in the template.
             if (offersRequestContentTypeSelector(op)) {
-                if (op.vendorExtensions == null) {
-                    op.vendorExtensions = new HashMap<>();
-                }
                 op.vendorExtensions.put("hasMultipleConsumes", true);
             }
             spellSignatureTypes(op);
@@ -821,7 +799,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     @SuppressWarnings("unchecked")
     private void spellSignatureTypes(final CodegenOperation op) {
         final String returnType = toRbsApiType(Objects.requireNonNullElse(op.returnType, ""));
-        op.vendorExtensions.put("rbsReturnType", returnType);
         final Object decorators = op.vendorExtensions.get("op");
         if (!(decorators instanceof Map)) {
             return;
@@ -905,7 +882,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         if (stream == null) {
             return;
         }
-        final Object decorators = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
+        final Object decorators = op.vendorExtensions.get("op");
         if (!(decorators instanceof Map)) {
             return;
         }
@@ -977,7 +954,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         return io.github.mridang.codegen.generators.model.RbsSpelling.of(dataType);
     }
 
-    /** {@inheritDoc} */
     @Override
     protected boolean shouldEscapeQuotationMark() {
         return false;
@@ -1094,15 +1070,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         return escapeSingleQuoted(flattened).replace("=end", "=_end").replace("=begin", "=_begin");
     }
 
-
-    /*
-     * Overrides the base class to move {@code .rbs} type-signature
-     * files from {@code lib/} to {@code sig/} as required by Ruby's
-     * Steep type-checking tooling. The base class handles this via
-     * {@link WithTypeSignatureSupport} dispatch.
-     */
-
-    /** {@inheritDoc} */
     @Override
     protected String getAuthDir() {
         final String modulePath =
@@ -1110,7 +1077,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         return Path.of(LIB_FOLDER, modulePath, "auth").toString();
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String toAuthFilename(String stem) {
         return stem + ".rb";
@@ -1390,13 +1356,11 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         return "Models::" + type;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String serverEnumMemberName(String name) {
         return toRubyConstantName(name);
     }
 
-    /** How the constraint validator of the language is written. */
     @Override
     protected io.github.mridang.codegen.generators.ConstraintSyntax constraintSyntax() {
         return io.github.mridang.codegen.generators.ConstraintSyntax.declare()
@@ -1411,11 +1375,10 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
      * copy itself with other values, so every page is sent with its own cursor.
      */
     private static boolean hasPagesMethod(final CodegenOperation op) {
-        final Object decorators = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
+        final Object decorators = op.vendorExtensions.get("op");
         return decorators instanceof Map && Boolean.TRUE.equals(((Map<?, ?>) decorators).get("hasPagesMethod"));
     }
 
-    /** {@inheritDoc} */
     @Override
     protected boolean completeOptions(DecidedOptions options) {
         final CodegenOperation op = options.operation();
@@ -1468,7 +1431,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         accessors.append(":timeout, :headers, :max_retries, :raw_query");
 
         context.put("moduleName", moduleName);
-        context.put("hasAnyRequired", context.get("hasRequiredParams"));
         context.put("initializeSignature", sig.toString());
         context.put("accessorList", accessors.toString());
         context.put("modelRequires", modelRequires);
@@ -1591,13 +1553,11 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         return true;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String errorSchemaTemplate() {
         return "errors/schema_error.mustache";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String errorSchemaFilePath(String className) {
         final String modulePath =
@@ -1611,7 +1571,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                 .toString();
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getOptionsFilePath(String operationId, String optionsClassName) {
         final String modulePath =
@@ -1621,7 +1580,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                 .toString();
     }
 
-    /** {@inheritDoc} */
     @Override
     protected void enrichOptionsMetadata(
             Map<String, String> meta, String operationId, String optionsClassName) {
@@ -1631,7 +1589,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         meta.put("requirePath", modulePath + "/api/options/" + fileName);
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getSourceFolder() {
         return "lib";
@@ -1649,7 +1606,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                 "BigDecimal", "Date", "Time", "IPAddr");
     }
 
-    /** {@inheritDoc} */
     @Override
     protected ResponseHeaderDialect responseHeaderDialect() {
         /* A header of any other schema (a date, a uuid) is read as the string it is on the wire, so its

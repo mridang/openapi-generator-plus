@@ -50,8 +50,6 @@ import org.openapitools.codegen.GeneratorLanguage;
 import org.openapitools.codegen.model.ModelMap;
 import org.openapitools.codegen.model.ModelsMap;
 import org.openapitools.codegen.model.OperationsMap;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * Generates a PHP API client that uses Symfony HTTP Client
@@ -65,12 +63,8 @@ import org.slf4j.LoggerFactory;
 @SuppressWarnings("unused")
 public class BetterPHPCodegen extends AbstractBetterCodegen {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(BetterPHPCodegen.class);
     private static final String SRC_BASE_PATH = "lib";
     private static final String API_DIR_NAME = "Api";
-
-    /** The exact decimal type a {@code format: decimal} value has, number- or string-shaped. */
-    static final String DECIMAL_TYPE = "\\Brick\\Math\\BigDecimal";
 
     private static final String MODEL_DIR_NAME = "Models";
 
@@ -123,31 +117,26 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                 "Version of the generated package (default: 1.0.0).").defaultValue("1.0.0"));
     }
 
-    /** Returns the generator name used to select this codegen via the {@code -g} flag. */
     @Override
     public String getName() {
         return "php-plus";
     }
 
-    /** Returns a short description shown in the help output. */
     @Override
     public String getHelp() {
         return "Generates a minimal PHP client with Symfony HTTP Client and Symfony Serializer.";
     }
 
-    /** {@inheritDoc} */
     @Override
     public GeneratorLanguage generatorLanguage() {
         return GeneratorLanguage.PHP;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getTestFixturesDir() {
         return "tests/fixtures";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getSpecDir() {
         return "spec";
@@ -272,7 +261,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         return true;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getFormatterDockerImage() {
         return "composer:2@sha256:b09bccd91a78fe8a9ab4b33d707b862e8fe54fec17782e32683ad2a69c46867d";
@@ -305,7 +293,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
 
     private static final Pattern PHP_HEREDOC_OPEN = Pattern.compile("<<<\\s*['\"]?([A-Za-z_][A-Za-z0-9_]*)['\"]?\\s*$");
 
-    /** {@inheritDoc} */
     @Override
     protected String[] getFormatterCommands() {
         return new String[] {
@@ -1055,20 +1042,17 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         return packagePath;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getSourceFolder() {
         return "src";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected boolean shouldEscapeQuotationMark() {
         return false;
     }
 
 
-    /** {@inheritDoc} */
     @Override
     protected void planOAuthTestFiles() {
         filePlan.when(FileCondition.TESTS, () -> {
@@ -1109,19 +1093,16 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         });
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getAuthDir() {
         return Path.of(toSrcPath(invokerPackage), "Auth").toString();
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getOAuthDir() {
         return Path.of(getAuthDir(), "OAuth").toString();
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String toAuthFilename(String stem) {
         return pascalAuthFilename(stem, ".php");
@@ -1394,13 +1375,11 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         return true;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected boolean completeOptions(DecidedOptions options) {
         final CodegenOperation op = options.operation();
         final List<CodegenParameter> optionsParams = options.parameters();
         final Map<String, Object> context = options.context();
-        boolean hasAnyDocTypes = false;
         for (int i = 0; i < optionsParams.size(); i++) {
             final CodegenParameter p = optionsParams.get(i);
             final Map<String, Object> param = options.rows().get(i);
@@ -1419,7 +1398,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
              * type equals its native type, so the examples reach the options class. */
             final boolean hasDocType = !phpType.equals(phpDocType) || !exampleLines.isEmpty();
             param.put("hasDocType", hasDocType);
-            hasAnyDocTypes |= hasDocType;
         }
 
         final Set<String> modelTypes = new LinkedHashSet<>();
@@ -1433,7 +1411,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         context.put("pageCursorType", cursor == null ? "string" : String.valueOf(cursor.get("phpType")));
         context.put("namespace", invokerPackage + "\\Api\\Options");
         context.put("invokerPackage", invokerPackage);
-        context.put("hasAnyDocTypes", hasAnyDocTypes);
         context.put("modelImports", new ArrayList<>(modelTypes));
         context.put("hasModelImports", !modelTypes.isEmpty());
         injectAuthFieldContext(op, context);
@@ -1501,32 +1478,27 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         return out;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String errorSchemaTemplate() {
         return "errors/SchemaException.mustache";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String errorSchemaFilePath(String className) {
         return Path.of(outputFolder, SRC_BASE_PATH, "Errors", className + ".php").toString();
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getOptionsFilePath(String operationId, String optionsClassName) {
         return Path.of(outputFolder, SRC_BASE_PATH, "Api", "Options", optionsClassName + ".php")
                 .toString();
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String serverEnumValueSuffix() {
         return "->value";
     }
 
-    /** How the constraint validator of the language is written. */
     @Override
     protected io.github.mridang.codegen.generators.ConstraintSyntax constraintSyntax() {
         return io.github.mridang.codegen.generators.ConstraintSyntax.declare()
@@ -1540,7 +1512,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     static List<String> exampleDocLines(CodegenParameter p) {
         final List<String> lines = new ArrayList<>();
         Object pluralExamples =
-                p.vendorExtensions == null ? null : p.vendorExtensions.get("pluralExamples");
+                p.vendorExtensions.get("pluralExamples");
         if (!(pluralExamples instanceof List) && p.examples != null && !p.examples.isEmpty()) {
             /* The options class is written before the shared pass lifts the OAS examples map into
              * pluralExamples, so read the map itself. */
@@ -2271,7 +2243,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     }
 
 
-    /** {@inheritDoc} */
     @Override
     protected ResponseHeaderDialect responseHeaderDialect() {
         return ResponseHeaderDialect.of(ResponseHeaderDialect.SetCookie.NONE, (kind, declared) -> {

@@ -24,7 +24,6 @@ import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.ImportPlanner;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import com.google.common.base.Splitter;
-import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
 import io.swagger.v3.oas.models.OpenAPI;
 import java.io.File;
@@ -59,8 +58,6 @@ import org.openapitools.codegen.CodegenProperty;
 import org.openapitools.codegen.model.ModelMap;
 import org.openapitools.codegen.model.ModelsMap;
 import org.openapitools.codegen.model.OperationsMap;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * Generates a Python 3.10+ API client that uses urllib3 for
@@ -71,17 +68,6 @@ import org.slf4j.LoggerFactory;
  */
 @SuppressWarnings("unused")
 public class BetterPythonCodegen extends AbstractBetterCodegen implements BarrelFileEmitter {
-
-    private static final Logger LOGGER = LoggerFactory.getLogger(BetterPythonCodegen.class);
-
-
-    /** An identifier inside a Python type annotation (dotted names kept whole). */
-    private static final String OPTION_REPOSITORY_URL = "repositoryUrl";
-    private static final String OPTION_HOMEPAGE_URL = "homepageUrl";
-    private static final String OPTION_AUTHORS = "authors";
-    private static final String OPTION_DOCUMENTATION_URL = "documentationUrl";
-    private static final String OPTION_ISSUE_TRACKER_URL = "issueTrackerUrl";
-
 
     /** The library imports the api template writes itself, so a signature type adds no second one. */
     private static final Set<String> API_HEADER_IMPORTS = Set.of(
@@ -141,37 +127,31 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         return true;
     }
 
-    /** Returns the generator name used to select this codegen via the {@code -g} flag. */
     @Override
     public String getName() {
         return "python-plus";
     }
 
-    /** Returns a short description shown in the help output. */
     @Override
     public String getHelp() {
         return "Generates a minimal Python client with pydantic models.";
     }
 
-    /** {@inheritDoc} */
     @Override
     public GeneratorLanguage generatorLanguage() {
         return GeneratorLanguage.PYTHON;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getTestFixturesDir() {
         return "test/fixtures";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getSpecDir() {
         return "spec";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getFormatterDockerImage() {
         return "python:3-slim@sha256:c845af9399020c7e562969a13689e929074a10fd057acd1b1fad06a2fb068e97";
@@ -245,9 +225,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                     (List<CodegenOperation>) operations.get("operation");
             if (ops != null) {
                 for (final CodegenOperation op : ops) {
-                    if (op.vendorExtensions == null) {
-                        op.vendorExtensions = new HashMap<>();
-                    }
                     addSchemeLiterals(op);
                     final boolean hasMultipleConsumes = offersRequestContentTypeSelector(op);
                     op.vendorExtensions.put(
@@ -431,7 +408,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         }
         final List<String> items = new ArrayList<>();
         for (final CodegenOperation op : (List<CodegenOperation>) operations.get("operation")) {
-            final Object decorators = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
+            final Object decorators = op.vendorExtensions.get("op");
             if (decorators instanceof Map
                     && Boolean.TRUE.equals(((Map<String, Object>) decorators).get("streamTyped"))) {
                 items.add((String) ((Map<String, Object>) decorators).get("streamItem"));
@@ -452,7 +429,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             return false;
         }
         for (final CodegenOperation op : (List<CodegenOperation>) operations.get("operation")) {
-            final Object decorators = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
+            final Object decorators = op.vendorExtensions.get("op");
             if (decorators instanceof Map
                     && Boolean.TRUE.equals(((Map<String, Object>) decorators).get(flag))) {
                 return true;
@@ -751,30 +728,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                 new PythonFileHeader(
                         additionalProperties, text -> docText().comment(text), this::headerCommentText));
 
-        /* Package metadata options: the manifest and the README show only the
-         * ones that were given. */
-        final List<Map<String, String>> authorsList = new ArrayList<>();
-        final Object authorsOption = additionalProperties.get(OPTION_AUTHORS);
-        if (authorsOption != null) {
-            for (final String author : Splitter.on(',').split(String.valueOf(authorsOption))) {
-                if (!author.trim().isEmpty()) {
-                    authorsList.add(Map.of("name", author.trim().replace("\\", "\\\\").replace("\"", "\\\"")));
-                }
-            }
-        }
-        additionalProperties.put("authorsList", authorsList);
-        additionalProperties.put("hasAuthors", !authorsList.isEmpty());
-        boolean hasProjectUrls = false;
-        for (final String urlOption : new String[] {
-            OPTION_REPOSITORY_URL, OPTION_HOMEPAGE_URL, OPTION_DOCUMENTATION_URL, OPTION_ISSUE_TRACKER_URL}) {
-            final Object value = additionalProperties.get(urlOption);
-            if (value != null && !String.valueOf(value).trim().isEmpty()) {
-                hasProjectUrls = true;
-            } else {
-                additionalProperties.remove(urlOption);
-            }
-        }
-        additionalProperties.put("hasProjectUrls", hasProjectUrls);
+        putPackageMetadata(true);
 
         modelPackage = packageName + ".models";
         apiPackage = packageName + ".api";
@@ -905,7 +859,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         });
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getSourceFolder() {
         return "";
@@ -922,7 +875,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         return sanitizeName(tag);
     }
 
-    /** {@inheritDoc} */
     @Override
     protected boolean shouldEscapeQuotationMark() {
         return false;
@@ -942,19 +894,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     @Override
     public String escapeUnsafeCharacters(String input) {
         return input;
-    }
-
-    /**
-     * Registers the {@code rstText} Mustache lambda, which escapes reStructuredText
-     * inline markup in spec prose so that Sphinx, run with warnings as errors by
-     * {@code make docs}, reads a tag description or link text as plain words.
-     *
-     * @return the base lambdas plus {@code rstText}
-     */
-    @Override
-    protected ImmutableMap.Builder<String, Mustache.Lambda> addMustacheLambdas() {
-        return super.addMustacheLambdas()
-                .put("rstText", (fragment, writer) -> writer.write(toRstText(fragment.execute())));
     }
 
     /**
@@ -983,7 +922,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         return pattern;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected boolean sanitizesExampleValues() {
         return true;
@@ -1070,25 +1008,21 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         return packageName;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected boolean emitsBaseAuthenticator() {
         return false;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getAuthDir() {
         return Path.of(packageName.replace('.', File.separatorChar), "auth").toString();
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String toAuthFilename(String stem) {
         return stem + ".py";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected void planAuthFiles() {
         super.planAuthFiles();
@@ -1128,7 +1062,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         });
     }
 
-    /** {@inheritDoc} */
     @Override
     protected void planOAuthTestFiles() {
         filePlan.when(FileCondition.TESTS, () -> {
@@ -1142,7 +1075,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         });
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String renderSchemeAuthenticator(SchemeAuthSpec spec) {
         final Map<String, Object> ctx = baseSchemeContext(spec);
@@ -1366,7 +1298,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                 scope -> "\"" + pythonStringBody(scope) + "\"");
     }
 
-    /** {@inheritDoc} */
     @Override
     protected List<FileContentFixup> getFileContentFixups() {
         return List.of(new FileContentFixup(
@@ -1397,7 +1328,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         return out;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected boolean completeOptions(DecidedOptions options) {
         final List<CodegenParameter> optionsParams = options.parameters();
@@ -1440,13 +1370,11 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         return super.responseHeadersFiles(op, headers, context);
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String errorSchemaTemplate() {
         return "errors/schema_exception.mustache";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String errorSchemaFilePath(String className) {
         return Path.of(
@@ -1457,7 +1385,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                 .toString();
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getOptionsFilePath(String operationId, String optionsClassName) {
         final String fileName = NamingConvention.SNAKE_CASE.apply(optionsClassName);
@@ -1470,7 +1397,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                 .toString();
     }
 
-    /** {@inheritDoc} */
     @Override
     public void emitBarrelFiles(List<Map<String, String>> optionsFiles) {
         final List<Map<String, String>> exports = new ArrayList<>();
@@ -1504,7 +1430,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         writeFile(initPath, content);
     }
 
-    /** {@inheritDoc} */
     @Override
     protected ResponseHeaderDialect responseHeaderDialect() {
         return ResponseHeaderDialect.of(
@@ -1544,7 +1469,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     }
 
 
-    /** How the constraint validator of the language is written. */
     @Override
     protected io.github.mridang.codegen.generators.ConstraintSyntax constraintSyntax() {
         return io.github.mridang.codegen.generators.ConstraintSyntax.declare()
@@ -1564,32 +1488,27 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                 .literal(modelDescriptor()::stringLiteral);
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String headerCommentText(final String text) {
         return docText().comment(text, "# ", DocText.Escape.NONE);
     }
 
 
-    /** {@inheritDoc} */
     @Override
     protected String docProseText(final String text) {
         return DocText.Escape.RST_STAR.apply(text);
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String docBlockText(final String text) {
         return DocText.Escape.RST_STAR.apply(docText().comment(text, ""));
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String docLineText(final String text) {
         return DocText.Escape.RST_STAR.apply(docText().singleLine(text));
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String tagLineText(final String text) {
         return DocText.Escape.RST.apply(docText().singleLine(text));

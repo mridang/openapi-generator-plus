@@ -42,8 +42,6 @@ import org.openapitools.codegen.GeneratorLanguage;
 import org.openapitools.codegen.model.ModelMap;
 import org.openapitools.codegen.model.ModelsMap;
 import org.openapitools.codegen.model.OperationsMap;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * Generates a Kotlin API client that uses OkHttp for transport
@@ -54,8 +52,6 @@ import org.slf4j.LoggerFactory;
  */
 @SuppressWarnings("unused")
 public class BetterKotlinCodegen extends AbstractBetterCodegen {
-
-    private static final Logger LOGGER = LoggerFactory.getLogger(BetterKotlinCodegen.class);
 
     protected String sourceFolder = Path.of("src", "main", "kotlin").toString();
     protected String invokerPackage = "org.openapitools";
@@ -126,37 +122,31 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         additionalProperties.put("hasAuthors", !authorList.isEmpty());
     }
 
-    /** Returns the generator name used to select this codegen via the {@code -g} flag. */
     @Override
     public String getName() {
         return "kotlin-plus";
     }
 
-    /** Returns a short description shown in the help output. */
     @Override
     public String getHelp() {
         return "Generates a minimal Kotlin client with OkHttp and kotlinx.serialization.";
     }
 
-    /** {@inheritDoc} */
     @Override
     public GeneratorLanguage generatorLanguage() {
         return GeneratorLanguage.KOTLIN;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getTestFixturesDir() {
         return "src/test/resources";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getSpecDir() {
         return "src/spec/kotlin";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected ModelDescriptor modelDescriptor() {
         return KotlinModelDescriptor.DESCRIPTOR;
@@ -232,13 +222,11 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         return count % 2 != 0;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String urlTemplateText(String path) {
         return chunkKotlinString(escapeKotlinString(path));
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String manifestDescriptionText(String description, String appName) {
         return chunkKotlinString(description.isEmpty()
@@ -246,7 +234,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                 : description.replace("$", "\\$"));
     }
 
-    /** How the constraint validator of the language is written. */
     @Override
     protected io.github.mridang.codegen.generators.ConstraintSyntax constraintSyntax() {
         return io.github.mridang.codegen.generators.ConstraintSyntax.declare()
@@ -261,7 +248,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                 .literal(pattern -> "\"" + escapeKotlinString(pattern) + "\"");
     }
 
-    /** {@inheritDoc} */
     @Override
     protected ArgumentSyntax argumentSyntax() {
         return new ArgumentSyntax()
@@ -278,19 +264,16 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                 .form("optionsImport", "options", "import " + apiPackage() + ".options.%{type}\n");
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String docProseText(String text) {
         return docText().comment(text);
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String docBlockText(String text) {
         return docText().comment(text);
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String docLineText(String text) {
         return docText().comment(docText().singleLine(io.github.mridang.codegen.generators.model.DocText.Unescape.DOUBLE_QUOTED.apply(text)));
@@ -313,13 +296,11 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                                 writer.write(escapeKotlinString(fragment.execute())));
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getFormatterDockerImage() {
         return "eclipse-temurin:21-jdk@sha256:b9142586f9712700c6c9e07adcedfb18608b1a3a056e4001423a3354adfa9d80";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String[] getFormatterCommands() {
         return new String[] {
@@ -547,7 +528,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         return n;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getSourceFolder() {
         return "src/main/kotlin";
@@ -871,13 +851,11 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         });
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getAuthDir() {
         return Path.of(sourceFolder, invokerPackage.replace(".", "/"), "auth").toString();
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String toAuthFilename(String stem) {
         return pascalAuthFilename(stem, ".kt");
@@ -947,7 +925,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         return data;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String renderSchemeAuthenticator(SchemeAuthSpec spec) {
         final Map<String, Object> ctx = baseSchemeContext(spec);
@@ -1044,7 +1021,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     }
 
 
-    /** {@inheritDoc} */
     @Override
     protected boolean completeOptions(DecidedOptions options) {
         final List<CodegenParameter> optionsParams = options.parameters();
@@ -1084,13 +1060,11 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         context.put("modelImports", new ArrayList<>(modelTypes));
         context.put("hasModelImports", !modelTypes.isEmpty());
         context.put("extraImports", new ArrayList<>(extraImports));
-        context.put("hasExtraImports", !extraImports.isEmpty());
         context.put("usesUuid", usesUuid);
         KotlinOptionsViews.options(context, docText()::comment);
         return true;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected ResponseHeaderDialect responseHeaderDialect() {
         /* A header read as a string is typed String whatever its format (a uuid, a date), so the value is
@@ -1199,7 +1173,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         return false;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String errorSchemaTemplate() {
         return "errors/SchemaException.mustache";
@@ -1218,14 +1191,12 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         return super.renderOptionsTemplate(templateName, context);
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String errorSchemaFilePath(String className) {
         return Path.of(outputFolder, sourceFolder, invokerPackage.replace('.', '/'), "errors", className + ".kt")
                 .toString();
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getOptionsFilePath(String operationId, String optionsClassName) {
         return Path.of(
@@ -1370,9 +1341,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         boolean anyJsonLinesStream = false;
         if (result.getOperations() != null) {
             for (final CodegenOperation op : result.getOperations().getOperation()) {
-                if (op.vendorExtensions == null) {
-                    continue;
-                }
                 printStreamReturn(op, decidedOperation(op).stream());
                 spellOptionReads(op);
                 spellRequest(op, result.getOperations().getClassname());
@@ -1490,7 +1458,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         return name.endsWith(".kt") && name.indexOf('/') < 0;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected void completeSuccessResponses(final Map<String, Object> decorators) {
         final Object variants = decorators.get("successVariants");

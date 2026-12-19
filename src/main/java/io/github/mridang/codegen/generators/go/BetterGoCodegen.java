@@ -12,7 +12,6 @@ import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.auth.SchemeKind;
 import io.github.mridang.codegen.generators.files.FileCondition;
 
-import com.google.common.base.Splitter;
 import com.samskivert.mustache.Mustache;
 import io.github.mridang.codegen.generators.operation.ServerPlacement;
 import io.github.mridang.codegen.generators.operation.DecidedOptions;
@@ -49,8 +48,6 @@ import org.openapitools.codegen.GeneratorLanguage;
 import org.openapitools.codegen.model.ModelMap;
 import org.openapitools.codegen.model.ModelsMap;
 import org.openapitools.codegen.model.OperationsMap;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * Generates a Go API client that uses net/http for transport
@@ -78,8 +75,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 .toString();
     }
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(BetterGoCodegen.class);
-
     /**
      * Matches a Go data type that names the generated {@code models} wrapper
      * type {@code DateTime} as a whole word, including inside {@code []},
@@ -101,11 +96,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         FAILS_NAMING_IDS.put("SsoAuthAuthenticator", "authscheme008");
     }
 
-    private static final String OPTION_REPOSITORY_URL = "repositoryUrl";
-    private static final String OPTION_HOMEPAGE_URL = "homepageUrl";
-    private static final String OPTION_AUTHORS = "authors";
-    private static final String OPTION_DOCUMENTATION_URL = "documentationUrl";
-    private static final String OPTION_ISSUE_TRACKER_URL = "issueTrackerUrl";
 
     protected String packageName = "openapiclient";
     protected String packageVersion = "1.0.0";
@@ -160,7 +150,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         return GoModelDescriptor.DESCRIPTOR;
     }
 
-    /** Returns the generator name used to select this codegen via the {@code -g} flag. */
     @Override
     public String getName() {
         return "go-plus";
@@ -173,28 +162,21 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         return ServerPlacement.MOVED_BEFORE_OPTIONS;
     }
 
-    /** Returns a short description shown in the help output. */
     @Override
     public String getHelp() {
         return "Generates a minimal Go client with net/http.";
     }
 
-    /**
-     * Declares Go as the target language so that the framework
-     * can apply language-specific post-processing steps.
-     */
     @Override
     public GeneratorLanguage generatorLanguage() {
         return GeneratorLanguage.GO;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getTestFixturesDir() {
         return "testdata";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getSpecDir() {
         return "spec";
@@ -206,13 +188,11 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         return true;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getFormatterDockerImage() {
         return "golang:1.26@sha256:2d6c80227255c3112a4d08e67ba98e58efd3846daf15d9d7d4c389565d881b1a";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String[] getFormatterCommands() {
         return new String[] {
@@ -226,7 +206,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         };
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getSourceFolder() {
         return "pkg";
@@ -252,34 +231,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 "goHeader",
                 new GoFileHeader(additionalProperties, this::headerCommentText, text -> docText().comment(text)));
 
-        /* Package metadata options: the README shows only the ones that were given. */
-        final List<Map<String, String>> authorsList = new ArrayList<>();
-        final Object authorsOption = additionalProperties.get(OPTION_AUTHORS);
-        if (authorsOption != null) {
-            for (final String author : Splitter.on(',').split(String.valueOf(authorsOption))) {
-                if (!author.trim().isEmpty()) {
-                    authorsList.add(Map.of("name", author.trim()));
-                }
-            }
-        }
-        additionalProperties.put("authorsList", authorsList);
-        additionalProperties.put("hasAuthors", !authorsList.isEmpty());
-        boolean hasProjectUrls = false;
-        for (final String urlOption :
-                new String[] {
-                    OPTION_REPOSITORY_URL,
-                    OPTION_HOMEPAGE_URL,
-                    OPTION_DOCUMENTATION_URL,
-                    OPTION_ISSUE_TRACKER_URL
-                }) {
-            final Object value = additionalProperties.get(urlOption);
-            if (value != null && !String.valueOf(value).trim().isEmpty()) {
-                hasProjectUrls = true;
-            } else {
-                additionalProperties.remove(urlOption);
-            }
-        }
-        additionalProperties.put("hasProjectUrls", hasProjectUrls);
+        putPackageMetadata(false);
 
         additionalProperties.put(
                 "pascalcase",
@@ -416,7 +368,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         });
     }
 
-    /** {@inheritDoc} */
     @Override
     protected void planFiles() {
         
@@ -600,13 +551,11 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
             "atomic", "reflect", "os", "net", "http", "log", "regexp", "filepath", "multipart", "mime",
             "rand", "sha256", "tls", "x509", "gzip", "iso8601", "protoduration", "exactdecimal");
 
-    /** {@inheritDoc} */
     @Override
     protected String escapeStringDefault(final String text) {
         return GoModelDescriptor.DESCRIPTOR.escapeString(text);
     }
 
-    /** {@inheritDoc} */
     @Override
     protected Map<String, String> getOperationContextFlags() {
         return Map.of(
@@ -620,7 +569,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 "cookieParams", "hasStringsImport");
     }
 
-    /** {@inheritDoc} */
     @Override
     protected List<FileContentFixup> getFileContentFixups() {
         return List.of(new FileContentFixup(
@@ -662,7 +610,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         }
     }
 
-    /** {@inheritDoc} */
     @Override
     protected boolean completeOptions(DecidedOptions options) {
         final List<CodegenParameter> optionsParams = options.parameters();
@@ -805,26 +752,22 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         return true;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getOptionsFilePath(String operationId, String optionsClassName) {
         final String fileName = NamingConvention.SNAKE_CASE.apply(optionsClassName);
         return Path.of(getOutputDir(), "pkg", "options", fileName + ".go").toString();
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getAuthDir() {
         return "pkg/auth";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getOAuthDir() {
         return "pkg/auth/oauth";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String toAuthFilename(String stem) {
         return stem + ".go";
@@ -1398,7 +1341,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     @Override
     protected void printPagination(DecidedPagination paged, CodegenOperation op, Map<String, Object> view) {
         final String cursorType = paged.urlPaged() ? "NoCursor" : String.valueOf(paged.cursorType());
-        view.put("goCursorType", cursorType);
         view.put("paginatorType", "*Paginator[" + paged.itemType() + ", " + cursorType + "]");
         if (paged.sendsCursor()) {
             view.put("goCursorField", optionsFieldName(String.valueOf(paged.requestParamName())));
@@ -1488,9 +1430,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
             }
             for (final CodegenParameter p : params) {
                 final boolean hasContent = p.getContent() != null && !p.getContent().isEmpty();
-                if (p.vendorExtensions == null) {
-                    p.vendorExtensions = new HashMap<>();
-                }
                 p.vendorExtensions.put("goContent", hasContent);
             }
         }
@@ -1610,13 +1549,11 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         return out.toString();
     }
 
-    /** The imports of every model file come from the shared generator's plan. */
     @Override
     protected boolean plansModelImports() {
         return true;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected List<String> templateUses(
             final DecidedModel view, final Map<ModelId, DecidedModel> all) {
@@ -1742,7 +1679,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                         || returnType.startsWith("map[")
                         || "string".equals(returnType));
     }
-    /** {@inheritDoc} */
     @Override
     protected ResponseHeaderDialect responseHeaderDialect() {
         /* The parser of a number takes the bit size of the type. */
@@ -1815,7 +1751,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     }
 
 
-    /** {@inheritDoc} */
     @Override
     public Map<String, Object> postProcessSupportingFileData(final Map<String, Object> objs) {
         final Map<String, Object> data = super.postProcessSupportingFileData(objs);
@@ -1839,7 +1774,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 : null);
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String renderOptionsTemplate(final String templateName, final Map<String, Object> context) {
         if (templateName.equals(errorSchemaTemplate())) {
@@ -1893,7 +1827,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     }
 
 
-    /** How the constraint validator of the language is written. */
     @Override
     protected io.github.mridang.codegen.generators.ConstraintSyntax constraintSyntax() {
         return io.github.mridang.codegen.generators.ConstraintSyntax.declare()
@@ -1937,20 +1870,17 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     }
 
 
-    /** {@inheritDoc} */
     @Override
     protected String docProseText(final String text) {
         return text.replaceAll("\r?\n", "\n// ");
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String docBlockText(final String text) {
         return docProseText(text);
     }
 
 
-    /** How this language writes the arguments of an operation's signature. */
     @Override
     protected io.github.mridang.codegen.generators.operation.ArgumentSyntax argumentSyntax() {
         return new io.github.mridang.codegen.generators.operation.ArgumentSyntax()

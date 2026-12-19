@@ -8,7 +8,6 @@ import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.auth.SchemeKind;
 import io.github.mridang.codegen.generators.files.FileCondition;
 
-import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
 import io.github.mridang.codegen.generators.operation.DecidedOptions;
@@ -61,11 +60,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
 
     private static final Logger LOGGER = LoggerFactory.getLogger(BetterRustCodegen.class);
 
-    private static final String OPTION_REPOSITORY_URL = "repositoryUrl";
-    private static final String OPTION_HOMEPAGE_URL = "homepageUrl";
-    private static final String OPTION_AUTHORS = "authors";
-    private static final String OPTION_DOCUMENTATION_URL = "documentationUrl";
-    private static final String OPTION_ISSUE_TRACKER_URL = "issueTrackerUrl";
 
     /** Prelude types a generated model name must not shadow. */
     private static final Set<String> RUST_PRELUDE_TYPES =
@@ -127,52 +121,41 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                     Map.entry("user_auth_authorization_code_authenticator", "authscheme015"),
                     Map.entry("browser_auth_implicit_authenticator", "authscheme016"));
 
-    /** Returns the generator name used to select this codegen via the {@code -g} flag. */
     @Override
     public String getName() {
         return "rust-plus";
     }
 
-    /** Returns a short description shown in the help output. */
     @Override
     public String getHelp() {
         return "Generates a minimal Rust client with reqwest and serde.";
     }
 
-    /**
-     * Declares Rust as the target language so that the framework
-     * can apply language-specific post-processing steps.
-     */
     @Override
     public GeneratorLanguage generatorLanguage() {
         return GeneratorLanguage.RUST;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getTestFixturesDir() {
         return "tests/fixtures";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getSpecDir() {
         return "tests/spec";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected ModelDescriptor modelDescriptor() {
         return RustModelDescriptor.DESCRIPTOR;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getFormatterDockerImage() {
         return "rust:1.96@sha256:fb328f0f58becb23ba1719940a2c94ece8b0b48afa837d05b79ef64bc1e18f6e";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String[] getFormatterCommands() {
         return new String[] {"rustup component add rustfmt", "cargo fmt"};
@@ -200,37 +183,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                         .apply(getPropertyOrDefault("packageName", packageName))
                         .toUpperCase(Locale.ROOT));
 
-        /* Package metadata options: the manifest and the README show only the ones given. */
-        final List<Map<String, String>> authorsList = new ArrayList<>();
-        final Object authorsOption = additionalProperties.get(OPTION_AUTHORS);
-        if (authorsOption != null) {
-            for (final String author : Splitter.on(',').split(String.valueOf(authorsOption))) {
-                if (!author.trim().isEmpty()) {
-                    authorsList.add(
-                            Map.of(
-                                    "name",
-                                    author.trim().replace("\\", "\\\\").replace("\"", "\\\"")));
-                }
-            }
-        }
-        additionalProperties.put("authorsList", authorsList);
-        additionalProperties.put("hasAuthors", !authorsList.isEmpty());
-        boolean hasProjectUrls = false;
-        for (final String urlOption :
-                new String[] {
-                    OPTION_REPOSITORY_URL,
-                    OPTION_HOMEPAGE_URL,
-                    OPTION_DOCUMENTATION_URL,
-                    OPTION_ISSUE_TRACKER_URL
-                }) {
-            final Object value = additionalProperties.get(urlOption);
-            if (value != null && !String.valueOf(value).trim().isEmpty()) {
-                hasProjectUrls = true;
-            } else {
-                additionalProperties.remove(urlOption);
-            }
-        }
-        additionalProperties.put("hasProjectUrls", hasProjectUrls);
+        putPackageMetadata(true);
 
         packageName = getPropertyOrDefault("packageName", packageName);
         packageVersion = versionFromOptionOrSpec("packageVersion", packageVersion, io.github.mridang.codegen.generators.files.PackageVersions::isSemver);
@@ -338,7 +291,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         return true;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected void planFiles() {
         final String authDir = Path.of("src", "auth").toString();
@@ -556,9 +508,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                     (List<CodegenOperation>) operations.get("operation");
             if (ops != null) {
                 for (final CodegenOperation op : ops) {
-                    if (op.vendorExtensions == null) {
-                        op.vendorExtensions = new HashMap<>();
-                    }
                     final Object existing = op.vendorExtensions.get("op");
                     final Map<String, Object> opDecorators =
                             existing instanceof Map
@@ -645,7 +594,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
      */
     @SuppressWarnings("unchecked")
     private static void reorderAuthMethodsToSpecOrder(final CodegenOperation op) {
-        if (op.authMethods == null || op.vendorExtensions == null) {
+        if (op.authMethods == null) {
             return;
         }
         final Object decorator = op.vendorExtensions.get("op");
@@ -715,49 +664,41 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         }
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getSourceFolder() {
         return "src";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected boolean emitsBaseAuthenticator() {
         return false;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getAuthDir() {
         return "src/auth";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String headerCommentText(String text) {
         return escapeBlockComment(io.github.mridang.codegen.generators.model.DocText.Unescape.DOUBLE_QUOTED.apply(text));
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String moduleDocText(String text) {
         return docText().comment(text, "//! ");
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String blockCommentText(String text) {
         return escapeBlockComment(text);
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String bareIdentifier(String name) {
         return name.startsWith("r#") ? name.substring(2) : name;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String optionalDefaultText(String value) {
         return optionDefault(value);
@@ -865,7 +806,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                 .form("assignedValue", "optional", "Some(%{name})");
     }
 
-    /** How the constraint validator of the language is written. */
     @Override
     protected io.github.mridang.codegen.generators.ConstraintSyntax constraintSyntax() {
         return io.github.mridang.codegen.generators.ConstraintSyntax.declare()
@@ -877,19 +817,16 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                 .rule("checkPattern", "", "");
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String docProseText(String text) {
         return io.github.mridang.codegen.generators.model.DocText.Escape.RUSTDOC.apply(io.github.mridang.codegen.generators.model.DocText.Unescape.DOUBLE_QUOTED.apply(text));
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String docBlockText(String text) {
         return docLines(text);
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String docLineText(String text) {
         return text;
@@ -957,19 +894,16 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                 .replace("\n * \n", "\n *\n");
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getOAuthDir() {
         return "src/auth/oauth";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String toAuthFilename(String stem) {
         return stem + ".rs";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected void planAuthFiles() {
         super.planAuthFiles();
@@ -1030,7 +964,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         });
     }
 
-    /** {@inheritDoc} */
     @Override
     @SuppressWarnings("StringConcatenationMissingWhitespace")
     protected String renderSchemeAuthenticator(SchemeAuthSpec spec) {
@@ -1163,7 +1096,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
      * the wire. Matches the pattern used by 10 other languages.
      */
 
-    /** {@inheritDoc} */
     @Override
     protected boolean completeOptions(DecidedOptions options) {
         final List<CodegenParameter> optionsParams = options.parameters();
@@ -1282,13 +1214,11 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                                 && !parameter.items.isDateTime));
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String errorSchemaTemplate() {
         return "errors/schema_error.mustache";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String errorSchemaFilePath(String className) {
         return Path.of(getOutputDir(), "src", "errors", NamingConvention.SNAKE_CASE.apply(className) + ".rs")
@@ -1406,14 +1336,12 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         return renamed;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getOptionsFilePath(String operationId, String optionsClassName) {
         final String fileName = NamingConvention.SNAKE_CASE.apply(optionsClassName);
         return Path.of(getOutputDir(), "src", "api", "options", fileName + ".rs").toString();
     }
 
-    /** {@inheritDoc} */
     @Override
     protected boolean mintsOptionsForEveryOperation() {
         return true;
@@ -1434,7 +1362,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         return exports;
     }
 
-    /** {@inheritDoc} */
     @Override
     public void emitBarrelFiles(List<Map<String, String>> optionsFiles) {
         if (optionsFiles.isEmpty() && responseHeadersModules.isEmpty()) {
@@ -1529,7 +1456,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
 
-    /** {@inheritDoc} */
     @Override
     protected ResponseHeaderDialect responseHeaderDialect() {
         /* A header read as a string is a String whatever its format (a uuid, a date), so the value is

@@ -43,8 +43,6 @@ import org.openapitools.codegen.GeneratorLanguage;
 import org.openapitools.codegen.model.ModelMap;
 import org.openapitools.codegen.model.ModelsMap;
 import org.openapitools.codegen.model.OperationsMap;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * Generates an Elixir API client that uses Req for HTTP transport
@@ -56,9 +54,6 @@ import org.slf4j.LoggerFactory;
 @SuppressWarnings("unused")
 public class BetterElixirCodegen extends AbstractBetterCodegen {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(BetterElixirCodegen.class);
-
-    /** {@inheritDoc} */
     @Override
     protected String errorSchemaTemplate() {
         return "errors/schema_error.mustache";
@@ -290,7 +285,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         for (final List<CodegenParameter> params : List.of(
                 op.allParams, op.pathParams, op.queryParams, op.headerParams, op.cookieParams, op.formParams)) {
             for (final CodegenParameter param : params) {
-                param.vendorExtensions.put("argumentValue", encodedValue(param, moduleName, param.paramName));
                 param.vendorExtensions.put(
                         "optionValue", encodedValue(param, moduleName, "options." + param.paramName));
                 param.vendorExtensions.put("elixirText", parameterText(param, moduleName));
@@ -417,7 +411,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         if (stream == null) {
             return;
         }
-        final Object decorators = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
+        final Object decorators = op.vendorExtensions.get("op");
         if (!(decorators instanceof Map)) {
             return;
         }
@@ -457,7 +451,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                 "elixirFirstSchemeId", String.valueOf(first.get("schemeId")));
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String errorSchemaFilePath(String className) {
         final String pkg = Optional.ofNullable((String) additionalProperties.get("packageName"))
@@ -516,52 +509,41 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                 "Where issues are reported, written to the Hex links."));
     }
 
-    /** Returns the generator name used to select this codegen via the {@code -g} flag. */
     @Override
     public String getName() {
         return "elixir-plus";
     }
 
-    /** Returns a short description shown in the help output. */
     @Override
     public String getHelp() {
         return "Generates a minimal Elixir client with Req and Jason.";
     }
 
-    /**
-     * Declares Elixir as the target language so that the framework
-     * can apply language-specific post-processing steps.
-     */
     @Override
     public GeneratorLanguage generatorLanguage() {
         return GeneratorLanguage.ELIXIR;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getTestFixturesDir() {
         return "test/fixtures";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getSpecDir() {
         return "test/spec";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected ModelDescriptor modelDescriptor() {
         return ElixirModelDescriptor.DESCRIPTOR;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getFormatterDockerImage() {
         return "elixir:1.19@sha256:4c0f76111c8224e6cd2e3f2733a38dbac31c1609a79bce1d1242a1c4acffd4d9";
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String[] getFormatterCommands() {
         /* Twice, and with the inputs named rather than left to
@@ -1013,7 +995,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         return flags;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getSourceFolder() {
         return "lib";
@@ -1029,7 +1010,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         return true;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected boolean completeOptions(DecidedOptions options) {
         final List<CodegenParameter> optionsParams = options.parameters();
@@ -1059,7 +1039,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         /* The options files are written before the shared pass copies the examples
            into the vendor extensions, so the examples are read from the parameter
            itself when that copy is not there yet. */
-        Object plural = p.vendorExtensions == null ? null : p.vendorExtensions.get("pluralExamples");
+        Object plural = p.vendorExtensions.get("pluralExamples");
         if (!(plural instanceof List) && p.examples != null && !p.examples.isEmpty()) {
             plural = io.github.mridang.codegen.generators.model.DocExamples.named(p.examples);
         }
@@ -1079,7 +1059,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         return docs;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getOptionsFilePath(String operationId, String optionsClassName) {
         final String fileName = NamingConvention.SNAKE_CASE.apply(optionsClassName);
@@ -1088,19 +1067,16 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                 .toString();
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getAuthDir() {
         return Path.of("lib", packageName, "auth").toString();
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String getOAuthDir() {
         return Path.of("lib", packageName, "auth", "oauth").toString();
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String toAuthFilename(String stem) {
         return stem + ".ex";
@@ -1158,7 +1134,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         });
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String renderSchemeAuthenticator(SchemeAuthSpec spec) {
         final Map<String, Object> ctx = baseSchemeContext(spec);
@@ -1287,19 +1262,16 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         return toModuleTypespec(type, moduleName);
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String headerCommentText(String text) {
         return toLineComment(text);
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String enumWireToken(String literal) {
         return toEnumWireToken(literal);
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String manifestDescriptionText(String description, String appName) {
         return description.isEmpty()
@@ -1307,7 +1279,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                 : io.github.mridang.codegen.generators.model.DocText.Unescape.DOUBLE_QUOTED.apply(description).replace("\\#{", "#{");
     }
 
-    /** How the constraint validator of the language is written. */
     @Override
     protected io.github.mridang.codegen.generators.ConstraintSyntax constraintSyntax() {
         return io.github.mridang.codegen.generators.ConstraintSyntax.declare()
@@ -1326,19 +1297,16 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                 .literal(pattern -> "\"" + toStringLiteralBody(pattern) + "\"");
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String docProseText(String text) {
         return io.github.mridang.codegen.generators.model.DocText.heredoc(text);
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String docBlockText(String text) {
         return io.github.mridang.codegen.generators.model.DocText.heredoc(text);
     }
 
-    /** {@inheritDoc} */
     @Override
     protected String docLineText(String text) {
         return docText().singleLine(io.github.mridang.codegen.generators.model.DocText.heredoc(io.github.mridang.codegen.generators.model.DocText.Unescape.DOUBLE_QUOTED.apply(text)));
@@ -1563,7 +1531,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
     }
 
 
-    /** {@inheritDoc} */
     @Override
     protected ResponseHeaderDialect responseHeaderDialect() {
         return ResponseHeaderDialect.of(ResponseHeaderDialect.SetCookie.LINES_OF_STRINGS, (kind, declared) -> {
