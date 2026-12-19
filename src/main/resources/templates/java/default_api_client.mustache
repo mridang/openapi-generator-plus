@@ -2601,13 +2601,6 @@ public final class DefaultApiClient implements ApiClient {
     }
 
     /**
-     * Append one part: its Content-Disposition, its Content-Type (the one an
-     * {@link ObjectSerializer.EncodedPart} declares, otherwise the type the SDK
-     * chooses; a text part has none by default), each declared part header in
-     * order, then the content. A {@link BodySource} content is one segment of its own,
-     * streamed when the body is sent.
-     */
-    /**
      * Build a multipart/form-data body from an ordered list of unnamed parts (OpenAPI 3.2 prefixEncoding and
      * itemEncoding, D287). Each part is sent with the encoding of its position and carries no field name.
      *
@@ -2755,6 +2748,13 @@ public final class DefaultApiClient implements ApiClient {
                 && encoded.contentType().toLowerCase(java.util.Locale.ROOT).startsWith("multipart/");
     }
 
+    /**
+     * Append one part: its Content-Disposition, its Content-Type (the one an
+     * {@link ObjectSerializer.EncodedPart} declares, otherwise the type the SDK
+     * chooses; a text part has none by default), each declared part header in
+     * order, then the content. A {@link BodySource} content is one segment of its own,
+     * streamed when the body is sent.
+     */
     private void addMultipartField(
             List<Object> segments,
             String boundary,

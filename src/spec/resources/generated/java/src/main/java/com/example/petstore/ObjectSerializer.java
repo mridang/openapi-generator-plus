@@ -466,6 +466,7 @@ public final class ObjectSerializer {
    * @param value the part value (a list sends one part per item)
    * @param contentType the declared part Content-Type, or {@code null} to keep the default
    * @param headers the declared part headers, in declaration order
+   * @param nested the encoding of the part's own multipart body, or {@code null}
    */
   public record EncodedPart(
       Object value,
@@ -477,7 +478,13 @@ public final class ObjectSerializer {
       headers = Collections.unmodifiableMap(new LinkedHashMap<>(headers));
     }
 
-    /** A part with no nested encoding. */
+    /**
+     * A part with no nested encoding.
+     *
+     * @param value the part value
+     * @param contentType the declared part Content-Type, or {@code null}
+     * @param headers the declared part headers, in declaration order
+     */
     public EncodedPart(Object value, @Nullable String contentType, Map<String, String> headers) {
       this(value, contentType, headers, null);
     }
@@ -508,6 +515,7 @@ public final class ObjectSerializer {
    *
    * @param contentType the declared part Content-Type, or {@code null}
    * @param headers the declared part headers as name and value pairs
+   * @param nested the encoding of the part's own multipart body, or {@code null}
    */
   public record PartEncoding(
       @Nullable String contentType, Map<String, String> headers, @Nullable NestedEncoding nested) {
@@ -516,7 +524,12 @@ public final class ObjectSerializer {
       headers = Collections.unmodifiableMap(new LinkedHashMap<>(headers));
     }
 
-    /** A part with no nested encoding. */
+    /**
+     * A part with no nested encoding.
+     *
+     * @param contentType the declared part Content-Type, or {@code null}
+     * @param headers the declared part headers as name and value pairs
+     */
     public PartEncoding(@Nullable String contentType, Map<String, String> headers) {
       this(contentType, headers, null);
     }
